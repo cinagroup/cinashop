@@ -1,3 +1,5 @@
+import { copyPhpBytes } from './PhpByteString';
+
 /**
  * Parse PHP preg pattern delimiters and modifiers only; this does not compile,
  * match, authorize a rule, reproduce warnings, or establish a production profile.
@@ -15,6 +17,21 @@ export type PhpPregProfile = Readonly<{
   locale: 'C';
   pcre2CaselessRestrict: boolean;
 }>;
+
+function captureProfile(profile: PhpPregProfile): PhpPregProfile | null {
+  if (!profile || typeof profile !== 'object') return null;
+  const {phpMinor, locale, pcre2CaselessRestrict} = profile;
+  if (locale !== 'C' || typeof pcre2CaselessRestrict !== 'boolean' ||
+      !(['8.0', '8.1', '8.2', '8.3', '8.4', '8.5'] as readonly string[]).includes(phpMinor)) return null;
+  return Object.freeze({phpMinor, locale, pcre2CaselessRestrict});
+}
+
+/** Invalid server profiles are configuration failures, not bad PHP patterns. */
+export function snapshotPhpPregProfile(profile: PhpPregProfile): PhpPregProfile {
+  const captured = captureProfile(profile);
+  if (!captured) throw new TypeError('Unsupported PHP preg profile');
+  return captured;
+}
 
 export const PCRE2_COMPILE = Object.freeze({
   ANCHORED: 0x80000000, CASELESS: 0x00000008, DOLLAR_ENDONLY: 0x00000010,
@@ -34,13 +51,14 @@ function endDelimiter(b: number): number {
   switch (b) { case 40: return 41; case 91: return 93; case 123: return 125; case 60: return 62; default: return b; }
 }
 
-/** The returned pattern bytes are an owned copy and can contain NUL. */
-export function parsePhpPregPattern(pattern: Uint8Array, profile: PhpPregProfile): PhpPregPatternResult {
-  if (!profile || profile.locale !== 'C' || typeof profile.pcre2CaselessRestrict !== 'boolean' ||
-      !(['8.0', '8.1', '8.2', '8.3', '8.4', '8.5'] as readonly string[]).includes(profile.phpMinor)) {
+/** The full delimited input is bounded before copying or parsing. The returned
+ * body owns its bytes and can contain NUL. Limits include delimiters/modifiers. */
+export function parsePhpPregPattern(pattern: Uint8Array, profile: PhpPregProfile, maxPatternBytes: number): PhpPregPatternResult {
+  const captured = captureProfile(profile);
+  if (!captured) {
     return { ok: false, reason: 'invalid_profile', offset: 0 };
   }
-  const bytes = Uint8Array.from(pattern);
+  const bytes = copyPhpBytes(pattern, maxPatternBytes);
   let pos = 0;
   while (pos < bytes.length && isSpace(bytes[pos]!)) pos++;
   if (pos === bytes.length) return { ok: false, reason: 'empty_pattern', offset: pos };
@@ -75,13 +93,13 @@ export function parsePhpPregPattern(pattern: Uint8Array, profile: PhpPregProfile
       case 117: compileOptions |= PCRE2_COMPILE.UTF | PCRE2_COMPILE.UCP; break;
       case 83: case 88: case 32: case 10: case 13: break;
       case 110:
-        if (profile.phpMinor === '8.0' || profile.phpMinor === '8.1') return { ok: false, reason: 'unknown_modifier', offset: pos };
+        if (captured.phpMinor === '8.0' || captured.phpMinor === '8.1') return { ok: false, reason: 'unknown_modifier', offset: pos };
         compileOptions |= PCRE2_COMPILE.NO_AUTO_CAPTURE; break;
       case 114:
-        if ((profile.phpMinor !== '8.4' && profile.phpMinor !== '8.5') || !profile.pcre2CaselessRestrict) return { ok: false, reason: 'unknown_modifier', offset: pos };
+        if ((captured.phpMinor !== '8.4' && captured.phpMinor !== '8.5') || !captured.pcre2CaselessRestrict) return { ok: false, reason: 'unknown_modifier', offset: pos };
         extraCompileOptions |= PCRE2_EXTRA_CASELESS_RESTRICT; break;
       case 101:
-        if (profile.phpMinor === '8.4' || profile.phpMinor === '8.5') return { ok: false, reason: 'unknown_modifier', offset: pos };
+        if (captured.phpMinor === '8.4' || captured.phpMinor === '8.5') return { ok: false, reason: 'unknown_modifier', offset: pos };
         if (evalOffset < 0) evalOffset = pos;
         break;
       default: return { ok: false, reason: 'unknown_modifier', offset: pos };

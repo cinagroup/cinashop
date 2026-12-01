@@ -1,0 +1,39 @@
+{
+  "upstream": "PHP Group/php-src",
+  "version": "8.3.36",
+  "archiveUrl": "https://www.php.net/distributions/php-8.3.36.tar.xz",
+  "archiveSha256": "dd54693aa334c5c4d72e9aee96b082c2473750a18a6c1d105789c93a3b1692fd",
+  "sourceFiles": [
+    {
+      "path": "ext/filter/logical_filters.c",
+      "bytes": 30446,
+      "sha256": "5fe1a262c47ec867e696ea9d964c41db1ef6c37031bd99a2318411932a3fd091"
+    },
+    {
+      "path": "ext/filter/sanitizing_filters.c",
+      "bytes": 9838,
+      "sha256": "4eb9974aab6b6243108ab1e67acb8bdeb70b00a930da98bf57abbcd94596dce5"
+    },
+    {
+      "path": "ext/standard/url.c",
+      "bytes": 18574,
+      "sha256": "8b2b034fd1c94114481fe580e5c434957860a87ad65ecbdc31a2a507486b4b60"
+    },
+    {
+      "path": "ext/standard/base64.c",
+      "bytes": 42718,
+      "sha256": "cd3cf3badafe5a2bac25ed1b33d49a8eee93e43ab7f6663ac6166fcc02a01acc"
+    },
+    {
+      "path": "ext/pcre/php_pcre.c",
+      "bytes": 88641,
+      "sha256": "e4330a6b27a561b4af1756088ad09284e67554e1dceec4b16bd451805e006133"
+    }
+  ],
+  "license": {
+    "file": "LICENSE",
+    "sha256": "b42e4df5e50e6ecda1047d503d6d91d71032d09ed1027ba1ef29eed26f890c5a"
+  },
+  "notice": "This product includes PHP software, freely available from <http://www.php.net/software/>.",
+  "scope": "Source attribution for the byte/PCRE delimiter/URL compatibility algorithms; the PHP CLI/source distribution is not bundled or installed."
+}

@@ -54,3 +54,34 @@ This harness invokes only `base64_decode(..., false)` and the fixed native
 the application or establish `sys_config`, scalar coercion, URL/error behavior,
 target runtime settings, authentication, database safety or deployment readiness.
 It does not compare the separate PCRE2 10.49 Wasm pattern/replacement engine.
+
+## Preg, URL and composed string-byte captures
+
+The same isolated CLI and explicit invocation profile additionally captured:
+
+- `php-preg-oracle`: 59 cases for matching, ordered type-2 decisions, and global
+  literal-empty replacement. The candidate PCRE2 10.49 outputs match native
+  PCRE 10.42 on these cases, including the consuming `\K` empty-retry cases.
+- `php-url-oracle`: 114 cases for default FILTER_VALIDATE_URL followed by
+  parse_url on successful validation. Hex fields preserve the parsed bytes;
+  cases include hostless schemes, userinfo, ports, IPv6, and empty fields.
+- `php-filter-string-oracle`: 93 cases for the application algorithm with
+  already-resolved string-byte config and integer mode, including raw config
+  truthiness, ordered errors/blocking and the URL branch's literal deletion and
+  null concatenation. The synthetic function follows the source expression
+  order, but omits var_dump and records its blocking branch as a tag.
+
+Each family includes its own PHP harness, JSON input, exact stdout and
+provenance JSON. Reproduce using the byte-capture command above with the
+corresponding input and harness filenames, writing to a new output file.
+Check all case IDs, bytes, runtime values, stderr and hashes. The native binary
+is the one identified by the capture, not an independently reproducible build.
+
+These captures use strict synthetic string/integer arguments and install a
+warning handler that records severity classes while suppressing output. They
+do not establish weak scalar conversion, sys_config decoding/defaults/cache,
+application warning handlers, PHP exception presentation or the deployed
+runtime. The candidate reports typed errors and diagnostics; it does not
+emulate native warning messages or preg_last_error numbers. Explicit application
+limits and unexpected host failures still throw. These are bounded comparisons,
+not exhaustive engine equivalence or production release acceptance.

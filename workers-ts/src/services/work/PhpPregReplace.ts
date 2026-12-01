@@ -1,4 +1,5 @@
 import type { Pcre2Pattern, Pcre2Match } from './Pcre2Wasm';
+import { copyPhpBytes } from './PhpByteString';
 
 // PHP php-8.0.0..php-8.5.0 ext/pcre/php_pcre.c: php_pcre_replace_impl
 // and calculate_unit_length. No special two-byte CRLF advancement occurs.
@@ -13,10 +14,10 @@ export class PhpPregUnsupportedSpanError extends Error {
   constructor() { super('PCRE2 returned an unsupported match span'); this.name = 'PhpPregUnsupportedSpanError'; }
 }
 
-function checkedSpan(match: Pcre2Match, length: number, consumed: number, offset: number, anchoredNonempty: boolean): void {
+function checkedSpan(match: Pcre2Match, length: number, consumed: number, offset: number, retry: boolean): void {
   const { start, end } = match;
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < consumed || start < offset || end < start || end > length ||
-      (anchoredNonempty && (start !== offset || start === end))) throw new PhpPregUnsupportedSpanError();
+      (retry && end <= offset)) throw new PhpPregUnsupportedSpanError();
 }
 
 function replaceOne(subject: Uint8Array, pattern: Pcre2Pattern): Uint8Array {
@@ -50,10 +51,11 @@ function replaceOne(subject: Uint8Array, pattern: Pcre2Pattern): Uint8Array {
 }
 
 /** Sequential, global preg_replace with the literal empty replacement only.
- * Input and output are owned snapshots. Engine errors propagate; caller owns
+ * Input is bounded before copying, even with no patterns. Input/output are
+ * owned snapshots. Engine errors propagate; caller owns
  * and disposes compiled patterns. This is not a general PHP preg adapter. */
-export function replacePhpPregEmpty(subject: Uint8Array, patterns: readonly Pcre2Pattern[]): Uint8Array {
-  let current: Uint8Array = Uint8Array.from(subject);
+export function replacePhpPregEmpty(subject: Uint8Array, patterns: readonly Pcre2Pattern[], maxSubjectBytes: number): Uint8Array {
+  let current: Uint8Array = copyPhpBytes(subject, maxSubjectBytes);
   for (const pattern of patterns) current = replaceOne(current, pattern);
   return current;
 }

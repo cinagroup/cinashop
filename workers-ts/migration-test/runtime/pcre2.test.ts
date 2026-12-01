@@ -27,3 +27,13 @@ it('decodes and splits PHP rule bytes before native sequential replacement', asy
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ value: '', ruleCount: 2, activeHandles: 0 });
 });
+
+it('keeps PHP URL concatenation, plain null and type2 blocking distinct', async () => {
+  const response = await SELF.fetch('https://pcre2.invalid/filter-string');
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    url: {kind: 'bytes', value: 'https://example.test', warnings: ['warning']},
+    plain: {kind: 'null', warnings: ['warning']},
+    block: {kind: 'blocked', ruleIndex: 0}, activeHandles: 0,
+  });
+});

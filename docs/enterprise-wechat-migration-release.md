@@ -35,8 +35,8 @@ nested level. An exempt key preserves its entire copied subtree; ordinary
 siblings and array elements still use the required server filter. Regression
 tests use a filter that changes strings, and reject accessors and cycles even
 inside exempt subtrees. This does not implement the earlier ThinkPHP filter
-stage or connect the byte and PCRE helpers to a complete `filter_str` policy.
-PHP URL behavior also remains unimplemented. Non-exempt
+stage or connect the byte, PCRE and URL helpers to a complete production
+`filter_str` policy. Non-exempt
 boolean coercion, arbitrary numbers and numeric object key ordering also remain
 outside the candidate's established compatibility.
 
@@ -51,15 +51,15 @@ propagate separately from no match. A compiled pattern must be disposed by its
 owner. Global replacement copies a subject into Wasm once per pattern.
 
 The parser requires a caller-declared PHP 8.0–8.5/C-locale profile. This profile
-has not been observed on the target deployment. Parser and replacement inputs
-must already be trusted, bounded byte snapshots. These helpers do not implement
+has not been observed on the target deployment. Parser and replacement calls
+require explicit byte limits and take owned snapshots before processing. These helpers do not implement
 `sys_config` loading/cache/default behavior, PHP scalar coercion or URL
 semantics, warnings or `filter_str` error adaptation. Some special non-monotonic
 `\K` match spans are rejected. Repeated native UTF validation has not been
 optimized or measured against PHP. The engine is not connected to a production
-HTTP route or filter policy. Engine patterns and replacement have not been
-compared against a PHP interpreter; the separate byte capture below only uses
-native PCRE for fixed newline splitting.
+HTTP route or production filter policy. The additional preg capture below
+compares 59 bounded pattern/replacement cases; it does not establish general
+equivalence between PCRE versions or the target application profile.
 
 The checked module is built without JIT and has only a cryptographic
 `random_get` host import. It uses a 2 MiB initial/64 MiB maximum linear memory;
@@ -99,7 +99,8 @@ path. The source archive, binary, harness, inputs, exact stdout and C-locale
 64-bit runtime profile are recorded under `workers-ts/migration-test/oracle/`.
 CI replays these captured expectations and does not build or run PHP. The
 capture's PCRE 10.42 only evaluates the fixed newline expression; it does not
-validate the PCRE2 10.49 engine above.
+validate the PCRE2 10.49 engine above. The separate preg capture described below
+adds actual pattern/replacement comparisons.
 
 This is not the observed production PHP profile or an exhaustive compatibility
 proof. The protected application's `filter_str` decodes and splits before
@@ -109,6 +110,49 @@ or cache, implement URL handling, or establish transaction/config authority.
 They remain disconnected from production HTTP policies. The oracle never
 bootstraps the protected PHP application. The build and capture procedure, plus
 its exact limits, are documented in the oracle README.
+
+## String-byte filter composition
+
+`PhpPregFunctions` preserves the distinction between PHP preg success and
+false/null outcomes: a type-2 condition continues after a pattern error and
+stops on the first match, while sequential replacement stops on failure.
+Unexpected host failures, invalid server profiles and application limits throw.
+The empty-match retry now permits a consumed prefix reset by `\K`; native PHP
+returns `a` for `/(?:|a\Kb)/` over `ab`, where the earlier candidate rejected
+the span. Non-monotonic spans remain rejected.
+
+`PhpUrl` implements the fixed PHP 8.3/C default validator followed by parsing
+on bounded bytes. It preserves the PHP scheme/host/user/port/path/query/fragment
+behavior, including integer port zero, without using a WHATWG URL parser. It
+does not expose arbitrary independent `parse_url` component flags. Adapted
+upstream source pins, PHP License 3.01 and author notices are retained under
+`workers-ts/vendor/php-compat/`.
+
+`PhpFilterString` composes decoding, splitting, preg operations and URL behavior
+for an explicitly resolved **string-byte config and integer mode**. It tests
+the original encoded config for PHP string truthiness after decoding/splitting,
+retains type-2 error/short-circuit behavior, and distinguishes a non-URL null
+replacement from URL concatenation with null. The URL branch constructs
+`scheme://host` without port/userinfo and removes every literal occurrence from
+the original string, as the PHP source does. It records missing-host and preg
+diagnostics plus warning severity classes; actual warning handlers, var_dump
+output and exception presentation remain outside this byte API.
+
+Three new synthetic native captures provide 59 preg, 114 validator/parser and
+93 composed-filter cases. Every result is compared with TypeScript, including
+the composed bytes/null/block outcomes and warning severity classes. The
+fixtures retain the exact PHP stdout, inputs, harnesses, binary/source pins and
+profile; CI replays JSON expectations. They use PHP 8.3.36 with PCRE 10.42;
+the candidate uses PCRE2 10.49, so this is a finite comparison, not general
+engine-version equivalence. No protected application is loaded.
+
+Production integration still requires the real `sys_config` storage decoder,
+defaults, cache and selection behavior; PHP scalar/numeric coercion and JSON
+boundary behavior; the observed runtime/locale; and application error handling.
+The byte API does not yet implement `TrustedCompatibilityFilter.compile` over
+the raw DAO `ConfigValue` objects, establish configuration authority, or wire
+the production routes. Physical transaction/all-writer/database acceptance and
+the original complete CI gates remain required before merging/deployment.
 
 ## Offline catalog preparation
 

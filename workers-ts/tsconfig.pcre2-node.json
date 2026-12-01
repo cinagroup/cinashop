@@ -8,12 +8,18 @@
     "src/services/work/PhpByteString.ts",
     "src/services/work/PhpBase64.ts",
     "src/services/work/PhpFilterRules.ts",
+    "src/services/work/PhpPregFunctions.ts",
+    "src/services/work/PhpUrl.ts",
+    "src/services/work/PhpFilterString.ts",
     "migration-test/test/pcre2-wasm.test.ts",
     "migration-test/test/php-preg-pattern.test.ts",
     "migration-test/test/php-preg-replace.test.ts",
     "migration-test/test/php-base64.test.ts",
     "migration-test/test/php-filter-rules.test.ts",
-    "migration-test/test/php-byte-oracle.test.ts"
+    "migration-test/test/php-byte-oracle.test.ts",
+    "migration-test/test/php-preg-oracle.test.ts",
+    "migration-test/test/php-url.test.ts",
+    "migration-test/test/php-filter-string.test.ts"
   ],
   "exclude": ["node_modules"]
 }

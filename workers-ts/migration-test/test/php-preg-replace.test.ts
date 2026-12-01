@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createPcre2Wasm, Pcre2Error, type Pcre2Pattern } from '../../src/services/work/Pcre2Wasm';
 import { PCRE2_COMPILE } from '../../src/services/work/PhpPregPattern';
-import { PhpPregUnsupportedSpanError, replacePhpPregEmpty } from '../../src/services/work/PhpPregReplace';
+import { PhpPregUnsupportedSpanError, replacePhpPregEmpty as replaceWithLimit } from '../../src/services/work/PhpPregReplace';
 
 const b = (s: string) => new TextEncoder().encode(s);
 const str = (s: Uint8Array) => new TextDecoder().decode(s);
 const wasm = new WebAssembly.Module(readFileSync(new URL('../../vendor/pcre2/pcre2-10.49.wasm', import.meta.url)));
 const engine = createPcre2Wasm(wasm, { maxPatternBytes: 4096, maxSubjectBytes: 65536, matchLimit: 1000000, depthLimit: 1000, heapLimitKiB: 1024 });
+const replacePhpPregEmpty = (subject: Uint8Array, patterns: readonly Pcre2Pattern[]) => replaceWithLimit(subject, patterns, 65536);
 
 function withPatterns<T>(sources: readonly string[], run: (patterns: Pcre2Pattern[]) => T, options = 0): T {
   const patterns: Pcre2Pattern[] = [];
@@ -23,6 +24,10 @@ function withPatterns<T>(sources: readonly string[], run: (patterns: Pcre2Patter
 describe('PHP global empty replacement through real PCRE2 wasm', () => {
   it('retries a zero-width match at the same offset before advancing', () => {
     withPatterns(['(?:|a)'], patterns => expect(str(replacePhpPregEmpty(b('ab'), patterns))).toBe('b'));
+  });
+  it('preserves a consumed prefix reset by K during anchored empty retry', () => {
+    withPatterns(['(?:|a\\Kb)'], patterns => expect(str(replacePhpPregEmpty(b('ab'), patterns))).toBe('a'));
+    withPatterns(['(?:|a\\K)'], patterns => expect(str(replacePhpPregEmpty(b('ab'), patterns))).toBe('ab'));
   });
   it('advances one UTF-8 character after empty retry failure', () => {
     withPatterns(['(?:|雪)'], patterns => expect(str(replacePhpPregEmpty(b('a雪b'), patterns))).toBe('ab'), PCRE2_COMPILE.UTF | PCRE2_COMPILE.UCP);
@@ -55,6 +60,18 @@ describe('PHP global empty replacement through real PCRE2 wasm', () => {
     });
     expect(engine.activeHandles()).toBe(0);
   });
+  it('enforces subject budgets without patterns and without caller iteration', () => {
+    const input = b('abc');
+    Object.defineProperty(input, 'byteLength', { value: 0 });
+    Object.defineProperty(input, Symbol.iterator, { get: () => { throw new Error('iterator must not run'); } });
+    expect(() => replaceWithLimit(input, [], 2)).toThrow(RangeError);
+    expect(str(replaceWithLimit(input, [], 3))).toBe('abc');
+    expect(() => replaceWithLimit(new Uint8Array(new SharedArrayBuffer(1)), [], 1)).toThrow(TypeError);
+    expect(() => replaceWithLimit(new Proxy(b('a'), {}), [], 1)).toThrow(TypeError);
+    for (const limit of [-1, NaN, Infinity, 1.5, 0x100000000]) {
+      expect(() => replaceWithLimit(input, [], limit)).toThrow();
+    }
+  });
 });
 
 describe('unsupported spans and error propagation', () => {
@@ -64,7 +81,7 @@ describe('unsupported spans and error propagation', () => {
   it.each([{ start: 2, end: 1 }, { start: -1, end: 0 }, { start: 0, end: 4 }, { start: NaN, end: 1 }])('rejects invalid span %o', span => {
     expect(() => replacePhpPregEmpty(b('abc'), [stub(() => span)])).toThrow(PhpPregUnsupportedSpanError);
   });
-  it('rejects a non-progressing or unanchored empty retry', () => {
+  it('rejects a non-progressing empty retry', () => {
     let calls = 0;
     const pattern = stub(() => ++calls === 1 ? { start: 0, end: 0 } : { start: 0, end: 0 });
     expect(() => replacePhpPregEmpty(b('a'), [pattern])).toThrow(PhpPregUnsupportedSpanError);

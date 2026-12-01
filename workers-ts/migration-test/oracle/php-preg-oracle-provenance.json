@@ -1,0 +1,65 @@
+{
+  "schema": "php-preg-oracle-provenance/v1",
+  "phpSource": {
+    "version": "8.3.36",
+    "archiveUrl": "https://www.php.net/distributions/php-8.3.36.tar.xz",
+    "archiveSha256": "dd54693aa334c5c4d72e9aee96b082c2473750a18a6c1d105789c93a3b1692fd"
+  },
+  "cli": {
+    "bytes": 8952024,
+    "sha256": "c953e985e258724dbed66e419f0b8a88779fa129655b0ca6531f60e0045a87b9"
+  },
+  "runtime": {
+    "phpVersion": "8.3.36",
+    "phpVersionId": 80336,
+    "phpIntSize": 8,
+    "pcreVersion": "10.42 2022-12-12",
+    "pcreJit": false,
+    "backtrackLimit": "100000",
+    "recursionLimit": "1000",
+    "locale": "C",
+    "filterExtension": true
+  },
+  "arguments": [
+    "-n",
+    "-d",
+    "pcre.jit=0",
+    "-d",
+    "pcre.backtrack_limit=100000",
+    "-d",
+    "pcre.recursion_limit=1000",
+    "-d",
+    "memory_limit=64M",
+    "-d",
+    "display_errors=0",
+    "-d",
+    "log_errors=0",
+    "php-preg-oracle.php"
+  ],
+  "exitCode": 0,
+  "stderrBytes": 0,
+  "caseCount": 59,
+  "files": {
+    "input": {
+      "path": "php-preg-oracle-input.json",
+      "bytes": 7441,
+      "sha256": "1263f1e9c47ac9d9746efef1433e93cced0328019c5e117cb38239585e03649b"
+    },
+    "output": {
+      "path": "php-preg-oracle-output.json",
+      "bytes": 18809,
+      "sha256": "d29d70f68ca64308b34c7b7c7c0bada0c59a7fe9769e429f4fc5b5d6540da519"
+    },
+    "harness": {
+      "path": "php-preg-oracle.php",
+      "bytes": 3815,
+      "sha256": "efa72b03e299f64163c9b641af5a78ca23da3663b49f5d14975280758725e04e"
+    }
+  },
+  "limits": [
+    "Fixed PHP8.3.36/PCRE10.42 versus candidate PCRE10.49; bounded differential cases, not general version equivalence.",
+    "Only byte arguments and preg operations; no config coercion/URL/application bootstrap.",
+    "The candidate exposes typed parse/compile/match errors, not PHP warning messages or preg_last_error number emulation.",
+    "Unexpected host failures and explicit application byte/count limits throw."
+  ]
+}

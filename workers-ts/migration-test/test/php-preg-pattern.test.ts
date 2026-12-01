@@ -3,7 +3,7 @@ import { parsePhpPregPattern, PCRE2_COMPILE, PCRE2_EXTRA_CASELESS_RESTRICT, type
 
 const profile: PhpPregProfile = { phpMinor: '8.3', locale: 'C', pcre2CaselessRestrict: true };
 const bytes = (s: string) => new TextEncoder().encode(s);
-const parse = (s: string, p: PhpPregProfile = profile) => parsePhpPregPattern(bytes(s), p);
+const parse = (s: string, p: PhpPregProfile = profile) => parsePhpPregPattern(bytes(s), p, 4096);
 const body = (s: string) => {
   const result = parse(s);
   if (!result.ok) throw new Error(result.reason);
@@ -39,7 +39,7 @@ describe('PHP preg byte delimiter and option parser', () => {
     expect(PCRE2_COMPILE.UTF | PCRE2_COMPILE.UCP).toBe(0x000a0000);
   });
   it('requires explicit PHP version, C locale and r capability', () => {
-    expect(parsePhpPregPattern(bytes('/x/'), {} as PhpPregProfile)).toMatchObject({ ok: false, reason: 'invalid_profile' });
+    expect(parsePhpPregPattern(bytes('/x/'), {} as PhpPregProfile, 4096)).toMatchObject({ ok: false, reason: 'invalid_profile' });
     for (const minor of ['8.0', '8.1'] as const) expect(parse('/x/n', { ...profile, phpMinor: minor })).toMatchObject({ ok: false, reason: 'unknown_modifier' });
     for (const minor of ['8.2', '8.3', '8.4', '8.5'] as const) expect(parse('/x/n', { ...profile, phpMinor: minor })).toMatchObject({ ok: true, compileOptions: PCRE2_COMPILE.NO_AUTO_CAPTURE });
     expect(parse('/x/r', profile)).toMatchObject({ ok: false, reason: 'unknown_modifier' });
@@ -55,10 +55,22 @@ describe('PHP preg byte delimiter and option parser', () => {
   });
   it('retains arbitrary bytes including body NUL and returns an owned snapshot', () => {
     const input = new Uint8Array([47, 0, 255, 47]);
-    const result = parsePhpPregPattern(input, profile);
+    const result = parsePhpPregPattern(input, profile, 4096);
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error(result.reason);
     input[1] = 99;
     expect(Array.from(result.body)).toEqual([0, 255]);
+  });
+  it('bounds real input slots before parsing and never invokes a caller iterator', () => {
+    const input = bytes('/x/');
+    Object.defineProperty(input, 'byteLength', { value: 0 });
+    Object.defineProperty(input, Symbol.iterator, { get: () => { throw new Error('iterator must not run'); } });
+    expect(() => parsePhpPregPattern(input, profile, 2)).toThrow(RangeError);
+    expect(parsePhpPregPattern(input, profile, 3)).toMatchObject({ ok: true });
+    expect(() => parsePhpPregPattern(new Uint8Array(new SharedArrayBuffer(3)), profile, 3)).toThrow(TypeError);
+    expect(() => parsePhpPregPattern(new Proxy(bytes('/x/'), {}), profile, 3)).toThrow(TypeError);
+    for (const limit of [-1, NaN, Infinity, 1.5, 0x100000000]) {
+      expect(() => parsePhpPregPattern(input, profile, limit)).toThrow();
+    }
   });
 });

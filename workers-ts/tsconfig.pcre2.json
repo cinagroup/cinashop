@@ -10,6 +10,9 @@
     "src/services/work/PhpByteString.ts",
     "src/services/work/PhpBase64.ts",
     "src/services/work/PhpFilterRules.ts",
+    "src/services/work/PhpPregFunctions.ts",
+    "src/services/work/PhpUrl.ts",
+    "src/services/work/PhpFilterString.ts",
     "migration-test/runtime/*.ts",
     "vitest.pcre2-runtime.config.ts"
   ],
