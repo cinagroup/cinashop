@@ -174,8 +174,12 @@ export abstract class BaseDao<TTable extends AnyPgTable> {
   async save(
     data: Partial<TTable["$inferInsert"]>,
   ): Promise<TTable["$inferSelect"]> {
+    // Resolve the builder against a PostgreSQL table rather than propagating
+    // the unresolved TTable into Drizzle's conditional/mapped query types.
+    // This is the same object; the public input and result stay TTable-bound.
+    const table: AnyPgTable = this.table;
     const rows = await this.db
-      .insert(this.table)
+      .insert(table)
       .values(data as never)
       .returning();
     if (!rows[0]) throw new Error("insert returned no row");
@@ -192,8 +196,9 @@ export abstract class BaseDao<TTable extends AnyPgTable> {
     }
     const where = typeof id === "number" ? eq(this.pk, id as never) : this.buildWhere(id);
     if (!where) throw new Error("Refusing unscoped update");
+    const table: AnyPgTable = this.table;
     await this.db
-      .update(this.table)
+      .update(table)
       .set(data as never)
       .where(where);
   }
@@ -205,7 +210,8 @@ export abstract class BaseDao<TTable extends AnyPgTable> {
     }
     const where = typeof id === "number" ? eq(this.pk, id as never) : this.buildWhere(id);
     if (!where) throw new Error("Refusing unscoped delete");
-    await this.db.delete(this.table).where(where);
+    const table: AnyPgTable = this.table;
+    await this.db.delete(table).where(where);
   }
 
   /**
@@ -232,8 +238,9 @@ export abstract class BaseDao<TTable extends AnyPgTable> {
     if (!cond) throw new Error("Refusing unscoped increment");
     const col = this.cols[field];
     if (!col) throw new Error(`字段不存在: ${field}`);
+    const table: AnyPgTable = this.table;
     await this.db
-      .update(this.table)
+      .update(table)
       .set({
         [field]: sql`${col} + ${n}`,
       } as never)
@@ -260,8 +267,9 @@ export abstract class BaseDao<TTable extends AnyPgTable> {
     // 完整 WHERE = 基础条件 AND field >= n
     const fullCond = and(condBase, sql`${col} >= ${n}`);
 
+    const table: AnyPgTable = this.table;
     const rows = await this.db
-      .update(this.table)
+      .update(table)
       .set({
         [field]: sql`${col} - ${n}`,
       } as never)

@@ -82,6 +82,13 @@ replace either complete backend type configuration. The separate runtime
 fixture tests the static module in workerd with no database or production
 bindings; it does not establish application authentication or transaction safety.
 
+The portable suite also runs the shared BaseDao single-table SQL-generation
+regression. The DAO's write builders receive an explicitly typed PostgreSQL
+table boundary while its public concrete insert/select types remain intact.
+Wrong field/value compile assertions accompany scoped CRUD and guarded-decrement
+checks. This does not change the original typecheck roots or heap limit and
+does not by itself prove that their memory exhaustion is resolved.
+
 ## PHP filter rule bytes
 
 Standalone helpers now implement non-strict Base64 decoding and the fixed

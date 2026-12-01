@@ -19,7 +19,9 @@
     "migration-test/test/php-byte-oracle.test.ts",
     "migration-test/test/php-preg-oracle.test.ts",
     "migration-test/test/php-url.test.ts",
-    "migration-test/test/php-filter-string.test.ts"
+    "migration-test/test/php-filter-string.test.ts",
+    "migration-test/test/base-dao-write-boundary.test.ts",
+    "test/type-contracts/base-dao-write-boundary.ts"
   ],
   "exclude": ["node_modules"]
 }
