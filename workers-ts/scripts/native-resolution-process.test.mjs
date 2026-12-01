@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { captureResolutionProcess } from './native-resolution-process.mjs';
+import { captureResolutionProcess, readResolutionLines } from './native-resolution-process.mjs';
 const sha = x => createHash('sha256').update(x).digest('hex');
 const fixture = () => { const root=mkdtempSync(join(tmpdir(),'resolution-process-')); return {
   root, stdoutPath:join(root,'out'), stderrPath:join(root,'err'), clean:()=>rmSync(root,{recursive:true,force:true}) }; };
@@ -40,5 +40,44 @@ test('terminates a process after timeout without declaring completion',async()=>
 test('does not overwrite existing output and closes the first file if the second open fails',async()=>{
  const f=fixture();try{writeFileSync(f.stderrPath,'keep');await assert.rejects(captureResolutionProcess({...base(f),args:[]}));
   assert.equal(readFileSync(f.stderrPath,'utf8'),'keep');assert.equal(readFileSync(f.stdoutPath).length,0);
+ }finally{f.clean();}
+});
+
+test('streams complete LF lines, preserving CR, empty lines and UTF-8 split across chunks',()=>{
+ const f=fixture();try{
+  const body=Buffer.from('x'.repeat(65535)+'€\r\n\nlast\n');writeFileSync(f.stdoutPath,body);
+  const lines=[...readResolutionLines(f.stdoutPath,{expectedBytes:body.length,expectedSha256:sha(body),maxLineBytes:65540})];
+  assert.deepEqual(lines,['x'.repeat(65535)+'€\r','','last']);
+ }finally{f.clean();}
+});
+test('rejects byte, line and count limits, incomplete EOF, invalid UTF-8 and hash mismatch',()=>{
+ const f=fixture();try{
+  const body=Buffer.from('abc\ndef\n');writeFileSync(f.stdoutPath,body);
+  const opts={expectedBytes:body.length,expectedSha256:sha(body)};
+  assert.throws(()=>[...readResolutionLines(f.stdoutPath,{...opts,maxBytes:7})],/size differs/);
+  assert.throws(()=>[...readResolutionLines(f.stdoutPath,{...opts,maxLineBytes:2})],/line limit/);
+  assert.throws(()=>[...readResolutionLines(f.stdoutPath,{...opts,maxLines:1})],/line limit/);
+  assert.throws(()=>[...readResolutionLines(f.stdoutPath,{...opts,expectedSha256:'0'.repeat(64)})],/hash differs/);
+  const tail=Buffer.from('abc');writeFileSync(f.stdoutPath,tail);
+  assert.throws(()=>[...readResolutionLines(f.stdoutPath,{expectedBytes:tail.length,expectedSha256:sha(tail)})],/incomplete EOF/);
+  const invalid=Buffer.from([0x61,0xff,0x0a]);writeFileSync(f.stdoutPath,invalid);
+  assert.throws(()=>[...readResolutionLines(f.stdoutPath,{expectedBytes:invalid.length,expectedSha256:sha(invalid)})],TypeError);
+ }finally{f.clean();}
+});
+test('rejects symbolic-link input and preserves BOM for the caller to validate',()=>{
+ const f=fixture();try{
+  const body=Buffer.from([0xef,0xbb,0xbf,0x78,0x0a]);writeFileSync(f.stdoutPath,body);symlinkSync(f.stdoutPath,f.stderrPath);
+  const opts={expectedBytes:body.length,expectedSha256:sha(body)};
+  assert.throws(()=>[...readResolutionLines(f.stderrPath,opts)],/regular file/);
+  assert.deepEqual([...readResolutionLines(f.stdoutPath,opts)],['\ufeffx']);
+ }finally{f.clean();}
+});
+test('rejects a file that grows while its lines are being consumed',()=>{
+ const f=fixture();try{
+  const body=Buffer.from('first\n');writeFileSync(f.stdoutPath,body);
+  const iter=readResolutionLines(f.stdoutPath,{expectedBytes:body.length,expectedSha256:sha(body)});
+  assert.deepEqual(iter.next(),{value:'first',done:false});
+  appendFileSync(f.stdoutPath,'later\n');
+  assert.throws(()=>[...iter],/byte limit|changed/);
  }finally{f.clean();}
 });

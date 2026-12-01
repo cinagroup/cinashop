@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, statfsSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { captureResolutionProcess } from './native-resolution-process.mjs';
-import { parseResolutionTrace, compareResolutionTraces } from './native-resolution-compare.mjs';
+import { captureResolutionProcess, readResolutionLines } from './native-resolution-process.mjs';
+import { parseResolutionTraceLines, compareResolutionTraces } from './native-resolution-compare.mjs';
 
 const ownDir = dirname(fileURLToPath(import.meta.url));
 const workerDir = resolve(ownDir, '..');
@@ -161,6 +161,8 @@ async function main() {
   const originalLib = dirname(realpathSync(require.resolve('typescript/lib/lib.d.ts')));
   const nativeLib = realpathSync(dirname(binary));
   const resolutions = [];
+  const maxOutputBytes = 100663296; // 96 MiB; four serial probes, no heap increase.
+  let probesStarted = 0;
   for (const [index, item] of configs.entries()) {
     const name = index === 0 ? 'unit' : 'runtime';
     const captures = [], parsed = [];
@@ -170,9 +172,13 @@ async function main() {
       const command = native ? binary : process.execPath;
       const args = [...(native ? [] : [originalCli]), '-p', config,
         ...(native ? ['--checkers', '1'] : []), '--listFilesOnly', '--traceResolution', '--noEmit', '--pretty', 'false'];
+      const disk = statfsSync(output);
+      const requiredFree = (4 - probesStarted) * maxOutputBytes + 268435456;
+      if (disk.bavail * disk.bsize < requiredFree) fail('insufficient disk budget for resolution observations');
+      probesStarted++;
       const capture = await captureResolutionProcess({ command, args, cwd: workerDir,
         env: native ? { ...process.env, GOMEMLIMIT: '6GiB' } : process.env,
-        stdoutPath: resolve(output, `${label}.stdout.log`), stderrPath: resolve(output, `${label}.stderr.log`) });
+        stdoutPath: resolve(output, `${label}.stdout.log`), stderrPath: resolve(output, `${label}.stderr.log`), maxOutputBytes });
       captures.push({ ...capture, configSha256: sha(readFileSync(config)),
         executableSha256: sha(readFileSync(command)), cliSha256: native ? null : sha(readFileSync(originalCli)) });
       try {
@@ -180,7 +186,9 @@ async function main() {
           parsed.push({ complete: false, error: 'process output incomplete or stderr not empty' });
           continue;
         }
-        const trace = parseResolutionTrace(readFileSync(capture.stdout.path, 'utf8'), {
+        const trace = parseResolutionTraceLines(readResolutionLines(capture.stdout.path, {
+          expectedBytes: capture.stdout.bytes, expectedSha256: capture.stdout.sha256, maxBytes: maxOutputBytes,
+        }), {
           compilerLibRoot: native ? nativeLib : originalLib, repoRoot,
           rootFiles: item.rootFiles, ambientFiles: item.ambientTypes.map(t => t.original),
           ambientRequestMap: Object.fromEntries(item.ambientTypes.flatMap(t => [[t.requested, t.original], [t.candidate, t.original]])),
@@ -202,10 +210,16 @@ async function main() {
         equal: comparison.equal === true && projectContentEqual };
     }
     catch (error) { comparison = { complete: false, error: error instanceof Error ? error.message : 'resolution comparison failed' }; }
-    resolutions.push({ name, captures, parsed, comparison });
-    writeFileSync(resolve(output, `${name}.resolution.json`), `${JSON.stringify(resolutions.at(-1), null, 2)}\n`, { flag: 'wx' });
+    const report = `${name}.resolution.json`;
+    const reportText = `${JSON.stringify({ name, captures, parsed, comparison }, null, 2)}\n`;
+    if (Buffer.byteLength(reportText) > 67108864) fail('resolution report exceeds64MiB');
+    writeFileSync(resolve(output, report), reportText, { flag: 'wx' });
+    resolutions.push({ name, report, captures, comparison,
+      traceSummary: parsed.map(p => ({ complete: p.complete, error: p.error ?? null,
+        edges: p.edges?.length ?? null, files: p.files?.length ?? null,
+        ambientModuleEvents: p.ambientModules?.length ?? null, hashedFiles: p.fileEvidence?.length ?? null })) });
   }
-  writeFileSync(resolve(output, 'resolution-result.json'), `${JSON.stringify({ schema: 'native-resolution-observation/v1',
+  writeFileSync(resolve(output, 'resolution-result.json'), `${JSON.stringify({ schema: 'native-resolution-observation/v2',
     originalVersion: ts5.version, nativeVersion: pin.typescriptVersion, resolutions,
     limitations: ['Resolution observations only; original complete typecheck gates remain required.',
       'Compiler standard library differences are reported separately; matching paths do not establish matching file bytes or type diagnostics.'] }, null, 2)}\n`, { flag: 'wx' });

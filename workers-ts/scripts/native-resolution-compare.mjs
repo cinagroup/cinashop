@@ -25,24 +25,47 @@ const traceDetail = [
   /^Found '[^']+' at '[^']+'\.$/,
   /^Entering conditional exports\.$/, /^Exiting conditional exports\.$/,
   /^Matched '[^']+' condition '[^']+'\.$/, /^Resolved under condition '[^']+'\.$/,
+  /^Saw non-matching condition '[^']+'\.$/,
+  /^Failed to resolve under condition '[^']+'\.$/,
+  /^Resolution of non-relative name failed; trying with modern Node resolution features disabled to see if npm library needs configuration update\.$/,
   /^Using '[^']+' subpath '[^']+' with target '[^']+'\.$/,
   /^'[^']+' does not have a '[^']+' field\.$/,
+  /^'[^']+' has a '[^']+' field\.$/,
+  /^'package\.json' has a 'typesVersions' field with version-specific path mappings\.$/,
+  /^'package\.json' has a 'typesVersions' entry '[^']+' that matches compiler version '[^']+', looking for a pattern to match module name '[^']+'\.$/,
+  /^'package\.json' does not have a 'typesVersions' entry that matches version '[0-9]+\.[0-9]+'\.$/,
+  /^'[^']+' has '[^']+' field '[^']+' that references '[^']+'\.$/,
+  /^Failed to find peerDependency '[^']+'\.$/,
+  /^Found peerDependency '[^']+' with '[^']+' version\.$/,
   /^Resolving real path for '[^']+', result '[^']+'\.$/,
   /^Resolving with primary search path '[^']+'\.$/,
   /^Looking up in '[^']+' folder, initial location '[^']+'\.$/,
   /^File name '[^']+' has a '[^']+' extension - stripping it\.$/,
 ];
 const moduleStart = /^======== Resolving module '([^']+)' from '([^']+)'\. ========$/;
-const typeStart = /^======== Resolving type reference directive '([^']+)', containing file '([^']+)', root directory '[^']*'\. ========$/;
+const typeStart = /^======== Resolving type reference directive '([^']+)', containing file '([^']+)'(?:, root directory '[^']*')?\. ========$/;
 const moduleEnd = /^======== Module name '([^']+)' was (?:successfully resolved to '([^']+)'(?: with Package ID '([^']+)')?|(not resolved))\. ========$/;
-const typeEnd = /^======== Type reference directive '([^']+)' was (?:successfully resolved to '([^']+)'(?: with Package ID '([^']+)')?, primary: (?:true|false)|(not resolved))\. ========$/;
+const typeEnd = /^======== Type reference directive '([^']+)' was (?:successfully resolved to '([^']+)'(?: with Package ID '([^']+)')?, primary: (true|false)|(not resolved))\. ========$/;
 const modeLine = /^Resolving in (CJS|ESM) mode with conditions (.+)\.$/;
 const cacheLine = /^Resolution for module '([^']+)' was found in cache from location '([^']+)'\.$/;
 const syntheticLib = /^__lib_node_modules_lookup_lib\.[A-Za-z0-9.\-_]+\.d\.ts__\.ts$/;
 const libName = /^lib\.[A-Za-z0-9.\-_]+\.d\.ts$/;
 
+function* textLines(text) {
+  let position = 0;
+  while (position < text.length) {
+    const end = text.indexOf('\n', position);
+    if (end < 0) bad('incomplete capture');
+    yield text.slice(position, end);
+    position = end + 1;
+  }
+}
 export function parseResolutionTrace(text, options) {
-  if (typeof text !== 'string' || !text.endsWith('\n') || text.includes('\r') || !options || options.captureComplete !== true) bad('incomplete capture');
+  if (typeof text !== 'string' || !text.endsWith('\n')) bad('incomplete capture');
+  return parseResolutionTraceLines(textLines(text), options);
+}
+export function parseResolutionTraceLines(lines, options) {
+  if (!lines || typeof lines[Symbol.iterator] !== 'function' || !options || options.captureComplete !== true) bad('incomplete capture');
   const repoRoot = abs(options.repoRoot), libRoot = abs(options.compilerLibRoot);
   if (!Array.isArray(options.rootFiles) || !options.rootFiles.length || !Array.isArray(options.ambientFiles) || !options.ambientFiles.length || !Array.isArray(options.ambientOrigins) || !options.ambientOrigins.length) bad('explicit roots and ambient identity required');
   const roots = options.rootFiles.map(abs), ambient = options.ambientFiles.map(abs), origins = options.ambientOrigins.map(abs);
@@ -50,16 +73,24 @@ export function parseResolutionTrace(text, options) {
   const mapping = options.ambientRequestMap;
   if (!mapping || Object.getPrototypeOf(mapping) !== Object.prototype && Object.getPrototypeOf(mapping) !== null) bad('explicit ambient request map required');
   for (const [request, target] of Object.entries(mapping)) if (!request || typeof target !== 'string' || !target) bad('invalid ambient request map');
-  const files = new Set(), edges = new Map(), history = []; let block = null, inFiles = false;
+  const files = new Set(), edges = new Map(), ambientModules = new Map(), cacheIndex = new Map(); let block = null, inFiles = false;
   const add = edge => {
     const k = key([edge.kind, edge.from, edge.request, edge.mode, edge.conditions]);
     if (edges.has(k) && key(edges.get(k)) !== key(edge)) bad('conflicting resolution');
-    edges.set(k, edge); history.push(edge);
+    if (!edges.has(k) && edges.size >= 100000) bad('edge limit exceeded');
+    edges.set(k, edge);
+    if (edge.kind === 'module') {
+      const cacheKey = key([edge.request,path.posix.dirname(edge.rawFrom),edge.resolved,edge.packageId]);
+      const candidates = cacheIndex.get(cacheKey) ?? new Map();
+      candidates.set(key([edge.mode,edge.conditions]),{mode:edge.mode,conditions:edge.conditions});
+      cacheIndex.set(cacheKey,candidates);
+    }
   };
   let lineNumber = 0;
-  for (const line of text.slice(0, -1).split('\n')) {
+  for (const line of lines) {
     lineNumber++;
-    if (!line || line.includes('\0')) bad('empty or invalid line');
+    if (lineNumber > 1000000) bad('line limit exceeded');
+    if (typeof line !== 'string' || !line || line.length > 65536 || line.includes('\0') || line.includes('\r') || line.includes('\n')) bad('empty or invalid line');
     let m;
     if ((m = line.match(moduleStart)) || (m = line.match(typeStart))) {
       if (inFiles || block) bad('nested or late resolution');
@@ -69,10 +100,9 @@ export function parseResolutionTrace(text, options) {
     if ((m = line.match(moduleEnd)) || (m = line.match(typeEnd))) {
       if (!block || m[1] !== block.request || (line.startsWith('======== Module name ') ? 'module' : 'type') !== block.kind) bad('unmatched resolution end');
       const resolved = m[2] ? abs(m[2]) : null, packageId = m[3] ?? null;
-      if (block.cache) {
-        const candidates = history.filter(e => e.kind === 'module' && e.request === block.request && path.posix.dirname(e.rawFrom) === block.cache && e.resolved === resolved && e.packageId === packageId);
-        const identities = new Map(candidates.map(e => [key([e.mode,e.conditions]),e]));
-        if (identities.size !== 1 || block.mode !== null || block.conditions !== null) bad('ambiguous cached resolution');
+      if (block.cache && block.mode === null) {
+        const identities = cacheIndex.get(key([block.request,block.cache,resolved,packageId])) ?? new Map();
+        if (identities.size !== 1 || block.conditions !== null) bad(`ambiguous cached resolution at line ${lineNumber} (${identities.size} mode candidates): ${line.slice(0,160)}`);
         const cached = [...identities.values()][0]; block.mode = cached.mode; block.conditions = cached.conditions;
       }
       let from = block.from, request = block.request;
@@ -81,7 +111,9 @@ export function parseResolutionTrace(text, options) {
         request = mapping[request]; from = '@explicit-types';
       }
       const library = block.kind === 'module' && syntheticLib.test(path.posix.basename(from)) && request.startsWith('@typescript/lib-');
-      add({kind:block.kind,from,rawFrom:block.from,request,mode:block.mode,conditions:block.conditions,resolved,packageId,category:library?'compiler-library-lookup':'project'});
+      add({kind:block.kind,from,rawFrom:block.from,request,mode:block.mode,conditions:block.conditions,resolved,packageId,
+        ...(block.kind === 'type' ? { primary: resolved ? m[4] === 'true' : null } : {}),
+        category:library?'compiler-library-lookup':'project'});
       block = null; continue;
     }
     if (block && (m = line.match(modeLine))) {
@@ -92,10 +124,25 @@ export function parseResolutionTrace(text, options) {
       if (block.kind !== 'module' || block.cache || m[1] !== block.request) bad('invalid cache');
       block.cache=abs(m[2]); continue;
     }
+    if (block && (m = line.match(/^Resolution for type reference directive '([^']+)' was found in cache from location '([^']+)'\.$/))) {
+      if (block.kind !== 'type' || block.request !== m[1]) bad('invalid type cache');
+      abs(m[2]); continue;
+    }
+    if (block && (m = line.match(/^Skipping module '([^']+)' that looks like an absolute URI, target file types: [A-Za-z, ]+\.$/))) {
+      if (block.kind !== 'module' || block.request !== m[1]) bad('invalid skipped module');
+      continue;
+    }
+    if (!block && !inFiles && (m = line.match(/^Module '([^']+)' was resolved as locally declared ambient module in file '([^']+)'\.$/))) {
+      const resolved=abs(m[2]);
+      const observation={request:m[1],resolved};
+      if (!ambientModules.has(key(observation)) && ambientModules.size>=100000) bad('ambient module limit exceeded');
+      ambientModules.set(key(observation),observation);
+      continue;
+    }
     if (line.startsWith('========')) bad(`unknown resolution boundary at line ${lineNumber}: ${line.slice(0, 160)}`);
     if (!inFiles && traceDetail.some(re => re.test(line))) continue;
     if (!block && line.startsWith('/')) {
-      inFiles = true; const file=abs(line); if(files.has(file)) bad('duplicate file'); files.add(file); continue;
+      inFiles = true; const file=abs(line); if(files.has(file)) bad('duplicate file'); if(files.size>=20000) bad('file limit exceeded'); files.add(file); continue;
     }
     bad(`unknown trace line ${lineNumber}: ${line.slice(0, 160)}`);
   }
@@ -103,7 +150,7 @@ export function parseResolutionTrace(text, options) {
   for (const f of ambient) if (![...edges.values()].some(e => e.kind==='type' && e.from==='@explicit-types' && e.resolved===f)) bad('missing ambient resolution');
   const records=[...edges.values()].map(({rawFrom,...e})=>e).sort((a,b)=>key(a).localeCompare(key(b),'en'));
   const fileRows=[...files].sort().map(file=>({path:file,category:inside(libRoot,file)&&libName.test(path.posix.basename(file))?'compiler-library':'project'}));
-  return Object.freeze({complete:true,repoRoot,compilerLibRoot:libRoot,edges:records,files:fileRows});
+  return Object.freeze({complete:true,repoRoot,compilerLibRoot:libRoot,edges:records,files:fileRows,ambientModules:[...ambientModules.values()].sort((a,b)=>key(a).localeCompare(key(b),'en'))});
 }
 
 export function compareResolutionTraces(left, right) {
@@ -115,9 +162,12 @@ export function compareResolutionTraces(left, right) {
   const ll=normalized(left.edges,'compiler-library-lookup'), rl=normalized(right.edges,'compiler-library-lookup');
   const libs = (trace) => trace.files.filter(x=>x.category==='compiler-library').map(x=>path.posix.relative(trace.compilerLibRoot,x.path)).sort();
   const la=libs(left),ra=libs(right);
-  const mismatches={projectEdges:{leftOnly:difference(lp,rp),rightOnly:difference(rp,lp)},projectFiles:{leftOnly:difference(lf,rf),rightOnly:difference(rf,lf)},libraryEdges:{leftOnly:difference(ll,rl),rightOnly:difference(rl,ll)},libraryFiles:{leftOnly:la.filter(x=>!ra.includes(x)),rightOnly:ra.filter(x=>!la.includes(x))}};
-  const projectEqual = !mismatches.projectEdges.leftOnly.length&&!mismatches.projectEdges.rightOnly.length&&!mismatches.projectFiles.leftOnly.length&&!mismatches.projectFiles.rightOnly.length;
+  const lam=left.ambientModules.map(key).sort(), ram=right.ambientModules.map(key).sort();
+  const mismatches={projectEdges:{leftOnly:difference(lp,rp),rightOnly:difference(rp,lp)},projectFiles:{leftOnly:difference(lf,rf),rightOnly:difference(rf,lf)},ambientModules:{leftOnly:difference(lam,ram),rightOnly:difference(ram,lam)},libraryEdges:{leftOnly:difference(ll,rl),rightOnly:difference(rl,ll)},libraryFiles:{leftOnly:la.filter(x=>!ra.includes(x)),rightOnly:ra.filter(x=>!la.includes(x))}};
+  const projectEqual = !mismatches.projectEdges.leftOnly.length&&!mismatches.projectEdges.rightOnly.length&&!mismatches.projectFiles.leftOnly.length&&!mismatches.projectFiles.rightOnly.length&&!mismatches.ambientModules.leftOnly.length&&!mismatches.ambientModules.rightOnly.length;
   const equal = projectEqual && !mismatches.libraryEdges.leftOnly.length && !mismatches.libraryEdges.rightOnly.length
     && !mismatches.libraryFiles.leftOnly.length && !mismatches.libraryFiles.rightOnly.length;
-  return {complete:true,equal,projectEqual,mismatches,limitations:['Trace agreement does not prove semantic or diagnostic equivalence.','Compiler library contents and library lookup differences require separate review.']};
+  return {complete:true,equal,projectEqual,mismatches,limitations:['Trace agreement does not prove semantic or diagnostic equivalence.',
+    'Compiler library contents and library lookup differences require separate review.',
+    'Type-reference primary flags are retained; originalPath metadata cannot be fully reconstructed from these traces.']};
 }

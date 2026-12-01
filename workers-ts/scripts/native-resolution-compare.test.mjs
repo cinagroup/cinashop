@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseResolutionTrace as parse, compareResolutionTraces as compare } from './native-resolution-compare.mjs';
+import { parseResolutionTrace as parse, parseResolutionTraceLines as parseLines, compareResolutionTraces as compare } from './native-resolution-compare.mjs';
 
 const opts = { captureComplete:true, repoRoot:'/repo', compilerLibRoot:'/compiler/lib',
   rootFiles:['/repo/src/main.ts'], ambientFiles:['/repo/node_modules/@types/a/index.d.ts'],
@@ -78,4 +78,37 @@ test('treats package identity and conditional resolution mode as project differe
  const esm=base.replace('Resolving in CJS mode', 'Resolving in ESM mode');
  assert.equal(compare(parse(base,opts),parse(pkg,opts)).projectEqual,false);
  assert.equal(compare(parse(base,opts),parse(esm,opts)).projectEqual,false);
+});
+
+test('retains the observed primary flag when explicit ambient files match',()=>{
+ const original=parse(basic,opts);
+ const projected=parse(basic.replace('primary: true.', 'primary: false.'),opts);
+ assert.equal(original.edges.find(e=>e.kind==='type').primary,true);
+ assert.equal(projected.edges.find(e=>e.kind==='type').primary,false);
+ assert.equal(compare(original,projected).projectEqual,false);
+});
+test('iterable parsing agrees with text parsing and rejects malformed input lines',()=>{
+ function* lines(){for(const line of basic.slice(0,-1).split('\n'))yield line;}
+ assert.deepEqual(parseLines(lines(),opts),parse(basic,opts));
+ assert.throws(()=>parseLines(['valid\ninvalid'],opts),/invalid line/);
+ assert.throws(()=>parseLines(lines(),{...opts,captureComplete:false}),/incomplete capture/);
+});
+test('retains standalone locally declared ambient-module observations without inventing an importer',()=>{
+ const event="Module 'node:assert' was resolved as locally declared ambient module in file '/repo/node_modules/@types/a/index.d.ts'.";
+ const a=parse(output([...moduleBlock(),event,...typeBlock()]),opts), b=parse(basic,opts);
+ assert.deepEqual(a.ambientModules,[{request:'node:assert',resolved:'/repo/node_modules/@types/a/index.d.ts'}]);
+ assert.equal(compare(a,b).projectEqual,false);assert.equal(compare(a,b).mismatches.ambientModules.leftOnly.length,1);
+});
+test('recognizes observed package explanation and type-reference cache without dropping results',()=>{
+ const extra=["'package.json' has a 'peerDependencies' field.","Failed to find peerDependency '@aws-sdk/client-rds-data'.","Found peerDependency 'node' with '1.0' version.","Saw non-matching condition 'import'.","'package.json' has a 'typesVersions' field with version-specific path mappings.","'package.json' has a 'typesVersions' entry '>=4.1' that matches compiler version '5.9.3', looking for a pattern to match module name 'lib/index.d.ts'.","'package.json' does not have a 'typesVersions' entry that matches version '5.9'."];
+ const type=["======== Resolving type reference directive 'node', containing file '/repo/src/main.ts'. ========","Resolution for type reference directive 'node' was found in cache from location '/repo/node_modules'.","======== Type reference directive 'node' was successfully resolved to '/repo/node_modules/@types/a/index.d.ts' with Package ID 'node/index.d.ts@1.0.0', primary: false. ========"];
+ const observed=parse(output([...moduleBlock().slice(0,-1),...extra,moduleBlock().at(-1),...typeBlock(),...type]),opts);
+ assert.equal(observed.edges.find(e=>e.kind==='type'&&e.request==='node').packageId,'node/index.d.ts@1.0.0');
+});
+test('uses explicit cached-block mode but refuses to guess between multiple prior modes',()=>{
+ const cached=["======== Resolving module './value' from '/repo/src/third.ts'. ========","Resolution for module './value' was found in cache from location '/repo/src'.","======== Module name './value' was successfully resolved to '/repo/src/value.ts'. ========"];
+ const esm=moduleBlock('/repo/src/other.ts').map(x=>x.replace('Resolving in CJS mode','Resolving in ESM mode'));
+ assert.throws(()=>parse(output([...moduleBlock(),...esm,...cached,...typeBlock()]),opts),/2 mode candidates/);
+ const explicit=[cached[0],"Resolving in CJS mode with conditions 'require', 'types'.",cached[1],cached[2]];
+ assert.equal(parse(output([...explicit,...typeBlock()]),opts).edges.find(e=>e.kind==='module').conditions,"'require', 'types'");
 });

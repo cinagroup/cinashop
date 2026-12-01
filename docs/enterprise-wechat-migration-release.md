@@ -127,13 +127,34 @@ for the distinct compiler/API and checker behavior.
 The same isolated CI job records four sequential resolution observations: each
 original 5.9 configuration and its native candidate, using `--listFilesOnly`
 with `--traceResolution`. This mode does not check types. Each process has a
-120-second deadline and monitored 64 MiB output threshold, separate complete stdout/stderr files and hashes, and
+120-second deadline and monitored 96 MiB output threshold, separate complete
+stdout/stderr files and hashes, and
 recorded exit status. Incomplete output or unrecognized trace structure cannot
 be treated as matching resolution. The comparison includes importing files,
 module names, resolution conditions, targets, package identities, explicit
 ambient requests and full file lists; compiler library differences are reported
 separately. These observations remain diagnostic evidence and leave the original
 complete typecheck gates in place.
+
+The first 64 MiB observation rejected the native unit trace at 73,073,072 bytes;
+that capture remains incomplete evidence. Subsequent observations stream lines
+through bounded UTF-8/hash validation, cap line/file/edge counts and index cache
+lookups. Four sequential output budgets plus 256 MiB for reports must fit the
+runner's free disk before execution; individual reports are capped at 64 MiB.
+The revised output threshold does not change either compiler's heap or checker
+settings and does not retrospectively accept a rejected capture.
+
+The initial complete 5.9 captures also omit the current mode for some cached
+lookups where two previously observed modes remain possible. Those observations
+are rejected rather than selecting a mode. Ambient-module events that omit an
+importer are recorded separately. There is no accepted complete cross-compiler
+resolution comparison yet, and matching unresolved results do not mean that all
+imports resolve. A trace difference can reflect different logging or caching
+behavior as well as a resolution change; each requires review.
+Type-reference `primary` flags remain part of the observations, even when the
+resolved file is identical. The traces do not expose every `originalPath`
+identity field, so they cannot establish complete type-reference metadata
+equivalence.
 
 An existing catch-all `paths` mapping retains exactly its original targets.
 Adding a `baseUrl` target after that mapping would resolve imports that the
