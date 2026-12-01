@@ -109,8 +109,7 @@ export async function openPreparedMaintenanceDb(input:{
   ssl:loopback?false:'verify-full',
   connection:{application_name:applicationName,
    options:'-c search_path=public,pg_temp -c statement_timeout=5000 -c lock_timeout=1000 -c idle_in_transaction_session_timeout=5000'}});
- // DbClient erases relational schema types; retain the same runtime schema and proxy.
- const wrapped=preparedMaintenanceSql(raw),db=drizzle<Record<string,never>>(wrapped.client,{schema:schema as unknown as Record<string,never>}) as unknown as DbClient;
+ const wrapped=preparedMaintenanceSql(raw),db=drizzle(wrapped.client,{schema}) as unknown as DbClient;
  try{
   const [identity]=await db.execute<{database:string;databaseOid:string;role:string;oid:string;pid:number;host:string;port:number;safe:boolean}>(sql`SELECT
    current_database() AS database,(SELECT oid::text FROM pg_catalog.pg_database WHERE datname=current_database()) AS "databaseOid",
