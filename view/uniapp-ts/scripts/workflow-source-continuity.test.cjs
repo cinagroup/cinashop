@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
-const { WORKFLOW_FILE, PINS, RELEASE_PIN, decodeReleaseWorkflowProof, projectReleaseWorkflowToOperations,
+const { WORKFLOW_FILE, PINS, RELEASE_PIN, PCRE_PIN, decodePcreWorkflowProof, projectPcreWorkflowToRelease, decodeReleaseWorkflowProof, projectReleaseWorkflowToOperations,
   decodeWorkflowContinuityProof,
   projectCurrentWorkflowToLegacyCandidate: project } = require('./workflow-source-continuity.cjs');
 const root = resolve(__dirname, '../../..');
@@ -14,7 +14,8 @@ const current = readFileSync(resolve(root, WORKFLOW_FILE), 'utf8');
 const legacyBytes = readFileSync(resolve(root, 'workers-ts/test/fixtures/legacy-php-input-source-binding-20261103.json'));
 assert.equal(sha(legacyBytes), 'e5427c63002e4def70c41cd63c5c1e06bc771d6a2dc7400622db972f98f13d47');
 const legacy = JSON.parse(legacyBytes);
-const operationsCurrent = projectReleaseWorkflowToOperations(WORKFLOW_FILE, current);
+const releaseCurrent = projectPcreWorkflowToRelease(WORKFLOW_FILE, current);
+const operationsCurrent = projectReleaseWorkflowToOperations(WORKFLOW_FILE, releaseCurrent);
 const operationsPredecessor = operationsCurrent.replace(
   '        run: npm run test:admin-navigation && npm run test:purchased-label-tasks\n',
   '        run: npm run test:admin-navigation\n');
@@ -25,8 +26,9 @@ const intermediate = operationsPredecessor
     + "          git cat-file -e '353ec0ed03a860eafbc850e9983da505a7ade748^{commit}'\n", '');
 
 test('complete native workflow derives the independent legacy candidate through the release and three reviewed increments', () => {
-  assert.equal(Buffer.byteLength(current), RELEASE_PIN.current.bytes);
-  assert.equal(sha(current), RELEASE_PIN.current.sha256);
+  assert.equal(Buffer.byteLength(current), PCRE_PIN.current.bytes);
+  assert.equal(sha(current), PCRE_PIN.current.sha256);
+  assert.equal(sha(releaseCurrent), RELEASE_PIN.current.sha256);
   assert.equal(Buffer.byteLength(operationsCurrent), 21550);
   assert.equal(sha(operationsCurrent), PINS.operations.current.sha256);
   assert.equal(Buffer.byteLength(operationsPredecessor), 21512);
@@ -54,7 +56,7 @@ for (const [label, source] of [
   ['duplicated purchased-label execution', current.replace(' && npm run test:purchased-label-tasks', ' && npm run test:purchased-label-tasks && npm run test:purchased-label-tasks')],
   ['replaced Admin navigation', current.replace('npm run test:admin-navigation && npm run test:purchased-label-tasks', 'npm run test:purchased-label-tasks')],
   ['ignored purchased-label failure', current.replace(' && npm run test:purchased-label-tasks', ' && npm run test:purchased-label-tasks || true')],
-  ['old operations workflow fallback', operationsCurrent], ['valid intermediate fallback', intermediate], ['old candidate fallback', legacy.images.candidate.raw_utf8],
+  ['old release workflow fallback', releaseCurrent], ['old operations workflow fallback', operationsCurrent], ['valid intermediate fallback', intermediate], ['old candidate fallback', legacy.images.candidate.raw_utf8],
   ['f2 fallback', legacy.images.predecessor.raw_utf8],
 ]) test('refuses unreviewed live workflow or historical fallback: ' + label, () => {
   assert.notEqual(source, current);
@@ -108,10 +110,33 @@ test('the complete release proof is independently pinned and projects to the pri
   assert.deepEqual(proof.predecessor, PINS.operations.current);
   assert.equal(proof.inverseEdits.length, RELEASE_PIN.count);
   assert.ok(Object.isFrozen(proof) && Object.isFrozen(proof.inverseEdits[0]));
-  assert.equal(projectReleaseWorkflowToOperations(WORKFLOW_FILE, current), operationsCurrent);
+  assert.equal(projectReleaseWorkflowToOperations(WORKFLOW_FILE, releaseCurrent), operationsCurrent);
   for (const altered of [Buffer.concat([bytes, Buffer.from('\n')]), bytes.subarray(1),
     Buffer.from(JSON.stringify(JSON.parse(bytes)))])
     assert.throws(() => decodeReleaseWorkflowProof(altered), /complete release proof bytes differ/);
+});
+
+test('the independently pinned PCRE proof restores the complete preceding release image', () => {
+  const bytes = readFileSync(resolve(root, PCRE_PIN.file));
+  const proof = decodePcreWorkflowProof(bytes);
+  assert.deepEqual(proof.current, PCRE_PIN.current);
+  assert.deepEqual(proof.predecessor, RELEASE_PIN.current);
+  assert.equal(proof.inverseEdits.length, 2);
+  assert.ok(Object.isFrozen(proof) && Object.isFrozen(proof.inverseEdits[0]));
+  assert.equal(projectPcreWorkflowToRelease(WORKFLOW_FILE, current), releaseCurrent);
+  for (const altered of [Buffer.concat([bytes, Buffer.from('\n')]), bytes.subarray(1),
+    Buffer.from(JSON.stringify(JSON.parse(bytes)))])
+    assert.throws(() => decodePcreWorkflowProof(altered), /complete PCRE proof bytes differ/);
+});
+
+for (const [label, before, after] of [
+  ['removed Node type check', '          node node_modules/typescript/bin/tsc -p tsconfig.pcre2-node.json --noEmit\n', ''],
+  ['removed Worker type check', '          node node_modules/typescript/bin/tsc -p tsconfig.pcre2.json --noEmit\n', ''],
+  ['ignored runtime failure', '--outputFile.json=pcre2-runtime-results.json\n', '--outputFile.json=pcre2-runtime-results.json || true\n'],
+  ['removed runtime result artifact', '            workers-ts/pcre2-runtime-results.json\n', ''],
+]) test('rejects PCRE gate mutation: ' + label, () => {
+  assert.equal(current.split(before).length, 2, 'one exact PCRE gate anchor');
+  assert.throws(() => project(WORKFLOW_FILE, current.replace(before, after)), /current workflow source differs/);
 });
 
 for (const [label, before, after] of [
