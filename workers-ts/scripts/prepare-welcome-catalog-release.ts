@@ -31,7 +31,7 @@ export function prepareWelcomeCatalogRelease(sourceBytes:Uint8Array,input:unknow
  // byteLength getter; hash, decoder and recorded size all use this one copy.
  const snapshot=new Uint8Array(sourceBytes);
  if(hex(snapshot)!==SOURCE122_0195_SHA256)return fail();
- let source:string;try{source=new TextDecoder('utf-8',{fatal:true}).decode(snapshot);}catch{return fail();}
+ let source:string;try{source=new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(snapshot);}catch{return fail();}
  const rendered=renderWelcomeCatalogTransition(source,b);
  if(rendered.sha256!==hex(rendered.sql))throw Error('release_plan_render_hash_mismatch');
  const plan=Object.freeze({schema:'welcome-catalog-release-plan-v1',status:'UNINSTALLED_SOURCE_CANDIDATE',source:Object.freeze({name:'Source122-0195',sha256:SOURCE122_0195_SHA256,bytes:snapshot.byteLength}),binding:b,sql:Object.freeze({sha256:rendered.sha256,bytes:Buffer.byteLength(rendered.sql,'utf8')}),model:rendered.model,writerOwnerOid:'assigned only inside transaction',prerequisites:Object.freeze([

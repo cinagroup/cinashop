@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
-const { WORKFLOW_FILE, PINS, RELEASE_PIN, PCRE_PIN, decodePcreWorkflowProof, projectPcreWorkflowToRelease, decodeReleaseWorkflowProof, projectReleaseWorkflowToOperations,
+const { WORKFLOW_FILE, PINS, RELEASE_PIN, PCRE_PIN, NATIVE_PIN, decodeNativeWorkflowProof, projectNativeWorkflowToPcre, decodePcreWorkflowProof, projectPcreWorkflowToRelease, decodeReleaseWorkflowProof, projectReleaseWorkflowToOperations,
   decodeWorkflowContinuityProof,
   projectCurrentWorkflowToLegacyCandidate: project } = require('./workflow-source-continuity.cjs');
 const root = resolve(__dirname, '../../..');
@@ -14,7 +14,8 @@ const current = readFileSync(resolve(root, WORKFLOW_FILE), 'utf8');
 const legacyBytes = readFileSync(resolve(root, 'workers-ts/test/fixtures/legacy-php-input-source-binding-20261103.json'));
 assert.equal(sha(legacyBytes), 'e5427c63002e4def70c41cd63c5c1e06bc771d6a2dc7400622db972f98f13d47');
 const legacy = JSON.parse(legacyBytes);
-const releaseCurrent = projectPcreWorkflowToRelease(WORKFLOW_FILE, current);
+const pcreCurrent = projectNativeWorkflowToPcre(WORKFLOW_FILE, current);
+const releaseCurrent = projectPcreWorkflowToRelease(WORKFLOW_FILE, pcreCurrent);
 const operationsCurrent = projectReleaseWorkflowToOperations(WORKFLOW_FILE, releaseCurrent);
 const operationsPredecessor = operationsCurrent.replace(
   '        run: npm run test:admin-navigation && npm run test:purchased-label-tasks\n',
@@ -26,8 +27,9 @@ const intermediate = operationsPredecessor
     + "          git cat-file -e '353ec0ed03a860eafbc850e9983da505a7ade748^{commit}'\n", '');
 
 test('complete native workflow derives the independent legacy candidate through the release and three reviewed increments', () => {
-  assert.equal(Buffer.byteLength(current), PCRE_PIN.current.bytes);
-  assert.equal(sha(current), PCRE_PIN.current.sha256);
+  assert.equal(Buffer.byteLength(current), NATIVE_PIN.current.bytes);
+  assert.equal(sha(current), NATIVE_PIN.current.sha256);
+  assert.equal(sha(pcreCurrent), PCRE_PIN.current.sha256);
   assert.equal(sha(releaseCurrent), RELEASE_PIN.current.sha256);
   assert.equal(Buffer.byteLength(operationsCurrent), 21550);
   assert.equal(sha(operationsCurrent), PINS.operations.current.sha256);
@@ -56,7 +58,7 @@ for (const [label, source] of [
   ['duplicated purchased-label execution', current.replace(' && npm run test:purchased-label-tasks', ' && npm run test:purchased-label-tasks && npm run test:purchased-label-tasks')],
   ['replaced Admin navigation', current.replace('npm run test:admin-navigation && npm run test:purchased-label-tasks', 'npm run test:purchased-label-tasks')],
   ['ignored purchased-label failure', current.replace(' && npm run test:purchased-label-tasks', ' && npm run test:purchased-label-tasks || true')],
-  ['old release workflow fallback', releaseCurrent], ['old operations workflow fallback', operationsCurrent], ['valid intermediate fallback', intermediate], ['old candidate fallback', legacy.images.candidate.raw_utf8],
+  ['old PCRE workflow fallback', pcreCurrent], ['old release workflow fallback', releaseCurrent], ['old operations workflow fallback', operationsCurrent], ['valid intermediate fallback', intermediate], ['old candidate fallback', legacy.images.candidate.raw_utf8],
   ['f2 fallback', legacy.images.predecessor.raw_utf8],
 ]) test('refuses unreviewed live workflow or historical fallback: ' + label, () => {
   assert.notEqual(source, current);
@@ -116,6 +118,34 @@ test('the complete release proof is independently pinned and projects to the pri
     assert.throws(() => decodeReleaseWorkflowProof(altered), /complete release proof bytes differ/);
 });
 
+test('the separately pinned native diagnostic proof restores the exact PCRE workflow', () => {
+  const bytes = readFileSync(resolve(root, NATIVE_PIN.file));
+  const proof = decodeNativeWorkflowProof(bytes);
+  assert.deepEqual(proof.current, NATIVE_PIN.current);
+  assert.deepEqual(proof.predecessor, PCRE_PIN.current);
+  assert.equal(proof.inverseEdits.length, 1);
+  assert.equal(proof.inverseEdits[0].after.length, 54);
+  assert.deepEqual(proof.inverseEdits[0].before, []);
+  assert.ok(Object.isFrozen(proof) && Object.isFrozen(proof.inverseEdits[0]));
+  assert.equal(projectNativeWorkflowToPcre(WORKFLOW_FILE, current), pcreCurrent);
+  for (const altered of [Buffer.concat([bytes, Buffer.from('\n')]), bytes.subarray(1),
+    Buffer.from(JSON.stringify(JSON.parse(bytes)))])
+    assert.throws(() => decodeNativeWorkflowProof(altered), /complete native proof bytes differ/);
+});
+
+for (const [label, before, after] of [
+  ['removed diagnostic job', '  worker-types-native-candidate:\n', '  removed-native-job:\n'],
+  ['diagnostic accepted as a required worker gate',
+    'needs: [worker-unit, worker-catalog, enterprise-wechat-migration, worker-types]',
+    'needs: [worker-unit, worker-catalog, enterprise-wechat-migration, worker-types, worker-types-native-candidate]'],
+  ['ignored diagnostic typecheck failure',
+    'run: node scripts/native-typecheck-candidate.mjs --compiler-root "$RUNNER_TEMP/cinashop-native-compiler" --output "$RUNNER_TEMP/cinashop-native-typecheck"',
+    'run: node scripts/native-typecheck-candidate.mjs --compiler-root "$RUNNER_TEMP/cinashop-native-compiler" --output "$RUNNER_TEMP/cinashop-native-typecheck" || true'],
+]) test('rejects changed native diagnostic scope: ' + label, () => {
+  assert.equal(current.split(before).length, 2, 'one exact native gate anchor');
+  assert.throws(() => project(WORKFLOW_FILE, current.replace(before, after)), /current workflow source differs/);
+});
+
 test('the independently pinned PCRE proof restores the complete preceding release image', () => {
   const bytes = readFileSync(resolve(root, PCRE_PIN.file));
   const proof = decodePcreWorkflowProof(bytes);
@@ -123,7 +153,7 @@ test('the independently pinned PCRE proof restores the complete preceding releas
   assert.deepEqual(proof.predecessor, RELEASE_PIN.current);
   assert.equal(proof.inverseEdits.length, 2);
   assert.ok(Object.isFrozen(proof) && Object.isFrozen(proof.inverseEdits[0]));
-  assert.equal(projectPcreWorkflowToRelease(WORKFLOW_FILE, current), releaseCurrent);
+  assert.equal(projectPcreWorkflowToRelease(WORKFLOW_FILE, pcreCurrent), releaseCurrent);
   for (const altered of [Buffer.concat([bytes, Buffer.from('\n')]), bytes.subarray(1),
     Buffer.from(JSON.stringify(JSON.parse(bytes)))])
     assert.throws(() => decodePcreWorkflowProof(altered), /complete PCRE proof bytes differ/);

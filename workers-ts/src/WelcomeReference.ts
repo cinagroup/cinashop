@@ -31,8 +31,8 @@ export function inspectAttachments(input:readonly unknown[]):Readonly<{kind:'des
  let a:readonly unknown[];try{a=clone(input) as readonly unknown[];}catch{return Object.freeze({kind:'unavailable',reason:'malformed_attachment'});}
  if(!Array.isArray(a))return Object.freeze({kind:'unavailable',reason:'malformed_attachment'});
  const needs:Need[]=[],dropped:number[]=[];
- for(let index=0;index<a.length;index++){const x=a[index];if(!row(x)||typeof x.msgtype!=='string')return Object.freeze({kind:'unavailable',reason:'malformed_attachment'});
-  const k=x.msgtype;if(k!=='image'&&k!=='miniprogram'&&k!=='video'&&k!=='file'){dropped.push(index);continue;}
+ for(let index=0;index<a.length;index++){const x:unknown=a[index];if(!row(x)||typeof x.msgtype!=='string')return Object.freeze({kind:'unavailable',reason:'malformed_attachment'});
+  const k:string=x.msgtype;if(k!=='image'&&k!=='miniprogram'&&k!=='video'&&k!=='file'){dropped.push(index);continue;}
   const item=x[k],field=k==='image'||k==='miniprogram'?'pic_url':'url';if(!row(item)||typeof item[field]!=='string'||item[field]==='')return Object.freeze({kind:'unavailable',reason:'malformed_attachment'});
   needs.push(Object.freeze({index,kind:k,sourceRef:item[field] as string,providerType:k==='miniprogram'?'image':k,outputField:k==='miniprogram'?'pic_media_id':'media_id'}));
  }

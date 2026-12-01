@@ -32,3 +32,4 @@ workers-ts/vendor/pcre2/LICENCE.md -text -whitespace
 workers-ts/vendor/pcre2/licenses/* -text -whitespace
 # Preserve the pinned PCRE workflow transition proof bytes.
 view/uniapp-ts/scripts/enterprise-wechat-pcre2-workflow-continuity-20261201.json text eol=lf
+view/uniapp-ts/scripts/enterprise-wechat-native-workflow-continuity-20261201.json text eol=lf

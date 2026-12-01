@@ -5,10 +5,13 @@ import type { Env } from '@/env';
 import type { DbClient } from '@/lib/di';
 
 export type WorkPurposeDatabaseBindings = Partial<Pick<Env, 'HYPERDRIVE' | 'HYPERDRIVE_ADMIN' | 'HYPERDRIVE_MANAGER'
-  | 'HYPERDRIVE_CUSTOMER_FINANCIAL' | 'HYPERDRIVE_CUSTOMER_CASHIER' | 'HYPERDRIVE_WORK_CALLBACK_INGRESS'
+  | 'HYPERDRIVE_CUSTOMER_FINANCIAL' | 'HYPERDRIVE_CUSTOMER_CASHIER'>>
+  // Candidate purpose bindings remain optional until independently commissioned.
+  // Their shape does not declare an installed Worker binding or authorize a LOGIN.
+  & Partial<Record<'HYPERDRIVE_WORK_CALLBACK_INGRESS'
   | 'HYPERDRIVE_WORK_STATISTICS_COLLECTOR' | 'HYPERDRIVE_WORK_STATISTICS_FOLD'
-  | 'HYPERDRIVE_WORK_CALLBACK_DISPATCHER' | 'HYPERDRIVE_WORK_CALLBACK_PROCESSOR'>>
-  & { HYPERDRIVE_WORK_CHANNEL_CALLBACK?: Env['HYPERDRIVE'] };
+  | 'HYPERDRIVE_WORK_CALLBACK_DISPATCHER' | 'HYPERDRIVE_WORK_CALLBACK_PROCESSOR'
+  | 'HYPERDRIVE_WORK_CHANNEL_CALLBACK', Env['HYPERDRIVE']>>;
 export interface WorkPurposeDatabaseTarget {
   readonly database: string; readonly databaseOid: string; readonly backendPid: number;
   readonly keys: readonly [number, number, number, number];
