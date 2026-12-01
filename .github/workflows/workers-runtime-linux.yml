@@ -521,6 +521,17 @@ jobs:
       - name: Run type, test and build contract
         run: npm run typecheck && npm run test:toolchain && npm run test:admzip && npm run test:express-qs && npm run test:jest-jsdom-once && npm run test:d3-advisories && npm run build:h5 && npm run build:mp-weixin && npm run build:app && npm run test:build-artifacts && npm run test:automator-qr && npm run test:runtime-i18n
 
+      - name: Preserve Uni live audit evidence even on failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: uni-live-audit-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/cinashop-d3-audit-*/audit.stdout.bin
+            ${{ runner.temp }}/cinashop-d3-audit-*/audit.stderr.bin
+            ${{ runner.temp }}/cinashop-d3-audit-*/audit.metadata.json
+          if-no-files-found: ignore
+
       - name: Verify frontend dependency security regressions
         run: node --test ../common/toolchain-security.test.mjs
 

@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
-const { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
+const { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { delimiter, join, resolve } = require("node:path");
 const test = require("node:test");
@@ -297,7 +297,11 @@ test("live CLI consumes npm audit JSON and rejects an endpoint error", () => {
     writeFileSync(shim, process.platform === "win32" ? '@echo off\r\ntype "%D3_AUDIT_FIXTURE%"\r\n'
       : '#!/bin/sh\ncat "$D3_AUDIT_FIXTURE"\n');
     if (process.platform !== "win32") chmodSync(shim, 0o755);
-    const env = { ...process.env, D3_AUDIT_FIXTURE: file };
+    const firstEvidence = join(dir, 'accepted-evidence');
+    const secondEvidence = join(dir, 'denied-evidence');
+    mkdirSync(firstEvidence);
+    mkdirSync(secondEvidence);
+    const env = { ...process.env, D3_AUDIT_FIXTURE: file, RUNNER_TEMP: firstEvidence };
     for (const key of Object.keys(env)) if (key.toLowerCase() === "path") {
       env[key] = `${dir}${delimiter}${env[key]}`;
     }
@@ -308,6 +312,7 @@ test("live CLI consumes npm audit JSON and rejects an endpoint error", () => {
     assert.match(accepted.stdout, /48 affected package entries/);
 
     writeFileSync(file, JSON.stringify({ message: "simulated audit endpoint failure", error: {} }));
+    env.RUNNER_TEMP = secondEvidence;
     const denied = spawnSync(process.execPath, [resolve(__dirname, "d3-advisory-gate.cjs"), "--live"],
       { encoding: "utf8", timeout: 10000, env });
     assert.equal(denied.status, 1);
@@ -315,6 +320,41 @@ test("live CLI consumes npm audit JSON and rejects an endpoint error", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('live CLI preserves synthetic failing npm bytes and status without waiving the gate', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'd3-advisory-evidence-cli-'));
+  try {
+    const stdoutFile = join(dir, 'fake.stdout'), stderrFile = join(dir, 'fake.stderr');
+    const shim = join(dir, process.platform === 'win32' ? 'npm.cmd' : 'npm');
+    const report = reviewedFixture();
+    report.vulnerabilities.vite.nodes.push('node_modules/unreviewed/vite');
+    const stdout = Buffer.from(JSON.stringify(report) + '\n', 'utf8');
+    const stderr = Buffer.from('synthetic npm diagnostic\n', 'utf8');
+    writeFileSync(stdoutFile, stdout); writeFileSync(stderrFile, stderr);
+    writeFileSync(shim, process.platform === 'win32'
+      ? '@echo off\r\ntype "%D3_AUDIT_FIXTURE%"\r\ntype "%D3_AUDIT_STDERR%" 1>&2\r\nexit /b 1\r\n'
+      : '#!/bin/sh\ncat "$D3_AUDIT_FIXTURE"\ncat "$D3_AUDIT_STDERR" >&2\nexit 1\n');
+    if (process.platform !== 'win32') chmodSync(shim, 0o755);
+    const env = { ...process.env, CI: 'true', RUNNER_TEMP: dir,
+      D3_AUDIT_FIXTURE: stdoutFile, D3_AUDIT_STDERR: stderrFile };
+    for (const key of Object.keys(env)) if (key.toLowerCase() === 'path') env[key] = `${dir}${delimiter}${env[key]}`;
+    const result = spawnSync(process.execPath, [resolve(__dirname, 'd3-advisory-gate.cjs'), '--live'],
+      { encoding: 'utf8', timeout: 10000, env });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /affected package entry changed: vite/);
+    const evidence = readdirSync(dir).filter(name => name.startsWith('cinashop-d3-audit-'));
+    assert.equal(evidence.length, 1);
+    const location = join(dir, evidence[0]);
+    assert.deepEqual(readFileSync(join(location, 'audit.stdout.bin')), stdout);
+    assert.deepEqual(readFileSync(join(location, 'audit.stderr.bin')), stderr);
+    const metadata = JSON.parse(readFileSync(join(location, 'audit.metadata.json'), 'utf8'));
+    assert.equal(metadata.status, 1); assert.equal(metadata.signal, null); assert.equal(metadata.complete, true);
+    for (const [name, bytes] of [['stdout', stdout], ['stderr', stderr]]) {
+      assert.deepEqual(metadata[name], { available: true, bytes: bytes.length,
+        sha256: createHash('sha256').update(bytes).digest('hex') });
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 
@@ -646,6 +686,40 @@ const rangeUpstreamBytes = readFileSync(resolve(__dirname, '../../../workers-ts/
 const rangeUpstream = JSON.parse(rangeUpstreamBytes.toString('utf8'));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
+// The historic review pins the predecessor, not the later evidence capture.
+// Verify the new source and this inverse edit by bytes before deriving it.
+const evidenceContinuitySha256 = 'd1c40970fab53ca267bf0b8941a2ccbf3eef0bde4926672a25a068f9231ddc2f';
+const evidenceContinuityBytes = readFileSync(resolve(__dirname, 'd3-audit-evidence-gate-continuity-20261201.json'));
+function restoreReviewedGate(current, proofBytes) {
+  assert.equal(digest(proofBytes), evidenceContinuitySha256, 'continuity proof bytes changed');
+  const proof = JSON.parse(proofBytes.toString('utf8'));
+  assert.equal(proof.version, 1);
+  assert.equal(digest(current), proof.currentSha256, 'current gate bytes changed');
+  assert.equal(current.length, proof.currentBytes);
+  assert.equal(proof.originalSha256, rangeReview.gateImplementationSha256);
+  assert.ok(Number.isSafeInteger(proof.offset) && proof.offset >= 0);
+  const inserted = Buffer.from(proof.insertedBase64, 'base64');
+  const removed = Buffer.from(proof.removedBase64, 'base64');
+  assert.equal(inserted.toString('base64'), proof.insertedBase64);
+  assert.equal(removed.toString('base64'), proof.removedBase64);
+  assert.ok(proof.offset + inserted.length <= current.length);
+  assert.deepEqual(current.subarray(proof.offset, proof.offset + inserted.length), inserted);
+  const original = Buffer.concat([current.subarray(0, proof.offset), removed,
+    current.subarray(proof.offset + inserted.length)]);
+  assert.equal(original.length, proof.originalBytes);
+  assert.equal(digest(original), proof.originalSha256);
+  return original;
+}
+
+test('evidence-only source inverse restores historical gate and rejects changed bytes', () => {
+  const current = readFileSync(resolve(__dirname, 'd3-advisory-gate.cjs'));
+  assert.equal(digest(restoreReviewedGate(current, evidenceContinuityBytes)), rangeReview.gateImplementationSha256);
+  const changedSource = Buffer.from(current); changedSource[0] ^= 1;
+  assert.throws(() => restoreReviewedGate(changedSource, evidenceContinuityBytes));
+  const changedProof = Buffer.from(evidenceContinuityBytes); changedProof[0] ^= 1;
+  assert.throws(() => restoreReviewedGate(current, changedProof));
+});
+
 test('upstream minimatch range review preserves the full old62 image and admits only the exact14 removal and6 entry delta', () => {
   assert.equal(digest(rangeReviewBytes), '2f1aac03eb55e42d44302ff4f54324a73d14a77551b8a2101409d714b0e95890');
   assert.equal(digest(preRangeBaselineBytes), '7a58b8fc5e3fb43bb1c0806dd683fd43c522cbd4759a6fa46c418504500a398e');
@@ -668,7 +742,7 @@ test('upstream minimatch range review preserves the full old62 image and admits 
   expected.reviewedReceipt = rangeReview.reviewedReceipt;
   assert.deepEqual(baseline, expected);
   assert.deepEqual(baseline.chains, preRangeBaseline.chains);
-  assert.equal(digest(readFileSync(resolve(__dirname, 'd3-advisory-gate.cjs'))), rangeReview.gateImplementationSha256);
+  assert.equal(digest(restoreReviewedGate(readFileSync(resolve(__dirname, 'd3-advisory-gate.cjs')), evidenceContinuityBytes)), rangeReview.gateImplementationSha256);
   assert.equal(digest(readFileSync(resolve(__dirname, '../package.json'))), rangeReview.packageJsonSha256);
   assert.equal(digest(readFileSync(resolve(__dirname, '../package-lock.json'))), rangeReview.packageLockRawSha256);
   assert.equal(baseline.lockSemanticSha256, preRangeBaseline.lockSemanticSha256);
@@ -720,3 +794,5 @@ for (const kind of ['exact old alert', 'entire old62 report', 'same URL under a 
       : kind === 'same URL under a new source' ? 'unknown direct advisory 9999999' : 'resolved advisory reappeared: 1244012');
   });
 }
+
+require('./d3-audit-evidence.test.cjs');

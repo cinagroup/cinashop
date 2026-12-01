@@ -74,6 +74,47 @@ const NATIVE_PIN = freeze({
   current: {"bytes": 27788,"sha256": "4e27a1597458f2a5c2e8cc9711e903197deac879d184578ffefd841f809bf7a5","gitBlobSha1": "76af2d418140399094b21a919c9d68ca2797dc45"},
 });
 
+// This independently pinned increment retains the raw Uni audit evidence. It
+// reverses only that artifact step and does not modify any historical proof.
+const AUDIT_PIN = freeze({
+  file: 'view/uniapp-ts/scripts/enterprise-wechat-audit-evidence-workflow-continuity-20261201.json',
+  bytes: 1247, sha256: 'e95b8394e33b44af15271acae372aa275a7310864aaa0b9caed99641e085a5b2',
+  schema: 'enterprise-wechat-audit-evidence-workflow-continuity/v1', count: 1,
+  current: { bytes: 28288, sha256: '65ef8337f9868973255da6c0beedd7610aa6a2baef8927d693c67db48a381360', gitBlobSha1: '4a92f2798d189a3297870aadfdc9a9ad81a95335' },
+});
+function decodeAuditWorkflowProof(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length !== AUDIT_PIN.bytes || sha(bytes) !== AUDIT_PIN.sha256)
+    fail('complete audit evidence proof bytes differ');
+  const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+  if (proof.schema !== AUDIT_PIN.schema || proof.file !== WORKFLOW_FILE
+    || JSON.stringify(proof.current) !== JSON.stringify(AUDIT_PIN.current)
+    || JSON.stringify(proof.predecessor) !== JSON.stringify(NATIVE_PIN.current)
+    || !Array.isArray(proof.inverseEdits) || proof.inverseEdits.length !== AUDIT_PIN.count)
+    fail('complete audit evidence proof scope differs');
+  return freeze(proof);
+}
+const auditProof = decodeAuditWorkflowProof(readFileSync(resolve(root, AUDIT_PIN.file)));
+function projectAuditWorkflowToNative(file, source) {
+  if (file !== WORKFLOW_FILE) return source;
+  if (typeof source !== 'string' || JSON.stringify(image(source)) !== JSON.stringify(AUDIT_PIN.current))
+    fail('current workflow source differs');
+  const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
+  let boundary = 0;
+  for (const edit of auditProof.inverseEdits) {
+    if (!Number.isSafeInteger(edit.start) || edit.start < boundary
+      || !Array.isArray(edit.after) || !Array.isArray(edit.before)
+      || !edit.after.every(line => typeof line === 'string') || !edit.before.every(line => typeof line === 'string')
+      || !edit.after.length && !edit.before.length || edit.start + edit.after.length > lines.length
+      || JSON.stringify(lines.slice(edit.start, edit.start + edit.after.length)) !== JSON.stringify(edit.after))
+      fail('exact audit evidence inverse source differs');
+    boundary = edit.start + edit.after.length;
+  }
+  for (const edit of [...auditProof.inverseEdits].reverse()) lines.splice(edit.start, edit.after.length, ...edit.before);
+  source = lines.join('');
+  if (JSON.stringify(image(source)) !== JSON.stringify(NATIVE_PIN.current)) fail('complete audit evidence predecessor differs');
+  return source;
+}
+
 function decodeNativeWorkflowProof(bytes) {
   if (!Buffer.isBuffer(bytes) || bytes.length !== NATIVE_PIN.bytes || sha(bytes) !== NATIVE_PIN.sha256)
     fail('complete native proof bytes differ');
@@ -202,6 +243,7 @@ for (let i = 1; i < rows.length; i++) {
 
 function projectCurrentWorkflowToLegacyCandidate(file, source) {
   if (file !== WORKFLOW_FILE) return source;
+  source = projectAuditWorkflowToNative(file, source);
   source = projectNativeWorkflowToPcre(file, source);
   source = projectPcreWorkflowToRelease(file, source);
   source = projectReleaseWorkflowToOperations(file, source);
@@ -228,5 +270,5 @@ function projectCurrentWorkflowToLegacyCandidate(file, source) {
   return source;
 }
 
-module.exports = { WORKFLOW_FILE, PINS, RELEASE_PIN, PCRE_PIN, NATIVE_PIN, decodeNativeWorkflowProof, projectNativeWorkflowToPcre, decodePcreWorkflowProof, projectPcreWorkflowToRelease, decodeReleaseWorkflowProof,
+module.exports = { WORKFLOW_FILE, PINS, RELEASE_PIN, PCRE_PIN, NATIVE_PIN, AUDIT_PIN, decodeAuditWorkflowProof, projectAuditWorkflowToNative, decodeNativeWorkflowProof, projectNativeWorkflowToPcre, decodePcreWorkflowProof, projectPcreWorkflowToRelease, decodeReleaseWorkflowProof,
   projectReleaseWorkflowToOperations, decodeWorkflowContinuityProof, projectCurrentWorkflowToLegacyCandidate };

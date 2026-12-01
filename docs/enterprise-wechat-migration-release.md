@@ -37,6 +37,18 @@ Vue page use synthetic HTTP responses for missing endpoints, forbidden access,
 network failure and successful empty results on desktop and mobile. They do not
 establish that the uninstalled production endpoints or tenant authority work.
 
+The Uni live dependency audit now preserves stdout and stderr as raw bytes
+from the same npm process before parsing or evaluating the report. On CI it
+writes a unique directory under `RUNNER_TEMP` containing those streams and
+metadata with the process status, signal/error, runtime details, byte counts
+and SHA-256 hashes, plus the package and lockfile hashes. The workflow uploads
+only these three files even when a later gate fails. Missing metadata denotes
+an interrupted write; `complete` describes capture completeness, not valid
+audit JSON or a passing dependency gate. The original audit arguments, timeout,
+output limit, advisory rules and baseline are unchanged. Synthetic subprocess
+tests check preservation and rejection; their reports do not establish the
+current registry or CI audit result.
+
 The welcome form normalizer follows `app/Request.php::filterArrayValues` when
 skipping `filter_str` for `menu_path`, `api_url`, `unique_auth`, `description`,
 `custom_form`, `product_detail_diy`, `member` and `product_category_diy` at any
