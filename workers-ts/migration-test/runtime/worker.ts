@@ -2,6 +2,7 @@ import module from '../../vendor/pcre2/pcre2-10.49.wasm';
 import { createPcre2Wasm, Pcre2Error } from '../../src/services/work/Pcre2Wasm';
 import { parsePhpPregPattern } from '../../src/services/work/PhpPregPattern';
 import { replacePhpPregEmpty } from '../../src/services/work/PhpPregReplace';
+import { decodePhpFilterRules } from '../../src/services/work/PhpFilterRules';
 
 const bytes = (value: string): Uint8Array => new TextEncoder().encode(value);
 const engine = createPcre2Wasm(module, { maxPatternBytes: 1024, maxSubjectBytes: 4096,
@@ -12,6 +13,21 @@ const profile = { phpMinor: '8.3', locale: 'C', pcre2CaselessRestrict: true } as
 export default {
   fetch(request: Request): Response {
     const path = new URL(request.url).pathname;
+    if (path === '/rule-bytes') {
+      const rules = decodePhpFilterRules(bytes('L2IvDQovYWMv'),
+        { maxEncodedBytes: 64, maxDecodedBytes: 32, maxRules: 4 });
+      const patterns = [];
+      let value: string;
+      try {
+        for (const rule of rules) {
+          const parsed = parsePhpPregPattern(rule, profile);
+          if (!parsed.ok) throw new Error(`fixture rule failed: ${parsed.reason}`);
+          patterns.push(engine.compile(parsed.body, parsed.compileOptions, parsed.extraCompileOptions));
+        }
+        value = new TextDecoder().decode(replacePhpPregEmpty(bytes('abc'), patterns));
+      } finally { for (const pattern of patterns) pattern.dispose(); }
+      return Response.json({ value, ruleCount: rules.length, activeHandles: engine.activeHandles() });
+    }
     if (path === '/replace') {
       const parsed = parsePhpPregPattern(bytes('/(?<=foo)bar|中/u'), profile);
       if (!parsed.ok) throw new Error(`fixture pattern failed: ${parsed.reason}`);

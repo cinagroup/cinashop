@@ -35,7 +35,8 @@ nested level. An exempt key preserves its entire copied subtree; ordinary
 siblings and array elements still use the required server filter. Regression
 tests use a filter that changes strings, and reject accessors and cycles even
 inside exempt subtrees. This does not implement the earlier ThinkPHP filter
-stage or the PHP Base64, PCRE and URL behavior behind `filter_str`. Non-exempt
+stage or connect the byte and PCRE helpers to a complete `filter_str` policy.
+PHP URL behavior also remains unimplemented. Non-exempt
 boolean coercion, arbitrary numbers and numeric object key ordering also remain
 outside the candidate's established compatibility.
 
@@ -52,11 +53,13 @@ owner. Global replacement copies a subject into Wasm once per pattern.
 The parser requires a caller-declared PHP 8.0–8.5/C-locale profile. This profile
 has not been observed on the target deployment. Parser and replacement inputs
 must already be trusted, bounded byte snapshots. These helpers do not implement
-`sys_config` loading/cache/default behavior, PHP scalar coercion, Base64 or URL
+`sys_config` loading/cache/default behavior, PHP scalar coercion or URL
 semantics, warnings or `filter_str` error adaptation. Some special non-monotonic
 `\K` match spans are rejected. Repeated native UTF validation has not been
 optimized or measured against PHP. The engine is not connected to a production
-HTTP route or filter policy, and no PHP interpreter differential test has run.
+HTTP route or filter policy. Engine patterns and replacement have not been
+compared against a PHP interpreter; the separate byte capture below only uses
+native PCRE for fixed newline splitting.
 
 The checked module is built without JIT and has only a cryptographic
 `random_get` host import. It uses a 2 MiB initial/64 MiB maximum linear memory;
@@ -78,6 +81,34 @@ and use the actual Node and Workers API declarations respectively. They do not
 replace either complete backend type configuration. The separate runtime
 fixture tests the static module in workerd with no database or production
 bindings; it does not establish application authentication or transaction safety.
+
+## PHP filter rule bytes
+
+Standalone helpers now implement non-strict Base64 decoding and the fixed
+`preg_split('/\r\n|\r|\n/', ...)` rule split using bounded byte snapshots.
+They ignore Base64 padding/invalid bytes in the non-strict mode, preserve binary
+data and empty rules, and give CRLF priority over CR or LF. Caller-supplied byte
+and rule limits are explicit application constraints, not native PHP semantics.
+The split result owns its byte arrays; freezing the outer list does not freeze
+the contents of each array.
+
+The checked-in synthetic oracle captures an actual isolated PHP 8.3.36 CLI run
+for 274 Base64 cases and 264 direct split cases. Every captured decoded value
+and rule list is compared with TypeScript, including the composed decode/split
+path. The source archive, binary, harness, inputs, exact stdout and C-locale
+64-bit runtime profile are recorded under `workers-ts/migration-test/oracle/`.
+CI replays these captured expectations and does not build or run PHP. The
+capture's PCRE 10.42 only evaluates the fixed newline expression; it does not
+validate the PCRE2 10.49 engine above.
+
+This is not the observed production PHP profile or an exhaustive compatibility
+proof. The protected application's `filter_str` decodes and splits before
+testing the original config value for PHP truthiness. These helpers do not
+provide that truthiness/coercion/error behavior, resolve `sys_config` defaults
+or cache, implement URL handling, or establish transaction/config authority.
+They remain disconnected from production HTTP policies. The oracle never
+bootstraps the protected PHP application. The build and capture procedure, plus
+its exact limits, are documented in the oracle README.
 
 ## Offline catalog preparation
 

@@ -21,3 +21,9 @@ it('propagates native invalid UTF failure and releases the handle', async () => 
   expect(await response.json()).toMatchObject({ stage: 'match', code: expect.any(Number) });
   expect(await (await SELF.fetch('https://pcre2.invalid/')).json()).toMatchObject({ activeHandles: 0 });
 });
+
+it('decodes and splits PHP rule bytes before native sequential replacement', async () => {
+  const response = await SELF.fetch('https://pcre2.invalid/rule-bytes');
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ value: '', ruleCount: 2, activeHandles: 0 });
+});
