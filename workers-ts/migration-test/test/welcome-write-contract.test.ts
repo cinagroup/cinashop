@@ -1,6 +1,8 @@
 import {describe,it,expect} from 'vitest';
 import {normalizeWelcomeWriteBody as normalize} from '../../src/services/work/WelcomeWriteContract';
 const identity={filterString:(s:string)=>s};
+// app/Request.php filterArrayValues: these keys skip filter_str at any depth.
+const phpFilterExceptions=['menu_path','api_url','unique_auth','description','custom_form','product_detail_diy','member','product_category_diy'];
 describe('PHP-derived welcome form candidate',()=>{
  it('uses defaults, ignores unrelated keys and freezes a copy',()=>{const body={content:'hello',unknown:{x:1}};const result=normalize(body,identity);expect(result).toEqual({type:0,content:'hello',attachments:[],userids:[],sort:0});expect(Object.isFrozen(result)).toBe(true);expect(Object.isFrozen(result.attachments)).toBe(true);});
  it('uses PHP empty semantics for content and required member list',()=>{for(const content of ['', '0'])expect(()=>normalize({content},identity)).toThrow();expect(()=>normalize({type:1,content:'hello',userids:[]},identity)).toThrow();expect(normalize({type:'1',content:'hello',userids:['0']},identity).userids).toEqual(['0']);});
@@ -10,5 +12,37 @@ describe('PHP-derived welcome form candidate',()=>{
  it('supports associative PHP attachment and userid arrays without dropping keys or duplicate values',()=>{const r=normalize({content:'ok',attachments:{main:{msgtype:'image',image:{pic_url:'x'}},other:{msgtype:'unknown',extra:1}},userids:{first:'u',second:'u',third:'v'}},identity);expect(r.attachments).toEqual({main:{msgtype:'image',image:{pic_url:'x'}},other:{msgtype:'unknown',extra:1}});expect(r.userids).toEqual(['u','u','v']);});
  it('handles JSON null defaults, empty and sequential PHP array encodings, and scalar /a member cast',()=>{expect(normalize({content:'ok',attachments:null,userids:null},identity)).toMatchObject({attachments:[],userids:[]});expect(normalize({content:'ok',attachments:{},userids:'u'},identity)).toMatchObject({attachments:[],userids:['u']});expect(normalize({content:'ok',attachments:{'0':{msgtype:'file',file:{url:'x'}}}},identity).attachments).toEqual([{msgtype:'file',file:{url:'x'}}]);});
  it('invokes only explicit server string filter recursively on the snapshot before validation',()=>{const body={content:'prefix',attachments:[{msgtype:'image',image:{pic_url:'source'}}],userids:['x']};const policy={filterString:(v:string)=>{body.attachments[0]!.image.pic_url='mutated';return v==='prefix'?'clean':v;}};const r=normalize(body,policy);expect(r.content).toBe('clean');expect(r.attachments).toEqual([{msgtype:'image',image:{pic_url:'source'}}]);expect(()=>normalize({content:'hello'},undefined as never)).toThrow('filter_unavailable');});
+ it.each(phpFilterExceptions)('keeps PHP-exempt %s scalars while filtering siblings and case variants',key=>{
+  const seen:string[]=[];
+  const result=normalize({content:'DROP:hello',attachments:[{msgtype:'future',nested:{[key]:'DROP:retained',[key.toUpperCase()]:'DROP:case',ordinary:'DROP:sibling'},values:['DROP:index']}],userids:['DROP:user']},{filterString(value){seen.push(value);return value.replaceAll('DROP:','');}});
+  expect(result).toMatchObject({content:'hello',userids:['user'],attachments:[{msgtype:'future',nested:{[key]:'DROP:retained',[key.toUpperCase()]:'case',ordinary:'sibling'},values:['index']}]});
+  expect(seen).not.toContain('DROP:retained');
+  expect(seen).toEqual(['DROP:hello','future','DROP:case','DROP:sibling','DROP:index','DROP:user']);
+ });
+ it.each(phpFilterExceptions)('skips the entire PHP-exempt %s subtree rather than only its strings',key=>{
+  const subtree={ordinary:'DROP:inside',nested:[true,false,{ordinary:'DROP:deep'}]};
+  const result=normalize({content:'DROP:hello',attachments:[{msgtype:'future',nested:[{[key]:subtree,ordinary:'DROP:outside'}]}]},{filterString:value=>value.replaceAll('DROP:','')});
+  expect(result.attachments).toEqual([{msgtype:'future',nested:[{[key]:subtree,ordinary:'outside'}]}]);
+  expect(result.content).toBe('hello');
+ });
+ it('copies exempt subtrees before filtering and freezes the copied output',()=>{
+  const description={text:'DROP:original',nested:['DROP:original']};
+  const body={content:'DROP:hello',attachments:[{msgtype:'future',description}]};
+  const result=normalize(body,{filterString(value){description.text='mutated';description.nested[0]='mutated';return value.replaceAll('DROP:','');}});
+  expect(result.attachments).toEqual([{msgtype:'future',description:{text:'DROP:original',nested:['DROP:original']}}]);
+  function frozen(value:unknown):void{if(value&&typeof value==='object'){expect(Object.isFrozen(value)).toBe(true);for(const child of Object.values(value))frozen(child);}}
+  frozen(result);
+  expect(Object.isFrozen(description)).toBe(false);
+ });
+ it('still copies and validates exempt data before any filter runs',()=>{
+  let getters=0,filters=0;
+  const description={};Object.defineProperty(description,'text',{enumerable:true,get(){getters++;return 'secret';}});
+  const policy={filterString(value:string){filters++;return value;}};
+  expect(()=>normalize({content:'hello',attachments:[{description}]},policy)).toThrow('non_data');
+  expect(getters).toBe(0);expect(filters).toBe(0);
+  const cycle:{self?:unknown}={};cycle.self=cycle;
+  expect(()=>normalize({content:'hello',attachments:[{description:cycle}]},policy)).toThrow('cycle');
+  expect(()=>normalize({content:'hello',attachments:[{description:'retained'}]},undefined as never)).toThrow('filter_unavailable');
+ });
  it('fails closed on non-data accessors, cycles, ambiguous coercion and storage-invalid values',()=>{const a:any={content:'ok'};Object.defineProperty(a,'attachments',{enumerable:true,get(){throw Error('getter');}});expect(()=>normalize(a,identity)).toThrow('non_data');const cycle:any={};cycle.self=cycle;expect(()=>normalize({content:'ok',attachments:[cycle]},identity)).toThrow('cycle');for(const body of [{content:'ok',userids:[{}]},{content:'ok',userids:['x'.repeat(65)]},{content:'ok',sort:3.4},{content:'ok',type:32768}])expect(()=>normalize(body,identity)).toThrow();});
 });

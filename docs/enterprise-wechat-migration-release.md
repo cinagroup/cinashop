@@ -28,6 +28,17 @@ also hit its child-process timeout; neither result is waived. The legacy PHP
 unit jobs are blocked before execution by the existing environment rule for PR
 refs, which remains in place.
 
+The welcome form normalizer follows `app/Request.php::filterArrayValues` when
+skipping `filter_str` for `menu_path`, `api_url`, `unique_auth`, `description`,
+`custom_form`, `product_detail_diy`, `member` and `product_category_diy` at any
+nested level. An exempt key preserves its entire copied subtree; ordinary
+siblings and array elements still use the required server filter. Regression
+tests use a filter that changes strings, and reject accessors and cycles even
+inside exempt subtrees. This does not implement the earlier ThinkPHP filter
+stage or the PHP Base64, PCRE and URL behavior behind `filter_str`. Non-exempt
+boolean coercion, arbitrary numbers and numeric object key ordering also remain
+outside the candidate's established compatibility.
+
 ## Offline catalog preparation
 
 The preparation tool renders a SQL candidate and a plan; it does not connect to
