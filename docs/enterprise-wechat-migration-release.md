@@ -124,6 +124,24 @@ A native diagnostic success does not clear the original full-type OOM or any
 production release gate. See the [official release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
 for the distinct compiler/API and checker behavior.
 
+The same isolated CI job records four sequential resolution observations: each
+original 5.9 configuration and its native candidate, using `--listFilesOnly`
+with `--traceResolution`. This mode does not check types. Each process has a
+120-second deadline and monitored 64 MiB output threshold, separate complete stdout/stderr files and hashes, and
+recorded exit status. Incomplete output or unrecognized trace structure cannot
+be treated as matching resolution. The comparison includes importing files,
+module names, resolution conditions, targets, package identities, explicit
+ambient requests and full file lists; compiler library differences are reported
+separately. These observations remain diagnostic evidence and leave the original
+complete typecheck gates in place.
+
+An existing catch-all `paths` mapping retains exactly its original targets.
+Adding a `baseUrl` target after that mapping would resolve imports that the
+original compiler leaves unresolved. The projection adds a catch-all only when
+the original config has none; more specific patterns retain their own targets.
+Synthetic fixtures exercise this boundary and deliberately include a semantic
+type error to distinguish resolution-only observations from a typecheck.
+
 ## PHP filter rule bytes
 
 Standalone helpers now implement non-strict Base64 decoding and the fixed

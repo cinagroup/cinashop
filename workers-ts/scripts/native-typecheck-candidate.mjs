@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { captureResolutionProcess } from './native-resolution-process.mjs';
+import { parseResolutionTrace, compareResolutionTraces } from './native-resolution-compare.mjs';
 
 const ownDir = dirname(fileURLToPath(import.meta.url));
 const workerDir = resolve(ownDir, '..');
@@ -41,9 +43,9 @@ function projectedPaths(options) {
     if (!Array.isArray(targets) || targets.some(v => typeof v !== 'string')) fail('invalid original paths');
     paths[key] = targets.map(target => resolve(options.baseUrl, target));
   }
-  const fallback = resolve(options.baseUrl, '*');
-  paths['*'] = [...(paths['*'] ?? [])];
-  if (!paths['*'].includes(fallback)) paths['*'].push(fallback);
+  // A matched paths pattern suppresses baseUrl even if none of its targets
+  // exists. Only supply the catch-all when the original has no such pattern.
+  if (!Object.hasOwn(paths, '*')) paths['*'] = [resolve(options.baseUrl, '*')];
   return paths;
 }
 
@@ -69,7 +71,8 @@ export function prepareCandidateConfigs({ unitConfig, runtimeConfig, outputDir, 
         || !isDeepStrictEqual(parsed.options.paths, paths) || !isDeepStrictEqual(parsed.options.types, types)) fail('candidate path projection differs');
     const candidateTypes = ambientFiles(ts, target, parsed.options);
     if (!isDeepStrictEqual(candidateTypes, types)) fail('candidate ambient type identity differs');
-    results.push(Object.freeze({ config: target, roots: parsed.fileNames.length,
+    results.push(Object.freeze({ config: target, originalConfig: original.path,
+      rootFiles: roots(original.parsed.fileNames), roots: parsed.fileNames.length,
       rootsSha256: sha(Buffer.from(JSON.stringify(roots(parsed.fileNames)))),
       originalRootsSha256: sha(Buffer.from(JSON.stringify(roots(original.parsed.fileNames)))),
       ambientTypes: types.map((resolved, i) => ({ requested: original.parsed.options.types[i], original: resolved, candidate: candidateTypes[i] })),
@@ -106,7 +109,19 @@ function validateCompiler(prefix, pin) {
   return checkedFile(prefix, pin.installedPaths.nativeBinary, pin.nativeBinary).file;
 }
 
-function main() {
+function observedFileEvidence(files) {
+  let totalBytes = 0;
+  return files.map(({ path, category }) => {
+    const actual = realpathSync(path), stat = statSync(actual);
+    totalBytes += stat.size;
+    if (!stat.isFile() || stat.size > 16777216 || totalBytes > 134217728) fail('observed source inventory exceeds bounds');
+    const bytes = readFileSync(actual);
+    if (bytes.length !== stat.size) fail('observed source changed while hashing');
+    return { path, category, realpath: actual, bytes: bytes.length, sha256: sha(bytes) };
+  });
+}
+
+async function main() {
   if (process.env.GITHUB_ACTIONS !== 'true' || process.platform !== 'linux' || process.arch !== 'x64'
       || !process.env.RUNNER_TEMP || !process.env.GITHUB_WORKSPACE) fail('CI Linux x64 runner required');
   const args = process.argv.slice(2);
@@ -118,8 +133,9 @@ function main() {
       || inside(repoRoot, compilerRoot) || inside(repoRoot, outputParent) || inside(compilerRoot, outputParent)) fail('candidate paths outside isolated runner area');
   const pin = JSON.parse(readFileSync(resolve(workerDir, 'vendor/typescript-native-7.0.2.json'), 'utf8'));
   const binary = validateCompiler(compilerRoot, pin);
-  const ts5 = createRequire(import.meta.url)('typescript');
-  if (!/^5\./.test(ts5.version)) fail('original TypeScript 5 config API required');
+  const require = createRequire(import.meta.url);
+  const ts5 = require('typescript');
+  if (ts5.version !== '5.9.3') fail('original locked TypeScript 5.9.3 config API required');
   const configs = prepareCandidateConfigs({ unitConfig: resolve(workerDir, 'tsconfig.json'), runtimeConfig: resolve(workerDir, 'tsconfig.runtime-test.json'), outputDir: output, repoRoot }, ts5);
   const checks = [];
   for (const [index, item] of configs.entries()) {
@@ -139,8 +155,65 @@ function main() {
     compiler: { originalConfigApiVersion: ts5.version, nativeVersion: pin.typescriptVersion, binarySha256: pin.nativeBinary.sha256 }, checks,
     limitations: ['Independent diagnostic; does not replace original typecheck gates.', 'Configuration projection and equal roots do not prove complete module-resolution equivalence.'] }, null, 2)}\n`, { flag: 'wx' });
   if (checks.some(c => c.status !== 0 || c.signal || c.spawnError)) process.exitCode = 1;
+  // listFilesOnly stops before checking. These remote-only observations do not
+  // replace either original complete type check or prove diagnostic equivalence.
+  const originalCli = require.resolve('typescript/bin/tsc');
+  const originalLib = dirname(realpathSync(require.resolve('typescript/lib/lib.d.ts')));
+  const nativeLib = realpathSync(dirname(binary));
+  const resolutions = [];
+  for (const [index, item] of configs.entries()) {
+    const name = index === 0 ? 'unit' : 'runtime';
+    const captures = [], parsed = [];
+    for (const native of [false, true]) {
+      const label = `${name}.${native ? 'native' : 'original'}-resolution`;
+      const config = native ? item.config : item.originalConfig;
+      const command = native ? binary : process.execPath;
+      const args = [...(native ? [] : [originalCli]), '-p', config,
+        ...(native ? ['--checkers', '1'] : []), '--listFilesOnly', '--traceResolution', '--noEmit', '--pretty', 'false'];
+      const capture = await captureResolutionProcess({ command, args, cwd: workerDir,
+        env: native ? { ...process.env, GOMEMLIMIT: '6GiB' } : process.env,
+        stdoutPath: resolve(output, `${label}.stdout.log`), stderrPath: resolve(output, `${label}.stderr.log`) });
+      captures.push({ ...capture, configSha256: sha(readFileSync(config)),
+        executableSha256: sha(readFileSync(command)), cliSha256: native ? null : sha(readFileSync(originalCli)) });
+      try {
+        if (!capture.complete || capture.stderr.bytes !== 0) {
+          parsed.push({ complete: false, error: 'process output incomplete or stderr not empty' });
+          continue;
+        }
+        const trace = parseResolutionTrace(readFileSync(capture.stdout.path, 'utf8'), {
+          compilerLibRoot: native ? nativeLib : originalLib, repoRoot,
+          rootFiles: item.rootFiles, ambientFiles: item.ambientTypes.map(t => t.original),
+          ambientRequestMap: Object.fromEntries(item.ambientTypes.flatMap(t => [[t.requested, t.original], [t.candidate, t.original]])),
+          ambientOrigins: [resolve(dirname(item.originalConfig), '__inferred type names__.ts'), resolve(dirname(item.config), '__inferred type names__.ts')],
+          captureComplete: capture.complete && capture.stderr.bytes === 0,
+        });
+        parsed.push({ ...trace, fileEvidence: observedFileEvidence(trace.files) });
+      } catch (error) { parsed.push({ complete: false, error: error instanceof Error ? error.message : 'resolution parser failed' }); }
+    }
+    let comparison;
+    try {
+      comparison = compareResolutionTraces(parsed[0], parsed[1]);
+      const snapshots = parsed.map(p => p.fileEvidence?.filter(f => f.category === 'project')
+        .map(({ path, realpath, bytes, sha256 }) => ({ path, realpath, bytes, sha256 }))
+        .sort((a, b) => a.path.localeCompare(b.path)));
+      const projectContentEqual = !!snapshots[0] && !!snapshots[1] && isDeepStrictEqual(snapshots[0], snapshots[1]);
+      comparison = { ...comparison, projectContentEqual,
+        projectEqual: comparison.projectEqual === true && projectContentEqual,
+        equal: comparison.equal === true && projectContentEqual };
+    }
+    catch (error) { comparison = { complete: false, error: error instanceof Error ? error.message : 'resolution comparison failed' }; }
+    resolutions.push({ name, captures, parsed, comparison });
+    writeFileSync(resolve(output, `${name}.resolution.json`), `${JSON.stringify(resolutions.at(-1), null, 2)}\n`, { flag: 'wx' });
+  }
+  writeFileSync(resolve(output, 'resolution-result.json'), `${JSON.stringify({ schema: 'native-resolution-observation/v1',
+    originalVersion: ts5.version, nativeVersion: pin.typescriptVersion, resolutions,
+    limitations: ['Resolution observations only; original complete typecheck gates remain required.',
+      'Compiler standard library differences are reported separately; matching paths do not establish matching file bytes or type diagnostics.'] }, null, 2)}\n`, { flag: 'wx' });
+  // Library changes remain explicit evidence for review, even if all observed
+  // project edges match. This independent job cannot accept a compiler switch.
+  if (resolutions.some(r => !r.comparison.complete || r.comparison.projectEqual !== true)) process.exitCode = 1;
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  try { main(); } catch (error) { console.error(error instanceof Error ? error.message : 'native candidate failed'); process.exitCode = 1; }
+  try { await main(); } catch (error) { console.error(error instanceof Error ? error.message : 'native candidate failed'); process.exitCode = 1; }
 }

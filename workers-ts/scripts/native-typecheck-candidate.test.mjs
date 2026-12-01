@@ -4,7 +4,11 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { prepareCandidateConfigs } from './native-typecheck-candidate.mjs';
+import { captureResolutionProcess } from './native-resolution-process.mjs';
+import './native-resolution-compare.test.mjs';
+import './native-resolution-process.test.mjs';
 
 const ts5 = createRequire(import.meta.url)('typescript');
 function fixture() {
@@ -30,7 +34,7 @@ function fixture() {
 }
 const args = f => ({ unitConfig: f.unit, runtimeConfig: f.runtime, outputDir: f.output, repoRoot: f.root });
 
-test('projects two complete root sets, absolute aliases and ordered original-baseUrl fallback', () => {
+test('projects complete roots and preserves an existing catch-all without extra baseUrl fallback', () => {
   const f = fixture();
   try {
     const result = prepareCandidateConfigs(args(f), ts5);
@@ -43,13 +47,27 @@ test('projects two complete root sets, absolute aliases and ordered original-bas
     assert.equal(unit.compilerOptions.baseUrl, null);
     assert.equal(unit.compilerOptions.rootDir, f.root);
     assert.deepEqual(unit.compilerOptions.paths['@/*'], [resolve(f.worker, 'src/*')]);
-    assert.deepEqual(unit.compilerOptions.paths['*'], [resolve(f.worker, 'fallback/*'), resolve(f.worker, '*')]);
+    assert.deepEqual(unit.compilerOptions.paths['*'], [resolve(f.worker, 'fallback/*')]);
     const expectedAmbient = resolve(f.worker, 'node_modules/@types/fixture-ambient/index.d.ts');
     assert.deepEqual(unit.compilerOptions.types, [expectedAmbient]);
     assert.deepEqual(result[0].ambientTypes, [{ requested: 'fixture-ambient', original: expectedAmbient, candidate: expectedAmbient }]);
     assert.equal(result[0].rootsSha256, result[0].originalRootsSha256);
     assert.deepEqual(runtime.compilerOptions, unit.compilerOptions);
     assert.throws(() => prepareCandidateConfigs(args(f), ts5)); // Never overwrite an existing candidate.
+  } finally { f.dispose(); }
+});
+
+test('adds baseUrl fallback only when the original has no catch-all paths pattern', () => {
+  const f = fixture();
+  try {
+    const base = join(f.worker, 'base.json');
+    const config = JSON.parse(readFileSync(base, 'utf8'));
+    delete config.compilerOptions.paths['*'];
+    writeFileSync(base, JSON.stringify(config));
+    const [result] = prepareCandidateConfigs(args(f), ts5);
+    const candidate = JSON.parse(readFileSync(result.config, 'utf8'));
+    assert.deepEqual(candidate.compilerOptions.paths['*'], [resolve(f.worker, '*')]);
+    assert.deepEqual(candidate.compilerOptions.paths['@/*'], [resolve(f.worker, 'src/*')]);
   } finally { f.dispose(); }
 });
 
@@ -90,5 +108,19 @@ test('rejects implicit ambient discovery rather than changing its lookup roots',
     delete config.compilerOptions.types;
     writeFileSync(base, JSON.stringify(config));
     assert.throws(() => prepareCandidateConfigs(args(f), ts5), /explicit ambient types required/);
+  } finally { f.dispose(); }
+});
+
+test('refuses local full-graph execution before inspecting compiler or project configs', async () => {
+  const f = fixture();
+  try {
+    const env = { ...process.env };
+    delete env.GITHUB_ACTIONS;
+    const capture = await captureResolutionProcess({ command: process.execPath,
+      args: [fileURLToPath(new URL('./native-typecheck-candidate.mjs', import.meta.url)), '--compiler-root', '/nonexistent', '--output', f.output],
+      cwd: f.root, env, stdoutPath: join(f.root, 'stdout.log'), stderrPath: join(f.root, 'stderr.log') });
+    assert.equal(capture.status, 1);
+    assert.match(readFileSync(capture.stderr.path, 'utf8'), /CI Linux x64 runner required/);
+    assert.equal(capture.stdout.bytes, 0);
   } finally { f.dispose(); }
 });
