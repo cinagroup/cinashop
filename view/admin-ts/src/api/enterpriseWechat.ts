@@ -1,3 +1,4 @@
+import { noteEnterpriseWechatPreviewCache } from "./welcomeRouterBridge";
 import request, { getData } from "@/utils/request";
 
 export interface EnterpriseWechatSummary {
@@ -62,6 +63,13 @@ export interface ContactActionDecision {
 const previewMode =
   import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "1";
 
+// Bind the real module cache observation; a caller's live-mode flag is not
+// evidence that this module was loaded outside synthetic preview mode.
+noteEnterpriseWechatPreviewCache(previewMode, window);
+export function isEnterpriseWechatPreview(): boolean {
+  return previewMode || (import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "1");
+}
+
 const meta = {
   catalog_authority: "postgresql_imported_history" as const,
   remote_write_authority: "not_migrated_requires_idempotent_outbox" as const,
@@ -116,7 +124,7 @@ function previewPage(section: string, params: Record<string, unknown>): Enterpri
 }
 
 export function apiEnterpriseWechatSummary(): Promise<EnterpriseWechatSummary> {
-  if (previewMode) {
+  if (isEnterpriseWechatPreview()) {
     return Promise.resolve({
       members: 27, active_members: 23, clients: 9021, groups: 311, channels: 64,
       templates: 77, moments: 42, pending_delivery_results: 18, ...meta,
@@ -129,7 +137,10 @@ export function apiEnterpriseWechatCatalog(
   section: "member" | "client" | "group" | "channel" | "template" | "moment" | "welcome",
   params: Record<string, unknown> = {},
 ): Promise<EnterpriseWechatPage<EnterpriseWechatRow>> {
-  if (previewMode) return Promise.resolve(previewPage(section, params));
+  // The inherited welcome list is global; neither a preview nor a row ID is
+  // trusted enterprise ownership. Use the scoped full-detail protocol only.
+  if (section === "welcome") return Promise.reject(new Error("欢迎语列表的企业归属与筛选迁移尚未完成"));
+  if (isEnterpriseWechatPreview()) return Promise.resolve(previewPage(section, params));
   const paths = {
     member: "/work/member",
     client: "/work/client",
@@ -142,39 +153,19 @@ export function apiEnterpriseWechatCatalog(
   return getData(request.get(paths[section], { params }));
 }
 
+/** The inherited global action list has no corp ownership filter. */
 export function apiEnterpriseWechatContactActions(
-  params: Record<string, unknown> = {},
+  _params: Record<string, unknown> = {},
 ): Promise<ContactActionPage> {
-  if (previewMode) {
-    const all: ContactActionRow[] = [
-      { id: 301, action_type: "WELCOME_SEND", status: "UNKNOWN", attempt_count: 1, dispatch_count: 1, deadline_time: 1786254220, last_error_code: "external_contact_send_welcome_unknown", provider_code: 41051, processed_time: 1786254211, update_time: 1786254211 },
-      { id: 298, action_type: "AUTO_TAG", status: "DEAD", attempt_count: 5, dispatch_count: 5, deadline_time: 0, last_error_code: "external_contact_mark_tag_terminal", provider_code: 40068, processed_time: 1786253100, update_time: 1786253100 },
-      { id: 292, action_type: "CLIENT_UID_LINK", status: "SUCCEEDED", attempt_count: 2, dispatch_count: 2, deadline_time: 1786850000, last_error_code: "", provider_code: null, processed_time: 1786249300, update_time: 1786249300 },
-    ];
-    const status = String(params.status ?? "").toUpperCase();
-    const actionType = String(params.action_type ?? "").toUpperCase();
-    const list = all.filter((row) => (!status || row.status === status)
-      && (!actionType || row.action_type === actionType));
-    return Promise.resolve({
-      list,
-      count: list.length,
-      pii_display: "none",
-      queue_payload: "references_only",
-      remote_write_authority: "disabled",
-    });
-  }
-  return getData(request.get("/work/contact_action", { params }));
+  return Promise.reject(new Error("动作台账必须使用当前管理范围的只读接口"));
 }
 
+/** The inherited shared-token decision writer lacks an immutable session-bound
+ * unknown-outcome owner. Keep this uninstalled page candidate closed until
+ * that full contract is implemented; the actual W API is unchanged. */
 export function apiDecideEnterpriseWechatContactAction(
-  id: number,
-  decision: ContactActionDecision,
+  _id: number,
+  _decision: ContactActionDecision,
 ): Promise<{ status: ContactActionStatus; replayed: boolean }> {
-  if (previewMode) return Promise.resolve({
-    status: decision.operation === "CONFIRM_SUCCEEDED"
-      ? "SUCCEEDED"
-      : decision.operation === "RETRY_WITH_RISK" ? "RETRYABLE" : "CLOSED",
-    replayed: false,
-  });
-  return getData(request.post(`/work/contact_action/${id}/decision`, decision));
+  return Promise.reject(new Error("动作处置的会话绑定与未决结果恢复尚未完成，当前关闭"));
 }

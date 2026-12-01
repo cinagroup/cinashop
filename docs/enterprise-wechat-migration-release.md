@@ -1,0 +1,59 @@
+# Enterprise WeChat migration candidate
+
+This source candidate is not installed or ready for production deployment. The
+new HTTP routes and database migration have not been assembled into the running
+application. The candidate Admin page depends on those new endpoints, so a
+successful frontend build alone does not establish that the page works.
+
+## Source-only tests
+
+With the repository's locked Worker and Admin dependencies installed, run:
+
+```sh
+cd workers-ts
+node node_modules/vitest/vitest.mjs run --config migration-test/vitest.config.ts --maxWorkers=1
+```
+
+The isolated configuration replaces the admin authority, permission, menu lock
+and dependency injection adapters with test doubles. Its Node component host is
+not a browser; the IndexedDB test skips if the host does not provide IndexedDB.
+These tests do not establish production authentication, PostgreSQL permissions,
+transaction or lock behavior, external provider behavior, or deployment
+readiness. The source-only suite reported 598 passed and one skipped. After
+the CLI input snapshot correction, its five targeted tests and standalone CLI
+type check passed. The full backend type check has not passed: the real
+dependency graph exhausted the available Node heap. A separate existing CI
+partition audit also hit its child-process timeout; neither result is waived.
+
+## Offline catalog preparation
+
+The preparation tool renders a SQL candidate and a plan; it does not connect to
+a database or execute SQL. The checked-in Source122 fixture must have SHA-256
+`a3e91cff1ab3ac8f3ac049653322022b3558bca9d2e9e24d989e1709b57c3028`.
+The following is an example only. Database, role names and OIDs are illustrative
+and must not be used as evidence about any target environment:
+
+```sh
+cd workers-ts
+mkdir migration-test-output
+node node_modules/tsx/dist/cli.mjs scripts/prepare-welcome-catalog-release.ts \
+  --source migration-test/fixture/0195_work_callback_other_source122.sql \
+  --database welcome_fixture --database-oid 111 \
+  --login welcome_login --login-oid 112 \
+  --installer welcome_installer --installer-oid 113 \
+  --owner welcome_writer \
+  --sql-out migration-test-output/candidate.sql \
+  --plan-out migration-test-output/plan.json
+```
+
+All ten options are required. Output files are created exclusively and must not
+already exist. An error can leave a partial output file; inspect it and clean it
+up separately. The plan records prerequisites as `UNVERIFIED`, with
+`applied: false` and `verifiedAgainstDatabase: false`.
+
+Before installation, establish the actual target database, login, installer,
+role OIDs and privileges; verify the exact installed Source122 catalog and
+migration prerequisites; and complete native PostgreSQL, all-writer, locking,
+rollback and recovery validation. Also complete route wiring, tenant and
+permission checks, and the remaining PHP compatibility work. Generated SQL and
+mock tests are preparation artifacts, not evidence that those steps have passed.

@@ -24,13 +24,26 @@ describe("TEST-006 preserve required migration gate while separating catalog cap
     const aggregate=job("worker-static");
     expect(workflow.match(/name: Worker type, unit, schema and route gates$/gm)).toHaveLength(1);
     expect(aggregate).toContain("if: ${{ always() }}");
-    expect(aggregate).toContain("needs: [worker-unit, worker-catalog]");
+    expect(aggregate).toContain("needs: [worker-unit, worker-catalog, enterprise-wechat-migration]");
     expect(aggregate).toContain("timeout-minutes: 2");
-    expect(names(aggregate)).toEqual(["Require both unchanged gate groups to succeed"]);
+    expect(names(aggregate)).toEqual(["Require every migration gate group to succeed"]);
     expect(aggregate).toContain("UNIT_RESULT: ${{ needs.worker-unit.result }}");
     expect(aggregate).toContain("CATALOG_RESULT: ${{ needs.worker-catalog.result }}");
-    expect(aggregate).toContain('run: |\n          test "$UNIT_RESULT" = "success"\n          test "$CATALOG_RESULT" = "success"');
+    expect(aggregate).toContain("MIGRATION_RESULT: ${{ needs.enterprise-wechat-migration.result }}");
+    expect(aggregate).toContain('run: |\n          test "$UNIT_RESULT" = "success"\n          test "$CATALOG_RESULT" = "success"\n          test "$MIGRATION_RESULT" = "success"');
     expect(aggregate).not.toMatch(/continue-on-error|if:.*success\(\)|\|\| true/);
+  });
+  it("runs portable enterprise migration contracts as an additional required group",()=>{
+    const contracts=job("enterprise-wechat-migration");
+    expect(contracts).toContain('node-version: "24.14.1"');
+    expect(contracts).toContain('test "$(npm --version)" = "11.11.0"');
+    expect(contracts).toContain("npm ci\n          npm ci --prefix ../view/admin-ts");
+    expect(contracts).toContain("node node_modules/vitest/vitest.mjs run --config migration-test/vitest.config.ts --maxWorkers=1");
+    expect(contracts).toContain("--reporter=json --outputFile.json=migration-test-results.json");
+    expect(contracts).toContain("path: workers-ts/migration-test-results.json");
+    expect(contracts).toContain("if: ${{ always() }}");
+    expect(contracts).toContain("if-no-files-found: error");
+    expect(contracts).not.toMatch(/continue-on-error|--retry|--passWithNoTests|\|\| true/);
   });
   it("retains every gate, pins the measured unit job budget and preserves catalog and child limits",()=>{
     const unit=job("worker-unit"),catalog=job("worker-catalog");

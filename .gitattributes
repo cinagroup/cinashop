@@ -23,3 +23,5 @@ view/uniapp-ts/scripts/d3-advisory-gate.pre-consumer-upgrades-20261101.baseline.
 view/uniapp-ts/vendor/minimatch-official-source-20261101.json text eol=lf
 view/uniapp-ts/vendor/follow-redirects-official-source-20261101.json text eol=lf
 workers-ts/audit/uni-d3-consumer-upgrades-20261101.json text eol=lf
+# Admission fixtures are immutable byte inputs, including source whitespace.
+workers-ts/migration-test/fixture/*.sql -text -whitespace

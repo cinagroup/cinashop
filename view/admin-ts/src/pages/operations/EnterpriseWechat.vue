@@ -6,12 +6,12 @@
         <h2>企业微信迁移目录</h2>
         <p>查看已导入 PostgreSQL 的成员、客户、客户群、渠道码和发送历史。</p>
       </div>
-      <el-tag type="warning" effect="dark" size="large">目录只读 · 动作受控处置</el-tag>
+      <el-tag type="warning" effect="dark" size="large">导入目录 · 欢迎语管理</el-tag>
     </header>
 
     <el-alert
       title="目录同步与主动发送保持关闭"
-      description="成员/客户同步、渠道码变更、主动欢迎语、打标签、群发与朋友圈投递均未开放。这里只允许对 UNKNOWN/DEAD 后置动作做有权限、幂等且不可变审计的人工处置；风险重试仅在 authority 核验后由服务端异步执行。列表中的人员标识、手机号和邮箱默认脱敏。"
+      description="成员/客户同步、渠道码变更、主动欢迎语、打标签、群发与朋友圈投递均未开放。欢迎语存储与实际发送分开管理；后置动作人工处置提交尚未开放；待确认请求须单独核实。其他导入目录的人员标识、手机号和邮箱默认脱敏；欢迎语目录按当前管理范围显示成员标识与名称。"
       type="warning"
       show-icon
       :closable="false"
@@ -32,17 +32,23 @@
         <div class="authority"><span class="dot" /> PostgreSQL 导入历史</div>
       </div>
 
-      <div class="toolbar">
+      <div v-if="activeSection !== 'welcome'" class="toolbar">
         <el-input v-model="filters.keyword" clearable placeholder="按名称或标识搜索" @keyup.enter="loadRows(1)" />
         <el-select v-if="activeTab.hasStatus" v-model="filters.status" clearable placeholder="全部状态" @change="loadRows(1)">
-          <el-option label="正常 / 已启用" :value="activeSection === 'member' ? 1 : 0" />
-          <el-option label="其他状态" :value="activeSection === 'member' ? 4 : 1" />
+          <template v-if="activeSection === 'channel'">
+            <el-option label="开启" :value="1" />
+            <el-option label="关闭" :value="0" />
+          </template>
+          <template v-else>
+            <el-option label="正常 / 已启用" :value="activeSection === 'member' ? 1 : 0" />
+            <el-option label="其他状态" :value="activeSection === 'member' ? 4 : 1" />
+          </template>
         </el-select>
         <el-button @click="loadRows(1)">查询</el-button>
         <span class="result-count">共 {{ total }} 条</span>
       </div>
 
-      <div class="desktop-table">
+      <div v-if="activeSection !== 'welcome'" class="desktop-table">
         <el-table :data="rows" v-loading="loading" stripe row-key="id" empty-text="暂无已导入记录">
           <el-table-column
             v-for="column in activeTab.columns"
@@ -56,7 +62,9 @@
                 {{ statusText(row[column.key]) }}
               </el-tag>
               <span v-else-if="column.kind === 'time'">{{ formatTime(row[column.key]) }}</span>
+              <span v-else-if="activeSection === 'channel' && column.key === 'skip_verify'">{{ channelVerificationText(row[column.key]) }}</span>
               <span v-else-if="column.kind === 'bool'">{{ row[column.key] ? "是" : "否" }}</span>
+              <span v-else-if="activeSection === 'channel' && column.key === 'type'">{{ channelTypeText(row[column.key]) }}</span>
               <strong v-else-if="column.primary">{{ displayValue(row[column.key]) }}</strong>
               <span v-else>{{ displayValue(row[column.key]) }}</span>
             </template>
@@ -64,7 +72,7 @@
         </el-table>
       </div>
 
-      <div class="mobile-list" v-loading="loading">
+      <div v-if="activeSection !== 'welcome'" class="mobile-list" v-loading="loading">
         <article v-for="row in rows" :key="String(row.id)" class="mobile-card">
           <div class="mobile-title">
             <strong>{{ displayValue(row[activeTab.columns[0].key]) }}</strong>
@@ -73,7 +81,7 @@
           <dl>
             <template v-for="column in activeTab.columns.slice(1, 5)" :key="column.key">
               <dt>{{ column.label }}</dt>
-              <dd>{{ column.kind === "time" ? formatTime(row[column.key]) : displayValue(row[column.key]) }}</dd>
+              <dd>{{ column.kind === "time" ? formatTime(row[column.key]) : activeSection === "channel" && column.key === "skip_verify" ? channelVerificationText(row[column.key]) : column.kind === "bool" ? (row[column.key] ? "是" : "否") : activeSection === "channel" && column.key === "type" ? channelTypeText(row[column.key]) : displayValue(row[column.key]) }}</dd>
             </template>
           </dl>
         </article>
@@ -81,7 +89,7 @@
       </div>
 
       <el-pagination
-        v-if="total > pageSize"
+        v-if="activeSection !== 'welcome' && total > pageSize"
         class="pager"
         layout="total, prev, pager, next"
         :total="total"
@@ -91,6 +99,26 @@
       />
     </el-card>
 
+    <section v-show="activeSection === 'welcome'" aria-label="欢迎语记录选择">
+      <p>按当前管理范围查看欢迎语。选择记录后须重新读取完整详情才能编辑；时间筛选尚未开放。</p>
+      <label for="welcome-userids">成员标识（每行一个；留空查看全部）</label>
+      <textarea id="welcome-userids" v-model="welcomeUserids" :disabled="welcomeBusy || !welcomeLiveMode" />
+      <el-button :disabled="welcomeBusy || !welcomeLiveMode" @click="loadWelcome(1)">查询欢迎语</el-button>
+      <p v-if="welcomeError" role="alert">{{ welcomeError }}</p>
+      <p>共 {{ welcomeTotal }} 条</p>
+      <div v-loading="welcomeLoading">
+        <article v-for="row in welcomeRows" :key="row.id" class="welcome-list-card">
+          <strong>#{{ row.id }} · 类型 {{ row.type }} · 排序 {{ row.sort }}</strong>
+          <p class="welcome-list-content">{{ row.content || '—' }}</p>
+          <p>创建时间：{{ formatTime(row.createTime) }}</p>
+          <p>成员：<span v-for="(member, index) in row.members" :key="index">{{ index ? '、' : '' }}{{ member.name || '—' }} ({{ member.userid }})</span><span v-if="!row.members.length">—</span></p>
+          <el-button :disabled="welcomeBusy || !welcomeLiveMode" @click="selectWelcome(row.id)">选择此记录</el-button>
+        </article>
+      </div>
+      <el-pagination v-if="welcomeTotal > welcomePageSize" layout="total, prev, pager, next" :total="welcomeTotal" :page-size="welcomePageSize" :current-page="welcomePage" :disabled="welcomeBusy || !welcomeLiveMode" @current-change="loadWelcome" />
+    </section>
+    <WelcomeCrudPanel v-show="activeSection === 'welcome'" :live-mode="welcomeLiveMode" :selected-id="selectedWelcomeId" :selected-scope="selectedWelcomeScope" @busy="welcomeBusy = $event" @refresh="loadWelcome(1)" />
+
     <el-card shadow="never" class="action-card">
       <template #header>
         <div class="action-head">
@@ -98,9 +126,7 @@
             <strong>客户后置动作台账</strong>
             <p>Queue 仅携带动作引用；列表不展示客户、员工、欢迎码或标签内容。</p>
           </div>
-          <el-tag :type="actionAuthority === 'verified' ? 'success' : 'info'" effect="plain">
-            远端写权限：{{ actionAuthority === "verified" ? "已核验" : "关闭" }}
-          </el-tag>
+          <el-tag type="info" effect="plain">只读 · 人工处置未开放</el-tag>
         </div>
       </template>
 
@@ -136,8 +162,7 @@
           </el-table-column>
           <el-table-column label="处置" fixed="right" min-width="90">
             <template #default="{ row }">
-              <el-button v-if="canDecide(row)" type="primary" link @click="openDecision(row)">人工处置</el-button>
-              <span v-else>—</span>
+              <el-button type="primary" link @click="readActionContext(row)">查看当前处置依据</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -153,7 +178,7 @@
           <div class="mobile-action-meta">
             <span>处理 {{ row.attempt_count }} 次</span><span>{{ formatTime(row.update_time) }}</span>
           </div>
-          <el-button v-if="canDecide(row)" type="primary" plain @click="openDecision(row)">人工处置</el-button>
+          <el-button type="primary" plain @click="readActionContext(row)">查看当前处置依据</el-button>
         </article>
         <el-empty v-if="!actionRows.length && !actionLoading" description="暂无后置动作" />
       </div>
@@ -167,55 +192,48 @@
         :current-page="actionPage"
         @current-change="loadActions"
       />
+      <ContactActionRecoveryPanel :client="actionRecoveryClient" :eligible="actionRecoveryEligible" />
     </el-card>
 
-    <el-dialog v-model="decisionVisible" title="人工处置企业微信动作" width="min(520px, 92vw)" destroy-on-close>
-      <el-alert
-        v-if="selectedAction?.action_type === 'WELCOME_SEND'"
-        title="欢迎码是 20 秒内单次使用凭据，UNKNOWN/DEAD 不允许重发。"
-        type="warning"
-        show-icon
-        :closable="false"
-      />
-      <el-form label-position="top" class="decision-form">
-        <el-form-item label="动作">
-          <span>#{{ selectedAction?.id }} · {{ selectedAction ? actionTypeText(selectedAction.action_type) : "—" }}</span>
-        </el-form-item>
-        <el-form-item label="处置方式" required>
-          <el-select v-model="decision.operation" class="full-width">
-            <el-option v-for="operation in availableOperations" :key="operation" :value="operation" :label="operationText(operation)" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="处置理由（8～500 字；勿填客户、员工、欢迎码或标签内容）" required>
-          <el-input v-model="decision.reason" type="textarea" :rows="4" maxlength="500" show-word-limit placeholder="仅填写对账依据与处置结论，不录入个人信息或凭据" />
-        </el-form-item>
-        <el-form-item v-if="decision.operation === 'CONFIRM_SUCCEEDED'" label="Provider 参考号（可选，仅保存摘要）">
-          <el-input v-model="decision.providerReference" maxlength="256" />
-        </el-form-item>
-        <el-form-item v-if="decision.operation === 'RETRY_WITH_RISK'">
-          <el-checkbox v-model="decision.riskAccepted">我已完成对账，并接受远端副作用可能重复的风险</el-checkbox>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="decisionVisible = false">取消</el-button>
-        <el-button type="primary" :loading="decisionSubmitting" @click="submitDecision">提交不可变处置记录</el-button>
+    <el-dialog v-model="actionDetailVisible" title="当前处置依据" width="min(520px, 92vw)" destroy-on-close>
+      <p v-if="actionDetailLoading">正在读取当前状态…</p>
+      <p v-else-if="actionDetailError" role="alert">{{ actionDetailError }}</p>
+      <template v-else-if="actionDetail">
+        <p>当前管理范围：{{ actionDetail.corpId }} · 管理员 {{ actionDetail.actorId }}</p>
+        <p>动作 #{{ actionDetail.actionId }} · {{ actionTypeText(actionDetail.actionType) }} · {{ actionStatusText(actionDetail.status) }}</p>
+        <p>版本 {{ actionDetail.actionVersion }} · 处理 {{ actionDetail.attemptCount }} 次 · 投递 {{ actionDetail.dispatchCount }} 次</p>
+        <p v-if="actionDetail.actionType === 'WELCOME_SEND'">欢迎语不允许重发。</p>
+        <p>语义参考：{{ actionDetail.candidateOperations.length ? actionDetail.candidateOperations.map(operationText).join('、') : '当前没有可参考的处置方式' }}</p>
+        <p>以上仅为当前观察，人工处置提交尚未开放。</p>
       </template>
     </el-dialog>
 
     <footer class="boundary-note">
       <strong>迁移边界</strong>
-      <span>C8 动作结构已进入生产数据库，但 authority 仍关闭；真实租户、旧媒体素材迁移、预发和发布批准完成前不得启用。</span>
+      <span>页面操作以服务端实时权限和回执为准。欢迎语完整筛选、真实租户授权、素材迁移与完整发布验收仍待完成。</span>
     </footer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from "vue";
+import WelcomeCrudPanel from "./WelcomeCrudPanel.vue";
+import ContactActionRecoveryPanel from "./ContactActionRecoveryPanel.vue";
+import {createContactActionDecisionClient,createContactActionTransport,type ContactActionDecisionClient} from '@/api/contactActionDecision';
+import {createContactActionPendingStore} from '@/utils/contactActionPendingStore';
+import { channelTypeText, channelStatusText, channelStatusType, channelVerificationText } from "./enterpriseWechatPresentation";
+import { getWelcomeRouterGate, noteWelcomePageLeave } from "@/api/welcomeRouterBridge";
+import { onBeforeRouteLeave } from "vue-router";
+import { createWelcomeSessionEpoch } from "@/api/welcomeSessionEpoch";
+import { createWelcomeCrudTransport } from "@/api/welcomeCrudTransport";
+import { createContactActionReader, type ActionContext } from '@/api/contactActionRead';
+import { readScopedWelcomeList, type ScopedWelcomeRow } from "@/api/welcomeScopedList";
+import { createLatestResultGate } from "@/utils/latestResultGate";
+import { getToken } from "@/utils/auth";
 import { ElMessage } from "element-plus";
 import {
-  apiDecideEnterpriseWechatContactAction,
+  isEnterpriseWechatPreview,
   apiEnterpriseWechatCatalog,
-  apiEnterpriseWechatContactActions,
   apiEnterpriseWechatSummary,
   type ContactActionDecision,
   type ContactActionRow,
@@ -249,7 +267,7 @@ const tabs: Tab[] = [
     { key: "update_time", label: "更新时间", width: 170, kind: "time" },
   ] },
   { key: "channel", label: "渠道码", hasStatus: true, columns: [
-    { key: "name", label: "渠道码", width: 170, primary: true }, { key: "type", label: "在线规则", width: 90 },
+    { key: "name", label: "渠道码", width: 170, primary: true }, { key: "type", label: "接待方式", width: 90 },
     { key: "assigned_member_count", label: "接待成员", width: 90 }, { key: "client_num", label: "新增客户", width: 90 },
     { key: "skip_verify", label: "自动通过", width: 90, kind: "bool" }, { key: "status", label: "状态", width: 95, kind: "status" },
     { key: "create_time", label: "创建时间", width: 170, kind: "time" },
@@ -289,115 +307,183 @@ const loading = ref(false);
 const filters = reactive<{ keyword: string; status: number | "" }>({ keyword: "", status: "" });
 const activeTab = computed(() => tabs.find((tab) => tab.key === activeSection.value) ?? tabs[0]);
 
-const actionStatuses: ContactActionStatus[] = ["UNKNOWN", "DEAD", "RETRYABLE", "PENDING", "PROCESSING", "SUCCEEDED", "SKIPPED", "EXPIRED", "CLOSED"];
+const actionStatuses: ContactActionStatus[] = ["UNKNOWN", "DEAD", "RETRYABLE", "PENDING", "ENQUEUING", "ENQUEUED", "PROCESSING", "SUCCEEDED", "SKIPPED", "EXPIRED", "CLOSED"];
 const actionTypes: ContactActionType[] = ["WELCOME_SEND", "AUTO_TAG", "CLIENT_UID_LINK"];
 const actionRows = ref<ContactActionRow[]>([]);
 const actionTotal = ref(0);
 const actionPage = ref(1);
 const actionLoading = ref(false);
-const actionAuthority = ref<"verified" | "disabled">("disabled");
 const actionFilters = reactive<{ status: ContactActionStatus | ""; actionType: ContactActionType | "" }>({ status: "", actionType: "" });
-const decisionVisible = ref(false);
-const decisionSubmitting = ref(false);
-const selectedAction = ref<ContactActionRow | null>(null);
-const decision = reactive<{
-  requestKey: string;
-  operation: ContactActionDecision["operation"];
-  reason: string;
-  riskAccepted: boolean;
-  providerReference: string;
-}>({ requestKey: "", operation: "CLOSE", reason: "", riskAccepted: false, providerReference: "" });
-const availableOperations = computed<ContactActionDecision["operation"][]>(() => {
-  const row = selectedAction.value;
-  if (!row) return [];
-  const operations: ContactActionDecision["operation"][] = [];
-  if (row.status === "UNKNOWN") operations.push("CONFIRM_SUCCEEDED");
-  if (row.action_type !== "WELCOME_SEND") operations.push("RETRY_WITH_RISK");
-  operations.push("CLOSE");
-  return operations;
-});
+const actionDetailVisible = ref(false), actionDetailLoading = ref(false), actionDetailError = ref('');
+const actionDetail = ref<ActionContext | null>(null);
+let actionScope: Readonly<{actorId:number;corpId:string;scopeKey:string}> | null = null;
+let actionRecoveryClient:ContactActionDecisionClient|null=null;
+const actionRecoveryEligible=ref(false);
+function clearActionRecovery(){actionRecoveryEligible.value=false;actionRecoveryClient?.invalidate();}
+let actionDetailGeneration = 0;
+function clearActionDetail() { actionDetailGeneration++; actionDetail.value = null; actionDetailVisible.value = false; actionDetailLoading.value = false; actionDetailError.value = ''; }
 
 function displayValue(value: unknown): string { return value === null || value === undefined || value === "" ? "—" : String(value); }
 function formatTime(value: unknown): string { const epoch = Number(value); return epoch ? new Date(epoch * 1000).toLocaleString("zh-CN", { hour12: false }) : "—"; }
-function statusText(value: unknown): string { const status = Number(value); if (activeSection.value === "member") return status === 1 ? "已激活" : status === 4 ? "未激活" : `状态 ${status}`; return status === 0 ? "正常" : status === 1 ? "异常" : `状态 ${status}`; }
-function statusType(value: unknown): "success" | "warning" | "info" { const status = Number(value); return activeSection.value === "member" ? (status === 1 ? "success" : "warning") : (status === 0 || status === 1 && activeSection.value === "channel" ? "success" : "info"); }
+function statusText(value: unknown): string { if (activeSection.value === "channel") return channelStatusText(value); const status = Number(value); if (activeSection.value === "member") return status === 1 ? "已激活" : status === 4 ? "未激活" : `状态 ${status}`; return status === 0 ? "正常" : status === 1 ? "异常" : `状态 ${status}`; }
+function statusType(value: unknown): "success" | "warning" | "info" { if (activeSection.value === "channel") return channelStatusType(value); const status = Number(value); return activeSection.value === "member" ? (status === 1 ? "success" : "warning") : (status === 0 ? "success" : "info"); }
 function actionTypeText(value: ContactActionType): string { return ({ WELCOME_SEND: "发送欢迎语", AUTO_TAG: "自动标签", CLIENT_UID_LINK: "关联商城用户" } as const)[value]; }
 function actionStatusText(value: ContactActionStatus): string { return ({ PENDING: "待调度", ENQUEUING: "入队中", ENQUEUED: "已入队", PROCESSING: "处理中", RETRYABLE: "可重试", SUCCEEDED: "成功", SKIPPED: "已跳过", EXPIRED: "已过期", UNKNOWN: "结果未知", DEAD: "需人工处理", CLOSED: "已关闭" } as const)[value]; }
 function actionStatusType(value: ContactActionStatus): "success" | "warning" | "danger" | "info" { if (value === "SUCCEEDED") return "success"; if (value === "UNKNOWN" || value === "RETRYABLE" || value === "EXPIRED") return "warning"; if (value === "DEAD") return "danger"; return "info"; }
 function operationText(value: ContactActionDecision["operation"]): string { return ({ CONFIRM_SUCCEEDED: "对账后确认成功", RETRY_WITH_RISK: "接受重复风险并重试", CLOSE: "关闭动作" } as const)[value]; }
-function canDecide(row: ContactActionRow): boolean { return row.status === "UNKNOWN" || row.status === "DEAD"; }
 
-async function loadRows(targetPage = 1) {
-  loading.value = true;
-  page.value = targetPage;
+// Scoped list is a discovery view; its observation is not authority. Full PHP
+// time filtering and native transaction/tenant commissioning remain open.
+const routeGate = getWelcomeRouterGate(window);
+const welcomeLiveMode = ref(routeGate.getState().eligible);
+const welcomeBusy = ref(false);
+const welcomeUserids = ref("");
+const welcomeRows = ref<readonly ScopedWelcomeRow[]>([]);
+const welcomeRequestedPageSize = 15;
+const welcomePage = ref(1), welcomePageSize = ref(welcomeRequestedPageSize), welcomeTotal = ref(0), welcomeLoading = ref(false), welcomeError = ref("");
+const selectedWelcomeId = ref<number | null>(null), selectedWelcomeScope = ref<string | null>(null);
+let welcomeListScope: string | null = null;
+let mounted = false;
+const sessionEpoch = createWelcomeSessionEpoch(window, clearViews);
+const welcomeTransport = createWelcomeCrudTransport(() => sessionEpoch.current());
+const actionReader = createContactActionReader(() => sessionEpoch.current());
+try {
+  actionRecoveryClient=createContactActionDecisionClient({
+    store:createContactActionPendingStore(window.indexedDB,navigator.locks),
+    transport:createContactActionTransport(()=>sessionEpoch.current()),identity:()=>actionScope,
+    generation:()=>sessionEpoch.current(),subtle:window.crypto.subtle,
+  });
+} catch { /* Unsupported durable storage leaves recovery disabled. */ }
+function readContext(): string | null {
+  const route = routeGate.getState();
+  if (route.navigating || (!isEnterpriseWechatPreview() && (!route.eligible || !getToken()))) return null;
+  return JSON.stringify([getToken(), sessionEpoch.current(), route.version, isEnterpriseWechatPreview()]);
+}
+const rowsGate = createLatestResultGate(() => {
+  const context = readContext();
+  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status]);
+});
+const actionsGate = createLatestResultGate(() => {
+  const context = readContext();
+  return context === null || isEnterpriseWechatPreview() || !routeGate.getState().eligible ? null : JSON.stringify([context, actionPage.value, actionFilters.status, actionFilters.actionType]);
+});
+const summaryGate = createLatestResultGate(readContext);
+const welcomeGate = createLatestResultGate(() => {
+  const context = readContext();
+  return context !== null && activeSection.value === 'welcome' && routeGate.getState().eligible && !isEnterpriseWechatPreview()
+    ? JSON.stringify([context, welcomePage.value, welcomeUserids.value]) : null;
+});
+function clearWelcome() {
+  welcomeGate.invalidate(); welcomeRows.value = []; welcomeTotal.value = 0; welcomeLoading.value = false;
+  welcomeError.value = ''; welcomeListScope = null; selectedWelcomeId.value = null; selectedWelcomeScope.value = null;
+}
+watch(() => [activeSection.value, welcomeUserids.value], clearWelcome, { flush: 'sync' });
+function selectWelcome(id: number) {
+  if (!welcomeListScope || !welcomeRows.value.some(row => row.id === id) || !routeGate.getState().eligible || welcomeBusy.value) return;
+  selectedWelcomeScope.value = welcomeListScope; selectedWelcomeId.value = id;
+}
+async function loadWelcome(targetPage = 1) {
+  welcomePage.value = targetPage;
+  const ticket = welcomeGate.begin();
+  welcomeRows.value = []; welcomeTotal.value = 0; welcomeError.value = '';
+  selectedWelcomeId.value = null; selectedWelcomeScope.value = null; welcomeListScope = null;
+  if (!ticket.mayPublish()) { welcomeLoading.value = false; return; }
+  welcomeLoading.value = true;
   try {
-    const data = await apiEnterpriseWechatCatalog(activeSection.value, {
-      page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined,
-    });
-    rows.value = data.list;
-    total.value = data.count;
+    const result = await readScopedWelcomeList(welcomeTransport, { page: targetPage, limit: welcomeRequestedPageSize, userids: welcomeUserids.value.split('\n').filter(x => x !== '') }, ticket.mayPublish);
+    if (!ticket.mayPublish()) return;
+    welcomeListScope = result.scopeKey; welcomeRows.value = result.list; welcomeTotal.value = result.count; welcomePageSize.value = result.limit;
+  } catch {
+    if (ticket.mayPublish()) welcomeError.value = '欢迎语列表不可用；请核对权限和管理范围后重试。';
+  } finally { if (ticket.mayPublish()) welcomeLoading.value = false; }
+}
+watch(() => [activeSection.value, filters.keyword, filters.status], () => {
+  rowsGate.invalidate(); rows.value = []; total.value = 0; loading.value = false;
+}, { flush: 'sync' });
+watch(() => [actionFilters.status, actionFilters.actionType], () => {
+  actionsGate.invalidate(); actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null; actionRows.value = []; actionTotal.value = 0; actionLoading.value = false;
+}, { flush: 'sync' });
+function clearViews() {
+  rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();
+  clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
+  rows.value = []; total.value = 0; loading.value = false;
+  actionRows.value = []; actionTotal.value = 0; actionLoading.value = false;
+  actionReader.invalidate(); clearActionRecovery(); actionScope = null; clearActionDetail(); summary.value = { ...emptySummary };
+}
+const stopRoute = routeGate.subscribe(() => {
+  const state = routeGate.getState();
+  welcomeLiveMode.value = state.eligible;
+  clearViews();
+  if (mounted && !state.navigating && readContext() !== null) void refreshViews();
+});
+onBeforeRouteLeave(to => { noteWelcomePageLeave(to, window); return true; });
+onBeforeUnmount(() => {
+  mounted = false; stopRoute(); sessionEpoch.dispose();
+  rowsGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();
+});
+async function loadRows(targetPage = 1) {
+  page.value = targetPage;
+  const ticket = rowsGate.begin();
+  rows.value = []; total.value = 0;
+  if (activeSection.value === "welcome" || !ticket.mayPublish()) { loading.value = false; return; }
+  const section = activeSection.value;
+  const params = { page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined };
+  loading.value = true;
+  try {
+    const data = await apiEnterpriseWechatCatalog(section, params);
+    if (!ticket.mayPublish()) return;
+    rows.value = data.list; total.value = data.count;
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "企业微信目录加载失败");
-  } finally { loading.value = false; }
+    if (ticket.mayPublish()) ElMessage.error(error instanceof Error ? error.message : "企业微信目录加载失败");
+  } finally { if (ticket.mayPublish()) loading.value = false; }
 }
 
-function changeSection() { filters.keyword = ""; filters.status = ""; void loadRows(1); }
+function changeSection() { filters.keyword = ""; filters.status = ""; void loadRows(1); if (activeSection.value === "welcome") void loadWelcome(1); }
 
 async function loadActions(targetPage = 1) {
-  actionLoading.value = true;
   actionPage.value = targetPage;
+  const ticket = actionsGate.begin();
+  actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null;
+  actionRows.value = []; actionTotal.value = 0;
+  if (!ticket.mayPublish()) { actionLoading.value = false; return; }
+  const params = { page: targetPage, limit: pageSize, status: actionFilters.status, actionType: actionFilters.actionType };
+  actionLoading.value = true;
   try {
-    const data = await apiEnterpriseWechatContactActions({
-      page: targetPage,
-      limit: pageSize,
-      status: actionFilters.status || undefined,
-      action_type: actionFilters.actionType || undefined,
-    });
-    actionRows.value = data.list;
-    actionTotal.value = data.count;
-    actionAuthority.value = data.remote_write_authority;
-  } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "企业微信动作台账加载失败");
-  } finally { actionLoading.value = false; }
+    const data = await actionReader.list(params, ticket.mayPublish);
+    if (!ticket.mayPublish()) return;
+    actionScope = Object.freeze({actorId:data.actorId,corpId:data.corpId,scopeKey:data.scopeKey});
+    actionRows.value = [...data.list]; actionTotal.value = data.count;
+    actionRecoveryEligible.value=actionRecoveryClient!==null;
+  } catch {
+    if (ticket.mayPublish()) ElMessage.error('动作台账不可用，请核对权限和管理范围。');
+  } finally { if (ticket.mayPublish()) actionLoading.value = false; }
 }
-
-function openDecision(row: ContactActionRow) {
-  selectedAction.value = row;
-  decision.requestKey = crypto.randomUUID();
-  decision.operation = row.status === "UNKNOWN" ? "CONFIRM_SUCCEEDED" : row.action_type === "WELCOME_SEND" ? "CLOSE" : "RETRY_WITH_RISK";
-  decision.reason = "";
-  decision.riskAccepted = false;
-  decision.providerReference = "";
-  decisionVisible.value = true;
+async function readActionContext(row: ContactActionRow) {
+  const scope = actionScope;
+  if (!scope || !actionRows.value.some(x => x.id === row.id) || isEnterpriseWechatPreview() || !routeGate.getState().eligible) return;
+  const generation = ++actionDetailGeneration;
+  const startContext = readContext();
+  const current = () => generation === actionDetailGeneration && actionScope === scope && startContext !== null && readContext() === startContext && !isEnterpriseWechatPreview() && routeGate.getState().eligible;
+  actionDetail.value = null; actionDetailError.value = ''; actionDetailVisible.value = true; actionDetailLoading.value = true;
+  try { const result = await actionReader.context(row.id,scope,current); if (current()) actionDetail.value = result; }
+  catch { if (current()) actionDetailError.value = '当前处置依据不可用，请刷新列表后重试。'; }
+  finally { if (current()) actionDetailLoading.value = false; }
 }
+watch(actionDetailVisible, visible => { if (!visible) clearActionDetail(); }, { flush: 'sync' });
 
-async function submitDecision() {
-  const row = selectedAction.value;
-  const reason = decision.reason.trim();
-  if (!row || reason.length < 8) { ElMessage.warning("请填写至少 8 个字的处置理由"); return; }
-  if (decision.operation === "RETRY_WITH_RISK" && !decision.riskAccepted) { ElMessage.warning("必须明确接受重复副作用风险"); return; }
-  decisionSubmitting.value = true;
+async function refreshViews() {
+  const ticket = summaryGate.begin();
+  if (!ticket.mayPublish()) return;
   try {
-    await apiDecideEnterpriseWechatContactAction(row.id, {
-      request_key: decision.requestKey,
-      operation: decision.operation,
-      reason,
-      risk_accepted: decision.operation === "RETRY_WITH_RISK" ? true : undefined,
-      provider_reference: decision.operation === "CONFIRM_SUCCEEDED" ? decision.providerReference.trim() || undefined : undefined,
-    });
-    ElMessage.success("处置记录已提交");
-    decisionVisible.value = false;
-    await loadActions(actionPage.value);
+    const data = await apiEnterpriseWechatSummary();
+    if (ticket.mayPublish()) summary.value = data;
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "动作处置失败");
-  } finally { decisionSubmitting.value = false; }
+    if (ticket.mayPublish()) ElMessage.error(error instanceof Error ? error.message : "企业微信概览加载失败");
+  }
+  if (ticket.mayPublish()) await Promise.all([activeSection.value === "welcome" ? loadWelcome(1) : loadRows(1), loadActions(1)]);
 }
+onMounted(() => { mounted = true; void refreshViews(); });
 
-onMounted(async () => {
-  try { summary.value = await apiEnterpriseWechatSummary(); }
-  catch (error) { ElMessage.error(error instanceof Error ? error.message : "企业微信概览加载失败"); }
-  await Promise.all([loadRows(1), loadActions(1)]);
-});
 </script>
 
 <style scoped>
@@ -414,4 +500,6 @@ onMounted(async () => {
   .hero { align-items: stretch; flex-direction: column; padding: 18px; }.hero .el-tag { align-self: flex-start; }.summary-grid { gap: 8px; }.summary-grid article { padding: 13px; }.summary-grid strong { font-size: 22px; }
   .toolbar,.action-toolbar { grid-template-columns: 1fr; }.result-count { justify-self: start; }.desktop-table { display: none; }.mobile-list { display: grid; gap: 10px; }.mobile-card { padding: 14px; border: 1px solid #e4ebe8; border-radius: 10px; background: #fff; }.mobile-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }.mobile-card dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 10px; margin: 14px 0 0; font-size: 12px; }.mobile-card dt { color: #87938f; }.mobile-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #354740; }.boundary-note { flex-direction: column; gap: 5px; }
 }
+.welcome-list-card { min-width: 0; padding: 0.75rem; border-bottom: 1px solid #e5e7eb; overflow-wrap: anywhere; }
+.welcome-list-content { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

@@ -1,0 +1,40 @@
+import {Hono} from 'hono';
+import {describe,it,expect,vi} from 'vitest';
+import type {AppVariables,Env} from '@/env';
+import {registerBoundWelcomeCrudRoutes,type BoundWelcomeHttpPorts} from '../../src/controllers/api/v1/WelcomeBoundHttp';
+import {createWelcomeCrudClient,type WelcomeWireResponse} from '../../../view/admin-ts/src/utils/welcomeCrudProtocol';
+import {welcomeWireFingerprint} from '../../../view/admin-ts/src/utils/welcomePendingStore';
+import {pendingMemory,withReservation} from './welcome-pending-memory.fixture';
+import {registerWelcomeOutcomeRoutes} from '../../src/controllers/api/v1/WelcomeOutcomeHttp';
+const scopeKey='a'.repeat(64),key='01234567-89ab-4cde-8fab-0123456789ab';
+function setup(deny=false){
+ const app=new Hono<{Bindings:Env;Variables:AppVariables}>();let current=scopeKey;
+ const resolve=vi.fn(async()=>({corpId:'server_corp',scopeKey:current}));
+ const authorize=vi.fn<BoundWelcomeHttpPorts<{corpId:string;scopeKey:string}>['authorizeContext']>(async(_c,_db,s)=>({version:2,kind:'welcome-context',scopeKey:s.scopeKey,actorId:5,corpId:s.corpId,authorization:'HOLD'}));
+ const read=vi.fn<BoundWelcomeHttpPorts<{corpId:string;scopeKey:string}>['readWelcome']>(async(_c,_db,_s,id)=>({version:1,kind:'welcome',welcomeId:id,revision:3,ownerDigest:'b'.repeat(64),data:{type:1,content:'hello',attachments:null,userids:['u','u'],sort:0},authorization:'HOLD'}));
+ const stored=new Map<string,{body:string;id:number}>();
+ const write=vi.fn<BoundWelcomeHttpPorts<{corpId:string;scopeKey:string}>['writeWelcome']>(async(_c,_db,_s,command)=>{
+  const body=JSON.stringify(command),prior=stored.get(command.requestId);if(prior&&prior.body!==body)throw Error('key conflict');const id=prior?.id??(command.welcomeId||77);stored.set(command.requestId,{body,id});
+  return {version:1,kind:prior?'replayed':'written',operation:command.operation,requestId:command.requestId,welcomeId:id,revision:command.expectedRevision+1,ownerDigest:'b'.repeat(64),authorization:'HOLD'};
+ });
+ const adminAuth:BoundWelcomeHttpPorts<{corpId:string;scopeKey:string}>['adminAuth']=async(c,next)=>{if(deny)return c.text('denied',403);c.set('adminId',5);c.set('socketAuthVersion','a'.repeat(32));c.set('socketTokenExp',4000000000);c.set('container',{fixture:'auth'} as never);await next();};
+ registerWelcomeOutcomeRoutes(app,{adminAuth,resolveRecoveryCorp:async()=> 'server_corp',recoveryContext:async()=>({version:1,kind:'welcome-recovery-context',actorId:5,corpId:'server_corp',authorization:'HOLD'}),readOutcome:async(_c,_db,_corp,requestId,fingerprint)=>({version:1,kind:'unresolved',requestId,fingerprint,receipt:null,authorization:'HOLD'})});
+ registerBoundWelcomeCrudRoutes(app,{resolveRecoveryCorp:async()=> 'corp',discoverReservation:async()=>({version:1,kind:'welcome-reservation',reservation:null,authorization:'HOLD'}),reserveRequest:async()=>({version:1,kind:'welcome-reservation',reservation:null,authorization:'HOLD'}),settleReservation:async()=>({version:1,kind:'welcome-reservation',reservation:null,authorization:'HOLD'}),adminAuth,resolveScope:resolve,contextKey:s=>s.scopeKey,contextCorp:s=>s.corpId,authorizeContext:authorize,readWelcome:read,writeWelcome:write,listWelcome:async()=>{throw Error('unexpected list in legacy CRUD fixture');}});
+ app.onError(()=>new Response(JSON.stringify({status:400,msg:'unconfirmed',data:null}),{status:400,headers:{'Content-Type':'application/json'}}));
+ return {app,read,write,authorize,resolve,stored,change:()=>{current='c'.repeat(64);}};
+}
+const form=()=>({type:1,content:'hello',attachments:[],userids:['u','u'],sort:0});
+describe('bound welcome source HTTP + in-memory client integration (not DB proof)',()=>{
+ it('registers literal context before :id and authorizes it with no data access',async()=>{const s=setup();const r=await s.app.request('/work/welcome/context');expect(r.status).toBe(200);expect(r.headers.get('cache-control')).toBe('private, no-store');expect(await r.json()).toMatchObject({status:200,data:{kind:'welcome-context',scopeKey,authorization:'HOLD'}});expect(s.authorize).toHaveBeenCalledOnce();expect(s.read).not.toHaveBeenCalled();});
+ it('uses real middleware denial before scope observation',async()=>{const s=setup(true);expect((await s.app.request('/work/welcome/context')).status).toBe(403);expect(s.resolve).not.toHaveBeenCalled();expect(s.authorize).not.toHaveBeenCalled();});
+ it.each(['',scopeKey,`W/"${scopeKey}"`,`"${'b'.repeat(64)}"`,`"${'A'.repeat(64)}"`,`"${scopeKey}","${scopeKey}"`])('rejects missing/stale/ambiguous target %s before either gateway',async header=>{const s=setup();const headers:Record<string,string>=header?{'If-Welcome-Context':header}:{};expect((await s.app.request('/work/welcome/7',{headers})).status).toBe(400);expect((await s.app.request('/work/welcome',{method:'POST',headers:{...headers,'Idempotency-Key':key},body:JSON.stringify(form())})).status).toBe(400);expect(s.read).not.toHaveBeenCalled();expect(s.write).not.toHaveBeenCalled();});
+ it('retains old detail ETag and current server scope for delete',async()=>{const s=setup();const r=await s.app.request('/work/welcome/7',{headers:{'If-Welcome-Context':`"${scopeKey}"`}});expect(r.headers.get('etag')).toBe('"3"');expect((await s.app.request('/work/welcome/7',{method:'DELETE',headers:{'If-Welcome-Context':`"${scopeKey}"`,'If-Match':'"3"','Idempotency-Key':key}})).status).toBe(200);expect(s.write.mock.calls[0]![2]).toEqual({corpId:'server_corp',scopeKey});expect(s.write.mock.calls[0]![3]).toMatchObject({operation:'delete',requestId:key,welcomeId:7,expectedRevision:3});expect(JSON.parse(s.write.mock.calls[0]![3].wireText)).toMatchObject({method:'DELETE',path:'/work/welcome/7',ifMatch:'"3"',body:null});});
+ it('resolves a lost in-memory ACK only through exact original-key receipt replay',async()=>{
+  const s=setup(),session={},store=pendingMemory();let lose=true;const calls:unknown[]=[];
+  const client=createWelcomeCrudClient({currentSession:()=>session,newRequestId:()=>key,newOwnerNonce:()=> '11111111-1111-4111-8111-111111111111',pendingStore:store,fingerprint:wire=>welcomeWireFingerprint(wire,crypto.subtle),request:withReservation(async wire=>{calls.push(wire);const r=await s.app.request(wire.path,{method:wire.method,headers:wire.headers,...(wire.body===undefined?{}:{body:wire.body})});if(wire.method==='POST'&&lose){lose=false;throw Error('lost reply after fake storage');}return {httpStatus:r.status,headers:{etag:r.headers.get('etag')??undefined},body:await r.json()} as WelcomeWireResponse;},store,5,'server_corp')});
+  await client.loadContext();const body=form();client.prepareCreate(body);await expect(client.submit()).rejects.toThrow(/outcome_unknown/);body.content='different';expect(s.stored.size).toBe(1);const ack=await client.retry();expect(ack.kind).toBe('replayed');expect(ack.authorization).toBe('HOLD');const writes=calls.filter((x:unknown)=>(x as {method:string}).method==='POST');expect(writes).toHaveLength(2);expect(writes[0]).toBe(writes[1]);expect(s.stored.size).toBe(1);expect(s.write.mock.calls[0]![3].body).toEqual(form());
+ });
+ it('rejects a target change without calling write and keeps client outcome unresolved',async()=>{
+  const s=setup(),session={},store=pendingMemory();const client=createWelcomeCrudClient({currentSession:()=>session,newRequestId:()=>key,newOwnerNonce:()=> '11111111-1111-4111-8111-111111111111',pendingStore:store,fingerprint:wire=>welcomeWireFingerprint(wire,crypto.subtle),request:withReservation(async wire=>{const r=await s.app.request(wire.path,{method:wire.method,headers:wire.headers,...(wire.body===undefined?{}:{body:wire.body})});return{httpStatus:r.status,headers:{etag:r.headers.get('etag')??undefined},body:await r.json()};},store,5,'server_corp')});await client.loadContext();client.prepareCreate(form());s.change();await expect(client.submit()).rejects.toThrow(/outcome_unknown/);expect(s.write).not.toHaveBeenCalled();expect(client.state().phase).toBe('uncertain');await expect(client.retry()).rejects.toThrow();expect(client.state().pending!.requestId).toBe(key);
+ });
+});
