@@ -28,6 +28,15 @@ also hit its child-process timeout; neither result is waived. The legacy PHP
 unit jobs are blocked before execution by the existing environment rule for PR
 refs, which remains in place.
 
+The Admin page distinguishes unloaded, loading, failed and successful reads for
+the summary, ordinary catalog, welcome list and contact-action ledger. Counts
+and empty results appear only after a successful current request. Failures stay
+visible and can be retried; filter, route and session changes clear prior read
+states, and late responses cannot repopulate them. Browser checks of the actual
+Vue page use synthetic HTTP responses for missing endpoints, forbidden access,
+network failure and successful empty results on desktop and mobile. They do not
+establish that the uninstalled production endpoints or tenant authority work.
+
 The welcome form normalizer follows `app/Request.php::filterArrayValues` when
 skipping `filter_str` for `menu_path`, `api_url`, `unique_auth`, `description`,
 `custom_form`, `product_detail_diy`, `member` and `product_category_diy` at any
@@ -155,6 +164,16 @@ Type-reference `primary` flags remain part of the observations, even when the
 resolved file is identical. The traces do not expose every `originalPath`
 identity field, so they cannot establish complete type-reference metadata
 equivalence.
+
+A separate two-root fixture confirms that keeping named ambient requests in a
+same-directory sibling config preserves TypeScript 5's `primary`, package ID and
+symlink `originalPath` observations. Relocating the config and replacing those
+names with absolute files does not preserve all of that metadata. This sibling
+config lifecycle is not implemented by the current CI candidate. The native
+trace also omits package IDs for some primary `@types` resolutions in that small
+fixture; missing trace fields are not evidence of matching compiler identities.
+Neither this fixture nor its `listFilesOnly` runs establishes full-source
+typecheck or cross-compiler equivalence.
 
 An existing catch-all `paths` mapping retains exactly its original targets.
 Adding a `baseUrl` target after that mapping would resolve imports that the

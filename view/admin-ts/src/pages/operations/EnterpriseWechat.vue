@@ -17,11 +17,15 @@
       :closable="false"
     />
 
-    <section class="summary-grid" aria-label="企业微信迁移概览">
+    <section aria-label="企业微信迁移概览">
+      <p v-if="summaryError" role="alert">{{ summaryError }} <el-button @click="refreshViews">重试概览</el-button></p>
+      <p v-else-if="!summaryLoaded">{{ summaryLoading ? '正在加载概览' : '概览尚未加载' }}</p>
+      <div v-if="summaryLoaded" class="summary-grid">
       <article><span>有效成员</span><strong>{{ summary.active_members }}</strong><small>共 {{ summary.members }} 名成员</small></article>
       <article><span>企业客户</span><strong>{{ summary.clients }}</strong><small>未删除的外部联系人</small></article>
       <article><span>客户群</span><strong>{{ summary.groups }}</strong><small>{{ summary.channels }} 个渠道码</small></article>
       <article class="pending"><span>待确认结果</span><strong>{{ summary.pending_delivery_results }}</strong><small>导入历史，不会自动重试</small></article>
+      </div>
     </section>
 
     <el-card shadow="never" class="catalog-card">
@@ -45,10 +49,12 @@
           </template>
         </el-select>
         <el-button @click="loadRows(1)">查询</el-button>
-        <span class="result-count">共 {{ total }} 条</span>
+        <span v-if="rowsLoaded" class="result-count">共 {{ total }} 条</span>
       </div>
+      <p v-if="rowsError && activeSection !== 'welcome'" role="alert">{{ rowsError }}</p>
+      <p v-else-if="activeSection !== 'welcome' && !rowsLoaded">{{ loading ? '正在加载目录' : '目录尚未加载' }}</p>
 
-      <div v-if="activeSection !== 'welcome'" class="desktop-table">
+      <div v-if="activeSection !== 'welcome' && rowsLoaded" class="desktop-table">
         <el-table :data="rows" v-loading="loading" stripe row-key="id" empty-text="暂无已导入记录">
           <el-table-column
             v-for="column in activeTab.columns"
@@ -72,7 +78,7 @@
         </el-table>
       </div>
 
-      <div v-if="activeSection !== 'welcome'" class="mobile-list" v-loading="loading">
+      <div v-if="activeSection !== 'welcome' && rowsLoaded" class="mobile-list" v-loading="loading">
         <article v-for="row in rows" :key="String(row.id)" class="mobile-card">
           <div class="mobile-title">
             <strong>{{ displayValue(row[activeTab.columns[0].key]) }}</strong>
@@ -89,7 +95,7 @@
       </div>
 
       <el-pagination
-        v-if="activeSection !== 'welcome' && total > pageSize"
+        v-if="activeSection !== 'welcome' && rowsLoaded && total > pageSize"
         class="pager"
         layout="total, prev, pager, next"
         :total="total"
@@ -105,7 +111,9 @@
       <textarea id="welcome-userids" v-model="welcomeUserids" :disabled="welcomeBusy || !welcomeLiveMode" />
       <el-button :disabled="welcomeBusy || !welcomeLiveMode" @click="loadWelcome(1)">查询欢迎语</el-button>
       <p v-if="welcomeError" role="alert">{{ welcomeError }}</p>
-      <p>共 {{ welcomeTotal }} 条</p>
+      <p v-else-if="!welcomeLoaded">{{ welcomeLoading ? '正在加载欢迎语' : '欢迎语尚未加载' }}</p>
+      <p v-if="welcomeLoaded">共 {{ welcomeTotal }} 条</p>
+      <p v-if="welcomeLoaded && !welcomeRows.length">暂无欢迎语</p>
       <div v-loading="welcomeLoading">
         <article v-for="row in welcomeRows" :key="row.id" class="welcome-list-card">
           <strong>#{{ row.id }} · 类型 {{ row.type }} · 排序 {{ row.sort }}</strong>
@@ -115,7 +123,7 @@
           <el-button :disabled="welcomeBusy || !welcomeLiveMode" @click="selectWelcome(row.id)">选择此记录</el-button>
         </article>
       </div>
-      <el-pagination v-if="welcomeTotal > welcomePageSize" layout="total, prev, pager, next" :total="welcomeTotal" :page-size="welcomePageSize" :current-page="welcomePage" :disabled="welcomeBusy || !welcomeLiveMode" @current-change="loadWelcome" />
+      <el-pagination v-if="welcomeLoaded && welcomeTotal > welcomePageSize" layout="total, prev, pager, next" :total="welcomeTotal" :page-size="welcomePageSize" :current-page="welcomePage" :disabled="welcomeBusy || !welcomeLiveMode" @current-change="loadWelcome" />
     </section>
     <WelcomeCrudPanel v-show="activeSection === 'welcome'" :live-mode="welcomeLiveMode" :selected-id="selectedWelcomeId" :selected-scope="selectedWelcomeScope" @busy="welcomeBusy = $event" @refresh="loadWelcome(1)" />
 
@@ -138,10 +146,12 @@
           <el-option v-for="type in actionTypes" :key="type" :label="actionTypeText(type)" :value="type" />
         </el-select>
         <el-button @click="loadActions(1)">刷新</el-button>
-        <span class="result-count">共 {{ actionTotal }} 条</span>
+        <span v-if="actionsLoaded" class="result-count">共 {{ actionTotal }} 条</span>
       </div>
+      <p v-if="actionError" role="alert">{{ actionError }}</p>
+      <p v-else-if="!actionsLoaded">{{ actionLoading ? '正在加载动作台账' : '动作台账尚未加载' }}</p>
 
-      <div class="desktop-table">
+      <div v-if="actionsLoaded" class="desktop-table">
         <el-table :data="actionRows" v-loading="actionLoading" stripe row-key="id" empty-text="暂无后置动作">
           <el-table-column prop="id" label="动作 ID" min-width="90" />
           <el-table-column label="动作类型" min-width="130">
@@ -168,7 +178,7 @@
         </el-table>
       </div>
 
-      <div class="mobile-list" v-loading="actionLoading">
+      <div v-if="actionsLoaded" class="mobile-list" v-loading="actionLoading">
         <article v-for="row in actionRows" :key="row.id" class="mobile-card action-mobile-card">
           <div class="mobile-title">
             <strong>#{{ row.id }} · {{ actionTypeText(row.action_type) }}</strong>
@@ -184,7 +194,7 @@
       </div>
 
       <el-pagination
-        v-if="actionTotal > pageSize"
+        v-if="actionsLoaded && actionTotal > pageSize"
         class="pager"
         layout="total, prev, pager, next"
         :total="actionTotal"
@@ -298,12 +308,14 @@ const emptySummary: EnterpriseWechatSummary = {
 };
 
 const summary = ref<EnterpriseWechatSummary>(emptySummary);
+const summaryLoaded = ref(false), summaryLoading = ref(false), summaryError = ref('');
 const activeSection = ref<Section>("member");
 const rows = ref<EnterpriseWechatRow[]>([]);
 const total = ref(0);
 const page = ref(1);
 const pageSize = 20;
 const loading = ref(false);
+const rowsLoaded = ref(false), rowsError = ref('');
 const filters = reactive<{ keyword: string; status: number | "" }>({ keyword: "", status: "" });
 const activeTab = computed(() => tabs.find((tab) => tab.key === activeSection.value) ?? tabs[0]);
 
@@ -313,6 +325,7 @@ const actionRows = ref<ContactActionRow[]>([]);
 const actionTotal = ref(0);
 const actionPage = ref(1);
 const actionLoading = ref(false);
+const actionsLoaded = ref(false), actionError = ref('');
 const actionFilters = reactive<{ status: ContactActionStatus | ""; actionType: ContactActionType | "" }>({ status: "", actionType: "" });
 const actionDetailVisible = ref(false), actionDetailLoading = ref(false), actionDetailError = ref('');
 const actionDetail = ref<ActionContext | null>(null);
@@ -341,6 +354,7 @@ const welcomeUserids = ref("");
 const welcomeRows = ref<readonly ScopedWelcomeRow[]>([]);
 const welcomeRequestedPageSize = 15;
 const welcomePage = ref(1), welcomePageSize = ref(welcomeRequestedPageSize), welcomeTotal = ref(0), welcomeLoading = ref(false), welcomeError = ref("");
+const welcomeLoaded = ref(false);
 const selectedWelcomeId = ref<number | null>(null), selectedWelcomeScope = ref<string | null>(null);
 let welcomeListScope: string | null = null;
 let mounted = false;
@@ -375,7 +389,7 @@ const welcomeGate = createLatestResultGate(() => {
 });
 function clearWelcome() {
   welcomeGate.invalidate(); welcomeRows.value = []; welcomeTotal.value = 0; welcomeLoading.value = false;
-  welcomeError.value = ''; welcomeListScope = null; selectedWelcomeId.value = null; selectedWelcomeScope.value = null;
+  welcomeError.value = ''; welcomeLoaded.value = false; welcomeListScope = null; selectedWelcomeId.value = null; selectedWelcomeScope.value = null;
 }
 watch(() => [activeSection.value, welcomeUserids.value], clearWelcome, { flush: 'sync' });
 function selectWelcome(id: number) {
@@ -385,29 +399,30 @@ function selectWelcome(id: number) {
 async function loadWelcome(targetPage = 1) {
   welcomePage.value = targetPage;
   const ticket = welcomeGate.begin();
-  welcomeRows.value = []; welcomeTotal.value = 0; welcomeError.value = '';
+  welcomeRows.value = []; welcomeTotal.value = 0; welcomeError.value = ''; welcomeLoaded.value = false;
   selectedWelcomeId.value = null; selectedWelcomeScope.value = null; welcomeListScope = null;
   if (!ticket.mayPublish()) { welcomeLoading.value = false; return; }
   welcomeLoading.value = true;
   try {
     const result = await readScopedWelcomeList(welcomeTransport, { page: targetPage, limit: welcomeRequestedPageSize, userids: welcomeUserids.value.split('\n').filter(x => x !== '') }, ticket.mayPublish);
     if (!ticket.mayPublish()) return;
-    welcomeListScope = result.scopeKey; welcomeRows.value = result.list; welcomeTotal.value = result.count; welcomePageSize.value = result.limit;
+    welcomeListScope = result.scopeKey; welcomeRows.value = result.list; welcomeTotal.value = result.count; welcomePageSize.value = result.limit; welcomeLoaded.value = true;
   } catch {
     if (ticket.mayPublish()) welcomeError.value = '欢迎语列表不可用；请核对权限和管理范围后重试。';
   } finally { if (ticket.mayPublish()) welcomeLoading.value = false; }
 }
 watch(() => [activeSection.value, filters.keyword, filters.status], () => {
-  rowsGate.invalidate(); rows.value = []; total.value = 0; loading.value = false;
+  rowsGate.invalidate(); rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
 }, { flush: 'sync' });
 watch(() => [actionFilters.status, actionFilters.actionType], () => {
-  actionsGate.invalidate(); actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null; actionRows.value = []; actionTotal.value = 0; actionLoading.value = false;
+  actionsGate.invalidate(); actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null; actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
 }, { flush: 'sync' });
 function clearViews() {
   rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();
   clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
-  rows.value = []; total.value = 0; loading.value = false;
-  actionRows.value = []; actionTotal.value = 0; actionLoading.value = false;
+  rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
+  actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
+  summaryLoaded.value = false; summaryLoading.value = false; summaryError.value = '';
   actionReader.invalidate(); clearActionRecovery(); actionScope = null; clearActionDetail(); summary.value = { ...emptySummary };
 }
 const stopRoute = routeGate.subscribe(() => {
@@ -424,7 +439,7 @@ onBeforeUnmount(() => {
 async function loadRows(targetPage = 1) {
   page.value = targetPage;
   const ticket = rowsGate.begin();
-  rows.value = []; total.value = 0;
+  rows.value = []; total.value = 0; rowsLoaded.value = false; rowsError.value = '';
   if (activeSection.value === "welcome" || !ticket.mayPublish()) { loading.value = false; return; }
   const section = activeSection.value;
   const params = { page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined };
@@ -432,9 +447,9 @@ async function loadRows(targetPage = 1) {
   try {
     const data = await apiEnterpriseWechatCatalog(section, params);
     if (!ticket.mayPublish()) return;
-    rows.value = data.list; total.value = data.count;
+    rows.value = data.list; total.value = data.count; rowsLoaded.value = true;
   } catch (error) {
-    if (ticket.mayPublish()) ElMessage.error(error instanceof Error ? error.message : "企业微信目录加载失败");
+    if (ticket.mayPublish()) { rowsError.value = '企业微信目录不可用，请重试。'; ElMessage.error(error instanceof Error ? error.message : "企业微信目录加载失败"); }
   } finally { if (ticket.mayPublish()) loading.value = false; }
 }
 
@@ -444,7 +459,7 @@ async function loadActions(targetPage = 1) {
   actionPage.value = targetPage;
   const ticket = actionsGate.begin();
   actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null;
-  actionRows.value = []; actionTotal.value = 0;
+  actionRows.value = []; actionTotal.value = 0; actionsLoaded.value = false; actionError.value = '';
   if (!ticket.mayPublish()) { actionLoading.value = false; return; }
   const params = { page: targetPage, limit: pageSize, status: actionFilters.status, actionType: actionFilters.actionType };
   actionLoading.value = true;
@@ -452,10 +467,10 @@ async function loadActions(targetPage = 1) {
     const data = await actionReader.list(params, ticket.mayPublish);
     if (!ticket.mayPublish()) return;
     actionScope = Object.freeze({actorId:data.actorId,corpId:data.corpId,scopeKey:data.scopeKey});
-    actionRows.value = [...data.list]; actionTotal.value = data.count;
+    actionRows.value = [...data.list]; actionTotal.value = data.count; actionsLoaded.value = true;
     actionRecoveryEligible.value=actionRecoveryClient!==null;
   } catch {
-    if (ticket.mayPublish()) ElMessage.error('动作台账不可用，请核对权限和管理范围。');
+    if (ticket.mayPublish()) { actionError.value = '动作台账不可用，请核对权限和管理范围后重试。'; ElMessage.error(actionError.value); }
   } finally { if (ticket.mayPublish()) actionLoading.value = false; }
 }
 async function readActionContext(row: ContactActionRow) {
@@ -473,12 +488,16 @@ watch(actionDetailVisible, visible => { if (!visible) clearActionDetail(); }, { 
 
 async function refreshViews() {
   const ticket = summaryGate.begin();
-  if (!ticket.mayPublish()) return;
+  summaryLoaded.value = false; summaryError.value = '';
+  if (!ticket.mayPublish()) { summaryLoading.value = false; return; }
+  summaryLoading.value = true;
   try {
     const data = await apiEnterpriseWechatSummary();
-    if (ticket.mayPublish()) summary.value = data;
+    if (ticket.mayPublish()) { summary.value = data; summaryLoaded.value = true; }
   } catch (error) {
-    if (ticket.mayPublish()) ElMessage.error(error instanceof Error ? error.message : "企业微信概览加载失败");
+    if (ticket.mayPublish()) { summaryError.value = '企业微信概览不可用，请重试。'; ElMessage.error(error instanceof Error ? error.message : "企业微信概览加载失败"); }
+  } finally {
+    if (ticket.mayPublish()) summaryLoading.value = false;
   }
   if (ticket.mayPublish()) await Promise.all([activeSection.value === "welcome" ? loadWelcome(1) : loadRows(1), loadActions(1)]);
 }
