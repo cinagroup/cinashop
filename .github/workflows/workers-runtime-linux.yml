@@ -105,6 +105,60 @@ jobs:
       - name: Run both TypeScript configurations
         run: npm run typecheck
 
+  # Additive diagnostic of the SAME complete source sets with the native
+  # compiler. This is not part of worker-static acceptance and never replaces
+  # the original worker-types/legacy jobs or the locked TypeScript JS API.
+  worker-types-native-candidate:
+    name: Worker native compiler full-source diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: workers-ts
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: "24.14.1"
+          cache: npm
+          cache-dependency-path: workers-ts/package-lock.json
+
+      - name: Verify pinned Node and npm
+        run: |
+          test "$(node --version)" = "v24.14.1"
+          test "$(npm --version)" = "11.11.0"
+
+      - name: Install original locked dependencies and API
+        run: npm ci
+
+      - name: Install locked cross-package type dependencies
+        run: |
+          npm ci --prefix ../view/admin-ts
+          npm ci --prefix ../view/supplier-ts
+          npm ci --prefix ../view/kefu-ts
+          npm ci --prefix ../view/uniapp-ts
+
+      - name: Install exact isolated native candidate without lifecycle scripts
+        run: npm install --prefix "$RUNNER_TEMP/cinashop-native-compiler" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact typescript@7.0.2
+
+      - name: Test candidate configuration projection with synthetic fixtures
+        run: node --test --test-concurrency=1 scripts/native-typecheck-candidate.test.mjs
+
+      - name: Validate and run both complete candidate configurations
+        run: node scripts/native-typecheck-candidate.mjs --compiler-root "$RUNNER_TEMP/cinashop-native-compiler" --output "$RUNNER_TEMP/cinashop-native-typecheck"
+
+      - name: Preserve native diagnostic results even on failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-typecheck-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/cinashop-native-typecheck/*
+          if-no-files-found: error
+          retention-days: 7
+
   worker-unit:
     name: Worker type, unit, schema and route execution (shard ${{ matrix.shard }}/2)
     # Configure this environment's deployment branch policy to main only before

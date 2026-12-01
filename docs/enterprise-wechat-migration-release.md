@@ -89,6 +89,25 @@ Wrong field/value compile assertions accompany scoped CRUD and guarded-decrement
 checks. This does not change the original typecheck roots or heap limit and
 does not by itself prove that their memory exhaustion is resolved.
 
+An independent CI job also diagnoses both complete source sets with the pinned
+TypeScript 7.0.2 native compiler. It installs the tool into the runner's temporary
+directory, verifies package integrity/version and binary hashes, and runs one
+checker at a time with a 6 GiB Go memory target. The original locked TypeScript
+5.9 JavaScript API and all existing acceptance jobs remain in place.
+
+The candidate derives configs from each original config and verifies identical
+root-file sets and unchanged options outside the explicit path projection.
+It resolves each original explicit ambient type to its real file and verifies
+that the candidate uses exactly those files. It removes the unsupported `baseUrl`
+through explicit absolute path mappings and supplies a repository rootDir for
+cross-package source imports. These are candidate compatibility adjustments,
+not proof that all module resolution or diagnostics match the old compiler.
+The native runner refuses local execution; local tests cover only synthetic
+config fixtures and the existing bounded Node/Workers compatibility domains.
+A native diagnostic success does not clear the original full-type OOM or any
+production release gate. See the [official release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+for the distinct compiler/API and checker behavior.
+
 ## PHP filter rule bytes
 
 Standalone helpers now implement non-strict Base64 decoding and the fixed
