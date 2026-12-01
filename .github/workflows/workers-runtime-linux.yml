@@ -352,12 +352,20 @@ jobs:
       - name: Run portable migration contracts and offline release preparation
         run: node node_modules/vitest/vitest.mjs run --config migration-test/vitest.config.ts --maxWorkers=1 --reporter=verbose --reporter=json --outputFile.json=migration-test-results.json
 
+      - name: Check PCRE2 adapter types and isolated static Wasm runtime
+        run: |
+          node node_modules/typescript/bin/tsc -p tsconfig.pcre2-node.json --noEmit
+          node node_modules/typescript/bin/tsc -p tsconfig.pcre2.json --noEmit
+          node node_modules/vitest/vitest.mjs run --config vitest.pcre2-runtime.config.ts --maxWorkers=1 --reporter=verbose --reporter=json --outputFile.json=pcre2-runtime-results.json
+
       - name: Preserve migration contract results even on failure
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: enterprise-wechat-migration-${{ github.sha }}
-          path: workers-ts/migration-test-results.json
+          path: |
+            workers-ts/migration-test-results.json
+            workers-ts/pcre2-runtime-results.json
           if-no-files-found: error
           retention-days: 7
 

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM"], "types": ["node"] },
+  "include": [
+    "src/services/work/Pcre2Wasm.ts",
+    "src/services/work/PhpPregPattern.ts",
+    "src/services/work/PhpPregReplace.ts",
+    "migration-test/test/pcre2-wasm.test.ts",
+    "migration-test/test/php-preg-pattern.test.ts",
+    "migration-test/test/php-preg-replace.test.ts"
+  ],
+  "exclude": ["node_modules"]
+}

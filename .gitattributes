@@ -25,3 +25,8 @@ view/uniapp-ts/vendor/follow-redirects-official-source-20261101.json text eol=lf
 workers-ts/audit/uni-d3-consumer-upgrades-20261101.json text eol=lf
 # Admission fixtures are immutable byte inputs, including source whitespace.
 workers-ts/migration-test/fixture/*.sql -text -whitespace
+# Keep the checked PCRE2 module, source pin and upstream notices byte-stable.
+workers-ts/vendor/pcre2/*.wasm -text
+workers-ts/vendor/pcre2/pcre2-abi.c text eol=lf
+workers-ts/vendor/pcre2/LICENCE.md -text -whitespace
+workers-ts/vendor/pcre2/licenses/* -text -whitespace

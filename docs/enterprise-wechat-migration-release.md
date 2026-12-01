@@ -39,6 +39,46 @@ stage or the PHP Base64, PCRE and URL behavior behind `filter_str`. Non-exempt
 boolean coercion, arbitrary numbers and numeric object key ordering also remain
 outside the candidate's established compatibility.
 
+## PCRE2 byte engine candidate
+
+The candidate now includes a static PCRE2 10.49 Wasm module, its small C ABI,
+an explicit-limit TypeScript adapter, a PHP pattern delimiter/modifier parser,
+and sequential global replacement with the literal empty string. It does not
+use JavaScript regular expressions to emulate PCRE. Patterns and subjects stay
+as bytes, including NUL; native compile, invalid UTF and resource-limit errors
+propagate separately from no match. A compiled pattern must be disposed by its
+owner. Global replacement copies a subject into Wasm once per pattern.
+
+The parser requires a caller-declared PHP 8.0–8.5/C-locale profile. This profile
+has not been observed on the target deployment. Parser and replacement inputs
+must already be trusted, bounded byte snapshots. These helpers do not implement
+`sys_config` loading/cache/default behavior, PHP scalar coercion, Base64 or URL
+semantics, warnings or `filter_str` error adaptation. Some special non-monotonic
+`\K` match spans are rejected. Repeated native UTF validation has not been
+optimized or measured against PHP. The engine is not connected to a production
+HTTP route or filter policy, and no PHP interpreter differential test has run.
+
+The checked module is built without JIT and has only a cryptographic
+`random_get` host import. It uses a 2 MiB initial/64 MiB maximum linear memory;
+these bounds do not prove application memory or CPU budgets. The pinned input
+archives, reproducible build command and retained upstream notices are described
+in `workers-ts/vendor/pcre2/README.md`. No toolchain download is needed to run
+the checked module. On this workspace, wrap each validation command once with
+`bash /home/cina/cinagroup/tools/validate-serial.sh`:
+
+```sh
+cd workers-ts
+node node_modules/typescript/bin/tsc -p tsconfig.pcre2-node.json --noEmit
+node node_modules/typescript/bin/tsc -p tsconfig.pcre2.json --noEmit
+node node_modules/vitest/vitest.mjs run --config vitest.pcre2-runtime.config.ts --maxWorkers=1
+```
+
+These narrow type configurations inherit the original strict compiler settings
+and use the actual Node and Workers API declarations respectively. They do not
+replace either complete backend type configuration. The separate runtime
+fixture tests the static module in workerd with no database or production
+bindings; it does not establish application authentication or transaction safety.
+
 ## Offline catalog preparation
 
 The preparation tool renders a SQL candidate and a plan; it does not connect to
