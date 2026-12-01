@@ -19,11 +19,14 @@ and dependency injection adapters with test doubles. Its Node component host is
 not a browser; the IndexedDB test skips if the host does not provide IndexedDB.
 These tests do not establish production authentication, PostgreSQL permissions,
 transaction or lock behavior, external provider behavior, or deployment
-readiness. The source-only suite reported 598 passed and one skipped. After
-the CLI input snapshot correction, its five targeted tests and standalone CLI
-type check passed. The full backend type check has not passed: the real
-dependency graph exhausted the available Node heap. A separate existing CI
-partition audit also hit its child-process timeout; neither result is waived.
+readiness. The pinned-source CI run for commit `975c7ddb` reported 599 passed
+and one skipped in this dedicated suite. After the CLI input snapshot
+correction, its five local targeted tests and standalone CLI type check also
+passed. The full backend type check has not passed locally: the real dependency
+graph exhausted the available Node heap. A separate existing CI partition audit
+also hit its child-process timeout; neither result is waived. The legacy PHP
+unit jobs are blocked before execution by the existing environment rule for PR
+refs, which remains in place.
 
 ## Offline catalog preparation
 

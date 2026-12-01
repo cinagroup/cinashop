@@ -47,3 +47,20 @@ This is a static classification of those four literals. It does not certify adja
 The original 276-line set retains SHA256 `748d24df34557a5a66f244c6fc2dcebecc79d309254b6001f702ba7ecf11f531`. Exactly four `commit:path:rule:line` fingerprints are appended; the 280-line file is pinned to `1f6204fa08c92058b8a8f3e9b99dfbcb90c4537da28de17fc782e3f8a4c988bb`. `.gitleaks.toml`, scanner version, workflow and existing full-history scan are unchanged.
 
 The original three generated canaries remain. Four additional generated canaries occupy the newly reviewed paths at the exact reported line numbers, in a fresh owned temporary Git commit: a real generated RSA key at approval line 13, and new random API-key values at ledger lines 10/26 and contract line 10. The real scanner must detect all seven cases, and none may reuse a reviewed historical fingerprint. Temporary values and scanner output remain withheld and the owned directory is removed. These checks establish detection for these generated cases only.
+
+## Nine migration test UUID findings reviewed on 2026-12-01
+
+The following `generic-api-key` findings in commit `975c7ddb5ded3b23cc51c1dd423948afe4e675b0` are fixed, synthetic UUID-shaped request or idempotency keys in test fixtures. They are not API credentials. The review covers the immutable source bytes and exact lines below; it does not approve a path-wide exclusion or suppress findings in later commits.
+
+| Test fixture under `workers-ts/migration-test/test/` | Reviewed lines |
+| --- | --- |
+| `welcome-bound-http.test.ts` | 9 |
+| `contact-action-decision-contract.test.ts` | 5 |
+| `contact-action-decision-gateway.test.ts` | 13 |
+| `contact-action-intent-protocol.test.ts` | 5 |
+| `welcome-client-filter-order.test.ts` | 7 |
+| `contact-action-http-client.test.ts` | 43 |
+| `welcome-crud-http.test.ts` | 16, 25 |
+| `welcome-client-protocol.test.ts` | 4 |
+
+The original 280 reviewed fingerprints remain byte-identical. The resulting 289-line `.gitleaksignore` has SHA-256 `62a303cb1c0d62493bbfcb0e15ffce512641486676c2a2828dbb25483e95163f`. The reviewed-findings verifier pins all eight source blobs and constructs a fresh temporary commit with a randomly generated API-key canary at each of the nine addresses, in addition to its existing seven canaries. It requires every canary to be detected and prevents a historical fingerprint from suppressing a new finding. Checksum-pinned Gitleaks 8.29.0 detected all 16 generated canaries locally. A bounded scan of the reviewed migration commit then reported no unignored findings. The full-history CI scan remains required.

@@ -24,14 +24,25 @@ describe("TEST-006 preserve required migration gate while separating catalog cap
     const aggregate=job("worker-static");
     expect(workflow.match(/name: Worker type, unit, schema and route gates$/gm)).toHaveLength(1);
     expect(aggregate).toContain("if: ${{ always() }}");
-    expect(aggregate).toContain("needs: [worker-unit, worker-catalog, enterprise-wechat-migration]");
+    expect(aggregate).toContain("needs: [worker-unit, worker-catalog, enterprise-wechat-migration, worker-types]");
     expect(aggregate).toContain("timeout-minutes: 2");
     expect(names(aggregate)).toEqual(["Require every migration gate group to succeed"]);
     expect(aggregate).toContain("UNIT_RESULT: ${{ needs.worker-unit.result }}");
     expect(aggregate).toContain("CATALOG_RESULT: ${{ needs.worker-catalog.result }}");
     expect(aggregate).toContain("MIGRATION_RESULT: ${{ needs.enterprise-wechat-migration.result }}");
-    expect(aggregate).toContain('run: |\n          test "$UNIT_RESULT" = "success"\n          test "$CATALOG_RESULT" = "success"\n          test "$MIGRATION_RESULT" = "success"');
+    expect(aggregate).toContain("TYPES_RESULT: ${{ needs.worker-types.result }}");
+    expect(aggregate).toContain('run: |\n          test "$UNIT_RESULT" = "success"\n          test "$CATALOG_RESULT" = "success"\n          test "$MIGRATION_RESULT" = "success"\n          test "$TYPES_RESULT" = "success"');
     expect(aggregate).not.toMatch(/continue-on-error|if:.*success\(\)|\|\| true/);
+  });
+  it("checks both real TypeScript graphs without the protected PHP environment",()=>{
+    const types=job("worker-types"),unit=job("worker-unit");
+    expect(types).toContain("name: Worker real-source TypeScript checks");
+    expect(types).toContain("runs-on: ubuntu-24.04");expect(types).toContain("timeout-minutes: 20");
+    expect(types).toContain('node-version: "24.14.1"');expect(types).toContain('test "$(node --version)" = "v24.14.1"');expect(types).toContain('test "$(npm --version)" = "11.11.0"');
+    expect(names(types)).toEqual([...setup,"Install locked Admin dependencies for cross-package unit tests","Install locked Supplier dependencies for cross-package unit tests","Install locked Kefu dependencies for cross-package unit tests","Install locked Uni dependencies for customer SFC unit tests","Run both TypeScript configurations"]);
+    for(const path of ['admin-ts','supplier-ts','kefu-ts','uniapp-ts'])expect(types).toContain(`run: npm ci --prefix ../view/${path}`);
+    expect(types).toContain("run: npm run typecheck");expect(unit).toContain("run: npm run typecheck");
+    expect(types).not.toMatch(/^    environment:/m);expect(types).not.toMatch(/legacy-php|secrets\.|continue-on-error|--retry|\|\| true/);
   });
   it("runs portable enterprise migration contracts as an additional required group",()=>{
     const contracts=job("enterprise-wechat-migration");

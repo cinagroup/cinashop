@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
-const { WORKFLOW_FILE, PINS, decodeWorkflowContinuityProof,
+const { WORKFLOW_FILE, PINS, RELEASE_PIN, decodeReleaseWorkflowProof, projectReleaseWorkflowToOperations,
+  decodeWorkflowContinuityProof,
   projectCurrentWorkflowToLegacyCandidate: project } = require('./workflow-source-continuity.cjs');
 const root = resolve(__dirname, '../../..');
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -13,7 +14,8 @@ const current = readFileSync(resolve(root, WORKFLOW_FILE), 'utf8');
 const legacyBytes = readFileSync(resolve(root, 'workers-ts/test/fixtures/legacy-php-input-source-binding-20261103.json'));
 assert.equal(sha(legacyBytes), 'e5427c63002e4def70c41cd63c5c1e06bc771d6a2dc7400622db972f98f13d47');
 const legacy = JSON.parse(legacyBytes);
-const operationsPredecessor = current.replace(
+const operationsCurrent = projectReleaseWorkflowToOperations(WORKFLOW_FILE, current);
+const operationsPredecessor = operationsCurrent.replace(
   '        run: npm run test:admin-navigation && npm run test:purchased-label-tasks\n',
   '        run: npm run test:admin-navigation\n');
 const intermediate = operationsPredecessor
@@ -22,9 +24,11 @@ const intermediate = operationsPredecessor
   .replace("          git fetch --no-tags --depth=1 origin 353ec0ed03a860eafbc850e9983da505a7ade748\n"
     + "          git cat-file -e '353ec0ed03a860eafbc850e9983da505a7ade748^{commit}'\n", '');
 
-test('complete native workflow derives the independent legacy candidate through exactly the three reviewed increments', () => {
-  assert.equal(Buffer.byteLength(current), 21550);
-  assert.equal(sha(current), PINS.operations.current.sha256);
+test('complete native workflow derives the independent legacy candidate through the release and three reviewed increments', () => {
+  assert.equal(Buffer.byteLength(current), RELEASE_PIN.current.bytes);
+  assert.equal(sha(current), RELEASE_PIN.current.sha256);
+  assert.equal(Buffer.byteLength(operationsCurrent), 21550);
+  assert.equal(sha(operationsCurrent), PINS.operations.current.sha256);
   assert.equal(Buffer.byteLength(operationsPredecessor), 21512);
   assert.equal(sha(operationsPredecessor), PINS.provider.current.sha256);
   assert.deepEqual(PINS.operations.predecessor, PINS.provider.current);
@@ -46,11 +50,11 @@ for (const [label, source] of [
   ['removed first fixed TS check', current.replace("          git cat-file -e '78240b7801a617ed5b1c1e444860228c066311b8^{commit}'\n", '')],
   ['removed second fixed TS check', current.replace("          git cat-file -e '353ec0ed03a860eafbc850e9983da505a7ade748^{commit}'\n", '')],
   ['ignored failure', current.replace('        run: |', '        continue-on-error: true\n        run: |')],
-  ['removed purchased-label execution', operationsPredecessor],
+  ['removed purchased-label execution', current.replace(' && npm run test:purchased-label-tasks', '')],
   ['duplicated purchased-label execution', current.replace(' && npm run test:purchased-label-tasks', ' && npm run test:purchased-label-tasks && npm run test:purchased-label-tasks')],
   ['replaced Admin navigation', current.replace('npm run test:admin-navigation && npm run test:purchased-label-tasks', 'npm run test:purchased-label-tasks')],
   ['ignored purchased-label failure', current.replace(' && npm run test:purchased-label-tasks', ' && npm run test:purchased-label-tasks || true')],
-  ['valid intermediate fallback', intermediate], ['old candidate fallback', legacy.images.candidate.raw_utf8],
+  ['old operations workflow fallback', operationsCurrent], ['valid intermediate fallback', intermediate], ['old candidate fallback', legacy.images.candidate.raw_utf8],
   ['f2 fallback', legacy.images.predecessor.raw_utf8],
 ]) test('refuses unreviewed live workflow or historical fallback: ' + label, () => {
   assert.notEqual(source, current);
@@ -96,6 +100,31 @@ for (const kind of ['operations', 'provider', 'refund']) {
       /complete proof bytes differ/);
   });
 }
+test('the complete release proof is independently pinned and projects to the prior operations image', () => {
+  const bytes = readFileSync(resolve(root, RELEASE_PIN.file));
+  const proof = decodeReleaseWorkflowProof(bytes);
+  assert.equal(sha(bytes), RELEASE_PIN.sha256);
+  assert.deepEqual(proof.current, RELEASE_PIN.current);
+  assert.deepEqual(proof.predecessor, PINS.operations.current);
+  assert.equal(proof.inverseEdits.length, RELEASE_PIN.count);
+  assert.ok(Object.isFrozen(proof) && Object.isFrozen(proof.inverseEdits[0]));
+  assert.equal(projectReleaseWorkflowToOperations(WORKFLOW_FILE, current), operationsCurrent);
+  for (const altered of [Buffer.concat([bytes, Buffer.from('\n')]), bytes.subarray(1),
+    Buffer.from(JSON.stringify(JSON.parse(bytes)))])
+    assert.throws(() => decodeReleaseWorkflowProof(altered), /complete release proof bytes differ/);
+});
+
+for (const [label, before, after] of [
+  ['enterprise migration job', '  enterprise-wechat-migration:\n', '  removed-migration-job:\n'],
+  ['worker types job', '  worker-types:\n', '  removed-worker-types:\n'],
+  ['migration dependency', 'enterprise-wechat-migration, worker-types]', 'worker-types]'],
+  ['worker types dependency', 'enterprise-wechat-migration, worker-types]', 'enterprise-wechat-migration]'],
+  ['migration result check', '          test "$MIGRATION_RESULT" = "success"\n', ''],
+  ['worker types result check', '          test "$TYPES_RESULT" = "success"\n', ''],
+]) test('rejects release gate mutation: ' + label, () => {
+  assert.equal(current.split(before).length, 2, 'one exact release gate anchor');
+  assert.throws(() => project(WORKFLOW_FILE, current.replace(before, after)), /current workflow source differs/);
+});
 test('proof scope cannot be selected by an unknown key', () => {
   for (const kind of ['unknown', '__proto__', 'toString', null])
     assert.throws(() => decodeWorkflowContinuityProof(kind, Buffer.alloc(0)), /proof scope differs/);

@@ -1,8 +1,9 @@
 'use strict';
 
-// Historical Uni assertions only. Read the complete live workflow, reverse the
-// three already reviewed TS-only increments, then let the unchanged five-edit
-// legacy-input proof run. This neither executes nor changes the actual gates.
+// Historical Uni assertions only. Read the complete live workflow, reverse
+// the separately pinned release increment and three already reviewed TS-only
+// increments, then let the unchanged five-edit legacy-input proof run. This
+// neither executes nor changes the actual gates.
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
@@ -46,6 +47,50 @@ const PINS = freeze({
   },
 });
 
+// This proof is separate from the three historical pins: it projects the
+// complete reviewed release workflow back to the exact operations image.
+const RELEASE_PIN = freeze({
+  file: 'view/uniapp-ts/scripts/enterprise-wechat-workflow-continuity-20261201.json',
+  bytes: 6031, sha256: '03045217d890a51754e97a56baaa2c10b06444fab8535850bc6ec14eed492abb',
+  schema: 'enterprise-wechat-workflow-continuity/v1', count: 6,
+  current: { bytes: 24961, sha256: 'c91e65fda6d8ce4857e3c19a1963424f8c4841c2c42b06292bb39b3f7a930d67', gitBlobSha1: '2c8dfa8ad5517190d0b69b79fc988f6b65deebe7' },
+});
+
+function decodeReleaseWorkflowProof(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length !== RELEASE_PIN.bytes || sha(bytes) !== RELEASE_PIN.sha256)
+    fail('complete release proof bytes differ');
+  const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+  if (proof.schema !== RELEASE_PIN.schema || proof.file !== WORKFLOW_FILE
+    || JSON.stringify(proof.current) !== JSON.stringify(RELEASE_PIN.current)
+    || JSON.stringify(proof.predecessor) !== JSON.stringify(PINS.operations.current)
+    || !Array.isArray(proof.inverseEdits) || proof.inverseEdits.length !== RELEASE_PIN.count)
+    fail('complete release proof scope differs');
+  return freeze(proof);
+}
+
+const releaseProof = decodeReleaseWorkflowProof(readFileSync(resolve(root, RELEASE_PIN.file)));
+
+function projectReleaseWorkflowToOperations(file, source) {
+  if (file !== WORKFLOW_FILE) return source;
+  if (typeof source !== 'string' || JSON.stringify(image(source)) !== JSON.stringify(RELEASE_PIN.current))
+    fail('current workflow source differs');
+  const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
+  let boundary = 0;
+  for (const edit of releaseProof.inverseEdits) {
+    if (!Number.isSafeInteger(edit.start) || edit.start < boundary
+      || !Array.isArray(edit.after) || !Array.isArray(edit.before)
+      || !edit.after.every(line => typeof line === 'string') || !edit.before.every(line => typeof line === 'string')
+      || !edit.after.length && !edit.before.length || edit.start + edit.after.length > lines.length
+      || JSON.stringify(lines.slice(edit.start, edit.start + edit.after.length)) !== JSON.stringify(edit.after))
+      fail('exact release inverse source differs');
+    boundary = edit.start + edit.after.length;
+  }
+  for (const edit of [...releaseProof.inverseEdits].reverse()) lines.splice(edit.start, edit.after.length, ...edit.before);
+  source = lines.join('');
+  if (JSON.stringify(image(source)) !== JSON.stringify(PINS.operations.current)) fail('complete release predecessor differs');
+  return source;
+}
+
 function decodeWorkflowContinuityProof(kind, bytes) {
   if (typeof kind !== 'string' || !Object.hasOwn(PINS, kind)) fail('proof scope differs');
   const pin = PINS[kind];
@@ -73,8 +118,7 @@ for (let i = 1; i < rows.length; i++) {
 
 function projectCurrentWorkflowToLegacyCandidate(file, source) {
   if (file !== WORKFLOW_FILE) return source;
-  if (typeof source !== 'string' || JSON.stringify(image(source)) !== JSON.stringify(rows[0].current))
-    fail('current workflow source differs');
+  source = projectReleaseWorkflowToOperations(file, source);
   for (const row of rows) {
     if (JSON.stringify(image(source)) !== JSON.stringify(row.current)) fail('complete current image differs');
     const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
@@ -98,4 +142,5 @@ function projectCurrentWorkflowToLegacyCandidate(file, source) {
   return source;
 }
 
-module.exports = { WORKFLOW_FILE, PINS, decodeWorkflowContinuityProof, projectCurrentWorkflowToLegacyCandidate };
+module.exports = { WORKFLOW_FILE, PINS, RELEASE_PIN, decodeReleaseWorkflowProof,
+  projectReleaseWorkflowToOperations, decodeWorkflowContinuityProof, projectCurrentWorkflowToLegacyCandidate };
