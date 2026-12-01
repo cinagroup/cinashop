@@ -106,6 +106,7 @@ export function useWelcomeCrud(options: { readonly realMode: boolean; readonly t
     state, canStart, canRetry, canRecover,
     loadContext: () => current.call(current.client.loadContext, isDisposed),
     loadDetail: (id: number, expectedScope?: string) => current.call(() => current.client.loadDetail(id, expectedScope), isDisposed),
+    readReceiptDetail: () => current.call(current.client.readReceiptDetail, isDisposed),
     prepareCreate: (body: unknown) => current.prepare(() => current.client.prepareCreate(body), isDisposed),
     prepareUpdate: (body: unknown) => current.prepare(() => current.client.prepareUpdate(body), isDisposed),
     prepareDelete: () => current.prepare(current.client.prepareDelete, isDisposed),

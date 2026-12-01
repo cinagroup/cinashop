@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyWelcomeForm, formFromDetail, parseWelcomeForm, sameSelectedDetail, selectionBusy } from '../src/pages/operations/welcomePanelModel';
 import type { WelcomeClientDetail, WelcomeClientState } from '@/utils/welcomeCrudProtocol';
+import { normalizeWelcomeWriteBody } from '../../../workers-ts/src/services/work/WelcomeWriteContract';
 
 const detail: WelcomeClientDetail = {
   version: 1, kind: 'welcome', welcomeId: 7, revision: 3, ownerDigest: 'a'.repeat(64),
@@ -29,11 +30,46 @@ describe('welcome editor model', () => {
     expect(body.attachments).toEqual([{ msgtype: 'image', image: { pic_url: '/a', media_id: '' } }]);
   });
 
+  it('preserves numeric text and associative member values without coercion or filtering', () => {
+    const form = emptyWelcomeForm();
+    form.type = '"01"'; form.sort = '" 9 "'; form.content = '"hello"';
+    form.userids = '{"first":"b","second":"a","third":"b"}';
+    const body = parseWelcomeForm(form);
+    expect(body.type).toBe('01'); expect(body.sort).toBe(' 9 ');
+    expect(body.userids).toEqual({ first: 'b', second: 'a', third: 'b' });
+    expect(Object.keys(body.userids)).toEqual(['first', 'second', 'third']);
+    expect(JSON.stringify(body.userids)).toBe('{"first":"b","second":"a","third":"b"}');
+    form.userids = '" member "';
+    expect(parseWelcomeForm(form).userids).toBe(' member ');
+  });
+
+  it('passes preserved fields to the real candidate normalizer under an explicit identity filter', () => {
+    const form = emptyWelcomeForm();
+    form.type = '"1"'; form.sort = '"9"'; form.content = '"hello"';
+    form.userids = '{"first":"b","second":"a","third":"b"}';
+    const body = parseWelcomeForm(form);
+    const normalized = normalizeWelcomeWriteBody(body, { filterString: (value: string) => value });
+    expect(normalized).toEqual({ type: 1, content: 'hello', attachments: [], userids: ['b', 'a', 'b'], sort: 9 });
+    expect(body).toEqual({ type: '1', content: 'hello', attachments: [], userids: { first: 'b', second: 'a', third: 'b' }, sort: '9' });
+  });
+
   it('requires parseable JSON and rejects a non-string member instead of dropping it', () => {
     const form = emptyWelcomeForm(); form.attachments = '{';
     expect(() => parseWelcomeForm(form)).toThrow('字段不是有效 JSON');
     form.attachments = '[]'; form.userids = '["u",null]';
-    expect(() => parseWelcomeForm(form)).toThrow('成员必须是字符串数组');
+    expect(() => parseWelcomeForm(form)).toThrow('成员必须是字符串、字符串数组或字符串值对象');
+    for (const value of ['null', 'false', '42', '{"first":"u","second":null}', '{"first":["u"]}']) {
+      form.userids = value;
+      expect(() => parseWelcomeForm(form)).toThrow('成员必须是字符串、字符串数组或字符串值对象');
+    }
+    form.userids = '[]';
+    for (const value of ['null', 'true', '1.5', '{}', '[]']) {
+      form.type = value;
+      expect(() => parseWelcomeForm(form)).toThrow('类型和排序必须是整数或字符串');
+      form.type = '0'; form.sort = value;
+      expect(() => parseWelcomeForm(form)).toThrow('类型和排序必须是整数或字符串');
+      form.sort = '0';
+    }
   });
 
   it('never treats a different selected preview as the loaded detail', () => {

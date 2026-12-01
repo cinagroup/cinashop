@@ -40,6 +40,22 @@ stage or connect the byte, PCRE and URL helpers to a complete production
 boolean coercion, arbitrary numbers and numeric object key ordering also remain
 outside the candidate's established compatibility.
 
+The Admin editor preserves JSON strings for type/sort and string, array or
+associative-object member inputs in the prepared request. It leaves filtering
+and numeric/member conversion to the server. Historical null content and
+attachments still require an explicit replacement before editing. The tests
+exercise the parsed form through the real client request and candidate
+normalizer with an explicit filter; they do not establish the production PHP
+configuration or all coercion behavior.
+
+After confirming a recovered receipt, its detail read obtains a fresh context,
+checks the same session, account and enterprise, and discovers pending local
+and server reservations before requesting the row under the new scope. It does
+not replay the write. A replacement session cannot confirm or display the old
+receipt; its durable pending reference remains available for authenticated
+recovery. These client checks do not replace the production authorization and
+transaction boundaries described above.
+
 ## PCRE2 byte engine candidate
 
 The candidate now includes a static PCRE2 10.49 Wasm module, its small C ABI,

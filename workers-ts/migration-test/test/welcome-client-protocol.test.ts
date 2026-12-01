@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
-import {pendingMemory,withReservation} from './welcome-pending-memory.fixture';
+import {pendingMemory,pendingMemoryControl,withReservation} from './welcome-pending-memory.fixture';
 import {createWelcomeCrudClient,type WelcomeWireRequest,type WelcomeWireResponse} from '../../../view/admin-ts/src/utils/welcomeCrudProtocol';
 const key='01234567-89ab-4cde-8fab-0123456789ab',scope='a'.repeat(64),digest='b'.repeat(64);
 const form=()=>({type:1,content:'hello',attachments:[{msgtype:'image',image:{pic_url:'https://example.invalid/a'}}],userids:['u1','u1'],sort:0});
@@ -48,6 +48,75 @@ describe('immutable bound welcome client protocol',()=>{
   const session={},store=pendingMemory(),keys=[key,'22222222-2222-4222-8222-222222222222'];const request=withReservation(async w=>{if(w.path==='/work/welcome/context')return context();if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt();if(w.path==='/work/welcome/7'&&w.method==='GET')return detail();throw Error('unexpected request');},store);
   const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:store,newRequestId:()=>keys.shift()!,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request});
   await client.loadContext();client.prepareCreate(form());await client.submit();await client.acknowledgeReceipt();expect(client.state().phase).toBe('committed');await client.loadDetail(7);expect(client.state().phase).toBe('ready');expect(client.state().receipt?.requestId).toBe(key);client.prepareUpdate(form());expect(client.state()).toMatchObject({phase:'prepared',pending:{requestId:'22222222-2222-4222-8222-222222222222'}});
+ });
+ it('reconnects after a fresh-client recovered receipt is acknowledged and reads under the new scope',async()=>{
+  const session={}, control=pendingMemoryControl(),calls:WelcomeWireRequest[]=[];let nextScope=scope;
+  const request=withReservation(async w=>{calls.push(w);if(w.path==='/work/welcome/context')return response({version:2,kind:'welcome-context',scopeKey:nextScope,actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt('create',1,7);if(w.path==='/work/welcome/7'&&w.method==='GET')return detail();throw Error('unexpected request');},control.store);
+  const make=()=>createWelcomeCrudClient({currentSession:()=>session,pendingStore:control.store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request});
+  const first=make();await first.loadContext();first.prepareCreate(form());await first.submit();
+  const fresh=make();expect((await fresh.recover())?.requestId).toBe(key);await fresh.acknowledgeReceipt();expect(fresh.state().phase).toBe('committed');
+  nextScope='d'.repeat(64);const current=await fresh.readReceiptDetail();expect(current.welcomeId).toBe(7);expect(fresh.state().receipt?.requestId).toBe(key);
+  expect(calls.filter(x=>x.path==='/work/welcome/7').at(-1)?.headers).toEqual({'If-Welcome-Context':`"${nextScope}"`});
+ });
+ it.each([{actorId:5,corpId:'corp'},{actorId:4,corpId:'other'}])('rejects receipt readback after current identity changes: %j',async changed=>{
+  const session={},store=pendingMemory(),calls:WelcomeWireRequest[]=[];let switchIdentity=false;
+  const request=withReservation(async w=>{calls.push(w);if(w.path==='/work/welcome/context')return response({version:2,kind:'welcome-context',scopeKey:scope,...(switchIdentity?changed:{actorId:4,corpId:'corp'}),authorization:'HOLD'});if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt('create',1,7);throw Error('unexpected request');},store);
+  const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request});
+  await client.loadContext();client.prepareCreate(form());await client.submit();await client.acknowledgeReceipt();switchIdentity=true;
+  await expect(client.readReceiptDetail()).rejects.toThrow('welcome_identity_mismatch');expect(client.state()).toMatchObject({phase:'invalidated',receipt:null,detail:null});expect(calls.some(x=>x.path==='/work/welcome/7')).toBe(false);
+ });
+ it('keeps a newly discovered local Q unresolved instead of reading or dropping it',async()=>{
+  const session={},control=pendingMemoryControl(),calls:WelcomeWireRequest[]=[];
+  const request=withReservation(async w=>{calls.push(w);if(w.path==='/work/welcome/context')return context();if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt('create',1,7);throw Error('unexpected request');},control.store);
+  const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:control.store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request});
+  await client.loadContext();client.prepareCreate(form());await client.submit();await client.acknowledgeReceipt();
+  const q={version:1 as const,requestId:'22222222-2222-4222-8222-222222222222',fingerprint:'e'.repeat(64),operation:'create' as const,welcomeId:0,expectedRevision:0,actorId:4,corpId:'corp',ownerNonce:'33333333-3333-4333-8333-333333333333'};control.setSlot(q);
+  await expect(client.readReceiptDetail()).rejects.toThrow('welcome_outcome_unresolved');expect(client.state().phase).toBe('uncertain');expect(control.peek()).toEqual(q);expect(calls.some(x=>x.path==='/work/welcome/7')).toBe(false);
+ });
+ it('hides the old receipt and keeps its durable reference if the session changes before direct acknowledgment',async()=>{
+  const one={},two={},control=pendingMemoryControl(),calls:WelcomeWireRequest[]=[];let session=one;
+  const request=withReservation(async w=>{calls.push(w);if(w.path==='/work/welcome/context')return context();if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt('create',1,7);throw Error('unexpected request');},control.store);
+  const observed=vi.fn(async(w:WelcomeWireRequest,s:object)=>request(w,s));
+  const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:control.store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request:observed});
+  await client.loadContext();client.prepareCreate(form());await client.submit();expect(control.peek()?.requestId).toBe(key);session=two;
+  await expect(client.acknowledgeReceipt()).rejects.toThrow('welcome_session_changed');expect(client.state()).toMatchObject({phase:'invalidated',receipt:null,detail:null});expect(control.peek()?.requestId).toBe(key);
+  expect(observed.mock.calls.some(([wire])=>wire.path==='/work/welcome/reservation/settle')).toBe(false);
+ });
+ it('hides the receipt and preserves its durable reference if recovery identity changes at acknowledgment',async()=>{
+  const session={},control=pendingMemoryControl();let changed=false;
+  const request=withReservation(async w=>{if(w.path==='/work/welcome/context')return context();if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:changed?'other':'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt('create',1,7);throw Error('unexpected request');},control.store);
+  const observed=vi.fn(async(w:WelcomeWireRequest,s:object)=>request(w,s));const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:control.store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request:observed});
+  await client.loadContext();client.prepareCreate(form());await client.submit();changed=true;
+  await expect(client.acknowledgeReceipt()).rejects.toThrow();expect(client.state()).toMatchObject({phase:'invalidated',receipt:null,detail:null});expect(control.peek()?.requestId).toBe(key);
+  expect(observed.mock.calls.some(([wire])=>wire.path==='/work/welcome/reservation/settle')).toBe(false);
+ });
+ it('retains the original submitted receipt for same-session readback under freshly checked context',async()=>{
+  const session={},store=pendingMemory(),calls:WelcomeWireRequest[]=[];
+  const request=withReservation(async w=>{calls.push(w);if(w.path==='/work/welcome/context')return context();if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt('create',1,7);if(w.path==='/work/welcome/7')return detail();throw Error('unexpected request');},store);
+  const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request});
+  await client.loadContext();client.prepareCreate(form());await client.submit();await client.acknowledgeReceipt();expect((await client.readReceiptDetail()).welcomeId).toBe(7);expect(client.state().receipt?.requestId).toBe(key);expect(calls.filter(w=>w.path==='/work/welcome/context')).toHaveLength(2);
+ });
+ it('never publishes a receipt detail when the session changes while the fresh context is in flight',async()=>{
+  const one={},two={},store=pendingMemory(),calls:WelcomeWireRequest[]=[];let session=one,delay=false,release!:(v:WelcomeWireResponse)=>void,started!:()=>void;
+  const reached=new Promise<void>(r=>{started=r;});
+  const request=withReservation(async w=>{calls.push(w);if(w.path==='/work/welcome/context'){if(delay){started();return new Promise(resolve=>{release=resolve;});}return context();}if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt('create',1,7);if(w.path==='/work/welcome/7')return detail();throw Error('unexpected request');},store);
+  const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request});
+  await client.loadContext();client.prepareCreate(form());await client.submit();await client.acknowledgeReceipt();delay=true;const result=client.readReceiptDetail();await reached;session=two;release(context());
+  await expect(result).rejects.toThrow();expect(client.state()).toMatchObject({phase:'invalidated',receipt:null,detail:null});expect(calls.some(w=>w.path==='/work/welcome/7')).toBe(false);
+ });
+ it('keeps the historical delete receipt when current detail returns 404 without fabricating a row or replaying deletion',async()=>{
+  const session={},store=pendingMemory(),calls:WelcomeWireRequest[]=[];let deleted=false;
+  const request=withReservation(async w=>{calls.push(w);if(w.path==='/work/welcome/context')return context();if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome/7'&&w.method==='GET')return deleted?{httpStatus:404,headers:{},body:{status:404,msg:'not found',data:null}}:detail();if(w.path==='/work/welcome/7'&&w.method==='DELETE'){deleted=true;return receipt('delete',4,7);}throw Error('unexpected request');},store);
+  const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request});
+  await client.loadContext();await client.loadDetail(7);client.prepareDelete();await client.submit();await client.acknowledgeReceipt();
+  await expect(client.readReceiptDetail()).rejects.toThrow('welcome_detail_unavailable');expect(client.state().receipt).toMatchObject({operation:'delete',requestId:key,welcomeId:7});expect(client.state().detail).toBeNull();expect(()=>client.prepareUpdate(form())).toThrow('welcome_detail_required');expect(calls.filter(w=>w.method==='DELETE')).toHaveLength(1);
+ });
+ it('cannot publish late detail or receipt after explicit invalidation during the final readback GET',async()=>{
+  const session={},store=pendingMemory(),calls:WelcomeWireRequest[]=[];let release!:(v:WelcomeWireResponse)=>void,started!:()=>void;const reached=new Promise<void>(r=>{started=r;});
+  const request=withReservation(async w=>{calls.push(w);if(w.path==='/work/welcome/context')return context();if(w.path==='/work/welcome/recovery-context')return response({version:1,kind:'welcome-recovery-context',actorId:4,corpId:'corp',authorization:'HOLD'});if(w.path==='/work/welcome'&&w.method==='POST')return receipt('create',1,7);if(w.path==='/work/welcome/7'&&w.method==='GET'){started();return new Promise(resolve=>{release=resolve;});}throw Error('unexpected request');},store);
+  const client=createWelcomeCrudClient({currentSession:()=>session,pendingStore:store,newRequestId:()=>key,newOwnerNonce:()=> '12345678-9abc-4def-8abc-123456789abc',fingerprint:async()=> 'c'.repeat(64),request});
+  await client.loadContext();client.prepareCreate(form());await client.submit();await client.acknowledgeReceipt();const result=client.readReceiptDetail();await reached;client.invalidateSession();release(detail());
+  await expect(result).rejects.toThrow();expect(client.state()).toMatchObject({phase:'invalidated',receipt:null,detail:null});expect(()=>client.prepareCreate(form())).toThrow();expect(calls.filter(w=>w.path==='/work/welcome'&&w.method==='POST')).toHaveLength(1);
  });
  it('requires a real context and rejects unauthenticated or list-only edit intents',async()=>{
   const f=fixture();expect(()=>f.client.prepareCreate(form())).toThrow(/session_changed/);f.queue.push(context());await f.client.loadContext();expect(()=>f.client.prepareUpdate(form())).toThrow(/detail_required/);expect(()=>f.client.prepareDelete()).toThrow(/detail_required/);

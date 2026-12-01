@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createWelcomeCrudClient, type WelcomeWireRequest } from '../../../view/admin-ts/src/utils/welcomeCrudProtocol';
 import {pendingMemory,withReservation} from './welcome-pending-memory.fixture';
 import { normalizeWelcomeWriteBody } from '../../src/services/work/WelcomeWriteContract';
+import { emptyWelcomeForm, parseWelcomeForm } from '../../../view/admin-ts/src/pages/operations/welcomePanelModel';
 
 const scope = 'a'.repeat(64);
 const key = '01234567-89ab-4cde-8fab-0123456789ab';
@@ -24,6 +25,19 @@ async function capture(body: unknown) {
   return { raw: JSON.parse(calls[1]!.body!), client, calls };
 }
 describe('welcome client leaves configured filter order to the server', () => {
+  it('transmits parsed member objects and numeric strings before trusted server filtering', async () => {
+    const editor = emptyWelcomeForm();
+    editor.content = '"hello"'; editor.type = '"REMOVE1"'; editor.sort = '"REMOVE9"';
+    editor.userids = '{"first":"REMOVEb","second":"a","third":"REMOVEb"}';
+    const body = parseWelcomeForm(editor);
+    const { raw } = await capture(body);
+    expect(raw).toEqual({ type: 'REMOVE1', content: 'hello', attachments: [], userids: { first: 'REMOVEb', second: 'a', third: 'REMOVEb' }, sort: 'REMOVE9' });
+    expect(normalizeWelcomeWriteBody(raw, { filterString: value => value.replaceAll('REMOVE', '') }))
+      .toEqual({ type: 1, content: 'hello', attachments: [], userids: ['b', 'a', 'b'], sort: 9 });
+    expect(body.userids).toEqual({ first: 'REMOVEb', second: 'a', third: 'REMOVEb' });
+    expect(body.type).toBe('REMOVE1'); expect(body.sort).toBe('REMOVE9');
+    expect(() => normalizeWelcomeWriteBody(raw, { filterString: value => value })).toThrow('welcome_body_type');
+  });
   it('sends raw oversized strings which the trusted server filter can shrink', async () => {
     const body = { ...form(), content: 'REMOVE'.repeat(501) + 'hello', userids: ['REMOVE'.repeat(20) + 'u'] };
     const { raw } = await capture(body);

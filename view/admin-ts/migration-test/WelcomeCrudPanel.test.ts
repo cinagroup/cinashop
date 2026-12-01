@@ -40,7 +40,7 @@ function setup(phase: WelcomeClientState['phase'] = 'ready') {
   const prepareUpdate = vi.fn(() => { state.value = { ...state.value, phase: 'prepared', pending: { operation: 'update', requestId: 'k', welcomeId: 7, expectedRevision: 3, attempts: 0 } }; });
   const retry = vi.fn(async () => {});
   const ui = { state, canStart: computed(() => state.value.phase === 'ready' && !state.value.pending), canRetry: computed(() => state.value.phase === 'uncertain'), canRecover: computed(() => true), recover: vi.fn(async () => null), history: vi.fn(async () => []), prepareUpdate, retry,
-    acknowledgeReceipt: vi.fn(async () => { state.value={...state.value,phase:'committed'}; }), voidReservation: vi.fn(async () => {}), loadContext: vi.fn(async () => {}), loadDetail: vi.fn(async () => detail), prepareCreate: vi.fn(), prepareDelete: vi.fn(), discardPrepared: vi.fn(), submit: vi.fn(async () => {}), updateMode: vi.fn() };
+    acknowledgeReceipt: vi.fn(async () => { state.value={...state.value,phase:'committed'}; }), voidReservation: vi.fn(async () => {}), loadContext: vi.fn(async () => {}), loadDetail: vi.fn(async () => detail), readReceiptDetail: vi.fn(async () => detail), prepareCreate: vi.fn(), prepareDelete: vi.fn(), discardPrepared: vi.fn(), submit: vi.fn(async () => {}), updateMode: vi.fn() };
   fixture.current = ui;
   const root = node('root'), selected = ref<number | null>(7), scope = ref<string | null>('a'.repeat(64));
   const app = renderer.createApp({ render: () => h(WelcomeCrudPanel, { liveMode: true, selectedId: selected.value, selectedScope: scope.value }) });
@@ -65,6 +65,16 @@ describe('welcome panel interactions', () => {
     f.state.value={...f.state.value,receipt:{version:1,kind:'written',operation:'create',requestId:'01234567-89ab-4cde-8fab-0123456789ab',welcomeId:9,revision:1,ownerDigest:'a'.repeat(64),authorization:'HOLD'}};
     await nextTick(); expect(button(f.root,'新建').props.disabled).toBeTruthy();expect(f.ui.acknowledgeReceipt).not.toHaveBeenCalled();
     await click(button(f.root,'确认已核对存储回执'));expect(f.ui.acknowledgeReceipt).toHaveBeenCalledOnce();expect(f.state.value.phase).toBe('committed');f.app.unmount();
+  });
+  it('uses the receipt-bound readback operation after acknowledgment', async () => {
+    const f=setup('committed');f.state.value={...f.state.value,receipt:{version:1,kind:'replayed',operation:'create',requestId:'01234567-89ab-4cde-8fab-0123456789ab',welcomeId:7,revision:1,ownerDigest:'a'.repeat(64),authorization:'HOLD'}};
+    await nextTick();await click(button(f.root,'重新读取当前详情'));expect(f.ui.readReceiptDetail).toHaveBeenCalledOnce();expect(f.ui.loadDetail).not.toHaveBeenCalled();
+    expect(text(f.root)).toContain('已读取当前详情');f.app.unmount();
+  });
+  it.each(['"u1,u2"','{"0":"u1","name":"u2"}'])('passes the explicitly reviewed string/object member input unchanged: %s',async userids=>{
+    const f=setup();await click(button(f.root,'新建'));input(f.root,'-type','"3"');input(f.root,'-sort','"09"');input(f.root,'-userids',userids);
+    const form=flatten(f.root).find(x=>x.type==='form')!;(form.props.onSubmit as (event:unknown)=>void)({preventDefault(){}});await nextTick();changeCheckbox(f.root);await nextTick();await click(button(f.root,'准备写入'));
+    expect(f.ui.prepareCreate).toHaveBeenCalledWith({type:'3',content:'',attachments:[],userids:JSON.parse(userids),sort:'09'});f.app.unmount();
   });
   it('shows an unresolved-result warning on an already invalidated owner remount', async () => {
     const f = setup('invalidated');

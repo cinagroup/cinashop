@@ -27,15 +27,15 @@
     <form v-if="mode" class="welcome-form" @submit.prevent="previewForm">
       <p>{{ mode === 'create' ? '新建欢迎语' : '编辑记录 #' + state.detail?.welcomeId }}</p>
       <p>各字段按 JSON 编辑。历史 null 或无法写入的附件值会原样显示；必须明确替换后才能提交。</p>
-      <label :for="`${uid}-type`">类型（JSON 整数）</label>
+      <label :for="`${uid}-type`">类型（JSON 整数或字符串）</label>
       <input :id="`${uid}-type`" v-model="form.type" :disabled="!editable" spellcheck="false" />
       <label :for="`${uid}-content`">内容（JSON 字符串）</label>
       <textarea :id="`${uid}-content`" v-model="form.content" :disabled="!editable" rows="4" spellcheck="false" />
       <label :for="`${uid}-attachments`">附件（JSON 数组或对象）</label>
       <textarea :id="`${uid}-attachments`" v-model="form.attachments" :disabled="!editable" rows="7" spellcheck="false" />
-      <label :for="`${uid}-userids`">成员（JSON 字符串数组，保留重复项）</label>
+      <label :for="`${uid}-userids`">成员（JSON 字符串、字符串数组或字符串值对象；数组保留重复项）</label>
       <textarea :id="`${uid}-userids`" v-model="form.userids" :disabled="!editable" rows="4" spellcheck="false" />
-      <label :for="`${uid}-sort`">排序（JSON 整数）</label>
+      <label :for="`${uid}-sort`">排序（JSON 整数或字符串）</label>
       <input :id="`${uid}-sort`" v-model="form.sort" :disabled="!editable" spellcheck="false" />
       <button type="submit" :disabled="!editable">解析并预览</button>
     </form>
@@ -141,7 +141,7 @@ async function readDetail(id: number, requireSelected: boolean) {
   verifiedSelectionEpoch.value = null; message.value = ''; clearForm();
   try {
     if (requireSelected && !props.selectedScope) throw new Error("welcome_scope_required");
-    const detail = await ui.loadDetail(id, requireSelected ? props.selectedScope! : undefined);
+    const detail = requireSelected ? await ui.loadDetail(id, props.selectedScope!) : await ui.readReceiptDetail();
     if (startedAt !== selectionEpoch.value || requireSelected && props.selectedId !== id) { message.value = '选择已变化，请重新读取详情。'; return; }
     if (requireSelected) verifiedSelectionEpoch.value = startedAt;
     readbackId.value = requireSelected ? null : id;

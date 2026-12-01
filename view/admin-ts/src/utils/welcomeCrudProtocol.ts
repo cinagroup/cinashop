@@ -121,9 +121,10 @@ function readOutcome(response:WelcomeWireResponse, p:Pick<DurableWelcomePending,
 export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
  let phase:WelcomeClientPhase='idle',error:string|null=null,detail:WelcomeClientDetail|null=null,receipt:WelcomeClientReceipt|null=null;
  let session:object|null=null,contextKey:string|null=null,actor:Identity|null=null,pending:Pending|null=null,durable:DurableWelcomePending|null=null,busy=false,epoch=0;
+ let receiptIdentity:Readonly<{session:object;actorId:number;corpId:string}>|null=null;
  const usedKeys=new Set<string>();
  function invalidateSession():void {
-  epoch++;phase='invalidated';detail=null;receipt=null;contextKey=null;actor=null;error='welcome_session_changed';
+  epoch++;phase='invalidated';detail=null;receipt=null;receiptIdentity=null;contextKey=null;actor=null;error='welcome_session_changed';
   // An unsent intent can be discarded. Once dispatched, keep its bytes privately;
   // no replacement account may resend or see them; metadata permits only reauthenticated read-only recovery.
   if(pending?.attempts===0)pending=null;
@@ -141,9 +142,9 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
   noPending();const captured=ports.currentSession();if(!captured)return fail('welcome_session_unavailable');
   // A displayed receipt may return only after the new context has itself
   // confirmed the same session, actor, corp and scope; otherwise hide it.
-  const previousReceipt=session===captured?receipt:null,previousActor=session===captured?actor:null,previousScope=session===captured?contextKey:null;
+  const previousReceipt=session===captured?receipt:null,previousReceiptIdentity=session===captured?receiptIdentity:null,previousActor=session===captured?actor:null,previousScope=session===captured?contextKey:null;
   let mayRestoreReceipt=false;
-  session=captured;contextKey=null;actor=null;detail=null;receipt=null;const generation=++epoch;busy=true;phase='loading';error=null;
+  session=captured;contextKey=null;actor=null;detail=null;receipt=null;receiptIdentity=null;const generation=++epoch;busy=true;phase='loading';error=null;
   try{
    const existing=await ports.pendingStore.exclusive(()=>ports.pendingStore.load());assertSession(captured,generation);
    if(existing){durable=existing;phase='uncertain';error='welcome_outcome_unresolved';return;}
@@ -154,7 +155,7 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
     if(found){if(found.actorId!==value.actorId||found.corpId!==value.corpId||!['reserved','committed'].includes(found.state))return fail('welcome_reservation_mismatch');
      const nonce=ports.newOwnerNonce();if(!uuid(nonce)||nonce===found.requestId)return fail('welcome_owner_invalid');const {state:_state,...reference}=found;const local=readDurablePending({version:1,...reference,ownerNonce:nonce});await ports.pendingStore.reserve(local);assertSession(captured,generation);durable=local;}
    });assertSession(captured,generation);phase=durable?'uncertain':'ready';error=durable?'welcome_outcome_unresolved':null;if(durable){contextKey=null;actor=null;}
-  }catch{contextKey=null;actor=null;if(!isInvalidated()){receipt=mayRestoreReceipt?previousReceipt:null;phase='idle';error='welcome_context_unavailable';}throw new WelcomeClientError(error??'welcome_session_changed');}
+  }catch{contextKey=null;actor=null;if(!isInvalidated()){receipt=mayRestoreReceipt?previousReceipt:null;receiptIdentity=mayRestoreReceipt?previousReceiptIdentity:null;phase='idle';error='welcome_context_unavailable';}throw new WelcomeClientError(error??'welcome_session_changed');}
   finally{busy=false;}
  }
  async function loadDetail(id:number, expectedScope?:string):Promise<WelcomeClientDetail> {
@@ -165,6 +166,19 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
   catch{if(!isInvalidated()){phase='ready';error='welcome_detail_unavailable';}throw new WelcomeClientError(error??'welcome_session_changed');}
   finally{busy=false;}
  }
+ /** A receipt is evidence of one historic write, not a current context. Re-read
+  * the real current context and reservation state, then bind the detail GET to
+  * its fresh scope only after checking the receipt's authenticated identity. */
+ async function readReceiptDetail():Promise<WelcomeClientDetail> {
+  noPending();const captured=assertSession(),shown=receipt,owner=receiptIdentity,priorEpoch=epoch;
+  if(!shown||!owner||owner.session!==captured)return fail('welcome_receipt_required');
+  await loadContext();assertSession(captured,priorEpoch+1);noPending();
+  if(phase!=='ready'||!actor||actor.actorId!==owner.actorId||actor.corpId!==owner.corpId||!contextKey){
+   invalidateSession();return fail('welcome_identity_mismatch');
+  }
+  receipt=shown;receiptIdentity=owner;
+  return loadDetail(shown.welcomeId);
+ }
  function prepare(operation:WelcomeOperation,body?:unknown):void {
   noPending();const captured=assertSession();if(phase!=='ready'||!contextKey||!actor)return fail('welcome_context_required');
   if(operation!=='create'&&(!detail||detail.revision===2147483647))return fail('welcome_detail_required');
@@ -173,7 +187,7 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
   const headers:Record<string,string>={'If-Welcome-Context':`"${contextKey}"`,'Idempotency-Key':key};if(operation!=='create')headers['If-Match']=`"${rev}"`;if(text!==undefined)headers['Content-Type']='application/json';
   const wire=freeze({method:operation==='create'?'POST' as const:operation==='update'?'PUT' as const:'DELETE' as const,path:operation==='create'?'/work/welcome':`/work/welcome/${id}`,headers,...(text===undefined?{}:{body:text})});
   const ownerNonce=ports.newOwnerNonce();if(!uuid(ownerNonce)||ownerNonce===key)return fail('welcome_owner_invalid');
-  pending={operation,requestId:key,welcomeId:id,expectedRevision:rev,attempts:0,wire,session:captured,ownerNonce,identity:actor,durable:null,localPrepared:false};usedKeys.add(key);receipt=null;error=null;phase='prepared';
+  pending={operation,requestId:key,welcomeId:id,expectedRevision:rev,attempts:0,wire,session:captured,ownerNonce,identity:actor,durable:null,localPrepared:false};usedKeys.add(key);receipt=null;receiptIdentity=null;error=null;phase='prepared';
  }
  async function dispatch(retry:boolean):Promise<WelcomeClientReceipt> {
   if(busy)return fail('welcome_request_in_flight');const p=pending;
@@ -200,7 +214,7 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
     if(!['reserved','committed','acknowledged'].includes(reserved.state))return fail('welcome_reservation_mismatch');
     const r=await ports.request(p.wire,captured);assertSession(captured,generation);const ack=readReceipt(r,p);
     // Keep the server fence active until the user explicitly confirms the shown receipt.
-    receipt=ack;durable=saved;pending=null;detail=null;phase='awaiting-ack';return ack;
+    receipt=ack;receiptIdentity=Object.freeze({session:captured,...p.identity});durable=saved;pending=null;detail=null;phase='awaiting-ack';return ack;
    });
   }catch{if(!isInvalidated()){phase=p.attempts===0?'prepared':'uncertain';error=p.attempts===0?'welcome_pre_send_unavailable':'welcome_write_outcome_unknown';}throw new WelcomeClientError(error??'welcome_session_changed');}
   finally{busy=false;}
@@ -211,7 +225,7 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
   // Pin the original attempted/captured request before any await. An empty or
   // replaced global slot must never redirect this recovery to another request.
   const original=pending?.durable??durable;
-  session=captured;contextKey=null;actor=null;detail=null;receipt=null;const generation=++epoch;busy=true;phase='loading';error=null;
+  session=captured;contextKey=null;actor=null;detail=null;receipt=null;receiptIdentity=null;const generation=++epoch;busy=true;phase='loading';error=null;
   try{return await ports.pendingStore.exclusive(async()=>{
    assertSession(captured,generation);
    let record=original;
@@ -226,18 +240,18 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
    const result=await ports.request(Object.freeze({method:'POST',path:'/work/welcome/outcome',headers:Object.freeze({'Content-Type':'application/json'}),body}),captured);assertSession(captured,generation);
    const ack=readOutcome(result,record);
    if(!ack){durable=record;phase='uncertain';error='welcome_outcome_unresolved';return null;}
-   durable=record;pending=null;receipt=ack;phase='awaiting-ack';error=null;return ack;
+   durable=record;pending=null;receipt=ack;receiptIdentity=Object.freeze({session:captured,...who});phase='awaiting-ack';error=null;return ack;
   });}catch{if(!isInvalidated()){phase='uncertain';error='welcome_outcome_unresolved';}throw new WelcomeClientError(error??'welcome_session_changed');}
   finally{busy=false;}
  }
  async function acknowledgeReceipt():Promise<WelcomeClientReceipt> {
-  if(busy)return fail('welcome_request_in_flight');const original=durable,shown=receipt;
-  if(phase!=='awaiting-ack'||!original||!shown)return fail('welcome_receipt_required');
-  const captured=ports.currentSession();if(!captured)return fail('welcome_session_unavailable');
+  if(busy)return fail('welcome_request_in_flight');const original=durable,shown=receipt,owner=receiptIdentity;
+  if(phase!=='awaiting-ack'||!original||!shown||!owner)return fail('welcome_receipt_required');
+  const captured=assertSession(owner.session);
   session=captured;const generation=++epoch;busy=true;phase='loading';error=null;
   try{return await ports.pendingStore.exclusive(async()=>{assertSession(captured,generation);
    const who=readRecoveryContext(await ports.request(Object.freeze({method:'GET',path:'/work/welcome/recovery-context',headers:Object.freeze({})}),captured));assertSession(captured,generation);
-   if(who.actorId!==original.actorId||who.corpId!==original.corpId)return fail('welcome_identity_mismatch');
+   if(who.actorId!==original.actorId||who.corpId!==original.corpId){invalidateSession();return fail('welcome_identity_mismatch');}
    const body=JSON.stringify({requestId:original.requestId,fingerprint:original.fingerprint});
    const current=readOutcome(await ports.request(Object.freeze({method:'POST',path:'/work/welcome/outcome',headers:Object.freeze({'Content-Type':'application/json'}),body}),captured),original);assertSession(captured,generation);
    if(!current||current.operation!==shown.operation||current.requestId!==shown.requestId||current.welcomeId!==shown.welcomeId||current.revision!==shown.revision||current.ownerDigest!==shown.ownerDigest)return fail('welcome_response_unconfirmed');
@@ -245,14 +259,14 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
    const reconciled=await ports.pendingStore.reconcileConfirmed(original,current);assertSession(captured,generation);
    const remaining=reconciled.remaining===null?null:readDurablePending(reconciled.remaining);
    if(remaining&&remaining.requestId===original.requestId)return fail('welcome_protocol_invalid');
-   durable=remaining;pending=null;receipt=current;phase=remaining?'uncertain':'committed';error=remaining?'welcome_other_outcome_unresolved':null;return current;
+   durable=remaining;pending=null;receipt=current;receiptIdentity=Object.freeze({session:captured,...who});phase=remaining?'uncertain':'committed';error=remaining?'welcome_other_outcome_unresolved':null;return current;
   });}catch{if(!isInvalidated()){phase='awaiting-ack';error='welcome_ack_unconfirmed';}throw new WelcomeClientError(error??'welcome_session_changed');}finally{busy=false;}
  }
  async function voidReservation():Promise<void> {
   if(busy)return fail('welcome_request_in_flight');if(pending&&pending.attempts===0)return fail('welcome_intent_prepared');
   const captured=ports.currentSession();if(!captured)return fail('welcome_session_unavailable');const original=pending?.durable??durable;
   if(!original)return fail('welcome_reservation_unavailable');
-  session=captured;contextKey=null;actor=null;detail=null;receipt=null;const generation=++epoch;busy=true;phase='loading';error=null;
+  session=captured;contextKey=null;actor=null;detail=null;receipt=null;receiptIdentity=null;const generation=++epoch;busy=true;phase='loading';error=null;
   try{await ports.pendingStore.exclusive(async()=>{assertSession(captured,generation);
    const who=readRecoveryContext(await ports.request(Object.freeze({method:'GET',path:'/work/welcome/recovery-context',headers:Object.freeze({})}),captured));assertSession(captured,generation);
    if(who.actorId!==original.actorId||who.corpId!==original.corpId)return fail('welcome_identity_mismatch');
@@ -264,7 +278,7 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
  async function history():Promise<readonly ConfirmedWelcomeHistory[]> {
   if(busy)return fail('welcome_request_in_flight');if(pending&&pending.attempts===0)return fail('welcome_intent_prepared');
   const captured=ports.currentSession();if(!captured)return fail('welcome_session_unavailable');
-  session=captured;contextKey=null;actor=null;detail=null;receipt=null;const generation=++epoch;busy=true;phase='loading';error=null;
+  session=captured;contextKey=null;actor=null;detail=null;receipt=null;receiptIdentity=null;const generation=++epoch;busy=true;phase='loading';error=null;
   try{return await ports.pendingStore.exclusive(async()=>{
    assertSession(captured,generation);
    const r=await ports.request(Object.freeze({method:'GET',path:'/work/welcome/recovery-context',headers:Object.freeze({})}),captured);assertSession(captured,generation);
@@ -282,6 +296,6 @@ export function createWelcomeCrudClient(ports:WelcomeClientPorts) {
   finally{busy=false;}
  }
  function discardPrepared():void{if(busy||!pending||pending.attempts!==0||phase!=='prepared')return fail('welcome_outcome_unresolved');pending=null;phase='ready';error=null;}
- return Object.freeze({state,loadContext,loadDetail,prepareCreate:(body:unknown)=>prepare('create',body),prepareUpdate:(body:unknown)=>prepare('update',body),prepareDelete:()=>prepare('delete'),submit:()=>dispatch(false),retry:()=>dispatch(true),recover,acknowledgeReceipt,voidReservation,history,discardPrepared,invalidateSession});
+ return Object.freeze({state,loadContext,loadDetail,readReceiptDetail,prepareCreate:(body:unknown)=>prepare('create',body),prepareUpdate:(body:unknown)=>prepare('update',body),prepareDelete:()=>prepare('delete'),submit:()=>dispatch(false),retry:()=>dispatch(true),recover,acknowledgeReceipt,voidReservation,history,discardPrepared,invalidateSession});
 }
 export type WelcomeCrudClient=ReturnType<typeof createWelcomeCrudClient>;
