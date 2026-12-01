@@ -119,9 +119,7 @@ export function createDbFromConnectionString(
     max: maxConnections,
     connection,
   });
-  // DbClient already exposes an empty relational schema. Avoid inferring the
-  // entire schema only to erase it; the runtime receives the same schema object.
-  const db = drizzle<Record<string, never>>(client, { schema } as unknown as { schema: Record<string, never> }) as unknown as DbClient;
+  const db = drizzle(client, { schema }) as unknown as DbClient;
   if (searchPath) transactionSearchPaths.set(db, searchPath);
   return db;
 }
