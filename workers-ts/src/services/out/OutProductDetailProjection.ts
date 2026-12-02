@@ -5,6 +5,7 @@ import { legacyPhpJsonDecodeWire } from '@/utils/legacy-php-json';
 type Product = typeof storeProduct.$inferSelect;
 type Sku = typeof storeProductAttrValue.$inferSelect;
 type Dimension = { value: string; detail: string[] };
+export type OutDetailCategoryNode = { value: number; label: string; pid: number; children?: OutDetailCategoryNode[] };
 type Row = Record<string, unknown>;
 const activityNames: Record<string, string> = { '0': '默认', '1': '秒杀', '2': '砍价', '3': '拼团' };
 const zone = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -34,10 +35,9 @@ export function outDetailJson(value: string | null): unknown {
   visit(decoded, 0); return decoded;
 }
 export function outDetailTree(rows: Array<typeof storeProductCategory.$inferSelect>) {
-  type Node = { value: number; label: string; pid: number; children?: Node[] };
   const byId = new Map(rows.map(row => [row.id, row]));
   if (byId.size !== rows.length) throw new ServiceUnavailableException('商品分类编号重复');
-  const children = new Map<number, Node[]>();
+  const children = new Map<number, OutDetailCategoryNode[]>();
   for (const row of rows) {
     const visited = new Set([row.id]); let pid = row.pid;
     while (pid && byId.has(pid)) {
@@ -47,7 +47,7 @@ export function outDetailTree(rows: Array<typeof storeProductCategory.$inferSele
     const siblings = children.get(row.pid) ?? [];
     siblings.push({ value: row.id, label: row.cateName, pid: row.pid }); children.set(row.pid, siblings);
   }
-  const walk = (pid: number): Node[] => (children.get(pid) ?? []).map(node => {
+  const walk = (pid: number): OutDetailCategoryNode[] => (children.get(pid) ?? []).map(node => {
     const descendants = walk(node.value); return descendants.length ? { ...node, children: descendants } : node;
   });
   // A hidden/missing parent is not reparented into the visible root directory.

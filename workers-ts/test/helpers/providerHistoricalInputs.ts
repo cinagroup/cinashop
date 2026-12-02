@@ -24,6 +24,14 @@ if (sha(membershipReaderRaw) !== 'e506acfcf39b3ab7173b8e7cc946234431fdcb25dea88a
   throw Error('Recharge membership historical reader proof differs');
 const membershipReader: Row = JSON.parse(decode(membershipReaderRaw));
 
+const declarationRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/declaration-types-source-binding-20261202.json'));
+if (sha(declarationRaw) !== '9f4a39383fe0ac32be346959713b8994762cb5b6688ac0245938b92dce439ff2') throw Error('Declaration type source proof differs');
+const declaration: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(declarationRaw));
+if (declaration.schema !== 'declaration-types-source-binding/v1' || declaration.predecessorCommit !== 'b962477763264e9517737c15f4320170091cbd51') {
+  throw Error('Declaration type source origin differs');
+}
+const membershipInputs = [...proof.membershipInputs, ...declaration.sources];
+
 function matches(bytes: Buffer, image: Image): boolean {
   return bytes.length === image.bytes && sha(bytes) === image.sha256
     && createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex') === image.gitBlobSha1;
@@ -64,9 +72,9 @@ export function projectRechargeNoticeInput(file: string, source: string): string
   return file === proof.noticeInput.file ? reverse(proof.noticeInput, source) : source;
 }
 
-export const isMembershipInput = (file: string) => proof.membershipInputs.some(item => item.file === file);
+export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
-  const row = proof.membershipInputs.find(item => item.file === file);
+  const row = membershipInputs.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }

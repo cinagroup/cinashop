@@ -12,6 +12,8 @@ export const CONFIG_CLASS_LOCK_NAMESPACE = 731622;
 export const CONFIG_CLASS_LOG_TYPE = 'config_class_author';
 const CAPACITY = 5000;
 const columns = { ...getTableColumns(systemConfigTab), version: sql<string>`xmin::text` };
+export type ConfigClassParentOption = { value: number; label: string; children: ConfigClassParentOption[] };
+
 type Stored = typeof systemConfigTab.$inferSelect & { version: string };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const method = (op: ConfigClassOperation) => op === 'create' ? 'POST' : op === 'delete' ? 'DELETE' : 'PUT';
@@ -104,9 +106,8 @@ export class AdminConfigClassService {
       const descendants = new Set<number>(id ? [id] : []); let changed = true;
       while (changed) { changed = false; for (const item of s.list) if (descendants.has(item.pid) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; } }
       const valid = options.filter(item => !descendants.has(item.value));
-      type ParentOption = { value: number; label: string; children: ParentOption[] };
-      const nodes = new Map<number, ParentOption>(valid.map(item => [item.value, { value: item.value, label: item.label, children: [] }]));
-      const roots: ParentOption[] = [];
+      const nodes = new Map<number, ConfigClassParentOption>(valid.map(item => [item.value, { value: item.value, label: item.label, children: [] }]));
+      const roots: ConfigClassParentOption[] = [];
       for (const item of valid) { const option = nodes.get(item.value)!, parent = nodes.get(item.pid); if (parent) parent.children.push(option); else roots.push(option); }
       return { title: id ? '编辑配置分类' : '添加配置分类', action: `setting/config_class${id ? `/${id}` : ''}`, method: id ? 'PUT' : 'POST', status: true,
         rules: [

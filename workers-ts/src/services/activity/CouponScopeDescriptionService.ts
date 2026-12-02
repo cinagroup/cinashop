@@ -3,7 +3,7 @@ import type { Container } from "@/lib/di";
 import { storeBrand, storeProduct, storeProductCategory } from "@/models/schema";
 import { parseCouponScopeIds } from "./ProductCouponService";
 
-interface Name { id: number; name: string | null }
+export interface CouponScopeName { id: number; name: string | null }
 interface Node { id: number; name: string; pid: number; ancestors: string }
 interface Definition { productIds: number[]; categoryIds: number[]; brandIds: number[] }
 
@@ -33,9 +33,9 @@ export async function describeCouponScope(container: Container, type: number, de
     rows.forEach(row => nodes.set(row.id, row));
     pending = [...new Set(rows.map(row => row.pid).filter(id => id > 0 && !attempted.has(id)))];
   }
-  const nodeName = (id: number): Name => ({ id, name: nodes.get(id)?.name.trim() || null });
+  const nodeName = (id: number): CouponScopeName => ({ id, name: nodes.get(id)?.name.trim() || null });
   const entries = ids.map(id => {
-    const root = nodes.get(id), ancestors: Name[] = [], seen = new Set([id]);
+    const root = nodes.get(id), ancestors: CouponScopeName[] = [], seen = new Set([id]);
     let parent = root?.pid ?? 0, complete = !!root;
     while (parent > 0) {
       if (seen.has(parent) || ancestors.length >= 32) { complete = false; break; }
