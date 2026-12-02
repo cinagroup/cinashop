@@ -1,0 +1,95 @@
+{
+  "predecessorCommit": "9a17ad6723b7c25a690592e90171094c7a8eee40",
+  "sources": [
+    {
+      "file": "workers-ts/scripts/user-center-design-coverage.ts",
+      "current": {
+        "bytes": 53526,
+        "sha256": "65cda5cc57427b4db482c88b08235c28fbd72cea7ed905bcf1ec9049ffd90951",
+        "gitBlobSha1": "20bbd08b4c9e467453f0220487f3706cd4be7162"
+      },
+      "predecessor": {
+        "bytes": 53049,
+        "sha256": "afde6b7f1c384456bd488ce002e78c023b0f0ee3ac37593227ed04ee3a1e5cdc",
+        "gitBlobSha1": "e67470f2026c28ae4466a199809451b398b2a316"
+      },
+      "inverseEdits": [
+        {
+          "start": 50944,
+          "removeBytes": 1521,
+          "restoreUtf8": "    memberCode: m!.binding('view','@tap',\"go('/pages/user/memberCode')\") && code!.call('$root','useUserCenter','{autoMemberCode:true}') && code!.binding('view','v-for','(row,r) in qrRows') && code!.binding('view','v-for','(dark,c) in row') && code!.binding('button','@tap','getMemberCode') && code!.html('snapshot.menu.profile.now_money','snapshot.menu.profile.couponCount','snapshot.menu.profile.integral','codeDeadline') && u!.call('getMemberCode','scope.request',\"'/user/rand_code'\", \"'GET'\", '{}', 'true') && u!.in('getMemberCode','row.actor_uid!==scope.owner.uid','row.expires_at<=now','codeDeadline.value=row.expires_at') && u!.call('qrRows','qr.addData','code.value') && u!.in('load','codeDeadline.value*1000', \"code.value=''\" ) && profileController!.call('randCode','service(c).paymentCodeSnapshot','uid(c)') && profile!.in('paymentCodeSnapshot','expires_at','actor_uid','current!==code','await validActor()') && vr!.call('$root','v1Routes.get',\"'/user/rand_code'\", 'authMiddleware({ force: true })', 'UserProfileController.randCode'),\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/user/UserProfileService.ts",
+      "current": {
+        "bytes": 24729,
+        "sha256": "804f71cc84dbad99d034eca7c8b0cc64138fd14552718dd7ecb088f5f6b1fc20",
+        "gitBlobSha1": "f2c26daac8fa33623c3158a2393a980472344d2f"
+      },
+      "predecessor": {
+        "bytes": 23507,
+        "sha256": "d23dcb77f039270a40eb71d8b6bb2f5b71be1d283a7044873e881e7bb870e918",
+        "gitBlobSha1": "b83a52a594f49de7481c4c446a9c1cdb60a50548"
+      },
+      "inverseEdits": [
+        {
+          "start": 1008,
+          "removeBytes": 85,
+          "restoreUtf8": "import { cacheGet, cacheSetIfAbsent, getRedis } from \"@/utils/cache\";\n"
+        },
+        {
+          "start": 2523,
+          "removeBytes": 313,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3102,
+          "removeBytes": 121,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3966,
+          "removeBytes": 67,
+          "restoreUtf8": "        return cacheGet<string>(key, env);\n"
+        },
+        {
+          "start": 4246,
+          "removeBytes": 105,
+          "restoreUtf8": "      ttl: async key => { const redis=getRedis(env); if(!redis)throw new ValidateException('付款码服务未配置');return redis.ttl(key); },\n"
+        },
+        {
+          "start": 15465,
+          "removeBytes": 1991,
+          "restoreUtf8": "  async paymentCodeSnapshot(uid:number){\n    const validActor=async()=>{if(!Number.isSafeInteger(uid)||uid<=0||uid>2147483647)throw new ValidateException('用户ID错误');\n      const rows=await this.container.db.select({uid:userTable.uid}).from(userTable).where(and(eq(userTable.uid,uid),eq(userTable.status,1),eq(userTable.isDel,0),sql`${userTable.deleteTime} IS NULL`)).limit(1);\n      if(!rows.length)throw new ValidateException('请重新登录');};\n    await validActor();\n    const key=`user_rand_code${uid}`,code=await this.paymentCode(uid);\n    if(!this.paymentCodes.ttl)throw new ValidateException('付款码有效期不可核验');\n    const observedAt=Math.floor(Date.now()/1000),ttl=await this.paymentCodes.ttl(key),current=await this.paymentCodes.get(key);\n    if(!Number.isSafeInteger(ttl)||ttl<=0||ttl>PAYMENT_CODE_TTL_SECONDS||current!==code)throw new ValidateException('付款码已失效，请刷新');\n    // A disabled/revoked account during provider I/O cannot receive its old code.\n    await validActor();\n    if(observedAt+ttl<=Math.floor(Date.now()/1000))throw new ValidateException('付款码已失效，请刷新');\n    return{code,actor_uid:uid,expires_at:observedAt+ttl};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-user-center-design-coverage.test.ts",
+      "current": {
+        "bytes": 25022,
+        "sha256": "c65b119204bbab8b56eca0a8cec58f1e4e789ef1d2e57cb1aa3443c2fe283826",
+        "gitBlobSha1": "4b29748b46f0471a57e11204c8906e6d7a0c7472"
+      },
+      "predecessor": {
+        "bytes": 24734,
+        "sha256": "e08b72c6236c297962164efe166e70ce9ade20ed8163e93f4ec864861b213af7",
+        "gitBlobSha1": "e52e00631d3af7894528e320aab9e9fa5195900a"
+      },
+      "inverseEdits": [
+        {
+          "start": 19548,
+          "removeBytes": 256,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 22317,
+          "removeBytes": 116,
+          "restoreUtf8": "        expect(source).toContain('data.capabilities.cashier_second_card !== true');\n"
+        }
+      ]
+    }
+  ]
+}
