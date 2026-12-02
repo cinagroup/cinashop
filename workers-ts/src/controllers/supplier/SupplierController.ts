@@ -2,7 +2,7 @@ import { supplierUserLabelCatalog } from '@/services/supplier/SupplierProductUse
 import { purchasedLabelRuntimeFromEnv } from '@/services/order/PurchasedProductLabelRuntimeDeclaration';
 import { supplierProductCouponCatalog } from '@/services/supplier/SupplierProductCoupons';
 import type { Context } from "hono";
-import type { AppVariables, Env } from "@/env";
+import type { AppHonoEnv } from "@/http/AppHonoEnv";
 import { clearToken } from "@/utils/cache";
 import { ValidateException } from "@/utils/errors";
 import { jsonOk } from "@/utils/json";
@@ -62,10 +62,10 @@ import * as ProductRecycle from './SupplierProductRecycleController';
 import * as ExtractApplication from './SupplierExtractApplicationController';
 import * as FinanceAccounts from './SupplierFinanceAccountsController';
 
-type SupplierContext = Context<{
-  Bindings: Env;
-  Variables: AppVariables;
-}>;
+type SupplierContext =
+  Context<
+    AppHonoEnv
+  >;
 
 function service(c: SupplierContext) {
   return new SupplierService(c.get("container"), c.env);

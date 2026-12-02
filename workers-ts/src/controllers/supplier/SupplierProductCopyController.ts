@@ -1,5 +1,5 @@
 import type { Context } from 'hono';
-import type { AppVariables, Env } from '@/env';
+import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { SupplierProductCopyService } from '@/services/supplier/SupplierProductCopyService';
 import { supplierCopyId } from '@/services/supplier/SupplierProductCopySource';
 import { categoryActor } from './SupplierProductCategoryController';
@@ -7,7 +7,7 @@ import { readAdminLegacyProductBody } from '@/services/admin/AdminLegacyProductI
 import { OrderOutboxService } from '@/services/order/OrderOutboxService';
 import { jsonOk } from '@/utils/json';
 import { ValidateException } from '@/utils/errors';
-type C=Context<{Bindings:Env;Variables:AppVariables}>;
+type C=Context<AppHonoEnv>;
 function context(c:C){
   if(new URL(c.req.url).search)throw new ValidateException('商品复制不接受查询参数');
   c.header('Cache-Control','private, no-store');c.header('Pragma','no-cache');

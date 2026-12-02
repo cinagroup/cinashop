@@ -1,0 +1,998 @@
+{
+  "version": 1,
+  "predecessorCommit": "283d1bb18902c17c9ad430eadcf7247dd3e356cc",
+  "sources": [
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierController.ts",
+      "current": {
+        "bytes": 34104,
+        "sha256": "790354d0db36c774a80096d744d1035ecafdb469c35b7ea542fe9f0d1e720305",
+        "gitBlobSha1": "4be9aeb89c47121d7323d7b75abc2393a281589b"
+      },
+      "predecessor": {
+        "bytes": 34126,
+        "sha256": "51db4cc8687d1ea9df2a5ce4e0fac498a76b817f402afed465370884bd81d117",
+        "gitBlobSha1": "2eb9f848b0602aa3ad2acba32aa5ab021fdf494e"
+      },
+      "inverseEdits": [
+        {
+          "start": 4,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 64,
+          "after": [
+            "type SupplierContext =\n",
+            "  Context<\n",
+            "    AppHonoEnv\n",
+            "  >;\n"
+          ],
+          "before": [
+            "type SupplierContext = Context<{\n",
+            "  Bindings: Env;\n",
+            "  Variables: AppVariables;\n",
+            "}>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierExportController.ts",
+      "current": {
+        "bytes": 1255,
+        "sha256": "de18a18b448f576b48af5bb3187ba54dab392f367c1e40067b8c7a41f9ab3307",
+        "gitBlobSha1": "3d57a4e58b3027a47fc82b3369855656a01adfa5"
+      },
+      "predecessor": {
+        "bytes": 1282,
+        "sha256": "98e0c0d0573205d0aa34017997af3207387a6fdf7bb0ba0c769f9028633114ce",
+        "gitBlobSha1": "3f923170397fc41c0d97338d50491971b5632c24"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 6,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C = Context<{ Bindings: Env; Variables: AppVariables }>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierExtractApplicationController.ts",
+      "current": {
+        "bytes": 1718,
+        "sha256": "f0fe9b88564a2d3fa5616c13e9fa45fd899327668cb5a4127b1db3109585ff4c",
+        "gitBlobSha1": "a11e8c3a91751a864d5c5fc30240405abe37834a"
+      },
+      "predecessor": {
+        "bytes": 1764,
+        "sha256": "bb622bc1e11e0a3988e373698c752b5dd4db9990651d1de0b8a43de945b2f432",
+        "gitBlobSha1": "627014087bb3e8faec05e1b438c9c10918dc3a88"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type {AppVariables,Env} from '@/env';\n"
+          ]
+        },
+        {
+          "start": 8,
+          "after": [
+            "type C=Context<AppHonoEnv>;\n",
+            "export const privateResponse:MiddlewareHandler<AppHonoEnv>=async(c,next)=>{c.header('Cache-Control','private, no-store, max-age=0');c.header('Pragma','no-cache');await next();};\n"
+          ],
+          "before": [
+            "type C=Context<{Bindings:Env;Variables:AppVariables}>;\n",
+            "export const privateResponse:MiddlewareHandler<{Bindings:Env;Variables:AppVariables}>=async(c,next)=>{c.header('Cache-Control','private, no-store, max-age=0');c.header('Pragma','no-cache');await next();};\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierExtractApplicationMediaController.ts",
+      "current": {
+        "bytes": 1034,
+        "sha256": "f8418c3f964ac37818f62334b5b487924e2d3fb07b0a17d7447e5427e200e8be",
+        "gitBlobSha1": "96df0b0c70118495d222a6f61215e8b562deeb57"
+      },
+      "predecessor": {
+        "bytes": 1080,
+        "sha256": "84a53a0d1f13810ceaaba3581f2226f722abc6b5d65e7a1dc625339bbf205706",
+        "gitBlobSha1": "0ebfbe0444d49429cb4ea7330dc4588667dfeb69"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type {AppVariables,Env} from '@/env';\n"
+          ]
+        },
+        {
+          "start": 6,
+          "after": [
+            "type C=Context<AppHonoEnv>;\n",
+            "export const privateResponse:MiddlewareHandler<AppHonoEnv>=async(c,next)=>{\n"
+          ],
+          "before": [
+            "type C=Context<{Bindings:Env;Variables:AppVariables}>;\n",
+            "export const privateResponse:MiddlewareHandler<{Bindings:Env;Variables:AppVariables}>=async(c,next)=>{\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierExtractMediaController.ts",
+      "current": {
+        "bytes": 1111,
+        "sha256": "e0d34b2df7b70eb2d2690482b641a750bef8d784112775288a059ef85189a0d0",
+        "gitBlobSha1": "d7c42e0c119f8debd7528065e5b2069060395cb4"
+      },
+      "predecessor": {
+        "bytes": 1157,
+        "sha256": "244fb6524d0a445c31fc4475387f2391b97d6b1eb995fb7061a9a6c378540994",
+        "gitBlobSha1": "56269fba10b9a35d7af5f029d5784398ceb9e0ac"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type {AppVariables,Env} from '@/env';\n"
+          ]
+        },
+        {
+          "start": 6,
+          "after": [
+            "type C=Context<AppHonoEnv>;\n",
+            "export const privateResponse:MiddlewareHandler<AppHonoEnv>=async(c,next)=>{c.header('Cache-Control','private, no-store, max-age=0');c.header('Pragma','no-cache');await next();};\n"
+          ],
+          "before": [
+            "type C=Context<{Bindings:Env;Variables:AppVariables}>;\n",
+            "export const privateResponse:MiddlewareHandler<{Bindings:Env;Variables:AppVariables}>=async(c,next)=>{c.header('Cache-Control','private, no-store, max-age=0');c.header('Pragma','no-cache');await next();};\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierFinanceAccountsController.ts",
+      "current": {
+        "bytes": 1604,
+        "sha256": "b81e2ebfe524e5ad6072e334cacd0ebaadeddf97f971640a3d0e1fc53b8c611f",
+        "gitBlobSha1": "6988da8436d781799f92af4626ac007dbade22a8"
+      },
+      "predecessor": {
+        "bytes": 1650,
+        "sha256": "e47d1cb31c9d62a4d99a2bd007e90d38a4a739178106708299bdf2c33c39acfc",
+        "gitBlobSha1": "32ab80e19e187c61a3102c60a368b9ca0108cdcb"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type {AppVariables,Env} from '@/env';\n"
+          ]
+        },
+        {
+          "start": 7,
+          "after": [
+            "type C=Context<AppHonoEnv>;\n",
+            "export const privateResponse:MiddlewareHandler<AppHonoEnv>=async(c,next)=>{c.header('Cache-Control','private, no-store, max-age=0');c.header('Pragma','no-cache');await next();};\n"
+          ],
+          "before": [
+            "type C=Context<{Bindings:Env;Variables:AppVariables}>;\n",
+            "export const privateResponse:MiddlewareHandler<{Bindings:Env;Variables:AppVariables}>=async(c,next)=>{c.header('Cache-Control','private, no-store, max-age=0');c.header('Pragma','no-cache');await next();};\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierManualRefundController.ts",
+      "current": {
+        "bytes": 1921,
+        "sha256": "35767e4cc68636ee3ab6712ed8c6282190c208c3881d4031d6087703257210e6",
+        "gitBlobSha1": "9f663298051950b8b23b30ccfbb9748deb91c037"
+      },
+      "predecessor": {
+        "bytes": 1942,
+        "sha256": "4be29166491423b81dd0c3fa49c5b7292d1eda1c7da177bb6e4bb0bf074b6824",
+        "gitBlobSha1": "48e8b9f345e99b15d1878eea78133fcbf8337c12"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables,Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 8,
+          "after": [
+            "type C=Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C=Context<{Bindings:Env;Variables:AppVariables}>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierOfflinePaymentController.ts",
+      "current": {
+        "bytes": 2199,
+        "sha256": "8e787b5636df3e187b30990bdd0df4a20becca74b6a0a08a1420426f5dc52f19",
+        "gitBlobSha1": "92b89dc642ed8c48ceeb820bd997b42860c8da80"
+      },
+      "predecessor": {
+        "bytes": 2226,
+        "sha256": "17e7241bcc15c0e959d56cdc6ff46fc956a84df4e0e66412791d3f34f4b3e48c",
+        "gitBlobSha1": "e85e95f674e20a41770b21be6ba89aeda929eaaa"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 9,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C = Context<{ Bindings: Env; Variables: AppVariables }>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierOrderDistributionController.ts",
+      "current": {
+        "bytes": 1475,
+        "sha256": "16ff7d31d3961ff843c5f39c508228ad81fa44ea426d03f0ff122cfd3bc8e750",
+        "gitBlobSha1": "e86dd096e49391a57c70452635a268e13ccdfe99"
+      },
+      "predecessor": {
+        "bytes": 1496,
+        "sha256": "22cc09fbd77350088e109b32210745b713c3f9323c3daefb9b6bbb337333383d",
+        "gitBlobSha1": "90c8047fe0293dcf8c5de51d60d01876977243a4"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 7,
+          "after": [
+            "\n",
+            "export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {\n"
+          ],
+          "before": [
+            "type App = { Bindings: Env; Variables: AppVariables };\n",
+            "export const privateResponse: MiddlewareHandler<App> = async (c, next) => {\n"
+          ]
+        },
+        {
+          "start": 11,
+          "after": [
+            "async function input(c: Context<AppHonoEnv>) {\n"
+          ],
+          "before": [
+            "async function input(c: Context<App>) {\n"
+          ]
+        },
+        {
+          "start": 16,
+          "after": [
+            "export async function read(c: Context<AppHonoEnv>) { const value = await input(c); return jsonOk(c, await value.service.read(value.actor, value.id)); }\n",
+            "export async function save(c: Context<AppHonoEnv>) { const value = await input(c); return jsonOk(c, await value.service.save(value.actor, value.id, await readDistributionInput(c.req.raw))); }\n"
+          ],
+          "before": [
+            "export async function read(c: Context<App>) { const value = await input(c); return jsonOk(c, await value.service.read(value.actor, value.id)); }\n",
+            "export async function save(c: Context<App>) { const value = await input(c); return jsonOk(c, await value.service.save(value.actor, value.id, await readDistributionInput(c.req.raw))); }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierOrderTrackingController.ts",
+      "current": {
+        "bytes": 1008,
+        "sha256": "35a797ffb4b1367fe8a0b7f2056168572125780b27daae7ebb6ed934377758af",
+        "gitBlobSha1": "0163ef6522454cdebd59e4ca676f87f79ebede4a"
+      },
+      "predecessor": {
+        "bytes": 1043,
+        "sha256": "be836b9145034ef98cecdfd2ac2ebd17db448aa0f9d857147b8603062e986d9d",
+        "gitBlobSha1": "64720eb80769cd06694f61e7244a629773c894fa"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 6,
+          "after": [
+            "\n",
+            "export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {\n"
+          ],
+          "before": [
+            "type App = { Bindings: Env; Variables: AppVariables };\n",
+            "export const privateResponse: MiddlewareHandler<App> = async (c, next) => {\n"
+          ]
+        },
+        {
+          "start": 10,
+          "after": [
+            "export async function read(c: Context<AppHonoEnv>) {\n"
+          ],
+          "before": [
+            "export async function read(c: Context<App>) {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProactiveRefundController.ts",
+      "current": {
+        "bytes": 2062,
+        "sha256": "f39a242eeaeed3652fc839b50a0aca5e1538b3608bec07f0108a05a178237796",
+        "gitBlobSha1": "60732a32f394dff6c042f72830faadd487a3873c"
+      },
+      "predecessor": {
+        "bytes": 2108,
+        "sha256": "047da06ff857bd72e34fa2ce813a9511ad8bf176a02d38fe1c2c874ecaa713e5",
+        "gitBlobSha1": "127462ecd5c1d93f5601556148d9bc8ce3545984"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type {AppVariables,Env} from '@/env';\n"
+          ]
+        },
+        {
+          "start": 8,
+          "after": [
+            "type C=Context<AppHonoEnv>;\n",
+            "export const privateResponse:MiddlewareHandler<AppHonoEnv>=async(c,next)=>{\n"
+          ],
+          "before": [
+            "type C=Context<{Bindings:Env;Variables:AppVariables}>;\n",
+            "export const privateResponse:MiddlewareHandler<{Bindings:Env;Variables:AppVariables}>=async(c,next)=>{\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductBatchController.ts",
+      "current": {
+        "bytes": 2474,
+        "sha256": "a644d56562e71a8ed94c282b9b567b7bcf44b911e1ef0b04f90d85a97346f872",
+        "gitBlobSha1": "5b0be9312794a53528c7eea7474171fe0dc1969b"
+      },
+      "predecessor": {
+        "bytes": 2510,
+        "sha256": "39e51eb3173dfb10ebe155bebd57a93f28e197ac69f87655124ecc3712e188f6",
+        "gitBlobSha1": "08c33e9defb145dd9b421a9a41c4a330f0a649de"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 10,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n",
+            "export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {\n"
+          ],
+          "before": [
+            "type App = { Bindings: Env; Variables: AppVariables }; type C = Context<App>;\n",
+            "export const privateResponse: MiddlewareHandler<App> = async (c, next) => {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductCatalogController.ts",
+      "current": {
+        "bytes": 998,
+        "sha256": "06a772f5e89d56b0c7ddf4e3d31f95431f253e5742ac6d2248d39dbae3520658",
+        "gitBlobSha1": "2ca173bec97c6fc1292085bdac213207164c486d"
+      },
+      "predecessor": {
+        "bytes": 1057,
+        "sha256": "055b8b27dd8f2b3fdf7dea57a766a2e5463524d4bf2a75676ac702499de1fad9",
+        "gitBlobSha1": "8e7e3e55f84c9c4f6c202b22e5c303d28267ce76"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 5,
+          "after": [],
+          "before": [
+            "type SupplierApp = { Bindings: Env; Variables: AppVariables };\n",
+            "type C = Context<SupplierApp>;\n"
+          ]
+        },
+        {
+          "start": 6,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n",
+            "\n",
+            "export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {\n"
+          ],
+          "before": [
+            "export const privateResponse: MiddlewareHandler<SupplierApp> = async (c, next) => {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductCategoryController.ts",
+      "current": {
+        "bytes": 4085,
+        "sha256": "2436de642ec47f540ad15fedf325b0f4bf92eba7daa35323f21310173999e58f",
+        "gitBlobSha1": "1fc4b2eb744d2df6aff796a97618a67d7c5709bc"
+      },
+      "predecessor": {
+        "bytes": 4144,
+        "sha256": "3bc33db902bf78d9a639581fa998c218efae7b99bc2989d74ee297a83b1de543",
+        "gitBlobSha1": "0bd92a94d5e37e1f3b03170c19d5867a240c7053"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 10,
+          "after": [
+            "\n",
+            "type C = Context<AppHonoEnv>;\n",
+            "export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {\n"
+          ],
+          "before": [
+            "type SupplierApp = { Bindings: Env; Variables: AppVariables };\n",
+            "type C = Context<SupplierApp>;\n",
+            "export const privateResponse: MiddlewareHandler<SupplierApp> = async (c, next) => {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductCopyController.ts",
+      "current": {
+        "bytes": 2160,
+        "sha256": "8402fde951fb88824561284c30eea099debd3d8bb3b0380e85b61976ea106c99",
+        "gitBlobSha1": "142e04f271bbcc782bd900e2ecd5882986fcf33c"
+      },
+      "predecessor": {
+        "bytes": 2182,
+        "sha256": "2a54e5be0d5be4dc570de3e61dd561ef0a33b086d584f23876834b1e794f5671",
+        "gitBlobSha1": "57457a6a185709bfeb981059b3f5a1b845ad53da"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 9,
+          "after": [
+            "type C=Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C=Context<{Bindings:Env;Variables:AppVariables}>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductDetailReadController.ts",
+      "current": {
+        "bytes": 811,
+        "sha256": "4ac182fc6447515114d89676cb03ee723f61663f68f04e61d6f358f5792b62e2",
+        "gitBlobSha1": "f261accdcf84b80c84eda9d512128cbadb0dbaa8"
+      },
+      "predecessor": {
+        "bytes": 830,
+        "sha256": "df2bfcff9e44b6b5df4ff77894520ae0a75caaa738e7a31111205a39503a6c03",
+        "gitBlobSha1": "30d2405b3273fe5b9a029131a931b739c56ad2bc"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type {AppVariables,Env} from '@/env';\n"
+          ]
+        },
+        {
+          "start": 6,
+          "after": [
+            "type C=Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C=Context<{Bindings:Env;Variables:AppVariables}>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductLabelController.ts",
+      "current": {
+        "bytes": 2952,
+        "sha256": "703c962e260578fa31bf8cef15450be956f6d48a3d2dbfb12fe663626bd4cd55",
+        "gitBlobSha1": "3448d25d67800032e1ad91fc2315075fd0304c1e"
+      },
+      "predecessor": {
+        "bytes": 2987,
+        "sha256": "7418c6a97718b2456689edaa5e28afaa3a9572da9898d67f85d440a43413c69d",
+        "gitBlobSha1": "6620ad9480ff665170a7b90c3d549fffdbda061e"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 10,
+          "after": [
+            "\n",
+            "type C = Context<AppHonoEnv>;\n",
+            "export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {\n"
+          ],
+          "before": [
+            "type App = { Bindings: Env; Variables: AppVariables };\n",
+            "type C = Context<App>;\n",
+            "export const privateResponse: MiddlewareHandler<App> = async (c, next) => {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductRecycleController.ts",
+      "current": {
+        "bytes": 2312,
+        "sha256": "1b7777d5c36568a3f7928ce7e78a2890d05b0a47311cbba815a59dcb36e26442",
+        "gitBlobSha1": "27f80d134d21ce17759d3d2c64130bce74707699"
+      },
+      "predecessor": {
+        "bytes": 2347,
+        "sha256": "55fc801ef36248440ab278fa3d35bd5cdc430411b184d577124461718acfa43d",
+        "gitBlobSha1": "f90461f8854417dc05f7a57c47a6d76271d7763e"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 7,
+          "after": [
+            "\n",
+            "type C = Context<AppHonoEnv>;\n",
+            "export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {\n"
+          ],
+          "before": [
+            "type App = { Bindings: Env; Variables: AppVariables };\n",
+            "type C = Context<App>;\n",
+            "export const privateResponse: MiddlewareHandler<App> = async (c, next) => {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductReplyController.ts",
+      "current": {
+        "bytes": 1904,
+        "sha256": "293ea32028d396b0dc151f755214ef64349995f992b894146f6d829849632c0c",
+        "gitBlobSha1": "0e25bb9cf682b83a2b49587786ede997a420e33e"
+      },
+      "predecessor": {
+        "bytes": 1931,
+        "sha256": "72b2cc6425f0b1625b668bde14d7a3439762a9dea61b0c9603c93583a5f963b1",
+        "gitBlobSha1": "3437a7db32aa73af877c088422451eee37940e95"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 8,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C = Context<{ Bindings: Env; Variables: AppVariables }>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductRuleController.ts",
+      "current": {
+        "bytes": 2835,
+        "sha256": "1861868da6043c12df5f82dc5ab0a0ffe5f498c4757aedff9221b9ad47440de5",
+        "gitBlobSha1": "b86c96b9a1cce1efdd80846fbddee64f30dc1ba9"
+      },
+      "predecessor": {
+        "bytes": 2870,
+        "sha256": "e94d15c7b481bc09753f532fe4de13ec04edd9ae0f7e63d7e8b3ac2b0fa94050",
+        "gitBlobSha1": "0a1a04fdc834bf7a9afb39c5a37815ab9f1b13f1"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 9,
+          "after": [
+            "\n",
+            "type C = Context<AppHonoEnv>;\n",
+            "export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {\n"
+          ],
+          "before": [
+            "type App = { Bindings: Env; Variables: AppVariables };\n",
+            "type C = Context<App>;\n",
+            "export const privateResponse: MiddlewareHandler<App> = async (c, next) => {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductShippingOptionsController.ts",
+      "current": {
+        "bytes": 1773,
+        "sha256": "b2257379941dd3f9102e9875843ce39a4cf8e4f7f602568deb3f30529c9585e6",
+        "gitBlobSha1": "d9f7f0d661864c6362a515ee4f32db6e7b47cb36"
+      },
+      "predecessor": {
+        "bytes": 1800,
+        "sha256": "acf2adbbebefd344fe5a680252ebe13ed40bba940e2f5edb12f45f7c6291d321",
+        "gitBlobSha1": "81d1133db461aea7b5e353e5e0224cafad818162"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 7,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C = Context<{ Bindings: Env; Variables: AppVariables }>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierProductVideoController.ts",
+      "current": {
+        "bytes": 4907,
+        "sha256": "1507cf56d6cfa7a0d2e7f3f2d2160f5a577496e7b41e6a322d453c92e97e067a",
+        "gitBlobSha1": "7cc2a62505d57885ae1b007264d9a1b1f0523edc"
+      },
+      "predecessor": {
+        "bytes": 4934,
+        "sha256": "d297fb906ff5f11c5ac3a3376ef62472669977777e5874e133dbad460982f774",
+        "gitBlobSha1": "9ee22cf3e3cd89ebf819a271b5dc567cb75a4c6f"
+      },
+      "inverseEdits": [
+        {
+          "start": 3,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 11,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C = Context<{ Bindings: Env; Variables: AppVariables }>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierQueueController.ts",
+      "current": {
+        "bytes": 984,
+        "sha256": "7f00a81cc3fab355f017b5de4bb417ed662b88775d2659d4af7dc60a6378c81b",
+        "gitBlobSha1": "3c5f65b28f5b7e8800fdd5ea06c90d0c7f856c89"
+      },
+      "predecessor": {
+        "bytes": 1011,
+        "sha256": "dd4c32134a1b5a4ca9a148636b6599c73c5ab6b38cfd9b5c548be8558abf9e21",
+        "gitBlobSha1": "26b3feb718a4afc2b5fe9265279f9d2e28145da8"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 6,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C = Context<{ Bindings: Env; Variables: AppVariables }>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/supplier/SupplierUnpaidOrderEditController.ts",
+      "current": {
+        "bytes": 2149,
+        "sha256": "bc47b28ae39ba934ef82dc3c4c1f52fad8190b01bf1ebbe09cb9cdbd1b653581",
+        "gitBlobSha1": "4b194656b0c550e42c70bc3adf2750522217c6d4"
+      },
+      "predecessor": {
+        "bytes": 2176,
+        "sha256": "30573649ffe0a30b1019a79ce6fe4a53690fd96d2a9e0bee588c52b16bc21637",
+        "gitBlobSha1": "a7af9cd0aaeab89a604a86ab5108dfd14db2371d"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from '@/http/AppHonoEnv';\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from '@/env';\n"
+          ]
+        },
+        {
+          "start": 8,
+          "after": [
+            "type C = Context<AppHonoEnv>;\n"
+          ],
+          "before": [
+            "type C = Context<{ Bindings: Env; Variables: AppVariables }>;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/supplierapi.ts",
+      "current": {
+        "bytes": 27199,
+        "sha256": "12ef162ddc4676d5d0388deb415b83abb368c7f85a27553423e4112cafd7f1c3",
+        "gitBlobSha1": "96d0ffdc9cea20fea87aad0a253ea7ab815805a3"
+      },
+      "predecessor": {
+        "bytes": 27221,
+        "sha256": "a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944",
+        "gitBlobSha1": "1eb6bd136a1930f215f44b514821b52a36898457"
+      },
+      "inverseEdits": [
+        {
+          "start": 2,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 35,
+          "after": [
+            "export const supplierapiRoutes =\n",
+            "  new Hono<\n",
+            "    AppHonoEnv\n",
+            "  >();\n"
+          ],
+          "before": [
+            "export const supplierapiRoutes = new Hono<{\n",
+            "  Bindings: Env;\n",
+            "  Variables: AppVariables;\n",
+            "}>();\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/middleware/supplier-auth.ts",
+      "current": {
+        "bytes": 3039,
+        "sha256": "d7a94353d8c859dfe13a18e9a73c6c8a5cc94ee4a6c827bda2f6303590ccd470",
+        "gitBlobSha1": "fef1c1bde30cfdae0e79b1166db7b10ed03b360e"
+      },
+      "predecessor": {
+        "bytes": 3061,
+        "sha256": "7f420c47c11c135ba25e1621ce9c738e1ba8bfab7f23d6368ef2fdce8af36d48",
+        "gitBlobSha1": "d75e47df4372e8dcc78cbd04b9c5dfe8fe79e2ac"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 13,
+          "after": [
+            "export const supplierAuthMiddleware:\n",
+            "  MiddlewareHandler<\n",
+            "    AppHonoEnv\n",
+            "  > = async (c, next) => {\n"
+          ],
+          "before": [
+            "export const supplierAuthMiddleware: MiddlewareHandler<{\n",
+            "  Bindings: Env;\n",
+            "  Variables: AppVariables;\n",
+            "}> = async (c, next) => {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/middleware/supplier-permission.ts",
+      "current": {
+        "bytes": 781,
+        "sha256": "e36da56cf32e25e66e5d175d5d0dc8e5d3aeda30944c1fb46c41e2f2f8d369da",
+        "gitBlobSha1": "7e59e734e1ce5088a2ae8beb3848a030b85c9563"
+      },
+      "predecessor": {
+        "bytes": 803,
+        "sha256": "0f6df60395c7b76e31ea644fb920fb194498c350987c343acc3bc2206f8389e4",
+        "gitBlobSha1": "9881a7363c3858fbefb186003df84d8a12aa7842"
+      },
+      "inverseEdits": [
+        {
+          "start": 1,
+          "after": [
+            "import type { AppHonoEnv } from \"@/http/AppHonoEnv\";\n"
+          ],
+          "before": [
+            "import type { AppVariables, Env } from \"@/env\";\n"
+          ]
+        },
+        {
+          "start": 5,
+          "after": [
+            "export const supplierPermissionMiddleware:\n",
+            "  MiddlewareHandler<\n",
+            "    AppHonoEnv\n",
+            "  > = async (c, next) => {\n"
+          ],
+          "before": [
+            "export const supplierPermissionMiddleware: MiddlewareHandler<{\n",
+            "  Bindings: Env;\n",
+            "  Variables: AppVariables;\n",
+            "}> = async (c, next) => {\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "newSource": {
+    "file": "workers-ts/src/http/AppHonoEnv.ts",
+    "bytes": 207,
+    "sha256": "1db60c9218df00837c9053a1fb2876303f37a651b07735481955c25a5a3949be",
+    "gitBlobSha1": "b1ae192d5157682e72e554e2094a34e199966ad6"
+  }
+}

@@ -1,7 +1,7 @@
 import { extractToken } from '@/middleware/auth';
 import { verifyToken } from '@/utils/jwt';
 import type { Context } from 'hono';
-import type { AppVariables, Env } from '@/env';
+import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { SupplierProductVideoUploadService, PRODUCT_VIDEO_CHUNK_BYTES, productVideoUploadId } from '@/services/supplier/SupplierProductVideoUploadService';
 import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -9,7 +9,7 @@ import { readBoundedUtf8Text } from '@/utils/request-body';
 import { parseLevelActivationJson } from '@/services/admin/AdminLevelActivationInput';
 import { boundedMultipartVideoChunk } from '../system/AttachmentController';
 
-type C = Context<{ Bindings: Env; Variables: AppVariables }>;
+type C = Context<AppHonoEnv>;
 async function context(c: C) {
   c.header('Cache-Control', 'private, no-store'); c.header('Pragma', 'no-cache');
   if (new URL(c.req.url).searchParams.size) throw new ValidateException('视频上传不接受查询参数');

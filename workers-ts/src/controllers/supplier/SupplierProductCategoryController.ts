@@ -1,5 +1,5 @@
 import type { Context, MiddlewareHandler } from "hono";
-import type { AppVariables, Env } from "@/env";
+import type { AppHonoEnv } from "@/http/AppHonoEnv";
 import { SupplierProductCategoryService } from "@/services/supplier/SupplierProductCategoryService";
 import { ValidateException } from "@/utils/errors";
 import { jsonOk } from "@/utils/json";
@@ -8,9 +8,9 @@ import { extractToken } from "@/middleware/auth";
 import { verifyToken } from "@/utils/jwt";
 import { ApiErrorCode, AuthException } from "@/utils/errors";
 
-type SupplierApp = { Bindings: Env; Variables: AppVariables };
-type C = Context<SupplierApp>;
-export const privateResponse: MiddlewareHandler<SupplierApp> = async (c, next) => {
+
+type C = Context<AppHonoEnv>;
+export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {
   c.header("Cache-Control", "private, no-store, max-age=0"); c.header("Pragma", "no-cache"); await next();
 };
 function service(c: C) { return new SupplierProductCategoryService(c.get("container")); }

@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { isSupplierHonoEnvSource, projectSupplierHonoEnvPredecessor } = require('./supplierHonoEnvSourceBinding.cjs');
 const { projectSeckillDefaultPersonalDataPredecessor } = require('./seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillControllerEnvironmentPredecessor } = require('./seckillControllerEnvironmentSourceBinding.cjs');
 const { projectSeckillPersonalizationPredecessor } = require('./seckillPersonalizationSourceBinding.cjs');
@@ -23,8 +24,12 @@ const files = [
 if (proof.version !== 1 || proof.baseCommit !== '416921f484e6799fae323e7c3e9334d76dff8eb1'
   || JSON.stringify(proof.sources.map(row => row.file)) !== JSON.stringify(files))
   throw Error('Seckill visibility proof scope differs');
-const isSeckillVisibilitySource = file => files.includes(file);
+// Compatibility entry point of the existing successor historical readport.
+// Sibling supplier sources have their own pinned proof, separate from the seven
+// seckill visibility rows above; this selector admits only those exact paths.
+const isSeckillVisibilitySource = file => files.includes(file) || isSupplierHonoEnvSource(file);
 function projectSeckillVisibilityPredecessor(file, source) {
+  source = projectSupplierHonoEnvPredecessor(file, source);
   source = projectSeckillDefaultPersonalDataPredecessor(file, source);
   source = projectSeckillControllerEnvironmentPredecessor(file, source);
   source = projectSeckillPersonalizationPredecessor(file, source);

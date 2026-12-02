@@ -1,13 +1,13 @@
 import type { Context, MiddlewareHandler } from 'hono';
-import type { AppVariables, Env } from '@/env';
+import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { SupplierProductRecycleService, supplierRecycleId, supplierRecycleOptions } from '@/services/supplier/SupplierProductRecycleService';
 import { categoryActor } from './SupplierProductCategoryController';
 import { jsonOk } from '@/utils/json';
 import { readBoundedUtf8Text } from '@/utils/request-body';
 import { ValidateException } from '@/utils/errors';
-type App = { Bindings: Env; Variables: AppVariables };
-type C = Context<App>;
-export const privateResponse: MiddlewareHandler<App> = async (c, next) => {
+
+type C = Context<AppHonoEnv>;
+export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {
   c.header('Cache-Control', 'private, no-store, max-age=0'); c.header('Pragma', 'no-cache'); await next();
 };
 async function actor(c: C) {

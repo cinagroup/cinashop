@@ -1,12 +1,12 @@
 import type { Context, MiddlewareHandler } from "hono";
-import type { AppVariables, Env } from "@/env";
+import type { AppHonoEnv } from "@/http/AppHonoEnv";
 import { SupplierProductCatalogService, supplierBrandCatalogType } from "@/services/supplier/SupplierProductCatalogService";
 import { jsonOk } from "@/utils/json";
 
-type SupplierApp = { Bindings: Env; Variables: AppVariables };
-type C = Context<SupplierApp>;
 
-export const privateResponse: MiddlewareHandler<SupplierApp> = async (c, next) => {
+type C = Context<AppHonoEnv>;
+
+export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) => {
   c.header("Cache-Control", "private, no-store, max-age=0");
   c.header("Pragma", "no-cache");
   await next();

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreationController';
-import type { AppVariables, Env } from "@/env";
+import type { AppHonoEnv } from "@/http/AppHonoEnv";
 import { supplierAuthMiddleware } from "@/middleware/supplier-auth";
 import { supplierPermissionMiddleware } from "@/middleware/supplier-permission";
 import * as SupplierController from "@/controllers/supplier/SupplierController";
@@ -33,10 +33,10 @@ import * as SupplierExtractApplicationMedia from '@/controllers/supplier/Supplie
 import * as AttachmentController from "@/controllers/system/AttachmentController";
 import * as VirtualProductInventory from "@/controllers/api/v1/VirtualProductInventoryController";
 
-export const supplierapiRoutes = new Hono<{
-  Bindings: Env;
-  Variables: AppVariables;
-}>();
+export const supplierapiRoutes =
+  new Hono<
+    AppHonoEnv
+  >();
 
 // 旧 Supplier 前端兼容的公开端点。
 supplierapiRoutes.post("/login", SupplierController.login);

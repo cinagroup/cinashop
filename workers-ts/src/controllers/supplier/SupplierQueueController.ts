@@ -1,10 +1,10 @@
 import type { Context } from "hono";
-import type { AppVariables, Env } from "@/env";
+import type { AppHonoEnv } from "@/http/AppHonoEnv";
 import { SupplierQueueHistoryService } from "@/services/supplier/SupplierQueueHistoryService";
 import { jsonOk } from "@/utils/json";
 import { supplierSingleQuery } from "@/services/supplier/SupplierReadSupport";
 
-type C = Context<{ Bindings: Env; Variables: AppVariables }>;
+type C = Context<AppHonoEnv>;
 
 function service(c: C) {
   return new SupplierQueueHistoryService(c.get("container"));
