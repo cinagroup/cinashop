@@ -1,0 +1,63 @@
+{
+  "predecessorCommit": "9a17ad6723b7c25a690592e90171094c7a8eee40",
+  "auth": {
+    "file": "workers-ts/src/services/wechat/WechatAuthService.ts",
+    "current": {
+      "bytes": 72990,
+      "sha256": "c209ace598bc7a7906746ec7bac888eea6c12e5daf157d426e5eb69e62acfb81",
+      "gitBlobSha1": "0f981f84ec316d31603810323e68acaa32472dc9"
+    },
+    "predecessor": {
+      "bytes": 72329,
+      "sha256": "8935b76a944d213a5112797e8ae6b2003b81eec600886b4beec808faa547c78f",
+      "gitBlobSha1": "8e791bdbebcb9ca7dde96f3e4e11b9ad9f13b352"
+    },
+    "inverseEdits": [
+      {
+        "start": 1572,
+        "removeBytes": 110,
+        "restoreUtf8": "import { applyNewSeckillSubscriberReferral, type SeckillSubscribeReceipt } from './SeckillQrSubscriberReferral';\n"
+      },
+      {
+        "start": 64592,
+        "removeBytes": 97,
+        "restoreUtf8": "    if (!phone && params.userType !== 'app' && params.userType !== 'routine') {\n"
+      },
+      {
+        "start": 65120,
+        "removeBytes": 71,
+        "restoreUtf8": "    const existingRoutine = params.userType === 'routine'\n"
+      },
+      {
+        "start": 65251,
+        "removeBytes": 112,
+        "restoreUtf8": "    const registration = existingRoutine ? null : await new StoreNewcomerService(c, this.env).registrationState();\n"
+      },
+      {
+        "start": 69008,
+        "removeBytes": 166,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 69316,
+        "removeBytes": 122,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 69759,
+        "removeBytes": 284,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 70446,
+        "removeBytes": 176,
+        "restoreUtf8": "        if (!registration) throw new ValidateException('小程序身份关联已变化，请重新授权');\n"
+      },
+      {
+        "start": 71489,
+        "removeBytes": 135,
+        "restoreUtf8": "          await applyNewSeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now);\n"
+      }
+    ]
+  }
+}

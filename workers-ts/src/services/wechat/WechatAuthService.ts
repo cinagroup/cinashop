@@ -32,7 +32,7 @@ import { SystemConfigService } from "@/services/system/SystemConfigService";
 import { V2UserCompatibilityService } from "@/services/user/V2UserCompatibilityService";
 import { emitOperationalEvent, operationalErrorCode } from "@/utils/observability";
 import { readOfficialAccountCredentials, officialCredentialCacheKey, type OfficialAccountCredentials } from "./OfficialAccountRuntimeConfig";
-import { applyNewSeckillSubscriberReferral, type SeckillSubscribeReceipt } from './SeckillQrSubscriberReferral';
+import { applySeckillSubscriberReferral, type SeckillSubscribeReceipt } from './SeckillQrSubscriberReferral';
 import { normalizeConfigScalar } from "@/utils/config";
 import { readRoutineCredentials, withRoutineCredentials } from './RoutineRuntimeConfig';
 import { getRoutineAccessToken } from './RoutineAccessTokenService';
@@ -1469,7 +1469,7 @@ export class WechatAuthService {
         openid: params.openid, unionid: params.unionid, sourceStamp: params.routineStamp!,
       });
     }
-    if (!phone && params.userType !== 'app' && params.userType !== 'routine') {
+    if (!subscription && !phone && params.userType !== 'app' && params.userType !== 'routine') {
       const current = await this.findExistingIdentityUser(params);
       if (current) return current.uid;
     }
@@ -1478,9 +1478,9 @@ export class WechatAuthService {
     // This hint only avoids irrelevant prefetch; it never returns an accepted
     // UID or replaces the complete locked reconciliation below. If that binding
     // disappears, this request must retry rather than create without gifts.
-    const existingRoutine = params.userType === 'routine'
+    const existingHint = params.userType === 'routine' || subscription
       ? await this.findExistingIdentityUser(params) : null;
-    const registration = existingRoutine ? null : await new StoreNewcomerService(c, this.env).registrationState();
+    const registration = existingHint ? null : await new StoreNewcomerService(c, this.env).registrationState();
     const reconcile = (bound: Container) => withTx(bound, async (tx) => {
       const ownershipInstalled = params.userType === 'routine' && await assertRoutineIdentityOwnershipInstalledTx(tx);
       if (ownershipInstalled) await assertRoutineIdentityWitnessReady(tx);
@@ -1559,10 +1559,15 @@ export class WechatAuthService {
         throw new ValidateException('旧小程序身份尚未证明账号归属，请通过原账号手机号确认或维护归属');
       }
       if (uid) {
+        const firstOfficialBinding = subscription && !exact.length;
+        if (firstOfficialBinding) await tx.execute(sql`SELECT pg_advisory_xact_lock(505602, 0)`);
         const users = await tx.select({
           uid: userTable.uid,
           account: userTable.account,
           phone: userTable.phone,
+          status: userTable.status,
+          spreadUid: userTable.spreadUid,
+          spreadTime: userTable.spreadTime,
         }).from(userTable).where(and(
           eq(userTable.uid, uid),
           eq(userTable.isDel, 0),
@@ -1570,6 +1575,10 @@ export class WechatAuthService {
         )).for("update").limit(1);
         const user = users[0];
         if (!user) throw new ValidateException("社交身份关联账号不可用，请联系客服处理");
+        if (firstOfficialBinding) {
+          if (user.status !== 1) throw new ValidateException('已被禁止,请联系管理员');
+          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now, user);
+        }
         if (phone && user.phone && user.phone !== phone) {
           throw new ValidateException("社交身份已绑定其他手机号，请联系客服处理");
         }
@@ -1580,7 +1589,7 @@ export class WechatAuthService {
           }).where(eq(userTable.uid, uid));
         }
       } else {
-        if (!registration) throw new ValidateException('小程序身份关联已变化，请重新授权');
+        if (!registration) throw new ValidateException(subscription ? '公众号身份关联已变化，请重新授权' : '小程序身份关联已变化，请重新授权');
         // Social accounts never inherit PHP's known default password 123456.
         const account = phone || `${params.userType === "apple" ? "apple" : "wx"}_${params.openid.slice(-12)}`;
         const newUser = await tx.insert(userTable).values({
@@ -1599,7 +1608,7 @@ export class WechatAuthService {
         uid = newUser[0]?.uid;
         if (!uid) throw new Error("用户创建失败");
         if (subscription) {
-          await applyNewSeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now);
+          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now);
         }
         await applyRegistrationGifts(tx, uid, registration.gifts, now);
       }

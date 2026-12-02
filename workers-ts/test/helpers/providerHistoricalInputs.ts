@@ -39,6 +39,9 @@ const scanIngress: Row = JSON.parse(decode(scanIngressRaw));
 const subscriberRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-subscriber-registration-predecessors-20261202.json'));
 if (sha(subscriberRaw) !== 'f440ba10eb8e06959df9e9a78f0053bbef50b6ae1beac609031938b87cd18d65') throw Error('Seckill subscriber registration inputs differ');
 const subscriber: { auth: Row; callback: Row } = JSON.parse(decode(subscriberRaw));
+const firstBindingRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-first-official-binding-predecessor-20261202.json'));
+if (sha(firstBindingRaw) !== '5f838aeadb805ef5877f796cff9b32b26121469a4f1bfcb440e59663a4e5adf6') throw Error('Seckill first official binding input differs');
+const firstBinding: { auth: Row } = JSON.parse(decode(firstBindingRaw));
 const adminRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/admin-product-author-historical-inputs-20261202.json'));
 if (sha(adminRaw) !== 'b492c3b80fab1368ec6f494e095d8ac50e847797ad3cdc2a3b8020234068f37c') throw Error('Admin product author historical input proof differs');
 const adminInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(adminRaw));
@@ -91,6 +94,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === firstBinding.auth.file) source = reverse(firstBinding.auth, source);
   const row = membershipInputs.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }

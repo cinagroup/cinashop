@@ -5,7 +5,7 @@ import type { Env } from '../src/env';
 import type { Container, DbClient } from '../src/lib/di';
 import { user, wechatUser } from '../src/models/schema';
 import { WechatAuthService } from '../src/services/wechat/WechatAuthService';
-import { applyNewSeckillSubscriberReferral } from '../src/services/wechat/SeckillQrSubscriberReferral';
+import { applySeckillSubscriberReferral } from '../src/services/wechat/SeckillQrSubscriberReferral';
 import { readOfficialAccountCredentials, readOfficialAccountCredentialsInTx } from '../src/services/wechat/OfficialAccountRuntimeConfig';
 import { applyRegistrationGifts, StoreNewcomerService } from '../src/services/activity/StoreNewcomerService';
 import { readRegistrationLevelStatus } from '../src/services/user/RegistrationLevelActivation';
@@ -36,12 +36,18 @@ beforeEach(() => {
 });
 
 function database() {
-  const state = { scene: 'qrscene_9', admitted: true, eligible: true, consistent: true, exact: false };
+  const state = { scene: 'qrscene_9', admitted: true, eligible: true, consistent: true, exact: false,
+    config: [] as {name: string; value: string}[], parents: new Map<number,number>() };
   const inserted: unknown[] = [];
   const execute = vi.fn(async (query: SQL) => {
     const statement = dialect.sqlToQuery(query);
     if (statement.sql.includes('pg_advisory_xact_lock')) return [];
     if (statement.sql.includes(' AS scene ')) return state.admitted ? [{ scene: state.scene }] : [];
+    if (statement.sql.includes('SELECT DISTINCT ON (menu_name)')) return state.config;
+    if (statement.sql.includes('SELECT spread_uid FROM')) {
+      const ancestor = state.parents.get(Number(statement.params[0]));
+      return ancestor === undefined ? [] : [{spread_uid: ancestor}];
+    }
     if (statement.sql.includes('WITH promoter')) return [{ eligible: state.eligible, bound: state.eligible,
       counted: state.eligible && state.consistent, recorded: state.eligible, linked: state.eligible }];
     throw new Error('unexpected statement');
@@ -74,7 +80,7 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     const registration = vi.spyOn(StoreNewcomerService.prototype, 'registrationState');
     registration.mockResolvedValue({ flags: { isFirstOrder: -1, isNewcomer: -1 },
       gifts: { enabled: false, integral: 0, moneyUnits: 0, couponIds: [] } });
-    fixture.state.exact = path === 'existing locked';
+    fixture.state.exact = path !== 'new';
     expect((await service.reconcileOfficialSubscriber(openid, receipt)).uid).toBe(11);
     expect(provider).toHaveBeenCalledWith(openid, credentials);
     expect(fixture.inserted).toEqual(path === 'new' ? [user, wechatUser] : []);
@@ -88,6 +94,31 @@ describe('official subscribe referrals for genuinely new accounts', () => {
       expect(evidence.sql).toContain('FOR SHARE OF o,e');
       expect(queries.at(-1)!.params[0]).toBe(9);
     }
+  });
+
+  it.each([
+    { title: 'first referrer on default settings', previous: 0, time: now, config: {}, allowed: true },
+    { title: 'permanent prior referrer', previous: 6, time: 0, config: {}, allowed: false },
+    { title: 'new-users-only policy', previous: 0, time: 0, config: { brokerage_bindind: '2' }, allowed: false },
+    { title: 'expired term', previous: 6, time: now - 30 * 86400 - 1, config: {store_brokerage_binding_status: '"2"'}, allowed: true },
+    { title: 'term end equality', previous: 6, time: now - 30 * 86400, config: {store_brokerage_binding_status: '2'}, allowed: false },
+    { title: 'temporary relationship', previous: 6, time: now, config: {store_brokerage_binding_status: '3'}, allowed: true },
+    { title: 'custom unexpired term', previous: 6, time: now - 86400, config: {store_brokerage_binding_status:'2',store_brokerage_binding_time:'7'}, allowed: false },
+  ])('applies the existing-member policy for $title', async ({previous,time,config,allowed}) => {
+    const f = database();
+    f.state.parents.set(9, 0);
+    f.state.config = Object.entries(config).map(([name,value]) => ({name,value}));
+    await applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now,{spreadUid:previous,spreadTime:time});
+    const writes = f.execute.mock.calls.map(([query]) => dialect.sqlToQuery(query)).filter(q => q.sql.includes('WITH promoter'));
+    expect(writes).toHaveLength(allowed ? 1 : 0);
+    if (allowed) expect(writes[0].params.slice(0,4)).toEqual([9,now,11,previous]);
+  });
+
+  it.each([[11], [3,11], [5,9]])('skips a cycle under the relationship locks (%j)', async (...path) => {
+    const f = database();
+    [9,...path.slice(0,-1)].forEach((id,i) => f.state.parents.set(id, path[i]));
+    await applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now,{spreadUid:0,spreadTime:0});
+    expect(f.execute.mock.calls.some(([query])=>dialect.sqlToQuery(query).sql.includes('WITH promoter'))).toBe(false);
   });
 
   it.each(['other app', 'other subject', 'unsubscribed'] as const)('rejects provider identity mismatches for %s', async kind => {
@@ -110,7 +141,7 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     if (kind === 'missing receipt') f.state.admitted = false;
     if (kind === 'malformed scene') f.state.scene = 'qrscene_009';
     if (kind === 'partial write') f.state.consistent = false;
-    await expect(applyNewSeckillSubscriberReferral(f.tx,local,receipt,credentials,openid,11,now)).rejects.toThrow('evidence_unavailable');
+    await expect(applySeckillSubscriberReferral(f.tx,local,receipt,credentials,openid,11,now)).rejects.toThrow('evidence_unavailable');
     const writes = f.execute.mock.calls.filter(([query]) => dialect.sqlToQuery(query).sql.includes('WITH promoter'));
     expect(writes).toHaveLength(kind === 'partial write' ? 1 : 0);
   });
@@ -120,7 +151,7 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     if (kind === 'anonymous') f.state.scene = 'qrscene_0';
     if (kind === 'self') f.state.scene = 'qrscene_11';
     if (kind === 'absent promoter') f.state.eligible = false;
-    await expect(applyNewSeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now)).resolves.toBeUndefined();
+    await expect(applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now)).resolves.toBeUndefined();
     expect(f.execute).toHaveBeenCalledTimes(kind === 'absent promoter' ? 2 : 1);
   });
 });

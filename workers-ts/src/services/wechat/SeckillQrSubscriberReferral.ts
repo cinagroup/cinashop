@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import type { DbClient } from '@/lib/di';
+import { normalizeConfigScalar } from '@/utils/config';
 import { readOfficialAccountCredentialsInTx, type OfficialAccountCredentials } from './OfficialAccountRuntimeConfig';
 import { seckillQrScene } from './SeckillQrCallbackNews';
 
@@ -13,15 +14,53 @@ export interface SeckillSubscribeReceipt {
 
 const unavailable = () => new Error('seckill_subscriber_referral_evidence_unavailable');
 
-/** Only the identity transaction that inserted this new user calls this.
+type ExistingSubscriber = { spreadUid: number; spreadTime: number };
+type BindingConfig = { name: string; value: string };
+
+function configNumber(rows: readonly BindingConfig[], name: string, fallback: number): number {
+  const row = rows.find(config => config.name === name);
+  if (!row) return fallback;
+  const value = Number(normalizeConfigScalar(row.value));
+  if (!Number.isSafeInteger(value) || value < 0 || value > 2147483647) throw unavailable();
+  return value;
+}
+
+/** The first official binding of a user found by unionid runs LoginServices'
+ * existing-member policy. The same exact openid never enters this branch. */
+async function existingReferralAllowed(tx: DbClient, member: ExistingSubscriber, uid: number, parent: number, now: number) {
+  const rows = await tx.execute<BindingConfig>(sql`
+    SELECT DISTINCT ON (menu_name) menu_name AS name,value FROM ONLY public.system_config
+    WHERE is_store=0 AND menu_name IN ('store_brokerage_binding_status','brokerage_bindind','store_brokerage_binding_time')
+    ORDER BY menu_name,sort DESC,id DESC`);
+  const mode = configNumber(rows, 'store_brokerage_binding_status', 1);
+  if (member.spreadUid && mode === 1 || configNumber(rows, 'brokerage_bindind', 1) !== 1) return false;
+  if (member.spreadUid && mode !== 3 &&
+      (mode !== 2 || member.spreadTime + configNumber(rows, 'store_brokerage_binding_time', 30) * 86400 >= now)) return false;
+
+  // The caller holds the same relationship lock as UserFinanceService before
+  // locking this account. Lock each ancestor as well for the other SQL writers.
+  const seen = new Set<number>([uid]);
+  let cursor = parent;
+  while (cursor > 0) {
+    if (seen.has(cursor) || seen.size > 100) return false;
+    seen.add(cursor);
+    const ancestors: { spread_uid: number }[] = await tx.execute<{ spread_uid: number }>(sql`
+      SELECT spread_uid FROM ONLY public."user" WHERE uid=${cursor} FOR UPDATE`);
+    if (!ancestors.length) break;
+    cursor = ancestors[0].spread_uid;
+  }
+  return true;
+}
+
+/** Called inside the transaction which creates this user or its first official binding.
  * Admission already verified the ticket, including its generation and third_id.
  * The immutable event and delivery receipt retain that decision after renewal. */
-export async function applyNewSeckillSubscriberReferral(
+export async function applySeckillSubscriberReferral(
   tx: DbClient, env: Env, receipt: SeckillSubscribeReceipt, credentials: Pick<OfficialAccountCredentials, 'appId' | 'stamp'>,
-  openid: string, newUid: number, now: number,
+  openid: string, uid: number, now: number, existing?: ExistingSubscriber,
 ): Promise<void> {
   if (!env.SECKILL_QR_CALLBACK_SITE_ORIGIN || env.SECKILL_QR_CALLBACK_SITE_ORIGIN !== env.PUBLIC_H5_ORIGIN ||
-      !Number.isSafeInteger(newUid) || newUid <= 0 || !openid || credentials.appId !== receipt.appId) throw unavailable();
+      !Number.isSafeInteger(uid) || uid <= 0 || !openid || credentials.appId !== receipt.appId) throw unavailable();
   const current = await readOfficialAccountCredentialsInTx(tx, env);
   if (current.appId !== credentials.appId || current.stamp !== credentials.stamp) throw unavailable();
 
@@ -40,16 +79,15 @@ export async function applyNewSeckillSubscriberReferral(
     FOR SHARE OF o,e`).catch(() => { throw unavailable(); });
   const parent = rows.length === 1 ? seckillQrScene('event', 'subscribe', rows[0].scene) : null;
   if (parent === null) throw unavailable();
-  if (parent === 0 || parent === newUid) return;
+  if (parent === 0 || parent === uid) return;
 
-  // This branch creates the registration relationship, history and friend only.
-  // Existing accounts and their original referrer use separate PHP rules.
+  if (existing && !(await existingReferralAllowed(tx, existing, uid, parent, now))) return;
   const result = await tx.execute<{ eligible: boolean; bound: boolean; counted: boolean; recorded: boolean; linked: boolean }>(sql`
     WITH promoter AS MATERIALIZED (
       SELECT uid FROM ONLY public."user" WHERE uid=${parent} AND is_del=0 AND delete_time IS NULL FOR UPDATE
     ), bound AS (
       UPDATE ONLY public."user" u SET spread_uid=p.uid, spread_time=${now} FROM promoter p
-      WHERE u.uid=${newUid} AND u.spread_uid=0 AND u.is_del=0 AND u.delete_time IS NULL RETURNING u.uid,u.spread_uid
+      WHERE u.uid=${uid} AND u.spread_uid=${existing?.spreadUid ?? 0} AND u.is_del=0 AND u.delete_time IS NULL RETURNING u.uid,u.spread_uid
     ), counted AS (
       UPDATE ONLY public."user" p SET spread_count=p.spread_count+1 FROM bound b WHERE p.uid=b.spread_uid RETURNING p.uid
     ), recorded AS (
