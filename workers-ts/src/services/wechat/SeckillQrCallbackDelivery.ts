@@ -72,7 +72,7 @@ export async function processSeckillQrScanDelivery(container: Container, env: En
   }
   if (news.appId !== bound.event.appId || news.recipient !== bound.event.fromUser ||
       news.eventType !== bound.event.eventType || news.eventTime !== bound.event.eventTime) throw storageError();
-  const submit = await prepareSeckillQrNewsSend(container, env, news);
+  const submit = await prepareSeckillQrNewsSend(container, env, { ...news, expiresAt: bound.expiresAt });
   const attempt = crypto.randomUUID();
   const reserved = await withTx(container, tx => tx.execute(sql`
     UPDATE ONLY public.seckill_qr_scan_delivery_v1 d SET state='sending',attempt=${attempt}::uuid

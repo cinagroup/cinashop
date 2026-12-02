@@ -69,9 +69,12 @@ async function sendOnce(fetcher: typeof fetch, endpoint: URL, body: string): Pro
 /** Prepare a transport attempt for an already verified callback. Preparation
  * can fetch a credential-scoped token but never sends customer-service news.
  * The ledger must reserve its attempt before invoking the returned function. */
-export async function prepareSeckillQrNewsSend(container: Container, env: Env, news: SeckillQrCallbackNews,
+export async function prepareSeckillQrNewsSend(container: Container, env: Env,
+  news: SeckillQrCallbackNews & { readonly expiresAt: number },
   fetcher: typeof fetch = fetch): Promise<() => Promise<SeckillQrNewsSendResult>> {
   const origin = integralPublicH5Origin(env.PUBLIC_H5_ORIGIN);
+  const { expiresAt } = news;
+  if (!Number.isSafeInteger(expiresAt) || expiresAt < news.eventTime) return invalid();
   const { appId, body } = captureNews(news, origin);
   let token: string, credentialStamp: string;
   try {
@@ -91,6 +94,8 @@ export async function prepareSeckillQrNewsSend(container: Container, env: Env, n
         return { outcome: 'not_submitted' };
       }
     } catch { return { outcome: 'not_submitted' }; }
+    // The reservation and credential read can both wait past the ticket deadline.
+    if (Math.floor(Date.now() / 1000) > expiresAt) return { outcome: 'not_submitted' };
     return sendOnce(fetcher, endpoint, body);
   };
   let attempt: Promise<SeckillQrNewsSendResult> | undefined;

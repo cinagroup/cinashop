@@ -24,7 +24,7 @@ function fixture() {
   const env = { APP_KEY: 'fixture-key', PUBLIC_H5_ORIGIN: origin } as Env;
   const article = { title: '限时秒杀', description: '产品说明', url: origin + '/pages/activity/goods_details/index?type=1&id=21&spid=8&time=09:00&status=1',
     image: origin + '/static/test.png' };
-  const news: SeckillQrCallbackNews = { appId: 'article-app', recipient: 'test-scanner', ticketIssuedAt: 125, eventType: 'scan', eventTime: 135, article };
+  const news: SeckillQrCallbackNews & { expiresAt: number } = { expiresAt: Math.floor(Date.now() / 1000) + 60, appId: 'article-app', recipient: 'test-scanner', ticketIssuedAt: 125, eventType: 'scan', eventTime: 135, article };
   const fetcher = vi.fn<typeof fetch>(async (_url, init) => init?.method === 'GET'
     ? Response.json({ access_token: 'fixture-token', expires_in: 7200 }) : Response.json({ errcode: 0, errmsg: 'ok' }));
   const prepare = () => prepareSeckillQrNewsSend(container, env, news, fetcher);
@@ -74,6 +74,24 @@ describe('seckill staffSend customer-service news transport', () => {
     const payload = JSON.parse(String(init!.body));
     expect(payload.news.articles[0].picurl).toBe(''); expect(payload.touser).toBe('test-scanner');
   });
+
+  it.each([[0, 'accepted'], [1, 'not_submitted']] as const)(
+    'checks inclusive expiry immediately after the final credential read (%i seconds past expiry)', async (offset, outcome) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const expiresAt = 1_800_000_000;
+      vi.setSystemTime((expiresAt - 1) * 1000);
+      const f = fixture();
+      f.news.expiresAt = expiresAt;
+      cache.set(await f.key(), 'stamp-token');
+      const send = await f.prepare();
+      f.selectRows.mockImplementationOnce(async () => {
+        vi.setSystemTime((expiresAt + offset) * 1000);
+        return f.rows;
+      });
+      expect(await send()).toEqual({ outcome });
+      expect(f.fetcher).toHaveBeenCalledTimes(offset === 0 ? 1 : 0);
+    },
+  );
 
   it.each(['appid', 'secret', 'stamp', 'origin', 'db'] as const)('does not submit after preflight authority %s changes', async cause => {
     const f = fixture(); cache.set(await f.key(), 'stamp-token');
