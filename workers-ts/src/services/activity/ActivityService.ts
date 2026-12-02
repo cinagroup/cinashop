@@ -55,6 +55,7 @@ import { readActivityDetailDesign,renderActivityDetailDesign } from '@/services/
 import { themeDeadlines } from '@/services/content/ThemeReadService';
 import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
 import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
+import { seckillDetailStock } from './SeckillDetailStock';
 
 function normalizeListPage(pageValue: unknown, limitValue: unknown): { page: number; limit: number } {
   const parsedPage = Number(pageValue);
@@ -360,17 +361,14 @@ export class ActivityService {
             .limit(1)
         )[0] ?? null
       : null;
-    // 库存进度
-    const percent = item.quotaShow > 0
-      ? Math.round(((item.quotaShow - item.quota) / item.quotaShow) * 100)
-      : 0;
+    const displayStock = seckillDetailStock(item.quota, item.quotaShow);
     const schedule = await readSeckillScheduleSlots(this.container.db, item, activity);
     const design = await readActivityDetailDesign(this.container.db,item,1,uid);
     const [buy_num,userCollect] = await Promise.all([
       readSeckillDefaultBoughtQuantity(this.container.db,{uid,activityId:item.id}),
       readSeckillDefaultCollection(this.container.db,{uid,baseProductId:product.id}),
     ]);
-    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design,buy_num,userCollect};
+    return {item:{...safeActivityRow(item),activity,...displayStock,schedule:seckillScheduleView(schedule,now)},design,buy_num,userCollect};
   }
 
   // ─── 拼团 ─────────────────────────────────────────────────

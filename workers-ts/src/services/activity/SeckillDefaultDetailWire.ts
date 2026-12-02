@@ -13,9 +13,8 @@ export function requireSeckillBoughtQuantityText(value: unknown): string {
   return value;
 }
 
-/** Completed projection supplied by the detail assembler. Only buy_num has a
- * special transport representation; every other field needs its own source and
- * PHP-value projection before it reaches this boundary. */
+/** The assembler supplies buy_num as exact int64 text and the display
+ * percentage as a number, which can round to negative zero. */
 export interface SeckillDefaultDetailWireData {
   buy_num: string;
   storeInfo: unknown;
@@ -38,6 +37,25 @@ const remainingKeys = [
   'share_qrcode', 'product_poster_title',
 ] as const satisfies readonly Exclude<keyof SeckillDefaultDetailWireData, 'buy_num'>[];
 
+/** Ordinary JSON.stringify discards the sign of a rounded negative zero.
+ * Preserve it exclusively on the display record's own numeric percent field. */
+function stringifyDisplayRecord(value: unknown): string {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return JSON.stringify(value);
+  const percent = Object.getOwnPropertyDescriptor(value, 'percent');
+  if (!percent?.enumerable || !Object.is(percent.value, -0) || 'toJSON' in value) return JSON.stringify(value);
+  const fields: string[] = [];
+  for (const [key, item] of Object.entries(value)) {
+    if (key === 'percent') fields.push('"percent":-0');
+    else {
+      // Serializing each sibling with its real key preserves normal toJSON
+      // arguments, escaping and omission of undefined object properties.
+      const member = JSON.stringify({ [key]: item }).slice(1, -1);
+      if (member) fields.push(member);
+    }
+  }
+  return `{${fields.join(',')}}`;
+}
+
 /** Build the normal, uncompressed success envelope in PHP's insertion order.
  * No numeric conversion, dynamic raw field name, sentinel substitution or
  * global BigInt serializer is used. All other values use JSON.stringify; this
@@ -48,7 +66,7 @@ export function serializeSeckillDefaultDetailSuccess(data: SeckillDefaultDetailW
   const quantity = requireSeckillBoughtQuantityText(data.buy_num);
   const fields = remainingKeys.map(key => {
     if (!Object.hasOwn(data, key)) throw new Error(`Missing seckill detail field: ${key}`);
-    const encoded = JSON.stringify(data[key]);
+    const encoded = key === 'storeInfo' ? stringifyDisplayRecord(data.storeInfo) : JSON.stringify(data[key]);
     if (encoded === undefined) throw new Error(`Unserializable seckill detail field: ${key}`);
     return `${JSON.stringify(key)}:${encoded}`;
   });
@@ -70,7 +88,7 @@ export function jsonSeckillCurrentDetailSuccess<T extends { buy_num: string }>(c
   // Top-level toJSON could substitute the object and introduce another key.
   // The ordinary service projection is an object literal without that method.
   if (Object.hasOwn(remaining, 'toJSON')) throw new Error('Invalid seckill detail projection');
-  const encoded = JSON.stringify(Object.assign(Object.create(null), remaining));
+  const encoded = stringifyDisplayRecord(Object.assign(Object.create(null), remaining));
   if (!encoded.startsWith('{') || !encoded.endsWith('}')) throw new Error('Invalid seckill detail projection');
   const otherFields = encoded.slice(1, -1);
   const body = `{"status":200,"msg":"ok","data":{"buy_num":${quantity}${otherFields ? `,${otherFields}` : ''}}}`;

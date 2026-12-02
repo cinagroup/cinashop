@@ -40,7 +40,7 @@ function fixture(options: { uid?: number; user?: { status: number; isMoneyLevel:
   const queries: { sql: string; params: unknown[] }[] = [];
   const product = options.product === undefined ? { isShow: 1, isDel: 0, isVerify: 1, isVipProduct: 0, isPresaleProduct: 0 } : options.product;
   const row = { id: 20, productId: 70, activityId: 0, status: 1, isShow: 1, isDel: 0,
-    quota: 9, quotaShow: 10, title: '秒杀商品', cost: 'PRIVATE_COST', customForm: 'PRIVATE_FORM' };
+    stock: 123, quota: 9, quotaShow: 10, title: '秒杀商品', cost: 'PRIVATE_COST', customForm: 'PRIVATE_FORM' };
   const findForAuth = vi.fn(async () => options.user === undefined ? { status: 1, isMoneyLevel: 0 } : options.user);
   const getById = vi.fn(async () => row);
   const db = drizzle(async (sql, params) => {
@@ -80,6 +80,27 @@ describe('default seckill detail base-product visibility', () => {
     expect(q!.params.slice(0, 6)).toEqual([70, 1, 0, 1, 0, 0]);
     expect(f.queries.find(query => /from "store_order"/i.test(query.sql))!.params).toEqual([0, 1, 20, 0, -1, 1, 0, 0]);
     expect(f.queries.find(query => /from "user_relation"/i.test(query.sql))!.params).toEqual([0, 70, 'collect', 'product', 1]);
+  });
+
+  it.each([
+    [2, 3, 2, 33.3], [0, 0, 0, 100], [-1, 9, 0, 100],
+    [399, 400, 399, 0.2], [397, 400, 397, 0.8], [401, 400, 401, -0.2], [403, 400, 403, -0.8],
+    [1997, 2000, 1997, 0.1], [1999, 2000, 1999, 0.1], [1, -3, 1, 133.3],
+    [10001, 10000, 10001, -0], [2147483647, 1, 2147483647, -214748364600],
+  ])('renders quota %i and quota_show %i as detail stock %i and percent %s', async (quota, quotaShow, stock, percent) => {
+    const f = fixture();
+    Object.assign(f.row, { quota, quotaShow });
+    const response = await f.request('?quota=500&stock=500&percent=500');
+    const body = await response.json<{ data: { stock: number; percent: number } }>();
+    expect(body.data.stock).toBe(stock);
+    expect(body.data.percent).toBe(percent);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+  });
+
+  it.each([[1, 0], [1.1, 10], [1, 2147483648]])('rejects invalid display input %s/%s', async (quota, quotaShow) => {
+    const f = fixture();
+    Object.assign(f.row, { quota, quotaShow });
+    expect(await (await f.request()).json()).toMatchObject({ status: 400, data: null });
   });
 
   it.each([

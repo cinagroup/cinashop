@@ -13,6 +13,7 @@ import { publicProductPictures, renderProductPictures } from './ProductAssetPoli
 import { readSeckillDefaultAttributeSources, projectSeckillDefaultAttributeSources } from './SeckillDefaultAttributes';
 import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
 import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
+import { seckillDetailStock } from './SeckillDetailStock';
 import { readSeckillDefaultDisplaySchedule } from './SeckillDefaultDisplaySchedule';
 import { readSeckillDefaultDeliveryType, type SeckillDeliveryConfigObservation } from './SeckillDefaultDeliveryType';
 import { readSeckillDefaultRecommendedReplies, renderSeckillDefaultRecommendedReplies, type SeckillRecommendedReplyConfig } from './SeckillDefaultRecommendedReplies';
@@ -62,15 +63,6 @@ function timeIds(raw: string | null): number[] | Record<string, number> {
     entries.push([String(index), Number(value)]);
   });
   return entries.every(([index], i) => index === String(i)) ? entries.map(([, id]) => id) : Object.fromEntries(entries);
-}
-
-function displayStock(quota: number, quotaShow: number) {
-  if (![quota, quotaShow].every(Number.isSafeInteger)) throw new ValidateException('秒杀展示库存无效');
-  if (quota <= 0) return { stock: 0, percent: 100 };
-  if (quotaShow <= 0) throw new ValidateException('秒杀展示库存分母无效');
-  // Same expression and single decimal for ordinary valid values. Exact PHP
-  // floating tie/wire behavior remains an acceptance item, not a purchase gate.
-  return { stock: quota, percent: Number(((quotaShow - quota) / quotaShow * 100).toFixed(1)) };
 }
 
 /** PHP associative array values are JSON lists only when the insertion-order
@@ -190,7 +182,7 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     weight: activity.weight, volume: activity.volume, freight: activity.freight, is_support_refund: activity.isSupportRefund,
     is_hot: activity.isHot, temp_id: activity.tempId, is_show: activity.isShow, is_del: activity.isDel,
     sort: activity.sort, add_time: legacyAddTime(activity.addTime),
-    ...displayStock(activity.quota, activity.quotaShow),
+    ...seckillDetailStock(activity.quota, activity.quotaShow),
     activity: parent ? { id: parent.id, start_day: parent.startDay, end_day: parent.endDay, time_id: parentTimeIds } : [],
     time_id: timeIds(activity.timeId), brand_name: brandRows[0]?.name ?? '', total: base.sales + base.ficti,
     ...displaySchedule,

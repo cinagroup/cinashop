@@ -32,6 +32,16 @@ describe('PHP seckill detail buy_num wire boundary', () => {
       schedule: { state: 'future' }, reply: [] });
     expect(JSON.parse(text).data).not.toHaveProperty('optional');
   });
+  it('retains signed zero only in storeInfo.percent and preserves ordinary sibling JSON encoding', () => {
+    const value = detail('1');
+    const storeInfo = { title: '"percent":0', percent: -0, hidden: undefined,
+      other: -0, nested: { percent: -0 }, checker: { toJSON: (key: string) => key } };
+    const text = serializeSeckillDefaultDetailSuccess({ ...value, storeInfo });
+    expect(JSON.parse(text).data.storeInfo).toEqual({ title: '"percent":0', percent: -0, other: 0,
+      nested: { percent: 0 }, checker: 'checker' });
+    expect(Object.keys(JSON.parse(text).data.storeInfo)).toEqual(['title', 'percent', 'other', 'nested', 'checker']);
+  });
+
   it.each(['0', '2147483648', '9007199254740993', '-19', '-9223372036854775808', '9223372036854775807'])(
     'writes %s as an exact, unquoted JSON number in an actual response', async quantity => {
       const app = new Hono();
