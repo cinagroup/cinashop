@@ -133,6 +133,8 @@ const mutants: Mutant[] = [
   ['member-code real QR data','mobileConsumer','qr.addData(code.value)','qr.addData("000000")','memberCode'],
   ['member-code strict actual actor','mobileConsumer','row.actor_uid!==scope.owner.uid','false','memberCode'],
   ['member-code real expiry','mobileConsumer','row.expires_at<=now','false','memberCode'],
+  ['member-code provider value', 'profile', 'readPaymentCode(snapshot.value)', '"123456"', 'memberCode'],
+  ['member-code actor recheck after Redis', 'profile', 'await this.requirePaymentCodeActor(uid);\n    if (expiresAt', 'if (expiresAt', 'memberCode'],
   ['member-code actual server source','profileController','service(c).paymentCodeSnapshot(uid(c))','fakeCode(uid(c))','memberCode'],
   ['account hide clears private state','mobileConsumer','onHide(()=>{visible=false;clear();})','onHide(()=>{visible=false;})','userLifecycle'],
   ['logout actual server revoke','mobileConsumer',"scope.request('/logout','GET',{},true)","fakeLogout('/logout','GET',{},true)",'userLifecycle'],
@@ -164,7 +166,7 @@ describe('complete personal-centre connected source gates',()=>{
       expect(source).toContain('useCustomerWork(');
       if(name==='cashier'){
         expect(source).toContain('useCustomerWorkCashier(manager');
-        expect(source).toContain('data.capabilities.cashier_second_card !== true');
+        expect(source).toMatch(/!context\s*\|\|\s*context\.data\.capabilities\.cashier_second_card\s*!==\s*true/u);
       }else{
         expect(source).toContain('useCustomerCashierRead(manager)');
         expect(source).toContain('await reader.read(');
