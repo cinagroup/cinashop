@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { URL as NodeURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { drizzle } from 'drizzle-orm/pg-proxy';
@@ -239,7 +240,7 @@ describe('durable seckill visit candidate', () => {
     expect(t.columns.map(c=>c.name)).toEqual(['event_id','uid','activity_id','base_product_id','created_at','state','processed_at','result']);
     expect(t.checks.map(c=>c.name)).toEqual(['sve_v1_key_ck','sve_v1_identity_ck','sve_v1_state_ck']);
     expect(t.indexes.map(i=>i.config.name)).toEqual(['sve_v1_pending_idx']);
-    const ddl=readFileSync(new URL('../src/migrations/maintenance/0204_seckill_visit_event.sql',import.meta.url),'utf8');
+    const ddl=readFileSync(new NodeURL('../src/migrations/maintenance/0204_seckill_visit_event.sql',import.meta.url),'utf8');
     expect(createHash('sha256').update(ddl).digest('hex')).toBe('35b7c204178f1c2027f7062fe7e5f15c7232bfdd9403df2d791c30372b8a88a5');
     expect(ddl).toContain('CREATE TABLE public.seckill_visit_event_v1');
     expect(ddl).toContain('REVOKE ALL ON TABLE public.seckill_visit_event_v1 FROM PUBLIC');
