@@ -39,6 +39,8 @@ vi.mock('../src/services/activity/ProductAssetPolicy', async (load) => {
 });
 
 function fixture(options: { parentId?: number; parentTimeIds?: string; slots?: [number, string, string][]; brokenSlotDb?: boolean;
+  activityDimensions?: [number, number, string, string, number][]; baseDimensions?: [number, number, string, string, number][];
+  combinations?: string[];
   uid?: number; user?: { status: number; isMoneyLevel: number } | null;
   catalog?: { type: number; relationId: number; sales: number; ficti: number; brandName: string | null };
   product?: { isShow: number; isDel: number; isVerify: number; isVipProduct: number; isPresaleProduct: number } | null } = {}) {
@@ -50,6 +52,9 @@ function fixture(options: { parentId?: number; parentTimeIds?: string; slots?: [
   const getById = vi.fn(async () => row);
   const db = drizzle(async (sql, params) => {
     queries.push({ sql, params });
+    if (/from "store_product_attr"/i.test(sql)) return { rows: params[1] === 1
+      ? options.activityDimensions ?? [] : options.baseDimensions ?? [] };
+    if (/from "store_product_attr_value"/i.test(sql)) return { rows: (options.combinations ?? []).map(suk => [suk]) };
     if (/from "store_activity"/i.test(sql)) {
       if (options.parentTimeIds === undefined) return { rows: [] };
       const parent: Record<string, unknown> = { id: options.parentId, type: 1, status: 1, name: '直播秒杀',
@@ -110,6 +115,49 @@ describe('default seckill detail base-product visibility', () => {
     expect(f.queries.find(query => /from "user_relation"/i.test(query.sql))!.params).toEqual([0, 70, 'collect', 'product', 1]);
   });
 
+  it('returns the activity dimensions intersected by position with its SKU names', async () => {
+    const f = fixture({ activityDimensions: [[3, 20, '颜色', '红,蓝,红', 1], [4, 20, '码', ' M,S', 1]],
+      baseDimensions: [[8, 70, '秘密基础维度', '隐藏项', 0]], combinations: ['红,L', '绿,L', '红,L'] });
+    const body = await (await f.request('?product_id=999&productAttr=forged')).json();
+    expect(body).toMatchObject({ status: 200, data: { productAttr: [
+      { id: 3, product_id: 20, type: 1, attr_name: '颜色', attr_values: ['红','红'],
+        attr_value: [{ attr: '红', check: false }, { attr: '红', check: false }] },
+      { id: 4, product_id: 20, type: 1, attr_name: '码', attr_values: [' M','S'],
+        attr_value: [{ attr: ' M', check: false }, { attr: 'S', check: false }] },
+    ] } });
+    const attrs = f.queries.filter(q => /from "store_product_attr"/i.test(q.sql));
+    const skus = f.queries.filter(q => /from "store_product_attr_value"/i.test(q.sql));
+    expect(attrs.map(q => q.params)).toEqual([[20, 1, 501]]);
+    expect(attrs[0].sql).toMatch(/left\("attr_values",20001\)/i);
+    expect(skus.map(q => q.params)).toEqual([[20, 1, 501]]);
+    expect(skus[0].sql).toMatch(/^select "suk" from "store_product_attr_value"/);
+    expect(skus[0].sql).not.toMatch(/retired/);
+  });
+
+  it('falls back to base dimensions and retains empty entries when the activity has no SKU names', async () => {
+    const f = fixture({ baseDimensions: [[8, 70, '颜色', ' ,红,', 0]] });
+    expect(await (await f.request()).json()).toMatchObject({ status: 200, data: { productAttr: [
+      { id: 8, product_id: 70, type: 0, attr_name: '颜色', attr_values: [' ', '红', ''],
+        attr_value: [{ attr: ' ', check: false }, { attr: '红', check: false }, { attr: '', check: false }] },
+    ] } });
+    expect(f.queries.filter(q => /from "store_product_attr"/i.test(q.sql)).map(q => q.params))
+      .toEqual([[20, 1, 501], [70, 0, 501]]);
+    expect(f.queries.filter(q => /from "store_product_attr_value"/i.test(q.sql)).map(q => q.params))
+      .toEqual([[20, 1, 501]]);
+    const empty = fixture();
+    expect(await (await empty.request()).json()).toMatchObject({ status: 200, data: { productAttr: [] } });
+    expect(empty.queries.some(q => /from "store_product_attr_value"/i.test(q.sql))).toBe(false);
+  });
+
+  it('rejects truncated or inconsistent dimension data before serializing a successful detail', async () => {
+    const f = fixture({ activityDimensions: [[1, 20, '颜色', '红', 1], [2, 20, '码', 'S', 1]], combinations: ['红'] });
+    expect(await (await f.request()).json()).toMatchObject({ status: 400, msg: '秒杀规格缺少属性维度', data: null });
+    const large = fixture({ baseDimensions: [[1, 70, '大', 'a'.repeat(20_001), 0]] });
+    expect(await (await large.request()).json()).toMatchObject({ status: 400, msg: '商品属性或规格超过读取上限', data: null });
+    const overflow = fixture({ activityDimensions: [[1, 20, '颜色', '红', 1]], combinations: Array(501).fill('红') });
+    expect(await (await overflow.request()).json()).toMatchObject({ status: 400, msg: '商品属性或规格超过读取上限', data: null });
+  });
+
   it('uses the authenticated visitor and the exact signed sum of base counts even without a visible brand', async () => {
     const f = fixture({ uid: 11, catalog: { type: 2, relationId: 8, sales: 2147483647, ficti: 2147483647, brandName: null } });
     Object.assign(f.row, { type: 2, relationId: 8, sales: 3 });
@@ -144,7 +192,7 @@ describe('default seckill detail base-product visibility', () => {
     const f = fixture({ catalog: { type: 2, relationId: 8, sales: 4, ficti: -9, brandName: '不可见' } });
     const response = await f.request('?type=2&relationId=8');
     expect(await response.json()).toMatchObject({ status: 400, data: null });
-    expect(f.queries.some(q => /from "(?:store_order|user_relation)"/i.test(q.sql))).toBe(false);
+    expect(f.queries.some(q => /from "(?:store_order|user_relation|store_product_attr|store_product_attr_value)"/i.test(q.sql))).toBe(false);
   });
 
   it.each([
@@ -178,7 +226,7 @@ describe('default seckill detail base-product visibility', () => {
     const f = fixture({ product }), response = await f.request('?uid=11&vip=1');
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     expect(await response.json()).toEqual({ status: 400, msg: '秒杀商品不存在或不可见', data: null });
-    expect(f.queries.some(query => /from "(?:store_order|user_relation)"/i.test(query.sql))).toBe(false);
+    expect(f.queries.some(query => /from "(?:store_order|user_relation|store_product_attr|store_product_attr_value)"/i.test(query.sql))).toBe(false);
   });
 
   it.each([{ isVipProduct: 1, isPresaleProduct: 0 }, { isVipProduct: 0, isPresaleProduct: 1 }])(

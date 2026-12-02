@@ -57,6 +57,7 @@ import { themeDeadlines } from '@/services/content/ThemeReadService';
 import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
 import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
 import { readSeckillDefaultProduct, readSeckillDefaultLabelRows, seckillCatalogReferences, seckillDisplayLabel } from './SeckillDefaultProduct';
+import { readSeckillDefaultProductAttr } from './SeckillDefaultAttributes';
 import { seckillDetailStock } from './SeckillDetailStock';
 
 function normalizeListPage(pageValue: unknown, limitValue: unknown): { page: number; limit: number } {
@@ -372,18 +373,19 @@ export class ActivityService {
     const schedule = await readSeckillScheduleSlots(this.container.db, item, activity);
     const design = await readActivityDetailDesign(this.container.db,item,1,uid);
     const labelIds = seckillCatalogReferences(item.storeLabelId);
-    const [buy_num, userCollect, rows, display] = await Promise.all([
+    const [buy_num, userCollect, rows, display, productAttr] = await Promise.all([
       readSeckillDefaultBoughtQuantity(this.container.db, { uid, activityId: item.id }),
       readSeckillDefaultCollection(this.container.db, { uid, baseProductId: product.id }),
       readSeckillDefaultLabelRows(this.container.db, labelIds.ids, product),
       readSeckillFlatDefaultDisplay(this.container.db, item.activityId, activity, item.status, displayTimeId, now),
+      readSeckillDefaultProductAttr(this.container.db, item.id, product.id),
     ]);
     const icons = await publicProductPictures(this.container.db, rows.map(row => ({
       type: row.ownerType, relationId: row.ownerId, image: row.icon,
     })));
     const labels = rows.map((row, i) => seckillDisplayLabel(row, icons[i]));
     return { item: { ...safeActivityRow(item), ...display, ...displayStock, brand_name: product.brandName,
-      total: product.total, userLike: 0, uid, store_label_id: labelIds.display,
+      total: product.total, userLike: 0, uid, productAttr, store_label_id: labelIds.display,
       schedule: seckillScheduleView(schedule, now) }, design, buy_num, userCollect, labels };
   }
 

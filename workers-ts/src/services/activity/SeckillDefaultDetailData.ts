@@ -9,7 +9,7 @@ import { readProductDetailDesignSnapshot, publicProductDetailDesign } from '@/se
 import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
 import { integralDetailSpecs } from './IntegralProductDetailData';
 import { publicProductPictures, renderProductPictures } from './ProductAssetPolicy';
-import { readSeckillDefaultAttributeSources, projectSeckillDefaultAttributeSources } from './SeckillDefaultAttributes';
+import { readSeckillDefaultAttributeSources, projectSeckillDefaultAttributeSources, seckillPublicDimension } from './SeckillDefaultAttributes';
 import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
 import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
 import { seckillDetailStock } from './SeckillDetailStock';
@@ -115,8 +115,7 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
   let cursor = 0;
   const store_label = labelRows.map(row => seckillDisplayLabel(row, media[cursor++]));
   const ensure = ensureRows.map(({ id, name, desc }) => ({ id, name, desc, image: media[cursor++] }));
-  const productAttr = dimensions.map(({ source, attrValues, attrValue }) => ({ id: source.id, product_id: source.productId,
-    attr_name: source.attrName, attr_values: attrValues, type: source.type, attr_value: attrValue }));
+  const productAttr = dimensions.map(seckillPublicDimension);
   // No accounting, settlement, barcodes, redemption/codes, retirement audit
   // data or opaque raw DB row crosses even this candidate display boundary.
   const productValueEntries = valueEntries.map(({ suk, source, productStock, productPrice }) => [suk, {

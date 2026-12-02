@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
-const { projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
-  projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
+const { projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
+  projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
 } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(import.meta.dirname, '../..');
@@ -46,6 +46,11 @@ describe('exact default seckill personal data historical layer', () => {
   it('binds the stock and product-read changes to the previous complete ActivityService image', () => {
     const row = images[0];
     const current = readFileSync(resolve(root, row.file), 'utf8');
+    const beforeAttributes = projectSeckillAttributePredecessor(row.file, current);
+    expect([Buffer.byteLength(beforeAttributes), sha(beforeAttributes), blob(beforeAttributes)]).toEqual(
+      [47481, 'a808952b8595ca14d0c2821efe39109a0315a15c619a846a1e43b8ba9a7ce437', '310e2ac816bc6cc9e1a9319eca2f9a31285ca155'],
+    );
+    expect(() => projectSeckillAttributePredecessor(row.file, beforeAttributes)).toThrow(/current source differs/);
     const beforeSchedule = projectSeckillDisplaySchedulePredecessor(row.file, current);
     expect([Buffer.byteLength(beforeSchedule), sha(beforeSchedule), blob(beforeSchedule)]).toEqual(
       [47204, '524d5a410287fb6978a6c55e47548fbfb069429836c982588746ba33a68d552a', 'e66803c3126d2c7788528dc392f27ba0427aafc2'],

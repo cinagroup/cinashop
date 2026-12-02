@@ -10,7 +10,7 @@
 
 ## PHP 返回值与来源
 
-原 PHP `StoreSeckillServices::seckillDetail` 返回下列 13 个顶层字段。Worker 默认视图当前保持原有安全扁平展示投影，并新增真实 `buy_num` 和 `userCollect`；尚未组装完整旧 envelope。
+原 PHP `StoreSeckillServices::seckillDetail` 返回下列 13 个顶层字段。Worker 默认视图当前保持原有安全扁平展示投影，并已接入真实 `buy_num`、`userCollect` 和 `productAttr`；尚未组装完整旧 envelope。
 
 | 字段 | 原始来源与要求 |
 | --- | --- |
@@ -97,6 +97,8 @@ PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，�
 `SeckillDefaultBoughtQuantity` 已在现有默认详情同一只读 RR 事务内接线：按原 type=1、可信 UID（包含 0）、活动、父单及支付/删除条件执行 `COALESCE(SUM(total_num),0)::text`，返回规范 int64 十进制文本。它没有使用新人商品的 type=7 或 `::int`，也不夹取负数。`SeckillDefaultDetailWire` 在正常、未压缩 JSON success 信封中按验证后的十进制词元直接输出 JSON 数字；即使大于 JavaScript safe integer 也不经过 Number、不加引号。`SeckillDefaultCollection` 同一快照按可信 UID、原商品 ID、type=collect/category=product 查真实关系，包括 UID 0；不使用请求 UID，不读取其它用户资料。PHP 原执行环境整数位宽/溢出、缓存、压缩信封及实际数据库权限仍待验收。
 
 `SeckillDefaultAttributes` 已提供调用方快照内的完整属性/规格来源读取，预算采用 limit+1 并在溢出时拒绝截断结果。属性维度保留数据库返回次序，规格值按 ID 排序；不增加退休过滤。独立内部投影执行活动维度空时回退基础维度、活动规格不回退、同 suk 覆盖和基础库存/价格关联；空项/空白和非空交集保留。活动分量缺少某维度或基础 suk 重复会拒绝，原 PHP 对这些坏数据的错误处理与最终 wire 尚未证明等价。读取包含成本/佣金等原业务列，不是允许公开这些列的决定；会员配置、缩略图及 PHP 数字键/缓存行为仍需真实接线。
+
+公开默认详情已接入上述 `productAttr`。同一快照内先取活动维度，缺失时才取原商品维度。维度非空时只查询活动 SKU 名称，并按维度位置与允许选项求交，保留原选项顺序、空项和重复项。完整候选和公开视图共用投影。每次读取最多 500 行，单行选项文本最多 20,000 个 UTF-16 码元，所选维度合计最多 100,000 个，溢出时拒绝返回截断结果。旧缓存中的历史值、完整 `productValue` 的会员价和缩略图仍待验收。
 
 已新增内部 `SeckillDefaultDetailData`/render 组合，接入真实数量、收藏、原商品元数据、父活动四列、展示库存/时段、条件标签/保障、属性与规格读源及现有受限媒体、DIY/评价设计读取。在已有快照句柄中读源，输出内部精确数量文本，不公开成本、佣金、结算及退役审计字段。它仍未被完整默认 HTTP envelope 接线；当前扁平默认接口已返回实际购买数、收藏、已认证 UID（匿名 0）、旧 userLike 取值 0、活动库存与进度。它和嵌套投影共用原商品/品牌读源；在同一只读快照校验活动与商品归属，取可见品牌名、原商品 sales + ficti、活动引用的可展示标签。标签按 sort 倒序、id 正序排列，图标按归属核验后签名。SKU 视图仍按其原合同处理。两个读组件不创建事务或确认身份，最终 assembler 必须在已建立的可信 UID、活动/基础商品可见性及同一物理只读 RR 快照内使用。
 
