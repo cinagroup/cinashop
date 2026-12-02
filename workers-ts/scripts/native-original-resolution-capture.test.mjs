@@ -153,3 +153,16 @@ test('missing original redirect map fails closed on tiny input', t => {
   } };
   assert.throws(() => captureOriginalResolution({ ts: withoutMap, configPath, limits }), /pinned source redirect API missing/);
 });
+
+test('trusted observer sees the same complete tiny Program and cannot change input options', t => {
+  const f = fixture(t); let observed = [];
+  const report = captureOriginalResolution({ ts, configPath: f.configPath, limits, observeProgram(program) {
+    observed = program.getSourceFiles().map(source => source.fileName);
+    assert.equal(program.getRootFileNames().length, 2);
+  } });
+  assert.deepEqual([...observed].sort(), report.files.map(file => file.path).sort());
+  assert.throws(() => captureOriginalResolution({ ts, configPath: f.configPath, limits,
+    observeProgram(program) { program.getCompilerOptions().strict = false; } }), /observer changed input identity/);
+  assert.throws(() => captureOriginalResolution({ ts, configPath: f.configPath, limits,
+    observeProgram(program) { program.getRootFileNames().push('/foreign/root.ts'); } }), /observer changed input identity/);
+});

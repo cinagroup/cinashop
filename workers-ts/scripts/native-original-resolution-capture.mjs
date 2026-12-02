@@ -78,7 +78,7 @@ function configText(bytes) {
   if (bytes.length >= 3 && bytes[0] === 239 && bytes[1] === 187 && bytes[2] === 191) return bytes.toString('utf8', 3);
   return bytes.toString('utf8');
 }
-function installedCompiler() {
+export function loadPinnedOriginalCompiler() {
   const main = realpathSync(require.resolve('typescript'));
   const pkgPath = realpathSync(require.resolve('typescript/package.json'));
   const mainBytes = readFileSync(main), pkgBytes = readFileSync(pkgPath);
@@ -166,8 +166,9 @@ function captureSourceRedirects(program, sources, observed) {
 /** Diagnostic capture of the ORIGINAL config. It does not change options, emit,
  * or replace the required typecheck. The caller must use an independently
  * bounded process and must not call this on an untrusted project. */
-export function captureOriginalResolution({ ts, configPath, limits, compilerIdentity }) {
+export function captureOriginalResolution({ ts, configPath, limits, compilerIdentity, observeProgram }) {
   const cap = budgets(limits);
+  if (observeProgram !== undefined && typeof observeProgram !== 'function') fail('invalid program observer');
   configPath = absolute(configPath, 'configPath');
   if (!ts || ts.version !== '5.9.3' || typeof ts.createProgram !== 'function' || !ts.sys) fail('TypeScript 5.9.3 API required');
   const configErrors = [], configReads = new Map(); let configBytes = 0;
@@ -223,6 +224,20 @@ export function captureOriginalResolution({ ts, configPath, limits, compilerIden
   if (!isDeepStrictEqual(options, snapshotOriginalOptions(program.getCompilerOptions(), configPath))) fail('program compiler options differ');
   for (const name of ['forEachResolvedModule', 'forEachResolvedTypeReferenceDirective', 'getAutomaticTypeDirectiveResolutions'])
     if (typeof program[name] !== 'function') fail(`required pinned internal API missing: ${name}`);
+  // A trusted diagnostic caller may inspect this very same complete Program.
+  // The normal resolution CLI never supplies an observer. Recheck options and
+  // exact SourceFile objects afterwards; provenance below covers the observed
+  // Program rather than a second separately constructed graph.
+  if (observeProgram) {
+    const before = [...program.getSourceFiles()];
+    const rootsBefore = [...program.getRootFileNames()];
+    observeProgram(program);
+    const after = program.getSourceFiles();
+    if (before.length !== after.length || before.some((source, index) => source !== after[index])
+        || !isDeepStrictEqual(rootsBefore, program.getRootFileNames())
+        || !isDeepStrictEqual(options, snapshotOriginalOptions(program.getCompilerOptions(), configPath)))
+      fail('program observer changed input identity');
+  }
   const edges = []; let undefinedModes = 0;
   function add(kind, result, request, mode, filePath) {
     if (typeof request !== 'string' || !request) fail('missing resolution request');
@@ -279,7 +294,7 @@ export function captureOriginalResolution({ ts, configPath, limits, compilerIden
   const result = { schema: 'original-resolution-capture/v2', compiler: compilerIdentity ?? null, configPath, configSources,
     roots, rootsSha256: sha(Buffer.from(JSON.stringify(roots))), options, explicitTypes: [...parsed.options.types],
     files, edges, ambient, sourceRedirects, undefinedModeCount: undefinedModes,
-    limitations: ['Diagnostic observation only; no typecheck diagnostics were evaluated.',
+    limitations: ['Resolution capture does not itself evaluate diagnostics; trusted observer results are reported separately.',
       'Config AST is represented by exact config/extends identities, not serialized AST.',
       'Resolution wrapper lookup locations and diagnostics are not captured; resolved identities and unresolved states are.',
       'SourceFile redirect object identities and redirectTargetsMap are observed only in this original TS5 program; native redirects are not inferred.',
@@ -313,7 +328,7 @@ function main() {
   const output = absolute(args[3], 'output'), temp = realpathSync(process.env.RUNNER_TEMP);
   const parent = realpathSync(dirname(output));
   assertIsolatedOriginalOutput(repoRoot, temp, parent);
-  const { ts, identity } = installedCompiler();
+  const { ts, identity } = loadPinnedOriginalCompiler();
   const report = captureOriginalResolution({ ts, configPath, compilerIdentity: identity, limits: HARD });
   const bytes = Buffer.from(JSON.stringify(report) + '\n');
   if (bytes.length > HARD.maxOutputBytes) fail('output exceeds budget');

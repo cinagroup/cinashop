@@ -216,6 +216,89 @@ async function captureOriginalApiObservations(configs, output, ts5, require) {
   return observations;
 }
 
+/** Admit framing and unchanged inputs for one PARTIAL diagnostic observation.
+ * No combination of pilot counts or clean diagnostics can accept a full check. */
+export function verifyOriginalPilotReport(bytes, summary, baseline, expectedOutput) {
+  const reject = message => fail(`original pilot ${message}`);
+  if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > 67108864
+      || summary?.schema !== 'original-typecheck-pilot-summary/v1' || summary.output !== expectedOutput
+      || summary.bytes !== bytes.length || summary.sha256 !== sha(bytes)) reject('report bytes differ');
+  let report;
+  try { report = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)); }
+  catch { reject('report is not exact UTF8 JSON'); }
+  if (report?.schema !== 'original-typecheck-pilot/v1' || report.fullConfigurationCheckComplete !== false
+      || report.equivalenceAccepted !== false || summary.fullConfigurationCheckComplete !== false
+      || summary.equivalenceAccepted !== false || !isDeepStrictEqual(report.input, baseline)
+      || !isDeepStrictEqual(report.selection, { index: 0, total: 16 })) reject('original inputs or partial status differ');
+  const early = report.early, part = report.partition, byPath = new Map(baseline.files.map(file => [file.path, file.sourcePath]));
+  if (early?.schema !== 'ts5-diagnostic-early/v1' || early.declarationEnabled !== false
+      || typeof early.semanticRequired !== 'boolean' || !Array.isArray(early.diagnostics)
+      || early.diagnostics.length > 10000 || !Array.isArray(early.files) || early.files.length !== baseline.files.length
+      || new Set(early.files.map(file => file?.fileName)).size !== early.files.length
+      || early.files.some(file => !file || !byPath.has(file.fileName) || byPath.get(file.fileName) !== file.path)) reject('early source inventory differs');
+  let selectedCount = 0, selectedDiagnostics = 0;
+  if (early.semanticRequired) {
+    if (part?.schema !== 'ts5-diagnostic-partition/v1' || part.phase !== 'semantic' || part.index !== 0 || part.total !== 16
+        || part.complete !== true || !isDeepStrictEqual(part.files, early.files)
+        || !Array.isArray(part.diagnostics) || part.diagnostics.length > 10000) reject('partition differs');
+    const selected = [];
+    for (let index = 0; index < early.files.length; index += 16) selected.push(index);
+    if (!isDeepStrictEqual(part.selected, selected)) reject('partition selection differs');
+    selectedCount = selected.length; selectedDiagnostics = part.diagnostics.length;
+  } else if (part !== null || !early.diagnostics.length) reject('short-circuited partition differs');
+  const counts = { sourceCount: baseline.files.length, rootCount: baseline.roots.length, index: 0, total: 16,
+    earlyDiagnostics: early.diagnostics.length, semanticRequired: early.semanticRequired, selectedCount, selectedDiagnostics };
+  if (Object.entries(counts).some(([key, value]) => summary[key] !== value)) reject('summary differs');
+  return { observationComplete: true, ...counts, inputMatchesBaseline: true,
+    fullConfigurationCheckComplete: false, equivalenceAccepted: false };
+}
+
+export async function captureOriginalPilot(output, originalApi) {
+  const script = resolve(ownDir, 'original-typecheck-pilot.mjs');
+  const reportPath = resolve(output, 'unit.original-pilot.json');
+  const baselineEntry = originalApi.find(item => item.name === 'unit');
+  if (!baselineEntry?.assessment.complete) {
+    const observation = { schema: 'original-typecheck-pilot-observation/v1', capture: null,
+      scriptSha256: sha(readFileSync(script)), assessment: { observationComplete: false,
+        fullConfigurationCheckComplete: false, equivalenceAccepted: false, error: 'original API baseline incomplete; pilot not started' } };
+    writeFileSync(resolve(output, 'original-pilot-result.json'), `${JSON.stringify(observation, null, 2)}\n`, { flag: 'wx' });
+    return observation;
+  }
+  const disk = statfsSync(output);
+  if (disk.bavail * disk.bsize < 67108864 + 268435456) fail('insufficient disk budget for original pilot');
+  // Same 8 GiB ceiling as the unchanged typecheck:unit command, one bounded
+  // child only. The existing original and native checks are still required.
+  const capture = await captureResolutionProcess({ command: process.execPath,
+    args: ['--max-old-space-size=8192', script, '--output', reportPath], cwd: workerDir, env: process.env,
+    stdoutPath: resolve(output, 'unit.original-pilot.stdout.log'), stderrPath: resolve(output, 'unit.original-pilot.stderr.log'),
+    timeoutMs: 120000, maxOutputBytes: 1048576 });
+  let assessment;
+  try {
+    if (!capture.complete || capture.stderr.bytes !== 0) fail('original pilot process incomplete or stderr not empty');
+    const readBounded = path => {
+      const stat = lstatSync(path);
+      if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 67108864) fail('original pilot file missing or excessive');
+      const bytes = readFileSync(path);
+      if (bytes.length !== stat.size) fail('original pilot file changed');
+      return bytes;
+    };
+    const baselineBytes = readBounded(baselineEntry.assessment.report.path);
+    if (baselineBytes.length !== baselineEntry.assessment.report.bytes || sha(baselineBytes) !== baselineEntry.assessment.report.sha256)
+      fail('original API baseline changed');
+    const baseline = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(baselineBytes));
+    const stdout = readBounded(capture.stdout.path);
+    if (stdout.length !== capture.stdout.bytes || sha(stdout) !== capture.stdout.sha256) fail('original pilot stdout changed');
+    const summary = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(stdout));
+    const bytes = readBounded(reportPath);
+    assessment = { ...verifyOriginalPilotReport(bytes, summary, baseline, reportPath),
+      report: { path: reportPath, bytes: bytes.length, sha256: sha(bytes) } };
+  } catch (error) { assessment = { observationComplete: false, fullConfigurationCheckComplete: false,
+    equivalenceAccepted: false, error: error instanceof Error ? error.message : 'original pilot observation failed' }; }
+  const observation = { schema: 'original-typecheck-pilot-observation/v1', capture, scriptSha256: sha(readFileSync(script)), assessment };
+  writeFileSync(resolve(output, 'original-pilot-result.json'), `${JSON.stringify(observation, null, 2)}\n`, { flag: 'wx' });
+  return observation;
+}
+
 async function main() {
   if (process.env.GITHUB_ACTIONS !== 'true' || process.platform !== 'linux' || process.arch !== 'x64'
       || !process.env.RUNNER_TEMP || !process.env.GITHUB_WORKSPACE) fail('CI Linux x64 runner required');
@@ -325,6 +408,9 @@ async function main() {
   // weakening the existing trace result. Original full typechecks stay required.
   const originalApi = await captureOriginalApiObservations(configs, output, ts5, require);
   if (originalApi.some(item => !item.assessment.complete)) process.exitCode = 1;
+  const pilot = await captureOriginalPilot(output, originalApi);
+  if (!pilot.assessment.observationComplete || pilot.assessment.earlyDiagnostics > 0
+      || pilot.assessment.selectedDiagnostics > 0) process.exitCode = 1;
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { prepareCandidateConfigs, verifyOriginalApiReport } from './native-typecheck-candidate.mjs';
 import { createHash } from 'node:crypto';
 import './native-original-resolution-capture.test.mjs';
+import './original-typecheck-partition.test.mjs';
+import './original-typecheck-pilot.test.mjs';
 import { captureOriginalResolution, snapshotOriginalOptions } from './native-original-resolution-capture.mjs';
 import { captureResolutionProcess } from './native-resolution-process.mjs';
 import './native-resolution-compare.test.mjs';
