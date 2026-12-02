@@ -7,6 +7,7 @@
 import {createHash} from 'node:crypto';
 import {execFileSync as diskExecFileSync} from 'node:child_process';
 import {readUniCiHistoricalWorkflow as diskReadFileSync} from './uniCiWorkflowSourceBinding';
+import {isAdminAuthorInput,projectAdminAuthorInput,projectMigrationMergeInput} from './providerHistoricalInputs';
 import {relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(import.meta.dirname,'../../..');
@@ -40,8 +41,13 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
  return ((file:Parameters<typeof diskReadFileSync>[0],options?:Parameters<typeof diskReadFileSync>[1])=>{
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
-  const name=relative(root,path).replace(/\\/g,'/');if(!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
-  const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);const original=projectMigrationMergeSource(name,text,parent);const previous=accepted?projectAcceptedCheckpointSource(name,original):original;
+  const name=relative(root,path).replace(/\\/g,'/');
+  const adminAuthor=accepted&&isAdminAuthorInput(name);
+  if(!adminAuthor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
+  const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);
+  const input=adminAuthor?projectAdminAuthorInput(name,text):projectMigrationMergeInput(name,text);
+  const original=projectMigrationMergeSource(name,input,parent);
+  const previous=accepted?projectAcceptedCheckpointSource(name,original):original;
   return typeof value==='string'?previous:Buffer.from(previous,'utf8');
  }) as typeof diskReadFileSync;
 }

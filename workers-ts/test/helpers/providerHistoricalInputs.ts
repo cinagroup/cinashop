@@ -33,7 +33,10 @@ if (declaration.schema !== 'declaration-types-source-binding/v1' || declaration.
 const mergeRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/migration-merge-historical-inputs-20261202.json'));
 if (sha(mergeRaw) !== '9e566e8bf04aebada08f6b664578e9b90e5b2ea67474d3c4d72b2b142118ab24') throw Error('Migration merge historical input proof differs');
 const mergeInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(mergeRaw));
-const membershipInputs = [...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring];
+const adminRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/admin-product-author-historical-inputs-20261202.json'));
+if (sha(adminRaw) !== 'b492c3b80fab1368ec6f494e095d8ac50e847797ad3cdc2a3b8020234068f37c') throw Error('Admin product author historical input proof differs');
+const adminInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(adminRaw));
+const membershipInputs = [...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
   return bytes.length === image.bytes && sha(bytes) === image.sha256
@@ -85,5 +88,13 @@ export function projectMembershipInput(file: string, source: string): string {
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
   const row = mergeInputs.sources.find(item => item.file === file);
+  return row ? reverse(row, source) : source;
+}
+
+/** Restore the product sources read by the accepted October Admin author proofs. */
+export const isAdminAuthorInput = (file: string) => adminInputs.sources.some(row => row.file === file);
+
+export function projectAdminAuthorInput(file: string, source: string): string {
+  const row = adminInputs.sources.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }
