@@ -23,7 +23,7 @@ const identity = (source: string): Image => ({
   gitBlobSha1: createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0`).update(source).digest('hex'),
 });
 const proofBytes = readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-hono-env-source-binding-20261202.json'));
-const proof = JSON.parse(proofBytes.toString('utf8')) as {
+const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(proofBytes)) as {
   version: 1; predecessorCommit: string;
   sources: { file: string; current: Image; predecessor: Image }[];
   newSource: { file: string } & Image;
