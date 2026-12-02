@@ -2,6 +2,7 @@ import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { projectMembershipAuditReaderPredecessor } from './membershipAuditReaderSourceBinding';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
 interface Row {
@@ -48,6 +49,7 @@ function reverse(row: Row, source: string): string {
 
 /** Input to the December 1 historical reader proof. */
 export function projectProviderReaderWiring(file: string, source: string): string {
+  source = projectMembershipAuditReaderPredecessor(file, source);
   if (file === membershipReader.file) return reverse(membershipReader, source);
   return file === proof.readerWiring.file ? reverse(proof.readerWiring, source) : source;
 }

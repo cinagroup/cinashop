@@ -1,0 +1,71 @@
+import { Hono } from 'hono';
+import { describe, expect, it, vi } from 'vitest';
+import type { AppVariables, Env } from '../src/env';
+import type { Container } from '../src/lib/di';
+import { adminapiRoutes } from '../src/routes/adminapi';
+import { v1Routes } from '../src/routes/v1';
+import { AdminPermissionService, requiredAdminPermission } from '../src/services/admin/AdminPermissionService';
+import { createToken, md5 } from '../src/utils/jwt';
+import { REGISTERED_PAGE_ROUTES } from '../../view/uniapp-ts/src/config/navigation';
+import { buildAdminFrontendApiAuditReport } from '../scripts/admin-frontend-api-audit';
+import { membershipLiveAuditProof, projectRoutesToMembership, verifyMembershipImage } from './helpers/membershipAuditReaderSourceBinding';
+
+describe('purchased-label Admin route mounts', () => {
+  const env = { APP_KEY: 'fixture-admin-alias-token-secret' } as Env;
+  const password = 'fixture-hash';
+  const account = { id: 5, adminType: 1, status: 1, isDel: 0, pwd: password, level: 1, roles: '2' };
+  function fixture(adminType: number) {
+    const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+    app.use('*', async (c, next) => {
+      c.set('container', { systemAdminDao: { get: async () => ({ ...account, adminType }) } } as unknown as Container);
+      await next();
+    });
+    app.onError((error, c) => c.json({ error: error.name, message: error.message }, 403));
+    app.route('/adminapi', adminapiRoutes);
+    app.route('/api', v1Routes);
+    return app;
+  }
+  it.each(['/adminapi', '/api/admin'])('protects list and replay at %s with the platform account and original permissions', async prefix => {
+    const list = prefix + '/order/product-label-tasks', replay = list + '/abc/replay';
+    expect(requiredAdminPermission('GET', list)).toBe('outbox.view');
+    expect(requiredAdminPermission('POST', replay)).toBe('outbox.manage');
+    const token = (await createToken(5, 'admin', md5(password), env.APP_KEY)).token;
+    const headers = { 'Authori-zation': 'Bearer ' + token };
+    for (const [path, method] of [[list, 'GET'], [replay, 'POST']]) {
+      expect(await (await fixture(1).request(path, { method }, env)).json()).toMatchObject({ error: 'AuthException', message: '请登录' });
+      const scoped = await fixture(2).request(path, { method, headers }, env);
+      expect(await scoped.json()).toMatchObject({ error: 'AuthException', message: '账号不存在或已禁用' });
+    }
+    const permissions = vi.spyOn(AdminPermissionService.prototype, 'resolveAdminPermissionKeys').mockResolvedValue(new Set(['outbox.view']));
+    try {
+      const response = await fixture(1).request(replay, { method: 'POST', headers }, env);
+      expect(await response.json()).toMatchObject({ error: 'AuthException', message: '暂时没有权限访问' });
+    } finally { permissions.mockRestore(); }
+  });
+
+  it('checks both purchased-label calls and every live Admin AST byte before reporting historical coverage', () => {
+    const report = buildAdminFrontendApiAuditReport();
+    const validate = () => verifyMembershipImage(Buffer.from(JSON.stringify(report, null, 2) + '\n'), membershipLiveAuditProof.report.current);
+    validate();
+    expect(report.counts).toMatchObject({ pathVariants: 867, registered: 867, executable: 867, unregistered: 0, unresolved: 0 });
+    const calls = report.calls.filter(row => row.source === 'view/admin-ts/src/api/purchasedProductLabelTasks.ts');
+    expect(calls.map(row => [row.method, row.matchedRoute, row.matchedHandler])).toEqual([
+      ['GET', '/order/product-label-tasks', 'AdminOrderOutbox.orderPurchasedLabelList'],
+      ['POST', '/order/product-label-tasks/:id/replay', 'AdminOrderOutbox.orderPurchasedLabelReplay'],
+    ]);
+    report.calls.splice(report.calls.indexOf(calls[0]!), 1);
+    expect(validate).toThrow('complete current source differs');
+  });
+
+  it('validates the entire live navigation set, including review and invoice routes', () => {
+    const dated = projectRoutesToMembership(REGISTERED_PAGE_ROUTES);
+    expect(REGISTERED_PAGE_ROUTES.size).toBe(158);
+    for (const added of membershipLiveAuditProof.routes.additions) {
+      expect(REGISTERED_PAGE_ROUTES.has(added)).toBe(true);
+      const missing = new Set(REGISTERED_PAGE_ROUTES);
+      missing.delete(added);
+      expect(() => projectRoutesToMembership(missing)).toThrow('complete current registered routes differ');
+    }
+    expect(() => projectRoutesToMembership(dated)).toThrow('complete current registered routes differ');
+  });
+});

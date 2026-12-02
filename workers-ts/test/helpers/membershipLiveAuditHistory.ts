@@ -1,0 +1,89 @@
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { buildAdminFrontendApiAuditReport } from '../../scripts/admin-frontend-api-audit';
+import {
+  MEMBERSHIP_SOURCE_CONTINUITY_FILE, MEMBERSHIP_SOURCE_CONTINUITY_SHA,
+  membershipContractSourceContinuity as datedProof,
+} from './membershipContractSourceContinuity';
+import { decodeMembershipAuditBytes, membershipLiveAuditProof as proof, reverseMembershipAuditInput, verifyMembershipImage } from './membershipAuditReaderSourceBinding';
+
+const root = resolve(import.meta.dirname, '../../..');
+const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
+type Report = ReturnType<typeof buildAdminFrontendApiAuditReport>;
+type History = { live: Report; dated: Report; historical: Report };
+let cached: History | undefined;
+
+function stageInputs(stage: string) {
+  const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
+  const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
+  const expected = new Set([...dated.keys(), ...changes.keys()]);
+  const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
+  function collect(dir: string): void {
+    for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) throw Error('Membership live audit input symlink');
+      const path = dir + '/' + entry.name;
+      if (entry.isDirectory()) collect(path);
+      else if (/\.(ts|vue)$/i.test(entry.name)) names.push(path);
+    }
+  }
+  collect('view/admin-ts/src/api'); collect('view/admin-ts/src/pages');
+  if (JSON.stringify(names.sort()) !== JSON.stringify([...expected].sort())) throw Error('Membership live audit input inventory differs');
+  for (const file of names) {
+    if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
+    let content: Buffer = readFileSync(resolve(root, file));
+    const old = dated.get(file), change = changes.get(file);
+    if (change) {
+      verifyMembershipImage(content, change.current);
+      if (!old && !change.dated) continue;
+      if (!change.dated) throw Error('Membership audit source origin differs');
+      content = reverseMembershipAuditInput(content, change, change.dated);
+    }
+    if (!old || content.length !== old.bytes || sha(content) !== old.sha256) throw Error('Membership dated audit source differs');
+    const target = resolve(stage, file);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  }
+}
+
+/** Run the immutable builder and report projector against all 329 verified
+ * original inputs. No Git history or network is needed in a shallow checkout. */
+export function buildMembershipAuditHistory(): History {
+  if (cached) return structuredClone(cached);
+  const live = buildAdminFrontendApiAuditReport();
+  verifyMembershipImage(Buffer.from(JSON.stringify(live, null, 2) + '\n'), proof.report.current);
+  if (live.unregistered.length || live.unresolved.length || live.counts.registered !== live.counts.pathVariants) {
+    throw Error('Membership live Admin call has no registered backend');
+  }
+  const stage = mkdtempSync(join(tmpdir(), 'cinashop-membership-report-'));
+  try {
+    stageInputs(stage);
+    for (const [file, expected] of [[proof.membershipReader.file, proof.membershipReader.sha256],
+      [MEMBERSHIP_SOURCE_CONTINUITY_FILE, MEMBERSHIP_SOURCE_CONTINUITY_SHA]] as const) {
+      const content = readFileSync(resolve(root, file));
+      if (sha(content) !== expected) throw Error('Membership report reader or proof differs');
+      mkdirSync(dirname(resolve(stage, file)), { recursive: true });
+      writeFileSync(resolve(stage, file), content);
+    }
+    const worker = join(stage, 'workers-ts'), liveWorker = join(root, 'workers-ts');
+    symlinkSync(join(liveWorker, 'node_modules'), join(worker, 'node_modules'), 'dir');
+    writeFileSync(join(worker, 'package.json'), '{"type":"module"}\n');
+    const runner = join(worker, 'test/helpers/membershipAuditReplay.ts');
+    copyFileSync(resolve(import.meta.dirname, 'membershipAuditReplay.ts'), runner);
+    execFileSync(process.execPath, [join(liveWorker, 'node_modules/tsx/dist/cli.mjs'), runner],
+      { cwd: worker, timeout: 60_000, maxBuffer: 1024 * 1024 });
+    const dated = readFileSync(join(worker, 'dated.json')), historical = readFileSync(join(worker, 'historical.json'));
+    verifyMembershipImage(dated, proof.report.dated);
+    verifyMembershipImage(dated, datedProof.report.current);
+    verifyMembershipImage(historical, datedProof.report.historical);
+    cached = { live, dated: JSON.parse(decodeMembershipAuditBytes(dated)), historical: JSON.parse(decodeMembershipAuditBytes(historical)) };
+    return structuredClone(cached);
+  } finally { rmSync(stage, { recursive: true, force: true }); }
+}
+
+export function projectDatedMembershipAuditReport(candidate: Report): Report {
+  verifyMembershipImage(Buffer.from(JSON.stringify(candidate, null, 2) + '\n'), datedProof.report.current);
+  return buildMembershipAuditHistory().historical;
+}

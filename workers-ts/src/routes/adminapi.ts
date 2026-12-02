@@ -1604,6 +1604,9 @@ adminapiRoutes.post("/marketing/coupon-issues", adminAuth, AdminCouponIssue.crea
 adminapiRoutes.post("/marketing/coupon-issues/:id/status", adminAuth, AdminCouponIssue.status);
 adminapiRoutes.delete("/marketing/coupon-issues/:id", adminAuth, AdminCouponIssue.remove);
 
+adminapiRoutes.get("/order/product-label-tasks", adminAuth, AdminOrderOutbox.orderPurchasedLabelList);
+adminapiRoutes.post("/order/product-label-tasks/:id/replay", adminAuth, AdminOrderOutbox.orderPurchasedLabelReplay);
+
 // ─── 未实现端点兜底 (必须最后注册, 否则吞掉后续路由) ─────────
 adminapiRoutes.all("/*", (c) =>
   c.json({ status: 501, msg: `接口 ${c.req.path} 尚未迁移到 Workers`, data: null }),
