@@ -12,7 +12,7 @@ const proofPath = resolve(root, 'workers-ts/test/fixtures/bargain-detail-source-
 const hash = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
 const raw = readFileSync(proofPath);
 if (hash(raw) !== 'f60a2af004a0f2a33b80f43eb0f483d061eb4a6f746a1689f92dbba0f6a1f4e4') throw Error('Bargain detail proof bytes differ');
-const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)) as Proof;
+const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(raw)) as Proof;
 if (proof.version !== 1 || proof.base_commit !== 'fbabf56ac3af969154406e73d5cfe4eb9f3ef5ea' || proof.sources.length !== 2
   || JSON.stringify(proof.sources.map(row => row.file)) !== JSON.stringify([
     'workers-ts/src/controllers/api/v1/UserActivityController.ts',

@@ -1,0 +1,27 @@
+# Cashier payment-code migration contract
+
+This source review corrects the assumption that a six-digit code must identify a user globally. The readable PHP balance-consumption method already has an order and uses that order's buyer UID to load the code. A complete TS consumer remains unimplemented.
+
+## Confirmed source behavior
+
+- PHP `UserServices::getRandCode` requests a 600-second cached value under `user_rand_code<uid>`. The current TS `UserProfileService` uses a cryptographic six-digit generator and UID-scoped Redis SET NX with the same requested TTL, validates the live user and rereads the code/TTL.
+- PHP `CashierOrderServices::paySuccess` loads an existing order, rejects paid/deleted orders, and requires a buyer UID for balance payment. Its `is_cashier_yue_pay_verify` branch requires the submitted `userCode` and compares it to that buyer's cached value before calling `YuePayServices::yueOrderPay`.
+- That PHP method performs separate GET and DELETE calls, deleting before the user/code checks and before settlement. Its loose comparison, actual configuration value, runtime cache semantics and failure behavior are not established as a reliable atomic protocol.
+- The PHP member UI uses different platform branches: non-WeChat H5/App use the random code, while MP/WeChat H5 request an `activityCodeApi(90, 0)` image. This review does not establish that image's decoded payload as the same six-digit contract.
+- Current TS delivery/writeoff reads use the persistent `user.barCode` to find scoped orders. Assisted cashier generates a third-party payment QR for an existing order. Neither path is a consumer of `user_rand_code<uid>`.
+
+## Existing TS components and missing composition
+
+`applyStoreOrderBalancePayment` locks the order and performs guarded buyer-balance debit, accounting, paid transition and outbox work in its transaction. Its buyer-order input does not grant staff authority or bind a payment-code claim and cashier operation receipt.
+
+The ordinary customer-work cashier has explicit current actor, order/buyer/amount binding and a durable cash-operation receipt. Its typed outcome and catalog permissions describe cash/zero payments. A balance consumer requires corresponding operation evidence and permission changes; changing a payment-type string does not supply them.
+
+A complete implementation must bind a registered authorized cashier action, the actual order buyer, current amount/order state, the configured verification policy, the exact issued code generation, and one durable operation identity. Code admission, guarded balance settlement and the operation receipt must remain safe under concurrent requests, retries, reissuance, database rollback, expired claims, lost acknowledgements and a process crash between Redis and SQL. Redis compare-and-delete alone does not establish this cross-system result.
+
+## Authority still missing
+
+The bounded review did not find a registered caller of PHP `CashierOrderServices::paySuccess`; it does not prove the method is unreachable. `CreateOrder::pay` is a separate WeChat/Alipay/cash path. The readonly `order/pay_cashier` query is not a six-digit consumer.
+
+The generic PHP customer middleware accepts several staff/customer/delivery cases and does not itself prove that a cashier may debit this order's buyer. One legacy pending-order DAO accepts a store ID without applying it in the observed WHERE clause; that omission is not a scope policy to port. Current TS customer-work access is an explicit global mobile-management grant, whose relationship to the intended legacy cashier action still needs confirmation.
+
+The registered legacy submit path, its effective actor/order scope, configuration source and cross-system recovery contract must be resolved before exposing a complete staff balance-payment action. No payment, provider call, database query or production acceptance was performed in this review.

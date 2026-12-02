@@ -8,8 +8,13 @@ const { tmpdir } = require("node:os");
 const { delimiter, join, resolve } = require("node:path");
 const test = require("node:test");
 const { evaluateAudit } = require("./d3-advisory-gate.cjs");
+const { projectTerserWsPredecessor } = require('./terser-ws-source-continuity.cjs');
 
 const baseline = JSON.parse(readFileSync(resolve(__dirname, "d3-advisory-gate.baseline.json"), "utf8"));
+const preTerserWsBaselineBytes = readFileSync(resolve(__dirname, 'd3-advisory-gate.pre-terser-ws-20261201.baseline.json'));
+assert.equal(createHash('sha256').update(preTerserWsBaselineBytes).digest('hex'), '3f9c818060156a52217a9ec917cab9f26ad0825c3146e88e38572966b52c002b');
+const preTerserWsBaseline = JSON.parse(preTerserWsBaselineBytes.toString('utf8'));
+require('./terser-ws-source-continuity.test.cjs');
 const preRangeBaselineBytes = readFileSync(resolve(__dirname, "d3-advisory-gate.pre-minimatch-range-20261105.baseline.json"));
 const preRangeBaseline = JSON.parse(preRangeBaselineBytes.toString("utf8"));
 const preSecurityBaselineBytes = readFileSync(resolve(__dirname, "d3-advisory-gate.pre-security-backports-20261028.baseline.json"));
@@ -721,10 +726,11 @@ test('evidence-only source inverse restores historical gate and rejects changed 
 });
 
 test('upstream minimatch range review preserves the full old62 image and admits only the exact14 removal and6 entry delta', () => {
+  const baseline = preTerserWsBaseline; // This test retains the complete reviewed November image.
   assert.equal(digest(rangeReviewBytes), '2f1aac03eb55e42d44302ff4f54324a73d14a77551b8a2101409d714b0e95890');
   assert.equal(digest(preRangeBaselineBytes), '7a58b8fc5e3fb43bb1c0806dd683fd43c522cbd4759a6fa46c418504500a398e');
   assert.equal(digest(preRangeBaselineBytes), rangeReview.originalBaseline.sha256);
-  assert.equal(digest(readFileSync(resolve(__dirname, 'd3-advisory-gate.baseline.json'))), rangeReview.currentBaselineSha256);
+  assert.equal(digest(preTerserWsBaselineBytes), rangeReview.currentBaselineSha256);
   const expected = structuredClone(preRangeBaseline);
   assert.deepEqual(Object.keys(rangeReview.removedActiveAdvisories), ['1244012']);
   assert.deepEqual(expected.advisories['1244012'], rangeReview.removedActiveAdvisories['1244012']);
@@ -743,12 +749,13 @@ test('upstream minimatch range review preserves the full old62 image and admits 
   assert.deepEqual(baseline, expected);
   assert.deepEqual(baseline.chains, preRangeBaseline.chains);
   assert.equal(digest(restoreReviewedGate(readFileSync(resolve(__dirname, 'd3-advisory-gate.cjs')), evidenceContinuityBytes)), rangeReview.gateImplementationSha256);
-  assert.equal(digest(readFileSync(resolve(__dirname, '../package.json'))), rangeReview.packageJsonSha256);
-  assert.equal(digest(readFileSync(resolve(__dirname, '../package-lock.json'))), rangeReview.packageLockRawSha256);
+  assert.equal(digest(projectTerserWsPredecessor('view/uniapp-ts/package.json', readFileSync(resolve(__dirname, '../package.json'), 'utf8'))), rangeReview.packageJsonSha256);
+  assert.equal(digest(projectTerserWsPredecessor('view/uniapp-ts/package-lock.json', readFileSync(resolve(__dirname, '../package-lock.json'), 'utf8'))), rangeReview.packageLockRawSha256);
   assert.equal(baseline.lockSemanticSha256, preRangeBaseline.lockSemanticSha256);
 });
 
 test('actual captured npm response passes the range-reviewed baseline and still fails its preserved predecessor', () => {
+  const baseline = preTerserWsBaseline; // The captured receipt predates the approved dependency patch.
   assert.equal(digest(rangeAuditBytes), rangeReview.rawNpmReceipt.sha256);
   assert.equal(rangeAuditBytes.length, rangeReview.rawNpmReceipt.bytes);
   const current = evaluateAudit(rangeAudit, baseline), historical = evaluateAudit(rangeAudit, preRangeBaseline);

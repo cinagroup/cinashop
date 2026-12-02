@@ -9,6 +9,9 @@ import {types} from 'node:util';
 import * as old from './rechargeNoticeSourceContinuity';
 import {isProviderTransportSource,projectProviderTransportPredecessor} from './providerTransportSourceContinuity';
 import {projectBargainDetailPredecessor} from './bargainDetailSourceBinding';
+import {projectPackageToMembership,projectWorkflowToPurchasedOperations} from './historicalWorkflowPackageBridge';
+import {projectUniPagesReviewInvoicePredecessor} from './uniPagesReviewInvoiceSourceBinding';
+import {projectApprovedDependencyPredecessor} from './approvedDependencySourceBinding';
 export * from './rechargeNoticeSourceContinuity';
 
 const root=resolve(import.meta.dirname,'../../..');
@@ -211,16 +214,19 @@ function read(file:NativePath,options:NativeOptions,view:View):ReturnType<typeof
  const transportType=isProviderTransportSource(name);
  const bargainDetail=name==='workers-ts/src/controllers/api/v1/UserActivityController.ts'
   ||name==='workers-ts/src/services/activity/ActivityService.ts';
- const selected=bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);
+ const uniPages=view==='membership'&&name==='view/uniapp-ts/src/pages.json';
+ const selected=uniPages||bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);
  if(!selected)return value;
  const encoding=typeof options==='string'?options:options?.encoding;
  if(encoding&&encoding!=='utf8'&&encoding!=='utf-8')throw Error('Refund historical reader requires exact UTF8 or bytes');
- const current=typeof value==='string'?value:decode(value);
- const physical=bargainDetail?projectBargainDetailPredecessor(name,current):current;
+ const current=projectApprovedDependencyPredecessor(name,typeof value==='string'?value:decode(value));
+ const physical=bargainDetail?projectBargainDetailPredecessor(name,current)
+  :name==='.github/workflows/workers-runtime-linux.yml'?projectWorkflowToPurchasedOperations(current)
+  :uniPages?projectUniPagesReviewInvoicePredecessor(current):current;
  const source=transportType?projectProviderTransportPredecessor(name,physical):physical;
  const previous=refundFiles.has(name)?projectRechargeRefundPredecessor(name,source):source;
  const output=view==='refund'?previous:view==='recharge'?old.projectRechargeNoticePredecessor(name,previous)
-  :old.projectMembershipHistoricalSource(name,previous);
+  :old.projectMembershipHistoricalSource(name,name==='workers-ts/package.json'?projectPackageToMembership(previous):previous);
  return typeof value==='string'?output:Buffer.from(output,'utf8');
 }
 export const readRechargeRefundPredecessorFile=((file:NativePath,options?:NativeOptions)=>read(file,options,'refund'))as typeof readNativeFileSync;
