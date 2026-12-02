@@ -7,7 +7,10 @@ import {relative,resolve} from 'node:path';
 import {fileURLToPath,URL} from 'node:url';
 import {types} from 'node:util';
 import * as old from './rechargeNoticeSourceContinuity';
-import {isProviderTransportSource,projectProviderTransportPredecessor} from './providerTransportSourceContinuity';
+import {isProviderTransportSource} from './providerTransportSourceContinuity';
+import {projectCurrentProviderTransportPredecessor} from './currentProviderTransportSourceContinuity';
+import {isCurrentProviderReaderSource,projectCurrentProviderReaderPredecessor} from './currentProviderReaderSourceBinding';
+import {isSeckillVisibilitySource,projectSeckillVisibilityPredecessor} from './seckillVisibilitySourceBinding';
 import {projectBargainDetailPredecessor} from './bargainDetailSourceBinding';
 import {projectPackageToMembership,projectWorkflowToPurchasedOperations} from './historicalWorkflowPackageBridge';
 import {projectUniPagesReviewInvoicePredecessor} from './uniPagesReviewInvoiceSourceBinding';
@@ -215,15 +218,17 @@ function read(file:NativePath,options:NativeOptions,view:View):ReturnType<typeof
  const bargainDetail=name==='workers-ts/src/controllers/api/v1/UserActivityController.ts'
   ||name==='workers-ts/src/services/activity/ActivityService.ts';
  const uniPages=view==='membership'&&name==='view/uniapp-ts/src/pages.json';
- const selected=uniPages||bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);
+ const successor=view==='membership'&&(isCurrentProviderReaderSource(name)||isSeckillVisibilitySource(name));
+ const selected=successor||uniPages||bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);
  if(!selected)return value;
  const encoding=typeof options==='string'?options:options?.encoding;
  if(encoding&&encoding!=='utf8'&&encoding!=='utf-8')throw Error('Refund historical reader requires exact UTF8 or bytes');
- const current=projectApprovedDependencyPredecessor(name,typeof value==='string'?value:decode(value));
+ const decoded=typeof value==='string'?value:decode(value);
+ const current=projectCurrentProviderReaderPredecessor(name,projectApprovedDependencyPredecessor(name,projectSeckillVisibilityPredecessor(name,decoded)));
  const physical=bargainDetail?projectBargainDetailPredecessor(name,current)
   :name==='.github/workflows/workers-runtime-linux.yml'?projectWorkflowToPurchasedOperations(current)
   :uniPages?projectUniPagesReviewInvoicePredecessor(current):current;
- const source=transportType?projectProviderTransportPredecessor(name,physical):physical;
+ const source=transportType?projectCurrentProviderTransportPredecessor(name,physical):physical;
  const previous=refundFiles.has(name)?projectRechargeRefundPredecessor(name,source):source;
  const output=view==='refund'?previous:view==='recharge'?old.projectRechargeNoticePredecessor(name,previous)
   :old.projectMembershipHistoricalSource(name,name==='workers-ts/package.json'?projectPackageToMembership(previous):previous);

@@ -80,7 +80,7 @@ export class SeckillSkuCatalogService {
       .leftJoin(storeActivity, eq(storeActivity.id, storeSeckill.activityId))
       .where(and(eq(storeSeckill.id, id), eq(storeSeckill.status, 1), eq(storeSeckill.isShow, 1),
         eq(storeSeckill.isDel, 0), eq(storeProduct.isShow, 1), eq(storeProduct.isDel, 0),
-        eq(storeProduct.isVerify, 1), ...(!current?.isMoneyLevel ? [eq(storeProduct.isVipProduct, 0)] : [])))
+        eq(storeProduct.isVerify, 1), eq(storeProduct.isVipProduct, 0), eq(storeProduct.isPresaleProduct, 0)))
       .limit(1);
     if (!entry) throw new NotFoundException("秒杀商品不存在或不可见");
     if (entry.onceNum <= 0 || entry.totalNum <= 0) throw new ValidateException("秒杀限购配置无效");

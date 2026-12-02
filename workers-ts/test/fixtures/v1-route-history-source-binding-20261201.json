@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "file": "workers-ts/src/routes/v1/index.ts",
+  "layers": [
+    {
+      "commit": "7f7832674bb6d6dd40399d92e473fbdead4a19f7",
+      "parent_commit": "9a60d183f86cc2d0217b09a3762286c0562b9973",
+      "current": {
+        "bytes": 200390,
+        "sha256": "06dbafcd2803cf66e38b71d360e56718f2f7a5081568c16f3e289ada976325bb"
+      },
+      "predecessor": {
+        "bytes": 200048,
+        "sha256": "53b5dffdde031457603a7e8cef9c6eb54fe2b0d9977a5a358575c8e73eec3e41"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "after": [
+            "import * as ProductCouponDirectory from '@/controllers/api/v1/ProductCouponDirectoryController';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 425,
+          "after": [
+            "v1Routes.get('/product/detail/:productId/coupons',authMiddleware({force:false}),ProductCouponDirectory.directory);\n",
+            "v1Routes.get('/product/detail/:productId/coupons/:couponId/receipt',authMiddleware({force:true}),ProductCouponDirectory.receipt);\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "commit": "9a60d183f86cc2d0217b09a3762286c0562b9973",
+      "parent_commit": "52de07804f4f75eb87b8932de035f7b1b17e651e",
+      "current": {
+        "bytes": 200048,
+        "sha256": "53b5dffdde031457603a7e8cef9c6eb54fe2b0d9977a5a358575c8e73eec3e41"
+      },
+      "predecessor": {
+        "bytes": 199152,
+        "sha256": "4b423740b6d8bde8a43c3f0b9df4ad35b7e13de61b8b43871e0a7b0ec72acca3"
+      },
+      "inverseEdits": [
+        {
+          "start": 78,
+          "after": [
+            "import * as PublicProductReviews from \"@/controllers/api/v1/PublicProductReviewController\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1201,
+          "after": [
+            "v1Routes.get(\"/product/reviews/:productId\", authMiddleware({ force: false }), PublicProductReviews.directory);\n",
+            "v1Routes.get(\"/product/review/:replyId\", authMiddleware({ force: true }), PublicProductReviews.state);\n",
+            "v1Routes.post(\"/product/review/:replyId/visit\", authMiddleware({ force: true }), PublicProductReviews.visit);\n",
+            "v1Routes.get(\"/product/review/:replyId/comments\", authMiddleware({ force: true }), PublicProductReviews.comments);\n",
+            "v1Routes.post(\"/product/review/:replyId/comment\", authMiddleware({ force: true }), PublicProductReviews.comment);\n",
+            "v1Routes.post(\"/product/review/:replyId/praise\", authMiddleware({ force: true }), PublicProductReviews.praise);\n",
+            "v1Routes.post(\"/product/review/:replyId/comments/:commentId/praise\", authMiddleware({ force: true }), PublicProductReviews.commentPraise);\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "commit": "52de07804f4f75eb87b8932de035f7b1b17e651e",
+      "parent_commit": "366dcafd0fd0dcd1f2e2f0692139514fe5e27f2f",
+      "current": {
+        "bytes": 199152,
+        "sha256": "4b423740b6d8bde8a43c3f0b9df4ad35b7e13de61b8b43871e0a7b0ec72acca3"
+      },
+      "predecessor": {
+        "bytes": 199012,
+        "sha256": "4df7cd371c8eadcacc79f611353314c55966f84c80777d2c52a6b0e4cdc07027"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "after": [
+            "import { buyerReviewOrder, buyerReviewSubmit, buyerReviewCommunityRetry } from '@/controllers/api/v1/BuyerReviewController';\n"
+          ],
+          "before": [
+            "import { buyerReviewOrder, buyerReviewSubmit } from '@/controllers/api/v1/BuyerReviewController';\n"
+          ]
+        },
+        {
+          "start": 864,
+          "after": [
+            "v1Routes.post(\"/order/reviews/:uni/community-sync\", authMiddleware({ force: true }), buyerReviewCommunityRetry);\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "commit": "366dcafd0fd0dcd1f2e2f0692139514fe5e27f2f",
+      "parent_commit": "56b34f6b4ac30c3a55408d0aa8b5cdd0e708eef1",
+      "current": {
+        "bytes": 199012,
+        "sha256": "4df7cd371c8eadcacc79f611353314c55966f84c80777d2c52a6b0e4cdc07027"
+      },
+      "predecessor": {
+        "bytes": 198788,
+        "sha256": "4e333e3353d74e82c39bb1666f4853d28a40419c0ec7999118a3f9dd7a963fb6"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "after": [
+            "import { buyerReviewOrder, buyerReviewSubmit } from '@/controllers/api/v1/BuyerReviewController';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 863,
+          "after": [
+            "v1Routes.get(\"/order/reviews/:uni\", authMiddleware({ force: true }), buyerReviewOrder);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1204,
+          "after": [
+            "v1Routes.post(\"/reply/submit\", authMiddleware({ force: true }), buyerReviewSubmit(ReplyController.submitReply));\n"
+          ],
+          "before": [
+            "v1Routes.post(\"/reply/submit\", authMiddleware({ force: true }), ReplyController.submitReply);\n"
+          ]
+        },
+        {
+          "start": 1209,
+          "after": [
+            "v1Routes.post(\"/order/comment\", authMiddleware({ force: true }), buyerReviewSubmit(ReplyController.submitReply));\n"
+          ],
+          "before": [
+            "v1Routes.post(\"/order/comment\", authMiddleware({ force: true }), ReplyController.submitReply);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "a30a9151dcefa39fcf7f7c398cd5c986acab81a7",
+      "parent_commit": "3b9d8210ccc423233685841824eec2a3ffcfcbe2",
+      "current": {
+        "bytes": 198788,
+        "sha256": "4e333e3353d74e82c39bb1666f4853d28a40419c0ec7999118a3f9dd7a963fb6"
+      },
+      "predecessor": {
+        "bytes": 198253,
+        "sha256": "a0f1d4df3fe441bf552369e836cc221617d8b3d7a2f5744bac95da17f1e0b591"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "after": [
+            "import { buyerInvoiceView, privateBuyerInvoiceResponse } from '@/controllers/api/v1/BuyerInvoiceController';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 872,
+          "after": [
+            "v1Routes.get(\"/order/invoice_list\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('records', OrderController.orderInvoiceList));\n",
+            "v1Routes.get(\"/order/invoice_detail/:uni\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('order', OrderController.orderInvoiceDetail));\n",
+            "v1Routes.post(\"/order/make_up_invoice\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('apply', OrderController.orderMakeUpInvoice));\n"
+          ],
+          "before": [
+            "v1Routes.get(\"/order/invoice_list\", authMiddleware({ force: true }), OrderController.orderInvoiceList);\n",
+            "v1Routes.get(\"/order/invoice_detail/:uni\", authMiddleware({ force: true }), OrderController.orderInvoiceDetail);\n",
+            "v1Routes.post(\"/order/make_up_invoice\", authMiddleware({ force: true }), OrderController.orderMakeUpInvoice);\n"
+          ]
+        },
+        {
+          "start": 1115,
+          "after": [
+            "v1Routes.get(\"/invoice\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('titles', UserFinanceController.invoiceList));\n",
+            "v1Routes.post(\"/invoice/save\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('save', UserFinanceController.invoiceSave));\n",
+            "v1Routes.delete(\"/invoice/del/:id\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('delete', UserFinanceController.invoiceDel));\n",
+            "v1Routes.post(\"/invoice/set_default/:id\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('default', UserFinanceController.invoiceSetDefault));\n",
+            "v1Routes.get(\"/invoice/get_default/:type\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), UserFinanceController.invoiceGetDefault);\n"
+          ],
+          "before": [
+            "v1Routes.get(\"/invoice\", authMiddleware({ force: true }), UserFinanceController.invoiceList);\n",
+            "v1Routes.post(\"/invoice/save\", authMiddleware({ force: true }), UserFinanceController.invoiceSave);\n",
+            "v1Routes.delete(\"/invoice/del/:id\", authMiddleware({ force: true }), UserFinanceController.invoiceDel);\n",
+            "v1Routes.post(\"/invoice/set_default/:id\", authMiddleware({ force: true }), UserFinanceController.invoiceSetDefault);\n",
+            "v1Routes.get(\"/invoice/get_default/:type\", authMiddleware({ force: true }), UserFinanceController.invoiceGetDefault);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "2cfb296cac7938747b3e50d1f9c65467bde16f23",
+      "parent_commit": "72bc71d90f767ff628c48c805678e14f6cbeebdb",
+      "current": {
+        "bytes": 198253,
+        "sha256": "a0f1d4df3fe441bf552369e836cc221617d8b3d7a2f5744bac95da17f1e0b591"
+      },
+      "predecessor": {
+        "bytes": 198233,
+        "sha256": "97883db471c041c0524e1927c0920fa8b881d73b210eebcd9e1de12394339608"
+      },
+      "inverseEdits": [
+        {
+          "start": 192,
+          "after": [
+            "  '/order/detail/*', '/delivery_order/detail/*', '/order/express/*']) {\n"
+          ],
+          "before": [
+            "  '/order/detail/*', '/delivery_order/detail/*']) {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "a7835e6287fcdffd47e3d8f9428290ce5e113b14",
+      "parent_commit": "f9cd89d498440fd092be661aff2ab9726cbe56c8",
+      "current": {
+        "bytes": 198233,
+        "sha256": "97883db471c041c0524e1927c0920fa8b881d73b210eebcd9e1de12394339608"
+      },
+      "predecessor": {
+        "bytes": 198184,
+        "sha256": "5a7e3a8ea56812e650889fa4aaeb48f7342d9aeded2e5b8b509c9c1a67f06b57"
+      },
+      "inverseEdits": [
+        {
+          "start": 191,
+          "after": [
+            "  '/admin/config_class', '/admin/config_class/*', '/admin/setting/config_class', '/admin/setting/config_class/*',\n",
+            "  '/order/detail/*', '/delivery_order/detail/*']) {\n"
+          ],
+          "before": [
+            "  '/admin/config_class', '/admin/config_class/*', '/admin/setting/config_class', '/admin/setting/config_class/*']) {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "d8cfcc2e5b1af47b2718bbee789424eec2443d85",
+      "parent_commit": "f326a3a3142c36b72e2effb5908fc3d7db0f77fe",
+      "current": {
+        "bytes": 198184,
+        "sha256": "5a7e3a8ea56812e650889fa4aaeb48f7342d9aeded2e5b8b509c9c1a67f06b57"
+      },
+      "predecessor": {
+        "bytes": 197930,
+        "sha256": "b028c4f172c44a2e2b20463a572ae67f03905810106f9d9a86920fd2a12212bd"
+      },
+      "inverseEdits": [
+        {
+          "start": 1860,
+          "after": [
+            "v1Routes.get('/admin/order/status/:id', AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderStatus);\n",
+            "v1Routes.get('/admin/order/history/:id', AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminOrderHistory);\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "commit": "f326a3a3142c36b72e2effb5908fc3d7db0f77fe",
+      "parent_commit": "519260a51eb3a7aeeb23308a8477db58a59252d8",
+      "current": {
+        "bytes": 197930,
+        "sha256": "b028c4f172c44a2e2b20463a572ae67f03905810106f9d9a86920fd2a12212bd"
+      },
+      "predecessor": {
+        "bytes": 197676,
+        "sha256": "0fd3006a0297f62791bf5911651c00bf4fd387faf9bd2e61f96c82b475bc21f8"
+      },
+      "inverseEdits": [
+        {
+          "start": 1859,
+          "after": [
+            "v1Routes.get(\"/admin/order/edit/:id\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderEdit);\n",
+            "v1Routes.put(\"/admin/order/update/:id\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderUpdate);\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "commit": "519260a51eb3a7aeeb23308a8477db58a59252d8",
+      "parent_commit": "358e99bac9825f1c762740a3a5df15025a55d141",
+      "current": {
+        "bytes": 197676,
+        "sha256": "0fd3006a0297f62791bf5911651c00bf4fd387faf9bd2e61f96c82b475bc21f8"
+      },
+      "predecessor": {
+        "bytes": 197633,
+        "sha256": "50ac6d78f326e3142049f754b98e80ae6410cccffb37a6fd4121c09a419152c5"
+      },
+      "inverseEdits": [
+        {
+          "start": 1892,
+          "after": [
+            "v1Routes.post(\"/admin/order/price\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminController.adminMobileOrderPrice);\n"
+          ],
+          "before": [
+            "v1Routes.post(\"/admin/order/price\", adminAuth, AdminController.adminMobileOrderPrice);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "4c0ebe7b4ad8de71c8c480c5ba0e833f2a29de0a",
+      "parent_commit": "04ed78833c7806d23bc0726aabe82673dcd85c8f",
+      "current": {
+        "bytes": 197633,
+        "sha256": "50ac6d78f326e3142049f754b98e80ae6410cccffb37a6fd4121c09a419152c5"
+      },
+      "predecessor": {
+        "bytes": 197547,
+        "sha256": "cde028ab955005680b808df71def1a4582082be9a59c9592bca922a7284caa2b"
+      },
+      "inverseEdits": [
+        {
+          "start": 1893,
+          "after": [
+            "v1Routes.post(\"/admin/order/remark\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminController.adminMobileOrderRemark);\n",
+            "v1Routes.post(\"/admin/order/remark/:orderId\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminController.adminMobileOrderRemark);\n"
+          ],
+          "before": [
+            "v1Routes.post(\"/admin/order/remark\", adminAuth, AdminController.adminMobileOrderRemark);\n",
+            "v1Routes.post(\"/admin/order/remark/:orderId\", adminAuth, AdminController.adminMobileOrderRemark);\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "boundary": "Committed route source history for dated readers only; no runtime registration changes."
+}

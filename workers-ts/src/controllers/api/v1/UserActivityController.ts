@@ -489,14 +489,14 @@ export async function seckillList(c: C) {
 }
 
 export async function seckillDetail(c: C) {
+  privateNoStore(c);
   const view = c.req.query("view");
   if (view !== undefined) {
-    privateNoStore(c);
     if (view !== "skus") throw new ValidateException("秒杀详情视图无效");
     return jsonOk(c, await new SeckillSkuCatalogService(c.get("container"),c.env).read(c.get("uid") ?? 0, c.req.param("id")));
   }
   const svc = new ActivityService(c.get("container"));
-  return jsonOk(c, await svc.seckillDetail(Number(c.req.param("id"))));
+  return jsonOk(c, await svc.seckillDetail(Number(c.req.param("id")), new Date(), c.get("uid") ?? 0));
 }
 
 export async function combinationList(c: C) {

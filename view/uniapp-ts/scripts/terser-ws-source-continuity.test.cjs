@@ -5,6 +5,7 @@ const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { projectTerserWsPredecessor } = require('./terser-ws-source-continuity.cjs');
+const { projectSeckillVisibilityPredecessor } = require('../../../workers-ts/test/helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(__dirname, '../../..');
 const hash = text => createHash('sha256').update(text).digest('hex');
 // Independently read from the release's actual pre-upgrade Git commit 10206628.
@@ -19,7 +20,7 @@ const predecessors = {
 
 test('the approved patch retains all six changed pre-upgrade source images', () => {
   for (const [file, expected] of Object.entries(predecessors)) {
-    const physical = readFileSync(resolve(root, file), 'utf8');
+    const physical = projectSeckillVisibilityPredecessor(file, readFileSync(resolve(root, file), 'utf8'));
     assert.notEqual(hash(physical), expected, file + ' must contain the approved successor');
     assert.equal(hash(projectTerserWsPredecessor(file, physical)), expected, file);
   }
@@ -27,7 +28,7 @@ test('the approved patch retains all six changed pre-upgrade source images', () 
 
 test('changed current bytes and already historical images cannot bypass source admission', () => {
   for (const file of Object.keys(predecessors)) {
-    const physical = readFileSync(resolve(root, file), 'utf8');
+    const physical = projectSeckillVisibilityPredecessor(file, readFileSync(resolve(root, file), 'utf8'));
     const previous = projectTerserWsPredecessor(file, physical);
     assert.throws(() => projectTerserWsPredecessor(file, physical + '\n'), /complete current source differs/);
     assert.throws(() => projectTerserWsPredecessor(file, previous), /complete current source differs/);

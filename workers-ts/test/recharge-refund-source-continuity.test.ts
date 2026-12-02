@@ -8,7 +8,7 @@ import {pathToFileURL,URL} from 'node:url';
 import {describe,expect,it} from 'vitest';
 import * as recharge from './helpers/rechargeNoticeSourceContinuity';
 import * as membership from './helpers/membershipContractSourceContinuity';
-import {projectProviderTransportPredecessor} from './helpers/providerTransportSourceContinuity';
+import {projectCurrentProviderTransportPredecessor as projectProviderTransportPredecessor} from './helpers/currentProviderTransportSourceContinuity';
 import {RECHARGE_REFUND_SOURCE_PROOF_FILE,RECHARGE_REFUND_SOURCE_PROOF_SHA,rechargeRefundSourceContinuity as proof,
  projectRechargeRefundPredecessor,peelMembershipHistoricalSourceIfPresent,readRechargeRefundPredecessorFile,
  readRechargeNoticePredecessorFile,readMembershipContinuityHistoricalFile,type RechargeRefundHistoryImage} from './helpers/rechargeRefundSourceContinuity';

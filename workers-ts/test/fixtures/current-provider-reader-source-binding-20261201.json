@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "base_commit": "416921f484e6799fae323e7c3e9334d76dff8eb1",
+  "sources": [
+    {
+      "file": "workers-ts/test/recharge-refund-source-continuity.test.ts",
+      "current": {
+        "bytes": 30886,
+        "sha256": "caf3571b2541e490f59d80f5c0f4160c0dbea5cf7aa494611dddab2e7a49e29b"
+      },
+      "predecessor": {
+        "bytes": 30833,
+        "sha256": "66bb3a751de13032ea99273c9237ada3f3c8a0a19b6d8070097f93d5dca9a369"
+      },
+      "inverseEdits": [
+        {
+          "start": 10,
+          "after": [
+            "import {projectCurrentProviderTransportPredecessor as projectProviderTransportPredecessor} from './helpers/currentProviderTransportSourceContinuity';\n"
+          ],
+          "before": [
+            "import {projectProviderTransportPredecessor} from './helpers/providerTransportSourceContinuity';\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/rechargeRefundSourceContinuity.ts",
+      "current": {
+        "bytes": 18389,
+        "sha256": "3f2ee78d26432826aa976d5b8f4acfd0aa6108c8f0f87cc665646cb627cd5cc8"
+      },
+      "predecessor": {
+        "bytes": 17846,
+        "sha256": "be915d09e994a25dc064f0bde29c75cadd86906593b4d098f7153c65158ec3ca"
+      },
+      "inverseEdits": [
+        {
+          "start": 9,
+          "after": [
+            "import {isProviderTransportSource} from './providerTransportSourceContinuity';\n",
+            "import {projectCurrentProviderTransportPredecessor} from './currentProviderTransportSourceContinuity';\n",
+            "import {isCurrentProviderReaderSource,projectCurrentProviderReaderPredecessor} from './currentProviderReaderSourceBinding';\n",
+            "import {isSeckillVisibilitySource,projectSeckillVisibilityPredecessor} from './seckillVisibilitySourceBinding';\n"
+          ],
+          "before": [
+            "import {isProviderTransportSource,projectProviderTransportPredecessor} from './providerTransportSourceContinuity';\n"
+          ]
+        },
+        {
+          "start": 220,
+          "after": [
+            " const successor=view==='membership'&&(isCurrentProviderReaderSource(name)||isSeckillVisibilitySource(name));\n",
+            " const selected=successor||uniPages||bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);\n"
+          ],
+          "before": [
+            " const selected=uniPages||bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);\n"
+          ]
+        },
+        {
+          "start": 225,
+          "after": [
+            " const decoded=typeof value==='string'?value:decode(value);\n",
+            " const current=projectCurrentProviderReaderPredecessor(name,projectApprovedDependencyPredecessor(name,projectSeckillVisibilityPredecessor(name,decoded)));\n"
+          ],
+          "before": [
+            " const current=projectApprovedDependencyPredecessor(name,typeof value==='string'?value:decode(value));\n"
+          ]
+        },
+        {
+          "start": 230,
+          "after": [
+            " const source=transportType?projectCurrentProviderTransportPredecessor(name,physical):physical;\n"
+          ],
+          "before": [
+            " const source=transportType?projectProviderTransportPredecessor(name,physical):physical;\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

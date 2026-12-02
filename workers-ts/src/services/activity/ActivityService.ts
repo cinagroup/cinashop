@@ -330,13 +330,25 @@ export class ActivityService {
   }
 
   /** 秒杀详情 */
-  async seckillDetail(id: number, now = new Date()) {
-    const result=await withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);return new ActivityService(createContainerFromDb(tx),this.env).seckillDetailSnapshot(id,now);});
+  async seckillDetail(id: number, now = new Date(), uid = 0) {
+    if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647 ||
+        !Number.isSafeInteger(uid) || uid < 0 || !Number.isFinite(now.getTime())) {
+      throw new ValidateException('秒杀详情查询参数无效');
+    }
+    const result=await withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);return new ActivityService(createContainerFromDb(tx),this.env).seckillDetailSnapshot(id,now,uid);});
     return {...result.item,...await renderActivityDetailDesign(this.env?.APP_KEY,result.design)};
   }
-  private async seckillDetailSnapshot(id:number,now:Date){
+  private async seckillDetailSnapshot(id:number,now:Date,uid:number){
+    const current = uid > 0 ? await this.container.userDao.findForAuth(uid) : null;
+    if (uid > 0 && (!current || current.status !== 1)) throw new ValidateException('请重新登录');
     const item = await this.container.storeSeckillDao.getById(id);
     if (!item||item.isDel!==0||item.isShow!==1||item.status!==1) throw new NotFoundException("秒杀商品不存在");
+    // The default detail must enforce the same base-product visibility as the
+    // SKU view before reading or returning the activity's display content.
+    const [product] = await this.container.db.select({ id: storeProduct.id }).from(storeProduct)
+      .where(and(eq(storeProduct.id,item.productId),eq(storeProduct.isShow,1),eq(storeProduct.isDel,0),
+        eq(storeProduct.isVerify,1),eq(storeProduct.isVipProduct,0),eq(storeProduct.isPresaleProduct,0))).limit(1);
+    if (!product) throw new NotFoundException('秒杀商品不存在或不可见');
     const activity = item.activityId > 0
       ? (
           await this.container.db
