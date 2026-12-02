@@ -68,6 +68,8 @@ PHP 二维码会按分享配置和微信请求选择临时微信二维码或二�
 
 `SeckillDefaultWebsiteQrPng` 已使用现有 QR 库真实编码网站分支 canonical URI，采用原 Endroid 配置的低纠错级别、300 内尺寸、10 基础边距（320 外尺寸、整数 block 向下取整、居中）、黑白 PNG。独立 zlib 解压、PNG chunk CRC 与整张像素网格验证通过。该 primitive 不读站点配置、不生成微信码、不写附件、未提供实际扫码/GD 逐字节等价；目标站点来源准入、首图缓存归属及真实签名访问仍需完成。
 
+`SeckillDefaultQrContract` 现按已准入的配置真值、可信 UID 和请求显示上下文明确分流，构造两个独立的源码缓存描述：图片仍以活动 ID 为唯一附件名称（首个实际图跨 UID/time/status 复用），网站 URI 使用另行准入的站点 origin 与可信 SSL；临时码保留 `third_type/third_id` 组合、30 天请求期限、旧消息目标与场景描述。对临时码中会破坏旧分隔符解析的显示值明确拒绝，并标记超出原 varchar(32) 的组合，而非静默截断。图片候选可直接调用真实 PNG primitive；描述并不证明附件存在/归属、公众号 ticket、账号范围、回调权威、缓存复用或任何生产副作用。
+
 PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，捕获并记录错误。排队成功不证明 job 已执行。新增候选 `SeckillVisitService` 在实际独立可写 RC 事务内，按成功读绑定的原商品 ID 追加 `store_product_log`，以可信 UID（含 0）、活动 ID、`product_type='seckill'` 聚合 `store_visit`，插入时关联原商品 ID，已有行仅在严格大于 20 秒时更新 count/add_time，使用 job 执行时钟。锁、重复拒绝和整体回滚是待核定的目标事务增强；不能用普通 `ProductExperienceService.recordVisit` 代替，不能在只读 txn 内写入。
 
 `SeckillVisitEventService` 和 owner-only `0204_seckill_visit_event.sql` 候选提供服务端 UUID、不可变读绑定收据、只包含 ID 的队列消息、消费行锁/原访问写入/处理标记同一事务、已处理幂等返回、待处理有界 keyset 恢复（避免最早卡住事件阻塞同一 sweep 的后续事件）。收据 commit 后才可发队列；发送失败由恢复覆盖，未确认 producer commit 不得盲目换新 ID 重试。同一完整成功默认详情读的身份绑定、真正注册队列/DLQ/调度、策略、目标角色/DDL/触发器、物理 PG 并发/回滚/恢复仍需验收。未安装该 DDL、未加权限、未执行真实生产副作用。
