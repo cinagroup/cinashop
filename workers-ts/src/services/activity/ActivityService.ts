@@ -55,6 +55,7 @@ import { readActivityDetailDesign,renderActivityDetailDesign } from '@/services/
 import { themeDeadlines } from '@/services/content/ThemeReadService';
 import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
 import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
+import { readSeckillDefaultProduct, readSeckillDefaultLabelRows, seckillCatalogReferences, seckillDisplayLabel } from './SeckillDefaultProduct';
 import { seckillDetailStock } from './SeckillDetailStock';
 
 function normalizeListPage(pageValue: unknown, limitValue: unknown): { page: number; limit: number } {
@@ -338,20 +339,25 @@ export class ActivityService {
         !Number.isSafeInteger(uid) || uid < 0 || uid > 2_147_483_647 || !Number.isFinite(now.getTime())) {
       throw new ValidateException('秒杀详情查询参数无效');
     }
-    const result=await withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);return new ActivityService(createContainerFromDb(tx),this.env).seckillDetailSnapshot(id,now,uid);});
-    return {...result.item,...await renderActivityDetailDesign(this.env?.APP_KEY,result.design),buy_num:result.buy_num,userCollect:result.userCollect};
+    const result = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      return new ActivityService(createContainerFromDb(tx), this.env).seckillDetailSnapshot(id, now, uid);
+    });
+    const [design, icons] = await Promise.all([
+      renderActivityDetailDesign(this.env?.APP_KEY, result.design),
+      renderProductPictures(this.env?.APP_KEY, result.labels.map(row => row.icon)),
+    ]);
+    return { ...result.item, ...design, buy_num: result.buy_num, userCollect: result.userCollect,
+      store_label: result.labels.map((label, i) => ({ ...label, icon: icons[i] })) };
   }
-  private async seckillDetailSnapshot(id:number,now:Date,uid:number){
+
+  private async seckillDetailSnapshot(id: number, now: Date, uid: number) {
     const current = uid > 0 ? await this.container.userDao.findForAuth(uid) : null;
     if (uid > 0 && (!current || current.status !== 1)) throw new ValidateException('请重新登录');
     const item = await this.container.storeSeckillDao.getById(id);
     if (!item||item.isDel!==0||item.isShow!==1||item.status!==1) throw new NotFoundException("秒杀商品不存在");
-    // The default detail must enforce the same base-product visibility as the
-    // SKU view before reading or returning the activity's display content.
-    const [product] = await this.container.db.select({ id: storeProduct.id }).from(storeProduct)
-      .where(and(eq(storeProduct.id,item.productId),eq(storeProduct.isShow,1),eq(storeProduct.isDel,0),
-        eq(storeProduct.isVerify,1),eq(storeProduct.isVipProduct,0),eq(storeProduct.isPresaleProduct,0))).limit(1);
-    if (!product) throw new NotFoundException('秒杀商品不存在或不可见');
+    const product = await readSeckillDefaultProduct(this.container.db, item);
     const activity = item.activityId > 0
       ? (
           await this.container.db
@@ -364,11 +370,19 @@ export class ActivityService {
     const displayStock = seckillDetailStock(item.quota, item.quotaShow);
     const schedule = await readSeckillScheduleSlots(this.container.db, item, activity);
     const design = await readActivityDetailDesign(this.container.db,item,1,uid);
-    const [buy_num,userCollect] = await Promise.all([
-      readSeckillDefaultBoughtQuantity(this.container.db,{uid,activityId:item.id}),
-      readSeckillDefaultCollection(this.container.db,{uid,baseProductId:product.id}),
+    const labelIds = seckillCatalogReferences(item.storeLabelId);
+    const [buy_num, userCollect, rows] = await Promise.all([
+      readSeckillDefaultBoughtQuantity(this.container.db, { uid, activityId: item.id }),
+      readSeckillDefaultCollection(this.container.db, { uid, baseProductId: product.id }),
+      readSeckillDefaultLabelRows(this.container.db, labelIds.ids, product),
     ]);
-    return {item:{...safeActivityRow(item),activity,...displayStock,schedule:seckillScheduleView(schedule,now)},design,buy_num,userCollect};
+    const icons = await publicProductPictures(this.container.db, rows.map(row => ({
+      type: row.ownerType, relationId: row.ownerId, image: row.icon,
+    })));
+    const labels = rows.map((row, i) => seckillDisplayLabel(row, icons[i]));
+    return { item: { ...safeActivityRow(item), activity, ...displayStock, brand_name: product.brandName,
+      total: product.total, userLike: 0, uid, store_label_id: labelIds.display,
+      schedule: seckillScheduleView(schedule, now) }, design, buy_num, userCollect, labels };
   }
 
   // ─── 拼团 ─────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AppVariables, Env } from '../src/env';
 import { seckillDetail } from '../src/controllers/api/v1/UserActivityController';
 import { ActivityService } from '../src/services/activity/ActivityService';
+import { publicProductPictures, renderProductPictures } from '../src/services/activity/ProductAssetPolicy';
 import { SeckillSkuCatalogService } from '../src/services/activity/SeckillSkuCatalogService';
 
 // The controller, service and Drizzle SQL generation are real. Authentication,
@@ -36,21 +37,27 @@ vi.mock('../src/services/activity/ProductAssetPolicy', async (load) => {
 });
 
 function fixture(options: { uid?: number; user?: { status: number; isMoneyLevel: number } | null;
+  catalog?: { type: number; relationId: number; sales: number; ficti: number; brandName: string | null };
   product?: { isShow: number; isDel: number; isVerify: number; isVipProduct: number; isPresaleProduct: number } | null } = {}) {
   const queries: { sql: string; params: unknown[] }[] = [];
   const product = options.product === undefined ? { isShow: 1, isDel: 0, isVerify: 1, isVipProduct: 0, isPresaleProduct: 0 } : options.product;
-  const row = { id: 20, productId: 70, activityId: 0, status: 1, isShow: 1, isDel: 0,
+  const row = { id: 20, type: 0, relationId: 0, productId: 70, activityId: 0, status: 1, isShow: 1, isDel: 0,
     stock: 123, quota: 9, quotaShow: 10, title: '秒杀商品', cost: 'PRIVATE_COST', customForm: 'PRIVATE_FORM' };
   const findForAuth = vi.fn(async () => options.user === undefined ? { status: 1, isMoneyLevel: 0 } : options.user);
   const getById = vi.fn(async () => row);
   const db = drizzle(async (sql, params) => {
     queries.push({ sql, params });
+    if (/from "store_product_label"/i.test(sql)) return { rows: [
+      [6, '平台标签', 1, '#111', '#fff', '#ccc', '/static/tag.png', 0, 0],
+      [7, '供应商标签', 2, '#222', '#fff', '#ccc', '/api/assets/77', 2, 8],
+    ] };
     if (/from "store_order"/i.test(sql)) return { rows: [['7']] };
     if (/from "user_relation"/i.test(sql)) return { rows: [[1]] };
     if (/^select /i.test(sql)) {
       const visible = product && product.isShow === 1 && product.isDel === 0 && product.isVerify === 1 &&
         product.isVipProduct === 0 && product.isPresaleProduct === 0;
-      return { rows: visible ? [[70]] : [] };
+      const catalog = options.catalog ?? { type: 0, relationId: 0, sales: 28, ficti: 39, brandName: '基地品牌' };
+      return { rows: visible ? [[70, catalog.type, catalog.relationId, 0, catalog.sales, catalog.ficti, catalog.brandName]] : [] };
     }
     return { rows: [] };
   });
@@ -71,15 +78,60 @@ describe('default seckill detail base-product visibility', () => {
     const f = fixture(), response = await f.request('?uid=11&vip=1');
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     const body = await response.json<{ status: number; data: Record<string, unknown> }>();
-    expect(body).toMatchObject({ status: 200, data: { id: 20, productId: 70, percent: 10, description: '公开详情', buy_num: 7, userCollect: true } });
+    expect(body).toMatchObject({ status: 200, data: { id: 20, productId: 70, percent: 10, description: '公开详情', buy_num: 7, userCollect: true,
+      uid: 0, userLike: 0, brand_name: '基地品牌', total: 67 } });
     expect(body.data).not.toHaveProperty('cost'); expect(body.data).not.toHaveProperty('customForm');
     expect(f.findForAuth).not.toHaveBeenCalled();
     const q = f.queries.find(query => /^select /i.test(query.sql));
     expect(q).toBeDefined();
-    for (const field of ['id', 'is_show', 'is_del', 'is_verify', 'is_vip_product', 'is_presale_product']) expect(q!.sql).toContain(`"${field}"`);
-    expect(q!.params.slice(0, 6)).toEqual([70, 1, 0, 1, 0, 0]);
+    expect(q!.sql).toContain('left join "store_brand"');
+    expect(q!.sql).toMatch(/"store_brand"\."id" = "store_product"\."brand_id"/);
+    expect(q!.sql).toMatch(/"store_brand"\."is_show" = \$2 and "store_brand"\."is_del" = \$3/);
+    for (const field of ['is_show=1', 'is_del=0', 'is_verify=1', 'public_owner_supplier', 'public_owner_store', 'public_parent']) {
+      expect(q!.sql).toContain(field);
+    }
+    expect(q!.sql).toMatch(/"store_product"\."id" = \$4/);
+    expect(q!.sql).toMatch(/"store_product"\."is_vip_product" = \$5 and "store_product"\."is_presale_product" = \$6/);
+    expect(q!.params).toEqual([0, 1, 0, 70, 0, 0, 1]);
     expect(f.queries.find(query => /from "store_order"/i.test(query.sql))!.params).toEqual([0, 1, 20, 0, -1, 1, 0, 0]);
     expect(f.queries.find(query => /from "user_relation"/i.test(query.sql))!.params).toEqual([0, 70, 'collect', 'product', 1]);
+  });
+
+  it('uses the authenticated visitor and the exact signed sum of base counts even without a visible brand', async () => {
+    const f = fixture({ uid: 11, catalog: { type: 2, relationId: 8, sales: 2147483647, ficti: 2147483647, brandName: null } });
+    Object.assign(f.row, { type: 2, relationId: 8, sales: 3 });
+    const response = await f.request('?uid=55&brand_name=forged&total=1');
+    expect(await response.json()).toMatchObject({ status: 200, data: {
+      uid: 11, userLike: 0, brand_name: '', sales: 3, total: 4294967294,
+    } });
+  });
+
+  it('reads sorted visible activity labels once, checks each icon owner, and signs only admitted media', async () => {
+    const f = fixture({ catalog: { type: 2, relationId: 8, sales: 1, ficti: -4, brandName: '' } });
+    Object.assign(f.row, { type: 2, relationId: 8, storeLabelId: '7,6,7' });
+    vi.mocked(publicProductPictures).mockResolvedValueOnce(['/static/tag.png', '']);
+    vi.mocked(renderProductPictures).mockResolvedValueOnce(['/static/tag.png', '']);
+    const response = await f.request('?store_label_id=5&relationId=12');
+    const body = await response.json<{ data: { store_label: Record<string, unknown>[] } }>();
+    expect(body).toMatchObject({ status: 200, data: { total: -3, store_label_id: ['7','6','7'],
+      store_label: [{ id: 6, icon: '/static/tag.png' }, { id: 7, icon: '' }] } });
+    expect(Object.keys(body.data.store_label[1]).sort()).toEqual(['bg_color','border_color','color','icon','id','label_name','style_type']);
+    const queries = f.queries.filter(q => /from "store_product_label"/i.test(q.sql));
+    expect(queries).toHaveLength(1);
+    expect(queries[0].sql).toMatch(/"status" = \$3 and "store_product_label"\."is_show" = \$4/);
+    expect(queries[0].sql).toMatch(/order by "store_product_label"\."sort" desc, "store_product_label"\."id" asc/);
+    expect(queries[0].params).toEqual([7, 6, 1, 1, 0, 0, 2, 8, 501]);
+    expect(publicProductPictures).toHaveBeenCalledWith(expect.anything(), [
+      { type: 0, relationId: 0, image: '/static/tag.png' }, { type: 2, relationId: 8, image: '/api/assets/77' },
+    ]);
+    expect(renderProductPictures).toHaveBeenCalledWith(undefined, ['/static/tag.png', '']);
+  });
+
+  it('rejects an activity attached to a different owner before reading orders or collections', async () => {
+    const f = fixture({ catalog: { type: 2, relationId: 8, sales: 4, ficti: -9, brandName: '不可见' } });
+    const response = await f.request('?type=2&relationId=8');
+    expect(await response.json()).toMatchObject({ status: 400, data: null });
+    expect(f.queries.some(q => /from "(?:store_order|user_relation)"/i.test(q.sql))).toBe(false);
   });
 
   it.each([

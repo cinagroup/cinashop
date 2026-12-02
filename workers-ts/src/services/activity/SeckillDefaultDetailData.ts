@@ -1,10 +1,9 @@
-import { and, asc, desc, eq, inArray, or } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import type { DbClient } from '@/lib/di';
 import { storeActivity, storeSeckill } from '@/models/schema';
-import { storeBrand, storeProductLabel, storeProductEnsure } from '@/models/schema/product_relations';
-import { storeProduct } from '@/models/schema/product';
+import { storeProductEnsure } from '@/models/schema/product_relations';
 import { NotFoundException, ValidateException } from '@/utils/errors';
-import { publicOrdinaryProductIdentitySql } from '@/services/product/OrdinaryProductReadData';
+import { readSeckillDefaultProduct, readSeckillDefaultLabelRows, seckillCatalogReferences, seckillDisplayLabel } from './SeckillDefaultProduct';
 import { readDetailDescription, renderDetailDescription } from '@/services/product/ProductDetailDesignData';
 import { readProductDetailDesignSnapshot, publicProductDetailDesign } from '@/services/content/ProductDetailDesignReadService';
 import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
@@ -34,19 +33,6 @@ function legacyAddTime(value: number): string {
   if (value === 0) return '';
   const parts = Object.fromEntries(activityDate.formatToParts(new Date(value * 1000)).map(({type,value}) => [type,value]));
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
-}
-
-/** Model getters are comma lists, not arbitrary JSON or normalized Sets. For
- * catalog reads, refuse non-canonical references rather than doing PHP's weak
- * integer casts on unverified persisted owner/identity data. */
-function references(raw: string | null) {
-  if (!raw || raw === '0') return { display: [] as string[], ids: [] as number[] };
-  if (raw.length > 6000) throw new ValidateException('秒杀详情引用超过完整读取容量');
-  const display = raw.split(',');
-  if (display.length > LIMIT || display.some(value => !/^[1-9]\d{0,9}$/.test(value) || !positiveId(Number(value)))) {
-    throw new ValidateException('秒杀详情目录引用无效');
-  }
-  return { display, ids: [...new Set(display.map(Number))] };
 }
 
 /** PHP timeId getter filters PHP-empty string members without reindexing.
@@ -95,29 +81,15 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
   }
   if (activity.isShow !== 1 || activity.isDel !== 0 || activity.status !== 1) throw new NotFoundException('秒杀商品不存在');
   const configProjection = input.configFrame === undefined ? undefined : projectSeckillDefaultConfig(input.configFrame);
-  const [base] = await tx.select({ id: storeProduct.id, type: storeProduct.type, relationId: storeProduct.relationId,
-    brandId: storeProduct.brandId, sales: storeProduct.sales, ficti: storeProduct.ficti, isVip: storeProduct.isVip })
-    .from(storeProduct).where(and(eq(storeProduct.id, activity.productId), publicOrdinaryProductIdentitySql(),
-      eq(storeProduct.isVipProduct, 0), eq(storeProduct.isPresaleProduct, 0))).limit(1);
-  if (!base || base.id !== activity.productId || base.type !== activity.type || base.relationId !== activity.relationId) {
-    throw new NotFoundException('活动原商品不存在或归属异常');
-  }
-  const labels = references(activity.storeLabelId), ensures = references(activity.ensureId);
+  const base = await readSeckillDefaultProduct(tx, activity);
+  const labels = seckillCatalogReferences(activity.storeLabelId), ensures = seckillCatalogReferences(activity.ensureId);
   const parentTimeIds = parent ? timeIds(parent.timeId) : [];
   const deliveryType = input.deliveryConfig === undefined ? undefined : await readSeckillDefaultDeliveryType(tx, {
     type: activity.type, relationId: activity.relationId, rawDeliveryType: activity.deliveryType, config: input.deliveryConfig,
   });
   const catalogOwner = base.type === 2 ? { type: 2, relationId: base.relationId } : { type: 0, relationId: 0 };
-  const [brandRows, labelRows, userCollect, buy_num, attributeSources, designSnapshot, displaySchedule, vipEnabled] = await Promise.all([
-    positiveId(base.brandId) ? tx.select({ name: storeBrand.brandName }).from(storeBrand)
-      .where(and(eq(storeBrand.id, base.brandId), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0))).limit(1) : [],
-    labels.ids.length ? tx.select({ id: storeProductLabel.id, label_name: storeProductLabel.labelName, style_type: storeProductLabel.styleType,
-      color: storeProductLabel.color, bg_color: storeProductLabel.bgColor, border_color: storeProductLabel.borderColor, icon: storeProductLabel.icon,
-      ownerType: storeProductLabel.type, ownerId: storeProductLabel.relationId }).from(storeProductLabel)
-      .where(and(inArray(storeProductLabel.id, labels.ids), eq(storeProductLabel.status, 1), eq(storeProductLabel.isShow, 1),
-        or(and(eq(storeProductLabel.type, 0), eq(storeProductLabel.relationId, 0)), base.type === 2
-          ? and(eq(storeProductLabel.type, 2), eq(storeProductLabel.relationId, base.relationId)) : undefined)))
-      .orderBy(desc(storeProductLabel.sort), asc(storeProductLabel.id)).limit(LIMIT + 1) : [],
+  const [labelRows, userCollect, buy_num, attributeSources, designSnapshot, displaySchedule, vipEnabled] = await Promise.all([
+    readSeckillDefaultLabelRows(tx, labels.ids, base),
     // PHP performs this actual lookup even for uid=0; activity ID is NOT the relation ID.
     readSeckillDefaultCollection(tx, { uid, baseProductId: base.id }),
     readSeckillDefaultBoughtQuantity(tx, { activityId: activity.id, uid }),
@@ -144,7 +116,6 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
       replyNum: product_detail_design.value.replyNum, now, config: input.replyConfig }),
   ]);
   const design = { product_detail_design, description, image: designPictures[0], images: designPictures.slice(1), recommended };
-  if (labelRows.length > LIMIT) throw new ValidateException('秒杀标签超过完整读取容量');
   const ensureRows = ensures.ids.length && design.product_detail_design.value.showService.includes(2)
     ? await tx.select({ id: storeProductEnsure.id, name: storeProductEnsure.name, image: storeProductEnsure.image, desc: storeProductEnsure.desc,
         ownerType: storeProductEnsure.type, ownerId: storeProductEnsure.relationId }).from(storeProductEnsure)
@@ -157,8 +128,7 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     ...ensureRows.map(row => ({ type: row.ownerType, relationId: row.ownerId, image: row.image })),
     ...valueEntries.map(({ source }) => ({ ...catalogOwner, image: source.image }))]);
   let cursor = 0;
-  const store_label = labelRows.map(({ id, label_name, style_type, color, bg_color, border_color }) =>
-    ({ id, label_name, style_type, color, bg_color, border_color, icon: media[cursor++] }));
+  const store_label = labelRows.map(row => seckillDisplayLabel(row, media[cursor++]));
   const ensure = ensureRows.map(({ id, name, desc }) => ({ id, name, desc, image: media[cursor++] }));
   const productAttr = dimensions.map(({ source, attrValues, attrValue }) => ({ id: source.id, product_id: source.productId,
     attr_name: source.attrName, attr_values: attrValues, type: source.type, attr_value: attrValue }));
@@ -184,7 +154,7 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     sort: activity.sort, add_time: legacyAddTime(activity.addTime),
     ...seckillDetailStock(activity.quota, activity.quotaShow),
     activity: parent ? { id: parent.id, start_day: parent.startDay, end_day: parent.endDay, time_id: parentTimeIds } : [],
-    time_id: timeIds(activity.timeId), brand_name: brandRows[0]?.name ?? '', total: base.sales + base.ficti,
+    time_id: timeIds(activity.timeId), brand_name: base.brandName, total: base.total,
     ...displaySchedule,
     ...(deliveryType === undefined ? {} : { delivery_type: deliveryType }),
     store_label_id: labels.display, store_label, ensure_id: ensures.display, ensure,

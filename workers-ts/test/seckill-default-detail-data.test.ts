@@ -49,10 +49,10 @@ function fixture(options: { uid?: number; actual?: Partial<typeof activity>; par
     expect(inSnapshot, 'Reader used a connection after caller snapshot closed').toBe(true);
     queries.push({ sql, params });
     if (/from "store_product"/i.test(sql)) {
-      if (sql.split(/\bfrom\b/i)[0].includes('"brand_id"')) return { rows: [[70, options.wrongOwner ? 2 : 0, options.wrongOwner ? 8 : 0, 3, 12, 15, options.baseVip ?? 0]] };
+      if (sql.includes('left join "store_brand"')) return { rows: [[70, options.wrongOwner ? 2 : 0,
+        options.wrongOwner ? 8 : 0, options.baseVip ?? 0, 12, 15, '品牌甲']] };
       return { rows: [[70, 0, 0, '', '[]']] };
     }
-    if (/from "store_brand"/i.test(sql)) return { rows: [['品牌甲']] };
     if (/from "store_product_label"/i.test(sql)) return { rows: [
       [6, '标签甲', 2, '#111', '#222', '#333', '/api/assets/61', 0, 0],
       [7, '标签乙', 1, '#000', '#111', '#222', '/api/assets/62', 0, 0],
