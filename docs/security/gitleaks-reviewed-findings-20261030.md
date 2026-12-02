@@ -64,3 +64,11 @@ The following `generic-api-key` findings in commit `975c7ddb5ded3b23cc51c1dd4239
 | `welcome-client-protocol.test.ts` | 4 |
 
 The original 280 reviewed fingerprints remain byte-identical. The resulting 289-line `.gitleaksignore` has SHA-256 `62a303cb1c0d62493bbfcb0e15ffce512641486676c2a2828dbb25483e95163f`. The reviewed-findings verifier pins all eight source blobs and constructs a fresh temporary commit with a randomly generated API-key canary at each of the nine addresses, in addition to its existing seven canaries. It requires every canary to be detected and prevents a historical fingerprint from suppressing a new finding. Checksum-pinned Gitleaks 8.29.0 detected all 16 generated canaries locally. A bounded scan of the reviewed migration commit then reported no unignored findings. The full-history CI scan remains required.
+
+## QR callback replay UUID reviewed on 2026-12-02
+
+Gitleaks 8.29.0 reported one `generic-api-key` finding at line 17 of `workers-ts/test/seckill-qr-scan-delivery.test.ts` in commit `52059d22760e1f7ecde58720c152182ab5b6f41a`. The UUIDv4 supplies the replay identifier on a synthetic queue address. The mocked event and queue result both reuse that address, and the dispatch assertion compares the queued message to it. The current test generates its UUID with `crypto.randomUUID()`. [Original scan](https://github.com/cinagroup/cinashop/actions/runs/46937301651/job/143662167388)
+
+The reviewed Git blob has SHA-256 `8d1b34ecb2e13bf6b6499823c1b5ab048cb193f003aedea098d5e14cef409ed8`. The verifier checks these bytes and the digest of the first 289 fingerprints. Appending the single reported fingerprint gives the 290-entry file SHA-256 `01706ae43571e35065355a876ea48c34e20cc20db6f37d3216408c40a200aec7`.
+
+In a fresh temporary commit, checksum-pinned Gitleaks detected all 17 generated canaries, including a new random value under the same field on the same line of the QR test. A bounded scan of the original commit reproduced exactly one finding with the prior 289 entries and zero with the reviewed 290 entries.

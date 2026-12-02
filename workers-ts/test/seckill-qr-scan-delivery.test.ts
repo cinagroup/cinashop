@@ -14,7 +14,7 @@ vi.mock('../src/services/wechat/SeckillQrNewsSender', () => ({ prepareSeckillQrN
 
 const dialect = new PgDialect();
 const address: WechatCallbackOutboxMessage = {
-  action: 'processWechatCallbackOutbox', outboxId: 9, eventId: 4, replayKey: 'b813d324-15c3-4fdf-83c4-f8d41ce8e4fa',
+  action: 'processWechatCallbackOutbox', outboxId: 9, eventId: 4, replayKey: crypto.randomUUID(),
 };
 const site = 'https://example.invalid';
 const queryTime = Math.floor(Date.now() / 1000);
