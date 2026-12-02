@@ -4,6 +4,9 @@ import type { SQL } from 'drizzle-orm/sql';
 import type { DrizzleTypeError } from 'drizzle-orm/utils';
 import type { PgViewBase } from 'drizzle-orm/pg-core/view-base';
 import type { PgTable } from 'drizzle-orm/pg-core/table';
+import type { PgQueryResultHKT } from 'drizzle-orm/pg-core/session';
+import type { PgDeleteBase } from 'drizzle-orm/pg-core/query-builders/delete';
+import type { TablesRelationalConfig } from 'drizzle-orm/relations';
 import type { GetSelectTableName, GetSelectTableSelection } from 'drizzle-orm/query-builders/select.types';
 import type { CreatePgSelectFromBuilderMode, SelectedFields, TableLikeHasEmptySelection } from 'drizzle-orm/pg-core/query-builders/select.types';
 
@@ -35,5 +38,23 @@ declare module 'drizzle-orm/pg-core/query-builders/select' {
     ): CreatePgSelectFromBuilderMode<TBuilderMode, GetSelectTableName<T>,
       TSelection extends undefined ? GetSelectTableSelection<T> : TSelection,
       TSelection extends undefined ? 'single' : 'partial'>;
+  }
+}
+
+// Neither column discovery nor a DELETE needs to check the table's INSERT row.
+// Preserve the general overloads for other dialects and generic table callers.
+declare module 'drizzle-orm/utils' {
+  function getTableColumns<T extends SelectTable>(table: T): T['_']['columns'];
+  function getTableColumns<T extends Table>(table: T): T['_']['columns'];
+}
+
+declare module 'drizzle-orm/pg-core/db' {
+  interface PgDatabase<
+    TQueryResult extends PgQueryResultHKT,
+    TFullSchema extends Record<string, unknown>,
+    TSchema extends TablesRelationalConfig,
+  > {
+    delete<T extends SelectTable>(table: T): PgDeleteBase<T, TQueryResult>;
+    delete<T extends PgTable>(table: T): PgDeleteBase<T, TQueryResult>;
   }
 }

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { eq, sql } from 'drizzle-orm';
+import { eq, getTableColumns, sql } from 'drizzle-orm';
 import { alias, integer, pgTable, pgView, text } from 'drizzle-orm/pg-core';
 import { drizzle } from 'drizzle-orm/postgres-js';
+import type { Table } from 'drizzle-orm/table';
+import type { PgDeleteBase } from 'drizzle-orm/pg-core/query-builders/delete';
+import type { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js/session';
 import type { PgSelectBuilder } from 'drizzle-orm/pg-core/query-builders/select';
 import type { CreatePgSelectFromBuilderMode, SelectedFields, TableLikeHasEmptySelection } from 'drizzle-orm/pg-core/query-builders/select.types';
 import type { GetSelectTableName, GetSelectTableSelection } from 'drizzle-orm/query-builders/select.types';
@@ -86,7 +89,51 @@ export function checkSources(upstream: Original<undefined, 'db'>, partial: Origi
   return all;
 }
 
-describe('PostgreSQL SELECT table sources', () => {
+type OriginalColumns = <T extends Table>(table: T) => T['_']['columns'];
+type OriginalDelete = <T extends PgTable>(table: T) => PgDeleteBase<T, PostgresJsQueryResultHKT>;
+
+export type ColumnAndDeleteContracts = [
+  Assert<Equal<Parameters<typeof getTableColumns>, Parameters<OriginalColumns>>>,
+  Assert<Equal<ReturnType<typeof getTableColumns>, ReturnType<OriginalColumns>>>,
+  Assert<Equal<Parameters<typeof db.delete>, Parameters<OriginalDelete>>>,
+  Assert<Equal<ReturnType<typeof db.delete>, ReturnType<OriginalDelete>>>,
+];
+
+export function checkTableOperations<T extends PgTable>(
+  table: T, otherTable: Table, columns: OriginalColumns, remove: OriginalDelete,
+  invalid: Omit<typeof records, '$inferInsert'> & { $inferInsert: null },
+) {
+  const actualColumns = getTableColumns(table), originalColumns = columns(table);
+  const actualDelete = db.delete(table), originalDelete = remove(table);
+  const aliasedColumns = getTableColumns(peers), originalAliased = columns(peers);
+  const otherColumns = getTableColumns(otherTable), originalOtherColumns = columns(otherTable);
+  const actualRows = db.delete(records).returning(), originalRows = remove(records).returning();
+  type Checks = [
+    Assert<Equal<typeof actualColumns, typeof originalColumns>>,
+    Assert<Equal<typeof actualDelete, typeof originalDelete>>,
+    Assert<Equal<typeof aliasedColumns, typeof originalAliased>>,
+    Assert<Equal<typeof otherColumns, typeof originalOtherColumns>>,
+    Assert<Equal<Awaited<typeof actualRows>, Awaited<typeof originalRows>>>,
+    Assert<Equal<Awaited<typeof actualRows>, { id: number; label: string | null }[]>>,
+  ];
+  const matches: Checks = [true, true, true, true, true, true];
+  // @ts-expect-error A malformed PostgreSQL table is not a column source.
+  getTableColumns(invalid);
+  // @ts-expect-error A malformed table cannot be deleted from.
+  db.delete(invalid);
+  // @ts-expect-error A view is not a DELETE target.
+  db.delete(view);
+  return matches;
+}
+
+describe('PostgreSQL table operations', () => {
+  it('builds a parameterized DELETE returning actual table columns', () => {
+    const { id } = getTableColumns(records);
+    const query = db.delete(records).where(eq(id, 10)).returning({ id }).toSQL();
+    expect(query.sql).toBe('delete from "records" where "records"."id" = $1 returning "id"');
+    expect(query.params).toEqual([10]);
+  });
+
   it('preserves nullable columns, table aliases and SQL bindings in real Drizzle builders', () => {
     const query = db.select({ label: peers.label }).from(records)
       .leftJoin(peers, eq(records.id, peers.id)).where(eq(records.id, 7)).toSQL();
