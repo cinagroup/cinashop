@@ -4,6 +4,7 @@ import {acquireAdminAuthorityWriteBarrier,assertAdminAuthoritySession,loadAdminA
 import {acquireAdminAuthorityMenuLock} from '@/migrations/adminAuthorityOperation';
 import {normalizeConfigScalar} from '@/utils/config';
 import {welcomeActorCredential} from './WelcomeActorCredential';
+import {assertLockedWelcomeRecoveryCorp} from './WelcomeRecoveryScope';
 import type {WelcomeAdminContext,WelcomeWriteReceipt} from './EnterpriseWechatWelcomeCrudGateway';
 export type RecoveryIdentity=Readonly<{version:1;kind:'welcome-recovery-context';actorId:number;corpId:string;authorization:'HOLD'}>;
 export type OutcomeReceipt=Readonly<{version:1;kind:'recorded'|'unresolved';requestId:string;fingerprint:string;receipt:WelcomeWriteReceipt|null;authorization:'HOLD'}>;
@@ -21,11 +22,11 @@ export async function observeRecoveryCorp(container:Pick<Container,'systemConfig
 }
 async function live(tx:Parameters<typeof acquireAdminAuthorityWriteBarrier>[0],a:AdminAuthorityActor):Promise<void>{const row=await loadAdminAuthorityLiveActor(tx,a,'enterprise_wechat.manage');if(row.id!==a.id)return bad();}
 export async function recoveryContext(c:WelcomeAdminContext,container:Container,corpId:string):Promise<RecoveryIdentity>{
- if(!/^[A-Za-z0-9_-]{1,18}$/.test(corpId))return bad();const a=actor(c);return withTx(container,async tx=>{await acquireAdminAuthorityWriteBarrier(tx);await acquireAdminAuthorityMenuLock(tx);await live(tx,a);await live(tx,a);assertAdminAuthoritySession(a);return Object.freeze({version:1,kind:'welcome-recovery-context',actorId:a.id,corpId,authorization:'HOLD'});});
+ if(!/^[A-Za-z0-9_-]{1,18}$/.test(corpId))return bad();const a=actor(c);return withTx(container,async tx=>{await acquireAdminAuthorityWriteBarrier(tx);await tx.execute(sql`SET LOCAL lock_timeout='1s'`);await acquireAdminAuthorityMenuLock(tx);await live(tx,a);await assertLockedWelcomeRecoveryCorp(tx,corpId);await live(tx,a);assertAdminAuthoritySession(a);return Object.freeze({version:1,kind:'welcome-recovery-context',actorId:a.id,corpId,authorization:'HOLD'});});
 }
 export async function readWelcomeOutcome(c:WelcomeAdminContext,container:Container,corpId:string,requestId:string,fingerprint:string):Promise<OutcomeReceipt>{
  if(!/^[A-Za-z0-9_-]{1,18}$/.test(corpId)||typeof requestId!=='string'||!uuid.test(requestId)||typeof fingerprint!=='string'||!hash.test(fingerprint))return bad();const a=actor(c);const credential=await welcomeActorCredential(a);
- return withTx(container,async tx=>{await acquireAdminAuthorityWriteBarrier(tx);await tx.execute(sql`SET LOCAL lock_timeout='1s'`);await acquireAdminAuthorityMenuLock(tx);await live(tx,a);
+ return withTx(container,async tx=>{await acquireAdminAuthorityWriteBarrier(tx);await tx.execute(sql`SET LOCAL lock_timeout='1s'`);await acquireAdminAuthorityMenuLock(tx);await live(tx,a);await assertLockedWelcomeRecoveryCorp(tx,corpId);
   const rows=await tx.execute(sql`SELECT public.wcb_welcome_outcome_v225(${corpId}::text,${requestId}::text,${a.id}::integer,${fingerprint}::text,${credential}::text) AS evidence`);
   if(!Array.isArray(rows)||rows.length!==1)return bad();const d=Object.getOwnPropertyDescriptor(rows,'0');if(!d||!('value'in d))return bad();const r=own(own(d.value,['evidence']).evidence,['version','kind','requestId','fingerprint','receipt','authorization']);
   if(r.version!==1||!['recorded','unresolved'].includes(r.kind as string)||r.requestId!==requestId||r.fingerprint!==fingerprint||r.authorization!=='HOLD')return bad();
