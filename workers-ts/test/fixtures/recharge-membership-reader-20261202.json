@@ -1,0 +1,21 @@
+{
+  "predecessorCommit": "1de3ceb159085a34382d5ebef48c255972950e32",
+  "file": "workers-ts/test/recharge-notice-source-continuity.test.ts",
+  "current": {
+    "bytes": 8676,
+    "sha256": "60c33301e68f64ed775e63856029c8cd6bace306653dcc4c72ee4740a9f1e800",
+    "gitBlobSha1": "b1e3ebb0c887758e46ad101aaff57a8329262e94"
+  },
+  "predecessor": {
+    "bytes": 8504,
+    "sha256": "112dac0858b3018800c75dbd7ac6d4f0eb280d4479a3952da5755d1bf5ca78ed",
+    "gitBlobSha1": "1ff902d52adcb20ac8d762e279ae1b0d119e77c1"
+  },
+  "inverseEdits": [
+    {
+      "start": 3727,
+      "removeBytes": 266,
+      "restoreUtf8": "   const current=actual(row.file),previous=projectRechargeNoticePredecessor(row.file,current);"
+    }
+  ]
+}

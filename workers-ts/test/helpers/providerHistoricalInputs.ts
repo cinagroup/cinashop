@@ -18,6 +18,11 @@ if (sha(raw) !== 'ea633303a6c51eadf8897d04f102f2da37ace5f6aaa75bb7559820f7f90775
 const decode = (value: Uint8Array) => new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(value);
 const proof: { readerWiring: Row; sourceHistory: Row[]; noticeInput: Row; membershipInputs: Row[] } = JSON.parse(decode(raw));
 
+const membershipReaderRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/recharge-membership-reader-20261202.json'));
+if (sha(membershipReaderRaw) !== 'e506acfcf39b3ab7173b8e7cc946234431fdcb25dea88a13fa438eede64c30c4')
+  throw Error('Recharge membership historical reader proof differs');
+const membershipReader: Row = JSON.parse(decode(membershipReaderRaw));
+
 function matches(bytes: Buffer, image: Image): boolean {
   return bytes.length === image.bytes && sha(bytes) === image.sha256
     && createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex') === image.gitBlobSha1;
@@ -43,6 +48,7 @@ function reverse(row: Row, source: string): string {
 
 /** Input to the December 1 historical reader proof. */
 export function projectProviderReaderWiring(file: string, source: string): string {
+  if (file === membershipReader.file) return reverse(membershipReader, source);
   return file === proof.readerWiring.file ? reverse(proof.readerWiring, source) : source;
 }
 
