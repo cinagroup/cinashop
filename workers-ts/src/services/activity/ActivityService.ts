@@ -45,6 +45,7 @@ import { assertProductPurchaseQuantity, productPurchaseQuoteGuard } from '@/serv
 import { signAttachmentReferences } from "@/services/system/AttachmentService";
 import { PublicCatalogService } from "@/services/product/PublicCatalogService";
 import { renderPublishedArticleMediaReferences } from '@/services/content/ArticleContentPolicy';
+import { readSeckillFlatDefaultDisplay } from "./SeckillDefaultDisplaySchedule";
 import { readSeckillScheduleSlots, seckillDayStart, seckillScheduleView, seckillSlotMinutes } from "./SeckillScheduleService";
 import { publicSeckillTimePictures, renderSeckillTimePictures } from './SeckillTimeAssetPolicy';
 import { publicProductPictures, renderProductPictures } from './ProductAssetPolicy';
@@ -334,7 +335,7 @@ export class ActivityService {
   }
 
   /** 秒杀详情 */
-  async seckillDetail(id: number, now = new Date(), uid = 0) {
+  async seckillDetail(id: number, now = new Date(), uid = 0, displayTimeId: 0 | null = 0) {
     if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647 ||
         !Number.isSafeInteger(uid) || uid < 0 || uid > 2_147_483_647 || !Number.isFinite(now.getTime())) {
       throw new ValidateException('秒杀详情查询参数无效');
@@ -342,7 +343,7 @@ export class ActivityService {
     const result = await withTx(this.container, async tx => {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
       await themeDeadlines(tx);
-      return new ActivityService(createContainerFromDb(tx), this.env).seckillDetailSnapshot(id, now, uid);
+      return new ActivityService(createContainerFromDb(tx), this.env).seckillDetailSnapshot(id, now, uid, displayTimeId);
     });
     const [design, icons] = await Promise.all([
       renderActivityDetailDesign(this.env?.APP_KEY, result.design),
@@ -352,7 +353,7 @@ export class ActivityService {
       store_label: result.labels.map((label, i) => ({ ...label, icon: icons[i] })) };
   }
 
-  private async seckillDetailSnapshot(id: number, now: Date, uid: number) {
+  private async seckillDetailSnapshot(id: number, now: Date, uid: number, displayTimeId: 0 | null) {
     const current = uid > 0 ? await this.container.userDao.findForAuth(uid) : null;
     if (uid > 0 && (!current || current.status !== 1)) throw new ValidateException('请重新登录');
     const item = await this.container.storeSeckillDao.getById(id);
@@ -371,16 +372,17 @@ export class ActivityService {
     const schedule = await readSeckillScheduleSlots(this.container.db, item, activity);
     const design = await readActivityDetailDesign(this.container.db,item,1,uid);
     const labelIds = seckillCatalogReferences(item.storeLabelId);
-    const [buy_num, userCollect, rows] = await Promise.all([
+    const [buy_num, userCollect, rows, display] = await Promise.all([
       readSeckillDefaultBoughtQuantity(this.container.db, { uid, activityId: item.id }),
       readSeckillDefaultCollection(this.container.db, { uid, baseProductId: product.id }),
       readSeckillDefaultLabelRows(this.container.db, labelIds.ids, product),
+      readSeckillFlatDefaultDisplay(this.container.db, item.activityId, activity, item.status, displayTimeId, now),
     ]);
     const icons = await publicProductPictures(this.container.db, rows.map(row => ({
       type: row.ownerType, relationId: row.ownerId, image: row.icon,
     })));
     const labels = rows.map((row, i) => seckillDisplayLabel(row, icons[i]));
-    return { item: { ...safeActivityRow(item), activity, ...displayStock, brand_name: product.brandName,
+    return { item: { ...safeActivityRow(item), ...display, ...displayStock, brand_name: product.brandName,
       total: product.total, userLike: 0, uid, store_label_id: labelIds.display,
       schedule: seckillScheduleView(schedule, now) }, design, buy_num, userCollect, labels };
   }

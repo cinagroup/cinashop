@@ -8,6 +8,7 @@ import { ValidateException } from "@/utils/errors";
 import { UserCenterService } from "@/services/user/UserCenterService";
 import { UserSignCompatibilityService } from "@/services/user/UserSignCompatibilityService";
 import { UserCollectCompatibilityService } from "@/services/user/UserCollectCompatibilityService";
+import { observedDefaultSeckillTimeId } from "@/services/activity/SeckillDefaultRequestContext";
 import { ActivityService } from "@/services/activity/ActivityService";
 import {MembershipCouponService} from '@/services/activity/MembershipCouponService';
 import {readMembershipCouponBody} from '@/services/activity/MembershipCouponInput';
@@ -497,7 +498,8 @@ export async function seckillDetail(c: C) {
     return jsonOk(c, await new SeckillSkuCatalogService(c.get("container"),c.env).read(c.get("uid") ?? 0, c.req.param("id")));
   }
   const svc = new ActivityService(c.get("container"), c.env);
-  return jsonSeckillCurrentDetailSuccess(c, await svc.seckillDetail(Number(c.req.param("id")), new Date(), c.get("uid") ?? 0));
+  return jsonSeckillCurrentDetailSuccess(c, await svc.seckillDetail(Number(c.req.param("id")), new Date(), c.get("uid") ?? 0,
+    observedDefaultSeckillTimeId(c.req.url)));
 }
 
 export async function combinationList(c: C) {

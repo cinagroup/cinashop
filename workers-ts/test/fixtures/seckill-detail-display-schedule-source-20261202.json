@@ -1,0 +1,111 @@
+{
+  "predecessorCommit": "b799e18027a3a41082f19df4af3495cb37dee527",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/activity/ActivityService.ts",
+      "current": {
+        "bytes": 47481,
+        "sha256": "a808952b8595ca14d0c2821efe39109a0315a15c619a846a1e43b8ba9a7ce437",
+        "gitBlobSha1": "310e2ac816bc6cc9e1a9319eca2f9a31285ca155"
+      },
+      "predecessor": {
+        "bytes": 47204,
+        "sha256": "524d5a410287fb6978a6c55e47548fbfb069429836c982588746ba33a68d552a",
+        "gitBlobSha1": "e66803c3126d2c7788528dc392f27ba0427aafc2"
+      },
+      "inverseEdits": [
+        {
+          "start": 47,
+          "after": [
+            "import { readSeckillFlatDefaultDisplay } from \"./SeckillDefaultDisplaySchedule\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 337,
+          "after": [
+            "  async seckillDetail(id: number, now = new Date(), uid = 0, displayTimeId: 0 | null = 0) {\n"
+          ],
+          "before": [
+            "  async seckillDetail(id: number, now = new Date(), uid = 0) {\n"
+          ]
+        },
+        {
+          "start": 345,
+          "after": [
+            "      return new ActivityService(createContainerFromDb(tx), this.env).seckillDetailSnapshot(id, now, uid, displayTimeId);\n"
+          ],
+          "before": [
+            "      return new ActivityService(createContainerFromDb(tx), this.env).seckillDetailSnapshot(id, now, uid);\n"
+          ]
+        },
+        {
+          "start": 355,
+          "after": [
+            "  private async seckillDetailSnapshot(id: number, now: Date, uid: number, displayTimeId: 0 | null) {\n"
+          ],
+          "before": [
+            "  private async seckillDetailSnapshot(id: number, now: Date, uid: number) {\n"
+          ]
+        },
+        {
+          "start": 374,
+          "after": [
+            "    const [buy_num, userCollect, rows, display] = await Promise.all([\n"
+          ],
+          "before": [
+            "    const [buy_num, userCollect, rows] = await Promise.all([\n"
+          ]
+        },
+        {
+          "start": 378,
+          "after": [
+            "      readSeckillFlatDefaultDisplay(this.container.db, item.activityId, activity, item.status, displayTimeId, now),\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 384,
+          "after": [
+            "    return { item: { ...safeActivityRow(item), ...display, ...displayStock, brand_name: product.brandName,\n"
+          ],
+          "before": [
+            "    return { item: { ...safeActivityRow(item), activity, ...displayStock, brand_name: product.brandName,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/UserActivityController.ts",
+      "current": {
+        "bytes": 23752,
+        "sha256": "48cadcc2e33efbb4320801157d2e644e8feb11b34bab339e8b49969783da9894",
+        "gitBlobSha1": "c7388ff8e1f3a4aec9c03a5edf2fd1b89b365743"
+      },
+      "predecessor": {
+        "bytes": 23610,
+        "sha256": "fc79e5a05b5b50d250fb9a6e13ba2e1cdec05717048aaa1793ca615780679a39",
+        "gitBlobSha1": "8bcef19e4d39afab4431d82f77a40f033c424ecf"
+      },
+      "inverseEdits": [
+        {
+          "start": 10,
+          "after": [
+            "import { observedDefaultSeckillTimeId } from \"@/services/activity/SeckillDefaultRequestContext\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 500,
+          "after": [
+            "  return jsonSeckillCurrentDetailSuccess(c, await svc.seckillDetail(Number(c.req.param(\"id\")), new Date(), c.get(\"uid\") ?? 0,\n",
+            "    observedDefaultSeckillTimeId(c.req.url)));\n"
+          ],
+          "before": [
+            "  return jsonSeckillCurrentDetailSuccess(c, await svc.seckillDetail(Number(c.req.param(\"id\")), new Date(), c.get(\"uid\") ?? 0));\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

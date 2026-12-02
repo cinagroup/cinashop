@@ -101,6 +101,12 @@ function expectSigned(value: string, id: number) {
 }
 
 describe('default seckill same-snapshot assembler candidate', () => {
+  it('rejects a dangling nonzero parent before composing a legacy success', async () => {
+    const f = fixture({ parent: null });
+    await expect(f.read()).rejects.toThrow('秒杀父活动不存在');
+    expect(f.queries).toHaveLength(0);
+  });
+
   it('adds actual legacy delivery projection only with independently admitted single-config observations', async () => {
     const f = fixture({ deliveryConfig: { storeFuncStatus: 1, storeSelfMention: 0 } });
     const result = await renderSeckillDefaultDetailData('test-app-key', await f.read());

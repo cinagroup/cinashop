@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { getTableColumns } from 'drizzle-orm';
+import { storeActivity } from '../src/models/schema/activity_catalog';
 import { drizzle } from 'drizzle-orm/pg-proxy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AppVariables, Env } from '../src/env';
@@ -36,17 +38,28 @@ vi.mock('../src/services/activity/ProductAssetPolicy', async (load) => {
     renderProductPictures: vi.fn(async (_key, images: string[]) => images) };
 });
 
-function fixture(options: { uid?: number; user?: { status: number; isMoneyLevel: number } | null;
+function fixture(options: { parentId?: number; parentTimeIds?: string; slots?: [number, string, string][]; brokenSlotDb?: boolean;
+  uid?: number; user?: { status: number; isMoneyLevel: number } | null;
   catalog?: { type: number; relationId: number; sales: number; ficti: number; brandName: string | null };
   product?: { isShow: number; isDel: number; isVerify: number; isVipProduct: number; isPresaleProduct: number } | null } = {}) {
   const queries: { sql: string; params: unknown[] }[] = [];
   const product = options.product === undefined ? { isShow: 1, isDel: 0, isVerify: 1, isVipProduct: 0, isPresaleProduct: 0 } : options.product;
-  const row = { id: 20, type: 0, relationId: 0, productId: 70, activityId: 0, status: 1, isShow: 1, isDel: 0,
-    stock: 123, quota: 9, quotaShow: 10, title: '秒杀商品', cost: 'PRIVATE_COST', customForm: 'PRIVATE_FORM' };
+  const row = { id: 20, type: 0, relationId: 0, productId: 70, activityId: options.parentId ?? 0, status: 1, isShow: 1, isDel: 0,
+    timeId: '99', stock: 123, quota: 9, quotaShow: 10, title: '秒杀商品', cost: 'PRIVATE_COST', customForm: 'PRIVATE_FORM' };
   const findForAuth = vi.fn(async () => options.user === undefined ? { status: 1, isMoneyLevel: 0 } : options.user);
   const getById = vi.fn(async () => row);
   const db = drizzle(async (sql, params) => {
     queries.push({ sql, params });
+    if (/from "store_activity"/i.test(sql)) {
+      if (options.parentTimeIds === undefined) return { rows: [] };
+      const parent: Record<string, unknown> = { id: options.parentId, type: 1, status: 1, name: '直播秒杀',
+        time_id: options.parentTimeIds, start_day: 100, end_day: 200, is_del: 0 };
+      return { rows: [Object.values(getTableColumns(storeActivity)).map(col => parent[col.name] ?? null)] };
+    }
+    if (/from "store_seckill_time"/i.test(sql)) {
+      if (options.brokenSlotDb) throw Error('fixture slot storage unavailable');
+      return { rows: options.slots ?? [] };
+    }
     if (/from "store_product_label"/i.test(sql)) return { rows: [
       [6, '平台标签', 1, '#111', '#fff', '#ccc', '/static/tag.png', 0, 0],
       [7, '供应商标签', 2, '#222', '#fff', '#ccc', '/api/assets/77', 2, 8],
@@ -71,7 +84,7 @@ function fixture(options: { uid?: number; user?: { status: number; isMoneyLevel:
   return { request, row, queries, findForAuth, getById, service: new ActivityService(container as never) };
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('default seckill detail base-product visibility', () => {
   it('returns the existing flat view for an anonymous public product with real visibility predicates', async () => {
@@ -182,6 +195,55 @@ describe('default seckill detail base-product visibility', () => {
     const f = fixture({ uid: 11, user: { status: 1, isMoneyLevel: 1 } });
     expect(await (await f.request()).json()).toMatchObject({ status: 200, data: { id: 20 } });
     expect(f.findForAuth).toHaveBeenCalledExactlyOnceWith(11);
+  });
+
+  it.each([
+    { clock: '2024-06-01T00:59:59Z', status: 2, last: 0 },
+    { clock: '2024-06-01T01:00:00Z', status: 1, last: Date.parse('2024-06-01T02:00:00Z') / 1000 },
+    { clock: '2024-06-01T02:00:00Z', status: 0, last: 0 },
+  ])('projects the default parent display at $clock without changing purchase schedule', async ({clock, status, last}) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(clock));
+    const f = fixture({ parentId: 7, parentTimeIds: '8,0,9', slots: [[8,'09:00','10:00']] });
+    const response = await f.request('?time=10&status=1');
+    expect(await response.json()).toMatchObject({ status: 200, data: { status, last_time: last, schedule: {state: 'active'},
+      activity: { id: 7, name: '直播秒杀', startDay: 100, endDay: 200, timeId: '8,0,9',
+        start_day: 100, end_day: 200, time_id: {'0': 8, '2': 9} } } });
+    const query = f.queries.find(q => q.sql.includes('from "store_seckill_time"'))!;
+    expect(query.params).toEqual([1,8,9,65]); // Uses parent IDs only, in this snapshot.
+    expect(f.queries[0].sql).toMatch(/REPEATABLE READ, READ ONLY/);
+  });
+
+  it.each(['?time_id=8','?time_id=','?time.id=8','?time+id=8','?time_id%5B%5D=8',
+    '?time_id=0&time_id=8','?%20time_id%00suffix=8','?time%5Bid=8','?u=1;time_id=8'])(
+    'preserves the flat response for a time_id that needs PHP request filtering (%s)', async query => {
+      const f = fixture({ parentId: 7, parentTimeIds: '8', slots: [[8,'09:00','10:00']] });
+      const body = await (await f.request(query)).json<{data: Record<string, unknown>}>();
+      expect(body.data).toMatchObject({status: 1, schedule: {state: 'active'}, activity: { timeId: '8' }});
+      expect(body.data).not.toHaveProperty('last_time');
+      expect(f.queries.some(q => q.sql.includes('from "store_seckill_time"'))).toBe(false);
+    });
+
+  it('uses the child status when no parent was referenced and keeps unsupported or dangling parents observable', async () => {
+    const absent = fixture();
+    expect(await (await absent.request()).json()).toMatchObject({data: {activity: null,status: 1,last_time: 0}});
+    expect(absent.queries.some(q => q.sql.includes('from "store_seckill_time"'))).toBe(false);
+    for (const parentTimeIds of [undefined, '8,invalid']) {
+      const f = fixture({parentId: 7,parentTimeIds});
+      const body = await (await f.request()).json<{data: Record<string, unknown>}>();
+      expect(body.data).not.toHaveProperty('last_time');
+    }
+    const malformed = fixture({ parentId: 7, parentTimeIds: '8', slots: [[8,'09:35:00','10:00']] });
+    const body = await (await malformed.request()).json<{ status: number; data: Record<string, unknown> }>();
+    expect(body).toMatchObject({ status: 200, data: { status: 1, activity: { timeId: '8' } } });
+    expect(body.data).not.toHaveProperty('last_time');
+  });
+
+  it('surfaces slot query failures and unexpected rows', async () => {
+    const broken = fixture({ parentId: 7, parentTimeIds: '8', brokenSlotDb: true });
+    expect(await (await broken.request()).json()).toMatchObject({ status: 400 });
+    const wrongRow = fixture({ parentId: 7, parentTimeIds: '8', slots: [[9,'09:00','10:00']] });
+    expect(await (await wrongRow.request()).json()).toMatchObject({ status: 400, msg: '秒杀展示时段结果无效' });
   });
 
   it.each([null, { status: 0, isMoneyLevel: 1 }])('rejects missing or disabled authenticated user before activity and product reads', async user => {

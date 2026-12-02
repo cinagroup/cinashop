@@ -90,3 +90,18 @@ export function projectSeckillDefaultRequestContext(input: {
     isWechat: formType.toLowerCase() === 'wechat', isSsl: input.trustedTransportSsl,
   });
 }
+
+/** Think Request returns the integer default before filters when the key is absent.
+ * An explicit string goes through configurable PHP filter_str before the integer cast.
+ * PHP normalizes spaces and dots in parameter names and accepts array syntax. */
+export function observedDefaultSeckillTimeId(requestUrl: string): 0 | null {
+  const url = new URL(requestUrl);
+  // A raw semicolon may separate parameters under the PHP input configuration.
+  if (url.search.includes(';')) return null;
+  for (const key of url.searchParams.keys()) {
+    const name = key.split('\0', 1)[0].replace(/^ +/, '').replace(/[ .]/g, '_');
+    const root = name.split('[', 1)[0];
+    if (root === 'time_id' || name.replace(/\[/g, '_') === 'time_id') return null;
+  }
+  return 0;
+}

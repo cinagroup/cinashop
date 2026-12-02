@@ -68,7 +68,7 @@ PHP 和 Worker 的默认详情在 quota 正数时以一位小数显示 `(quota_s
 
 PHP 的时段状态依赖请求上下文、配置时段、当前时区时间和活动状态；不得将当前 schedule DTO 与旧字段默认视为等价。旧的规格结果也需要分别对照 activity/base SKU 身份、价格、会员处理及字段类型。
 
-PHP 父活动不存在时 `activity` 为 `[]`，存在时只投影 `id,start_day,end_day,time_id`；当前 Worker 扁平视图的完整父行或 null 不能当作该字段的等价实现。展示时段先对请求 `time_id` 作原整数转换，假值时仅回退父活动的 `time_id`，不回退秒杀子行。内部 `SeckillDefaultDisplaySchedule` 已按实际 DAO 启用条件、`start_time ASC,id DESC` 及上海时钟读取显示状态，保留单条未来为 2、多条都不在当前场为 0 的差别；非零已转换安全整数若超出目标表 int32 ID 域，则无匹配而不错误回退父 ID；它不做父子日期裁剪及购买授权。新增 `SeckillDefaultRequestContext` 对调用方已完成真实兼容过滤的三字段 frame 执行受支持 PHP 数字前缀/字符串转换、`Form-type` 小写精确识别与可信传输 SSL；它不读 `param_filter_*`，不将原始 Hono query 冒充已过滤值，超界/非标量拒绝。默认 Controller 已向服务传递 `c.env`，使详情媒体签名沿真实请求绑定执行；实际过滤权威、旧弱值完整合同与上述展示上下文接入仍待完成，这些输入都不能成为用户身份或购买资格来源。
+PHP 的 `activity_id=0` 时 `activity` 为 `[]`。非零 ID 调用 `StoreActivityServices::getInfo`，读取 `id,start_day,end_day,time_id`，查无父行会抛错。嵌套投影现校验该区别。展示时段先对请求 `time_id` 作原整数转换，假值时仅回退父活动的 `time_id`，不回退秒杀子行。内部 `SeckillDefaultDisplaySchedule` 已按实际 DAO 启用条件、`start_time ASC,id DESC` 及上海时钟读取显示状态，保留单条未来为 2、多条都不在当前场为 0 的差别；非零已转换安全整数若超出目标表 int32 ID 域，则无匹配而不错误回退父 ID；它不做父子日期裁剪及购买授权。新增 `SeckillDefaultRequestContext` 对调用方已完成真实兼容过滤的三字段 frame 执行受支持 PHP 数字前缀/字符串转换、`Form-type` 小写精确识别与可信传输 SSL；它不读 `param_filter_*`，不将原始 Hono query 冒充已过滤值，超界/非标量拒绝。默认 HTTP 路由在缺省 `time_id` 时使用 Think Request 已证明的整数 0。扁平详情在原只读快照内读取父活动展示时段，返回 `status`、`last_time`；已有父对象保留原字段并带上旧四字段，未引用父活动继续返回 null。购买资格沿用现有 `schedule`。显式传值（含 PHP 名称别名和数组写法）要先取得真实 `param_filter_data/type` 及过滤器结果。此时以及父行悬空或时段配置超出已验证域时，扁平接口沿用原响应，省略 `last_time`；可据此区分“未计算”和已计算为零。其余展示参数、配置读取和完整弱值语义仍待验收。
 
 PHP 二维码会按分享配置和微信请求选择临时微信二维码或二维码图片路径。`ActivityJoinService.activityDetailCode` 在另一接口构造站点 URL/SVG，尚未证明能替代这里的微信二维码及缓存效果。
 

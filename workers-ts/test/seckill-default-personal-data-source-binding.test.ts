@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
-const { projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
-  projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
+const { projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
+  projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
 } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(import.meta.dirname, '../..');
@@ -46,7 +46,8 @@ describe('exact default seckill personal data historical layer', () => {
   it('binds the stock and product-read changes to the previous complete ActivityService image', () => {
     const row = images[0];
     const current = readFileSync(resolve(root, row.file), 'utf8');
-    expect([Buffer.byteLength(current), sha(current), blob(current)]).toEqual(
+    const beforeSchedule = projectSeckillDisplaySchedulePredecessor(row.file, current);
+    expect([Buffer.byteLength(beforeSchedule), sha(beforeSchedule), blob(beforeSchedule)]).toEqual(
       [47204, '524d5a410287fb6978a6c55e47548fbfb069429836c982588746ba33a68d552a', 'e66803c3126d2c7788528dc392f27ba0427aafc2'],
     );
     const accepted = projectSeckillDetailProductPredecessor(row.file, current);

@@ -13,7 +13,7 @@ import { readSeckillDefaultAttributeSources, projectSeckillDefaultAttributeSourc
 import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
 import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
 import { seckillDetailStock } from './SeckillDetailStock';
-import { readSeckillDefaultDisplaySchedule } from './SeckillDefaultDisplaySchedule';
+import { readSeckillDefaultDisplaySchedule, seckillDisplayTimeIds } from './SeckillDefaultDisplaySchedule';
 import { readSeckillDefaultDeliveryType, type SeckillDeliveryConfigObservation } from './SeckillDefaultDeliveryType';
 import { readSeckillDefaultRecommendedReplies, renderSeckillDefaultRecommendedReplies, type SeckillRecommendedReplyConfig } from './SeckillDefaultRecommendedReplies';
 import { readSeckillDefaultVipPriceEnabled, projectSeckillDefaultVipPrice, type SeckillDefaultVipConfigObservation, type SeckillDefaultVipRightObservation } from './SeckillDefaultVipPrice';
@@ -33,22 +33,6 @@ function legacyAddTime(value: number): string {
   if (value === 0) return '';
   const parts = Object.fromEntries(activityDate.formatToParts(new Date(value * 1000)).map(({type,value}) => [type,value]));
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
-}
-
-/** PHP timeId getter filters PHP-empty string members without reindexing.
- * Preserve the JSON array/object distinction for the supported ID domain. */
-function timeIds(raw: string | null): number[] | Record<string, number> {
-  if (!raw || raw === '0') return [];
-  if (raw.length > 1024) throw new ValidateException('秒杀展示时段超过完整读取容量');
-  const entries: [string, number][] = [];
-  const parts = raw.split(',');
-  if (parts.length > 64) throw new ValidateException('秒杀展示时段超过完整读取容量');
-  parts.forEach((value, index) => {
-    if (value === '' || value === '0') return;
-    if (!/^[1-9]\d{0,9}$/.test(value) || !positiveId(Number(value))) throw new ValidateException('秒杀展示时段无效');
-    entries.push([String(index), Number(value)]);
-  });
-  return entries.every(([index], i) => index === String(i)) ? entries.map(([, id]) => id) : Object.fromEntries(entries);
 }
 
 /** PHP associative array values are JSON lists only when the insertion-order
@@ -79,11 +63,12 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
       (parent !== null && parent.id !== activity.activityId) || (parent !== null && !positiveId(parent.id))) {
     throw new ValidateException('秒杀详情读取参数无效');
   }
+  if (activity.activityId !== 0 && !parent) throw new NotFoundException('秒杀父活动不存在');
   if (activity.isShow !== 1 || activity.isDel !== 0 || activity.status !== 1) throw new NotFoundException('秒杀商品不存在');
   const configProjection = input.configFrame === undefined ? undefined : projectSeckillDefaultConfig(input.configFrame);
   const base = await readSeckillDefaultProduct(tx, activity);
   const labels = seckillCatalogReferences(activity.storeLabelId), ensures = seckillCatalogReferences(activity.ensureId);
-  const parentTimeIds = parent ? timeIds(parent.timeId) : [];
+  const parentTimeIds = parent ? seckillDisplayTimeIds(parent.timeId) : [];
   const deliveryType = input.deliveryConfig === undefined ? undefined : await readSeckillDefaultDeliveryType(tx, {
     type: activity.type, relationId: activity.relationId, rawDeliveryType: activity.deliveryType, config: input.deliveryConfig,
   });
@@ -154,7 +139,7 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     sort: activity.sort, add_time: legacyAddTime(activity.addTime),
     ...seckillDetailStock(activity.quota, activity.quotaShow),
     activity: parent ? { id: parent.id, start_day: parent.startDay, end_day: parent.endDay, time_id: parentTimeIds } : [],
-    time_id: timeIds(activity.timeId), brand_name: base.brandName, total: base.total,
+    time_id: seckillDisplayTimeIds(activity.timeId), brand_name: base.brandName, total: base.total,
     ...displaySchedule,
     ...(deliveryType === undefined ? {} : { delivery_type: deliveryType }),
     store_label_id: labels.display, store_label, ensure_id: ensures.display, ensure,
