@@ -223,6 +223,25 @@ describe.sequential('first official binding for a previously registered routine 
     }
   });
 
+  it('rejects an overlength provider union ID without touching the stored member or delivering the article', async () => {
+    const f = await storefront();
+    const unionid = randomBytes(15).toString('hex');
+    const uid = await existingRoutineMember(unionid, 0, 0), inviter = await newReferrer();
+    f.provider.unionid = unionid + 'x';
+    const address = await f.subscribe(inviter, now() - 3);
+    await expect(f.service.processMessage(address)).rejects.toThrow();
+    expect(await db`SELECT user_type FROM public.wechat_user WHERE uid=${uid}`).toEqual([{ user_type: 'routine' }]);
+    expect(await db`SELECT spread_uid FROM public."user" WHERE uid=${uid}`).toEqual([{ spread_uid: 0 }]);
+    expect(await db`SELECT uid FROM public.user_spread`).toHaveLength(0);
+    expect(await db`SELECT uid FROM public.user_friends`).toHaveLength(0);
+    expect(f.provider.sends).toHaveLength(0);
+    f.provider.unionid = unionid;
+    expect(await db`UPDATE public.wechat_callback_outbox SET available_time=0
+      WHERE id=${address.outboxId} AND status='FAILED' RETURNING id`).toHaveLength(1);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await relation(f.openid)).toMatchObject([{ uid, spread_uid: inviter, spread_count: 1 }]);
+  });
+
   it('rolls back the official identity and referral together, then completes the same delivery on retry', async () => {
     const f = await storefront();
     f.provider.unionid = 'u' + randomBytes(12).toString('hex');
