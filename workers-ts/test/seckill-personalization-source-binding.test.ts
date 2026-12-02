@@ -49,7 +49,9 @@ describe('exact seckill personalization historical source layer', () => {
     expect(sha(previous)).toBe(at416Sha);
     const oldProof = readFileSync(resolve(root, 'workers-ts/test/fixtures/seckill-visibility-source-binding-20261201.json'));
     expect(sha(oldProof)).toBe('3dcac38bdf00642c1d1f59ef9700501a9cb0b7c1e9dc46ab1dc26af0b85a92cd');
-    expect(JSON.parse(oldProof.toString('utf8')).sources).toHaveLength(7);
+    // Buffer's default decoding is UTF-8; no explicit encoding is needed
+    // for this JSON fixture.
+    expect(JSON.parse(oldProof.toString()).sources).toHaveLength(7);
   });
 
   it.each([

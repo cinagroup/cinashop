@@ -21,16 +21,18 @@
 | `replyCount` | 同一原商品的评价总数。 |
 | `productAttr` | `getProductAttrDetailCache(id, uid, 0, 1, product_id, productInfo)` 的属性结果。 |
 | `productValue` | 同一调用的规格结果；不能把当前 selection 的 `skus` 直接改名。 |
-| `routine_contact_type` | PHP 配置值，默认 0；需保留实际值的转换合同。 |
-| `store_func_status` | PHP 配置转整数，缺省 1。 |
+| `routine_contact_type` | PHP 批量配置的原值，不在此强转；经实际 `more()` 调用链，缺失或 JSON null 变为空字符串。 |
+| `store_func_status` | PHP 批量配置转整数；实际 `more()` 普通 key 调用将缺失或 JSON null 变为空字符串，最终为整数 0，不能只按方法中的 `?? 1` 推断为 1。 |
 | `store_self_mention` | 门店开启时配置转整数、缺省 0；门店关闭时为 0。 |
 | `site_name` | 配置，缺省空字符串。 |
-| `share_qrcode` | 配置，缺省 0；也参与二维码分支选择。 |
+| `share_qrcode` | PHP 批量配置原值，缺失或 JSON null 经 `more()` 变为空字符串；也参与二维码分支选择，不能预先当作整数 0。 |
 | `product_poster_title` | 配置，缺省空字符串。 |
 
 订单数量的实际 DAO 条件是同 `uid`、`type = 1`、`activity_id = id`、`pid IN (0, -1)`，以及 `paid = 1 OR (paid = 0 AND is_del = 0)`。汇总 `total_num`，NULL 回退 0。PHP 对 UID 0 也调用这个查询；未证明其记录集必空，不能直接以匿名用户为由返回常量 0。
 
 `StoreNewcomerService` 中存在相近查询和 envelope，但使用 type 7，且跳过 UID 0。它可作实现参考，不能直接当作秒杀等价实现。
+
+配置默认值须沿真实调用链读取：`SystemConfigService::more()` 的这次普通字符串 key 列表经过 `Arr::getDefaultValue`，每个缺失或 JSON null 值均补为空字符串；异常回退同样如此。非 null 的 JSON 标量、数组或对象保留 PHP 值，不统一转字符串。`routine_contact_type`、`site_name`、`share_qrcode`、`product_poster_title` 在此直接传递，`store_func_status` 转 PHP 整数，后者为真时才把 `store_self_mention` 转整数，否则为 0。另一个配送读取链使用独立的 `sys_config` 调用，不能据此假定其缓存、上下文与批量读取相同。目标库配置原值、读取预算及可读权限仍未验收。
 
 ## 秒杀属性与规格的具体合同
 
@@ -54,7 +56,11 @@ PHP 在 quota 正数时以一位小数显示 `(quota_show - quota) / quota_show 
 
 PHP 的时段状态依赖请求上下文、配置时段、当前时区时间和活动状态；不得将当前 schedule DTO 与旧字段默认视为等价。旧的规格结果也需要分别对照 activity/base SKU 身份、价格、会员处理及字段类型。
 
+PHP 父活动不存在时 `activity` 为 `[]`，存在时只投影 `id,start_day,end_day,time_id`；当前 Worker 的完整父行或 null 不能当作该字段的等价实现。展示时段先对请求 `time_id` 作原整数转换，假值时仅回退父活动的 `time_id`，不回退秒杀子行。默认 Controller 已向服务传递 `c.env`，使详情媒体签名沿真实请求绑定执行；旧 `time_id/time/status`、`Form-type`/SSL 展示上下文仍需真实接线；这些输入都不能成为用户身份或购买资格来源。
+
 PHP 二维码会按分享配置和微信请求选择临时微信二维码或二维码图片路径。`ActivityJoinService.activityDetailCode` 在另一接口构造站点 URL/SVG，尚未证明能替代这里的微信二维码及缓存效果。
+
+已存在的 `LegacyShareCodeService` 提供 type 1、公众号/图片生成及持久 landing 的真实实现，可复用经审查的 provider primitives；其 scene、目的页、缓存键、返回字段和独立事务与本详情不同，不能直接当作 `code_base`。PHP 默认图片分支使用 `goods_seckill_details` 目的页，附件缓存名仅含活动 ID，后续请求可能复用首个 UID/time/status 的图；临时分支会调用公众号并写二维码表。必须明确适配及验收这些实际副作用，不能用空图或另一个 SVG 凑齐响应。
 
 PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，捕获并记录错误。排队成功不证明 job 已执行。当前 `ProductExperienceService.recordVisit` 使用 product 类型和自己的事务，不能冒充 seckill 访问记录或在只读事务里完成写入。
 
