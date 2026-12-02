@@ -148,7 +148,10 @@ async function readNews(container: Container, env: Env, admittedSiteOrigin: stri
         AND relation_id=${row.ownerRelationId} AND is_show=1 AND is_del=0 AND status=1 LIMIT 2`);
     if (products.length !== 1) return unavailable();
     const { title, description, image } = products[0];
-    const [reference] = await publicProductPictures(tx, [{ type: row.ownerType, relationId: row.ownerRelationId, image }], 256);
+    // Store catalogue images use the platform media library. The store ID
+    // above still binds the ticket, activity, product and visible store.
+    const mediaOwner = row.ownerType === 1 ? { type: 0, relationId: 0 } : { type: row.ownerType, relationId: row.ownerRelationId };
+    const [reference] = await publicProductPictures(tx, [{ ...mediaOwner, image }], 256);
     if (image && !reference) return unavailable();
     return { appId: config.appId, recipient: payload.fromUser, eventType, eventTime, title, description,
       reference, origin, ticketIssuedAt: row.issuedAt, url: newsUrl(origin, row, descriptor.newsPath), expiresAt: row.expiresAt } as const;

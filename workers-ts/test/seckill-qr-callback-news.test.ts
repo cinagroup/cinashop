@@ -1,3 +1,6 @@
+import { createHmac } from 'node:crypto';
+import { getTableColumns } from 'drizzle-orm';
+import { systemAttachment } from '../src/models/schema/attachment';
 import { drizzle } from 'drizzle-orm/pg-proxy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
@@ -26,10 +29,12 @@ async function envelope(changes: Changes = {}) {
   return { outer, query: { signature: '', msgSignature: wechatXmlText(outer,'MsgSignature')!, nonce: 'nonce', timestamp: String(time) } };
 }
 
-function fixture() {
+function fixture(productOwner = owner) {
   vi.spyOn(Date,'now').mockReturnValue(time * 1000);
-  const records = [{ ...row }];
-  const observations = { visible: true, safe: true, account: appId, ticketError: false, image: '/static/seckill.png' };
+  const records = [{ ...row, ...productOwner }];
+  const asset = { attId: 43, type: 1, relationId: 0, moduleType: 1, fileType: 1, imageType: 8,
+    name: 'attachments/admin/1/cover.png', attDir: '/api/assets/43', attType: 'image/png' };
+  const observations = { visible: true, storeVisible: true, safe: true, account: appId, ticketError: false, image: '/static/seckill.png' };
   const reads: string[] = [];
   let transactions = 0;
   let active = false;
@@ -44,16 +49,25 @@ function fixture() {
       if (observations.ticketError) throw Error('driver with secret ' + ticket);
       result = params[0] === appId && params[1] === ticket ? records : [];
     } else if (sql.includes('JOIN ONLY public.store_product p')) {
-      result = observations.visible ? [{ ...owner, parentId: 0, productType: 0 }] : [];
+      result = observations.visible ? [{ ...productOwner, parentId: 0, productType: 0 }] : [];
+    } else if (sql.includes('FROM ONLY public.system_store ')) {
+      expect(sql).toContain('AND is_show=1 AND is_del=0 AND is_store=1');
+      expect(params).toEqual([productOwner.ownerRelationId]);
+      result = observations.storeVisible ? [{ id: productOwner.ownerRelationId }] : [];
+    } else if (sql.includes('from "system_attachment"')) {
+      expect(sql).toMatch(/"att_id" in \(\$1\).*"file_type" = \$2.*"module_type" = \$3.*"image_type" = \$4/);
+      const match = [asset.attId, asset.fileType, asset.moduleType, asset.imageType].every((value, i) => value === params[i]);
+      const data = Object.keys(getTableColumns(systemAttachment)).map(key => Reflect.get(asset, key) ?? null);
+      return { rows: match ? [data] : [] };
     } else if (sql.includes('store_name AS title')) {
-      expect(params).toEqual([21, 17, 0, 0]);
+      expect(params).toEqual([productOwner.activityId, productOwner.baseProductId, productOwner.ownerType, productOwner.ownerRelationId]);
       result = [{ title: '限时款', description: '活动介绍', image: observations.image }];
     } else throw Error('Unexpected callback read');
     return { rows: result as unknown as unknown[][] };
   });
   const config = { from: () => config, where: () => config, orderBy: () => config,
     limit: () => [{ menuName: 'wechat_appid', value: JSON.stringify(observations.account) }] };
-  const tx = { execute: db.execute.bind(db), select: () => { expect(active).toBe(true); return config; } };
+  const tx = { execute: db.execute.bind(db), select: (fields?: unknown) => { expect(active).toBe(true); return fields ? config : db.select(); } };
   const container = { db: { async transaction(fn: (handle: typeof tx) => Promise<unknown>) {
     expect(active).toBe(false);
     active = true; transactions++;
@@ -64,7 +78,7 @@ function fixture() {
   const project = (input: Awaited<ReturnType<typeof envelope>>, site = origin) =>
     readSeckillQrCallbackNews(container, env, input.query, input.outer, site);
   const persisted = (event: WechatCallbackEvent) => readPersistedSeckillQrCallbackNews(container, env, event, origin);
-  return { observations, records, reads, transactions: () => transactions, project, persisted };
+  return { observations, records, reads, asset, transactions: () => transactions, project, persisted };
 }
 afterEach(() => vi.restoreAllMocks());
 
@@ -93,6 +107,36 @@ describe('account-bound temporary seckill QR callback article', () => {
     }
     f.observations.visible = false;
     await expect(f.persisted(event)).rejects.toThrow();
+  });
+  it('keeps the real store identity while rendering a static cover and a signed platform R2 cover', async () => {
+    const f = fixture({ ...owner, ownerType: 1, ownerRelationId: 29 }), input = await envelope();
+    expect((await f.project(input))?.article.image).toBe(origin + '/static/seckill.png');
+    f.observations.image = f.asset.attDir;
+    const signature = createHmac('sha256', 'synthetic').update('GET\n/api/assets/43\n' + (time + 900)).digest('base64url');
+    expect((await f.project(input))?.article.image).toBe(origin + '/api/assets/43?expires=' + (time + 900) + '&signature=' + signature);
+    expect(f.reads.filter(q => q.includes('FROM ONLY public.system_store '))).toHaveLength(2);
+    expect(f.reads.some(q => q.includes('from "system_attachment"'))).toBe(true);
+  });
+  it('rejects an inactive store and a ticket for another store before reading the cover', async () => {
+    const f = fixture({ ...owner, ownerType: 1, ownerRelationId: 29 }), input = await envelope();
+    f.observations.storeVisible = false;
+    await expect(f.project(input)).rejects.toThrow('归属已变化');
+    f.observations.storeVisible = true;
+    f.records[0].ownerRelationId = 30;
+    await expect(f.project(input)).rejects.toThrow('归属已变化');
+    expect(f.reads.some(q => q.includes('store_name AS title'))).toBe(false);
+  });
+  it.each([
+    { type: 4, relationId: 29, name: 'attachments/supplier/29/cover.png' },
+    { type: 1, relationId: 30, name: 'attachments/admin/1/cover.png' },
+    { moduleType: 2 },
+    { imageType: 1 },
+    { name: 'attachments/admin/30/cover.png' },
+  ])('refuses media outside the platform catalogue for a verified store', async changes => {
+    const f = fixture({ ...owner, ownerType: 1, ownerRelationId: 29 });
+    Object.assign(f.asset, changes);
+    f.observations.image = f.asset.attDir;
+    await expect(f.project(await envelope())).rejects.toThrow('来源暂不可用');
   });
   it('distinguishes PHP false scan "0" from a subscribe with the anonymous scene', async () => {
     const f = fixture();
