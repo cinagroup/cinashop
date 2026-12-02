@@ -25,6 +25,26 @@ describe('PHP-derived welcome form candidate',()=>{
   expect(result.attachments).toEqual([{msgtype:'future',nested:[{[key]:subtree,ordinary:'outside'}]}]);
   expect(result.content).toBe('hello');
  });
+ it.each(phpFilterExceptions)('preserves finite fractions throughout PHP-exempt %s subtrees',key=>{
+  const seen:string[]=[];
+  const body={content:'DROP:hello',attachments:[{msgtype:'future',nested:[{[key]:{amount:1.5,values:[-2.25,{deep:0.5}],label:'DROP:retained'},ordinary:'DROP:outside'}]}]};
+  const result=normalize(body,{filterString(value){seen.push(value);return value.replaceAll('DROP:','');}});
+  expect(result.attachments).toEqual([{msgtype:'future',nested:[{[key]:{amount:1.5,values:[-2.25,{deep:0.5}],label:'DROP:retained'},ordinary:'outside'}]}]);
+  expect(result.content).toBe('hello');expect(seen).not.toContain('DROP:retained');expect(seen).toContain('DROP:outside');
+  expect(normalize({content:'hello',attachments:[{msgtype:'future',[key]:1.5}]},identity).attachments).toEqual([{msgtype:'future',[key]:1.5}]);
+  expect(()=>normalize({content:'hello',attachments:[{msgtype:'future',[key]:1.5,ordinary:1.5}]},identity)).toThrow('welcome_body_number');
+ });
+ it('retains fractional exempt snapshots even when a later filter mutates the input',()=>{
+  const description={amount:1.5,values:[0.5]};const body={content:'hello',attachments:[{msgtype:'future',description}]};
+  const result=normalize(body,{filterString(value){description.amount=9.5;description.values[0]=7.5;return value.toUpperCase();}});
+  expect(result.attachments).toEqual([{msgtype:'FUTURE',description:{amount:1.5,values:[0.5]}}]);
+  const saved=(result.attachments as any)[0].description;expect(Object.isFrozen(saved)).toBe(true);expect(Object.isFrozen(saved.values)).toBe(true);
+ });
+ it('rejects nonfinite and unsafe integer values even within an exempt subtree',()=>{
+  for(const n of [Number.NaN,Number.POSITIVE_INFINITY,Number.NEGATIVE_INFINITY,Number.MAX_SAFE_INTEGER+1,-(Number.MAX_SAFE_INTEGER+1)]){
+   expect(()=>normalize({content:'hello',attachments:[{msgtype:'future',description:{value:n}}]},identity)).toThrow('welcome_body_number');
+  }
+ });
  it('copies exempt subtrees before filtering and freezes the copied output',()=>{
   const description={text:'DROP:original',nested:['DROP:original']};
   const body={content:'DROP:hello',attachments:[{msgtype:'future',description}]};

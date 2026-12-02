@@ -11,16 +11,16 @@ const own=(v:object,k:string):unknown=>{const d=Object.getOwnPropertyDescriptor(
  * request policy; no attachment-count limit is imposed here. */
 function copy(input:unknown):JSONValue{
  const active=new WeakSet<object>();
- function visit(x:unknown,depth:number):JSONValue{
+ function visit(x:unknown,depth:number,exempt:boolean):JSONValue{
   void depth;
   if(x===null||typeof x==='boolean')return x;
   if(typeof x==='string')return x;
-  if(typeof x==='number'){if(!Number.isSafeInteger(x))return invalid('number');return x;}
+  if(typeof x==='number'){if(!Number.isSafeInteger(x)&&!(exempt&&Number.isFinite(x)&&!Number.isInteger(x)))return invalid('number');return x;}
   if(!x||typeof x!=='object')return invalid('type');if(active.has(x))return invalid('cycle');active.add(x);
-  if(Array.isArray(x)){if(Object.getPrototypeOf(x)!==Array.prototype||Reflect.ownKeys(x).length!==x.length+1)return invalid('array');const a:JSONValue[]=[];for(let i=0;i<x.length;i++)a.push(visit(own(x,String(i)),depth+1));active.delete(x);return a;}
-  if(![Object.prototype,null].includes(Object.getPrototypeOf(x)))return invalid('object');const out:{[k:string]:JSONValue}=Object.create(null);for(const k of Reflect.ownKeys(x)){if(typeof k!=='string')return invalid('key');out[k]=visit(own(x,k),depth+1);}active.delete(x);return out;
+  if(Array.isArray(x)){if(Object.getPrototypeOf(x)!==Array.prototype||Reflect.ownKeys(x).length!==x.length+1)return invalid('array');const a:JSONValue[]=[];for(let i=0;i<x.length;i++)a.push(visit(own(x,String(i)),depth+1,exempt));active.delete(x);return a;}
+  if(![Object.prototype,null].includes(Object.getPrototypeOf(x)))return invalid('object');const out:{[k:string]:JSONValue}=Object.create(null);for(const k of Reflect.ownKeys(x)){if(typeof k!=='string')return invalid('key');out[k]=visit(own(x,k),depth+1,exempt||filterExcept.has(k));}active.delete(x);return out;
  }
- return visit(input,0);
+ return visit(input,0,false);
 }
 function isRecord(x:JSONValue):x is {[key:string]:JSONValue}{return x!==null&&typeof x==='object'&&!Array.isArray(x);}
 /** PHP empty() on the JSON subset. Empty objects represent empty PHP arrays. */

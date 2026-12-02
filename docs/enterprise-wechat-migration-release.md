@@ -61,6 +61,14 @@ stage or connect the byte, PCRE and URL helpers to a complete production
 boolean coercion, arbitrary numbers and numeric object key ordering also remain
 outside the candidate's established compatibility.
 
+Finite fractional numbers inside a filter-exempt subtree are preserved by the
+input snapshot, including nested arrays. Ordinary fields retain the existing
+integer restriction; non-finite values and unsafe integers are rejected even
+inside an exempt subtree. This fixes a rejected `description: 1.5` attachment
+value without calling the string filter on that subtree. It does not recover
+numeric source text lost by JSON parsing or establish the target PHP
+`serialize_precision`, arbitrary-number or JSON byte equivalence.
+
 The Admin editor preserves JSON strings for type/sort and string, array or
 associative-object member inputs in the prepared request. It leaves filtering
 and numeric/member conversion to the server. Historical null content and
@@ -298,3 +306,30 @@ migration prerequisites; and complete native PostgreSQL, all-writer, locking,
 rollback and recovery validation. Also complete route wiring, tenant and
 permission checks, and the remaining PHP compatibility work. Generated SQL and
 mock tests are preparation artifacts, not evidence that those steps have passed.
+
+The same CLI can prepare a restricted rollback candidate after the actual
+installation record provides the writer role OID. Supply the same target
+binding and the recorded role OID; do not predict it or use the template OID.
+The following variables must come from the reviewed installation record. They
+are unverified inputs to this offline tool, not proof of target identity:
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/prepare-welcome-catalog-release.ts rollback \
+  --source migration-test/fixture/0195_work_callback_other_source122.sql \
+  --database "$welcome_database" --database-oid "$welcome_database_oid" \
+  --login "$welcome_login" --login-oid "$welcome_login_oid" \
+  --installer "$welcome_installer" --installer-oid "$welcome_installer_oid" \
+  --owner "$welcome_writer" --writer-oid "$welcome_writer_oid_from_installation_record" \
+  --sql-out migration-test-output/rollback.sql \
+  --plan-out migration-test-output/rollback-plan.json
+```
+
+This mode uses the existing rollback renderer and preserves its exact catalog,
+role and empty-evidence checks. Nonempty receipts, reservations, capabilities,
+action versions and other protected evidence make rollback refuse data loss.
+Existing contact actions can populate version rows during installation, so even
+an installation with no later application writes may refuse this rollback.
+Generating SQL does not establish that rollback is possible on the target;
+backup, all-writer coordination and native installation/recovery acceptance
+remain necessary. The plan is marked uninstalled and unverified. Neither mode
+connects to a database or executes SQL.
