@@ -24,7 +24,7 @@ function fixture() {
   const env = { APP_KEY: 'fixture-key', PUBLIC_H5_ORIGIN: origin } as Env;
   const article = { title: '限时秒杀', description: '产品说明', url: origin + '/pages/activity/goods_details/index?type=1&id=21&spid=8&time=09:00&status=1',
     image: origin + '/static/test.png' };
-  const news: SeckillQrCallbackNews = { appId: 'article-app', recipient: 'test-scanner', eventType: 'scan', eventTime: 135, article };
+  const news: SeckillQrCallbackNews = { appId: 'article-app', recipient: 'test-scanner', ticketIssuedAt: 125, eventType: 'scan', eventTime: 135, article };
   const fetcher = vi.fn<typeof fetch>(async (_url, init) => init?.method === 'GET'
     ? Response.json({ access_token: 'fixture-token', expires_in: 7200 }) : Response.json({ errcode: 0, errmsg: 'ok' }));
   const prepare = () => prepareSeckillQrNewsSend(container, env, news, fetcher);
