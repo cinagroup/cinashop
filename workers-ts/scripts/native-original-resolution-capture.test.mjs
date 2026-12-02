@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { captureOriginalResolution, snapshotOriginalOptions, assertIsolatedOriginalOutput } from './native-original-resolution-capture.mjs';
+import { captureOriginalResolution, snapshotOriginalOptions, assertIsolatedOriginalOutput, verifyOriginalSourceRedirects } from './native-original-resolution-capture.mjs';
 
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
@@ -26,7 +26,8 @@ function fixture(t) {
 test('tiny real TS5 program records distinct raw import modes and unresolved identities', t => {
   const { configPath, root } = fixture(t);
   const result = captureOriginalResolution({ ts, configPath, limits, compilerIdentity: { fixture: true } });
-  assert.equal(result.schema, 'original-resolution-capture/v1');
+  assert.equal(result.schema, 'original-resolution-capture/v2');
+  assert.deepEqual(result.sourceRedirects, { schema: 'original-source-redirects/v1', redirects: [], targets: [] });
   assert.deepEqual(result.roots, [join(root, 'dep.ts'), join(root, 'main.ts')]);
   assert.deepEqual(result.explicitTypes, ['local']);
   assert.deepEqual(result.configSources.map(x => x.path).sort(), [join(root, 'base.json'), configPath]);
@@ -91,4 +92,64 @@ test('original API output path policy rejects ancestor, descendant and workspace
     ['/ci/work/repo', '/ci/work/repo', '/ci/work/repo'],
     ['/ci/work/repo', '/ci/temp', '/ci/work/repo'],
   ]) assert.throws(() => assertIsolatedOriginalOutput(repo, temp, output), /overlaps|outside isolated/);
+});
+
+test('tiny real TS5 program preserves duplicate package SourceFile redirects and the independent target map', t => {
+  const { root, configPath } = fixture(t);
+  const declaration = 'export interface Value { readonly name: string }\n';
+  for (const name of ['a', 'b']) {
+    const dir = join(root, name, 'node_modules', 'shared-fixture');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'shared-fixture', version: '1.0.0', types: 'index.d.ts' }));
+    writeFileSync(join(dir, 'index.d.ts'), declaration);
+    writeFileSync(join(root, name, 'main.ts'), "import type {Value} from 'shared-fixture'; export const value: Value = {name: 'tiny'};\n");
+  }
+  writeFileSync(configPath, JSON.stringify({ extends: './base.json', files: ['a/main.ts', 'b/main.ts'] }));
+  const result = captureOriginalResolution({ ts, configPath, limits });
+  const target = join(root, 'a/node_modules/shared-fixture/index.d.ts');
+  const duplicate = join(root, 'b/node_modules/shared-fixture/index.d.ts');
+  assert.ok(result.files.some(file => file.path === target));
+  assert.ok(result.files.some(file => file.path === duplicate));
+  const observation = result.sourceRedirects;
+  assert.equal(observation.redirects.length, 1);
+  assert.deepEqual(observation.targets, [{ targetSourcePath: target, aliases: [duplicate] }]);
+  const row = observation.redirects[0];
+  assert.equal(row.path, duplicate); assert.equal(row.sourcePath, duplicate);
+  assert.equal(row.target, target); assert.equal(row.targetSourcePath, target);
+  assert.equal(row.unredirectedPath, duplicate);
+  assert.equal(row.targetTextSha256, row.unredirectedTextSha256);
+  assert.equal(row.targetObjectInProgram, true); assert.equal(row.unredirectedObjectInProgram, false);
+  assert.equal(verifyOriginalSourceRedirects(observation, result.files), 1);
+  // Internal Path and fileName remain separate observations. Project-reference
+  // redirects can make them differ even on a case-sensitive Linux host.
+  const distinct = structuredClone(observation), distinctFiles = structuredClone(result.files);
+  const internalTarget = join(root, 'reference-input/target.d.ts'), internalAlias = join(root, 'reference-input/alias.d.ts');
+  distinctFiles.find(file => file.path === target).sourcePath = internalTarget;
+  distinctFiles.find(file => file.path === duplicate).sourcePath = internalAlias;
+  distinct.redirects[0].sourcePath = internalAlias; distinct.redirects[0].targetSourcePath = internalTarget;
+  distinct.targets[0].targetSourcePath = internalTarget;
+  assert.equal(verifyOriginalSourceRedirects(distinct, distinctFiles), 1);
+  for (const change of [
+    v => { v.redirects[0].target = '/foreign/source.d.ts'; },
+    v => { v.redirects[0].sourcePath = '/foreign/source.d.ts'; },
+    v => { v.targets[0].aliases = []; },
+    v => { v.targets.push(v.targets[0]); },
+    v => { v.redirects[0].unredirectedObjectInProgram = true; },
+    v => { v.redirects[0].unredirectedTextSha256 = '0'.repeat(64); },
+    v => { v.redirects[0].targetTextSha256 = v.redirects[0].unredirectedTextSha256 = '0'.repeat(64); },
+  ]) {
+    const changed = structuredClone(observation); change(changed);
+    assert.throws(() => verifyOriginalSourceRedirects(changed, result.files), /source redirect observation differs/);
+  }
+  // A package ID never waives a physical byte difference at an alias path.
+  writeFileSync(duplicate, declaration + 'export declare const different: number;\n');
+  assert.throws(() => captureOriginalResolution({ ts, configPath, limits }), /source changed or was not observed/);
+});
+
+test('missing original redirect map fails closed on tiny input', t => {
+  const { configPath } = fixture(t);
+  const withoutMap = { ...ts, createProgram(...args) {
+    const program = ts.createProgram(...args); program.redirectTargetsMap = undefined; return program;
+  } };
+  assert.throws(() => captureOriginalResolution({ ts: withoutMap, configPath, limits }), /pinned source redirect API missing/);
 });

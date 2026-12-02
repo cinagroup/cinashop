@@ -132,26 +132,29 @@ test('refuses local full-graph execution before inspecting compiler or project c
 function apiAdmissionFixture() {
   const root = '/synthetic-observation';
   const hash = value => createHash('sha256').update(value).digest('hex');
-  const file = (path, source) => ({ path, realpath: path, bytes: Buffer.byteLength(source), sha256: hash(source) });
+  const file = (path, source) => ({ path, sourcePath: path, realpath: path,
+    bytes: Buffer.byteLength(source), sha256: hash(source), textSha256: hash(source) });
   const config = file(`${root}/tsconfig.json`, '{}');
   const roots = [`${root}/a.ts`], ambientFile = `${root}/node_modules/@types/fixture/index.d.ts`;
   const compiler = { version: '5.9.3', main: `${root}/typescript.js`, mainBytes: 1,
     mainSha256: hash('a'), packagePath: `${root}/package.json`, packageBytes: 1, packageSha256: hash('b') };
-  const report = { schema: 'original-resolution-capture/v1', compiler, configPath: config.path, configSources: [config],
+  const report = { schema: 'original-resolution-capture/v2', compiler, configPath: config.path, configSources: [config],
     roots, rootsSha256: hash(JSON.stringify(roots)), explicitTypes: ['fixture'], options: { strict: true },
     files: [file(roots[0], 'export {};'), file(ambientFile, 'declare const x: string;')],
     edges: [{ kind: 'module', from: roots[0], request: 'unresolved-example', rawModeDefined: true, rawMode: 99, resolved: null }],
     ambient: [{ request: 'fixture', rawModeDefined: false, rawMode: null,
-      resolved: { resolvedFileName: ambientFile, primary: true } }], undefinedModeCount: 1 };
+      resolved: { resolvedFileName: ambientFile, primary: true } }], undefinedModeCount: 1,
+    sourceRedirects: { schema: 'original-source-redirects/v1', redirects: [], targets: [] } };
   const expected = { output: `${root}/unit.original-api.json`, configPath: config.path,
     configBytes: config.bytes, configSha256: config.sha256, compiler, options: { strict: true }, rootFiles: roots,
     ambientTypes: [{ requested: 'fixture', original: ambientFile }] };
   const encode = current => {
     const bytes = Buffer.from(JSON.stringify(current));
-    const summary = { schema: 'original-resolution-capture-summary/v1', output: expected.output,
+    const summary = { schema: 'original-resolution-capture-summary/v2', output: expected.output,
       bytes: bytes.length, sha256: hash(bytes), configPath: config.path, rootsSha256: current.rootsSha256,
       rootCount: current.roots.length, sourceCount: current.files.length, edgeCount: current.edges.length,
-      ambientCount: current.ambient.length, undefinedModeCount: current.undefinedModeCount };
+      ambientCount: current.ambient.length, undefinedModeCount: current.undefinedModeCount,
+      sourceRedirectCount: current.sourceRedirects.redirects.length };
     return { bytes, summary };
   };
   return { report, expected, encode };
@@ -162,7 +165,21 @@ test('admits a complete independent API report while retaining unresolved and un
   assert.equal(result.complete, true); assert.equal(result.equivalenceAccepted, false);
   assert.equal(result.undefinedModeCount, 1); assert.equal(result.edgeCount, 1);
 });
-for (const mutation of ['roots', 'ambient', 'config', 'compiler', 'bytes', 'mode', 'options']) {
+test('admits a nonempty original redirect observation without accepting native equivalence', () => {
+  const f = apiAdmissionFixture(), target = '/synthetic-observation/a/index.d.ts', path = '/synthetic-observation/b/index.d.ts';
+  const text = 'export interface Value {}', digest = createHash('sha256').update(text).digest('hex');
+  f.report.files.push(...[target, path].map(path => ({ path, sourcePath: path, realpath: path,
+    bytes: Buffer.byteLength(text), sha256: digest, textSha256: digest })));
+  f.report.sourceRedirects = { schema: 'original-source-redirects/v1', redirects: [{
+    path, sourcePath: path, target, targetSourcePath: target, unredirectedPath: path,
+    targetTextSha256: digest, unredirectedTextSha256: digest, targetObjectInProgram: true, unredirectedObjectInProgram: false,
+  }], targets: [{ targetSourcePath: target, aliases: [path] }] };
+  const input = f.encode(f.report), accepted = verifyOriginalApiReport(input.bytes, input.summary, f.expected);
+  assert.equal(accepted.sourceRedirectCount, 1); assert.equal(accepted.equivalenceAccepted, false);
+  input.summary.sourceRedirectCount = 0;
+  assert.throws(() => verifyOriginalApiReport(input.bytes, input.summary, f.expected), /summary differs/);
+});
+for (const mutation of ['roots', 'ambient', 'config', 'compiler', 'bytes', 'mode', 'options', 'redirects', 'old-schema']) {
   test(`rejects independent API evidence with changed ${mutation}`, () => {
     const f = apiAdmissionFixture();
     if (mutation === 'roots') f.report.roots = ['/foreign/root.ts'];
@@ -171,6 +188,8 @@ for (const mutation of ['roots', 'ambient', 'config', 'compiler', 'bytes', 'mode
     if (mutation === 'compiler') f.report.compiler = { ...f.report.compiler, mainSha256: '0'.repeat(64) };
     if (mutation === 'mode') f.report.edges[0].rawMode = 200;
     if (mutation === 'options') f.report.options.strict = false;
+    if (mutation === 'redirects') f.report.sourceRedirects.targets = [{ targetSourcePath: '/foreign/target', aliases: [] }];
+    if (mutation === 'old-schema') f.report.schema = 'original-resolution-capture/v1';
     const input = f.encode(f.report);
     if (mutation === 'bytes') input.summary.sha256 = '0'.repeat(64);
     assert.throws(() => verifyOriginalApiReport(input.bytes, input.summary, f.expected), /original API observation/);
@@ -209,9 +228,10 @@ test('admits an API report from a real tiny original program with independently 
     const bytes = Buffer.from(JSON.stringify(report) + '\n'), configBytes = readFileSync(f.unit);
     const hash = value => createHash('sha256').update(value).digest('hex');
     const output = join(f.root, 'fixture.original-api.json');
-    const summary = { schema: 'original-resolution-capture-summary/v1', output, bytes: bytes.length, sha256: hash(bytes),
+    const summary = { schema: 'original-resolution-capture-summary/v2', output, bytes: bytes.length, sha256: hash(bytes),
       configPath: f.unit, rootsSha256: report.rootsSha256, rootCount: report.roots.length, sourceCount: report.files.length,
-      edgeCount: report.edges.length, ambientCount: report.ambient.length, undefinedModeCount: report.undefinedModeCount };
+      edgeCount: report.edges.length, ambientCount: report.ambient.length, undefinedModeCount: report.undefinedModeCount,
+      sourceRedirectCount: report.sourceRedirects.redirects.length };
     const expected = { output, configPath: f.unit, configBytes: configBytes.length, configSha256: hash(configBytes),
       compiler, rootFiles: [...parsed.fileNames].sort(), options: snapshotOriginalOptions(parsed.options, f.unit),
       ambientTypes: [{ requested: 'fixture-ambient', original: resolve(f.worker, 'node_modules/@types/fixture-ambient/index.d.ts') }] };

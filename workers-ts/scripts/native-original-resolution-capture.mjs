@@ -91,6 +91,78 @@ function installedCompiler() {
     packagePath: pkgPath, packageBytes: pkgBytes.length, packageSha256: sha(pkgBytes) } };
 }
 
+/** Validate two independently observed views of TS5's package redirects. This
+ * checks report consistency only; it never equates a native compiler's files. */
+export function verifyOriginalSourceRedirects(value, files) {
+  const reject = () => fail('source redirect observation differs');
+  if (value?.schema !== 'original-source-redirects/v1' || !Array.isArray(value.redirects)
+      || !Array.isArray(value.targets) || value.redirects.length > files.length || value.targets.length > files.length) reject();
+  const canonical = path => typeof path === 'string' && isAbsolute(path) && resolve(path) === path;
+  const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+  if (!files.every(file => canonical(file.sourcePath) && digest(file.textSha256))) reject();
+  const byPath = new Map(files.map(file => [file.path, file]));
+  const expected = new Map(), seen = new Set();
+  for (const row of value.redirects) {
+    if (!row || !['path', 'sourcePath', 'target', 'targetSourcePath', 'unredirectedPath'].every(key => canonical(row[key]))
+        || !byPath.has(row.path) || !byPath.has(row.target) || row.path === row.target
+        || row.sourcePath !== byPath.get(row.path).sourcePath || row.targetSourcePath !== byPath.get(row.target).sourcePath
+        || row.unredirectedPath !== row.path || seen.has(row.path)
+        || row.targetObjectInProgram !== true || row.unredirectedObjectInProgram !== false
+        || row.targetTextSha256 !== byPath.get(row.target).textSha256
+        || row.unredirectedTextSha256 !== byPath.get(row.path).textSha256
+        || row.unredirectedTextSha256 !== row.targetTextSha256) reject();
+    seen.add(row.path);
+    const group = expected.get(row.targetSourcePath) ?? { target: row.target, aliases: [] };
+    if (group.target !== row.target) reject();
+    group.aliases.push(row.path); expected.set(row.targetSourcePath, group);
+  }
+  // A redirect target must be an actual canonical SourceFile, never another
+  // redirect. The map key is TS's internal Path, preserved separately from its
+  // fileName; aliases are the original fileName strings recorded by TS.
+  if (value.redirects.some(row => seen.has(row.target)) || value.targets.length !== expected.size) reject();
+  const targetSeen = new Set();
+  for (const row of value.targets) {
+    if (!row || !canonical(row.targetSourcePath) || targetSeen.has(row.targetSourcePath)
+        || !Array.isArray(row.aliases) || !row.aliases.every(canonical)
+        || new Set(row.aliases).size !== row.aliases.length) reject();
+    targetSeen.add(row.targetSourcePath);
+    const group = expected.get(row.targetSourcePath);
+    if (!group || !isDeepStrictEqual([...row.aliases].sort(), [...group.aliases].sort())) reject();
+  }
+  return value.redirects.length;
+}
+
+function captureSourceRedirects(program, sources, observed) {
+  if (!program.redirectTargetsMap || typeof program.redirectTargetsMap.forEach !== 'function'
+      || typeof program.getSourceFile !== 'function') fail('required pinned source redirect API missing');
+  const members = new Set(sources), redirects = [];
+  for (const source of sources) {
+    if (!Object.hasOwn(source, 'redirectInfo')) continue;
+    const info = source.redirectInfo, target = info?.redirectTarget, unredirected = info?.unredirected;
+    if (!target || !unredirected || !members.has(target) || members.has(unredirected)
+        || program.getSourceFile(target.fileName) !== target || Object.hasOwn(target, 'redirectInfo')
+        || typeof target.text !== 'string' || typeof unredirected.text !== 'string') fail('source redirect object identity differs');
+    const path = absolute(source.fileName, 'redirect file');
+    const unredirectedTextSha256 = sha(Buffer.from(unredirected.text, 'utf8'));
+    if (observed.get(path) !== unredirectedTextSha256) fail('unredirected source was not observed');
+    redirects.push({ path, sourcePath: absolute(source.path, 'redirect internal path'),
+      target: absolute(target.fileName, 'redirect target'), targetSourcePath: absolute(target.path, 'target internal path'),
+      unredirectedPath: absolute(unredirected.fileName, 'unredirected source'),
+      targetTextSha256: sha(Buffer.from(target.text, 'utf8')), unredirectedTextSha256,
+      targetObjectInProgram: true, unredirectedObjectInProgram: false });
+  }
+  const targets = [];
+  program.redirectTargetsMap.forEach((aliases, targetPath) => {
+    if (!Array.isArray(aliases) || targets.length >= sources.length || aliases.length > sources.length)
+      fail('invalid source redirect map');
+    targets.push({ targetSourcePath: absolute(targetPath, 'redirect map key'),
+      aliases: aliases.map(alias => absolute(alias, 'redirect map alias')).sort() });
+  });
+  redirects.sort((a, b) => a.path.localeCompare(b.path));
+  targets.sort((a, b) => a.targetSourcePath.localeCompare(b.targetSourcePath));
+  return { schema: 'original-source-redirects/v1', redirects, targets };
+}
+
 /** Diagnostic capture of the ORIGINAL config. It does not change options, emit,
  * or replace the required typecheck. The caller must use an independently
  * bounded process and must not call this on an untrusted project. */
@@ -179,18 +251,22 @@ export function captureOriginalResolution({ ts, configPath, limits, compilerIden
   });
   if (ambient.length !== parsed.options.types.length || parsed.options.types.some(name => !ambient.some(item => item.request === name)))
     fail('ambient resolution set differs from explicit types');
-  const files = program.getSourceFiles().map(source => {
+  const sources = program.getSourceFiles();
+  const files = sources.map(source => {
     const path = absolute(source.fileName, 'source file'), realpath = realpathSync(path), stat = statSync(realpath);
     if (!stat.isFile() || stat.size > cap.maxFileBytes) fail('source file missing or excessive');
     const bytes = readFileSync(realpath);
     if (bytes.length !== stat.size || configText(bytes) !== source.text || observed.get(path) !== sha(Buffer.from(source.text, 'utf8')))
       fail('source changed or was not observed');
-    return { path, realpath, bytes: bytes.length, sha256: sha(bytes) };
+    return { path, sourcePath: absolute(source.path, 'source internal path'), realpath,
+      bytes: bytes.length, sha256: sha(bytes), textSha256: sha(Buffer.from(source.text, 'utf8')) };
   }).sort((a, b) => a.path.localeCompare(b.path));
   if (files.length !== observed.size || files.length > cap.maxFiles || new Set(files.map(file => file.path)).size !== files.length)
     fail('source file inventory mismatch');
   const sum = files.reduce((n, file) => n + file.bytes, 0);
   if (sum > cap.maxSourceBytes) fail('physical source budget exceeded');
+  const sourceRedirects = captureSourceRedirects(program, sources, observed);
+  verifyOriginalSourceRedirects(sourceRedirects, files);
   const edgeKey = item => JSON.stringify([item.kind, item.from, item.request, item.rawModeDefined, item.rawMode]);
   edges.sort((a, b) => edgeKey(a).localeCompare(edgeKey(b)));
   if (new Set(edges.map(edgeKey)).size !== edges.length) fail('duplicate resolution identity');
@@ -200,12 +276,13 @@ export function captureOriginalResolution({ ts, configPath, limits, compilerIden
     const bytes = readFileSync(source.realpath);
     if (bytes.length !== source.bytes || sha(bytes) !== source.sha256) fail('config changed after parsing');
   }
-  const result = { schema: 'original-resolution-capture/v1', compiler: compilerIdentity ?? null, configPath, configSources,
+  const result = { schema: 'original-resolution-capture/v2', compiler: compilerIdentity ?? null, configPath, configSources,
     roots, rootsSha256: sha(Buffer.from(JSON.stringify(roots))), options, explicitTypes: [...parsed.options.types],
-    files, edges, ambient, undefinedModeCount: undefinedModes,
+    files, edges, ambient, sourceRedirects, undefinedModeCount: undefinedModes,
     limitations: ['Diagnostic observation only; no typecheck diagnostics were evaluated.',
       'Config AST is represented by exact config/extends identities, not serialized AST.',
       'Resolution wrapper lookup locations and diagnostics are not captured; resolved identities and unresolved states are.',
+      'SourceFile redirect object identities and redirectTargetsMap are observed only in this original TS5 program; native redirects are not inferred.',
       'Undefined raw mode is preserved; no native compiler equivalence is inferred.'] };
   if (Buffer.byteLength(JSON.stringify(result), 'utf8') > cap.maxOutputBytes) fail('output budget exceeded');
   return result;
@@ -241,10 +318,10 @@ function main() {
   const bytes = Buffer.from(JSON.stringify(report) + '\n');
   if (bytes.length > HARD.maxOutputBytes) fail('output exceeds budget');
   writeFileSync(resolve(parent, output.slice(dirname(output).length + 1)), bytes, { flag: 'wx', mode: 0o600 });
-  process.stdout.write(JSON.stringify({ schema: 'original-resolution-capture-summary/v1', output, sha256: sha(bytes),
+  process.stdout.write(JSON.stringify({ schema: 'original-resolution-capture-summary/v2', output, sha256: sha(bytes),
     bytes: bytes.length, configPath, rootsSha256: report.rootsSha256, rootCount: report.roots.length,
     sourceCount: report.files.length, edgeCount: report.edges.length, ambientCount: report.ambient.length,
-    undefinedModeCount: report.undefinedModeCount }) + '\n');
+    undefinedModeCount: report.undefinedModeCount, sourceRedirectCount: report.sourceRedirects.redirects.length }) + '\n');
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try { main(); } catch (error) { process.stderr.write(`${error instanceof Error ? error.message : 'capture failed'}\n`); process.exitCode = 1; }

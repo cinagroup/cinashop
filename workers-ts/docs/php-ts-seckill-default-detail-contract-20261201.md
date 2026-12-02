@@ -32,6 +32,20 @@
 
 `StoreNewcomerService` 中存在相近查询和 envelope，但使用 type 7，且跳过 UID 0。它可作实现参考，不能直接当作秒杀等价实现。
 
+## 秒杀属性与规格的具体合同
+
+上述调用固定 `cartNum = 0`、活动 `type = 1`、基础商品 ID 为 `product_id`，并使用默认 `discount = -1`。因此此调用不查询或添加 `cart_num`，也不在这里对价格应用折扣；这不代表完整详情的其他部分不依赖 UID。
+
+1. 属性维度先按秒杀 ID 和 type 1 查询 `store_product_attr`；仅当结果为空且有基础商品 ID 时，回退查询基础 ID 和 type 0。PHP 查询此维度未显式指定排序，不能把新的排序当作已证的原行为。字段对应 TS `storeProductAttr` 的 `id`、`productId`、`attrName`、`attrValues`、`type`，输出分别使用 `id`、`product_id`、`attr_name`、`attr_values`、`type`。
+2. 活动规格值按秒杀 ID 和 type 1 查询 `store_product_attr_value`，以 `id ASC` 读取全部模型行；这里没有回退到基础商品规格值。结果以 `suk` 为键，后出现的同键行覆盖前一行。PHP 数字字符串键与空结果的 JSON 形状需要对照验证，不能假定 JavaScript 对象序列化完全相同。
+3. 另外按基础商品 ID 和 type 0 读取以 `suk` 为键的 `stock,price`。每个活动值的 `product_stock`、`product_price` 分别来自匹配基础规格的库存和价格，找不到时各回退数字 0。活动行本身的 `stock`、`price`、`quota`、`unique` 仍是活动值；此缓存方法不会用基础库存夹取活动 `stock`。基础同键重复时 `getColumn` 的最终选择尚须核实。
+4. `storeProductAttrValue` 能提供 `id`、`productId`、`productType`、`suk`、`stock`、`sumStock`、`sales`、`price`、`settlePrice`、`integral`、`image`、`unique`、`cost`、`barCode`、`otPrice`、`vipPrice`、`weight`、`volume`、`brokerage`、`brokerageTwo`、`type`、`quota`、`quotaShow`、`code`、`diskInfo` 和核销相关列。应按经核验的 PHP 行与 wire 类型显式映射为对应 snake_case，另加 `product_stock`、`product_price` 和 `small_image`；不能直接序列化 TS camelCase 行。TS 的 `isRetired` 等退役审计字段是目标库扩展，不因此成为旧响应字段。PHP 原查询为全模型行；这不证明将成本、佣金或目标库新增字段全部公开是安全的，字段范围及实际旧库序列化仍须核定。
+5. PHP 属性模型以 `explode(',', attr_values)` 取得维度选项，保留空项与空白；活动 `suk` 也按逗号拆分并按维度位置收集参与项。维度选项与对应位置活动项的交集非空时，使用重排索引后的交集；交集为空时保留原选项。每个最终选项附 `{attr: 原值, check: false}` 于 `attr_value`。缺失维度位置、重复值和 PHP 数组键边界须用原生对照固定。现有 `parseLegacyProductAttrValues` 会 trim、移除空项并尝试 JSON，不能直接视为此步骤的等价实现；新人详情的空交集处理也不同。
+
+会员价取决于基础 `productInfo.is_vip` 及 `vipIsOpen`：产品开关为真时还检查 `member_card_status`（缺省 1）、会员卡的 `vip_price` 开关和 `svip_price_status`（缺省 1）；条件不成立时将活动行 `vip_price` 设为数字 0。配置的原值解码、会员卡缓存及实际部署权限尚待确认，不应以当前 UID 或常量替代。`small_image` 调用 `get_thumb_water(image)`，现有签名图片处理需另证等价。
+
+PHP 分别以 ID/type/base ID 和 ID/type 缓存维度及活动值，源码中这两项为 600 秒；基础规格另用独立缓存键，当前读取片段未规定有效期。同一 RR 快照的实时读取可以作为可审查的目标实现，但缓存失效、读到旧值及跨缓存一致性是行为变化，须明确验收，不能声称已经复现旧缓存。现有 TS SKU 选择器为安全选购而检查退休状态、唯一性并夹取可购买库存；应继续保留其保护，并单独构造详情投影，明确旧数据不满足目标约束时的行为。
+
 PHP 在 quota 正数时以一位小数显示 `(quota_show - quota) / quota_show * 100`，并用 quota 作为显示 stock；quota 非正时 percent 为 100、stock 为 0。例如 quota=2、quota_show=3 的 PHP 呈现为 33.3，当前 Worker 为整数 33。舍入、无效分母、弱标量、异常和序列化边界尚需独立验证，不能只改这一例后宣称完整兼容。
 
 ## 可复用内容与尚未闭合的部分
@@ -55,6 +69,8 @@ PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，�
 - PHP `app/services/activity/seckill/StoreSeckillServices.php`：SHA256 `d8ac515b2b90b4abd4df0cd34d57d1dbb5dd7a6a9415ee7ca4d59d3bb4fcca91`，详情方法 480–638 行。
 - PHP `app/dao/order/StoreOrderDao.php`：SHA256 `b9a69a31b55ff6b10e6bf0c3a80762f089d6daaaf3cef4a79bdfa0aee3213503`，数量查询 629–641 行。
 - PHP `app/jobs/product/ProductLogJob.php`：SHA256 `36951f249bdb16d27d19cbc6463e02804bca7ea004ab47284b0b1366a7dc55be`。
+- PHP `app/services/product/sku/StoreProductAttrServices.php`：SHA256 `dae3878db9eb0392b01f52c5db1d8ba1cbf35456a9ddb081150a1955f87b0de9`；`app/model/product/sku/StoreProductAttr.php`：SHA256 `93a7eda67c3f04a99d3a571968cdc2621b0adb5f7ce0cd3da9326df0ba774a0b`；`app/dao/product/sku/StoreProductAttrValueDao.php`：SHA256 `a6c3f481a168544605185059287e9e86c541a31b296a82d18421725dc05e3b8f`。
+- PHP `app/services/product/product/StoreProductServices.php`：SHA256 `edf89202f65c2f6b161dbbccdb7cc68ef6270ae31c11afe91ab26aa285722943`；TS `workers-ts/src/models/schema/product_relations.ts`：SHA256 `fb5649a270f6563f05936d7807f4d2021ac0c87fa958899f49820683481c2efe`。
 - 当前 TS：`UserActivityController.ts`、`ActivityService.ts`、`SeckillSkuCatalogService.ts`、`StoreNewcomerService.ts`、`ProductDetailDesignData.ts`、`ActivityJoinService.ts`、`ProductExperienceService.ts` 及上述两个客户端 API。
 
 受保护 PHP 仅作静态读取。本合同未执行 PHP、数据库、外部服务或队列，也未据此关闭完整活动迁移项。

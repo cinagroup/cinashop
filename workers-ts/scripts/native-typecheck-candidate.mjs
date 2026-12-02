@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { captureResolutionProcess, readResolutionLines } from './native-resolution-process.mjs';
 import { parseResolutionTraceLines, compareResolutionTraces } from './native-resolution-compare.mjs';
-import { snapshotOriginalOptions } from './native-original-resolution-capture.mjs';
+import { snapshotOriginalOptions, verifyOriginalSourceRedirects } from './native-original-resolution-capture.mjs';
 
 const ownDir = dirname(fileURLToPath(import.meta.url));
 const workerDir = resolve(ownDir, '..');
@@ -127,12 +127,12 @@ function observedFileEvidence(files) {
 export function verifyOriginalApiReport(bytes, summary, expected) {
   const reject = message => fail(`original API observation ${message}`);
   if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > 67108864
-      || !summary || summary.schema !== 'original-resolution-capture-summary/v1'
+      || !summary || summary.schema !== 'original-resolution-capture-summary/v2'
       || summary.output !== expected.output || summary.bytes !== bytes.length || summary.sha256 !== sha(bytes)) reject('report bytes differ');
   let report;
   try { report = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)); }
   catch { reject('report is not exact UTF8 JSON'); }
-  if (report?.schema !== 'original-resolution-capture/v1' || report.configPath !== expected.configPath
+  if (report?.schema !== 'original-resolution-capture/v2' || report.configPath !== expected.configPath
       || !isDeepStrictEqual(report.compiler, expected.compiler)
       || !isDeepStrictEqual(report.options, expected.options)
       || !isDeepStrictEqual(report.roots, expected.rootFiles)
@@ -163,7 +163,10 @@ export function verifyOriginalApiReport(bytes, summary, expected) {
       || expected.ambientTypes.some(item => !report.ambient.some(row => row.request === item.requested
         && row.resolved?.resolvedFileName === item.original
         && report.files.some(file => file.realpath === item.original)))) reject('resolution identity differs');
-  const counts = { rootCount: report.roots.length, sourceCount: report.files.length,
+  let sourceRedirectCount;
+  try { sourceRedirectCount = verifyOriginalSourceRedirects(report.sourceRedirects, report.files); }
+  catch { reject('source redirect observation differs'); }
+  const counts = { rootCount: report.roots.length, sourceCount: report.files.length, sourceRedirectCount,
     edgeCount: report.edges.length, ambientCount: report.ambient.length,
     undefinedModeCount: [...report.edges, ...report.ambient].filter(row => !row.rawModeDefined).length };
   if (report.undefinedModeCount !== counts.undefinedModeCount || summary.configPath !== expected.configPath
@@ -207,7 +210,7 @@ async function captureOriginalApiObservations(configs, output, ts5, require) {
       error: error instanceof Error ? error.message : 'original API observation failed' }; }
     observations.push({ name, capture, scriptSha256: sha(readFileSync(script)), assessment });
   }
-  writeFileSync(resolve(output, 'original-api-result.json'), `${JSON.stringify({ schema: 'original-api-observation/v1', observations,
+  writeFileSync(resolve(output, 'original-api-result.json'), `${JSON.stringify({ schema: 'original-api-observation/v2', observations,
     limitations: ['Separate original-config API observations only; not a replacement for required typechecks or existing trace comparisons.',
       'Raw undefined modes and internal resolution metadata require explicit cross-compiler mapping before any equivalence acceptance.'] }, null, 2)}\n`, { flag: 'wx' });
   return observations;
