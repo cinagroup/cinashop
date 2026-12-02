@@ -56,7 +56,7 @@ async function storefront(storeOwned = false) {
     } },
   } as unknown as Env);
 
-  const provider = { openid, sends: [] as unknown[] };
+  const provider = { openid, unionid: '', sends: [] as unknown[] };
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
@@ -69,7 +69,7 @@ async function storefront(storeOwned = false) {
     expect(url.searchParams.get('access_token')).toBe(accessToken);
     if (request.method === 'GET' && url.pathname === '/cgi-bin/user/info') {
       expect(url.searchParams.get('openid')).toBe(openid);
-      return Response.json({ openid: provider.openid, subscribe: 1, nickname: '扫码访客', subscribe_time: now() });
+      return Response.json({ openid: provider.openid, unionid: provider.unionid, subscribe: 1, nickname: '扫码访客', subscribe_time: now() });
     }
     if (request.method === 'POST' && url.pathname === '/cgi-bin/message/custom/send') {
       provider.sends.push(await request.json());
@@ -163,6 +163,86 @@ describe.sequential('first-subscribe registration through encrypted HTTP and que
       WHERE id=${address.outboxId} AND status='FAILED' RETURNING id`).toHaveLength(1);
     expect(await f.service.processMessage(address)).toBe('completed');
     expect(await relation(f.openid)).toMatchObject([{ spread_uid: inviter, spread_count: 1, history: 1, friends: 1 }]);
+    expect(f.provider.sends).toHaveLength(1);
+  });
+});
+
+async function existingRoutineMember(unionid: string, prior: number, since: number) {
+  const [row] = await db`INSERT INTO public."user" (spread_uid,spread_time,user_type)
+    VALUES (${prior},${since},'routine') RETURNING uid`;
+  const uid = row.uid as number;
+  await db`INSERT INTO public.wechat_user(uid,openid,unionid,user_type)
+    VALUES (${uid},${'mini-' + randomUUID()},${unionid},'routine')`;
+  if (prior) {
+    await db`UPDATE public."user" SET spread_count=1 WHERE uid=${prior}`;
+    await db`INSERT INTO public.user_spread(uid,spread_uid,spread_time) VALUES (${uid},${prior},${since})`;
+    await db`INSERT INTO public.user_friends(uid,friends_uid,add_time) VALUES (${uid},${prior},${since})`;
+  }
+  return uid;
+}
+
+describe.sequential('first official binding for a previously registered routine member', () => {
+  it.each([
+    { name: 'no previous referrer', mode: 1, prior: false, age: 0, binds: true },
+    { name: 'permanent relationship', mode: 1, prior: true, age: 5, binds: false },
+    { name: 'time-limited relationship still active', mode: 2, prior: true, age: 1, binds: false },
+    { name: 'time-limited relationship expired', mode: 2, prior: true, age: 5, binds: true },
+    { name: 'temporary relationship', mode: 3, prior: true, age: 1, binds: true },
+    { name: 'temporary relationship with referral binding disabled', mode: 3, prior: true, age: 1, allUsers: 2, binds: false },
+  ])('applies the referral policy on encrypted subscription for $name', async ({ mode, prior, age, allUsers = 1, binds }) => {
+    const f = await storefront();
+    f.provider.unionid = 'u' + randomBytes(12).toString('hex');
+    const inviter = await newReferrer(), old = prior ? await newReferrer() : 0;
+    const eventTime = now() - 3, since = eventTime - age * 86400;
+    const uid = await existingRoutineMember(f.provider.unionid, old, since);
+    await db`INSERT INTO public.system_config(menu_name,value) VALUES
+      ('store_brokerage_binding_status',${String(mode)}),('brokerage_bindind',${String(allUsers)}),('store_brokerage_binding_time','3')`;
+    const address = await f.subscribe(inviter, eventTime);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await f.service.processMessage(address)).toBe('already-completed');
+    const identities = await db`SELECT uid,user_type,unionid FROM public.wechat_user WHERE uid=${uid} ORDER BY user_type`;
+    expect(identities).toEqual(['routine','wechat'].map(user_type => ({ uid, user_type, unionid: f.provider.unionid })));
+    const [active] = await relation(f.openid);
+    expect(active).toMatchObject({ uid, spread_uid: binds ? inviter : old, subscribe: 1, history: 1, friends: 1 });
+    if (binds) expect(active.spread_time).toBeGreaterThanOrEqual(eventTime);
+    else expect(active.spread_time).toBe(since);
+    expect(await db`SELECT spread_count FROM public."user" WHERE uid=${inviter}`)
+      .toEqual([{ spread_count: binds ? 1 : 0 }]);
+    if (old) {
+      expect(await db`SELECT spread_count FROM public."user" WHERE uid=${old}`).toEqual([{ spread_count: 1 }]);
+      expect(await db`SELECT uid FROM public.user_spread WHERE uid=${uid} AND spread_uid=${old}`).toHaveLength(1);
+    }
+    expect(await db`SELECT uid FROM public."user"`).toHaveLength(prior ? 3 : 2);
+    expect(f.provider.sends).toHaveLength(1);
+    if (mode === 3 && binds) {
+      const secondInviter = await newReferrer();
+      const repeat = await f.subscribe(secondInviter, eventTime + 1);
+      expect(await f.service.processMessage(repeat)).toBe('completed');
+      expect(await relation(f.openid)).toEqual([active]);
+      expect(await db`SELECT spread_count FROM public."user" WHERE uid=${secondInviter}`).toEqual([{ spread_count: 0 }]);
+    }
+  });
+
+  it('rolls back the official identity and referral together, then completes the same delivery on retry', async () => {
+    const f = await storefront();
+    f.provider.unionid = 'u' + randomBytes(12).toString('hex');
+    const inviter = await newReferrer(), uid = await existingRoutineMember(f.provider.unionid, 0, 0);
+    const address = await f.subscribe(inviter, now() - 3);
+    await db`ALTER TABLE public.user_friends ADD CONSTRAINT qr_existing_friend_failure CHECK (false) NOT VALID`;
+    try {
+      await expect(f.service.processMessage(address)).rejects.toThrow();
+    } finally {
+      await db`ALTER TABLE public.user_friends DROP CONSTRAINT qr_existing_friend_failure`;
+    }
+    expect(await db`SELECT user_type FROM public.wechat_user WHERE uid=${uid}`).toEqual([{ user_type: 'routine' }]);
+    expect(await db`SELECT spread_uid FROM public."user" WHERE uid=${uid}`).toEqual([{ spread_uid: 0 }]);
+    expect(await db`SELECT spread_count FROM public."user" WHERE uid=${inviter}`).toEqual([{ spread_count: 0 }]);
+    expect(await db`SELECT uid FROM public.user_spread WHERE uid=${uid}`).toHaveLength(0);
+    expect(f.provider.sends).toHaveLength(0);
+    expect(await db`UPDATE public.wechat_callback_outbox SET available_time=0
+      WHERE id=${address.outboxId} AND status='FAILED' RETURNING id`).toHaveLength(1);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await relation(f.openid)).toMatchObject([{ uid, spread_uid: inviter, spread_count: 1, history: 1, friends: 1 }]);
     expect(f.provider.sends).toHaveLength(1);
   });
 });
