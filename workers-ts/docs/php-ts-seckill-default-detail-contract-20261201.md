@@ -56,7 +56,7 @@
 
 PHP 分别以 ID/type/base ID 和 ID/type 缓存维度及活动值，源码中这两项为 600 秒；基础规格另用独立缓存键，当前读取片段未规定有效期。同一 RR 快照的实时读取可以作为可审查的目标实现，但缓存失效、读到旧值及跨缓存一致性是行为变化，须明确验收，不能声称已经复现旧缓存。现有 TS SKU 选择器为安全选购而检查退休状态、唯一性并夹取可购买库存；应继续保留其保护，并单独构造详情投影，明确旧数据不满足目标约束时的行为。
 
-PHP 在 quota 正数时以一位小数显示 `(quota_show - quota) / quota_show * 100`，并用 quota 作为显示 stock；quota 非正时 percent 为 100、stock 为 0。例如 quota=2、quota_show=3 的 PHP 呈现为 33.3，当前 Worker 为整数 33。舍入、无效分母、弱标量、异常和序列化边界尚需独立验证，不能只改这一例后宣称完整兼容。
+PHP 和 Worker 的默认详情在 quota 正数时以一位小数显示 `(quota_show - quota) / quota_show * 100`，并用 quota 作为显示 stock；quota 非正时 percent 为 100、stock 为 0。实际默认 HTTP 入口和嵌套投影共用 `seckillDetailStock`。例如 quota=2、quota_show=3 时输出 33.3。按 IEEE double 运算，恰好处于中点时取偶，保留超出 0–100 的源结果及序列化后的负零。目标整数列超界、正配额且分母为零均拒绝。真实 PHP 运行环境、历史弱标量与旧缓存仍待对照。
 
 ## 可复用内容与尚未闭合的部分
 
@@ -82,11 +82,13 @@ PHP 二维码会按分享配置和微信请求选择临时微信二维码或二�
 
 新增 `publishSeckillDefaultQrImage` 候选真实实现图片分支：受信成功读收据需绑定活动/原商品/owner/登录版本及单独 site_url 观测（不得用 HTTP Host 或批量值代替），分别独立 RR 读取与 RC 锁定重验真实表/租户/账户，事务外真实 PNG 条件创建不可覆盖的 R2 对象，活动级锁序列化首胜附件和专用 cache row 同一事务确认；再次校验缓存行与附件 owner 元数据、真实对象长度/content type/digest、账号/归属后才签发既有 /api/assets 地址。不接收旧任意附件为 winner，冲突输家仅清理本次确定不提交的独占对象，未知 commit 保留待核验。0205 owner-only DDL 与 module7 专用候选不混用已属于客服的 module2，未安装/授权。既有 signed asset GET 是 15 分钟 bearer link，并非每次重新校验活动归属；实际生产所有 writer/对象权限/清理及线上可访问性必须验收。原 PHP 有前日 module2 poster 清理，因此原首胜仅在缓存行存续期间；当前无可删除/替换的安全清理合同。
 
-`publishSeckillDefaultQrTicket` 在候选表 `0206_seckill_default_qr_ticket.sql` 中按公众号、`third_type` 和 `third_id` 复用票据。签发前会重新核验活动归属、请求人和公众号凭据。服务请求 30 天有效期，按微信实际返回的有效秒数记录到期时间。签发结果未知时保留本次记录以供核对。目标库安装、历史票据归属核验、微信扫码回调及默认详情入口接入仍待完成。
+`publishSeckillDefaultQrTicket` 在候选表 `0206_seckill_default_qr_ticket.sql` 中按公众号、`third_type` 和 `third_id` 复用票据。签发前会重新核验活动归属、请求人和公众号凭据。服务请求 30 天有效期，按微信实际返回的有效秒数记录到期时间。签发结果未知时保留本次记录以供核对。目标库安装、历史票据归属核验及默认详情入口接入仍待完成。
+
+`readSeckillQrCallbackNews` 在同一只读 RR 快照内读取既有公众号回调凭据，验证加密回调的签名、密文和 AppID，核对 ticket、场景、有效期及活动和原商品归属。根据来源中的时间和状态还原 H5 链接，图片须经归属验证。它为主动客服消息准备收件人和图文。公共 webhook 的投递、扫码计数、持久去重、关注和推广关联仍待接入。
 
 PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，捕获并记录错误。排队成功不证明 job 已执行。新增候选 `SeckillVisitService` 在实际独立可写 RC 事务内，按成功读绑定的原商品 ID 追加 `store_product_log`，以可信 UID（含 0）、活动 ID、`product_type='seckill'` 聚合 `store_visit`，插入时关联原商品 ID，已有行仅在严格大于 20 秒时更新 count/add_time，使用 job 执行时钟。锁、重复拒绝和整体回滚是待核定的目标事务增强；不能用普通 `ProductExperienceService.recordVisit` 代替，不能在只读 txn 内写入。
 
-`SeckillVisitEventService` 和 owner-only `0204_seckill_visit_event.sql` 候选提供服务端 UUID、不可变读绑定收据、只包含 ID 的队列消息、消费行锁/原访问写入/处理标记同一事务、已处理幂等返回、待处理有界 keyset 恢复（避免最早卡住事件阻塞同一 sweep 的后续事件）。收据 commit 后才可发队列；发送失败由恢复覆盖，未确认 producer commit 不得盲目换新 ID 重试。Worker 的现有队列入口现已调用持久化消费者。事务成功后才确认消息，失败时按队列退避策略重试。死信回放只接受有效事件 ID，业务身份由数据库中的事件记录提供。完整详情成功后的入队、定时恢复、目标角色与表权限，以及在 PostgreSQL 上的并发和回滚行为仍待验收。未安装该 DDL、未加权限、未执行真实生产副作用。
+`SeckillVisitEventService` 和 owner-only `0204_seckill_visit_event.sql` 候选提供服务端 UUID、不可变读绑定收据、只包含 ID 的队列消息、消费行锁/原访问写入/处理标记同一事务、已处理幂等返回、待处理有界 keyset 恢复（避免最早卡住事件阻塞同一 sweep 的后续事件）。收据 commit 后才可发队列；发送失败由恢复覆盖，未确认 producer commit 不得盲目换新 ID 重试。Worker 的现有队列入口现已调用持久化消费者。事务成功后才确认消息，失败时按队列退避策略重试。死信回放只接受有效事件 ID，业务身份由数据库中的事件记录提供。五分钟 cron 在受信 Worker 变量 `SECKILL_VISIT_RECOVERY_ENABLED` 为字符串 `true` 时启动恢复；当前发布配置缺省关闭。扫描固定本轮时间上界，每页最多发送 50 个 eventId 和一条续页消息，失败重试。完整详情成功后的事件生产、目标角色与表权限，以及在 PostgreSQL 上的并发和回滚行为仍待验收。未安装该 DDL、未加权限、未执行真实生产副作用。
 
 ## 实现与验收边界
 
@@ -94,7 +96,7 @@ PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，�
 
 `SeckillDefaultAttributes` 已提供调用方快照内的完整属性/规格来源读取，预算采用 limit+1 并在溢出时拒绝截断结果。属性维度保留数据库返回次序，规格值按 ID 排序；不增加退休过滤。独立内部投影执行活动维度空时回退基础维度、活动规格不回退、同 suk 覆盖和基础库存/价格关联；空项/空白和非空交集保留。活动分量缺少某维度或基础 suk 重复会拒绝，原 PHP 对这些坏数据的错误处理与最终 wire 尚未证明等价。读取包含成本/佣金等原业务列，不是允许公开这些列的决定；会员配置、缩略图及 PHP 数字键/缓存行为仍需真实接线。
 
-已新增内部 `SeckillDefaultDetailData`/render 组合，接入真实数量、收藏、原商品元数据、父活动四列、展示库存/时段、条件标签/保障、属性与规格读源及现有受限媒体、DIY/评价设计读取。在已有快照句柄中读源，输出内部精确数量文本，不公开成本、佣金、结算及退役审计字段。它仍未被完整默认 HTTP envelope 接线；上述新数量/收藏是当前扁平视图的真实公共接线。两个读组件不创建事务或确认身份，最终 assembler 必须在已建立的可信 UID、活动/基础商品可见性及同一物理只读 RR 快照内使用。
+已新增内部 `SeckillDefaultDetailData`/render 组合，接入真实数量、收藏、原商品元数据、父活动四列、展示库存/时段、条件标签/保障、属性与规格读源及现有受限媒体、DIY/评价设计读取。在已有快照句柄中读源，输出内部精确数量文本，不公开成本、佣金、结算及退役审计字段。它仍未被完整默认 HTTP envelope 接线；当前扁平默认接口已返回实际购买数、收藏、已认证 UID（匿名 0）、旧 userLike 取值 0、活动库存与进度。它和嵌套投影共用原商品/品牌读源；在同一只读快照校验活动与商品归属，取可见品牌名、原商品 sales + ficti、活动引用的可展示标签。标签按 sort 倒序、id 正序排列，图标按归属核验后签名。SKU 视图仍按其原合同处理。两个读组件不创建事务或确认身份，最终 assembler 必须在已建立的可信 UID、活动/基础商品可见性及同一物理只读 RR 快照内使用。
 
 下一步完成配置读权/真实读取、旧参数转换、VIP/缩略图/评价剩余来源及缓存、临时二维码扫码回调、真实读绑定/图片及访问发布和完整字段准入，再接入旧 13 字段 envelope，保留现有资格、可信 UID、no-store 与独立 SKU 分支。每个输出字段都要有实际数据来源与原 wire 类型依据。
 
