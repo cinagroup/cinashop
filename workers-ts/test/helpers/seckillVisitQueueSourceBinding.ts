@@ -22,7 +22,7 @@ const recovery: { predecessorCommit: string; sources: Source[] } = JSON.parse(ne
 
 const scanEnvRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-scan-env-predecessor-20261202.json'));
 if (sha256(scanEnvRaw) !== 'f805b3b5b9250d37209e84a188520166b851a6b615f6636416224dc9b5ca748a') throw Error('Seckill scan env proof differs');
-const scanEnv: Source = JSON.parse(scanEnvRaw.toString('utf8'));
+const scanEnv: Source = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(scanEnvRaw));
 
 function matches(source: string, image: Image): boolean {
   const bytes = Buffer.byteLength(source);
