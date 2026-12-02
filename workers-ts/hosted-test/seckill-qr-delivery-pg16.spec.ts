@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env, WechatCallbackOutboxMessage } from '../src/env';
-import { createContainerFromDb, createDbFromConnectionString, withTx, type Container, type DbClient } from '../src/lib/di';
+import { withTx, type Container, type DbClient } from '../src/lib/di';
+import { openHostedQrDatabase } from './qr-pg16-database';
 import { wechatCallbackEvent, wechatCallbackOutbox } from '../src/models/schema/wechat_callback';
 import {
   dispatchPendingSeckillQrScans, persistSeckillQrScanInTx, processSeckillQrScanDelivery,
@@ -30,18 +31,8 @@ let disposableVerified = false;
 const seconds = () => Math.floor(Date.now() / 1000);
 
 beforeAll(async () => {
-  if (process.env.GITHUB_ACTIONS !== 'true' || process.env.RUNNER_ENVIRONMENT !== 'github-hosted') {
-    throw Error('This integration suite requires the disposable GitHub-hosted job.');
-  }
-  const db = createDbFromConnectionString(
-    'postgresql://qr_fixture:qr_fixture@127.0.0.1:5432/cinashop_qr_hosted', 5,
-    { searchPath: 'public,pg_temp', applicationName: 'qr_hosted_test' },
-  );
-  container = createContainerFromDb(db);
-  pg = db.$client;
-  const [identity] = await pg`SELECT current_database() AS db, current_user AS role,
-    current_setting('server_version_num')::integer / 10000 AS major`;
-  expect(identity).toEqual({ db: 'cinashop_qr_hosted', role: 'qr_fixture', major: 16 });
+  container = await openHostedQrDatabase();
+  pg = container.db.$client;
   disposableVerified = true;
 });
 

@@ -1,0 +1,166 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Env, WechatCallbackOutboxMessage } from '../src/env';
+import type { Container, DbClient } from '../src/lib/di';
+import { decryptWechatCallback, encryptWechatReply, wechatEncryptedXmlValue, wechatXmlText } from '../src/services/wechat/WechatCallbackCrypto';
+import { WechatCallbackService } from '../src/services/wechat/WechatCallbackService';
+import { openHostedQrDatabase } from './qr-pg16-database';
+
+const site = 'https://fixture.invalid';
+const now = () => Math.floor(Date.now() / 1000);
+let container: Container;
+let db: DbClient['$client'];
+
+beforeAll(async () => {
+  container = await openHostedQrDatabase();
+  db = container.db.$client;
+});
+beforeEach(async () => {
+  await db`TRUNCATE public.wechat_callback_outbox, public.wechat_callback_watermark,
+    public.seckill_qr_scan_delivery_v1, public.wechat_callback_event, public.seckill_default_qr_ticket_v1,
+    public.user_spread, public.user_friends, public.wechat_user, public."user", public.system_config`;
+});
+afterEach(() => vi.restoreAllMocks());
+afterAll(async () => { if (db) await db.end({ timeout: 5 }); });
+
+async function storefront(storeOwned = false) {
+  const appId = 'wx' + randomBytes(8).toString('hex');
+  const appSecret = randomBytes(16).toString('hex');
+  const token = randomBytes(8).toString('hex');
+  const aesKey = randomBytes(32).toString('base64').slice(0, -1);
+  const accessToken = randomUUID();
+  const openid = 'o' + randomBytes(13).toString('hex');
+  const storeId = storeOwned ? (await db`INSERT INTO public.system_store (name,is_store,is_show,is_del)
+    VALUES ('扫码门店',1,1,0) RETURNING id`)[0].id as number : 0;
+  const ownerType = storeOwned ? 1 : 0;
+  const [product] = await db`INSERT INTO public.store_product (store_name,is_verify,type,relation_id)
+    VALUES ('基础商品',1,${ownerType},${storeId}) RETURNING id`;
+  const [activity] = await db`INSERT INTO public.store_seckill (product_id,store_name,info,image,type,relation_id)
+    VALUES (${product.id},'限时商品','秒杀详情','/static/seckill.png',${ownerType},${storeId}) RETURNING id`;
+  await db`INSERT INTO public.system_config (menu_name,value) VALUES
+    ('wechat_appid',${JSON.stringify(appId)}),('wechat_appsecret',${JSON.stringify(appSecret)}),('create_wechat_user','1')`;
+
+  const kv = new Map<string, string>();
+  const queue: WechatCallbackOutboxMessage[] = [];
+  const service = new WechatCallbackService(container, {
+    PUBLIC_H5_ORIGIN: site, SECKILL_QR_CALLBACK_SITE_ORIGIN: site, APP_KEY: randomUUID(),
+    WECHAT_OFFICIAL_CALLBACK_TOKEN: token, WECHAT_OFFICIAL_CALLBACK_AES_KEY: aesKey,
+    CONFIG_KV: {
+      get: async (key: string) => kv.get(key) ?? null,
+      put: async (key: string, value: string) => { kv.set(key, value); },
+    },
+    ORDER_QUEUE: { sendBatch: async (messages: { body: WechatCallbackOutboxMessage }[]) => {
+      queue.push(...messages.map(message => message.body));
+    } },
+  } as unknown as Env);
+
+  const provider = { openid, sends: [] as unknown[] };
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    expect(url.origin).toBe('https://api.weixin.qq.com');
+    if (request.method === 'GET' && url.pathname === '/cgi-bin/token') {
+      expect(url.searchParams.get('appid')).toBe(appId);
+      expect(url.searchParams.get('secret')).toBe(appSecret);
+      return Response.json({ access_token: accessToken, expires_in: 7200 });
+    }
+    expect(url.searchParams.get('access_token')).toBe(accessToken);
+    if (request.method === 'GET' && url.pathname === '/cgi-bin/user/info') {
+      expect(url.searchParams.get('openid')).toBe(openid);
+      return Response.json({ openid: provider.openid, subscribe: 1, nickname: '扫码访客', subscribe_time: now() });
+    }
+    if (request.method === 'POST' && url.pathname === '/cgi-bin/message/custom/send') {
+      provider.sends.push(await request.json());
+      return Response.json({ errcode: 0, errmsg: 'ok' });
+    }
+    throw Error('Unexpected provider request in the hosted QR fixture.');
+  });
+
+  async function subscribe(referrer: number, eventTime: number) {
+    const ticket = randomUUID();
+    const thirdType = 'seckill-' + activity.id + '-' + referrer + '-10-1';
+    await db`INSERT INTO public.seckill_default_qr_ticket_v1
+      (app_id,third_type,third_id,activity_id,base_product_id,owner_type,owner_relation_id,
+       request_time,request_status,ticket,qrcode_url,display_url,provider_ttl,issued_at,created_at)
+      VALUES (${appId},${thirdType},${referrer},${activity.id},${product.id},${ownerType},${storeId},'10','1',${ticket},
+        'https://fixture.invalid/code',${'https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=' + ticket},1200,${eventTime - 15},${eventTime - 15})`;
+    const message = '<xml><ToUserName>official</ToUserName><FromUserName>' + openid + '</FromUserName>' +
+      '<MsgType>event</MsgType><Event>subscribe</Event><EventKey>qrscene_' + referrer + '</EventKey>' +
+      '<CreateTime>' + eventTime + '</CreateTime><Ticket>' + ticket + '</Ticket></xml>';
+    const nonce = randomBytes(6).toString('hex');
+    const encrypted = await encryptWechatReply(message, token, aesKey, appId, String(eventTime), nonce);
+    const query = { signature: '', msgSignature: wechatXmlText(encrypted, 'MsgSignature')!, timestamp: String(eventTime), nonce };
+    const first = await service.receiveOfficial(query, encrypted);
+    const duplicate = await service.receiveOfficial(query, encrypted);
+    expect(duplicate).toMatchObject({ eventId: first.eventId, replayKey: first.replayKey, duplicate: true });
+    expect(wechatXmlText(decryptWechatCallback(wechatEncryptedXmlValue(first.responseBody), aesKey, appId), 'MsgType'))
+      .toBe('transfer_customer_service');
+    expect(await service.dispatchById(first.outboxId)).toEqual({ claimed: 1, enqueued: 1 });
+    const address = queue.shift();
+    expect(address).toMatchObject({ eventId: first.eventId, outboxId: first.outboxId, replayKey: first.replayKey });
+    if (!address) throw Error('Missing queued address.');
+    return address;
+  }
+  return { activityId: activity.id as number, openid, provider, service, subscribe };
+}
+
+async function newReferrer() {
+  const [row] = await db`INSERT INTO public."user" DEFAULT VALUES RETURNING uid`;
+  return row.uid as number;
+}
+
+async function relation(openid: string) {
+  return db`SELECT u.uid,u.spread_uid,u.spread_time,p.spread_count,w.subscribe,
+    (SELECT count(*)::int FROM public.user_spread s WHERE s.uid=u.uid AND s.spread_uid=p.uid) AS history,
+    (SELECT count(*)::int FROM public.user_friends f WHERE f.uid=u.uid AND f.friends_uid=p.uid) AS friends
+    FROM public.wechat_user w JOIN public."user" u ON w.uid=u.uid
+    JOIN public."user" p ON u.spread_uid=p.uid WHERE w.openid=${openid}`;
+}
+
+describe.sequential('first-subscribe registration through encrypted HTTP and queue processing on PostgreSQL 16', () => {
+  it('registers the scanner, links only the first inviter and sends the projected product article', async () => {
+    const f = await storefront(true);
+    const first = await newReferrer(), other = await newReferrer(), time = now() - 4;
+    const address = await f.subscribe(first, time);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await f.service.processMessage(address)).toBe('already-completed');
+    const [original] = await relation(f.openid);
+    expect(original).toMatchObject({ spread_uid: first, spread_time: expect.any(Number), spread_count: 1, subscribe: 1, history: 1, friends: 1 });
+    expect(original.spread_time).toBeGreaterThanOrEqual(time);
+    expect(f.provider.sends).toEqual([{ touser: f.openid, msgtype: 'news', news: { articles: [{
+      title: '限时商品', description: '秒杀详情', picurl: site + '/static/seckill.png',
+      url: site + '/pages/activity/goods_details/index?type=1&id=' + f.activityId + '&spid=' + first + '&time=10&status=1',
+    }] } }]);
+    const next = await f.subscribe(other, time + 1);
+    expect(await f.service.processMessage(next)).toBe('completed');
+    expect(await relation(f.openid)).toEqual([original]);
+    expect(await db`SELECT spread_count FROM public."user" WHERE uid=${other}`).toEqual([{ spread_count: 0 }]);
+    expect(f.provider.sends).toHaveLength(2);
+    expect(await db`SELECT scan_count::int AS scans FROM public.seckill_default_qr_ticket_v1 ORDER BY third_id`)
+      .toEqual([{ scans: 1 }, { scans: 1 }]);
+  });
+
+  it.each(['unconfirmed scanner', 'friend write fails'] as const)('retries registration atomically when %s', async fault => {
+    const f = await storefront(), inviter = await newReferrer();
+    const address = await f.subscribe(inviter, now() - 2);
+    if (fault === 'unconfirmed scanner') f.provider.openid = 'different-scanner';
+    else await db`ALTER TABLE public.user_friends ADD CONSTRAINT qr_fixture_friend_failure CHECK (false) NOT VALID`;
+    try {
+      await expect(f.service.processMessage(address)).rejects.toThrow();
+    } finally {
+      f.provider.openid = f.openid;
+      if (fault === 'friend write fails') await db`ALTER TABLE public.user_friends DROP CONSTRAINT qr_fixture_friend_failure`;
+    }
+    expect(await db`SELECT uid,spread_count FROM public."user"`).toEqual([{ uid: inviter, spread_count: 0 }]);
+    expect(await db`SELECT uid FROM public.user_spread`).toHaveLength(0);
+    expect(await db`SELECT uid FROM public.user_friends`).toHaveLength(0);
+    expect(await db`SELECT uid FROM public.wechat_user`).toHaveLength(0);
+    expect(f.provider.sends).toHaveLength(0);
+    // Make the same failed queue entry due without sleeping through its backoff.
+    expect(await db`UPDATE public.wechat_callback_outbox SET available_time=0
+      WHERE id=${address.outboxId} AND status='FAILED' RETURNING id`).toHaveLength(1);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await relation(f.openid)).toMatchObject([{ spread_uid: inviter, spread_count: 1, history: 1, friends: 1 }]);
+    expect(f.provider.sends).toHaveLength(1);
+  });
+});
