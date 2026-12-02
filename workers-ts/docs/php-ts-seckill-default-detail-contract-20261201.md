@@ -36,6 +36,8 @@
 
 内部 `SeckillDefaultDeliveryType` 已接收独立经准入的单配置观测，按真实 PHP model getter 将 null/空字符串/`"0"` 转为空数组（不会因该空数组回退原商品），保留其余逗号成员；按 `getDeliveryType` 的 PHP 真值、门店所属关系可见/未删除/严格 is_store=1 实际读源及 loose 数字字符串比较，只移除首个匹配的 `2`。已在内部同快照 assembler 的有证配置分支接线，不读取未授权配置，也不会用批量配置默认值冒充单读值。购买履约资格继续使用独立门禁。
 
+数据 assembler 已接收完整且单独准入的七键 batch frame，将六个 top-level 字段按真实 raw 解码/默认逻辑投影；site_url 与二维码分支真值仅保留在内部，delivery/VIP/thumbnail/reviewer 与图片发布的各单配置仍需独立观测。补充真实活动的公开配送/库存展示旗标、运费、积分、重量/体积及 `add_time` 上海秒级格式（0 返回空串），不公开成本或 raw custom_form；未证实的 start/stop SQL wire、表单、其他模型字段仍待逐项核对。
+
 ## 秒杀属性与规格的具体合同
 
 上述调用固定 `cartNum = 0`、活动 `type = 1`、基础商品 ID 为 `product_id`，并使用默认 `discount = -1`。因此此调用不查询或添加 `cart_num`，也不在这里对价格应用折扣；这不代表完整详情的其他部分不依赖 UID。
@@ -48,6 +50,10 @@
 
 会员价取决于基础 `productInfo.is_vip` 及 `vipIsOpen`：产品开关为真时还检查 `member_card_status`（缺省 1）、会员卡的 `vip_price` 开关和 `svip_price_status`（缺省 1）；条件不成立时将活动行 `vip_price` 设为数字 0。配置的原值解码、会员卡缓存及实际部署权限尚待确认，不应以当前 UID 或常量替代。`small_image` 调用 `get_thumb_water(image)`，现有签名图片处理需另证等价。
 
+内部 `SeckillDefaultVipPrice` 已按 PHP 单读会员配置和 `isOpenMemberCardCache('vip_price', false, ...)` 的实际短路接线；处于 -1 loose 比较分支时需独立再次观察该配置，不用结算的会员门禁代替。冷缓存候选真实查询 active `member_right`，按 sort DESC,id DESC 的首个 vip_price 选择，不读取 number；暖缓存需另经准入首个相应条目（包括禁用 winner），不能将重读数据库假装为暖缓存。开关成立保留活动规格的实际 decimal string，不成立返回数字 0；数据 assembler 仅在条件观测存在时完成该条件字段。未授权的 sys_config/cache 不读。
+
+`SeckillDefaultVipThumbnail` 与 assembler 已实际调用现有签名图片变换：禁用、空图或原字符串有问号时保留已准入图片（目标私有图片仍签名），在已准入 R2 图片/no-watermark 且尺寸满足实际限制时签名 SMALL 设置指定的宽高（现有通用尺寸协议名为 mid）。商品图与 SKU 输出独立 `small_image`，推荐评价的 pics 实际替换为对应小图，avatar 不变；原始问号观察在签名前保留，cover 的 PHP set_file_url 后状态另证。其他旧 provider、远程、旧 GD/水印、站点前缀/https 回写或缓存行为不伪造；无法证明的开启分支拒绝，未声称完整旧图片等价。
+
 PHP 分别以 ID/type/base ID 和 ID/type 缓存维度及活动值，源码中这两项为 600 秒；基础规格另用独立缓存键，当前读取片段未规定有效期。同一 RR 快照的实时读取可以作为可审查的目标实现，但缓存失效、读到旧值及跨缓存一致性是行为变化，须明确验收，不能声称已经复现旧缓存。现有 TS SKU 选择器为安全选购而检查退休状态、唯一性并夹取可购买库存；应继续保留其保护，并单独构造详情投影，明确旧数据不满足目标约束时的行为。
 
 PHP 在 quota 正数时以一位小数显示 `(quota_show - quota) / quota_show * 100`，并用 quota 作为显示 stock；quota 非正时 percent 为 100、stock 为 0。例如 quota=2、quota_show=3 的 PHP 呈现为 33.3，当前 Worker 为整数 33。舍入、无效分母、弱标量、异常和序列化边界尚需独立验证，不能只改这一例后宣称完整兼容。
@@ -55,6 +61,10 @@ PHP 在 quota 正数时以一位小数显示 `(quota_show - quota) / quota_show 
 ## 可复用内容与尚未闭合的部分
 
 `readActivityDetailDesign` 已读取活动描述、DIY、评价、保障和受限媒体。默认秒杀现在传入同一只读 RR 事务内重新验证的 UID，使评价点赞状态使用实际用户；匿名仍为 0，query 中的 UID 不控制身份。这项接线不等于完整默认响应或认证中间件的生产验收。普通商品详情与新人专享已有配置及收藏查询，但仍需核对 PHP 值类型、排序、缓存语义和同一快照边界。
+
+上句说明的是当前扁平公开接口。完整旧嵌套详情另有独立推荐评价合同：PHP `getRecProductReplyCache` 的 key 是 productId/limit（3600 秒，非访客），真实 DAO order 为 add_time DESC,product_score DESC,service_score DESC（末尾重复 add_time），好评含三个 5 分，非零好评率经 BCMath 得到截断数字字符串、无好评为数字 0、启用但无评论为数字 100；未启用则两值都 0。推荐行无访客点赞、原 star 是三项均值截断字符串，`time_tran` 为相对上海时钟的时间差（等时 null），merchant 回复时间为上海年月日时分，comment 假值用原默认文案。原 UID 附公共会员等级/过期显示来自独立读取；实际会员开关权限/缓存仍待验收。
+
+内部 `SeckillDefaultRecommendedReplies` 与 assembler 现通过实际同一快照 SQL 读取专用排序/聚合和实际评价者最小会员字段，保留目标 status=1 审核约束为待接受区别（原 PHP 只检查 is_del），不执行访客点赞或重复旧推荐/保障查询，使用现有头像匿名化策略（尚未找到原 anonymity helper 定义）及经 owner 校验的媒体引用，签名在读取结束后。未公开订单 ID/唯一标识/同步字段，原全模型行的精确允许字段与隐私边界、缓存和复杂 pics 值仍待核定。不使用未批准的配置权力；实际有评价者时必须输入经准入的独立开关证据。
 
 PHP 的时段状态依赖请求上下文、配置时段、当前时区时间和活动状态；不得将当前 schedule DTO 与旧字段默认视为等价。旧的规格结果也需要分别对照 activity/base SKU 身份、价格、会员处理及字段类型。
 
@@ -70,6 +80,8 @@ PHP 二维码会按分享配置和微信请求选择临时微信二维码或二�
 
 `SeckillDefaultQrContract` 现按已准入的配置真值、可信 UID 和请求显示上下文明确分流，构造两个独立的源码缓存描述：图片仍以活动 ID 为唯一附件名称（首个实际图跨 UID/time/status 复用），网站 URI 使用另行准入的站点 origin 与可信 SSL；临时码保留 `third_type/third_id` 组合、30 天请求期限、旧消息目标与场景描述。对临时码中会破坏旧分隔符解析的显示值明确拒绝，并标记超出原 varchar(32) 的组合，而非静默截断。图片候选可直接调用真实 PNG primitive；描述并不证明附件存在/归属、公众号 ticket、账号范围、回调权威、缓存复用或任何生产副作用。
 
+新增 `publishSeckillDefaultQrImage` 候选真实实现图片分支：受信成功读收据需绑定活动/原商品/owner/登录版本及单独 site_url 观测（不得用 HTTP Host 或批量值代替），分别独立 RR 读取与 RC 锁定重验真实表/租户/账户，事务外真实 PNG 条件创建不可覆盖的 R2 对象，活动级锁序列化首胜附件和专用 cache row 同一事务确认；再次校验缓存行与附件 owner 元数据、真实对象长度/content type/digest、账号/归属后才签发既有 /api/assets 地址。不接收旧任意附件为 winner，冲突输家仅清理本次确定不提交的独占对象，未知 commit 保留待核验。0205 owner-only DDL 与 module7 专用候选不混用已属于客服的 module2，未安装/授权。既有 signed asset GET 是 15 分钟 bearer link，并非每次重新校验活动归属；实际生产所有 writer/对象权限/清理及线上可访问性必须验收。原 PHP 有前日 module2 poster 清理，因此原首胜仅在缓存行存续期间；当前无可删除/替换的安全清理合同。临时微信 ticket 和回调分支仍未实现。
+
 PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，捕获并记录错误。排队成功不证明 job 已执行。新增候选 `SeckillVisitService` 在实际独立可写 RC 事务内，按成功读绑定的原商品 ID 追加 `store_product_log`，以可信 UID（含 0）、活动 ID、`product_type='seckill'` 聚合 `store_visit`，插入时关联原商品 ID，已有行仅在严格大于 20 秒时更新 count/add_time，使用 job 执行时钟。锁、重复拒绝和整体回滚是待核定的目标事务增强；不能用普通 `ProductExperienceService.recordVisit` 代替，不能在只读 txn 内写入。
 
 `SeckillVisitEventService` 和 owner-only `0204_seckill_visit_event.sql` 候选提供服务端 UUID、不可变读绑定收据、只包含 ID 的队列消息、消费行锁/原访问写入/处理标记同一事务、已处理幂等返回、待处理有界 keyset 恢复（避免最早卡住事件阻塞同一 sweep 的后续事件）。收据 commit 后才可发队列；发送失败由恢复覆盖，未确认 producer commit 不得盲目换新 ID 重试。同一完整成功默认详情读的身份绑定、真正注册队列/DLQ/调度、策略、目标角色/DDL/触发器、物理 PG 并发/回滚/恢复仍需验收。未安装该 DDL、未加权限、未执行真实生产副作用。
@@ -82,7 +94,7 @@ PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，�
 
 已新增内部 `SeckillDefaultDetailData`/render 组合，接入真实数量、收藏、原商品元数据、父活动四列、展示库存/时段、条件标签/保障、属性与规格读源及现有受限媒体、DIY/评价设计读取。在已有快照句柄中读源，输出内部精确数量文本，不公开成本、佣金、结算及退役审计字段。它仍未被完整默认 HTTP envelope 接线；上述新数量/收藏是当前扁平视图的真实公共接线。两个读组件不创建事务或确认身份，最终 assembler 必须在已建立的可信 UID、活动/基础商品可见性及同一物理只读 RR 快照内使用。
 
-下一步完成该 assembler 的缺失公开字段、旧参数转换、配置读权/真实读取、配送、VIP/缩略图及评价格式、二维码和访问派发，再接入完整旧 13 字段 envelope，保留现有资格、可信 UID、no-store 与独立 SKU 分支。每个输出字段都要有实际数据来源与原 wire 类型依据。
+下一步完成配置读权/真实读取、旧参数转换、VIP/缩略图/评价剩余来源及缓存、临时二维码发行/回调、真实读绑定/图片及访问发布和完整字段准入，再接入旧 13 字段 envelope，保留现有资格、可信 UID、no-store 与独立 SKU 分支。每个输出字段都要有实际数据来源与原 wire 类型依据。
 
 属性/规格、配置转换、时段、二维码、图片和 seckill visit 是这份合同的组成部分。不能用伪造的数量、空二维码、商品访问记录或 type 7 数据凑齐响应。读快照之外的媒体、二维码和访问派发需分别明确其授权、幂等与错误行为，再通过实际消费者和允许的对照验证。局部测试不证明原生数据库、队列或生产部署验收。
 

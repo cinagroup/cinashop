@@ -5,7 +5,9 @@ import { storeBrand, storeProductLabel, storeProductEnsure } from '@/models/sche
 import { storeProduct } from '@/models/schema/product';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { publicOrdinaryProductIdentitySql } from '@/services/product/OrdinaryProductReadData';
-import { readActivityDetailDesign, renderActivityDetailDesign } from '@/services/product/ProductDetailDesignData';
+import { readDetailDescription, renderDetailDescription } from '@/services/product/ProductDetailDesignData';
+import { readProductDetailDesignSnapshot, publicProductDetailDesign } from '@/services/content/ProductDetailDesignReadService';
+import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
 import { integralDetailSpecs } from './IntegralProductDetailData';
 import { publicProductPictures, renderProductPictures } from './ProductAssetPolicy';
 import { readSeckillDefaultAttributeSources, projectSeckillDefaultAttributeSources } from './SeckillDefaultAttributes';
@@ -13,11 +15,25 @@ import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity
 import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
 import { readSeckillDefaultDisplaySchedule } from './SeckillDefaultDisplaySchedule';
 import { readSeckillDefaultDeliveryType, type SeckillDeliveryConfigObservation } from './SeckillDefaultDeliveryType';
+import { readSeckillDefaultRecommendedReplies, renderSeckillDefaultRecommendedReplies, type SeckillRecommendedReplyConfig } from './SeckillDefaultRecommendedReplies';
+import { readSeckillDefaultVipPriceEnabled, projectSeckillDefaultVipPrice, type SeckillDefaultVipConfigObservation, type SeckillDefaultVipRightObservation } from './SeckillDefaultVipPrice';
+import { renderSeckillDefaultSmallImages, type SeckillDefaultThumbnailConfigObservation, type SeckillDefaultThumbnailEntry } from './SeckillDefaultVipThumbnail';
+import { projectSeckillDefaultConfig, type SeckillDefaultConfigFrame } from './SeckillDefaultConfigProjection';
 
 type Activity = typeof storeSeckill.$inferSelect;
 type Parent = Pick<typeof storeActivity.$inferSelect, 'id' | 'startDay' | 'endDay' | 'timeId'>;
 const LIMIT = 500;
 const positiveId = (id: number) => Number.isSafeInteger(id) && id > 0 && id <= 2_147_483_647;
+const activityDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit',
+  day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+function legacyAddTime(value: number): string {
+  if (!Number.isSafeInteger(value) || value < -2_147_483_648 || value > 2_147_483_647) {
+    throw new ValidateException('秒杀活动时间无效');
+  }
+  if (value === 0) return '';
+  const parts = Object.fromEntries(activityDate.formatToParts(new Date(value * 1000)).map(({type,value}) => [type,value]));
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+}
 
 /** Model getters are comma lists, not arbitrary JSON or normalized Sets. For
  * catalog reads, refuse non-canonical references rather than doing PHP's weak
@@ -68,12 +84,17 @@ function skuContainer<T>(entries: readonly (readonly [string, T])[]): T[] | Reco
 /** Data candidate, never an authorization decision or complete legacy wire.
  * Caller supplies the activity/parent from the SAME established read-only RR
  * snapshot and trusted rechecked UID. No transaction is started or ended here.
- * Delivery config source admission, raw request filter, conditional VIP price, PHP thumbnail,
- * QR/visit writes and six top-level config fields are intentionally unresolved.
+ * Delivery/reviewer/VIP config source admission, raw request filter, complete PHP thumbnail,
+ * QR/visit writes and six top-level config fields are not yet in production.
  * Do not use this partial object as the complete default response. */
 export async function readSeckillDefaultDetailData(tx: DbClient, input: {
   activity: Activity; parent: Parent | null; uid: number; now: Date; requestTimeId?: number;
   deliveryConfig?: SeckillDeliveryConfigObservation;
+  replyConfig?: SeckillRecommendedReplyConfig;
+  vip?: { config?: SeckillDefaultVipConfigObservation; right?: SeckillDefaultVipRightObservation };
+  /** Seven-key raw/presence frame from the independently admitted batch
+   * config source. Not a substitute for any independent single read. */
+  configFrame?: SeckillDefaultConfigFrame;
 }) {
   const { activity, parent, uid, now, requestTimeId = 0 } = input;
   if (!positiveId(activity.id) || !positiveId(activity.productId) || !Number.isSafeInteger(uid) || uid < 0 || uid > 2_147_483_647 ||
@@ -81,6 +102,7 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     throw new ValidateException('秒杀详情读取参数无效');
   }
   if (activity.isShow !== 1 || activity.isDel !== 0 || activity.status !== 1) throw new NotFoundException('秒杀商品不存在');
+  const configProjection = input.configFrame === undefined ? undefined : projectSeckillDefaultConfig(input.configFrame);
   const [base] = await tx.select({ id: storeProduct.id, type: storeProduct.type, relationId: storeProduct.relationId,
     brandId: storeProduct.brandId, sales: storeProduct.sales, ficti: storeProduct.ficti, isVip: storeProduct.isVip })
     .from(storeProduct).where(and(eq(storeProduct.id, activity.productId), publicOrdinaryProductIdentitySql(),
@@ -94,7 +116,7 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     type: activity.type, relationId: activity.relationId, rawDeliveryType: activity.deliveryType, config: input.deliveryConfig,
   });
   const catalogOwner = base.type === 2 ? { type: 2, relationId: base.relationId } : { type: 0, relationId: 0 };
-  const [brandRows, labelRows, userCollect, buy_num, attributeSources, design, displaySchedule] = await Promise.all([
+  const [brandRows, labelRows, userCollect, buy_num, attributeSources, designSnapshot, displaySchedule, vipEnabled] = await Promise.all([
     positiveId(base.brandId) ? tx.select({ name: storeBrand.brandName }).from(storeBrand)
       .where(and(eq(storeBrand.id, base.brandId), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0))).limit(1) : [],
     labels.ids.length ? tx.select({ id: storeProductLabel.id, label_name: storeProductLabel.labelName, style_type: storeProductLabel.styleType,
@@ -108,9 +130,28 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     readSeckillDefaultCollection(tx, { uid, baseProductId: base.id }),
     readSeckillDefaultBoughtQuantity(tx, { activityId: activity.id, uid }),
     readSeckillDefaultAttributeSources(tx, { activityId: activity.id, baseProductId: base.id, maxRows: LIMIT }),
-    readActivityDetailDesign(tx, activity, 1, uid),
+    readProductDetailDesignSnapshot(tx),
     readSeckillDefaultDisplaySchedule(tx, { status: activity.status, requestTimeId, parentTimeIds: Object.values(parentTimeIds), now }),
+    base.isVip === 0 || input.vip !== undefined
+      ? readSeckillDefaultVipPriceEnabled(tx, { baseIsVip: base.isVip, ...input.vip }) : undefined,
   ]);
+  // Use the existing admitted DIY reader, but not the general personalized
+  // review list or generic ensure lookup. PHP's recommendation/cache is
+  // product-bound and independent of the current visitor. No duplicate query.
+  const product_detail_design = publicProductDetailDesign(designSnapshot);
+  let gallery: unknown;
+  try { gallery = activity.images ? JSON.parse(activity.images) : []; }
+  catch { throw new ValidateException('活动图片JSON损坏'); }
+  if (!Array.isArray(gallery) || gallery.length > 20 || gallery.some(value => typeof value !== 'string')) {
+    throw new ValidateException('活动图片超过完整读取容量');
+  }
+  const [description, designPictures, recommended] = await Promise.all([
+    readDetailDescription(tx, activity.id, 1, base),
+    publicProductPictures(tx, [activity.image, ...gallery as string[]].map(image => ({ ...catalogOwner, image }))),
+    readSeckillDefaultRecommendedReplies(tx, { baseProductId: base.id, enabled: product_detail_design.value.showReply === 1,
+      replyNum: product_detail_design.value.replyNum, now, config: input.replyConfig }),
+  ]);
+  const design = { product_detail_design, description, image: designPictures[0], images: designPictures.slice(1), recommended };
   if (labelRows.length > LIMIT) throw new ValidateException('秒杀标签超过完整读取容量');
   const ensureRows = ensures.ids.length && design.product_detail_design.value.showService.includes(2)
     ? await tx.select({ id: storeProductEnsure.id, name: storeProductEnsure.name, image: storeProductEnsure.image, desc: storeProductEnsure.desc,
@@ -136,14 +177,19 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     stock: source.stock, sum_stock: source.sumStock, sales: source.sales, price: source.price, ot_price: source.otPrice,
     integral: source.integral, weight: source.weight, volume: source.volume, image: media[cursor++],
     type: source.type, quota: source.quota, quota_show: source.quotaShow, product_stock: productStock, product_price: productPrice,
-    // PHP vipIsOpen short-circuits only when the persisted base flag is false.
-    ...(base.isVip === 0 ? { vip_price: 0 as const } : {}),
+    // Missing conditional observation remains visibly incomplete; when
+    // admitted, actual source right and persisted decimal determine display.
+    ...(vipEnabled === undefined ? {} : { vip_price: projectSeckillDefaultVipPrice(vipEnabled, source.vipPrice) }),
   }] as const);
   const storeInfo = {
     id: activity.id, activity_id: activity.activityId, type: activity.type, relation_id: activity.relationId,
     product_id: activity.productId, product_type: activity.productType, store_name: activity.storeName,
     title: activity.storeName, info: activity.info, price: activity.price, ot_price: activity.otPrice, sales: activity.sales,
     unit_name: activity.unitName, quota: activity.quota, quota_show: activity.quotaShow, num: activity.num, once_num: activity.onceNum,
+    give_integral: activity.giveIntegral, postage: activity.postage, is_postage: activity.isPostage,
+    weight: activity.weight, volume: activity.volume, freight: activity.freight, is_support_refund: activity.isSupportRefund,
+    is_hot: activity.isHot, temp_id: activity.tempId, is_show: activity.isShow, is_del: activity.isDel,
+    sort: activity.sort, add_time: legacyAddTime(activity.addTime),
     ...displayStock(activity.quota, activity.quotaShow),
     activity: parent ? { id: parent.id, start_day: parent.startDay, end_day: parent.endDay, time_id: parentTimeIds } : [],
     time_id: timeIds(activity.timeId), brand_name: brandRows[0]?.name ?? '', total: base.sales + base.ficti,
@@ -156,23 +202,57 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     userCollect, userLike: 0, uid,
     image: design.image, image_base: design.image, images: design.images, description: design.description,
   };
-  return { buy_num, storeInfo, productAttr, productValueEntries, design };
+  return { buy_num, storeInfo, productAttr, productValueEntries, design, configProjection,
+    skuSourceQuestions: valueEntries.map(({ source }) => source.image.includes('?')) };
+}
+
+type ThumbnailBranch = {
+  config: SeckillDefaultThumbnailConfigObservation;
+  /** PHP cover first passes set_file_url; its pre-thumb literal question
+   * flag needs a separate actual source observation, not the signed URI. */
+  coverSourceHasQuestion?: boolean;
+  /** Only references for which the actual legacy-provider unchanged
+   * outcome was admitted. No raw request list or arbitrary provider result. */
+  legacyUnchangedReferences?: readonly string[];
+};
+function thumbnailEntry(reference: string, sourceHasQuestion: boolean | undefined, branch: ThumbnailBranch): SeckillDefaultThumbnailEntry {
+  return { reference, sourceHasQuestion, provider: parseCanonicalAttachmentId(reference) !== null ? 'target-r2'
+    : branch.legacyUnchangedReferences?.includes(reference) ? 'legacy-unchanged' : undefined };
 }
 
 /** Render only admitted references after the read transaction has completed.
  * Exact buy_num stays signed-int64 text internally; only a dedicated numeric
- * wire encoder may publish it. No QR, visit, config or other synthetic values. */
-export async function renderSeckillDefaultDetailData(appKey: string | undefined, candidate: Awaited<ReturnType<typeof readSeckillDefaultDetailData>>) {
+ * wire encoder may publish it. No QR, visit or synthetic config values. */
+export async function renderSeckillDefaultDetailData(appKey: string | undefined, candidate: Awaited<ReturnType<typeof readSeckillDefaultDetailData>>,
+  thumbnail?: ThumbnailBranch) {
   const { storeInfo, productAttr, productValueEntries } = candidate;
-  const design = await renderActivityDetailDesign(appKey, candidate.design);
+  const [description, designMedia, recommended] = await Promise.all([
+    renderDetailDescription(appKey, candidate.design.description),
+    renderProductPictures(appKey, [candidate.design.image, ...candidate.design.images]),
+    renderSeckillDefaultRecommendedReplies(appKey, candidate.design.recommended),
+  ]);
+  const design = { product_detail_design: candidate.design.product_detail_design, description, image: designMedia[0], images: designMedia.slice(1) };
   const media = await renderProductPictures(appKey, [...storeInfo.store_label.map(row => row.icon), ...storeInfo.ensure.map(row => row.image),
     ...productValueEntries.map(([, row]) => row.image)]);
   // Labels and ensures precede SKU images in the media batch.
   const labels = storeInfo.store_label.map((row, i) => ({ ...row, icon: media[i] }));
   const ensures = storeInfo.ensure.map((row, i) => ({ ...row, image: media[labels.length + i] }));
+  let thumb: string[] | undefined;
+  if (thumbnail !== undefined) {
+    const replySlots = candidate.design.recommended.reply.flatMap((row, i) => row.pics.map((ref, j) =>
+      thumbnailEntry(ref, candidate.design.recommended.pictureSourceQuestions[i][j], thumbnail)));
+    thumb = await renderSeckillDefaultSmallImages(appKey, [
+      thumbnailEntry(candidate.design.image, thumbnail.coverSourceHasQuestion, thumbnail),
+      ...productValueEntries.map(([, row], i) => thumbnailEntry(row.image, candidate.skuSourceQuestions[i], thumbnail)),
+      ...replySlots,
+    ], thumbnail.config);
+    let i = 1 + productValueEntries.length;
+    for (const row of recommended.reply) row.pics = row.pics.map(() => thumb![i++]);
+  }
   const productValue = skuContainer(productValueEntries.map(([key, row], i) => [key, { ...row,
-    image: media[labels.length + ensures.length + i] }] as const));
+    image: media[labels.length + ensures.length + i], ...(thumb === undefined ? {} : { small_image: thumb[i+1] }) }] as const));
   return { buy_num: candidate.buy_num, storeInfo: { ...storeInfo, store_label: labels, ensure: ensures,
-    image: design.image, image_base: design.image, images: design.images, description: design.description },
-    reply: design.reply, replyChance: design.replyChance, replyCount: design.replyCount, productAttr, productValue, design };
+    image: design.image, image_base: design.image, images: design.images, description: design.description,
+    ...(thumb === undefined ? {} : { small_image: thumb[0] }) },
+    ...recommended, productAttr, productValue, ...(candidate.configProjection?.topFields ?? {}), design };
 }

@@ -38,7 +38,9 @@ function asset(id: number) {
 
 function fixture(options: { uid?: number; actual?: Partial<typeof activity>; parent?: { id: number; startDay: number; endDay: number; timeId: string } | null;
   baseVip?: number; wrongOwner?: boolean; noActivityAttrs?: boolean; values?: unknown[][]; noReplies?: boolean; requestTimeId?: number;
-  deliveryConfig?: { storeFuncStatus: unknown; storeSelfMention: unknown } } = {}) {
+  deliveryConfig?: { storeFuncStatus: unknown; storeSelfMention: unknown };
+  vip?: Parameters<typeof readSeckillDefaultDetailData>[1]['vip'];
+  configFrame?: Parameters<typeof readSeckillDefaultDetailData>[1]['configFrame'] } = {}) {
   const uid = options.uid ?? 0, row = { ...activity, ...options.actual };
   const parent = options.parent === undefined ? { id: 40, startDay: 3600, endDay: 7200, timeId: '8,9' } : options.parent;
   const queries: { sql: string; params: unknown[] }[] = [];
@@ -74,9 +76,10 @@ function fixture(options: { uid?: number; actual?: Partial<typeof activity>; par
     }
     if (/from "store_product_relation"/i.test(sql)) return { rows: [] };
     if (/from "store_product_description"/i.test(sql)) return { rows: [['<script>PRIVATE_SCRIPT</script><p>正文</p>']] };
-    if (/from "store_product_reply"/i.test(sql)) return { rows: /^select COUNT\(\*\)::int/i.test(sql)
-      ? [[1, 1, 0, 0, 10, 0]] : [[31, 70, 41, 51, 'SECRET_REPLY_UNIQUE', 21, '顾客甲', '', '公开评价', '红',
-        'secret-unique', 0, 0, 'product', 3, 5, 5, 5, 5, '[]', 0, '', '', 0, 1, 0, 1, 0, 'SECRET_DIGEST', 0, 0, 0, 1]] };
+    if (/from "store_product_reply"/i.test(sql)) return { rows: /COUNT\(\*\)::text/i.test(sql)
+      ? [['1','1']] : [[31, 70, 21, 0, 0, '顾客甲', '', '公开评价', '红', 5, 5, 5, '[]', '', '', 0, 1, 0, 'product', 3, 0, 0]] };
+    if (/from "user"/i.test(sql)) return { rows: [[21, 0, 0, 0]] };
+    if (/from "member_right"/i.test(sql)) return { rows: [[1, 'vip_price', 1]] };
     if (/from "system_attachment"/i.test(sql)) return { rows: [60, 61, 62].filter(id => params.includes(id))
       .map(id => orderedRow(getTableColumns(systemAttachment), asset(id))) };
     throw new Error(`Unexpected source query: ${sql}`);
@@ -84,7 +87,8 @@ function fixture(options: { uid?: number; actual?: Partial<typeof activity>; par
   return { queries, async read() {
     inSnapshot = true;
     try { return await readSeckillDefaultDetailData(tx as never, { uid, activity: row, parent,
-      now: new Date('2026-12-02T02:00:00Z'), requestTimeId: options.requestTimeId, deliveryConfig: options.deliveryConfig }); }
+      now: new Date('2026-12-02T02:00:00Z'), requestTimeId: options.requestTimeId, deliveryConfig: options.deliveryConfig,
+      replyConfig: { memberCardTruthy: false, memberLevelTruthy: false }, vip: options.vip, configFrame: options.configFrame }); }
     finally { inSnapshot = false; }
   } };
 }
@@ -111,6 +115,7 @@ describe('default seckill same-snapshot assembler candidate', () => {
     expect(f.queries).toHaveLength(readCount);
     expect(result).toMatchObject({ buy_num: '9007199254740993', storeInfo: {
       id: 20, product_id: 70, store_name: '秒杀商品', uid, userCollect: true, userLike: 0,
+      give_integral: '0.00', postage: '2.00', freight: 2, is_support_refund: 1, add_time: '1970-01-01 08:00:01',
       stock: 2, percent: 33.3, activity: { id: 40, start_day: 3600, end_day: 7200, time_id: [8, 9] },
       status: 1, last_time: Date.parse('2026-12-02T03:00:00Z') / 1000,
       time_id: { '0': 8, '2': 9 }, brand_name: '品牌甲', total: 27, store_label_id: ['7', '6'],
@@ -118,7 +123,10 @@ describe('default seckill same-snapshot assembler candidate', () => {
       specs: [{ name: '材质', value: '铜' }], description: '<p>正文</p>',
     }, productAttr: [{ id: 1, product_id: 20, attr_name: '规格', attr_values: ['红'], type: 1, attr_value: [{ attr: '红', check: false }] }],
       productValue: { 红: { id: 4, stock: 7, price: '6.00', product_stock: 2, product_price: '15.00', vip_price: 0 } },
-      reply: [{ id: 31, is_praise: uid !== 0 }], replyChance: 100, replyCount: 1 });
+      reply: [{ id: 31, nickname: '顾***甲', star: '5', vip_status: 0 }], replyChance: '100', replyCount: 1 });
+    expect(result.reply[0]).not.toHaveProperty('is_praise');
+    expect(f.queries.filter(q => /from "store_product_reply"/i.test(q.sql))).toHaveLength(2);
+    expect(f.queries.some(q => /from "user_relation"/i.test(q.sql) && q.params.includes('like'))).toBe(false);
     expectSigned(result.storeInfo.store_label[1].icon, 62);
     expectSigned(result.storeInfo.ensure[0].image, 62);
     const values = result.productValue as Record<string, { image: string }>;
@@ -151,6 +159,38 @@ describe('default seckill same-snapshot assembler candidate', () => {
     const result = await renderSeckillDefaultDetailData('test-app-key', await f.read());
     expect(result.productValue).toEqual([expect.objectContaining({ suk: '0' }), expect.objectContaining({ suk: '1' })]);
     for (const row of result.productValue as Record<string, unknown>[]) expect(row).not.toHaveProperty('vip_price');
+  });
+
+  it('integrates actual source-specific VIP right and thumbnail branches without another read after the snapshot', async () => {
+    const value = sku(3, 20, 1, '红', 3, '4.00');
+    value[15] = '3.25';
+    const f = fixture({ baseVip: 1, values: [value], vip: { config: { memberCardStatus: 1, svipPriceStatus: 1 },
+      right: { kind: 'fresh-active-right-list' } } });
+    const data = await f.read(), before = f.queries.length;
+    expect(f.queries.find(q => q.sql.includes('from "member_right"'))?.params).toEqual(['vip_price', 1, 1]);
+    const disabled = await renderSeckillDefaultDetailData('test-app-key', data, { config: { imageThumbStatus: 0 } });
+    expect(disabled.storeInfo).toHaveProperty('small_image', disabled.storeInfo.image);
+    const normal = (disabled.productValue as Record<string, { image: string; small_image: string; vip_price: string }>)['红'];
+    expect(normal.small_image).toBe(normal.image); expect(normal.vip_price).toBe('3.25');
+    const resized = await renderSeckillDefaultDetailData('test-app-key', data, { config: { imageThumbStatus: 1,
+      thumbSmallWidth: 160, thumbSmallHeight: 120, imageWatermarkStatus: 0 }, coverSourceHasQuestion: false, legacyUnchangedReferences: ['/cover.png'] });
+    const small = (resized.productValue as Record<string, { small_image: string }>)['红'].small_image;
+    expect(new URL(small, 'https://fixture.invalid').searchParams.get('variant')).toBe('mid');
+    expect(f.queries).toHaveLength(before);
+  });
+
+  it('projects all six top-level config fields only from an admitted complete batch frame', async () => {
+    const row = (value: string) => ({ exists: true, value });
+    const f = fixture({ configFrame: { site_url: row('"https://shop.example"'), routine_contact_type: row('"1"'),
+      site_name: row('"商店"'), share_qrcode: row('true'), store_self_mention: row('"2abc"'), store_func_status: row('1'),
+      product_poster_title: { exists: false, value: '' } }, actual: { addTime: 0 } });
+    const data = await f.read();
+    expect(data.configProjection).toMatchObject({ siteUrl:'https://shop.example', shareQrcodeTruthy:true });
+    const result = await renderSeckillDefaultDetailData('test-app-key', data);
+    expect(result).toMatchObject({ routine_contact_type:'1', site_name:'商店', share_qrcode:true, store_func_status:1,
+      store_self_mention:2, product_poster_title:'', storeInfo:{ add_time:'' } });
+    expect(result).not.toHaveProperty('site_url'); expect(result.storeInfo).not.toHaveProperty('delivery_type');
+    expect(f.queries.some(q => /from "system_config"/i.test(q.sql))).toBe(false);
   });
 
   it('uses the request display slot independently of child/parent schedule dates', async () => {
