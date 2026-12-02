@@ -4,7 +4,7 @@ This source review corrects the assumption that a six-digit code must identify a
 
 ## Confirmed source behavior
 
-- PHP `UserServices::getRandCode` requests a 600-second cached value under `user_rand_code<uid>`. The current TS `UserProfileService` uses a cryptographic six-digit generator and UID-scoped Redis SET NX with the same requested TTL, validates the live user and rereads the code/TTL.
+- PHP `UserServices::getRandCode` requests a 600-second cached value under `user_rand_code<uid>`. The TS member endpoint validates the live user, generates a cryptographic six-digit candidate and issues Redis SET NX EX, GET and PTTL together in one transaction against the buyer-specific key. It returns the winning value as a six-character string, including when the Upstash client decodes it as a number. Its deadline uses the remaining milliseconds and it validates the user again before responding.
 - PHP `CashierOrderServices::paySuccess` loads an existing order, rejects paid/deleted orders, and requires a buyer UID for balance payment. Its `is_cashier_yue_pay_verify` branch requires the submitted `userCode` and compares it to that buyer's cached value before calling `YuePayServices::yueOrderPay`.
 - That PHP method performs separate GET and DELETE calls, deleting before the user/code checks and before settlement. Its loose comparison, actual configuration value, runtime cache semantics and failure behavior are not established as a reliable atomic protocol.
 - The PHP member UI uses different platform branches: non-WeChat H5/App use the random code, while MP/WeChat H5 request an `activityCodeApi(90, 0)` image. This review does not establish that image's decoded payload as the same six-digit contract.
