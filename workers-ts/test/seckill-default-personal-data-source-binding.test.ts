@@ -1,0 +1,81 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+type Projection = (file: string, source: string) => string;
+const { projectSeckillDefaultPersonalDataPredecessor }: { projectSeckillDefaultPersonalDataPredecessor: Projection } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
+const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
+const root = resolve(import.meta.dirname, '../..');
+const sha = (source: string | Buffer) => createHash('sha256').update(source).digest('hex');
+const blob = (source: string) => createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0`).update(source).digest('hex');
+
+// Full image sizes, SHA256 and Git blob identities independently recorded
+// from the physical files and Git commits 848de551 and 416921f4. They are
+// not taken from the projection proof or the helper's returned contents.
+const images = [
+  {
+    file: 'workers-ts/src/services/activity/ActivityService.ts',
+    current: [46_723, 'f75635a2833aaed186ad707419d026bfc87d7b9bb0f9e4d51b1a4534a3a1faeb', '9de7d0031b945c42820f99f76d8a94ce823aac4c'],
+    git848: [46_216, '36c0430fd80f00bac538c00ad22db60578e3789ef1620b7f04f76717473b163a', 'daa86e0fe5ec09bdfa5b7ff7e05ce1980ccf2cb3'],
+    git416: [45_218, '17e608e4692bdd991df9466d79a8a43d7b9395eebd3ea09c956f790f235d3a7b', 'ac27f249c7ec65e1468743e1571aff2893b8b389'],
+    editedLine: "import { readSeckillDefaultCollection } from './SeckillDefaultCollection';\n",
+  },
+  {
+    file: 'workers-ts/src/controllers/api/v1/UserActivityController.ts',
+    current: [23_610, 'fc79e5a05b5b50d250fb9a6e13ba2e1cdec05717048aaa1793ca615780679a39', '8bcef19e4d39afab4431d82f77a40f033c424ecf'],
+    git848: [23_489, 'a7d2a78e04e70585bafef5e67cb7cb162f97726c1bfe7c2cd6e36180de4cbf9c', '06c7ad39cb603712ef53ff78d922568c807e4ffb'],
+    git416: [23_453, 'd8e4cc80d38a3ff6cf52ba81e15d24a0c0113a84a5b9a52bd030d180985349bd', 'bf1360c34aa9684cc375447d627cde00c2d60722'],
+    editedLine: "import { jsonSeckillCurrentDetailSuccess } from '@/services/activity/SeckillDefaultDetailWire';\n",
+  },
+] as const;
+
+describe('exact default seckill personal data historical layer', () => {
+  it.each(images)('restores the entire $file image to independent Git 848de551 bytes', row => {
+    const current = readFileSync(resolve(root, row.file), 'utf8');
+    expect([Buffer.byteLength(current), sha(current), blob(current)]).toEqual(row.current);
+    const previous = projectSeckillDefaultPersonalDataPredecessor(row.file, current);
+    expect([Buffer.byteLength(previous), sha(previous), blob(previous)]).toEqual(row.git848);
+  });
+
+  it.each(images)('refuses predecessor/older images and changed or duplicate source: $file', row => {
+    const current = readFileSync(resolve(root, row.file), 'utf8');
+    const previous = projectSeckillDefaultPersonalDataPredecessor(row.file, current);
+    const older = projectSeckillVisibilityPredecessor(row.file, current);
+    expect(current.split(row.editedLine)).toHaveLength(2);
+    for (const changed of [previous, older, current + '\n', current.replace(row.editedLine, ''),
+      current.replace(row.editedLine, row.editedLine + row.editedLine), current.replace(row.editedLine, row.editedLine.trimEnd() + ' // tampered\n')])
+      expect(() => projectSeckillDefaultPersonalDataPredecessor(row.file, changed)).toThrow(/current source differs/);
+    expect(() => projectSeckillVisibilityPredecessor(row.file, previous)).toThrow(/current source differs/);
+  });
+
+  it.each(images)('composes all exact successor layers to the full independent Git 416921f4 image: $file', row => {
+    const physical = readFileSync(resolve(root, row.file), 'utf8');
+    const previous = projectSeckillVisibilityPredecessor(row.file, physical);
+    expect([Buffer.byteLength(previous), sha(previous), blob(previous)]).toEqual(row.git416);
+  });
+
+  it('preserves the three preceding immutable proof files and seven-source visibility inventory', () => {
+    const proofDir = resolve(root, 'workers-ts/test/fixtures');
+    const oldVisibility = readFileSync(resolve(proofDir, 'seckill-visibility-source-binding-20261201.json'), 'utf8');
+    expect(sha(oldVisibility)).toBe('3dcac38bdf00642c1d1f59ef9700501a9cb0b7c1e9dc46ab1dc26af0b85a92cd');
+    expect(JSON.parse(oldVisibility).sources).toHaveLength(7);
+    expect(sha(readFileSync(resolve(proofDir, 'seckill-personalization-source-binding-20261202.json'))))
+      .toBe('1600692bd469226c360a624fb73b01ba2e2a6046dac39fb0afb3a8367d1137b7');
+    expect(sha(readFileSync(resolve(proofDir, 'seckill-controller-environment-source-binding-20261202.json'))))
+      .toBe('3cd864274920237ded69a8e86d227b2297fa1c7e81960193a7529424851bd6bc');
+  });
+
+  it.each([
+    'workers-ts/src/services/activity/SeckillSkuCatalogService.ts',
+    'workers-ts/test/seckill-sku-catalog-postgres.test.ts',
+    'workers-ts/test/public-product-estimate-source-continuity.test.ts',
+    'workers-ts/test/bargain-detail-source-binding.test.ts',
+    'view/uniapp-ts/scripts/terser-ws-source-continuity.test.cjs',
+    'unrelated.ts',
+  ])('passes other files through without widening this two-file proof: %s', other => {
+    expect(projectSeckillDefaultPersonalDataPredecessor(other, 'unchanged source\n')).toBe('unchanged source\n');
+  });
+});

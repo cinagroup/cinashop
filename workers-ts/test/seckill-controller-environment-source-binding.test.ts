@@ -6,11 +6,13 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
+const { projectSeckillDefaultPersonalDataPredecessor }: { projectSeckillDefaultPersonalDataPredecessor: Projection } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillControllerEnvironmentPredecessor }: { projectSeckillControllerEnvironmentPredecessor: Projection } = require('./helpers/seckillControllerEnvironmentSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(import.meta.dirname, '../..');
 const file = 'workers-ts/src/controllers/api/v1/UserActivityController.ts';
-const current = readFileSync(resolve(root, file), 'utf8');
+const physical = readFileSync(resolve(root, file), 'utf8');
+const current = projectSeckillDefaultPersonalDataPredecessor(file, physical);
 const sha = (source: string | Buffer) => createHash('sha256').update(source).digest('hex');
 // Independent Git read at e38f502702f14edd7ba470254f41c6c0613c7253:
 // blob cfa79ccd6fd1a64fee83983420e4c658cb840601. Neither the expected
@@ -36,7 +38,7 @@ describe('exact default seckill controller environment historical layer', () => 
 
   it('refuses predecessor and older images, tampering, a gap or a duplicate', () => {
     const previous = projectSeckillControllerEnvironmentPredecessor(file, current);
-    const older = projectSeckillVisibilityPredecessor(file, current);
+    const older = projectSeckillVisibilityPredecessor(file, physical);
     for (const changed of [previous, older, current + '\n', current.replace('const MAX_COMPAT_BODY_BYTES', 'const ALTERED_BODY_BYTES'),
       current.replace(currentPair, ''), current.replace(currentPair, currentPair + currentPair)])
       expect(() => projectSeckillControllerEnvironmentPredecessor(file, changed)).toThrow(/current source differs/);
@@ -44,7 +46,7 @@ describe('exact default seckill controller environment historical layer', () => 
   });
 
   it('composes before the unchanged personalization and seven-file visibility proofs to Git 416', () => {
-    const previous = projectSeckillVisibilityPredecessor(file, current);
+    const previous = projectSeckillVisibilityPredecessor(file, physical);
     expect(Buffer.byteLength(previous)).toBe(23_453);
     expect(sha(previous)).toBe(at416Sha);
     const oldProof = readFileSync(resolve(root, 'workers-ts/test/fixtures/seckill-visibility-source-binding-20261201.json'));

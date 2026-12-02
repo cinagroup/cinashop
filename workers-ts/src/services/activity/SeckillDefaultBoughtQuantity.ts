@@ -2,6 +2,7 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import type { DB } from '@/dao/BaseDao';
 import { storeOrder } from '@/models/schema/order';
 import { ValidateException } from '@/utils/errors';
+import { requireSeckillBoughtQuantityText } from './SeckillDefaultDetailWire';
 
 /** Internal exact value only. The caller supplies an existing read-only repeatable
  * read transaction and establishes the activity and user identity. This is not
@@ -31,13 +32,8 @@ export async function readSeckillDefaultBoughtQuantity(
     throw new Error('Invalid bought quantity result');
   }
   const value = Object.getOwnPropertyDescriptor(rows[0], 'total');
-  if (!value || !('value' in value) || typeof value.value !== 'string' ||
-      !/^(?:0|-?[1-9][0-9]{0,18})$/.test(value.value)) {
+  if (!value || !('value' in value)) {
     throw new Error('Invalid bought quantity result');
   }
-  const exact = BigInt(value.value);
-  if (exact < -9_223_372_036_854_775_808n || exact > 9_223_372_036_854_775_807n) {
-    throw new Error('Invalid bought quantity result');
-  }
-  return value.value;
+  return requireSeckillBoughtQuantityText(value.value);
 }

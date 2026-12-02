@@ -80,8 +80,16 @@ function fixture(options: { uid?: number; current?: Principal; visible?: boolean
         0, '', '', 0, 1, 0, 1, 0, 'PRIVATE_DIGEST', 0, 0, 0, 1]] };
     }
     if (/from "user_relation"/i.test(sql)) {
+      if (params.includes('collect')) {
+        events.push('collection');
+        return { rows: params[0] === 12 ? [] : [[7]] };
+      }
       events.push('personalized-likes');
       return { rows: params[0] === 11 ? [[31]] : [] };
+    }
+    if (/from "store_order"/i.test(sql)) {
+      events.push('buy-count');
+      return { rows: [[params[0] === 11 ? '9007199254740993' : params[0] === 0 ? '7' : '0']] };
     }
     throw new Error(`Unexpected synthetic query: ${sql}`);
   });
@@ -113,7 +121,15 @@ function expectPrivate(response: Response) {
 }
 
 function likeQuery(queries: Query[]) {
-  return queries.find(query => /from "user_relation"/i.test(query.sql));
+  return queries.find(query => /from "user_relation"/i.test(query.sql) && query.params.includes('like'));
+}
+
+function collectionQuery(queries: Query[]) {
+  return queries.find(query => /from "user_relation"/i.test(query.sql) && query.params.includes('collect'));
+}
+
+function boughtQuery(queries: Query[]) {
+  return queries.find(query => /from "store_order"/i.test(query.sql));
 }
 
 function replyListQueries(queries: Query[]) {
@@ -124,10 +140,15 @@ describe('default seckill detail personalized replies', () => {
   it('uses the live rechecked principal inside the same RR read and returns the real personalized reply', async () => {
     const f = fixture({ uid: 11 }), response = await f.request('?uid=99&vip=1');
     expectPrivate(response);
+    expect(response.headers.get('Content-Type')).toContain('application/json');
+    const raw = await response.clone().text();
+    expect(raw).toMatch(/"buy_num":9007199254740993(?:,|\})/u);
+    expect(raw).not.toContain('"buy_num":"');
     const body = await response.json<{ status: number; data: Record<string, unknown> }>();
     expect(body, JSON.stringify(body)).toMatchObject({ status: 200, data: { id: 20, productId: 70, percent: 10,
-      description: '<p>公开正文</p>', reply: [{ id: 31, is_praise: true }] } });
+      description: '<p>公开正文</p>', reply: [{ id: 31, is_praise: true }], userCollect: true } });
     expect(body.data).not.toHaveProperty('cost'); expect(body.data).not.toHaveProperty('customForm');
+    expect(body.data).not.toHaveProperty('storeInfo'); expect(body.data).not.toHaveProperty('productValue');
     expect(body.data.reply).toEqual([expect.not.objectContaining({ cost: 'PRIVATE_REPLY_COST' })]);
     const [reply] = body.data.reply as Record<string, unknown>[];
     for (const field of ['oid', 'orderCartInfoId', 'unique', 'skuUnique', 'communitySyncDigest', 'communitySyncPostId']) {
@@ -146,11 +167,15 @@ describe('default seckill detail personalized replies', () => {
     expect(query).toBeDefined();
     expect(query.params).toEqual([11, 'like', 'reply', 31]);
     expect(query.sql).toContain('"uid" = $1');
+    expect(collectionQuery(f.queries)?.params).toEqual([11, 70, 'collect', 'product', 1]);
+    expect(boughtQuery(f.queries)?.params).toEqual([11, 1, 20, 0, -1, 1, 0, 0]);
     expect(f.events.indexOf('repeatable-read-only')).toBeLessThan(f.events.indexOf('live-auth:11'));
     expect(f.events.indexOf('deadlines')).toBeLessThan(f.events.indexOf('live-auth:11'));
     expect(f.events.indexOf('live-auth:11')).toBeLessThan(f.events.indexOf('activity'));
     expect(f.events.indexOf('visibility')).toBeLessThan(f.events.indexOf('design-base'));
     expect(f.events.indexOf('design-base')).toBeLessThan(f.events.indexOf('personalized-likes'));
+    expect(f.events.indexOf('personalized-likes')).toBeLessThan(f.events.indexOf('buy-count'));
+    expect(f.events.indexOf('collection')).toBeLessThan(f.events.indexOf('transaction-exit'));
     expect(f.events.at(-1)).toBe('transaction-exit');
   });
 
@@ -158,18 +183,22 @@ describe('default seckill detail personalized replies', () => {
     const f = fixture(), response = await f.request('?uid=11&vip=1');
     expectPrivate(response);
     const body = await response.json();
-    expect(body, JSON.stringify(body)).toMatchObject({ status: 200, data: { reply: [{ id: 31, is_praise: false }] } });
+    expect(body, JSON.stringify(body)).toMatchObject({ status: 200, data: { reply: [{ id: 31, is_praise: false }], buy_num: 7, userCollect: true } });
     expect(f.findForAuth).not.toHaveBeenCalled(); expect(f.rootFindForAuth).not.toHaveBeenCalled();
     expect(likeQuery(f.queries)).toBeUndefined(); expect(f.transaction).toHaveBeenCalledTimes(1);
+    expect(collectionQuery(f.queries)?.params).toEqual([0, 70, 'collect', 'product', 1]);
+    expect(boughtQuery(f.queries)?.params).toEqual([0, 1, 20, 0, -1, 1, 0, 0]);
   });
 
   it('does not use another account supplied in query parameters for an authenticated reader', async () => {
     const f = fixture({ uid: 12 }), response = await f.request('?uid=11');
     expectPrivate(response);
     const body = await response.json();
-    expect(body, JSON.stringify(body)).toMatchObject({ status: 200, data: { reply: [{ id: 31, is_praise: false }] } });
+    expect(body, JSON.stringify(body)).toMatchObject({ status: 200, data: { reply: [{ id: 31, is_praise: false }], buy_num: 0, userCollect: false } });
     expect(f.findForAuth).toHaveBeenCalledExactlyOnceWith(12);
     expect(likeQuery(f.queries)?.params).toEqual([12, 'like', 'reply', 31]);
+    expect(collectionQuery(f.queries)?.params).toEqual([12, 70, 'collect', 'product', 1]);
+    expect(boughtQuery(f.queries)?.params).toEqual([12, 1, 20, 0, -1, 1, 0, 0]);
   });
 
   it.each([null, { status: 0, isMoneyLevel: 1 }])('rejects an absent or disabled live identity before activity or reply reads: %j', async current => {
@@ -180,6 +209,7 @@ describe('default seckill detail personalized replies', () => {
     expect(f.events.indexOf('repeatable-read-only')).toBeLessThan(f.events.indexOf('live-auth:11'));
     expect(f.getById).not.toHaveBeenCalled(); expect(replyListQueries(f.queries)).toHaveLength(0);
     expect(f.queries).toHaveLength(2); expect(likeQuery(f.queries)).toBeUndefined();
+    expect(collectionQuery(f.queries)).toBeUndefined(); expect(boughtQuery(f.queries)).toBeUndefined();
     expect(f.rootFindForAuth).not.toHaveBeenCalled();
   });
 
@@ -189,6 +219,7 @@ describe('default seckill detail personalized replies', () => {
     expect(await response.json()).toEqual({ status: 400, msg: '秒杀商品不存在或不可见', data: null });
     expect(f.findForAuth).toHaveBeenCalledExactlyOnceWith(11);
     expect(replyListQueries(f.queries)).toHaveLength(0); expect(likeQuery(f.queries)).toBeUndefined();
+    expect(collectionQuery(f.queries)).toBeUndefined(); expect(boughtQuery(f.queries)).toBeUndefined();
   });
 
   it('retains explicit SKU selection and the trusted principal without entering the default read', async () => {
@@ -199,5 +230,6 @@ describe('default seckill detail personalized replies', () => {
     expect(await response.json()).toMatchObject({ status: 200, data: { selection_only: true } });
     expect(read).toHaveBeenCalledExactlyOnceWith(11, '20');
     expect(f.transaction).not.toHaveBeenCalled(); expect(f.findForAuth).not.toHaveBeenCalled();
+    expect(collectionQuery(f.queries)).toBeUndefined(); expect(boughtQuery(f.queries)).toBeUndefined();
   });
 });

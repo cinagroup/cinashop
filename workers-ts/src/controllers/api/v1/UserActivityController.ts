@@ -13,6 +13,7 @@ import {MembershipCouponService} from '@/services/activity/MembershipCouponServi
 import {readMembershipCouponBody} from '@/services/activity/MembershipCouponInput';
 import { integralDetailId } from '@/services/activity/IntegralProductDetailData';
 import { SeckillSkuCatalogService } from "@/services/activity/SeckillSkuCatalogService";
+import { jsonSeckillCurrentDetailSuccess } from '@/services/activity/SeckillDefaultDetailWire';
 import { CombinationSkuCatalogService } from "@/services/activity/CombinationSkuCatalogService";
 import { BargainSkuCatalogService } from "@/services/activity/BargainSkuCatalogService";
 import { BargainHelpViewService } from "@/services/activity/BargainHelpViewService";
@@ -496,7 +497,7 @@ export async function seckillDetail(c: C) {
     return jsonOk(c, await new SeckillSkuCatalogService(c.get("container"),c.env).read(c.get("uid") ?? 0, c.req.param("id")));
   }
   const svc = new ActivityService(c.get("container"), c.env);
-  return jsonOk(c, await svc.seckillDetail(Number(c.req.param("id")), new Date(), c.get("uid") ?? 0));
+  return jsonSeckillCurrentDetailSuccess(c, await svc.seckillDetail(Number(c.req.param("id")), new Date(), c.get("uid") ?? 0));
 }
 
 export async function combinationList(c: C) {

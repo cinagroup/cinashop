@@ -53,6 +53,8 @@ import { MEMBER_SAVINGS_VERSION } from '@/services/order/OrderMembershipSavings'
 import { IntegralProductReadService } from './IntegralProductReadService';
 import { readActivityDetailDesign,renderActivityDetailDesign } from '@/services/product/ProductDetailDesignData';
 import { themeDeadlines } from '@/services/content/ThemeReadService';
+import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
+import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
 
 function normalizeListPage(pageValue: unknown, limitValue: unknown): { page: number; limit: number } {
   const parsedPage = Number(pageValue);
@@ -332,11 +334,11 @@ export class ActivityService {
   /** 秒杀详情 */
   async seckillDetail(id: number, now = new Date(), uid = 0) {
     if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647 ||
-        !Number.isSafeInteger(uid) || uid < 0 || !Number.isFinite(now.getTime())) {
+        !Number.isSafeInteger(uid) || uid < 0 || uid > 2_147_483_647 || !Number.isFinite(now.getTime())) {
       throw new ValidateException('秒杀详情查询参数无效');
     }
     const result=await withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);return new ActivityService(createContainerFromDb(tx),this.env).seckillDetailSnapshot(id,now,uid);});
-    return {...result.item,...await renderActivityDetailDesign(this.env?.APP_KEY,result.design)};
+    return {...result.item,...await renderActivityDetailDesign(this.env?.APP_KEY,result.design),buy_num:result.buy_num,userCollect:result.userCollect};
   }
   private async seckillDetailSnapshot(id:number,now:Date,uid:number){
     const current = uid > 0 ? await this.container.userDao.findForAuth(uid) : null;
@@ -363,7 +365,12 @@ export class ActivityService {
       ? Math.round(((item.quotaShow - item.quota) / item.quotaShow) * 100)
       : 0;
     const schedule = await readSeckillScheduleSlots(this.container.db, item, activity);
-    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design:await readActivityDetailDesign(this.container.db,item,1,uid)};
+    const design = await readActivityDetailDesign(this.container.db,item,1,uid);
+    const [buy_num,userCollect] = await Promise.all([
+      readSeckillDefaultBoughtQuantity(this.container.db,{uid,activityId:item.id}),
+      readSeckillDefaultCollection(this.container.db,{uid,baseProductId:product.id}),
+    ]);
+    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design,buy_num,userCollect};
   }
 
   // ─── 拼团 ─────────────────────────────────────────────────

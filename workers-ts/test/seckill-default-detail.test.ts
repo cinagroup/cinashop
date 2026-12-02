@@ -45,6 +45,8 @@ function fixture(options: { uid?: number; user?: { status: number; isMoneyLevel:
   const getById = vi.fn(async () => row);
   const db = drizzle(async (sql, params) => {
     queries.push({ sql, params });
+    if (/from "store_order"/i.test(sql)) return { rows: [['7']] };
+    if (/from "user_relation"/i.test(sql)) return { rows: [[1]] };
     if (/^select /i.test(sql)) {
       const visible = product && product.isShow === 1 && product.isDel === 0 && product.isVerify === 1 &&
         product.isVipProduct === 0 && product.isPresaleProduct === 0;
@@ -69,13 +71,15 @@ describe('default seckill detail base-product visibility', () => {
     const f = fixture(), response = await f.request('?uid=11&vip=1');
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     const body = await response.json<{ status: number; data: Record<string, unknown> }>();
-    expect(body).toMatchObject({ status: 200, data: { id: 20, productId: 70, percent: 10, description: '公开详情' } });
+    expect(body).toMatchObject({ status: 200, data: { id: 20, productId: 70, percent: 10, description: '公开详情', buy_num: 7, userCollect: true } });
     expect(body.data).not.toHaveProperty('cost'); expect(body.data).not.toHaveProperty('customForm');
     expect(f.findForAuth).not.toHaveBeenCalled();
     const q = f.queries.find(query => /^select /i.test(query.sql));
     expect(q).toBeDefined();
     for (const field of ['id', 'is_show', 'is_del', 'is_verify', 'is_vip_product', 'is_presale_product']) expect(q!.sql).toContain(`"${field}"`);
     expect(q!.params.slice(0, 6)).toEqual([70, 1, 0, 1, 0, 0]);
+    expect(f.queries.find(query => /from "store_order"/i.test(query.sql))!.params).toEqual([0, 1, 20, 0, -1, 1, 0, 0]);
+    expect(f.queries.find(query => /from "user_relation"/i.test(query.sql))!.params).toEqual([0, 70, 'collect', 'product', 1]);
   });
 
   it.each([
@@ -85,9 +89,10 @@ describe('default seckill detail base-product visibility', () => {
     { isShow: 1, isDel: 0, isVerify: 1, isVipProduct: 1, isPresaleProduct: 0 },
     { isShow: 1, isDel: 0, isVerify: 1, isVipProduct: 0, isPresaleProduct: 1 }, null,
   ])('rejects missing, hidden, deleted, unapproved, VIP or presale base product %j', async product => {
-    const response = await fixture({ product }).request('?uid=11&vip=1');
+    const f = fixture({ product }), response = await f.request('?uid=11&vip=1');
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     expect(await response.json()).toEqual({ status: 400, msg: '秒杀商品不存在或不可见', data: null });
+    expect(f.queries.some(query => /from "(?:store_order|user_relation)"/i.test(query.sql))).toBe(false);
   });
 
   it.each([{ isVipProduct: 1, isPresaleProduct: 0 }, { isVipProduct: 0, isPresaleProduct: 1 }])(
@@ -120,6 +125,7 @@ describe('default seckill detail base-product visibility', () => {
     }
     await expect(f.service.seckillDetail(20, new Date(NaN))).rejects.toThrow('查询参数无效');
     await expect(f.service.seckillDetail(20, new Date(), -1)).rejects.toThrow('查询参数无效');
+    await expect(f.service.seckillDetail(20, new Date(), 2_147_483_648)).rejects.toThrow('查询参数无效');
     expect(f.queries).toHaveLength(0); expect(f.findForAuth).not.toHaveBeenCalled(); expect(f.getById).not.toHaveBeenCalled();
   });
 

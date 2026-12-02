@@ -6,12 +6,14 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
+const { projectSeckillDefaultPersonalDataPredecessor }: { projectSeckillDefaultPersonalDataPredecessor: Projection } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillPersonalizationPredecessor }: { projectSeckillPersonalizationPredecessor: Projection } = require('./helpers/seckillPersonalizationSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 
 const root = resolve(import.meta.dirname, '../..');
 const file = 'workers-ts/src/services/activity/ActivityService.ts';
-const current = readFileSync(resolve(root, file), 'utf8');
+const physical = readFileSync(resolve(root, file), 'utf8');
+const current = projectSeckillDefaultPersonalDataPredecessor(file, physical);
 const sha = (source: string | Buffer) => createHash('sha256').update(source).digest('hex');
 // Independently read from Git 2455b6ecf3ace23beedf38f51c89fc2fe0f0e11c:
 // blob 6d04bcfdc796be3f86edcb77711181d144d99dbd. These expected values
@@ -35,7 +37,7 @@ describe('exact seckill personalization historical source layer', () => {
 
   it('rejects the predecessor, older image, corruption, missing edit and duplicate content', () => {
     const previous = projectSeckillPersonalizationPredecessor(file, current);
-    const older = projectSeckillVisibilityPredecessor(file, current);
+    const older = projectSeckillVisibilityPredecessor(file, physical);
     const line = current.split('\n').find(value => value.includes('readActivityDetailDesign(this.container.db,item,1,uid)'))!;
     for (const changed of [previous, older, current + '\n', current.replace('export class ActivityService', 'export class AlteredService'),
       current.replace(line + '\n', ''), current.replace(line, line + '\n' + line)])
@@ -44,7 +46,7 @@ describe('exact seckill personalization historical source layer', () => {
   });
 
   it('composes through the unchanged visibility proof to its independently recorded Git 416 image', () => {
-    const previous = projectSeckillVisibilityPredecessor(file, current);
+    const previous = projectSeckillVisibilityPredecessor(file, physical);
     expect(Buffer.byteLength(previous)).toBe(45_218);
     expect(sha(previous)).toBe(at416Sha);
     const oldProof = readFileSync(resolve(root, 'workers-ts/test/fixtures/seckill-visibility-source-binding-20261201.json'));

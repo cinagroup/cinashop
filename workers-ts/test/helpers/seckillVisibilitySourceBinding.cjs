@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectSeckillDefaultPersonalDataPredecessor } = require('./seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillControllerEnvironmentPredecessor } = require('./seckillControllerEnvironmentSourceBinding.cjs');
 const { projectSeckillPersonalizationPredecessor } = require('./seckillPersonalizationSourceBinding.cjs');
 const sha = source => createHash('sha256').update(source).digest('hex');
@@ -24,6 +25,7 @@ if (proof.version !== 1 || proof.baseCommit !== '416921f484e6799fae323e7c3e9334d
   throw Error('Seckill visibility proof scope differs');
 const isSeckillVisibilitySource = file => files.includes(file);
 function projectSeckillVisibilityPredecessor(file, source) {
+  source = projectSeckillDefaultPersonalDataPredecessor(file, source);
   source = projectSeckillControllerEnvironmentPredecessor(file, source);
   source = projectSeckillPersonalizationPredecessor(file, source);
   const row = proof.sources.find(item => item.file === file);

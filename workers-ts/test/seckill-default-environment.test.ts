@@ -60,6 +60,8 @@ function fixture(options: { appKey?: string; foreignCover?: boolean } = {}) {
       return { rows: /^select COUNT\(\*\)::int/i.test(sql) ? [[0, 0, 0, 0, 0, 0]] : [] };
     }
     if (/from "store_product_description"/i.test(sql)) return { rows: [['<p>公开正文</p>']] };
+    if (/from "store_order"/i.test(sql)) { events.push('buy-count'); return { rows: [['0']] }; }
+    if (/from "user_relation"/i.test(sql)) { events.push('collection'); return { rows: [] }; }
     if (/from "system_attachment"/i.test(sql)) {
       events.push('attachment-admission');
       return { rows: [61, 62].filter(id => params.includes(id))
@@ -105,14 +107,18 @@ describe('default seckill detail environment reaches real media rendering', () =
       const f = fixture({ appKey }), response = await f.request();
       expect(response.headers.get('Cache-Control')).toBe('private, no-store');
       const body = await response.json<{ status: number; data: { id: number; image: string; images: string[] } }>();
-      expect(body, JSON.stringify(body)).toMatchObject({ status: 200, data: { id: 20 } });
+      expect(body, JSON.stringify(body)).toMatchObject({ status: 200, data: { id: 20, buy_num: 0, userCollect: false } });
       expectSigned(body.data.image, 61, appKey);
       expect(body.data.images).toHaveLength(1); expectSigned(body.data.images[0], 62, appKey);
       expect(f.transaction).toHaveBeenCalledTimes(1);
       expect(f.events.indexOf('repeatable-read-only')).toBeLessThan(f.events.indexOf('activity'));
       expect(f.events.indexOf('attachment-admission')).toBeLessThan(f.events.indexOf('transaction-exit'));
+      expect(f.events.indexOf('attachment-admission')).toBeLessThan(f.events.indexOf('buy-count'));
+      expect(f.events.indexOf('buy-count')).toBeLessThan(f.events.indexOf('transaction-exit'));
+      expect(f.events.indexOf('collection')).toBeLessThan(f.events.indexOf('transaction-exit'));
       expect(f.events.at(-1)).toBe('transaction-exit');
       expect(f.queries.filter(query => /from "system_attachment"/i.test(query.sql))).toHaveLength(1);
+      expect(f.queries.find(query => /from "store_order"/i.test(query.sql))!.params).toEqual([0, 1, 20, 0, -1, 1, 0, 0]);
       expect(f.queries.some(query => /^\s*(?:insert|update|delete)\b/i.test(query.sql))).toBe(false);
       expect(network).not.toHaveBeenCalled();
     },

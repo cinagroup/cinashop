@@ -10,7 +10,7 @@
 
 ## PHP 返回值与来源
 
-原 PHP `StoreSeckillServices::seckillDetail` 返回下列 13 个顶层字段。Worker 默认视图目前返回安全的扁平展示投影，尚未组装该 envelope。
+原 PHP `StoreSeckillServices::seckillDetail` 返回下列 13 个顶层字段。Worker 默认视图当前保持原有安全扁平展示投影，并新增真实 `buy_num` 和 `userCollect`；尚未组装完整旧 envelope。
 
 | 字段 | 原始来源与要求 |
 | --- | --- |
@@ -32,7 +32,7 @@
 
 `StoreNewcomerService` 中存在相近查询和 envelope，但使用 type 7，且跳过 UID 0。它可作实现参考，不能直接当作秒杀等价实现。
 
-配置默认值须沿真实调用链读取：`SystemConfigService::more()` 的这次普通字符串 key 列表经过 `Arr::getDefaultValue`，每个缺失或 JSON null 值均补为空字符串；异常回退同样如此。非 null 的 JSON 标量、数组或对象保留 PHP 值，不统一转字符串。`routine_contact_type`、`site_name`、`share_qrcode`、`product_poster_title` 在此直接传递，`store_func_status` 转 PHP 整数，后者为真时才把 `store_self_mention` 转整数，否则为 0。另一个配送读取链使用独立的 `sys_config` 调用，不能据此假定其缓存、上下文与批量读取相同。目标库配置原值、读取预算及可读权限仍未验收。
+配置默认值须沿真实调用链读取：`SystemConfigService::more()` 的这次普通字符串 key 列表经过 `Arr::getDefaultValue`，每个缺失或 JSON null 值均补为空字符串；异常回退同样如此。非 null 的 JSON 标量、数组或对象保留 PHP 值，不统一转字符串。`routine_contact_type`、`site_name`、`share_qrcode`、`product_poster_title` 在此直接传递，`store_func_status` 转 PHP 整数，后者为真时才把 `store_self_mention` 转整数，否则为 0。内部 `SeckillDefaultConfigProjection` 已接收七键完整 raw/presence frame 并执行上述默认值、条件转换、受支持 PHP 数字前缀及二维码真值，不访问配置库或缓存，不对缺失 frame 伪造结果；超出支持的精确整数及容量时拒绝。另一个配送读取链使用独立的 `sys_config` 调用，不能据此假定其缓存、上下文与批量读取相同。目标库配置原值、读取预算、可读权限、完整 PHP 数字及序列化仍未验收。
 
 ## 秒杀属性与规格的具体合同
 
@@ -56,7 +56,7 @@ PHP 在 quota 正数时以一位小数显示 `(quota_show - quota) / quota_show 
 
 PHP 的时段状态依赖请求上下文、配置时段、当前时区时间和活动状态；不得将当前 schedule DTO 与旧字段默认视为等价。旧的规格结果也需要分别对照 activity/base SKU 身份、价格、会员处理及字段类型。
 
-PHP 父活动不存在时 `activity` 为 `[]`，存在时只投影 `id,start_day,end_day,time_id`；当前 Worker 的完整父行或 null 不能当作该字段的等价实现。展示时段先对请求 `time_id` 作原整数转换，假值时仅回退父活动的 `time_id`，不回退秒杀子行。默认 Controller 已向服务传递 `c.env`，使详情媒体签名沿真实请求绑定执行；旧 `time_id/time/status`、`Form-type`/SSL 展示上下文仍需真实接线；这些输入都不能成为用户身份或购买资格来源。
+PHP 父活动不存在时 `activity` 为 `[]`，存在时只投影 `id,start_day,end_day,time_id`；当前 Worker 扁平视图的完整父行或 null 不能当作该字段的等价实现。展示时段先对请求 `time_id` 作原整数转换，假值时仅回退父活动的 `time_id`，不回退秒杀子行。内部 `SeckillDefaultDisplaySchedule` 已按实际 DAO 启用条件、`start_time ASC,id DESC` 及上海时钟读取显示状态，保留单条未来为 2、多条都不在当前场为 0 的差别；它不做父子日期裁剪及购买授权。默认 Controller 已向服务传递 `c.env`，使详情媒体签名沿真实请求绑定执行；旧请求弱转换及 `time_id/time/status`、`Form-type`/SSL 展示上下文尚未接入完整默认响应；这些输入都不能成为用户身份或购买资格来源。
 
 PHP 二维码会按分享配置和微信请求选择临时微信二维码或二维码图片路径。`ActivityJoinService.activityDetailCode` 在另一接口构造站点 URL/SVG，尚未证明能替代这里的微信二维码及缓存效果。
 
@@ -66,13 +66,13 @@ PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，�
 
 ## 实现与验收边界
 
-`SeckillDefaultBoughtQuantity` 已提供内部精确聚合：同一调用方提供的数据库句柄上按原 type=1、UID（包含 0）、活动、父单及支付/删除条件执行 `COALESCE(SUM(total_num),0)::text`，返回规范 int64 十进制文本。它没有使用新人商品的 type=7 或 `::int`，也不夹取负数。PHP 成功值由 DAO 的 `: int` 返回类型及 JSON 编码确认为 JSON 数字；大于 JavaScript safe integer 的实际 wire 编码、PHP 整数位宽及溢出行为仍需完成，不能把内部字符串直接作为旧响应。
+`SeckillDefaultBoughtQuantity` 已在现有默认详情同一只读 RR 事务内接线：按原 type=1、可信 UID（包含 0）、活动、父单及支付/删除条件执行 `COALESCE(SUM(total_num),0)::text`，返回规范 int64 十进制文本。它没有使用新人商品的 type=7 或 `::int`，也不夹取负数。`SeckillDefaultDetailWire` 在正常、未压缩 JSON success 信封中按验证后的十进制词元直接输出 JSON 数字；即使大于 JavaScript safe integer 也不经过 Number、不加引号。`SeckillDefaultCollection` 同一快照按可信 UID、原商品 ID、type=collect/category=product 查真实关系，包括 UID 0；不使用请求 UID，不读取其它用户资料。PHP 原执行环境整数位宽/溢出、缓存、压缩信封及实际数据库权限仍待验收。
 
 `SeckillDefaultAttributes` 已提供调用方快照内的完整属性/规格来源读取，预算采用 limit+1 并在溢出时拒绝截断结果。属性维度保留数据库返回次序，规格值按 ID 排序；不增加退休过滤。独立内部投影执行活动维度空时回退基础维度、活动规格不回退、同 suk 覆盖和基础库存/价格关联；空项/空白和非空交集保留。活动分量缺少某维度或基础 suk 重复会拒绝，原 PHP 对这些坏数据的错误处理与最终 wire 尚未证明等价。读取包含成本/佣金等原业务列，不是允许公开这些列的决定；会员配置、缩略图及 PHP 数字键/缓存行为仍需真实接线。
 
-上述两个组件均未接入公开 Controller，也不自行创建事务或确认身份。最终 assembler 必须在已建立的可信 UID、活动/基础商品可见性及同一物理只读 RR 快照内使用它们，并显式构造经过核定的响应。
+已新增内部 `SeckillDefaultDetailData`/render 组合，接入真实数量、收藏、原商品元数据、父活动四列、展示库存/时段、条件标签/保障、属性与规格读源及现有受限媒体、DIY/评价设计读取。在已有快照句柄中读源，输出内部精确数量文本，不公开成本、佣金、结算及退役审计字段。它仍未被完整默认 HTTP envelope 接线；上述新数量/收藏是当前扁平视图的真实公共接线。两个读组件不创建事务或确认身份，最终 assembler 必须在已建立的可信 UID、活动/基础商品可见性及同一物理只读 RR 快照内使用。
 
-下一步应实现专门的默认详情 assembler，在同一只读 RR 快照内获取真实 type=1 购买数量、收藏、公开活动/原商品数据、内容和配置，保留现有资格、可信 UID、no-store 与独立 SKU 分支。每个输出字段都要有实际数据来源与原 wire 类型依据。
+下一步完成该 assembler 的缺失公开字段、旧参数转换、配置读权/真实读取、配送、VIP/缩略图及评价格式、二维码和访问派发，再接入完整旧 13 字段 envelope，保留现有资格、可信 UID、no-store 与独立 SKU 分支。每个输出字段都要有实际数据来源与原 wire 类型依据。
 
 属性/规格、配置转换、时段、二维码、图片和 seckill visit 是这份合同的组成部分。不能用伪造的数量、空二维码、商品访问记录或 type 7 数据凑齐响应。读快照之外的媒体、二维码和访问派发需分别明确其授权、幂等与错误行为，再通过实际消费者和允许的对照验证。局部测试不证明原生数据库、队列或生产部署验收。
 
