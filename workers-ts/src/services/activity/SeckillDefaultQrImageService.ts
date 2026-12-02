@@ -1,19 +1,18 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import { withTx, type Container } from '@/lib/di';
-import { AuthException, NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
+import { ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import { canonicalAttachmentPath, signAttachmentReferences } from '@/services/system/AttachmentService';
 import { emitOperationalEvent, operationalErrorCode } from '@/utils/observability';
 import { describeSeckillDefaultQr, renderSeckillDefaultQrImageCandidate } from './SeckillDefaultQrContract';
+import { assertAuthority, requireActor, sameOwner, validOwner, type SeckillQrActor as SeckillDefaultQrImageActor,
+  type SeckillQrOwner as Owner } from './SeckillDefaultQrAuthority';
 import type { SeckillDefaultRequestContext } from './SeckillDefaultRequestContext';
 
 type ImageEnv = Pick<Env, 'APP_KEY' | 'PUBLIC_H5_ORIGIN' | 'ASSETS_BUCKET'>;
 type ImageTx = Pick<Container['db'], 'execute'>;
-type Owner = { activityId: number; baseProductId: number; ownerType: 0 | 1 | 2; ownerRelationId: number };
-export interface SeckillDefaultQrImageActor {
-  readonly uid: number; readonly authVersion: string; readonly expiresAt: number;
-}
+export type { SeckillQrActor as SeckillDefaultQrImageActor } from './SeckillDefaultQrAuthority';
 export interface SeckillDefaultQrImageReadReceipt extends Owner {
   readonly actor: SeckillDefaultQrImageActor;
   readonly request: SeckillDefaultRequestContext;
@@ -42,25 +41,10 @@ const validObjectKey = (value: unknown, activityId: number): value is string =>
   typeof value === 'string' && new RegExp(`^attachments/seckill-qr/${activityId}/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.png$`, 'u').test(value);
 const png = (bytes: Uint8Array) => bytes.length >= 8 && [137,80,78,71,13,10,26,10].every((n,i)=>bytes[i]===n);
 const invalid = (): never => { throw new ServiceUnavailableException('秒杀二维码图片来源或缓存无效'); };
-const missing = (): never => { throw new NotFoundException('秒杀活动不存在或归属已变化'); };
 const nowSeconds = () => Math.floor(Date.now()/1000);
 const legacyName = (activityId: number) => `${activityId}_product_seckill_detail_wap.jpg`;
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
-function validOwner(o: Owner): boolean {
-  return validId(o.activityId) && validId(o.baseProductId) &&
-    (o.ownerType === 0 ? o.ownerRelationId === 0 : [1,2].includes(o.ownerType) && validId(o.ownerRelationId));
-}
-function sameOwner(a: Owner, b: Owner): boolean {
-  return a.activityId===b.activityId && a.baseProductId===b.baseProductId && a.ownerType===b.ownerType &&
-    a.ownerRelationId===b.ownerRelationId;
-}
-function requireActor(actor: SeckillDefaultQrImageActor) {
-  if (!actor || !validId(actor.uid,0)) throw new AuthException();
-  if (actor.uid === 0 ? actor.authVersion !== '' || actor.expiresAt !== 0 :
-      typeof actor.authVersion !== 'string' || !/^[a-f0-9]{32}$/u.test(actor.authVersion) ||
-      !Number.isSafeInteger(actor.expiresAt) || actor.expiresAt <= nowSeconds()) throw new AuthException('请重新登录');
-}
 function deploymentOrigin(value: unknown): URL {
   // Same strict canonical HTTPS DNS domain as public H5 sharing. Binding
   // authority is independent of the separately admitted PHP site origin.
@@ -97,52 +81,6 @@ async function prepare(tx: ImageTx, writable: boolean) {
     WHERE n.nspname='public' AND c.relname IN
       ('seckill_default_qr_image_v1','system_attachment','store_seckill','store_product','system_store','system_supplier','user')`);
   if (rows.length !== 1 || rows[0]?.safe !== true) return invalid();
-}
-
-/** Exact independent live product/tenant and requester recheck. The receipt is
- * supplied by the successful default read, not inferred from HTTP body/query.
- * During winner installation lock the actual authority rows; the target must
- * explicitly admit the requisite locks and role. No purchase decision here. */
-async function assertAuthority(tx: ImageTx, owner: Owner, actor: SeckillDefaultQrImageActor, writable: boolean) {
-  requireActor(actor);
-  const rows = await tx.execute<Owner & {parentId:number;productType:number}>(sql`SELECT a.id AS "activityId", p.id AS "baseProductId", p.type AS "ownerType",
-    p.relation_id AS "ownerRelationId",p.pid AS "parentId",p.product_type AS "productType"
-    FROM ONLY public.store_seckill a JOIN ONLY public.store_product p ON p.id=a.product_id AND
-      p.type=a.type AND p.relation_id=a.relation_id AND p.product_type=a.product_type
-    WHERE a.id=${owner.activityId} AND a.is_show=1 AND a.is_del=0 AND a.status=1
-      AND p.id>0 AND p.is_show=1 AND p.is_del=0 AND p.is_verify=1 AND p.is_vip_product=0 AND p.is_presale_product=0
-      AND p.product_type BETWEEN 0 AND 4 AND p.pid>=0 AND p.pid<>p.id
-      AND ((p.type=0 AND p.relation_id=0 AND p.pid=0) OR (p.type IN (1,2) AND p.relation_id>0))
-      AND (p.pid=0 OR EXISTS(SELECT 1 FROM ONLY public.store_product parent WHERE parent.id=p.pid AND parent.pid=0
-        AND parent.type=0 AND parent.relation_id=0 AND parent.product_type=p.product_type
-        AND parent.is_show=1 AND parent.is_del=0 AND parent.is_verify=1))
-      LIMIT 2 ${writable ? sql`FOR SHARE OF a,p` : sql``}`);
-  if (rows.length !== 1 || !validOwner(rows[0]) || !sameOwner(owner,rows[0])) return missing();
-  const {parentId,productType}=rows[0];
-  if (!validId(parentId,0) || !validId(productType,0) || productType>4 || parentId===owner.baseProductId) return missing();
-  if (writable && parentId>0) {
-    const parents=await tx.execute<{id:number}>(sql`SELECT id FROM ONLY public.store_product WHERE id=${parentId}
-      AND pid=0 AND type=0 AND relation_id=0 AND product_type=${productType}
-      AND is_show=1 AND is_del=0 AND is_verify=1 LIMIT 2 FOR SHARE`);
-    if (parents.length!==1 || parents[0]?.id!==parentId) return missing();
-  }
-  if (owner.ownerType !== 0) {
-    const table = owner.ownerType === 1 ? sql`ONLY public.system_store` : sql`ONLY public.system_supplier`;
-    const [row, ...other] = await tx.execute<{id: number}>(sql`SELECT id FROM ${table} WHERE id=${owner.ownerRelationId}
-      AND is_show=1 AND is_del=0 ${owner.ownerType===1 ? sql`AND is_store=1` : sql``}
-      LIMIT 2 ${writable ? sql`FOR SHARE` : sql``}`);
-    if (!row || row.id !== owner.ownerRelationId || other.length) return missing();
-  }
-  if (actor.uid > 0) {
-    const accounts = await tx.execute<{uid:number;pwd:string}>(sql`SELECT uid,pwd FROM ONLY public."user"
-      WHERE uid=${actor.uid} AND status=1 AND is_del=0 AND delete_time IS NULL
-      LIMIT 2 ${writable ? sql`FOR SHARE` : sql``}`);
-    const account = accounts[0];
-    if (accounts.length!==1 || account.uid!==actor.uid || typeof account.pwd!=='string') throw new AuthException('请重新登录');
-    const expected = createHash('md5').update(account.pwd).digest();
-    if (!timingSafeEqual(expected, Buffer.from(actor.authVersion,'hex'))) throw new AuthException('登录状态已变化');
-  }
-  requireActor(actor);
 }
 
 const winnerFields = sql`activity_id AS "activityId",base_product_id AS "baseProductId",owner_type AS "ownerType",
