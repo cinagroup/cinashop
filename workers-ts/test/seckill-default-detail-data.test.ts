@@ -13,7 +13,7 @@ const activity: typeof storeSeckill.$inferSelect = {
   id: 20, activityId: 40, type: 0, productId: 70, productType: 0, relationId: 0, timeId: '8,0,9',
   storeName: '秒杀商品', image: '/cover.png', images: '["/gallery.png"]', info: '简介', price: '6.25', otPrice: '10.00',
   cost: 'SECRET_COST', giveIntegral: '0.00', num: 4, quota: 2, quotaShow: 3, stock: 86, sales: 5, unitName: '件',
-  postage: '2.00', description: null, isPostage: 0, isHot: 0, isDel: 0, isShow: 1, tempId: 0,
+  postage: '2.00', description: null, isPostage: 0, isHot: 0, isDel: 0, isShow: 1, tempId: 0, freight: 2,
   weight: '0.00', volume: '0.00', onceNum: 2, isSupportRefund: 1, deliveryType: '1,2', customForm: 'SECRET_FORM',
   systemFormId: 0, storeLabelId: '7,6', ensureId: '4', specs: '[{"name":"材质","value":"铜","sort":0}]',
   startTime: null, stopTime: null, status: 1, sort: 0, addTime: 1,
