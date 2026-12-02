@@ -363,7 +363,7 @@ export class ActivityService {
       ? Math.round(((item.quotaShow - item.quota) / item.quotaShow) * 100)
       : 0;
     const schedule = await readSeckillScheduleSlots(this.container.db, item, activity);
-    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design:await readActivityDetailDesign(this.container.db,item,1,0)};
+    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design:await readActivityDetailDesign(this.container.db,item,1,uid)};
   }
 
   // ─── 拼团 ─────────────────────────────────────────────────

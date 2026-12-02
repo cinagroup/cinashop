@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectSeckillPersonalizationPredecessor } = require('./seckillPersonalizationSourceBinding.cjs');
 const sha = source => createHash('sha256').update(source).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/seckill-visibility-source-binding-20261201.json'));
 if (sha(raw) !== '3dcac38bdf00642c1d1f59ef9700501a9cb0b7c1e9dc46ab1dc26af0b85a92cd') throw Error('Seckill visibility immutable proof differs');
@@ -22,6 +23,7 @@ if (proof.version !== 1 || proof.baseCommit !== '416921f484e6799fae323e7c3e9334d
   throw Error('Seckill visibility proof scope differs');
 const isSeckillVisibilitySource = file => files.includes(file);
 function projectSeckillVisibilityPredecessor(file, source) {
+  source = projectSeckillPersonalizationPredecessor(file, source);
   const row = proof.sources.find(item => item.file === file);
   if (!row) return source;
   if (typeof source !== 'string' || Buffer.byteLength(source) !== row.current.bytes || sha(source) !== row.current.sha256)

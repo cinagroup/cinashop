@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "baseCommit": "2455b6ecf3ace23beedf38f51c89fc2fe0f0e11c",
+  "scope": "One exact ActivityService image: pass the already authenticated seckill detail UID to its existing activity design reader. Historical source projection only; no full detail-envelope or public bought-quantity acceptance.",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/activity/ActivityService.ts",
+      "current": {
+        "bytes": 46216,
+        "sha256": "36c0430fd80f00bac538c00ad22db60578e3789ef1620b7f04f76717473b163a",
+        "gitBlobSha1": "daa86e0fe5ec09bdfa5b7ff7e05ce1980ccf2cb3"
+      },
+      "predecessor": {
+        "bytes": 46214,
+        "sha256": "c5ce02f1a50085b9dd653db7d20dc090d90d400eb65ff6acc8b6257a6c61aa3d",
+        "gitBlobSha1": "6d04bcfdc796be3f86edcb77711181d144d99dbd"
+      },
+      "inverseEdits": [
+        {
+          "start": 365,
+          "after": [
+            "    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design:await readActivityDetailDesign(this.container.db,item,1,uid)};\n"
+          ],
+          "before": [
+            "    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design:await readActivityDetailDesign(this.container.db,item,1,0)};\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { observeOriginalPartition } from './original-typecheck-pilot.mjs';
+import { observeOriginalPartition, observeOriginalFinalization, parseOriginalPilotArguments } from './original-typecheck-pilot.mjs';
 import { captureOriginalResolution } from './native-original-resolution-capture.mjs';
 import { verifyOriginalPilotReport, captureOriginalPilot } from './native-typecheck-candidate.mjs';
 
@@ -31,7 +31,7 @@ function fixture(t) {
 function encode(report, output) {
   const bytes = Buffer.from(JSON.stringify(report) + '\n');
   return { bytes, summary: { schema: 'original-typecheck-pilot-summary/v1', output, bytes: bytes.length, sha256: hash(bytes),
-    sourceCount: report.input.files.length, rootCount: report.input.roots.length, index: 0, total: 16,
+    sourceCount: report.input.files.length, rootCount: report.input.roots.length, index: report.selection.index, total: report.selection.total,
     earlyDiagnostics: report.early.diagnostics.length, semanticRequired: report.early.semanticRequired,
     selectedCount: report.partition?.selected.length ?? 0, selectedDiagnostics: report.partition?.diagnostics.length ?? 0,
     fullConfigurationCheckComplete: false, equivalenceAccepted: false } };
@@ -73,6 +73,108 @@ test('pilot preserves early CLI short-circuit and rejects invalid selections on 
   assert.equal(verifyOriginalPilotReport(input.bytes, input.summary, captureOriginalResolution(f), input.summary.output).observationComplete, true);
   for (const selection of [{ index: -1, total: 16 }, { index: 0, total: 0 }, { index: 0, total: 65 }])
     assert.throws(() => observeOriginalPartition({ ...f, ...selection }), /bounded pilot selection/);
+});
+
+test('pilot CLI grammar fixes sixteen partitions and accepts only canonical indices or finalization', () => {
+  assert.deepEqual(parseOriginalPilotArguments(['--output', '/tmp/new.json']),
+    { output: '/tmp/new.json', phase: 'semantic', index: 0, total: 16 });
+  for (let index = 0; index < 16; index++)
+    assert.deepEqual(parseOriginalPilotArguments(['--output', '/tmp/new.json', '--index', String(index)]),
+      { output: '/tmp/new.json', phase: 'semantic', index, total: 16 });
+  assert.deepEqual(parseOriginalPilotArguments(['--output', '/tmp/new.json', '--phase', 'finalize']),
+    { output: '/tmp/new.json', phase: 'finalize' });
+  for (const index of ['00', '01', '+1', '-0', '-1', '1.0', '1e0', ' 1', '1 ', '16', 'Infinity', '', 1, undefined])
+    assert.throws(() => parseOriginalPilotArguments(['--output', '/tmp/new.json', '--index', index]), /expected --output/);
+  for (const args of [[], ['--output'], ['--output', ''], ['--index', '0', '--output', '/tmp/new.json'],
+    ['--output', '/tmp/new.json', '--phase', 'semantic'], ['--output', '/tmp/new.json', '--total', '16'],
+    ['--output', '/tmp/new.json', '--phase', 'finalize', '--index', '0'],
+    ['--output', '/tmp/new.json', '--index', '0', '--index', '0']])
+    assert.throws(() => parseOriginalPilotArguments(args), /expected --output/);
+});
+
+function instrumentCompiler(transform, parse = value => value) {
+  return { ...ts,
+    getParsedCommandLineOfConfigFile(...args) { return parse(ts.getParsedCommandLineOfConfigFile(...args)); },
+    createProgram(...args) {
+      const program = ts.createProgram(...args);
+      transform(program);
+      return program;
+    } };
+}
+
+test('finalization observes real pinned noEmit boundary without semantic or declaration collection on a tiny complete Program', t => {
+  const f = fixture(t);
+  const config = JSON.parse(readFileSync(f.configPath, 'utf8'));
+  config.compilerOptions.noEmitOnError = true;
+  writeFileSync(f.configPath, JSON.stringify(config));
+  const baseline = captureOriginalResolution(f);
+  let calls = 0;
+  const compiler = instrumentCompiler(program => {
+    program.getSemanticDiagnostics = () => { throw new Error('unexpected full semantic diagnostics'); };
+    program.getDeclarationDiagnostics = () => { throw new Error('unexpected declaration diagnostics'); };
+    const realEmit = program.emit;
+    program.emit = (...args) => { calls++; return realEmit(...args); };
+  });
+  const report = observeOriginalFinalization({ ...f, ts: compiler });
+  assert.equal(calls, 1);
+  assert.deepEqual(report.input, baseline);
+  assert.equal(report.schema, 'original-typecheck-finalization/v1');
+  assert.equal(report.input.roots.length, 2);
+  assert.equal(report.early.semanticRequired, true);
+  assert.deepEqual(report.emission, { emitSkipped: false, diagnostics: [] });
+  assert.equal(report.fullConfigurationCheckComplete, false);
+  assert.equal(report.equivalenceAccepted, false);
+  assert.equal('selection' in report, false);
+  assert.equal('partition' in report, false);
+});
+
+test('finalization preserves early short-circuit while still observing the real noEmit boundary', t => {
+  const f = fixture(t);
+  writeFileSync(join(f.root, 'main.ts'), 'export const = ;\n');
+  let calls = 0;
+  const compiler = instrumentCompiler(program => {
+    program.getSemanticDiagnostics = () => { throw new Error('unexpected semantic diagnostics'); };
+    const realEmit = program.emit;
+    program.emit = (...args) => { calls++; return realEmit(...args); };
+  });
+  const report = observeOriginalFinalization({ ...f, ts: compiler });
+  assert.equal(calls, 1);
+  assert.equal(report.early.semanticRequired, false);
+  assert.ok(report.early.diagnostics.length > 0);
+  assert.deepEqual(report.emission.diagnostics, []);
+  assert.equal(report.fullConfigurationCheckComplete, false);
+});
+
+test('finalization rejects build or emit configurations before entering emit', t => {
+  for (const change of [{ noEmit: false }, { incremental: true }, { composite: true }, { declaration: true }]) {
+    const f = fixture(t);
+    const config = JSON.parse(readFileSync(f.configPath, 'utf8'));
+    Object.assign(config.compilerOptions, change);
+    writeFileSync(f.configPath, JSON.stringify(config));
+    const compiler = instrumentCompiler(program => { program.emit = () => { throw new Error('emit must not start'); }; });
+    assert.throws(() => observeOriginalFinalization({ ...f, ts: compiler }), /only noEmit programs/);
+  }
+  const f = fixture(t);
+  const compiler = instrumentCompiler(program => { program.emit = () => { throw new Error('emit must not start'); }; }, parsed => {
+    parsed.options.tscBuild = true;
+    return parsed;
+  });
+  assert.throws(() => observeOriginalFinalization({ ...f, ts: compiler }), /build-mode finalization is unsupported/);
+});
+
+test('finalization refuses any output callback or claimed emitted file', t => {
+  for (const write of [true, false]) {
+    const f = fixture(t);
+    const compiler = instrumentCompiler(program => {
+      const realEmit = program.emit;
+      program.emit = (...args) => write
+        ? args[1](join(f.root, 'forbidden.js'), 'forbidden', false)
+        : { ...realEmit(...args), emittedFiles: [join(f.root, 'forbidden.js')] };
+    });
+    assert.throws(() => observeOriginalFinalization({ ...f, ts: compiler }),
+      write ? /unexpected finalization output write/ : /unexpected noEmit finalization result/);
+    assert.equal(existsSync(join(f.root, 'forbidden.js')), false);
+  }
 });
 
 test('pilot CLI rejects local and foreign-workspace graphs before reading original config', t => {
