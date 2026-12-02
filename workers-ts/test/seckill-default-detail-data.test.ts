@@ -37,7 +37,8 @@ function asset(id: number) {
 }
 
 function fixture(options: { uid?: number; actual?: Partial<typeof activity>; parent?: { id: number; startDay: number; endDay: number; timeId: string } | null;
-  baseVip?: number; wrongOwner?: boolean; noActivityAttrs?: boolean; values?: unknown[][]; noReplies?: boolean; requestTimeId?: number } = {}) {
+  baseVip?: number; wrongOwner?: boolean; noActivityAttrs?: boolean; values?: unknown[][]; noReplies?: boolean; requestTimeId?: number;
+  deliveryConfig?: { storeFuncStatus: unknown; storeSelfMention: unknown } } = {}) {
   const uid = options.uid ?? 0, row = { ...activity, ...options.actual };
   const parent = options.parent === undefined ? { id: 40, startDay: 3600, endDay: 7200, timeId: '8,9' } : options.parent;
   const queries: { sql: string; params: unknown[] }[] = [];
@@ -83,7 +84,7 @@ function fixture(options: { uid?: number; actual?: Partial<typeof activity>; par
   return { queries, async read() {
     inSnapshot = true;
     try { return await readSeckillDefaultDetailData(tx as never, { uid, activity: row, parent,
-      now: new Date('2026-12-02T02:00:00Z'), requestTimeId: options.requestTimeId }); }
+      now: new Date('2026-12-02T02:00:00Z'), requestTimeId: options.requestTimeId, deliveryConfig: options.deliveryConfig }); }
     finally { inSnapshot = false; }
   } };
 }
@@ -96,6 +97,13 @@ function expectSigned(value: string, id: number) {
 }
 
 describe('default seckill same-snapshot assembler candidate', () => {
+  it('adds actual legacy delivery projection only with independently admitted single-config observations', async () => {
+    const f = fixture({ deliveryConfig: { storeFuncStatus: 1, storeSelfMention: 0 } });
+    const result = await renderSeckillDefaultDetailData('test-app-key', await f.read());
+    expect(result.storeInfo).toMatchObject({ delivery_type: ['1'] });
+    expect(f.queries.some(q => /from "system_config"/i.test(q.sql))).toBe(false);
+    expect((await fixture().read()).storeInfo).not.toHaveProperty('delivery_type');
+  });
   it.each([0, 11])('reads actual collected relation, buy count, activity SKUs, display and replies for UID %i', async uid => {
     const f = fixture({ uid }), data = await f.read();
     const readCount = f.queries.length;

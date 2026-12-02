@@ -12,6 +12,7 @@ import { readSeckillDefaultAttributeSources, projectSeckillDefaultAttributeSourc
 import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
 import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
 import { readSeckillDefaultDisplaySchedule } from './SeckillDefaultDisplaySchedule';
+import { readSeckillDefaultDeliveryType, type SeckillDeliveryConfigObservation } from './SeckillDefaultDeliveryType';
 
 type Activity = typeof storeSeckill.$inferSelect;
 type Parent = Pick<typeof storeActivity.$inferSelect, 'id' | 'startDay' | 'endDay' | 'timeId'>;
@@ -67,11 +68,12 @@ function skuContainer<T>(entries: readonly (readonly [string, T])[]): T[] | Reco
 /** Data candidate, never an authorization decision or complete legacy wire.
  * Caller supplies the activity/parent from the SAME established read-only RR
  * snapshot and trusted rechecked UID. No transaction is started or ended here.
- * Delivery config, raw request time coercion, conditional VIP price, PHP thumbnail,
+ * Delivery config source admission, raw request filter, conditional VIP price, PHP thumbnail,
  * QR/visit writes and six top-level config fields are intentionally unresolved.
  * Do not use this partial object as the complete default response. */
 export async function readSeckillDefaultDetailData(tx: DbClient, input: {
   activity: Activity; parent: Parent | null; uid: number; now: Date; requestTimeId?: number;
+  deliveryConfig?: SeckillDeliveryConfigObservation;
 }) {
   const { activity, parent, uid, now, requestTimeId = 0 } = input;
   if (!positiveId(activity.id) || !positiveId(activity.productId) || !Number.isSafeInteger(uid) || uid < 0 || uid > 2_147_483_647 ||
@@ -88,6 +90,9 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
   }
   const labels = references(activity.storeLabelId), ensures = references(activity.ensureId);
   const parentTimeIds = parent ? timeIds(parent.timeId) : [];
+  const deliveryType = input.deliveryConfig === undefined ? undefined : await readSeckillDefaultDeliveryType(tx, {
+    type: activity.type, relationId: activity.relationId, rawDeliveryType: activity.deliveryType, config: input.deliveryConfig,
+  });
   const catalogOwner = base.type === 2 ? { type: 2, relationId: base.relationId } : { type: 0, relationId: 0 };
   const [brandRows, labelRows, userCollect, buy_num, attributeSources, design, displaySchedule] = await Promise.all([
     positiveId(base.brandId) ? tx.select({ name: storeBrand.brandName }).from(storeBrand)
@@ -143,6 +148,7 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
     activity: parent ? { id: parent.id, start_day: parent.startDay, end_day: parent.endDay, time_id: parentTimeIds } : [],
     time_id: timeIds(activity.timeId), brand_name: brandRows[0]?.name ?? '', total: base.sales + base.ficti,
     ...displaySchedule,
+    ...(deliveryType === undefined ? {} : { delivery_type: deliveryType }),
     store_label_id: labels.display, store_label, ensure_id: ensures.display, ensure,
     // Explicit activity IDs above; no base/other relation fallback. The existing
     // sanitized design representation is reused but does not prove raw PHP wire.

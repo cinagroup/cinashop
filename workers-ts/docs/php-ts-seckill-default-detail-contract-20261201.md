@@ -34,6 +34,8 @@
 
 配置默认值须沿真实调用链读取：`SystemConfigService::more()` 的这次普通字符串 key 列表经过 `Arr::getDefaultValue`，每个缺失或 JSON null 值均补为空字符串；异常回退同样如此。非 null 的 JSON 标量、数组或对象保留 PHP 值，不统一转字符串。`routine_contact_type`、`site_name`、`share_qrcode`、`product_poster_title` 在此直接传递，`store_func_status` 转 PHP 整数，后者为真时才把 `store_self_mention` 转整数，否则为 0。内部 `SeckillDefaultConfigProjection` 已接收七键完整 raw/presence frame 并执行上述默认值、条件转换、受支持 PHP 数字前缀及二维码真值，不访问配置库或缓存，不对缺失 frame 伪造结果；超出支持的精确整数及容量时拒绝。另一个配送读取链使用独立的 `sys_config` 调用，不能据此假定其缓存、上下文与批量读取相同。目标库配置原值、读取预算、可读权限、完整 PHP 数字及序列化仍未验收。
 
+内部 `SeckillDefaultDeliveryType` 已接收独立经准入的单配置观测，按真实 PHP model getter 将 null/空字符串/`"0"` 转为空数组（不会因该空数组回退原商品），保留其余逗号成员；按 `getDeliveryType` 的 PHP 真值、门店所属关系可见/未删除/严格 is_store=1 实际读源及 loose 数字字符串比较，只移除首个匹配的 `2`。已在内部同快照 assembler 的有证配置分支接线，不读取未授权配置，也不会用批量配置默认值冒充单读值。购买履约资格继续使用独立门禁。
+
 ## 秒杀属性与规格的具体合同
 
 上述调用固定 `cartNum = 0`、活动 `type = 1`、基础商品 ID 为 `product_id`，并使用默认 `discount = -1`。因此此调用不查询或添加 `cart_num`，也不在这里对价格应用折扣；这不代表完整详情的其他部分不依赖 UID。
@@ -56,13 +58,19 @@ PHP 在 quota 正数时以一位小数显示 `(quota_show - quota) / quota_show 
 
 PHP 的时段状态依赖请求上下文、配置时段、当前时区时间和活动状态；不得将当前 schedule DTO 与旧字段默认视为等价。旧的规格结果也需要分别对照 activity/base SKU 身份、价格、会员处理及字段类型。
 
-PHP 父活动不存在时 `activity` 为 `[]`，存在时只投影 `id,start_day,end_day,time_id`；当前 Worker 扁平视图的完整父行或 null 不能当作该字段的等价实现。展示时段先对请求 `time_id` 作原整数转换，假值时仅回退父活动的 `time_id`，不回退秒杀子行。内部 `SeckillDefaultDisplaySchedule` 已按实际 DAO 启用条件、`start_time ASC,id DESC` 及上海时钟读取显示状态，保留单条未来为 2、多条都不在当前场为 0 的差别；它不做父子日期裁剪及购买授权。默认 Controller 已向服务传递 `c.env`，使详情媒体签名沿真实请求绑定执行；旧请求弱转换及 `time_id/time/status`、`Form-type`/SSL 展示上下文尚未接入完整默认响应；这些输入都不能成为用户身份或购买资格来源。
+PHP 父活动不存在时 `activity` 为 `[]`，存在时只投影 `id,start_day,end_day,time_id`；当前 Worker 扁平视图的完整父行或 null 不能当作该字段的等价实现。展示时段先对请求 `time_id` 作原整数转换，假值时仅回退父活动的 `time_id`，不回退秒杀子行。内部 `SeckillDefaultDisplaySchedule` 已按实际 DAO 启用条件、`start_time ASC,id DESC` 及上海时钟读取显示状态，保留单条未来为 2、多条都不在当前场为 0 的差别；非零已转换安全整数若超出目标表 int32 ID 域，则无匹配而不错误回退父 ID；它不做父子日期裁剪及购买授权。新增 `SeckillDefaultRequestContext` 对调用方已完成真实兼容过滤的三字段 frame 执行受支持 PHP 数字前缀/字符串转换、`Form-type` 小写精确识别与可信传输 SSL；它不读 `param_filter_*`，不将原始 Hono query 冒充已过滤值，超界/非标量拒绝。默认 Controller 已向服务传递 `c.env`，使详情媒体签名沿真实请求绑定执行；实际过滤权威、旧弱值完整合同与上述展示上下文接入仍待完成，这些输入都不能成为用户身份或购买资格来源。
 
 PHP 二维码会按分享配置和微信请求选择临时微信二维码或二维码图片路径。`ActivityJoinService.activityDetailCode` 在另一接口构造站点 URL/SVG，尚未证明能替代这里的微信二维码及缓存效果。
 
 已存在的 `LegacyShareCodeService` 提供 type 1、公众号/图片生成及持久 landing 的真实实现，可复用经审查的 provider primitives；其 scene、目的页、缓存键、返回字段和独立事务与本详情不同，不能直接当作 `code_base`。PHP 默认图片分支使用 `goods_seckill_details` 目的页，附件缓存名仅含活动 ID，后续请求可能复用首个 UID/time/status 的图；临时分支会调用公众号并写二维码表。必须明确适配及验收这些实际副作用，不能用空图或另一个 SVG 凑齐响应。
 
-PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，捕获并记录错误。排队成功不证明 job 已执行。当前 `ProductExperienceService.recordVisit` 使用 product 类型和自己的事务，不能冒充 seckill 访问记录或在只读事务里完成写入。
+旧 H5 直达地址 `/pages/activity/goods_seckill_details/index`（图片分支）和 `/pages/activity/goods_details/index?type=1`（公众号消息分支）现各有专用 Pages Functions 候选；仅按合法同源路径和活动 ID 跳转至真实注册的 `/#/pages/activity/seckillDetail`，保留安全编码 `time/status/time_id` 和有正值的 `spid` 推荐提示（匿名 0 不触发推荐绑定），通用页面其它活动类型仍交还原处理链。它不发行二维码、接受登录身份或授予购买资格。本地 Wrangler Functions 编译已证明两条精确路径进入路由表，实际 Pages 部署、旧微信/H5 端及推荐归因仍需验收；当前购买页不会将这些显示提示当作购买权限。
+
+`SeckillDefaultWebsiteQrPng` 已使用现有 QR 库真实编码网站分支 canonical URI，采用原 Endroid 配置的低纠错级别、300 内尺寸、10 基础边距（320 外尺寸、整数 block 向下取整、居中）、黑白 PNG。独立 zlib 解压、PNG chunk CRC 与整张像素网格验证通过。该 primitive 不读站点配置、不生成微信码、不写附件、未提供实际扫码/GD 逐字节等价；目标站点来源准入、首图缓存归属及真实签名访问仍需完成。
+
+PHP 最后异步派发 seckill visit，job 执行 `createLog` 和 `setView`，捕获并记录错误。排队成功不证明 job 已执行。新增候选 `SeckillVisitService` 在实际独立可写 RC 事务内，按成功读绑定的原商品 ID 追加 `store_product_log`，以可信 UID（含 0）、活动 ID、`product_type='seckill'` 聚合 `store_visit`，插入时关联原商品 ID，已有行仅在严格大于 20 秒时更新 count/add_time，使用 job 执行时钟。锁、重复拒绝和整体回滚是待核定的目标事务增强；不能用普通 `ProductExperienceService.recordVisit` 代替，不能在只读 txn 内写入。
+
+`SeckillVisitEventService` 和 owner-only `0204_seckill_visit_event.sql` 候选提供服务端 UUID、不可变读绑定收据、只包含 ID 的队列消息、消费行锁/原访问写入/处理标记同一事务、已处理幂等返回、待处理有界 keyset 恢复（避免最早卡住事件阻塞同一 sweep 的后续事件）。收据 commit 后才可发队列；发送失败由恢复覆盖，未确认 producer commit 不得盲目换新 ID 重试。同一完整成功默认详情读的身份绑定、真正注册队列/DLQ/调度、策略、目标角色/DDL/触发器、物理 PG 并发/回滚/恢复仍需验收。未安装该 DDL、未加权限、未执行真实生产副作用。
 
 ## 实现与验收边界
 

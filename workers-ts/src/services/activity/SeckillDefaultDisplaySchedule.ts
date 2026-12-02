@@ -26,10 +26,13 @@ export async function readSeckillDefaultDisplaySchedule(
   db: Pick<DbClient, 'select'>, input: SeckillDefaultDisplayScheduleInput,
 ): Promise<{ status: number; last_time: number }> {
   const { status, requestTimeId, parentTimeIds, now } = input;
-  if (!int32(status) || !int32(requestTimeId) || parentTimeIds.length > MAX_SLOTS ||
+  if (!int32(status) || !Number.isSafeInteger(requestTimeId) || parentTimeIds.length > MAX_SLOTS ||
       parentTimeIds.some(id => !int32(id) || id <= 0)) throw new ValidateException('秒杀展示时段参数无效');
   const dayStart = seckillDayStart(now);
   if (status !== 1 || (!requestTimeId && !parentTimeIds.length)) return { status, last_time: 0 };
+  // A nonzero legacy integer outside the target signed-int32 ID domain
+  // selects no row; it must not accidentally fall back to parent time IDs.
+  if (requestTimeId && !int32(requestTimeId)) return { status: 0, last_time: 0 };
   const selected = requestTimeId ? [requestTimeId] : [...new Set(parentTimeIds)];
   const rows = await db.select({ id: storeSeckillTime.id, startTime: storeSeckillTime.startTime,
     endTime: storeSeckillTime.endTime }).from(storeSeckillTime)

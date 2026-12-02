@@ -64,7 +64,15 @@ describe('PHP default seckill display schedule', () => {
   it('rejects malformed persisted time rows and unsupported input instead of clipping dates', async () => {
     const { db, calls } = dbWithRows([[4, '25:00', '24:00']]);
     await expect(readSeckillDefaultDisplaySchedule(db, { ...base, requestTimeId: 4 })).rejects.toThrow();
-    await expect(readSeckillDefaultDisplaySchedule(db, { ...base, requestTimeId: 2 ** 31 })).rejects.toThrow();
+    await expect(readSeckillDefaultDisplaySchedule(db, { ...base, requestTimeId: 2 ** 53 })).rejects.toThrow();
     expect(calls).toHaveLength(1);
+  });
+  it('does not fall back to a parent slot when a nonzero converted ID cannot exist in the target integer column', async () => {
+    const { db, calls } = dbWithRows([[4, '09:00', '10:00']]);
+    for (const requestTimeId of [2 ** 31, -(2 ** 31) - 1, Number.MAX_SAFE_INTEGER]) {
+      expect(await readSeckillDefaultDisplaySchedule(db, { ...base, requestTimeId, parentTimeIds: [4] }))
+        .toEqual({ status: 0, last_time: 0 });
+    }
+    expect(calls).toHaveLength(0);
   });
 });
