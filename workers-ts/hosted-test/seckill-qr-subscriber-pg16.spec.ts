@@ -216,10 +216,19 @@ describe.sequential('first official binding for a previously registered routine 
     expect(f.provider.sends).toHaveLength(1);
     if (mode === 3 && binds) {
       const secondInviter = await newReferrer();
+      const verifiedUnionid = f.provider.unionid;
+      f.provider.unionid = '';
       const repeat = await f.subscribe(secondInviter, eventTime + 1);
       expect(await f.service.processMessage(repeat)).toBe('completed');
       expect(await relation(f.openid)).toEqual([active]);
+      expect(await db`SELECT unionid FROM public.wechat_user WHERE openid=${f.openid}`).toEqual([{ unionid: verifiedUnionid }]);
       expect(await db`SELECT spread_count FROM public."user" WHERE uid=${secondInviter}`).toEqual([{ spread_count: 0 }]);
+      f.provider.unionid = 'u' + randomBytes(12).toString('hex');
+      const conflicting = await f.subscribe(await newReferrer(), eventTime + 2);
+      await expect(f.service.processMessage(conflicting)).rejects.toThrow();
+      expect(await db`SELECT unionid FROM public.wechat_user WHERE openid=${f.openid}`).toEqual([{ unionid: verifiedUnionid }]);
+      expect(await relation(f.openid)).toEqual([active]);
+      expect(f.provider.sends).toHaveLength(2);
     }
   });
 
