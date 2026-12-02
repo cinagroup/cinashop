@@ -200,6 +200,22 @@ export default {
 
     for (const msg of batch.messages) {
       const messageStartedAt = Date.now();
+      if (msg.body?.action === 'recoverSeckillVisits') {
+        try {
+          const { dispatchSeckillVisitRecoveryPage } = await import('./services/activity/SeckillVisitEventService');
+          await dispatchSeckillVisitRecoveryPage(container, env, msg.body);
+          msg.ack();
+        } catch (error) {
+          const delaySeconds = scheduledRetryDelaySeconds(msg.attempts);
+          emitOperationalEvent('warn', {
+            event: 'seckill_visit_recovery_failed', component: 'queue', operation: 'seckill_visit_recovery',
+            outcome: 'retry', queueAttempt: msg.attempts, retryDelaySeconds: delaySeconds,
+            errorCode: operationalErrorCode(error),
+          });
+          msg.retry({ delaySeconds });
+        }
+        continue;
+      }
       if (msg.body?.action === 'processSeckillVisit') {
         try {
           const { consumeSeckillVisitEvent } = await import('./services/activity/SeckillVisitEventService');
@@ -914,8 +930,11 @@ async function handleScheduled(env: Env, scheduledAt: number, cron: string): Pro
   const {createRechargeRefundRecoveryRoot}=await import('./services/payment/RechargeRefundRecoveryQueue');
   const {createRechargeRefundNoticeRoot}=await import('./services/payment/RechargeRefundNoticeQueue');
   const { purchasedLabelRuntimeFromEnv } = await import('./services/order/PurchasedProductLabelRuntimeDeclaration');
+  const { createSeckillVisitRecoveryRoot, seckillVisitRecoveryEnabled } = await import('./services/activity/SeckillVisitEventService');
+  const recoverVisits = cron === '*/5 * * * *' && seckillVisitRecoveryEnabled(env);
   const purchased = purchasedLabelRuntimeFromEnv(env);
   await Promise.all([
+    ...(recoverVisits ? [env.ORDER_QUEUE.send(createSeckillVisitRecoveryRoot(scheduledAt), { contentType: 'json' })] : []),
     ...(purchased ? [env.ORDER_QUEUE.send({ action: 'dispatchPurchasedProductLabels' }, { contentType: 'json' })] : []),
     env.ORDER_QUEUE.send(createRechargeRefundRecoveryRoot(scheduledAt),{contentType:'json'}),
     env.ORDER_QUEUE.send(createRechargeRefundNoticeRoot(),{contentType:'json'}),

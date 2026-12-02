@@ -16,16 +16,17 @@ if (sha256(raw) !== 'f4253235b4664f0f41fe13851cd556230851f6b945eab55b82686fb9624
   throw Error('Seckill visit queue proof differs');
 const proof: { predecessorCommit: string; sources: Source[] } = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(raw));
 
+const recoveryRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-visit-recovery-source-binding-20261202.json'));
+if (sha256(recoveryRaw) !== '0ae407e8f649dbb4f7eb2be0dd8f1aafc63cdbef3c88e6a99c41d8c51b24aa33') throw Error('Seckill visit recovery proof differs');
+const recovery: { predecessorCommit: string; sources: Source[] } = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(recoveryRaw));
+
 function matches(source: string, image: Image): boolean {
   const bytes = Buffer.byteLength(source);
   return bytes === image.bytes && sha256(source) === image.sha256
     && createHash('sha1').update('blob ' + bytes + '\0').update(source).digest('hex') === image.gitBlobSha1;
 }
 
-/** Historical tests verify the complete physical queue source before exposing the earlier release. */
-export function projectSeckillVisitQueuePredecessor(file: string, source: string): string {
-  const row = proof.sources.find(item => item.file === file);
-  if (!row) return source;
+function restore(row: Source, source: string): string {
   if (typeof source !== 'string' || !matches(source, row.current)) throw Error('Seckill visit queue complete current source differs');
   const lines = source.match(/[^\n]*\n|[^\n]+$/g) ?? [];
   let boundary = lines.length;
@@ -40,4 +41,13 @@ export function projectSeckillVisitQueuePredecessor(file: string, source: string
   const previous = lines.join('');
   if (!matches(previous, row.predecessor)) throw Error('Seckill visit queue complete predecessor differs');
   return previous;
+}
+
+/** Reconstruct each exact Git predecessor before exposing the earlier release. */
+export function projectSeckillVisitQueuePredecessor(file: string, source: string): string {
+  const addition = recovery.sources.find(item => item.file === file);
+  const row = proof.sources.find(item => item.file === file);
+  if (!row) return source;
+  if (!addition) throw Error('Seckill visit recovery predecessor required');
+  return restore(row, restore(addition, source));
 }

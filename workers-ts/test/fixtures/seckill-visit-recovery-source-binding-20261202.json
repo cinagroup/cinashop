@@ -1,0 +1,125 @@
+{
+  "predecessorCommit": "592522c686590af44d15f82437b48e72a6e48c33",
+  "sources": [
+    {
+      "file": "workers-ts/src/env.ts",
+      "current": {
+        "bytes": 27698,
+        "sha256": "b00bd60c9c91f9c48726aad695681238749a63f3574d1ad89c07d41e62534819",
+        "gitBlobSha1": "c704ed9b3e65ac0509f9bb56ddf83d88b2e7f130"
+      },
+      "predecessor": {
+        "bytes": 27447,
+        "sha256": "b9f04d458673a5526817d4bcd66b296edd8eab248c7659a52abb750c2e4fd3ae",
+        "gitBlobSha1": "97f5396ab175b10664544718f6a2f65d9fff055a"
+      },
+      "additions": [
+        {
+          "start": 0,
+          "lines": [
+            "import type { SeckillVisitRecoveryMessage } from './services/activity/SeckillVisitEventService';\n"
+          ]
+        },
+        {
+          "start": 210,
+          "lines": [
+            "  /** Enable after commissioning the visit event table and recovery reader. */\n",
+            "  SECKILL_VISIT_RECOVERY_ENABLED?: string;\n"
+          ]
+        },
+        {
+          "start": 526,
+          "lines": [
+            "  | SeckillVisitRecoveryMessage\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/index.ts",
+      "current": {
+        "bytes": 42646,
+        "sha256": "c33f37e52a8473c540162b915ae9185bc31ed88c4f4a354eeb28b57e49e5df5c",
+        "gitBlobSha1": "3eb1fb8747440863e3cc320ff1568368e23b44fe"
+      },
+      "predecessor": {
+        "bytes": 41536,
+        "sha256": "edff2dbdd0f5391f6c530ebe651668a96cdc97e3bbd0a7bd189cbcb98c2b4551",
+        "gitBlobSha1": "9ce481745ceb1e886e2346a95382d5555f7a2c89"
+      },
+      "additions": [
+        {
+          "start": 202,
+          "lines": [
+            "      if (msg.body?.action === 'recoverSeckillVisits') {\n",
+            "        try {\n",
+            "          const { dispatchSeckillVisitRecoveryPage } = await import('./services/activity/SeckillVisitEventService');\n",
+            "          await dispatchSeckillVisitRecoveryPage(container, env, msg.body);\n",
+            "          msg.ack();\n",
+            "        } catch (error) {\n",
+            "          const delaySeconds = scheduledRetryDelaySeconds(msg.attempts);\n",
+            "          emitOperationalEvent('warn', {\n",
+            "            event: 'seckill_visit_recovery_failed', component: 'queue', operation: 'seckill_visit_recovery',\n",
+            "            outcome: 'retry', queueAttempt: msg.attempts, retryDelaySeconds: delaySeconds,\n",
+            "            errorCode: operationalErrorCode(error),\n",
+            "          });\n",
+            "          msg.retry({ delaySeconds });\n",
+            "        }\n",
+            "        continue;\n",
+            "      }\n"
+          ]
+        },
+        {
+          "start": 932,
+          "lines": [
+            "  const { createSeckillVisitRecoveryRoot, seckillVisitRecoveryEnabled } = await import('./services/activity/SeckillVisitEventService');\n",
+            "  const recoverVisits = cron === '*/5 * * * *' && seckillVisitRecoveryEnabled(env);\n"
+          ]
+        },
+        {
+          "start": 936,
+          "lines": [
+            "    ...(recoverVisits ? [env.ORDER_QUEUE.send(createSeckillVisitRecoveryRoot(scheduledAt), { contentType: 'json' })] : []),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/order/OrderQueueDeadLetterService.ts",
+      "current": {
+        "bytes": 28206,
+        "sha256": "4be9f1783a1a67a4bd7d5f9f8be117dffc09cd054df36b75219d31c918867261",
+        "gitBlobSha1": "029097d8d81ef34709c75510d8af78217af4e813"
+      },
+      "predecessor": {
+        "bytes": 27561,
+        "sha256": "00ee21cf9f7f2500853c965a861a580194fe1b304b4036d962d846f6af322eee",
+        "gitBlobSha1": "41a070d966755c4b4a7a60ddd840f3e326cd1406"
+      },
+      "additions": [
+        {
+          "start": 0,
+          "lines": [
+            "import { captureSeckillVisitRecoveryMessage } from '@/services/activity/SeckillVisitEventService';\n"
+          ]
+        },
+        {
+          "start": 206,
+          "lines": [
+            "  if (isRecord(value) && value.action === 'recoverSeckillVisits') {\n",
+            "    try {\n",
+            "      const page = captureSeckillVisitRecoveryMessage(value);\n",
+            "      return { messageType: page.action, replayPolicy: 'ALLOW', body: {\n",
+            "        action: page.action, through: page.through,\n",
+            "        after: page.after && { createdAt: page.after.createdAt, eventId: page.after.eventId },\n",
+            "      }, replayMessage: page };\n",
+            "    } catch {\n",
+            "      return { messageType: 'recoverSeckillVisits', replayPolicy: 'BLOCK_UNSUPPORTED', body: { action: 'recoverSeckillVisits' } };\n",
+            "    }\n",
+            "  }\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

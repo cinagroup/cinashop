@@ -1,3 +1,4 @@
+import type { SeckillVisitRecoveryMessage } from './services/activity/SeckillVisitEventService';
 import type { SeckillVisitMessage } from './services/activity/SeckillVisitEventService';
 import type { PurchasedProductLabelMessage, PurchasedProductLabelDispatch } from './services/order/PurchasedProductLabelQueue';
 import type {RechargeRefundNoticeMessage,RechargeRefundNoticeDispatch}from '@/services/payment/RechargeRefundNoticeQueue';
@@ -207,6 +208,8 @@ export interface Env extends Omit<WorkerBindings, "ALLOWED_ORIGINS" | "PC_AUTH_A
 
   // ─── Queues ───────────────────────────────────────────
   /** 订单领域队列；支付 outbox 消息有可重试消费者，历史消息仍只兼容告警。 */
+  /** Enable after commissioning the visit event table and recovery reader. */
+  SECKILL_VISIT_RECOVERY_ENABLED?: string;
   ORDER_QUEUE: Queue<OrderMessage>;
 
 }
@@ -521,6 +524,7 @@ export interface PaymentReconciliationDispatchMessage {
 }
 
 export type OrderMessage =
+  | SeckillVisitRecoveryMessage
   | SeckillVisitMessage
   | PurchasedProductLabelMessage
   | PurchasedProductLabelDispatch

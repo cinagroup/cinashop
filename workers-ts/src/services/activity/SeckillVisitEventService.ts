@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { DB } from '@/dao/BaseDao';
+import type { Env } from '@/env';
 import { withTx, type Container } from '@/lib/di';
 import { ValidateException } from '@/utils/errors';
 import { captureSeckillVisitReadReceipt, recordSeckillVisitInTransaction,
@@ -164,7 +165,7 @@ export async function consumeSeckillVisitEvent(container: Container, value: unkn
 /** Bounded, stable oldest-first pending recovery. Does not mark sent, claim or
  * call the queue/provider. Repeated dispatch may duplicate messages by design;
  * the locked consumer is the one that suppresses duplicate storage writes.
- * Scheduler, dispatch backoff, retry and retention policies remain unregistered. */
+ * The scheduled queue sweep uses listPendingSeckillVisitPage for continued scans. */
 export async function listPendingSeckillVisitMessages(container: Container, limit = MAX_PENDING): Promise<Readonly<SeckillVisitMessage>[]> {
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PENDING) throw new ValidateException('秒杀浏览事件恢复数量无效');
   return withTx(container, async tx => {
@@ -200,17 +201,18 @@ function later(a: SeckillVisitRecoveryCursor, b: SeckillVisitRecoveryCursor): bo
 
 /** Keyset recovery for a bounded scheduler sweep. A persistently unprocessable
  * oldest event must not prevent later pending events from being redispatched.
- * Cursor is trusted scheduler state, never a client/queue identity. Repeated
- * sweeps restart at null, so new earlier pending rows are considered again.
- * No queue send, attempt/backoff ledger or retention policy is implied. */
+ * The cursor identifies only a scan position. Scheduled sweeps hold through
+ * fixed across pages and restart at null on the next tick to cover late rows. */
 export async function listPendingSeckillVisitPage(container: Container, limit = MAX_PENDING,
-  after: SeckillVisitRecoveryCursor | null = null): Promise<SeckillVisitRecoveryPage> {
+  after: SeckillVisitRecoveryCursor | null = null, through?: number): Promise<SeckillVisitRecoveryPage> {
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PENDING) throw new ValidateException('秒杀浏览事件恢复数量无效');
   const cursor = after === null ? null : recoveryCursor(after);
+  if (through !== undefined && (!timeValue(through) || (cursor && cursor.createdAt > through))) return invalidEvent();
   return withTx(container, async tx => {
     await prepareTransaction(tx, true);
     const rows = await tx.execute(sql`SELECT created_at AS "createdAt",event_id::text AS "eventId"
       FROM ONLY public.seckill_visit_event_v1 WHERE state='pending'
+      ${through === undefined ? sql`` : sql`AND created_at <= ${through}`}
       ${cursor ? sql`AND (created_at,event_id)>(${cursor.createdAt},${cursor.eventId}::uuid)` : sql``}
       ORDER BY created_at ASC,event_id ASC LIMIT ${limit + 1}`);
     if (!Array.isArray(rows) || rows.length > limit + 1) return invalidEvent();
@@ -218,11 +220,49 @@ export async function listPendingSeckillVisitPage(container: Container, limit = 
     const seen = new Set<string>();
     for (const row of rows) {
       const next = recoveryCursor(row), previous = keys[keys.length - 1] ?? cursor;
-      if (seen.has(next.eventId) || previous && !later(next, previous)) return invalidEvent();
+      if ((through !== undefined && next.createdAt > through) || seen.has(next.eventId) || (previous && !later(next, previous))) return invalidEvent();
       seen.add(next.eventId); keys.push(next);
     }
     const selected = keys.slice(0, limit), final = selected[selected.length - 1];
     return Object.freeze({ messages: Object.freeze(selected.map(row => messageFor(row.eventId))),
       next: keys.length > limit && final ? Object.freeze(final) : null });
   });
+}
+
+export interface SeckillVisitRecoveryMessage {
+  readonly action: 'recoverSeckillVisits';
+  readonly through: number;
+  readonly after: SeckillVisitRecoveryCursor | null;
+}
+
+/** This deployment switch enables a scan only after the target table and role
+ * have been commissioned. Direct delivery of committed event IDs is independent. */
+export function seckillVisitRecoveryEnabled(env: Env): boolean {
+  return Object.getOwnPropertyDescriptor(env, 'SECKILL_VISIT_RECOVERY_ENABLED')?.value === 'true';
+}
+
+export function captureSeckillVisitRecoveryMessage(value: unknown): SeckillVisitRecoveryMessage {
+  const row = exactObject(value, ['action', 'through', 'after'], invalidEvent);
+  if (row.action !== 'recoverSeckillVisits' || !timeValue(row.through)) return invalidEvent();
+  const after = row.after === null ? null : recoveryCursor(row.after);
+  if (after && after.createdAt > row.through) return invalidEvent();
+  return { action: 'recoverSeckillVisits', through: row.through, after };
+}
+
+export function createSeckillVisitRecoveryRoot(scheduledAt: number): SeckillVisitRecoveryMessage {
+  if (!Number.isSafeInteger(scheduledAt)) return invalidEvent();
+  return captureSeckillVisitRecoveryMessage({ action: 'recoverSeckillVisits', through: Math.floor(scheduledAt / 1000), after: null });
+}
+
+/** A delivery submits at most 50 opaque event references and one continuation.
+ * The page is read without changing pending rows. Ambiguous sends can repeat
+ * any part of the page; the event consumer owns idempotence. */
+export async function dispatchSeckillVisitRecoveryPage(container: Container, env: Env, value: unknown): Promise<void> {
+  if (!seckillVisitRecoveryEnabled(env)) return;
+  const message = captureSeckillVisitRecoveryMessage(value);
+  if (message.through > currentTime(systemClock)) return invalidEvent();
+  const page = await listPendingSeckillVisitPage(container, 50, message.after, message.through);
+  const messages: (SeckillVisitMessage | SeckillVisitRecoveryMessage)[] = [...page.messages];
+  if (page.next) messages.push({ ...message, after: page.next });
+  if (messages.length) await env.ORDER_QUEUE.sendBatch(messages.map(body => ({ body, contentType: 'json' })));
 }
