@@ -1,0 +1,1208 @@
+{
+  "version": 1,
+  "releaseCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+  "mergeCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+  "sources": [
+    {
+      "file": "view/admin-ts/src/api/order.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 7383,
+        "sha256": "b8fae7954346c5e9123149edb9be1293511c6f5ba0f9062608fea60c72cc73ff",
+        "gitBlobSha1": "30fb743a564a1a7ee38b2a24550e1aec5db3c361"
+      },
+      "predecessor": {
+        "bytes": 6017,
+        "sha256": "1922b81c8d082feb45a4dd6a08c93219a2f14cbcbf48e21f22550ae4e10f888b",
+        "gitBlobSha1": "cac3ab220282fcfa0b2fafbfa1d265e93178b163"
+      },
+      "inverseEdits": [
+        {
+          "start": 392,
+          "removeBytes": 178,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1438,
+          "removeBytes": 419,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2015,
+          "removeBytes": 769,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/layouts/DefaultLayout.vue",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 10140,
+        "sha256": "d50ff24a98f2b9ae02bd9372a1449f721acfb89cb8b973f67dbc2cb22af633bf",
+        "gitBlobSha1": "540f141497e0ff58101c25cd08469d8b6a1604fc"
+      },
+      "predecessor": {
+        "bytes": 9992,
+        "sha256": "e5e6bdfd540d6698ac8be1538e7b8b40732fb39e3dea2a5705235181be79d1ed",
+        "gitBlobSha1": "991045cb2e2bb9bef03d1a12e3f529a79473b000"
+      },
+      "inverseEdits": [
+        {
+          "start": 1819,
+          "removeBytes": 29,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3253,
+          "removeBytes": 58,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9533,
+          "removeBytes": 65,
+          "restoreUtf8": "gap:"
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/pages/goods/GoodsDetail.vue",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 24234,
+        "sha256": "5585c00fe704669da0431d9f2b02c32db69a1060242b4cca2a2bb68f34aa4b18",
+        "gitBlobSha1": "263c4ce4cfcbdfb1b3f086cc8702fb146596a9c3"
+      },
+      "predecessor": {
+        "bytes": 26448,
+        "sha256": "e1c31bf78bf9febbdbcca32e165232938fdd65d87df3561e20df35f247b552f9",
+        "gitBlobSha1": "f1c33ae3ab1fd2ee3ae44e48f4d1c0cbb5adf9aa"
+      },
+      "inverseEdits": [
+        {
+          "start": 7723,
+          "removeBytes": 194,
+          "restoreUtf8": "!-- 商品评价 -->\n      <div class=\"reply-section\">\n        <div class=\"reply-head\">\n          <h3 class=\"reply-title\">商品评价</h3>\n          <span v-if=\"replyStats.total > 0\" class=\"reply-count\">\n            ({{ replyStats.total }}) · {{ replyStats.avgScore }}分 · 好评率{{ replyStats.goodRate }}%\n          </span>\n        </div>\n        <div v-if=\"replies.length\" class=\"reply-list\">\n          <div v-for=\"r in replies\" :key=\"(r as any).id\" class=\"reply-item\">\n            <div class=\"reply-user\">\n              <span class=\"reply-avatar\">{{ ((r as any).nickname || \"用\")[0] }}</span>\n              <span class=\"reply-name\">{{ (r as any).nickname || \"用户\" }}</span>\n              <span class=\"reply-stars\">{{ starText((r as any).productScore) }}</span>\n            </div>\n            <div class=\"reply-comment\">{{ (r as any).comment }}</div>\n            <div v-if=\"(r as any).pics && (r as any).pics.length\" class=\"reply-pics\">\n              <el-image\n                v-for=\"(p, i) in (r as any).pics\"\n                :key=\"i\"\n                :src=\"p\"\n                class=\"reply-pic\"\n                fit=\"cover\"\n                :preview-src-list=\"(r as any).pics\"\n              />\n            </div>\n            <div class=\"reply-meta\">\n              <span>{{ (r as any).sku || \"默认规格\" }}</span>\n              <span>{{ formatTime((r as any).addTime) }}</span>\n            </div>\n          </div>\n        </div>\n        <el-empty v-else :image-size=\"60\" description=\"暂无评价, 快来抢沙发\" />\n      </div"
+        },
+        {
+          "start": 8048,
+          "removeBytes": 148,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8515,
+          "removeBytes": 0,
+          "restoreUtf8": ", apiReplyConfig, apiReplyList"
+        },
+        {
+          "start": 10466,
+          "removeBytes": 0,
+          "restoreUtf8": "const replies = ref<unknown[]>([]);\nconst replyStats = ref({ total: 0, avgScore: \"0.0\", goodRate: 100 });\n"
+        },
+        {
+          "start": 11634,
+          "removeBytes": 0,
+          "restoreUtf8": "function formatTime(ts: number): string {\n  if (!ts) return \"\";\n  const d = new Date(ts * 1000);\n  const p = (n: number) => String(n).padStart(2, \"0\");\n  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;\n}\n\nfunction starText(score: number): string {\n  const n = Math.min(5, Math.max(1, Number(score) || 5));\n  return \"★\".repeat(n);\n}\n\nasync function loadReplies(productId: number, current: () => boolean) {\n  try {\n    const stats = await apiReplyConfig(productId);\n    if (!current()) return;\n    replyStats.value = stats;\n  } catch {\n    // 静默\n  }\n  try {\n    if (!current()) return;\n    const rows = await apiReplyList(productId);\n    if (current()) replies.value = rows;\n  } catch {\n    if (current()) replies.value = [];\n  }\n}\n\n"
+        },
+        {
+          "start": 12166,
+          "removeBytes": 0,
+          "restoreUtf8": " replies.value = []; replyStats.value = { total: 0, avgScore: '0.0', goodRate: 100 };"
+        },
+        {
+          "start": 13471,
+          "removeBytes": 0,
+          "restoreUtf8": "    void loadReplies(id, current);\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/express-qs-ssr-boundary.test.cjs",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 15011,
+        "sha256": "a7973222176d7c2e924a20b777d51ab2e4ac35310b902bae7a6564386fd4a2e3",
+        "gitBlobSha1": "c58b1d0da79a379b005e5844b54a72326e7df96f"
+      },
+      "predecessor": {
+        "bytes": 14817,
+        "sha256": "8de937ffd297b59efdd478b84b7286083e525625ba9df1289a41cfa2fedbff62",
+        "gitBlobSha1": "e04887fc1e582bae5f8f965be79b5c58a47bf58a"
+      },
+      "inverseEdits": [
+        {
+          "start": 131,
+          "removeBytes": 14,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1960,
+          "removeBytes": 262,
+          "restoreUtf8": "assert.equal(parserQsPackage, resolve(__dirname, \"../node_modules/qs/package.json\""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/native-wechat-payment-runtime.test.cjs",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 35706,
+        "sha256": "0ce829dc713e309a42559a2584c84faa604d7fe80bd67dc6645e20fd8b79eb66",
+        "gitBlobSha1": "15d226c1be025074c659cd66aee39b06276877c5"
+      },
+      "predecessor": {
+        "bytes": 35633,
+        "sha256": "74ca1fdbc14dccd531edf3b9f262351a62b1490f16135e3814b899e3d3ccb5a3",
+        "gitBlobSha1": "b49df94eef12c20145c3610afce9611a02293aa5"
+      },
+      "inverseEdits": [
+        {
+          "start": 11526,
+          "removeBytes": 73,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/order-detail-lifecycle.test.cjs",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 19868,
+        "sha256": "64bd13bea0c0f0b53d50bd0c2e8978245c0c04cf5de3c96da9630560c52f1e44",
+        "gitBlobSha1": "55b4351aa4d2dbd616c72d3ddc2605a834fdf045"
+      },
+      "predecessor": {
+        "bytes": 18076,
+        "sha256": "be585b837ca77040ca222b167a3af8ecfa8e16097d2878e254febd6a2fdcf238",
+        "gitBlobSha1": "192d4129ab62e9f85e1f482133c012a8b28c087b"
+      },
+      "inverseEdits": [
+        {
+          "start": 323,
+          "removeBytes": 73,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 18149,
+          "removeBytes": 1719,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/uni-store-runtime.cjs",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 7368,
+        "sha256": "187720276773096128f4ad572050e2d94e4bbcc10f34d4613fdda17670b196ac",
+        "gitBlobSha1": "372a7c3305b911f702e6195d5125e4337da626bc"
+      },
+      "predecessor": {
+        "bytes": 6502,
+        "sha256": "c2e24263fc7029ed4b5761dd2a9f9287d93f3aebd2bf7ce663af853a4f865d71",
+        "gitBlobSha1": "fdbb9a7f16eaa519098f0966a86dc6107487939c"
+      },
+      "inverseEdits": [
+        {
+          "start": 3994,
+          "removeBytes": 177,
+          "restoreUtf8": "stack = [true], names = new Set([platform, ...(platform === 'MP-WEIXIN' ? ['MP'] : [])]);\n      source = source"
+        },
+        {
+          "start": 4658,
+          "removeBytes": 892,
+          "restoreUtf8": "}).join('\\n');\n      assert.equal(stack.length, 1, `unbalanced platform directives: ${file}`"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/api/order.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 14816,
+        "sha256": "1ca14dab7668d8e73ceb186210c8043c6e414da2203b28bbf6dd74d453fb003f",
+        "gitBlobSha1": "2b05e396331d42c952a634ab0815b0b8c02e6d81"
+      },
+      "predecessor": {
+        "bytes": 14134,
+        "sha256": "6b800badb8cbb9fb4e74256fc2af77a6f6f3bda46a25e0140454290c75da20e1",
+        "gitBlobSha1": "6fad1337a5ce864348f15394efdbadf65c59760c"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 152,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 541,
+          "removeBytes": 19,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4201,
+          "removeBytes": 50,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8917,
+          "removeBytes": 6,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9017,
+          "removeBytes": 170,
+          "restoreUtf8": "return toSnake(data) as Order"
+        },
+        {
+          "start": 11640,
+          "removeBytes": 312,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12694,
+          "removeBytes": 7,
+          "restoreUtf8": "false"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/order/detail.vue",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 38097,
+        "sha256": "559ca3b0aa8b30931f593fe7411e73de6eca0efbec1007738c74cb948784a578",
+        "gitBlobSha1": "9d23166ae640c2dcfd274104e78bbf6cb5585242"
+      },
+      "predecessor": {
+        "bytes": 36747,
+        "sha256": "96aa6db012705edd3e6effcd63626b4aeb385b44468e32577b17497faa4315a5",
+        "gitBlobSha1": "42f0b53f48b531e45863d39c6b93bc31da3c2686"
+      },
+      "inverseEdits": [
+        {
+          "start": 312,
+          "removeBytes": 90,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8790,
+          "removeBytes": 194,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9144,
+          "removeBytes": 7,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9309,
+          "removeBytes": 167,
+          "restoreUtf8": "order.status === 2\" class=\"express-link\" @tap=\"goReply\">\n      <text>✍️ 评价订单"
+        },
+        {
+          "start": 10990,
+          "removeBytes": 78,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11580,
+          "removeBytes": 6,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12464,
+          "removeBytes": 6,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13705,
+          "removeBytes": 68,
+          "restoreUtf8": "order.value?.product_type === 3"
+        },
+        {
+          "start": 14674,
+          "removeBytes": 6,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16562,
+          "removeBytes": 66,
+          "restoreUtf8": "order.value.product_type === 3"
+        },
+        {
+          "start": 17897,
+          "removeBytes": 66,
+          "restoreUtf8": "order.value.product_type === 3"
+        },
+        {
+          "start": 26164,
+          "removeBytes": 882,
+          "restoreUtf8": "Express() {\n  if (!order.value || !canOperate.value || !currentView().current()) return;\n  uni.navigateTo({ url: `/pages/order/express?orderId=${order.value.order_id}`"
+        },
+        {
+          "start": 27119,
+          "removeBytes": 167,
+          "restoreUtf8": "currentView().current()) return;\n  uni.navigateTo({ url: `/pages/order/reply?orderId=${order.value.order_id"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/scripts/product-detail-design-coverage.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 66065,
+        "sha256": "87008ccd524117c9482998eae17d3a29fd851df142129ddad2ad106b86d81877",
+        "gitBlobSha1": "53457769efb9901031153e7bd9455c3c00a9c6ea"
+      },
+      "predecessor": {
+        "bytes": 50672,
+        "sha256": "d956d211b3d2010d3b4ca05efa45397b6b6642af1b46934973a0bfba977db85f",
+        "gitBlobSha1": "5ce455de13542cc6c7f8de1829523fca80182a04"
+      },
+      "inverseEdits": [
+        {
+          "start": 4609,
+          "removeBytes": 681,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6184,
+          "removeBytes": 78,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 39554,
+          "removeBytes": 3717,
+          "restoreUtf8": "'boundedProductShareFetch(this.fetcher)', \"fetchUnlimitedCode(token,scene,'pages/goods/detail'\", 'bytesToBase64(code.bytes)"
+        },
+        {
+          "start": 45778,
+          "removeBytes": 4774,
+          "restoreUtf8": "ordered('receiveCoupon','await apiCouponReceive(id)','receivedCoupons.value.push(id)')\n    && ordinary.in('receiveCoupon','const current=currentView()', 'if(current())"
+        },
+        {
+          "start": 50666,
+          "removeBytes": 6508,
+          "restoreUtf8": "activityApi').call('apiCouponReceive','http.post',\"'/coupon/receive'\",'{id}"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/OrderController.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 37280,
+        "sha256": "ec6931e490217a5862720245414f8192c6c77648474df306f8ef5ba0d0eb647a",
+        "gitBlobSha1": "f638d32b51fdb22a20742de5eadf7fa80d6f93a3"
+      },
+      "predecessor": {
+        "bytes": 35223,
+        "sha256": "f25a8ef30e1d01067961c4ac15b68293db72a20fca50be1f6c8ccb358af89a58",
+        "gitBlobSha1": "d55127c038620325cb42eed8050605ccaeed17e7"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 78,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 708,
+          "removeBytes": 79,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1111,
+          "removeBytes": 85,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1436,
+          "removeBytes": 168,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9181,
+          "removeBytes": 127,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9455,
+          "removeBytes": 107,
+          "restoreUtf8": "jsonOk(c, await svc.list(uid));\n    if (scope === \"cart\" && rawIds === undefined) return jsonOk(c, "
+        },
+        {
+          "start": 9782,
+          "removeBytes": 14,
+          "restoreUtf8": "jsonOk(c, "
+        },
+        {
+          "start": 11726,
+          "removeBytes": 173,
+          "restoreUtf8": "return jsonOk(c, await new StoreCartService(c.get(\"container\"), c.env).listLegacyV2(uid"
+        },
+        {
+          "start": 14992,
+          "removeBytes": 102,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 17110,
+          "removeBytes": 42,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 18071,
+          "removeBytes": 97,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 21355,
+          "removeBytes": 44,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 22851,
+          "removeBytes": 44,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 24059,
+          "removeBytes": 91,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 33089,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 36192,
+          "removeBytes": 949,
+          "restoreUtf8": "result = await svc.query(uid, orderId, type"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/ReplyController.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 6942,
+        "sha256": "80351aac3a1ed0c72b21f56d3a76c3828e1bc0eb287d7e100a0386c8d53841c7",
+        "gitBlobSha1": "f898b9d48a10457b4d9b804ddceb097d6c697319"
+      },
+      "predecessor": {
+        "bytes": 6260,
+        "sha256": "705c1de9d7796e7a5c87c9feea52c5e328fac64f04bc782c3dbe164731199069",
+        "gitBlobSha1": "bd1e66689576c6b475c873e1476af45128ea5044"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 146,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3962,
+          "removeBytes": 43,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4070,
+          "removeBytes": 184,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4688,
+          "removeBytes": 64,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4764,
+          "removeBytes": 268,
+          "restoreUtf8": "return jsonOk(c, result"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/UserActivityController.ts",
+      "inputCommit": "7f7832674bb6d6dd40399d92e473fbdead4a19f7",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 23478,
+        "sha256": "8c1910fe7e3826bacd7aa222db3f145f7a9fefcba69e60d2221be90b66a563af",
+        "gitBlobSha1": "08bbc4d15ce5253dd0a902e32fcd1587f193b083"
+      },
+      "predecessor": {
+        "bytes": 23320,
+        "sha256": "d78c20018c3870d37eb2112174f23a35b14ee0b51c31a09dbef6a12572924596",
+        "gitBlobSha1": "54700d2948a4f5b2ae4c3250cba4023392150e62"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 72,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13487,
+          "removeBytes": 86,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/UserMessageController.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 8341,
+        "sha256": "7246464e07a0d25701a3777f77230ebc5e1d2cca2aa9af379d8dc01f65ea228f",
+        "gitBlobSha1": "35fc2230ed6512804e56a797652c05f9da595345"
+      },
+      "predecessor": {
+        "bytes": 8258,
+        "sha256": "47afb1f2511c83c8781228125a8b45411a75da96f33dc38bb79c77575dd6c4ac",
+        "gitBlobSha1": "1da84b6592a63feb316a6f6eaa5d5925fcb82bd9"
+      },
+      "inverseEdits": [
+        {
+          "start": 4163,
+          "removeBytes": 40,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4425,
+          "removeBytes": 43,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 8429,
+        "sha256": "42c54e6c1f0ae1bdfa975a49e8a705cff120090e7762994cf30b676d1d6782e9",
+        "gitBlobSha1": "933d8b27089316b43bbf347d7596893dca31a2b3"
+      },
+      "predecessor": {
+        "bytes": 7838,
+        "sha256": "45a5c2004a9b2d4dcff109819b38446bdf25f35c1a488852ce4534be35e18a04",
+        "gitBlobSha1": "8ce12d2a692578cda93969ee9e3a37ae3a4263ed"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 109,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 587,
+          "removeBytes": 67,
+          "restoreUtf8": "ReplyController from \"@/controllers/api/v1/Reply"
+        },
+        {
+          "start": 6258,
+          "removeBytes": 1397,
+          "restoreUtf8": "authMiddleware({ force: true }), UserFinanceController.invoiceListV2);\nv2Routes.get(\"/invoice/detail/:id\", authMiddleware({ force: true }), UserFinanceController.invoiceDetail);\nv2Routes.post(\"/invoice/save\", authMiddleware({ force: true }), UserFinanceController.invoiceSaveV2);\nv2Routes.post(\"/invoice/set_default/:id\", authMiddleware({ force: true }), UserFinanceController.invoiceSetDefault);\nv2Routes.get(\"/invoice/get_default/:type\", authMiddleware({ force: true }), UserFinanceController.invoiceGetDefaultV2);\nv2Routes.get(\"/invoice/del/:id\", authMiddleware({ force: true }), UserFinanceController.invoiceDel);\nv2Routes.post(\"/order/make_up_invoice\", authMiddleware({ force: true }), OrderController.orderMakeUpInvoice);\nv2Routes.get(\"/order/invoice_list\", authMiddleware({ force: true }), OrderController.orderInvoiceList);\nv2Routes.get(\"/order/invoice_detail/:uni\", authMiddleware({ force: true }), OrderController.orderInvoiceDetail"
+        },
+        {
+          "start": 7934,
+          "removeBytes": 29,
+          "restoreUtf8": "ReplyController.reply"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/order/LegacyOrderCompatibilityService.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 40152,
+        "sha256": "853ac1754dc67f1083c574c2e79dbfa977ec9ec17f9a1d9dddd8fcec644cdcde",
+        "gitBlobSha1": "6985ee2b67f593ba66565adde9d1c984fc5a101f"
+      },
+      "predecessor": {
+        "bytes": 39655,
+        "sha256": "c590cb4d8de691e56764646c068c55905297fa751c640f517b21cc1ac4abbc36",
+        "gitBlobSha1": "64cab8a62af4f4547ed7faf04f089fa7b09f5b15"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 63,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1542,
+          "removeBytes": 64,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8124,
+          "removeBytes": 29,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 22583,
+          "removeBytes": 166,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 26399,
+          "removeBytes": 24,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 27879,
+          "removeBytes": 86,
+          "restoreUtf8": "[...rows, ...giftRows]"
+        },
+        {
+          "start": 28521,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/order/StoreCartService.ts",
+      "inputCommit": "db93bc3f33a8864db88f48d39bcc6ef5e438394f",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 83036,
+        "sha256": "f6e1c9ee21e8e882deab94045b5187ef1fa9395c2946dcb3697f0853ad4b8df8",
+        "gitBlobSha1": "dae78f80b2b06facd8b7ccf9d587dfd1f2f537bd"
+      },
+      "predecessor": {
+        "bytes": 80198,
+        "sha256": "e16a7494539c3f235adb677758278a13c7cc7329d097e9c8973a82f7dc60d211",
+        "gitBlobSha1": "992a8b1f4ee56eb0c72871f22999cc4bad7110bf"
+      },
+      "inverseEdits": [
+        {
+          "start": 1394,
+          "removeBytes": 97,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3804,
+          "removeBytes": 293,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 10184,
+          "removeBytes": 411,
+          "restoreUtf8": " && (params.isNew ?? 0) === 0) {"
+        },
+        {
+          "start": 10654,
+          "removeBytes": 532,
+          "restoreUtf8": "await lockProductCartScope(tx, { uid: params.uid, productId: params.productId, type: 0 });\n        return new StoreCartService(createContainerFromDb(tx), this.env).addResolved(params)"
+        },
+        {
+          "start": 12764,
+          "removeBytes": 77,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19787,
+          "removeBytes": 101,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 20101,
+          "removeBytes": 137,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 28351,
+          "removeBytes": 62,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 28981,
+          "removeBytes": 291,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 46723,
+          "removeBytes": 62,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 47145,
+          "removeBytes": 354,
+          "restoreUtf8": "productValid ="
+        },
+        {
+          "start": 63297,
+          "removeBytes": 65,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 64865,
+          "removeBytes": 63,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 65455,
+          "removeBytes": 61,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 67906,
+          "removeBytes": 65,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 68503,
+          "removeBytes": 63,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 69069,
+          "removeBytes": 61,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 70564,
+          "removeBytes": 58,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 71207,
+          "removeBytes": 54,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 73274,
+          "removeBytes": 82,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 73979,
+          "removeBytes": 78,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/product/ReplyService.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 37949,
+        "sha256": "82d09565958c5c7c3c07b9cac8702292c80207c604255097fdd95f30d4a01709",
+        "gitBlobSha1": "cd600130d14a8c953aa93d18dde2a67ff2ed8e6d"
+      },
+      "predecessor": {
+        "bytes": 36747,
+        "sha256": "dd3a2454ee833f583d7580bfa423388cbf0fb90a5b88a3b8ae9c9ebc59c183db",
+        "gitBlobSha1": "7757929e16f491086b0b93d94dd96b85ace9b2b2"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 109,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 948,
+          "removeBytes": 48,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1673,
+          "removeBytes": 265,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1974,
+          "removeBytes": 20,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2193,
+          "removeBytes": 17,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4050,
+          "removeBytes": 70,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 28683,
+          "removeBytes": 146,
+          "restoreUtf8": "): Promise<{ id: number; oid: number; completed: boolean; to_lottery: boolean"
+        },
+        {
+          "start": 30115,
+          "removeBytes": 47,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30384,
+          "removeBytes": 119,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30553,
+          "removeBytes": 130,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30766,
+          "removeBytes": 112,
+          "restoreUtf8": "replyValues(order, cart, user, input, now)"
+        },
+        {
+          "start": 31553,
+          "removeBytes": 331,
+          "restoreUtf8": "return { id: inserted[0].id, oid: order.id, completed, to_lottery: entitlement.activityId > 0"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/product/StoreProductService.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 33573,
+        "sha256": "7dc64077b57923f77e13fd654dbf2147b8387efb89417204424f20115b143fec",
+        "gitBlobSha1": "06216600341cd28fcdf9b626962a10d0261119d1"
+      },
+      "predecessor": {
+        "bytes": 31749,
+        "sha256": "b9f6d2d0e23c18e7eb1539e4dd8b7c1748e2cc7ea050cc3732aea61059e4c83d",
+        "gitBlobSha1": "a962f04e631918fc23858d1462963cdecbe5210a"
+      },
+      "inverseEdits": [
+        {
+          "start": 2440,
+          "removeBytes": 325,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6715,
+          "removeBytes": 793,
+          "restoreUtf8": "private async getGoodsListInSnapshot(params: GoodsListParams, _uid: number): Promise<{ list: Record<string, unknown>[]; count: number }> {\n   "
+        },
+        {
+          "start": 7960,
+          "removeBytes": 800,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9472,
+          "removeBytes": 35,
+          "restoreUtf8": ".store_name"
+        },
+        {
+          "start": 9579,
+          "removeBytes": 8,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9805,
+          "removeBytes": 8,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11015,
+          "removeBytes": 8,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/user/UserFinanceService.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 30148,
+        "sha256": "b0c589e166f337faf61971b4e72f52e0956a17e6e45fa7248bb1a6c302afa30f",
+        "gitBlobSha1": "5c38c175fdf689e3616d6415ed493c78c1311be1"
+      },
+      "predecessor": {
+        "bytes": 29194,
+        "sha256": "5f656a05d33016c3d4da2dee0acf1bd0b060d29040b8609d41fe7d0fc29b8862",
+        "gitBlobSha1": "a7441a1a453836c10781238791cb6ad639cf0399"
+      },
+      "inverseEdits": [
+        {
+          "start": 547,
+          "removeBytes": 10,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1388,
+          "removeBytes": 298,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 23315,
+          "removeBytes": 41,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 25186,
+          "removeBytes": 35,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 26490,
+          "removeBytes": 37,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 26622,
+          "removeBytes": 36,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 27453,
+          "removeBytes": 37,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 27650,
+          "removeBytes": 353,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 28294,
+          "removeBytes": 37,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 28491,
+          "removeBytes": 35,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29017,
+          "removeBytes": 35,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-product-detail-design-coverage.test.ts",
+      "inputCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 54482,
+        "sha256": "01f4856cad0f2b23fec34f3da7395f1848dbaa514b5794d465683be5e74443ed",
+        "gitBlobSha1": "73f70d136a93a593e7357a3b8d253cf6c23361fe"
+      },
+      "predecessor": {
+        "bytes": 37262,
+        "sha256": "f4b9d2012e11ac2708216e7ab6a37cb9b58abf378f2b50079c6aa3a0d620aae1",
+        "gitBlobSha1": "031d866879a97b77c676268d8f86821d31a46dc5"
+      },
+      "inverseEdits": [
+        {
+          "start": 15812,
+          "removeBytes": 64,
+          "restoreUtf8": "ordinary', 'await apiCouponReceive(id)', 'await Promise.resolve("
+        },
+        {
+          "start": 16192,
+          "removeBytes": 12925,
+          "restoreUtf8": "activityApi', '\"/coupon/receive\", { id }', '\"/coupon/mock\", { id }"
+        },
+        {
+          "start": 39842,
+          "removeBytes": 4599,
+          "restoreUtf8": "scene,'pages/goods/detail'\", \"fetchUnlimitedCode(token,scene,'pages/goods_details/index'\", 'sharePosterReferral'],\n  ['mini provider real referrer', 'miniQrcode', 'const scene=`id=${productId}&spid=${uid}`', 'const scene=`id=${productId}`"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/assisted-purchase-runtime-cases.ts",
+      "inputCommit": "519260a51eb3a7aeeb23308a8477db58a59252d8",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 102214,
+        "sha256": "12d2b537c6c68002e3f49ddaee4011570e4ba7afb51030edb5a8fba4f7a9960f",
+        "gitBlobSha1": "c4a5d4dc35d044849578dfc41894719a7555d4f6"
+      },
+      "predecessor": {
+        "bytes": 100227,
+        "sha256": "2587ff1f27710ce1525c052b6d60002d1d8b7725c8424a7f7b095556748ab14e",
+        "gitBlobSha1": "927e79e7726b6d265683dcd7675f862ab05fbe4f"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 175,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 321,
+          "removeBytes": 21,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4783,
+          "removeBytes": 43,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5091,
+          "removeBytes": 47,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5888,
+          "removeBytes": 157,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6492,
+          "removeBytes": 476,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16966,
+          "removeBytes": 15,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 17667,
+          "removeBytes": 353,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 18441,
+          "removeBytes": 295,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 61072,
+          "removeBytes": 5,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 61874,
+          "removeBytes": 78,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 62890,
+          "removeBytes": 27,
+          "restoreUtf8": "1"
+        },
+        {
+          "start": 63536,
+          "removeBytes": 24,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 63738,
+          "removeBytes": 5,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 63921,
+          "removeBytes": 4,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 64008,
+          "removeBytes": 99,
+          "restoreUtf8": ").toBe(400"
+        },
+        {
+          "start": 64325,
+          "removeBytes": 27,
+          "restoreUtf8": "1"
+        },
+        {
+          "start": 64584,
+          "removeBytes": 5,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 65507,
+          "removeBytes": 177,
+          "restoreUtf8": "扫码支付已发起');\n      await expect(new AdminMobileOrderOperationService(createContainerFromDb(admin.db)).changePrice(1"
+        },
+        {
+          "start": 67000,
+          "removeBytes": 5,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 68302,
+          "removeBytes": 27,
+          "restoreUtf8": "1"
+        },
+        {
+          "start": 69912,
+          "removeBytes": 5,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 71881,
+          "removeBytes": 27,
+          "restoreUtf8": "1"
+        },
+        {
+          "start": 72141,
+          "removeBytes": 5,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 73343,
+          "removeBytes": 27,
+          "restoreUtf8": "1"
+        }
+      ]
+    }
+  ],
+  "readerWiring": {
+    "file": "workers-ts/test/migration-merge-source-binding.test.ts",
+    "inputCommit": null,
+    "predecessorCommit": "a4d4a7c9a503d0bfc18036a5c084e6306c5aedd6",
+    "current": {
+      "bytes": 1684,
+      "sha256": "5bbf352e0b19d8489ed9f1dd407ba64423ad2e4f522fed15874b165e2110071d",
+      "gitBlobSha1": "4a1c93a1bdb4a774ee5c36e37eae2691b40245a4"
+    },
+    "predecessor": {
+      "bytes": 1321,
+      "sha256": "c9b0be06176f163adc802dcfea0b735f61e0d818b460e773fa6b06e0de0b9c25",
+      "gitBlobSha1": "29a390afa7be8116f25cb665aad6839eb733e5b4"
+    },
+    "inverseEdits": [
+      {
+        "start": 98,
+        "removeBytes": 79,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 1105,
+        "removeBytes": 332,
+        "restoreUtf8": "current=readFileSync(resolve(root,file),'utf8');"
+      }
+    ]
+  }
+}
