@@ -578,7 +578,7 @@ export class WechatCallbackService {
         await this.finish(claim, type, {}, "SUPERSEDED");
         return "completed";
       }
-      const prepared = await this.prepareProjection(claim.event, type);
+      const prepared = await this.prepareProjection(claim.event, type, claim.leaseToken);
       await this.finish(claim, type, prepared);
       if (prepared.payment && !prepared.payment.terminalConflict) {
         try {
@@ -674,14 +674,15 @@ export class WechatCallbackService {
       right.lastEventTime - left.lastEventTime || right.lastSequenceRank - left.lastSequenceRank || right.lastEventId - left.lastEventId)[0];
   }
 
-  private async prepareProjection(event: WechatCallbackEvent, type: ProjectionType): Promise<PreparedProjection> {
+  private async prepareProjection(event: WechatCallbackEvent, type: ProjectionType, leaseToken: string): Promise<PreparedProjection> {
     const payload = event.payload;
     const openid = String(payload.fromUser ?? event.fromUser);
     if (type === "follow" && event.eventType === "subscribe") {
       const createUser = await new SystemConfigService(this.container, this.env).get("create_wechat_user");
       if (["1", "true", "yes", "on"].includes(createUser.trim().toLowerCase())) {
         const prepared = await new WechatAuthService(this.container, this.env)
-          .reconcileOfficialSubscriber(openid);
+          .reconcileOfficialSubscriber(openid, dedicatedScan(event) && this.env.SECKILL_QR_CALLBACK_SITE_ORIGIN
+            ? { eventId: event.id, replayKey: event.replayKey, leaseToken, appId: event.appId } : undefined);
         await this.bindScanReferral(event, prepared.uid);
         return prepared;
       }

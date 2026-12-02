@@ -6,6 +6,7 @@ import { wechatCallbackEvent, wechatCallbackOutbox, wechatCallbackWatermark, wec
 import { callbackServeOfficial } from '../src/controllers/api/v1/WechatController';
 import { SystemConfigService } from '../src/services/system/SystemConfigService';
 import { decryptWechatCallback, encryptWechatReply, wechatEncryptedXmlValue, wechatXmlText, wechatCallbackSha } from '../src/services/wechat/WechatCallbackCrypto';
+import { WechatAuthService } from '../src/services/wechat/WechatAuthService';
 import { WechatCallbackService } from '../src/services/wechat/WechatCallbackService';
 import * as config from '../src/services/wechat/OfficialAccountRuntimeConfig';
 import * as projection from '../src/services/wechat/SeckillQrCallbackNews';
@@ -193,6 +194,23 @@ describe('public encrypted seckill scan callback and authenticated outbox', () =
     expect(f.state.watermark).toBe('scan');
     expect(f.state.event?.status).toBe('APPLIED');
     expect(delivery.processSeckillQrScanDelivery).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes only the claimed encrypted subscribe receipt to subscriber registration', async () => {
+    const f = fixture('subscribe');
+    await f.post();
+    vi.spyOn(SystemConfigService.prototype, 'get').mockResolvedValue('1');
+    const auth = vi.spyOn(WechatAuthService.prototype, 'reconcileOfficialSubscriber').mockImplementation(async (subject, receipt) => {
+      expect(subject).toBe('scanner');
+      expect(receipt).toEqual({ eventId: f.address().eventId, replayKey: f.address().replayKey,
+        leaseToken: f.state.outbox!.leaseToken, appId });
+      expect(receipt?.leaseToken).toMatch(/^[a-f0-9-]{36}$/);
+      return { uid: 63, profile: { openid: subject, unionid: '', nickname: '', avatar: '', sex: 0,
+        language: '', city: '', province: '', country: '', subscribe: 1, subscribeTime: time } };
+    });
+    await expect(f.service.processMessage(f.address())).resolves.toBe('completed');
+    await expect(f.service.processMessage(f.address())).resolves.toBe('already-completed');
+    expect(auth).toHaveBeenCalledTimes(1);
   });
 
   it('only delivers after primary projection, recovers after completed/dead, and checks the replay address', async () => {

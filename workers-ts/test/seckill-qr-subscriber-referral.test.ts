@@ -1,0 +1,126 @@
+import { PgDialect } from 'drizzle-orm/pg-core';
+import type { SQL } from 'drizzle-orm';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Env } from '../src/env';
+import type { Container, DbClient } from '../src/lib/di';
+import { user, wechatUser } from '../src/models/schema';
+import { WechatAuthService } from '../src/services/wechat/WechatAuthService';
+import { applyNewSeckillSubscriberReferral } from '../src/services/wechat/SeckillQrSubscriberReferral';
+import { readOfficialAccountCredentials, readOfficialAccountCredentialsInTx } from '../src/services/wechat/OfficialAccountRuntimeConfig';
+import { applyRegistrationGifts, StoreNewcomerService } from '../src/services/activity/StoreNewcomerService';
+import { readRegistrationLevelStatus } from '../src/services/user/RegistrationLevelActivation';
+
+vi.mock('../src/services/wechat/OfficialAccountRuntimeConfig', async original => ({
+  ...await original<typeof import('../src/services/wechat/OfficialAccountRuntimeConfig')>(),
+  readOfficialAccountCredentials: vi.fn(), readOfficialAccountCredentialsInTx: vi.fn(),
+}));
+vi.mock('../src/services/activity/StoreNewcomerService', async original => ({
+  ...await original<typeof import('../src/services/activity/StoreNewcomerService')>(), applyRegistrationGifts: vi.fn(),
+}));
+vi.mock('../src/services/user/RegistrationLevelActivation', () => ({ readRegistrationLevelStatus: vi.fn() }));
+
+const site = 'https://store.invalid';
+const env = { SECKILL_QR_CALLBACK_SITE_ORIGIN: site, PUBLIC_H5_ORIGIN: site } as Env;
+const credentials = { appId: 'official', secret: 'fixture', stamp: 'same' };
+const receipt = { eventId: 3, replayKey: crypto.randomUUID(), leaseToken: crypto.randomUUID(), appId: credentials.appId };
+const openid = 'fixture-scanner';
+const now = Math.floor(Date.now() / 1000);
+const dialect = new PgDialect();
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+  vi.mocked(readOfficialAccountCredentials).mockReset().mockResolvedValue(credentials);
+  vi.mocked(readOfficialAccountCredentialsInTx).mockReset().mockResolvedValue(credentials);
+  vi.mocked(readRegistrationLevelStatus).mockResolvedValue(0);
+  vi.mocked(applyRegistrationGifts).mockReset();
+});
+
+function database() {
+  const state = { scene: 'qrscene_9', admitted: true, eligible: true, consistent: true, exact: false };
+  const inserted: unknown[] = [];
+  const execute = vi.fn(async (query: SQL) => {
+    const statement = dialect.sqlToQuery(query);
+    if (statement.sql.includes('pg_advisory_xact_lock')) return [];
+    if (statement.sql.includes(' AS scene ')) return state.admitted ? [{ scene: state.scene }] : [];
+    if (statement.sql.includes('WITH promoter')) return [{ eligible: state.eligible, bound: state.eligible,
+      counted: state.eligible && state.consistent, recorded: state.eligible, linked: state.eligible }];
+    throw new Error('unexpected statement');
+  });
+  const tx = { execute,
+    select: () => ({ from: (table: unknown) => ({ where: () => {
+      const rows = state.exact ? (table === wechatUser ? [{ id: 77, uid: 11, userType: 'wechat', isDel: 0 }]
+        : [{ uid: 11, phone: '', account: 'existing' }]) : [];
+      return { limit: async () => rows, for: () => ({ limit: async () => rows }) };
+    } }) }),
+    insert: (table: unknown) => ({ values: () => ({ returning: async () => {
+      inserted.push(table);
+      return table === user ? [{ uid: 11 }] : [{ id: 77 }];
+    } }) }),
+  };
+  const transaction = vi.fn(async (run: (db: typeof tx) => Promise<unknown>) => run(tx));
+  return { state, inserted, execute, tx: tx as unknown as DbClient, container: { db: { transaction } } as unknown as Container };
+}
+
+describe('official subscribe referrals for genuinely new accounts', () => {
+  it.each(['new', 'existing preview', 'existing locked'] as const)('runs registration through the %s path', async path => {
+    const fixture = database();
+    const service = new WechatAuthService(fixture.container, env);
+    const internal = service as unknown as {
+      officialUserInfo(subject: string, auth: typeof credentials): Promise<{openid: string; subscribe: number}>;
+      findExistingIdentityUser(): Promise<{uid: number} | null>;
+    };
+    const provider = vi.spyOn(internal, 'officialUserInfo').mockResolvedValue({ openid, subscribe: 1 });
+    vi.spyOn(internal, 'findExistingIdentityUser').mockResolvedValue(path === 'existing preview' ? { uid: 11 } : null);
+    const registration = vi.spyOn(StoreNewcomerService.prototype, 'registrationState');
+    registration.mockResolvedValue({ flags: { isFirstOrder: -1, isNewcomer: -1 },
+      gifts: { enabled: false, integral: 0, moneyUnits: 0, couponIds: [] } });
+    fixture.state.exact = path === 'existing locked';
+    expect((await service.reconcileOfficialSubscriber(openid, receipt)).uid).toBe(11);
+    expect(provider).toHaveBeenCalledWith(openid, credentials);
+    expect(fixture.inserted).toEqual(path === 'new' ? [user, wechatUser] : []);
+    expect(readOfficialAccountCredentialsInTx).toHaveBeenCalledTimes(path === 'new' ? 1 : 0);
+    expect(applyRegistrationGifts).toHaveBeenCalledTimes(path === 'new' ? 1 : 0);
+    const queries = fixture.execute.mock.calls.map(([sql]) => dialect.sqlToQuery(sql));
+    expect(queries.filter(q => q.sql.includes('WITH promoter'))).toHaveLength(path === 'new' ? 1 : 0);
+    if (path === 'new') {
+      const evidence = queries.find(q => q.sql.includes(' AS scene '))!;
+      expect(evidence.params).toEqual([receipt.eventId, receipt.replayKey, credentials.appId, openid, receipt.leaseToken]);
+      expect(evidence.sql).toContain('FOR SHARE OF o,e');
+      expect(queries.at(-1)!.params[0]).toBe(9);
+    }
+  });
+
+  it.each(['other app', 'other subject', 'unsubscribed'] as const)('rejects provider identity mismatches for %s', async kind => {
+    const fixture = database();
+    const service = new WechatAuthService(fixture.container, env);
+    const provider = vi.spyOn(service as unknown as {
+      officialUserInfo(): Promise<{openid: string; subscribe: number}>
+    }, 'officialUserInfo').mockResolvedValue({ openid: kind === 'other subject' ? 'other' : openid, subscribe: kind === 'unsubscribed' ? 0 : 1 });
+    if (kind === 'other app') vi.mocked(readOfficialAccountCredentials).mockResolvedValue({ ...credentials, appId: 'different' });
+    await expect(service.reconcileOfficialSubscriber(openid, receipt)).rejects.toThrow();
+    expect(provider).toHaveBeenCalledTimes(kind === 'other app' ? 0 : 1);
+    expect(fixture.execute).not.toHaveBeenCalled();
+  });
+
+  it.each(['disabled', 'changed site', 'rotated', 'missing receipt', 'malformed scene', 'partial write'])('rejects incomplete admission or mutation for %s', async kind => {
+    const f = database(), local = { ...env };
+    if (kind === 'disabled') delete local.SECKILL_QR_CALLBACK_SITE_ORIGIN;
+    if (kind === 'changed site') local.PUBLIC_H5_ORIGIN = 'https://other.invalid';
+    if (kind === 'rotated') vi.mocked(readOfficialAccountCredentialsInTx).mockResolvedValue({ ...credentials, stamp: 'changed' });
+    if (kind === 'missing receipt') f.state.admitted = false;
+    if (kind === 'malformed scene') f.state.scene = 'qrscene_009';
+    if (kind === 'partial write') f.state.consistent = false;
+    await expect(applyNewSeckillSubscriberReferral(f.tx,local,receipt,credentials,openid,11,now)).rejects.toThrow('evidence_unavailable');
+    const writes = f.execute.mock.calls.filter(([query]) => dialect.sqlToQuery(query).sql.includes('WITH promoter'));
+    expect(writes).toHaveLength(kind === 'partial write' ? 1 : 0);
+  });
+
+  it.each(['anonymous','self','absent promoter'])('continues a valid registration for %s', async kind => {
+    const f = database();
+    if (kind === 'anonymous') f.state.scene = 'qrscene_0';
+    if (kind === 'self') f.state.scene = 'qrscene_11';
+    if (kind === 'absent promoter') f.state.eligible = false;
+    await expect(applyNewSeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now)).resolves.toBeUndefined();
+    expect(f.execute).toHaveBeenCalledTimes(kind === 'absent promoter' ? 2 : 1);
+  });
+});

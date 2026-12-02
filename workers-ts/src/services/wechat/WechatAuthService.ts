@@ -32,6 +32,7 @@ import { SystemConfigService } from "@/services/system/SystemConfigService";
 import { V2UserCompatibilityService } from "@/services/user/V2UserCompatibilityService";
 import { emitOperationalEvent, operationalErrorCode } from "@/utils/observability";
 import { readOfficialAccountCredentials, officialCredentialCacheKey, type OfficialAccountCredentials } from "./OfficialAccountRuntimeConfig";
+import { applyNewSeckillSubscriberReferral, type SeckillSubscribeReceipt } from './SeckillQrSubscriberReferral';
 import { normalizeConfigScalar } from "@/utils/config";
 import { readRoutineCredentials, withRoutineCredentials } from './RoutineRuntimeConfig';
 import { getRoutineAccessToken } from './RoutineAccessTokenService';
@@ -1043,13 +1044,16 @@ export class WechatAuthService {
    * local account. Provider I/O completes before reconcileVerifiedIdentity opens
    * its short PostgreSQL transaction.
    */
-  async reconcileOfficialSubscriber(openidValue: string): Promise<{
+  async reconcileOfficialSubscriber(openidValue: string, receipt?: SeckillSubscribeReceipt): Promise<{
     uid: number;
     profile: OfficialSubscriberProfile;
   }> {
     const openid = String(openidValue ?? "").trim();
     if (!openid || openid.length > 100) throw new ValidateException("公众号身份无效");
-    const data = await this.officialUserInfo(openid);
+    const credentials = receipt ? await readOfficialAccountCredentials(this.container, this.env) : undefined;
+    if (receipt && credentials?.appId !== receipt.appId) throw new ValidateException("公众号扫码身份已变化");
+    const data = await this.officialUserInfo(openid, credentials);
+    if (receipt && data.openid !== openid) throw new ValidateException("公众号扫码身份不一致");
     const profile: OfficialSubscriberProfile = {
       openid,
       unionid: String(data.unionid ?? "").trim().slice(0, 30),
@@ -1067,14 +1071,17 @@ export class WechatAuthService {
         : Math.floor(Date.now() / 1000),
     };
     if (profile.subscribe !== 1) throw new ValidateException("公众号用户未关注");
-    const uid = await this.reconcileVerifiedIdentity({
+    const identity: VerifiedSocialIdentity = {
       openid,
       unionid: profile.unionid,
       userType: "wechat",
       nickname: profile.nickname,
       avatar: profile.avatar,
       sex: profile.sex,
-    });
+    };
+    const uid = receipt && credentials
+      ? await this.reconcileIdentity(identity, { receipt, credentials })
+      : await this.reconcileVerifiedIdentity(identity);
     return { uid, profile };
   }
 
@@ -1118,7 +1125,8 @@ export class WechatAuthService {
   }
 
   /** Official-account subscriber profile (the second provider read used by PHP). */
-  private async officialUserInfo(openid: string): Promise<{
+  private async officialUserInfo(openid: string, credentials?: OfficialAccountCredentials): Promise<{
+    openid?: string;
     nickname?: string;
     headimgurl?: string;
     sex?: number;
@@ -1130,12 +1138,13 @@ export class WechatAuthService {
     subscribe?: number;
     subscribe_time?: number;
   }> {
-    const accessToken = await this.getAccessToken();
+    const accessToken = await this.getAccessToken(credentials);
     const url = new URL("https://api.weixin.qq.com/cgi-bin/user/info");
     url.searchParams.set("access_token", accessToken);
     url.searchParams.set("openid", openid);
     url.searchParams.set("lang", "zh_CN");
     const data = await this.fetchWechatJson(url.toString()) as {
+      openid?: string;
       nickname?: string;
       headimgurl?: string;
       sex?: number;
@@ -1441,6 +1450,12 @@ export class WechatAuthService {
   async reconcileVerifiedIdentity(
     input: VerifiedSocialIdentity & { phone?: string },
   ): Promise<number> {
+    return this.reconcileIdentity(input);
+  }
+
+  private async reconcileIdentity(input: VerifiedSocialIdentity & { phone?: string },
+    subscription?: { receipt: SeckillSubscribeReceipt; credentials: OfficialAccountCredentials },
+  ): Promise<number> {
     const params = normalizeIdentity(input);
     const phone = String(input.phone ?? "").trim();
     if (phone && !/^1\d{10}$/.test(phone)) throw new ValidateException("手机号格式错误");
@@ -1583,6 +1598,9 @@ export class WechatAuthService {
         }).returning({ uid: userTable.uid });
         uid = newUser[0]?.uid;
         if (!uid) throw new Error("用户创建失败");
+        if (subscription) {
+          await applyNewSeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now);
+        }
         await applyRegistrationGifts(tx, uid, registration.gifts, now);
       }
 
