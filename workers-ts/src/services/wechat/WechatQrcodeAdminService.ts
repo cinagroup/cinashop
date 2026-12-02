@@ -26,6 +26,8 @@ import { normalizeReplyInput } from "@/services/wechat/WechatContentService";
 import { OfficialAccountQrcodeService } from "@/services/wechat/OfficialAccountQrcodeService";
 import { NotFoundException, ValidateException } from "@/utils/errors";
 
+type QrVisitorProfileColumns = Pick<typeof user, 'uid' | 'nickname' | 'avatar'>;
+
 const CATEGORY_LOCK = 47_201;
 const CHANNEL_LOCK = 47_202;
 const CHANNEL_REPLY_TYPES = new Set(["text", "image", "news", "voice", "url"]);
@@ -214,7 +216,7 @@ export class WechatQrcodeAdminService {
     return withTx(this.container, async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${CATEGORY_LOCK})`);
       const duplicate = await tx
-        .select({ id: wechatQrcodeCate.id })
+        .select<Pick<typeof wechatQrcodeCate, 'id'>>({ id: wechatQrcodeCate.id })
         .from(wechatQrcodeCate)
         .where(and(
           eq(wechatQrcodeCate.cateName, cateName),
@@ -246,14 +248,14 @@ export class WechatQrcodeAdminService {
     await withTx(this.container, async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${CATEGORY_LOCK})`);
       const category = await tx
-        .select({ id: wechatQrcodeCate.id })
+        .select<Pick<typeof wechatQrcodeCate, 'id'>>({ id: wechatQrcodeCate.id })
         .from(wechatQrcodeCate)
         .where(and(eq(wechatQrcodeCate.id, id), eq(wechatQrcodeCate.isDel, 0)))
         .for("update")
         .limit(1);
       if (!category[0]) throw new NotFoundException("渠道码分类不存在");
       const used = await tx
-        .select({ id: wechatQrcode.id })
+        .select<Pick<typeof wechatQrcode, 'id'>>({ id: wechatQrcode.id })
         .from(wechatQrcode)
         .where(and(eq(wechatQrcode.cateId, id), eq(wechatQrcode.isDel, 0)))
         .limit(1);
@@ -298,7 +300,7 @@ export class WechatQrcodeAdminService {
     const [users, categories, labels, yesterday, provisions] = await Promise.all([
       userIds.length
         ? this.container.db
-            .select({ uid: user.uid, nickname: user.nickname, avatar: user.avatar })
+            .select<QrVisitorProfileColumns>({ uid: user.uid, nickname: user.nickname, avatar: user.avatar })
             .from(user)
             .where(inArray(user.uid, userIds))
         : [],
@@ -310,7 +312,7 @@ export class WechatQrcodeAdminService {
         : [],
       labelIds.length
         ? this.container.db
-            .select({ id: userLabel.id, name: userLabel.name })
+            .select<Pick<typeof userLabel, 'id' | 'name'>>({ id: userLabel.id, name: userLabel.name })
             .from(userLabel)
             .where(inArray(userLabel.id, labelIds))
         : [],
@@ -385,12 +387,12 @@ export class WechatQrcodeAdminService {
     const [labels, users, provision] = await Promise.all([
       labelIds.length
         ? this.container.db
-            .select({ id: userLabel.id, name: userLabel.name })
+            .select<Pick<typeof userLabel, 'id' | 'name'>>({ id: userLabel.id, name: userLabel.name })
             .from(userLabel)
             .where(inArray(userLabel.id, labelIds))
         : [],
       this.container.db
-        .select({ uid: user.uid, nickname: user.nickname, avatar: user.avatar })
+        .select<QrVisitorProfileColumns>({ uid: user.uid, nickname: user.nickname, avatar: user.avatar })
         .from(user)
         .where(eq(user.uid, row.uid))
         .limit(1),
@@ -423,19 +425,19 @@ export class WechatQrcodeAdminService {
     const result = await withTx(this.container, async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${CHANNEL_LOCK})`);
       const category = await tx
-        .select({ id: wechatQrcodeCate.id })
+        .select<Pick<typeof wechatQrcodeCate, 'id'>>({ id: wechatQrcodeCate.id })
         .from(wechatQrcodeCate)
         .where(and(eq(wechatQrcodeCate.id, normalized.cateId), eq(wechatQrcodeCate.isDel, 0)))
         .limit(1);
       if (!category[0]) throw new ValidateException("渠道码分类不存在或已删除");
       const promoter = await tx
-        .select({ uid: user.uid })
+        .select<Pick<typeof user, 'uid'>>({ uid: user.uid })
         .from(user)
         .where(and(eq(user.uid, normalized.uid), eq(user.isDel, 0), eq(user.status, 1)))
         .limit(1);
       if (!promoter[0]) throw new ValidateException("推广员用户不存在或已停用");
       const labels = await tx
-        .select({ id: userLabel.id })
+        .select<Pick<typeof userLabel, 'id'>>({ id: userLabel.id })
         .from(userLabel)
         .where(and(
           inArray(userLabel.id, normalized.labelIds),
@@ -519,7 +521,7 @@ export class WechatQrcodeAdminService {
   async provisionChannel(idValue: unknown) {
     const id = integerValue(idValue, "渠道码 ID", { min: 1 });
     const rows = await this.container.db
-      .select({ id: wechatQrcode.id })
+      .select<Pick<typeof wechatQrcode, 'id'>>({ id: wechatQrcode.id })
       .from(wechatQrcode)
       .where(and(eq(wechatQrcode.id, id), eq(wechatQrcode.isDel, 0)))
       .limit(1);
@@ -532,7 +534,7 @@ export class WechatQrcodeAdminService {
     const page = pageValue(query.page, 1);
     const limit = pageValue(query.limit, 20, 100);
     const channel = await this.container.db
-      .select({ id: wechatQrcode.id })
+      .select<Pick<typeof wechatQrcode, 'id'>>({ id: wechatQrcode.id })
       .from(wechatQrcode)
       .where(eq(wechatQrcode.id, qid))
       .limit(1);
@@ -565,7 +567,7 @@ export class WechatQrcodeAdminService {
   async statistics(qidValue: unknown, query: Record<string, string | undefined>) {
     const qid = integerValue(qidValue, "渠道码 ID", { min: 1 });
     const channel = await this.container.db
-      .select({ id: wechatQrcode.id })
+      .select<Pick<typeof wechatQrcode, 'id'>>({ id: wechatQrcode.id })
       .from(wechatQrcode)
       .where(eq(wechatQrcode.id, qid))
       .limit(1);
