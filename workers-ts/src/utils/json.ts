@@ -15,20 +15,26 @@ export interface ApiResponse<T = unknown> {
   data: T | null;
 }
 
+// These helpers are HTTP response boundaries, not Hono RPC schema builders.
+// Keep the envelope checked against the caller's data type, without propagating
+// Hono's recursive JSONParsed type through every controller and route.
+
 /**
  * 业务成功 (对应 PHP app('json')->success)
  * @example return jsonOk(c, data, '登录成功')
  */
-export function jsonOk<T>(c: Context, data: T, msg = "ok") {
-  return c.json<ApiResponse<T>>({ status: 200, msg, data });
+export function jsonOk<T>(c: Context, data: T, msg = "ok"): Response {
+  const envelope: ApiResponse<T> = { status: 200, msg, data };
+  return c.json<ApiResponse<unknown>>(envelope);
 }
 
 /**
  * 业务失败 (对应 PHP app('json')->fail)
  * HTTP 200, body.status = 400。
  */
-export function jsonFail<T>(c: Context, msg = "fail", data: T | null = null) {
-  return c.json<ApiResponse<T>>({ status: 400, msg, data });
+export function jsonFail<T>(c: Context, msg = "fail", data: T | null = null): Response {
+  const envelope: ApiResponse<T> = { status: 400, msg, data };
+  return c.json<ApiResponse<unknown>>(envelope);
 }
 
 /**
@@ -39,6 +45,7 @@ export function jsonRaw<T>(
   status: number,
   msg: string,
   data: T | null = null,
-) {
-  return c.json<ApiResponse<T>>({ status, msg, data });
+): Response {
+  const envelope: ApiResponse<T> = { status, msg, data };
+  return c.json<ApiResponse<unknown>>(envelope);
 }
