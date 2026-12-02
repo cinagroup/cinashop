@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
-const { projectSeckillDefaultPersonalDataPredecessor }: { projectSeckillDefaultPersonalDataPredecessor: Projection } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
+const { projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
+  projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
+} = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(import.meta.dirname, '../..');
 const sha = (source: string | Buffer) => createHash('sha256').update(source).digest('hex');
@@ -35,9 +37,23 @@ const images = [
 describe('exact default seckill personal data historical layer', () => {
   it.each(images)('restores the entire $file image to independent Git 848de551 bytes', row => {
     const current = readFileSync(resolve(root, row.file), 'utf8');
-    expect([Buffer.byteLength(current), sha(current), blob(current)]).toEqual(row.current);
+    const accepted = projectSeckillDetailProductPredecessor(row.file, current);
+    expect([Buffer.byteLength(accepted), sha(accepted), blob(accepted)]).toEqual(row.current);
     const previous = projectSeckillDefaultPersonalDataPredecessor(row.file, current);
     expect([Buffer.byteLength(previous), sha(previous), blob(previous)]).toEqual(row.git848);
+  });
+
+  it('binds the stock and product-read changes to the previous complete ActivityService image', () => {
+    const row = images[0];
+    const current = readFileSync(resolve(root, row.file), 'utf8');
+    expect([Buffer.byteLength(current), sha(current), blob(current)]).toEqual(
+      [47204, '524d5a410287fb6978a6c55e47548fbfb069429836c982588746ba33a68d552a', 'e66803c3126d2c7788528dc392f27ba0427aafc2'],
+    );
+    const accepted = projectSeckillDetailProductPredecessor(row.file, current);
+    for (const changed of [accepted, current + '\n', current.slice(1)]) {
+      expect(() => projectSeckillDetailProductPredecessor(row.file, changed)).toThrow(/current source differs/);
+    }
+    expect(projectSeckillDetailProductPredecessor('./' + row.file, current)).toBe(current);
   });
 
   it.each(images)('refuses predecessor/older images and changed or duplicate source: $file', row => {

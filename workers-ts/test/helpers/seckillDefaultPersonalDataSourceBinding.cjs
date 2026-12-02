@@ -19,11 +19,24 @@ const files = [
 if (proof.version !== 1 || proof.baseCommit !== '848de55132930854310872968174d25f94526bd8'
     || !Array.isArray(proof.sources) || JSON.stringify(proof.sources.map(row => row.file)) !== JSON.stringify(files))
   throw Error('Seckill default personal data proof scope differs');
+const displayRaw = readFileSync(resolve(__dirname, '../fixtures/seckill-detail-product-display-source-20261202.json'));
+if (sha(displayRaw) !== '3cbcaf0fdc57153aed5881603f266b8a5c70f48438c886bfad6ea2a23b9f6504') throw Error('Seckill detail product display immutable proof differs');
+const display = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(displayRaw));
+if (display.file !== files[0] || display.currentCommit !== 'a7f81f89777bc3413ae1e191222a297dfec603be' || display.predecessorCommit !== '592522c686590af44d15f82437b48e72a6e48c33')
+  throw Error('Seckill detail product display proof scope differs');
+
+function projectSeckillDetailProductPredecessor(file, source) {
+  return file === display.file ? restore(display, source, 7) : source;
+}
+
 function projectSeckillDefaultPersonalDataPredecessor(file, source) {
   const row = proof.sources.find(item => item.file === file);
-  if (!row) return source;
+  return row ? restore(row, projectSeckillDetailProductPredecessor(file, source), file === files[0] ? 4 : 2) : source;
+}
+
+function restore(row, source, expectedEdits) {
   if (!whole(source, row.current)) throw Error('Seckill default personal data complete current source differs');
-  if (!Array.isArray(row.inverseEdits) || row.inverseEdits.length !== (file === files[0] ? 4 : 2))
+  if (!Array.isArray(row.inverseEdits) || row.inverseEdits.length !== expectedEdits)
     throw Error('Seckill default personal data exact inverse differs');
   const lines = source.match(/[^\n]*\n|[^\n]+$/g) ?? [];
   let boundary = 0;
@@ -40,4 +53,4 @@ function projectSeckillDefaultPersonalDataPredecessor(file, source) {
   if (!whole(previous, row.predecessor)) throw Error('Seckill default personal data complete predecessor differs');
   return previous;
 }
-module.exports = { projectSeckillDefaultPersonalDataPredecessor };
+module.exports = { projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor };

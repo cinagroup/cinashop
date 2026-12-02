@@ -1,0 +1,111 @@
+{
+  "currentCommit": "a7f81f89777bc3413ae1e191222a297dfec603be",
+  "predecessorCommit": "592522c686590af44d15f82437b48e72a6e48c33",
+  "file": "workers-ts/src/services/activity/ActivityService.ts",
+  "current": {
+    "bytes": 47204,
+    "sha256": "524d5a410287fb6978a6c55e47548fbfb069429836c982588746ba33a68d552a",
+    "gitBlobSha1": "e66803c3126d2c7788528dc392f27ba0427aafc2"
+  },
+  "predecessor": {
+    "bytes": 46723,
+    "sha256": "f75635a2833aaed186ad707419d026bfc87d7b9bb0f9e4d51b1a4534a3a1faeb",
+    "gitBlobSha1": "9de7d0031b945c42820f99f76d8a94ce823aac4c"
+  },
+  "inverseEdits": [
+    {
+      "start": 57,
+      "after": [
+        "import { readSeckillDefaultProduct, readSeckillDefaultLabelRows, seckillCatalogReferences, seckillDisplayLabel } from './SeckillDefaultProduct';\n",
+        "import { seckillDetailStock } from './SeckillDetailStock';\n"
+      ],
+      "before": []
+    },
+    {
+      "start": 341,
+      "after": [
+        "    const result = await withTx(this.container, async tx => {\n",
+        "      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);\n",
+        "      await themeDeadlines(tx);\n",
+        "      return new ActivityService(createContainerFromDb(tx), this.env).seckillDetailSnapshot(id, now, uid);\n",
+        "    });\n",
+        "    const [design, icons] = await Promise.all([\n",
+        "      renderActivityDetailDesign(this.env?.APP_KEY, result.design),\n",
+        "      renderProductPictures(this.env?.APP_KEY, result.labels.map(row => row.icon)),\n",
+        "    ]);\n",
+        "    return { ...result.item, ...design, buy_num: result.buy_num, userCollect: result.userCollect,\n",
+        "      store_label: result.labels.map((label, i) => ({ ...label, icon: icons[i] })) };\n"
+      ],
+      "before": [
+        "    const result=await withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);return new ActivityService(createContainerFromDb(tx),this.env).seckillDetailSnapshot(id,now,uid);});\n",
+        "    return {...result.item,...await renderActivityDetailDesign(this.env?.APP_KEY,result.design),buy_num:result.buy_num,userCollect:result.userCollect};\n"
+      ]
+    },
+    {
+      "start": 353,
+      "after": [
+        "\n",
+        "  private async seckillDetailSnapshot(id: number, now: Date, uid: number) {\n"
+      ],
+      "before": [
+        "  private async seckillDetailSnapshot(id:number,now:Date,uid:number){\n"
+      ]
+    },
+    {
+      "start": 359,
+      "after": [
+        "    const product = await readSeckillDefaultProduct(this.container.db, item);\n"
+      ],
+      "before": [
+        "    // The default detail must enforce the same base-product visibility as the\n",
+        "    // SKU view before reading or returning the activity's display content.\n",
+        "    const [product] = await this.container.db.select({ id: storeProduct.id }).from(storeProduct)\n",
+        "      .where(and(eq(storeProduct.id,item.productId),eq(storeProduct.isShow,1),eq(storeProduct.isDel,0),\n",
+        "        eq(storeProduct.isVerify,1),eq(storeProduct.isVipProduct,0),eq(storeProduct.isPresaleProduct,0))).limit(1);\n",
+        "    if (!product) throw new NotFoundException('秒杀商品不存在或不可见');\n"
+      ]
+    },
+    {
+      "start": 369,
+      "after": [
+        "    const displayStock = seckillDetailStock(item.quota, item.quotaShow);\n"
+      ],
+      "before": [
+        "    // 库存进度\n",
+        "    const percent = item.quotaShow > 0\n",
+        "      ? Math.round(((item.quotaShow - item.quota) / item.quotaShow) * 100)\n",
+        "      : 0;\n"
+      ]
+    },
+    {
+      "start": 372,
+      "after": [
+        "    const labelIds = seckillCatalogReferences(item.storeLabelId);\n",
+        "    const [buy_num, userCollect, rows] = await Promise.all([\n",
+        "      readSeckillDefaultBoughtQuantity(this.container.db, { uid, activityId: item.id }),\n",
+        "      readSeckillDefaultCollection(this.container.db, { uid, baseProductId: product.id }),\n",
+        "      readSeckillDefaultLabelRows(this.container.db, labelIds.ids, product),\n"
+      ],
+      "before": [
+        "    const [buy_num,userCollect] = await Promise.all([\n",
+        "      readSeckillDefaultBoughtQuantity(this.container.db,{uid,activityId:item.id}),\n",
+        "      readSeckillDefaultCollection(this.container.db,{uid,baseProductId:product.id}),\n"
+      ]
+    },
+    {
+      "start": 378,
+      "after": [
+        "    const icons = await publicProductPictures(this.container.db, rows.map(row => ({\n",
+        "      type: row.ownerType, relationId: row.ownerId, image: row.icon,\n",
+        "    })));\n",
+        "    const labels = rows.map((row, i) => seckillDisplayLabel(row, icons[i]));\n",
+        "    return { item: { ...safeActivityRow(item), activity, ...displayStock, brand_name: product.brandName,\n",
+        "      total: product.total, userLike: 0, uid, store_label_id: labelIds.display,\n",
+        "      schedule: seckillScheduleView(schedule, now) }, design, buy_num, userCollect, labels };\n"
+      ],
+      "before": [
+        "    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design,buy_num,userCollect};\n"
+      ]
+    }
+  ]
+}
