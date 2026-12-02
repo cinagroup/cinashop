@@ -27,7 +27,9 @@ async function storefront(storeOwned = false) {
   const appId = 'wx' + randomBytes(8).toString('hex');
   const appSecret = randomBytes(16).toString('hex');
   const token = randomBytes(8).toString('hex');
-  const aesKey = randomBytes(32).toString('base64').slice(0, -1);
+  // The callback configuration accepts exactly 43 alphanumeric Base64 characters.
+  // A final A supplies canonical padding bits for the 32-byte decoded key.
+  const aesKey = randomBytes(21).toString('hex') + 'A';
   const accessToken = randomUUID();
   const openid = 'o' + randomBytes(13).toString('hex');
   const storeId = storeOwned ? (await db`INSERT INTO public.system_store (name,is_store,is_show,is_del)
