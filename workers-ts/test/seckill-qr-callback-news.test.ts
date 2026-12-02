@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import type { Container } from '../src/lib/di';
 import { encryptWechatReply, wechatXmlText } from '../src/services/wechat/WechatCallbackCrypto';
-import { readSeckillQrCallbackNews } from '../src/services/wechat/SeckillQrCallbackNews';
+import type { WechatCallbackEvent } from '../src/models/schema';
+import { readPersistedSeckillQrCallbackNews, readSeckillQrCallbackNews } from '../src/services/wechat/SeckillQrCallbackNews';
 
 const time = 1_800_000_000;
 const appId = 'fixture-official';
@@ -62,7 +63,8 @@ function fixture() {
     WECHAT_OFFICIAL_CALLBACK_AES_KEY: key } as Env;
   const project = (input: Awaited<ReturnType<typeof envelope>>, site = origin) =>
     readSeckillQrCallbackNews(container, env, input.query, input.outer, site);
-  return { observations, records, reads, transactions: () => transactions, project };
+  const persisted = (event: WechatCallbackEvent) => readPersistedSeckillQrCallbackNews(container, env, event, origin);
+  return { observations, records, reads, transactions: () => transactions, project, persisted };
 }
 afterEach(() => vi.restoreAllMocks());
 
@@ -70,13 +72,27 @@ describe('account-bound temporary seckill QR callback article', () => {
   it.each([['SCAN','8'], ['subscribe','qrscene_8']])('reads the real issued owner and news fields for %s', async (type, scene) => {
     const f = fixture();
     const news = await f.project(await envelope({ type, scene }));
-    expect(news).toEqual({ appId, recipient: 'scanner-only', eventType: type.toLowerCase(), eventTime: time, article: {
+    expect(news).toEqual({ appId, recipient: 'scanner-only', ticketIssuedAt: row.issuedAt, eventType: type.toLowerCase(), eventTime: time, article: {
       title: '限时款', description: '活动介绍', image: origin + '/static/seckill.png',
       url: origin + '/pages/activity/goods_details/index?type=1&id=21&spid=8&time=09:00&status=1',
     } });
     expect(f.transactions()).toBe(1);
     expect(f.reads[0]).toContain('REPEATABLE READ, READ ONLY');
     expect(f.reads.join(' ')).not.toMatch(/FOR UPDATE|INSERT INTO|UPDATE ONLY|FROM ONLY public\."user"/);
+  });
+  it('rechecks the retained account, recipient, issued ticket and catalogue before queue delivery', async () => {
+    const f = fixture();
+    const event = { source: 'official', appId, msgType: 'event', eventType: 'scan', eventTime: time,
+      fromUser: 'scanner-only', payload: { fromUser: 'scanner-only', eventKey: '8', ticket },
+      replyPayload: { type: 'transfer', seckillQrScan: true } } as unknown as WechatCallbackEvent;
+    const news = await f.persisted(event);
+    expect(news).toEqual(await f.project(await envelope()));
+    expect(news?.ticketIssuedAt).toBe(row.issuedAt);
+    for (const overrides of [{ source: 'mini' }, { appId: 'wrong' }, { fromUser: 'elsewhere' }, { replyPayload: { type: 'transfer' } }]) {
+      await expect(f.persisted({ ...event, ...overrides } as WechatCallbackEvent)).rejects.toThrow();
+    }
+    f.observations.visible = false;
+    await expect(f.persisted(event)).rejects.toThrow();
   });
   it('distinguishes PHP false scan "0" from a subscribe with the anonymous scene', async () => {
     const f = fixture();

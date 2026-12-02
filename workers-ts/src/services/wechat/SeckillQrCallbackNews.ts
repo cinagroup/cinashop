@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { WechatCallbackEvent } from '@/models/schema';
 import type { Env } from '@/env';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { integralPublicH5Origin } from '@/services/activity/IntegralProductDetailData';
@@ -19,6 +20,7 @@ type Ticket = SeckillQrOwner & {
 export interface SeckillQrCallbackNews {
   readonly appId: string;
   readonly recipient: string;
+  readonly ticketIssuedAt: number;
   readonly eventType: 'scan' | 'subscribe';
   readonly eventTime: number;
   readonly article: { title: string; description: string; url: string; image: string };
@@ -59,6 +61,16 @@ async function findTicket(tx: DbClient, appId: string, ticket: string): Promise<
   return rows[0] ?? null;
 }
 
+// PHP treats SCAN "0" as false, while subscribe "qrscene_0" is truthy.
+export function seckillQrScene(msgType: string, eventType: string, key: unknown): number | null {
+  if (msgType !== 'event' || typeof key !== 'string') return null;
+  const match = eventType === 'subscribe' ? /^qrscene_(0|[1-9]\d{0,9})$/u.exec(key)
+    : eventType === 'scan' ? /^([1-9]\d{0,9})$/u.exec(key) : null;
+  if (!match) return null;
+  const id = Number(match[1]);
+  return id <= 2_147_483_647 ? id : null;
+}
+
 function matchesEvent(row: Ticket, uid: number, eventTime: number) {
   if (!validOwner(row) || !Number.isInteger(row.ttl) || row.ttl < 1 || row.ttl > 30 * 86400 ||
       !Number.isSafeInteger(row.issuedAt) || row.issuedAt <= 0 || !Number.isSafeInteger(row.expiresAt) ||
@@ -85,23 +97,42 @@ function newsUrl(origin: string, row: Ticket, canonicalPath: string): string {
 export async function readSeckillQrCallbackNews(
   container: Container, env: Env, query: WechatCallbackQuery, outerXml: string, admittedSiteOrigin: string,
 ): Promise<SeckillQrCallbackNews | null> {
-  const encrypted = wechatEncryptedXmlValue(outerXml);
+  return readNews(container, env, admittedSiteOrigin, { query, outerXml });
+}
+
+/** Queue callers first join the encrypted-only receipt to the immutable event
+ * and its outbox address. A persisted callback alone cannot authorize sending. */
+export function readPersistedSeckillQrCallbackNews(
+  container: Container, env: Env, event: WechatCallbackEvent, admittedSiteOrigin: string,
+): Promise<SeckillQrCallbackNews | null> {
+  return readNews(container, env, admittedSiteOrigin, { event });
+}
+
+async function readNews(container: Container, env: Env, admittedSiteOrigin: string,
+  source: { query: WechatCallbackQuery; outerXml: string } | { event: WechatCallbackEvent }): Promise<SeckillQrCallbackNews | null> {
   const snapshot = await withTx(container, async tx => {
     await prepareSnapshot(tx);
     const config = await readOfficialAccountCallbackConfigInTx(tx, env);
     if (config.mode === 0) throw new ValidateException('该公众号未准入加密扫码回调');
-    await verifyWechatEncryptedSignature(query, encrypted, config.token);
-    const xml = decryptWechatCallback(encrypted, config.aesKey, config.appId);
-    const callback = await normalizeWechatCallback(xml, 'official', config.appId);
+    let callback;
+    if ('event' in source) {
+      const event = source.event;
+      if (event.source !== 'official' || event.appId !== config.appId || event.replyPayload.seckillQrScan !== true ||
+          event.replyPayload.type !== 'transfer' || !event.fromUser || event.fromUser !== event.payload.fromUser) return unavailable();
+      callback = event;
+    } else {
+      const encrypted = wechatEncryptedXmlValue(source.outerXml);
+      await verifyWechatEncryptedSignature(source.query, encrypted, config.token);
+      const xml = decryptWechatCallback(encrypted, config.aesKey, config.appId);
+      callback = await normalizeWechatCallback(xml, 'official', config.appId);
+    }
     const { eventType, eventTime, payload } = callback;
-    if (callback.msgType !== 'event' || (eventType !== 'scan' && eventType !== 'subscribe') ||
-        !payload.ticket || !payload.eventKey || payload.eventKey === '0') return null;
-    // PHP tests EventKey for truthiness. SCAN "0" is false; subscribe
-    // "qrscene_0" is true. Only the provider's canonical scene is accepted.
-    const scene = (eventType === 'subscribe' ? /^qrscene_(0|[1-9]\d{0,9})$/u : /^([1-9]\d{0,9})$/u).exec(payload.eventKey);
-    if (!scene || Number(scene[1]) > 2_147_483_647) return null;
+    if ((eventType !== 'scan' && eventType !== 'subscribe') || typeof payload.fromUser !== 'string' ||
+        typeof payload.ticket !== 'string' || !payload.ticket) return null;
+    const scene = seckillQrScene(callback.msgType, eventType, payload.eventKey);
+    if (scene === null) return null;
     const row = await findTicket(tx, config.appId, payload.ticket);
-    if (!row || !matchesEvent(row, Number(scene[1]), eventTime)) return null;
+    if (!row || !matchesEvent(row, scene, eventTime)) return null;
     const descriptor = describeSeckillDefaultQr({
       activityId: row.activityId, uid: row.thirdId, shareQrcodeTruthy: true,
       request: { time: row.requestTime, status: row.requestStatus, timeId: 0, isWechat: true, isSsl: true },
@@ -120,7 +151,7 @@ export async function readSeckillQrCallbackNews(
     const [reference] = await publicProductPictures(tx, [{ type: row.ownerType, relationId: row.ownerRelationId, image }], 256);
     if (image && !reference) return unavailable();
     return { appId: config.appId, recipient: payload.fromUser, eventType, eventTime, title, description,
-      reference, origin, url: newsUrl(origin, row, descriptor.newsPath), expiresAt: row.expiresAt } as const;
+      reference, origin, ticketIssuedAt: row.issuedAt, url: newsUrl(origin, row, descriptor.newsPath), expiresAt: row.expiresAt } as const;
   });
   if (!snapshot) return null;
   const [rendered] = await renderProductPictures(env.APP_KEY, [snapshot.reference]);
@@ -128,6 +159,6 @@ export async function readSeckillQrCallbackNews(
   const image = rendered ? new URL(rendered, snapshot.origin) : null;
   if (image && (image.origin !== snapshot.origin || image.username || image.password)) return unavailable();
   if (snapshot.expiresAt < Math.floor(Date.now() / 1000)) return null;
-  return { appId: snapshot.appId, recipient: snapshot.recipient, eventType: snapshot.eventType, eventTime: snapshot.eventTime,
+  return { appId: snapshot.appId, recipient: snapshot.recipient, ticketIssuedAt: snapshot.ticketIssuedAt, eventType: snapshot.eventType, eventTime: snapshot.eventTime,
     article: { title: snapshot.title, description: snapshot.description, image: image?.href ?? '', url: snapshot.url } };
 }

@@ -88,6 +88,9 @@ export interface Env extends Omit<WorkerBindings, "ALLOWED_ORIGINS" | "PC_AUTH_A
   OFFLINE_H5_RETURN_ORIGIN?: string;
   /** Canonical public H5 origin for storefront sharing; independent of API/PC hosts. */
   PUBLIC_H5_ORIGIN?: string;
+  /** Independently commissioned legacy site_url for temporary seckill scans.
+   * Set only after the ticket and scan-delivery schemas and roles are ready. */
+  SECKILL_QR_CALLBACK_SITE_ORIGIN?: string;
   /** Explicit HTTPS image origins for imported public WeChat follow-code media. */
   WECHAT_FOLLOW_IMAGE_ORIGINS?: string;
   /** 阿里云物流市场 AppCode；优先于旧 system_config 中的同名配置。 */
