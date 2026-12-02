@@ -61,8 +61,10 @@ jobs:
             -f migrations/0006a_embedded_schema_parity.sql \
             -f migrations/0007_supplier_core.sql \
             -f migrations/0013_division_brokerage.sql \
+            -f migrations/0016_supplier_product_management.sql \
             -f migrations/0023_legacy_column_preservation.sql \
             -f migrations/0032_activity_catalog_legacy_columns.sql \
+            -f migrations/0038_legacy_content_notifications.sql \
             -f migrations/0056_distribution_relationships.sql \
             -f migrations/0057_user_friend_relationships.sql \
             -f migrations/0063_store_fulfillment_identity.sql \
