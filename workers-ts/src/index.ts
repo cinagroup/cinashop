@@ -200,6 +200,23 @@ export default {
 
     for (const msg of batch.messages) {
       const messageStartedAt = Date.now();
+      if (msg.body?.action === 'processSeckillVisit') {
+        try {
+          const { consumeSeckillVisitEvent } = await import('./services/activity/SeckillVisitEventService');
+          await consumeSeckillVisitEvent(container, msg.body);
+          msg.ack();
+        } catch (error) {
+          const delaySeconds = scheduledRetryDelaySeconds(msg.attempts);
+          emitOperationalEvent('error', {
+            event: 'seckill_visit_consume_failed', component: 'queue', operation: 'seckill_visit',
+            outcome: 'retry', queueAttempt: msg.attempts, retryDelaySeconds: delaySeconds,
+            errorCode: operationalErrorCode(error),
+          });
+          msg.retry({ delaySeconds });
+        }
+        continue;
+      }
+
       if(isRechargeRefundNoticeMessage(msg.body)||isRechargeRefundNoticeDispatch(msg.body)){
         try{
           const notices=new RechargeRefundNoticeQueueService(container,env);

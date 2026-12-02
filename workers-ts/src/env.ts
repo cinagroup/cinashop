@@ -1,3 +1,4 @@
+import type { SeckillVisitMessage } from './services/activity/SeckillVisitEventService';
 import type { PurchasedProductLabelMessage, PurchasedProductLabelDispatch } from './services/order/PurchasedProductLabelQueue';
 import type {RechargeRefundNoticeMessage,RechargeRefundNoticeDispatch}from '@/services/payment/RechargeRefundNoticeQueue';
 import type {UserLabelSyncMessage} from './services/admin/AdminUserLabelSyncQueue';
@@ -520,6 +521,7 @@ export interface PaymentReconciliationDispatchMessage {
 }
 
 export type OrderMessage =
+  | SeckillVisitMessage
   | PurchasedProductLabelMessage
   | PurchasedProductLabelDispatch
   | RechargeRefundNoticeMessage

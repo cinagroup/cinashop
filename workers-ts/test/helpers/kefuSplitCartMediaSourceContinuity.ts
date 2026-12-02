@@ -1,6 +1,7 @@
 /** Exact historical source views only. Production, native SQL/App and browser
  * acceptance use the physical current files, never this predecessor projection. */
 import { createHash } from 'node:crypto';
+import { projectSeckillVisitQueuePredecessor } from './seckillVisitQueueSourceBinding';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 export const KEFU_SPLIT_CART_MEDIA_PROOF_FILE = 'workers-ts/test/fixtures/kefu-split-cart-media-source-continuity-20261117.json';
@@ -38,6 +39,7 @@ const sameLines = (lines: string[], start: number, expected: string[]) => expect
 /** Bind the complete real current image. Every old complete image, including
  * the valid fixed54047 predecessor, is refused as a current source. */
 export function projectKefuSplitCartMediaPredecessor(file: string, source: string): string {
+  source = projectSeckillVisitQueuePredecessor(file, source);
   const row = proof.sources.find(item => item.file === file);
   if (!row) return source;
   if (typeof source !== 'string' || JSON.stringify(kefuSplitCartMediaImage(source)) !== JSON.stringify(row.current))
