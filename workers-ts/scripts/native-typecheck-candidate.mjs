@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { captureResolutionProcess, readResolutionLines } from './native-resolution-process.mjs';
 import { parseResolutionTraceLines, compareResolutionTraces } from './native-resolution-compare.mjs';
-import { snapshotOriginalOptions, verifyOriginalSourceRedirects } from './native-original-resolution-capture.mjs';
+import { snapshotOriginalOptions, verifyOriginalSourceRedirects, originalCacheWitnessReader } from './native-original-resolution-capture.mjs';
 import { aggregateOriginalDiagnostics, verifyOriginalEarlyInventory, verifyOriginalFinalizationReport } from './original-typecheck-aggregate.mjs';
 
 const ownDir = dirname(fileURLToPath(import.meta.url));
@@ -381,6 +381,8 @@ async function main() {
   const originalCli = require.resolve('typescript/bin/tsc');
   const originalLib = dirname(realpathSync(require.resolve('typescript/lib/lib.d.ts')));
   const nativeLib = realpathSync(dirname(binary));
+  const originalApi = await captureOriginalApiObservations(configs, output, ts5, require);
+  if (originalApi.some(item => !item.assessment.complete)) process.exitCode = 1;
   const resolutions = [];
   const maxOutputBytes = 100663296; // 96 MiB; four serial probes, no heap increase.
   let probesStarted = 0;
@@ -407,10 +409,22 @@ async function main() {
           parsed.push({ complete: false, error: 'process output incomplete or stderr not empty' });
           continue;
         }
+        let originalCacheWitness;
+        const observation = originalApi[index];
+        if (!native && observation.name === name && observation.assessment.complete) {
+          const record = observation.assessment.report;
+          const stat = lstatSync(record.path);
+          if (!stat.isFile() || stat.size !== record.bytes) fail('original API cache witness report size changed');
+          const bytes = readFileSync(record.path);
+          if (bytes.length !== record.bytes || sha(bytes) !== record.sha256) fail('original API cache witness report changed');
+          const report = JSON.parse(bytes);
+          if (report.configPath !== item.originalConfig) fail('original API cache witness config differs');
+          originalCacheWitness = originalCacheWitnessReader(ts5, parseConfig(ts5, item.originalConfig).options, report);
+        }
         const trace = parseResolutionTraceLines(readResolutionLines(capture.stdout.path, {
           expectedBytes: capture.stdout.bytes, expectedSha256: capture.stdout.sha256, maxBytes: maxOutputBytes,
         }), {
-          compilerLibRoot: native ? nativeLib : originalLib, repoRoot,
+          compilerLibRoot: native ? nativeLib : originalLib, repoRoot, originalCacheWitness,
           rootFiles: item.rootFiles, ambientFiles: item.ambientTypes.map(t => t.original),
           ambientRequestMap: Object.fromEntries(item.ambientTypes.flatMap(t => [[t.requested, t.original], [t.candidate, t.original]])),
           ambientOrigins: [resolve(dirname(item.originalConfig), '__inferred type names__.ts'), resolve(dirname(item.config), '__inferred type names__.ts')],
@@ -437,6 +451,7 @@ async function main() {
     writeFileSync(resolve(output, report), reportText, { flag: 'wx' });
     resolutions.push({ name, report, captures, comparison,
       traceSummary: parsed.map(p => ({ complete: p.complete, error: p.error ?? null,
+        cacheWitnessGroups: p.cacheWitnessGroups ?? null,
         edges: p.edges?.length ?? null, files: p.files?.length ?? null,
         ambientModuleEvents: p.ambientModules?.length ?? null, hashedFiles: p.fileEvidence?.length ?? null })) });
   }
@@ -447,10 +462,6 @@ async function main() {
   // Library changes remain explicit evidence for review, even if all observed
   // project edges match. This independent job cannot accept a compiler switch.
   if (resolutions.some(r => !r.comparison.complete || r.comparison.projectEqual !== true)) process.exitCode = 1;
-  // These bounded serial children retain raw API modes without repairing or
-  // weakening the existing trace result. Original full typechecks stay required.
-  const originalApi = await captureOriginalApiObservations(configs, output, ts5, require);
-  if (originalApi.some(item => !item.assessment.complete)) process.exitCode = 1;
   const pilot = await captureOriginalPilot(output, originalApi, { ts: ts5, deadline: originalDiagnosticDeadline });
   if (!pilot.assessment.diagnosticCoverageComplete || pilot.assessment.diagnosticCount > 0) process.exitCode = 1;
 }

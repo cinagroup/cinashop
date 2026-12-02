@@ -74,6 +74,7 @@ export function parseResolutionTraceLines(lines, options) {
   if (!mapping || Object.getPrototypeOf(mapping) !== Object.prototype && Object.getPrototypeOf(mapping) !== null) bad('explicit ambient request map required');
   for (const [request, target] of Object.entries(mapping)) if (!request || typeof target !== 'string' || !target) bad('invalid ambient request map');
   const files = new Set(), edges = new Map(), ambientModules = new Map(), cacheIndex = new Map(); let block = null, inFiles = false;
+  const uses = new Map(), witnesses = new Map();
   const add = edge => {
     const k = key([edge.kind, edge.from, edge.request, edge.mode, edge.conditions]);
     if (edges.has(k) && key(edges.get(k)) !== key(edge)) bad('conflicting resolution');
@@ -100,10 +101,25 @@ export function parseResolutionTraceLines(lines, options) {
     if ((m = line.match(moduleEnd)) || (m = line.match(typeEnd))) {
       if (!block || m[1] !== block.request || (line.startsWith('======== Module name ') ? 'module' : 'type') !== block.kind) bad('unmatched resolution end');
       const resolved = m[2] ? abs(m[2]) : null, packageId = m[3] ?? null;
+      const useKey = key([block.from, block.request]);
+      const prior = uses.get(useKey);
       if (block.cache && block.mode === null) {
         const identities = cacheIndex.get(key([block.request,block.cache,resolved,packageId])) ?? new Map();
-        if (identities.size !== 1 || block.conditions !== null) bad(`ambiguous cached resolution at line ${lineNumber} (${identities.size} mode candidates): ${line.slice(0,160)}`);
-        const cached = [...identities.values()][0]; block.mode = cached.mode; block.conditions = cached.conditions;
+        let cached;
+        if (identities.size > 1 && options.originalCacheWitness) {
+          // Both modes can resolve to the same .d.ts and package. Bind this
+          // occurrence to the independently observed original import order.
+          if (!witnesses.has(useKey)) witnesses.set(useKey, options.originalCacheWitness(block.from, block.request));
+          const desired = witnesses.get(useKey)[prior?.length ?? 0];
+          if (desired) cached = identities.get(key([desired.mode, desired.conditions]));
+        } else if (identities.size === 1) cached = identities.values().next().value;
+        if (!cached || block.conditions !== null) bad(`ambiguous cached resolution at line ${lineNumber} (${identities.size} mode candidates): ${line.slice(0,160)}`);
+        block.mode = cached.mode; block.conditions = cached.conditions;
+      }
+      if (block.kind === 'module' && options.originalCacheWitness) {
+        const group = prior ?? [];
+        group.push({ mode: block.mode, conditions: block.conditions, resolved, packageId });
+        uses.set(useKey, group);
       }
       let from = block.from, request = block.request;
       if (block.kind === 'type' && origins.includes(from)) {
@@ -148,9 +164,12 @@ export function parseResolutionTraceLines(lines, options) {
   }
   if (block || !inFiles || [...roots,...ambient].some(f => !files.has(f))) bad('incomplete resolution or file list');
   for (const f of ambient) if (![...edges.values()].some(e => e.kind==='type' && e.from==='@explicit-types' && e.resolved===f)) bad('missing ambient resolution');
+  for (const [group, expected] of witnesses) {
+    if (key(uses.get(group)) !== key(expected)) bad('original cached import sequence differs');
+  }
   const records=[...edges.values()].map(({rawFrom,...e})=>e).sort((a,b)=>key(a).localeCompare(key(b),'en'));
   const fileRows=[...files].sort().map(file=>({path:file,category:inside(libRoot,file)&&libName.test(path.posix.basename(file))?'compiler-library':'project'}));
-  return Object.freeze({complete:true,repoRoot,compilerLibRoot:libRoot,edges:records,files:fileRows,ambientModules:[...ambientModules.values()].sort((a,b)=>key(a).localeCompare(key(b),'en'))});
+  return Object.freeze({complete:true,repoRoot,compilerLibRoot:libRoot,cacheWitnessGroups:[...witnesses.keys()].map(group => JSON.parse(group)),edges:records,files:fileRows,ambientModules:[...ambientModules.values()].sort((a,b)=>key(a).localeCompare(key(b),'en'))});
 }
 
 export function compareResolutionTraces(left, right) {

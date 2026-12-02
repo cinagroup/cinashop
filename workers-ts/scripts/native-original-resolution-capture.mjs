@@ -163,6 +163,87 @@ function captureSourceRedirects(program, sources, observed) {
   return { schema: 'original-source-redirects/v1', redirects, targets };
 }
 
+// The pinned loader resolves the first use of each (request, raw mode) in
+// source order. Record that position when a single importer uses both modes.
+// The sorted graph alone no longer contains this information.
+function bindModuleUseOrder(ts, program, edges) {
+  const groups = new Map();
+  for (const row of edges) {
+    if (row.kind !== 'module') continue;
+    const key = JSON.stringify([row.from, row.request]);
+    const group = groups.get(key) ?? [];
+    group.push(row);
+    groups.set(key, group);
+  }
+  for (const rows of groups.values()) {
+    if (rows.length < 2) continue;
+    const { from, request } = rows[0];
+    const source = program.getSourceFileByPath(from);
+    if (!source) fail('mixed-mode importer source missing');
+    const uses = [...source.imports, ...source.moduleAugmentations.filter(ts.isStringLiteral)];
+    for (const row of rows) {
+      const index = uses.findIndex(use => use.text === request &&
+        (program.getModeForUsageLocation(source, use) ?? null) === row.rawMode);
+      if (index < 0) fail('mixed-mode compiler use missing');
+      row.firstUseIndex = index;
+    }
+  }
+}
+
+/** Recheck a cache-hit group on demand with the original compiler and its
+ * original config. Each uncached lookup must reproduce the entire API result.
+ * Only the compiler's own trace supplies its printed mode and conditions. */
+export function originalCacheWitnessReader(ts, options, report) {
+  if (ts.version !== '5.9.3' || !isDeepStrictEqual(report.options, snapshotOriginalOptions(options, report.configPath)))
+    fail('cache witness compiler options differ');
+  for (const config of report.configSources) {
+    if (realpathSync(config.path) !== config.realpath || statSync(config.path).size !== config.bytes ||
+        sha(readFileSync(config.path)) !== config.sha256) fail('cache witness configuration bytes differ');
+  }
+  const groups = new Map(), files = new Map(report.files.map(row => [row.path, row]));
+  for (const row of report.edges) {
+    if (row.kind !== 'module') continue;
+    const key = JSON.stringify([row.from, row.request]);
+    const group = groups.get(key) ?? [];
+    group.push(row);
+    groups.set(key, group);
+  }
+  const checked = new Set();
+  function verifyFile(file) {
+    if (checked.has(file)) return;
+    const image = files.get(file);
+    if (!image || realpathSync(file) !== image.realpath || statSync(file).size !== image.bytes || sha(readFileSync(file)) !== image.sha256)
+      fail('cache witness source bytes differ');
+    checked.add(file);
+  }
+  return (from, request) => {
+    const rows = groups.get(JSON.stringify([from, request]));
+    if (!rows?.length) fail('cache witness import missing');
+    verifyFile(from);
+    if (rows.length > 1 && (rows.some(row => !Number.isSafeInteger(row.firstUseIndex) || row.firstUseIndex < 0) ||
+        new Set(rows.map(row => row.firstUseIndex)).size !== rows.length))
+      fail('mixed-mode source order missing');
+    const traceOptions = Object.create(Object.getPrototypeOf(options), {
+      ...Object.getOwnPropertyDescriptors(options),
+      traceResolution: { value: true, enumerable: true },
+    });
+    return [...rows].sort((a, b) => (a.firstUseIndex ?? 0) - (b.firstUseIndex ?? 0)).map(row => {
+      const printed = [];
+      const host = { ...ts.sys, trace(line) {
+        const match = /^Resolving in (CJS|ESM) mode with conditions (.+)\.$/.exec(line);
+        if (match) printed.push({ mode: match[1], conditions: match[2] });
+      } };
+      const result = ts.resolveModuleName(request, from, traceOptions, host,
+        undefined, undefined, row.rawModeDefined ? row.rawMode : undefined).resolvedModule;
+      if (printed.length !== 1 || !isDeepStrictEqual(result ? tagged(result) : null, row.resolved))
+        fail('uncached module identity or trace differs');
+      if (result) verifyFile(result.resolvedFileName);
+      return { ...printed[0], resolved: result?.resolvedFileName ?? null,
+        packageId: result?.packageId ? ts.packageIdToString(result.packageId) : null };
+    });
+  };
+}
+
 /** Diagnostic capture of the ORIGINAL config. It does not change options, emit,
  * or replace the required typecheck. The caller must use an independently
  * bounded process and must not call this on an untrusted project. */
@@ -266,6 +347,7 @@ export function captureOriginalResolution({ ts, configPath, limits, compilerIden
   });
   if (ambient.length !== parsed.options.types.length || parsed.options.types.some(name => !ambient.some(item => item.request === name)))
     fail('ambient resolution set differs from explicit types');
+  bindModuleUseOrder(ts, program, edges);
   const sources = program.getSourceFiles();
   const files = sources.map(source => {
     const path = absolute(source.fileName, 'source file'), realpath = realpathSync(path), stat = statSync(realpath);

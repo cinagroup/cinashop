@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { captureOriginalResolution, snapshotOriginalOptions, assertIsolatedOriginalOutput, verifyOriginalSourceRedirects } from './native-original-resolution-capture.mjs';
+import { captureOriginalResolution, originalCacheWitnessReader, snapshotOriginalOptions, assertIsolatedOriginalOutput, verifyOriginalSourceRedirects } from './native-original-resolution-capture.mjs';
+
+import { parseResolutionTrace } from './native-resolution-compare.mjs';
 
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
@@ -46,6 +49,43 @@ test('tiny real TS5 program records distinct raw import modes and unresolved ide
     if (!entry.rawModeDefined) assert.equal(entry.rawMode, null);
   }
   assert.ok(result.files.some(file => file.path === join(root, 'main.ts') && file.sha256.length === 64));
+});
+
+test('binds both modes of a cached declaration to real TS5 uses and uncached targets', t => {
+  const { root, configPath } = fixture(t);
+  const seed = join(root, 'seed.ts'), main = join(root, 'main.ts'), dep = join(root, 'dep.ts');
+  const ambient = join(root, 'types/local/index.d.ts');
+  writeFileSync(seed, "import {value} from './dep.js'; void value;\n");
+  writeFileSync(configPath, JSON.stringify({ extends: './base.json', compilerOptions: { noLib: true }, files: ['seed.ts', 'main.ts'] }));
+  const report = captureOriginalResolution({ ts, configPath, limits });
+  const options = ts.getParsedCommandLineOfConfigFile(configPath, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: assert.fail }).options;
+  const reader = originalCacheWitnessReader(ts, options, report);
+  const uses = reader(main, './dep.js');
+  assert.deepEqual(uses, [
+    { mode: 'CJS', conditions: "'require', 'types'", resolved: dep, packageId: null },
+    { mode: 'CJS', conditions: "'import', 'types'", resolved: dep, packageId: null },
+  ]);
+  const output = execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', configPath,
+    '--listFilesOnly', '--traceResolution', '--noEmit', '--pretty', 'false'], { encoding: 'utf8', maxBuffer: 1024 * 1024 });
+  const inputs = { captureComplete: true, repoRoot: root, compilerLibRoot: root, rootFiles: [seed, main],
+    ambientFiles: [ambient], ambientOrigins: [join(root, '__inferred type names__.ts')], ambientRequestMap: { local: 'local' } };
+  assert.throws(() => parseResolutionTrace(output, inputs), /2 mode candidates/);
+  const trace = parseResolutionTrace(output, { ...inputs, originalCacheWitness: reader });
+  assert.deepEqual(trace.cacheWitnessGroups, [[main, './dep.js']]);
+  const recorded = trace.edges.filter(edge => edge.from === main && edge.request === './dep.js');
+  assert.deepEqual(recorded.map(edge => edge.conditions).sort(), uses.map(use => use.conditions).sort());
+
+  const rejected = replacement => assert.throws(() => parseResolutionTrace(output,
+    { ...inputs, originalCacheWitness: () => replacement }), /ambiguous cached resolution|cached import sequence differs/);
+  rejected([...uses].reverse());
+  rejected([...uses, uses[1]]);
+  rejected(uses.map(use => ({ ...use, packageId: 'wrong@1.0.0' })));
+  rejected(uses.map(use => ({ ...use, resolved: join(root, 'different.ts') })));
+  const wrongMode = structuredClone(report);
+  for (const row of wrongMode.edges.filter(edge => edge.from === main && edge.request === './dep.js')) row.firstUseIndex = 0;
+  assert.throws(() => originalCacheWitnessReader(ts, options, wrongMode)(main, './dep.js'), /source order missing/);
+  writeFileSync(main, 'export {};\n');
+  assert.throws(() => originalCacheWitnessReader(ts, options, report)(main, './dep.js'), /source bytes differ/);
 });
 
 test('bounds and explicit ambient policy fail closed on tiny input', t => {
