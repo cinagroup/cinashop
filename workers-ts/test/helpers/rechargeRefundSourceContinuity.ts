@@ -8,12 +8,13 @@ import {fileURLToPath,URL} from 'node:url';
 import {types} from 'node:util';
 import * as old from './rechargeNoticeSourceContinuity';
 import {isProviderTransportSource} from './providerTransportSourceContinuity';
-import {projectCurrentProviderTransportPredecessor} from './currentProviderTransportSourceContinuity';
+import {projectProviderTransportFromRefundReader as projectCurrentProviderTransportPredecessor} from './currentProviderTransportSourceContinuity';
 import {isCurrentProviderReaderSource,projectCurrentProviderReaderPredecessor} from './currentProviderReaderSourceBinding';
 import {isSeckillVisibilitySource,projectSeckillVisibilityPredecessor} from './seckillVisibilitySourceBinding';
 import {projectBargainDetailPredecessor} from './bargainDetailSourceBinding';
 import {projectPackageToMembership,projectWorkflowToPurchasedOperations} from './historicalWorkflowPackageBridge';
 import {projectUniPagesReviewInvoicePredecessor} from './uniPagesReviewInvoiceSourceBinding';
+import {isMembershipInput,projectMembershipInput,projectRechargeNoticeInput} from './providerHistoricalInputs';
 import {projectApprovedDependencyPredecessor} from './approvedDependencySourceBinding';
 export * from './rechargeNoticeSourceContinuity';
 
@@ -219,7 +220,10 @@ function read(file:NativePath,options:NativeOptions,view:View):ReturnType<typeof
   ||name==='workers-ts/src/services/activity/ActivityService.ts';
  const uniPages=view==='membership'&&name==='view/uniapp-ts/src/pages.json';
  const successor=view==='membership'&&(isCurrentProviderReaderSource(name)||isSeckillVisibilitySource(name));
- const selected=successor||uniPages||bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);
+ const approvedDependency=name==='view/uniapp-ts/scripts/d3-advisory-gate.baseline.json'
+  ||name==='view/uniapp-ts/scripts/d3-advisory-gate.test.cjs'||(view==='recharge'&&name==='view/uniapp-ts/package-lock.json');
+ const memberInput=view!=='refund'&&isMembershipInput(name);
+ const selected=memberInput||approvedDependency||successor||uniPages||bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);
  if(!selected)return value;
  const encoding=typeof options==='string'?options:options?.encoding;
  if(encoding&&encoding!=='utf8'&&encoding!=='utf-8')throw Error('Refund historical reader requires exact UTF8 or bytes');
@@ -230,8 +234,10 @@ function read(file:NativePath,options:NativeOptions,view:View):ReturnType<typeof
   :uniPages?projectUniPagesReviewInvoicePredecessor(current):current;
  const source=transportType?projectCurrentProviderTransportPredecessor(name,physical):physical;
  const previous=refundFiles.has(name)?projectRechargeRefundPredecessor(name,source):source;
- const output=view==='refund'?previous:view==='recharge'?old.projectRechargeNoticePredecessor(name,previous)
-  :old.projectMembershipHistoricalSource(name,name==='workers-ts/package.json'?projectPackageToMembership(previous):previous);
+ const noticeInput=projectRechargeNoticeInput(name,previous);
+ const memberSource=view==='refund'?noticeInput:name==='workers-ts/package.json'?projectPackageToMembership(noticeInput):projectMembershipInput(name,noticeInput);
+ const output=view==='refund'?noticeInput:view==='recharge'?old.projectRechargeNoticePredecessor(name,memberSource)
+  :old.projectMembershipHistoricalSource(name,memberSource);
  return typeof value==='string'?output:Buffer.from(output,'utf8');
 }
 export const readRechargeRefundPredecessorFile=((file:NativePath,options?:NativeOptions)=>read(file,options,'refund'))as typeof readNativeFileSync;

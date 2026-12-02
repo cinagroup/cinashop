@@ -1,6 +1,7 @@
 import { projectKefuOrderMediaPredecessor } from './helpers/kefuOrderMediaSourceContinuity';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { readKefuRetainedProof } from './helpers/kefuRetainedProofReader';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KEFU_PRODUCT_MEDIA_PREDECESSOR, KEFU_PRODUCT_MEDIA_PROOF_FILE, KEFU_PRODUCT_MEDIA_PROOF_SHA256,
@@ -205,7 +206,7 @@ describe('Kefu product media verified fixed4428 source before fixed9d historical
     }
   });
   it('retains every old proof and unchanged helper without replacing old fixture bytes or hashes', () => {
-    for (const entry of immutablePredecessors) expect(sha(readFileSync(resolve(root, entry.path)))).toBe(entry.sha256);
+    for (const entry of immutablePredecessors) expect(sha(readKefuRetainedProof(entry.path))).toBe(entry.sha256);
   });
   it('makes complete current/predecessor images, fixed origins and unique-anchor inverses deeply immutable', () => {
     expect(Object.isFrozen(proof)).toBe(true); expect(Object.isFrozen(proof.sources)).toBe(true);

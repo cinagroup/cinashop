@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "predecessorCommit": "4cf1d188172c18e45cbfdf8939045dfae1e5359e",
+  "sources": [
+    {
+      "file": "workers-ts/test/kefu-order-media-source-continuity.test.ts",
+      "current": {
+        "bytes": 11241,
+        "sha256": "8c2863f0216287be313e22774d0dd06db91f6f1b3eadfafddf9258b541bc99b8",
+        "gitBlobSha1": "f1e9d97ad3337ecf9f932ba2d2de74c29b1b4f34"
+      },
+      "predecessor": {
+        "bytes": 11172,
+        "sha256": "a5ec36ab1423c489cb2fdb31d9430fd43582a3290c847695850ce40e0c965cf1",
+        "gitBlobSha1": "5b1f4f3c8f7bfa491e71e348d2ecaa320c9f69e0"
+      },
+      "inverseEdits": [
+        {
+          "start": 3,
+          "after": [
+            "import { readKefuRetainedProof } from './helpers/kefuRetainedProofReader';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 184,
+          "after": [
+            "    for (const row of retained) expect(sha(readKefuRetainedProof(row.path))).toBe(row.sha256);\n"
+          ],
+          "before": [
+            "    for (const row of retained) expect(sha(readFileSync(resolve(root, row.path)))).toBe(row.sha256);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/kefu-product-media-source-continuity.test.ts",
+      "current": {
+        "bytes": 13269,
+        "sha256": "0183b4e6fb436ddc8919a986c334defbdbedd5acf3b8dc207dd440f5acc3d4e3",
+        "gitBlobSha1": "3ca913bb0bc9bf2c0fe3547957170c1e3a9ac063"
+      },
+      "predecessor": {
+        "bytes": 13200,
+        "sha256": "89d1fbab970b2c5f00fb5563b4d64f240ca27e3c138eedcacc0cb0e41110a71e",
+        "gitBlobSha1": "c7f08eb0ca04c8a7374e93319e883e91e1169347"
+      },
+      "inverseEdits": [
+        {
+          "start": 3,
+          "after": [
+            "import { readKefuRetainedProof } from './helpers/kefuRetainedProofReader';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 208,
+          "after": [
+            "    for (const entry of immutablePredecessors) expect(sha(readKefuRetainedProof(entry.path))).toBe(entry.sha256);\n"
+          ],
+          "before": [
+            "    for (const entry of immutablePredecessors) expect(sha(readFileSync(resolve(root, entry.path)))).toBe(entry.sha256);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/purchased-label-author-source-continuity.test.ts",
+      "current": {
+        "bytes": 3327,
+        "sha256": "3dcccfc998c8a0688547ae04018e99760372cdf4281d99c16cd12f26382a7acc",
+        "gitBlobSha1": "0bb19d97f72579e5403b29b535e8e3af85e65d05"
+      },
+      "predecessor": {
+        "bytes": 3870,
+        "sha256": "3a172641fbe6a740639208dcc870cf1e6ceba992da254718e8626e1746017bfb",
+        "gitBlobSha1": "b2d5be55656a1bb1e174aafb977c7bfb6291a8be"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "after": [
+            "import { projectCurrentSourceToPurchasedOperations } from './helpers/currentProviderTransportSourceContinuity';\n"
+          ],
+          "before": [
+            "import { projectKefuProductMediaPredecessor } from './helpers/kefuProductMediaSourceContinuity';\n",
+            "import { projectPublicProductEstimatePredecessor as projectPublicProductEstimate9743Predecessor } from './helpers/publicProductEstimateSourceContinuity';\n",
+            "import { projectFirstOrderAuthorityPredecessor } from './helpers/firstOrderAuthoritySourceContinuity';\n"
+          ]
+        },
+        {
+          "start": 8,
+          "after": [],
+          "before": [
+            "// Peel the exact Kefu and first-order layers before this unchanged older view.\n",
+            "const projectPublicProductEstimatePredecessor = (file: string, source: string) =>\n",
+            "  projectPublicProductEstimate9743Predecessor(file, projectFirstOrderAuthorityPredecessor(file, projectKefuProductMediaPredecessor(file, source)));\n"
+          ]
+        },
+        {
+          "start": 9,
+          "after": [
+            "const priorSource = (file: string) => projectPurchasedLabelOperationsPredecessor(file,\n",
+            "  projectCurrentSourceToPurchasedOperations(file, readFileSync(resolve(root, file), 'utf8')));\n"
+          ],
+          "before": [
+            "const priorSource = (file:string) => projectPurchasedLabelOperationsPredecessor(file,projectPublicProductEstimatePredecessor(file,readFileSync(resolve(root,file),'utf8')));\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,10 @@ import { projectPurchasedLabelAuthorPredecessor } from './purchasedLabelAuthorSo
 import { projectPurchasedLabelRunnerPredecessor } from './purchasedLabelStorageRunnerSourceContinuity';
 import { projectOutLabelRunnerPredecessor } from './outProductLabelRunnerSourceContinuity';
 import { projectUnitDiscoveryPredecessor } from './unitDiscoverySourceContinuity';
-import { projectProviderTransportPredecessor, providerTransportSourceContinuity } from './providerTransportSourceContinuity';
+import { projectProviderHistoricalInput } from './providerHistoricalInputs';
+import { projectCurrentProviderReaderPredecessor } from './currentProviderReaderSourceBinding';
+import { projectWorkflowToPurchasedOperations } from './historicalWorkflowPackageBridge';
+import { projectProviderTransportFromPublicProductEstimateView, providerTransportSourceContinuity } from './providerTransportSourceContinuity';
 
 interface Image { bytes: number; sha256: string }
 interface Edit { start: number; after: string[]; before: string[] }
@@ -43,16 +46,39 @@ export function projectV1RouteBeforeCommittedChanges(source: string): string {
   return source;
 }
 
-export function projectCurrentProviderTransportPredecessor(file: string, source: string): string {
-  if (file !== route) return projectProviderTransportPredecessor(file, source);
-  if (providerTransportSourceContinuity.sources.some(row => row.file === file)) throw Error('V1 route unexpectedly enters fixed provider rows');
+function projectToPurchasedOperations(file: string, source: string): string {
   source = projectKefuProductMediaPredecessor(file, source);
   source = projectFirstOrderAuthorityPredecessor(file, source);
   source = projectPublicProductEstimatePredecessor(file, source);
-  source = projectV1RouteBeforeCommittedChanges(source);
+  if (file === route) return projectV1RouteBeforeCommittedChanges(source);
+  return projectProviderHistoricalInput(file, source);
+}
+
+/** Entry for a complete physical source; every selected successor has one exact admissible image. */
+export function projectCurrentSourceToPurchasedOperations(file: string, source: string): string {
+  source = projectCurrentProviderReaderPredecessor(file, source);
+  if (file === '.github/workflows/workers-runtime-linux.yml') source = projectWorkflowToPurchasedOperations(source);
+  return projectToPurchasedOperations(file, source);
+}
+
+function projectTransport(file: string, source: string): string {
+  if (providerTransportSourceContinuity.sources.some(row => row.file === file)) {
+    // These thirty rows are disjoint from the public-product-estimate sources.
+    // The original provider projector also verifies its unchanged full Git predecessor.
+    return projectProviderTransportFromPublicProductEstimateView(file, source);
+  }
   source = projectPurchasedLabelOperationsPredecessor(file, source);
   source = projectPurchasedLabelAuthorPredecessor(file, source);
   source = projectPurchasedLabelRunnerPredecessor(file, source);
   source = projectOutLabelRunnerPredecessor(file, source);
   return projectUnitDiscoveryPredecessor(file, source);
+}
+
+export function projectCurrentProviderTransportPredecessor(file: string, source: string): string {
+  return projectTransport(file, projectCurrentSourceToPurchasedOperations(file, source));
+}
+
+/** The refund file reader has already validated the workflow and December reader layers. */
+export function projectProviderTransportFromRefundReader(file: string, source: string): string {
+  return projectTransport(file, projectToPurchasedOperations(file, source));
 }

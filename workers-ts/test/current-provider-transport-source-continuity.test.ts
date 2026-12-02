@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { projectCurrentProviderTransportPredecessor, projectV1RouteBeforeCommittedChanges } from './helpers/currentProviderTransportSourceContinuity';
+import { providerTransportSourceContinuity } from './helpers/providerTransportSourceContinuity';
+import { publicProductEstimateProof } from './helpers/publicProductEstimateSourceContinuity';
+import { projectCurrentSourceToPurchasedOperations, projectCurrentProviderTransportPredecessor, projectV1RouteBeforeCommittedChanges } from './helpers/currentProviderTransportSourceContinuity';
 import { projectPublicProductEstimatePredecessor } from './helpers/publicProductEstimateSourceContinuity';
 import { projectCurrentProviderReaderPredecessor } from './helpers/currentProviderReaderSourceBinding';
 
@@ -41,4 +43,38 @@ describe('current provider route history', () => {
     }
     expect(projectCurrentProviderReaderPredecessor('unrelated.ts', 'unaltered')).toBe('unaltered');
   });
+});
+
+
+describe('physical inputs to the dated provider checks', () => {
+  it('preserves live queue-test admissions and refuses an increased native runner budget', () => {
+    const file = 'workers-ts/scripts/run-local-finance-postgres.mjs';
+    const current = readFileSync(resolve(root, file), 'utf8');
+    expect(current.split("    'test/purchased-product-label-author-native.test.ts',\n")).toHaveLength(3);
+    const changed = current.replace('? 25 : 10) * 60_000', '? 25 : 11) * 60_000');
+    expect(changed).not.toBe(current);
+    expect(() => projectCurrentSourceToPurchasedOperations(file, changed)).toThrow();
+    const historic = projectCurrentSourceToPurchasedOperations(file, current);
+    expect(() => projectCurrentSourceToPurchasedOperations(file, historic)).toThrow();
+  });
+
+  it('keeps the provider and public estimate source inventories disjoint', () => {
+    const estimate = new Set(publicProductEstimateProof.sources.map(row => row.file));
+    expect(providerTransportSourceContinuity.sources.filter(row => estimate.has(row.file))).toEqual([]);
+  });
+
+  for (const file of [
+    'workers-ts/src/migrations/auditRuntimeBusinessPrivileges.ts',
+    'workers-ts/src/services/work/EnterpriseWechatProviderClient.ts',
+    'workers-ts/test/ci-gate-capacity.test.ts',
+    'workers-ts/test/helpers/rechargeRefundSourceContinuity.ts',
+  ]) {
+    it('rejects changed or previously accepted physical bytes for ' + file, () => {
+      const current = readFileSync(resolve(root, file), 'utf8');
+      const previous = projectCurrentSourceToPurchasedOperations(file, current);
+      expect(previous).not.toBe(current);
+      for (const changed of [previous, current + '\n', current.slice(1)])
+        expect(() => projectCurrentSourceToPurchasedOperations(file, changed)).toThrow();
+    });
+  }
 });

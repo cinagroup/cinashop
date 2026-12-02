@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "readerWiring": {
+    "file": "workers-ts/test/helpers/rechargeRefundSourceContinuity.ts",
+    "inputCommit": null,
+    "predecessorCommit": "4cf1d188172c18e45cbfdf8939045dfae1e5359e",
+    "current": {
+      "bytes": 19021,
+      "sha256": "f47db7641ad6ac809995058ad89ab012da39d7ebb9be2372896ea78211db313f",
+      "gitBlobSha1": "9b90412e90a5db648afd2a42ff71edac263544a1"
+    },
+    "predecessor": {
+      "bytes": 18389,
+      "sha256": "3f2ee78d26432826aa976d5b8f4acfd0aa6108c8f0f87cc665646cb627cd5cc8",
+      "gitBlobSha1": "d4e487166b1fffdcf0fb7f96a1a2456dfe496797"
+    },
+    "inverseEdits": [
+      {
+        "start": 610,
+        "removeBytes": 44,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 1265,
+        "removeBytes": 112,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 16766,
+        "removeBytes": 319,
+        "restoreUtf8": "selected="
+      },
+      {
+        "start": 18102,
+        "removeBytes": 392,
+        "restoreUtf8": "output=view==='refund'?previous:view==='recharge'?old.projectRechargeNoticePredecessor(name,previous)\n  :old.projectMembershipHistoricalSource(name,name==='workers-ts/package.json'?projectPackageToMembership(previous):previous"
+      }
+    ]
+  },
+  "sourceHistory": [
+    {
+      "file": "workers-ts/scripts/run-local-finance-postgres.mjs",
+      "inputCommit": "a9157320e351cfeb5ecdb50817e45ecf3ede4a06",
+      "predecessorCommit": "fbc25a26d578e18a34bdbc113010c5bc96993902",
+      "current": {
+        "bytes": 149183,
+        "sha256": "01937722fa5ad5f5dc26c0820a7f4d0704ede9d4ba851ded90ccf6c328422b06",
+        "gitBlobSha1": "ba20491b81cec2fdb3691d5a1cf992c8db9fcc2e"
+      },
+      "predecessor": {
+        "bytes": 139955,
+        "sha256": "32c5fff9c6dbfaa30720fbd72dd729a3ea7a1e7fc3a02be5515fb541af55a074",
+        "gitBlobSha1": "abf70bff2a4b03ad404d5806e9e07a5cccc4022e"
+      },
+      "inverseEdits": [
+        {
+          "start": 4692,
+          "removeBytes": 1601,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 23807,
+          "removeBytes": 353,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 26254,
+          "removeBytes": 340,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 28131,
+          "removeBytes": 1135,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30524,
+          "removeBytes": 42,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 72154,
+          "removeBytes": 520,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 87056,
+          "removeBytes": 2277,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 105814,
+          "removeBytes": 1135,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 108207,
+          "removeBytes": 42,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 130914,
+          "removeBytes": 3657,
+          "restoreUtf8": "messageCenterBrowser || financeCenterBrowser || spreadPosterBrowser || distributionLevelBrowser || agentExplanationBrowser ? 60 : withdrawalApplicationBrowser ? 45 : distributionLedgersBrowser ? 40 : promoterPeopleBrowser ? 40 : promoterOrdersBrowser ? 40 : distributionRankingsBrowser ? 40 : memberLevelActivationBrowser ? 45 : membershipClauseBrowser ? 45 : membershipCouponsBrowser ? 50 : membershipHomeBrowser ? 50 : memberCardActivationBrowser ? 45 : membershipRightsBrowser ? 60 : customerProfileBrowser ? 60 : adminLevelDefinitionsBrowser ? 60 : memberLevelRecommendationsBrowser ? 60 : customerLevelOverviewBrowser ? 60 : customerGrowthRecordsBrowser ? 60 : adminMemberPackagesBrowser ? 60 : customerPointsCentreBrowser ? 60 : customerSignCentreBrowser ? 60 : adminUserFiltersBrowser ? 60 : adminWithdrawalDirectoryBrowser ? 60 : cartManagementBrowser ? 40 : diyCommunityAuthorBrowser ? 95 : diyCommerceAuthorBrowser ? 95 : diyEditorialAuthorBrowser ? 95 : diyStateAuthorBrowser ? 70 : diyListAuthorBrowser ? 70 : diyCarouselAuthorBrowser ? 70 : diyNavigationAuthorBrowser ? 70 : diyCarouselBrowser ? 70 : diyFooterBrowser ? 40 : diyCustomerServiceBrowser ? 40 : diyPageSettingsBrowser ? 50 : diyMediaReferenceBrowser ? 40 : diyPresentationBrowser ? 40 : diyNavigationBrowser ? 40 : unitShard ? 40 : (supplierRecommendImageBrowser || supplierUnitBrowser || supplierShippingEditorBrowser || supplierOrderTrackingBrowser || supplierOrderDistributionBrowser || supplierOrderFiltersBrowser || supplierOrderReviewBrowser || supplierOrderInvoiceReviewBrowser || supplierOrderPromotionsReviewBrowser || supplierOrderGiftIdentityBrowser || supplierOrderVirtualReviewBrowser || supplierRefundApplicationReviewBrowser || refundApplicationEvidenceBrowser || customerOrderRepurchaseBrowser || integralPurchaseOriginBrowser || integralPurchaseLimitsBrowser || productPurchaseAdmissionBrowser || supplierRuleInlineBrowser) ? 25 : (productEditorBrowser || supplierVideoBrowser || supplierRecycleBrowser || supplierCopyBrowser || supplierReviewBrowser || supplierDetailBrowser || supplierScheduleBrowser || supplierBrandBrowser || supplierEnsuresBrowser || supplierParametersBrowser || supplierSystemFormBrowser || supplierSkuBatchBrowser || supplierRecommendImageBrowser || supplierUnitBrowser || supplierShippingEditorBrowser || supplierOrderTrackingBrowser || supplierOrderDistributionBrowser || supplierOrderFiltersBrowser || supplierOrderReviewBrowser || supplierOrderInvoiceReviewBrowser || supplierOrderPromotionsReviewBrowser || supplierOrderGiftIdentityBrowser || supplierOrderVirtualReviewBrowser || supplierRefundApplicationReviewBrowser || refundApplicationEvidenceBrowser || customerOrderRepurchaseBrowser || integralPurchaseOriginBrowser || integralPurchaseLimitsBrowser || productPurchaseAdmissionBrowser || supplierRuleInlineBrowser || supplierOrderEdit"
+        },
+        {
+          "start": 143264,
+          "removeBytes": 987,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/auditRuntimeBusinessPrivileges.ts",
+      "inputCommit": "f326a3a3142c36b72e2effb5908fc3d7db0f77fe",
+      "predecessorCommit": "2e63c407db8b66baae76efbcb111f325417d1ad9",
+      "current": {
+        "bytes": 51633,
+        "sha256": "058aa9f7dc02fba29d8fa4db4c34808cfdeb5c0f6cf187c3b55a455b259d68e5",
+        "gitBlobSha1": "d51a08a12c7bbdb2cf4aa65aae8a15ea9ce7962e"
+      },
+      "predecessor": {
+        "bytes": 49773,
+        "sha256": "843cabc2feb45596a80ac6d2f3a703f59fd849a2b38052a50054a8967e3d41d7",
+        "gitBlobSha1": "40dd08a683d4bfc7d3f26186cf45535ae92d7864"
+      },
+      "inverseEdits": [
+        {
+          "start": 6517,
+          "removeBytes": 258,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30665,
+          "removeBytes": 1602,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/ci-gate-capacity.test.ts",
+      "inputCommit": "0ee4c65b8bfe69c8d20d2c3d6698853a29d748d4",
+      "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+      "current": {
+        "bytes": 12735,
+        "sha256": "7beef6d0bca2c2243beb0077ef7acb8abb6b62f93437c970a592a0d4a15cbb91",
+        "gitBlobSha1": "22d51ad65650fc9f1414a564a43142bbc5dfb2f6"
+      },
+      "predecessor": {
+        "bytes": 10290,
+        "sha256": "28b66d825465c7dae3d6df0d956a0aa4ef394fae6901f33e41724b964c2de3f5",
+        "gitBlobSha1": "d368eabea5e4c59bd44ec27317f6723f043ee193"
+      },
+      "inverseEdits": [
+        {
+          "start": 1615,
+          "removeBytes": 43,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1765,
+          "removeBytes": 26,
+          "restoreUtf8": "both unchanged gate groups"
+        },
+        {
+          "start": 2007,
+          "removeBytes": 353,
+          "restoreUtf8": "'run: |\\n          test \"$UNIT_RESULT\" = \"success\"\\n          test \"$CATALOG"
+        },
+        {
+          "start": 2467,
+          "removeBytes": 2125,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/work/EnterpriseWechatProviderClient.ts",
+      "inputCommit": "975c7ddb5ded3b23cc51c1dd423948afe4e675b0",
+      "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+      "current": {
+        "bytes": 41348,
+        "sha256": "7ab6ba753b0a97c76056d556a7fdd15882442f23d07748c65502cd358c8e70dd",
+        "gitBlobSha1": "1e9c6f2302d5012c56dcb96b3107431ba3e51a66"
+      },
+      "predecessor": {
+        "bytes": 32532,
+        "sha256": "416a3ebf31cc87e253fc704841a54805ae5d742a32343d3f2f24355bf345ebf1",
+        "gitBlobSha1": "d6abc8f0c621565323f97f32f16ebfeafb7f56da"
+      },
+      "inverseEdits": [
+        {
+          "start": 171,
+          "removeBytes": 827,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14674,
+          "removeBytes": 2470,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 22035,
+          "removeBytes": 301,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 22374,
+          "removeBytes": 9,
+          "restoreUtf8": "\"external_contact_send_welcome\""
+        },
+        {
+          "start": 22589,
+          "removeBytes": 10,
+          "restoreUtf8": "message"
+        },
+        {
+          "start": 22629,
+          "removeBytes": 1317,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 31393,
+          "removeBytes": 3712,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 37437,
+          "removeBytes": 52,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 37811,
+          "removeBytes": 66,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 38033,
+          "removeBytes": 90,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/rechargeRefundSourceContinuity.ts",
+      "inputCommit": "416921f484e6799fae323e7c3e9334d76dff8eb1",
+      "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+      "current": {
+        "bytes": 17846,
+        "sha256": "be915d09e994a25dc064f0bde29c75cadd86906593b4d098f7153c65158ec3ca",
+        "gitBlobSha1": "192ca865109f327e5e09d2ee73ac726040e0f276"
+      },
+      "predecessor": {
+        "bytes": 16853,
+        "sha256": "f6cff6ef5ff9d156fa555fa9ed87e21db1568d3597190647ffcda16b21297f6e",
+        "gitBlobSha1": "6bdf78385de67aaf570c2f24116d707fbf88c95a"
+      },
+      "inverseEdits": [
+        {
+          "start": 631,
+          "removeBytes": 375,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 15964,
+          "removeBytes": 267,
+          "restoreUtf8": "selected="
+        },
+        {
+          "start": 16561,
+          "removeBytes": 342,
+          "restoreUtf8": "physical=typeof value==='string'?value:decode(value)"
+        },
+        {
+          "start": 17241,
+          "removeBytes": 70,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ],
+  "noticeInput": {
+    "file": "view/uniapp-ts/scripts/d3-advisory-gate.test.cjs",
+    "inputCommit": "10206628d6431c100604e37430f22cd12259aaf3",
+    "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+    "current": {
+      "bytes": 58872,
+      "sha256": "ad58ad07499ec0a12e3136b51504d16b29fb36c8f2e6ccd1f8c978de6d100aae",
+      "gitBlobSha1": "197a6020de966ef9d5e60c6defd13769b1dbaa6f"
+    },
+    "predecessor": {
+      "bytes": 54018,
+      "sha256": "e6b536e0ea2a7c04a2ccd39db87a2942143e712c5a5b78037cb96508bc30ccf4",
+      "gitBlobSha1": "3b28f3f821c71b01974481ab152f53d543a2d976"
+    },
+    "inverseEdits": [
+      {
+        "start": 233,
+        "removeBytes": 13,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 16712,
+        "removeBytes": 249,
+        "restoreUtf8": "env = { ...process.env, D3_AUDIT_FIXTURE: fil"
+      },
+      {
+        "start": 17536,
+        "removeBytes": 38,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 17924,
+        "removeBytes": 2341,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 50994,
+        "removeBytes": 2170,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 54872,
+        "removeBytes": 99,
+        "restoreUtf8": "adFileSync(resolve(__dirname, 'd3-advisory-gate.cjs')"
+      },
+      {
+        "start": 58830,
+        "removeBytes": 42,
+        "restoreUtf8": ""
+      }
+    ]
+  },
+  "membershipInputs": [
+    {
+      "file": "view/admin-ts/src/router/index.ts",
+      "inputCommit": "4cf1d188172c18e45cbfdf8939045dfae1e5359e",
+      "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+      "current": {
+        "bytes": 31716,
+        "sha256": "0f84fcf101204a7710881a7cafffe6339a917b1cc144cac8397d7d14c6ad07b6",
+        "gitBlobSha1": "2cde7e891532a6c1d9d97fbf38dc30809ab06a18"
+      },
+      "predecessor": {
+        "bytes": 31532,
+        "sha256": "2daf13c5f9699fdde0cff2e7d0977cc384b8ce7292edb196e7cb672f8cd04529",
+        "gitBlobSha1": "de851d62a4d1f78129e375d973e9af898b3a41ac"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 72,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 31156,
+          "removeBytes": 112,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "inputCommit": "4cf1d188172c18e45cbfdf8939045dfae1e5359e",
+      "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+      "current": {
+        "bytes": 24470,
+        "sha256": "bb62098e9d604b804037ea9f19aaae5c08187820972b43522a53f91bbe149314",
+        "gitBlobSha1": "403324e2f35b0e3ee0406f7f6b7f6cef6955b40a"
+      },
+      "predecessor": {
+        "bytes": 23424,
+        "sha256": "8358b8e6dd8cde4c236a6e3dde51056e633041d22f2cd20c73623a83b7625c4a",
+        "gitBlobSha1": "0f150e6009f975bfb9ecdc6f6402ec80e9af4fef"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 290,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3609,
+          "removeBytes": 133,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5254,
+          "removeBytes": 30,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9257,
+          "removeBytes": 78,
+          "restoreUtf8": "\", coverage: \"partial_replacement\""
+        },
+        {
+          "start": 17805,
+          "removeBytes": 19,
+          "restoreUtf8": "candidate_covered"
+        },
+        {
+          "start": 22518,
+          "removeBytes": 547,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/AdminCrudController.ts",
+      "inputCommit": "4cf1d188172c18e45cbfdf8939045dfae1e5359e",
+      "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+      "current": {
+        "bytes": 111584,
+        "sha256": "93f2644be787ebe7e2b1bada540f81f8836e2d1a2f5e1fd9da780de31a6fc59c",
+        "gitBlobSha1": "41f84b806a9dc30add4b2e42684a08ae6f78ab90"
+      },
+      "predecessor": {
+        "bytes": 109883,
+        "sha256": "1644287beed0a972fcc75015e87cb16973039490bce45f6f1c8ee9d55c52ac4f",
+        "gitBlobSha1": "f8ff8325ea39c8534fa78e3be33e5c198d30465b"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 250,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16936,
+          "removeBytes": 271,
+          "restoreUtf8": "OST /api/admin/order/remark/:orderId — 订单备注"
+        },
+        {
+          "start": 17260,
+          "removeBytes": 1744,
+          "restoreUtf8": "const orderId = c.req.param(\"orderId\") ?? \"\";\n  const body = (await c.req.json().catch(() => ({}))) as { remark?: string };\n  const container = c.get(\"container\");\n  const order = await container.storeOrderDao.findByOrderId(orderId);\n  if (!order) return jsonFail(c, \"订单不存在\");\n  await container.storeOrderDao.update(order.id, { remark: body.remark ?? \"\" });\n  await container.storeOrderStatusDao.log(order.id, \"remark\", `管理员备注: ${body.remark ?? \"\"}`);\n  return jsonOk(c, null, \"备注成功\""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "inputCommit": "4cf1d188172c18e45cbfdf8939045dfae1e5359e",
+      "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+      "current": {
+        "bytes": 129367,
+        "sha256": "b434c973f3a35c14f4e7babe8e2dde183699addea07b198fc7bc0021f1982b65",
+        "gitBlobSha1": "d91354e6e6e5ee270739bcfe81a57021466be28e"
+      },
+      "predecessor": {
+        "bytes": 128687,
+        "sha256": "7330d15fa42371f2d532f1d991f4db5b2638dce32cc03c075c38b1d59ed9bebb",
+        "gitBlobSha1": "f7a4fc62d1f63a93ecaad846adad11429bb47785"
+      },
+      "inverseEdits": [
+        {
+          "start": 42886,
+          "removeBytes": 732,
+          "restoreUtf8": "post(\"/order/remark/:id\", adminAuth, AdminCrud.admin"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/local-finance-postgres-runner.test.ts",
+      "inputCommit": "a9157320e351cfeb5ecdb50817e45ecf3ede4a06",
+      "predecessorCommit": "82daf0a3f1a644f7a1aab3d8a174d6cdd004233c",
+      "current": {
+        "bytes": 224162,
+        "sha256": "75328d0d2178281739037f75f42d1ad3e1c6ae1641f1f39fa840f0b2392cc646",
+        "gitBlobSha1": "546ab3fe69f3b3f7ec6deae0e6eaff70e8d05d57"
+      },
+      "predecessor": {
+        "bytes": 200870,
+        "sha256": "35a2a90d51771551d14944d473949b8f01315bbbd0756eeb39cdeba073e8498f",
+        "gitBlobSha1": "f377d497d6977d7b9aea5db7de575d1ab8c408c7"
+      },
+      "inverseEdits": [
+        {
+          "start": 105267,
+          "removeBytes": 38,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 105866,
+          "removeBytes": 1714,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 202622,
+          "removeBytes": 21540,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}

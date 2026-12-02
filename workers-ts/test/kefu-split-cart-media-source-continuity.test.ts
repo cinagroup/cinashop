@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { readKefuRetainedProof } from './helpers/kefuRetainedProofReader';
+import { projectKefuProofReaderPredecessor } from './helpers/kefuProofReaderSourceBinding';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KEFU_SPLIT_CART_MEDIA_PREDECESSOR, KEFU_SPLIT_CART_MEDIA_PROOF_FILE, KEFU_SPLIT_CART_MEDIA_PROOF_SHA256,
   KEFU_SPLIT_CART_MEDIA_SOURCES, kefuSplitCartMediaImage, kefuSplitCartMediaProof as proof,
-  isKefuSplitCartMediaSource, projectKefuSplitCartMediaPredecessor } from './helpers/kefuSplitCartMediaSourceContinuity';
+  isKefuSplitCartMediaSource, projectKefuSplitCartMediaFromReaderPredecessor as projectKefuSplitCartMediaPredecessor } from './helpers/kefuSplitCartMediaSourceContinuity';
 const root = resolve(import.meta.dirname, '../..');
-const physical = (file: string) => readFileSync(resolve(root, file), 'utf8');
+const physical = (file: string) => projectKefuProofReaderPredecessor(file, readFileSync(resolve(root, file), 'utf8'));
 const sha = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
 const sources = [
   "workers-ts/scripts/run-local-finance-postgres.mjs",
@@ -180,7 +182,20 @@ describe('Kefu split-cart media complete physical current sources before fixed54
     }
   });
   it('preserves every earlier immutable proof and unchanged helper byte', () => {
-    for (const row of retained) expect(sha(readFileSync(resolve(root, row.path)))).toBe(row.sha256);
+    for (const row of retained) expect(sha(readKefuRetainedProof(row.path))).toBe(row.sha256);
+  });
+  it.each([
+    ['kefu-order-media-source-continuity.test.ts', '5b1f4f3c8f7bfa491e71e348d2ecaa320c9f69e0'],
+    ['kefu-product-media-source-continuity.test.ts', 'c7f08eb0ca04c8a7374e93319e883e91e1169347'],
+    ['purchased-label-author-source-continuity.test.ts', 'b2d5be55656a1bb1e174aafb977c7bfb6291a8be'],
+    ['public-product-estimate-source-continuity.test.ts', 'b7eb4e328f3d71bc34c6df56212f60fe067b1561'],
+  ])('reconstructs the dated reader for %s only from complete current bytes', (name, blob) => {
+    const file = 'workers-ts/test/' + name, current = readFileSync(resolve(root, file), 'utf8');
+    const previous = projectKefuProofReaderPredecessor(file, current);
+    expect(kefuSplitCartMediaImage(previous).gitBlobSha1).toBe(blob);
+    for (const changed of [previous, current + '\n', 'X' + current.slice(1)]) {
+      expect(() => projectKefuProofReaderPredecessor(file, changed)).toThrow();
+    }
   });
   it('deep-freezes proof images, origins and exact unique inverse anchors', () => {
     expect(Object.isFrozen(proof)).toBe(true); expect(Object.isFrozen(proof.sources)).toBe(true);

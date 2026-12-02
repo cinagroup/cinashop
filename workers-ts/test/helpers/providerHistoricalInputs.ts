@@ -1,0 +1,64 @@
+import { Buffer } from 'node:buffer';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+interface Image { bytes: number; sha256: string; gitBlobSha1: string }
+interface Row {
+  file: string;
+  current: Image;
+  predecessor: Image;
+  inverseEdits: { start: number; removeBytes: number; restoreUtf8: string }[];
+}
+
+const raw = readFileSync(resolve(import.meta.dirname, '../fixtures/provider-historical-inputs-20261202.json'));
+const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+if (sha(raw) !== 'ea633303a6c51eadf8897d04f102f2da37ace5f6aaa75bb7559820f7f90775bf')
+  throw Error('Provider historical inputs proof differs');
+const decode = (value: Uint8Array) => new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(value);
+const proof: { readerWiring: Row; sourceHistory: Row[]; noticeInput: Row; membershipInputs: Row[] } = JSON.parse(decode(raw));
+
+function matches(bytes: Buffer, image: Image): boolean {
+  return bytes.length === image.bytes && sha(bytes) === image.sha256
+    && createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex') === image.gitBlobSha1;
+}
+
+function reverse(row: Row, source: string): string {
+  if (typeof source !== 'string') throw Error('Provider historical inputs complete current source differs');
+  const current = Buffer.from(source, 'utf8');
+  if (!matches(current, row.current)) throw Error('Provider historical inputs complete current source differs');
+  const chunks: Buffer[] = [];
+  let cursor = 0;
+  for (const { start, removeBytes, restoreUtf8 } of row.inverseEdits) {
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(removeBytes) || start < cursor
+      || removeBytes < 0 || start + removeBytes > current.length) throw Error('Provider historical input inverse differs');
+    chunks.push(current.subarray(cursor, start), Buffer.from(restoreUtf8, 'utf8'));
+    cursor = start + removeBytes;
+  }
+  chunks.push(current.subarray(cursor));
+  const previous = Buffer.concat(chunks);
+  if (!matches(previous, row.predecessor)) throw Error('Provider historical input complete predecessor differs');
+  return decode(previous);
+}
+
+/** Input to the December 1 historical reader proof. */
+export function projectProviderReaderWiring(file: string, source: string): string {
+  return file === proof.readerWiring.file ? reverse(proof.readerWiring, source) : source;
+}
+
+/** Input to the November operations/transport proofs after their newer, independently checked layers. */
+export function projectProviderHistoricalInput(file: string, source: string): string {
+  const row = proof.sourceHistory.find(item => item.file === file);
+  return row ? reverse(row, source) : source;
+}
+
+export function projectRechargeNoticeInput(file: string, source: string): string {
+  return file === proof.noticeInput.file ? reverse(proof.noticeInput, source) : source;
+}
+
+export const isMembershipInput = (file: string) => proof.membershipInputs.some(item => item.file === file);
+
+export function projectMembershipInput(file: string, source: string): string {
+  const row = proof.membershipInputs.find(item => item.file === file);
+  return row ? reverse(row, source) : source;
+}
