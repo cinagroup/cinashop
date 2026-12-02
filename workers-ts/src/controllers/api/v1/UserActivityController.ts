@@ -525,9 +525,9 @@ export async function bargainList(c: C) {
 }
 
 export async function bargainDetail(c: C) {
+  privateNoStore(c);
   const view = c.req.query("view"), participationId = c.req.query("bargain_user_id");
   if (view === "help") {
-    privateNoStore(c);
     const query = new URL(c.req.url).searchParams;
     for (const key of query.keys()) {
       if (!["view", "bargain_user_id", "bargain_user_uid"].includes(key) || query.getAll(key).length !== 1)
@@ -538,7 +538,6 @@ export async function bargainDetail(c: C) {
     ));
   }
   if (view !== undefined || participationId !== undefined) {
-    privateNoStore(c);
     if (view !== "skus" || c.req.queries("view")?.length !== 1) throw new ValidateException("砍价详情视图无效");
     if (participationId !== undefined && c.req.queries("bargain_user_id")?.length !== 1) throw new ValidateException("砍价记录ID无效");
     return jsonOk(c, await new BargainSkuCatalogService(c.get("container"),c.env.APP_KEY).read(

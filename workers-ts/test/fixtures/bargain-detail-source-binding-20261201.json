@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "base_commit": "fbabf56ac3af969154406e73d5cfe4eb9f3ef5ea",
+  "sources": [
+    {
+      "file": "workers-ts/src/controllers/api/v1/UserActivityController.ts",
+      "before_sha256": "8c1910fe7e3826bacd7aa222db3f145f7a9fefcba69e60d2221be90b66a563af",
+      "after_sha256": "d8e4cc80d38a3ff6cf52ba81e15d24a0c0113a84a5b9a52bd030d180985349bd",
+      "before_bytes": 23478,
+      "after_bytes": 23453,
+      "edits": [
+        {
+          "start": 527,
+          "after": [
+            "  privateNoStore(c);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 530,
+          "after": [],
+          "before": [
+            "    privateNoStore(c);\n"
+          ]
+        },
+        {
+          "start": 540,
+          "after": [],
+          "before": [
+            "    privateNoStore(c);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/activity/ActivityService.ts",
+      "before_sha256": "69802b1ebe5fa2dfe8fbef52120bb7f4d8d644ddb8a0744aa9c679ecd157f214",
+      "after_sha256": "17e608e4692bdd991df9466d79a8a43d7b9395eebd3ea09c956f790f235d3a7b",
+      "before_bytes": 44888,
+      "after_bytes": 45218,
+      "edits": [
+        {
+          "start": 426,
+          "after": [
+            "    if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) {\n",
+            "      throw new ValidateException(\"砍价活动ID无效\");\n",
+            "    }\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 430,
+          "after": [
+            "    if (!item || item.status !== 1 || item.isDel !== 0) throw new NotFoundException(\"砍价商品不存在\");\n",
+            "    // The default public view must not inherit internal accounting or form\n",
+            "    // columns when the DAO returns a complete activity row.\n",
+            "    return safeActivityRow(item);\n"
+          ],
+          "before": [
+            "    if (!item) throw new NotFoundException(\"砍价商品不存在\");\n",
+            "    return item;\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "boundary": "Exact source predecessor projection for historical tests only; runtime reads remain unchanged."
+}

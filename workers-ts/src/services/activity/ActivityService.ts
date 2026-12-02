@@ -424,9 +424,14 @@ export class ActivityService {
   }
 
   async bargainDetail(id: number) {
+    if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) {
+      throw new ValidateException("砍价活动ID无效");
+    }
     const item = await this.container.storeBargainDao.getById(id);
-    if (!item) throw new NotFoundException("砍价商品不存在");
-    return item;
+    if (!item || item.status !== 1 || item.isDel !== 0) throw new NotFoundException("砍价商品不存在");
+    // The default public view must not inherit internal accounting or form
+    // columns when the DAO returns a complete activity row.
+    return safeActivityRow(item);
   }
 
   // ─── 积分商城 ─────────────────────────────────────────────
