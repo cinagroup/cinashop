@@ -5,7 +5,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { prepareCandidateConfigs } from './native-typecheck-candidate.mjs';
+import { prepareCandidateConfigs, verifyOriginalApiReport } from './native-typecheck-candidate.mjs';
+import { createHash } from 'node:crypto';
+import './native-original-resolution-capture.test.mjs';
+import { captureOriginalResolution, snapshotOriginalOptions } from './native-original-resolution-capture.mjs';
 import { captureResolutionProcess } from './native-resolution-process.mjs';
 import './native-resolution-compare.test.mjs';
 import './native-resolution-process.test.mjs';
@@ -122,5 +125,97 @@ test('refuses local full-graph execution before inspecting compiler or project c
     assert.equal(capture.status, 1);
     assert.match(readFileSync(capture.stderr.path, 'utf8'), /CI Linux x64 runner required/);
     assert.equal(capture.stdout.bytes, 0);
+  } finally { f.dispose(); }
+});
+
+
+function apiAdmissionFixture() {
+  const root = '/synthetic-observation';
+  const hash = value => createHash('sha256').update(value).digest('hex');
+  const file = (path, source) => ({ path, realpath: path, bytes: Buffer.byteLength(source), sha256: hash(source) });
+  const config = file(`${root}/tsconfig.json`, '{}');
+  const roots = [`${root}/a.ts`], ambientFile = `${root}/node_modules/@types/fixture/index.d.ts`;
+  const compiler = { version: '5.9.3', main: `${root}/typescript.js`, mainBytes: 1,
+    mainSha256: hash('a'), packagePath: `${root}/package.json`, packageBytes: 1, packageSha256: hash('b') };
+  const report = { schema: 'original-resolution-capture/v1', compiler, configPath: config.path, configSources: [config],
+    roots, rootsSha256: hash(JSON.stringify(roots)), explicitTypes: ['fixture'], options: { strict: true },
+    files: [file(roots[0], 'export {};'), file(ambientFile, 'declare const x: string;')],
+    edges: [{ kind: 'module', from: roots[0], request: 'unresolved-example', rawModeDefined: true, rawMode: 99, resolved: null }],
+    ambient: [{ request: 'fixture', rawModeDefined: false, rawMode: null,
+      resolved: { resolvedFileName: ambientFile, primary: true } }], undefinedModeCount: 1 };
+  const expected = { output: `${root}/unit.original-api.json`, configPath: config.path,
+    configBytes: config.bytes, configSha256: config.sha256, compiler, options: { strict: true }, rootFiles: roots,
+    ambientTypes: [{ requested: 'fixture', original: ambientFile }] };
+  const encode = current => {
+    const bytes = Buffer.from(JSON.stringify(current));
+    const summary = { schema: 'original-resolution-capture-summary/v1', output: expected.output,
+      bytes: bytes.length, sha256: hash(bytes), configPath: config.path, rootsSha256: current.rootsSha256,
+      rootCount: current.roots.length, sourceCount: current.files.length, edgeCount: current.edges.length,
+      ambientCount: current.ambient.length, undefinedModeCount: current.undefinedModeCount };
+    return { bytes, summary };
+  };
+  return { report, expected, encode };
+}
+test('admits a complete independent API report while retaining unresolved and undefined mode observations', () => {
+  const f = apiAdmissionFixture(), input = f.encode(f.report);
+  const result = verifyOriginalApiReport(input.bytes, input.summary, f.expected);
+  assert.equal(result.complete, true); assert.equal(result.equivalenceAccepted, false);
+  assert.equal(result.undefinedModeCount, 1); assert.equal(result.edgeCount, 1);
+});
+for (const mutation of ['roots', 'ambient', 'config', 'compiler', 'bytes', 'mode', 'options']) {
+  test(`rejects independent API evidence with changed ${mutation}`, () => {
+    const f = apiAdmissionFixture();
+    if (mutation === 'roots') f.report.roots = ['/foreign/root.ts'];
+    if (mutation === 'ambient') f.report.ambient[0].resolved.resolvedFileName = '/foreign/ambient.d.ts';
+    if (mutation === 'config') f.report.configSources[0].sha256 = '0'.repeat(64);
+    if (mutation === 'compiler') f.report.compiler = { ...f.report.compiler, mainSha256: '0'.repeat(64) };
+    if (mutation === 'mode') f.report.edges[0].rawMode = 200;
+    if (mutation === 'options') f.report.options.strict = false;
+    const input = f.encode(f.report);
+    if (mutation === 'bytes') input.summary.sha256 = '0'.repeat(64);
+    assert.throws(() => verifyOriginalApiReport(input.bytes, input.summary, f.expected), /original API observation/);
+  });
+}
+
+
+test('original API CLI refuses local and foreign-workspace graphs before inspecting project configs', async () => {
+  const f = fixture();
+  try {
+    for (const foreign of [false, true]) {
+      const env = { ...process.env };
+      delete env.GITHUB_ACTIONS;
+      if (foreign) { env.GITHUB_ACTIONS = 'true'; env.GITHUB_WORKSPACE = f.root; env.RUNNER_TEMP = f.root; }
+      const suffix = foreign ? 'foreign' : 'local';
+      const capture = await captureResolutionProcess({ command: process.execPath,
+        args: [fileURLToPath(new URL('./native-original-resolution-capture.mjs', import.meta.url)),
+          '--config', '/nonexistent/original.json', '--output', join(f.root, `${suffix}.json`)],
+        cwd: f.root, env, stdoutPath: join(f.root, `${suffix}.stdout.log`), stderrPath: join(f.root, `${suffix}.stderr.log`) });
+      assert.equal(capture.status, 1); assert.equal(capture.stdout.bytes, 0);
+      assert.match(readFileSync(capture.stderr.path, 'utf8'), foreign
+        ? /workspace differs/ : /CI Linux x64 runner required/);
+    }
+  } finally { f.dispose(); }
+});
+
+
+test('admits an API report from a real tiny original program with independently parsed options and roots', () => {
+  const f = fixture();
+  try {
+    const cap = { maxRoots: 4, maxFiles: 200, maxEdges: 500, maxFileBytes: 4194304,
+      maxSourceBytes: 33554432, maxOutputBytes: 4194304 };
+    const compiler = { fixture: 'real pinned TS5 API, synthetic input only' };
+    const report = captureOriginalResolution({ ts: ts5, configPath: f.unit, limits: cap, compilerIdentity: compiler });
+    const parsed = ts5.getParsedCommandLineOfConfigFile(f.unit, {}, { ...ts5.sys, onUnRecoverableConfigFileDiagnostic: assert.fail });
+    const bytes = Buffer.from(JSON.stringify(report) + '\n'), configBytes = readFileSync(f.unit);
+    const hash = value => createHash('sha256').update(value).digest('hex');
+    const output = join(f.root, 'fixture.original-api.json');
+    const summary = { schema: 'original-resolution-capture-summary/v1', output, bytes: bytes.length, sha256: hash(bytes),
+      configPath: f.unit, rootsSha256: report.rootsSha256, rootCount: report.roots.length, sourceCount: report.files.length,
+      edgeCount: report.edges.length, ambientCount: report.ambient.length, undefinedModeCount: report.undefinedModeCount };
+    const expected = { output, configPath: f.unit, configBytes: configBytes.length, configSha256: hash(configBytes),
+      compiler, rootFiles: [...parsed.fileNames].sort(), options: snapshotOriginalOptions(parsed.options, f.unit),
+      ambientTypes: [{ requested: 'fixture-ambient', original: resolve(f.worker, 'node_modules/@types/fixture-ambient/index.d.ts') }] };
+    const accepted = verifyOriginalApiReport(bytes, summary, expected);
+    assert.equal(accepted.complete, true); assert.equal(accepted.equivalenceAccepted, false); assert.equal(accepted.rootCount, 2);
   } finally { f.dispose(); }
 });

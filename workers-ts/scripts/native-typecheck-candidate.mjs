@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { captureResolutionProcess, readResolutionLines } from './native-resolution-process.mjs';
 import { parseResolutionTraceLines, compareResolutionTraces } from './native-resolution-compare.mjs';
+import { snapshotOriginalOptions } from './native-original-resolution-capture.mjs';
 
 const ownDir = dirname(fileURLToPath(import.meta.url));
 const workerDir = resolve(ownDir, '..');
@@ -121,6 +122,97 @@ function observedFileEvidence(files) {
   });
 }
 
+/** Admit one separately captured original-API observation. This verifies input
+ * identity and framing only; it does not infer equivalence with native traces. */
+export function verifyOriginalApiReport(bytes, summary, expected) {
+  const reject = message => fail(`original API observation ${message}`);
+  if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > 67108864
+      || !summary || summary.schema !== 'original-resolution-capture-summary/v1'
+      || summary.output !== expected.output || summary.bytes !== bytes.length || summary.sha256 !== sha(bytes)) reject('report bytes differ');
+  let report;
+  try { report = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)); }
+  catch { reject('report is not exact UTF8 JSON'); }
+  if (report?.schema !== 'original-resolution-capture/v1' || report.configPath !== expected.configPath
+      || !isDeepStrictEqual(report.compiler, expected.compiler)
+      || !isDeepStrictEqual(report.options, expected.options)
+      || !isDeepStrictEqual(report.roots, expected.rootFiles)
+      || report.rootsSha256 !== sha(Buffer.from(JSON.stringify(expected.rootFiles)))
+      || !isDeepStrictEqual(report.explicitTypes, expected.ambientTypes.map(item => item.requested))) reject('original input identity differs');
+  const image = item => item && typeof item.path === 'string' && isAbsolute(item.path)
+    && typeof item.realpath === 'string' && isAbsolute(item.realpath)
+    && Number.isSafeInteger(item.bytes) && item.bytes >= 0 && item.bytes <= 16777216
+    && typeof item.sha256 === 'string' && /^[a-f0-9]{64}$/.test(item.sha256);
+  if (!Array.isArray(report.configSources) || !report.configSources.length || !report.configSources.every(image)
+      || !report.configSources.some(item => item.path === expected.configPath
+        && item.bytes === expected.configBytes && item.sha256 === expected.configSha256)
+      || new Set(report.configSources.map(item => item.path)).size !== report.configSources.length) reject('configuration provenance differs');
+  if (!Array.isArray(report.files) || !report.files.length || report.files.length > 20000 || !report.files.every(image)
+      || report.files.reduce((sum, item) => sum + item.bytes, 0) > 134217728
+      || new Set(report.files.map(item => item.path)).size !== report.files.length
+      || expected.rootFiles.some(file => !report.files.some(item => item.path === file))) reject('source inventory differs');
+  const mode = row => typeof row.rawModeDefined === 'boolean'
+    && (row.rawModeDefined ? row.rawMode === 1 || row.rawMode === 99 : row.rawMode === null);
+  const resolution = row => row && mode(row) && typeof row.request === 'string' && row.request.length > 0
+    && (row.resolved === null || row.resolved && typeof row.resolved === 'object'
+      && typeof row.resolved.resolvedFileName === 'string' && isAbsolute(row.resolved.resolvedFileName));
+  if (!Array.isArray(report.edges) || report.edges.length > 100000
+      || !report.edges.every(row => resolution(row) && ['module', 'type'].includes(row.kind)
+        && typeof row.from === 'string' && isAbsolute(row.from))
+      || !Array.isArray(report.ambient) || report.edges.length + report.ambient.length > 100000
+      || report.ambient.length !== expected.ambientTypes.length || !report.ambient.every(resolution)
+      || expected.ambientTypes.some(item => !report.ambient.some(row => row.request === item.requested
+        && row.resolved?.resolvedFileName === item.original
+        && report.files.some(file => file.realpath === item.original)))) reject('resolution identity differs');
+  const counts = { rootCount: report.roots.length, sourceCount: report.files.length,
+    edgeCount: report.edges.length, ambientCount: report.ambient.length,
+    undefinedModeCount: [...report.edges, ...report.ambient].filter(row => !row.rawModeDefined).length };
+  if (report.undefinedModeCount !== counts.undefinedModeCount || summary.configPath !== expected.configPath
+      || summary.rootsSha256 !== report.rootsSha256 || Object.entries(counts).some(([key, value]) => summary[key] !== value)) reject('summary differs');
+  return { complete: true, report: { path: expected.output, bytes: bytes.length, sha256: sha(bytes) }, ...counts,
+    equivalenceAccepted: false };
+}
+
+async function captureOriginalApiObservations(configs, output, ts5, require) {
+  const script = resolve(ownDir, 'native-original-resolution-capture.mjs');
+  const main = realpathSync(require.resolve('typescript')), packagePath = realpathSync(require.resolve('typescript/package.json'));
+  const mainBytes = readFileSync(main), packageBytes = readFileSync(packagePath);
+  const compiler = { version: ts5.version, main, mainBytes: mainBytes.length, mainSha256: sha(mainBytes),
+    packagePath, packageBytes: packageBytes.length, packageSha256: sha(packageBytes) };
+  const observations = [];
+  for (const [index, item] of configs.entries()) {
+    const name = index === 0 ? 'unit' : 'runtime';
+    const reportPath = resolve(output, `${name}.original-api.json`), configBefore = readFileSync(item.originalConfig);
+    const expectedOptions = snapshotOriginalOptions(parseConfig(ts5, item.originalConfig).options, item.originalConfig);
+    const disk = statfsSync(output);
+    if (disk.bavail * disk.bsize < (2 - index) * 68157440 + 268435456) fail('insufficient disk budget for original API observations');
+    const capture = await captureResolutionProcess({ command: process.execPath,
+      args: [script, '--config', item.originalConfig, '--output', reportPath], cwd: workerDir, env: process.env,
+      stdoutPath: resolve(output, `${name}.original-api.stdout.log`), stderrPath: resolve(output, `${name}.original-api.stderr.log`),
+      timeoutMs: 120000, maxOutputBytes: 1048576 });
+    let assessment;
+    try {
+      if (!capture.complete || capture.stderr.bytes !== 0) fail('original API process incomplete or stderr not empty');
+      if (sha(readFileSync(item.originalConfig)) !== sha(configBefore)) fail('original API configuration changed during capture');
+      const summaryText = readFileSync(capture.stdout.path);
+      if (summaryText.length !== capture.stdout.bytes || sha(summaryText) !== capture.stdout.sha256) fail('original API stdout changed');
+      const summary = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(summaryText));
+      const stat = lstatSync(reportPath);
+      if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 67108864) fail('original API report missing or excessive');
+      const bytes = readFileSync(reportPath);
+      if (bytes.length !== stat.size) fail('original API report changed');
+      assessment = verifyOriginalApiReport(bytes, summary, { output: reportPath, configPath: item.originalConfig,
+        configBytes: configBefore.length, configSha256: sha(configBefore), compiler, options: expectedOptions,
+        rootFiles: item.rootFiles, ambientTypes: item.ambientTypes });
+    } catch (error) { assessment = { complete: false, equivalenceAccepted: false,
+      error: error instanceof Error ? error.message : 'original API observation failed' }; }
+    observations.push({ name, capture, scriptSha256: sha(readFileSync(script)), assessment });
+  }
+  writeFileSync(resolve(output, 'original-api-result.json'), `${JSON.stringify({ schema: 'original-api-observation/v1', observations,
+    limitations: ['Separate original-config API observations only; not a replacement for required typechecks or existing trace comparisons.',
+      'Raw undefined modes and internal resolution metadata require explicit cross-compiler mapping before any equivalence acceptance.'] }, null, 2)}\n`, { flag: 'wx' });
+  return observations;
+}
+
 async function main() {
   if (process.env.GITHUB_ACTIONS !== 'true' || process.platform !== 'linux' || process.arch !== 'x64'
       || !process.env.RUNNER_TEMP || !process.env.GITHUB_WORKSPACE) fail('CI Linux x64 runner required');
@@ -226,6 +318,10 @@ async function main() {
   // Library changes remain explicit evidence for review, even if all observed
   // project edges match. This independent job cannot accept a compiler switch.
   if (resolutions.some(r => !r.comparison.complete || r.comparison.projectEqual !== true)) process.exitCode = 1;
+  // These bounded serial children retain raw API modes without repairing or
+  // weakening the existing trace result. Original full typechecks stay required.
+  const originalApi = await captureOriginalApiObservations(configs, output, ts5, require);
+  if (originalApi.some(item => !item.assessment.complete)) process.exitCode = 1;
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
