@@ -1,9 +1,10 @@
 import type { Env } from '@/env';
 import type { Container } from '@/lib/di';
-import { cacheDelete, cacheGet, cacheSet } from '@/utils/cache';
+import { cacheDelete } from '@/utils/cache';
 import { ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import type { SeckillDefaultTemporaryQrDescriptor } from '../activity/SeckillDefaultQrContract';
 import { officialCredentialCacheKey, readOfficialAccountCredentials, type OfficialAccountCredentials } from './OfficialAccountRuntimeConfig';
+import { readOfficialShareAccessToken, readOfficialShareJson } from './OfficialAccountShareAccessToken';
 import { boundedProductShareFetch } from './ProductShareProviderPolicy';
 
 const INVALID_TOKEN_CODES = new Set([40001, 40014, 42001]);
@@ -68,13 +69,6 @@ export function validateSeckillTicketFields(ticket: unknown, qrcodeUrl: unknown,
   return { ticket, url, qrcodeUrl, expireSeconds };
 }
 
-async function readProviderJson(response: Response): Promise<Record<string, unknown>> {
-  // Both token and create responses have already passed the bounded transport.
-  const value: unknown = await response.json().catch(() => undefined);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ValidateException('微信接口返回数据格式错误');
-  return value as Record<string, unknown>;
-}
-
 export class SeckillTemporaryQrcodeProvider {
   private readonly send: typeof fetch;
 
@@ -85,26 +79,6 @@ export class SeckillTemporaryQrcodeProvider {
   private async assertCurrentCredentials(expected: OfficialAccountCredentials) {
     const current = await readOfficialAccountCredentials(this.container, this.env);
     if (current.stamp !== expected.stamp) throw new ValidateException('公众号账户配置已变化');
-  }
-
-  private async getAccessToken(credentials: OfficialAccountCredentials, refresh: boolean) {
-    const key = officialCredentialCacheKey(credentials, 'access-token');
-    if (!refresh) {
-      const cached = await cacheGet<string>(key, this.env);
-      if (cached) return cached;
-    }
-    const endpoint = new URL('https://api.weixin.qq.com/cgi-bin/token');
-    endpoint.search = new URLSearchParams({ grant_type: 'client_credential', appid: credentials.appId, secret: credentials.secret }).toString();
-    const response = await this.send(endpoint, { method: 'GET' });
-    const data = await readProviderJson(response);
-    const token = data.access_token;
-    const ttl = data.expires_in ?? 7200;
-    if (!response.ok || (data.errcode !== undefined && data.errcode !== 0) || typeof token !== 'string' || !token ||
-        typeof ttl !== 'number' || !Number.isSafeInteger(ttl) || ttl < 1) {
-      throw new ValidateException('获取公众号凭据失败');
-    }
-    await cacheSet(key, token, this.env, Math.max(60, ttl - 200));
-    return token;
   }
 
   async requestTemporarySeckill(
@@ -120,7 +94,7 @@ export class SeckillTemporaryQrcodeProvider {
       throw new SeckillQrNotIssuedError('秒杀分享公众号账户配置已变化');
     }
     const refreshToken = (force: boolean) => beforeSeckillIssue('获取秒杀分享公众号凭据失败',
-      () => this.getAccessToken(credentials, force));
+      () => readOfficialShareAccessToken(this.env, credentials, this.send, force));
     const checkBeforePost = () => beforeSeckillIssue('秒杀分享公众号账户配置已变化',
       () => this.assertCurrentCredentials(credentials));
     const create = async (token: string) => {
@@ -131,7 +105,7 @@ export class SeckillTemporaryQrcodeProvider {
       const response = await this.send(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       }).catch(() => { throw new ServiceUnavailableException('秒杀临时二维码请求结果待确认'); });
-      const issued = readSeckillTicket(await readProviderJson(response), response);
+      const issued = readSeckillTicket(await readOfficialShareJson(response), response);
       const issuedAt = Math.floor(Date.now() / 1000);
       await this.assertCurrentCredentials(credentials);
       return { ...issued, issuedAt, appId: credentials.appId, credentialStamp: credentials.stamp };
