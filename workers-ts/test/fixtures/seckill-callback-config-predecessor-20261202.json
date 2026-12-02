@@ -1,0 +1,31 @@
+{
+  "file": "workers-ts/src/services/wechat/OfficialAccountRuntimeConfig.ts",
+  "predecessorCommit": "592522c686590af44d15f82437b48e72a6e48c33",
+  "current": {
+    "bytes": 6265,
+    "sha256": "13d80f35d3b5cf37d3bbb89c55b7792a81570e297386ac3d163eea5e802bbc19",
+    "gitBlobSha1": "08405c4ed82810bef6455e213e65a990ec2375e7"
+  },
+  "predecessor": {
+    "bytes": 6095,
+    "sha256": "251a70eb3f1bf06cc7c8513614fb4245c6400e025d95cea534b5ba9a52e791c4",
+    "gitBlobSha1": "d734d4dd4cf4036044d21aaf866875fe2a069b4f"
+  },
+  "inverseEdits": [
+    {
+      "start": 2127,
+      "removeBytes": 0,
+      "restoreUtf8": "async function rowsFor(container: Container, keys: readonly string[]) {\n  return withTx(container, async tx => {\n    await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);\n    await tx.execute(sql`SET LOCAL statement_timeout='5s'`);\n    await tx.execute(sql`SET LOCAL lock_timeout='2s'`);\n    return rowsInTx(tx, keys);\n  });\n}\n\n"
+    },
+    {
+      "start": 4042,
+      "removeBytes": 533,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 4993,
+      "removeBytes": 41,
+      "restoreUtf8": "  const rows = await rowsFor(container, keys);\n"
+    }
+  ]
+}

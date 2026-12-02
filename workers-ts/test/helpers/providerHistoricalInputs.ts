@@ -36,6 +36,10 @@ const mergeInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(mer
 const adminRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/admin-product-author-historical-inputs-20261202.json'));
 if (sha(adminRaw) !== 'b492c3b80fab1368ec6f494e095d8ac50e847797ad3cdc2a3b8020234068f37c') throw Error('Admin product author historical input proof differs');
 const adminInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(adminRaw));
+const callbackConfigRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-callback-config-predecessor-20261202.json'));
+if (sha(callbackConfigRaw) !== '45bda854489307bbdf90007c4d49ecd4f8fbe98701cf159e6868818f50b74e6b') throw Error('Callback config historical input proof differs');
+const callbackConfig: Row = JSON.parse(decode(callbackConfigRaw));
+const adminAuthorInputs = [...adminInputs.sources, callbackConfig];
 const membershipInputs = [...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -92,9 +96,9 @@ export function projectMigrationMergeInput(file: string, source: string): string
 }
 
 /** Restore the product sources read by the accepted October Admin author proofs. */
-export const isAdminAuthorInput = (file: string) => adminInputs.sources.some(row => row.file === file);
+export const isAdminAuthorInput = (file: string) => adminAuthorInputs.some(row => row.file === file);
 
 export function projectAdminAuthorInput(file: string, source: string): string {
-  const row = adminInputs.sources.find(item => item.file === file);
+  const row = adminAuthorInputs.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }
