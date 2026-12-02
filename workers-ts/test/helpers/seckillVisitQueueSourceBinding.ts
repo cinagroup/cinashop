@@ -20,6 +20,10 @@ const recoveryRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/secki
 if (sha256(recoveryRaw) !== '0ae407e8f649dbb4f7eb2be0dd8f1aafc63cdbef3c88e6a99c41d8c51b24aa33') throw Error('Seckill visit recovery proof differs');
 const recovery: { predecessorCommit: string; sources: Source[] } = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(recoveryRaw));
 
+const scanEnvRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-scan-env-predecessor-20261202.json'));
+if (sha256(scanEnvRaw) !== 'f805b3b5b9250d37209e84a188520166b851a6b615f6636416224dc9b5ca748a') throw Error('Seckill scan env proof differs');
+const scanEnv: Source = JSON.parse(scanEnvRaw.toString('utf8'));
+
 function matches(source: string, image: Image): boolean {
   const bytes = Buffer.byteLength(source);
   return bytes === image.bytes && sha256(source) === image.sha256
@@ -49,5 +53,6 @@ export function projectSeckillVisitQueuePredecessor(file: string, source: string
   const row = proof.sources.find(item => item.file === file);
   if (!row) return source;
   if (!addition) throw Error('Seckill visit recovery predecessor required');
-  return restore(row, restore(addition, source));
+  const input = file === scanEnv.file ? restore(scanEnv, source) : source;
+  return restore(row, restore(addition, input));
 }

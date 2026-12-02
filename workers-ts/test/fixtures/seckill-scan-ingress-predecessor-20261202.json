@@ -1,0 +1,91 @@
+{
+  "file": "workers-ts/src/services/wechat/WechatCallbackService.ts",
+  "predecessorCommit": "351025758d3263d5a63615ba9f69042b5d0a5991",
+  "current": {
+    "bytes": 49639,
+    "sha256": "a77b64ca4f4ca1400526567a9e15a27570631f125d85756f9f3ea50e18bba355",
+    "gitBlobSha1": "14f0356683865ce4a20df0ca97e61832d7e08d1a"
+  },
+  "predecessor": {
+    "bytes": 44319,
+    "sha256": "0ba8b59c3e8aa0a6f2b782406a1b7262875c63a6c6718b9fb7afa4aee1cb59b6",
+    "gitBlobSha1": "bc4890e0ba8cf672792553b270fb586de0e53ec5"
+  },
+  "inverseEdits": [
+    {
+      "start": 1472,
+      "removeBytes": 246,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 6269,
+      "removeBytes": 1028,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 10783,
+      "removeBytes": 89,
+      "restoreUtf8": "    return this.receiveNormalized(source, plaintext, config, true);\n"
+    },
+    {
+      "start": 11634,
+      "removeBytes": 147,
+      "restoreUtf8": "      return this.receiveNormalized('official', decryptWechatCallback(encrypted, config.aesKey, config.appId), config, true);\n"
+    },
+    {
+      "start": 11923,
+      "removeBytes": 224,
+      "restoreUtf8": "  private async receiveNormalized(source: WechatCallbackSource, plaintext: string, config: CallbackConfig, encryptedReply: boolean): Promise<ReceiveResult> {\n"
+    },
+    {
+      "start": 12234,
+      "removeBytes": 1420,
+      "restoreUtf8": "    const reply = await this.resolveReply(normalized);\n    const persisted = await this.persist(normalized, reply, config.routineSource);\n"
+    },
+    {
+      "start": 16354,
+      "removeBytes": 1748,
+      "restoreUtf8": "  private async persist(\n    callback: NormalizedWechatCallback,\n    reply: Record<string, unknown>,\n    routineSource?: RoutineAppIdSource,\n  ): Promise<{\n    eventId: number;\n    outboxId: number;\n    replayKey: string;\n    duplicate: boolean;\n    reply: Record<string, unknown>;\n  }> {\n    const canonical = canonicalNormalized(callback);\n    const [payloadHash, subjectKeyHash, eventKey] = await Promise.all([\n      wechatCallbackSha(\"SHA-256\", canonical),\n      wechatCallbackSha(\"SHA-256\", callback.subjectKey),\n      wechatCallbackSha(\n        \"SHA-256\",\n        callback.payload.msgId\n          ? `${callback.source}:${callback.appId}:msg:${callback.payload.msgId}`\n          : canonical,\n      ),\n    ]);\n"
+    },
+    {
+      "start": 20452,
+      "removeBytes": 84,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 20994,
+      "removeBytes": 586,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 24466,
+      "removeBytes": 505,
+      "restoreUtf8": "    if (typeof claim === \"string\" || \"kind\" in claim) return claim;\n"
+    },
+    {
+      "start": 26423,
+      "removeBytes": 142,
+      "restoreUtf8": "  private async claim(message: WechatCallbackOutboxMessage): Promise<ClaimedCallback | Exclude<ProcessResult, \"completed\">> {\n"
+    },
+    {
+      "start": 27302,
+      "removeBytes": 316,
+      "restoreUtf8": "      if (outbox.status === \"COMPLETED\") return \"already-completed\";\n      if (outbox.status === \"DEAD\" || event.status === \"DEAD\") return \"dead\";\n"
+    },
+    {
+      "start": 29071,
+      "removeBytes": 93,
+      "restoreUtf8": "        return \"dead\";\n"
+    },
+    {
+      "start": 33717,
+      "removeBytes": 194,
+      "restoreUtf8": "    if (!uid || !ticket) return;\n"
+    },
+    {
+      "start": 45530,
+      "removeBytes": 99,
+      "restoreUtf8": ""
+    }
+  ]
+}
