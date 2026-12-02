@@ -14,14 +14,15 @@ export interface SeckillSubscribeReceipt {
 
 const unavailable = () => new Error('seckill_subscriber_referral_evidence_unavailable');
 
-type ExistingSubscriber = { spreadUid: number; spreadTime: number };
+type ExistingSubscriber = { spreadUid: number; spreadTime: number; unionid: string };
 type BindingConfig = { name: string; value: string };
 
 function configNumber(rows: readonly BindingConfig[], name: string, fallback: number): number {
-  const row = rows.find(config => config.name === name);
-  if (!row) return fallback;
-  const value = Number(normalizeConfigScalar(row.value));
-  if (!Number.isSafeInteger(value) || value < 0 || value > 2147483647) throw unavailable();
+  const values = new Set(rows.filter(config => config.name === name)
+    .map(config => Number(normalizeConfigScalar(config.value))));
+  if (values.size === 0) return fallback;
+  const [value] = values;
+  if (values.size > 1 || !Number.isSafeInteger(value) || value < 0 || value > 2147483647) throw unavailable();
   return value;
 }
 
@@ -29,9 +30,8 @@ function configNumber(rows: readonly BindingConfig[], name: string, fallback: nu
  * existing-member policy. The same exact openid never enters this branch. */
 async function existingReferralAllowed(tx: DbClient, member: ExistingSubscriber, uid: number, parent: number, now: number) {
   const rows = await tx.execute<BindingConfig>(sql`
-    SELECT DISTINCT ON (menu_name) menu_name AS name,value FROM ONLY public.system_config
-    WHERE is_store=0 AND menu_name IN ('store_brokerage_binding_status','brokerage_bindind','store_brokerage_binding_time')
-    ORDER BY menu_name,sort DESC,id DESC`);
+    SELECT DISTINCT menu_name AS name,value FROM ONLY public.system_config
+    WHERE is_store=0 AND menu_name IN ('store_brokerage_binding_status','brokerage_bindind','store_brokerage_binding_time')`);
   const mode = configNumber(rows, 'store_brokerage_binding_status', 1);
   if (member.spreadUid && mode === 1 || configNumber(rows, 'brokerage_bindind', 1) !== 1) return false;
   if (member.spreadUid && mode !== 3 &&
@@ -79,6 +79,18 @@ export async function applySeckillSubscriberReferral(
     FOR SHARE OF o,e`).catch(() => { throw unavailable(); });
   const parent = rows.length === 1 ? seckillQrScene('event', 'subscribe', rows[0].scene) : null;
   if (parent === null) throw unavailable();
+  if (existing) {
+    // The grouped identity lookup found this UID. Lock a real WeChat binding
+    // which still proves it before inserting the new openid, even on scene 0.
+    const witnesses = await tx.execute<{ uid: number }>(sql`
+      SELECT w.uid FROM ONLY public.wechat_user w
+      WHERE w.uid=${uid} AND w.unionid=${existing.unionid} AND w.unionid<>'' AND w.is_del=0
+        AND w.user_type IN ('wechat','routine','pc','app')
+        AND NOT EXISTS (SELECT FROM ONLY public.wechat_user other
+          WHERE other.unionid=w.unionid AND other.is_del=0 AND other.uid<>w.uid)
+      ORDER BY w.id LIMIT 1 FOR SHARE OF w`);
+    if (witnesses.length !== 1 || witnesses[0].uid !== uid) throw unavailable();
+  }
   if (parent === 0 || parent === uid) return;
 
   if (existing && !(await existingReferralAllowed(tx, existing, uid, parent, now))) return;

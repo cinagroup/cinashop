@@ -888,11 +888,15 @@ export class WechatCallbackService {
     if (type === "follow") {
       const subscribe = event.eventType === "subscribe" ? 1 : 0;
       const profile = prepared.profile;
+      if (profile && (!prepared.uid || profile.openid !== openid)) throw new Error("wechat_callback_follow_identity_changed");
+      // Reconciliation and the follow projection commit separately. Serialize
+      // all writers of this unionid and recheck the confirmed UID on update.
+      if (profile?.unionid) await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${'social-unionid:' + profile.unionid}))`);
       const updated = await tx.update(wechatUser).set({
         subscribe,
         subscribeTime: subscribe ? profile?.subscribeTime ?? event.eventTime : 0,
         ...(profile ? {
-          unionid: profile.unionid,
+          ...(profile.unionid ? { unionid: profile.unionid } : {}),
           nickname: profile.nickname,
           headimgurl: profile.avatar,
           sex: profile.sex,
@@ -901,8 +905,13 @@ export class WechatCallbackService {
           province: profile.province,
           country: profile.country,
         } : {}),
-      }).where(and(eq(wechatUser.openid, openid), eq(wechatUser.userType, "wechat"), eq(wechatUser.isDel, 0)))
+      }).where(and(eq(wechatUser.openid, openid), eq(wechatUser.userType, "wechat"), eq(wechatUser.isDel, 0),
+        profile ? eq(wechatUser.uid, prepared.uid!) : undefined,
+        profile?.unionid ? or(eq(wechatUser.unionid, ""), eq(wechatUser.unionid, profile.unionid)) : undefined,
+        profile?.unionid ? sql`NOT EXISTS (SELECT FROM ONLY public.wechat_user other
+          WHERE other.unionid=${profile.unionid} AND other.is_del=0 AND other.uid<>${prepared.uid})` : undefined))
         .returning({ id: wechatUser.id });
+      if (profile && updated.length !== 1) throw new Error("wechat_callback_follow_identity_changed");
       return updated.length > 0;
     }
     if (type === "scan") {

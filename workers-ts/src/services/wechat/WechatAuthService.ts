@@ -1053,10 +1053,14 @@ export class WechatAuthService {
     const credentials = receipt ? await readOfficialAccountCredentials(this.container, this.env) : undefined;
     if (receipt && credentials?.appId !== receipt.appId) throw new ValidateException("公众号扫码身份已变化");
     const data = await this.officialUserInfo(openid, credentials);
-    if (receipt && data.openid !== openid) throw new ValidateException("公众号扫码身份不一致");
+    if ((receipt || data.openid != null) && data.openid !== openid) throw new ValidateException("公众号扫码身份不一致");
+    const unionid = data.unionid ?? "";
+    if (typeof unionid !== "string" || unionid !== unionid.trim() || unionid.length > 30) {
+      throw new ValidateException("公众号 UnionID 无效");
+    }
     const profile: OfficialSubscriberProfile = {
       openid,
-      unionid: String(data.unionid ?? "").trim().slice(0, 30),
+      unionid,
       nickname: String(data.nickname ?? "").trim().slice(0, 64),
       avatar: String(data.headimgurl ?? "").trim().slice(0, 256),
       sex: [1, 2].includes(Number(data.sex)) ? Number(data.sex) : 0,
@@ -1260,12 +1264,16 @@ export class WechatAuthService {
     const exact = await this.container.db.select({
       uid: wechatUser.uid,
       userType: wechatUser.userType,
+      unionid: wechatUser.unionid,
       isDel: wechatUser.isDel,
     }).from(wechatUser).where(eq(wechatUser.openid, identity.openid)).limit(2);
     if (exact.length > 1 || exact.some((row) => row.isDel !== 0 || row.userType !== identity.userType)) {
       throw new ValidateException("社交身份存在历史或渠道冲突，请联系客服处理");
     }
 
+    if (identity.userType === 'wechat' && identity.unionid && exact[0]?.unionid && exact[0].unionid !== identity.unionid) {
+      throw new ValidateException('公众号 UnionID 与原身份不一致');
+    }
     const union = identity.unionid
       ? await this.container.db.select({ uid: wechatUser.uid }).from(wechatUser)
         .where(and(eq(wechatUser.unionid, identity.unionid), eq(wechatUser.isDel, 0)))
@@ -1499,6 +1507,7 @@ export class WechatAuthService {
           id: wechatUser.id,
           uid: wechatUser.uid,
           userType: wechatUser.userType,
+          unionid: wechatUser.unionid,
           isDel: wechatUser.isDel,
         })
         .from(wechatUser)
@@ -1510,6 +1519,9 @@ export class WechatAuthService {
         throw new ValidateException("社交身份存在历史或渠道冲突，请联系客服处理");
       }
 
+      if (params.userType === 'wechat' && params.unionid && exact[0]?.unionid && exact[0].unionid !== params.unionid) {
+        throw new ValidateException('公众号 UnionID 与原身份不一致');
+      }
       const union = params.unionid
         ? await tx.select({ uid: wechatUser.uid }).from(wechatUser)
           .where(and(eq(wechatUser.unionid, params.unionid), eq(wechatUser.isDel, 0)))
@@ -1577,7 +1589,7 @@ export class WechatAuthService {
         if (!user) throw new ValidateException("社交身份关联账号不可用，请联系客服处理");
         if (firstOfficialBinding) {
           if (user.status !== 1) throw new ValidateException('已被禁止,请联系管理员');
-          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now, user);
+          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now, { ...user, unionid: params.unionid ?? "" });
         }
         if (phone && user.phone && user.phone !== phone) {
           throw new ValidateException("社交身份已绑定其他手机号，请联系客服处理");

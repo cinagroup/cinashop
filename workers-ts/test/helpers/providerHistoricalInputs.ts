@@ -42,6 +42,9 @@ const subscriber: { auth: Row; callback: Row } = JSON.parse(decode(subscriberRaw
 const firstBindingRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-first-official-binding-predecessor-20261202.json'));
 if (sha(firstBindingRaw) !== '5f838aeadb805ef5877f796cff9b32b26121469a4f1bfcb440e59663a4e5adf6') throw Error('Seckill first official binding input differs');
 const firstBinding: { auth: Row } = JSON.parse(decode(firstBindingRaw));
+const unionWitnessRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-union-witness-predecessor-20261202.json'));
+if (sha(unionWitnessRaw) !== 'da24dddd32c9862576e22050011280382a0861e5f2dd393d9b4e685bcccd15c7') throw Error('Seckill union witness input differs');
+const unionWitness: { auth: Row; callback: Row } = JSON.parse(decode(unionWitnessRaw));
 const adminRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/admin-product-author-historical-inputs-20261202.json'));
 if (sha(adminRaw) !== 'b492c3b80fab1368ec6f494e095d8ac50e847797ad3cdc2a3b8020234068f37c') throw Error('Admin product author historical input proof differs');
 const adminInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(adminRaw));
@@ -94,6 +97,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === unionWitness.auth.file) source = reverse(unionWitness.auth, source);
   if (file === firstBinding.auth.file) source = reverse(firstBinding.auth, source);
   const row = membershipInputs.find(item => item.file === file);
   return row ? reverse(row, source) : source;
@@ -101,6 +105,7 @@ export function projectMembershipInput(file: string, source: string): string {
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  if (file === unionWitness.callback.file) source = reverse(unionWitness.callback, source);
   if (file === subscriber.callback.file) source = reverse(subscriber.callback, source);
   const row = file === scanIngress.file ? scanIngress : mergeInputs.sources.find(item => item.file === file);
   return row ? reverse(row, source) : source;

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import type { Container, DbClient } from '../src/lib/di';
 import { user, wechatUser } from '../src/models/schema';
+import { WechatCallbackService } from '../src/services/wechat/WechatCallbackService';
 import { WechatAuthService } from '../src/services/wechat/WechatAuthService';
 import { applySeckillSubscriberReferral } from '../src/services/wechat/SeckillQrSubscriberReferral';
 import { readOfficialAccountCredentials, readOfficialAccountCredentialsInTx } from '../src/services/wechat/OfficialAccountRuntimeConfig';
@@ -37,13 +38,14 @@ beforeEach(() => {
 
 function database() {
   const state = { scene: 'qrscene_9', admitted: true, eligible: true, consistent: true, exact: false,
-    config: [] as {name: string; value: string}[], parents: new Map<number,number>() };
+    witness: true, config: [] as {name: string; value: string}[], parents: new Map<number,number>() };
   const inserted: unknown[] = [];
   const execute = vi.fn(async (query: SQL) => {
     const statement = dialect.sqlToQuery(query);
     if (statement.sql.includes('pg_advisory_xact_lock')) return [];
     if (statement.sql.includes(' AS scene ')) return state.admitted ? [{ scene: state.scene }] : [];
-    if (statement.sql.includes('SELECT DISTINCT ON (menu_name)')) return state.config;
+    if (statement.sql.includes('FOR SHARE OF w')) return state.witness ? [{uid: 11}] : [];
+    if (statement.sql.includes('SELECT DISTINCT menu_name')) return state.config;
     if (statement.sql.includes('SELECT spread_uid FROM')) {
       const ancestor = state.parents.get(Number(statement.params[0]));
       return ancestor === undefined ? [] : [{spread_uid: ancestor}];
@@ -108,7 +110,7 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     const f = database();
     f.state.parents.set(9, 0);
     f.state.config = Object.entries(config).map(([name,value]) => ({name,value}));
-    await applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now,{spreadUid:previous,spreadTime:time});
+    await applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now,{spreadUid:previous,spreadTime:time,unionid:'wx-union'});
     const writes = f.execute.mock.calls.map(([query]) => dialect.sqlToQuery(query)).filter(q => q.sql.includes('WITH promoter'));
     expect(writes).toHaveLength(allowed ? 1 : 0);
     if (allowed) expect(writes[0].params.slice(0,4)).toEqual([9,now,11,previous]);
@@ -117,18 +119,60 @@ describe('official subscribe referrals for genuinely new accounts', () => {
   it.each([[11], [3,11], [5,9]])('skips a cycle under the relationship locks (%j)', async (...path) => {
     const f = database();
     [9,...path.slice(0,-1)].forEach((id,i) => f.state.parents.set(id, path[i]));
-    await applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now,{spreadUid:0,spreadTime:0});
+    await applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now,{spreadUid:0,spreadTime:0,unionid:'wx-union'});
     expect(f.execute.mock.calls.some(([query])=>dialect.sqlToQuery(query).sql.includes('WITH promoter'))).toBe(false);
   });
 
-  it.each(['other app', 'other subject', 'unsubscribed'] as const)('rejects provider identity mismatches for %s', async kind => {
+  it.each(['missing physical binding', 'conflicting config', 'equivalent config'])('checks %s before binding a member', async reason => {
+    const f = database();
+    f.state.witness = reason !== 'missing physical binding';
+    f.state.config = [ {name:'brokerage_bindind',value:'1'}, {name:'brokerage_bindind',value:reason === 'conflicting config' ? '2' : '"1"'} ];
+    const result = applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now,{spreadUid:0,spreadTime:0,unionid:'wx-union'});
+    if (reason === 'equivalent config') await expect(result).resolves.toBeUndefined();
+    else await expect(result).rejects.toThrow('evidence_unavailable');
+  });
+
+  it.each(['missing unionid','matching unionid','conflicting identity'] as const)('guards the follow update for %s', async kind => {
+    const update = vi.fn().mockReturnValue({ where: (where: SQL) => {
+      const predicate = dialect.sqlToQuery(where);
+      expect(predicate.params).toContain(11);
+      if (kind !== 'missing unionid') {
+        expect(predicate.sql).toContain('NOT EXISTS');
+        expect(predicate.params).toContain('verified');
+      }
+      return { returning: async () => kind === 'conflicting identity' ? [] : [{ id: 31 }] };
+    } });
+    const execute = vi.fn(async (_query: SQL) => []);
+    const tx = { execute, update: () => ({ set: update }) };
+    const service = new WechatCallbackService({} as Container,env) as unknown as {
+      applyProjectionTx(database: typeof tx, event: unknown, type: 'follow', prepared: unknown): Promise<boolean>
+    };
+    const unionid = kind === 'missing unionid' ? '' : 'verified';
+    const run = service.applyProjectionTx(tx, { payload:{fromUser:openid},eventType:'subscribe' },'follow',
+      {uid:11, profile:{openid,unionid}});
+    if (kind === 'conflicting identity') await expect(run).rejects.toThrow('wechat_callback_follow_identity_changed');
+    else await expect(run).resolves.toBe(true);
+    const [changes] = update.mock.calls[0];
+    if (unionid) {
+      expect(changes.unionid).toBe(unionid);
+      expect(dialect.sqlToQuery(execute.mock.calls[0][0]).params).toEqual(['social-unionid:verified']);
+    } else {
+      expect(changes).not.toHaveProperty('unionid');
+      expect(execute).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each(['other app', 'other subject', 'unsubscribed', 'overlong unionid', 'padded unionid'] as const)('rejects provider identity mismatches for %s', async kind => {
     const fixture = database();
     const service = new WechatAuthService(fixture.container, env);
     const provider = vi.spyOn(service as unknown as {
       officialUserInfo(): Promise<{openid: string; subscribe: number}>
-    }, 'officialUserInfo').mockResolvedValue({ openid: kind === 'other subject' ? 'other' : openid, subscribe: kind === 'unsubscribed' ? 0 : 1 });
+    }, 'officialUserInfo').mockResolvedValue({ openid: kind === 'other subject' ? 'other' : openid, subscribe: kind === 'unsubscribed' ? 0 : 1,
+      ...(kind === 'overlong unionid' ? {unionid:'a'.repeat(31)} : kind === 'padded unionid' ? {unionid:' padded '} : {}) });
     if (kind === 'other app') vi.mocked(readOfficialAccountCredentials).mockResolvedValue({ ...credentials, appId: 'different' });
-    await expect(service.reconcileOfficialSubscriber(openid, receipt)).rejects.toThrow();
+    const message = kind === 'other app' ? '公众号扫码身份已变化' : kind === 'other subject' ? '公众号扫码身份不一致'
+      : kind === 'unsubscribed' ? '公众号用户未关注' : '公众号 UnionID 无效';
+    await expect(service.reconcileOfficialSubscriber(openid, receipt)).rejects.toThrow(message);
     expect(provider).toHaveBeenCalledTimes(kind === 'other app' ? 0 : 1);
     expect(fixture.execute).not.toHaveBeenCalled();
   });
