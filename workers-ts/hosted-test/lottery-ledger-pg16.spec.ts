@@ -95,3 +95,29 @@ describe.sequential('member lottery accounting on the migrated PG16 schema', () 
     expect((await report.type(range)).list.find(row => row.name === '九宫格抽奖')).toMatchObject({ value: 16 });
   });
 });
+
+it('pages the signed owner’s winning records by original event time and preserves the prize captured at draw', async () => {
+  const { id, prizeId } = await activity(1);
+  const other = await db`INSERT INTO public."user" DEFAULT VALUES RETURNING uid`;
+  async function record(owner: number, eventTime: number, type = 2, prizeInfo: string | null = null) {
+    const [row] = await db`INSERT INTO public.luck_lottery_record(uid, lottery_id, prize_id, type, prize_info, add_time)
+      VALUES (${owner}, ${id}, ${prizeId}, ${type}, ${prizeInfo}, ${eventTime}) RETURNING id`;
+    return Number(row.id);
+  }
+
+  const recent = await record(uid, 200);
+  const newestTie = await record(uid, 200, 2, '{"name":"开奖时的奖品"}');
+  const older = await record(uid, 100);
+  await record(uid, 300, 1);
+  await record(other[0].uid, 400);
+  await db`UPDATE public.luck_lottery_record SET is_receive = 1, receive_time = 646790400 WHERE id = ${newestTie}`;
+  const first = await service.records(uid, { page: '1', limit: '2', uid: String(other[0].uid) });
+  expect(first).toMatchObject([
+    { id: newestTie, uid, prize: { name: '开奖时的奖品' }, prize_info: { name: '开奖时的奖品' },
+      is_receive: 1, receive_time: '1990-07-01 09:00:00', add_time: 200 },
+    { id: recent, uid, prize: { id: prizeId, name: '奖品' }, prize_info: null,
+      receive_time: '', deliver_time: '', add_time: 200 },
+  ]);
+  expect((await service.records(uid, { page: '2', limit: '2' })).map(item => item.id)).toEqual([older]);
+  expect(await service.records(uid, { page: '3', limit: '2' })).toEqual([]);
+});
