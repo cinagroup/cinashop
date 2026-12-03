@@ -23,9 +23,22 @@ export interface LotteryInfo {
   totalCount: number;
   content: string;
   prize: LotteryPrize[];
-  all_record: LotteryRecord[];
-  user_record: LotteryRecord[];
+  is_content: number;
+  is_all_record: number;
+  is_personal_record: number;
+  all_record: LotteryWinner[];
+  user_record: LotteryWinner[];
   cache_time: number;
+}
+
+/** Winner summaries from the current activity's info response. */
+export interface LotteryWinner {
+  id: number;
+  uid: number;
+  lottery_id: number;
+  add_time: string;
+  user: { nickname: string };
+  prize: LotteryPrize;
 }
 
 export interface LotteryRecord {
