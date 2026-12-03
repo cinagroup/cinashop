@@ -5,20 +5,25 @@
     <!-- 余额卡片 -->
     <div class="balance-card">
       <div class="balance-label">当前余额</div>
-      <div class="balance-num">¥{{ balance }}</div>
+      <div class="balance-num">{{ state.summary ? '¥' + state.summary.now_money : '—' }}</div>
+      <template v-if="state.summary">
+        <span>累计充值 ¥{{ state.summary.recharge.toFixed(2) }}</span>
+        <span>累计消费 ¥{{ state.summary.orderStatusSum.toFixed(2) }}</span>
+      </template>
+      <button v-if="state.summaryError" @click="reader.summary()">{{ state.summaryError }}，重试</button>
     </div>
 
     <!-- 筛选 -->
     <div class="filter-bar">
-      <el-radio-group v-model="filter" @change="load(true)">
-        <el-radio-button value="0">全部</el-radio-button>
-        <el-radio-button value="1">收入</el-radio-button>
-        <el-radio-button value="2">支出</el-radio-button>
+      <el-radio-group :model-value="state.direction" @change="selectDirection">
+        <el-radio-button :value="0">全部</el-radio-button>
+        <el-radio-button :value="2">收入</el-radio-button>
+        <el-radio-button :value="1">支出</el-radio-button>
       </el-radio-group>
     </div>
 
     <!-- 明细列表 -->
-    <el-table :data="filteredList" v-loading="loading" border>
+    <el-table :data="state.rows" v-loading="state.loading" border>
       <el-table-column label="标题" prop="title" min-width="140" />
       <el-table-column label="备注" prop="mark" min-width="180" show-overflow-tooltip />
       <el-table-column label="类型" width="80">
@@ -36,12 +41,12 @@
         </template>
       </el-table-column>
       <el-table-column label="时间" width="160">
-        <template #default="{ row }">{{ formatTime(row.addTime) }}</template>
+        <template #default="{ row }">{{ row.add_time || "—" }}</template>
       </el-table-column>
     </el-table>
 
-    <div class="load-more" v-if="hasMore">
-      <el-button @click="loadMore">加载更多</el-button>
+    <div class="load-more" v-if="state.more">
+      <el-button :loading="state.loading" @click="reader.next()">{{ state.historyError ? '加载失败，重试' : '加载更多' }}</el-button>
     </div>
 
     <el-button type="primary" class="recharge-btn" @click="$router.push('/user/recharge')">充值</el-button>
@@ -49,72 +54,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import request, { getData } from "@/utils/request";
+import { onBeforeUnmount, onMounted, reactive } from 'vue';
+import { apiBalance } from '@/api/user';
+import { onAuthChange, getToken } from '@/utils/auth';
+import request, { getData } from '@/utils/request';
+import { memberBalanceReader, memberBalanceState, type MemberMoneyPage } from '../../../../common/memberBalance';
 
-interface BillItem {
-  id: number;
-  title: string;
-  mark: string;
-  pm: number;
-  number: string;
-  addTime: number;
-}
-
-const list = ref<BillItem[]>([]);
-const balance = ref("0.00");
-const loading = ref(false);
-const filter = ref("0");
-const page = ref(1);
-const hasMore = ref(true);
-
-const filteredList = computed(() => {
-  if (filter.value === "1") return list.value.filter((l) => l.pm === 1);
-  if (filter.value === "2") return list.value.filter((l) => l.pm === 0);
-  return list.value;
+const state = reactive(memberBalanceState());
+const reader = memberBalanceReader(state, {
+  summary: apiBalance,
+  history: (direction, page) => getData<MemberMoneyPage>(
+    request.get('/pc/get_balance_record/' + direction, { params: { page, limit: 20 } }),
+  ),
 });
-
-function formatTime(ts: number): string {
-  if (!ts) return "—";
-  const d = new Date(ts * 1000);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+function selectDirection(value: unknown) {
+  if (value === 0 || value === 1 || value === 2) void reader.select(value);
 }
-
-async function load(reset = false) {
-  if (reset) {
-    page.value = 1;
-    list.value = [];
-  }
-  loading.value = true;
-  try {
-    const result = await getData<BillItem[]>(
-      request.get<BillItem[]>("/user/balance", { params: { page: page.value, limit: 20 } }),
-    );
-    const rows = result as BillItem[];
-    list.value = [...list.value, ...rows];
-    hasMore.value = rows.length >= 20;
-  } catch (e) {
-    console.error("余额明细加载失败", e);
-  } finally {
-    loading.value = false;
-  }
+function loadAccount() {
+  if (getToken()) void reader.refresh();
+  else reader.clear();
 }
-
-async function loadMore() {
-  page.value += 1;
-  await load();
-}
-
-onMounted(async () => {
-  await load(true);
-  try {
-    const info = await getData<Record<string, unknown>>(request.get("/user/info"));
-    balance.value = String(info?.now_money ?? "0.00");
-  } catch {
-    // ignore
-  }
-});
+const stopAuth = onAuthChange(loadAccount);
+onMounted(loadAccount);
+onBeforeUnmount(() => { stopAuth(); reader.clear(); });
 </script>
 
 <style scoped>

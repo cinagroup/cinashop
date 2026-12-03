@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - "workers-ts/src/controllers/api/v1/UserFinanceController.ts"
+      - "workers-ts/src/services/user/UserFinanceReadService.ts"
       - "workers-ts/src/controllers/api/v1/PayController.ts"
       - "workers-ts/src/controllers/api/v1/AdminController.ts"
       - "workers-ts/src/services/admin/AdminAssistedOrderService.ts"
@@ -25,6 +27,8 @@ on:
   push:
     branches: [main]
     paths:
+      - "workers-ts/src/controllers/api/v1/UserFinanceController.ts"
+      - "workers-ts/src/services/user/UserFinanceReadService.ts"
       - "workers-ts/src/controllers/api/v1/PayController.ts"
       - "workers-ts/src/controllers/api/v1/AdminController.ts"
       - "workers-ts/src/services/admin/AdminAssistedOrderService.ts"

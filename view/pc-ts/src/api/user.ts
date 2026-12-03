@@ -6,6 +6,8 @@ import type { GoodsItem } from "@/types/product";
 import { normalizeCouponPage, normalizeCouponCounts, type CouponPage } from "./couponWallet";
 import { captureAuthSession, isCurrentAuthSession, getUid } from "@/utils/auth";
 
+import type { MemberBalance } from '../../../common/memberBalance';
+
 export type WalletFilter = -1 | 0 | 1 | 2 | 3 | null;
 
 export interface UserInfo {
@@ -59,9 +61,9 @@ export async function apiMyCoupons(types = 0, before?: number, filter: WalletFil
   return page;
 }
 
-/** 余额明细 (GET /api/user/balance) */
-export function apiBalance(): Promise<unknown> {
-  return getData(request.get<unknown>("/user/balance"));
+/** 余额统计 (GET /api/user/balance) */
+export function apiBalance(): Promise<MemberBalance> {
+  return getData<MemberBalance>(request.get("/user/balance"));
 }
 
 /** 用户信息 (GET /api/user/info) */

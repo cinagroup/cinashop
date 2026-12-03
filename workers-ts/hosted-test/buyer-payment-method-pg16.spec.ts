@@ -6,6 +6,7 @@ import { adminAssistedPay, adminAssistedPayStatus } from '../src/controllers/api
 import { errorHandler } from '../src/middleware/error';
 import { execute as executeAdminRefund } from '../src/controllers/api/v1/AdminRefundOperationController';
 import { md5 } from '../src/utils/jwt';
+import { balanceLogs } from '../src/controllers/api/v1/UserFinanceController';
 import { moneyList } from '../src/controllers/api/v1/V2UserCompatibilityController';
 import { orderPay } from '../src/controllers/api/v1/PayController';
 import type { AppVariables, Env } from '../src/env';
@@ -402,5 +403,54 @@ describe.sequential('member wallet refund history through the Admin refund opera
       number: '2.55', balance: '18.95', pm: 1, status: 1, mark: '订单余额退款2.55元',
     }] } });
     expect(await memberHistory(q.uid, 0)).toMatchObject({ status: 200, data: { count: 2 } });
+  });
+});
+
+describe.sequential('registered member balance statistics on PostgreSQL 16', () => {
+  async function balance(uid: number, query = '') {
+    const app = new Hono<{ Variables: AppVariables; Bindings: Env }>();
+    app.onError(errorHandler);
+    app.get('/api/user/balance', async (c, next) => {
+      c.set('uid', uid);
+      c.set('container', createContainerFromDb(fixture.db));
+      await next();
+    }, balanceLogs);
+    const response = await app.request('/api/user/balance' + query, undefined, env);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    return await response.json() as { status: number; data: unknown };
+  }
+
+  it('reads the three account statistics after one wallet payment and replay', async () => {
+    const q = await quote('5.10');
+    const other = await quote();
+    expect(await balance(q.uid)).toMatchObject({ status: 200, data: { now_money: '21.50', recharge: 0, orderStatusSum: 0 } });
+    for (let i = 0; i < 2; i++) expect(await pay(fixture.db, q, 'yue')).toMatchObject({ status: 200, data: { paid: true } });
+    const result = await balance(q.uid, '?uid=' + other.uid + '&page=2');
+    expect(result.status).toBe(200);
+    expect(result.data).toEqual({ now_money: '16.40', recharge: 0, orderStatusSum: 5.1 });
+    expect((await balance(other.uid)).data).toEqual({ now_money: '21.50', recharge: 0, orderStatusSum: 0 });
+    expect(await memberHistory(q.uid, 1)).toMatchObject({ data: { count: 1, list: [{ number: '5.10', pm: 0 }] } });
+  });
+
+  it('sums only posted recharge types and effective paid orders including split children', async () => {
+    const q = await quote('17.82', 0);
+    const other = await quote('88.00', 0);
+    // Historical read fixtures exercise the PHP filter rules independently of gateway side effects.
+    await fixture.db.execute(sql`INSERT INTO public.user_money (uid, pm, status, type, number) VALUES
+      (${q.uid},1,1,'system_add',0.01), (${q.uid},1,1,'recharge',0.02), (${q.uid},1,1,'extract',0.04),
+      (${q.uid},1,1,'lottery_add',0.08), (${q.uid},1,1,'newcomer_add',0.16), (${q.uid},1,1,'level_add',0.32),
+      (${q.uid},1,0,'recharge',99), (${q.uid},0,1,'recharge',99), (${q.uid},1,1,'pay_product_refund',99),
+      (${other.uid},1,1,'recharge',24)`);
+    await fixture.db.execute(sql`INSERT INTO public.user_bill (uid, pm, status, category, type, number)
+      VALUES (${q.uid},1,1,'now_money','recharge',99)`);
+    await fixture.db.execute(sql`UPDATE public.store_order SET pid=-1,paid=1 WHERE id=${q.id}`);
+    await fixture.db.execute(sql`UPDATE public.store_order SET paid=1 WHERE id=${other.id}`);
+    await fixture.db.execute(sql`INSERT INTO public.store_order (uid, order_id, "unique", pid, paid, is_del, refund_status, pay_price)
+      SELECT ${q.uid}, ${q.orderNo}::text || i, ${q.orderNo}::text || i, parent_id, paid, deleted, refund, price
+      FROM (VALUES (1, ${q.id}::int, 1,0,0,7.12), (2, ${q.id}::int,1,0,3,10.70),
+        (3,0,1,0,0,1.01), (4,0,0,0,0,90), (5,0,1,1,0,91), (6,0,1,0,2,92), (7,0,1,0,1,93))
+        AS orders(i,parent_id,paid,deleted,refund,price)`);
+    expect((await balance(q.uid)).data).toEqual({ now_money: '21.50', recharge: 0.63, orderStatusSum: 18.83 });
+    expect((await balance(other.uid)).data).toEqual({ now_money: '21.50', recharge: 24, orderStatusSum: 88 });
   });
 });

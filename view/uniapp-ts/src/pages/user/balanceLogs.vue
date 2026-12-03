@@ -4,7 +4,10 @@
     <!-- 余额总览 -->
     <view class="balance-card">
       <view class="balance-label">当前余额</view>
-      <view class="balance-num">¥{{ balance }}</view>
+      <view class="balance-num">{{ state.summary ? '¥' + state.summary.now_money : '—' }}</view>
+      <view v-if="state.summary">累计充值 ¥{{ state.summary.recharge.toFixed(2) }}</view>
+      <view v-if="state.summary">累计消费 ¥{{ state.summary.orderStatusSum.toFixed(2) }}</view>
+      <button v-if="state.summaryError" @tap="reader.summary()">{{ state.summaryError }}，重试</button>
     </view>
 
     <!-- 余额明细 -->
@@ -13,96 +16,57 @@
         v-for="f in filters"
         :key="f.value"
         class="filter-item"
-        :class="{ active: filter === f.value }"
-        @tap="switchFilter(f.value)"
+        :class="{ active: state.direction === f.value }"
+        @tap="reader.select(f.value)"
       >
         {{ f.name }}
       </view>
     </view>
 
-    <view v-if="filteredList.length" class="log-list">
-      <view v-for="l in filteredList" :key="(l as any).id" class="log-item">
+    <view v-if="state.rows.length" class="log-list">
+      <view v-for="l in state.rows" :key="l.id" class="log-item">
         <view class="log-left">
-          <view class="log-title">{{ (l as any).title }}</view>
-          <view class="log-mark">{{ (l as any).mark || "" }}</view>
-          <view class="log-time">{{ formatTime((l as any).addTime) }}</view>
+          <view class="log-title">{{ l.title }}</view>
+          <view class="log-mark">{{ l.mark || "" }}</view>
+          <view class="log-time">{{ l.add_time }}</view>
         </view>
-        <view class="log-right" :class="{ income: (l as any).pm === 1 }">
-          {{ (l as any).pm === 1 ? "+" : "-" }}¥{{ (l as any).number }}
+        <view class="log-right" :class="{ income: l.pm === 1 }">
+          {{ l.pm === 1 ? "+" : "-" }}¥{{ l.number }}
         </view>
       </view>
     </view>
-    <view v-else class="empty">暂无余额明细</view>
+    <view v-else-if="!state.loading && !state.historyError" class="empty">暂无余额明细</view>
 
-    <view v-if="hasMore" class="load-more" @tap="loadMore">加载更多</view>
+    <view v-if="state.more" class="load-more" @tap="reader.next()">{{ state.loading ? '加载中' : state.historyError ? '加载失败，重试' : '加载更多' }}</view>
   </view>
   <DiySuspendedNavigation />
   </ThemePage>
 </template>
 
 <script setup lang="ts">
+import { reactive, watch } from 'vue';
+import { onShow, onHide, onUnload } from '@dcloudio/uni-app';
 import ThemePage from '@/components/ThemePage.vue';
-import { ref, computed, onMounted } from "vue";
-import { http } from "@/utils/request";
+import { useAuthStore } from '@/stores/auth';
+import { http } from '@/utils/request';
+import { memberBalanceReader, memberBalanceState, type MemberBalance, type MemberMoneyPage } from '../../../../common/memberBalance';
 
-const list = ref<unknown[]>([]);
-const balance = ref("0.00");
-const page = ref(1);
-const hasMore = ref(true);
-const filter = ref(0);
-
-const filters = [
-  { value: 0, name: "全部" },
-  { value: 1, name: "收入" },
-  { value: 2, name: "支出" },
-];
-
-function switchFilter(value: number) {
-  filter.value = value;
-  load(true);
-}
-
-const filteredList = computed(() => {
-  if (filter.value === 1) return list.value.filter((l) => (l as any).pm === 1);
-  if (filter.value === 2) return list.value.filter((l) => (l as any).pm === 0);
-  return list.value;
+const filters = [{ value: 0, name: '全部' }, { value: 2, name: '收入' }, { value: 1, name: '支出' }] as const;
+const auth = useAuthStore();
+const state = reactive(memberBalanceState());
+const reader = memberBalanceReader(state, {
+  summary: () => http.get<MemberBalance>('/user/balance'),
+  history: (direction, page) => http.get<MemberMoneyPage>('/v2/user/money_list/' + direction, { page, limit: 20 }),
 });
-
-function formatTime(ts: number): string {
-  if (!ts) return "";
-  const d = new Date(ts * 1000);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+let shown = false;
+function loadAccount() {
+  if (shown && auth.token) void reader.refresh();
+  else reader.clear();
 }
-
-async function load(reset = false) {
-  if (reset) {
-    page.value = 1;
-    list.value = [];
-  }
-  try {
-    const rows = await http.get<unknown[]>("/user/balance", { page: page.value, limit: 20 });
-    list.value = [...list.value, ...rows];
-    hasMore.value = rows.length >= 20;
-  } catch {
-    hasMore.value = false;
-  }
-}
-
-async function loadMore() {
-  page.value += 1;
-  await load();
-}
-
-onMounted(async () => {
-  await load(true);
-  try {
-    const info = await http.get<Record<string, unknown>>("/user/info");
-    balance.value = String(info.now_money ?? "0.00");
-  } catch {
-    // 静默
-  }
-});
+watch(() => auth.sessionVersion, loadAccount);
+onShow(() => { shown = true; loadAccount(); });
+onHide(() => { shown = false; reader.clear(); });
+onUnload(() => { shown = false; reader.clear(); });
 </script>
 
 <style scoped>
