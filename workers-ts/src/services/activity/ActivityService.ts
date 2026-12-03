@@ -520,15 +520,23 @@ export class ActivityService {
     isHost = false,
   ) {
     const { page, limit } = normalizeListPage(pageValue, limitValue);
-    const rows = await this.container.storeIntegralDao.list(page, limit, {
-      storeName: boundedText(query.storeName, 100) || undefined,
-      priceOrder: legacyOrder(query.priceOrder),
-      salesOrder: legacyOrder(query.salesOrder),
-      range: parseIntegralRange(query.range),
-      isHost,
+    const snapshot = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const rows = await createContainerFromDb(tx).storeIntegralDao.list(page, limit, {
+        storeName: boundedText(query.storeName, 100) || undefined,
+        priceOrder: legacyOrder(query.priceOrder),
+        salesOrder: legacyOrder(query.salesOrder),
+        range: parseIntegralRange(query.range),
+        isHost,
+      });
+      const pictures = await publicProductPictures(tx, rows.map(item => ({ image: item.image,
+        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
+          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) })), 256);
+      return { rows, pictures };
     });
-    const images = await this.signIntegralAssets(rows.map((item) => item.image));
-    return rows.map((item, index) => ({
+    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);
+    return snapshot.rows.map((item, index) => ({
       id: item.id,
       product_id: item.productId,
       image: images[index] ?? "",

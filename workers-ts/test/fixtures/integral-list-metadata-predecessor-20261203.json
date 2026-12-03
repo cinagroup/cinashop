@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "file": "workers-ts/src/services/activity/ActivityService.ts",
+  "predecessorCommit": "14b479a69fac23d74bc611c7f33846f0333e3dbc",
+  "current": {
+    "bytes": 51373,
+    "sha256": "696d444e7dadaf0745a0cb1f6ebc38da69c4132b5bdb2fb8bb0dc4b3e820d12b",
+    "gitBlobSha1": "db2f35587c72b61b22d139e4fff441b6a31d961b"
+  },
+  "predecessor": {
+    "bytes": 50788,
+    "sha256": "4ed2e02f04a4481bbd35ca39c2281e2f4e6e727dab6499d38c5c3d4f21e07960",
+    "gitBlobSha1": "2d7bda0c87f154bfc105f5bf18377301ebe3688c"
+  },
+  "inverseEdits": [
+    {
+      "start": 522,
+      "after": [
+        "    const snapshot = await withTx(this.container, async tx => {\n",
+        "      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);\n",
+        "      await themeDeadlines(tx);\n",
+        "      const rows = await createContainerFromDb(tx).storeIntegralDao.list(page, limit, {\n",
+        "        storeName: boundedText(query.storeName, 100) || undefined,\n",
+        "        priceOrder: legacyOrder(query.priceOrder),\n",
+        "        salesOrder: legacyOrder(query.salesOrder),\n",
+        "        range: parseIntegralRange(query.range),\n",
+        "        isHost,\n",
+        "      });\n",
+        "      const pictures = await publicProductPictures(tx, rows.map(item => ({ image: item.image,\n",
+        "        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647\n",
+        "          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) })), 256);\n",
+        "      return { rows, pictures };\n"
+      ],
+      "before": [
+        "    const rows = await this.container.storeIntegralDao.list(page, limit, {\n",
+        "      storeName: boundedText(query.storeName, 100) || undefined,\n",
+        "      priceOrder: legacyOrder(query.priceOrder),\n",
+        "      salesOrder: legacyOrder(query.salesOrder),\n",
+        "      range: parseIntegralRange(query.range),\n",
+        "      isHost,\n"
+      ]
+    },
+    {
+      "start": 537,
+      "after": [
+        "    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);\n",
+        "    return snapshot.rows.map((item, index) => ({\n"
+      ],
+      "before": [
+        "    const images = await this.signIntegralAssets(rows.map((item) => item.image));\n",
+        "    return rows.map((item, index) => ({\n"
+      ]
+    }
+  ]
+}

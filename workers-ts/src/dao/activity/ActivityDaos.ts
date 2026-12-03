@@ -248,7 +248,7 @@ export class StoreIntegralDao extends BaseDao<typeof storeIntegral> {
       })
       .from(storeIntegral)
       .innerJoin(storeProduct, eq(storeProduct.id, storeIntegral.productId))
-      .leftJoin(storeBrand, eq(storeBrand.id, storeProduct.brandId))
+      .leftJoin(storeBrand, and(eq(storeBrand.id, storeProduct.brandId), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0)))
       .where(and(...conditions))
       .orderBy(...ordering)
       .limit(limit)

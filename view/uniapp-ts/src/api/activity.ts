@@ -110,6 +110,7 @@ export interface IntegralListItem {
   price: number;
   sales: number;
   stock: number;
+  brand_name?: string;
 }
 
 export interface PresaleListItem extends GoodsItem {
@@ -180,8 +181,16 @@ export function apiCombinationList(params: ActivityPageParams = {}): Promise<Com
   return http.get<CombinationListItem[]>("/combination/list", params as Record<string, unknown>);
 }
 
-export function apiIntegralList(params: ActivityPageParams = {}): Promise<IntegralListItem[]> {
+export function apiIntegralList(params: ActivityPageParams & { range?: string } = {}): Promise<IntegralListItem[]> {
   return http.get<IntegralListItem[]>("/store_integral/list", params as Record<string, unknown>);
+}
+
+export function apiIntegralHome(params: ActivityPageParams = {}): Promise<unknown> {
+  return http.get<unknown>("/store_integral/index", params as Record<string, unknown>);
+}
+
+export function apiIntegralCategories(): Promise<unknown> {
+  return http.get<unknown>("/store_integral/category");
 }
 
 export function apiPresaleList(params: ActivityPageParams & { time_type?: number } = {}): Promise<PageResult<PresaleListItem>> {

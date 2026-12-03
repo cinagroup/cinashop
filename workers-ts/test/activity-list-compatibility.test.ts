@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ActivityService } from "../src/services/activity/ActivityService";
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { storeActivity, storeProduct, storeBrand } from '../src/models/schema';
-import { StoreBargainDao, StoreCombinationDao, StoreSeckillDao } from '../src/dao/activity/ActivityDaos';
+import { StoreBargainDao, StoreCombinationDao, StoreIntegralDao, StoreSeckillDao } from '../src/dao/activity/ActivityDaos';
 
 describe("legacy activity-list compatibility", () => {
   it("returns the PHP seckill-index envelope using the Shanghai clock", async () => {
@@ -90,6 +90,7 @@ describe("legacy activity-list compatibility", () => {
     const integralList = vi.fn().mockResolvedValue([{
       id: 14,
       productId: 104,
+      type: 0, relationId: 0,
       storeName: "积分商品",
       image: "/integral.png",
       integral: 300,
@@ -110,6 +111,7 @@ describe("legacy activity-list compatibility", () => {
     const dao = vi.spyOn(StoreSeckillDao.prototype, 'getByTimeId').mockImplementation(getByTimeId);
     const comboDao = vi.spyOn(StoreCombinationDao.prototype, 'list').mockImplementation(combinationList);
     const bargainDao = vi.spyOn(StoreBargainDao.prototype, 'list').mockImplementation(bargainList);
+    const integralDao = vi.spyOn(StoreIntegralDao.prototype, 'list').mockImplementation(integralList);
     const service = new ActivityService({
       db: { select: tx.select, transaction },
       storeSeckillDao: { getByTimeId },
@@ -153,11 +155,12 @@ describe("legacy activity-list compatibility", () => {
     })]);
     await service.combinationList(999_999, 50);
     expect(getByTimeId).toHaveBeenCalledWith("3", 1, 50);
-    expect(transaction).toHaveBeenCalledTimes(4);
+    expect(transaction).toHaveBeenCalledTimes(5);
     expect(tx.execute).toHaveBeenCalled();
     dao.mockRestore();
     comboDao.mockRestore();
     bargainDao.mockRestore();
+    integralDao.mockRestore();
     expect(combinationList).toHaveBeenNthCalledWith(1, 1, 6);
     expect(combinationList).toHaveBeenNthCalledWith(2, 201, 50);
     expect(bargainList).toHaveBeenCalledWith(1, 6);

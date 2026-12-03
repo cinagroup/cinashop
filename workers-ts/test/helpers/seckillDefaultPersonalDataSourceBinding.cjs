@@ -59,7 +59,17 @@ if (sha(bargainRaw) !== 'eef23ee19ae78d5aafbbe4640bb950484e2e9de937b3ef8263a713c
 const bargain = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bargainRaw));
 if (bargain.predecessorCommit !== 'd92b307ae648de7869777d991c2cb969807ef196' || bargain.file !== files[0])
   throw Error('Bargain list metadata source scope differs');
+const integralRaw = readFileSync(resolve(__dirname, '../fixtures/integral-list-metadata-predecessor-20261203.json'));
+if (sha(integralRaw) !== '075b526c8ca5e81c342c9a4405905e4a87ae96125b0ca3dbf31006573a8c3971') throw Error('Integral list metadata source proof differs');
+const integral = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(integralRaw));
+if (integral.predecessorCommit !== '14b479a69fac23d74bc611c7f33846f0333e3dbc' || integral.file !== files[0])
+  throw Error('Integral list metadata source scope differs');
+function projectIntegralListMetadataPredecessor(file, source) {
+  return file === integral.file ? restore(integral, source, 2) : source;
+}
+
 function projectBargainListMetadataPredecessor(file, source) {
+  source = projectIntegralListMetadataPredecessor(file, source);
   return file === bargain.file ? restore(bargain, source, 3) : source;
 }
 
@@ -118,4 +128,4 @@ function restore(row, source, expectedEdits) {
   if (!whole(previous, row.predecessor)) throw Error('Seckill default personal data complete predecessor differs');
   return previous;
 }
-module.exports = { projectBargainListMetadataPredecessor, projectCombinationListMetadataPredecessor, projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor };
+module.exports = { projectIntegralListMetadataPredecessor, projectBargainListMetadataPredecessor, projectCombinationListMetadataPredecessor, projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor };

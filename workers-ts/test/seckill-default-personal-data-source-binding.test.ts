@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
-const { projectBargainListMetadataPredecessor, projectCombinationListMetadataPredecessor, projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
-  projectBargainListMetadataPredecessor: Projection; projectCombinationListMetadataPredecessor: Projection; projectSeckillListMetadataPredecessor: Projection; projectSeckillReplyStatsPredecessor: Projection; projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
+const { projectIntegralListMetadataPredecessor, projectBargainListMetadataPredecessor, projectCombinationListMetadataPredecessor, projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
+  projectIntegralListMetadataPredecessor: Projection; projectBargainListMetadataPredecessor: Projection; projectCombinationListMetadataPredecessor: Projection; projectSeckillListMetadataPredecessor: Projection; projectSeckillReplyStatsPredecessor: Projection; projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
 } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(import.meta.dirname, '../..');
@@ -46,7 +46,12 @@ describe('exact default seckill personal data historical layer', () => {
   it('binds the default-only reply statistics mode to the independent Git 07cae0de image', () => {
     const file=images[0].file, physical=readFileSync(resolve(root,file),'utf8');
     expect([Buffer.byteLength(physical),sha(physical),blob(physical)]).toEqual(
+      [51373,'696d444e7dadaf0745a0cb1f6ebc38da69c4132b5bdb2fb8bb0dc4b3e820d12b','db2f35587c72b61b22d139e4fff441b6a31d961b']);
+    const beforeIntegral=projectIntegralListMetadataPredecessor(file,physical);
+    expect([Buffer.byteLength(beforeIntegral),sha(beforeIntegral),blob(beforeIntegral)]).toEqual(
       [50788,'4ed2e02f04a4481bbd35ca39c2281e2f4e6e727dab6499d38c5c3d4f21e07960','2d7bda0c87f154bfc105f5bf18377301ebe3688c']);
+    for (const changed of [beforeIntegral, physical+'\n', physical.replace('const rows = await createContainerFromDb(tx).storeIntegralDao.list', 'const rows = await this.container.storeIntegralDao.list')])
+      expect(()=>projectIntegralListMetadataPredecessor(file,changed)).toThrow(/current source differs/);
     const beforeBargain=projectBargainListMetadataPredecessor(file,physical);
     // Exact independent d92b307a blob, before the registered bargain list change.
     expect([Buffer.byteLength(beforeBargain),sha(beforeBargain),blob(beforeBargain)]).toEqual(
