@@ -96,6 +96,10 @@ const business: { schema: string; predecessorCommit: string; membership: Row[]; 
 if (business.schema !== 'business-compatibility-predecessors/v1' || business.predecessorCommit !== 'c6623b49194d293a0ae7d27e6b7439dbfb944c38') {
   throw Error('Business compatibility historical source origin differs');
 }
+const financeCombinationRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/finance-combination-predecessors-20261203.json'));
+if (sha(financeCombinationRaw) !== '4c0c867b1a9cec7e9b7f564a9b246953c806b865997478283c160570523ce30c') throw Error('Finance and combination historical inputs differ');
+const financeCombination: { schema: string; predecessorCommit: string; membership: Row[]; merge: Row[] } = JSON.parse(decode(financeCombinationRaw));
+if (financeCombination.schema !== 'finance-combination-predecessors/v1' || financeCombination.predecessorCommit !== 'e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a') throw Error('Finance and combination history origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -145,6 +149,8 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  const financeCombinationRow = financeCombination.membership.find(row => row.file === file);
+  if (financeCombinationRow) source = reverse(financeCombinationRow, source);
   const businessRow = business.membership.find(row => row.file === file);
   if (businessRow) source = reverse(businessRow, source);
   if (file === buyerMethod.settlement.file) source = reverse(buyerMethod.settlement, source);
@@ -158,6 +164,8 @@ export function projectMembershipInput(file: string, source: string): string {
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  const financeCombinationRow = financeCombination.merge.find(row => row.file === file);
+  if (financeCombinationRow) source = reverse(financeCombinationRow, source);
   const businessRow = business.merge.find(row => row.file === file);
   if (businessRow) source = reverse(businessRow, source);
   const lotteryReadRow = lotteryRead.sources.find(row => row.file === file);
