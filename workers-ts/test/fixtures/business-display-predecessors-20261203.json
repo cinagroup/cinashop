@@ -1,0 +1,356 @@
+{
+  "schema": "business-display-predecessors/v1",
+  "predecessorCommit": "d92b307ae648de7869777d991c2cb969807ef196",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/order/StoreOrderRefundService.ts",
+      "current": {
+        "bytes": 131915,
+        "sha256": "c971d3f33dd17aa7ea915d3352d4876c24c8a321baab8c97711003e2ce2ce597",
+        "gitBlobSha1": "8173180df6e679b0f4f1fa2d7432d435e36bf935"
+      },
+      "predecessor": {
+        "bytes": 131612,
+        "sha256": "ca2ef3db6b2649a61a31e3c88346984912a41d82ebd898c85f2b69c33537bc3a",
+        "gitBlobSha1": "2dd45253cabdbe448490cf7db6471a79ce2496f3"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 76,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 38841,
+          "removeBytes": 61,
+          "restoreUtf8": "      await tx.insert(userBillTable).values({\n"
+        },
+        {
+          "start": 39242,
+          "removeBytes": 222,
+          "restoreUtf8": "      });\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/order/WalletOrderMoneyHistory.ts",
+      "current": {
+        "bytes": 3048,
+        "sha256": "fe3455c3be76384c33dbc07572507740cb06f76f8ed616f8861bc0ab73e92d69",
+        "gitBlobSha1": "6a53e99d6b8109b789392ff21f21fa40a3ea14f9"
+      },
+      "predecessor": {
+        "bytes": 2024,
+        "sha256": "f4d22a769c8a25653b80406a6cedfa4052d51840f65d649bd637383a3a40c3ef",
+        "gitBlobSha1": "999c7bd10b58cabef6e2f3fa71adf7bec69eb18d"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 44,
+          "restoreUtf8": "import { asc, eq } from 'drizzle-orm';\n"
+        },
+        {
+          "start": 86,
+          "removeBytes": 77,
+          "restoreUtf8": "import { storeOrderCartInfo, userMoney } from '@/models/schema';\n"
+        },
+        {
+          "start": 1465,
+          "removeBytes": 62,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1732,
+          "removeBytes": 48,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1834,
+          "removeBytes": 249,
+          "restoreUtf8": "    uid: order.uid, linkId: String(order.id), type: 'pay_product', title: purchaseTitle(carts),\n    number: amount, balance, pm: 0, status: 1, mark: `余额支付${amount}元购买商品`, addTime: now,\n"
+        },
+        {
+          "start": 2121,
+          "removeBytes": 115,
+          "restoreUtf8": "  if (!entry) throw new ValidateException('余额消费明细未写入');\n"
+        },
+        {
+          "start": 2238,
+          "removeBytes": 810,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts",
+      "current": {
+        "bytes": 58566,
+        "sha256": "d1ca649a9d5e3b0360912bd5faf0789dd5948e62daa585ffd5a5a18e369e59e9",
+        "gitBlobSha1": "2287c883763b0d9994b86c5f13dcfef1881075ee"
+      },
+      "predecessor": {
+        "bytes": 58287,
+        "sha256": "f89cb0de035a4150686fa312cd1ebcc5f1fc7d75857eb5292e87c7ffe0ef35cd",
+        "gitBlobSha1": "a0c62c45707ee69145469434eecf1fd126fd687c"
+      },
+      "inverseEdits": [
+        {
+          "start": 54261,
+          "removeBytes": 182,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 54556,
+          "removeBytes": 97,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/activity-list-compatibility.test.ts",
+      "current": {
+        "bytes": 6613,
+        "sha256": "41b227f5d269164cfb25e4fdbc83d360a3fba88dc02c3c7e9c99439ebe780ac5",
+        "gitBlobSha1": "87fa9a529d85ca71b61bb142caee327a22dfbd76"
+      },
+      "predecessor": {
+        "bytes": 6377,
+        "sha256": "81adb6ff13462fbde5e4332ed126ca81b325795973652e84859fdca3238ce830",
+        "gitBlobSha1": "299ea2bbd901168ffeff55e8879369b9be4b5d43"
+      },
+      "inverseEdits": [
+        {
+          "start": 256,
+          "removeBytes": 106,
+          "restoreUtf8": "import { StoreCombinationDao, StoreSeckillDao } from '../src/dao/activity/ActivityDaos';\n"
+        },
+        {
+          "start": 3576,
+          "removeBytes": 124,
+          "restoreUtf8": "        ? { where: vi.fn().mockResolvedValue([{ id: 101, type: 0, relationId: 0, brandId: 0 }]) }\n"
+        },
+        {
+          "start": 4238,
+          "removeBytes": 100,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5349,
+          "removeBytes": 63,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5718,
+          "removeBytes": 50,
+          "restoreUtf8": "    expect(transaction).toHaveBeenCalledTimes(3);\n"
+        },
+        {
+          "start": 5862,
+          "removeBytes": 30,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/common/bargainPurchase.ts",
+      "current": {
+        "bytes": 10738,
+        "sha256": "6bd76d7354df1928ed03a79d6745ba02fa2589ee936875f114fd86b6464b1d41",
+        "gitBlobSha1": "bafc9d62c927143226313d8b4bcda0d6e1c46ecd"
+      },
+      "predecessor": {
+        "bytes": 10306,
+        "sha256": "a578e62196a260df87433ecd5aef268535233d262e50352a7d57e21c3b8e2286",
+        "gitBlobSha1": "cec7796e9c42f2c4a8892b3a8fbff3940b6e96c4"
+      },
+      "inverseEdits": [
+        {
+          "start": 1065,
+          "removeBytes": 163,
+          "restoreUtf8": "export interface BargainItem { id: number; title: string; image: string; price: string; minimum: string }\n"
+        },
+        {
+          "start": 3866,
+          "removeBytes": 520,
+          "restoreUtf8": "    return { id, title: text(row.title), image: seckillImage(row.image), price: numericMoney(row.price), minimum: numericMoney(row.min_price) };\n"
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/pages/activity/Bargain.vue",
+      "current": {
+        "bytes": 10934,
+        "sha256": "ac1cd4b1f416750f363ff5b8ca3cf892d383ff2fa5d9c542c4e2f1341f6c6f15",
+        "gitBlobSha1": "fba17298083942f9c78478f0ddc42727a60e5eeb"
+      },
+      "predecessor": {
+        "bytes": 10511,
+        "sha256": "4ffc2dcc463514224fae0198029e34b232ba127a975c21733ed6b1e45fda6710",
+        "gitBlobSha1": "182da746afa79477eede5d9b7b85da99fa23593f"
+      },
+      "inverseEdits": [
+        {
+          "start": 684,
+          "removeBytes": 450,
+          "restoreUtf8": "        <div class=\"goods-info\"><h3>{{ item.title }}</h3><p>起价 ¥{{ item.price }} · 可砍至 ¥{{ item.minimum }}</p><span>查看活动与参与</span></div>\n"
+        },
+        {
+          "start": 10231,
+          "removeBytes": 137,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/activity/index.vue",
+      "current": {
+        "bytes": 17968,
+        "sha256": "687d4d71c98250322559e146b5432d12dfa7eb9a8dadf6425fdc8a08c75db470",
+        "gitBlobSha1": "2d34de8c6082a7f489c5a21dc6cb732fe2504f25"
+      },
+      "predecessor": {
+        "bytes": 17588,
+        "sha256": "bb57a6e61c145b1414ad9e046e999b9abacb6cfca63cc20a42e398ce8336e996",
+        "gitBlobSha1": "59f68eccff8a4f9710c3d697eadac6855e378e14"
+      },
+      "inverseEdits": [
+        {
+          "start": 4051,
+          "removeBytes": 94,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4181,
+          "removeBytes": 241,
+          "restoreUtf8": "            <view class=\"goods-name\">{{ g.title }}</view>\n"
+        },
+        {
+          "start": 4461,
+          "removeBytes": 164,
+          "restoreUtf8": "              <text class=\"price\">¥{{ g.price }}</text>\n              <text class=\"minimum-price\">可砍至 ¥{{ g.minimum }}</text>\n"
+        },
+        {
+          "start": 4645,
+          "removeBytes": 73,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/bargain-runtime.test.cjs",
+      "current": {
+        "bytes": 25580,
+        "sha256": "544c263c36b840bc524529507faa9727e7217eca416de721c52257a1ff8c55c1",
+        "gitBlobSha1": "dfc315900d2d0e7e93c26b585c9004e6979cc2dd"
+      },
+      "predecessor": {
+        "bytes": 23733,
+        "sha256": "facbfe3d5136c136516ce03bb5b9b35dc0dcfcc0c73a2dda5fed425b78f6a89b",
+        "gitBlobSha1": "47bd1faa65b60023200960ca50733182e7694d23"
+      },
+      "inverseEdits": [
+        {
+          "start": 22755,
+          "removeBytes": 1847,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/activity/lottery.vue",
+      "current": {
+        "bytes": 16031,
+        "sha256": "93132943dd882531e44aae3c364cd72d1374ef504506893c3bdc0dc7c4f3617a",
+        "gitBlobSha1": "6d571935c45f3e5809c76dd88fae6a20cb6e8c43"
+      },
+      "predecessor": {
+        "bytes": 14533,
+        "sha256": "e536b6de9cf316a6d671010dd0f621442446c8552c3c54b8112c5de771f92885",
+        "gitBlobSha1": "956b0f31970478eb299bd009b7c7f6fafd5de962"
+      },
+      "inverseEdits": [
+        {
+          "start": 1874,
+          "removeBytes": 115,
+          "restoreUtf8": "        <view class=\"secondary-btn\" @tap=\"showRules = !showRules\">活动规则</view>\n"
+        },
+        {
+          "start": 2003,
+          "removeBytes": 240,
+          "restoreUtf8": "      <view v-if=\"showRules\" class=\"rules-card\"><text class=\"section-title\">活动规则</text><text class=\"rules-text\">{{ info.content }}</text></view>\n      <view v-if=\"info.all_record?.length\" class=\"records-card\">\n"
+        },
+        {
+          "start": 2299,
+          "removeBytes": 638,
+          "restoreUtf8": "        <view v-for=\"record in info.all_record\" :key=\"record.id\" class=\"record-line\"><text>用户 {{ record.uid }}</text><text>{{ record.prize?.name || \"获得奖品\" }}</text></view>\n"
+        },
+        {
+          "start": 5445,
+          "removeBytes": 29,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6160,
+          "removeBytes": 540,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7286,
+          "removeBytes": 264,
+          "restoreUtf8": "    if (version === loadVersion) info.value = Array.isArray(data) ? null : data;\n"
+        },
+        {
+          "start": 7918,
+          "removeBytes": 27,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 10417,
+          "removeBytes": 99,
+          "restoreUtf8": "  if (shownSession === auth.sessionVersion) return;\n"
+        },
+        {
+          "start": 10803,
+          "removeBytes": 27,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 10889,
+          "removeBytes": 102,
+          "restoreUtf8": "  if (drawing.value) shownSession = undefined;\n"
+        },
+        {
+          "start": 14477,
+          "removeBytes": 85,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/api/lottery.ts",
+      "current": {
+        "bytes": 2198,
+        "sha256": "f28347a226d0a5a9d831a3e216b60cd385537b73540c129ffe5f28461a78c0ba",
+        "gitBlobSha1": "16ba168c7715cc0ee81fb0a50709b6585b8dd889"
+      },
+      "predecessor": {
+        "bytes": 1894,
+        "sha256": "8e4925fa9382479f6b7f5e4964f85eb8d8f775d4f2fa2b35f13f0ba7164f4fb4",
+        "gitBlobSha1": "6b8432670ca74110851234cc90157f22db99abef"
+      },
+      "inverseEdits": [
+        {
+          "start": 509,
+          "removeBytes": 140,
+          "restoreUtf8": "  all_record: LotteryRecord[];\n  user_record: LotteryRecord[];\n"
+        },
+        {
+          "start": 671,
+          "removeBytes": 227,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}

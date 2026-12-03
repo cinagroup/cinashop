@@ -107,6 +107,10 @@ if (lotteryInvitation.schema !== 'lottery-predecessors/v1' || lotteryInvitation.
 const combinationMergeReaderRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/combination-merge-reader-predecessor-20261203.json'));
 if (sha(combinationMergeReaderRaw) !== 'fac633fb0efb4092af2d42e9dbc012d9e7eb501251fc0cac3674eb6db42aa3bc') throw Error('Combination merge historical reader proof differs');
 const combinationMergeReader: Row = JSON.parse(decode(combinationMergeReaderRaw));
+const businessDisplayRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/business-display-predecessors-20261203.json'));
+if (sha(businessDisplayRaw) !== 'ae173b23222415de5ecebdb914f26d949506edad667c4b44034cbfe3696009c7') throw Error('Business display historical inputs differ');
+const businessDisplay: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(businessDisplayRaw));
+if (businessDisplay.schema !== 'business-display-predecessors/v1' || businessDisplay.predecessorCommit !== 'd92b307ae648de7869777d991c2cb969807ef196') throw Error('Business display history origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -172,8 +176,15 @@ export function projectMembershipInput(file: string, source: string): string {
   return row ? reverse(row, source) : source;
 }
 
+/** Exact reviewed successor only; runtime and actual frontend builds do not use this view. */
+export function projectBusinessDisplayHistoricalInput(file: string, source: string): string {
+  const row = businessDisplay.sources.find(item => item.file === file);
+  return row ? reverse(row, source) : source;
+}
+
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  source = projectBusinessDisplayHistoricalInput(file, source);
   const lotteryInvitationRow = lotteryInvitation.merge.find(row => row.file === file);
   if (lotteryInvitationRow) source = reverse(lotteryInvitationRow, source);
   const financeCombinationRow = financeCombination.merge.find(row => row.file === file);

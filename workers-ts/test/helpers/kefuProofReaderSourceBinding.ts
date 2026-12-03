@@ -34,6 +34,12 @@ if (sha256(recoveryRaw) !== '70b2ce17d47f290d7180579b1443604e527f00894b0ab33314a
 const recovery: Proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(recoveryRaw));
 if (recovery.predecessorCommit !== 'c6623b49194d293a0ae7d27e6b7439dbfb944c38') throw Error('Assisted payment recovery predecessor differs');
 
+const walletRefundRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/wallet-refund-fixture-predecessor-20261203.json'));
+if (sha256(walletRefundRaw) !== '68156a3869fb372970fdc85eaa0604437d8d49bcce93581b4ebc21ad2f8dca04') throw Error('Wallet refund fixture source evidence differs');
+const walletRefund: Proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(walletRefundRaw));
+if (walletRefund.version !== 1 || walletRefund.predecessorCommit !== 'd92b307ae648de7869777d991c2cb969807ef196' ||
+    walletRefund.sources.length !== 1 || walletRefund.sources[0].file !== 'workers-ts/test/helpers/pcCheckoutQuoteFixture.ts') throw Error('Wallet refund fixture predecessor differs');
+
 function matches(source: string, image: Image): boolean {
   const bytes = Buffer.byteLength(source);
   return bytes === image.bytes && sha256(source) === image.sha256 &&
@@ -46,6 +52,8 @@ export function projectKefuProofReaderPredecessor(file: string, source: string):
   if (file === 'workers-ts/test/public-product-estimate-source-continuity.test.ts') {
     return projectApprovedDependencyPredecessor(file, projectSeckillVisibilityPredecessor(file, source));
   }
+  const refund = walletRefund.sources.find(entry => entry.file === file);
+  if (refund) source = reverse(refund, source);
   const latest = recovery.sources.find(entry => entry.file === file);
   if (latest) source = reverse(latest, source);
   const row = cashier.sources.find(entry => entry.file === file) ?? proof.sources.find(entry => entry.file === file);
