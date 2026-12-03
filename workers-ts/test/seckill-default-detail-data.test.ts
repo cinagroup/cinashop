@@ -1,7 +1,10 @@
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { getTableColumns } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/pg-proxy';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { Container, DbClient } from '../src/lib/di';
+import type { Env } from '../src/env';
+import { composeSeckillDefaultDetail, type SeckillDefaultDetailSources } from '../src/services/activity/SeckillDefaultDetailComposition';
 import { storeSeckill } from '../src/models/schema/activity';
 import { systemAttachment } from '../src/models/schema/attachment';
 import { readSeckillDefaultDetailData, renderSeckillDefaultDetailData } from '../src/services/activity/SeckillDefaultDetailData';
@@ -37,6 +40,7 @@ function asset(id: number) {
 }
 
 function fixture(options: { uid?: number; actual?: Partial<typeof activity>; parent?: { id: number; startDay: number; endDay: number; timeId: string } | null;
+  query?: (sql: string, params: unknown[]) => unknown[] | undefined;
   baseVip?: number; wrongOwner?: boolean; noActivityAttrs?: boolean; values?: unknown[][]; noReplies?: boolean; requestTimeId?: number;
   deliveryConfig?: { storeFuncStatus: unknown; storeSelfMention: unknown };
   vip?: Parameters<typeof readSeckillDefaultDetailData>[1]['vip'];
@@ -48,6 +52,10 @@ function fixture(options: { uid?: number; actual?: Partial<typeof activity>; par
   const tx = drizzle(async (sql, params) => {
     expect(inSnapshot, 'Reader used a connection after caller snapshot closed').toBe(true);
     queries.push({ sql, params });
+    const extra = options.query?.(sql, params);
+    if (extra !== undefined) return { rows: extra as unknown[][] };
+    if (/from "store_seckill"/i.test(sql)) return { rows: [Object.keys(getTableColumns(storeSeckill)).map(k => row[k as keyof typeof row])] };
+    if (/from "store_activity"/i.test(sql)) return { rows: parent ? [[parent.id, parent.startDay, parent.endDay, parent.timeId]] : [] };
     if (/from "store_product"/i.test(sql)) {
       if (sql.includes('left join "store_brand"')) return { rows: [[70, options.wrongOwner ? 2 : 0,
         options.wrongOwner ? 8 : 0, options.baseVip ?? 0, 12, 15, '品牌甲']] };
@@ -84,7 +92,12 @@ function fixture(options: { uid?: number; actual?: Partial<typeof activity>; par
       .map(id => orderedRow(getTableColumns(systemAttachment), asset(id))) };
     throw new Error(`Unexpected source query: ${sql}`);
   });
-  return { queries, async read() {
+  return { queries, async transaction<T>(work: (tx: DbClient) => Promise<T>) {
+    expect(inSnapshot).toBe(false);
+    inSnapshot = true;
+    try { return await work(tx as unknown as DbClient); }
+    finally { inSnapshot = false; }
+  }, async read() {
     inSnapshot = true;
     try { return await readSeckillDefaultDetailData(tx as never, { uid, activity: row, parent,
       now: new Date('2026-12-02T02:00:00Z'), requestTimeId: options.requestTimeId, deliveryConfig: options.deliveryConfig,
@@ -216,5 +229,123 @@ describe('default seckill same-snapshot assembler candidate', () => {
     const f = fixture({ actual: { storeLabelId: '7x,6' } });
     await expect(f.read()).rejects.toThrow('目录引用无效');
     expect(f.queries).toHaveLength(1);
+  });
+});
+
+// The complete entry point exercises the real snapshot, media renderer, cached
+// ticket verification, wire encoder, and event producer with synthetic transports.
+function composition(options: { fail?: 'authority' | 'thumbnail' | 'event-commit' | 'send'; image?: boolean } = {}) {
+  const trace: string[] = [];
+  const uid = 11, activityId = 20, baseProductId = 70;
+  const owner = { activityId, baseProductId, ownerType: 0, ownerRelationId: 0 };
+  const today = Math.floor(Date.now() / 1000);
+  const appId = 'fixture-app', qrUrl = 'https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=fixture';
+  let eventId: unknown;
+  const value = sku(4, activityId, 1, '红', 7, '6.00');
+  value[15] = '3.25';
+  const f = fixture({ uid, baseVip: 1, values: [value], query(sql, params) {
+    if (sql.startsWith('SET ') || sql.includes("set_config('statement_timeout'")) return [];
+    if (sql.includes('FROM ONLY public.store_seckill')) return [{ ...owner, parentId: 0, productType: 0 }];
+    if (sql.includes('FROM ONLY public."user"')) return [{ uid, pwd: options.fail === 'authority' ? 'changed' : 'fixture-password' }];
+    if (sql.includes('pg_catalog.pg_class')) return [{ safe: true }];
+    if (sql.includes('pg_try_advisory_xact_lock_shared')) return [{ locked: true }];
+    if (sql.includes('pg_catalog.hashtextextended')) return [];
+    if (/from "system_config"/i.test(sql)) {
+      return ['wechat_appid','wechat_appsecret'].map((key, index) => [index+1,0,key,'','',0,'',0,'',0,0,
+        JSON.stringify(index ? 'fixture-secret' : appId),'','',0,1,'1']);
+    }
+    if (sql.includes('FROM ONLY public.seckill_default_qr_ticket_v1')) {
+      expect(params).toEqual([appId, 'seckill-20-11-08:00-2', uid]);
+      trace.push('ticket');
+      return [{ ...owner, appId, thirdType: params[1], thirdId: uid, requestTime: '08:00', requestStatus: '2',
+        attempt: null, ticket: 'fixture', url: qrUrl, qrcodeUrl: 'http://weixin.qq.com/q/fixture', ttl: 3600,
+        createdAt: today, issuedAt: today, expiresAt: today + 3600 }];
+    }
+    if (sql.includes('INSERT INTO public.seckill_visit_event_v1')) {
+      trace.push('insert');
+      const [uuid, actualUid, actualActivity, actualBase, createdAt] = params;
+      expect([actualUid, actualActivity, actualBase]).toEqual([uid,activityId,baseProductId]);
+      eventId = uuid;
+      return [{ eventId: uuid, uid: actualUid, activityId: actualActivity, baseProductId: actualBase, createdAt,
+        state: 'pending', processedAt: null, result: null }];
+    }
+    return undefined;
+  } });
+  const container = { db: { transaction: async <T>(work: (db: DbClient) => Promise<T>) => {
+    const result = await f.transaction(work);
+    if (eventId && options.fail === 'event-commit') throw Error('event commit unknown');
+    trace.push('commit'); return result;
+  } } } as unknown as Container;
+  const env = { APP_KEY: 'test-app-key', PUBLIC_H5_ORIGIN: 'https://shop.example', ORDER_QUEUE: {
+    send: async (message: unknown, settings: unknown) => {
+      expect(trace.at(-1)).toBe('commit');
+      expect(message).toEqual({ action: 'processSeckillVisit', eventId });
+      expect(settings).toEqual({ contentType: 'json' });
+      trace.push('send');
+      if (options.fail === 'send') throw Error('ambiguous send');
+    },
+  } } as unknown as Env;
+  const observed = (value: unknown) => ({ exists: true, value: JSON.stringify(value) });
+  const sources: SeckillDefaultDetailSources = {
+    async read(_tx, actualOwner, actualUid) {
+      expect(actualOwner).toEqual(owner); expect(actualUid).toBe(uid); trace.push('sources');
+      return { configFrame: { site_name: observed('fixture shop'), site_url: observed('https://batch.example'),
+        share_qrcode: observed(1), routine_contact_type: observed('2'), store_self_mention: observed(0),
+        store_func_status: observed(1), product_poster_title: observed('poster') },
+      deliveryConfig: { storeFuncStatus: 0, storeSelfMention: 0 },
+      replyConfig: { memberCardTruthy: true, memberLevelTruthy: false },
+      vip: { config: { memberCardStatus: 1, svipPriceStatus: 1 }, right: { kind: 'fresh-active-right-list' } },
+      thumbnail: { config: { imageThumbStatus: options.fail === 'thumbnail' ? 1 : 0 } } };
+    },
+    async officialAccountId() { trace.push('account'); return appId; },
+    async imageSiteOrigin() { trace.push('image'); throw Error('independent site observation unavailable'); },
+  };
+  return { trace, run: () => composeSeckillDefaultDetail(container, env, { id: activityId,
+    now: new Date('2026-12-02T02:00:00Z'), actor: { uid, expiresAt: today + 3600,
+      authVersion: createHash('md5').update('fixture-password').digest('hex') },
+    request: { filtered: { time_id: '8', time: '08:00', status: '2' }, formType: options.image ? 'h5' : 'wechat',
+      trustedTransportSsl: true } }, sources) };
+}
+
+describe('seckill complete default detail candidate', () => {
+  it('composes thirteen public fields and sends one committed visit after the successful read and ticket', async () => {
+    const f = composition(), response = await f.run(), body = await response.text();
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(body).toContain('"buy_num":9007199254740993');
+    const { data } = JSON.parse(body);
+    expect(Object.keys(data)).toEqual(['buy_num','storeInfo','reply','replyChance','replyCount','productAttr','productValue',
+      'routine_contact_type','store_func_status','store_self_mention','site_name','share_qrcode','product_poster_title']);
+    expect(data).toMatchObject({ storeInfo: { id: 20, product_id: 70, uid: 11, small_image: '/cover.png',
+      delivery_type: ['1'], code_base: 'https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=fixture' },
+      productValue: { 红: { vip_price: '3.25', small_image: expect.stringContaining('/api/assets/60?') } },
+      replyCount: 1, replyChance: '100', site_name: 'fixture shop', store_func_status: 1, store_self_mention: 0 });
+    expect(body).not.toMatch(/SECRET_|fixture-password|fixture-secret|batch\.example|pictureSourceQuestions/);
+    expect(f.trace).toEqual(['sources','account','commit','ticket','commit','insert','commit','send']);
+  });
+
+  it.each(['authority','thumbnail','event-commit'] as const)('does not dispatch after failure at %s', async fail => {
+    const f = composition({ fail });
+    const errors = { authority: '登录状态已变化', thumbnail: '缩略图来源', 'event-commit': 'event commit unknown' };
+    await expect(f.run()).rejects.toThrow(errors[fail]);
+    expect(f.trace).not.toContain('send');
+    if (fail === 'authority') expect(f.trace).toEqual([]);
+    if (fail === 'thumbnail') expect(f.trace).not.toContain('ticket');
+    if (fail === 'event-commit') expect(f.trace.at(-1)).toBe('insert');
+  });
+
+  it('requires the independently observed single site URL on the website branch', async () => {
+    const f = composition({ image: true });
+    await expect(f.run()).rejects.toThrow('independent site observation unavailable');
+    expect(f.trace).toEqual(['sources','image']);
+  });
+
+  it('returns success after a committed event with an unconfirmed queue send', async () => {
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const f = composition({ fail: 'send' });
+      expect((await f.run()).status).toBe(200);
+      expect(f.trace.slice(-3)).toEqual(['insert','commit','send']);
+      expect(log).toHaveBeenCalledOnce();
+    } finally { log.mockRestore(); }
   });
 });
