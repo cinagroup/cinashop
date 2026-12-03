@@ -67,6 +67,7 @@ jobs:
             -f migrations/0023_legacy_column_preservation.sql \
             -f migrations/0032_activity_catalog_legacy_columns.sql \
             -f migrations/0038_legacy_content_notifications.sql \
+            -f migrations/0042_activity_catalog.sql \
             -f migrations/0054_product_assurance_and_visit_analytics.sql \
             -f migrations/0056_distribution_relationships.sql \
             -f migrations/0057_user_friend_relationships.sql \

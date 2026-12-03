@@ -207,10 +207,10 @@ describe('registered legacy seckill catalogue metadata on PostgreSQL 16', () => 
       VALUES ('可见品牌',1,0) RETURNING id`;
     const [hiddenBrand] = await db`INSERT INTO public.store_brand (brand_name,is_show,is_del)
       VALUES ('不可见品牌',0,0) RETURNING id`;
-    const [supplier] = await db`INSERT INTO public.system_supplier (supplier_name,is_show,is_del)
-      VALUES (${key},1,0) RETURNING id`;
-    const [other] = await db`INSERT INTO public.system_supplier (supplier_name,is_show,is_del)
-      VALUES (${key+'other'},1,0) RETURNING id`;
+    const [supplier] = await db`INSERT INTO public.system_supplier (supplier_name,is_show,is_del,admin_id)
+      VALUES (${key},1,0,1000000+nextval(pg_get_serial_sequence('public.system_supplier','id'))) RETURNING id`;
+    const [other] = await db`INSERT INTO public.system_supplier (supplier_name,is_show,is_del,admin_id)
+      VALUES (${key+'other'},1,0,1000000+nextval(pg_get_serial_sequence('public.system_supplier','id'))) RETURNING id`;
     const labels = await db`INSERT INTO public.store_product_label (label_name,icon,sort,type,relation_id,status,is_show)
       VALUES ('平台一','/static/tag-one.png',8,0,0,1,1),('平台二','/static/tag-two.png',8,0,0,1,1),
         ('隐藏标签','/static/not.png',99,0,0,1,0),('停用标签','/static/not.png',99,0,0,0,1),
