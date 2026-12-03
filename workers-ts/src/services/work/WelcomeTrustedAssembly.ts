@@ -1,4 +1,6 @@
-import type {Container} from '@/lib/di';
+import {sql} from 'drizzle-orm';
+import {lockWelcomeConfigTable} from './WelcomeRecoveryScope';
+import type {Container,DbClient} from '@/lib/di';
 import {normalizeConfigScalar} from '@/utils/config';
 
 /** An integration must supply a reviewed implementation of PHP sys_config decoding,
@@ -61,4 +63,30 @@ export function sameObservedConfiguration(a:WelcomeConfigObservation,b:WelcomeCo
 /** The brand detects accidental mixing of observations, not authority. */
 export function isWelcomeConfigObservation(value:unknown):value is WelcomeConfigObservation {
  return typeof value==='object'&&value!==null&&observed.has(value);
+}
+
+/** Compare the raw key presence and values under the transaction's table lock.
+ * A selected duplicate cannot resolve ambiguity in the legacy unordered lookup.
+ * The gateway must keep this transaction open through the effect or receipt. */
+export async function assertLockedWelcomeConfiguration(tx:DbClient, scope:WelcomeConfigObservation):Promise<void> {
+ const expected = observed.get(scope);
+ if (!expected) return fail();
+ await lockWelcomeConfigTable(tx);
+ const rows = await tx.execute<{name:string; store:number; value:string|null}>(sql`SELECT menu_name AS name, is_store AS store,
+   CASE WHEN pg_catalog.octet_length(value) <= 20000 THEN value ELSE NULL END AS value
+   FROM ONLY public.system_config
+   WHERE menu_name IN ('wechat_work_corpid', 'param_filter_data', 'param_filter_type')
+   LIMIT 4`);
+ // Three keys can have at most three unambiguous rows. The extra row detects
+ // overflow regardless of the order PostgreSQL returns.
+ if (!Array.isArray(rows) || rows.length > keys.length) return fail();
+ const seen = new Set<string>();
+ for (const row of rows) {
+  const {name, store, value} = exact(row, ['name','store','value']);
+  if (typeof name !== 'string' || !Object.hasOwn(expected, name) || seen.has(name) || store !== 0) return fail();
+  const observation = expected[name as Name];
+  if (!observation.exists || observation.value !== value) return fail();
+  seen.add(name);
+ }
+ if (keys.some(key => expected[key].exists !== seen.has(key))) return fail();
 }

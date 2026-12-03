@@ -1,6 +1,6 @@
 import type {Hono,MiddlewareHandler} from 'hono';
 import type {Env,AppVariables} from '@/env';
-import {observeWelcomeAssembly,prepareObservedFilter,type TrustedCompatibilityFilter} from '@/services/work/WelcomeTrustedAssembly';
+import {observeWelcomeAssembly,type TrustedCompatibilityFilter} from '@/services/work/WelcomeTrustedAssembly';
 import {authorizeWelcomeContext} from '@/services/work/AuthorizeWelcomeContext';
 import {readWelcome,writeWelcome} from '@/services/work/EnterpriseWechatWelcomeCrudGateway';
 import {registerBoundWelcomeCrudRoutes} from './WelcomeBoundHttp';
@@ -38,6 +38,6 @@ export function registerObservedWelcomeCandidate(
   authorizeContext:authorizeWelcomeContext,
   readWelcome,
   listWelcome:(c,container,scope,query)=>listWelcome(c,container,scope,query,compatibility,pagination),
-  writeWelcome:(c,container,scope,command)=>writeWelcome(c,container,scope,command,prepareObservedFilter(scope,compatibility)),
+  writeWelcome:(c,container,scope,command)=>writeWelcome(c,container,scope,command,compatibility),
  });
 }
