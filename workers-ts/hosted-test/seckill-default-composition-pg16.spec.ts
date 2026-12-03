@@ -6,6 +6,7 @@ import type { Container, DbClient } from '../src/lib/di';
 import { composeSeckillDefaultDetail, type SeckillDefaultDetailSources } from '../src/services/activity/SeckillDefaultDetailComposition';
 import { consumeSeckillVisitEvent, type SeckillVisitMessage } from '../src/services/activity/SeckillVisitEventService';
 import { openHostedQrDatabase } from './qr-pg16-database';
+import { hostedQrImageBucket } from './qr-image-bucket';
 
 let container: Container;
 let db: DbClient['$client'];
@@ -154,6 +155,28 @@ describe.sequential('complete seckill candidate composition on PostgreSQL 16', (
     expect(await consumeSeckillVisitEvent(container, f.messages[0])).toMatchObject({ outcome: 'already_processed' });
     expect(await db`SELECT uid,product_id,visit_num FROM public.store_product_log
       WHERE uid=${f.uid} AND product_id=${f.productId}`).toEqual([{ uid: f.uid, product_id: f.productId, visit_num: 1 }]);
+  });
+
+  it('selects the website image branch and returns its actual signed attachment before queuing the visit', async () => {
+    const f = await fixture(), storage = hostedQrImageBucket();
+    const env = { ...f.env, ASSETS_BUCKET: storage.bucket };
+    const input = { ...f.input, request: { ...f.input.request, formType: 'h5' } };
+    const sources: SeckillDefaultDetailSources = { ...f.sources,
+      async officialAccountId() { throw Error('Unexpected temporary ticket in website branch.'); },
+      async imageSiteOrigin() { return 'http://fixture.invalid/'; },
+    };
+    const response = await composeSeckillDefaultDetail(container,env,input,sources);
+    const wire = await response.json<{ data: { storeInfo: { code_base: string }; share_qrcode: number } }>();
+    expect(wire.data.share_qrcode).toBe(1);
+    const [row] = await db`SELECT attachment_id,object_key,winner_uid,destination FROM public.seckill_default_qr_image_v1
+      WHERE activity_id=${f.activityId}`;
+    expect(row).toMatchObject({ winner_uid:f.uid, destination:origin+'/pages/activity/goods_seckill_details/index?id='+
+      f.activityId+'&spid='+f.uid+'&time=8&status=1' });
+    expect(new URL(wire.data.storeInfo.code_base,origin).pathname).toBe('/api/assets/'+row.attachment_id);
+    expect(storage.objects.has(row.object_key)).toBe(true);
+    expect(f.messages).toHaveLength(1);
+    expect(f.committedBeforeSend()).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('withholds a visit on live identity mismatch and on unavailable data observations', async () => {

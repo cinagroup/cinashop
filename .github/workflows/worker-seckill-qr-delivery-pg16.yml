@@ -75,6 +75,7 @@ jobs:
             -f migrations/0070_lottery_domain.sql \
             -f migrations/0122_wechat_callback_pipeline.sql \
             -f src/migrations/maintenance/0204_seckill_visit_event.sql \
+            -f src/migrations/maintenance/0205_seckill_default_qr_image.sql \
             -f src/migrations/maintenance/0206_seckill_default_qr_ticket.sql \
             -f src/migrations/maintenance/0207_seckill_qr_scan_delivery.sql \
             -f src/migrations/maintenance/0208_seckill_qr_first_follow_notice.sql
