@@ -100,6 +100,10 @@ const financeCombinationRaw = readFileSync(resolve(import.meta.dirname, '../fixt
 if (sha(financeCombinationRaw) !== '4c0c867b1a9cec7e9b7f564a9b246953c806b865997478283c160570523ce30c') throw Error('Finance and combination historical inputs differ');
 const financeCombination: { schema: string; predecessorCommit: string; membership: Row[]; merge: Row[] } = JSON.parse(decode(financeCombinationRaw));
 if (financeCombination.schema !== 'finance-combination-predecessors/v1' || financeCombination.predecessorCommit !== 'e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a') throw Error('Finance and combination history origin differs');
+const lotteryInvitationRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/lottery-predecessors-20261203.json'));
+if (sha(lotteryInvitationRaw) !== '872bf0c1aff113426b4c1d49a607bf673c074f61d1a023ea0f13117964d7abb3') throw Error('Lottery invitation historical inputs differ');
+const lotteryInvitation: { schema: string; predecessorCommit: string; membership: Row[]; merge: Row[] } = JSON.parse(decode(lotteryInvitationRaw));
+if (lotteryInvitation.schema !== 'lottery-predecessors/v1' || lotteryInvitation.predecessorCommit !== 'e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a') throw Error('Lottery invitation history origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -149,6 +153,8 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  const lotteryInvitationRow = lotteryInvitation.membership.find(row => row.file === file);
+  if (lotteryInvitationRow) source = reverse(lotteryInvitationRow, source);
   const financeCombinationRow = financeCombination.membership.find(row => row.file === file);
   if (financeCombinationRow) source = reverse(financeCombinationRow, source);
   const businessRow = business.membership.find(row => row.file === file);
@@ -164,6 +170,8 @@ export function projectMembershipInput(file: string, source: string): string {
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  const lotteryInvitationRow = lotteryInvitation.merge.find(row => row.file === file);
+  if (lotteryInvitationRow) source = reverse(lotteryInvitationRow, source);
   const financeCombinationRow = financeCombination.merge.find(row => row.file === file);
   if (financeCombinationRow) source = reverse(financeCombinationRow, source);
   const businessRow = business.merge.find(row => row.file === file);
