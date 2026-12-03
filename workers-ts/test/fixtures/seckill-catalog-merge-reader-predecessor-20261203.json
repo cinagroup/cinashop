@@ -1,0 +1,20 @@
+{
+  "file": "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
+  "current": {
+    "bytes": 6412,
+    "sha256": "40c92bfe2317835a43d9d9f9f3b4e6447349045fff4a34729340f711d21a1662",
+    "gitBlobSha1": "7ad591b4c42857c857deeb35b100e8903f5dfec5"
+  },
+  "predecessor": {
+    "bytes": 6175,
+    "sha256": "96b3a9708d5c0e4bd3c19337ccf2b997a2cc23aafc1bc0c200926a7889e84929",
+    "gitBlobSha1": "e1751ac63bca04c16022dc9ff28e581ac652b2bb"
+  },
+  "inverseEdits": [
+    {
+      "start": 3550,
+      "removeBytes": 509,
+      "restoreUtf8": "  const combinationDaoCheckpoint=parent==='checkpoint'&&name==='workers-ts/src/dao/activity/ActivityDaos.ts';\n  if(!adminAuthor&&!combinationDaoCheckpoint&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;\n"
+    }
+  ]
+}

@@ -111,6 +111,9 @@ const businessDisplayRaw = readFileSync(resolve(import.meta.dirname, '../fixture
 if (sha(businessDisplayRaw) !== 'ae173b23222415de5ecebdb914f26d949506edad667c4b44034cbfe3696009c7') throw Error('Business display historical inputs differ');
 const businessDisplay: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(businessDisplayRaw));
 if (businessDisplay.schema !== 'business-display-predecessors/v1' || businessDisplay.predecessorCommit !== 'd92b307ae648de7869777d991c2cb969807ef196') throw Error('Business display history origin differs');
+const seckillCatalogMergeReaderRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-catalog-merge-reader-predecessor-20261203.json'));
+if (sha(seckillCatalogMergeReaderRaw) !== '6d0ec53ad5549771ce060e9996270b4fb98cd81336e5a7de2587aab6740901b7') throw Error('Seckill catalogue historical reader proof differs');
+const seckillCatalogMergeReader: Row = JSON.parse(decode(seckillCatalogMergeReaderRaw));
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -160,6 +163,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === seckillCatalogMergeReader.file) source = reverse(seckillCatalogMergeReader, source);
   if (file === combinationMergeReader.file) source = reverse(combinationMergeReader, source);
   const lotteryInvitationRow = lotteryInvitation.membership.find(row => row.file === file);
   if (lotteryInvitationRow) source = reverse(lotteryInvitationRow, source);
