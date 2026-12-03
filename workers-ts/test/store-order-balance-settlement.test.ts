@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Container } from '../src/lib/di';
-import type { Env } from '../src/env';
+import { Hono } from 'hono';
+import type { AppVariables, Env } from '../src/env';
+import { orderPay } from '../src/controllers/api/v1/PayController';
 import { storeOrder, storeOrderInvoice, user, userBill } from '../src/models/schema';
 import { StoreOrderPayService, applyStoreOrderPayment } from '../src/services/order/StoreOrderPayService';
 
@@ -101,13 +103,27 @@ describe('store order balance settlement with the original buyer and server-obse
     expect(effects.dispatch).not.toHaveBeenCalled();
   });
 
-  it('settles unchanged zero cash with points and skips balance funding readiness', async () => {
+  it.each(['weixin', 'alipay', 'offline', 'yue'])('records the selected %s label once on a free order with points', async method => {
     const f = scenario({ payPrice: '0.00' });
-    expect(await f.pay('weixin')).toEqual({ order_id: initial.orderId, paid: true, pay_type: 'yue' });
+    const expected = { order_id: initial.orderId, paid: true, pay_type: method };
+    expect(await f.pay(method)).toEqual(expected);
+    expect(await f.pay(method)).toEqual(expected);
+    expect(f.state().order).toMatchObject({ paid: 1, payType: method, tradeNo: '' });
+    expect(effects.enqueue).toHaveBeenCalledTimes(1);
     expect(effects.readiness).not.toHaveBeenCalled();
     expect(f.state().updates).toEqual(['integral']);
     expect(f.state().bills).toEqual(['storeIntegral_use_integral']);
     expect(effects.admission).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ expectedAmountCents: 0 }));
+  });
+
+  it('rejects a competing free-order channel and a zero order already carrying an external trade number', async () => {
+    const f = scenario({ payPrice: '0.00' });
+    await f.pay('weixin');
+    await expect(f.pay('alipay')).rejects.toThrow('订单已通过其他方式支付');
+    expect(f.state().bills).toEqual(['storeIntegral_use_integral']);
+    const conflict = scenario({ payPrice: '0.00' }, { paid: 1, payType: 'weixin', tradeNo: 'provider' });
+    await expect(conflict.pay('weixin')).rejects.toThrow('订单已通过其他方式支付');
+    expect(conflict.attempts).toEqual([]);
   });
 
   it('retries a lost response once against the locked balance result', async () => {
@@ -147,5 +163,42 @@ describe('store order balance settlement with the original buyer and server-obse
     await pay();
     expect(f.state().order).toMatchObject({ paid: 1, payType: method });
     expect(effects.enqueue).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('buyer POST /api/order/pay', () => {
+  function endpoint(f: ReturnType<typeof scenario>) {
+    const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+    app.post('/api/order/pay', async (c, next) => {
+      c.set('uid', initial.uid);
+      c.set('container', f.container);
+      await next();
+    }, orderPay);
+    return async (body: unknown) => (await app.request('/api/order/pay', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    }, {} as Env)).json();
+  }
+
+  it('defaults an omitted method to WeChat and requires explicit yue to debit a positive balance', async () => {
+    const f = scenario(), request = endpoint(f);
+    const wechat = vi.spyOn(StoreOrderPayService.prototype, 'wechatPay').mockResolvedValue({
+      order_id: initial.orderId, paid: false, pay_type: 'weixin',
+    });
+    try {
+      expect(await request({ uni: initial.orderId })).toMatchObject({ status: 200, data: { paid: false, pay_type: 'weixin' } });
+      expect(wechat).toHaveBeenCalledTimes(1);
+      expect(f.attempts).toEqual([]);
+      expect(await request({ uni: initial.orderId, paytype: 'yue' })).toMatchObject({ status: 200, data: { paid: true, pay_type: 'yue' } });
+      expect(f.state().bills).toEqual(['storeIntegral_use_integral', 'pay_product']);
+    } finally { wechat.mockRestore(); }
+  });
+
+  it('rejects malformed order numbers, methods and channels before financial dispatch', async () => {
+    const f = scenario(), request = endpoint(f);
+    for (const body of [null, [], { uni: 2 }, { uni: '  ' }, { uni: initial.orderId, paytype: null },
+      { uni: initial.orderId, paytype: [] }, { uni: initial.orderId, from: {} }]) {
+      expect(await request(body)).toMatchObject({ status: 400, data: null });
+    }
+    expect(f.attempts).toEqual([]);
   });
 });

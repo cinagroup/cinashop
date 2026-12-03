@@ -70,6 +70,9 @@ const callbackConfigRaw = readFileSync(resolve(import.meta.dirname, '../fixtures
 if (sha(callbackConfigRaw) !== '45bda854489307bbdf90007c4d49ecd4f8fbe98701cf159e6868818f50b74e6b') throw Error('Callback config historical input proof differs');
 const callbackConfig: Row = JSON.parse(decode(callbackConfigRaw));
 const adminAuthorInputs = [...adminInputs.sources, callbackConfig];
+const buyerMethodRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/buyer-payment-method-predecessors-20261203.json'));
+if (sha(buyerMethodRaw) !== '7a8e404fdf37a65c396bfbcfe982f7c13ee29b21112115d569c01527f21a8990') throw Error('Buyer payment method historical inputs differ');
+const buyerMethod: { controller: Row; settlement: Row } = JSON.parse(decode(buyerMethodRaw));
 const balanceRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/order-balance-settlement-predecessor-20261203.json'));
 if (sha(balanceRaw) !== '992242ae494013faceaebb35ace240c7b81dd5c93fd2a6b0491d88359992deaa') throw Error('Order balance settlement historical input proof differs');
 const balance: Row = JSON.parse(decode(balanceRaw));
@@ -128,6 +131,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === buyerMethod.settlement.file) source = reverse(buyerMethod.settlement, source);
   if (file === firstFollow.navigation.file) source = reverse(firstFollow.navigation, source);
   if (file === subscriptionLottery.auth.file) source = reverse(subscriptionLottery.auth, source);
   if (file === unionWitness.auth.file) source = reverse(unionWitness.auth, source);
@@ -138,6 +142,7 @@ export function projectMembershipInput(file: string, source: string): string {
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  if (file === buyerMethod.controller.file) source = reverse(buyerMethod.controller, source);
   const detailCodeSource = detailCode.sources.find(row => row.file === file);
   if (detailCodeSource) return reverse(detailCodeSource, source);
   const auditSource = detailAudit.sources.find(row => row.file === file);

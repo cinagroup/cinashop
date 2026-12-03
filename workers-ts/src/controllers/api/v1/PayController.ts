@@ -24,7 +24,7 @@ import {
   parseLegacyRefundSelections,
 } from "@/services/order/LegacyOrderCompatibilityService";
 import { emitOperationalEvent, operationalErrorCode } from "@/utils/observability";
-import { readBoundedUtf8Text } from "@/utils/request-body";
+import { readBoundedJsonObject, readBoundedUtf8Text } from "@/utils/request-body";
 import { ownedReturnImages, parseReturnPayload, returnImageReferences } from '@/services/order/RefundReturnPayload';
 import { normalizeRefundApplicationEvidence } from '@/services/order/RefundApplicationEvidence';
 
@@ -41,17 +41,15 @@ const MAX_PAYMENT_CALLBACK_BODY_BYTES = 32 * 1024;
 export async function orderPay(c: C) {
   const uid = c.get("uid");
   if (!uid) return jsonFail(c, "请先登录");
-  const body = (await c.req.json().catch(() => ({}))) as {
-    uni?: string;
-    paytype?: string;
-    from?: string;
-  };
-  if (!body.uni) return jsonFail(c, "参数错误");
-  const paytype = body.paytype ?? "yue";
-  if (body.uni.startsWith("cz")) return jsonFail(c, "充值订单请使用充值支付接口");
-
-  const svc = new StoreOrderPayService(c.get("container"), c.env);
   try {
+    const body = await readBoundedJsonObject(c.req.raw, 8 * 1024);
+    if (typeof body.uni !== "string" || !body.uni.trim()
+      || (body.paytype !== undefined && typeof body.paytype !== "string")
+      || (body.from !== undefined && typeof body.from !== "string")) return jsonFail(c, "参数错误");
+    const paytype = body.paytype ?? "weixin";
+    if (body.uni.startsWith("cz")) return jsonFail(c, "充值订单请使用充值支付接口");
+
+    const svc = new StoreOrderPayService(c.get("container"), c.env);
     const result = await svc.pay(
       uid,
       body.uni,

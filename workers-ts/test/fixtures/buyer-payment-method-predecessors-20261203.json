@@ -1,0 +1,83 @@
+{
+  "predecessorCommit": "945169d72f5833a6d0a35f69f33b239691b61a45",
+  "controller": {
+    "file": "workers-ts/src/controllers/api/v1/PayController.ts",
+    "current": {
+      "bytes": 19993,
+      "sha256": "e03ae59f4ab6a53c1c2f4655f39c582e6a9c949210efd96a59c6ef9646ba5479",
+      "gitBlobSha1": "bf3021e0cec50c65ea569381a29dc03c069e2f3f"
+    },
+    "predecessor": {
+      "bytes": 19834,
+      "sha256": "c4da63242fcc4f43504c1309e762f94043d28dd5967cdbb19cc862124bdb22ec",
+      "gitBlobSha1": "b28971d43f130341dfeaf0da7eee1a47c9da5187"
+    },
+    "inverseEdits": [
+      {
+        "start": 1308,
+        "removeBytes": 83,
+        "restoreUtf8": "import { readBoundedUtf8Text } from \"@/utils/request-body\";\n"
+      },
+      {
+        "start": 2067,
+        "removeBytes": 0,
+        "restoreUtf8": "  const body = (await c.req.json().catch(() => ({}))) as {\n    uni?: string;\n    paytype?: string;\n    from?: string;\n  };\n  if (!body.uni) return jsonFail(c, \"参数错误\");\n  const paytype = body.paytype ?? \"yue\";\n  if (body.uni.startsWith(\"cz\")) return jsonFail(c, \"充值订单请使用充值支付接口\");\n\n  const svc = new StoreOrderPayService(c.get(\"container\"), c.env);\n"
+      },
+      {
+        "start": 2075,
+        "removeBytes": 517,
+        "restoreUtf8": ""
+      }
+    ]
+  },
+  "settlement": {
+    "file": "workers-ts/src/services/order/StoreOrderPayService.ts",
+    "current": {
+      "bytes": 33048,
+      "sha256": "2fd0b1b62ff313b0019496aef36573b800b944704b0a6f430a3bb0e2640a346d",
+      "gitBlobSha1": "83ea211ae1fac0ce5272381257a34cb614075ecb"
+    },
+    "predecessor": {
+      "bytes": 32629,
+      "sha256": "fa4666a93c659692ebb2754d9c5b54a560a957822d013a59f649838c461e1a8a",
+      "gitBlobSha1": "be03c254f45f9d2e0bf3ef38f2ea1828f451eccd"
+    },
+    "inverseEdits": [
+      {
+        "start": 6089,
+        "removeBytes": 106,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 6227,
+        "removeBytes": 24,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 17006,
+        "removeBytes": 339,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 17373,
+        "removeBytes": 134,
+        "restoreUtf8": "      if (order.payType !== PayType.YUE || order.tradeNo !== '') throw new ValidateException(\"订单已通过其他方式支付\");\n"
+      },
+      {
+        "start": 19344,
+        "removeBytes": 63,
+        "restoreUtf8": "      .set({ paid: 1, payType: PayType.YUE, payTime: now })\n"
+      },
+      {
+        "start": 21748,
+        "removeBytes": 54,
+        "restoreUtf8": "    const supportedMethods: readonly string[] = [\n      PayType.YUE,\n      PayType.WEIXIN,\n      PayType.ALIPAY,\n      PayType.OFFLINE,\n    ];\n    if (!supportedMethods.includes(normalizedPayType)) {\n"
+      },
+      {
+        "start": 23230,
+        "removeBytes": 268,
+        "restoreUtf8": "      await this.yuePay(uid, orderId, { orderRowId: order.id, payCents, payIntegral: order.payIntegral });\n      return { order_id: orderId, paid: true, pay_type: PayType.YUE };\n"
+      }
+    ]
+  }
+}

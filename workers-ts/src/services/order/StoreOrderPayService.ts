@@ -145,7 +145,10 @@ export interface ApplyStoreOrderPaymentResult {
   outbox: { id: number; eventKey: string } | null;
 }
 
+const buyerPayTypes: readonly string[] = [PayType.YUE, PayType.WEIXIN, PayType.ALIPAY, PayType.OFFLINE];
+
 interface BalancePaymentQuote {
+  zeroPayType?: string;
   orderRowId: number;
   payCents: number;
   payIntegral: number;
@@ -412,8 +415,13 @@ export async function applyStoreOrderBalancePayment(
       || payCents !== params.expected.payCents || order.payIntegral !== params.expected.payIntegral)) {
       throw new ValidateException("订单金额或积分已变化，请刷新后重新确认支付");
     }
+    const settledPayType = params.expected?.zeroPayType ?? PayType.YUE;
+    // The selected label on a free order carries no provider transaction.
+    if (params.expected?.zeroPayType !== undefined && (payCents !== 0 || !buyerPayTypes.includes(settledPayType))) {
+      throw new ValidateException("零元订单收款方式无效");
+    }
     if (order.paid === 1) {
-      if (order.payType !== PayType.YUE || order.tradeNo !== '') throw new ValidateException("订单已通过其他方式支付");
+      if (order.payType !== settledPayType || order.tradeNo !== '') throw new ValidateException("订单已通过其他方式支付");
       return { outcome: "already-paid", outbox: null };
     }
     if (order.status !== 0 || order.isDel !== 0 || order.isSystemDel !== 0) {
@@ -459,7 +467,7 @@ export async function applyStoreOrderBalancePayment(
 
     const paidRows = await tx
       .update(storeOrder)
-      .set({ paid: 1, payType: PayType.YUE, payTime: now })
+      .set({ paid: 1, payType: settledPayType, payTime: now })
       .where(and(
         eq(storeOrder.id, order.id),
         eq(storeOrder.paid, 0),
@@ -525,13 +533,7 @@ export class StoreOrderPayService {
     beforeProviderRequest?: () => Promise<void>,
   ): Promise<Record<string, unknown>> {
     const normalizedPayType = payType.trim().toLowerCase();
-    const supportedMethods: readonly string[] = [
-      PayType.YUE,
-      PayType.WEIXIN,
-      PayType.ALIPAY,
-      PayType.OFFLINE,
-    ];
-    if (!supportedMethods.includes(normalizedPayType)) {
+    if (!buyerPayTypes.includes(normalizedPayType)) {
       throw new ValidateException(`不支持的支付方式: ${normalizedPayType}`);
     }
     const order = await this.container.storeOrderDao.findByOrderId(orderId);
@@ -561,8 +563,11 @@ export class StoreOrderPayService {
     }
 
     if (payCents === 0 || normalizedPayType === PayType.YUE) {
-      await this.yuePay(uid, orderId, { orderRowId: order.id, payCents, payIntegral: order.payIntegral });
-      return { order_id: orderId, paid: true, pay_type: PayType.YUE };
+      await this.yuePay(uid, orderId, {
+        orderRowId: order.id, payCents, payIntegral: order.payIntegral,
+        zeroPayType: payCents === 0 ? normalizedPayType : undefined,
+      });
+      return { order_id: orderId, paid: true, pay_type: normalizedPayType };
     }
     if (normalizedPayType === PayType.WEIXIN) {
       return this.wechatPay(uid, orderId, from, payerClientIp, beforeProviderRequest);
