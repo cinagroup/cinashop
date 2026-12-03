@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, or } from 'drizzle-orm';
 import type { DbClient } from '@/lib/di';
 import { storeProduct } from '@/models/schema/product';
-import { storeBrand, storeProductLabel } from '@/models/schema/product_relations';
+import { storeBrand, storeProductEnsure, storeProductLabel } from '@/models/schema/product_relations';
 import { publicOrdinaryProductIdentitySql } from '@/services/product/OrdinaryProductReadData';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 
@@ -60,4 +60,24 @@ export async function readSeckillDefaultLabelRows(tx: DbClient, ids: number[], o
 export function seckillDisplayLabel(row: Awaited<ReturnType<typeof readSeckillDefaultLabelRows>>[number], icon: string) {
   return { id: row.id, label_name: row.label_name, style_type: row.style_type, color: row.color,
     bg_color: row.bg_color, border_color: row.border_color, icon };
+}
+
+/** The legacy default detail uses only the activity's explicit ensure IDs.
+ * Its uncached catalogue query orders by descending sort and descending ID.
+ * Each attachment is admitted later under the persisted ensure row's owner. */
+export async function readSeckillDefaultEnsureRows(tx: DbClient, ids: number[], owner: { type: number; relationId: number }) {
+  if (ids.length === 0) return [];
+  const platform = and(eq(storeProductEnsure.type, 0), eq(storeProductEnsure.relationId, 0));
+  const supplier = owner.type === 2 ? and(eq(storeProductEnsure.type, 2), eq(storeProductEnsure.relationId, owner.relationId)) : undefined;
+  const rows = await tx.select({
+    id: storeProductEnsure.id, name: storeProductEnsure.name, image: storeProductEnsure.image,
+    desc: storeProductEnsure.desc, ownerType: storeProductEnsure.type, ownerId: storeProductEnsure.relationId,
+  }).from(storeProductEnsure).where(and(inArray(storeProductEnsure.id, ids), eq(storeProductEnsure.status, 1), or(platform, supplier)))
+    .orderBy(desc(storeProductEnsure.sort), desc(storeProductEnsure.id)).limit(501);
+  if (rows.length > 500) throw new ValidateException('秒杀保障超过完整读取容量');
+  return rows;
+}
+
+export function seckillDisplayEnsure(row: Awaited<ReturnType<typeof readSeckillDefaultEnsureRows>>[number], image: string) {
+  return { id: row.id, name: row.name, image, desc: row.desc };
 }

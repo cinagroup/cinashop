@@ -22,7 +22,7 @@ vi.mock('@/lib/di', async (load) => {
 type Principal = { status: number; isMoneyLevel: number } | null;
 type Query = { sql: string; params: unknown[] };
 
-function fixture(options: { uid?: number; current?: Principal; visible?: boolean; showReply?: 0|1; replyNum?: number; counts?: [string,string] } = {}) {
+function fixture(options: { uid?: number; current?: Principal; visible?: boolean; showReply?: 0|1; replyNum?: number; counts?: [string,string]; service?: number[]; activityEnsure?: string | null; activitySpecs?: string | null } = {}) {
   const events: string[] = [], queries: Query[] = [];
   let insideTransaction = false;
   const inside = (event: string) => {
@@ -32,6 +32,7 @@ function fixture(options: { uid?: number; current?: Principal; visible?: boolean
   const item = { id: 20, productId: 70, activityId: 0, type: 0, relationId: 0,
     status: 1, isShow: 1, isDel: 0, quota: 9, quotaShow: 10, timeId: '8',
     startTime: null, stopTime: null, title: '秒杀商品', image: '/public.png', images: '[]',
+    ensureId: options.activityEnsure, specs: options.activitySpecs,
     cost: 'PRIVATE_COST', customForm: 'PRIVATE_FORM' };
   const findForAuth = vi.fn(async (uid: number) => {
     inside(`live-auth:${uid}`);
@@ -55,16 +56,21 @@ function fixture(options: { uid?: number; current?: Principal; visible?: boolean
         return { rows: options.visible === false ? [] : [[70, 0, 0, 0, 12, 7, '品牌甲']] };
       }
       events.push('design-base');
-      return { rows: [[70, 0, 0, '', '[]']] };
+      return { rows: [[70, 0, 0, '9', '[{"name":"基础参数","value":"不应出现在秒杀默认详情","sort":1}]']] };
     }
     if (/from "store_seckill_time"/i.test(sql)) return { rows: [[8, 1, '00:00', '24:00']] };
     if (/from "system_dise"/i.test(sql)) {
-      if (options.showReply === undefined && options.replyNum === undefined) return { rows: [] };
-      const config=JSON.stringify({showReply:options.showReply??1,replyNum:options.replyNum??1});
+      if (options.showReply === undefined && options.replyNum === undefined && options.service === undefined) return { rows: [] };
+      const config=JSON.stringify({showReply:options.showReply??1,replyNum:options.replyNum??1,...(options.service === undefined ? {} : { showService: options.service })});
       return { rows: [[1,'product_detail',3,0,1,1,1,1,config,Buffer.byteLength(config),'2']] };
     }
     if (/from "store_product_attr"/i.test(sql)) return { rows: [] };
-    if (/from "store_product_relation"/i.test(sql)) return { rows: [] };
+    if (/from "store_product_relation"/i.test(sql)) return { rows: [[99]] };
+    if (/from "store_product_ensure"/i.test(sql)) {
+      return { rows: sql.includes('"relation_id"') && params.includes(4) ? [
+        [4, '平台保障', '/static/ensure.png', '公开说明', 0, 0],
+      ] : [] };
+    }
     if (/from "store_product_description"/i.test(sql)) return { rows: [['<p>公开正文</p>']] };
     if (/from "store_product_reply"/i.test(sql)) {
       if (/^select COUNT\(\*\)::text/i.test(sql)) {
@@ -147,6 +153,41 @@ function boughtQuery(queries: Query[]) {
 function replyListQueries(queries: Query[]) {
   return queries.filter(query => /from "store_product_reply"/i.test(query.sql) && /^select "id",/i.test(query.sql));
 }
+
+describe('activity-only default seckill guarantees and specs', () => {
+  it('reads the explicit activity guarantee, with active owner and source order, inside the existing snapshot', async () => {
+    const f = fixture({ service: [2], activityEnsure: '4,4', activitySpecs: '[{"name":"活动参数","value":"铜","sort":1}]' });
+    const body = await (await f.request('?ensure_id=99&specs=forged')).json();
+    expect(body).toMatchObject({ status: 200, data: {
+      ensure: [{ id: 4, name: '平台保障', image: '/static/ensure.png', desc: '公开说明' }],
+      specs: [{ name: '活动参数', value: '铜', sort: 1 }],
+    } });
+    expect(f.queries.some(query => /from "store_product_relation"/i.test(query.sql))).toBe(false);
+    const guarantees = f.queries.filter(query => /from "store_product_ensure"/i.test(query.sql));
+    expect(guarantees).toHaveLength(1);
+    expect(guarantees[0].params).toEqual([4, 1, 0, 0, 501]);
+    expect(guarantees[0].sql).toContain('"store_product_ensure"."sort" desc, "store_product_ensure"."id" desc');
+  });
+
+  it.each([null, '', undefined])('does not fall back to ordinary goods guarantees or specs for activity value %s', async value => {
+    const f = fixture({ service: [2], activityEnsure: value, activitySpecs: value });
+    expect(await (await f.request()).json()).toMatchObject({ status: 200, data: { ensure: [], specs: [] } });
+    expect(f.queries.some(query => /from "store_product_(?:ensure|relation)"/i.test(query.sql))).toBe(false);
+  });
+
+  it('honors the source DIY switch for guarantees and the inverted activity specs condition', async () => {
+    const f = fixture({ service: [3], activityEnsure: '4', activitySpecs: '[{"name":"活动参数","value":"铜"}]' });
+    expect(await (await f.request()).json()).toMatchObject({ status: 200, data: { ensure: [], specs: [] } });
+    expect(f.queries.some(query => /from "store_product_(?:ensure|relation)"/i.test(query.sql))).toBe(false);
+  });
+
+  it('retains product-relation lookup for the explicit SKU view reader', async () => {
+    const f = fixture({ service: [2], activityEnsure: null, activitySpecs: null });
+    const design = await f.readSelectionDesign();
+    expect(design.specs).toMatchObject([{ name: '基础参数', value: '不应出现在秒杀默认详情' }]);
+    expect(f.queries.some(query => /from "store_product_relation"/i.test(query.sql))).toBe(true);
+  });
+});
 
 describe('default seckill detail personalized replies', () => {
   it('uses the live rechecked principal inside the same RR read and returns the real personalized reply', async () => {

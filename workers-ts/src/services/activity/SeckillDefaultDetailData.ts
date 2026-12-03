@@ -1,9 +1,7 @@
-import { and, eq, inArray, or } from 'drizzle-orm';
 import type { DbClient } from '@/lib/di';
 import { storeActivity, storeSeckill } from '@/models/schema';
-import { storeProductEnsure } from '@/models/schema/product_relations';
 import { NotFoundException, ValidateException } from '@/utils/errors';
-import { readSeckillDefaultProduct, readSeckillDefaultLabelRows, seckillCatalogReferences, seckillDisplayLabel } from './SeckillDefaultProduct';
+import { readSeckillDefaultProduct, readSeckillDefaultLabelRows, seckillCatalogReferences, seckillDisplayLabel, readSeckillDefaultEnsureRows, seckillDisplayEnsure } from './SeckillDefaultProduct';
 import { readDetailDescription, renderDetailDescription } from '@/services/product/ProductDetailDesignData';
 import { readProductDetailDesignSnapshot, publicProductDetailDesign } from '@/services/content/ProductDetailDesignReadService';
 import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
@@ -101,20 +99,15 @@ export async function readSeckillDefaultDetailData(tx: DbClient, input: {
       replyNum: product_detail_design.value.replyNum, now, config: input.replyConfig }),
   ]);
   const design = { product_detail_design, description, image: designPictures[0], images: designPictures.slice(1), recommended };
-  const ensureRows = ensures.ids.length && design.product_detail_design.value.showService.includes(2)
-    ? await tx.select({ id: storeProductEnsure.id, name: storeProductEnsure.name, image: storeProductEnsure.image, desc: storeProductEnsure.desc,
-        ownerType: storeProductEnsure.type, ownerId: storeProductEnsure.relationId }).from(storeProductEnsure)
-      .where(and(inArray(storeProductEnsure.id, ensures.ids), eq(storeProductEnsure.status, 1),
-        or(and(eq(storeProductEnsure.type, 0), eq(storeProductEnsure.relationId, 0)), base.type === 2
-          ? and(eq(storeProductEnsure.type, 2), eq(storeProductEnsure.relationId, base.relationId)) : undefined))).limit(LIMIT + 1) : [];
-  if (ensureRows.length > LIMIT) throw new ValidateException('秒杀保障超过完整读取容量');
+  const ensureRows = design.product_detail_design.value.showService.includes(2)
+    ? await readSeckillDefaultEnsureRows(tx, ensures.ids, base) : [];
   const { dimensions, valueEntries } = projectSeckillDefaultAttributeSources(attributeSources);
   const media = await publicProductPictures(tx, [...labelRows.map(row => ({ type: row.ownerType, relationId: row.ownerId, image: row.icon })),
     ...ensureRows.map(row => ({ type: row.ownerType, relationId: row.ownerId, image: row.image })),
     ...valueEntries.map(({ source }) => ({ ...catalogOwner, image: source.image }))]);
   let cursor = 0;
   const store_label = labelRows.map(row => seckillDisplayLabel(row, media[cursor++]));
-  const ensure = ensureRows.map(({ id, name, desc }) => ({ id, name, desc, image: media[cursor++] }));
+  const ensure = ensureRows.map(row => seckillDisplayEnsure(row, media[cursor++]));
   const productAttr = dimensions.map(seckillPublicDimension);
   // No accounting, settlement, barcodes, redemption/codes, retirement audit
   // data or opaque raw DB row crosses even this candidate display boundary.

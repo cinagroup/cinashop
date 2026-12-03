@@ -10,6 +10,7 @@ import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService'
 import { seckillTimePicture } from '@/services/activity/SeckillTimeAssetPolicy';
 import { ReplyService } from './ReplyService';
 import { readSeckillDefaultReplyStats } from '@/services/activity/SeckillDefaultReplyStats';
+import { readSeckillDefaultEnsureRows, seckillCatalogReferences, seckillDisplayEnsure } from '@/services/activity/SeckillDefaultProduct';
 import { publicOrdinaryProductIdentitySql } from './OrdinaryProductReadData';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import {decimalToCents,centsToDecimal} from '@/services/order/OrderBrokerageService';
@@ -155,9 +156,18 @@ export async function readActivityDetailDesign(tx:DbClient,activity:{id:number;p
   const [base]=await tx.select({id:storeProduct.id,type:storeProduct.type,relationId:storeProduct.relationId,ensureId:sql<string|null>`left(${storeProduct.ensureId},2001)`,specs:sql<string|null>`left(${storeProduct.specs},100001)`}).from(storeProduct).where(and(eq(storeProduct.id,activity.productId),publicOrdinaryProductIdentitySql())).limit(1);
   if(!base||(activity.type!==undefined&&activity.type!==base.type)||(activity.relationId!==undefined&&activity.relationId!==base.relationId))throw new NotFoundException('活动原商品不存在或归属异常');
   const product_detail_design=publicProductDetailDesign(await readProductDetailDesignSnapshot(tx)),design=product_detail_design.value;
-  const product={...base,ensureId:activity.ensureId??base.ensureId},ensure=design.showService.includes(2)?await readDetailEnsures(tx,product):[];
-  const replyService=new ReplyService(createContainerFromDb(tx)),reply=design.showReply?await replyService.replyList(base.id,1,design.replyNum,uid,0,false):[];
   const defaultSeckillStats=activityType===1&&replyStatsMode==='seckill-default';
+  let ensure: Awaited<ReturnType<typeof readDetailEnsures>> = [];
+  if (design.showService.includes(2)) {
+    if (defaultSeckillStats) {
+      const rows = await readSeckillDefaultEnsureRows(tx, seckillCatalogReferences(activity.ensureId ?? null).ids, base);
+      const images = await publicProductPictures(tx, rows.map(row => ({ type: row.ownerType, relationId: row.ownerId, image: row.image })));
+      ensure = rows.map((row, index) => seckillDisplayEnsure(row, images[index]));
+    } else {
+      ensure = await readDetailEnsures(tx, { ...base, ensureId: activity.ensureId ?? base.ensureId });
+    }
+  }
+  const replyService=new ReplyService(createContainerFromDb(tx)),reply=design.showReply?await replyService.replyList(base.id,1,design.replyNum,uid,0,false):[];
   const stats=!defaultSeckillStats&&design.showReply?await replyService.replyConfig(base.id):null;
   const replyStats=defaultSeckillStats?await readSeckillDefaultReplyStats(tx,base.id,design.showReply===1):{replyChance:stats?.reply_chance??0,replyCount:stats?.sum_count??0};
   const refs=reply.flatMap(row=>[{image:row.avatar,uid:row.uid,type:row.type,relationId:row.relation_id},...row.pics.slice(0,9).map(image=>({image,uid:row.uid,type:row.type,relationId:row.relation_id}))]),safe=await userPictures(tx,refs);let cursor=0;
@@ -169,7 +179,7 @@ export async function readActivityDetailDesign(tx:DbClient,activity:{id:number;p
   let gallery:unknown=[];try{gallery=activity.images?JSON.parse(activity.images):[];}catch{throw new ValidateException('活动图片JSON损坏');}
   if(!Array.isArray(gallery)||gallery.length>20||gallery.some(value=>typeof value!=='string'))throw new ValidateException('活动图片超过完整读取容量');
   const pictures=await publicProductPictures(tx,[activity.image??'',...gallery as string[]].map(image=>({...owner(base),image})));
-  return {product_detail_design,ensure,specs:(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(activity.specs??base.specs,[]):[],description,image:pictures[0],images:pictures.slice(1),reply,...replyStats};
+  return {product_detail_design,ensure,specs:(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(defaultSeckillStats ? activity.specs ?? null : activity.specs ?? base.specs,[]):[],description,image:pictures[0],images:pictures.slice(1),reply,...replyStats};
 }
 export async function renderActivityDetailDesign(appKey:string|undefined,result:Awaited<ReturnType<typeof readActivityDetailDesign>>){
   result.description=await renderDetailDescription(appKey,result.description);const refs=[result.image,...result.images,...result.ensure.map(row=>row.image),...result.reply.flatMap(row=>[row.avatar,...row.pics])],images=await renderProductPictures(appKey,refs);let cursor=0;
