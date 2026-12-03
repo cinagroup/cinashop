@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue';
 import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
 import { useAdminSession } from '@/stores/adminSession';
 import { apiAssistedOrderDetail, validAssistedOrderNo, type AssistedOrderDetail } from '@/api/assistedDetail';
-import { apiAssistedPaidStatus } from '@/api/assistedRecords';
+import { apiAssistedPaidStatus, apiAssistedPaymentStatus } from '@/api/assistedRecords';
 import { apiAssistedPay, type AssistedPaymentMethod } from '@/api/assistedCashier';
 
 type QrState = { method: 'weixin' | 'alipay'; code: string; expiresAt: number };
@@ -58,13 +58,20 @@ export function useAssistedCashier() {
     if (detail.value) detail.value = { ...detail.value, paid: true, statusTitle: '服务器已确认付款' };
     notice.value = '服务器已确认付款。此页面不提供退款操作。';
   }
+  function expireQr() {
+    clearQr(); uncertain.value = true;
+    notice.value = '二维码已到期。请先核对服务器付款状态；不会自动重新发起支付。';
+  }
   function startClock() {
     clearClock(); now.value = Date.now();
+    let nextPoll = now.value + 2000;
     clock = setInterval(() => {
       now.value = Date.now();
       if (qr.value && qr.value.expiresAt <= now.value) {
-        clearQr(); uncertain.value = true;
-        notice.value = '二维码已到期。请先核对服务器付款状态；不会自动重新发起支付。';
+        expireQr();
+      } else if (qr.value && now.value >= nextPoll) {
+        nextPoll = now.value + 2000;
+        void readPaid(true);
       }
     }, 1000);
     const nodeTimer = clock as unknown as { unref?: () => void };
@@ -86,21 +93,25 @@ export function useAssistedCashier() {
       if (still(request)) error.value = cause instanceof Error ? cause.message : '收银订单读取失败';
     } finally { if (still(request)) loading.value = false; }
   }
-  async function checkPaid() {
+  async function readPaid(automatic: boolean) {
     if (!visible.value || !canRead.value || !detail.value || loading.value || busy.value) return;
-    const request = owner(); busy.value = true; actionError.value = '';
+    const request = owner(), issuedQr = qr.value;
+    busy.value = true;
+    if (!automatic) actionError.value = '';
     try {
-      const paid = await apiAssistedPaidStatus(orderNo);
+      const status = await apiAssistedPaymentStatus(orderNo, issuedQr ? issuedQr.expiresAt / 1000 : undefined);
       if (!still(request)) return;
-      if (paid) markPaid();
-      else {
+      if (status.paid) { actionError.value = ''; markPaid(); }
+      else if (issuedQr && qr.value === issuedQr && status.remaining === 0) expireQr();
+      else if (!automatic && issuedQr === qr.value) {
         uncertain.value = false;
         notice.value = '服务器尚未确认付款。若买家已经付款，请稍后再次核对；重新发起支付必须由管理员再次点击。';
       }
     } catch (cause) {
-      if (still(request)) actionError.value = cause instanceof Error ? cause.message : '付款状态无法核对，请稍后重试';
+      if (still(request) && !automatic) actionError.value = cause instanceof Error ? cause.message : '付款状态无法核对，请稍后重试';
     } finally { if (still(request)) busy.value = false; }
   }
+  const checkPaid = () => readPaid(false);
   function chooseMethod(value: AssistedPaymentMethod) {
     if (!visible.value || !canRead.value || busy.value || qr.value || uncertain.value) return;
     method.value = value; actionError.value = ''; notice.value = '';
@@ -152,7 +163,7 @@ export function useAssistedCashier() {
       }
       qr.value = { method: result.method, code: result.code, expiresAt: result.expiresAt };
       uncertain.value = false; startClock();
-      notice.value = '请让买家扫码付款。二维码到期后不会自动重新发起；以服务器付款状态为准。';
+      notice.value = '请让买家扫码付款，页面会自动核对服务器付款状态。';
     } catch (cause) {
       if (still(request)) actionError.value = `${cause instanceof Error ? cause.message : '收银请求结果未知'}。请先核对付款状态，不要直接重复发起。`;
     } finally { if (still(request)) busy.value = false; }

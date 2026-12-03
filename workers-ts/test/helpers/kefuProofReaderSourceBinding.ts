@@ -25,6 +25,10 @@ if (proof.version !== 1 || proof.predecessorCommit !== '4cf1d188172c18e45cbfdf89
   throw Error('Kefu proof reader origin differs');
 }
 
+const cashierRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/assisted-cashier-scope-predecessor-20261203.json'));
+if (sha256(cashierRaw) !== 'b6757e94e6b29fd7d6b664e6e2695d02e9909de3159295432f4038fb93dd298f') throw Error('Assisted cashier source evidence differs');
+const cashier: Pick<Proof, 'sources'> = JSON.parse(cashierRaw.toString('utf8'));
+
 function matches(source: string, image: Image): boolean {
   const bytes = Buffer.byteLength(source);
   return bytes === image.bytes && sha256(source) === image.sha256 &&
@@ -37,7 +41,7 @@ export function projectKefuProofReaderPredecessor(file: string, source: string):
   if (file === 'workers-ts/test/public-product-estimate-source-continuity.test.ts') {
     return projectApprovedDependencyPredecessor(file, projectSeckillVisibilityPredecessor(file, source));
   }
-  const row = proof.sources.find(entry => entry.file === file);
+  const row = cashier.sources.find(entry => entry.file === file) ?? proof.sources.find(entry => entry.file === file);
   if (!row) return source;
   if (!matches(source, row.current)) throw Error('Kefu proof reader complete current source differs');
   const lines = source.match(/[^\n]*\n|[^\n]+$/g) ?? [];

@@ -82,10 +82,15 @@ export async function apiAssistedRecords(cursor: string, keyword: string, status
   return { items: rows, nextCursor: result.has_more ? nextCursor as string : null, hasMore: result.has_more };
 }
 
-export async function apiAssistedPaidStatus(orderNo: string): Promise<boolean> {
+export async function apiAssistedPaymentStatus(orderNo: string, endTime?: number) {
   if (!/^[A-Za-z0-9_-]{1,32}$/.test(orderNo)) throw Error('订单号无效');
-  const result = object(await adminGet('admin/order/pay/status', { order_id: orderNo }));
+  const query = endTime === undefined ? { order_id: orderNo } : { order_id: orderNo, end_time: integer(endTime, 1) };
+  const result = object(await adminGet('admin/order/pay/status', query));
   if (result.order_id !== orderNo) throw Error('订单状态已变化，请刷新列表');
   if (typeof result.status !== 'boolean') throw Error('付款状态响应无效');
-  return result.status;
+  return { paid: result.status, remaining: endTime === undefined ? undefined : integer(result.time) };
+}
+
+export async function apiAssistedPaidStatus(orderNo: string): Promise<boolean> {
+  return (await apiAssistedPaymentStatus(orderNo)).paid;
 }

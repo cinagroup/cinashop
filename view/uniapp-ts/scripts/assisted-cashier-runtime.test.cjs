@@ -224,6 +224,78 @@ test('cash confirmation sends the displayed expected amount; a concurrent server
   } finally { r.stop(); }
 });
 
+test('an issued QR polls the original order once at a time until the server confirms payment', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'Date'], now: Date.now() });
+  const pending = deferred();
+  let polls = 0;
+  const r = await setup({ send: call => {
+    if (call.url.includes('/place/detail/')) return { data: detail() };
+    if (call.url.endsWith('/pay/11')) return { data: provider('alipay') };
+    assert.equal(call.data.order_id, 'ORDER_1');
+    if (polls === 0) assert.equal(call.data.end_time, undefined);
+    else assert.equal(call.data.end_time, r.checkout.qr.value.expiresAt / 1000);
+    assert.equal(call.url, '/api/admin/order/pay/status');
+    assert.equal(call.header.Authorization, 'Bearer admin-1');
+    ++polls;
+    if (polls === 2) return { transport: 'synthetic status read failure' };
+    return polls === 3 ? pending.promise : { data: status() };
+  } });
+  try {
+    r.checkout.chooseMethod('alipay');
+    await r.checkout.startPayment();
+    for (let i = 0; i < 3; i++) { t.mock.timers.tick(2000); await tick(); }
+    assert.equal(polls, 3);
+    assert.equal(r.checkout.detail.value.paid, false);
+    assert.ok(r.checkout.qr.value);
+    pending.resolve({ data: status(true) }); await tick();
+    assert.equal(r.checkout.detail.value.paid, true);
+    assert.equal(r.checkout.qr.value, null);
+    t.mock.timers.tick(6000); await tick();
+    assert.equal(polls, 3);
+    assert.equal(r.calls.filter(call => call.url.endsWith('/pay/11')).length, 1);
+  } finally { r.stop(); }
+});
+
+test('a pending QR status read cannot update the page after it is hidden', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'Date'], now: Date.now() });
+  const pending = deferred();
+  let statusReads = 0;
+  const r = await setup({ send: call => {
+    if (call.url.includes('/place/detail/')) return { data: detail() };
+    if (call.url.endsWith('/pay/11')) return { data: provider() };
+    return ++statusReads === 1 ? { data: status() } : pending.promise;
+  } });
+  try {
+    await r.checkout.startPayment();
+    t.mock.timers.tick(2000); await tick();
+    assert.equal(statusReads, 2);
+    r.hooks.onHide();
+    r.hooks.onShow(); await tick();
+    pending.resolve({ data: status(true) }); await tick();
+    t.mock.timers.tick(6000); await tick();
+    assert.equal(r.checkout.detail.value.paid, false);
+    assert.equal(r.checkout.qr.value, null);
+    assert.equal(statusReads, 2);
+  } finally { r.stop(); }
+});
+
+test('the server deadline retires a QR before the local countdown and keeps payment unresolved', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'Date'], now: Date.now() });
+  const r = await setup();
+  try {
+    await r.checkout.startPayment();
+    assert.ok(r.checkout.qr.value);
+    t.mock.timers.tick(2000); await tick();
+    assert.equal(r.checkout.qr.value, null);
+    assert.equal(r.checkout.uncertain.value, true);
+    assert.equal(r.checkout.detail.value.paid, false);
+    const count = r.calls.length;
+    t.mock.timers.tick(8000); await tick();
+    await r.checkout.startPayment();
+    assert.equal(r.calls.length, count);
+  } finally { r.stop(); }
+});
+
 test('QR expiry clears canvas state without automatic payment reissue', async () => {
   const r = await setup();
   try {

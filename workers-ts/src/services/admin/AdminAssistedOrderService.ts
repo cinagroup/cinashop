@@ -9,6 +9,7 @@ import {
   storeCouponUser,
   storeOrder,
   storeOrderCartInfo,
+  storeOrderStatus,
   storeProduct,
   storeProductCategory,
   systemStore,
@@ -40,6 +41,14 @@ const ASSISTED_CHECKOUT_TTL_SECONDS = 30 * 60;
 const MAX_CART_ITEMS = 200;
 const MAX_LIST_LIMIT = 100;
 const MAX_LEGACY_LIST_OFFSET = 10_000;
+
+// Both customer cashier flows commit this root-order audit alongside order creation.
+// Historical Admin orders can predate the admin_assisted_create audit.
+function customerCashierCreation(rootId: number | SQL = sql`CASE WHEN store_order.pid > 0 THEN store_order.pid ELSE store_order.id END`) {
+  return sql<boolean>`EXISTS (SELECT 1 FROM ${storeOrderStatus} AS cashier_creation
+    WHERE cashier_creation.oid = ${rootId}
+      AND cashier_creation.change_type IN ('customer_cashier_create', 'customer_ordinary_cashier_create'))`;
+}
 
 /** An untrusted position, not an authorization token; every page repeats actor filters. */
 function assistedListCursor(value: unknown): { addTime: number; id: number } | null {
@@ -997,7 +1006,10 @@ export class AdminAssistedOrderService {
 
   /** Admin IDs and UserJWT UIDs can share a number, never a principal. */
   private async excludeCustomerCashierOrder(db:DbClient,rootId:number) {
-    const [catalog]=await db.execute<{present:boolean}>(sql`SELECT to_regclass('public.cashier_second_card_origin_v1') IS NOT NULL AS present`);
+    const [catalog]=await db.execute<{present:boolean; customer_created:boolean}>(sql`SELECT
+      to_regclass('public.cashier_second_card_origin_v1') IS NOT NULL AS present,
+      ${customerCashierCreation(rootId)} AS customer_created`);
+    if (catalog.customer_created) throw new NotFoundException('订单不存在');
     if(catalog.present&&(await db.execute(sql`SELECT 1 FROM public.cashier_second_card_origin_v1 WHERE order_id=${rootId} LIMIT 1`)).length)
       throw new NotFoundException('订单不存在');
   }
@@ -1086,6 +1098,7 @@ export class AdminAssistedOrderService {
       orderId: storeOrder.orderId,
       paid: storeOrder.paid,
       staffId: storeOrder.staffId,
+      customerCreated: customerCashierCreation(),
       isChannel: storeOrder.isChannel,
       isDel: storeOrder.isDel,
       isSystemDel: storeOrder.isSystemDel,
@@ -1097,7 +1110,7 @@ export class AdminAssistedOrderService {
     }
     const order = (exactId ? rows.find(row => row.orderId === exactId) : undefined)
       ?? (aliasId ? rows.find(row => row.orderId === aliasId) : undefined);
-    if (!order || order.staffId !== adminId || order.isChannel !== 2 || order.isDel !== 0 || order.isSystemDel !== 0) {
+    if (!order || order.customerCreated || order.staffId !== adminId || order.isChannel !== 2 || order.isDel !== 0 || order.isSystemDel !== 0) {
       throw new NotFoundException("订单不存在");
     }
     const endTime = integer(query.end_time, "支付截止时间", { min: 0, fallback: 0 });
@@ -1129,6 +1142,7 @@ export class AdminAssistedOrderService {
       throw new ValidateException("订单状态无效");
     }
     const conditions: SQL[] = [
+      sql`NOT ${customerCashierCreation()}`,
       eq(storeOrder.staffId, adminId),
       eq(storeOrder.isChannel, 2),
       eq(storeOrder.isSystemDel, 0),
@@ -1225,6 +1239,7 @@ export class AdminAssistedOrderService {
         eq(storeOrder.orderId, orderId),
         eq(storeOrder.staffId, adminId),
         eq(storeOrder.isChannel, 2),
+        sql`NOT ${customerCashierCreation()}`,
         inArray(storeOrder.pid, [0, -1]),
         eq(storeOrder.isDel, 0),
         eq(storeOrder.isSystemDel, 0),

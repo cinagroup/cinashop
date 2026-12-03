@@ -10,6 +10,8 @@ This source review corrects the assumption that a six-digit code must identify a
 - The PHP member UI uses different platform branches: non-WeChat H5/App use the random code, while MP/WeChat H5 request an `activityCodeApi(90, 0)` image. This review does not establish that image's decoded payload as the same six-digit contract.
 - Current TS delivery/writeoff reads use the persistent `user.barCode` to find scoped orders. Assisted cashier generates a third-party payment QR for an existing order. Neither path is a consumer of `user_rand_code<uid>`.
 
+The registered assisted payment status route has a separate completion flow. The legacy mobile cashier polls `admin/order/pay/status` every two seconds after obtaining a QR and passes its expiry time. The TS mobile cashier now checks that same read-only endpoint for the displayed order while the QR is active. A confirmed paid status clears the QR. Expiry leaves the result open for manual status recovery. The Admin records, detail, payment and status paths exclude orders with a customer-work ordinary or second-card creation audit on the root order, including when the Admin ID matches the customer actor's numeric ID.
+
 ## Existing TS components and missing composition
 
 `applyStoreOrderBalancePayment` locks the order and performs guarded buyer-balance debit, accounting, paid transition and outbox work in its transaction. Its buyer-order input does not grant staff authority or bind a payment-code claim and cashier operation receipt.
