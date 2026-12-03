@@ -36,11 +36,12 @@ const prepareFollow = vi.mocked(prepareSeckillFirstFollowNewsSend);
 
 function fixture() {
   let state = 'pending', attempt: string | null = null;
-  const flags = { loseReservationReply: false, loseFinish: false, expiresAt: queryTime + 1000 };
+  const flags = { installed: true as boolean | null, loseReservationReply: false, loseFinish: false, expiresAt: queryTime + 1000 };
   const sendBatch = vi.fn(async () => {});
   const env = { SECKILL_QR_CALLBACK_SITE_ORIGIN: site, PUBLIC_H5_ORIGIN: site, ORDER_QUEUE: {sendBatch} } as unknown as Env;
   const execute = vi.fn(async (query: SQL) => {
     const {sql, params} = dialect.sqlToQuery(query);
+    if (sql.includes('AS installed')) return [{installed: flags.installed}];
     if (sql.includes('AS "lotteryName"')) return state === 'pending'
       ? [{ ...followSnapshot, revision: '10', eventRevision: '20' }] : [];
     if (sql.startsWith('SET LOCAL')) return [];
@@ -181,6 +182,23 @@ describe('durable seckill customer-service news delivery', () => {
     expect(f.sendBatch).toHaveBeenCalledWith([{body:address,contentType:'json'}]);
     const q=dialect.sqlToQuery(f.execute.mock.calls[0][0]).sql;
     expect(q).toContain("WHERE d.state='pending'"); expect(q).toContain('LIMIT 50 FOR UPDATE OF d SKIP LOCKED');
+  });
+
+  it.each(['absent','wrong object'])('handles %s 0208 storage on delivery and recovery', async kind => {
+    const f = fixture();
+    f.flags.installed = kind === 'absent' ? null : false;
+    const send = () => processSeckillFirstFollowNotice(f.container, f.env, address);
+    const recover = () => dispatchPendingSeckillFirstFollowNotices(f.container, f.env);
+    if (kind === 'absent') {
+      await expect(send()).resolves.toBeUndefined();
+      await expect(recover()).resolves.toBe(0);
+    } else {
+      await expect(send()).rejects.toThrow('storage_unavailable');
+      await expect(recover()).rejects.toThrow('storage_unavailable');
+    }
+    expect(f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q).sql).every(q => q.includes('AS installed'))).toBe(true);
+    expect(prepareFollow).not.toHaveBeenCalled();
+    expect(f.sendBatch).not.toHaveBeenCalled();
   });
 
   it('leaves uncommissioned environments free of new callback database and queue traffic', async () => {

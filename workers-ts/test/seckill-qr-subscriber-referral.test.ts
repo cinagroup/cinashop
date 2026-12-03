@@ -38,12 +38,13 @@ beforeEach(() => {
 });
 
 function database() {
-  const state = { scene: 'qrscene_9', admitted: true, eligible: true, consistent: true, exact: false,
+  const state = { installed: true as boolean | null, scene: 'qrscene_9', admitted: true, eligible: true, consistent: true, exact: false,
     witness: true, subscribeTime: now, spreadUid: 0, previouslyFollowed: false, claimable: true, config: [] as {name: string; value: string}[], parents: new Map<number,number>() };
   const inserted: unknown[] = [];
   const bindings: Record<string, unknown>[] = [];
   const execute = vi.fn(async (query: SQL) => {
     const statement = dialect.sqlToQuery(query);
+    if (statement.sql.includes('AS installed')) return [{installed: state.installed}];
     if (statement.sql.includes('pg_advisory_xact_lock')) return [];
     if (statement.sql.includes(' AS scene ')) return state.admitted ? [{ scene: state.scene }] : [];
     if (statement.sql.includes('FOR SHARE OF w')) return state.witness ? [{uid: 11}] : [];
@@ -144,6 +145,20 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     expect(grant.sql).toContain('JOIN notice n ON n.lottery_id=a.id');
     expect(grant.sql).toContain('SET spread_lottery=LEAST(');
     expect(grant.sql).toContain('e.referrals>0 AND e.referrals*e.spread_num<e.lottery_num');
+  });
+
+  it.each(['award','anonymous','wrong object'])('preserves pre-0208 behavior for %s', async kind => {
+    const f = database();
+    f.state.installed = kind === 'wrong object' ? false : null;
+    if (kind === 'anonymous') f.state.scene = 'qrscene_0';
+    const result = applySeckillSubscriberReferral(f.tx, env, receipt, credentials, openid, 11, now);
+    if (kind === 'wrong object') await expect(result).rejects.toThrow('storage_unavailable');
+    else await result;
+    const queries = f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q));
+    const award = queries.find(q => q.sql.includes('WITH activity'));
+    expect(award?.params.at(-1)).toBe(kind === 'award' ? 9 : undefined);
+    expect(queries.some(q => q.sql.includes('INSERT INTO public.seckill_qr_first_follow_notice_v1'))).toBe(false);
+    if (award) expect(award.sql).toContain('SET spread_lottery=LEAST(');
   });
 
   it('keeps an OAuth-only binding eligible for its first verified follow', async () => {

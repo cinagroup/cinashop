@@ -4,12 +4,12 @@ import { withTx, type Container, type DbClient } from '@/lib/di';
 import { wechatCallbackEvent, wechatCallbackOutbox, type WechatCallbackEvent } from '@/models/schema/wechat_callback';
 import { emitOperationalEvent } from '@/utils/observability';
 import { readPersistedSeckillQrCallbackNews, type SeckillQrCallbackNews } from './SeckillQrCallbackNews';
+import { firstFollowNoticeInstalled, firstFollowTable } from './SeckillFirstFollowNoticeStorage';
 import { prepareSeckillFirstFollowNewsSend } from './SeckillFirstFollowNewsSender';
 import { prepareSeckillQrNewsSend, type SeckillQrNewsSendResult } from './SeckillQrNewsSender';
 
 const now = () => Math.floor(Date.now() / 1000);
 const scanTable = sql`public.seckill_qr_scan_delivery_v1`;
-const firstFollowTable = sql`public.seckill_qr_first_follow_notice_v1`;
 const storageError = () => new Error('seckill_qr_scan_storage_unavailable');
 
 /** Called inside the original callback event/outbox transaction. Only the
@@ -102,13 +102,16 @@ export async function processSeckillFirstFollowNotice(container: Container, env:
     AND e.id=${address.eventId} AND o.id=${address.outboxId} AND e.replay_key=${address.replayKey}
     AND o.status IN ('COMPLETED','DEAD') AND e.source='official' AND e.msg_type='event' AND e.event_type='subscribe'
     AND e.from_user=e.payload->>'fromUser' AND e.reply_payload @> '{"type":"transfer","seckillQrScan":true}'::jsonb`;
-  const rows = await withTx(container, tx => tx.execute<{
-    appId: string; recipient: string; eventTime: number; subscriberUid: number; siteOrigin: string;
-    lotteryId: number; lotteryName: string | null; lotteryImage: string | null; revision: string; eventRevision: string;
-  }>(sql`SELECT e.app_id AS "appId",e.from_user AS recipient,e.event_time::float8 AS "eventTime",
+  const rows = await withTx(container, async tx => {
+    if (!(await firstFollowNoticeInstalled(tx))) return [];
+    return tx.execute<{
+      appId: string; recipient: string; eventTime: number; subscriberUid: number; siteOrigin: string;
+      lotteryId: number; lotteryName: string | null; lotteryImage: string | null; revision: string; eventRevision: string;
+    }>(sql`SELECT e.app_id AS "appId",e.from_user AS recipient,e.event_time::float8 AS "eventTime",
       n.subscriber_uid AS "subscriberUid",n.site_origin AS "siteOrigin",n.lottery_id AS "lotteryId",n.lottery_name AS "lotteryName",
       n.lottery_image AS "lotteryImage",n.xmin::text AS revision,e.xmin::text AS "eventRevision"
-    FROM ONLY ${firstFollowTable} n, ${evidence} WHERE ${matches}`));
+    FROM ONLY ${firstFollowTable} n, ${evidence} WHERE ${matches}`);
+  });
   if (!rows.length) return;
   if (rows.length !== 1) throw storageError();
   const { revision, eventRevision, ...news } = rows[0];
@@ -159,7 +162,9 @@ async function dispatchPending(container: Container, env: Env, table: typeof sca
           WHERE w.openid=e.from_user AND w.uid=d.subscriber_uid AND w.user_type='wechat' AND w.is_del=0
             AND u.is_del=0 AND u.delete_time IS NULL)`
     : sql``;
-  const rows = await withTx(container, tx => tx.execute<{eventId: number; outboxId: number; replayKey: string}>(sql`
+  const rows = await withTx(container, async tx => {
+    if (table === firstFollowTable && !(await firstFollowNoticeInstalled(tx))) return [];
+    return tx.execute<{eventId: number; outboxId: number; replayKey: string}>(sql`
     WITH due AS (
       SELECT d.event_id,o.id AS outbox_id,e.replay_key FROM ONLY ${table} d
       JOIN ONLY public.wechat_callback_event e ON e.id=d.event_id
@@ -168,7 +173,8 @@ async function dispatchPending(container: Container, env: Env, table: typeof sca
       ORDER BY d.available_at,d.event_id LIMIT 50 FOR UPDATE OF d SKIP LOCKED
     ) UPDATE ONLY ${table} d SET available_at=${time + 300} FROM due
       WHERE d.event_id=due.event_id RETURNING d.event_id::float8 AS "eventId",
-        due.outbox_id::float8 AS "outboxId",due.replay_key AS "replayKey"`));
+        due.outbox_id::float8 AS "outboxId",due.replay_key AS "replayKey"`);
+  });
   if (rows.length > 50 || rows.some(r => !Number.isSafeInteger(r.eventId) || r.eventId <= 0 ||
       !Number.isSafeInteger(r.outboxId) || r.outboxId <= 0 || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(r.replayKey))) throw storageError();
   if (rows.length) await env.ORDER_QUEUE.sendBatch(rows.map(({eventId,outboxId,replayKey}) => ({
