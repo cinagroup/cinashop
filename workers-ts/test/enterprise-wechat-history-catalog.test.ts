@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/pg-proxy";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
-import { moments, templates, welcomes } from "../src/controllers/api/v1/AdminEnterpriseWechatController";
+import { momentDetail, moments, templates, welcomes } from "../src/controllers/api/v1/AdminEnterpriseWechatController";
 import type { AppVariables, Env } from "../src/env";
 import type { Container } from "../src/lib/di";
 import { requiredAdminPermission } from "../src/services/admin/AdminPermissionService";
@@ -19,6 +19,7 @@ function catalog(page: unknown[][], count: number) {
   });
   app.get("/adminapi/work/welcome", welcomes);
   app.get("/adminapi/work/moment", moments);
+  app.get("/adminapi/work/moment/:id", momentDetail);
   app.get("/adminapi/work/group_template", templates);
   app.onError((error, c) => c.json({ message: error.message }, 400));
   return { app, queries };
@@ -61,6 +62,39 @@ describe("Enterprise WeChat imported history", () => {
     expect(queries[0].params).toEqual(["%Sale%", 2, 2]);
     expect(queries[1].statement).toBe('select count(*) from "work_moment" where "work_moment"."name" ilike $1');
     expect(queries[1].params).toEqual(["%Sale%"]);
+  });
+
+  it("reads Moment detail using the legacy status-1 and duplicate-count semantics without returning identifiers", async () => {
+    const { app, queries } = catalog([[7, "Sale", 100, 110, "5", "2", "1", "6", "0"]], 0);
+    expect(requiredAdminPermission("GET", "/adminapi/work/moment/7")).toBe("enterprise_wechat.view");
+    const response = await app.request("/adminapi/work/moment/7");
+    expect(await response.json()).toEqual({ status: 200, msg: "ok", data: {
+      id: 7, name: "Sale", create_time: 100, update_time: 110,
+      info: { userCount: 5, sendUserCount: 2, unSendUserCount: 1, externalUserCount: 6 },
+      catalog_authority: "postgresql_imported_history",
+      remote_write_authority: "not_migrated_requires_idempotent_outbox", pii_display: "masked",
+    } });
+    expect(queries).toHaveLength(1);
+    const query = queries[0]!;
+    expect(query.params).toEqual([7]);
+    expect(query.statement).toContain('where "work_moment"."id" = $1');
+    expect(query.statement).toContain('cross join lateral');
+    expect(query.statement).toContain('count(*) filter (where "status" = 1)');
+    expect(query.statement).toContain('count(*) filter (where "status" = 0)');
+    expect(query.statement).toContain(`pg_input_is_valid("work_moment_send_result"."external_userid", 'jsonb')`);
+    expect(query.statement).toContain('jsonb_array_length("work_moment_send_result"."external_userid"::jsonb)');
+    expect(query.statement).toContain(`"moment_detail"."moment_id" not in ('', '0')`);
+  });
+
+  it("does not query invalid Moment IDs and rejects missing or corrupt imported detail rows", async () => {
+    const { app, queries } = catalog([], 0);
+    for (const id of ["0", "1.2", "01", "2147483648", "bad"]) {
+      expect(await (await app.request("/adminapi/work/moment/" + id)).json()).toEqual({ message: "朋友圈标识格式错误" });
+    }
+    expect(queries).toHaveLength(0);
+    expect(await (await app.request("/adminapi/work/moment/7")).json()).toEqual({ message: "没有查询到此朋友圈信息" });
+    const corrupt = catalog([[7, "Sale", 100, 110, "5", "2", "1", "6", "1"]], 0);
+    expect(await (await corrupt.app.request("/adminapi/work/moment/7")).json()).toEqual({ message: "朋友圈历史统计数据不可用，请核实导入记录" });
   });
 
   it("filters imported group send templates by exact type and customer scope, including zero", async () => {

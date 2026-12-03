@@ -106,6 +106,11 @@
               <span v-else>{{ displayValue(row[column.key]) }}</span>
             </template>
           </el-table-column>
+          <el-table-column v-if="activeSection === 'moment'" label="详情" width="110">
+            <template #default="{ row }">
+              <el-button text @click="openMomentDetail(row)">查看详情</el-button>
+            </template>
+          </el-table-column>
         </el-table>
       </div>
 
@@ -121,6 +126,7 @@
               <dd>{{ column.kind === "time" ? formatTime(row[column.key], activeSection === "template" && column.key === "update_time") : activeSection === "channel" && column.key === "skip_verify" ? channelVerificationText(row[column.key]) : column.kind === "bool" ? (row[column.key] ? "是" : "否") : activeSection === "channel" && column.key === "type" ? channelTypeText(row[column.key]) : activeSection === "template" && column.key === "type" ? templateTargetText(row[column.key]) : activeSection === "template" && column.key === "client_type" ? templateClientText(row[column.key]) : displayValue(row[column.key]) }}</dd>
             </template>
           </dl>
+          <el-button v-if="activeSection === 'moment'" text @click="openMomentDetail(row)">查看详情</el-button>
         </article>
         <el-empty v-if="!rows.length && !loading" description="暂无已导入记录" />
       </div>
@@ -135,6 +141,26 @@
         @current-change="loadRows"
       />
     </el-card>
+
+    <el-dialog v-model="momentDetailVisible" title="朋友圈发送详情" width="min(480px, 92vw)">
+      <p>仅显示{{ isEnterpriseWechatPreview() ? '合成预览' : '已导入历史' }}统计，不会刷新企业微信或触发发送。</p>
+      <p v-if="momentDetailLoading" role="status">正在加载朋友圈详情</p>
+      <p v-else-if="momentDetailError" role="alert">{{ momentDetailError }}
+        <el-button @click="retryMomentDetail">重试详情</el-button>
+      </p>
+      <div v-else-if="momentDetail">
+        <strong>{{ momentDetail.name }}</strong>
+        <p>更新时间（上海）：{{ formatTime(momentDetail.update_time, true) }}</p>
+        <dl class="moment-detail-counts">
+          <dt>成员结果总数</dt><dd>{{ momentDetail.info.userCount }}</dd>
+          <dt>已发送（状态 1）</dt><dd>{{ momentDetail.info.sendUserCount }}</dd>
+          <dt>未发送（状态 0）</dt><dd>{{ momentDetail.info.unSendUserCount }}</dd>
+          <dt>其他状态</dt><dd>{{ momentDetail.info.userCount - momentDetail.info.sendUserCount - momentDetail.info.unSendUserCount }}</dd>
+          <dt>已发送客户记录数（含重复）</dt><dd>{{ momentDetail.info.externalUserCount }}</dd>
+        </dl>
+        <p>详情严格按状态 1 统计已发送；列表将非零状态计入发送记录。</p>
+      </div>
+    </el-dialog>
 
     <section v-show="activeSection === 'welcome'" aria-label="欢迎语记录选择">
       <p>按当前管理范围查看欢迎语。选择记录后须重新读取完整详情才能编辑；时间筛选尚未开放。</p>
@@ -276,6 +302,8 @@ import { WORK_GROUP_TEMPLATE_ALL, WORK_GROUP_TEMPLATE_PERIODS, parseWorkGroupTem
 import {
   isEnterpriseWechatPreview,
   apiEnterpriseWechatCatalog,
+  apiEnterpriseWechatMomentDetail,
+  type EnterpriseWechatMomentDetail,
   apiEnterpriseWechatChannelCategories,
   type EnterpriseWechatChannelCategory,
   apiEnterpriseWechatSummary,
@@ -358,6 +386,9 @@ const filters = reactive<{
   templateType: number | "" | typeof WORK_GROUP_TEMPLATE_ALL; clientType: number | "";
   templateTimeMode: string; templateDateRange: [string, string] | null;
 }>({ keyword: "", status: "", category: "", templateType: WORK_GROUP_TEMPLATE_ALL, clientType: "", templateTimeMode: "", templateDateRange: null });
+const momentDetailVisible = ref(false), momentDetailLoading = ref(false), momentDetailError = ref("");
+const momentDetailId = ref<number | null>(null);
+const momentDetail = ref<EnterpriseWechatMomentDetail | null>(null);
 const channelCategories = ref<EnterpriseWechatChannelCategory[]>([]);
 const channelCategoriesLoaded = ref(false), channelCategoriesLoading = ref(false), channelCategoriesError = ref("");
 const activeTab = computed(() => tabs.find((tab) => tab.key === activeSection.value) ?? tabs[0]);
@@ -441,6 +472,44 @@ const rowsGate = createLatestResultGate(() => {
   const context = readContext();
   return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType, filters.templateTimeMode, filters.templateDateRange?.[0], filters.templateDateRange?.[1]]);
 });
+const momentDetailGate = createLatestResultGate(() => {
+  const context = readContext();
+  return context !== null && activeSection.value === "moment" && rowsLoaded.value
+    && momentDetailVisible.value && momentDetailId.value !== null
+    && rows.value.some(row => row.id === momentDetailId.value)
+    ? JSON.stringify([context, page.value, filters.keyword, momentDetailId.value]) : null;
+});
+function clearMomentDetail() {
+  momentDetailGate.invalidate(); momentDetail.value = null; momentDetailId.value = null;
+  momentDetailLoading.value = false; momentDetailError.value = ""; momentDetailVisible.value = false;
+}
+watch(momentDetailVisible, visible => { if (!visible) clearMomentDetail(); }, { flush: 'sync' });
+async function openMomentDetail(row: EnterpriseWechatRow) {
+  if (activeSection.value !== "moment" || !rowsLoaded.value || !rows.value.includes(row)
+    || typeof row.id !== "number" || !Number.isSafeInteger(row.id) || row.id < 1 || readContext() === null) return;
+  const id = row.id;
+  momentDetailId.value = id; momentDetailVisible.value = true; momentDetail.value = null; momentDetailError.value = "";
+  const ticket = momentDetailGate.begin();
+  if (!ticket.mayPublish()) return;
+  momentDetailLoading.value = true;
+  try {
+    const data = await apiEnterpriseWechatMomentDetail(id);
+    if (!ticket.mayPublish()) return;
+    const info = data?.info;
+    if (data?.id !== id || !info || typeof data.name !== "string"
+      || data.catalog_authority !== "postgresql_imported_history" || data.pii_display !== "masked"
+      || data.remote_write_authority !== "not_migrated_requires_idempotent_outbox"
+      || [info.userCount, info.sendUserCount, info.unSendUserCount, info.externalUserCount].some(value => !Number.isSafeInteger(value) || value < 0)
+      || info.sendUserCount + info.unSendUserCount > info.userCount) throw Error("无效朋友圈详情");
+    momentDetail.value = data;
+  } catch {
+    if (ticket.mayPublish()) momentDetailError.value = "朋友圈详情不可用，请重试。";
+  } finally { if (ticket.mayPublish()) momentDetailLoading.value = false; }
+}
+function retryMomentDetail() {
+  const row = rows.value.find(row => row.id === momentDetailId.value);
+  if (row) void openMomentDetail(row);
+}
 const channelCategoriesGate = createLatestResultGate(() => {
   const context = readContext();
   return context !== null && activeSection.value === "channel" ? context : null;
@@ -500,13 +569,13 @@ async function loadWelcome(targetPage = 1) {
   } finally { if (ticket.mayPublish()) welcomeLoading.value = false; }
 }
 watch(() => [activeSection.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType, filters.templateTimeMode, filters.templateDateRange?.[0], filters.templateDateRange?.[1]], () => {
-  rowsGate.invalidate(); rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
+  clearMomentDetail(); rowsGate.invalidate(); rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
 }, { flush: 'sync' });
 watch(() => [actionFilters.status, actionFilters.actionType], () => {
   actionsGate.invalidate(); actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null; actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
 }, { flush: 'sync' });
 function clearViews() {
-  rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();
+  clearMomentDetail(); rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();
   filters.templateType = WORK_GROUP_TEMPLATE_ALL; filters.clientType = ""; filters.templateTimeMode = ""; filters.templateDateRange = null; clearChannelCategories(); clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
   rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
   actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
@@ -522,10 +591,10 @@ const stopRoute = routeGate.subscribe(() => {
 onBeforeRouteLeave(to => { noteWelcomePageLeave(to, window); return true; });
 onBeforeUnmount(() => {
   mounted = false; stopRoute(); sessionEpoch.dispose();
-  rowsGate.dispose(); channelCategoriesGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();
+  momentDetailGate.dispose(); rowsGate.dispose(); channelCategoriesGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();
 });
 async function loadRows(targetPage = 1) {
-  page.value = targetPage;
+  clearMomentDetail(); page.value = targetPage;
   const ticket = rowsGate.begin();
   rows.value = []; total.value = 0; rowsLoaded.value = false; rowsError.value = '';
   if (activeSection.value === "welcome" || !ticket.mayPublish()) { loading.value = false; return; }
@@ -613,6 +682,7 @@ onMounted(() => { mounted = true; void refreshViews(); });
 </script>
 
 <style scoped>
+.moment-detail-counts { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; } .moment-detail-counts dd { margin: 0; font-variant-numeric: tabular-nums; }
 .work-page { display: grid; gap: 16px; }
 .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 24px; border: 1px solid #dfe8e5; border-radius: 14px; background: radial-gradient(circle at 92% 12%, rgba(50, 190, 136, .17), transparent 31%), linear-gradient(135deg, #fff 0%, #f3fbf8 100%); }
 .hero h2 { margin: 3px 0 8px; color: #14251f; font-size: 25px; }.hero p { margin: 0; color: #65766f; }.eyebrow { color: #16865e !important; font-size: 11px; font-weight: 800; letter-spacing: .15em; }

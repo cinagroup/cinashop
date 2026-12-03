@@ -36,6 +36,7 @@ export async function templates(c: C) {
   return jsonOk(c, await service(c).templates(c.req.query(), readGroupTemplateHistoryTimeQuery(c.req.url)));
 }
 export async function moments(c: C) { return jsonOk(c, await service(c).moments(c.req.query())); }
+export async function momentDetail(c: C) { return jsonOk(c, await service(c).momentDetail(c.req.param("id") ?? "")); }
 export async function welcomes(c: C) { return jsonOk(c, await service(c).welcomes(c.req.query())); }
 export async function contactActions(c: C) {
   return jsonOk(c, await actionService(c).listForAdmin(c.req.query()));

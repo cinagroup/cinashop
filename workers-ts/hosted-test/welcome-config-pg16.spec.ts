@@ -108,6 +108,36 @@ describe('Imported Work history on PostgreSQL 16', () => {
  });
 });
 
+describe('Imported Moment detail on PostgreSQL 16', () => {
+ it('counts only status 1 external recipient arrays with duplicates and refuses corrupt sent payloads', async () => {
+  const db = container.db.$client;
+  await db`INSERT INTO public.work_moment (id,name,moment_id,create_time,update_time) VALUES
+   (501,'fixture detail','detail-501',100,120),(502,'unissued','',100,120),
+   (503,'zero-id','0',100,120),(504,'corrupt','detail-corrupt',100,120)`;
+  await db`INSERT INTO public.work_moment_send_result (moment_id,user_id,status,external_userid) VALUES
+   ('detail-501','private-one',0,'bad json'),('detail-501','private-one',1,'["recipient-a","recipient-a"]'),
+   ('detail-501','private-one',1,'["recipient-a","recipient-b"]'),('detail-501','private-two',2,'bad json'),
+   ('detail-501','private-three',-1,'["ignored"]'),('detail-501','private-four',1,NULL),
+   ('detail-501','private-five',1,''),('detail-501','private-six',1,'0'),
+   ('','private-orphan',1,'["ignored"]'),('0','private-orphan',1,'["ignored"]'),
+   ('detail-corrupt','private-seven',1,'bad json'),('test-other','outside',1,'["ignored"]')`;
+  const catalog = new EnterpriseWechatCatalogService(container);
+  const result = await catalog.momentDetail('501');
+  expect(result).toEqual({id:501,name:'fixture detail',create_time:100,update_time:120,
+   info:{userCount:8,sendUserCount:5,unSendUserCount:1,externalUserCount:4},
+   catalog_authority:'postgresql_imported_history',
+   remote_write_authority:'not_migrated_requires_idempotent_outbox',pii_display:'masked'});
+  const zero = {userCount:0,sendUserCount:0,unSendUserCount:0,externalUserCount:0};
+  expect((await catalog.momentDetail('502')).info).toEqual(zero);
+  expect((await catalog.momentDetail('503')).info).toEqual(zero);
+  await expect(catalog.momentDetail('504')).rejects.toThrow('朋友圈历史统计数据不可用');
+  await db`UPDATE public.work_moment_send_result SET external_userid='{"nonarray":"recipient"}'
+   WHERE moment_id='detail-corrupt'`;
+  await expect(catalog.momentDetail('504')).rejects.toThrow('朋友圈历史统计数据不可用');
+  await expect(catalog.momentDetail('999999')).rejects.toThrow('没有查询到此朋友圈信息');
+ });
+});
+
 describe('Imported channel-code catalog on PostgreSQL 16', () => {
  it('filters the selected category, unless name or type searches across all categories', async () => {
   const db = container.db.$client;

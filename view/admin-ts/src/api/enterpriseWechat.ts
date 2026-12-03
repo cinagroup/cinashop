@@ -26,6 +26,22 @@ export interface EnterpriseWechatPage<T extends Record<string, unknown>> {
 
 export type EnterpriseWechatRow = Record<string, string | number | boolean | null>;
 
+export interface EnterpriseWechatMomentDetail {
+  id: number;
+  name: string;
+  create_time: number;
+  update_time: number;
+  info: {
+    userCount: number;
+    sendUserCount: number;
+    unSendUserCount: number;
+    externalUserCount: number;
+  };
+  catalog_authority: "postgresql_imported_history";
+  remote_write_authority: "not_migrated_requires_idempotent_outbox";
+  pii_display: "masked";
+}
+
 export interface EnterpriseWechatChannelCategory {
   id: number;
   name: string;
@@ -157,6 +173,19 @@ export function apiEnterpriseWechatChannelCategories(): Promise<EnterpriseWechat
     { id: 1, name: "官网", sort: 2 }, { id: 2, name: "线下", sort: 1 },
   ]);
   return getData(request.get("/work/channel/cate"));
+}
+
+export async function apiEnterpriseWechatMomentDetail(id: number): Promise<EnterpriseWechatMomentDetail> {
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) throw Error("朋友圈标识格式错误");
+  if (isEnterpriseWechatPreview()) {
+    const row = preview.moment.find(item => item.id === id);
+    if (!row) throw Error("预览记录不存在");
+    return { id, name: String(row.name), create_time: Number(row.create_time),
+      update_time: Number(row.create_time),
+      info: id === 39 ? { userCount: 9, sendUserCount: 6, unSendUserCount: 2, externalUserCount: 14 }
+        : { userCount: 0, sendUserCount: 0, unSendUserCount: 0, externalUserCount: 0 }, ...meta };
+  }
+  return getData(request.get(`/work/moment/${id}`));
 }
 
 export function apiEnterpriseWechatCatalog(

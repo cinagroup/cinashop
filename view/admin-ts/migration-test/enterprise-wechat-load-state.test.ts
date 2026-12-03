@@ -1,8 +1,8 @@
 import { createRenderer, defineComponent, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const f = vi.hoisted(() => ({ summary: vi.fn(), catalog: vi.fn(), categories: vi.fn(), actions: vi.fn(), welcome: vi.fn(), clear: null as null | (() => void) }));
-vi.mock('@/api/enterpriseWechat', () => ({ isEnterpriseWechatPreview: () => false, apiEnterpriseWechatSummary: f.summary, apiEnterpriseWechatCatalog: f.catalog, apiEnterpriseWechatChannelCategories: f.categories }));
+const f = vi.hoisted(() => ({ summary: vi.fn(), catalog: vi.fn(), momentDetail: vi.fn(), categories: vi.fn(), actions: vi.fn(), welcome: vi.fn(), clear: null as null | (() => void) }));
+vi.mock('@/api/enterpriseWechat', () => ({ isEnterpriseWechatPreview: () => false, apiEnterpriseWechatSummary: f.summary, apiEnterpriseWechatCatalog: f.catalog, apiEnterpriseWechatMomentDetail: f.momentDetail, apiEnterpriseWechatChannelCategories: f.categories }));
 vi.mock('@/api/contactActionRead', () => ({ createContactActionReader: () => ({ list: f.actions, invalidate() {}, context() {} }) }));
 vi.mock('@/api/welcomeScopedList', () => ({ readScopedWelcomeList: f.welcome }));
 vi.mock('@/api/welcomeRouterBridge', () => ({ getWelcomeRouterGate: () => ({ getState: () => ({ eligible: true, navigating: false, version: 1 }), subscribe: () => () => {} }), noteWelcomePageLeave() {} }));
@@ -69,6 +69,40 @@ describe('actual EnterpriseWechat list presentation', () => {
   const card = findClass(root, 'mobile-card');
   expect(card).toBeDefined();
   expect(text(card!)).toContain('已发送成员0未发送成员3');
+ });
+
+ it('opens actual mobile Moment detail, distinguishes status buckets and retries safely', async () => {
+  f.summary.mockResolvedValue(summary); f.actions.mockResolvedValue(emptyActions);
+  f.catalog.mockResolvedValue({ list: [], count: 0 });
+  const { root, state } = mount(); await flush();
+  f.catalog.mockResolvedValueOnce({ list: [{ id: 5, name: '新品', user_count: 4, unuser_count: 1 }], count: 1 });
+  state.activeSection = 'moment'; (state.changeSection as () => void)(); await flush();
+  const card = findClass(root, 'mobile-card')!;
+  const button = findAttr(card, 'text', '') ?? card.children.find(child => text(child) === '查看详情');
+  expect(button).toBeDefined();
+  const detail = { id: 5, name: '新品详情', create_time: 100, update_time: 120,
+   info: { userCount: 5, sendUserCount: 2, unSendUserCount: 1, externalUserCount: 6 },
+   catalog_authority: 'postgresql_imported_history', remote_write_authority: 'not_migrated_requires_idempotent_outbox', pii_display: 'masked' };
+  f.momentDetail.mockRejectedValueOnce(Error('unavailable'));
+  (button!.props.onClick as () => void)(); await flush();
+  expect(f.momentDetail).toHaveBeenLastCalledWith(5);
+  expect(text(root)).toContain('朋友圈详情不可用');
+  f.momentDetail.mockResolvedValueOnce(detail);
+  (state.retryMomentDetail as () => void)(); await flush();
+  expect(text(root)).toContain('成员结果总数5已发送（状态 1）2未发送（状态 0）1其他状态2已发送客户记录数（含重复）6');
+  expect(text(root)).toContain('不会刷新企业微信或触发发送');
+  let done!: (result: unknown) => void;
+  f.momentDetail.mockImplementationOnce(() => new Promise(resolve => { done = resolve; }));
+  (state.retryMomentDetail as () => void)(); await flush();
+  (state.filters as { keyword: string }).keyword = '其他'; done(detail); await flush();
+  expect(state.momentDetailVisible).toBe(false); expect(state.momentDetail).toBeNull();
+  expect(text(root)).not.toContain('新品详情');
+  f.catalog.mockResolvedValueOnce({ list: [{ id: 5, name: '新品' }], count: 1 });
+  await (state.loadRows as (page:number)=>Promise<void>)(1); await flush();
+  f.momentDetail.mockImplementationOnce(() => new Promise(resolve => { done = resolve; }));
+  (state.openMomentDetail as (row: unknown)=>void)((state.rows as unknown[])[0]); await flush();
+  f.clear?.(); done(detail); await flush();
+  expect(state.momentDetailVisible).toBe(false); expect(state.momentDetail).toBeNull();
  });
 
  it('loads real channel categories, uses zero as a category, and keeps name searches global', async () => {

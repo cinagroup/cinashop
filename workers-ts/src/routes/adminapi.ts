@@ -276,6 +276,7 @@ adminapiRoutes.get("/work/group_chat_auth", adminAuth, AdminEnterpriseWechat.gro
 adminapiRoutes.get("/work/label", adminAuth, AdminEnterpriseWechat.labels);
 adminapiRoutes.get("/work/group_template", adminAuth, AdminEnterpriseWechat.templates);
 adminapiRoutes.get("/work/moment", adminAuth, AdminEnterpriseWechat.moments);
+adminapiRoutes.get("/work/moment/:id", adminAuth, AdminEnterpriseWechat.momentDetail);
 adminapiRoutes.get("/work/welcome", adminAuth, AdminEnterpriseWechat.welcomes);
 adminapiRoutes.get("/work/contact_action", adminAuth, AdminEnterpriseWechat.contactActions);
 adminapiRoutes.post("/work/contact_action/:id/decision", adminAuth, AdminEnterpriseWechat.decideContactAction);

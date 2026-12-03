@@ -63,6 +63,21 @@ describe('candidate welcome catalog does not expose the inherited global list', 
     await expect(module.apiEnterpriseWechatCatalog('template', { type: 'all', time: 'bad' })).rejects.toThrow('群发更新时间格式错误');
     expect(requests.get).not.toHaveBeenCalled();
   });
+  it('calls registered live Moment detail by valid record ID, while preview stays synthetic', async () => {
+    const { module } = await api();
+    requests.get.mockResolvedValue({ data: { data: { id: 5, info: { sendUserCount: 2 } } } });
+    await expect(module.apiEnterpriseWechatMomentDetail(5)).resolves.toMatchObject({ id: 5, info: { sendUserCount: 2 } });
+    expect(requests.get).toHaveBeenCalledExactlyOnceWith('/work/moment/5');
+    await expect(module.apiEnterpriseWechatMomentDetail(0)).rejects.toThrow('朋友圈标识格式错误');
+    expect(requests.get).toHaveBeenCalledTimes(1);
+  });
+  it('returns synthetic Moment detail including different list and strict detail counts without network', async () => {
+    const { module } = await api('?preview=1');
+    expect((await module.apiEnterpriseWechatMomentDetail(39)).info).toEqual({ userCount: 9, sendUserCount: 6, unSendUserCount: 2, externalUserCount: 14 });
+    expect((await module.apiEnterpriseWechatMomentDetail(42)).info).toEqual({ userCount: 0, sendUserCount: 0, unSendUserCount: 0, externalUserCount: 0 });
+    await expect(module.apiEnterpriseWechatMomentDetail(999)).rejects.toThrow('预览记录不存在');
+    expect(requests.get).not.toHaveBeenCalled();
+  });
   it('keeps the inherited mutable decision writer closed until recovery is implemented', async () => {
     const { module } = await api();
     await expect(module.apiDecideEnterpriseWechatContactAction(1, {

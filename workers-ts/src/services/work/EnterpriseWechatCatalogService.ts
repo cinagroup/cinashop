@@ -28,7 +28,7 @@ import {
   workWelcome,
 } from "@/models/schema";
 import { MAX_DEPARTMENT_ANCESTOR_DEPTH } from "@/services/work/EnterpriseWechatDepartmentProjection";
-import { ValidateException } from "@/utils/errors";
+import { ServiceUnavailableException, ValidateException } from "@/utils/errors";
 import {
   parseWorkGroupTemplateTarget,
   parseWorkGroupTemplateTime,
@@ -1405,6 +1405,55 @@ export class EnterpriseWechatCatalogService {
       count: Number(totals[0]?.value ?? 0),
       ...runtimeMeta(),
     };
+  }
+
+  /** Detail deliberately differs from the list: only status 1 is sent here.
+   * Imported history is read in one statement; never dispatch a provider refresh.
+   * Recipient payloads are counted within PostgreSQL, not returned to the caller.
+   */
+  async momentDetail(rawId: string) {
+    if (!/^[1-9]\d{0,9}$/.test(rawId)) throw new ValidateException("朋友圈标识格式错误");
+    const id = integer(rawId, "朋友圈标识", { fallback: 0, min: 1 });
+    const db = this.container.db;
+    const record = db.select({
+      id: workMoment.id, name: workMoment.name, momentId: workMoment.momentId,
+      createTime: workMoment.createTime, updateTime: workMoment.updateTime,
+    }).from(workMoment).where(eq(workMoment.id, id)).as("moment_detail");
+    const external = workMomentSendResult.externalUserid;
+    // PHP false text represents an empty array. Reject corrupt imported sent
+    // arrays rather than silently claiming a lower contact count.
+    const externalCount = sql`case
+      when ${workMomentSendResult.status} <> 1 then 0
+      when ${external} is null or ${external} in ('', '0') then 0
+      when pg_input_is_valid(${external}, 'jsonb') then
+        case when jsonb_typeof(${external}::jsonb) = 'array'
+          then jsonb_array_length(${external}::jsonb) else null end
+      else null end`;
+    const delivery = db.select({
+      userCount: sql`count(*)`.mapWith(Number).as("user_count"),
+      sendUserCount: sql`count(*) filter (where ${workMomentSendResult.status} = 1)`.mapWith(Number).as("send_user_count"),
+      unSendUserCount: sql`count(*) filter (where ${workMomentSendResult.status} = 0)`.mapWith(Number).as("unsend_user_count"),
+      externalUserCount: sql`coalesce(sum(${externalCount}), 0)`.mapWith(Number).as("external_user_count"),
+      invalidCount: sql`count(*) - count(${externalCount})`.mapWith(Number).as("invalid_count"),
+    }).from(workMomentSendResult).where(and(
+      eq(workMomentSendResult.momentId, record.momentId),
+      sql`${record.momentId} not in ('', '0')`,
+    )).as("detail_delivery");
+    const [row] = await db.select({
+      id: record.id, name: record.name, createTime: record.createTime, updateTime: record.updateTime,
+      userCount: delivery.userCount, sendUserCount: delivery.sendUserCount,
+      unSendUserCount: delivery.unSendUserCount, externalUserCount: delivery.externalUserCount,
+      invalidCount: delivery.invalidCount,
+    }).from(record).crossJoinLateral(delivery);
+    if (!row) throw new ValidateException("没有查询到此朋友圈信息");
+    const info = { userCount: row.userCount, sendUserCount: row.sendUserCount,
+      unSendUserCount: row.unSendUserCount, externalUserCount: row.externalUserCount };
+    if (row.invalidCount !== 0 || Object.values(info).some(value => !Number.isSafeInteger(value) || value < 0)
+      || info.sendUserCount + info.unSendUserCount > info.userCount) {
+      throw new ServiceUnavailableException("朋友圈历史统计数据不可用，请核实导入记录");
+    }
+    return { id: row.id, name: row.name, create_time: row.createTime, update_time: row.updateTime,
+      info, ...runtimeMeta() };
   }
 
   async welcomes(query: Record<string, string>) {
