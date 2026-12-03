@@ -29,6 +29,7 @@ import {
 const CLONED_TABLES = [
   "user",
   "user_bill",
+  "user_money",
   "store_cart",
   "store_order",
   "store_order_cart_info",
@@ -42,6 +43,7 @@ const CLONED_TABLES = [
 
 const LOCAL_SEQUENCE_TABLES = [
   "user_bill",
+  "user_money",
   "store_order_status",
   "store_order_outbox",
 ] as const;
@@ -49,6 +51,7 @@ const LOCAL_SEQUENCE_TABLES = [
 interface PublicSnapshot {
   users: number;
   user_bills: number;
+  money_entries: number;
   carts: number;
   orders: number;
   cart_infos: number;
@@ -58,6 +61,7 @@ interface PublicSnapshot {
   outboxes: number;
   invoices: number;
   user_bill_sequence: string | null;
+  user_money_sequence: string | null;
   status_sequence: string | null;
   outbox_sequence: string | null;
 }
@@ -222,6 +226,7 @@ async function publicSnapshot(db: DbClient): Promise<PublicSnapshot> {
     SELECT
       (SELECT count(*)::integer FROM public."user") AS users,
       (SELECT count(*)::integer FROM public.user_bill) AS user_bills,
+      (SELECT count(*)::integer FROM public.user_money) AS money_entries,
       (SELECT count(*)::integer FROM public.store_cart) AS carts,
       (SELECT count(*)::integer FROM public.store_order) AS orders,
       (SELECT count(*)::integer FROM public.store_order_cart_info) AS cart_infos,
@@ -232,6 +237,8 @@ async function publicSnapshot(db: DbClient): Promise<PublicSnapshot> {
       (SELECT count(*)::integer FROM public.store_order_invoice) AS invoices,
       (SELECT last_value::text FROM pg_sequences
         WHERE schemaname = 'public' AND sequencename = 'user_bill_id_seq') AS user_bill_sequence,
+      (SELECT last_value::text FROM pg_sequences
+        WHERE schemaname = 'public' AND sequencename = 'user_money_id_seq') AS user_money_sequence,
       (SELECT last_value::text FROM pg_sequences
         WHERE schemaname = 'public' AND sequencename = 'store_order_status_id_seq') AS status_sequence,
       (SELECT last_value::text FROM pg_sequences

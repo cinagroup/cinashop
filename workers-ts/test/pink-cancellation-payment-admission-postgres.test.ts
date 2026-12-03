@@ -7,14 +7,14 @@ import { createContainerFromDb, withTx } from "../src/lib/di";
 import { reservePinkJoin, assertPinkOrderPayable } from "../src/services/activity/PinkLifecycleService";
 import { applyStoreOrderPayment, applyStoreOrderBalancePayment } from "../src/services/order/StoreOrderPayService";
 import { storeCombination, storePink, storeOrder, storeOrderCartInfo, storeOrderRefund,
-  storeOrderInvoice, storeOrderOutbox, storeProductAttrValue, user, userBill } from "../src/models/schema";
+  storeOrderInvoice, storeOrderOutbox, storeProductAttrValue, user, userBill, userMoney } from "../src/models/schema";
 
 // Real payment/ledger/outbox SQL; no payment provider call or production binding.
 describe("durable pink cancellation intent gates payment admission", () => {
   let f: Awaited<ReturnType<typeof financePostgres>>;
   beforeEach(async () => {
     f = await financePostgres([storeCombination, storePink, storeOrder, storeOrderCartInfo, storeOrderRefund,
-      storeOrderInvoice, storeOrderOutbox, storeProductAttrValue, user, userBill]);
+      storeOrderInvoice, storeOrderOutbox, storeProductAttrValue, user, userBill, userMoney]);
     const dialect = new PgDialect();
     for (const check of getTableConfig(storeOrderOutbox).checks) {
       await f.exec(`ALTER TABLE store_order_outbox ADD CONSTRAINT "${check.name}" CHECK (${dialect.sqlToQuery(check.value).sql})`);

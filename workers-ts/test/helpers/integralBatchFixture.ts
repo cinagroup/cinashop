@@ -19,7 +19,7 @@ import { agentLevel, luckLottery, orderWaybillJob, printDocument, shippingTempla
   storeOrderInvoice, storeOrderOutbox, storeOrderProductCouponReward,
   storeOrderPromotionGiftCouponReward, storeProductCoupon, storeOrderRefund,
   storeOrderRefundPayment, storeOrderStatus, supplierFlowingWater,
-  supplierTransactions, user, userBrokerage, userLabel,
+  supplierTransactions, user, userMoney, userBrokerage, userLabel,
   userLabelRelation } from '../../src/models/schema';
 
 export const integralBatchTables = [storeIntegral, storeProduct, storeProductAttr,
@@ -28,7 +28,7 @@ export const integralBatchTables = [storeIntegral, storeProduct, storeProductAtt
   storeProductRelation, systemAdmin, systemRole, systemMenus, systemStore,
   systemSupplier, systemAttachment, systemLog, shippingTemplates];
 
-const lifecycleTables = [agentLevel, luckLottery, orderWaybillJob, printDocument,
+const lifecycleTables = [userMoney, agentLevel, luckLottery, orderWaybillJob, printDocument,
   storeCouponIssue, storeCouponIssueUser, storeCouponUser, storeOrder,
   storeOrderCartInfo, storeOrderEconomize, storeOrderInvoice, storeOrderOutbox,
   storeOrderProductCouponReward, storeOrderPromotionGiftCouponReward,

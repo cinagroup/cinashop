@@ -14,7 +14,7 @@ import { WechatPayService } from '../src/services/wechat/WechatPayService';
 import { ROUTINE_PAYMENT_ATTEMPT_SQL, inspectRoutinePaymentAttempt } from '../src/migrations/routinePaymentAttempt';
 import { storeCombination, storePink, storeOrder, storeOrderCartInfo, storeOrderRefund, storeOrderRefundPayment,
   storeOrderInvoice, storeOrderOutbox, storeOrderStatus, storeCart, storeProduct, storeProductAttrValue,
-  user, userBrokerage, printDocument, systemStore, paymentReconciliationCase, paymentReconciliationAction } from '../src/models/schema';
+  user, userMoney, userBrokerage, printDocument, systemStore, paymentReconciliationCase, paymentReconciliationAction } from '../src/models/schema';
 
 // Actual order creation, local admission/balance ledger, downstream provider
 // settlement, paid activation, timeout and refund SQL. The finite model-column
@@ -51,7 +51,7 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('virtual pink com
   beforeEach(async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('External network prohibited in isolated fixture'));
     try {
-    f = await createPcCheckoutQuoteFixture([storeCombination, storePink, storeOrderCartInfo, storeOrderRefund,
+    f = await createPcCheckoutQuoteFixture([userMoney, storeCombination, storePink, storeOrderCartInfo, storeOrderRefund,
       storeOrderRefundPayment, storeOrderInvoice, storeOrderOutbox, storeOrderStatus, userBrokerage, printDocument,
       paymentReconciliationCase, paymentReconciliationAction]);
     // This suite pays real local orders, beyond the shared quote-only fixture.

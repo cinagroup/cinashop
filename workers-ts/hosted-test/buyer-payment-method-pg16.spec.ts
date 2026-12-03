@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminAssistedPay, adminAssistedPayStatus } from '../src/controllers/api/v1/AdminController';
 import { errorHandler } from '../src/middleware/error';
+import { moneyList } from '../src/controllers/api/v1/V2UserCompatibilityController';
 import { orderPay } from '../src/controllers/api/v1/PayController';
 import type { AppVariables, Env } from '../src/env';
 import { createContainerFromDb, type DbClient } from '../src/lib/di';
@@ -68,6 +69,17 @@ async function pay(db: DbClient, q: Quote, paytype?: string) {
     body: JSON.stringify({ uni: q.orderNo, from: 'h5', paytype }),
   }, env);
   return response.json();
+}
+
+async function memberHistory(uid: number, type: 0 | 1 | 2) {
+  const app = new Hono<{ Variables: AppVariables; Bindings: Env }>();
+  app.get('/api/v2/user/money_list/:type', async (c, next) => {
+    c.set('uid', uid);
+    c.set('container', createContainerFromDb(fixture.db));
+    await next();
+  }, moneyList);
+  const reply = await app.request('/api/v2/user/money_list/' + type, undefined, env);
+  return reply.json();
 }
 
 async function assertEffects(q: Quote, paid: boolean, method: string) {
@@ -163,6 +175,64 @@ describe.sequential('registered buyer zero-price payment on PostgreSQL 16', () =
 });
 
 describe.sequential('buyer wallet and assisted cashier recovery on PostgreSQL 16', () => {
+  it('commits one member expense after a suppressed history write is retried by two concurrent buyer requests', async () => {
+    const q = await quote('5.10');
+    await fixture.db.execute(sql`INSERT INTO public.store_order_cart_info(uid, oid, cart_id, "unique", cart_info)
+      VALUES (${q.uid}, ${q.id}, 'a', ${q.orderNo + 'a'}, ${JSON.stringify({ productInfo: { store_name: '🦊二三四五六七八九十' } })}),
+             (${q.uid}, ${q.id}, 'b', ${q.orderNo + 'b'}, ${JSON.stringify({ product: { storeName: '第二件' } })})`);
+    await fixture.exec(`CREATE FUNCTION public.fixture_skip_money() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN IF NEW.type='pay_product' THEN RETURN NULL; END IF; RETURN NEW; END $$;
+      CREATE TRIGGER fixture_skip_money BEFORE INSERT ON public.user_money FOR EACH ROW EXECUTE FUNCTION public.fixture_skip_money()`);
+    try {
+      expect(await pay(fixture.db, q, 'yue')).toMatchObject({ status: 400, msg: '余额消费明细未写入' });
+      await assertEffects(q, false, '');
+      expect(queue).not.toHaveBeenCalled();
+    } finally {
+      await fixture.exec('DROP TRIGGER fixture_skip_money ON public.user_money; DROP FUNCTION public.fixture_skip_money()');
+    }
+
+    const replies = await fixture.withPeer!(peer => Promise.all([pay(peer.db, q, 'yue'), pay(fixture.db, q, 'yue')]));
+    for (const reply of [...replies, await pay(fixture.db, q, 'yue')]) {
+      expect(reply).toMatchObject({ status: 200, data: { order_id: q.orderNo, paid: true, pay_type: 'yue' } });
+    }
+    expect(await fixture.db.execute(sql`SELECT now_money, integral FROM public."user" WHERE uid=${q.uid}`))
+      .toEqual([{ now_money: '16.40', integral: 7 }]);
+    expect(await fixture.db.execute(sql`SELECT link_id, number, balance FROM public.user_bill
+      WHERE uid=${q.uid} AND type='pay_product'`)).toEqual([{ link_id: q.orderNo, number: '5.10', balance: '16.40' }]);
+    expect(await fixture.db.execute(sql`SELECT m.add_time = o.pay_time AS same_time FROM public.user_money m
+      JOIN public.store_order o ON m.link_id=o.id::text WHERE o.id=${q.id}`)).toEqual([{ same_time: true }]);
+    expect(await fixture.db.execute(sql`SELECT event_key FROM public.store_order_outbox WHERE aggregate_id=${q.id}`))
+      .toEqual([{ event_key: `order.paid:${q.id}` }]);
+    expect(queue).toHaveBeenCalledTimes(1);
+
+    const row = { uid: q.uid, link_id: String(q.id), title: '购买🦊二三四五六七八九等', type: 'pay_product',
+      type_name: '商城购物', number: '5.10', balance: '16.40', mark: '余额支付5.10元购买商品', pm: 0, status: 1 };
+    for (const type of [0, 1] as const) {
+      expect(await memberHistory(q.uid, type)).toMatchObject({ status: 200, data: { count: 1, list: [{ ...row, refund_status: '' }] } });
+    }
+    expect(await memberHistory(q.uid, 2)).toMatchObject({ status: 200, data: { count: 0, list: [] } });
+    const other = await quote();
+    expect(await memberHistory(other.uid, 1)).toMatchObject({ status: 200, data: { count: 0, list: [] } });
+    await fixture.db.execute(sql`INSERT INTO public.store_order_refund(store_order_id,uid,order_id,refund_type)
+      VALUES (${q.id}, ${q.uid}, ${q.orderNo + 'r'}, 6)`);
+    expect(await memberHistory(q.uid, 1)).toMatchObject({ status: 200, data: { count: 1, list: [{ ...row, refund_status: '已退款' }] } });
+  });
+
+  it('preserves posted PHP history and the actual account balance when an already-paid order is retried', async () => {
+    const q = await quote('5.10', 0);
+    await fixture.db.execute(sql`UPDATE public.store_order SET paid=1, pay_type='yue', pay_time=1700000000 WHERE id=${q.id}`);
+    await fixture.db.execute(sql`INSERT INTO public.user_money(uid,link_id,type,title,number,balance,pm,mark,status,add_time)
+      VALUES (${q.uid},${String(q.id)},'pay_product','购买原商品',5.10,16.40,0,'余额支付5.10元购买商品',1,1700000000)`);
+    const before = await memberHistory(q.uid, 1);
+    expect(before).toMatchObject({ status: 200, data: { count: 1, list: [{ link_id: String(q.id), title: '购买原商品',
+      number: '5.10', balance: '16.40', add_time: '2023/11/15 06:13', refund_status: '' }] } });
+    expect(await pay(fixture.db, q, 'yue')).toMatchObject({ status: 200, data: { paid: true, pay_type: 'yue' } });
+    expect(await memberHistory(q.uid, 1)).toEqual(before);
+    expect(await fixture.db.execute(sql`SELECT now_money FROM public."user" WHERE uid=${q.uid}`)).toEqual([{ now_money: '21.50' }]);
+    expect(await fixture.db.execute(sql`SELECT id FROM public.user_bill WHERE uid=${q.uid}`)).toHaveLength(0);
+    expect(queue).not.toHaveBeenCalled();
+  });
+
   it.each(['status', 'delete_time'] as const)('rechecks %s after waiting on a concurrent account revocation', async field => {
     const q = await quote('5.10', 0);
     await fixture.withPeer!(editor => fixture.withPeer!(async buyer => {

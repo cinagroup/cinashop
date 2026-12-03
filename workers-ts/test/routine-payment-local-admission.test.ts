@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import type { Env } from '@/env';
 import { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';
 import { otherOrder, otherOrderStatus, paymentReconciliationAction, paymentReconciliationCase, storeOrder,
-  storeOrderInvoice, storeOrderOutbox, storeOrderStatus, systemConfig, user, userBill, wechatUser } from '@/models/schema';
+  storeOrderCartInfo, storeOrderInvoice, storeOrderOutbox, storeOrderStatus, systemConfig, user, userBill, userMoney, wechatUser } from '@/models/schema';
 import { ROUTINE_IDENTITY_WITNESS_SQL } from '@/migrations/routineIdentityWitness';
 import { ROUTINE_PAYMENT_ATTEMPT_SQL } from '@/migrations/routinePaymentAttempt';
 import { StoreOrderPayService, applyStoreOrderBalancePayment, applyStoreOrderPayment,
@@ -75,6 +75,7 @@ describe('ordinary local settlement versus Mini initiation on actual owned PG16'
   const state = async () => ({
     users: await f.db.select().from(user).orderBy(user.uid), bindings: await f.db.select().from(wechatUser).orderBy(wechatUser.id),
     store: await f.db.select().from(storeOrder).orderBy(storeOrder.id), membership: await f.db.select().from(otherOrder).orderBy(otherOrder.id),
+    money: await f.db.select().from(userMoney).orderBy(userMoney.id),
     invoices: await f.db.select().from(storeOrderInvoice).orderBy(storeOrderInvoice.id),
     bills: await f.db.select().from(userBill).orderBy(userBill.id), statuses: await f.db.select().from(storeOrderStatus).orderBy(storeOrderStatus.id),
     memberStatuses: await f.db.select().from(otherOrderStatus).orderBy(otherOrderStatus.oid, otherOrderStatus.changeType, otherOrderStatus.changeTime, otherOrderStatus.shopType, otherOrderStatus.changeMessage),
@@ -111,13 +112,14 @@ describe('ordinary local settlement versus Mini initiation on actual owned PG16'
         GRANT CONNECT ON DATABASE "${owned.database}" TO "${role}";
         GRANT USAGE ON SCHEMA public TO "${role}";
         GRANT SELECT ON public.routine_payment_attempt,public.store_order,public."user",public.store_order_invoice,
-          public.user_bill,public.store_order_outbox,public.payment_reconciliation_case,public.payment_reconciliation_action TO "${role}";
+          public.user_bill,public.store_order_cart_info,public.store_order_outbox,public.payment_reconciliation_case,public.payment_reconciliation_action TO "${role}";
         GRANT UPDATE(paid,pay_type,pay_time) ON public.store_order TO "${role}";
         GRANT UPDATE(now_money,integral) ON public."user" TO "${role}";
         GRANT UPDATE(is_pay) ON public.store_order_invoice TO "${role}";
         GRANT UPDATE(id) ON public.payment_reconciliation_case TO "${role}";
-        GRANT INSERT ON public.user_bill,public.store_order_outbox TO "${role}";
-        GRANT USAGE ON SEQUENCE public.user_bill_id_seq,public.store_order_outbox_id_seq TO "${role}"`);
+        GRANT SELECT(id) ON public.user_money TO "${role}";
+        GRANT INSERT ON public.user_bill,public.user_money,public.store_order_outbox TO "${role}";
+        GRANT USAGE ON SEQUENCE public.user_bill_id_seq,public.user_money_id_seq,public.store_order_outbox_id_seq TO "${role}"`);
       const target = new URL(base.href); target.pathname = '/' + owned.database; target.username = role; target.password = password;
       client = postgres(target.href, { max: 1, prepare: false, connect_timeout: 5,
         connection: { options: '-c search_path=public -c statement_timeout=5000 -c lock_timeout=2000' } });
@@ -154,7 +156,7 @@ describe('ordinary local settlement versus Mini initiation on actual owned PG16'
   beforeAll(async () => {
     if (!process.env.TEST_FINANCE_POSTGRES_URL) throw Error('Actual owned PG16 required for local payment admission');
     keys = paymentQueryKeys();
-    f = await financePostgres([systemConfig, user, wechatUser, storeOrder, otherOrder, otherOrderStatus, userBill,
+    f = await financePostgres([systemConfig, user, wechatUser, storeOrder, otherOrder, otherOrderStatus, userBill, userMoney, storeOrderCartInfo,
       storeOrderInvoice, storeOrderOutbox, storeOrderStatus, paymentReconciliationCase, paymentReconciliationAction], { namespace: 'public' });
     await f.exec('CREATE UNIQUE INDEX local_case_uq ON public.payment_reconciliation_case(provider,order_no)');
     await f.exec('CREATE UNIQUE INDEX local_store_uq ON public.store_order(order_id)');
@@ -248,6 +250,7 @@ describe('ordinary local settlement versus Mini initiation on actual owned PG16'
       expect(await localBalance('store_order', container(db))).toMatchObject({ outcome: 'paid' });
       const current = await state(); expect(current.users[0]).toMatchObject({ nowMoney: '75.50', integral: 16 });
       expect(current.store[0]).toMatchObject({ paid: 1, payType: 'yue' }); expect(current.invoices[0].isPay).toBe(1);
+      expect(current.money).toMatchObject([{ linkId: '11', type: 'pay_product', number: '12.50', balance: '75.50' }]);
       expect(current.bills).toHaveLength(2); expect(current.outboxes).toMatchObject([{ eventKey: 'order.paid:11', status: 'PENDING' }]);
       expect(await attempts()).toEqual([]); expect(network).not.toHaveBeenCalled();
     });

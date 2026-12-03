@@ -51,6 +51,7 @@ import {
   getOrderInvalidTime,
 } from "@/services/payment/OrderPaymentPolicy";
 
+import { recordWalletOrderMoneyHistory } from './WalletOrderMoneyHistory';
 import { PayType } from "@/services/payment/PayType";
 import { lockLocalPaymentAdmissionTx, assertLocalPaymentAdmissionTx } from '@/services/payment/LocalPaymentAdmission';
 export { PayType } from "@/services/payment/PayType";
@@ -467,6 +468,7 @@ export async function applyStoreOrderBalancePayment(
         addTime: now,
       }).returning({ id: userBillTable.id });
       if (!bill) throw new ValidateException("余额扣款账单未写入");
+      await recordWalletOrderMoneyHistory(tx, order, payAmount, updated[0].nowMoney, now);
     }
 
     const paidRows = await tx
