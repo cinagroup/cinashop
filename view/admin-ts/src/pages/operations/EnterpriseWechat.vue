@@ -36,7 +36,7 @@
         <div class="authority"><span class="dot" /> PostgreSQL 导入历史</div>
       </div>
 
-      <div v-if="activeSection !== 'welcome'" class="toolbar">
+      <div v-if="activeSection !== 'welcome'" class="toolbar" :class="{ 'template-toolbar': activeSection === 'template' }">
         <el-input v-model="filters.keyword" clearable placeholder="按名称或标识搜索" @keyup.enter="loadRows(1)" />
         <el-select v-if="activeTab.hasStatus" v-model="filters.status" clearable placeholder="全部状态" @change="loadRows(1)">
           <template v-if="activeSection === 'channel'">
@@ -48,6 +48,16 @@
             <el-option label="其他状态" :value="activeSection === 'member' ? 4 : 1" />
           </template>
         </el-select>
+        <template v-if="activeSection === 'template'">
+          <el-select v-model="filters.templateType" clearable placeholder="全部群发对象" @change="loadRows(1)">
+            <el-option label="客户群发" :value="0" />
+            <el-option label="客户群群发" :value="1" />
+          </el-select>
+          <el-select v-model="filters.clientType" clearable placeholder="全部客户范围" @change="loadRows(1)">
+            <el-option label="全部客户" :value="0" />
+            <el-option label="指定客户" :value="1" />
+          </el-select>
+        </template>
         <template v-if="activeSection === 'channel'">
           <el-select v-model="filters.category" clearable placeholder="全部渠道码分类"
             :disabled="!channelCategoriesLoaded || Boolean(filters.keyword.trim())" @change="loadRows(1)">
@@ -81,6 +91,8 @@
               <span v-else-if="activeSection === 'channel' && column.key === 'skip_verify'">{{ channelVerificationText(row[column.key]) }}</span>
               <span v-else-if="column.kind === 'bool'">{{ row[column.key] ? "是" : "否" }}</span>
               <span v-else-if="activeSection === 'channel' && column.key === 'type'">{{ channelTypeText(row[column.key]) }}</span>
+              <span v-else-if="activeSection === 'template' && column.key === 'type'">{{ templateTargetText(row[column.key]) }}</span>
+              <span v-else-if="activeSection === 'template' && column.key === 'client_type'">{{ templateClientText(row[column.key]) }}</span>
               <strong v-else-if="column.primary">{{ displayValue(row[column.key]) }}</strong>
               <span v-else>{{ displayValue(row[column.key]) }}</span>
             </template>
@@ -97,7 +109,7 @@
           <dl>
             <template v-for="column in activeTab.columns.slice(1, 5)" :key="column.key">
               <dt>{{ column.label }}</dt>
-              <dd>{{ column.kind === "time" ? formatTime(row[column.key]) : activeSection === "channel" && column.key === "skip_verify" ? channelVerificationText(row[column.key]) : column.kind === "bool" ? (row[column.key] ? "是" : "否") : activeSection === "channel" && column.key === "type" ? channelTypeText(row[column.key]) : displayValue(row[column.key]) }}</dd>
+              <dd>{{ column.kind === "time" ? formatTime(row[column.key]) : activeSection === "channel" && column.key === "skip_verify" ? channelVerificationText(row[column.key]) : column.kind === "bool" ? (row[column.key] ? "是" : "否") : activeSection === "channel" && column.key === "type" ? channelTypeText(row[column.key]) : activeSection === "template" && column.key === "type" ? templateTargetText(row[column.key]) : activeSection === "template" && column.key === "client_type" ? templateClientText(row[column.key]) : displayValue(row[column.key]) }}</dd>
             </template>
           </dl>
         </article>
@@ -296,7 +308,8 @@ const tabs: Tab[] = [
   ] },
   { key: "template", label: "群发历史", hasStatus: false, columns: [
     { key: "name", label: "群发模板", width: 170, primary: true }, { key: "type", label: "对象类型", width: 90 },
-    { key: "assigned_member_count", label: "成员数", width: 85 }, { key: "template_type", label: "发送方式", width: 90 },
+    { key: "client_type", label: "客户范围", width: 100 }, { key: "assigned_member_count", label: "成员数", width: 85 },
+    { key: "template_type", label: "发送方式", width: 90 },
     { key: "send_type", label: "发送状态", width: 90 }, { key: "has_failure_detail", label: "失败记录", width: 90, kind: "bool" },
     { key: "send_time", label: "发送时间", width: 170, kind: "time" },
   ] },
@@ -329,7 +342,9 @@ const page = ref(1);
 const pageSize = 20;
 const loading = ref(false);
 const rowsLoaded = ref(false), rowsError = ref('');
-const filters = reactive<{ keyword: string; status: number | ""; category: number | "" }>({ keyword: "", status: "", category: "" });
+const filters = reactive<{
+  keyword: string; status: number | ""; category: number | ""; templateType: number | ""; clientType: number | "";
+}>({ keyword: "", status: "", category: "", templateType: "", clientType: "" });
 const channelCategories = ref<EnterpriseWechatChannelCategory[]>([]);
 const channelCategoriesLoaded = ref(false), channelCategoriesLoading = ref(false), channelCategoriesError = ref("");
 const activeTab = computed(() => tabs.find((tab) => tab.key === activeSection.value) ?? tabs[0]);
@@ -352,6 +367,8 @@ let actionDetailGeneration = 0;
 function clearActionDetail() { actionDetailGeneration++; actionDetail.value = null; actionDetailVisible.value = false; actionDetailLoading.value = false; actionDetailError.value = ''; }
 
 function displayValue(value: unknown): string { return value === null || value === undefined || value === "" ? "—" : String(value); }
+function templateTargetText(value: unknown): string { return value === 0 ? "客户群发" : value === 1 ? "客户群群发" : displayValue(value); }
+function templateClientText(value: unknown): string { return value === 0 ? "全部客户" : value === 1 ? "指定客户" : displayValue(value); }
 function formatTime(value: unknown): string { const epoch = Number(value); return epoch ? new Date(epoch * 1000).toLocaleString("zh-CN", { hour12: false }) : "—"; }
 function statusText(value: unknown): string { if (activeSection.value === "channel") return channelStatusText(value); const status = Number(value); if (activeSection.value === "member") return status === 1 ? "已激活" : status === 4 ? "未激活" : `状态 ${status}`; return status === 0 ? "正常" : status === 1 ? "异常" : `状态 ${status}`; }
 function statusType(value: unknown): "success" | "warning" | "info" { if (activeSection.value === "channel") return channelStatusType(value); const status = Number(value); return activeSection.value === "member" ? (status === 1 ? "success" : "warning") : (status === 0 ? "success" : "info"); }
@@ -390,7 +407,7 @@ function readContext(): string | null {
 }
 const rowsGate = createLatestResultGate(() => {
   const context = readContext();
-  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category]);
+  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType]);
 });
 const channelCategoriesGate = createLatestResultGate(() => {
   const context = readContext();
@@ -450,7 +467,7 @@ async function loadWelcome(targetPage = 1) {
     if (ticket.mayPublish()) welcomeError.value = '欢迎语列表不可用；请核对权限和管理范围后重试。';
   } finally { if (ticket.mayPublish()) welcomeLoading.value = false; }
 }
-watch(() => [activeSection.value, filters.keyword, filters.status, filters.category], () => {
+watch(() => [activeSection.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType], () => {
   rowsGate.invalidate(); rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
 }, { flush: 'sync' });
 watch(() => [actionFilters.status, actionFilters.actionType], () => {
@@ -458,7 +475,7 @@ watch(() => [actionFilters.status, actionFilters.actionType], () => {
 }, { flush: 'sync' });
 function clearViews() {
   rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();
-  clearChannelCategories(); clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
+  filters.templateType = ""; filters.clientType = ""; clearChannelCategories(); clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
   rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
   actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
   summaryLoaded.value = false; summaryLoading.value = false; summaryError.value = '';
@@ -483,7 +500,9 @@ async function loadRows(targetPage = 1) {
   const section = activeSection.value;
   const params = { page: targetPage, limit: pageSize, keyword: filters.keyword,
     status: activeTab.value.hasStatus ? filters.status : undefined,
-    cate_id: section === "channel" && !filters.keyword.trim() ? filters.category : undefined };
+    cate_id: section === "channel" && !filters.keyword.trim() ? filters.category : undefined,
+    type: section === "template" ? filters.templateType : undefined,
+    client_type: section === "template" ? filters.clientType : undefined };
   loading.value = true;
   try {
     const data = await apiEnterpriseWechatCatalog(section, params);
@@ -495,7 +514,7 @@ async function loadRows(targetPage = 1) {
 }
 
 function changeSection() {
-  filters.keyword = ""; filters.status = ""; filters.category = ""; void loadRows(1);
+  filters.keyword = ""; filters.status = ""; filters.category = ""; filters.templateType = ""; filters.clientType = ""; void loadRows(1);
   if (activeSection.value === "welcome") void loadWelcome(1);
   if (activeSection.value === "channel") void loadChannelCategories();
 }
@@ -559,13 +578,13 @@ onMounted(() => { mounted = true; void refreshViews(); });
 .hero h2 { margin: 3px 0 8px; color: #14251f; font-size: 25px; }.hero p { margin: 0; color: #65766f; }.eyebrow { color: #16865e !important; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
 .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }.summary-grid article { display: grid; gap: 5px; padding: 18px; border: 1px solid #e4ebe8; border-radius: 12px; background: #fff; }.summary-grid span,.summary-grid small { color: #74827d; }.summary-grid strong { color: #17342a; font-size: 26px; }.summary-grid .pending { background: #18372d; border-color: #18372d; }.summary-grid .pending span,.summary-grid .pending small { color: #b9d4ca; }.summary-grid .pending strong { color: #fff; }
 .catalog-card { border-radius: 12px; }.catalog-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }.catalog-tabs { min-width: 0; flex: 1; }.authority { display: flex; align-items: center; gap: 7px; color: #697a73; font-size: 12px; white-space: nowrap; }.dot { width: 8px; height: 8px; border-radius: 50%; background: #2eaf78; box-shadow: 0 0 0 4px #e1f5eb; }
-.toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 160px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 16px; }.result-count { justify-self: end; color: #7b8883; font-size: 13px; }.mobile-list { display: none; }.pager { justify-content: flex-end; margin-top: 16px; }
+.toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 160px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 16px; }.toolbar.template-toolbar { grid-template-columns: minmax(160px, 1fr) minmax(120px, 160px) minmax(120px, 160px) auto 1fr; }.result-count { justify-self: end; color: #7b8883; font-size: 13px; }.mobile-list { display: none; }.pager { justify-content: flex-end; margin-top: 16px; }
 .action-card { border-radius: 12px; }.action-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }.action-head p { margin: 5px 0 0; color: #73817c; font-size: 13px; }.action-toolbar { display: grid; grid-template-columns: 180px 180px auto 1fr; gap: 10px; align-items: center; margin-bottom: 16px; }.decision-form { margin-top: 16px; }.full-width { width: 100%; }.action-mobile-card p { margin: 12px 0; color: #596963; font-size: 12px; overflow-wrap: anywhere; }.mobile-action-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; color: #87938f; font-size: 12px; }
 .boundary-note { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #e5e9e7; border-radius: 10px; background: #fafcfb; color: #65736e; font-size: 13px; }.boundary-note strong { color: #273b34; white-space: nowrap; }
-@media (max-width: 1050px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.catalog-head,.action-head { align-items: flex-start; flex-direction: column; gap: 8px; }.catalog-tabs { width: 100%; } }
+@media (max-width: 1050px) { .toolbar.template-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.catalog-head,.action-head { align-items: flex-start; flex-direction: column; gap: 8px; }.catalog-tabs { width: 100%; } }
 @media (max-width: 720px) {
   .hero { align-items: stretch; flex-direction: column; padding: 18px; }.hero .el-tag { align-self: flex-start; }.summary-grid { gap: 8px; }.summary-grid article { padding: 13px; }.summary-grid strong { font-size: 22px; }
-  .toolbar,.action-toolbar { grid-template-columns: 1fr; }.result-count { justify-self: start; }.desktop-table { display: none; }.mobile-list { display: grid; gap: 10px; }.mobile-card { padding: 14px; border: 1px solid #e4ebe8; border-radius: 10px; background: #fff; }.mobile-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }.mobile-card dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 10px; margin: 14px 0 0; font-size: 12px; }.mobile-card dt { color: #87938f; }.mobile-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #354740; }.boundary-note { flex-direction: column; gap: 5px; }
+  .toolbar,.toolbar.template-toolbar,.action-toolbar { grid-template-columns: 1fr; }.result-count { justify-self: start; }.desktop-table { display: none; }.mobile-list { display: grid; gap: 10px; }.mobile-card { padding: 14px; border: 1px solid #e4ebe8; border-radius: 10px; background: #fff; }.mobile-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }.mobile-card dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 10px; margin: 14px 0 0; font-size: 12px; }.mobile-card dt { color: #87938f; }.mobile-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #354740; }.boundary-note { flex-direction: column; gap: 5px; }
 }
 .welcome-list-card { min-width: 0; padding: 0.75rem; border-bottom: 1px solid #e5e7eb; overflow-wrap: anywhere; }
 .welcome-list-content { white-space: pre-wrap; overflow-wrap: anywhere; }

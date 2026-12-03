@@ -127,7 +127,10 @@ function previewPage(section: string, params: Record<string, unknown>): Enterpri
     const category = params.cate_id;
     const matchesCategory = section !== "channel" || Boolean(search) || category === undefined
       || category === "" || Number(row.cate_id) === Number(category);
-    return (!search || searchable.includes(search)) && matchesStatus && matchesCategory;
+    const matchesTemplateFilters = section !== "template"
+      || ((params.type === undefined || params.type === "" || Number(row.type) === Number(params.type))
+        && (params.client_type === undefined || params.client_type === "" || Number(row.client_type) === Number(params.client_type)));
+    return (!search || searchable.includes(search)) && matchesStatus && matchesCategory && matchesTemplateFilters;
   });
   return { list: clone(rows), count: rows.length, ...meta };
 }

@@ -33,6 +33,8 @@ const renderer = createRenderer<N, N>({
 });
 const text = (n: N): string => n.text + n.children.map(text).join('');
 const findClass = (n: N, name: string): N | undefined => String(n.props.class ?? '').split(' ').includes(name) ? n : n.children.map(child => findClass(child, name)).find(Boolean);
+const findAttr = (n: N, key: string, value: unknown): N | undefined => n.props[key] === value
+ ? n : n.children.map(child => findAttr(child, key, value)).find(Boolean);
 const flush = async () => { for (let i = 0; i < 8; i++) { await Promise.resolve(); await nextTick(); } };
 const summary = { members: 0, active_members: 0, clients: 0, groups: 0, channels: 0, templates: 0, moments: 0, pending_delivery_results: 0 };
 const emptyActions = { actorId: 1, corpId: 'corp', scopeKey: 'a'.repeat(64), list: [], count: 0 };
@@ -95,6 +97,32 @@ describe('actual EnterpriseWechat list presentation', () => {
   expect(state.channelCategoriesLoaded).toBe(false);
   expect(state.channelCategories).toEqual([]);
   expect(filters.category).toBe('');
+ });
+
+ it('renders and submits both group-send history filters and discards stale results on scope changes', async () => {
+  f.summary.mockResolvedValue(summary); f.actions.mockResolvedValue(emptyActions);
+  f.catalog.mockResolvedValue({ list: [], count: 0 });
+  const { state, root } = mount(); await flush();
+  state.activeSection = 'template'; (state.changeSection as () => void)(); await flush();
+  expect(findAttr(root, 'placeholder', '全部群发对象')).toBeDefined();
+  expect(findAttr(root, 'placeholder', '全部客户范围')).toBeDefined();
+  const filters = state.filters as { keyword: string; templateType: number | ''; clientType: number | '' };
+  filters.templateType = 0; filters.clientType = 0; filters.keyword = '新品';
+  f.catalog.mockResolvedValueOnce({ list: [{ id: 8, name: '新品', type: 0, client_type: 0, assigned_member_count: 3 }], count: 1 });
+  await (state.loadRows as (page: number) => Promise<void>)(1); await flush();
+  expect(f.catalog).toHaveBeenLastCalledWith('template', expect.objectContaining({ type: 0, client_type: 0, keyword: '新品', page: 1 }));
+  expect(text(findClass(root, 'mobile-card')!)).toContain('对象类型客户群发客户范围全部客户');
+
+  let resolve!: (value: unknown) => void;
+  f.catalog.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  void (state.loadRows as (page: number) => Promise<void>)(2); await flush();
+  filters.clientType = 1; await nextTick();
+  resolve({ list: [{ id: 9, name: '旧筛选' }], count: 1 }); await flush();
+  expect(state.rowsLoaded).toBe(false); expect(text(root)).not.toContain('旧筛选');
+  await (state.loadRows as (page: number) => Promise<void>)(1); await flush();
+  expect(f.catalog).toHaveBeenLastCalledWith('template', expect.objectContaining({ type: 0, client_type: 1, page: 1 }));
+  f.clear?.(); await nextTick();
+  expect(filters.templateType).toBe(''); expect(filters.clientType).toBe('');
  });
 
  it('distinguishes unavailable results from successful empty results and ignores stale responses', async () => {

@@ -1304,8 +1304,11 @@ export class EnterpriseWechatCatalogService {
     const { page, limit } = pageQuery(query);
     const search = keyword(query.keyword ?? query.name);
     const type = optionalStatus(query.type);
+    const clientType = query.client_type === undefined || query.client_type === "" ? undefined
+      : integer(query.client_type, "客户范围", { fallback: 0, min: 0, max: 255 });
     const conditions: SQL[] = [];
     if (type !== undefined) conditions.push(eq(workGroupTemplate.type, type));
+    if (clientType !== undefined) conditions.push(eq(workGroupTemplate.clientType, clientType));
     if (search) conditions.push(ilike(workGroupTemplate.name, like(search)));
     const where = conditions.length ? and(...conditions) : undefined;
     const [rows, totals] = await Promise.all([

@@ -35,6 +35,23 @@ describe('candidate welcome catalog does not expose the inherited global list', 
     expect(data.list.length).toBeGreaterThan(0);
     expect(requests.get).not.toHaveBeenCalled();
   });
+  it('sends both live group-template filters including zero to the existing registered API', async () => {
+    const { module } = await api();
+    requests.get.mockResolvedValue({ data: { data: { list: [], count: 0 } } });
+    const params = { page: 1, limit: 20, type: 0, client_type: 0, keyword: '新品' };
+    await expect(module.apiEnterpriseWechatCatalog('template', params)).resolves.toEqual({ list: [], count: 0 });
+    expect(requests.get).toHaveBeenCalledExactlyOnceWith('/work/group_template', { params });
+  });
+  it('applies the two explicit zero-valued group-template filters in preview without network requests', async () => {
+    const { module } = await api('?preview=1');
+    const direct = await module.apiEnterpriseWechatCatalog('template', { type: 0 });
+    expect(direct.list.map(row => row.id)).toEqual([77]);
+    const allCustomers = await module.apiEnterpriseWechatCatalog('template', { client_type: 0 });
+    expect(allCustomers.list.map(row => row.id)).toEqual([75]);
+    const both = await module.apiEnterpriseWechatCatalog('template', { type: 0, client_type: 0 });
+    expect(both.list).toEqual([]);
+    expect(requests.get).not.toHaveBeenCalled();
+  });
   it('keeps the inherited mutable decision writer closed until recovery is implemented', async () => {
     const { module } = await api();
     await expect(module.apiDecideEnterpriseWechatContactAction(1, {

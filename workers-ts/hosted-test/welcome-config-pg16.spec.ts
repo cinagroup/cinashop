@@ -166,3 +166,31 @@ describe('Imported channel-code categories on PostgreSQL 16', () => {
   ]);
  });
 });
+
+describe('Imported group-send template filters on PostgreSQL 16', () => {
+ it('applies independent type, customer scope, name and pagination predicates including numeric zero', async () => {
+  const db = container.db.$client;
+  await db`INSERT INTO public.work_group_template (id,type,name,client_type,create_time) VALUES
+   (701,0,'summer A',0,200),(702,0,'summer B',0,250),(703,0,'summer C',1,300),
+   (704,1,'summer D',0,400),(705,1,'summer E',1,500),(706,0,'other',0,600)`;
+  const catalog = new EnterpriseWechatCatalogService(container);
+  const list = async (query: Record<string,string>, ids: number[], count: number) => {
+   const result = await catalog.templates(query);
+   expect(result.list.map(row => row.id)).toEqual(ids);
+   expect(result.count).toBe(count);
+   expect(result).toMatchObject({
+    catalog_authority:'postgresql_imported_history',
+    remote_write_authority:'not_migrated_requires_idempotent_outbox',
+    pii_display:'masked',
+   });
+  };
+  await list({type:'0',client_type:'0',name:'summer'}, [702,701], 2);
+  await list({type:'1',client_type:'1'}, [705], 1);
+  await list({client_type:'1',name:'summer'}, [705,703], 2);
+  await list({client_type:'0',name:'summer',limit:'2',page:'1'}, [704,702], 3);
+  await list({client_type:'0',name:'summer',limit:'2',page:'2'}, [701], 3);
+  await list({client_type:'0',name:'summer',limit:'2',page:'3'}, [], 3);
+  await list({type:'0',name:'summer',client_type:''}, [703,702,701], 3);
+  await expect(catalog.templates({client_type:'bad'})).rejects.toThrow('客户范围格式错误');
+ });
+});
