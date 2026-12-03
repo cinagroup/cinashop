@@ -27,7 +27,7 @@ if (proof.version !== 1 || proof.predecessorCommit !== '4cf1d188172c18e45cbfdf89
 
 const cashierRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/assisted-cashier-scope-predecessor-20261203.json'));
 if (sha256(cashierRaw) !== 'b6757e94e6b29fd7d6b664e6e2695d02e9909de3159295432f4038fb93dd298f') throw Error('Assisted cashier source evidence differs');
-const cashier: Pick<Proof, 'sources'> = JSON.parse(cashierRaw.toString('utf8'));
+const cashier: Pick<Proof, 'sources'> = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(cashierRaw));
 
 function matches(source: string, image: Image): boolean {
   const bytes = Buffer.byteLength(source);
