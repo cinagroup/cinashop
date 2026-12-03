@@ -2,6 +2,8 @@ import { PgDialect } from 'drizzle-orm/pg-core';
 import type { SQL } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { balanceLogs } from '../src/controllers/api/v1/UserFinanceController';
 import type { AppVariables, Env } from '../src/env';
@@ -49,7 +51,8 @@ describe('authenticated member balance summary', () => {
   });
 
   it('wires summary and canonical history to their separate registered routes on both views', () => {
-    const source = (relative: string) => readFileSync(new URL(relative, import.meta.url), 'utf8');
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = (relative: string) => readFileSync(resolve(here, relative), 'utf8');
     expect(source('../src/routes/v1/index.ts')).toMatch(/get\("\/user\/balance", authMiddleware\(\{ force: true \}\), UserFinanceController\.balanceLogs\)/);
     expect(source('../../view/pc-ts/src/api/user.ts')).toContain('request.get("/user/balance")');
     const pc = source('../../view/pc-ts/src/pages/user/BalanceList.vue');
