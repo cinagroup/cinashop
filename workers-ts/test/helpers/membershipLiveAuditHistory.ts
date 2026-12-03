@@ -9,6 +9,7 @@ import {
   membershipContractSourceContinuity as datedProof,
 } from './membershipContractSourceContinuity';
 import { decodeMembershipAuditBytes, membershipLiveAuditProof as proof, reverseMembershipAuditInput, verifyMembershipImage } from './membershipAuditReaderSourceBinding';
+import { restoreWorkHistoryAdminInput, verifyWorkHistoryAdminReport } from './workHistoryAdminAudit';
 
 const root = resolve(import.meta.dirname, '../../..');
 const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
@@ -33,7 +34,7 @@ function stageInputs(stage: string) {
   if (JSON.stringify(names.sort()) !== JSON.stringify([...expected].sort())) throw Error('Membership live audit input inventory differs');
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
-    let content: Buffer = readFileSync(resolve(root, file));
+    let content: Buffer = restoreWorkHistoryAdminInput(file, readFileSync(resolve(root, file)));
     const old = dated.get(file), change = changes.get(file);
     if (change) {
       verifyMembershipImage(content, change.current);
@@ -53,7 +54,7 @@ function stageInputs(stage: string) {
 export function buildMembershipAuditHistory(): History {
   if (cached) return structuredClone(cached);
   const live = buildAdminFrontendApiAuditReport();
-  verifyMembershipImage(Buffer.from(JSON.stringify(live, null, 2) + '\n'), proof.report.current);
+  verifyWorkHistoryAdminReport(Buffer.from(JSON.stringify(live, null, 2) + '\n'));
   if (live.unregistered.length || live.unresolved.length || live.counts.registered !== live.counts.pathVariants) {
     throw Error('Membership live Admin call has no registered backend');
   }

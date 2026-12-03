@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 import type { AppVariables, Env } from '../src/env';
@@ -8,7 +10,8 @@ import { AdminPermissionService, requiredAdminPermission } from '../src/services
 import { createToken, md5 } from '../src/utils/jwt';
 import { REGISTERED_PAGE_ROUTES } from '../../view/uniapp-ts/src/config/navigation';
 import { buildAdminFrontendApiAuditReport } from '../scripts/admin-frontend-api-audit';
-import { membershipLiveAuditProof, projectRoutesToMembership, verifyMembershipImage } from './helpers/membershipAuditReaderSourceBinding';
+import { membershipLiveAuditProof, projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';
+import { restoreWorkHistoryAdminInput, verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 
 describe('purchased-label Admin route mounts', () => {
   const env = { APP_KEY: 'fixture-admin-alias-token-secret' } as Env;
@@ -45,7 +48,7 @@ describe('purchased-label Admin route mounts', () => {
 
   it('checks both purchased-label calls and every live Admin AST byte before reporting historical coverage', () => {
     const report = buildAdminFrontendApiAuditReport();
-    const validate = () => verifyMembershipImage(Buffer.from(JSON.stringify(report, null, 2) + '\n'), membershipLiveAuditProof.report.current);
+    const validate = () => verifyWorkHistoryAdminReport(Buffer.from(JSON.stringify(report, null, 2) + '\n'));
     validate();
     expect(report.counts).toMatchObject({ pathVariants: 867, registered: 867, executable: 867, unregistered: 0, unresolved: 0 });
     const calls = report.calls.filter(row => row.source === 'view/admin-ts/src/api/purchasedProductLabelTasks.ts');
@@ -56,6 +59,17 @@ describe('purchased-label Admin route mounts', () => {
     report.calls.splice(report.calls.indexOf(calls[0]!), 1);
     expect(validate).toThrow('complete current source differs');
   });
+
+  it.each(['view/admin-ts/src/api/enterpriseWechat.ts', 'view/admin-ts/src/pages/operations/EnterpriseWechat.vue'])(
+    'requires the exact current Work input before restoring %s for historical reads', file => {
+      const current = readFileSync(resolve(import.meta.dirname, '../..', file));
+      const previous = restoreWorkHistoryAdminInput(file, current);
+      expect(previous.equals(current)).toBe(false);
+      for (const invalid of [previous, Buffer.concat([current, Buffer.from('\n')])]) {
+        expect(() => restoreWorkHistoryAdminInput(file, invalid)).toThrow('complete current source differs');
+      }
+    },
+  );
 
   it('validates the entire live navigation set, including review and invoice routes', () => {
     const dated = projectRoutesToMembership(REGISTERED_PAGE_ROUTES);
