@@ -20,7 +20,7 @@ import { captureManagerAssignedWholeExpressAddon, inspectManagerAssignedFulfillm
   MANAGER_ASSIGNED_FULFILLMENT_TABLE, type ManagerAssignedWholeExpressAddon } from './managerAssignedFulfillment';
 
 type Query = Pick<DbClient, 'execute'>;
-const modelColumns=new Map(Object.values(models).filter(value=>is(value,PgTable)).map(table=>{
+const modelColumns=new Map(Object.values<unknown>(models).filter(value=>is(value,PgTable)).map(table=>{
   const config=getTableConfig(table);return[config.name,config.columns.map(c=>c.name)] as const;
 }));
 // Both profiles share the registered legacy base. These source-declared

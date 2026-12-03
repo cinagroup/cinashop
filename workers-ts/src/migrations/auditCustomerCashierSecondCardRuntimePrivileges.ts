@@ -27,10 +27,10 @@ export interface CustomerCashierSecondCardRuntimeInspection {
 const ledgers = [...CASHIER_SECOND_CARD_TABLES, 'customer_writeoff_operation_request', 'cashier_second_card_abandon_v1'];
 const validators = ['cashier_second_card_origin_valid_v1', 'cashier_second_card_payment_valid_v1',
   'customer_writeoff_intent_valid_v1', 'customer_writeoff_evidence_valid_v1'];
-const sourceTables = new Map(Object.values(models).filter(value => is(value, PgTable)).map(table => {
+const sourceTables = new Map(Object.values<unknown>(models).filter(value => is(value, PgTable)).map(table => {
   const config = getTableConfig(table); return [config.name, config.columns.map(column => column.name)] as const;
 }));
-const sourceSequences = new Map(Object.values(models).filter(value => is(value, PgTable)).flatMap(table => {
+const sourceSequences = new Map(Object.values<unknown>(models).filter(value => is(value, PgTable)).flatMap(table => {
   const config = getTableConfig(table);
   return config.columns.filter(column => column.generatedIdentity || ['serial', 'bigserial', 'smallserial'].includes(column.getSQLType()))
     .map(column => {

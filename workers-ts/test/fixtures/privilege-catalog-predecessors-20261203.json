@@ -1,0 +1,48 @@
+{
+  "predecessorCommit": "68eaa950bdc2038dca4a90f74cebcf9d69e90093",
+  "financial": {
+    "file": "workers-ts/src/migrations/auditCustomerFinancialRuntimePrivileges.ts",
+    "current": {
+      "bytes": 28216,
+      "sha256": "ed498acfe1a471012777e177e8d47a35f1092810ac9dc592551098d1e5cdf646",
+      "gitBlobSha1": "bdc21ac1f725c2e21a02a8952d6b9e868d75273c"
+    },
+    "predecessor": {
+      "bytes": 28198,
+      "sha256": "99f0d37631ccaeefe4a47f086301429870cfca050dfaadae0f03e2cfd91ed5f5",
+      "gitBlobSha1": "9a06f8a190355ca5bec9621c73b34bcf106b64a1"
+    },
+    "inverseEdits": [
+      {
+        "start": 4661,
+        "removeBytes": 9,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 4896,
+        "removeBytes": 9,
+        "restoreUtf8": ""
+      }
+    ]
+  },
+  "manager": {
+    "file": "workers-ts/src/migrations/auditManagerRuntimePrivileges.ts",
+    "current": {
+      "bytes": 26360,
+      "sha256": "8d336823ca23c431d635eff4184e4a61fc3417bb384b3d28c1a43a0bd884f9fa",
+      "gitBlobSha1": "39ccd88c562cc16d89b1a643265d0d636831c255"
+    },
+    "predecessor": {
+      "bytes": 26351,
+      "sha256": "26ae53390f566278e4d48fb62bca2ea06a87d3fb0c708b869bc80bf73c207d38",
+      "gitBlobSha1": "30190145ce843bee96bd3b066feeca43fac1ace2"
+    },
+    "inverseEdits": [
+      {
+        "start": 1825,
+        "removeBytes": 9,
+        "restoreUtf8": ""
+      }
+    ]
+  }
+}

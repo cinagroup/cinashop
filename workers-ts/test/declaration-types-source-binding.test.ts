@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { projectMembershipInput } from './helpers/providerHistoricalInputs';
+import { projectMembershipInput, projectProviderReaderWiring } from './helpers/providerHistoricalInputs';
 import { readCheckpointAcceptedAuthorView } from './helpers/migrationMergeSourceBinding';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -32,6 +32,26 @@ describe('declaration type names preserve historical evidence and executable cod
     expect(emit(current)).toBe(emit(previous));
     for (const changed of [previous, current + '\n', 'X' + current.slice(1)]) {
       expect(() => projectMembershipInput(file, changed)).toThrow('complete current source differs');
+    }
+  });
+});
+
+describe('privilege catalog type arguments preserve the historical audit sources', () => {
+  const migrations = 'workers-ts/src/migrations/';
+  it.each([
+    { file: migrations + 'auditManagerRuntimePrivileges.ts', sites: 1, project: projectMembershipInput,
+      sha256: '26ae53390f566278e4d48fb62bca2ea06a87d3fb0c708b869bc80bf73c207d38' },
+    { file: migrations + 'auditCustomerFinancialRuntimePrivileges.ts', sites: 2, project: projectProviderReaderWiring,
+      sha256: '99f0d37631ccaeefe4a47f086301429870cfca050dfaadae0f03e2cfd91ed5f5' },
+  ])('reconstructs the guarded reflection predecessor of $file', ({ file, sites, project, sha256 }) => {
+    const current = readFileSync(resolve(root, file), 'utf8');
+    const before = project(file, current);
+    expect(createHash('sha256').update(before).digest('hex')).toBe(sha256);
+    expect(before.split('Object.values(models)')).toHaveLength(sites + 1);
+    expect(current).toBe(before.replaceAll('Object.values(models)', 'Object.values<unknown>(models)'));
+    expect(emit(current)).toBe(emit(before));
+    for (const invalid of [before, current + '\n', 'X' + current.slice(1)]) {
+      expect(() => project(file, invalid)).toThrow('complete current source differs');
     }
   });
 });

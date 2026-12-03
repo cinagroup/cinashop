@@ -70,7 +70,10 @@ const adminAuthorInputs = [...adminInputs.sources, callbackConfig];
 const balanceRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/order-balance-settlement-predecessor-20261203.json'));
 if (sha(balanceRaw) !== '992242ae494013faceaebb35ace240c7b81dd5c93fd2a6b0491d88359992deaa') throw Error('Order balance settlement historical input proof differs');
 const balance: Row = JSON.parse(decode(balanceRaw));
-const membershipInputs = [balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
+const privilegeRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/privilege-catalog-predecessors-20261203.json'));
+if (sha(privilegeRaw) !== 'f27893a9c7240d538bd64f7519995101a5e5d6b0a71d8259ae7b78aa85430f2b') throw Error('Privilege catalog historical inputs differ');
+const privilege: { manager: Row; financial: Row } = JSON.parse(decode(privilegeRaw));
+const membershipInputs = [privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
   return bytes.length === image.bytes && sha(bytes) === image.sha256
@@ -97,6 +100,7 @@ function reverse(row: Row, source: string): string {
 
 /** Input to the December 1 historical reader proof. */
 export function projectProviderReaderWiring(file: string, source: string): string {
+  if (file === privilege.financial.file) return reverse(privilege.financial, source);
   source = projectMembershipAuditReaderPredecessor(file, source);
   if (file === membershipReader.file) return reverse(membershipReader, source);
   return file === proof.readerWiring.file ? reverse(proof.readerWiring, source) : source;
