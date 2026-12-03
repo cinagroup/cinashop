@@ -33,7 +33,7 @@ describe('registered combination catalogue list on hosted PostgreSQL 16', () => 
       isShow=1, isDel=0, status=1, quota=4) {
       const [row] = await db`INSERT INTO public.store_combination
         (product_id,store_name,sort,start_time,stop_time,is_show,is_del,status,quota,quota_show,stock,price,ot_price,image,people)
-        VALUES (${productId},${label},${sort},${from},${until},${isShow},${isDel},${status},${quota},10,3,5.67,444.44,'/static/combination.png',3)
+        VALUES (${productId},${label},${sort},${from?.toISOString() ?? null},${until?.toISOString() ?? null},${isShow},${isDel},${status},${quota},10,3,5.67,444.44,'/static/combination.png',3)
         RETURNING id`;
       return row.id as number;
     }

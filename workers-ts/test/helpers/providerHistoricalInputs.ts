@@ -104,6 +104,9 @@ const lotteryInvitationRaw = readFileSync(resolve(import.meta.dirname, '../fixtu
 if (sha(lotteryInvitationRaw) !== '872bf0c1aff113426b4c1d49a607bf673c074f61d1a023ea0f13117964d7abb3') throw Error('Lottery invitation historical inputs differ');
 const lotteryInvitation: { schema: string; predecessorCommit: string; membership: Row[]; merge: Row[] } = JSON.parse(decode(lotteryInvitationRaw));
 if (lotteryInvitation.schema !== 'lottery-predecessors/v1' || lotteryInvitation.predecessorCommit !== 'e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a') throw Error('Lottery invitation history origin differs');
+const combinationMergeReaderRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/combination-merge-reader-predecessor-20261203.json'));
+if (sha(combinationMergeReaderRaw) !== 'fac633fb0efb4092af2d42e9dbc012d9e7eb501251fc0cac3674eb6db42aa3bc') throw Error('Combination merge historical reader proof differs');
+const combinationMergeReader: Row = JSON.parse(decode(combinationMergeReaderRaw));
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -153,6 +156,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === combinationMergeReader.file) source = reverse(combinationMergeReader, source);
   const lotteryInvitationRow = lotteryInvitation.membership.find(row => row.file === file);
   if (lotteryInvitationRow) source = reverse(lotteryInvitationRow, source);
   const financeCombinationRow = financeCombination.membership.find(row => row.file === file);

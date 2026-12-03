@@ -1,0 +1,20 @@
+{
+  "file": "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
+  "current": {
+    "bytes": 6175,
+    "sha256": "96b3a9708d5c0e4bd3c19337ccf2b997a2cc23aafc1bc0c200926a7889e84929",
+    "gitBlobSha1": "e1751ac63bca04c16022dc9ff28e581ac652b2bb"
+  },
+  "predecessor": {
+    "bytes": 5799,
+    "sha256": "b67916be8f12299843c0f47ac53e8aca6dd6e96ed82fef836dadac0648972838",
+    "gitBlobSha1": "0931cda529bb02f2629b6e9adf64c306b5fd6d5b"
+  },
+  "inverseEdits": [
+    {
+      "start": 3311,
+      "removeBytes": 511,
+      "restoreUtf8": "  if(!adminAuthor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;\n"
+    }
+  ]
+}

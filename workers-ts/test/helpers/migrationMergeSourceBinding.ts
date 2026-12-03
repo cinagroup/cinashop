@@ -43,7 +43,11 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
   const name=relative(root,path).replace(/\\/g,'/');
   const adminAuthor=accepted&&isAdminAuthorInput(name);
-  if(!adminAuthor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
+  // The combination-list successor touched the DAO that the checkpoint parent had
+  // already accepted unchanged. Its checkpoint reader still needs the exact
+  // successor inverse even when no October merge edit exists for that parent.
+  const combinationDaoCheckpoint=parent==='checkpoint'&&name==='workers-ts/src/dao/activity/ActivityDaos.ts';
+  if(!adminAuthor&&!combinationDaoCheckpoint&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
   const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);
   const input=adminAuthor?projectAdminAuthorInput(name,text):projectMigrationMergeInput(name,text);
   const original=projectMigrationMergeSource(name,input,parent);
