@@ -51,6 +51,9 @@ const unionWitness: { auth: Row; callback: Row } = JSON.parse(decode(unionWitnes
 const subscriptionLotteryRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-subscription-lottery-predecessors-20261203.json'));
 if (sha(subscriptionLotteryRaw) !== '3ae34640f519f817768357762325545db007f4ec339e109a9940d06230b9b824') throw Error('Seckill subscription lottery inputs differ');
 const subscriptionLottery: { auth: Row; callback: Row; lottery: Row } = JSON.parse(decode(subscriptionLotteryRaw));
+const firstFollowRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-first-follow-news-predecessors-20261203.json'));
+if (sha(firstFollowRaw) !== '9f8e5c26f56f761d45e5fa9ecd60f8b585e2d3ca03ad647ff0f7194353d6e701') throw Error('First-follow notification historical inputs differ');
+const firstFollow: { lottery: Row; callback: Row; navigation: Row; appEntry: Row } = JSON.parse(decode(firstFollowRaw));
 const adminRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/admin-product-author-historical-inputs-20261202.json'));
 if (sha(adminRaw) !== 'b492c3b80fab1368ec6f494e095d8ac50e847797ad3cdc2a3b8020234068f37c') throw Error('Admin product author historical input proof differs');
 const adminInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(adminRaw));
@@ -103,6 +106,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === firstFollow.navigation.file) source = reverse(firstFollow.navigation, source);
   if (file === subscriptionLottery.auth.file) source = reverse(subscriptionLottery.auth, source);
   if (file === unionWitness.auth.file) source = reverse(unionWitness.auth, source);
   if (file === firstBinding.auth.file) source = reverse(firstBinding.auth, source);
@@ -112,6 +116,9 @@ export function projectMembershipInput(file: string, source: string): string {
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  if (file === firstFollow.appEntry.file) return reverse(firstFollow.appEntry, source);
+  if (file === firstFollow.callback.file) source = reverse(firstFollow.callback, source);
+  if (file === firstFollow.lottery.file) source = reverse(firstFollow.lottery, source);
   const memberCodeRow = memberCode.sources.find(row => row.file === file);
   if (memberCodeRow) return reverse(memberCodeRow, source);
   if (file === subscriptionLottery.lottery.file) return reverse(subscriptionLottery.lottery, source);
