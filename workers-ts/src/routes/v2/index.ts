@@ -1,6 +1,7 @@
 import { buyerInvoiceView, privateBuyerInvoiceResponse } from '@/controllers/api/v1/BuyerInvoiceController';
 import { Hono } from "hono";
 import { authMiddleware } from "@/middleware/auth";
+import * as CouponCenterController from "@/controllers/api/v1/CouponCenterController";
 import * as LotteryController from "@/controllers/api/v1/LotteryController";
 import * as AgentLevelController from "@/controllers/api/v1/AgentLevelController";
 import * as OrderController from "@/controllers/api/v1/OrderController";
@@ -59,6 +60,9 @@ v2Routes.get("/subscribe", authMiddleware({ force: false }), PublicController.su
 v2Routes.get("/new_coupon", authMiddleware({ force: true }), UserActivityController.couponNewV2);
 v2Routes.get("/get_today_coupon", authMiddleware({ force: false }), UserActivityController.couponTodayV2);
 v2Routes.get("/coupons", authMiddleware({ force: false }), UserActivityController.couponListV2);
+// Explicit UniApp centre view uses the same PHP filters with signed media and a durable readback.
+v2Routes.get("/coupons/center", authMiddleware({ force: false }), CouponCenterController.list);
+v2Routes.get("/coupons/center/:id/receipt", authMiddleware({ force: true }), CouponCenterController.receipt);
 
 // PHP v2 promotion product, gift and authenticated order-collection compatibility contracts.
 v2Routes.get("/promotions/productList/:type", V2PromotionCompatibilityController.productList);

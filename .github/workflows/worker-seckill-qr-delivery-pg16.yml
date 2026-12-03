@@ -75,6 +75,7 @@ jobs:
             -f migrations/0054_product_assurance_and_visit_analytics.sql \
             -f migrations/0056_distribution_relationships.sql \
             -f migrations/0057_user_friend_relationships.sql \
+            -f migrations/0062_coupon_relationship_evidence.sql \
             -f migrations/0063_store_fulfillment_identity.sql \
             -f migrations/0067_attachment_storage.sql \
             -f migrations/0070_lottery_domain.sql \

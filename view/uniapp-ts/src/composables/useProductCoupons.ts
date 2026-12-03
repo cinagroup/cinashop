@@ -1,6 +1,8 @@
 import { computed, onScopeDispose, reactive, watch, type Ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { RequestError } from '@/utils/request';
+import { centerCouponClaimKey, productCouponClaimKey, ordinaryCouponJournalPresent, exclusiveCouponGrant } from './ordinaryCouponClaimGuard';
+export { productCouponClaimKey } from './ordinaryCouponClaimGuard';
 import { createProductCouponRequests, type ProductCoupon, type ProductCouponPage, type ProductCouponRequests } from '@/api/productCoupons';
 
 export interface ClaimJournal { version: 1; uid: number; productId: number; couponId: number; title: string; attempt: string }
@@ -10,9 +12,7 @@ export interface ProductCouponClaimHooks {
 }
 export type ProductCouponClaimOutcome = { kind: 'not-sent' | 'rejected' | 'uncertain' | 'stale' }
   | { kind: 'received'; row: ClaimJournal; ownedId: number | null };
-const writers = new Set<number>();
 let serial = 0;
-export const productCouponClaimKey = (uid: number) => `cinashop-product-coupon-claim-v1-${uid}`;
 const validId = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
 function journal(uid: number): ClaimJournal | null {
   const raw = uni.getStorageSync(productCouponClaimKey(uid));
@@ -31,19 +31,6 @@ export const readProductCouponClaimJournal = journal;
 function save(row: ClaimJournal) {
   const raw = JSON.stringify(row); uni.setStorageSync(productCouponClaimKey(row.uid), raw);
   if (uni.getStorageSync(productCouponClaimKey(row.uid)) !== raw) throw Error('领券恢复记录未能保存，本次没有提交领取');
-}
-async function exclusive(uid: number, action: () => Promise<void>) {
-  // #ifdef H5
-  if (typeof window !== 'undefined') {
-    if (!window.navigator?.locks?.request) throw Error('当前浏览器暂不能领取，请到我的优惠券查看原领取结果');
-    await window.navigator.locks.request(`cinashop-product-coupons-${uid}`, { mode: 'exclusive', ifAvailable: true }, async lock => {
-      if (!lock) throw Error('另一页面正在领取，请稍后核对原领取结果');
-      await action();
-    }); return;
-  }
-  // #endif
-  if (writers.has(uid)) throw Error('另一页面正在领取，请稍后核对原领取结果');
-  writers.add(uid); try { await action(); } finally { writers.delete(uid); }
 }
 const message = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback;
 
@@ -74,7 +61,9 @@ export function useProductCoupons(productId: Ref<number>, active: Ref<boolean>) 
   function restore() {
     state.pending = null; state.journalBlocked = false;
     if (!loggedIn.value) return;
-    try { state.pending = journal(auth.uid); } catch (error) { state.journalBlocked = true; state.actionError = message(error, '原领券恢复资料暂不可读取'); }
+    try { state.pending = journal(auth.uid);
+      if (ordinaryCouponJournalPresent(centerCouponClaimKey(auth.uid))) { state.journalBlocked = true; state.actionError = '领券中心有未核对的原领取，请先返回领券中心查看领取结果'; }
+    } catch (error) { state.journalBlocked = true; state.actionError = message(error, '原领券恢复资料暂不可读取'); }
   }
   async function load(more = false) {
     if (!current() || state.loading || state.loadingMore || state.writingId || state.checking || more && (!state.page || state.invalidPagination || state.items.length >= state.page.total)) return;
@@ -93,7 +82,7 @@ export function useProductCoupons(productId: Ref<number>, active: Ref<boolean>) 
   function received(item: ProductCoupon) { return item.receivedCount > 0 || state.confirmed.includes(item.id); }
   function canClaim(item: ProductCoupon) {
     if (!current() || !loggedIn.value || state.loading || state.loadingMore || state.writingId || state.checking || state.error || state.pending || state.journalBlocked || !item.claimable || received(item)) return false;
-    try { return journal(auth.uid) === null; } catch { return false; }
+    try { return journal(auth.uid) === null && !ordinaryCouponJournalPresent(centerCouponClaimKey(auth.uid)); } catch { return false; }
   }
   function sameJournal(row: ClaimJournal) {
     const live = journal(row.uid); return !!live && live.attempt === row.attempt && live.couponId === row.couponId && live.productId === row.productId;
@@ -118,9 +107,9 @@ export function useProductCoupons(productId: Ref<number>, active: Ref<boolean>) 
     const r = scope(), uid = r.owner.uid, id = productId.value; state.writingId = couponId; state.actionError = ''; state.notice = '';
     state.confirmedIssue = 0; state.confirmedOwnedId = 0;
     try {
-      await exclusive(uid, async () => {
+      await exclusiveCouponGrant(uid, async () => {
         if (!r.active()) return;
-        if (journal(uid)) throw Error('请先核对原领取结果');
+        if (journal(uid) || ordinaryCouponJournalPresent(centerCouponClaimKey(uid))) throw Error('请先核对原领取结果');
         const row: ClaimJournal = { version: 1, uid, productId: id, couponId, title: purchase?.title ?? item!.title, attempt: `${Date.now()}:${++serial}` };
         save(row); state.pending = row;
         // A purchase sidecar must record this exact claim attempt before the
