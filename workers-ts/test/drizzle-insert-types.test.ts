@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { sql } from 'drizzle-orm';
-import type { Column } from 'drizzle-orm/column';
+import type { AnyColumn, Column } from 'drizzle-orm/column';
 import type { OptionalKeyOnly, RequiredKeyOnly } from 'drizzle-orm/operations';
 import { integer, pgTable, text } from 'drizzle-orm/pg-core';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -20,10 +20,19 @@ const records = pgTable('insert_contract', {
 });
 const db = drizzle.mock();
 
+type UpstreamRequired<K extends string, C extends Column> =
+  C extends AnyColumn<{ notNull: true; hasDefault: false }> ? K : never;
+
+export function checkRequired<K extends string, C extends Column>(
+  original: UpstreamRequired<K, C>, current: RequiredKeyOnly<K, C>,
+): [RequiredKeyOnly<K, C>, UpstreamRequired<K, C>] {
+  return [original, current];
+}
+
 // The unfactored 0.45.2 conditional, including its distribution over column
 // unions and the explicit override for GENERATED ALWAYS identity columns.
 type UpstreamOptional<K extends string, C extends Column, O extends boolean | undefined> =
-  K extends RequiredKeyOnly<K, C> ? never
+  K extends UpstreamRequired<K, C> ? never
     : C extends { _: { generated: undefined } }
       ? C extends { _: { identity: undefined } } ? K
         : C['_']['identity'] extends 'always' ? O extends true ? K : never : K
@@ -40,6 +49,9 @@ export type InsertContracts = [
   Assert<Equal<typeof records.$inferInsert, {
     sequence?: number | undefined; label: string; units?: number | undefined; note?: string | null | undefined;
   }>>,
+  Assert<Equal<RequiredKeyOnly<'label', typeof records.label>, 'label'>>,
+  Assert<Equal<RequiredKeyOnly<'key', typeof records.units | typeof records.note>, never>>,
+  Assert<Equal<RequiredKeyOnly<'key', typeof records.label | typeof records.units>, 'key'>>,
   Assert<Equal<OptionalKeyOnly<'id', typeof records.id, true>, 'id'>>,
   Assert<Equal<OptionalKeyOnly<'a' | 'b', typeof records.label | typeof records.units>, never>>,
   Assert<Equal<OptionalKeyOnly<'computed', typeof records.computed, true>, never>>,
@@ -69,12 +81,15 @@ describe('Drizzle INSERT declaration patch', () => {
     const installed = dirname(require.resolve('drizzle-orm'));
     const directory = mkdtempSync(join(tmpdir(), 'drizzle-insert-types-'));
     const filenames = ['operations.d.ts', 'operations.d.cts'];
+    const namedFlags = /type RequiredColumnFlags = (\{[^}]+\});\n(export type RequiredKeyOnly<[^\n]+?AnyColumn<)RequiredColumnFlags>/;
     try {
       writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: 'drizzle-orm', version: '0.45.2' }));
       for (const name of filenames) {
         const current = readFileSync(join(installed, name), 'utf8');
-        const original = current.replace(/OptionalWhenWritable<TKey, T, OverrideT>;\ntype OptionalWhenWritable<[^\n]+> = /, '');
-        expect(original).not.toBe(current);
+        const previous = current.replace(namedFlags, '$2$1>');
+        expect(previous).not.toBe(current);
+        const original = previous.replace(/OptionalWhenWritable<TKey, T, OverrideT>;\ntype OptionalWhenWritable<[^\n]+> = /, '');
+        expect(original).not.toBe(previous);
         writeFileSync(join(directory, name), original);
       }
       const [esm, cjs] = filenames.map(name => join(directory, name));
@@ -85,6 +100,10 @@ describe('Drizzle INSERT declaration patch', () => {
       writeFileSync(cjs, originalCjs);
       expect(patchDirectory(directory)).toBe(2);
       expect(patchDirectory(directory)).toBe(0);
+      // An installation carrying only the prior optional-key optimization upgrades too.
+      const previousEsm = readFileSync(esm, 'utf8').replace(namedFlags, '$2$1>');
+      writeFileSync(esm, previousEsm);
+      expect(patchDirectory(directory)).toBe(1);
       for (const name of filenames) {
         expect(readFileSync(join(directory, name))).toEqual(readFileSync(join(installed, name)));
       }
