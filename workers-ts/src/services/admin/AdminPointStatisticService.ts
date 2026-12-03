@@ -1,5 +1,5 @@
 /** Read-only projections for the old Admin integral statistics screen. */
-import { and, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import type { Container } from "@/lib/di";
 import { user, userBill } from "@/models/schema";
 import {
@@ -174,14 +174,18 @@ export class AdminPointStatisticService {
   }
 
   private async amounts(range: AdminStatisticRange, types: readonly string[], gainsOnly: boolean) {
+    // The earlier Worker stored its own event key in both columns.
+    const oldType = gainsOnly ? "lottery_give_integral" : "lottery_use_integral";
+    const lotteryType = gainsOnly ? "lottery_add" : "lottery_use";
+    const oldLottery = and(eq(userBill.type, oldType), eq(userBill.eventKey, oldType), eq(userBill.pm, gainsOnly ? 1 : 0));
     return this.container.db.select({
-      type: userBill.type,
+      type: sql<string>`CASE WHEN ${userBill.type} = ${oldType} THEN ${lotteryType}::text ELSE ${userBill.type} END`,
       amount: sql<string>`COALESCE(SUM(${userBill.number}), 0)::text`,
     }).from(userBill).where(and(
       this.window(range),
-      inArray(userBill.type, [...new Set(types)]),
+      or(inArray(userBill.type, [...new Set(types)]), oldLottery),
       gainsOnly ? eq(userBill.pm, 1) : undefined,
-    )).groupBy(userBill.type);
+    )).groupBy(sql`1`);
   }
 
   async channel(range: AdminStatisticRange): Promise<StatisticDistribution> {

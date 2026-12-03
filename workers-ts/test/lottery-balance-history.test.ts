@@ -2,7 +2,7 @@ import { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import type { Container } from "@/lib/di";
-import { luckLottery, luckLotteryRecord, luckPrize, user, userMoney } from "@/models/schema";
+import { luckLottery, luckLotteryRecord, luckPrize, user, userBill, userMoney } from "@/models/schema";
 import { LotteryService } from "@/services/activity/LotteryService";
 import { legacyMoneyProjection } from "@/services/user/V2UserCompatibilityService";
 
@@ -22,22 +22,25 @@ const lottery = {
 
 type MoneyRow = typeof userMoney.$inferSelect;
 type Failure = "lottery_use" | "lottery_add" | "receipt";
-function scenario(options: { historical?: boolean; failure?: Failure; balance?: string } = {}) {
+function scenario(options: { historical?: boolean; failure?: Failure; balance?: string; points?: boolean } = {}) {
   let state = {
     balance: options.balance ?? "8.01",
     history: [] as MoneyRow[],
+    integral: 10,
+    pointHistory: [] as (typeof userBill.$inferInsert)[],
     recordExists: !!options.historical,
     received: 0,
   };
   const db = {
     async transaction<T>(action: (tx: unknown) => Promise<T>) {
       const staged = structuredClone(state);
-      function read(table: unknown, where: SQL) {
+      function read(table: unknown, where: SQL, counts: boolean) {
         const params = dialect.sqlToQuery(where).params;
-        if (table === user) return params[0] === uid ? [{ uid, nowMoney: staged.balance }] : [];
-        if (table === luckLottery) return [lottery];
-        if (table === luckPrize) return [prize];
+        if (table === user) return params[0] === uid ? [{ uid, nowMoney: staged.balance, integral: staged.integral }] : [];
+        if (table === luckLottery) return [{ ...lottery, factor: options.points ? 1 : 2, lotteryNum: 1, totalLotteryNum: 1 }];
+        if (table === luckPrize) return [options.points ? { ...prize, type: 2, num: "7.00" } : prize];
         if (table === luckLotteryRecord) {
+          if (counts) return [{ total: 0, today: 0 }];
           expect(params).toEqual([recordId, expect.any(Number)]);
           return staged.recordExists && params[1] === uid ? [{
             id: recordId, uid, prizeId, isReceive: staged.received,
@@ -47,11 +50,11 @@ function scenario(options: { historical?: boolean; failure?: Failure; balance?: 
         throw new Error("Unexpected read");
       }
       const tx = {
-        select: () => ({
+        select: (columns?: {today?: unknown}) => ({
           from: (table: unknown) => ({ where: (where: SQL) => {
-            const rows = read(table, where);
+            const rows = read(table, where, !!columns?.today);
             const lockable = Object.assign(Promise.resolve(rows), { for: () => rows });
-            return { limit: () => lockable, orderBy: () => lockable };
+            return Object.assign(Promise.resolve(rows), { limit: () => lockable, orderBy: () => lockable });
           } }),
         }),
         insert: (table: unknown) => ({ values: (entry: MoneyRow) => ({
@@ -60,6 +63,10 @@ function scenario(options: { historical?: boolean; failure?: Failure; balance?: 
               staged.recordExists = true;
               return [{ id: recordId }];
             }
+            if (table === userBill) {
+              staged.pointHistory.push(entry);
+              return [{ id: staged.pointHistory.length }];
+            }
             expect(table).toBe(userMoney);
             if (entry.type === options.failure) return [];
             const id = staged.history.length + 1;
@@ -67,7 +74,7 @@ function scenario(options: { historical?: boolean; failure?: Failure; balance?: 
             return [{ id }];
           },
         }) }),
-        update: (table: unknown) => ({ set: (patch: { nowMoney?: string | SQL; isReceive?: number }) => ({
+        update: (table: unknown) => ({ set: (patch: { nowMoney?: string | SQL; integral?: number | SQL; isReceive?: number }) => ({
           where: (where: SQL) => ({ returning: () => {
             if (table === luckLotteryRecord) {
               expect(dialect.sqlToQuery(where).params).toEqual([recordId, uid, 0]);
@@ -77,6 +84,11 @@ function scenario(options: { historical?: boolean; failure?: Failure; balance?: 
             }
             expect(table).toBe(user);
             expect(dialect.sqlToQuery(where).params).toEqual([uid]);
+            if (patch.integral !== undefined) {
+              staged.integral = typeof patch.integral === "number" ? patch.integral
+                : staged.integral + Number(dialect.sqlToQuery(patch.integral).params[0]);
+              return [{ balance: staged.integral }];
+            }
             if (patch.nowMoney instanceof SQL) {
               const [credit] = dialect.sqlToQuery(patch.nowMoney).params;
               staged.balance = (Number(staged.balance) + Number(credit)).toFixed(2);
@@ -95,7 +107,18 @@ function scenario(options: { historical?: boolean; failure?: Failure; balance?: 
   return { service: new LotteryService({ db } as unknown as Container), state: () => state };
 }
 
-describe("member lottery balance history", () => {
+describe("member lottery ledger history", () => {
+  it("journals the points fee and award under the report types with their distinct Worker event keys", async () => {
+    const { service, state } = scenario({ points: true });
+    await expect(service.draw(uid, { id: lotteryId })).resolves.toMatchObject({ lottery_record_id: recordId, is_receive: 1 });
+    expect(state().integral).toBe(14);
+    expect(state().pointHistory).toMatchObject([
+      { uid, linkId: String(lotteryId), category: "integral", pm: 0, type: "lottery_use", eventKey: "lottery_use_integral", number: "3", balance: "7" },
+      { uid, linkId: String(prizeId), category: "integral", pm: 1, type: "lottery_add", eventKey: "lottery_give_integral", number: "7", balance: "14" },
+    ]);
+    expect(state().history).toHaveLength(0);
+  });
+
   it("writes the activity debit and prize credit with each resulting balance in the member ledger", async () => {
     const { service, state } = scenario();
     await expect(service.draw(uid, { id: lotteryId })).resolves.toMatchObject({ lottery_record_id: recordId, is_receive: 1 });

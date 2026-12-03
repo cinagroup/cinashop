@@ -410,6 +410,11 @@ async function writeLotteryMoney(tx: DbClient, entry: typeof userMoney.$inferIns
   if (!journal) throw new Error("抽奖余额流水保存失败");
 }
 
+async function writeLotteryPoints(tx: DbClient, entry: typeof userBill.$inferInsert): Promise<void> {
+  const [journal] = await tx.insert(userBill).values(entry).returning({ id: userBill.id });
+  if (!journal) throw new Error("抽奖积分流水保存失败");
+}
+
 async function consumeFactor(
   tx: DbClient,
   account: UserRow,
@@ -421,20 +426,13 @@ async function consumeFactor(
     const cost = Math.max(1, lottery.factorNum);
     if (account.integral < cost) throw new ValidateException("积分不足，没有更多抽奖次数");
     const balance = account.integral - cost;
-    await tx.update(userTable).set({ integral: balance }).where(eq(userTable.uid, account.uid));
-    await tx.insert(userBill).values({
-      uid: account.uid,
-      linkId,
-      pm: 0,
-      title: "抽奖使用积分",
-      category: "integral",
-      type: "lottery_use_integral",
-      eventKey: "lottery_use_integral",
-      number: String(cost),
-      balance: String(balance),
-      mark: `参与抽奖活动 ${lottery.name}`,
-      status: 1,
-      addTime: now,
+    const [updated] = await tx.update(userTable).set({ integral: balance })
+      .where(eq(userTable.uid, account.uid)).returning({ balance: userTable.integral });
+    if (!updated) throw new NotFoundException("用户不存在");
+    await writeLotteryPoints(tx, {
+      uid: account.uid, linkId, pm: 0, title: "参与抽奖使用积分", category: "integral",
+      type: "lottery_use", eventKey: "lottery_use_integral", number: String(cost),
+      balance: String(updated.balance), mark: `参与抽奖使用${cost}积分`, status: 1, addTime: now,
     });
     return;
   }
@@ -583,10 +581,10 @@ async function applyAward(
       .where(eq(userTable.uid, account.uid))
       .returning({ balance: userTable.integral });
     if (!updated[0]) throw new NotFoundException("用户不存在");
-    await tx.insert(userBill).values({
-      uid: account.uid, linkId, pm: 1, title: "抽奖获得积分", category: "integral",
-      type: "lottery_give_integral", eventKey: "lottery_give_integral", number: String(points),
-      balance: String(updated[0].balance), mark: "抽奖奖品自动到账", status: 1, addTime: now,
+    await writeLotteryPoints(tx, {
+      uid: account.uid, linkId: String(prize.id), pm: 1, title: "抽奖中奖赠送积分", category: "integral",
+      type: "lottery_add", eventKey: "lottery_give_integral", number: String(points),
+      balance: String(updated[0].balance), mark: `抽奖中奖赠送${points}积分`, status: 1, addTime: now,
     });
     return;
   }
