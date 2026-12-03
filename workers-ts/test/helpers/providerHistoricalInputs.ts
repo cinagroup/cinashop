@@ -73,7 +73,10 @@ const balance: Row = JSON.parse(decode(balanceRaw));
 const privilegeRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/privilege-catalog-predecessors-20261203.json'));
 if (sha(privilegeRaw) !== 'f27893a9c7240d538bd64f7519995101a5e5d6b0a71d8259ae7b78aa85430f2b') throw Error('Privilege catalog historical inputs differ');
 const privilege: { manager: Row; financial: Row } = JSON.parse(decode(privilegeRaw));
-const membershipInputs = [privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
+const tableAccessRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/table-access-predecessor-20261203.json'));
+if (sha(tableAccessRaw) !== '2c723d890978f4425292e8ba72da4b491d2abd5188e72707566931fe40baf0b3') throw Error('Table access inventory historical input differs');
+const tableAccess: Row = JSON.parse(decode(tableAccessRaw));
+const membershipInputs = [tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
   return bytes.length === image.bytes && sha(bytes) === image.sha256

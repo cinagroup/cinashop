@@ -55,3 +55,15 @@ describe('privilege catalog type arguments preserve the historical audit sources
     }
   });
 });
+
+it('preserves the guarded table inventory source read by historical author audits', () => {
+  const file = 'workers-ts/scripts/audit-runtime-table-access.ts';
+  const current = readFileSync(resolve(root, file), 'utf8');
+  const before = readCheckpointAcceptedAuthorView(resolve(root, file), 'utf8');
+  expect(createHash('sha256').update(before).digest('hex')).toBe('05f5108ed277490d222ce0e61387f864f6f61236cb46a221cb9f1e7ff89a350f');
+  expect(current).toBe(before.replace('Object.entries(schema)', 'Object.entries<unknown>(schema)'));
+  expect(emit(current)).toBe(emit(before));
+  for (const invalid of [before, current + '\n', 'X' + current.slice(1)]) {
+    expect(() => projectMembershipInput(file, invalid)).toThrow('complete current source differs');
+  }
+});
