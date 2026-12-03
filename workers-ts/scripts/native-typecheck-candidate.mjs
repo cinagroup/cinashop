@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { verifyCheckerWork } from './original-checker-work.mjs';
 import { captureResolutionProcess, readResolutionLines } from './native-resolution-process.mjs';
 import { parseResolutionTraceLines, compareResolutionTraces } from './native-resolution-compare.mjs';
 import { snapshotOriginalOptions, verifyOriginalSourceRedirects, originalCacheWitnessReader } from './native-original-resolution-capture.mjs';
@@ -280,8 +281,11 @@ export function verifyOriginalPilotReport(bytes, summary, baseline, expectedOutp
     const selected = [];
     for (let index = expectedIndex; index < early.files.length; index += 16) selected.push(index);
     if (!isDeepStrictEqual(part.selected, selected)) reject('partition selection differs');
+    if (Object.hasOwn(part, 'checkerWork')) verifyCheckerWork(part.checkerWork, selected);
     selectedCount = selected.length; selectedDiagnostics = part.diagnostics.length;
   } else if (part !== null || !early.diagnostics.length) reject('short-circuited partition differs');
+  if (Object.hasOwn(summary, 'checkerWorkSchema') !== Boolean(part && Object.hasOwn(part, 'checkerWork'))
+      || summary.checkerWorkSchema !== part?.checkerWork?.schema) reject('checker work summary differs');
   const counts = { sourceCount: baseline.files.length, rootCount: baseline.roots.length, index: expectedIndex, total: 16,
     earlyDiagnostics: early.diagnostics.length, semanticRequired: early.semanticRequired, selectedCount, selectedDiagnostics };
   if (Object.entries(counts).some(([key, value]) => summary[key] !== value)) reject('summary differs');

@@ -39,7 +39,7 @@ export function observeOriginalPartition({ ts, configPath, limits, compilerIdent
   let early, partition = null;
   const input = captureOriginalResolution({ ts, configPath, limits, compilerIdentity, observeProgram(program) {
     early = captureEarlyDiagnostics(ts, program);
-    if (early.semanticRequired) partition = captureDiagnosticPartition(ts, program, { phase: 'semantic', index, total });
+    if (early.semanticRequired) partition = captureDiagnosticPartition(ts, program, { phase: 'semantic', index, total, observeCheckerWork: true });
   } });
   verifyEarlyInventory(early, input);
   return { schema: 'original-typecheck-pilot/v1', input, selection: { index, total }, early, partition,
@@ -104,6 +104,7 @@ function main() {
     ? { schema: 'original-typecheck-finalization-summary/v1', emitSkipped: report.emission.emitSkipped,
       emissionDiagnostics: report.emission.diagnostics.length }
     : { schema: 'original-typecheck-pilot-summary/v1', index: report.selection.index, total: report.selection.total,
+      ...(report.partition ? { checkerWorkSchema: report.partition.checkerWork.schema } : {}),
       selectedCount: report.partition?.selected.length ?? 0, selectedDiagnostics: report.partition?.diagnostics.length ?? 0 };
   process.stdout.write(JSON.stringify({ ...phaseSummary, output,
     bytes: bytes.length, sha256: sha(bytes), sourceCount: report.input.files.length, rootCount: report.input.roots.length,

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { rankCheckerWork, verifyCheckerWork } from './original-checker-work.mjs';
 import { observeOriginalPartition, observeOriginalFinalization, parseOriginalPilotArguments } from './original-typecheck-pilot.mjs';
 import { captureOriginalResolution } from './native-original-resolution-capture.mjs';
 import { verifyOriginalPilotReport, captureOriginalPilot } from './native-typecheck-candidate.mjs';
@@ -33,6 +34,7 @@ function encode(report, output) {
   return { bytes, summary: { schema: 'original-typecheck-pilot-summary/v1', output, bytes: bytes.length, sha256: hash(bytes),
     sourceCount: report.input.files.length, rootCount: report.input.roots.length, index: report.selection.index, total: report.selection.total,
     earlyDiagnostics: report.early.diagnostics.length, semanticRequired: report.early.semanticRequired,
+    ...(report.partition?.checkerWork ? { checkerWorkSchema: report.partition.checkerWork.schema } : {}),
     selectedCount: report.partition?.selected.length ?? 0, selectedDiagnostics: report.partition?.diagnostics.length ?? 0,
     fullConfigurationCheckComplete: false, equivalenceAccepted: false } };
 }
@@ -56,10 +58,23 @@ test('pilot uses the complete tiny original Program and never reports a complete
     v => { v.input.files[0].sha256 = '0'.repeat(64); },
     v => { v.early.files[0] = { fileName: '/foreign/file.ts' }; },
     v => { v.partition.selected = []; },
+    v => { v.partition.checkerWork.rows.pop(); },
+    v => { v.partition.checkerWork.rows[0].sourceIndex++; },
+    v => { v.partition.checkerWork.rows[0].before.type = 0; },
+    v => { v.partition.checkerWork.rows[0].after.rssBytes = -1; },
+    v => { v.partition.checkerWork.rows[0].after.types = v.partition.checkerWork.rows[0].before.types - 1; },
+    v => { v.partition.checkerWork.rows[1].before.types++; },
+    v => { v.partition.checkerWork.topPositiveDelta.types = [-1]; },
   ]) {
     const changed = structuredClone(report); change(changed); const framed = encode(changed, input.summary.output);
     assert.throws(() => verifyOriginalPilotReport(framed.bytes, framed.summary, baseline, framed.summary.output), /original pilot/);
   }
+  const legacy = structuredClone(report);
+  delete legacy.partition.checkerWork;
+  const framed = encode(legacy, input.summary.output);
+  assert.deepEqual(verifyOriginalPilotReport(framed.bytes, framed.summary, baseline, framed.summary.output), admitted);
+  assert.throws(() => verifyOriginalPilotReport(framed.bytes, { ...framed.summary, checkerWorkSchema: 'ts5-checker-work/v1' },
+    baseline, framed.summary.output), /checker work summary differs/);
   input.summary.selectedCount++;
   assert.throws(() => verifyOriginalPilotReport(input.bytes, input.summary, baseline, input.summary.output), /summary differs/);
 });
@@ -101,6 +116,49 @@ function instrumentCompiler(transform, parse = value => value) {
       return program;
     } };
 }
+
+test('checker samples match pinned Program counter reads immediately around every selected file', t => {
+  const f = fixture(t);
+  writeFileSync(join(f.root, 'main.ts'),
+    'type Wrap<T> = { x: T }; export const obj: Wrap<string> = { x: 42 };\n');
+  const calls = [];
+  const compiler = instrumentCompiler(program => {
+    const diagnostic = program.getSemanticDiagnostics;
+    const counts = () => [program.getInstantiationCount(), program.getTypeCount(), program.getSymbolCount()];
+    program.getSemanticDiagnostics = file => {
+      assert.ok(file);
+      const before = counts();
+      const result = diagnostic(file);
+      calls.push({ fileName: file.fileName, before, after: counts() });
+      return result;
+    };
+  });
+  const report = observeOriginalPartition({ ...f, ts: compiler, index: 0, total: 1 });
+  const { files, selected, checkerWork } = report.partition;
+  verifyCheckerWork(checkerWork, selected);
+  assert.equal(calls.length, selected.length);
+  const actualCounts = sample => [sample.instantiations, sample.types, sample.symbols];
+  for (const [position, row] of checkerWork.rows.entries()) {
+    assert.equal(calls[position].fileName, files[row.sourceIndex].fileName);
+    assert.deepEqual(actualCounts(row.before), calls[position].before);
+    assert.deepEqual(actualCounts(row.after), calls[position].after);
+    assert.ok(row.before.heapUsedBytes > 0 && row.after.rssBytes > 0);
+  }
+  const mainIndex = files.findIndex(file => file.fileName === join(f.root, 'main.ts'));
+  assert.ok(checkerWork.topPositiveDelta.instantiations.includes(mainIndex));
+  assert.ok(report.partition.diagnostics.some(diagnostic => diagnostic.code === 2322));
+});
+
+test('checker rankings retain ten positive deltas per metric with stable Program-order ties', () => {
+  const rows = Array.from({ length: 12 }, (_, i) => ({
+    sourceIndex: i, before: { types: i, symbols: 0, instantiations: 0, heapUsedBytes: 20, rssBytes: 20 },
+    after: { types: i + 1, symbols: 0, instantiations: 0, heapUsedBytes: 19, rssBytes: 20 + i },
+  }));
+  const topPositiveDelta = rankCheckerWork(rows);
+  assert.deepEqual(topPositiveDelta, { instantiations: [], types: [0,1,2,3,4,5,6,7,8,9], symbols: [],
+    heapUsedBytes: [], rssBytes: [11,10,9,8,7,6,5,4,3,2] });
+  verifyCheckerWork({ schema: 'ts5-checker-work/v1', rows, topPositiveDelta }, rows.map(row => row.sourceIndex));
+});
 
 test('finalization observes real pinned noEmit boundary without semantic or declaration collection on a tiny complete Program', t => {
   const f = fixture(t);

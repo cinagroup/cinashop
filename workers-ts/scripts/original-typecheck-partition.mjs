@@ -1,6 +1,7 @@
 /** Diagnostic experiment for a full, already-created TS 5.9.3 Program.
  * Partial results never establish a successful CLI check or replace the gate. */
 import { isDeepStrictEqual } from 'node:util';
+import { rankCheckerWork, sampleCheckerWork } from './original-checker-work.mjs';
 
 function check(ts, program) {
   if (ts.version !== '5.9.3') throw new Error('pinned TypeScript 5.9.3 required');
@@ -49,16 +50,21 @@ export function captureEarlyDiagnostics(ts, program) {
     declarationEnabled: Boolean(program.getCompilerOptions().declaration) };
 }
 /** Fixed source inventory index modulo total; no file is excluded, including lib and aliases. */
-export function captureDiagnosticPartition(ts, program, { phase, index, total }) {
+export function captureDiagnosticPartition(ts, program, { phase, index, total, observeCheckerWork = false }) {
   check(ts, program);
   if (phase !== 'semantic' || !Number.isSafeInteger(total) || total < 1
       || !Number.isSafeInteger(index) || index < 0 || index >= total) throw new Error('invalid partition');
   const sources = program.getSourceFiles(), files = inventory(program), selected = [], diagnostics = [];
+  const rows = [];
   for (let i = index; i < sources.length; i += total) {
     selected.push(i);
-    diagnostics.push(...program.getSemanticDiagnostics(sources[i]));
+    const before = observeCheckerWork && sampleCheckerWork(program);
+    const fileDiagnostics = program.getSemanticDiagnostics(sources[i]);
+    if (observeCheckerWork) rows.push({ sourceIndex: i, before, after: sampleCheckerWork(program) });
+    diagnostics.push(...fileDiagnostics);
   }
   return { schema: 'ts5-diagnostic-partition/v1', phase, index, total, files, selected,
+    ...(observeCheckerWork ? { checkerWork: { schema: 'ts5-checker-work/v1', rows, topPositiveDelta: rankCheckerWork(rows) } } : {}),
     diagnostics: normalize(ts, diagnostics), complete: true };
 }
 function collect(ts, phase, parts, files) {
