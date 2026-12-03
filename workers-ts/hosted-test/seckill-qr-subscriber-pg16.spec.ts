@@ -1,6 +1,10 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Env, WechatCallbackOutboxMessage } from '../src/env';
+import { Hono } from 'hono';
+import { v2Routes } from '../src/routes/v2';
+import { errorHandler } from '../src/middleware/error';
+import { createToken, md5 } from '../src/utils/jwt';
+import type { AppVariables, Env, WechatCallbackOutboxMessage } from '../src/env';
 import type { Container, DbClient } from '../src/lib/di';
 import { decryptWechatCallback, encryptWechatReply, wechatEncryptedXmlValue, wechatXmlText } from '../src/services/wechat/WechatCallbackCrypto';
 import { LotteryService } from '../src/services/activity/LotteryService';
@@ -483,4 +487,47 @@ describe.sequential('independent first-follow news receipts on PostgreSQL 16', (
       await db`ALTER TABLE public.qr_fixture_before_0208 RENAME TO seckill_qr_first_follow_notice_v1`;
     }
   });
+});
+
+it('checks the current official follow before an authenticated invitation draw can consume a chance', async () => {
+  const f = await storefront(), scanner = await newReferrer(), other = await newReferrer(), time = now() - 5;
+  await db`INSERT INTO public.wechat_user(uid,openid,user_type,subscribe) VALUES (${scanner},${f.openid},'wechat',1)`;
+  const id = await activeReferralLottery(2, 1, 8);
+  await db`INSERT INTO public.luck_prize(lottery_id,name,type,chance,total) VALUES (${id},'谢谢参与',1,1,-1)`;
+  await db`UPDATE public."user" SET spread_lottery=3 WHERE uid IN (${scanner},${other})`;
+  const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+  app.use('*', async (c, next) => { c.set('container', container); await next(); });
+  app.onError(errorHandler);
+  app.route('/api/v2', v2Routes);
+  const key = randomUUID();
+  async function draw(uid: number, form = 'wechat', type = 5) {
+    const [member] = await db`SELECT pwd FROM public."user" WHERE uid=${uid}`;
+    const { token } = await createToken(uid, 'api', md5(member.pwd), key);
+    return app.request('/api/v2/lottery', { method: 'POST',
+      headers: { Authorization: token, 'Form-type': form },
+      body: JSON.stringify({ id, type, uid: scanner, subscribe: 1 }),
+    }, { APP_KEY: key } as Env);
+  }
+  async function expectBlocked(uid: number, remaining: number, count: number) {
+    const response = await draw(uid);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ status:503, data:null });
+    expect(await chances(uid)).toBe(remaining);
+    expect(await db`SELECT id FROM public.luck_lottery_record WHERE uid=${uid}`).toHaveLength(count);
+  }
+  await expectBlocked(scanner,3,0); // imported flag lacks an account-bound event
+  expect(await f.service.processMessage(await f.subscribe(0,time))).toBe('completed');
+  await expectBlocked(other,3,0);
+  expect(await (await draw(scanner)).json()).toMatchObject({status:200,data:{lottery_record_id:expect.any(Number)}});
+  expect(await chances(scanner)).toBe(2);
+  const [account] = await db`SELECT value FROM public.system_config WHERE menu_name='wechat_appid'`;
+  await db`UPDATE public.system_config SET value='"wxrotated"' WHERE menu_name='wechat_appid'`;
+  await expectBlocked(scanner,2,1);
+  await db`UPDATE public.system_config SET value=${account.value} WHERE menu_name='wechat_appid'`;
+  const ended = await f.unsubscribe(time + 1);
+  await expectBlocked(scanner,2,1); // signed unsubscribe received, projection still pending
+  expect(await f.service.processMessage(ended)).toBe('completed');
+  await expectBlocked(scanner,2,1);
+  expect(await (await draw(scanner,'h5')).json()).toMatchObject({status:200});
+  expect(await chances(scanner)).toBe(1);
 });

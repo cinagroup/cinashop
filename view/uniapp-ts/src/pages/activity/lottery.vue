@@ -44,6 +44,14 @@
       </view>
     </template>
 
+    <view v-if="followUrl" class="result-mask" @tap.self="followUrl = ''">
+      <view class="result-card">
+        <text class="result-title">请先关注公众号</text>
+        <image :src="followUrl" mode="aspectFit" show-menu-by-longpress class="follow-image" />
+        <text class="result-prompt">长按识别二维码，关注后可重新抽奖</text>
+        <view class="primary-btn" @tap="followUrl = ''">关闭</view>
+      </view>
+    </view>
     <view v-if="result" class="result-mask" @tap.self="closeResult">
       <view class="result-card">
         <text class="result-icon">{{ result.type === 1 ? "✨" : "🎉" }}</text>
@@ -68,8 +76,9 @@
 
 <script setup lang="ts">
 import ThemePage from '@/components/ThemePage.vue';
-import { computed, reactive, ref } from "vue";
-import { onLoad, onShow, onPullDownRefresh } from "@dcloudio/uni-app";
+import { computed, reactive, ref, watch } from "vue";
+import { onLoad, onShow, onHide, onUnload, onPullDownRefresh } from "@dcloudio/uni-app";
+import { productShareCode } from "@/utils/productDetailDesign";
 import { useAuthStore } from "@/stores/auth";
 import { apiLotteryDraw, apiLotteryInfo, apiLotteryReceive, type LotteryInfo, type LotteryPrize } from "@/api/lottery";
 
@@ -78,6 +87,9 @@ const factor = ref(1);
 const auth = useAuthStore();
 let shownSession: number | undefined;
 const loading = ref(true);
+const followUrl = ref("");
+let loadVersion = 0;
+let drawVersion = 0;
 const drawing = ref(false);
 const info = ref<LotteryInfo | null>(null);
 const activePrizeId = ref(0);
@@ -94,26 +106,64 @@ const boardItems = computed(() => {
   return order.map((index, key) => ({ key, draw: index === -1, prize: index >= 0 ? prizes[index] : undefined }));
 });
 
-async function load() {
-  loading.value = true;
-  try { const data = await apiLotteryInfo(factor.value); info.value = Array.isArray(data) ? null : data; }
-  catch (error) { info.value = null; uni.showToast({ title: (error as Error).message || "活动加载失败", icon: "none" }); }
-  finally { loading.value = false; uni.stopPullDownRefresh(); }
+function clearDraw() {
+  ++drawVersion;
+  if (animationTimer) clearInterval(animationTimer);
+  drawing.value = false;
+  activePrizeId.value = 0;
+  followUrl.value = "";
+  closeResult();
 }
-function switchFactor(value: number) { if (drawing.value) return; factor.value = value; activePrizeId.value = 0; void load(); }
+async function load() {
+  const version = ++loadVersion;
+  loading.value = true;
+  try {
+    const data = await apiLotteryInfo(factor.value);
+    if (version === loadVersion) info.value = Array.isArray(data) ? null : data;
+  } catch (error) {
+    if (version !== loadVersion) return;
+    info.value = null;
+    uni.showToast({ title: (error as Error).message || "活动加载失败", icon: "none" });
+  } finally {
+    if (version === loadVersion) { loading.value = false; uni.stopPullDownRefresh(); }
+  }
+}
+function switchFactor(value: number) {
+  if (drawing.value) return;
+  clearDraw();
+  factor.value = value;
+  void load();
+}
 function animate() { const prizes = info.value?.prize ?? []; let index = 0; animationTimer = setInterval(() => { activePrizeId.value = prizes[index % prizes.length]?.id ?? 0; index += 1; }, 90); }
 async function startDraw() {
-  if (!info.value || drawing.value) return;
-  if (info.value.lottery_num < 1) return uni.showToast({ title: "暂无抽奖次数", icon: "none" });
-  drawing.value = true; animate();
+  const activity = info.value;
+  if (!activity || activity.factor !== factor.value || loading.value || drawing.value || followUrl.value) return;
+  if (activity.lottery_num < 1) return uni.showToast({ title: "暂无抽奖次数", icon: "none" });
+  const version = ++drawVersion;
+  drawing.value = true;
   try {
-    const drawn = await apiLotteryDraw(info.value.id, info.value.type);
+    const drawn = await apiLotteryDraw(activity.id, activity.factor);
+    if (version !== drawVersion) return;
+    if ("code" in drawn) {
+      if (drawn.code !== "subscribe") throw Error("抽奖结果无法识别");
+      followUrl.value = productShareCode(drawn.url, "wechat");
+      return;
+    }
+    animate();
     await new Promise((resolve) => setTimeout(resolve, 900));
-    if (animationTimer) clearInterval(animationTimer);
-    activePrizeId.value = drawn.id; result.value = drawn; claimVisible.value = false;
-    info.value.lottery_num = Math.max(0, info.value.lottery_num - 1);
-  } catch (error) { if (animationTimer) clearInterval(animationTimer); uni.showToast({ title: (error as Error).message || "抽奖失败", icon: "none" }); }
-  finally { drawing.value = false; }
+    if (version !== drawVersion) return;
+    activePrizeId.value = drawn.id;
+    result.value = drawn;
+    claimVisible.value = false;
+    if (info.value === activity) activity.lottery_num = Math.max(0, activity.lottery_num - 1);
+  } catch (error) {
+    if (version === drawVersion) uni.showToast({ title: (error as Error).message || "抽奖失败", icon: "none" });
+  } finally {
+    if (version === drawVersion) {
+      if (animationTimer) clearInterval(animationTimer);
+      drawing.value = false;
+    }
+  }
 }
 function awardHint(type: number) { return [2, 3, 5, 7, 9].includes(type) ? "奖品已自动到账" : type === 6 ? "请填写收货信息" : "感谢参与"; }
 function closeResult() { result.value = null; claimVisible.value = false; }
@@ -133,7 +183,17 @@ onShow(() => {
   info.value = null;
   void load();
 });
-onPullDownRefresh(load);
+watch(() => auth.sessionVersion, () => {
+  ++loadVersion;
+  clearDraw();
+  info.value = null;
+}, { flush: "sync" });
+onHide(() => {
+  if (drawing.value) shownSession = undefined;
+  clearDraw();
+});
+onUnload(() => { ++loadVersion; clearDraw(); });
+onPullDownRefresh(() => { if (!drawing.value) void load(); });
 </script>
 
 <style scoped>
@@ -159,6 +219,7 @@ onPullDownRefresh(load);
 .result-mask { position: fixed; z-index: 20; inset: 0; display: flex; align-items: center; justify-content: center; padding: 40rpx; background: rgba(25,16,13,.68); }
 .result-card { width: 100%; max-width: 600rpx; padding: 44rpx 34rpx 34rpx; border-radius: 30rpx; text-align: center; background: linear-gradient(180deg, #fff8ef, #fff); box-sizing: border-box; }
 .result-icon, .result-title, .result-name, .result-prompt { display: block; } .result-icon { font-size: 70rpx; } .result-title { font-size: 38rpx; font-weight: 800; color: #dc4d2e; margin-top: 8rpx; }
+.follow-image { width: 400rpx; height: 400rpx; margin-top: 24rpx; }
 .result-image { width: 160rpx; height: 160rpx; margin-top: 24rpx; border-radius: 24rpx; } .result-name { margin-top: 18rpx; font-size: 30rpx; font-weight: 700; } .result-prompt { margin: 10rpx 0 26rpx; color: #8a8f9c; font-size: 24rpx; }
 .primary-btn { padding: 22rpx; color: #fff; background: linear-gradient(135deg, var(--view-theme, #e93323), var(--view-theme, #e93323)); border-radius: 999rpx; font-size: 28rpx; }
 .claim-form { display: grid; gap: 14rpx; margin-top: 20rpx; text-align: left; } .claim-input, .claim-textarea { width: 100%; padding: 18rpx; border-radius: 14rpx; background: #f6f7f9; box-sizing: border-box; font-size: 26rpx; } .claim-textarea { height: 120rpx; }

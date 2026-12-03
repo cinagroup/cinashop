@@ -54,7 +54,9 @@ export async function info(c: C) {
 }
 
 export async function draw(c: C) {
-  return jsonOk(c, await service(c).draw(c.get("uid"), await boundedBody(c)), "抽奖成功");
+  c.header("Cache-Control", "private, no-store");
+  const wechatTerminal = c.req.header("Form-type")?.toLowerCase() === "wechat";
+  return jsonOk(c, await service(c).draw(c.get("uid"), await boundedBody(c), wechatTerminal), "抽奖成功");
 }
 
 export async function receive(c: C) {

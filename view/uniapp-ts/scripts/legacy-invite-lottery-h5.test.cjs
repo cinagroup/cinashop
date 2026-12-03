@@ -119,3 +119,82 @@ test('ordinary lottery defaults and all canonical factors continue to select the
     } finally { r.stop(); }
   }
 });
+
+test('draw sends the invitation factor, handles the follow reply and clears it on member change', async () => {
+  const sent = [];
+  const url = 'https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=synthetic-image';
+  const r = setup(true, call => {
+    sent.push(call);
+    return { data: call.method === 'POST' ? {code:'subscribe', url} : {id:8, type:1, factor:5, lottery_num:2, prize:[]} };
+  });
+  const original = global.window;
+  global.window = { navigator: { userAgent: 'MicroMessenger/fixture' } };
+  try {
+    await r.start({factor:'5', uid:'95'});
+    await r.checkout.startDraw();
+    assert.deepEqual(r.calls[1], {url:'/api/v2/lottery', data:{id:8, type:5}});
+    assert.equal(sent[1].header['Form-type'], 'wechat');
+    assert.equal(sent[1].header['Authori-zation'], 'Bearer synthetic-local-token');
+    assert.equal(r.checkout.followUrl.value, url);
+    assert.equal(r.checkout.info.value.lottery_num, 2);
+    assert.equal(r.checkout.result.value, null);
+    assert.equal(r.checkout.drawing.value, false);
+    r.auth.setLogin('other-fixture',95);
+    assert.equal(r.checkout.followUrl.value, '');
+    assert.equal(r.checkout.info.value, null);
+  } finally { if (original === undefined) delete global.window; else global.window = original; r.stop(); }
+});
+
+test('ordinary H5 draws with a non-geometry factor and decrements once only after receiving a prize', async () => {
+  const sent = [], r = setup(true, call => {
+    sent.push(call);
+    return { data: call.method === 'POST' ? {id:6, type:2, name:'奖品', lottery_record_id:55} :
+      {id:18, type:1, factor:2, lottery_num:3, prize:[{id:6}]} };
+  });
+  try {
+    await r.start({factor:'2'});
+    await Promise.all([r.checkout.startDraw(),r.checkout.startDraw()]);
+    assert.deepEqual(r.calls[1], {url:'/api/v2/lottery', data:{id:18, type:2}});
+    assert.equal(sent.length, 2);
+    assert.equal(sent[1].header['Form-type'], 'h5');
+    assert.equal(r.checkout.info.value.lottery_num, 2);
+    assert.equal(r.checkout.result.value.lottery_record_id, 55);
+    assert.equal(r.checkout.followUrl.value, '');
+  } finally { r.stop(); }
+});
+
+test('unavailable or invalid follow QR leaves chances and prize state intact', async () => {
+  for (const response of [
+    {httpStatus:503,status:503,msg:'请先关注公众号，邀请抽奖关注码暂不可用'},
+    {data:{code:'subscribe',url:'https://elsewhere.example/showqrcode?ticket=x'}},
+  ]) {
+    const r = setup(true, call => call.method === 'POST' ? response : {data:{id:3,type:1,factor:5,lottery_num:1,prize:[]}});
+    try {
+      await r.start({factor:'5'});
+      await r.checkout.startDraw();
+      assert.equal(r.checkout.info.value.lottery_num,1);
+      assert.equal(r.checkout.followUrl.value,'');
+      assert.equal(r.checkout.result.value,null);
+      assert.equal(r.checkout.drawing.value,false);
+      assert.equal(r.toasts.length,1);
+    } finally { r.stop(); }
+  }
+});
+
+test('late follow reply after leaving the page is discarded and retry requests a fresh result', async () => {
+  const { deferred } = require('./uni-store-runtime.cjs');
+  const pending = deferred();
+  const r = setup(true, call => call.method === 'POST' ? pending.promise : {data:{id:8,type:1,factor:5,lottery_num:1,prize:[]}});
+  try {
+    await r.start({factor:'5'});
+    const draw = r.checkout.startDraw();
+    r.hooks.onHide();
+    pending.resolve({data:{code:'subscribe',url:'https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=old'}});
+    await draw;
+    r.hooks.onShow();
+    await tick();
+    assert.equal(r.checkout.followUrl.value,'');
+    assert.equal(r.checkout.info.value.lottery_num,1);
+    assert.deepEqual(r.calls.map(c => c.url),['/api/v2/lottery/info/5','/api/v2/lottery','/api/v2/lottery/info/5']);
+  } finally { r.stop(); }
+});

@@ -1,3 +1,4 @@
+import { ordinaryWechatBrowser } from "@/utils/ordinaryWechatShare";
 import { http } from "@/utils/request";
 
 export interface LotteryPrize {
@@ -49,8 +50,11 @@ export function apiLotteryInfo(factor = 1): Promise<LotteryInfo | []> {
   return http.get<LotteryInfo | []>(`/v2/lottery/info/${factor}`);
 }
 
-export function apiLotteryDraw(id: number, type: number): Promise<LotteryPrize & { lottery_record_id: number; is_receive: number }> {
-  return http.post(`/v2/lottery`, { id, type });
+type DrawResult = (LotteryPrize & { lottery_record_id: number; is_receive: number }) | { code: "subscribe"; url: string };
+
+export function apiLotteryDraw(id: number, factor: number): Promise<DrawResult> {
+  const options = ordinaryWechatBrowser() ? { headers: { "Form-type": "wechat" } } : undefined;
+  return http.post("/v2/lottery", { id, type: factor }, options);
 }
 
 export function apiLotteryReceive(data: { id: number; name?: string; phone?: string; address?: string; mark?: string }): Promise<null> {

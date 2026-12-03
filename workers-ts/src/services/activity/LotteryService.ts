@@ -1,3 +1,4 @@
+import { requireLotteryDrawFollow } from './LotteryDrawFollow';
 import { firstFollowNoticeInstalled, firstFollowTable } from '@/services/wechat/SeckillFirstFollowNoticeStorage';
 import { legacyPhpJsonDecodeWire } from '@/utils/legacy-php-json';
 import { publicUserAvatars } from '@/services/user/UserProfilePublicAvatar';
@@ -9,6 +10,7 @@ import {
   gt,
   gte,
   inArray,
+  isNull,
   lte,
   ne,
   or,
@@ -32,6 +34,7 @@ import { calculateMembershipExpiry } from "@/services/user/PaidMembershipService
 import { detectUserLevel } from "@/services/order/OrderRewardService";
 import { NotFoundException, ValidateException } from "@/utils/errors";
 
+const DECIMAL_FACTOR = /^[ \t\n\r\f\v]*[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[ \t\n\r\f\v]*$/;
 const TICKET_TTL_SECONDS = 120;
 const CHINA_OFFSET_SECONDS = 8 * 60 * 60;
 const AUTO_RECEIVE_TYPES = new Set([1, 2, 3, 5, 7, 9]);
@@ -734,19 +737,22 @@ export class LotteryService {
     };
   }
 
-  async draw(uid: number, input: { id?: unknown; type?: unknown }) {
-    const lotteryId = positiveInteger(input.id, "活动");
-    const requestedType = input.type === undefined ? 0 : Number(input.type);
+  async draw(uid: number, input: { id?: unknown; type?: unknown }, wechatTerminal = false) {
+    const factor = typeof input.type === "string" && DECIMAL_FACTOR.test(input.type) ? Number(input.type) : input.type;
+    const invitationRequested = wechatTerminal && factor === 5;
     const now = Math.floor(Date.now() / 1000);
     return withTx(this.container, async (tx) => {
       const users = await tx
         .select()
         .from(userTable)
-        .where(and(eq(userTable.uid, uid), eq(userTable.status, 1), eq(userTable.isDel, 0)))
+        .where(and(eq(userTable.uid, uid), eq(userTable.status, 1), eq(userTable.isDel, 0), isNull(userTable.deleteTime)))
         .limit(1)
         .for("update");
       const account = users[0];
       if (!account) throw new NotFoundException("用户不存在");
+      // PHP checks the submitted invitation factor before validating the activity.
+      if (invitationRequested) await requireLotteryDrawFollow(tx, uid, this.appKey);
+      const lotteryId = positiveInteger(input.id, "活动");
       const lotteryRows = await tx
         .select()
         .from(luckLottery)
@@ -759,7 +765,11 @@ export class LotteryService {
         ((lottery.startTime > now || lottery.endTime < now) &&
           !(lottery.factor === 5 && lottery.startTime === 0 && lottery.endTime === 0))
       ) throw new ValidateException("该活动已经下架，请持续关注");
-      if (requestedType && requestedType !== lottery.type) throw new ValidateException("抽奖活动类型不匹配");
+      // Older Worker clients submitted board geometry. Protect an invitation
+      // activity even if that client omits or misidentifies its factor.
+      if (wechatTerminal && !invitationRequested && lottery.factor === 5) {
+        await requireLotteryDrawFollow(tx, uid, this.appKey);
+      }
       await assertUserEligible(tx, account, lottery);
       if (lottery.factor === 1) {
         const counts = await drawCounts(tx, uid, lottery.id, now);
