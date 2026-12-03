@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { restoreWorkChannelCategoryAdminInput } from './workChannelCategoryAdminAudit';
+import { restoreWorkMomentDetailAdminInput } from './workMomentDetailAdminAudit';
 import { projectMembershipAuditReaderPredecessor } from './membershipAuditReaderSourceBinding';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
@@ -122,6 +123,10 @@ const fabRouteRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/fab-r
 if (sha(fabRouteRaw) !== '8ecd91b4120dfd4fe4eff5e0e307a313f9c026959fd62ff1a49efee03c552e86') throw Error('FAB route reconciliation historical inputs differ');
 const fabRoute: { schema: string; predecessorCommit: string; sources: Row[]; readerWiring: Row } = JSON.parse(decode(fabRouteRaw));
 if (fabRoute.schema !== 'fab-route-reconciliation-predecessors/v1' || fabRoute.predecessorCommit !== 'cf75307557482b2bc30b9575d4f75e45da92abac') throw Error('FAB route reconciliation origin differs');
+const integralCouponWorkRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/integral-coupon-work-predecessors-20261203.json'));
+if (sha(integralCouponWorkRaw) !== '6c99d5549c3aa36abd26ab39663b0bf4c3964723e40040fb408c016a2e4b764d') throw Error('Integral exchange coupon and Work historical inputs differ');
+const integralCouponWork: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(integralCouponWorkRaw));
+if (integralCouponWork.schema !== 'integral-coupon-work-predecessors/v1' || integralCouponWork.predecessorCommit !== 'a870d8e75e4ac74ceb9b6066f4c630ca6e32aa8d') throw Error('Integral coupon Work history origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -151,6 +156,7 @@ function reverse(row: Row, source: string): string {
 export function projectProviderReaderWiring(file: string, source: string): string {
   if (file === privilege.financial.file) return reverse(privilege.financial, source);
   if (file === "workers-ts/src/routes/adminapi.ts") {
+    source = decode(restoreWorkMomentDetailAdminInput(file, Buffer.from(source, "utf8")));
     source = decode(restoreWorkChannelCategoryAdminInput(file, Buffer.from(source, "utf8")));
   }
   source = projectMembershipAuditReaderPredecessor(file, source);
@@ -171,6 +177,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, source);
   if (file === fabRoute.readerWiring.file) source = reverse(fabRoute.readerWiring, source);
   if (file === seckillCatalogMergeReader.file) source = reverse(seckillCatalogMergeReader, source);
   if (file === combinationMergeReader.file) source = reverse(combinationMergeReader, source);
@@ -207,8 +214,20 @@ export function projectFabRouteHistoricalInput(file: string, source:string): str
   return row ? reverse(row, source) : source;
 }
 
+/** The complete D275 physical image is admitted before any older proof layer.
+ * This always refuses the predecessor as a new current image. */
+export function projectIntegralCouponWorkHistoricalInput(file: string, source: string): string {
+  const row = integralCouponWork.sources.find(item => item.file === file);
+  return row ? reverse(row, source) : source;
+}
+
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  // These three older readers have already restored their exact physical
+  // D275 inputs before the October merge view receives them.
+  if (!['view/uniapp-ts/src/config/navigation.ts','workers-ts/src/services/order/StoreOrderCreateService.ts',
+    'view/uniapp-ts/scripts/product-coupons-runtime.test.cjs'].includes(file))
+    source = projectIntegralCouponWorkHistoricalInput(file, source);
   source = projectFabRouteHistoricalInput(file, source);
   source = projectPresaleBusinessHistoricalInput(file, source);
   source = projectBusinessDisplayHistoricalInput(file, source);

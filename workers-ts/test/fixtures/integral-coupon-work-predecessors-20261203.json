@@ -1,0 +1,771 @@
+{
+  "schema": "integral-coupon-work-predecessors/v1",
+  "predecessorCommit": "a870d8e75e4ac74ceb9b6066f4c630ca6e32aa8d",
+  "sources": [
+    {
+      "file": "view/common/orderListState.ts",
+      "current": {
+        "bytes": 6233,
+        "sha256": "79f2d1955776cf2441db384eb5cc436a23ad073ad30cb325dc0538585b359762",
+        "gitBlobSha1": "f8cf1ba60436c39fd2428548ddeafd58d6104576"
+      },
+      "predecessor": {
+        "bytes": 6980,
+        "sha256": "8e54dfea0ac01307d8a3f997b32d33efde4fc626cd505f44c7fd137f6c4b159c",
+        "gitBlobSha1": "51f8534d55a1187acdd9dd82bad4f4e3fbe65788"
+      },
+      "inverseEdits": [
+        {
+          "start": 56,
+          "removeBytes": 215,
+          "restoreUtf8": "export type OrderListFilter = 0 | 1 | 2 | 3 | 4 | undefined;\n"
+        },
+        {
+          "start": 303,
+          "removeBytes": 109,
+          "restoreUtf8": "  id: number; uid: number; order_id: string; paid: number; status: number; pay_price: string;\n"
+        },
+        {
+          "start": 596,
+          "removeBytes": 0,
+          "restoreUtf8": "export function orderListFilter(value: unknown): OrderListFilter {\n  if (value === undefined) return undefined;\n  if ((typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 4)\n    || (typeof value === 'string' && /^[0-4]$/.test(value))) return Number(value) as OrderListFilter;\n  throw Error('订单筛选链接无效，请选择列表状态');\n}\nexport function orderListQuery(query: { status?: unknown; type?: unknown }): OrderListFilter {\n  if (query.status !== undefined && query.type !== undefined) throw Error('订单筛选参数重复，请重新选择状态');\n  return orderListFilter(query.status !== undefined ? query.status : query.type);\n}\nexport function orderListHash(hash: string): { status: OrderListFilter } | null {\n  const value = hash.replace(/^#/, ''), index = value.indexOf('?');\n  if ((index < 0 ? value : value.slice(0, index)) !== '/pages/order/list') return null;\n  if (hash.length > 8192) throw Error('订单筛选链接无效');\n  const query = new URLSearchParams(index < 0 ? '' : value.slice(index + 1));\n  if (query.getAll('status').length > 1 || query.getAll('type').length > 1) throw Error('订单筛选参数重复');\n  return { status: orderListQuery({ status: query.has('status') ? query.get('status') : undefined, type: query.has('type') ? query.get('type') : undefined }) };\n}\n\n"
+        },
+        {
+          "start": 633,
+          "removeBytes": 114,
+          "restoreUtf8": "  rows: T[]; status: OrderListFilter; page: number; hasMore: boolean; loading: boolean;\n"
+        },
+        {
+          "start": 885,
+          "removeBytes": 166,
+          "restoreUtf8": "  return { rows: [], status: undefined, page: 0, hasMore: true, loading: false, ready: false, error: '', revision: 0, refreshRequired: false };\n"
+        },
+        {
+          "start": 1128,
+          "removeBytes": 98,
+          "restoreUtf8": "  read(params: { status: OrderListFilter; page: number; limit: number }): Promise<T[]>;\n"
+        },
+        {
+          "start": 1956,
+          "removeBytes": 245,
+          "restoreUtf8": "    const owner = io.capture(), revision = state.revision, status = state.status;\n    const current = () => owner.current() && state.revision === revision && state.status === status;\n"
+        },
+        {
+          "start": 2395,
+          "removeBytes": 116,
+          "restoreUtf8": "      const rows = await io.read({ status, page, limit });\n"
+        },
+        {
+          "start": 2748,
+          "removeBytes": 172,
+          "restoreUtf8": "        if (!row || typeof row !== 'object' || !Number.isSafeInteger(row.id) || row.id <= 0 || row.uid !== owner.uid\n"
+        },
+        {
+          "start": 4034,
+          "removeBytes": 187,
+          "restoreUtf8": "  async function refresh(status: OrderListFilter) { clear(); state.status = orderListFilter(status); await readPage(1); }\n"
+        },
+        {
+          "start": 4300,
+          "removeBytes": 249,
+          "restoreUtf8": "  function owns(row: T) { return state.ready && !state.loading && io.capture().current() && state.rows.includes(row); }\n"
+        }
+      ]
+    },
+    {
+      "file": "view/common/pcProductDetailContent.ts",
+      "current": {
+        "bytes": 6299,
+        "sha256": "65edc4060f298a7463d6763de692e44a57edb70b9d2c1164151727d5d65890d1",
+        "gitBlobSha1": "69f508e4e43a31ed589660a20b27adc0c7ad2628"
+      },
+      "predecessor": {
+        "bytes": 6256,
+        "sha256": "2dbabbc837d4a9abdbb0e64dd9e40e29a5b2c9b331d5e0ed3d369a1f4d9da172",
+        "gitBlobSha1": "0f65147e28b60ac1a63d693c200b115d01964f1a"
+      },
+      "inverseEdits": [
+        {
+          "start": 4406,
+          "removeBytes": 43,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/pages/order/OrderList.vue",
+      "current": {
+        "bytes": 11690,
+        "sha256": "322f9915522b0f7540d6045243202808779fc54a99b9fe58c5e777b52284896c",
+        "gitBlobSha1": "8c68661d493080bee14fdcedb37b7b3ed844dff2"
+      },
+      "predecessor": {
+        "bytes": 11463,
+        "sha256": "f4ff7c36be99d9593af6d4708b8a0429506a7c587520f46e04b2d4f51e6d1470",
+        "gitBlobSha1": "2c6b2fae8d8ff558bf5ae5dd28f9ef2a381accd4"
+      },
+      "inverseEdits": [
+        {
+          "start": 48,
+          "removeBytes": 88,
+          "restoreUtf8": "    <h2 class=\"title\">我的订单</h2>\n"
+        },
+        {
+          "start": 4265,
+          "removeBytes": 67,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5887,
+          "removeBytes": 177,
+          "restoreUtf8": "  try { await controller.refresh(orderListQuery(route.query)); }\n"
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/test/order-list-lifecycle.test.mjs",
+      "current": {
+        "bytes": 18492,
+        "sha256": "29adaa54dd53a7b1c0a7f4518751e5376928cc9512323c48d8303132cf5ae45e",
+        "gitBlobSha1": "7ea8c35b9d282d43d63a1c7bad0a143fe58036b7"
+      },
+      "predecessor": {
+        "bytes": 16660,
+        "sha256": "bbc85a802860172bf57229fce54d1df16ac936c9094e31c97305fc8aa21ce885",
+        "gitBlobSha1": "2c1d4b6e85d8c576825b3a6e75c9660e09b6e037"
+      },
+      "inverseEdits": [
+        {
+          "start": 14515,
+          "removeBytes": 1832,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/integral-purchase-runtime.test.cjs",
+      "current": {
+        "bytes": 42987,
+        "sha256": "cdf3d239a5dab8a0f96213fde5f62355ef2347814715e589771838c56545070d",
+        "gitBlobSha1": "5f38ae1d80720646df63c3ddb9ca9f74b1705556"
+      },
+      "predecessor": {
+        "bytes": 42323,
+        "sha256": "0abdebc764b42aab0f823e18648268e4afce49d228fb9f67bebd4dfea3410d72",
+        "gitBlobSha1": "298ad981fb387ee24516c7f4edfeb640e5922361"
+      },
+      "inverseEdits": [
+        {
+          "start": 42323,
+          "removeBytes": 664,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/order-list-lifecycle.test.cjs",
+      "current": {
+        "bytes": 17591,
+        "sha256": "9794fa609e4288a2a5b7844c1b8d57af9fbd0d48f425afc73d05eb7cb4079291",
+        "gitBlobSha1": "fd2b32a5d630955c7a8c023e9b666e2883992dab"
+      },
+      "predecessor": {
+        "bytes": 13830,
+        "sha256": "fdc7bb382592f3acfc8195adf74f4559bc86fec8fd2c4dd56376291f92abbc16",
+        "gitBlobSha1": "35afe293b0ad0d9b84163ef287d379abdb4f8d6a"
+      },
+      "inverseEdits": [
+        {
+          "start": 13830,
+          "removeBytes": 3761,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/product-coupons-runtime.test.cjs",
+      "current": {
+        "bytes": 33971,
+        "sha256": "abbc5a74ea34301b9056c9a38cef43cd1f0019e0fc6f1f5d52f751fa436e6c1a",
+        "gitBlobSha1": "59feab662bb211bd77531b08c2057a5a57f9e85a"
+      },
+      "predecessor": {
+        "bytes": 33496,
+        "sha256": "6ec521f362d10ed70ffb925a3bdccf4d8225e435d5a1a9110d94d2b7b7ad9f29",
+        "gitBlobSha1": "8a13b01b3e7a23483bd1e7f4d658093772efa032"
+      },
+      "inverseEdits": [
+        {
+          "start": 33496,
+          "removeBytes": 475,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/composables/useProductCoupons.ts",
+      "current": {
+        "bytes": 15223,
+        "sha256": "b143c4535a07febfe8193331e25c50f45fcc3face061e476982124f31114f958",
+        "gitBlobSha1": "8a0e5ca6206ba75ed5de6b2b12ab1b3b2721fb0d"
+      },
+      "predecessor": {
+        "bytes": 15510,
+        "sha256": "28aa76caa10c7789c72d49d799bf61fa79dc990cc737dc8a969ab1d7216e85cb",
+        "gitBlobSha1": "4a145d0d245d1e1fd9de1663eae66cf0a09f326e"
+      },
+      "inverseEdits": [
+        {
+          "start": 169,
+          "removeBytes": 210,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 999,
+          "removeBytes": 0,
+          "restoreUtf8": "const writers = new Set<number>();\n"
+        },
+        {
+          "start": 1015,
+          "removeBytes": 0,
+          "restoreUtf8": "export const productCouponClaimKey = (uid: number) => `cinashop-product-coupon-claim-v1-${uid}`;\n"
+        },
+        {
+          "start": 2434,
+          "removeBytes": 0,
+          "restoreUtf8": "}\nasync function exclusive(uid: number, action: () => Promise<void>) {\n  // #ifdef H5\n  if (typeof window !== 'undefined') {\n    if (!window.navigator?.locks?.request) throw Error('当前浏览器暂不能领取，请到我的优惠券查看原领取结果');\n    await window.navigator.locks.request(`cinashop-product-coupons-${uid}`, { mode: 'exclusive', ifAvailable: true }, async lock => {\n      if (!lock) throw Error('另一页面正在领取，请稍后核对原领取结果');\n      await action();\n    }); return;\n  }\n  // #endif\n  if (writers.has(uid)) throw Error('另一页面正在领取，请稍后核对原领取结果');\n  writers.add(uid); try { await action(); } finally { writers.delete(uid); }\n"
+        },
+        {
+          "start": 4579,
+          "removeBytes": 384,
+          "restoreUtf8": "    try { state.pending = journal(auth.uid); } catch (error) { state.journalBlocked = true; state.actionError = message(error, '原领券恢复资料暂不可读取'); }\n"
+        },
+        {
+          "start": 6502,
+          "removeBytes": 136,
+          "restoreUtf8": "    try { return journal(auth.uid) === null; } catch { return false; }\n"
+        },
+        {
+          "start": 8424,
+          "removeBytes": 52,
+          "restoreUtf8": "      await exclusive(uid, async () => {\n"
+        },
+        {
+          "start": 8509,
+          "removeBytes": 129,
+          "restoreUtf8": "        if (journal(uid)) throw Error('请先核对原领取结果');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "current": {
+        "bytes": 24900,
+        "sha256": "370417986056d33fc09a3cd874057ba4c6fa02505d399fb6c5da619eee8fe1ca",
+        "gitBlobSha1": "94158999ede8d094d6d77bc1321370e6b5f1d1fa"
+      },
+      "predecessor": {
+        "bytes": 24727,
+        "sha256": "d98b95cbaed6eb4752e90cf0f474cbbc0d9056d53105ea66b011460f41b895e0",
+        "gitBlobSha1": "007337ed1c7d377b9e3ad52ae7827507ccfabfde"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 74,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 23251,
+          "removeBytes": 99,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/order/list.vue",
+      "current": {
+        "bytes": 13064,
+        "sha256": "1f7a5ee2a7509f7c1e748ec3ceffcc36b8a9f905a1fc18893adda5c40d81651a",
+        "gitBlobSha1": "edfefba07c7da835fe897c7cc959f122a93bf6a4"
+      },
+      "predecessor": {
+        "bytes": 12346,
+        "sha256": "579535c87645ee3a13f56b4fae04d54cb8e7682b69311934014129322bdd1069",
+        "gitBlobSha1": "9accb88c66e4311eaa34bc38817afafa1bf290bf"
+      },
+      "inverseEdits": [
+        {
+          "start": 53,
+          "removeBytes": 83,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3446,
+          "removeBytes": 268,
+          "restoreUtf8": "import { createOrderList, initialOrderList, orderListFilter, orderListQuery, orderListHash, customerOrderStatus as statusText } from \"../../../../common/orderListState\";\n"
+        },
+        {
+          "start": 4212,
+          "removeBytes": 115,
+          "restoreUtf8": "let visible = false, disposed = false, navigationVersion = 0, lastHash = '', routeValid = true;\n"
+        },
+        {
+          "start": 4553,
+          "removeBytes": 162,
+          "restoreUtf8": "    && uid === auth.uid && version === auth.sessionVersion && token === auth.token };\n"
+        },
+        {
+          "start": 5259,
+          "removeBytes": 51,
+          "restoreUtf8": "  if (!visible || disposed) return;\n"
+        },
+        {
+          "start": 5547,
+          "removeBytes": 282,
+          "restoreUtf8": "      const hash = '#/pages/order/list' + (next === undefined ? '' : `?status=${next}`);\n"
+        },
+        {
+          "start": 6327,
+          "removeBytes": 85,
+          "restoreUtf8": "  if (reset) { clearView(); await controller.refresh(list.status); }\n"
+        },
+        {
+          "start": 8969,
+          "removeBytes": 48,
+          "restoreUtf8": "function setRoute(query: { status?: unknown; type?: unknown }) {\n"
+        },
+        {
+          "start": 9032,
+          "removeBytes": 195,
+          "restoreUtf8": "  try { list.status = orderListQuery(query); routeValid = true; }\n"
+        },
+        {
+          "start": 9566,
+          "removeBytes": 388,
+          "restoreUtf8": "      const route = orderListHash(lastHash);\n      if (route === null) { clearView(); routeValid = false; return true; }\n      setRoute({ status: route.status }); void load(true); return true;\n    } catch (error) { clearView(); routeValid = false; list.error = error instanceof Error ? error.message : '筛选无效'; list.refreshRequired = true; return true; }\n"
+        },
+        {
+          "start": 10711,
+          "removeBytes": 80,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/couponCenter.vue",
+      "current": {
+        "bytes": 7557,
+        "sha256": "11d44b52662aaca166de140819cf7e60c7e04bf583d34d68eccb358cd583b36a",
+        "gitBlobSha1": "60634b0bd922ca3405fede4d391f945aa376703b"
+      },
+      "predecessor": {
+        "bytes": 3275,
+        "sha256": "719e9c65c55d1340b17c5efd54c137566bf044f2e47ff609fd6e7e5563aefc31",
+        "gitBlobSha1": "2eab733bac792f8895bcd63fe3809e73ebdceef8"
+      },
+      "inverseEdits": [
+        {
+          "start": 25,
+          "removeBytes": 781,
+          "restoreUtf8": "  <view class=\"coupon-center\">\n    <view v-if=\"list.length\" class=\"coupon-list\">\n      <view v-for=\"c in list\" :key=\"(c as any).id\" class=\"coupon-card\">\n        <view class=\"coupon-left\">\n          <view class=\"coupon-price\">\n            <text class=\"price-symbol\">¥</text>\n            <text class=\"price-num\">{{ (c as any).couponPrice || (c as any).price || \"0\" }}</text>\n          </view>\n          <view class=\"coupon-limit\">满{{ (c as any).useMinPrice || (c as any).use_min_price || 0 }}可用</view>\n"
+        },
+        {
+          "start": 822,
+          "removeBytes": 2860,
+          "restoreUtf8": "        <view class=\"coupon-right\">\n          <view class=\"coupon-name\">{{ (c as any).couponTitle || (c as any).title || \"优惠券\" }}</view>\n          <view class=\"coupon-valid\">有效期 {{ (c as any).day || 7 }} 天</view>\n          <view class=\"receive-btn\" @tap=\"receive(c)\">立即领取</view>\n"
+        },
+        {
+          "start": 3698,
+          "removeBytes": 683,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4407,
+          "removeBytes": 31,
+          "restoreUtf8": "    <view v-else class=\"empty\">暂无可用优惠券</view>\n  </view>\n  <DiySuspendedNavigation />\n"
+        },
+        {
+          "start": 4465,
+          "removeBytes": 0,
+          "restoreUtf8": "\n"
+        },
+        {
+          "start": 4490,
+          "removeBytes": 32,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4574,
+          "removeBytes": 243,
+          "restoreUtf8": "import { ref, onMounted } from \"vue\";\nimport { http } from \"@/utils/request\";\n\nconst list = ref<unknown[]>([]);\n\nasync function load() {\n  try {\n    list.value = await http.get<unknown[]>(\"/coupons\");\n  } catch {\n    list.value = [];\n  }\n}\n\nasync function receive(c: unknown) {\n  try {\n    const id = Number((c as any).id);\n    if (!id) return uni.showToast({ title: \"券ID无效\", icon: \"none\" });\n    await http.post<null>(\"/coupon/receive\", { id });\n    uni.showToast({ title: \"领取成功\", icon: \"success\" });\n    load();\n  } catch (e) {\n    uni.showToast({ title: (e as Error).message || \"领取失败\", icon: \"none\" });\n  }\n}\n\nonMounted(load);\n"
+        },
+        {
+          "start": 4827,
+          "removeBytes": 0,
+          "restoreUtf8": "\n"
+        },
+        {
+          "start": 4842,
+          "removeBytes": 2706,
+          "restoreUtf8": ".coupon-center {\n  padding: 20rpx;\n}\n\n.coupon-list {\n  display: flex;\n  flex-direction: column;\n  gap: 20rpx;\n}\n\n.coupon-card {\n  background: #fff;\n  border-radius: 16rpx;\n  display: flex;\n  overflow: hidden;\n  position: relative;\n}\n\n.coupon-card::before,\n.coupon-card::after {\n  content: \"\";\n  position: absolute;\n  width: 24rpx;\n  height: 24rpx;\n  background: #f5f5f5;\n  border-radius: 50%;\n  top: 50%;\n  transform: translateY(-50%);\n  z-index: 1;\n}\n\n.coupon-card::before {\n  left: -12rpx;\n}\n\n.coupon-card::after {\n  right: -12rpx;\n}\n\n.coupon-left {\n  width: 200rpx;\n  background: linear-gradient(135deg, var(--view-theme, #e93323), var(--view-gradient, #FF7931));\n  color: #fff;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 24rpx 0;\n}\n\n.price-symbol {\n  font-size: 28rpx;\n}\n\n.price-num {\n  font-size: 56rpx;\n  font-weight: 700;\n}\n\n.coupon-limit {\n  font-size: 20rpx;\n  opacity: 0.9;\n  margin-top: 8rpx;\n}\n\n.coupon-right {\n  flex: 1;\n  padding: 24rpx;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n}\n\n.coupon-name {\n  font-size: 28rpx;\n  font-weight: 600;\n  color: #333;\n}\n\n.coupon-valid {\n  font-size: 22rpx;\n  color: #999;\n  margin: 8rpx 0 16rpx;\n}\n\n.receive-btn {\n  align-self: flex-end;\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  font-size: 24rpx;\n  padding: 10rpx 30rpx;\n  border-radius: 28rpx;\n}\n\n.empty {\n  text-align: center;\n  color: #999;\n  font-size: 26rpx;\n  padding: 120rpx 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/integral.vue",
+      "current": {
+        "bytes": 15997,
+        "sha256": "81539786c464a1db3ff1362fb11894cd06fb836ff8643965b2cd51d643708dd2",
+        "gitBlobSha1": "e441eec094265060fc5defbf7cf3aa88833c6096"
+      },
+      "predecessor": {
+        "bytes": 15721,
+        "sha256": "38804dac6d1a754cb398e0f71fcb035ea2849bc59f15e15d114f0ee68e550572",
+        "gitBlobSha1": "2e54ef7d58d5fb7dab4428629ce3ee43d3040227"
+      },
+      "inverseEdits": [
+        {
+          "start": 493,
+          "removeBytes": 91,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6071,
+          "removeBytes": 75,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 10585,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/AdminEnterpriseWechatController.ts",
+      "current": {
+        "bytes": 3202,
+        "sha256": "c08c612337020e153f69401066b8bf4d2bc13d9ea332a657c14bf76b3023858e",
+        "gitBlobSha1": "c8a913cd607cce70a1308ab134878cb7f2859e91"
+      },
+      "predecessor": {
+        "bytes": 3083,
+        "sha256": "5fcddcfe1c6850682a126c8dd8abf7a5b609ece6d0182bc29046b9981190a645",
+        "gitBlobSha1": "8ac0004d3185d1f52e83aac49d4d30f6bb74d93c"
+      },
+      "inverseEdits": [
+        {
+          "start": 2231,
+          "removeBytes": 119,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/OrderController.ts",
+      "current": {
+        "bytes": 37385,
+        "sha256": "f7a0ae9bd14df731ae38aa9b999547dcb1cf4c67ad8c7e8ecb181049b219fa96",
+        "gitBlobSha1": "a5a359b1520ac919fef618921d94ab79b2c27d82"
+      },
+      "predecessor": {
+        "bytes": 37280,
+        "sha256": "ec6931e490217a5862720245414f8192c6c77648474df306f8ef5ba0d0eb647a",
+        "gitBlobSha1": "f638d32b51fdb22a20742de5eadf7fa80d6f93a3"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 92,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19383,
+          "removeBytes": 50,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19509,
+          "removeBytes": 70,
+          "restoreUtf8": "  const q = c.req.query();\n"
+        },
+        {
+          "start": 19649,
+          "removeBytes": 43,
+          "restoreUtf8": "  const list = await svc.list(uid, {\n    type: q.type !== undefined ? Number(q.type) : undefined,\n    status: q.status !== undefined ? Number(q.status) : undefined,\n    page: q.page ? Number(q.page) : 1,\n    limit: q.limit ? Number(q.limit) : 10,\n  });\n"
+        },
+        {
+          "start": 19797,
+          "removeBytes": 50,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30028,
+          "removeBytes": 50,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30154,
+          "removeBytes": 75,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30305,
+          "removeBytes": 62,
+          "restoreUtf8": "  return jsonOk(\n    c,\n    await service.userList(\n      uid,\n      Number(c.req.query(\"page\") ?? 1),\n      Number(c.req.query(\"limit\") ?? 10),\n    ),\n  );\n"
+        },
+        {
+          "start": 30469,
+          "removeBytes": 50,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 8821,
+        "sha256": "befa2061d16ca9e9267ce97bb6ed430a72fbaf8e566fe1ea77fc0ceb59d1ed45",
+        "gitBlobSha1": "e09068cd25378f2b460850466d44b7367a4b4a46"
+      },
+      "predecessor": {
+        "bytes": 8429,
+        "sha256": "42c54e6c1f0ae1bdfa975a49e8a705cff120090e7762994cf30b676d1d6782e9",
+        "gitBlobSha1": "933d8b27089316b43bbf347d7596893dca31a2b3"
+      },
+      "inverseEdits": [
+        {
+          "start": 190,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4610,
+          "removeBytes": 305,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/activity/StoreIntegralOrderService.ts",
+      "current": {
+        "bytes": 5752,
+        "sha256": "44c435d19f76bc2f1ec7be3a3df36e7d20e617a4a0388adad5eca17e2eb1e6cd",
+        "gitBlobSha1": "3b5d3685bda2ea69cbc8a615cb8841a37f73066d"
+      },
+      "predecessor": {
+        "bytes": 5849,
+        "sha256": "542c1f0003aeb9ed1bfc9b565be53354d5814425c7a1f96eaa0ede96c2d7fb28",
+        "gitBlobSha1": "5899e7e3f0816e93e9ad69351676483c38c90ac6"
+      },
+      "inverseEdits": [
+        {
+          "start": 1977,
+          "removeBytes": 29,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2212,
+          "removeBytes": 60,
+          "restoreUtf8": "    const order = await service.detail(uid, orderId);\n    if (order.type !== INTEGRAL_ORDER_TYPE || order.paid !== 1) {\n      throw new NotFoundException(\"积分订单不存在\");\n    }\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/activity/V2CouponCompatibilityService.ts",
+      "current": {
+        "bytes": 27678,
+        "sha256": "4dc6d133fb30635e3664b729af79f0de3450385c6a80347484c1cf94d79848f9",
+        "gitBlobSha1": "f78a05fd59efc1b79c7a8b2bc2f0835528ada9cf"
+      },
+      "predecessor": {
+        "bytes": 25298,
+        "sha256": "49fa23029c8c5cb9556bae4d817090ab4f6b15c76402eb4bef8055711a0fa0e4",
+        "gitBlobSha1": "bbf17935669a97c2e094aa7700532be6c6b20917"
+      },
+      "inverseEdits": [
+        {
+          "start": 43,
+          "removeBytes": 19,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 616,
+          "removeBytes": 95,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11153,
+          "removeBytes": 825,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13739,
+          "removeBytes": 2022,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16066,
+          "removeBytes": 46,
+          "restoreUtf8": "    const orders: SQL[] = [];\n    if (query.priceOrder !== \"\" && query.priceOrder !== \"0\") {\n      const price = sql`CASE WHEN ${storeCouponIssue.type} <= 1\n        THEN ${storeCouponIssue.couponPrice}::numeric\n        ELSE 100 - ${storeCouponIssue.couponPrice}::numeric END`;\n      orders.push(query.priceOrder === \"desc\" ? desc(price) : asc(price));\n    }\n    if (query.timeOrder !== \"\" && query.timeOrder !== \"0\") {\n      orders.push(query.timeOrder === \"desc\"\n        ? desc(storeCouponIssue.addTime)\n        : asc(storeCouponIssue.addTime));\n    }\n    if (query.defaultOrder !== \"\" && query.defaultOrder !== \"0\") {\n      orders.push(desc(storeCouponIssue.sort), desc(storeCouponIssue.id));\n    }\n    orders.push(desc(storeCouponIssue.sort), desc(storeCouponIssue.id));\n"
+        },
+        {
+          "start": 23658,
+          "removeBytes": 127,
+          "restoreUtf8": "  private async sampleProducts(issueIds: readonly number[]): Promise<Map<number, LegacyCouponProduct[]>> {\n"
+        },
+        {
+          "start": 24980,
+          "removeBytes": 127,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 24956,
+        "sha256": "b08d510d142548cc717b12a7852503bb8ef293b9efb1326aadb67585915cf903",
+        "gitBlobSha1": "e8c53d83595daa963bda6365b6834427948041d1"
+      },
+      "predecessor": {
+        "bytes": 24775,
+        "sha256": "b25e932ff7d81f9c224bf44c59dc93e7f6260bb93f778028b26dd7364a7b557c",
+        "gitBlobSha1": "2e87423e81c23cffa80fffde60b92d896b6577d6"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 82,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 23307,
+          "removeBytes": 99,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/order/StoreOrderCreateService.ts",
+      "current": {
+        "bytes": 192995,
+        "sha256": "9a38d0388f611780dfa402f6b9392df2940ad61411d8cef90a5ada2a23131ef3",
+        "gitBlobSha1": "2441b641a9940846c56a3a0a96aca2e91ff28cd8"
+      },
+      "predecessor": {
+        "bytes": 191209,
+        "sha256": "daf3feaa898242e42921dffdafb902d222582f3d4b364f4ad356fb8f4fc07acf",
+        "gitBlobSha1": "a446016577b4209af65236624dc71539f98cc9c9"
+      },
+      "inverseEdits": [
+        {
+          "start": 41730,
+          "removeBytes": 222,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 171122,
+          "removeBytes": 33,
+          "restoreUtf8": "    opts: {\n      type?: number;\n      status?: number;\n      paid?: number;\n      search?: string;\n      legacyPcRoot?: boolean;\n    },\n"
+        },
+        {
+          "start": 171560,
+          "removeBytes": 274,
+          "restoreUtf8": "    } else {\n      conditions.push(sql`${storeOrder.pid} <> -1`);\n"
+        },
+        {
+          "start": 171840,
+          "removeBytes": 602,
+          "restoreUtf8": "    if (opts.type !== undefined) conditions.push(eq(storeOrder.type, opts.type));\n"
+        },
+        {
+          "start": 176327,
+          "removeBytes": 57,
+          "restoreUtf8": "  async list(\n    uid: number,\n    opts: {\n      type?: number;\n      status?: number;\n      paid?: number;\n      page?: number;\n      limit?: number;\n      search?: string;\n      legacyPcRoot?: boolean;\n    },\n  ) {\n"
+        },
+        {
+          "start": 177160,
+          "removeBytes": 69,
+          "restoreUtf8": "  private async readList(uid: number, opts: Parameters<StoreOrderCreateService['list']>[1]) {\n"
+        },
+        {
+          "start": 177423,
+          "removeBytes": 267,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 177806,
+          "removeBytes": 24,
+          "restoreUtf8": "      .orderBy(desc(storeOrder.addTime), desc(storeOrder.id))\n"
+        },
+        {
+          "start": 179480,
+          "removeBytes": 166,
+          "restoreUtf8": "  async detail(uid: number, orderId: string) {\n    return this.readSnapshot((service) => service.readDetail(uid, orderId));\n"
+        },
+        {
+          "start": 179651,
+          "removeBytes": 1032,
+          "restoreUtf8": "  private async readDetail(uid: number, orderId: string) {\n    const order = await this.container.storeOrderDao.findByOrderId(orderId);\n    if (!order || order.uid !== uid || order.isDel !== 0 || order.isSystemDel !== 0) {\n      throw new NotFoundException(\"订单不存在\");\n"
+        },
+        {
+          "start": 181121,
+          "removeBytes": 99,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts",
+      "current": {
+        "bytes": 63144,
+        "sha256": "ebcd8d0efaedca6b68dc15c117bc62cdffde904f563192a604590e892cf3ab53",
+        "gitBlobSha1": "e2f663bfb0ac37a7c8ceea4489d145b1106ca7f2"
+      },
+      "predecessor": {
+        "bytes": 59978,
+        "sha256": "8d2129e1820f5aafd04f8cf061d0caa8f5291190d1f2b30fcb1db4f513e90340",
+        "gitBlobSha1": "0a0abff70ca64b4622f7d1da5d985f2f7fcb50c6"
+      },
+      "inverseEdits": [
+        {
+          "start": 548,
+          "removeBytes": 81,
+          "restoreUtf8": "import { ValidateException } from \"@/utils/errors\";\n"
+        },
+        {
+          "start": 59134,
+          "removeBytes": 3137,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-fab-settings.test.ts",
+      "current": {
+        "bytes": 14128,
+        "sha256": "d33ccc56f42da255e5fa4d8a98922311fe2cc90df0c4af4895bb91228b396272",
+        "gitBlobSha1": "d7b6e69a897b3fcc80c1ee7b512d7ea74a15a2b6"
+      },
+      "predecessor": {
+        "bytes": 13361,
+        "sha256": "47fa0bf537e1f541e38341696e036c18714bc2ef9670eb91081be393d3b0b248",
+        "gitBlobSha1": "2182a73fe48e35af36012839df56ca82f4f45571"
+      },
+      "inverseEdits": [
+        {
+          "start": 941,
+          "removeBytes": 55,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3552,
+          "removeBytes": 712,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}
