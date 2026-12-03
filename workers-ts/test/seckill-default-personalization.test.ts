@@ -184,7 +184,7 @@ describe('activity-only default seckill guarantees and specs', () => {
   it('retains product-relation lookup for the explicit SKU view reader', async () => {
     const f = fixture({ service: [2], activityEnsure: null, activitySpecs: null });
     const design = await f.readSelectionDesign();
-    expect(design.specs).toMatchObject([{ name: '基础参数', value: '不应出现在秒杀默认详情' }]);
+    expect(design).toMatchObject({ specs: [{ name: '基础参数', value: '不应出现在秒杀默认详情' }] });
     expect(f.queries.some(query => /from "store_product_relation"/i.test(query.sql))).toBe(true);
   });
 });
