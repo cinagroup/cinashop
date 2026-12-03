@@ -68,12 +68,15 @@
 
 <script setup lang="ts">
 import ThemePage from '@/components/ThemePage.vue';
-import { computed, onMounted, reactive, ref } from "vue";
-import { onLoad, onPullDownRefresh } from "@dcloudio/uni-app";
+import { computed, reactive, ref } from "vue";
+import { onLoad, onShow, onPullDownRefresh } from "@dcloudio/uni-app";
+import { useAuthStore } from "@/stores/auth";
 import { apiLotteryDraw, apiLotteryInfo, apiLotteryReceive, type LotteryInfo, type LotteryPrize } from "@/api/lottery";
 
 const factors = [{ value: 1, label: "积分" }, { value: 2, label: "余额" }, { value: 3, label: "支付" }, { value: 4, label: "评价" }, { value: 5, label: "邀请" }];
 const factor = ref(1);
+const auth = useAuthStore();
+let shownSession: number | undefined;
 const loading = ref(true);
 const drawing = ref(false);
 const info = ref<LotteryInfo | null>(null);
@@ -121,7 +124,15 @@ async function submitClaim() {
 }
 function goRecords() { uni.navigateTo({ url: "/pages/activity/lotteryRecords" }); }
 onLoad((options) => { const value = Number(options?.factor ?? 1); if (value >= 1 && value <= 5) factor.value = value; });
-onMounted(load);
+// Auth errors use the existing login page, which navigates back on success.
+onShow(() => {
+  if (shownSession === auth.sessionVersion) return;
+  const initial = shownSession === undefined;
+  shownSession = auth.sessionVersion;
+  if (!initial && !auth.isLoggedIn) { info.value = null; loading.value = false; return; }
+  info.value = null;
+  void load();
+});
 onPullDownRefresh(load);
 </script>
 

@@ -3,6 +3,7 @@ import { buyerReviewLegacyPath,buyerReviewQuery,buyerReviewPageRoute } from '../
 import { resolveCommunityPageRoute } from "../../../common/communityRoute";
 import { resolveCustomerWorkPageRoute } from '../../../common/customerWorkRoute';
 import { divisionStaffInviteReturnPath, parseDivisionStaffInviteRoute } from '../../../common/divisionStaff';
+import { legacyInviteLotteryPath, resolveLegacyInviteLotteryRoute } from '../../../common/legacyInviteLottery';
 export type LegacyRouteCoverage = "candidate_covered" | "partial_replacement";
 
 export interface LegacyRouteRule {
@@ -414,6 +415,10 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
   }
   if (path === "/pages/activity/goods_details/index") return resolveLegacyActivityDetail(query);
   if (path === "/pages/activity/integralDetail") return resolveLegacyActivityDetail(`${query}&type=4`);
+  if (path === legacyInviteLotteryPath) {
+    const invite = resolveLegacyInviteLotteryRoute(query);
+    if (invite !== null) return invite;
+  }
   const rule = LEGACY_ROUTE_RULES[path];
   const target = rule?.target ?? path;
   if (!REGISTERED_PAGE_ROUTES.has(target)) return "";

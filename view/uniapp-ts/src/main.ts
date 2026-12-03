@@ -8,8 +8,10 @@ import { prepareWorkOAuthRoute } from "@/composables/workContext";
 // #ifdef H5
 import {prepareMessageCenterEntry} from '@/utils/messageCenterEntry';
 import { prepareCollectionEntry } from '@/utils/collectionEntry';
+import { prepareLotteryEntry } from '@/utils/lotteryEntry';
 prepareMessageCenterEntry();
 prepareCollectionEntry();
+prepareLotteryEntry();
 // #endif
 
 prepareWorkOAuthRoute();
