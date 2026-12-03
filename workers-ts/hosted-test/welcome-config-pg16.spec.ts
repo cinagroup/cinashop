@@ -107,3 +107,41 @@ describe('Imported Work history on PostgreSQL 16', () => {
   expect(await page(3)).toMatchObject({ count: 2, list: [] });
  });
 });
+
+describe('Imported channel-code catalog on PostgreSQL 16', () => {
+ it('filters the selected category, unless name or type searches across all categories', async () => {
+  const db = container.db.$client;
+  await db`INSERT INTO public.work_channel_code (id,type,name,cate_id,status,create_time,delete_time) VALUES
+    (10,0,'campaign direct',4,1,600,NULL),
+    (20,0,'campaign direct other',5,1,500,NULL),
+    (30,1,'campaign cycle',4,0,400,NULL),
+    (40,1,'cycle other',5,1,400,NULL),
+    (50,0,'campaign deleted',4,1,700,800),
+    (60,1,'uncategorized',0,1,300,NULL)`;
+  const catalog = new EnterpriseWechatCatalogService(container);
+  const list = async (query: Record<string,string>, ids: number[], count: number) => {
+   const result = await catalog.channels(query);
+   expect(result.list.map(row => row.id)).toEqual(ids);
+   expect(result.count).toBe(count);
+   expect(result).toMatchObject({
+    catalog_authority:'postgresql_imported_history',
+    remote_write_authority:'not_migrated_requires_idempotent_outbox',
+    pii_display:'masked',
+   });
+  };
+  await list({cate_id:'4',name:'',type:''}, [10,30], 2);
+  await list({cate_id:'4',status:'0'}, [30], 1);
+  await list({cate_id:'0'}, [60], 1);
+  await list({cate_id:'4',name:'campaign'}, [10,20,30], 3);
+  await list({cate_id:'4',type:'0'}, [10,20], 2);
+  await list({cate_id:'4',name:'campaign',type:'1'}, [30], 1);
+  await list({cate_id:'4',keyword:'cycle',status:'1'}, [40], 1);
+  await list({cate_id:'4',type:'1',page:'1',limit:'1'}, [40], 3);
+  await list({cate_id:'4',type:'1',page:'2',limit:'1'}, [30], 3);
+  await list({cate_id:'4',type:'1',page:'3',limit:'1'}, [60], 3);
+  await list({cate_id:'4',type:'1',page:'4',limit:'1'}, [], 3);
+  await list({cate_id:'invalid',type:'0'}, [10,20], 2);
+  await expect(catalog.channels({cate_id:'invalid'})).rejects.toThrow('渠道码分类格式错误');
+  await expect(catalog.channels({type:'invalid'})).rejects.toThrow('渠道码类型格式错误');
+ });
+});

@@ -1089,8 +1089,17 @@ export class EnterpriseWechatCatalogService {
     const { page, limit } = pageQuery(query);
     const search = keyword(query.keyword ?? query.name);
     const status = optionalStatus(query.status);
+    const type = query.type === undefined || query.type === "" ? undefined
+      : integer(query.type, "渠道码类型", { fallback: 0, max: 255 });
+    // The PHP channel-code controller makes name/type searches global across
+    // categories. An explicit type zero is a search, not an omitted filter.
+    const category = search || type !== undefined || query.cate_id === undefined || query.cate_id === ""
+      ? undefined
+      : integer(query.cate_id, "渠道码分类", { fallback: 0 });
     const conditions: SQL[] = [isNull(workChannelCode.deleteTime)];
     if (status !== undefined) conditions.push(eq(workChannelCode.status, status));
+    if (type !== undefined) conditions.push(eq(workChannelCode.type, type));
+    if (category !== undefined) conditions.push(eq(workChannelCode.cateId, category));
     if (search) conditions.push(ilike(workChannelCode.name, like(search)));
     const where = and(...conditions);
     const [rows, totals] = await Promise.all([
