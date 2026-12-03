@@ -98,12 +98,14 @@
       <view v-if="combinationError" class="error">{{ combinationError }}<button size="mini" :disabled="combinationLoading" @tap="loadCombination(combinationPage)">重试拼团列表</button></view>
       <view v-if="combinationList.length" class="goods-list">
         <view v-for="g in combinationList" :key="g.id" class="goods-item" @tap="goCombination(g.id)">
+          <image v-if="g.image" :src="g.image" mode="aspectFill" class="combination-cover" />
           <view class="goods-info">
-            <view class="goods-name">{{ g.title }}</view>
+            <view class="goods-name"><text v-if="g.brand_name" class="seckill-brand">{{ g.brand_name }}</text>{{ g.title }}</view>
             <view class="goods-price">
               <text class="price">¥{{ g.price }}</text>
-              <text class="ot-price">{{ g.people }}人团</text>
+              <text class="ot-price">¥{{ g.product_price ?? g.ot_price }}</text>
             </view>
+            <text class="combination-info">{{ g.people }}人团<template v-if="g.pink_count !== undefined"> · 已拼{{ g.pink_count }}份</template></text>
           </view>
           <view class="go-btn">去拼团</view>
         </view>
@@ -339,6 +341,8 @@ onHide(suspendSeckill); onUnload(suspendSeckill);
 }
 
 /* The legacy list's admitted cover, frame and visible labels are display-only. */
+.combination-cover { flex: 0 0 160rpx; width: 160rpx; height: 160rpx; margin-right: 18rpx; border-radius: 12rpx; }
+.combination-info { font-size: 22rpx; color: #666; }
 .seckill-cover { position: relative; flex: 0 0 160rpx; height: 160rpx; margin-right: 18rpx; overflow: hidden; border-radius: 12rpx; }
 .seckill-image, .seckill-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
 .seckill-frame { pointer-events: none; }

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { ActivityService } from "../src/services/activity/ActivityService";
 import { PgDialect } from 'drizzle-orm/pg-core';
-import { storeActivity, storeProduct } from '../src/models/schema';
-import { StoreSeckillDao } from '../src/dao/activity/ActivityDaos';
+import { storeActivity, storeProduct, storeBrand } from '../src/models/schema';
+import { StoreCombinationDao, StoreSeckillDao } from '../src/dao/activity/ActivityDaos';
 
 describe("legacy activity-list compatibility", () => {
   it("returns the PHP seckill-index envelope using the Shanghai clock", async () => {
@@ -63,6 +63,8 @@ describe("legacy activity-list compatibility", () => {
       image: "/combination.png",
       price: "9.00",
       otPrice: "12.00",
+      productPrice: "11.00",
+      baseBrandId: 81,
       people: 3,
       quota: 8,
       quotaShow: 10,
@@ -101,10 +103,12 @@ describe("legacy activity-list compatibility", () => {
       ? { where: vi.fn().mockResolvedValue([{ id: 201, image: '' }]) }
       : table === storeProduct
         ? { where: vi.fn().mockResolvedValue([{ id: 101, type: 0, relationId: 0, brandId: 0 }]) }
+        : table === storeBrand ? { where: vi.fn().mockResolvedValue([{ id: 81, name: '实际品牌' }]) }
         : { where });
     const tx = { select: vi.fn().mockReturnValue({ from }), execute: vi.fn().mockResolvedValue([]) };
     const transaction = vi.fn(async (callback: (db: typeof tx) => Promise<unknown>) => callback(tx));
     const dao = vi.spyOn(StoreSeckillDao.prototype, 'getByTimeId').mockImplementation(getByTimeId);
+    const comboDao = vi.spyOn(StoreCombinationDao.prototype, 'list').mockImplementation(combinationList);
     const service = new ActivityService({
       db: { select: tx.select, transaction },
       storeSeckillDao: { getByTimeId },
@@ -126,7 +130,9 @@ describe("legacy activity-list compatibility", () => {
     await expect(service.combinationList(1, 6)).resolves.toEqual([expect.objectContaining({
       title: "拼团商品",
       product_id: 102,
-      product_price: 12,
+      product_price: 11,
+      ot_price: 12,
+      brand_name: '实际品牌',
       pink_count: 2,
     })]);
     await expect(service.bargainList(1, 6)).resolves.toEqual([expect.objectContaining({
@@ -144,9 +150,10 @@ describe("legacy activity-list compatibility", () => {
     })]);
     await service.combinationList(999_999, 50);
     expect(getByTimeId).toHaveBeenCalledWith("3", 1, 50);
-    expect(transaction).toHaveBeenCalledOnce();
+    expect(transaction).toHaveBeenCalledTimes(3);
     expect(tx.execute).toHaveBeenCalled();
     dao.mockRestore();
+    comboDao.mockRestore();
     expect(combinationList).toHaveBeenNthCalledWith(1, 1, 6);
     expect(combinationList).toHaveBeenNthCalledWith(2, 201, 50);
     expect(bargainList).toHaveBeenCalledWith(1, 6);

@@ -135,6 +135,17 @@ function activitySetup(send) {
   r.checkout.active.value = 'combination'; return r;
 }
 const listItem = id => ({ id, product_id: 70, title: `Combination ${id}`, image: '', people: 3, price: 10, ot_price: 12 });
+test('actual activity list retains original combination brand, normal product price and public group progress', async () => {
+  const item = { ...listItem(20), image: '/static/combination.png', product_price: 11,
+    brand_name: '𠀀'.repeat(60), pink_count: 7 };
+  const r = activitySetup(() => ({ data: [item] }));
+  try {
+    await r.start(); assert.deepEqual(r.checkout.combinationList.value[0], item);
+    r.checkout.goCombination(20);
+    assert.deepEqual(r.navigations, ['/pages/activity/detail?id=20']);
+  } finally { r.stop(); }
+});
+
 test('actual mobile combination list uses server pagination and only navigates a current activity', async () => {
   const r = activitySetup(call => ({ data: call.data.page === 1 ? Array.from({ length: 20 }, (_, i) => listItem(i + 20)) : [listItem(40)] }));
   try {

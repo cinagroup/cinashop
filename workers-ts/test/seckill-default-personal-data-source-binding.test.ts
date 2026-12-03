@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
-const { projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
-  projectSeckillListMetadataPredecessor: Projection; projectSeckillReplyStatsPredecessor: Projection; projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
+const { projectCombinationListMetadataPredecessor, projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
+  projectCombinationListMetadataPredecessor: Projection; projectSeckillListMetadataPredecessor: Projection; projectSeckillReplyStatsPredecessor: Projection; projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
 } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(import.meta.dirname, '../..');
@@ -46,7 +46,13 @@ describe('exact default seckill personal data historical layer', () => {
   it('binds the default-only reply statistics mode to the independent Git 07cae0de image', () => {
     const file=images[0].file, physical=readFileSync(resolve(root,file),'utf8');
     expect([Buffer.byteLength(physical),sha(physical),blob(physical)]).toEqual(
+      [49424,'9b7f84f2ad81b620dbad830c98b6d9b5911a7af3f716ea0e5d9e6971dff48942','89e0195c64c2bce0617de055865611cbc4116993']);
+    const beforeCombination=projectCombinationListMetadataPredecessor(file,physical);
+    expect([Buffer.byteLength(beforeCombination),sha(beforeCombination),blob(beforeCombination)]).toEqual(
       [48559,'66954d2018e95c930e7b8cea5f47ef3625ddf2e0c424f34b186255661c817c6c','ac5f09e4ab74afd118a6c3c13148dff2180a581a']);
+    for (const changed of [beforeCombination, physical+'\n', physical.replace('product_price: Number(item.productPrice)', 'product_price: 0')]) {
+      expect(() => projectCombinationListMetadataPredecessor(file,changed)).toThrow(/current source differs/);
+    }
     const current=projectSeckillListMetadataPredecessor(file,physical);
     expect([Buffer.byteLength(current),sha(current),blob(current)]).toEqual(
       [47678,'9bb63058de283d80ba4d9725e925d86725a14af3c801881b52c6342a7788171e','af5e31d5b8742dcd99f99a831377dd079441d578']);

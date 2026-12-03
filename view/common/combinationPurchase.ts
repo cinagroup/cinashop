@@ -10,7 +10,8 @@ export interface CombinationSelection {
   people: number; once_limit: number; total_limit: number; start_time: string | null; stop_time: string | null;
   date_window: 'future' | 'active' | 'ended'; skus: CombinationSku[]; groups: CombinationGroup[]; requested_group: CombinationGroup | null;
 }
-export interface CombinationItem { id: number; product_id: number; title: string; image: string; price: number; ot_price: number; people: number }
+export interface CombinationItem { id: number; product_id: number; title: string; image: string; price: number; ot_price: number; people: number;
+  product_price?: number; brand_name?: string; pink_count?: number }
 const invalid = (): never => { throw new Error('拼团数据格式错误，请刷新或稍后重试'); };
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : invalid();
@@ -39,8 +40,16 @@ export function parseCombinationList(value: unknown): CombinationItem[] {
     const row = record(value), id = int(row.id, 1);
     if (seen.has(id)) return invalid(); seen.add(id);
     const price = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : invalid();
-    return { id, product_id: int(row.product_id, 1), title: text(row.title), image: seckillImage(row.image),
+    const item: CombinationItem = { id, product_id: int(row.product_id, 1), title: text(row.title), image: seckillImage(row.image),
       people: int(row.people, 1), price: price(row.price), ot_price: price(row.ot_price) };
+    if (row.product_price !== undefined) item.product_price = price(row.product_price);
+    if (row.pink_count !== undefined) item.pink_count = int(row.pink_count, 0, 4_294_967_295);
+    if (row.brand_name !== undefined) {
+      const brand = text(row.brand_name);
+      if (brand.length > 200 || [...brand].length > 100) return invalid();
+      item.brand_name = brand;
+    }
+    return item;
   });
 }
 export function parseCombinationSelection(value: unknown, expectedId: number, requestedPinkId = 0): CombinationSelection {

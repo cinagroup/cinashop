@@ -49,7 +49,17 @@ const list = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(listRaw
 if (list.predecessorCommit !== 'c6623b49194d293a0ae7d27e6b7439dbfb944c38' || list.file !== files[0])
   throw Error('Seckill list metadata source scope differs');
 
+const combinationRaw = readFileSync(resolve(__dirname, '../fixtures/combination-list-metadata-predecessor-20261203.json'));
+if (sha(combinationRaw) !== '807f63453bc00f183ed654df06bef2c57ebd251bc9af52df117ab00e4b5e3cd0') throw Error('Combination list metadata source proof differs');
+const combination = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(combinationRaw));
+if (combination.predecessorCommit !== 'e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a' || combination.file !== files[0])
+  throw Error('Combination list metadata source scope differs');
+function projectCombinationListMetadataPredecessor(file, source) {
+  return file === combination.file ? restore(combination, source, 2) : source;
+}
+
 function projectSeckillListMetadataPredecessor(file, source) {
+  source = projectCombinationListMetadataPredecessor(file, source);
   return file === list.file ? restore(list, source, 4) : source;
 }
 
@@ -98,4 +108,4 @@ function restore(row, source, expectedEdits) {
   if (!whole(previous, row.predecessor)) throw Error('Seckill default personal data complete predecessor differs');
   return previous;
 }
-module.exports = { projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor };
+module.exports = { projectCombinationListMetadataPredecessor, projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor };

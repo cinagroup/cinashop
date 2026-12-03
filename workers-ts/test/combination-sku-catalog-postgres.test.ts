@@ -20,6 +20,7 @@ describe("read-only combination selection catalogue on disposable SQL", () => {
   it("paginates tied activity sorts deterministically through real list HTTP", async () => {
     await f.db.insert(storeCombination).values(Array.from({ length: 20 }, (_, index) => ({
       id: 31 + index, productId: 70, storeName: `分页拼团${31 + index}`, price: "6.25", people: 4,
+      startTime: new Date(Date.now() - 3_600_000), stopTime: new Date(Date.now() + 3_600_000),
     })));
     const list = async (page: number) => {
       const response = await f.app.request(`/api/combination/list?page=${page}&limit=20`, undefined, f.env);

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "file": "workers-ts/src/services/activity/ActivityService.ts",
+  "predecessorCommit": "e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a",
+  "current": {
+    "bytes": 49424,
+    "sha256": "9b7f84f2ad81b620dbad830c98b6d9b5911a7af3f716ea0e5d9e6971dff48942",
+    "gitBlobSha1": "89e0195c64c2bce0617de055865611cbc4116993"
+  },
+  "predecessor": {
+    "bytes": 48559,
+    "sha256": "66954d2018e95c930e7b8cea5f47ef3625ddf2e0c424f34b186255661c817c6c",
+    "gitBlobSha1": "ac5f09e4ab74afd118a6c3c13148dff2180a581a"
+  },
+  "inverseEdits": [
+    {
+      "start": 18,
+      "after": [
+        "  storeBrand,\n"
+      ],
+      "before": []
+    },
+    {
+      "start": 404,
+      "after": [
+        "  async combinationList(pageValue?: unknown, limitValue?: unknown) {\n",
+        "    const { page, limit } = normalizeListPage(pageValue, limitValue);\n",
+        "    const snapshot = await withTx(this.container, async tx => {\n",
+        "      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);\n",
+        "      await themeDeadlines(tx);\n",
+        "      const rows = await createContainerFromDb(tx).storeCombinationDao.list(page, limit);\n",
+        "      // Bind the brand to the original product ID, never the activity ID.\n",
+        "      // Legacy only displays a brand that is visible and not deleted.\n",
+        "      const brandIds = [...new Set(rows.map(item => item.baseBrandId).filter(id => id > 0))];\n",
+        "      const brands = brandIds.length ? await tx.select({ id: storeBrand.id, name: storeBrand.brandName })\n",
+        "        .from(storeBrand).where(and(inArray(storeBrand.id, brandIds), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0))) : [];\n",
+        "      // Keep the current catalogue media policy: store-owned goods use\n",
+        "      // platform media, while supplier goods retain their persisted scope.\n",
+        "      const pictures = rows.map(item => ({ image: item.image,\n",
+        "        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647\n",
+        "          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) }));\n",
+        "      return { rows, brands, pictures: await publicProductPictures(tx, pictures, 256) };\n",
+        "    });\n",
+        "    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);\n",
+        "    const brandNames = new Map(snapshot.brands.map(brand => [brand.id, brand.name]));\n",
+        "    return snapshot.rows.map((item, index) => ({\n",
+        "      id: item.id,\n",
+        "      title: item.storeName,\n",
+        "      image: images[index] ?? '',\n",
+        "      price: Number(item.price),\n",
+        "      product_id: item.productId,\n",
+        "      people: item.people,\n",
+        "      quota: item.quota,\n",
+        "      quota_show: item.quotaShow,\n",
+        "      stock: item.stock,\n",
+        "      product_price: Number(item.productPrice),\n",
+        "      ot_price: Number(item.otPrice),\n",
+        "      pink_count: Math.max(0, item.quotaShow - item.quota),\n",
+        "      brand_name: brandNames.get(item.baseBrandId) ?? '',\n",
+        "    }));\n",
+        "  }\n",
+        "\n"
+      ],
+      "before": [
+        "  async combinationList(pageValue?: unknown, limitValue?: unknown) {\n",
+        "    const { page, limit } = normalizeListPage(pageValue, limitValue);\n",
+        "    const rows = await this.container.storeCombinationDao.list(page, limit);\n",
+        "    // Match the existing combination SKU view: store-owned goods use shared\n",
+        "    // platform media, while supplier goods keep their persisted supplier scope.\n",
+        "    const pictures = rows.map(item => ({ image: item.image,\n",
+        "      ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647\n",
+        "        ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) }));\n",
+        "    const images = await renderProductPictures(this.env?.APP_KEY,\n",
+        "      await publicProductPictures(this.container.db, pictures, 256));\n",
+        "    return rows.map((item, index) => ({\n",
+        "      id: item.id,\n",
+        "      title: item.storeName,\n",
+        "      image: images[index] ?? '',\n",
+        "      price: Number(item.price),\n",
+        "      product_id: item.productId,\n",
+        "      people: item.people,\n",
+        "      quota: item.quota,\n",
+        "      quota_show: item.quotaShow,\n",
+        "      stock: item.stock,\n",
+        "      product_price: Number(item.otPrice),\n",
+        "      ot_price: Number(item.otPrice),\n",
+        "      pink_count: Math.max(0, item.quotaShow - item.quota),\n",
+        "      brand_name: \"\",\n",
+        "    }));\n",
+        "  }\n",
+        "\n"
+      ]
+    }
+  ]
+}

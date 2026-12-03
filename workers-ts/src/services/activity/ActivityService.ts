@@ -16,6 +16,7 @@ import {
   legacyCategory,
   storeActivity,
   storeBargainUserHelp,
+  storeBrand,
   storeCouponIssue,
   storeCouponIssueUser,
   storeCouponUser,
@@ -403,15 +404,25 @@ export class ActivityService {
 
   async combinationList(pageValue?: unknown, limitValue?: unknown) {
     const { page, limit } = normalizeListPage(pageValue, limitValue);
-    const rows = await this.container.storeCombinationDao.list(page, limit);
-    // Match the existing combination SKU view: store-owned goods use shared
-    // platform media, while supplier goods keep their persisted supplier scope.
-    const pictures = rows.map(item => ({ image: item.image,
-      ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
-        ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) }));
-    const images = await renderProductPictures(this.env?.APP_KEY,
-      await publicProductPictures(this.container.db, pictures, 256));
-    return rows.map((item, index) => ({
+    const snapshot = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const rows = await createContainerFromDb(tx).storeCombinationDao.list(page, limit);
+      // Bind the brand to the original product ID, never the activity ID.
+      // Legacy only displays a brand that is visible and not deleted.
+      const brandIds = [...new Set(rows.map(item => item.baseBrandId).filter(id => id > 0))];
+      const brands = brandIds.length ? await tx.select({ id: storeBrand.id, name: storeBrand.brandName })
+        .from(storeBrand).where(and(inArray(storeBrand.id, brandIds), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0))) : [];
+      // Keep the current catalogue media policy: store-owned goods use
+      // platform media, while supplier goods retain their persisted scope.
+      const pictures = rows.map(item => ({ image: item.image,
+        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
+          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) }));
+      return { rows, brands, pictures: await publicProductPictures(tx, pictures, 256) };
+    });
+    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);
+    const brandNames = new Map(snapshot.brands.map(brand => [brand.id, brand.name]));
+    return snapshot.rows.map((item, index) => ({
       id: item.id,
       title: item.storeName,
       image: images[index] ?? '',
@@ -421,10 +432,10 @@ export class ActivityService {
       quota: item.quota,
       quota_show: item.quotaShow,
       stock: item.stock,
-      product_price: Number(item.otPrice),
+      product_price: Number(item.productPrice),
       ot_price: Number(item.otPrice),
       pink_count: Math.max(0, item.quotaShow - item.quota),
-      brand_name: "",
+      brand_name: brandNames.get(item.baseBrandId) ?? '',
     }));
   }
 
