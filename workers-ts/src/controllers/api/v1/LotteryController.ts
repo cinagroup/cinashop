@@ -1,3 +1,5 @@
+import { LotteryFollowRequired } from '@/services/activity/LotteryDrawFollow';
+import { publishLotteryInvitationQr } from '@/services/wechat/LotteryInvitationQr';
 import type { Context } from "hono";
 import type { AppVariables, Env } from "@/env";
 import { LotteryService } from "@/services/activity/LotteryService";
@@ -46,7 +48,7 @@ async function boundedBody(c: C): Promise<Record<string, unknown>> {
 }
 
 function service(c: C): LotteryService {
-  return new LotteryService(c.get("container"),c.env.APP_KEY);
+  return new LotteryService(c.get("container"), c.env.APP_KEY);
 }
 
 export async function info(c: C) {
@@ -56,7 +58,16 @@ export async function info(c: C) {
 export async function draw(c: C) {
   c.header("Cache-Control", "private, no-store");
   const wechatTerminal = c.req.header("Form-type")?.toLowerCase() === "wechat";
-  return jsonOk(c, await service(c).draw(c.get("uid"), await boundedBody(c), wechatTerminal), "抽奖成功");
+  const uid = c.get("uid");
+  try {
+    return jsonOk(c, await service(c).draw(uid, await boundedBody(c), wechatTerminal), "抽奖成功");
+  } catch (error) {
+    if (!(error instanceof LotteryFollowRequired)) throw error;
+    const prompt = await publishLotteryInvitationQr(c.get("container"), c.env, uid, {
+      uid: c.get("socketAuthId"), authVersion: c.get("socketAuthVersion"), expiresAt: c.get("socketTokenExp"),
+    }, error.credentialStamp);
+    return jsonOk(c, prompt, "请先关注公众号");
+  }
 }
 
 export async function receive(c: C) {

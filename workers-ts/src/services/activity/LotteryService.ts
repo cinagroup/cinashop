@@ -349,9 +349,9 @@ export function shouldGrantReferralChance(
 // Count the same physical user rows as UserJob::subscribeSpreadLottery.
 // Its daily term counts all referrals, and equality with the cap skips the award.
 export async function recordOfficialSubscriptionLottery(
-  tx: DbClient, eventId: number, subscriberUid: number, siteOrigin: string, parent: number, now: number,
+  tx: DbClient, eventId: number, subscriberUid: number, siteOrigin: string, parent: number, now: number, seckillNotice = true,
 ) {
-  const installed = await firstFollowNoticeInstalled(tx);
+  const installed = seckillNotice && await firstFollowNoticeInstalled(tx);
   if (!installed && !parent) return;
   const notice = installed ? sql`, notice AS (
     INSERT INTO ${firstFollowTable}(event_id,subscriber_uid,site_origin,lottery_id,lottery_name,lottery_image)

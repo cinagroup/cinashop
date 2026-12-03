@@ -43,6 +43,7 @@ import { LegacyShareCodeService } from '@/services/other/LegacyShareCodeService'
 import { findMembershipOrderByOrderId } from "@/services/user/PaidMembershipService";
 import { emitOperationalEvent, operationalErrorCode } from "@/utils/observability";
 import { WechatAuthService, type OfficialSubscriberProfile } from "./WechatAuthService";
+import { admitLotteryInvitationQr, lotteryQrNamespace, requireLotteryCallbackAccount } from './LotteryInvitationQr';
 import { readSeckillQrCallbackNews, seckillQrScene, type SeckillQrCallbackNews } from './SeckillQrCallbackNews';
 import {
   persistSeckillQrScanInTx, processSeckillQrScanDelivery, processSeckillFirstFollowNotice,
@@ -308,7 +309,10 @@ export class WechatCallbackService {
     const identity = await callbackIdentity(normalized);
     const origin = this.env.SECKILL_QR_CALLBACK_SITE_ORIGIN;
     let persisted: PersistedCallback;
-    if (encrypted && source === 'official' && origin && normalized.payload.ticket &&
+    if (source === 'official' && lotteryQrNamespace(normalized.payload.eventKey)) {
+      if (!encrypted) throw new Error('wechat_lottery_encrypted_callback_required');
+      persisted = await this.persist(normalized, identity, {}, undefined, undefined, config);
+    } else if (encrypted && source === 'official' && origin && normalized.payload.ticket &&
         seckillQrScene(normalized.msgType, normalized.eventType, normalized.payload.eventKey) !== null) {
       // A duplicate receives its first committed reply even after the ticket or
       // merchandise becomes unavailable. No delivery is derived from a replay.
@@ -408,12 +412,21 @@ export class WechatCallbackService {
   }
 
   private async persist(callback: NormalizedWechatCallback, identity: CallbackIdentity, reply: Record<string, unknown>,
-    routineSource?: RoutineAppIdSource, news?: SeckillQrCallbackNews | null): Promise<PersistedCallback> {
+    routineSource?: RoutineAppIdSource, news?: SeckillQrCallbackNews | null, lotteryConfig?: CallbackConfig): Promise<PersistedCallback> {
     const { payloadHash, subjectKeyHash, eventKey } = identity;
     const now = Math.floor(Date.now() / 1000);
     const replayKey = crypto.randomUUID();
     const save = async (tx: DbClient) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${callback.source}:${eventKey}`}, 0))`);
+      if (lotteryConfig) {
+        const [prior] = await tx.select({reply: wechatCallbackEvent.replyPayload}).from(wechatCallbackEvent).where(and(
+          eq(wechatCallbackEvent.source, callback.source), eq(wechatCallbackEvent.eventKey, eventKey))).limit(1);
+        if (prior) {
+          await requireLotteryCallbackAccount(tx, this.env, callback.appId, prior.reply.lotteryCredentialStamp);
+        } else {
+          reply = await admitLotteryInvitationQr(tx, this.env, callback, lotteryConfig);
+        }
+      }
       const inserted = await tx.insert(wechatCallbackEvent).values({
         source: callback.source,
         eventKey,
@@ -693,9 +706,12 @@ export class WechatCallbackService {
     if (type === "follow" && event.eventType === "subscribe") {
       const createUser = await new SystemConfigService(this.container, this.env).get("create_wechat_user");
       if (["1", "true", "yes", "on"].includes(createUser.trim().toLowerCase())) {
-        const prepared = await new WechatAuthService(this.container, this.env)
-          .reconcileOfficialSubscriber(openid, dedicatedScan(event) && this.env.SECKILL_QR_CALLBACK_SITE_ORIGIN
-            ? { eventId: event.id, replayKey: event.replayKey, leaseToken, appId: event.appId } : undefined);
+        const receipt = {eventId: event.id, replayKey: event.replayKey, leaseToken, appId: event.appId};
+        const lotteryStamp = event.replyPayload?.lotteryCredentialStamp;
+        const evidence = event.replyPayload?.lotteryInvitationQr === true && typeof lotteryStamp === 'string'
+          ? {...receipt, lotteryStamp}
+          : dedicatedScan(event) && this.env.SECKILL_QR_CALLBACK_SITE_ORIGIN ? receipt : undefined;
+        const prepared = await new WechatAuthService(this.container, this.env).reconcileOfficialSubscriber(openid, evidence);
         await this.bindScanReferral(event, prepared.uid);
         return prepared;
       }
@@ -738,7 +754,7 @@ export class WechatCallbackService {
     const ticket = String(event.payload.ticket ?? "");
     // Dedicated tickets are account-scoped. The generic channel lookup is
     // unscoped and cannot assign a referral for this ticket.
-    if (dedicatedScan(event) || !uid || !ticket) return;
+    if (dedicatedScan(event) || event.replyPayload?.lotteryInvitationQr === true || !uid || !ticket) return;
     const legacySpread = await new LegacyShareCodeService(this.container,this.env)
       .referrer(String(event.payload.eventKey??event.eventKey??''),ticket);
     if (legacySpread !== null) {
@@ -899,6 +915,9 @@ export class WechatCallbackService {
     const payload = event.payload;
     const openid = String(payload.fromUser ?? event.fromUser);
     if (type === "follow") {
+      if (event.replyPayload?.lotteryInvitationQr === true) {
+        await requireLotteryCallbackAccount(tx, this.env, event.appId, event.replyPayload.lotteryCredentialStamp);
+      }
       const subscribe = event.eventType === "subscribe" ? 1 : 0;
       const profile = prepared.profile;
       if (profile && (!prepared.uid || profile.openid !== openid)) throw new Error("wechat_callback_follow_identity_changed");
@@ -1003,7 +1022,7 @@ export class WechatCallbackService {
     uid: number | undefined,
     isFollow: 0 | 1,
   ): Promise<boolean> {
-    if (dedicatedScan(event)) return true; // Counted atomically with the first encrypted receipt.
+    if (dedicatedScan(event) || event.replyPayload?.lotteryInvitationQr === true) return true; // Counted atomically with the first encrypted receipt.
     const ticket = String(event.payload.ticket ?? "");
     if (!ticket) return false;
     const rows = await tx.select({ qr: qrcode, channel: wechatQrcode }).from(qrcode)

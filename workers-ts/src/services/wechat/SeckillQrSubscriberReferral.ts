@@ -4,6 +4,7 @@ import type { DbClient } from '@/lib/di';
 import { recordOfficialSubscriptionLottery } from '@/services/activity/LotteryService';
 import { normalizeConfigScalar } from '@/utils/config';
 import { readOfficialAccountCredentialsInTx, type OfficialAccountCredentials } from './OfficialAccountRuntimeConfig';
+import { requireLotteryCallbackAccount } from './LotteryInvitationQr';
 import { seckillQrScene } from './SeckillQrCallbackNews';
 
 export interface SeckillSubscribeReceipt {
@@ -11,6 +12,7 @@ export interface SeckillSubscribeReceipt {
   replayKey: string;
   leaseToken: string;
   appId: string;
+  lotteryStamp?: string;
 }
 
 const unavailable = () => new Error('seckill_subscriber_referral_evidence_unavailable');
@@ -88,26 +90,32 @@ export async function applySeckillSubscriberReferral(
   tx: DbClient, env: Env, receipt: SeckillSubscribeReceipt, credentials: Pick<OfficialAccountCredentials, 'appId' | 'stamp'>,
   openid: string, uid: number, now: number, existing?: ExistingSubscriber | AuthorizedBinding,
 ): Promise<void> {
-  const siteOrigin = env.SECKILL_QR_CALLBACK_SITE_ORIGIN;
+  const fromLottery = receipt.lotteryStamp !== undefined;
+  const siteOrigin = fromLottery ? env.PUBLIC_H5_ORIGIN : env.SECKILL_QR_CALLBACK_SITE_ORIGIN;
   if (!siteOrigin || siteOrigin !== env.PUBLIC_H5_ORIGIN ||
       !Number.isSafeInteger(uid) || uid <= 0 || !openid || credentials.appId !== receipt.appId) throw unavailable();
   const current = await readOfficialAccountCredentialsInTx(tx, env);
   if (current.appId !== credentials.appId || current.stamp !== credentials.stamp) throw unavailable();
 
+  if (fromLottery) await requireLotteryCallbackAccount(tx, env, receipt.appId, receipt.lotteryStamp);
   const rows = await tx.execute<{ scene: string }>(sql`
-    SELECT e.payload->>'eventKey' AS scene FROM ONLY public.wechat_callback_outbox o
+    SELECT ${fromLottery ? sql`e.reply_payload->>'lotteryOwnerUid'` : sql`e.payload->>'eventKey'`} AS scene FROM ONLY public.wechat_callback_outbox o
     JOIN ONLY public.wechat_callback_event e ON e.id=o.event_id AND e.replay_key=o.replay_key
-    JOIN ONLY public.seckill_qr_scan_delivery_v1 d ON d.event_id=e.id
+    ${fromLottery ? sql`` : sql`JOIN ONLY public.seckill_qr_scan_delivery_v1 d ON d.event_id=e.id`}
     WHERE e.id=${receipt.eventId} AND e.replay_key=${receipt.replayKey} AND e.source='official'
       AND e.app_id=${receipt.appId} AND e.from_user=${openid} AND e.payload->>'fromUser'=e.from_user
       AND e.msg_type='event' AND e.event_type='subscribe'
-      AND e.reply_payload @> '{"type":"transfer","seckillQrScan":true}'::jsonb
-      AND e.event_time BETWEEN d.issued_at AND d.expires_at
+      AND ${fromLottery ? sql`e.reply_payload @> '{"type":"news","lotteryInvitationQr":true}'::jsonb
+        AND e.reply_payload->>'lotteryCredentialStamp'=${current.stamp}` : sql`e.reply_payload @> '{"type":"transfer","seckillQrScan":true}'::jsonb
+      AND e.event_time BETWEEN d.issued_at AND d.expires_at`}
       AND o.status='PROCESSING' AND e.status='PROCESSING' AND o.lease_token=${receipt.leaseToken}
       AND o.lease_token<>'' AND e.lease_token=o.lease_token
       AND LEAST(o.lease_until,e.lease_until)>=floor(extract(epoch FROM clock_timestamp()))
     FOR SHARE OF o,e`).catch(() => { throw unavailable(); });
-  const parent = rows.length === 1 ? seckillQrScene('event', 'subscribe', rows[0].scene) : null;
+  const scene = rows.length === 1 ? rows[0].scene : '';
+  const parent = fromLottery
+    ? (/^[1-9][0-9]{0,9}$/.test(scene) && Number(scene) <= 2147483647 ? Number(scene) : null)
+    : seckillQrScene('event', 'subscribe', scene);
   if (parent === null) throw unavailable();
   if (existing && 'bindingId' in existing) {
     // Take the first-follow transition in the same commit as the award. A prior
@@ -131,7 +139,7 @@ export async function applySeckillSubscriberReferral(
       ) AS previously_followed`);
     if (claimed.length !== 1 || typeof claimed[0].previously_followed !== 'boolean') throw unavailable();
     const { previously_followed, spread_uid } = claimed[0];
-    if (!previously_followed) await recordOfficialSubscriptionLottery(tx, receipt.eventId, uid, siteOrigin, spread_uid, now);
+    if (!previously_followed) await recordOfficialSubscriptionLottery(tx, receipt.eventId, uid, siteOrigin, spread_uid, now, !fromLottery);
     return;
   }
   if (existing) {
@@ -149,5 +157,5 @@ export async function applySeckillSubscriberReferral(
   if (parent) await bindSubscriber(tx, parent, uid, now, existing);
   // For a first official binding PHP passes the original scene even when the
   // existing-member policy preserves a different permanent referrer.
-  await recordOfficialSubscriptionLottery(tx, receipt.eventId, uid, siteOrigin, parent, now);
+  await recordOfficialSubscriptionLottery(tx, receipt.eventId, uid, siteOrigin, parent, now, !fromLottery);
 }

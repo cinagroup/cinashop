@@ -1051,7 +1051,8 @@ export class WechatAuthService {
     const openid = String(openidValue ?? "").trim();
     if (!openid || openid.length > 100) throw new ValidateException("公众号身份无效");
     const credentials = receipt ? await readOfficialAccountCredentials(this.container, this.env) : undefined;
-    if (receipt && credentials?.appId !== receipt.appId) throw new ValidateException("公众号扫码身份已变化");
+    if (receipt && (credentials?.appId !== receipt.appId ||
+        receipt.lotteryStamp !== undefined && credentials?.stamp !== receipt.lotteryStamp)) throw new ValidateException("公众号扫码身份已变化");
     const data = await this.officialUserInfo(openid, credentials);
     if ((receipt || data.openid != null) && data.openid !== openid) throw new ValidateException("公众号扫码身份不一致");
     const unionid = data.unionid ?? "";

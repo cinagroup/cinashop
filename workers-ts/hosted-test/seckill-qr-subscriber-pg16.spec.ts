@@ -21,7 +21,7 @@ beforeAll(async () => {
   db = container.db.$client;
 });
 beforeEach(async () => {
-  await db`TRUNCATE public.wechat_callback_outbox, public.wechat_callback_watermark,
+  await db`TRUNCATE public.lottery_invitation_qr_v1, public.wechat_callback_outbox, public.wechat_callback_watermark,
     public.seckill_qr_first_follow_notice_v1, public.seckill_qr_scan_delivery_v1, public.wechat_callback_event, public.seckill_default_qr_ticket_v1,
     public.luck_lottery_record, public.luck_prize, public.luck_lottery,
     public.user_spread, public.user_friends, public.wechat_user, public."user", public.system_config`;
@@ -56,7 +56,7 @@ async function storefront(storeOwned = false) {
 
   const kv = new Map<string, string>();
   const queue: WechatCallbackOutboxMessage[] = [];
-  const service = new WechatCallbackService(container, {
+  const env = {
     PUBLIC_H5_ORIGIN: site, SECKILL_QR_CALLBACK_SITE_ORIGIN: site, APP_KEY: randomUUID(),
     WECHAT_OFFICIAL_CALLBACK_TOKEN: token, WECHAT_OFFICIAL_CALLBACK_AES_KEY: aesKey,
     CONFIG_KV: {
@@ -66,10 +66,12 @@ async function storefront(storeOwned = false) {
     ORDER_QUEUE: { sendBatch: async (messages: { body: WechatCallbackOutboxMessage }[]) => {
       queue.push(...messages.map(message => message.body));
     } },
-  } as unknown as Env);
+  } as unknown as Env;
+  const service = new WechatCallbackService(container, env);
 
   const provider = {
-    openid, unionid: '', sends: [] as NewsMessage[],
+    openid, unionid: '', sends: [] as NewsMessage[], issued: [] as {ticket: string; scene: string}[],
+    qrResponse: (ticket: string): Response => Response.json({ticket, url:'https://fixture.invalid/code', expire_seconds:300}),
     respond: async (_message: NewsMessage): Promise<Response> => Response.json({ errcode: 0, errmsg: 'ok' }),
   };
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -82,6 +84,14 @@ async function storefront(storeOwned = false) {
       return Response.json({ access_token: accessToken, expires_in: 7200 });
     }
     expect(url.searchParams.get('access_token')).toBe(accessToken);
+    if (request.method === 'POST' && url.pathname === '/cgi-bin/qrcode/create') {
+      const body = await request.json() as { action_info: {scene: {scene_str: string}} };
+      expect(body).toEqual({action_name: 'QR_STR_SCENE', expire_seconds: 2592000,
+        action_info: {scene: {scene_str: expect.stringMatching(/^lottery1_[a-f0-9-]{36}$/u)}}});
+      const issued = {ticket: randomUUID(), scene: body.action_info.scene.scene_str};
+      provider.issued.push(issued);
+      return provider.qrResponse(issued.ticket);
+    }
     if (request.method === 'GET' && url.pathname === '/cgi-bin/user/info') {
       expect(url.searchParams.get('openid')).toBe(openid);
       return Response.json({ openid: provider.openid, unionid: provider.unionid, subscribe: 1, nickname: '扫码访客', subscribe_time: now() });
@@ -131,7 +141,18 @@ async function storefront(storeOwned = false) {
     if (!address) throw Error('Missing queued address.');
     return address;
   }
-  return { activityId: activity.id as number, openid, provider, queue, service, subscribe, unsubscribe };
+  async function lotteryEvent(issued: {ticket: string; scene: string}, kind: 'subscribe' | 'scan', eventTime = now()) {
+    const eventKey = (kind === 'subscribe' ? 'qrscene_' : '') + issued.scene;
+    const message = '<xml><ToUserName>official</ToUserName><FromUserName>' + openid + '</FromUserName>' +
+      '<MsgType>event</MsgType><Event>' + kind + '</Event><EventKey>' + eventKey + '</EventKey>' +
+      '<CreateTime>' + eventTime + '</CreateTime><Ticket>' + issued.ticket + '</Ticket></xml>';
+    const nonce = randomBytes(6).toString('hex');
+    const envelope = await encryptWechatReply(message, token, aesKey, appId, String(eventTime), nonce);
+    const query = {signature: '', msgSignature: wechatXmlText(envelope, 'MsgSignature')!, timestamp: String(eventTime), nonce};
+    const result = await service.receiveOfficial(query, envelope);
+    return {...result, xml: decryptWechatCallback(wechatEncryptedXmlValue(result.responseBody), aesKey, appId)};
+  }
+  return { activityId: activity.id as number, env, openid, provider, queue, service, subscribe, unsubscribe, lotteryEvent };
 }
 
 async function newReferrer() {
@@ -530,4 +551,110 @@ it('checks the current official follow before an authenticated invitation draw c
   await expectBlocked(scanner,2,1);
   expect(await (await draw(scanner,'h5')).json()).toMatchObject({status:200});
   expect(await chances(scanner)).toBe(1);
+});
+
+
+function invitationDraw(env: Env) {
+  const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+  app.use('*', async (c, next) => { c.set('container', container); await next(); });
+  app.onError(errorHandler);
+  app.route('/api/v2', v2Routes);
+  return async (uid: number, id: number) => {
+    const [member] = await db`SELECT pwd FROM public."user" WHERE uid=${uid}`;
+    const {token} = await createToken(uid, 'api', md5(member.pwd), env.APP_KEY);
+    return app.request('/api/v2/lottery', {method: 'POST', headers: {Authorization: token, 'Form-type':'wechat'},
+      body: JSON.stringify({id, type:5, uid: uid+1})}, env);
+  };
+}
+
+it('publishes an owner ticket from the registered draw and admits its encrypted first follow exactly once', async () => {
+  const f = await storefront(), inviter = await newReferrer();
+  const draw = invitationDraw(f.env), id = await activeReferralLottery(2, 2, 8);
+  await db`INSERT INTO public.luck_prize(lottery_id,name,type,chance,total) VALUES (${id},'谢谢参与',1,1,-1)`;
+  const concurrent = await Promise.all([draw(inviter,0), draw(inviter,0)]);
+  expect(concurrent.map(response => response.status)).toContain(200);
+  expect(concurrent.every(response => [200,503].includes(response.status))).toBe(true);
+  const response = await draw(inviter,0);
+  expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+  expect(f.provider.issued).toHaveLength(1);
+  const issued = f.provider.issued[0];
+  expect(await response.json()).toEqual({status:200, msg:'请先关注公众号',
+    data:{code:'subscribe',url:'https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=' + issued.ticket}});
+  expect(await db`SELECT id FROM public.luck_lottery_record`).toHaveLength(0);
+  const before = await chances(inviter);
+  const other = await newReferrer();
+  expect((await draw(other,0)).status).toBe(200);
+  const another = f.provider.issued[1];
+  expect(another.scene).not.toBe(issued.scene);
+  await expect(f.lotteryEvent({...issued, ticket: another.ticket},'subscribe')).rejects.toThrow();
+  const time = now();
+  const received = await f.lotteryEvent(issued, 'subscribe', time);
+  expect(wechatXmlText(received.xml,'MsgType')).toBe('news');
+  expect(wechatXmlText(received.xml,'Url')).toBe(site + '/pages/goods/lottery/grids/index?type=5&spread=' + inviter + '&spid=' + inviter);
+  const duplicate = await f.lotteryEvent(issued,'subscribe',time);
+  expect(duplicate).toMatchObject({eventId:received.eventId,replayKey:received.replayKey,duplicate:true});
+  expect(await chances(inviter)).toBe(before);
+  expect(await f.service.dispatchById(received.outboxId)).toEqual({claimed:1,enqueued:1});
+  const address = f.queue.shift()!;
+  expect(await f.service.processMessage(address)).toBe('completed');
+  expect(await f.service.processMessage(address)).toBe('already-completed');
+  expect(await relation(f.openid)).toMatchObject([{spread_uid:inviter,subscribe:1,history:1}]);
+  expect(await chances(inviter)).toBe(before+2);
+  expect(await db`SELECT scans::int AS scans FROM public.lottery_invitation_qr_v1 WHERE uid=${inviter}`).toEqual([{scans:1}]);
+  // Scanning a member's invitation never gives the issuer the scanner's follow state.
+  expect(await (await draw(inviter,id)).json()).toMatchObject({data:{code:'subscribe'}});
+  const [scanner] = await db`SELECT uid FROM public.wechat_user WHERE openid=${f.openid}`;
+  await db`UPDATE public."user" SET spread_lottery=1 WHERE uid=${scanner.uid}`;
+  expect(await (await draw(scanner.uid,id)).json()).toMatchObject({data:{lottery_record_id:expect.any(Number)}});
+  expect(await db`SELECT uid FROM public.luck_lottery_record`).toEqual([{uid:scanner.uid}]);
+});
+
+it('rejects stale tickets after expiry or credential changes and fences an old callback before projection', async () => {
+  const f = await storefront(), owner = await newReferrer(), draw = invitationDraw(f.env);
+  expect((await draw(owner,0)).status).toBe(200);
+  const old = f.provider.issued[0];
+  await db`UPDATE public.lottery_invitation_qr_v1 SET reserved_at=reserved_at-400,issued_at=issued_at-400 WHERE uid=${owner}`;
+  await expect(f.lotteryEvent(old,'scan')).rejects.toThrow();
+  expect((await draw(owner,0)).status).toBe(200);
+  const current = f.provider.issued[1];
+  await expect(f.lotteryEvent(old,'scan')).rejects.toThrow();
+  const scan = await f.lotteryEvent(current,'scan');
+  expect(wechatXmlText(scan.xml,'MsgType')).toBe('news');
+  const follow = await f.lotteryEvent(current,'subscribe');
+  expect(await f.service.dispatchById(follow.outboxId)).toEqual({claimed:1,enqueued:1});
+  const address = f.queue.shift()!;
+  await db`UPDATE public.system_config SET value=value WHERE menu_name='wechat_appsecret'`;
+  await expect(f.service.processMessage(address)).rejects.toThrow();
+  expect(await db`SELECT uid FROM public.wechat_user`).toEqual([]);
+  // A new immutable event cannot inherit the previous generation's account authority.
+  await expect(f.lotteryEvent(current,'scan',now()+1)).rejects.toThrow();
+  expect((await draw(owner,0)).status).toBe(200);
+  expect(f.provider.issued).toHaveLength(3);
+  expect(await db`SELECT id FROM public.luck_lottery_record`).toHaveLength(0);
+});
+
+
+it('starts no provider work without 0209 and keeps an unacknowledged generation unusable', async () => {
+  const f = await storefront(), owner = await newReferrer(), draw = invitationDraw(f.env);
+  await db`ALTER TABLE public.lottery_invitation_qr_v1 RENAME TO lottery_fixture_before_0209`;
+  try {
+    expect((await draw(owner,0)).status).toBe(503);
+    expect(fetch).not.toHaveBeenCalled();
+  } finally {
+    await db`ALTER TABLE public.lottery_fixture_before_0209 RENAME TO lottery_invitation_qr_v1`;
+  }
+  const good = f.provider.qrResponse;
+  f.provider.qrResponse = () => { throw Error('synthetic lost acknowledgement'); };
+  expect((await draw(owner,0)).status).toBe(503);
+  expect((await draw(owner,0)).status).toBe(503);
+  expect(f.provider.issued).toHaveLength(1);
+  await expect(f.lotteryEvent(f.provider.issued[0],'scan')).rejects.toThrow();
+  await db`UPDATE public.lottery_invitation_qr_v1 SET reserved_at=reserved_at-90 WHERE uid=${owner}`;
+  f.provider.qrResponse = good;
+  expect((await draw(owner,0)).status).toBe(200);
+  expect(f.provider.issued).toHaveLength(2);
+  expect(f.provider.issued[1].scene).not.toBe(f.provider.issued[0].scene);
+  await expect(f.lotteryEvent(f.provider.issued[0],'subscribe')).rejects.toThrow();
+  expect(await db`SELECT id FROM public.wechat_callback_event`).toHaveLength(0);
+  expect(await db`SELECT id FROM public.luck_lottery_record`).toHaveLength(0);
 });

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { SQL } from 'drizzle-orm';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { AppVariables, Env } from '@/env';
 import type { Container } from '@/lib/di';
 import { user, luckLottery, luckPrize, systemConfig } from '@/models/schema';
@@ -11,7 +11,7 @@ import { createToken, md5 } from '@/utils/jwt';
 
 async function request(options: {
   id?: number; factor?: number; type?: number | string; form?: string; authenticated?: boolean;
-  verified?: boolean; configured?: boolean; gate?: boolean;
+  verified?: boolean; configured?: boolean; gate?: boolean; publish?: boolean;
 } = {}) {
   const { id = 8, factor = 5, type = 5, form = 'wechat', authenticated = true, verified = false, configured = true, gate = true } = options;
   const reads: string[] = [];
@@ -31,8 +31,17 @@ async function request(options: {
     execute(fragment: SQL) {
       const query = new PgDialect().sqlToQuery(fragment);
       if (query.sql.includes('pg_try_advisory_xact_lock_shared')) return [{ locked: gate }];
+      if (options.publish) {
+        if (query.sql.startsWith('SET LOCAL')) return [];
+        if (query.sql.includes('pg_catalog.has_table_privilege')) return [{ready:true}];
+        if (query.sql.includes('FROM ONLY public."user"') && query.sql.includes('md5(pwd)')) return [{uid:12}];
+        if (query.sql.includes('FROM ONLY public.lottery_invitation_qr_v1') && query.sql.includes('AS reserved')) return [];
+        if (query.sql.includes('INSERT INTO public.lottery_invitation_qr_v1')) return [];
+        if (query.sql.includes('FROM ONLY public.lottery_invitation_qr_v1') && query.sql.includes('generation=')) return [{uid:12}];
+        if (query.sql.includes('UPDATE ONLY public.lottery_invitation_qr_v1')) return [{uid:12}];
+      }
       expect(query.sql).toContain('FROM ONLY public.wechat_user');
-      expect(query.params).toEqual(['app-example', 12]);
+      expect(query.params).toEqual(['app-example', 12, expect.stringMatching(/^[0-9a-f]{64}$/u)]);
       reads.push('member-follow');
       return verified ? [{ uid: 12 }] : [];
     },
@@ -52,7 +61,8 @@ async function request(options: {
   const response = await app.request('/api/v2/lottery?uid=51', {
     method: 'POST', headers: { 'Form-type': form, Authorization: authenticated ? token : '' },
     body: JSON.stringify({ id, type, uid: 51, subscribed: true, isWechat: false }),
-  }, { APP_KEY: secret } as Env);
+  }, { APP_KEY: secret, ...(options.publish ? {PUBLIC_H5_ORIGIN:'https://fixture.invalid',
+    WECHAT_OFFICIAL_CALLBACK_TOKEN:'fixture-token', WECHAT_OFFICIAL_CALLBACK_AES_KEY:'A'.repeat(43)} : {}) } as Env);
   return { reads, status: response.status, body: await response.json(), cache: response.headers.get('Cache-Control') };
 }
 
@@ -79,4 +89,30 @@ it('reaches the normal prize lookup for current followers, other terminals and o
   }
   expect(await request({ verified: true })).toMatchObject({ reads: ['member', 'config', 'member-follow', 'activity', 'prizes'] });
   expect(await request({ factor: 2, type: 2 })).toMatchObject({ reads: ['member', 'activity', 'prizes'] });
+});
+
+
+it('returns the historical private subscribe prompt from a bounded official issuer', async () => {
+  const sent: string[] = [];
+  const mock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = new URL(String(input));
+    sent.push(url.pathname);
+    expect(init?.redirect).toBe('manual');
+    expect(url.origin).toBe('https://api.weixin.qq.com');
+    if (url.pathname === '/cgi-bin/token') {
+      expect(init?.method).toBe('GET');
+      return Response.json({access_token:'local-token',expires_in:7200});
+    }
+    expect(url.pathname).toBe('/cgi-bin/qrcode/create');
+    expect(url.searchParams.get('access_token')).toBe('local-token');
+    expect(JSON.parse(String(init?.body))).toEqual({action_name:'QR_STR_SCENE',expire_seconds:2592000,
+      action_info:{scene:{scene_str:expect.stringMatching(/^lottery1_[a-f0-9-]{36}$/u)}}});
+    return Response.json({ticket:'tmp +*',expire_seconds:600,url:'https://fixture.invalid/unused'});
+  });
+  try {
+    expect(await request({id:0,publish:true})).toMatchObject({status:200,cache:'private, no-store',body:{
+      status:200,msg:'请先关注公众号',data:{code:'subscribe',url:'https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=tmp+%2B%2A'},
+    }});
+    expect(sent).toEqual(['/cgi-bin/token','/cgi-bin/qrcode/create']);
+  } finally { mock.mockRestore(); }
 });
