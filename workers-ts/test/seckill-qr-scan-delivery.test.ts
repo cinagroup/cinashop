@@ -4,12 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env, WechatCallbackOutboxMessage } from '../src/env';
 import type { Container, DbClient } from '../src/lib/di';
 import type { WechatCallbackEvent } from '../src/models/schema/wechat_callback';
-import { dispatchPendingSeckillQrScans, persistSeckillQrScanInTx, processSeckillQrScanDelivery } from '../src/services/wechat/SeckillQrCallbackDelivery';
+import {
+  dispatchPendingSeckillFirstFollowNotices, dispatchPendingSeckillQrScans, persistSeckillQrScanInTx,
+  processSeckillFirstFollowNotice, processSeckillQrScanDelivery,
+} from '../src/services/wechat/SeckillQrCallbackDelivery';
 import { readPersistedSeckillQrCallbackNews, type SeckillQrCallbackNews } from '../src/services/wechat/SeckillQrCallbackNews';
+import { prepareSeckillFirstFollowNewsSend } from '../src/services/wechat/SeckillFirstFollowNewsSender';
 import { prepareSeckillQrNewsSend, type SeckillQrNewsSendResult } from '../src/services/wechat/SeckillQrNewsSender';
 
 vi.mock('../src/lib/di', () => ({ withTx: (c: {db: unknown}, fn: (tx: unknown) => unknown) => fn(c.db) }));
 vi.mock('../src/services/wechat/SeckillQrCallbackNews', () => ({ readPersistedSeckillQrCallbackNews: vi.fn() }));
+vi.mock('../src/services/wechat/SeckillFirstFollowNewsSender', () => ({ prepareSeckillFirstFollowNewsSend: vi.fn() }));
 vi.mock('../src/services/wechat/SeckillQrNewsSender', () => ({ prepareSeckillQrNewsSend: vi.fn() }));
 
 const dialect = new PgDialect();
@@ -25,13 +30,19 @@ const article: SeckillQrCallbackNews = {appId: event.appId, recipient: event.fro
   eventTime: queryTime, ticketIssuedAt: queryTime - 10, article: {title: '商品', description: '', image: '', url: site + '/product'}};
 const project = vi.mocked(readPersistedSeckillQrCallbackNews), prepare = vi.mocked(prepareSeckillQrNewsSend);
 
+const followSnapshot = { appId: event.appId, recipient: event.fromUser, eventTime: queryTime,
+  siteOrigin: site, subscriberUid: 91, lotteryId: 7, lotteryName: '首关抽奖', lotteryImage: '' };
+const prepareFollow = vi.mocked(prepareSeckillFirstFollowNewsSend);
+
 function fixture() {
   let state = 'pending', attempt: string | null = null;
   const flags = { loseReservationReply: false, loseFinish: false, expiresAt: queryTime + 1000 };
   const sendBatch = vi.fn(async () => {});
-  const env = { SECKILL_QR_CALLBACK_SITE_ORIGIN: site, ORDER_QUEUE: {sendBatch} } as unknown as Env;
+  const env = { SECKILL_QR_CALLBACK_SITE_ORIGIN: site, PUBLIC_H5_ORIGIN: site, ORDER_QUEUE: {sendBatch} } as unknown as Env;
   const execute = vi.fn(async (query: SQL) => {
     const {sql, params} = dialect.sqlToQuery(query);
+    if (sql.includes('AS "lotteryName"')) return state === 'pending'
+      ? [{ ...followSnapshot, revision: '10', eventRevision: '20' }] : [];
     if (sql.startsWith('SET LOCAL')) return [];
     if (sql.includes('WITH due AS')) return [{eventId: address.eventId, outboxId: address.outboxId, replayKey: address.replayKey}];
     if (sql.includes("SET state='skipped'")) { if (state === 'pending') state='skipped'; return []; }
@@ -57,7 +68,7 @@ function fixture() {
   return {container, env, flags, sendBatch, execute, select, state:()=>state, process:()=>processSeckillQrScanDelivery(container,env,address)};
 }
 
-beforeEach(() => { project.mockReset().mockResolvedValue(article); prepare.mockReset(); });
+beforeEach(() => { project.mockReset().mockResolvedValue(article); prepare.mockReset(); prepareFollow.mockReset(); });
 
 describe('durable seckill customer-service news delivery', () => {
   it('binds a counted scan to the existing encrypted event and active issuance in one SQL statement', async () => {
@@ -128,6 +139,43 @@ describe('durable seckill customer-service news delivery', () => {
     await g.process(); expect(g.state()).toBe('skipped'); expect(prepare).not.toHaveBeenCalled();
   });
 
+  it('binds the lottery snapshot and subscriber to the terminal outbox on both read and reservation', async () => {
+    const f = fixture();
+    const send = vi.fn(async () => {
+      expect(f.state()).toBe('sending');
+      return { outcome: 'accepted' } as const;
+    });
+    prepareFollow.mockResolvedValue(send);
+    const follow = () => processSeckillFirstFollowNotice(f.container, f.env, address);
+    await Promise.all([follow(), follow()]);
+    await follow();
+    expect(prepareFollow).toHaveBeenCalledWith(f.container, f.env, followSnapshot);
+    expect(send).toHaveBeenCalledOnce();
+    expect(prepare).not.toHaveBeenCalled();
+    const queries = f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q));
+    expect(queries.every(q => q.sql.includes('seckill_qr_first_follow_notice_v1'))).toBe(true);
+    for (const q of queries.filter(q => q.sql.includes('wechat_callback_event'))) {
+      expect(q.params).toEqual(expect.arrayContaining([site, address.eventId, address.outboxId, address.replayKey]));
+      expect(q.sql).toContain('n.subscriber_uid=u.uid');
+      expect(q.sql).toContain("e.event_type='subscribe'");
+    }
+  });
+
+  it('recovers a definitely unsent first-follow attempt and retains an ambiguous POST for reconciliation', async () => {
+    const f = fixture();
+    const follow = () => processSeckillFirstFollowNotice(f.container, f.env, address);
+    const ambiguous = vi.fn(async () => { throw Error('network reset'); });
+    prepareFollow.mockResolvedValueOnce(async () => ({outcome: 'not_submitted'})).mockResolvedValue(ambiguous);
+    await expect(follow()).rejects.toThrow('not_submitted');
+    expect(f.state()).toBe('pending');
+    await expect(dispatchPendingSeckillFirstFollowNotices(f.container, f.env)).resolves.toBe(1);
+    expect(f.sendBatch).toHaveBeenCalledWith([{body: address, contentType: 'json'}]);
+    await follow();
+    await follow();
+    expect(f.state()).toBe('unknown');
+    expect(ambiguous).toHaveBeenCalledOnce();
+  });
+
   it('scans bounded due pending rows and sends only existing callback addresses', async () => {
     const f=fixture(); await expect(dispatchPendingSeckillQrScans(f.container,f.env)).resolves.toBe(1);
     expect(f.sendBatch).toHaveBeenCalledWith([{body:address,contentType:'json'}]);
@@ -137,7 +185,10 @@ describe('durable seckill customer-service news delivery', () => {
 
   it('leaves uncommissioned environments free of new callback database and queue traffic', async () => {
     const f=fixture(); delete f.env.SECKILL_QR_CALLBACK_SITE_ORIGIN;
-    await f.process(); await expect(dispatchPendingSeckillQrScans(f.container,f.env)).resolves.toBe(0);
+    await f.process();
+    await processSeckillFirstFollowNotice(f.container, f.env, address);
+    await expect(dispatchPendingSeckillFirstFollowNotices(f.container, f.env)).resolves.toBe(0);
+    await expect(dispatchPendingSeckillQrScans(f.container,f.env)).resolves.toBe(0);
     expect(f.execute).not.toHaveBeenCalled(); expect(f.select).not.toHaveBeenCalled(); expect(f.sendBatch).not.toHaveBeenCalled();
   });
 });

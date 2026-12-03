@@ -136,8 +136,12 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     const dayStart = Date.parse('2026-12-03T00:00:00+08:00') / 1000;
     await applySeckillSubscriberReferral(f.tx, env, receipt, credentials, openid, 11, noon);
     const grant = f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q)).find(q => q.sql.includes('WITH activity'))!;
-    expect(grant.params).toEqual([5, 1, 0, noon, noon, 0, 0, dayStart, dayStart + 86400, 9, 9]);
+    expect(grant.params).toEqual([5, 1, 0, noon, noon, 0, 0, receipt.eventId, 11, site, dayStart, dayStart + 86400, 9, 9, 9]);
     expect(grant.sql).toContain('ORDER BY id DESC LIMIT 1');
+    expect(grant.sql).toContain('INSERT INTO public.seckill_qr_first_follow_notice_v1');
+    expect(grant.sql).toContain('id,name,image FROM activity');
+    expect(grant.sql).toContain('ON CONFLICT(event_id) DO NOTHING RETURNING lottery_id');
+    expect(grant.sql).toContain('JOIN notice n ON n.lottery_id=a.id');
     expect(grant.sql).toContain('SET spread_lottery=LEAST(');
     expect(grant.sql).toContain('e.referrals>0 AND e.referrals*e.spread_num<e.lottery_num');
   });
@@ -184,7 +188,7 @@ describe('official subscribe referrals for genuinely new accounts', () => {
       expect(claim.sql).toContain('w.subscribe_time=0');
       expect(queries.some(q => q.sql.includes('WITH promoter'))).toBe(false);
       const award = queries.find(q => q.sql.includes('WITH activity'));
-      expect(award?.params.at(-1)).toBe(kind === 'first follow' ? 17 : undefined);
+      expect(award?.params.at(-1)).toBe(kind === 'first follow' ? 17 : kind === 'no stored parent' ? 0 : undefined);
     },
   );
 
@@ -272,6 +276,6 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     if (kind === 'absent promoter') f.state.eligible = false;
     await expect(applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now)).resolves.toBeUndefined();
     const award = f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q)).find(q => q.sql.includes('WITH activity'));
-    expect(award?.params.at(-1)).toBe(kind === 'self' ? 11 : kind === 'absent promoter' ? 9 : undefined);
+    expect(award?.params.at(-1)).toBe(kind === 'self' ? 11 : kind === 'absent promoter' ? 9 : 0);
   });
 });

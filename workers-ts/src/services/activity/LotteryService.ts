@@ -341,19 +341,25 @@ export function shouldGrantReferralChance(
 
 // Count the same physical user rows as UserJob::subscribeSpreadLottery.
 // Its daily term counts all referrals, and equality with the cap skips the award.
-export async function grantOfficialSubscriptionLotteryChance(tx: DbClient, parent: number, now: number) {
+export async function recordOfficialSubscriptionLottery(
+  tx: DbClient, eventId: number, subscriberUid: number, siteOrigin: string, parent: number, now: number,
+) {
   const day = startOfChinaDay(now);
   await tx.execute(sql`
     WITH activity AS MATERIALIZED (
-      SELECT lottery_num_term,spread_num,lottery_num FROM ONLY public.luck_lottery
+      SELECT id,name,image,lottery_num_term,spread_num,lottery_num FROM ONLY public.luck_lottery
       WHERE ${activeLotteryConditions(5, now)}
       ORDER BY id DESC LIMIT 1
+    ), notice AS (
+      INSERT INTO public.seckill_qr_first_follow_notice_v1(event_id,subscriber_uid,site_origin,lottery_id,lottery_name,lottery_image)
+      SELECT ${eventId},${subscriberUid},${siteOrigin},id,name,image FROM activity
+      ON CONFLICT(event_id) DO NOTHING RETURNING lottery_id
     ), eligibility AS (
       SELECT a.*, CASE WHEN a.lottery_num_term=1 THEN
         (SELECT count(*) FROM ONLY public."user" WHERE delete_time IS NULL AND spread_time>=${day} AND spread_time<${day + 86400})
       ELSE
         (SELECT count(*) FROM ONLY public."user" WHERE delete_time IS NULL AND spread_uid=${parent})
-      END AS referrals FROM activity a
+      END AS referrals FROM activity a JOIN notice n ON n.lottery_id=a.id WHERE ${parent}::integer>0
     )
     UPDATE ONLY public."user" p SET spread_lottery=LEAST(e.lottery_num::bigint,p.spread_lottery::bigint+e.spread_num)
     FROM eligibility e WHERE p.uid=${parent} AND p.delete_time IS NULL

@@ -14,6 +14,7 @@ import * as delivery from '../src/services/wechat/SeckillQrCallbackDelivery';
 
 vi.mock('../src/services/wechat/SeckillQrCallbackDelivery', () => ({
   persistSeckillQrScanInTx: vi.fn(), processSeckillQrScanDelivery: vi.fn(), dispatchPendingSeckillQrScans: vi.fn(),
+  processSeckillFirstFollowNotice: vi.fn(), dispatchPendingSeckillFirstFollowNotices: vi.fn(),
 }));
 
 const appId = 'fixture-official', token = 'fixture-token';
@@ -193,6 +194,7 @@ describe('public encrypted seckill scan callback and authenticated outbox', () =
     expect(await f.service.processMessage(f.address())).toBe('completed');
     expect(f.state.watermark).toBe('scan');
     expect(f.state.event?.status).toBe('APPLIED');
+    expect(delivery.processSeckillFirstFollowNotice).not.toHaveBeenCalled();
     expect(delivery.processSeckillQrScanDelivery).toHaveBeenCalledTimes(1);
   });
 
@@ -225,16 +227,21 @@ describe('public encrypted seckill scan callback and authenticated outbox', () =
       throw Error('send interrupted');
     });
     await expect(f.service.processMessage(message)).rejects.toThrow('send interrupted');
+    expect(delivery.processSeckillFirstFollowNotice).toHaveBeenCalledOnce();
+    vi.mocked(delivery.processSeckillFirstFollowNotice).mockRejectedValueOnce(Error('lottery interrupted'));
+    await expect(f.service.processMessage(message)).rejects.toThrow('lottery interrupted');
     await expect(f.service.processMessage(message)).resolves.toBe('already-completed');
     f.state.outbox!.status = 'DEAD';
     await expect(f.service.processMessage(message)).resolves.toBe('dead');
     await expect(f.service.processMessage({ ...message, replayKey: 'wrong' })).rejects.toThrow('queue_message_mismatch');
     expect(creationSetting).toHaveBeenCalledTimes(1);
     expect(f.state.subscriptions).toEqual([1]);
-    expect(delivery.processSeckillQrScanDelivery).toHaveBeenCalledTimes(3);
+    expect(delivery.processSeckillQrScanDelivery).toHaveBeenCalledTimes(4);
+    expect(delivery.processSeckillFirstFollowNotice).toHaveBeenCalledTimes(4);
     f.state.event!.replyPayload = { type: 'transfer' };
     await expect(f.service.processMessage(message)).resolves.toBe('dead');
-    expect(delivery.processSeckillQrScanDelivery).toHaveBeenCalledTimes(3);
+    expect(delivery.processSeckillQrScanDelivery).toHaveBeenCalledTimes(4);
+    expect(delivery.processSeckillFirstFollowNotice).toHaveBeenCalledTimes(4);
   });
 
   it('recovers pending dedicated receipts on full dispatch only', async () => {
@@ -242,8 +249,10 @@ describe('public encrypted seckill scan callback and authenticated outbox', () =
     vi.spyOn(f.service as unknown as { dispatchCallbackOutboxes(): Promise<{claimed: number; enqueued: number}> },
       'dispatchCallbackOutboxes').mockResolvedValue({ claimed: 2, enqueued: 1 });
     vi.mocked(delivery.dispatchPendingSeckillQrScans).mockResolvedValue(3);
+    vi.mocked(delivery.dispatchPendingSeckillFirstFollowNotices).mockResolvedValue(2);
     expect(await f.service.dispatchPending(1, 22)).toEqual({ claimed: 2, enqueued: 1 });
     expect(delivery.dispatchPendingSeckillQrScans).not.toHaveBeenCalled();
-    expect(await f.service.dispatchPending()).toEqual({ claimed: 5, enqueued: 4 });
+    expect(delivery.dispatchPendingSeckillFirstFollowNotices).not.toHaveBeenCalled();
+    expect(await f.service.dispatchPending()).toEqual({ claimed: 7, enqueued: 6 });
   });
 });

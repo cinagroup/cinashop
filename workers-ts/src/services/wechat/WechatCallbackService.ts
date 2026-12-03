@@ -44,7 +44,10 @@ import { findMembershipOrderByOrderId } from "@/services/user/PaidMembershipServ
 import { emitOperationalEvent, operationalErrorCode } from "@/utils/observability";
 import { WechatAuthService, type OfficialSubscriberProfile } from "./WechatAuthService";
 import { readSeckillQrCallbackNews, seckillQrScene, type SeckillQrCallbackNews } from './SeckillQrCallbackNews';
-import { persistSeckillQrScanInTx, processSeckillQrScanDelivery, dispatchPendingSeckillQrScans } from './SeckillQrCallbackDelivery';
+import {
+  persistSeckillQrScanInTx, processSeckillQrScanDelivery, processSeckillFirstFollowNotice,
+  dispatchPendingSeckillQrScans, dispatchPendingSeckillFirstFollowNotices,
+} from './SeckillQrCallbackDelivery';
 import { readOfficialAccountCallbackConfig } from './OfficialAccountRuntimeConfig';
 import { readRoutineAppIdSource, withRoutineAppId, type RoutineAppIdSource } from './RoutineRuntimeConfig';
 import {
@@ -189,7 +192,7 @@ async function callbackIdentity(callback: NormalizedWechatCallback) {
 
 type CallbackIdentity = Awaited<ReturnType<typeof callbackIdentity>>;
 type PersistedCallback = Omit<ReceiveResult, 'responseBody'> & { reply: Record<string, unknown> };
-type CompletedScan = { kind: 'seckill-delivery'; result: 'already-completed' | 'dead' };
+type CompletedScan = { kind: 'seckill-delivery'; result: 'already-completed' | 'dead'; eventType: string };
 
 function parseReplyData(value: string | null): Record<string, unknown> {
   if (!value || value.length > 200_000) return {};
@@ -478,12 +481,13 @@ export class WechatCallbackService {
   async dispatchPending(limit = 20, onlyOutboxId?: number): Promise<{ claimed: number; enqueued: number }> {
     // A completed generic outbox can still own an unsent dedicated article.
     // The single-address HTTP dispatch remains limited to its own outbox.
-    const [generic, scans] = await Promise.all([
+    const recoverNews = onlyOutboxId === undefined && this.env.SECKILL_QR_CALLBACK_SITE_ORIGIN;
+    const [generic, scans, follows] = await Promise.all([
       this.dispatchCallbackOutboxes(limit, onlyOutboxId),
-      onlyOutboxId === undefined && this.env.SECKILL_QR_CALLBACK_SITE_ORIGIN
-        ? dispatchPendingSeckillQrScans(this.container, this.env) : 0,
+      recoverNews ? dispatchPendingSeckillQrScans(this.container, this.env) : 0,
+      recoverNews ? dispatchPendingSeckillFirstFollowNotices(this.container, this.env) : 0,
     ]);
-    return { claimed: generic.claimed + scans, enqueued: generic.enqueued + scans };
+    return { claimed: generic.claimed + scans + follows, enqueued: generic.enqueued + scans + follows };
   }
 
   private async dispatchCallbackOutboxes(limit: number, onlyOutboxId?: number) {
@@ -557,12 +561,21 @@ export class WechatCallbackService {
     if (typeof claim === 'string') return claim;
     if ('kind' in claim) {
       if (claim.kind === 'deferred') return claim;
-      await processSeckillQrScanDelivery(this.container, this.env, message);
+      await this.deliverSeckillNews(message, claim.eventType);
       return claim.result;
     }
     const result = await this.processClaim(claim);
-    if (dedicatedScan(claim.event)) await processSeckillQrScanDelivery(this.container, this.env, message);
+    if (dedicatedScan(claim.event)) await this.deliverSeckillNews(message, claim.event.eventType);
     return result;
+  }
+
+  private async deliverSeckillNews(message: WechatCallbackOutboxMessage, eventType: string) {
+    try {
+      await processSeckillQrScanDelivery(this.container, this.env, message);
+    } finally {
+      // The product article and first-follow lottery have independent receipts.
+      if (eventType === 'subscribe') await processSeckillFirstFollowNotice(this.container, this.env, message);
+    }
   }
 
   private async processClaim(claim: ClaimedCallback): Promise<'completed' | 'dead'> {
@@ -616,9 +629,9 @@ export class WechatCallbackService {
         throw new Error("wechat_callback_queue_message_mismatch");
       }
       if (outbox.status === "COMPLETED") return dedicatedScan(event)
-        ? { kind: 'seckill-delivery', result: 'already-completed' } : 'already-completed';
+        ? { kind: 'seckill-delivery', result: 'already-completed', eventType: event.eventType } : 'already-completed';
       if (outbox.status === "DEAD" || event.status === "DEAD") return dedicatedScan(event)
-        ? { kind: 'seckill-delivery', result: 'dead' } : 'dead';
+        ? { kind: 'seckill-delivery', result: 'dead', eventType: event.eventType } : 'dead';
       if (outbox.status === "PROCESSING" && outbox.leaseUntil > now) return "busy";
       if (outbox.availableTime > now) return { kind: "deferred" as const, delaySeconds: outbox.availableTime - now };
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([event.source, event.appId, event.subjectKeyHash])}, 0))`);
@@ -637,7 +650,7 @@ export class WechatCallbackService {
           .where(eq(wechatCallbackOutbox.id, outbox.id));
         await tx.update(wechatCallbackEvent).set({ status: "DEAD", leaseUntil: 0, leaseToken: "", lastErrorCode: "wechat_callback_attempts_exhausted", processedTime: now, updateTime: now })
           .where(eq(wechatCallbackEvent.id, event.id));
-        return dedicatedScan(event) ? { kind: 'seckill-delivery', result: 'dead' } : 'dead';
+        return dedicatedScan(event) ? { kind: 'seckill-delivery', result: 'dead', eventType: event.eventType } : 'dead';
       }
       await tx.update(wechatCallbackOutbox).set({ status: "PROCESSING", attemptCount, leaseUntil: now + PROCESS_LEASE_SECONDS, leaseToken, updateTime: now })
         .where(eq(wechatCallbackOutbox.id, outbox.id));

@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import type { DbClient } from '@/lib/di';
-import { grantOfficialSubscriptionLotteryChance } from '@/services/activity/LotteryService';
+import { recordOfficialSubscriptionLottery } from '@/services/activity/LotteryService';
 import { normalizeConfigScalar } from '@/utils/config';
 import { readOfficialAccountCredentialsInTx, type OfficialAccountCredentials } from './OfficialAccountRuntimeConfig';
 import { seckillQrScene } from './SeckillQrCallbackNews';
@@ -88,7 +88,8 @@ export async function applySeckillSubscriberReferral(
   tx: DbClient, env: Env, receipt: SeckillSubscribeReceipt, credentials: Pick<OfficialAccountCredentials, 'appId' | 'stamp'>,
   openid: string, uid: number, now: number, existing?: ExistingSubscriber | AuthorizedBinding,
 ): Promise<void> {
-  if (!env.SECKILL_QR_CALLBACK_SITE_ORIGIN || env.SECKILL_QR_CALLBACK_SITE_ORIGIN !== env.PUBLIC_H5_ORIGIN ||
+  const siteOrigin = env.SECKILL_QR_CALLBACK_SITE_ORIGIN;
+  if (!siteOrigin || siteOrigin !== env.PUBLIC_H5_ORIGIN ||
       !Number.isSafeInteger(uid) || uid <= 0 || !openid || credentials.appId !== receipt.appId) throw unavailable();
   const current = await readOfficialAccountCredentialsInTx(tx, env);
   if (current.appId !== credentials.appId || current.stamp !== credentials.stamp) throw unavailable();
@@ -130,7 +131,7 @@ export async function applySeckillSubscriberReferral(
       ) AS previously_followed`);
     if (claimed.length !== 1 || typeof claimed[0].previously_followed !== 'boolean') throw unavailable();
     const { previously_followed, spread_uid } = claimed[0];
-    if (!previously_followed && spread_uid) await grantOfficialSubscriptionLotteryChance(tx, spread_uid, now);
+    if (!previously_followed) await recordOfficialSubscriptionLottery(tx, receipt.eventId, uid, siteOrigin, spread_uid, now);
     return;
   }
   if (existing) {
@@ -145,9 +146,8 @@ export async function applySeckillSubscriberReferral(
       ORDER BY w.id LIMIT 1 FOR SHARE OF w`);
     if (witnesses.length !== 1 || witnesses[0].uid !== uid) throw unavailable();
   }
-  if (!parent) return;
-  await bindSubscriber(tx, parent, uid, now, existing);
+  if (parent) await bindSubscriber(tx, parent, uid, now, existing);
   // For a first official binding PHP passes the original scene even when the
   // existing-member policy preserves a different permanent referrer.
-  await grantOfficialSubscriptionLotteryChance(tx, parent, now);
+  await recordOfficialSubscriptionLottery(tx, receipt.eventId, uid, siteOrigin, parent, now);
 }
