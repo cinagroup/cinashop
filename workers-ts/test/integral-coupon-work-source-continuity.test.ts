@@ -7,7 +7,7 @@ const root=resolve(import.meta.dirname,'../..'),physical=(file:string)=>readFile
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
 const proof=JSON.parse(physical('workers-ts/test/fixtures/integral-coupon-work-predecessors-20261203.json')) as {predecessorCommit:string;sources:Array<{file:string;current:ReturnType<typeof image>;predecessor:ReturnType<typeof image>}>};
 describe('exact integral exchange, coupon centre and Work detail successor (historical only)',()=>{
-  it('pins all 21 reviewed predecessor files to the declared immutable release',()=>{
+  it('pins all 22 reviewed predecessor files to the declared immutable release',()=>{
     expect(proof.predecessorCommit).toBe('a870d8e75e4ac74ceb9b6066f4c630ca6e32aa8d');
     expect(proof.sources.map(row=>row.file)).toEqual([
       'view/common/orderListState.ts','view/common/pcProductDetailContent.ts','view/pc-ts/src/pages/order/OrderList.vue','view/pc-ts/test/order-list-lifecycle.test.mjs',
@@ -17,7 +17,7 @@ describe('exact integral exchange, coupon centre and Work detail successor (hist
       'workers-ts/src/controllers/api/v1/AdminEnterpriseWechatController.ts','workers-ts/src/controllers/api/v1/OrderController.ts',
       'workers-ts/src/routes/v2/index.ts','workers-ts/src/services/activity/StoreIntegralOrderService.ts','workers-ts/src/services/activity/V2CouponCompatibilityService.ts',
       'workers-ts/src/services/content/FabRouteRegistry.ts','workers-ts/src/services/order/StoreOrderCreateService.ts','workers-ts/src/services/work/EnterpriseWechatCatalogService.ts',
-      'workers-ts/test/admin-fab-settings.test.ts'
+      'workers-ts/test/admin-fab-settings.test.ts','workers-ts/test/diy-home-frontend-migration.test.ts'
     ]);
     expect(projectIntegralCouponWorkHistoricalInput('./'+proof.sources[0].file,'unchanged')).toBe('unchanged');
     expect(projectIntegralCouponWorkHistoricalInput('unrelated.ts','unchanged')).toBe('unchanged');

@@ -124,7 +124,7 @@ if (sha(fabRouteRaw) !== '8ecd91b4120dfd4fe4eff5e0e307a313f9c026959fd62ff1a49efe
 const fabRoute: { schema: string; predecessorCommit: string; sources: Row[]; readerWiring: Row } = JSON.parse(decode(fabRouteRaw));
 if (fabRoute.schema !== 'fab-route-reconciliation-predecessors/v1' || fabRoute.predecessorCommit !== 'cf75307557482b2bc30b9575d4f75e45da92abac') throw Error('FAB route reconciliation origin differs');
 const integralCouponWorkRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/integral-coupon-work-predecessors-20261203.json'));
-if (sha(integralCouponWorkRaw) !== '6c99d5549c3aa36abd26ab39663b0bf4c3964723e40040fb408c016a2e4b764d') throw Error('Integral exchange coupon and Work historical inputs differ');
+if (sha(integralCouponWorkRaw) !== '259871198dddd6a464ff6909cafa1b40dbc753c32b1f3a04923e4740643d3a51') throw Error('Integral exchange coupon and Work historical inputs differ');
 const integralCouponWork: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(integralCouponWorkRaw));
 if (integralCouponWork.schema !== 'integral-coupon-work-predecessors/v1' || integralCouponWork.predecessorCommit !== 'a870d8e75e4ac74ceb9b6066f4c630ca6e32aa8d') throw Error('Integral coupon Work history origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];

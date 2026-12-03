@@ -766,6 +766,41 @@
           "restoreUtf8": ""
         }
       ]
+    },
+    {
+      "file": "workers-ts/test/diy-home-frontend-migration.test.ts",
+      "current": {
+        "bytes": 33932,
+        "sha256": "f1813ed4f888e81a8eb41a2fb667bcd796959dae2191afe7b2e99bffc0dc7514",
+        "gitBlobSha1": "6ef6ee643b28629ff935dc657fba9074e60ebba0"
+      },
+      "predecessor": {
+        "bytes": 33230,
+        "sha256": "4319e1b92b115dffafa7f7d65b695bd8c2e716124da69c01d0a7f9173160c545",
+        "gitBlobSha1": "35e32d76a3e34308605b11b57af1b2b75a47221e"
+      },
+      "inverseEdits": [
+        {
+          "start": 1236,
+          "removeBytes": 423,
+          "restoreUtf8": "const commonSources = new Set(['communityRoute', 'communityShare', 'customerWorkRoute', 'customerWorkWriteoff', 'customerWorkIntent', 'userCenterDesign', 'divisionStaff', 'checkoutQuote']);\n"
+        },
+        {
+          "start": 2135,
+          "removeBytes": 83,
+          "restoreUtf8": "    exports, URL, TextEncoder, require: (dependency: string) => {\n"
+        },
+        {
+          "start": 2518,
+          "removeBytes": 142,
+          "restoreUtf8": "  if (!['../../../common/communityRoute', '../../../common/customerWorkRoute', '../../../common/divisionStaff'].includes(name)) throw Error(`Unexpected navigation pure dependency: ${name}`);\n"
+        },
+        {
+          "start": 14715,
+          "removeBytes": 501,
+          "restoreUtf8": ""
+        }
+      ]
     }
   ]
 }
