@@ -418,7 +418,7 @@ v1Routes.get("/category", authMiddleware({ force: false }), ProductController.ca
 v1Routes.get("/category_version", ProductController.categoryVersion);
 v1Routes.get("/level_category", ProductController.levelCategory);
 v1Routes.get("/products", authMiddleware({ force: false }), ProductController.lst);
-v1Routes.get("/presale/list", authMiddleware({ force: false }), ProductController.presaleList);
+v1Routes.get("/presale/list", authMiddleware({ force: false, readOnly: true }), ProductController.presaleList);
 v1Routes.get("/search/recommend/:type", authMiddleware({ force: false }), ProductController.searchRecommend);
 v1Routes.get("/search/filter", authMiddleware({ force: false }), ProductController.searchFilter);
 v1Routes.get("/brand", authMiddleware({ force: false }), ProductController.brand);

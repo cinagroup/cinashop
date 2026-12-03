@@ -42,6 +42,7 @@ import { readDetailDescription,renderDetailDescription,readDetailPackages } from
 import { publicProductPictures,renderProductPictures } from '@/services/activity/ProductAssetPolicy';
 import { resolveProductLabelIcons } from './ProductLabelAssetPolicy';
 import { isOperationalGroupName, operationalGroupPublicPictures, renderOperationalGroupPictures } from '@/services/content/OperationalGroupDataAssetPolicy';
+import { readPresaleCatalogCoupons } from '@/services/activity/PresaleCatalogCoupons';
 import { presaleProductVisibility, readPresaleCatalogAccount, validatePresaleCatalogUid, withPresaleCatalogSnapshot } from '@/services/activity/PresaleCatalogSnapshot';
 import { decoratePublicProductActivities } from './PublicProductActivityData';
 import { publicProductLabelIds, readPublicProductLabelMap } from './PublicProductLabelData';
@@ -687,7 +688,9 @@ export class PublicCatalogService {
       const pictures = await publicProductPictures(snapshot.db, rows.map(item => ({ image: item.image,
         ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
           ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) })), 256);
-      return { list: await new PublicCatalogService(snapshot, this.env).decorateProducts(rows.map(productListRow), now), count: Number(countRows[0]?.count ?? 0), pictures };
+      const coupons = await readPresaleCatalogCoupons(snapshot.db, rows.map(row => row.id), uid, now);
+      const list = rows.map(row => ({ ...productListRow(row), coupon: coupons.get(row.id) ?? [] }));
+      return { list: await new PublicCatalogService(snapshot, this.env).decorateProducts(list, now), count: Number(countRows[0]?.count ?? 0), pictures };
     });
     const images = await renderProductPictures(this.env.APP_KEY, result.pictures);
     return { list: result.list.map((item, index): Record<string, unknown> => ({ ...item, image: images[index] ?? '' })), count: result.count };
