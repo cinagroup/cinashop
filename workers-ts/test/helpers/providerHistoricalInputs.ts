@@ -79,7 +79,10 @@ const privilege: { manager: Row; financial: Row } = JSON.parse(decode(privilegeR
 const tableAccessRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/table-access-predecessor-20261203.json'));
 if (sha(tableAccessRaw) !== '2c723d890978f4425292e8ba72da4b491d2abd5188e72707566931fe40baf0b3') throw Error('Table access inventory historical input differs');
 const tableAccess: Row = JSON.parse(decode(tableAccessRaw));
-const membershipInputs = [tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
+const integralQueryRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/integral-batch-query-predecessor-20261203.json'));
+if (sha(integralQueryRaw) !== 'cf7afde05b7f17da2a8f68e880d75179393d614e5447417b53191a09880a1792') throw Error('Integral batch query historical input differs');
+const integralQuery: Row = JSON.parse(decode(integralQueryRaw));
+const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
   return bytes.length === image.bytes && sha(bytes) === image.sha256

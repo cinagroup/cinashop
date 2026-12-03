@@ -67,3 +67,15 @@ it('preserves the guarded table inventory source read by historical author audit
     expect(() => projectMembershipInput(file, invalid)).toThrow('complete current source differs');
   }
 });
+
+it('preserves the five optional integral batch locks and the complete historical DAO source', () => {
+  const file = 'workers-ts/src/services/admin/AdminIntegralBatchData.ts';
+  const current = readFileSync(resolve(root, file), 'utf8');
+  const before = readCheckpointAcceptedAuthorView(resolve(root, file), 'utf8');
+  expect(createHash('sha256').update(before).digest('hex')).toBe('2b8ba2f1669286200de03996446fb84da99673a8257b56ee13eda9d73b39b6a3');
+  expect(current.match(/ as QueryThenable<typeof (query|sourceQuery|skuQuery)>/g)).toHaveLength(5);
+  expect(emit(current)).toBe(emit(before));
+  for (const invalid of [before, current + '\n', current.replace("for('share'", "for('update'")]) {
+    expect(() => projectMembershipInput(file, invalid)).toThrow('complete current source differs');
+  }
+});
