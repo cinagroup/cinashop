@@ -17,7 +17,10 @@ function decode(raw:unknown,page:number,limit:number):WelcomeListReceipt{const r
 /** Context is an observed fixed server scope, not proof of authority. The actor
  * and both live checks follow the existing welcome detail gateway. */
 export async function listWelcome(c:WelcomeAdminContext,container:Container,scope:WelcomeConfigObservation,query:WelcomeListQuery,engine:TrustedCompatibilityFilter,pagination:WelcomePaginationPolicy):Promise<WelcomeListReceipt>{
- if(!isWelcomeConfigObservation(scope))return fail();const policy=own(pagination,['limitMax']);if(!int(policy.limitMax,1))return fail();const q=own(query,['page','limit','userids','add_time']);if(!int(q.page,0)||!int(q.limit,0)||typeof q.add_time!=='string')return fail();const filter=prepareObservedFilter(scope,engine);const users=arr(q.userids).map(x=>typeof x==='string'?filter.filterString(x):fail());const text=JSON.stringify(users),corp=scope.corpId,page=q.page,limit=q.limit===0?0:Math.min(q.limit,policy.limitMax),addTime=filter.filterString(q.add_time);const actor=Object.freeze({id:c.get('adminId') as number,authVersion:c.get('socketAuthVersion') as string,expiresAt:c.get('socketTokenExp') as number});assertAdminAuthoritySession(actor);
+ if(!isWelcomeConfigObservation(scope))return fail();const policy=own(pagination,['limitMax']);if(!int(policy.limitMax,1))return fail();const q=own(query,['page','limit','userids','add_time']);if(!int(q.page,0)||!int(q.limit,0)||typeof q.add_time!=='string')return fail();const rawUsers = arr(q.userids).map(x => typeof x === 'string' ? x : fail());
+ const rawTime = q.add_time, corp = scope.corpId, page = q.page;
+ const limit = q.limit === 0 ? 0 : Math.min(q.limit, policy.limitMax);
+ const actor=Object.freeze({id:c.get('adminId') as number,authVersion:c.get('socketAuthVersion') as string,expiresAt:c.get('socketTokenExp') as number});assertAdminAuthoritySession(actor);
  return withTx(container,async tx=>{
   await acquireAdminAuthorityWriteBarrier(tx);
   await tx.execute(sql`SET LOCAL lock_timeout='1s'`);
@@ -25,5 +28,8 @@ export async function listWelcome(c:WelcomeAdminContext,container:Container,scop
   const first=await loadAdminAuthorityLiveActor(tx,actor,'enterprise_wechat.view');
   if(first.id!==actor.id)return fail();
   await assertLockedWelcomeConfiguration(tx,scope);
+  const filter = prepareObservedFilter(scope,engine);
+  const text = JSON.stringify(rawUsers.map(user => filter.filterString(user)));
+  const addTime = filter.filterString(rawTime);
   const rows=await tx.execute(sql`SELECT public.wcb_welcome_list_v224(${corp}::text,${page}::integer,${limit}::integer,${text}::jsonb,${addTime}::text) AS evidence`);if(!Array.isArray(rows)||rows.length!==1)return fail();const d=Object.getOwnPropertyDescriptor(rows,'0');if(!d||!('value'in d))return fail();const r=decode(own(d.value,['evidence']).evidence,page,limit);const last=await loadAdminAuthorityLiveActor(tx,actor,'enterprise_wechat.view');if(last.id!==actor.id)return fail();assertAdminAuthoritySession(actor);return r;});
 }

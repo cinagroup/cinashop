@@ -1,6 +1,7 @@
 import type {Hono,MiddlewareHandler} from 'hono';
 import type {Env,AppVariables} from '@/env';
-import {observeWelcomeAssembly,type TrustedCompatibilityFilter} from '@/services/work/WelcomeTrustedAssembly';
+import {observeWelcomeAssembly} from '@/services/work/WelcomeTrustedAssembly';
+import {createWelcomePhpRequestFilter,type WelcomePhpFilterRuntime} from '@/services/work/WelcomePhpRequestFilter';
 import {authorizeWelcomeContext} from '@/services/work/AuthorizeWelcomeContext';
 import {readWelcome,writeWelcome} from '@/services/work/EnterpriseWechatWelcomeCrudGateway';
 import {registerBoundWelcomeCrudRoutes} from './WelcomeBoundHttp';
@@ -21,10 +22,10 @@ export function registerObservedWelcomeRecoveryCandidate(router:Hono<{Bindings:E
 export function registerObservedWelcomeCandidate(
  router:Hono<{Bindings:Env;Variables:AppVariables}>,
  adminAuth:MiddlewareHandler<{Bindings:Env;Variables:AppVariables}>,
- compatibility:TrustedCompatibilityFilter,
+ runtime:WelcomePhpFilterRuntime,
  pagination:WelcomePaginationPolicy,
 ):void {
- if(!compatibility||typeof compatibility.compile!=='function')throw Error('welcome_compatibility_filter_unavailable');
+ const compatibility=createWelcomePhpRequestFilter(runtime);
  registerWelcomeOutcomeRoutes(router,{adminAuth,resolveRecoveryCorp:async c=>observeRecoveryCorp(c.get('container')),recoveryContext,readOutcome:readWelcomeOutcome});
  registerBoundWelcomeCrudRoutes(router,{
   adminAuth,

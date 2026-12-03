@@ -22,6 +22,19 @@ describe('welcome CRUD gateway with synthetic DB and auth, not native SQL',()=>{
   expect(m.events.slice(-4)).toEqual(['config-lock','config-catalog','config-read','rollback']);
   expect(m.command).toBeNull();
  });
+ it('evaluates the filter only after live authority and the locked configuration match',async()=>{
+  const compile=vi.fn(()=>{expect(m.events.at(-1)).toBe('config-read');throw Error('filter-denied');});
+  const submit=()=>writeWelcome(context,{} as never,scope,command(),{compile});
+  m.deny=1;
+  await expect(submit()).rejects.toThrow('permission');
+  m.deny=0;m.currentCorp='changed';
+  await expect(submit()).rejects.toThrow('welcome_config_observation_invalid');
+  expect(compile).not.toHaveBeenCalled();
+  m.currentCorp='corpA';
+  await expect(submit()).rejects.toThrow('filter-denied');
+  expect(compile).toHaveBeenCalledTimes(1);
+  expect(m.events).not.toContain('write');expect(m.events.at(-1)).toBe('rollback');
+ });
  it('rejects a detail lookup after the corp changes',async()=>{
   m.currentCorp='stale';
   await expect(readWelcome(context,{} as never,scope,27)).rejects.toThrow('welcome_config_observation_invalid');

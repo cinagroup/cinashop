@@ -32,14 +32,28 @@ function phpEncoded(v:JSONValue):JSONValue{if(Array.isArray(v))return v.map(phpE
 function freeze<T>(x:T):T{if(x&&typeof x==='object'){for(const v of Object.values(x))freeze(v);Object.freeze(x);}return x;}
 /** Reads exactly the five fields requested by PHP postMore; unknown top-level
  * fields are ignored. The ordinary JSON subset remains an explicit limit. */
-export function normalizeWelcomeWriteBody(body:unknown,policy:TrustedWelcomeFilterPolicy):WelcomeWriteBody{
- if(!body||typeof body!=='object'||Array.isArray(body)||![Object.prototype,null].includes(Object.getPrototypeOf(body)))return invalid('object');if(!policy||typeof policy.filterString!=='function')return invalid('filter_unavailable');
- const defaults:{[key:string]:JSONValue}={type:0,content:'',attachments:[],userids:[],sort:0};
+export function snapshotWelcomeWriteBody(body: unknown): (policy: TrustedWelcomeFilterPolicy) => WelcomeWriteBody {
+ if (!body || typeof body !== 'object' || Array.isArray(body)
+   || ![Object.prototype, null].includes(Object.getPrototypeOf(body))) return invalid('object');
+ const defaults: Record<string, JSONValue> = {type: 0, content: '', attachments: [], userids: [], sort: 0};
+ const snapshot: Record<string, JSONValue> = Object.create(null);
+ for (const key of Object.keys(defaults)) {
+  const value = Object.hasOwn(body, key) ? own(body, key) : undefined;
+  snapshot[key] = value == null ? defaults[key]! : copy(value);
+ }
+ return policy => normalizeSnapshot(snapshot, policy);
+}
+
+function normalizeSnapshot(snap: Record<string, JSONValue>, policy: TrustedWelcomeFilterPolicy): WelcomeWriteBody {
+ if(!policy||typeof policy.filterString!=='function')return invalid('filter_unavailable');
  function filter(v:JSONValue,key?:string):JSONValue{if(key!==undefined&&filterExcept.has(key))return v;if(typeof v==='string'){const r=policy.filterString(v);if(typeof r!=='string')return invalid('filter_result');return r;}if(Array.isArray(v))return v.map(item=>filter(item));if(isRecord(v)){const out:{[key:string]:JSONValue}=Object.create(null);for(const k of Object.keys(v))out[k]=filter(v[k]!,k);return out;}if(v===null||typeof v==='number')return v;return invalid('framework_coercion');}
- const snap:{[key:string]:JSONValue}=Object.create(null);for(const k of Object.keys(defaults)){const v=Object.hasOwn(body,k)?own(body,k):undefined;snap[k]=v===null||v===undefined?defaults[k]!:copy(v);}
- const out:{[key:string]:JSONValue}=Object.create(null);for(const k of Object.keys(defaults))out[k]=filter(snap[k]!,k);
+ const out:{[key:string]:JSONValue}=Object.create(null);for(const k of Object.keys(snap))out[k]=filter(snap[k]!,k);
  const typ=number(out.type!,'type'),sort=number(out.sort!,'sort'),content=text(out.content!,'content');if(typ< -32768||typ>32767)return invalid('type_storage');const a=phpEncoded(out.attachments!),u=out.userids!;if(!Array.isArray(a)&&!isRecord(a))return invalid('array_coercion');const attachments=a;const userids=Array.isArray(u)?u:isRecord(u)?Object.values(u):typeof u==='string'||typeof u==='number'?[u]:invalid('array_coercion');if(empty(content))return invalid('content_required');if(new TextEncoder().encode(content).length>3000)return invalid('content_length');
  if(typ===1&&empty(userids))return invalid('members_required');for(const id of userids)if(typeof id!=='string'||Array.from(id).length>64||id.includes('\0'))return invalid('userid');
  for(const item of Object.values(attachments)){if(Array.isArray(item))continue;if(!isRecord(item))return invalid('attachment');switch(item.msgtype){case 'image':requireField(item,'image','pic_url');break;case 'link':requireField(item,'link','title');requireField(item,'link','url');break;case 'miniprogram':for(const k of ['title','appid','page','pic_url'])requireField(item,'miniprogram',k);break;case 'video':requireField(item,'video','url');break;case 'file':requireField(item,'file','url');break;}}
  return freeze({type:typ,content,attachments,userids:userids as string[],sort});
+}
+
+export function normalizeWelcomeWriteBody(body:unknown,policy:TrustedWelcomeFilterPolicy):WelcomeWriteBody {
+ return snapshotWelcomeWriteBody(body)(policy);
 }

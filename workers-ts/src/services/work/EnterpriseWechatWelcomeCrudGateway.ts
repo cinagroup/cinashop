@@ -4,7 +4,7 @@ import {welcomeActorCredential} from './WelcomeActorCredential';
 import {withTx,type Container} from '@/lib/di';
 import {acquireAdminAuthorityWriteBarrier,assertAdminAuthoritySession,loadAdminAuthorityLiveActor,type AdminAuthorityActor} from '@/services/admin/AdminAuthorityWriteService';
 import {acquireAdminAuthorityMenuLock} from '@/migrations/adminAuthorityOperation';
-import {normalizeWelcomeWriteBody,type JSONValue} from './WelcomeWriteContract';
+import {snapshotWelcomeWriteBody,type JSONValue} from './WelcomeWriteContract';
 
 export interface WelcomeAdminContext {get(key:'adminId'|'socketAuthVersion'|'socketTokenExp'):unknown}
 export type WelcomeOperation='create'|'update'|'delete';
@@ -33,16 +33,17 @@ export async function writeWelcome(c:WelcomeAdminContext,container:Container,sco
  if(operation==='create'){if(welcomeId!==0||expectedRevision!==0)return invalid();}
  else if(!integer(welcomeId,1)||!integer(expectedRevision,1)||expectedRevision===2147483647)return invalid();
  const {actor,corpId}=identity(c,scope);
- const data=operation==='delete'?null:normalizeWelcomeWriteBody(raw.body,prepareObservedFilter(scope,engine));
- // Serialize before the first await: body/context mutations cannot change the
- // command submitted after waiting for permission/catalog locks.
- const commandText=JSON.stringify({version:1,operation,requestId,corpId,actorId:actor.id,welcomeId,expectedRevision,data});
+ // Capture untrusted input before yielding. Run the PHP filter only after the
+ // session, capability and locked configuration have been checked.
+ const normalize = operation === 'delete' ? null : snapshotWelcomeWriteBody(raw.body);
  const credential=await welcomeActorCredential(actor);
  return withTx(container,async tx=>{
   await acquireAdminAuthorityWriteBarrier(tx);
   // The actual authority barrier sets 2s. Tighten it for the fixed RPC profile.
   await tx.execute(sql`SET LOCAL lock_timeout='1s'`);await acquireAdminAuthorityMenuLock(tx);await live(tx,actor,'enterprise_wechat.manage');
   await assertLockedWelcomeConfiguration(tx,scope);
+  const data = normalize ? normalize(prepareObservedFilter(scope,engine)) : null;
+  const commandText = JSON.stringify({version:1,operation,requestId,corpId,actorId:actor.id,welcomeId,expectedRevision,data});
   const r=exact(evidence(await tx.execute(sql`SELECT public.wcb_welcome_write_v227(${commandText}::text,${wireText}::text,${credential}::text) AS evidence`)),['version','kind','operation','requestId','welcomeId','revision','ownerDigest','authorization']);
   if(r.version!==1||!['written','replayed'].includes(r.kind as string)||r.operation!==operation||r.requestId!==requestId||!integer(r.welcomeId,1)||(operation!=='create'&&r.welcomeId!==welcomeId)||r.revision!==(operation==='create'?1:(expectedRevision as number)+1)||typeof r.ownerDigest!=='string'||!digest.test(r.ownerDigest)||r.authorization!=='HOLD')return invalid();
   await live(tx,actor,'enterprise_wechat.manage');assertAdminAuthoritySession(actor);
