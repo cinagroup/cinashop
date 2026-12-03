@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
-const { projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
-  projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
+const { projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
+  projectSeckillReplyStatsPredecessor: Projection; projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
 } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(import.meta.dirname, '../..');
@@ -41,6 +41,20 @@ describe('exact default seckill personal data historical layer', () => {
     expect([Buffer.byteLength(accepted), sha(accepted), blob(accepted)]).toEqual(row.current);
     const previous = projectSeckillDefaultPersonalDataPredecessor(row.file, current);
     expect([Buffer.byteLength(previous), sha(previous), blob(previous)]).toEqual(row.git848);
+  });
+
+  it('binds the default-only reply statistics mode to the independent Git 07cae0de image', () => {
+    const file=images[0].file, current=readFileSync(resolve(root,file),'utf8');
+    expect([Buffer.byteLength(current),sha(current),blob(current)]).toEqual(
+      [47678,'9bb63058de283d80ba4d9725e925d86725a14af3c801881b52c6342a7788171e','af5e31d5b8742dcd99f99a831377dd079441d578']);
+    const previous=projectSeckillReplyStatsPredecessor(file,current);
+    expect([Buffer.byteLength(previous),sha(previous),blob(previous)]).toEqual(
+      [47660,'4eb5486ab76d5d0f69706c129283da96c4f7926487ff8aadf7739cea9bc67ebc','ba7f59d12901f8c8165e67684de6339eda82f855']);
+    const edited="    const design = await readActivityDetailDesign(this.container.db,item,1,uid,'seckill-default');\n";
+    expect(previous).toBe(current.replace(edited,"    const design = await readActivityDetailDesign(this.container.db,item,1,uid);\n"));
+    for(const changed of [previous,current+'\n',current.replace(edited,''),current.replace(edited,edited+edited)])
+      expect(()=>projectSeckillReplyStatsPredecessor(file,changed)).toThrow(/current source differs/);
+    expect(projectSeckillReplyStatsPredecessor('unrelated.ts','unchanged')).toBe('unchanged');
   });
 
   it('binds the stock and product-read changes to the previous complete ActivityService image', () => {

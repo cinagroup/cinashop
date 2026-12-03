@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { DbClient } from '@/lib/di';
 import { storeProductReply } from '@/models/schema/reply';
 import { systemAttachment } from '@/models/schema/attachment';
@@ -10,6 +10,7 @@ import { legacyPhpJsonDecodeWire } from '@/utils/legacy-php-json';
 import { ValidateException } from '@/utils/errors';
 import { publicProductPictures, renderProductPictures } from './ProductAssetPolicy';
 import { seckillTimePicture } from './SeckillTimeAssetPolicy';
+import { publicSeckillReplyConditions, readSeckillDefaultReplyStats } from './SeckillDefaultReplyStats';
 
 const MAX_ROWS = 100, MAX_PICTURES = 9;
 const validId = (value: number, min = 1) => Number.isInteger(value) && value >= min && value <= 2_147_483_647;
@@ -107,13 +108,6 @@ async function admitMedia(tx: DbClient, slots: readonly { owner: PublicFields; r
   });
 }
 
-function exactCount(value: unknown) {
-  if (typeof value !== 'string' || !/^(?:0|[1-9][0-9]{0,18})$/u.test(value)) return invalid();
-  const number = Number(value);
-  if (!Number.isSafeInteger(number) || String(number) !== value) return invalid();
-  return number;
-}
-
 /** Source-specific recommended rows, not the general review-page list.
  * Caller must already have an authorized source product and a same-snapshot
  * admitted DIY setting. Keep the target's existing status=1 protection on
@@ -128,21 +122,16 @@ export async function readSeckillDefaultRecommendedReplies(tx: DbClient, input: 
       !Number.isInteger(input.replyNum) || input.replyNum < 0 || input.replyNum > MAX_ROWS || !Number.isFinite(input.now.getTime())) return invalid();
   if (!input.enabled) return { reply: [], replyChance: 0, replyCount: 0, pictureSourceQuestions: [] as boolean[][] };
   const now = Math.floor(input.now.getTime() / 1000);
-  const conditions = and(eq(storeProductReply.productId, input.baseProductId), eq(storeProductReply.isDel, 0), eq(storeProductReply.status, 1));
-  const [rows, counts] = await Promise.all([
+  const conditions = publicSeckillReplyConditions(input.baseProductId);
+  const [rows, {replyCount, replyChance}] = await Promise.all([
     tx.select(fields).from(storeProductReply).where(conditions)
       // PHP specifies no identity tie-break. The repeated final add_time key
       // is redundant; use the same three meaningful primary sort keys.
       .orderBy(desc(storeProductReply.addTime), desc(storeProductReply.productScore), desc(storeProductReply.serviceScore))
       .limit(input.replyNum === 0 ? MAX_ROWS + 1 : input.replyNum),
-    tx.select({ total: sql<string>`COUNT(*)::text`,
-      good: sql<string>`COUNT(*) FILTER (WHERE ${storeProductReply.productScore}=5 AND ${storeProductReply.serviceScore}=5 AND ${storeProductReply.deliveryScore}=5)::text` })
-      .from(storeProductReply).where(conditions),
+    readSeckillDefaultReplyStats(tx, input.baseProductId, true),
   ]);
-  if (rows.length > (input.replyNum || MAX_ROWS) || counts.length !== 1) return invalid();
-  const replyCount = exactCount(counts[0].total), good = exactCount(counts[0].good);
-  if (good > replyCount || rows.length !== Math.min(replyCount, input.replyNum || MAX_ROWS)) return invalid();
-  const replyChance = replyCount === 0 ? 100 : good === 0 ? 0 : String(BigInt(good) * 100n / BigInt(replyCount));
+  if (rows.length > (input.replyNum || MAX_ROWS) || rows.length !== Math.min(replyCount, input.replyNum || MAX_ROWS)) return invalid();
   const ids = new Set<number>(), uids = new Set<number>();
   for (const row of rows) {
     if (!validId(row.id) || ids.has(row.id) || row.product_id !== input.baseProductId || !validId(row.uid, 0) ||

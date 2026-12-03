@@ -64,6 +64,8 @@ PHP 和 Worker 的默认详情在 quota 正数时以一位小数显示 `(quota_s
 
 上句说明的是当前扁平公开接口。完整旧嵌套详情另有独立推荐评价合同：PHP `getRecProductReplyCache` 的 key 是 productId/limit（3600 秒，非访客），真实 DAO order 为 add_time DESC,product_score DESC,service_score DESC（末尾重复 add_time），好评含三个 5 分，非零好评率经 BCMath 得到截断数字字符串、无好评为数字 0、启用但无评论为数字 100；未启用则两值都 0。推荐行无访客点赞、原 star 是三项均值截断字符串，`time_tran` 为相对上海时钟的时间差（等时 null），merchant 回复时间为上海年月日时分，comment 假值用原默认文案。原 UID 附公共会员等级/过期显示来自独立读取；实际会员开关权限/缓存仍待验收。
 
+扁平默认 HTTP 视图的 `replyChance`、`replyCount` 现已共用同一条 `readSeckillDefaultReplyStats` 聚合读源。该 SQL 在原商品已授权的同一只读 RR 快照内只计 `is_del=0,status=1`；三个评分均为 5 时计好评，采用整型乘法/除法避免 `29/100` 的 JavaScript 浮点截断误差。关闭评价时不发起评价查询且两个字段均为数字 0；启用但无评价为数字 100；有评价而无好评为数字 0；有好评始终为十进制字符串（包括截断至 `'0'` 和全部好评的 `'100'`）。真实 uniapp 与 PC 选购入口明确请求 `view=skus`，其数量合同保持原数字（uniapp 布局解析严格校验数字）；其它活动/普通商品未改用这一源 wire。当前默认的访客点赞与原有审核/媒体决定保持不变，不能据此声称旧推荐行合同或缓存已完全接入。
+
 内部 `SeckillDefaultRecommendedReplies` 与 assembler 现通过实际同一快照 SQL 读取专用排序/聚合和实际评价者最小会员字段，保留目标 status=1 审核约束为待接受区别（原 PHP 只检查 is_del），不执行访客点赞或重复旧推荐/保障查询，使用现有头像匿名化策略（尚未找到原 anonymity helper 定义）及经 owner 校验的媒体引用，签名在读取结束后。未公开订单 ID/唯一标识/同步字段，原全模型行的精确允许字段与隐私边界、缓存和复杂 pics 值仍待核定。不使用未批准的配置权力；实际有评价者时必须输入经准入的独立开关证据。
 
 PHP 的时段状态依赖请求上下文、配置时段、当前时区时间和活动状态；不得将当前 schedule DTO 与旧字段默认视为等价。旧的规格结果也需要分别对照 activity/base SKU 身份、价格、会员处理及字段类型。

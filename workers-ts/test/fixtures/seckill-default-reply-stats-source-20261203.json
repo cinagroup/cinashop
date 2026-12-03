@@ -1,0 +1,25 @@
+{
+  "predecessorCommit": "07cae0deacb6398fb4ab9a4f03e68977a9f3abd0",
+  "file": "workers-ts/src/services/activity/ActivityService.ts",
+  "current": {
+    "bytes": 47678,
+    "sha256": "9bb63058de283d80ba4d9725e925d86725a14af3c801881b52c6342a7788171e",
+    "gitBlobSha1": "af5e31d5b8742dcd99f99a831377dd079441d578"
+  },
+  "predecessor": {
+    "bytes": 47660,
+    "sha256": "4eb5486ab76d5d0f69706c129283da96c4f7926487ff8aadf7739cea9bc67ebc",
+    "gitBlobSha1": "ba7f59d12901f8c8165e67684de6339eda82f855"
+  },
+  "inverseEdits": [
+    {
+      "start": 373,
+      "after": [
+        "    const design = await readActivityDetailDesign(this.container.db,item,1,uid,'seckill-default');\n"
+      ],
+      "before": [
+        "    const design = await readActivityDetailDesign(this.container.db,item,1,uid);\n"
+      ]
+    }
+  ]
+}

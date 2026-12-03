@@ -371,7 +371,7 @@ export class ActivityService {
       : null;
     const displayStock = seckillDetailStock(item.quota, item.quotaShow);
     const schedule = await readSeckillScheduleSlots(this.container.db, item, activity);
-    const design = await readActivityDetailDesign(this.container.db,item,1,uid);
+    const design = await readActivityDetailDesign(this.container.db,item,1,uid,'seckill-default');
     const labelIds = seckillCatalogReferences(item.storeLabelId);
     const [buy_num, userCollect, rows, display, productAttr] = await Promise.all([
       readSeckillDefaultBoughtQuantity(this.container.db, { uid, activityId: item.id }),

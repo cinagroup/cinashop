@@ -37,7 +37,18 @@ const attribute = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(at
 if (attribute.predecessorCommit !== '9a17ad6723b7c25a690592e90171094c7a8eee40' || attribute.file !== files[0])
   throw Error('Seckill dimension source scope differs');
 
+const replyRaw = readFileSync(resolve(__dirname, '../fixtures/seckill-default-reply-stats-source-20261203.json'));
+if (sha(replyRaw) !== '376cbd567afa7f73a96fbca98834d36f5c2705a9fb8aaf461ff9789ad15de54c') throw Error('Seckill reply stats source proof differs');
+const reply = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(replyRaw));
+if (reply.predecessorCommit !== '07cae0deacb6398fb4ab9a4f03e68977a9f3abd0' || reply.file !== files[0])
+  throw Error('Seckill reply stats source scope differs');
+
+function projectSeckillReplyStatsPredecessor(file, source) {
+  return file === reply.file ? restore(reply, source, 1) : source;
+}
+
 function projectSeckillAttributePredecessor(file, source) {
+  source = projectSeckillReplyStatsPredecessor(file, source);
   return file === attribute.file ? restore(attribute, source, 4) : source;
 }
 
@@ -76,4 +87,4 @@ function restore(row, source, expectedEdits) {
   if (!whole(previous, row.predecessor)) throw Error('Seckill default personal data complete predecessor differs');
   return previous;
 }
-module.exports = { projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor };
+module.exports = { projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor };

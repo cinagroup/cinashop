@@ -111,6 +111,10 @@ describe('default seckill source-specific recommended reply view', () => {
     await expect(fixture({ rows:[source(8, 21), source(8, 21)] }).read()).rejects.toThrow('秒杀推荐评价');
   });
 
+  it.each([['100','29','29'],['101','1','0']] as const)('uses exact PHP positive count rate (%s total, %s good)',async(total,good,chance)=>{
+    expect(await fixture({total,good}).read()).toMatchObject({replyCount:Number(total),replyChance:chance});
+  });
+
   it('handles future timestamps and the exact all-positive string rate, including 100', async () => {
     const f = fixture({ rows:[source(8, 21, { add: seconds+1, score: 5 })] });
     expect(await f.read()).toMatchObject({ replyCount: 1, replyChance: '100', reply:[{ add_time:'-1年前', star:'5' }] });

@@ -9,6 +9,7 @@ import { publicProductPictures, renderProductPictures } from '@/services/activit
 import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
 import { seckillTimePicture } from '@/services/activity/SeckillTimeAssetPolicy';
 import { ReplyService } from './ReplyService';
+import { readSeckillDefaultReplyStats } from '@/services/activity/SeckillDefaultReplyStats';
 import { publicOrdinaryProductIdentitySql } from './OrdinaryProductReadData';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import {decimalToCents,centsToDecimal} from '@/services/order/OrderBrokerageService';
@@ -150,12 +151,15 @@ export async function readProductDetailExtras(tx:DbClient,product:Product,uid:nu
 }
 /** Activity pages really consumed only this subset. Their historical specs
  * condition is inverted relative to ordinary goods and remains intentional. */
-export async function readActivityDetailDesign(tx:DbClient,activity:{id:number;productId:number;type?:number;relationId?:number;specs?:string|null;ensureId?:string|null;image?:string;images?:string|null},activityType:1|3|6|7,uid:number){
+export async function readActivityDetailDesign(tx:DbClient,activity:{id:number;productId:number;type?:number;relationId?:number;specs?:string|null;ensureId?:string|null;image?:string;images?:string|null},activityType:1|3|6|7,uid:number,replyStatsMode?:'seckill-default'){
   const [base]=await tx.select({id:storeProduct.id,type:storeProduct.type,relationId:storeProduct.relationId,ensureId:sql<string|null>`left(${storeProduct.ensureId},2001)`,specs:sql<string|null>`left(${storeProduct.specs},100001)`}).from(storeProduct).where(and(eq(storeProduct.id,activity.productId),publicOrdinaryProductIdentitySql())).limit(1);
   if(!base||(activity.type!==undefined&&activity.type!==base.type)||(activity.relationId!==undefined&&activity.relationId!==base.relationId))throw new NotFoundException('活动原商品不存在或归属异常');
   const product_detail_design=publicProductDetailDesign(await readProductDetailDesignSnapshot(tx)),design=product_detail_design.value;
   const product={...base,ensureId:activity.ensureId??base.ensureId},ensure=design.showService.includes(2)?await readDetailEnsures(tx,product):[];
-  const replyService=new ReplyService(createContainerFromDb(tx)),reply=design.showReply?await replyService.replyList(base.id,1,design.replyNum,uid,0,false):[],stats=design.showReply?await replyService.replyConfig(base.id):null;
+  const replyService=new ReplyService(createContainerFromDb(tx)),reply=design.showReply?await replyService.replyList(base.id,1,design.replyNum,uid,0,false):[];
+  const defaultSeckillStats=activityType===1&&replyStatsMode==='seckill-default';
+  const stats=!defaultSeckillStats&&design.showReply?await replyService.replyConfig(base.id):null;
+  const replyStats=defaultSeckillStats?await readSeckillDefaultReplyStats(tx,base.id,design.showReply===1):{replyChance:stats?.reply_chance??0,replyCount:stats?.sum_count??0};
   const refs=reply.flatMap(row=>[{image:row.avatar,uid:row.uid,type:row.type,relationId:row.relation_id},...row.pics.slice(0,9).map(image=>({image,uid:row.uid,type:row.type,relationId:row.relation_id}))]),safe=await userPictures(tx,refs);let cursor=0;
   for(const row of reply){row.avatar=safe[cursor++];row.comment=bodyText(row.comment,512);row.merchant_reply_content=bodyText(row.merchant_reply_content,1000);row.pics=row.pics.slice(0,9).map(()=>safe[cursor++]).filter(Boolean);}
   // Presale selection uses the base product (current checkout type 6). PHP's
@@ -165,7 +169,7 @@ export async function readActivityDetailDesign(tx:DbClient,activity:{id:number;p
   let gallery:unknown=[];try{gallery=activity.images?JSON.parse(activity.images):[];}catch{throw new ValidateException('活动图片JSON损坏');}
   if(!Array.isArray(gallery)||gallery.length>20||gallery.some(value=>typeof value!=='string'))throw new ValidateException('活动图片超过完整读取容量');
   const pictures=await publicProductPictures(tx,[activity.image??'',...gallery as string[]].map(image=>({...owner(base),image})));
-  return {product_detail_design,ensure,specs:(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(activity.specs??base.specs,[]):[],description,image:pictures[0],images:pictures.slice(1),reply,replyChance:stats?.reply_chance??0,replyCount:stats?.sum_count??0};
+  return {product_detail_design,ensure,specs:(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(activity.specs??base.specs,[]):[],description,image:pictures[0],images:pictures.slice(1),reply,...replyStats};
 }
 export async function renderActivityDetailDesign(appKey:string|undefined,result:Awaited<ReturnType<typeof readActivityDetailDesign>>){
   result.description=await renderDetailDescription(appKey,result.description);const refs=[result.image,...result.images,...result.ensure.map(row=>row.image),...result.reply.flatMap(row=>[row.avatar,...row.pics])],images=await renderProductPictures(appKey,refs);let cursor=0;
