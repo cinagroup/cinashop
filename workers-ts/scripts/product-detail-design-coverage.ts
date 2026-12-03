@@ -477,12 +477,17 @@ export function inspectProductDetailDesignCoverage(screens: readonly string[], s
     && s('checkout').ordered('submit','buyPreselection.assertSelection({uid:auth.uid,version:auth.sessionVersion},couponScope.value,coupons.value,couponId.value)','journal.begin(owner.uid,quote.value.result!.key','await apiOrderCreate(intent.key,intent.payload as Parameters<typeof apiOrderCreate>[1])')
     && s('checkout').ordered('openResult','await new Promise<void>(', 'buyJournal.completed(completedBuy,intent.payload.cartIds)','journal.clear(intent)');
   const activityConsumers = data.in('readActivityDetailDesign','publicOrdinaryProductIdentitySql()','readProductDetailDesignSnapshot(tx)',
-    '(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(activity.specs??base.specs,[]):[]',
+    '(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(defaultSeckillStats?activity.specs??null:activity.specs??base.specs,[]):[]',
     'replyService.replyList(base.id,1,design.replyNum,uid,0,false)','replyService.replyConfig(base.id)','activityType===6||activityType===7',
     'readDetailDescription(tx,baseDescription?base.id:activity.id,baseDescription?0:activityType,base)',
-    'ensure=design.showService.includes(2)?await readDetailEnsures(tx,product):[]','gallery.length>20','replyCount:stats?.sum_count??0')
+    "const defaultSeckillStats=activityType===1&&replyStatsMode==='seckill-default'",
+    'if(design.showService.includes(2)){if(defaultSeckillStats){const rows=await readSeckillDefaultEnsureRows(',
+    '}else{ensure=await readDetailEnsures(', 'gallery.length>20','replyCount:stats?.sum_count??0')
     && data.call('readActivityDetailDesign','readProductDetailDesignSnapshot','tx')
-    && data.call('readActivityDetailDesign','readDetailEnsures','tx','product')
+    && data.call('readActivityDetailDesign','readDetailEnsures','tx','{...base,ensureId:activity.ensureId??base.ensureId}')
+    && data.call('readActivityDetailDesign','readSeckillDefaultEnsureRows','tx','seckillCatalogReferences(activity.ensureId??null).ids','base')
+    && data.call('readActivityDetailDesign','publicProductPictures','tx','rows.map(row=>({type:row.ownerType,relationId:row.ownerId,image:row.image}))')
+    && data.call('readActivityDetailDesign','seckillDisplayEnsure','row','images[index]')
     && data.call('readActivityDetailDesign','replyService.replyList','base.id','1','design.replyNum','uid','0','false')
     && data.call('readActivityDetailDesign','replyService.replyConfig','base.id')
     && data.call('readActivityDetailDesign','readDetailDescription','tx','baseDescription?base.id:activity.id','baseDescription?0:activityType','base')
