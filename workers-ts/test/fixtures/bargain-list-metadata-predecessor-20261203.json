@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "file": "workers-ts/src/services/activity/ActivityService.ts",
+  "predecessorCommit": "d92b307ae648de7869777d991c2cb969807ef196",
+  "current": {
+    "bytes": 50788,
+    "sha256": "4ed2e02f04a4481bbd35ca39c2281e2f4e6e727dab6499d38c5c3d4f21e07960",
+    "gitBlobSha1": "2d7bda0c87f154bfc105f5bf18377301ebe3688c"
+  },
+  "predecessor": {
+    "bytes": 49424,
+    "sha256": "9b7f84f2ad81b620dbad830c98b6d9b5911a7af3f716ea0e5d9e6971dff48942",
+    "gitBlobSha1": "89e0195c64c2bce0617de055865611cbc4116993"
+  },
+  "inverseEdits": [
+    {
+      "start": 47,
+      "after": [
+        "import { readSeckillFlatDefaultDisplay } from \"./SeckillDefaultDisplaySchedule\";\n"
+      ],
+      "before": [
+        "import { renderPublishedArticleMediaReferences } from '@/services/content/ArticleContentPolicy';\n",
+        "import { readSeckillFlatDefaultDisplay } from \"./SeckillDefaultDisplaySchedule\";\n"
+      ]
+    },
+    {
+      "start": 452,
+      "after": [
+        "    const snapshot = await withTx(this.container, async tx => {\n",
+        "      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);\n",
+        "      await themeDeadlines(tx);\n",
+        "      const rows = await createContainerFromDb(tx).storeBargainDao.list(page, limit);\n",
+        "      // PHP counts initiator self-help records, not the activity's help quota.\n",
+        "      // Bind the brand to the actual nondeleted base product in this same page snapshot.\n",
+        "      const productIds = [...new Set(rows.map(item => item.productId))];\n",
+        "      const [people, products] = await Promise.all([\n",
+        "        rows.length ? tx.select({ id: storeBargainUserHelp.bargainId, count: sql<number>`COUNT(*)::int` })\n",
+        "          .from(storeBargainUserHelp).where(and(inArray(storeBargainUserHelp.bargainId, rows.map(row => row.id)),\n",
+        "            eq(storeBargainUserHelp.type, 1))).groupBy(storeBargainUserHelp.bargainId) : [],\n",
+        "        productIds.length ? tx.select({ id: storeProduct.id, brandId: storeProduct.brandId })\n",
+        "          .from(storeProduct).where(and(inArray(storeProduct.id, productIds), eq(storeProduct.isDel, 0))) : [],\n",
+        "      ]);\n",
+        "      const brandIds = [...new Set(products.map(item => item.brandId).filter(id => id > 0))];\n",
+        "      const brands = brandIds.length ? await tx.select({ id: storeBrand.id, name: storeBrand.brandName })\n",
+        "        .from(storeBrand).where(and(inArray(storeBrand.id, brandIds), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0))) : [];\n",
+        "      const pictures = await publicProductPictures(tx, rows.map(item => ({ image: item.image,\n",
+        "        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647\n",
+        "          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) })), 256);\n",
+        "      return { rows, people, products, brands, pictures };\n",
+        "    });\n",
+        "    const peopleById = new Map(snapshot.people.map(row => [row.id, row.count]));\n",
+        "    const brandByProduct = new Map(snapshot.products.map(row => [row.id, row.brandId]));\n",
+        "    const brandNames = new Map(snapshot.brands.map(row => [row.id, row.name]));\n",
+        "    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);\n",
+        "    return snapshot.rows.map((item,index) => ({\n"
+      ],
+      "before": [
+        "    const rows = await this.container.storeBargainDao.list(page, limit);\n",
+        "    // PHP counts initiator self-help records, not the activity's help quota.\n",
+        "    // Aggregate only this real page; no participation join or write is needed.\n",
+        "    const people = rows.length ? await this.container.db.select({ id: storeBargainUserHelp.bargainId,\n",
+        "      count: sql<number>`COUNT(*)::int` }).from(storeBargainUserHelp)\n",
+        "      .where(and(inArray(storeBargainUserHelp.bargainId, rows.map(row => row.id)), eq(storeBargainUserHelp.type, 1)))\n",
+        "      .groupBy(storeBargainUserHelp.bargainId) : [];\n",
+        "    const peopleById = new Map(people.map(row => [row.id, row.count]));\n",
+        "    const images = await renderPublishedArticleMediaReferences(this.env?.APP_KEY,rows.map(item=>item.image));\n",
+        "    return rows.map((item,index) => ({\n"
+      ]
+    },
+    {
+      "start": 493,
+      "after": [
+        "      brand_name: brandNames.get(brandByProduct.get(item.productId) ?? 0) ?? '',\n"
+      ],
+      "before": [
+        "      brand_name: \"\",\n"
+      ]
+    }
+  ]
+}

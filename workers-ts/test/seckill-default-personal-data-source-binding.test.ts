@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 type Projection = (file: string, source: string) => string;
-const { projectCombinationListMetadataPredecessor, projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
-  projectCombinationListMetadataPredecessor: Projection; projectSeckillListMetadataPredecessor: Projection; projectSeckillReplyStatsPredecessor: Projection; projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
+const { projectBargainListMetadataPredecessor, projectCombinationListMetadataPredecessor, projectSeckillListMetadataPredecessor, projectSeckillReplyStatsPredecessor, projectSeckillAttributePredecessor, projectSeckillDisplaySchedulePredecessor, projectSeckillDetailProductPredecessor, projectSeckillDefaultPersonalDataPredecessor }: {
+  projectBargainListMetadataPredecessor: Projection; projectCombinationListMetadataPredecessor: Projection; projectSeckillListMetadataPredecessor: Projection; projectSeckillReplyStatsPredecessor: Projection; projectSeckillAttributePredecessor: Projection; projectSeckillDisplaySchedulePredecessor: Projection; projectSeckillDetailProductPredecessor: Projection; projectSeckillDefaultPersonalDataPredecessor: Projection;
 } = require('./helpers/seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillVisibilityPredecessor }: { projectSeckillVisibilityPredecessor: Projection } = require('./helpers/seckillVisibilitySourceBinding.cjs');
 const root = resolve(import.meta.dirname, '../..');
@@ -46,7 +46,15 @@ describe('exact default seckill personal data historical layer', () => {
   it('binds the default-only reply statistics mode to the independent Git 07cae0de image', () => {
     const file=images[0].file, physical=readFileSync(resolve(root,file),'utf8');
     expect([Buffer.byteLength(physical),sha(physical),blob(physical)]).toEqual(
+      [50788,'4ed2e02f04a4481bbd35ca39c2281e2f4e6e727dab6499d38c5c3d4f21e07960','2d7bda0c87f154bfc105f5bf18377301ebe3688c']);
+    const beforeBargain=projectBargainListMetadataPredecessor(file,physical);
+    // Exact independent d92b307a blob, before the registered bargain list change.
+    expect([Buffer.byteLength(beforeBargain),sha(beforeBargain),blob(beforeBargain)]).toEqual(
       [49424,'9b7f84f2ad81b620dbad830c98b6d9b5911a7af3f716ea0e5d9e6971dff48942','89e0195c64c2bce0617de055865611cbc4116993']);
+    for (const changed of [beforeBargain, physical+'\n', physical.replace('brandNames.get(brandByProduct.get(item.productId)', 'brandNames.get(0')]) {
+      expect(() => projectBargainListMetadataPredecessor(file,changed)).toThrow(/current source differs/);
+    }
+    expect(projectBargainListMetadataPredecessor('unrelated.ts','unchanged')).toBe('unchanged');
     const beforeCombination=projectCombinationListMetadataPredecessor(file,physical);
     expect([Buffer.byteLength(beforeCombination),sha(beforeCombination),blob(beforeCombination)]).toEqual(
       [48559,'66954d2018e95c930e7b8cea5f47ef3625ddf2e0c424f34b186255661c817c6c','ac5f09e4ab74afd118a6c3c13148dff2180a581a']);

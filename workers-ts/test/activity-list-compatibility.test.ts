@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ActivityService } from "../src/services/activity/ActivityService";
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { storeActivity, storeProduct, storeBrand } from '../src/models/schema';
-import { StoreCombinationDao, StoreSeckillDao } from '../src/dao/activity/ActivityDaos';
+import { StoreBargainDao, StoreCombinationDao, StoreSeckillDao } from '../src/dao/activity/ActivityDaos';
 
 describe("legacy activity-list compatibility", () => {
   it("returns the PHP seckill-index envelope using the Shanghai clock", async () => {
@@ -102,13 +102,14 @@ describe("legacy activity-list compatibility", () => {
     const from = vi.fn((table: unknown) => table === storeActivity
       ? { where: vi.fn().mockResolvedValue([{ id: 201, image: '' }]) }
       : table === storeProduct
-        ? { where: vi.fn().mockResolvedValue([{ id: 101, type: 0, relationId: 0, brandId: 0 }]) }
+        ? { where: vi.fn().mockResolvedValue([{ id: 101, type: 0, relationId: 0, brandId: 0 }, { id: 103, brandId: 81 }]) }
         : table === storeBrand ? { where: vi.fn().mockResolvedValue([{ id: 81, name: '实际品牌' }]) }
         : { where });
     const tx = { select: vi.fn().mockReturnValue({ from }), execute: vi.fn().mockResolvedValue([]) };
     const transaction = vi.fn(async (callback: (db: typeof tx) => Promise<unknown>) => callback(tx));
     const dao = vi.spyOn(StoreSeckillDao.prototype, 'getByTimeId').mockImplementation(getByTimeId);
     const comboDao = vi.spyOn(StoreCombinationDao.prototype, 'list').mockImplementation(combinationList);
+    const bargainDao = vi.spyOn(StoreBargainDao.prototype, 'list').mockImplementation(bargainList);
     const service = new ActivityService({
       db: { select: tx.select, transaction },
       storeSeckillDao: { getByTimeId },
@@ -141,6 +142,8 @@ describe("legacy activity-list compatibility", () => {
       min_price: 5,
       ot_price: 20,
       people: 2,
+      brand_name: '实际品牌',
+      image: '/bargain.png',
     })]);
     await expect(service.integralList(1, 6)).resolves.toEqual([expect.objectContaining({
       title: "积分商品",
@@ -150,10 +153,11 @@ describe("legacy activity-list compatibility", () => {
     })]);
     await service.combinationList(999_999, 50);
     expect(getByTimeId).toHaveBeenCalledWith("3", 1, 50);
-    expect(transaction).toHaveBeenCalledTimes(3);
+    expect(transaction).toHaveBeenCalledTimes(4);
     expect(tx.execute).toHaveBeenCalled();
     dao.mockRestore();
     comboDao.mockRestore();
+    bargainDao.mockRestore();
     expect(combinationList).toHaveBeenNthCalledWith(1, 1, 6);
     expect(combinationList).toHaveBeenNthCalledWith(2, 201, 50);
     expect(bargainList).toHaveBeenCalledWith(1, 6);

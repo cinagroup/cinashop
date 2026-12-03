@@ -45,7 +45,6 @@ import { assertIntegralOnceLimit, assertIntegralTotalLimit, lockIntegralPurchase
 import { assertProductPurchaseQuantity, productPurchaseQuoteGuard } from '@/services/order/ProductPurchaseAdmission';
 import { signAttachmentReferences } from "@/services/system/AttachmentService";
 import { PublicCatalogService } from "@/services/product/PublicCatalogService";
-import { renderPublishedArticleMediaReferences } from '@/services/content/ArticleContentPolicy';
 import { readSeckillFlatDefaultDisplay } from "./SeckillDefaultDisplaySchedule";
 import { readSeckillScheduleSlots, seckillDayStart, seckillScheduleView, seckillSlotMinutes } from "./SeckillScheduleService";
 import { publicSeckillTimePictures, renderSeckillTimePictures } from './SeckillTimeAssetPolicy';
@@ -451,16 +450,33 @@ export class ActivityService {
 
   async bargainList(pageValue?: unknown, limitValue?: unknown) {
     const { page, limit } = normalizeListPage(pageValue, limitValue);
-    const rows = await this.container.storeBargainDao.list(page, limit);
-    // PHP counts initiator self-help records, not the activity's help quota.
-    // Aggregate only this real page; no participation join or write is needed.
-    const people = rows.length ? await this.container.db.select({ id: storeBargainUserHelp.bargainId,
-      count: sql<number>`COUNT(*)::int` }).from(storeBargainUserHelp)
-      .where(and(inArray(storeBargainUserHelp.bargainId, rows.map(row => row.id)), eq(storeBargainUserHelp.type, 1)))
-      .groupBy(storeBargainUserHelp.bargainId) : [];
-    const peopleById = new Map(people.map(row => [row.id, row.count]));
-    const images = await renderPublishedArticleMediaReferences(this.env?.APP_KEY,rows.map(item=>item.image));
-    return rows.map((item,index) => ({
+    const snapshot = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const rows = await createContainerFromDb(tx).storeBargainDao.list(page, limit);
+      // PHP counts initiator self-help records, not the activity's help quota.
+      // Bind the brand to the actual nondeleted base product in this same page snapshot.
+      const productIds = [...new Set(rows.map(item => item.productId))];
+      const [people, products] = await Promise.all([
+        rows.length ? tx.select({ id: storeBargainUserHelp.bargainId, count: sql<number>`COUNT(*)::int` })
+          .from(storeBargainUserHelp).where(and(inArray(storeBargainUserHelp.bargainId, rows.map(row => row.id)),
+            eq(storeBargainUserHelp.type, 1))).groupBy(storeBargainUserHelp.bargainId) : [],
+        productIds.length ? tx.select({ id: storeProduct.id, brandId: storeProduct.brandId })
+          .from(storeProduct).where(and(inArray(storeProduct.id, productIds), eq(storeProduct.isDel, 0))) : [],
+      ]);
+      const brandIds = [...new Set(products.map(item => item.brandId).filter(id => id > 0))];
+      const brands = brandIds.length ? await tx.select({ id: storeBrand.id, name: storeBrand.brandName })
+        .from(storeBrand).where(and(inArray(storeBrand.id, brandIds), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0))) : [];
+      const pictures = await publicProductPictures(tx, rows.map(item => ({ image: item.image,
+        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
+          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) })), 256);
+      return { rows, people, products, brands, pictures };
+    });
+    const peopleById = new Map(snapshot.people.map(row => [row.id, row.count]));
+    const brandByProduct = new Map(snapshot.products.map(row => [row.id, row.brandId]));
+    const brandNames = new Map(snapshot.brands.map(row => [row.id, row.name]));
+    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);
+    return snapshot.rows.map((item,index) => ({
       id: item.id,
       type: item.type,
       relation_id: item.relationId,
@@ -475,7 +491,7 @@ export class ActivityService {
       sales: item.sales,
       stock: item.stock,
       people: peopleById.get(item.id) ?? 0,
-      brand_name: "",
+      brand_name: brandNames.get(brandByProduct.get(item.productId) ?? 0) ?? '',
     }));
   }
 

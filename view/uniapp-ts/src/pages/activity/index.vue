@@ -72,12 +72,15 @@
       <view v-if="bargainError" class="error">{{ bargainError }}<button size="mini" :disabled="bargainLoading" @tap="loadBargain(bargainPage)">重试砍价列表</button></view>
       <view v-if="bargainList.length" class="goods-list">
         <view v-for="g in bargainList" :key="g.id" class="goods-item" @tap="goBargain(g.id)">
+          <image v-if="g.image" :src="g.image" mode="aspectFill" class="combination-cover" />
           <view class="goods-info">
-            <view class="goods-name">{{ g.title }}</view>
+            <view class="goods-name"><text v-if="g.brand_name" class="seckill-brand">{{ g.brand_name }}</text>{{ g.title }}</view>
+            <text v-if="g.people !== undefined" class="combination-info">{{ g.people }}人正在参与</text>
             <view class="goods-price">
-              <text class="price">¥{{ g.price }}</text>
-              <text class="minimum-price">可砍至 ¥{{ g.minimum }}</text>
+              <text class="price">可砍至 ¥{{ g.minimum }}</text>
+              <text v-if="g.ot_price !== undefined" class="ot-price">¥{{ g.ot_price }}</text>
             </view>
+            <text class="combination-info">起价 ¥{{ g.price }}</text>
           </view>
           <view class="go-btn" @tap.stop="goBargain(g.id)">去砍价</view>
         </view>

@@ -11,7 +11,7 @@ export interface BargainSelection {
   can_select: boolean; participation: BargainParticipation | null; skus: BargainSku[];
   content?: {info:string;unit_name:string;images:string[];description:string};
 }
-export interface BargainItem { id: number; title: string; image: string; price: string; minimum: string }
+export interface BargainItem { id: number; title: string; image: string; price: string; minimum: string; ot_price?: string; brand_name?: string; people?: number }
 export interface MyBargain { id: number; activityId: number; title: string; image: string; status: number; current: string; minimum: string; cut: string; progress: number; ready: boolean; amountsValid: boolean }
 const invalid = (): never => { throw new Error('砍价数据格式错误，请刷新或稍后重试'); };
 function object(value: unknown): Record<string, unknown> { return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : invalid(); }
@@ -39,7 +39,15 @@ export function parseBargainList(value: unknown): BargainItem[] {
     const row = object(value), id = int(row.id, 1);
     if (seen.has(id)) return invalid(); seen.add(id);
     const numericMoney = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 9_999_999_999.99 ? money(value.toFixed(2)) : invalid();
-    return { id, title: text(row.title), image: seckillImage(row.image), price: numericMoney(row.price), minimum: numericMoney(row.min_price) };
+    const item: BargainItem = { id, title: text(row.title), image: seckillImage(row.image), price: numericMoney(row.price), minimum: numericMoney(row.min_price) };
+    if (row.ot_price !== undefined) item.ot_price = numericMoney(row.ot_price);
+    if (row.people !== undefined) item.people = int(row.people);
+    if (row.brand_name !== undefined) {
+      const brand = text(row.brand_name);
+      if (brand.length > 200 || [...brand].length > 100) return invalid();
+      item.brand_name = brand;
+    }
+    return item;
   });
 }
 export function parseMyBargains(value: unknown, uid: number): MyBargain[] {

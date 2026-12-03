@@ -8,7 +8,12 @@
     <div class="goods-grid">
       <router-link v-for="item in goods" :key="item.id" :to="`/bargain/${item.id}`" class="goods-card">
         <ProductImage :src="item.image" :alt="item.title" loading="lazy" />
-        <div class="goods-info"><h3>{{ item.title }}</h3><p>起价 ¥{{ item.price }} · 可砍至 ¥{{ item.minimum }}</p><span>查看活动与参与</span></div>
+        <div class="goods-info">
+          <h3><span v-if="item.brand_name" class="brand">{{ item.brand_name }}</span>{{ item.title }}</h3>
+          <p>起价 ¥{{ item.price }} · 可砍至 ¥{{ item.minimum }} <del v-if="item.ot_price !== undefined">¥{{ item.ot_price }}</del></p>
+          <p v-if="item.people !== undefined" class="participating">{{ item.people }}人正在参与</p>
+          <span>查看活动与参与</span>
+        </div>
       </router-link>
     </div>
     <el-empty v-if="!loading && !error && !goods.length" description="当前页暂无砍价商品" />
@@ -125,6 +130,8 @@ onUnmounted(() => { disposed = true; revision++; closeMy(); unbind(); });
 .goods-card { display: block; background: white; color: inherit; text-decoration: none; overflow: hidden; border-radius: 8px; }
 .goods-card > .product-media { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .goods-info { padding: 12px; overflow-wrap: anywhere; } .goods-info p, .goods-info span { color: #b32421; margin: 12px 0; }
+.goods-info .brand { font-size: 12px; margin-right: 6px; }
+.goods-info .participating, .goods-info del { color: #666; font-size: 12px; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px 0; flex-wrap: wrap; }
 .my-item { border: 1px solid #ddd; padding: 12px; margin: 12px 0; border-radius: 8px; overflow-wrap: anywhere; }
 .my-item p { margin: 8px 0; } .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
