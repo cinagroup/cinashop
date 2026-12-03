@@ -12,6 +12,7 @@ const values = () => ({ ...fabDefaults(), main_ago_image: '/legacy/main.png', bu
 describe('complete FAB input and historical numeric preservation', () => {
   it('keeps the exact opaque navigation registry equal to the real Uniapp registry', () => {
     const shared = [
+      ['orderListRoute', ['legacyExchangeOrderList']],
       ['publicProductReviewRoute', ['publicReviewQuery','publicReviewListPath','publicReviewDetailPath','legacyPublicReviewListPath','legacyPublicReviewDetailPath']],
       ['buyerReviewRoute', ['buyerReviewLegacyPath','buyerReviewQuery','buyerReviewPageRoute']],
       ['communityRoute', ['resolveCommunityPageRoute']],
@@ -45,6 +46,15 @@ describe('complete FAB input and historical numeric preservation', () => {
     }
     expect(actualRegistry(new URL('../src/services/content/FabRouteRegistry.ts', import.meta.url)))
       .toBe(actualRegistry(new URL('../../view/uniapp-ts/src/config/navigation.ts', import.meta.url)));
+  });
+  it('translates only the historical exchange-order destination to a scoped buyer list', () => {
+    expect(fabLink('/pages/goods/order_list/index?type=4').target).toBe('/pages/order/list?order_type=4');
+    expect(fabLink('/pages/goods/order_list/index?type=4&status=0').target).toBe('/pages/order/list?status=0&order_type=4');
+    expect(fabLink('/pages/order/list?type=4').target).toBe('/pages/order/list?type=4');
+    expect(fabLink('/pages/goods/order_list/index?status=4').target).toBe('/pages/order/list?status=4');
+    for (const query of ['type=4&type=0', 'type=4&order_type=4', 'type=4&status=4&status=1']) {
+      expect(() => fabLink('/pages/goods/order_list/index?' + query)).toThrow();
+    }
   });
   it('uses the actual review, invoice, assigned-order and invitation routes with the client’s identity validation',()=>{
     expect(REGISTERED_PAGE_ROUTES.has('/pages/merchant/assignedOrders')).toBe(true);

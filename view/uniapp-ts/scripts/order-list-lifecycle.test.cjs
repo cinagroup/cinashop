@@ -131,3 +131,64 @@ test('UniApp order list H5 updates filter URL, rejects duplicates, and recovers'
     r.checkout.switchTab(2);handlers.get('hashchange')();await tick();assert.equal(r.calls.at(-1).data.status,2);
   }finally{r.stop();assert.equal(handlers.size,0);if(descriptor)Object.defineProperty(globalThis,'window',descriptor);else delete globalThis.window;}
 });
+
+test('exchange order scope survives filters, pagination and authenticated unpaid detail navigation', async () => {
+  const r = setup(call => ({ data: rows(call.data.page).map(order => ({ ...order, type: 4 })) }));
+  try {
+    const { resolveRegisteredPageRoute } = r.load(require('node:path').resolve(__dirname, '../src/config/navigation.ts'));
+    const legacy = '/pages/goods/order_list/index';
+    const resolved = resolveRegisteredPageRoute(legacy, 'type=4');
+    assert.equal(resolved, '/pages/order/list?order_type=4');
+    assert.equal(resolveRegisteredPageRoute(legacy, 'type=2&order_type=4'), '');
+    await r.start(Object.fromEntries(new URLSearchParams(resolved.split('?')[1])));
+    assert.deepEqual(r.calls.at(-1).data, { type: 4, page: 1, limit: 10 });
+    await r.checkout.loadMore();
+    assert.deepEqual(r.calls.at(-1).data, { type: 4, page: 2, limit: 10 });
+    r.checkout.switchTab(0); await tick();
+    assert.deepEqual(r.calls.at(-1).data, { type: 4, status: 0, page: 1, limit: 10 });
+    r.checkout.pay(r.checkout.orders.value[0]);
+    assert.deepEqual(r.navigations, ['/pages/order/detail?orderId=local_list_1']);
+  } finally { r.stop(); }
+});
+test('scoped order rows must match member and business type, and stale filters cannot publish', async () => {
+  const held = deferred();
+  const r = setup(call => call.data.status === 2 ? held.promise : { data: [row(1, { type: 4 })] });
+  try {
+    await r.start({ order_type: '4', status: '0' });
+    r.checkout.switchTab(2); await Promise.resolve();
+    r.checkout.setRoute({ type: '4' }); await r.checkout.load(true);
+    assert.deepEqual(r.calls.at(-1).data, { status: 4, page: 1, limit: 10 });
+    held.resolve({ data: [row(99, { type: 4 })] }); await tick();
+    assert.deepEqual(r.checkout.orders.value.map(order => order.id), [1]);
+  } finally { r.stop(); }
+  for (const change of [{ type: 0 }, {}, { type: 4, uid: 88 }]) {
+    const f = setup(() => ({ data: [row(1, change)] }));
+    try { await f.start({ order_type: '4' }); assert.deepEqual(f.checkout.orders.value, []); assert.ok(f.checkout.list.error); }
+    finally { f.stop(); }
+  }
+});
+test('an invalid business scope cannot fall back to all orders on tab or retry', async () => {
+  for (const value of ['', '0', ['4','4'], '04', null]) {
+    const r = setup();
+    try {
+      await r.start({ order_type: value }); r.checkout.switchTab(1); await r.checkout.load(true);
+      assert.equal(r.calls.length, 0); assert.ok(r.checkout.list.error);
+    } finally { r.stop(); }
+  }
+});
+test('H5 hashes keep the exchange scope on tab change and distinguish history navigation to a modern status alias', async () => {
+  const events = new EventTarget();
+  global.window = { location: { hash: '#/pages/order/list?order_type=4' },
+    addEventListener: events.addEventListener.bind(events), removeEventListener: events.removeEventListener.bind(events) };
+  const r = setup(() => ({ data: [row(1, { type: 4 })] }));
+  try {
+    await r.start({}); assert.equal(r.calls.at(-1).data.type, 4);
+    r.checkout.switchTab(3); assert.equal(window.location.hash, '#/pages/order/list?order_type=4&status=3');
+    events.dispatchEvent(new Event('hashchange')); await tick(); assert.equal(r.calls.at(-1).data.status, 3);
+    window.location.hash = '#/pages/order/list?type=4'; events.dispatchEvent(new Event('hashchange')); await tick();
+    assert.deepEqual(r.calls.at(-1).data, { status: 4, page: 1, limit: 10 });
+    const count = r.calls.length;
+    window.location.hash = '#/pages/order/list?order_type=4&order_type=4'; events.dispatchEvent(new Event('hashchange'));
+    r.checkout.switchTab(0); await tick(); assert.equal(r.calls.length, count); assert.deepEqual(r.checkout.orders.value, []);
+  } finally { r.stop(); delete global.window; }
+});

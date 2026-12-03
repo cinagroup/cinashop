@@ -1,3 +1,4 @@
+import { legacyExchangeOrderList } from '../../../../view/common/orderListRoute';
 import { publicReviewQuery,publicReviewListPath,publicReviewDetailPath,legacyPublicReviewListPath,legacyPublicReviewDetailPath } from '../../../../view/common/publicProductReviewRoute';
 import { buyerReviewLegacyPath,buyerReviewQuery,buyerReviewPageRoute } from '../../../../view/common/buyerReviewRoute';
 import { resolveCommunityPageRoute } from "../../../../view/common/communityRoute";
@@ -396,6 +397,8 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
   if(path===buyerReviewLegacyPath||path==='/pages/order/reply'){
     try { const q=buyerReviewQuery(query,path===buyerReviewLegacyPath);return buyerReviewPageRoute(q); } catch { return ''; }
   }
+  const exchange = legacyExchangeOrderList(path, query);
+  if (exchange !== null) return exchange;
   const community = resolveCommunityPageRoute(path, query);
   if (community !== null) return community;
   const work = resolveCustomerWorkPageRoute(path, query);

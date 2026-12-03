@@ -10,6 +10,7 @@
     <view class="mall-nav">
       <button size="mini" :disabled="locked" @tap="goPoints">我的积分</button>
       <button size="mini" :disabled="locked" @tap="goLogs">积分明细</button>
+      <button size="mini" :disabled="locked" @tap="goExchangeOrders">兑换记录</button>
       <button size="mini" :disabled="locked" @tap="goLottery">积分抽奖</button>
     </view>
     <view v-if="homeError" class="list-error" role="alert">{{ homeError }}</view>
@@ -101,6 +102,7 @@ import IntegralSkuSelection from '@/components/IntegralSkuSelection.vue';
 import { useIntegralPurchase } from '@/composables/useIntegralPurchase';
 import { useAuthStore } from '@/stores/auth';
 import { integralImage, integralDetailUrl, integralLimitText } from '../../../../common/integralPurchase';
+import { exchangeOrderListPath } from '../../../../common/orderListRoute';
 import { parseIntegralCatalogue, parseIntegralHome, parseIntegralRanges, type IntegralCatalogueRow, type IntegralRange } from '../../../../common/integralCatalogue';
 const auth = useAuthStore(), purchase = useIntegralPurchase('dialog');
 const { active: skuVisible, detail: pendingDetail, selected, quantity, locked, loading: detailLoading,
@@ -164,6 +166,7 @@ function openDetail(id: number) { if (!locked.value && owns(id)) uni.navigateTo(
 function goSign() { if(visible&&!locked.value)uni.navigateTo({ url: "/pages/user/sign" }); }
 function goLogs() { if(visible&&!locked.value)uni.navigateTo({ url: "/pages/user/integralLogs" }); }
 function goPoints() { if(visible&&!locked.value)uni.navigateTo({ url: "/pages/user/points" }); }
+function goExchangeOrders() { if (visible && !locked.value) uni.navigateTo({ url: exchangeOrderListPath }); }
 function goLottery() { if(visible&&!locked.value)uni.navigateTo({ url: "/pages/activity/lottery?factor=1" }); }
 
 watch(() => [auth.sessionVersion, auth.token, auth.uid], () => {

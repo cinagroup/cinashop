@@ -1,6 +1,6 @@
 <template>
   <div class="order-list container">
-    <h2 class="title">我的订单</h2>
+    <h2 class="title">{{ list.orderType === 4 ? '兑换记录' : '我的订单' }}</h2>
     <router-link to="/user/refunds">查看售后退款记录</router-link>
     <el-tabs :model-value="activeTab" @tab-change="switchTab">
       <el-tab-pane label="全部" name="all" />
@@ -75,6 +75,7 @@ import { apiOrderList, apiOrderTake, apiOrderDelete } from "@/api/order";
 import { useRouter, useRoute, isNavigationFailure } from "vue-router";
 import type { OrderInfo } from "@/types/order";
 import { captureAuthSession, isCurrentAuthSession, getUid, onAuthChange } from "@/utils/auth";
+import { orderListType } from '../../../../common/orderListRoute';
 import { createOrderList, initialOrderList, orderListQuery, customerOrderStatus as statusText, canReceiveOrder, canReviewOrder, canTrackOrder } from "../../../../common/orderListState";
 import { canDeleteOrder, orderDeleteConfirmation } from '../../../../common/orderDeletion';
 
@@ -99,7 +100,11 @@ function clearView() {
 async function reload() {
   if (disposed) return;
   clearView();
-  try { await controller.refresh(orderListQuery(route.query)); }
+  list.orderType = undefined;
+  try {
+    list.orderType = orderListType(route.query.order_type);
+    await controller.refresh(orderListQuery(route.query), list.orderType);
+  }
   catch (error) { list.error = error instanceof Error ? error.message : '订单筛选无效'; list.refreshRequired = true; }
 }
 async function loadMore() { if (!taking.value && !deleting.value && !navigating.value && !actionError.value) await controller.more(); }

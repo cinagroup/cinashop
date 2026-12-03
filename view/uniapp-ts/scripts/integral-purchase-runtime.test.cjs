@@ -472,3 +472,17 @@ test('actual poster canvas encodes the full plain URL with a quiet border, displ
     unmounts.forEach(fn=>fn());scope.stop();assert.equal(adds(r).length,0);
   }finally{r.stop();global.window=oldWindow;}
 });
+
+test('the registered points mall opens exchange orders without touching the points ledger or purchasing', async () => {
+  const r = setup({ mall: true });
+  try {
+    await r.start({});
+    const source = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../src/pages/user/integral.vue'), 'utf8');
+    assert.match(source, /@tap="goExchangeOrders">兑换记录<\/button>/);
+    const count = r.calls.length;
+    r.checkout.goExchangeOrders();
+    r.checkout.goLogs();
+    assert.deepEqual(r.navigations, ['/pages/order/list?order_type=4', '/pages/user/integralLogs']);
+    assert.equal(r.calls.length, count);
+  } finally { r.stop(); }
+});
