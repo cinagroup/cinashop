@@ -64,7 +64,7 @@ describe('purchased-label Admin route mounts', () => {
     'requires the exact current Work input before restoring %s for historical reads', file => {
       const current = readFileSync(resolve(import.meta.dirname, '../..', file));
       const previous = restoreWorkHistoryAdminInput(file, current);
-      expect(previous.equals(current)).toBe(false);
+      expect(Array.from(previous)).not.toEqual(Array.from(current));
       for (const invalid of [previous, Buffer.concat([current, Buffer.from('\n')])]) {
         expect(() => restoreWorkHistoryAdminInput(file, invalid)).toThrow('complete current source differs');
       }
