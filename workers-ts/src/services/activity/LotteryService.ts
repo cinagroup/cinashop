@@ -9,6 +9,7 @@ import {
   inArray,
   lte,
   ne,
+  or,
   sql,
 } from "drizzle-orm";
 import {
@@ -174,19 +175,21 @@ export function selectWeightedPrize(
   return null;
 }
 
+function activeLotteryConditions(factor: number, now: number) {
+  const window = and(lte(luckLottery.startTime, now), gte(luckLottery.endTime, now));
+  return and(
+    eq(luckLottery.factor, factor),
+    eq(luckLottery.status, 1),
+    eq(luckLottery.isDel, 0),
+    factor === 5 ? or(window, and(eq(luckLottery.startTime, 0), eq(luckLottery.endTime, 0))) : window,
+  );
+}
+
 async function activeLottery(db: DbClient, factor: number, now: number): Promise<LotteryRow | null> {
   const rows = await db
     .select()
     .from(luckLottery)
-    .where(
-      and(
-        eq(luckLottery.factor, factor),
-        eq(luckLottery.status, 1),
-        eq(luckLottery.isDel, 0),
-        lte(luckLottery.startTime, now),
-        gte(luckLottery.endTime, now),
-      ),
-    )
+    .where(activeLotteryConditions(factor, now))
     .orderBy(desc(luckLottery.id))
     .limit(1);
   return rows[0] ?? null;
@@ -334,6 +337,27 @@ export function shouldGrantReferralChance(
   // The relation has already been inserted, so this is the 1-based referral
   // count. Grant the final partial increment and clamp it to the configured cap.
   return referralCount <= Math.ceil(lotteryNum / spreadNum);
+}
+
+// Count the same physical user rows as UserJob::subscribeSpreadLottery.
+// Its daily term counts all referrals, and equality with the cap skips the award.
+export async function grantOfficialSubscriptionLotteryChance(tx: DbClient, parent: number, now: number) {
+  const day = startOfChinaDay(now);
+  await tx.execute(sql`
+    WITH activity AS MATERIALIZED (
+      SELECT lottery_num_term,spread_num,lottery_num FROM ONLY public.luck_lottery
+      WHERE ${activeLotteryConditions(5, now)}
+      ORDER BY id DESC LIMIT 1
+    ), eligibility AS (
+      SELECT a.*, CASE WHEN a.lottery_num_term=1 THEN
+        (SELECT count(*) FROM ONLY public."user" WHERE delete_time IS NULL AND spread_time>=${day} AND spread_time<${day + 86400})
+      ELSE
+        (SELECT count(*) FROM ONLY public."user" WHERE delete_time IS NULL AND spread_uid=${parent})
+      END AS referrals FROM activity a
+    )
+    UPDATE ONLY public."user" p SET spread_lottery=LEAST(e.lottery_num::bigint,p.spread_lottery::bigint+e.spread_num)
+    FROM eligibility e WHERE p.uid=${parent} AND p.delete_time IS NULL
+      AND e.referrals>0 AND e.referrals*e.spread_num<e.lottery_num`);
 }
 
 /** Apply the source referral cap after a new permanent spread relation is inserted. */
@@ -691,7 +715,8 @@ export class LotteryService {
       const lottery = lotteryRows[0];
       if (
         !lottery || lottery.status !== 1 || lottery.isDel !== 0 ||
-        lottery.startTime > now || lottery.endTime < now
+        ((lottery.startTime > now || lottery.endTime < now) &&
+          !(lottery.factor === 5 && lottery.startTime === 0 && lottery.endTime === 0))
       ) throw new ValidateException("该活动已经下架，请持续关注");
       if (requestedType && requestedType !== lottery.type) throw new ValidateException("抽奖活动类型不匹配");
       await assertUserEligible(tx, account, lottery);

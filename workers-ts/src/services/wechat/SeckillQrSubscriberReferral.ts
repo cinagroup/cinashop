@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import type { DbClient } from '@/lib/di';
+import { grantOfficialSubscriptionLotteryChance } from '@/services/activity/LotteryService';
 import { normalizeConfigScalar } from '@/utils/config';
 import { readOfficialAccountCredentialsInTx, type OfficialAccountCredentials } from './OfficialAccountRuntimeConfig';
 import { seckillQrScene } from './SeckillQrCallbackNews';
@@ -15,6 +16,7 @@ export interface SeckillSubscribeReceipt {
 const unavailable = () => new Error('seckill_subscriber_referral_evidence_unavailable');
 
 type ExistingSubscriber = { spreadUid: number; spreadTime: number; unionid: string };
+type AuthorizedBinding = { bindingId: number; unionid: string };
 type BindingConfig = { name: string; value: string };
 
 function configNumber(rows: readonly BindingConfig[], name: string, fallback: number): number {
@@ -52,46 +54,8 @@ async function existingReferralAllowed(tx: DbClient, member: ExistingSubscriber,
   return true;
 }
 
-/** Called inside the transaction which creates this user or its first official binding.
- * Admission already verified the ticket, including its generation and third_id.
- * The immutable event and delivery receipt retain that decision after renewal. */
-export async function applySeckillSubscriberReferral(
-  tx: DbClient, env: Env, receipt: SeckillSubscribeReceipt, credentials: Pick<OfficialAccountCredentials, 'appId' | 'stamp'>,
-  openid: string, uid: number, now: number, existing?: ExistingSubscriber,
-): Promise<void> {
-  if (!env.SECKILL_QR_CALLBACK_SITE_ORIGIN || env.SECKILL_QR_CALLBACK_SITE_ORIGIN !== env.PUBLIC_H5_ORIGIN ||
-      !Number.isSafeInteger(uid) || uid <= 0 || !openid || credentials.appId !== receipt.appId) throw unavailable();
-  const current = await readOfficialAccountCredentialsInTx(tx, env);
-  if (current.appId !== credentials.appId || current.stamp !== credentials.stamp) throw unavailable();
-
-  const rows = await tx.execute<{ scene: string }>(sql`
-    SELECT e.payload->>'eventKey' AS scene FROM ONLY public.wechat_callback_outbox o
-    JOIN ONLY public.wechat_callback_event e ON e.id=o.event_id AND e.replay_key=o.replay_key
-    JOIN ONLY public.seckill_qr_scan_delivery_v1 d ON d.event_id=e.id
-    WHERE e.id=${receipt.eventId} AND e.replay_key=${receipt.replayKey} AND e.source='official'
-      AND e.app_id=${receipt.appId} AND e.from_user=${openid} AND e.payload->>'fromUser'=e.from_user
-      AND e.msg_type='event' AND e.event_type='subscribe'
-      AND e.reply_payload @> '{"type":"transfer","seckillQrScan":true}'::jsonb
-      AND e.event_time BETWEEN d.issued_at AND d.expires_at
-      AND o.status='PROCESSING' AND e.status='PROCESSING' AND o.lease_token=${receipt.leaseToken}
-      AND o.lease_token<>'' AND e.lease_token=o.lease_token
-      AND LEAST(o.lease_until,e.lease_until)>=floor(extract(epoch FROM clock_timestamp()))
-    FOR SHARE OF o,e`).catch(() => { throw unavailable(); });
-  const parent = rows.length === 1 ? seckillQrScene('event', 'subscribe', rows[0].scene) : null;
-  if (parent === null) throw unavailable();
-  if (existing) {
-    // The grouped identity lookup found this UID. Lock a real WeChat binding
-    // which still proves it before inserting the new openid, even on scene 0.
-    const witnesses = await tx.execute<{ uid: number }>(sql`
-      SELECT w.uid FROM ONLY public.wechat_user w
-      WHERE w.uid=${uid} AND w.unionid=${existing.unionid} AND w.unionid<>'' AND w.is_del=0
-        AND w.user_type IN ('wechat','routine','pc','app')
-        AND NOT EXISTS (SELECT FROM ONLY public.wechat_user other
-          WHERE other.unionid=w.unionid AND other.is_del=0 AND other.uid<>w.uid)
-      ORDER BY w.id LIMIT 1 FOR SHARE OF w`);
-    if (witnesses.length !== 1 || witnesses[0].uid !== uid) throw unavailable();
-  }
-  if (parent === 0 || parent === uid) return;
+async function bindSubscriber(tx: DbClient, parent: number, uid: number, now: number, existing?: ExistingSubscriber) {
+  if (parent === uid) return;
 
   if (existing && !(await existingReferralAllowed(tx, existing, uid, parent, now))) return;
   const result = await tx.execute<{ eligible: boolean; bound: boolean; counted: boolean; recorded: boolean; linked: boolean }>(sql`
@@ -115,4 +79,75 @@ export async function applySeckillSubscriberReferral(
   const row = result[0];
   if (result.length !== 1 || typeof row.eligible !== 'boolean' ||
       ![row.bound, row.counted, row.recorded, row.linked].every(done => done === row.eligible)) throw unavailable();
+}
+
+/** Called in the identity transaction for a new binding or its first verified follow.
+ * Admission already verified the ticket, including its generation and third_id.
+ * The immutable event and delivery receipt retain that decision after renewal. */
+export async function applySeckillSubscriberReferral(
+  tx: DbClient, env: Env, receipt: SeckillSubscribeReceipt, credentials: Pick<OfficialAccountCredentials, 'appId' | 'stamp'>,
+  openid: string, uid: number, now: number, existing?: ExistingSubscriber | AuthorizedBinding,
+): Promise<void> {
+  if (!env.SECKILL_QR_CALLBACK_SITE_ORIGIN || env.SECKILL_QR_CALLBACK_SITE_ORIGIN !== env.PUBLIC_H5_ORIGIN ||
+      !Number.isSafeInteger(uid) || uid <= 0 || !openid || credentials.appId !== receipt.appId) throw unavailable();
+  const current = await readOfficialAccountCredentialsInTx(tx, env);
+  if (current.appId !== credentials.appId || current.stamp !== credentials.stamp) throw unavailable();
+
+  const rows = await tx.execute<{ scene: string }>(sql`
+    SELECT e.payload->>'eventKey' AS scene FROM ONLY public.wechat_callback_outbox o
+    JOIN ONLY public.wechat_callback_event e ON e.id=o.event_id AND e.replay_key=o.replay_key
+    JOIN ONLY public.seckill_qr_scan_delivery_v1 d ON d.event_id=e.id
+    WHERE e.id=${receipt.eventId} AND e.replay_key=${receipt.replayKey} AND e.source='official'
+      AND e.app_id=${receipt.appId} AND e.from_user=${openid} AND e.payload->>'fromUser'=e.from_user
+      AND e.msg_type='event' AND e.event_type='subscribe'
+      AND e.reply_payload @> '{"type":"transfer","seckillQrScan":true}'::jsonb
+      AND e.event_time BETWEEN d.issued_at AND d.expires_at
+      AND o.status='PROCESSING' AND e.status='PROCESSING' AND o.lease_token=${receipt.leaseToken}
+      AND o.lease_token<>'' AND e.lease_token=o.lease_token
+      AND LEAST(o.lease_until,e.lease_until)>=floor(extract(epoch FROM clock_timestamp()))
+    FOR SHARE OF o,e`).catch(() => { throw unavailable(); });
+  const parent = rows.length === 1 ? seckillQrScene('event', 'subscribe', rows[0].scene) : null;
+  if (parent === null) throw unavailable();
+  if (existing && 'bindingId' in existing) {
+    // Take the first-follow transition in the same commit as the award. A prior
+    // Worker unsubscribe used to clear subscribe_time, so check its signed history.
+    const claimed = await tx.execute<{ previously_followed: boolean; spread_uid: number }>(sql`
+      UPDATE ONLY public.wechat_user w SET subscribe_time=${now} FROM ONLY public."user" u
+      WHERE u.uid=w.uid AND u.is_del=0 AND u.delete_time IS NULL
+        AND w.id=${existing.bindingId} AND w.openid=${openid} AND w.uid=${uid}
+        AND w.user_type='wechat' AND w.is_del=0 AND w.subscribe_time=0
+        AND (${existing.unionid}='' OR (
+          w.unionid IN ('',${existing.unionid}) AND NOT EXISTS (
+            SELECT FROM ONLY public.wechat_user other WHERE other.unionid=${existing.unionid}
+              AND other.is_del=0 AND other.uid<>w.uid)))
+      RETURNING u.spread_uid, EXISTS (
+        SELECT FROM ONLY public.wechat_callback_event prior
+        JOIN ONLY public.wechat_callback_event admitted ON admitted.id=${receipt.eventId}
+        WHERE prior.source='official' AND prior.app_id=admitted.app_id AND prior.from_user=w.openid
+          AND prior.subject_key_hash=admitted.subject_key_hash AND prior.msg_type='event'
+          AND prior.event_type IN ('subscribe','unsubscribe') AND prior.status IN ('APPLIED','APPLIED_NOOP')
+          AND prior.id<>admitted.id
+      ) AS previously_followed`);
+    if (claimed.length !== 1 || typeof claimed[0].previously_followed !== 'boolean') throw unavailable();
+    const { previously_followed, spread_uid } = claimed[0];
+    if (!previously_followed && spread_uid) await grantOfficialSubscriptionLotteryChance(tx, spread_uid, now);
+    return;
+  }
+  if (existing) {
+    // The grouped identity lookup found this UID. Lock a real WeChat binding
+    // which still proves it before inserting the new openid, even on scene 0.
+    const witnesses = await tx.execute<{ uid: number }>(sql`
+      SELECT w.uid FROM ONLY public.wechat_user w
+      WHERE w.uid=${uid} AND w.unionid=${existing.unionid} AND w.unionid<>'' AND w.is_del=0
+        AND w.user_type IN ('wechat','routine','pc','app')
+        AND NOT EXISTS (SELECT FROM ONLY public.wechat_user other
+          WHERE other.unionid=w.unionid AND other.is_del=0 AND other.uid<>w.uid)
+      ORDER BY w.id LIMIT 1 FOR SHARE OF w`);
+    if (witnesses.length !== 1 || witnesses[0].uid !== uid) throw unavailable();
+  }
+  if (!parent) return;
+  await bindSubscriber(tx, parent, uid, now, existing);
+  // For a first official binding PHP passes the original scene even when the
+  // existing-member policy preserves a different permanent referrer.
+  await grantOfficialSubscriptionLotteryChance(tx, parent, now);
 }

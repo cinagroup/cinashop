@@ -735,7 +735,7 @@ export class WechatAuthService {
       return this.issueSocialToken(uid, ip, identity.spreadUid, identity.routineStamp);
     }
 
-    const uid = await this.reconcileVerifiedIdentity(identity);
+    const uid = await this.reconcileIdentity(identity, undefined, identity.userType === "wechat");
     return this.issueSocialToken(uid, ip, identity.spreadUid, identity.routineStamp);
   }
 
@@ -771,7 +771,7 @@ export class WechatAuthService {
     if (!validPendingIdentity(pending) || pending.auditIp !== await normalizedAuditIp(ip)) {
       throw new ValidateException("社交绑定凭据无效或已过期");
     }
-    const uid = await this.reconcileVerifiedIdentity({ ...pending, phone });
+    const uid = await this.reconcileIdentity({ ...pending, phone }, undefined, pending.userType === "wechat");
     return this.issueSocialToken(uid, ip, pending.spreadUid, pending.routineStamp);
   }
 
@@ -1463,6 +1463,7 @@ export class WechatAuthService {
 
   private async reconcileIdentity(input: VerifiedSocialIdentity & { phone?: string },
     subscription?: { receipt: SeckillSubscribeReceipt; credentials: OfficialAccountCredentials },
+    officialOAuthOnly = false,
   ): Promise<number> {
     const params = normalizeIdentity(input);
     const phone = String(input.phone ?? "").trim();
@@ -1492,7 +1493,6 @@ export class WechatAuthService {
     const reconcile = (bound: Container) => withTx(bound, async (tx) => {
       const ownershipInstalled = params.userType === 'routine' && await assertRoutineIdentityOwnershipInstalledTx(tx);
       if (ownershipInstalled) await assertRoutineIdentityWitnessReady(tx);
-      const now = Math.floor(Date.now() / 1000);
       const identityLocks = [
         `social-openid:${params.openid}`,
         ...(params.unionid ? [`social-unionid:${params.unionid}`] : []),
@@ -1509,6 +1509,7 @@ export class WechatAuthService {
           userType: wechatUser.userType,
           unionid: wechatUser.unionid,
           isDel: wechatUser.isDel,
+          subscribeTime: wechatUser.subscribeTime,
         })
         .from(wechatUser)
         .where(eq(wechatUser.openid, params.openid))
@@ -1570,9 +1571,12 @@ export class WechatAuthService {
         && (!phone || phoneRows.length!==1 || phoneRows[0].uid!==uid)) {
         throw new ValidateException('旧小程序身份尚未证明账号归属，请通过原账号手机号确认或维护归属');
       }
+      // Share the relationship lock with bindSpreadRelation. It also serializes
+      // the global daily count across concurrent official registrations.
+      const firstSubscription = subscription && (!exact.length || exact[0].subscribeTime === 0);
+      if (firstSubscription) await tx.execute(sql`SELECT pg_advisory_xact_lock(505602, 0)`);
+      const now = Math.floor(Date.now() / 1000);
       if (uid) {
-        const firstOfficialBinding = subscription && !exact.length;
-        if (firstOfficialBinding) await tx.execute(sql`SELECT pg_advisory_xact_lock(505602, 0)`);
         const users = await tx.select({
           uid: userTable.uid,
           account: userTable.account,
@@ -1587,9 +1591,11 @@ export class WechatAuthService {
         )).for("update").limit(1);
         const user = users[0];
         if (!user) throw new ValidateException("社交身份关联账号不可用，请联系客服处理");
-        if (firstOfficialBinding) {
-          if (user.status !== 1) throw new ValidateException('已被禁止,请联系管理员');
-          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now, { ...user, unionid: params.unionid ?? "" });
+        if (firstSubscription) {
+          if (!exact.length && user.status !== 1) throw new ValidateException('已被禁止,请联系管理员');
+          const member = exact.length ? { bindingId: exact[0].id, unionid: params.unionid ?? "" }
+            : { ...user, unionid: params.unionid ?? "" };
+          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now, member);
         }
         if (phone && user.phone && user.phone !== phone) {
           throw new ValidateException("社交身份已绑定其他手机号，请联系客服处理");
@@ -1636,7 +1642,9 @@ export class WechatAuthService {
           sex: params.sex ?? 0,
           userType: params.userType,
           addTime: now,
-          subscribeTime: now,
+          // OAuth alone records no follow. A later verified first subscribe
+          // can claim this binding using the stored referrer.
+          ...(officialOAuthOnly ? { subscribe: 0, subscribeTime: 0 } : { subscribeTime: now }),
         }).returning({id:wechatUser.id});
         bindingId=inserted[0]?.id;
       }

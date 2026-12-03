@@ -894,7 +894,7 @@ export class WechatCallbackService {
       if (profile?.unionid) await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${'social-unionid:' + profile.unionid}))`);
       const updated = await tx.update(wechatUser).set({
         subscribe,
-        subscribeTime: subscribe ? profile?.subscribeTime ?? event.eventTime : 0,
+        subscribeTime: profile?.subscribeTime ?? event.eventTime,
         ...(profile ? {
           ...(profile.unionid ? { unionid: profile.unionid } : {}),
           nickname: profile.nickname,

@@ -9,6 +9,7 @@ import { WechatAuthService } from '../src/services/wechat/WechatAuthService';
 import { applySeckillSubscriberReferral } from '../src/services/wechat/SeckillQrSubscriberReferral';
 import { readOfficialAccountCredentials, readOfficialAccountCredentialsInTx } from '../src/services/wechat/OfficialAccountRuntimeConfig';
 import { applyRegistrationGifts, StoreNewcomerService } from '../src/services/activity/StoreNewcomerService';
+import { SystemConfigService } from '../src/services/system/SystemConfigService';
 import { readRegistrationLevelStatus } from '../src/services/user/RegistrationLevelActivation';
 
 vi.mock('../src/services/wechat/OfficialAccountRuntimeConfig', async original => ({
@@ -38,8 +39,9 @@ beforeEach(() => {
 
 function database() {
   const state = { scene: 'qrscene_9', admitted: true, eligible: true, consistent: true, exact: false,
-    witness: true, config: [] as {name: string; value: string}[], parents: new Map<number,number>() };
+    witness: true, subscribeTime: now, spreadUid: 0, previouslyFollowed: false, claimable: true, config: [] as {name: string; value: string}[], parents: new Map<number,number>() };
   const inserted: unknown[] = [];
+  const bindings: Record<string, unknown>[] = [];
   const execute = vi.fn(async (query: SQL) => {
     const statement = dialect.sqlToQuery(query);
     if (statement.sql.includes('pg_advisory_xact_lock')) return [];
@@ -50,23 +52,26 @@ function database() {
       const ancestor = state.parents.get(Number(statement.params[0]));
       return ancestor === undefined ? [] : [{spread_uid: ancestor}];
     }
+    if (statement.sql.includes('SET subscribe_time=')) return state.claimable ? [{ previously_followed: state.previouslyFollowed, spread_uid: state.spreadUid }] : [];
+    if (statement.sql.includes('WITH activity')) return [];
     if (statement.sql.includes('WITH promoter')) return [{ eligible: state.eligible, bound: state.eligible,
       counted: state.eligible && state.consistent, recorded: state.eligible, linked: state.eligible }];
     throw new Error('unexpected statement');
   });
   const tx = { execute,
     select: () => ({ from: (table: unknown) => ({ where: () => {
-      const rows = state.exact ? (table === wechatUser ? [{ id: 77, uid: 11, userType: 'wechat', isDel: 0 }]
-        : [{ uid: 11, phone: '', account: 'existing' }]) : [];
+      const rows = state.exact ? (table === wechatUser ? [{ id: 77, uid: 11, userType: 'wechat', isDel: 0, subscribeTime: state.subscribeTime }]
+        : [{ uid: 11, phone: '', account: 'existing', spreadUid: state.spreadUid }]) : [];
       return { limit: async () => rows, for: () => ({ limit: async () => rows }) };
     } }) }),
-    insert: (table: unknown) => ({ values: () => ({ returning: async () => {
+    insert: (table: unknown) => ({ values: (values: Record<string, unknown>) => ({ returning: async () => {
       inserted.push(table);
+      if (table === wechatUser) bindings.push(values);
       return table === user ? [{ uid: 11 }] : [{ id: 77 }];
     } }) }),
   };
   const transaction = vi.fn(async (run: (db: typeof tx) => Promise<unknown>) => run(tx));
-  return { state, inserted, execute, tx: tx as unknown as DbClient, container: { db: { transaction } } as unknown as Container };
+  return { state, inserted, bindings, execute, tx: tx as unknown as DbClient, container: { db: { transaction } } as unknown as Container };
 }
 
 describe('official subscribe referrals for genuinely new accounts', () => {
@@ -94,7 +99,7 @@ describe('official subscribe referrals for genuinely new accounts', () => {
       const evidence = queries.find(q => q.sql.includes(' AS scene '))!;
       expect(evidence.params).toEqual([receipt.eventId, receipt.replayKey, credentials.appId, openid, receipt.leaseToken]);
       expect(evidence.sql).toContain('FOR SHARE OF o,e');
-      expect(queries.at(-1)!.params[0]).toBe(9);
+      expect(queries.find(q => q.sql.includes('WITH activity'))?.params.at(-1)).toBe(9);
     }
   });
 
@@ -114,6 +119,8 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     const writes = f.execute.mock.calls.map(([query]) => dialect.sqlToQuery(query)).filter(q => q.sql.includes('WITH promoter'));
     expect(writes).toHaveLength(allowed ? 1 : 0);
     if (allowed) expect(writes[0].params.slice(0,4)).toEqual([9,now,11,previous]);
+    const award = f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q)).find(q => q.sql.includes('WITH activity'));
+    expect(award?.params.at(-1)).toBe(9);
   });
 
   it.each([[11], [3,11], [5,9]])('skips a cycle under the relationship locks (%j)', async (...path) => {
@@ -122,6 +129,64 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     await applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now,{spreadUid:0,spreadTime:0,unionid:'wx-union'});
     expect(f.execute.mock.calls.some(([query])=>dialect.sqlToQuery(query).sql.includes('WITH promoter'))).toBe(false);
   });
+
+  it('uses the Shanghai day containing the callback work and the existing factor-five balance', async () => {
+    const f = database();
+    const noon = Date.parse('2026-12-03T12:00:00+08:00') / 1000;
+    const dayStart = Date.parse('2026-12-03T00:00:00+08:00') / 1000;
+    await applySeckillSubscriberReferral(f.tx, env, receipt, credentials, openid, 11, noon);
+    const grant = f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q)).find(q => q.sql.includes('WITH activity'))!;
+    expect(grant.params).toEqual([5, 1, 0, noon, noon, 0, 0, dayStart, dayStart + 86400, 9, 9]);
+    expect(grant.sql).toContain('ORDER BY id DESC LIMIT 1');
+    expect(grant.sql).toContain('SET spread_lottery=LEAST(');
+    expect(grant.sql).toContain('e.referrals>0 AND e.referrals*e.spread_num<e.lottery_num');
+  });
+
+  it('keeps an OAuth-only binding eligible for its first verified follow', async () => {
+    const f = database();
+    const service = new WechatAuthService(f.container, env);
+    const internal = service as unknown as {
+      findExistingIdentityUser(): Promise<null>;
+      issueSocialToken(): Promise<unknown>;
+    };
+    vi.spyOn(internal, 'findExistingIdentityUser').mockResolvedValue(null);
+    vi.spyOn(internal, 'issueSocialToken').mockResolvedValue({});
+    vi.spyOn(SystemConfigService.prototype, 'get').mockResolvedValue('0');
+    vi.spyOn(StoreNewcomerService.prototype, 'registrationState').mockResolvedValue({
+      flags: { isFirstOrder: -1, isNewcomer: -1 }, gifts: { enabled: false, integral: 0, moneyUnits: 0, couponIds: [] },
+    });
+    await service.loginVerifiedIdentity({ openid, userType: 'wechat' });
+    expect(f.bindings).toMatchObject([{ openid, subscribe: 0, subscribeTime: 0 }]);
+    expect(f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q).sql).some(q => q.includes('WITH activity'))).toBe(false);
+  });
+
+  it.each(['first follow', 'old unfollow', 'no stored parent', 'binding changed'])(
+    'claims an existing authorized openid exactly once for %s', async kind => {
+      const f = database();
+      f.state.exact = true;
+      f.state.subscribeTime = 0;
+      f.state.spreadUid = kind === 'no stored parent' ? 0 : 17;
+      f.state.previouslyFollowed = kind === 'old unfollow';
+      f.state.claimable = kind !== 'binding changed';
+      const service = new WechatAuthService(f.container, env);
+      const internal = service as unknown as {
+        officialUserInfo(): Promise<{openid: string; subscribe: number}>;
+        findExistingIdentityUser(): Promise<{uid: number}>;
+      };
+      vi.spyOn(internal, 'officialUserInfo').mockResolvedValue({openid, subscribe: 1});
+      vi.spyOn(internal, 'findExistingIdentityUser').mockResolvedValue({uid: 11});
+      const result = service.reconcileOfficialSubscriber(openid, receipt);
+      if (kind === 'binding changed') await expect(result).rejects.toThrow('evidence_unavailable');
+      else expect((await result).uid).toBe(11);
+      const queries = f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q));
+      const claim = queries.find(q => q.sql.includes('SET subscribe_time='))!;
+      expect(claim.params).toContain(77);
+      expect(claim.sql).toContain('w.subscribe_time=0');
+      expect(queries.some(q => q.sql.includes('WITH promoter'))).toBe(false);
+      const award = queries.find(q => q.sql.includes('WITH activity'));
+      expect(award?.params.at(-1)).toBe(kind === 'first follow' ? 17 : undefined);
+    },
+  );
 
   it.each(['missing physical binding', 'conflicting config', 'equivalent config'])('checks %s before binding a member', async reason => {
     const f = database();
@@ -162,6 +227,16 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     }
   });
 
+  it('preserves a nonzero follow-history timestamp when a later unsubscribe is projected', async () => {
+    const update = vi.fn().mockReturnValue({where: () => ({returning: async () => [{id: 31}]})});
+    const tx = {update: () => ({set: update})};
+    const service = new WechatCallbackService({} as Container, env) as unknown as {
+      applyProjectionTx(database: typeof tx, event: unknown, type: 'follow', prepared: unknown): Promise<boolean>
+    };
+    expect(await service.applyProjectionTx(tx, {payload: {fromUser: openid}, eventType: 'unsubscribe', eventTime: now}, 'follow', {})).toBe(true);
+    expect(update).toHaveBeenCalledWith({subscribe: 0, subscribeTime: now});
+  });
+
   it.each(['other app', 'other subject', 'unsubscribed', 'overlong unionid', 'padded unionid'] as const)('rejects provider identity mismatches for %s', async kind => {
     const fixture = database();
     const service = new WechatAuthService(fixture.container, env);
@@ -196,6 +271,7 @@ describe('official subscribe referrals for genuinely new accounts', () => {
     if (kind === 'self') f.state.scene = 'qrscene_11';
     if (kind === 'absent promoter') f.state.eligible = false;
     await expect(applySeckillSubscriberReferral(f.tx,env,receipt,credentials,openid,11,now)).resolves.toBeUndefined();
-    expect(f.execute).toHaveBeenCalledTimes(kind === 'absent promoter' ? 2 : 1);
+    const award = f.execute.mock.calls.map(([q]) => dialect.sqlToQuery(q)).find(q => q.sql.includes('WITH activity'));
+    expect(award?.params.at(-1)).toBe(kind === 'self' ? 11 : kind === 'absent promoter' ? 9 : undefined);
   });
 });

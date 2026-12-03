@@ -48,6 +48,9 @@ const firstBinding: { auth: Row } = JSON.parse(decode(firstBindingRaw));
 const unionWitnessRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-union-witness-predecessor-20261202.json'));
 if (sha(unionWitnessRaw) !== 'da24dddd32c9862576e22050011280382a0861e5f2dd393d9b4e685bcccd15c7') throw Error('Seckill union witness input differs');
 const unionWitness: { auth: Row; callback: Row } = JSON.parse(decode(unionWitnessRaw));
+const subscriptionLotteryRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-subscription-lottery-predecessors-20261203.json'));
+if (sha(subscriptionLotteryRaw) !== '3ae34640f519f817768357762325545db007f4ec339e109a9940d06230b9b824') throw Error('Seckill subscription lottery inputs differ');
+const subscriptionLottery: { auth: Row; callback: Row; lottery: Row } = JSON.parse(decode(subscriptionLotteryRaw));
 const adminRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/admin-product-author-historical-inputs-20261202.json'));
 if (sha(adminRaw) !== 'b492c3b80fab1368ec6f494e095d8ac50e847797ad3cdc2a3b8020234068f37c') throw Error('Admin product author historical input proof differs');
 const adminInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(adminRaw));
@@ -100,6 +103,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === subscriptionLottery.auth.file) source = reverse(subscriptionLottery.auth, source);
   if (file === unionWitness.auth.file) source = reverse(unionWitness.auth, source);
   if (file === firstBinding.auth.file) source = reverse(firstBinding.auth, source);
   const row = membershipInputs.find(item => item.file === file);
@@ -110,6 +114,8 @@ export function projectMembershipInput(file: string, source: string): string {
 export function projectMigrationMergeInput(file: string, source: string): string {
   const memberCodeRow = memberCode.sources.find(row => row.file === file);
   if (memberCodeRow) return reverse(memberCodeRow, source);
+  if (file === subscriptionLottery.lottery.file) return reverse(subscriptionLottery.lottery, source);
+  if (file === subscriptionLottery.callback.file) source = reverse(subscriptionLottery.callback, source);
   if (file === unionWitness.callback.file) source = reverse(unionWitness.callback, source);
   if (file === subscriber.callback.file) source = reverse(subscriber.callback, source);
   const row = file === scanIngress.file ? scanIngress : mergeInputs.sources.find(item => item.file === file);
