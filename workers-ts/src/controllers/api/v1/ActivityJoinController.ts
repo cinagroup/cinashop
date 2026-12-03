@@ -117,12 +117,21 @@ export async function combinationPosterInfo(c: C) {
 /** GET /api/seckill/detail_code/:id — 秒杀 H5 分享二维码。 */
 export async function seckillDetailCode(c: C) {
   privateNoStore(c);
+  const requestUrl = new URL(c.req.url);
+  const query = { time: "", status: "" };
+  // Think Request::param uses the last scalar GET value. An array or a
+  // normalized alias is outside this endpoint's supported display strings.
+  for (const [name, value] of requestUrl.searchParams) {
+    if (name === "time" || name === "status") query[name] = value;
+    else if (/^ *(?:time|status)(?:\[|\0|$)/u.test(name)) throw new ValidateException("秒杀二维码展示参数无效");
+  }
   const svc = new ActivityJoinService(c.get("container"), c.env);
   return jsonOk(c, await svc.activityDetailCode(
     1,
     Number(c.req.param("id") ?? "0"),
     Number(c.get("uid") ?? 0),
-    { time: c.req.query("time"), status: c.req.query("status") },
+    query,
+    requestUrl.protocol === "https:",
   ));
 }
 

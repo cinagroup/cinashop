@@ -33,6 +33,9 @@ if (declaration.schema !== 'declaration-types-source-binding/v1' || declaration.
 const mergeRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/migration-merge-historical-inputs-20261202.json'));
 if (sha(mergeRaw) !== '9e566e8bf04aebada08f6b664578e9b90e5b2ea67474d3c4d72b2b142118ab24') throw Error('Migration merge historical input proof differs');
 const mergeInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(mergeRaw));
+const detailCodeRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-detail-code-predecessors-20261203.json'));
+if (sha(detailCodeRaw) !== '2c6558eef6fde56976c6742b8b5382fabf394216a4515d2a92ed0165a1c313e6') throw Error('Seckill detail-code historical input proof differs');
+const detailCode: { sources: Row[] } = JSON.parse(decode(detailCodeRaw));
 const detailAuditRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-detail-audit-predecessors-20261203.json'));
 if (sha(detailAuditRaw) !== 'c7563626ae042fe544d441beec3afbd5f3004f20353a82f8b5150ce8eb1972f5') throw Error('Seckill detail audit predecessor proof differs');
 const detailAudit: { sources: Row[] } = JSON.parse(decode(detailAuditRaw));
@@ -122,6 +125,8 @@ export function projectMembershipInput(file: string, source: string): string {
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  const detailCodeSource = detailCode.sources.find(row => row.file === file);
+  if (detailCodeSource) return reverse(detailCodeSource, source);
   const auditSource = detailAudit.sources.find(row => row.file === file);
   if (auditSource) source = reverse(auditSource, source);
   if (file === firstFollow.appEntry.file) return reverse(firstFollow.appEntry, source);

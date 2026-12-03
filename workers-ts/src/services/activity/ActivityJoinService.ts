@@ -122,6 +122,7 @@ export class ActivityJoinService {
     id: number,
     uid: number,
     query: { time?: string; status?: string },
+    requestIsSsl?: boolean,
   ): Promise<{ code_base: string }> {
     if (!Number.isSafeInteger(id) || id <= 0) throw new ValidateException("缺少参数");
     const exists = type === 1
@@ -143,13 +144,24 @@ export class ActivityJoinService {
     }
     url.pathname = `${url.pathname.replace(/\/$/, "")}/pages/activity/goods_details/index`;
     url.hash = "";
-    url.search = new URLSearchParams({
+    const params = new URLSearchParams({
       type: String(type),
       id: String(id),
       spid: String(uid),
-      ...(type === 1 && query.time ? { time: query.time.slice(0, 64) } : {}),
-      ...(type === 1 && query.status ? { status: query.status.slice(0, 32) } : {}),
-    }).toString();
+    });
+    if (type === 1) {
+      // detailCode always uses the website QR. Its direct Request::param
+      // defaults are empty strings, unlike the integer defaults in detail.
+      if (url.username || url.password) throw new ValidateException("秒杀二维码站点地址无效");
+      if (requestIsSsl !== undefined) url.protocol = requestIsSsl ? "https:" : "http:";
+      const time = query.time ?? "", status = query.status ?? "";
+      if (time.length > 64 || status.length > 32 || [time, status].some(value => /[\u0000-\u001f\u007f\ud800-\udfff]/u.test(value))) {
+        throw new ValidateException("秒杀二维码展示参数无效");
+      }
+      params.set("time", time);
+      params.set("status", status);
+    }
+    url.search = params.toString();
     return { code_base: createQrSvgDataUrl(url.toString()) };
   }
 
