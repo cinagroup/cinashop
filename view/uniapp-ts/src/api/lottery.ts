@@ -37,8 +37,10 @@ export interface LotteryRecord {
   is_receive?: number;
   isDeliver?: number;
   is_deliver?: number;
-  receive_info?: Record<string, string>;
-  deliver_info?: Record<string, string>;
+  receive_time?: string;
+  deliver_time?: string;
+  receive_info?: unknown;
+  deliver_info?: unknown;
   addTime?: number;
   add_time?: number;
 }

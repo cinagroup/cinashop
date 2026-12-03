@@ -63,5 +63,6 @@ export async function receive(c: C) {
 }
 
 export async function records(c: C) {
+  c.header("Cache-Control", "private, no-store");
   return jsonOk(c, await service(c).records(c.get("uid"), c.req.query()));
 }

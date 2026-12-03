@@ -1,4 +1,5 @@
 import { firstFollowNoticeInstalled, firstFollowTable } from '@/services/wechat/SeckillFirstFollowNoticeStorage';
+import { legacyPhpJsonDecodeWire } from '@/utils/legacy-php-json';
 import { publicUserAvatars } from '@/services/user/UserProfilePublicAvatar';
 import {
   and,
@@ -646,6 +647,11 @@ async function markReceived(tx: DbClient, uid: number, recordId: number, now: nu
   if (!received) throw new ValidateException("中奖记录未领取");
 }
 
+const recordClock = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+});
+
 function recordPrize(record: { prizeInfo: string | null }, fallback?: PrizeRow | null) {
   const raw = parseJsonObject(record.prizeInfo);
   if (Object.keys(raw).length) return raw as unknown as LotteryPrizeSnapshot;
@@ -846,16 +852,28 @@ export class LotteryService {
       .from(luckLotteryRecord)
       .leftJoin(luckPrize, eq(luckPrize.id, luckLotteryRecord.prizeId))
       .where(and(eq(luckLotteryRecord.uid, uid), ne(luckLotteryRecord.type, 1)))
-      .orderBy(desc(luckLotteryRecord.id))
+      .orderBy(desc(luckLotteryRecord.addTime), desc(luckLotteryRecord.id))
       .limit(limit)
       .offset((page - 1) * limit);
-    return rows.map(({ record, prize }) => ({
-      ...record,
-      prize_info: recordPrize(record, prize),
-      prize: recordPrize(record, prize),
-      receive_info: parseJsonObject(record.receiveInfo),
-      deliver_info: parseJsonObject(record.deliverInfo),
-    }));
+    return rows.map(({ record, prize }) => {
+      // PHP selected the joined prize only when the stored snapshot was falsey.
+      const hasSnapshot = Boolean(record.prizeInfo && record.prizeInfo !== "0");
+      const prizeInfo = hasSnapshot ? legacyPhpJsonDecodeWire(record.prizeInfo) : record.prizeInfo;
+      return {
+        ...record,
+        lottery_id: record.lotteryId,
+        prize_id: record.prizeId,
+        prize_info: prizeInfo,
+        prize: hasSnapshot ? prizeInfo : prize ? snapshot(prize) : null,
+        is_receive: record.isReceive,
+        receive_time: record.receiveTime ? recordClock.format(record.receiveTime * 1000) : "",
+        receive_info: record.receiveInfo && record.receiveInfo !== "0" ? legacyPhpJsonDecodeWire(record.receiveInfo) : [],
+        is_deliver: record.isDeliver,
+        deliver_time: record.deliverTime ? recordClock.format(record.deliverTime * 1000) : "",
+        deliver_info: record.deliverInfo && record.deliverInfo !== "0" ? legacyPhpJsonDecodeWire(record.deliverInfo) : [],
+        add_time: record.addTime,
+      };
+    });
   }
 
   private async winRecords(lotteryId: number, uid?: number, limit = 10) {

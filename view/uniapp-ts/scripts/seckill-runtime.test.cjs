@@ -383,3 +383,4 @@ test('hide, tab switch and unload invalidate activity reads and navigation; reen
 // Exercise the official-account lottery landing alongside the existing H5
 // activity runtime suite without changing the historical package manifest.
 require('./legacy-invite-lottery-h5.test.cjs');
+require('./lottery-records-runtime.test.cjs');
