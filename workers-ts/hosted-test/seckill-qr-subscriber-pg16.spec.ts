@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import type { Env, WechatCallbackOutboxMessage } from '../src/env';
 import type { Container, DbClient } from '../src/lib/di';
 import { decryptWechatCallback, encryptWechatReply, wechatEncryptedXmlValue, wechatXmlText } from '../src/services/wechat/WechatCallbackCrypto';
+import { LotteryService } from '../src/services/activity/LotteryService';
 import { WechatCallbackService } from '../src/services/wechat/WechatCallbackService';
 import { openHostedQrDatabase } from './qr-pg16-database';
 
@@ -18,6 +19,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await db`TRUNCATE public.wechat_callback_outbox, public.wechat_callback_watermark,
     public.seckill_qr_scan_delivery_v1, public.wechat_callback_event, public.seckill_default_qr_ticket_v1,
+    public.luck_lottery_record, public.luck_prize, public.luck_lottery,
     public.user_spread, public.user_friends, public.wechat_user, public."user", public.system_config`;
 });
 afterEach(() => vi.restoreAllMocks());
@@ -89,21 +91,33 @@ async function storefront(storeOwned = false) {
     const message = '<xml><ToUserName>official</ToUserName><FromUserName>' + openid + '</FromUserName>' +
       '<MsgType>event</MsgType><Event>subscribe</Event><EventKey>qrscene_' + referrer + '</EventKey>' +
       '<CreateTime>' + eventTime + '</CreateTime><Ticket>' + ticket + '</Ticket></xml>';
+    return dispatch(message, eventTime, true);
+  }
+
+  async function unsubscribe(eventTime: number) {
+    const message = '<xml><ToUserName>official</ToUserName><FromUserName>' + openid + '</FromUserName>' +
+      '<MsgType>event</MsgType><Event>unsubscribe</Event><CreateTime>' + eventTime + '</CreateTime></xml>';
+    return dispatch(message, eventTime, false);
+  }
+
+  async function dispatch(message: string, eventTime: number, transfer: boolean) {
     const nonce = randomBytes(6).toString('hex');
     const encrypted = await encryptWechatReply(message, token, aesKey, appId, String(eventTime), nonce);
     const query = { signature: '', msgSignature: wechatXmlText(encrypted, 'MsgSignature')!, timestamp: String(eventTime), nonce };
     const first = await service.receiveOfficial(query, encrypted);
     const duplicate = await service.receiveOfficial(query, encrypted);
     expect(duplicate).toMatchObject({ eventId: first.eventId, replayKey: first.replayKey, duplicate: true });
-    expect(wechatXmlText(decryptWechatCallback(wechatEncryptedXmlValue(first.responseBody), aesKey, appId), 'MsgType'))
-      .toBe('transfer_customer_service');
+    if (transfer) {
+      expect(wechatXmlText(decryptWechatCallback(wechatEncryptedXmlValue(first.responseBody), aesKey, appId), 'MsgType'))
+        .toBe('transfer_customer_service');
+    }
     expect(await service.dispatchById(first.outboxId)).toEqual({ claimed: 1, enqueued: 1 });
     const address = queue.shift();
     expect(address).toMatchObject({ eventId: first.eventId, outboxId: first.outboxId, replayKey: first.replayKey });
     if (!address) throw Error('Missing queued address.');
     return address;
   }
-  return { activityId: activity.id as number, openid, provider, service, subscribe };
+  return { activityId: activity.id as number, openid, provider, service, subscribe, unsubscribe };
 }
 
 async function newReferrer() {
@@ -271,6 +285,106 @@ describe.sequential('first official binding for a previously registered routine 
       WHERE id=${address.outboxId} AND status='FAILED' RETURNING id`).toHaveLength(1);
     expect(await f.service.processMessage(address)).toBe('completed');
     expect(await relation(f.openid)).toMatchObject([{ uid, spread_uid: inviter, spread_count: 1, history: 1, friends: 1 }]);
+    expect(f.provider.sends).toHaveLength(1);
+  });
+});
+
+async function activeReferralLottery(term: number, increment: number, cap: number) {
+  const [row] = await db`INSERT INTO public.luck_lottery(name,factor,lottery_num_term,spread_num,lottery_num)
+    VALUES ('首次关注',5,${term},${increment},${cap}) RETURNING id`;
+  return row.id as number;
+}
+
+async function chances(uid: number) {
+  const [member] = await db`SELECT spread_lottery FROM public."user" WHERE uid=${uid}`;
+  return member.spread_lottery as number;
+}
+
+describe.sequential('verified first follow credits the referral lottery used by the draw service', () => {
+  it('selects the active factor-five lottery, credits once, and consumes the same balance in a draw', async () => {
+    const f = await storefront(), inviter = await newReferrer(), time = now() - 4;
+    await db`INSERT INTO public.luck_lottery(name,factor,start_time,end_time,spread_num,lottery_num)
+      VALUES ('较早场次',5,${time - 30},${time + 300},1,20)`;
+    const id = await activeReferralLottery(2, 2, 5);
+    await db`INSERT INTO public.luck_lottery(name,factor,start_time,end_time,status,is_del,spread_num,lottery_num)
+      VALUES ('未开始',5,${time + 600},${time + 900},1,0,4,20),('禁用',5,0,0,0,0,4,20),
+      ('已删除',5,0,0,1,1,4,20),('其他活动',1,0,0,1,0,4,20)`;
+    await db`INSERT INTO public.luck_prize(lottery_id,name,type,chance,total) VALUES (${id},'谢谢参与',1,1,-1)`;
+    const address = await f.subscribe(inviter, time);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await f.service.processMessage(address)).toBe('already-completed');
+    const lottery = new LotteryService(container);
+    expect(await lottery.info(inviter, 5)).toMatchObject({ id, lottery_num: 3 });
+    const draw = await lottery.draw(inviter, { id });
+    expect(draw.lottery_record_id).toBeGreaterThan(0);
+    expect(await db`SELECT uid,lottery_id,type FROM public.luck_lottery_record WHERE id=${draw.lottery_record_id}`)
+      .toEqual([{ uid: inviter, lottery_id: id, type: 1 }]);
+    const other = await newReferrer();
+    expect(await f.service.processMessage(await f.subscribe(other, time + 1))).toBe('completed');
+    expect(await chances(inviter)).toBe(2);
+    expect(await chances(other)).toBe(1);
+  });
+
+  it.each([
+    { term: 1, increment: 2, cap: 5, initial: 4, expected: 5 },
+    { term: 2, increment: 2, cap: 5, initial: 1, expected: 1 },
+    { term: 1, increment: 2, cap: 2, initial: 1, expected: 1 },
+  ])('keeps a permanent relationship and evaluates the scene inviter using term $term and cap $cap',
+    async ({ term, increment, cap, initial, expected }) => {
+      const f = await storefront(), inviter = await newReferrer(), old = await newReferrer();
+      f.provider.unionid = 'u' + randomBytes(12).toString('hex');
+      const uid = await existingRoutineMember(f.provider.unionid, old, now());
+      await db`UPDATE public."user" SET spread_lottery=${initial} WHERE uid=${inviter}`;
+      await activeReferralLottery(term, increment, cap);
+      const address = await f.subscribe(inviter, now() - 2);
+      expect(await f.service.processMessage(address)).toBe('completed');
+      expect(await relation(f.openid)).toMatchObject([{ uid, spread_uid: old }]);
+      expect(await chances(inviter)).toBe(expected);
+      expect(await chances(old)).toBe(1);
+    });
+
+  it.each([true, false])('uses the stored inviter on an existing binding, previously unsubscribed = %s', async previouslyFollowed => {
+    const f = await storefront(), original = await newReferrer(), scene = await newReferrer(), time = now() - 5;
+    const [scanner] = await db`INSERT INTO public."user"(spread_uid,spread_time) VALUES (${original},${time}) RETURNING uid`;
+    await db`INSERT INTO public.wechat_user(uid,openid,user_type,subscribe,subscribe_time)
+      VALUES (${scanner.uid},${f.openid},'wechat',0,0)`;
+    if (previouslyFollowed) {
+      const ended = await f.unsubscribe(time);
+      expect(await f.service.processMessage(ended)).toBe('completed');
+      expect(await db`SELECT subscribe FROM public.wechat_user WHERE openid=${f.openid}`).toEqual([{ subscribe: 0 }]);
+      // Historical Worker deployments used zero when persisting this signed event.
+      await db`UPDATE public.wechat_user SET subscribe_time=0 WHERE openid=${f.openid}`;
+    }
+    await activeReferralLottery(2, 2, 5);
+    const address = await f.subscribe(scene, time + 1);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await f.service.processMessage(address)).toBe('already-completed');
+    expect(await chances(original)).toBe(previouslyFollowed ? 1 : 3);
+    expect(await chances(scene)).toBe(1);
+    const [binding] = await db`SELECT subscribe,subscribe_time FROM public.wechat_user WHERE openid=${f.openid}`;
+    expect(binding.subscribe).toBe(1);
+    expect(binding.subscribe_time).toBeGreaterThan(0);
+  });
+
+  it('rolls back registration on a failed lottery credit and credits once when the same receipt is retried', async () => {
+    const f = await storefront(), inviter = await newReferrer();
+    await activeReferralLottery(2, 2, 5);
+    const address = await f.subscribe(inviter, now() - 2);
+    await db`ALTER TABLE public."user" ADD CONSTRAINT qr_fixture_lottery_credit CHECK (spread_lottery <= 1) NOT VALID`;
+    try {
+      await expect(f.service.processMessage(address)).rejects.toThrow();
+    } finally {
+      await db`ALTER TABLE public."user" DROP CONSTRAINT qr_fixture_lottery_credit`;
+    }
+    expect(await db`SELECT uid,spread_count FROM public."user"`).toEqual([{ uid: inviter, spread_count: 0 }]);
+    expect(await db`SELECT uid FROM public.wechat_user`).toHaveLength(0);
+    expect(await chances(inviter)).toBe(1);
+    expect(f.provider.sends).toHaveLength(0);
+    expect(await db`UPDATE public.wechat_callback_outbox SET available_time=0
+      WHERE id=${address.outboxId} AND status='FAILED' RETURNING id`).toHaveLength(1);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await f.service.processMessage(address)).toBe('already-completed');
+    expect(await chances(inviter)).toBe(3);
     expect(f.provider.sends).toHaveLength(1);
   });
 });
