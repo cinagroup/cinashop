@@ -1,0 +1,73 @@
+name: Worker seckill visit PG16
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "workers-ts/src/services/activity/SeckillVisit*.ts"
+      - "workers-ts/src/migrations/maintenance/0204_seckill_visit_event.sql"
+      - "workers-ts/src/models/schema/seckill_visit_event.ts"
+      - "workers-ts/src/models/schema/product_relations.ts"
+      - "workers-ts/src/lib/di.ts"
+      - "workers-ts/src/index.ts"
+      - "workers-ts/migrations/0054_product_assurance_and_visit_analytics.sql"
+      - "workers-ts/hosted-test/seckill-visit-*"
+      - "workers-ts/package*.json"
+      - ".github/workflows/worker-seckill-visit-pg16.yml"
+  push:
+    branches: [main]
+    paths:
+      - "workers-ts/src/services/activity/SeckillVisit*.ts"
+      - "workers-ts/src/migrations/maintenance/0204_seckill_visit_event.sql"
+      - "workers-ts/src/models/schema/seckill_visit_event.ts"
+      - "workers-ts/src/models/schema/product_relations.ts"
+      - "workers-ts/src/lib/di.ts"
+      - "workers-ts/src/index.ts"
+      - "workers-ts/migrations/0054_product_assurance_and_visit_analytics.sql"
+      - "workers-ts/hosted-test/seckill-visit-*"
+      - "workers-ts/package*.json"
+      - ".github/workflows/worker-seckill-visit-pg16.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  visit_events:
+    name: Durable visit events and competing consumers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16.14-alpine
+        env:
+          POSTGRES_USER: visit_fixture
+          POSTGRES_PASSWORD: visit_fixture
+          POSTGRES_DB: cinashop_visit_hosted
+        ports:
+          - "127.0.0.1:5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U visit_fixture -d cinashop_visit_hosted"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: workers-ts
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: "24.14.1"
+          cache: npm
+          cache-dependency-path: workers-ts/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Apply existing visit and event maintenance schema in disposable database
+        run: |
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          psql 'postgresql://visit_fixture:visit_fixture@127.0.0.1:5432/cinashop_visit_hosted' -X -v ON_ERROR_STOP=1 \
+            -f migrations/0054_product_assurance_and_visit_analytics.sql \
+            -f src/migrations/maintenance/0204_seckill_visit_event.sql
+      - name: Execute actual receipt, log, aggregate and recovery SQL
+        run: node node_modules/vitest/vitest.mjs run --config hosted-test/seckill-visit-hosted.vitest.mjs
