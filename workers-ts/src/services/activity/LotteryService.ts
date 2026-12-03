@@ -23,6 +23,7 @@ import {
   storeCouponUser,
   user as userTable,
   userBill,
+  userMoney,
   userLabelRelation,
 } from "@/models/schema";
 import { withTx, type Container, type DbClient } from "@/lib/di";
@@ -404,6 +405,11 @@ export async function grantReferralLotteryChance(
   return Boolean(updated[0]);
 }
 
+async function writeLotteryMoney(tx: DbClient, entry: typeof userMoney.$inferInsert): Promise<void> {
+  const [journal] = await tx.insert(userMoney).values(entry).returning({ id: userMoney.id });
+  if (!journal) throw new Error("抽奖余额流水保存失败");
+}
+
 async function consumeFactor(
   tx: DbClient,
   account: UserRow,
@@ -437,20 +443,15 @@ async function consumeFactor(
     const current = toHundredths(account.nowMoney, "用户余额");
     if (current < cost) throw new ValidateException("余额不足，没有更多抽奖次数");
     const balance = current - cost;
-    await tx.update(userTable).set({ nowMoney: fromHundredths(balance) }).where(eq(userTable.uid, account.uid));
-    await tx.insert(userBill).values({
-      uid: account.uid,
-      linkId,
-      pm: 0,
-      title: "抽奖使用余额",
-      category: "now_money",
-      type: "lottery_use_money",
-      eventKey: "lottery_use_money",
-      number: fromHundredths(cost),
-      balance: fromHundredths(balance),
-      mark: `参与抽奖活动 ${lottery.name}`,
-      status: 1,
-      addTime: now,
+    const [updated] = await tx.update(userTable)
+      .set({ nowMoney: fromHundredths(balance) })
+      .where(eq(userTable.uid, account.uid))
+      .returning({ balance: userTable.nowMoney });
+    if (!updated) throw new NotFoundException("用户不存在");
+    await writeLotteryMoney(tx, {
+      uid: account.uid, linkId, pm: 0, type: "lottery_use", title: "参与抽奖使用余额",
+      number: fromHundredths(cost), balance: updated.balance,
+      mark: `参与抽奖使用${lottery.factorNum}余额`, status: 1, addTime: now,
     });
     return;
   }
@@ -598,10 +599,10 @@ async function applyAward(
       .where(eq(userTable.uid, account.uid))
       .returning({ balance: userTable.nowMoney });
     if (!updated[0]) throw new NotFoundException("用户不存在");
-    await tx.insert(userBill).values({
-      uid: account.uid, linkId, pm: 1, title: "抽奖获得余额", category: "now_money",
-      type: "lottery_give_money", eventKey: "lottery_give_money", number: fromHundredths(cents),
-      balance: updated[0].balance, mark: "抽奖奖品自动到账", status: 1, addTime: now,
+    const number = fromHundredths(cents);
+    await writeLotteryMoney(tx, {
+      uid: account.uid, linkId: String(prize.id), pm: 1, type: "lottery_add", title: "抽奖中奖赠送余额",
+      number, balance: updated[0].balance, mark: `抽奖中奖赠送${number}余额`, status: 1, addTime: now,
     });
     return;
   }
@@ -637,6 +638,14 @@ async function applyAward(
   throw new ValidateException(
     prize.type === 4 ? "微信红包奖品尚未接入可靠付款通道" : "该奖品类型暂不支持自动领取",
   );
+}
+
+async function markReceived(tx: DbClient, uid: number, recordId: number, now: number, info: Record<string, string>) {
+  const [received] = await tx.update(luckLotteryRecord)
+    .set({ isReceive: 1, receiveTime: now, receiveInfo: JSON.stringify(info) })
+    .where(and(eq(luckLotteryRecord.id, recordId), eq(luckLotteryRecord.uid, uid), eq(luckLotteryRecord.isReceive, 0)))
+    .returning({ id: luckLotteryRecord.id });
+  if (!received) throw new ValidateException("中奖记录未领取");
 }
 
 function recordPrize(record: { prizeInfo: string | null }, fallback?: PrizeRow | null) {
@@ -780,10 +789,7 @@ export class LotteryService {
       if (!record) throw new Error("抽奖记录创建失败");
       if (AUTO_RECEIVE_TYPES.has(prize.type)) {
         await applyAward(tx, account, prize, record.id, now, couponIssue);
-        await tx
-          .update(luckLotteryRecord)
-          .set({ isReceive: 1, receiveTime: now, receiveInfo: "{}" })
-          .where(eq(luckLotteryRecord.id, record.id));
+        await markReceived(tx, uid, record.id, now, {});
       }
       return { ...publicPrize(prize), lottery_record_id: record.id, is_receive: AUTO_RECEIVE_TYPES.has(prize.type) ? 1 : 0 };
     });
@@ -830,10 +836,7 @@ export class LotteryService {
         if (prize.type === 5) couponIssue = await lockCouponAward(tx, uid, prize.coupon_id, now);
         await applyAward(tx, account, prize, record.id, now, couponIssue);
       }
-      await tx
-        .update(luckLotteryRecord)
-        .set({ isReceive: 1, receiveTime: now, receiveInfo: JSON.stringify(receiveInfo) })
-        .where(and(eq(luckLotteryRecord.id, record.id), eq(luckLotteryRecord.uid, uid), eq(luckLotteryRecord.isReceive, 0)));
+      await markReceived(tx, uid, record.id, now, receiveInfo);
     });
   }
 
