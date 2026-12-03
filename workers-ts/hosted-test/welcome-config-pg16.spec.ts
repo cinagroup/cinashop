@@ -145,3 +145,24 @@ describe('Imported channel-code catalog on PostgreSQL 16', () => {
   await expect(catalog.channels({type:'invalid'})).rejects.toThrow('渠道码类型格式错误');
  });
 });
+
+describe('Imported channel-code categories on PostgreSQL 16', () => {
+ it('preserves legacy platform scope, hidden rows, priority and deterministic tie order', async () => {
+  const db = container.db.$client;
+  const catalog = new EnterpriseWechatCatalogService(container);
+  await expect(catalog.channelCategories()).resolves.toEqual([]);
+  await db`INSERT INTO public.category (id, "group", type, owner_id, relation_id, name, sort, is_show, other) VALUES
+   (701,4,0,0,0,'older',1,1,'not returned'),
+   (702,4,0,0,0,'hidden',8,0,'not returned'),
+   (703,4,0,0,0,'newer',1,1,'not returned'),
+   (704,3,0,0,0,'other group',99,1,'not returned'),
+   (705,4,1,0,0,'other type',99,1,'not returned'),
+   (706,4,0,1,0,'other owner',99,1,'not returned'),
+   (707,4,0,0,1,'other relation',99,1,'not returned')`;
+  await expect(catalog.channelCategories()).resolves.toEqual([
+   { id: 702, name: 'hidden', sort: 8 },
+   { id: 703, name: 'newer', sort: 1 },
+   { id: 701, name: 'older', sort: 1 },
+  ]);
+ });
+});

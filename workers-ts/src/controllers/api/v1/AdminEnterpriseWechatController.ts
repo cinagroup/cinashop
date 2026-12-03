@@ -29,6 +29,7 @@ export async function clients(c: C) { return jsonOk(c, await service(c).clients(
 export async function groups(c: C) { return jsonOk(c, await service(c).groups(c.req.query())); }
 export async function groupMembers(c: C) { return jsonOk(c, await service(c).groupMembers(c.req.param("id") ?? "", c.req.query())); }
 export async function channels(c: C) { return jsonOk(c, await service(c).channels(c.req.query())); }
+export async function channelCategories(c: C) { return jsonOk(c, await service(c).channelCategories()); }
 export async function groupAuths(c: C) { return jsonOk(c, await service(c).groupAuths(c.req.query())); }
 export async function labels(c: C) { return jsonOk(c, await service(c).labels(c.req.query())); }
 export async function templates(c: C) { return jsonOk(c, await service(c).templates(c.req.query())); }

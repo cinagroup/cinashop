@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm";
 import type { Container } from "@/lib/di";
 import {
+  legacyCategory,
   workChannelCode,
   workCallbackEvent,
   workClientCurrent,
@@ -1083,6 +1084,21 @@ export class EnterpriseWechatCatalogService {
       count: Number(raw[0]?.total_count ?? 0),
       ...groupCatalogRuntimeMeta("postgresql_imported_history"),
     };
+  }
+
+  // The shared category table also stores product metadata, customer labels,
+  // and shop-specific categories. Keep this read at the legacy platform scope.
+  async channelCategories() {
+    return this.container.db.select({
+      id: legacyCategory.id,
+      name: legacyCategory.name,
+      sort: legacyCategory.sort,
+    }).from(legacyCategory).where(and(
+      eq(legacyCategory.group, 4),
+      eq(legacyCategory.type, 0),
+      eq(legacyCategory.ownerId, 0),
+      eq(legacyCategory.relationId, 0),
+    )).orderBy(desc(legacyCategory.sort), desc(legacyCategory.id));
   }
 
   async channels(query: Record<string, string>) {

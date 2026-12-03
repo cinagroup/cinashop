@@ -1,0 +1,394 @@
+{
+  "schema": "work-channel-category-admin-audit/v1",
+  "predecessorCommit": "e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a",
+  "sources": [
+    {
+      "file": "view/admin-ts/src/api/enterpriseWechat.ts",
+      "current": {
+        "bytes": 9176,
+        "sha256": "c5a966f869861d6448d2fa0cc7d8fff15d8cec42978b17026d1198cb93533f1d",
+        "gitBlobSha1": "b2169beaaf51ba1faad771adebe090086742b21c"
+      },
+      "predecessor": {
+        "bytes": 8532,
+        "sha256": "9f8dd63cb46b3b99e7f2a8c852ee1fd6f7188a85e4366f4798f3b9362ab67d8c",
+        "gitBlobSha1": "7d9eb6f68db31b6176ba46d27716b1d59ad28e31"
+      },
+      "inverseEdits": [
+        {
+          "start": 27,
+          "after": [
+            "export interface EnterpriseWechatChannelCategory {\n",
+            "  id: number;\n",
+            "  name: string;\n",
+            "  sort: number;\n",
+            "}\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 99,
+          "after": [
+            "    { id: 61, name: \"官网售前咨询\", type: 0, cate_id: 1, assigned_member_count: 4, client_num: 1238, status: 1, skip_verify: 1, welcome_type: 0, create_time: 1785800000 },\n",
+            "    { id: 64, name: \"线下展会 A 区\", type: 1, cate_id: 2, assigned_member_count: 6, client_num: 327, status: 1, skip_verify: 0, welcome_type: 1, create_time: 1786010000 },\n"
+          ],
+          "before": [
+            "    { id: 61, name: \"官网售前咨询\", type: 0, assigned_member_count: 4, client_num: 1238, status: 1, skip_verify: 1, welcome_type: 0, create_time: 1785800000 },\n",
+            "    { id: 64, name: \"线下展会 A 区\", type: 1, assigned_member_count: 6, client_num: 327, status: 1, skip_verify: 0, welcome_type: 1, create_time: 1786010000 },\n"
+          ]
+        },
+        {
+          "start": 126,
+          "after": [
+            "    const category = params.cate_id;\n",
+            "    const matchesCategory = section !== \"channel\" || Boolean(search) || category === undefined\n",
+            "      || category === \"\" || Number(row.cate_id) === Number(category);\n",
+            "    return (!search || searchable.includes(search)) && matchesStatus && matchesCategory;\n"
+          ],
+          "before": [
+            "    return (!search || searchable.includes(search)) && matchesStatus;\n"
+          ]
+        },
+        {
+          "start": 144,
+          "after": [
+            "export function apiEnterpriseWechatChannelCategories(): Promise<EnterpriseWechatChannelCategory[]> {\n",
+            "  if (isEnterpriseWechatPreview()) return Promise.resolve([\n",
+            "    { id: 1, name: \"官网\", sort: 2 }, { id: 2, name: \"线下\", sort: 1 },\n",
+            "  ]);\n",
+            "  return getData(request.get(\"/work/channel/cate\"));\n",
+            "}\n",
+            "\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/EnterpriseWechat.vue",
+      "current": {
+        "bytes": 40315,
+        "sha256": "da623016aa56b7b58786159b19c998d456204dc92ad8f37ed67996b5c58dc425",
+        "gitBlobSha1": "c0b6e3231bc635d3ef84c0c8c9779da7766c07f2"
+      },
+      "predecessor": {
+        "bytes": 37582,
+        "sha256": "939a5ecca2573647561f5d1f9cc130d28598951fc73d8c707ea60a606d80b99b",
+        "gitBlobSha1": "85caf1d71d22e31b9177ba209c236f20bdf3a6ba"
+      },
+      "inverseEdits": [
+        {
+          "start": 50,
+          "after": [
+            "        <template v-if=\"activeSection === 'channel'\">\n",
+            "          <el-select v-model=\"filters.category\" clearable placeholder=\"全部渠道码分类\"\n",
+            "            :disabled=\"!channelCategoriesLoaded || Boolean(filters.keyword.trim())\" @change=\"loadRows(1)\">\n",
+            "            <el-option label=\"未分类\" :value=\"0\" />\n",
+            "            <el-option v-for=\"category in channelCategories\" :key=\"category.id\" :label=\"category.name\" :value=\"category.id\" />\n",
+            "          </el-select>\n",
+            "          <span v-if=\"filters.keyword.trim()\">按名称搜索全部分类</span>\n",
+            "          <span v-if=\"channelCategoriesLoading\" role=\"status\">正在加载分类</span>\n",
+            "          <span v-if=\"channelCategoriesError\" role=\"alert\">{{ channelCategoriesError }} <el-button @click=\"loadChannelCategories\">重试分类</el-button></span>\n",
+            "        </template>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 256,
+          "after": [
+            "  apiEnterpriseWechatChannelCategories,\n",
+            "  type EnterpriseWechatChannelCategory,\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 331,
+          "after": [
+            "const filters = reactive<{ keyword: string; status: number | \"\"; category: number | \"\" }>({ keyword: \"\", status: \"\", category: \"\" });\n",
+            "const channelCategories = ref<EnterpriseWechatChannelCategory[]>([]);\n",
+            "const channelCategoriesLoaded = ref(false), channelCategoriesLoading = ref(false), channelCategoriesError = ref(\"\");\n"
+          ],
+          "before": [
+            "const filters = reactive<{ keyword: string; status: number | \"\" }>({ keyword: \"\", status: \"\" });\n"
+          ]
+        },
+        {
+          "start": 392,
+          "after": [
+            "  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category]);\n"
+          ],
+          "before": [
+            "  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status]);\n"
+          ]
+        },
+        {
+          "start": 394,
+          "after": [
+            "const channelCategoriesGate = createLatestResultGate(() => {\n",
+            "  const context = readContext();\n",
+            "  return context !== null && activeSection.value === \"channel\" ? context : null;\n",
+            "});\n",
+            "function clearChannelCategories() {\n",
+            "  channelCategoriesGate.invalidate(); channelCategories.value = [];\n",
+            "  channelCategoriesLoaded.value = false; channelCategoriesLoading.value = false; channelCategoriesError.value = \"\";\n",
+            "  filters.category = \"\";\n",
+            "}\n",
+            "watch(activeSection, clearChannelCategories, { flush: 'sync' });\n",
+            "async function loadChannelCategories() {\n",
+            "  const ticket = channelCategoriesGate.begin();\n",
+            "  channelCategories.value = []; channelCategoriesLoaded.value = false; channelCategoriesError.value = \"\";\n",
+            "  if (!ticket.mayPublish()) { channelCategoriesLoading.value = false; return; }\n",
+            "  channelCategoriesLoading.value = true;\n",
+            "  try {\n",
+            "    const data = await apiEnterpriseWechatChannelCategories();\n",
+            "    if (!ticket.mayPublish()) return;\n",
+            "    if (!Array.isArray(data)) throw Error(\"无效分类目录\");\n",
+            "    channelCategories.value = data; channelCategoriesLoaded.value = true;\n",
+            "  } catch {\n",
+            "    if (ticket.mayPublish()) channelCategoriesError.value = \"渠道码分类不可用。\";\n",
+            "  } finally { if (ticket.mayPublish()) channelCategoriesLoading.value = false; }\n",
+            "}\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 452,
+          "after": [
+            "watch(() => [activeSection.value, filters.keyword, filters.status, filters.category], () => {\n"
+          ],
+          "before": [
+            "watch(() => [activeSection.value, filters.keyword, filters.status], () => {\n"
+          ]
+        },
+        {
+          "start": 460,
+          "after": [
+            "  clearChannelCategories(); clearWelcome(); welcomeUserids.value = \"\"; welcomeTransport.invalidateSession();\n"
+          ],
+          "before": [
+            "  clearWelcome(); welcomeUserids.value = \"\"; welcomeTransport.invalidateSession();\n"
+          ]
+        },
+        {
+          "start": 475,
+          "after": [
+            "  rowsGate.dispose(); channelCategoriesGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();\n"
+          ],
+          "before": [
+            "  rowsGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();\n"
+          ]
+        },
+        {
+          "start": 483,
+          "after": [
+            "  const params = { page: targetPage, limit: pageSize, keyword: filters.keyword,\n",
+            "    status: activeTab.value.hasStatus ? filters.status : undefined,\n",
+            "    cate_id: section === \"channel\" && !filters.keyword.trim() ? filters.category : undefined };\n"
+          ],
+          "before": [
+            "  const params = { page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined };\n"
+          ]
+        },
+        {
+          "start": 496,
+          "after": [
+            "function changeSection() {\n",
+            "  filters.keyword = \"\"; filters.status = \"\"; filters.category = \"\"; void loadRows(1);\n",
+            "  if (activeSection.value === \"welcome\") void loadWelcome(1);\n",
+            "  if (activeSection.value === \"channel\") void loadChannelCategories();\n",
+            "}\n"
+          ],
+          "before": [
+            "function changeSection() { filters.keyword = \"\"; filters.status = \"\"; void loadRows(1); if (activeSection.value === \"welcome\") void loadWelcome(1); }\n"
+          ]
+        },
+        {
+          "start": 546,
+          "after": [
+            "  if (ticket.mayPublish()) await Promise.all([\n",
+            "    activeSection.value === \"welcome\" ? loadWelcome(1) : loadRows(1), loadActions(1),\n",
+            "    ...(activeSection.value === \"channel\" ? [loadChannelCategories()] : []),\n",
+            "  ]);\n"
+          ],
+          "before": [
+            "  if (ticket.mayPublish()) await Promise.all([activeSection.value === \"welcome\" ? loadWelcome(1) : loadRows(1), loadActions(1)]);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 129681,
+        "sha256": "ad13c8da8134fe1ad7d7d575b2aab693101cbd63fc8f4f827253cda09178efe9",
+        "gitBlobSha1": "90c0a0c23d7066c166cc2a30e79527622ba0626d"
+      },
+      "predecessor": {
+        "bytes": 129588,
+        "sha256": "54c998c246896dbd94dd70bc0148b4a431e129036431a0f3db20709b73ab1b28",
+        "gitBlobSha1": "eb57fd5b0884a718bcdf951c5f224ac6ecab0540"
+      },
+      "inverseEdits": [
+        {
+          "start": 281,
+          "after": [
+            "adminapiRoutes.get(\"/work/channel/cate\", adminAuth, AdminEnterpriseWechat.channelCategories);\n"
+          ],
+          "before": [
+            "\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "report": {
+    "file": "Admin frontend API AST report",
+    "current": {
+      "bytes": 775812,
+      "sha256": "240435f573eb49ef3e49daa7068d428a5cd84a54e065e840922b9adc5a88cef6",
+      "gitBlobSha1": "11b9b5aed1a1a71708a08f0875309f9e37f5a203"
+    },
+    "predecessor": {
+      "bytes": 775288,
+      "sha256": "4372149d6299425f68673d3906ef6ee629625d838cf762f42316eb29419ad79f",
+      "gitBlobSha1": "5a2b533d17cf267c5ce3d987fe07a56d938894c8"
+    },
+    "inverseEdits": [
+      {
+        "start": 10,
+        "after": [
+          "    \"sha256\": \"ad13c8da8134fe1ad7d7d575b2aab693101cbd63fc8f4f827253cda09178efe9\",\n"
+        ],
+        "before": [
+          "    \"sha256\": \"54c998c246896dbd94dd70bc0148b4a431e129036431a0f3db20709b73ab1b28\",\n"
+        ]
+      },
+      {
+        "start": 425,
+        "after": [
+          "      {\n",
+          "        \"method\": \"GET\",\n",
+          "        \"path\": \"/work/channel/cate\",\n",
+          "        \"line\": 282,\n",
+          "        \"handler\": \"AdminEnterpriseWechat.channelCategories\",\n",
+          "        \"availability\": \"executable\"\n",
+          "      },\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 15466,
+        "after": [
+          "      \"sha256\": \"c5a966f869861d6448d2fa0cc7d8fff15d8cec42978b17026d1198cb93533f1d\"\n"
+        ],
+        "before": [
+          "      \"sha256\": \"9f8dd63cb46b3b99e7f2a8c852ee1fd6f7188a85e4366f4798f3b9362ab67d8c\"\n"
+        ]
+      },
+      {
+        "start": 15866,
+        "after": [
+          "    \"callSites\": 830,\n",
+          "    \"pathVariants\": 868,\n",
+          "    \"registered\": 868,\n",
+          "    \"executable\": 868,\n"
+        ],
+        "before": [
+          "    \"callSites\": 829,\n",
+          "    \"pathVariants\": 867,\n",
+          "    \"registered\": 867,\n",
+          "    \"executable\": 867,\n"
+        ]
+      },
+      {
+        "start": 18052,
+        "after": [
+          "      \"line\": 142,\n"
+        ],
+        "before": [
+          "      \"line\": 133,\n"
+        ]
+      },
+      {
+        "start": 18058,
+        "after": [
+          "    {\n",
+          "      \"method\": \"GET\",\n",
+          "      \"path\": \"/work/channel/cate\",\n",
+          "      \"source\": \"view/admin-ts/src/api/enterpriseWechat.ts\",\n",
+          "      \"line\": 149,\n",
+          "      \"registered\": true,\n",
+          "      \"matchedRoute\": \"/work/channel/cate\",\n",
+          "      \"matchedHandler\": \"AdminEnterpriseWechat.channelCategories\",\n",
+          "      \"availability\": \"executable\"\n",
+          "    },\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 18072,
+        "after": [
+          "      \"line\": 169,\n"
+        ],
+        "before": [
+          "      \"line\": 153,\n"
+        ]
+      },
+      {
+        "start": 18082,
+        "after": [
+          "      \"line\": 169,\n"
+        ],
+        "before": [
+          "      \"line\": 153,\n"
+        ]
+      },
+      {
+        "start": 18092,
+        "after": [
+          "      \"line\": 169,\n"
+        ],
+        "before": [
+          "      \"line\": 153,\n"
+        ]
+      },
+      {
+        "start": 18102,
+        "after": [
+          "      \"line\": 169,\n"
+        ],
+        "before": [
+          "      \"line\": 153,\n"
+        ]
+      },
+      {
+        "start": 18112,
+        "after": [
+          "      \"line\": 169,\n"
+        ],
+        "before": [
+          "      \"line\": 153,\n"
+        ]
+      },
+      {
+        "start": 18122,
+        "after": [
+          "      \"line\": 169,\n"
+        ],
+        "before": [
+          "      \"line\": 153,\n"
+        ]
+      },
+      {
+        "start": 18132,
+        "after": [
+          "      \"line\": 169,\n"
+        ],
+        "before": [
+          "      \"line\": 153,\n"
+        ]
+      }
+    ]
+  }
+}

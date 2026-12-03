@@ -48,6 +48,16 @@
             <el-option label="其他状态" :value="activeSection === 'member' ? 4 : 1" />
           </template>
         </el-select>
+        <template v-if="activeSection === 'channel'">
+          <el-select v-model="filters.category" clearable placeholder="全部渠道码分类"
+            :disabled="!channelCategoriesLoaded || Boolean(filters.keyword.trim())" @change="loadRows(1)">
+            <el-option label="未分类" :value="0" />
+            <el-option v-for="category in channelCategories" :key="category.id" :label="category.name" :value="category.id" />
+          </el-select>
+          <span v-if="filters.keyword.trim()">按名称搜索全部分类</span>
+          <span v-if="channelCategoriesLoading" role="status">正在加载分类</span>
+          <span v-if="channelCategoriesError" role="alert">{{ channelCategoriesError }} <el-button @click="loadChannelCategories">重试分类</el-button></span>
+        </template>
         <el-button @click="loadRows(1)">查询</el-button>
         <span v-if="rowsLoaded" class="result-count">共 {{ total }} 条</span>
       </div>
@@ -244,6 +254,8 @@ import { ElMessage } from "element-plus";
 import {
   isEnterpriseWechatPreview,
   apiEnterpriseWechatCatalog,
+  apiEnterpriseWechatChannelCategories,
+  type EnterpriseWechatChannelCategory,
   apiEnterpriseWechatSummary,
   type ContactActionDecision,
   type ContactActionRow,
@@ -317,7 +329,9 @@ const page = ref(1);
 const pageSize = 20;
 const loading = ref(false);
 const rowsLoaded = ref(false), rowsError = ref('');
-const filters = reactive<{ keyword: string; status: number | "" }>({ keyword: "", status: "" });
+const filters = reactive<{ keyword: string; status: number | ""; category: number | "" }>({ keyword: "", status: "", category: "" });
+const channelCategories = ref<EnterpriseWechatChannelCategory[]>([]);
+const channelCategoriesLoaded = ref(false), channelCategoriesLoading = ref(false), channelCategoriesError = ref("");
 const activeTab = computed(() => tabs.find((tab) => tab.key === activeSection.value) ?? tabs[0]);
 
 const actionStatuses: ContactActionStatus[] = ["UNKNOWN", "DEAD", "RETRYABLE", "PENDING", "ENQUEUING", "ENQUEUED", "PROCESSING", "SUCCEEDED", "SKIPPED", "EXPIRED", "CLOSED"];
@@ -376,8 +390,32 @@ function readContext(): string | null {
 }
 const rowsGate = createLatestResultGate(() => {
   const context = readContext();
-  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status]);
+  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category]);
 });
+const channelCategoriesGate = createLatestResultGate(() => {
+  const context = readContext();
+  return context !== null && activeSection.value === "channel" ? context : null;
+});
+function clearChannelCategories() {
+  channelCategoriesGate.invalidate(); channelCategories.value = [];
+  channelCategoriesLoaded.value = false; channelCategoriesLoading.value = false; channelCategoriesError.value = "";
+  filters.category = "";
+}
+watch(activeSection, clearChannelCategories, { flush: 'sync' });
+async function loadChannelCategories() {
+  const ticket = channelCategoriesGate.begin();
+  channelCategories.value = []; channelCategoriesLoaded.value = false; channelCategoriesError.value = "";
+  if (!ticket.mayPublish()) { channelCategoriesLoading.value = false; return; }
+  channelCategoriesLoading.value = true;
+  try {
+    const data = await apiEnterpriseWechatChannelCategories();
+    if (!ticket.mayPublish()) return;
+    if (!Array.isArray(data)) throw Error("无效分类目录");
+    channelCategories.value = data; channelCategoriesLoaded.value = true;
+  } catch {
+    if (ticket.mayPublish()) channelCategoriesError.value = "渠道码分类不可用。";
+  } finally { if (ticket.mayPublish()) channelCategoriesLoading.value = false; }
+}
 const actionsGate = createLatestResultGate(() => {
   const context = readContext();
   return context === null || isEnterpriseWechatPreview() || !routeGate.getState().eligible ? null : JSON.stringify([context, actionPage.value, actionFilters.status, actionFilters.actionType]);
@@ -412,7 +450,7 @@ async function loadWelcome(targetPage = 1) {
     if (ticket.mayPublish()) welcomeError.value = '欢迎语列表不可用；请核对权限和管理范围后重试。';
   } finally { if (ticket.mayPublish()) welcomeLoading.value = false; }
 }
-watch(() => [activeSection.value, filters.keyword, filters.status], () => {
+watch(() => [activeSection.value, filters.keyword, filters.status, filters.category], () => {
   rowsGate.invalidate(); rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
 }, { flush: 'sync' });
 watch(() => [actionFilters.status, actionFilters.actionType], () => {
@@ -420,7 +458,7 @@ watch(() => [actionFilters.status, actionFilters.actionType], () => {
 }, { flush: 'sync' });
 function clearViews() {
   rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();
-  clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
+  clearChannelCategories(); clearWelcome(); welcomeUserids.value = ""; welcomeTransport.invalidateSession();
   rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';
   actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';
   summaryLoaded.value = false; summaryLoading.value = false; summaryError.value = '';
@@ -435,7 +473,7 @@ const stopRoute = routeGate.subscribe(() => {
 onBeforeRouteLeave(to => { noteWelcomePageLeave(to, window); return true; });
 onBeforeUnmount(() => {
   mounted = false; stopRoute(); sessionEpoch.dispose();
-  rowsGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();
+  rowsGate.dispose(); channelCategoriesGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();
 });
 async function loadRows(targetPage = 1) {
   page.value = targetPage;
@@ -443,7 +481,9 @@ async function loadRows(targetPage = 1) {
   rows.value = []; total.value = 0; rowsLoaded.value = false; rowsError.value = '';
   if (activeSection.value === "welcome" || !ticket.mayPublish()) { loading.value = false; return; }
   const section = activeSection.value;
-  const params = { page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined };
+  const params = { page: targetPage, limit: pageSize, keyword: filters.keyword,
+    status: activeTab.value.hasStatus ? filters.status : undefined,
+    cate_id: section === "channel" && !filters.keyword.trim() ? filters.category : undefined };
   loading.value = true;
   try {
     const data = await apiEnterpriseWechatCatalog(section, params);
@@ -454,7 +494,11 @@ async function loadRows(targetPage = 1) {
   } finally { if (ticket.mayPublish()) loading.value = false; }
 }
 
-function changeSection() { filters.keyword = ""; filters.status = ""; void loadRows(1); if (activeSection.value === "welcome") void loadWelcome(1); }
+function changeSection() {
+  filters.keyword = ""; filters.status = ""; filters.category = ""; void loadRows(1);
+  if (activeSection.value === "welcome") void loadWelcome(1);
+  if (activeSection.value === "channel") void loadChannelCategories();
+}
 
 async function loadActions(targetPage = 1) {
   actionPage.value = targetPage;
@@ -500,7 +544,10 @@ async function refreshViews() {
   } finally {
     if (ticket.mayPublish()) summaryLoading.value = false;
   }
-  if (ticket.mayPublish()) await Promise.all([activeSection.value === "welcome" ? loadWelcome(1) : loadRows(1), loadActions(1)]);
+  if (ticket.mayPublish()) await Promise.all([
+    activeSection.value === "welcome" ? loadWelcome(1) : loadRows(1), loadActions(1),
+    ...(activeSection.value === "channel" ? [loadChannelCategories()] : []),
+  ]);
 }
 onMounted(() => { mounted = true; void refreshViews(); });
 

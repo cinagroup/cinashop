@@ -25,6 +25,12 @@ export interface EnterpriseWechatPage<T extends Record<string, unknown>> {
 
 export type EnterpriseWechatRow = Record<string, string | number | boolean | null>;
 
+export interface EnterpriseWechatChannelCategory {
+  id: number;
+  name: string;
+  sort: number;
+}
+
 export type ContactActionStatus =
   | "PENDING" | "ENQUEUING" | "ENQUEUED" | "PROCESSING" | "RETRYABLE"
   | "SUCCEEDED" | "SKIPPED" | "EXPIRED" | "UNKNOWN" | "DEAD" | "CLOSED";
@@ -91,8 +97,8 @@ const preview: Record<string, EnterpriseWechatRow[]> = {
     { id: 307, name: "八月会员福利群", chat_id: "wr8C***7Qp", owner: "zhan***007", member_num: 93, retreat_group_num: 4, status: 0, update_time: 1786231100 },
   ],
   channel: [
-    { id: 61, name: "官网售前咨询", type: 0, assigned_member_count: 4, client_num: 1238, status: 1, skip_verify: 1, welcome_type: 0, create_time: 1785800000 },
-    { id: 64, name: "线下展会 A 区", type: 1, assigned_member_count: 6, client_num: 327, status: 1, skip_verify: 0, welcome_type: 1, create_time: 1786010000 },
+    { id: 61, name: "官网售前咨询", type: 0, cate_id: 1, assigned_member_count: 4, client_num: 1238, status: 1, skip_verify: 1, welcome_type: 0, create_time: 1785800000 },
+    { id: 64, name: "线下展会 A 区", type: 1, cate_id: 2, assigned_member_count: 6, client_num: 327, status: 1, skip_verify: 0, welcome_type: 1, create_time: 1786010000 },
   ],
   template: [
     { id: 77, name: "新品预售提醒", type: 0, assigned_member_count: 12, client_type: 1, template_type: 1, send_time: 1786302000, send_type: 0, content_preview: "新品预售将在今晚 20:00 开启…", has_failure_detail: false, create_time: 1786200000 },
@@ -118,7 +124,10 @@ function previewPage(section: string, params: Record<string, unknown>): Enterpri
   const rows = (preview[section] ?? []).filter((row) => {
     const searchable = Object.values(row).join(" ").toLowerCase();
     const matchesStatus = status === undefined || Number(row.status) === status;
-    return (!search || searchable.includes(search)) && matchesStatus;
+    const category = params.cate_id;
+    const matchesCategory = section !== "channel" || Boolean(search) || category === undefined
+      || category === "" || Number(row.cate_id) === Number(category);
+    return (!search || searchable.includes(search)) && matchesStatus && matchesCategory;
   });
   return { list: clone(rows), count: rows.length, ...meta };
 }
@@ -131,6 +140,13 @@ export function apiEnterpriseWechatSummary(): Promise<EnterpriseWechatSummary> {
     });
   }
   return getData(request.get("/work/summary"));
+}
+
+export function apiEnterpriseWechatChannelCategories(): Promise<EnterpriseWechatChannelCategory[]> {
+  if (isEnterpriseWechatPreview()) return Promise.resolve([
+    { id: 1, name: "官网", sort: 2 }, { id: 2, name: "线下", sort: 1 },
+  ]);
+  return getData(request.get("/work/channel/cate"));
 }
 
 export function apiEnterpriseWechatCatalog(

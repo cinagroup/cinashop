@@ -8,6 +8,8 @@ on:
       - "workers-ts/src/controllers/api/v1/Welcome*.ts"
       - "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts"
       - "workers-ts/src/models/schema/work.ts"
+      - "workers-ts/src/models/schema/catalog_templates.ts"
+      - "workers-ts/migrations/0047_product_metadata_and_system_groups.sql"
       - "workers-ts/migrations/0076_enterprise_wechat.sql"
       - "workers-ts/src/lib/di.ts"
       - "workers-ts/src/dao/system/SystemConfigDao.ts"
@@ -24,6 +26,8 @@ on:
       - "workers-ts/src/controllers/api/v1/Welcome*.ts"
       - "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts"
       - "workers-ts/src/models/schema/work.ts"
+      - "workers-ts/src/models/schema/catalog_templates.ts"
+      - "workers-ts/migrations/0047_product_metadata_and_system_groups.sql"
       - "workers-ts/migrations/0076_enterprise_wechat.sql"
       - "workers-ts/src/lib/di.ts"
       - "workers-ts/src/dao/system/SystemConfigDao.ts"
@@ -72,6 +76,6 @@ jobs:
         run: |
           test "$GITHUB_ACTIONS" = true
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          psql 'postgresql://welcome_fixture:welcome_fixture@127.0.0.1:5432/cinashop_welcome_hosted' -X -1 -v ON_ERROR_STOP=1 -f migrations/0000_init.sql -f migrations/0076_enterprise_wechat.sql
+          psql 'postgresql://welcome_fixture:welcome_fixture@127.0.0.1:5432/cinashop_welcome_hosted' -X -1 -v ON_ERROR_STOP=1 -f migrations/0000_init.sql -f migrations/0047_product_metadata_and_system_groups.sql -f migrations/0076_enterprise_wechat.sql
       - name: Exercise configuration locks and imported Work history
         run: node node_modules/vitest/vitest.mjs run --config hosted-test/welcome-config.vitest.mjs

@@ -279,7 +279,7 @@ adminapiRoutes.get("/work/moment", adminAuth, AdminEnterpriseWechat.moments);
 adminapiRoutes.get("/work/welcome", adminAuth, AdminEnterpriseWechat.welcomes);
 adminapiRoutes.get("/work/contact_action", adminAuth, AdminEnterpriseWechat.contactActions);
 adminapiRoutes.post("/work/contact_action/:id/decision", adminAuth, AdminEnterpriseWechat.decideContactAction);
-
+adminapiRoutes.get("/work/channel/cate", adminAuth, AdminEnterpriseWechat.channelCategories);
 adminapiRoutes.get("/work/client/synch", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable);
 adminapiRoutes.post("/work/synchMember", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable);
 adminapiRoutes.post("/work/client/batchLabel", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable);

@@ -93,3 +93,21 @@ describe("Imported channel-code catalog query boundary", () => {
     expect(queries).toEqual([]);
   });
 });
+
+describe("Channel category selector source boundaries", () => {
+  it("selects only platform work-category selector metadata with legacy sort and visibility", async () => {
+    const { catalog, queries } = fixture();
+    expect(await catalog.channelCategories()).toEqual([]);
+    expect(queries).toEqual([{
+      sql: 'select "id", "name", "sort" from "category" where ("category"."group" = $1 and "category"."type" = $2 and "category"."owner_id" = $3 and "category"."relation_id" = $4) order by "category"."sort" desc, "category"."id" desc',
+      params: [4, 0, 0, 0],
+    }]);
+  });
+  it("registers exactly the view route without opening local/remote mutations", () => {
+    const registered = readFileSync(resolve(import.meta.dirname, "../src/routes/adminapi.ts"), "utf8");
+    expect(registered).toContain('adminapiRoutes.get("/work/channel/cate", adminAuth, AdminEnterpriseWechat.channelCategories)');
+    expect(requiredAdminPermission("GET", "/adminapi/work/channel/cate")).toBe("enterprise_wechat.view");
+    expect(requiredAdminPermission("POST", "/adminapi/work/channel/cate")).toBe("enterprise_wechat.manage");
+    expect(registered).not.toMatch(/adminapiRoutes\.(post|put|delete)\("\/work\/channel\/cate/);
+  });
+});

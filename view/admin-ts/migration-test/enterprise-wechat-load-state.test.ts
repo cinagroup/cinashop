@@ -1,8 +1,8 @@
 import { createRenderer, defineComponent, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const f = vi.hoisted(() => ({ summary: vi.fn(), catalog: vi.fn(), actions: vi.fn(), welcome: vi.fn(), clear: null as null | (() => void) }));
-vi.mock('@/api/enterpriseWechat', () => ({ isEnterpriseWechatPreview: () => false, apiEnterpriseWechatSummary: f.summary, apiEnterpriseWechatCatalog: f.catalog }));
+const f = vi.hoisted(() => ({ summary: vi.fn(), catalog: vi.fn(), categories: vi.fn(), actions: vi.fn(), welcome: vi.fn(), clear: null as null | (() => void) }));
+vi.mock('@/api/enterpriseWechat', () => ({ isEnterpriseWechatPreview: () => false, apiEnterpriseWechatSummary: f.summary, apiEnterpriseWechatCatalog: f.catalog, apiEnterpriseWechatChannelCategories: f.categories }));
 vi.mock('@/api/contactActionRead', () => ({ createContactActionReader: () => ({ list: f.actions, invalidate() {}, context() {} }) }));
 vi.mock('@/api/welcomeScopedList', () => ({ readScopedWelcomeList: f.welcome }));
 vi.mock('@/api/welcomeRouterBridge', () => ({ getWelcomeRouterGate: () => ({ getState: () => ({ eligible: true, navigating: false, version: 1 }), subscribe: () => () => {} }), noteWelcomePageLeave() {} }));
@@ -67,6 +67,34 @@ describe('actual EnterpriseWechat list presentation', () => {
   const card = findClass(root, 'mobile-card');
   expect(card).toBeDefined();
   expect(text(card!)).toContain('已发送成员0未发送成员3');
+ });
+
+ it('loads real channel categories, uses zero as a category, and keeps name searches global', async () => {
+  f.summary.mockResolvedValue(summary); f.actions.mockResolvedValue(emptyActions);
+  f.catalog.mockResolvedValue({ list: [], count: 0 });
+  f.categories.mockResolvedValueOnce([{ id: 12, name: '会展', sort: 1 }]);
+  const { state, root } = mount(); await flush();
+  state.activeSection = 'channel'; (state.changeSection as () => void)(); await flush();
+  expect(state.channelCategories).toEqual([{ id: 12, name: '会展', sort: 1 }]);
+  expect(state.channelCategoriesLoaded).toBe(true);
+  const filters = state.filters as { keyword: string; category: number | '' };
+  filters.category = 0; await (state.loadRows as (page: number) => Promise<void>)(1); await flush();
+  expect(f.catalog).toHaveBeenLastCalledWith('channel', expect.objectContaining({ cate_id: 0 }));
+  filters.keyword = '展'; await (state.loadRows as (page: number) => Promise<void>)(1); await flush();
+  expect(f.catalog).toHaveBeenLastCalledWith('channel', expect.objectContaining({ cate_id: undefined, keyword: '展' }));
+  expect(text(root)).toContain('按名称搜索全部分类');
+
+  f.categories.mockRejectedValueOnce(Error('403'));
+  await (state.loadChannelCategories as () => Promise<void>)(); await flush();
+  expect(text(root)).toContain('渠道码分类不可用');
+  expect(state.channelCategories).toEqual([]);
+  let resolve!: (value: unknown) => void;
+  f.categories.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  void (state.loadChannelCategories as () => Promise<void>)(); await flush();
+  f.clear?.(); resolve([{ id: 99, name: '旧会话', sort: 1 }]); await flush();
+  expect(state.channelCategoriesLoaded).toBe(false);
+  expect(state.channelCategories).toEqual([]);
+  expect(filters.category).toBe('');
  });
 
  it('distinguishes unavailable results from successful empty results and ignores stale responses', async () => {
