@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { drizzle, PostgresJsPreparedQuery } from "drizzle-orm/postgres-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Container } from "../src/lib/di";
@@ -25,9 +26,9 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("Imported channel-code catalog query boundary", () => {
   it("is reached through the existing authorized business route and leaves writes unavailable", () => {
-    const routes = readFileSync(new URL("../src/routes/adminapi.ts", import.meta.url), "utf8");
+    const routes = readFileSync(resolve(import.meta.dirname, "../src/routes/adminapi.ts"), "utf8");
     const controller = readFileSync(
-      new URL("../src/controllers/api/v1/AdminEnterpriseWechatController.ts", import.meta.url), "utf8",
+      resolve(import.meta.dirname, "../src/controllers/api/v1/AdminEnterpriseWechatController.ts"), "utf8",
     );
     expect(routes).toContain(
       'adminapiRoutes.get("/work/channel_code", adminAuth, AdminEnterpriseWechat.channels)',
