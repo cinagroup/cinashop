@@ -917,6 +917,18 @@ async function hasPaidNonNewcomerOrder(
 }
 
 
+interface BuyerOrderReadOptions {
+  type?: number;
+  status?: number;
+  paid?: number;
+  page?: number;
+  limit?: number;
+  search?: string;
+  refundType?: number;
+  integralHistory?: boolean;
+  legacyPcRoot?: boolean;
+}
+
 export class StoreOrderCreateService {
   constructor(
     private readonly container: Container,
@@ -3286,13 +3298,7 @@ export class StoreOrderCreateService {
 
   private orderListConditions(
     uid: number,
-    opts: {
-      type?: number;
-      status?: number;
-      paid?: number;
-      search?: string;
-      legacyPcRoot?: boolean;
-    },
+    opts: BuyerOrderReadOptions,
   ): SQL[] {
     const conditions: SQL[] = [
       eq(storeOrder.uid, uid),
@@ -3304,10 +3310,22 @@ export class StoreOrderCreateService {
         // PHP StoreOrder::searchPidAttr(0) expands to pid >= 0, including children.
         conditions.push(sql`${storeOrder.pid} >= 0`);
       }
-    } else {
-      conditions.push(sql`${storeOrder.pid} <> -1`);
+    } else if (!opts.integralHistory) {
+      if (opts.status === undefined || (opts.status >= 0 && opts.status <= 4)) {
+        conditions.push(sql`${storeOrder.pid} >= 0`);
+      } else if (opts.status < 0) {
+        conditions.push(sql`${storeOrder.pid} <> -1`);
+      }
     }
-    if (opts.type !== undefined) conditions.push(eq(storeOrder.type, opts.type));
+    if (opts.type === 105) conditions.push(eq(storeOrder.shippingType, 2));
+    else if (opts.type === 106) conditions.push(eq(storeOrder.shippingType, 4));
+    else if (opts.type === 107) conditions.push(inArray(storeOrder.shippingType, [1, 3]));
+    else if (opts.type !== undefined) conditions.push(eq(storeOrder.type, opts.type));
+    if (opts.refundType !== undefined) {
+      const stages = [[0, 1, 2], [4], [5], [6], [0, 1, 2, 4, 5]][opts.refundType - 1];
+      if (!stages) throw new ValidateException("退款筛选无效");
+      conditions.push(inArray(storeOrder.refundType, stages));
+    }
     if (opts.paid !== undefined) conditions.push(eq(storeOrder.paid, opts.paid));
     if (opts.search?.trim()) {
       const pattern = `%${opts.search.trim()}%`;
@@ -3425,18 +3443,7 @@ export class StoreOrderCreateService {
   }
 
   /** 订单列表 */
-  async list(
-    uid: number,
-    opts: {
-      type?: number;
-      status?: number;
-      paid?: number;
-      page?: number;
-      limit?: number;
-      search?: string;
-      legacyPcRoot?: boolean;
-    },
-  ) {
+  async list(uid: number, opts: BuyerOrderReadOptions) {
     return this.readSnapshot((service) => service.readList(uid, opts));
   }
 
@@ -3451,15 +3458,20 @@ export class StoreOrderCreateService {
     });
   }
 
-  private async readList(uid: number, opts: Parameters<StoreOrderCreateService['list']>[1]) {
+  private async readList(uid: number, opts: BuyerOrderReadOptions) {
     const page = Math.max(1, Math.trunc(opts.page ?? 1));
     const limit = Math.max(1, Math.min(Math.trunc(opts.limit ?? 10), 100));
     const conditions = this.orderListConditions(uid, opts);
+    const sort = opts.legacyPcRoot
+      ? [desc(storeOrder.addTime), desc(storeOrder.id)]
+      : opts.status === undefined && !opts.integralHistory
+        ? [desc(storeOrder.id)]
+        : [desc(storeOrder.addTime), desc(storeOrder.payTime), desc(storeOrder.id)];
     const orders = await this.container.db
       .select()
       .from(storeOrder)
       .where(and(...conditions))
-      .orderBy(desc(storeOrder.addTime), desc(storeOrder.id))
+      .orderBy(...sort)
       .limit(limit)
       .offset((page - 1) * limit);
     if (!orders.length) return [];
@@ -3503,14 +3515,24 @@ export class StoreOrderCreateService {
   }
 
   /** 订单详情 */
-  async detail(uid: number, orderId: string) {
-    return this.readSnapshot((service) => service.readDetail(uid, orderId));
+  async detail(uid: number, orderId: string, integralHistory = false) {
+    return this.readSnapshot((service) => service.readDetail(uid, orderId, integralHistory));
   }
 
-  private async readDetail(uid: number, orderId: string) {
-    const order = await this.container.storeOrderDao.findByOrderId(orderId);
-    if (!order || order.uid !== uid || order.isDel !== 0 || order.isSystemDel !== 0) {
-      throw new NotFoundException("订单不存在");
+  private async readDetail(uid: number, orderId: string, integralHistory: boolean) {
+    const physical = /^[1-9]\d{0,9}$/.test(orderId) && Number(orderId) <= 2_147_483_647
+      ? Number(orderId) : undefined;
+    const identity = eq(storeOrder.orderId, orderId);
+    // A public order number takes precedence over a physical ID or checkout key with the same spelling.
+    const [order] = await this.container.db.select().from(storeOrder).where(and(
+      eq(storeOrder.uid, uid), eq(storeOrder.isDel, 0), eq(storeOrder.isSystemDel, 0),
+      integralHistory ? and(identity, eq(storeOrder.type, 4), eq(storeOrder.paid, 1))
+        : or(identity, physical ? eq(storeOrder.id, physical) : undefined,
+          orderId.trim() ? eq(storeOrder.unique, orderId) : undefined),
+    )).orderBy(sql`CASE WHEN ${identity} THEN 0 WHEN ${storeOrder.id} = ${physical ?? 0} THEN 1 ELSE 2 END`,
+      desc(storeOrder.id)).limit(1);
+    if (!order) {
+      throw new NotFoundException(integralHistory ? "积分订单不存在" : "订单不存在");
     }
     const cartInfos = await this.container.storeOrderCartInfoDao.getByOid(order.id);
     const splitOrders =
@@ -3524,6 +3546,7 @@ export class StoreOrderCreateService {
                 eq(storeOrder.uid, uid),
                 eq(storeOrder.isDel, 0),
                 eq(storeOrder.isSystemDel, 0),
+                integralHistory ? and(eq(storeOrder.type, 4), eq(storeOrder.paid, 1)) : undefined,
               ),
             )
             .orderBy(storeOrder.id)

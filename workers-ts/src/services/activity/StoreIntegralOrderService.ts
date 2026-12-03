@@ -68,6 +68,7 @@ export class StoreIntegralOrderService {
     const rows = await service.list(uid, {
       type: INTEGRAL_ORDER_TYPE,
       paid: 1,
+      integralHistory: true,
       page,
       limit,
     });
@@ -76,10 +77,7 @@ export class StoreIntegralOrderService {
 
   async userDetail(uid: number, orderId: string) {
     const service = new StoreOrderCreateService(this.container, this.env);
-    const order = await service.detail(uid, orderId);
-    if (order.type !== INTEGRAL_ORDER_TYPE || order.paid !== 1) {
-      throw new NotFoundException("积分订单不存在");
-    }
+    const order = await service.detail(uid, orderId, true);
     return formatIntegralOrder(order);
   }
 

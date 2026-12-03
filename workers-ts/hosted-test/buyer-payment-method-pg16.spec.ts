@@ -5,7 +5,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { adminAssistedPay, adminAssistedPayStatus } from '../src/controllers/api/v1/AdminController';
 import { errorHandler } from '../src/middleware/error';
 import { execute as executeAdminRefund } from '../src/controllers/api/v1/AdminRefundOperationController';
-import { md5 } from '../src/utils/jwt';
+import { v1Routes } from '../src/routes/v1/index';
+import { createToken, md5 } from '../src/utils/jwt';
 import { balanceLogs } from '../src/controllers/api/v1/UserFinanceController';
 import { moneyList } from '../src/controllers/api/v1/V2UserCompatibilityController';
 import { orderPay } from '../src/controllers/api/v1/PayController';
@@ -452,5 +453,127 @@ describe.sequential('registered member balance statistics on PostgreSQL 16', () 
         AS orders(i,parent_id,paid,deleted,refund,price)`);
     expect((await balance(q.uid)).data).toEqual({ now_money: '21.50', recharge: 0.63, orderStatusSum: 18.83 });
     expect((await balance(other.uid)).data).toEqual({ now_money: '21.50', recharge: 24, orderStatusSum: 88 });
+  });
+});
+
+describe.sequential('signed integral exchange order reads on disposable PostgreSQL 16', () => {
+  const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+  const key = randomUUID();
+  const readEnv = { ...env, APP_KEY: key };
+  let owner = 0, other = 0, ownerToken = '', otherToken = '';
+  const ids: Record<string, number> = {};
+  const prefix = 'ex' + randomUUID().replaceAll('-', '').slice(0, 10);
+  let before: unknown;
+
+  async function state() {
+    return fixture.db.execute(sql`SELECT
+      (SELECT jsonb_agg(to_jsonb(o) ORDER BY id) FROM public.store_order o WHERE uid IN (${owner},${other})) AS orders,
+      (SELECT jsonb_agg(to_jsonb(r) ORDER BY id) FROM public.store_order_refund r WHERE uid IN (${owner},${other})) AS refunds,
+      (SELECT jsonb_agg(jsonb_build_array(uid,now_money,integral) ORDER BY uid) FROM public."user" WHERE uid IN (${owner},${other})) AS accounts,
+      (SELECT count(*) FROM public.user_bill WHERE uid IN (${owner},${other})) AS receipts,
+      (SELECT count(*) FROM public.user_money WHERE uid IN (${owner},${other})) AS movements,
+      (SELECT count(*) FROM public.store_order_outbox WHERE aggregate_id IN
+        (SELECT id FROM public.store_order WHERE uid IN (${owner},${other}))) AS events`);
+  }
+
+  beforeAll(async () => {
+    const addMember = async (account: string) => {
+      const [row] = await fixture.db.execute<{ uid: number }>(sql`INSERT INTO public."user"(account, pwd, integral, now_money)
+        VALUES (${prefix + account}, 'fixture-only', 321, 17.04) RETURNING uid`);
+      return { uid: row.uid, token: (await createToken(row.uid, 'api', md5('fixture-only'), key)).token };
+    };
+    ({ uid: owner, token: ownerToken } = await addMember('a'));
+    ({ uid: other, token: otherToken } = await addMember('b'));
+    app.use('*', async (c, next) => { c.set('container', createContainerFromDb(fixture.db)); await next(); });
+    app.onError(errorHandler);
+    app.route('/api', v1Routes);
+    async function order(name: string, opts: {
+      uid?: number; type?: number; pid?: number; paid?: number; status?: number; refund?: number; stage?: number;
+      deleted?: number; systemDeleted?: number; created?: number; paidAt?: number; alias?: string;
+    } = {}) {
+      const [row] = await fixture.db.execute<{ id: number }>(sql`INSERT INTO public.store_order
+        (uid,order_id,"unique",type,pid,paid,status,refund_status,refund_type,is_del,is_system_del,add_time,pay_time,pay_price)
+        VALUES (${opts.uid ?? owner},${prefix + name},${prefix + (opts.alias ?? 'key-' + name)},${opts.type ?? 4},
+          ${opts.pid ?? 0},${opts.paid ?? 1},${opts.status ?? 0},${opts.refund ?? 0},${opts.stage ?? 0},
+          ${opts.deleted ?? 0},${opts.systemDeleted ?? 0},${opts.created ?? 100},${opts.paidAt ?? 0},3.10)
+        RETURNING id`);
+      ids[name] = row.id;
+    }
+    await order('pending', { paid: 0 });
+    await order('complete', { status: 3, created: 300, paidAt: 301 });
+    await order('ordinary', { type: 0, status: 3 });
+    await order('parent', { pid: -1 });
+    await order('child', { pid: ids.parent, status: 3, created: 300, paidAt: 300, alias: 'pending' });
+    await order('refund', { refund: 1, stage: 4 });
+    await order('refunded', { refund: 2, stage: 6 });
+    await order('deleted', { deleted: 1 });
+    await order('system-deleted', { systemDeleted: 1 });
+    await order('foreign', { uid: other, alias: 'key-pending' });
+    await fixture.db.execute(sql`INSERT INTO public.store_order_refund(store_order_id,uid,order_id,refund_type)
+      VALUES (${ids.refund},${owner},${prefix+'r'},4)`);
+    before = await state();
+  });
+
+  interface OrderRow { uid: number; id: number; type: number; paid: number; orderId: string }
+  async function read<T>(path: string, token = ownerToken) {
+    const res = await app.request('/api/' + path, { headers: token ? { Authorization: token } : {} }, readEnv);
+    expect(res.status).toBe(200);
+    if (token) expect(res.headers.get('Cache-Control')).toBe('private, no-store');
+    return await res.json() as { status: number; data: T };
+  }
+  async function list(path: string, names: string[], token = ownerToken) {
+    const res = await read<OrderRow[]>(path, token);
+    expect(res.status).toBe(200);
+    expect(res.data.map(o => o.orderId)).toEqual(names.map(n => prefix + n));
+    expect(res.data.every(o => o.uid === (token === ownerToken ? owner : other))).toBe(true);
+    return res.data;
+  }
+
+  it('intersects business type, lifecycle and refund stage and pages all orders by physical id', async () => {
+    const all = ['refunded', 'refund', 'child', 'complete', 'pending'];
+    const path = 'order/list?type=4&uid=' + other;
+    const rows = await list(path, all);
+    expect(rows.map(o => [o.type, o.paid])).toEqual([[4,1],[4,1],[4,1],[4,1],[4,0]]);
+    await list(path+'&page=1&limit=2', all.slice(0, 2));
+    await list(path+'&page=2&limit=2', all.slice(2, 4));
+    await list(path+'&page=3&limit=2', ['pending']);
+    await list(path+'&status=0', ['pending']);
+    await list(path+'&status=4', ['complete', 'child']);
+    await list('order/list?status=4', ['complete', 'child', 'ordinary']);
+    await list(path+'&status=-3&refund_type=2', ['refund']);
+    await list(path+'&status=-3&refund_type=4', ['refunded']);
+    await list('order/list?type=4&uid='+owner, ['foreign'], otherToken);
+    for (const invalid of ['type=4&type=0','type=NaN','type=4&status=0&status=4','type=4&page=2zzz']) {
+      expect(await read('order/list?'+invalid)).toMatchObject({ status: 400, data: null });
+    }
+    expect(await read('order/list?type=4', '')).toMatchObject({ status: 410000, data: null });
+    expect(await state()).toEqual(before);
+  });
+
+  it('resolves only owned visible generic detail identities and restricts dedicated history to paid exchange orders', async () => {
+    await list('store_integral/order/list?uid='+other, ['complete','child','refunded','refund','parent']);
+    await list('store_integral/order/list?page=2&limit=2', ['refunded','refund']);
+    await list('store_integral/order/list?uid='+owner, ['foreign'], otherToken);
+    for (const identity of [prefix+'pending', String(ids.pending), prefix+'key-pending']) {
+      expect(await read('order/detail/'+identity)).toMatchObject({ status: 200,
+        data: { id: ids.pending, type: 4, paid: 0, uid: owner, orderId: prefix+'pending' } });
+    }
+    expect(await read('order/detail/'+prefix+'parent')).toMatchObject({ status: 200,
+      data: { id: ids.parent, splitOrders: [{ id: ids.child, uid: owner }] } });
+    expect(await read('store_integral/order/detail/'+prefix+'child')).toMatchObject({ status: 200,
+      data: { id: ids.child, type: 4, paid: 1, uid: owner, status_name: '已完成' } });
+    for (const path of ['order/detail/', 'store_integral/order/detail/']) {
+      for (const name of ['foreign','deleted','system-deleted']) {
+        expect(await read(path+prefix+name+'?uid='+other)).toMatchObject({ status: 404, data: null });
+      }
+    }
+    for (const identity of [prefix+'pending',prefix+'ordinary',String(ids.complete),prefix+'key-complete']) {
+      expect(await read('store_integral/order/detail/'+identity)).toMatchObject({ status: 404, data: null });
+    }
+    expect(await read('order/detail/'+prefix+'key-pending',otherToken)).toMatchObject({
+      status: 200, data: { uid: other, id: ids.foreign, orderId: prefix+'foreign' },
+    });
+    expect(await read('order/detail/'+prefix+'key-complete',otherToken)).toMatchObject({ status: 404, data: null });
+    expect(await state()).toEqual(before);
   });
 });

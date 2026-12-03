@@ -1,3 +1,4 @@
+import { buyerOrderListQuery, buyerOrderPage } from '@/services/order/BuyerOrderListQuery';
 import { checkoutInvoiceParameters } from '@/services/order/CheckoutInvoice';
 /**
  * 购物车 + 订单控制器
@@ -474,21 +475,18 @@ export async function orderCreate(c: C) {
 
 /** GET /api/order/list */
 export async function orderList(c: C) {
+  c.header("Cache-Control", "private, no-store");
   const uid = c.get("uid");
   if (!uid) return jsonFail(c, "请先登录");
-  const q = c.req.query();
+  const query = buyerOrderListQuery(new URL(c.req.url).searchParams);
   const svc = new StoreOrderCreateService(c.get("container"), c.env);
-  const list = await svc.list(uid, {
-    type: q.type !== undefined ? Number(q.type) : undefined,
-    status: q.status !== undefined ? Number(q.status) : undefined,
-    page: q.page ? Number(q.page) : 1,
-    limit: q.limit ? Number(q.limit) : 10,
-  });
+  const list = await svc.list(uid, query);
   return jsonOk(c, list);
 }
 
 /** GET /api/order/detail/:uni */
 export async function orderDetail(c: C) {
+  c.header("Cache-Control", "private, no-store");
   const uid = c.get("uid");
   if (!uid) return jsonFail(c, "请先登录");
   const orderId = c.req.param("uni");
@@ -754,21 +752,17 @@ export async function orderSystemForm(c: C) {
 
 /** GET /api/store_integral/order/list — PHP unified integral-order compatibility. */
 export async function integralOrderList(c: C) {
+  c.header("Cache-Control", "private, no-store");
   const uid = c.get("uid");
   if (!uid) return jsonFail(c, "请先登录");
+  const { page, limit } = buyerOrderPage(new URL(c.req.url).searchParams);
   const service = new StoreIntegralOrderService(c.get("container"), c.env);
-  return jsonOk(
-    c,
-    await service.userList(
-      uid,
-      Number(c.req.query("page") ?? 1),
-      Number(c.req.query("limit") ?? 10),
-    ),
-  );
+  return jsonOk(c, await service.userList(uid, page, limit));
 }
 
 /** GET /api/store_integral/order/detail/:uni */
 export async function integralOrderDetail(c: C) {
+  c.header("Cache-Control", "private, no-store");
   const uid = c.get("uid");
   if (!uid) return jsonFail(c, "请先登录");
   const orderId = c.req.param("uni");
