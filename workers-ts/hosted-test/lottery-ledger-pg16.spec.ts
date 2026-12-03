@@ -121,3 +121,53 @@ it('pages the signed owner’s winning records by original event time and preser
   expect((await service.records(uid, { page: '2', limit: '2' })).map(item => item.id)).toEqual([older]);
   expect(await service.records(uid, { page: '3', limit: '2' })).toEqual([]);
 });
+
+describe.sequential('legacy lottery details and cost admission', () => {
+  it('keeps activity caps distinct from available draws and orders public and member winners by recorded time', async () => {
+    const { id, prizeId } = await activity(1);
+    await db`UPDATE public.luck_lottery SET name='旧活动',lottery_num=2,total_lottery_num=10,
+      user_level='[1,2]',user_label='[3]',is_all_record=1,is_personal_record=1 WHERE id=${id}`;
+    const [other] = await db`INSERT INTO public."user" (nickname) VALUES ('另一会员') RETURNING uid`;
+    const [first] = await db`INSERT INTO public.luck_lottery_record
+      (uid,lottery_id,prize_id,type,add_time,receive_time,receive_info)
+      VALUES (${uid},${id},${prizeId},2,1704038460,1704038520,'{"address":"PRIVATE_CLAIM"}') RETURNING id`;
+    const [laterIdOlderTime] = await db`INSERT INTO public.luck_lottery_record
+      (uid,lottery_id,prize_id,type,add_time) VALUES (${uid},${id},${prizeId},2,1704038400) RETURNING id`;
+    const [otherWinner] = await db`INSERT INTO public.luck_lottery_record
+      (uid,lottery_id,prize_id,type,add_time) VALUES (${other.uid},${id},${prizeId},2,1704038490) RETURNING id`;
+    await db`INSERT INTO public.luck_lottery_record
+      (uid,lottery_id,prize_id,type,add_time) VALUES (${uid},${id},${prizeId},1,1704038510)`;
+
+    const info = await service.info(uid, 1);
+    expect(info).toMatchObject({
+      id,lottery_num:3,total_lottery_num:10,todayCount:2,totalCount:7,
+      lottery: {
+        id,name:'旧活动',factor:1,factor_num:3,lottery_num:2,total_lottery_num:10,
+        user_level:[1,2],user_label:[3],
+        prize:[{id:prizeId,type:2,name:'奖品',image:'',prompt:''}],
+      },
+      all_record:[
+        {id:otherWinner.id,uid:other.uid,lottery_id:id,prize_id:prizeId,add_time:'2024-01-01 00:01'},
+        {id:first.id,uid,lottery_id:id,prize_id:prizeId,add_time:'2024-01-01 00:01',receive_time:'2024-01-01 00:02:00'},
+        {id:laterIdOlderTime.id,uid,add_time:'2024-01-01 00:00',receive_time:''},
+      ],
+      user_record:[{id:first.id},{id:laterIdOlderTime.id}],
+    });
+    expect(JSON.stringify(info)).not.toContain('PRIVATE_CLAIM');
+    const nested = (info as {lottery:{prize:object[]}}).lottery;
+    expect(Object.keys(nested.prize[0]).sort()).toEqual(['id','image','name','prompt','type']);
+  });
+
+  it.each([
+    [1,0], [1,-2], [2,0], [2,-2],
+  ] as const)('does not debit or create lottery records for factor %s with cost %s', async (factor,cost) => {
+    const {id} = await activity(factor);
+    await db`UPDATE public.luck_lottery SET factor_num=${cost} WHERE id=${id}`;
+    expect(await service.info(uid,factor)).toMatchObject({lottery_num:0,lottery:{factor_num:cost}});
+    await expect(service.draw(uid,{id})).rejects.toThrow(/积分不足|余额不足/u);
+    expect(await db`SELECT integral,now_money FROM public."user" WHERE uid=${uid}`).toEqual([{integral:10,now_money:'8.01'}]);
+    expect(await db`SELECT id FROM public.user_money WHERE uid=${uid}`).toEqual([]);
+    expect(await db`SELECT id FROM public.user_bill WHERE uid=${uid}`).toEqual([]);
+    expect(await db`SELECT id FROM public.luck_lottery_record WHERE uid=${uid}`).toEqual([]);
+  });
+});

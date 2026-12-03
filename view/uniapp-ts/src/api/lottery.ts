@@ -42,7 +42,7 @@ export interface LotteryRecord {
   receive_info?: unknown;
   deliver_info?: unknown;
   addTime?: number;
-  add_time?: number;
+  add_time?: number | string;
 }
 
 export function apiLotteryInfo(factor = 1): Promise<LotteryInfo | []> {

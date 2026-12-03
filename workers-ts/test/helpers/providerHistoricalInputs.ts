@@ -63,6 +63,10 @@ const firstFollow: { lottery: Row; callback: Row; navigation: Row; appEntry: Row
 const lotteryLedgerRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/lottery-ledger-predecessor-20261203.json'));
 if (sha(lotteryLedgerRaw) !== '1c7c74313a7fea4eb18013f7e83534e932ae09f38591f716a93e50c8114794db') throw Error('Lottery ledger historical input differs');
 const lotteryLedger: Row = JSON.parse(decode(lotteryLedgerRaw));
+const lotteryReadRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/lottery-read-predecessors-20261203.json'));
+if (sha(lotteryReadRaw) !== '0df4f98f4805287cbfb83891153539e82302e9eb2480b1f6f82f6d4081d1ce32') throw Error('Lottery read historical inputs differ');
+const lotteryRead: { sources: Row[] } = JSON.parse(decode(lotteryReadRaw));
+
 const adminRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/admin-product-author-historical-inputs-20261202.json'));
 if (sha(adminRaw) !== 'b492c3b80fab1368ec6f494e095d8ac50e847797ad3cdc2a3b8020234068f37c') throw Error('Admin product author historical input proof differs');
 const adminInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(adminRaw));
@@ -142,6 +146,8 @@ export function projectMembershipInput(file: string, source: string): string {
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  const lotteryReadRow = lotteryRead.sources.find(row => row.file === file);
+  if (lotteryReadRow) source = reverse(lotteryReadRow, source);
   if (file === buyerMethod.controller.file) source = reverse(buyerMethod.controller, source);
   const detailCodeSource = detailCode.sources.find(row => row.file === file);
   if (detailCodeSource) return reverse(detailCodeSource, source);

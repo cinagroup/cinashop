@@ -263,15 +263,16 @@ async function availableDraws(
   lottery: LotteryRow,
   now: number,
 ): Promise<{ lotteryNum: number; cacheTime: number }> {
-  const factorNum = Math.max(1, lottery.factorNum);
+  const factorNum = lottery.factorNum;
   switch (lottery.factor) {
     case 1:
-      return { lotteryNum: Math.floor(account.integral / factorNum), cacheTime: 0 };
-    case 2:
-      return {
-        lotteryNum: Math.floor(toHundredths(account.nowMoney, "用户余额") / (factorNum * 100)),
-        cacheTime: 0,
-      };
+      return { lotteryNum: factorNum > 0 ? Math.max(0, Math.floor(account.integral / factorNum)) : 0, cacheTime: 0 };
+    case 2: {
+      // The source treats non-positive member balance or configured cost as
+      // no available draws. Do not substitute a one-unit fee for zero.
+      const balance = /^-\d+(?:\.\d{1,2})?$/.test(account.nowMoney) ? 0 : toHundredths(account.nowMoney, "用户余额");
+      return { lotteryNum: factorNum > 0 ? Math.floor(balance / (factorNum * 100)) : 0, cacheTime: 0 };
+    }
     case 3:
     case 4: {
       const summary = await entitlementSummary(db, account.uid, lottery.factor, now);
@@ -424,8 +425,8 @@ async function consumeFactor(
 ): Promise<void> {
   const linkId = String(lottery.id);
   if (lottery.factor === 1) {
-    const cost = Math.max(1, lottery.factorNum);
-    if (account.integral < cost) throw new ValidateException("积分不足，没有更多抽奖次数");
+    const cost = lottery.factorNum;
+    if (cost <= 0 || account.integral < cost) throw new ValidateException("积分不足，没有更多抽奖次数");
     const balance = account.integral - cost;
     const [updated] = await tx.update(userTable).set({ integral: balance })
       .where(eq(userTable.uid, account.uid)).returning({ balance: userTable.integral });
@@ -438,7 +439,8 @@ async function consumeFactor(
     return;
   }
   if (lottery.factor === 2) {
-    const cost = Math.max(1, lottery.factorNum) * 100;
+    const cost = lottery.factorNum * 100;
+    if (cost <= 0 || /^-\d+(?:\.\d{1,2})?$/.test(account.nowMoney)) throw new ValidateException("余额不足，没有更多抽奖次数");
     const current = toHundredths(account.nowMoney, "用户余额");
     if (current < cost) throw new ValidateException("余额不足，没有更多抽奖次数");
     const balance = current - cost;
@@ -692,8 +694,23 @@ export class LotteryService {
     const totalCount = lottery.factor === 1
       ? Math.max(0, lottery.totalLotteryNum - counts.total)
       : availability.lotteryNum;
+    // The old page reads the configured activity from a nested object and
+    // reads the member's available count from the outer response. In particular
+    // the configured daily cap must not be replaced by the available count.
+    const legacyLottery = {
+      id: lottery.id, type: lottery.type, name: lottery.name, desc: lottery.desc, image: lottery.image,
+      factor: lottery.factor, factor_num: lottery.factorNum, attends_user: lottery.attendsUser,
+      user_level: parseIdList(lottery.userLevel), user_label: parseIdList(lottery.userLabel),
+      is_svip: lottery.isSvip, prize_num: lottery.prizeNum, start_time: lottery.startTime, end_time: lottery.endTime,
+      lottery_num_term: lottery.lotteryNumTerm, lottery_num: lottery.lotteryNum, total_lottery_num: lottery.totalLotteryNum,
+      spread_num: lottery.spreadNum, is_all_record: lottery.isAllRecord, is_personal_record: lottery.isPersonalRecord,
+      is_content: lottery.isContent, content: lottery.content, status: lottery.status, sort: lottery.sort,
+      is_del: lottery.isDel, add_time: lottery.addTime,
+      prize: prizes.map(({id,type,name,image,prompt}) => ({id,type,name,image,prompt})),
+    };
     return {
       ...lottery,
+      lottery: legacyLottery,
       factor_num: lottery.factorNum,
       attends_user: lottery.attendsUser,
       user_level: parseIdList(lottery.userLevel),
@@ -890,7 +907,7 @@ export class LotteryService {
       .leftJoin(luckPrize, eq(luckPrize.id, luckLotteryRecord.prizeId))
       .leftJoin(userTable, eq(userTable.uid, luckLotteryRecord.uid))
       .where(and(...conditions))
-      .orderBy(desc(luckLotteryRecord.id))
+      .orderBy(desc(luckLotteryRecord.addTime), desc(luckLotteryRecord.id))
       .limit(limit);
     const avatars=await publicUserAvatars(this.container.db,this.appKey,rows.map(row=>({uid:row.record.uid,image:row.avatar??''})));
     return rows.map(({ record, prize, nickname },index) => {
@@ -898,8 +915,13 @@ export class LotteryService {
       return {
         id: record.id,
         uid: record.uid,
-        add_time: record.addTime,
-        receive_time: record.receiveTime,
+        type: record.type,
+        prize_id: record.prizeId,
+        lottery_id: record.lotteryId,
+        addTime: record.addTime,
+        receiveTime: record.receiveTime,
+        add_time: record.addTime ? recordClock.format(record.addTime * 1000).slice(0, 16) : "",
+        receive_time: record.receiveTime ? recordClock.format(record.receiveTime * 1000) : "",
         user: { nickname: nickname || "用户已注销", avatar: avatars[index] },
         prize: storedPrize
           ? publicPrize(storedPrize)
