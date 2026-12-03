@@ -1,0 +1,62 @@
+{
+  "currentCommit": "a7c6cfc04663463ace09f8c8ff1968d9b1444a77",
+  "predecessorCommit": "de36d1eaa7d047889d78a8310f81450a3bab0ddd",
+  "file": "workers-ts/src/services/activity/LotteryService.ts",
+  "current": {
+    "bytes": 35643,
+    "sha256": "3bb1f3c1f2e485d55bcee606102018e300b18f145a9281f6322b993a699b6ac6",
+    "gitBlobSha1": "8ffefbabeb9e22683741ae0cb662704c983a6520"
+  },
+  "predecessor": {
+    "bytes": 34818,
+    "sha256": "497d72d53eb668369f261819dd222bc513f4aeb380f5b4c57dc56deaa16af1b8",
+    "gitBlobSha1": "a3bc343a3b3e12a2fdd710aa633dc6e6d7b30b0d"
+  },
+  "inverseEdits": [
+    {
+      "start": 480,
+      "removeBytes": 13,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 13930,
+      "removeBytes": 530,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 14849,
+      "removeBytes": 551,
+      "restoreUtf8": "    await tx.update(userTable).set({ integral: balance }).where(eq(userTable.uid, account.uid));\n    await tx.insert(userBill).values({\n      uid: account.uid,\n      linkId,\n      pm: 0,\n      title: \"抽奖使用积分\",\n      category: \"integral\",\n      type: \"lottery_use_integral\",\n      eventKey: \"lottery_use_integral\",\n      number: String(cost),\n      balance: String(balance),\n      mark: `参与抽奖活动 ${lottery.name}`,\n      status: 1,\n      addTime: now,\n"
+    },
+    {
+      "start": 15709,
+      "removeBytes": 537,
+      "restoreUtf8": "    await tx.update(userTable).set({ nowMoney: fromHundredths(balance) }).where(eq(userTable.uid, account.uid));\n    await tx.insert(userBill).values({\n      uid: account.uid,\n      linkId,\n      pm: 0,\n      title: \"抽奖使用余额\",\n      category: \"now_money\",\n      type: \"lottery_use_money\",\n      eventKey: \"lottery_use_money\",\n      number: fromHundredths(cost),\n      balance: fromHundredths(balance),\n      mark: `参与抽奖活动 ${lottery.name}`,\n      status: 1,\n      addTime: now,\n"
+    },
+    {
+      "start": 20794,
+      "removeBytes": 346,
+      "restoreUtf8": "    await tx.insert(userBill).values({\n      uid: account.uid, linkId, pm: 1, title: \"抽奖获得积分\", category: \"integral\",\n      type: \"lottery_give_integral\", eventKey: \"lottery_give_integral\", number: String(points),\n      balance: String(updated[0].balance), mark: \"抽奖奖品自动到账\", status: 1, addTime: now,\n"
+    },
+    {
+      "start": 21622,
+      "removeBytes": 300,
+      "restoreUtf8": "    await tx.insert(userBill).values({\n      uid: account.uid, linkId, pm: 1, title: \"抽奖获得余额\", category: \"now_money\",\n      type: \"lottery_give_money\", eventKey: \"lottery_give_money\", number: fromHundredths(cents),\n      balance: updated[0].balance, mark: \"抽奖奖品自动到账\", status: 1, addTime: now,\n"
+    },
+    {
+      "start": 23603,
+      "removeBytes": 494,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 30653,
+      "removeBytes": 57,
+      "restoreUtf8": "        await tx\n          .update(luckLotteryRecord)\n          .set({ isReceive: 1, receiveTime: now, receiveInfo: \"{}\" })\n          .where(eq(luckLotteryRecord.id, record.id));\n"
+    },
+    {
+      "start": 33338,
+      "removeBytes": 64,
+      "restoreUtf8": "      await tx\n        .update(luckLotteryRecord)\n        .set({ isReceive: 1, receiveTime: now, receiveInfo: JSON.stringify(receiveInfo) })\n        .where(and(eq(luckLotteryRecord.id, record.id), eq(luckLotteryRecord.uid, uid), eq(luckLotteryRecord.isReceive, 0)));\n"
+    }
+  ]
+}

@@ -60,6 +60,9 @@ const subscriptionLottery: { auth: Row; callback: Row; lottery: Row } = JSON.par
 const firstFollowRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-first-follow-news-predecessors-20261203.json'));
 if (sha(firstFollowRaw) !== '9f8e5c26f56f761d45e5fa9ecd60f8b585e2d3ca03ad647ff0f7194353d6e701') throw Error('First-follow notification historical inputs differ');
 const firstFollow: { lottery: Row; callback: Row; navigation: Row; appEntry: Row } = JSON.parse(decode(firstFollowRaw));
+const lotteryLedgerRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/lottery-ledger-predecessor-20261203.json'));
+if (sha(lotteryLedgerRaw) !== '1c7c74313a7fea4eb18013f7e83534e932ae09f38591f716a93e50c8114794db') throw Error('Lottery ledger historical input differs');
+const lotteryLedger: Row = JSON.parse(decode(lotteryLedgerRaw));
 const adminRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/admin-product-author-historical-inputs-20261202.json'));
 if (sha(adminRaw) !== 'b492c3b80fab1368ec6f494e095d8ac50e847797ad3cdc2a3b8020234068f37c') throw Error('Admin product author historical input proof differs');
 const adminInputs: { sources: Row[]; readerWiring: Row } = JSON.parse(decode(adminRaw));
@@ -138,6 +141,7 @@ export function projectMigrationMergeInput(file: string, source: string): string
   if (auditSource) source = reverse(auditSource, source);
   if (file === firstFollow.appEntry.file) return reverse(firstFollow.appEntry, source);
   if (file === firstFollow.callback.file) source = reverse(firstFollow.callback, source);
+  if (file === lotteryLedger.file) source = reverse(lotteryLedger, source);
   if (file === firstFollow.lottery.file) source = reverse(firstFollow.lottery, source);
   const memberCodeRow = memberCode.sources.find(row => row.file === file);
   if (memberCodeRow) return reverse(memberCodeRow, source);
