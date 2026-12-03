@@ -201,6 +201,8 @@ const mutants: Mutant[] = [
   ['coupon buy successful navigation cleanup delegates matching sidecar', 'checkout', 'buyJournal.completed(completedBuy, intent.payload.cartIds);', 'buyJournal.clear(completedBuy);', 'ordinaryCartLifecycle'],
   ['PC authority actual API', 'pc', '`/product/detail/${id}`', '`/pc/product/detail/${id}`', 'pcSharedApi'],
   ['backend extras actual read', 'products', 'await readProductDetailExtras(tx,product,uid,pricing.paidMemberActive)', '({})', 'pcSharedApi'],
+  ['default seckill snapshot authenticated user', 'activity', '.seckillDetailSnapshot(id, now, uid, displayTimeId)', '.seckillDetailSnapshot(id, now, 0, displayTimeId)', 'activityConsumers'],
+  ['default seckill snapshot requested display time', 'activity', '.seckillDetailSnapshot(id, now, uid, displayTimeId)', '.seckillDetailSnapshot(id, now, uid, 0)', 'activityConsumers'],
   ['activity inverse specs retained', 'data', '(activityType===6?design.showService.includes(3):!design.showService.includes(3))', 'design.showService.includes(3)', 'activityConsumers'],
   ['activity shared settings actual request', 'activityDesign', "http.get<unknown>('/v2/diy/product_detail')", "http.get<unknown>('/v2/diy/home')", 'activityConsumers'],
   ['activity real menu consumer', 'bargainPage', ':menu="activityDesign.menuList"', ':menu="[]"', 'activityConsumers'],

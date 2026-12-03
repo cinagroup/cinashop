@@ -1,0 +1,45 @@
+{
+  "predecessorCommit": "a5f10d26e8cf9c71c43b5640532b964f2a77c090",
+  "sources": [
+    {
+      "file": "workers-ts/scripts/product-detail-design-coverage.ts",
+      "current": {
+        "bytes": 66190,
+        "sha256": "0bd125efdbeb9068a8839fd5d55ce945bd543c7a59c904c0f9c03f0b79ecb386",
+        "gitBlobSha1": "da4f2aff04b9e6718a6cb332cc133528019bfd2c"
+      },
+      "predecessor": {
+        "bytes": 66065,
+        "sha256": "87008ccd524117c9482998eae17d3a29fd851df142129ddad2ad106b86d81877",
+        "gitBlobSha1": "53457769efb9901031153e7bd9455c3c00a9c6ea"
+      },
+      "inverseEdits": [
+        {
+          "start": 58552,
+          "removeBytes": 227,
+          "restoreUtf8": "    && s('activity').in('seckillDetail','REPEATABLE READ, READ ONLY','seckillDetailSnapshot(id,now)')\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-product-detail-design-coverage.test.ts",
+      "current": {
+        "bytes": 54860,
+        "sha256": "463c0c8b280187de56dcfc993d3f6331cab62d735872623015640cd4cdf7634f",
+        "gitBlobSha1": "be899c6700002483707b9f2c272686d0af6fc77a"
+      },
+      "predecessor": {
+        "bytes": 54482,
+        "sha256": "01f4856cad0f2b23fec34f3da7395f1848dbaa514b5794d465683be5e74443ed",
+        "gitBlobSha1": "73f70d136a93a593e7357a3b8d253cf6c23361fe"
+      },
+      "inverseEdits": [
+        {
+          "start": 29398,
+          "removeBytes": 378,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}
