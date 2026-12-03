@@ -123,6 +123,39 @@ function observedFileEvidence(files) {
   });
 }
 
+/** Compare the captured file contents as well as the resolution trace. The two
+ * compilers install their standard libraries under different absolute roots. */
+export function compareCapturedResolution(original, native) {
+  const comparison = compareResolutionTraces(original, native);
+  function snapshots(trace) {
+    const projects = [], libraries = new Map();
+    if (trace.fileEvidence?.length !== trace.files.length) fail('missing resolution file evidence');
+    for (const [index, file] of trace.files.entries()) {
+      const item = trace.fileEvidence[index];
+      if (item?.path !== file.path || item.category !== file.category ||
+          !Number.isSafeInteger(item.bytes) || item.bytes < 0 || !/^[a-f0-9]{64}$/.test(item.sha256))
+        fail('invalid resolution file evidence');
+      const { path, realpath, bytes, sha256 } = item;
+      if (file.category === 'project') projects.push({ path, realpath, bytes, sha256 });
+      else {
+        const library = relative(trace.compilerLibRoot, path);
+        libraries.set(library, { path: library, bytes, sha256 });
+      }
+    }
+    return { projects: projects.sort((a, b) => a.path.localeCompare(b.path)), libraries };
+  }
+  const left = snapshots(original), right = snapshots(native);
+  const projectContentEqual = isDeepStrictEqual(left.projects, right.projects);
+  const differences = (a, b) => [...a.values()].filter(item => !isDeepStrictEqual(item, b.get(item.path)));
+  const libraryContents = { leftOnly: differences(left.libraries, right.libraries),
+    rightOnly: differences(right.libraries, left.libraries) };
+  const libraryContentEqual = libraryContents.leftOnly.length === 0 && libraryContents.rightOnly.length === 0;
+  return { ...comparison, projectContentEqual, libraryContentEqual,
+    projectEqual: comparison.projectEqual && projectContentEqual,
+    equal: comparison.equal && projectContentEqual && libraryContentEqual,
+    mismatches: { ...comparison.mismatches, libraryContents } };
+}
+
 /** Admit one separately captured original-API observation. This verifies input
  * identity and framing only; it does not infer equivalence with native traces. */
 export function verifyOriginalApiReport(bytes, summary, expected) {
@@ -435,14 +468,7 @@ async function main() {
     }
     let comparison;
     try {
-      comparison = compareResolutionTraces(parsed[0], parsed[1]);
-      const snapshots = parsed.map(p => p.fileEvidence?.filter(f => f.category === 'project')
-        .map(({ path, realpath, bytes, sha256 }) => ({ path, realpath, bytes, sha256 }))
-        .sort((a, b) => a.path.localeCompare(b.path)));
-      const projectContentEqual = !!snapshots[0] && !!snapshots[1] && isDeepStrictEqual(snapshots[0], snapshots[1]);
-      comparison = { ...comparison, projectContentEqual,
-        projectEqual: comparison.projectEqual === true && projectContentEqual,
-        equal: comparison.equal === true && projectContentEqual };
+      comparison = compareCapturedResolution(parsed[0], parsed[1]);
     }
     catch (error) { comparison = { complete: false, error: error instanceof Error ? error.message : 'resolution comparison failed' }; }
     const report = `${name}.resolution.json`;

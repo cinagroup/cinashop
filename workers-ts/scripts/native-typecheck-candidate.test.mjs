@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { prepareCandidateConfigs, verifyOriginalApiReport } from './native-typecheck-candidate.mjs';
+import { compareCapturedResolution, prepareCandidateConfigs, verifyOriginalApiReport } from './native-typecheck-candidate.mjs';
 import { createHash } from 'node:crypto';
 import './native-original-resolution-capture.test.mjs';
 import './original-typecheck-partition.test.mjs';
@@ -17,6 +17,31 @@ import './native-resolution-compare.test.mjs';
 import './native-resolution-process.test.mjs';
 
 const ts5 = createRequire(import.meta.url)('typescript');
+test('compares standard library bytes by relative path while preserving project identity', () => {
+  function capture(root, libraryText) {
+    const files = [{ path: join(root, 'lib.es2022.regexp.d.ts'), category: 'compiler-library' },
+      { path: '/repo/source.ts', category: 'project' }];
+    return { complete: true, repoRoot: '/repo', compilerLibRoot: root, files, edges: [], ambientModules: [],
+      fileEvidence: files.map(file => {
+        const text = file.category === 'project' ? 'export const source = 1;' : libraryText;
+        return { ...file, realpath: file.path, bytes: Buffer.byteLength(text),
+          sha256: createHash('sha256').update(text).digest('hex') };
+      }) };
+  }
+  const left = capture('/original/lib', 'type T = 1;'), right = capture('/native/lib', 'type T = 1;');
+  assert.equal(compareCapturedResolution(left, right).equal, true);
+  const changed = compareCapturedResolution(left, capture('/native/lib', 'type T = 2;'));
+  assert.equal(changed.projectEqual, true);
+  assert.equal(changed.libraryContentEqual, false);
+  assert.equal(changed.equal, false);
+  assert.deepEqual(changed.mismatches.libraryFiles, { leftOnly: [], rightOnly: [] });
+  assert.equal(changed.mismatches.libraryContents.leftOnly[0].path, 'lib.es2022.regexp.d.ts');
+  assert.notEqual(changed.mismatches.libraryContents.leftOnly[0].sha256,
+    changed.mismatches.libraryContents.rightOnly[0].sha256);
+  right.fileEvidence.pop();
+  assert.throws(() => compareCapturedResolution(left, right), /missing resolution file evidence/);
+});
+
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'native-type-config-'));
   const worker = join(root, 'worker'), front = join(root, 'front');
