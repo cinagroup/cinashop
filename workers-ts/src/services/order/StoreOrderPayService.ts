@@ -145,7 +145,14 @@ export interface ApplyStoreOrderPaymentResult {
   outbox: { id: number; eventKey: string } | null;
 }
 
+interface BalancePaymentQuote {
+  orderRowId: number;
+  payCents: number;
+  payIntegral: number;
+}
+
 export interface ApplyStoreOrderBalancePaymentInput {
+  expected?: Readonly<BalancePaymentQuote>;
   routineNotice?: Readonly<{ APP_KEY?: string }>;
   uid: number;
   orderId: string;
@@ -355,7 +362,7 @@ async function applyStoreOrderPaymentCore(
       )
       .returning();
     const paidOrder = paidRows[0];
-    if (!paidOrder) return { outcome: "not-payable", outbox: null };
+    if (!paidOrder) throw new ValidateException("订单付款状态未更新");
 
     await activatePaidPink(tx, paidOrder, now, { routineNotice: params.routineNotice });
     await tx
@@ -383,7 +390,7 @@ export async function applyStoreOrderBalancePayment(
   container: Container,
   params: ApplyStoreOrderBalancePaymentInput,
 ): Promise<ApplyStoreOrderPaymentResult> {
-  params = { ...params, routineNotice: captureNoticeSigning(params.routineNotice) };
+  params = { ...params, expected: params.expected && { ...params.expected }, routineNotice: captureNoticeSigning(params.routineNotice) };
   if (!Number.isSafeInteger(params.uid) || params.uid <= 0) throw new Error("用户 ID 无效");
   if (!params.orderId.trim()) throw new Error("订单号无效");
   const now = params.now ?? Math.floor(Date.now() / 1000);
@@ -400,12 +407,19 @@ export async function applyStoreOrderBalancePayment(
     const order = orderRows[0];
     if (!order) return { outcome: "missing", outbox: null };
     if (order.uid !== params.uid) throw new ValidateException("订单不属于当前用户");
-    if (order.paid === 1) return { outcome: "already-paid", outbox: null };
+    const payCents = decimalToCents(order.payPrice);
+    if (params.expected && (order.id !== params.expected.orderRowId
+      || payCents !== params.expected.payCents || order.payIntegral !== params.expected.payIntegral)) {
+      throw new ValidateException("订单金额或积分已变化，请刷新后重新确认支付");
+    }
+    if (order.paid === 1) {
+      if (order.payType !== PayType.YUE || order.tradeNo !== '') throw new ValidateException("订单已通过其他方式支付");
+      return { outcome: "already-paid", outbox: null };
+    }
     if (order.status !== 0 || order.isDel !== 0 || order.isSystemDel !== 0) {
       return { outcome: "not-payable", outbox: null };
     }
     if (order.tradeNo !== '') throw new ValidateException('订单已有交易，不能另行扣款');
-    const payCents = decimalToCents(order.payPrice);
     await assertLocalPaymentAdmissionTx(tx, { orderNo: order.orderId, orderDomain: 'store_order', expectedAmountCents: payCents });
     if (order.isChannel === 2 && await hasInitiatedAssistedProviderPayment(tx, order.orderId)) {
       throw new ValidateException("扫码支付已发起，请查询支付状态；结果未知时请先人工对账");
@@ -454,7 +468,7 @@ export async function applyStoreOrderBalancePayment(
       ))
       .returning();
     const paidOrder = paidRows[0];
-    if (!paidOrder) return { outcome: "not-payable", outbox: null };
+    if (!paidOrder) throw new ValidateException("订单付款状态未更新");
 
     await activatePaidPink(tx, paidOrder, now, { allowGroupReplacement: false, routineNotice: params.routineNotice });
     await tx
@@ -485,8 +499,8 @@ export class StoreOrderPayService {
    *   3. 记 user_bill 流水
    *   4. paySuccess (paid=1)
    */
-  async yuePay(uid: number, orderId: string): Promise<{ paid: boolean }> {
-    const result = await applyStoreOrderBalancePayment(this.container, { uid, orderId, routineNotice: this.env });
+  async yuePay(uid: number, orderId: string, expected?: Readonly<BalancePaymentQuote>): Promise<{ paid: boolean }> {
+    const result = await applyStoreOrderBalancePayment(this.container, { uid, orderId, expected, routineNotice: this.env });
     if (result.outcome === "missing") throw new NotFoundException("订单不存在");
     if (result.outcome === "not-payable") throw new ValidateException("订单状态不允许支付");
     if (result.outcome === "paid") {
@@ -539,19 +553,15 @@ export class StoreOrderPayService {
       assertMarketingOfflinePaymentAllowed(order.type, from);
     }
 
-    if (decimalToCents(order.payPrice) === 0) {
-      await this.yuePay(uid, orderId);
-      return { order_id: orderId, paid: true, pay_type: PayType.YUE };
-    }
-
-    if (normalizedPayType !== PayType.WEIXIN) {
+    const payCents = decimalToCents(order.payPrice);
+    if (payCents > 0 && normalizedPayType !== PayType.WEIXIN) {
       const readiness = await getPaymentReadiness(this.container, this.env);
       const method = readiness[normalizedPayType as keyof typeof readiness];
       if (!method?.enabled) throw new ValidateException(method?.reason || "支付方式不可用");
     }
 
-    if (normalizedPayType === PayType.YUE) {
-      await this.yuePay(uid, orderId);
+    if (payCents === 0 || normalizedPayType === PayType.YUE) {
+      await this.yuePay(uid, orderId, { orderRowId: order.id, payCents, payIntegral: order.payIntegral });
       return { order_id: orderId, paid: true, pay_type: PayType.YUE };
     }
     if (normalizedPayType === PayType.WEIXIN) {

@@ -61,7 +61,10 @@ const callbackConfigRaw = readFileSync(resolve(import.meta.dirname, '../fixtures
 if (sha(callbackConfigRaw) !== '45bda854489307bbdf90007c4d49ecd4f8fbe98701cf159e6868818f50b74e6b') throw Error('Callback config historical input proof differs');
 const callbackConfig: Row = JSON.parse(decode(callbackConfigRaw));
 const adminAuthorInputs = [...adminInputs.sources, callbackConfig];
-const membershipInputs = [subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
+const balanceRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/order-balance-settlement-predecessor-20261203.json'));
+if (sha(balanceRaw) !== '992242ae494013faceaebb35ace240c7b81dd5c93fd2a6b0491d88359992deaa') throw Error('Order balance settlement historical input proof differs');
+const balance: Row = JSON.parse(decode(balanceRaw));
+const membershipInputs = [balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
   return bytes.length === image.bytes && sha(bytes) === image.sha256
