@@ -31,7 +31,7 @@ const cashier: Pick<Proof, 'sources'> = JSON.parse(new TextDecoder('utf-8', { fa
 
 const recoveryRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/assisted-payment-recovery-predecessor-20261203.json'));
 if (sha256(recoveryRaw) !== '70b2ce17d47f290d7180579b1443604e527f00894b0ab33314aafc99a96725a0') throw Error('Assisted payment recovery source evidence differs');
-const recovery: Proof = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(recoveryRaw));
+const recovery: Proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(recoveryRaw));
 if (recovery.predecessorCommit !== 'c6623b49194d293a0ae7d27e6b7439dbfb944c38') throw Error('Assisted payment recovery predecessor differs');
 
 function matches(source: string, image: Image): boolean {
