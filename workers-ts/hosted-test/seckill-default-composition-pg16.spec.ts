@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Env } from '../src/env';
+import { Hono } from 'hono';
+import type { AppVariables, Env } from '../src/env';
+import { seckillList } from '../src/controllers/api/v1/UserActivityController';
 import type { Container, DbClient } from '../src/lib/di';
 import { composeSeckillDefaultDetail, type SeckillDefaultDetailSources } from '../src/services/activity/SeckillDefaultDetailComposition';
 import { consumeSeckillVisitEvent, type SeckillVisitMessage } from '../src/services/activity/SeckillVisitEventService';
@@ -188,6 +190,69 @@ describe.sequential('complete seckill candidate composition on PostgreSQL 16', (
     await expect(composeSeckillDefaultDetail(container, f.env, f.input, invalidSources)).rejects.toThrow('Fixture source is unavailable.');
     expect(await db`SELECT event_id FROM public.seckill_visit_event_v1 WHERE uid=${f.uid} AND activity_id=${f.activityId}`).toEqual([]);
     expect(f.messages).toEqual([]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('registered legacy seckill catalogue metadata on PostgreSQL 16', () => {
+  it('projects original label/brand scope and decimal display values on stable pages', async () => {
+    const now = seconds();
+    const day = Math.floor((now + 28800) / 86400) * 86400 - 28800;
+    const key = randomUUID();
+    const [slot] = await db`INSERT INTO public.store_seckill_time (title,start_time,end_time,status)
+      VALUES (${key},'00:00','24:00',1) RETURNING id`;
+    const [parent] = await db`INSERT INTO public.store_activity (name,image,type,status,is_del,start_day,end_day,time_id)
+      VALUES (${key},'/static/catalogue-frame.png',1,1,0,${day},${day},${String(slot.id)}) RETURNING id`;
+    const [brand] = await db`INSERT INTO public.store_brand (brand_name,is_show,is_del)
+      VALUES ('可见品牌',1,0) RETURNING id`;
+    const [hiddenBrand] = await db`INSERT INTO public.store_brand (brand_name,is_show,is_del)
+      VALUES ('不可见品牌',0,0) RETURNING id`;
+    const [supplier] = await db`INSERT INTO public.system_supplier (supplier_name,is_show,is_del)
+      VALUES (${key},1,0) RETURNING id`;
+    const [other] = await db`INSERT INTO public.system_supplier (supplier_name,is_show,is_del)
+      VALUES (${key+'other'},1,0) RETURNING id`;
+    const labels = await db`INSERT INTO public.store_product_label (label_name,icon,sort,type,relation_id,status,is_show)
+      VALUES ('平台一','/static/tag-one.png',8,0,0,1,1),('平台二','/static/tag-two.png',8,0,0,1,1),
+        ('隐藏标签','/static/not.png',99,0,0,1,0),('停用标签','/static/not.png',99,0,0,0,1),
+        ('本供应商','/static/own.png',10,2,${supplier.id},1,1),('其他供应商','/static/private.png',100,2,${other.id},1,1)
+      RETURNING id,label_name`;
+    const labelId = (name: string) => labels.find(row => row.label_name === name)!.id;
+    const stored = [labelId('本供应商'),labelId('平台二'),labelId('其他供应商'),labelId('平台一'),
+      labelId('隐藏标签'),labelId('平台一'),labelId('停用标签')].map(String);
+    const [base] = await db`INSERT INTO public.store_product (store_name,type,relation_id,brand_id,is_del)
+      VALUES ('平台商品',0,0,${brand.id},0) RETURNING id`;
+    const [supplierBase] = await db`INSERT INTO public.store_product (store_name,type,relation_id,brand_id,is_del)
+      VALUES ('供应商商品',2,${supplier.id},${hiddenBrand.id},0) RETURNING id`;
+    const [first] = await db`INSERT INTO public.store_seckill
+      (product_id,activity_id,time_id,type,relation_id,store_name,price,ot_price,quota,quota_show,sort,status,is_show,is_del,store_label_id,image)
+      VALUES (${base.id},${parent.id},${String(slot.id)},0,0,'平台秒杀',8.89,9.00,399,400,10,1,1,0,${stored.join(',')},'/static/catalogue-item.png')
+      RETURNING id`;
+    const [second] = await db`INSERT INTO public.store_seckill
+      (product_id,activity_id,time_id,type,relation_id,store_name,price,ot_price,quota,quota_show,sort,status,is_show,is_del,store_label_id)
+      VALUES (${supplierBase.id},${parent.id},${String(slot.id)},2,${supplier.id},'供应商秒杀',0,0,0,400,5,1,1,0,${stored.join(',')})
+      RETURNING id`;
+    const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+    app.use('*', async (c, next) => { c.set('container',container); await next(); });
+    app.get('/api/seckill/list/:time',seckillList);
+    async function page(number: number) {
+      const response = await app.request('/api/seckill/list/'+slot.id+'?page='+number+'&limit=1',{},{} as Env);
+      expect(response.status).toBe(200);
+      const body = await response.json<{ data: Array<Record<string,unknown>> }>();
+      return body.data;
+    }
+    expect(await page(1)).toMatchObject([{ id:first.id,product_id:base.id,activity_id:parent.id,
+      brand_name:'可见品牌',store_label_id:stored,store_label:[
+        { id:labelId('平台一'),label_name:'平台一',icon:'/static/tag-one.png' },
+        { id:labelId('平台二'),label_name:'平台二',icon:'/static/tag-two.png' },
+      ],image:'/static/catalogue-item.png',activity_image:'/static/catalogue-frame.png',
+      price:8.89,ot_price:9,percent:0.2,stock:399,discount_num:9.8 }]);
+    expect(await page(2)).toMatchObject([{ id:second.id,product_id:supplierBase.id,brand_name:'',
+      store_label_id:stored,store_label:[{ id:labelId('本供应商'),label_name:'本供应商' },
+        { id:labelId('平台一'),label_name:'平台一' },{ id:labelId('平台二'),label_name:'平台二' }],
+      price:0,ot_price:0,stock:0,percent:100,discount_num:10 }]);
+    expect(await page(3)).toEqual([]);
+    await db`UPDATE public.system_supplier SET is_show=0 WHERE id=${supplier.id}`;
+    expect((await page(2))[0].store_label).toMatchObject([{ label_name:'平台一' },{ label_name:'平台二' }]);
     expect(fetch).not.toHaveBeenCalled();
   });
 });

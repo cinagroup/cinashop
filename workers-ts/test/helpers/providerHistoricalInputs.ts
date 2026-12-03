@@ -89,6 +89,12 @@ const tableAccess: Row = JSON.parse(decode(tableAccessRaw));
 const integralQueryRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/integral-batch-query-predecessor-20261203.json'));
 if (sha(integralQueryRaw) !== 'cf7afde05b7f17da2a8f68e880d75179393d614e5447417b53191a09880a1792') throw Error('Integral batch query historical input differs');
 const integralQuery: Row = JSON.parse(decode(integralQueryRaw));
+const businessRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/business-compatibility-predecessors-20261203.json'));
+if (sha(businessRaw) !== '2f374f49c084c9b44339377ab1961e50d9e72fb41f587f45f866f23c5cad9808') throw Error('Business compatibility historical inputs differ');
+const business: { schema: string; predecessorCommit: string; membership: Row[]; merge: Row[] } = JSON.parse(decode(businessRaw));
+if (business.schema !== 'business-compatibility-predecessors/v1' || business.predecessorCommit !== 'c6623b49194d293a0ae7d27e6b7439dbfb944c38') {
+  throw Error('Business compatibility historical source origin differs');
+}
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -135,6 +141,8 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  const businessRow = business.membership.find(row => row.file === file);
+  if (businessRow) source = reverse(businessRow, source);
   if (file === buyerMethod.settlement.file) source = reverse(buyerMethod.settlement, source);
   if (file === firstFollow.navigation.file) source = reverse(firstFollow.navigation, source);
   if (file === subscriptionLottery.auth.file) source = reverse(subscriptionLottery.auth, source);
@@ -146,6 +154,8 @@ export function projectMembershipInput(file: string, source: string): string {
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  const businessRow = business.merge.find(row => row.file === file);
+  if (businessRow) source = reverse(businessRow, source);
   const lotteryReadRow = lotteryRead.sources.find(row => row.file === file);
   if (lotteryReadRow) source = reverse(lotteryReadRow, source);
   if (file === buyerMethod.controller.file) source = reverse(buyerMethod.controller, source);

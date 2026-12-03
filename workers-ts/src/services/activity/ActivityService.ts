@@ -59,6 +59,7 @@ import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
 import { readSeckillDefaultProduct, readSeckillDefaultLabelRows, seckillCatalogReferences, seckillDisplayLabel } from './SeckillDefaultProduct';
 import { readSeckillDefaultProductAttr } from './SeckillDefaultAttributes';
 import { seckillDetailStock } from './SeckillDetailStock';
+import { readSeckillListMetadata, seckillListDiscount } from './SeckillListMetadata';
 
 function normalizeListPage(pageValue: unknown, limitValue: unknown): { page: number; limit: number } {
   const parsedPage = Number(pageValue);
@@ -71,10 +72,6 @@ function normalizeListPage(pageValue: unknown, limitValue: unknown): { page: num
   };
 }
 
-function progress(quota: number, quotaShow: number): number {
-  if (quota <= 0 || quotaShow <= 0) return 100;
-  return Math.min(100, Math.max(0, Math.round(((quotaShow - quota) / quotaShow) * 1_000) / 10));
-}
 /** Explicit activity display projection; accounting/codes/forms are never
  * returned by a detail endpoint simply because its DAO supports whole rows. */
 function safeActivityRow(item:Record<string,unknown>){
@@ -302,17 +299,34 @@ export class ActivityService {
   /** 按时间段取秒杀商品 */
   async seckillList(timeId: string, pageValue?: unknown, limitValue?: unknown) {
     const { page, limit } = normalizeListPage(pageValue, limitValue);
-    const rows = await this.container.storeSeckillDao.getByTimeId(timeId, page, limit);
-    const activityIds = [...new Set(rows.map(item => item.activityId).filter(id => id > 0))];
-    const activities = activityIds.length ? await this.container.db.select({ id: storeActivity.id, image: storeActivity.image })
-      .from(storeActivity).where(and(inArray(storeActivity.id, activityIds), eq(storeActivity.type, 1),
-        eq(storeActivity.status, 1), eq(storeActivity.isDel, 0))) : [];
-    const activityPictures = await renderSeckillTimePictures(this.env?.APP_KEY,
-      await publicSeckillTimePictures(this.container.db, activities.map(item => item.image)));
-    const activityImages = new Map(activities.map((item, index) => [item.id, activityPictures[index] ?? '']));
-    const images = await renderProductPictures(this.env?.APP_KEY,
-      await publicProductPictures(this.container.db, rows.map(item => ({ image: item.image, type: item.type, relationId: item.relationId }))));
-    return rows.map((item, index) => ({
+    const snapshot = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const rows = await createContainerFromDb(tx).storeSeckillDao.getByTimeId(timeId, page, limit);
+      const activityIds = [...new Set(rows.map(item => item.activityId).filter(id => id > 0))];
+      const activities = activityIds.length ? await tx.select({ id: storeActivity.id, image: storeActivity.image })
+        .from(storeActivity).where(and(inArray(storeActivity.id, activityIds), eq(storeActivity.type, 1),
+          eq(storeActivity.status, 1), eq(storeActivity.isDel, 0))) : [];
+      const [metadata, activityPictures, images] = await Promise.all([
+        readSeckillListMetadata(tx, rows),
+        publicSeckillTimePictures(tx, activities.map(item => item.image)),
+        publicProductPictures(tx, rows.map(item => ({ image: item.image, type: item.type, relationId: item.relationId }))),
+      ]);
+      return { rows, metadata, activities, activityPictures, images };
+    });
+    const activityPictures = await renderSeckillTimePictures(this.env?.APP_KEY, snapshot.activityPictures);
+    const activityImages = new Map(snapshot.activities.map((item, index) => [item.id, activityPictures[index] ?? '']));
+    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.images);
+    // Sign the already-admitted labels after the read snapshot has finished.
+    // Keep each asset batch within the existing 10,000-reference limit.
+    const labelIcons = [...new Set(snapshot.metadata.flatMap(row => row.store_label.map(label => label.icon)))];
+    const renderedIcons = new Map<string, string>();
+    for (let offset = 0; offset < labelIcons.length; offset += 10_000) {
+      const batch = labelIcons.slice(offset, offset + 10_000);
+      const rendered = await renderProductPictures(this.env?.APP_KEY, batch);
+      batch.forEach((icon, index) => renderedIcons.set(icon, rendered[index]));
+    }
+    return snapshot.rows.map((item, index) => ({
       id: item.id,
       product_id: item.productId,
       activity_id: item.activityId,
@@ -323,14 +337,10 @@ export class ActivityService {
       quota: item.quota,
       quota_show: item.quotaShow,
       freight: item.freight,
-      stock: Math.max(0, item.quota),
-      store_label_id: item.storeLabelId ?? "",
-      store_label: [],
-      brand_name: "",
-      percent: progress(item.quota, item.quotaShow),
-      discount_num: Number(item.otPrice) > 0
-        ? Math.round((Number(item.price) / Number(item.otPrice)) * 100) / 10
-        : 10,
+      ...seckillDetailStock(item.quota, item.quotaShow),
+      ...snapshot.metadata[index],
+      store_label: snapshot.metadata[index].store_label.map(label => ({ ...label, icon: renderedIcons.get(label.icon) ?? '' })),
+      discount_num: seckillListDiscount(item.price, item.otPrice),
       activity_image: activityImages.get(item.activityId) ?? '',
     }));
   }

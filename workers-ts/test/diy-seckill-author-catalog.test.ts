@@ -88,7 +88,7 @@ describe('seckill author real read-only catalogue and public controller', () => 
 
   it('maps child, base and parent identities while retaining activity prices, quota stock and exact public DTO', async () => {
     expect(await read()).toEqual([{ id: 901, product_id: 201, activity_id: 301, title: '真实秒杀目录', image: '/static/seckill-product.png',
-      price: 6.25, ot_price: 99.9, quota: 7, quota_show: 10, freight: 2, stock: 7, store_label_id: '', store_label: [], brand_name: '',
+      price: 6.25, ot_price: 99.9, quota: 7, quota_show: 10, freight: 2, stock: 7, store_label_id: [], store_label: [], brand_name: '',
       percent: 30, discount_num: 0.6, activity_image: '/images/seckill-parent.png' }]);
     const [raw] = await daoRows(); expect(raw).toMatchObject({ id: 901, productId: 201, activityId: 301, otPrice: '99.90', systemFormId: 77 });
     expect(raw).not.toHaveProperty('storeProduct'); expect(raw).not.toHaveProperty('storeSeckill'); expect(raw).not.toHaveProperty('activityImage');

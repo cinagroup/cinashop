@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { ActivityService } from "../src/services/activity/ActivityService";
 import { PgDialect } from 'drizzle-orm/pg-core';
-import { storeActivity } from '../src/models/schema';
+import { storeActivity, storeProduct } from '../src/models/schema';
+import { StoreSeckillDao } from '../src/dao/activity/ActivityDaos';
 
 describe("legacy activity-list compatibility", () => {
   it("returns the PHP seckill-index envelope using the Shanghai clock", async () => {
@@ -98,9 +99,14 @@ describe("legacy activity-list compatibility", () => {
     const where = vi.fn().mockReturnValue({ groupBy });
     const from = vi.fn((table: unknown) => table === storeActivity
       ? { where: vi.fn().mockResolvedValue([{ id: 201, image: '' }]) }
-      : { where });
+      : table === storeProduct
+        ? { where: vi.fn().mockResolvedValue([{ id: 101, type: 0, relationId: 0, brandId: 0 }]) }
+        : { where });
+    const tx = { select: vi.fn().mockReturnValue({ from }), execute: vi.fn().mockResolvedValue([]) };
+    const transaction = vi.fn(async (callback: (db: typeof tx) => Promise<unknown>) => callback(tx));
+    const dao = vi.spyOn(StoreSeckillDao.prototype, 'getByTimeId').mockImplementation(getByTimeId);
     const service = new ActivityService({
-      db: { select: vi.fn().mockReturnValue({ from }) },
+      db: { select: tx.select, transaction },
       storeSeckillDao: { getByTimeId },
       storeCombinationDao: { list: combinationList },
       storeBargainDao: { list: bargainList },
@@ -138,6 +144,9 @@ describe("legacy activity-list compatibility", () => {
     })]);
     await service.combinationList(999_999, 50);
     expect(getByTimeId).toHaveBeenCalledWith("3", 1, 50);
+    expect(transaction).toHaveBeenCalledOnce();
+    expect(tx.execute).toHaveBeenCalled();
+    dao.mockRestore();
     expect(combinationList).toHaveBeenNthCalledWith(1, 1, 6);
     expect(combinationList).toHaveBeenNthCalledWith(2, 201, 50);
     expect(bargainList).toHaveBeenCalledWith(1, 6);

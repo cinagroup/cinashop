@@ -1,0 +1,418 @@
+{
+  "schema": "business-compatibility-predecessors/v1",
+  "predecessorCommit": "c6623b49194d293a0ae7d27e6b7439dbfb944c38",
+  "membership": [
+    {
+      "file": "workers-ts/src/services/order/StoreOrderPayService.ts",
+      "current": {
+        "bytes": 33392,
+        "sha256": "84c34e59c5047e222389c312551f42888e8cb5b7671010b6460881c32acf41cc",
+        "gitBlobSha1": "35066be41ce310f0417c450128f46cb68c75eef6"
+      },
+      "predecessor": {
+        "bytes": 33048,
+        "sha256": "2fd0b1b62ff313b0019496aef36573b800b944704b0a6f430a3bb0e2640a346d",
+        "gitBlobSha1": "83ea211ae1fac0ce5272381257a34cb614075ecb"
+      },
+      "inverseEdits": [
+        {
+          "start": 15201,
+          "removeBytes": 65,
+          "restoreUtf8": "      await tx.insert(storeOrderStatus).values({\n"
+        },
+        {
+          "start": 15414,
+          "removeBytes": 127,
+          "restoreUtf8": "      });\n"
+        },
+        {
+          "start": 18795,
+          "removeBytes": 35,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 18864,
+          "removeBytes": 48,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19112,
+          "removeBytes": 61,
+          "restoreUtf8": "      await tx.insert(userBillTable).values({\n"
+        },
+        {
+          "start": 19502,
+          "removeBytes": 123,
+          "restoreUtf8": "      });\n"
+        }
+      ]
+    }
+  ],
+  "merge": [
+    {
+      "file": "workers-ts/src/controllers/api/v1/LotteryController.ts",
+      "current": {
+        "bytes": 2331,
+        "sha256": "daab5723971960f82b694ae731980ecc28febd8269d0b09f9ce6a41760d1ddf9",
+        "gitBlobSha1": "e4701f0e87ca1b5743ad7c67876f173d78cd0c73"
+      },
+      "predecessor": {
+        "bytes": 2185,
+        "sha256": "668a787a0362c81683c13fdbdf1f93a2c605f9a2778870b88026156dfacb070e",
+        "gitBlobSha1": "29186b7689fc02c72dafae78caedc3ba847233dc"
+      },
+      "inverseEdits": [
+        {
+          "start": 1775,
+          "removeBytes": 241,
+          "restoreUtf8": "  return jsonOk(c, await service(c).draw(c.get(\"uid\"), await boundedBody(c)), \"抽奖成功\");\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/activity/LotteryService.ts",
+      "current": {
+        "bytes": 39358,
+        "sha256": "523eb309345020edcc695e257dad398bdf3d27f9e56ed520aaf4de59962b8797",
+        "gitBlobSha1": "cbdbd0d093dbf3fc1651fe5bbae8fb53a87b7643"
+      },
+      "predecessor": {
+        "bytes": 38676,
+        "sha256": "b4b1dbf3ac304731d25a4f99e5b996cc248d10ff3bd0212c148d3ea38bcaef62",
+        "gitBlobSha1": "5d470ab217f05b241ca20b89182922004d009053"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 64,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 383,
+          "removeBytes": 10,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 973,
+          "removeBytes": 98,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29097,
+          "removeBytes": 277,
+          "restoreUtf8": "  async draw(uid: number, input: { id?: unknown; type?: unknown }) {\n    const lotteryId = positiveInteger(input.id, \"活动\");\n    const requestedType = input.type === undefined ? 0 : Number(input.type);\n"
+        },
+        {
+          "start": 29543,
+          "removeBytes": 123,
+          "restoreUtf8": "        .where(and(eq(userTable.uid, uid), eq(userTable.status, 1), eq(userTable.isDel, 0)))\n"
+        },
+        {
+          "start": 29808,
+          "removeBytes": 230,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30552,
+          "removeBytes": 297,
+          "restoreUtf8": "      if (requestedType && requestedType !== lottery.type) throw new ValidateException(\"抽奖活动类型不匹配\");\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/activity-list-compatibility.test.ts",
+      "current": {
+        "bytes": 5996,
+        "sha256": "801689e43416369acbcd21e9ad8f5897a96068e8067d9d8a28db964241bef6c2",
+        "gitBlobSha1": "14af9ba6c72b755edc55df04f9a6c6382c9d863e"
+      },
+      "predecessor": {
+        "bytes": 5376,
+        "sha256": "3229868cc5e1bf84ec4213566f8ca840314069f7b57236219709b0b922ae9046",
+        "gitBlobSha1": "34a766e2428dd62a1b5050bff34b7efd89084606"
+      },
+      "inverseEdits": [
+        {
+          "start": 176,
+          "removeBytes": 136,
+          "restoreUtf8": "import { storeActivity } from '../src/models/schema';\n"
+        },
+        {
+          "start": 3443,
+          "removeBytes": 455,
+          "restoreUtf8": "      : { where });\n"
+        },
+        {
+          "start": 3940,
+          "removeBytes": 46,
+          "restoreUtf8": "      db: { select: vi.fn().mockReturnValue({ from }) },\n"
+        },
+        {
+          "start": 5161,
+          "removeBytes": 114,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-assisted-order-migration.test.ts",
+      "current": {
+        "bytes": 6729,
+        "sha256": "d2aa7436f6879004a497e2db5ad197d1b5a72dc42d9d154148053f85fccdb478",
+        "gitBlobSha1": "022a8a121f23065994bb3796c9bb9090d946aee0"
+      },
+      "predecessor": {
+        "bytes": 6691,
+        "sha256": "f0e7453c8f934a80a7df8fae05bd09fe2e1f75efeedc4c61ce4d8a6cae6ac307",
+        "gitBlobSha1": "ea129e98f0d9416c16a8056624bd1b2cb189a486"
+      },
+      "inverseEdits": [
+        {
+          "start": 4557,
+          "removeBytes": 150,
+          "restoreUtf8": "    expect(service).toContain(\"authorizeBeforePayment: this.authorizePayment(adminId, uid, expectedPayCents)\");\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/diy-seckill-author-catalog.test.ts",
+      "current": {
+        "bytes": 18747,
+        "sha256": "1b206567548c62ecfed5ae67c9bf2a91a05666aa71de39de72b3f3b613e3567a",
+        "gitBlobSha1": "58c80c5c70e8846fa09a5a1e5670646bf67dcc42"
+      },
+      "predecessor": {
+        "bytes": 18747,
+        "sha256": "8d5f3ee275645cd1e29a62677c06457f2a2cd92c32197ef18fae79d60397001c",
+        "gitBlobSha1": "cf4f2841fdc6431fd8bda15f8b2e2ba77b488997"
+      },
+      "inverseEdits": [
+        {
+          "start": 7315,
+          "removeBytes": 136,
+          "restoreUtf8": "      price: 6.25, ot_price: 99.9, quota: 7, quota_show: 10, freight: 2, stock: 7, store_label_id: '', store_label: [], brand_name: '',\n"
+        }
+      ]
+    },
+    {
+      "file": "view/common/seckillPurchase.ts",
+      "current": {
+        "bytes": 8070,
+        "sha256": "34e02c07161149a4f7bfb8a4251ca6e077fe400984f8d958e4ccb19d9b617b03",
+        "gitBlobSha1": "3b3efc6b8a8e643ff1dd35f6e7ad0e67f6b30c73"
+      },
+      "predecessor": {
+        "bytes": 6509,
+        "sha256": "8672ddc053de499edf198bcce4e81d8eb710d93c1661ecd5d88c88589338c921",
+        "gitBlobSha1": "bfe320d437390c23a7800be2e92c4301d8599da2"
+      },
+      "inverseEdits": [
+        {
+          "start": 298,
+          "removeBytes": 333,
+          "restoreUtf8": "export interface SeckillItem { id: number; product_id: number; title: string; image: string; price: number; ot_price: number }\n"
+        },
+        {
+          "start": 1773,
+          "removeBytes": 270,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4176,
+          "removeBytes": 130,
+          "restoreUtf8": "    return { id, product_id: int(row.product_id, 1), title: string(row.title), image: seckillImage(row.image),\n"
+        },
+        {
+          "start": 4370,
+          "removeBytes": 1066,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/pages/activity/Seckill.vue",
+      "current": {
+        "bytes": 6841,
+        "sha256": "220fa79cd0529301a025393afe991ef7827267c8136cc0ee4cc6224f6f085566",
+        "gitBlobSha1": "2e1d92c0334d742c8694965b0497572933f1197b"
+      },
+      "predecessor": {
+        "bytes": 5615,
+        "sha256": "6e070c26d7fc9ad46b4ca6f4708b38f3c54680d8e44b4b231200d8768c901587",
+        "gitBlobSha1": "c981eb2011e93b42c28e2d6111e8423de4431d59"
+      },
+      "inverseEdits": [
+        {
+          "start": 1410,
+          "removeBytes": 159,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1617,
+          "removeBytes": 498,
+          "restoreUtf8": "          <div class=\"goods-name\">{{ item.title }}</div>\n"
+        },
+        {
+          "start": 5432,
+          "removeBytes": 22,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5586,
+          "removeBytes": 604,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/activity/index.vue",
+      "current": {
+        "bytes": 17079,
+        "sha256": "482b4b89c728a0b01d7434cc2d76ec3f0e15f9023caef121ddfe2e15089b1a71",
+        "gitBlobSha1": "07d4b6110621946b3bafd8258840c699134a8b1e"
+      },
+      "predecessor": {
+        "bytes": 15344,
+        "sha256": "6c8e33a54b4766a919a12c8b78c247da5800ce36cbc684aa159b6866f8b7196d",
+        "gitBlobSha1": "a114b4c31d7ec5ab60df79f2e9e15ff04d7db0cb"
+      },
+      "inverseEdits": [
+        {
+          "start": 1635,
+          "removeBytes": 258,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1929,
+          "removeBytes": 492,
+          "restoreUtf8": "            <view class=\"goods-name\">{{ g.title }}</view>\n"
+        },
+        {
+          "start": 2600,
+          "removeBytes": 210,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14463,
+          "removeBytes": 817,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 15305,
+          "removeBytes": 16,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/activity/lottery.vue",
+      "current": {
+        "bytes": 14533,
+        "sha256": "e536b6de9cf316a6d671010dd0f621442446c8552c3c54b8112c5de771f92885",
+        "gitBlobSha1": "956b0f31970478eb299bd009b7c7f6fafd5de962"
+      },
+      "predecessor": {
+        "bytes": 12753,
+        "sha256": "bb3bf528a5c9692b7b2bc72bcd6cd76a38d7e63813b0ebfb51bdde656add840d",
+        "gitBlobSha1": "11c8f9005ebe96216ed52cd3297c89cbb4039ed0"
+      },
+      "inverseEdits": [
+        {
+          "start": 2463,
+          "removeBytes": 456,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4303,
+          "removeBytes": 207,
+          "restoreUtf8": "import { computed, reactive, ref } from \"vue\";\nimport { onLoad, onShow, onPullDownRefresh } from \"@dcloudio/uni-app\";\n"
+        },
+        {
+          "start": 4967,
+          "removeBytes": 69,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5882,
+          "removeBytes": 186,
+          "restoreUtf8": "async function load() {\n  loading.value = true;\n  try { const data = await apiLotteryInfo(factor.value); info.value = Array.isArray(data) ? null : data; }\n  catch (error) { info.value = null; uni.showToast({ title: (error as Error).message || \"活动加载失败\", icon: \"none\" }); }\n  finally { loading.value = false; uni.stopPullDownRefresh(); }\n"
+        },
+        {
+          "start": 6070,
+          "removeBytes": 632,
+          "restoreUtf8": "function switchFactor(value: number) { if (drawing.value) return; factor.value = value; activePrizeId.value = 0; void load(); }\n"
+        },
+        {
+          "start": 6928,
+          "removeBytes": 303,
+          "restoreUtf8": "  if (!info.value || drawing.value) return;\n  if (info.value.lottery_num < 1) return uni.showToast({ title: \"暂无抽奖次数\", icon: \"none\" });\n  drawing.value = true; animate();\n"
+        },
+        {
+          "start": 7239,
+          "removeBytes": 315,
+          "restoreUtf8": "    const drawn = await apiLotteryDraw(info.value.id, info.value.type);\n"
+        },
+        {
+          "start": 7616,
+          "removeBytes": 512,
+          "restoreUtf8": "    if (animationTimer) clearInterval(animationTimer);\n    activePrizeId.value = drawn.id; result.value = drawn; claimVisible.value = false;\n    info.value.lottery_num = Math.max(0, info.value.lottery_num - 1);\n  } catch (error) { if (animationTimer) clearInterval(animationTimer); uni.showToast({ title: (error as Error).message || \"抽奖失败\", icon: \"none\" }); }\n  finally { drawing.value = false; }\n"
+        },
+        {
+          "start": 9399,
+          "removeBytes": 310,
+          "restoreUtf8": "onPullDownRefresh(load);\n"
+        },
+        {
+          "start": 13774,
+          "removeBytes": 68,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/api/lottery.ts",
+      "current": {
+        "bytes": 1894,
+        "sha256": "8e4925fa9382479f6b7f5e4964f85eb8d8f775d4f2fa2b35f13f0ba7164f4fb4",
+        "gitBlobSha1": "6b8432670ca74110851234cc90157f22db99abef"
+      },
+      "predecessor": {
+        "bytes": 1640,
+        "sha256": "8f665d33b572e0373b33ef72653871786b2c3746f2bcab8caf59a213a4700117",
+        "gitBlobSha1": "8da99e03df61df1bf76deeb1e8afe46b079cbeae"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 69,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1167,
+          "removeBytes": 368,
+          "restoreUtf8": "export function apiLotteryDraw(id: number, type: number): Promise<LotteryPrize & { lottery_record_id: number; is_receive: number }> {\n  return http.post(`/v2/lottery`, { id, type });\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/seckill-runtime.test.cjs",
+      "current": {
+        "bytes": 26998,
+        "sha256": "12b86e5aa00e89028382374efef9e88103278bd160f8ecda3a5824e6f6ba1cd4",
+        "gitBlobSha1": "eb8619ff62d80821318fa0dd465ca62c6bc34feb"
+      },
+      "predecessor": {
+        "bytes": 26186,
+        "sha256": "9104c165e3c6b0c7f197a1e6a7d1ab2f7f18129daa7bb79bcd2b68d8ba9be354",
+        "gitBlobSha1": "e72ecc18f9d7af09425e0543161d20a33371355d"
+      },
+      "inverseEdits": [
+        {
+          "start": 21587,
+          "removeBytes": 812,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}

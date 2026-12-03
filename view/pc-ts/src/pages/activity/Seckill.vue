@@ -34,9 +34,15 @@
       >
         <div class="goods-image">
           <ProductImage :src="item.image" :alt="item.title" loading="lazy" />
+          <ProductImage v-if="item.activity_image" :src="item.activity_image" alt="" class="activity-frame" fit="contain" aria-hidden="true" loading="lazy" />
         </div>
         <div class="goods-info">
-          <div class="goods-name">{{ item.title }}</div>
+          <div class="goods-name"><span v-if="item.brand_name" class="seckill-brand">{{ item.brand_name }}</span>{{ item.title }}</div>
+          <div v-if="item.store_label?.length" class="seckill-labels">
+            <span v-for="label in item.store_label" :key="label.id" class="seckill-label">
+              <ProductImage v-if="label.icon" :src="label.icon" alt="" class="label-icon" fit="contain" aria-hidden="true" loading="lazy" />{{ label.label_name }}
+            </span>
+          </div>
           <div class="goods-bottom">
             <span class="price">¥{{ item.price.toFixed(2) }}</span>
             <span class="ot-price">¥{{ item.ot_price.toFixed(2) }}</span>
@@ -154,6 +160,7 @@ onUnmounted(() => { revision++; });
 }
 
 .goods-image {
+  position: relative;
   aspect-ratio: 1;
   background: #f8f8f8;
 }
@@ -164,6 +171,12 @@ onUnmounted(() => { revision++; });
   object-fit: cover;
 }
 
+.goods-image > .activity-frame { position: absolute; inset: 0; pointer-events: none; background: transparent; }
+.activity-frame :deep(.image-unavailable), .label-icon :deep(.image-unavailable) { display: none; }
+.seckill-brand { margin-right: 6px; color: #e64340; font-weight: 600; }
+.seckill-labels { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.seckill-label { display: flex; align-items: center; gap: 4px; padding: 1px 4px; font-size: 11px; color: #666; border: 1px solid #e7e7e7; border-radius: 3px; }
+.seckill-label .label-icon { width: 12px; height: 12px; background: transparent; }
 .goods-info {
   padding: 12px;
 }

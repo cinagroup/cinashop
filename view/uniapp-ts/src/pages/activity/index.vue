@@ -37,12 +37,23 @@
       <view v-if="seckillError" class="error">{{ seckillError }}<button v-if="selectedTime" size="mini" :disabled="seckillLoading" @tap="loadSeckill(selectedTime, seckillPage)">重试列表</button></view>
       <view v-if="seckillList.length" class="goods-list">
         <view v-for="g in seckillList" :key="g.id" class="goods-item" @tap="goSeckill(g.id)">
+          <view v-if="g.image" class="seckill-cover">
+            <image :src="g.image" mode="aspectFill" class="seckill-image" />
+            <image v-if="g.activity_image" :src="g.activity_image" mode="aspectFit" class="seckill-frame" />
+          </view>
           <view class="goods-info">
-            <view class="goods-name">{{ g.title }}</view>
+            <view class="goods-name"><text v-if="g.brand_name" class="seckill-brand">{{ g.brand_name }}</text>{{ g.title }}</view>
+            <view v-if="g.store_label?.length" class="seckill-labels">
+              <view v-for="label in g.store_label" :key="label.id" class="seckill-label">
+                <image v-if="label.icon" :src="label.icon" mode="aspectFit" class="seckill-label-icon" />
+                <text>{{ label.label_name }}</text>
+              </view>
+            </view>
             <view class="goods-price">
               <text class="price">¥{{ g.price }}</text>
               <text class="ot-price">¥{{ g.ot_price }}</text>
             </view>
+            <text v-if="slots.find(slot => slot.id === selectedTime)?.status === 1 && typeof g.percent === 'number' && g.percent >= 0 && g.percent <= 100" class="seckill-progress">已抢{{ g.percent }}%</text>
           </view>
         </view>
       </view>
@@ -327,8 +338,18 @@ onHide(suspendSeckill); onUnload(suspendSeckill);
   border-bottom: 1rpx solid #f7f7f7;
 }
 
+/* The legacy list's admitted cover, frame and visible labels are display-only. */
+.seckill-cover { position: relative; flex: 0 0 160rpx; height: 160rpx; margin-right: 18rpx; overflow: hidden; border-radius: 12rpx; }
+.seckill-image, .seckill-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seckill-frame { pointer-events: none; }
+.seckill-brand { margin-right: 8rpx; color: var(--view-theme, #e93323); font-weight: 600; }
+.seckill-labels { display: flex; flex-wrap: wrap; gap: 6rpx; margin: 0 0 8rpx; }
+.seckill-label { display: flex; align-items: center; gap: 4rpx; padding: 2rpx 8rpx; border: 1rpx solid #e7e7e7; border-radius: 6rpx; font-size: 20rpx; color: #666; }
+.seckill-label-icon { width: 22rpx; height: 22rpx; }
+.seckill-progress { font-size: 22rpx; color: var(--view-theme, #e93323); }
 .goods-info {
   flex: 1;
+  min-width: 0;
 }
 
 .goods-name {
