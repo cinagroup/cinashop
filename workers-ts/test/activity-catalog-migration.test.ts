@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { assertMethodCall } from "./helpers/sourceMethodBinding";
 import { getTableColumns } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { MIGRATION_TABLES } from "../scripts/data-migration/manifest";
@@ -87,7 +88,8 @@ describe("activity catalog migration parity", () => {
     expect(order).toContain('activityRuleQuoteGuard(combinationConfirmationRules, storeCombination)');
     expect(order).toContain('finalActivityWindow');
     expect(readFileSync("src/services/activity/SeckillScheduleQuery.ts", "utf8")).toContain("storeSeckill.isShow");
-    expect(dao).toContain(".where(seckillCatalogSchedulePredicate(timeId, now))");
+    assertMethodCall(dao, "StoreSeckillDao", "getByTimeId",
+      ".where(and(eq(storeProduct.isDel, 0), seckillCatalogSchedulePredicate(timeId, now)))");
     expect(dao).toContain("storeIntegral.isDel");
     expect(order).toContain("storeBargain.isDel");
     expect(join).toContain("storeBargain.startTime");
