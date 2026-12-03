@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import type { AppVariables, Env } from "@/env";
-import { EnterpriseWechatCatalogService } from "@/services/work/EnterpriseWechatCatalogService";
+import { EnterpriseWechatCatalogService, readGroupTemplateHistoryTimeQuery } from "@/services/work/EnterpriseWechatCatalogService";
 import { EnterpriseWechatContactActionService } from "@/services/work/EnterpriseWechatContactActionService";
 import { readBoundedJsonObject } from "@/utils/request-body";
 import { ValidateException } from "@/utils/errors";
@@ -32,7 +32,9 @@ export async function channels(c: C) { return jsonOk(c, await service(c).channel
 export async function channelCategories(c: C) { return jsonOk(c, await service(c).channelCategories()); }
 export async function groupAuths(c: C) { return jsonOk(c, await service(c).groupAuths(c.req.query())); }
 export async function labels(c: C) { return jsonOk(c, await service(c).labels(c.req.query())); }
-export async function templates(c: C) { return jsonOk(c, await service(c).templates(c.req.query())); }
+export async function templates(c: C) {
+  return jsonOk(c, await service(c).templates(c.req.query(), readGroupTemplateHistoryTimeQuery(c.req.url)));
+}
 export async function moments(c: C) { return jsonOk(c, await service(c).moments(c.req.query())); }
 export async function welcomes(c: C) { return jsonOk(c, await service(c).welcomes(c.req.query())); }
 export async function contactActions(c: C) {

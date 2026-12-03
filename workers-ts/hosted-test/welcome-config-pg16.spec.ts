@@ -186,11 +186,44 @@ describe('Imported group-send template filters on PostgreSQL 16', () => {
   };
   await list({type:'0',client_type:'0',name:'summer'}, [702,701], 2);
   await list({type:'1',client_type:'1'}, [705], 1);
-  await list({client_type:'1',name:'summer'}, [705,703], 2);
-  await list({client_type:'0',name:'summer',limit:'2',page:'1'}, [704,702], 3);
-  await list({client_type:'0',name:'summer',limit:'2',page:'2'}, [701], 3);
-  await list({client_type:'0',name:'summer',limit:'2',page:'3'}, [], 3);
+  await list({type:'all',client_type:'1',name:'summer'}, [705,703], 2);
+  await list({type:'all',client_type:'0',name:'summer',limit:'2',page:'1'}, [704,702], 3);
+  await list({type:'all',client_type:'0',name:'summer',limit:'2',page:'2'}, [701], 3);
+  await list({type:'all',client_type:'0',name:'summer',limit:'2',page:'3'}, [], 3);
   await list({type:'0',name:'summer',client_type:''}, [703,702,701], 3);
   await expect(catalog.templates({client_type:'bad'})).rejects.toThrow('客户范围格式错误');
+ });
+});
+
+describe('Imported group-send legacy target and update-time filter on PostgreSQL 16', () => {
+ it('uses the Shanghai inclusive custom end, explicit all targets, strict upper bound and actual update time', async () => {
+  const db = container.db.$client;
+  const start = Date.parse('2026-12-01T12:34:00+08:00') / 1000;
+  const end = Date.parse('2026-12-03T00:00:00+08:00') / 1000;
+  await db`INSERT INTO public.work_group_template (id,type,name,client_type,create_time,update_time) VALUES
+   (801,0,'date fixture A',0,100,${start}),
+   (802,0,'date fixture B',0,900,${start+1}),
+   (803,1,'date fixture C',0,800,${end}),
+   (804,0,'date fixture D',0,700,${end+1}),
+   (805,0,'date fixture E',0,600,${start-1}),
+   (806,0,'date fixture F',0,${start+2},${end+100})`;
+  const catalog = new EnterpriseWechatCatalogService(container), name = 'date fixture';
+  const time = '2026/12/01 12:34-2026/12/02 00:00';
+  const list = async (query: Record<string,string>, ids: number[], count: number) => {
+   const result = await catalog.templates(query);
+   expect(result.list.map(row => row.id)).toEqual(ids);
+   expect(result.count).toBe(count);
+   return result;
+  };
+  const direct = await list({name,time}, [802,801], 2);
+  expect(direct.list.map(row => row.update_time)).toEqual([start+1,start]);
+  await list({name,time,type:''}, [802,801], 2);
+  await list({name,time,type:'1'}, [803], 1);
+  await list({name,time,type:'all'}, [802,803,801], 3);
+  await list({name,time,type:'all',page:'2',limit:'2'}, [801], 3);
+  await list({name,time:'-2026/12/02 00:00',type:'all'}, [802,805,801], 3);
+  const numeric = await catalog.templates({name,type:'all'}, [String(start),String(end-1)]);
+  expect(numeric.list.map(row => row.id)).toEqual([802,801]); expect(numeric.count).toBe(2);
+  await list({name,time:'',type:'all'}, [806,802,803,804,805,801], 6);
  });
 });

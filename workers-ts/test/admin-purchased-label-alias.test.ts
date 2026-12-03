@@ -80,6 +80,34 @@ describe('purchased-label Admin route mounts', () => {
     } finally { permissions.mockRestore(); read.mockRestore(); categoryDb.open.mockReset(); }
   });
 
+  it('admits group-template history only through the platform view grant and preserves HTTP date arrays', async () => {
+    const path = '/adminapi/work/group_template?type=all&time%5B%5D=10&time%5B%5D=20';
+    const headers = { 'Authori-zation': 'Bearer ' + (await createToken(5, 'admin', md5(password), env.APP_KEY)).token };
+    const read = vi.spyOn(EnterpriseWechatCatalogService.prototype, 'templates').mockResolvedValue({
+      list: [], count: 0, catalog_authority: 'postgresql_imported_history',
+      remote_write_authority: 'not_migrated_requires_idempotent_outbox', pii_display: 'masked',
+    });
+    const permissions = vi.spyOn(AdminPermissionService.prototype, 'resolveAdminPermissionKeys').mockResolvedValue(new Set());
+    const close = vi.fn(async () => {});
+    categoryDb.open.mockReturnValue({ container: {} as Container, close });
+    try {
+      expect(await (await fixture(1).request(path, {}, env)).json()).toMatchObject({ error: 'AuthException', message: '请登录' });
+      expect(await (await fixture(2).request(path, { headers }, env)).json()).toMatchObject({ error: 'AuthException', message: '账号不存在或已禁用' });
+      expect(await (await fixture(1).request(path, { headers }, env)).json()).toMatchObject({ error: 'AuthException', message: '暂时没有权限访问' });
+      expect(read).not.toHaveBeenCalled(); expect(categoryDb.open).not.toHaveBeenCalled();
+      permissions.mockResolvedValue(new Set(['enterprise_wechat.view']));
+      expect(await (await fixture(1).request(path, { headers }, env)).json()).toMatchObject({ status: 200, data: { list: [], count: 0 } });
+      expect(read).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({type:'all'}), ['10','20']);
+      expect(categoryDb.open).toHaveBeenCalledTimes(1); expect(close).toHaveBeenCalledTimes(1);
+
+      const malformed = '/adminapi/work/group_template?time=today&time%5B%5D=20';
+      expect(await (await fixture(1).request(malformed, { headers }, env)).json()).toMatchObject({
+        error: 'ValidateException', message: '群发更新时间格式错误',
+      });
+      expect(read).toHaveBeenCalledTimes(1); expect(close).toHaveBeenCalledTimes(2);
+    } finally { permissions.mockRestore(); read.mockRestore(); categoryDb.open.mockReset(); }
+  });
+
   it('checks both purchased-label calls and every live Admin AST byte before reporting historical coverage', () => {
     const report = buildAdminFrontendApiAuditReport();
     const validate = () => verifyWorkHistoryAdminReport(Buffer.from(JSON.stringify(report, null, 2) + '\n'));
@@ -97,7 +125,7 @@ describe('purchased-label Admin route mounts', () => {
     expect(validate).toThrow('complete current source differs');
   });
 
-  it.each(['view/admin-ts/src/api/enterpriseWechat.ts', 'view/admin-ts/src/pages/operations/EnterpriseWechat.vue', 'workers-ts/src/routes/adminapi.ts'])(
+  it.each(['view/admin-ts/src/api/enterpriseWechat.ts', 'view/admin-ts/src/pages/operations/EnterpriseWechat.vue', 'workers-ts/src/routes/adminapi.ts', 'workers-ts/src/routes/v1/index.ts'])(
     'requires the exact current Work input before restoring %s for historical reads', file => {
       const current = readFileSync(resolve(import.meta.dirname, '../..', file));
       const previous = restoreWorkHistoryAdminInput(file, current);

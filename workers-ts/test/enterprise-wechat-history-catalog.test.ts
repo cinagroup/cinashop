@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/pg-proxy";
 import { Hono } from "hono";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { moments, templates, welcomes } from "../src/controllers/api/v1/AdminEnterpriseWechatController";
 import type { AppVariables, Env } from "../src/env";
 import type { Container } from "../src/lib/di";
@@ -71,7 +71,7 @@ describe("Enterprise WeChat imported history", () => {
     expect(await response.json()).toEqual({ status: 200, msg: "ok", data: {
       list: [{ id: 7, type: 0, name: "Sale", assigned_member_count: 1, client_type: 0,
         where_time: "", template_type: 0, send_time: 200, send_type: 1, content_preview: "Launch",
-        has_failure_detail: false, fail_message: "", create_time: 100 }],
+        has_failure_detail: false, fail_message: "", create_time: 100, update_time: 120 }],
       count: 5, catalog_authority: "postgresql_imported_history",
       remote_write_authority: "not_migrated_requires_idempotent_outbox", pii_display: "masked",
     } });
@@ -94,6 +94,63 @@ describe("Enterprise WeChat imported history", () => {
       expect(await result.json()).toEqual({ message: "客户范围格式错误" });
     }
     expect(queries).toHaveLength(2);
+  });
+
+  it.each([["", [0]], ["?type=", [0]], ["?type=0", [0]], ["?type=1", [1]], ["?type=all", []]] as const)(
+    "applies the legacy target default and explicit TS all browsing %s", async (query, expected) => {
+      const { app, queries } = catalog([], 3);
+      const response = await app.request("/adminapi/work/group_template" + query);
+      expect(await response.json()).toMatchObject({ status: 200, data: { list: [], count: 3 } });
+      const where = expected.length ? ' where "work_group_template"."type" = $1' : "";
+      expect(queries[1]).toEqual({ statement: 'select count(*) from "work_group_template"' + where, params: [...expected] });
+      expect(queries[0].params).toEqual([...expected, 20]);
+    },
+  );
+
+  it("binds the same Shanghai update_time range to both list and count, never create_time", async () => {
+    const { app, queries } = catalog([], 6);
+    const time = "2026/12/01 12:34-2026/12/02 00:00";
+    const response = await app.request("/adminapi/work/group_template?type=0&client_type=0&name=Sale&page=2&limit=2&time=" + encodeURIComponent(time));
+    expect(await response.json()).toMatchObject({ status: 200, data: { list: [], count: 6 } });
+    const start = Date.parse("2026-12-01T12:34:00+08:00") / 1000, end = Date.parse("2026-12-03T00:00:00+08:00") / 1000;
+    const where = '("work_group_template"."type" = $1 and "work_group_template"."client_type" = $2 and "work_group_template"."name" ilike $3 and "work_group_template"."update_time" >= $4 and "work_group_template"."update_time" <= $5)';
+    expect(queries[0].statement).toContain('where ' + where + ' order by "work_group_template"."create_time" desc, "work_group_template"."id" desc limit $6 offset $7');
+    expect(queries[0].params).toEqual([0, 0, "%Sale%", start, end, 2, 2]);
+    expect(queries[1]).toEqual({ statement: 'select count(*) from "work_group_template" where ' + where, params: [0, 0, "%Sale%", start, end] });
+  });
+
+  it("parses both HTTP PHP array shapes before scalar projection and retains strict open-string upper bounds", async () => {
+    const { app, queries } = catalog([], 1);
+    for (const input of ["time%5B%5D=10&time%5B%5D=20", "time%5B0%5D=10&time%5B1%5D=20"]) {
+      const response = await app.request("/adminapi/work/group_template?type=all&" + input);
+      expect(await response.json()).toMatchObject({ status: 200, data: { list: [], count: 1 } });
+    }
+    for (const q of [queries[1], queries[3]]) expect(q).toEqual({
+      statement: 'select count(*) from "work_group_template" where ("work_group_template"."update_time" >= $1 and "work_group_template"."update_time" <= $2)', params: [10, 20],
+    });
+    const upper = await app.request("/adminapi/work/group_template?type=all&time=" + encodeURIComponent("-2026/12/02 09:10"));
+    expect(await upper.json()).toMatchObject({ status: 200 });
+    expect(queries[5]).toEqual({ statement: 'select count(*) from "work_group_template" where "work_group_template"."update_time" < $1',
+      params: [Date.parse("2026-12-03T09:10:00+08:00") / 1000] });
+  });
+
+  it("locks named Shanghai calendar bounds once for both SQL reads and fails malformed query before SQL", async () => {
+    const spy = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-03T01:30:00+08:00"));
+    try {
+      const { app, queries } = catalog([], 9);
+      const response = await app.request("/adminapi/work/group_template?type=all&time=quarter");
+      expect(await response.json()).toMatchObject({ status: 200, data: { count: 9 } });
+      const expected = [Date.parse("2026-10-01T00:00:00+08:00") / 1000, Date.parse("2026-12-31T00:00:00+08:00") / 1000];
+      expect(queries[0].params).toEqual([...expected, 20]);
+      expect(queries[1].params).toEqual(expected);
+      for (const query of ["time=today&time=week", "time%5B0%5D=1&time=today",
+        "time%5B2%5D=1", "time=bad", "time=" + encodeURIComponent("2026/12/03-2026/12/01")]) {
+        const failed = await app.request("/adminapi/work/group_template?" + query);
+        expect(failed.status).toBe(400);
+        expect(await failed.json()).toEqual({ message: "群发更新时间格式错误" });
+      }
+      expect(queries).toHaveLength(2);
+    } finally { spy.mockRestore(); }
   });
 
   it("retains the Moment total for a page beyond the last result", async () => {

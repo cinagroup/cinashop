@@ -8,6 +8,7 @@ import {
 
 import { restoreWorkChannelCategoryAdminInput, restoreWorkChannelCategoryAdminReport } from './workChannelCategoryAdminAudit';
 import { restoreWorkGroupTemplateFilterAdminInput, restoreWorkGroupTemplateFilterAdminReport } from './workGroupTemplateFilterAdminAudit';
+import { restoreWorkGroupTemplateDateAdminInput, restoreWorkGroupTemplateDateAdminReport } from './workGroupTemplateDateAdminAudit';
 
 type Change = Parameters<typeof reverseMembershipAuditInput>[1] & {
   predecessor: Parameters<typeof verifyMembershipImage>[1];
@@ -23,12 +24,14 @@ const proof = JSON.parse(decodeMembershipAuditBytes(bytes)) as { sources: Change
  * The Vue source is in the historical input inventory even though the report
  * lists only the changed API module in its frontendSources metadata. */
 export function verifyWorkHistoryAdminReport(source: Buffer): void {
-  const priorGroupFilter = restoreWorkGroupTemplateFilterAdminReport(source);
+  const priorDate = restoreWorkGroupTemplateDateAdminReport(source);
+  const priorGroupFilter = restoreWorkGroupTemplateFilterAdminReport(priorDate);
   const previous = reverseMembershipAuditInput(restoreWorkChannelCategoryAdminReport(priorGroupFilter), proof.report, proof.report.predecessor);
   verifyMembershipImage(previous, membershipLiveAuditProof.report.current);
 }
 
 export function restoreWorkHistoryAdminInput(file: string, source: Buffer): Buffer {
+  source = restoreWorkGroupTemplateDateAdminInput(file, source);
   source = restoreWorkGroupTemplateFilterAdminInput(file, source);
   source = restoreWorkChannelCategoryAdminInput(file, source);
   const change = proof.sources.find(row => row.file === file);

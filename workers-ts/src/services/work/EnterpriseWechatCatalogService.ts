@@ -3,8 +3,11 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
   isNull,
+  lt,
+  lte,
   or,
   sql,
   type SQL,
@@ -26,6 +29,23 @@ import {
 } from "@/models/schema";
 import { MAX_DEPARTMENT_ANCESTOR_DEPTH } from "@/services/work/EnterpriseWechatDepartmentProjection";
 import { ValidateException } from "@/utils/errors";
+import {
+  parseWorkGroupTemplateTarget,
+  parseWorkGroupTemplateTime,
+  readWorkGroupTemplateTime,
+  type WorkGroupTemplateTimeInput,
+  type WorkGroupTemplateTimeRange,
+} from "../../../../view/common/workGroupTemplateHistoryTime";
+
+function templateQueryError(error: unknown): never {
+  throw new ValidateException(error instanceof Error ? error.message : "群发查询参数格式错误");
+}
+
+/** Read array notation before Hono's scalar query projection discards repeats. */
+export function readGroupTemplateHistoryTimeQuery(url: string): WorkGroupTemplateTimeInput {
+  try { return readWorkGroupTemplateTime(new URL(url).searchParams); }
+  catch (error) { return templateQueryError(error); }
+}
 
 const MAX_LIMIT = 100;
 const MAX_TREE_ROWS = 500;
@@ -1300,16 +1320,25 @@ export class EnterpriseWechatCatalogService {
     };
   }
 
-  async templates(query: Record<string, string>) {
+  async templates(query: Record<string, string>, time: WorkGroupTemplateTimeInput = query.time) {
     const { page, limit } = pageQuery(query);
     const search = keyword(query.keyword ?? query.name);
-    const type = optionalStatus(query.type);
+    let type: number | undefined, range: WorkGroupTemplateTimeRange;
+    try {
+      // PHP defaults a missing target to 0; only the explicit TS "all" token
+      // preserves the combined imported-history browsing surface.
+      type = parseWorkGroupTemplateTarget(query.type);
+      range = parseWorkGroupTemplateTime(time);
+    } catch (error) { return templateQueryError(error); }
     const clientType = query.client_type === undefined || query.client_type === "" ? undefined
       : integer(query.client_type, "客户范围", { fallback: 0, min: 0, max: 255 });
     const conditions: SQL[] = [];
     if (type !== undefined) conditions.push(eq(workGroupTemplate.type, type));
     if (clientType !== undefined) conditions.push(eq(workGroupTemplate.clientType, clientType));
     if (search) conditions.push(ilike(workGroupTemplate.name, like(search)));
+    if (range.start !== undefined) conditions.push(gte(workGroupTemplate.updateTime, range.start));
+    if (range.end !== undefined) conditions.push(range.endExclusive
+      ? lt(workGroupTemplate.updateTime, range.end) : lte(workGroupTemplate.updateTime, range.end));
     const where = conditions.length ? and(...conditions) : undefined;
     const [rows, totals] = await Promise.all([
       this.container.db.select().from(workGroupTemplate).where(where)
@@ -1331,6 +1360,7 @@ export class EnterpriseWechatCatalogService {
         has_failure_detail: Boolean(row.failExternalUserid || row.failMessage),
         fail_message: previewText(row.failMessage, 120),
         create_time: row.createTime,
+        update_time: row.updateTime,
       })),
       count: Number(totals[0]?.value ?? 0),
       ...runtimeMeta(),

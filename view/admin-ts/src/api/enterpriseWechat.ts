@@ -1,5 +1,6 @@
 import { noteEnterpriseWechatPreviewCache } from "./welcomeRouterBridge";
 import request, { getData } from "@/utils/request";
+import { parseWorkGroupTemplateTarget, parseWorkGroupTemplateTime } from "../../../common/workGroupTemplateHistoryTime";
 
 export interface EnterpriseWechatSummary {
   members: number;
@@ -101,8 +102,8 @@ const preview: Record<string, EnterpriseWechatRow[]> = {
     { id: 64, name: "线下展会 A 区", type: 1, cate_id: 2, assigned_member_count: 6, client_num: 327, status: 1, skip_verify: 0, welcome_type: 1, create_time: 1786010000 },
   ],
   template: [
-    { id: 77, name: "新品预售提醒", type: 0, assigned_member_count: 12, client_type: 1, template_type: 1, send_time: 1786302000, send_type: 0, content_preview: "新品预售将在今晚 20:00 开启…", has_failure_detail: false, create_time: 1786200000 },
-    { id: 75, name: "会员积分月报", type: 1, assigned_member_count: 8, client_type: 0, template_type: 0, send_time: 1786160000, send_type: 1, content_preview: "本月积分与专属权益已更新。", has_failure_detail: true, create_time: 1786159000 },
+    { id: 77, name: "新品预售提醒", type: 0, assigned_member_count: 12, client_type: 1, template_type: 1, send_time: 1786302000, send_type: 0, content_preview: "新品预售将在今晚 20:00 开启…", has_failure_detail: false, create_time: 1786200000, update_time: 1786302000 },
+    { id: 75, name: "会员积分月报", type: 1, assigned_member_count: 8, client_type: 0, template_type: 0, send_time: 1786160000, send_type: 1, content_preview: "本月积分与专属权益已更新。", has_failure_detail: true, create_time: 1786159000, update_time: 1786160000 },
   ],
   moment: [
     { id: 42, name: "秋季新品朋友圈", type: 1, assigned_member_count: 9, user_count: 0, unuser_count: 0, client_type: 1, send_type: 1, send_time: 1786312800, remote_job_state: "recorded", remote_moment_state: "not_recorded", has_invalid_recipients: false, create_time: 1786210000 },
@@ -121,15 +122,21 @@ function clone<T>(value: T): T {
 function previewPage(section: string, params: Record<string, unknown>): EnterpriseWechatPage<EnterpriseWechatRow> {
   const search = String(params.keyword ?? "").trim().toLowerCase();
   const status = params.status === "" || params.status === undefined ? undefined : Number(params.status);
+  const templateTarget = section === "template" ? parseWorkGroupTemplateTarget(params.type) : undefined;
+  const templateTime = parseWorkGroupTemplateTime(section === "template" ? params.time : undefined);
   const rows = (preview[section] ?? []).filter((row) => {
     const searchable = Object.values(row).join(" ").toLowerCase();
     const matchesStatus = status === undefined || Number(row.status) === status;
     const category = params.cate_id;
     const matchesCategory = section !== "channel" || Boolean(search) || category === undefined
       || category === "" || Number(row.cate_id) === Number(category);
+    const updateTime = Number(row.update_time);
     const matchesTemplateFilters = section !== "template"
-      || ((params.type === undefined || params.type === "" || Number(row.type) === Number(params.type))
-        && (params.client_type === undefined || params.client_type === "" || Number(row.client_type) === Number(params.client_type)));
+      || ((templateTarget === undefined || Number(row.type) === templateTarget)
+        && (params.client_type === undefined || params.client_type === "" || Number(row.client_type) === Number(params.client_type))
+        && (templateTime.start === undefined || updateTime >= templateTime.start)
+        && (templateTime.end === undefined || (templateTime.endExclusive
+          ? updateTime < templateTime.end : updateTime <= templateTime.end)));
     return (!search || searchable.includes(search)) && matchesStatus && matchesCategory && matchesTemplateFilters;
   });
   return { list: clone(rows), count: rows.length, ...meta };
@@ -159,7 +166,10 @@ export function apiEnterpriseWechatCatalog(
   // The inherited welcome list is global; neither a preview nor a row ID is
   // trusted enterprise ownership. Use the scoped full-detail protocol only.
   if (section === "welcome") return Promise.reject(new Error("欢迎语列表的企业归属与筛选迁移尚未完成"));
-  if (isEnterpriseWechatPreview()) return Promise.resolve(previewPage(section, params));
+  if (isEnterpriseWechatPreview()) {
+    try { return Promise.resolve(previewPage(section, params)); }
+    catch (error) { return Promise.reject(error); }
+  }
   const paths = {
     member: "/work/member",
     client: "/work/client",

@@ -46,7 +46,7 @@ function mount() {
  vi.stubGlobal('navigator', { locks: {} });
  const root = node('root'); app = renderer.createApp(Page);
  const stub = defineComponent({ setup: (_p, { slots, attrs }) => () => h('div', attrs, slots.default?.()) });
- for (const name of ['el-alert', 'el-tag', 'el-card', 'el-tabs', 'el-tab-pane', 'el-input', 'el-select', 'el-option', 'el-button', 'el-table-column', 'el-pagination', 'el-dialog']) app.component(name, stub);
+ for (const name of ['el-alert', 'el-tag', 'el-card', 'el-tabs', 'el-tab-pane', 'el-input', 'el-select', 'el-option', 'el-date-picker', 'el-button', 'el-table-column', 'el-pagination', 'el-dialog']) app.component(name, stub);
  app.component('el-table', defineComponent({ props: ['data', 'emptyText'], setup: props => () => h('div', Array.isArray(props.data) && props.data.length === 0 ? String(props.emptyText) : '') }));
  app.component('el-empty', defineComponent({ props: ['description'], setup: props => () => h('div', String(props.description)) }));
  app.directive('loading', {});
@@ -106,7 +106,7 @@ describe('actual EnterpriseWechat list presentation', () => {
   state.activeSection = 'template'; (state.changeSection as () => void)(); await flush();
   expect(findAttr(root, 'placeholder', '全部群发对象')).toBeDefined();
   expect(findAttr(root, 'placeholder', '全部客户范围')).toBeDefined();
-  const filters = state.filters as { keyword: string; templateType: number | ''; clientType: number | '' };
+  const filters = state.filters as { keyword: string; templateType: number | '' | 'all'; clientType: number | '' };
   filters.templateType = 0; filters.clientType = 0; filters.keyword = '新品';
   f.catalog.mockResolvedValueOnce({ list: [{ id: 8, name: '新品', type: 0, client_type: 0, assigned_member_count: 3 }], count: 1 });
   await (state.loadRows as (page: number) => Promise<void>)(1); await flush();
@@ -122,7 +122,51 @@ describe('actual EnterpriseWechat list presentation', () => {
   await (state.loadRows as (page: number) => Promise<void>)(1); await flush();
   expect(f.catalog).toHaveBeenLastCalledWith('template', expect.objectContaining({ type: 0, client_type: 1, page: 1 }));
   f.clear?.(); await nextTick();
-  expect(filters.templateType).toBe(''); expect(filters.clientType).toBe('');
+  expect(filters.templateType).toBe('all'); expect(filters.clientType).toBe('');
+ });
+
+ it('uses explicit all browsing, Shanghai relative/custom update time and stale date invalidation', async () => {
+  f.summary.mockResolvedValue(summary); f.actions.mockResolvedValue(emptyActions);
+  f.catalog.mockResolvedValue({ list: [], count: 0 });
+  const { state, root } = mount(); await flush();
+  state.activeSection = 'template'; (state.changeSection as () => void)(); await flush();
+  expect(f.catalog).toHaveBeenLastCalledWith('template', expect.objectContaining({ type: 'all', time: '' }));
+  expect(findAttr(root, 'placeholder', '更新时间（上海）')).toBeDefined();
+  const filters = state.filters as { templateType: number | '' | 'all'; templateTimeMode: string; templateDateRange: [string,string] | null };
+  filters.templateType = '';
+  await (state.loadRows as (page: number) => Promise<void>)(1); await flush();
+  expect(f.catalog).toHaveBeenLastCalledWith('template', expect.objectContaining({ type: 'all', time: '' }));
+  filters.templateType = 0; filters.templateTimeMode = 'quarter';
+  (state.changeTemplateTimeMode as () => void)(); await flush();
+  expect(f.catalog).toHaveBeenLastCalledWith('template', expect.objectContaining({ type: 0, time: 'quarter', page: 1 }));
+
+  filters.templateTimeMode = 'custom';
+  const count = f.catalog.mock.calls.length;
+  (state.changeTemplateTimeMode as () => void)(); await flush();
+  expect(f.catalog.mock.calls).toHaveLength(count);
+  expect(text(root)).toContain('请选择完整有效的上海更新时间范围');
+  expect(findAttr(root, 'start-placeholder', '开始时间（上海）') ?? findAttr(root, 'startPlaceholder', '开始时间（上海）')).toBeDefined();
+  filters.templateDateRange = ['2026/12/01 12:34', '2026/12/02 00:00'];
+  f.catalog.mockResolvedValueOnce({ list: [{ id: 11, type: 0, name: '本地时钟', client_type: 0,
+    update_time: Date.parse('2026-12-01T12:34:00+08:00') / 1000 }], count: 1 });
+  (state.changeTemplateDates as () => void)(); await flush();
+  expect(f.catalog).toHaveBeenLastCalledWith('template', expect.objectContaining({ type: 0, time: '2026/12/01 12:34-2026/12/02 00:00', page: 1 }));
+  expect(text(findClass(root, 'mobile-card')!)).toContain('更新时间（上海）');
+  expect(text(findClass(root, 'mobile-card')!)).toContain('12:34:00');
+
+  let resolve!: (value: unknown) => void;
+  f.catalog.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  void (state.loadRows as (page: number) => Promise<void>)(2); await flush();
+  // Even mutating one slot of the picker array must revoke the pending read.
+  filters.templateDateRange![0] = '2026/12/01 13:34'; await nextTick();
+  resolve({ list: [{ id: 12, name: '旧日期' }], count: 1 }); await flush();
+  expect(state.rowsLoaded).toBe(false); expect(text(root)).not.toContain('旧日期');
+
+  filters.templateDateRange = null; (state.changeTemplateDates as () => void)(); await flush();
+  expect(filters.templateTimeMode).toBe('');
+  expect(f.catalog).toHaveBeenLastCalledWith('template', expect.objectContaining({ type: 0, time: '', page: 1 }));
+  filters.templateTimeMode = 'today'; f.clear?.(); await nextTick();
+  expect(filters.templateType).toBe('all'); expect(filters.templateTimeMode).toBe(''); expect(filters.templateDateRange).toBeNull();
  });
 
  it('distinguishes unavailable results from successful empty results and ignores stale responses', async () => {
