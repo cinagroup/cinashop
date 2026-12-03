@@ -73,7 +73,8 @@ jobs:
             -f migrations/0070_lottery_domain.sql \
             -f migrations/0122_wechat_callback_pipeline.sql \
             -f src/migrations/maintenance/0206_seckill_default_qr_ticket.sql \
-            -f src/migrations/maintenance/0207_seckill_qr_scan_delivery.sql
+            -f src/migrations/maintenance/0207_seckill_qr_scan_delivery.sql \
+            -f src/migrations/maintenance/0208_seckill_qr_first_follow_notice.sql
           psql 'postgresql://qr_fixture:qr_fixture@127.0.0.1:5432/cinashop_qr_hosted' -X -1 -v ON_ERROR_STOP=1 \
             -f migrations/0185_review_community_sync.sql
       - name: Exercise production delivery SQL with competing consumers

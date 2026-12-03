@@ -39,7 +39,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   if (!disposableVerified) throw Error('Disposable database identity was not verified');
   await pg`TRUNCATE public.wechat_callback_outbox, public.wechat_callback_watermark,
-    public.seckill_qr_scan_delivery_v1, public.wechat_callback_event, public.seckill_default_qr_ticket_v1`;
+    public.seckill_qr_first_follow_notice_v1, public.seckill_qr_scan_delivery_v1, public.wechat_callback_event, public.seckill_default_qr_ticket_v1`;
   projections.clear();
   vi.mocked(readSeckillQrCallbackNews).mockReset();
   queue.mockReset();

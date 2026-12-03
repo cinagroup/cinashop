@@ -18,12 +18,18 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await db`TRUNCATE public.wechat_callback_outbox, public.wechat_callback_watermark,
-    public.seckill_qr_scan_delivery_v1, public.wechat_callback_event, public.seckill_default_qr_ticket_v1,
+    public.seckill_qr_first_follow_notice_v1, public.seckill_qr_scan_delivery_v1, public.wechat_callback_event, public.seckill_default_qr_ticket_v1,
     public.luck_lottery_record, public.luck_prize, public.luck_lottery,
     public.user_spread, public.user_friends, public.wechat_user, public."user", public.system_config`;
 });
 afterEach(() => vi.restoreAllMocks());
 afterAll(async () => { if (db) await db.end({ timeout: 5 }); });
+
+interface NewsMessage {
+  touser: string;
+  msgtype: string;
+  news: { articles: { title: string; description: string; picurl: string; url: string }[] };
+}
 
 async function storefront(storeOwned = false) {
   const appId = 'wx' + randomBytes(8).toString('hex');
@@ -58,7 +64,10 @@ async function storefront(storeOwned = false) {
     } },
   } as unknown as Env);
 
-  const provider = { openid, unionid: '', sends: [] as unknown[] };
+  const provider = {
+    openid, unionid: '', sends: [] as NewsMessage[],
+    respond: async (_message: NewsMessage): Promise<Response> => Response.json({ errcode: 0, errmsg: 'ok' }),
+  };
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
@@ -74,8 +83,9 @@ async function storefront(storeOwned = false) {
       return Response.json({ openid: provider.openid, unionid: provider.unionid, subscribe: 1, nickname: '扫码访客', subscribe_time: now() });
     }
     if (request.method === 'POST' && url.pathname === '/cgi-bin/message/custom/send') {
-      provider.sends.push(await request.json());
-      return Response.json({ errcode: 0, errmsg: 'ok' });
+      const message = await request.json() as NewsMessage;
+      provider.sends.push(message);
+      return provider.respond(message);
     }
     throw Error('Unexpected provider request in the hosted QR fixture.');
   });
@@ -117,7 +127,7 @@ async function storefront(storeOwned = false) {
     if (!address) throw Error('Missing queued address.');
     return address;
   }
-  return { activityId: activity.id as number, openid, provider, service, subscribe, unsubscribe };
+  return { activityId: activity.id as number, openid, provider, queue, service, subscribe, unsubscribe };
 }
 
 async function newReferrer() {
@@ -361,6 +371,8 @@ describe.sequential('verified first follow credits the referral lottery used by 
     expect(await f.service.processMessage(address)).toBe('already-completed');
     expect(await chances(original)).toBe(previouslyFollowed ? 1 : 3);
     expect(await chances(scene)).toBe(1);
+    expect(await db`SELECT subscriber_uid FROM public.seckill_qr_first_follow_notice_v1`)
+      .toEqual(previouslyFollowed ? [] : [{ subscriber_uid: scanner.uid }]);
     const [binding] = await db`SELECT subscribe,subscribe_time FROM public.wechat_user WHERE openid=${f.openid}`;
     expect(binding.subscribe).toBe(1);
     expect(binding.subscribe_time).toBeGreaterThan(0);
@@ -385,6 +397,90 @@ describe.sequential('verified first follow credits the referral lottery used by 
     expect(await f.service.processMessage(address)).toBe('completed');
     expect(await f.service.processMessage(address)).toBe('already-completed');
     expect(await chances(inviter)).toBe(3);
-    expect(f.provider.sends).toHaveLength(1);
+    expect(f.provider.sends.map(message => message.news.articles[0].title)).toEqual(['限时商品', '首次关注']);
+    expect(await db`SELECT state FROM public.seckill_qr_first_follow_notice_v1`).toEqual([{ state: 'accepted' }]);
+  });
+});
+
+describe.sequential('independent first-follow news receipts on PostgreSQL 16', () => {
+  it('sends the selected lottery to a new scanner even with a zero inviter', async () => {
+    const f = await storefront();
+    const id = await activeReferralLottery(2, 1, 3);
+    await db`UPDATE public.luck_lottery SET image='/static/lottery.png' WHERE id=${id}`;
+    const address = await f.subscribe(0, now() - 2);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    const [scanner] = await db`SELECT u.uid,u.spread_uid FROM public."user" u
+      JOIN public.wechat_user w ON w.uid=u.uid WHERE w.openid=${f.openid}`;
+    expect(scanner.spread_uid).toBe(0);
+    expect(f.provider.sends.map(message => message.news.articles[0].title)).toEqual(['限时商品', '首次关注']);
+    expect(f.provider.sends[1]).toEqual({ touser: f.openid, msgtype: 'news', news: { articles: [{
+      title: '首次关注', description: '首次关注', picurl: site + '/static/lottery.png',
+      url: site + '/pages/goods/lottery/grids/index?type=5&spread=' + scanner.uid + '&spid=' + scanner.uid,
+    }] } });
+    expect(await db`SELECT subscriber_uid,lottery_id,state FROM public.seckill_qr_first_follow_notice_v1`)
+      .toEqual([{ subscriber_uid: scanner.uid, lottery_id: id, state: 'accepted' }]);
+    expect(await f.service.processMessage(address)).toBe('already-completed');
+    expect(f.provider.sends).toHaveLength(2);
+  });
+
+  it('recovers a preparation failure using the original snapshot with competing consumers', async () => {
+    const f = await storefront(), inviter = await newReferrer();
+    const id = await activeReferralLottery(2, 1, 3);
+    const [credential] = await db`SELECT value FROM public.system_config WHERE menu_name='wechat_appsecret'`;
+    f.provider.respond = async message => {
+      if (message.news.articles[0].title === '限时商品') {
+        await db`UPDATE public.system_config SET value='""' WHERE menu_name='wechat_appsecret'`;
+      }
+      return Response.json({ errcode: 0 });
+    };
+    const address = await f.subscribe(inviter, now() - 2);
+    await expect(f.service.processMessage(address)).rejects.toThrow();
+    expect(await db`SELECT d.state AS product,n.state AS notice,n.attempt IS NULL AS unreserved
+      FROM public.seckill_qr_scan_delivery_v1 d JOIN public.seckill_qr_first_follow_notice_v1 n USING(event_id)`)
+      .toEqual([{ product: 'accepted', notice: 'pending', unreserved: true }]);
+    await db`UPDATE public.system_config SET value=${credential.value} WHERE menu_name='wechat_appsecret'`;
+    await db`UPDATE public.luck_lottery SET name='修改后的活动',status=0 WHERE id=${id}`;
+    expect(await f.service.dispatchPending()).toEqual({ claimed: 1, enqueued: 1 });
+    expect(f.queue).toEqual([address]);
+    const recover = f.queue[0];
+    expect(await Promise.all([f.service.processMessage(recover), f.service.processMessage(recover)]))
+      .toEqual(['already-completed', 'already-completed']);
+    expect(f.provider.sends.map(message => message.news.articles[0].title)).toEqual(['限时商品', '首次关注']);
+    expect(await db`SELECT state FROM public.seckill_qr_first_follow_notice_v1`).toEqual([{ state: 'accepted' }]);
+  });
+
+  it.each([
+    ['限时商品', 'unknown', 'accepted'],
+    ['首次关注', 'accepted', 'unknown'],
+  ])('retains an uncertain submission of %s without retrying either submission', async (uncertain, product, notice) => {
+    const f = await storefront(), inviter = await newReferrer();
+    await activeReferralLottery(2, 1, 3);
+    f.provider.respond = async message => {
+      if (message.news.articles[0].title === uncertain) throw Error('No provider response after submission');
+      return Response.json({ errcode: 0 });
+    };
+    const address = await f.subscribe(inviter, now() - 2);
+    expect(await f.service.processMessage(address)).toBe('completed');
+    expect(await db`SELECT d.state AS product,n.state AS notice FROM public.seckill_qr_scan_delivery_v1 d
+      JOIN public.seckill_qr_first_follow_notice_v1 n USING(event_id)`).toEqual([{ product, notice }]);
+    expect(await f.service.processMessage(address)).toBe('already-completed');
+    expect(await f.service.dispatchPending()).toEqual({ claimed: 0, enqueued: 0 });
+    expect(f.provider.sends.map(message => message.news.articles[0].title)).toEqual(['限时商品', '首次关注']);
+  });
+
+  it('keeps the 0207 product delivery and inviter award working until the notice table is installed', async () => {
+    const f = await storefront(), inviter = await newReferrer();
+    await activeReferralLottery(2, 2, 5);
+    const address = await f.subscribe(inviter, now() - 2);
+    await db`ALTER TABLE public.seckill_qr_first_follow_notice_v1 RENAME TO qr_fixture_before_0208`;
+    try {
+      expect(await f.service.processMessage(address)).toBe('completed');
+      expect(await chances(inviter)).toBe(3);
+      expect(await f.service.processMessage(address)).toBe('already-completed');
+      expect(await f.service.dispatchPending()).toEqual({ claimed: 0, enqueued: 0 });
+      expect(f.provider.sends.map(message => message.news.articles[0].title)).toEqual(['限时商品']);
+    } finally {
+      await db`ALTER TABLE public.qr_fixture_before_0208 RENAME TO seckill_qr_first_follow_notice_v1`;
+    }
   });
 });
