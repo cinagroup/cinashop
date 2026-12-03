@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { projectBusinessDisplayHistoricalInput, projectPresaleBusinessHistoricalInput } from './helpers/providerHistoricalInputs';
+import { projectBusinessDisplayHistoricalInput, projectIntegralCouponWorkHistoricalInput, projectPresaleBusinessHistoricalInput } from './helpers/providerHistoricalInputs';
 import { projectKefuProofReaderPredecessor } from './helpers/kefuProofReaderSourceBinding';
 const root = resolve(import.meta.dirname, '../..');
 const physical = (file:string) => readFileSync(resolve(root,file),'utf8');
@@ -25,7 +25,7 @@ describe('December 3 business display exact predecessor views (not current runti
     expect(projectBusinessDisplayHistoricalInput('./'+proof.sources[0].file,'untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores the complete reviewed $file bytes and rejects other current images', row => {
-    const current = projectPresaleBusinessHistoricalInput(row.file,physical(row.file));
+    const current = projectPresaleBusinessHistoricalInput(row.file,projectIntegralCouponWorkHistoricalInput(row.file,physical(row.file)));
     expect(image(current)).toEqual(row.current);
     const old = projectBusinessDisplayHistoricalInput(row.file,current);
     expect(image(old)).toEqual(row.predecessor);
