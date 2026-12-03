@@ -53,6 +53,22 @@ function mount() {
 }
 
 describe('actual EnterpriseWechat list presentation', () => {
+ it('renders imported Moment delivery counts including zero on the mobile card', async () => {
+  f.summary.mockResolvedValue(summary);
+  f.actions.mockResolvedValue(emptyActions);
+  f.catalog.mockResolvedValue({ list: [], count: 0 });
+  const { root, state } = mount();
+  await flush();
+  f.catalog.mockResolvedValueOnce({ list: [{ id: 5, name: '新品', assigned_member_count: 4,
+   user_count: 0, unuser_count: 3 }], count: 1 });
+  state.activeSection = 'moment';
+  (state.changeSection as () => void)();
+  await flush();
+  const card = findClass(root, 'mobile-card');
+  expect(card).toBeDefined();
+  expect(text(card!)).toContain('已发送成员0未发送成员3');
+ });
+
  it('distinguishes unavailable results from successful empty results and ignores stale responses', async () => {
   f.summary.mockRejectedValueOnce(Error('403')).mockResolvedValue(summary);
   f.catalog.mockRejectedValueOnce(Error('403')).mockResolvedValue({ list: [], count: 0 });

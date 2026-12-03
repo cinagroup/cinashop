@@ -6,6 +6,9 @@ on:
     paths:
       - "workers-ts/src/services/work/*Welcome*.ts"
       - "workers-ts/src/controllers/api/v1/Welcome*.ts"
+      - "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts"
+      - "workers-ts/src/models/schema/work.ts"
+      - "workers-ts/migrations/0076_enterprise_wechat.sql"
       - "workers-ts/src/lib/di.ts"
       - "workers-ts/src/dao/system/SystemConfigDao.ts"
       - "workers-ts/src/models/schema/system.ts"
@@ -19,6 +22,9 @@ on:
     paths:
       - "workers-ts/src/services/work/*Welcome*.ts"
       - "workers-ts/src/controllers/api/v1/Welcome*.ts"
+      - "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts"
+      - "workers-ts/src/models/schema/work.ts"
+      - "workers-ts/migrations/0076_enterprise_wechat.sql"
       - "workers-ts/src/lib/di.ts"
       - "workers-ts/src/dao/system/SystemConfigDao.ts"
       - "workers-ts/src/models/schema/system.ts"
@@ -62,10 +68,10 @@ jobs:
           cache-dependency-path: workers-ts/package-lock.json
       - name: Install locked dependencies
         run: npm ci
-      - name: Apply the system configuration schema to the disposable database
+      - name: Apply configuration and imported Work schemas to the disposable database
         run: |
           test "$GITHUB_ACTIONS" = true
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          psql 'postgresql://welcome_fixture:welcome_fixture@127.0.0.1:5432/cinashop_welcome_hosted' -X -1 -v ON_ERROR_STOP=1 -f migrations/0000_init.sql
-      - name: Exercise raw configuration validation and lock contention
+          psql 'postgresql://welcome_fixture:welcome_fixture@127.0.0.1:5432/cinashop_welcome_hosted' -X -1 -v ON_ERROR_STOP=1 -f migrations/0000_init.sql -f migrations/0076_enterprise_wechat.sql
+      - name: Exercise configuration locks and imported Work history
         run: node node_modules/vitest/vitest.mjs run --config hosted-test/welcome-config.vitest.mjs

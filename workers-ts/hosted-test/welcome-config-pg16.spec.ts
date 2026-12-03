@@ -1,5 +1,6 @@
 import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
 import {createDbFromConnectionString,createContainerFromDb,withTx,type Container} from '../src/lib/di';
+import {EnterpriseWechatCatalogService} from '../src/services/work/EnterpriseWechatCatalogService';
 import {assertLockedWelcomeConfiguration,observeWelcomeAssembly} from '../src/services/work/WelcomeTrustedAssembly';
 
 let container:Container;
@@ -71,5 +72,38 @@ describe('Welcome configuration on PostgreSQL 16',()=>{
    VALUES (${store},'param_filter_data','"different"',-1)`;
   expect((await observeWelcomeAssembly(container)).scopeKey).toBe(scope.scopeKey);
   await expect(withTx(container,tx=>assertLockedWelcomeConfiguration(tx,scope))).rejects.toThrow('welcome_config_observation_invalid');
+ });
+});
+
+
+describe('Imported Work history on PostgreSQL 16', () => {
+ it('uses creation time before ID for Welcome records with the same priority', async () => {
+  const db = container.db.$client;
+  await db`INSERT INTO public.work_welcome (id,sort,create_time,delete_time) VALUES
+   (10,3,240,NULL),(20,3,120,NULL),(30,2,300,NULL),(40,8,100,90),(50,3,120,NULL)`;
+  const catalog = new EnterpriseWechatCatalogService(container);
+  const first = await catalog.welcomes({ page: '1', limit: '2' });
+  const second = await catalog.welcomes({ page: '2', limit: '2' });
+  expect(first.count).toBe(4);
+  expect(first.list.map(row => row.id)).toEqual([10, 50]);
+  expect(second.list.map(row => row.id)).toEqual([20, 30]);
+ });
+
+ it('counts sent and unsent result rows by the remote Moment ID without multiplying page rows', async () => {
+  const db = container.db.$client;
+  await db`INSERT INTO public.work_moment (name,moment_id,create_time) VALUES
+   ('launch pending','test-pending',200),('launch sent','test-sent',100),('other','test-other',300)`;
+  await db`INSERT INTO public.work_moment_send_result (moment_id,user_id,status) VALUES
+   ('test-sent','one',0),('test-sent','one',1),('test-sent','one',1),
+   ('test-sent','two',2),('test-sent','three',-1),('test-other','four',1)`;
+  const catalog = new EnterpriseWechatCatalogService(container);
+  const page = (index: number) => catalog.moments({ name: 'launch', page: String(index), limit: '1' });
+  expect(await page(1)).toMatchObject({ count: 2, list: [
+   { name: 'launch pending', user_count: 0, unuser_count: 0 },
+  ] });
+  expect(await page(2)).toMatchObject({ count: 2, list: [
+   { name: 'launch sent', user_count: 4, unuser_count: 1 },
+  ] });
+  expect(await page(3)).toMatchObject({ count: 2, list: [] });
  });
 });

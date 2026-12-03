@@ -99,8 +99,8 @@ const preview: Record<string, EnterpriseWechatRow[]> = {
     { id: 75, name: "会员积分月报", type: 1, assigned_member_count: 8, client_type: 0, template_type: 0, send_time: 1786160000, send_type: 1, content_preview: "本月积分与专属权益已更新。", has_failure_detail: true, create_time: 1786159000 },
   ],
   moment: [
-    { id: 42, name: "秋季新品朋友圈", type: 1, assigned_member_count: 9, client_type: 1, send_type: 1, send_time: 1786312800, remote_job_state: "recorded", remote_moment_state: "not_recorded", has_invalid_recipients: false, create_time: 1786210000 },
-    { id: 39, name: "七夕会员礼遇", type: 0, assigned_member_count: 0, client_type: 0, send_type: 1, send_time: 1786068000, remote_job_state: "recorded", remote_moment_state: "recorded", has_invalid_recipients: true, create_time: 1786000000 },
+    { id: 42, name: "秋季新品朋友圈", type: 1, assigned_member_count: 9, user_count: 0, unuser_count: 0, client_type: 1, send_type: 1, send_time: 1786312800, remote_job_state: "recorded", remote_moment_state: "not_recorded", has_invalid_recipients: false, create_time: 1786210000 },
+    { id: 39, name: "七夕会员礼遇", type: 0, assigned_member_count: 0, user_count: 7, unuser_count: 2, client_type: 0, send_type: 1, send_time: 1786068000, remote_job_state: "recorded", remote_moment_state: "recorded", has_invalid_recipients: true, create_time: 1786000000 },
   ],
   welcome: [
     { id: 15, type: 0, content_preview: "你好，欢迎添加 CinaShop 客户顾问。回复 1 获取新品目录。", attachment_count: 1, sort: 20, create_time: 1785900000, update_time: 1786200000 },

@@ -1313,17 +1313,28 @@ export class EnterpriseWechatCatalogService {
     const { page, limit } = pageQuery(query);
     const search = keyword(query.keyword ?? query.name);
     const where = search ? ilike(workMoment.name, like(search)) : undefined;
+    const db = this.container.db;
+    const pageRows = db.select().from(workMoment).where(where)
+      .orderBy(desc(workMoment.createTime), desc(workMoment.id))
+      .limit(limit).offset((page - 1) * limit).as("moment_page");
+    const delivery = db.select({
+      sent: sql`count(*) FILTER (WHERE ${workMomentSendResult.status} <> 0)`.mapWith(Number).as("sent"),
+      unsent: sql`count(*) FILTER (WHERE ${workMomentSendResult.status} = 0)`.mapWith(Number).as("unsent"),
+    }).from(workMomentSendResult)
+      .where(eq(workMomentSendResult.momentId, pageRows.momentId)).as("delivery");
     const [rows, totals] = await Promise.all([
-      this.container.db.select().from(workMoment).where(where)
-        .orderBy(desc(workMoment.createTime), desc(workMoment.id)).limit(limit).offset((page - 1) * limit),
-      this.container.db.select({ value: count() }).from(workMoment).where(where),
+      db.select().from(pageRows).crossJoinLateral(delivery)
+        .orderBy(desc(pageRows.createTime), desc(pageRows.id)),
+      db.select({ value: count() }).from(workMoment).where(where),
     ]);
     return {
-      list: rows.map((row) => ({
+      list: rows.map(({ moment_page: row, delivery }) => ({
         id: row.id,
         name: row.name,
         type: row.type,
         assigned_member_count: parseStringList(row.userIds).length,
+        user_count: delivery.sent,
+        unuser_count: delivery.unsent,
         client_type: row.clientType,
         content_preview: previewText(row.welcomeWords),
         send_type: row.sendType,
@@ -1343,7 +1354,7 @@ export class EnterpriseWechatCatalogService {
     const where = isNull(workWelcome.deleteTime);
     const [rows, totals] = await Promise.all([
       this.container.db.select().from(workWelcome).where(where)
-        .orderBy(desc(workWelcome.sort), desc(workWelcome.id)).limit(limit).offset((page - 1) * limit),
+        .orderBy(desc(workWelcome.sort), desc(workWelcome.createTime), desc(workWelcome.id)).limit(limit).offset((page - 1) * limit),
       this.container.db.select({ value: count() }).from(workWelcome).where(where),
     ]);
     return {

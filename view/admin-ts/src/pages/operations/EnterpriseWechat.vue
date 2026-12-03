@@ -290,6 +290,7 @@ const tabs: Tab[] = [
   ] },
   { key: "moment", label: "朋友圈历史", hasStatus: false, columns: [
     { key: "name", label: "朋友圈任务", width: 180, primary: true }, { key: "assigned_member_count", label: "成员数", width: 85 },
+    { key: "user_count", label: "已发送成员", width: 100 }, { key: "unuser_count", label: "未发送成员", width: 100 },
     { key: "client_type", label: "客户范围", width: 90 }, { key: "remote_job_state", label: "远端任务", width: 110 },
     { key: "remote_moment_state", label: "朋友圈 ID", width: 110 }, { key: "has_invalid_recipients", label: "无效接收人", width: 100, kind: "bool" },
     { key: "send_time", label: "发送时间", width: 170, kind: "time" },
