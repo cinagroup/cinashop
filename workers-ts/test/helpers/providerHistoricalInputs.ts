@@ -114,6 +114,10 @@ if (businessDisplay.schema !== 'business-display-predecessors/v1' || businessDis
 const seckillCatalogMergeReaderRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/seckill-catalog-merge-reader-predecessor-20261203.json'));
 if (sha(seckillCatalogMergeReaderRaw) !== '6d0ec53ad5549771ce060e9996270b4fb98cd81336e5a7de2587aab6740901b7') throw Error('Seckill catalogue historical reader proof differs');
 const seckillCatalogMergeReader: Row = JSON.parse(decode(seckillCatalogMergeReaderRaw));
+const presaleBusinessRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/presale-finance-integral-work-predecessors-20261203.json'));
+if (sha(presaleBusinessRaw) !== '849a0dc8a594c53d7dcc95c68c1f29a1429245d155c653eacf427d537f50eb2c') throw Error('Presale finance integral work historical inputs differ');
+const presaleBusiness: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(presaleBusinessRaw));
+if (presaleBusiness.schema !== 'presale-finance-integral-work-predecessors/v1' || presaleBusiness.predecessorCommit !== '14b479a69fac23d74bc611c7f33846f0333e3dbc') throw Error('Presale finance integral work history origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -186,8 +190,15 @@ export function projectBusinessDisplayHistoricalInput(file: string, source: stri
   return row ? reverse(row, source) : source;
 }
 
+/** Exact current successor input, used only for pinned predecessors. */
+export function projectPresaleBusinessHistoricalInput(file: string, source: string): string {
+  const row = presaleBusiness.sources.find(item => item.file === file);
+  return row ? reverse(row, source) : source;
+}
+
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  source = projectPresaleBusinessHistoricalInput(file, source);
   source = projectBusinessDisplayHistoricalInput(file, source);
   const lotteryInvitationRow = lotteryInvitation.merge.find(row => row.file === file);
   if (lotteryInvitationRow) source = reverse(lotteryInvitationRow, source);

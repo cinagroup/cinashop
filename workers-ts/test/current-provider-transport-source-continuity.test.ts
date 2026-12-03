@@ -7,6 +7,7 @@ import { publicProductEstimateProof } from './helpers/publicProductEstimateSourc
 import { projectCurrentSourceToPurchasedOperations, projectCurrentProviderTransportPredecessor, projectV1RouteBeforeCommittedChanges } from './helpers/currentProviderTransportSourceContinuity';
 import { projectPublicProductEstimatePredecessor } from './helpers/publicProductEstimateSourceContinuity';
 import { projectCurrentProviderReaderPredecessor } from './helpers/currentProviderReaderSourceBinding';
+import { projectKefuProofReaderPredecessor } from './helpers/kefuProofReaderSourceBinding';
 
 const root = resolve(import.meta.dirname, '../..');
 const file = 'workers-ts/src/routes/v1/index.ts';
@@ -15,7 +16,7 @@ const sha = (source: string) => createHash('sha256').update(source).digest('hex'
 describe('current provider route history', () => {
   it('keeps the committed route increments before the existing purchased-author layer', () => {
     const current = readFileSync(resolve(root, file), 'utf8');
-    const afterEstimate = projectPublicProductEstimatePredecessor(file, current);
+    const afterEstimate = projectPublicProductEstimatePredecessor(file, projectKefuProofReaderPredecessor(file,current));
     expect(sha(projectV1RouteBeforeCommittedChanges(afterEstimate)))
       .toBe('cde028ab955005680b808df71def1a4582082be9a59c9592bca922a7284caa2b');
     expect(sha(projectCurrentProviderTransportPredecessor(file, current)))
@@ -24,7 +25,7 @@ describe('current provider route history', () => {
   });
   it('rejects changed current bytes and already-projected historical bytes', () => {
     const current = readFileSync(resolve(root, file), 'utf8');
-    const afterEstimate = projectPublicProductEstimatePredecessor(file, current);
+    const afterEstimate = projectPublicProductEstimatePredecessor(file, projectKefuProofReaderPredecessor(file,current));
     const previous = projectV1RouteBeforeCommittedChanges(afterEstimate);
     expect(() => projectCurrentProviderTransportPredecessor(file, current + '\n')).toThrow();
     expect(() => projectV1RouteBeforeCommittedChanges(afterEstimate + '\n')).toThrow(/current image differs/);

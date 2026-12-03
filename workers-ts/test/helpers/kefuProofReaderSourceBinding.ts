@@ -40,6 +40,12 @@ const walletRefund: Proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, i
 if (walletRefund.version !== 1 || walletRefund.predecessorCommit !== 'd92b307ae648de7869777d991c2cb969807ef196' ||
     walletRefund.sources.length !== 1 || walletRefund.sources[0].file !== 'workers-ts/test/helpers/pcCheckoutQuoteFixture.ts') throw Error('Wallet refund fixture predecessor differs');
 
+const presaleRouteRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/presale-route-readonly-predecessor-20261203.json'));
+if (sha256(presaleRouteRaw) !== 'd557d7964097479d188c72f70720e916508c2cb9f4b3278c86fe875cad9a9ce1') throw Error('Presale route source evidence differs');
+const presaleRoute: Proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(presaleRouteRaw));
+if (presaleRoute.version !== 1 || presaleRoute.predecessorCommit !== '14b479a69fac23d74bc611c7f33846f0333e3dbc' ||
+    presaleRoute.sources.length !== 1 || presaleRoute.sources[0].file !== 'workers-ts/src/routes/v1/index.ts') throw Error('Presale route predecessor differs');
+
 function matches(source: string, image: Image): boolean {
   const bytes = Buffer.byteLength(source);
   return bytes === image.bytes && sha256(source) === image.sha256 &&
@@ -52,6 +58,8 @@ export function projectKefuProofReaderPredecessor(file: string, source: string):
   if (file === 'workers-ts/test/public-product-estimate-source-continuity.test.ts') {
     return projectApprovedDependencyPredecessor(file, projectSeckillVisibilityPredecessor(file, source));
   }
+  const route = presaleRoute.sources.find(entry => entry.file === file);
+  if (route) source = reverse(route, source);
   const refund = walletRefund.sources.find(entry => entry.file === file);
   if (refund) source = reverse(refund, source);
   const latest = recovery.sources.find(entry => entry.file === file);
