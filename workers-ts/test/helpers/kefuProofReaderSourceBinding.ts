@@ -29,6 +29,11 @@ const cashierRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/assist
 if (sha256(cashierRaw) !== 'b6757e94e6b29fd7d6b664e6e2695d02e9909de3159295432f4038fb93dd298f') throw Error('Assisted cashier source evidence differs');
 const cashier: Pick<Proof, 'sources'> = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(cashierRaw));
 
+const recoveryRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/assisted-payment-recovery-predecessor-20261203.json'));
+if (sha256(recoveryRaw) !== '70b2ce17d47f290d7180579b1443604e527f00894b0ab33314aafc99a96725a0') throw Error('Assisted payment recovery source evidence differs');
+const recovery: Proof = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(recoveryRaw));
+if (recovery.predecessorCommit !== 'c6623b49194d293a0ae7d27e6b7439dbfb944c38') throw Error('Assisted payment recovery predecessor differs');
+
 function matches(source: string, image: Image): boolean {
   const bytes = Buffer.byteLength(source);
   return bytes === image.bytes && sha256(source) === image.sha256 &&
@@ -41,8 +46,13 @@ export function projectKefuProofReaderPredecessor(file: string, source: string):
   if (file === 'workers-ts/test/public-product-estimate-source-continuity.test.ts') {
     return projectApprovedDependencyPredecessor(file, projectSeckillVisibilityPredecessor(file, source));
   }
+  const latest = recovery.sources.find(entry => entry.file === file);
+  if (latest) source = reverse(latest, source);
   const row = cashier.sources.find(entry => entry.file === file) ?? proof.sources.find(entry => entry.file === file);
-  if (!row) return source;
+  return row ? reverse(row, source) : source;
+}
+
+function reverse(row: Proof['sources'][number], source: string): string {
   if (!matches(source, row.current)) throw Error('Kefu proof reader complete current source differs');
   const lines = source.match(/[^\n]*\n|[^\n]+$/g) ?? [];
   let boundary = lines.length;

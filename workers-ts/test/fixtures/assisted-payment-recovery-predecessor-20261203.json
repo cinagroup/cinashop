@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "predecessorCommit": "c6623b49194d293a0ae7d27e6b7439dbfb944c38",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/admin/AdminAssistedOrderService.ts",
+      "current": {
+        "bytes": 60151,
+        "sha256": "2c2e61ddd7d95a23ff6b17c211445dd35631c22e1f214d4526d24b69a23a4586",
+        "gitBlobSha1": "d1ceb945e03866156380faf12efc22ad3c4a2fc2"
+      },
+      "predecessor": {
+        "bytes": 59207,
+        "sha256": "1964fa3dfaec83f67610a57cf05615fa3cfe4a410e45ed80160183fd947a7b0d",
+        "gitBlobSha1": "855470fc546fb3a83259a0093ce7286a7af1f84f"
+      },
+      "inverseEdits": [
+        {
+          "start": 1016,
+          "after": [
+            "  private authorizePayment(adminId: number, uid: number, orderNo: string, expectedPayCents: number, payType: string, auditMessage: string) {\n"
+          ],
+          "before": [
+            "  private authorizePayment(adminId: number, uid: number, expectedPayCents: number) {\n"
+          ]
+        },
+        {
+          "start": 1020,
+          "after": [
+            "        order.orderId !== orderNo || order.uid !== uid || order.staffId !== adminId || order.isChannel !== 2 ||\n"
+          ],
+          "before": [
+            "        order.uid !== uid || order.staffId !== adminId || order.isChannel !== 2 ||\n"
+          ]
+        },
+        {
+          "start": 1026,
+          "after": [
+            "      const audits = await tx.select({ message: storeOrderStatus.changeMessage, time: storeOrderStatus.changeTime })\n",
+            "        .from(storeOrderStatus)\n",
+            "        .where(and(eq(storeOrderStatus.oid, order.id), eq(storeOrderStatus.changeType, \"admin_assisted_pay\"))).limit(2);\n",
+            "      if (order.paid === 1) {\n",
+            "        if (order.payType !== payType || order.tradeNo !== '' || order.payTime <= 0) {\n",
+            "          throw new ValidateException(\"订单已通过其他方式支付，请查询支付状态\");\n",
+            "        }\n",
+            "        if (audits.length !== 1 || audits[0].message !== auditMessage || audits[0].time !== order.payTime) {\n",
+            "          throw new ValidateException(\"无法核对原代客收款记录，请查询支付状态\");\n",
+            "        }\n",
+            "        return;\n",
+            "      }\n",
+            "      if (audits.length) throw new ValidateException(\"未支付订单已有收款记录，请核对原交易\");\n",
+            "      if (await hasInitiatedAssistedProviderPayment(tx, order.orderId)) {\n"
+          ],
+          "before": [
+            "      if (order.paid === 0 && await hasInitiatedAssistedProviderPayment(tx, order.orderId)) {\n"
+          ]
+        },
+        {
+          "start": 1054,
+          "after": [
+            "      const auditMessage = `管理员 ${adminId} 确认代客订单 ${order.orderId} 收款（买家 ${order.uid}，${payType}，${order.payPrice} 元）`;\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1058,
+          "after": [
+            "        authorizeBeforePayment: this.authorizePayment(adminId, uid, order.orderId, expectedPayCents, payType, auditMessage),\n"
+          ],
+          "before": [
+            "        authorizeBeforePayment: this.authorizePayment(adminId, uid, expectedPayCents),\n",
+            "        allowAlreadyPaid: (locked) =>\n",
+            "          locked.uid === uid && locked.staffId === adminId && locked.isChannel === 2,\n"
+          ]
+        },
+        {
+          "start": 1061,
+          "after": [
+            "          changeMessage: auditMessage,\n"
+          ],
+          "before": [
+            "          changeMessage: `管理员 ${adminId} 确认代客订单 ${order.orderId} 收款`,\n"
+          ]
+        },
+        {
+          "start": 1068,
+          "after": [
+            "    if (order.paid === 1) throw new ValidateException(\"订单已支付，请查询支付状态\");\n"
+          ],
+          "before": [
+            "    if (order.paid === 1) return { status: \"SUCCESS\", result: { order_id: order.orderId } };\n"
+          ]
+        },
+        {
+          "start": 1082,
+          "after": [
+            "    if (provider.paid === true) throw new ValidateException(\"订单已支付，请查询支付状态\");\n"
+          ],
+          "before": [
+            "    if (provider.paid === true) return { status: \"SUCCESS\", result: { order_id: order.orderId } };\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

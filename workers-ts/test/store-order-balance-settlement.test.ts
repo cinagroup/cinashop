@@ -37,6 +37,7 @@ function scenario(read: Partial<typeof initial> = {}, locked: Partial<typeof ini
   let state = { order: { ...quoted, ...locked }, bills: [] as string[], updates: [] as string[] };
   const attempts: string[] = [];
   let suppressPaidUpdate = false;
+  let suppressBalanceBill = false;
   const container = {
     storeOrderDao: { findByOrderId: async () => ({ ...quoted }) },
     db: {
@@ -70,9 +71,11 @@ function scenario(read: Partial<typeof initial> = {}, locked: Partial<typeof ini
             },
           }) }),
           insert: (table: unknown) => ({
-            values: async (bill: { type: string }) => {
+            values: (bill: { type: string }) => {
               expect(table).toBe(userBill);
+              if (bill.type === 'pay_product' && suppressBalanceBill) return { returning: async () => [] };
               staged.bills.push(bill.type);
+              return { returning: async () => [{ id: staged.bills.length }] };
             },
           }),
         };
@@ -84,6 +87,7 @@ function scenario(read: Partial<typeof initial> = {}, locked: Partial<typeof ini
   } as unknown as Container;
   const service = new StoreOrderPayService(container, {} as Env);
   return { container, pay: (method = 'yue') => service.pay(6, initial.orderId, method, 'h5'),
+    suppressBill: (value: boolean) => { suppressBalanceBill = value; },
     state: () => state, attempts, suppress: (value: boolean) => { suppressPaidUpdate = value; } };
 }
 
@@ -149,6 +153,19 @@ describe('store order balance settlement with the original buyer and server-obse
     const f = scenario({}, { uid: 99 });
     await expect(f.pay()).rejects.toThrow('订单不属于当前用户');
     expect(f.attempts).toEqual([]);
+  });
+
+  it('rolls back both debits when the balance ledger insert is suppressed', async () => {
+    const f = scenario();
+    f.suppressBill(true);
+    await expect(f.pay()).rejects.toThrow('余额扣款账单未写入');
+    expect(f.attempts).toEqual(['integral', 'nowMoney']);
+    expect(f.state()).toEqual({ order: initial, bills: [], updates: [] });
+    expect(effects.enqueue).not.toHaveBeenCalled();
+    f.suppressBill(false);
+    await f.pay();
+    expect(f.state().bills).toEqual(['storeIntegral_use_integral', 'pay_product']);
+    expect(effects.enqueue).toHaveBeenCalledTimes(1);
   });
 
   it.each(['yue', 'cash'])('aborts the entire %s transaction when the paid UPDATE returns no row', async method => {

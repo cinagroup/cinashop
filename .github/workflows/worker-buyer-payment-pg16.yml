@@ -5,6 +5,8 @@ on:
   pull_request:
     paths:
       - "workers-ts/src/controllers/api/v1/PayController.ts"
+      - "workers-ts/src/controllers/api/v1/AdminController.ts"
+      - "workers-ts/src/services/admin/AdminAssistedOrderService.ts"
       - "workers-ts/src/services/order/StoreOrderPayService.ts"
       - "workers-ts/src/services/payment/LocalPaymentAdmission.ts"
       - "workers-ts/src/services/order/OrderOutboxService.ts"
@@ -19,6 +21,8 @@ on:
     branches: [main]
     paths:
       - "workers-ts/src/controllers/api/v1/PayController.ts"
+      - "workers-ts/src/controllers/api/v1/AdminController.ts"
+      - "workers-ts/src/services/admin/AdminAssistedOrderService.ts"
       - "workers-ts/src/services/order/StoreOrderPayService.ts"
       - "workers-ts/src/services/payment/LocalPaymentAdmission.ts"
       - "workers-ts/src/services/order/OrderOutboxService.ts"

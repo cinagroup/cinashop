@@ -374,12 +374,13 @@ async function applyStoreOrderPaymentCore(
       .where(and(eq(storeOrderInvoice.orderId, order.id), eq(storeOrderInvoice.isDel, 0)));
     const outbox = await enqueueOrderPaidEvent(tx, paidOrder, now);
     if (params.audit) {
-      await tx.insert(storeOrderStatus).values({
+      const [audit] = await tx.insert(storeOrderStatus).values({
         oid: paidOrder.id,
         changeType: params.audit.changeType,
         changeMessage: params.audit.changeMessage,
         changeTime: now,
-      });
+      }).returning({ id: storeOrderStatus.id });
+      if (!audit) throw new ValidateException("订单收款审计未写入");
     }
     return { outcome: "paid", outbox };
   });
@@ -444,13 +445,15 @@ export async function applyStoreOrderBalancePayment(
         .set({ nowMoney: sql`now_money - ${payAmount}` })
         .where(and(
           eq(userTable.uid, params.uid),
+          eq(userTable.status, 1),
           eq(userTable.isDel, 0),
+          sql`${userTable.deleteTime} IS NULL`,
           sql`now_money >= ${payAmount}`,
         ))
         .returning({ uid: userTable.uid, nowMoney: userTable.nowMoney });
       if (!updated.length) throw new ValidateException("余额不足");
 
-      await tx.insert(userBillTable).values({
+      const [bill] = await tx.insert(userBillTable).values({
         uid: params.uid,
         linkId: order.orderId,
         pm: 0,
@@ -462,7 +465,8 @@ export async function applyStoreOrderBalancePayment(
         mark: `余额支付订单 ${order.orderId}`,
         status: 1,
         addTime: now,
-      });
+      }).returning({ id: userBillTable.id });
+      if (!bill) throw new ValidateException("余额扣款账单未写入");
     }
 
     const paidRows = await tx
