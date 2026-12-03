@@ -51,7 +51,11 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     // The earlier catalogue metadata successor has its own pinned inverse; its
     // test was an accepted checkpoint addition, not an October merge edit.
     name==='workers-ts/test/diy-seckill-author-catalog.test.ts');
-  if(!adminAuthor&&!unchangedCheckpointSuccessor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
+  // Server navigation reconciliation changes a source the main parent retained
+  // without an October merge edit. Its historical reader still needs the exact
+  // reviewed new inverse before the older membership source tests.
+  const fabRegistrySuccessor=name==='workers-ts/src/services/content/FabRouteRegistry.ts';
+  if(!adminAuthor&&!unchangedCheckpointSuccessor&&!fabRegistrySuccessor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
   const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);
   const input=adminAuthor?projectAdminAuthorInput(name,text):projectMigrationMergeInput(name,text);
   const original=projectMigrationMergeSource(name,input,parent);

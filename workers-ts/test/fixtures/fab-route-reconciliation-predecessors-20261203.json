@@ -1,0 +1,116 @@
+{
+  "schema": "fab-route-reconciliation-predecessors/v1",
+  "predecessorCommit": "cf75307557482b2bc30b9575d4f75e45da92abac",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 24775,
+        "sha256": "b25e932ff7d81f9c224bf44c59dc93e7f6260bb93f778028b26dd7364a7b557c",
+        "gitBlobSha1": "2e87423e81c23cffa80fffde60b92d896b6577d6"
+      },
+      "predecessor": {
+        "bytes": 23413,
+        "sha256": "f1f462e1767ec99a0b5febc70e7578d418fea7f3253910303fc50789ce1b251e",
+        "gitBlobSha1": "631c232e60a774cf9ff6294307cea243e2dfaf8a"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 306,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 598,
+          "removeBytes": 120,
+          "restoreUtf8": "\n"
+        },
+        {
+          "start": 2183,
+          "removeBytes": 36,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3769,
+          "removeBytes": 133,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5414,
+          "removeBytes": 30,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9344,
+          "removeBytes": 155,
+          "restoreUtf8": "  \"/pages/users/user_invoice_order/index\": { target: \"/pages/user/invoice\", coverage: \"partial_replacement\" },\n"
+        },
+        {
+          "start": 17880,
+          "removeBytes": 109,
+          "restoreUtf8": "  \"/pages/goods/goods_comment_con/index\": { target: \"/pages/order/reply\", coverage: \"candidate_covered\" },\n"
+        },
+        {
+          "start": 22678,
+          "removeBytes": 547,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 24361,
+          "removeBytes": 145,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-fab-settings.test.ts",
+      "current": {
+        "bytes": 13361,
+        "sha256": "47fa0bf537e1f541e38341696e036c18714bc2ef9670eb91081be393d3b0b248",
+        "gitBlobSha1": "2182a73fe48e35af36012839df56ca82f4f45571"
+      },
+      "predecessor": {
+        "bytes": 11659,
+        "sha256": "a57e57e70970fec1321c4c06ff58ce88f5702e2913f3257ab93fd6f3275d227c",
+        "gitBlobSha1": "8ca3c6393c0314b1de54331f30c66734026309aa"
+      },
+      "inverseEdits": [
+        {
+          "start": 941,
+          "removeBytes": 264,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1418,
+          "removeBytes": 94,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3497,
+          "removeBytes": 1344,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ],
+  "readerWiring": {
+    "file": "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
+    "current": {
+      "bytes": 6754,
+      "sha256": "834dc6a0145a84e978945c193fc4580eae2d782a71e86255ea620a643da72268",
+      "gitBlobSha1": "ed68baf8bf1eb4cc59b08b9ff9de18369bbdad8a"
+    },
+    "predecessor": {
+      "bytes": 6412,
+      "sha256": "40c92bfe2317835a43d9d9f9f3b4e6447349045fff4a34729340f711d21a1662",
+      "gitBlobSha1": "7ad591b4c42857c857deeb35b100e8903f5dfec5"
+    },
+    "inverseEdits": [
+      {
+        "start": 3893,
+        "removeBytes": 508,
+        "restoreUtf8": "  if(!adminAuthor&&!unchangedCheckpointSuccessor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;\n"
+      }
+    ]
+  }
+}

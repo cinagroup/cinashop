@@ -12,9 +12,12 @@ const values = () => ({ ...fabDefaults(), main_ago_image: '/legacy/main.png', bu
 describe('complete FAB input and historical numeric preservation', () => {
   it('keeps the exact opaque navigation registry equal to the real Uniapp registry', () => {
     const shared = [
+      ['publicProductReviewRoute', ['publicReviewQuery','publicReviewListPath','publicReviewDetailPath','legacyPublicReviewListPath','legacyPublicReviewDetailPath']],
+      ['buyerReviewRoute', ['buyerReviewLegacyPath','buyerReviewQuery','buyerReviewPageRoute']],
       ['communityRoute', ['resolveCommunityPageRoute']],
       ['customerWorkRoute', ['resolveCustomerWorkPageRoute']],
       ['divisionStaff', ['divisionStaffInviteReturnPath', 'parseDivisionStaffInviteRoute']],
+      ['legacyInviteLottery', ['legacyInviteLotteryPath','resolveLegacyInviteLotteryRoute']],
     ] as const;
     function actualRegistry(file: URL): string {
       const source = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
@@ -42,6 +45,18 @@ describe('complete FAB input and historical numeric preservation', () => {
     }
     expect(actualRegistry(new URL('../src/services/content/FabRouteRegistry.ts', import.meta.url)))
       .toBe(actualRegistry(new URL('../../view/uniapp-ts/src/config/navigation.ts', import.meta.url)));
+  });
+  it('uses the actual review, invoice, assigned-order and invitation routes with the client’s identity validation',()=>{
+    expect(REGISTERED_PAGE_ROUTES.has('/pages/merchant/assignedOrders')).toBe(true);
+    expect(fabLink('/pages/merchant/assignedOrders')).toMatchObject({target:'/pages/merchant/assignedOrders'});
+    expect(fabLink('/pages/users/user_invoice_order/index?order_id=OID-1')).toMatchObject({target:'/pages/user/invoiceOrder?orderId=OID-1',partial:true});
+    expect(fabLink('/pages/goods/goods_comment_list/index?id=7')).toMatchObject({target:'/pages/goods/commentList?productId=7'});
+    expect(fabLink('/pages/goods/goods_comment_con/comment_con?id=9')).toMatchObject({target:'/pages/goods/commentDetail?id=9'});
+    expect(fabLink('/pages/goods/goods_comment_con/index?uni=OID-1&unique=item')).toMatchObject({target:'/pages/order/reply?orderId=OID-1&unique=item',partial:true});
+    expect(fabLink('/pages/goods/lottery/grids/index?type=5&spread=7')).toMatchObject({target:'/pages/activity/lottery?factor=5&spread=7'});
+    for(const link of ['/pages/goods/goods_comment_list/index?id=7&productId=7','/pages/goods/goods_comment_con/comment_con?id=0',
+      '/pages/goods/goods_comment_con/index?uni=OID-1&uid=7','/pages/goods/lottery/grids/index?type=5&spread=7&spid=8'])
+      expect(()=>fabLink(link)).toThrow();
   });
   it('links the actual registered community and independent legacy member barcode pages directly', () => {
     for (const page of ['/pages/goods/productCommunity', '/pages/users/user_member_code/index']) {

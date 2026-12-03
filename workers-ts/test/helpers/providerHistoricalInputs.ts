@@ -118,6 +118,10 @@ const presaleBusinessRaw = readFileSync(resolve(import.meta.dirname, '../fixture
 if (sha(presaleBusinessRaw) !== '849a0dc8a594c53d7dcc95c68c1f29a1429245d155c653eacf427d537f50eb2c') throw Error('Presale finance integral work historical inputs differ');
 const presaleBusiness: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(presaleBusinessRaw));
 if (presaleBusiness.schema !== 'presale-finance-integral-work-predecessors/v1' || presaleBusiness.predecessorCommit !== '14b479a69fac23d74bc611c7f33846f0333e3dbc') throw Error('Presale finance integral work history origin differs');
+const fabRouteRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/fab-route-reconciliation-predecessors-20261203.json'));
+if (sha(fabRouteRaw) !== '8ecd91b4120dfd4fe4eff5e0e307a313f9c026959fd62ff1a49efee03c552e86') throw Error('FAB route reconciliation historical inputs differ');
+const fabRoute: { schema: string; predecessorCommit: string; sources: Row[]; readerWiring: Row } = JSON.parse(decode(fabRouteRaw));
+if (fabRoute.schema !== 'fab-route-reconciliation-predecessors/v1' || fabRoute.predecessorCommit !== 'cf75307557482b2bc30b9575d4f75e45da92abac') throw Error('FAB route reconciliation origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -167,6 +171,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  if (file === fabRoute.readerWiring.file) source = reverse(fabRoute.readerWiring, source);
   if (file === seckillCatalogMergeReader.file) source = reverse(seckillCatalogMergeReader, source);
   if (file === combinationMergeReader.file) source = reverse(combinationMergeReader, source);
   const lotteryInvitationRow = lotteryInvitation.membership.find(row => row.file === file);
@@ -196,8 +201,15 @@ export function projectPresaleBusinessHistoricalInput(file: string, source: stri
   return row ? reverse(row, source) : source;
 }
 
+/** Exact reviewed server navigation successor, not a runtime route reader. */
+export function projectFabRouteHistoricalInput(file: string, source:string): string {
+  const row = fabRoute.sources.find(item=>item.file===file);
+  return row ? reverse(row, source) : source;
+}
+
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  source = projectFabRouteHistoricalInput(file, source);
   source = projectPresaleBusinessHistoricalInput(file, source);
   source = projectBusinessDisplayHistoricalInput(file, source);
   const lotteryInvitationRow = lotteryInvitation.merge.find(row => row.file === file);

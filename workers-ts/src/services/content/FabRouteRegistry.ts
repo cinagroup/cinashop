@@ -1,7 +1,9 @@
+import { publicReviewQuery,publicReviewListPath,publicReviewDetailPath,legacyPublicReviewListPath,legacyPublicReviewDetailPath } from '../../../../view/common/publicProductReviewRoute';
+import { buyerReviewLegacyPath,buyerReviewQuery,buyerReviewPageRoute } from '../../../../view/common/buyerReviewRoute';
 import { resolveCommunityPageRoute } from "../../../../view/common/communityRoute";
 import { resolveCustomerWorkPageRoute } from '../../../../view/common/customerWorkRoute';
 import { divisionStaffInviteReturnPath, parseDivisionStaffInviteRoute } from '../../../../view/common/divisionStaff';
-
+import { legacyInviteLotteryPath, resolveLegacyInviteLotteryRoute } from '../../../../view/common/legacyInviteLottery';
 export type LegacyRouteCoverage = "candidate_covered" | "partial_replacement";
 
 export interface LegacyRouteRule {
@@ -44,6 +46,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/delivery/scanDetail",
   "/pages/merchant/statistics",
   "/pages/merchant/orders",
+  "/pages/merchant/assignedOrders",
   "/pages/merchant/orderDetail",
   "/pages/merchant/delivery",
   "/pages/merchant/refund",
@@ -94,6 +97,9 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/order/detail",
   "/pages/order/express",
   "/pages/order/reply",
+  "/pages/goods/goods_comment_con/index",
+  "/pages/goods/goods_comment_list/index",
+  "/pages/goods/goods_comment_con/comment_con",
   "/pages/order/refundApply",
   "/pages/order/refundList",
   "/pages/order/refundDetail",
@@ -144,6 +150,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/annex/offline_pay/index",
   "/pages/annex/offline_result/index",
   "/pages/user/invoice",
+  "/pages/user/invoiceOrder",
   "/pages/goods/search",
   "/pages/goods/commentList",
   "/pages/goods/commentDetail",
@@ -208,7 +215,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/users/user_vip_areer/index": { target: "/pages/user/growthRecords", coverage: "candidate_covered" },
   "/pages/users/message_center/index": { target: "/pages/user/message", coverage: "candidate_covered" },
   "/pages/users/message_center/messageDetail": { target: "/pages/user/messageDetail", coverage: "candidate_covered" },
-  "/pages/users/user_invoice_order/index": { target: "/pages/user/invoice", coverage: "partial_replacement" },
+  "/pages/users/user_invoice_order/index": { target: "/pages/user/invoiceOrder", coverage: "partial_replacement", queryAliases: { order_id: "orderId" } },
   "/pages/users/scan_login/index": { target: "/pages/auth/scanLogin", coverage: "candidate_covered" },
   "/pages/users/user_invoice_list/index": { target: "/pages/user/invoice", coverage: "candidate_covered" },
   "/pages/users/user_invoice_form/index": { target: "/pages/user/invoice", coverage: "partial_replacement" },
@@ -298,7 +305,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
     queryAliases: { order_id: "orderId", totalPrice: "amount" },
   },
   "/pages/goods/goods_comment_list/index": { target: "/pages/goods/commentList", coverage: "candidate_covered" },
-  "/pages/goods/goods_comment_con/index": { target: "/pages/order/reply", coverage: "candidate_covered" },
+  "/pages/goods/goods_comment_con/index": { target: "/pages/order/reply", coverage: "partial_replacement" },
   "/pages/goods/goods_comment_con/comment_con": { target: "/pages/goods/commentDetail", coverage: "candidate_covered" },
   "/pages/goods/goods_comment_con/lottery_comment": { target: "/pages/order/reply", coverage: "partial_replacement" },
   "/pages/goods/goods_logistics/index": { target: "/pages/order/express", coverage: "candidate_covered" },
@@ -382,6 +389,13 @@ function resolveLegacyActivityDetail(query: string): string {
 }
 
 export function resolveRegisteredPageRoute(path: string, query = ""): string {
+  if([publicReviewListPath,publicReviewDetailPath,legacyPublicReviewListPath,legacyPublicReviewDetailPath].includes(path)){
+    const detail=path===publicReviewDetailPath||path===legacyPublicReviewDetailPath;
+    try{return(detail?publicReviewDetailPath+'?id=':publicReviewListPath+'?productId=')+publicReviewQuery(query,detail);}catch{return '';}
+  }
+  if(path===buyerReviewLegacyPath||path==='/pages/order/reply'){
+    try { const q=buyerReviewQuery(query,path===buyerReviewLegacyPath);return buyerReviewPageRoute(q); } catch { return ''; }
+  }
   const community = resolveCommunityPageRoute(path, query);
   if (community !== null) return community;
   const work = resolveCustomerWorkPageRoute(path, query);
@@ -401,6 +415,10 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
   }
   if (path === "/pages/activity/goods_details/index") return resolveLegacyActivityDetail(query);
   if (path === "/pages/activity/integralDetail") return resolveLegacyActivityDetail(`${query}&type=4`);
+  if (path === legacyInviteLotteryPath) {
+    const invite = resolveLegacyInviteLotteryRoute(query);
+    if (invite !== null) return invite;
+  }
   const rule = LEGACY_ROUTE_RULES[path];
   const target = rule?.target ?? path;
   if (!REGISTERED_PAGE_ROUTES.has(target)) return "";
