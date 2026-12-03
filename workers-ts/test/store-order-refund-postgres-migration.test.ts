@@ -30,7 +30,8 @@ describe("订单退款 PostgreSQL 迁移", () => {
     expect(planned).toBeLessThan(finalize.indexOf("await lockOrderSettlementUsers(tx, order, lineCompensation?.earnedIncome?.orderId)"));
     expect(planned).toBeLessThan(finalize.indexOf(".set({ refundType: 6, refundedTime: now, refundedPrice: refundAmount })"));
     expect(source).toContain("await recordSupplierRefund(tx, order, refundId, refundAmount, cumulativeCents, now, lineCompensation)");
-    expect(source).toContain("await finalizeStoreOrderRefund(this.container, refundId)");
+    expect(source).toMatch(/await finalizeStoreOrderRefund\(this\.container,\s*refundId,\s*undefined,\s*undefined,\s*this\.env\)/);
+    expect(finalize).toContain("await recordWalletOrderRefundHistory(tx, order, refundAmount, balanceRows[0].nowMoney, now)");
     expect(source).toContain("paidCents === 0 && order.type === 4 && order.payIntegral > 0");
     expect(source).toContain("cumulativeNum >= order.totalNum");
     expect(source).toContain("missingLegacyActivityMain && legacyActivitySnapshot");

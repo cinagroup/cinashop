@@ -27,6 +27,7 @@ const CLONED_TABLES = [
   "out_interface",
   "user",
   "user_bill",
+  "user_money",
   "user_brokerage",
   "supplier_flowing_water",
   "supplier_transactions",
@@ -43,6 +44,7 @@ const CLONED_TABLES = [
 
 const LOCAL_SEQUENCE_TABLES = [
   "user_bill",
+  "user_money",
   "user_brokerage",
   "supplier_flowing_water",
   "supplier_transactions",
@@ -138,6 +140,7 @@ async function publicSnapshot(db: DbClient): Promise<PublicSnapshot> {
       UNION ALL SELECT 'out_interface', count(*) FROM public.out_interface
       UNION ALL SELECT 'user', count(*) FROM public."user"
       UNION ALL SELECT 'user_bill', count(*) FROM public.user_bill
+      UNION ALL SELECT 'user_money', count(*) FROM public.user_money
       UNION ALL SELECT 'user_brokerage', count(*) FROM public.user_brokerage
       UNION ALL SELECT 'supplier_flowing_water', count(*) FROM public.supplier_flowing_water
       UNION ALL SELECT 'supplier_transactions', count(*) FROM public.supplier_transactions
@@ -158,6 +161,7 @@ async function publicSnapshot(db: DbClient): Promise<PublicSnapshot> {
       CASE WHEN is_called THEN last_value::text ELSE NULL END AS last_value
     FROM (
       SELECT 'user_bill_id_seq' AS sequence_name, last_value, is_called FROM public.user_bill_id_seq
+      UNION ALL SELECT 'user_money_id_seq', last_value, is_called FROM public.user_money_id_seq
       UNION ALL SELECT 'user_brokerage_id_seq', last_value, is_called FROM public.user_brokerage_id_seq
       UNION ALL SELECT 'supplier_flowing_water_id_seq', last_value, is_called FROM public.supplier_flowing_water_id_seq
       UNION ALL SELECT 'supplier_transactions_id_seq', last_value, is_called FROM public.supplier_transactions_id_seq

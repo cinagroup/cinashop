@@ -4,6 +4,8 @@ import { Hono } from 'hono';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminAssistedPay, adminAssistedPayStatus } from '../src/controllers/api/v1/AdminController';
 import { errorHandler } from '../src/middleware/error';
+import { execute as executeAdminRefund } from '../src/controllers/api/v1/AdminRefundOperationController';
+import { md5 } from '../src/utils/jwt';
 import { moneyList } from '../src/controllers/api/v1/V2UserCompatibilityController';
 import { orderPay } from '../src/controllers/api/v1/PayController';
 import type { AppVariables, Env } from '../src/env';
@@ -321,5 +323,84 @@ describe.sequential('buyer wallet and assisted cashier recovery on PostgreSQL 16
     }
     expect(await assisted(fixture.db, q, 'cash')).toMatchObject({ status: 200, data: { status: 'SUCCESS' } });
     expect(queue).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe.sequential('member wallet refund history through the Admin refund operation on PostgreSQL 16', () => {
+  async function executeRefund(db: DbClient, admin: number, refund: { id: number; orderNo: string; uid: number; oid: number }, key: string) {
+    const app = new Hono<{ Variables: AppVariables; Bindings: Env }>();
+    app.onError(errorHandler);
+    app.post('/adminapi/refund/operations/execute/:id', async (c, next) => {
+      c.set('container', createContainerFromDb(db));
+      c.set('adminId', admin);
+      c.set('adminInfo', { id: admin, account: 'fixture', realName: '', roles: '', divisionId: 0, level: 0 });
+      c.set('socketAuthId', admin);
+      c.set('socketAuthVersion', md5('wallet-refund-test'));
+      c.set('socketTokenExp', Math.floor(Date.now() / 1000) + 3600);
+      await next();
+    }, executeAdminRefund);
+    const reply = await app.request('/adminapi/refund/operations/execute/' + refund.id, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key, 'X-Refund-Operation-Scope': `v1:admin:${admin}` },
+      body: JSON.stringify({ version: 'admin-refund-operation-v1', action: 'refund',
+        review: { uid: refund.uid, storeOrderId: refund.oid, storeId: 0, supplierId: 0, orderId: refund.orderNo, refundPrice: '2.55' },
+        decision: { applyType: 1, refundType: 0, received: false } }),
+    }, env);
+    return reply.json();
+  }
+
+  it.each([[false, 'user_money', '余额退款明细未写入'], [true, 'user_bill', '余额退款账单未写入']] as const)(
+    'rolls back a suppressed refund record and recovers concurrent approval for split=%s', async (split, suppressedTable, message) => {
+    const q = await quote('5.10', 0);
+    const [staff] = await fixture.db.execute<{ id: number }>(sql`INSERT INTO public.system_admin(account,pwd,admin_type,level,status,is_del)
+      VALUES (${randomUUID().slice(0, 24)},'wallet-refund-test',1,0,1,0) RETURNING id`);
+    await fixture.db.execute(sql`UPDATE public.store_order SET total_num=2 WHERE id=${q.id}`);
+    await fixture.db.execute(sql`INSERT INTO public.store_order_cart_info(uid,oid,cart_id,cart_num,cart_info)
+      VALUES (${q.uid},${q.id},'100',2,${JSON.stringify({ productInfo: { store_name: '原订单商品' } })})`);
+    expect(await pay(fixture.db, q, 'yue')).toMatchObject({ status: 200, data: { paid: true } });
+
+    let oid = q.id;
+    if (split) {
+      await fixture.db.execute(sql`UPDATE public.store_order SET pid=-1 WHERE id=${q.id}`);
+      const [child] = await fixture.db.execute<{ id: number }>(sql`INSERT INTO public.store_order
+        (uid,order_id,"unique",pid,paid,pay_type,total_num,pay_price,status)
+        VALUES (${q.uid},${q.orderNo + 'c'},${q.orderNo + 'c'},${q.id},1,'yue',2,5.10,2) RETURNING id`);
+      oid = child.id;
+      await fixture.db.execute(sql`INSERT INTO public.store_order_cart_info(uid,oid,cart_id,cart_num,cart_info)
+        VALUES (${q.uid},${oid},'101',2,${JSON.stringify({ product: { storeName: '子单商品' } })})`);
+    } else {
+      await fixture.db.execute(sql`UPDATE public.store_order SET status=2 WHERE id=${oid}`);
+    }
+    const refundNo = q.orderNo + 'r';
+    const [application] = await fixture.db.execute<{ id: number }>(sql`INSERT INTO public.store_order_refund
+      (store_order_id,uid,order_id,apply_type,refund_num,refund_price)
+      VALUES (${oid},${q.uid},${refundNo},1,1,2.55) RETURNING id`);
+    const request = { id: application.id, uid: q.uid, oid, orderNo: refundNo }, key = randomUUID();
+    const run = (db: DbClient) => executeRefund(db, staff.id, request, key);
+    await fixture.exec(`CREATE FUNCTION public.fixture_skip_refund_money() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN IF NEW.type='pay_product_refund' THEN RETURN NULL; END IF; RETURN NEW; END $$;
+      CREATE TRIGGER fixture_skip_refund_money BEFORE INSERT ON public.${suppressedTable} FOR EACH ROW EXECUTE FUNCTION public.fixture_skip_refund_money()`);
+    try {
+      expect(await run(fixture.db)).toMatchObject({ status: 400, msg: message });
+      expect(await fixture.db.execute(sql`SELECT now_money FROM public."user" WHERE uid=${q.uid}`)).toEqual([{ now_money: '16.40' }]);
+      expect(await fixture.db.execute(sql`SELECT refund_type, refunded_price FROM public.store_order_refund WHERE id=${application.id}`))
+        .toEqual([{ refund_type: 0, refunded_price: '0.00' }]);
+      expect(await fixture.db.execute(sql`SELECT id FROM public.user_bill WHERE uid=${q.uid} AND type='pay_product_refund'`)).toHaveLength(0);
+      expect(await fixture.db.execute(sql`SELECT id FROM public.store_order_status WHERE oid=${oid} AND change_type='refund_price'`)).toHaveLength(0);
+      expect(await memberHistory(q.uid, 2)).toMatchObject({ status: 200, data: { count: 0, list: [] } });
+    } finally {
+      await fixture.exec(`DROP TRIGGER fixture_skip_refund_money ON public.${suppressedTable}; DROP FUNCTION public.fixture_skip_refund_money()`);
+    }
+    const replies = await fixture.withPeer!(peer => Promise.all([run(peer.db), run(fixture.db)]));
+    for (const reply of [...replies, await run(fixture.db)]) {
+      expect(reply).toMatchObject({ status: 200, data: { receipt: { outcome: 'balance-settled' } } });
+    }
+    expect(await fixture.db.execute(sql`SELECT now_money FROM public."user" WHERE uid=${q.uid}`)).toEqual([{ now_money: '18.95' }]);
+    expect(await fixture.db.execute(sql`SELECT link_id,number,balance FROM public.user_bill WHERE uid=${q.uid} AND type='pay_product_refund'`))
+      .toEqual([{ link_id: refundNo, number: '2.55', balance: '18.95' }]);
+    expect(await memberHistory(q.uid, 2)).toMatchObject({ status: 200, data: { count: 1, list: [{
+      uid: q.uid, link_id: String(q.id), title: '购买原订单商品', type_name: '商城购物退款', type: 'pay_product_refund',
+      number: '2.55', balance: '18.95', pm: 1, status: 1, mark: '订单余额退款2.55元',
+    }] } });
+    expect(await memberHistory(q.uid, 0)).toMatchObject({ status: 200, data: { count: 2 } });
   });
 });
