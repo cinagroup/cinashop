@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectCheckoutPickupHistoricalInput } = require('./checkoutPickupHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/home-coupon-proof-predecessors-20261204.json'));
 if (sha(raw) !== '53c9f200af487fbaed2c5492190ac8e0def7c71ee9b16f03b83861c5b508270a') throw Error('Home coupon immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectHomeCouponHistoricalInput(file, source) {
+  source = projectCheckoutPickupHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Home coupon complete current source differs');

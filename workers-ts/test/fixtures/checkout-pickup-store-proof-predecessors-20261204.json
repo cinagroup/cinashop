@@ -1,0 +1,331 @@
+{
+  "schema": "checkout-pickup-store-proof-predecessors/v1",
+  "predecessorCommit": "c490d969f6392fc6b71e997fd4f0c7ebd5fc3998",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/checkout-runtime.test.cjs",
+      "current": {
+        "bytes": 35062,
+        "sha256": "0bceb4f6ab89c22e25685114c6202e25526bc35d0b513ad29207ce522b727f80",
+        "gitBlobSha1": "8d4dca549738700c1615607d5a43284ed520b1c2"
+      },
+      "predecessor": {
+        "bytes": 34886,
+        "sha256": "936d1fb474ee13d5c156bc5011cd538c51704667ac0831e83a3dbbc910aec997",
+        "gitBlobSha1": "96b0f3b939605f1e9166cdc6267089ce383e0dab"
+      },
+      "inverseEdits": [
+        {
+          "start": 34886,
+          "removeBytes": 176,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/composables/useCheckout.ts",
+      "current": {
+        "bytes": 29972,
+        "sha256": "dc947b5c03ba911a4d461d3b812fa4be5fd9e927f44e8ec4b2182b23d13a6503",
+        "gitBlobSha1": "a080418ff5531dd1baf1c8e7bf72b1690697502d"
+      },
+      "predecessor": {
+        "bytes": 28777,
+        "sha256": "d5597aa5a14932cb3122e92fe8d650230f43529e2ad8ef82f68e2ed93a3c9d5a",
+        "gitBlobSha1": "3e33bc433f147f359e7212e0bdb15c5f3de8c57c"
+      },
+      "inverseEdits": [
+        {
+          "start": 383,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4849,
+          "removeBytes": 895,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13029,
+          "removeBytes": 29,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 22346,
+          "removeBytes": 371,
+          "restoreUtf8": "  function suspend() { invoiceFlow.clear(true); cartCouponPreselection?.revoke(); buyPreselection?.invalidate(); couponBuyValidated.value = false; couponBuyBound.value = false; resumeForm = uploads.value > 0; visible.value = false; generation++; shippingGeneration++; shippingLoading.value = false; quoteSession.reset(); couponSession.reset(); }\n"
+        },
+        {
+          "start": 27167,
+          "removeBytes": 515,
+          "restoreUtf8": "  function invoiceDocumentChange() { invoiceDocumentVisible.value = document.visibilityState !== 'hidden'; if (!invoiceDocumentVisible.value) invoiceFlow.clear(true); else if (visible.value && !pending.value && invoiceRouteCurrent()) void invoiceFlow.load(); }\n  function invoiceHashChange() { invoiceFlow.clear(true); if (visible.value && !invoiceRouteCurrent()) { quoteSession.reset(); error.value = '结算页面链接已变化，请重新进入结算'; } }\n"
+        },
+        {
+          "start": 28138,
+          "removeBytes": 29,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29209,
+          "removeBytes": 296,
+          "restoreUtf8": "  onHide(suspend); onUnload(suspend);\n  return { invoiceState, invoiceFlow, loading, error, load, locked, formLocked, items, displayItems, addresses, stores, addressId, storeId, shippingType, setShipping, contact, mark,\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/order/confirm.vue",
+      "current": {
+        "bytes": 18521,
+        "sha256": "46555a9cf58d3eeef0f831bf19723fa9f277b6ebc108d24c374cd9910c6b0623",
+        "gitBlobSha1": "bfa1b88c2f34163336967f04ca3f66f222ad3773"
+      },
+      "predecessor": {
+        "bytes": 16375,
+        "sha256": "562c82015bcedb1a39b5b40f9648c85fa4ff2023722a187684bb1c8f541226a1",
+        "gitBlobSha1": "aeb723afd8364c1ce63306c9fa320cae9c22657d"
+      },
+      "inverseEdits": [
+        {
+          "start": 2954,
+          "removeBytes": 1024,
+          "restoreUtf8": "          <button v-for=\"store in stores\" :key=\"store.id\" class=\"address\" :class=\"{ active: storeId === store.id }\" :disabled=\"locked\" @tap=\"storeId = store.id\">\n"
+        },
+        {
+          "start": 4094,
+          "removeBytes": 379,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4493,
+          "removeBytes": 507,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13720,
+          "removeBytes": 215,
+          "restoreUtf8": "const { invoiceState, invoiceFlow, loading, error, load, locked, formLocked, items, displayItems, addresses, stores, addressId, storeId, shippingType, setShipping, contact, mark,\n"
+        },
+        {
+          "start": 14408,
+          "removeBytes": 64,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16857,
+          "removeBytes": 298,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 996,
+        "sha256": "d980e29ddce829c317384440978d2f8bcac97a6fe05a3390e00bee15357c5562",
+        "gitBlobSha1": "1217204c876d1c4a85f3af5ed81e43d13812e85f"
+      },
+      "predecessor": {
+        "bytes": 942,
+        "sha256": "822c85288e31f4773ea4f38bdfc3de53483e754cbc9d4da69d68eed4a79930be",
+        "gitBlobSha1": "e1bc18a16e03bea59e1f1b10d26c374f559d9ca3"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 624,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/StoreOrderWriteoffController.ts",
+      "current": {
+        "bytes": 6482,
+        "sha256": "ed15bc8157492ea3a2fc0759a322dbfd70f58ef3e3d60e277743acf2d8299e60",
+        "gitBlobSha1": "60ddeaf21741bb3e7eb9f810cb931a5bb0381c2c"
+      },
+      "predecessor": {
+        "bytes": 6002,
+        "sha256": "3ecdaeaa779b7ab8f06fb959073f685a2a788f37d304e0104a9e64f936e93deb",
+        "gitBlobSha1": "acc719cc7d9725e82cd6558f1a18e2bd11096626"
+      },
+      "inverseEdits": [
+        {
+          "start": 279,
+          "removeBytes": 154,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2752,
+          "removeBytes": 263,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3105,
+          "removeBytes": 89,
+          "restoreUtf8": "  return jsonOk(c, rows);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 31202,
+        "sha256": "bbd32d9e95bd90a5e0e956f6faa138b6f989653b216a026d5404a4bf6cba6e35",
+        "gitBlobSha1": "24e7ef2a4f00051373a0a8c15d36ff825b9e24c8"
+      },
+      "predecessor": {
+        "bytes": 22722,
+        "sha256": "e602da69ddd93ddd5e59e3aeab81a1864761eae0e6ab82ffd9db6814c1b77ac8",
+        "gitBlobSha1": "ae2aa7cf6f9cd57796446c74dd547d7a60b66447"
+      },
+      "inverseEdits": [
+        {
+          "start": 40,
+          "removeBytes": 83,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 422,
+          "removeBytes": 1062,
+          "restoreUtf8": "import {storeSourceBinding as proof,reverseStoreSource,readStorePredecessor,readUserLabelPredecessor,userLabelSourceBinding,reverseUserLabelSource,buildStorePredecessorApiAuditReport} from './helpers/wechatAppAuthorSourceBinding';\n"
+        },
+        {
+          "start": 1820,
+          "removeBytes": 1309,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5940,
+          "removeBytes": 110,
+          "restoreUtf8": "  for(const[file,hash]of frozen.slice(start,start+64))expect(sha(readFileSync(resolve(root,file))),file).toBe(hash);\n"
+        },
+        {
+          "start": 6056,
+          "removeBytes": 4757,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13583,
+          "removeBytes": 1500,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16290,
+          "removeBytes": 12,
+          "restoreUtf8": " });\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/homeCouponHistoricalInput.cjs",
+      "current": {
+        "bytes": 2534,
+        "sha256": "be162037d324690a485e3894731e7c661e0f03aa5b11505344f34461ad974891",
+        "gitBlobSha1": "71599ba25e90bfadc43940e9b51a20b8db0f60ee"
+      },
+      "predecessor": {
+        "bytes": 2374,
+        "sha256": "08c90723d331fe483e63874e5b505e4dfdac30a3854b006ff14a7a2758bde12b",
+        "gitBlobSha1": "b2cc8979bdca2bd2195544c749db26944215c68e"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 97,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1432,
+          "removeBytes": 63,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/migrationMergeCheckpointReport.ts",
+      "current": {
+        "bytes": 334,
+        "sha256": "d05a65eda2bb1ae8322030ee817095a5e5f0229020396adb133d79899dcf4c19",
+        "gitBlobSha1": "3c7d820fe43f11e9393e274b41220a190c259331"
+      },
+      "predecessor": {
+        "bytes": 351,
+        "sha256": "b64303b90dd4f744b6d6c41ee7479ad585116373132ff87a750e946106cb48b0",
+        "gitBlobSha1": "129496fa91f7bfd766715a625043cbc6bd5ccec2"
+      },
+      "inverseEdits": [
+        {
+          "start": 56,
+          "removeBytes": 74,
+          "restoreUtf8": "import {buildAdminFrontendApiAuditReport as buildCurrentReport} from '../../scripts/admin-frontend-api-audit';\n"
+        },
+        {
+          "start": 209,
+          "removeBytes": 125,
+          "restoreUtf8": "export const buildAdminFrontendApiAuditReport=()=>projectAcceptedCheckpointReport(buildCurrentReport());\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/wechatAppAuthorSourceBinding.ts",
+      "current": {
+        "bytes": 24466,
+        "sha256": "c0b70fd90f66386b57a8aae388c65f93e457f6bb9f54429e43dab502ffdd7e2a",
+        "gitBlobSha1": "6b9bc8b7784286a4cddc5fc82c8cb506ea6657c3"
+      },
+      "predecessor": {
+        "bytes": 23506,
+        "sha256": "cb480183d88cf61c90b931d046684d08305c8783766e77ffa7598274a92beaab",
+        "gitBlobSha1": "a7e8acb0da0a71528512a8308ba91d031baf65f7"
+      },
+      "inverseEdits": [
+        {
+          "start": 1762,
+          "removeBytes": 212,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13047,
+          "removeBytes": 792,
+          "restoreUtf8": " const active=transforms.slice(0,layer+1);if(!active.some(row=>row.proof.sources.some(item=>item.file===name)||Boolean(row.proof.predecessor_publication?.some(item=>item.file===name))))return result;\n"
+        },
+        {
+          "start": 13951,
+          "removeBytes": 156,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/home-coupon-source-continuity.test.ts",
+      "current": {
+        "bytes": 2990,
+        "sha256": "8e28c50fc9424d01388f148074b328b8fcf29fcd893cf1acedf03362b57f422e",
+        "gitBlobSha1": "db7a1fa21757d66b2661c9168d3bfa2b4844b7b4"
+      },
+      "predecessor": {
+        "bytes": 2766,
+        "sha256": "46257996422800e05c89d6d395ce5ecfef54675258224e9840b046c150162617",
+        "gitBlobSha1": "1409ce78ea29cff9d1e49c5ce20de32d80d356bb"
+      },
+      "inverseEdits": [
+        {
+          "start": 242,
+          "removeBytes": 94,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2387,
+          "removeBytes": 294,
+          "restoreUtf8": "    const current=physical(row.file);expect(image(current)).toEqual(row.current);\n    const prior=projectHomeCouponHistoricalInput(row.file,current);expect(image(prior)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 2718,
+          "removeBytes": 149,
+          "restoreUtf8": "    for(const altered of [prior,current+'\\n',current.slice(1),current.replace(/^[\\s\\S]/u,current[0]==='a'?'b':'a')])\n"
+        }
+      ]
+    }
+  ]
+}
