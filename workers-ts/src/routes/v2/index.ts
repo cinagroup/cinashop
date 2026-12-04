@@ -15,6 +15,7 @@ import * as UserMessageController from "@/controllers/api/v1/UserMessageControll
 import * as V2UserCompatibilityController from "@/controllers/api/v1/V2UserCompatibilityController";
 import * as InviteDashboardController from "@/controllers/api/v1/InviteDashboardController";
 import * as MemberSpendingController from "@/controllers/api/v1/MemberSpendingController";
+import * as BuyerWalletReadController from "@/controllers/api/v1/BuyerWalletReadController";
 import * as V2PromotionCompatibilityController from "@/controllers/api/v1/V2PromotionCompatibilityController";
 import * as V2WechatAuthController from "@/controllers/api/v1/V2WechatAuthController";
 import type { AppVariables, Env } from "@/env";
@@ -81,6 +82,8 @@ v2Routes.post("/user/user_update", authMiddleware({ force: true }), V2UserCompat
 v2Routes.get("/user/wechat", authMiddleware({ force: true }), V2UserCompatibilityController.refreshWechatProfile);
 v2Routes.get("/user/money_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.moneyList);
 v2Routes.get("/user/spending_records", MemberSpendingController.privateMemberSpendingResponse, authMiddleware({ force: true, readOnly: true }), MemberSpendingController.read);
+v2Routes.get("/user/wallet_overview", BuyerWalletReadController.privateBuyerWalletResponse, authMiddleware({ force: true, readOnly: true }), BuyerWalletReadController.overview);
+v2Routes.get("/user/wallet_history", BuyerWalletReadController.privateBuyerWalletResponse, authMiddleware({ force: true, readOnly: true }), BuyerWalletReadController.history);
 v2Routes.post("/user/money_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.distributionLedger);
 v2Routes.get("/agent/agent_user_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.agentUserList);
 v2Routes.get("/agent/agent_info", authMiddleware({ force: true }), V2UserCompatibilityController.agentInfo);
