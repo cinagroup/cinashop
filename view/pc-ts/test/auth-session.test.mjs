@@ -125,8 +125,11 @@ describe("actual Axios + storage + Pinia auth-session isolation", { concurrency:
   registerCartStateTests(() => ({ cart, authUtils, api, response }));
   registerCartTemplateTests(() => ({ server, cart, api, response }));
   it('runs both independent mounted catalogue and address-book suites in an isolated Node test process', () => {
-    const output = execFileSync(process.execPath, ['--test', '--test-concurrency=1', 'test/ordinary-catalogue.test.mjs', 'test/address-book.test.mjs'],
-      { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout: 120000 });
+    // Node marks its test subprocess; the independent child must not inherit
+    // that marker, which would silently suppress execution as recursive tests.
+    const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+    const output = execFileSync(process.execPath, ['--test', '--test-concurrency=1', '--test-reporter=spec', 'test/ordinary-catalogue.test.mjs', 'test/address-book.test.mjs'],
+      { cwd: root, env, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout: 120000 });
     assert.match(output, /(?:pass|passed)\s+14\b/u);
     assert.match(output, /fail\s+0\b/u);
   });

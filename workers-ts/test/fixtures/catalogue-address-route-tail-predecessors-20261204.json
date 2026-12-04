@@ -195,9 +195,9 @@
     {
       "file": "view/pc-ts/test/auth-session.test.mjs",
       "current": {
-        "bytes": 39142,
-        "sha256": "28dc0b21319394cd6abfd509398fab612c77fcc439b60cc3b06e90280cd83dec",
-        "gitBlobSha1": "07d941f14c50d908b1a1888e2923e39668ca2e28"
+        "bytes": 39395,
+        "sha256": "d43528ceec88a7b04cbd006932782eccf78793b0b6c8b04542240c3ec5a47033",
+        "gitBlobSha1": "5dcd60a572ac47f7ccc24b6ab63ea9c6765333ea"
       },
       "predecessor": {
         "bytes": 38641,
@@ -212,7 +212,7 @@
         },
         {
           "start": 8937,
-          "removeBytes": 450,
+          "removeBytes": 703,
           "restoreUtf8": ""
         }
       ]

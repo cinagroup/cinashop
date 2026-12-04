@@ -128,7 +128,7 @@ if (sha(integralCouponWorkRaw) !== '259871198dddd6a464ff6909cafa1b40dbc753c32b1f
 const integralCouponWork: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(integralCouponWorkRaw));
 if (integralCouponWork.schema !== 'integral-coupon-work-predecessors/v1' || integralCouponWork.predecessorCommit !== 'a870d8e75e4ac74ceb9b6066f4c630ca6e32aa8d') throw Error('Integral coupon Work history origin differs');
 const catalogueAddressRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/catalogue-address-route-tail-predecessors-20261204.json'));
-if (sha(catalogueAddressRaw) !== '7384008ad0b5db92a301e0013111cf2b7cc00b9d59661d1f3ab35f56a836c352') throw Error('Catalogue address and route-tail predecessor inputs differ');
+if (sha(catalogueAddressRaw) !== 'cf33c44fa6dbe8e5ae84fd1e7b7db900e85b078bf66aea6f3668875327994d91') throw Error('Catalogue address and route-tail predecessor inputs differ');
 const catalogueAddress: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(catalogueAddressRaw));
 if (catalogueAddress.schema !== 'catalogue-address-route-tail-predecessors/v1' || catalogueAddress.predecessorCommit !== '7c4f5eca2a371f8f0d2ef2b8e7123d9ab08facee') throw Error('Catalogue address history origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
