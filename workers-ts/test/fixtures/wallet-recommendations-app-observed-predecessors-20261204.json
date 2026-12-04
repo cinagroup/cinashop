@@ -1,0 +1,226 @@
+{
+  "schema": "wallet-recommendations-app-observed-predecessors/v1",
+  "predecessorCommit": "6a86a5d6c063ab1c420a424e5ecbc38cc22e4bf5",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs",
+      "current": {
+        "bytes": 30720,
+        "sha256": "f8d007033277557887bd5134560bf0907397b66ba78baa4d59ee968e2602949c",
+        "gitBlobSha1": "ee60a8f46531efc18e0e3c47193d1bd368420d41"
+      },
+      "predecessor": {
+        "bytes": 29198,
+        "sha256": "0f9c249f4c9f0c59c01e6275d699f4c296f9480a8b1db28e8c1e4e5924411b4e",
+        "gitBlobSha1": "cd3b737579834691e63197fa027f1575cac23bb8"
+      },
+      "inverseEdits": [
+        {
+          "start": 558,
+          "removeBytes": 148,
+          "restoreUtf8": "const overviewApi='/api/v2/user/wallet_overview',historyApi='/api/v2/user/wallet_history';\n"
+        },
+        {
+          "start": 3110,
+          "removeBytes": 607,
+          "restoreUtf8": " const io=[],writes=[],sdk=[],isOverview=options.overview??false;\n"
+        },
+        {
+          "start": 3880,
+          "removeBytes": 582,
+          "restoreUtf8": "  const c={url:call.url,method:call.method,header:copy(call.header??{}),data:copy(call.data??{}),withCredentials:call.withCredentials};io.push(c);\n  assert.equal(call.url,isOverview?overviewApi:historyApi);\n"
+        },
+        {
+          "start": 5583,
+          "removeBytes": 142,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7110,
+          "removeBytes": 123,
+          "restoreUtf8": " return{...r,tree,io,writes,sdk,get c(){return c;},async start(query={}){await r.start(query);},unmount,finish(){\n"
+        },
+        {
+          "start": 7551,
+          "removeBytes": 91,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 10243,
+          "removeBytes": 147,
+          "restoreUtf8": "test('wallet three legacy activity affordances open only actually registered selected tabs, no recommender or provider call',async()=>{\n"
+        },
+        {
+          "start": 10465,
+          "removeBytes": 318,
+          "restoreUtf8": "  const r=mount({overview:true});try{await r.start();fire(css(r,'wallet-activity')[index]);assert.deepEqual(r.navigations,['/pages/activity/index?type='+type]);assert.equal(r.io.length,1);}finally{r.finish();}\n"
+        },
+        {
+          "start": 13059,
+          "removeBytes": 417,
+          "restoreUtf8": " for(const overview of [true,false]){const r=mount({overview,authenticated:false});try{await r.start();assert.deepEqual(r.io,[]);assert.match(text(r.tree),/登录后查看/);assert.equal(css(r,overview?'wallet-recharge':'bill-tab').length,0);fire(css(r,overview?'wallet-login':'bill-login')[0]);assert.deepEqual(r.navigations,['/pages/auth/login']);}finally{r.finish();}}\n"
+        },
+        {
+          "start": 30577,
+          "removeBytes": 143,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/wallet.vue",
+      "current": {
+        "bytes": 6991,
+        "sha256": "f4e5c51b515dfc64a755bf4db70657f4e17b74d59e754e044e766e77b3b9e0c0",
+        "gitBlobSha1": "f6c79f8d314ebce39630af70fec52e732e06e05a"
+      },
+      "predecessor": {
+        "bytes": 6308,
+        "sha256": "97b6f6264e59ab72fa029116e17d2aaab45d616c2fc636c6783bcfe9588866fe",
+        "gitBlobSha1": "aeeffab191961b375aed6fad0f2453b15e12d7d8"
+      },
+      "inverseEdits": [
+        {
+          "start": 3646,
+          "removeBytes": 472,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4374,
+          "removeBytes": 159,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4636,
+          "removeBytes": 52,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1222,
+        "sha256": "991765bbad503b054b449bea1c2bef06f8574b7bd4a7129908c7cf402887a0ac",
+        "gitBlobSha1": "e63c98a8886c567d99a99144fe89c220be9aa600"
+      },
+      "predecessor": {
+        "bytes": 1171,
+        "sha256": "2dec80d073c76290b55c198c6732e5d09cb8a0db5b06125da6f5deeb66c37578",
+        "gitBlobSha1": "c186e07defffb58646ab296353d026125cee9776"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 850,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 10129,
+        "sha256": "0d97b8212bc315d14f933432c61301c4ee86ed7093da61c00e7341ba60529cf8",
+        "gitBlobSha1": "cfb967a68df4fa97b6e1d0c440007f7a3a8dd9d8"
+      },
+      "predecessor": {
+        "bytes": 9862,
+        "sha256": "07cb4b9439da60655912d3b0f38f46003d20bdaf429a1ae89b6b2b4f68240886",
+        "gitBlobSha1": "1a800bbb604c75b1b930a8647c2ffa185ef8c6a3"
+      },
+      "inverseEdits": [
+        {
+          "start": 1476,
+          "removeBytes": 105,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7137,
+          "removeBytes": 162,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-wechat-app-author-source-binding.test.ts",
+      "current": {
+        "bytes": 43218,
+        "sha256": "406076c3448ba560b0b434951056a0b38e822da0b954f91c72c8fd16fa42dcbb",
+        "gitBlobSha1": "183c524a871b2f06f3cc1b980adde15dab869bf4"
+      },
+      "predecessor": {
+        "bytes": 38646,
+        "sha256": "a267280bc0e708a61e5d5b737e13db8390ebc6c1ed92aee6e34aef5165db2427",
+        "gitBlobSha1": "d34232989bd0df299aa6518995a6bfcda889bf29"
+      },
+      "inverseEdits": [
+        {
+          "start": 1858,
+          "removeBytes": 169,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 17757,
+          "removeBytes": 4527,
+          "restoreUtf8": "  for(const [file,digest]of observed.slice(index,index+32))expect(sha(readFileSync(resolve(root,file))),file).toBe(digest);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/openingAdHistoricalInput.cjs",
+      "current": {
+        "bytes": 2563,
+        "sha256": "d4a5625a3e290d4c9b1f70adfeac99103d1329bc4f6bf03b04a0fe0dbacc293a",
+        "gitBlobSha1": "49563d28e2c3f47c9444f59cdb4e4e1f5ebf92c8"
+      },
+      "predecessor": {
+        "bytes": 2382,
+        "sha256": "1b04112bd4eafd4adeb89fc2cec8732d8e138afb4f304d65f7fed826f0bc139c",
+        "gitBlobSha1": "9d177da3166e25ec8f98f85c9a94c61eb43b95fa"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 111,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1459,
+          "removeBytes": 70,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/opening-ad-source-continuity.test.ts",
+      "current": {
+        "bytes": 2641,
+        "sha256": "28d89751769bf1c9d116911c211ff3648a85d954038e5564443d0087559ddb1a",
+        "gitBlobSha1": "d09a1395fbfdf9772c3b63bc8fa75f85aca92db6"
+      },
+      "predecessor": {
+        "bytes": 2456,
+        "sha256": "b492ff5fb717955a638005bf03c2ada5af065945d05a7324dc9681f334bff484",
+        "gitBlobSha1": "cca981dd598b6e6c2893cb6b71aecb7160f899f7"
+      },
+      "inverseEdits": [
+        {
+          "start": 240,
+          "removeBytes": 108,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2101,
+          "removeBytes": 156,
+          "restoreUtf8": "    const source=physical(row.file);expect(image(source)).toEqual(row.current);\n"
+        },
+        {
+          "start": 2369,
+          "removeBytes": 37,
+          "restoreUtf8": "    expect(source).not.toBe(prior);\n"
+        }
+      ]
+    }
+  ]
+}

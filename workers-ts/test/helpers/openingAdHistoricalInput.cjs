@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectWalletRecommendationsHistoricalInput } = require('./walletRecommendationsHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/opening-ad-pc-publication-predecessors-20261204.json'));
 if (sha(raw) !== '557d9f4947e40103bdee8bbf827ca198d4ae9e1d75b08b3fba3a526ad5aa4818') throw Error('Opening ad immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectOpeningAdHistoricalInput(file, source) {
+  source = projectWalletRecommendationsHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Opening ad complete current source differs');

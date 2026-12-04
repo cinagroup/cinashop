@@ -3,7 +3,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vue=require('vue'),pinia=require('pinia');
 const {runtime,tick,deferred}=require('./uni-store-runtime.cjs');
 const root=path.resolve(__dirname,'..'),wallet='/pages/user/wallet',bill='/pages/user/balanceLogs',oldWallet='/pages/users/user_money/index',oldBill='/pages/users/user_bill/index';
-const overviewApi='/api/v2/user/wallet_overview',historyApi='/api/v2/user/wallet_history';
+const overviewApi='/api/v2/user/wallet_overview',historyApi='/api/v2/user/wallet_history',recommendationsApi='/api/v2/user/wallet_recommendations';
 const copy=value=>JSON.parse(JSON.stringify(value)),receipt=data=>({data});
 const totals=(uid,extra={})=>({version:1,owner_uid:uid,now_money:'10.01',credited_total:'100.20',debited_total:'12.34',balance_enabled:true,recharge_enabled:true,...extra});
 const row=(id,pm=0,number='7.40',add_time='2026/12/01 00:00',extra={})=>({id,pm,title:'钱包记录'+id,number,month:add_time?add_time.slice(0,7).replace('/','-'):'',day:add_time?add_time.slice(0,10).replaceAll('/','-'):'',add_time,posted:true,...extra});
@@ -26,10 +26,22 @@ function replay(value,event={stopPropagation(){}}){for(const fn of Array.isArray
 function fire(node,event='onTap',value){replay(handler(node,event),{detail:{value},stopPropagation(){}});}
 const ids=r=>r.c.rows.value.map(row=>row.id),readPaths=r=>r.io.map(c=>c.data),choose=(r,n)=>fire(css(r,'bill-tab')[n]);
 function mount(options={}){
- const io=[],writes=[],sdk=[],isOverview=options.overview??false;
+ const io=[],publicIO=[],writes=[],sdk=[],isOverview=options.overview??false;
+ function verifyPublic(c){
+  assert.equal(isOverview,true,'the independent catalogue belongs only to the overview');
+  assert.equal(c.url,recommendationsApi);assert.equal(c.method,'GET');assert.equal(c.header['Authori-zation'],undefined);assert.equal(c.header.Authorization,undefined);
+  assert.equal(c.header['Form-type'],'h5');assert.notEqual(c.withCredentials,true);
+  assert.deepEqual(Object.keys(c.data).sort(),['limit','page']);assert.equal(c.data.limit,10);assert.ok(Number.isSafeInteger(c.data.page)&&c.data.page>=1);
+ }
  const r=runtime({component:'components/diy/DiyLiveBroadcastCard.vue',platform:'H5',authenticated:options.authenticated??true,storage:options.storage,send:call=>{
-  const c={url:call.url,method:call.method,header:copy(call.header??{}),data:copy(call.data??{}),withCredentials:call.withCredentials};io.push(c);
-  assert.equal(call.url,isOverview?overviewApi:historyApi);
+  const c={url:call.url,method:call.method,header:copy(call.header??{}),data:copy(call.data??{}),withCredentials:call.withCredentials};
+  // The restored public feed is independent of all legacy private-wallet
+  // assertions. Model only its exact empty anonymous response here; its real
+  // nonempty/error/lifecycle contracts are exercised by the dedicated suite.
+  if(c.url===recommendationsApi){
+   publicIO.push(c);verifyPublic(c);return receipt({version:1,page:c.data.page,limit:10,count:0,list:[]});
+  }
+  io.push(c);assert.equal(call.url,isOverview?overviewApi:historyApi);
   if(options.send){const result=options.send(call,r);if(result!==undefined)return result;}
   return receipt(isOverview?totals(r.auth.uid):payload(r.auth.uid,call.data));
  }});
@@ -40,17 +52,19 @@ function mount(options={}){
  hook.useWalletRead=(...args)=>(c=original(...args));
  const page=path.join(root,'src/pages/user',isOverview?'wallet.vue':'balanceLogs.vue'),component=r.load(page).default;component.render=compile(page);
  const themeFile=path.join(root,'src/components/ThemePage.vue');r.load(themeFile).default.render=compile(themeFile);
+ if(isOverview){const feedFile=path.join(root,'src/components/WalletRecommendations.vue');r.load(feedFile).default.render=compile(feedFile);}
  const node=tag=>({tag,props:{},children:[],parent:null,text:''});
  const renderer=vue.createRenderer({createElement:node,createText:value=>({...node('#text'),text:value}),createComment:value=>({...node('#comment'),text:value}),setText(n,value){n.text=value;},setElementText(n,value){n.text=value;for(const child of n.children)child.parent=null;n.children=[];},parentNode:n=>n?.parent??null,nextSibling(n){if(!n?.parent)return null;const siblings=n.parent.children;return siblings[siblings.indexOf(n)+1]??null;},patchProp:(n,key,_old,value)=>{n.props[key]=value;},insert(n,parent,anchor=null){if(n.parent)n.parent.children=n.parent.children.filter(c=>c!==n);const at=anchor?parent.children.indexOf(anchor):-1;n.parent=parent;if(at<0)parent.children.push(n);else parent.children.splice(at,0,n);},remove(n){if(n?.parent){n.parent.children=n.parent.children.filter(c=>c!==n);n.parent=null;}}});
  const app=renderer.createApp({render:()=>vue.h(component)}),warnings=[],errors=[];
  app.use(pinia.getActivePinia());app.component('DiySuspendedNavigation',vue.defineComponent({name:'AdjacentSuspendedNavigation',setup:()=>()=>vue.h('view',{'data-floating-nav':true})}));app.config.warnHandler=v=>warnings.push(v);app.config.errorHandler=v=>errors.push(v);
  const tree=node('root');app.mount(tree);let alive=true;
  function unmount(){if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}}
- return{...r,tree,io,writes,sdk,get c(){return c;},async start(query={}){await r.start(query);},unmount,finish(){
+ return{...r,tree,io,publicIO,writes,sdk,get c(){return c;},async start(query={}){await r.start(query);},unmount,finish(){
   try{
    assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assert.deepEqual(sdk,[]);
    assert.ok(writes.every(w=>['uni_token','uni_uid'].includes(w.key)), 'private wallet must never persist finance records');
    assert.ok([...r.storage.keys()].every(key=>['uni_token','uni_uid'].includes(key)));
+   if(!isOverview)assert.equal(publicIO.length,0);for(const c of publicIO)verifyPublic(c);
    for(const c of io){assert.equal(c.url,isOverview?overviewApi:historyApi);assert.equal(c.method,'GET');assert.match(c.header['Authori-zation'],/^Bearer /u);assert.equal(c.header['Form-type'],'h5');assert.notEqual(c.withCredentials,true);
     if(isOverview)assert.deepEqual(c.data,{});else{assert.deepEqual(Object.keys(c.data).sort(),['limit','page','type']);assert.equal(c.data.limit,15);assert.ok(Number.isSafeInteger(c.data.page)&&c.data.page>=1);assert.ok([0,1,2].includes(c.data.type));}}
   }finally{unmount();hook.useWalletRead=original;r.stop();}
@@ -72,9 +86,9 @@ test('disabled recharge/balance configuration shows no finance CTA but preserves
   const r=mount({overview:true,send:(c,r)=>receipt(totals(r.auth.uid,flags))});try{await r.start();assert.equal(css(r,'wallet-recharge').length,0);assert.match(text(r.tree),flags.balance_enabled?/当前充值未开放/:/余额功能未开放/);assert.equal(text(css(r,'wallet-balance-amount')[0]),'¥10.01');fire(css(r,'wallet-credit')[0]);assert.deepEqual(r.navigations,[bill+'?type=2']);}finally{r.finish();}
  }
 });
-test('wallet three legacy activity affordances open only actually registered selected tabs, no recommender or provider call',async()=>{
+test('wallet three legacy activity affordances open only actually registered selected tabs, no additional recommender or provider call',async()=>{
  for(const [index,type] of ['combination','seckill','bargain'].entries()){
-  const r=mount({overview:true});try{await r.start();fire(css(r,'wallet-activity')[index]);assert.deepEqual(r.navigations,['/pages/activity/index?type='+type]);assert.equal(r.io.length,1);}finally{r.finish();}
+  const r=mount({overview:true});try{await r.start();const priorPublic=r.publicIO.length;assert.equal(priorPublic,1);fire(css(r,'wallet-activity')[index]);assert.deepEqual(r.navigations,['/pages/activity/index?type='+type]);assert.equal(r.io.length,1);assert.equal(r.publicIO.length,priorPublic);}finally{r.finish();}
   const target=runtime({component:'pages/activity/index.vue',send:()=>assert.fail('tab selection alone cannot read')});
   try{target.hooks.onLoad({type});assert.equal(target.checkout.active.value,type);assert.equal(target.calls.length,0);}finally{target.stop();}
  }
@@ -91,7 +105,7 @@ test('malformed overview actor/flags/amount/global fields fail closed without pr
  try{for(const key of Object.keys(variants)){variant=key;if(!r.io.length)await r.start();else fire(css(r,'wallet-retry')[0]);await tick();assert.equal(r.c.summary.value,null,key);assert.equal(css(r,'wallet-balance-amount').length,0,key);assert.equal(css(r,'wallet-recharge').length,0,key);}variant=undefined;fire(css(r,'wallet-retry')[0]);await tick();assert.equal(r.c.summary.value.owner_uid,11);}finally{r.finish();}
 });
 test('guest wallet and bill pages issue no private reads or automatic navigation; explicit login only',async()=>{
- for(const overview of [true,false]){const r=mount({overview,authenticated:false});try{await r.start();assert.deepEqual(r.io,[]);assert.match(text(r.tree),/登录后查看/);assert.equal(css(r,overview?'wallet-recharge':'bill-tab').length,0);fire(css(r,overview?'wallet-login':'bill-login')[0]);assert.deepEqual(r.navigations,['/pages/auth/login']);}finally{r.finish();}}
+ for(const overview of [true,false]){const r=mount({overview,authenticated:false});try{await r.start();assert.deepEqual(r.io,[]);assert.equal(r.publicIO.length,overview?1:0);assert.match(text(r.tree),/登录后查看/);assert.equal(css(r,overview?'wallet-recharge':'bill-tab').length,0);fire(css(r,overview?'wallet-login':'bill-login')[0]);assert.deepEqual(r.navigations,['/pages/auth/login']);}finally{r.finish();}}
 });
 test('both legacy/current bill aliases enforce canonical type and wallet registration 161; malformed query never widens',()=>{
  const r=mount({overview:true});try{const registry=r.load(path.join(root,'src/config/navigation.ts'));assert.equal(registry.resolveRegisteredPageRoute(oldWallet),wallet);assert.equal(registry.LEGACY_ROUTE_RULES[oldWallet].coverage,'partial_replacement');
@@ -192,3 +206,6 @@ test('reused native bill onLoad retires cached old direction and rows before nex
 test('an explicit wallet history navigation failure during pending overview releases only current action after read completion',async()=>{
  const held=deferred(),r=mount({overview:true,send:()=>held.promise});try{await r.start();let fail;r.uni.navigateTo=opts=>{r.navigations.push(opts.url);fail=opts.fail;};fire(css(r,'wallet-debit')[0]);assert.equal(r.c.navigating.value,true);held.resolve(receipt(totals(11)));await tick();fail();assert.equal(r.c.navigating.value,false);assert.match(r.toasts.at(-1).title,/页面打开失败/);fire(css(r,'wallet-credit')[0]);assert.deepEqual(r.navigations,[bill+'?type=1',bill+'?type=2']);assert.equal(r.io.length,1);}finally{held.resolve({transport:'retired'});r.finish();}
 });
+
+// Real independent public wallet recommendation cases share the mandatory widget gate.
+require('./wallet-recommendations-runtime.test.cjs');
