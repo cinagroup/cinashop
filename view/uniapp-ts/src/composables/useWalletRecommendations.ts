@@ -1,8 +1,8 @@
 import { computed, nextTick, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import { onHide, onReachBottom, onShow, onUnload } from '@dcloudio/uni-app';
 import { useAuthStore } from '@/stores/auth';
-import { apiWalletRecommendations, walletRecommendationImage, WALLET_RECOMMENDATION_LIMIT, WALLET_RECOMMENDATION_MAX_PAGE,
-  type WalletRecommendation } from '@/api/walletRecommendations';
+import { walletRecommendationImage, WALLET_RECOMMENDATION_LIMIT, WALLET_RECOMMENDATION_MAX_PAGE } from '@/api/walletRecommendations';
+import { apiWalletRecommendationsV2, type WalletRecommendationBadge, type WalletRecommendationWithBadges } from '@/api/walletRecommendationBadges';
 
 const REQUEST_LIMIT_MS = 12_000;
 const routes = ['/pages/user/wallet', '/pages/users/user_money/index'];
@@ -12,6 +12,7 @@ interface ActorStamp { uid: number; token: string; session: number; persisted: s
 interface Scope extends ActorStamp { epoch: number; route: string }
 export interface WalletRecommendationItem {
   id: number; key: string; title: string; price: string; image: string; imageKey: string;
+  brand: WalletRecommendationBadge | null; labels: WalletRecommendationBadge[];
   canOpen: boolean; label: string; open: () => void; imageError: () => void;
 }
 export interface WalletRecommendationActions { key: string; retry: () => void; refresh: () => void; more: () => void }
@@ -49,7 +50,7 @@ function storedStamp() {
  * catalogue or couple its outcome to the owner's private balance. */
 export function useWalletRecommendations() {
   const auth = useAuthStore(), route = ref(routeKey()), documentVisible = ref(documentShown()), visible = ref(false);
-  const rows = shallowRef<WalletRecommendation[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),
+  const rows = shallowRef<WalletRecommendationWithBadges[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),
     loaded = ref(false), error = ref(''), changed = ref(false), navigating = ref(false), epoch = ref(0), actionRevision = ref(0),
     clock = ref(0), failedMedia = shallowRef<ReadonlySet<number>>(new Set());
   let disposed = false, listening = false, readRevision = 0, navigationRevision = 0, expiryRevision = 0;
@@ -94,7 +95,7 @@ export function useWalletRecommendations() {
       error.value = '推荐商品读取超时，请重试';
     }, REQUEST_LIMIT_MS);
     try {
-      const result = await apiWalletRecommendations(next);
+      const result = await apiWalletRecommendationsV2(next);
       if (!valid()) return;
       if (append && (count.value !== result.count || rows.value.length !== (next - 1) * WALLET_RECOMMENDATION_LIMIT
           || result.list.some(row => rows.value.some(old => old.id === row.id)))) {
@@ -117,7 +118,7 @@ export function useWalletRecommendations() {
     const ticket = epoch.value;
     void nextTick(() => { if (ticket === epoch.value) { lastStored = storedStamp(); enter(); } });
   }
-  function open(row: WalletRecommendation, scope: Scope) {
+  function open(row: WalletRecommendationWithBadges, scope: Scope) {
     if (!current(scope) || !rows.value.includes(row) || navigating.value || !row.target.destination
         || row.target.expiresAt !== null && row.target.expiresAt <= Date.now()) return;
     const ticket = ++navigationRevision; navigating.value = true; actionRevision.value++;
@@ -135,7 +136,7 @@ export function useWalletRecommendations() {
     return rows.value.map(row => {
       const expired = row.target.expiresAt !== null && row.target.expiresAt <= now;
       const image = active() && !failedMedia.value.has(row.id) ? walletRecommendationImage(row.media, now) : '';
-      return { id: row.id, key: scope.epoch + ':' + row.id, title: row.title, price: row.price, image,
+      return { id: row.id, key: scope.epoch + ':' + row.id, title: row.title, price: row.price, image, brand: row.brand, labels: row.labels,
         imageKey: scope.epoch + ':' + row.id + ':' + (image ? 'image' : 'empty'),
         canOpen: !!row.target.destination && !expired, label: expired ? '活动已结束，请刷新推荐' : row.target.label,
         open: () => open(row, scope),

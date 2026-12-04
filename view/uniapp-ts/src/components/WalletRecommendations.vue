@@ -15,7 +15,11 @@
         <image v-if="item.image" :key="item.imageKey" class="wallet-recommend-image" :src="item.image" mode="aspectFill" :aria-label="item.title" :data-recommend-lease="item.key" @error="invoke(item.key,item.imageError,$event)" />
         <view v-else class="wallet-recommend-placeholder" aria-label="图片暂不可用">图片暂不可用</view>
         <view class="wallet-recommend-copy">
+          <text v-if="item.brand" class="wallet-recommend-brand" :aria-label="'品牌：'+item.brand.name">{{ item.brand.name }}</text>
           <text class="wallet-recommend-product">{{ item.title }}</text>
+          <view v-if="item.labels.length" class="wallet-recommend-labels" aria-label="商品标签">
+            <text v-for="badge in item.labels" :key="badge.id" class="wallet-recommend-label">{{ badge.name }}</text>
+          </view>
           <text class="wallet-recommend-price">¥{{ item.price }}</text>
           <button v-if="item.canOpen" class="wallet-recommend-open" :disabled="navigating" :data-recommend-lease="item.key" @tap="invoke(item.key,item.open,$event)">{{ item.label }}</button>
           <text v-else class="wallet-recommend-unavailable">{{ item.label }}</text>
@@ -55,6 +59,9 @@ function invoke(lease: string, action: () => void, event: unknown) {
 .wallet-recommend-placeholder{display:flex;align-items:center;justify-content:center;color:#888;font-size:23rpx}
 .wallet-recommend-copy{display:flex;flex-direction:column;gap:12rpx;padding:18rpx;flex:1;overflow-wrap:anywhere}
 .wallet-recommend-product{font-size:27rpx;color:#333;line-height:1.4;min-height:70rpx;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wallet-recommend-brand{align-self:flex-start;max-width:100%;font-size:23rpx;font-weight:600;color:#6f4b32;background:#faf0e4;border-radius:8rpx;padding:4rpx 10rpx;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.5}
+.wallet-recommend-labels{display:flex;flex-wrap:wrap;gap:7rpx;min-width:0}
+.wallet-recommend-label{max-width:100%;border:1rpx solid #e6d8d0;border-radius:8rpx;padding:3rpx 8rpx;font-size:22rpx;line-height:1.4;color:#79594a;box-sizing:border-box;overflow-wrap:anywhere}
 .wallet-recommend-price{color:var(--view-theme,#b4382a);font-size:30rpx;font-weight:600;font-variant-numeric:tabular-nums}
 .wallet-recommend-open,.wallet-recommend-more,.wallet-recommend-refresh,.wallet-recommend-retry{margin:0;border-radius:24rpx;font-size:24rpx;line-height:1.5;min-height:60rpx;padding:12rpx 16rpx;background:#fff;color:var(--view-theme,#b4382a)}
 .wallet-recommend-open{border:1rpx solid #efd9d2;width:100%;text-align:center;margin-top:auto}.wallet-recommend-unavailable{font-size:22rpx;color:#777;line-height:1.5;margin-top:auto}
