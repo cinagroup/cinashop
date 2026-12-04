@@ -459,6 +459,10 @@
       }
     },
     {
+      "path": "pages/user/wallet",
+      "style": { "navigationBarTitleText": "我的账户" }
+    },
+    {
       "path": "pages/user/balanceLogs",
       "style": {
         "navigationBarTitleText": "余额明细"

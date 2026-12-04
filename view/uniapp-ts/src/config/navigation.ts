@@ -116,6 +116,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/user/messageDetail",
   "/pages/user/integralLogs",
   "/pages/user/kefu",
+  "/pages/user/wallet",
   "/pages/user/balanceLogs",
   "/pages/user/address",
   "/pages/user/collect",
@@ -233,7 +234,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/users/visit_list/index": { target: "/pages/user/visitHistory", coverage: "partial_replacement" },
   "/pages/users/user_sgin/index": { target: "/pages/user/sign", coverage: "candidate_covered" },
   "/pages/users/user_sgin_list/index": { target: "/pages/user/signRecords", coverage: "candidate_covered" },
-  "/pages/users/user_money/index": { target: "/pages/user/balanceLogs", coverage: "partial_replacement" },
+  "/pages/users/user_money/index": { target: "/pages/user/wallet", coverage: "partial_replacement" },
   "/pages/users/user_bill/index": { target: "/pages/user/balanceLogs", coverage: "candidate_covered" },
   "/pages/users/user_integral/index": { target: "/pages/user/points", coverage: "candidate_covered" },
   "/pages/users/user_integral_detail/index": { target: "/pages/user/integralLogs", coverage: "candidate_covered" },
@@ -393,6 +394,10 @@ function resolveLegacyActivityDetail(query: string): string {
 }
 
 export function resolveRegisteredPageRoute(path: string, query = ""): string {
+  if(path==='/pages/users/user_bill/index'||path==='/pages/user/balanceLogs'){
+    if(query==='')return '/pages/user/balanceLogs';
+    return query.length===6&&/^type=[012]$/u.test(query)?'/pages/user/balanceLogs?'+query:'';
+  }
   if([publicReviewListPath,publicReviewDetailPath,legacyPublicReviewListPath,legacyPublicReviewDetailPath].includes(path)){
     const detail=path===publicReviewDetailPath||path===legacyPublicReviewDetailPath;
     try{return(detail?publicReviewDetailPath+'?id=':publicReviewListPath+'?productId=')+publicReviewQuery(query,detail);}catch{return '';}
