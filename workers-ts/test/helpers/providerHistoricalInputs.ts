@@ -127,6 +127,10 @@ const integralCouponWorkRaw = readFileSync(resolve(import.meta.dirname, '../fixt
 if (sha(integralCouponWorkRaw) !== '259871198dddd6a464ff6909cafa1b40dbc753c32b1f3a04923e4740643d3a51') throw Error('Integral exchange coupon and Work historical inputs differ');
 const integralCouponWork: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(integralCouponWorkRaw));
 if (integralCouponWork.schema !== 'integral-coupon-work-predecessors/v1' || integralCouponWork.predecessorCommit !== 'a870d8e75e4ac74ceb9b6066f4c630ca6e32aa8d') throw Error('Integral coupon Work history origin differs');
+const catalogueAddressRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/catalogue-address-route-tail-predecessors-20261204.json'));
+if (sha(catalogueAddressRaw) !== '7384008ad0b5db92a301e0013111cf2b7cc00b9d59661d1f3ab35f56a836c352') throw Error('Catalogue address and route-tail predecessor inputs differ');
+const catalogueAddress: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(catalogueAddressRaw));
+if (catalogueAddress.schema !== 'catalogue-address-route-tail-predecessors/v1' || catalogueAddress.predecessorCommit !== '7c4f5eca2a371f8f0d2ef2b8e7123d9ab08facee') throw Error('Catalogue address history origin differs');
 const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
 
 function matches(bytes: Buffer, image: Image): boolean {
@@ -221,8 +225,18 @@ export function projectIntegralCouponWorkHistoricalInput(file: string, source: s
   return row ? reverse(row, source) : source;
 }
 
+/** Exact physical D276 inputs, never a current runtime source reader. */
+export function projectCatalogueAddressHistoricalInput(file:string,source:string):string {
+  const row=catalogueAddress.sources.find(item=>item.file===file);
+  return row?reverse(row,source):source;
+}
+
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  // ProductController is already restored by the independent complete Kefu
+  // / public-product reader before this historical merge view receives it.
+  if (file !== 'workers-ts/src/controllers/api/v1/ProductController.ts')
+    source = projectCatalogueAddressHistoricalInput(file, source);
   // These three older readers have already restored their exact physical
   // D275 inputs before the October merge view receives them.
   if (!['view/uniapp-ts/src/config/navigation.ts','workers-ts/src/services/order/StoreOrderCreateService.ts',

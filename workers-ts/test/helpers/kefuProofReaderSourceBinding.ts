@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { projectSeckillVisibilityPredecessor } from './seckillVisibilitySourceBinding';
 import { projectApprovedDependencyPredecessor } from './approvedDependencySourceBinding';
-import { projectIntegralCouponWorkHistoricalInput } from './providerHistoricalInputs';
+import { projectCatalogueAddressHistoricalInput, projectIntegralCouponWorkHistoricalInput } from './providerHistoricalInputs';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
 interface Proof {
@@ -56,6 +56,8 @@ function matches(source: string, image: Image): boolean {
 /** Reconstruct the three unmodified test readers used by the dated Kefu and
  * public product proofs, including the complete pre-change Git blob identity. */
 export function projectKefuProofReaderPredecessor(file: string, source: string): string {
+  if (file === 'workers-ts/src/controllers/api/v1/ProductController.ts')
+    source = projectCatalogueAddressHistoricalInput(file, source);
   if (file === 'workers-ts/src/services/order/StoreOrderCreateService.ts' || file === 'view/uniapp-ts/scripts/product-coupons-runtime.test.cjs')
     source = projectIntegralCouponWorkHistoricalInput(file, source);
   if (file === 'workers-ts/test/public-product-estimate-source-continuity.test.ts') {
