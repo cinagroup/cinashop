@@ -8,12 +8,14 @@ import {isDeepStrictEqual} from 'node:util';
 import {describe,expect,it} from 'vitest';
 import {buildAdminFrontendApiAuditReport} from './helpers/migrationMergeCheckpointReport';
 import {wechatAppAuthorSourceBinding as bound,reverseWechatAppAuthorSource,
- reverseWechatAppAuthorPredecessorPublication,readWechatAppAuthorPredecessor,
+ reverseWechatAppAuthorPredecessorPublication,readWechatAppAuthorPredecessor,prepareWechatAppAuthorCurrentSource,
  buildWechatAppAuthorPredecessorApiAuditReport,wechatAppAuthorPredecessorExecFileSync,
  pcBaseAuthorSourceBinding,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
 import {adminStoreLocalFrozenEvidence,isAdminStoreLocalFrozenEvidence,readAdminStoreLocalFrozenEvidence} from './helpers/adminStoreLocalFrozenEvidence';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {appWholeAdditionPredecessorProof,isAppWholeAdditionSuccessor,reverseAppWholeAdditionSource} from './helpers/appWholeAdditionPredecessor';
+import {appChangedSourcePredecessorProof,isAppChangedHistoricalSource,verifyAppChangedSourceImage,projectAppChangedSourceCurrent} from './helpers/appChangedSourcePredecessor';
+import {reverseAdminStoreCheckpointSource} from './helpers/adminStoreCheckpointSourceBinding';
 
 const root=resolve(import.meta.dirname,'../..');
 const sha=(raw:string|Uint8Array)=>createHash('sha256').update(raw).digest('hex');
@@ -51,6 +53,13 @@ function readFrozenAppEvidence(file:string,digest:string):Buffer{
  if(digest!==member.sha256||bytes.byteLength!==member.bytes||sha(bytes)!==digest)throw Error('Wechat App logical frozen-evidence member bytes differ');
  return bytes;
 }
+function readAppCurrentChangedSource(file:string):string{
+ const current=read(file);
+ if(!isAppChangedHistoricalSource(file))return current;
+ verifyAppChangedSourceImage(file,'native',readNativeFileSync(resolve(root,file)));
+ verifyAppChangedSourceImage(file,'checkpoint',current);
+ return prepareWechatAppAuthorCurrentSource(file,current);
+}
 const readOrigin=(origin:{file:string;sha256:string})=>{
  const raw=readFileSync(origin.file,'utf8');expect(sha(raw),origin.file).toBe(origin.sha256);return raw;
 };
@@ -58,14 +67,21 @@ const readOrigin=(origin:{file:string;sha256:string})=>{
 describe('fixed PHP native WeChat App author and consumer source preservation',()=>{
  for(const row of proof.sources){
   it('binds complete current and true accepted PC source '+row.file,()=>{
-   const raw=read(row.file),before=reverseWechatAppAuthorSource(row.file,raw);
+   const raw=readAppCurrentChangedSource(row.file),before=reverseWechatAppAuthorSource(row.file,raw);
    expect(sha(raw)).toBe(row.after_sha256);expect(sha(before)).toBe(row.before_sha256);
    expect(row.edits).toHaveLength(1);expect(row.edits[0]!.after_source).toBe(raw);
    expect(row.edits[0]!.before_source).toBe(before);
    expect(readWechatAppAuthorPredecessor(resolve(root,row.file),'utf8')).toBe(before);
   });
   it('rejects current drift and a forged whole predecessor '+row.file,()=>{
-   const raw=read(row.file);
+   const raw=readAppCurrentChangedSource(row.file);
+   // The newly admitted five rows must first prove an actual valid old image.
+   // The other unresolved old cases retain their original result, with no claim
+   // that their existing rejection checks now exercise a valid current source.
+   if(isAppChangedHistoricalSource(row.file)){
+    expect(sha(raw)).toBe(row.after_sha256);
+    expect(sha(reverseWechatAppAuthorSource(row.file,raw))).toBe(row.before_sha256);
+   }
    for(const changed of [raw.slice(1),raw+'\n',raw+raw])expect(()=>reverseWechatAppAuthorSource(row.file,changed)).toThrow();
    const forged={...proof,sources:proof.sources.map(value=>value===row?{...value,before_sha256:'0'.repeat(64)}:value)};
    expect(()=>reverseWechatAppAuthorSource(row.file,raw,forged)).toThrow();
@@ -75,6 +91,63 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
    expect(row.edits[0]!.after_source).not.toBe(row.edits[0]!.before_source);
   });
  }
+ it('pins only the five safe scoped changed-source historical images and rejects forged metadata or wrong stage bytes',()=>{
+  expect(appChangedSourcePredecessorProof.sources).toHaveLength(5);
+  expect(appChangedSourcePredecessorProof.sources.map(row=>row.inverseEditCount)).toEqual([2,13,0,0,4]);
+  for(const row of appChangedSourcePredecessorProof.sources){
+   const file=row.file,member=proof.sources.find(item=>item.file===file)!;
+   const original=readAppCurrentChangedSource(file),checkpoint=read(file),physical=readNativeFileSync(resolve(root,file));
+   verifyAppChangedSourceImage(file,'native',physical);verifyAppChangedSourceImage(file,'checkpoint',checkpoint);
+   expect(row.nativeEqualsCheckpoint).toBe(Buffer.from(checkpoint).equals(physical));
+   const effective=row.checkpointExtraHistoricalStoreLayer?reverseAdminStoreCheckpointSource(file,checkpoint):checkpoint;
+   verifyAppChangedSourceImage(file,'beforeApp',effective);verifyAppChangedSourceImage(file,'appCurrent',original);
+   expect(projectAppChangedSourceCurrent(file,effective,proof)).toBe(original);
+   expect([sha(original),Buffer.byteLength(original)]).toEqual([member.after_sha256,row.appCurrent.bytes]);
+   const before=reverseWechatAppAuthorSource(file,original);
+   verifyAppChangedSourceImage(file,'appPredecessor',before);
+   expect(readWechatAppAuthorPredecessor(resolve(root,file),'utf8')).toBe(before);
+   expect(Buffer.from(readWechatAppAuthorPredecessor(resolve(root,file))).equals(Buffer.from(before))).toBe(true);
+   expect(()=>readWechatAppAuthorPredecessor(resolve(root,file),'ascii')).toThrow();
+   const mutation=effective[0]==='a'?'b':'a';
+   const invalid=[before,effective.slice(1),effective+'\n',effective+effective,mutation+effective.slice(1),effective.replaceAll('\n','\r\n')];
+   if(row.inverseEditCount>0)invalid.push(original);
+   for(const changed of invalid){
+    expect(sha(changed)).not.toBe(sha(effective));
+    expect(()=>projectAppChangedSourceCurrent(file,changed,proof)).toThrow('App changed-source complete effective current source differs');
+   }
+   // Zero-edit existing Store stages legitimately equal the original after
+   // image; their raw checkpoint is not admitted as the already-staged input.
+   if(row.checkpointExtraHistoricalStoreLayer){
+    expect(sha(checkpoint)).not.toBe(sha(effective));
+    expect(()=>projectAppChangedSourceCurrent(file,checkpoint,proof)).toThrow('App changed-source complete effective current source differs');
+   }
+   expect(isAppChangedHistoricalSource(file+'.other')).toBe(false);
+   expect(()=>projectAppChangedSourceCurrent(file+'.other',effective,proof)).toThrow('App changed-source file not in exact scope');
+   for(const kind of ['base','scope','current','target','stage','duplicate','position','restored','removed']as const){
+    const forged=structuredClone(appChangedSourcePredecessorProof),selected=forged.sources.find(item=>item.file===file)!;
+    if(kind==='base')forged.baseCommit='0'.repeat(40);
+    if(kind==='scope')selected.file+='.other';
+    if(kind==='current')selected.beforeApp.sha256='0'.repeat(64);
+    if(kind==='target')selected.appCurrent.gitBlobSha1='0'.repeat(40);
+    if(kind==='stage')selected.checkpointExtraHistoricalStoreLayer=!selected.checkpointExtraHistoricalStoreLayer;
+    if(kind==='duplicate')forged.sources.push(structuredClone(selected));
+    if(kind==='position'||kind==='restored'||kind==='removed'){
+     if(!selected.metadataOnly.length)continue;
+     if(kind==='position')selected.metadataOnly[0]!.start++;
+     if(kind==='restored')selected.metadataOnly[0]!.targetSha256='0'.repeat(64);
+     if(kind==='removed')selected.metadataOnly[0]!.removeSha256='0'.repeat(64);
+    }
+    expect(()=>projectAppChangedSourceCurrent(file,effective,proof,forged)).toThrow('App changed-source exact metadata inventory differs');
+   }
+   const oldEdit=member.edits[0]!;
+   const badTarget={sources:[{...member,edits:[{...oldEdit,after_source:oldEdit.after_source+' '}]}]};
+   const badBefore={sources:[{...member,edits:[{...oldEdit,before_source:oldEdit.before_source+' '}]}]};
+   expect(()=>projectAppChangedSourceCurrent(file,effective,badTarget)).toThrow('App changed-source original whole proof image differs');
+   expect(()=>projectAppChangedSourceCurrent(file,effective,badBefore)).toThrow('App changed-source original whole proof image differs');
+   expect(()=>projectAppChangedSourceCurrent(file,effective,{sources:[]})).toThrow('App changed-source original whole proof member differs');
+   expect(()=>projectAppChangedSourceCurrent(file,effective,{sources:[member,member]})).toThrow('App changed-source original whole proof member differs');
+  }
+ });
  for(const row of proof.full_additions)it('binds the whole addition '+row.file,()=>{
   const actual=readFileSync(resolve(root,row.file));
   if(isAppWholeAdditionSuccessor(row.file))expect(Buffer.from(actual).equals(readNativeFileSync(resolve(root,row.file))),row.file).toBe(true);

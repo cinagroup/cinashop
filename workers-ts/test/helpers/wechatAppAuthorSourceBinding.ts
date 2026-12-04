@@ -16,6 +16,7 @@ import {browserLogSourceBinding,reverseBrowserLogSource} from './browserLogSourc
 import {configClassSourceBinding,reverseConfigClassSource} from './configClassSourceBinding';
 import {buildAdminFrontendApiAuditReport} from './migrationMergeCheckpointReport';
 import {isAdminStoreCheckpointHistoricalSource,reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
+import {isAppChangedHistoricalSource,projectAppChangedSourceCurrent} from './appChangedSourcePredecessor';
 import type {RouteSourceFollowup} from './routeSourceIncrement';
 import {supplierProductLabelRuntimeSourceBinding,reverseSupplierProductLabelRuntimeSource,reverseSupplierProductLabelRuntimePredecessorPublication} from './supplierProductLabelRuntimeSourceBinding';
 import {bargainRecordsSourceBinding,reverseBargainRecordsSource,reverseBargainRecordsPredecessorPublication,bargainRecordsPredecessorExecFileSync} from './bargainRecordsSourceBinding';
@@ -53,6 +54,12 @@ const raw=readFileSync(resolve(root,'workers-ts/audit/wechat-app-author-source-b
 if(sha(raw)!==WECHAT_APP_AUTHOR_PROOF_SHA)throw Error('Wechat App author exact proof bytes differ');
 export const wechatAppAuthorSourceBinding=JSON.parse(raw) as WechatAppAuthorProof;
 export {pcBaseAuthorSourceBinding,reversePcBaseAuthorSource,reversePcBaseAuthorPredecessorPublication};
+/** The App proof's one actual pre-author stage. Direct current-source
+ * assertions and historical reader share this strict, exact path. */
+export function prepareWechatAppAuthorCurrentSource(file:string,source:string):string{
+ const staged=isAdminStoreCheckpointHistoricalSource(file)?reverseAdminStoreCheckpointSource(file,source):source;
+ return isAppChangedHistoricalSource(file)?projectAppChangedSourceCurrent(file,staged,wechatAppAuthorSourceBinding):staged;
+}
 /** A changed whole current source must match the complete pinned image before
  * the complete accepted PC image returns. No line/substring fallback. */
 export function reverseWechatAppAuthorSource(file:string,source:string,proof=wechatAppAuthorSourceBinding){
@@ -133,12 +140,13 @@ function read(file:Parameters<typeof readFileSync>[0],options:Parameters<typeof 
   {proof:browserLogSourceBinding,reverse:reverseBrowserLogSource},
   {proof:configClassSourceBinding,reverse:reverseConfigClassSource},
  ];
- const active=transforms.slice(0,layer+1),checkpointSuccessor=isAdminStoreCheckpointHistoricalSource(name);
- if(!checkpointSuccessor&&!active.some(row=>row.proof.sources.some(item=>item.file===name)||Boolean(row.proof.predecessor_publication?.some(item=>item.file===name))))return result;
+ const active=transforms.slice(0,layer+1),checkpointSuccessor=isAdminStoreCheckpointHistoricalSource(name),appChangedSuccessor=isAppChangedHistoricalSource(name);
+ if(!checkpointSuccessor&&!appChangedSuccessor&&!active.some(row=>row.proof.sources.some(item=>item.file===name)||Boolean(row.proof.predecessor_publication?.some(item=>item.file===name))))return result;
  const encoding=typeof options==='string'?options:options?.encoding;
  if(checkpointSuccessor&&encoding&&encoding!=='utf8'&&encoding!=='utf-8')throw Error('Admin Store checkpoint historical source requires UTF8 or bytes');
+ if(appChangedSuccessor&&encoding&&encoding!=='utf8'&&encoding!=='utf-8')throw Error('App changed-source historical view requires UTF8 or bytes');
  let value=typeof result==='string'?result:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(result);
- if(checkpointSuccessor)value=reverseAdminStoreCheckpointSource(name,value);
+ if(checkpointSuccessor||appChangedSuccessor)value=prepareWechatAppAuthorCurrentSource(name,value);
  for(const row of active){value=row.reverse(name,value);if('publication'in row&&row.publication)value=row.publication(name,value);}
  return typeof result==='string'?value:Buffer.from(value,'utf8');
 }
