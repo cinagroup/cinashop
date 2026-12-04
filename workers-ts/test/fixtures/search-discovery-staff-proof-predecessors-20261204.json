@@ -1,0 +1,596 @@
+{
+  "schema": "search-discovery-staff-proof-predecessors/v1",
+  "predecessorCommit": "8b3cf2df9274ddbc72e1060cb5e602d0a61359a1",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/search-hotwords-data-runtime.test.cjs",
+      "current": {
+        "bytes": 10502,
+        "sha256": "f9e2ef7fd8a9796cef4a02da434832709db02aeef9cb671157e8041e72db33ab",
+        "gitBlobSha1": "297222cf7b92c322035d506907bb111dfbd745b3"
+      },
+      "predecessor": {
+        "bytes": 9794,
+        "sha256": "4afdf10bbc450b2c616d01f90a9192fdd55bdf7d1c99353eea6f59184545fcfb",
+        "gitBlobSha1": "eacd996038d131f61eb31b561401420eb03f2d82"
+      },
+      "inverseEdits": [
+        {
+          "start": 479,
+          "removeBytes": 113,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 621,
+          "removeBytes": 29,
+          "restoreUtf8": " const sent=[];\n"
+        },
+        {
+          "start": 772,
+          "removeBytes": 148,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1246,
+          "removeBytes": 476,
+          "restoreUtf8": " }});return {...r,sent,c:r.load(common)};\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/search-hotwords-page-runtime.test.cjs",
+      "current": {
+        "bytes": 48917,
+        "sha256": "9167cbb59d1533099e0bfa36cb62fd930e004a79bed6bf371e92a0df0b06d1d8",
+        "gitBlobSha1": "a8a79f3b8eda8ba601cef37709a23a328a94e462"
+      },
+      "predecessor": {
+        "bytes": 30249,
+        "sha256": "f0e3d9bab143e5613474750dad73fbaadbca7d697ece7b60009ef0919913458b",
+        "gitBlobSha1": "252be383778041323f7e4dde583d76d9ba2328db"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 122,
+          "restoreUtf8": "// Actual search.vue template + installed Vue host. Expected 82 runtime cases.\n"
+        },
+        {
+          "start": 2709,
+          "removeBytes": 1203,
+          "restoreUtf8": "function assertRequests(r){assert(r.io.every(c=>c.method==='GET'&&(c.url.endsWith('/search/hot_keyword')||c.url.endsWith('/products'))));for(const c of hotReads(r)){assert.deepEqual(c.data,{});assert.equal(Object.keys(c.header).some(k=>/authori-zation|authorization/iu.test(k)),false);assert.notEqual(c.withCredentials,true);}for(const c of searches(r)){assert.deepEqual(Object.keys(c.data).sort(),['keyword','limit','page']);assert.equal(c.data.page,1);assert.equal(c.data.limit,20);}assert.deepEqual(r.sdk,[]);assert.equal([...r.storage.keys()].some(k=>/journal|claim|cart.*intent|order.*intent/iu.test(k)),false);}\n"
+        },
+        {
+          "start": 3913,
+          "removeBytes": 235,
+          "restoreUtf8": "function mount({platform='H5',authenticated=false,storage=new Map([[HISTORY,JSON.stringify(['本机旧词','另一旧词'])]]),words=[word()],products=[product()],send}={}){\n  const io=[],writes=[],sdk=[];\n"
+        },
+        {
+          "start": 4512,
+          "removeBytes": 349,
+          "restoreUtf8": "    const captured={url:call.url,method:call.method,header:copy(call.header??{}),data:copy(call.data??{}),withCredentials:call.withCredentials};io.push(captured);\n"
+        },
+        {
+          "start": 7434,
+          "removeBytes": 405,
+          "restoreUtf8": "  return{...r,io,writes,sdk,tree,get c(){return controller;},async start(query={}){await r.start(query);},unmount(){if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}},finish(){try{assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assertRequests(this);}finally{if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}mod.useGoodsSearch=originalHook;r.stop();}}};\n"
+        },
+        {
+          "start": 31104,
+          "removeBytes": 17813,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/search-hotwords-signed-icon-runtime.test.cjs",
+      "current": {
+        "bytes": 12876,
+        "sha256": "fe679fdeca5c55e6807563096c3facff6d078886a816265138c401a78117705c",
+        "gitBlobSha1": "984ed3f0338732816c931b812561877e9ad52be3"
+      },
+      "predecessor": {
+        "bytes": 12193,
+        "sha256": "c1891511b1b872ae4a4dce06f5a64d34373ee5819396b5a8b0a9eb6ed40efc28",
+        "gitBlobSha1": "a776167b007a26ccbaf3f5e47f2f9ef2f79ee28a"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 54,
+          "restoreUtf8": "// Dedicated exact signed-hotword icon display tests. Existing search suites are unchanged.\n"
+        },
+        {
+          "start": 2641,
+          "removeBytes": 1097,
+          "restoreUtf8": "function assertRequests(r){assert(r.io.every(c=>c.method==='GET'&&(c.url.endsWith('/search/hot_keyword')||c.url.endsWith('/products'))));for(const c of hotReads(r)){assert.deepEqual(c.data,{});assert.equal(Object.keys(c.header).some(k=>/authori-zation|authorization/iu.test(k)),false);assert.notEqual(c.withCredentials,true);}for(const c of searches(r)){assert.deepEqual(Object.keys(c.data).sort(),['keyword','limit','page']);assert.equal(c.data.page,1);assert.equal(c.data.limit,20);}assert.deepEqual(r.sdk,[]);assert.equal([...r.storage.keys()].some(k=>/journal|claim|cart.*intent|order.*intent/iu.test(k)),false);}\n"
+        },
+        {
+          "start": 3913,
+          "removeBytes": 47,
+          "restoreUtf8": "  const io=[],writes=[],sdk=[];\n"
+        },
+        {
+          "start": 4324,
+          "removeBytes": 315,
+          "restoreUtf8": "    const captured={url:call.url,method:call.method,header:copy(call.header??{}),data:copy(call.data??{}),withCredentials:call.withCredentials};io.push(captured);\n"
+        },
+        {
+          "start": 7212,
+          "removeBytes": 405,
+          "restoreUtf8": "  return{...r,io,writes,sdk,tree,get c(){return controller;},async start(query={}){await r.start(query);},unmount(){if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}},finish(){try{assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assertRequests(this);}finally{if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}mod.useGoodsSearch=originalHook;r.stop();}}};\n"
+        },
+        {
+          "start": 11901,
+          "removeBytes": 973,
+          "restoreUtf8": " test(`signed hotword ${platform} retires old native callbacks on hide-owner ABA and unmount`,async()=>{const r=mount({platform,authenticated:true,words:[word(801,{icon:signed()})]});try{await r.start();const oldError=handler(css(r,'hotword-icon')[0],'onError'),oldTap=handler(css(r,'hotword')[0],'onTap');r.hooks.onHide();r.hooks.onShow();await tick();r.auth.setLogin('owner22',22);await tick();r.auth.setLogin('synthetic-local-token',11);await tick();const before=r.io.length,current=css(r,'hotword-icon')[0];replay(oldError);replay(oldTap);await tick();assert.equal(r.io.length,before);assert.ok(css(r,'hotword-icon')[0]);const lastError=handler(current,'onError'),lastTap=handler(css(r,'hotword')[0],'onTap');r.unmount();replay(lastError);replay(lastTap);await tick();assert.equal(r.io.length,before);assert.equal(localHistoryWrites(r).length,0);assert.deepEqual(r.navigations,[]);}finally{r.finish();}});\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/composables/useGoodsSearch.ts",
+      "current": {
+        "bytes": 9438,
+        "sha256": "80cd396e50e06ba034728fc4e18c52e0a9e83ec0c4dccb7c70ab242073cbac21",
+        "gitBlobSha1": "028ddbfbe6c53d46dee0a559c2b0e260997cd10e"
+      },
+      "predecessor": {
+        "bytes": 8985,
+        "sha256": "1e1fd7d533f2c1caa66489fbda3005bfa9479c617d69a576f6907096ad3be6cf",
+        "gitBlobSha1": "7be0b72e9cb68b009dd2918ccf01eab7f51dccbf"
+      },
+      "inverseEdits": [
+        {
+          "start": 237,
+          "removeBytes": 71,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1608,
+          "removeBytes": 178,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1809,
+          "removeBytes": 23,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3632,
+          "removeBytes": 34,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3769,
+          "removeBytes": 34,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5531,
+          "removeBytes": 62,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7935,
+          "removeBytes": 54,
+          "restoreUtf8": "    loadHistory(); void loadHot();\n"
+        },
+        {
+          "start": 9144,
+          "removeBytes": 103,
+          "restoreUtf8": "  onUnload(() => { visible.value = false; alive = false; retire(); unwatch(); });\n"
+        },
+        {
+          "start": 9248,
+          "removeBytes": 188,
+          "restoreUtf8": "  return { keyword, hotWords, history, results, hotLoading, hotError, searchLoading, searchError, historyError, searched, controls, hotEntries, historyEntries, resultEntries };\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/goods/search.vue",
+      "current": {
+        "bytes": 10909,
+        "sha256": "aae8c73b5a79916c0ed0488877e48fe83e03c2afd874bd3a6e5ef539de2c6fec",
+        "gitBlobSha1": "b6bdc9405d0030457b081e30fba6b76cbbecc281"
+      },
+      "predecessor": {
+        "bytes": 5072,
+        "sha256": "9e402235ef457fc8e60628ed0f3a740eb8619befb5af013193b7700323f7f64c",
+        "gitBlobSha1": "f35f9f17fbcd977472f422b030d4958e1df3a409"
+      },
+      "inverseEdits": [
+        {
+          "start": 397,
+          "removeBytes": 139,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 620,
+          "removeBytes": 688,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3478,
+          "removeBytes": 2546,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6235,
+          "removeBytes": 275,
+          "restoreUtf8": "const { keyword, history, hotLoading, hotError, searchLoading, searchError, historyError, searched, controls, hotEntries, historyEntries, resultEntries } = useGoodsSearch();\n"
+        },
+        {
+          "start": 8537,
+          "removeBytes": 2363,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1041,
+        "sha256": "9732092e934ac01ff25f44a858187104f55f45c282f724835275e3d263a81825",
+        "gitBlobSha1": "4d1d9bbe5a3ed2de44665a18e9fc1c6aa9d4b2e6"
+      },
+      "predecessor": {
+        "bytes": 996,
+        "sha256": "d980e29ddce829c317384440978d2f8bcac97a6fe05a3390e00bee15357c5562",
+        "gitBlobSha1": "1217204c876d1c4a85f3af5ed81e43d13812e85f"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 669,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/ProductController.ts",
+      "current": {
+        "bytes": 16911,
+        "sha256": "dbd2fbdde6f1cb88a6d173ad977dd3d65ef826b11e33b6693374c1e1517e9bf9",
+        "gitBlobSha1": "dd2d33909fad08c850d1526686539796784a9eaa"
+      },
+      "predecessor": {
+        "bytes": 16833,
+        "sha256": "34157c7e2b8e63f77af5596228a2f268407846e3acf44c80b9dcf34cbfd97660",
+        "gitBlobSha1": "cc47e7c1319b4ac1bf7d806b35740d9da1e2d494"
+      },
+      "inverseEdits": [
+        {
+          "start": 699,
+          "removeBytes": 92,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9154,
+          "removeBytes": 234,
+          "restoreUtf8": "  const type = Number(c.req.param(\"type\"));\n  const rank = type === 2 ? \"star\" : type === 3 ? \"collect\" : \"sales\";\n  return jsonOk(c, await new PublicCatalogService(c.get(\"container\"), c.env)\n    .recommend(c.get(\"uid\") ?? 0, { rank, limit: 8 }));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/PublicController.ts",
+      "current": {
+        "bytes": 12040,
+        "sha256": "18e99dc0abe75256e46aa9b14c436259bf25906a84833c84a9058b6c7f1b1a3f",
+        "gitBlobSha1": "ecb7961e75ecbb14902b722f3b988dd163c5e289"
+      },
+      "predecessor": {
+        "bytes": 12522,
+        "sha256": "14c5bbb78a7875c31696f3bc07ddd8624b7f57c6382f50e49c84a559b0eb2358",
+        "gitBlobSha1": "997f09ba7391b43ca1ab63bcbc6b5f39f5501632"
+      },
+      "inverseEdits": [
+        {
+          "start": 722,
+          "removeBytes": 92,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3053,
+          "removeBytes": 231,
+          "restoreUtf8": "  const keyword = c.req.query(\"keyword\") ?? \"\";\n  if (!keyword || keyword === \"%\") {\n    return jsonOk(c, { keyword, list: [] });\n  }\n  const container = c.get(\"container\");\n  const { sql } = await import(\"drizzle-orm\");\n  const { storeProduct } = await import(\"@/models/schema\");\n  try {\n    const rows = await container.db\n      .select({ id: storeProduct.id, storeName: storeProduct.storeName })\n      .from(storeProduct)\n      .where(\n        sql`${storeProduct.storeName} LIKE ${`%${keyword}%`} AND ${storeProduct.isShow} = 1 AND ${storeProduct.isDel} = 0 AND ${storeProduct.isVerify} = 1`,\n      )\n      .orderBy(sql`${storeProduct.sort} DESC, ${storeProduct.sales} DESC`)\n      .limit(10);\n    return jsonOk(c, { keyword, list: rows });\n  } catch {\n    return jsonOk(c, { keyword, list: [] });\n  }\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 200487,
+        "sha256": "32eb1e8edb2e831c02007634cbaee070bf4cc6eb04cd4c7c15f895daacc4e390",
+        "gitBlobSha1": "d257654f022aa5c1e8fac66ddec0cbd04d5b2287"
+      },
+      "predecessor": {
+        "bytes": 200471,
+        "sha256": "1a8b67e4f9cbce8ce384635daab6e5e109b20168be22eaddb45f710917e35be9",
+        "gitBlobSha1": "1a336c40a16264b471c81d2edfa3cbcc2cb574c8"
+      },
+      "inverseEdits": [
+        {
+          "start": 27063,
+          "removeBytes": 126,
+          "restoreUtf8": "v1Routes.get(\"/search/recommend/:type\", authMiddleware({ force: false }), ProductController.searchRecommend);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 24705,
+        "sha256": "b42b21da8f28a5dfa82e349472e1a8c06ce5213a18969c554f5e565f4d2f6e83",
+        "gitBlobSha1": "1be46b1f9abda709ad38ec2addc7bee35419fd6c"
+      },
+      "predecessor": {
+        "bytes": 15187,
+        "sha256": "d41343668c353bb2fbe2a52d329468794d622ae272614b05944c2440821c2779",
+        "gitBlobSha1": "5230d52562095b1cc59477f4009ff8ee2309f314"
+      },
+      "inverseEdits": [
+        {
+          "start": 40,
+          "removeBytes": 83,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 428,
+          "removeBytes": 1204,
+          "restoreUtf8": "import {staffSourceBinding as proof,reverseStaffSource,readStaffPredecessor,readStorePredecessor,storeSourceBinding,reverseStoreSource,buildStaffPredecessorApiAuditReport} from './helpers/wechatAppAuthorSourceBinding';\n"
+        },
+        {
+          "start": 1968,
+          "removeBytes": 1228,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6007,
+          "removeBytes": 4027,
+          "restoreUtf8": "  for(const[file,hash]of frozen.slice(start,start+64))expect(sha(readFileSync(resolve(root,file))),file).toBe(hash);\n"
+        },
+        {
+          "start": 10157,
+          "removeBytes": 250,
+          "restoreUtf8": "  for(const[file,hash]of Object.entries(proof.observed_unchanged))expect(sha(readFileSync(resolve(root,file))),file).toBe(hash);\n"
+        },
+        {
+          "start": 12461,
+          "removeBytes": 3184,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16797,
+          "removeBytes": 12,
+          "restoreUtf8": " });\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 31565,
+        "sha256": "46d1cab1454bc1a2d0f59688fbae56ec18d8ade33c0bc30b833ec63e8d865047",
+        "gitBlobSha1": "3cb432ae76ed7a4da53e4c5ea8f4b627e55b6707"
+      },
+      "predecessor": {
+        "bytes": 31202,
+        "sha256": "bbd32d9e95bd90a5e0e956f6faa138b6f989653b216a026d5404a4bf6cba6e35",
+        "gitBlobSha1": "24e7ef2a4f00051373a0a8c15d36ff825b9e24c8"
+      },
+      "inverseEdits": [
+        {
+          "start": 1484,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13936,
+          "removeBytes": 424,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/checkout-pickup-source-continuity.test.ts",
+      "current": {
+        "bytes": 2992,
+        "sha256": "ad23460f0935559c0c7e35b86f85f2b7c728593976fb925f8c22888499cd8380",
+        "gitBlobSha1": "0209307bd848fc11c41fc3b86c79536883985983"
+      },
+      "predecessor": {
+        "bytes": 2765,
+        "sha256": "79bbd8b2c7a1df92701cc285b969cadf4002f1eec9670fce0b23c0584d6b29a6",
+        "gitBlobSha1": "c236e617e8715a17d16d77c1f364d53815551f34"
+      },
+      "inverseEdits": [
+        {
+          "start": 250,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2380,
+          "removeBytes": 299,
+          "restoreUtf8": "    const current=physical(row.file);expect(image(current)).toEqual(row.current);\n    const prior=projectCheckoutPickupHistoricalInput(row.file,current);expect(image(prior)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 2716,
+          "removeBytes": 149,
+          "restoreUtf8": "    for(const altered of [prior,current+'\\n',current.slice(1),current.replace(/^[\\s\\S]/u,current[0]==='a'?'b':'a')])\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/checkoutPickupHistoricalInput.cjs",
+      "current": {
+        "bytes": 2589,
+        "sha256": "2bca1806ba1b00f518426e713664b60014a388aab534395877bc106f75d1e02d",
+        "gitBlobSha1": "dba0c6c803040babec0832956d76475ac9833c44"
+      },
+      "predecessor": {
+        "bytes": 2426,
+        "sha256": "dd68400c19eab1e36ae1a45df7adb67edd989902b1909a785f181b51a4641295",
+        "gitBlobSha1": "8c942348b32552518e5ba815ff16ed0563886c03"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 99,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1466,
+          "removeBytes": 64,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/kefuProofReaderSourceBinding.ts",
+      "current": {
+        "bytes": 6403,
+        "sha256": "7ff533aae55e4ef5bf4154c79f3c03452115f7030c87ecdac63cb08f4545acb1",
+        "gitBlobSha1": "df2fac429d075d911547a6edb36da6f58b72a16d"
+      },
+      "predecessor": {
+        "bytes": 6126,
+        "sha256": "ef1e5755200120667ad5ddd2cd2c0521001c9a149054280da9934e23ac806d52",
+        "gitBlobSha1": "cb28620e4aa77f4acf6dad99c8a367fcea436307"
+      },
+      "inverseEdits": [
+        {
+          "start": 424,
+          "removeBytes": 90,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4347,
+          "removeBytes": 187,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
+      "current": {
+        "bytes": 7830,
+        "sha256": "7b83ebd93079c73028cdd2be672407246e8387035a4124abb6d23f88cb8009ab",
+        "gitBlobSha1": "7a3ea6f849701ce872ed0db9887d1a5ba1734499"
+      },
+      "predecessor": {
+        "bytes": 6975,
+        "sha256": "9ace70734fa69b8c5dc89a580f83f168394f2cc102a8c8ec3749ba251fcddadc",
+        "gitBlobSha1": "4a3b9b3fa4c386f068ef3df8d515d30ea4ef79c5"
+      },
+      "inverseEdits": [
+        {
+          "start": 4048,
+          "removeBytes": 921,
+          "restoreUtf8": "    name==='workers-ts/test/admin-store-source-binding.test.ts');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 25291,
+        "sha256": "14c903a289876a371ac464be5c7037bd70d4f74e202828bdf75ac800cacdaa25",
+        "gitBlobSha1": "fb8e3c6bcdd0b7579bd4010aec8b19feb8aa9215"
+      },
+      "predecessor": {
+        "bytes": 25168,
+        "sha256": "360a715802376a17a3a26cd72306def5851ebf9102fb920b6639ccb7c39a8f99",
+        "gitBlobSha1": "91df7a29518a0aa81264fafd7785fd39a0e6f644"
+      },
+      "inverseEdits": [
+        {
+          "start": 21784,
+          "removeBytes": 201,
+          "restoreUtf8": "  if (file !== 'workers-ts/src/controllers/api/v1/UserActivityController.ts')\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/workHistoryAdminAudit.ts",
+      "current": {
+        "bytes": 2792,
+        "sha256": "0e1085e45a42fc64b5422124154efbf4a5240ad90e2b7e78575c367696852a1d",
+        "gitBlobSha1": "481f0df2fe9c3657f78f110c02e90185a92cf1e4"
+      },
+      "predecessor": {
+        "bytes": 2583,
+        "sha256": "38c7c3143ae509f3d75e4c14e71358b0800966ca72e4a1581545646df23dc918",
+        "gitBlobSha1": "ef8a1d6cab2207fe36164ba2c365189ff2c2732c"
+      },
+      "inverseEdits": [
+        {
+          "start": 803,
+          "removeBytes": 115,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1756,
+          "removeBytes": 101,
+          "restoreUtf8": "  const priorMoment = restoreWorkMomentDetailAdminReport(source);\n"
+        },
+        {
+          "start": 2321,
+          "removeBytes": 59,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 17727,
+        "sha256": "dfcf8122a86842f238db91224eb5a3bf623a7283c1ce16ffafed66efa95ce448",
+        "gitBlobSha1": "1b657d4638e36993956fb2b39c4f96dfd76ef2d3"
+      },
+      "predecessor": {
+        "bytes": 17364,
+        "sha256": "2c6713f7779bd5e6aefcce241e2af7f6e1570cc9ea7dbbde2619d0f79e90bf61",
+        "gitBlobSha1": "7c636594b85a4d965731b7bcdaf7cef17bf65543"
+      },
+      "inverseEdits": [
+        {
+          "start": 702,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11551,
+          "removeBytes": 424,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 27037,
+        "sha256": "009ff925315fdf63fde1c8fa04d641226e92e7cf8bf07310d05a7596efa89a7b",
+        "gitBlobSha1": "a011c41577279db3d9cd679e9c096e789a09ddb2"
+      },
+      "predecessor": {
+        "bytes": 26670,
+        "sha256": "6471b7d0af09a793a38d6531345bb058d0112e040ae18e1875cf7ec59dd82ede",
+        "gitBlobSha1": "2fd0f510bdc61680299529e438a22d5cd0bac7c8"
+      },
+      "inverseEdits": [
+        {
+          "start": 886,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14299,
+          "removeBytes": 432,
+          "restoreUtf8": "    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa', 776324]);\n"
+        }
+      ]
+    }
+  ]
+}

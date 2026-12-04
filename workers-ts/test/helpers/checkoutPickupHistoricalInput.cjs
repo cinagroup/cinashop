@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectSearchDiscoveryHistoricalInput } = require('./searchDiscoveryHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/checkout-pickup-store-proof-predecessors-20261204.json'));
 if (sha(raw) !== '48f8b08069e2329e7092b9dcc5a5e8dc19a47c95ef2ba1d7cdc314cf440dbe6a') throw Error('Checkout pickup immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectCheckoutPickupHistoricalInput(file, source) {
+  source = projectSearchDiscoveryHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Checkout pickup complete current source differs');
