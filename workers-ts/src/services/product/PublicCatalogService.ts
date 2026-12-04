@@ -50,6 +50,7 @@ import { parseLegacyDiyJson } from '@/services/content/V2PublicCompatibilityServ
 import { renderDiyEditorialMedia } from '@/services/content/DiyEditorialMediaPolicy';
 
 import { HomepageReadBudget } from './HomepageReadBudget';
+import type { OrdinaryCatalogueScope } from './OrdinaryCatalogueInput';
 import { readPcBaseRuntimeInTx, type PcBaseRuntimeSnapshot } from '@/services/pc/PcBaseRuntimeConfig';
 
 /** A failed chunk must quiesce sibling reads before the enclosing transaction
@@ -477,10 +478,20 @@ export class PublicCatalogService {
       .orderBy(desc(storeBrand.sort), asc(storeBrand.id));
   }
 
-  async searchFilter(params: GoodsListParams & { productId?: string }): Promise<Record<string, unknown>> {
+  async searchFilter(params: GoodsListParams & { productId?: string }, scope?: OrdinaryCatalogueScope, uid = 0): Promise<Record<string, unknown>> {
+    if (scope) return withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const scoped = new PublicCatalogService(createContainerFromDb(tx), this.env);
+      const ids = await scoped.products.getOrdinaryFacetIds(params, uid, scope);
+      return scoped.searchFilterProjection(ids);
+    });
     const where = this.productWhere(params);
     if (params.selectId) where.cateId = await this.categoryIds(params.selectId);
-    const ids = await this.container.storeProductDao.getIdsByWhere(where);
+    return this.searchFilterProjection(await this.container.storeProductDao.getIdsByWhere(where));
+  }
+
+  private async searchFilterProjection(ids: number[]): Promise<Record<string, unknown>> {
     if (!ids.length) return { promotions: [], brand: [], store_label: [] };
     const products = await this.container.db.select({
       id: storeProduct.id, brandId: storeProduct.brandId, storeLabelId: storeProduct.storeLabelId,

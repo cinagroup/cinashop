@@ -174,6 +174,11 @@ export const storeProductSearchers: SearcherMap<typeof storeProduct> = {
     return inArray(storeProduct.id, sql`(${publicCategoryRelationSelection(Number(value), 'tid')})` as never);
   },
 
+  // Ordinary storefront selections use their respective relation groups.
+  // Preserve label display CSV and the existing predicates of other consumers.
+  ordinaryBrandIds: (value) => Array.isArray(value) && value.length ? relationIn(2, value as number[]) : sql`false`,
+  ordinaryLabelIds: (value) => Array.isArray(value) && value.length ? relationIn(3, value as number[]) : sql`false`,
+
   // ─── 品牌 ────────────────────────────────────────────────
   brandId: (value) => {
     if (Array.isArray(value)) {
