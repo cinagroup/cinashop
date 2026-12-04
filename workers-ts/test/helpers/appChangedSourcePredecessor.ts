@@ -13,7 +13,7 @@ interface Source extends Record<Stage,Image> {
  file:string;nativeEqualsCheckpoint:boolean;checkpointExtraHistoricalStoreLayer:boolean;inverseEditCount:number;metadataOnly:Edit[];
 }
 interface Metadata {schema:string;baseCommit:string;baseTree:string;originalAppProofSha256:string;sources:Source[]}
-interface OriginalEdit {after_line:number;before_line:number;after_source:string;before_source:string}
+interface OriginalEdit {after_line:number;before_line?:number;after_source:string;before_source:string}
 interface OriginalMember {file:string;after_sha256:string;before_sha256:string;edits:readonly OriginalEdit[]}
 interface OriginalCatalog {sources:readonly OriginalMember[]}
 const scope=[
