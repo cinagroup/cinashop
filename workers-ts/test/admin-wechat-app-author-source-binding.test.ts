@@ -12,6 +12,8 @@ import {wechatAppAuthorSourceBinding as bound,reverseWechatAppAuthorSource,
  buildWechatAppAuthorPredecessorApiAuditReport,wechatAppAuthorPredecessorExecFileSync,
  pcBaseAuthorSourceBinding,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
 import {adminStoreLocalFrozenEvidence,isAdminStoreLocalFrozenEvidence,readAdminStoreLocalFrozenEvidence} from './helpers/adminStoreLocalFrozenEvidence';
+import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
+import {appWholeAdditionPredecessorProof,isAppWholeAdditionSuccessor,reverseAppWholeAdditionSource} from './helpers/appWholeAdditionPredecessor';
 
 const root=resolve(import.meta.dirname,'../..');
 const sha=(raw:string|Uint8Array)=>createHash('sha256').update(raw).digest('hex');
@@ -74,8 +76,47 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
   });
  }
  for(const row of proof.full_additions)it('binds the whole addition '+row.file,()=>{
-  const raw=readFileSync(resolve(root,row.file));expect(raw.byteLength).toBe(row.bytes);expect(sha(raw)).toBe(row.sha256);
+  const actual=readFileSync(resolve(root,row.file));
+  if(isAppWholeAdditionSuccessor(row.file))expect(Buffer.from(actual).equals(readNativeFileSync(resolve(root,row.file))),row.file).toBe(true);
+  const raw=isAppWholeAdditionSuccessor(row.file)?reverseAppWholeAdditionSource(row.file,actual):actual;
+  expect(raw.byteLength).toBe(row.bytes);expect(sha(raw)).toBe(row.sha256);
   expect(proof.sources.some(value=>value.file===row.file)).toBe(false);
+ });
+ it('pins only the six exact historical whole-addition source inverses and rejects forged or stale input',()=>{
+  expect(appWholeAdditionPredecessorProof.sources).toHaveLength(6);
+  expect(appWholeAdditionPredecessorProof.sources.map(row=>row.inverseEdits.length)).toEqual([8,3,1,3,5,18]);
+  for(const row of appWholeAdditionPredecessorProof.sources){
+   const file=row.file,original=proof.full_additions.find(item=>item.file===file)!;
+   const actual=readFileSync(resolve(root,file)),physical=readNativeFileSync(resolve(root,file));
+   expect(Buffer.from(actual).equals(physical),file).toBe(true);
+   expect([actual.byteLength,sha(actual)],file).toEqual([row.current.bytes,row.current.sha256]);
+   expect([original.bytes,original.sha256],file).toEqual([row.predecessor.bytes,row.predecessor.sha256]);
+   expect(proof.controlled_source_manifest.find(item=>item.path===file)).toEqual({path:file,bytes:original.bytes,sha256:original.sha256});
+   expect(proof.sources.some(item=>item.file===file)).toBe(false);
+   const previous=reverseAppWholeAdditionSource(file,actual);
+   expect([previous.byteLength,sha(previous)],file).toEqual([original.bytes,original.sha256]);
+   const mutated=Buffer.from(actual);mutated[0]=mutated[0]!^1;
+   const invalid=[previous,actual.subarray(1),Buffer.concat([actual,Buffer.from(' ')]),mutated,Buffer.from(decodeMembershipAuditBytes(actual).replaceAll('\n','\r\n'))];
+   for(const changed of invalid){
+    expect(sha(changed),file).not.toBe(sha(actual));
+    expect(()=>reverseAppWholeAdditionSource(file,changed)).toThrow('App whole-addition complete current source differs');
+   }
+   expect(isAppWholeAdditionSuccessor(file+'.other')).toBe(false);
+   expect(()=>reverseAppWholeAdditionSource(file+'.other',actual)).toThrow('App whole-addition source not in exact scope');
+   for(const kind of ['baseline','current','predecessor','origin','position','removed','restored','duplicate','scope'] as const){
+    const forged=structuredClone(appWholeAdditionPredecessorProof),selected=forged.sources.find(item=>item.file===file)!;
+    if(kind==='baseline')forged.baselineCommit='0'.repeat(40);
+    if(kind==='current')selected.current.sha256='0'.repeat(64);
+    if(kind==='predecessor')selected.predecessor.gitBlobSha1='0'.repeat(40);
+    if(kind==='origin')selected.currentOrigin='0'.repeat(40);
+    if(kind==='position')selected.inverseEdits[0]!.start++;
+    if(kind==='removed')selected.inverseEdits[0]!.removeSha256='0'.repeat(64);
+    if(kind==='restored')selected.inverseEdits[0]!.restoreUtf8+=' ';
+    if(kind==='duplicate')selected.inverseEdits.push(structuredClone(selected.inverseEdits[0]!));
+    if(kind==='scope')forged.sources.push(structuredClone(selected));
+    expect(()=>reverseAppWholeAdditionSource(file,actual,forged)).toThrow('App whole-addition exact proof inventory differs');
+   }
+  }
  });
  for(const row of proof.PHP_sources)it('retains the fixed complete PHP source '+row.file,()=>{
   expect(proof.PHP_ref).toBe('8ed2a5b139f9170dd11b0dff91803f2fd59e40a5');
