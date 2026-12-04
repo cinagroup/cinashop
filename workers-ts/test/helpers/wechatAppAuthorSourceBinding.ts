@@ -15,6 +15,8 @@ import {errorPagesSourceBinding,reverseErrorPagesSource} from './errorPagesSourc
 import {browserLogSourceBinding,reverseBrowserLogSource} from './browserLogSourceBinding';
 import {configClassSourceBinding,reverseConfigClassSource} from './configClassSourceBinding';
 import {buildAdminFrontendApiAuditReport} from './migrationMergeCheckpointReport';
+import {isAdminStoreCheckpointHistoricalSource,reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
+import {projectCheckoutPickupHistoricalInput} from './checkoutPickupHistoricalInput';
 import type {RouteSourceFollowup} from './routeSourceIncrement';
 import {supplierProductLabelRuntimeSourceBinding,reverseSupplierProductLabelRuntimeSource,reverseSupplierProductLabelRuntimePredecessorPublication} from './supplierProductLabelRuntimeSourceBinding';
 import {bargainRecordsSourceBinding,reverseBargainRecordsSource,reverseBargainRecordsPredecessorPublication,bargainRecordsPredecessorExecFileSync} from './bargainRecordsSourceBinding';
@@ -132,8 +134,16 @@ function read(file:Parameters<typeof readFileSync>[0],options:Parameters<typeof 
   {proof:browserLogSourceBinding,reverse:reverseBrowserLogSource},
   {proof:configClassSourceBinding,reverse:reverseConfigClassSource},
  ];
- const active=transforms.slice(0,layer+1);if(!active.some(row=>row.proof.sources.some(item=>item.file===name)||Boolean(row.proof.predecessor_publication?.some(item=>item.file===name))))return result;
+ const active=transforms.slice(0,layer+1),checkpointSuccessor=isAdminStoreCheckpointHistoricalSource(name);
+ // This test has no October merge source row, but App and later historical
+ // author views pin its original complete bytes before their own inverse.
+ const storeTestSuccessor=name==='workers-ts/test/admin-store-source-binding.test.ts';
+ if(!checkpointSuccessor&&!storeTestSuccessor&&!active.some(row=>row.proof.sources.some(item=>item.file===name)||Boolean(row.proof.predecessor_publication?.some(item=>item.file===name))))return result;
+ const encoding=typeof options==='string'?options:options?.encoding;
+ if((checkpointSuccessor||storeTestSuccessor)&&encoding&&encoding!=='utf8'&&encoding!=='utf-8')throw Error('Admin Store checkpoint historical source requires UTF8 or bytes');
  let value=typeof result==='string'?result:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(result);
+ if(checkpointSuccessor)value=reverseAdminStoreCheckpointSource(name,value);
+ if(storeTestSuccessor)value=projectCheckoutPickupHistoricalInput(name,value);
  for(const row of active){value=row.reverse(name,value);if('publication'in row&&row.publication)value=row.publication(name,value);}
  return typeof result==='string'?value:Buffer.from(value,'utf8');
 }

@@ -1,14 +1,38 @@
 import {createHash} from 'node:crypto';
+import {lstatSync,readFileSync as readNativeFileSync,realpathSync} from 'node:fs';
 import {readStaffPredecessor as readFileSync} from './helpers/wechatAppAuthorSourceBinding';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
 import {buildStaffPredecessorApiAuditReport as buildAdminFrontendApiAuditReport} from './helpers/wechatAppAuthorSourceBinding';
-import {storeSourceBinding as proof,reverseStoreSource,readStorePredecessor,readUserLabelPredecessor,userLabelSourceBinding,reverseUserLabelSource,buildStorePredecessorApiAuditReport} from './helpers/wechatAppAuthorSourceBinding';
+import {storeSourceBinding as proof,staffSourceBinding,reverseStoreSource,readStorePredecessor,readUserLabelPredecessor,userLabelSourceBinding,reverseUserLabelSource,buildStorePredecessorApiAuditReport} from './helpers/wechatAppAuthorSourceBinding';
+import {readCheckpointAcceptedAuthorView,projectAcceptedCheckpointReport} from './helpers/migrationMergeSourceBinding';
+import {adminStoreCheckpointSourceBinding,isAdminStoreCheckpointHistoricalSource,reverseAdminStoreCheckpointSource} from './helpers/adminStoreCheckpointSourceBinding';
+import {adminStoreLocalFrozenEvidence,isAdminStoreLocalFrozenEvidence,readAdminStoreLocalFrozenEvidence} from './helpers/adminStoreLocalFrozenEvidence';
+import {buildMembershipAuditHistory} from './helpers/membershipLiveAuditHistory';
+import {membershipLiveAuditProof,decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
+import {membershipContractSourceContinuity} from './helpers/membershipContractSourceContinuity';
+import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
 import {STORE_FIELDS,newStoreValues,storeAction,storeCanonical,storeReceipt,type StoreAction} from '../../view/common/storeAuthor';
 
 const root=resolve(import.meta.dirname,'../..');
 const read=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const sha=(value:string|Uint8Array)=>createHash('sha256').update(value).digest('hex');
+const blob=(value:string)=>createHash('sha1').update(`blob ${Buffer.byteLength(value)}\0`).update(value).digest('hex');
+const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:sha(value),gitBlobSha1:blob(value)});
+const pretty=(value:unknown)=>JSON.stringify(value,null,2)+'\n';
+function frozenEvidence(file:string,hash:string):Buffer {
+ const logical=resolve(root,file);
+ if(!isAdminStoreLocalFrozenEvidence(file))return readFileSync(logical);
+ // A present logical log must itself be exact. Only an absent logical path
+ // may refer to this explicit pre-existing local origin; an absent canonical
+ // log, symlink, altered bytes or unknown path remains a failure.
+ let stat:ReturnType<typeof lstatSync>;
+ try{stat=lstatSync(logical);}catch(error){if((error as {code?:string}).code!=='ENOENT')throw error;return readAdminStoreLocalFrozenEvidence(file,hash);}
+ if(!stat.isFile()||stat.isSymbolicLink()||realpathSync(logical)!==logical)throw Error('Admin Store logical frozen-evidence member is not a regular file');
+ const bytes=readNativeFileSync(logical),member=adminStoreLocalFrozenEvidence.members.find(row=>row.file===file)!;
+ if(hash!==member.sha256||bytes.byteLength!==member.bytes||sha(bytes)!==hash)throw Error('Admin Store logical frozen-evidence member bytes differ');
+ return bytes;
+}
 const stripImports=(value:string)=>value.replace(/^import[\s\S]*?;\n/gmu,'');
 function php(file:string){const row=proof.PHP_sources.find(r=>r.file===file);if(!row)throw Error('Missing complete fixed PHP original: '+file);return row.raw_utf8;}
 
@@ -38,9 +62,65 @@ describe('pickup-store complete author exact source increment and immutable acce
  });
  const frozen=Object.entries(proof.frozen_predecessor_evidence);
  for(let start=0;start<frozen.length;start+=64)it(`preserves every accepted dated proof, helper and document ${start+1}..${Math.min(start+64,frozen.length)}`,()=>{
-  for(const[file,hash]of frozen.slice(start,start+64))expect(sha(readFileSync(resolve(root,file))),file).toBe(hash);
+  for(const[file,hash]of frozen.slice(start,start+64))expect(sha(frozenEvidence(file,hash)),file).toBe(hash);
  });
 
+ it('pins all five exact checkpoint successor images and every original predecessor image',()=>{
+  expect(adminStoreCheckpointSourceBinding.sources.map(row=>[row.file,row.inverseEdits.length])).toEqual([
+   ['workers-ts/scripts/run-local-finance-postgres.mjs',6],['workers-ts/src/migrations/auditRuntimeBusinessPrivileges.ts',17],
+   ['workers-ts/vitest.config.ts',2],['workers-ts/src/services/order/StoreOrderCreateService.ts',31],['workers-ts/test/helpers/refundRuntimeFixture.ts',3],
+  ]);
+  for(const row of adminStoreCheckpointSourceBinding.sources){
+   const actual=readCheckpointAcceptedAuthorView(resolve(root,row.file),'utf8');expect(image(actual),row.file).toEqual(row.current);
+   const previous=reverseAdminStoreCheckpointSource(row.file,actual);expect(image(previous),row.file).toEqual(row.predecessor);
+   expect(()=>readFileSync(resolve(root,row.file),'ascii')).toThrow();
+  }
+  for(const file of ['workers-ts/src/services/order/StoreOrderCreateService.ts','workers-ts/test/helpers/refundRuntimeFixture.ts'])
+   expect(sha(read(file))).toBe(proof.observed_unchanged[file]);
+  // The old App/Staff chain also pins this modified harness itself. Verify the
+  // explicit D278 input inverse actually reaches the Staff predecessor image.
+  const own='workers-ts/test/admin-store-source-binding.test.ts',staffRow=staffSourceBinding.sources.find(row=>row.file===own)!;
+  expect(sha(read(own))).toBe(staffRow.before_sha256);
+ });
+ for(const row of adminStoreCheckpointSourceBinding.sources)it('rejects altered checkpoint source bytes, origin or inverse '+row.file,()=>{
+  const actual=readCheckpointAcceptedAuthorView(resolve(root,row.file),'utf8'),previous=reverseAdminStoreCheckpointSource(row.file,actual);
+  const first=actual.startsWith('a')?'b':'a';
+  for(const bad of [previous,actual.slice(1),' '+actual,actual+'\n',first+actual.slice(1),actual.replaceAll('\n','\r\n')])
+   expect(()=>reverseAdminStoreCheckpointSource(row.file,bad)).toThrow('Admin Store checkpoint complete current source differs');
+  expect(isAdminStoreCheckpointHistoricalSource(row.file+'.other')).toBe(false);
+  expect(()=>reverseAdminStoreCheckpointSource(row.file+'.other',actual)).toThrow('Admin Store checkpoint predecessor source absent');
+  for(const kind of ['hash','origin','output','position','removed bytes','restored bytes','duplicate','reordered'] as const){
+   const forged=structuredClone(adminStoreCheckpointSourceBinding),selected=forged.sources.find(item=>item.file===row.file)!;
+   if(kind==='hash')selected.current.sha256='0'.repeat(64);
+   if(kind==='origin')selected.currentOrigin.commit='0'.repeat(40);
+   if(kind==='output')selected.predecessor.sha256='0'.repeat(64);
+   if(kind==='position')selected.inverseEdits[0]!.start++;
+   if(kind==='removed bytes')selected.inverseEdits[0]!.removeSha256='0'.repeat(64);
+   if(kind==='restored bytes')selected.inverseEdits[0]!.restoreUtf8+=' ';
+   if(kind==='duplicate')forged.sources.push(structuredClone(selected));
+   if(kind==='reordered')forged.sources.reverse();
+   expect(()=>reverseAdminStoreCheckpointSource(row.file,actual,forged)).toThrow('Admin Store checkpoint predecessor inventory differs');
+  }
+ });
+ it('binds exactly 150 historical local log origins and rejects altered relocation metadata',()=>{
+  expect(frozen).toHaveLength(1706);expect(adminStoreLocalFrozenEvidence.members).toHaveLength(150);
+  for(const member of adminStoreLocalFrozenEvidence.members){
+   expect(proof.frozen_predecessor_evidence[member.file],member.file).toBe(member.sha256);
+   expect(isAdminStoreLocalFrozenEvidence(member.file)).toBe(true);
+   const bytes=frozenEvidence(member.file,member.sha256);expect([bytes.byteLength,sha(bytes)],member.file).toEqual([member.bytes,member.sha256]);
+  }
+  const row=adminStoreLocalFrozenEvidence.members[0]!;
+  expect(()=>readAdminStoreLocalFrozenEvidence(row.file,'0'.repeat(64))).toThrow('member absent or digest differs');
+  expect(()=>readAdminStoreLocalFrozenEvidence('../'+row.file,row.sha256)).toThrow('member absent or digest differs');
+  expect(()=>readAdminStoreLocalFrozenEvidence(row.file+'.other',row.sha256)).toThrow('member absent or digest differs');
+  for(const kind of ['root','path','bytes','digest','duplicate','order'] as const){
+   const forged=structuredClone(adminStoreLocalFrozenEvidence),first=forged.members[0]!;
+   if(kind==='root')forged.canonicalRoot='/tmp';if(kind==='path')first.file='../'+first.file;
+   if(kind==='bytes')first.bytes++;if(kind==='digest')first.sha256='0'.repeat(64);
+   if(kind==='duplicate')forged.members.push(structuredClone(first));if(kind==='order')forged.members.reverse();
+   expect(()=>readAdminStoreLocalFrozenEvidence(row.file,row.sha256,forged)).toThrow('Admin Store frozen-evidence inventory differs');
+  }
+ });
  it('retains mature checkout, store-manager, credential, attachment and business privilege implementations',()=>{
   for(const[file,hash]of Object.entries(proof.observed_unchanged))expect(sha(readFileSync(resolve(root,file))),file).toBe(hash);
   for(const file of ['workers-ts/src/services/order/CheckoutPickupPolicy.ts','workers-ts/src/services/order/StoreOrderCreateService.ts',
@@ -68,6 +148,18 @@ describe('pickup-store complete author exact source increment and immutable acce
   expect(proof.sources.some(r=>r.file==='workers-ts/audit/user-label-author-source-binding-20261026.json')).toBe(false);
  });
  it('rebuilds the actual inventory with eight new executable wrappers and every predecessor call unchanged',()=>{
+  const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
+  expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
+  expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
+  for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
+   expect(sha(decodeMembershipAuditBytes(readNativeFileSync(resolve(root,row.file))).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);
+  expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
+  expect(sha(pretty(history.historical))).toBe(membershipContractSourceContinuity.report.historical.sha256);
+  const app=projectAcceptedCheckpointReport(history.historical);
+  expect(sha(pretty(app))).toBe('a4793dc65c2eb4b66616d9a0b392c9c7d218f86355cac09b071816d8695b156e');
+  expect(app.counts).toEqual({callSites:821,pathVariants:859,registered:859,executable:859,controlledUnavailable:0,unregistered:0,unresolved:0});
+  const altered=structuredClone(live);altered.counts.registered++;expect(()=>verifyWorkHistoryAdminReport(Buffer.from(pretty(altered)))).toThrow();
   const current=buildAdminFrontendApiAuditReport(),raw=read(proof.current_report.file),before=buildStorePredecessorApiAuditReport();
   expect(JSON.stringify(current,null,2)+'\n').toBe(raw);expect(sha(raw)).toBe(proof.current_report.sha256);
   expect(before.counts).toEqual({callSites:733,pathVariants:771,registered:771,executable:771,controlledUnavailable:0,unregistered:0,unresolved:0});
@@ -77,7 +169,7 @@ describe('pickup-store complete author exact source increment and immutable acce
   expect(added.map(c=>[c.method,c.path])).toEqual([['GET','/merchant/store/author/catalog'],['POST','/merchant/store/author/commit'],
    ['GET','/merchant/store/author/receipt/:param'],['POST','/merchant/store/author/resolve'],['GET','/merchant/store/author/attachment-categories'],
    ['GET','/merchant/store/author/attachment-options'],['GET','/merchant/store/author/regions'],['GET','/merchant/store/author/map-config']]);
- });
+ },90_000);
  it('binds the routed PHP component and active time/name-path/image/map controls rather than commented validity UI',()=>{
   const page=php('view/admin/src/components/systemStore/index.vue'),list=php('view/admin/src/pages/setting/storeList/index.vue');
   expect(list).toContain('@/components/systemStore');

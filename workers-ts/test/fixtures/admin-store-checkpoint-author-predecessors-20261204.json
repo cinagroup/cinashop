@@ -1,0 +1,495 @@
+{
+  "schema": "admin-store-checkpoint-author-predecessors/v1",
+  "stage": "after existing checkpoint accepted author reader, before old App/Staff/Store transforms",
+  "sources": [
+    {
+      "file": "workers-ts/scripts/run-local-finance-postgres.mjs",
+      "stage": "after existing checkpoint accepted author reader, before old App/Staff/Store transforms",
+      "current": {
+        "bytes": 110802,
+        "sha256": "fdb1b97548bae66e098ff7dd8708a1f6c83b6529412fc130721fcdb7aef64931",
+        "gitBlobSha1": "d84cd780847aa9bb720e5a4c6c23a2ce78cfd1c5"
+      },
+      "currentOrigin": {
+        "commit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+        "file": "workers-ts/scripts/run-local-finance-postgres.mjs",
+        "gitBlob": "d84cd780847aa9bb720e5a4c6c23a2ce78cfd1c5"
+      },
+      "predecessor": {
+        "bytes": 106756,
+        "sha256": "2045dc5e298a9cf197ece28d761ccc6d4f688c34ba10fa409a94240ab9854c49",
+        "gitBlobSha1": "31583cf9053bad805558a327e55a3b95d01b1a7d"
+      },
+      "predecessorOrigin": {
+        "kind": "immutable accepted author proof full TypeScript/source after image",
+        "file": "workers-ts/audit/wechat-app-author-source-binding-20261028.json",
+        "proofSha256": "2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d",
+        "expectedAfterSha256": "2045dc5e298a9cf197ece28d761ccc6d4f688c34ba10fa409a94240ab9854c49"
+      },
+      "inverseEdits": [
+        {
+          "start": 14535,
+          "removeBytes": 460,
+          "removeSha256": "f7bc2760fccd32b2f4b6d7a886cdc4c5d4b3fc772498a4cef945a8d89e905a4b",
+          "restoreUtf8": "const browserAcceptance = adminBrowserAcceptance || customerBrowserAcceptance || adminOrderBrowserAcceptance;\n"
+        },
+        {
+          "start": 27144,
+          "removeBytes": 1616,
+          "removeSha256": "9d153df5c600e4673c34dd0f634516269cc087f576a4dce7d1aaf32d88944f16",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 55376,
+          "removeBytes": 96,
+          "removeSha256": "fb0d5ab493291086be9414f6e6f74e717e096b31c2224affa04b73fb6124c4f3",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 78598,
+          "removeBytes": 386,
+          "removeSha256": "4582d12ded774bd1ef89f6a4842b8dc344bb650fbaa2a368cd29c2162e986d6d",
+          "restoreUtf8": "    adminOrderBrowserAcceptance ? 'vitest.admin-order-browser.config.ts' : customerBrowserAcceptance ? 'vitest.customer-order-browser.config.ts' : 'vitest.admin-refund-browser.config.ts', '--maxWorkers=1']\n"
+        },
+        {
+          "start": 87005,
+          "removeBytes": 1616,
+          "removeSha256": "9d153df5c600e4673c34dd0f634516269cc087f576a4dce7d1aaf32d88944f16",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 100241,
+          "removeBytes": 6562,
+          "removeSha256": "ba6c6f890f3a7248ecbf843ae70ed76243cedac3ff21de6debfd18b752c85321",
+          "restoreUtf8": "      : { ...process.env, TEST_FINANCE_POSTGRES_URL: testConnection, ...(productEditorBrowser ? { TEST_PRODUCT_EDITOR_BROWSER: '1' } : {}), ...(supplierVideoBrowser ? { TEST_SUPPLIER_VIDEO_BROWSER: '1' } : {}), ...(supplierRecycleBrowser ? { TEST_SUPPLIER_RECYCLE_BROWSER: '1' } : {}), ...(supplierCopyBrowser ? { TEST_SUPPLIER_COPY_BROWSER: '1' } : {}), ...(supplierReviewBrowser ? { TEST_SUPPLIER_REVIEW_BROWSER: '1' } : {}), ...(supplierDetailBrowser ? { TEST_SUPPLIER_DETAIL_BROWSER: '1' } : {}), ...(supplierScheduleBrowser ? { TEST_SUPPLIER_SCHEDULE_BROWSER: '1' } : {}), ...(supplierBrandBrowser ? { TEST_SUPPLIER_BRAND_BROWSER: '1' } : {}), ...(supplierEnsuresBrowser ? { TEST_SUPPLIER_ENSURES_BROWSER: '1' } : {}), ...(supplierParametersBrowser ? { TEST_SUPPLIER_PARAMETERS_BROWSER: '1' } : {}), ...(supplierSystemFormBrowser ? { TEST_SUPPLIER_SYSTEM_FORM_BROWSER: '1' } : {}), ...(supplierSkuBatchBrowser ? { TEST_SUPPLIER_SKU_BATCH_BROWSER: '1' } : {}), ...(supplierRecommendImageBrowser ? { TEST_SUPPLIER_PRODUCT_RECOMMEND_IMAGE_BROWSER: '1' } : {}), ...(supplierUnitBrowser ? { TEST_SUPPLIER_PRODUCT_UNIT_BROWSER: '1' } : {}), ...(supplierOrderTrackingBrowser ? { TEST_SUPPLIER_ORDER_TRACKING_BROWSER: '1' } : {}), ...(supplierOrderDistributionBrowser ? { TEST_SUPPLIER_ORDER_DISTRIBUTION_BROWSER: '1' } : {}), ...(supplierOrderFiltersBrowser ? { TEST_SUPPLIER_ORDER_FILTERS_BROWSER: '1' } : {}), ...(supplierOrderReviewBrowser ? { TEST_SUPPLIER_ORDER_REVIEW_BROWSER: '1' } : {}), ...(supplierOrderInvoiceReviewBrowser ? { TEST_SUPPLIER_ORDER_INVOICE_REVIEW_BROWSER: '1' } : {}), ...(supplierOrderPromotionsReviewBrowser ? { TEST_SUPPLIER_ORDER_PROMOTIONS_REVIEW_BROWSER: '1' } : {}), ...(supplierOrderGiftIdentityBrowser ? { TEST_SUPPLIER_ORDER_GIFT_IDENTITY_BROWSER: '1' } : {}), ...(supplierOrderVirtualReviewBrowser ? { TEST_SUPPLIER_ORDER_VIRTUAL_REVIEW_BROWSER: '1' } : {}), ...(supplierRefundApplicationReviewBrowser ? { TEST_SUPPLIER_REFUND_APPLICATION_REVIEW_BROWSER: '1' } : {}), ...(refundApplicationEvidenceBrowser ? { TEST_REFUND_APPLICATION_EVIDENCE_BROWSER: '1' } : {}), ...(customerOrderRepurchaseBrowser ? { TEST_CUSTOMER_ORDER_REPURCHASE_BROWSER: '1' } : {}), ...(repurchaseShortSkuBrowser ? { TEST_REPURCHASE_SHORT_SKU_BROWSER: '1' } : {}), ...(integralPurchaseOriginBrowser ? { TEST_INTEGRAL_PURCHASE_ORIGIN_BROWSER: '1' } : {}), ...(integralPurchaseLimitsBrowser ? { TEST_INTEGRAL_PURCHASE_LIMITS_BROWSER: '1' } : {}), ...(productPurchaseAdmissionBrowser ? { TEST_PRODUCT_PURCHASE_ADMISSION_BROWSER: '1' } : {}), ...(purchasePhysicalOriginBrowser ? { TEST_PURCHASE_PHYSICAL_ORIGIN_BROWSER: '1' } : {}), ...(ordinaryShortSkuBrowser ? { TEST_ORDINARY_SHORT_SKU_BROWSER: '1' } : {}), ...(diyFooterBrowser ? { TEST_DIY_FOOTER_BROWSER: '1' } : {}), ...(diyPresentationBrowser ? { TEST_DIY_PRESENTATION_BROWSER: '1' } : {}), ...(diyCustomerServiceBrowser ? { TEST_DIY_CUSTOMER_SERVICE_BROWSER: '1' } : {}), ...(diyPageSettingsBrowser ? { TEST_DIY_PAGE_SETTINGS_BROWSER: '1' } : {}), ...(diyMediaReferenceBrowser ? { TEST_DIY_MEDIA_REFERENCE_BROWSER: '1' } : {}), ...(diyNavigationAuthorBrowser ? { TEST_DIY_NAVIGATION_AUTHOR_BROWSER: '1' } : {}), ...(diyCarouselAuthorBrowser ? { TEST_DIY_CAROUSEL_AUTHOR_BROWSER: '1' } : {}), ...(diyListAuthorBrowser ? { TEST_DIY_LIST_AUTHOR_BROWSER: '1' } : {}), ...(diyStateAuthorBrowser ? { TEST_DIY_STATE_AUTHOR_BROWSER: '1' } : {}), ...(diyNavigationBrowser ? { TEST_DIY_NAVIGATION_BROWSER: '1' } : {}), ...(diyCarouselBrowser ? { TEST_DIY_CAROUSEL_BROWSER: '1' } : {}), ...(diyEditorialBrowser ? { TEST_DIY_EDITORIAL_BROWSER: '1' } : {}), ...(diyCommerceBrowser ? { TEST_DIY_COMMERCE_BROWSER: '1' } : {}), ...(diyStateBrowser ? { TEST_DIY_STATE_BROWSER: '1' } : {}), ...(diyCommunityBrowser ? { TEST_DIY_COMMUNITY_BROWSER: '1' } : {}), ...(communityMainFeedBrowser ? { TEST_COMMUNITY_MAIN_FEED_BROWSER: '1' } : {}), ...(communityAvailabilityBrowser ? { TEST_COMMUNITY_AVAILABILITY_BROWSER: '1' } : {}), ...(communityPublishEntryBrowser ? { TEST_COMMUNITY_PUBLISH_ENTRY_BROWSER: '1' } : {}), ...(communityEngagementBrowser ? { TEST_COMMUNITY_ENGAGEMENT_BROWSER: '1' } : {}), ...(communityCommentsBrowser ? { TEST_COMMUNITY_COMMENTS_BROWSER: '1' } : {}), ...(communityPeopleBrowser ? { TEST_COMMUNITY_PEOPLE_BROWSER: '1' } : {}), ...(communityAuthorBrowser ? { TEST_COMMUNITY_AUTHOR_BROWSER: '1' } : {}), ...(communityRelationsBrowser ? { TEST_COMMUNITY_RELATIONS_BROWSER: '1' } : {}), ...(communityImageBrowser ? { TEST_COMMUNITY_IMAGE_BROWSER: '1' } : {}), ...(communityVideoBrowser ? { TEST_COMMUNITY_VIDEO_BROWSER: '1' } : {}), ...(bargainParticipationCancelBrowser ? { TEST_BARGAIN_PARTICIPATION_CANCEL_BROWSER: '1' } : {}), ...(pcBargainInvitationsBrowser ? { TEST_PC_BARGAIN_INVITATIONS_BROWSER: '1' } : {}), ...(bargainFriendHelpBrowser ? { TEST_BARGAIN_FRIEND_HELP_BROWSER: '1' } : {}), ...(bargainShortSkuBrowser ? { TEST_BARGAIN_SHORT_SKU_BROWSER: '1' } : {}), ...(seckillShortSkuBrowser ? { TEST_SECKILL_SHORT_SKU_BROWSER: '1' } : {}), ...(newcomerShortSkuBrowser ? { TEST_NEWCOMER_SHORT_SKU_BROWSER: '1' } : {}), ...(presaleShortSkuBrowser ? { TEST_PRESALE_SHORT_SKU_BROWSER: '1' } : {}), ...(supplierRuleInlineBrowser ? { TEST_SUPPLIER_PRODUCT_RULE_INLINE_BROWSER: '1' } : {}), ...(supplierShippingEditorBrowser ? { TEST_SUPPLIER_PRODUCT_SHIPPING_EDITOR_BROWSER: '1' } : {}), ...(supplierOrderEditBrowser ? { TEST_SUPPLIER_ORDER_EDIT_BROWSER: '1' } : {}), ...(supplierCashBrowser ? { TEST_SUPPLIER_CASH_BROWSER: '1' } : {}), ...(supplierProactiveRefundBrowser ? { TEST_SUPPLIER_PROACTIVE_REFUND_BROWSER: '1' } : {}), ...(supplierRefundSettlementBrowser ? { TEST_SUPPLIER_REFUND_SETTLEMENT_BROWSER: '1' } : {}), ...(supplierBillBrowser ? { TEST_SUPPLIER_BILL_BROWSER: '1' } : {}), ...(supplierBillExportBrowser ? { TEST_SUPPLIER_BILL_EXPORT_BROWSER: '1' } : {}), ...(supplierFlowBrowser ? { TEST_SUPPLIER_FLOW_BROWSER: '1' } : {}), ...(supplierExtractBrowser ? { TEST_SUPPLIER_EXTRACT_BROWSER: '1' } : {}), ...(supplierExtractApplicationBrowser ? { TEST_SUPPLIER_EXTRACT_APPLICATION_BROWSER: '1' } : {}), ...(supplierFinanceAccountsBrowser ? { TEST_SUPPLIER_FINANCE_ACCOUNTS_BROWSER: '1' } : {}), ...(supplierExtractMediaBrowser ? { TEST_SUPPLIER_EXTRACT_MEDIA_BROWSER: '1' } : {}), ...(supplierExtractApplicationMediaBrowser ? { TEST_SUPPLIER_EXTRACT_APPLICATION_MEDIA_BROWSER: '1' } : {}) },\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/auditRuntimeBusinessPrivileges.ts",
+      "stage": "after existing checkpoint accepted author reader, before old App/Staff/Store transforms",
+      "current": {
+        "bytes": 40010,
+        "sha256": "0ea46cfc837974c6190d5a26fabe9b0cdaf4d9778a3f82a1df2dbf587afc37f7",
+        "gitBlobSha1": "893b802fb747b293f84c44b29d11f97d873b8129"
+      },
+      "currentOrigin": {
+        "commit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+        "file": "workers-ts/src/migrations/auditRuntimeBusinessPrivileges.ts",
+        "gitBlob": "893b802fb747b293f84c44b29d11f97d873b8129"
+      },
+      "predecessor": {
+        "bytes": 36617,
+        "sha256": "ff0e6aa6e1a483b1209953eccc381c19549bf9e428556d14041233c3eb20c131",
+        "gitBlobSha1": "0eabcad934b3e2f3fac7d2fa93c91c29e730f524"
+      },
+      "predecessorOrigin": {
+        "kind": "immutable accepted author proof full TypeScript/source after image",
+        "file": "workers-ts/audit/wechat-app-author-source-binding-20261028.json",
+        "proofSha256": "2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d",
+        "expectedAfterSha256": "ff0e6aa6e1a483b1209953eccc381c19549bf9e428556d14041233c3eb20c131"
+      },
+      "inverseEdits": [
+        {
+          "start": 1211,
+          "removeBytes": 239,
+          "removeSha256": "2ba7202a40ae70c62e04b65c88061d5fd43fcb156753cd67bf05d7569a4e65b1",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2548,
+          "removeBytes": 323,
+          "removeSha256": "cc3728b21301df34e7460352687ce63ec440b89ea5cda69bfa60a8fbaa2d8b87",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5943,
+          "removeBytes": 525,
+          "removeSha256": "7f48b7b608db9998af2e0b21b2326c3ab3ff4b430e8aea7a64969a3f82a30600",
+          "restoreUtf8": "export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'admin', names:{app:string;admin:string;maintenance:string}, onStage?:(stage:RuntimeAuditStage)=>void) {\n"
+        },
+        {
+          "start": 7207,
+          "removeBytes": 93,
+          "removeSha256": "79d1f7efd5ea206027f7cb5b9854bee5e8ff325ba7b037e8e6611c6d85cc4bfa",
+          "restoreUtf8": "    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage);\n"
+        },
+        {
+          "start": 7751,
+          "removeBytes": 171,
+          "removeSha256": "17a5374b2491d4aafb0a6262c10b1a4005db146e8a500ed3ded2a46766bb14a9",
+          "restoreUtf8": "  names:SeckillScheduleRuntimeNames, version:RuntimeBusinessProfileVersion) {\n"
+        },
+        {
+          "start": 8023,
+          "removeBytes": 338,
+          "removeSha256": "5a0ebc0133b6c909ea890f586eb1ea69a80c6d0a7a3c9e9c30c0450963c22b8b",
+          "restoreUtf8": "  return inspectRuntimeBusinessProfile(tx,kind,names,version,false);\n"
+        },
+        {
+          "start": 8491,
+          "removeBytes": 193,
+          "removeSha256": "a1c4793167b2df918637ba9d5e58a88b41d810df73bc854b708d60693364a6fd",
+          "restoreUtf8": "  version:RuntimeBusinessProfileVersion,verifyConnection:boolean,onStage?:(stage:RuntimeAuditStage)=>void) {\n"
+        },
+        {
+          "start": 10862,
+          "removeBytes": 530,
+          "removeSha256": "434127b5a2067f838f0a78c02330d069ff060c7f6a75a9e251268bdfeff39dc4",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11756,
+          "removeBytes": 1245,
+          "removeSha256": "9e3bf18d5b04e62060eee0d60e4d600bd027d1fb196cc0af662b8df3945a9c68",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 26912,
+          "removeBytes": 195,
+          "removeSha256": "8227cba491c5705e787dd46cdab0df48d64595303541d442edf7d01121cc8851",
+          "restoreUtf8": "    const platformMenuWrite = await inspectAdminPlatformMenuWriteCapability(tx,names.admin);\n"
+        },
+        {
+          "start": 33909,
+          "removeBytes": 158,
+          "removeSha256": "b5d698ea1c6e24dd18769caf21e577c09134e8a8617802ce835d74420ace948d",
+          "restoreUtf8": "    const supplierLabelWrite = await inspectSupplierProductLabelCapability(tx,names);\n"
+        },
+        {
+          "start": 35973,
+          "removeBytes": 130,
+          "removeSha256": "baeaa131d57050929dd508fd6457d129c39a6f224a7cc1e15402ccf0b2873b88",
+          "restoreUtf8": "    if(!(await inspectRuntimeAdminBoundary(tx,names.app,names.maintenance)).ready)failures.push('staff_boundary');\n"
+        },
+        {
+          "start": 36127,
+          "removeBytes": 305,
+          "removeSha256": "28467caa7148f0a59cd9127e94a18afdc8303431d8d27b3400befc8c316cf780",
+          "restoreUtf8": "    if(!(await inspectRuntimeLockOnlyBoundary(tx,names.app,names.admin,names.maintenance,(version==='current' || version==='pre-physical-origin')?'agent-levels':version==='pre-agent-levels' || version==='pre-sign-day'?'promotion-gifts':'legacy')).ready)failures.push('lock_only_boundary');\n"
+        },
+        {
+          "start": 36465,
+          "removeBytes": 101,
+          "removeSha256": "37dd5f76f9c09ef2588cff9ecb2f703d43758560efbf8b6e315298e4c5ec7554",
+          "restoreUtf8": "    const scheduleBoundary=await inspectRuntimeSeckillScheduleLockBoundary(tx,names);\n"
+        },
+        {
+          "start": 37390,
+          "removeBytes": 219,
+          "removeSha256": "8e10042dc1ceaccfcd96eda8c61236d05e2c0b023b0072b07369022cdbd89db8",
+          "restoreUtf8": "    if(((version==='current' || version==='pre-physical-origin') || version==='pre-agent-levels' || version==='pre-sign-day') && !(await inspectOrderPromotionGiftReceiptCatalog(tx,names.maintenance,names)).ready)\n"
+        },
+        {
+          "start": 38833,
+          "removeBytes": 96,
+          "removeSha256": "5e905aaa5627c089e65084d994af2c159118e61b1124959d147e9bbe05b84e2f",
+          "restoreUtf8": "    const agentBoundary=await inspectRuntimeAgentLevelCatalogBoundary(tx,names);\n"
+        },
+        {
+          "start": 39123,
+          "removeBytes": 158,
+          "removeSha256": "9fa6cc76c7f3076a4811060f6c0642d3bbb185cd90fbbca2bd4b64198cc95881",
+          "restoreUtf8": "    if((version==='current' || version==='pre-physical-origin') && !(await inspectAgentLevelRuntimeCatalog(tx,names.maintenance,names)).ready)\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/vitest.config.ts",
+      "stage": "after existing checkpoint accepted author reader, before old App/Staff/Store transforms",
+      "current": {
+        "bytes": 4438,
+        "sha256": "2c1ce0ce62e40942adf8d1cae2818e734bf1bb9a2724f452b22cc42d99bbcd6c",
+        "gitBlobSha1": "08be3a5761b0fedf27f1096bb8a058cf4dce1447"
+      },
+      "currentOrigin": {
+        "commit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+        "file": "workers-ts/vitest.config.ts",
+        "gitBlob": "08be3a5761b0fedf27f1096bb8a058cf4dce1447"
+      },
+      "predecessor": {
+        "bytes": 4190,
+        "sha256": "2b3fe082ed2b0da6a6f52522bcd9dec94dcda5c2d3a9d11913ca0d660637b1ce",
+        "gitBlobSha1": "3ac5a2255641b9c77a508503f96b93257389bcdb"
+      },
+      "predecessorOrigin": {
+        "kind": "immutable accepted author proof full TypeScript/source after image",
+        "file": "workers-ts/audit/staff-author-source-binding-20261026.json",
+        "proofSha256": "01f3910b4b07c4c3c52714b839eca3953fda555e660b3e32163b049aa3f7283f",
+        "expectedAfterSha256": "2b3fe082ed2b0da6a6f52522bcd9dec94dcda5c2d3a9d11913ca0d660637b1ce"
+      },
+      "inverseEdits": [
+        {
+          "start": 1145,
+          "removeBytes": 124,
+          "removeSha256": "f104622b58f187b2953c52c68dfa11d002872df6ad67467da5dd7fb32269fb59",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3749,
+          "removeBytes": 124,
+          "removeSha256": "f104622b58f187b2953c52c68dfa11d002872df6ad67467da5dd7fb32269fb59",
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/order/StoreOrderCreateService.ts",
+      "stage": "after existing checkpoint accepted author reader, before old App/Staff/Store transforms",
+      "current": {
+        "bytes": 191481,
+        "sha256": "18cefa944abe4781d804d071222ea5800652b92033e885fe846902d5e0e70589",
+        "gitBlobSha1": "a638c46119519a55dfec655c7765dbeb8b02247f"
+      },
+      "currentOrigin": {
+        "commit": "a9157320e351cfeb5ecdb50817e45ecf3ede4a06",
+        "file": "workers-ts/src/services/order/StoreOrderCreateService.ts",
+        "gitBlob": "a638c46119519a55dfec655c7765dbeb8b02247f"
+      },
+      "predecessor": {
+        "bytes": 186863,
+        "sha256": "f16728a8b79cd2c1752721220d9d348f4f460ccf85098caefa829c4b472e32d3",
+        "gitBlobSha1": "ae9c278695c5383a8dd15bf4e510a117392a7ff0"
+      },
+      "predecessorOrigin": {
+        "kind": "exact historical Git blob also matching immutable observed_unchanged",
+        "commit": "01f21d493f5a1caa6d7309782b8f5bed91730fd3",
+        "file": "workers-ts/src/services/order/StoreOrderCreateService.ts",
+        "gitBlob": "ae9c278695c5383a8dd15bf4e510a117392a7ff0"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 297,
+          "removeSha256": "3cbcdc6728f528b78ee89ffe2127d58c9bcfdea9cd164bb798640cbe48b28adf",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9577,
+          "removeBytes": 66,
+          "removeSha256": "520d8f8121b89994671b1a885731886fc4322a93c981e83b6dd066c393083912",
+          "restoreUtf8": "export interface CreateOrderParams {\n"
+        },
+        {
+          "start": 11636,
+          "removeBytes": 136,
+          "removeSha256": "a1577a0cc355188094a7d2ac38693df7b4e92a205ac4cd3f2bc8c3bdade88bb2",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12654,
+          "removeBytes": 60,
+          "removeSha256": "734577ff3cc1481262258d41e3560c7f0da760350f09e50af578761a07a02899",
+          "restoreUtf8": "    && order.productType === 3\n"
+        },
+        {
+          "start": 12837,
+          "removeBytes": 55,
+          "removeSha256": "eb1850575ab0ce2ec3667f4fbd2e4a29f58f9becb6961684f09fbda94ee5d335",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 41875,
+          "removeBytes": 129,
+          "removeSha256": "5bde7ec28bd3581dc49a6f268323a1ffd7342cca1eeae5131062cfd7d72a1ad5",
+          "restoreUtf8": "  async createOrder(params: CreateOrderParams): Promise<{ orderId: string; key: string }> {\n"
+        },
+        {
+          "start": 42211,
+          "removeBytes": 52,
+          "removeSha256": "7537f74817141e79ea17106cb5ff29c71e97a5d012c25b1e2d6c42e9a5cef6da",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 57075,
+          "removeBytes": 813,
+          "removeSha256": "4d36774471c89c24eae23d5feae7cbe5173c769adc4004f17a5ccf327dc50b21",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 82808,
+          "removeBytes": 89,
+          "removeSha256": "db5a1acfdf9635c2600c839fb1274309527d9890d39757bfc7fdd61c493c1485",
+          "restoreUtf8": "        allocateLegacyDiscountCents(couponPriceCents, couponEligible), couponEligible);\n"
+        },
+        {
+          "start": 89607,
+          "removeBytes": 226,
+          "removeSha256": "68b2a2cd6a18df44f2a9cae2574019a5ac375b5b01b882708e9fdede69c084f9",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 89897,
+          "removeBytes": 79,
+          "removeSha256": "bade7bcfb30b8b3b46156bd2bfa532e97d1150056732eab3d2cab273a9bcb747",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 92666,
+          "removeBytes": 243,
+          "removeSha256": "bc9bcdbc96073dd5b19a148a0fa6adfb9351e8f551b4a3c803865b6185672ee5",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 93437,
+          "removeBytes": 209,
+          "removeSha256": "f4412cbb2aa872fe54deede60e0b5f9530a4a28423173463392799e5a1b592ae",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 95439,
+          "removeBytes": 125,
+          "removeSha256": "15016ddb2e56dc1090b2e69eb8ed41d63ff34b190502110bc21ba26ece3bc60c",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 99194,
+          "removeBytes": 697,
+          "removeSha256": "39feb3b46f9d8044cb387d7b4cc40dbf83c94f8367edc8353dc4bb508dbc38a2",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 140320,
+          "removeBytes": 431,
+          "removeSha256": "69fcbf872b674f3d4e4da152af411f2609a190a70901eb9e9be7a631a7f48b31",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 141331,
+          "removeBytes": 99,
+          "removeSha256": "49ae1a8a9643e534c580df4481d5bdd8e5dd5e522a6ecefb13b9694c3724fc42",
+          "restoreUtf8": "        allocateLegacyDiscountCents(couponPriceCents, couponEligibleCents), couponEligibleCents);\n"
+        },
+        {
+          "start": 143564,
+          "removeBytes": 304,
+          "removeSha256": "02a810e1de2775768aa85fd57bf24ef6f3b29a16f2d83520e1f1fafef1529b11",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 145615,
+          "removeBytes": 98,
+          "removeSha256": "f239980bce3a5cda4bb52496c7f1e82173435c9eb347d9e59c8ef1aa8b846873",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 148004,
+          "removeBytes": 90,
+          "removeSha256": "c37946de66b9de1d37b2c0bdf4b42023b88b72b33f0392440e438ce33d610216",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 166201,
+          "removeBytes": 92,
+          "removeSha256": "edba00030ed273cded53e0ebc943a070dfe726034cee40bd123dc23c951e6011",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 170034,
+          "removeBytes": 110,
+          "removeSha256": "86a9a49db4173e0a66a0c475b6617a2c7139ffcb235290c67c5c48ced931ada0",
+          "restoreUtf8": "          const [activeAccount] = await tx.select({ uid: userTable.uid }).from(userTable)\n"
+        },
+        {
+          "start": 170459,
+          "removeBytes": 105,
+          "removeSha256": "9e7b44ffb37ed09c175c98a04f7cc593360588112dca185412e3ab54f2dfbeac",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 177589,
+          "removeBytes": 220,
+          "removeSha256": "f0ef76b9108c4372d4113b208f1b6c11064fe6ef699646dc688d33625d98f294",
+          "restoreUtf8": "    for (const cart of cartRows) {\n"
+        },
+        {
+          "start": 177862,
+          "removeBytes": 23,
+          "removeSha256": "18aed25be61d7469be842fad689e2edbdc15e01d91865b330a6e83837d1eee0d",
+          "restoreUtf8": "      list.push({ ...cart, cartInfo: parseCartSnapshot(cart.cartInfo) });\n"
+        },
+        {
+          "start": 180143,
+          "removeBytes": 235,
+          "removeSha256": "63ffcf3d0c1c73b576492dda7408b6f903d9bfbc55d99b9b013776591322a5a0",
+          "restoreUtf8": "    for (const cart of splitCartRows) {\n"
+        },
+        {
+          "start": 180436,
+          "removeBytes": 23,
+          "removeSha256": "18aed25be61d7469be842fad689e2edbdc15e01d91865b330a6e83837d1eee0d",
+          "restoreUtf8": "      list.push({ ...cart, cartInfo: parseCartSnapshot(cart.cartInfo) });\n"
+        },
+        {
+          "start": 183049,
+          "removeBytes": 79,
+          "removeSha256": "0ae0555341e1e9ad34c04d8bea71687650293c50f118fdfd3e33b2554734d1a3",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 183157,
+          "removeBytes": 27,
+          "removeSha256": "6737feb1a79ca0831de86456ace01d33e09b5ae16cd38318d0aa0f181e85efd3",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 184044,
+          "removeBytes": 105,
+          "removeSha256": "be0009b60cc065e768c55dc9cca3a482b845c6acc7834d765a174945ffdae23a",
+          "restoreUtf8": "      cartInfo: cartInfos.map((ci) => ({\n"
+        },
+        {
+          "start": 184214,
+          "removeBytes": 12,
+          "removeSha256": "f487f2f3addad70b743b4ec8e601b5290581ea6ccb84114c4db9f70c1316b91b",
+          "restoreUtf8": "      })),\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/refundRuntimeFixture.ts",
+      "stage": "after existing checkpoint accepted author reader, before old App/Staff/Store transforms",
+      "current": {
+        "bytes": 12969,
+        "sha256": "b7730f4b5c965bdb0c1c30e1295670c48b1402a91a772ebea63d26ed21231464",
+        "gitBlobSha1": "87f4cd0ef8ecd044af9aad72ce02f7567e4dd251"
+      },
+      "predecessor": {
+        "bytes": 12919,
+        "sha256": "cee737293c79fc2434f5031163410b684a900b1ce7c59e1e2fa876d3e3173b33",
+        "gitBlobSha1": "a40e4bb518d6001c5e9bafd35e117a36e098db8b"
+      },
+      "currentOrigin": {
+        "commit": "55f8c2ae56e418988c68e93abaf1a5eed06e8697",
+        "file": "workers-ts/test/helpers/refundRuntimeFixture.ts",
+        "gitBlob": "87f4cd0ef8ecd044af9aad72ce02f7567e4dd251"
+      },
+      "predecessorOrigin": {
+        "kind": "exact historical Git blob also matching immutable observed_unchanged",
+        "commit": "01f21d493f5a1caa6d7309782b8f5bed91730fd3",
+        "file": "workers-ts/test/helpers/refundRuntimeFixture.ts",
+        "gitBlob": "a40e4bb518d6001c5e9bafd35e117a36e098db8b"
+      },
+      "inverseEdits": [
+        {
+          "start": 2747,
+          "removeBytes": 36,
+          "removeSha256": "09dc2e944ea1ff8e833830a9ec8387ba8dcd133d55e92a2092e08f5e8846cbb9",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4747,
+          "removeBytes": 114,
+          "removeSha256": "41742d20517b07de66a8fefa10b8ae722284a30ce753382f391665a10c966120",
+          "restoreUtf8": "  'store_order_invoice', 'store_order_status', 'store_order_outbox', 'user_bill', 'user_brokerage',\n"
+        },
+        {
+          "start": 5908,
+          "removeBytes": 95,
+          "removeSha256": "2b1575df496b8906455fe698f8828f874d23a806039704f3856c70d44e123595",
+          "restoreUtf8": "      executed: Array.from({ length: 185 }, (_, i) => String(i).padStart(4, '0')), errors: [],\n"
+        }
+      ]
+    }
+  ]
+}
