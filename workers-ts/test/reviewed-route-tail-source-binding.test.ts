@@ -1,11 +1,15 @@
 import { peelMessageCenterReportIfPresent,peelMessageCenterSourceIfPresent } from './helpers/messageCenterSourceBinding';
 import { createHash } from 'node:crypto';
-import {existsSync} from 'node:fs';
-import {readMainMergePredecessor as readFileSync} from './helpers/migrationMergeSourceBinding';
+import {existsSync,readFileSync as readNativeFileSync} from 'node:fs';
+import {readMainMergePredecessor as readFileSync,projectMigrationMergeReport} from './helpers/migrationMergeSourceBinding';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { buildAdminFrontendApiAuditReport } from './helpers/migrationMergeMainReport';
+import { buildMembershipAuditHistory } from './helpers/membershipLiveAuditHistory';
+import { membershipLiveAuditProof, projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';
+import { membershipContractSourceContinuity, projectMembershipHistoricalRoutes } from './helpers/membershipContractSourceContinuity';
+import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
+import { isReviewedRouteTailReportSource, projectReviewedRouteTailReportSource } from './helpers/reviewedRouteTailReportSources';
 import { requiredAdminPermission } from '../src/services/admin/AdminPermissionService';
 import { REGISTERED_PAGE_ROUTES as clientRoutes, LEGACY_ROUTE_RULES as clientRules, resolveRegisteredPageRoute as clientResolve } from '../../view/uniapp-ts/src/config/navigation';
 import { REGISTERED_PAGE_ROUTES as serverRoutes, LEGACY_ROUTE_RULES as serverRules, resolveRegisteredPageRoute as serverResolve } from '../src/services/content/FabRouteRegistry';
@@ -15,10 +19,44 @@ import { reviewedRouteTailSourceBinding as p, reverseReviewedRouteTailSource, pe
 import { reverseMemberLevelActivationSource, reverseMemberLevelActivationRegisteredRoutes, reverseMemberLevelActivationLegacyRules } from './helpers/memberLevelActivationSourceBinding';
 
 const root = resolve(import.meta.dirname, '../..'), read = (file: string) => readFileSync(resolve(root, file), 'utf8');
+const readNative = (file: string) => readNativeFileSync(resolve(root, file), 'utf8');
 const sha = (source: string) => createHash('sha256').update(source).digest('hex');
 const blob = (source: string) => createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0`).update(source).digest('hex');
 const pretty = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 const navFiles = ['view/uniapp-ts/src/pages.json', 'view/uniapp-ts/src/config/navigation.ts', 'workers-ts/src/services/content/FabRouteRegistry.ts'];
+// Native D275/D276 source bytes (7c4f5eca); existing historical readers
+// verify the complete later sources before restoring the October view.
+const liveNavImages = [
+  ['e539ef17741c7c06d7d2d85149dba365252dcb5e6eb2c7b0cbfb688dc32309af', 22894, '0ee143e5dcff9c93f5005ea504d4ea7578e5201f'],
+  ['370417986056d33fc09a3cd874057ba4c6fa02505d399fb6c5da619eee8fe1ca', 24900, '94158999ede8d094d6d77bc1321370e6b5f1d1fa'],
+  ['b08d510d142548cc717b12a7852503bb8ef293b9efb1326aadb67585915cf903', 24956, 'e8c53d83595daa963bda6365b6834427948041d1'],
+] as const;
+const successorPages = [
+  { path: 'pages/goods/goods_comment_list/index', style: { navigationBarTitleText: '商品评价' } },
+  { path: 'pages/goods/goods_comment_con/comment_con', style: { navigationBarTitleText: '评价详情' } },
+  { path: 'pages/goods/goods_comment_con/index', style: { navigationBarTitleText: '订单评价' } },
+  { path: 'pages/merchant/assignedOrders', style: { navigationBarTitleText: '后台分配订单' } },
+  { path: 'pages/user/invoiceOrder', style: { navigationBarTitleText: '订单发票' } },
+];
+type Rule = { target: string; coverage: string; queryAliases?: Readonly<Record<string, string>> };
+const successorAliasEdits = [
+  { key: '/pages/users/user_invoice_order/index', current: { target: '/pages/user/invoiceOrder', coverage: 'partial_replacement', queryAliases: { order_id: 'orderId' } }, dated: { target: '/pages/user/invoice', coverage: 'partial_replacement' } },
+  { key: '/pages/goods/goods_comment_con/index', current: { target: '/pages/order/reply', coverage: 'partial_replacement' }, dated: { target: '/pages/order/reply', coverage: 'candidate_covered' } },
+];
+function projectDatedRoutes(current: ReadonlySet<string>): Set<string> {
+  return projectMembershipHistoricalRoutes(projectRoutesToMembership(current));
+}
+function projectDatedRules(current: Readonly<Record<string, Rule>>): Record<string, Rule> {
+  if (Object.keys(current).length !== 115 || sha(JSON.stringify(current)) !== 'b62ea5fe89558400689158345b2bf4b6c2ff7b3dd2e96f98d43c5d3465d74f0b')
+    throw Error('Current route alias inventory differs');
+  const dated = structuredClone(current) as Record<string, Rule>;
+  for (const edit of successorAliasEdits) {
+    if (JSON.stringify(dated[edit.key]) !== JSON.stringify(edit.current)) throw Error('Exact successor route alias differs');
+    dated[edit.key] = structuredClone(edit.dated);
+  }
+  if (sha(JSON.stringify(dated)) !== p.route_stages.at(-1)!.after_rules_sha256) throw Error('Dated route alias inventory differs');
+  return dated;
+}
 const pages = {
   '/pages/user/promoterRank': { navigationBarTitleText: '推广人排行', navigationBarBackgroundColor: '#FCCEA4', navigationBarTextStyle: 'black' },
   '/pages/user/commissionRank': { navigationBarTitleText: '佣金排行', navigationBarBackgroundColor: '#1B1311', navigationBarTextStyle: 'white' },
@@ -33,8 +71,12 @@ const aliases = {
   '/pages/users/user_spread_money/index': '/pages/user/distributionLedgers', '/pages/users/user_cash/index': '/pages/user/withdrawalApplication',
   '/pages/users/user_cash/status': '/pages/user/withdrawalReceipt', '/pages/users/user_distribution_info/index': '/pages/user/agentExplanation',
 };
-let report: ReturnType<typeof buildAdminFrontendApiAuditReport> | undefined;
-const currentReport = () => structuredClone(report ??= peelMessageCenterReportIfPresent(buildAdminFrontendApiAuditReport()));
+type Report = ReturnType<typeof buildMembershipAuditHistory>['live'];
+let report: Report | undefined;
+// Verify the live builder and all 344 physical inputs first; the history
+// replay reconstructs all 329 verified dated inputs and merged report.
+const datedReport = () => structuredClone(report ??= peelMessageCenterReportIfPresent(
+  projectMigrationMergeReport(buildMembershipAuditHistory().historical, 'main')));
 
 describe('reviewed current route tail retains dated proofs and proves real current coverage', () => {
   it('pins all later source stages, five explicit harness rewires and every prior dated fixture', () => {
@@ -57,11 +99,37 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     for (const row of p.preserved_dated_fixtures) expect([sha(read(row.file)), Buffer.byteLength(read(row.file))]).toEqual([row.sha256, row.bytes]);
   });
 
-  it('directly verifies actual153-page manifest, both real registries/resolvers and exact8 additive pages/styles/aliases', () => {
+  it('directly verifies the actual158 pages, both real registries/resolvers and the dated153-page exact8 additive styles/aliases', () => {
     const actual = JSON.parse(read(navFiles[0]!)), before = JSON.parse(reverseReviewedRouteTailSource(navFiles[0]!, read(navFiles[0]!)));
-    expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
+    for (const [index, file] of navFiles.entries()) {
+      const live = readNative(file), dated = read(file), image = p.route_stages.at(-1)!.sources.find(row => row.file === file)!;
+      expect([sha(live), Buffer.byteLength(live), blob(live)], file).toEqual(liveNavImages[index]);
+      expect([sha(dated), Buffer.byteLength(dated), blob(dated)], file).toEqual([image.after_sha256, image.after_bytes, image.after_git_blob_sha1]);
+    }
+    const live = JSON.parse(readNative(navFiles[0]!));
+    expect(live.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
     expect([...clientRoutes]).toEqual([...serverRoutes]); expect(clientRules).toEqual(serverRules);
-    expect([...clientRoutes].sort()).toEqual(actual.pages.map((row: { path: string }) => '/' + row.path).sort());
+    expect([...clientRoutes].sort()).toEqual(live.pages.map((row: { path: string }) => '/' + row.path).sort());
+    expect(clientRoutes.size).toBe(158);
+    const successorPaths = new Set(successorPages.map(row => row.path));
+    expect(live.pages.filter((row: { path: string }) => successorPaths.has(row.path))).toEqual(successorPages);
+    expect({ ...live, pages: live.pages.filter((row: { path: string }) => !successorPaths.has(row.path)) }).toEqual(actual);
+    for (const row of live.pages) expect(existsSync(resolve(root, 'view/uniapp-ts/src/' + row.path + '.vue')), row.path).toBe(true);
+    for (const resolver of [clientResolve, serverResolve]) {
+      expect(resolver('/pages/merchant/assignedOrders')).toBe('/pages/merchant/assignedOrders');
+      expect(resolver('/pages/user/invoiceOrder')).toBe('/pages/user/invoiceOrder');
+      expect(resolver('/pages/users/user_invoice_order/index', 'order_id=42')).toBe('/pages/user/invoiceOrder?orderId=42');
+      expect(resolver('/pages/goods/goods_comment_list/index', 'product_id=42')).toBe('/pages/goods/commentList?productId=42');
+      expect(resolver('/pages/goods/goods_comment_con/comment_con', 'id=42')).toBe('/pages/goods/commentDetail?id=42');
+      expect(resolver('/pages/goods/goods_comment_con/index', 'uni=order_42')).toBe('/pages/order/reply?orderId=order_42');
+    }
+    const datedRoutes = projectDatedRoutes(clientRoutes), datedRules = projectDatedRules(clientRules);
+    expect([...projectDatedRoutes(serverRoutes)]).toEqual([...datedRoutes]);
+    expect(projectDatedRules(serverRules)).toEqual(datedRules);
+    expect(() => projectDatedRoutes(datedRoutes)).toThrow();
+    expect(() => projectDatedRules(datedRules)).toThrow();
+    expect([...datedRoutes].sort()).toEqual(actual.pages.map((row: { path: string }) => '/' + row.path).sort());
+    expect(sha(JSON.stringify([...datedRoutes].sort()))).toBe(p.route_stages.at(-1)!.after_routes_sha256);
     expect(actual.pages.filter((row: { path: string }) => !Object.hasOwn(pages, '/' + row.path))).toEqual(before.pages);
     for (const [route, style] of Object.entries(pages)) {
       expect(actual.pages.filter((row: { path: string }) => '/' + row.path === route)).toEqual([{ path: route.slice(1), style }]);
@@ -70,12 +138,13 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     }
     for (const [alias, route] of Object.entries(aliases)) {
       expect(clientRules[alias]).toEqual({ target: route, coverage: 'candidate_covered' });
+      expect(datedRules[alias]).toEqual({ target: route, coverage: 'candidate_covered' });
       for (const resolver of [clientResolve, serverResolve]) {
         expect(resolver(alias)).toBe(route); expect(resolver(alias, 'from=menu')).toBe(route + '?from=menu');
       }
     }
-    expect(peelReviewedRouteTailRegisteredRoutesIfPresent(clientRoutes).size).toBe(145);
-    const oldRules = peelReviewedRouteTailLegacyRulesIfPresent(clientRules);
+    expect(peelReviewedRouteTailRegisteredRoutesIfPresent(datedRoutes).size).toBe(145);
+    const oldRules = peelReviewedRouteTailLegacyRulesIfPresent(datedRules);
     for (const file of navFiles) {
       const actual = read(file), historical = reverseReviewedRouteTailSource(file, actual);
       const proof = p.route_stages[0]!.sources.find(row => row.file === file)!;
@@ -87,20 +156,42 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     expect(sha(JSON.stringify(oldRules))).toBe(p.route_stages[0]!.before_rules_sha256);
   });
 
-  it('recomputes the complete real report, peels the exact message-source tail and bridges to the711-call dated report', () => {
-    const actual = currentReport(), previous = reverseReviewedRouteTailReport(actual), final = p.report_stages.at(-1)!;
+  it('recomputes the complete real report, verifies all 344 physical inputs and bridges via the 329 dated inputs to the711-call dated report', () => {
+    const history = buildMembershipAuditHistory(), live = history.live;
+    const inputFiles = membershipContractSourceContinuity.report.inputFiles;
+    expect(inputFiles).toHaveLength(329);
+    expect(new Set([...inputFiles, ...membershipLiveAuditProof.sourceChanges].map(row => row.file)).size).toBe(344);
+    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa', 776324]);
+    expect(live.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2058);
+    for (const source of [{ file: live.backend.file, sha256: live.backend.sha256 }, ...live.backend.rootRouteSources, ...live.frontendSources])
+      expect(sha(readNative(source.file).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
+    expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
+    expect(sha(pretty(history.historical))).toBe(membershipContractSourceContinuity.report.historical.sha256);
+    const actual = datedReport(), previous = reverseReviewedRouteTailReport(actual), final = p.report_stages.at(-1)!;
     expect([sha(pretty(actual)), Buffer.byteLength(pretty(actual))]).toEqual([final.after_sha256, final.after_bytes]);
     expect(actual.counts).toEqual({ callSites: 711, pathVariants: 749, registered: 749, executable: 749, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
     expect(actual.frontendSources).toHaveLength(108); expect(actual.backend.registeredRoutes).toHaveLength(1681);
     expect(sha(pretty(previous))).toBe('1ac108158879d83daae4f0d5a70e137db210e23a33040f10a577dada2419bff0');
     expect(applyReviewedRouteTailReport(previous)).toEqual(actual); expect(peelReviewedRouteTailReportForHistoricalAudit(previous)).toEqual(previous);
-    for (const source of [{ file: actual.backend.file, sha256: actual.backend.sha256 }, ...actual.backend.rootRouteSources, ...actual.frontendSources])
-      expect(sha(peelMessageCenterSourceIfPresent(source.file,read(source.file)).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
+    const restored = new Set<string>();
+    for (const source of [{ file: actual.backend.file, sha256: actual.backend.sha256 }, ...actual.backend.rootRouteSources, ...actual.frontendSources]) {
+      let contents: string;
+      if (isReviewedRouteTailReportSource(source.file)) {
+        const physical = readNativeFileSync(resolve(root, source.file));
+        const dated = projectReviewedRouteTailReportSource(source.file, physical);
+        contents = dated.toString('utf8'); restored.add(source.file);
+        for (const changed of [dated, Buffer.concat([physical, Buffer.from('\n')]), physical.subarray(1)])
+          expect(() => projectReviewedRouteTailReportSource(source.file, changed)).toThrow();
+      } else contents = read(source.file);
+      expect(sha(peelMessageCenterSourceIfPresent(source.file,contents).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
+    }
+    expect([...restored].sort()).toEqual(['view/admin-ts/src/api/enterpriseWechat.ts', 'view/admin-ts/src/api/order.ts', 'workers-ts/src/app.ts']);
     for (const source of p.current_extra_sources) expect([sha(read(source.file)), Buffer.byteLength(read(source.file))]).toEqual([source.sha256, source.bytes]);
     expect(actual.backend.registeredRoutes.filter(row => row.path.includes('/extract/directory')).map(row => [row.method, row.path, row.handler, row.availability]))
       .toEqual([['GET', '/extract/directory', 'AdminWithdrawalDirectory.directory', 'executable'], ['GET', '/extract/directory/:id/media', 'AdminWithdrawalDirectory.media', 'executable'],
         ['GET', '/api/admin/extract/directory', 'AdminWithdrawalDirectory.directory', 'executable'], ['GET', '/api/admin/extract/directory/:id/media', 'AdminWithdrawalDirectory.media', 'executable']]);
-  });
+  }, 90_000);
 
   it('independently proves the2 native-fetch GET entries, all4 literal Admin route guards and closed extract.view permission namespace', () => {
     const source = read('view/admin-ts/src/api/extractDirectory.ts'), tree = ts.createSourceFile('extractDirectory.ts', source, ts.ScriptTarget.Latest, true);
@@ -120,9 +211,10 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     }
     // This producer intentionally excludes native fetch from its declared
     // request.get/post/... scope. The explicit proof above covers that boundary.
-    expect(currentReport().frontendSources.some(row => row.file === 'view/admin-ts/src/api/extractDirectory.ts')).toBe(false);
-    for (const file of ['workers-ts/src/routes/adminapi.ts', 'workers-ts/src/routes/v1/index.ts']) {
-      const text = read(file), ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), routes: string[][] = [];
+    expect(datedReport().frontendSources.some(row => row.file === 'view/admin-ts/src/api/extractDirectory.ts')).toBe(false);
+    expect(buildMembershipAuditHistory().live.frontendSources.some(row => row.file === 'view/admin-ts/src/api/extractDirectory.ts')).toBe(false);
+    for (const sourceRead of [read, readNative]) for (const file of ['workers-ts/src/routes/adminapi.ts', 'workers-ts/src/routes/v1/index.ts']) {
+      const text = sourceRead(file), ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), routes: string[][] = [];
       function visit(n: ts.Node) { if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'get'
         && n.arguments[0] && ts.isStringLiteral(n.arguments[0]) && n.arguments[0].text.includes('/extract/directory'))
         routes.push(n.arguments.map(value => value.getText(ast))); ts.forEachChild(n, visit); }
@@ -164,23 +256,33 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     expect(() => reverseMemberLevelActivationSource(file, bad)).toThrow();
   });
   it.each(['extra', 'missing', 'neighbor', 'target', 'coverage'])('still rejects unknown actual registry %s', kind => {
-    const routes = new Set(clientRoutes), rules = structuredClone(clientRules) as Record<string, { target: string; coverage: string }>;
-    if (kind === 'extra') { routes.add('/pages/unknown/index'); rules['/pages/unknown/index'] = { target: '/pages/user/agentExplanation', coverage: 'candidate_covered' }; }
-    if (kind === 'missing') { routes.delete('/pages/user/promoterPeople'); delete rules['/pages/users/promoter-list/index']; }
-    if (kind === 'neighbor') rules['/pages/annex/vip_paid/index']!.target = '/pages/user/agentExplanation';
-    if (kind === 'target') rules['/pages/users/user_cash/index']!.target = '/pages/user/finance';
-    if (kind === 'coverage') rules['/pages/users/user_distribution_info/index']!.coverage = 'partial_replacement';
+    const routes = projectDatedRoutes(clientRoutes), rules = projectDatedRules(clientRules);
+    const liveRoutes = new Set(clientRoutes), liveRules = structuredClone(clientRules) as Record<string, Rule>;
+    const mutate = (routes: Set<string>, rules: Record<string, Rule>) => {
+      if (kind === 'extra') { routes.add('/pages/unknown/index'); rules['/pages/unknown/index'] = { target: '/pages/user/agentExplanation', coverage: 'candidate_covered' }; }
+      if (kind === 'missing') { routes.delete('/pages/user/promoterPeople'); delete rules['/pages/users/promoter-list/index']; }
+      if (kind === 'neighbor') rules['/pages/annex/vip_paid/index']!.target = '/pages/user/agentExplanation';
+      if (kind === 'target') rules['/pages/users/user_cash/index']!.target = '/pages/user/finance';
+      if (kind === 'coverage') rules['/pages/users/user_distribution_info/index']!.coverage = 'partial_replacement';
+    };
+    mutate(liveRoutes, liveRules); mutate(routes, rules);
+    expect(() => projectDatedRules(liveRules)).toThrow();
+    if (['extra', 'missing'].includes(kind)) expect(() => projectDatedRoutes(liveRoutes)).toThrow();
     expect(() => reverseMemberLevelActivationLegacyRules(rules)).toThrow();
     if (['extra', 'missing'].includes(kind)) expect(() => reverseMemberLevelActivationRegisteredRoutes(routes)).toThrow();
   });
   it.each(['count', 'route', 'source', 'line', 'methodology', 'extra'])('still rejects unknown complete report %s', kind => {
-    const actual = currentReport();
-    if (kind === 'count') actual.counts.registered++;
-    if (kind === 'route') actual.backend.registeredRoutes[0]!.handler = 'unreviewed';
-    if (kind === 'source') actual.backend.rootRouteSources[0]!.sha256 = '0'.repeat(64);
-    if (kind === 'line') actual.backend.registeredRoutes[0]!.line++;
-    if (kind === 'methodology') actual.methodology.scope = 'unreviewed';
-    if (kind === 'extra') Object.assign(actual, { unreviewed: true });
+    const mutate = (actual: Report) => {
+      if (kind === 'count') actual.counts.registered++;
+      if (kind === 'route') actual.backend.registeredRoutes[0]!.handler = 'unreviewed';
+      if (kind === 'source') actual.backend.rootRouteSources[0]!.sha256 = '0'.repeat(64);
+      if (kind === 'line') actual.backend.registeredRoutes[0]!.line++;
+      if (kind === 'methodology') actual.methodology.scope = 'unreviewed';
+      if (kind === 'extra') Object.assign(actual, { unreviewed: true });
+    };
+    const live = buildMembershipAuditHistory().live; mutate(live);
+    expect(() => verifyWorkHistoryAdminReport(Buffer.from(pretty(live)))).toThrow();
+    const actual = datedReport(); mutate(actual);
     expect(() => reverseReviewedRouteTailReport(actual)).toThrow(); expect(peelReviewedRouteTailReportForHistoricalAudit(actual)).toEqual(actual);
   });
 });
