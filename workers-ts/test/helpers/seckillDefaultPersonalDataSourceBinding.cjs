@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectHomeCouponHistoricalInput } = require('./homeCouponHistoricalInput.cjs');
 const sha = source => createHash('sha256').update(source).digest('hex');
 const blob = source => createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0`).update(source).digest('hex');
 const whole = (source, image) => typeof source === 'string' && Buffer.byteLength(source) === image.bytes
@@ -65,6 +66,7 @@ const integral = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: f
 if (integral.predecessorCommit !== '14b479a69fac23d74bc611c7f33846f0333e3dbc' || integral.file !== files[0])
   throw Error('Integral list metadata source scope differs');
 function projectIntegralListMetadataPredecessor(file, source) {
+  if (file === files[1]) source = projectHomeCouponHistoricalInput(file, source);
   return file === integral.file ? restore(integral, source, 2) : source;
 }
 

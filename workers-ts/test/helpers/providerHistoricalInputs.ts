@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { restoreWorkChannelCategoryAdminInput } from './workChannelCategoryAdminAudit';
 import { restoreWorkMomentDetailAdminInput } from './workMomentDetailAdminAudit';
 import { projectMembershipAuditReaderPredecessor } from './membershipAuditReaderSourceBinding';
+import { projectHomeCouponHistoricalInput } from './homeCouponHistoricalInput';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
 interface Row {
@@ -233,6 +234,11 @@ export function projectCatalogueAddressHistoricalInput(file:string,source:string
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  // UserActivityController enters through the older seckill/recharge reader,
+  // which already peeled its exact physical D277 image. Other selected sources
+  // reach the October merge at their physical D277 bytes.
+  if (file !== 'workers-ts/src/controllers/api/v1/UserActivityController.ts')
+    source = projectHomeCouponHistoricalInput(file, source);
   // ProductController is already restored by the independent complete Kefu
   // / public-product reader before this historical merge view receives it.
   if (file !== 'workers-ts/src/controllers/api/v1/ProductController.ts')
