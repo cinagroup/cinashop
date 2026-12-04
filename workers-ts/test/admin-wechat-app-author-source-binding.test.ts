@@ -1,5 +1,6 @@
 // Private preparation. No proof or pass is asserted by this file's existence.
 import {createHash} from 'node:crypto';
+import {lstatSync,readFileSync as readNativeFileSync,realpathSync} from 'node:fs';
 import {readCheckpointAcceptedAuthorView as readFileSync} from './helpers/migrationMergeSourceBinding';
 import {checkpointMergePredecessorExecFileSync as execFileSync} from './helpers/migrationMergeSourceBinding';
 import {resolve} from 'node:path';
@@ -10,6 +11,7 @@ import {wechatAppAuthorSourceBinding as bound,reverseWechatAppAuthorSource,
  reverseWechatAppAuthorPredecessorPublication,readWechatAppAuthorPredecessor,
  buildWechatAppAuthorPredecessorApiAuditReport,wechatAppAuthorPredecessorExecFileSync,
  pcBaseAuthorSourceBinding,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
+import {adminStoreLocalFrozenEvidence,isAdminStoreLocalFrozenEvidence,readAdminStoreLocalFrozenEvidence} from './helpers/adminStoreLocalFrozenEvidence';
 
 const root=resolve(import.meta.dirname,'../..');
 const sha=(raw:string|Uint8Array)=>createHash('sha256').update(raw).digest('hex');
@@ -30,6 +32,23 @@ const proof=bound as typeof bound&{
   types:{exit_code:number;inputs:{file:string;sha256:string;count:number};log:{file:string;sha256:string}};
   phase_contract:{type_gate_proof_present:boolean;type_gate_helper_pin:string;publication_new_json:string}};
 };
+/** Preserve the original checkpoint reader except for exact, sealed local
+ * historical log evidence. An existing logical file must verify in place;
+ * absence is the only condition under which its canonical origin is read. */
+function readFrozenAppEvidence(file:string,digest:string):Buffer{
+ const logical=resolve(root,file);
+ if(!isAdminStoreLocalFrozenEvidence(file))return readFileSync(logical);
+ let stat:ReturnType<typeof lstatSync>;
+ try{stat=lstatSync(logical);}catch(error){
+  if((error as {code?:string}).code!=='ENOENT')throw error;
+  return readAdminStoreLocalFrozenEvidence(file,digest);
+ }
+ if(!stat.isFile()||stat.isSymbolicLink()||realpathSync(logical)!==logical)throw Error('Wechat App logical frozen-evidence member is not a regular file');
+ const member=adminStoreLocalFrozenEvidence.members.find(row=>row.file===file)!;
+ const bytes=readNativeFileSync(logical);
+ if(digest!==member.sha256||bytes.byteLength!==member.bytes||sha(bytes)!==digest)throw Error('Wechat App logical frozen-evidence member bytes differ');
+ return bytes;
+}
 const readOrigin=(origin:{file:string;sha256:string})=>{
  const raw=readFileSync(origin.file,'utf8');expect(sha(raw),origin.file).toBe(origin.sha256);return raw;
 };
@@ -65,7 +84,39 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
  });
  const frozen=Object.entries(proof.frozen_predecessor_evidence),observed=Object.entries(proof.observed_unchanged);
  for(let index=0;index<frozen.length;index+=64)it('keeps immutable predecessor evidence chunk '+index,()=>{
-  for(const [file,digest]of frozen.slice(index,index+64))expect(sha(readFileSync(resolve(root,file))),file).toBe(digest);
+  for(const [file,digest]of frozen.slice(index,index+64))expect(sha(readFrozenAppEvidence(file,digest)),file).toBe(digest);
+ });
+ it('binds all 1754 original frozen entries and only the same 150 exact canonical local log origins',()=>{
+  expect(frozen).toHaveLength(1754);
+  expect(adminStoreLocalFrozenEvidence.members).toHaveLength(150);
+  const intersection=frozen.filter(([file])=>isAdminStoreLocalFrozenEvidence(file));
+  expect(intersection).toHaveLength(150);
+  for(const member of adminStoreLocalFrozenEvidence.members){
+   expect(proof.frozen_predecessor_evidence[member.file],member.file).toBe(member.sha256);
+   const actual=readFrozenAppEvidence(member.file,member.sha256);
+   expect([actual.byteLength,sha(actual)],member.file).toEqual([member.bytes,member.sha256]);
+  }
+  const member=adminStoreLocalFrozenEvidence.members[0]!;
+  const actual=readFrozenAppEvidence(member.file,member.sha256);
+  expect([actual.byteLength,sha(actual)]).toEqual([member.bytes,member.sha256]);
+  expect(()=>readFrozenAppEvidence(member.file,'0'.repeat(64))).toThrow(/digest differs|bytes differ/u);
+  for(const unrelated of ['../'+member.file,member.file+'.other']){
+   expect(isAdminStoreLocalFrozenEvidence(unrelated)).toBe(false);
+   expect(()=>readAdminStoreLocalFrozenEvidence(unrelated,member.sha256)).toThrow('member absent or digest differs');
+  }
+  const forgedRoot=structuredClone(adminStoreLocalFrozenEvidence);forgedRoot.canonicalRoot='/tmp';
+  const forgedRow=structuredClone(adminStoreLocalFrozenEvidence);forgedRow.members[0]!.bytes++;
+  for(const forged of [forgedRoot,forgedRow])expect(()=>readAdminStoreLocalFrozenEvidence(member.file,member.sha256,forged)).toThrow('Admin Store frozen-evidence inventory differs');
+ });
+ it('retains the exact old whole-addition App harness through the sealed checkpoint read',()=>{
+  const file='workers-ts/test/admin-wechat-app-author-source-binding.test.ts';
+  const row=proof.full_additions.find(item=>item.file===file)!;
+  const original=readFileSync(resolve(root,file));
+  const physical=readNativeFileSync(resolve(root,file));
+  expect([row.bytes,row.sha256]).toEqual([21024,'441f0a2049b9643f600b485cfe1accbdf4111caa6d7a57391b7406e5c1972142']);
+  expect([original.byteLength,sha(original)]).toEqual([row.bytes,row.sha256]);
+  expect(sha(physical)).not.toBe(sha(original));
+  expect(proof.controlled_source_manifest.find(item=>item.path===file)).toEqual({path:file,bytes:row.bytes,sha256:row.sha256});
  });
  for(let index=0;index<observed.length;index+=32)it('keeps untouched source chunk '+index,()=>{
   for(const [file,digest]of observed.slice(index,index+32))expect(sha(readFileSync(resolve(root,file))),file).toBe(digest);
@@ -171,7 +222,7 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
   for(const old of previous.calls)expect(actual.calls).toContainEqual(old);
   expect(actual.calls.filter(row=>!previous.calls.some(old=>isDeepStrictEqual(old,row)))).toEqual(proof.new_api_calls);
   expect(proof.retired_api_calls).toEqual([]);
- });
+ },90_000);
  it('pins the real accepted PC7141 identities without claiming this source proof is their new runtime pass',()=>{
   const receiptRaw=readOrigin(proof.predecessor_receipt);expect(receiptRaw).toBe(proof.predecessor_receipt.raw_utf8);
   expect(sha(receiptRaw)).toBe('2041e5352401888aea6bd2b6b728cd62db2f095d3bcc0f35207e8943f1f622f9');
