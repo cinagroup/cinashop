@@ -2,9 +2,9 @@ import { legacyProductList } from './ProductCouponDirectoryController';
 /**
  * 用户中心 + 营销活动控制器 (M5)
  */
-import type { Context } from "hono";
+import type { Context, Next } from "hono";
 import { jsonOk, jsonFail } from "@/utils/json";
-import { ValidateException } from "@/utils/errors";
+import { AuthException, ValidateException } from "@/utils/errors";
 import { UserCenterService } from "@/services/user/UserCenterService";
 import { UserSignCompatibilityService } from "@/services/user/UserSignCompatibilityService";
 import { UserCollectCompatibilityService } from "@/services/user/UserCollectCompatibilityService";
@@ -20,7 +20,7 @@ import { BargainSkuCatalogService } from "@/services/activity/BargainSkuCatalogS
 import { BargainHelpViewService } from "@/services/activity/BargainHelpViewService";
 import { V2CouponCompatibilityService } from "@/services/activity/V2CouponCompatibilityService";
 import { CouponDiscoveryReadService } from "@/services/activity/CouponDiscoveryReadService";
-import { authMiddleware } from "@/middleware/auth";
+import { authMiddleware, extractToken } from "@/middleware/auth";
 import { UserCouponWalletService, couponWalletQuery, couponWalletFilter } from "@/services/activity/UserCouponWalletService";
 import { StoreDiscountService } from "@/services/activity/StoreDiscountService";
 import type { AppVariables, Env } from "@/env";
@@ -395,6 +395,29 @@ export async function couponListV2(c: C) {
   }
 }
 
+function couponDiscoveryHeaders(c: C) {
+  privateNoStore(c);
+  c.header("Pragma", "no-cache");
+  c.header("Referrer-Policy", "no-referrer");
+}
+
+/** A truly tokenless daily read may browse the public catalogue. A supplied
+ * credential must authenticate, never silently widen to the guest catalogue.
+ * Keep legacy raw compact JWT and both header spellings, but reject ambiguous
+ * or empty credentials before auth. Error responses are private too. */
+export function couponDiscoveryAuthentication(force: boolean) {
+  return async (c: C, next: Next) => {
+    couponDiscoveryHeaders(c);
+    const supplied = [c.req.header("Authori-zation"), c.req.header("Authorization")]
+      .filter((value): value is string => value !== undefined);
+    const tokens = supplied.map(value => value.replace(/^Bearer\s+/, "").trim());
+    if (tokens.some(value => !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value))
+      || new Set(tokens).size > 1) throw new AuthException("登录凭证无效");
+    const suppliedToken = supplied.length > 0 || extractToken(c) !== null;
+    await authMiddleware({ force: force || suppliedToken, readOnly: true })(c, next);
+  };
+}
+
 function couponDiscovery(c: C) {
   // Only the authenticated request context selects the actor. Legacy popup
   // URLs accepted no actor parameters; query values never override it.
@@ -410,9 +433,7 @@ function couponDiscovery(c: C) {
 }
 
 async function couponDiscoveryResponse(c: C, work: () => Promise<unknown>) {
-  privateNoStore(c);
-  c.header("Pragma", "no-cache");
-  c.header("Referrer-Policy", "no-referrer");
+  couponDiscoveryHeaders(c);
   try {
     return jsonOk(c, await work());
   } catch (error) {

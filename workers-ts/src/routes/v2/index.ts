@@ -57,8 +57,8 @@ v2Routes.get("/index", authMiddleware({ force: false }), PublicController.indexV
 v2Routes.get("/subscribe", authMiddleware({ force: false }), PublicController.subscribeV2);
 
 // PHP v2 coupon catalogue/popups. These endpoints are read-only; newcomer issuance stayed disabled.
-v2Routes.get("/new_coupon", authMiddleware({ force: true }), UserActivityController.couponNewV2);
-v2Routes.get("/get_today_coupon", authMiddleware({ force: false }), UserActivityController.couponTodayV2);
+v2Routes.get("/new_coupon", UserActivityController.couponDiscoveryAuthentication(true), UserActivityController.couponNewV2);
+v2Routes.get("/get_today_coupon", UserActivityController.couponDiscoveryAuthentication(false), UserActivityController.couponTodayV2);
 v2Routes.get("/coupons", authMiddleware({ force: false }), UserActivityController.couponListV2);
 // Explicit UniApp centre view uses the same PHP filters with signed media and a durable readback.
 v2Routes.get("/coupons/center", authMiddleware({ force: false }), CouponCenterController.list);

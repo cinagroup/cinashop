@@ -6,6 +6,7 @@ import { errorHandler } from '../src/middleware/error';
 import { storeCouponIssue, systemConfig } from '../src/models/schema';
 import { v2Routes } from '../src/routes/v2';
 import { createToken, md5 } from '../src/utils/jwt';
+import * as tokenCache from '../src/utils/cache';
 import { openHostedQrDatabase } from './qr-pg16-database';
 
 let container: Awaited<ReturnType<typeof openHostedQrDatabase>>;
@@ -25,6 +26,7 @@ it('serves actual read-only daily and newcomer GETs with Shanghai boundaries, au
   const stamp = Math.floor(start.getTime()/1000), day = 86400, at = stamp + 3600;
   vi.setSystemTime(new Date(at*1000));
   const fetchGuard = vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('No outbound I/O for coupon discovery'));
+  const clearTokenGuard = vi.spyOn(tokenCache,'clearToken');
   const users: number[] = [], issues: number[] = [], configs: number[] = [], products: number[] = [];
   const app = new Hono<{Bindings: Env; Variables: AppVariables}>();
   app.use('*', async (c,next) => { c.set('container', container); await next(); });
@@ -49,19 +51,28 @@ it('serves actual read-only daily and newcomer GETs with Shanghai boundaries, au
     }).returning({id:systemConfig.id});
     configs.push(row.id); return row.id;
   }
-  async function request(endpoint: string, token = '') {
-    const response = await app.request('/api/v2/'+endpoint,{headers:token ? {Authorization:'Bearer '+token} : {}},env);
+  async function request(endpoint: string, token = '', headers?: Record<string,string>) {
+    const response = await app.request('/api/v2/'+endpoint,{headers:headers ?? (token ? {Authorization:'Bearer '+token} : {})},env);
     expect(response.status).toBe(200);
     return { response, body:await response.json<{status:number; data:Discovery | null; msg:string}>() };
   }
-  async function read(endpoint: string, token = '') {
-    const {response,body} = await request(endpoint,token);
-    expect(body.status,JSON.stringify(body)).toBe(200);
+  function privateHeaders(response: Response) {
     expect(response.headers.get('cache-control')).toBe('private, no-store');
     expect(response.headers.get('pragma')).toBe('no-cache');
     expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+  }
+  async function read(endpoint: string, token = '', headers?: Record<string,string>) {
+    const {response,body} = await request(endpoint,token,headers);
+    expect(body.status,JSON.stringify(body)).toBe(200);
+    privateHeaders(response);
     expect(body.data?.image).toBe('');
     return body.data!;
+  }
+  async function rejected(endpoint: string, headers: Record<string,string>) {
+    const {response,body} = await request(endpoint,'',headers);
+    privateHeaders(response);
+    expect([410000,410001,410002]).toContain(body.status);
+    expect(body.data).toBeNull(); // Never publish the wider tokenless guest list.
   }
   const ids = (data: Discovery) => data.list.map(row => row.id);
   const find = (data: Discovery,id:number) => data.list.find(row => row.id===id)!;
@@ -128,6 +139,27 @@ it('serves actual read-only daily and newcomer GETs with Shanghai boundaries, au
     expect(find(guest,ordinary[10])).toMatchObject({type:0,coupon_type:1,coupon_price:5.5,use_min_price:10.25,coupon_time:7,start_time:0,end_time:0});
     expect(find(guest,exactBeginning)).toMatchObject({remain_count:0,start_time:'2030-08-27'});
     expect(ids(await read('get_today_coupon',normal.token))).toEqual(normalOrder);
+    // Both existing spellings and legacy compact raw JWT remain usable.
+    expect(ids(await read('get_today_coupon','',{'Authori-zation':'Bearer '+normal.token}))).toEqual(normalOrder);
+    expect(ids(await read('get_today_coupon','',{Authorization:normal.token}))).toEqual(normalOrder);
+    expect(ids(await read('get_today_coupon','',{Authorization:'Bearer '+normal.token,'Authori-zation':normal.token}))).toEqual(normalOrder);
+    const stale = (await createToken(normal.uid,'api',md5('synthetic stale password'),key)).token;
+    const invalidCredentials: Array<Record<string,string>> = [
+      {Authorization:''}, {'Authori-zation':''}, {Authorization:'Bearer'}, {'Authori-zation':'Bearer null'},
+      {Authorization:'Basic irrelevant'}, {'Authori-zation':'Bearer invalid-token'},
+      {Authorization:'Bearer '+stale}, {'Authori-zation':'Bearer '+stale},
+      {Authorization:'Bearer '+normal.token+', Bearer '+normal.token},
+      {Authorization:'Bearer '+normal.token,'Authori-zation':'Bearer '+annual.token},
+      {Authorization:'Bearer '+normal.token,'Authori-zation':''},
+    ];
+    for(const headers of invalidCredentials) {
+      await rejected('get_today_coupon',headers);
+      await rejected('new_coupon',headers);
+    }
+    vi.setSystemTime(new Date((at+8*day)*1000));
+    await rejected('get_today_coupon',{Authorization:'Bearer '+normal.token});
+    await rejected('new_coupon',{'Authori-zation':'Bearer '+fresh.token});
+    vi.setSystemTime(new Date(at*1000));
     expect(ids(await read('get_today_coupon',annual.token))).toEqual(publicOrder);
     expect(ids(await read('get_today_coupon',forever.token))).toEqual(publicOrder);
     expect(ids(await read('get_today_coupon',expired.token))).toEqual(normalOrder);
@@ -149,7 +181,7 @@ it('serves actual read-only daily and newcomer GETs with Shanghai boundaries, au
     expect(find(newcomer,newFixed)).toMatchObject({coupon_time:0,start_time:'2030-08-25',end_time:'2030-08-26'});
     const older = await read('new_coupon?uid='+fresh.uid,normal.token);
     expect(older.show).toBe(0); expect(ids(older)).toEqual(ids(newcomer));
-    expect((await request('new_coupon')).body.status).not.toBe(200);
+    await rejected('new_coupon',{});
     expect((await request('new_coupon?uid='+fresh.uid)).body.status).not.toBe(200);
     expect((await request('new_coupon','invalid-token')).body.status).not.toBe(200);
     await db`UPDATE public."user" SET last_time=${at} WHERE uid=${fresh.uid}`;
@@ -161,6 +193,7 @@ it('serves actual read-only daily and newcomer GETs with Shanghai boundaries, au
     expect(await inventory()).toEqual(before);
     expect(before.owned.map(row=>row.id)).toEqual([owned.id]);
     expect(fetchGuard).not.toHaveBeenCalled();
+    expect(clearTokenGuard).not.toHaveBeenCalled();
   } finally {
     if (users.length) {
       await db`DELETE FROM public.store_coupon_issue_user WHERE uid=ANY(${db.array(users)}::int[])`;
@@ -173,6 +206,6 @@ it('serves actual read-only daily and newcomer GETs with Shanghai boundaries, au
     }
     if(products.length) await db`DELETE FROM public.store_product WHERE id=ANY(${db.array(products)}::int[])`;
     if(configs.length) await db`DELETE FROM public.system_config WHERE id=ANY(${db.array(configs)}::int[])`;
-    vi.useRealTimers(); fetchGuard.mockRestore();
+    vi.useRealTimers(); fetchGuard.mockRestore(); clearTokenGuard.mockRestore();
   }
 });
