@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/wallet-recommendations-app-observed-predecessors-20261204.json'));
-if (sha(raw) !== 'ec623ed9e3f1a3ac55d000e346ed22b3c143e8b4e309993a06adb79e99633682') throw Error('Wallet recommendations immutable source proof differs');
+if (sha(raw) !== '25eead1875af7eef7a8d5c8c010e3a507fe07dc086eb024a6d58ca582c229972') throw Error('Wallet recommendations immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'wallet-recommendations-app-observed-predecessors/v1' ||

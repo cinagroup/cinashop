@@ -145,9 +145,9 @@
     {
       "file": "workers-ts/test/admin-wechat-app-author-source-binding.test.ts",
       "current": {
-        "bytes": 43218,
-        "sha256": "406076c3448ba560b0b434951056a0b38e822da0b954f91c72c8fd16fa42dcbb",
-        "gitBlobSha1": "183c524a871b2f06f3cc1b980adde15dab869bf4"
+        "bytes": 43338,
+        "sha256": "519bb1cc960c34d7da1a7ded8cca17bc7d2c0f44f19b8661e5b4331e05a5af32",
+        "gitBlobSha1": "38a3d1804cab085fd2db329c3c5da30610eb6809"
       },
       "predecessor": {
         "bytes": 38646,
@@ -162,7 +162,7 @@
         },
         {
           "start": 17757,
-          "removeBytes": 4527,
+          "removeBytes": 4647,
           "restoreUtf8": "  for(const [file,digest]of observed.slice(index,index+32))expect(sha(readFileSync(resolve(root,file))),file).toBe(digest);\n"
         }
       ]

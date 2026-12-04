@@ -252,7 +252,7 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
   expect([row.file,row.chunkStart,row.chunkSize,row.observedCount]).toEqual(['.gitattributes',0,32,5992]);
   expect([native.byteLength,sha(native),checkpoint.byteLength,sha(checkpoint)])
    .toEqual([row.native.bytes,row.native.sha256,row.checkpoint.bytes,row.checkpoint.sha256]);
-  expect(native.equals(checkpoint)).toBe(true);
+  expect(native.byteLength===checkpoint.byteLength&&native.every((byte,index)=>byte===checkpoint[index])).toBe(true);
   const prefix=checkpoint.subarray(0,row.predecessor.bytes),tail=checkpoint.subarray(row.predecessor.bytes);
   expect([prefix.byteLength,sha(prefix),tail.byteLength,sha(tail)])
    .toEqual([row.predecessor.bytes,row.predecessor.sha256,row.tail.bytes,row.tail.sha256]);
@@ -264,7 +264,7 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
    expect(sha(readFileSync(resolve(root,other))),other).toBe(digest);
   }
   const corrupt=Buffer.from(checkpoint);corrupt[0]=corrupt[0]===97?98:97;
-  const crlf=Buffer.from(checkpoint.toString('utf8').replaceAll('\n','\r\n'),'utf8');
+  const crlf=new TextEncoder().encode(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(checkpoint).replaceAll('\n','\r\n'));
   for(const altered of [Buffer.alloc(0),prefix,checkpoint.subarray(1),Buffer.concat([checkpoint,Buffer.from([10])]),
     Buffer.concat([checkpoint,checkpoint]),corrupt,crlf]){
    expect(sha(altered)).not.toBe(sha(checkpoint));
