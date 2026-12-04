@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectMemberSpendingHistoricalInput } = require('./memberSpendingHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/invite-dashboard-app-proof-predecessors-20261204.json'));
 if (sha(raw) !== '46c96da82c0afb191bba301cb1cebbdce358a3e82420f04d7ccb7b0e59fbec5c') throw Error('Invite dashboard immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectInviteDashboardHistoricalInput(file, source) {
+  source = projectMemberSpendingHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Invite dashboard complete current source differs');

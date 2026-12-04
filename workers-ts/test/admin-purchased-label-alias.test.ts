@@ -170,7 +170,8 @@ describe('purchased-label Admin route mounts', () => {
 
   it('validates the entire live navigation set, including review and invoice routes', () => {
     const dated = projectRoutesToMembership(REGISTERED_PAGE_ROUTES);
-    expect(REGISTERED_PAGE_ROUTES.size).toBe(159);
+    expect(REGISTERED_PAGE_ROUTES.size).toBe(160);
+    expect(REGISTERED_PAGE_ROUTES.has("/pages/user/spendingRecords")).toBe(true);
     expect(REGISTERED_PAGE_ROUTES.has("/pages/user/inviteFriend")).toBe(true);
     for (const added of membershipLiveAuditProof.routes.additions) {
       expect(REGISTERED_PAGE_ROUTES.has(added)).toBe(true);

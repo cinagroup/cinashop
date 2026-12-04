@@ -103,7 +103,7 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     for (const row of p.preserved_dated_fixtures) expect([sha(read(row.file)), Buffer.byteLength(read(row.file))]).toEqual([row.sha256, row.bytes]);
   });
 
-  it('directly verifies the actual159 pages, both real registries/resolvers and the dated153-page exact8 additive styles/aliases', () => {
+  it('directly verifies the actual160 pages, both real registries/resolvers and the dated153-page exact8 additive styles/aliases', () => {
     const actual = JSON.parse(read(navFiles[0]!)), before = JSON.parse(reverseReviewedRouteTailSource(navFiles[0]!, read(navFiles[0]!)));
     for (const [index, file] of navFiles.entries()) {
       const live = readNative(file), dated = read(file), image = p.route_stages.at(-1)!.sources.find(row => row.file === file)!;
@@ -113,17 +113,20 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     }
     const live = JSON.parse(readNative(navFiles[0]!));
     const priorLive=JSON.parse(projectInviteDashboardHistoricalInput(navFiles[0]!,readNative(navFiles[0]!)));
-    expect(live.pages).toHaveLength(159); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
+    expect(live.pages).toHaveLength(160); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
     expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/inviteFriend")).toEqual([{path:"pages/user/inviteFriend",style:{navigationBarTitleText:"邀请好友"}}]);
-    expect({...live,pages:live.pages.filter((row:{path:string})=>row.path!=="pages/user/inviteFriend")}).toEqual(priorLive);
+    expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/spendingRecords")).toEqual([{path:"pages/user/spendingRecords",style:{navigationBarTitleText:"消费记录"}}]);
+    expect({...live,pages:live.pages.filter((row:{path:string})=>!["pages/user/inviteFriend","pages/user/spendingRecords"].includes(row.path))}).toEqual(priorLive);
     expect([...clientRoutes]).toEqual([...serverRoutes]); expect(clientRules).toEqual(serverRules);
     expect([...clientRoutes].sort()).toEqual(live.pages.map((row: { path: string }) => '/' + row.path).sort());
-    expect(clientRoutes.size).toBe(159); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);
+    expect(clientRoutes.size).toBe(160); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);
     const successorPaths = new Set(successorPages.map(row => row.path));
     expect(live.pages.filter((row: { path: string }) => successorPaths.has(row.path))).toEqual(successorPages);
     expect({ ...priorLive, pages: priorLive.pages.filter((row: { path: string }) => !successorPaths.has(row.path)) }).toEqual(actual);
     for (const row of live.pages) expect(existsSync(resolve(root, 'view/uniapp-ts/src/' + row.path + '.vue')), row.path).toBe(true);
     for (const resolver of [clientResolve, serverResolve]) {
+      expect(resolver('/pages/user/spendingRecords')).toBe('/pages/user/spendingRecords');
+      expect(resolver('/pages/annex/record_list/index')).toBe('/pages/user/spendingRecords');
       expect(resolver('/pages/user/inviteFriend')).toBe('/pages/user/inviteFriend');
       expect(resolver('/pages/extension/invite_friend/index')).toBe('/pages/user/inviteFriend');
       expect(resolver('/pages/users/user_spread_code/index')).toBe('/pages/user/spread');

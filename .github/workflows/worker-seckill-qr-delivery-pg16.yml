@@ -60,6 +60,7 @@ jobs:
             -f migrations/0006_admin_kefu.sql \
             -f migrations/0006a_embedded_schema_parity.sql \
             -f migrations/0007_supplier_core.sql \
+            -f migrations/0010_payment_outbox.sql \
             -f migrations/0012_order_rewards.sql \
             -f migrations/0013_division_brokerage.sql \
             -f migrations/0016_supplier_product_management.sql \
@@ -72,6 +73,7 @@ jobs:
             -f migrations/0038_legacy_content_notifications.sql \
             -f migrations/0041_promotion_catalog.sql \
             -f migrations/0042_activity_catalog.sql \
+            -f migrations/0045_finance_ledgers.sql \
             -f migrations/0047_product_metadata_and_system_groups.sql \
             -f migrations/0053_bargain_user_help.sql \
             -f migrations/0054_product_assurance_and_visit_analytics.sql \
@@ -82,7 +84,9 @@ jobs:
             -f migrations/0063_store_fulfillment_identity.sql \
             -f migrations/0067_attachment_storage.sql \
             -f migrations/0070_lottery_domain.sql \
+            -f migrations/0085_external_notification_delivery.sql \
             -f migrations/0122_wechat_callback_pipeline.sql \
+            -f migrations/0131_withdrawal_effects.sql \
             -f src/migrations/maintenance/0204_seckill_visit_event.sql \
             -f src/migrations/maintenance/0205_seckill_default_qr_image.sql \
             -f src/migrations/maintenance/0206_seckill_default_qr_ticket.sql \
