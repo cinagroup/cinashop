@@ -268,11 +268,51 @@
       ]
     },
     {
+      "file": "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
+      "current": {
+        "bytes": 6975,
+        "sha256": "9ace70734fa69b8c5dc89a580f83f168394f2cc102a8c8ec3749ba251fcddadc",
+        "gitBlobSha1": "4a3b9b3fa4c386f068ef3df8d515d30ea4ef79c5"
+      },
+      "predecessor": {
+        "bytes": 6754,
+        "sha256": "834dc6a0145a84e978945c193fc4580eae2d782a71e86255ea620a643da72268",
+        "gitBlobSha1": "ed68baf8bf1eb4cc59b08b9ff9de18369bbdad8a"
+      },
+      "inverseEdits": [
+        {
+          "start": 3827,
+          "removeBytes": 287,
+          "restoreUtf8": "    name==='workers-ts/test/diy-seckill-author-catalog.test.ts');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 25168,
+        "sha256": "360a715802376a17a3a26cd72306def5851ebf9102fb920b6639ccb7c39a8f99",
+        "gitBlobSha1": "91df7a29518a0aa81264fafd7785fd39a0e6f644"
+      },
+      "predecessor": {
+        "bytes": 24945,
+        "sha256": "dd1b31afca034c8ff7a4beff163694e8e1e74e102331ef13ffb79221389b7bc8",
+        "gitBlobSha1": "c0abde6b18e803c556d21c6d98fba464a79e6435"
+      },
+      "inverseEdits": [
+        {
+          "start": 18334,
+          "removeBytes": 315,
+          "restoreUtf8": "  if (file === fabRoute.readerWiring.file) source = reverse(fabRoute.readerWiring, source);\n"
+        }
+      ]
+    },
+    {
       "file": "workers-ts/test/helpers/wechatAppAuthorSourceBinding.ts",
       "current": {
-        "bytes": 24466,
-        "sha256": "c0b70fd90f66386b57a8aae388c65f93e457f6bb9f54429e43dab502ffdd7e2a",
-        "gitBlobSha1": "6b9bc8b7784286a4cddc5fc82c8cb506ea6657c3"
+        "bytes": 24020,
+        "sha256": "9bc726d5ccfb9bf0a2f05d7107e0ae9591e0277073178be5311ee6522fff5f5b",
+        "gitBlobSha1": "494b1397b0d086cb0785b8e40ae1cb6b041a46c6"
       },
       "predecessor": {
         "bytes": 23506,
@@ -282,17 +322,17 @@
       "inverseEdits": [
         {
           "start": 1762,
-          "removeBytes": 212,
+          "removeBytes": 126,
           "restoreUtf8": ""
         },
         {
-          "start": 13047,
-          "removeBytes": 792,
+          "start": 12961,
+          "removeBytes": 511,
           "restoreUtf8": " const active=transforms.slice(0,layer+1);if(!active.some(row=>row.proof.sources.some(item=>item.file===name)||Boolean(row.proof.predecessor_publication?.some(item=>item.file===name))))return result;\n"
         },
         {
-          "start": 13951,
-          "removeBytes": 156,
+          "start": 13584,
+          "removeBytes": 77,
           "restoreUtf8": ""
         }
       ]

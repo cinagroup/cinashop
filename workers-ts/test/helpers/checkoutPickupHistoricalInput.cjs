@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/checkout-pickup-store-proof-predecessors-20261204.json'));
-if (sha(raw) !== '4b4c368dd4e196720cf926a507bee043ebb9016481d459564aac610655b99276') throw Error('Checkout pickup immutable source proof differs');
+if (sha(raw) !== '48f8b08069e2329e7092b9dcc5a5e8dc19a47c95ef2ba1d7cdc314cf440dbe6a') throw Error('Checkout pickup immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'checkout-pickup-store-proof-predecessors/v1' ||

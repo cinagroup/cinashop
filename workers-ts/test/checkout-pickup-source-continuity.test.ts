@@ -14,7 +14,7 @@ const proof=JSON.parse(physical('workers-ts/test/fixtures/checkout-pickup-store-
   predecessorCommit:string; sources:Array<{file:string;current:ReturnType<typeof image>;predecessor:ReturnType<typeof image>}>;
 };
 describe('exact checkout pickup discovery and historical Admin Store proof successor (historical only)',()=>{
-  it('pins only the ten modified existing source files to the immutable previous release',()=>{
+  it('pins only the twelve modified existing source files to the immutable previous release',()=>{
     expect(proof.predecessorCommit).toBe('c490d969f6392fc6b71e997fd4f0c7ebd5fc3998');
     expect(proof.sources.map(row=>row.file)).toEqual([
       'view/uniapp-ts/scripts/checkout-runtime.test.cjs',
@@ -25,6 +25,8 @@ describe('exact checkout pickup discovery and historical Admin Store proof succe
       'workers-ts/test/admin-store-source-binding.test.ts',
       'workers-ts/test/helpers/homeCouponHistoricalInput.cjs',
       'workers-ts/test/helpers/migrationMergeCheckpointReport.ts',
+      'workers-ts/test/helpers/migrationMergeSourceBinding.ts',
+      'workers-ts/test/helpers/providerHistoricalInputs.ts',
       'workers-ts/test/helpers/wechatAppAuthorSourceBinding.ts',
       'workers-ts/test/home-coupon-source-continuity.test.ts'
     ]);
