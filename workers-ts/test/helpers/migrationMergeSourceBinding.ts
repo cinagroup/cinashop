@@ -50,7 +50,10 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     name==='workers-ts/src/dao/activity/ActivityDaos.ts'||
     // The earlier catalogue metadata successor has its own pinned inverse; its
     // test was an accepted checkpoint addition, not an October merge edit.
-    name==='workers-ts/test/diy-seckill-author-catalog.test.ts');
+    name==='workers-ts/test/diy-seckill-author-catalog.test.ts'||
+    // The Store author proof was also retained unchanged by the checkpoint.
+    // Its exact D278 inverse is required even without an October source row.
+    name==='workers-ts/test/admin-store-source-binding.test.ts');
   // Server navigation reconciliation changes a source the main parent retained
   // without an October merge edit. Its historical reader still needs the exact
   // reviewed new inverse before the older membership source tests.

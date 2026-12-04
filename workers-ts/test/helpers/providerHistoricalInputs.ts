@@ -183,7 +183,12 @@ export const isMembershipInput = (file: string) => membershipInputs.some(item =>
 
 export function projectMembershipInput(file: string, source: string): string {
   if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, source);
-  if (file === fabRoute.readerWiring.file) source = reverse(fabRoute.readerWiring, source);
+  if (file === fabRoute.readerWiring.file) {
+    // D278 changes only this historical checkpoint reader's selected test.
+    // Restore its complete physical successor before the older FAB wiring.
+    source = projectHomeCouponHistoricalInput(file, source);
+    source = reverse(fabRoute.readerWiring, source);
+  }
   if (file === seckillCatalogMergeReader.file) source = reverse(seckillCatalogMergeReader, source);
   if (file === combinationMergeReader.file) source = reverse(combinationMergeReader, source);
   const lotteryInvitationRow = lotteryInvitation.membership.find(row => row.file === file);
