@@ -36,6 +36,10 @@
           </view>
         </view>
       </template>
+      <WalletRecommendations :items="recommendations.items.value" :actions="recommendations.actions.value"
+        :loaded="recommendations.loaded.value" :loading="recommendations.loading.value" :error="recommendations.error.value"
+        :changed="recommendations.changed.value" :navigating="recommendations.navigating.value" :has-more="recommendations.hasMore.value"
+        :capped="recommendations.capped.value" :media-expired="recommendations.mediaExpired.value" />
     </view>
     <DiySuspendedNavigation />
   </ThemePage>
@@ -44,7 +48,10 @@
 import ThemePage from '@/components/ThemePage.vue';
 import { walletMoney } from '@/api/walletRead';
 import { useWalletRead } from '@/composables/useWalletRead';
+import WalletRecommendations from '@/components/WalletRecommendations.vue';
+import { useWalletRecommendations } from '@/composables/useWalletRecommendations';
 const { summary, loading, loaded, error, loggedIn, navigating, controls } = useWalletRead('overview');
+const recommendations = useWalletRecommendations();
 </script>
 <style scoped>
 .wallet-overview{box-sizing:border-box;max-width:760px;min-height:100vh;margin:auto;padding:28rpx 24rpx 60rpx;background:#f4f5f7;color:#282828;font-size:28rpx;overflow-wrap:anywhere}
