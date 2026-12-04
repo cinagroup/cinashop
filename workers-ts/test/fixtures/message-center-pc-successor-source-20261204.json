@@ -1,0 +1,66 @@
+{
+  "schema": "message-center-pc-successor-source/v1",
+  "currentCommit": "a53fa96a406bf367cdcf188547eadf721aaaae1f",
+  "predecessorCommit": "8cdf74a8f14ed95dd35deb804c5a25613ff58046",
+  "source": {
+    "file": "workers-ts/src/services/message/MessageCenterService.ts",
+    "current": {
+      "bytes": 11502,
+      "sha256": "1325ad5392bd21101e635dbc683e481218cbac0e2fc1c53713bfcfa9b225b536",
+      "gitBlobSha1": "c78bec3e9df948660ad5e585aafccef3e627f71d"
+    },
+    "predecessor": {
+      "bytes": 8799,
+      "sha256": "e47e81826a028523bdd18570a53f6ec8e56a3deef00cfadce23271ad020e7a28",
+      "gitBlobSha1": "873d43eca381c89e25eeecf26d2a0ac273677ba0"
+    },
+    "inverseEdits": [
+      {
+        "start": 106,
+        "after": [
+          " /** Narrow, read-only PC header projection; no customer-service history/media. */\n",
+          " async pcSummary(actor:MessageActor){\n",
+          "  return this.transaction(actor,false,async tx=>{\n",
+          "   const output={version:1 as const,owner_uid:actor.uid,unread:await this.unread(tx,actor.uid)};\n",
+          "   assertMessageBytes(output);return output;\n",
+          "  });\n",
+          " }\n",
+          " /** Same UID lock and installed receipt capability as the existing inbox.\n",
+          "  * Keep the ordinary/Uni DTO and its historical SQL observation unchanged.\n",
+          "  * PC additionally needs pre-read flags and the authoritative post-read count. */\n",
+          " async pcList(actor:MessageActor,q:MessageQuery){\n",
+          "  messageInteger(q.page,'消息分页',1,2147483647);\n",
+          "  if(q.limit!==7)throw new HttpApiException('PC消息每页为7条',400,400);\n",
+          "  return this.transaction(actor,true,async tx=>{\n",
+          "   const [snapshot]=await tx.execute<{total:number;unread:number;rows:{id:number;title:string;content:string|null;add_time:number;seen:boolean}[]}>(sql`\n",
+          "    WITH visible AS MATERIALIZED (\n",
+          "     SELECT m.id,m.title,m.content,m.add_time,\n",
+          "      (m.look=1 OR EXISTS(SELECT 1 FROM public.user_message r WHERE r.uid=${actor.uid} AND r.message_id=m.id AND r.is_read=1)) AS seen\n",
+          "     FROM public.system_message m WHERE m.status=1 AND m.is_del=0 AND m.type IN(0,1) AND m.user_id IN(0,${actor.uid})\n",
+          "    ), page AS MATERIALIZED (\n",
+          "     SELECT * FROM visible ORDER BY add_time DESC,id DESC LIMIT ${q.limit} OFFSET ${(q.page-1)*q.limit}\n",
+          "    )\n",
+          "    SELECT (SELECT count(*)::integer FROM visible) AS total,\n",
+          "     (SELECT count(*)::integer FROM visible WHERE NOT seen) AS unread,\n",
+          "     COALESCE((SELECT jsonb_agg(to_jsonb(p) ORDER BY p.add_time DESC,p.id DESC) FROM page p),'[]'::jsonb) AS rows`);\n",
+          "   if(!snapshot||!Array.isArray(snapshot.rows))throw new HttpApiException('消息列表已变化，请重新读取',503,503);\n",
+          "   const countValue=messageInteger(snapshot.total,'站内信数量'),unread=messageInteger(snapshot.unread,'未读消息数');\n",
+          "   const list=snapshot.rows.map(value=>{\n",
+          "    if(typeof value.seen!=='boolean')throw new HttpApiException('消息阅读状态无效',503,503);\n",
+          "    return {...row({id:value.id,title:value.title,content:value.content,addTime:value.add_time}),read_before:value.seen};\n",
+          "   });\n",
+          "   const output={version:1 as const,owner_uid:actor.uid,query:{page:q.page,limit:q.limit},list,count:countValue,\n",
+          "    page_count:pageCount(countValue,q.limit),unread_before:unread,unread_after:unread};\n",
+          "   // Validate the entire bounded response before any receipt or serial writes.\n",
+          "   assertMessageBytes(output);\n",
+          "   await this.consume(tx,actor,list.map(value=>value.id));\n",
+          "   output.unread_after=messageInteger(await this.unread(tx,actor.uid),'未读消息数');\n",
+          "   assertMessageBytes(output);return output;\n",
+          "  });\n",
+          " }\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}
