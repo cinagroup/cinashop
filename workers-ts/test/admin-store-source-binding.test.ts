@@ -12,6 +12,7 @@ import {buildMembershipAuditHistory} from './helpers/membershipLiveAuditHistory'
 import {membershipLiveAuditProof,decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {membershipContractSourceContinuity} from './helpers/membershipContractSourceContinuity';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
+import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminAudit';
 import {STORE_FIELDS,newStoreValues,storeAction,storeCanonical,storeReceipt,type StoreAction} from '../../view/common/storeAuthor';
 
 const root=resolve(import.meta.dirname,'../..');
@@ -150,7 +151,9 @@ describe('pickup-store complete author exact source increment and immutable acce
  it('rebuilds the actual inventory with eight new executable wrappers and every predecessor call unchanged',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
+  const predecessorReport=restoreSearchDiscoveryAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
   for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
    expect(sha(decodeMembershipAuditBytes(readNativeFileSync(resolve(root,row.file))).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);

@@ -53,7 +53,17 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     name==='workers-ts/test/diy-seckill-author-catalog.test.ts'||
     // The Store author proof was also retained unchanged by the checkpoint.
     // Its exact D278 inverse is required even without an October source row.
-    name==='workers-ts/test/admin-store-source-binding.test.ts');
+    name==='workers-ts/test/admin-store-source-binding.test.ts'||
+    // The Staff author harness is another unchanged checkpoint source; its
+    // exact D279 successor inverse must precede direct October App reads.
+    name==='workers-ts/test/admin-staff-source-binding.test.ts'||
+    // The search discovery successor also changed these four old author inputs
+    // that the checkpoint retained; exact successor reversal must run before
+    // the original signed-icon/old author projections.
+    name==='view/uniapp-ts/src/pages/goods/search.vue'||
+    name==='view/uniapp-ts/src/composables/useGoodsSearch.ts'||
+    name==='view/uniapp-ts/scripts/search-hotwords-page-runtime.test.cjs'||
+    name==='workers-ts/src/controllers/api/v1/PublicController.ts');
   // Server navigation reconciliation changes a source the main parent retained
   // without an October merge edit. Its historical reader still needs the exact
   // reviewed new inverse before the older membership source tests.

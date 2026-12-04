@@ -9,6 +9,7 @@ import { buildMembershipAuditHistory } from './helpers/membershipLiveAuditHistor
 import { membershipLiveAuditProof, projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';
 import { membershipContractSourceContinuity, projectMembershipHistoricalRoutes } from './helpers/membershipContractSourceContinuity';
 import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
+import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminAudit';
 import { isReviewedRouteTailReportSource, projectReviewedRouteTailReportSource } from './helpers/reviewedRouteTailReportSources';
 import { requiredAdminPermission } from '../src/services/admin/AdminPermissionService';
 import { REGISTERED_PAGE_ROUTES as clientRoutes, LEGACY_ROUTE_RULES as clientRules, resolveRegisteredPageRoute as clientResolve } from '../../view/uniapp-ts/src/config/navigation';
@@ -161,7 +162,9 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const inputFiles = membershipContractSourceContinuity.report.inputFiles;
     expect(inputFiles).toHaveLength(329);
     expect(new Set([...inputFiles, ...membershipLiveAuditProof.sourceChanges].map(row => row.file)).size).toBe(344);
-    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa', 776324]);
+    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879', 776324]);
+    const predecessorReport=restoreSearchDiscoveryAdminReport(Buffer.from(pretty(live)));
+    expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
     expect(live.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
     expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2058);
     for (const source of [{ file: live.backend.file, sha256: live.backend.sha256 }, ...live.backend.rootRouteSources, ...live.frontendSources])
