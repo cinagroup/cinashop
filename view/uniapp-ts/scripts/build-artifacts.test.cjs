@@ -43,6 +43,7 @@ test("registered community pages bind their actual template components to compil
     ["pages/user/withdrawalReceipt", ["theme-page"]],
     ["pages/user/promoterPeople", ["theme-page"]],
     ["pages/user/inviteFriend", ["theme-page"]],
+    ["pages/user/spendingRecords", ["theme-page"]],
     ...["promoterRank", "commissionRank"].map(page => [`pages/user/${page}`, ["theme-page", "distribution-ranking"]]),
     ...["discoverUser", "discoverFollow", "discoverCreate"].map(page => [`pages/discover/${page}/index`, ["theme-page"]]),
     ["pages/discover/discoverVideo/app", ["theme-page", "community-deep-link-feed"]],

@@ -11,16 +11,18 @@ const rows=(page,n=10)=>Array.from({length:n},(_,i)=>row(100+(page-1)*10+i));
 const envelope=(owner,page,list=rows(page))=>({owner_uid:owner,page,limit:10,list});
 const overview=(owner=11,enabled=true)=>({actor_uid:owner,enabled,level_active:true,preview_only:false,current_level_id:0,current_grade:null,exp:'42.75',levels:[],task:{sign_count:0,sign:'1',order:'1.25',invite:'25',sign_enabled:enabled}});
 async function start(options={}){
- const traces=[];const r=runtime({feature:'useMemberLevelRecommendations',component:options.component,authenticated:options.authenticated??true,platform:options.platform,navigationFails:options.navigationFails,
+ const traces=[],spendingTraces=[];const r=runtime({feature:'useMemberLevelRecommendations',component:options.component,authenticated:options.authenticated??true,platform:options.platform,navigationFails:options.navigationFails,
  send:c=>{const url=new URL(c.url,'https://local.invalid'),owner=c.header['Authori-zation']==='Bearer other'?22:11;
-  const trace={path:url.pathname,method:c.method,data:structuredClone(c.data),auth:c.header['Authori-zation'],form:c.header['Form-type']};traces.push(trace);
+  const trace={path:url.pathname,method:c.method,data:structuredClone(c.data),auth:c.header['Authori-zation'],form:c.header['Form-type']};
+  if(url.pathname==='/api/v2/user/spending_records'){spendingTraces.push(trace);assert.equal(c.method,'GET');assert.deepEqual(c.data,{page:1,limit:5,start:0,stop:0});assert.match(trace.auth,/^Bearer /u);return{data:{version:1,owner_uid:owner,...c.data,list:[],count:0}};}
+  traces.push(trace);
   assert.equal(c.method,'GET');
   const result=options.send?.(c,owner);if(result!==undefined)return result;
   if(url.pathname.endsWith('/level/detection'))return{data:true};
   if(url.pathname.endsWith('/level/info'))return{data:{overview:overview(owner,options.enabled??true)}};
   assert.equal(url.pathname,'/api/product/hot');assert.deepEqual(c.data,{view:'member_level',page:c.data.page,limit:10});
   return{data:envelope(owner,c.data.page,options.rows?.(c.data.page)??rows(c.data.page,c.data.page===3?2:10))};
- }});await r.start();return{...r,traces};
+ }});await r.start();return{...r,traces,spendingTraces};
 }
 const hot=r=>r.traces.filter(t=>t.path==='/api/product/hot');
 test('entry reads the real hot contract10 at a time, fences overlapping scrolls, appends10/10/2 and stops',async()=>{
@@ -109,10 +111,10 @@ test('image expiry during a pending append hides the old ticket; renewal refresh
 });
 test('actual page keeps detection once, reads recommendations independently, and respects disabled levels',async()=>{
  const r=await start({component:'pages/user/level.vue'}),s=r.checkout;
- assert.equal(s.s.overview.actor_uid,11);assert.equal(s.recommendations.items.length,10);assert.deepEqual(r.traces.map(t=>t.path),['/api/user/level/detection','/api/user/level/info','/api/product/hot']);
+ assert.equal(s.s.overview.actor_uid,11);assert.equal(s.recommendations.items.length,10);assert.deepEqual(r.traces.map(t=>t.path),['/api/user/level/detection','/api/user/level/info','/api/product/hot']);assert.equal(r.spendingTraces.length,1);assert.equal(s.spending.loaded,true);
  await s.recommendations.load(true);await s.recommendations.refresh();assert.equal(r.traces.filter(t=>t.path.endsWith('/detection')).length,1);
- await s.s.load();assert.equal(hot(r).length,3);r.hooks.onHide();r.hooks.onShow();await tick();assert.equal(r.traces.filter(t=>t.path.endsWith('/detection')).length,1);assert.equal(s.recommendations.items.length,10);r.stop();
- const disabled=await start({component:'pages/user/level.vue',enabled:false});assert.equal(hot(disabled).length,0);disabled.stop();
+ await s.s.load();assert.equal(hot(r).length,3);r.hooks.onHide();r.hooks.onShow();await tick();assert.equal(r.traces.filter(t=>t.path.endsWith('/detection')).length,1);assert.equal(s.recommendations.items.length,10);assert.equal(r.spendingTraces.length,2);r.stop();
+ const disabled=await start({component:'pages/user/level.vue',enabled:false});assert.equal(hot(disabled).length,0);assert.equal(disabled.spendingTraces.length,1);assert.equal(disabled.checkout.spending.loaded,true);disabled.stop();
 });
 test('actual original-style template compiles, uses exact existing decoration and omits cart actions',()=>{
  const file=path.resolve(__dirname,'../src/pages/user/level.vue'),source=fs.readFileSync(file,'utf8'),{parse,compileTemplate}=require('@vue/compiler-sfc');

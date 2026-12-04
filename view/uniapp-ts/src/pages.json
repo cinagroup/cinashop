@@ -745,6 +745,10 @@
       }
     },
     {
+      "path": "pages/user/spendingRecords",
+      "style": { "navigationBarTitleText": "消费记录" }
+    },
+    {
       "path": "pages/user/growthRecords",
       "style": {
         "navigationBarTitleText": "成长值记录"

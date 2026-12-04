@@ -9,15 +9,17 @@ const overview = (n = 3, extra = {}) => ({ actor_uid: 11, enabled: true, level_a
     discount: '90.00', exp_num: i * 100, lack_exp_num: String(Math.max(0, Math.trunc(i * 100 - 42.75))), color: '#684314',
     icon: '', image: '', is_forever: 1 })), task: { sign_count: 7, sign: '10', order: '1.125', invite: '25', sign_enabled: true }, ...extra });
 async function start(options = {}) {
-  const traces = [];
+  const traces = [], spendingTraces = [];
   const r = runtime({ feature: 'useMemberLevels', authenticated: options.authenticated ?? true, component: options.component,
-    send: c => { const trace = { path: c.url, method: c.method, data: structuredClone(c.data), auth: c.header['Authori-zation'] }; traces.push(trace);
+    send: c => { const trace = { path: c.url, method: c.method, data: structuredClone(c.data), auth: c.header['Authori-zation'] };
+      if(c.url==='/api/v2/user/spending_records'){spendingTraces.push(trace);assert.equal(c.method,'GET');assert.deepEqual(c.data,{page:1,limit:5,start:0,stop:0});assert.match(trace.auth,/^Bearer /u);return {data:{version:1,owner_uid:trace.auth==='Bearer other'?22:11,...c.data,list:[],count:0}};}
+      traces.push(trace);
       assert.equal(c.method, 'GET'); assert.ok(['/api/user/level/detection','/api/user/level/info'].includes(c.url));
       assert.deepEqual(c.data, c.url.endsWith('info') ? { overview: 1 } : {});
       const result = options.send?.(c); if (result !== undefined) return result;
       return { data: c.url.endsWith('detection') ? true : { overview: options.data ?? overview() } };
     } });
-  await r.start(); return { ...r, traces };
+  await r.start(); return { ...r, traces, spendingTraces };
 }
 const paths = r => r.traces.map(v => v.path.split('/').at(-1));
 test('entry confirms detection before overview; manual refresh and return only read without replaying eligibility', async () => {
@@ -141,7 +143,7 @@ test('expired or malformed tickets do not create an infinite refresh loop', asyn
   const api=r.load(path.resolve(__dirname,'../src/api/memberLevels.ts')); assert.equal(api.memberLevelMediaDeadline({...data,levels:[{...data.levels[0],image:'/api/assets/1?expires=1&expires=2&signature=x'}]},1234),1234);r.stop();
 });
 test('actual page setup compiles with its real lifecycle, original art, one growth navigator and explicit preview states',async()=>{
-  const r=await start({component:'pages/user/level.vue'});assert.equal(r.checkout.s.levels.length,3);assert.equal(r.checkout.s.selectedId,101);r.stop();
+  const r=await start({component:'pages/user/level.vue'});assert.equal(r.checkout.s.levels.length,3);assert.equal(r.checkout.s.selectedId,101);assert.equal(r.checkout.spending.loaded,true);assert.equal(r.spendingTraces.length,1);r.stop();
   const {parse,compileTemplate}=require('@vue/compiler-sfc'),file=path.resolve(__dirname,'../src/pages/user/level.vue'),source=fs.readFileSync(file,'utf8'),descriptor=parse(source).descriptor;
   assert.deepEqual(compileTemplate({source:descriptor.template.content,filename:file,id:'member-level'}).errors,[]);
   assert.equal((source.match(/url="\/pages\/user\/growthRecords"/g)||[]).length,1);
@@ -171,3 +173,6 @@ test('a manual refresh that fails across expiry immediately suppresses the retai
     assert.deepEqual(paths(r),['detection','info','info']);assert.equal(r.checkout.selectedId.value,101);
   }finally{r?.stop();global.setTimeout=nativeTimeout;Date.now=nativeNow;}
 });
+
+// Real spending card and full-history page mounted by the existing mandatory runner.
+require('./member-spending-runtime.test.cjs');

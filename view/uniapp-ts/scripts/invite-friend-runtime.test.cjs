@@ -152,7 +152,7 @@ test('registered alias and actual distributor task render: unfinished type1 goes
   if(c.url.endsWith('/product/hot'))return receipt({owner_uid:r.auth.uid,page:c.data.page,limit:10,list:[]});assert.fail(c.url);
  }});
  try{await r.start();const registry=r.load(path.join(root,'src/config/navigation.ts'));assert.equal(registry.resolveRegisteredPageRoute(legacy),route);assert.equal(registry.resolveRegisteredPageRoute('/pages/users/user_spread_code/index'),'/pages/user/spread');
- const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,159);assert.ok(pages.includes(route));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());
+ const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,160);assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/spendingRecords'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());
  const buttons=css(r,'task-button');assert.deepEqual(buttons.map(text),['去邀请','去逛逛','去逛逛','去邀请','去邀请','已完成']);const old=handler(buttons[0]);
  for(const button of buttons.slice(0,5))fire(button);assert.deepEqual(r.navigations,[route,'/pages/goods/list','/pages/goods/list','/pages/user/spread','/pages/user/spread']);assert.equal(buttons[5].props.onTap,undefined);
  r.auth.setLogin('other',22);await tick();replay(old);assert.equal(r.navigations.length,5);fire(css(r,'task-button')[0]);assert.equal(r.navigations.at(-1),route);assert.equal(r.navigations.length,6);assert.ok(r.io.every(c=>c.method==='GET'&&!c.url.includes('invite_dashboard')));
