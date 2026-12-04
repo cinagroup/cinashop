@@ -1,0 +1,36 @@
+{
+  "schema": "app-observed-unchanged-predecessor/v1",
+  "baseCommit": "6a86a5d6c063ab1c420a424e5ecbc38cc22e4bf5",
+  "baseTree": "9a9a2b14a19c2af925fdbc2df3d491df8a68a9e7",
+  "originalAppProofSha256": "2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d",
+  "observedCount": 5992,
+  "observedEntriesSha256": "656234be3ca8bc4d45d9447b38525344288da204fa9d1e7427ad9d8253b97b2d",
+  "chunkStart": 0,
+  "chunkSize": 32,
+  "chunkEntriesSha256": "7f7287be92216f72eded9c2d9404667a03e8d881043120b0f1145c8c1787fcfc",
+  "file": ".gitattributes",
+  "native": {
+    "bytes": 2667,
+    "sha256": "9daa62e790fa78d0327f668f33dff15264ba0613cad15947d13dac66ad5441d2",
+    "gitBlobSha1": "c8b59e8345c693feb1e5180065fb3bf10706e57d"
+  },
+  "checkpoint": {
+    "bytes": 2667,
+    "sha256": "9daa62e790fa78d0327f668f33dff15264ba0613cad15947d13dac66ad5441d2",
+    "gitBlobSha1": "c8b59e8345c693feb1e5180065fb3bf10706e57d"
+  },
+  "predecessor": {
+    "bytes": 1369,
+    "sha256": "3e22210377b78d59ba3b4ec2ea3a3c23331b16992386a8bf712308eb0ada7bb7",
+    "gitBlobSha1": "55aa0d6119bf42eed0a437fef30b42158245ccf2"
+  },
+  "predecessorGitOrigins": [
+    "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+    "8cdf74a8f14ed95dd35deb804c5a25613ff58046"
+  ],
+  "tail": {
+    "bytes": 1298,
+    "sha256": "18cca8bc33377df77ad0cbb08c3014d94bc7178b1265ee1504ff7d829aa56259",
+    "gitBlobSha1": "6597f261c343750a3feb17565602eb3f9080ef63"
+  }
+}

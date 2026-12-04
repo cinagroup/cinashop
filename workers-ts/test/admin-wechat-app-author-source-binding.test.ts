@@ -17,6 +17,7 @@ import {appWholeAdditionPredecessorProof,isAppWholeAdditionSuccessor,reverseAppW
 import {appChangedSourcePredecessorProof,isAppChangedHistoricalSource,verifyAppChangedSourceImage,projectAppChangedSourceCurrent} from './helpers/appChangedSourcePredecessor';
 import {reverseAdminStoreCheckpointSource} from './helpers/adminStoreCheckpointSourceBinding';
 import {appPcPublicationPredecessorProof,isAppPcPublicationHistoricalSource,verifyAppPcPublicationImage,projectAppPcPublicationAcceptedSource} from './helpers/appPcPublicationPredecessor';
+import {appObservedUnchangedPredecessorProof,isAppObservedUnchangedHistoricalSource,projectAppObservedUnchangedDigest} from './helpers/appObservedUnchangedPredecessor';
 
 const root=resolve(import.meta.dirname,'../..');
 const sha=(raw:string|Uint8Array)=>createHash('sha256').update(raw).digest('hex');
@@ -234,7 +235,68 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
   expect(proof.controlled_source_manifest.find(item=>item.path===file)).toEqual({path:file,bytes:row.bytes,sha256:row.sha256});
  });
  for(let index=0;index<observed.length;index+=32)it('keeps untouched source chunk '+index,()=>{
-  for(const [file,digest]of observed.slice(index,index+32))expect(sha(readFileSync(resolve(root,file))),file).toBe(digest);
+  for(const [file,digest]of observed.slice(index,index+32)){
+   const checkpoint=readFileSync(resolve(root,file));
+   if(isAppObservedUnchangedHistoricalSource(file,index)){
+    const nativeFile=resolve(root,file),stat=lstatSync(nativeFile);
+    if(!stat.isFile()||stat.isSymbolicLink()||realpathSync(nativeFile)!==nativeFile)
+     throw Error('App observed unchanged native file is not a regular canonical path');
+    expect(projectAppObservedUnchangedDigest(file,index,readNativeFileSync(nativeFile),checkpoint,proof),file).toBe(digest);
+   }else expect(sha(checkpoint),file).toBe(digest);
+  }
+ });
+ it('pins the sole observed unchanged chunk zero image with nonvacuous metadata and inventory rejection',()=>{
+  const row=appObservedUnchangedPredecessorProof,file=row.file,nativeFile=resolve(root,file),stat=lstatSync(nativeFile);
+  expect(stat.isFile()&&!stat.isSymbolicLink()&&realpathSync(nativeFile)===nativeFile).toBe(true);
+  const native=readNativeFileSync(nativeFile),checkpoint=readFileSync(nativeFile);
+  expect([row.file,row.chunkStart,row.chunkSize,row.observedCount]).toEqual(['.gitattributes',0,32,5992]);
+  expect([native.byteLength,sha(native),checkpoint.byteLength,sha(checkpoint)])
+   .toEqual([row.native.bytes,row.native.sha256,row.checkpoint.bytes,row.checkpoint.sha256]);
+  expect(native.equals(checkpoint)).toBe(true);
+  const prefix=checkpoint.subarray(0,row.predecessor.bytes),tail=checkpoint.subarray(row.predecessor.bytes);
+  expect([prefix.byteLength,sha(prefix),tail.byteLength,sha(tail)])
+   .toEqual([row.predecessor.bytes,row.predecessor.sha256,row.tail.bytes,row.tail.sha256]);
+  expect(projectAppObservedUnchangedDigest(file,0,native,checkpoint,proof)).toBe(proof.observed_unchanged[file]);
+  expect(proof.observed_unchanged[file]).toBe(row.predecessor.sha256);
+  expect(observed.slice(0,32)).toHaveLength(32);
+  for(const [other,digest]of observed.slice(1,32)){
+   expect(isAppObservedUnchangedHistoricalSource(other,0)).toBe(false);
+   expect(sha(readFileSync(resolve(root,other))),other).toBe(digest);
+  }
+  const corrupt=Buffer.from(checkpoint);corrupt[0]=corrupt[0]===97?98:97;
+  const crlf=Buffer.from(checkpoint.toString('utf8').replaceAll('\n','\r\n'),'utf8');
+  for(const altered of [Buffer.alloc(0),prefix,checkpoint.subarray(1),Buffer.concat([checkpoint,Buffer.from([10])]),
+    Buffer.concat([checkpoint,checkpoint]),corrupt,crlf]){
+   expect(sha(altered)).not.toBe(sha(checkpoint));
+   expect(()=>projectAppObservedUnchangedDigest(file,0,altered,checkpoint,proof)).toThrow('App observed unchanged complete native image differs');
+   expect(()=>projectAppObservedUnchangedDigest(file,0,native,altered,proof)).toThrow('App observed unchanged complete checkpoint image differs');
+  }
+  for(const [wrongFile,chunk]of [[file+'.other',0],[file,32],['../'+file,0]]as const){
+   expect(isAppObservedUnchangedHistoricalSource(wrongFile,chunk)).toBe(false);
+   expect(()=>projectAppObservedUnchangedDigest(wrongFile,chunk,native,checkpoint,proof)).toThrow('App observed unchanged file not in exact chunk scope');
+  }
+  for(const kind of ['base','file','native','checkpoint','prefix','tail','origin','chunk','inventory','original']as const){
+   const forged=structuredClone(row);
+   if(kind==='base')forged.baseCommit='0'.repeat(40);
+   if(kind==='file')forged.file+='.other';
+   if(kind==='native')forged.native.sha256='0'.repeat(64);
+   if(kind==='checkpoint')forged.checkpoint.gitBlobSha1='0'.repeat(40);
+   if(kind==='prefix')forged.predecessor.bytes++;
+   if(kind==='tail')forged.tail.sha256='0'.repeat(64);
+   if(kind==='origin')forged.predecessorGitOrigins[1]='0'.repeat(40);
+   if(kind==='chunk')forged.chunkStart=32;
+   if(kind==='inventory')forged.observedEntriesSha256='0'.repeat(64);
+   if(kind==='original')forged.originalAppProofSha256='0'.repeat(64);
+   expect(()=>projectAppObservedUnchangedDigest(file,0,native,checkpoint,proof,forged)).toThrow('App observed unchanged exact metadata inventory differs');
+  }
+  const omitted={...proof.observed_unchanged};delete omitted[file];
+  const other=observed[1]![0];
+  for(const fabricated of [omitted,{...proof.observed_unchanged,[file]:'0'.repeat(64)},
+   {...proof.observed_unchanged,[other]:'0'.repeat(64)},{...proof.observed_unchanged,['extra.test']:'0'.repeat(64)},
+   Object.fromEntries([observed[1]!,observed[0]!,...observed.slice(2)])]){
+   expect(()=>projectAppObservedUnchangedDigest(file,0,native,checkpoint,{observed_unchanged:fabricated}))
+    .toThrow('App observed unchanged original proof inventory differs');
+  }
  });
  it('partitions the actual source inventory against accepted PC10037',()=>{
   expect(proof.baseline).toEqual({file_count:10037,sha256:'7d13b61f5d1f9f7ba10b2aa223fdd1fdd5961d4a31f7812b336dc5b4606f57ec'});
