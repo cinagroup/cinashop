@@ -102,6 +102,20 @@ test('H5 map click uses only current selected admitted destination, never buyer 
     assert.equal(r.nearby().length,0);r.checkout.setShipping(1);r.discovery.openSelectedMap();assert.equal(b.maps.length,1);noWrites(r);
   }finally{r.stop();b.restore();}
 });
+test('persisted control-padded coordinate remains manual and gets neither synthetic distance nor map',async()=>{
+  const stores=[store(1,'0\n','0'),store(2,' 0 ','0 '),store(3,'0','0\r'),store(4,'\t0','0')];
+  const near=[{...stores[1],distance:0,range:'0m'},stores[0],stores[2],stores[3]];
+  const b=browser(),r=mount(c=>isNearby(c)?{data:near}:undefined,{stores});
+  try{await pickup(r);const helper=r.load(path.join(root,'src/api/checkoutPickupDiscovery.ts'));
+    for(const bad of ['0\n','0\r','0\t','\t0','0\u00a0'])assert.equal(helper.pickupStoreCoordinates(store(1,bad,'0')),null);
+    assert.deepEqual(helper.pickupStoreCoordinates(stores[1]),{latitude:0,longitude:0});
+    assert.equal(r.discovery.selectedDestination.value,null);r.discovery.openSelectedMap();assert.equal(b.maps.length,0);
+    r.discovery.findNearby();locate(b);await tick();assert.deepEqual(r.ids(),[2,1,3,4]);
+    assert.equal(r.checkout.storeId.value,1);assert.equal(r.discovery.rangeFor(1),null);assert.equal(r.discovery.rangeFor(3),null);assert.equal(r.discovery.rangeFor(4),null);
+    assert.equal(r.discovery.rangeFor(2),'0m');r.checkout.selectPickupStore(2);await tick();assert.equal(r.discovery.selectedDestination.value.latitude,0);
+    r.discovery.openSelectedMap();assert.equal(b.maps.length,1);noWrites(r);
+  }finally{r.stop();b.restore();}
+});
 test('H5 tiny positive and signed browser coordinates stay decimal, transform is local and zero is valid',async()=>{
   const b=browser(),r=mount();try{await pickup(r);const helper=r.load(path.join(root,'src/api/checkoutPickupDiscovery.ts'));
     assert.deepEqual(helper.browserPickupCoordinates({latitude:0,longitude:0}),{latitude:0,longitude:0});

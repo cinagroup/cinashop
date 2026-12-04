@@ -20,7 +20,9 @@ export function deviceCoordinates(value: unknown): PickupCoordinates | null {
 function storedCoordinate(value: unknown, maximum: number): number | null {
   if (typeof value !== 'string') return null;
   const decimal = value.replace(/^ +| +$/gu, '');
-  if (!decimal || decimal.length > 25 || !DECIMAL.test(decimal)) return null;
+  // Only imported ASCII-space padding is allowed. JavaScript's $ anchor
+  // also matches before a terminal newline; the trim check rejects it.
+  if (!decimal || decimal.length > 25 || decimal !== decimal.trim() || !DECIMAL.test(decimal)) return null;
   const [whole, fraction = ''] = decimal.replace(/^[+-]/u, '').split('.');
   const degrees = Number(whole);
   if (degrees > maximum || degrees === maximum && /[1-9]/u.test(fraction)) return null;
