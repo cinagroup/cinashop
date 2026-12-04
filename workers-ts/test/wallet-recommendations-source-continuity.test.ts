@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
 import {projectWalletRecommendationsHistoricalInput} from './helpers/walletRecommendationsHistoricalInput';
+import {projectWalletPublicBadgesHistoricalInput} from './helpers/walletPublicBadgesHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({
@@ -29,9 +30,9 @@ describe('exact wallet recommendations and historical App observed source succes
     expect(projectWalletRecommendationsHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const source=physical(row.file);expect(image(source)).toEqual(row.current);
+    const source=physical(row.file);const current=projectWalletPublicBadgesHistoricalInput(row.file,source);expect(image(current)).toEqual(row.current);
     const prior=projectWalletRecommendationsHistoricalInput(row.file,source);expect(image(prior)).toEqual(row.predecessor);
-    expect(source).not.toBe(prior);
+    expect(current).not.toBe(prior);
     for(const altered of [prior,source+'\n',source.slice(1),source.replace(/^[\s\S]/u,source[0]==='a'?'b':'a')])
       expect(()=>projectWalletRecommendationsHistoricalInput(row.file,altered)).toThrow('complete current source differs');
   });

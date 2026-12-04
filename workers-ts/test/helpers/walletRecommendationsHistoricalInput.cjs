@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectWalletPublicBadgesHistoricalInput } = require('./walletPublicBadgesHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/wallet-recommendations-app-observed-predecessors-20261204.json'));
 if (sha(raw) !== '25eead1875af7eef7a8d5c8c010e3a507fe07dc086eb024a6d58ca582c229972') throw Error('Wallet recommendations immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectWalletRecommendationsHistoricalInput(file, source) {
+  source = projectWalletPublicBadgesHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Wallet recommendations complete current source differs');
