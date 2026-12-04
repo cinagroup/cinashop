@@ -68,13 +68,16 @@ jobs:
             -f migrations/0025_coupon_user_legacy_mapping.sql \
             -f migrations/0031_coupon_issue_legacy_columns.sql \
             -f migrations/0032_activity_catalog_legacy_columns.sql \
+            -f migrations/0036_shipping_geography.sql \
             -f migrations/0038_legacy_content_notifications.sql \
+            -f migrations/0041_promotion_catalog.sql \
             -f migrations/0042_activity_catalog.sql \
             -f migrations/0047_product_metadata_and_system_groups.sql \
             -f migrations/0053_bargain_user_help.sql \
             -f migrations/0054_product_assurance_and_visit_analytics.sql \
             -f migrations/0056_distribution_relationships.sql \
             -f migrations/0057_user_friend_relationships.sql \
+            -f migrations/0058_user_search_and_visit.sql \
             -f migrations/0062_coupon_relationship_evidence.sql \
             -f migrations/0063_store_fulfillment_identity.sql \
             -f migrations/0067_attachment_storage.sql \

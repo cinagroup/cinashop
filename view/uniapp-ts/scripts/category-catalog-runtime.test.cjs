@@ -119,3 +119,6 @@ test('acknowledged ordinary buy persists its same cart across navigation failure
 test('goods-list actual route consumes sid/tid, recursively highlights its parent and rejects duplicate/invalid IDs',async()=>{
   const r=setup({component:'pages/goods/list.vue'});try{await r.start({cid:'1',sid:'11',tid:'111'});const call=r.calls.find(c=>c.url.endsWith('/products'));assert.equal(call.data.sid,11);assert.equal(call.data.tid,111);assert.equal(r.checkout.activeCateId.value,1);r.checkout.switchCate(2);await tick();const changed=r.calls.filter(c=>c.url.endsWith('/products')).at(-1);assert.equal(changed.data.cid,2);assert.equal(changed.data.sid,undefined);assert.equal(changed.data.tid,undefined);r.checkout.setRoute({tid:['111','112']});await r.checkout.fetch(true);assert.match(r.checkout.error.value,/标识/);}finally{r.stop();}
 });
+
+require("./ordinary-catalogue-runtime.test.cjs");
+require("./address-book-runtime.test.cjs");
