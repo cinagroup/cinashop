@@ -19,6 +19,8 @@ import { CombinationSkuCatalogService } from "@/services/activity/CombinationSku
 import { BargainSkuCatalogService } from "@/services/activity/BargainSkuCatalogService";
 import { BargainHelpViewService } from "@/services/activity/BargainHelpViewService";
 import { V2CouponCompatibilityService } from "@/services/activity/V2CouponCompatibilityService";
+import { CouponDiscoveryReadService } from "@/services/activity/CouponDiscoveryReadService";
+import { authMiddleware } from "@/middleware/auth";
 import { UserCouponWalletService, couponWalletQuery, couponWalletFilter } from "@/services/activity/UserCouponWalletService";
 import { StoreDiscountService } from "@/services/activity/StoreDiscountService";
 import type { AppVariables, Env } from "@/env";
@@ -393,28 +395,40 @@ export async function couponListV2(c: C) {
   }
 }
 
-/** GET /api/v2/new_coupon — read-only newcomer coupon popup contract. */
-export async function couponNewV2(c: C) {
-  const uid = c.get("uid");
-  if (!uid) return jsonFail(c, "请先登录");
-  const service = new V2CouponCompatibilityService(c.get("container"));
+function couponDiscovery(c: C) {
+  // Only the authenticated request context selects the actor. Legacy popup
+  // URLs accepted no actor parameters; query values never override it.
+  const uid = c.get("uid") ?? 0;
+  const actor = uid ? { uid, authVersion: c.get("socketAuthVersion") ?? "", expiresAt: c.get("socketTokenExp") ?? 0 } : undefined;
+  return new CouponDiscoveryReadService(c.get("container"), actor, async () => {
+    if (!actor) return;
+    await authMiddleware({ force: true, readOnly: true })(c, async () => {});
+    if (c.get("uid") !== actor.uid || c.get("socketAuthVersion") !== actor.authVersion || c.get("socketTokenExp") !== actor.expiresAt) {
+      throw new ValidateException("登录状态已变化，请重新读取");
+    }
+  });
+}
+
+async function couponDiscoveryResponse(c: C, work: () => Promise<unknown>) {
+  privateNoStore(c);
+  c.header("Pragma", "no-cache");
+  c.header("Referrer-Policy", "no-referrer");
   try {
-    return jsonOk(c, await service.newCoupons(uid));
+    return jsonOk(c, await work());
   } catch (error) {
     if (error instanceof ValidateException) return jsonFail(c, error.message);
     throw error;
   }
 }
 
+/** GET /api/v2/new_coupon — read-only newcomer coupon popup contract. */
+export async function couponNewV2(c: C) {
+  return couponDiscoveryResponse(c, () => couponDiscovery(c).newcomer());
+}
+
 /** GET /api/v2/get_today_coupon — optional-user daily coupon popup contract. */
 export async function couponTodayV2(c: C) {
-  const service = new V2CouponCompatibilityService(c.get("container"));
-  try {
-    return jsonOk(c, await service.today(c.get("uid") ?? 0));
-  } catch (error) {
-    if (error instanceof ValidateException) return jsonFail(c, error.message);
-    throw error;
-  }
+  return couponDiscoveryResponse(c, () => couponDiscovery(c).daily());
 }
 
 export async function couponReceive(c: C) {

@@ -30,6 +30,7 @@ import {
 } from "@/services/activity/ProductCouponService";
 import { isPaidMembershipActive } from "@/services/order/StoreOrderCreateService";
 import { ValidateException } from "@/utils/errors";
+import { normalizeConfigScalar } from "@/utils/config";
 import { publicOrdinaryProductIdentitySql } from "@/services/product/OrdinaryProductReadData";
 
 const SHANGHAI_OFFSET_MS = 8 * 60 * 60 * 1_000;
@@ -467,7 +468,10 @@ export class V2CouponCompatibilityService {
         this.container.systemConfigDao.getValue("member_card_status"),
       ]);
       const user = users[0];
-      const membershipEnabled = String(memberCardStatus || "1") === "1";
+      // Imported PHP system_config values can contain JSON-encoded scalar
+      // strings. Decode them consistently with the other membership readers;
+      // malformed/non-enabled values must not expose SVIP-specific notices.
+      const membershipEnabled = normalizeConfigScalar(memberCardStatus || "1") === "1";
       const isSvip = !!user && membershipEnabled
         && isPaidMembershipActive(user, Math.floor(now.getTime() / 1_000));
       if (!isSvip) receiveTypes = [1];
