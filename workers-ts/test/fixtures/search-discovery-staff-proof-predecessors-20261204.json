@@ -568,6 +568,36 @@
       ]
     },
     {
+      "file": "workers-ts/test/presale-business-source-continuity.test.ts",
+      "current": {
+        "bytes": 3781,
+        "sha256": "8c36be879c58f8362d164be4f05074720ae7f46643e5ad9f42dba2e749b011f3",
+        "gitBlobSha1": "c9f9d1ebbd7dd0b747b33fba3defde78e4d24026"
+      },
+      "predecessor": {
+        "bytes": 3588,
+        "sha256": "41f5c9e98f388f309b3d2b21fcff4e5c97f46d48cb6a2d04123f594d8d1acea6",
+        "gitBlobSha1": "51a01a1b6ba52e239c8f1b0c5d8265e755ef0ef1"
+      },
+      "inverseEdits": [
+        {
+          "start": 432,
+          "removeBytes": 98,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3213,
+          "removeBytes": 162,
+          "restoreUtf8": "    const file='workers-ts/src/routes/v1/index.ts',current=physical(file);\n"
+        },
+        {
+          "start": 3483,
+          "removeBytes": 74,
+          "restoreUtf8": "    const before=projectKefuProofReaderPredecessor(file,current);\n"
+        }
+      ]
+    },
+    {
       "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
       "current": {
         "bytes": 27037,

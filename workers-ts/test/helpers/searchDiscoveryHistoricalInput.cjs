@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/search-discovery-staff-proof-predecessors-20261204.json'));
-if (sha(raw) !== '013a404407e7cf7dc01e31605ea2ea965a912828f998fba8d8656fe94ce3a8a8') throw Error('Search discovery immutable source proof differs');
+if (sha(raw) !== 'f3ff85fce4d9d730fc77463dfa449e75270c5f1956d752089a6603c88819f869') throw Error('Search discovery immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'search-discovery-staff-proof-predecessors/v1' ||

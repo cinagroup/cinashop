@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { projectCatalogueAddressHistoricalInput, projectIntegralCouponWorkHistoricalInput, projectPresaleBusinessHistoricalInput } from './helpers/providerHistoricalInputs';
 import { projectKefuProofReaderPredecessor } from './helpers/kefuProofReaderSourceBinding';
+import { projectSearchDiscoveryHistoricalInput } from './helpers/searchDiscoveryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),
@@ -33,9 +34,10 @@ describe('December 3 presale finance integral and work source continuity (histor
     for(const invalid of [former,current+'\n',current.slice(1)])expect(()=>projectPresaleBusinessHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
   });
   it('preserves the exact original route snapshot before the old provider/route history layers',()=>{
-    const file='workers-ts/src/routes/v1/index.ts',current=physical(file);
+    const file='workers-ts/src/routes/v1/index.ts',physicalCurrent=physical(file);
+    const current=projectSearchDiscoveryHistoricalInput(file,physicalCurrent);
     expect(image(current).sha256).toBe('1a8b67e4f9cbce8ce384635daab6e5e109b20168be22eaddb45f710917e35be9');
-    const before=projectKefuProofReaderPredecessor(file,current);
+    const before=projectKefuProofReaderPredecessor(file,physicalCurrent);
     expect(image(before).sha256).toBe('07a41c821915cf6a9ac8fab3d16f0dc8a55336d08fa7051648b0f145c8b5c1da');
     expect(()=>projectKefuProofReaderPredecessor(file,before)).toThrow('complete current source differs');
   });

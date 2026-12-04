@@ -14,7 +14,7 @@ const proof=JSON.parse(physical('workers-ts/test/fixtures/search-discovery-staff
   predecessorCommit:string; sources:Array<{file:string;current:ReturnType<typeof image>;predecessor:ReturnType<typeof image>}>;
 };
 describe('exact search discovery and historical Staff proof successor (historical only)',()=>{
-  it('pins only the nineteen modified existing source files to the immutable previous release',()=>{
+  it('pins only the twenty modified existing source files to the immutable previous release',()=>{
     expect(proof.predecessorCommit).toBe('8b3cf2df9274ddbc72e1060cb5e602d0a61359a1');
     expect(proof.sources.map(row=>row.file)).toEqual([
       'view/uniapp-ts/scripts/search-hotwords-data-runtime.test.cjs',
@@ -35,6 +35,7 @@ describe('exact search discovery and historical Staff proof successor (historica
       'workers-ts/test/helpers/providerHistoricalInputs.ts',
       'workers-ts/test/helpers/workHistoryAdminAudit.ts',
       'workers-ts/test/message-center-source-binding.test.ts',
+      'workers-ts/test/presale-business-source-continuity.test.ts',
       'workers-ts/test/reviewed-route-tail-source-binding.test.ts'
     ]);
     expect(projectSearchDiscoveryHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
