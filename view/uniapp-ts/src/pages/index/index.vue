@@ -23,6 +23,10 @@
       </view>
     </view>
 
+    <HomeCouponDiscovery v-else-if="homeCouponPresentation" :presentation="homeCouponPresentation" @close="homeCouponDiscovery.close" @browse="homeCouponDiscovery.browse" />
+
+    <view class="home-content" :inert="homePopupActive || undefined" :aria-hidden="homePopupActive || undefined"
+      @touchstart.capture="markHomeInteraction" @mousedown.capture="markHomeInteraction" @click.capture="markHomeInteraction" @keydown.capture="markHomeInteraction">
     <view v-if="(diyLoading || diyPhase === 'idle') && !diyPage" class="diy-state">正在加载首页…</view>
     <view v-else-if="diyError" class="diy-state diy-error">
       <text>{{ diyError }}</text>
@@ -112,8 +116,9 @@
     </view>
 
     <DiySuspendedNavigation v-if="diyCommunityVisible && !diyLoading && !diyError" />
+    </view>
   </view>
-  <DiyGlobalFooter :active="footerVisible" :blocked="diyPhase==='closed'" :modal="showOpenAdv" @height="footerHeight=$event" />
+  <DiyGlobalFooter :active="footerVisible" :blocked="diyPhase==='closed'" :modal="homePopupActive" @height="footerHeight=$event" />
   </ThemePage>
 </template>
 
@@ -132,16 +137,18 @@ import DiySuspendedNavigation from "@/components/diy/DiySuspendedNavigation.vue"
 import { diyPageStyle, isDiyEnabled, openDiyLink } from "@/utils/diy";
 import { useDiyPageHost } from "@/composables/useDiyPageHost";
 import { useAuthStore } from "@/stores/auth";
+import HomeCouponDiscovery from '@/components/HomeCouponDiscovery.vue';
+import { useHomeCouponDiscovery } from '@/composables/useHomeCouponDiscovery';
 import { apiShareConfig, type ShareConfig } from "@/api/public";
 
 const diyCommunityVisible = ref(false);
 const diyScrollTop=ref(0),diyLoadMoreSignal=ref(0);
-onPageScroll(event=>{if(diyCommunityVisible.value)diyScrollTop.value=event.scrollTop;});
+onPageScroll(event=>{if(diyCommunityVisible.value){diyScrollTop.value=event.scrollTop;if(event.scrollTop>0)markHomeInteraction();}});
 onReachBottom(()=>{if(diyCommunityVisible.value)diyLoadMoreSignal.value++;});
 let diyCommunityDisposed = false;
-onShow(() => { if (!diyCommunityDisposed) { diyCommunityVisible.value = true; void load(); } });
-onHide(() => { diyCommunityVisible.value = false; goodsGeneration++; loading.value = false; closeOpenAdv(); });
-onUnload(() => { diyCommunityDisposed = true; diyCommunityVisible.value = false; goodsGeneration++; diyHost.dispose(); });
+onShow(() => { if (!diyCommunityDisposed) { homeInteracted.value = false; diyCommunityVisible.value = true; void load(); void loadOpenAdv(); } });
+onHide(() => { diyCommunityVisible.value = false; goodsGeneration++; loading.value = false; invalidateOpenAdv(); });
+onUnload(() => { diyCommunityDisposed = true; diyCommunityVisible.value = false; goodsGeneration++; invalidateOpenAdv(); homeCouponDiscovery.dispose(); diyHost.dispose(); });
 
 const goods = ref<GoodsItem[]>([]);
 const categories = ref<CategoryNode[]>([]);
@@ -154,7 +161,18 @@ const auth = useAuthStore();
 const goodsOwner = () => `${auth.uid}:${auth.token}:${auth.sessionVersion}`;
 let goodsGeneration = 0;
 const placeholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23eee' width='100%25' height='100%25'/%3E%3C/svg%3E";
-const showOpenAdv = ref(false);
+const showOpenAdv = ref(false), openAdvSettled = ref(false), homeInteracted = ref(false);
+let openAdvRequested = false, openAdvGeneration = 0;
+const homeCouponDiscovery = useHomeCouponDiscovery({
+  active: () => diyCommunityVisible.value && !diyCommunityDisposed,
+  // Neither the opening ad nor a closed/unverified DIY home is available
+  // for a second automatic modal. User-driven DIY interactions take priority.
+  ready: () => openAdvSettled.value && !showOpenAdv.value && !homeInteracted.value && !diyOffline.value
+    && (diyPhase.value === 'empty' || diyPageActive.value),
+});
+const { presentation: homeCouponPresentation } = homeCouponDiscovery;
+const homePopupActive = computed(() => showOpenAdv.value || !!homeCouponPresentation.value);
+function markHomeInteraction() { if (!homePopupActive.value) homeInteracted.value = true; }
 const openAdv = ref<OpenAdvConfig>({
   status: 0,
   time: 3,
@@ -197,9 +215,13 @@ async function load() {
 watch(goodsOwner, () => { goodsGeneration++; goods.value = []; loading.value = false; if (diyCommunityVisible.value) void load(); }, { flush: "sync" });
 
 async function loadOpenAdv() {
+  if (!diyCommunityVisible.value || diyCommunityDisposed || openAdvRequested) return;
+  openAdvRequested = true;
+  const generation = ++openAdvGeneration;
+  const current = () => diyCommunityVisible.value && !diyCommunityDisposed && generation === openAdvGeneration;
   try {
     const config = await apiOpenAdv();
-    if (!diyCommunityVisible.value || diyCommunityDisposed) return;
+    if (!current() || homeInteracted.value) return;
     if (config.status !== 1) return;
     if (config.type === "pic" && !config.value.some((item) => item.status === 1 && item.img)) return;
     if (config.type === "video" && !config.video_link) return;
@@ -208,11 +230,17 @@ async function loadOpenAdv() {
     if (lastShown > 0 && intervalMs > 0 && Date.now() - lastShown < intervalMs) return;
     openAdv.value = config;
     showOpenAdv.value = true;
-    uni.setStorageSync("cinashop_open_adv_last", Date.now());
     openAdvTimer = setTimeout(closeOpenAdv, Math.max(1, config.time) * 1_000);
+    try { uni.setStorageSync("cinashop_open_adv_last", Date.now()); } catch { /* Optional preference. */ }
   } catch {
     // 开屏内容失败不能阻断首页。
+  } finally {
+    if (current()) openAdvSettled.value = true;
   }
+}
+function invalidateOpenAdv() {
+  if (!openAdvSettled.value) { openAdvGeneration++; openAdvRequested = false; }
+  closeOpenAdv();
 }
 
 async function loadShareConfig() {
@@ -242,6 +270,7 @@ function closeOpenAdv() {
 
 function followOpenAdv() {
   const link = openAdvItem.value?.link ?? "";
+  homeInteracted.value = true;
   closeOpenAdv();
   openDiyLink(link);
 }
@@ -288,14 +317,11 @@ function goDetail(id: number) {
   uni.navigateTo({ url: `/pages/goods/detail?id=${id}` });
 }
 
-onPullDownRefresh(() => { void diyHost.refresh(load); });
+onPullDownRefresh(() => { markHomeInteraction(); void diyHost.refresh(load); });
 
-onMounted(() => {
-  void loadOpenAdv();
-  void loadShareConfig();
-});
+onMounted(() => { void loadShareConfig(); });
 
-onBeforeUnmount(closeOpenAdv);
+onBeforeUnmount(invalidateOpenAdv);
 </script>
 
 <style scoped>
