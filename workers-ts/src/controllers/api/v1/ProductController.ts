@@ -11,6 +11,7 @@ import { StoreCategoryService } from "@/services/product/StoreCategoryService";
 import { ProductExperienceService } from "@/services/product/ProductExperienceService";
 import { PublicCatalogService, normalizeCatalogPage } from "@/services/product/PublicCatalogService";
 import { RecommendationNavigationService } from "@/services/product/RecommendationNavigationService";
+import { SearchDiscoveryReadService } from "@/services/product/SearchDiscoveryReadService";
 import { PresaleSkuCatalogService } from "@/services/activity/PresaleSkuCatalogService";
 import { memberLevelRecommendationsPage } from '@/services/product/MemberLevelRecommendationsInput';
 import { MemberLevelRecommendationsService } from '@/services/product/MemberLevelRecommendationsService';
@@ -187,10 +188,10 @@ export async function searchFilter(c: C) {
 
 /** GET /api/search/recommend/:type */
 export async function searchRecommend(c: C) {
-  const type = Number(c.req.param("type"));
-  const rank = type === 2 ? "star" : type === 3 ? "collect" : "sales";
-  return jsonOk(c, await new PublicCatalogService(c.get("container"), c.env)
-    .recommend(c.get("uid") ?? 0, { rank, limit: 8 }));
+  c.header("Cache-Control", "private, no-store");
+  c.header("Referrer-Policy", "no-referrer");
+  return jsonOk(c, await new SearchDiscoveryReadService(c.get("container"), c.env)
+    .preview(c.get("uid") ?? 0, c.req.param("type")));
 }
 
 /** GET /api/product/rank/category */
