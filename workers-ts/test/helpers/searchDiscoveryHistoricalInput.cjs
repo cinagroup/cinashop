@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectInviteDashboardHistoricalInput } = require('./inviteDashboardHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/search-discovery-staff-proof-predecessors-20261204.json'));
 if (sha(raw) !== 'f3ff85fce4d9d730fc77463dfa449e75270c5f1956d752089a6603c88819f869') throw Error('Search discovery immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectSearchDiscoveryHistoricalInput(file, source) {
+  source = projectInviteDashboardHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Search discovery complete current source differs');

@@ -10,6 +10,8 @@ import { membershipLiveAuditProof, projectRoutesToMembership } from './helpers/m
 import { membershipContractSourceContinuity, projectMembershipHistoricalRoutes } from './helpers/membershipContractSourceContinuity';
 import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminAudit';
+import {projectInviteDashboardHistoricalInput} from './helpers/inviteDashboardHistoricalInput';
+import {projectInviteDashboardRoutes,projectInviteDashboardRules} from './helpers/inviteDashboardRouteBinding';
 import { isReviewedRouteTailReportSource, projectReviewedRouteTailReportSource } from './helpers/reviewedRouteTailReportSources';
 import { requiredAdminPermission } from '../src/services/admin/AdminPermissionService';
 import { REGISTERED_PAGE_ROUTES as clientRoutes, LEGACY_ROUTE_RULES as clientRules, resolveRegisteredPageRoute as clientResolve } from '../../view/uniapp-ts/src/config/navigation';
@@ -48,6 +50,7 @@ function projectDatedRoutes(current: ReadonlySet<string>): Set<string> {
   return projectMembershipHistoricalRoutes(projectRoutesToMembership(current));
 }
 function projectDatedRules(current: Readonly<Record<string, Rule>>): Record<string, Rule> {
+  current=projectInviteDashboardRules(current);
   if (Object.keys(current).length !== 115 || sha(JSON.stringify(current)) !== 'b62ea5fe89558400689158345b2bf4b6c2ff7b3dd2e96f98d43c5d3465d74f0b')
     throw Error('Current route alias inventory differs');
   const dated = structuredClone(current) as Record<string, Rule>;
@@ -100,23 +103,30 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     for (const row of p.preserved_dated_fixtures) expect([sha(read(row.file)), Buffer.byteLength(read(row.file))]).toEqual([row.sha256, row.bytes]);
   });
 
-  it('directly verifies the actual158 pages, both real registries/resolvers and the dated153-page exact8 additive styles/aliases', () => {
+  it('directly verifies the actual159 pages, both real registries/resolvers and the dated153-page exact8 additive styles/aliases', () => {
     const actual = JSON.parse(read(navFiles[0]!)), before = JSON.parse(reverseReviewedRouteTailSource(navFiles[0]!, read(navFiles[0]!)));
     for (const [index, file] of navFiles.entries()) {
       const live = readNative(file), dated = read(file), image = p.route_stages.at(-1)!.sources.find(row => row.file === file)!;
-      expect([sha(live), Buffer.byteLength(live), blob(live)], file).toEqual(liveNavImages[index]);
+      const prior=projectInviteDashboardHistoricalInput(file,live);
+      expect([sha(prior), Buffer.byteLength(prior), blob(prior)], file).toEqual(liveNavImages[index]);
       expect([sha(dated), Buffer.byteLength(dated), blob(dated)], file).toEqual([image.after_sha256, image.after_bytes, image.after_git_blob_sha1]);
     }
     const live = JSON.parse(readNative(navFiles[0]!));
-    expect(live.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
+    const priorLive=JSON.parse(projectInviteDashboardHistoricalInput(navFiles[0]!,readNative(navFiles[0]!)));
+    expect(live.pages).toHaveLength(159); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
+    expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/inviteFriend")).toEqual([{path:"pages/user/inviteFriend",style:{navigationBarTitleText:"邀请好友"}}]);
+    expect({...live,pages:live.pages.filter((row:{path:string})=>row.path!=="pages/user/inviteFriend")}).toEqual(priorLive);
     expect([...clientRoutes]).toEqual([...serverRoutes]); expect(clientRules).toEqual(serverRules);
     expect([...clientRoutes].sort()).toEqual(live.pages.map((row: { path: string }) => '/' + row.path).sort());
-    expect(clientRoutes.size).toBe(158);
+    expect(clientRoutes.size).toBe(159); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);
     const successorPaths = new Set(successorPages.map(row => row.path));
     expect(live.pages.filter((row: { path: string }) => successorPaths.has(row.path))).toEqual(successorPages);
-    expect({ ...live, pages: live.pages.filter((row: { path: string }) => !successorPaths.has(row.path)) }).toEqual(actual);
+    expect({ ...priorLive, pages: priorLive.pages.filter((row: { path: string }) => !successorPaths.has(row.path)) }).toEqual(actual);
     for (const row of live.pages) expect(existsSync(resolve(root, 'view/uniapp-ts/src/' + row.path + '.vue')), row.path).toBe(true);
     for (const resolver of [clientResolve, serverResolve]) {
+      expect(resolver('/pages/user/inviteFriend')).toBe('/pages/user/inviteFriend');
+      expect(resolver('/pages/extension/invite_friend/index')).toBe('/pages/user/inviteFriend');
+      expect(resolver('/pages/users/user_spread_code/index')).toBe('/pages/user/spread');
       expect(resolver('/pages/merchant/assignedOrders')).toBe('/pages/merchant/assignedOrders');
       expect(resolver('/pages/user/invoiceOrder')).toBe('/pages/user/invoiceOrder');
       expect(resolver('/pages/users/user_invoice_order/index', 'order_id=42')).toBe('/pages/user/invoiceOrder?orderId=42');

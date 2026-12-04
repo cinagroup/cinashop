@@ -4,12 +4,14 @@ import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
 import {projectFabRouteHistoricalInput,projectIntegralCouponWorkHistoricalInput} from './helpers/providerHistoricalInputs';
 import {readMainMergePredecessor} from './helpers/migrationMergeSourceBinding';
+import {projectInviteDashboardHistoricalInput} from './helpers/inviteDashboardHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const sha=(value:string)=>createHash('sha256').update(value).digest('hex');
 describe('exact server navigation reconciliation predecessor',()=>{
   it('reads the accepted unchanged main server source through the reviewed inverse only',()=>{
     const file='workers-ts/src/services/content/FabRouteRegistry.ts';
-    const current=readFileSync(resolve(root,file),'utf8');
+    const physical=readFileSync(resolve(root,file),'utf8');
+    const current=projectInviteDashboardHistoricalInput(file,physical);
     const source=projectIntegralCouponWorkHistoricalInput(file,current);
     expect(sha(source)).toBe('b25e932ff7d81f9c224bf44c59dc93e7f6260bb93f778028b26dd7364a7b557c');
     for (const changed of [source,current+'\n',current.slice(1)]) {

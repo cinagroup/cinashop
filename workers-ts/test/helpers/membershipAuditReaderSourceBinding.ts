@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { projectInviteDashboardRoutes } from './inviteDashboardRouteBinding';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
 interface Edit { start: number; after: string[]; before: string[] }
@@ -57,6 +58,7 @@ export function projectMembershipAuditReaderPredecessor(file: string, source: st
 }
 
 export function projectRoutesToMembership(current: ReadonlySet<string>): Set<string> {
+  current = projectInviteDashboardRoutes(current);
   const hash = (routes: ReadonlySet<string>) => digest(JSON.stringify([...routes].sort()));
   if (current.size !== proof.routes.currentCount || hash(current) !== proof.routes.currentSha256) {
     throw Error('Membership continuity complete current registered routes differ');

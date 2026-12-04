@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { projectInviteDashboardHistoricalInput } from './inviteDashboardHistoricalInput';
 
 interface Image { bytes: number; sha256: string }
 interface Edit { start: number; after: string[]; before: string[] }
@@ -15,6 +16,8 @@ const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: fals
 if (proof.version !== 1 || proof.file !== 'view/uniapp-ts/src/pages.json' || proof.layers.length !== 3) throw Error('Uni pages proof scope differs');
 
 export function projectUniPagesReviewInvoicePredecessor(source: string): string {
+  try { source=projectInviteDashboardHistoricalInput(proof.file,source); }
+  catch (error) { throw Error('Uni pages current image differs',{cause:error}); }
   for (const layer of proof.layers) {
     if (Buffer.byteLength(source) !== layer.current.bytes || digest(source) !== layer.current.sha256) throw Error('Uni pages current image differs');
     const lines = source.match(/[^\n]*\n|[^\n]+$/g) ?? [];

@@ -133,6 +133,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/user/promoterRank",
   "/pages/user/commissionRank",
   "/pages/users/user_distribution_level/index",
+  "/pages/user/inviteFriend",
   "/pages/user/spread",
   "/pages/users/distributor/apply",
   "/pages/users/agent/apply",
@@ -289,7 +290,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/annex/vip_clause/index": { target: "/pages/user/memberClause", coverage: "candidate_covered" },
   "/pages/annex/special/index": { target: "/pages/diy/detail", coverage: "candidate_covered" },
 
-  "/pages/extension/invite_friend/index": { target: "/pages/user/spread", coverage: "candidate_covered" },
+  "/pages/extension/invite_friend/index": { target: "/pages/user/inviteFriend", coverage: "candidate_covered" },
   "/pages/extension/customer_list/chat": { target: "/pages/user/kefu", coverage: "candidate_covered" },
   "/pages/extension/news_list/index": { target: "/pages/article/list", coverage: "candidate_covered" },
   "/pages/extension/news_details/index": { target: "/pages/article/detail", coverage: "candidate_covered" },

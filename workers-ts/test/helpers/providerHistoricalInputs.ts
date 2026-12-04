@@ -6,6 +6,7 @@ import { restoreWorkChannelCategoryAdminInput } from './workChannelCategoryAdmin
 import { restoreWorkMomentDetailAdminInput } from './workMomentDetailAdminAudit';
 import { projectMembershipAuditReaderPredecessor } from './membershipAuditReaderSourceBinding';
 import { projectHomeCouponHistoricalInput } from './homeCouponHistoricalInput';
+import { projectInviteDashboardHistoricalInput } from './inviteDashboardHistoricalInput';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
 interface Row {
@@ -182,7 +183,7 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
-  if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, source);
+  if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, projectInviteDashboardHistoricalInput(file,source));
   if (file === fabRoute.readerWiring.file) {
     // D278 changes only this historical checkpoint reader's selected test.
     // Restore its complete physical successor before the older FAB wiring.
@@ -243,7 +244,8 @@ export function projectMigrationMergeInput(file: string, source: string): string
   // which already peeled its exact physical D277 image. Other selected sources
   // reach the October merge at their physical D277 bytes.
   if (file !== 'workers-ts/src/controllers/api/v1/UserActivityController.ts' &&
-      file !== 'workers-ts/src/controllers/api/v1/ProductController.ts' && file !== 'workers-ts/src/routes/v1/index.ts')
+      file !== 'workers-ts/src/controllers/api/v1/ProductController.ts' && file !== 'workers-ts/src/routes/v1/index.ts' &&
+      file !== 'view/uniapp-ts/src/pages.json' && file !== 'view/uniapp-ts/src/config/navigation.ts')
     source = projectHomeCouponHistoricalInput(file, source);
   // ProductController is already restored by the independent complete Kefu
   // / public-product reader before this historical merge view receives it.

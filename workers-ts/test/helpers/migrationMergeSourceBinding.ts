@@ -65,11 +65,13 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     name==='view/uniapp-ts/scripts/search-hotwords-page-runtime.test.cjs'||
     name==='view/uniapp-ts/scripts/search-hotwords-data-runtime.test.cjs'||
     name==='view/uniapp-ts/scripts/search-hotwords-signed-icon-runtime.test.cjs'||
-    name==='workers-ts/src/controllers/api/v1/PublicController.ts');
+    name==='workers-ts/src/controllers/api/v1/PublicController.ts'||
+    name==='view/uniapp-ts/src/api/distributorLevels.ts'||
+    name==='view/uniapp-ts/src/composables/useDistributorLevels.ts');
   // Server navigation reconciliation changes a source the main parent retained
   // without an October merge edit. Its historical reader still needs the exact
   // reviewed new inverse before the older membership source tests.
-  const fabRegistrySuccessor=name==='workers-ts/src/services/content/FabRouteRegistry.ts';
+  const fabRegistrySuccessor=name==='workers-ts/src/services/content/FabRouteRegistry.ts'||name==='workers-ts/src/services/content/UserCenterPublicReadService.ts';
   if(!adminAuthor&&!unchangedCheckpointSuccessor&&!fabRegistrySuccessor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
   const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);
   const input=adminAuthor?projectAdminAuthorInput(name,text):projectMigrationMergeInput(name,text);
