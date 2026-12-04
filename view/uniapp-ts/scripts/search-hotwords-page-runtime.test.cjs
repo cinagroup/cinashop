@@ -1,4 +1,4 @@
-// Actual search.vue template + installed Vue host. Expected 82 runtime cases.
+// Actual search.vue template + installed Vue host. Preserve the 82 historical cases plus independent discovery coverage.
 // Hotword reads are anonymous. Explicit product GETs preserve optional shopper
 // identity and the server's existing history/cache writes; this suite only
 // prevents stale native callbacks from starting additional operations.
@@ -19,15 +19,19 @@ function fire(node,event='onTap',value){replay(handler(node,event),{stopPropagat
 const hotReads=r=>r.io.filter(c=>c.url.endsWith('/search/hot_keyword'));
 const searches=r=>r.io.filter(c=>c.url.endsWith('/products'));
 const localHistoryWrites=r=>r.writes.filter(c=>c.key===HISTORY);
-function assertRequests(r){assert(r.io.every(c=>c.method==='GET'&&(c.url.endsWith('/search/hot_keyword')||c.url.endsWith('/products'))));for(const c of hotReads(r)){assert.deepEqual(c.data,{});assert.equal(Object.keys(c.header).some(k=>/authori-zation|authorization/iu.test(k)),false);assert.notEqual(c.withCredentials,true);}for(const c of searches(r)){assert.deepEqual(Object.keys(c.data).sort(),['keyword','limit','page']);assert.equal(c.data.page,1);assert.equal(c.data.limit,20);}assert.deepEqual(r.sdk,[]);assert.equal([...r.storage.keys()].some(k=>/journal|claim|cart.*intent|order.*intent/iu.test(k)),false);}
+const isSuggestion=c=>c.url.endsWith('/search/keyword'),isPreview=c=>/\/search\/recommend\/[123]$/u.test(c.url);
+const suggestionReads=r=>r.discoveryIo.filter(isSuggestion),rankReads=r=>r.discoveryIo.filter(isPreview);
+function assertRequests(r){assert(r.io.every(c=>c.method==='GET'&&(c.url.endsWith('/search/hot_keyword')||c.url.endsWith('/products'))));for(const c of hotReads(r)){assert.deepEqual(c.data,{});assert.equal(Object.keys(c.header).some(k=>/authori-zation|authorization/iu.test(k)),false);assert.notEqual(c.withCredentials,true);}for(const c of searches(r)){assert.deepEqual(Object.keys(c.data).sort(),['keyword','limit','page']);assert.equal(c.data.page,1);assert.equal(c.data.limit,20);}for(const c of r.discoveryIo){assert.equal(c.method,'GET');assert.equal(Object.keys(c.header).some(k=>/authori-zation|authorization/iu.test(k)),false);assert.notEqual(c.withCredentials,true);if(isSuggestion(c)){assert.deepEqual(Object.keys(c.data),['keyword']);assert.equal(typeof c.data.keyword,'string');}else{assert.ok(isPreview(c));assert.deepEqual(c.data,{});}}assert.deepEqual(r.sdk,[]);assert.equal([...r.storage.keys()].some(k=>/journal|claim|cart.*intent|order.*intent/iu.test(k)),false);}
 
-function mount({platform='H5',authenticated=false,storage=new Map([[HISTORY,JSON.stringify(['本机旧词','另一旧词'])]]),words=[word()],products=[product()],send}={}){
-  const io=[],writes=[],sdk=[];
+function mount({platform='H5',authenticated=false,storage=new Map([[HISTORY,JSON.stringify(['本机旧词','另一旧词'])]]),words=[word()],products=[product()],send,discoverySend}={}){
+  const io=[],discoveryIo=[],writes=[],sdk=[];
   // This already-accepted pure Card only initializes the shared native/Pinia
   // loader. Its computed view is never rendered and installs no lifecycle/feed.
   // The real search page/controller are instantiated once by the Vue app below.
   const r=runtime({component:'components/diy/DiyLiveBroadcastCard.vue',props:{},platform,authenticated,storage,send:call=>{
-    const captured={url:call.url,method:call.method,header:copy(call.header??{}),data:copy(call.data??{}),withCredentials:call.withCredentials};io.push(captured);
+    const captured={url:call.url,method:call.method,header:copy(call.header??{}),data:copy(call.data??{}),withCredentials:call.withCredentials};
+    if(isSuggestion(call)||isPreview(call)){discoveryIo.push(captured);return discoverySend?discoverySend(call):receipt(isSuggestion(call)?{keyword:call.data.keyword,list:[]}:[]);}
+    io.push(captured);
     assert(call.url.endsWith('/search/hot_keyword')||call.url.endsWith('/products'),'Unexpected search-page I/O '+call.url);
     if(send)return send(call);
     return call.url.endsWith('/search/hot_keyword')?receipt(words):receipt({list:products,count:products.length});
@@ -46,7 +50,7 @@ function mount({platform='H5',authenticated=false,storage=new Map([[HISTORY,JSON
   const app=renderer.createApp({render:()=>vue.h(component)}),warnings=[],errors=[];
   app.use(pinia.getActivePinia());app.component('DiySuspendedNavigation',vue.defineComponent({name:'AdjacentSuspendedNavigation',setup:()=>()=>vue.h('view',{'data-adjacent-floating-navigation':true})}));app.config.warnHandler=value=>warnings.push(value);app.config.errorHandler=value=>errors.push(value);
   const tree=node('root');app.mount(tree);let alive=true;
-  return{...r,io,writes,sdk,tree,get c(){return controller;},async start(query={}){await r.start(query);},unmount(){if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}},finish(){try{assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assertRequests(this);}finally{if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}mod.useGoodsSearch=originalHook;r.stop();}}};
+  return{...r,io,discoveryIo,writes,sdk,tree,get c(){return controller;},async start(query={}){await r.start(query);},unmount(){if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}},finish(){try{assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assertRequests(this);}finally{if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}mod.useGoodsSearch=originalHook;r.stop();}}};
 }
 async function type(r,value){const input=css(r,'search-input')[0];assert.ok(input);fire(input,'onInput',value);await tick();return input;}
 async function search(r,value,confirm=false){if(value!==undefined)await type(r,value);fire(css(r,confirm?'search-input':'search-btn')[0],confirm?'onConfirm':'onTap');await tick();}
@@ -92,3 +96,167 @@ for(const replacement of['refresh-same-ID-same-URL','same-object-icon','same-obj
 for(const replacement of['same-object-id','same-object-title','same-ID-new-object'])test(`old result tap cannot forward to${replacement} and current result remains navigable`,async()=>{const r=mount();try{await r.start();await search(r,'A');const old=handler(css(r,'goods-item')[0],'onTap');if(replacement==='same-object-id')r.c.results.value[0].id=902;else if(replacement==='same-object-title')r.c.results.value[0].store_name='同ID新完整资料';else r.c.results.value[0]={...r.c.results.value[0],store_name:'新的同ID对象'};await tick();replay(old);assert.deepEqual(r.navigations,[]);fire(css(r,'goods-item')[0]);assert.deepEqual(r.navigations,[`/pages/goods/detail?id=${replacement==='same-object-id'?902:901}`]);assert.equal(searches(r).length,1);}finally{r.finish();}});
 test('a current icon error hides only that source and neither removes the word nor starts a request',async()=>{const r=mount({words:[word(),word(802,{name:'第二个词',keyword:'第二个词',icon:'/static/other.png'})]});try{await r.start();fire(css(r,'hotword-icon')[0],'onError');await tick();assert.equal(css(r,'hotword').length,2);assert.equal(css(r,'hotword-icon').length,1);assert.equal(css(r,'hotword-icon')[0].props.src,'/static/other.png');assert.equal(hotReads(r).length,1);assert.equal(searches(r).length,0);assert.equal(localHistoryWrites(r).length,0);fire(css(r,'hotword')[0]);await tick();assert.equal(searches(r)[0].data.keyword,'A&B 中文热词');}finally{r.finish();}});
 for(const platform of['H5','APP-PLUS','MP-WEIXIN'])test(`actual ${platform} search lifecycle works without window/URL globals or SDK login and retains anonymous hot/optional-auth products`,async()=>{const saved={window:global.window,URL:global.URL};delete global.window;delete global.URL;let r;try{r=mount({platform,authenticated:true});await r.start();assert.equal(css(r,'hotword-icon')[0].props.src,'/static/hotword.png');await search(r,'三端完整搜索');assert.equal(css(r,'goods-name')[0].text,'真实蛇形商品名称901');fire(css(r,'goods-item')[0]);assert.deepEqual(r.navigations,['/pages/goods/detail?id=901']);r.hooks.onHide();r.hooks.onShow();await tick();assert.equal(searches(r).length,1);assert.equal(hotReads(r).length,2);}finally{if(r)r.finish();if(saved.window===undefined)delete global.window;else global.window=saved.window;if(saved.URL===undefined)delete global.URL;else global.URL=saved.URL;}});
+
+// Discovery uses the same actual Vue renderer and native transport as the
+// existing 82 hotword/history assertions; only synthetic GET responses differ.
+const preview=(id,extra={})=>({...product(id),store_info:'测试商品简介 '+id,preview_image:'/static/preview-'+id+'.png',
+  image:'/api/assets/999',activity:'0,1,2,3',recommendation_target:{version:1,product_id:id,kind:'product',id,ends_at:null},...extra});
+const panelType=c=>Number(c.url.split('/').at(-1));
+const rankFixture=type=>Array.from({length:8},(_,i)=>preview(type*100+i+1));
+const suggestion=(id,store_name)=>({id,store_name});
+const suggestionsReply=(keyword,...list)=>receipt({keyword,list});
+const discoveryFixture=c=>isSuggestion(c)?suggestionsReply(c.data.keyword,suggestion(70,'测试 '+c.data.keyword+' 商品')):receipt(rankFixture(panelType(c)));
+const panel=(r,type)=>css(r,'rank-preview').find(node=>Number(node.props['data-rank-type'])===type);
+const panelCss=(r,type,cls)=>nodes(panel(r,type),n=>String(n.props?.class??'').split(' ').includes(cls));
+function fakeClock(at=Date.now()){
+  const native={now:Date.now,set:global.setTimeout,clear:global.clearTimeout};let now=at,next=1;const timers=new Map();
+  Date.now=()=>now;global.setTimeout=(fn,ms,...args)=>{const id=next++;timers.set(id,{at:now+Number(ms||0),fn,args});return id;};global.clearTimeout=id=>timers.delete(id);
+  async function advance(ms){now+=ms;for(let repeat=0;repeat<20;repeat++){const due=[...timers].filter(([,t])=>t.at<=now).sort((a,b)=>a[1].at-b[1].at);if(!due.length)break;for(const [id,t] of due)if(timers.delete(id))t.fn(...t.args);await tick();}await tick();}
+  return{advance,restore(){Date.now=native.now;global.setTimeout=native.set;global.clearTimeout=native.clear;},now:()=>now};
+}
+const noDiscoveryWrites=r=>{assert.equal(searches(r).length,0);assert.equal(localHistoryWrites(r).length,0);assert.equal(r.navigations.filter(url=>url.includes('/pages/goods/detail')||url.includes('/activity/')).length,0);};
+
+test('actual search page renders independently mounted bounded sales/rating/collection previews and heads to all existing rank tabs',async()=>{
+  const r=mount({authenticated:true,discoverySend:discoveryFixture});try{
+    await r.start();assert.deepEqual(rankReads(r).map(panelType),[1,2,3]);assert.equal(css(r,'rank-preview').length,3);
+    for(const [type,label] of [[1,'销量榜'],[2,'好评榜'],[3,'收藏榜']]){
+      assert.match(text(panel(r,type)),new RegExp(label));assert.equal(panelCss(r,type,'rank-preview-featured').length,3);
+      assert.equal(panelCss(r,type,'rank-preview-compact').length,5);assert.equal(panelCss(r,type,'rank-preview-name').length,8);
+      assert.equal(panelCss(r,type,'rank-preview-description')[0].text,'测试商品简介 '+(type*100+1));
+      assert.equal(panelCss(r,type,'rank-preview-image')[0].props.src,'/static/preview-'+(type*100+1)+'.png');
+      fire(panelCss(r,type,'rank-preview-heading')[0]);assert.equal(r.navigations.at(-1),'/pages/columnGoods/rank/index?type='+type);
+      r.hooks.onHide();r.hooks.onShow();await tick();
+    }
+    assert.equal(rankReads(r).length,12);assert.equal(suggestionReads(r).length,0);assert.equal(searches(r).length,0);assert.equal(localHistoryWrites(r).length,0);
+    assert.equal(css(r,'hotword').length,1);assert.equal(css(r,'gray').length,2);
+    const manifest=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8'));assert.ok(manifest.pages.some(v=>v.path==='pages/columnGoods/rank/index'));
+  }finally{r.finish();}
+});
+test('actual rank preview cards use only resolved product/presale/activity targets, reject expiry or unavailable identity',async()=>{
+  const rows=[
+    preview(11),preview(12,{is_presale_product:1,recommendation_target:{version:1,product_id:12,kind:'presale',id:12,ends_at:null}}),
+    preview(13,{activity:'1,0',recommendation_target:{version:1,product_id:13,kind:'seckill',id:913,ends_at:'2099-01-01T00:00:00.000Z'}}),
+    preview(14,{activity:'2,0',recommendation_target:{version:1,product_id:14,kind:'bargain',id:914,ends_at:null}}),
+    preview(15,{activity:'3,0',recommendation_target:{version:1,product_id:15,kind:'combination',id:915,ends_at:null}}),
+    preview(16,{activity:'1,0',recommendation_target:{version:1,product_id:16,kind:'seckill',id:916,ends_at:'2000-01-01T00:00:00.000Z'}}),
+    preview(17,{activity:'1,0',recommendation_target:{version:1,product_id:999,kind:'seckill',id:917,ends_at:'2099-01-01T00:00:00.000Z'}}),
+    preview(18,{activity:'2,0',recommendation_target:null}),
+  ];
+  const r=mount({discoverySend:c=>receipt(isPreview(c)&&panelType(c)===1?rows:[])});try{
+    await r.start();for(const index of [5,6,7])fire(panelCss(r,1,'rank-preview-card')[index]);
+    assert.deepEqual(r.navigations,[]);assert.equal(r.toasts.length,3);assert.match(r.toasts[0].title,/过期/);assert.match(r.toasts[1].title,/待确认/);
+    assert.match(text(panel(r,1)),/活动已过期/);
+    const destinations=['/pages/goods/detail?id=11','/pages/activity/presaleDetail?id=12','/pages/activity/seckillDetail?id=913',
+      '/pages/activity/bargainDetail?id=914','/pages/activity/detail?id=915'];
+    for(let i=0;i<5;i++){const old=handler(panelCss(r,1,'rank-preview-card')[i],'onTap');replay(old);replay(old);
+      assert.equal(r.navigations.at(-1),destinations[i]);assert.equal(r.navigations.length,i+1);r.hooks.onHide();r.hooks.onShow();await tick();replay(old);assert.equal(r.navigations.length,i+1);}
+    assert.deepEqual(r.navigations,destinations);assert.equal(searches(r).length,0);assert.equal(localHistoryWrites(r).length,0);
+  }finally{r.finish();}
+});
+test('rank failure and malformed panel are independent, retry one tab and never expose raw media or partial products',async()=>{
+  let failure=true;const r=mount({discoverySend:c=>{if(!isPreview(c))return suggestionsReply(c.data.keyword);const type=panelType(c);
+    if(type===1&&failure)return{status:410001,msg:'旧公开接口错误'};if(type===2)return receipt([...rankFixture(2).slice(0,7),preview(201)]);
+    return receipt(type===1?rankFixture(1):[]);},authenticated:true});
+  try{await r.start();assert.equal(r.auth.token,'synthetic-local-token');assert.deepEqual(r.navigations,[]);
+    assert.match(text(panel(r,1)),/暂不可用/);assert.match(text(panel(r,2)),/暂不可用/);assert.match(text(panel(r,3)),/暂无排行商品/);
+    assert.equal(css(r,'rank-preview-card').length,0);const oldRetry=handler(panelCss(r,1,'rank-preview-retry')[0],'onTap');
+    failure=false;replay(oldRetry);await tick();assert.equal(panelCss(r,1,'rank-preview-card').length,8);assert.equal(rankReads(r).length,4);
+    replay(oldRetry);await tick();assert.equal(rankReads(r).length,4);assert.match(text(panel(r,2)),/暂不可用/);assert.match(text(panel(r,3)),/暂无排行商品/);
+    await search(r,'明确文字');assert.equal(searches(r).length,1);assert.equal(css(r,'goods-item').length,1);
+  }finally{r.finish();}
+});
+test('rank image capabilities use preview_image only, remove expired/private aliases without re-fetching, and fence stale image error',async()=>{
+  const clock=fakeClock(Date.parse('2030-08-01T00:00:00Z')),expiry=Math.floor(clock.now()/1000)+2;
+  let fresh=false;const signed=n=>'/api/assets/17?expires='+n+'&signature='+'a'.repeat(43);
+  const rows=()=>[preview(31,{preview_image:signed(fresh?expiry+60:expiry),image:'/static/raw-never.png'}),preview(32,{preview_image:'/api/assets/18'}),
+    preview(33,{preview_image:'https://foreign.invalid/api/assets/18?expires='+expiry+'&signature='+'a'.repeat(43)}),
+    preview(34,{preview_image:'/api/assets/18?expires='+expiry+'&signature=bad'}),preview(35,{preview_image:'javascript:alert(1)'}),
+    preview(36,{preview_image:'https://example.invalid/image.png'}),preview(37,{preview_image:'/static/final.png'})];
+  const r=mount({discoverySend:c=>receipt(isPreview(c)&&panelType(c)===1?rows():[])});try{
+    await r.start();assert.equal(panelCss(r,1,'rank-preview-image').length,1);const image=panelCss(r,1,'rank-preview-image')[0];
+    assert.equal(image.props.src,signed(expiry));assert.equal(panelCss(r,1,'rank-preview-thumbnail').length,2);assert.equal(text(panel(r,1)).includes('raw-never'),false);
+    const old=handler(image,'onError');await clock.advance(2001);assert.equal(panelCss(r,1,'rank-preview-image').length,0);assert.equal(rankReads(r).length,3);
+    r.hooks.onHide();fresh=true;r.hooks.onShow();await tick();assert.equal(panelCss(r,1,'rank-preview-image')[0].props.src,signed(expiry+60));replay(old);await tick();
+    assert.equal(panelCss(r,1,'rank-preview-image').length,1);fire(panelCss(r,1,'rank-preview-image')[0],'onError');await tick();
+    assert.equal(panelCss(r,1,'rank-preview-image').length,0);assert.equal(panelCss(r,1,'rank-preview-card').length,7);noDiscoveryWrites(r);
+  }finally{r.finish();clock.restore();}
+});
+test('actual input debounces literal metacharacter suggestions, renders title as text, and taps only exact scoped goods list',async()=>{
+  const clock=fakeClock(),r=mount({authenticated:true,discoverySend:c=>isSuggestion(c)?suggestionsReply(c.data.keyword,suggestion(73,'A%_ <b>标签</b>')):receipt([])});
+  try{await r.start();await type(r,'A');await clock.advance(120);await type(r,'  a%_  ');await clock.advance(279);
+    assert.equal(suggestionReads(r).length,0);await clock.advance(1);assert.deepEqual(suggestionReads(r).map(c=>c.data),[{keyword:'a%_'}]);
+    assert.equal(css(r,'suggestion-row').length,1);assert.equal(text(css(r,'suggestion-name')[0]),'A%_ <b>标签</b>');
+    assert.ok(!nodes(r.tree,n=>n.tag==='b').length);assert.equal(searches(r).length,0);assert.equal(localHistoryWrites(r).length,0);
+    const tap=handler(css(r,'suggestion-row')[0],'onTap');replay(tap);replay(tap);assert.deepEqual(r.navigations,['/pages/goods/list?ids=73']);
+    assert.equal(css(r,'suggestion-row').length,1,'render updates next tick');await tick();assert.equal(css(r,'suggestion-row').length,0);
+    assert.deepEqual(JSON.parse(r.storage.get(HISTORY)),['本机旧词','另一旧词']);assert.equal(localHistoryWrites(r).length,0);
+    assert.equal(searches(r).length,0);assert.equal(suggestionReads(r).length,1);
+  }finally{r.finish();clock.restore();}
+});
+test('draft clear/invalid input and explicit submit racing debounce or in-flight suggestions never create a predictive history write',async()=>{
+  const clock=fakeClock(),wait=deferred();let delayed=false;
+  const r=mount({discoverySend:c=>isSuggestion(c)?delayed?wait.promise:suggestionsReply(c.data.keyword,suggestion(81,'测试 '+c.data.keyword)):receipt([])});
+  try{await r.start();
+    for(const invalid of ['',' ','%','bad\u0000word','\nA','x'.repeat(256),'🙂'.repeat(128)]){await type(r,invalid);await clock.advance(500);assert.equal(suggestionReads(r).length,0);assert.equal(css(r,'suggestion-row').length,0);}
+    await type(r,'即将提交');await clock.advance(100);fire(css(r,'search-btn')[0]);await tick();await clock.advance(500);
+    assert.equal(suggestionReads(r).length,0);assert.equal(searches(r).length,1);assert.equal(localHistoryWrites(r).length,1);
+    delayed=true;await type(r,'稍后明确提交');await clock.advance(280);assert.equal(suggestionReads(r).length,1);
+    fire(css(r,'search-input')[0],'onConfirm');await tick();wait.resolve(suggestionsReply('稍后明确提交',suggestion(81,'测试 稍后明确提交')));await tick();
+    assert.equal(css(r,'suggestion-row').length,0);assert.equal(searches(r).length,2);assert.equal(localHistoryWrites(r).length,2);
+    await type(r,'清空前');fire(css(r,'search-input-clear')[0]);await tick();await clock.advance(500);assert.equal(r.c.keyword.value,'');assert.equal(suggestionReads(r).length,1);
+  }finally{wait.resolve(suggestionsReply('稍后明确提交'));r.finish();clock.restore();}
+});
+test('malformed suggestion echo, ID/title, duplicate or oversized list fails closed and never blocks explicit search',async()=>{
+  const clock=fakeClock();let mode;
+  const r=mount({discoverySend:c=>isSuggestion(c)?mode:receipt([])});try{await r.start();
+    for(const make of [
+      word=>receipt({keyword:word+'-old',list:[suggestion(1,word)]}),
+      word=>suggestionsReply(word,suggestion(0,word)),word=>suggestionsReply(word,suggestion(2147483648,word)),
+      word=>suggestionsReply(word,suggestion(1,word),suggestion(1,word)),word=>suggestionsReply(word,suggestion(1,'unrelated')),
+      word=>suggestionsReply(word,suggestion(1,word+'\u0000')),word=>suggestionsReply(word,suggestion(1,'x'.repeat(257))),
+      word=>suggestionsReply(word,...Array.from({length:11},(_,i)=>suggestion(i+1,word))),
+      word=>({status:410001,msg:'公开联想失败'}),word=>({transport:'synthetic offline'}),
+    ]){const term='term-'+suggestionReads(r).length;mode=make(term);await type(r,term);await clock.advance(280);
+      assert.equal(css(r,'suggestion-row').length,0);assert.match(text(r.tree),/联想暂不可用/);assert.equal(searches(r).length,0);assert.equal(localHistoryWrites(r).length,0);}
+    mode=suggestionsReply('term-ok',suggestion(7,'TERM-OK'));await type(r,'term-ok');await clock.advance(280);assert.equal(css(r,'suggestion-row').length,1);
+    await search(r,'明确搜索');assert.equal(searches(r).length,1);assert.equal(localHistoryWrites(r).length,1);assert.equal(css(r,'suggestion-row').length,0);
+  }finally{r.finish();clock.restore();}
+});
+test('reversed A→B→A suggestion success/error and stale actual callbacks are fenced by exact draft generation',async()=>{
+  const clock=fakeClock(),gates=[deferred(),deferred(),deferred()];let n=0;
+  const r=mount({discoverySend:c=>isSuggestion(c)?gates[n++].promise:receipt([])});
+  try{await r.start();for(const term of ['A','B','A']){await type(r,term);await clock.advance(280);}
+    gates[0].resolve(suggestionsReply('A',suggestion(91,'A old')));gates[1].resolve({transport:'old failure'});await tick();
+    assert.equal(css(r,'suggestion-row').length,0);assert.equal(r.c.discovery.suggestionLoading.value,true);assert.equal(r.c.discovery.suggestionError.value,'');
+    gates[2].resolve(suggestionsReply('A',suggestion(92,'A current')));await tick();assert.equal(text(css(r,'suggestion-name')[0]),'A current');
+    const old=handler(css(r,'suggestion-row')[0],'onTap');await type(r,'B');await tick();replay(old);assert.deepEqual(r.navigations,[]);assert.equal(css(r,'suggestion-row').length,0);noDiscoveryWrites(r);
+  }finally{for(const gate of gates)gate.resolve(suggestionsReply('A'));r.finish();clock.restore();}
+});
+test('late suggestion and rank responses and cached heading callbacks cannot cross hide/show, unload, owner or same-session boundaries',async()=>{
+  for(const edge of ['hide','hide-show','unload','owner','same-session']){
+    const clock=fakeClock(),rankWait=deferred(),wordWait=deferred();let firstRank=true,firstWord=true;
+    const r=mount({authenticated:true,discoverySend:c=>isSuggestion(c)?firstWord?(firstWord=false,wordWait.promise):suggestionsReply(c.data.keyword):
+      panelType(c)===1&&firstRank?(firstRank=false,rankWait.promise):receipt(rankFixture(panelType(c)))});
+    try{await r.start();const heading=handler(panelCss(r,1,'rank-preview-heading')[0],'onTap');await type(r,'old');await clock.advance(280);await cross(r,edge);
+      rankWait.resolve(receipt([preview(999)]));wordWait.resolve(suggestionsReply('old',suggestion(999,'old result')));await tick();replay(heading);
+      assert.equal(css(r,'suggestion-row').length,0);assert.equal(text(r.tree).includes('测试商品简介 999'),false);assert.deepEqual(r.navigations,[]);
+      assert.equal(searches(r).length,0);assert.equal(localHistoryWrites(r).length,0);
+      if(!['hide','unload'].includes(edge))assert.equal(panelCss(r,1,'rank-preview-card').length,8);
+    }finally{rankWait.resolve(receipt([]));wordWait.resolve(suggestionsReply('old'));r.finish();clock.restore();}
+  }
+});
+test('H5 hash and document visibility retire discovery without auto-submitting old text and clean listeners',async()=>{
+  const clock=fakeClock(),old=new Map(['window','document'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)])),handlers=new Map();
+  const location={hash:'#/pages/goods/search',origin:'https://test.invalid'};
+  for(const [k,v] of Object.entries({window:{location,addEventListener:(n,f)=>handlers.set(n,f),removeEventListener:n=>handlers.delete(n)},
+    document:{visibilityState:'visible',documentElement:{style:{setProperty(){}}},addEventListener:(n,f)=>handlers.set(n,f),removeEventListener:n=>handlers.delete(n)}}))Object.defineProperty(globalThis,k,{configurable:true,value:v});
+  const gate=deferred();let first=true;const r=mount({discoverySend:c=>isSuggestion(c)&&first?(first=false,gate.promise):discoveryFixture(c)});
+  try{await r.start();await type(r,'old');await clock.advance(280);const heading=handler(panelCss(r,2,'rank-preview-heading')[0],'onTap');
+    location.hash='#/pages/goods/list?ids=1';handlers.get('hashchange')();gate.resolve(suggestionsReply('old',suggestion(88,'old result')));await tick();replay(heading);
+    assert.equal(css(r,'suggestion-row').length,0);assert.equal(css(r,'rank-preview-card').length,0);assert.deepEqual(r.navigations,[]);
+    location.hash='#/pages/goods/search';handlers.get('hashchange')();await tick();assert.equal(css(r,'rank-preview-card').length,24);assert.equal(suggestionReads(r).length,1);
+    document.visibilityState='hidden';handlers.get('visibilitychange')();await tick();assert.equal(css(r,'rank-preview-card').length,0);
+    document.visibilityState='visible';handlers.get('visibilitychange')();await tick();assert.equal(css(r,'rank-preview-card').length,24);
+    assert.equal(suggestionReads(r).length,1);noDiscoveryWrites(r);
+  }finally{gate.resolve(suggestionsReply('old'));try{r.finish();assert.equal(handlers.size,0);}finally{for(const[k,d]of old){if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];}clock.restore();}}
+});

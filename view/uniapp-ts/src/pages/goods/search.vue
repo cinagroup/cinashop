@@ -6,8 +6,19 @@
           <text class="search-icon">🔍</text>
           <input :value="keyword" :maxlength="-1" class="search-input" confirm-type="search"
             placeholder="搜索商品" @input="action.input" @confirm="action.search" />
+          <text v-if="keyword" class="search-input-clear" role="button" aria-label="清空搜索文字" @tap="action.resetInput">×</text>
         </view>
         <text class="search-btn" @tap="action.search">搜索</text>
+      </view>
+      <view v-if="suggestionLoading || suggestionError || suggestionEntries.length" class="section suggestion-panel">
+        <view class="section-title">商品名称联想</view>
+        <view v-if="suggestionLoading" class="empty" role="status">正在读取联想…</view>
+        <view v-else-if="suggestionError" class="empty error" role="status">{{ suggestionError }}</view>
+        <template v-else>
+          <view v-for="entry in suggestionEntries" :key="entry.key" class="suggestion-row" role="button" @tap="entry.tap">
+            <text class="suggestion-name">{{ entry.row.title }}</text><text aria-hidden="true">›</text>
+          </view>
+        </template>
       </view>
       <view class="section">
         <view class="section-title">
@@ -46,6 +57,41 @@
         </view>
         <view v-else class="empty">未找到相关商品</view>
       </view>
+      <view v-for="panel in rankEntries" :key="panel.key" class="section rank-preview" :data-rank-type="panel.type">
+        <view class="section-title rank-preview-heading" role="button" @tap="panel.open">
+          <text>{{ panel.label }}</text><text class="rank-preview-more">查看完整榜单 ›</text>
+        </view>
+        <view v-if="panel.loading" class="empty" role="status">榜单加载中…</view>
+        <view v-else-if="panel.error" class="empty error" role="alert">
+          <text>{{ panel.error }}</text><button size="mini" class="rank-preview-retry" @tap="panel.retry">重试</button>
+        </view>
+        <view v-else-if="!panel.cards.length" class="empty">暂无排行商品</view>
+        <template v-else>
+          <view class="rank-preview-top">
+            <view v-for="entry in panel.cards.slice(0, 3)" :key="entry.key" class="rank-preview-card rank-preview-featured" role="button" @tap="entry.tap">
+              <view class="rank-preview-media">
+                <image v-if="entry.image" :src="entry.image" :key="entry.key" class="rank-preview-image" mode="aspectFill" @error="entry.imageError" />
+                <text v-else class="rank-preview-placeholder" aria-hidden="true">商品图片</text>
+                <text class="rank-preview-position">{{ entry.position }}</text>
+              </view>
+              <text class="rank-preview-name">{{ entry.row.title }}</text>
+              <text v-if="entry.row.description" class="rank-preview-description">{{ entry.row.description }}</text>
+              <text class="rank-preview-price">¥{{ entry.row.price }}</text>
+              <text class="rank-preview-hint">{{ entry.hint }}</text>
+            </view>
+          </view>
+          <view v-for="entry in panel.cards.slice(3)" :key="entry.key" class="rank-preview-card rank-preview-compact" role="button" @tap="entry.tap">
+            <text class="rank-preview-number">{{ entry.position }}</text>
+            <image v-if="entry.image" :src="entry.image" :key="entry.key" class="rank-preview-thumbnail" mode="aspectFill" @error="entry.imageError" />
+            <view class="rank-preview-copy">
+              <text class="rank-preview-name">{{ entry.row.title }}</text>
+              <text v-if="entry.row.description" class="rank-preview-description">{{ entry.row.description }}</text>
+              <text class="rank-preview-hint">{{ entry.hint }}</text>
+            </view>
+            <text class="rank-preview-price">¥{{ entry.row.price }}</text>
+          </view>
+        </template>
+      </view>
     </view>
     <DiySuspendedNavigation />
   </ThemePage>
@@ -54,7 +100,8 @@
 <script setup lang="ts">
 import ThemePage from '@/components/ThemePage.vue';
 import { useGoodsSearch } from '@/composables/useGoodsSearch';
-const { keyword, history, hotLoading, hotError, searchLoading, searchError, historyError, searched, controls, hotEntries, historyEntries, resultEntries } = useGoodsSearch();
+const { keyword, history, hotLoading, hotError, searchLoading, searchError, historyError, searched, controls, hotEntries, historyEntries, resultEntries, discovery } = useGoodsSearch();
+const { suggestionLoading, suggestionError, suggestionEntries, rankEntries } = discovery;
 </script>
 
 <style scoped>
@@ -180,4 +227,25 @@ const { keyword, history, hotLoading, hotError, searchLoading, searchError, hist
 .refresh { font-size: 22rpx; font-weight: 400; color: var(--view-theme, #e93323); }
 .error { color: #b42318; overflow-wrap: anywhere; }
 .goods-price { flex-shrink: 0; }
+.search-input-clear { font-size: 34rpx; line-height: 1; color: #777; padding: 4rpx 0 4rpx 12rpx; }
+.suggestion-row { display: flex; align-items: center; justify-content: space-between; gap: 14rpx; min-height: 76rpx; padding: 10rpx 0; box-sizing: border-box; border-bottom: 1rpx solid #f3f3f3; color: #777; }
+.suggestion-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 26rpx; color: #333; }
+.rank-preview-heading { gap: 12rpx; align-items: center; }
+.rank-preview-more, .rank-preview-hint { color: #766650; font-size: 22rpx; font-weight: 400; }
+.rank-preview-more { flex-shrink: 0; color: var(--view-theme, #e93323); }
+.rank-preview-retry { display: inline-block; margin-left: 12rpx; }
+.rank-preview-top { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14rpx; margin-bottom: 14rpx; }
+.rank-preview-card { min-width: 0; overflow-wrap: anywhere; }
+.rank-preview-featured { display: flex; flex-direction: column; gap: 6rpx; }
+.rank-preview-media { position: relative; display: flex; width: 100%; height: 184rpx; border-radius: 12rpx; background: #f7f6f4; overflow: hidden; align-items: center; justify-content: center; }
+.rank-preview-image { width: 100%; height: 100%; }
+.rank-preview-placeholder { color: #999; font-size: 22rpx; }
+.rank-preview-position { position: absolute; left: 0; top: 0; border-radius: 0 0 10rpx 0; padding: 8rpx 14rpx; color: #fff; background: #9b642a; font-size: 23rpx; font-weight: 600; }
+.rank-preview-name { font-size: 25rpx; font-weight: 600; color: #333; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.rank-preview-description { color: #777; font-size: 22rpx; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.rank-preview-price { color: var(--view-priceColor, #e93323); font-size: 25rpx; font-weight: 600; flex-shrink: 0; }
+.rank-preview-compact { display: flex; align-items: center; gap: 12rpx; padding: 14rpx 0; border-top: 1rpx solid #f3f3f3; }
+.rank-preview-number { width: 38rpx; flex-shrink: 0; font-size: 24rpx; color: #999; text-align: center; }
+.rank-preview-thumbnail { width: 76rpx; height: 76rpx; flex-shrink: 0; border-radius: 8rpx; background: #f5f5f5; }
+.rank-preview-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4rpx; }
 </style>

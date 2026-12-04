@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue';
 import { onLoad, onShow, onHide, onUnload } from '@dcloudio/uni-app';
 import { useAuthStore } from '@/stores/auth';
 import { apiSearchHotwords, apiSearchProducts } from '@/api/searchHotwords';
+import { useSearchDiscovery } from '@/composables/useSearchDiscovery';
 import { API_BASE } from '@/utils/request';
 import { parseSearchHistory, searchQuery, type SearchHotword } from '../../../common/searchHotwords';
 import type { CategoryProduct } from '../../../common/categoryCatalog';
@@ -18,8 +19,11 @@ export function useGoodsSearch() {
   const stamp = () => ({ context: context.value, owner: owner() });
   const current = (s: ReturnType<typeof stamp>) => alive && visible.value && s.context === context.value && s.owner === owner();
   const errorText = (e: unknown, fallback: string) => e instanceof Error ? e.message : fallback;
+  const discovery = useSearchDiscovery({ active: () => alive && visible.value, draft: () => keyword.value,
+    capture: () => { const s = stamp(); return () => current(s); } });
 
   function retire() {
+    discovery.reset();
     context.value++; interaction.value++; hotGeneration.value++; searchGeneration.value++; historyGeneration.value++;
     hotLoading.value = false; searchLoading.value = false;
     hotWords.value = []; results.value = []; failedIcons.value = [];
@@ -49,9 +53,11 @@ export function useGoodsSearch() {
     if (value === keyword.value) return;
     keyword.value = value; interaction.value++; searchGeneration.value++;
     searchLoading.value = false; searchError.value = ''; searched.value = false; results.value = [];
+    discovery.updateDraft(value);
   }
   async function search() {
     const s = stamp(); if (!current(s) || searchLoading.value) return;
+    discovery.clearSuggestions();
     let word: string;
     try { word = searchQuery(keyword.value); }
     catch (e) { searchError.value = errorText(e, '搜索关键词无效'); searched.value = true; return; }
@@ -80,6 +86,7 @@ export function useGoodsSearch() {
         if (current(s) && typeof value === 'string') changeDraft(value);
       },
       search: () => { if (admitted()) void search(); },
+      resetInput: () => { if (admitted()) changeDraft(''); },
       refresh: () => { if (admitted() && hot === hotGeneration.value) void loadHot(); },
       clear: () => { if (admitted() && hg === historyGeneration.value) clearHistory(); },
     }];
@@ -117,7 +124,7 @@ export function useGoodsSearch() {
 
   function admit() {
     if (!alive || !visible.value) return;
-    loadHistory(); void loadHot();
+    loadHistory(); void loadHot(); discovery.admit();
     if (initialPending) {
       initialPending = false;
       if (typeof initial === 'string' && initial.trim()) { keyword.value = initial; void search(); }
@@ -139,7 +146,7 @@ export function useGoodsSearch() {
   // Returning to the page requires an explicit search. Avoid another server
   // search-history write just because the app regained visibility.
   onHide(() => { visible.value = false; retire(); });
-  onUnload(() => { visible.value = false; alive = false; retire(); unwatch(); });
+  onUnload(() => { visible.value = false; alive = false; retire(); discovery.dispose(); unwatch(); });
 
-  return { keyword, hotWords, history, results, hotLoading, hotError, searchLoading, searchError, historyError, searched, controls, hotEntries, historyEntries, resultEntries };
+  return { keyword, hotWords, history, results, hotLoading, hotError, searchLoading, searchError, historyError, searched, controls, hotEntries, historyEntries, resultEntries, discovery };
 }
