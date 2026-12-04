@@ -16,6 +16,7 @@ import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceB
 import {appWholeAdditionPredecessorProof,isAppWholeAdditionSuccessor,reverseAppWholeAdditionSource} from './helpers/appWholeAdditionPredecessor';
 import {appChangedSourcePredecessorProof,isAppChangedHistoricalSource,verifyAppChangedSourceImage,projectAppChangedSourceCurrent} from './helpers/appChangedSourcePredecessor';
 import {reverseAdminStoreCheckpointSource} from './helpers/adminStoreCheckpointSourceBinding';
+import {appPcPublicationPredecessorProof,isAppPcPublicationHistoricalSource,verifyAppPcPublicationImage,projectAppPcPublicationAcceptedSource} from './helpers/appPcPublicationPredecessor';
 
 const root=resolve(import.meta.dirname,'../..');
 const sha=(raw:string|Uint8Array)=>createHash('sha256').update(raw).digest('hex');
@@ -299,6 +300,55 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
    expect(reverseWechatAppAuthorPredecessorPublication(row.file,row.accepted_source)).toBe(row.validation_source);
    expect(readWechatAppAuthorPredecessor(resolve(root,row.file),'utf8')).toBe(row.validation_source);
    for(const changed of [row.accepted_source+'\n',row.validation_source,row.accepted_source.slice(1)])expect(()=>reverseWechatAppAuthorPredecessorPublication(row.file,changed)).toThrow();
+  }
+ });
+ it('pins the exact two checkpoint publication prefixes and common tail with nonvacuous rejection checks',()=>{
+  expect(appPcPublicationPredecessorProof.sources.map(row=>row.file)).toEqual(['MIGRATION_AUDIT.md','MIGRATION_CHECKLIST.md']);
+  expect([appPcPublicationPredecessorProof.commonTail.bytes,appPcPublicationPredecessorProof.commonTail.sha256]).toEqual([675,'15430f133acf01a81ba49a33a6782bad5cba279af28df83e594c5d9bd0ab8fd5']);
+  for(const row of appPcPublicationPredecessorProof.sources){
+   const file=row.file,member=proof.predecessor_publication.find(item=>item.file===file)!;
+   const checkpoint=read(file),actual=readNativeFileSync(resolve(root,file)),bytes=Buffer.from(checkpoint);
+   verifyAppPcPublicationImage(file,'native',actual);verifyAppPcPublicationImage(file,'checkpoint',checkpoint);
+   const tail=bytes.subarray(row.accepted.bytes);
+   expect([tail.byteLength,sha(tail)],file).toEqual([appPcPublicationPredecessorProof.commonTail.bytes,appPcPublicationPredecessorProof.commonTail.sha256]);
+   const accepted=projectAppPcPublicationAcceptedSource(file,checkpoint,proof);
+   verifyAppPcPublicationImage(file,'accepted',accepted);
+   expect(sha(accepted),file).toBe(member.accepted_sha256);
+   expect(Buffer.from(accepted).equals(bytes.subarray(0,row.accepted.bytes)),file).toBe(true);
+   // The real legacy publication reader still performs its own exact old
+   // accepted-to-validation inverse, no stored current document shortcut.
+   const validation=reverseWechatAppAuthorPredecessorPublication(file,accepted);
+   verifyAppPcPublicationImage(file,'validation',validation);
+   expect(sha(validation),file).toBe(member.validation_sha256);
+   expect(sha(readWechatAppAuthorPredecessor(resolve(root,file),'utf8')),file).toBe(member.validation_sha256);
+   expect(sha(readWechatAppAuthorPredecessor(resolve(root,file))),file).toBe(member.validation_sha256);
+   // The earlier exact October checkpoint gate rejects the non-UTF8 read
+   // before it can enter this publication stage.
+   expect(()=>readWechatAppAuthorPredecessor(resolve(root,file),'ascii')).toThrow('Merged source differs: '+file);
+   const first=checkpoint[0]==='a'?'b':'a';
+   for(const altered of [accepted,validation,'',checkpoint.slice(1),checkpoint+'\n',checkpoint+checkpoint,first+checkpoint.slice(1),checkpoint.replaceAll('\n','\r\n')]){
+    expect(sha(altered),file).not.toBe(sha(checkpoint));
+    expect(()=>projectAppPcPublicationAcceptedSource(file,altered,proof)).toThrow('App PC publication complete checkpoint document differs');
+   }
+   expect(isAppPcPublicationHistoricalSource(file+'.other')).toBe(false);
+   expect(()=>projectAppPcPublicationAcceptedSource(file+'.other',checkpoint,proof)).toThrow('App PC publication file not in exact scope');
+   for(const kind of ['base','checkpoint','scope','duplicate','tail-hash','tail-size','accepted','prior']as const){
+    const forged=structuredClone(appPcPublicationPredecessorProof),target=forged.sources.find(item=>item.file===file)!;
+    if(kind==='base')forged.baseCommit='0'.repeat(40);
+    if(kind==='checkpoint')target.checkpoint.sha256='0'.repeat(64);
+    if(kind==='scope')target.file+='.other';
+    if(kind==='duplicate')forged.sources.push(structuredClone(target));
+    if(kind==='tail-hash')forged.commonTail.sha256='0'.repeat(64);
+    if(kind==='tail-size')forged.commonTail.bytes++;
+    if(kind==='accepted')target.accepted.bytes++;
+    if(kind==='prior')target.validation.gitBlobSha1='0'.repeat(40);
+    expect(()=>projectAppPcPublicationAcceptedSource(file,checkpoint,proof,forged)).toThrow('App PC publication exact metadata inventory differs');
+   }
+   const mutateMember=(change:(target:typeof member)=>typeof member)=>({predecessor_publication:proof.predecessor_publication.map(item=>item.file===file?change(item):item)});
+   expect(()=>projectAppPcPublicationAcceptedSource(file,checkpoint,{predecessor_publication:[]})).toThrow('App PC publication original proof scope differs');
+   expect(()=>projectAppPcPublicationAcceptedSource(file,checkpoint,mutateMember(item=>({...item,accepted_sha256:'0'.repeat(64)})))).toThrow('App PC publication original proof member differs');
+   expect(()=>projectAppPcPublicationAcceptedSource(file,checkpoint,mutateMember(item=>({...item,accepted_source:item.accepted_source+' '})))).toThrow('App PC publication original complete proof image differs');
+   expect(()=>projectAppPcPublicationAcceptedSource(file,checkpoint,mutateMember(item=>({...item,validation_source:item.validation_source+' '})))).toThrow('App PC publication original complete proof image differs');
   }
  });
  it('keeps exact PC2214 physical members separate from the unchanged deeper Open449 table',()=>{

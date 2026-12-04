@@ -1,0 +1,60 @@
+{
+  "schema": "app-pc-publication-predecessors/v1",
+  "baseCommit": "b6a1502280f262e5442aea52a40ae9a409436dfd",
+  "baseTree": "2090cac0a2cb6de052a87961ca0380cb59a4204a",
+  "checkpointCommit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+  "originalAppProofSha256": "2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d",
+  "commonTail": {
+    "bytes": 675,
+    "sha256": "15430f133acf01a81ba49a33a6782bad5cba279af28df83e594c5d9bd0ab8fd5",
+    "gitBlobSha1": "9a0e665163e298b99c8ed7c498408554faef3a1a"
+  },
+  "sources": [
+    {
+      "file": "MIGRATION_AUDIT.md",
+      "native": {
+        "bytes": 2249310,
+        "sha256": "c991deb50c841937e0421e3620391082c2cdd9bc82dc8cf44b770ac7d088523b",
+        "gitBlobSha1": "69af97cbe1c8ea1298144a1a7b04bdbe8a45f330"
+      },
+      "checkpoint": {
+        "bytes": 2247949,
+        "sha256": "8592d9160f713ebf49438de919bcdc867b58da44ec323fd384c0696dc1248de9",
+        "gitBlobSha1": "cc8e201b6cc1b90b56f0ea60b50a1873710119c4"
+      },
+      "accepted": {
+        "bytes": 2247274,
+        "sha256": "0dbfff91038a311bad5845c2ff859458f043dda8b36299b22bc1454bcf2b6d64",
+        "gitBlobSha1": "c929e97345ca59d833be670cdb38c6335bd051f4"
+      },
+      "validation": {
+        "bytes": 2246551,
+        "sha256": "04ca1e4138934570b9ee5c5dbca0eb7bfbbe1d659d8f6d6a1fbc08eb95db2baf",
+        "gitBlobSha1": "ac10c32f2592bc4d589239b0e222a2a81d0bbf40"
+      }
+    },
+    {
+      "file": "MIGRATION_CHECKLIST.md",
+      "native": {
+        "bytes": 1242703,
+        "sha256": "3c7631224a0bda249c98f452ed84e7aa6c794f829d2847fda510cd4470065c74",
+        "gitBlobSha1": "f0855a66c61d7d9cc4313afe7ee28896a71b1ba1"
+      },
+      "checkpoint": {
+        "bytes": 1241342,
+        "sha256": "6eea117138bf4b3b3e5bc44aa3a6d67a0d8c777d50c77595f0aa76bdd89bc931",
+        "gitBlobSha1": "2f6d7773754712864d509fb979198f82b33981de"
+      },
+      "accepted": {
+        "bytes": 1240667,
+        "sha256": "1e1793a6f873b699aada95a27a92d99633119eee9852799302b5b7c1b916a101",
+        "gitBlobSha1": "4cefd3adf4e55e0ea2ec061cb89d8b7d56b4a627"
+      },
+      "validation": {
+        "bytes": 1239944,
+        "sha256": "997940a2fa364187c9a7967a35cbccd413032692b948f2e3a44f998c2a93aa88",
+        "gitBlobSha1": "49a104926edf97297761312f844aca8b144ae487"
+      }
+    }
+  ]
+}
