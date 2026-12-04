@@ -180,7 +180,7 @@ describe('reviewed current route tail retains dated proofs and proves real curre
       if (isReviewedRouteTailReportSource(source.file)) {
         const physical = readNativeFileSync(resolve(root, source.file));
         const dated = projectReviewedRouteTailReportSource(source.file, physical);
-        contents = dated.toString('utf8'); restored.add(source.file);
+        contents = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(dated); restored.add(source.file);
         for (const changed of [dated, Buffer.concat([physical, Buffer.from('\n')]), physical.subarray(1)])
           expect(() => projectReviewedRouteTailReportSource(source.file, changed)).toThrow();
       } else contents = read(source.file);

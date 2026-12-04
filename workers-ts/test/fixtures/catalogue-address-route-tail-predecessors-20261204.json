@@ -685,9 +685,9 @@
     {
       "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
       "current": {
-        "bytes": 26620,
-        "sha256": "aa5ef49b6f7df42b985b8287698cba8a9816f724fcc9c9b64de2a8f920003de5",
-        "gitBlobSha1": "4be4e76f853aa3e8dd3991446c0f056d94b33d36"
+        "bytes": 26670,
+        "sha256": "6471b7d0af09a793a38d6531345bb058d0112e040ae18e1875cf7ec59dd82ede",
+        "gitBlobSha1": "2fd0f510bdc61680299529e438a22d5cd0bac7c8"
       },
       "predecessor": {
         "bytes": 18042,
@@ -752,26 +752,26 @@
         },
         {
           "start": 15874,
-          "removeBytes": 1037,
+          "removeBytes": 1087,
           "restoreUtf8": "    for (const source of [{ file: actual.backend.file, sha256: actual.backend.sha256 }, ...actual.backend.rootRouteSources, ...actual.frontendSources])\n      expect(sha(peelMessageCenterSourceIfPresent(source.file,read(source.file)).replace(/\\r\\n?/gu, '\\n')), source.file).toBe(source.sha256);\n"
         },
         {
-          "start": 17627,
+          "start": 17677,
           "removeBytes": 14,
           "restoreUtf8": "  });\n"
         },
         {
-          "start": 19663,
+          "start": 19713,
           "removeBytes": 548,
           "restoreUtf8": "    expect(currentReport().frontendSources.some(row => row.file === 'view/admin-ts/src/api/extractDirectory.ts')).toBe(false);\n    for (const file of ['workers-ts/src/routes/adminapi.ts', 'workers-ts/src/routes/v1/index.ts']) {\n      const text = read(file), ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), routes: string[][] = [];\n"
         },
         {
-          "start": 24294,
+          "start": 24344,
           "removeBytes": 1135,
           "restoreUtf8": "    const routes = new Set(clientRoutes), rules = structuredClone(clientRules) as Record<string, { target: string; coverage: string }>;\n    if (kind === 'extra') { routes.add('/pages/unknown/index'); rules['/pages/unknown/index'] = { target: '/pages/user/agentExplanation', coverage: 'candidate_covered' }; }\n    if (kind === 'missing') { routes.delete('/pages/user/promoterPeople'); delete rules['/pages/users/promoter-list/index']; }\n    if (kind === 'neighbor') rules['/pages/annex/vip_paid/index']!.target = '/pages/user/agentExplanation';\n    if (kind === 'target') rules['/pages/users/user_cash/index']!.target = '/pages/user/finance';\n    if (kind === 'coverage') rules['/pages/users/user_distribution_info/index']!.coverage = 'partial_replacement';\n"
         },
         {
-          "start": 25760,
+          "start": 25810,
           "removeBytes": 703,
           "restoreUtf8": "    const actual = currentReport();\n    if (kind === 'count') actual.counts.registered++;\n    if (kind === 'route') actual.backend.registeredRoutes[0]!.handler = 'unreviewed';\n    if (kind === 'source') actual.backend.rootRouteSources[0]!.sha256 = '0'.repeat(64);\n    if (kind === 'line') actual.backend.registeredRoutes[0]!.line++;\n    if (kind === 'methodology') actual.methodology.scope = 'unreviewed';\n    if (kind === 'extra') Object.assign(actual, { unreviewed: true });\n"
         }
