@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectWalletHistoricalInput } = require('./walletHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/member-spending-app-additions-predecessors-20261204.json'));
 if (sha(raw) !== '90f90f9dc381105872bdf51d888bdf652f5aac02524756b0433b16204c8a94e6') throw Error('Member spending immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectMemberSpendingHistoricalInput(file, source) {
+  source = projectWalletHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Member spending complete current source differs');

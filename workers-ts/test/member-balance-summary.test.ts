@@ -10,6 +10,7 @@ import type { AppVariables, Env } from '../src/env';
 import type { Container } from '../src/lib/di';
 import { errorHandler } from '../src/middleware/error';
 import { memberBalanceReader, memberBalanceState, type MemberMoneyRow, type MemberMoneyPage } from '../../view/common/memberBalance';
+import {projectWalletHistoricalInput} from './helpers/walletHistoricalInput';
 
 const totals = { now_money: '17.04', recharge: 1.25, orderStatusSum: 6.01 };
 const row: MemberMoneyRow = { id: 9, title: '商品', pm: 0, mark: '', number: '5.10', add_time: '2026/12/01 12:30' };
@@ -58,7 +59,9 @@ describe('authenticated member balance summary', () => {
     const pc = source('../../view/pc-ts/src/pages/user/BalanceList.vue');
     expect(pc).toContain('summary: apiBalance');
     expect(pc).toContain("'/pc/get_balance_record/' + direction");
-    const mobile = source('../../view/uniapp-ts/src/pages/user/balanceLogs.vue');
+    // D282 separates the actual H5 wallet overview and ledger into dedicated
+    // narrow owner-only reads. Keep the old H5/PC proof as an exact dated image.
+    const mobile = projectWalletHistoricalInput('view/uniapp-ts/src/pages/user/balanceLogs.vue', source('../../view/uniapp-ts/src/pages/user/balanceLogs.vue'));
     expect(mobile).toContain("http.get<MemberBalance>('/user/balance')");
     expect(mobile).toContain("'/v2/user/money_list/' + direction");
     for (const template of [pc, mobile]) {

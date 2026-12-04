@@ -60,7 +60,7 @@ export class UserCenterPublicReadService{
         }
         let target;try{target=fabLink(kefuTarget||item.url);}catch{issues.push(`user_center_${module}_historical_target_partial`);return[];}
         const path=target.target.split('?',1)[0],original=item.url.split('?',1)[0];
-        if((path==='/pages/user/balanceLogs'||path==='/pages/user/recharge')&&!capabilities.balance)return[];
+        if((path==='/pages/user/wallet'||path==='/pages/user/balanceLogs'||path==='/pages/user/recharge')&&!capabilities.balance)return[];
         if((path==='/pages/user/finance'||path==='/pages/user/spread'||path==='/pages/user/inviteFriend')&&!capabilities.promotion)return[];
         if((original==='/pages/users/user_vip/index'||['/pages/user/level','/pages/user/growthRecords','/pages/user/levelActivation'].includes(path))&&!capabilities.member)return[];
         if(['/pages/user/vipOpen','/pages/user/vipRights','/pages/annex/vip_active/index','/pages/user/memberCoupons','/pages/user/memberClause'].includes(path)&&!capabilities.paid_member)return[];

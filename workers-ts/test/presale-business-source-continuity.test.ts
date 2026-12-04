@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { projectCatalogueAddressHistoricalInput, projectIntegralCouponWorkHistoricalInput, projectPresaleBusinessHistoricalInput } from './helpers/providerHistoricalInputs';
 import { projectKefuProofReaderPredecessor } from './helpers/kefuProofReaderSourceBinding';
 import { projectSearchDiscoveryHistoricalInput } from './helpers/searchDiscoveryHistoricalInput';
+import { projectWalletHistoricalInput } from './helpers/walletHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),
@@ -28,7 +29,7 @@ describe('December 3 presale finance integral and work source continuity (histor
     expect(projectPresaleBusinessHistoricalInput('unrelated.ts','unaltered')).toBe('unaltered');
   });
   it.each(proof.sources)('restores exact $file and rejects old/current drift',row=>{
-    const current=projectIntegralCouponWorkHistoricalInput(row.file,projectCatalogueAddressHistoricalInput(row.file,physical(row.file)));expect(image(current)).toEqual(row.current);
+    const current=projectIntegralCouponWorkHistoricalInput(row.file,projectCatalogueAddressHistoricalInput(row.file,projectWalletHistoricalInput(row.file,physical(row.file))));expect(image(current)).toEqual(row.current);
     const former=projectPresaleBusinessHistoricalInput(row.file,current);expect(image(former)).toEqual(row.predecessor);
     expect(former).not.toBe(current);
     for(const invalid of [former,current+'\n',current.slice(1)])expect(()=>projectPresaleBusinessHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
