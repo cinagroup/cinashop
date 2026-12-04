@@ -47,7 +47,7 @@ export function parseDistributionSnapshot(value: unknown, owner: number): Distri
 export function distributionTaskUnit(type: number): string { return type === 1 ? "人" : type === 2 || type === 4 ? "元" : type === 3 || type === 5 ? "单" : "未知单位"; }
 export function distributionTaskName(type: number): string { return ({ 1: "邀请好友成为下级", 2: "自身消费金额", 3: "自身消费单数", 4: "下级消费金额", 5: "下级消费单数" } as Record<number, string>)[type] || `历史未知类型 ${type}`; }
 export function distributionTaskAction(type: number): { label: string; url: string } | null {
-  return type === 1 || type === 4 || type === 5 ? { label: "去邀请好友", url: "/pages/user/spread" } : type === 2 || type === 3 ? { label: "去浏览商品", url: "/pages/goods/list" } : null;
+  return type === 1 ? { label: "去邀请好友", url: "/pages/user/inviteFriend" } : type === 4 || type === 5 ? { label: "去邀请好友", url: "/pages/user/spread" } : type === 2 || type === 3 ? { label: "去浏览商品", url: "/pages/goods/list" } : null;
 }
 export function parseDistributionTasks(value: unknown, levelId: number): DistributionTasks {
   if (Array.isArray(value) && !value.length) return { enabled: false, list: [], speedAll: 0 };

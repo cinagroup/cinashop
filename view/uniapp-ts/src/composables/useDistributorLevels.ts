@@ -62,7 +62,7 @@ export function useDistributorLevels(){
  function selectLevel(event:{detail:{value:string|number}}){if(!current()||loading.value||taskLoading.value||!snapshot.value)return;
   const index=Number(event.detail.value),level=Number.isInteger(index)?snapshot.value.level_list[index]:undefined;
   if(!level||level.id===selectedId.value)return;selectedId.value=level.id;tasks.value=null;taskError.value='';void refreshTasks();}
- function act(task:DistributionTask){if(!current()||loading.value||taskLoading.value||error.value||taskError.value||!tasks.value?.list.some(item=>item.id===task.id&&!item.finish))return;
+ function act(task:DistributionTask){if(!current()||loading.value||taskLoading.value||error.value||taskError.value||!tasks.value?.list.some(item=>item===task&&!item.finish))return;
   const action=distributionTaskAction(task.type);if(action)uni.navigateTo({url:action.url});}
  function changed(){if(!visible||disposed)return;if(sync()&&current()&&!snapshot.value&&!loading.value&&!error.value)void load();}
  watch(()=>[auth.uid,auth.token,auth.sessionVersion],()=>{clear();void Promise.resolve().then(()=>{if(current())void load();});},{flush:'sync'});

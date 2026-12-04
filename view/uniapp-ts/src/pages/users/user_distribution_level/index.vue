@@ -31,7 +31,7 @@
             <view v-if="tasks?.enabled && tasks.list.length" class="section-bd">
               <view v-for="task in tasks.list" :key="task.id" class="task-row distribution-task" :data-task-id="task.id" :data-distribution-task-id="task.id">
                 <view class="item-content"><view class="task-title">{{ task.name }}</view><view class="progress-wrap"><view class="progress"><view class="progress-back" /><view class="progress-inner" :style="{width:`${task.speed}%`}" /></view><view class="info-box"><text class="task-info">{{ task.finish ? '' : task.task_type_title }}</text><text class="task-numbers"><text>{{ task.new_number }}</text>/{{ task.number }}</text></view></view></view>
-                <view v-if="task.finish" class="task-button complete">已完成</view><button v-else-if="distributionTaskAction(task.type)" class="task-button" :disabled="loading || taskLoading || !!error || !!taskError" @tap="act(task)">{{ distributionTaskAction(task.type)?.url === '/pages/user/spread' ? '去邀请' : '去逛逛' }}</button><view v-else class="task-info">进行中</view>
+                <view v-if="task.finish" class="task-button complete">已完成</view><button v-else-if="distributionTaskAction(task.type)" class="task-button" :disabled="loading || taskLoading || !!error || !!taskError" @tap="act(task)">{{ task.type === 1 || task.type === 4 || task.type === 5 ? '去邀请' : '去逛逛' }}</button><view v-else class="task-info">进行中</view>
               </view>
             </view>
           </view>

@@ -545,6 +545,10 @@
       }
     },
     {
+      "path": "pages/user/inviteFriend",
+      "style": { "navigationBarTitleText": "邀请好友" }
+    },
+    {
       "path": "pages/user/spread",
       "style": {
         "navigationBarTitleText": "分销推广"
