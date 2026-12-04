@@ -13,6 +13,7 @@ import * as UserActivityController from "@/controllers/api/v1/UserActivityContro
 import * as UserFinanceController from "@/controllers/api/v1/UserFinanceController";
 import * as UserMessageController from "@/controllers/api/v1/UserMessageController";
 import * as V2UserCompatibilityController from "@/controllers/api/v1/V2UserCompatibilityController";
+import * as InviteDashboardController from "@/controllers/api/v1/InviteDashboardController";
 import * as V2PromotionCompatibilityController from "@/controllers/api/v1/V2PromotionCompatibilityController";
 import * as V2WechatAuthController from "@/controllers/api/v1/V2WechatAuthController";
 import type { AppVariables, Env } from "@/env";
@@ -81,6 +82,7 @@ v2Routes.get("/user/money_list/:type", authMiddleware({ force: true }), V2UserCo
 v2Routes.post("/user/money_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.distributionLedger);
 v2Routes.get("/agent/agent_user_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.agentUserList);
 v2Routes.get("/agent/agent_info", authMiddleware({ force: true }), V2UserCompatibilityController.agentInfo);
+v2Routes.get("/agent/invite_dashboard", InviteDashboardController.privateInviteDashboardResponse, authMiddleware({ force: true, readOnly: true }), InviteDashboardController.read);
 
 // PHP v2 invoice endpoints. The mutating GET delete is retained only for client compatibility.
 v2Routes.get("/invoice", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('titles', UserFinanceController.invoiceListV2));
