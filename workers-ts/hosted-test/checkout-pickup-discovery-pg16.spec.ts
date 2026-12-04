@@ -120,6 +120,7 @@ it('discovers proximity only within the authoritative eligible pickup catalogue 
     for (const query of [
       'latitude=0','longitude=0','latitude=&longitude=0','latitude=0&longitude=',
       'latitude=91&longitude=0','latitude=0&longitude=-180.1','latitude=NaN&longitude=0','latitude=0&longitude=1e-5',
+      'latitude=90.000000000000000001&longitude=0','latitude=0&longitude=-180.000000000000000001',
       'latitude=0&latitude=1&longitude=0','latitude=0&longitude=0&longitude=0',
       'latitude%5B%5D=0&longitude%5B%5D=0','LATITUDE=0&LONGITUDE=0','latitude=%200&longitude=0','latitude=0%0A&longitude=0',
     ]) {

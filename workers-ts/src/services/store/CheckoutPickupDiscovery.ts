@@ -17,8 +17,13 @@ export function hasCheckoutPickupCoordinateQuery(query: URLSearchParams): boolea
 
 function decimalCoordinate(value: string, maximum: number): number | null {
   if (value.length > MAX_COORDINATE_LENGTH || value !== value.trim() || !DECIMAL.test(value)) return null;
+  // Check the decimal's true range before Number rounding: an arbitrarily
+  // small nonzero tail beyond ±90 or ±180 is not a valid coordinate.
+  const [whole, fraction = ""] = value.replace(/^[+-]/u, "").split(".");
+  const degrees = Number(whole);
+  if (degrees > maximum || (degrees === maximum && /[1-9]/u.test(fraction))) return null;
   const coordinate = Number(value);
-  return Number.isFinite(coordinate) && Math.abs(coordinate) <= maximum ? coordinate : null;
+  return Number.isFinite(coordinate) ? coordinate : null;
 }
 
 /** Strict singular pair for checkout discovery, without changing PHP's looser

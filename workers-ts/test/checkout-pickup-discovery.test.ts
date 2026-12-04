@@ -19,6 +19,8 @@ describe('checkout-only pickup proximity', () => {
       'latitude=0','longitude=0','latitude=&longitude=0','latitude=0&longitude=',
       'latitude=90.1&longitude=0','latitude=-90.1&longitude=0','latitude=0&longitude=180.1',
       'latitude=0&longitude=-180.1','latitude=NaN&longitude=1','latitude=0&longitude=Infinity',
+      'latitude=90.0000000000000000001&longitude=0','latitude=-90.0000000000000000001&longitude=0',
+      'latitude=0&longitude=180.0000000000000000001','latitude=0&longitude=-180.000000000000000001',
       'latitude=0x0&longitude=0','latitude=1e-5&longitude=0','latitude=0&longitude=1junk',
       'latitude=0&latitude=0&longitude=0','latitude=0&longitude=0&longitude=0',
       'latitude%5B%5D=0&longitude%5B%5D=0','latitude=0&longitude=0&latitude%5B1%5D=2',
