@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import type { AppVariables, Env } from '../src/env';
 import { errorHandler } from '../src/middleware/error';
-import { systemConfig, systemStore } from '../src/models/schema';
+import { systemConfig } from '../src/models/schema';
 import { v1Routes } from '../src/routes/v1';
 import { openHostedQrDatabase } from './qr-pg16-database';
 
@@ -36,17 +36,19 @@ it('discovers proximity only within the authoritative eligible pickup catalogue 
   app.use('*', async (c,next) => {c.set('container',container); await next();});
   app.onError(errorHandler); app.route('/api',v1Routes);
 
-  async function store(name:string, latitude:string, longitude:string, extra: Partial<typeof systemStore.$inferInsert> = {}) {
-    const [row] = await container.db.insert(systemStore).values({
-      name:'pickup-'+key.slice(0,8)+'-'+name, introduction:'synthetic shop information',
-      phone:'13800000000', address:'synthetic area', detailedAddress:'synthetic detail',
-      latitude,longitude,validTime:'09:00-17:00',dayTime:'Mon-Sun',
-      isStore:1,isShow:1,isDel:0,erpShopId:9533,bankCode:'synthetic-private-bank',
-      bankAddress:'synthetic-private-address',alipayAccount:'synthetic-private-account',
-      wechat:'private',wechatQrcodeUrl:'private-image',alipayQrcodeUrl:'private-image',
-      ...extra,
-    }).returning({id:systemStore.id});
-    stores.push(row.id); return row.id;
+  async function store(name:string, latitude:string, longitude:string, extra: {isStore?:number;isShow?:number;isDel?:number} = {}) {
+    // QR PG16 intentionally installs the pickup identity migration (0063),
+    // not the unrelated later city-delivery migration (0173). Bind only its
+    // actual fixture columns; a model-wide INSERT emits later optional columns.
+    const [row] = await db`INSERT INTO public.system_store
+      (erp_shop_id,name,introduction,phone,address,detailed_address,latitude,longitude,valid_time,day_time,
+       is_store,is_show,is_del,bank_code,bank_address,alipay_account,wechat,wechat_qrcode_url,alipay_qrcode_url)
+      VALUES (${9533},${'pickup-'+key.slice(0,8)+'-'+name},${'synthetic shop information'},
+        ${'13800000000'},${'synthetic area'},${'synthetic detail'},${latitude},${longitude},${'09:00-17:00'},${'Mon-Sun'},
+        ${extra.isStore ?? 1},${extra.isShow ?? 1},${extra.isDel ?? 0},${'synthetic-private-bank'},
+        ${'synthetic-private-address'},${'synthetic-private-account'},${'private'},${'private-image'},${'private-image'}) RETURNING id`;
+    const id = row.id as number;
+    stores.push(id); return id;
   }
   async function enable(name:string) {
     const [row] = await container.db.insert(systemConfig).values({
@@ -88,8 +90,8 @@ it('discovers proximity only within the authoritative eligible pickup catalogue 
     const deleted = await store('deleted','0','0',{isDel:1});
     const eligible = [far,malformed,tie1,tie2,inside,zero,beyond,empty,invalidLat,invalidLng];
     const inventory = async () => ({
-      stores:await db`SELECT * FROM public.system_store WHERE id=ANY(${db.array(stores)}::int[]) ORDER BY id`,
-      config:await db`SELECT * FROM public.system_config WHERE id=ANY(${db.array(configs)}::int[]) ORDER BY id`,
+      stores:await db`SELECT row_to_json(s) AS row FROM public.system_store AS s WHERE id=ANY(${db.array(stores)}::int[]) ORDER BY id`,
+      config:await db`SELECT row_to_json(c) AS row FROM public.system_config AS c WHERE id=ANY(${db.array(configs)}::int[]) ORDER BY id`,
     });
     const before = await inventory();
 
