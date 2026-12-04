@@ -41,3 +41,6 @@ test('actual root keeps a same-owner accepted renderer instance during refresh b
 
 // The actual registered home invitation is part of the existing mandatory DIY page gate.
 require('./home-coupon-discovery-runtime.test.cjs');
+// The real multi-card opening ad consumes the same mandatory home lifecycle.
+require('./opening-ad-contract.test.cjs');
+require('./opening-ad-runtime.test.cjs');

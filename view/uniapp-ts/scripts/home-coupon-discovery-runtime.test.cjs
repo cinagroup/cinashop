@@ -10,9 +10,18 @@ const payload = (id = 7, change = {}) => ({ id, coupon_title:'测试优惠券 '+
 const discount = (id=8) => payload(id,{coupon_type:2,coupon_price:85.25,use_min_price:0,coupon_time:0,start_time:'2030-08-25',end_time:'2030-08-27'});
 const daily = (...list) => ({data:{list,image:'ignored-unsafe-image'}});
 const newcomer = (show,...list) => ({data:{list,image:'',show}});
-const ad = {status:1,time:20,interval_time:24,type:'pic',value:[{status:1,img:'/static/logo.png',link:'/pages/user/couponCenter'}],video_link:''};
+const ad = {status:1,time:20,interval_time:24,type:'pic',value:[{id:0,gid:0,sort:0,status:1,img:'/static/logo.png',link:'/pages/user/couponCenter',comment:'',add_time:''}],video_link:''};
+const disabledAd = {status:0,time:3,interval_time:24,type:'pic',value:[],video_link:''};
+// Multiple independent page lifecycles own document/window listeners. Model
+// native event registration without replacing another listener of the same type.
+function eventHost(fields) {
+  const handlers=new Map();
+  const target={...fields,addEventListener(name,fn){let set=handlers.get(name);if(!set)handlers.set(name,set=new Set());set.add(fn);},
+    removeEventListener(name,fn){const set=handlers.get(name);if(set){set.delete(fn);if(!set.size)handlers.delete(name);}}};
+  return {target,handlers,dispatch(name){for(const fn of [...(handlers.get(name)??[])])fn({type:name});}};
+}
 const page = {title:'测试首页',is_show:1,value:[]};
-const defaultReply = c => c.url===DAILY?daily(payload(),discount()):c.url===NEW?newcomer(1,payload(9)):c.url===AD?{data:{status:0}}:
+const defaultReply = c => c.url===DAILY?daily(payload(),discount()):c.url===NEW?newcomer(1,payload(9)):c.url===AD?{data:disabledAd}:
   c.url.includes('/diy/diy_version/')?{data:{version:'home-1'}}:c.url.includes('/diy/get_diy/')?{data:page}:c.url.endsWith('/products')?{data:{list:[],count:0}}:{data:[]};
 function mount(override=()=>undefined,options={}) {
   const wire=[];
@@ -96,12 +105,12 @@ test('hide/unload reject old daily/newcomer success and never adopt old popup co
   }
 });
 test('H5 hash replacement clears old popup and discards old newcomer result without blocking normal route browsing',async()=>{
-  const desc=Object.getOwnPropertyDescriptor(globalThis,'window'),handlers=new Map();
-  Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{hash:'#/pages/index/index'},addEventListener:(n,f)=>handlers.set(n,f),removeEventListener:n=>handlers.delete(n)}});
+  const desc=Object.getOwnPropertyDescriptor(globalThis,'window'),events=eventHost({location:{hash:'#/pages/index/index'}}),handlers=events.handlers;
+  Object.defineProperty(globalThis,'window',{configurable:true,value:events.target});
   const wait=deferred();let discoveries=0;const r=mount(c=>c.url===NEW&&++discoveries===1?wait.promise:undefined);
   try{await r.start();assert.equal(r.popup().kind,'daily');r.checkout.homeCouponDiscovery.close();await tick();
-    window.location.hash='#/pages/user/index';handlers.get('hashchange')();assert.equal(r.popup(),null);wait.resolve(newcomer(1,payload(51)));await tick();assert.equal(r.storage.has(key('newcomer')),false);
-    window.location.hash='#/pages/index/index';handlers.get('hashchange')();await tick();assert.equal(r.popup().kind,'newcomer');assert.deepEqual(r.ids(),[9]);noIssue(r);
+    window.location.hash='#/pages/user/index';events.dispatch('hashchange');assert.equal(r.popup(),null);wait.resolve(newcomer(1,payload(51)));await tick();assert.equal(r.storage.has(key('newcomer')),false);
+    window.location.hash='#/pages/index/index';events.dispatch('hashchange');await tick();assert.equal(r.popup().kind,'newcomer');assert.deepEqual(r.ids(),[9]);noIssue(r);
   }finally{wait.resolve(newcomer(0));r.stop();assert.equal(handlers.size,0);if(desc)Object.defineProperty(globalThis,'window',desc);else delete globalThis.window;}
 });
 test('Shanghai midnight replaces a pending previous-day response with a fresh daily read',async()=>{
@@ -157,14 +166,14 @@ test('old signed success arriving first cannot present while the replacement acc
   }finally{a.resolve(daily());b.resolve(daily());r.stop();}
 });
 test('hidden document and stale opening-ad generation cannot consume a future homepage popup',async()=>{
-  const doc=Object.getOwnPropertyDescriptor(globalThis,'document'),handlers=new Map();
-  Object.defineProperty(globalThis,'document',{configurable:true,value:{visibilityState:'visible',addEventListener:(n,f)=>handlers.set(n,f),removeEventListener:n=>handlers.delete(n)}});
+  const doc=Object.getOwnPropertyDescriptor(globalThis,'document'),events=eventHost({visibilityState:'visible',documentElement:{style:{setProperty(){},removeProperty(){}}}}),handlers=events.handlers;
+  Object.defineProperty(globalThis,'document',{configurable:true,value:events.target});
   const wait=deferred();let once=true;const r=mount(c=>c.url===DAILY&&once?(once=false,wait.promise):undefined);
-  try{await r.start();document.visibilityState='hidden';handlers.get('visibilitychange')();wait.resolve(daily(payload(91)));await tick();
-    assert.equal(r.popup(),null);assert.equal(r.storage.has(key('daily')),false);document.visibilityState='visible';handlers.get('visibilitychange')();await tick();assert.deepEqual(r.ids(),[7,8]);noIssue(r);
+  try{await r.start();document.visibilityState='hidden';events.dispatch('visibilitychange');wait.resolve(daily(payload(91)));await tick();
+    assert.equal(r.popup(),null);assert.equal(r.storage.has(key('daily')),false);document.visibilityState='visible';events.dispatch('visibilitychange');await tick();assert.deepEqual(r.ids(),[7,8]);noIssue(r);
   }finally{wait.resolve(daily());r.stop();assert.equal(handlers.size,0);if(doc)Object.defineProperty(globalThis,'document',doc);else delete globalThis.document;}
   const old=deferred(),fresh=deferred();let ads=0;const x=mount(c=>c.url===AD?(++ads===1?old.promise:fresh.promise):undefined);
   try{await x.start();x.hooks.onHide();x.hooks.onShow();await tick();old.resolve({data:ad});await tick();assert.equal(x.checkout.showOpenAdv.value,false);
-    assert.equal(x.discovery().length,0);fresh.resolve({data:{status:0}});await tick();assert.equal(x.popup().kind,'daily');noIssue(x);
-  }finally{old.resolve({data:ad});fresh.resolve({data:{status:0}});x.stop();}
+    assert.equal(x.discovery().length,0);fresh.resolve({data:disabledAd});await tick();assert.equal(x.popup().kind,'daily');noIssue(x);
+  }finally{old.resolve({data:ad});fresh.resolve({data:disabledAd});x.stop();}
 });

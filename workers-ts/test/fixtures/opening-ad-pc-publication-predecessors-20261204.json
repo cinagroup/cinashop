@@ -1,0 +1,281 @@
+{
+  "schema": "opening-ad-pc-publication-predecessors/v1",
+  "predecessorCommit": "b6a1502280f262e5442aea52a40ae9a409436dfd",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/diy-page-state-runtime.test.cjs",
+      "current": {
+        "bytes": 17047,
+        "sha256": "75372125410e9b447dcc37e0045cd032b736fcaeabb46f66e7314be72b9c1a72",
+        "gitBlobSha1": "c69571098043eed57501c8cd59dee5501261f822"
+      },
+      "predecessor": {
+        "bytes": 16884,
+        "sha256": "13d8c388d1c40366e6a91d414a5c3f58c4b5360611dcb420b3067d6b1a02ae6d",
+        "gitBlobSha1": "3d9ae83d4c6dbb565ed5a4dddea4f6610a58272b"
+      },
+      "inverseEdits": [
+        {
+          "start": 16884,
+          "removeBytes": 163,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/home-coupon-discovery-runtime.test.cjs",
+      "current": {
+        "bytes": 18266,
+        "sha256": "72fe84e83871af95990adc4766a8c1e3da1606300a9509c5c77c8b450d90cf1e",
+        "gitBlobSha1": "dfdd67792bbe1afd374e982ef8e9e726f36015b5"
+      },
+      "predecessor": {
+        "bytes": 17578,
+        "sha256": "88d5c3c2bcd29f6a7ecc8adc83357a5fde11cc5379645af150d5019e805930e1",
+        "gitBlobSha1": "4be8e8d8deda615cdb97e088611eb5ec5aa9de92"
+      },
+      "inverseEdits": [
+        {
+          "start": 994,
+          "removeBytes": 862,
+          "restoreUtf8": "const ad = {status:1,time:20,interval_time:24,type:'pic',value:[{status:1,img:'/static/logo.png',link:'/pages/user/couponCenter'}],video_link:''};\n"
+        },
+        {
+          "start": 1912,
+          "removeBytes": 133,
+          "restoreUtf8": "const defaultReply = c => c.url===DAILY?daily(payload(),discount()):c.url===NEW?newcomer(1,payload(9)):c.url===AD?{data:{status:0}}:\n"
+        },
+        {
+          "start": 10262,
+          "removeBytes": 236,
+          "restoreUtf8": "  const desc=Object.getOwnPropertyDescriptor(globalThis,'window'),handlers=new Map();\n  Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{hash:'#/pages/index/index'},addEventListener:(n,f)=>handlers.set(n,f),removeEventListener:n=>handlers.delete(n)}});\n"
+        },
+        {
+          "start": 10725,
+          "removeBytes": 380,
+          "restoreUtf8": "    window.location.hash='#/pages/user/index';handlers.get('hashchange')();assert.equal(r.popup(),null);wait.resolve(newcomer(1,payload(51)));await tick();assert.equal(r.storage.has(key('newcomer')),false);\n    window.location.hash='#/pages/index/index';handlers.get('hashchange')();await tick();assert.equal(r.popup().kind,'newcomer');assert.deepEqual(r.ids(),[9]);noIssue(r);\n"
+        },
+        {
+          "start": 16854,
+          "removeBytes": 288,
+          "restoreUtf8": "  const doc=Object.getOwnPropertyDescriptor(globalThis,'document'),handlers=new Map();\n  Object.defineProperty(globalThis,'document',{configurable:true,value:{visibilityState:'visible',addEventListener:(n,f)=>handlers.set(n,f),removeEventListener:n=>handlers.delete(n)}});\n"
+        },
+        {
+          "start": 17255,
+          "removeBytes": 348,
+          "restoreUtf8": "  try{await r.start();document.visibilityState='hidden';handlers.get('visibilitychange')();wait.resolve(daily(payload(91)));await tick();\n    assert.equal(r.popup(),null);assert.equal(r.storage.has(key('daily')),false);document.visibilityState='visible';handlers.get('visibilitychange')();await tick();assert.deepEqual(r.ids(),[7,8]);noIssue(r);\n"
+        },
+        {
+          "start": 18048,
+          "removeBytes": 214,
+          "restoreUtf8": "    assert.equal(x.discovery().length,0);fresh.resolve({data:{status:0}});await tick();assert.equal(x.popup().kind,'daily');noIssue(x);\n  }finally{old.resolve({data:ad});fresh.resolve({data:{status:0}});x.stop();}\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/index/index.vue",
+      "current": {
+        "bytes": 15190,
+        "sha256": "c28fdef0df737e375b8aed7859960c04e4d2f3139c28fb8f7de8c2e17db5a607",
+        "gitBlobSha1": "03814748d0c04d17cafa4dc4af376c30e24456cd"
+      },
+      "predecessor": {
+        "bytes": 17362,
+        "sha256": "15978a01d6d96ef587b2ce4e7fc8a5a68a1bc7250d897fdd1d706a544dd57a20",
+        "gitBlobSha1": "94f42b50b84b1cfa7942bbfb5a38aee36d0e2a63"
+      },
+      "inverseEdits": [
+        {
+          "start": 47,
+          "removeBytes": 156,
+          "restoreUtf8": "    <view v-if=\"showOpenAdv\" class=\"open-adv-mask\" @tap=\"closeOpenAdv\">\n      <view class=\"open-adv-card\" @tap.stop>\n        <video\n          v-if=\"openAdv.type === 'video'\"\n          class=\"open-adv-media\"\n          :src=\"openAdv.video_link\"\n          autoplay\n          muted\n          object-fit=\"cover\"\n          @ended=\"closeOpenAdv\"\n        />\n        <image\n          v-else\n          class=\"open-adv-media\"\n          :src=\"openAdvImage\"\n          mode=\"aspectFill\"\n          @tap=\"followOpenAdv\"\n        />\n        <view class=\"open-adv-close\" @tap=\"closeOpenAdv\">跳过</view>\n      </view>\n    </view>\n"
+        },
+        {
+          "start": 5243,
+          "removeBytes": 55,
+          "restoreUtf8": "import { computed, onBeforeUnmount, ref, onMounted, watch } from \"vue\";\n"
+        },
+        {
+          "start": 5567,
+          "removeBytes": 127,
+          "restoreUtf8": "import { apiOpenAdv, type OpenAdvConfig } from \"@/api/legacyContent\";\n"
+        },
+        {
+          "start": 6579,
+          "removeBytes": 398,
+          "restoreUtf8": "onShow(() => { if (!diyCommunityDisposed) { homeInteracted.value = false; diyCommunityVisible.value = true; void load(); void loadOpenAdv(); } });\nonHide(() => { diyCommunityVisible.value = false; goodsGeneration++; loading.value = false; invalidateOpenAdv(); });\nonUnload(() => { diyCommunityDisposed = true; diyCommunityVisible.value = false; goodsGeneration++; invalidateOpenAdv(); homeCouponDiscovery.dispose(); diyHost.dispose(); });\n"
+        },
+        {
+          "start": 7791,
+          "removeBytes": 709,
+          "restoreUtf8": "const showOpenAdv = ref(false), openAdvSettled = ref(false), homeInteracted = ref(false);\nlet openAdvRequested = false, openAdvGeneration = 0;\n"
+        },
+        {
+          "start": 9197,
+          "removeBytes": 0,
+          "restoreUtf8": "const openAdv = ref<OpenAdvConfig>({\n  status: 0,\n  time: 3,\n  interval_time: 24,\n  type: \"pic\",\n  value: [],\n  video_link: \"\",\n});\nlet openAdvTimer: ReturnType<typeof setTimeout> | null = null;\nconst openAdvItem = computed(() => openAdv.value.value.find((item) => item.status === 1 && item.img));\nconst openAdvImage = computed(() => openAdvItem.value?.img ?? \"\");\n"
+        },
+        {
+          "start": 10497,
+          "removeBytes": 0,
+          "restoreUtf8": "async function loadOpenAdv() {\n  if (!diyCommunityVisible.value || diyCommunityDisposed || openAdvRequested) return;\n  openAdvRequested = true;\n  const generation = ++openAdvGeneration;\n  const current = () => diyCommunityVisible.value && !diyCommunityDisposed && generation === openAdvGeneration;\n  try {\n    const config = await apiOpenAdv();\n    if (!current() || homeInteracted.value) return;\n    if (config.status !== 1) return;\n    if (config.type === \"pic\" && !config.value.some((item) => item.status === 1 && item.img)) return;\n    if (config.type === \"video\" && !config.video_link) return;\n    const lastShown = Number(uni.getStorageSync(\"cinashop_open_adv_last\") || 0);\n    const intervalMs = Math.max(0, config.interval_time) * 60 * 60 * 1_000;\n    if (lastShown > 0 && intervalMs > 0 && Date.now() - lastShown < intervalMs) return;\n    openAdv.value = config;\n    showOpenAdv.value = true;\n    openAdvTimer = setTimeout(closeOpenAdv, Math.max(1, config.time) * 1_000);\n    try { uni.setStorageSync(\"cinashop_open_adv_last\", Date.now()); } catch { /* Optional preference. */ }\n  } catch {\n    // 开屏内容失败不能阻断首页。\n  } finally {\n    if (current()) openAdvSettled.value = true;\n  }\n}\nfunction invalidateOpenAdv() {\n  if (!openAdvSettled.value) { openAdvGeneration++; openAdvRequested = false; }\n  closeOpenAdv();\n}\n\n"
+        },
+        {
+          "start": 10952,
+          "removeBytes": 226,
+          "restoreUtf8": "function closeOpenAdv() {\n  showOpenAdv.value = false;\n  if (openAdvTimer) clearTimeout(openAdvTimer);\n  openAdvTimer = null;\n}\n\n"
+        },
+        {
+          "start": 11205,
+          "removeBytes": 145,
+          "restoreUtf8": "  const link = openAdvItem.value?.link ?? \"\";\n  homeInteracted.value = true;\n  closeOpenAdv();\n  openDiyLink(link);\n"
+        },
+        {
+          "start": 12469,
+          "removeBytes": 0,
+          "restoreUtf8": "onBeforeUnmount(invalidateOpenAdv);\n"
+        },
+        {
+          "start": 13046,
+          "removeBytes": 0,
+          "restoreUtf8": "\n.open-adv-mask {\n  position: fixed;\n  inset: 0;\n  z-index: 9999;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48rpx;\n  background: rgba(0, 0, 0, 0.72);\n  box-sizing: border-box;\n}\n\n.open-adv-card {\n  position: relative;\n  width: 640rpx;\n  max-width: 88vw;\n  max-height: 78vh;\n  overflow: hidden;\n  border-radius: 24rpx;\n  background: #111;\n}\n\n.open-adv-media {\n  display: block;\n  width: 100%;\n  height: 760rpx;\n  max-height: 72vh;\n}\n\n.open-adv-close {\n  position: absolute;\n  top: 20rpx;\n  right: 20rpx;\n  padding: 10rpx 22rpx;\n  border-radius: 28rpx;\n  color: #fff;\n  font-size: 24rpx;\n  background: rgba(0, 0, 0, 0.58);\n}\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-wechat-app-author-source-binding.test.ts",
+      "current": {
+        "bytes": 38646,
+        "sha256": "a267280bc0e708a61e5d5b737e13db8390ebc6c1ed92aee6e34aef5165db2427",
+        "gitBlobSha1": "d34232989bd0df299aa6518995a6bfcda889bf29"
+      },
+      "predecessor": {
+        "bytes": 33874,
+        "sha256": "d8387634e89360e41cda6d573268e8d7cd7553dedb71ffbaf8f5a2ce881fed68",
+        "gitBlobSha1": "f6433c506e3c58b066dc6a263d4429735fa28197"
+      },
+      "inverseEdits": [
+        {
+          "start": 1669,
+          "removeBytes": 189,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 24395,
+          "removeBytes": 4583,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/walletHistoricalInput.cjs",
+      "current": {
+        "bytes": 2467,
+        "sha256": "e3649e4d520a6e92e80ae3511f47733486acca10ffd0a15955cea9678311d0f5",
+        "gitBlobSha1": "eabf4cf81913592de37c7f980b9817a5b5ac6677"
+      },
+      "predecessor": {
+        "bytes": 2322,
+        "sha256": "6726badb8cbfd22d5d98dea241a74cbabae2e6288a8d18a7b2d9d8b832797936",
+        "gitBlobSha1": "b3cc06e8f1fea43917f6e30cfb07af3a5a366852"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1394,
+          "removeBytes": 58,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/wechatAppAuthorSourceBinding.ts",
+      "current": {
+        "bytes": 25318,
+        "sha256": "94155420f3aa2e9f7f69659a17ee05043ae54fdf8934b809f71e690d0cef11f6",
+        "gitBlobSha1": "0548bb2bff571138ee2dd2b1c22d927f7b55fa15"
+      },
+      "predecessor": {
+        "bytes": 24842,
+        "sha256": "2d0f09e9e48bffa86cea9b9a53d5a7350da3653f50d869db0652ed6f29f2c12d",
+        "gitBlobSha1": "e61b1a20e27c8fd96d81084b327f8fa1aa7a378e"
+      },
+      "inverseEdits": [
+        {
+          "start": 1995,
+          "removeBytes": 120,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13656,
+          "removeBytes": 457,
+          "restoreUtf8": " const active=transforms.slice(0,layer+1),checkpointSuccessor=isAdminStoreCheckpointHistoricalSource(name),appChangedSuccessor=isAppChangedHistoricalSource(name);\n if(!checkpointSuccessor&&!appChangedSuccessor&&!active.some(row=>row.proof.sources.some(item=>item.file===name)||Boolean(row.proof.predecessor_publication?.some(item=>item.file===name))))return result;\n"
+        },
+        {
+          "start": 14482,
+          "removeBytes": 151,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14845,
+          "removeBytes": 114,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/legacy-content-cache.test.ts",
+      "current": {
+        "bytes": 5054,
+        "sha256": "bb5bdaf61ddf23f23f16182b4606ee881613d50fe80ed16b3f558555252f42ec",
+        "gitBlobSha1": "deaba53e8d281460dae611e77f8c51e741767a0d"
+      },
+      "predecessor": {
+        "bytes": 4812,
+        "sha256": "557cc4a5962464ac1e06059fe8e2f10c97aa69d9d7c9413875d0ad38365a7ef3",
+        "gitBlobSha1": "8aaf5ea79c1d0d518780f556b15c9ff74a901469"
+      },
+      "inverseEdits": [
+        {
+          "start": 4713,
+          "removeBytes": 288,
+          "restoreUtf8": "    expect(uniHome).toContain(\"loadOpenAdv\");\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-source-continuity.test.ts",
+      "current": {
+        "bytes": 3484,
+        "sha256": "5b61bf5199182f1e4266ef05d0883dd547f4485771b615a7c7982a557531106e",
+        "gitBlobSha1": "429f709bc8a4b70b21d9b03c62a9756cffb7872c"
+      },
+      "predecessor": {
+        "bytes": 3335,
+        "sha256": "3513aea6c66090406dbe0e6173d70a8beae9a089c25345cf9740640f294d86b0",
+        "gitBlobSha1": "945e9b1855dfec7fc2b960a1f7a41b91df72ab40"
+      },
+      "inverseEdits": [
+        {
+          "start": 234,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2962,
+          "removeBytes": 144,
+          "restoreUtf8": "    const source=physical(row.file);expect(image(source)).toEqual(row.current);\n"
+        },
+        {
+          "start": 3215,
+          "removeBytes": 37,
+          "restoreUtf8": "    expect(source).not.toBe(prior);\n"
+        }
+      ]
+    }
+  ]
+}

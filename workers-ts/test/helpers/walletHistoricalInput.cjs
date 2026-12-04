@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectOpeningAdHistoricalInput } = require('./openingAdHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/wallet-app-predecessors-20261204.json'));
 if (sha(raw) !== 'eab2810d9f24ae1caf25c9ae5851bc0f199fd9defb9fc3ca8bab26a2911db498') throw Error('Wallet immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectWalletHistoricalInput(file, source) {
+  source = projectOpeningAdHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Wallet complete current source differs');

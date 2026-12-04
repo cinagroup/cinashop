@@ -105,7 +105,10 @@ describe("legacy database-cache consumers", () => {
     expect(publicController).toContain("LegacyContentService");
     expect(adminPage).toContain("客户端内容");
     expect(productForm).toContain("apiAdminProductDraftSave");
-    expect(uniHome).toContain("loadOpenAdv");
+    const openingAd = readFileSync("../view/uniapp-ts/src/composables/useHomeOpeningAd.ts", "utf8");
+    expect(uniHome).toContain("useHomeOpeningAd(");
+    expect(uniHome).toContain("<HomeOpeningAd v-if=\"openingAdPresentation\"");
+    expect(openingAd).toContain("await apiOpenAdv()");
     expect(uniKefu).toContain("apiKfAdv");
   });
 });
