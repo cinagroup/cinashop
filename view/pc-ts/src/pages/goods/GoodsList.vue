@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import ProductImage from '@/components/ProductImage.vue';
+import ProductImage from "@/components/ProductImage.vue";
 import { computed, reactive, ref, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { apiCatalogueFacets, apiCatalogueProducts, apiCatalogueTree } from '@/api/ordinaryCatalogue';

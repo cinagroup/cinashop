@@ -36,8 +36,8 @@
       "file": "view/pc-ts/src/pages/goods/GoodsList.vue",
       "current": {
         "bytes": 10070,
-        "sha256": "ea54865aea6f4266ff35fad88f9cd9292b79e746cb8ca011d607a7b862f0d57e",
-        "gitBlobSha1": "02303f1de2fb3e1b87455efc22f97e6fa5cad54f"
+        "sha256": "d3ab4be43b09372f096e44f3f9fd8a0c0cc6cdaa284feba61ec77a527b608240",
+        "gitBlobSha1": "2ae8b3078efaefb364bac1698988ba063fdca36a"
       },
       "predecessor": {
         "bytes": 5141,
@@ -116,9 +116,9 @@
           "restoreUtf8": "        @current-change=\"fetch\"\n"
         },
         {
-          "start": 4113,
-          "removeBytes": 603,
-          "restoreUtf8": "import ProductImage from \"@/components/ProductImage.vue\";\nimport { ref, reactive, onMounted, watch } from \"vue\";\nimport { useRoute } from \"vue-router\";\nimport { apiGoodsList, apiCategory } from \"@/api/product\";\nimport type { GoodsItem, CategoryNode } from \"@/types/product\";\n"
+          "start": 4171,
+          "removeBytes": 545,
+          "restoreUtf8": "import { ref, reactive, onMounted, watch } from \"vue\";\nimport { useRoute } from \"vue-router\";\nimport { apiGoodsList, apiCategory } from \"@/api/product\";\nimport type { GoodsItem, CategoryNode } from \"@/types/product\";\n"
         },
         {
           "start": 4717,
