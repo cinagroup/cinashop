@@ -6,6 +6,7 @@ import * as LotteryController from "@/controllers/api/v1/LotteryController";
 import * as AgentLevelController from "@/controllers/api/v1/AgentLevelController";
 import * as OrderController from "@/controllers/api/v1/OrderController";
 import * as ProductController from "@/controllers/api/v1/ProductController";
+import * as ProductCommunityOverviewController from "@/controllers/api/v1/ProductCommunityOverviewController";
 import * as PublicController from "@/controllers/api/v1/PublicController";
 import * as PublicProductReviews from "@/controllers/api/v1/PublicProductReviewController";
 import * as UserBehaviorController from "@/controllers/api/v1/UserBehaviorController";
@@ -58,6 +59,8 @@ v2Routes.get("/bind_status", PublicController.bindPhoneStatusV2);
 v2Routes.get("/diy/get_store_status", PublicController.storeStatusV2);
 v2Routes.get("/diy/color_change/:name", PublicController.colorChangeV2);
 v2Routes.get("/diy/product_detail", PublicController.productDetailDiyV2);
+// Explicit anonymous product-community presentation; existing detail and v1 relation preview are unchanged.
+v2Routes.get("/product/:id/community_overview", ProductCommunityOverviewController.read);
 v2Routes.get("/cityList", PublicController.cityListV2);
 
 // PHP v2 compact homepage and official-account follow status (optional authentication).
