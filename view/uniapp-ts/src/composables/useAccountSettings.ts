@@ -2,6 +2,7 @@ import { computed, onScopeDispose, ref, watch, type Ref } from 'vue';
 import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
 import { useAuthStore } from '@/stores/auth';
 import type { UserCenterSnapshot } from '@/types/userCenter';
+import { requestAccountSettingsLogout, type AccountLogoutRequest } from '@/api/accountSettingsLogout';
 
 const SETTINGS = '/pages/user/settings';
 const LEGACY = '/pages/users/user_set/index';
@@ -67,10 +68,10 @@ function persistedActor(): { uid: number; token: string; stamp: string } | null 
   } catch { return null; }
 }
 
-/** Only local visibility, route and actor fences; no account data read or new
- * authentication action. Both actual settings entry and the launcher capture
- * immutable per-presentation actions, including a native event lease. */
-function useSettingsScope(kind: RouteKind) {
+/** Shared local visibility, route and actor fences. Both the actual settings
+ * entry and launcher capture immutable per-presentation actions, including
+ * native event leases. The launcher separately owns confirmed logout IO. */
+function useSettingsScope(kind: RouteKind, onRetire = () => {}) {
   const auth = useAuthStore();
   const route = ref(routeKey()), visible = ref(false), shown = ref(documentShown()), routeStatus = ref<RouteState>('inactive');
   const mode = ref<ActorState>('blocked'), navigating = ref(false), error = ref(''), epoch = ref(0), attempt = ref(0);
@@ -91,6 +92,7 @@ function useSettingsScope(kind: RouteKind) {
     && (persistedActor()?.stamp ?? null) === scope.stored;
   function retire() {
     epoch.value = ++nextEpoch; attempt.value++; navigationRevision++; navigating.value = false; error.value = '';
+    onRetire();
   }
   function replaceScope() {
     retire(); route.value = routeKey(); shown.value = documentShown(); lastStored = persistedActor()?.stamp ?? null;
@@ -146,7 +148,9 @@ function useSettingsScope(kind: RouteKind) {
   function hide() { visible.value = false; retire(); routeStatus.value = 'inactive'; unlisten(); }
   function dispose() { if (!disposed) { disposed = true; hide(); unwatch(); afterAuth(); } }
   onHide(hide); onUnload(dispose); onScopeDispose(dispose);
-  return { auth, routeStatus, mode, navigating, error, ready, capture, navigate, replaceScope };
+  const actionCurrent = (candidate: Scope) => current(candidate) && candidate.attempt === attempt.value && !navigating.value;
+  function advanceAction() { attempt.value++; error.value = ''; }
+  return { auth, routeStatus, mode, navigating, error, ready, capture, navigate, replaceScope, current, actionCurrent, advanceAction, reconcileStorage: storageChanged };
 }
 
 export function invokeAccountSettingsAction(lease: string, action: () => void, event: unknown) {
@@ -154,19 +158,83 @@ export function invokeAccountSettingsAction(lease: string, action: () => void, e
   if (provided === undefined || provided === lease) action();
 }
 
-/** Actual settings launcher: only the four existing independently-authorized
- * destinations, or an explicit guest login. No guessed identity or reads. */
+/** Four existing independent destinations, explicit guest login and one
+ * signed confirmed logout. No account data read, guessed actor or implicit
+ * authentication navigation. */
 export function useAccountSettings() {
-  const scope = useSettingsScope('launcher');
+  type LogoutPhase = 'idle' | 'confirm' | 'pending' | 'unknown' | 'revoked';
+  const logoutPhase = ref<LogoutPhase>('idle');
+  let logoutRevision = 0, activeLogout: AccountLogoutRequest | null = null;
+  const scope = useSettingsScope('launcher', () => {
+    logoutRevision++;
+    const previous = activeLogout; activeLogout = null;
+    logoutPhase.value = 'idle';
+    previous?.cancel();
+  });
+  const logoutBlocking = computed(() => logoutPhase.value === 'confirm' || logoutPhase.value === 'pending');
   const actions = computed<SettingsAction[]>(() => {
     const captured = scope.capture();
     if (!scope.ready()) return [];
     const destinations = captured.mode === 'signed' ? DESTINATIONS : [{ id: 'login', label: '去登录', url: LOGIN }];
     return destinations.map(item => ({ id: item.id, label: item.label,
       lease: 'settings:' + captured.epoch + ':' + captured.attempt + ':' + item.id,
-      open: () => scope.navigate(captured, item.url) }));
+      open: () => scope.navigate(captured, item.url, () => !logoutBlocking.value) }));
   });
-  return { actions, mode: scope.mode, routeStatus: scope.routeStatus, navigating: scope.navigating, error: scope.error };
+  function signedAction(captured: Scope) {
+    return captured.mode === 'signed' && captured.uid > 0 && !!captured.token && scope.actionCurrent(captured);
+  }
+  function openLogout(captured: Scope) {
+    if (!signedAction(captured) || logoutPhase.value !== 'idle') return;
+    logoutRevision++; scope.advanceAction(); logoutPhase.value = 'confirm';
+  }
+  function cancelLogout(captured: Scope, revision: number) {
+    if (!signedAction(captured) || revision !== logoutRevision || logoutPhase.value !== 'confirm') return;
+    logoutRevision++; scope.advanceAction(); logoutPhase.value = 'idle';
+  }
+  function confirmLogout(captured: Scope, revision: number) {
+    if (!signedAction(captured) || revision !== logoutRevision || logoutPhase.value !== 'confirm') return;
+    const ticket = ++logoutRevision;
+    scope.advanceAction(); logoutPhase.value = 'pending';
+    const submitted = scope.capture();
+    const stillCurrent = () => ticket === logoutRevision && logoutPhase.value === 'pending'
+      && scope.actionCurrent(submitted) && submitted.mode === 'signed';
+    const request = requestAccountSettingsLogout(submitted.token);
+    if (!stillCurrent()) { request.cancel(); return; }
+    activeLogout = request;
+    void request.result.then(outcome => {
+      if (activeLogout !== request || !stillCurrent()) return;
+      activeLogout = null;
+      if (outcome !== 'revoked') {
+        logoutRevision++; scope.advanceAction(); logoutPhase.value = 'unknown';
+        return;
+      }
+      // Only an exact success for the still-current accepted actor permits
+      // local clearing. This existing Pinia action also advances the session
+      // epoch; old callbacks cannot clear or report upon a replacement login.
+      try { scope.auth.clear(); } catch { /* A partial local clear is not success. */ }
+      scope.reconcileStorage();
+      const now = scope.capture();
+      if (scope.ready() && now.mode === 'guest' && now.uid === 0 && now.token === ''
+          && now.session === submitted.session + 1 && now.route === submitted.route) logoutPhase.value = 'revoked';
+    });
+  }
+  const logoutActions = computed<SettingsAction[]>(() => {
+    const captured = scope.capture();
+    return scope.ready() && captured.mode === 'signed' && logoutPhase.value === 'idle'
+      ? [{ id: 'logout', label: '退出登录', lease: 'logout:' + captured.epoch + ':' + captured.attempt,
+        open: () => openLogout(captured) }] : [];
+  });
+  const logoutConfirmation = computed<SettingsAction[]>(() => {
+    const captured = scope.capture(), revision = logoutRevision;
+    if (!scope.ready() || captured.mode !== 'signed' || logoutPhase.value !== 'confirm') return [];
+    const prefix = 'logout-confirm:' + captured.epoch + ':' + captured.attempt + ':' + revision + ':';
+    return [
+      { id: 'cancel', label: '取消', lease: prefix + 'cancel', open: () => cancelLogout(captured, revision) },
+      { id: 'confirm', label: '确认退出', lease: prefix + 'confirm', open: () => confirmLogout(captured, revision) },
+    ];
+  });
+  return { actions, mode: scope.mode, routeStatus: scope.routeStatus, navigating: scope.navigating, error: scope.error,
+    logoutActions, logoutConfirmation, logoutPhase, logoutBlocking };
 }
 
 /** The actual gear lives in the common member header of all five user-center
