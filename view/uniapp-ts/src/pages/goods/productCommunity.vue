@@ -4,13 +4,15 @@
       <view class="heading">商品晒单</view>
       <view class="notice">仅显示与当前商品关联的公开内容</view>
       <view v-if="routeInvalid" class="error" role="alert">商品晒单链接无效</view>
-      <view v-if="header" :key="header.lease" class="product-community-header">
-        <image v-if="header.image" :key="header.imageKey" class="product-community-header-image" :src="header.image" mode="aspectFill"
-          :aria-label="header.title" :data-community-lease="header.lease" @error="invoke(header.lease,header.imageError,$event)" />
-        <view v-else class="product-community-header-placeholder">商品图片暂不可用</view>
-        <text class="product-community-title">{{ header.title }}</text>
-      </view>
-      <view v-else-if="loaded" class="notice product-community-header-unavailable">商品公开资料暂不可用</view>
+      <template v-for="item in header ? [header] : []" :key="item.lease">
+        <view class="product-community-header">
+          <image v-if="item.image" :key="item.imageKey" class="product-community-header-image" :src="item.image" mode="aspectFill"
+            :aria-label="item.title" :data-community-lease="item.lease" @error="invoke(item.lease,item.imageError,$event)" />
+          <view v-else class="product-community-header-placeholder">商品图片暂不可用</view>
+          <text class="product-community-title">{{ item.title }}</text>
+        </view>
+      </template>
+      <view v-if="loaded && !header" class="notice product-community-header-unavailable">商品公开资料暂不可用</view>
       <view v-if="loading && !loaded" role="status" class="notice">正在读取商品晒单…</view>
       <view v-if="error" class="error" role="alert">
         <text>{{ error }}</text>

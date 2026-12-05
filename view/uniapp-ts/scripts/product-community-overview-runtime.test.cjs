@@ -278,3 +278,12 @@ test('raw document hide before native event rejects held response and current ca
   document.visibilityState='hidden';replay(old);assert.deepEqual(r.navigations,[]);dom.d.fire('visibilitychange');await tick();assert.deepEqual(title(r),[]);assert.deepEqual(titles(r),[]);assert.equal(r.publicIO.length,2);
  }finally{a.resolve({transport:'retired'});r.finish();dom.restore();}
 });
+test('late H5 header image error without native dataset retains its exact old item binding across same-ID refresh and route ABA',async()=>{
+ const dom=browser(),r=mount({posts:[post(61)]});
+ try{await r.start();const first=headerPicture(r)[0],old=handler(first,'onError');refresh(r);await tick();const second=headerPicture(r)[0];assert.notEqual(lease(second),lease(first));
+  replay(old,{});await tick();assert.deepEqual(headerPicture(r),[second]);assert.deepEqual(title(r),['商品 70']);
+  const beforeABA=handler(second,'onError');window.location.hash='#/pages/discover/index';window.location.hash='#'+PAGE+'?productId=70';dom.w.fire('hashchange');await tick();const third=headerPicture(r)[0];assert.notEqual(lease(third),lease(second));
+  replay(old,{});replay(beforeABA,{});await tick();assert.deepEqual(headerPicture(r),[third]);assert.deepEqual(title(r),['商品 70']);assert.equal(postPictures(r).length,1);assert.equal(r.publicIO.length,3);
+  replay(handler(third,'onError'),{});await tick();assert.equal(headerPicture(r).length,0);assert.equal(css(r,'product-community-header-placeholder').length,1);assert.deepEqual(title(r),['商品 70']);assert.equal(postPictures(r).length,1);
+ }finally{r.finish();assert.equal(dom.w.m.size,0);assert.equal(dom.d.m.size,0);dom.restore();}
+});
