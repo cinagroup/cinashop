@@ -75,3 +75,6 @@ test('collapsed sections can be opened by click and Enter without depending on h
     assert.equal(m.openCalls.length,2);
   } finally {m.unmount();}
 });
+
+// Keep the exact historical definition alias in the existing mandatory Admin navigation run.
+require('./system-form-definition-route-runtime.test.cjs');
