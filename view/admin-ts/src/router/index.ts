@@ -363,6 +363,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "config/forms",
+        alias: "/admin/setting/system_form",
         name: "config-forms",
         component: () => import("@/pages/config/SystemForms.vue"),
         meta: { title: "系统表单" },
