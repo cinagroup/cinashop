@@ -3,6 +3,7 @@ import type { AppVariables } from "@/env";
 import type { Container } from "@/lib/di";
 import { systemMenus, systemRole } from "@/models/schema";
 import { ApiErrorCode, AuthException, ValidateException } from "@/utils/errors";
+import { legacyFormDefinitionNamespace, legacyFormDefinitionRequestPermission } from "./AdminLegacyFormDefinitionInput";
 import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePermissionBinding';
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
@@ -572,6 +573,7 @@ export function requiredAdminPermission(method: string, routePath: string): stri
   // The earlier mobile editor has a distinct /api/admin selection contract.
   if (['GET', 'HEAD'].includes(method.toUpperCase()) && routePath === '/api/admin/product/category') return PRODUCT_CATEGORY_SELECTION_PERMISSION;
   const route = normalizeAdminRoute(routePath);
+  if (legacyFormDefinitionNamespace(route)) return legacyFormDefinitionRequestPermission(method, routePath);
   if (route === 'finance/recharge-refunds' || route.startsWith('finance/recharge-refunds/')) {
     return rechargeRefundRoutePermission(method, route);
   }
@@ -1446,6 +1448,12 @@ function legacyRoleMenuBinding(menu: LegacyAdminMenuMetadata): { protected: bool
   return { protected:true,permission:identityMatches && (!expected[menu.id] || permission === expected[menu.id]) ? permission : null };
 }
 
+/** Physical alias reads require an existing config grant; they must not turn
+ * previously opaque numeric API-menu rules into new group-wide grants. */
+function existingMenuApiPermission(method: string, apiUrl: string): string | null {
+  return legacyFormDefinitionNamespace(normalizeAdminRoute(apiUrl)) ? null : requiredAdminPermission(method, apiUrl);
+}
+
 export function canRetainOpaqueLegacyMenu(menu: Pick<typeof systemMenus.$inferSelect,
   'id' | 'authType' | 'apiUrl' | 'methods' | 'menuPath' | 'uniqueAuth'>): boolean {
   if (wechatRoutineMenuBinding(menu).protected || wechatAppMenuBinding(menu).protected || pcBaseBinding(menu).protected || wechatOpenBinding(menu).protected || wechatBaseBinding(menu).protected || wechatMenuBinding(menu).protected || bargainReadMenuBinding(menu).protected || unprovedProductStockMenuClaim(menu) || unprovedProductModerationMenuClaim(menu) || productGenerationMenuBinding(menu).protected || productRecycleMenuBinding(menu).protected || unprovedErpMenuClaim(menu) || productCatalogReadMenuBinding(menu).protected || productReplyMenuBinding(menu).protected || operationalGroupMenuBinding(menu).protected || productCategoryMenuBinding(menu).protected || productBrandMenuBinding(menu).protected || productLabelMenuBinding(menu).protected || legacyAdminMenuBinding(menu).protected || legacyRoleMenuBinding(menu).protected) return false;
@@ -1460,7 +1468,7 @@ export function canRetainOpaqueLegacyMenu(menu: Pick<typeof systemMenus.$inferSe
   const methods = menu.methods.split(/[\s,|]+/).filter(Boolean).map(method => method.toUpperCase());
   return methods.length > 0
     && methods.every(method => ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(method))
-    && methods.every(method => !requiredAdminPermission(method, menu.apiUrl));
+    && methods.every(method => !existingMenuApiPermission(method, menu.apiUrl));
 }
 
 export class AdminPermissionService {
@@ -2158,7 +2166,7 @@ export class AdminPermissionService {
         const method = methods.some((candidate) => candidate !== "GET" && candidate !== "HEAD")
           ? "POST"
           : "GET";
-        const fromApi = menu.apiUrl ? requiredAdminPermission(method, menu.apiUrl) : null;
+        const fromApi = menu.apiUrl ? existingMenuApiPermission(method, menu.apiUrl) : null;
         const mapped = fromApi ?? menuPathPermission(menu.menuPath);
         if (mapped) resolved.add(mapped);
       }

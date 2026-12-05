@@ -47,6 +47,7 @@ import { upgradeStaffNotification } from "@/services/notification/StaffNotificat
 import * as AdminController from "@/controllers/api/v1/AdminController";
 import * as PublicController from "@/controllers/api/v1/PublicController";
 import * as AdminCrud from "@/controllers/api/v1/AdminCrudController";
+import * as AdminFormDefinitionCompatibility from "@/controllers/api/v1/AdminFormDefinitionCompatibilityController";
 import * as AdminConfigClass from "@/controllers/api/v1/AdminConfigClassController";
 import * as AdminAuthorityOperation from "@/controllers/api/v1/AdminAuthorityOperationController";
 import * as AdminPlatformMenu from '@/controllers/api/v1/AdminPlatformMenuController';
@@ -791,6 +792,10 @@ adminapiRoutes.put("/form/set_show/:id/:is_show", adminAuth, AdminCrud.adminSyst
 adminapiRoutes.get("/form/info/:id", adminAuth, AdminCrud.adminSystemFormInfo);
 adminapiRoutes.get("/form/all_system_form", adminAuth, AdminCrud.adminSystemFormAll);
 adminapiRoutes.get("/form/data/:id", adminAuth, AdminCrud.adminSystemFormData);
+// Exact legacy definition reads only; no submission data or mutation aliases.
+adminapiRoutes.get("/system/form/index", AdminFormDefinitionCompatibility.privateResponse, adminAuth, AdminFormDefinitionCompatibility.list);
+adminapiRoutes.get("/system/form/info/:id", AdminFormDefinitionCompatibility.privateResponse, adminAuth, AdminFormDefinitionCompatibility.info);
+adminapiRoutes.get("/system/form/all_system_form", AdminFormDefinitionCompatibility.privateResponse, adminAuth, AdminFormDefinitionCompatibility.all);
 adminapiRoutes.get("/setting/sign/rewards", adminAuth, AdminCrud.adminSignRewardList);
 adminapiRoutes.get("/setting/sign/add_rewards", adminAuth, AdminCrud.adminSignRewardAdd);
 adminapiRoutes.get("/setting/sign/edit_rewards/:id", adminAuth, AdminCrud.adminSignRewardEdit);
