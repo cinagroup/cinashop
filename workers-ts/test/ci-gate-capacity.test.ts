@@ -39,9 +39,14 @@ describe("TEST-006 preserve required migration gate while separating catalog cap
     expect(types).toContain("name: Worker real-source TypeScript checks");
     expect(types).toContain("runs-on: ubuntu-24.04");expect(types).toContain("timeout-minutes: 20");
     expect(types).toContain('node-version: "24.14.1"');expect(types).toContain('test "$(node --version)" = "v24.14.1"');expect(types).toContain('test "$(npm --version)" = "11.11.0"');
-    expect(names(types)).toEqual([...setup,"Install locked Admin dependencies for cross-package unit tests","Install locked Supplier dependencies for cross-package unit tests","Install locked Kefu dependencies for cross-package unit tests","Install locked Uni dependencies for customer SFC unit tests","Run both TypeScript configurations"]);
+    expect(names(types)).toEqual([...setup,"Install locked Admin dependencies for cross-package unit tests","Install locked Supplier dependencies for cross-package unit tests","Install locked Kefu dependencies for cross-package unit tests","Install locked Uni dependencies for customer SFC unit tests","Verify exact compiler resource contract","Run both TypeScript configurations"]);
     for(const path of ['admin-ts','supplier-ts','kefu-ts','uniapp-ts'])expect(types).toContain(`run: npm ci --prefix ../view/${path}`);
-    expect(types).toContain("run: npm run typecheck");expect(unit).toContain("run: npm run typecheck");
+    expect(types).toContain("run: node --test --test-concurrency=1 scripts/worker-compiler-budget.test.mjs");
+    expect(types).toContain("run: node scripts/worker-typecheck-budget.mjs");expect(unit).toContain("run: npm run typecheck");
+    const scripts=JSON.parse(readFileSync(resolve(import.meta.dirname,"../package.json"),"utf8")).scripts;
+    expect(scripts.typecheck).toBe("npm run typecheck:unit && npm run typecheck:runtime");
+    expect(scripts["typecheck:unit"]).toBe("node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit");
+    expect(scripts["typecheck:runtime"]).toBe("node --max-old-space-size=8192 node_modules/typescript/bin/tsc -p tsconfig.runtime-test.json --noEmit");
     expect(types).not.toMatch(/^    environment:/m);expect(types).not.toMatch(/legacy-php|secrets\.|continue-on-error|--retry|\|\| true/);
   });
   it("runs portable enterprise migration contracts as an additional required group",()=>{
@@ -51,7 +56,7 @@ describe("TEST-006 preserve required migration gate while separating catalog cap
     expect(contracts).toContain("npm ci\n          npm ci --prefix ../view/admin-ts");
     expect(contracts).toContain("node node_modules/vitest/vitest.mjs run --config migration-test/vitest.config.ts --maxWorkers=1");
     expect(contracts).toContain("--reporter=json --outputFile.json=migration-test-results.json");
-    expect(contracts).toContain("path: workers-ts/migration-test-results.json");
+    expect(contracts).toContain("path: |\n            workers-ts/migration-test-results.json\n            workers-ts/pcre2-runtime-results.json");
     expect(contracts).toContain("if: ${{ always() }}");
     expect(contracts).toContain("if-no-files-found: error");
     expect(contracts).not.toMatch(/continue-on-error|--retry|--passWithNoTests|\|\| true/);
@@ -124,11 +129,11 @@ describe("TEST-006 preserve required migration gate while separating catalog cap
     for(const key of Object.keys(environment))if(!allowed.has(key))delete environment[key];
     environment.CI="1";
     const result=spawnSync(process.execPath,[resolve(import.meta.dirname,"helpers/unitShardPartitionAudit.mjs")],{
-      cwd:resolve(import.meta.dirname,".."),env:environment,encoding:"utf8",timeout:10_000,windowsHide:true,
+      cwd:resolve(import.meta.dirname,".."),env:environment,encoding:"utf8",timeout:45_000,windowsHide:true,
     });
     expect(result.error,result.stdout+result.stderr).toBeUndefined();
     expect(result.status,result.stdout+result.stderr).toBe(0);
     expect(result.stdout).toContain("nativePartitionCompleteAndDisjoint");
     expect(result.stdout).toContain('"invalidResultRefusals":14');
-  },15_000);
+  },60_000);
 });

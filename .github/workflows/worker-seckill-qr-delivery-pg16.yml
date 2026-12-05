@@ -71,6 +71,7 @@ jobs:
             -f migrations/0032_activity_catalog_legacy_columns.sql \
             -f migrations/0036_shipping_geography.sql \
             -f migrations/0038_legacy_content_notifications.sql \
+            -f migrations/0039_community_relationships.sql \
             -f migrations/0041_promotion_catalog.sql \
             -f migrations/0042_activity_catalog.sql \
             -f migrations/0045_finance_ledgers.sql \

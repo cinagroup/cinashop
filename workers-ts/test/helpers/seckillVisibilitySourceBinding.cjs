@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectProductCommunityCompilerBudgetHistoricalInput } = require('./productCommunityCompilerBudgetHistoricalInput.cjs');
 const { isSupplierHonoEnvSource, projectSupplierHonoEnvPredecessor } = require('./supplierHonoEnvSourceBinding.cjs');
 const { projectSeckillDefaultPersonalDataPredecessor } = require('./seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillControllerEnvironmentPredecessor } = require('./seckillControllerEnvironmentSourceBinding.cjs');
@@ -29,6 +30,9 @@ if (proof.version !== 1 || proof.baseCommit !== '416921f484e6799fae323e7c3e9334d
 // seckill visibility rows above; this selector admits only those exact paths.
 const isSeckillVisibilitySource = file => files.includes(file) || isSupplierHonoEnvSource(file);
 function projectSeckillVisibilityPredecessor(file, source) {
+  // The product-detail runner enters via this older public-product readport.
+  if (file === 'view/uniapp-ts/scripts/product-detail-design-runtime.test.cjs')
+    source = projectProductCommunityCompilerBudgetHistoricalInput(file, source);
   source = projectSupplierHonoEnvPredecessor(file, source);
   source = projectSeckillDefaultPersonalDataPredecessor(file, source);
   source = projectSeckillControllerEnvironmentPredecessor(file, source);

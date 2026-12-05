@@ -72,7 +72,11 @@ describe('complete FAB input and historical numeric preservation', () => {
     for (const page of ['/pages/goods/productCommunity', '/pages/users/user_member_code/index']) {
       expect(REGISTERED_PAGE_ROUTES.has(page)).toBe(true);
       expect(LEGACY_ROUTE_RULES[page]).toBeUndefined();
-      expect(fabLink(page)).toEqual({value:page,target:page,kind:'page',partial:false});
+      // Product community is still direct, but only a concrete product is an
+      // executable entry; the independent barcode route remains parameterless.
+      const link=page==='/pages/goods/productCommunity'?page+'?productId=7':page;
+      expect(fabLink(link)).toEqual({value:link,target:link,kind:'page',partial:false});
+      if(link!==page)expect(()=>fabLink(page)).toThrow();
     }
   });
   it('preserves both legacy order query aliases and the shared scanning identity branch before fallback', () => {

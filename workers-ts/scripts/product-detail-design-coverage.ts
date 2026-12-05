@@ -50,6 +50,12 @@ export function productDetailDesignSourceFiles(): Record<string, string> {
     couponCard: 'view/uniapp-ts/src/components/productDetail/ProductCoupons.vue', couponRequests: 'view/uniapp-ts/src/api/userCenter.ts',
     couponContract: 'view/common/pcProductDetailContent.ts',
     community: 'view/uniapp-ts/src/pages/goods/productCommunity.vue', media: 'view/uniapp-ts/src/components/productDetail/ProductMedia.vue',
+    communityOverviewApi: 'view/uniapp-ts/src/api/productCommunityOverview.ts',
+    communityOverviewFlow: 'view/uniapp-ts/src/composables/useProductCommunityOverview.ts',
+    communityOverviewData: 'workers-ts/src/services/product/ProductCommunityOverviewData.ts',
+    communityOverviewRead: 'workers-ts/src/services/product/ProductCommunityOverviewReadService.ts',
+    communityOverviewController: 'workers-ts/src/controllers/api/v1/ProductCommunityOverviewController.ts',
+    communityOverviewRoutes: 'workers-ts/src/routes/v2/index.ts',
     activityContent: 'view/uniapp-ts/src/components/productDetail/ActivityDetailContent.vue',
     poster: 'view/uniapp-ts/src/components/productDetail/ProductSharePoster.vue', canvas: 'view/uniapp-ts/src/components/IntegralSharePoster.vue',
     share: 'view/uniapp-ts/src/utils/ordinaryShare.ts', h5Share: 'view/uniapp-ts/src/utils/ordinaryWechatShare.ts', referral: 'view/uniapp-ts/src/composables/useOrdinaryReferral.ts',
@@ -286,8 +292,29 @@ export function inspectProductDetailDesignCoverage(screens: readonly string[], s
     && s('mobileData').in('apiProductCommunity','http.get<unknown>(`/product/${id}/community`,{page,limit})')
     && s('mobileData').imports('../utils/productDetailDesign','parseProductCommunityData')
     && s('mobileData').call('apiProductCommunity','parseProductCommunityData','await http.get<unknown>(`/product/${id}/community`,{page,limit})','limit')
-    && s('community').in('load','apiProductCommunity(productId,target,10)','list.value=result.list','count.value=result.count')
-    && s('community').html('page*10>=count','@tap="load(page+1)"') && ordinary.html('design.showCommunity','display.communityCount','display.community');
+    // Keep the old detail preview and strict v1 decoder above; separately
+    // require the actual new product-scoped public page and counted read.
+    && s('communityOverviewRoutes').has("v2Routes.get('/product/:id/community_overview',ProductCommunityOverviewController.read)")
+    && s('communityOverviewController').in('read','new ProductCommunityOverviewReadService(c.get("container"),c.env).read(id,url.searchParams)')
+    && s('communityOverviewRead').in('read','SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY','publicOrdinaryProductIdentitySql()',
+      'eq(storeProduct.pid,0)','eq(storeProduct.isVipProduct,0)',"cr.type='community_product'",'cr.right_id=${productId}',
+      'eq(community.isVerify,1)','eq(community.isDel,0)','COUNT(*)::text','.where(eligible)',
+      'orderBy(desc(community.star),desc(community.addTime),desc(community.id))','.limit(paging.limit).offset((paging.page-1)*paging.limit)',
+      'renderCommunityOverviewPairs(snapshot.references','product:snapshot.product?')
+    && s('communityOverviewData').in('productCommunityOverviewRequest','query.getAll("page").length!==1','query.get("limit")!=="10"','page:Number(page)')
+    && s('communityOverviewApi').call('apiProductCommunityOverview','decodeProductCommunityOverview',
+      'await http.get<unknown>(`/v2/product/${productId}/community_overview`,{page,limit:PRODUCT_COMMUNITY_LIMIT},{noAuth:true})','productId','page')
+    && s('communityOverviewApi').in('decodeProductCommunityOverview','row.product_id!==productId','row.page!==page',
+      'row.list.length!==Math.min(PRODUCT_COMMUNITY_LIMIT','ids.has(post.id)')
+    && s('communityOverviewFlow').imports('@/api/productCommunityOverview','apiProductCommunityOverview')
+    && s('communityOverviewFlow').in('load','apiProductCommunityOverview(scope.productId,next)','if(!valid())return',
+      'posts.value=append?[...posts.value,...result.list]:result.list','count.value=result.count','page.value=result.page')
+    && s('communityOverviewFlow').in('hasMore','posts.value.length<count.value','page.value<PRODUCT_COMMUNITY_MAX_PAGE')
+    && s('communityOverviewFlow').in('actions','void load(true)','valid()&&!error.value&&hasMore.value')
+    && s('community').imports('@/composables/useProductCommunityOverview','useProductCommunityOverview')
+    && s('community').has('=useProductCommunityOverview()')
+    && s('community').html('{{header.title}}','{{list.length}}/{{count}}','v-if="hasMore"','@tap="invoke(action.lease,action.more,$event)"')
+    && ordinary.html('design.showCommunity','display.communityCount','display.community');
   const actualRanks = data.in('readRank','storeProduct.sales','storeProduct.ficti','storeProduct.star','storeProduct.collect','publicOrdinaryProductIdentitySql()','findIndex(row=>row.id===id)','rank=index+1')
     && data.call('readProductDetailExtras','readRank','tx','product.id','uid')
     && ordinary.in('goRank','display.value.rank>0','display.value.rankType','/pages/columnGoods/rank/index?type=')

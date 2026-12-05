@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
-import {projectWalletLabelColorsCiBudgetHistoricalInput} from './helpers/walletLabelColorsCiBudgetHistoricalInput';
+import {projectWalletLabelColorsCiBudgetHistoricalInput,projectD288WalletLabelColorsCiBudgetHistoricalInput} from './helpers/walletLabelColorsCiBudgetHistoricalInput';
+import {projectProductCommunityCompilerBudgetHistoricalInput} from './helpers/productCommunityCompilerBudgetHistoricalInput';
 import {readUniCiHistoricalWorkflow} from './helpers/uniCiWorkflowSourceBinding';
 import {projectMigrationMergeInput} from './helpers/providerHistoricalInputs';
 const root=resolve(import.meta.dirname,'../..');
@@ -37,11 +38,11 @@ describe('exact wallet label colors and CI budget source successor (historical o
     expect(projectWalletLabelColorsCiBudgetHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const source=physical(row.file);expect(image(source)).toEqual(row.current);
-    const prior=projectWalletLabelColorsCiBudgetHistoricalInput(row.file,source);expect(image(prior)).toEqual(row.predecessor);
+    const source=projectProductCommunityCompilerBudgetHistoricalInput(row.file,physical(row.file));expect(image(source)).toEqual(row.current);
+    const prior=projectD288WalletLabelColorsCiBudgetHistoricalInput(row.file,source);expect(image(prior)).toEqual(row.predecessor);
     expect(source).not.toBe(prior);
     for(const altered of [prior,source+'\n',source.slice(1),source.replace(/^[\s\S]/u,source[0]==='a'?'b':'a')])
-      expect(()=>projectWalletLabelColorsCiBudgetHistoricalInput(row.file,altered)).toThrow('complete current source differs');
+      expect(()=>projectD288WalletLabelColorsCiBudgetHistoricalInput(row.file,altered)).toThrow('complete current source differs');
   });
 });
 

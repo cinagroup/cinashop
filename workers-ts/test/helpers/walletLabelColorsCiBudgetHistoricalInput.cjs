@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectProductCommunityCompilerBudgetHistoricalInput } = require('./productCommunityCompilerBudgetHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/wallet-label-colors-ci-budget-predecessors-20261204.json'));
 if (sha(raw) !== '5fc9a05da43a9e6ef88e63088f86a93202a731dceb977ef7e44b70587f7e1e7d') throw Error('Wallet label colors and CI budget immutable source proof differs');
@@ -17,7 +18,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectWalletLabelColorsCiBudgetHistoricalInput(file, source) {
+function projectD288WalletLabelColorsCiBudgetHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Wallet label colors and CI budget complete current source differs');
@@ -36,4 +37,7 @@ function projectWalletLabelColorsCiBudgetHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Wallet label colors and CI budget complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectWalletLabelColorsCiBudgetHistoricalInput};
+function projectWalletLabelColorsCiBudgetHistoricalInput(file, source) {
+  return projectD288WalletLabelColorsCiBudgetHistoricalInput(file, projectProductCommunityCompilerBudgetHistoricalInput(file, source));
+}
+module.exports={projectWalletLabelColorsCiBudgetHistoricalInput, projectD288WalletLabelColorsCiBudgetHistoricalInput};

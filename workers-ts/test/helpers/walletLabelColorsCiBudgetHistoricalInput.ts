@@ -4,5 +4,6 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 const binding=require(resolve(import.meta.dirname,'walletLabelColorsCiBudgetHistoricalInput.cjs')) as {
   projectWalletLabelColorsCiBudgetHistoricalInput(file:string,source:string):string;
+  projectD288WalletLabelColorsCiBudgetHistoricalInput(file:string,source:string):string;
 };
-export const {projectWalletLabelColorsCiBudgetHistoricalInput}=binding;
+export const {projectWalletLabelColorsCiBudgetHistoricalInput,projectD288WalletLabelColorsCiBudgetHistoricalInput}=binding;

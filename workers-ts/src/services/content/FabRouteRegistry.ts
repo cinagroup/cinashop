@@ -328,7 +328,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/goods/lottery/wheel/index": { target: "/pages/activity/lottery", coverage: "candidate_covered" },
   "/pages/goods/lottery/grids/record": { target: "/pages/activity/lotteryRecords", coverage: "candidate_covered" },
   "/pages/goods/order_after_details/index": { target: "/pages/order/refundDetail", coverage: "partial_replacement" },
-  "/pages/goods/goodsDiscover/index": { target: "/pages/discover/index", coverage: "partial_replacement" },
+  "/pages/goods/goodsDiscover/index": { target: "/pages/goods/productCommunity", coverage: "partial_replacement" },
 
   "/pages/discover/discoverUser/index": { target: "/pages/discover/workspace", coverage: "partial_replacement" },
   "/pages/discover/discoverCreate/index": { target: "/pages/discover/workspace", coverage: "partial_replacement" },
@@ -407,6 +407,11 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
   }
   const exchange = legacyExchangeOrderList(path, query);
   if (exchange !== null) return exchange;
+  if (path === '/pages/goods/goodsDiscover/index' || path === '/pages/goods/productCommunity') {
+    const pattern = path === '/pages/goods/goodsDiscover/index' ? /^id=([1-9]\d{0,9})$/u : /^productId=([1-9]\d{0,9})$/u;
+    const match = pattern.exec(query);
+    return match && match[0] === query && Number(match[1]) <= 2_147_483_647 ? '/pages/goods/productCommunity?productId=' + match[1] : '';
+  }
   const community = resolveCommunityPageRoute(path, query);
   if (community !== null) return community;
   const work = resolveCustomerWorkPageRoute(path, query);
