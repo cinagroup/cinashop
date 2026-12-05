@@ -20,6 +20,7 @@ import * as WalletRecommendationsController from "@/controllers/api/v1/WalletRec
 import * as WalletRecommendationsBadgesController from "@/controllers/api/v1/WalletRecommendationsBadgesController";
 import * as WalletRecommendationsLabelIconsController from "@/controllers/api/v1/WalletRecommendationsLabelIconsController";
 import * as WalletRecommendationsActivityFrameController from "@/controllers/api/v1/WalletRecommendationsActivityFrameController";
+import * as WalletRecommendationsLabelPaletteController from "@/controllers/api/v1/WalletRecommendationsLabelPaletteController";
 import * as V2PromotionCompatibilityController from "@/controllers/api/v1/V2PromotionCompatibilityController";
 import * as V2WechatAuthController from "@/controllers/api/v1/V2WechatAuthController";
 import type { AppVariables, Env } from "@/env";
@@ -96,6 +97,8 @@ v2Routes.get("/user/wallet_recommendations/v2", WalletRecommendationsBadgesContr
 v2Routes.get("/user/wallet_recommendations/v3", WalletRecommendationsLabelIconsController.read);
 // Explicit display-only activity frame version; previous public responses stay frozen.
 v2Routes.get("/user/wallet_recommendations/v4", WalletRecommendationsActivityFrameController.read);
+// Explicit opaque text-label palette version; prior public responses stay frozen.
+v2Routes.get("/user/wallet_recommendations/v5", WalletRecommendationsLabelPaletteController.read);
 v2Routes.post("/user/money_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.distributionLedger);
 v2Routes.get("/agent/agent_user_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.agentUserList);
 v2Routes.get("/agent/agent_info", authMiddleware({ force: true }), V2UserCompatibilityController.agentInfo);
