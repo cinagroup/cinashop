@@ -410,14 +410,14 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
   const exchange = legacyExchangeOrderList(path, query);
   if (exchange !== null) return exchange;
   if (path === '/pages/users/user_set/index' || path === '/pages/user/settings') return query === '' ? '/pages/user/settings' : '';
-  if (path === '/pages/goods/order_after_details/index') {
-    const match = /^order_id=([A-Za-z0-9_-]{1,50})&isReturen=1$/u.exec(query);
-    return match && match[0] === query ? path + '?' + query : '';
-  }
   if (path === '/pages/goods/goodsDiscover/index' || path === '/pages/goods/productCommunity') {
     const pattern = path === '/pages/goods/goodsDiscover/index' ? /^id=([1-9]\d{0,9})$/u : /^productId=([1-9]\d{0,9})$/u;
     const match = pattern.exec(query);
     return match && match[0] === query && Number(match[1]) <= 2_147_483_647 ? '/pages/goods/productCommunity?productId=' + match[1] : '';
+  }
+  if (path === '/pages/goods/order_after_details/index') {
+    const match = /^order_id=([A-Za-z0-9_-]{1,50})&isReturen=1$/u.exec(query);
+    return match && match[0] === query ? path + '?' + query : '';
   }
   const community = resolveCommunityPageRoute(path, query);
   if (community !== null) return community;

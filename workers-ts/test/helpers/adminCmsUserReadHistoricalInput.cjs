@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-cms-user-read-predecessors-20261205.json'));
-if (sha(raw) !== '39c56de976c6bc28267d3de7163dd378044bf30bfa0b22deadd7f7b8def7ff1a') throw Error('Admin CMS and user read immutable source proof differs');
+if (sha(raw) !== '5b095306d556711d2ad6272d5d2c1abeccc43fb99d9617a1bb8ce82ee4db4940') throw Error('Admin CMS and user read immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'admin-cms-user-read-predecessors/v1' ||

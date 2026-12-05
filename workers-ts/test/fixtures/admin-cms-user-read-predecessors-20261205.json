@@ -346,8 +346,8 @@
       "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
       "current": {
         "bytes": 26237,
-        "sha256": "e1a87f2fd19ee3d6ffda4ae0ba96331353524aa1655ab00639f50630ef494852",
-        "gitBlobSha1": "62191151ab88fcd5b0f35dde23c5870f3727104b"
+        "sha256": "5013eefc628e9262b3e64267dd238a46c36c5211d09865e9f7a07f42f34b48bf",
+        "gitBlobSha1": "1f5deb6fcd2fbff11bd6d7ac58ecaf7d39845d1d"
       },
       "predecessor": {
         "bytes": 25972,
@@ -366,7 +366,7 @@
           "restoreUtf8": "  \"/pages/goods/order_after_details/index\": { target: \"/pages/order/refundDetail\", coverage: \"partial_replacement\" },\n"
         },
         {
-          "start": 24079,
+          "start": 24479,
           "removeBytes": 208,
           "restoreUtf8": ""
         }
