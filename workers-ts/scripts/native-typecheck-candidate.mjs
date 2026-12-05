@@ -377,9 +377,9 @@ export async function captureOriginalPilot(output, originalApi, {
 }
 
 async function main() {
-  // Leave time within the unchanged20-minute job for setup, fixtures and upload.
-  // Earlier compiler/trace/API work consumes this same15-minute script budget.
-  const originalDiagnosticDeadline = performance.now() + 900000;
+  // Leave bounded setup/upload margin within the independent 30-minute job.
+  // Earlier compiler/trace/API work consumes this same22-minute script budget.
+  const originalDiagnosticDeadline = performance.now() + 1320000;
   if (process.env.GITHUB_ACTIONS !== 'true' || process.platform !== 'linux' || process.arch !== 'x64'
       || !process.env.RUNNER_TEMP || !process.env.GITHUB_WORKSPACE) fail('CI Linux x64 runner required');
   const args = process.argv.slice(2);

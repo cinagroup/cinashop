@@ -1,0 +1,58 @@
+{
+  "schema": "worker-compiler-budget-baseline/v1",
+  "predecessorCommit": "db26711f8841e824ec2daed82848865ac772f38b",
+  "predecessorTree": "d473e34b9c66c341a454746731ecd01e03e93f51",
+  "workflow": {
+    "bytes": 29779,
+    "sha256": "f2db61b77b0a38a8ad6e68f6dc851e5c12ea58184f300584488b3c20852e2f7f",
+    "gitBlobSha1": "6b557190bacd88f56a15c59839031fd2be805658"
+  },
+  "workflowGraphSha256": "0084ec7118e54ab09d24301016d9c0128a0c8d0cc581afac4cc1e78b6f704b6a",
+  "originalCanonicalJobGraphSha256": "cd14ecbe95cde07d7e68c39499b2dba492e49c0ad240929ceea4a0ab60665940",
+  "originalNativeJobGraphSha256": "7731973e2a2efe4aac9e0c33aa973ee623f060ac0591c78c8b21ced79ac454e6",
+  "originalFiles": {
+    "package.json": {
+      "bytes": 14416,
+      "sha256": "e640602751c6f4badfd423c0c32b9f6440b4d54b0c63fcc7d903a425063c3711",
+      "gitBlobSha1": "cbc2470a39230d48aaa24b0935e50aeab20d4b53"
+    },
+    "package-lock.json": {
+      "bytes": 147164,
+      "sha256": "74ad93474bc6cd6ef7918a00c335c9c19f931573b337d29b2b40ca5edf5c5271",
+      "gitBlobSha1": "a04dbfc4494090b29f2021224c230f73403616c7"
+    },
+    "tsconfig.json": {
+      "bytes": 749,
+      "sha256": "8f6d36740c91218ae3856c55d26a91ed4dc8944db602e69aec5f043c67fa50df",
+      "gitBlobSha1": "fc840933b8e9f01e8248713cec3c775138eea121"
+    },
+    "tsconfig.runtime-test.json": {
+      "bytes": 365,
+      "sha256": "12965a90180c0eba6a02d1193b1cf6921d9fa98c719e99bf431ca55cb195ce02",
+      "gitBlobSha1": "cb942cc8dc536222ba6ce7850d10c82b71f16d50"
+    },
+    "scripts/native-typecheck-candidate.mjs": {
+      "bytes": 36886,
+      "sha256": "e3b26330ef51c8a7c3009eb905cacb7cd14a4401e19badea0fff86a1a4f802d2",
+      "gitBlobSha1": "b3c7af1c6859d42d454d740882dd4281f0457c7a"
+    }
+  },
+  "originalScripts": {
+    "typecheck": "npm run typecheck:unit && npm run typecheck:runtime",
+    "typecheck:unit": "node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit",
+    "typecheck:runtime": "node --max-old-space-size=8192 node_modules/typescript/bin/tsc -p tsconfig.runtime-test.json --noEmit"
+  },
+  "canonicalCompilerVersion": "5.9.3",
+  "currentBudget": {
+    "minHeapMiB": 10240,
+    "maxHeapMiB": 12288,
+    "heapStepMiB": 256,
+    "minReserveMiB": 3072,
+    "reservePercent": 15,
+    "canonicalTimeoutMinutes": 20,
+    "nativeTimeoutMinutes": 30,
+    "nativeSharedDeadlineMs": 1320000,
+    "nativeChildTimeoutMs": 120000,
+    "nativeChildHeapMiB": 8192
+  }
+}

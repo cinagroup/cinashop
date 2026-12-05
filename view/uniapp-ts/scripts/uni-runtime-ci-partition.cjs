@@ -8,6 +8,7 @@ const {readFileSync,lstatSync,realpathSync}=require('node:fs');
 const {resolve,delimiter}=require('node:path');
 const {spawnSync}=require('node:child_process');
 const assert=require('node:assert/strict');
+const {projectCompilerJobsToD288}=require('../../../workers-ts/scripts/worker-compiler-budget-contract.cjs');
 const base=resolve(__dirname,'..');
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const image=bytes=>({bytes:bytes.length,sha256:sha(bytes),gitBlobSha1:createHash('sha1')
@@ -114,6 +115,10 @@ function executePartition(plan,id,spawn=spawnSync){
 }
 function verifyWorkflow(document,candidate=manifest){
   verifyManifest(candidate);
+  // D289 admits exactly the two separately pinned Worker resource job
+  // changes. The existing Uni graph and every unrelated job are still
+  // verified by the original complete D288 physical partition assertions.
+  document=projectCompilerJobsToD288(document);
   const preserved=structuredClone(document);
   for(const id of ['uniapp','uni-core','uni-toolchain'])delete preserved.jobs[id];
   assert.equal(sha(JSON.stringify(preserved)),candidate.unchangedWorkflowGraphSha256,

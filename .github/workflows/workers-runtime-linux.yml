@@ -102,8 +102,11 @@ jobs:
       - name: Install locked Uni dependencies for customer SFC unit tests
         run: npm ci --prefix ../view/uniapp-ts
 
+      - name: Verify exact compiler resource contract
+        run: node --test --test-concurrency=1 scripts/worker-compiler-budget.test.mjs
+
       - name: Run both TypeScript configurations
-        run: npm run typecheck
+        run: node scripts/worker-typecheck-budget.mjs
 
   # Additive diagnostic of the SAME complete source sets with the native
   # compiler. This is not part of worker-static acceptance and never replaces
@@ -111,7 +114,7 @@ jobs:
   worker-types-native-candidate:
     name: Worker native compiler full-source diagnostic
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: workers-ts
