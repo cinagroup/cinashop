@@ -8,7 +8,7 @@ const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
 const proof=JSON.parse(physical('workers-ts/test/fixtures/product-community-compiler-budget-predecessors-20261205.json')) as {predecessorCommit:string;sources:Array<{file:string;current:ReturnType<typeof image>;predecessor:ReturnType<typeof image>}>};
 describe('exact product community and compiler budget successor (historical inputs only)',()=>{
-  it('pins only the 21 modified existing sources to the immutable exact previous release',()=>{
+  it('pins only the 22 modified existing sources to the immutable exact previous release',()=>{
     expect(proof.predecessorCommit).toBe('db26711f8841e824ec2daed82848865ac772f38b');
     expect(proof.sources.map(row=>row.file)).toEqual([
       ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
@@ -26,6 +26,7 @@ describe('exact product community and compiler budget successor (historical inpu
       "workers-ts/test/admin-fab-settings.test.ts",
       "workers-ts/test/admin-product-detail-design-coverage.test.ts",
       "workers-ts/test/ci-gate-capacity.test.ts",
+      "workers-ts/test/helpers/providerHistoricalInputs.ts",
       "workers-ts/test/helpers/seckillVisibilitySourceBinding.cjs",
       "workers-ts/test/helpers/walletLabelColorsCiBudgetHistoricalInput.cjs",
       "workers-ts/test/helpers/walletLabelColorsCiBudgetHistoricalInput.ts",

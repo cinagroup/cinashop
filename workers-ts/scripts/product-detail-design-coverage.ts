@@ -44,6 +44,7 @@ export function productDetailDesignSourceFiles(): Record<string, string> {
     mobileDecoder: 'view/uniapp-ts/src/utils/productDetailDesign.ts',
     mobileProduct: 'view/uniapp-ts/src/api/productDetail.ts', orderApi: 'view/uniapp-ts/src/api/order.ts', activityApi: 'view/uniapp-ts/src/api/activity.ts', ordinary: 'view/uniapp-ts/src/pages/goods/detail.vue',
     couponFlow: 'view/uniapp-ts/src/composables/useProductCoupons.ts', couponApi: 'view/uniapp-ts/src/api/productCoupons.ts',
+    couponGuard: 'view/uniapp-ts/src/composables/ordinaryCouponClaimGuard.ts', couponCenterFlow: 'view/uniapp-ts/src/composables/useCouponCenter.ts',
     couponBuy: 'view/uniapp-ts/src/composables/useProductCouponBuy.ts', couponBuyJournal: 'view/common/productCouponBuyIntent.ts',
     couponBuyPreselection: 'view/common/productCouponBuyPreselection.ts', checkout: 'view/uniapp-ts/src/composables/useCheckout.ts',
     checkoutApi: 'view/common/checkoutApi.ts', orderCoupons: 'view/common/orderCoupons.ts',
@@ -313,7 +314,7 @@ export function inspectProductDetailDesignCoverage(screens: readonly string[], s
     && s('communityOverviewFlow').in('actions','void load(true)','valid()&&!error.value&&hasMore.value')
     && s('community').imports('@/composables/useProductCommunityOverview','useProductCommunityOverview')
     && s('community').has('=useProductCommunityOverview()')
-    && s('community').html('{{header.title}}','{{list.length}}/{{count}}','v-if="hasMore"','@tap="invoke(action.lease,action.more,$event)"')
+    && s('community').html('{{item.title}}','{{list.length}}/{{count}}','v-if="hasMore"','@tap="invoke(action.lease,action.more,$event)"')
     && ordinary.html('design.showCommunity','display.communityCount','display.community');
   const actualRanks = data.in('readRank','storeProduct.sales','storeProduct.ficti','storeProduct.star','storeProduct.collect','publicOrdinaryProductIdentitySql()','findIndex(row=>row.id===id)','rank=index+1')
     && data.call('readProductDetailExtras','readRank','tx','product.id','uid')
@@ -436,15 +437,25 @@ export function inspectProductDetailDesignCoverage(screens: readonly string[], s
     && s('couponFlow').call('scope','createProductCouponRequests','()=>current()&&epoch===generation&&id===productId.value')
     && s('couponFlow').in('current','!disposed&&active.value&&browserVisible&&validId(productId.value)&&persisted()')
     && s('couponFlow').in('persisted', "String(uni.getStorageSync('uni_token')||'')===auth.token", "(Number(uni.getStorageSync('uni_uid'))||0)===auth.uid")
-    && s('couponFlow').in('canClaim','!current()','!loggedIn.value','state.pending','state.journalBlocked','!item.claimable','received(item)','journal(auth.uid)===null')
+    && s('couponFlow').in('canClaim','!current()','!loggedIn.value','state.pending','state.journalBlocked','!item.claimable','received(item)','journal(auth.uid)===null','!ordinaryCouponJournalPresent(centerCouponClaimKey(auth.uid))')
     && s('couponFlow').in('journal','row.uid!==uid','!validId(row.productId)','!validId(row.couponId)')
     && s('couponFlow').ordered('save','uni.setStorageSync(productCouponClaimKey(row.uid),raw)','uni.getStorageSync(productCouponClaimKey(row.uid))!==raw')
     && s('couponFlow').call('save','uni.setStorageSync','productCouponClaimKey(row.uid)','raw')
     && s('couponFlow').call('save','uni.getStorageSync','productCouponClaimKey(row.uid)')
     && s('couponFlow').in('sameJournal','journal(row.uid)','live.attempt===row.attempt','live.couponId===row.couponId','live.productId===row.productId')
-    && s('couponFlow').in('claim','!canClaim(item)','uid=r.owner.uid','productId:id','if(!r.active())return','if(journal(uid))throw')
+    && s('couponFlow').in('claim','!canClaim(item)','uid=r.owner.uid','productId:id','if(!r.active())return','if(journal(uid)||ordinaryCouponJournalPresent(centerCouponClaimKey(uid)))throw')
+    && s('couponFlow').ordered('claim','if(!r.active())return','if(journal(uid)||ordinaryCouponJournalPresent(centerCouponClaimKey(uid)))throw','save(row)')
     && s('couponFlow').ordered('claim','save(row);state.pending=row','hooks.beforeDispatch?.(row)','const ownedId=await r.claim(couponId)',"if(!r.active()||!sameJournal(row)){outcome={kind:'stale'};return;}",'hooks.beforeConfirm?.(row,ownedId,\'grant\')','confirmed(row,ownedId)')
-    && s('couponFlow').call('claim','exclusive','uid') && s('couponFlow').call('claim','r.claim','couponId')
+    && s('couponFlow').imports('./ordinaryCouponClaimGuard','exclusiveCouponGrant')
+    && s('couponFlow').imports('./ordinaryCouponClaimGuard','ordinaryCouponJournalPresent')
+    && s('couponFlow').call('claim','exclusiveCouponGrant','uid') && s('couponFlow').call('claim','r.claim','couponId')
+    && s('couponGuard').in('centerCouponClaimKey','`cinashop-center-coupon-claim-v1-${uid}`')
+    && s('couponGuard').in('productCouponClaimKey','`cinashop-product-coupon-claim-v1-${uid}`')
+    && s('couponGuard').in('ordinaryCouponJournalPresent','uni.getStorageSync(key)',"raw!==undefined&&raw!==null&&raw!==''")
+    && s('couponGuard').in('exclusiveCouponGrant','!window.navigator?.locks?.request',
+      "window.navigator.locks.request(`cinashop-product-coupons-${uid}`,{mode:'exclusive',ifAvailable:true}",'if(!lock)throw','await action()','writers.has(uid)','writers.add(uid)','finally{writers.delete(uid);}')
+    && s('couponCenterFlow').imports('./ordinaryCouponClaimGuard','exclusiveCouponGrant')
+    && s('couponCenterFlow').in('claim','exclusiveCouponGrant(uid,','journal(uid)||ordinaryCouponJournalPresent(productCouponClaimKey(uid))')
     && s('couponFlow').call('claim','save','row') && s('couponFlow').call('claim','confirmed','row','ownedId')
     && s('couponFlow').call('check','r.receipt','row.productId','row.couponId')
     && s('couponFlow').call('check','confirmed','row','receipt.latestCouponUserId')

@@ -7,6 +7,7 @@ import { restoreWorkMomentDetailAdminInput } from './workMomentDetailAdminAudit'
 import { projectMembershipAuditReaderPredecessor } from './membershipAuditReaderSourceBinding';
 import { projectHomeCouponHistoricalInput } from './homeCouponHistoricalInput';
 import { projectInviteDashboardHistoricalInput } from './inviteDashboardHistoricalInput';
+import { projectProductCommunityCompilerBudgetHistoricalInput } from './productCommunityCompilerBudgetHistoricalInput';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
 interface Row {
@@ -172,6 +173,10 @@ export function projectProviderReaderWiring(file: string, source: string): strin
 
 /** Input to the November operations/transport proofs after their newer, independently checked layers. */
 export function projectProviderHistoricalInput(file: string, source: string): string {
+  // The capacity test reaches this provider readport as physical source;
+  // restore its exact D288 image once before applying the older provider proof.
+  if (file === 'workers-ts/test/ci-gate-capacity.test.ts')
+    source = projectProductCommunityCompilerBudgetHistoricalInput(file, source);
   const row = proof.sourceHistory.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }

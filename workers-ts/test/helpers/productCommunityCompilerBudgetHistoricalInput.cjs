@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/product-community-compiler-budget-predecessors-20261205.json'));
-if (sha(raw) !== '4ad66da468b445ef8bbe20b182c328ca9c148996fd6ee042942832e89d60020f') throw Error('Product community and compiler budget immutable source proof differs');
+if (sha(raw) !== 'ee8a0093b3174ceecf4eb197ae1e2ea53caa651c756b9c80a1b55070b93a017f') throw Error('Product community and compiler budget immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'product-community-compiler-budget-predecessors/v1' ||
