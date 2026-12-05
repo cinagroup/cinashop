@@ -1,3 +1,4 @@
+import {projectRefundReferenceRoutes,projectRefundReferenceRules} from './helpers/refundReferenceRouteBinding';
 import { createHash } from 'node:crypto';
 import { readFileSync as readNativeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -30,8 +31,8 @@ const manifestRoutes = (text: string): Set<string> => {
 describe('standalone historical frontend parity route input boundary', () => {
   it('admits both complete physical runtime registries and their actual matching manifest before the strict dated chain', () => {
     const currentManifest = manifestRoutes(readNativeFileSync(resolve(root, 'view/uniapp-ts/src/pages.json'), 'utf8'));
-    expect(currentManifest.size).toBe(162);
-    expect(routeHash(currentManifest)).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');
+    expect(currentManifest.size).toBe(163);expect(projectRefundReferenceRoutes(currentManifest).size).toBe(162);
+    expect(routeHash(currentManifest)).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(currentManifest))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');
     expect([...clientRoutes].sort()).toEqual([...currentManifest].sort());
     expect([...serverRoutes].sort()).toEqual([...currentManifest].sort());
     for (const routes of [clientRoutes, serverRoutes]) {
@@ -50,7 +51,7 @@ describe('standalone historical frontend parity route input boundary', () => {
   it('admits both complete actual alias ledgers before exact successor edits and the unchanged older alias reversal', () => {
     expect(Object.keys(clientRules)).toHaveLength(116);
     expect(clientRules).toEqual(serverRules);
-    expect(ruleHash(clientRules)).toBe('ddb4becfdda9dc548c9db5b3dae8cddc0dbe61f2aa5fd95a108ee0b3650b82af');
+    expect(ruleHash(clientRules)).toBe('c7df8c0775e2d918ec622fa4ef13ce69d3ccc2ff94bb3195b8c77179d41df6de');expect(ruleHash(projectRefundReferenceRules(clientRules))).toBe('ddb4becfdda9dc548c9db5b3dae8cddc0dbe61f2aa5fd95a108ee0b3650b82af');
     for (const rules of [clientRules, serverRules]) {
       const dated = projectStandaloneFrontendParityDatedRules(rules);
       expect(Object.keys(dated)).toHaveLength(115);
@@ -79,7 +80,7 @@ describe('standalone historical frontend parity route input boundary', () => {
     const dated = projectStandaloneFrontendParityDatedRoutes(clientRoutes);
     for (const forged of [missing, extra, replaced, dated, reverseMembershipRightsRegisteredRoutes(dated)])
       expect(() => projectStandaloneFrontendParityDatedRoutes(forged)).toThrow();
-    expect(routeHash(clientRoutes)).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');
+    expect(routeHash(clientRoutes)).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(clientRoutes))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');
   });
 
   it('rejects missing, extra, replaced, reordered or dated aliases without changing the physical alias ledger', () => {
@@ -91,7 +92,7 @@ describe('standalone historical frontend parity route input boundary', () => {
     const dated = projectStandaloneFrontendParityDatedRules(clientRules);
     for (const forged of [missing, extra, replaced, reordered, dated, reverseMembershipRightsLegacyRules(dated)])
       expect(() => projectStandaloneFrontendParityDatedRules(forged)).toThrow();
-    expect(ruleHash(clientRules)).toBe('ddb4becfdda9dc548c9db5b3dae8cddc0dbe61f2aa5fd95a108ee0b3650b82af');
+    expect(ruleHash(clientRules)).toBe('c7df8c0775e2d918ec622fa4ef13ce69d3ccc2ff94bb3195b8c77179d41df6de');expect(ruleHash(projectRefundReferenceRules(clientRules))).toBe('ddb4becfdda9dc548c9db5b3dae8cddc0dbe61f2aa5fd95a108ee0b3650b82af');
   });
 });
 

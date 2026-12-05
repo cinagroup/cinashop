@@ -1,0 +1,49 @@
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,expect,it} from 'vitest';
+import {REGISTERED_PAGE_ROUTES as clientRoutes,LEGACY_ROUTE_RULES as clientRules,resolveRegisteredPageRoute as clientResolve} from '../../view/uniapp-ts/src/config/navigation';
+import {REGISTERED_PAGE_ROUTES as serverRoutes,LEGACY_ROUTE_RULES as serverRules,resolveRegisteredPageRoute as serverResolve} from '../src/services/content/FabRouteRegistry';
+import {fabLink} from '../src/services/admin/AdminFabSettingsInput';
+import {projectRefundReferenceRoutes,projectRefundReferenceRules} from './helpers/refundReferenceRouteBinding';
+const root=resolve(import.meta.dirname,'../..'),page='/pages/goods/order_after_details/index',modern='/pages/order/refundDetail';
+const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+describe('actual legacy refund notice reference route and strict paired aliases',()=>{
+  it('registers one precise old notification page before existing modern refund detail, retains all162 ordered predecessors and exact mirrored registries',()=>{
+    const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
+    const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
+    expect(routes).toHaveLength(163);expect(new Set(routes).size).toBe(163);
+    expect(routes[routes.indexOf(page)+1]).toBe(modern);
+    expect(sha(routes.filter((p:string)=>p!==page))).toBe('a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');
+    expect(manifest.pages.filter((v:{path:string})=>v.path===page.slice(1))).toEqual([{path:page.slice(1),style:{navigationBarTitleText:'退款详情'}}]);
+    expect(existsSync(resolve(root,'view/uniapp-ts/src'+page+'.vue'))).toBe(true);
+    expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+    expect(clientRules).toEqual(serverRules);expect(Object.keys(clientRules)).toHaveLength(116);
+    expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectRefundReferenceRoutes(serverRoutes)).toEqual(projectRefundReferenceRoutes(clientRoutes));
+    expect(projectRefundReferenceRules(clientRules)[page]).toEqual({target:modern,coverage:'partial_replacement'});
+  });
+  it('admits only exact raw notice pairs and retains the old business reference without ever mapping it directly to a numeric detail',()=>{
+    expect(clientRules[page]).toEqual({target:page,coverage:'partial_replacement'});
+    for(const ref of ['refund71','refund_1-2','001','Z'.repeat(50)]){
+      const q='order_id='+ref+'&isReturen=1',target=page+'?'+q;
+      expect(clientResolve(page,q)).toBe(target);expect(serverResolve(page,q)).toBe(target);
+      expect(fabLink(target)).toMatchObject({target,kind:'page',partial:true});
+    }
+    for(const resolver of [clientResolve,serverResolve]){
+      expect(resolver(modern,'id=71')).toBe(modern+'?id=71');
+      expect(resolver('/pages/order/refundList')).toBe('/pages/order/refundList');
+    }
+  });
+  it('rejects unpaired, reordered, duplicated, escaped, overlong and unknown notification queries in both actual registries and managed FAB',()=>{
+    for(const q of ['', 'order_id=71', 'isReturen=1&order_id=71','order_id=&isReturen=1','order_id=%37%31&isReturen=1','order_id=71&isReturen=0','order_id=71&isReturn=1','order_id=71&isReturen=1&uid=7','order_id=71&order_id=72&isReturen=1','order_id=71&isReturen=1\n','order_id='+ 'x'.repeat(51)+'&isReturen=1','order_id=abc.def&isReturen=1','refund_id=71&isReturen=1']){
+      expect(clientResolve(page,q),q).toBe('');expect(serverResolve(page,q),q).toBe('');
+      expect(()=>fabLink(page+(q?'?'+q:''))).toThrow();
+    }
+  });
+  it('historical projection rejects exact predecessor, missing, tampered and unknown complete images',()=>{
+    const prior=projectRefundReferenceRoutes(clientRoutes),rules=projectRefundReferenceRules(clientRules);
+    expect(prior.has(page)).toBe(false);expect(prior.has(modern)).toBe(true);expect(rules[page]).toEqual({target:modern,coverage:'partial_replacement'});
+    for(const invalid of [prior,new Set([...clientRoutes,'/pages/unknown']),new Set([...clientRoutes].filter(p=>p!==modern))])expect(()=>projectRefundReferenceRoutes(invalid)).toThrow('complete current registered routes differ');
+    for(const invalid of [rules,{...clientRules,[page]:{target:page,coverage:'candidate_covered'}},{...clientRules,[page]:{target:modern,coverage:'partial_replacement'}}])expect(()=>projectRefundReferenceRules(invalid)).toThrow('complete current route aliases differ');
+  });
+});

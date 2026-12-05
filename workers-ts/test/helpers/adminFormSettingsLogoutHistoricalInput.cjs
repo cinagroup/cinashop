@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectAdminCmsUserReadHistoricalInput } = require('./adminCmsUserReadHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-form-settings-logout-predecessors-20261205.json'));
 if (sha(raw) !== '8a253380c9f689856b1631f09ef27e0bae60c961313c8cbceedde5be53548c1d') throw Error('Admin form and settings logout immutable source proof differs');
@@ -17,7 +18,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminFormSettingsLogoutHistoricalInput(file, source) {
+function projectD291AdminFormSettingsLogoutHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin form and settings logout complete current source differs');
@@ -36,4 +37,7 @@ function projectAdminFormSettingsLogoutHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Admin form and settings logout complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminFormSettingsLogoutHistoricalInput};
+function projectAdminFormSettingsLogoutHistoricalInput(file, source) {
+  return projectD291AdminFormSettingsLogoutHistoricalInput(file, projectAdminCmsUserReadHistoricalInput(file, source));
+}
+module.exports={projectAdminFormSettingsLogoutHistoricalInput,projectD291AdminFormSettingsLogoutHistoricalInput};

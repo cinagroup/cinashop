@@ -1,3 +1,4 @@
+import {projectRefundReferenceRoutes} from './helpers/refundReferenceRouteBinding';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
@@ -10,7 +11,7 @@ const root=resolve(import.meta.dirname,'../..'),old='/pages/goods/goodsDiscover/
 describe('actual product community scoped legacy and canonical navigation',()=>{
   it('retains 161 registered pages and 116 aliases with exact server/client paired target',()=>{
     const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
-    expect(manifest.pages).toHaveLength(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);
+    expect(manifest.pages).toHaveLength(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);
     expect(existsSync(resolve(root,'view/uniapp-ts/src'+page+'.vue'))).toBe(true);
     expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual(manifest.pages.map((r:{path:string})=>'/'+r.path).sort());
     expect(clientRules).toEqual(serverRules);expect(Object.keys(clientRules)).toHaveLength(116);

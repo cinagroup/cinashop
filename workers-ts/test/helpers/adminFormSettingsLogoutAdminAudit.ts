@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { decodeMembershipAuditBytes, verifyMembershipImage } from './membershipAuditReaderSourceBinding';
 import { projectAdminFormSettingsLogoutHistoricalInput } from './adminFormSettingsLogoutHistoricalInput';
+import { projectAdminCmsUserReadHistoricalInput } from './adminCmsUserReadHistoricalInput';
+import { restoreAdminCmsUserReadAdminReport } from './adminCmsUserReadAdminAudit';
 
 interface Route { method: string; path: string; line: number; handler: string; availability: string; source?: string }
 type Image = Parameters<typeof verifyMembershipImage>[1];
@@ -32,12 +34,14 @@ if (proof.schema !== 'admin-form-settings-logout-admin-audit/v1' ||
     ])) throw Error('Admin form exact live audit scope differs');
 
 export function restoreAdminFormSettingsLogoutAdminInput(file: string, source: Buffer): Buffer {
+  if(file==='workers-ts/src/routes/v1/index.ts')
+    return Buffer.from(projectAdminCmsUserReadHistoricalInput(file,decodeMembershipAuditBytes(source)),'utf8');
   return file === routeFile
     ? Buffer.from(projectAdminFormSettingsLogoutHistoricalInput(file, decodeMembershipAuditBytes(source)), 'utf8')
     : source;
 }
 
-export function restoreAdminFormSettingsLogoutAdminReport(source: Buffer): Buffer {
+export function restoreD291AdminFormSettingsLogoutAdminReport(source: Buffer): Buffer {
   verifyMembershipImage(source, proof.currentReport);
   const report = JSON.parse(decodeMembershipAuditBytes(source)) as Report;
   const backend = report.backend, routes = backend.registeredRoutes;
@@ -62,4 +66,8 @@ export function restoreAdminFormSettingsLogoutAdminReport(source: Buffer): Buffe
   const previous = Buffer.from(JSON.stringify(report, null, 2) + '\n');
   verifyMembershipImage(previous, proof.predecessorReport);
   return previous;
+}
+
+export function restoreAdminFormSettingsLogoutAdminReport(source:Buffer):Buffer {
+  return restoreD291AdminFormSettingsLogoutAdminReport(restoreAdminCmsUserReadAdminReport(source));
 }

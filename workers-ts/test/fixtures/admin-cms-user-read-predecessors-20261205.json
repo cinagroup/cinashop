@@ -1,0 +1,931 @@
+{
+  "schema": "admin-cms-user-read-predecessors/v1",
+  "predecessorCommit": "0da7b94313000312debc42a4d1e2929da8b23d25",
+  "sources": [
+    {
+      "file": ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
+      "current": {
+        "bytes": 4846,
+        "sha256": "99bea2b6831020f782967a01be07d3f1e1869b291f47fde83be8fb5a377fbed1",
+        "gitBlobSha1": "ae6dc88a391c63d8647f518a798cdaa939b33820"
+      },
+      "predecessor": {
+        "bytes": 4717,
+        "sha256": "689580a23feb1570e9122296f83248d8abb8c5c3a238fa970345a582b486b558",
+        "gitBlobSha1": "cf216a5de439456ba82d649cb5e867d421326e4d"
+      },
+      "inverseEdits": [
+        {
+          "start": 2682,
+          "removeBytes": 67,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2805,
+          "removeBytes": 62,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/scripts/admin-navigation-runtime.test.cjs",
+      "current": {
+        "bytes": 4782,
+        "sha256": "def633da70222af8ecb36cc98b1c316cfe4e9bbad3172bf39172fdf512fc272c",
+        "gitBlobSha1": "d70e844dbd55bba96cf5c7be78ce9c5038b4c180"
+      },
+      "predecessor": {
+        "bytes": 4644,
+        "sha256": "184c8c567d51af4207bf5a4d21cc342dd4149771e9fa0dd4f3d7abeaacd40589",
+        "gitBlobSha1": "bb967615ee17a57f88b8138758f49da8ab9f589a"
+      },
+      "inverseEdits": [
+        {
+          "start": 4644,
+          "removeBytes": 138,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/router/index.ts",
+      "current": {
+        "bytes": 31808,
+        "sha256": "7152855c36e0e8c03f90fed74fb75dc9539cbb14fa3d6555cf29763242f32fe7",
+        "gitBlobSha1": "2d07a5706099846f3c70243bd12b44b02f79bc36"
+      },
+      "predecessor": {
+        "bytes": 31761,
+        "sha256": "935f0cbb8431f2b110995555d6e8dd99042ed98b41d56d45ca0bf4e2be2ece53",
+        "gitBlobSha1": "f9a3a8fc3f4255f5a2e0ca47e966c6ca1ebae3ac"
+      },
+      "inverseEdits": [
+        {
+          "start": 24103,
+          "removeBytes": 47,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/account-settings-runtime.test.cjs",
+      "current": {
+        "bytes": 38774,
+        "sha256": "21d677e5e303145a1c0bc92064607f40d03801e0a2be47000883e50f168eb773",
+        "gitBlobSha1": "5a8ad5b85408c69366556df8d4607f11db01486f"
+      },
+      "predecessor": {
+        "bytes": 38518,
+        "sha256": "865906565f8c0bebef22056edf13788276ac5f398fcbe48e94a633f70f914cda",
+        "gitBlobSha1": "e636784bc1aeb02fddf42a1c8d0cff24ee95a281"
+      },
+      "inverseEdits": [
+        {
+          "start": 11185,
+          "removeBytes": 656,
+          "restoreUtf8": "  assert.equal(routes.length,162);assert.equal(new Set(routes).size,162);assert.equal(routes[routes.indexOf(PAGE)+1],TARGETS[0]);assert.equal(m.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'账户设置');\n  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/invite-friend-runtime.test.cjs",
+      "current": {
+        "bytes": 22422,
+        "sha256": "f433047a1e68168430577a692ffbb084b31d2fafec0aefa077083bad741d1c75",
+        "gitBlobSha1": "1b768cf683da16cb412f3654b229de30eede89d9"
+      },
+      "predecessor": {
+        "bytes": 22151,
+        "sha256": "71f7552d8db2a679e3fbc7a41b9dfc96e4bbc5edd7fd9ccaed55aad760d5aadf",
+        "gitBlobSha1": "aaa5a3c13d56a5bfcf9da4a1d8c66c45a036f1ad"
+      },
+      "inverseEdits": [
+        {
+          "start": 20802,
+          "removeBytes": 913,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,162);assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/spendingRecords'));assert.ok(pages.includes('/pages/user/wallet'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/member-spending-runtime.test.cjs",
+      "current": {
+        "bytes": 26138,
+        "sha256": "a62eb1f887dd428152e56a20247f7e479ec30be96a2045bf7abafae7775ec63d",
+        "gitBlobSha1": "688ef24d63760619cbe2c30495ba1bc12998560b"
+      },
+      "predecessor": {
+        "bytes": 25867,
+        "sha256": "597dcd4c323224824ae56f1fec9888cb7a516d14a3510fca58ed9e5ad3d6dffe",
+        "gitBlobSha1": "d10cbd4528825752450d3c59b4659061d68c5f33"
+      },
+      "inverseEdits": [
+        {
+          "start": 9221,
+          "removeBytes": 986,
+          "restoreUtf8": " const registry=r.load(path.join(root,'src/config/navigation.ts'));assert.equal(registry.resolveRegisteredPageRoute(legacy),route);const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,162);assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/wallet'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/merchant-orders-runtime.test.cjs",
+      "current": {
+        "bytes": 38940,
+        "sha256": "7d73fa1cbbbdddffc39c4a85d505c8b8649e376cc75e0de57d0f9bbbe64e0e99",
+        "gitBlobSha1": "ecc63fca3e336b604f73e2c6a51f997c45a0ff77"
+      },
+      "predecessor": {
+        "bytes": 38748,
+        "sha256": "c67b30c6b2dcd5831fc54c79f4a11f4b57a3dcc75e0b62f486ec26e52b725ae8",
+        "gitBlobSha1": "69393758ca20bd1b33ad4d07b6223487efc220e7"
+      },
+      "inverseEdits": [
+        {
+          "start": 8900,
+          "removeBytes": 511,
+          "restoreUtf8": " assert.equal(live.length,162);assert.equal(new Set(live).size,162);assert.equal(live[0],'pages/index/index');assert.equal(live[live.indexOf('pages/user/profile')-1],'pages/user/settings');assert.equal(hash(live.filter(p=>p!=='pages/user/settings')),'8f7ac72275dd0bd840ae2d7e8a00b253b5ab49a5280c764e3a9e18df8377f2e8');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/refund-records-lifecycle.test.cjs",
+      "current": {
+        "bytes": 21190,
+        "sha256": "713499bb95b8dcff1cf11fe1ecc3af8dbb0f30e58deb563e2ac88b2c09173af3",
+        "gitBlobSha1": "a0e71dda197e452b4487c35a788370e7be485e81"
+      },
+      "predecessor": {
+        "bytes": 21047,
+        "sha256": "3900559eb9962836c9591d0dc623322f7014ef42389222469d9e6dc0acc6aa98",
+        "gitBlobSha1": "f79ad480737d870a29b1fed835fde60c671af0a1"
+      },
+      "inverseEdits": [
+        {
+          "start": 21047,
+          "removeBytes": 143,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs",
+      "current": {
+        "bytes": 31284,
+        "sha256": "e307f58eeb174d63ca6377a76fa0b351c4b77b3d69c10cb5050b9f2fc010aef7",
+        "gitBlobSha1": "1089568515662dedec8a8ef1e84d60498d0af653"
+      },
+      "predecessor": {
+        "bytes": 31013,
+        "sha256": "bd80fb96c4af79ce209037d0fda8f8bec9c069f3a309e1f05c9a64286d4923bb",
+        "gitBlobSha1": "e4afe4918a0c40a62255ea8e03c38469c4c1c2ea"
+      },
+      "inverseEdits": [
+        {
+          "start": 14258,
+          "removeBytes": 825,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,162);assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.equal(pages[pages.indexOf(bill)-1],wallet);assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "current": {
+        "bytes": 26159,
+        "sha256": "48fa5bcea75a7c57fc133e2286e33f181bccb9f0189e080dfe8f845847765888",
+        "gitBlobSha1": "eccc7b7f4faef482b25117ff12c27670fab0fb3d"
+      },
+      "predecessor": {
+        "bytes": 25894,
+        "sha256": "88451cf5ed0c086dcaadd01ffd4f95d03317e7b6af43964ab9669bfa2e687a10",
+        "gitBlobSha1": "b05d614bd8a803f388b0d6f5929f8f856365bc4d"
+      },
+      "inverseEdits": [
+        {
+          "start": 3987,
+          "removeBytes": 44,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19650,
+          "removeBytes": 131,
+          "restoreUtf8": "  \"/pages/goods/order_after_details/index\": { target: \"/pages/order/refundDetail\", coverage: \"partial_replacement\" },\n"
+        },
+        {
+          "start": 24401,
+          "removeBytes": 208,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages.json",
+      "current": {
+        "bytes": 23499,
+        "sha256": "710fb4eac42561a12fc2050935aeaf767f17492df3d6941d3246fba8d267c578",
+        "gitBlobSha1": "9b2f8a8b74d930a4f41896560881d0be21b6bc25"
+      },
+      "predecessor": {
+        "bytes": 23357,
+        "sha256": "fb8ddb163a07dbe00b00c295e2a34d4a060842ff6e3497daaad4e41891b3e01e",
+        "gitBlobSha1": "311f87a55432ca235f8ebefe434fd8f27cb6179a"
+      },
+      "inverseEdits": [
+        {
+          "start": 8965,
+          "removeBytes": 142,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1697,
+        "sha256": "c17a1519ad120c7735725c4ddd1c1ebb01577cdc37edab995aa2069eda32298d",
+        "gitBlobSha1": "f74d38fd839563854a73811afbe3bbcccfceb793"
+      },
+      "predecessor": {
+        "bytes": 1588,
+        "sha256": "c96d910a0912e01f1296f6142b1ef89981646630c164a9697cfcf9e0a1e25422",
+        "gitBlobSha1": "66c5024ff1858d3379dab008f1004546e80dd3a7"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 1325,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-icons-pg16.spec.ts', 'hosted-test/wallet-recommendation-activity-frame-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-colors-pg16.spec.ts', 'hosted-test/product-community-overview-pg16.spec.ts', 'hosted-test/admin-form-definition-compatibility-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 130874,
+        "sha256": "1c24111dcc330b3acfb2829d616ae427be5ccbbc85690a473c699fbc15fe0cdd",
+        "gitBlobSha1": "09839210012f513de6b3ca25e69913bdf38bd139"
+      },
+      "predecessor": {
+        "bytes": 130402,
+        "sha256": "b5b5db51d02569aed9488f7ab48e3c1a6e92effd03131a2be7ae020b6ba1f420",
+        "gitBlobSha1": "51435e886711829147dc9ee49c796d5d66d660b3"
+      },
+      "inverseEdits": [
+        {
+          "start": 13765,
+          "removeBytes": 103,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 109131,
+          "removeBytes": 369,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 200760,
+        "sha256": "5c6d8d6afab43012b813604db148838414c67232f05792daf2247e2649f77bd5",
+        "gitBlobSha1": "3a706aa07ffd7ba4b95e16b0fc682700bde4dbac"
+      },
+      "predecessor": {
+        "bytes": 200487,
+        "sha256": "32eb1e8edb2e831c02007634cbaee070bf4cc6eb04cd4c7c15f895daacc4e390",
+        "gitBlobSha1": "d257654f022aa5c1e8fac66ddec0cbd04d5b2287"
+      },
+      "inverseEdits": [
+        {
+          "start": 331,
+          "removeBytes": 93,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 61648,
+          "removeBytes": 180,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminPermissionService.ts",
+      "current": {
+        "bytes": 154292,
+        "sha256": "20dbd5093e1069cf944e9cca3cd8ecb8e171537ebb36c4758086cf3e3b01d2a2",
+        "gitBlobSha1": "40a3d0998c135e88770f87c56c27ad4796f5269b"
+      },
+      "predecessor": {
+        "bytes": 154050,
+        "sha256": "255b1737389bf02e55157378a9cb1dfeb08e83d43228176ec223370208affd5e",
+        "gitBlobSha1": "063a3f53c1ce4c3cc5b69f826b0b31c1b8c28e29"
+      },
+      "inverseEdits": [
+        {
+          "start": 409,
+          "removeBytes": 100,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 37186,
+          "removeBytes": 95,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 103003,
+          "removeBytes": 69,
+          "restoreUtf8": "/** Physical alias reads require an existing config grant; they must not turn\n"
+        },
+        {
+          "start": 103231,
+          "removeBytes": 174,
+          "restoreUtf8": "  return legacyFormDefinitionNamespace(normalizeAdminRoute(apiUrl)) ? null : requiredAdminPermission(method, apiUrl);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 26237,
+        "sha256": "e1a87f2fd19ee3d6ffda4ae0ba96331353524aa1655ab00639f50630ef494852",
+        "gitBlobSha1": "62191151ab88fcd5b0f35dde23c5870f3727104b"
+      },
+      "predecessor": {
+        "bytes": 25972,
+        "sha256": "4572306a9db2d243f8b4a7e19b30a91215c23dc5947f6aaa493c3e60683ad7b7",
+        "gitBlobSha1": "d76cda4ec2660c29c0455cd86d97de5ecad1570c"
+      },
+      "inverseEdits": [
+        {
+          "start": 4043,
+          "removeBytes": 44,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19706,
+          "removeBytes": 131,
+          "restoreUtf8": "  \"/pages/goods/order_after_details/index\": { target: \"/pages/order/refundDetail\", coverage: \"partial_replacement\" },\n"
+        },
+        {
+          "start": 24079,
+          "removeBytes": 208,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/account-settings-route-continuity.test.ts",
+      "current": {
+        "bytes": 4519,
+        "sha256": "812159f64a3bff666992cb4424788aa1288370a557290ab7012598cb4413adc1",
+        "gitBlobSha1": "e731e5feac75bf25bdcbbc1036534958ea33599c"
+      },
+      "predecessor": {
+        "bytes": 4369,
+        "sha256": "21bfd7da56e77392dc0359cbaaf8011bfe60cdcf0ad8fdab41ad71640e12c815",
+        "gitBlobSha1": "7026dc39be0ed4e85b20fdfb0405b8a6e57817e8"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1208,
+          "removeBytes": 169,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(162);expect(manifest.pages[0].path).toBe('pages/index/index');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-form-settings-logout-admin-audit.test.ts",
+      "current": {
+        "bytes": 6637,
+        "sha256": "f41f09c4ff84cbb2b12844a53e93cd8c37a69440e1cff19bd4330438936d46f1",
+        "gitBlobSha1": "f95e64b135e4b82a9cdaf306aac8a181c6a589b7"
+      },
+      "predecessor": {
+        "bytes": 6022,
+        "sha256": "b78fc109c7e0c70160ac8c150d8c53b60359dbc3739f42e119b960d38319fbfb",
+        "gitBlobSha1": "03b41d8c530c7c5bce44a616bbba4bfadc0b0612"
+      },
+      "inverseEdits": [
+        {
+          "start": 345,
+          "removeBytes": 385,
+          "restoreUtf8": "import { restoreAdminFormSettingsLogoutAdminInput, restoreAdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';\n"
+        },
+        {
+          "start": 2075,
+          "removeBytes": 206,
+          "restoreUtf8": "    const report = live(), physical = encode(report);\n"
+        },
+        {
+          "start": 2821,
+          "removeBytes": 78,
+          "restoreUtf8": "    const previous = restoreAdminFormSettingsLogoutAdminReport(physical);\n"
+        },
+        {
+          "start": 3559,
+          "removeBytes": 74,
+          "restoreUtf8": "    expect(() => verifyWorkHistoryAdminReport(physical)).not.toThrow();\n"
+        },
+        {
+          "start": 5837,
+          "removeBytes": 318,
+          "restoreUtf8": "    expect(sha(current)).toBe('b5b5db51d02569aed9488f7ab48e3c1a6e92effd03131a2be7ae020b6ba1f420');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-form-settings-logout-source-continuity.test.ts",
+      "current": {
+        "bytes": 3520,
+        "sha256": "f06f82f9336118b04b77c51d8e16c574dcc0e1edfd95b33e1a32d9658627e493",
+        "gitBlobSha1": "b924cf3b87bc2ceff27c5879f66de26e98fd785e"
+      },
+      "predecessor": {
+        "bytes": 3315,
+        "sha256": "fe21e2a8ae03b42283accf0c19a619ba98aea0211fb3a7ca62fcdf1a31c84d5f",
+        "gitBlobSha1": "c562a7e70e9a70b0b30e30586c19ff3a409626fe"
+      },
+      "inverseEdits": [
+        {
+          "start": 156,
+          "removeBytes": 260,
+          "restoreUtf8": "import {projectAdminFormSettingsLogoutHistoricalInput} from './helpers/adminFormSettingsLogoutHistoricalInput';\n"
+        },
+        {
+          "start": 2968,
+          "removeBytes": 261,
+          "restoreUtf8": "    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);\n    const before=projectAdminFormSettingsLogoutHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 3380,
+          "removeBytes": 130,
+          "restoreUtf8": "      expect(()=>projectAdminFormSettingsLogoutHistoricalInput(row.file,invalid)).toThrow('complete current source differs');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-purchased-label-alias.test.ts",
+      "current": {
+        "bytes": 13402,
+        "sha256": "21dd7f468014025dfb8add78ea3a44e1b5bd6311f547101af41d83b2e944024f",
+        "gitBlobSha1": "a8543599d07d209b4a3e656a1f751e37ab8a50de"
+      },
+      "predecessor": {
+        "bytes": 13242,
+        "sha256": "ed8a111d3a589af1320812993a7f3dc5e48a21872ff6e45b9ca0f7f4d4dbbd36",
+        "gitBlobSha1": "8abbcb6d2958d3c7dbeae5219c03e52762853523"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12598,
+          "removeBytes": 127,
+          "restoreUtf8": "    expect(REGISTERED_PAGE_ROUTES.size).toBe(162);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 26418,
+        "sha256": "83c259a537eb4b95a87001de058a08c230393b359f3462d1622756716b64912f",
+        "gitBlobSha1": "c65157d875c148485ff2a714cbc11541bacfd800"
+      },
+      "predecessor": {
+        "bytes": 25298,
+        "sha256": "c0ad79e6276bc30fe214bf143897fb557b3bf1855418d4e68d01e98c63fdbc82",
+        "gitBlobSha1": "bea4b6b5403a49063d6cf09d6ca3985f1dd5dadb"
+      },
+      "inverseEdits": [
+        {
+          "start": 1632,
+          "removeBytes": 242,
+          "restoreUtf8": "import { restoreAdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';\n"
+        },
+        {
+          "start": 12969,
+          "removeBytes": 605,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818',776935]);\n  const d290Report=restoreAdminFormSettingsLogoutAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 13935,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2061);\n"
+        },
+        {
+          "start": 14256,
+          "removeBytes": 622,
+          "restoreUtf8": "  const routeFile='workers-ts/src/routes/v1/index.ts',route=readNativeFileSync(resolve(root,routeFile)),priorRoute=restoreSearchDiscoveryAdminInput(routeFile,route);\n"
+        },
+        {
+          "start": 15140,
+          "removeBytes": 247,
+          "restoreUtf8": "  expect(live.backend.rootRouteSources[2]).toEqual({file:routeFile,sha256:sha(route)});\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 32644,
+        "sha256": "65b6422fcace3fe3d51a77f4a23fff14928d99dcf525ffea2acd92f4e84ba3ff",
+        "gitBlobSha1": "38f2f2f7df13cf4122c8367a867ab76dafb5ffdb"
+      },
+      "predecessor": {
+        "bytes": 32165,
+        "sha256": "8a0772bb72c6087fe17c30213c8b17f98f32e161d8a83e2aeba972068603b8e1",
+        "gitBlobSha1": "3642c91119fae8fd381fb4adab030e8d6c1c5d1d"
+      },
+      "inverseEdits": [
+        {
+          "start": 1571,
+          "removeBytes": 200,
+          "restoreUtf8": "import { restoreAdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';\n"
+        },
+        {
+          "start": 14136,
+          "removeBytes": 621,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818',776935]);\n  const d290Report=restoreAdminFormSettingsLogoutAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 15118,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2061);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/accountSettingsRouteBinding.ts",
+      "current": {
+        "bytes": 1932,
+        "sha256": "3a6e1ed83640b233bce4f564aab782d2867474d30146503c11f03118d05c561d",
+        "gitBlobSha1": "ce183d45bb447978cd4e235f829dcf5fa7f45695"
+      },
+      "predecessor": {
+        "bytes": 1731,
+        "sha256": "709faaf9f6ab4e880318f04dbee3ecf285952408fa8274a6c4b1bb87a5c576c1",
+        "gitBlobSha1": "b3e4f450244accb4e730dbc95868961e6d9fee2a"
+      },
+      "inverseEdits": [
+        {
+          "start": 115,
+          "removeBytes": 104,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 542,
+          "removeBytes": 49,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1261,
+          "removeBytes": 48,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminFormSettingsLogoutAdminAudit.ts",
+      "current": {
+        "bytes": 4887,
+        "sha256": "2cc1d39d0771f10a221afd47144c77a9718974078e7e0f1ab5c497ecc5b582e1",
+        "gitBlobSha1": "fa7cf5124535b417c2b8687a8d78c9662d32918e"
+      },
+      "predecessor": {
+        "bytes": 4362,
+        "sha256": "eeec8476fc1a4022f6580d3c32a000e982a113479a2458e5493252b9546de2d1",
+        "gitBlobSha1": "d71124be5d41f26157e69f281eb84af3d10d1b67"
+      },
+      "inverseEdits": [
+        {
+          "start": 566,
+          "removeBytes": 175,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2734,
+          "removeBytes": 161,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3055,
+          "removeBytes": 88,
+          "restoreUtf8": "export function restoreAdminFormSettingsLogoutAdminReport(source: Buffer): Buffer {\n"
+        },
+        {
+          "start": 4702,
+          "removeBytes": 185,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminFormSettingsLogoutHistoricalInput.cjs",
+      "current": {
+        "bytes": 2880,
+        "sha256": "1809e526a8ad61b629898d4d4b7be13d7c7ae96d22f981ad000e4c8b73bcc21a",
+        "gitBlobSha1": "f3e61fcab854327242bfc85ecf3f843497a375bf"
+      },
+      "predecessor": {
+        "bytes": 2532,
+        "sha256": "fea68303d58bbb4a8ba4b6b9c7f17658d9d22814f3948bbb7676bbf94b254c95",
+        "gitBlobSha1": "39b97e698b9e4a0706b3fb1900921032b7d35217"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 101,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1434,
+          "removeBytes": 75,
+          "restoreUtf8": "function projectAdminFormSettingsLogoutHistoricalInput(file, source) {\n"
+        },
+        {
+          "start": 2573,
+          "removeBytes": 307,
+          "restoreUtf8": "module.exports={projectAdminFormSettingsLogoutHistoricalInput};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminFormSettingsLogoutHistoricalInput.ts",
+      "current": {
+        "bytes": 589,
+        "sha256": "01e0965c018ccc31b55ed9a2f7d6ba18a2cf6f2cd0462a1dc180d2c172bcb3dd",
+        "gitBlobSha1": "ad29bf47c8610af43c97245dd80d9296ae734c96"
+      },
+      "predecessor": {
+        "bytes": 452,
+        "sha256": "809bd1cbcfe2282a1db3d81555d967e00f89dba462b9a65f9039141d6aaa65a0",
+        "gitBlobSha1": "17e02ec8cc94fc2e1588abd22f55099d30db8d48"
+      },
+      "inverseEdits": [
+        {
+          "start": 379,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 469,
+          "removeBytes": 120,
+          "restoreUtf8": "export const {projectAdminFormSettingsLogoutHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/invite-dashboard-route-continuity.test.ts",
+      "current": {
+        "bytes": 3395,
+        "sha256": "e846af2fae2b81e890c8929cf8f687421d1f71798e891dbe17295c2fd2536c64",
+        "gitBlobSha1": "f9646892362cfbd2d76e65b770e111168015683f"
+      },
+      "predecessor": {
+        "bytes": 3245,
+        "sha256": "6441eb9ba3003a86f2d37baa427321403f6b97e8dd444f57af83c9936ae608d3",
+        "gitBlobSha1": "5e67fd0ba3bbee1bdac6bde52fcdd3da734acbb3"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1305,
+          "removeBytes": 413,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(162);expect(projectMemberSpendingRoutes(clientRoutes).size).toBe(159);expect(Object.keys(projectMemberSpendingRules(clientRules))).toHaveLength(115);expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'邀请好友'}}]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-spending-route-continuity.test.ts",
+      "current": {
+        "bytes": 2864,
+        "sha256": "48ddeb93801cc85734262ef845f2dc149b86cb37ae75fc7a3dd162c39f7f6320",
+        "gitBlobSha1": "755290f9cab6b8d96ffadae98eebe7ef0984c19b"
+      },
+      "predecessor": {
+        "bytes": 2714,
+        "sha256": "aabbb31a96d5d6315e6a02b479f48d4edfec094f6fadd95637cab7cddba5fe3d",
+        "gitBlobSha1": "3a84fdca580042a397732398b746e32cf41bbcf7"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1127,
+          "removeBytes": 112,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(162);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 18746,
+        "sha256": "1629da4a28e8a9101bad685d182c00db176866388b293882f0c5dca1355c364d",
+        "gitBlobSha1": "8c66e0e77dedbab8aa57b6c75d3174d972a126db"
+      },
+      "predecessor": {
+        "bytes": 18267,
+        "sha256": "1bc088192ed028887de0c37413b5df535d7ae40891c1103776d6ff83ffd38445",
+        "gitBlobSha1": "f5bcf05213cfe5e25491900ec8d1c1f5f4f66b63"
+      },
+      "inverseEdits": [
+        {
+          "start": 789,
+          "removeBytes": 200,
+          "restoreUtf8": "import { restoreAdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';\n"
+        },
+        {
+          "start": 11751,
+          "removeBytes": 621,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818',776935]);\n  const d290Report=restoreAdminFormSettingsLogoutAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 13141,
+          "removeBytes": 107,
+          "restoreUtf8": "  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2061);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/opening-ad-public-contract-continuity.test.ts",
+      "current": {
+        "bytes": 4016,
+        "sha256": "d88cfa95cf8fb0f1fc3c7db5c4c7784853344ba58ebfd670c6ecc59a6d0951d5",
+        "gitBlobSha1": "11bf6bd95874dcce802ad342977f7fb19fa91f94"
+      },
+      "predecessor": {
+        "bytes": 3866,
+        "sha256": "98740aa6f65af921645a4cde9ee32a5e4b274b62d67804f92733b34e34be661b",
+        "gitBlobSha1": "be0caad63f2b785c103b03a7bc0edd923470f027"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2600,
+          "removeBytes": 201,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(162);expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/product-community-route-continuity.test.ts",
+      "current": {
+        "bytes": 3872,
+        "sha256": "8aeacde812b94409b9c99c0ae9dda4d95823902688ab55ecad830830b7d28554",
+        "gitBlobSha1": "4580a2dbf3525b09e152d0a043921b2db99c710e"
+      },
+      "predecessor": {
+        "bytes": 3722,
+        "sha256": "a5951ca1afc344877376a669cfdb236002022d188f0b68a79ea65355a5370838",
+        "gitBlobSha1": "0d6e44bd547919d12bf3a3100d5a854b9745ce5f"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1234,
+          "removeBytes": 267,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 30348,
+        "sha256": "4061d8d224b8071598c07015f3f2b8a711bb291948267cafc0859cb120e0184f",
+        "gitBlobSha1": "d291c0775cda51ba27b5fb9a4f4b99efdb7de317"
+      },
+      "predecessor": {
+        "bytes": 29679,
+        "sha256": "a37eb0473c055a1cdc355e1695fa3b85a04b7e7085f5c350a890d1135ea5ae0c",
+        "gitBlobSha1": "b93b8bcfcd4ac1cfc617c881bac74b27acff17e1"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1057,
+          "removeBytes": 200,
+          "restoreUtf8": "import { restoreAdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';\n"
+        },
+        {
+          "start": 10624,
+          "removeBytes": 231,
+          "restoreUtf8": "    expect(live.pages).toHaveLength(162); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);\n"
+        },
+        {
+          "start": 11389,
+          "removeBytes": 247,
+          "restoreUtf8": "    expect({...live,pages:live.pages.filter((row:{path:string})=>![\"pages/user/inviteFriend\",\"pages/user/spendingRecords\",\"pages/user/wallet\",\"pages/user/settings\"].includes(row.path))}).toEqual(priorLive);\n"
+        },
+        {
+          "start": 11848,
+          "removeBytes": 175,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(162); expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);\n"
+        },
+        {
+          "start": 16783,
+          "removeBytes": 627,
+          "restoreUtf8": "    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818', 776935]);\n    const d290Report=restoreAdminFormSettingsLogoutAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 18206,
+          "removeBytes": 110,
+          "restoreUtf8": "    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2061);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/standalone-frontend-parity-historical-routes.test.ts",
+      "current": {
+        "bytes": 9065,
+        "sha256": "07f8c91fb136d0f4a9a5bc9b04dc18838aaf01a60d40e12b1e066bece5f6d581",
+        "gitBlobSha1": "7f52d338ad3fb9d7ab930772bc9c134a97efbfb2"
+      },
+      "predecessor": {
+        "bytes": 8347,
+        "sha256": "8dd21ef0fd93b4718d189d1a5b3cb22769a342d188076a1e99f7e601f4d10048",
+        "gitBlobSha1": "61d12eb2b0ff2c2bbbf286d3b4257c666094bece"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 112,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2118,
+          "removeBytes": 364,
+          "restoreUtf8": "    expect(currentManifest.size).toBe(162);\n    expect(routeHash(currentManifest)).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');\n"
+        },
+        {
+          "start": 3587,
+          "removeBytes": 240,
+          "restoreUtf8": "    expect(ruleHash(clientRules)).toBe('ddb4becfdda9dc548c9db5b3dae8cddc0dbe61f2aa5fd95a108ee0b3650b82af');\n"
+        },
+        {
+          "start": 5848,
+          "removeBytes": 245,
+          "restoreUtf8": "    expect(routeHash(clientRoutes)).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');\n"
+        },
+        {
+          "start": 7064,
+          "removeBytes": 240,
+          "restoreUtf8": "    expect(ruleHash(clientRules)).toBe('ddb4becfdda9dc548c9db5b3dae8cddc0dbe61f2aa5fd95a108ee0b3650b82af');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-route-continuity.test.ts",
+      "current": {
+        "bytes": 3849,
+        "sha256": "abb0a4cf143645c7e42ddb0c1c56ba18e3f3fd05f7116003f2a2e2e0ba4bc13a",
+        "gitBlobSha1": "30972e5906e266c833c4d69dac1ebfcae9aeb055"
+      },
+      "predecessor": {
+        "bytes": 3699,
+        "sha256": "4fd026fbf7530f74952c98417e5b36ecfae99c956ac89bdbd84f0f0a8a23df06",
+        "gitBlobSha1": "9c9771d34272d3e3ebf1e81b00ff92f993e57360"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1131,
+          "removeBytes": 112,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(162);\n"
+        }
+      ]
+    }
+  ]
+}

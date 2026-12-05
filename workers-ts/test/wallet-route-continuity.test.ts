@@ -1,3 +1,4 @@
+import {projectRefundReferenceRoutes} from './helpers/refundReferenceRouteBinding';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,it,expect} from 'vitest';
@@ -8,7 +9,7 @@ const root=resolve(import.meta.dirname,'../..'),route='/pages/user/wallet',alias
 describe('actual wallet overview/bill navigation and exact predecessor (historical only)',()=>{
   it('registers distinct actual pages and preserves closed directional legacy and canonical entry',()=>{
     const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
-    expect(manifest.pages).toHaveLength(162);
+    expect(manifest.pages).toHaveLength(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);
     expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'我的账户'}}]);
     for(const path of [route,ledger])expect(existsSync(resolve(root,'view/uniapp-ts/src'+path+'.vue'))).toBe(true);
     expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);

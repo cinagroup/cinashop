@@ -1,3 +1,4 @@
+import {projectRefundReferenceRoutes} from './helpers/refundReferenceRouteBinding';
 import { peelMessageCenterReportIfPresent,peelMessageCenterSourceIfPresent } from './helpers/messageCenterSourceBinding';
 import { createHash } from 'node:crypto';
 import {existsSync,readFileSync as readNativeFileSync} from 'node:fs';
@@ -10,7 +11,8 @@ import { membershipLiveAuditProof, projectRoutesToMembership } from './helpers/m
 import { membershipContractSourceContinuity, projectMembershipHistoricalRoutes } from './helpers/membershipContractSourceContinuity';
 import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminAudit';
-import { restoreAdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
+import { restoreD291AdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
+import { restoreAdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
 import {projectInviteDashboardHistoricalInput} from './helpers/inviteDashboardHistoricalInput';
 import {projectInviteDashboardRoutes,projectInviteDashboardRules} from './helpers/inviteDashboardRouteBinding';
 import {projectAccountSettingsRoutes} from './helpers/accountSettingsRouteBinding';
@@ -115,14 +117,14 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     }
     const live = JSON.parse(readNative(navFiles[0]!));
     const priorLive=JSON.parse(projectInviteDashboardHistoricalInput(navFiles[0]!,readNative(navFiles[0]!)));
-    expect(live.pages).toHaveLength(162); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
+    expect(live.pages).toHaveLength(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
     expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/inviteFriend")).toEqual([{path:"pages/user/inviteFriend",style:{navigationBarTitleText:"邀请好友"}}]);
     expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/spendingRecords")).toEqual([{path:"pages/user/spendingRecords",style:{navigationBarTitleText:"消费记录"}}]);
     expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/wallet")).toEqual([{path:"pages/user/wallet",style:{navigationBarTitleText:"我的账户"}}]);
-    expect({...live,pages:live.pages.filter((row:{path:string})=>!["pages/user/inviteFriend","pages/user/spendingRecords","pages/user/wallet","pages/user/settings"].includes(row.path))}).toEqual(priorLive);
+    expect({...live,pages:live.pages.filter((row:{path:string})=>!["pages/user/inviteFriend","pages/user/spendingRecords","pages/user/wallet","pages/user/settings","pages/goods/order_after_details/index"].includes(row.path))}).toEqual(priorLive);
     expect([...clientRoutes]).toEqual([...serverRoutes]); expect(clientRules).toEqual(serverRules);
     expect([...clientRoutes].sort()).toEqual(live.pages.map((row: { path: string }) => '/' + row.path).sort());
-    expect(clientRoutes.size).toBe(162); expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);
+    expect(clientRoutes.size).toBe(163); expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);
     const successorPaths = new Set(successorPages.map(row => row.path));
     expect(live.pages.filter((row: { path: string }) => successorPaths.has(row.path))).toEqual(successorPages);
     expect({ ...priorLive, pages: priorLive.pages.filter((row: { path: string }) => !successorPaths.has(row.path)) }).toEqual(actual);
@@ -180,15 +182,18 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const inputFiles = membershipContractSourceContinuity.report.inputFiles;
     expect(inputFiles).toHaveLength(329);
     expect(new Set([...inputFiles, ...membershipLiveAuditProof.sourceChanges].map(row => row.file)).size).toBe(344);
-    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818', 776935]);
-    const d290Report=restoreAdminFormSettingsLogoutAdminReport(Buffer.from(pretty(live)));
+    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['4a575229c4d7ffb874ae714a634bd6edf134c625439d101dfc6442fbbdbfbc93', 777497]);
+    const d291Report=restoreAdminCmsUserReadAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d291Report).digest('hex'),d291Report.byteLength]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818',776935]);
+  expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d291Report)).backend.registeredRoutes).toHaveLength(2061);
+  const d290Report=restoreD291AdminFormSettingsLogoutAdminReport(d291Report);
     expect([createHash('sha256').update(d290Report).digest('hex'),d290Report.byteLength]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
     const d290Live=JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(d290Report)) as typeof live;
     expect(d290Live.backend.registeredRoutes).toHaveLength(2058);
     const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
     expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
     expect(live.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
-    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2061);
+    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2064);
     for (const source of [{ file: live.backend.file, sha256: live.backend.sha256 }, ...live.backend.rootRouteSources, ...live.frontendSources])
       expect(sha(readNative(source.file).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
     expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);

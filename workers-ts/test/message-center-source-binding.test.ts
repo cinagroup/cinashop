@@ -9,7 +9,8 @@ import {membershipLiveAuditProof,decodeMembershipAuditBytes} from './helpers/mem
 import {membershipContractSourceContinuity} from './helpers/membershipContractSourceContinuity';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
 import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminAudit';
-import { restoreAdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
+import { restoreD291AdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
+import { restoreAdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
 import {isReviewedRouteTailReportSource,projectReviewedRouteTailReportSource} from './helpers/reviewedRouteTailReportSources';
 import {isMessageCenterPcSuccessorSource,projectMessageCenterPcPredecessor} from './helpers/messageCenterPcSuccessorSource';
 import {reverseReviewedRouteTailReport} from './helpers/reviewedRouteTailSourceBinding';
@@ -108,15 +109,18 @@ describe('exact message center CI tail preserves historical proofs and independe
  it('recomputes the complete live API report and reverses only one source SHA scalar',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputFiles=membershipContractSourceContinuity.report.inputFiles;
   expect(inputFiles).toHaveLength(329);expect(new Set([...inputFiles,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818',776935]);
-  const d290Report=restoreAdminFormSettingsLogoutAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['4a575229c4d7ffb874ae714a634bd6edf134c625439d101dfc6442fbbdbfbc93',777497]);
+  const d291Report=restoreAdminCmsUserReadAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d291Report).digest('hex'),d291Report.byteLength]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818',776935]);
+  expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d291Report)).backend.registeredRoutes).toHaveLength(2061);
+  const d290Report=restoreD291AdminFormSettingsLogoutAdminReport(d291Report);
   expect([createHash('sha256').update(d290Report).digest('hex'),d290Report.byteLength]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
   const d290Live=JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(d290Report)) as typeof live;
   expect(d290Live.backend.registeredRoutes).toHaveLength(2058);
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
-  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2061);
+  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2064);
   for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
    expect(sha(native(row.file).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);
   expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);

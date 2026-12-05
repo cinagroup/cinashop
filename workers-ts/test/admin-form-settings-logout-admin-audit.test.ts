@@ -4,7 +4,9 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildAdminFrontendApiAuditReport } from '../scripts/admin-frontend-api-audit';
 import { decodeMembershipAuditBytes } from './helpers/membershipAuditReaderSourceBinding';
-import { restoreAdminFormSettingsLogoutAdminInput, restoreAdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
+import { restoreAdminFormSettingsLogoutAdminInput, restoreAdminFormSettingsLogoutAdminReport, restoreD291AdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
+import { restoreAdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
+import { projectAdminCmsUserReadHistoricalInput } from './helpers/adminCmsUserReadHistoricalInput';
 import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 import { readUniCiHistoricalWorkflow } from './helpers/uniCiWorkflowSourceBinding';
 import { projectMigrationMergeInput } from './helpers/providerHistoricalInputs';
@@ -23,7 +25,9 @@ const live = () => structuredClone(actual ??= buildAdminFrontendApiAuditReport()
 
 describe('exact current Admin definition compatibility audit predecessor', () => {
   it('binds the complete actual 2061 route AST report before restoring the exact independent 2058 route predecessor', () => {
-    const report = live(), physical = encode(report);
+    const current=live(), currentRaw=encode(current);
+    const physical=restoreAdminCmsUserReadAdminReport(currentRaw);
+    const report=JSON.parse(decodeMembershipAuditBytes(physical)) as typeof current;
     expect(physical.byteLength).toBe(776935);
     expect(sha(physical)).toBe('18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818');
     expect(report.backend.registeredRoutes).toHaveLength(2061);
@@ -31,7 +35,7 @@ describe('exact current Admin definition compatibility audit predecessor', () =>
     expect(report.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
     expect(report.unregistered).toEqual([]);
     expect(report.unresolved).toEqual([]);
-    const previous = restoreAdminFormSettingsLogoutAdminReport(physical);
+    const previous = restoreD291AdminFormSettingsLogoutAdminReport(physical);
     expect(previous.byteLength).toBe(776324);
     expect(sha(previous)).toBe('5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879');
     const prior = JSON.parse(decodeMembershipAuditBytes(previous)) as typeof report;
@@ -42,7 +46,7 @@ describe('exact current Admin definition compatibility audit predecessor', () =>
     expect(prior.counts).toEqual(report.counts);
     expect(encode(report).byteLength).toBe(physical.byteLength);
     expect(sha(encode(report))).toBe(sha(physical));
-    expect(() => verifyWorkHistoryAdminReport(physical)).not.toThrow();
+    expect(() => verifyWorkHistoryAdminReport(currentRaw)).not.toThrow();
   });
 
   it('rejects any forged, missing, reordered, shifted or already dated live report without accepting an expected digest substitute', () => {
@@ -74,7 +78,9 @@ describe('exact current Admin definition compatibility audit predecessor', () =>
 
   it('admits only the exact physical current Admin route source before the existing Work source proof', () => {
     const current = readFileSync(resolve(root, sourceFile));
-    expect(sha(current)).toBe('b5b5db51d02569aed9488f7ab48e3c1a6e92effd03131a2be7ae020b6ba1f420');
+    expect(sha(current)).toBe('1c24111dcc330b3acfb2829d616ae427be5ccbbc85690a473c699fbc15fe0cdd');
+    const d291=projectAdminCmsUserReadHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));
+    expect(sha(Buffer.from(d291,'utf8'))).toBe('b5b5db51d02569aed9488f7ab48e3c1a6e92effd03131a2be7ae020b6ba1f420');
     const before = restoreAdminFormSettingsLogoutAdminInput(sourceFile, current);
     expect(sha(before)).toBe('23015586bcb532317004f5287bd1b27f3d585460e2f206c6780435a77b193ca1');
     for (const forged of [before, Buffer.concat([current, Buffer.from('\n')]), Buffer.from('')])
