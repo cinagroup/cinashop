@@ -26,7 +26,7 @@
             <template v-for="badge in item.labels" :key="badge.id">
               <image v-if="badge.image" :key="badge.imageKey" class="wallet-recommend-label-icon" :src="badge.image" mode="aspectFit" role="img" :aria-label="badge.name"
                 :data-recommend-lease="badge.lease" @error="invoke(badge.lease,badge.imageError,$event)" />
-              <text v-else class="wallet-recommend-label">{{ badge.name }}</text>
+              <text v-else class="wallet-recommend-label" :style="badge.textStyle ?? undefined">{{ badge.name }}</text>
             </template>
           </view>
           <text class="wallet-recommend-price">¥{{ item.price }}</text>

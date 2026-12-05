@@ -3,7 +3,7 @@ import { onHide, onReachBottom, onShow, onUnload } from '@dcloudio/uni-app';
 import { useAuthStore } from '@/stores/auth';
 import { walletRecommendationImage, WALLET_RECOMMENDATION_LIMIT, WALLET_RECOMMENDATION_MAX_PAGE } from '@/api/walletRecommendations';
 import type { WalletRecommendationBadge } from '@/api/walletRecommendationBadges';
-import { apiWalletRecommendationsV4, type WalletRecommendationWithActivityFrame } from '@/api/walletRecommendationActivityFrames';
+import { apiWalletRecommendationsV5, walletLabelPaletteStyle, type WalletLabelPaletteStyle, type WalletRecommendationWithLabelColors } from '@/api/walletRecommendationLabelColors';
 
 const REQUEST_LIMIT_MS = 12_000;
 const routes = ['/pages/user/wallet', '/pages/users/user_money/index'];
@@ -13,6 +13,7 @@ interface ActorStamp { uid: number; token: string; session: number; persisted: s
 interface Scope extends ActorStamp { epoch: number; route: string }
 export interface WalletRecommendationLabelItem extends WalletRecommendationBadge {
   image: string; imageKey: string; lease: string; imageError: () => void;
+  textStyle: WalletLabelPaletteStyle | null;
 }
 export interface WalletRecommendationFrameItem {
   image: string; lease: string; imageKey: string; imageError: () => void;
@@ -58,7 +59,7 @@ function storedStamp() {
  * catalogue or couple its outcome to the owner's private balance. */
 export function useWalletRecommendations() {
   const auth = useAuthStore(), route = ref(routeKey()), documentVisible = ref(documentShown()), visible = ref(false);
-  const rows = shallowRef<WalletRecommendationWithActivityFrame[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),
+  const rows = shallowRef<WalletRecommendationWithLabelColors[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),
     loaded = ref(false), error = ref(''), changed = ref(false), navigating = ref(false), epoch = ref(0), actionRevision = ref(0),
     clock = ref(0), failedMedia = shallowRef<ReadonlySet<number>>(new Set()),
     failedIcons = shallowRef<ReadonlySet<string>>(new Set()), readyMedia = shallowRef<ReadonlySet<number>>(new Set()),
@@ -112,7 +113,7 @@ export function useWalletRecommendations() {
       error.value = '推荐商品读取超时，请重试';
     }, REQUEST_LIMIT_MS);
     try {
-      const result = await apiWalletRecommendationsV4(next);
+      const result = await apiWalletRecommendationsV5(next);
       if (!valid()) return;
       if (append && (count.value !== result.count || rows.value.length !== (next - 1) * WALLET_RECOMMENDATION_LIMIT
           || result.list.some(row => rows.value.some(old => old.id === row.id)))) {
@@ -135,7 +136,7 @@ export function useWalletRecommendations() {
     const ticket = epoch.value;
     void nextTick(() => { if (ticket === epoch.value) { lastStored = storedStamp(); enter(); } });
   }
-  function open(row: WalletRecommendationWithActivityFrame, scope: Scope) {
+  function open(row: WalletRecommendationWithLabelColors, scope: Scope) {
     if (!current(scope) || !rows.value.includes(row) || navigating.value || !row.target.destination
         || row.target.expiresAt !== null && row.target.expiresAt <= Date.now()) return;
     const ticket = ++navigationRevision; navigating.value = true; actionRevision.value++;
@@ -159,6 +160,7 @@ export function useWalletRecommendations() {
         const lease = 'label:' + scope.epoch + ':' + row.id + ':' + label.id;
         const icon = label.style_type === 2 && active() && !failedIcons.value.has(lease) ? walletRecommendationImage(label.media, now) : '';
         return { id: label.id, name: label.name, image: icon, lease, imageKey: lease + ':' + (icon ? 'image' : 'text'),
+          textStyle: label.style_type === 1 ? walletLabelPaletteStyle(label.palette) : null,
           imageError: () => {
             if (!current(scope) || !icon || !rows.value.includes(row) || !row.labels.includes(label)
                 || failedIcons.value.has(lease) || walletRecommendationImage(label.media) !== icon) return;
