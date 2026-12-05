@@ -70,7 +70,9 @@ jobs:
             -f migrations/0025_coupon_user_legacy_mapping.sql \
             -f migrations/0031_coupon_issue_legacy_columns.sql \
             -f migrations/0032_activity_catalog_legacy_columns.sql \
+            -f migrations/0035_renamed_legacy_catalog_tables.sql \
             -f migrations/0036_shipping_geography.sql \
+            -f migrations/0037_article_taxonomy_content.sql \
             -f migrations/0038_legacy_content_notifications.sql \
             -f migrations/0039_community_relationships.sql \
             -f migrations/0041_promotion_catalog.sql \
