@@ -18,6 +18,7 @@ import * as MemberSpendingController from "@/controllers/api/v1/MemberSpendingCo
 import * as BuyerWalletReadController from "@/controllers/api/v1/BuyerWalletReadController";
 import * as WalletRecommendationsController from "@/controllers/api/v1/WalletRecommendationsController";
 import * as WalletRecommendationsBadgesController from "@/controllers/api/v1/WalletRecommendationsBadgesController";
+import * as WalletRecommendationsLabelIconsController from "@/controllers/api/v1/WalletRecommendationsLabelIconsController";
 import * as V2PromotionCompatibilityController from "@/controllers/api/v1/V2PromotionCompatibilityController";
 import * as V2WechatAuthController from "@/controllers/api/v1/V2WechatAuthController";
 import type { AppVariables, Env } from "@/env";
@@ -90,6 +91,8 @@ v2Routes.get("/user/wallet_history", BuyerWalletReadController.privateBuyerWalle
 v2Routes.get("/user/wallet_recommendations", WalletRecommendationsController.read);
 // Explicit new version only: keep the strict version 1 response unchanged.
 v2Routes.get("/user/wallet_recommendations/v2", WalletRecommendationsBadgesController.read);
+// Explicit image-label version, separate from the frozen text badge response.
+v2Routes.get("/user/wallet_recommendations/v3", WalletRecommendationsLabelIconsController.read);
 v2Routes.post("/user/money_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.distributionLedger);
 v2Routes.get("/agent/agent_user_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.agentUserList);
 v2Routes.get("/agent/agent_info", authMiddleware({ force: true }), V2UserCompatibilityController.agentInfo);
