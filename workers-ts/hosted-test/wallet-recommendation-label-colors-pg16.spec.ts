@@ -92,7 +92,7 @@ it("reads only independently admitted actual style1 opaque text palettes with ac
   }
   async function member(){
     const [row]=await db`INSERT INTO public."user"(account,pwd,status,is_del,is_money_level,overdue_time)
-      VALUES (${key.slice(0,25)+'-palette'},'wallet-palette-fixture',1,0,1,${now+86400}) RETURNING uid,pwd`;
+      VALUES (${key.slice(0,24)+'-palette'},'wallet-palette-fixture',1,0,1,${now+86400}) RETURNING uid,pwd`;
     users.push(row.uid as number);return (await createToken(row.uid as number,'api',md5(row.pwd),key)).token;
   }
   async function request<T extends BaseCard>(version:1|2|3|4|5,query:string,headers:Record<string,string>={},bindings=env){
