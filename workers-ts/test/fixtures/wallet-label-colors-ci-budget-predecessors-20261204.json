@@ -373,6 +373,26 @@
       ]
     },
     {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 26101,
+        "sha256": "c7ae82d7ddb9de47cb39d13c2551c1284b603a430f9bb6c7e58926c126226d7f",
+        "gitBlobSha1": "88272d87bf6462f78d392e97a9f9d34fecf28783"
+      },
+      "predecessor": {
+        "bytes": 25529,
+        "sha256": "fc7d4f8d26f4169a4d0b4c3e13993525eb7df5448ad4d5e1895efdba9207a0d9",
+        "gitBlobSha1": "702a617eab979eaaa2722efca36ebbec2c406fa1"
+      },
+      "inverseEdits": [
+        {
+          "start": 21701,
+          "removeBytes": 572,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
       "file": "workers-ts/test/helpers/walletActivityFrameHistoricalInput.cjs",
       "current": {
         "bytes": 2653,

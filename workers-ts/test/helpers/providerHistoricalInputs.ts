@@ -240,6 +240,14 @@ export function projectCatalogueAddressHistoricalInput(file:string,source:string
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  // This workflow enters through readUniCiHistoricalWorkflow, which already
+  // verifies the physical D288 image and all intervening exact inverses to
+  // the accepted October merge. Do not apply the physical-source chain twice.
+  if (file === '.github/workflows/workers-runtime-linux.yml') {
+    if (Buffer.byteLength(source) !== 15950 || createHash('sha256').update(source).digest('hex') !== '95be73a9c5199114841ff8266304bcc6bdf7c8355fb0bece2e249b43cfb69dbd')
+      throw Error('Uni historical merge workflow complete current source differs');
+    return source;
+  }
   // UserActivityController enters through the older seckill/recharge reader,
   // which already peeled its exact physical D277 image. Other selected sources
   // reach the October merge at their physical D277 bytes.

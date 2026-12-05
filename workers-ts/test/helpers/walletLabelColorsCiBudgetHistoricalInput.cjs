@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/wallet-label-colors-ci-budget-predecessors-20261204.json'));
-if (sha(raw) !== '5b5af286a16352ae74d12667809ff0d003d0112ad83d893231852ffe7563f45a') throw Error('Wallet label colors and CI budget immutable source proof differs');
+if (sha(raw) !== '5fc9a05da43a9e6ef88e63088f86a93202a731dceb977ef7e44b70587f7e1e7d') throw Error('Wallet label colors and CI budget immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'wallet-label-colors-ci-budget-predecessors/v1' ||
