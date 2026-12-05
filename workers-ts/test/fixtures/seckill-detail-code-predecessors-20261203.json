@@ -1,0 +1,60 @@
+{
+  "predecessorCommit": "376ff8f798a2e4325a7a65e8d41a72d5a636d87b",
+  "sources": [
+    {
+      "file": "workers-ts/src/controllers/api/v1/ActivityJoinController.ts",
+      "current": {
+        "bytes": 11270,
+        "sha256": "fb0aace719774c607b061e5d8607513a2267eebaeeb15643586afc77d6c371e9",
+        "gitBlobSha1": "6f0d8e2c56b8b6bc8d51e75fa526d1bd34961947"
+      },
+      "predecessor": {
+        "bytes": 10804,
+        "sha256": "43a24ca9437df5434ee5b4942c4d300b1d4997dc5006d35eab2de36c49683148",
+        "gitBlobSha1": "00c0902ca52d2513ff06b9cdc2e28846d2d472e7"
+      },
+      "inverseEdits": [
+        {
+          "start": 4835,
+          "removeBytes": 483,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5509,
+          "removeBytes": 49,
+          "restoreUtf8": "    { time: c.req.query(\"time\"), status: c.req.query(\"status\") },\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/activity/ActivityJoinService.ts",
+      "current": {
+        "bytes": 46409,
+        "sha256": "275ab47fabffccfbed7fff4d55599a5d3012fae3516b467179e7e6735b0a51e7",
+        "gitBlobSha1": "25c7cb5483e680058b9fb5aa4e69fbfe514c7ceb"
+      },
+      "predecessor": {
+        "bytes": 45793,
+        "sha256": "6e4ba099d873b0484a0a7aae5c8efa6590e2386b39bcb2014d5604c44012e0a4",
+        "gitBlobSha1": "06ab74a071cee7375395580483de80b487200aa1"
+      },
+      "inverseEdits": [
+        {
+          "start": 4560,
+          "removeBytes": 28,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5886,
+          "removeBytes": 41,
+          "restoreUtf8": "    url.search = new URLSearchParams({\n"
+        },
+        {
+          "start": 6000,
+          "removeBytes": 767,
+          "restoreUtf8": "      ...(type === 1 && query.time ? { time: query.time.slice(0, 64) } : {}),\n      ...(type === 1 && query.status ? { status: query.status.slice(0, 32) } : {}),\n    }).toString();\n"
+        }
+      ]
+    }
+  ]
+}

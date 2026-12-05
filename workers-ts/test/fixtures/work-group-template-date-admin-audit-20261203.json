@@ -1,0 +1,400 @@
+{
+  "schema": "work-group-template-date-admin-audit/v1",
+  "predecessorCommit": "14b479a69fac23d74bc611c7f33846f0333e3dbc",
+  "sources": [
+    {
+      "file": "view/admin-ts/src/api/enterpriseWechat.ts",
+      "current": {
+        "bytes": 10202,
+        "sha256": "ea7976d83bedc47144d5bb2fc8cdd14c155f3c8bc838a349317b8c23147513d4",
+        "gitBlobSha1": "dbf9bf61aa9086759e748aa18ecbe85b275df96c"
+      },
+      "predecessor": {
+        "bytes": 9499,
+        "sha256": "6ddb3da62b48f401fb3989c7df670f6960ca566dcf982756a8196815281845e2",
+        "gitBlobSha1": "e3b755015aca260f915ee676af2075c144ccff5e"
+      },
+      "inverseEdits": [
+        {
+          "start": 2,
+          "after": [
+            "import { parseWorkGroupTemplateTarget, parseWorkGroupTemplateTime } from \"../../../common/workGroupTemplateHistoryTime\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 104,
+          "after": [
+            "    { id: 77, name: \"新品预售提醒\", type: 0, assigned_member_count: 12, client_type: 1, template_type: 1, send_time: 1786302000, send_type: 0, content_preview: \"新品预售将在今晚 20:00 开启…\", has_failure_detail: false, create_time: 1786200000, update_time: 1786302000 },\n",
+            "    { id: 75, name: \"会员积分月报\", type: 1, assigned_member_count: 8, client_type: 0, template_type: 0, send_time: 1786160000, send_type: 1, content_preview: \"本月积分与专属权益已更新。\", has_failure_detail: true, create_time: 1786159000, update_time: 1786160000 },\n"
+          ],
+          "before": [
+            "    { id: 77, name: \"新品预售提醒\", type: 0, assigned_member_count: 12, client_type: 1, template_type: 1, send_time: 1786302000, send_type: 0, content_preview: \"新品预售将在今晚 20:00 开启…\", has_failure_detail: false, create_time: 1786200000 },\n",
+            "    { id: 75, name: \"会员积分月报\", type: 1, assigned_member_count: 8, client_type: 0, template_type: 0, send_time: 1786160000, send_type: 1, content_preview: \"本月积分与专属权益已更新。\", has_failure_detail: true, create_time: 1786159000 },\n"
+          ]
+        },
+        {
+          "start": 124,
+          "after": [
+            "  const templateTarget = section === \"template\" ? parseWorkGroupTemplateTarget(params.type) : undefined;\n",
+            "  const templateTime = parseWorkGroupTemplateTime(section === \"template\" ? params.time : undefined);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 132,
+          "after": [
+            "    const updateTime = Number(row.update_time);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 134,
+          "after": [
+            "      || ((templateTarget === undefined || Number(row.type) === templateTarget)\n",
+            "        && (params.client_type === undefined || params.client_type === \"\" || Number(row.client_type) === Number(params.client_type))\n",
+            "        && (templateTime.start === undefined || updateTime >= templateTime.start)\n",
+            "        && (templateTime.end === undefined || (templateTime.endExclusive\n",
+            "          ? updateTime < templateTime.end : updateTime <= templateTime.end)));\n"
+          ],
+          "before": [
+            "      || ((params.type === undefined || params.type === \"\" || Number(row.type) === Number(params.type))\n",
+            "        && (params.client_type === undefined || params.client_type === \"\" || Number(row.client_type) === Number(params.client_type)));\n"
+          ]
+        },
+        {
+          "start": 168,
+          "after": [
+            "  if (isEnterpriseWechatPreview()) {\n",
+            "    try { return Promise.resolve(previewPage(section, params)); }\n",
+            "    catch (error) { return Promise.reject(error); }\n",
+            "  }\n"
+          ],
+          "before": [
+            "  if (isEnterpriseWechatPreview()) return Promise.resolve(previewPage(section, params));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/EnterpriseWechat.vue",
+      "current": {
+        "bytes": 45442,
+        "sha256": "422be273058c7d89617ef23aa4be36fa6a19ea00d01013d9b5398f05b78c838e",
+        "gitBlobSha1": "44e291bd3f4e8ae25ea4fabbb93095bcb0e55e2d"
+      },
+      "predecessor": {
+        "bytes": 42446,
+        "sha256": "ef0f076f10694f60cfa539476012bdcd2e93784cf98cde6f9be6af4af93f8419",
+        "gitBlobSha1": "d4a77ef6f4911594437b7791da9271a689850b42"
+      },
+      "inverseEdits": [
+        {
+          "start": 52,
+          "after": [
+            "            <el-option label=\"全部群发对象\" :value=\"WORK_GROUP_TEMPLATE_ALL\" />\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 60,
+          "after": [
+            "          <el-select v-model=\"filters.templateTimeMode\" clearable placeholder=\"更新时间（上海）\" @change=\"changeTemplateTimeMode\">\n",
+            "            <el-option v-for=\"[value, label] in WORK_GROUP_TEMPLATE_PERIODS\" :key=\"value\" :label=\"label\" :value=\"value\" />\n",
+            "            <el-option label=\"自定义时间\" value=\"custom\" />\n",
+            "          </el-select>\n",
+            "          <div v-if=\"filters.templateTimeMode === 'custom'\" class=\"template-date-range\">\n",
+            "            <el-date-picker v-model=\"filters.templateDateRange\" type=\"datetimerange\" value-format=\"YYYY/MM/DD HH:mm\"\n",
+            "              start-placeholder=\"开始时间（上海）\" end-placeholder=\"结束时间（上海）\" @change=\"changeTemplateDates\" />\n",
+            "          </div>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 98,
+          "after": [
+            "              <span v-else-if=\"column.kind === 'time'\">{{ formatTime(row[column.key], activeSection === 'template' && column.key === 'update_time') }}</span>\n"
+          ],
+          "before": [
+            "              <span v-else-if=\"column.kind === 'time'\">{{ formatTime(row[column.key]) }}</span>\n"
+          ]
+        },
+        {
+          "start": 120,
+          "after": [
+            "              <dd>{{ column.kind === \"time\" ? formatTime(row[column.key], activeSection === \"template\" && column.key === \"update_time\") : activeSection === \"channel\" && column.key === \"skip_verify\" ? channelVerificationText(row[column.key]) : column.kind === \"bool\" ? (row[column.key] ? \"是\" : \"否\") : activeSection === \"channel\" && column.key === \"type\" ? channelTypeText(row[column.key]) : activeSection === \"template\" && column.key === \"type\" ? templateTargetText(row[column.key]) : activeSection === \"template\" && column.key === \"client_type\" ? templateClientText(row[column.key]) : displayValue(row[column.key]) }}</dd>\n"
+          ],
+          "before": [
+            "              <dd>{{ column.kind === \"time\" ? formatTime(row[column.key]) : activeSection === \"channel\" && column.key === \"skip_verify\" ? channelVerificationText(row[column.key]) : column.kind === \"bool\" ? (row[column.key] ? \"是\" : \"否\") : activeSection === \"channel\" && column.key === \"type\" ? channelTypeText(row[column.key]) : activeSection === \"template\" && column.key === \"type\" ? templateTargetText(row[column.key]) : activeSection === \"template\" && column.key === \"client_type\" ? templateClientText(row[column.key]) : displayValue(row[column.key]) }}</dd>\n"
+          ]
+        },
+        {
+          "start": 274,
+          "after": [
+            "import { WORK_GROUP_TEMPLATE_ALL, WORK_GROUP_TEMPLATE_PERIODS, parseWorkGroupTemplateTime } from \"../../../../common/workGroupTemplateHistoryTime\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 320,
+          "after": [
+            "    { key: \"client_type\", label: \"客户范围\", width: 100 }, { key: \"update_time\", label: \"更新时间（上海）\", width: 175, kind: \"time\" },\n",
+            "    { key: \"assigned_member_count\", label: \"成员数\", width: 85 },\n"
+          ],
+          "before": [
+            "    { key: \"client_type\", label: \"客户范围\", width: 100 }, { key: \"assigned_member_count\", label: \"成员数\", width: 85 },\n"
+          ]
+        },
+        {
+          "start": 356,
+          "after": [
+            "  keyword: string; status: number | \"\"; category: number | \"\";\n",
+            "  templateType: number | \"\" | typeof WORK_GROUP_TEMPLATE_ALL; clientType: number | \"\";\n",
+            "  templateTimeMode: string; templateDateRange: [string, string] | null;\n",
+            "}>({ keyword: \"\", status: \"\", category: \"\", templateType: WORK_GROUP_TEMPLATE_ALL, clientType: \"\", templateTimeMode: \"\", templateDateRange: null });\n"
+          ],
+          "before": [
+            "  keyword: string; status: number | \"\"; category: number | \"\"; templateType: number | \"\"; clientType: number | \"\";\n",
+            "}>({ keyword: \"\", status: \"\", category: \"\", templateType: \"\", clientType: \"\" });\n"
+          ]
+        },
+        {
+          "start": 384,
+          "after": [
+            "function formatTime(value: unknown, shanghai = false): string { const epoch = Number(value); return epoch ? new Date(epoch * 1000).toLocaleString(\"zh-CN\", { hour12: false, ...(shanghai ? { timeZone: \"Asia/Shanghai\" } : {}) }) : \"—\"; }\n",
+            "function templateTimeParam(): string | null {\n",
+            "  if (!filters.templateTimeMode) return \"\";\n",
+            "  if (filters.templateTimeMode !== \"custom\") return filters.templateTimeMode;\n",
+            "  const range = filters.templateDateRange;\n",
+            "  if (!Array.isArray(range) || range.length !== 2 || range.some(part => typeof part !== \"string\" || !part.trim())) return null;\n",
+            "  const wire = range.join(\"-\");\n",
+            "  try { parseWorkGroupTemplateTime(wire); return wire; } catch { return null; }\n",
+            "}\n",
+            "function changeTemplateTimeMode() {\n",
+            "  if (filters.templateTimeMode !== \"custom\") filters.templateDateRange = null;\n",
+            "  void loadRows(1);\n",
+            "}\n",
+            "function changeTemplateDates() {\n",
+            "  if (!filters.templateDateRange || !filters.templateDateRange.length) {\n",
+            "    filters.templateTimeMode = \"\";\n",
+            "    filters.templateDateRange = null;\n",
+            "  }\n",
+            "  void loadRows(1);\n",
+            "}\n"
+          ],
+          "before": [
+            "function formatTime(value: unknown): string { const epoch = Number(value); return epoch ? new Date(epoch * 1000).toLocaleString(\"zh-CN\", { hour12: false }) : \"—\"; }\n"
+          ]
+        },
+        {
+          "start": 441,
+          "after": [
+            "  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType, filters.templateTimeMode, filters.templateDateRange?.[0], filters.templateDateRange?.[1]]);\n"
+          ],
+          "before": [
+            "  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType]);\n"
+          ]
+        },
+        {
+          "start": 501,
+          "after": [
+            "watch(() => [activeSection.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType, filters.templateTimeMode, filters.templateDateRange?.[0], filters.templateDateRange?.[1]], () => {\n"
+          ],
+          "before": [
+            "watch(() => [activeSection.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType], () => {\n"
+          ]
+        },
+        {
+          "start": 509,
+          "after": [
+            "  filters.templateType = WORK_GROUP_TEMPLATE_ALL; filters.clientType = \"\"; filters.templateTimeMode = \"\"; filters.templateDateRange = null; clearChannelCategories(); clearWelcome(); welcomeUserids.value = \"\"; welcomeTransport.invalidateSession();\n"
+          ],
+          "before": [
+            "  filters.templateType = \"\"; filters.clientType = \"\"; clearChannelCategories(); clearWelcome(); welcomeUserids.value = \"\"; welcomeTransport.invalidateSession();\n"
+          ]
+        },
+        {
+          "start": 532,
+          "after": [
+            "  const time = section === \"template\" ? templateTimeParam() : undefined;\n",
+            "  if (time === null) {\n",
+            "    rowsError.value = \"请选择完整有效的上海更新时间范围。\";\n",
+            "    loading.value = false;\n",
+            "    return;\n",
+            "  }\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 541,
+          "after": [
+            "    type: section === \"template\" ? (filters.templateType === \"\" || filters.templateType == null\n",
+            "      ? WORK_GROUP_TEMPLATE_ALL : filters.templateType) : undefined,\n",
+            "    client_type: section === \"template\" ? filters.clientType : undefined,\n",
+            "    time };\n"
+          ],
+          "before": [
+            "    type: section === \"template\" ? filters.templateType : undefined,\n",
+            "    client_type: section === \"template\" ? filters.clientType : undefined };\n"
+          ]
+        },
+        {
+          "start": 556,
+          "after": [
+            "  filters.keyword = \"\"; filters.status = \"\"; filters.category = \"\"; filters.templateType = WORK_GROUP_TEMPLATE_ALL; filters.clientType = \"\"; filters.templateTimeMode = \"\"; filters.templateDateRange = null; void loadRows(1);\n"
+          ],
+          "before": [
+            "  filters.keyword = \"\"; filters.status = \"\"; filters.category = \"\"; filters.templateType = \"\"; filters.clientType = \"\"; void loadRows(1);\n"
+          ]
+        },
+        {
+          "start": 620,
+          "after": [
+            ".toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 160px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 16px; }.toolbar.template-toolbar { grid-template-columns: minmax(160px, 1fr) repeat(3, minmax(120px, 160px)) auto 1fr; }.template-date-range { grid-column: 1 / -1; min-width: 0; }.template-date-range :deep(.el-date-editor) { width: 100%; max-width: 560px; }.result-count { justify-self: end; color: #7b8883; font-size: 13px; }.mobile-list { display: none; }.pager { justify-content: flex-end; margin-top: 16px; }\n"
+          ],
+          "before": [
+            ".toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 160px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 16px; }.toolbar.template-toolbar { grid-template-columns: minmax(160px, 1fr) minmax(120px, 160px) minmax(120px, 160px) auto 1fr; }.result-count { justify-self: end; color: #7b8883; font-size: 13px; }.mobile-list { display: none; }.pager { justify-content: flex-end; margin-top: 16px; }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 200471,
+        "sha256": "1a8b67e4f9cbce8ce384635daab6e5e109b20168be22eaddb45f710917e35be9",
+        "gitBlobSha1": "1a336c40a16264b471c81d2edfa3cbcc2cb574c8"
+      },
+      "predecessor": {
+        "bytes": 200455,
+        "sha256": "07a41c821915cf6a9ac8fab3d16f0dc8a55336d08fa7051648b0f145c8b5c1da",
+        "gitBlobSha1": "08b2df25602767a2c1853deb2458b3565e570b72"
+      },
+      "inverseEdits": [
+        {
+          "start": 420,
+          "after": [
+            "v1Routes.get(\"/presale/list\", authMiddleware({ force: false, readOnly: true }), ProductController.presaleList);\n"
+          ],
+          "before": [
+            "v1Routes.get(\"/presale/list\", authMiddleware({ force: false }), ProductController.presaleList);\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "report": {
+    "file": "Admin frontend API AST report",
+    "current": {
+      "bytes": 775812,
+      "sha256": "d5136b0a70e03c412cd7ecf9794192efb322c4ee80a270b99691ac5e81fbb0e7",
+      "gitBlobSha1": "88953396cda5815ef3f52b2770389e64f754aef5"
+    },
+    "predecessor": {
+      "bytes": 775812,
+      "sha256": "28bef91497f0e4b3fc9905c7056563d683eb35fc21299f233a1e1f1f8d69192e",
+      "gitBlobSha1": "13762a63275a9dc5c21ec47fff63727daa99a27c"
+    },
+    "inverseEdits": [
+      {
+        "start": 22,
+        "after": [
+          "        \"sha256\": \"1a8b67e4f9cbce8ce384635daab6e5e109b20168be22eaddb45f710917e35be9\"\n"
+        ],
+        "before": [
+          "        \"sha256\": \"07a41c821915cf6a9ac8fab3d16f0dc8a55336d08fa7051648b0f145c8b5c1da\"\n"
+        ]
+      },
+      {
+        "start": 15466,
+        "after": [
+          "      \"sha256\": \"ea7976d83bedc47144d5bb2fc8cdd14c155f3c8bc838a349317b8c23147513d4\"\n"
+        ],
+        "before": [
+          "      \"sha256\": \"6ddb3da62b48f401fb3989c7df670f6960ca566dcf982756a8196815281845e2\"\n"
+        ]
+      },
+      {
+        "start": 18052,
+        "after": [
+          "      \"line\": 152,\n"
+        ],
+        "before": [
+          "      \"line\": 145,\n"
+        ]
+      },
+      {
+        "start": 18062,
+        "after": [
+          "      \"line\": 159,\n"
+        ],
+        "before": [
+          "      \"line\": 152,\n"
+        ]
+      },
+      {
+        "start": 18072,
+        "after": [
+          "      \"line\": 182,\n"
+        ],
+        "before": [
+          "      \"line\": 172,\n"
+        ]
+      },
+      {
+        "start": 18082,
+        "after": [
+          "      \"line\": 182,\n"
+        ],
+        "before": [
+          "      \"line\": 172,\n"
+        ]
+      },
+      {
+        "start": 18092,
+        "after": [
+          "      \"line\": 182,\n"
+        ],
+        "before": [
+          "      \"line\": 172,\n"
+        ]
+      },
+      {
+        "start": 18102,
+        "after": [
+          "      \"line\": 182,\n"
+        ],
+        "before": [
+          "      \"line\": 172,\n"
+        ]
+      },
+      {
+        "start": 18112,
+        "after": [
+          "      \"line\": 182,\n"
+        ],
+        "before": [
+          "      \"line\": 172,\n"
+        ]
+      },
+      {
+        "start": 18122,
+        "after": [
+          "      \"line\": 182,\n"
+        ],
+        "before": [
+          "      \"line\": 172,\n"
+        ]
+      },
+      {
+        "start": 18132,
+        "after": [
+          "      \"line\": 182,\n"
+        ],
+        "before": [
+          "      \"line\": 172,\n"
+        ]
+      }
+    ]
+  }
+}

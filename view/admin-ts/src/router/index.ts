@@ -1,3 +1,4 @@
+import { installWelcomeRouterBridge } from "@/api/welcomeRouterBridge";
 /**
  * 路由配置 (admin)
  * 对应后端已实现的 CRUD + Dashboard
@@ -907,6 +908,9 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
 });
+
+// Install before the first application guard and app.use(router).
+installWelcomeRouterBridge(router, window);
 
 // 路由守卫: 未登录跳登录页
 router.beforeEach((to) => {

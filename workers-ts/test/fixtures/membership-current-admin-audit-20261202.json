@@ -1,0 +1,1634 @@
+{
+  "schema": 1,
+  "datedCommit": "7e41a20eb64c99491847fab136a5890721689654",
+  "sourceChanges": [
+    {
+      "file": "view/admin-ts/src/api/contactActionDecision.ts",
+      "current": {
+        "bytes": 13207,
+        "sha256": "4664ef1026a6a43adecfa4fc52a018ff70a1227b922b7176eb063edf98e3b529",
+        "gitBlobSha1": "c2e7bb2d0c74871f4f112401e3acd1ca3352dafc"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/api/contactActionRead.ts",
+      "current": {
+        "bytes": 8502,
+        "sha256": "706875685ea7249d2f9ee67c159823e9d3c555ee7d17dddaa907f864c4abf058",
+        "gitBlobSha1": "7305f9bc9291d893207440e082582922f21866f9"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/api/enterpriseWechat.ts",
+      "current": {
+        "bytes": 8468,
+        "sha256": "d5ea2efde60cb8e66628fcfa5edf2a0c5a4367a2c6795c52333256d5f8cb84b4",
+        "gitBlobSha1": "41aa0dc71d063e8bf1e08a1e2d226d11576ac4d7"
+      },
+      "dated": {
+        "bytes": 8820,
+        "sha256": "ee119ce389102f89f0d5ccdb6339eeff910e892c3774c18441abda2d02378339",
+        "gitBlobSha1": "5ef6bc969330c524a9b338c5ca4aceb57999ddbf"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "after": [
+            "import { noteEnterpriseWechatPreviewCache } from \"./welcomeRouterBridge\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 65,
+          "after": [
+            "// Bind the real module cache observation; a caller's live-mode flag is not\n",
+            "// evidence that this module was loaded outside synthetic preview mode.\n",
+            "noteEnterpriseWechatPreviewCache(previewMode, window);\n",
+            "export function isEnterpriseWechatPreview(): boolean {\n",
+            "  return previewMode || (import.meta.env.DEV && new URLSearchParams(window.location.search).get(\"preview\") === \"1\");\n",
+            "}\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 126,
+          "after": [
+            "  if (isEnterpriseWechatPreview()) {\n"
+          ],
+          "before": [
+            "  if (previewMode) {\n"
+          ]
+        },
+        {
+          "start": 139,
+          "after": [
+            "  // The inherited welcome list is global; neither a preview nor a row ID is\n",
+            "  // trusted enterprise ownership. Use the scoped full-detail protocol only.\n",
+            "  if (section === \"welcome\") return Promise.reject(new Error(\"欢迎语列表的企业归属与筛选迁移尚未完成\"));\n",
+            "  if (isEnterpriseWechatPreview()) return Promise.resolve(previewPage(section, params));\n"
+          ],
+          "before": [
+            "  if (previewMode) return Promise.resolve(previewPage(section, params));\n"
+          ]
+        },
+        {
+          "start": 155,
+          "after": [
+            "/** The inherited global action list has no corp ownership filter. */\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 157,
+          "after": [
+            "  _params: Record<string, unknown> = {},\n"
+          ],
+          "before": [
+            "  params: Record<string, unknown> = {},\n"
+          ]
+        },
+        {
+          "start": 159,
+          "after": [
+            "  return Promise.reject(new Error(\"动作台账必须使用当前管理范围的只读接口\"));\n"
+          ],
+          "before": [
+            "  if (previewMode) {\n",
+            "    const all: ContactActionRow[] = [\n",
+            "      { id: 301, action_type: \"WELCOME_SEND\", status: \"UNKNOWN\", attempt_count: 1, dispatch_count: 1, deadline_time: 1786254220, last_error_code: \"external_contact_send_welcome_unknown\", provider_code: 41051, processed_time: 1786254211, update_time: 1786254211 },\n",
+            "      { id: 298, action_type: \"AUTO_TAG\", status: \"DEAD\", attempt_count: 5, dispatch_count: 5, deadline_time: 0, last_error_code: \"external_contact_mark_tag_terminal\", provider_code: 40068, processed_time: 1786253100, update_time: 1786253100 },\n",
+            "      { id: 292, action_type: \"CLIENT_UID_LINK\", status: \"SUCCEEDED\", attempt_count: 2, dispatch_count: 2, deadline_time: 1786850000, last_error_code: \"\", provider_code: null, processed_time: 1786249300, update_time: 1786249300 },\n",
+            "    ];\n",
+            "    const status = String(params.status ?? \"\").toUpperCase();\n",
+            "    const actionType = String(params.action_type ?? \"\").toUpperCase();\n",
+            "    const list = all.filter((row) => (!status || row.status === status)\n",
+            "      && (!actionType || row.action_type === actionType));\n",
+            "    return Promise.resolve({\n",
+            "      list,\n",
+            "      count: list.length,\n",
+            "      pii_display: \"none\",\n",
+            "      queue_payload: \"references_only\",\n",
+            "      remote_write_authority: \"disabled\",\n",
+            "    });\n",
+            "  }\n",
+            "  return getData(request.get(\"/work/contact_action\", { params }));\n"
+          ]
+        },
+        {
+          "start": 162,
+          "after": [
+            "/** The inherited shared-token decision writer lacks an immutable session-bound\n",
+            " * unknown-outcome owner. Keep this uninstalled page candidate closed until\n",
+            " * that full contract is implemented; the actual W API is unchanged. */\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 166,
+          "after": [
+            "  _id: number,\n",
+            "  _decision: ContactActionDecision,\n"
+          ],
+          "before": [
+            "  id: number,\n",
+            "  decision: ContactActionDecision,\n"
+          ]
+        },
+        {
+          "start": 169,
+          "after": [
+            "  return Promise.reject(new Error(\"动作处置的会话绑定与未决结果恢复尚未完成，当前关闭\"));\n"
+          ],
+          "before": [
+            "  if (previewMode) return Promise.resolve({\n",
+            "    status: decision.operation === \"CONFIRM_SUCCEEDED\"\n",
+            "      ? \"SUCCEEDED\"\n",
+            "      : decision.operation === \"RETRY_WITH_RISK\" ? \"RETRYABLE\" : \"CLOSED\",\n",
+            "    replayed: false,\n",
+            "  });\n",
+            "  return getData(request.post(`/work/contact_action/${id}/decision`, decision));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/api/order.ts",
+      "current": {
+        "bytes": 7383,
+        "sha256": "b8fae7954346c5e9123149edb9be1293511c6f5ba0f9062608fea60c72cc73ff",
+        "gitBlobSha1": "30fb743a564a1a7ee38b2a24550e1aec5db3c361"
+      },
+      "dated": {
+        "bytes": 6017,
+        "sha256": "1922b81c8d082feb45a4dd6a08c93219a2f14cbcbf48e21f22550ae4e10f888b",
+        "gitBlobSha1": "cac3ab220282fcfa0b2fafbfa1d265e93178b163"
+      },
+      "inverseEdits": [
+        {
+          "start": 8,
+          "after": [
+            "import { parseAdminOrderEditForm, type AdminOrderEditForm } from '@/utils/orderEdit';\n",
+            "import { parseAdminOrderHistory, type AdminOrderHistoryQuery } from '@/utils/orderHistory';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 27,
+          "after": [
+            "export async function apiAdminOrderHistory(id: number, orderNo: string, query: AdminOrderHistoryQuery, signal?: AbortSignal) {\n",
+            "  if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) throw Error('订单主键无效');\n",
+            "  orderNumber(orderNo);\n",
+            "  return parseAdminOrderHistory(await sendOrderRequest(`/order/history/${id}`, 'get', undefined,\n",
+            "    { order_id: orderNo, ...query }, signal), id, orderNo, query);\n",
+            "}\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 36,
+          "after": [
+            "}\n",
+            "\n",
+            "export async function apiAdminOrderEdit(id: number, orderNo: string, signal?: AbortSignal) {\n",
+            "  if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) throw Error('订单主键无效');\n",
+            "  return parseAdminOrderEditForm(await sendOrderRequest(`/order/edit/${id}`, 'get', undefined, undefined, signal), id, orderNumber(orderNo));\n",
+            "}\n",
+            "export async function apiAdminOrderUpdate(id: number, form: AdminOrderEditForm, signal?: AbortSignal) {\n",
+            "  if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) throw Error('订单主键无效');\n",
+            "  const result = await sendOrderRequest(`/order/update/${id}`, 'put', { ...form.values, revision: form.revision }, undefined, signal);\n",
+            "  if (result !== null) throw Error('订单修改回执无效，请重新载入核对');\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/api/purchasedProductLabelTasks.ts",
+      "current": {
+        "bytes": 1848,
+        "sha256": "fd801823f2009e4506bdcb07e932ce3095ab13f49b16e353194bf02b44ef5c25",
+        "gitBlobSha1": "d91a36b4aba92e1720fb5ce163728e5187701418"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/api/rechargeRefund.ts",
+      "current": {
+        "bytes": 5883,
+        "sha256": "1ccabbab672b33d5bca9dfd6958c052aa3a2bab08d05d7c4fc3d59ad5e8f2381",
+        "gitBlobSha1": "49e38fa0b114e54eee2d4e2063d8a6cbb2bb56f7"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/api/useWelcomeCrud.ts",
+      "current": {
+        "bytes": 8307,
+        "sha256": "65ae5e211fd7185c81cd91d16ca2afa932f386d8a956893a9c3493fac4068de5",
+        "gitBlobSha1": "42de05b5f81bc1a98327c7c0e4965cb1cde74aa2"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/api/welcomeCrudTransport.ts",
+      "current": {
+        "bytes": 8411,
+        "sha256": "388d2bf5d411fb96e1833f3434168c9d2c11dce252fcf83844397b60e55b9af4",
+        "gitBlobSha1": "fd171ef4001fba85d5097d61bc77be88df1aa56b"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/api/welcomeRouterBridge.ts",
+      "current": {
+        "bytes": 6404,
+        "sha256": "0bb8660ff18134b92111794ed27492df7fa896bb7bd32256903cac0f6d6dd21e",
+        "gitBlobSha1": "53bec8b3d4fd0f58329c9090c0162a46ed8d5a2e"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/api/welcomeScopedList.ts",
+      "current": {
+        "bytes": 6839,
+        "sha256": "c8eeab8066ff34f02a7b6101c585be75e3e799dd4696f0be58ee105899c7f251",
+        "gitBlobSha1": "de58bf82b7f7f15794ba928427bdd862fe64ea02"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/api/welcomeSessionEpoch.ts",
+      "current": {
+        "bytes": 949,
+        "sha256": "a3b6d0e0e271f2c5fe9b146468541cb6826c582f72eed6eb27ec09e20b575c65",
+        "gitBlobSha1": "da57300346a9f5b59364989c2d094dbe2e2b10a1"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/pages/finance/RechargeOrders.vue",
+      "current": {
+        "bytes": 17766,
+        "sha256": "da8ce58a45682ee187e3906ac79e63c63545c1aa9986ed153f002d33c13b7f0f",
+        "gitBlobSha1": "43db0c850178a720c93815c7c279383c50acd605"
+      },
+      "dated": {
+        "bytes": 16592,
+        "sha256": "23645c50bfa6497b8d68aa176b66da333339181efe35be09370c04e796af35b8",
+        "gitBlobSha1": "45fc293c20e3fbfb3b0845fa881da293bf7cca10"
+      },
+      "inverseEdits": [
+        {
+          "start": 35,
+          "after": [
+            "          <el-table-column label=\"操作\" width=\"205\" fixed=\"right\"><template #default=\"{ row }\"><el-button link type=\"primary\" @click=\"openDetail(row)\">查看详情</el-button><el-button v-if=\"canRefund && row.paid === 1 && row.recharge_type !== 'balance'\" link type=\"danger\" @click=\"openRefund(row)\">{{ row.refund_price === '0.00' ? '退款' : '退款记录' }}</el-button><el-tag v-if=\"row.issues.length\" size=\"small\" type=\"warning\">需核对</el-tag></template></el-table-column>\n"
+          ],
+          "before": [
+            "          <el-table-column label=\"操作\" width=\"140\" fixed=\"right\"><template #default=\"{ row }\"><el-button link type=\"primary\" @click=\"openDetail(row)\">查看详情</el-button><el-tag v-if=\"row.issues.length\" size=\"small\" type=\"warning\">需核对</el-tag></template></el-table-column>\n"
+          ]
+        },
+        {
+          "start": 68,
+          "after": [
+            "      <RechargeRefundDialog v-if=\"refundRow && canRefund\" :key=\"`${auth.userInfo?.id}:${refundRow.id}`\" :actor-id=\"auth.userInfo?.id ?? 0\"\n",
+            "        :recharge-id=\"refundRow.id\" :order-no=\"refundRow.order_id\" @close=\"closeRefund\" @changed=\"refundChanged = true\" />\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 78,
+          "after": [
+            "import RechargeRefundDialog from './RechargeRefundDialog.vue';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 85,
+          "after": [
+            "const canRefund = computed(() => canView.value && !!auth.userInfo && (auth.userInfo.level === 0 || auth.uniqueAuth.includes('recharge_order.refund')));\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 93,
+          "after": [
+            "const refundRow = ref<RechargeOrderRow | null>(null); let refundChanged = false;\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 105,
+          "after": [
+            "  stats.value = null; listError.value = statsError.value = ''; loading.value = statsLoading.value = false; resetDetail(); refundRow.value = null; refundChanged = false; }\n",
+            "function openRefund(row: RechargeOrderRow) {\n",
+            "  if (!current(scope()) || !canRefund.value || !list.value.includes(row) || row.paid !== 1 || row.recharge_type === 'balance') return;\n",
+            "  refundChanged = false; refundRow.value = row;\n",
+            "}\n",
+            "function closeRefund() { const refresh = refundChanged; refundRow.value = null; refundChanged = false; if (refresh) void load(page.value); }\n"
+          ],
+          "before": [
+            "  stats.value = null; listError.value = statsError.value = ''; loading.value = statsLoading.value = false; resetDetail(); }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/pages/finance/RechargeRefundDialog.vue",
+      "current": {
+        "bytes": 17776,
+        "sha256": "855cb34d1ecb9e1b57920f42e28ca4df26b48ec603e1aa09df0f85219efce6e5",
+        "gitBlobSha1": "dff48bc53db3670f4316e97c93e24e14b7d7fbf1"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/ContactActionRecoveryPanel.vue",
+      "current": {
+        "bytes": 5488,
+        "sha256": "82ee9caa94c85ebacd71d4ee63658e624a3f9d890c5209b0c06208f162beabd2",
+        "gitBlobSha1": "6c2e5e46e0a29272a1c9a28f5b200fe87d252163"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/EnterpriseWechat.vue",
+      "current": {
+        "bytes": 37454,
+        "sha256": "3185657f52eb9537c98ee6f416b71dee5eb8c35ef684867dc55d692aa060c599",
+        "gitBlobSha1": "049b6da79cb2daf1e224a3b1ce09ca7254f78e32"
+      },
+      "dated": {
+        "bytes": 26286,
+        "sha256": "5ddd993245ca7ffdedaf16978435a278cd7f435dda7ff265d0172cb7d9ae5cec",
+        "gitBlobSha1": "2edcd15111e2874e2908827157ad7b11c7d618dc"
+      },
+      "inverseEdits": [
+        {
+          "start": 8,
+          "after": [
+            "      <el-tag type=\"warning\" effect=\"dark\" size=\"large\">导入目录 · 欢迎语管理</el-tag>\n"
+          ],
+          "before": [
+            "      <el-tag type=\"warning\" effect=\"dark\" size=\"large\">目录只读 · 动作受控处置</el-tag>\n"
+          ]
+        },
+        {
+          "start": 13,
+          "after": [
+            "      description=\"成员/客户同步、渠道码变更、主动欢迎语、打标签、群发与朋友圈投递均未开放。欢迎语存储与实际发送分开管理；后置动作人工处置提交尚未开放；待确认请求须单独核实。其他导入目录的人员标识、手机号和邮箱默认脱敏；欢迎语目录按当前管理范围显示成员标识与名称。\"\n"
+          ],
+          "before": [
+            "      description=\"成员/客户同步、渠道码变更、主动欢迎语、打标签、群发与朋友圈投递均未开放。这里只允许对 UNKNOWN/DEAD 后置动作做有权限、幂等且不可变审计的人工处置；风险重试仅在 authority 核验后由服务端异步执行。列表中的人员标识、手机号和邮箱默认脱敏。\"\n"
+          ]
+        },
+        {
+          "start": 19,
+          "after": [
+            "    <section aria-label=\"企业微信迁移概览\">\n",
+            "      <p v-if=\"summaryError\" role=\"alert\">{{ summaryError }} <el-button @click=\"refreshViews\">重试概览</el-button></p>\n",
+            "      <p v-else-if=\"!summaryLoaded\">{{ summaryLoading ? '正在加载概览' : '概览尚未加载' }}</p>\n",
+            "      <div v-if=\"summaryLoaded\" class=\"summary-grid\">\n"
+          ],
+          "before": [
+            "    <section class=\"summary-grid\" aria-label=\"企业微信迁移概览\">\n"
+          ]
+        },
+        {
+          "start": 27,
+          "after": [
+            "      </div>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 38,
+          "after": [
+            "      <div v-if=\"activeSection !== 'welcome'\" class=\"toolbar\">\n"
+          ],
+          "before": [
+            "      <div class=\"toolbar\">\n"
+          ]
+        },
+        {
+          "start": 41,
+          "after": [
+            "          <template v-if=\"activeSection === 'channel'\">\n",
+            "            <el-option label=\"开启\" :value=\"1\" />\n",
+            "            <el-option label=\"关闭\" :value=\"0\" />\n",
+            "          </template>\n",
+            "          <template v-else>\n",
+            "            <el-option label=\"正常 / 已启用\" :value=\"activeSection === 'member' ? 1 : 0\" />\n",
+            "            <el-option label=\"其他状态\" :value=\"activeSection === 'member' ? 4 : 1\" />\n",
+            "          </template>\n"
+          ],
+          "before": [
+            "          <el-option label=\"正常 / 已启用\" :value=\"activeSection === 'member' ? 1 : 0\" />\n",
+            "          <el-option label=\"其他状态\" :value=\"activeSection === 'member' ? 4 : 1\" />\n"
+          ]
+        },
+        {
+          "start": 51,
+          "after": [
+            "        <span v-if=\"rowsLoaded\" class=\"result-count\">共 {{ total }} 条</span>\n",
+            "      </div>\n",
+            "      <p v-if=\"rowsError && activeSection !== 'welcome'\" role=\"alert\">{{ rowsError }}</p>\n",
+            "      <p v-else-if=\"activeSection !== 'welcome' && !rowsLoaded\">{{ loading ? '正在加载目录' : '目录尚未加载' }}</p>\n",
+            "\n",
+            "      <div v-if=\"activeSection !== 'welcome' && rowsLoaded\" class=\"desktop-table\">\n"
+          ],
+          "before": [
+            "        <span class=\"result-count\">共 {{ total }} 条</span>\n",
+            "      </div>\n",
+            "\n",
+            "      <div class=\"desktop-table\">\n"
+          ]
+        },
+        {
+          "start": 70,
+          "after": [
+            "              <span v-else-if=\"activeSection === 'channel' && column.key === 'skip_verify'\">{{ channelVerificationText(row[column.key]) }}</span>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 72,
+          "after": [
+            "              <span v-else-if=\"activeSection === 'channel' && column.key === 'type'\">{{ channelTypeText(row[column.key]) }}</span>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 80,
+          "after": [
+            "      <div v-if=\"activeSection !== 'welcome' && rowsLoaded\" class=\"mobile-list\" v-loading=\"loading\">\n"
+          ],
+          "before": [
+            "      <div class=\"mobile-list\" v-loading=\"loading\">\n"
+          ]
+        },
+        {
+          "start": 89,
+          "after": [
+            "              <dd>{{ column.kind === \"time\" ? formatTime(row[column.key]) : activeSection === \"channel\" && column.key === \"skip_verify\" ? channelVerificationText(row[column.key]) : column.kind === \"bool\" ? (row[column.key] ? \"是\" : \"否\") : activeSection === \"channel\" && column.key === \"type\" ? channelTypeText(row[column.key]) : displayValue(row[column.key]) }}</dd>\n"
+          ],
+          "before": [
+            "              <dd>{{ column.kind === \"time\" ? formatTime(row[column.key]) : displayValue(row[column.key]) }}</dd>\n"
+          ]
+        },
+        {
+          "start": 97,
+          "after": [
+            "        v-if=\"activeSection !== 'welcome' && rowsLoaded && total > pageSize\"\n"
+          ],
+          "before": [
+            "        v-if=\"total > pageSize\"\n"
+          ]
+        },
+        {
+          "start": 107,
+          "after": [
+            "    <section v-show=\"activeSection === 'welcome'\" aria-label=\"欢迎语记录选择\">\n",
+            "      <p>按当前管理范围查看欢迎语。选择记录后须重新读取完整详情才能编辑；时间筛选尚未开放。</p>\n",
+            "      <label for=\"welcome-userids\">成员标识（每行一个；留空查看全部）</label>\n",
+            "      <textarea id=\"welcome-userids\" v-model=\"welcomeUserids\" :disabled=\"welcomeBusy || !welcomeLiveMode\" />\n",
+            "      <el-button :disabled=\"welcomeBusy || !welcomeLiveMode\" @click=\"loadWelcome(1)\">查询欢迎语</el-button>\n",
+            "      <p v-if=\"welcomeError\" role=\"alert\">{{ welcomeError }}</p>\n",
+            "      <p v-else-if=\"!welcomeLoaded\">{{ welcomeLoading ? '正在加载欢迎语' : '欢迎语尚未加载' }}</p>\n",
+            "      <p v-if=\"welcomeLoaded\">共 {{ welcomeTotal }} 条</p>\n",
+            "      <p v-if=\"welcomeLoaded && !welcomeRows.length\">暂无欢迎语</p>\n",
+            "      <div v-loading=\"welcomeLoading\">\n",
+            "        <article v-for=\"row in welcomeRows\" :key=\"row.id\" class=\"welcome-list-card\">\n",
+            "          <strong>#{{ row.id }} · 类型 {{ row.type }} · 排序 {{ row.sort }}</strong>\n",
+            "          <p class=\"welcome-list-content\">{{ row.content || '—' }}</p>\n",
+            "          <p>创建时间：{{ formatTime(row.createTime) }}</p>\n",
+            "          <p>成员：<span v-for=\"(member, index) in row.members\" :key=\"index\">{{ index ? '、' : '' }}{{ member.name || '—' }} ({{ member.userid }})</span><span v-if=\"!row.members.length\">—</span></p>\n",
+            "          <el-button :disabled=\"welcomeBusy || !welcomeLiveMode\" @click=\"selectWelcome(row.id)\">选择此记录</el-button>\n",
+            "        </article>\n",
+            "      </div>\n",
+            "      <el-pagination v-if=\"welcomeLoaded && welcomeTotal > welcomePageSize\" layout=\"total, prev, pager, next\" :total=\"welcomeTotal\" :page-size=\"welcomePageSize\" :current-page=\"welcomePage\" :disabled=\"welcomeBusy || !welcomeLiveMode\" @current-change=\"loadWelcome\" />\n",
+            "    </section>\n",
+            "    <WelcomeCrudPanel v-show=\"activeSection === 'welcome'\" :live-mode=\"welcomeLiveMode\" :selected-id=\"selectedWelcomeId\" :selected-scope=\"selectedWelcomeScope\" @busy=\"welcomeBusy = $event\" @refresh=\"loadWelcome(1)\" />\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 136,
+          "after": [
+            "          <el-tag type=\"info\" effect=\"plain\">只读 · 人工处置未开放</el-tag>\n"
+          ],
+          "before": [
+            "          <el-tag :type=\"actionAuthority === 'verified' ? 'success' : 'info'\" effect=\"plain\">\n",
+            "            远端写权限：{{ actionAuthority === \"verified\" ? \"已核验\" : \"关闭\" }}\n",
+            "          </el-tag>\n"
+          ]
+        },
+        {
+          "start": 148,
+          "after": [
+            "        <span v-if=\"actionsLoaded\" class=\"result-count\">共 {{ actionTotal }} 条</span>\n",
+            "      </div>\n",
+            "      <p v-if=\"actionError\" role=\"alert\">{{ actionError }}</p>\n",
+            "      <p v-else-if=\"!actionsLoaded\">{{ actionLoading ? '正在加载动作台账' : '动作台账尚未加载' }}</p>\n",
+            "\n",
+            "      <div v-if=\"actionsLoaded\" class=\"desktop-table\">\n"
+          ],
+          "before": [
+            "        <span class=\"result-count\">共 {{ actionTotal }} 条</span>\n",
+            "      </div>\n",
+            "\n",
+            "      <div class=\"desktop-table\">\n"
+          ]
+        },
+        {
+          "start": 174,
+          "after": [
+            "              <el-button type=\"primary\" link @click=\"readActionContext(row)\">查看当前处置依据</el-button>\n"
+          ],
+          "before": [
+            "              <el-button v-if=\"canDecide(row)\" type=\"primary\" link @click=\"openDecision(row)\">人工处置</el-button>\n",
+            "              <span v-else>—</span>\n"
+          ]
+        },
+        {
+          "start": 180,
+          "after": [
+            "      <div v-if=\"actionsLoaded\" class=\"mobile-list\" v-loading=\"actionLoading\">\n"
+          ],
+          "before": [
+            "      <div class=\"mobile-list\" v-loading=\"actionLoading\">\n"
+          ]
+        },
+        {
+          "start": 190,
+          "after": [
+            "          <el-button type=\"primary\" plain @click=\"readActionContext(row)\">查看当前处置依据</el-button>\n"
+          ],
+          "before": [
+            "          <el-button v-if=\"canDecide(row)\" type=\"primary\" plain @click=\"openDecision(row)\">人工处置</el-button>\n"
+          ]
+        },
+        {
+          "start": 196,
+          "after": [
+            "        v-if=\"actionsLoaded && actionTotal > pageSize\"\n"
+          ],
+          "before": [
+            "        v-if=\"actionTotal > pageSize\"\n"
+          ]
+        },
+        {
+          "start": 204,
+          "after": [
+            "      <ContactActionRecoveryPanel :client=\"actionRecoveryClient\" :eligible=\"actionRecoveryEligible\" />\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 207,
+          "after": [
+            "    <el-dialog v-model=\"actionDetailVisible\" title=\"当前处置依据\" width=\"min(520px, 92vw)\" destroy-on-close>\n",
+            "      <p v-if=\"actionDetailLoading\">正在读取当前状态…</p>\n",
+            "      <p v-else-if=\"actionDetailError\" role=\"alert\">{{ actionDetailError }}</p>\n",
+            "      <template v-else-if=\"actionDetail\">\n",
+            "        <p>当前管理范围：{{ actionDetail.corpId }} · 管理员 {{ actionDetail.actorId }}</p>\n",
+            "        <p>动作 #{{ actionDetail.actionId }} · {{ actionTypeText(actionDetail.actionType) }} · {{ actionStatusText(actionDetail.status) }}</p>\n",
+            "        <p>版本 {{ actionDetail.actionVersion }} · 处理 {{ actionDetail.attemptCount }} 次 · 投递 {{ actionDetail.dispatchCount }} 次</p>\n",
+            "        <p v-if=\"actionDetail.actionType === 'WELCOME_SEND'\">欢迎语不允许重发。</p>\n",
+            "        <p>语义参考：{{ actionDetail.candidateOperations.length ? actionDetail.candidateOperations.map(operationText).join('、') : '当前没有可参考的处置方式' }}</p>\n",
+            "        <p>以上仅为当前观察，人工处置提交尚未开放。</p>\n"
+          ],
+          "before": [
+            "    <el-dialog v-model=\"decisionVisible\" title=\"人工处置企业微信动作\" width=\"min(520px, 92vw)\" destroy-on-close>\n",
+            "      <el-alert\n",
+            "        v-if=\"selectedAction?.action_type === 'WELCOME_SEND'\"\n",
+            "        title=\"欢迎码是 20 秒内单次使用凭据，UNKNOWN/DEAD 不允许重发。\"\n",
+            "        type=\"warning\"\n",
+            "        show-icon\n",
+            "        :closable=\"false\"\n",
+            "      />\n",
+            "      <el-form label-position=\"top\" class=\"decision-form\">\n",
+            "        <el-form-item label=\"动作\">\n",
+            "          <span>#{{ selectedAction?.id }} · {{ selectedAction ? actionTypeText(selectedAction.action_type) : \"—\" }}</span>\n",
+            "        </el-form-item>\n",
+            "        <el-form-item label=\"处置方式\" required>\n",
+            "          <el-select v-model=\"decision.operation\" class=\"full-width\">\n",
+            "            <el-option v-for=\"operation in availableOperations\" :key=\"operation\" :value=\"operation\" :label=\"operationText(operation)\" />\n",
+            "          </el-select>\n",
+            "        </el-form-item>\n",
+            "        <el-form-item label=\"处置理由（8～500 字；勿填客户、员工、欢迎码或标签内容）\" required>\n",
+            "          <el-input v-model=\"decision.reason\" type=\"textarea\" :rows=\"4\" maxlength=\"500\" show-word-limit placeholder=\"仅填写对账依据与处置结论，不录入个人信息或凭据\" />\n",
+            "        </el-form-item>\n",
+            "        <el-form-item v-if=\"decision.operation === 'CONFIRM_SUCCEEDED'\" label=\"Provider 参考号（可选，仅保存摘要）\">\n",
+            "          <el-input v-model=\"decision.providerReference\" maxlength=\"256\" />\n",
+            "        </el-form-item>\n",
+            "        <el-form-item v-if=\"decision.operation === 'RETRY_WITH_RISK'\">\n",
+            "          <el-checkbox v-model=\"decision.riskAccepted\">我已完成对账，并接受远端副作用可能重复的风险</el-checkbox>\n",
+            "        </el-form-item>\n",
+            "      </el-form>\n",
+            "      <template #footer>\n",
+            "        <el-button @click=\"decisionVisible = false\">取消</el-button>\n",
+            "        <el-button type=\"primary\" :loading=\"decisionSubmitting\" @click=\"submitDecision\">提交不可变处置记录</el-button>\n"
+          ]
+        },
+        {
+          "start": 222,
+          "after": [
+            "      <span>页面操作以服务端实时权限和回执为准。欢迎语完整筛选、真实租户授权、素材迁移与完整发布验收仍待完成。</span>\n"
+          ],
+          "before": [
+            "      <span>C8 动作结构已进入生产数据库，但 authority 仍关闭；真实租户、旧媒体素材迁移、预发和发布批准完成前不得启用。</span>\n"
+          ]
+        },
+        {
+          "start": 228,
+          "after": [
+            "import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from \"vue\";\n",
+            "import WelcomeCrudPanel from \"./WelcomeCrudPanel.vue\";\n",
+            "import ContactActionRecoveryPanel from \"./ContactActionRecoveryPanel.vue\";\n",
+            "import {createContactActionDecisionClient,createContactActionTransport,type ContactActionDecisionClient} from '@/api/contactActionDecision';\n",
+            "import {createContactActionPendingStore} from '@/utils/contactActionPendingStore';\n",
+            "import { channelTypeText, channelStatusText, channelStatusType, channelVerificationText } from \"./enterpriseWechatPresentation\";\n",
+            "import { getWelcomeRouterGate, noteWelcomePageLeave } from \"@/api/welcomeRouterBridge\";\n",
+            "import { onBeforeRouteLeave } from \"vue-router\";\n",
+            "import { createWelcomeSessionEpoch } from \"@/api/welcomeSessionEpoch\";\n",
+            "import { createWelcomeCrudTransport } from \"@/api/welcomeCrudTransport\";\n",
+            "import { createContactActionReader, type ActionContext } from '@/api/contactActionRead';\n",
+            "import { readScopedWelcomeList, type ScopedWelcomeRow } from \"@/api/welcomeScopedList\";\n",
+            "import { createLatestResultGate } from \"@/utils/latestResultGate\";\n",
+            "import { getToken } from \"@/utils/auth\";\n"
+          ],
+          "before": [
+            "import { computed, onMounted, reactive, ref } from \"vue\";\n"
+          ]
+        },
+        {
+          "start": 244,
+          "after": [
+            "  isEnterpriseWechatPreview,\n"
+          ],
+          "before": [
+            "  apiDecideEnterpriseWechatContactAction,\n"
+          ]
+        },
+        {
+          "start": 246,
+          "after": [],
+          "before": [
+            "  apiEnterpriseWechatContactActions,\n"
+          ]
+        },
+        {
+          "start": 279,
+          "after": [
+            "    { key: \"name\", label: \"渠道码\", width: 170, primary: true }, { key: \"type\", label: \"接待方式\", width: 90 },\n"
+          ],
+          "before": [
+            "    { key: \"name\", label: \"渠道码\", width: 170, primary: true }, { key: \"type\", label: \"在线规则\", width: 90 },\n"
+          ]
+        },
+        {
+          "start": 310,
+          "after": [
+            "const summaryLoaded = ref(false), summaryLoading = ref(false), summaryError = ref('');\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 317,
+          "after": [
+            "const rowsLoaded = ref(false), rowsError = ref('');\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 321,
+          "after": [
+            "const actionStatuses: ContactActionStatus[] = [\"UNKNOWN\", \"DEAD\", \"RETRYABLE\", \"PENDING\", \"ENQUEUING\", \"ENQUEUED\", \"PROCESSING\", \"SUCCEEDED\", \"SKIPPED\", \"EXPIRED\", \"CLOSED\"];\n"
+          ],
+          "before": [
+            "const actionStatuses: ContactActionStatus[] = [\"UNKNOWN\", \"DEAD\", \"RETRYABLE\", \"PENDING\", \"PROCESSING\", \"SUCCEEDED\", \"SKIPPED\", \"EXPIRED\", \"CLOSED\"];\n"
+          ]
+        },
+        {
+          "start": 327,
+          "after": [
+            "const actionsLoaded = ref(false), actionError = ref('');\n"
+          ],
+          "before": [
+            "const actionAuthority = ref<\"verified\" | \"disabled\">(\"disabled\");\n"
+          ]
+        },
+        {
+          "start": 329,
+          "after": [
+            "const actionDetailVisible = ref(false), actionDetailLoading = ref(false), actionDetailError = ref('');\n",
+            "const actionDetail = ref<ActionContext | null>(null);\n",
+            "let actionScope: Readonly<{actorId:number;corpId:string;scopeKey:string}> | null = null;\n",
+            "let actionRecoveryClient:ContactActionDecisionClient|null=null;\n",
+            "const actionRecoveryEligible=ref(false);\n",
+            "function clearActionRecovery(){actionRecoveryEligible.value=false;actionRecoveryClient?.invalidate();}\n",
+            "let actionDetailGeneration = 0;\n",
+            "function clearActionDetail() { actionDetailGeneration++; actionDetail.value = null; actionDetailVisible.value = false; actionDetailLoading.value = false; actionDetailError.value = ''; }\n"
+          ],
+          "before": [
+            "const decisionVisible = ref(false);\n",
+            "const decisionSubmitting = ref(false);\n",
+            "const selectedAction = ref<ContactActionRow | null>(null);\n",
+            "const decision = reactive<{\n",
+            "  requestKey: string;\n",
+            "  operation: ContactActionDecision[\"operation\"];\n",
+            "  reason: string;\n",
+            "  riskAccepted: boolean;\n",
+            "  providerReference: string;\n",
+            "}>({ requestKey: \"\", operation: \"CLOSE\", reason: \"\", riskAccepted: false, providerReference: \"\" });\n",
+            "const availableOperations = computed<ContactActionDecision[\"operation\"][]>(() => {\n",
+            "  const row = selectedAction.value;\n",
+            "  if (!row) return [];\n",
+            "  const operations: ContactActionDecision[\"operation\"][] = [];\n",
+            "  if (row.status === \"UNKNOWN\") operations.push(\"CONFIRM_SUCCEEDED\");\n",
+            "  if (row.action_type !== \"WELCOME_SEND\") operations.push(\"RETRY_WITH_RISK\");\n",
+            "  operations.push(\"CLOSE\");\n",
+            "  return operations;\n",
+            "});\n"
+          ]
+        },
+        {
+          "start": 340,
+          "after": [
+            "function statusText(value: unknown): string { if (activeSection.value === \"channel\") return channelStatusText(value); const status = Number(value); if (activeSection.value === \"member\") return status === 1 ? \"已激活\" : status === 4 ? \"未激活\" : `状态 ${status}`; return status === 0 ? \"正常\" : status === 1 ? \"异常\" : `状态 ${status}`; }\n",
+            "function statusType(value: unknown): \"success\" | \"warning\" | \"info\" { if (activeSection.value === \"channel\") return channelStatusType(value); const status = Number(value); return activeSection.value === \"member\" ? (status === 1 ? \"success\" : \"warning\") : (status === 0 ? \"success\" : \"info\"); }\n"
+          ],
+          "before": [
+            "function statusText(value: unknown): string { const status = Number(value); if (activeSection.value === \"member\") return status === 1 ? \"已激活\" : status === 4 ? \"未激活\" : `状态 ${status}`; return status === 0 ? \"正常\" : status === 1 ? \"异常\" : `状态 ${status}`; }\n",
+            "function statusType(value: unknown): \"success\" | \"warning\" | \"info\" { const status = Number(value); return activeSection.value === \"member\" ? (status === 1 ? \"success\" : \"warning\") : (status === 0 || status === 1 && activeSection.value === \"channel\" ? \"success\" : \"info\"); }\n"
+          ]
+        },
+        {
+          "start": 346,
+          "after": [
+            "\n",
+            "// Scoped list is a discovery view; its observation is not authority. Full PHP\n",
+            "// time filtering and native transaction/tenant commissioning remain open.\n",
+            "const routeGate = getWelcomeRouterGate(window);\n",
+            "const welcomeLiveMode = ref(routeGate.getState().eligible);\n",
+            "const welcomeBusy = ref(false);\n",
+            "const welcomeUserids = ref(\"\");\n",
+            "const welcomeRows = ref<readonly ScopedWelcomeRow[]>([]);\n",
+            "const welcomeRequestedPageSize = 15;\n",
+            "const welcomePage = ref(1), welcomePageSize = ref(welcomeRequestedPageSize), welcomeTotal = ref(0), welcomeLoading = ref(false), welcomeError = ref(\"\");\n",
+            "const welcomeLoaded = ref(false);\n",
+            "const selectedWelcomeId = ref<number | null>(null), selectedWelcomeScope = ref<string | null>(null);\n",
+            "let welcomeListScope: string | null = null;\n",
+            "let mounted = false;\n",
+            "const sessionEpoch = createWelcomeSessionEpoch(window, clearViews);\n",
+            "const welcomeTransport = createWelcomeCrudTransport(() => sessionEpoch.current());\n",
+            "const actionReader = createContactActionReader(() => sessionEpoch.current());\n",
+            "try {\n",
+            "  actionRecoveryClient=createContactActionDecisionClient({\n",
+            "    store:createContactActionPendingStore(window.indexedDB,navigator.locks),\n",
+            "    transport:createContactActionTransport(()=>sessionEpoch.current()),identity:()=>actionScope,\n",
+            "    generation:()=>sessionEpoch.current(),subtle:window.crypto.subtle,\n",
+            "  });\n",
+            "} catch { /* Unsupported durable storage leaves recovery disabled. */ }\n",
+            "function readContext(): string | null {\n",
+            "  const route = routeGate.getState();\n",
+            "  if (route.navigating || (!isEnterpriseWechatPreview() && (!route.eligible || !getToken()))) return null;\n",
+            "  return JSON.stringify([getToken(), sessionEpoch.current(), route.version, isEnterpriseWechatPreview()]);\n"
+          ],
+          "before": [
+            "function canDecide(row: ContactActionRow): boolean { return row.status === \"UNKNOWN\" || row.status === \"DEAD\"; }\n",
+            "\n",
+            "async function loadRows(targetPage = 1) {\n",
+            "  loading.value = true;\n",
+            "  page.value = targetPage;\n",
+            "  try {\n",
+            "    const data = await apiEnterpriseWechatCatalog(activeSection.value, {\n",
+            "      page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined,\n",
+            "    });\n",
+            "    rows.value = data.list;\n",
+            "    total.value = data.count;\n",
+            "  } catch (error) {\n",
+            "    ElMessage.error(error instanceof Error ? error.message : \"企业微信目录加载失败\");\n",
+            "  } finally { loading.value = false; }\n"
+          ]
+        },
+        {
+          "start": 375,
+          "after": [
+            "const rowsGate = createLatestResultGate(() => {\n",
+            "  const context = readContext();\n",
+            "  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status]);\n"
+          ],
+          "before": [
+            "\n",
+            "function changeSection() { filters.keyword = \"\"; filters.status = \"\"; void loadRows(1); }\n",
+            "\n",
+            "async function loadActions(targetPage = 1) {\n",
+            "  actionLoading.value = true;\n",
+            "  actionPage.value = targetPage;\n",
+            "  try {\n",
+            "    const data = await apiEnterpriseWechatContactActions({\n",
+            "      page: targetPage,\n",
+            "      limit: pageSize,\n",
+            "      status: actionFilters.status || undefined,\n",
+            "      action_type: actionFilters.actionType || undefined,\n",
+            "    });\n",
+            "    actionRows.value = data.list;\n",
+            "    actionTotal.value = data.count;\n",
+            "    actionAuthority.value = data.remote_write_authority;\n",
+            "  } catch (error) {\n",
+            "    ElMessage.error(error instanceof Error ? error.message : \"企业微信动作台账加载失败\");\n",
+            "  } finally { actionLoading.value = false; }\n",
+            "}\n",
+            "\n",
+            "function openDecision(row: ContactActionRow) {\n",
+            "  selectedAction.value = row;\n",
+            "  decision.requestKey = crypto.randomUUID();\n",
+            "  decision.operation = row.status === \"UNKNOWN\" ? \"CONFIRM_SUCCEEDED\" : row.action_type === \"WELCOME_SEND\" ? \"CLOSE\" : \"RETRY_WITH_RISK\";\n",
+            "  decision.reason = \"\";\n",
+            "  decision.riskAccepted = false;\n",
+            "  decision.providerReference = \"\";\n",
+            "  decisionVisible.value = true;\n",
+            "}\n",
+            "\n",
+            "async function submitDecision() {\n",
+            "  const row = selectedAction.value;\n",
+            "  const reason = decision.reason.trim();\n",
+            "  if (!row || reason.length < 8) { ElMessage.warning(\"请填写至少 8 个字的处置理由\"); return; }\n",
+            "  if (decision.operation === \"RETRY_WITH_RISK\" && !decision.riskAccepted) { ElMessage.warning(\"必须明确接受重复副作用风险\"); return; }\n",
+            "  decisionSubmitting.value = true;\n",
+            "  try {\n",
+            "    await apiDecideEnterpriseWechatContactAction(row.id, {\n",
+            "      request_key: decision.requestKey,\n",
+            "      operation: decision.operation,\n",
+            "      reason,\n",
+            "      risk_accepted: decision.operation === \"RETRY_WITH_RISK\" ? true : undefined,\n",
+            "      provider_reference: decision.operation === \"CONFIRM_SUCCEEDED\" ? decision.providerReference.trim() || undefined : undefined,\n",
+            "    });\n",
+            "    ElMessage.success(\"处置记录已提交\");\n",
+            "    decisionVisible.value = false;\n",
+            "    await loadActions(actionPage.value);\n",
+            "  } catch (error) {\n",
+            "    ElMessage.error(error instanceof Error ? error.message : \"动作处置失败\");\n",
+            "  } finally { decisionSubmitting.value = false; }\n",
+            "}\n",
+            "\n",
+            "onMounted(async () => {\n",
+            "  try { summary.value = await apiEnterpriseWechatSummary(); }\n",
+            "  catch (error) { ElMessage.error(error instanceof Error ? error.message : \"企业微信概览加载失败\"); }\n",
+            "  await Promise.all([loadRows(1), loadActions(1)]);\n"
+          ]
+        },
+        {
+          "start": 379,
+          "after": [
+            "const actionsGate = createLatestResultGate(() => {\n",
+            "  const context = readContext();\n",
+            "  return context === null || isEnterpriseWechatPreview() || !routeGate.getState().eligible ? null : JSON.stringify([context, actionPage.value, actionFilters.status, actionFilters.actionType]);\n",
+            "});\n",
+            "const summaryGate = createLatestResultGate(readContext);\n",
+            "const welcomeGate = createLatestResultGate(() => {\n",
+            "  const context = readContext();\n",
+            "  return context !== null && activeSection.value === 'welcome' && routeGate.getState().eligible && !isEnterpriseWechatPreview()\n",
+            "    ? JSON.stringify([context, welcomePage.value, welcomeUserids.value]) : null;\n",
+            "});\n",
+            "function clearWelcome() {\n",
+            "  welcomeGate.invalidate(); welcomeRows.value = []; welcomeTotal.value = 0; welcomeLoading.value = false;\n",
+            "  welcomeError.value = ''; welcomeLoaded.value = false; welcomeListScope = null; selectedWelcomeId.value = null; selectedWelcomeScope.value = null;\n",
+            "}\n",
+            "watch(() => [activeSection.value, welcomeUserids.value], clearWelcome, { flush: 'sync' });\n",
+            "function selectWelcome(id: number) {\n",
+            "  if (!welcomeListScope || !welcomeRows.value.some(row => row.id === id) || !routeGate.getState().eligible || welcomeBusy.value) return;\n",
+            "  selectedWelcomeScope.value = welcomeListScope; selectedWelcomeId.value = id;\n",
+            "}\n",
+            "async function loadWelcome(targetPage = 1) {\n",
+            "  welcomePage.value = targetPage;\n",
+            "  const ticket = welcomeGate.begin();\n",
+            "  welcomeRows.value = []; welcomeTotal.value = 0; welcomeError.value = ''; welcomeLoaded.value = false;\n",
+            "  selectedWelcomeId.value = null; selectedWelcomeScope.value = null; welcomeListScope = null;\n",
+            "  if (!ticket.mayPublish()) { welcomeLoading.value = false; return; }\n",
+            "  welcomeLoading.value = true;\n",
+            "  try {\n",
+            "    const result = await readScopedWelcomeList(welcomeTransport, { page: targetPage, limit: welcomeRequestedPageSize, userids: welcomeUserids.value.split('\\n').filter(x => x !== '') }, ticket.mayPublish);\n",
+            "    if (!ticket.mayPublish()) return;\n",
+            "    welcomeListScope = result.scopeKey; welcomeRows.value = result.list; welcomeTotal.value = result.count; welcomePageSize.value = result.limit; welcomeLoaded.value = true;\n",
+            "  } catch {\n",
+            "    if (ticket.mayPublish()) welcomeError.value = '欢迎语列表不可用；请核对权限和管理范围后重试。';\n",
+            "  } finally { if (ticket.mayPublish()) welcomeLoading.value = false; }\n",
+            "}\n",
+            "watch(() => [activeSection.value, filters.keyword, filters.status], () => {\n",
+            "  rowsGate.invalidate(); rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';\n",
+            "}, { flush: 'sync' });\n",
+            "watch(() => [actionFilters.status, actionFilters.actionType], () => {\n",
+            "  actionsGate.invalidate(); actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null; actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';\n",
+            "}, { flush: 'sync' });\n",
+            "function clearViews() {\n",
+            "  rowsGate.invalidate(); actionsGate.invalidate(); summaryGate.invalidate();\n",
+            "  clearWelcome(); welcomeUserids.value = \"\"; welcomeTransport.invalidateSession();\n",
+            "  rows.value = []; total.value = 0; loading.value = false; rowsLoaded.value = false; rowsError.value = '';\n",
+            "  actionRows.value = []; actionTotal.value = 0; actionLoading.value = false; actionsLoaded.value = false; actionError.value = '';\n",
+            "  summaryLoaded.value = false; summaryLoading.value = false; summaryError.value = '';\n",
+            "  actionReader.invalidate(); clearActionRecovery(); actionScope = null; clearActionDetail(); summary.value = { ...emptySummary };\n",
+            "}\n",
+            "const stopRoute = routeGate.subscribe(() => {\n",
+            "  const state = routeGate.getState();\n",
+            "  welcomeLiveMode.value = state.eligible;\n",
+            "  clearViews();\n",
+            "  if (mounted && !state.navigating && readContext() !== null) void refreshViews();\n",
+            "});\n",
+            "onBeforeRouteLeave(to => { noteWelcomePageLeave(to, window); return true; });\n",
+            "onBeforeUnmount(() => {\n",
+            "  mounted = false; stopRoute(); sessionEpoch.dispose();\n",
+            "  rowsGate.dispose(); actionsGate.dispose(); summaryGate.dispose(); welcomeGate.dispose(); clearViews();\n",
+            "});\n",
+            "async function loadRows(targetPage = 1) {\n",
+            "  page.value = targetPage;\n",
+            "  const ticket = rowsGate.begin();\n",
+            "  rows.value = []; total.value = 0; rowsLoaded.value = false; rowsError.value = '';\n",
+            "  if (activeSection.value === \"welcome\" || !ticket.mayPublish()) { loading.value = false; return; }\n",
+            "  const section = activeSection.value;\n",
+            "  const params = { page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined };\n",
+            "  loading.value = true;\n",
+            "  try {\n",
+            "    const data = await apiEnterpriseWechatCatalog(section, params);\n",
+            "    if (!ticket.mayPublish()) return;\n",
+            "    rows.value = data.list; total.value = data.count; rowsLoaded.value = true;\n",
+            "  } catch (error) {\n",
+            "    if (ticket.mayPublish()) { rowsError.value = '企业微信目录不可用，请重试。'; ElMessage.error(error instanceof Error ? error.message : \"企业微信目录加载失败\"); }\n",
+            "  } finally { if (ticket.mayPublish()) loading.value = false; }\n",
+            "}\n",
+            "\n",
+            "function changeSection() { filters.keyword = \"\"; filters.status = \"\"; void loadRows(1); if (activeSection.value === \"welcome\") void loadWelcome(1); }\n",
+            "\n",
+            "async function loadActions(targetPage = 1) {\n",
+            "  actionPage.value = targetPage;\n",
+            "  const ticket = actionsGate.begin();\n",
+            "  actionReader.invalidate(); clearActionRecovery(); clearActionDetail(); actionScope = null;\n",
+            "  actionRows.value = []; actionTotal.value = 0; actionsLoaded.value = false; actionError.value = '';\n",
+            "  if (!ticket.mayPublish()) { actionLoading.value = false; return; }\n",
+            "  const params = { page: targetPage, limit: pageSize, status: actionFilters.status, actionType: actionFilters.actionType };\n",
+            "  actionLoading.value = true;\n",
+            "  try {\n",
+            "    const data = await actionReader.list(params, ticket.mayPublish);\n",
+            "    if (!ticket.mayPublish()) return;\n",
+            "    actionScope = Object.freeze({actorId:data.actorId,corpId:data.corpId,scopeKey:data.scopeKey});\n",
+            "    actionRows.value = [...data.list]; actionTotal.value = data.count; actionsLoaded.value = true;\n",
+            "    actionRecoveryEligible.value=actionRecoveryClient!==null;\n",
+            "  } catch {\n",
+            "    if (ticket.mayPublish()) { actionError.value = '动作台账不可用，请核对权限和管理范围后重试。'; ElMessage.error(actionError.value); }\n",
+            "  } finally { if (ticket.mayPublish()) actionLoading.value = false; }\n",
+            "}\n",
+            "async function readActionContext(row: ContactActionRow) {\n",
+            "  const scope = actionScope;\n",
+            "  if (!scope || !actionRows.value.some(x => x.id === row.id) || isEnterpriseWechatPreview() || !routeGate.getState().eligible) return;\n",
+            "  const generation = ++actionDetailGeneration;\n",
+            "  const startContext = readContext();\n",
+            "  const current = () => generation === actionDetailGeneration && actionScope === scope && startContext !== null && readContext() === startContext && !isEnterpriseWechatPreview() && routeGate.getState().eligible;\n",
+            "  actionDetail.value = null; actionDetailError.value = ''; actionDetailVisible.value = true; actionDetailLoading.value = true;\n",
+            "  try { const result = await actionReader.context(row.id,scope,current); if (current()) actionDetail.value = result; }\n",
+            "  catch { if (current()) actionDetailError.value = '当前处置依据不可用，请刷新列表后重试。'; }\n",
+            "  finally { if (current()) actionDetailLoading.value = false; }\n",
+            "}\n",
+            "watch(actionDetailVisible, visible => { if (!visible) clearActionDetail(); }, { flush: 'sync' });\n",
+            "\n",
+            "async function refreshViews() {\n",
+            "  const ticket = summaryGate.begin();\n",
+            "  summaryLoaded.value = false; summaryError.value = '';\n",
+            "  if (!ticket.mayPublish()) { summaryLoading.value = false; return; }\n",
+            "  summaryLoading.value = true;\n",
+            "  try {\n",
+            "    const data = await apiEnterpriseWechatSummary();\n",
+            "    if (ticket.mayPublish()) { summary.value = data; summaryLoaded.value = true; }\n",
+            "  } catch (error) {\n",
+            "    if (ticket.mayPublish()) { summaryError.value = '企业微信概览不可用，请重试。'; ElMessage.error(error instanceof Error ? error.message : \"企业微信概览加载失败\"); }\n",
+            "  } finally {\n",
+            "    if (ticket.mayPublish()) summaryLoading.value = false;\n",
+            "  }\n",
+            "  if (ticket.mayPublish()) await Promise.all([activeSection.value === \"welcome\" ? loadWelcome(1) : loadRows(1), loadActions(1)]);\n",
+            "}\n",
+            "onMounted(() => { mounted = true; void refreshViews(); });\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 521,
+          "after": [
+            ".welcome-list-card { min-width: 0; padding: 0.75rem; border-bottom: 1px solid #e5e7eb; overflow-wrap: anywhere; }\n",
+            ".welcome-list-content { white-space: pre-wrap; overflow-wrap: anywhere; }\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/OrderOutboxList.vue",
+      "current": {
+        "bytes": 11425,
+        "sha256": "aa4615bfbc3d52a2d5f0ba6fa8d3ad926303553ec6ef1d99b2838950fdf7704f",
+        "gitBlobSha1": "28c23aeb5139cf14b2c4e30c2832293ca31d42cc"
+      },
+      "dated": {
+        "bytes": 10539,
+        "sha256": "50996f945968d89de18744b082b7633293ba3c6da172f6ccbd61f604d45837d7",
+        "gitBlobSha1": "e2c9e4d1f19d48837c98b73f6d385d2ec6165304"
+      },
+      "inverseEdits": [
+        {
+          "start": 5,
+          "after": [
+            "        <span>支付后置任务、购买标签与 Queue 死信处置</span>\n"
+          ],
+          "before": [
+            "        <span>区分业务 outbox 重试与 Cloudflare Queue 死信处置</span>\n"
+          ]
+        },
+        {
+          "start": 9,
+          "after": [
+            "        <el-radio-button value=\"purchased-labels\">购买标签任务</el-radio-button>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 105,
+          "after": [
+            "    <PurchasedProductLabelTasks v-else-if=\"activeSection === 'purchased-labels'\" />\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 111,
+          "after": [
+            "import { computed, onMounted, ref, watch } from \"vue\";\n",
+            "import { useRoute, useRouter } from 'vue-router';\n"
+          ],
+          "before": [
+            "import { computed, onMounted, ref } from \"vue\";\n"
+          ]
+        },
+        {
+          "start": 121,
+          "after": [
+            "import PurchasedProductLabelTasks from '@/pages/operations/PurchasedProductLabelTasks.vue';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 133,
+          "after": [
+            "const route=useRoute(),router=useRouter();\n",
+            "const section=(value:unknown):'outbox'|'purchased-labels'|'dead-letter'=>value==='purchased-labels'||value==='dead-letter'?value:'outbox';\n",
+            "const activeSection = ref(section(route.query.section));\n",
+            "watch(()=>route.query.section,value=>{activeSection.value=section(value);});\n",
+            "watch(activeSection,value=>{if(value!==section(route.query.section))void router.replace({query:{...route.query,section:value}});if(value==='outbox')void load();});\n"
+          ],
+          "before": [
+            "const activeSection = ref<\"outbox\" | \"dead-letter\">(\"outbox\");\n"
+          ]
+        },
+        {
+          "start": 236,
+          "after": [
+            "onMounted(()=>{if(activeSection.value==='outbox')void load();});\n"
+          ],
+          "before": [
+            "onMounted(load);\n"
+          ]
+        },
+        {
+          "start": 264,
+          "after": [
+            "  .section-switch :deep(.el-radio-group) { display: flex; flex-wrap: wrap; gap: 6px; }\n",
+            "  .section-switch :deep(.el-radio-button) { flex: 1 1 120px; }\n",
+            "  .section-switch :deep(.el-radio-button__inner) { width: 100%; border-left: 1px solid var(--el-border-color); }\n"
+          ],
+          "before": [
+            "  .section-switch :deep(.el-radio-group) { display: grid; grid-template-columns: 1fr 1fr; }\n",
+            "  .section-switch :deep(.el-radio-button__inner) { width: 100%; }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/PurchasedProductLabelTasks.vue",
+      "current": {
+        "bytes": 9268,
+        "sha256": "f1c685e89e90773886746cec1e544eae69968a32adebf7506de924ddcf0e4112",
+        "gitBlobSha1": "03375a28b95a83ba164f075128858e7dd3751e31"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/WelcomeCrudPanel.vue",
+      "current": {
+        "bytes": 15318,
+        "sha256": "621bbd5de75ad4b3b36f8be07c65836bebaea098efd970a6ef2e54a3201f34f8",
+        "gitBlobSha1": "73b37e66a48f8a6af87616c8cc0b9dd9584b52fe"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/enterpriseWechatPresentation.ts",
+      "current": {
+        "bytes": 969,
+        "sha256": "17128a7993ce704a3dae84366fa4337668f18f8bda55ec637f83a81a48f1bb97",
+        "gitBlobSha1": "6f91ef5108188e6dee447330e056ff7d45470113"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/welcomePanelModel.ts",
+      "current": {
+        "bytes": 2930,
+        "sha256": "a9d3b0eee73f2bc0237cf11634a4b1acab99b8be141c6f33b66c85bcb1c491ab",
+        "gitBlobSha1": "3555df0317828a4ab0011893195243b51194371a"
+      },
+      "dated": null,
+      "inverseEdits": []
+    },
+    {
+      "file": "view/admin-ts/src/pages/order/OrderDetail.vue",
+      "current": {
+        "bytes": 17655,
+        "sha256": "025898377ebe141648a0852f0bacb5711c3cf5a8adc3e5653cd7a48ddc7d1348",
+        "gitBlobSha1": "1abfc278881a5cb51a5626d7937aac4b303e0308"
+      },
+      "dated": {
+        "bytes": 17005,
+        "sha256": "702217e0edf36d4485a42fbbd1f2c9db2c7a3f12533bc487482b393a2770cef2",
+        "gitBlobSha1": "9481ee913c8dc70f1604914d516a84ea60954bca"
+      },
+      "inverseEdits": [
+        {
+          "start": 4,
+          "after": [
+            "      <el-button v-if=\"order && permitted('order.manage') && order.paid === 0 && order.pid === 0 && order.status === 0 && order.refundStatus === 0 && order.refundType === 0\" @click=\"editVisible = true\">修改订单</el-button>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 85,
+          "after": [
+            "      <AdminOrderHistory class=\"section\" :id=\"order.id\" :order-no=\"order.orderId\" />\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 117,
+          "after": [
+            "    <AdminOrderEditDialog v-if=\"order\" v-model:visible=\"editVisible\" :id=\"order.id\" :order-no=\"order.orderId\" @updated=\"loadOrder\" />\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 155,
+          "after": [
+            "import AdminOrderEditDialog from '@/components/AdminOrderEditDialog.vue';\n",
+            "import AdminOrderHistory from '@/components/AdminOrderHistory.vue';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 169,
+          "after": [
+            "const editVisible = ref(false);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 204,
+          "after": [
+            "  editVisible.value = false;\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/pages/order/OrderList.vue",
+      "current": {
+        "bytes": 18495,
+        "sha256": "1590a692503c4981ce93e8f57b57d13240eda59c5a435162eeb07a5e7619b3fb",
+        "gitBlobSha1": "c1cd235f67e75b51cd487a231f5cd390021c0dca"
+      },
+      "dated": {
+        "bytes": 18403,
+        "sha256": "7f0f0b3d2cb2677e799bc0cc8f0820b7a50fe1f4d1f37d9fb98c7edb88c823ae",
+        "gitBlobSha1": "9849ea8c5316367a0a38d69b503da636df26f019"
+      },
+      "inverseEdits": [
+        {
+          "start": 97,
+          "after": [
+            "            <template v-if=\"(deliveryOrder?.productType === 3 || deliveryOrder?.productType === 2)\">\n"
+          ],
+          "before": [
+            "            <template v-if=\"deliveryOrder?.productType === 3\">\n"
+          ]
+        },
+        {
+          "start": 283,
+          "after": [
+            "    delivery_type: (row.productType === 3 || row.productType === 2) ? \"fictitious\" : \"express\",\n"
+          ],
+          "before": [
+            "    delivery_type: row.productType === 3 ? \"fictitious\" : \"express\",\n"
+          ]
+        },
+        {
+          "start": 292,
+          "after": [
+            "    const [deliveries, carriers] = (row.productType === 3 || row.productType === 2)\n"
+          ],
+          "before": [
+            "    const [deliveries, carriers] = row.productType === 3\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/app.ts",
+      "current": {
+        "bytes": 3875,
+        "sha256": "8cb264234bd505999a9dac1ab2b3631516b5bd307de46c0199edfa85f5a82f4f",
+        "gitBlobSha1": "880058c67c037b029a9b0b75312b471c1b1f4509"
+      },
+      "dated": {
+        "bytes": 3641,
+        "sha256": "31779880d8ce6cb9f578d0165c334410ca6d55ebcbf09ed269eddd9209b99c85",
+        "gitBlobSha1": "b9bb2f909187ca53cf5b854dd8db2065aba5b3d1"
+      },
+      "inverseEdits": [
+        {
+          "start": 24,
+          "after": [
+            "import { adminRechargeRefundRoutes } from '@/routes/admin-recharge-refunds';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 62,
+          "after": [
+            "  app.route('/api/admin/finance/recharge-refunds', adminRechargeRefundRoutes);\n",
+            "  app.route('/adminapi/finance/recharge-refunds', adminRechargeRefundRoutes);\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 129588,
+        "sha256": "54c998c246896dbd94dd70bc0148b4a431e129036431a0f3db20709b73ab1b28",
+        "gitBlobSha1": "eb57fd5b0884a718bcdf951c5f224ac6ecab0540"
+      },
+      "dated": {
+        "bytes": 128687,
+        "sha256": "7330d15fa42371f2d532f1d991f4db5b2638dce32cc03c075c38b1d59ed9bebb",
+        "gitBlobSha1": "f7a4fc62d1f63a93ecaad846adad11429bb47785"
+      },
+      "inverseEdits": [
+        {
+          "start": 542,
+          "after": [
+            "adminapiRoutes.get(\"/order/edit/:id\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderEdit);\n",
+            "adminapiRoutes.get('/order/status/:id', AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderStatus);\n",
+            "adminapiRoutes.get('/order/history/:id', AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminOrderHistory);\n",
+            "adminapiRoutes.put(\"/order/update/:id\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderUpdate);\n",
+            "adminapiRoutes.post(\"/order/remark/:id\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminOrderRemark);\n",
+            "adminapiRoutes.put(\"/order/remark/:id\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderRemark);\n"
+          ],
+          "before": [
+            "adminapiRoutes.post(\"/order/remark/:id\", adminAuth, AdminCrud.adminOrderRemark);\n"
+          ]
+        },
+        {
+          "start": 1606,
+          "after": [
+            "adminapiRoutes.get(\"/order/product-label-tasks\", adminAuth, AdminOrderOutbox.orderPurchasedLabelList);\n",
+            "adminapiRoutes.post(\"/order/product-label-tasks/:id/replay\", adminAuth, AdminOrderOutbox.orderPurchasedLabelReplay);\n",
+            "\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 200455,
+        "sha256": "07a41c821915cf6a9ac8fab3d16f0dc8a55336d08fa7051648b0f145c8b5c1da",
+        "gitBlobSha1": "08b2df25602767a2c1853deb2458b3565e570b72"
+      },
+      "dated": {
+        "bytes": 197150,
+        "sha256": "ddcfe4dab4572a56f3de120139d2348ae57ac850c7564ac58dd8d138d0bb493b",
+        "gitBlobSha1": "db9f3375bfda3659b218129ada96b31a2785b5df"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "after": [
+            "import * as ProductCouponDirectory from '@/controllers/api/v1/ProductCouponDirectoryController';\n",
+            "import { buyerReviewOrder, buyerReviewSubmit, buyerReviewCommunityRetry } from '@/controllers/api/v1/BuyerReviewController';\n",
+            "import { buyerInvoiceView, privateBuyerInvoiceResponse } from '@/controllers/api/v1/BuyerInvoiceController';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 33,
+          "after": [
+            "import { activityAuth } from '@/controllers/api/v1/PublicProductEstimateController';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 74,
+          "after": [
+            "import { rechargeRefundCallback } from '@/controllers/api/v1/RechargeRefundCallbackController';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 80,
+          "after": [
+            "import * as PublicProductReviews from \"@/controllers/api/v1/PublicProductReviewController\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 196,
+          "after": [
+            "  '/admin/config_class', '/admin/config_class/*', '/admin/setting/config_class', '/admin/setting/config_class/*',\n",
+            "  '/order/detail/*', '/delivery_order/detail/*', '/order/express/*']) {\n"
+          ],
+          "before": [
+            "  '/admin/config_class', '/admin/config_class/*', '/admin/setting/config_class', '/admin/setting/config_class/*']) {\n"
+          ]
+        },
+        {
+          "start": 426,
+          "after": [
+            "v1Routes.get('/product/detail/:productId/coupons',authMiddleware({force:false}),ProductCouponDirectory.directory);\n",
+            "v1Routes.get('/product/detail/:productId/coupons/:couponId/receipt',authMiddleware({force:true}),ProductCouponDirectory.receipt);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 431,
+          "after": [
+            "v1Routes.get(\"/product/detail/activity/:id\", activityAuth, ProductController.detailActivity);\n"
+          ],
+          "before": [
+            "v1Routes.get(\"/product/detail/activity/:id\", authMiddleware({ force: false }), ProductController.detailActivity);\n"
+          ]
+        },
+        {
+          "start": 868,
+          "after": [
+            "v1Routes.get(\"/order/reviews/:uni\", authMiddleware({ force: true }), buyerReviewOrder);\n",
+            "v1Routes.post(\"/order/reviews/:uni/community-sync\", authMiddleware({ force: true }), buyerReviewCommunityRetry);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 880,
+          "after": [
+            "v1Routes.get(\"/order/invoice_list\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('records', OrderController.orderInvoiceList));\n",
+            "v1Routes.get(\"/order/invoice_detail/:uni\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('order', OrderController.orderInvoiceDetail));\n",
+            "v1Routes.post(\"/order/make_up_invoice\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('apply', OrderController.orderMakeUpInvoice));\n"
+          ],
+          "before": [
+            "v1Routes.get(\"/order/invoice_list\", authMiddleware({ force: true }), OrderController.orderInvoiceList);\n",
+            "v1Routes.get(\"/order/invoice_detail/:uni\", authMiddleware({ force: true }), OrderController.orderInvoiceDetail);\n",
+            "v1Routes.post(\"/order/make_up_invoice\", authMiddleware({ force: true }), OrderController.orderMakeUpInvoice);\n"
+          ]
+        },
+        {
+          "start": 910,
+          "after": [
+            "v1Routes.all('/pay/notify/recharge-refund/:operationId',rechargeRefundCallback);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1123,
+          "after": [
+            "v1Routes.get(\"/invoice\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('titles', UserFinanceController.invoiceList));\n",
+            "v1Routes.post(\"/invoice/save\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('save', UserFinanceController.invoiceSave));\n",
+            "v1Routes.delete(\"/invoice/del/:id\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('delete', UserFinanceController.invoiceDel));\n",
+            "v1Routes.post(\"/invoice/set_default/:id\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('default', UserFinanceController.invoiceSetDefault));\n",
+            "v1Routes.get(\"/invoice/get_default/:type\", privateBuyerInvoiceResponse, authMiddleware({ force: true }), UserFinanceController.invoiceGetDefault);\n"
+          ],
+          "before": [
+            "v1Routes.get(\"/invoice\", authMiddleware({ force: true }), UserFinanceController.invoiceList);\n",
+            "v1Routes.post(\"/invoice/save\", authMiddleware({ force: true }), UserFinanceController.invoiceSave);\n",
+            "v1Routes.delete(\"/invoice/del/:id\", authMiddleware({ force: true }), UserFinanceController.invoiceDel);\n",
+            "v1Routes.post(\"/invoice/set_default/:id\", authMiddleware({ force: true }), UserFinanceController.invoiceSetDefault);\n",
+            "v1Routes.get(\"/invoice/get_default/:type\", authMiddleware({ force: true }), UserFinanceController.invoiceGetDefault);\n"
+          ]
+        },
+        {
+          "start": 1205,
+          "after": [
+            "v1Routes.get(\"/product/reviews/:productId\", authMiddleware({ force: false }), PublicProductReviews.directory);\n",
+            "v1Routes.get(\"/product/review/:replyId\", authMiddleware({ force: true }), PublicProductReviews.state);\n",
+            "v1Routes.post(\"/product/review/:replyId/visit\", authMiddleware({ force: true }), PublicProductReviews.visit);\n",
+            "v1Routes.get(\"/product/review/:replyId/comments\", authMiddleware({ force: true }), PublicProductReviews.comments);\n",
+            "v1Routes.post(\"/product/review/:replyId/comment\", authMiddleware({ force: true }), PublicProductReviews.comment);\n",
+            "v1Routes.post(\"/product/review/:replyId/praise\", authMiddleware({ force: true }), PublicProductReviews.praise);\n",
+            "v1Routes.post(\"/product/review/:replyId/comments/:commentId/praise\", authMiddleware({ force: true }), PublicProductReviews.commentPraise);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1217,
+          "after": [
+            "v1Routes.post(\"/reply/submit\", authMiddleware({ force: true }), buyerReviewSubmit(ReplyController.submitReply));\n"
+          ],
+          "before": [
+            "v1Routes.post(\"/reply/submit\", authMiddleware({ force: true }), ReplyController.submitReply);\n"
+          ]
+        },
+        {
+          "start": 1222,
+          "after": [
+            "v1Routes.post(\"/order/comment\", authMiddleware({ force: true }), buyerReviewSubmit(ReplyController.submitReply));\n"
+          ],
+          "before": [
+            "v1Routes.post(\"/order/comment\", authMiddleware({ force: true }), ReplyController.submitReply);\n"
+          ]
+        },
+        {
+          "start": 1876,
+          "after": [
+            "v1Routes.get(\"/admin/order/edit/:id\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderEdit);\n",
+            "v1Routes.get('/admin/order/status/:id', AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderStatus);\n",
+            "v1Routes.get('/admin/order/history/:id', AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminOrderHistory);\n",
+            "v1Routes.put(\"/admin/order/update/:id\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderUpdate);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1913,
+          "after": [
+            "v1Routes.post(\"/admin/order/price\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminController.adminMobileOrderPrice);\n",
+            "v1Routes.post(\"/admin/order/remark\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminController.adminMobileOrderRemark);\n",
+            "v1Routes.post(\"/admin/order/remark/:orderId\", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminController.adminMobileOrderRemark);\n"
+          ],
+          "before": [
+            "v1Routes.post(\"/admin/order/price\", adminAuth, AdminController.adminMobileOrderPrice);\n",
+            "v1Routes.post(\"/admin/order/remark\", adminAuth, AdminController.adminMobileOrderRemark);\n",
+            "v1Routes.post(\"/admin/order/remark/:orderId\", adminAuth, AdminController.adminMobileOrderRemark);\n"
+          ]
+        },
+        {
+          "start": 1943,
+          "after": [
+            "v1Routes.get('/admin/order/product-label-tasks', adminAuth, AdminOrderOutbox.orderPurchasedLabelList);\n",
+            "v1Routes.post('/admin/order/product-label-tasks/:id/replay', adminAuth, AdminOrderOutbox.orderPurchasedLabelReplay);\n"
+          ],
+          "before": []
+        }
+      ]
+    }
+  ],
+  "report": {
+    "current": {
+      "bytes": 775288,
+      "sha256": "e2477c9ad17faff0648e4ddeb659390a1db6be44de45cade5835dd4216a2dfd4",
+      "gitBlobSha1": "286a94b388ecf3be99aa4bdad5ef726adfd53d0d"
+    },
+    "dated": {
+      "bytes": 772100,
+      "sha256": "f1314fad517fc8d82d8c1e7365b2b67748af2514a72529c72479f0eb8372d3da",
+      "gitBlobSha1": "16ed105e1f312038bb9c8e5017d9299d66cabfcf"
+    }
+  },
+  "routes": {
+    "currentCount": 158,
+    "currentSha256": "9f39495a6316e606c1201ee00f65a611997ccae6629a33e428d46a2a526da47c",
+    "additions": [
+      "/pages/goods/goods_comment_con/comment_con",
+      "/pages/goods/goods_comment_con/index",
+      "/pages/goods/goods_comment_list/index",
+      "/pages/user/invoiceOrder"
+    ]
+  },
+  "registeredSource": {
+    "file": "workers-ts/src/routes/adminapi.ts",
+    "baseCommit": "1de3ceb159085a34382d5ebef48c255972950e32",
+    "current": {
+      "bytes": 129588,
+      "sha256": "54c998c246896dbd94dd70bc0148b4a431e129036431a0f3db20709b73ab1b28",
+      "gitBlobSha1": "eb57fd5b0884a718bcdf951c5f224ac6ecab0540"
+    },
+    "predecessor": {
+      "bytes": 129367,
+      "sha256": "b434c973f3a35c14f4e7babe8e2dde183699addea07b198fc7bc0021f1982b65",
+      "gitBlobSha1": "d91354e6e6e5ee270739bcfe81a57021466be28e"
+    },
+    "inverseEdits": [
+      {
+        "start": 1606,
+        "after": [
+          "adminapiRoutes.get(\"/order/product-label-tasks\", adminAuth, AdminOrderOutbox.orderPurchasedLabelList);\n",
+          "adminapiRoutes.post(\"/order/product-label-tasks/:id/replay\", adminAuth, AdminOrderOutbox.orderPurchasedLabelReplay);\n",
+          "\n"
+        ],
+        "before": []
+      }
+    ]
+  },
+  "membershipReader": {
+    "file": "workers-ts/test/helpers/membershipContractSourceContinuity.ts",
+    "sha256": "dffde293de61d168a9d2406b81db0f7bfdb4f8d8aad548f82eaefa6b4c57d03a"
+  },
+  "readerWiring": {
+    "file": "workers-ts/test/membership-contract-source-continuity.test.ts",
+    "current": {
+      "bytes": 12886,
+      "sha256": "c0b525ec7bb2d98997e4bdc82ffb6dc4eff96bec47cd5cf1f4c96cb862a25403",
+      "gitBlobSha1": "e5237cd6bffb82928f837bdf6043f595561b5c73"
+    },
+    "predecessor": {
+      "bytes": 12720,
+      "sha256": "4dc950b7d66112c9322ca28b252f7dd34c8d6c68a6ea5db8394c4ae228a64380",
+      "gitBlobSha1": "fb33d73ff8e2344d4e825bc520a9eb73daaacea8"
+    },
+    "inverseEdits": [
+      {
+        "start": 1,
+        "after": [
+          "import { closeSync, openSync, readFileSync as readNativeFileSync } from 'node:fs';\n",
+          "import { readRechargeNoticePredecessorFile as readFileSync, readMembershipContinuityHistoricalFile } from './helpers/rechargeRefundSourceContinuity';\n"
+        ],
+        "before": [
+          "import { closeSync, openSync } from 'node:fs';\n",
+          "import { readRechargeNoticePredecessorFile as readFileSync } from './helpers/rechargeRefundSourceContinuity';\n"
+        ]
+      },
+      {
+        "start": 6,
+        "after": [
+          "import { REGISTERED_PAGE_ROUTES as liveRoutes, resolveRegisteredPageRoute } from '../../view/uniapp-ts/src/config/navigation';\n",
+          "import { buildMembershipAuditHistory, projectDatedMembershipAuditReport as projectMembershipHistoricalReport } from './helpers/membershipLiveAuditHistory';\n",
+          "import { projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';\n"
+        ],
+        "before": [
+          "import { REGISTERED_PAGE_ROUTES, resolveRegisteredPageRoute } from '../../view/uniapp-ts/src/config/navigation';\n",
+          "import { buildAdminFrontendApiAuditReport } from '../scripts/admin-frontend-api-audit';\n"
+        ]
+      },
+      {
+        "start": 13,
+        "after": [],
+        "before": [
+          "  projectMembershipHistoricalReport, readMembershipContinuityHistoricalFile,\n"
+        ]
+      },
+      {
+        "start": 25,
+        "after": [
+          "const REGISTERED_PAGE_ROUTES = projectRoutesToMembership(liveRoutes);\n",
+          "const report = () => buildMembershipAuditHistory().dated;\n"
+        ],
+        "before": [
+          "let currentReport: ReturnType<typeof buildAdminFrontendApiAuditReport> | undefined;\n",
+          "const report = () => currentReport ??= buildAdminFrontendApiAuditReport();\n"
+        ]
+      },
+      {
+        "start": 147,
+        "after": [
+          "    try { expect(readMembershipContinuityHistoricalFile(fd, 'utf8')).toBe(readNativeFileSync(file, 'utf8')); }\n"
+        ],
+        "before": [
+          "    try { expect(readMembershipContinuityHistoricalFile(fd, 'utf8')).toBe(actual); }\n"
+        ]
+      }
+    ]
+  }
+}

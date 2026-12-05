@@ -1,0 +1,301 @@
+{
+  "schema": "wallet-label-icons-predecessors/v1",
+  "predecessorCommit": "debe0f5c5f0d712b5d7b06669041b1350e456da4",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs",
+      "current": {
+        "bytes": 30723,
+        "sha256": "fdadcfc26378b44f29a59bd278ecfb17247d99cd78a6ad44ef55fc9e6068b956",
+        "gitBlobSha1": "43500c48a9943a7677b14d1b2f0a1b80bde21e1a"
+      },
+      "predecessor": {
+        "bytes": 30723,
+        "sha256": "94f2450786ae6bbe06b2aaa318336314ee370654c2a415294640f58527ae2ca0",
+        "gitBlobSha1": "a172fbf2d89982622adc5022e6569a5787d88171"
+      },
+      "inverseEdits": [
+        {
+          "start": 558,
+          "removeBytes": 151,
+          "restoreUtf8": "const overviewApi='/api/v2/user/wallet_overview',historyApi='/api/v2/user/wallet_history',recommendationsApi='/api/v2/user/wallet_recommendations/v2';\n"
+        },
+        {
+          "start": 4283,
+          "removeBytes": 107,
+          "restoreUtf8": "   publicIO.push(c);verifyPublic(c);return receipt({version:2,page:c.data.page,limit:10,count:0,list:[]});\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/wallet-recommendations-runtime.test.cjs",
+      "current": {
+        "bytes": 69973,
+        "sha256": "a2d3e79a1f3c4475b7a7d437ef2898fd383f3d93d87b67a14eabdfa0146aea2b",
+        "gitBlobSha1": "726ee739530220d16d9bf01fd5cf27e9ee2f57dc"
+      },
+      "predecessor": {
+        "bytes": 47133,
+        "sha256": "747f2f5eb74bffdc8c864bfba178957c0fa7a69ecc7182b9f096014b6ee24381",
+        "gitBlobSha1": "0c412258e62cb9924e768feed597fa80e88a878d"
+      },
+      "inverseEdits": [
+        {
+          "start": 468,
+          "removeBytes": 149,
+          "restoreUtf8": "const root=path.resolve(__dirname,'..'),V1='/api/v2/user/wallet_recommendations',PUBLIC=V1+'/v2',PRIVATE='/api/v2/user/wallet_overview';\n"
+        },
+        {
+          "start": 1284,
+          "removeBytes": 79,
+          "restoreUtf8": "const card=(id,extra={})=>({...baseCard(id),brand:null,labels:[],...extra});\n"
+        },
+        {
+          "start": 1399,
+          "removeBytes": 432,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1934,
+          "removeBytes": 265,
+          "restoreUtf8": "const page=(n,list=productList,extra={})=>({version:2,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});\n"
+        },
+        {
+          "start": 5399,
+          "removeBytes": 146,
+          "restoreUtf8": " const privateIO=[],publicIO=[],v1IO=[],writes=[],providers=[],nav=[],platform=options.platform??'H5',storage=options.storage??new Map();\n"
+        },
+        {
+          "start": 5967,
+          "removeBytes": 190,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8867,
+          "removeBytes": 122,
+          "restoreUtf8": " return{...r,tree,publicIO,privateIO,v1IO,writes,providers,nav,unmount,async start(query={}){await r.start(query);},\n"
+        },
+        {
+          "start": 9110,
+          "removeBytes": 148,
+          "restoreUtf8": "   assert.equal(r.calls.length,publicIO.length+v1IO.length+privateIO.length,'no unadmitted per-card, enrichment or mutation endpoint');\n"
+        },
+        {
+          "start": 9786,
+          "removeBytes": 95,
+          "restoreUtf8": "   assert.equal(v1IO.length,options.allowV1?1:0,'mounted v2 consumer never falls back to v1');\n"
+        },
+        {
+          "start": 10119,
+          "removeBytes": 333,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 38710,
+          "removeBytes": 258,
+          "restoreUtf8": "  assert.throws(()=>old.decodeWalletRecommendations({...v1,list:[card(71)]},1),/响应无效/u);\n  assert.throws(()=>old.decodeWalletRecommendations(page(1,[decorated(71)]),1),/响应无效/u);\n"
+        },
+        {
+          "start": 48325,
+          "removeBytes": 21648,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/components/WalletRecommendations.vue",
+      "current": {
+        "bytes": 7285,
+        "sha256": "8a59c024b16257ec2ef4850cbf93c97a8928d1bdbcdb34d3d16e5013aad6507a",
+        "gitBlobSha1": "559a5e3f8b06f8126e6146e2ac3bc1edf1d768eb"
+      },
+      "predecessor": {
+        "bytes": 6811,
+        "sha256": "e5745c1c54596322a0f06433c2e53d2253a30b4d3b1ae16c4b0b8c5eecf28528",
+        "gitBlobSha1": "424fc98bdb3f794236f80bd7341671cf230e1ba6"
+      },
+      "inverseEdits": [
+        {
+          "start": 1768,
+          "removeBytes": 452,
+          "restoreUtf8": "            <text v-for=\"badge in item.labels\" :key=\"badge.id\" class=\"wallet-recommend-label\">{{ badge.name }}</text>\n"
+        },
+        {
+          "start": 5876,
+          "removeBytes": 140,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/composables/useWalletRecommendations.ts",
+      "current": {
+        "bytes": 13287,
+        "sha256": "9041ab997d4002b53f4764bcd1064c5176c8b6e5442700518058c628eedf777c",
+        "gitBlobSha1": "c2f3c399c8b51dbd048952beb8bb8a069125488d"
+      },
+      "predecessor": {
+        "bytes": 11769,
+        "sha256": "50d0d6511bea3ec9724820251cbca796cbaa0526a8e8be8dd7555e4628357cdd",
+        "gitBlobSha1": "46e5175021b3a8cdb3ac26c677bf76ab280f2454"
+      },
+      "inverseEdits": [
+        {
+          "start": 339,
+          "removeBytes": 207,
+          "restoreUtf8": "import { apiWalletRecommendationsV2, type WalletRecommendationBadge, type WalletRecommendationWithBadges } from '@/api/walletRecommendationBadges';\n"
+        },
+        {
+          "start": 883,
+          "removeBytes": 159,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1176,
+          "removeBytes": 84,
+          "restoreUtf8": "  brand: WalletRecommendationBadge | null; labels: WalletRecommendationBadge[];\n"
+        },
+        {
+          "start": 2904,
+          "removeBytes": 140,
+          "restoreUtf8": "  const rows = shallowRef<WalletRecommendationWithBadges[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),\n"
+        },
+        {
+          "start": 3174,
+          "removeBytes": 140,
+          "restoreUtf8": "    clock = ref(0), failedMedia = shallowRef<ReadonlySet<number>>(new Set());\n"
+        },
+        {
+          "start": 5071,
+          "removeBytes": 81,
+          "restoreUtf8": "    failedMedia.value = new Set(); clock.value++;\n"
+        },
+        {
+          "start": 5296,
+          "removeBytes": 527,
+          "restoreUtf8": "    const future = rows.value.flatMap(row => [row.media.expiresAt, row.target.expiresAt])\n      .filter((value): value is number => value !== null && value > now);\n    if (!future.length) return;\n"
+        },
+        {
+          "start": 5973,
+          "removeBytes": 58,
+          "restoreUtf8": "    }, Math.min(2147483647, Math.max(1, Math.min(...future) - now)));\n"
+        },
+        {
+          "start": 6733,
+          "removeBytes": 61,
+          "restoreUtf8": "      const result = await apiWalletRecommendationsV2(next);\n"
+        },
+        {
+          "start": 8125,
+          "removeBytes": 73,
+          "restoreUtf8": "  function open(row: WalletRecommendationWithBadges, scope: Scope) {\n"
+        },
+        {
+          "start": 9174,
+          "removeBytes": 1017,
+          "restoreUtf8": "      return { id: row.id, key: scope.epoch + ':' + row.id, title: row.title, price: row.price, image, brand: row.brand, labels: row.labels,\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1341,
+        "sha256": "8fcb12060f427a62996a8fc1e6ae316cfef6b470a2c81375ee31e33aeb2f227f",
+        "gitBlobSha1": "eb6e784e8c340ea8cf21547c11b86b6aadfb41f8"
+      },
+      "predecessor": {
+        "bytes": 1279,
+        "sha256": "e47e6fc92c16134974cb68c9397b3e413343968e3624fffce90a16d15907bab4",
+        "gitBlobSha1": "37c926845f15f10047d56194db0ebe974eb10381"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 969,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 10716,
+        "sha256": "e5891357c928876de9d6b64ccc5a618affd6978dd3120f958d26f45c91bde7c0",
+        "gitBlobSha1": "b25ca7713e22686c3b20668c9dc009a6b29ff1de"
+      },
+      "predecessor": {
+        "bytes": 10415,
+        "sha256": "444fcdee04b7d3c42ef56e1215177972bde2c3c346b0c7dd7d09685040cb86d4",
+        "gitBlobSha1": "f721adc083ff9d6739126b328a399626efac2e6e"
+      },
+      "inverseEdits": [
+        {
+          "start": 1698,
+          "removeBytes": 125,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7710,
+          "removeBytes": 176,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/walletPublicBadgesHistoricalInput.cjs",
+      "current": {
+        "bytes": 2636,
+        "sha256": "b53c0f5db9519ba38fa3ca16c15c04fd574d0173113a147bba91d06b69ecdcf6",
+        "gitBlobSha1": "4621ae22138551c7fb31bf92d2968465e4a1b009"
+      },
+      "predecessor": {
+        "bytes": 2470,
+        "sha256": "f5eb2c3b0c38c0ae2c017f24469cd387122a9bf7585a3b61d6f277b62f6d7132",
+        "gitBlobSha1": "5dd305b65e313152e1a4fd49cec34b823809b830"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 101,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1488,
+          "removeBytes": 65,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-public-badges-source-continuity.test.ts",
+      "current": {
+        "bytes": 2715,
+        "sha256": "1ad228669ee7407f885af770709fd4bf0dd83a046071d4185399bed433832d89",
+        "gitBlobSha1": "a550a738e2839118d5c8b1c98018e23d6dd68ddb"
+      },
+      "predecessor": {
+        "bytes": 2545,
+        "sha256": "7a960ce2e6707d349ffff69603bd8d64b5ea0beadfa5fc8b9afe7aec3e52730c",
+        "gitBlobSha1": "6c982648edc1196708e32892f2a788e895e06a1b"
+      },
+      "inverseEdits": [
+        {
+          "start": 258,
+          "removeBytes": 98,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2162,
+          "removeBytes": 151,
+          "restoreUtf8": "    const source=physical(row.file);expect(image(source)).toEqual(row.current);\n"
+        },
+        {
+          "start": 2434,
+          "removeBytes": 37,
+          "restoreUtf8": "    expect(source).not.toBe(prior);\n"
+        }
+      ]
+    }
+  ]
+}

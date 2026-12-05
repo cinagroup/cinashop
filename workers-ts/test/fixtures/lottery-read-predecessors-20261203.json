@@ -1,0 +1,101 @@
+{
+  "schema": "lottery-read-predecessors/v1",
+  "predecessorCommit": "945169d72f5833a6d0a35f69f33b239691b61a45",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/activity/LotteryService.ts",
+      "current": {
+        "bytes": 38676,
+        "sha256": "b4b1dbf3ac304731d25a4f99e5b996cc248d10ff3bd0212c148d3ea38bcaef62",
+        "gitBlobSha1": "5d470ab217f05b241ca20b89182922004d009053"
+      },
+      "predecessor": {
+        "bytes": 35643,
+        "sha256": "3bb1f3c1f2e485d55bcee606102018e300b18f145a9281f6322b993a699b6ac6",
+        "gitBlobSha1": "8ffefbabeb9e22683741ae0cb662704c983a6520"
+      },
+      "inverseEdits": [
+        {
+          "start": 114,
+          "removeBytes": 67,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8419,
+          "removeBytes": 39,
+          "restoreUtf8": "  const factorNum = Math.max(1, lottery.factorNum);\n"
+        },
+        {
+          "start": 8498,
+          "removeBytes": 513,
+          "restoreUtf8": "      return { lotteryNum: Math.floor(account.integral / factorNum), cacheTime: 0 };\n    case 2:\n      return {\n        lotteryNum: Math.floor(toHundredths(account.nowMoney, \"用户余额\") / (factorNum * 100)),\n        cacheTime: 0,\n      };\n"
+        },
+        {
+          "start": 14974,
+          "removeBytes": 154,
+          "restoreUtf8": "    const cost = Math.max(1, lottery.factorNum);\n    if (account.integral < cost) throw new ValidateException(\"积分不足，没有更多抽奖次数\");\n"
+        },
+        {
+          "start": 15778,
+          "removeBytes": 182,
+          "restoreUtf8": "    const cost = Math.max(1, lottery.factorNum) * 100;\n"
+        },
+        {
+          "start": 24551,
+          "removeBytes": 215,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 26909,
+          "removeBytes": 1176,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 28116,
+          "removeBytes": 30,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 35748,
+          "removeBytes": 76,
+          "restoreUtf8": "      .orderBy(desc(luckLotteryRecord.id))\n"
+        },
+        {
+          "start": 35879,
+          "removeBytes": 1080,
+          "restoreUtf8": "    return rows.map(({ record, prize }) => ({\n      ...record,\n      prize_info: recordPrize(record, prize),\n      prize: recordPrize(record, prize),\n      receive_info: parseJsonObject(record.receiveInfo),\n      deliver_info: parseJsonObject(record.deliverInfo),\n    }));\n"
+        },
+        {
+          "start": 37604,
+          "removeBytes": 76,
+          "restoreUtf8": "      .orderBy(desc(luckLotteryRecord.id))\n"
+        },
+        {
+          "start": 38012,
+          "removeBytes": 364,
+          "restoreUtf8": "        add_time: record.addTime,\n        receive_time: record.receiveTime,\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/LotteryController.ts",
+      "current": {
+        "bytes": 2185,
+        "sha256": "668a787a0362c81683c13fdbdf1f93a2c605f9a2778870b88026156dfacb070e",
+        "gitBlobSha1": "29186b7689fc02c72dafae78caedc3ba847233dc"
+      },
+      "predecessor": {
+        "bytes": 2135,
+        "sha256": "230c8b25612801161e8ffcfa39fdb6ee4d646ee9216145acd131b6eff7982e30",
+        "gitBlobSha1": "1434715063a8a35b96a83e891f5a0a06444ca65c"
+      },
+      "inverseEdits": [
+        {
+          "start": 2058,
+          "removeBytes": 50,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}

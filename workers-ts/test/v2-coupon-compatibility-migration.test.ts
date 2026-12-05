@@ -73,17 +73,21 @@ function used(overrides: Partial<Used> = {}): Used {
 }
 
 describe("API v2 coupon compatibility migration", () => {
-  it("mounts the three PHP routes with the exact original auth boundaries", () => {
+  it("mounts the three PHP routes with the authenticated newcomer and optional tokenless guest boundaries", () => {
     const routes = readFileSync("src/routes/v2/index.ts", "utf8");
     expect(routes).toContain(
-      'v2Routes.get("/new_coupon", authMiddleware({ force: true }), UserActivityController.couponNewV2)',
+      'v2Routes.get("/new_coupon", UserActivityController.couponDiscoveryAuthentication(true), UserActivityController.couponNewV2)',
     );
     expect(routes).toContain(
-      'v2Routes.get("/get_today_coupon", authMiddleware({ force: false }), UserActivityController.couponTodayV2)',
+      'v2Routes.get("/get_today_coupon", UserActivityController.couponDiscoveryAuthentication(false), UserActivityController.couponTodayV2)',
     );
     expect(routes).toContain(
       'v2Routes.get("/coupons", authMiddleware({ force: false }), UserActivityController.couponListV2)',
     );
+    const controller = readFileSync("src/controllers/api/v1/UserActivityController.ts", "utf8");
+    expect(controller).toContain("authMiddleware({ force: force || suppliedToken, readOnly: true })");
+    expect(controller).toContain("supplied.length > 0 || extractToken(c) !== null");
+
   });
 
   it("restores the source type/coupon_type meanings and snake_case fields", () => {

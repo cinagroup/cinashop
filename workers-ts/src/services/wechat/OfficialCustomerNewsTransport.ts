@@ -1,0 +1,75 @@
+import type { Env } from '@/env';
+import type { Container } from '@/lib/di';
+import { ServiceUnavailableException, ValidateException } from '@/utils/errors';
+import { readLegacyShareProvider } from '../other/LegacyShareProviderRead';
+import { readOfficialAccountCredentials } from './OfficialAccountRuntimeConfig';
+import { readOfficialShareAccessToken } from './OfficialAccountShareAccessToken';
+import { boundedProductShareFetch } from './ProductShareProviderPolicy';
+
+export type OfficialCustomerNewsResult =
+  | Readonly<{ outcome: 'accepted' }>
+  | Readonly<{ outcome: 'not_submitted' }>
+  | Readonly<{ outcome: 'unknown' }>
+  | Readonly<{ outcome: 'rejected'; code: number }>;
+
+function invalid(): never { throw new ValidateException('秒杀客服图文投递信息无效'); }
+
+export interface OfficialNewsArticle { title: string; description: string; url: string; image: string }
+
+async function sendOnce(fetcher: typeof fetch, endpoint: URL, body: string): Promise<OfficialCustomerNewsResult> {
+  try {
+    const response = await readLegacyShareProvider(fetcher, endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+    }, { json: 64 * 1024, image: 0, timeout: 8000 });
+    const mime = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+    if (mime !== 'application/json' && mime !== 'text/plain') return { outcome: 'unknown' };
+    const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(await response.arrayBuffer()));
+    if (!data || typeof data !== 'object' || Array.isArray(data) || !('errcode' in data) ||
+        typeof data.errcode !== 'number' || !Number.isSafeInteger(data.errcode)) return { outcome: 'unknown' };
+    const message = 'errmsg' in data ? data.errmsg : undefined;
+    if (message !== undefined && typeof message !== 'string') return { outcome: 'unknown' };
+    if (response.ok && data.errcode === 0 && (message === undefined || message.toLowerCase() === 'ok')) return { outcome: 'accepted' };
+    // A server failure, malformed response or conflicting acceptance evidence
+    // leaves submission uncertain. No body or provider URL escapes this boundary.
+    if ((response.ok || [400, 401, 403].includes(response.status)) && data.errcode > 0 && data.errcode <= 2_147_483_647 &&
+        !('msgid' in data) && (message === undefined || message.toLowerCase() !== 'ok')) {
+      return { outcome: 'rejected', code: data.errcode };
+    }
+  } catch { /* Includes ambiguous network failures after the POST began. */ }
+  return { outcome: 'unknown' };
+}
+
+/** Prepare a transport attempt for an already verified callback. Preparation
+ * can fetch a credential-scoped token but never sends customer-service news.
+ * The ledger must reserve its attempt before invoking the returned function. */
+export async function prepareOfficialCustomerNewsAttempt(container: Container, env: Env,
+  appId: string, recipient: string, article: OfficialNewsArticle, canSubmit: () => boolean,
+  fetcher: typeof fetch): Promise<() => Promise<OfficialCustomerNewsResult>> {
+  if (typeof appId !== 'string' || !appId || appId.length > 64 ||
+      typeof recipient !== 'string' || !recipient || new TextEncoder().encode(recipient).length > 128 ||
+      /[\u0000-\u001f\u007f]/u.test(recipient)) return invalid();
+  const { title, description, url, image } = article;
+  const body = JSON.stringify({ msgtype: 'news', touser: recipient, news: { articles: [{ title, description, url, picurl: image }] } });
+  let token: string, credentialStamp: string;
+  try {
+    const credentials = await readOfficialAccountCredentials(container, env);
+    if (credentials.appId !== appId) return invalid();
+    credentialStamp = credentials.stamp;
+    token = await readOfficialShareAccessToken(env, credentials, boundedProductShareFetch(fetcher));
+    if (typeof token !== 'string' || !token || token.length > 4096 || /[\s\u0000-\u001f\u007f]/u.test(token)) return invalid();
+  } catch { throw new ServiceUnavailableException('秒杀客服图文投递凭据不可用'); }
+
+  const endpoint = new URL('https://api.weixin.qq.com/cgi-bin/message/custom/send');
+  endpoint.searchParams.set('access_token', token);
+  const submit = async (): Promise<OfficialCustomerNewsResult> => {
+    try {
+      const current = await readOfficialAccountCredentials(container, env);
+      if (current.appId !== appId || current.stamp !== credentialStamp || !canSubmit()) {
+        return { outcome: 'not_submitted' };
+      }
+    } catch { return { outcome: 'not_submitted' }; }
+    return sendOnce(fetcher, endpoint, body);
+  };
+  let attempt: Promise<OfficialCustomerNewsResult> | undefined;
+  return () => attempt ??= Promise.resolve().then(submit).then(result => Object.freeze(result));
+}

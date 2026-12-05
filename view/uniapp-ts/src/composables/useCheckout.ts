@@ -4,6 +4,7 @@ import { computed, reactive, ref, shallowRef, watch } from "vue";
 import { onLoad, onShow, onHide, onUnload } from "@dcloudio/uni-app";
 import { useAuthStore } from "@/stores/auth";
 import { useCartStore } from "@/stores/cart";
+import { useCheckoutPickupDiscovery } from '@/composables/useCheckoutPickupDiscovery';
 import { checkoutApi } from "@/api/checkout";
 import { apiAddressList, apiPickupStores, apiOrderSystemForm, apiOrderCreate } from "@/api/order";
 import { RequestError } from "@/utils/request";
@@ -49,6 +50,17 @@ export function useCheckout() {
   let invoiceHash: string | null = null;
   const invoiceDocumentVisible = ref(typeof document === 'undefined' || document.visibilityState !== 'hidden');
   const invoiceRouteCurrent = () => typeof location === 'undefined' || invoiceHash === null || location.hash === invoiceHash;
+  function selectPickupStore(id: number) {
+    if (locked.value || submitting.value || error.value || !invoiceRouteCurrent() || !invoiceDocumentVisible.value
+      || shippingType.value !== 2 || !allowedShippingTypes.value.includes(2) || !stores.value.some(row => row.id === id)) return;
+    storeId.value = id;
+  }
+  const pickupDiscovery = useCheckoutPickupDiscovery({
+    active: () => visible.value && !loading.value && !locked.value && !submitting.value && !error.value && !storeError.value
+      && activity.value.type === 0 && items.value.length > 0 && shippingType.value === 2 && allowedShippingTypes.value.includes(2)
+      && invoiceDocumentVisible.value && (typeof document === 'undefined' || document.visibilityState !== 'hidden') && invoiceRouteCurrent(),
+    generation: () => generation, stores: () => stores.value, selected: () => storeId.value, select: selectPickupStore,
+  });
   const invoiceState = reactive(initialCheckoutInvoice());
   const invoiceFlow = createCheckoutInvoice(invoiceState, {
     page: apiBuyerInvoicePage,
@@ -144,6 +156,7 @@ export function useCheckout() {
   async function load() {
     if (!visible.value || submitting.value) return;
     const current = ++generation;
+    pickupDiscovery.reset();
     buyPreselection?.invalidate(); buyPreselection = null; couponBuyValidated.value = false; couponBuyBound.value = false; couponBuyError.value = ''; couponBuyProductId.value = 0;
     shippingGeneration++; shippingSelection.value = null; shippingLoading.value = false; shippingError.value = '';
     quoteSession.reset(); couponSession.reset(); loading.value = true; error.value = "";
@@ -270,7 +283,7 @@ export function useCheckout() {
       }
     } finally { submitting.value = false; if (visible.value && current !== generation) void load(); }
   }
-  function suspend() { invoiceFlow.clear(true); cartCouponPreselection?.revoke(); buyPreselection?.invalidate(); couponBuyValidated.value = false; couponBuyBound.value = false; resumeForm = uploads.value > 0; visible.value = false; generation++; shippingGeneration++; shippingLoading.value = false; quoteSession.reset(); couponSession.reset(); }
+  function suspend() { pickupDiscovery.reset(); invoiceFlow.clear(true); cartCouponPreselection?.revoke(); buyPreselection?.invalidate(); couponBuyValidated.value = false; couponBuyBound.value = false; resumeForm = uploads.value > 0; visible.value = false; generation++; shippingGeneration++; shippingLoading.value = false; quoteSession.reset(); couponSession.reset(); }
   async function resumeBuyForm() {
     // Native image selection temporarily hides this page. Preserve the user's
     // form/upload references while re-reading the actual cart before unlocking.
@@ -338,12 +351,13 @@ export function useCheckout() {
     addressId.value = 0; storeId.value = 0; couponId.value = 0; useIntegral.value = false;
     error.value = "登录状态已变化，请重新加载结算";
   });
-  function invoiceDocumentChange() { invoiceDocumentVisible.value = document.visibilityState !== 'hidden'; if (!invoiceDocumentVisible.value) invoiceFlow.clear(true); else if (visible.value && !pending.value && invoiceRouteCurrent()) void invoiceFlow.load(); }
-  function invoiceHashChange() { invoiceFlow.clear(true); if (visible.value && !invoiceRouteCurrent()) { quoteSession.reset(); error.value = '结算页面链接已变化，请重新进入结算'; } }
+  function invoiceDocumentChange() { invoiceDocumentVisible.value = document.visibilityState !== 'hidden'; if (!invoiceDocumentVisible.value) { pickupDiscovery.reset(); invoiceFlow.clear(true); } else if (visible.value && !pending.value && invoiceRouteCurrent()) void invoiceFlow.load(); }
+  function invoiceHashChange() { pickupDiscovery.reset(); invoiceFlow.clear(true); if (visible.value && !invoiceRouteCurrent()) { quoteSession.reset(); error.value = '结算页面链接已变化，请重新进入结算'; } }
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', invoiceDocumentChange);
   if (typeof window !== 'undefined') window.addEventListener('hashchange', invoiceHashChange);
   onUnload(() => { if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', invoiceDocumentChange); if (typeof window !== 'undefined') window.removeEventListener('hashchange', invoiceHashChange); });
   onLoad((params) => {
+    pickupDiscovery.reset();
     invoiceHash = typeof location === 'undefined' ? null : location.hash;
     query = params ?? {}; checkedIds = cart.checkedItems.map((row) => row.id);
     couponBuyRequested.value = Object.prototype.hasOwnProperty.call(query, 'couponBuy');
@@ -364,8 +378,8 @@ export function useCheckout() {
     }
     else void load();
   });
-  onHide(suspend); onUnload(suspend);
-  return { invoiceState, invoiceFlow, loading, error, load, locked, formLocked, items, displayItems, addresses, stores, addressId, storeId, shippingType, setShipping, contact, mark,
+  onHide(suspend); onUnload(() => { pickupDiscovery.dispose(); suspend(); });
+  return { invoiceState, invoiceFlow, loading, error, load, locked, formLocked, items, displayItems, addresses, stores, addressId, storeId, shippingType, setShipping, selectPickupStore, pickupDiscovery, contact, mark,
     allowedShippingTypes, requiresAddress, shippingLoading,
     customForm, formName, formRevision, formValidation, uploads, activity, integralEligible, useIntegral, quote, ready, deliveryError, refreshQuote,
     coupons, couponId, couponScope, selectCoupon, loadCoupons, couponBuyRequested, couponBuyPending, couponBuyError, canDeclineCouponBuy, declineCouponBuy, reviewCouponBuy, couponBuyProductId,

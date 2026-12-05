@@ -1,0 +1,138 @@
+{
+  "schema": "lottery-predecessors/v1",
+  "predecessorCommit": "e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a",
+  "membership": [
+    {
+      "file": "workers-ts/src/services/wechat/WechatAuthService.ts",
+      "current": {
+        "bytes": 74461,
+        "sha256": "e7e779d89b9b81bfcd66de0dbf7339a36d927661eda7f7f56b1e8dc87f5434d5",
+        "gitBlobSha1": "7dfa0d6e9e1c89d05ad413999ef5f46e191507a9"
+      },
+      "predecessor": {
+        "bytes": 74366,
+        "sha256": "07fa218ef7bc0ac5d6668016a1f6dfb23170bab615af9e420551ce5972e3cb2b",
+        "gitBlobSha1": "816cb3783179b966ce7dd92db2905363f220cc7b"
+      },
+      "inverseEdits": [
+        {
+          "start": 44668,
+          "removeBytes": 215,
+          "restoreUtf8": "    if (receipt && credentials?.appId !== receipt.appId) throw new ValidateException(\"公众号扫码身份已变化\");\n"
+        }
+      ]
+    }
+  ],
+  "merge": [
+    {
+      "file": "workers-ts/src/services/wechat/WechatCallbackService.ts",
+      "current": {
+        "bytes": 52951,
+        "sha256": "7b9af6d14911c9428a97864426cca425f49eda56c8fd401c1ffa80b059d1ed2b",
+        "gitBlobSha1": "886e271d9b2cb6a0612a42bb7b7f884b303d4c11"
+      },
+      "predecessor": {
+        "bytes": 51472,
+        "sha256": "aabcb455c610b7a77174f63b749a484da8f57cc638b80af189b3faeffdd567ec",
+        "gitBlobSha1": "7b1e2a468f366d4135b98edcbdacc439bd1e081c"
+      },
+      "inverseEdits": [
+        {
+          "start": 1472,
+          "removeBytes": 117,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12606,
+          "removeBytes": 355,
+          "restoreUtf8": "    if (encrypted && source === 'official' && origin && normalized.payload.ticket &&\n"
+        },
+        {
+          "start": 18417,
+          "removeBytes": 139,
+          "restoreUtf8": "    routineSource?: RoutineAppIdSource, news?: SeckillQrCallbackNews | null): Promise<PersistedCallback> {\n"
+        },
+        {
+          "start": 18870,
+          "removeBytes": 519,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 33470,
+          "removeBytes": 553,
+          "restoreUtf8": "        const prepared = await new WechatAuthService(this.container, this.env)\n          .reconcileOfficialSubscriber(openid, dedicatedScan(event) && this.env.SECKILL_QR_CALLBACK_SITE_ORIGIN\n            ? { eventId: event.id, replayKey: event.replayKey, leaseToken, appId: event.appId } : undefined);\n"
+        },
+        {
+          "start": 35967,
+          "removeBytes": 109,
+          "restoreUtf8": "    if (dedicatedScan(event) || !uid || !ticket) return;\n"
+        },
+        {
+          "start": 43752,
+          "removeBytes": 185,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 48790,
+          "removeBytes": 151,
+          "restoreUtf8": "    if (dedicatedScan(event)) return true; // Counted atomically with the first encrypted receipt.\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/activity/LotteryService.ts",
+      "current": {
+        "bytes": 39397,
+        "sha256": "23929a2f39d7071d434257019f0d6c1d35856899b490abd4debfc32cd53c6f65",
+        "gitBlobSha1": "a8da3d4b163d9cc0287adf652d3f3bfd9f6bf8ed"
+      },
+      "predecessor": {
+        "bytes": 39358,
+        "sha256": "523eb309345020edcc695e257dad398bdf3d27f9e56ed520aaf4de59962b8797",
+        "gitBlobSha1": "cbdbd0d093dbf3fc1651fe5bbae8fb53a87b7643"
+      },
+      "inverseEdits": [
+        {
+          "start": 11668,
+          "removeBytes": 127,
+          "restoreUtf8": "  tx: DbClient, eventId: number, subscriberUid: number, siteOrigin: string, parent: number, now: number,\n"
+        },
+        {
+          "start": 11799,
+          "removeBytes": 75,
+          "restoreUtf8": "  const installed = await firstFollowNoticeInstalled(tx);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/LotteryController.ts",
+      "current": {
+        "bytes": 2895,
+        "sha256": "1b73839b22d8591666fd29edc46d19ff82f847cc61aae9e670a801f824e97a34",
+        "gitBlobSha1": "82094cb093dff9e3a258a2c88ccab0c297323c46"
+      },
+      "predecessor": {
+        "bytes": 2331,
+        "sha256": "daab5723971960f82b694ae731980ecc28febd8269d0b09f9ce6a41760d1ddf9",
+        "gitBlobSha1": "e4701f0e87ca1b5743ad7c67876f173d78cd0c73"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 163,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1714,
+          "removeBytes": 64,
+          "restoreUtf8": "  return new LotteryService(c.get(\"container\"),c.env.APP_KEY);\n"
+        },
+        {
+          "start": 2069,
+          "removeBytes": 511,
+          "restoreUtf8": "  return jsonOk(c, await service(c).draw(c.get(\"uid\"), await boundedBody(c), wechatTerminal), \"抽奖成功\");\n"
+        }
+      ]
+    }
+  ]
+}

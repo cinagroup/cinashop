@@ -1,0 +1,17 @@
+import {beforeEach,describe,it,expect,vi} from 'vitest';
+import {PgDialect} from 'drizzle-orm/pg-core';
+import {acceptAdminChannelWithAssetGrantFromContext} from '../../src/services/work/EnterpriseWechatAdminChannelAssetGateway';
+const m=vi.hoisted(()=>({events:[] as string[],attachmentCalls:0,denyAt:0,committed:false,tx:{} as unknown}));
+vi.mock('@/lib/di',()=>({withTx:async (_c:unknown,fn:(tx:unknown)=>Promise<unknown>)=>{m.events.push('begin');m.tx={execute:async(q:unknown)=>{m.events.push('grant');const p=new PgDialect().sqlToQuery(q as never).params;return [{evidence:{version:1,kind:'captured',operationId:p[0],created:1,unavailable:0,authorization:'HOLD'}}];}};try{const x=await fn(m.tx);m.committed=true;m.events.push('commit');return x;}catch(e){m.events.push('rollback');throw e;}}}));
+vi.mock('@/services/admin/AdminAuthorityWriteService',()=>({assertAdminAuthoritySession:()=>{m.events.push('session');},acquireAdminAuthorityWriteBarrier:async()=>{m.events.push('barrier');},loadAdminAuthorityLiveActor:async(_tx:unknown,actor:{id:number},cap:string)=>{m.events.push('live:'+cap);if(cap==='attachment.view'&&++m.attachmentCalls===m.denyAt)throw Error('attachment_permission_denied');return {id:actor.id};}}));
+vi.mock('@/migrations/adminAuthorityOperation',()=>({acquireAdminAuthorityMenuLock:async()=>{m.events.push('menu');}}));
+vi.mock('@/services/admin/AdminPermissionService',()=>({requiredAdminPermission:(method:string,path:string)=>{m.events.push(`route:${method}:${path}`);return method==='GET'&&path==='/adminapi/file/file'?'attachment.view':null;}}));
+const key='00000000-0000-4000-8000-000000000001',op='00000000-0000-4000-8000-000000000002';
+const ctx={get:(k:'adminId'|'socketAuthVersion'|'socketTokenExp')=>({adminId:7,socketAuthVersion:'a'.repeat(32),socketTokenExp:9999999999}[k])};
+const command={kind:'CREATE',requestKey:key,author:{name:'test',cate_id:1,label_id:['tag'],reserve_userid:['backup'],userids:['u1'],welcome_words:{text:{content:'hello'},attachments:[]}}};
+const port={async accept(tx:unknown,r:any){expect(tx).toBe(m.tx);m.events.push('accept');return {version:1,disposition:'accepted',operationId:op,channelId:12,corpId:r.captured.context.corpId,actorId:r.actorId,requestKey:r.captured.command.requestKey,requestHash:r.captured.requestHash,commandKind:'CREATE',authorRevision:1,desiredRevision:1,status:'PENDING',everUnknown:false};}};
+beforeEach(()=>{m.events=[];m.attachmentCalls=0;m.denyAt=0;m.committed=false;});
+describe('copied real gateway source + asset wrapper, mock transaction and authority',()=>{
+ it('resolves real route permission contract then checks both live capabilities around grant',async()=>{const r=await acceptAdminChannelWithAssetGrantFromContext(ctx,{} as never,{corpId:'corpA'},command,port as never);expect(r.operationId).toBe(op);expect(m.events).toEqual(['session','route:GET:/adminapi/file/file','begin','barrier','menu','live:enterprise_wechat.manage','live:attachment.view','accept','grant','live:enterprise_wechat.manage','live:attachment.view','session','commit']);});
+ it.each([1,2])('rolls back if attachment authority fails at check %i',async n=>{m.denyAt=n;await expect(acceptAdminChannelWithAssetGrantFromContext(ctx,{} as never,{corpId:'corpA'},command,port as never)).rejects.toThrow('attachment_permission_denied');expect(m.committed).toBe(false);expect(m.events.at(-1)).toBe('rollback');if(n===1)expect(m.events).not.toContain('accept');else expect(m.events).toContain('grant');});
+});

@@ -1,0 +1,62 @@
+name: Worker TS5 route work diagnostic
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "workers-ts/src/routes/**"
+      - "workers-ts/src/controllers/**"
+      - "workers-ts/scripts/original-route-work*.mjs"
+      - ".github/workflows/worker-ts5-route-work.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-ts5-route-work-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  route-work:
+    name: Original TS5 route work (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [v1, adminapi]
+    defaults:
+      run:
+        working-directory: workers-ts
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: "24.14.1"
+          cache: npm
+          cache-dependency-path: workers-ts/package-lock.json
+      - name: Install locked original type dependencies
+        run: |
+          test "$(node --version)" = "v24.14.1"
+          test "$(npm --version)" = "11.11.0"
+          npm ci
+          for app in admin-ts supplier-ts kefu-ts uniapp-ts; do
+            npm ci --prefix "../view/$app"
+          done
+      - name: Exercise request ordering on a small Hono fixture
+        run: node --test --test-concurrency=1 scripts/original-route-work.test.mjs
+      - name: Compare fresh TS5 programs with the same partition prefix
+        run: |
+          for mode in semantic overloads controllers-first; do
+            timeout --kill-after=10s 120s node --max-old-space-size=8192 scripts/original-route-work.mjs "$TARGET" "$mode"
+          done
+          node scripts/original-route-work.mjs "$TARGET" compare
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: original-route-work-${{ matrix.target }}-${{ github.sha }}
+          path: ${{ runner.temp }}/original-route-${{ matrix.target }}-*.json
+          retention-days: 7
+          if-no-files-found: error

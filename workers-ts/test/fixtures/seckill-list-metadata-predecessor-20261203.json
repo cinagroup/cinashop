@@ -1,0 +1,116 @@
+{
+  "predecessorCommit": "c6623b49194d293a0ae7d27e6b7439dbfb944c38",
+  "file": "workers-ts/src/services/activity/ActivityService.ts",
+  "current": {
+    "bytes": 48559,
+    "sha256": "66954d2018e95c930e7b8cea5f47ef3625ddf2e0c424f34b186255661c817c6c",
+    "gitBlobSha1": "ac5f09e4ab74afd118a6c3c13148dff2180a581a"
+  },
+  "predecessor": {
+    "bytes": 47678,
+    "sha256": "9bb63058de283d80ba4d9725e925d86725a14af3c801881b52c6342a7788171e",
+    "gitBlobSha1": "af5e31d5b8742dcd99f99a831377dd079441d578"
+  },
+  "inverseEdits": [
+    {
+      "start": 60,
+      "after": [
+        "import { seckillDetailStock } from './SeckillDetailStock';\n",
+        "import { readSeckillListMetadata, seckillListDiscount } from './SeckillListMetadata';\n",
+        "\n"
+      ],
+      "before": [
+        "import { seckillDetailStock } from './SeckillDetailStock';\n",
+        "\n"
+      ]
+    },
+    {
+      "start": 73,
+      "after": [
+        "\n",
+        "/** Explicit activity display projection; accounting/codes/forms are never\n"
+      ],
+      "before": [
+        "\n",
+        "function progress(quota: number, quotaShow: number): number {\n",
+        "  if (quota <= 0 || quotaShow <= 0) return 100;\n",
+        "  return Math.min(100, Math.max(0, Math.round(((quotaShow - quota) / quotaShow) * 1_000) / 10));\n",
+        "}\n",
+        "/** Explicit activity display projection; accounting/codes/forms are never\n"
+      ]
+    },
+    {
+      "start": 300,
+      "after": [
+        "    const { page, limit } = normalizeListPage(pageValue, limitValue);\n",
+        "    const snapshot = await withTx(this.container, async tx => {\n",
+        "      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);\n",
+        "      await themeDeadlines(tx);\n",
+        "      const rows = await createContainerFromDb(tx).storeSeckillDao.getByTimeId(timeId, page, limit);\n",
+        "      const activityIds = [...new Set(rows.map(item => item.activityId).filter(id => id > 0))];\n",
+        "      const activities = activityIds.length ? await tx.select({ id: storeActivity.id, image: storeActivity.image })\n",
+        "        .from(storeActivity).where(and(inArray(storeActivity.id, activityIds), eq(storeActivity.type, 1),\n",
+        "          eq(storeActivity.status, 1), eq(storeActivity.isDel, 0))) : [];\n",
+        "      const [metadata, activityPictures, images] = await Promise.all([\n",
+        "        readSeckillListMetadata(tx, rows),\n",
+        "        publicSeckillTimePictures(tx, activities.map(item => item.image)),\n",
+        "        publicProductPictures(tx, rows.map(item => ({ image: item.image, type: item.type, relationId: item.relationId }))),\n",
+        "      ]);\n",
+        "      return { rows, metadata, activities, activityPictures, images };\n",
+        "    });\n",
+        "    const activityPictures = await renderSeckillTimePictures(this.env?.APP_KEY, snapshot.activityPictures);\n",
+        "    const activityImages = new Map(snapshot.activities.map((item, index) => [item.id, activityPictures[index] ?? '']));\n",
+        "    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.images);\n",
+        "    // Sign the already-admitted labels after the read snapshot has finished.\n",
+        "    // Keep each asset batch within the existing 10,000-reference limit.\n",
+        "    const labelIcons = [...new Set(snapshot.metadata.flatMap(row => row.store_label.map(label => label.icon)))];\n",
+        "    const renderedIcons = new Map<string, string>();\n",
+        "    for (let offset = 0; offset < labelIcons.length; offset += 10_000) {\n",
+        "      const batch = labelIcons.slice(offset, offset + 10_000);\n",
+        "      const rendered = await renderProductPictures(this.env?.APP_KEY, batch);\n",
+        "      batch.forEach((icon, index) => renderedIcons.set(icon, rendered[index]));\n",
+        "    }\n",
+        "    return snapshot.rows.map((item, index) => ({\n",
+        "      id: item.id,\n"
+      ],
+      "before": [
+        "    const { page, limit } = normalizeListPage(pageValue, limitValue);\n",
+        "    const rows = await this.container.storeSeckillDao.getByTimeId(timeId, page, limit);\n",
+        "    const activityIds = [...new Set(rows.map(item => item.activityId).filter(id => id > 0))];\n",
+        "    const activities = activityIds.length ? await this.container.db.select({ id: storeActivity.id, image: storeActivity.image })\n",
+        "      .from(storeActivity).where(and(inArray(storeActivity.id, activityIds), eq(storeActivity.type, 1),\n",
+        "        eq(storeActivity.status, 1), eq(storeActivity.isDel, 0))) : [];\n",
+        "    const activityPictures = await renderSeckillTimePictures(this.env?.APP_KEY,\n",
+        "      await publicSeckillTimePictures(this.container.db, activities.map(item => item.image)));\n",
+        "    const activityImages = new Map(activities.map((item, index) => [item.id, activityPictures[index] ?? '']));\n",
+        "    const images = await renderProductPictures(this.env?.APP_KEY,\n",
+        "      await publicProductPictures(this.container.db, rows.map(item => ({ image: item.image, type: item.type, relationId: item.relationId }))));\n",
+        "    return rows.map((item, index) => ({\n",
+        "      id: item.id,\n"
+      ]
+    },
+    {
+      "start": 338,
+      "after": [
+        "      freight: item.freight,\n",
+        "      ...seckillDetailStock(item.quota, item.quotaShow),\n",
+        "      ...snapshot.metadata[index],\n",
+        "      store_label: snapshot.metadata[index].store_label.map(label => ({ ...label, icon: renderedIcons.get(label.icon) ?? '' })),\n",
+        "      discount_num: seckillListDiscount(item.price, item.otPrice),\n",
+        "      activity_image: activityImages.get(item.activityId) ?? '',\n"
+      ],
+      "before": [
+        "      freight: item.freight,\n",
+        "      stock: Math.max(0, item.quota),\n",
+        "      store_label_id: item.storeLabelId ?? \"\",\n",
+        "      store_label: [],\n",
+        "      brand_name: \"\",\n",
+        "      percent: progress(item.quota, item.quotaShow),\n",
+        "      discount_num: Number(item.otPrice) > 0\n",
+        "        ? Math.round((Number(item.price) / Number(item.otPrice)) * 100) / 10\n",
+        "        : 10,\n",
+        "      activity_image: activityImages.get(item.activityId) ?? '',\n"
+      ]
+    }
+  ]
+}

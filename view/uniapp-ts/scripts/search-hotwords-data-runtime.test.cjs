@@ -5,15 +5,23 @@ const { runtime, tick, deferred } = require('./uni-store-runtime.cjs');
 const common = path.resolve(__dirname, '../../common/searchHotwords.ts');
 const word = (id=1,extra={}) => ({id,name:'茶叶',keyword:'茶叶',color:'',bg_color:'',border_color:'',icon:'',...extra});
 const product = (id=7,extra={}) => ({id,store_name:'会员茶',price:'19.9',...extra});
+const isSuggestion=c=>c.url.endsWith('/search/keyword'),isPreview=c=>/\/search\/recommend\/[123]$/u.test(c.url);
 function setup(options={}) {
- const sent=[];
+ const sent=[],discovery=[];
  const r=runtime({feature:'useGoodsSearch',storage:options.storage,authenticated:options.authenticated??true,send:call=>{
+  if(isSuggestion(call)||isPreview(call)){
+   discovery.push(call);
+   return {data:isSuggestion(call)?{keyword:call.data.keyword,list:[]}:[]};
+  }
   sent.push({url:call.url,data:call.data,header:call.header});
   if(options.send){const v=options.send(call);if(v!==undefined)return v;}
   if(call.url.endsWith('/search/hot_keyword'))return {data:[word()]};
   if(call.url.endsWith('/products'))return {data:{list:[product()],count:1}};
   throw Error(`Unexpected ${call.url}`);
- }});return {...r,sent,c:r.load(common)};
+ }});return {...r,sent,c:r.load(common),stop(){try{for(const call of discovery){
+  assert.equal(call.method,'GET');assert.notEqual(call.withCredentials,true);assert.equal(Object.keys(call.header??{}).some(k=>/authori-zation|authorization/iu.test(k)),false);
+  if(isSuggestion(call)){assert.deepEqual(Object.keys(call.data),['keyword']);assert.equal(typeof call.data.keyword,'string');}else{assert.ok(isPreview(call));assert.deepEqual(call.data,{});}
+ } }finally{r.stop();}}};
 }
 for(const n of [1,15,16,100,128])test(`historical ${n} Unicode codepoint hotword is displayed complete without author-limit truncation`,()=>{
  const r=setup();try{for(const name of ['茶'.repeat(n),'🍵'.repeat(n)]){const row=r.c.parseSearchHotwords([word(1,{name,keyword:name})])[0];assert.equal(row.name,name);}}finally{r.stop();}

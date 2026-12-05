@@ -94,7 +94,7 @@ export class UserSegmentationService {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${GROUP_LOCK_NAMESPACE}, 0)`);
       if (id > 0) {
         const existing = await tx
-          .select({ id: userGroup.id })
+          .select<Pick<typeof userGroup, 'id'>>({ id: userGroup.id })
           .from(userGroup)
           .where(eq(userGroup.id, id))
           .limit(1)
@@ -104,7 +104,7 @@ export class UserSegmentationService {
       const duplicateConditions = [eq(userGroup.groupName, groupName)];
       if (id > 0) duplicateConditions.push(ne(userGroup.id, id));
       const duplicate = await tx
-        .select({ id: userGroup.id })
+        .select<Pick<typeof userGroup, 'id'>>({ id: userGroup.id })
         .from(userGroup)
         .where(and(...duplicateConditions))
         .limit(1);
@@ -126,14 +126,14 @@ export class UserSegmentationService {
     return withTx(this.container, async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${GROUP_LOCK_NAMESPACE}, 0)`);
       const group = await tx
-        .select({ id: userGroup.id })
+        .select<Pick<typeof userGroup, 'id'>>({ id: userGroup.id })
         .from(userGroup)
         .where(eq(userGroup.id, id))
         .limit(1)
         .for("update");
       if (!group[0]) throw new NotFoundException("用户分组不存在");
       const used = await tx
-        .select({ uid: userTable.uid })
+        .select<Pick<typeof userTable, 'uid'>>({ uid: userTable.uid })
         .from(userTable)
         .where(eq(userTable.groupId, id))
         .limit(1);
@@ -145,7 +145,7 @@ export class UserSegmentationService {
   async userLabels(uid: number) {
     if (!Number.isSafeInteger(uid) || uid <= 0) throw new ValidateException("用户ID错误");
     const exists = await this.container.db
-      .select({ uid: userTable.uid })
+      .select<Pick<typeof userTable, 'uid'>>({ uid: userTable.uid })
       .from(userTable)
       .where(and(eq(userTable.uid, uid), eq(userTable.isDel, 0)))
       .limit(1);
@@ -261,7 +261,7 @@ export class UserSegmentationService {
     return withTx(this.container, async (tx) => {
       if (groupId > 0) {
         const group = await tx
-          .select({ id: userGroup.id })
+          .select<Pick<typeof userGroup, 'id'>>({ id: userGroup.id })
           .from(userGroup)
           .where(eq(userGroup.id, groupId))
           .limit(1)
@@ -269,7 +269,7 @@ export class UserSegmentationService {
         if (!group[0]) throw new NotFoundException("用户分组不存在");
       }
       const users = await tx
-        .select({ uid: userTable.uid })
+        .select<Pick<typeof userTable, 'uid'>>({ uid: userTable.uid })
         .from(userTable)
         .where(and(inArray(userTable.uid, normalizedUsers), eq(userTable.isDel, 0)))
         .orderBy(asc(userTable.uid))
@@ -292,7 +292,7 @@ export class UserSegmentationService {
       : normalizeSegmentationIds(labelsValue, "标签ID", MAX_LABELS_PER_REQUEST);
     return withTx(this.container, async (tx) => {
       const users = await tx
-        .select({ uid: userTable.uid })
+        .select<Pick<typeof userTable, 'uid'>>({ uid: userTable.uid })
         .from(userTable)
         .where(and(eq(userTable.uid, uid), eq(userTable.isDel, 0)))
         .limit(1)
@@ -300,7 +300,7 @@ export class UserSegmentationService {
       if (!users[0]) throw new NotFoundException("用户不存在");
       if (groupId !== undefined && groupId > 0) {
         const groups = await tx
-          .select({ id: userGroup.id })
+          .select<Pick<typeof userGroup, 'id'>>({ id: userGroup.id })
           .from(userGroup)
           .where(eq(userGroup.id, groupId))
           .limit(1)
@@ -309,7 +309,7 @@ export class UserSegmentationService {
       }
       if (labels?.length) {
         const validLabels = await tx
-          .select({ id: userLabel.id })
+          .select<Pick<typeof userLabel, 'id'>>({ id: userLabel.id })
           .from(userLabel)
           .where(
             and(
@@ -349,7 +349,7 @@ export class UserSegmentationService {
     if (!Number.isSafeInteger(id) || id <= 0) throw new ValidateException("标签ID错误");
     return withTx(this.container, async (tx) => {
       const labels = await tx
-        .select({ id: userLabel.id })
+        .select<Pick<typeof userLabel, 'id'>>({ id: userLabel.id })
         .from(userLabel)
         .where(
           and(
@@ -377,7 +377,7 @@ export class UserSegmentationService {
     if (!uids.length) throw new ValidateException("请选择用户");
     return withTx(this.container, async (tx) => {
       const users = await tx
-        .select({ uid: userTable.uid })
+        .select<Pick<typeof userTable, 'uid'>>({ uid: userTable.uid })
         .from(userTable)
         .where(and(inArray(userTable.uid, uids), eq(userTable.isDel, 0)))
         .orderBy(asc(userTable.uid))
@@ -385,7 +385,7 @@ export class UserSegmentationService {
       if (users.length !== uids.length) throw new NotFoundException("部分用户不存在");
       if (add.length) {
         const labels = await tx
-          .select({ id: userLabel.id })
+          .select<Pick<typeof userLabel, 'id'>>({ id: userLabel.id })
           .from(userLabel)
           .where(
             and(

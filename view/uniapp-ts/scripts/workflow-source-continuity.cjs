@@ -1,11 +1,13 @@
 'use strict';
 
-// Historical Uni assertions only. Read the complete live workflow, reverse the
-// three already reviewed TS-only increments, then let the unchanged five-edit
-// legacy-input proof run. This neither executes nor changes the actual gates.
+// Historical Uni assertions only. Read the complete live workflow, reverse
+// the separately pinned release increment and three already reviewed TS-only
+// increments, then let the unchanged five-edit legacy-input proof run. This
+// neither executes nor changes the actual gates.
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectWalletLabelColorsCiBudgetHistoricalInput } = require('../../../workers-ts/test/helpers/walletLabelColorsCiBudgetHistoricalInput.cjs');
 const WORKFLOW_FILE = '.github/workflows/workers-runtime-linux.yml';
 const root = resolve(__dirname, '../../..');
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -46,6 +48,175 @@ const PINS = freeze({
   },
 });
 
+// This proof is separate from the three historical pins: it projects the
+// complete reviewed release workflow back to the exact operations image.
+const RELEASE_PIN = freeze({
+  file: 'view/uniapp-ts/scripts/enterprise-wechat-workflow-continuity-20261201.json',
+  bytes: 6031, sha256: '03045217d890a51754e97a56baaa2c10b06444fab8535850bc6ec14eed492abb',
+  schema: 'enterprise-wechat-workflow-continuity/v1', count: 6,
+  current: { bytes: 24961, sha256: 'c91e65fda6d8ce4857e3c19a1963424f8c4841c2c42b06292bb39b3f7a930d67', gitBlobSha1: '2c8dfa8ad5517190d0b69b79fc988f6b65deebe7' },
+});
+
+// A distinct, byte-pinned increment projects the PCRE2 CI additions back to
+// the reviewed release image; it does not replace that image or its proof.
+const PCRE_PIN = freeze({
+  file: 'view/uniapp-ts/scripts/enterprise-wechat-pcre2-workflow-continuity-20261201.json',
+  bytes: 1419, sha256: 'e8eaab67a9d4a3f937b555e72b07cecda505aa6d3c72f7a052fcefc20f66001b',
+  schema: 'enterprise-wechat-pcre2-workflow-continuity/v1', count: 2,
+  current: { bytes: 25462, sha256: '33fe76307eb734133ca3c4bc669b855e0af492b767b1ca6417c5fd3ffbde6dbc', gitBlobSha1: '9381320abcb000df1018b3f0d3de149ec6f8bcd5' },
+});
+
+// This independent increment projects the native diagnostic job back to the
+// exact PCRE-reviewed image. It does not change or authorize the older gates.
+const NATIVE_PIN = freeze({
+  file: 'view/uniapp-ts/scripts/enterprise-wechat-native-workflow-continuity-20261201.json',
+  bytes: 3640, sha256: 'b3003fc434a995f179c5a4dd52701c59d259c49f71783ea728569d6d29ea75a7',
+  schema: 'enterprise-wechat-native-workflow-continuity/v1', count: 1,
+  current: {"bytes": 27788,"sha256": "4e27a1597458f2a5c2e8cc9711e903197deac879d184578ffefd841f809bf7a5","gitBlobSha1": "76af2d418140399094b21a919c9d68ca2797dc45"},
+});
+
+// This independently pinned increment retains the raw Uni audit evidence. It
+// reverses only that artifact step and does not modify any historical proof.
+const AUDIT_PIN = freeze({
+  file: 'view/uniapp-ts/scripts/enterprise-wechat-audit-evidence-workflow-continuity-20261201.json',
+  bytes: 1247, sha256: 'e95b8394e33b44af15271acae372aa275a7310864aaa0b9caed99641e085a5b2',
+  schema: 'enterprise-wechat-audit-evidence-workflow-continuity/v1', count: 1,
+  current: { bytes: 28288, sha256: '65ef8337f9868973255da6c0beedd7610aa6a2baef8927d693c67db48a381360', gitBlobSha1: '4a92f2798d189a3297870aadfdc9a9ad81a95335' },
+});
+function decodeAuditWorkflowProof(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length !== AUDIT_PIN.bytes || sha(bytes) !== AUDIT_PIN.sha256)
+    fail('complete audit evidence proof bytes differ');
+  const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+  if (proof.schema !== AUDIT_PIN.schema || proof.file !== WORKFLOW_FILE
+    || JSON.stringify(proof.current) !== JSON.stringify(AUDIT_PIN.current)
+    || JSON.stringify(proof.predecessor) !== JSON.stringify(NATIVE_PIN.current)
+    || !Array.isArray(proof.inverseEdits) || proof.inverseEdits.length !== AUDIT_PIN.count)
+    fail('complete audit evidence proof scope differs');
+  return freeze(proof);
+}
+const auditProof = decodeAuditWorkflowProof(readFileSync(resolve(root, AUDIT_PIN.file)));
+function projectAuditWorkflowToNative(file, source) {
+  if (file !== WORKFLOW_FILE) return source;
+  if (typeof source !== 'string' || JSON.stringify(image(source)) !== JSON.stringify(AUDIT_PIN.current))
+    fail('current workflow source differs');
+  const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
+  let boundary = 0;
+  for (const edit of auditProof.inverseEdits) {
+    if (!Number.isSafeInteger(edit.start) || edit.start < boundary
+      || !Array.isArray(edit.after) || !Array.isArray(edit.before)
+      || !edit.after.every(line => typeof line === 'string') || !edit.before.every(line => typeof line === 'string')
+      || !edit.after.length && !edit.before.length || edit.start + edit.after.length > lines.length
+      || JSON.stringify(lines.slice(edit.start, edit.start + edit.after.length)) !== JSON.stringify(edit.after))
+      fail('exact audit evidence inverse source differs');
+    boundary = edit.start + edit.after.length;
+  }
+  for (const edit of [...auditProof.inverseEdits].reverse()) lines.splice(edit.start, edit.after.length, ...edit.before);
+  source = lines.join('');
+  if (JSON.stringify(image(source)) !== JSON.stringify(NATIVE_PIN.current)) fail('complete audit evidence predecessor differs');
+  return source;
+}
+
+function decodeNativeWorkflowProof(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length !== NATIVE_PIN.bytes || sha(bytes) !== NATIVE_PIN.sha256)
+    fail('complete native proof bytes differ');
+  const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+  if (proof.schema !== NATIVE_PIN.schema || proof.file !== WORKFLOW_FILE
+    || JSON.stringify(proof.current) !== JSON.stringify(NATIVE_PIN.current)
+    || JSON.stringify(proof.predecessor) !== JSON.stringify(PCRE_PIN.current)
+    || !Array.isArray(proof.inverseEdits) || proof.inverseEdits.length !== NATIVE_PIN.count)
+    fail('complete native proof scope differs');
+  return freeze(proof);
+}
+const nativeProof = decodeNativeWorkflowProof(readFileSync(resolve(root, NATIVE_PIN.file)));
+function projectNativeWorkflowToPcre(file, source) {
+  if (file !== WORKFLOW_FILE) return source;
+  if (typeof source !== 'string' || JSON.stringify(image(source)) !== JSON.stringify(NATIVE_PIN.current))
+    fail('current workflow source differs');
+  const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
+  let boundary = 0;
+  for (const edit of nativeProof.inverseEdits) {
+    if (!Number.isSafeInteger(edit.start) || edit.start < boundary
+      || !Array.isArray(edit.after) || !Array.isArray(edit.before)
+      || !edit.after.every(line => typeof line === 'string') || !edit.before.every(line => typeof line === 'string')
+      || !edit.after.length && !edit.before.length || edit.start + edit.after.length > lines.length
+      || JSON.stringify(lines.slice(edit.start, edit.start + edit.after.length)) !== JSON.stringify(edit.after))
+      fail('exact native inverse source differs');
+    boundary = edit.start + edit.after.length;
+  }
+  for (const edit of [...nativeProof.inverseEdits].reverse()) lines.splice(edit.start, edit.after.length, ...edit.before);
+  source = lines.join('');
+  if (JSON.stringify(image(source)) !== JSON.stringify(PCRE_PIN.current)) fail('complete native predecessor differs');
+  return source;
+}
+
+function decodePcreWorkflowProof(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length !== PCRE_PIN.bytes || sha(bytes) !== PCRE_PIN.sha256)
+    fail('complete PCRE proof bytes differ');
+  const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+  if (proof.schema !== PCRE_PIN.schema || proof.file !== WORKFLOW_FILE
+    || JSON.stringify(proof.current) !== JSON.stringify(PCRE_PIN.current)
+    || JSON.stringify(proof.predecessor) !== JSON.stringify(RELEASE_PIN.current)
+    || !Array.isArray(proof.inverseEdits) || proof.inverseEdits.length !== PCRE_PIN.count)
+    fail('complete PCRE proof scope differs');
+  return freeze(proof);
+}
+const pcreProof = decodePcreWorkflowProof(readFileSync(resolve(root, PCRE_PIN.file)));
+function projectPcreWorkflowToRelease(file, source) {
+  if (file !== WORKFLOW_FILE) return source;
+  if (typeof source !== 'string' || JSON.stringify(image(source)) !== JSON.stringify(PCRE_PIN.current))
+    fail('current workflow source differs');
+  const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
+  let boundary = 0;
+  for (const edit of pcreProof.inverseEdits) {
+    if (!Number.isSafeInteger(edit.start) || edit.start < boundary
+      || !Array.isArray(edit.after) || !Array.isArray(edit.before)
+      || !edit.after.every(line => typeof line === 'string') || !edit.before.every(line => typeof line === 'string')
+      || !edit.after.length && !edit.before.length || edit.start + edit.after.length > lines.length
+      || JSON.stringify(lines.slice(edit.start, edit.start + edit.after.length)) !== JSON.stringify(edit.after))
+      fail('exact PCRE inverse source differs');
+    boundary = edit.start + edit.after.length;
+  }
+  for (const edit of [...pcreProof.inverseEdits].reverse()) lines.splice(edit.start, edit.after.length, ...edit.before);
+  source = lines.join('');
+  if (JSON.stringify(image(source)) !== JSON.stringify(RELEASE_PIN.current)) fail('complete PCRE predecessor differs');
+  return source;
+}
+
+function decodeReleaseWorkflowProof(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length !== RELEASE_PIN.bytes || sha(bytes) !== RELEASE_PIN.sha256)
+    fail('complete release proof bytes differ');
+  const proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+  if (proof.schema !== RELEASE_PIN.schema || proof.file !== WORKFLOW_FILE
+    || JSON.stringify(proof.current) !== JSON.stringify(RELEASE_PIN.current)
+    || JSON.stringify(proof.predecessor) !== JSON.stringify(PINS.operations.current)
+    || !Array.isArray(proof.inverseEdits) || proof.inverseEdits.length !== RELEASE_PIN.count)
+    fail('complete release proof scope differs');
+  return freeze(proof);
+}
+
+const releaseProof = decodeReleaseWorkflowProof(readFileSync(resolve(root, RELEASE_PIN.file)));
+
+function projectReleaseWorkflowToOperations(file, source) {
+  if (file !== WORKFLOW_FILE) return source;
+  if (typeof source !== 'string' || JSON.stringify(image(source)) !== JSON.stringify(RELEASE_PIN.current))
+    fail('current workflow source differs');
+  const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
+  let boundary = 0;
+  for (const edit of releaseProof.inverseEdits) {
+    if (!Number.isSafeInteger(edit.start) || edit.start < boundary
+      || !Array.isArray(edit.after) || !Array.isArray(edit.before)
+      || !edit.after.every(line => typeof line === 'string') || !edit.before.every(line => typeof line === 'string')
+      || !edit.after.length && !edit.before.length || edit.start + edit.after.length > lines.length
+      || JSON.stringify(lines.slice(edit.start, edit.start + edit.after.length)) !== JSON.stringify(edit.after))
+      fail('exact release inverse source differs');
+    boundary = edit.start + edit.after.length;
+  }
+  for (const edit of [...releaseProof.inverseEdits].reverse()) lines.splice(edit.start, edit.after.length, ...edit.before);
+  source = lines.join('');
+  if (JSON.stringify(image(source)) !== JSON.stringify(PINS.operations.current)) fail('complete release predecessor differs');
+  return source;
+}
+
 function decodeWorkflowContinuityProof(kind, bytes) {
   if (typeof kind !== 'string' || !Object.hasOwn(PINS, kind)) fail('proof scope differs');
   const pin = PINS[kind];
@@ -71,10 +242,12 @@ for (let i = 1; i < rows.length; i++) {
   if (JSON.stringify(rows[i-1].predecessor) !== JSON.stringify(rows[i].current)) fail('complete intermediate image differs');
 }
 
-function projectCurrentWorkflowToLegacyCandidate(file, source) {
+function projectD287WorkflowToLegacyCandidate(file, source) {
   if (file !== WORKFLOW_FILE) return source;
-  if (typeof source !== 'string' || JSON.stringify(image(source)) !== JSON.stringify(rows[0].current))
-    fail('current workflow source differs');
+  source = projectAuditWorkflowToNative(file, source);
+  source = projectNativeWorkflowToPcre(file, source);
+  source = projectPcreWorkflowToRelease(file, source);
+  source = projectReleaseWorkflowToOperations(file, source);
   for (const row of rows) {
     if (JSON.stringify(image(source)) !== JSON.stringify(row.current)) fail('complete current image differs');
     const lines = source.match(/[^\n]*\n|[^\n]+$/g) || [];
@@ -98,4 +271,14 @@ function projectCurrentWorkflowToLegacyCandidate(file, source) {
   return source;
 }
 
-module.exports = { WORKFLOW_FILE, PINS, decodeWorkflowContinuityProof, projectCurrentWorkflowToLegacyCandidate };
+// Actual current source must match the complete D288 image before any older proof.
+function projectCurrentWorkflowToLegacyCandidate(file, source) {
+  if (file !== WORKFLOW_FILE) return source;
+  let prior;
+  try { prior = projectWalletLabelColorsCiBudgetHistoricalInput(file, source); }
+  catch { fail('current workflow source differs'); }
+  return projectD287WorkflowToLegacyCandidate(file, prior);
+}
+
+module.exports = { WORKFLOW_FILE, PINS, RELEASE_PIN, PCRE_PIN, NATIVE_PIN, AUDIT_PIN, decodeAuditWorkflowProof, projectAuditWorkflowToNative, decodeNativeWorkflowProof, projectNativeWorkflowToPcre, decodePcreWorkflowProof, projectPcreWorkflowToRelease, decodeReleaseWorkflowProof,
+  projectReleaseWorkflowToOperations, decodeWorkflowContinuityProof, projectD287WorkflowToLegacyCandidate, projectCurrentWorkflowToLegacyCandidate };

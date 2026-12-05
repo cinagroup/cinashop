@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types/experimental", "@cloudflare/vitest-plugin/types", "node"]
+  },
+  "include": [
+    "src/services/work/Pcre2Wasm.ts",
+    "src/services/work/PhpPregPattern.ts",
+    "src/services/work/PhpPregReplace.ts",
+    "src/services/work/PhpByteString.ts",
+    "src/services/work/PhpBase64.ts",
+    "src/services/work/PhpFilterRules.ts",
+    "src/services/work/PhpPregFunctions.ts",
+    "src/services/work/PhpUrl.ts",
+    "src/services/work/PhpFilterString.ts",
+    "migration-test/runtime/*.ts",
+    "vitest.pcre2-runtime.config.ts"
+  ],
+  "exclude": ["node_modules"]
+}

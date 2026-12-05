@@ -1,0 +1,104 @@
+{
+  "predecessorCommit": "b622196f6dfd7b23b485d59fb997229909ae9c83",
+  "sources": [
+    {
+      "file": "workers-ts/src/env.ts",
+      "current": {
+        "bytes": 27447,
+        "sha256": "b9f04d458673a5526817d4bcd66b296edd8eab248c7659a52abb750c2e4fd3ae",
+        "gitBlobSha1": "97f5396ab175b10664544718f6a2f65d9fff055a"
+      },
+      "predecessor": {
+        "bytes": 27334,
+        "sha256": "54975ca2085286a95ea1fc2d15b408f935285c89ba29deb1775b4e95b096e5b9",
+        "gitBlobSha1": "66571b9aa92df827678f4f111b80cd2469d4b8cb"
+      },
+      "additions": [
+        {
+          "start": 0,
+          "lines": [
+            "import type { SeckillVisitMessage } from './services/activity/SeckillVisitEventService';\n"
+          ]
+        },
+        {
+          "start": 523,
+          "lines": [
+            "  | SeckillVisitMessage\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/index.ts",
+      "current": {
+        "bytes": 41536,
+        "sha256": "edff2dbdd0f5391f6c530ebe651668a96cdc97e3bbd0a7bd189cbcb98c2b4551",
+        "gitBlobSha1": "9ce481745ceb1e886e2346a95382d5555f7a2c89"
+      },
+      "predecessor": {
+        "bytes": 40800,
+        "sha256": "ab7268db5bf01683d5e9495a3a6dda6028500c82c8d6988d656748819ab955da",
+        "gitBlobSha1": "4572c85b959dbb7588a2dcc3623e7d74fdfb329e"
+      },
+      "additions": [
+        {
+          "start": 202,
+          "lines": [
+            "      if (msg.body?.action === 'processSeckillVisit') {\n",
+            "        try {\n",
+            "          const { consumeSeckillVisitEvent } = await import('./services/activity/SeckillVisitEventService');\n",
+            "          await consumeSeckillVisitEvent(container, msg.body);\n",
+            "          msg.ack();\n",
+            "        } catch (error) {\n",
+            "          const delaySeconds = scheduledRetryDelaySeconds(msg.attempts);\n",
+            "          emitOperationalEvent('error', {\n",
+            "            event: 'seckill_visit_consume_failed', component: 'queue', operation: 'seckill_visit',\n",
+            "            outcome: 'retry', queueAttempt: msg.attempts, retryDelaySeconds: delaySeconds,\n",
+            "            errorCode: operationalErrorCode(error),\n",
+            "          });\n",
+            "          msg.retry({ delaySeconds });\n",
+            "        }\n",
+            "        continue;\n",
+            "      }\n",
+            "\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/order/OrderQueueDeadLetterService.ts",
+      "current": {
+        "bytes": 27561,
+        "sha256": "00ee21cf9f7f2500853c965a861a580194fe1b304b4036d962d846f6af322eee",
+        "gitBlobSha1": "41a070d966755c4b4a7a60ddd840f3e326cd1406"
+      },
+      "predecessor": {
+        "bytes": 27042,
+        "sha256": "a75024250a2517b99e617273e9613d53cb894ee89199f78c1bd79e02897a2efb",
+        "gitBlobSha1": "7bcfc61f04bffefd91642f85d5d67eea78e7962f"
+      },
+      "additions": [
+        {
+          "start": 0,
+          "lines": [
+            "import { captureSeckillVisitMessage } from '@/services/activity/SeckillVisitEventService';\n"
+          ]
+        },
+        {
+          "start": 205,
+          "lines": [
+            "  if (isRecord(value) && value.action === 'processSeckillVisit') {\n",
+            "    try {\n",
+            "      const ref = captureSeckillVisitMessage(value);\n",
+            "      return { messageType: ref.action, replayPolicy: 'ALLOW',\n",
+            "        body: { action: ref.action, eventId: ref.eventId }, replayMessage: ref };\n",
+            "    } catch {\n",
+            "      return { messageType: 'processSeckillVisit', replayPolicy: 'BLOCK_UNSUPPORTED', body: { action: 'processSeckillVisit' } };\n",
+            "    }\n",
+            "  }\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

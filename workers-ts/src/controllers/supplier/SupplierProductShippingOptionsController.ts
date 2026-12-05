@@ -1,11 +1,11 @@
 import type { Context } from 'hono';
-import type { AppVariables, Env } from '@/env';
+import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { AuthException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 import { SupplierProductShippingOptionsService } from '@/services/supplier/SupplierProductShippingOptionsService';
 import { openLegacyShippingOptions } from '@/services/supplier/SupplierLegacyShippingOptionsStream';
 
-type C = Context<{ Bindings: Env; Variables: AppVariables }>;
+type C = Context<AppHonoEnv>;
 function identity(c: C) {
   const id = c.get('supplierId'), actor = c.get('supplierAdminId');
   if (!id || !actor || actor !== c.get('supplierAdminInfo')?.id) throw new AuthException('请登录');

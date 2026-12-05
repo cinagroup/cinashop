@@ -1,3 +1,5 @@
+import { captureSeckillVisitRecoveryMessage } from '@/services/activity/SeckillVisitEventService';
+import { captureSeckillVisitMessage } from '@/services/activity/SeckillVisitEventService';
 import { isPurchasedProductLabelMessage, isPurchasedProductLabelDispatch, capturePurchasedProductLabelMessage, capturePurchasedProductLabelDispatch } from './PurchasedProductLabelQueue';
 import type { PurchasedProductLabelTaskService } from './PurchasedProductLabelTaskService';
 import type { OrderMessage } from "@/env";
@@ -202,6 +204,26 @@ function messageAction(value: unknown): string {
 
 /** Classify before persistence so sensitive or unsupported messages can never be replayed. */
 export function prepareOrderQueueDeadLetter(value: unknown): PreparedOrderQueueDeadLetter {
+  if (isRecord(value) && value.action === 'recoverSeckillVisits') {
+    try {
+      const page = captureSeckillVisitRecoveryMessage(value);
+      return { messageType: page.action, replayPolicy: 'ALLOW', body: {
+        action: page.action, through: page.through,
+        after: page.after && { createdAt: page.after.createdAt, eventId: page.after.eventId },
+      }, replayMessage: page };
+    } catch {
+      return { messageType: 'recoverSeckillVisits', replayPolicy: 'BLOCK_UNSUPPORTED', body: { action: 'recoverSeckillVisits' } };
+    }
+  }
+  if (isRecord(value) && value.action === 'processSeckillVisit') {
+    try {
+      const ref = captureSeckillVisitMessage(value);
+      return { messageType: ref.action, replayPolicy: 'ALLOW',
+        body: { action: ref.action, eventId: ref.eventId }, replayMessage: ref };
+    } catch {
+      return { messageType: 'processSeckillVisit', replayPolicy: 'BLOCK_UNSUPPORTED', body: { action: 'processSeckillVisit' } };
+    }
+  }
   if (isPurchasedProductLabelMessage(value)) {
     const body = capturePurchasedProductLabelMessage(value);
     return { messageType: body.action, replayPolicy: 'ALLOW', body: { action: body.action, taskId: body.taskId, eventKey: body.eventKey }, replayMessage: body };

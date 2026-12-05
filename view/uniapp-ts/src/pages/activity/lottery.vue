@@ -35,15 +35,32 @@
 
       <view class="action-row">
         <view class="secondary-btn" @tap="goRecords">我的奖品</view>
-        <view class="secondary-btn" @tap="showRules = !showRules">活动规则</view>
+        <view v-if="info.is_content === 1" class="secondary-btn" @tap="showRules = !showRules">活动规则</view>
       </view>
-      <view v-if="showRules" class="rules-card"><text class="section-title">活动规则</text><text class="rules-text">{{ info.content }}</text></view>
-      <view v-if="info.all_record?.length" class="records-card">
+      <view v-if="info.is_content === 1 && showRules" class="rules-card"><text class="section-title">活动规则</text><text class="rules-text">{{ info.content }}</text></view>
+      <view v-if="publicWinners.length" class="records-card">
         <text class="section-title">最新中奖</text>
-        <view v-for="record in info.all_record" :key="record.id" class="record-line"><text>用户 {{ record.uid }}</text><text>{{ record.prize?.name || "获得奖品" }}</text></view>
+        <view v-for="record in publicWinners" :key="record.id" class="record-line">
+          <view><text>{{ record.user?.nickname || "用户" }}</text><text class="record-time">{{ record.add_time }}</text></view>
+          <text>{{ record.prize?.name || "获得奖品" }}</text>
+        </view>
+      </view>
+      <view v-if="personalWinners.length" class="records-card">
+        <text class="section-title">我的中奖记录</text>
+        <view v-for="record in personalWinners" :key="record.id" class="record-line">
+          <text>{{ record.add_time }}</text><text>{{ record.prize?.name || "获得奖品" }}</text>
+        </view>
       </view>
     </template>
 
+    <view v-if="followUrl" class="result-mask" @tap.self="followUrl = ''">
+      <view class="result-card">
+        <text class="result-title">请先关注公众号</text>
+        <image :src="followUrl" mode="aspectFit" show-menu-by-longpress class="follow-image" />
+        <text class="result-prompt">长按识别二维码，关注后可重新抽奖</text>
+        <view class="primary-btn" @tap="followUrl = ''">关闭</view>
+      </view>
+    </view>
     <view v-if="result" class="result-mask" @tap.self="closeResult">
       <view class="result-card">
         <text class="result-icon">{{ result.type === 1 ? "✨" : "🎉" }}</text>
@@ -68,13 +85,21 @@
 
 <script setup lang="ts">
 import ThemePage from '@/components/ThemePage.vue';
-import { computed, onMounted, reactive, ref } from "vue";
-import { onLoad, onPullDownRefresh } from "@dcloudio/uni-app";
+import { computed, reactive, ref, watch } from "vue";
+import { onLoad, onShow, onHide, onUnload, onPullDownRefresh } from "@dcloudio/uni-app";
+import { productShareCode } from "@/utils/productDetailDesign";
+import { useAuthStore } from "@/stores/auth";
 import { apiLotteryDraw, apiLotteryInfo, apiLotteryReceive, type LotteryInfo, type LotteryPrize } from "@/api/lottery";
 
 const factors = [{ value: 1, label: "积分" }, { value: 2, label: "余额" }, { value: 3, label: "支付" }, { value: 4, label: "评价" }, { value: 5, label: "邀请" }];
 const factor = ref(1);
+const auth = useAuthStore();
+let shownSession: number | undefined;
+let refreshOnReturn = false;
 const loading = ref(true);
+const followUrl = ref("");
+let loadVersion = 0;
+let drawVersion = 0;
 const drawing = ref(false);
 const info = ref<LotteryInfo | null>(null);
 const activePrizeId = ref(0);
@@ -85,32 +110,84 @@ const claim = reactive({ name: "", phone: "", address: "" });
 let animationTimer: ReturnType<typeof setInterval> | undefined;
 const factorHint = computed(() => factors.find((item) => item.value === factor.value)?.label + "参与抽奖");
 const heroStyle = computed(() => info.value?.image ? `background-image:url('${info.value.image}')` : "");
+const publicWinners = computed(() => {
+  const activity = info.value;
+  if (activity?.is_all_record !== 1 || !Array.isArray(activity.all_record)) return [];
+  return activity.all_record.filter(row => row.lottery_id === activity.id);
+});
+const personalWinners = computed(() => {
+  const activity = info.value;
+  if (activity?.is_personal_record !== 1 || !auth.isLoggedIn || !auth.uid || !Array.isArray(activity.user_record)) return [];
+  return activity.user_record.filter(row => row.lottery_id === activity.id && row.uid === auth.uid);
+});
 const boardItems = computed(() => {
   const prizes = info.value?.prize?.slice(0, 8) ?? [];
   const order = [0, 1, 2, 7, -1, 3, 6, 5, 4];
   return order.map((index, key) => ({ key, draw: index === -1, prize: index >= 0 ? prizes[index] : undefined }));
 });
 
-async function load() {
-  loading.value = true;
-  try { const data = await apiLotteryInfo(factor.value); info.value = Array.isArray(data) ? null : data; }
-  catch (error) { info.value = null; uni.showToast({ title: (error as Error).message || "活动加载失败", icon: "none" }); }
-  finally { loading.value = false; uni.stopPullDownRefresh(); }
+function clearDraw() {
+  ++drawVersion;
+  if (animationTimer) clearInterval(animationTimer);
+  drawing.value = false;
+  activePrizeId.value = 0;
+  followUrl.value = "";
+  closeResult();
 }
-function switchFactor(value: number) { if (drawing.value) return; factor.value = value; activePrizeId.value = 0; void load(); }
+async function load() {
+  const version = ++loadVersion;
+  loading.value = true;
+  try {
+    const data = await apiLotteryInfo(factor.value);
+    if (version !== loadVersion) return;
+    const activity = !Array.isArray(data) && data.factor === factor.value ? data : null;
+    if (!activity || activity.id !== info.value?.id || activity.is_content !== 1) showRules.value = false;
+    info.value = activity;
+  } catch (error) {
+    if (version !== loadVersion) return;
+    info.value = null;
+    uni.showToast({ title: (error as Error).message || "活动加载失败", icon: "none" });
+  } finally {
+    if (version === loadVersion) { loading.value = false; uni.stopPullDownRefresh(); }
+  }
+}
+function switchFactor(value: number) {
+  if (drawing.value) return;
+  clearDraw();
+  showRules.value = false;
+  factor.value = value;
+  void load();
+}
 function animate() { const prizes = info.value?.prize ?? []; let index = 0; animationTimer = setInterval(() => { activePrizeId.value = prizes[index % prizes.length]?.id ?? 0; index += 1; }, 90); }
 async function startDraw() {
-  if (!info.value || drawing.value) return;
-  if (info.value.lottery_num < 1) return uni.showToast({ title: "暂无抽奖次数", icon: "none" });
-  drawing.value = true; animate();
+  const activity = info.value;
+  if (!activity || activity.factor !== factor.value || loading.value || drawing.value || followUrl.value) return;
+  if (activity.lottery_num < 1) return uni.showToast({ title: "暂无抽奖次数", icon: "none" });
+  const version = ++drawVersion;
+  drawing.value = true;
   try {
-    const drawn = await apiLotteryDraw(info.value.id, info.value.type);
+    const drawn = await apiLotteryDraw(activity.id, activity.factor);
+    if (version !== drawVersion) return;
+    if ("code" in drawn) {
+      if (drawn.code !== "subscribe") throw Error("抽奖结果无法识别");
+      followUrl.value = productShareCode(drawn.url, "wechat");
+      return;
+    }
+    animate();
     await new Promise((resolve) => setTimeout(resolve, 900));
-    if (animationTimer) clearInterval(animationTimer);
-    activePrizeId.value = drawn.id; result.value = drawn; claimVisible.value = false;
-    info.value.lottery_num = Math.max(0, info.value.lottery_num - 1);
-  } catch (error) { if (animationTimer) clearInterval(animationTimer); uni.showToast({ title: (error as Error).message || "抽奖失败", icon: "none" }); }
-  finally { drawing.value = false; }
+    if (version !== drawVersion) return;
+    activePrizeId.value = drawn.id;
+    result.value = drawn;
+    claimVisible.value = false;
+    if (info.value === activity) activity.lottery_num = Math.max(0, activity.lottery_num - 1);
+  } catch (error) {
+    if (version === drawVersion) uni.showToast({ title: (error as Error).message || "抽奖失败", icon: "none" });
+  } finally {
+    if (version === drawVersion) {
+      if (animationTimer) clearInterval(animationTimer);
+      drawing.value = false;
+    }
+  }
 }
 function awardHint(type: number) { return [2, 3, 5, 7, 9].includes(type) ? "奖品已自动到账" : type === 6 ? "请填写收货信息" : "感谢参与"; }
 function closeResult() { result.value = null; claimVisible.value = false; }
@@ -121,8 +198,31 @@ async function submitClaim() {
 }
 function goRecords() { uni.navigateTo({ url: "/pages/activity/lotteryRecords" }); }
 onLoad((options) => { const value = Number(options?.factor ?? 1); if (value >= 1 && value <= 5) factor.value = value; });
-onMounted(load);
-onPullDownRefresh(load);
+// Auth errors use the existing login page, which navigates back on success.
+onShow(() => {
+  if (shownSession === auth.sessionVersion && !refreshOnReturn) return;
+  refreshOnReturn = false;
+  const initial = shownSession === undefined;
+  shownSession = auth.sessionVersion;
+  if (!initial && !auth.isLoggedIn) { info.value = null; loading.value = false; return; }
+  info.value = null;
+  void load();
+});
+watch(() => auth.sessionVersion, () => {
+  ++loadVersion;
+  clearDraw();
+  showRules.value = false;
+  info.value = null;
+}, { flush: "sync" });
+onHide(() => {
+  ++loadVersion;
+  refreshOnReturn = auth.isLoggedIn;
+  info.value = null;
+  showRules.value = false;
+  clearDraw();
+});
+onUnload(() => { ++loadVersion; clearDraw(); });
+onPullDownRefresh(() => { if (!drawing.value) void load(); });
 </script>
 
 <style scoped>
@@ -144,10 +244,12 @@ onPullDownRefresh(load);
 .prize-image { width: 92rpx; height: 92rpx; border-radius: 14rpx; } .prize-name { max-width: 150rpx; margin-top: 10rpx; font-size: 22rpx; color: #5a4239; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .action-row { display: flex; gap: 18rpx; margin-top: 24rpx; } .secondary-btn { flex: 1; padding: 22rpx; text-align: center; color: #d54a2d; background: #fff; border-radius: 18rpx; font-size: 26rpx; }
 .rules-card, .records-card { margin-top: 20rpx; padding: 28rpx; background: #fff; border-radius: 22rpx; } .section-title { display: block; font-size: 30rpx; font-weight: 700; color: #2f3440; margin-bottom: 18rpx; } .rules-text { white-space: pre-wrap; color: #737987; font-size: 25rpx; line-height: 1.8; }
+.record-time { display: block; margin-top: 4rpx; font-size: 22rpx; color: #737987; }
 .record-line { display: flex; justify-content: space-between; padding: 16rpx 0; border-top: 1rpx solid #f1f2f5; color: #6f7582; font-size: 24rpx; }
 .result-mask { position: fixed; z-index: 20; inset: 0; display: flex; align-items: center; justify-content: center; padding: 40rpx; background: rgba(25,16,13,.68); }
 .result-card { width: 100%; max-width: 600rpx; padding: 44rpx 34rpx 34rpx; border-radius: 30rpx; text-align: center; background: linear-gradient(180deg, #fff8ef, #fff); box-sizing: border-box; }
 .result-icon, .result-title, .result-name, .result-prompt { display: block; } .result-icon { font-size: 70rpx; } .result-title { font-size: 38rpx; font-weight: 800; color: #dc4d2e; margin-top: 8rpx; }
+.follow-image { width: 400rpx; height: 400rpx; margin-top: 24rpx; }
 .result-image { width: 160rpx; height: 160rpx; margin-top: 24rpx; border-radius: 24rpx; } .result-name { margin-top: 18rpx; font-size: 30rpx; font-weight: 700; } .result-prompt { margin: 10rpx 0 26rpx; color: #8a8f9c; font-size: 24rpx; }
 .primary-btn { padding: 22rpx; color: #fff; background: linear-gradient(135deg, var(--view-theme, #e93323), var(--view-theme, #e93323)); border-radius: 999rpx; font-size: 28rpx; }
 .claim-form { display: grid; gap: 14rpx; margin-top: 20rpx; text-align: left; } .claim-input, .claim-textarea { width: 100%; padding: 18rpx; border-radius: 14rpx; background: #f6f7f9; box-sizing: border-box; font-size: 26rpx; } .claim-textarea { height: 120rpx; }

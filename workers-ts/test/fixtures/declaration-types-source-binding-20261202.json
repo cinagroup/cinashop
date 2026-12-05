@@ -1,0 +1,166 @@
+{
+  "schema": "declaration-types-source-binding/v1",
+  "predecessorCommit": "b962477763264e9517737c15f4320170091cbd51",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/activity/CouponScopeDescriptionService.ts",
+      "current": {
+        "bytes": 3983,
+        "sha256": "76a0347b1c709cd9b854b0ddc81586c8da9c837a75ecf0038643b0e5ff24cd4c",
+        "gitBlobSha1": "cb86bd9bddcfe1ff5365d606ba9839aa424924d2"
+      },
+      "predecessor": {
+        "bytes": 3943,
+        "sha256": "574a5802fe02c2801e7621f77055a05a6067e38bd1abff788807f47654e5f9d3",
+        "gitBlobSha1": "3d2edada9a089e640da6ffc49f44ea7a0d7e17af"
+      },
+      "inverseEdits": [
+        {
+          "start": 236,
+          "removeBytes": 69,
+          "restoreUtf8": "interface Name { id: number; name: string | null }\n"
+        },
+        {
+          "start": 2821,
+          "removeBytes": 104,
+          "restoreUtf8": "  const nodeName = (id: number): Name => ({ id, name: nodes.get(id)?.name.trim() || null });\n"
+        },
+        {
+          "start": 2959,
+          "removeBytes": 89,
+          "restoreUtf8": "    const root = nodes.get(id), ancestors: Name[] = [], seen = new Set([id]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminConfigClassService.ts",
+      "current": {
+        "bytes": 18772,
+        "sha256": "2fb085f342518d99e1be81e324a97c42102931c00c38143021008e6aacd62df8",
+        "gitBlobSha1": "b123b7112819dbc033a375b08351a6cd970d6dc4"
+      },
+      "predecessor": {
+        "bytes": 18726,
+        "sha256": "255c510b9ac62b8dd6f223fdaa95c5c8cb4623c87166e28a8646ea0a6a44995a",
+        "gitBlobSha1": "29bcbbb10885eb2671085cd9c691eca8bcbeac74"
+      },
+      "inverseEdits": [
+        {
+          "start": 1245,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7939,
+          "removeBytes": 202,
+          "restoreUtf8": "      type ParentOption = { value: number; label: string; children: ParentOption[] };\n      const nodes = new Map<number, ParentOption>(valid.map(item => [item.value, { value: item.value, label: item.label, children: [] }]));\n      const roots: ParentOption[] = [];\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/out/OutProductDetailProjection.ts",
+      "current": {
+        "bytes": 9686,
+        "sha256": "41d483b5593e4734af45e51765a54c891dd41662737c872eba2367a3570d452b",
+        "gitBlobSha1": "714b1521f9c2ae509b24d1bdf6517f7c2735fe53"
+      },
+      "predecessor": {
+        "bytes": 9613,
+        "sha256": "5dda8db83f422ccaa35f8c943d9086e17670328dc034385297daeabfa924138f",
+        "gitBlobSha1": "6265eb42a18dddbd0ec3517f4e3d9e8dd9467560"
+      },
+      "inverseEdits": [
+        {
+          "start": 403,
+          "removeBytes": 119,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2424,
+          "removeBytes": 0,
+          "restoreUtf8": "  type Node = { value: number; label: string; pid: number; children?: Node[] };\n"
+        },
+        {
+          "start": 2580,
+          "removeBytes": 63,
+          "restoreUtf8": "  const children = new Map<number, Node[]>();\n"
+        },
+        {
+          "start": 3112,
+          "removeBytes": 97,
+          "restoreUtf8": "  const walk = (pid: number): Node[] => (children.get(pid) ?? []).map(node => {\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/product/ProductMetadataService.ts",
+      "current": {
+        "bytes": 41682,
+        "sha256": "4724c995fe0b233c6c9d2f4bee4b6f1305f0d708ac58dfce66c02b32c52acf3c",
+        "gitBlobSha1": "3954185ced3d06cf07e3aece931b4678549e846b"
+      },
+      "predecessor": {
+        "bytes": 41675,
+        "sha256": "eb576e0baa1d5d14a517ed86963fd900b624e613007a1978e5deefb0b5dab413",
+        "gitBlobSha1": "91a0d4c7cecb4f8ff6d66c041826f5528807e38a"
+      },
+      "inverseEdits": [
+        {
+          "start": 6284,
+          "removeBytes": 33,
+          "restoreUtf8": "interface RuleDimension {\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/product/VirtualProductInventoryService.ts",
+      "current": {
+        "bytes": 34419,
+        "sha256": "d27b76a83aff5755fb6f10b291adf9bb9a94da15054f457cc5dd58e0ac8f792f",
+        "gitBlobSha1": "1213077883a24f487b4b59347b1b0ea5dbe8057d"
+      },
+      "predecessor": {
+        "bytes": 34439,
+        "sha256": "83c32c3982e5525623864fbc7445fa369476db54020aee591b31801db8cc89e2",
+        "gitBlobSha1": "63a716bdd356fb144fbba7c3128e02a5084047b1"
+      },
+      "inverseEdits": [
+        {
+          "start": 1469,
+          "removeBytes": 350,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11174,
+          "removeBytes": 0,
+          "restoreUtf8": "    interface AlertRow {\n      sku_id: number;\n      product_id: number;\n      store_name: string;\n      owner_type: number;\n      owner_id: number;\n      attr_unique: string;\n      suk: string;\n      sellable_stock: number;\n      total_cards: number;\n      available_cards: number;\n      assigned_cards: number;\n      buffer: number;\n      risk_level: VirtualInventoryRiskLevel;\n    }\n"
+        },
+        {
+          "start": 11383,
+          "removeBytes": 45,
+          "restoreUtf8": "      page_rows: AlertRow[];\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/system/SystemMetadataService.ts",
+      "current": {
+        "bytes": 29807,
+        "sha256": "5d5d269d98e33098a03259d0d6eeaaade618da322873ae6d1d12821edf834278",
+        "gitBlobSha1": "8b122298cea22ecd46de7e0f138cbc2091a86bff"
+      },
+      "predecessor": {
+        "bytes": 29800,
+        "sha256": "70890e8b6a4710ea5ca487ac2974f5618666036ccb6627ba2acc534bddfdae81",
+        "gitBlobSha1": "308d011e62e6689b2b9fe59ca4e87577466f7158"
+      },
+      "inverseEdits": [
+        {
+          "start": 9183,
+          "removeBytes": 34,
+          "restoreUtf8": "type ConfigTabTreeNode = {\n"
+        }
+      ]
+    }
+  ]
+}

@@ -2,21 +2,25 @@ import { legacyProductList } from './ProductCouponDirectoryController';
 /**
  * 用户中心 + 营销活动控制器 (M5)
  */
-import type { Context } from "hono";
+import type { Context, Next } from "hono";
 import { jsonOk, jsonFail } from "@/utils/json";
-import { ValidateException } from "@/utils/errors";
+import { AuthException, ValidateException } from "@/utils/errors";
 import { UserCenterService } from "@/services/user/UserCenterService";
 import { UserSignCompatibilityService } from "@/services/user/UserSignCompatibilityService";
 import { UserCollectCompatibilityService } from "@/services/user/UserCollectCompatibilityService";
+import { observedDefaultSeckillTimeId } from "@/services/activity/SeckillDefaultRequestContext";
 import { ActivityService } from "@/services/activity/ActivityService";
 import {MembershipCouponService} from '@/services/activity/MembershipCouponService';
 import {readMembershipCouponBody} from '@/services/activity/MembershipCouponInput';
 import { integralDetailId } from '@/services/activity/IntegralProductDetailData';
 import { SeckillSkuCatalogService } from "@/services/activity/SeckillSkuCatalogService";
+import { jsonSeckillCurrentDetailSuccess } from '@/services/activity/SeckillDefaultDetailWire';
 import { CombinationSkuCatalogService } from "@/services/activity/CombinationSkuCatalogService";
 import { BargainSkuCatalogService } from "@/services/activity/BargainSkuCatalogService";
 import { BargainHelpViewService } from "@/services/activity/BargainHelpViewService";
 import { V2CouponCompatibilityService } from "@/services/activity/V2CouponCompatibilityService";
+import { CouponDiscoveryReadService } from "@/services/activity/CouponDiscoveryReadService";
+import { authMiddleware, extractToken } from "@/middleware/auth";
 import { UserCouponWalletService, couponWalletQuery, couponWalletFilter } from "@/services/activity/UserCouponWalletService";
 import { StoreDiscountService } from "@/services/activity/StoreDiscountService";
 import type { AppVariables, Env } from "@/env";
@@ -391,28 +395,61 @@ export async function couponListV2(c: C) {
   }
 }
 
-/** GET /api/v2/new_coupon — read-only newcomer coupon popup contract. */
-export async function couponNewV2(c: C) {
-  const uid = c.get("uid");
-  if (!uid) return jsonFail(c, "请先登录");
-  const service = new V2CouponCompatibilityService(c.get("container"));
+function couponDiscoveryHeaders(c: C) {
+  privateNoStore(c);
+  c.header("Pragma", "no-cache");
+  c.header("Referrer-Policy", "no-referrer");
+}
+
+/** A truly tokenless daily read may browse the public catalogue. A supplied
+ * credential must authenticate, never silently widen to the guest catalogue.
+ * Keep legacy raw compact JWT and both header spellings, but reject ambiguous
+ * or empty credentials before auth. Error responses are private too. */
+export function couponDiscoveryAuthentication(force: boolean) {
+  return async (c: C, next: Next) => {
+    couponDiscoveryHeaders(c);
+    const supplied = [c.req.header("Authori-zation"), c.req.header("Authorization")]
+      .filter((value): value is string => value !== undefined);
+    const tokens = supplied.map(value => value.replace(/^Bearer\s+/, "").trim());
+    if (tokens.some(value => !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value))
+      || new Set(tokens).size > 1) throw new AuthException("登录凭证无效");
+    const suppliedToken = supplied.length > 0 || extractToken(c) !== null;
+    await authMiddleware({ force: force || suppliedToken, readOnly: true })(c, next);
+  };
+}
+
+function couponDiscovery(c: C) {
+  // Only the authenticated request context selects the actor. Legacy popup
+  // URLs accepted no actor parameters; query values never override it.
+  const uid = c.get("uid") ?? 0;
+  const actor = uid ? { uid, authVersion: c.get("socketAuthVersion") ?? "", expiresAt: c.get("socketTokenExp") ?? 0 } : undefined;
+  return new CouponDiscoveryReadService(c.get("container"), actor, async () => {
+    if (!actor) return;
+    await authMiddleware({ force: true, readOnly: true })(c, async () => {});
+    if (c.get("uid") !== actor.uid || c.get("socketAuthVersion") !== actor.authVersion || c.get("socketTokenExp") !== actor.expiresAt) {
+      throw new ValidateException("登录状态已变化，请重新读取");
+    }
+  });
+}
+
+async function couponDiscoveryResponse(c: C, work: () => Promise<unknown>) {
+  couponDiscoveryHeaders(c);
   try {
-    return jsonOk(c, await service.newCoupons(uid));
+    return jsonOk(c, await work());
   } catch (error) {
     if (error instanceof ValidateException) return jsonFail(c, error.message);
     throw error;
   }
 }
 
+/** GET /api/v2/new_coupon — read-only newcomer coupon popup contract. */
+export async function couponNewV2(c: C) {
+  return couponDiscoveryResponse(c, () => couponDiscovery(c).newcomer());
+}
+
 /** GET /api/v2/get_today_coupon — optional-user daily coupon popup contract. */
 export async function couponTodayV2(c: C) {
-  const service = new V2CouponCompatibilityService(c.get("container"));
-  try {
-    return jsonOk(c, await service.today(c.get("uid") ?? 0));
-  } catch (error) {
-    if (error instanceof ValidateException) return jsonFail(c, error.message);
-    throw error;
-  }
+  return couponDiscoveryResponse(c, () => couponDiscovery(c).daily());
 }
 
 export async function couponReceive(c: C) {
@@ -489,14 +526,15 @@ export async function seckillList(c: C) {
 }
 
 export async function seckillDetail(c: C) {
+  privateNoStore(c);
   const view = c.req.query("view");
   if (view !== undefined) {
-    privateNoStore(c);
     if (view !== "skus") throw new ValidateException("秒杀详情视图无效");
     return jsonOk(c, await new SeckillSkuCatalogService(c.get("container"),c.env).read(c.get("uid") ?? 0, c.req.param("id")));
   }
-  const svc = new ActivityService(c.get("container"));
-  return jsonOk(c, await svc.seckillDetail(Number(c.req.param("id"))));
+  const svc = new ActivityService(c.get("container"), c.env);
+  return jsonSeckillCurrentDetailSuccess(c, await svc.seckillDetail(Number(c.req.param("id")), new Date(), c.get("uid") ?? 0,
+    observedDefaultSeckillTimeId(c.req.url)));
 }
 
 export async function combinationList(c: C) {
@@ -525,9 +563,9 @@ export async function bargainList(c: C) {
 }
 
 export async function bargainDetail(c: C) {
+  privateNoStore(c);
   const view = c.req.query("view"), participationId = c.req.query("bargain_user_id");
   if (view === "help") {
-    privateNoStore(c);
     const query = new URL(c.req.url).searchParams;
     for (const key of query.keys()) {
       if (!["view", "bargain_user_id", "bargain_user_uid"].includes(key) || query.getAll(key).length !== 1)
@@ -538,7 +576,6 @@ export async function bargainDetail(c: C) {
     ));
   }
   if (view !== undefined || participationId !== undefined) {
-    privateNoStore(c);
     if (view !== "skus" || c.req.queries("view")?.length !== 1) throw new ValidateException("砍价详情视图无效");
     if (participationId !== undefined && c.req.queries("bargain_user_id")?.length !== 1) throw new ValidateException("砍价记录ID无效");
     return jsonOk(c, await new BargainSkuCatalogService(c.get("container"),c.env.APP_KEY).read(

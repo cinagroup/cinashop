@@ -10,7 +10,7 @@ import { ensureAutomaticOrderRefund, finalizeStoreOrderRefund } from "../src/ser
 import { PinkTimeoutService } from "../src/services/activity/PinkTimeoutService";
 import { storeCombination, storePink, storeCart, storeOrder, storeOrderCartInfo, storeOrderRefund,
   storeOrderRefundPayment, storeOrderInvoice, storeOrderOutbox, storeOrderStatus, storeProductAttrValue,
-  userBrokerage, printDocument, systemStore, user } from "../src/models/schema";
+  userMoney, userBrokerage, printDocument, systemStore, user } from "../src/models/schema";
 
 // The fixture really creates/reserves and balance-pays orders. No provider,
 // mocked transaction, host credentials or production data enters these tests.
@@ -29,7 +29,7 @@ describe("pink inventory, order and member lock ordering", () => {
     return (await container.db.select().from(storeOrder).where(eq(storeOrder.orderId, `isolated-pink-${cartId}`)))[0];
   };
   beforeEach(async () => {
-    f = await createPcCheckoutQuoteFixture([storeCombination, storePink, storeOrderCartInfo, storeOrderRefund,
+    f = await createPcCheckoutQuoteFixture([userMoney, storeCombination, storePink, storeOrderCartInfo, storeOrderRefund,
       storeOrderRefundPayment, storeOrderInvoice, storeOrderOutbox, storeOrderStatus, userBrokerage, printDocument]);
     const dialect = new PgDialect();
     for (const check of getTableConfig(storeOrderOutbox).checks) {

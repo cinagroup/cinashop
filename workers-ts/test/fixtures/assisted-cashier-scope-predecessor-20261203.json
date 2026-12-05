@@ -1,0 +1,83 @@
+{
+  "predecessorCommit": "3018e249cc06bcd875919a0146b4481a18da17c6",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/admin/AdminAssistedOrderService.ts",
+      "current": {
+        "bytes": 59207,
+        "sha256": "1964fa3dfaec83f67610a57cf05615fa3cfe4a410e45ed80160183fd947a7b0d",
+        "gitBlobSha1": "855470fc546fb3a83259a0093ce7286a7af1f84f"
+      },
+      "predecessor": {
+        "bytes": 58308,
+        "sha256": "de68a9b449e23e94ba910dbd342e4fe0a9f5a9fbe376ae563e254d5413ad5c96",
+        "gitBlobSha1": "580354faec8994164eaadc5d37c28bedb6e671c7"
+      },
+      "inverseEdits": [
+        {
+          "start": 11,
+          "after": [
+            "  storeOrderStatus,\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 43,
+          "after": [
+            "\n",
+            "// Both customer cashier flows commit this root-order audit alongside order creation.\n",
+            "// Historical Admin orders can predate the admin_assisted_create audit.\n",
+            "function customerCashierCreation(rootId: number | SQL = sql`CASE WHEN store_order.pid > 0 THEN store_order.pid ELSE store_order.id END`) {\n",
+            "  return sql<boolean>`EXISTS (SELECT 1 FROM ${storeOrderStatus} AS cashier_creation\n",
+            "    WHERE cashier_creation.oid = ${rootId}\n",
+            "      AND cashier_creation.change_type IN ('customer_cashier_create', 'customer_ordinary_cashier_create'))`;\n",
+            "}\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1008,
+          "after": [
+            "    const [catalog]=await db.execute<{present:boolean; customer_created:boolean}>(sql`SELECT\n",
+            "      to_regclass('public.cashier_second_card_origin_v1') IS NOT NULL AS present,\n",
+            "      ${customerCashierCreation(rootId)} AS customer_created`);\n",
+            "    if (catalog.customer_created) throw new NotFoundException('订单不存在');\n"
+          ],
+          "before": [
+            "    const [catalog]=await db.execute<{present:boolean}>(sql`SELECT to_regclass('public.cashier_second_card_origin_v1') IS NOT NULL AS present`);\n"
+          ]
+        },
+        {
+          "start": 1100,
+          "after": [
+            "      customerCreated: customerCashierCreation(),\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1112,
+          "after": [
+            "    if (!order || order.customerCreated || order.staffId !== adminId || order.isChannel !== 2 || order.isDel !== 0 || order.isSystemDel !== 0) {\n"
+          ],
+          "before": [
+            "    if (!order || order.staffId !== adminId || order.isChannel !== 2 || order.isDel !== 0 || order.isSystemDel !== 0) {\n"
+          ]
+        },
+        {
+          "start": 1144,
+          "after": [
+            "      sql`NOT ${customerCashierCreation()}`,\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 1241,
+          "after": [
+            "        sql`NOT ${customerCashierCreation()}`,\n"
+          ],
+          "before": []
+        }
+      ]
+    }
+  ]
+}

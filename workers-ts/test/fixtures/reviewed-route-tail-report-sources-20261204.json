@@ -1,0 +1,364 @@
+{
+  "schema": "reviewed-route-tail-report-sources/v1",
+  "currentCommit": "7c4f5eca2a371f8f0d2ef2b8e7123d9ab08facee",
+  "predecessorCommit": "8cdf74a8f14ed95dd35deb804c5a25613ff58046",
+  "sources": [
+    {
+      "file": "workers-ts/src/app.ts",
+      "current": {
+        "bytes": 3875,
+        "sha256": "8cb264234bd505999a9dac1ab2b3631516b5bd307de46c0199edfa85f5a82f4f",
+        "gitBlobSha1": "880058c67c037b029a9b0b75312b471c1b1f4509"
+      },
+      "predecessor": {
+        "bytes": 3197,
+        "sha256": "e5faff274739c9c4e2b34918229dffd7e8a6928e9e8544b9c6f8d412b4f57590",
+        "gitBlobSha1": "4ca4cff5108aab6b0d34874e3650249fedf7e2d5"
+      },
+      "inverseEdits": [
+        {
+          "start": 21,
+          "after": [
+            "import { adminFulfillmentAssignmentRoutes } from '@/routes/admin-fulfillment-assignments';\n",
+            "import { managerAssignedFulfillmentRoutes } from '@/routes/manager-assigned-fulfillment';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 24,
+          "after": [
+            "import { adminRechargeRefundRoutes } from '@/routes/admin-recharge-refunds';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 62,
+          "after": [
+            "  app.route('/api/admin/finance/recharge-refunds', adminRechargeRefundRoutes);\n",
+            "  app.route('/adminapi/finance/recharge-refunds', adminRechargeRefundRoutes);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 66,
+          "after": [
+            "  app.route('/api/admin/order/fulfillment_assignment', adminFulfillmentAssignmentRoutes);\n",
+            "  app.route('/adminapi/order/fulfillment_assignment', adminFulfillmentAssignmentRoutes);\n",
+            "  app.route('/api/store/manager/assigned-order', managerAssignedFulfillmentRoutes);\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/api/enterpriseWechat.ts",
+      "current": {
+        "bytes": 11347,
+        "sha256": "cab9ffbe5d8cf5373387e7a82f693fff3c0bdbbea8b223caf01404c73dbf5ade",
+        "gitBlobSha1": "5132ea68d55095d6aab44d949d3d9379df30f50b"
+      },
+      "predecessor": {
+        "bytes": 8820,
+        "sha256": "ee119ce389102f89f0d5ccdb6339eeff910e892c3774c18441abda2d02378339",
+        "gitBlobSha1": "5ef6bc969330c524a9b338c5ca4aceb57999ddbf"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "after": [
+            "import { noteEnterpriseWechatPreviewCache } from \"./welcomeRouterBridge\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 2,
+          "after": [
+            "import { parseWorkGroupTemplateTarget, parseWorkGroupTemplateTime } from \"../../../common/workGroupTemplateHistoryTime\";\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 27,
+          "after": [
+            "\n",
+            "export interface EnterpriseWechatMomentDetail {\n",
+            "  id: number;\n",
+            "  name: string;\n",
+            "  create_time: number;\n",
+            "  update_time: number;\n",
+            "  info: {\n",
+            "    userCount: number;\n",
+            "    sendUserCount: number;\n",
+            "    unSendUserCount: number;\n",
+            "    externalUserCount: number;\n",
+            "  };\n",
+            "  catalog_authority: \"postgresql_imported_history\";\n",
+            "  remote_write_authority: \"not_migrated_requires_idempotent_outbox\";\n",
+            "  pii_display: \"masked\";\n",
+            "}\n",
+            "\n",
+            "export interface EnterpriseWechatChannelCategory {\n",
+            "  id: number;\n",
+            "  name: string;\n",
+            "  sort: number;\n",
+            "}\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 88,
+          "after": [
+            "// Bind the real module cache observation; a caller's live-mode flag is not\n",
+            "// evidence that this module was loaded outside synthetic preview mode.\n",
+            "noteEnterpriseWechatPreviewCache(previewMode, window);\n",
+            "export function isEnterpriseWechatPreview(): boolean {\n",
+            "  return previewMode || (import.meta.env.DEV && new URLSearchParams(window.location.search).get(\"preview\") === \"1\");\n",
+            "}\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 116,
+          "after": [
+            "    { id: 61, name: \"官网售前咨询\", type: 0, cate_id: 1, assigned_member_count: 4, client_num: 1238, status: 1, skip_verify: 1, welcome_type: 0, create_time: 1785800000 },\n",
+            "    { id: 64, name: \"线下展会 A 区\", type: 1, cate_id: 2, assigned_member_count: 6, client_num: 327, status: 1, skip_verify: 0, welcome_type: 1, create_time: 1786010000 },\n"
+          ],
+          "before": [
+            "    { id: 61, name: \"官网售前咨询\", type: 0, assigned_member_count: 4, client_num: 1238, status: 1, skip_verify: 1, welcome_type: 0, create_time: 1785800000 },\n",
+            "    { id: 64, name: \"线下展会 A 区\", type: 1, assigned_member_count: 6, client_num: 327, status: 1, skip_verify: 0, welcome_type: 1, create_time: 1786010000 },\n"
+          ]
+        },
+        {
+          "start": 120,
+          "after": [
+            "    { id: 77, name: \"新品预售提醒\", type: 0, assigned_member_count: 12, client_type: 1, template_type: 1, send_time: 1786302000, send_type: 0, content_preview: \"新品预售将在今晚 20:00 开启…\", has_failure_detail: false, create_time: 1786200000, update_time: 1786302000 },\n",
+            "    { id: 75, name: \"会员积分月报\", type: 1, assigned_member_count: 8, client_type: 0, template_type: 0, send_time: 1786160000, send_type: 1, content_preview: \"本月积分与专属权益已更新。\", has_failure_detail: true, create_time: 1786159000, update_time: 1786160000 },\n"
+          ],
+          "before": [
+            "    { id: 77, name: \"新品预售提醒\", type: 0, assigned_member_count: 12, client_type: 1, template_type: 1, send_time: 1786302000, send_type: 0, content_preview: \"新品预售将在今晚 20:00 开启…\", has_failure_detail: false, create_time: 1786200000 },\n",
+            "    { id: 75, name: \"会员积分月报\", type: 1, assigned_member_count: 8, client_type: 0, template_type: 0, send_time: 1786160000, send_type: 1, content_preview: \"本月积分与专属权益已更新。\", has_failure_detail: true, create_time: 1786159000 },\n"
+          ]
+        },
+        {
+          "start": 124,
+          "after": [
+            "    { id: 42, name: \"秋季新品朋友圈\", type: 1, assigned_member_count: 9, user_count: 0, unuser_count: 0, client_type: 1, send_type: 1, send_time: 1786312800, remote_job_state: \"recorded\", remote_moment_state: \"not_recorded\", has_invalid_recipients: false, create_time: 1786210000 },\n",
+            "    { id: 39, name: \"七夕会员礼遇\", type: 0, assigned_member_count: 0, user_count: 7, unuser_count: 2, client_type: 0, send_type: 1, send_time: 1786068000, remote_job_state: \"recorded\", remote_moment_state: \"recorded\", has_invalid_recipients: true, create_time: 1786000000 },\n"
+          ],
+          "before": [
+            "    { id: 42, name: \"秋季新品朋友圈\", type: 1, assigned_member_count: 9, client_type: 1, send_type: 1, send_time: 1786312800, remote_job_state: \"recorded\", remote_moment_state: \"not_recorded\", has_invalid_recipients: false, create_time: 1786210000 },\n",
+            "    { id: 39, name: \"七夕会员礼遇\", type: 0, assigned_member_count: 0, client_type: 0, send_type: 1, send_time: 1786068000, remote_job_state: \"recorded\", remote_moment_state: \"recorded\", has_invalid_recipients: true, create_time: 1786000000 },\n"
+          ]
+        },
+        {
+          "start": 140,
+          "after": [
+            "  const templateTarget = section === \"template\" ? parseWorkGroupTemplateTarget(params.type) : undefined;\n",
+            "  const templateTime = parseWorkGroupTemplateTime(section === \"template\" ? params.time : undefined);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 145,
+          "after": [
+            "    const category = params.cate_id;\n",
+            "    const matchesCategory = section !== \"channel\" || Boolean(search) || category === undefined\n",
+            "      || category === \"\" || Number(row.cate_id) === Number(category);\n",
+            "    const updateTime = Number(row.update_time);\n",
+            "    const matchesTemplateFilters = section !== \"template\"\n",
+            "      || ((templateTarget === undefined || Number(row.type) === templateTarget)\n",
+            "        && (params.client_type === undefined || params.client_type === \"\" || Number(row.client_type) === Number(params.client_type))\n",
+            "        && (templateTime.start === undefined || updateTime >= templateTime.start)\n",
+            "        && (templateTime.end === undefined || (templateTime.endExclusive\n",
+            "          ? updateTime < templateTime.end : updateTime <= templateTime.end)));\n",
+            "    return (!search || searchable.includes(search)) && matchesStatus && matchesCategory && matchesTemplateFilters;\n"
+          ],
+          "before": [
+            "    return (!search || searchable.includes(search)) && matchesStatus;\n"
+          ]
+        },
+        {
+          "start": 161,
+          "after": [
+            "  if (isEnterpriseWechatPreview()) {\n"
+          ],
+          "before": [
+            "  if (previewMode) {\n"
+          ]
+        },
+        {
+          "start": 170,
+          "after": [
+            "export function apiEnterpriseWechatChannelCategories(): Promise<EnterpriseWechatChannelCategory[]> {\n",
+            "  if (isEnterpriseWechatPreview()) return Promise.resolve([\n",
+            "    { id: 1, name: \"官网\", sort: 2 }, { id: 2, name: \"线下\", sort: 1 },\n",
+            "  ]);\n",
+            "  return getData(request.get(\"/work/channel/cate\"));\n",
+            "}\n",
+            "\n",
+            "export async function apiEnterpriseWechatMomentDetail(id: number): Promise<EnterpriseWechatMomentDetail> {\n",
+            "  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) throw Error(\"朋友圈标识格式错误\");\n",
+            "  if (isEnterpriseWechatPreview()) {\n",
+            "    const row = preview.moment.find(item => item.id === id);\n",
+            "    if (!row) throw Error(\"预览记录不存在\");\n",
+            "    return { id, name: String(row.name), create_time: Number(row.create_time),\n",
+            "      update_time: Number(row.create_time),\n",
+            "      info: id === 39 ? { userCount: 9, sendUserCount: 6, unSendUserCount: 2, externalUserCount: 14 }\n",
+            "        : { userCount: 0, sendUserCount: 0, unSendUserCount: 0, externalUserCount: 0 }, ...meta };\n",
+            "  }\n",
+            "  return getData(request.get(`/work/moment/${id}`));\n",
+            "}\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 194,
+          "after": [
+            "  // The inherited welcome list is global; neither a preview nor a row ID is\n",
+            "  // trusted enterprise ownership. Use the scoped full-detail protocol only.\n",
+            "  if (section === \"welcome\") return Promise.reject(new Error(\"欢迎语列表的企业归属与筛选迁移尚未完成\"));\n",
+            "  if (isEnterpriseWechatPreview()) {\n",
+            "    try { return Promise.resolve(previewPage(section, params)); }\n",
+            "    catch (error) { return Promise.reject(error); }\n",
+            "  }\n"
+          ],
+          "before": [
+            "  if (previewMode) return Promise.resolve(previewPage(section, params));\n"
+          ]
+        },
+        {
+          "start": 213,
+          "after": [
+            "/** The inherited global action list has no corp ownership filter. */\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 215,
+          "after": [
+            "  _params: Record<string, unknown> = {},\n"
+          ],
+          "before": [
+            "  params: Record<string, unknown> = {},\n"
+          ]
+        },
+        {
+          "start": 217,
+          "after": [
+            "  return Promise.reject(new Error(\"动作台账必须使用当前管理范围的只读接口\"));\n"
+          ],
+          "before": [
+            "  if (previewMode) {\n",
+            "    const all: ContactActionRow[] = [\n",
+            "      { id: 301, action_type: \"WELCOME_SEND\", status: \"UNKNOWN\", attempt_count: 1, dispatch_count: 1, deadline_time: 1786254220, last_error_code: \"external_contact_send_welcome_unknown\", provider_code: 41051, processed_time: 1786254211, update_time: 1786254211 },\n",
+            "      { id: 298, action_type: \"AUTO_TAG\", status: \"DEAD\", attempt_count: 5, dispatch_count: 5, deadline_time: 0, last_error_code: \"external_contact_mark_tag_terminal\", provider_code: 40068, processed_time: 1786253100, update_time: 1786253100 },\n",
+            "      { id: 292, action_type: \"CLIENT_UID_LINK\", status: \"SUCCEEDED\", attempt_count: 2, dispatch_count: 2, deadline_time: 1786850000, last_error_code: \"\", provider_code: null, processed_time: 1786249300, update_time: 1786249300 },\n",
+            "    ];\n",
+            "    const status = String(params.status ?? \"\").toUpperCase();\n",
+            "    const actionType = String(params.action_type ?? \"\").toUpperCase();\n",
+            "    const list = all.filter((row) => (!status || row.status === status)\n",
+            "      && (!actionType || row.action_type === actionType));\n",
+            "    return Promise.resolve({\n",
+            "      list,\n",
+            "      count: list.length,\n",
+            "      pii_display: \"none\",\n",
+            "      queue_payload: \"references_only\",\n",
+            "      remote_write_authority: \"disabled\",\n",
+            "    });\n",
+            "  }\n",
+            "  return getData(request.get(\"/work/contact_action\", { params }));\n"
+          ]
+        },
+        {
+          "start": 220,
+          "after": [
+            "/** The inherited shared-token decision writer lacks an immutable session-bound\n",
+            " * unknown-outcome owner. Keep this uninstalled page candidate closed until\n",
+            " * that full contract is implemented; the actual W API is unchanged. */\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 224,
+          "after": [
+            "  _id: number,\n",
+            "  _decision: ContactActionDecision,\n"
+          ],
+          "before": [
+            "  id: number,\n",
+            "  decision: ContactActionDecision,\n"
+          ]
+        },
+        {
+          "start": 227,
+          "after": [
+            "  return Promise.reject(new Error(\"动作处置的会话绑定与未决结果恢复尚未完成，当前关闭\"));\n"
+          ],
+          "before": [
+            "  if (previewMode) return Promise.resolve({\n",
+            "    status: decision.operation === \"CONFIRM_SUCCEEDED\"\n",
+            "      ? \"SUCCEEDED\"\n",
+            "      : decision.operation === \"RETRY_WITH_RISK\" ? \"RETRYABLE\" : \"CLOSED\",\n",
+            "    replayed: false,\n",
+            "  });\n",
+            "  return getData(request.post(`/work/contact_action/${id}/decision`, decision));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/api/order.ts",
+      "current": {
+        "bytes": 7383,
+        "sha256": "b8fae7954346c5e9123149edb9be1293511c6f5ba0f9062608fea60c72cc73ff",
+        "gitBlobSha1": "30fb743a564a1a7ee38b2a24550e1aec5db3c361"
+      },
+      "predecessor": {
+        "bytes": 6017,
+        "sha256": "1922b81c8d082feb45a4dd6a08c93219a2f14cbcbf48e21f22550ae4e10f888b",
+        "gitBlobSha1": "cac3ab220282fcfa0b2fafbfa1d265e93178b163"
+      },
+      "inverseEdits": [
+        {
+          "start": 8,
+          "after": [
+            "import { parseAdminOrderEditForm, type AdminOrderEditForm } from '@/utils/orderEdit';\n",
+            "import { parseAdminOrderHistory, type AdminOrderHistoryQuery } from '@/utils/orderHistory';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 27,
+          "after": [
+            "export async function apiAdminOrderHistory(id: number, orderNo: string, query: AdminOrderHistoryQuery, signal?: AbortSignal) {\n",
+            "  if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) throw Error('订单主键无效');\n",
+            "  orderNumber(orderNo);\n",
+            "  return parseAdminOrderHistory(await sendOrderRequest(`/order/history/${id}`, 'get', undefined,\n",
+            "    { order_id: orderNo, ...query }, signal), id, orderNo, query);\n",
+            "}\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 36,
+          "after": [
+            "}\n",
+            "\n",
+            "export async function apiAdminOrderEdit(id: number, orderNo: string, signal?: AbortSignal) {\n",
+            "  if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) throw Error('订单主键无效');\n",
+            "  return parseAdminOrderEditForm(await sendOrderRequest(`/order/edit/${id}`, 'get', undefined, undefined, signal), id, orderNumber(orderNo));\n",
+            "}\n",
+            "export async function apiAdminOrderUpdate(id: number, form: AdminOrderEditForm, signal?: AbortSignal) {\n",
+            "  if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) throw Error('订单主键无效');\n",
+            "  const result = await sendOrderRequest(`/order/update/${id}`, 'put', { ...form.values, revision: form.revision }, undefined, signal);\n",
+            "  if (result !== null) throw Error('订单修改回执无效，请重新载入核对');\n"
+          ],
+          "before": []
+        }
+      ]
+    }
+  ]
+}

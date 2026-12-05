@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "predecessorCommit": "d92b307ae648de7869777d991c2cb969807ef196",
+  "sources": [
+    {
+      "file": "workers-ts/test/helpers/pcCheckoutQuoteFixture.ts",
+      "current": {
+        "bytes": 8807,
+        "sha256": "156e7cf34c68f1e5e3a92c025e13e8f653d42acf984b68f448cc1ef6b1c704df",
+        "gitBlobSha1": "736aeb4990c5227f047a77528466db8d7535057c"
+      },
+      "predecessor": {
+        "bytes": 8785,
+        "sha256": "c2fc49e4faaaeb0b63f6c8da15b5422ab457243f09959d79347eeab41a0e9ccb",
+        "gitBlobSha1": "470ddb063538c4cdb73534afbe50536b8a08fe8f"
+      },
+      "inverseEdits": [
+        {
+          "start": 11,
+          "after": [
+            "  user, userAddress, userBill, userMoney, storeCart, storeOrder, storeProduct, storeProductAttrValue,\n"
+          ],
+          "before": [
+            "  user, userAddress, userBill, storeCart, storeOrder, storeProduct, storeProductAttrValue,\n"
+          ]
+        },
+        {
+          "start": 25,
+          "after": [
+            "  let fixture = await createDatabase([...new Set([user, userAddress, userBill, userMoney, storeCart, storeOrder, storeProduct, storeProductAttrValue,\n"
+          ],
+          "before": [
+            "  let fixture = await createDatabase([...new Set([user, userAddress, userBill, storeCart, storeOrder, storeProduct, storeProductAttrValue,\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

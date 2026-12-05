@@ -1,0 +1,48 @@
+{
+  "file": "workers-ts/src/services/activity/ActivityService.ts",
+  "predecessorCommit": "9a17ad6723b7c25a690592e90171094c7a8eee40",
+  "current": {
+    "bytes": 47660,
+    "sha256": "4eb5486ab76d5d0f69706c129283da96c4f7926487ff8aadf7739cea9bc67ebc",
+    "gitBlobSha1": "ba7f59d12901f8c8165e67684de6339eda82f855"
+  },
+  "predecessor": {
+    "bytes": 47481,
+    "sha256": "a808952b8595ca14d0c2821efe39109a0315a15c619a846a1e43b8ba9a7ce437",
+    "gitBlobSha1": "310e2ac816bc6cc9e1a9319eca2f9a31285ca155"
+  },
+  "inverseEdits": [
+    {
+      "start": 59,
+      "after": [
+        "import { readSeckillDefaultProductAttr } from './SeckillDefaultAttributes';\n"
+      ],
+      "before": []
+    },
+    {
+      "start": 375,
+      "after": [
+        "    const [buy_num, userCollect, rows, display, productAttr] = await Promise.all([\n"
+      ],
+      "before": [
+        "    const [buy_num, userCollect, rows, display] = await Promise.all([\n"
+      ]
+    },
+    {
+      "start": 380,
+      "after": [
+        "      readSeckillDefaultProductAttr(this.container.db, item.id, product.id),\n"
+      ],
+      "before": []
+    },
+    {
+      "start": 387,
+      "after": [
+        "      total: product.total, userLike: 0, uid, productAttr, store_label_id: labelIds.display,\n"
+      ],
+      "before": [
+        "      total: product.total, userLike: 0, uid, store_label_id: labelIds.display,\n"
+      ]
+    }
+  ]
+}

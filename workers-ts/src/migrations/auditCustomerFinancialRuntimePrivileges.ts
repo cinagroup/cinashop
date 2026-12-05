@@ -50,11 +50,11 @@ function reviewedPlan(manualRefund?: CustomerFinancialManualRefundAddon, origina
   if(rechargeRefund){captureRechargeRefundRuntimeAddon(rechargeRefund);applyRechargeRefundRuntimePlan(plan,'financial');}
   return plan;
 }
-const sourceTables = new Map(Object.values(models).filter(value => is(value, PgTable)).map(table => {
+const sourceTables = new Map(Object.values<unknown>(models).filter(value => is(value, PgTable)).map(table => {
   const config = getTableConfig(table);
   return [config.name, config.columns.map(column => column.name)] as const;
 }));
-const sourceSequences = new Map(Object.values(models).filter(value => is(value, PgTable)).flatMap(table => {
+const sourceSequences = new Map(Object.values<unknown>(models).filter(value => is(value, PgTable)).flatMap(table => {
   const config = getTableConfig(table);
   return config.columns.filter(column => column.generatedIdentity || ['serial', 'bigserial', 'smallserial'].includes(column.getSQLType()))
     .map(column => {

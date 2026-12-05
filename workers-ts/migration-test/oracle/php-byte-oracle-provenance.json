@@ -1,0 +1,157 @@
+{
+  "schema": "php-byte-oracle-provenance/v1",
+  "phpSource": {
+    "version": "8.3.36",
+    "archiveUrl": "https://www.php.net/distributions/php-8.3.36.tar.xz",
+    "archiveSha256": "dd54693aa334c5c4d72e9aee96b082c2473750a18a6c1d105789c93a3b1692fd",
+    "archiveBytes": 12669456,
+    "officialHistoryUrl": "https://www.php.net/releases/",
+    "selectedSources": [
+      {
+        "path": "configure",
+        "bytes": 2614504,
+        "sha256": "6310976175d45367f2ac10b4a0c37aa69aac61ef1e5eda16727ba124d5974c13"
+      },
+      {
+        "path": "Zend/zend_language_parser.c",
+        "bytes": 378953,
+        "sha256": "c6832921057f4889b24b3799b1928c54cc96d9a8c5cfae7c06edb97c2d7a61b0"
+      },
+      {
+        "path": "Zend/zend_language_parser.h",
+        "bytes": 10727,
+        "sha256": "6e84efaeceabe64d7d9d795fc98f9938acb553cb556eb9fad4fe65255deeccfe"
+      },
+      {
+        "path": "Zend/zend_language_scanner.c",
+        "bytes": 265577,
+        "sha256": "42b91f6df730a70d0cf89cb50804ad44070bca53fb57121e0a7e1c42eeaa3cd4"
+      },
+      {
+        "path": "ext/standard/base64.c",
+        "bytes": 42718,
+        "sha256": "cd3cf3badafe5a2bac25ed1b33d49a8eee93e43ab7f6663ac6166fcc02a01acc"
+      },
+      {
+        "path": "ext/filter/config.m4",
+        "bytes": 462,
+        "sha256": "86f4a0217182739ff1086c34307658e99bc0d57c0a46cc29d445c2f17a99baa5"
+      },
+      {
+        "path": "ext/pcre/config0.m4",
+        "bytes": 3933,
+        "sha256": "1407654165cb3b7f20953f76aa5993375d18f10b80a2def3170ed6b0f5d9c139"
+      },
+      {
+        "path": "main/php_version.h",
+        "bytes": 266,
+        "sha256": "d20d4901706fb0b7f553b62633a97550cb15abaf9f430aac5ae1dbaa08b66bb3"
+      },
+      {
+        "path": "LICENSE",
+        "bytes": 3204,
+        "sha256": "b42e4df5e50e6ecda1047d503d6d91d71032d09ed1027ba1ef29eed26f890c5a"
+      }
+    ],
+    "pregImplementation": {
+      "path": "ext/pcre/php_pcre.c",
+      "bytes": 88641,
+      "sha256": "e4330a6b27a561b4af1756088ad09284e67554e1dceec4b16bd451805e006133"
+    }
+  },
+  "build": {
+    "environment": {
+      "CFLAGS": "-O1 -g0"
+    },
+    "configure": [
+      "./configure",
+      "--disable-all",
+      "--enable-cli",
+      "--disable-cgi",
+      "--disable-phpdbg",
+      "--enable-filter",
+      "--without-pear",
+      "--without-libxml",
+      "--disable-opcache",
+      "--without-pcre-jit"
+    ],
+    "make": [
+      "make",
+      "-j1",
+      "sapi/cli/php"
+    ],
+    "nativeBinary": {
+      "bytes": 8952024,
+      "sha256": "c953e985e258724dbed66e419f0b8a88779fa129655b0ca6531f60e0045a87b9"
+    },
+    "binaryCheckedIn": false,
+    "byteReproducibleBinaryClaim": false
+  },
+  "execution": {
+    "startedAt": "2026-12-01T19:57:45.742833+00:00",
+    "finishedAt": "2026-12-01T19:57:45.750404+00:00",
+    "arguments": [
+      "-n",
+      "-d",
+      "pcre.jit=0",
+      "-d",
+      "pcre.backtrack_limit=100000",
+      "-d",
+      "pcre.recursion_limit=1000",
+      "-d",
+      "memory_limit=64M",
+      "-d",
+      "display_errors=0",
+      "-d",
+      "log_errors=0",
+      "php-byte-oracle.php"
+    ],
+    "exitCode": 0,
+    "stderrBytes": 0,
+    "protectedApplicationExecuted": false
+  },
+  "files": {
+    "harness": {
+      "path": "php-byte-oracle.php",
+      "bytes": 2309,
+      "sha256": "daa059105d4f40bf758b113b2af5fc0617a0718ce5337d3149b3bc3d99b889e1"
+    },
+    "input": {
+      "path": "php-byte-oracle-input.json",
+      "bytes": 38966,
+      "sha256": "15ff8b3e79a810a65b7aa2ccc2cd9a412ca921dffe33a031240cdab69a129da3"
+    },
+    "output": {
+      "path": "php-byte-oracle-output.json",
+      "bytes": 43023,
+      "sha256": "0c9d45db1c26416c507c4b6a04d998439ad1151d61d5f0e831ab2fd8617083d6"
+    }
+  },
+  "runtime": {
+    "phpVersion": "8.3.36",
+    "phpVersionId": 80336,
+    "phpIntSize": 8,
+    "pcreVersion": "10.42 2022-12-12",
+    "pcreJit": false,
+    "backtrackLimit": "100000",
+    "recursionLimit": "1000",
+    "locale": "C",
+    "filterExtension": true
+  },
+  "counts": {
+    "base64": 274,
+    "split": 264,
+    "total": 538
+  },
+  "scope": [
+    "Native base64_decode(bytes, false)",
+    "Native preg_split fixed /\\r\\n|\\r|\\n/ without flags, both direct and after native decoding"
+  ],
+  "limits": [
+    "A fixed isolated PHP 8.3.36 C-locale 64-bit CLI, not the observed target production runtime.",
+    "538 bounded short cases are not an exhaustive proof for arbitrary strings.",
+    "PCRE 10.42 is used only for fixed newline splitting; this capture does not compare the PCRE2 10.49 candidate pattern engine.",
+    "No application bootstrap, sys_config, PHP scalar conversion, URL handling, warnings/error adaptation, authentication, database or deployment acceptance.",
+    "CI replays captured native expectations using TypeScript; it does not build or run PHP."
+  ]
+}

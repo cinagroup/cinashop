@@ -35,15 +35,6 @@ async function rowsInTx(tx: DbClient, keys: readonly string[]) {
     }
     return rows;
 }
-async function rowsFor(container: Container, keys: readonly string[]) {
-  return withTx(container, async tx => {
-    await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
-    await tx.execute(sql`SET LOCAL statement_timeout='5s'`);
-    await tx.execute(sql`SET LOCAL lock_timeout='2s'`);
-    return rowsInTx(tx, keys);
-  });
-}
-
 /** Caller owns isolation, deadlines and any writer barrier. Never opens a
  * nested transaction, so a QR publication can compare this same full stamp. */
 export async function readOfficialAccountCredentialsInTx(tx: DbClient, env: Pick<RuntimeEnv, 'APP_KEY'>): Promise<OfficialAccountCredentials> {
@@ -73,12 +64,22 @@ export function officialCredentialCacheKey(credentials: OfficialAccountCredentia
 }
 
 export async function readOfficialAccountCallbackConfig(container: Container, env: RuntimeEnv): Promise<OfficialAccountCallbackConfig> {
+  return withTx(container, async tx => {
+    await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+    await tx.execute(sql`SET LOCAL statement_timeout='5s'`);
+    await tx.execute(sql`SET LOCAL lock_timeout='2s'`);
+    return readOfficialAccountCallbackConfigInTx(tx, env);
+  });
+}
+
+/** Read the callback verifier under the same snapshot as its account-bound ticket. */
+export async function readOfficialAccountCallbackConfigInTx(tx: DbClient, env: RuntimeEnv): Promise<OfficialAccountCallbackConfig> {
   // Presence is not validity: whitespace/partial deployment bindings must not
   // silently enable database authority or select a weaker callback mode.
   const deployed = Boolean(env.WECHAT_OFFICIAL_CALLBACK_TOKEN || env.WECHAT_OFFICIAL_CALLBACK_AES_KEY);
   const keys = deployed ? ['wechat_appid']
     : ['wechat_appid', 'wechat_token', 'wechat_encodingaeskey', 'wechat_encode', WECHAT_BASE_CALLBACK_AUTHORITY_KEY];
-  const rows = await rowsFor(container, keys);
+  const rows = await rowsInTx(tx, keys);
   const raw = (key: string) => rows.find(row => row.menuName === key)?.value;
   const appId = normalizeConfigScalar(raw('wechat_appid'));
   if (!appId || appId.length > 64) throw new Error('wechat_callback_app_id_invalid');

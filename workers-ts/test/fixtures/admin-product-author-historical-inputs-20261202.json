@@ -1,0 +1,443 @@
+{
+  "version": 1,
+  "inputCommit": "c4048f31e693ce93f9558002481bc9bb9315ff8b",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/product/ProductAssociationService.ts",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 48476,
+        "sha256": "ef040354f38ba2e5d8d2a1030d6060e04c2b72d363fc3809c6d532a1c11ec994",
+        "gitBlobSha1": "cccc791cc656bbe35d94aed97fd5c79a9eebe308"
+      },
+      "predecessor": {
+        "bytes": 46368,
+        "sha256": "1e23ccb102b88e4ce1090b7ec50b5d8da304781d56516eea6924270fd8b71b25",
+        "gitBlobSha1": "fb95032890870f39657041354431990d1b942e29"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 211,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 26686,
+          "removeBytes": 390,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29772,
+          "removeBytes": 65,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 31795,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 32824,
+          "removeBytes": 70,
+          "restoreUtf8": "        } : {}),\n"
+        },
+        {
+          "start": 35205,
+          "removeBytes": 48,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 35374,
+          "removeBytes": 1245,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/supplier/SupplierProductManagementService.ts",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 61305,
+        "sha256": "091f6f49073ae3b6cb4f221d37ecc752a38424243a2e1ff7e67c923ddb34327e",
+        "gitBlobSha1": "453beab270b8b227fdbe8882adf482b873cf2b1f"
+      },
+      "predecessor": {
+        "bytes": 48712,
+        "sha256": "b6290075cfff60ba4c893649926d52e4259aabf344bf8fd7947f481fd8d2b156",
+        "gitBlobSha1": "27e606607fd1e82dc7d5b9fe0033fe491d9703cb"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 1498,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 21100,
+          "removeBytes": 778,
+          "restoreUtf8": "    const input = normalizeSupplierProductInput(prepareSupplierProductMediaInput(rawInput));\n"
+        },
+        {
+          "start": 22584,
+          "removeBytes": 184,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 23060,
+          "removeBytes": 405,
+          "restoreUtf8": "      if (labelIds !== undefined || hasSchedule || brandIds !== undefined || ensureIds !== undefined || parameters !== undefined || systemFormId !== undefined || recommendImage !== undefined) {\n"
+        },
+        {
+          "start": 24378,
+          "removeBytes": 469,
+          "restoreUtf8": "      if ((labelIds !== undefined || hasSchedule || brandIds !== undefined || ensureIds !== undefined || parameters !== undefined || systemFormId !== undefined || recommendImage !== undefined) && productId > 0 && !await tryLockProductWrite(tx, productId)) {\n"
+        },
+        {
+          "start": 25735,
+          "removeBytes": 406,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 27799,
+          "removeBytes": 147,
+          "restoreUtf8": "      if (!existing || existing.videoLink !== input.videoLink || parseCanonicalAttachmentId(input.videoLink) !== null)\n"
+        },
+        {
+          "start": 28078,
+          "removeBytes": 491,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29147,
+          "removeBytes": 317,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29494,
+          "removeBytes": 44,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29746,
+          "removeBytes": 92,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30031,
+          "removeBytes": 67,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30193,
+          "removeBytes": 516,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 31264,
+          "removeBytes": 32,
+          "restoreUtf8": "        videoOpen: input.videoLink ? 1 : 0,\n"
+        },
+        {
+          "start": 31960,
+          "removeBytes": 138,
+          "restoreUtf8": "        if (recommendImage === undefined) {\n"
+        },
+        {
+          "start": 32671,
+          "removeBytes": 189,
+          "restoreUtf8": "        if (recommendImage !== undefined && rows.length !== 1) throw recommendationConflict();\n"
+        },
+        {
+          "start": 32905,
+          "removeBytes": 378,
+          "restoreUtf8": "      if (recommendImage !== undefined) {\n"
+        },
+        {
+          "start": 34964,
+          "removeBytes": 63,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 39150,
+          "removeBytes": 1947,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 41223,
+          "removeBytes": 483,
+          "restoreUtf8": "      if (labelIds !== undefined || hasSchedule || brandIds !== undefined || ensureIds !== undefined || parameters !== undefined || systemFormId !== undefined || recommendImage !== undefined) await labelAuthority.assertBindingAuthority(tx, supplierId, actor!, labelPath);\n"
+        },
+        {
+          "start": 43983,
+          "removeBytes": 3794,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 47875,
+          "removeBytes": 423,
+          "restoreUtf8": "      if (hasSchedule || brandIds !== undefined || ensureIds !== undefined || parameters !== undefined || systemFormId !== undefined || recommendImage !== undefined) {\n"
+        },
+        {
+          "start": 48801,
+          "removeBytes": 788,
+          "restoreUtf8": "    const product = (\n      await this.container.db\n        .select()\n        .from(storeProduct)\n        .where(this.tenantProductWhere(supplierId, productId))\n        .limit(1)\n    )[0];\n    if (!product) throw new NotFoundException(\"商品不存在或不属于当前供应商\");\n    const [relations, descriptions, skuEditor] = await Promise.all([\n      this.container.db\n        .select({ relation_id: storeProductRelation.relationId })\n        .from(storeProductRelation)\n        .where(\n          and(\n            eq(storeProductRelation.productId, productId),\n            eq(storeProductRelation.type, CATEGORY_RELATION_TYPE),\n"
+        },
+        {
+          "start": 49602,
+          "removeBytes": 3796,
+          "restoreUtf8": "        ),\n      this.container.db\n        .select({ description: storeProductDescription.description })\n        .from(storeProductDescription)\n        .where(\n          and(\n            eq(storeProductDescription.productId, productId),\n            eq(storeProductDescription.type, PHYSICAL_PRODUCT_TYPE),\n          ),\n        )\n        .limit(1),\n      loadProductSkuEditor(this.container.db, productId, product.specType),\n    ]);\n    const detail = {\n      id: product.id,\n      product_type: product.productType,\n      store_name: product.storeName,\n      store_info: product.storeInfo,\n      keyword: product.keyword,\n      unit_name: product.unitName,\n      bar_code: product.barCode,\n      recommend_image: supplierProductEditingMediaReference(product.recommendImage),\n      cate_id: relations.map((relation) => relation.relation_id),\n      store_label_id: product.storeLabelId,\n      slider_image: (() => {\n        try {\n          const parsed: unknown = JSON.parse(product.sliderImage);\n          return Array.isArray(parsed) ? parsed.map(value => typeof value === 'string' ? supplierProductEditingMediaReference(value) : value) : [];\n        } catch {\n          return [];\n"
+        },
+        {
+          "start": 53408,
+          "removeBytes": 0,
+          "restoreUtf8": "      })(),\n      description: supplierProductEditingHtml(descriptions[0]?.description ?? \"\"),\n      ...skuEditor,\n      attrs: skuEditor.attrs.map(row => ({ ...row, image: supplierProductEditingMediaReference(row.image) })),\n      retired_attrs: skuEditor.retired_attrs.map(row => ({ ...row, image: supplierProductEditingMediaReference(row.image) })),\n      freight: product.freight,\n      postage: product.postage,\n      temp_id: product.tempId,\n      is_postage: product.isPostage,\n      is_support_refund: product.isSupportRefund,\n      is_limit: product.isLimit,\n      limit_type: product.limitType,\n      limit_num: product.limitNum,\n      sort: product.sort,\n      ficti: product.ficti,\n      video_link: supplierProductEditingMediaReference(product.videoLink),\n      is_show: product.isShow,\n      is_verify: product.isVerify,\n      auto_on_time: product.autoOnTime,\n      auto_off_time: product.autoOffTime,\n      refusal: product.refusal,\n    };\n    const media = await projectSupplierProductMedia(this.container.db, supplierId, {\n      sliderImages: [...detail.slider_image, detail.recommend_image], skus: [...detail.attrs, ...detail.retired_attrs], description: detail.description,\n    }, this.env?.APP_KEY);\n    if (detail.recommend_image && parseCanonicalAttachmentId(detail.recommend_image) !== null) {\n      const [eligible] = await publicProductPictures(this.container.db, [{ image: detail.recommend_image, type: SUPPLIER_TYPE, relationId: supplierId }]);\n      if (eligible !== detail.recommend_image) {\n        media.previews[detail.recommend_image] = { status: 'unavailable', expires_at: null };\n        media.status = 'partial';\n"
+        },
+        {
+          "start": 53416,
+          "removeBytes": 803,
+          "restoreUtf8": "    }\n    const video = await resolveProductVideoReference(this.container.db, detail.video_link, { type: 2, relationId: supplierId }, { allowLegacyRelative: true });\n    const videoPreview = video && parseCanonicalAttachmentId(video) !== null\n      ? this.env?.APP_KEY ? (await signAttachmentReferences(this.env.APP_KEY, [video]))[0] : '' : video;\n    const brand = await readSupplierProductBrandSelection(this.container.db, product);\n    const ensures = await readSupplierProductEnsureSelection(this.container.db, supplierId, product);\n    const parameters = await readSupplierProductParameterSelection(this.container.db, supplierId, product);\n    const systemForm = await readSupplierProductSystemFormSelection(this.container.db, product);\n    return { ...detail, ...brand, ...ensures, ...parameters, ...systemForm, media, video_preview_url: videoPreview };\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminAuthorityWriteService.ts",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 26357,
+        "sha256": "5dbce4b4f20bb5a1b5084153191f9c6178973cab13915d0799bc5a2bcc5a9ef2",
+        "gitBlobSha1": "0125874a4f4428cc3f8394cfb597422d726fdbc2"
+      },
+      "predecessor": {
+        "bytes": 25434,
+        "sha256": "290335b5ee34c8fc521bb12506c042078c20bdf68d39d5e14a51c32c44a63f74",
+        "gitBlobSha1": "eba98088fe7b09d8b82b643f3f96166512f00274"
+      },
+      "inverseEdits": [
+        {
+          "start": 6002,
+          "removeBytes": 173,
+          "restoreUtf8": "/** Called only after acquireAdminAuthorityWriteBarrier by write consumers. */\nexport async function loadAdminAuthorityLiveActor(tx: DbClient, actor: AdminAuthorityActor,\n  requiredCapability: string): Promise<AdminAuthorityLiveActor> {\n"
+        },
+        {
+          "start": 6992,
+          "removeBytes": 91,
+          "restoreUtf8": "  const assignment = await permissions.resolveRoleAssignment(live.roles, true);\n"
+        },
+        {
+          "start": 7831,
+          "removeBytes": 976,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/supplier-ts/src/pages/ProductForm.vue",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 90181,
+        "sha256": "e0c5abc483ea0ea32d8c8180876acc9830b237823125f36a0de9c03ac7357b34",
+        "gitBlobSha1": "ae772dbb8c94fb1181f5ab7566495175159e20ca"
+      },
+      "predecessor": {
+        "bytes": 75253,
+        "sha256": "78bf3622b92c4f01de09ef6da59148db972d07b57382c9e17c01253ee2ef4593",
+        "gitBlobSha1": "1ca93170e154ee47efd0b3435df0b97688fd699c"
+      },
+      "inverseEdits": [
+        {
+          "start": 25,
+          "removeBytes": 864,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 18198,
+          "removeBytes": 1894,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 20145,
+          "removeBytes": 71,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 20246,
+          "removeBytes": 460,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 22434,
+          "removeBytes": 602,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 25151,
+          "removeBytes": 89,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 25461,
+          "removeBytes": 89,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 37595,
+          "removeBytes": 156,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 40133,
+          "removeBytes": 478,
+          "restoreUtf8": "    if (Number(sku.brokerage || 0) + Number(sku.brokerage_two || 0) > Number(sku.price)) return `SKU ${sku.suk} 的佣金之和不能超过销售价`;\n"
+        },
+        {
+          "start": 42224,
+          "removeBytes": 492,
+          "restoreUtf8": "    const { media: _preview, store_label_id: _originalLabels, video_preview_url: _videoPreview, retired_attrs: _retired,\n"
+        },
+        {
+          "start": 42996,
+          "removeBytes": 1502,
+          "restoreUtf8": "      system_form_id: _originalSystemForm, system_form_selection: _systemFormSelection, recommend_image: _originalRecommendImage, ...editableForm } = form as ProductDetail & { video_preview_url?: unknown };\n    const payload = { ...editableForm, attrs, ...(labelsChanged.value ? { store_label_id: [...selectedLabelIds.value] } : {}),\n"
+        },
+        {
+          "start": 55924,
+          "removeBytes": 815,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 58701,
+          "removeBytes": 957,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 63206,
+          "removeBytes": 797,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 70283,
+          "removeBytes": 234,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 71492,
+          "removeBytes": 478,
+          "restoreUtf8": "              <el-table-column label=\"一级佣金\" width=\"130\"><template #default=\"scope\"><el-input v-model=\"scope.row.brokerage\" /></template></el-table-column>\n              <el-table-column label=\"二级佣金\" width=\"130\"><template #default=\"scope\"><el-input v-model=\"scope.row.brokerage_two\" /></template></el-table-column>\n"
+        },
+        {
+          "start": 77726,
+          "removeBytes": 263,
+          "restoreUtf8": "            <el-alert v-else :title=\"isCardProduct ? '自动交付，无需物流和运费' : '人工虚拟交付，无需物流和运费'\" type=\"success\" show-icon :closable=\"false\" />\n"
+        },
+        {
+          "start": 78653,
+          "removeBytes": 5809,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/product-association-transaction.test.ts",
+      "predecessorCommit": "3d4780a6a5816934f7b82b31132c0111a5f5065d",
+      "current": {
+        "bytes": 14339,
+        "sha256": "a39eeca51c7fdfc3514d053a7653fb949737c8fd08b556c9062c84770647759e",
+        "gitBlobSha1": "bb2cce31cfd4e73c69b0602648ba7d82c057a892"
+      },
+      "predecessor": {
+        "bytes": 14244,
+        "sha256": "b819d61cfe371573ea9afc6239481e76ed9a4fd6ef4207d9c5c503f4dffe1793",
+        "gitBlobSha1": "7852d6120f383ca87544d0b8fd39254b9d87b5a8"
+      },
+      "inverseEdits": [
+        {
+          "start": 210,
+          "removeBytes": 122,
+          "restoreUtf8": "import { storeProduct, storeProductCategory, storeProductRelation, systemLog } from '../src/models/schema';\n"
+        },
+        {
+          "start": 1410,
+          "removeBytes": 134,
+          "restoreUtf8": "  id: 10, pid: 0, type: 0, relationId: 0, productType: 0, storeName: 'old', storeInfo: '', image: '',\n"
+        },
+        {
+          "start": 4367,
+          "removeBytes": 49,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/runtimeLockOnlyBoundary.ts",
+      "predecessorCommit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+      "current": {
+        "bytes": 13404,
+        "sha256": "12307c1aeec319d38e9de9f33820b73fcfb552485900bb987eb493263576162c",
+        "gitBlobSha1": "01a3492580edafb4a1a3d3a2e7d99541498b17ca"
+      },
+      "predecessor": {
+        "bytes": 12889,
+        "sha256": "d113ca3c998a662e4d89686ca15d10f5a2a7de1fbfa2bd8f18a3b5f0ac81cafa",
+        "gitBlobSha1": "939ce0799a0620b0b7a99f068aa9122d19e6d13c"
+      },
+      "inverseEdits": [
+        {
+          "start": 144,
+          "removeBytes": 161,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2324,
+          "removeBytes": 160,
+          "restoreUtf8": "export function runtimeLockOnlyBoundaryBody(app: string, admin: string,version:RuntimeLockBoundaryVersion='legacy') {\n"
+        },
+        {
+          "start": 2731,
+          "removeBytes": 136,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3860,
+          "removeBytes": 228,
+          "restoreUtf8": "    return `IF current_user='${role}' THEN CASE TG_TABLE_NAME ${cases} ELSE NULL; END CASE; END IF;`;\n"
+        },
+        {
+          "start": 4157,
+          "removeBytes": 201,
+          "restoreUtf8": "export async function inspectRuntimeLockOnlyBoundary(tx: Query, app: string, admin: string, maintenance: string,version:RuntimeLockBoundaryVersion='legacy') {\n"
+        },
+        {
+          "start": 4392,
+          "removeBytes": 75,
+          "restoreUtf8": "  const definition=runtimeLockOnlyBoundaryBody(app,admin,version);\n"
+        }
+      ]
+    }
+  ],
+  "readerWiring": {
+    "file": "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
+    "predecessorCommit": "c4048f31e693ce93f9558002481bc9bb9315ff8b",
+    "current": {
+      "bytes": 5799,
+      "sha256": "b67916be8f12299843c0f47ac53e8aca6dd6e96ed82fef836dadac0648972838",
+      "gitBlobSha1": "0931cda529bb02f2629b6e9adf64c306b5fd6d5b"
+    },
+    "predecessor": {
+      "bytes": 5505,
+      "sha256": "cddf8ec4c1deed5c66482ddf22d4eec0f569b73eb19e34ad6c35d13b1498928f",
+      "gitBlobSha1": "3990df7f821fd9d2cbfa74dac5bb3444af86871e"
+    },
+    "inverseEdits": [
+      {
+        "start": 641,
+        "removeBytes": 114,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 3202,
+        "removeBytes": 603,
+        "restoreUtf8": "  const name=relative(root,path).replace(/\\\\/g,'/');if(!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;\n  const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);const original=projectMigrationMergeSource(name,text,parent);const previous=accepted?projectAcceptedCheckpointSource(name,original):original;\n"
+      }
+    ]
+  }
+}

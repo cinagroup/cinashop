@@ -3,14 +3,18 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
   isNull,
+  lt,
+  lte,
   or,
   sql,
   type SQL,
 } from "drizzle-orm";
 import type { Container } from "@/lib/di";
 import {
+  legacyCategory,
   workChannelCode,
   workCallbackEvent,
   workClientCurrent,
@@ -24,7 +28,24 @@ import {
   workWelcome,
 } from "@/models/schema";
 import { MAX_DEPARTMENT_ANCESTOR_DEPTH } from "@/services/work/EnterpriseWechatDepartmentProjection";
-import { ValidateException } from "@/utils/errors";
+import { ServiceUnavailableException, ValidateException } from "@/utils/errors";
+import {
+  parseWorkGroupTemplateTarget,
+  parseWorkGroupTemplateTime,
+  readWorkGroupTemplateTime,
+  type WorkGroupTemplateTimeInput,
+  type WorkGroupTemplateTimeRange,
+} from "../../../../view/common/workGroupTemplateHistoryTime";
+
+function templateQueryError(error: unknown): never {
+  throw new ValidateException(error instanceof Error ? error.message : "群发查询参数格式错误");
+}
+
+/** Read array notation before Hono's scalar query projection discards repeats. */
+export function readGroupTemplateHistoryTimeQuery(url: string): WorkGroupTemplateTimeInput {
+  try { return readWorkGroupTemplateTime(new URL(url).searchParams); }
+  catch (error) { return templateQueryError(error); }
+}
 
 const MAX_LIMIT = 100;
 const MAX_TREE_ROWS = 500;
@@ -1085,12 +1106,36 @@ export class EnterpriseWechatCatalogService {
     };
   }
 
+  // The shared category table also stores product metadata, customer labels,
+  // and shop-specific categories. Keep this read at the legacy platform scope.
+  async channelCategories() {
+    return this.container.db.select({
+      id: legacyCategory.id,
+      name: legacyCategory.name,
+      sort: legacyCategory.sort,
+    }).from(legacyCategory).where(and(
+      eq(legacyCategory.group, 4),
+      eq(legacyCategory.type, 0),
+      eq(legacyCategory.ownerId, 0),
+      eq(legacyCategory.relationId, 0),
+    )).orderBy(desc(legacyCategory.sort), desc(legacyCategory.id));
+  }
+
   async channels(query: Record<string, string>) {
     const { page, limit } = pageQuery(query);
     const search = keyword(query.keyword ?? query.name);
     const status = optionalStatus(query.status);
+    const type = query.type === undefined || query.type === "" ? undefined
+      : integer(query.type, "渠道码类型", { fallback: 0, max: 255 });
+    // The PHP channel-code controller makes name/type searches global across
+    // categories. An explicit type zero is a search, not an omitted filter.
+    const category = search || type !== undefined || query.cate_id === undefined || query.cate_id === ""
+      ? undefined
+      : integer(query.cate_id, "渠道码分类", { fallback: 0 });
     const conditions: SQL[] = [isNull(workChannelCode.deleteTime)];
     if (status !== undefined) conditions.push(eq(workChannelCode.status, status));
+    if (type !== undefined) conditions.push(eq(workChannelCode.type, type));
+    if (category !== undefined) conditions.push(eq(workChannelCode.cateId, category));
     if (search) conditions.push(ilike(workChannelCode.name, like(search)));
     const where = and(...conditions);
     const [rows, totals] = await Promise.all([
@@ -1275,13 +1320,25 @@ export class EnterpriseWechatCatalogService {
     };
   }
 
-  async templates(query: Record<string, string>) {
+  async templates(query: Record<string, string>, time: WorkGroupTemplateTimeInput = query.time) {
     const { page, limit } = pageQuery(query);
     const search = keyword(query.keyword ?? query.name);
-    const type = optionalStatus(query.type);
+    let type: number | undefined, range: WorkGroupTemplateTimeRange;
+    try {
+      // PHP defaults a missing target to 0; only the explicit TS "all" token
+      // preserves the combined imported-history browsing surface.
+      type = parseWorkGroupTemplateTarget(query.type);
+      range = parseWorkGroupTemplateTime(time);
+    } catch (error) { return templateQueryError(error); }
+    const clientType = query.client_type === undefined || query.client_type === "" ? undefined
+      : integer(query.client_type, "客户范围", { fallback: 0, min: 0, max: 255 });
     const conditions: SQL[] = [];
     if (type !== undefined) conditions.push(eq(workGroupTemplate.type, type));
+    if (clientType !== undefined) conditions.push(eq(workGroupTemplate.clientType, clientType));
     if (search) conditions.push(ilike(workGroupTemplate.name, like(search)));
+    if (range.start !== undefined) conditions.push(gte(workGroupTemplate.updateTime, range.start));
+    if (range.end !== undefined) conditions.push(range.endExclusive
+      ? lt(workGroupTemplate.updateTime, range.end) : lte(workGroupTemplate.updateTime, range.end));
     const where = conditions.length ? and(...conditions) : undefined;
     const [rows, totals] = await Promise.all([
       this.container.db.select().from(workGroupTemplate).where(where)
@@ -1303,6 +1360,7 @@ export class EnterpriseWechatCatalogService {
         has_failure_detail: Boolean(row.failExternalUserid || row.failMessage),
         fail_message: previewText(row.failMessage, 120),
         create_time: row.createTime,
+        update_time: row.updateTime,
       })),
       count: Number(totals[0]?.value ?? 0),
       ...runtimeMeta(),
@@ -1313,17 +1371,28 @@ export class EnterpriseWechatCatalogService {
     const { page, limit } = pageQuery(query);
     const search = keyword(query.keyword ?? query.name);
     const where = search ? ilike(workMoment.name, like(search)) : undefined;
+    const db = this.container.db;
+    const pageRows = db.select().from(workMoment).where(where)
+      .orderBy(desc(workMoment.createTime), desc(workMoment.id))
+      .limit(limit).offset((page - 1) * limit).as("moment_page");
+    const delivery = db.select({
+      sent: sql`count(*) FILTER (WHERE ${workMomentSendResult.status} <> 0)`.mapWith(Number).as("sent"),
+      unsent: sql`count(*) FILTER (WHERE ${workMomentSendResult.status} = 0)`.mapWith(Number).as("unsent"),
+    }).from(workMomentSendResult)
+      .where(eq(workMomentSendResult.momentId, pageRows.momentId)).as("delivery");
     const [rows, totals] = await Promise.all([
-      this.container.db.select().from(workMoment).where(where)
-        .orderBy(desc(workMoment.createTime), desc(workMoment.id)).limit(limit).offset((page - 1) * limit),
-      this.container.db.select({ value: count() }).from(workMoment).where(where),
+      db.select().from(pageRows).crossJoinLateral(delivery)
+        .orderBy(desc(pageRows.createTime), desc(pageRows.id)),
+      db.select({ value: count() }).from(workMoment).where(where),
     ]);
     return {
-      list: rows.map((row) => ({
+      list: rows.map(({ moment_page: row, delivery }) => ({
         id: row.id,
         name: row.name,
         type: row.type,
         assigned_member_count: parseStringList(row.userIds).length,
+        user_count: delivery.sent,
+        unuser_count: delivery.unsent,
         client_type: row.clientType,
         content_preview: previewText(row.welcomeWords),
         send_type: row.sendType,
@@ -1338,12 +1407,61 @@ export class EnterpriseWechatCatalogService {
     };
   }
 
+  /** Detail deliberately differs from the list: only status 1 is sent here.
+   * Imported history is read in one statement; never dispatch a provider refresh.
+   * Recipient payloads are counted within PostgreSQL, not returned to the caller.
+   */
+  async momentDetail(rawId: string) {
+    if (!/^[1-9]\d{0,9}$/.test(rawId)) throw new ValidateException("朋友圈标识格式错误");
+    const id = integer(rawId, "朋友圈标识", { fallback: 0, min: 1 });
+    const db = this.container.db;
+    const record = db.select({
+      id: workMoment.id, name: workMoment.name, momentId: workMoment.momentId,
+      createTime: workMoment.createTime, updateTime: workMoment.updateTime,
+    }).from(workMoment).where(eq(workMoment.id, id)).as("moment_detail");
+    const external = workMomentSendResult.externalUserid;
+    // PHP false text represents an empty array. Reject corrupt imported sent
+    // arrays rather than silently claiming a lower contact count.
+    const externalCount = sql`case
+      when ${workMomentSendResult.status} <> 1 then 0
+      when ${external} is null or ${external} in ('', '0') then 0
+      when pg_input_is_valid(${external}, 'jsonb') then
+        case when jsonb_typeof(${external}::jsonb) = 'array'
+          then jsonb_array_length(${external}::jsonb) else null end
+      else null end`;
+    const delivery = db.select({
+      userCount: sql`count(*)`.mapWith(Number).as("user_count"),
+      sendUserCount: sql`count(*) filter (where ${workMomentSendResult.status} = 1)`.mapWith(Number).as("send_user_count"),
+      unSendUserCount: sql`count(*) filter (where ${workMomentSendResult.status} = 0)`.mapWith(Number).as("unsend_user_count"),
+      externalUserCount: sql`coalesce(sum(${externalCount}), 0)`.mapWith(Number).as("external_user_count"),
+      invalidCount: sql`count(*) - count(${externalCount})`.mapWith(Number).as("invalid_count"),
+    }).from(workMomentSendResult).where(and(
+      eq(workMomentSendResult.momentId, record.momentId),
+      sql`${record.momentId} not in ('', '0')`,
+    )).as("detail_delivery");
+    const [row] = await db.select({
+      id: record.id, name: record.name, createTime: record.createTime, updateTime: record.updateTime,
+      userCount: delivery.userCount, sendUserCount: delivery.sendUserCount,
+      unSendUserCount: delivery.unSendUserCount, externalUserCount: delivery.externalUserCount,
+      invalidCount: delivery.invalidCount,
+    }).from(record).crossJoinLateral(delivery);
+    if (!row) throw new ValidateException("没有查询到此朋友圈信息");
+    const info = { userCount: row.userCount, sendUserCount: row.sendUserCount,
+      unSendUserCount: row.unSendUserCount, externalUserCount: row.externalUserCount };
+    if (row.invalidCount !== 0 || Object.values(info).some(value => !Number.isSafeInteger(value) || value < 0)
+      || info.sendUserCount + info.unSendUserCount > info.userCount) {
+      throw new ServiceUnavailableException("朋友圈历史统计数据不可用，请核实导入记录");
+    }
+    return { id: row.id, name: row.name, create_time: row.createTime, update_time: row.updateTime,
+      info, ...runtimeMeta() };
+  }
+
   async welcomes(query: Record<string, string>) {
     const { page, limit } = pageQuery(query);
     const where = isNull(workWelcome.deleteTime);
     const [rows, totals] = await Promise.all([
       this.container.db.select().from(workWelcome).where(where)
-        .orderBy(desc(workWelcome.sort), desc(workWelcome.id)).limit(limit).offset((page - 1) * limit),
+        .orderBy(desc(workWelcome.sort), desc(workWelcome.createTime), desc(workWelcome.id)).limit(limit).offset((page - 1) * limit),
       this.container.db.select({ value: count() }).from(workWelcome).where(where),
     ]);
     return {

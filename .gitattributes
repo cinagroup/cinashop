@@ -23,3 +23,16 @@ view/uniapp-ts/scripts/d3-advisory-gate.pre-consumer-upgrades-20261101.baseline.
 view/uniapp-ts/vendor/minimatch-official-source-20261101.json text eol=lf
 view/uniapp-ts/vendor/follow-redirects-official-source-20261101.json text eol=lf
 workers-ts/audit/uni-d3-consumer-upgrades-20261101.json text eol=lf
+# Admission fixtures are immutable byte inputs, including source whitespace.
+workers-ts/migration-test/fixture/*.sql -text -whitespace
+# Keep the checked PCRE2 module, source pin and upstream notices byte-stable.
+workers-ts/vendor/pcre2/*.wasm -text
+workers-ts/vendor/pcre2/pcre2-abi.c text eol=lf
+workers-ts/vendor/pcre2/LICENCE.md -text -whitespace
+workers-ts/vendor/pcre2/licenses/* -text -whitespace
+# Preserve the pinned PCRE workflow transition proof bytes.
+view/uniapp-ts/scripts/enterprise-wechat-pcre2-workflow-continuity-20261201.json text eol=lf
+view/uniapp-ts/scripts/enterprise-wechat-native-workflow-continuity-20261201.json text eol=lf
+# Preserve the independent audit-evidence transition proof bytes.
+view/uniapp-ts/scripts/d3-audit-evidence-gate-continuity-20261201.json text eol=lf
+view/uniapp-ts/scripts/enterprise-wechat-audit-evidence-workflow-continuity-20261201.json text eol=lf

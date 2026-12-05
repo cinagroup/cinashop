@@ -1,0 +1,562 @@
+{
+  "cases": [
+    {
+      "id": "empty-config-type-0",
+      "dataHex": "",
+      "type": 0,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "zero-config-type-0",
+      "dataHex": "30",
+      "type": 0,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "invalid-base64-type-0",
+      "dataHex": "4040",
+      "type": 0,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "empty-config-type-2",
+      "dataHex": "",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "zero-config-type-2",
+      "dataHex": "30",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "invalid-base64-type-2",
+      "dataHex": "4040",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "empty-config-type-3",
+      "dataHex": "",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "zero-config-type-3",
+      "dataHex": "30",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "invalid-base64-type-3",
+      "dataHex": "4040",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "empty-config-type-9",
+      "dataHex": "",
+      "type": 9,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "zero-config-type-9",
+      "dataHex": "30",
+      "type": 9,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "invalid-base64-type-9",
+      "dataHex": "4040",
+      "type": 9,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-plain-match",
+      "dataHex": "4c324976",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-plain-no-match",
+      "dataHex": "4c336f76",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-empty-pattern",
+      "dataHex": "",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-only-newline",
+      "dataHex": "43673d3d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-trailing-newline",
+      "dataHex": "4c32457643673d3d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-leading-newline",
+      "dataHex": "436939684c773d3d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-crlf-split",
+      "dataHex": "4c32497644516f7659574d76",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-cr-split",
+      "dataHex": "4c324976445339685979383d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-multiple-create-match",
+      "dataHex": "4c324976436939685979383d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-multiple-reverse",
+      "dataHex": "4c32466a4c776f765969383d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-invalid-then-match",
+      "dataHex": "4c317376436939694c773d3d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-match-then-invalid",
+      "dataHex": "4c324976436939624c773d3d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-nomatch-then-invalid",
+      "dataHex": "4c336f76436939624c773d3d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-empty-then-match",
+      "dataHex": "436939694c773d3d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-escaped-delimiter",
+      "dataHex": "493246634932496a",
+      "type": 2,
+      "subjectHex": "612362"
+    },
+    {
+      "id": "type-2-lookbehind",
+      "dataHex": "4c79672f504431684b574976",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-2-backreference",
+      "dataHex": "4c7968684b5677784c773d3d",
+      "type": 2,
+      "subjectHex": "616162"
+    },
+    {
+      "id": "type-2-utf-unicode",
+      "dataHex": "4c2b6d6271693931",
+      "type": 2,
+      "subjectHex": "61e99baa62"
+    },
+    {
+      "id": "type-2-empty-alternative",
+      "dataHex": "4c79672f4f6e78684b53383d",
+      "type": 2,
+      "subjectHex": "6162"
+    },
+    {
+      "id": "type-2-monotonic-k",
+      "dataHex": "4c325a766231784c596d46794c773d3d",
+      "type": 2,
+      "subjectHex": "666f6f626172"
+    },
+    {
+      "id": "type-2-crlf-zero",
+      "dataHex": "4c79677151314a4d52696b6f507a7038584734704c773d3d",
+      "type": 2,
+      "subjectHex": "0d0a"
+    },
+    {
+      "id": "type-2-modifier-invalid",
+      "dataHex": "4c32457643513d3d",
+      "type": 2,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-plain-match",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-plain-no-match",
+      "dataHex": "4c336f76",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-empty-pattern",
+      "dataHex": "",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-only-newline",
+      "dataHex": "43673d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-trailing-newline",
+      "dataHex": "4c32457643673d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-leading-newline",
+      "dataHex": "436939684c773d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-crlf-split",
+      "dataHex": "4c32497644516f7659574d76",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-cr-split",
+      "dataHex": "4c324976445339685979383d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-multiple-create-match",
+      "dataHex": "4c324976436939685979383d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-multiple-reverse",
+      "dataHex": "4c32466a4c776f765969383d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-invalid-then-match",
+      "dataHex": "4c317376436939694c773d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-match-then-invalid",
+      "dataHex": "4c324976436939624c773d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-nomatch-then-invalid",
+      "dataHex": "4c336f76436939624c773d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-empty-then-match",
+      "dataHex": "436939694c773d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-escaped-delimiter",
+      "dataHex": "493246634932496a",
+      "type": 3,
+      "subjectHex": "612362"
+    },
+    {
+      "id": "type-3-lookbehind",
+      "dataHex": "4c79672f504431684b574976",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "type-3-backreference",
+      "dataHex": "4c7968684b5677784c773d3d",
+      "type": 3,
+      "subjectHex": "616162"
+    },
+    {
+      "id": "type-3-utf-unicode",
+      "dataHex": "4c2b6d6271693931",
+      "type": 3,
+      "subjectHex": "61e99baa62"
+    },
+    {
+      "id": "type-3-empty-alternative",
+      "dataHex": "4c79672f4f6e78684b53383d",
+      "type": 3,
+      "subjectHex": "6162"
+    },
+    {
+      "id": "type-3-monotonic-k",
+      "dataHex": "4c325a766231784c596d46794c773d3d",
+      "type": 3,
+      "subjectHex": "666f6f626172"
+    },
+    {
+      "id": "type-3-crlf-zero",
+      "dataHex": "4c79677151314a4d52696b6f507a7038584734704c773d3d",
+      "type": 3,
+      "subjectHex": "0d0a"
+    },
+    {
+      "id": "type-3-modifier-invalid",
+      "dataHex": "4c32457643513d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "url-https-basic",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "68747470733a2f2f6578616d706c652e636f6d2f612d62"
+    },
+    {
+      "id": "url-invalid-rule-https-basic",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "68747470733a2f2f6578616d706c652e636f6d2f612d62"
+    },
+    {
+      "id": "url-http-user-port",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "687474703a2f2f757365723a7077406578616d706c652e636f6d3a383038302f612d623f713d78"
+    },
+    {
+      "id": "url-invalid-rule-http-user-port",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "687474703a2f2f757365723a7077406578616d706c652e636f6d3a383038302f612d623f713d78"
+    },
+    {
+      "id": "url-https-upper-scheme",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "48545450533a2f2f4578616d706c652e434f4d2f412d62"
+    },
+    {
+      "id": "url-invalid-rule-https-upper-scheme",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "48545450533a2f2f4578616d706c652e434f4d2f412d62"
+    },
+    {
+      "id": "url-host-repeated",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "68747470733a2f2f6578616d706c652e636f6d2f612f68747470733a2f2f6578616d706c652e636f6d2f62"
+    },
+    {
+      "id": "url-invalid-rule-host-repeated",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "68747470733a2f2f6578616d706c652e636f6d2f612f68747470733a2f2f6578616d706c652e636f6d2f62"
+    },
+    {
+      "id": "url-host-repeated-query",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "68747470733a2f2f6578616d706c652e636f6d2f3f616761696e3d68747470733a2f2f6578616d706c652e636f6d2f74657374"
+    },
+    {
+      "id": "url-invalid-rule-host-repeated-query",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "68747470733a2f2f6578616d706c652e636f6d2f3f616761696e3d68747470733a2f2f6578616d706c652e636f6d2f74657374"
+    },
+    {
+      "id": "url-file-hostless",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "66696c653a2f2f2f612d62"
+    },
+    {
+      "id": "url-invalid-rule-file-hostless",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "66696c653a2f2f2f612d62"
+    },
+    {
+      "id": "url-file-with-host",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "66696c653a2f2f6578616d706c652e636f6d2f612d62"
+    },
+    {
+      "id": "url-invalid-rule-file-with-host",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "66696c653a2f2f6578616d706c652e636f6d2f612d62"
+    },
+    {
+      "id": "url-mailto",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "6d61696c746f3a75736572406578616d706c652e636f6d"
+    },
+    {
+      "id": "url-invalid-rule-mailto",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "6d61696c746f3a75736572406578616d706c652e636f6d"
+    },
+    {
+      "id": "url-news",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "6e6577733a636f6d702e6c616e672e706870"
+    },
+    {
+      "id": "url-invalid-rule-news",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "6e6577733a636f6d702e6c616e672e706870"
+    },
+    {
+      "id": "url-url-fragment",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "68747470733a2f2f6578616d706c652e636f6d2f612d6223667261672d62"
+    },
+    {
+      "id": "url-invalid-rule-url-fragment",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "68747470733a2f2f6578616d706c652e636f6d2f612d6223667261672d62"
+    },
+    {
+      "id": "url-relative-url",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "2f612d623f713d78"
+    },
+    {
+      "id": "url-invalid-rule-relative-url",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "2f612d623f713d78"
+    },
+    {
+      "id": "url-ipv6",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "687474703a2f2f5b3a3a315d3a383038302f612d62"
+    },
+    {
+      "id": "url-invalid-rule-ipv6",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "687474703a2f2f5b3a3a315d3a383038302f612d62"
+    },
+    {
+      "id": "url-protocol-relative",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "2f2f6578616d706c652e636f6d2f612d62"
+    },
+    {
+      "id": "url-invalid-rule-protocol-relative",
+      "dataHex": "4c317376",
+      "type": 3,
+      "subjectHex": "2f2f6578616d706c652e636f6d2f612d62"
+    },
+    {
+      "id": "base64-noise",
+      "dataHex": "21214c3249762424",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "base64-unpadded",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "base64-embedded-null",
+      "dataHex": "004c324976",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "utf-invalid-subject",
+      "dataHex": "4c79347664513d3d",
+      "type": 3,
+      "subjectHex": "ff"
+    },
+    {
+      "id": "utf-invalid-pattern",
+      "dataHex": "4c2f387664513d3d",
+      "type": 3,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "binary-nul-match",
+      "dataHex": "4c3178344d444176",
+      "type": 3,
+      "subjectHex": "610062"
+    },
+    {
+      "id": "binary-nul-subject",
+      "dataHex": "4c324976",
+      "type": 3,
+      "subjectHex": "610062"
+    },
+    {
+      "id": "unused-type-valid-rule",
+      "dataHex": "4c324976",
+      "type": 0,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "unused-type-invalid-rule",
+      "dataHex": "4c317376",
+      "type": 9,
+      "subjectHex": "616263"
+    },
+    {
+      "id": "url-final-hyphen-dot",
+      "dataHex": "4c324576",
+      "type": 3,
+      "subjectHex": "687474703a2f2f612d2e2f616263"
+    },
+    {
+      "id": "url-final-hyphen-no-dot",
+      "dataHex": "4c324576",
+      "type": 3,
+      "subjectHex": "687474703a2f2f612d2f616263"
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "schema": "app-changed-source-predecessors/v1",
+  "baseCommit": "926a3c15ddc55634362e909daf7feb57e951d3a3",
+  "baseTree": "feaea028ee8aaf6fa3191cace054e31e3892bf65",
+  "originalAppProofSha256": "2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/order-detail-lifecycle.test.cjs",
+      "native": {
+        "bytes": 19868,
+        "sha256": "64bd13bea0c0f0b53d50bd0c2e8978245c0c04cf5de3c96da9630560c52f1e44",
+        "gitBlobSha1": "55b4351aa4d2dbd616c72d3ddc2605a834fdf045"
+      },
+      "checkpoint": {
+        "bytes": 19868,
+        "sha256": "64bd13bea0c0f0b53d50bd0c2e8978245c0c04cf5de3c96da9630560c52f1e44",
+        "gitBlobSha1": "55b4351aa4d2dbd616c72d3ddc2605a834fdf045"
+      },
+      "beforeApp": {
+        "bytes": 19868,
+        "sha256": "64bd13bea0c0f0b53d50bd0c2e8978245c0c04cf5de3c96da9630560c52f1e44",
+        "gitBlobSha1": "55b4351aa4d2dbd616c72d3ddc2605a834fdf045"
+      },
+      "appCurrent": {
+        "bytes": 18076,
+        "sha256": "be585b837ca77040ca222b167a3af8ecfa8e16097d2878e254febd6a2fdcf238",
+        "gitBlobSha1": "192d4129ab62e9f85e1f482133c012a8b28c087b"
+      },
+      "appPredecessor": {
+        "bytes": 18060,
+        "sha256": "f89d46e6e0512797c364239a97e898317f0be479fdd8cdc15aa091a5c7b736e2",
+        "gitBlobSha1": "cea0f2b70be3e1fd33122a52a52d8f7bf31079fe"
+      },
+      "nativeEqualsCheckpoint": true,
+      "checkpointExtraHistoricalStoreLayer": false,
+      "inverseEditCount": 2,
+      "metadataOnly": [
+        {
+          "start": 268,
+          "removeBytes": 196,
+          "removeSha256": "c1d205a26342bb787295235cb2e6997a4e32f9b02f83353fd6450503f469455c",
+          "targetStart": 268,
+          "targetBytes": 123,
+          "targetSha256": "c64ec3835f50b9ef167af8e5e0a56cf66dc415bbade889c6b4c81e5618075a12"
+        },
+        {
+          "start": 18149,
+          "removeBytes": 1719,
+          "removeSha256": "49b3edd954163ef4fcafea9fecf5e17bc00ae2f7907795754eaff9df0c9628fa",
+          "targetStart": 18076,
+          "targetBytes": 0,
+          "targetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/order/detail.vue",
+      "native": {
+        "bytes": 38097,
+        "sha256": "559ca3b0aa8b30931f593fe7411e73de6eca0efbec1007738c74cb948784a578",
+        "gitBlobSha1": "9d23166ae640c2dcfd274104e78bbf6cb5585242"
+      },
+      "checkpoint": {
+        "bytes": 38097,
+        "sha256": "559ca3b0aa8b30931f593fe7411e73de6eca0efbec1007738c74cb948784a578",
+        "gitBlobSha1": "9d23166ae640c2dcfd274104e78bbf6cb5585242"
+      },
+      "beforeApp": {
+        "bytes": 38097,
+        "sha256": "559ca3b0aa8b30931f593fe7411e73de6eca0efbec1007738c74cb948784a578",
+        "gitBlobSha1": "9d23166ae640c2dcfd274104e78bbf6cb5585242"
+      },
+      "appCurrent": {
+        "bytes": 36747,
+        "sha256": "96aa6db012705edd3e6effcd63626b4aeb385b44468e32577b17497faa4315a5",
+        "gitBlobSha1": "42f0b53f48b531e45863d39c6b93bc31da3c2686"
+      },
+      "appPredecessor": {
+        "bytes": 35895,
+        "sha256": "f46f7cbf8a6e4e92773474bb2f7eeeba933234db24535b04949ee4c14289d1ec",
+        "gitBlobSha1": "a7920154014ebde1050fe7bce00560dfa04ae17b"
+      },
+      "nativeEqualsCheckpoint": true,
+      "checkpointExtraHistoricalStoreLayer": false,
+      "inverseEditCount": 13,
+      "metadataOnly": [
+        {
+          "start": 313,
+          "removeBytes": 90,
+          "removeSha256": "174975be6a4ca1b4f1a313d00399db859dd9b768c996a656e0cc58adbabd2bfd",
+          "targetStart": 313,
+          "targetBytes": 0,
+          "targetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 8790,
+          "removeBytes": 194,
+          "removeSha256": "af7a8ec4c5577b1209aa875571b06b14d3550559d9999410c50e20685b581f49",
+          "targetStart": 8700,
+          "targetBytes": 0,
+          "targetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 9022,
+          "removeBytes": 132,
+          "removeSha256": "5a0b0462c39f76cc7856b7c6852e10c5323cd78296f9d480a6c9099993dd26a8",
+          "targetStart": 8738,
+          "targetBytes": 125,
+          "targetSha256": "c9f26a9d22c5e8dd96e0cf77bba0b73c734820c62cb05669dd5b62d2a99402e4"
+        },
+        {
+          "start": 9279,
+          "removeBytes": 205,
+          "removeSha256": "73f5ea6ef6cc4ea60abecd5e38cb301a588f6949a66fe9c35bd1e8ff7c5d314b",
+          "targetStart": 8988,
+          "targetBytes": 126,
+          "targetSha256": "46ccb4a879fe4b4bd55f000f0fcd5f5a042d11570035400d19f7a3215bbc54b6"
+        },
+        {
+          "start": 10990,
+          "removeBytes": 78,
+          "removeSha256": "47a91961bcd710277406a6c7dddd9b49868022ffaa6b792ab67fd298691e5cb7",
+          "targetStart": 10620,
+          "targetBytes": 0,
+          "targetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 11573,
+          "removeBytes": 19,
+          "removeSha256": "8daee53e70091418eac8a4c894fb0712665936a0dba30cbb068993d4d2ef6b35",
+          "targetStart": 11125,
+          "targetBytes": 13,
+          "targetSha256": "159737665f6a5003a641c75fdc033f48625e5684fc5f2a2f49c4a93b1698d355"
+        },
+        {
+          "start": 12441,
+          "removeBytes": 49,
+          "removeSha256": "27a8ce1f6c8d8e4a0489654f8d3983af31762c0f680d654d025edb5429001698",
+          "targetStart": 11987,
+          "targetBytes": 43,
+          "targetSha256": "34c70cfee850707ea9196fad813e92f635d5088371df461702e8288e12c4b97c"
+        },
+        {
+          "start": 13703,
+          "removeBytes": 145,
+          "removeSha256": "1a7b7a182017328e2fdb1fe218b843ed36e50de7b972a0f3265e464e782ddb1a",
+          "targetStart": 13243,
+          "targetBytes": 108,
+          "targetSha256": "020af012b477f65b60e87984804a78803cf5ebf3fdea44021f51f031bacd08d6"
+        },
+        {
+          "start": 14619,
+          "removeBytes": 99,
+          "removeSha256": "2c652bebfecf5f9f7cfc0fcb12ca25953e6424235c27245b5352b2e08e5574fe",
+          "targetStart": 14122,
+          "targetBytes": 93,
+          "targetSha256": "8d22427f9baaeef6f0c325470e6607cae44806cbc746b1521e3a95df24752eb4"
+        },
+        {
+          "start": 16551,
+          "removeBytes": 125,
+          "removeSha256": "5a991cca664e14807f68e7744adfb901f5b2d4e9c2c3642470368042ceb1f2b0",
+          "targetStart": 16048,
+          "targetBytes": 89,
+          "targetSha256": "3211e59215b4ae72039063c5a8bda02f2ad1b510d7f82c33625fcb120bdbee2f"
+        },
+        {
+          "start": 17886,
+          "removeBytes": 78,
+          "removeSha256": "3f7db20ca2586b94e15038294fe0335ae7ee97cfdde0afede2955c80c370117d",
+          "targetStart": 17347,
+          "targetBytes": 42,
+          "targetSha256": "4add7aadded1f35e483ab9b93cf8e3d9f91cc525621d61e0160a81fbb08aaba2"
+        },
+        {
+          "start": 26153,
+          "removeBytes": 898,
+          "removeSha256": "61f184f3b31e15eed38cbfaf3586a6b57c0224b3b34db8cb1c682205a081f56e",
+          "targetStart": 25578,
+          "targetBytes": 183,
+          "targetSha256": "da45daf7e188e5ac8cbba55ffc4639e871d234ede3f71c166d6e728d393fa69d"
+        },
+        {
+          "start": 27075,
+          "removeBytes": 218,
+          "removeSha256": "a432285a147a76d319dc1f25028c054c2c78cf9feb5f5d4a0f3db44171680115",
+          "targetStart": 25785,
+          "targetBytes": 158,
+          "targetSha256": "5a7757e09c85b56295ae84e4a73d9b072f080955f4918e21fd8989d1bf3bee12"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/scripts/run-local-finance-postgres.mjs",
+      "native": {
+        "bytes": 151959,
+        "sha256": "b431d2bbd2f231a3b7029e46dd647b17efd1aad8071e8388ac0e3a4e6eee85be",
+        "gitBlobSha1": "44788d5d1b06405b7d2c34eee0cd72be515d5e7f"
+      },
+      "checkpoint": {
+        "bytes": 110802,
+        "sha256": "fdb1b97548bae66e098ff7dd8708a1f6c83b6529412fc130721fcdb7aef64931",
+        "gitBlobSha1": "d84cd780847aa9bb720e5a4c6c23a2ce78cfd1c5"
+      },
+      "beforeApp": {
+        "bytes": 106756,
+        "sha256": "2045dc5e298a9cf197ece28d761ccc6d4f688c34ba10fa409a94240ab9854c49",
+        "gitBlobSha1": "31583cf9053bad805558a327e55a3b95d01b1a7d"
+      },
+      "appCurrent": {
+        "bytes": 106756,
+        "sha256": "2045dc5e298a9cf197ece28d761ccc6d4f688c34ba10fa409a94240ab9854c49",
+        "gitBlobSha1": "31583cf9053bad805558a327e55a3b95d01b1a7d"
+      },
+      "appPredecessor": {
+        "bytes": 105922,
+        "sha256": "0a79ecb7fe4eafc07bf29d5c3414dd318b6bd68eb495f11a51d347d570d28b35",
+        "gitBlobSha1": "8f13b9fdd19dfd112d077e841ff96972e58825a2"
+      },
+      "nativeEqualsCheckpoint": false,
+      "checkpointExtraHistoricalStoreLayer": true,
+      "inverseEditCount": 0,
+      "metadataOnly": []
+    },
+    {
+      "file": "workers-ts/src/migrations/auditRuntimeBusinessPrivileges.ts",
+      "native": {
+        "bytes": 51633,
+        "sha256": "058aa9f7dc02fba29d8fa4db4c34808cfdeb5c0f6cf187c3b55a455b259d68e5",
+        "gitBlobSha1": "d51a08a12c7bbdb2cf4aa65aae8a15ea9ce7962e"
+      },
+      "checkpoint": {
+        "bytes": 40010,
+        "sha256": "0ea46cfc837974c6190d5a26fabe9b0cdaf4d9778a3f82a1df2dbf587afc37f7",
+        "gitBlobSha1": "893b802fb747b293f84c44b29d11f97d873b8129"
+      },
+      "beforeApp": {
+        "bytes": 36617,
+        "sha256": "ff0e6aa6e1a483b1209953eccc381c19549bf9e428556d14041233c3eb20c131",
+        "gitBlobSha1": "0eabcad934b3e2f3fac7d2fa93c91c29e730f524"
+      },
+      "appCurrent": {
+        "bytes": 36617,
+        "sha256": "ff0e6aa6e1a483b1209953eccc381c19549bf9e428556d14041233c3eb20c131",
+        "gitBlobSha1": "0eabcad934b3e2f3fac7d2fa93c91c29e730f524"
+      },
+      "appPredecessor": {
+        "bytes": 34578,
+        "sha256": "fde9ce007657febd1c6e42aaae9fd5835442ca197ea38ba5410b72813dc46023",
+        "gitBlobSha1": "c5d1d708a4179e82510d4262d59622cdfbab3d71"
+      },
+      "nativeEqualsCheckpoint": false,
+      "checkpointExtraHistoricalStoreLayer": true,
+      "inverseEditCount": 0,
+      "metadataOnly": []
+    },
+    {
+      "file": "workers-ts/src/migrations/orderPromotionGiftReceipt.ts",
+      "native": {
+        "bytes": 14833,
+        "sha256": "b7d870364eaf7a3a830bf9b92b184bb345df918ede3e2ea88c795c0f32ce25d6",
+        "gitBlobSha1": "e88458954eac09b99d2c077bb06bbbbae42537c2"
+      },
+      "checkpoint": {
+        "bytes": 14833,
+        "sha256": "b7d870364eaf7a3a830bf9b92b184bb345df918ede3e2ea88c795c0f32ce25d6",
+        "gitBlobSha1": "e88458954eac09b99d2c077bb06bbbbae42537c2"
+      },
+      "beforeApp": {
+        "bytes": 14833,
+        "sha256": "b7d870364eaf7a3a830bf9b92b184bb345df918ede3e2ea88c795c0f32ce25d6",
+        "gitBlobSha1": "e88458954eac09b99d2c077bb06bbbbae42537c2"
+      },
+      "appCurrent": {
+        "bytes": 14031,
+        "sha256": "206877b16f5441c22935a656f5c4110cac1c24ff1626c8db623dd2ab6f678bf7",
+        "gitBlobSha1": "b55f754f0398c8be5e133a6f31abf347328ee087"
+      },
+      "appPredecessor": {
+        "bytes": 12450,
+        "sha256": "e2565f60657c9b010802a74607ac69b97eeff1101e56b49276a4bf75a8ab2b72",
+        "gitBlobSha1": "bdb45c64239dac17c1c528f408a67378f6dd9562"
+      },
+      "nativeEqualsCheckpoint": true,
+      "checkpointExtraHistoricalStoreLayer": false,
+      "inverseEditCount": 4,
+      "metadataOnly": [
+        {
+          "start": 78,
+          "removeBytes": 79,
+          "removeSha256": "4f5b60affaa9bccf0c9474f6a73ec44d8eacf29d80f2be2de5a2a8814c464a8b",
+          "targetStart": 78,
+          "targetBytes": 0,
+          "targetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 8068,
+          "removeBytes": 75,
+          "removeSha256": "b7e235c4ba8ba9751f8590eda3ee05869ca2bbbb6f96baaaec764dd86dca21f6",
+          "targetStart": 7989,
+          "targetBytes": 39,
+          "targetSha256": "9bafe63f557d7cea055f4b555cbd84bee0eee80b82bc5c893ab7e21ab08c6c87"
+        },
+        {
+          "start": 9006,
+          "removeBytes": 319,
+          "removeSha256": "5ad523c5975f21703ff5ea73ff02db9508b91874424adf2f92aefe968e5caa23",
+          "targetStart": 8891,
+          "targetBytes": 27,
+          "targetSha256": "279946efbfd30572b201f47487509e298719c2897d097994756d52348a225086"
+        },
+        {
+          "start": 11357,
+          "removeBytes": 752,
+          "removeSha256": "632751f44afa4d9c3456d8031c7e94166a88d7fdd13b65ed87d75bce24b6f7b7",
+          "targetStart": 10950,
+          "targetBytes": 357,
+          "targetSha256": "3f3b6fc9cbdb3c0a89b6b12815b5e359c55858a6e220a8a06581bf77b1f49d01"
+        }
+      ]
+    }
+  ]
+}

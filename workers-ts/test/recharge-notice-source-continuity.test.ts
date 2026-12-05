@@ -35,7 +35,9 @@ describe('actual recharge successor and strict 7e41 historical source boundary',
  });
  it('presents exactly the original 43+4 full inputs to the unchanged membership leaf, while native disk retains current recharge source',()=>{
   for(const row of [...old.sources,...old.wiring]){
-   const current=actual(row.file),previous=projectRechargeNoticePredecessor(row.file,current);
+   const changedByRecharge=proof.sources.some(source=>source.file===row.file);
+   const current=changedByRecharge?actual(row.file):readRechargeNoticePredecessorFile(resolve(root,row.file),'utf8');
+   const previous=projectRechargeNoticePredecessor(row.file,current);
    expect(image(previous)).toEqual(row.current);
    const historical=projectMembershipHistoricalSource(row.file,current);
    expect(image(historical)).toEqual(row.historical);

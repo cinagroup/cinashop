@@ -1,12 +1,12 @@
 import type { Context } from 'hono';
-import type { AppVariables,Env } from '@/env';
+import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { categoryActor } from './SupplierProductCategoryController';
 import { SupplierManualRefundService } from '@/services/supplier/SupplierManualRefundService';
 import { supplierManualRefundId,supplierManualRefundRecord } from '@/services/supplier/SupplierManualRefundInput';
 import { readSupplierOrderEditBody } from '@/services/supplier/SupplierUnpaidOrderEditInput';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
-type C=Context<{Bindings:Env;Variables:AppVariables}>;
+type C=Context<AppHonoEnv>;
 function service(c:C) {
   if(new URL(c.req.url).search)throw new ValidateException('现金退款不接受查询参数');
   c.header('Cache-Control','private, no-store');c.header('Pragma','no-cache');

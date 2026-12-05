@@ -16,13 +16,13 @@
           <ProductImage :src="item.image" :alt="item.title" loading="lazy" />
         </div>
         <div class="goods-info">
-          <div class="goods-name">{{ item.title }}</div>
+          <div class="goods-name"><span v-if="item.brand_name" class="group-brand">{{ item.brand_name }}</span>{{ item.title }}</div>
           <div class="goods-bottom">
             <span class="price">¥{{ item.price.toFixed(2) }}</span>
-            <span class="ot-price">¥{{ item.ot_price.toFixed(2) }}</span>
+            <span class="ot-price">¥{{ (item.product_price ?? item.ot_price).toFixed(2) }}</span>
           </div>
           <div class="group-info">
-            <span>{{ item.people }}人团</span>
+            <span>{{ item.people }}人团 <small v-if="item.pink_count !== undefined">已拼{{ item.pink_count }}份</small></span>
             <span class="group-btn">去拼团</span>
           </div>
         </div>
@@ -94,6 +94,7 @@ onUnmounted(() => { disposed = true; revision++; });
   padding: 12px;
 }
 
+.group-brand { margin-right: 6px; color: #e64340; font-weight: 600; }
 .goods-name {
   font-size: 14px;
   height: 40px;

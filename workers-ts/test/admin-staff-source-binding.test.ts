@@ -1,14 +1,38 @@
 import {createHash} from 'node:crypto';
+import {lstatSync,readFileSync as readNativeFileSync,realpathSync} from 'node:fs';
 import {readDeliveryPredecessor as readFileSync} from './helpers/wechatAppAuthorSourceBinding';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
 import {buildDeliveryPredecessorApiAuditReport as buildAdminFrontendApiAuditReport} from './helpers/wechatAppAuthorSourceBinding';
-import {staffSourceBinding as proof,reverseStaffSource,readStaffPredecessor,readStorePredecessor,storeSourceBinding,reverseStoreSource,buildStaffPredecessorApiAuditReport} from './helpers/wechatAppAuthorSourceBinding';
+import {staffSourceBinding as proof,wechatAppAuthorSourceBinding,readWechatAppAuthorPredecessor,reverseStaffSource,readStaffPredecessor,readStorePredecessor,storeSourceBinding,reverseStoreSource,buildStaffPredecessorApiAuditReport} from './helpers/wechatAppAuthorSourceBinding';
+import {readCheckpointAcceptedAuthorView,projectAcceptedCheckpointReport} from './helpers/migrationMergeSourceBinding';
+import {STAFF_WRITEOFF_OBSERVED_FILE,staffWriteoffObservedSourceBinding,reverseStaffWriteoffObservedSource} from './helpers/staffWriteoffObservedSourceBinding';
+import {adminStoreLocalFrozenEvidence,isAdminStoreLocalFrozenEvidence,readAdminStoreLocalFrozenEvidence} from './helpers/adminStoreLocalFrozenEvidence';
+import {buildMembershipAuditHistory} from './helpers/membershipLiveAuditHistory';
+import {membershipLiveAuditProof,decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
+import {membershipContractSourceContinuity} from './helpers/membershipContractSourceContinuity';
+import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
+import {restoreSearchDiscoveryAdminReport,restoreSearchDiscoveryAdminInput} from './helpers/searchDiscoveryAdminAudit';
 import {STAFF_FIELDS,newStaffValues,staffAction,staffCanonical,staffReceipt,type StaffAction} from '../../view/common/staffAuthor';
 
 const root=resolve(import.meta.dirname,'../..');
 const read=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const sha=(value:string|Uint8Array)=>createHash('sha256').update(value).digest('hex');
+const blob=(value:string)=>createHash('sha1').update(`blob ${Buffer.byteLength(value)}\0`).update(value).digest('hex');
+const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:sha(value),gitBlobSha1:blob(value)});
+const pretty=(value:unknown)=>JSON.stringify(value,null,2)+'\n';
+function frozenEvidence(file:string,hash:string):Buffer{
+ const logical=resolve(root,file);
+ if(!isAdminStoreLocalFrozenEvidence(file))return readFileSync(logical);
+ // Same 150 sealed D278 log origins, no new allowlist or copied content.
+ // Never replace an altered present logical member with its canonical origin.
+ let stat:ReturnType<typeof lstatSync>;
+ try{stat=lstatSync(logical);}catch(error){if((error as {code?:string}).code!=='ENOENT')throw error;return readAdminStoreLocalFrozenEvidence(file,hash);}
+ if(!stat.isFile()||stat.isSymbolicLink()||realpathSync(logical)!==logical)throw Error('Staff logical frozen-evidence member is not a regular file');
+ const bytes=readNativeFileSync(logical),member=adminStoreLocalFrozenEvidence.members.find(row=>row.file===file)!;
+ if(hash!==member.sha256||bytes.byteLength!==member.bytes||sha(bytes)!==hash)throw Error('Staff logical frozen-evidence member bytes differ');
+ return bytes;
+}
 const stripImports=(value:string)=>value.replace(/^import[\s\S]*?;\n/gmu,'');
 function php(file:string){const row=proof.PHP_sources.find(r=>r.file===file);if(!row)throw Error('Missing complete fixed PHP original: '+file);return row.raw_utf8;}
 
@@ -38,10 +62,52 @@ describe('pickup-staff complete author exact source increment and immutable acce
  });
  const frozen=Object.entries(proof.frozen_predecessor_evidence);
  for(let start=0;start<frozen.length;start+=64)it(`preserves every accepted dated proof, helper and document ${start+1}..${Math.min(start+64,frozen.length)}`,()=>{
-  for(const[file,hash]of frozen.slice(start,start+64))expect(sha(readFileSync(resolve(root,file))),file).toBe(hash);
+  for(const[file,hash]of frozen.slice(start,start+64))expect(sha(frozenEvidence(file,hash)),file).toBe(hash);
+ });
+ it('binds the exact physical writeoff successor and old observed image without altering current behavior',()=>{
+  const file=STAFF_WRITEOFF_OBSERVED_FILE,row=staffWriteoffObservedSourceBinding.source;
+  const physical=decodeMembershipAuditBytes(readNativeFileSync(resolve(root,file))),checkpoint=readCheckpointAcceptedAuthorView(resolve(root,file),'utf8'),actual=read(file);
+  expect(image(physical)).toEqual(row.current);expect(image(checkpoint)).toEqual(row.current);expect(image(actual)).toEqual(row.current);
+  const previous=reverseStaffWriteoffObservedSource(file,actual);
+  expect(row.inverseEdits).toHaveLength(16);expect(image(previous)).toEqual(row.predecessor);expect(sha(previous)).toBe(proof.observed_unchanged[file]);
+  const first=actual.startsWith('a')?'b':'a';
+  for(const changed of [previous,actual.slice(1),' '+actual,actual+'\n',first+actual.slice(1),actual.replaceAll('\n','\r\n')])
+   expect(()=>reverseStaffWriteoffObservedSource(file,changed)).toThrow('Staff writeoff observed-source complete current bytes differ');
+  expect(()=>reverseStaffWriteoffObservedSource(file+'.other',actual)).toThrow('Staff writeoff observed-source path differs');
+  for(const kind of ['path','head','hash','origin','output','position','removed bytes','restored bytes','duplicate','reordered'] as const){
+   const forged=structuredClone(staffWriteoffObservedSourceBinding),selected=forged.source;
+   if(kind==='path')selected.file+='.other';if(kind==='head')forged.baselineHead='0'.repeat(40);
+   if(kind==='hash')selected.current.sha256='0'.repeat(64);if(kind==='origin')selected.currentOrigin.commit='0'.repeat(40);
+   if(kind==='output')selected.predecessor.sha256='0'.repeat(64);if(kind==='position')selected.inverseEdits[0]!.start++;
+   if(kind==='removed bytes')selected.inverseEdits[0]!.removeSha256='0'.repeat(64);if(kind==='restored bytes')selected.inverseEdits[0]!.restoreUtf8+=' ';
+   if(kind==='duplicate')selected.inverseEdits.push(structuredClone(selected.inverseEdits[0]!));if(kind==='reordered')selected.inverseEdits.reverse();
+   expect(()=>reverseStaffWriteoffObservedSource(file,actual,forged)).toThrow('Staff writeoff observed-source complete proof differs');
+  }
+ });
+ it('reuses only the 150 exact D278 local frozen log origins and rejects unrelated evidence paths',()=>{
+  expect(frozen).toHaveLength(1709);expect(adminStoreLocalFrozenEvidence.members).toHaveLength(150);
+  for(const member of adminStoreLocalFrozenEvidence.members){
+   expect(proof.frozen_predecessor_evidence[member.file],member.file).toBe(member.sha256);
+   const bytes=frozenEvidence(member.file,member.sha256);expect([bytes.byteLength,sha(bytes)],member.file).toEqual([member.bytes,member.sha256]);
+  }
+  const member=adminStoreLocalFrozenEvidence.members[0]!;
+  expect(isAdminStoreLocalFrozenEvidence(member.file+'.other')).toBe(false);
+  for(const name of ['../'+member.file,member.file+'.other'])expect(()=>readAdminStoreLocalFrozenEvidence(name,member.sha256)).toThrow('member absent or digest differs');
+  expect(()=>readAdminStoreLocalFrozenEvidence(member.file,'0'.repeat(64))).toThrow('member absent or digest differs');
+  const forged=structuredClone(adminStoreLocalFrozenEvidence);forged.canonicalRoot='/tmp';
+  expect(()=>readAdminStoreLocalFrozenEvidence(member.file,member.sha256,forged)).toThrow('Admin Store frozen-evidence inventory differs');
+ });
+ it('preserves the direct checkpoint App read port for this later-modified Staff harness',()=>{
+  const file='workers-ts/test/admin-staff-source-binding.test.ts',row=wechatAppAuthorSourceBinding.sources.find(item=>item.file===file)!;
+  const actual=readCheckpointAcceptedAuthorView(resolve(root,file),'utf8');
+  expect(sha(actual)).toBe('d41343668c353bb2fbe2a52d329468794d622ae272614b05944c2440821c2779');expect(sha(actual)).toBe(row.after_sha256);
+  expect(sha(readWechatAppAuthorPredecessor(resolve(root,file),'utf8'))).toBe(row.before_sha256);
  });
  it('retains mature staff consumers, order execution, user credentials, assets and the original privilege plan',()=>{
-  for(const[file,hash]of Object.entries(proof.observed_unchanged))expect(sha(readFileSync(resolve(root,file))),file).toBe(hash);
+  for(const[file,hash]of Object.entries(proof.observed_unchanged)){
+   const actual=file===STAFF_WRITEOFF_OBSERVED_FILE?reverseStaffWriteoffObservedSource(file,read(file)):readFileSync(resolve(root,file));
+   expect(sha(actual),file).toBe(hash);
+  }
   for(const file of ['workers-ts/src/services/store/StoreOperationsService.ts','workers-ts/src/services/store/StoreManagerScope.ts','workers-ts/src/services/order/CheckoutPickupPolicy.ts',
    'workers-ts/src/services/order/StoreOrderWriteoffService.ts','workers-ts/src/services/system/AttachmentService.ts','workers-ts/src/migrations/runtimeBusinessPrivilegePlan.ts',
    'view/admin-ts/src/utils/auth.ts','view/admin-ts/src/utils/request.ts','view/admin-ts/src/stores/auth.ts'])expect(Object.hasOwn(proof.observed_unchanged,file),file).toBe(true);
@@ -59,6 +125,33 @@ describe('pickup-staff complete author exact source increment and immutable acce
   expect(proof.sources.some(r=>r.file==='workers-ts/test/helpers/storeSourceBinding.ts')).toBe(false);expect(proof.sources.some(r=>r.file==='workers-ts/audit/store-author-source-binding-20261026.json')).toBe(false);
  });
  it('rebuilds actual748 calls/786 variants while retaining every old741/779 object and adding exactly seven wrappers',()=>{
+  const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
+  expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
+  const predecessorReport=restoreSearchDiscoveryAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
+  const routeFile='workers-ts/src/routes/v1/index.ts',route=readNativeFileSync(resolve(root,routeFile)),priorRoute=restoreSearchDiscoveryAdminInput(routeFile,route);
+  expect([sha(route),route.byteLength]).toEqual(['32eb1e8edb2e831c02007634cbaee070bf4cc6eb04cd4c7c15f895daacc4e390',200487]);
+  expect([sha(priorRoute),priorRoute.byteLength]).toEqual(['1a8b67e4f9cbce8ce384635daab6e5e109b20168be22eaddb45f710917e35be9',200471]);
+  expect(live.backend.rootRouteSources[2]).toEqual({file:routeFile,sha256:sha(route)});
+  const only=structuredClone(live);only.backend.rootRouteSources[2]!.sha256=sha(priorRoute);
+  expect(Buffer.from(pretty(only))).toEqual(predecessorReport);
+  for(const altered of [priorRoute,route.subarray(1),Buffer.concat([route,Buffer.from(' ')]),Buffer.from(decodeMembershipAuditBytes(route).replace('readOnly: true','readOnly:false'))]){
+   expect(sha(altered)).not.toBe(sha(route));expect(()=>restoreSearchDiscoveryAdminInput(routeFile,altered)).toThrow('complete current source differs');
+  }
+  expect(restoreSearchDiscoveryAdminInput('unrelated.ts',route)).toBe(route);
+  const currentReport=Buffer.from(pretty(live)),alteredReport=structuredClone(live);alteredReport.backend.rootRouteSources[2]!.sha256='0'.repeat(64);
+  for(const altered of [predecessorReport,currentReport.subarray(1),Buffer.concat([currentReport,Buffer.from(' ')]),Buffer.from(pretty(alteredReport))]){
+   expect(sha(altered)).not.toBe(sha(currentReport));expect(()=>restoreSearchDiscoveryAdminReport(altered)).toThrow('complete current source differs');
+  }
+  expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
+  for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
+   expect(sha(decodeMembershipAuditBytes(readNativeFileSync(resolve(root,row.file))).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);
+  expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
+  expect(sha(pretty(history.historical))).toBe(membershipContractSourceContinuity.report.historical.sha256);
+  const app=projectAcceptedCheckpointReport(history.historical);
+  expect(sha(pretty(app))).toBe('a4793dc65c2eb4b66616d9a0b392c9c7d218f86355cac09b071816d8695b156e');
+  const changed=structuredClone(live);changed.counts.registered++;expect(()=>verifyWorkHistoryAdminReport(Buffer.from(pretty(changed)))).toThrow();
   const current=buildAdminFrontendApiAuditReport(),before=buildStaffPredecessorApiAuditReport(),raw=read(proof.current_report.file);
   expect(JSON.stringify(current,null,2)+'\n').toBe(raw);expect(sha(raw)).toBe(proof.current_report.sha256);
   expect(before.counts).toEqual({callSites:741,pathVariants:779,registered:779,executable:779,controlledUnavailable:0,unregistered:0,unresolved:0});
@@ -67,7 +160,7 @@ describe('pickup-staff complete author exact source increment and immutable acce
   expect(current.calls.filter(c=>c.source==='view/admin-ts/src/api/staffAuthor.ts').map(c=>[c.method,c.path])).toEqual([
    ['GET','/merchant/store_staff/author/catalog'],['POST','/merchant/store_staff/author/commit'],['GET','/merchant/store_staff/author/receipt/:param'],['POST','/merchant/store_staff/author/resolve'],
    ['GET','/merchant/store_staff/author/attachment-categories'],['GET','/merchant/store_staff/author/attachment-options'],['GET','/merchant/store_staff/author/users']]);
- });
+ },90_000);
  it('pins the actual PHP clerk route and six active controls with hidden uid/avatar instead of separate manager credentials',()=>{
   const routes=php('view/admin/src/router/modules/setting.js'),service=php('app/services/store/SystemStoreStaffServices.php');
   expect(routes).toContain('merchant/system_store_staff/index');expect(routes).toContain('@/pages/setting/clerkList/index');

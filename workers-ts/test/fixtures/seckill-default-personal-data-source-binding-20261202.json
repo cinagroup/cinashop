@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "baseCommit": "848de55132930854310872968174d25f94526bd8",
+  "scope": "Two complete current source images for default seckill bought quantity and collection integration, with exact inverses to Git 848de551. Historical projection only; no full PHP envelope, runtime acceptance or deployment proof.",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/activity/ActivityService.ts",
+      "current": {
+        "bytes": 46723,
+        "sha256": "f75635a2833aaed186ad707419d026bfc87d7b9bb0f9e4d51b1a4534a3a1faeb",
+        "gitBlobSha1": "9de7d0031b945c42820f99f76d8a94ce823aac4c"
+      },
+      "predecessor": {
+        "bytes": 46216,
+        "sha256": "36c0430fd80f00bac538c00ad22db60578e3789ef1620b7f04f76717473b163a",
+        "gitBlobSha1": "daa86e0fe5ec09bdfa5b7ff7e05ce1980ccf2cb3"
+      },
+      "inverseEdits": [
+        {
+          "start": 55,
+          "after": [
+            "import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';\n",
+            "import { readSeckillDefaultCollection } from './SeckillDefaultCollection';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 336,
+          "after": [
+            "        !Number.isSafeInteger(uid) || uid < 0 || uid > 2_147_483_647 || !Number.isFinite(now.getTime())) {\n"
+          ],
+          "before": [
+            "        !Number.isSafeInteger(uid) || uid < 0 || !Number.isFinite(now.getTime())) {\n"
+          ]
+        },
+        {
+          "start": 340,
+          "after": [
+            "    return {...result.item,...await renderActivityDetailDesign(this.env?.APP_KEY,result.design),buy_num:result.buy_num,userCollect:result.userCollect};\n"
+          ],
+          "before": [
+            "    return {...result.item,...await renderActivityDetailDesign(this.env?.APP_KEY,result.design)};\n"
+          ]
+        },
+        {
+          "start": 367,
+          "after": [
+            "    const design = await readActivityDetailDesign(this.container.db,item,1,uid);\n",
+            "    const [buy_num,userCollect] = await Promise.all([\n",
+            "      readSeckillDefaultBoughtQuantity(this.container.db,{uid,activityId:item.id}),\n",
+            "      readSeckillDefaultCollection(this.container.db,{uid,baseProductId:product.id}),\n",
+            "    ]);\n",
+            "    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design,buy_num,userCollect};\n"
+          ],
+          "before": [
+            "    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design:await readActivityDetailDesign(this.container.db,item,1,uid)};\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/UserActivityController.ts",
+      "current": {
+        "bytes": 23610,
+        "sha256": "fc79e5a05b5b50d250fb9a6e13ba2e1cdec05717048aaa1793ca615780679a39",
+        "gitBlobSha1": "8bcef19e4d39afab4431d82f77a40f033c424ecf"
+      },
+      "predecessor": {
+        "bytes": 23489,
+        "sha256": "a7d2a78e04e70585bafef5e67cb7cb162f97726c1bfe7c2cd6e36180de4cbf9c",
+        "gitBlobSha1": "06c7ad39cb603712ef53ff78d922568c807e4ffb"
+      },
+      "inverseEdits": [
+        {
+          "start": 15,
+          "after": [
+            "import { jsonSeckillCurrentDetailSuccess } from '@/services/activity/SeckillDefaultDetailWire';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 499,
+          "after": [
+            "  return jsonSeckillCurrentDetailSuccess(c, await svc.seckillDetail(Number(c.req.param(\"id\")), new Date(), c.get(\"uid\") ?? 0));\n"
+          ],
+          "before": [
+            "  return jsonOk(c, await svc.seckillDetail(Number(c.req.param(\"id\")), new Date(), c.get(\"uid\") ?? 0));\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

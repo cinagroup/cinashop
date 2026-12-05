@@ -335,6 +335,30 @@ test('actual activity bargain tab paginates and only navigates a current catalog
   } finally { r.stop(); }
 });
 
+test('registered bargain page preserves the base old price, visible brand, image and real participant count independently', async () => {
+  const actual = { ...item(40), image: '/static/bargain-product.png', brand_name: '𠀀'.repeat(60), ot_price: 99.9, people: 0 };
+  const r = activitySetup(() => ({ data: [actual, item(41)] }));
+  try {
+    await r.start({ type: 'bargain' }); const page = r.checkout;
+    assert.deepEqual(page.bargainList.value[0], { id: 40, title: actual.title, image: actual.image, price: '10.00', minimum: '2.00',
+      ot_price: '99.90', people: 0, brand_name: actual.brand_name });
+    assert.equal(page.bargainList.value[1].people, undefined);
+    assert.equal(page.bargainList.value[1].ot_price, undefined);
+    assert.equal(page.bargainList.value[1].brand_name, undefined);
+    const source = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../src/pages/activity/index.vue'), 'utf8');
+    const card = source.slice(source.indexOf('v-for="g in bargainList"'), source.indexOf('class="go-btn"', source.indexOf('v-for="g in bargainList"')));
+    assert.match(card, /:src="g.image"/); assert.match(card, /g.brand_name/); assert.match(card, /g.people !== undefined/);
+    assert.match(card, /人正在参与/); assert.match(card, /g.ot_price !== undefined/); assert.match(card, /g.minimum/);
+    page.goBargain(40); assert.deepEqual(r.navigations, ['/pages/activity/bargainDetail?id=40']);
+  } finally { r.stop(); }
+  for (const patch of [{ people: -1 }, { people: '1' }, { ot_price: -1 }, { brand_name: '𠀀'.repeat(101) }]) {
+    const bad = activitySetup(() => ({ data: [{ ...actual, ...patch }] })); try {
+      await bad.start({ type: 'bargain' });
+      assert.deepEqual(bad.checkout.bargainList.value, []); assert.ok(bad.checkout.bargainError.value);
+    } finally { bad.stop(); }
+  }
+});
+
 test('late activity catalogue responses do not survive hide, tab changes or unload', async () => {
   for (const boundary of ['hide', 'tab', 'unload']) {
     const pending = deferred(), r = activitySetup(c => c.data.page === 2 ? pending.promise : { data: [item(40)] }); try {

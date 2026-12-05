@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto';
-import { closeSync, openSync } from 'node:fs';
-import { readRechargeNoticePredecessorFile as readFileSync } from './helpers/rechargeRefundSourceContinuity';
+import { closeSync, openSync, readFileSync as readNativeFileSync } from 'node:fs';
+import { readRechargeNoticePredecessorFile as readFileSync, readMembershipContinuityHistoricalFile } from './helpers/rechargeRefundSourceContinuity';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { REGISTERED_PAGE_ROUTES, resolveRegisteredPageRoute } from '../../view/uniapp-ts/src/config/navigation';
-import { buildAdminFrontendApiAuditReport } from '../scripts/admin-frontend-api-audit';
+import { REGISTERED_PAGE_ROUTES as liveRoutes, resolveRegisteredPageRoute } from '../../view/uniapp-ts/src/config/navigation';
+import { buildMembershipAuditHistory, projectDatedMembershipAuditReport as projectMembershipHistoricalReport } from './helpers/membershipLiveAuditHistory';
+import { projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';
 import {
   MEMBERSHIP_SOURCE_CONTINUITY_FILE, MEMBERSHIP_SOURCE_CONTINUITY_SHA,
   membershipContractSourceContinuity as proof,
   projectMembershipHistoricalSource, projectMembershipHistoricalRoutes,
-  projectMembershipHistoricalReport, readMembershipContinuityHistoricalFile,
   assertMembershipReportInputInventory,
   type MembershipHistoryImage,
 } from './helpers/membershipContractSourceContinuity';
@@ -23,8 +23,8 @@ const sha = (value: string | Uint8Array) => createHash('sha256').update(value).d
 const blob = (value: string | Uint8Array) => createHash('sha1').update('blob ' + Buffer.byteLength(value) + '\0').update(value).digest('hex');
 const text = (file: string) => readFileSync(resolve(root, file), 'utf8');
 const image = (value: string | Uint8Array): MembershipHistoryImage => ({ bytes: Buffer.byteLength(value), sha256: sha(value), gitBlobSha1: blob(value) });
-let currentReport: ReturnType<typeof buildAdminFrontendApiAuditReport> | undefined;
-const report = () => currentReport ??= buildAdminFrontendApiAuditReport();
+const REGISTERED_PAGE_ROUTES = projectRoutesToMembership(liveRoutes);
+const report = () => buildMembershipAuditHistory().dated;
 
 describe('dated 7e41 membership contract source continuity before older proofs', () => {
   it('pins the independent complete proof and distinguishes committed evolution from historical source views', () => {
@@ -145,7 +145,7 @@ describe('dated 7e41 membership contract source continuity before older proofs',
     }
     expect(() => readMembershipContinuityHistoricalFile(file, 'ascii')).toThrow('requires exact UTF8 or bytes');
     const fd = openSync(file, 'r');
-    try { expect(readMembershipContinuityHistoricalFile(fd, 'utf8')).toBe(actual); }
+    try { expect(readMembershipContinuityHistoricalFile(fd, 'utf8')).toBe(readNativeFileSync(file, 'utf8')); }
     finally { closeSync(fd); }
     const unrelated = resolve(root, 'workers-ts/tsconfig.json');
     expect(readMembershipContinuityHistoricalFile(unrelated)).toEqual(readFileSync(unrelated));

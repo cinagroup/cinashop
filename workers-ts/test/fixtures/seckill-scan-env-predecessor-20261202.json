@@ -1,0 +1,24 @@
+{
+  "file": "workers-ts/src/env.ts",
+  "predecessorCommit": "351025758d3263d5a63615ba9f69042b5d0a5991",
+  "current": {
+    "bytes": 27901,
+    "sha256": "1b7652c31eace5129cdbfb35ea55862c6242800d3e4f634adfab06b8236cdd29",
+    "gitBlobSha1": "4a0ff2c41bb18bba3035e64073343b383d2deef5"
+  },
+  "predecessor": {
+    "bytes": 27698,
+    "sha256": "b00bd60c9c91f9c48726aad695681238749a63f3574d1ad89c07d41e62534819",
+    "gitBlobSha1": "c704ed9b3e65ac0509f9bb56ddf83d88b2e7f130"
+  },
+  "additions": [
+    {
+      "start": 90,
+      "lines": [
+        "  /** Independently commissioned legacy site_url for temporary seckill scans.\n",
+        "   * Set only after the ticket and scan-delivery schemas and roles are ready. */\n",
+        "  SECKILL_QR_CALLBACK_SITE_ORIGIN?: string;\n"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "uni-runtime-ci-partition/v1",
+  "predecessorCommit": "c8e489d49e82632c127b18fc4cd4046dd032a358",
+  "predecessorTree": "38faa04aa197bb3090138e1c1e14cb943cd58e4b",
+  "package": {
+    "bytes": 13529,
+    "sha256": "8dadbccf7ae03c8b040267766eceb0dadcc9bb30cf29506db439790619273555",
+    "gitBlobSha1": "1aca16ba1f699571b55d8856c320b6e74adaf88c"
+  },
+  "packageLock": {
+    "bytes": 422076,
+    "sha256": "c677671514769461c6c770194ec093168453c21aba24c09be389eb949eb0b3fe",
+    "gitBlobSha1": "0635ebf04990d513eabc0924e15384e7f403ce62"
+  },
+  "toolchain": {
+    "sha256": "65d096430237769112d4feef7434d3d9eb76663af532c5291344632c0449a9b4",
+    "nodeCount": 100,
+    "nodeOrderedSha256": "b9400a5d12ef3aebb8050d29aff1292c04a1553c5280d05e5920fcb7749d820e",
+    "tailCount": 24,
+    "tailOrderedSha256": "76a6410060b2757b7c854b20bdc500d2f211b2755d2f9af9f5481efdf9ed5207"
+  },
+  "groups": [
+    {
+      "id": "node-1",
+      "kind": "node",
+      "start": 0,
+      "end": 25
+    },
+    {
+      "id": "node-2",
+      "kind": "node",
+      "start": 25,
+      "end": 50
+    },
+    {
+      "id": "node-3",
+      "kind": "node",
+      "start": 50,
+      "end": 75
+    },
+    {
+      "id": "node-4",
+      "kind": "node",
+      "start": 75,
+      "end": 100
+    },
+    {
+      "id": "tail-1",
+      "kind": "tail",
+      "start": 0,
+      "end": 8
+    },
+    {
+      "id": "tail-2",
+      "kind": "tail",
+      "start": 8,
+      "end": 16
+    },
+    {
+      "id": "tail-3",
+      "kind": "tail",
+      "start": 16,
+      "end": 24
+    }
+  ],
+  "originalCore": {
+    "jobGraphSha256": "7a510b3755d160be1e004c384f31573af33d21823a5ab92b39d1e0b213035316",
+    "commandSha256": "00136ad541530076255e8ec20fed19235977a7cdcaef6d8a1439d095ed6b5149"
+  },
+  "originalAggregateGraphSha256": "d10d41bcab3058431045a4ee7dd1105442fb9a71d4558621c8adb42c42cca691",
+  "unchangedWorkflowGraphSha256": "b3d89149c74d95922a236a92021ed4585dc63b95d0a701b227f9a2d2c38e2440"
+}

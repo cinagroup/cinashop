@@ -319,6 +319,23 @@ test('actual activity page selects the slot ID, pages with limit 20 and navigate
   } finally { r.stop(); }
 });
 
+test('actual activity page retains admitted legacy metadata and sanitizes label and frame URLs', async () => {
+  const item = { ...listItem(20), brand_name: '𠀀'.repeat(60), activity_image: '/static/frame.png',
+    percent: 0.2, discount_num: 9.8, store_label: [
+      { id: 1, label_name: '𠀀'.repeat(130), icon: '/static/tag.png' },
+      { id: 2, label_name: '图片安全回退', icon: 'javascript:alert(1)' },
+    ] };
+  const r = activitySetup({ list: () => ({ data: [item] }) });
+  try {
+    await r.start();
+    assert.deepEqual(r.checkout.seckillList.value[0], { ...item,
+      store_label: [item.store_label[0], { ...item.store_label[1], icon: '' }],
+    });
+    r.checkout.goSeckill(20);
+    assert.deepEqual(r.navigations, ['/pages/activity/seckillDetail?id=20']);
+  } finally { r.stop(); }
+});
+
 test('late success or failure for a previous time slot cannot replace the newly selected slot', async () => {
   for (const obsolete of [{ data: [listItem(400)] }, { status: 500, msg: 'Obsolete slot failure' }]) {
     const pending = deferred(); const r = activitySetup({ list: call => call.url === '/api/seckill/list/4' && call.data.page === 2
@@ -379,3 +396,8 @@ test('hide, tab switch and unload invalidate activity reads and navigation; reen
     } finally { r.stop(); }
   }
 });
+
+// Exercise the official-account lottery landing alongside the existing H5
+// activity runtime suite without changing the historical package manifest.
+require('./legacy-invite-lottery-h5.test.cjs');
+require('./lottery-records-runtime.test.cjs');

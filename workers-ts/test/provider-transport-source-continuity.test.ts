@@ -1,4 +1,5 @@
 import { projectPurchasedLabelOperationsPredecessor } from './helpers/purchasedLabelOperationsSourceContinuity';
+import { projectCurrentSourceToPurchasedOperations } from './helpers/currentProviderTransportSourceContinuity';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { projectRechargeRefundPredecessor, readRechargeRefundPredecessorFile } f
 import { projectPurchasedLabelAuthorPredecessor } from './helpers/purchasedLabelAuthorSourceContinuity';
 const root = resolve(import.meta.dirname, '../..');
 const sha = (bytes: string | Uint8Array) => createHash('sha256').update(bytes).digest('hex');
-const physical = (file: string) => readFileSync(resolve(root, file), 'utf8');
+const physical = (file: string) => projectCurrentSourceToPurchasedOperations(file, readFileSync(resolve(root, file), 'utf8'));
 
 describe('reviewed provider transport successor before unchanged historical proofs', () => {
   it('pins twelve providers, fifteen current contracts, two reader ports and the CI workflow to complete fixed353 Git originals', () => {

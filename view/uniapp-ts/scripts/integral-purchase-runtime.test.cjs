@@ -29,7 +29,8 @@ function setup({ detail = call => ({ data: catalogue(Number(call.url.split('/').
       if (call.url === '/api/collect/del') return { data: null };
       if (call.url === '/api/user/spread') return bind(call);
       if (call.url === '/api/store_integral/list') return { data: [{ id: 70, product_id: 8, title: '积分商品', image: '/api/assets/42?sig=preview', integral: 120, price: 0.1, sales: 5, stock: 9 }] };
-      if (call.url === '/api/user/info') return { data: { integral: 500 } };
+      if (call.url === '/api/store_integral/category') return { data: [{label:'低积分', value:'0-200'}] };
+      if (call.url === '/api/store_integral/index') return { data: { integral: 500, list: [], banner: [] } };
       throw new Error(`Unexpected integral I/O ${call.url}`);
     } });
 }
@@ -260,16 +261,79 @@ test('mall detail cancellation and late list/user responses do not reopen sheets
 
 test('late actor-owned points and mall catalogue cannot replace a new account view', async () => {
   for (const boundary of ['points','list']) {
-    const gate = deferred();
+    const gate = deferred(); let homeCalls=0, listCalls=0;
+    const row={id:71,product_id:9,title:'新会员可见商品',image:'',integral:20,price:0,sales:0,stock:1};
     const r = runtime({ component: 'pages/user/integral.vue', send: call => {
-      if (call.url.endsWith('/store_integral/list')) return boundary === 'list' ? gate.promise : { data: [] };
-      if (call.url.endsWith('/user/info')) return gate.promise;
+      if (call.url.endsWith('/store_integral/list')) {
+        if(++listCalls===1)return boundary==='list'?gate.promise:{data:[]};
+        return {data:[row]};
+      }
+      if (call.url.endsWith('/store_integral/category')) return {data:[]};
+      if (call.url.endsWith('/store_integral/index')) {
+        if(++homeCalls===1)return boundary==='points'?gate.promise:{data:{integral:500,list:[]}};
+        return {data:{integral:200,list:[]}};
+      }
       throw new Error(`Unexpected I/O ${call.url}`);
     } });
-    try { await r.start(); r.auth.setLogin('new-account', 22); gate.resolve({ data: boundary === 'list' ? [{ id:70 }] : { integral:900 } }); await tick();
-      assert.equal(r.checkout.list.value.length, 0); assert.equal(r.checkout.points.value, '待读取'); assert.equal(r.checkout.listError.value, '');
+    try { await r.start(); r.auth.setLogin('new-account', 22); gate.resolve({ data: boundary === 'list' ? [{ id:70 }] : { integral:900,list:[{id:70}] } }); await tick();
+      assert.deepEqual(r.checkout.list.value.map(item=>item.id), [71]); assert.equal(r.checkout.points.value, '200'); assert.equal(r.checkout.listError.value, '');
+      assert.equal(r.checkout.recommended.value.length,0);
     } finally { r.stop(); }
   }
+});
+
+test('actual integral storefront loads configured recommendations, independent range navigation and subsequent pages without reservation', async () => {
+  const item=(id,patch={})=>({id,product_id:id+100,title:'积分商品'+id,image:'/static/integral.png',integral:50,price:1.5,sales:3,stock:2,...patch});
+  const next=deferred();let firstPageTwo=true;
+  const r=runtime({component:'pages/user/integral.vue',send:call=>{
+    if(call.url.endsWith('/store_integral/index'))return {data:{integral:321,list:[item(100,{title:'真实推荐'})],banner:[]}};
+    if(call.url.endsWith('/store_integral/category'))return {data:[{label:'低积分',value:'0-100'},{label:'高积分',value:'101-500'}]};
+    if(call.url.endsWith('/store_integral/list')){
+      if(call.data.range==='101-500')return {data:[item(201,{integral:200,brand_name:'真实品牌',sales:12})]};
+      if(call.data.range==='0-100'&&call.data.page===2&&firstPageTwo){firstPageTwo=false;return next.promise;}
+      return {data:call.data.page===1?Array.from({length:20},(_,i)=>item(i+1)):[]};
+    }
+    throw Error(`Unexpected storefront I/O ${call.url}`);
+  }});
+  try {
+    await r.start(); const p=r.checkout;
+    assert.equal(p.points.value,'321');assert.deepEqual(p.recommended.value.map(row=>row.id),[100]);
+    assert.deepEqual(p.ranges.value.map(row=>row.value),['0-100','101-500']);assert.equal(p.list.value.length,20);
+    p.selectRange('invented');assert.equal(p.selectedRange.value,'');
+    p.selectRange('0-100');await tick();assert.equal(p.page.value,1);
+    r.hooks.onReachBottom();await tick();assert.equal(p.listLoading.value,true);
+    p.selectRange('101-500');await tick();
+    next.resolve({data:[item(99)]});await tick();
+    assert.equal(p.page.value,1);assert.deepEqual(p.list.value.map(row=>row.id),[201]);assert.equal(p.hasMore.value,false);
+    assert.equal(p.list.value[0].brand_name,'真实品牌');assert.equal(p.list.value[0].sales,12);
+    p.openDetail(99);assert.equal(r.navigations.length,0);p.openDetail(201);p.openDetail(100);
+    assert.deepEqual(r.navigations,['/pages/activity/integralDetail?id=201','/pages/activity/integralDetail?id=100']);
+    assert.deepEqual(r.calls.filter(call=>call.url.endsWith('/store_integral/list')).map(call=>call.data),[
+      {page:1,limit:20},{page:1,limit:20,range:'0-100'},{page:2,limit:20,range:'0-100'},{page:1,limit:20,range:'101-500'}
+    ]);
+    const source=require('node:fs').readFileSync(path.resolve(__dirname,'../src/pages/user/integral.vue'),'utf8');
+    for(const field of ['热门推荐','recommend','g.brand_name','已有{{ g.sales }}人兑换','range.value','loadMore','积分抽奖'])assert.ok(source.includes(field),field);
+    assert.equal(adds(r).length,0);
+  }finally{r.stop();}
+});
+
+test('integral storefront retries only the failed page, rejects duplicates and keeps malformed range separate from the catalogue', async()=>{
+  const item=id=>({id,product_id:id+100,title:'积分商品'+id,image:'',integral:50,price:0,sales:0,stock:1});let fails=true;
+  const r=runtime({component:'pages/user/integral.vue',authenticated:false,send:call=>{
+    if(call.url.endsWith('/store_integral/category'))return {data:[{label:'无效',value:'-4-50'}]};
+    if(call.url.endsWith('/store_integral/list')){
+      if(call.data.page===1)return {data:Array.from({length:20},(_,i)=>item(i+1))};
+      return fails?{status:400,msg:'Synthetic page unavailable'}:{data:[item(20)]};
+    }
+    throw Error(`Unexpected guest I/O ${call.url}`);
+  }});
+  try{await r.start();const p=r.checkout;
+    assert.equal(p.points.value,'未登录');assert.ok(p.categoryError.value);assert.equal(p.list.value.length,20);
+    p.loadMore();await tick();assert.ok(p.listError.value);assert.equal(p.page.value,1);assert.equal(p.list.value.length,20);
+    fails=false;p.retryList();await tick();assert.match(p.listError.value,/目录已变化/);assert.equal(p.page.value,1);
+    assert.deepEqual(r.calls.filter(c=>c.url.endsWith('/store_integral/list')).map(c=>c.data.page),[1,2,2]);
+    assert.equal(r.calls.some(c=>c.url.endsWith('/store_integral/index')),false);
+  }finally{r.stop();}
 });
 
 test('actual collection toggle uses the related ordinary product id and category, never integral activity id', async () => {
@@ -407,4 +471,18 @@ test('actual poster canvas encodes the full plain URL with a quiet border, displ
     p.save();assert.deepEqual(calls.find(v=>v[0]==='export'),['export',320,580,640,1160]);assert.deepEqual(calls.find(v=>v[0]==='save'),['save','/temporary/poster.png']);assert.equal(p.saving.value,false);
     unmounts.forEach(fn=>fn());scope.stop();assert.equal(adds(r).length,0);
   }finally{r.stop();global.window=oldWindow;}
+});
+
+test('the registered points mall opens exchange orders without touching the points ledger or purchasing', async () => {
+  const r = setup({ mall: true });
+  try {
+    await r.start({});
+    const source = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../src/pages/user/integral.vue'), 'utf8');
+    assert.match(source, /@tap="goExchangeOrders">兑换记录<\/button>/);
+    const count = r.calls.length;
+    r.checkout.goExchangeOrders();
+    r.checkout.goLogs();
+    assert.deepEqual(r.navigations, ['/pages/order/list?order_type=4', '/pages/user/integralLogs']);
+    assert.equal(r.calls.length, count);
+  } finally { r.stop(); }
 });

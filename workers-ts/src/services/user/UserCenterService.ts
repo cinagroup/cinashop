@@ -224,7 +224,7 @@ function normalizedAddressSegments(values: readonly string[]): string[] {
   return raw.filter((segment, index) => index === 0 || segment !== raw[index - 1]);
 }
 
-async function findCityAreaBySegments(
+export async function findCityAreaBySegments(
   db: DbClient,
   segments: readonly string[],
 ): Promise<{ id: number; path: string; matched: number } | null> {
@@ -246,21 +246,24 @@ async function findCityAreaBySegments(
   if (!first[0]) return null;
   let selected = first[0];
   let matched = 1;
-  const pathIds = [selected.id];
   for (const segment of segments.slice(1)) {
+    // A repeated municipality name is collapsed before this walk. The next
+    // match can therefore be a deeper descendant, not a direct child. Keep
+    // its full stored ancestor path instead of reconstructing it from labels.
+    if (!/^\/(?:[1-9]\d*\/)*$/.test(selected.path)) break;
+    const prefix = `${selected.path}${selected.id}/`;
     const descendants = await db
       .select({ id: cityArea.id, path: cityArea.path })
       .from(cityArea)
       .where(and(
-        like(cityArea.path, `/${pathIds.join("/")}/%`),
+        like(cityArea.path, `${prefix}%`),
         eq(cityArea.name, segment),
       ))
       .orderBy(asc(cityArea.id))
       .limit(1);
-    if (!descendants[0]) break;
+    if (!descendants[0] || !descendants[0].path.startsWith(prefix)) break;
     selected = descendants[0];
     matched++;
-    pathIds.push(selected.id);
   }
   return { ...selected, matched };
 }

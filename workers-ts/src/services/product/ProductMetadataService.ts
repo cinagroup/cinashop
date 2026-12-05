@@ -121,7 +121,7 @@ export interface MetadataOwner {
   relationId: number;
 }
 
-interface RuleDimension {
+export interface RuleDimension {
   value: string;
   detail: string[];
 }

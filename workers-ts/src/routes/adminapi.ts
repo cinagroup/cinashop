@@ -276,10 +276,11 @@ adminapiRoutes.get("/work/group_chat_auth", adminAuth, AdminEnterpriseWechat.gro
 adminapiRoutes.get("/work/label", adminAuth, AdminEnterpriseWechat.labels);
 adminapiRoutes.get("/work/group_template", adminAuth, AdminEnterpriseWechat.templates);
 adminapiRoutes.get("/work/moment", adminAuth, AdminEnterpriseWechat.moments);
+adminapiRoutes.get("/work/moment/:id", adminAuth, AdminEnterpriseWechat.momentDetail);
 adminapiRoutes.get("/work/welcome", adminAuth, AdminEnterpriseWechat.welcomes);
 adminapiRoutes.get("/work/contact_action", adminAuth, AdminEnterpriseWechat.contactActions);
 adminapiRoutes.post("/work/contact_action/:id/decision", adminAuth, AdminEnterpriseWechat.decideContactAction);
-
+adminapiRoutes.get("/work/channel/cate", adminAuth, AdminEnterpriseWechat.channelCategories);
 adminapiRoutes.get("/work/client/synch", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable);
 adminapiRoutes.post("/work/synchMember", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable);
 adminapiRoutes.post("/work/client/batchLabel", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable);
@@ -1603,6 +1604,9 @@ adminapiRoutes.get("/marketing/coupon-issues/:id", adminAuth, AdminCouponIssue.d
 adminapiRoutes.post("/marketing/coupon-issues", adminAuth, AdminCouponIssue.create);
 adminapiRoutes.post("/marketing/coupon-issues/:id/status", adminAuth, AdminCouponIssue.status);
 adminapiRoutes.delete("/marketing/coupon-issues/:id", adminAuth, AdminCouponIssue.remove);
+
+adminapiRoutes.get("/order/product-label-tasks", adminAuth, AdminOrderOutbox.orderPurchasedLabelList);
+adminapiRoutes.post("/order/product-label-tasks/:id/replay", adminAuth, AdminOrderOutbox.orderPurchasedLabelReplay);
 
 // ─── 未实现端点兜底 (必须最后注册, 否则吞掉后续路由) ─────────
 adminapiRoutes.all("/*", (c) =>

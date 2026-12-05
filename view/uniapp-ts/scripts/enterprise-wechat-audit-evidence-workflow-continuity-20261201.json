@@ -1,0 +1,33 @@
+{
+  "schema": "enterprise-wechat-audit-evidence-workflow-continuity/v1",
+  "file": ".github/workflows/workers-runtime-linux.yml",
+  "current": {
+    "bytes": 28288,
+    "sha256": "65ef8337f9868973255da6c0beedd7610aa6a2baef8927d693c67db48a381360",
+    "gitBlobSha1": "4a92f2798d189a3297870aadfdc9a9ad81a95335"
+  },
+  "predecessor": {
+    "bytes": 27788,
+    "sha256": "4e27a1597458f2a5c2e8cc9711e903197deac879d184578ffefd841f809bf7a5",
+    "gitBlobSha1": "76af2d418140399094b21a919c9d68ca2797dc45"
+  },
+  "inverseEdits": [
+    {
+      "start": 523,
+      "after": [
+        "      - name: Preserve Uni live audit evidence even on failure\n",
+        "        if: ${{ always() }}\n",
+        "        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4\n",
+        "        with:\n",
+        "          name: uni-live-audit-${{ github.sha }}\n",
+        "          path: |\n",
+        "            ${{ runner.temp }}/cinashop-d3-audit-*/audit.stdout.bin\n",
+        "            ${{ runner.temp }}/cinashop-d3-audit-*/audit.stderr.bin\n",
+        "            ${{ runner.temp }}/cinashop-d3-audit-*/audit.metadata.json\n",
+        "          if-no-files-found: ignore\n",
+        "\n"
+      ],
+      "before": []
+    }
+  ]
+}

@@ -105,7 +105,8 @@ export async function diyCommerceFixture(now = new Date(), options: { namespace?
     await f.db.insert(storeCombination).values([
       { id: 1801, productId: 603, storeName: '真实三人拼团1801', price: '0.00', otPrice: '15.00', people: 3, quota: 4, quotaShow: 10, stock: 4, sort: 10 },
       { id: 1802, productId: 611, storeName: '隐藏拼团旁观', isShow: 0, sort: 999 },
-    ].map(row => ({ ...row, image: '/static/logo.png' })));
+    ].map(row => ({ ...row, image: '/static/logo.png',
+      startTime: new Date((seconds - 3600) * 1000), stopTime: new Date((seconds + 3600) * 1000) })));
     await f.db.insert(storePink).values([
       { id: 2401, uid: 11, combinationId: 1801, productId: 603, status: 2, isRefund: 0, addTime: seconds - 60 },
       { id: 2402, uid: 22, combinationId: 1801, productId: 603, status: 2, isRefund: 0, addTime: seconds - 120 },

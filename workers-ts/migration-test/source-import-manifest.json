@@ -1,0 +1,910 @@
+{
+  "schema": "portable-c233-test-import-v1",
+  "sourceManifest": "contact-action-history-runtime-source-20261201/source-manifest.json",
+  "sourceCount": 85,
+  "files": [
+    {
+      "source": "view/admin-ts/test/WelcomeCrudPanel.test.ts",
+      "sourceSha256": "f1f262408d212da8bb36ae153b138dea60b3cc6b9358f3eaae38f8ef0644a87a",
+      "target": "view/admin-ts/migration-test/WelcomeCrudPanel.test.ts",
+      "sha256": "f1f262408d212da8bb36ae153b138dea60b3cc6b9358f3eaae38f8ef0644a87a",
+      "bytes": 11305,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/contact-action-read.test.ts",
+      "sourceSha256": "f5c8354b65ed134de7125ad1277552ec287551eddc711584c89bd7827957d8db",
+      "target": "view/admin-ts/migration-test/contact-action-read.test.ts",
+      "sha256": "f5c8354b65ed134de7125ad1277552ec287551eddc711584c89bd7827957d8db",
+      "bytes": 4112,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/contact-action-recovery-panel.test.ts",
+      "sourceSha256": "dca2bbc64355e0ce5547f5909546c75d18efa9dd7f0bcfad8c2b39604d369390",
+      "target": "view/admin-ts/migration-test/contact-action-recovery-panel.test.ts",
+      "sha256": "dca2bbc64355e0ce5547f5909546c75d18efa9dd7f0bcfad8c2b39604d369390",
+      "bytes": 7251,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/contactActionDecision.test.ts",
+      "sourceSha256": "f2dc2c3f86b2e934ace26c437cd6683bfdb22ae5c04c1866309b42deb98a26a4",
+      "target": "view/admin-ts/migration-test/contactActionDecision.test.ts",
+      "sha256": "f2dc2c3f86b2e934ace26c437cd6683bfdb22ae5c04c1866309b42deb98a26a4",
+      "bytes": 7009,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/contactActionPendingStore.test.ts",
+      "sourceSha256": "a15cccc40b9f59e8870b0999ec14e28eb80f9ad68286e660cae70938dda24891",
+      "target": "view/admin-ts/migration-test/contactActionPendingStore.test.ts",
+      "sha256": "a15cccc40b9f59e8870b0999ec14e28eb80f9ad68286e660cae70938dda24891",
+      "bytes": 2027,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/enterprise-wechat-presentation.test.ts",
+      "sourceSha256": "670499824a5dd76f1af9100520d0fdb7fa8a38c284010b66dd25ee1bda79ec82",
+      "target": "view/admin-ts/migration-test/enterprise-wechat-presentation.test.ts",
+      "sha256": "670499824a5dd76f1af9100520d0fdb7fa8a38c284010b66dd25ee1bda79ec82",
+      "bytes": 1201,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/enterprise-welcome-catalog.test.ts",
+      "sourceSha256": "7e7dfc1f2c296a26ccd2bc7897b98665689c0ca19d356da92e4d4989cc4b157b",
+      "target": "view/admin-ts/migration-test/enterprise-welcome-catalog.test.ts",
+      "sha256": "7e7dfc1f2c296a26ccd2bc7897b98665689c0ca19d356da92e4d4989cc4b157b",
+      "bytes": 2346,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/latest-result-gate.test.ts",
+      "sourceSha256": "af035a114f1dc426bb129f36529e57c9304a038c69a55a13d81679025eb38c77",
+      "target": "view/admin-ts/migration-test/latest-result-gate.test.ts",
+      "sha256": "af035a114f1dc426bb129f36529e57c9304a038c69a55a13d81679025eb38c77",
+      "bytes": 1602,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/useWelcomeCrud.test.ts",
+      "sourceSha256": "d8eac6e239f35965cde005f4ea09cea2abab8f22b658df9a61e0b6d6bffebba1",
+      "target": "view/admin-ts/migration-test/useWelcomeCrud.test.ts",
+      "sha256": "6849fe66d6ad5d1ba878d334ffdc2319a6ef21ffbfc81f875ab1b16054c546ff",
+      "bytes": 11268,
+      "mode": "0o664",
+      "changes": [
+        "frontend fixture path rebase"
+      ]
+    },
+    {
+      "source": "view/admin-ts/test/welcomeAxiosTransform.test.ts",
+      "sourceSha256": "52a5565331eb849f4c7bb4e600f1f507759883a390ec4e657ee6a2411191fe52",
+      "target": "view/admin-ts/migration-test/welcomeAxiosTransform.test.ts",
+      "sha256": "52a5565331eb849f4c7bb4e600f1f507759883a390ec4e657ee6a2411191fe52",
+      "bytes": 1966,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/welcomeCrudTransport.test.ts",
+      "sourceSha256": "d73073ca4a75134344dc6eaa826aa868cbbf6f19959c7468ea379268c6a2107f",
+      "target": "view/admin-ts/migration-test/welcomeCrudTransport.test.ts",
+      "sha256": "d73073ca4a75134344dc6eaa826aa868cbbf6f19959c7468ea379268c6a2107f",
+      "bytes": 8859,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/welcomePanelModel.test.ts",
+      "sourceSha256": "938d1e325442ede2b601c09f6d9fe62cd6c421f68576e1bfbf6aee13ef500d7e",
+      "target": "view/admin-ts/migration-test/welcomePanelModel.test.ts",
+      "sha256": "938d1e325442ede2b601c09f6d9fe62cd6c421f68576e1bfbf6aee13ef500d7e",
+      "bytes": 2948,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "view/admin-ts/test/welcomeRouterBridge.test.ts",
+      "sourceSha256": "22b420803c0a51952059ec2a620edf702a8147da1dc7b34c969cc2072652ec31",
+      "target": "view/admin-ts/migration-test/welcomeRouterBridge.test.ts",
+      "sha256": "cc28c546ec834a6eb3da494298632d2fbb356db0a041e19535b36a8b179194dd",
+      "bytes": 9427,
+      "mode": "0o664",
+      "changes": [
+        "frontend fixture path rebase"
+      ]
+    },
+    {
+      "source": "view/admin-ts/test/welcomeScopedList.test.ts",
+      "sourceSha256": "b04c2295d11b2afddb6fe9ec6755baf159024bc3fad00cc179cfca2005101196",
+      "target": "view/admin-ts/migration-test/welcomeScopedList.test.ts",
+      "sha256": "013301a7b77aa6363949a07269e7b37d9f47ad0fd40c729723a54afb3ae4e6da",
+      "bytes": 8184,
+      "mode": "0o664",
+      "changes": [
+        "frontend fixture path rebase"
+      ]
+    },
+    {
+      "source": "view/admin-ts/test/welcomeSessionEpoch.test.ts",
+      "sourceSha256": "cf65670b36ab60c565c20e83ec2450fee367390d56a6123c25e7f035c0cdbe78",
+      "target": "view/admin-ts/migration-test/welcomeSessionEpoch.test.ts",
+      "sha256": "cf65670b36ab60c565c20e83ec2450fee367390d56a6123c25e7f035c0cdbe78",
+      "bytes": 1129,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "workers-ts/fixture/0194_work_contact_action_runtime.sql",
+      "sourceSha256": "00974335f334592c61e95c83ca94d9ca460e8e595c9d32db715a4350629ccb47",
+      "target": "workers-ts/migration-test/fixture/0194_work_contact_action_runtime.sql",
+      "sha256": "00974335f334592c61e95c83ca94d9ca460e8e595c9d32db715a4350629ccb47",
+      "bytes": 5183371,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "workers-ts/fixture/0195_work_callback_other_source122.sql",
+      "sourceSha256": "a3e91cff1ab3ac8f3ac049653322022b3558bca9d2e9e24d989e1709b57c3028",
+      "target": "workers-ts/migration-test/fixture/0195_work_callback_other_source122.sql",
+      "sha256": "a3e91cff1ab3ac8f3ac049653322022b3558bca9d2e9e24d989e1709b57c3028",
+      "bytes": 2614331,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "workers-ts/test/Source122Controls.test.ts",
+      "sourceSha256": "73d8cc3981081f700fd3e7f9b45366c274510f49452c96292453f5b8aec27239",
+      "target": "workers-ts/migration-test/test/Source122Controls.test.ts",
+      "sha256": "7674249b6f0a1a2e8530c19cbb34d72a3f6d6d4da458bc6011b9636e06283abb",
+      "bytes": 1423,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/WelcomeCatalogAdmission.test.ts",
+      "sourceSha256": "19026c24d1ffc092ed31afc423aafaf6b0b80d66778dd8d00b49dbb231023b0d",
+      "target": "workers-ts/migration-test/test/WelcomeCatalogAdmission.test.ts",
+      "sha256": "967dc0155330f0485efd8df8bb1b646c08330a6ec53fcda34d40fa7f0b3b47dd",
+      "bytes": 2882,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase",
+        "replace nonportable absolute Source122 path and independently check fixture hash"
+      ]
+    },
+    {
+      "source": "workers-ts/test/asset-observation.test.ts",
+      "sourceSha256": "95d2f53baaa10ce302ca1643e04fea6733dc37bd0e9998fc76ed4dd4ccb2120a",
+      "target": "workers-ts/migration-test/test/asset-observation.test.ts",
+      "sha256": "5e96a38fe8e275f1ccbc45432758792d6c7220074e3d2417fac7a8d6367dc9f7",
+      "bytes": 8314,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/catalog-render.test.ts",
+      "sourceSha256": "1eb6b8a085d2f2f59362cb374111fa33417329b254c01fac1133616e66ec460b",
+      "target": "workers-ts/migration-test/test/catalog-render.test.ts",
+      "sha256": "0048278c9d954567c6a20a0ce1f9a35a831e4c5143df3b55004abd188d6a4286",
+      "bytes": 4075,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/channel-purpose-runtime.test.ts",
+      "sourceSha256": "3bd7fb9897b1e0bcdd1a608c080ab71874adc2b1ebe665820556623fd8d02cab",
+      "target": "workers-ts/migration-test/test/channel-purpose-runtime.test.ts",
+      "sha256": "4095bd102133403b16154048daa4d0aeab1b72573927a128de5ee4ea597d28b2",
+      "bytes": 12123,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-decision-contract.test.ts",
+      "sourceSha256": "f2244309a205b97d7aacda7493d87c1151478a3f345372c8a33d90b73c3388b4",
+      "target": "workers-ts/migration-test/test/contact-action-decision-contract.test.ts",
+      "sha256": "bdf70637c66e588165d80f58399e82d8e2f96405c531b53e1196f1840d4f1b4f",
+      "bytes": 3055,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-decision-gateway.test.ts",
+      "sourceSha256": "512d6d3836fa4720cf4955a74952ed29184fed91aa68574fef678522b0c44ebf",
+      "target": "workers-ts/migration-test/test/contact-action-decision-gateway.test.ts",
+      "sha256": "92acddecb3bd19bb8cd075a09ac3feea858c45696d68affba9c93d4cda89c4f3",
+      "bytes": 6711,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-decision-http.test.ts",
+      "sourceSha256": "2ebcb5110319357d83eeb46575f259c412eefc01ffebe2d3743fe82f51d3640f",
+      "target": "workers-ts/migration-test/test/contact-action-decision-http.test.ts",
+      "sha256": "93bebdadcfba7007608288cff70537a44222b2636572725df1703eb3104ba518",
+      "bytes": 6249,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-decision-sql.test.ts",
+      "sourceSha256": "45e889dbcf63fef2c20375957df867b4c1f076a17b49bb0ace3a576e1a65e714",
+      "target": "workers-ts/migration-test/test/contact-action-decision-sql.test.ts",
+      "sha256": "73e574550ea11d82c915d08fef0ce622a08b56ecb3989627c0823a5ad17d27e5",
+      "bytes": 3258,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-history-contract.test.ts",
+      "sourceSha256": "b0b6e4b7b7a71ac9e42fcc9ed95c4276a1af15c27d67a33820e4032cc93db380",
+      "target": "workers-ts/migration-test/test/contact-action-history-contract.test.ts",
+      "sha256": "06f03ee6e73c4aed3e5ef3c3b87e93be23551cef1f89a3750221f856a174ffb4",
+      "bytes": 5031,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-history-gateway.test.ts",
+      "sourceSha256": "a1a62c44381b24cb2d9ddd82996c719dced1ec31d9f711a07b4ab971beb4f270",
+      "target": "workers-ts/migration-test/test/contact-action-history-gateway.test.ts",
+      "sha256": "339542d1e599c1317a87f8cb468ffc13f136f4c29f9459b46fa0feb29933daba",
+      "bytes": 5032,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-history-http.test.ts",
+      "sourceSha256": "53beb0de26251d8a8e8e0b8a23fcc8e925960c2dba4aeb9739e33c75ae0d66b0",
+      "target": "workers-ts/migration-test/test/contact-action-history-http.test.ts",
+      "sha256": "c7985ed2e38b89073eccaa482537a17df431cbfac4d81772f7285f4ffd1ac3b8",
+      "bytes": 2792,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-history-sql.test.ts",
+      "sourceSha256": "3977e38791732516bb3eb2dc51ab10ce0f7a72b457a59d00a7d79d31894bb4d8",
+      "target": "workers-ts/migration-test/test/contact-action-history-sql.test.ts",
+      "sha256": "4694183987546a4ff5c1d414acdf3a992170ec856a363964d27ea9215a1f8c5b",
+      "bytes": 3082,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-http-client.test.ts",
+      "sourceSha256": "33dab91a5b6e7ba8ebfba7f9c7bb21f5c2b43a8e82b6c10a45df079f00f458d6",
+      "target": "workers-ts/migration-test/test/contact-action-http-client.test.ts",
+      "sha256": "a128f0b63492a053127bea5977b8653895bb6d840e2c4ae912988fdd3d89f5c4",
+      "bytes": 7664,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-intent-protocol.test.ts",
+      "sourceSha256": "e3daf97e2fcd845f93f774b64abeeea0ae0e8b4b4e95b868e6fef50e19cf8a6c",
+      "target": "workers-ts/migration-test/test/contact-action-intent-protocol.test.ts",
+      "sha256": "4f60eda72849a8a5aef408ba8d8ab4a8e81f0a4eaa41cf81a0f47369629e749d",
+      "bytes": 5584,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-read-gateway.test.ts",
+      "sourceSha256": "2f5f8219f4a814bf4a93589f8038167af104511cf1d4b54a9aa5bb42be5b1be6",
+      "target": "workers-ts/migration-test/test/contact-action-read-gateway.test.ts",
+      "sha256": "2f62dc03f699780593ace46c31aa8787d8fa42bc80ec828420abec3e8c2f30b9",
+      "bytes": 5117,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-read-http.test.ts",
+      "sourceSha256": "cd5314f5e2f6c8f3cfebbfbe0b9ff000d62c3cd9a3b2e004e9265717c1e67d1c",
+      "target": "workers-ts/migration-test/test/contact-action-read-http.test.ts",
+      "sha256": "2225d20c55aa3ef8b82d70d7a9fc07e9976633108fc50d3e6d2805510d45807d",
+      "bytes": 2745,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-read-sql.test.ts",
+      "sourceSha256": "c6343e3b5cb509bfed45d248fe968b9d7ccaa3519f3be24a021b4ad34232b8d3",
+      "target": "workers-ts/migration-test/test/contact-action-read-sql.test.ts",
+      "sha256": "fefbadff96057a644961ed7aeffb673e85abc1f2c6bb3eaa38c1ae8adc75dcb8",
+      "bytes": 2917,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-reservation-sql.test.ts",
+      "sourceSha256": "c4ec8e284fd873e6a6394ce95ea5a6a6f30029d7360f188ff1e00022bc1bac27",
+      "target": "workers-ts/migration-test/test/contact-action-reservation-sql.test.ts",
+      "sha256": "31776b22f808d52ac3d7c5fe4787e415017b73ee8e4e4ac88b495fc0144e714f",
+      "bytes": 4179,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/contact-action-version-sql.test.ts",
+      "sourceSha256": "5d2f0359fba280c5880d7204d28e58f0a04d9ef3b9aa12ba8a4af846e37d858f",
+      "target": "workers-ts/migration-test/test/contact-action-version-sql.test.ts",
+      "sha256": "c15d15407ae5797bf2d03ac4d77e1b6036b6df14e996f7e98ce7c6766465a9f9",
+      "bytes": 2267,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/content-gateway.test.ts",
+      "sourceSha256": "f2a289aee408f500bc06be74c1d42c00cd7d7c8a0fb01d114f3719d099309532",
+      "target": "workers-ts/migration-test/test/content-gateway.test.ts",
+      "sha256": "da00b447d968b7ce53e8c1e7adf20501bafe74b658c00133209d70f9446ccabe",
+      "bytes": 8717,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/content-grant.test.ts",
+      "sourceSha256": "55bf624e5c66bb2be963d534b8f21a21800ac5218593b5e7d7f19e6ab416478d",
+      "target": "workers-ts/migration-test/test/content-grant.test.ts",
+      "sha256": "230638caee2c9d8a002bb7c5bc1ac80f9fc79bf156ece186b1cf52288a6fec2a",
+      "bytes": 3359,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/fixtures/admin-authority.ts",
+      "sourceSha256": "4a24bbb79f3f9c9d460921b018358b66e9aa255ac930ea3f49edad4c51d10d4d",
+      "target": "workers-ts/migration-test/test/fixtures/admin-authority.ts",
+      "sha256": "4a24bbb79f3f9c9d460921b018358b66e9aa255ac930ea3f49edad4c51d10d4d",
+      "bytes": 678,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "workers-ts/test/fixtures/admin-menu-lock.ts",
+      "sourceSha256": "1b9f6c8b860b0148bb2c713aafdd4f786aa465fa23d6685c4b70f157f5aa9933",
+      "target": "workers-ts/migration-test/test/fixtures/admin-menu-lock.ts",
+      "sha256": "1b9f6c8b860b0148bb2c713aafdd4f786aa465fa23d6685c4b70f157f5aa9933",
+      "bytes": 157,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "workers-ts/test/fixtures/di.ts",
+      "sourceSha256": "9b89bec57d1765f9da737e7dc804d43ac3ab17b74b098eb5d16711315df13a79",
+      "target": "workers-ts/migration-test/test/fixtures/di.ts",
+      "sha256": "9b89bec57d1765f9da737e7dc804d43ac3ab17b74b098eb5d16711315df13a79",
+      "bytes": 549,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "workers-ts/test/fixtures/errors.ts",
+      "sourceSha256": "5f059e3bdefceb34454ef922c8fb737c14b7d10c6c65d9e3463354541ea18501",
+      "target": "workers-ts/migration-test/test/fixtures/errors.ts",
+      "sha256": "5f059e3bdefceb34454ef922c8fb737c14b7d10c6c65d9e3463354541ea18501",
+      "bytes": 48,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "workers-ts/test/fixtures/permission.ts",
+      "sourceSha256": "d38e60fc17c6908e012b1d6c04d4fc676032290fdfab49833605eda8243c04e8",
+      "target": "workers-ts/migration-test/test/fixtures/permission.ts",
+      "sha256": "d38e60fc17c6908e012b1d6c04d4fc676032290fdfab49833605eda8243c04e8",
+      "bytes": 208,
+      "mode": "0o664",
+      "changes": []
+    },
+    {
+      "source": "workers-ts/test/full-material.test.ts",
+      "sourceSha256": "e13679f6972c86679e50cb017bcef1eafaec119a1ed98f4043cb99b76f9e601a",
+      "target": "workers-ts/migration-test/test/full-material.test.ts",
+      "sha256": "53e3f4400c659b69fb7bcf1d1b96d550d02236a0f6a662e795a98a9bb3362d17",
+      "bytes": 11530,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/gateway-asset-auth.test.ts",
+      "sourceSha256": "42f38559c86fd92aba9942068f98ed658a84c5b2f7b88a2a680fba178cd7bf20",
+      "target": "workers-ts/migration-test/test/gateway-asset-auth.test.ts",
+      "sha256": "20c8f5845eaf1baa7218ba0e12e32be7cd2cb147c86c7fea3e4ea3e2ec059037",
+      "bytes": 3481,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/inherited-content-runtime.test.ts",
+      "sourceSha256": "3ee1cde2d834effbda337c0c2918d5151b0e54ba73d518ba98d9ce20d6aedd7f",
+      "target": "workers-ts/migration-test/test/inherited-content-runtime.test.ts",
+      "sha256": "ba7ac9750e8137d452d838912ccba75f86687f918797a2c842e084e53226cc93",
+      "bytes": 9577,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/inherited-content.test.ts",
+      "sourceSha256": "06c8fed8daa5166076bce96da2799e85ee548f5cb43f762f5d6785067c394d49",
+      "target": "workers-ts/migration-test/test/inherited-content.test.ts",
+      "sha256": "4d0d7f2f3ba5fd2a27750e5baf2307b2b852bd41932de24d522eb5c902433378",
+      "bytes": 6156,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/inherited-selection.test.ts",
+      "sourceSha256": "28bd35bf4827a800253b6b88e1bd2067af2061461ae123da7fee10b4f76e093c",
+      "target": "workers-ts/migration-test/test/inherited-selection.test.ts",
+      "sha256": "20cb5d3d10a2a9a09033bc7211082e02c580cfb74d469e1972684aedabbbe202",
+      "bytes": 5365,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/lane-worker.test.ts",
+      "sourceSha256": "80634e6dc9c98e5a248d2dce32bf09a495d77bc40183972e0dec14efedf300b7",
+      "target": "workers-ts/migration-test/test/lane-worker.test.ts",
+      "sha256": "04c2c31f2f34b905ffa400baa85436d078ab2768692c85377c699474f0e775c4",
+      "bytes": 15344,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/media-content.test.ts",
+      "sourceSha256": "95fd170e41712619fa8410775db845683d2bf42fbb8adad300eefc9021b94ef4",
+      "target": "workers-ts/migration-test/test/media-content.test.ts",
+      "sha256": "35de81195a13b687e1c28d6a03ef77f8511d860970e798cb54b62b6318e25726",
+      "bytes": 5692,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/media-credential.test.ts",
+      "sourceSha256": "0318199f70430b6ae1094966ca2fe616cc9ed1df2fb8546b53d4f3976cddaa2f",
+      "target": "workers-ts/migration-test/test/media-credential.test.ts",
+      "sha256": "004a3491e2289a3f8b1694c38d8f4e277eb568a921470cd7423cb55d843acec3",
+      "bytes": 5613,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/media-ledger.test.ts",
+      "sourceSha256": "32ca97401881c0bf18a402ccdf1eddeca4ef4f691f0de2e7a61343a9d80cce6d",
+      "target": "workers-ts/migration-test/test/media-ledger.test.ts",
+      "sha256": "8067a90f1d7eaa5e90a668185864fa82298891696c4e8ceef7ab720e07789460",
+      "bytes": 4486,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/media-lifecycle-ports.test.ts",
+      "sourceSha256": "e018d85aaef77ebcf7d57ca4b481d8203c4aaf1e1e2004a1d1aa1ac00c9dffd4",
+      "target": "workers-ts/migration-test/test/media-lifecycle-ports.test.ts",
+      "sha256": "19b4f4bbfd7c1c2a3995540421709baf7a3923a951011d187197e3c68acb8a3c",
+      "bytes": 1980,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/media-purpose.test.ts",
+      "sourceSha256": "7f87b4c73a0f68bb3694143d0e8ac2adfdc9c9211fa3a8e826cbb0bf2f23ce3d",
+      "target": "workers-ts/migration-test/test/media-purpose.test.ts",
+      "sha256": "2d0e5bb3be608430c3b84c036827f4990a526f6c32c5a28ddee46b481899971e",
+      "bytes": 5045,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/media-runtime.test.ts",
+      "sourceSha256": "7f232bd4c5a6a9708edf4a4443d2c1e85523e6e672bcca973690cf692d67c9c8",
+      "target": "workers-ts/migration-test/test/media-runtime.test.ts",
+      "sha256": "ed4dc7ee28783668f75ad64ce8a2e69b3ea43c4eea83f1a13b3cb1ab476e8b05",
+      "bytes": 8837,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/media-state-reference.test.ts",
+      "sourceSha256": "c56eb9440df4a0a3fba21440635a15a0985b47de0838d8e0fd8d27f6d6016ef1",
+      "target": "workers-ts/migration-test/test/media-state-reference.test.ts",
+      "sha256": "c40e2be3af3c098ea66c018545cd402767b40e95a1842cc5ae19c6f97120f4f9",
+      "bytes": 5890,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/source122-render.test.ts",
+      "sourceSha256": "056a2451f17430f94ce467a7ff9b4848f3c7ceafa519ed10b903ddf92df4e4fa",
+      "target": "workers-ts/migration-test/test/source122-render.test.ts",
+      "sha256": "0434bff264b92598a116a2875c0263e2d2b851bb6cc18a0c5ef846134d4bf005",
+      "bytes": 6822,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-bound-http.test.ts",
+      "sourceSha256": "1ab17cb5eec5f46ed0840d1ae134a3622ddc047749906f2954badceeaced52d4",
+      "target": "workers-ts/migration-test/test/welcome-bound-http.test.ts",
+      "sha256": "31d92220f526d1f1f96398770a3a4002f7bcbc9ced2e705789dbba8a44263aa7",
+      "bytes": 8043,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-catalog-transition.test.ts",
+      "sourceSha256": "3264cf774103380b01b5234bb84b9c09594c119d5970ede4f3fac98bd9db3a32",
+      "target": "workers-ts/migration-test/test/welcome-catalog-transition.test.ts",
+      "sha256": "a1f9e1774c0439aff2717753461751f62037ede6fdbd4dfed4d8f42cea64308a",
+      "bytes": 13163,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-client-filter-order.test.ts",
+      "sourceSha256": "d8626f46e1573763f716cabad455410f0e8ed72715f445977cd14cf53f47879b",
+      "target": "workers-ts/migration-test/test/welcome-client-filter-order.test.ts",
+      "sha256": "2466ced7106cf8b1711454157b1016fe633996ba501765d7063a815587e296f4",
+      "bytes": 3704,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-client-protocol.test.ts",
+      "sourceSha256": "a358780faa16ce8cd5057c57f4313173f8d32148f9cd9820fcb60b3643b095fc",
+      "target": "workers-ts/migration-test/test/welcome-client-protocol.test.ts",
+      "sha256": "5b7654d6ebc920e7b5607369e943e5e729ad7c55283d8fb31e8f17d92caafb7c",
+      "bytes": 17843,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-content-use.test.ts",
+      "sourceSha256": "dd698870b6c95b87753f4ac7f455f553a76dfe6f4d35711970e9cde16f7e8b07",
+      "target": "workers-ts/migration-test/test/welcome-content-use.test.ts",
+      "sha256": "25f1643a78008e2d494cdf3283a06b6aa8b7dbc527d3279ec7c7e7d46cc4cd5b",
+      "bytes": 3655,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-context-authority.test.ts",
+      "sourceSha256": "63fe53d8c234e3a1a5698fd2c5cd3364be3ecc09851b4a6add17b26c94c5dfb9",
+      "target": "workers-ts/migration-test/test/welcome-context-authority.test.ts",
+      "sha256": "bcd6b97850b06842f25c3417ba2bee8cd1bfed21fc462cc9173f7dc2d931867f",
+      "bytes": 2696,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-crud-combined.test.ts",
+      "sourceSha256": "6c42f4864a1acc34e999c30f71ec0b1d4ff4fe3f764f1a92010ca4ac6f5e1f2d",
+      "target": "workers-ts/migration-test/test/welcome-crud-combined.test.ts",
+      "sha256": "b5e7607d647300fbf5bf73dd8218f46e99c7c0e8a2cf489d521028e7f17ea8ed",
+      "bytes": 6242,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-crud-gateway.test.ts",
+      "sourceSha256": "6bd48c8d142dd5633215f56c1491a0ee9c2263ff8ff3e7c06a4cabe48c61fcf8",
+      "target": "workers-ts/migration-test/test/welcome-crud-gateway.test.ts",
+      "sha256": "230a62ffa997702a376b40098e15cf59a0297351f9355464224164a28f204f20",
+      "bytes": 8062,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-crud-http.test.ts",
+      "sourceSha256": "e0f64fd979504220b47647ed899fe99b9192cca9f25bde7ec45e6edc2af29e60",
+      "target": "workers-ts/migration-test/test/welcome-crud-http.test.ts",
+      "sha256": "ec7316b9c98817c945ead569d08b4492de52f6995c30cc308f6101d9cd0eaf0a",
+      "bytes": 6434,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-crud.test.ts",
+      "sourceSha256": "220224061dc58c8da9bac1355d2077b13636235ad912d863dc0370a94c40947b",
+      "target": "workers-ts/migration-test/test/welcome-crud.test.ts",
+      "sha256": "4d76baabc4fd0966dc30aff860857c0635708fe691fd4afb559a3cf2638fe1a3",
+      "bytes": 4110,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-durable-outcome.test.ts",
+      "sourceSha256": "82b44365cc1d2c506a906131fbb9917fbefd974823cf1d2304c2839bf86b483f",
+      "target": "workers-ts/migration-test/test/welcome-durable-outcome.test.ts",
+      "sha256": "90af22fb98bdf8243f1d946e3d0e076c366df5522d73b3154bbede49ae8504d6",
+      "bytes": 20309,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-fixture.ts",
+      "sourceSha256": "25bdc240d85aa9578eee4600c6bc765f6a97ce420c995425cb348a92d1050eac",
+      "target": "workers-ts/migration-test/test/welcome-fixture.ts",
+      "sha256": "b2b49555f9d81256bc2e18f530c2840dd9aec5e5991bdf8961650db5311e7480",
+      "bytes": 2762,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-media-worker.test.ts",
+      "sourceSha256": "7177f6c714e09047b0c640b2e49933cdd2c648bdd61c7fb7f7337795cf222447",
+      "target": "workers-ts/migration-test/test/welcome-media-worker.test.ts",
+      "sha256": "67ee89b2bd7b9320f9013ba87021901c76f297b10eb89be265360773c3ddf081",
+      "bytes": 5533,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-member-policy.test.ts",
+      "sourceSha256": "b5e6bd9ae21a831fae027de62186151466b2384d28da42ae7a2c735aa2df1aab",
+      "target": "workers-ts/migration-test/test/welcome-member-policy.test.ts",
+      "sha256": "7afc3d7cf1d6ae10af3e528489cce90b752471aba522907c645604a22a10b1ba",
+      "bytes": 2625,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-outcome-gateway.test.ts",
+      "sourceSha256": "0d46495e379435a9a233d4a929e080a6cef69a66846d6852238e9f44fb0a775e",
+      "target": "workers-ts/migration-test/test/welcome-outcome-gateway.test.ts",
+      "sha256": "2492ced20f4a3ee6e4ca8d47df9d4bed5ad3a7e028f84aa077f824d394c0f358",
+      "bytes": 3154,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-outcome-http.test.ts",
+      "sourceSha256": "eb6992b8c6d97872c6d861c411c4b16d44f9436488f49720aebc6755b0f94a62",
+      "target": "workers-ts/migration-test/test/welcome-outcome-http.test.ts",
+      "sha256": "7bad242e5c8bd0eada5729530370e82c8f9a41a44eb4419d965a0025a2d68380",
+      "bytes": 6286,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-pending-memory.fixture.ts",
+      "sourceSha256": "f43998eb31b8d2b04e0551a088b1aefa838c02272a351aff8a991dc641ec1a50",
+      "target": "workers-ts/migration-test/test/welcome-pending-memory.fixture.ts",
+      "sha256": "a78491c051b51c68a243e376ac562b97093876ee9b5ee6d5da62758dd50def19",
+      "bytes": 5367,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-policy.test.ts",
+      "sourceSha256": "4c3243dcf5cf01eff894c8affc8a0089a4e778c845badfd0e5297a6d6999a786",
+      "target": "workers-ts/migration-test/test/welcome-policy.test.ts",
+      "sha256": "62dbcaf33b7067beb10f5bfcc493781c10ca15c7dbba3c0b40f6aec79e3b42f4",
+      "bytes": 8339,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-reference.test.ts",
+      "sourceSha256": "84bc08a1f5e04c89b8c65bd9a70cd73187108714cb3ecce112a716b66f2c35a4",
+      "target": "workers-ts/migration-test/test/welcome-reference.test.ts",
+      "sha256": "68c2e19bc68df9eaaab6d08738b1f6a6daed205216a0ce8eacf0079fb51ccb6b",
+      "bytes": 4856,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-reservation-client.test.ts",
+      "sourceSha256": "9037d5456fce766f23700b61f7e0f289865f91d082eca4acae63be43f3b638de",
+      "target": "workers-ts/migration-test/test/welcome-reservation-client.test.ts",
+      "sha256": "cd3398c074bd6e4e59b129bfecccf5b648b21e73a4cee757b8742494479668bb",
+      "bytes": 10772,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-reservation-gateway.test.ts",
+      "sourceSha256": "9b1dad3d8aa9c32d6f18faef35f0e1d088b2866853d09fb95299d7738ee5ebdc",
+      "target": "workers-ts/migration-test/test/welcome-reservation-gateway.test.ts",
+      "sha256": "2db01187ebf3da1d002578b71d4f5f49e31e91df0793066ca8bae6a92c96b2df",
+      "bytes": 4907,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-reservation-http.test.ts",
+      "sourceSha256": "21a8a52564eabd55e89492e1a7a634b8ae92a0adc24498bcceca8b61aed4e245",
+      "target": "workers-ts/migration-test/test/welcome-reservation-http.test.ts",
+      "sha256": "ca239059cfe281b0973a57a94eef7b8994cb63bcaad538ed64cb7015d850977f",
+      "bytes": 2965,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-reservation-sql.test.ts",
+      "sourceSha256": "fb671ab9894742cf72c4277494df1e36dab7403f25d5de36faf30390882433d5",
+      "target": "workers-ts/migration-test/test/welcome-reservation-sql.test.ts",
+      "sha256": "4f3f9dcd6752465ce31ee8b2fa5c227fa8896a831abdf4172e6f708547fd28e1",
+      "bytes": 4464,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-scoped-list-gateway.test.ts",
+      "sourceSha256": "fe0c179c77eafaf57745db84cd78a04b715abfe2d8c2b8f1caa8c75e35468da8",
+      "target": "workers-ts/migration-test/test/welcome-scoped-list-gateway.test.ts",
+      "sha256": "44c66e59d4c537d2986849982fc6b2a74eeb51b15b483b4df8fdd11171b2297e",
+      "bytes": 4620,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-scoped-list-http.test.ts",
+      "sourceSha256": "0efb2ffa653de241ff170cd9f11722b5ed125823b02784d927aa86d774b97e65",
+      "target": "workers-ts/migration-test/test/welcome-scoped-list-http.test.ts",
+      "sha256": "26c696ec26d107bb603ba3abd956f7b8bedc791de7c060585626ef43c865110a",
+      "bytes": 3563,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-trusted-assembly.test.ts",
+      "sourceSha256": "72b234d80c89acc1881e12e3be71f3e224a490cc3f64ea50814889233e6972e5",
+      "target": "workers-ts/migration-test/test/welcome-trusted-assembly.test.ts",
+      "sha256": "83bfea2787a89803383730dd71e995a49e9a0b7905bb847eb1d4aa32bb50a43d",
+      "bytes": 3501,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    },
+    {
+      "source": "workers-ts/test/welcome-write-contract.test.ts",
+      "sourceSha256": "d9b0ec087859256c4382850cc2ede40c95a568cc6ab68b7c11c9c0ca7ddb2b27",
+      "target": "workers-ts/migration-test/test/welcome-write-contract.test.ts",
+      "sha256": "9062358c32de0eb6ec6a05d357af052569898263374fd61a3799b4b1f1be5544",
+      "bytes": 4308,
+      "mode": "0o664",
+      "changes": [
+        "backend relative import rebase"
+      ]
+    }
+  ],
+  "notes": [
+    "Source-only mock tests; prior run results are not current validation.",
+    "The existing test that requires IndexedDB skips when the Node test host does not expose IndexedDB.",
+    "Dedicated fixtures are used; no absolute prior candidate paths are needed."
+  ]
+}

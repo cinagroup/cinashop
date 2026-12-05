@@ -1,0 +1,303 @@
+{
+  "schema": "finance-combination-predecessors/v1",
+  "predecessorCommit": "e8f515ac0fddea0e8327c3f0da74bdc8e6d9e90a",
+  "membership": [
+    {
+      "file": "workers-ts/src/services/order/StoreOrderPayService.ts",
+      "current": {
+        "bytes": 33558,
+        "sha256": "94670283509443b357656aeaa0b5836573b7df63addc64122ee00bff8089f570",
+        "gitBlobSha1": "f4a3fbc8111b396fd86323ac6435a19077f8b691"
+      },
+      "predecessor": {
+        "bytes": 33392,
+        "sha256": "84c34e59c5047e222389c312551f42888e8cb5b7671010b6460881c32acf41cc",
+        "gitBlobSha1": "35066be41ce310f0417c450128f46cb68c75eef6"
+      },
+      "inverseEdits": [
+        {
+          "start": 2108,
+          "removeBytes": 75,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19700,
+          "removeBytes": 91,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ],
+  "merge": [
+    {
+      "file": "workers-ts/src/dao/activity/ActivityDaos.ts",
+      "current": {
+        "bytes": 10533,
+        "sha256": "3b0b42fa89cd3e810d077b875af64eaacad11c53ec5947bf216ceab45795b286",
+        "gitBlobSha1": "9b4b2c7559fa4de5e63fe93c22bfd7bbaa6660e8"
+      },
+      "predecessor": {
+        "bytes": 9928,
+        "sha256": "97d9068f5774848689ef7b42a9e88fd596dba3624f37fb9e8c7b91fb313246dd",
+        "gitBlobSha1": "830a4af4a7215817a19cd6e2af79bafd054fe08b"
+      },
+      "inverseEdits": [
+        {
+          "start": 5151,
+          "removeBytes": 218,
+          "restoreUtf8": "  async list(page = 1, limit = 10) {\n    const now = new Date().toISOString();\n"
+        },
+        {
+          "start": 5388,
+          "removeBytes": 519,
+          "restoreUtf8": "      .select()\n"
+        },
+        {
+          "start": 5937,
+          "removeBytes": 311,
+          "restoreUtf8": "      .where(\n        sql`${storeCombination.status} = 1\n          AND ${storeCombination.isShow} = 1\n          AND ${storeCombination.isDel} = 0\n          AND (${storeCombination.startTime} IS NULL OR ${storeCombination.startTime} <= ${now})\n          AND (${storeCombination.stopTime} IS NULL OR ${storeCombination.stopTime} >= ${now})`,\n      )\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/activity-list-compatibility.test.ts",
+      "current": {
+        "bytes": 6377,
+        "sha256": "81adb6ff13462fbde5e4332ed126ca81b325795973652e84859fdca3238ce830",
+        "gitBlobSha1": "299ea2bbd901168ffeff55e8879369b9be4b5d43"
+      },
+      "predecessor": {
+        "bytes": 5996,
+        "sha256": "801689e43416369acbcd21e9ad8f5897a96068e8067d9d8a28db964241bef6c2",
+        "gitBlobSha1": "14af9ba6c72b755edc55df04f9a6c6382c9d863e"
+      },
+      "inverseEdits": [
+        {
+          "start": 176,
+          "removeBytes": 169,
+          "restoreUtf8": "import { storeActivity, storeProduct } from '../src/models/schema';\nimport { StoreSeckillDao } from '../src/dao/activity/ActivityDaos';\n"
+        },
+        {
+          "start": 2478,
+          "removeBytes": 52,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3657,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4089,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4899,
+          "removeBytes": 79,
+          "restoreUtf8": "      product_price: 12,\n"
+        },
+        {
+          "start": 5512,
+          "removeBytes": 50,
+          "restoreUtf8": "    expect(transaction).toHaveBeenCalledOnce();\n"
+        },
+        {
+          "start": 5628,
+          "removeBytes": 28,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/diyCommerceFixture.ts",
+      "current": {
+        "bytes": 18657,
+        "sha256": "afdc50073fd525fc42e389ed5111eca7586279cec31c2b5a3ab9b81c6bedf749",
+        "gitBlobSha1": "38a8c169d327d326ae9c8b0e7003f63e4fd8088b"
+      },
+      "predecessor": {
+        "bytes": 18560,
+        "sha256": "b20e28af5efdbf44e669c0d2680044687fbc92d23c0346951d4ae09a621d86df",
+        "gitBlobSha1": "9338255bf5a72d1a6f1d15437225a9564657d749"
+      },
+      "inverseEdits": [
+        {
+          "start": 11163,
+          "removeBytes": 157,
+          "restoreUtf8": "    ].map(row => ({ ...row, image: '/static/logo.png' })));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/customerWorkFinancialFixture.ts",
+      "current": {
+        "bytes": 23325,
+        "sha256": "5c5eef214c4a4c1d8de8298de8490b87a5cb60d8ddfba7caadee5df68784140b",
+        "gitBlobSha1": "b47f6b860a01df0b5ea86258a90da2a1403127ec"
+      },
+      "predecessor": {
+        "bytes": 23295,
+        "sha256": "96e52627b9abb8a400cdaf300df20460c92427b5c30d3bbab93e01bec6fd8649",
+        "gitBlobSha1": "1b1e76d6a1d8fa8cb65027d9baa9cbca36f13dcb"
+      },
+      "inverseEdits": [
+        {
+          "start": 2896,
+          "removeBytes": 882,
+          "restoreUtf8": " const f=await customerRefundApplicationFixture([...customerReadTables.filter(x=>!protocolTables.has(getTableConfig(x).name)),schema.storeOrderRefundPayment,schema.storeOrderOutbox,schema.userBrokerage,schema.supplierFlowingWater,schema.supplierTransactions,schema.supplierExtract,schema.systemUserLevel,schema.storeSeckill,schema.storeBargain,schema.storeCombination,schema.storeIntegral,schema.storeBargainUser,schema.storePink,schema.deliveryService,schema.paymentReconciliationCase,schema.paymentReconciliationAction,schema.printDocument,schema.storeCouponIssue,schema.storeCouponUser,schema.storeProductVirtual,schema.storeProductCoupon,schema.storeOrderProductCouponReward,schema.storeCouponIssueUser,schema.luckLottery,schema.luckLotteryEntitlement,schema.agentLevel,schema.agentLevelTask,schema.agentLevelTaskRecord,schema.storeProductLog,...extraTables]);\n"
+        },
+        {
+          "start": 13341,
+          "removeBytes": 2588,
+          "restoreUtf8": "  const reset=async()=>{for(const table of [schema.storeSeckill,schema.storeBargain,schema.storeCombination,schema.storeIntegral,schema.storeBargainUser,schema.storePink,schema.storeDiscounts])await f.db.delete(table);await f.db.delete(schema.storeProductAttrValue).where(sql`${schema.storeProductAttrValue.type}<>0`);await f.db.transaction(async maintenance=>{for(const name of guarded)await maintenance.execute(sql.raw(`ALTER TABLE public.${ident(name)} DISABLE TRIGGER USER`));for(const name of ['customer_financial_operation_request',...guarded,'store_order_refund_payment','store_order_refund','store_order_status','store_order_outbox','user_bill','user_brokerage','store_product_virtual','store_order_product_coupon_reward','luck_lottery_entitlement'])await maintenance.execute(sql.raw(`TRUNCATE public.${ident(name)} RESTART IDENTITY`));for(const name of guarded)await maintenance.execute(sql.raw(`ALTER TABLE public.${ident(name)} ENABLE TRIGGER USER`));});await f.db.delete(schema.storeOrderCartInfo);await f.db.delete(schema.storeOrder);await f.db.delete(schema.storeOrderEconomize);await f.db.delete(schema.storeOrderPromotions);await f.db.delete(schema.storeCart);await f.db.delete(schema.storeProductAttrValue).where(sql`${schema.storeProductAttrValue.id}=900`);await f.db.delete(schema.storeService);await f.db.insert(schema.user).values([101,102,103,104,105].map(uid=>({uid,account:`financial-actor-${uid}`,pwd:'owned-financial-password',status:1}))).onConflictDoNothing();await f.db.update(schema.user).set({nowMoney:'100.00',integral:100,payCount:0,status:1,isDel:0,deleteTime:null}).where(sql`${schema.user.uid} IN(11,101,102,103,104,105)`);await f.db.update(schema.user).set({pwd:'owned-financial-password'}).where(sql`${schema.user.uid} IN(101,102,103,104,105)`);await f.db.insert(schema.storeService).values([{id:1,uid:101,customer:1,accountStatus:1,status:0},{id:2,uid:102,customer:0,accountStatus:1,status:1}]);await f.db.insert(schema.systemStoreStaff).values([{id:901,uid:103,storeId:1,status:1,isManager:1,orderStatus:1},{id:902,uid:104,storeId:1,status:1,verifyStatus:1}]).onConflictDoNothing();await f.db.insert(schema.deliveryService).values({id:901,uid:105,type:0,relationId:0,status:1}).onConflictDoNothing();await f.db.update(schema.storeProduct).set({stock:10,sales:2,productType:0,isPresaleProduct:0}).where(sql`${schema.storeProduct.id}=70`);await f.db.update(schema.storeProductAttrValue).set({stock:10,sales:2,isRetired:0,price:'5.00'}).where(sql`${schema.storeProductAttrValue.productId}=70 AND ${schema.storeProductAttrValue.type}=0`);\n"
+        }
+      ]
+    },
+    {
+      "file": "view/common/combinationPurchase.ts",
+      "current": {
+        "bytes": 8466,
+        "sha256": "374600d4634a53d7cd8fdf5602358124d83b3f47a85b05fed32a23de61950b53",
+        "gitBlobSha1": "af14d9b41766d2d195e788fa9b1a5cd24198b9cb"
+      },
+      "predecessor": {
+        "bytes": 7981,
+        "sha256": "2978ded4c67e4e23136437cde107ae2beb9dd860f594375fc01fe5bbdd952f05",
+        "gitBlobSha1": "f82f6ab1f89b7d5e4a383a1f33d44e4486978734"
+      },
+      "inverseEdits": [
+        {
+          "start": 950,
+          "removeBytes": 215,
+          "restoreUtf8": "export interface CombinationItem { id: number; product_id: number; title: string; image: string; price: number; ot_price: number; people: number }\n"
+        },
+        {
+          "start": 2997,
+          "removeBytes": 132,
+          "restoreUtf8": "    return { id, product_id: int(row.product_id, 1), title: text(row.title), image: seckillImage(row.image),\n"
+        },
+        {
+          "start": 3221,
+          "removeBytes": 394,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/pages/activity/Combination.vue",
+      "current": {
+        "bytes": 4112,
+        "sha256": "da78fd00c08c90515875bf100e29acec2ce055e282d59faf00337e629bf9a978",
+        "gitBlobSha1": "c46fec7b7e1e48a19c9dfc74c09d39c2b7df01c0"
+      },
+      "predecessor": {
+        "bytes": 3858,
+        "sha256": "634e262cf56676a4cbdc669d9d1e9d4fb849a24606ff25a5706e98ae4793529d",
+        "gitBlobSha1": "1390b4fce65d17b591703161526d532096727eea"
+      },
+      "inverseEdits": [
+        {
+          "start": 782,
+          "removeBytes": 134,
+          "restoreUtf8": "          <div class=\"goods-name\">{{ item.title }}</div>\n"
+        },
+        {
+          "start": 1022,
+          "removeBytes": 99,
+          "restoreUtf8": "            <span class=\"ot-price\">¥{{ item.ot_price.toFixed(2) }}</span>\n"
+        },
+        {
+          "start": 1173,
+          "removeBytes": 132,
+          "restoreUtf8": "            <span>{{ item.people }}人团</span>\n"
+        },
+        {
+          "start": 3376,
+          "removeBytes": 70,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/activity/index.vue",
+      "current": {
+        "bytes": 17588,
+        "sha256": "bb57a6e61c145b1414ad9e046e999b9abacb6cfca63cc20a42e398ce8336e996",
+        "gitBlobSha1": "59f68eccff8a4f9710c3d697eadac6855e378e14"
+      },
+      "predecessor": {
+        "bytes": 17079,
+        "sha256": "482b4b89c728a0b01d7434cc2d76ec3f0e15f9023caef121ddfe2e15089b1a71",
+        "gitBlobSha1": "07d4b6110621946b3bafd8258840c699134a8b1e"
+      },
+      "inverseEdits": [
+        {
+          "start": 5705,
+          "removeBytes": 94,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5835,
+          "removeBytes": 131,
+          "restoreUtf8": "            <view class=\"goods-name\">{{ g.title }}</view>\n"
+        },
+        {
+          "start": 6062,
+          "removeBytes": 82,
+          "restoreUtf8": "              <text class=\"ot-price\">{{ g.people }}人团</text>\n"
+        },
+        {
+          "start": 6164,
+          "removeBytes": 157,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14887,
+          "removeBytes": 168,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/combination-runtime.test.cjs",
+      "current": {
+        "bytes": 28866,
+        "sha256": "a68ea6dd1d496764f407164c9eb5000578a370c93a14bb85088a11b854191d33",
+        "gitBlobSha1": "6bef2b6667e69a55f7450d14d8050cbe45b9294a"
+      },
+      "predecessor": {
+        "bytes": 28322,
+        "sha256": "ea6ad41cbdd8256973425d5a581ed344c71cc9c53e2b512d6e5699757b3e4185",
+        "gitBlobSha1": "f713371ebfc28efe1ba5d0003b308387aa6339d8"
+      },
+      "inverseEdits": [
+        {
+          "start": 8783,
+          "removeBytes": 544,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/combination-sku-catalog-postgres.test.ts",
+      "current": {
+        "bytes": 21385,
+        "sha256": "c008c4176e66aba1ac1994bf4a0c968a61d1ddf45cce6a13e1a5a104ee794dad",
+        "gitBlobSha1": "e03d5a443916f150b0b38ed9c816970faf3034e1"
+      },
+      "predecessor": {
+        "bytes": 21290,
+        "sha256": "742cc72367ae4ff38e2a77224fffed307aed1cd79353be158c64fbc0d3d58ff8",
+        "gitBlobSha1": "46bc053685b97957b870e604ef89318408a33434"
+      },
+      "inverseEdits": [
+        {
+          "start": 1709,
+          "removeBytes": 95,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}

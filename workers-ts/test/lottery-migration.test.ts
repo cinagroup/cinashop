@@ -1,15 +1,18 @@
 import { readFileSync } from "node:fs";
 import { getTableColumns, getTableName } from "drizzle-orm";
+import type { Container, DbClient } from "@/lib/di";
 import { describe, expect, it } from "vitest";
 import {
   luckLottery,
   luckLotteryEntitlement,
   luckLotteryRecord,
   luckPrize,
+  user,
 } from "@/models/schema";
 import { requiredAdminPermission } from "@/services/admin/AdminPermissionService";
 import { normalizeLotteryInput } from "@/services/activity/LotteryAdminService";
 import {
+  LotteryService,
   selectWeightedPrize,
   shouldGrantReferralChance,
 } from "@/services/activity/LotteryService";
@@ -126,6 +129,25 @@ describe("lottery domain migration", () => {
     expect(shouldGrantReferralChance(5, 3, 10)).toBe(false);
     expect(shouldGrantReferralChance(10, 1, 10)).toBe(true);
     expect(shouldGrantReferralChance(11, 1, 10)).toBe(false);
+  });
+
+  it.each([
+    { factor: 5, startTime: 0, endTime: 0, reachesPrizes: true },
+    { factor: 5, startTime: 1, endTime: 2, reachesPrizes: false },
+    { factor: 5, startTime: 1, endTime: 0, reachesPrizes: false },
+    { factor: 4, startTime: 0, endTime: 0, reachesPrizes: false },
+  ])("checks the draw window before reading prizes ($factor, $startTime, $endTime)", async activity => {
+    const reads: unknown[] = [];
+    const tx = { select: () => ({from: (table: unknown) => {
+      reads.push(table);
+      const rows = table === user ? [{uid: 19}] : table === luckLottery ? [{...activity, status: 1, isDel: 0}] : [];
+      const locked = { for: async () => rows };
+      return {where: () => ({limit: () => locked, orderBy: () => locked})};
+    }}) };
+    const db = { transaction: (fn: (tx: DbClient) => Promise<unknown>) => fn(tx as unknown as DbClient) };
+    const service = new LotteryService({db} as unknown as Container);
+    await expect(service.draw(19, {id: 4})).rejects.toThrow(activity.reachesPrizes ? "奖品配置有误" : "活动已经下架");
+    expect(reads.includes(luckPrize)).toBe(activity.reachesPrizes);
   });
 
   it("restores source routes, permissions, and durable event hooks", () => {

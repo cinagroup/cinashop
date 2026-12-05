@@ -1,0 +1,66 @@
+{
+  "schema": "php-url-oracle-provenance/v1",
+  "phpSource": {
+    "version": "8.3.36",
+    "archiveUrl": "https://www.php.net/distributions/php-8.3.36.tar.xz",
+    "archiveSha256": "dd54693aa334c5c4d72e9aee96b082c2473750a18a6c1d105789c93a3b1692fd"
+  },
+  "cli": {
+    "bytes": 8952024,
+    "sha256": "c953e985e258724dbed66e419f0b8a88779fa129655b0ca6531f60e0045a87b9"
+  },
+  "runtime": {
+    "phpVersion": "8.3.36",
+    "phpVersionId": 80336,
+    "phpIntSize": 8,
+    "pcreVersion": "10.42 2022-12-12",
+    "pcreJit": false,
+    "backtrackLimit": "100000",
+    "recursionLimit": "1000",
+    "locale": "C",
+    "filterExtension": true
+  },
+  "arguments": [
+    "-n",
+    "-d",
+    "pcre.jit=0",
+    "-d",
+    "pcre.backtrack_limit=100000",
+    "-d",
+    "pcre.recursion_limit=1000",
+    "-d",
+    "memory_limit=64M",
+    "-d",
+    "display_errors=0",
+    "-d",
+    "log_errors=0",
+    "php-url-oracle.php"
+  ],
+  "exitCode": 0,
+  "stderrBytes": 0,
+  "caseCount": 114,
+  "files": {
+    "harness": {
+      "path": "php-url-oracle.php",
+      "bytes": 1377,
+      "sha256": "33fcfde66ae446cc77d41682006115b15486f64e5eec053b1dff995ac8db88f6"
+    },
+    "input": {
+      "path": "php-url-oracle-input.json",
+      "bytes": 10325,
+      "sha256": "7619a1ab463184c2b996672eea2319c7788b73f8b04aadb8a5adb462dcbb21cc"
+    },
+    "output": {
+      "path": "php-url-oracle-output.json",
+      "bytes": 15084,
+      "sha256": "450744436e96b8821b20e648559a0c7f5496bf2657507abcf9cf4dfe961821a4"
+    }
+  },
+  "limits": [
+    "Fixed isolated PHP8.3.36/64-bit/C profile, not the observed deployment.",
+    "Synthetic bounded string-byte and integer-mode domain only; no sys_config storage/default/coercion proof.",
+    "Warnings are captured/suppressed by the synthetic harness, not the application handler; var_dump is omitted and blocking tagged.",
+    "Native PCRE10.42 versus candidate10.49; not general engine-version equivalence.",
+    "No protected application bootstrap, database acceptance or deployment."
+  ]
+}

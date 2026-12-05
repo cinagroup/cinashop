@@ -16,6 +16,7 @@ import {
   legacyCategory,
   storeActivity,
   storeBargainUserHelp,
+  storeBrand,
   storeCouponIssue,
   storeCouponIssueUser,
   storeCouponUser,
@@ -44,7 +45,7 @@ import { assertIntegralOnceLimit, assertIntegralTotalLimit, lockIntegralPurchase
 import { assertProductPurchaseQuantity, productPurchaseQuoteGuard } from '@/services/order/ProductPurchaseAdmission';
 import { signAttachmentReferences } from "@/services/system/AttachmentService";
 import { PublicCatalogService } from "@/services/product/PublicCatalogService";
-import { renderPublishedArticleMediaReferences } from '@/services/content/ArticleContentPolicy';
+import { readSeckillFlatDefaultDisplay } from "./SeckillDefaultDisplaySchedule";
 import { readSeckillScheduleSlots, seckillDayStart, seckillScheduleView, seckillSlotMinutes } from "./SeckillScheduleService";
 import { publicSeckillTimePictures, renderSeckillTimePictures } from './SeckillTimeAssetPolicy';
 import { publicProductPictures, renderProductPictures } from './ProductAssetPolicy';
@@ -53,6 +54,12 @@ import { MEMBER_SAVINGS_VERSION } from '@/services/order/OrderMembershipSavings'
 import { IntegralProductReadService } from './IntegralProductReadService';
 import { readActivityDetailDesign,renderActivityDetailDesign } from '@/services/product/ProductDetailDesignData';
 import { themeDeadlines } from '@/services/content/ThemeReadService';
+import { readSeckillDefaultBoughtQuantity } from './SeckillDefaultBoughtQuantity';
+import { readSeckillDefaultCollection } from './SeckillDefaultCollection';
+import { readSeckillDefaultProduct, readSeckillDefaultLabelRows, seckillCatalogReferences, seckillDisplayLabel } from './SeckillDefaultProduct';
+import { readSeckillDefaultProductAttr } from './SeckillDefaultAttributes';
+import { seckillDetailStock } from './SeckillDetailStock';
+import { readSeckillListMetadata, seckillListDiscount } from './SeckillListMetadata';
 
 function normalizeListPage(pageValue: unknown, limitValue: unknown): { page: number; limit: number } {
   const parsedPage = Number(pageValue);
@@ -65,10 +72,6 @@ function normalizeListPage(pageValue: unknown, limitValue: unknown): { page: num
   };
 }
 
-function progress(quota: number, quotaShow: number): number {
-  if (quota <= 0 || quotaShow <= 0) return 100;
-  return Math.min(100, Math.max(0, Math.round(((quotaShow - quota) / quotaShow) * 1_000) / 10));
-}
 /** Explicit activity display projection; accounting/codes/forms are never
  * returned by a detail endpoint simply because its DAO supports whole rows. */
 function safeActivityRow(item:Record<string,unknown>){
@@ -296,17 +299,34 @@ export class ActivityService {
   /** 按时间段取秒杀商品 */
   async seckillList(timeId: string, pageValue?: unknown, limitValue?: unknown) {
     const { page, limit } = normalizeListPage(pageValue, limitValue);
-    const rows = await this.container.storeSeckillDao.getByTimeId(timeId, page, limit);
-    const activityIds = [...new Set(rows.map(item => item.activityId).filter(id => id > 0))];
-    const activities = activityIds.length ? await this.container.db.select({ id: storeActivity.id, image: storeActivity.image })
-      .from(storeActivity).where(and(inArray(storeActivity.id, activityIds), eq(storeActivity.type, 1),
-        eq(storeActivity.status, 1), eq(storeActivity.isDel, 0))) : [];
-    const activityPictures = await renderSeckillTimePictures(this.env?.APP_KEY,
-      await publicSeckillTimePictures(this.container.db, activities.map(item => item.image)));
-    const activityImages = new Map(activities.map((item, index) => [item.id, activityPictures[index] ?? '']));
-    const images = await renderProductPictures(this.env?.APP_KEY,
-      await publicProductPictures(this.container.db, rows.map(item => ({ image: item.image, type: item.type, relationId: item.relationId }))));
-    return rows.map((item, index) => ({
+    const snapshot = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const rows = await createContainerFromDb(tx).storeSeckillDao.getByTimeId(timeId, page, limit);
+      const activityIds = [...new Set(rows.map(item => item.activityId).filter(id => id > 0))];
+      const activities = activityIds.length ? await tx.select({ id: storeActivity.id, image: storeActivity.image })
+        .from(storeActivity).where(and(inArray(storeActivity.id, activityIds), eq(storeActivity.type, 1),
+          eq(storeActivity.status, 1), eq(storeActivity.isDel, 0))) : [];
+      const [metadata, activityPictures, images] = await Promise.all([
+        readSeckillListMetadata(tx, rows),
+        publicSeckillTimePictures(tx, activities.map(item => item.image)),
+        publicProductPictures(tx, rows.map(item => ({ image: item.image, type: item.type, relationId: item.relationId }))),
+      ]);
+      return { rows, metadata, activities, activityPictures, images };
+    });
+    const activityPictures = await renderSeckillTimePictures(this.env?.APP_KEY, snapshot.activityPictures);
+    const activityImages = new Map(snapshot.activities.map((item, index) => [item.id, activityPictures[index] ?? '']));
+    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.images);
+    // Sign the already-admitted labels after the read snapshot has finished.
+    // Keep each asset batch within the existing 10,000-reference limit.
+    const labelIcons = [...new Set(snapshot.metadata.flatMap(row => row.store_label.map(label => label.icon)))];
+    const renderedIcons = new Map<string, string>();
+    for (let offset = 0; offset < labelIcons.length; offset += 10_000) {
+      const batch = labelIcons.slice(offset, offset + 10_000);
+      const rendered = await renderProductPictures(this.env?.APP_KEY, batch);
+      batch.forEach((icon, index) => renderedIcons.set(icon, rendered[index]));
+    }
+    return snapshot.rows.map((item, index) => ({
       id: item.id,
       product_id: item.productId,
       activity_id: item.activityId,
@@ -317,26 +337,39 @@ export class ActivityService {
       quota: item.quota,
       quota_show: item.quotaShow,
       freight: item.freight,
-      stock: Math.max(0, item.quota),
-      store_label_id: item.storeLabelId ?? "",
-      store_label: [],
-      brand_name: "",
-      percent: progress(item.quota, item.quotaShow),
-      discount_num: Number(item.otPrice) > 0
-        ? Math.round((Number(item.price) / Number(item.otPrice)) * 100) / 10
-        : 10,
+      ...seckillDetailStock(item.quota, item.quotaShow),
+      ...snapshot.metadata[index],
+      store_label: snapshot.metadata[index].store_label.map(label => ({ ...label, icon: renderedIcons.get(label.icon) ?? '' })),
+      discount_num: seckillListDiscount(item.price, item.otPrice),
       activity_image: activityImages.get(item.activityId) ?? '',
     }));
   }
 
   /** 秒杀详情 */
-  async seckillDetail(id: number, now = new Date()) {
-    const result=await withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);return new ActivityService(createContainerFromDb(tx),this.env).seckillDetailSnapshot(id,now);});
-    return {...result.item,...await renderActivityDetailDesign(this.env?.APP_KEY,result.design)};
+  async seckillDetail(id: number, now = new Date(), uid = 0, displayTimeId: 0 | null = 0) {
+    if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647 ||
+        !Number.isSafeInteger(uid) || uid < 0 || uid > 2_147_483_647 || !Number.isFinite(now.getTime())) {
+      throw new ValidateException('秒杀详情查询参数无效');
+    }
+    const result = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      return new ActivityService(createContainerFromDb(tx), this.env).seckillDetailSnapshot(id, now, uid, displayTimeId);
+    });
+    const [design, icons] = await Promise.all([
+      renderActivityDetailDesign(this.env?.APP_KEY, result.design),
+      renderProductPictures(this.env?.APP_KEY, result.labels.map(row => row.icon)),
+    ]);
+    return { ...result.item, ...design, buy_num: result.buy_num, userCollect: result.userCollect,
+      store_label: result.labels.map((label, i) => ({ ...label, icon: icons[i] })) };
   }
-  private async seckillDetailSnapshot(id:number,now:Date){
+
+  private async seckillDetailSnapshot(id: number, now: Date, uid: number, displayTimeId: 0 | null) {
+    const current = uid > 0 ? await this.container.userDao.findForAuth(uid) : null;
+    if (uid > 0 && (!current || current.status !== 1)) throw new ValidateException('请重新登录');
     const item = await this.container.storeSeckillDao.getById(id);
     if (!item||item.isDel!==0||item.isShow!==1||item.status!==1) throw new NotFoundException("秒杀商品不存在");
+    const product = await readSeckillDefaultProduct(this.container.db, item);
     const activity = item.activityId > 0
       ? (
           await this.container.db
@@ -346,27 +379,49 @@ export class ActivityService {
             .limit(1)
         )[0] ?? null
       : null;
-    // 库存进度
-    const percent = item.quotaShow > 0
-      ? Math.round(((item.quotaShow - item.quota) / item.quotaShow) * 100)
-      : 0;
+    const displayStock = seckillDetailStock(item.quota, item.quotaShow);
     const schedule = await readSeckillScheduleSlots(this.container.db, item, activity);
-    return {item:{...safeActivityRow(item),activity,percent,schedule:seckillScheduleView(schedule,now)},design:await readActivityDetailDesign(this.container.db,item,1,0)};
+    const design = await readActivityDetailDesign(this.container.db,item,1,uid,'seckill-default');
+    const labelIds = seckillCatalogReferences(item.storeLabelId);
+    const [buy_num, userCollect, rows, display, productAttr] = await Promise.all([
+      readSeckillDefaultBoughtQuantity(this.container.db, { uid, activityId: item.id }),
+      readSeckillDefaultCollection(this.container.db, { uid, baseProductId: product.id }),
+      readSeckillDefaultLabelRows(this.container.db, labelIds.ids, product),
+      readSeckillFlatDefaultDisplay(this.container.db, item.activityId, activity, item.status, displayTimeId, now),
+      readSeckillDefaultProductAttr(this.container.db, item.id, product.id),
+    ]);
+    const icons = await publicProductPictures(this.container.db, rows.map(row => ({
+      type: row.ownerType, relationId: row.ownerId, image: row.icon,
+    })));
+    const labels = rows.map((row, i) => seckillDisplayLabel(row, icons[i]));
+    return { item: { ...safeActivityRow(item), ...display, ...displayStock, brand_name: product.brandName,
+      total: product.total, userLike: 0, uid, productAttr, store_label_id: labelIds.display,
+      schedule: seckillScheduleView(schedule, now) }, design, buy_num, userCollect, labels };
   }
 
   // ─── 拼团 ─────────────────────────────────────────────────
 
   async combinationList(pageValue?: unknown, limitValue?: unknown) {
     const { page, limit } = normalizeListPage(pageValue, limitValue);
-    const rows = await this.container.storeCombinationDao.list(page, limit);
-    // Match the existing combination SKU view: store-owned goods use shared
-    // platform media, while supplier goods keep their persisted supplier scope.
-    const pictures = rows.map(item => ({ image: item.image,
-      ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
-        ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) }));
-    const images = await renderProductPictures(this.env?.APP_KEY,
-      await publicProductPictures(this.container.db, pictures, 256));
-    return rows.map((item, index) => ({
+    const snapshot = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const rows = await createContainerFromDb(tx).storeCombinationDao.list(page, limit);
+      // Bind the brand to the original product ID, never the activity ID.
+      // Legacy only displays a brand that is visible and not deleted.
+      const brandIds = [...new Set(rows.map(item => item.baseBrandId).filter(id => id > 0))];
+      const brands = brandIds.length ? await tx.select({ id: storeBrand.id, name: storeBrand.brandName })
+        .from(storeBrand).where(and(inArray(storeBrand.id, brandIds), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0))) : [];
+      // Keep the current catalogue media policy: store-owned goods use
+      // platform media, while supplier goods retain their persisted scope.
+      const pictures = rows.map(item => ({ image: item.image,
+        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
+          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) }));
+      return { rows, brands, pictures: await publicProductPictures(tx, pictures, 256) };
+    });
+    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);
+    const brandNames = new Map(snapshot.brands.map(brand => [brand.id, brand.name]));
+    return snapshot.rows.map((item, index) => ({
       id: item.id,
       title: item.storeName,
       image: images[index] ?? '',
@@ -376,10 +431,10 @@ export class ActivityService {
       quota: item.quota,
       quota_show: item.quotaShow,
       stock: item.stock,
-      product_price: Number(item.otPrice),
+      product_price: Number(item.productPrice),
       ot_price: Number(item.otPrice),
       pink_count: Math.max(0, item.quotaShow - item.quota),
-      brand_name: "",
+      brand_name: brandNames.get(item.baseBrandId) ?? '',
     }));
   }
 
@@ -395,16 +450,33 @@ export class ActivityService {
 
   async bargainList(pageValue?: unknown, limitValue?: unknown) {
     const { page, limit } = normalizeListPage(pageValue, limitValue);
-    const rows = await this.container.storeBargainDao.list(page, limit);
-    // PHP counts initiator self-help records, not the activity's help quota.
-    // Aggregate only this real page; no participation join or write is needed.
-    const people = rows.length ? await this.container.db.select({ id: storeBargainUserHelp.bargainId,
-      count: sql<number>`COUNT(*)::int` }).from(storeBargainUserHelp)
-      .where(and(inArray(storeBargainUserHelp.bargainId, rows.map(row => row.id)), eq(storeBargainUserHelp.type, 1)))
-      .groupBy(storeBargainUserHelp.bargainId) : [];
-    const peopleById = new Map(people.map(row => [row.id, row.count]));
-    const images = await renderPublishedArticleMediaReferences(this.env?.APP_KEY,rows.map(item=>item.image));
-    return rows.map((item,index) => ({
+    const snapshot = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const rows = await createContainerFromDb(tx).storeBargainDao.list(page, limit);
+      // PHP counts initiator self-help records, not the activity's help quota.
+      // Bind the brand to the actual nondeleted base product in this same page snapshot.
+      const productIds = [...new Set(rows.map(item => item.productId))];
+      const [people, products] = await Promise.all([
+        rows.length ? tx.select({ id: storeBargainUserHelp.bargainId, count: sql<number>`COUNT(*)::int` })
+          .from(storeBargainUserHelp).where(and(inArray(storeBargainUserHelp.bargainId, rows.map(row => row.id)),
+            eq(storeBargainUserHelp.type, 1))).groupBy(storeBargainUserHelp.bargainId) : [],
+        productIds.length ? tx.select({ id: storeProduct.id, brandId: storeProduct.brandId })
+          .from(storeProduct).where(and(inArray(storeProduct.id, productIds), eq(storeProduct.isDel, 0))) : [],
+      ]);
+      const brandIds = [...new Set(products.map(item => item.brandId).filter(id => id > 0))];
+      const brands = brandIds.length ? await tx.select({ id: storeBrand.id, name: storeBrand.brandName })
+        .from(storeBrand).where(and(inArray(storeBrand.id, brandIds), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0))) : [];
+      const pictures = await publicProductPictures(tx, rows.map(item => ({ image: item.image,
+        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
+          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) })), 256);
+      return { rows, people, products, brands, pictures };
+    });
+    const peopleById = new Map(snapshot.people.map(row => [row.id, row.count]));
+    const brandByProduct = new Map(snapshot.products.map(row => [row.id, row.brandId]));
+    const brandNames = new Map(snapshot.brands.map(row => [row.id, row.name]));
+    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);
+    return snapshot.rows.map((item,index) => ({
       id: item.id,
       type: item.type,
       relation_id: item.relationId,
@@ -419,14 +491,19 @@ export class ActivityService {
       sales: item.sales,
       stock: item.stock,
       people: peopleById.get(item.id) ?? 0,
-      brand_name: "",
+      brand_name: brandNames.get(brandByProduct.get(item.productId) ?? 0) ?? '',
     }));
   }
 
   async bargainDetail(id: number) {
+    if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) {
+      throw new ValidateException("砍价活动ID无效");
+    }
     const item = await this.container.storeBargainDao.getById(id);
-    if (!item) throw new NotFoundException("砍价商品不存在");
-    return item;
+    if (!item || item.status !== 1 || item.isDel !== 0) throw new NotFoundException("砍价商品不存在");
+    // The default public view must not inherit internal accounting or form
+    // columns when the DAO returns a complete activity row.
+    return safeActivityRow(item);
   }
 
   // ─── 积分商城 ─────────────────────────────────────────────
@@ -443,15 +520,23 @@ export class ActivityService {
     isHost = false,
   ) {
     const { page, limit } = normalizeListPage(pageValue, limitValue);
-    const rows = await this.container.storeIntegralDao.list(page, limit, {
-      storeName: boundedText(query.storeName, 100) || undefined,
-      priceOrder: legacyOrder(query.priceOrder),
-      salesOrder: legacyOrder(query.salesOrder),
-      range: parseIntegralRange(query.range),
-      isHost,
+    const snapshot = await withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const rows = await createContainerFromDb(tx).storeIntegralDao.list(page, limit, {
+        storeName: boundedText(query.storeName, 100) || undefined,
+        priceOrder: legacyOrder(query.priceOrder),
+        salesOrder: legacyOrder(query.salesOrder),
+        range: parseIntegralRange(query.range),
+        isHost,
+      });
+      const pictures = await publicProductPictures(tx, rows.map(item => ({ image: item.image,
+        ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
+          ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) })), 256);
+      return { rows, pictures };
     });
-    const images = await this.signIntegralAssets(rows.map((item) => item.image));
-    return rows.map((item, index) => ({
+    const images = await renderProductPictures(this.env?.APP_KEY, snapshot.pictures);
+    return snapshot.rows.map((item, index) => ({
       id: item.id,
       product_id: item.productId,
       image: images[index] ?? "",

@@ -33,7 +33,7 @@ test('empty enabled task set is retained as no tasks without treating zero tasks
 });
 test('invite and browse actions navigate to real registered pages without a client upgrade mutation', async () => {
   const r = rFor(call => call.url.endsWith('/level_list') ? { data: data() } : { data: tasks() });
-  try { await r.start(); r.checkout.act(r.checkout.tasks.value.list[0]); r.checkout.act(r.checkout.tasks.value.list[1]); r.checkout.act(r.checkout.tasks.value.list[3]); assert.deepEqual(r.navigations, ['/pages/user/spread', '/pages/goods/list', '/pages/user/spread']); assert.equal(levelCalls(r).length, 2); assert.equal(api(r).distributionTaskAction(99), null); } finally { r.stop(); }
+  try { await r.start(); r.checkout.act(r.checkout.tasks.value.list[0]); r.checkout.act(r.checkout.tasks.value.list[1]); r.checkout.act(r.checkout.tasks.value.list[3]); assert.deepEqual(r.navigations, ['/pages/user/inviteFriend', '/pages/goods/list', '/pages/user/spread']); assert.equal(levelCalls(r).length, 2); assert.equal(api(r).distributionTaskAction(99), null); } finally { r.stop(); }
 });
 test('owner mismatch, foreign task parent, duplicate records and invalid progress are rejected', () => {
   const r = rFor(() => ({ data: [] }));
@@ -141,3 +141,6 @@ test('actual distributor media lease expires in place without re-evaluating GET 
   Date.now=realNow;await r.checkout.load();assert.equal(r.checkout.badge.value.src,src);assert.equal(levelCalls(r).length,count+2);
  }finally{Date.now=realNow;global.setTimeout=realTimeout;clearTimeout(leaseTimer);r?.stop();}
 });
+
+// The mandatory distribution runner also exercises the real mounted outcome page.
+require('./invite-friend-runtime.test.cjs');

@@ -66,6 +66,7 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('paid-order fence
     'store_product_attr_value', 'store_pink', 'store_combination'];
   async function grant(peer: Runtime) {
     await f.exec(`GRANT SELECT,INSERT,UPDATE,DELETE ON ${tables.map(name => `public."${name}"`).join(',')} TO "${peer.role}";
+      GRANT SELECT(id),INSERT ON public.user_money TO "${peer.role}";
       GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO "${peer.role}"`);
   }
   const run = <T>(callback: (peer: Runtime) => Promise<T>) => {

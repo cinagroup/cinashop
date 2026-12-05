@@ -1,0 +1,98 @@
+{
+  "predecessorCommit": "b799e18027a3a41082f19df4af3495cb37dee527",
+  "auth": {
+    "file": "workers-ts/src/services/wechat/WechatAuthService.ts",
+    "current": {
+      "bytes": 72329,
+      "sha256": "8935b76a944d213a5112797e8ae6b2003b81eec600886b4beec808faa547c78f",
+      "gitBlobSha1": "8e791bdbebcb9ca7dde96f3e4e11b9ad9f13b352"
+    },
+    "predecessor": {
+      "bytes": 71146,
+      "sha256": "022784c5c47ce00d457e983948356fa620b84cee183a3b753879e2c33babac30",
+      "gitBlobSha1": "3390e09ad35ff6a53c6f0c331e6d11552e7e2bb7"
+    },
+    "inverseEdits": [
+      {
+        "start": 1572,
+        "removeBytes": 113,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 44178,
+        "removeBytes": 103,
+        "restoreUtf8": "  async reconcileOfficialSubscriber(openidValue: string): Promise<{\n"
+      },
+      {
+        "start": 44492,
+        "removeBytes": 403,
+        "restoreUtf8": "    const data = await this.officialUserInfo(openid);\n"
+      },
+      {
+        "start": 45816,
+        "removeBytes": 47,
+        "restoreUtf8": "    const uid = await this.reconcileVerifiedIdentity({\n"
+      },
+      {
+        "start": 46023,
+        "removeBytes": 175,
+        "restoreUtf8": "    });\n"
+      },
+      {
+        "start": 48040,
+        "removeBytes": 123,
+        "restoreUtf8": "  private async officialUserInfo(openid: string): Promise<{\n"
+      },
+      {
+        "start": 48398,
+        "removeBytes": 64,
+        "restoreUtf8": "    const accessToken = await this.getAccessToken();\n"
+      },
+      {
+        "start": 48741,
+        "removeBytes": 23,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 63625,
+        "removeBytes": 254,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 70797,
+        "removeBytes": 176,
+        "restoreUtf8": ""
+      }
+    ]
+  },
+  "callback": {
+    "file": "workers-ts/src/services/wechat/WechatCallbackService.ts",
+    "current": {
+      "bytes": 49851,
+      "sha256": "2c17d748b93a70aa3fe93ec3127ad3ed4d4fbf3f59de6df836915c719ad9a0cb",
+      "gitBlobSha1": "884f37aaa89c173593fdd6062d91b864be942098"
+    },
+    "predecessor": {
+      "bytes": 49639,
+      "sha256": "a77b64ca4f4ca1400526567a9e15a27570631f125d85756f9f3ea50e18bba355",
+      "gitBlobSha1": "14f0356683865ce4a20df0ca97e61832d7e08d1a"
+    },
+    "inverseEdits": [
+      {
+        "start": 25603,
+        "removeBytes": 90,
+        "restoreUtf8": "      const prepared = await this.prepareProjection(claim.event, type);\n"
+      },
+      {
+        "start": 31334,
+        "removeBytes": 135,
+        "restoreUtf8": "  private async prepareProjection(event: WechatCallbackEvent, type: ProjectionType): Promise<PreparedProjection> {\n"
+      },
+      {
+        "start": 31900,
+        "removeBytes": 222,
+        "restoreUtf8": "          .reconcileOfficialSubscriber(openid);\n"
+      }
+    ]
+  }
+}

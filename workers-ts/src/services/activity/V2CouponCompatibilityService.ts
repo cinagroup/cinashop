@@ -4,6 +4,7 @@ import {
   desc,
   eq,
   gt,
+  getTableColumns,
   gte,
   inArray,
   isNull,
@@ -29,6 +30,8 @@ import {
 } from "@/services/activity/ProductCouponService";
 import { isPaidMembershipActive } from "@/services/order/StoreOrderCreateService";
 import { ValidateException } from "@/utils/errors";
+import { normalizeConfigScalar } from "@/utils/config";
+import { publicOrdinaryProductIdentitySql } from "@/services/product/OrdinaryProductReadData";
 
 const SHANGHAI_OFFSET_MS = 8 * 60 * 60 * 1_000;
 const MAX_PAGE_SIZE = 100;
@@ -330,6 +333,26 @@ function rawRows<T>(value: unknown): T[] {
   return Array.isArray(rows) ? rows as T[] : [];
 }
 
+function legacyCouponOrders(query: LegacyCouponQuery): SQL[] {
+  const orders: SQL[] = [];
+  if (query.priceOrder !== "" && query.priceOrder !== "0") {
+    const price = sql`CASE WHEN ${storeCouponIssue.type} <= 1
+      THEN ${storeCouponIssue.couponPrice}::numeric
+      ELSE 100 - ${storeCouponIssue.couponPrice}::numeric END`;
+    orders.push(query.priceOrder === "desc" ? desc(price) : asc(price));
+  }
+  if (query.timeOrder !== "" && query.timeOrder !== "0") {
+    orders.push(query.timeOrder === "desc"
+      ? desc(storeCouponIssue.addTime)
+      : asc(storeCouponIssue.addTime));
+  }
+  if (query.defaultOrder !== "" && query.defaultOrder !== "0") {
+    orders.push(desc(storeCouponIssue.sort), desc(storeCouponIssue.id));
+  }
+  orders.push(desc(storeCouponIssue.sort), desc(storeCouponIssue.id));
+  return orders;
+}
+
 export class V2CouponCompatibilityService {
   constructor(private readonly container: Container) {}
 
@@ -351,27 +374,35 @@ export class V2CouponCompatibilityService {
     return {total:Number(count?.n ?? 0),issues};
   }
 
+  /** The actual UniApp coupon centre uses the same filter/order predicates as
+   * PHP v2, but requests bounded rule bodies, an exact filtered total and safe
+   * ordinary-product samples for its independently authorized read projection. */
+  async centerPage(query: LegacyCouponQuery, now: Date) {
+    const context = { productId: 0, categoryIds: [], brandIds: [] };
+    // Malformed monetary/validity configuration must not masquerade as a
+    // purchasable discount or make unrelated valid offers unreadable. The
+    // unmodified legacy wire catalogue remains available separately.
+    const displayable = and(inArray(storeCouponIssue.couponType,[0,1,2,3]),inArray(storeCouponIssue.type,[1,2]),
+      gte(storeCouponIssue.couponPrice,"0.00"),gte(storeCouponIssue.useMinPrice,"0.00"),gte(storeCouponIssue.receiveLimit,0),
+      lte(storeCouponIssue.day,36500),or(eq(storeCouponIssue.type,1),and(gt(storeCouponIssue.couponPrice,"0.00"),lte(storeCouponIssue.couponPrice,"100.00"))),
+      or(gt(storeCouponIssue.day,0),isNull(storeCouponIssue.useStartTime),lte(storeCouponIssue.useStartTime,storeCouponIssue.useEndTime)));
+    const condition = and(validCouponCondition(now), eq(storeCouponIssue.receiveType, 1), listScopeCondition(query, context, now), displayable);
+    const [issues, counts] = await Promise.all([
+      this.container.db.select({ ...getTableColumns(storeCouponIssue), rule: sql<string|null>`left(${storeCouponIssue.rule},64001)` })
+        .from(storeCouponIssue).where(condition).orderBy(...legacyCouponOrders(query)).limit(query.limit).offset((query.page - 1) * query.limit),
+      this.container.db.select({ total: sql<number>`count(*)::int` }).from(storeCouponIssue).where(condition),
+    ]);
+    const total = Number(counts[0]?.total ?? 0);
+    if (!Number.isSafeInteger(total) || total < 0 || total > 10000) throw new ValidateException("领券中心超过完整读取容量");
+    return { issues, total, productsByIssue: await this.sampleProducts(issues.map(issue => issue.id), true) };
+  }
+
   async available(uid: number, rawQuery: Record<string, unknown>, now = new Date()) {
     const query = parseLegacyCouponQuery(rawQuery);
     const context = await this.productContext(query.productId);
     const base = validCouponCondition(now);
     const scope = listScopeCondition(query, context, now);
-    const orders: SQL[] = [];
-    if (query.priceOrder !== "" && query.priceOrder !== "0") {
-      const price = sql`CASE WHEN ${storeCouponIssue.type} <= 1
-        THEN ${storeCouponIssue.couponPrice}::numeric
-        ELSE 100 - ${storeCouponIssue.couponPrice}::numeric END`;
-      orders.push(query.priceOrder === "desc" ? desc(price) : asc(price));
-    }
-    if (query.timeOrder !== "" && query.timeOrder !== "0") {
-      orders.push(query.timeOrder === "desc"
-        ? desc(storeCouponIssue.addTime)
-        : asc(storeCouponIssue.addTime));
-    }
-    if (query.defaultOrder !== "" && query.defaultOrder !== "0") {
-      orders.push(desc(storeCouponIssue.sort), desc(storeCouponIssue.id));
-    }
-    orders.push(desc(storeCouponIssue.sort), desc(storeCouponIssue.id));
+    const orders = legacyCouponOrders(query);
 
     const issues = await this.container.db
       .select()
@@ -437,7 +468,10 @@ export class V2CouponCompatibilityService {
         this.container.systemConfigDao.getValue("member_card_status"),
       ]);
       const user = users[0];
-      const membershipEnabled = String(memberCardStatus || "1") === "1";
+      // Imported PHP system_config values can contain JSON-encoded scalar
+      // strings. Decode them consistently with the other membership readers;
+      // malformed/non-enabled values must not expose SVIP-specific notices.
+      const membershipEnabled = normalizeConfigScalar(memberCardStatus || "1") === "1";
       const isSvip = !!user && membershipEnabled
         && isPaidMembershipActive(user, Math.floor(now.getTime() / 1_000));
       if (!isSvip) receiveTypes = [1];
@@ -558,7 +592,7 @@ export class V2CouponCompatibilityService {
       .map(Number);
   }
 
-  private async sampleProducts(issueIds: readonly number[]): Promise<Map<number, LegacyCouponProduct[]>> {
+  private async sampleProducts(issueIds: readonly number[], publicOnly = false): Promise<Map<number, LegacyCouponProduct[]>> {
     const result = new Map<number, LegacyCouponProduct[]>();
     if (!issueIds.length) return result;
     // postgres.js sends standalone VALUES parameters as text unless the SQL supplies a type.
@@ -587,6 +621,7 @@ export class V2CouponCompatibilityService {
         WHERE product.is_show = 1
           AND product.is_del = 0
           AND product.is_verify = 1
+          AND ${publicOnly ? sql`(${publicOrdinaryProductIdentitySql("product")}) AND product.is_vip_product = 0` : sql`TRUE`}
           AND product.price >= issue.use_min_price
           AND (
             issue.coupon_type = 0

@@ -59,7 +59,7 @@ test('incoming referrer is consumed once and never transfers to a replacement id
 
 test('invalid referrer and foreign review cannot silently become a valid product view',async()=>{const r=setup();try{await r.start({id:'70',spid:'0'});assert.equal(r.checkout.detail.value,null);assert.equal(posts(r).length,0);}finally{r.stop();}const data=goods();data.reply[0].product_id=71;const next=setup({product:data});try{await next.start({id:'70'});assert.equal(next.checkout.detail.value,null);assert.match(next.checkout.loadError.value,/归属/u);}finally{next.stop();}});
 
-test('real relation list paginates by product and drops a late actor response instead of leaking old cards',async()=>{const gate=deferred(),r=setup({component:'pages/goods/productCommunity.vue',override:c=>c.url.includes('/community')?gate.promise:undefined});try{r.hooks.onLoad({productId:'70'});r.hooks.onShow();await tick();assert.deepEqual(r.calls.at(-1).data,{page:1,limit:10});assert.match(r.calls.at(-1).url,/\/product\/70\/community$/);r.hooks.onHide();gate.resolve({data:{list:[{id:61,title:'旧晒单',image:'/p.png',content_type:1}],count:1}});await tick();assert.deepEqual(r.checkout.list.value,[]);assert.equal(r.checkout.count.value,0);}finally{gate.resolve({data:{list:[],count:0}});r.stop();}});
+test('real relation list paginates by product and drops a late actor response instead of leaking old cards',async()=>{const gate=deferred(),r=setup({component:'pages/goods/productCommunity.vue',override:c=>c.url.includes('/community')?gate.promise:undefined});try{r.hooks.onLoad({productId:'70'});r.hooks.onShow();await tick();assert.deepEqual(r.calls.at(-1).data,{page:1,limit:10});assert.match(r.calls.at(-1).url,/\/product\/70\/community_overview$/);r.hooks.onHide();gate.resolve({data:{version:2,product_id:70,page:1,limit:10,product:null,list:[{id:61,title:'旧晒单',image_source:'/static/p.png',image:'/static/p.png',content_type:1}],count:1}});await tick();assert.deepEqual(r.checkout.list.value,[]);assert.equal(r.checkout.count.value,0);}finally{gate.resolve({data:{list:[],count:0}});r.stop();}});
 
 test('activity consumer limits applied settings to media/dots/footer and late public reads are fenced',async()=>{const r=runtime({feature:'useActivityDetailDesign',send:()=>({data:{product_detail:structuredClone(baseDesign),product_detail_design_state:{configured:true}}})});try{await r.start();assert.equal(r.checkout.activityDesign.value.pictureConfig,0);assert.equal(r.checkout.activityDesign.value.swiperDot,1);assert.deepEqual(r.checkout.activityDesign.value.menuList,[0,1,2]);r.hooks.onHide();assert.equal(r.checkout.activityVisible.value,false);}finally{r.stop();}});
 
@@ -175,3 +175,5 @@ require('./product-coupons-runtime.test.cjs');
 require('./product-coupon-buy-runtime.test.cjs');
 require('./product-coupon-buy-checkout-runtime.test.cjs');
 require('./product-estimate-runtime.test.cjs');
+
+require('./product-community-overview-runtime.test.cjs');

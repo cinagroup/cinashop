@@ -20,7 +20,7 @@ import { UserFinanceService } from "@/services/user/UserFinanceService";
 import { userUnreadMessageCount } from "@/services/message/UserMessageVisibility";
 import { LegacyShareCodeService, type LegacyShareActor } from "@/services/other/LegacyShareCodeService";
 import { normalizeConfigScalar, parseConfigInteger } from "@/utils/config";
-import { cacheGet, cacheSetIfAbsent, getRedis } from "@/utils/cache";
+import { cacheGet, cacheGetOrCreateWithTtl, cacheSetIfAbsent } from "@/utils/cache";
 import { NotFoundException, ValidateException } from "@/utils/errors";
 
 const SHARE_COOLDOWN_SECONDS = 5 * 60;
@@ -71,6 +71,12 @@ function generateSixDigitCode(): string {
   return String(100_000 + bytes[0]! % 900_000);
 }
 
+function readPaymentCode(value: unknown): string | null {
+  // Upstash automatically deserializes a six-digit integer stored as Redis text.
+  const text = typeof value === "number" && Number.isSafeInteger(value) ? String(value) : value;
+  return typeof text === "string" && /^\d{6}$/.test(text) ? text : null;
+}
+
 export interface UserActivityFlags {
   is_bargin: boolean;
   is_pink: boolean;
@@ -80,6 +86,7 @@ export interface UserActivityFlags {
 export interface PaymentCodeStore {
   get(key: string): Promise<string | null>;
   putIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean>;
+  acquire?(key: string, candidate: string, ttlSeconds: number): Promise<{ value: unknown; remainingMs: number } | null>;
   /** Actual remaining TTL, never a new ten-minute window for a reused code. */
   ttl?(key: string): Promise<number>;
 }
@@ -100,13 +107,13 @@ export class UserProfileService {
         if (!env.UPSTASH_REDIS_URL || !env.UPSTASH_REDIS_TOKEN) {
           throw new ValidateException("付款码服务未配置");
         }
-        return cacheGet<string>(key, env);
+        return readPaymentCode(await cacheGet<unknown>(key, env));
       },
       putIfAbsent: async (key, value, ttlSeconds) => {
         if (!env.UPSTASH_REDIS_URL || !env.UPSTASH_REDIS_TOKEN) return false;
         return cacheSetIfAbsent(key, value, env, ttlSeconds);
       },
-      ttl: async key => { const redis=getRedis(env); if(!redis)throw new ValidateException('付款码服务未配置');return redis.ttl(key); },
+      acquire: (key, candidate, ttlSeconds) => cacheGetOrCreateWithTtl(key, candidate, ttlSeconds, env),
     };
   }
 
@@ -325,19 +332,42 @@ export class UserProfileService {
     throw new ValidateException("付款码暂时不可用");
   }
 
-  async paymentCodeSnapshot(uid:number){
-    const validActor=async()=>{if(!Number.isSafeInteger(uid)||uid<=0||uid>2147483647)throw new ValidateException('用户ID错误');
-      const rows=await this.container.db.select({uid:userTable.uid}).from(userTable).where(and(eq(userTable.uid,uid),eq(userTable.status,1),eq(userTable.isDel,0),sql`${userTable.deleteTime} IS NULL`)).limit(1);
-      if(!rows.length)throw new ValidateException('请重新登录');};
-    await validActor();
-    const key=`user_rand_code${uid}`,code=await this.paymentCode(uid);
-    if(!this.paymentCodes.ttl)throw new ValidateException('付款码有效期不可核验');
-    const observedAt=Math.floor(Date.now()/1000),ttl=await this.paymentCodes.ttl(key),current=await this.paymentCodes.get(key);
-    if(!Number.isSafeInteger(ttl)||ttl<=0||ttl>PAYMENT_CODE_TTL_SECONDS||current!==code)throw new ValidateException('付款码已失效，请刷新');
-    // A disabled/revoked account during provider I/O cannot receive its old code.
-    await validActor();
-    if(observedAt+ttl<=Math.floor(Date.now()/1000))throw new ValidateException('付款码已失效，请刷新');
-    return{code,actor_uid:uid,expires_at:observedAt+ttl};
+  private async requirePaymentCodeActor(uid: number) {
+    const [actor] = await this.container.db.select({ uid: userTable.uid }).from(userTable)
+      .where(and(eq(userTable.uid, uid), eq(userTable.status, 1), eq(userTable.isDel, 0), sql`${userTable.deleteTime} IS NULL`))
+      .limit(1);
+    if (!actor) throw new ValidateException("请重新登录");
+  }
+
+  async paymentCodeSnapshot(uid: number) {
+    if (!Number.isSafeInteger(uid) || uid <= 0 || uid > 2147483647) throw new ValidateException("用户ID错误");
+    await this.requirePaymentCodeActor(uid);
+    const key = `user_rand_code${uid}`;
+    let observedAt: number;
+    let remainingMs: number;
+    let code: string | null;
+    if (this.paymentCodes.acquire) {
+      observedAt = Date.now();
+      const snapshot = await this.paymentCodes.acquire(key, generateSixDigitCode(), PAYMENT_CODE_TTL_SECONDS);
+      if (!snapshot) throw new ValidateException("付款码服务未配置");
+      remainingMs = snapshot.remainingMs;
+      code = readPaymentCode(snapshot.value);
+    } else {
+      if (!this.paymentCodes.ttl) throw new ValidateException("付款码有效期不可核验");
+      const expected = await this.paymentCode(uid);
+      observedAt = Date.now();
+      const seconds = await this.paymentCodes.ttl(key);
+      remainingMs = Number.isSafeInteger(seconds) ? seconds * 1000 : NaN;
+      code = await this.paymentCodes.get(key);
+      if (code !== expected) throw new ValidateException("付款码已失效，请刷新");
+    }
+    if (!code || !Number.isSafeInteger(remainingMs) || remainingMs <= 0 || remainingMs > PAYMENT_CODE_TTL_SECONDS * 1000) {
+      throw new ValidateException("付款码已失效，请刷新");
+    }
+    const expiresAt = Math.floor((observedAt + remainingMs) / 1000);
+    await this.requirePaymentCodeActor(uid);
+    if (expiresAt <= Math.floor(Date.now() / 1000)) throw new ValidateException("付款码已失效，请刷新");
+    return { code, actor_uid: uid, expires_at: expiresAt };
   }
 
   async recordShare(uid: number, now = Math.floor(Date.now() / 1_000)): Promise<boolean> {

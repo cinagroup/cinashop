@@ -181,10 +181,13 @@ function liveAudit() {
   const command = windows ? (process.env.ComSpec || "cmd.exe") : "npm";
   const args = windows ? ["/d", "/s", "/c", "npm audit --package-lock-only --json --registry=https://registry.npmjs.org"]
     : ["audit", "--package-lock-only", "--json", "--registry=https://registry.npmjs.org"];
+  const cwd = resolve(__dirname, "..");
   const result = spawnSync(command, args,
-    { cwd: resolve(__dirname, ".."), encoding: "utf8", timeout: 120000,
-      maxBuffer: 10 * 1024 * 1024 });
+    { cwd, timeout: 120000, maxBuffer: 10 * 1024 * 1024 });
+  require("./d3-audit-evidence.cjs").saveAuditEvidence(result, { cwd });
   if (result.error) throw result.error;
+  result.stdout = (result.stdout || Buffer.alloc(0)).toString("utf8");
+  result.stderr = (result.stderr || Buffer.alloc(0)).toString("utf8");
   if (result.status !== 0 && result.status !== 1) {
     throw new Error(`npm audit failed with status ${result.status}: ${(result.stderr || "").slice(0, 500)}`);
   }

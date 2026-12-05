@@ -1,0 +1,781 @@
+{
+  "schema": "catalogue-address-route-tail-predecessors/v1",
+  "predecessorCommit": "7c4f5eca2a371f8f0d2ef2b8e7123d9ab08facee",
+  "sources": [
+    {
+      "file": ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
+      "current": {
+        "bytes": 4309,
+        "sha256": "d3e94b724facaba95f937386e2e72f88c923fdeb5b587d4d5ebc38cbac6bbffe",
+        "gitBlobSha1": "7286d8588908c64659addefda008c51795a2988e"
+      },
+      "predecessor": {
+        "bytes": 4139,
+        "sha256": "fbb6b791eac06983a295b68a6da3d857ffa8e84f6748fba0d50a4054eeb52dca",
+        "gitBlobSha1": "76c4704ae67076184d04ca1551481d51c3adfa26"
+      },
+      "inverseEdits": [
+        {
+          "start": 2578,
+          "removeBytes": 56,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2700,
+          "removeBytes": 55,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3138,
+          "removeBytes": 59,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/pages/goods/GoodsList.vue",
+      "current": {
+        "bytes": 10070,
+        "sha256": "d3ab4be43b09372f096e44f3f9fd8a0c0cc6cdaa284feba61ec77a527b608240",
+        "gitBlobSha1": "2ae8b3078efaefb364bac1698988ba063fdca36a"
+      },
+      "predecessor": {
+        "bytes": 5141,
+        "sha256": "2e7866e3be72430261cea38ed57c3a6d95e86b31c4d89a66226038a4ce545b6b",
+        "gitBlobSha1": "ce972227f5c6968879f370e99c743923fc41f17b"
+      },
+      "inverseEdits": [
+        {
+          "start": 176,
+          "removeBytes": 112,
+          "restoreUtf8": "        <el-select v-model=\"filter.cid\" placeholder=\"全部分类\" clearable @change=\"reload\">\n"
+        },
+        {
+          "start": 563,
+          "removeBytes": 69,
+          "restoreUtf8": "        <el-radio-group v-model=\"filter.sortType\" @change=\"reload\">\n"
+        },
+        {
+          "start": 693,
+          "removeBytes": 66,
+          "restoreUtf8": "          <el-radio-button value=\"sales_desc\">销量</el-radio-button>\n"
+        },
+        {
+          "start": 945,
+          "removeBytes": 160,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1116,
+          "removeBytes": 1740,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2883,
+          "removeBytes": 47,
+          "restoreUtf8": "    <div v-if=\"loading\" class=\"loading\">\n"
+        },
+        {
+          "start": 3004,
+          "removeBytes": 56,
+          "restoreUtf8": "      <div v-if=\"goods.length\" class=\"goods-grid\">\n"
+        },
+        {
+          "start": 3073,
+          "removeBytes": 37,
+          "restoreUtf8": "          v-for=\"item in goods\"\n"
+        },
+        {
+          "start": 3164,
+          "removeBytes": 37,
+          "restoreUtf8": "          @click=\"$router.push(`/goods/${item.id}`)\"\n"
+        },
+        {
+          "start": 3676,
+          "removeBytes": 71,
+          "restoreUtf8": "      <el-empty v-else description=\"暂无商品\" />\n"
+        },
+        {
+          "start": 3784,
+          "removeBytes": 77,
+          "restoreUtf8": "    <div v-if=\"total > limit\" class=\"pagination\">\n"
+        },
+        {
+          "start": 3882,
+          "removeBytes": 36,
+          "restoreUtf8": "        v-model:current-page=\"page\"\n"
+        },
+        {
+          "start": 3945,
+          "removeBytes": 29,
+          "restoreUtf8": "        :total=\"total\"\n"
+        },
+        {
+          "start": 4009,
+          "removeBytes": 37,
+          "restoreUtf8": "        @current-change=\"fetch\"\n"
+        },
+        {
+          "start": 4171,
+          "removeBytes": 545,
+          "restoreUtf8": "import { ref, reactive, onMounted, watch } from \"vue\";\nimport { useRoute } from \"vue-router\";\nimport { apiGoodsList, apiCategory } from \"@/api/product\";\nimport type { GoodsItem, CategoryNode } from \"@/types/product\";\n"
+        },
+        {
+          "start": 4717,
+          "removeBytes": 1470,
+          "restoreUtf8": "const route = useRoute();\nconst goods = ref<GoodsItem[]>([]);\nconst categories = ref<CategoryNode[]>([]);\nconst loading = ref(true);\nconst page = ref(1);\nconst limit = 12;\nconst total = ref(0);\n\nconst filter = reactive({\n  cid: route.query.cid ? Number(route.query.cid) : undefined as number | undefined,\n  keyword: (route.query.keyword as string) ?? \"\",\n  sortType: \"\",\n});\n\nfunction reload() {\n  page.value = 1;\n  fetch();\n"
+        },
+        {
+          "start": 6189,
+          "removeBytes": 281,
+          "restoreUtf8": "\nasync function fetch() {\n  loading.value = true;\n  try {\n    const params: Record<string, unknown> = { page: page.value, limit };\n    if (filter.cid) params.cid = filter.cid;\n    if (filter.keyword) params.keyword = filter.keyword;\n    if (filter.sortType === \"sales_desc\") params.salesOrder = \"desc\";\n    if (filter.sortType === \"price_asc\") params.priceOrder = \"asc\";\n    if (filter.sortType === \"price_desc\") params.priceOrder = \"desc\";\n\n    const result = await apiGoodsList(params);\n    goods.value = result.list;\n    total.value = result.count ?? result.list.length;\n  } catch (e) {\n    console.error(\"商品列表加载失败\", e);\n  } finally {\n    loading.value = false;\n  }\n"
+        },
+        {
+          "start": 6472,
+          "removeBytes": 1268,
+          "restoreUtf8": "\nwatch(\n  () => route.query,\n  () => {\n    filter.cid = route.query.cid ? Number(route.query.cid) : undefined;\n    filter.keyword = (route.query.keyword as string) ?? \"\";\n    reload();\n  },\n);\n\nonMounted(async () => {\n  try {\n    categories.value = await apiCategory();\n  } catch {\n    // ignore\n  }\n  fetch();\n});\n"
+        },
+        {
+          "start": 9023,
+          "removeBytes": 1038,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/pages/user/AddressList.vue",
+      "current": {
+        "bytes": 6195,
+        "sha256": "4c4d425d941650f4923e465ba4556bd68b0c4a40ee2893cbfad69764bcac0aa1",
+        "gitBlobSha1": "a56bc5203b5b70722ecd42932424da1981f70924"
+      },
+      "predecessor": {
+        "bytes": 3297,
+        "sha256": "3f90619b59c947651fc72ee0e618eb15449341e52eec1ff3727a2ea8a1952b1e",
+        "gitBlobSha1": "5f9ae8b796b502ddcb820bec7ad1fef73ff4f3b0"
+      },
+      "inverseEdits": [
+        {
+          "start": 90,
+          "removeBytes": 1707,
+          "restoreUtf8": "    <div v-if=\"addresses.length\" class=\"addr-grid\">\n      <div v-for=\"addr in addresses\" :key=\"addr.id\" class=\"addr-card\">\n        <div class=\"addr-top\">\n          <span class=\"name\">{{ addr.real_name }}</span>\n          <span class=\"phone\">{{ addr.phone }}</span>\n          <el-tag v-if=\"addr.is_default\" size=\"small\" type=\"danger\">默认</el-tag>\n        </div>\n        <div class=\"addr-detail\">\n          {{ addr.province }}{{ addr.city }}{{ addr.district }}{{ addr.detail }}\n        </div>\n        <div class=\"addr-actions\">\n          <el-button link type=\"danger\" @click=\"del(addr)\">删除</el-button>\n"
+        },
+        {
+          "start": 1825,
+          "removeBytes": 210,
+          "restoreUtf8": "    </div>\n    <el-empty v-else description=\"暂无地址\" />\n"
+        },
+        {
+          "start": 2036,
+          "removeBytes": 1790,
+          "restoreUtf8": "    <el-button type=\"primary\" class=\"add-btn\" @click=\"showDialog = true\">+ 新增地址</el-button>\n\n    <el-dialog v-model=\"showDialog\" title=\"编辑地址\" width=\"480px\">\n      <el-form :model=\"form\" label-width=\"80px\">\n        <el-form-item label=\"收货人\"><el-input v-model=\"form.realName\" /></el-form-item>\n        <el-form-item label=\"手机号\"><el-input v-model=\"form.phone\" /></el-form-item>\n        <el-form-item label=\"省市区\">\n          <el-input v-model=\"form.region\" placeholder=\"如: 北京市 北京市 朝阳区\" />\n"
+        },
+        {
+          "start": 3850,
+          "removeBytes": 337,
+          "restoreUtf8": "        <el-form-item label=\"详细地址\"><el-input v-model=\"form.detail\" /></el-form-item>\n"
+        },
+        {
+          "start": 4229,
+          "removeBytes": 296,
+          "restoreUtf8": "        <el-button @click=\"showDialog = false\">取消</el-button>\n        <el-button type=\"primary\" @click=\"save\">保存</el-button>\n"
+        },
+        {
+          "start": 4607,
+          "removeBytes": 520,
+          "restoreUtf8": "import { ref, onMounted } from \"vue\";\nimport { ElMessage } from \"element-plus\";\nimport { apiAddressList, apiAddressSave, apiAddressDel } from \"@/api/order\";\nimport type { UserAddress } from \"@/types/order\";\n\nconst addresses = ref<UserAddress[]>([]);\nconst showDialog = ref(false);\nconst form = ref({ realName: \"\", phone: \"\", region: \"\", detail: \"\" });\n\nasync function load() {\n  try {\n    addresses.value = await apiAddressList();\n  } catch {\n    // ignore\n  }\n}\n\nasync function save() {\n  const f = form.value;\n  if (!f.realName || !f.phone || !f.detail) return ElMessage.error(\"请填写完整信息\");\n  const [province = \"\", city = \"\", district = \"\"] = f.region.split(/\\s+/);\n  await apiAddressSave({\n    real_name: f.realName,\n    phone: f.phone,\n    province,\n    city,\n    district,\n    detail: f.detail,\n  });\n  showDialog.value = false;\n  ElMessage.success(\"保存成功\");\n  load();\n}\n\nasync function del(addr: UserAddress) {\n  await apiAddressDel(addr.id);\n  ElMessage.success(\"已删除\");\n  load();\n}\n\nonMounted(load);\n"
+        },
+        {
+          "start": 5153,
+          "removeBytes": 1033,
+          "restoreUtf8": ".title {\n  font-size: 20px;\n  margin: 20px 0;\n}\n\n.addr-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n}\n\n.addr-card {\n  background: #fff;\n  border-radius: 8px;\n  padding: 16px;\n}\n\n.addr-top {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-bottom: 8px;\n}\n\n.name {\n  font-weight: 600;\n}\n\n.phone {\n  color: #999;\n}\n\n.addr-detail {\n  font-size: 13px;\n  color: #666;\n  margin-bottom: 8px;\n}\n\n.addr-actions {\n  display: flex;\n  justify-content: flex-end;\n}\n\n.add-btn {\n  margin-top: 20px;\n}\n"
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/test/auth-session.test.mjs",
+      "current": {
+        "bytes": 39395,
+        "sha256": "d43528ceec88a7b04cbd006932782eccf78793b0b6c8b04542240c3ec5a47033",
+        "gitBlobSha1": "5dcd60a572ac47f7ccc24b6ab63ea9c6765333ea"
+      },
+      "predecessor": {
+        "bytes": 38641,
+        "sha256": "6f7dcb10d12bc8e8b52468392bd15eee24af5af8832f64da7dcb29586fdc3664",
+        "gitBlobSha1": "de6aacf0ccab057092e016b06ffba30f62efd712"
+      },
+      "inverseEdits": [
+        {
+          "start": 715,
+          "removeBytes": 51,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8937,
+          "removeBytes": 703,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/category-catalog-runtime.test.cjs",
+      "current": {
+        "bytes": 22400,
+        "sha256": "f41cc3ad0e78c700b948f6c48c974d9880ead7cde29a95bb9730f1d9bf3f5819",
+        "gitBlobSha1": "b34dfa918e5672e428a9b72130f5bf87f08426a5"
+      },
+      "predecessor": {
+        "bytes": 22305,
+        "sha256": "a7c4183c2f4840e42d871f584735f2027cb58baee9990368241eedf05c7007f5",
+        "gitBlobSha1": "caf01654b03536cf5d536506c2502f39e9870617"
+      },
+      "inverseEdits": [
+        {
+          "start": 22305,
+          "removeBytes": 95,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/goods/list.vue",
+      "current": {
+        "bytes": 12792,
+        "sha256": "0bc7d8c770a6703e8ad1c0cb7c7d771092a5d7051223a5b223481f53fda66cd6",
+        "gitBlobSha1": "2191900b7aae958e432e4a0430ebc93f9907c559"
+      },
+      "predecessor": {
+        "bytes": 8932,
+        "sha256": "110edefe6352a45ca556b011c9ba9afda56f7a9a2d3c1896787ea16ebc562ff4",
+        "gitBlobSha1": "b6032fcf6cb2084104165b6d9434ffcb28e6ceb6"
+      },
+      "inverseEdits": [
+        {
+          "start": 1140,
+          "removeBytes": 2091,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3860,
+          "removeBytes": 139,
+          "restoreUtf8": "    <view v-if=\"error\" class=\"empty\" role=\"alert\">{{ error }}<button size=\"mini\" @tap=\"fetch(!goods.length)\">重新读取商品</button></view>\n"
+        },
+        {
+          "start": 4190,
+          "removeBytes": 210,
+          "restoreUtf8": "    <view v-if=\"goods.length && hasMore\" class=\"load-more\" @tap=\"loadMore\">加载更多</view>\n    <view v-if=\"goods.length && !hasMore\" class=\"load-more\">没有更多了</view>\n"
+        },
+        {
+          "start": 4544,
+          "removeBytes": 271,
+          "restoreUtf8": "import { ref, watch } from \"vue\";\nimport { onLoad, onShow, onHide, onUnload, onReachBottom } from \"@dcloudio/uni-app\";\nimport { apiCategoryProducts, apiCategoryTree } from \"@/api/product\";\n"
+        },
+        {
+          "start": 4861,
+          "removeBytes": 293,
+          "restoreUtf8": "import { categoryQuery, categoryPath, type CategoryScope } from '../../../../common/categoryCatalog';\nimport type { GoodsItem, CategoryNode } from \"@/types/product\";\n"
+        },
+        {
+          "start": 5155,
+          "removeBytes": 1624,
+          "restoreUtf8": "const goods = ref<GoodsItem[]>([]);\nconst loading = ref(true);\nconst page = ref(1);\nconst limit = 10;\nconst hasMore = ref(true);\nconst sortType = ref(\"\");\nconst keyword = ref(\"\");\nconst cid = ref<number | undefined>();\nconst sid = ref<number | undefined>(), tid = ref<number | undefined>();\nconst categories = ref<CategoryNode[]>([]);\nconst activeCateId = ref<number | undefined>();\nconst auth = useAuthStore(), visible = ref(false), error = ref('');\nlet generation = 0, categoryGeneration = 0, disposed = false, routeValid = true;\nfunction owner() { const actor = {version:auth.sessionVersion,token:auth.token,uid:auth.uid}; return ()=>visible.value&&!disposed&&actor.version===auth.sessionVersion&&actor.token===auth.token&&actor.uid===auth.uid; }\n"
+        },
+        {
+          "start": 6780,
+          "removeBytes": 1537,
+          "restoreUtf8": "const placeholder = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23eee' width='100%25' height='100%25'/%3E%3C/svg%3E\";\n\nasync function fetch(reset = false) {\n  if (!visible.value || disposed || !routeValid || !reset && (loading.value || !hasMore.value)) return;\n  if (reset) {\n    page.value = 1;\n    goods.value = [];\n  }\n  const current=owner(),request=++generation,requestedPage=page.value;\n  loading.value = true; error.value='';\n  try {\n    const params = { page: requestedPage, limit, ...(keyword.value ? {keyword:keyword.value} : {}), ...(cid.value?{cid:cid.value}:{}), ...(sid.value?{sid:sid.value}:{}), ...(tid.value?{tid:tid.value}:{}) };\n    const result = await apiCategoryProducts({...params,...(sortType.value==='sales'?{salesOrder:'desc' as const}:sortType.value==='price_asc'?{priceOrder:'asc' as const}:sortType.value==='price_desc'?{priceOrder:'desc' as const}:{})});\n    if(!current()||request!==generation)return;\n    const seen=new Set(goods.value.map(item=>item.id)); goods.value=goods.value.concat(result.list.filter(item=>!seen.has(item.id)));\n    hasMore.value = requestedPage * limit < result.count && result.list.length === limit;\n    page.value = requestedPage + 1;\n  } catch (e) {\n    if(current()&&request===generation)error.value=e instanceof Error?e.message:'商品列表读取失败';\n  } finally {\n    if(current()&&request===generation)loading.value=false;\n  }\n"
+        },
+        {
+          "start": 8319,
+          "removeBytes": 0,
+          "restoreUtf8": "\nfunction setSort(type: string) {\n  sortType.value = type;\n  fetch(true);\n}\n\n/** 切换一级分类 tab */\nfunction switchCate(cateId: number | undefined) {\n  activeCateId.value = cateId;\n  cid.value = cateId;\n  sid.value=undefined;tid.value=undefined;\n  fetch(true);\n}\n\n/** 从分类树中找 cid 所属的一级分类 (二级分类定位到父级高亮) */\nfunction findParentId(tree: CategoryNode[], target: number): number | undefined {\n  return categoryPath(tree,target)[0]?.id;\n}\n\nfunction togglePrice() {\n  sortType.value = sortType.value === \"price_asc\" ? \"price_desc\" : \"price_asc\";\n  fetch(true);\n}\n\nfunction goDetail(id: number) {\n  if(visible.value&&goods.value.some(item=>item.id===id))uni.navigateTo({ url: `/pages/goods/detail?id=${id}` });\n}\n\nfunction loadMore() {\n  if (hasMore.value) fetch();\n}\n\nfunction setRoute(options:Record<string,unknown>){\n  generation++;categoryGeneration++;goods.value=[];error.value='';routeValid=true;\n  try{const scope:CategoryScope=categoryQuery(options);cid.value=scope.cid;sid.value=scope.sid;tid.value=scope.tid;\n    const word=options.keyword??options.searchValue??'';if(typeof word!=='string'||[...word].length>100||/[\\u0000-\\u001f\\u007f]/u.test(word))throw Error('搜索文字无效');keyword.value=word.trim();}\n  catch(e){routeValid=false;error.value=e instanceof Error?e.message:'商品分类链接无效';}\n}\nasync function readCategories(){const current=owner(),request=++categoryGeneration;try{const tree=await apiCategoryTree();if(current()&&request===categoryGeneration){categories.value=tree;const selected=tid.value??sid.value??cid.value;activeCateId.value=selected?findParentId(tree,selected):undefined;}}catch{/* 商品列表仍按原范围读取，分类导航不猜测。 */}}\n"
+        },
+        {
+          "start": 8454,
+          "removeBytes": 384,
+          "restoreUtf8": "    try{const params=new URLSearchParams(window.location.hash.split('?').slice(1).join('?'));for(const key of ['cid','sid','tid','keyword','searchValue'])if(params.getAll(key).length>1)throw Error();setRoute(Object.fromEntries(params));}\n    catch{setRoute({cid:'invalid'});}return true;\n"
+        },
+        {
+          "start": 8872,
+          "removeBytes": 1161,
+          "restoreUtf8": "function show(){if(disposed)return;visible.value=true;readHashRoute();void fetch(true);void readCategories();}\nfunction hide(){visible.value=false;generation++;categoryGeneration++;loading.value=false;}\nfunction hashChanged(){if(visible.value&&!disposed){readHashRoute();void fetch(true);void readCategories();}}\nonLoad(options=>setRoute(options??{}));onShow(show);onHide(hide);onUnload(()=>{disposed=true;hide();\n"
+        },
+        {
+          "start": 10048,
+          "removeBytes": 193,
+          "restoreUtf8": "  if(typeof window!=='undefined')window.removeEventListener('hashchange',hashChanged);\n"
+        },
+        {
+          "start": 10257,
+          "removeBytes": 236,
+          "restoreUtf8": "watch(()=>auth.sessionVersion,()=>{generation++;categoryGeneration++;goods.value=[];categories.value=[];void Promise.resolve().then(()=>{if(visible.value&&!disposed){void fetch(true);void readCategories();}});},{flush:'sync'});\n"
+        },
+        {
+          "start": 10506,
+          "removeBytes": 182,
+          "restoreUtf8": "if(typeof window!=='undefined')window.addEventListener('hashchange',hashChanged);\n"
+        },
+        {
+          "start": 10698,
+          "removeBytes": 25,
+          "restoreUtf8": "\nonReachBottom(() => {\n  if (hasMore.value) fetch();\n});\n"
+        },
+        {
+          "start": 11486,
+          "removeBytes": 1297,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/address.vue",
+      "current": {
+        "bytes": 8293,
+        "sha256": "7a56e1ff81f6a76f3b1cffd77436bf5901e35abedd9f42f883b4a2a96062cc7a",
+        "gitBlobSha1": "f800a4c32422b4493a92b4e28c27d2dea25de576"
+      },
+      "predecessor": {
+        "bytes": 10847,
+        "sha256": "e38742d924405041d10f1a302348956dcc1de5e086fceab96436aafdaca6bc31",
+        "gitBlobSha1": "b6571181d769f8303250d6037569666cf268ce18"
+      },
+      "inverseEdits": [
+        {
+          "start": 25,
+          "removeBytes": 686,
+          "restoreUtf8": "  <view class=\"page\">\n    <view v-if=\"addresses.length\" class=\"addr-list\">\n      <view class=\"addr-card\" v-for=\"addr in addresses\" :key=\"addr.id\">\n        <view class=\"addr-top\">\n          <text class=\"addr-name\">{{ addr.real_name }}</text>\n          <text class=\"addr-phone\">{{ addr.phone }}</text>\n          <text v-if=\"addr.is_default\" class=\"default-tag\">默认</text>\n"
+        },
+        {
+          "start": 727,
+          "removeBytes": 1015,
+          "restoreUtf8": "        <view class=\"addr-detail\">\n          {{ addr.province }}{{ addr.city }}{{ addr.district }}{{ addr.detail }}\n"
+        },
+        {
+          "start": 1758,
+          "removeBytes": 2815,
+          "restoreUtf8": "        <view class=\"addr-actions\">\n          <text v-if=\"!addr.is_default\" class=\"act\" @tap=\"setDefault(addr)\">设为默认</text>\n          <text class=\"act\" @tap=\"openEdit(addr)\">编辑</text>\n          <text class=\"act danger\" @tap=\"del(addr)\">删除</text>\n"
+        },
+        {
+          "start": 4615,
+          "removeBytes": 31,
+          "restoreUtf8": "    <view v-else class=\"empty\">暂无地址</view>\n\n    <!-- 新增按钮 -->\n    <view class=\"add-btn\" @tap=\"openEdit()\">＋ 新增地址</view>\n\n    <!-- 编辑弹窗 -->\n    <view v-if=\"showForm\" class=\"mask\" @tap=\"showForm = false\">\n      <view class=\"sheet\" @tap.stop>\n        <view class=\"sheet-title\">{{ form.id ? \"编辑地址\" : \"新增地址\" }}</view>\n        <input v-model=\"form.real_name\" class=\"sheet-input\" type=\"text\" placeholder=\"收货人姓名\" />\n        <input v-model=\"form.phone\" class=\"sheet-input\" type=\"text\" placeholder=\"手机号\" />\n\n        <!-- 省市区三级选择器 -->\n        <view class=\"region-picker\" @tap=\"regionVisible = true\">\n          <text v-if=\"form.province\" class=\"region-text\">\n            {{ form.province }} {{ form.city }} {{ form.district }}\n          </text>\n          <text v-else class=\"region-placeholder\">请选择省市区</text>\n          <text class=\"region-arrow\">›</text>\n        </view>\n\n        <input v-model=\"form.detail\" class=\"sheet-input\" type=\"text\" placeholder=\"详细地址 (街道门牌号)\" />\n        <view class=\"sheet-btn\" @tap=\"save\">保存</view>\n      </view>\n    </view>\n\n    <!-- 省市区选择弹窗 (三列联动) -->\n    <view v-if=\"regionVisible\" class=\"mask\" @tap=\"regionVisible = false\">\n      <view class=\"sheet\" @tap.stop>\n        <view class=\"sheet-title\">选择省市区</view>\n        <view class=\"region-cols\">\n          <!-- 省 -->\n          <scroll-view scroll-y class=\"region-col\">\n            <view\n              v-for=\"(p, pi) in regionProvs\"\n              :key=\"p.name\"\n              class=\"region-opt\"\n              :class=\"{ active: pi === provIdx }\"\n              @tap=\"pickProv(pi)\"\n            >\n              {{ p.name }}\n            </view>\n          </scroll-view>\n          <!-- 市 -->\n          <scroll-view scroll-y class=\"region-col\">\n            <view\n              v-for=\"(c, ci) in currentCities\"\n              :key=\"c.name\"\n              class=\"region-opt\"\n              :class=\"{ active: ci === cityIdx }\"\n              @tap=\"pickCity(ci)\"\n            >\n              {{ c.name }}\n            </view>\n          </scroll-view>\n          <!-- 区 -->\n          <scroll-view scroll-y class=\"region-col\">\n            <view\n              v-for=\"(d, di) in currentDistricts\"\n              :key=\"d\"\n              class=\"region-opt\"\n              :class=\"{ active: di === districtIdx }\"\n              @tap=\"pickDistrict(di)\"\n            >\n              {{ d }}\n            </view>\n          </scroll-view>\n        </view>\n        <view class=\"sheet-btn\" @tap=\"confirmRegion\">确定</view>\n      </view>\n    </view>\n  </view>\n  <DiySuspendedNavigation />\n"
+        },
+        {
+          "start": 4751,
+          "removeBytes": 815,
+          "restoreUtf8": "import { ref, reactive, computed } from \"vue\";\nimport { onShow } from \"@dcloudio/uni-app\";\nimport {\n  apiAddressList,\n  apiAddressSave,\n  apiAddressSetDefault,\n  apiAddressDel,\n} from \"@/api/order\";\nimport { REGIONS } from \"@/utils/region\";\nimport type { UserAddress } from \"@/types/order\";\n\nconst addresses = ref<UserAddress[]>([]);\nconst showForm = ref(false);\nconst regionVisible = ref(false);\nconst provIdx = ref(0);\nconst cityIdx = ref(0);\nconst districtIdx = ref(0);\nconst form = reactive({\n  id: 0,\n  real_name: \"\",\n  phone: \"\",\n  province: \"\",\n  city: \"\",\n  district: \"\",\n  city_id: 0,\n  detail: \"\",\n});\n\nconst regionProvs = REGIONS;\nconst currentCities = computed(() => regionProvs[provIdx.value]?.cities ?? []);\nconst currentDistricts = computed(\n  () => currentCities.value[cityIdx.value]?.districts ?? [],\n);\n\nfunction pickProv(pi: number) {\n  provIdx.value = pi;\n  cityIdx.value = 0;\n  districtIdx.value = 0;\n"
+        },
+        {
+          "start": 5568,
+          "removeBytes": 0,
+          "restoreUtf8": "\nfunction pickCity(ci: number) {\n  cityIdx.value = ci;\n  districtIdx.value = 0;\n}\n\nfunction pickDistrict(di: number) {\n  districtIdx.value = di;\n}\n\nfunction confirmRegion() {\n  const p = regionProvs[provIdx.value];\n  const c = currentCities.value[cityIdx.value];\n  const d = currentDistricts.value[districtIdx.value];\n  if (p && c && d) {\n    const regionChanged = form.province !== p.name\n      || form.city !== c.name\n      || form.district !== d;\n    form.province = p.name;\n    form.city = c.name;\n    form.district = d;\n    // 静态地区数据不含数据库 ID；地区变化后交由后端按名称重新解析，\n    // 避免把编辑前的 city_id 与新省市区组合保存。\n    if (regionChanged) form.city_id = 0;\n  }\n  regionVisible.value = false;\n}\n\nasync function load() {\n  try {\n    addresses.value = await apiAddressList();\n  } catch (e) {\n    console.error(\"地址加载失败\", e);\n  }\n}\n\nfunction openEdit(addr?: UserAddress) {\n  if (addr) {\n    form.id = addr.id;\n    form.real_name = addr.real_name;\n    form.phone = addr.phone;\n    form.province = addr.province || \"\";\n    form.city = addr.city || \"\";\n    form.district = addr.district || \"\";\n    form.city_id = addr.city_id ?? 0;\n    form.detail = addr.detail;\n    // 回填选择器索引\n    const pi = regionProvs.findIndex((p) => p.name === form.province);\n    if (pi >= 0) {\n      provIdx.value = pi;\n      const ci = regionProvs[pi].cities.findIndex((c) => c.name === form.city);\n      if (ci >= 0) {\n        cityIdx.value = ci;\n        const di = regionProvs[pi].cities[ci].districts.findIndex(\n          (district) => district === form.district,\n        );\n        districtIdx.value = di >= 0 ? di : 0;\n      } else {\n        cityIdx.value = 0;\n        districtIdx.value = 0;\n      }\n    } else {\n      provIdx.value = 0;\n      cityIdx.value = 0;\n      districtIdx.value = 0;\n    }\n  } else {\n    form.id = 0;\n    form.real_name = \"\";\n    form.phone = \"\";\n    form.province = \"\";\n    form.city = \"\";\n    form.district = \"\";\n    form.city_id = 0;\n    form.detail = \"\";\n    provIdx.value = 0;\n    cityIdx.value = 0;\n    districtIdx.value = 0;\n  }\n  showForm.value = true;\n}\n\nasync function save() {\n  if (!form.real_name || !form.phone) {\n    return uni.showToast({ title: \"请填写姓名和手机号\", icon: \"none\" });\n  }\n  if (!form.province) {\n    return uni.showToast({ title: \"请选择省市区\", icon: \"none\" });\n  }\n  if (!form.detail) {\n    return uni.showToast({ title: \"请填写详细地址\", icon: \"none\" });\n  }\n  try {\n    await apiAddressSave({\n      id: form.id || undefined,\n      real_name: form.real_name,\n      phone: form.phone,\n      province: form.province,\n      city: form.city,\n      district: form.district,\n      city_id: form.city_id,\n      detail: form.detail,\n    });\n    uni.showToast({ title: \"保存成功\", icon: \"success\" });\n    showForm.value = false;\n    load();\n  } catch (e) {\n    uni.showToast({ title: e instanceof Error ? e.message : \"保存失败\", icon: \"none\" });\n  }\n}\n\nasync function setDefault(addr: UserAddress) {\n  try {\n    await apiAddressSetDefault(addr.id);\n    uni.showToast({ title: \"已设为默认\", icon: \"success\" });\n    await load();\n  } catch (e) {\n    uni.showToast({ title: e instanceof Error ? e.message : \"操作失败\", icon: \"none\" });\n  }\n}\n\nasync function del(addr: UserAddress) {\n  try {\n    await apiAddressDel(addr.id);\n    uni.showToast({ title: \"已删除\", icon: \"success\" });\n    load();\n  } catch (e) {\n    uni.showToast({ title: e instanceof Error ? e.message : \"删除失败\", icon: \"none\" });\n  }\n}\n\nonShow(load);\n"
+        },
+        {
+          "start": 5594,
+          "removeBytes": 2690,
+          "restoreUtf8": ".page {\n  padding: 20rpx;\n  padding-bottom: 140rpx;\n}\n\n.addr-card {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 24rpx;\n  margin-bottom: 20rpx;\n}\n\n.addr-top {\n  display: flex;\n  align-items: center;\n  gap: 16rpx;\n}\n\n.addr-name {\n  font-size: 30rpx;\n  font-weight: 600;\n}\n\n.addr-phone {\n  color: #999;\n  font-size: 26rpx;\n}\n\n.default-tag {\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  font-size: 20rpx;\n  border-radius: 6rpx;\n  padding: 2rpx 10rpx;\n}\n\n.addr-detail {\n  font-size: 26rpx;\n  color: #666;\n  margin: 12rpx 0;\n  line-height: 1.5;\n}\n\n.addr-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 24rpx;\n  border-top: 1rpx solid #f5f5f5;\n  padding-top: 16rpx;\n}\n\n.act {\n  font-size: 24rpx;\n  color: #666;\n}\n\n.act.danger {\n  color: var(--view-theme, #e93323);\n}\n\n.empty {\n  text-align: center;\n  color: #999;\n  padding: 100rpx 0;\n  font-size: 26rpx;\n}\n\n.add-btn {\n  position: fixed;\n  bottom: 30rpx;\n  left: 30rpx;\n  right: 30rpx;\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  text-align: center;\n  padding: 24rpx;\n  border-radius: 44rpx;\n  font-size: 30rpx;\n  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));\n}\n\n.mask {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.5);\n  z-index: 100;\n  display: flex;\n  align-items: flex-end;\n}\n\n.sheet {\n  background: #fff;\n  width: 100%;\n  border-radius: 24rpx 24rpx 0 0;\n  padding: 30rpx;\n  max-height: 75vh;\n  display: flex;\n  flex-direction: column;\n}\n\n.sheet-title {\n  font-size: 32rpx;\n  font-weight: 600;\n  text-align: center;\n  margin-bottom: 24rpx;\n}\n\n.sheet-input {\n  background: #f7f7f7;\n  border-radius: 12rpx;\n  padding: 20rpx 24rpx;\n  margin-bottom: 20rpx;\n  font-size: 28rpx;\n}\n\n.sheet-btn {\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  text-align: center;\n  padding: 22rpx;\n  border-radius: 40rpx;\n  font-size: 30rpx;\n  margin-top: 10rpx;\n}\n\n.region-picker {\n  background: #f7f7f7;\n  border-radius: 12rpx;\n  padding: 20rpx 24rpx;\n  margin-bottom: 20rpx;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.region-text {\n  font-size: 28rpx;\n}\n\n.region-placeholder {\n  font-size: 28rpx;\n  color: #999;\n}\n\n.region-arrow {\n  color: #bbb;\n  font-size: 32rpx;\n}\n\n.region-cols {\n  display: flex;\n  height: 420rpx;\n  margin-bottom: 20rpx;\n}\n\n.region-col {\n  flex: 1;\n  height: 100%;\n  border-right: 1rpx solid #f2f2f2;\n}\n\n.region-col:last-child {\n  border-right: none;\n}\n\n.region-opt {\n  padding: 22rpx 16rpx;\n  font-size: 26rpx;\n  color: #555;\n  text-align: center;\n}\n\n.region-opt.active {\n  color: var(--view-theme, #e93323);\n  font-weight: 600;\n  background: var(--view-minorColorT, rgba(233, 51, 35, 0.1));\n}\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 897,
+        "sha256": "1ae9e4e92fa72d1e475ec97dd3919fc007796bab4efe6cbb406e6c0a57c83e6d",
+        "gitBlobSha1": "b6a58b3c73c0252967348a93f0a73f44d2a06ed2"
+      },
+      "predecessor": {
+        "bytes": 809,
+        "sha256": "e40eeaaf91fe2b12a843e96923b7d9cb9ce079292935b9f91ffe4800009532aa",
+        "gitBlobSha1": "a413f21697c053924a92c70c7097cdf32020c22c"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 525,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/ProductController.ts",
+      "current": {
+        "bytes": 16833,
+        "sha256": "34157c7e2b8e63f77af5596228a2f268407846e3acf44c80b9dcf34cbfd97660",
+        "gitBlobSha1": "cc47e7c1319b4ac1bf7d806b35740d9da1e2d494"
+      },
+      "predecessor": {
+        "bytes": 16584,
+        "sha256": "4ebc93359a6798618db57eb01e74d6a6f7b12bb8405de994382fd31f73415af0",
+        "gitBlobSha1": "11d436aaa3ccfa389f648cc6086c71427ce76a7e"
+      },
+      "inverseEdits": [
+        {
+          "start": 1857,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2951,
+          "removeBytes": 165,
+          "restoreUtf8": "  const q = c.req.query();\n"
+        },
+        {
+          "start": 3152,
+          "removeBytes": 35,
+          "restoreUtf8": "    ...publicCategoryQuery(new URL(c.req.url).searchParams),\n"
+        },
+        {
+          "start": 3254,
+          "removeBytes": 0,
+          "restoreUtf8": "    brand_id: q.brand_id,\n    store_label_id: q.store_label_id,\n"
+        },
+        {
+          "start": 3423,
+          "removeBytes": 0,
+          "restoreUtf8": "    ids: q.ids,\n"
+        },
+        {
+          "start": 3777,
+          "removeBytes": 70,
+          "restoreUtf8": "  const { list, count } = await svc.getGoodsList(params, uid);\n"
+        },
+        {
+          "start": 8738,
+          "removeBytes": 236,
+          "restoreUtf8": "  return jsonOk(c, await new PublicCatalogService(c.get(\"container\"), c.env).searchFilter(catalogParams(c)));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/dao/product/StoreProductDao.ts",
+      "current": {
+        "bytes": 7470,
+        "sha256": "b09bdc3046dd395f1d8c50066cbd6bde1f3be78f40935674263711da6376deb5",
+        "gitBlobSha1": "79b40ca071f1e5639ac74ba0cf928037b3dd1f8c"
+      },
+      "predecessor": {
+        "bytes": 7275,
+        "sha256": "26078d8582c8b5b2ba3646ed16c2c1fc5613b22e6c0ae7507279ba13abba3512",
+        "gitBlobSha1": "b6000854fc5d5dd5d518cd144255d12c9ec7dea3"
+      },
+      "inverseEdits": [
+        {
+          "start": 1422,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5391,
+          "removeBytes": 118,
+          "restoreUtf8": "    q = q.orderBy(orderSQL);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/models/searchers/product.ts",
+      "current": {
+        "bytes": 13236,
+        "sha256": "448ced6a9d99e7d024cd13a7ad0ba8dad2d3eb99e030ff3f7ad85d0f2c1c554b",
+        "gitBlobSha1": "5286d59702308a5a09fd2d16abc6b992fde862ad"
+      },
+      "predecessor": {
+        "bytes": 12847,
+        "sha256": "3f9ae63ca82e9f92e67f748fe2161ab382089efc044cf286402b883158cf35e9",
+        "gitBlobSha1": "afa13148505044b17db528157fa0d54cc0febe24"
+      },
+      "inverseEdits": [
+        {
+          "start": 7145,
+          "removeBytes": 389,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/product/PublicCatalogService.ts",
+      "current": {
+        "bytes": 37863,
+        "sha256": "535a8cbaac05926ba31df32905f11b6a52a0dbfdff7cb8b3ef8ce042948c6f45",
+        "gitBlobSha1": "879c5cd50dfcc02eb5d4c2c841c31a3533908af0"
+      },
+      "predecessor": {
+        "bytes": 37229,
+        "sha256": "b5dda7e7f3a00ef0350efe055902eaa16bc7f140c380f54058a88f37b9dd4430",
+        "gitBlobSha1": "e6cabfd6081388fd4e4afab6806c9200b1d5f2e3"
+      },
+      "inverseEdits": [
+        {
+          "start": 2213,
+          "removeBytes": 72,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 21366,
+          "removeBytes": 550,
+          "restoreUtf8": "  async searchFilter(params: GoodsListParams & { productId?: string }): Promise<Record<string, unknown>> {\n"
+        },
+        {
+          "start": 22042,
+          "removeBytes": 194,
+          "restoreUtf8": "    const ids = await this.container.storeProductDao.getIdsByWhere(where);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/product/StoreProductService.ts",
+      "current": {
+        "bytes": 34947,
+        "sha256": "45cd9c8228fd8949326f02f59b28da5be8c85771a7f817440ff0ea2d5400c6ef",
+        "gitBlobSha1": "69723efb1e41ed3557abbfd1c9ce1c3ee9ecad84"
+      },
+      "predecessor": {
+        "bytes": 33573,
+        "sha256": "7dc64077b57923f77e13fd654dbf2147b8387efb89417204424f20115b143fec",
+        "gitBlobSha1": "06216600341cd28fcdf9b626962a10d0261119d1"
+      },
+      "inverseEdits": [
+        {
+          "start": 1635,
+          "removeBytes": 101,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6244,
+          "removeBytes": 111,
+          "restoreUtf8": "  async getGoodsList(params: GoodsListParams, _uid: number): Promise<{\n"
+        },
+        {
+          "start": 6730,
+          "removeBytes": 138,
+          "restoreUtf8": "      return new StoreProductService(createContainerFromDb(tx), this.env).getGoodsListInSnapshot(params, _uid);\n"
+        },
+        {
+          "start": 7495,
+          "removeBytes": 691,
+          "restoreUtf8": "  private async getGoodsListInSnapshot(params: GoodsListParams, _uid: number, out?: OutGoodsListParams): Promise<{ list: Record<string, unknown>[]; count: number }> {\n"
+        },
+        {
+          "start": 10669,
+          "removeBytes": 158,
+          "restoreUtf8": "    if (params.brand_id) where.brandId = String(params.brand_id).split(\",\").map(Number);\n    if (params.store_label_id) {\n"
+        },
+        {
+          "start": 11209,
+          "removeBytes": 101,
+          "restoreUtf8": "    // Explicit product scopes participate in the cached keyword query instead\n    // of replacing its result afterwards.\n    if (params.ids) {\n"
+        },
+        {
+          "start": 11465,
+          "removeBytes": 313,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12153,
+          "removeBytes": 356,
+          "restoreUtf8": "      if (searchIds.length > 0) {\n"
+        },
+        {
+          "start": 12843,
+          "removeBytes": 55,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/user/UserCenterService.ts",
+      "current": {
+        "bytes": 34235,
+        "sha256": "3255d5767d10fbd2cf061989be236a2f27e54a6022c1020e5c37f66779a8b3c7",
+        "gitBlobSha1": "4ec961d1c487772be99f9d59fab7fa3856318afc"
+      },
+      "predecessor": {
+        "bytes": 33918,
+        "sha256": "37b6d9852960802bb2556f85c98c44c848b8e9796e1440f1c1027c982ab14798",
+        "gitBlobSha1": "abc6e39ef19edf90b0d6b200e3afa2564196ef1e"
+      },
+      "inverseEdits": [
+        {
+          "start": 6938,
+          "removeBytes": 46,
+          "restoreUtf8": "async function findCityAreaBySegments(\n"
+        },
+        {
+          "start": 7645,
+          "removeBytes": 0,
+          "restoreUtf8": "  const pathIds = [selected.id];\n"
+        },
+        {
+          "start": 7690,
+          "removeBytes": 344,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8163,
+          "removeBytes": 43,
+          "restoreUtf8": "        like(cityArea.path, `/${pathIds.join(\"/\")}/%`),\n"
+        },
+        {
+          "start": 8301,
+          "removeBytes": 75,
+          "restoreUtf8": "    if (!descendants[0]) break;\n"
+        },
+        {
+          "start": 8422,
+          "removeBytes": 0,
+          "restoreUtf8": "    pathIds.push(selected.id);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/integration/UserCenterCompatibilityScenario.ts",
+      "current": {
+        "bytes": 27743,
+        "sha256": "e5a8fb2331a6c0c22e67b20107ada9dfb16c29a4b5b4a2defd9d4abc1b351a16",
+        "gitBlobSha1": "3c3c5954d102f270373a14c2b94983a4fa07b389"
+      },
+      "predecessor": {
+        "bytes": 26487,
+        "sha256": "f937a3a5d5947da866fa9c3835e004afba3791007860ad24b0a359f98bc3ffec",
+        "gitBlobSha1": "c85c8195056aa998336af6dc52a62364626fadab"
+      },
+      "inverseEdits": [
+        {
+          "start": 8692,
+          "removeBytes": 445,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12737,
+          "removeBytes": 778,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14741,
+          "removeBytes": 33,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/presale-business-source-continuity.test.ts",
+      "current": {
+        "bytes": 3588,
+        "sha256": "41f5c9e98f388f309b3d2b21fcff4e5c97f46d48cb6a2d04123f594d8d1acea6",
+        "gitBlobSha1": "51a01a1b6ba52e239c8f1b0c5d8265e755ef0ef1"
+      },
+      "predecessor": {
+        "bytes": 3499,
+        "sha256": "e4653833daee1d4e4df1296d3b712ab8a368fed5354e1675d39bd3bdeb75da51",
+        "gitBlobSha1": "b1ad142f7a8db44a1fd76c8483ec35194cc381c5"
+      },
+      "inverseEdits": [
+        {
+          "start": 166,
+          "removeBytes": 174,
+          "restoreUtf8": "import { projectIntegralCouponWorkHistoricalInput, projectPresaleBusinessHistoricalInput } from './helpers/providerHistoricalInputs';\n"
+        },
+        {
+          "start": 2490,
+          "removeBytes": 182,
+          "restoreUtf8": "    const current=projectIntegralCouponWorkHistoricalInput(row.file,physical(row.file));expect(image(current)).toEqual(row.current);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 26670,
+        "sha256": "6471b7d0af09a793a38d6531345bb058d0112e040ae18e1875cf7ec59dd82ede",
+        "gitBlobSha1": "2fd0f510bdc61680299529e438a22d5cd0bac7c8"
+      },
+      "predecessor": {
+        "bytes": 18042,
+        "sha256": "bb76caac089d7a430638997201ab438a653a29f130640d3ef839d802d39ab2bf",
+        "gitBlobSha1": "cc918e7b3cd6b7a08acc5696fc6c558a786a9769"
+      },
+      "inverseEdits": [
+        {
+          "start": 164,
+          "removeBytes": 195,
+          "restoreUtf8": "import {existsSync} from 'node:fs';\nimport {readMainMergePredecessor as readFileSync} from './helpers/migrationMergeSourceBinding';\n"
+        },
+        {
+          "start": 472,
+          "removeBytes": 544,
+          "restoreUtf8": "import { buildAdminFrontendApiAuditReport } from './helpers/migrationMergeMainReport';\n"
+        },
+        {
+          "start": 2178,
+          "removeBytes": 86,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2699,
+          "removeBytes": 2554,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6644,
+          "removeBytes": 418,
+          "restoreUtf8": "let report: ReturnType<typeof buildAdminFrontendApiAuditReport> | undefined;\nconst currentReport = () => structuredClone(report ??= peelMessageCenterReportIfPresent(buildAdminFrontendApiAuditReport()));\n"
+        },
+        {
+          "start": 8962,
+          "removeBytes": 139,
+          "restoreUtf8": "  it('directly verifies actual153-page manifest, both real registries/resolvers and exact8 additive pages/styles/aliases', () => {\n"
+        },
+        {
+          "start": 9239,
+          "removeBytes": 615,
+          "restoreUtf8": "    expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);\n"
+        },
+        {
+          "start": 9954,
+          "removeBytes": 1925,
+          "restoreUtf8": "    expect([...clientRoutes].sort()).toEqual(actual.pages.map((row: { path: string }) => '/' + row.path).sort());\n"
+        },
+        {
+          "start": 12543,
+          "removeBytes": 91,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12821,
+          "removeBytes": 164,
+          "restoreUtf8": "    expect(peelReviewedRouteTailRegisteredRoutesIfPresent(clientRoutes).size).toBe(145);\n    const oldRules = peelReviewedRouteTailLegacyRulesIfPresent(clientRules);\n"
+        },
+        {
+          "start": 13753,
+          "removeBytes": 1463,
+          "restoreUtf8": "  it('recomputes the complete real report, peels the exact message-source tail and bridges to the711-call dated report', () => {\n    const actual = currentReport(), previous = reverseReviewedRouteTailReport(actual), final = p.report_stages.at(-1)!;\n"
+        },
+        {
+          "start": 15874,
+          "removeBytes": 1087,
+          "restoreUtf8": "    for (const source of [{ file: actual.backend.file, sha256: actual.backend.sha256 }, ...actual.backend.rootRouteSources, ...actual.frontendSources])\n      expect(sha(peelMessageCenterSourceIfPresent(source.file,read(source.file)).replace(/\\r\\n?/gu, '\\n')), source.file).toBe(source.sha256);\n"
+        },
+        {
+          "start": 17677,
+          "removeBytes": 14,
+          "restoreUtf8": "  });\n"
+        },
+        {
+          "start": 19713,
+          "removeBytes": 548,
+          "restoreUtf8": "    expect(currentReport().frontendSources.some(row => row.file === 'view/admin-ts/src/api/extractDirectory.ts')).toBe(false);\n    for (const file of ['workers-ts/src/routes/adminapi.ts', 'workers-ts/src/routes/v1/index.ts']) {\n      const text = read(file), ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), routes: string[][] = [];\n"
+        },
+        {
+          "start": 24344,
+          "removeBytes": 1135,
+          "restoreUtf8": "    const routes = new Set(clientRoutes), rules = structuredClone(clientRules) as Record<string, { target: string; coverage: string }>;\n    if (kind === 'extra') { routes.add('/pages/unknown/index'); rules['/pages/unknown/index'] = { target: '/pages/user/agentExplanation', coverage: 'candidate_covered' }; }\n    if (kind === 'missing') { routes.delete('/pages/user/promoterPeople'); delete rules['/pages/users/promoter-list/index']; }\n    if (kind === 'neighbor') rules['/pages/annex/vip_paid/index']!.target = '/pages/user/agentExplanation';\n    if (kind === 'target') rules['/pages/users/user_cash/index']!.target = '/pages/user/finance';\n    if (kind === 'coverage') rules['/pages/users/user_distribution_info/index']!.coverage = 'partial_replacement';\n"
+        },
+        {
+          "start": 25810,
+          "removeBytes": 703,
+          "restoreUtf8": "    const actual = currentReport();\n    if (kind === 'count') actual.counts.registered++;\n    if (kind === 'route') actual.backend.registeredRoutes[0]!.handler = 'unreviewed';\n    if (kind === 'source') actual.backend.rootRouteSources[0]!.sha256 = '0'.repeat(64);\n    if (kind === 'line') actual.backend.registeredRoutes[0]!.line++;\n    if (kind === 'methodology') actual.methodology.scope = 'unreviewed';\n    if (kind === 'extra') Object.assign(actual, { unreviewed: true });\n"
+        }
+      ]
+    }
+  ]
+}

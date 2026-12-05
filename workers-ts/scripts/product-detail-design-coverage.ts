@@ -44,12 +44,19 @@ export function productDetailDesignSourceFiles(): Record<string, string> {
     mobileDecoder: 'view/uniapp-ts/src/utils/productDetailDesign.ts',
     mobileProduct: 'view/uniapp-ts/src/api/productDetail.ts', orderApi: 'view/uniapp-ts/src/api/order.ts', activityApi: 'view/uniapp-ts/src/api/activity.ts', ordinary: 'view/uniapp-ts/src/pages/goods/detail.vue',
     couponFlow: 'view/uniapp-ts/src/composables/useProductCoupons.ts', couponApi: 'view/uniapp-ts/src/api/productCoupons.ts',
+    couponGuard: 'view/uniapp-ts/src/composables/ordinaryCouponClaimGuard.ts', couponCenterFlow: 'view/uniapp-ts/src/composables/useCouponCenter.ts',
     couponBuy: 'view/uniapp-ts/src/composables/useProductCouponBuy.ts', couponBuyJournal: 'view/common/productCouponBuyIntent.ts',
     couponBuyPreselection: 'view/common/productCouponBuyPreselection.ts', checkout: 'view/uniapp-ts/src/composables/useCheckout.ts',
     checkoutApi: 'view/common/checkoutApi.ts', orderCoupons: 'view/common/orderCoupons.ts',
     couponCard: 'view/uniapp-ts/src/components/productDetail/ProductCoupons.vue', couponRequests: 'view/uniapp-ts/src/api/userCenter.ts',
     couponContract: 'view/common/pcProductDetailContent.ts',
     community: 'view/uniapp-ts/src/pages/goods/productCommunity.vue', media: 'view/uniapp-ts/src/components/productDetail/ProductMedia.vue',
+    communityOverviewApi: 'view/uniapp-ts/src/api/productCommunityOverview.ts',
+    communityOverviewFlow: 'view/uniapp-ts/src/composables/useProductCommunityOverview.ts',
+    communityOverviewData: 'workers-ts/src/services/product/ProductCommunityOverviewData.ts',
+    communityOverviewRead: 'workers-ts/src/services/product/ProductCommunityOverviewReadService.ts',
+    communityOverviewController: 'workers-ts/src/controllers/api/v1/ProductCommunityOverviewController.ts',
+    communityOverviewRoutes: 'workers-ts/src/routes/v2/index.ts',
     activityContent: 'view/uniapp-ts/src/components/productDetail/ActivityDetailContent.vue',
     poster: 'view/uniapp-ts/src/components/productDetail/ProductSharePoster.vue', canvas: 'view/uniapp-ts/src/components/IntegralSharePoster.vue',
     share: 'view/uniapp-ts/src/utils/ordinaryShare.ts', h5Share: 'view/uniapp-ts/src/utils/ordinaryWechatShare.ts', referral: 'view/uniapp-ts/src/composables/useOrdinaryReferral.ts',
@@ -286,8 +293,29 @@ export function inspectProductDetailDesignCoverage(screens: readonly string[], s
     && s('mobileData').in('apiProductCommunity','http.get<unknown>(`/product/${id}/community`,{page,limit})')
     && s('mobileData').imports('../utils/productDetailDesign','parseProductCommunityData')
     && s('mobileData').call('apiProductCommunity','parseProductCommunityData','await http.get<unknown>(`/product/${id}/community`,{page,limit})','limit')
-    && s('community').in('load','apiProductCommunity(productId,target,10)','list.value=result.list','count.value=result.count')
-    && s('community').html('page*10>=count','@tap="load(page+1)"') && ordinary.html('design.showCommunity','display.communityCount','display.community');
+    // Keep the old detail preview and strict v1 decoder above; separately
+    // require the actual new product-scoped public page and counted read.
+    && s('communityOverviewRoutes').has("v2Routes.get('/product/:id/community_overview',ProductCommunityOverviewController.read)")
+    && s('communityOverviewController').in('read','new ProductCommunityOverviewReadService(c.get("container"),c.env).read(id,url.searchParams)')
+    && s('communityOverviewRead').in('read','SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY','publicOrdinaryProductIdentitySql()',
+      'eq(storeProduct.pid,0)','eq(storeProduct.isVipProduct,0)',"cr.type='community_product'",'cr.right_id=${productId}',
+      'eq(community.isVerify,1)','eq(community.isDel,0)','COUNT(*)::text','.where(eligible)',
+      'orderBy(desc(community.star),desc(community.addTime),desc(community.id))','.limit(paging.limit).offset((paging.page-1)*paging.limit)',
+      'renderCommunityOverviewPairs(snapshot.references','product:snapshot.product?')
+    && s('communityOverviewData').in('productCommunityOverviewRequest','query.getAll("page").length!==1','query.get("limit")!=="10"','page:Number(page)')
+    && s('communityOverviewApi').call('apiProductCommunityOverview','decodeProductCommunityOverview',
+      'await http.get<unknown>(`/v2/product/${productId}/community_overview`,{page,limit:PRODUCT_COMMUNITY_LIMIT},{noAuth:true})','productId','page')
+    && s('communityOverviewApi').in('decodeProductCommunityOverview','row.product_id!==productId','row.page!==page',
+      'row.list.length!==Math.min(PRODUCT_COMMUNITY_LIMIT','ids.has(post.id)')
+    && s('communityOverviewFlow').imports('@/api/productCommunityOverview','apiProductCommunityOverview')
+    && s('communityOverviewFlow').in('load','apiProductCommunityOverview(scope.productId,next)','if(!valid())return',
+      'posts.value=append?[...posts.value,...result.list]:result.list','count.value=result.count','page.value=result.page')
+    && s('communityOverviewFlow').in('hasMore','posts.value.length<count.value','page.value<PRODUCT_COMMUNITY_MAX_PAGE')
+    && s('communityOverviewFlow').in('actions','void load(true)','valid()&&!error.value&&hasMore.value')
+    && s('community').imports('@/composables/useProductCommunityOverview','useProductCommunityOverview')
+    && s('community').has('=useProductCommunityOverview()')
+    && s('community').html('{{item.title}}','{{list.length}}/{{count}}','v-if="hasMore"','@tap="invoke(action.lease,action.more,$event)"')
+    && ordinary.html('design.showCommunity','display.communityCount','display.community');
   const actualRanks = data.in('readRank','storeProduct.sales','storeProduct.ficti','storeProduct.star','storeProduct.collect','publicOrdinaryProductIdentitySql()','findIndex(row=>row.id===id)','rank=index+1')
     && data.call('readProductDetailExtras','readRank','tx','product.id','uid')
     && ordinary.in('goRank','display.value.rank>0','display.value.rankType','/pages/columnGoods/rank/index?type=')
@@ -409,15 +437,25 @@ export function inspectProductDetailDesignCoverage(screens: readonly string[], s
     && s('couponFlow').call('scope','createProductCouponRequests','()=>current()&&epoch===generation&&id===productId.value')
     && s('couponFlow').in('current','!disposed&&active.value&&browserVisible&&validId(productId.value)&&persisted()')
     && s('couponFlow').in('persisted', "String(uni.getStorageSync('uni_token')||'')===auth.token", "(Number(uni.getStorageSync('uni_uid'))||0)===auth.uid")
-    && s('couponFlow').in('canClaim','!current()','!loggedIn.value','state.pending','state.journalBlocked','!item.claimable','received(item)','journal(auth.uid)===null')
+    && s('couponFlow').in('canClaim','!current()','!loggedIn.value','state.pending','state.journalBlocked','!item.claimable','received(item)','journal(auth.uid)===null','!ordinaryCouponJournalPresent(centerCouponClaimKey(auth.uid))')
     && s('couponFlow').in('journal','row.uid!==uid','!validId(row.productId)','!validId(row.couponId)')
     && s('couponFlow').ordered('save','uni.setStorageSync(productCouponClaimKey(row.uid),raw)','uni.getStorageSync(productCouponClaimKey(row.uid))!==raw')
     && s('couponFlow').call('save','uni.setStorageSync','productCouponClaimKey(row.uid)','raw')
     && s('couponFlow').call('save','uni.getStorageSync','productCouponClaimKey(row.uid)')
     && s('couponFlow').in('sameJournal','journal(row.uid)','live.attempt===row.attempt','live.couponId===row.couponId','live.productId===row.productId')
-    && s('couponFlow').in('claim','!canClaim(item)','uid=r.owner.uid','productId:id','if(!r.active())return','if(journal(uid))throw')
+    && s('couponFlow').in('claim','!canClaim(item)','uid=r.owner.uid','productId:id','if(!r.active())return','if(journal(uid)||ordinaryCouponJournalPresent(centerCouponClaimKey(uid)))throw')
+    && s('couponFlow').ordered('claim','if(!r.active())return','if(journal(uid)||ordinaryCouponJournalPresent(centerCouponClaimKey(uid)))throw','save(row)')
     && s('couponFlow').ordered('claim','save(row);state.pending=row','hooks.beforeDispatch?.(row)','const ownedId=await r.claim(couponId)',"if(!r.active()||!sameJournal(row)){outcome={kind:'stale'};return;}",'hooks.beforeConfirm?.(row,ownedId,\'grant\')','confirmed(row,ownedId)')
-    && s('couponFlow').call('claim','exclusive','uid') && s('couponFlow').call('claim','r.claim','couponId')
+    && s('couponFlow').imports('./ordinaryCouponClaimGuard','exclusiveCouponGrant')
+    && s('couponFlow').imports('./ordinaryCouponClaimGuard','ordinaryCouponJournalPresent')
+    && s('couponFlow').call('claim','exclusiveCouponGrant','uid') && s('couponFlow').call('claim','r.claim','couponId')
+    && s('couponGuard').in('centerCouponClaimKey','`cinashop-center-coupon-claim-v1-${uid}`')
+    && s('couponGuard').in('productCouponClaimKey','`cinashop-product-coupon-claim-v1-${uid}`')
+    && s('couponGuard').in('ordinaryCouponJournalPresent','uni.getStorageSync(key)',"raw!==undefined&&raw!==null&&raw!==''")
+    && s('couponGuard').in('exclusiveCouponGrant','!window.navigator?.locks?.request',
+      "window.navigator.locks.request(`cinashop-product-coupons-${uid}`,{mode:'exclusive',ifAvailable:true}",'if(!lock)throw','await action()','writers.has(uid)','writers.add(uid)','finally{writers.delete(uid);}')
+    && s('couponCenterFlow').imports('./ordinaryCouponClaimGuard','exclusiveCouponGrant')
+    && s('couponCenterFlow').in('claim','exclusiveCouponGrant(uid,','journal(uid)||ordinaryCouponJournalPresent(productCouponClaimKey(uid))')
     && s('couponFlow').call('claim','save','row') && s('couponFlow').call('claim','confirmed','row','ownedId')
     && s('couponFlow').call('check','r.receipt','row.productId','row.couponId')
     && s('couponFlow').call('check','confirmed','row','receipt.latestCouponUserId')
@@ -477,18 +515,24 @@ export function inspectProductDetailDesignCoverage(screens: readonly string[], s
     && s('checkout').ordered('submit','buyPreselection.assertSelection({uid:auth.uid,version:auth.sessionVersion},couponScope.value,coupons.value,couponId.value)','journal.begin(owner.uid,quote.value.result!.key','await apiOrderCreate(intent.key,intent.payload as Parameters<typeof apiOrderCreate>[1])')
     && s('checkout').ordered('openResult','await new Promise<void>(', 'buyJournal.completed(completedBuy,intent.payload.cartIds)','journal.clear(intent)');
   const activityConsumers = data.in('readActivityDetailDesign','publicOrdinaryProductIdentitySql()','readProductDetailDesignSnapshot(tx)',
-    '(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(activity.specs??base.specs,[]):[]',
+    '(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(defaultSeckillStats?activity.specs??null:activity.specs??base.specs,[]):[]',
     'replyService.replyList(base.id,1,design.replyNum,uid,0,false)','replyService.replyConfig(base.id)','activityType===6||activityType===7',
     'readDetailDescription(tx,baseDescription?base.id:activity.id,baseDescription?0:activityType,base)',
-    'ensure=design.showService.includes(2)?await readDetailEnsures(tx,product):[]','gallery.length>20','replyCount:stats?.sum_count??0')
+    "const defaultSeckillStats=activityType===1&&replyStatsMode==='seckill-default'",
+    'if(design.showService.includes(2)){if(defaultSeckillStats){const rows=await readSeckillDefaultEnsureRows(',
+    '}else{ensure=await readDetailEnsures(', 'gallery.length>20','replyCount:stats?.sum_count??0')
     && data.call('readActivityDetailDesign','readProductDetailDesignSnapshot','tx')
-    && data.call('readActivityDetailDesign','readDetailEnsures','tx','product')
+    && data.call('readActivityDetailDesign','readDetailEnsures','tx','{...base,ensureId:activity.ensureId??base.ensureId}')
+    && data.call('readActivityDetailDesign','readSeckillDefaultEnsureRows','tx','seckillCatalogReferences(activity.ensureId??null).ids','base')
+    && data.call('readActivityDetailDesign','publicProductPictures','tx','rows.map(row=>({type:row.ownerType,relationId:row.ownerId,image:row.image}))')
+    && data.call('readActivityDetailDesign','seckillDisplayEnsure','row','images[index]')
     && data.call('readActivityDetailDesign','replyService.replyList','base.id','1','design.replyNum','uid','0','false')
     && data.call('readActivityDetailDesign','replyService.replyConfig','base.id')
     && data.call('readActivityDetailDesign','readDetailDescription','tx','baseDescription?base.id:activity.id','baseDescription?0:activityType','base')
     && data.call('renderActivityDetailDesign','renderDetailDescription','appKey','result.description')
     && data.call('renderActivityDetailDesign','renderProductPictures','appKey','refs')
-    && s('activity').in('seckillDetail','REPEATABLE READ, READ ONLY','seckillDetailSnapshot(id,now)')
+    && s('activity').in('seckillDetail','REPEATABLE READ, READ ONLY')
+    && s('activity').call('seckillDetail','new ActivityService(createContainerFromDb(tx), this.env).seckillDetailSnapshot','id','now','uid','displayTimeId')
     && s('activity').call('seckillDetailSnapshot','readActivityDetailDesign')
     && s('newcomer').in('detail','REPEATABLE READ, READ ONLY','renderActivityDetailDesign(')
     && s('newcomer').call('detailInSnapshot','readActivityDetailDesign')

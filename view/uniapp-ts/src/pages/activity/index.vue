@@ -37,12 +37,23 @@
       <view v-if="seckillError" class="error">{{ seckillError }}<button v-if="selectedTime" size="mini" :disabled="seckillLoading" @tap="loadSeckill(selectedTime, seckillPage)">重试列表</button></view>
       <view v-if="seckillList.length" class="goods-list">
         <view v-for="g in seckillList" :key="g.id" class="goods-item" @tap="goSeckill(g.id)">
+          <view v-if="g.image" class="seckill-cover">
+            <image :src="g.image" mode="aspectFill" class="seckill-image" />
+            <image v-if="g.activity_image" :src="g.activity_image" mode="aspectFit" class="seckill-frame" />
+          </view>
           <view class="goods-info">
-            <view class="goods-name">{{ g.title }}</view>
+            <view class="goods-name"><text v-if="g.brand_name" class="seckill-brand">{{ g.brand_name }}</text>{{ g.title }}</view>
+            <view v-if="g.store_label?.length" class="seckill-labels">
+              <view v-for="label in g.store_label" :key="label.id" class="seckill-label">
+                <image v-if="label.icon" :src="label.icon" mode="aspectFit" class="seckill-label-icon" />
+                <text>{{ label.label_name }}</text>
+              </view>
+            </view>
             <view class="goods-price">
               <text class="price">¥{{ g.price }}</text>
               <text class="ot-price">¥{{ g.ot_price }}</text>
             </view>
+            <text v-if="slots.find(slot => slot.id === selectedTime)?.status === 1 && typeof g.percent === 'number' && g.percent >= 0 && g.percent <= 100" class="seckill-progress">已抢{{ g.percent }}%</text>
           </view>
         </view>
       </view>
@@ -61,12 +72,15 @@
       <view v-if="bargainError" class="error">{{ bargainError }}<button size="mini" :disabled="bargainLoading" @tap="loadBargain(bargainPage)">重试砍价列表</button></view>
       <view v-if="bargainList.length" class="goods-list">
         <view v-for="g in bargainList" :key="g.id" class="goods-item" @tap="goBargain(g.id)">
+          <image v-if="g.image" :src="g.image" mode="aspectFill" class="combination-cover" />
           <view class="goods-info">
-            <view class="goods-name">{{ g.title }}</view>
+            <view class="goods-name"><text v-if="g.brand_name" class="seckill-brand">{{ g.brand_name }}</text>{{ g.title }}</view>
+            <text v-if="g.people !== undefined" class="combination-info">{{ g.people }}人正在参与</text>
             <view class="goods-price">
-              <text class="price">¥{{ g.price }}</text>
-              <text class="minimum-price">可砍至 ¥{{ g.minimum }}</text>
+              <text class="price">可砍至 ¥{{ g.minimum }}</text>
+              <text v-if="g.ot_price !== undefined" class="ot-price">¥{{ g.ot_price }}</text>
             </view>
+            <text class="combination-info">起价 ¥{{ g.price }}</text>
           </view>
           <view class="go-btn" @tap.stop="goBargain(g.id)">去砍价</view>
         </view>
@@ -87,12 +101,14 @@
       <view v-if="combinationError" class="error">{{ combinationError }}<button size="mini" :disabled="combinationLoading" @tap="loadCombination(combinationPage)">重试拼团列表</button></view>
       <view v-if="combinationList.length" class="goods-list">
         <view v-for="g in combinationList" :key="g.id" class="goods-item" @tap="goCombination(g.id)">
+          <image v-if="g.image" :src="g.image" mode="aspectFill" class="combination-cover" />
           <view class="goods-info">
-            <view class="goods-name">{{ g.title }}</view>
+            <view class="goods-name"><text v-if="g.brand_name" class="seckill-brand">{{ g.brand_name }}</text>{{ g.title }}</view>
             <view class="goods-price">
               <text class="price">¥{{ g.price }}</text>
-              <text class="ot-price">{{ g.people }}人团</text>
+              <text class="ot-price">¥{{ g.product_price ?? g.ot_price }}</text>
             </view>
+            <text class="combination-info">{{ g.people }}人团<template v-if="g.pink_count !== undefined"> · 已拼{{ g.pink_count }}份</template></text>
           </view>
           <view class="go-btn">去拼团</view>
         </view>
@@ -327,8 +343,20 @@ onHide(suspendSeckill); onUnload(suspendSeckill);
   border-bottom: 1rpx solid #f7f7f7;
 }
 
+/* The legacy list's admitted cover, frame and visible labels are display-only. */
+.combination-cover { flex: 0 0 160rpx; width: 160rpx; height: 160rpx; margin-right: 18rpx; border-radius: 12rpx; }
+.combination-info { font-size: 22rpx; color: #666; }
+.seckill-cover { position: relative; flex: 0 0 160rpx; height: 160rpx; margin-right: 18rpx; overflow: hidden; border-radius: 12rpx; }
+.seckill-image, .seckill-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seckill-frame { pointer-events: none; }
+.seckill-brand { margin-right: 8rpx; color: var(--view-theme, #e93323); font-weight: 600; }
+.seckill-labels { display: flex; flex-wrap: wrap; gap: 6rpx; margin: 0 0 8rpx; }
+.seckill-label { display: flex; align-items: center; gap: 4rpx; padding: 2rpx 8rpx; border: 1rpx solid #e7e7e7; border-radius: 6rpx; font-size: 20rpx; color: #666; }
+.seckill-label-icon { width: 22rpx; height: 22rpx; }
+.seckill-progress { font-size: 22rpx; color: var(--view-theme, #e93323); }
 .goods-info {
   flex: 1;
+  min-width: 0;
 }
 
 .goods-name {

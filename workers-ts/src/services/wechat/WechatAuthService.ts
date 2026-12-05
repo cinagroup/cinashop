@@ -32,6 +32,7 @@ import { SystemConfigService } from "@/services/system/SystemConfigService";
 import { V2UserCompatibilityService } from "@/services/user/V2UserCompatibilityService";
 import { emitOperationalEvent, operationalErrorCode } from "@/utils/observability";
 import { readOfficialAccountCredentials, officialCredentialCacheKey, type OfficialAccountCredentials } from "./OfficialAccountRuntimeConfig";
+import { applySeckillSubscriberReferral, type SeckillSubscribeReceipt } from './SeckillQrSubscriberReferral';
 import { normalizeConfigScalar } from "@/utils/config";
 import { readRoutineCredentials, withRoutineCredentials } from './RoutineRuntimeConfig';
 import { getRoutineAccessToken } from './RoutineAccessTokenService';
@@ -734,7 +735,7 @@ export class WechatAuthService {
       return this.issueSocialToken(uid, ip, identity.spreadUid, identity.routineStamp);
     }
 
-    const uid = await this.reconcileVerifiedIdentity(identity);
+    const uid = await this.reconcileIdentity(identity, undefined, identity.userType === "wechat");
     return this.issueSocialToken(uid, ip, identity.spreadUid, identity.routineStamp);
   }
 
@@ -770,7 +771,7 @@ export class WechatAuthService {
     if (!validPendingIdentity(pending) || pending.auditIp !== await normalizedAuditIp(ip)) {
       throw new ValidateException("社交绑定凭据无效或已过期");
     }
-    const uid = await this.reconcileVerifiedIdentity({ ...pending, phone });
+    const uid = await this.reconcileIdentity({ ...pending, phone }, undefined, pending.userType === "wechat");
     return this.issueSocialToken(uid, ip, pending.spreadUid, pending.routineStamp);
   }
 
@@ -1043,16 +1044,24 @@ export class WechatAuthService {
    * local account. Provider I/O completes before reconcileVerifiedIdentity opens
    * its short PostgreSQL transaction.
    */
-  async reconcileOfficialSubscriber(openidValue: string): Promise<{
+  async reconcileOfficialSubscriber(openidValue: string, receipt?: SeckillSubscribeReceipt): Promise<{
     uid: number;
     profile: OfficialSubscriberProfile;
   }> {
     const openid = String(openidValue ?? "").trim();
     if (!openid || openid.length > 100) throw new ValidateException("公众号身份无效");
-    const data = await this.officialUserInfo(openid);
+    const credentials = receipt ? await readOfficialAccountCredentials(this.container, this.env) : undefined;
+    if (receipt && (credentials?.appId !== receipt.appId ||
+        receipt.lotteryStamp !== undefined && credentials?.stamp !== receipt.lotteryStamp)) throw new ValidateException("公众号扫码身份已变化");
+    const data = await this.officialUserInfo(openid, credentials);
+    if ((receipt || data.openid != null) && data.openid !== openid) throw new ValidateException("公众号扫码身份不一致");
+    const unionid = data.unionid ?? "";
+    if (typeof unionid !== "string" || unionid !== unionid.trim() || unionid.length > 30) {
+      throw new ValidateException("公众号 UnionID 无效");
+    }
     const profile: OfficialSubscriberProfile = {
       openid,
-      unionid: String(data.unionid ?? "").trim().slice(0, 30),
+      unionid,
       nickname: String(data.nickname ?? "").trim().slice(0, 64),
       avatar: String(data.headimgurl ?? "").trim().slice(0, 256),
       sex: [1, 2].includes(Number(data.sex)) ? Number(data.sex) : 0,
@@ -1067,14 +1076,17 @@ export class WechatAuthService {
         : Math.floor(Date.now() / 1000),
     };
     if (profile.subscribe !== 1) throw new ValidateException("公众号用户未关注");
-    const uid = await this.reconcileVerifiedIdentity({
+    const identity: VerifiedSocialIdentity = {
       openid,
       unionid: profile.unionid,
       userType: "wechat",
       nickname: profile.nickname,
       avatar: profile.avatar,
       sex: profile.sex,
-    });
+    };
+    const uid = receipt && credentials
+      ? await this.reconcileIdentity(identity, { receipt, credentials })
+      : await this.reconcileVerifiedIdentity(identity);
     return { uid, profile };
   }
 
@@ -1118,7 +1130,8 @@ export class WechatAuthService {
   }
 
   /** Official-account subscriber profile (the second provider read used by PHP). */
-  private async officialUserInfo(openid: string): Promise<{
+  private async officialUserInfo(openid: string, credentials?: OfficialAccountCredentials): Promise<{
+    openid?: string;
     nickname?: string;
     headimgurl?: string;
     sex?: number;
@@ -1130,12 +1143,13 @@ export class WechatAuthService {
     subscribe?: number;
     subscribe_time?: number;
   }> {
-    const accessToken = await this.getAccessToken();
+    const accessToken = await this.getAccessToken(credentials);
     const url = new URL("https://api.weixin.qq.com/cgi-bin/user/info");
     url.searchParams.set("access_token", accessToken);
     url.searchParams.set("openid", openid);
     url.searchParams.set("lang", "zh_CN");
     const data = await this.fetchWechatJson(url.toString()) as {
+      openid?: string;
       nickname?: string;
       headimgurl?: string;
       sex?: number;
@@ -1251,12 +1265,16 @@ export class WechatAuthService {
     const exact = await this.container.db.select({
       uid: wechatUser.uid,
       userType: wechatUser.userType,
+      unionid: wechatUser.unionid,
       isDel: wechatUser.isDel,
     }).from(wechatUser).where(eq(wechatUser.openid, identity.openid)).limit(2);
     if (exact.length > 1 || exact.some((row) => row.isDel !== 0 || row.userType !== identity.userType)) {
       throw new ValidateException("社交身份存在历史或渠道冲突，请联系客服处理");
     }
 
+    if (identity.userType === 'wechat' && identity.unionid && exact[0]?.unionid && exact[0].unionid !== identity.unionid) {
+      throw new ValidateException('公众号 UnionID 与原身份不一致');
+    }
     const union = identity.unionid
       ? await this.container.db.select({ uid: wechatUser.uid }).from(wechatUser)
         .where(and(eq(wechatUser.unionid, identity.unionid), eq(wechatUser.isDel, 0)))
@@ -1441,6 +1459,13 @@ export class WechatAuthService {
   async reconcileVerifiedIdentity(
     input: VerifiedSocialIdentity & { phone?: string },
   ): Promise<number> {
+    return this.reconcileIdentity(input);
+  }
+
+  private async reconcileIdentity(input: VerifiedSocialIdentity & { phone?: string },
+    subscription?: { receipt: SeckillSubscribeReceipt; credentials: OfficialAccountCredentials },
+    officialOAuthOnly = false,
+  ): Promise<number> {
     const params = normalizeIdentity(input);
     const phone = String(input.phone ?? "").trim();
     if (phone && !/^1\d{10}$/.test(phone)) throw new ValidateException("手机号格式错误");
@@ -1454,7 +1479,7 @@ export class WechatAuthService {
         openid: params.openid, unionid: params.unionid, sourceStamp: params.routineStamp!,
       });
     }
-    if (!phone && params.userType !== 'app' && params.userType !== 'routine') {
+    if (!subscription && !phone && params.userType !== 'app' && params.userType !== 'routine') {
       const current = await this.findExistingIdentityUser(params);
       if (current) return current.uid;
     }
@@ -1463,13 +1488,12 @@ export class WechatAuthService {
     // This hint only avoids irrelevant prefetch; it never returns an accepted
     // UID or replaces the complete locked reconciliation below. If that binding
     // disappears, this request must retry rather than create without gifts.
-    const existingRoutine = params.userType === 'routine'
+    const existingHint = params.userType === 'routine' || subscription
       ? await this.findExistingIdentityUser(params) : null;
-    const registration = existingRoutine ? null : await new StoreNewcomerService(c, this.env).registrationState();
+    const registration = existingHint ? null : await new StoreNewcomerService(c, this.env).registrationState();
     const reconcile = (bound: Container) => withTx(bound, async (tx) => {
       const ownershipInstalled = params.userType === 'routine' && await assertRoutineIdentityOwnershipInstalledTx(tx);
       if (ownershipInstalled) await assertRoutineIdentityWitnessReady(tx);
-      const now = Math.floor(Date.now() / 1000);
       const identityLocks = [
         `social-openid:${params.openid}`,
         ...(params.unionid ? [`social-unionid:${params.unionid}`] : []),
@@ -1484,7 +1508,9 @@ export class WechatAuthService {
           id: wechatUser.id,
           uid: wechatUser.uid,
           userType: wechatUser.userType,
+          unionid: wechatUser.unionid,
           isDel: wechatUser.isDel,
+          subscribeTime: wechatUser.subscribeTime,
         })
         .from(wechatUser)
         .where(eq(wechatUser.openid, params.openid))
@@ -1495,6 +1521,9 @@ export class WechatAuthService {
         throw new ValidateException("社交身份存在历史或渠道冲突，请联系客服处理");
       }
 
+      if (params.userType === 'wechat' && params.unionid && exact[0]?.unionid && exact[0].unionid !== params.unionid) {
+        throw new ValidateException('公众号 UnionID 与原身份不一致');
+      }
       const union = params.unionid
         ? await tx.select({ uid: wechatUser.uid }).from(wechatUser)
           .where(and(eq(wechatUser.unionid, params.unionid), eq(wechatUser.isDel, 0)))
@@ -1543,11 +1572,19 @@ export class WechatAuthService {
         && (!phone || phoneRows.length!==1 || phoneRows[0].uid!==uid)) {
         throw new ValidateException('旧小程序身份尚未证明账号归属，请通过原账号手机号确认或维护归属');
       }
+      // Share the relationship lock with bindSpreadRelation. It also serializes
+      // the global daily count across concurrent official registrations.
+      const firstSubscription = subscription && (!exact.length || exact[0].subscribeTime === 0);
+      if (firstSubscription) await tx.execute(sql`SELECT pg_advisory_xact_lock(505602, 0)`);
+      const now = Math.floor(Date.now() / 1000);
       if (uid) {
         const users = await tx.select({
           uid: userTable.uid,
           account: userTable.account,
           phone: userTable.phone,
+          status: userTable.status,
+          spreadUid: userTable.spreadUid,
+          spreadTime: userTable.spreadTime,
         }).from(userTable).where(and(
           eq(userTable.uid, uid),
           eq(userTable.isDel, 0),
@@ -1555,6 +1592,12 @@ export class WechatAuthService {
         )).for("update").limit(1);
         const user = users[0];
         if (!user) throw new ValidateException("社交身份关联账号不可用，请联系客服处理");
+        if (firstSubscription) {
+          if (!exact.length && user.status !== 1) throw new ValidateException('已被禁止,请联系管理员');
+          const member = exact.length ? { bindingId: exact[0].id, unionid: params.unionid ?? "" }
+            : { ...user, unionid: params.unionid ?? "" };
+          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now, member);
+        }
         if (phone && user.phone && user.phone !== phone) {
           throw new ValidateException("社交身份已绑定其他手机号，请联系客服处理");
         }
@@ -1565,7 +1608,7 @@ export class WechatAuthService {
           }).where(eq(userTable.uid, uid));
         }
       } else {
-        if (!registration) throw new ValidateException('小程序身份关联已变化，请重新授权');
+        if (!registration) throw new ValidateException(subscription ? '公众号身份关联已变化，请重新授权' : '小程序身份关联已变化，请重新授权');
         // Social accounts never inherit PHP's known default password 123456.
         const account = phone || `${params.userType === "apple" ? "apple" : "wx"}_${params.openid.slice(-12)}`;
         const newUser = await tx.insert(userTable).values({
@@ -1583,6 +1626,9 @@ export class WechatAuthService {
         }).returning({ uid: userTable.uid });
         uid = newUser[0]?.uid;
         if (!uid) throw new Error("用户创建失败");
+        if (subscription) {
+          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now);
+        }
         await applyRegistrationGifts(tx, uid, registration.gifts, now);
       }
 
@@ -1597,7 +1643,9 @@ export class WechatAuthService {
           sex: params.sex ?? 0,
           userType: params.userType,
           addTime: now,
-          subscribeTime: now,
+          // OAuth alone records no follow. A later verified first subscribe
+          // can claim this binding using the stored referrer.
+          ...(officialOAuthOnly ? { subscribe: 0, subscribeTime: 0 } : { subscribeTime: now }),
         }).returning({id:wechatUser.id});
         bindingId=inserted[0]?.id;
       }

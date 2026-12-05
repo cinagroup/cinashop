@@ -1,0 +1,237 @@
+{
+  "schema": "terser-ws-source-continuity/v1",
+  "predecessorCommit": "10206628d6431c100604e37430f22cd12259aaf3",
+  "boundary": "Exact approved terser/ws patch, scoped miniflare override, audit lock fingerprint and two historical-test adapters only. Runtime reads physical files. No new advisory is accepted.",
+  "sources": [
+    {
+      "file": "workers-ts/package.json",
+      "current": {
+        "bytes": 14416,
+        "sha256": "e640602751c6f4badfd423c0c32b9f6440b4d54b0c63fcc7d903a425063c3711",
+        "gitBlobSha1": "cbc2470a39230d48aaa24b0935e50aeab20d4b53"
+      },
+      "predecessor": {
+        "bytes": 14348,
+        "sha256": "ca7e8c5e962e53faae33051d4260acfe8ee12f363805d660aabafc51495f1b65",
+        "gitBlobSha1": "7db6af5034e87aa2eeec98d47a90e126536818f0"
+      },
+      "inverseEdits": [
+        {
+          "start": 136,
+          "after": [
+            "  },\n",
+            "  \"overrides\": {\n",
+            "    \"miniflare\": {\n",
+            "      \"ws\": \"8.23.0\"\n",
+            "    }\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/package-lock.json",
+      "current": {
+        "bytes": 147164,
+        "sha256": "74ad93474bc6cd6ef7918a00c335c9c19f931573b337d29b2b40ca5edf5c5271",
+        "gitBlobSha1": "a04dbfc4494090b29f2021224c230f73403616c7"
+      },
+      "predecessor": {
+        "bytes": 147168,
+        "sha256": "09276cd1ded84d790f76630d43ececa4225de6bd02981b4c6e32d6874c2b4b6a",
+        "gitBlobSha1": "95b1b732833b729ae5a5bba31ccbb87d96b65ab6"
+      },
+      "inverseEdits": [
+        {
+          "start": 4556,
+          "after": [
+            "      \"version\": \"8.23.0\",\n",
+            "      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-8.23.0.tgz\",\n",
+            "      \"integrity\": \"sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==\",\n"
+          ],
+          "before": [
+            "      \"version\": \"8.21.0\",\n",
+            "      \"resolved\": \"https://registry.npmmirror.com/ws/-/ws-8.21.0.tgz\",\n",
+            "      \"integrity\": \"sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/package-lock.json",
+      "current": {
+        "bytes": 422076,
+        "sha256": "c677671514769461c6c770194ec093168453c21aba24c09be389eb949eb0b3fe",
+        "gitBlobSha1": "0635ebf04990d513eabc0924e15384e7f403ce62"
+      },
+      "predecessor": {
+        "bytes": 422088,
+        "sha256": "781507e6d3f23f0597807fe02c2bed99c458522ae1d4763d37720caed3808d13",
+        "gitBlobSha1": "6ef0e67d99dfc570d1c75e044af7713cff66c35c"
+      },
+      "inverseEdits": [
+        {
+          "start": 8285,
+          "after": [
+            "      \"version\": \"7.5.14\",\n",
+            "      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-7.5.14.tgz\",\n",
+            "      \"integrity\": \"sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==\",\n"
+          ],
+          "before": [
+            "      \"version\": \"7.5.13\",\n",
+            "      \"resolved\": \"https://registry.npmmirror.com/ws/-/ws-7.5.13.tgz\",\n",
+            "      \"integrity\": \"sha512-rsKI6xDBFVf4r/x8XyChGK04QR/XHroxs/jUcoWvtEZM8TPU/X/uIY9B1CsSzYws9ZJb/6bbBu7dPhFW00CAoA==\",\n"
+          ]
+        },
+        {
+          "start": 10454,
+          "after": [
+            "      \"version\": \"5.51.3\",\n",
+            "      \"resolved\": \"https://registry.npmjs.org/terser/-/terser-5.51.3.tgz\",\n",
+            "      \"integrity\": \"sha512-j5jPZZ6Sz0Eg2unusKhdRzUhUlHXJ3Bw2AkIXyJ6AqajWwihUlZOdJS+KSnZzmtVk6mFGdm3hHg0+M2sgyEz5Q==\",\n"
+          ],
+          "before": [
+            "      \"version\": \"5.49.2\",\n",
+            "      \"resolved\": \"https://registry.npmmirror.com/terser/-/terser-5.49.2.tgz\",\n",
+            "      \"integrity\": \"sha512-rGbJiKeQ4WDe3EXlDAIaQcwftVfv2Q8o1awFNfvXolJYKkb1AuZY1RTOmqx4LJXZENbWZA7eIsYGHuEzHsi1nQ==\",\n"
+          ]
+        },
+        {
+          "start": 11127,
+          "after": [
+            "      \"version\": \"8.23.0\",\n",
+            "      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-8.23.0.tgz\",\n",
+            "      \"integrity\": \"sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==\",\n"
+          ],
+          "before": [
+            "      \"version\": \"8.21.2\",\n",
+            "      \"resolved\": \"https://registry.npmmirror.com/ws/-/ws-8.21.2.tgz\",\n",
+            "      \"integrity\": \"sha512-54dMVAo4WIe6SKy3vBgN+9bJZqqQ8IMRevAkOLQALhi49qkkQDQfWdAZ8KQlXiEabw88ARXXdUrlvtbKQX+aKw==\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/d3-advisory-gate.baseline.json",
+      "current": {
+        "bytes": 37172,
+        "sha256": "d8b35515086c9c95274900d9a91674487b946de5027296e868c146743211388e",
+        "gitBlobSha1": "9a2ba3556485e9d7b9c1de1b9bf74d7fe06ab750"
+      },
+      "predecessor": {
+        "bytes": 37172,
+        "sha256": "3f9c818060156a52217a9ec917cab9f26ad0825c3146e88e38572966b52c002b",
+        "gitBlobSha1": "3a8b7baff170ab5fa6e2e70881cac5860114c8cb"
+      },
+      "inverseEdits": [
+        {
+          "start": 2,
+          "after": [
+            "  \"lockSemanticSha256\": \"9bc2b8ae1809b35412c4550f64d031ec52387e4e25bd7581ab229c30bfbc4fd9\",\n"
+          ],
+          "before": [
+            "  \"lockSemanticSha256\": \"f0d1ebaf5e0c8e45f635c2118d2ce6c0e9f0cda2d179d593d0031effa55abf5a\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/d3-advisory-gate.test.cjs",
+      "current": {
+        "bytes": 59666,
+        "sha256": "b2c7c605d185d4865cddb1586049c29003825c027d86c5d533934d4a836ec871",
+        "gitBlobSha1": "6e8219605773a607cc097463b57323faa21a34e3"
+      },
+      "predecessor": {
+        "bytes": 58872,
+        "sha256": "ad58ad07499ec0a12e3136b51504d16b29fb36c8f2e6ccd1f8c978de6d100aae",
+        "gitBlobSha1": "197a6020de966ef9d5e60c6defd13769b1dbaa6f"
+      },
+      "inverseEdits": [
+        {
+          "start": 10,
+          "after": [
+            "const { projectTerserWsPredecessor } = require('./terser-ws-source-continuity.cjs');\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 13,
+          "after": [
+            "const preTerserWsBaselineBytes = readFileSync(resolve(__dirname, 'd3-advisory-gate.pre-terser-ws-20261201.baseline.json'));\n",
+            "assert.equal(createHash('sha256').update(preTerserWsBaselineBytes).digest('hex'), '3f9c818060156a52217a9ec917cab9f26ad0825c3146e88e38572966b52c002b');\n",
+            "const preTerserWsBaseline = JSON.parse(preTerserWsBaselineBytes.toString('utf8'));\n",
+            "require('./terser-ws-source-continuity.test.cjs');\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 728,
+          "after": [
+            "  const baseline = preTerserWsBaseline; // This test retains the complete reviewed November image.\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 732,
+          "after": [
+            "  assert.equal(digest(preTerserWsBaselineBytes), rangeReview.currentBaselineSha256);\n"
+          ],
+          "before": [
+            "  assert.equal(digest(readFileSync(resolve(__dirname, 'd3-advisory-gate.baseline.json'))), rangeReview.currentBaselineSha256);\n"
+          ]
+        },
+        {
+          "start": 751,
+          "after": [
+            "  assert.equal(digest(projectTerserWsPredecessor('view/uniapp-ts/package.json', readFileSync(resolve(__dirname, '../package.json'), 'utf8'))), rangeReview.packageJsonSha256);\n",
+            "  assert.equal(digest(projectTerserWsPredecessor('view/uniapp-ts/package-lock.json', readFileSync(resolve(__dirname, '../package-lock.json'), 'utf8'))), rangeReview.packageLockRawSha256);\n"
+          ],
+          "before": [
+            "  assert.equal(digest(readFileSync(resolve(__dirname, '../package.json'))), rangeReview.packageJsonSha256);\n",
+            "  assert.equal(digest(readFileSync(resolve(__dirname, '../package-lock.json'))), rangeReview.packageLockRawSha256);\n"
+          ]
+        },
+        {
+          "start": 757,
+          "after": [
+            "  const baseline = preTerserWsBaseline; // The captured receipt predates the approved dependency patch.\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/public-product-estimate-source-continuity.test.ts",
+      "current": {
+        "bytes": 10533,
+        "sha256": "b7c14afe57fd7f373e8164ed8c94cc7e03dc4aebda8647135db85c35dd8019db",
+        "gitBlobSha1": "a161e92c94b3f9f67a51eee62270ac009c93eab6"
+      },
+      "predecessor": {
+        "bytes": 10264,
+        "sha256": "0ecfdfa202168174a7e5037ca801b5f4deb33b3af6b188886b5c97d09687f373",
+        "gitBlobSha1": "b7eb4e328f3d71bc34c6df56212f60fe067b1561"
+      },
+      "inverseEdits": [
+        {
+          "start": 16,
+          "after": [
+            "import { projectApprovedDependencyPredecessor } from './helpers/approvedDependencySourceBinding';\n",
+            "import { projectBargainDetailPredecessor } from './helpers/bargainDetailSourceBinding';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 22,
+          "after": [
+            "const atPublicProductEstimate9743 = (file: string) => projectFirstOrderAuthorityPredecessor(file, projectKefuProductMediaPredecessor(file, projectBargainDetailPredecessor(file, projectApprovedDependencyPredecessor(file, physical(file)))));\n"
+          ],
+          "before": [
+            "const atPublicProductEstimate9743 = (file: string) => projectFirstOrderAuthorityPredecessor(file, projectKefuProductMediaPredecessor(file, physical(file)));\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

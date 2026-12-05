@@ -1,0 +1,34 @@
+{
+  "schema": "native-typecheck-candidate-pin/v1",
+  "typescriptVersion": "7.0.2",
+  "mainPackage": {
+    "name": "typescript",
+    "version": "7.0.2",
+    "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
+    "tarball": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
+    "archiveSha256": "da2513f4b95176d6dde8b51aab7afe8a927656c9d277369793f77f7e59371c08"
+  },
+  "platformPackage": {
+    "name": "@typescript/typescript-linux-x64",
+    "version": "7.0.2",
+    "integrity": "sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==",
+    "tarball": "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz",
+    "archiveSha256": "7ecad6f67377e831856367ab062ef394f21506a611405bf8ac0ff039348637d3"
+  },
+  "installedPaths": {
+    "mainPackageJson": "node_modules/typescript/package.json",
+    "platformPackageJson": "node_modules/@typescript/typescript-linux-x64/package.json",
+    "nativeBinary": "node_modules/@typescript/typescript-linux-x64/lib/tsc"
+  },
+  "nativeBinary": {
+    "bytes": 24101026,
+    "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+  },
+  "ci": {
+    "platform": "linux",
+    "arch": "x64",
+    "checkers": 1,
+    "goMemoryLimit": "6GiB"
+  },
+  "purpose": "Additive full-scope compiler diagnostic only; the original compiler, API, dependency lock, roots, strict gates and acceptance remain required. No full local graph execution."
+}

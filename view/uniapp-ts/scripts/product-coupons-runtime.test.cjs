@@ -340,3 +340,10 @@ test('article node projection retains the complete64000-character rule and the e
     const closed = articleRichTextNodes('<div><p>甲</div>乙'); assert.equal(closed[0].children[0].children[0].text, '甲'); assert.equal(closed[1].text, '乙');
   } finally { r.stop(); }
 });
+
+require("./coupon-center-runtime.test.cjs");
+test('ordinary product coupon cannot dispatch while the centre has an unresolved original claim', async () => {
+  const storage=new Map([['cinashop-center-coupon-claim-v1-11','unresolved centre grant']]),r=setup({storage});
+  try { await r.open();assert.equal(r.c.state.journalBlocked,true);assert.match(r.c.state.actionError,/领券中心/u);await r.c.claim(130001);assert.equal(writes(r).length,0); }
+  finally {r.stop();}
+});

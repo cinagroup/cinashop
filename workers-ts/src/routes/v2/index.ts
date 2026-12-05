@@ -1,10 +1,12 @@
 import { buyerInvoiceView, privateBuyerInvoiceResponse } from '@/controllers/api/v1/BuyerInvoiceController';
 import { Hono } from "hono";
 import { authMiddleware } from "@/middleware/auth";
+import * as CouponCenterController from "@/controllers/api/v1/CouponCenterController";
 import * as LotteryController from "@/controllers/api/v1/LotteryController";
 import * as AgentLevelController from "@/controllers/api/v1/AgentLevelController";
 import * as OrderController from "@/controllers/api/v1/OrderController";
 import * as ProductController from "@/controllers/api/v1/ProductController";
+import * as ProductCommunityOverviewController from "@/controllers/api/v1/ProductCommunityOverviewController";
 import * as PublicController from "@/controllers/api/v1/PublicController";
 import * as PublicProductReviews from "@/controllers/api/v1/PublicProductReviewController";
 import * as UserBehaviorController from "@/controllers/api/v1/UserBehaviorController";
@@ -12,6 +14,14 @@ import * as UserActivityController from "@/controllers/api/v1/UserActivityContro
 import * as UserFinanceController from "@/controllers/api/v1/UserFinanceController";
 import * as UserMessageController from "@/controllers/api/v1/UserMessageController";
 import * as V2UserCompatibilityController from "@/controllers/api/v1/V2UserCompatibilityController";
+import * as InviteDashboardController from "@/controllers/api/v1/InviteDashboardController";
+import * as MemberSpendingController from "@/controllers/api/v1/MemberSpendingController";
+import * as BuyerWalletReadController from "@/controllers/api/v1/BuyerWalletReadController";
+import * as WalletRecommendationsController from "@/controllers/api/v1/WalletRecommendationsController";
+import * as WalletRecommendationsBadgesController from "@/controllers/api/v1/WalletRecommendationsBadgesController";
+import * as WalletRecommendationsLabelIconsController from "@/controllers/api/v1/WalletRecommendationsLabelIconsController";
+import * as WalletRecommendationsActivityFrameController from "@/controllers/api/v1/WalletRecommendationsActivityFrameController";
+import * as WalletRecommendationsLabelPaletteController from "@/controllers/api/v1/WalletRecommendationsLabelPaletteController";
 import * as V2PromotionCompatibilityController from "@/controllers/api/v1/V2PromotionCompatibilityController";
 import * as V2WechatAuthController from "@/controllers/api/v1/V2WechatAuthController";
 import type { AppVariables, Env } from "@/env";
@@ -49,6 +59,8 @@ v2Routes.get("/bind_status", PublicController.bindPhoneStatusV2);
 v2Routes.get("/diy/get_store_status", PublicController.storeStatusV2);
 v2Routes.get("/diy/color_change/:name", PublicController.colorChangeV2);
 v2Routes.get("/diy/product_detail", PublicController.productDetailDiyV2);
+// Explicit anonymous product-community presentation; existing detail and v1 relation preview are unchanged.
+v2Routes.get("/product/:id/community_overview", ProductCommunityOverviewController.read);
 v2Routes.get("/cityList", PublicController.cityListV2);
 
 // PHP v2 compact homepage and official-account follow status (optional authentication).
@@ -56,9 +68,12 @@ v2Routes.get("/index", authMiddleware({ force: false }), PublicController.indexV
 v2Routes.get("/subscribe", authMiddleware({ force: false }), PublicController.subscribeV2);
 
 // PHP v2 coupon catalogue/popups. These endpoints are read-only; newcomer issuance stayed disabled.
-v2Routes.get("/new_coupon", authMiddleware({ force: true }), UserActivityController.couponNewV2);
-v2Routes.get("/get_today_coupon", authMiddleware({ force: false }), UserActivityController.couponTodayV2);
+v2Routes.get("/new_coupon", UserActivityController.couponDiscoveryAuthentication(true), UserActivityController.couponNewV2);
+v2Routes.get("/get_today_coupon", UserActivityController.couponDiscoveryAuthentication(false), UserActivityController.couponTodayV2);
 v2Routes.get("/coupons", authMiddleware({ force: false }), UserActivityController.couponListV2);
+// Explicit UniApp centre view uses the same PHP filters with signed media and a durable readback.
+v2Routes.get("/coupons/center", authMiddleware({ force: false }), CouponCenterController.list);
+v2Routes.get("/coupons/center/:id/receipt", authMiddleware({ force: true }), CouponCenterController.receipt);
 
 // PHP v2 promotion product, gift and authenticated order-collection compatibility contracts.
 v2Routes.get("/promotions/productList/:type", V2PromotionCompatibilityController.productList);
@@ -74,9 +89,23 @@ v2Routes.get("/user/service/record", authMiddleware({ force: true }), UserMessag
 v2Routes.post("/user/user_update", authMiddleware({ force: true }), V2UserCompatibilityController.updateRoutineProfile);
 v2Routes.get("/user/wechat", authMiddleware({ force: true }), V2UserCompatibilityController.refreshWechatProfile);
 v2Routes.get("/user/money_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.moneyList);
+v2Routes.get("/user/spending_records", MemberSpendingController.privateMemberSpendingResponse, authMiddleware({ force: true, readOnly: true }), MemberSpendingController.read);
+v2Routes.get("/user/wallet_overview", BuyerWalletReadController.privateBuyerWalletResponse, authMiddleware({ force: true, readOnly: true }), BuyerWalletReadController.overview);
+v2Routes.get("/user/wallet_history", BuyerWalletReadController.privateBuyerWalletResponse, authMiddleware({ force: true, readOnly: true }), BuyerWalletReadController.history);
+// Legacy wallet hot feed was explicitly noAuth; do not attach an actor here.
+v2Routes.get("/user/wallet_recommendations", WalletRecommendationsController.read);
+// Explicit new version only: keep the strict version 1 response unchanged.
+v2Routes.get("/user/wallet_recommendations/v2", WalletRecommendationsBadgesController.read);
+// Explicit image-label version, separate from the frozen text badge response.
+v2Routes.get("/user/wallet_recommendations/v3", WalletRecommendationsLabelIconsController.read);
+// Explicit display-only activity frame version; previous public responses stay frozen.
+v2Routes.get("/user/wallet_recommendations/v4", WalletRecommendationsActivityFrameController.read);
+// Explicit opaque text-label palette version; prior public responses stay frozen.
+v2Routes.get("/user/wallet_recommendations/v5", WalletRecommendationsLabelPaletteController.read);
 v2Routes.post("/user/money_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.distributionLedger);
 v2Routes.get("/agent/agent_user_list/:type", authMiddleware({ force: true }), V2UserCompatibilityController.agentUserList);
 v2Routes.get("/agent/agent_info", authMiddleware({ force: true }), V2UserCompatibilityController.agentInfo);
+v2Routes.get("/agent/invite_dashboard", InviteDashboardController.privateInviteDashboardResponse, authMiddleware({ force: true, readOnly: true }), InviteDashboardController.read);
 
 // PHP v2 invoice endpoints. The mutating GET delete is retained only for client compatibility.
 v2Routes.get("/invoice", privateBuyerInvoiceResponse, authMiddleware({ force: true }), buyerInvoiceView('titles', UserFinanceController.invoiceListV2));

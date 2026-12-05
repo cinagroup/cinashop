@@ -1,0 +1,123 @@
+{
+  "schema": "staff-observed-writeoff-source-predecessor/v1",
+  "baselineHead": "8b3cf2df9274ddbc72e1060cb5e602d0a61359a1",
+  "source": {
+    "file": "workers-ts/src/services/order/StoreOrderWriteoffService.ts",
+    "current": {
+      "bytes": 48727,
+      "sha256": "9bec0f87879b14bce64ab1a878b11c537d8a8528ca1d9534598b2deb3c155251",
+      "gitBlobSha1": "db014a35bd1ae7de55e35826737a99636e50bdcc"
+    },
+    "predecessor": {
+      "bytes": 47563,
+      "sha256": "8fafc05340f602a5c2e9a836fc555e4abb03cbb6510e09f966806ad255d3f122",
+      "gitBlobSha1": "915034a823d73dff7c26257c84f546698cd6f004"
+    },
+    "currentOrigin": {
+      "commit": "fc3f830c977cc625928f9d288ca335db20a61bcc",
+      "gitBlobSha1": "db014a35bd1ae7de55e35826737a99636e50bdcc"
+    },
+    "predecessorOrigin": {
+      "commit": "01f21d493f5a1caa6d7309782b8f5bed91730fd3",
+      "gitBlobSha1": "915034a823d73dff7c26257c84f546698cd6f004"
+    },
+    "inverseEdits": [
+      {
+        "start": 1526,
+        "removeBytes": 153,
+        "removeSha256": "33f00d7e457aa2aa6c4c95df19788c2852643c9f1e801306ad9041c9ff3f9087",
+        "restoreUtf8": ""
+      },
+      {
+        "start": 2310,
+        "removeBytes": 172,
+        "removeSha256": "81daecf02003c9362ffdecb08e5a4b977c0ab335b6e1314bc5bdbdcec0765737",
+        "restoreUtf8": "  | { kind: \"kefu\"; kefuId: number; kefuUid: number }\n"
+      },
+      {
+        "start": 4501,
+        "removeBytes": 68,
+        "removeSha256": "c8d0848abed89997a31637e871dca4b0f569c4cbe9266da92f28468e36932a28",
+        "restoreUtf8": "      .select({ id: storeOrder.id })\n"
+      },
+      {
+        "start": 13391,
+        "removeBytes": 61,
+        "removeSha256": "4a7caba6bd7ce510edb6b8efc82a678f6756161cbc64c1a0bd1237e4f635ba45",
+        "restoreUtf8": "        .select({ uid: user.uid })\n"
+      },
+      {
+        "start": 13778,
+        "removeBytes": 70,
+        "removeSha256": "6affbd5a0e6cdd0fec4fead884ca8f74329987054f00cc37cf06770daf12adb6",
+        "restoreUtf8": "        .select({ id: storeOrder.id })\n"
+      },
+      {
+        "start": 15135,
+        "removeBytes": 61,
+        "removeSha256": "4a7caba6bd7ce510edb6b8efc82a678f6756161cbc64c1a0bd1237e4f635ba45",
+        "restoreUtf8": "        .select({ uid: user.uid })\n"
+      },
+      {
+        "start": 15549,
+        "removeBytes": 72,
+        "removeSha256": "335d021e0e785d17236b394f15d62009aeda2f42c6f315b21b55e2c659c934ed",
+        "restoreUtf8": "          .select({ id: storeOrder.id })\n"
+      },
+      {
+        "start": 16405,
+        "removeBytes": 72,
+        "removeSha256": "335d021e0e785d17236b394f15d62009aeda2f42c6f315b21b55e2c659c934ed",
+        "restoreUtf8": "          .select({ id: storeOrder.id })\n"
+      },
+      {
+        "start": 18384,
+        "removeBytes": 119,
+        "removeSha256": "a36228fe98a20ad216b2f9a48c90a88e360d0206f6d4b7790cefcfb6d9d250de",
+        "restoreUtf8": "      const orders = await tx.select({ id: storeOrder.id }).from(storeOrder).where(and(\n"
+      },
+      {
+        "start": 29596,
+        "removeBytes": 264,
+        "removeSha256": "5435b5788a83e74848289473aa206ecf6997044b421f96fe7c137b812a12e66a",
+        "restoreUtf8": ""
+      },
+      {
+        "start": 31594,
+        "removeBytes": 258,
+        "removeSha256": "b7c83d9896bc2deffcabdcbcc95eeac78d7545bd005318c7fc17b43827c443df",
+        "restoreUtf8": ""
+      },
+      {
+        "start": 35814,
+        "removeBytes": 131,
+        "removeSha256": "915afa76abaff429e50d6a333415cdc2ca7ef0c8b4ccb29684dab0c55b226ff4",
+        "restoreUtf8": "        memberCode === undefined ? undefined : exists(tx.select({ uid: user.uid }).from(user).where(and(\n"
+      },
+      {
+        "start": 40047,
+        "removeBytes": 97,
+        "removeSha256": "8bc34b821571fc306c724bf0c4f460e91c3bf40e628657dd67577a16554e9e98",
+        "restoreUtf8": "      exists(tx.select({ id: systemStore.id }).from(systemStore)\n"
+      },
+      {
+        "start": 40511,
+        "removeBytes": 140,
+        "removeSha256": "0aa4e22cdd8543cd0dd24a7fa8048ceee16ec7ad7a0a928be0b28097c44f7ddd",
+        "restoreUtf8": "    const openRefund = exists(tx.select({ id: storeOrderRefund.id }).from(storeOrderRefund).where(and(\n"
+      },
+      {
+        "start": 43329,
+        "removeBytes": 72,
+        "removeSha256": "032e92363f6709ce1c96f9a2d4762abaf6813f79abb3664bac5cf099a26aa5a4",
+        "restoreUtf8": "        .select({ id: systemStore.id })\n"
+      },
+      {
+        "start": 43618,
+        "removeBytes": 80,
+        "removeSha256": "e1b1732934d16ecf0172b5df6c055382c5665fdc1c24f54512db74931689f45f",
+        "restoreUtf8": "      .select({ id: storeOrderRefund.id })\n"
+      }
+    ]
+  }
+}

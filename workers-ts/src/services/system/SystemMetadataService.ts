@@ -241,7 +241,7 @@ export function handleSystemFormDefinition(value: string | null | undefined) {
   });
 }
 
-type ConfigTabTreeNode = {
+export type ConfigTabTreeNode = {
   id: number;
   pid: number;
   [key: string]: unknown;

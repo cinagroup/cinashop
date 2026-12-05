@@ -1,3 +1,4 @@
+import { recordWalletOrderRefundHistory } from './WalletOrderMoneyHistory';
 import { loadUnpaidOrderGainIntegralProof } from './UnpaidOrderGainIntegralProof';
 /**
  * 售后退款 Service (M4)
@@ -822,7 +823,7 @@ export async function finalizeStoreOrderRefund(
         .where(eq(userTable.uid, order.uid))
         .returning({ nowMoney: userTable.nowMoney });
       if (!balanceRows[0]) throw new NotFoundException("退款用户不存在");
-      await tx.insert(userBillTable).values({
+      const [bill] = await tx.insert(userBillTable).values({
         uid: order.uid,
         linkId: refund.orderId,
         pm: 1,
@@ -834,7 +835,9 @@ export async function finalizeStoreOrderRefund(
         mark: `退款到余额, 订单 ${order.orderId}`,
         status: 1,
         addTime: now,
-      });
+      }).returning({ id: userBillTable.id });
+      if (!bill) throw new ValidateException("余额退款账单未写入");
+      await recordWalletOrderRefundHistory(tx, order, refundAmount, balanceRows[0].nowMoney, now);
     }
     await tx.insert(storeOrderStatus).values({
       oid: order.id,

@@ -18,6 +18,9 @@ export type IntegralBatchProductReceipt = { product_id: number; integral_id: num
 export type IntegralBatchReceipt = { request_id: string; payload_hash: string; products: IntegralBatchProductReceipt[]; count: number; is_show: 0 | 1 };
 export type IntegralBatchSource = typeof storeProduct.$inferSelect & { version: string };
 export type IntegralBatchSourceSku = typeof storeProductAttrValue.$inferSelect & { version: string };
+// Await only needs the query's own then signature. Project the unlocked branch
+// to it so TS5 does not compare two entire Drizzle builders after .for().
+type QueryThenable<T extends PromiseLike<unknown>> = Pick<T, 'then'>;
 const sourceColumns = { ...getTableColumns(storeProduct), version: sql<string>`xmin::text` };
 const skuColumns = { ...getTableColumns(storeProductAttrValue), version: sql<string>`xmin::text` };
 
@@ -127,17 +130,17 @@ export async function integralBatchOwner(tx: DbClient, source: typeof storeProdu
   if (source.type === 1 && source.relationId > 0) {
     const query = tx.select({ id: systemStore.id, name: systemStore.name, isShow: systemStore.isShow, isDel: systemStore.isDel, isStore: systemStore.isStore })
       .from(systemStore).where(eq(systemStore.id, source.relationId)).limit(1);
-    owner = (await (locked ? query.for('share', { noWait: true }) : query))[0] ?? null;
+    owner = (await (locked ? query.for('share', { noWait: true }) : query as QueryThenable<typeof query>))[0] ?? null;
     if (!owner || owner.isShow !== 1 || owner.isDel !== 0 || owner.isStore !== 1) issues.push('门店不存在、未开店、已停用或已删除');
   } else if (source.type === 2 && source.relationId > 0) {
     const query = tx.select({ id: systemSupplier.id, name: systemSupplier.supplierName, isShow: systemSupplier.isShow, isDel: systemSupplier.isDel })
       .from(systemSupplier).where(eq(systemSupplier.id, source.relationId)).limit(1);
-    owner = (await (locked ? query.for('share', { noWait: true }) : query))[0] ?? null;
+    owner = (await (locked ? query.for('share', { noWait: true }) : query as QueryThenable<typeof query>))[0] ?? null;
     if (!owner || owner.isShow !== 1 || owner.isDel !== 0) issues.push('供应商不存在、已停用或已删除');
   }
   if (source.pid > 0 && source.pid !== source.id) {
     const query = tx.select(sourceColumns).from(storeProduct).where(eq(storeProduct.id, source.pid)).limit(1);
-    parent = (await (locked ? query.for('share', { noWait: true }) : query))[0] ?? null;
+    parent = (await (locked ? query.for('share', { noWait: true }) : query as QueryThenable<typeof query>))[0] ?? null;
     if (!parent || parent.pid !== 0 || parent.type !== 0 || parent.relationId !== 0 || parent.productType !== source.productType) issues.push('商品副本缺少真实平台父商品或履约类型不一致');
   }
   return { issues, owner, parent, ownerName: source.type === 0 ? '平台' : owner?.name || `${source.type === 1 ? '门店' : '供应商'}#${source.relationId}` };
@@ -145,7 +148,7 @@ export async function integralBatchOwner(tx: DbClient, source: typeof storeProdu
 
 export async function integralBatchGraph(tx: DbClient, id: number, locked = false) {
   const sourceQuery = tx.select(sourceColumns).from(storeProduct).where(eq(storeProduct.id, id)).limit(1);
-  const source = (await (locked ? sourceQuery.for('share', { noWait: true }) : sourceQuery))[0];
+  const source = (await (locked ? sourceQuery.for('share', { noWait: true }) : sourceQuery as QueryThenable<typeof sourceQuery>))[0];
   if (!source) throw new NotFoundException('基础商品不存在');
   const skuQuery = tx.select(skuColumns).from(storeProductAttrValue)
     .where(and(eq(storeProductAttrValue.productId, id), eq(storeProductAttrValue.type, 0), eq(storeProductAttrValue.isRetired, 0)))
@@ -153,7 +156,7 @@ export async function integralBatchGraph(tx: DbClient, id: number, locked = fals
   // Native char(8) pads historical short tokens on the wire. Strip only its
   // ASCII padding, retaining controls/leading whitespace for invalid-identity
   // checks. Preserve xmin so stock/identity updates still change the revision.
-  const skus = (await (locked ? skuQuery.for('share', { noWait: true }) : skuQuery))
+  const skus = (await (locked ? skuQuery.for('share', { noWait: true }) : skuQuery as QueryThenable<typeof skuQuery>))
     .map(row => ({ ...row, unique: row.unique.replace(/ +$/u, '') }));
   if (skus.length > INTEGRAL_BATCH_LIMITS.max_skus_per_product) throw new ValidateException('基础规格超过500项，不能截断选择');
   const dimensions = await tx.select().from(storeProductAttr).where(and(eq(storeProductAttr.productId, id), eq(storeProductAttr.type, 0))).orderBy(asc(storeProductAttr.id)).limit(11);

@@ -1,0 +1,46 @@
+{
+  "predecessorCommit": "d5fdac0846b285fd34e3b8e4fa36d9c746f8ac45",
+  "file": "workers-ts/src/services/admin/AdminIntegralBatchData.ts",
+  "current": {
+    "bytes": 19405,
+    "sha256": "8ce267a65d54ee76fb7914478fee9855e2319087baacc42f2f5fd6b7832f4b08",
+    "gitBlobSha1": "fa53d04e7b2b86126266e732fee6dac50442a623"
+  },
+  "predecessor": {
+    "bytes": 19016,
+    "sha256": "2b8ba2f1669286200de03996446fb84da99673a8257b56ee13eda9d73b39b6a3",
+    "gitBlobSha1": "9659a571f740a1553c627fdeab213b3b7bd77691"
+  },
+  "inverseEdits": [
+    {
+      "start": 1800,
+      "removeBytes": 225,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 11317,
+      "removeBytes": 31,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 11881,
+      "removeBytes": 31,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 12286,
+      "removeBytes": 31,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 12994,
+      "removeBytes": 37,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 13725,
+      "removeBytes": 34,
+      "restoreUtf8": ""
+    }
+  ]
+}

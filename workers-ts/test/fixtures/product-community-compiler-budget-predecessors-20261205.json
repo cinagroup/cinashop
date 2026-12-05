@@ -1,0 +1,596 @@
+{
+  "schema": "product-community-compiler-budget-predecessors/v1",
+  "predecessorCommit": "db26711f8841e824ec2daed82848865ac772f38b",
+  "sources": [
+    {
+      "file": ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
+      "current": {
+        "bytes": 4599,
+        "sha256": "b6df601176131ac5c281848b8c63555f1d13c07d320537a815e079dad4c16443",
+        "gitBlobSha1": "f9d733bf887dbb314e4b865b5df2102e28304f28"
+      },
+      "predecessor": {
+        "bytes": 4538,
+        "sha256": "114162cc15f8c4f5732ea1a3dfdc5a11a95a66c989ead683fc28429f924c16fb",
+        "gitBlobSha1": "28af3ae1e42e55cd36095c44693d0b8334b76886"
+      },
+      "inverseEdits": [
+        {
+          "start": 2752,
+          "removeBytes": 61,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/workers-runtime-linux.yml",
+      "current": {
+        "bytes": 29943,
+        "sha256": "73e11ff6450a673fef458ba8ed070a8261b31e9a4fc263548a3426ff49adaf03",
+        "gitBlobSha1": "a600eb6ab860e623825d204fcd93825639ab96da"
+      },
+      "predecessor": {
+        "bytes": 29779,
+        "sha256": "f2db61b77b0a38a8ad6e68f6dc851e5c12ea58184f300584488b3c20852e2f7f",
+        "gitBlobSha1": "6b557190bacd88f56a15c59839031fd2be805658"
+      },
+      "inverseEdits": [
+        {
+          "start": 3295,
+          "removeBytes": 141,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3485,
+          "removeBytes": 54,
+          "restoreUtf8": "        run: npm run typecheck\n"
+        },
+        {
+          "start": 3881,
+          "removeBytes": 24,
+          "restoreUtf8": "    timeout-minutes: 20\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/product-detail-design-runtime.test.cjs",
+      "current": {
+        "bytes": 36481,
+        "sha256": "49f28c4bc47cd570e2b27f28de1817405bfcf9a070ec1130483b5bd98b29713a",
+        "gitBlobSha1": "af61fa8647023b3b90beed34bf00ba62f7915aba"
+      },
+      "predecessor": {
+        "bytes": 36324,
+        "sha256": "0ff797c5e57d2ac388499673cf25a9b82a2a2f864001cf3fa29ffff761121d12",
+        "gitBlobSha1": "067f3ed874bd73abe68f91b3de5ccf1f7ea323bb"
+      },
+      "inverseEdits": [
+        {
+          "start": 15911,
+          "removeBytes": 810,
+          "restoreUtf8": "test('real relation list paginates by product and drops a late actor response instead of leaking old cards',async()=>{const gate=deferred(),r=setup({component:'pages/goods/productCommunity.vue',override:c=>c.url.includes('/community')?gate.promise:undefined});try{r.hooks.onLoad({productId:'70'});r.hooks.onShow();await tick();assert.deepEqual(r.calls.at(-1).data,{page:1,limit:10});assert.match(r.calls.at(-1).url,/\\/product\\/70\\/community$/);r.hooks.onHide();gate.resolve({data:{list:[{id:61,title:'旧晒单',image:'/p.png',content_type:1}],count:1}});await tick();assert.deepEqual(r.checkout.list.value,[]);assert.equal(r.checkout.count.value,0);}finally{gate.resolve({data:{list:[],count:0}});r.stop();}});\n"
+        },
+        {
+          "start": 36422,
+          "removeBytes": 59,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs",
+      "current": {
+        "bytes": 10666,
+        "sha256": "23d1969ec31bd7a0fa51e0757a2468700a0fad8d053a0042b3520f473770da11",
+        "gitBlobSha1": "a8523840f971dd2c292a68b2888fcdcfe75829c2"
+      },
+      "predecessor": {
+        "bytes": 10291,
+        "sha256": "3b86192532026bb0e1d237dc034b8da668c1ef37bd17f991a937a589687bbc49",
+        "gitBlobSha1": "bb8626980ef42378ceef25fb59651634e6c36c7d"
+      },
+      "inverseEdits": [
+        {
+          "start": 476,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7397,
+          "removeBytes": 265,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "current": {
+        "bytes": 25735,
+        "sha256": "b593191aa866af6fa30dd2b02559be5e950c1e5875ed5c29f4372038b894e59c",
+        "gitBlobSha1": "89ba668552184b5676c148bcb49d1384d0c395cf"
+      },
+      "predecessor": {
+        "bytes": 25327,
+        "sha256": "3b7eadd9c9b68f1eb306a88a40e2c0d0f87bee2943cba30503650cb4f675ed59",
+        "gitBlobSha1": "ec05c940a7bbd700b8f90970304217c5042b8dd5"
+      },
+      "inverseEdits": [
+        {
+          "start": 19697,
+          "removeBytes": 116,
+          "restoreUtf8": "  \"/pages/goods/goodsDiscover/index\": { target: \"/pages/discover/index\", coverage: \"partial_replacement\" },\n"
+        },
+        {
+          "start": 23785,
+          "removeBytes": 400,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/goods/productCommunity.vue",
+      "current": {
+        "bytes": 5560,
+        "sha256": "daf64eae0b8e240a36315e9483977b7dde8385a00b4e20130bb8901e0854dde1",
+        "gitBlobSha1": "ca8a43ec2866b137fe689927f162499eee7d20a2"
+      },
+      "predecessor": {
+        "bytes": 4862,
+        "sha256": "07a6726dafecbb67bab2ffa8383d5d67044bdc2eac96478390957e62c6681a18",
+        "gitBlobSha1": "6e3e3937fe23835dc269db2d95f7a6c917e063d7"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 3371,
+          "restoreUtf8": "<template><ThemePage><view class=\"product-community\">\n  <view class=\"heading\">商品晒单</view><view class=\"notice\">仅显示与当前商品关联的公开内容</view>\n  <view v-if=\"error\" class=\"error\" role=\"alert\">{{error}}<button :disabled=\"loading\" @tap=\"load(page)\">重新读取</button></view>\n  <view v-if=\"loading\" role=\"status\">正在读取商品晒单…</view>\n  <view v-for=\"post in list\" :key=\"post.id\" class=\"post\" @tap=\"open(post)\"><image v-if=\"post.image\" :src=\"post.image\" mode=\"aspectFill\"/><view>{{post.title || '商品晒单'}}<text>{{post.contentType===2?'视频':'图文'}} ›</text></view></view>\n  <view v-if=\"!loading&&!error&&!list.length\" class=\"notice\">当前页暂无商品晒单</view>\n  <view class=\"pagination\"><button size=\"mini\" :disabled=\"loading||page===1\" @tap=\"load(page-1)\">上一页</button><text>第 {{page}} 页 · 共 {{count}} 条</text><button size=\"mini\" :disabled=\"loading||page*10>=count\" @tap=\"load(page+1)\">下一页</button></view>\n</view><DiySuspendedNavigation/></ThemePage></template>\n"
+        },
+        {
+          "start": 3448,
+          "removeBytes": 509,
+          "restoreUtf8": "import { ref,watch } from 'vue';\nimport { onLoad,onShow,onHide,onUnload } from '@dcloudio/uni-app';\nimport { apiProductCommunity,type DetailCommunity } from '@/api/productDetailDesign';\nimport { useAuthStore } from '@/stores/auth';\nimport { productDetailId } from '../../../../common/productDetailRoute';\nconst auth=useAuthStore(),list=ref<DetailCommunity[]>([]),count=ref(0),page=ref(1),loading=ref(false),error=ref('');\nlet productId=0,visible=false,disposed=false,generation=0,queued=false;\nfunction clear(){generation++;list.value=[];count.value=0;loading.value=false;error.value='';}\nasync function load(target=1){if(!visible||disposed||!productId||!Number.isSafeInteger(target)||target<1||target>1000)return;\n  const current=++generation,owner={version:auth.sessionVersion,token:auth.token,uid:auth.uid};\n  const same=()=>!disposed&&visible&&current===generation&&owner.version===auth.sessionVersion&&owner.token===auth.token&&owner.uid===auth.uid;\n  loading.value=true;error.value='';try{const result=await apiProductCommunity(productId,target,10);if(same()){list.value=result.list;count.value=result.count;page.value=target;}}\n  catch{if(same())error.value='商品晒单读取失败，当前内容可能已过期，请重新读取';}finally{if(same())loading.value=false;}\n"
+        },
+        {
+          "start": 3959,
+          "removeBytes": 0,
+          "restoreUtf8": "function open(post:DetailCommunity){if(!visible||disposed||!list.value.includes(post))return;const epoch=generation,owner={version:auth.sessionVersion,token:auth.token,uid:auth.uid};uni.navigateTo({url:post.contentType===2?`/pages/discover/discoverVideo/index?id=${post.id}`:`/pages/discover/workspace?id=${post.id}`,fail:()=>{if(visible&&!disposed&&epoch===generation&&owner.version===auth.sessionVersion&&owner.token===auth.token&&owner.uid===auth.uid)error.value='晒单页面未打开，请重试';}});}\nfunction routeId(value:unknown){clear();try{productId=productDetailId(value);}catch{productId=0;error.value='商品晒单链接无效';}}\nfunction hashRoute():boolean{\n  // #ifdef H5\n  if(typeof window!=='undefined'){const route=window.location.hash.replace(/^#/u,'').split('?');if(route[0]!=='/pages/goods/productCommunity')return false;\n    try{if(window.location.hash.length>8192)throw Error('链接过长');const query=new URLSearchParams(route[1]??'');if(query.getAll('productId').length!==1)throw Error('商品标识重复');const id=productDetailId(query.get('productId'));if(id!==productId)routeId(String(id));}\n    catch{routeId(undefined);}return true;\n  }\n  // #endif\n  return false;\n}\nfunction changed(){if(visible&&!disposed&&hashRoute())void load(1);}\nonLoad(query=>{routeId(query?.productId);hashRoute();});\nonShow(()=>{visible=true;hashRoute();void load(page.value);});onHide(()=>{visible=false;clear();});onUnload(()=>{disposed=true;visible=false;clear();\n  // #ifdef H5\n  if(typeof window!=='undefined')window.removeEventListener('hashchange',changed);\n  // #endif\n});\n// #ifdef H5\nif(typeof window!=='undefined')window.addEventListener('hashchange',changed);\n// #endif\nwatch(()=>[auth.sessionVersion,auth.token,auth.uid],()=>{clear();if(!queued){queued=true;Promise.resolve().then(()=>{queued=false;void load(1);});}},{flush:'sync'});\n"
+        },
+        {
+          "start": 3969,
+          "removeBytes": 1591,
+          "restoreUtf8": "<style scoped>.product-community{padding:24rpx 24rpx calc(60rpx + env(safe-area-inset-bottom))}.heading{font-size:34rpx;font-weight:600}.notice{font-size:25rpx;color:#777;padding:20rpx 0}.error{color:#a72823;padding:20rpx;background:#fff0ed}.post{background:#fff;padding:20rpx;margin:18rpx 0;display:flex;gap:20rpx}.post image{width:180rpx;height:180rpx;flex-shrink:0}.post>view{flex:1;overflow-wrap:anywhere}.post text{display:block;color:#888;font-size:24rpx;margin-top:14rpx}.pagination{display:flex;justify-content:space-between;align-items:center;gap:16rpx;font-size:24rpx}</style>\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1524,
+        "sha256": "11af34dae67e7b213083a06adaa1438d54ab07d459bd0cb95b80f353f1081dff",
+        "gitBlobSha1": "a117b65282ec28fc51bd3e1851a38553f002f620"
+      },
+      "predecessor": {
+        "bytes": 1469,
+        "sha256": "55e366879b19868f5f9db83891e0276cf8f2dda6c7fb54a83f8448457c03e0fa",
+        "gitBlobSha1": "de47df6b40e6da4bf4436b63b2798b1fc39ae449"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 1152,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-icons-pg16.spec.ts', 'hosted-test/wallet-recommendation-activity-frame-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-colors-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/scripts/admin-setting-frontend-parity-audit.ts",
+      "current": {
+        "bytes": 187202,
+        "sha256": "1897e4fca9ed7544d1f2505cf2c3e037ba9214b04efb86e9d7d4d481dbba29a2",
+        "gitBlobSha1": "503f7df58084a24c8991e5447226367ef5729431"
+      },
+      "predecessor": {
+        "bytes": 187157,
+        "sha256": "4c292578ca8d2373998496b0c8cf310765f245c2d239ff65ed3066b0d5e37a07",
+        "gitBlobSha1": "0bc2b5abee684fd0734908342fcc7bb02682873e"
+      },
+      "inverseEdits": [
+        {
+          "start": 173309,
+          "removeBytes": 978,
+          "restoreUtf8": "  reviews['/admin/setting/pages/product_detail']={status:classifyProductDetailDesignCoverage(coverage),targetScreens:coverage.adminScreen?['/setting/product-detail-design','Uniapp /pages/goods/detail']:[],targetApis:['GET /adminapi/config/product-detail-design','POST /adminapi/config/product-detail-design/save','GET /adminapi/config/product-detail-design/receipt/:operationId','GET /api/v2/diy/product_detail','GET /api/product/detail/:id','GET /api/product/:id/community','GET /api/product/code/:id','既有真实cart与checkout接口'],covered,remaining:[...gaps,'Source gate与实际SQL/JWT、受控provider、运行时、构建和浏览器材料分别验收；尚需生产历史配置/资产、真实微信账号、MP/APP真机和正式发布验证，不能用源代码齐全代替这些检查','剩余checklist父项沿原范围保持未完成；本批没有执行生产DDL、grants、部署或外部账号操作'],evidence};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/scripts/native-typecheck-candidate.mjs",
+      "current": {
+        "bytes": 36882,
+        "sha256": "55f24fb1e2c491890f47bf8c1a057f693de3cb20ce9478f2c42a6be223d2877a",
+        "gitBlobSha1": "52d6f7242eb88211087d455fbe190c69c47ada70"
+      },
+      "predecessor": {
+        "bytes": 36886,
+        "sha256": "e3b26330ef51c8a7c3009eb905cacb7cd14a4401e19badea0fff86a1a4f802d2",
+        "gitBlobSha1": "b3c7af1c6859d42d454d740882dd4281f0457c7a"
+      },
+      "inverseEdits": [
+        {
+          "start": 27489,
+          "removeBytes": 223,
+          "restoreUtf8": "  // Leave time within the unchanged20-minute job for setup, fixtures and upload.\n  // Earlier compiler/trace/API work consumes this same15-minute script budget.\n  const originalDiagnosticDeadline = performance.now() + 900000;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/scripts/product-detail-design-coverage.ts",
+      "current": {
+        "bytes": 71130,
+        "sha256": "aad19c30337ef9a8e6e7abe3aa1ae4160f1682305d10050ff5a03088732dc57d",
+        "gitBlobSha1": "9a3b8087a41d2ee5fed5e79fd3f0bb350e23d4b5"
+      },
+      "predecessor": {
+        "bytes": 66823,
+        "sha256": "57af33028de17a963bc129d5bbca6d2e30994ef3e6a7194de1790ed590da2086",
+        "gitBlobSha1": "71d84905674b972ffc9106e2f0794db41ef94b8d"
+      },
+      "inverseEdits": [
+        {
+          "start": 4735,
+          "removeBytes": 150,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5581,
+          "removeBytes": 541,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 31221,
+          "removeBytes": 2585,
+          "restoreUtf8": "    && s('community').in('load','apiProductCommunity(productId,target,10)','list.value=result.list','count.value=result.count')\n    && s('community').html('page*10>=count','@tap=\"load(page+1)\"') && ordinary.html('design.showCommunity','display.communityCount','display.community');\n"
+        },
+        {
+          "start": 49996,
+          "removeBytes": 234,
+          "restoreUtf8": "    && s('couponFlow').in('canClaim','!current()','!loggedIn.value','state.pending','state.journalBlocked','!item.claimable','received(item)','journal(auth.uid)===null')\n"
+        },
+        {
+          "start": 50828,
+          "removeBytes": 348,
+          "restoreUtf8": "    && s('couponFlow').in('claim','!canClaim(item)','uid=r.owner.uid','productId:id','if(!r.active())return','if(journal(uid))throw')\n"
+        },
+        {
+          "start": 51457,
+          "removeBytes": 1144,
+          "restoreUtf8": "    && s('couponFlow').call('claim','exclusive','uid') && s('couponFlow').call('claim','r.claim','couponId')\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 11656,
+        "sha256": "aa5abd3da11d4dd291514e6e2fe12a6615b74ea0ab8e05c47a8441db5a518795",
+        "gitBlobSha1": "309f423e21c92bc06530af7d5f0f1d76117da1af"
+      },
+      "predecessor": {
+        "bytes": 11346,
+        "sha256": "09da945ae13160d9ec9a673a44231eb8b0155f1cba5e798df5b0515daa8cbb59",
+        "gitBlobSha1": "74eec81eb6c6fe169960aa1be3d91f14f0b141d6"
+      },
+      "inverseEdits": [
+        {
+          "start": 587,
+          "removeBytes": 111,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4879,
+          "removeBytes": 199,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 25813,
+        "sha256": "76f3a4231f570ccfce927acdde2251100d6b8ded3640ea82a109faea7fea28f7",
+        "gitBlobSha1": "fde78882b3ef7ebc66eea5455dba6b3ee499c684"
+      },
+      "predecessor": {
+        "bytes": 25405,
+        "sha256": "fbdce073153f43527d220579319b84081bb7d2297bd9aa52043e07668ab83a93",
+        "gitBlobSha1": "8e38b3c40c93b1ee1ae79d6521e30e67272c6044"
+      },
+      "inverseEdits": [
+        {
+          "start": 19753,
+          "removeBytes": 116,
+          "restoreUtf8": "  \"/pages/goods/goodsDiscover/index\": { target: \"/pages/discover/index\", coverage: \"partial_replacement\" },\n"
+        },
+        {
+          "start": 23863,
+          "removeBytes": 400,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-fab-settings.test.ts",
+      "current": {
+        "bytes": 14426,
+        "sha256": "2176f4796a5db64f9f2dfcc2eea3e2955be193a353d0661b799d37243400cf8c",
+        "gitBlobSha1": "c2a7d4795074168095b4a849afdb14c4bc710c6c"
+      },
+      "predecessor": {
+        "bytes": 14128,
+        "sha256": "d33ccc56f42da255e5fa4d8a98922311fe2cc90df0c4af4895bb91228b396272",
+        "gitBlobSha1": "d7b6e69a897b3fcc80c1ee7b512d7ea74a15a2b6"
+      },
+      "inverseEdits": [
+        {
+          "start": 5935,
+          "removeBytes": 387,
+          "restoreUtf8": "      expect(fabLink(page)).toEqual({value:page,target:page,kind:'page',partial:false});\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-product-detail-design-coverage.test.ts",
+      "current": {
+        "bytes": 58670,
+        "sha256": "90a841a30e376eaf26d7978d3713011b60beb139c9fd6950a62a015c531137a1",
+        "gitBlobSha1": "d3d2fdf3f2635a8d5635d46987cd5faf83793a55"
+      },
+      "predecessor": {
+        "bytes": 55498,
+        "sha256": "495775641124950b4a1a307bb309cfc46bdd472625f2e147d06c86c9b5974ef3",
+        "gitBlobSha1": "40081034bdc050d2ad0538b9af7b944f0150c724"
+      },
+      "inverseEdits": [
+        {
+          "start": 12692,
+          "removeBytes": 317,
+          "restoreUtf8": "  ['community page actual API', 'community', 'apiProductCommunity(productId,target,10)', 'fakeCommunity(productId,target,10)', 'communityLinkedPaging'],\n  ['community returned count consumed', 'community', 'count.value=result.count', 'count.value=0', 'communityLinkedPaging'],\n"
+        },
+        {
+          "start": 13202,
+          "removeBytes": 1839,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 21480,
+          "removeBytes": 1458,
+          "restoreUtf8": "  ['coupon real exclusive grant delegation', 'couponFlow', 'await exclusive(uid, async () => {', 'await fakeExclusive(uid, async () => {', 'ordinaryCartLifecycle'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/ci-gate-capacity.test.ts",
+      "current": {
+        "bytes": 13445,
+        "sha256": "59ed9608c13ab7c98b93ba07f890a63427f1c1b8fdfffbb28e3bd7945202c48f",
+        "gitBlobSha1": "27574d2e7c0ea2316514608c911a9e68dac76fd3"
+      },
+      "predecessor": {
+        "bytes": 12735,
+        "sha256": "7beef6d0bca2c2243beb0077ef7acb8abb6b62f93437c970a592a0d4a15cbb91",
+        "gitBlobSha1": "22d51ad65650fc9f1414a564a43142bbc5dfb2f6"
+      },
+      "inverseEdits": [
+        {
+          "start": 2980,
+          "removeBytes": 384,
+          "restoreUtf8": "    expect(names(types)).toEqual([...setup,\"Install locked Admin dependencies for cross-package unit tests\",\"Install locked Supplier dependencies for cross-package unit tests\",\"Install locked Kefu dependencies for cross-package unit tests\",\"Install locked Uni dependencies for customer SFC unit tests\",\"Run both TypeScript configurations\"]);\n"
+        },
+        {
+          "start": 3500,
+          "removeBytes": 706,
+          "restoreUtf8": "    expect(types).toContain(\"run: npm run typecheck\");expect(unit).toContain(\"run: npm run typecheck\");\n"
+        },
+        {
+          "start": 4946,
+          "removeBytes": 147,
+          "restoreUtf8": "    expect(contracts).toContain(\"path: workers-ts/migration-test-results.json\");\n"
+        },
+        {
+          "start": 13036,
+          "removeBytes": 109,
+          "restoreUtf8": "      cwd:resolve(import.meta.dirname,\"..\"),env:environment,encoding:\"utf8\",timeout:10_000,windowsHide:true,\n"
+        },
+        {
+          "start": 13428,
+          "removeBytes": 13,
+          "restoreUtf8": "  },15_000);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 26516,
+        "sha256": "cfe64cb5fb66f9abd9aa6769435c4a9c88e36d77db58ee5665897c2ec907cbe2",
+        "gitBlobSha1": "3a471ea90d0eb9edaf455ed662788529922a68a9"
+      },
+      "predecessor": {
+        "bytes": 26101,
+        "sha256": "c7ae82d7ddb9de47cb39d13c2551c1284b603a430f9bb6c7e58926c126226d7f",
+        "gitBlobSha1": "88272d87bf6462f78d392e97a9f9d34fecf28783"
+      },
+      "inverseEdits": [
+        {
+          "start": 593,
+          "removeBytes": 120,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 17948,
+          "removeBytes": 295,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/seckillVisibilitySourceBinding.cjs",
+      "current": {
+        "bytes": 4138,
+        "sha256": "f990c3d5ddd0c162d5f9d9f7fbb6f58d9cf4495522cc665967cded53a8644896",
+        "gitBlobSha1": "85fef4ce3d2de779f4909236c238719a59d6eb04"
+      },
+      "predecessor": {
+        "bytes": 3770,
+        "sha256": "8ac95d81eb861d7465fc1eb263f4e11259b405acb5d169ca78c0c58873372778",
+        "gitBlobSha1": "64d378050a3a549891679a041685663bac5bb8b2"
+      },
+      "inverseEdits": [
+        {
+          "start": 306,
+          "removeBytes": 129,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2404,
+          "removeBytes": 239,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/walletLabelColorsCiBudgetHistoricalInput.cjs",
+      "current": {
+        "bytes": 2957,
+        "sha256": "167c4eb473fbdb67fbf653eae11d8c06af74b1f375d78290c2df929c0cf36211",
+        "gitBlobSha1": "0f31439746d18ee5c4884eb323a14b0b0cbcc82a"
+      },
+      "predecessor": {
+        "bytes": 2560,
+        "sha256": "2bb15567fbd10e441c591e0ffeb74fca05ade7e827457f864bb22a38bcdfb4b0",
+        "gitBlobSha1": "360466e617316d8a8b11b38c87cdb1254b685dfe"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 129,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1474,
+          "removeBytes": 77,
+          "restoreUtf8": "function projectWalletLabelColorsCiBudgetHistoricalInput(file, source) {\n"
+        },
+        {
+          "start": 2627,
+          "removeBytes": 330,
+          "restoreUtf8": "module.exports={projectWalletLabelColorsCiBudgetHistoricalInput};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/walletLabelColorsCiBudgetHistoricalInput.ts",
+      "current": {
+        "bytes": 599,
+        "sha256": "5fba5ae54cbe41f0a236794a253c3c38723e2538bf289c5db42c0db6c9de1668",
+        "gitBlobSha1": "9d58fefcd91bb6346f1a8a7a356d72afd8682c59"
+      },
+      "predecessor": {
+        "bytes": 458,
+        "sha256": "01b962da1194ba327a9466ba667de281a1bb255336969600abd6f257dab5b941",
+        "gitBlobSha1": "a766418ad37dd972798d893064c6452f97899074"
+      },
+      "inverseEdits": [
+        {
+          "start": 383,
+          "removeBytes": 89,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 475,
+          "removeBytes": 124,
+          "restoreUtf8": "export const {projectWalletLabelColorsCiBudgetHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/walletRouteBinding.ts",
+      "current": {
+        "bytes": 1812,
+        "sha256": "a850f3117bb41f6754d507bbc256775513b10742e67a41d3100a3743a9d09029",
+        "gitBlobSha1": "197f8b0ed359dd93f2f06f8ec3085552dd13ddf1"
+      },
+      "predecessor": {
+        "bytes": 1686,
+        "sha256": "ebaf141b32a685ec792a468ad1151067a8c8203c959701eb7e5674f64377b2bc",
+        "gitBlobSha1": "dadfcd9aea388a5c77bb8c9b7510a8d5ccd64394"
+      },
+      "inverseEdits": [
+        {
+          "start": 124,
+          "removeBytes": 77,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1156,
+          "removeBytes": 49,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/opening-ad-public-contract-continuity.test.ts",
+      "current": {
+        "bytes": 3866,
+        "sha256": "de31132cadcfb9c3836e93148169e55cbfa2a9310cd811afce4c681c22603c2e",
+        "gitBlobSha1": "7fdde6322b94fe272e0bce3d077e331abd115b94"
+      },
+      "predecessor": {
+        "bytes": 3681,
+        "sha256": "482db76bcd7318ce161602580650b4509771f5dc06deab569917a68827bdf920",
+        "gitBlobSha1": "2a35cbc8d69a5f3207d67479b0a9bae7880f0800"
+      },
+      "inverseEdits": [
+        {
+          "start": 156,
+          "removeBytes": 126,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 761,
+          "removeBytes": 128,
+          "restoreUtf8": "const source=(file:string)=>readFileSync(resolve(root,file),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-label-colors-ci-budget-source-continuity.test.ts",
+      "current": {
+        "bytes": 4049,
+        "sha256": "3567c8809b285c1ee30bbd70650819a120a321ca677558d11557b97046d6e99e",
+        "gitBlobSha1": "2cec1153ba6076d70fb5e1aace49197725391bed"
+      },
+      "predecessor": {
+        "bytes": 3800,
+        "sha256": "868f1847a187542d278217e3a5942c88f05922f05dd70dbc32944ed943a1e1b5",
+        "gitBlobSha1": "c55e26e466b7d50413f969c4b971eb62aa6b4e47"
+      },
+      "inverseEdits": [
+        {
+          "start": 156,
+          "removeBytes": 294,
+          "restoreUtf8": "import {projectWalletLabelColorsCiBudgetHistoricalInput} from './helpers/walletLabelColorsCiBudgetHistoricalInput';\n"
+        },
+        {
+          "start": 2735,
+          "removeBytes": 275,
+          "restoreUtf8": "    const source=physical(row.file);expect(image(source)).toEqual(row.current);\n    const prior=projectWalletLabelColorsCiBudgetHistoricalInput(row.file,source);expect(image(prior)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 3159,
+          "removeBytes": 132,
+          "restoreUtf8": "      expect(()=>projectWalletLabelColorsCiBudgetHistoricalInput(row.file,altered)).toThrow('complete current source differs');\n"
+        }
+      ]
+    }
+  ]
+}

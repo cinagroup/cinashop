@@ -9,6 +9,7 @@ import {
   storeCouponUser,
   storeOrder,
   storeOrderCartInfo,
+  storeOrderStatus,
   storeProduct,
   storeProductCategory,
   systemStore,
@@ -40,6 +41,14 @@ const ASSISTED_CHECKOUT_TTL_SECONDS = 30 * 60;
 const MAX_CART_ITEMS = 200;
 const MAX_LIST_LIMIT = 100;
 const MAX_LEGACY_LIST_OFFSET = 10_000;
+
+// Both customer cashier flows commit this root-order audit alongside order creation.
+// Historical Admin orders can predate the admin_assisted_create audit.
+function customerCashierCreation(rootId: number | SQL = sql`CASE WHEN store_order.pid > 0 THEN store_order.pid ELSE store_order.id END`) {
+  return sql<boolean>`EXISTS (SELECT 1 FROM ${storeOrderStatus} AS cashier_creation
+    WHERE cashier_creation.oid = ${rootId}
+      AND cashier_creation.change_type IN ('customer_cashier_create', 'customer_ordinary_cashier_create'))`;
+}
 
 /** An untrusted position, not an authorization token; every page repeats actor filters. */
 function assistedListCursor(value: unknown): { addTime: number; id: number } | null {
@@ -997,22 +1006,38 @@ export class AdminAssistedOrderService {
 
   /** Admin IDs and UserJWT UIDs can share a number, never a principal. */
   private async excludeCustomerCashierOrder(db:DbClient,rootId:number) {
-    const [catalog]=await db.execute<{present:boolean}>(sql`SELECT to_regclass('public.cashier_second_card_origin_v1') IS NOT NULL AS present`);
+    const [catalog]=await db.execute<{present:boolean; customer_created:boolean}>(sql`SELECT
+      to_regclass('public.cashier_second_card_origin_v1') IS NOT NULL AS present,
+      ${customerCashierCreation(rootId)} AS customer_created`);
+    if (catalog.customer_created) throw new NotFoundException('订单不存在');
     if(catalog.present&&(await db.execute(sql`SELECT 1 FROM public.cashier_second_card_origin_v1 WHERE order_id=${rootId} LIMIT 1`)).length)
       throw new NotFoundException('订单不存在');
   }
 
-  private authorizePayment(adminId: number, uid: number, expectedPayCents: number) {
+  private authorizePayment(adminId: number, uid: number, orderNo: string, expectedPayCents: number, payType: string, auditMessage: string) {
     return async (tx: DbClient, order: typeof storeOrder.$inferSelect) => {
       await this.excludeCustomerCashierOrder(tx,order.pid>0?order.pid:order.id);
       if (
-        order.uid !== uid || order.staffId !== adminId || order.isChannel !== 2 ||
+        order.orderId !== orderNo || order.uid !== uid || order.staffId !== adminId || order.isChannel !== 2 ||
         order.isDel !== 0 || order.isSystemDel !== 0
       ) throw new ValidateException("订单不属于当前代客会话");
       if (decimalToCents(order.payPrice) !== expectedPayCents) {
         throw new ValidateException("订单应付金额已变化，请刷新后重新确认支付");
       }
-      if (order.paid === 0 && await hasInitiatedAssistedProviderPayment(tx, order.orderId)) {
+      const audits = await tx.select({ message: storeOrderStatus.changeMessage, time: storeOrderStatus.changeTime })
+        .from(storeOrderStatus)
+        .where(and(eq(storeOrderStatus.oid, order.id), eq(storeOrderStatus.changeType, "admin_assisted_pay"))).limit(2);
+      if (order.paid === 1) {
+        if (order.payType !== payType || order.tradeNo !== '' || order.payTime <= 0) {
+          throw new ValidateException("订单已通过其他方式支付，请查询支付状态");
+        }
+        if (audits.length !== 1 || audits[0].message !== auditMessage || audits[0].time !== order.payTime) {
+          throw new ValidateException("无法核对原代客收款记录，请查询支付状态");
+        }
+        return;
+      }
+      if (audits.length) throw new ValidateException("未支付订单已有收款记录，请核对原交易");
+      if (await hasInitiatedAssistedProviderPayment(tx, order.orderId)) {
         throw new ValidateException("扫码支付已发起，请查询支付状态；结果未知时请先人工对账");
       }
     };
@@ -1027,22 +1052,21 @@ export class AdminAssistedOrderService {
     }
     const service = new StoreOrderPayService(this.container, this.env);
     if (payType === "cash" || decimalToCents(order.payPrice) === 0) {
+      const auditMessage = `管理员 ${adminId} 确认代客订单 ${order.orderId} 收款（买家 ${order.uid}，${payType}，${order.payPrice} 元）`;
       const result = await service.applyPayment({
         orderId: order.id,
         payType,
-        authorizeBeforePayment: this.authorizePayment(adminId, uid, expectedPayCents),
-        allowAlreadyPaid: (locked) =>
-          locked.uid === uid && locked.staffId === adminId && locked.isChannel === 2,
+        authorizeBeforePayment: this.authorizePayment(adminId, uid, order.orderId, expectedPayCents, payType, auditMessage),
         audit: {
           changeType: "admin_assisted_pay",
-          changeMessage: `管理员 ${adminId} 确认代客订单 ${order.orderId} 收款`,
+          changeMessage: auditMessage,
         },
       });
       if (result.outcome === "missing") throw new NotFoundException("订单不存在");
       if (result.outcome === "not-payable") throw new ValidateException("订单状态不允许支付");
       return { status: "SUCCESS", result: { order_id: order.orderId } };
     }
-    if (order.paid === 1) return { status: "SUCCESS", result: { order_id: order.orderId } };
+    if (order.paid === 1) throw new ValidateException("订单已支付，请查询支付状态");
     if (order.status !== 0) throw new ValidateException("订单状态不允许支付");
     const readiness = await getPaymentReadinessSnapshot(this.container, this.env);
     const method = readiness.methods[payType];
@@ -1056,7 +1080,7 @@ export class AdminAssistedOrderService {
         provider: payType === "weixin" ? "wechat" : "alipay",
         profile: payType === "weixin" ? "wechat" : "alipay", expectedPayCents,
       }));
-    if (provider.paid === true) return { status: "SUCCESS", result: { order_id: order.orderId } };
+    if (provider.paid === true) throw new ValidateException("订单已支付，请查询支付状态");
     const invalid = Math.floor(Date.now() / 1000) + 60;
     if (payType === "weixin") {
       const jsConfig = { ...record(provider.jsConfig), invalid };
@@ -1086,6 +1110,7 @@ export class AdminAssistedOrderService {
       orderId: storeOrder.orderId,
       paid: storeOrder.paid,
       staffId: storeOrder.staffId,
+      customerCreated: customerCashierCreation(),
       isChannel: storeOrder.isChannel,
       isDel: storeOrder.isDel,
       isSystemDel: storeOrder.isSystemDel,
@@ -1097,7 +1122,7 @@ export class AdminAssistedOrderService {
     }
     const order = (exactId ? rows.find(row => row.orderId === exactId) : undefined)
       ?? (aliasId ? rows.find(row => row.orderId === aliasId) : undefined);
-    if (!order || order.staffId !== adminId || order.isChannel !== 2 || order.isDel !== 0 || order.isSystemDel !== 0) {
+    if (!order || order.customerCreated || order.staffId !== adminId || order.isChannel !== 2 || order.isDel !== 0 || order.isSystemDel !== 0) {
       throw new NotFoundException("订单不存在");
     }
     const endTime = integer(query.end_time, "支付截止时间", { min: 0, fallback: 0 });
@@ -1129,6 +1154,7 @@ export class AdminAssistedOrderService {
       throw new ValidateException("订单状态无效");
     }
     const conditions: SQL[] = [
+      sql`NOT ${customerCashierCreation()}`,
       eq(storeOrder.staffId, adminId),
       eq(storeOrder.isChannel, 2),
       eq(storeOrder.isSystemDel, 0),
@@ -1225,6 +1251,7 @@ export class AdminAssistedOrderService {
         eq(storeOrder.orderId, orderId),
         eq(storeOrder.staffId, adminId),
         eq(storeOrder.isChannel, 2),
+        sql`NOT ${customerCashierCreation()}`,
         inArray(storeOrder.pid, [0, -1]),
         eq(storeOrder.isDel, 0),
         eq(storeOrder.isSystemDel, 0),

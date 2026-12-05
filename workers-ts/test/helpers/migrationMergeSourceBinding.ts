@@ -7,6 +7,7 @@
 import {createHash} from 'node:crypto';
 import {execFileSync as diskExecFileSync} from 'node:child_process';
 import {readUniCiHistoricalWorkflow as diskReadFileSync} from './uniCiWorkflowSourceBinding';
+import {isAdminAuthorInput,projectAdminAuthorInput,projectMigrationMergeInput} from './providerHistoricalInputs';
 import {relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(import.meta.dirname,'../../..');
@@ -40,8 +41,42 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
  return ((file:Parameters<typeof diskReadFileSync>[0],options?:Parameters<typeof diskReadFileSync>[1])=>{
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
-  const name=relative(root,path).replace(/\\/g,'/');if(!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
-  const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);const original=projectMigrationMergeSource(name,text,parent);const previous=accepted?projectAcceptedCheckpointSource(name,original):original;
+  const name=relative(root,path).replace(/\\/g,'/');
+  const adminAuthor=accepted&&isAdminAuthorInput(name);
+  // The combination-list successor touched the DAO that the checkpoint parent had
+  // already accepted unchanged. Its checkpoint reader still needs the exact
+  // successor inverse even when no October merge edit exists for that parent.
+  const unchangedCheckpointSuccessor=parent==='checkpoint'&&(
+    name==='workers-ts/src/dao/activity/ActivityDaos.ts'||
+    // The earlier catalogue metadata successor has its own pinned inverse; its
+    // test was an accepted checkpoint addition, not an October merge edit.
+    name==='workers-ts/test/diy-seckill-author-catalog.test.ts'||
+    // The Store author proof was also retained unchanged by the checkpoint.
+    // Its exact D278 inverse is required even without an October source row.
+    name==='workers-ts/test/admin-store-source-binding.test.ts'||
+    // The Staff author harness is another unchanged checkpoint source; its
+    // exact D279 successor inverse must precede direct October App reads.
+    name==='workers-ts/test/admin-staff-source-binding.test.ts'||
+    // The search discovery successor also changed these six old author inputs
+    // that the checkpoint retained; exact successor reversal must run before
+    // the original signed-icon/old author projections.
+    name==='view/uniapp-ts/src/pages/goods/search.vue'||
+    name==='view/uniapp-ts/src/composables/useGoodsSearch.ts'||
+    name==='view/uniapp-ts/scripts/search-hotwords-page-runtime.test.cjs'||
+    name==='view/uniapp-ts/scripts/search-hotwords-data-runtime.test.cjs'||
+    name==='view/uniapp-ts/scripts/search-hotwords-signed-icon-runtime.test.cjs'||
+    name==='workers-ts/src/controllers/api/v1/PublicController.ts'||
+    name==='view/uniapp-ts/src/api/distributorLevels.ts'||
+    name==='view/uniapp-ts/src/composables/useDistributorLevels.ts');
+  // Server navigation reconciliation changes a source the main parent retained
+  // without an October merge edit. Its historical reader still needs the exact
+  // reviewed new inverse before the older membership source tests.
+  const fabRegistrySuccessor=name==='workers-ts/src/services/content/FabRouteRegistry.ts'||name==='workers-ts/src/services/content/UserCenterPublicReadService.ts';
+  if(!adminAuthor&&!unchangedCheckpointSuccessor&&!fabRegistrySuccessor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
+  const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);
+  const input=adminAuthor?projectAdminAuthorInput(name,text):projectMigrationMergeInput(name,text);
+  const original=projectMigrationMergeSource(name,input,parent);
+  const previous=accepted?projectAcceptedCheckpointSource(name,original):original;
   return typeof value==='string'?previous:Buffer.from(previous,'utf8');
  }) as typeof diskReadFileSync;
 }

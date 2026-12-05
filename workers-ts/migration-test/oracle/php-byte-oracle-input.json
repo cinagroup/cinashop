@@ -1,0 +1,2158 @@
+{
+  "base64": [
+    {
+      "id": "manual-0",
+      "inputHex": ""
+    },
+    {
+      "id": "manual-1",
+      "inputHex": "54"
+    },
+    {
+      "id": "manual-2",
+      "inputHex": "5451"
+    },
+    {
+      "id": "manual-3",
+      "inputHex": "545745"
+    },
+    {
+      "id": "manual-4",
+      "inputHex": "54574675"
+    },
+    {
+      "id": "manual-5",
+      "inputHex": "5457467554"
+    },
+    {
+      "id": "manual-6",
+      "inputHex": "54513d3d"
+    },
+    {
+      "id": "manual-7",
+      "inputHex": "3d543d205724463d753d3d3d5451"
+    },
+    {
+      "id": "manual-8",
+      "inputHex": "3d3d3d3d"
+    },
+    {
+      "id": "manual-9",
+      "inputHex": "2b2f383d"
+    },
+    {
+      "id": "manual-10",
+      "inputHex": "2d5f383d"
+    },
+    {
+      "id": "manual-11",
+      "inputHex": "41412d415f"
+    },
+    {
+      "id": "manual-12",
+      "inputHex": "30"
+    },
+    {
+      "id": "manual-13",
+      "inputHex": "2525253d"
+    },
+    {
+      "id": "manual-14",
+      "inputHex": "4c32457644516f765969383d"
+    },
+    {
+      "id": "manual-15",
+      "inputHex": "4c32457644516f765969383d0d0a"
+    },
+    {
+      "id": "manual-16",
+      "inputHex": "413d413d413d41"
+    },
+    {
+      "id": "manual-17",
+      "inputHex": "4100417f41"
+    },
+    {
+      "id": "insert-octet-00",
+      "inputHex": "5457004675"
+    },
+    {
+      "id": "insert-octet-01",
+      "inputHex": "5457014675"
+    },
+    {
+      "id": "insert-octet-02",
+      "inputHex": "5457024675"
+    },
+    {
+      "id": "insert-octet-03",
+      "inputHex": "5457034675"
+    },
+    {
+      "id": "insert-octet-04",
+      "inputHex": "5457044675"
+    },
+    {
+      "id": "insert-octet-05",
+      "inputHex": "5457054675"
+    },
+    {
+      "id": "insert-octet-06",
+      "inputHex": "5457064675"
+    },
+    {
+      "id": "insert-octet-07",
+      "inputHex": "5457074675"
+    },
+    {
+      "id": "insert-octet-08",
+      "inputHex": "5457084675"
+    },
+    {
+      "id": "insert-octet-09",
+      "inputHex": "5457094675"
+    },
+    {
+      "id": "insert-octet-0a",
+      "inputHex": "54570a4675"
+    },
+    {
+      "id": "insert-octet-0b",
+      "inputHex": "54570b4675"
+    },
+    {
+      "id": "insert-octet-0c",
+      "inputHex": "54570c4675"
+    },
+    {
+      "id": "insert-octet-0d",
+      "inputHex": "54570d4675"
+    },
+    {
+      "id": "insert-octet-0e",
+      "inputHex": "54570e4675"
+    },
+    {
+      "id": "insert-octet-0f",
+      "inputHex": "54570f4675"
+    },
+    {
+      "id": "insert-octet-10",
+      "inputHex": "5457104675"
+    },
+    {
+      "id": "insert-octet-11",
+      "inputHex": "5457114675"
+    },
+    {
+      "id": "insert-octet-12",
+      "inputHex": "5457124675"
+    },
+    {
+      "id": "insert-octet-13",
+      "inputHex": "5457134675"
+    },
+    {
+      "id": "insert-octet-14",
+      "inputHex": "5457144675"
+    },
+    {
+      "id": "insert-octet-15",
+      "inputHex": "5457154675"
+    },
+    {
+      "id": "insert-octet-16",
+      "inputHex": "5457164675"
+    },
+    {
+      "id": "insert-octet-17",
+      "inputHex": "5457174675"
+    },
+    {
+      "id": "insert-octet-18",
+      "inputHex": "5457184675"
+    },
+    {
+      "id": "insert-octet-19",
+      "inputHex": "5457194675"
+    },
+    {
+      "id": "insert-octet-1a",
+      "inputHex": "54571a4675"
+    },
+    {
+      "id": "insert-octet-1b",
+      "inputHex": "54571b4675"
+    },
+    {
+      "id": "insert-octet-1c",
+      "inputHex": "54571c4675"
+    },
+    {
+      "id": "insert-octet-1d",
+      "inputHex": "54571d4675"
+    },
+    {
+      "id": "insert-octet-1e",
+      "inputHex": "54571e4675"
+    },
+    {
+      "id": "insert-octet-1f",
+      "inputHex": "54571f4675"
+    },
+    {
+      "id": "insert-octet-20",
+      "inputHex": "5457204675"
+    },
+    {
+      "id": "insert-octet-21",
+      "inputHex": "5457214675"
+    },
+    {
+      "id": "insert-octet-22",
+      "inputHex": "5457224675"
+    },
+    {
+      "id": "insert-octet-23",
+      "inputHex": "5457234675"
+    },
+    {
+      "id": "insert-octet-24",
+      "inputHex": "5457244675"
+    },
+    {
+      "id": "insert-octet-25",
+      "inputHex": "5457254675"
+    },
+    {
+      "id": "insert-octet-26",
+      "inputHex": "5457264675"
+    },
+    {
+      "id": "insert-octet-27",
+      "inputHex": "5457274675"
+    },
+    {
+      "id": "insert-octet-28",
+      "inputHex": "5457284675"
+    },
+    {
+      "id": "insert-octet-29",
+      "inputHex": "5457294675"
+    },
+    {
+      "id": "insert-octet-2a",
+      "inputHex": "54572a4675"
+    },
+    {
+      "id": "insert-octet-2b",
+      "inputHex": "54572b4675"
+    },
+    {
+      "id": "insert-octet-2c",
+      "inputHex": "54572c4675"
+    },
+    {
+      "id": "insert-octet-2d",
+      "inputHex": "54572d4675"
+    },
+    {
+      "id": "insert-octet-2e",
+      "inputHex": "54572e4675"
+    },
+    {
+      "id": "insert-octet-2f",
+      "inputHex": "54572f4675"
+    },
+    {
+      "id": "insert-octet-30",
+      "inputHex": "5457304675"
+    },
+    {
+      "id": "insert-octet-31",
+      "inputHex": "5457314675"
+    },
+    {
+      "id": "insert-octet-32",
+      "inputHex": "5457324675"
+    },
+    {
+      "id": "insert-octet-33",
+      "inputHex": "5457334675"
+    },
+    {
+      "id": "insert-octet-34",
+      "inputHex": "5457344675"
+    },
+    {
+      "id": "insert-octet-35",
+      "inputHex": "5457354675"
+    },
+    {
+      "id": "insert-octet-36",
+      "inputHex": "5457364675"
+    },
+    {
+      "id": "insert-octet-37",
+      "inputHex": "5457374675"
+    },
+    {
+      "id": "insert-octet-38",
+      "inputHex": "5457384675"
+    },
+    {
+      "id": "insert-octet-39",
+      "inputHex": "5457394675"
+    },
+    {
+      "id": "insert-octet-3a",
+      "inputHex": "54573a4675"
+    },
+    {
+      "id": "insert-octet-3b",
+      "inputHex": "54573b4675"
+    },
+    {
+      "id": "insert-octet-3c",
+      "inputHex": "54573c4675"
+    },
+    {
+      "id": "insert-octet-3d",
+      "inputHex": "54573d4675"
+    },
+    {
+      "id": "insert-octet-3e",
+      "inputHex": "54573e4675"
+    },
+    {
+      "id": "insert-octet-3f",
+      "inputHex": "54573f4675"
+    },
+    {
+      "id": "insert-octet-40",
+      "inputHex": "5457404675"
+    },
+    {
+      "id": "insert-octet-41",
+      "inputHex": "5457414675"
+    },
+    {
+      "id": "insert-octet-42",
+      "inputHex": "5457424675"
+    },
+    {
+      "id": "insert-octet-43",
+      "inputHex": "5457434675"
+    },
+    {
+      "id": "insert-octet-44",
+      "inputHex": "5457444675"
+    },
+    {
+      "id": "insert-octet-45",
+      "inputHex": "5457454675"
+    },
+    {
+      "id": "insert-octet-46",
+      "inputHex": "5457464675"
+    },
+    {
+      "id": "insert-octet-47",
+      "inputHex": "5457474675"
+    },
+    {
+      "id": "insert-octet-48",
+      "inputHex": "5457484675"
+    },
+    {
+      "id": "insert-octet-49",
+      "inputHex": "5457494675"
+    },
+    {
+      "id": "insert-octet-4a",
+      "inputHex": "54574a4675"
+    },
+    {
+      "id": "insert-octet-4b",
+      "inputHex": "54574b4675"
+    },
+    {
+      "id": "insert-octet-4c",
+      "inputHex": "54574c4675"
+    },
+    {
+      "id": "insert-octet-4d",
+      "inputHex": "54574d4675"
+    },
+    {
+      "id": "insert-octet-4e",
+      "inputHex": "54574e4675"
+    },
+    {
+      "id": "insert-octet-4f",
+      "inputHex": "54574f4675"
+    },
+    {
+      "id": "insert-octet-50",
+      "inputHex": "5457504675"
+    },
+    {
+      "id": "insert-octet-51",
+      "inputHex": "5457514675"
+    },
+    {
+      "id": "insert-octet-52",
+      "inputHex": "5457524675"
+    },
+    {
+      "id": "insert-octet-53",
+      "inputHex": "5457534675"
+    },
+    {
+      "id": "insert-octet-54",
+      "inputHex": "5457544675"
+    },
+    {
+      "id": "insert-octet-55",
+      "inputHex": "5457554675"
+    },
+    {
+      "id": "insert-octet-56",
+      "inputHex": "5457564675"
+    },
+    {
+      "id": "insert-octet-57",
+      "inputHex": "5457574675"
+    },
+    {
+      "id": "insert-octet-58",
+      "inputHex": "5457584675"
+    },
+    {
+      "id": "insert-octet-59",
+      "inputHex": "5457594675"
+    },
+    {
+      "id": "insert-octet-5a",
+      "inputHex": "54575a4675"
+    },
+    {
+      "id": "insert-octet-5b",
+      "inputHex": "54575b4675"
+    },
+    {
+      "id": "insert-octet-5c",
+      "inputHex": "54575c4675"
+    },
+    {
+      "id": "insert-octet-5d",
+      "inputHex": "54575d4675"
+    },
+    {
+      "id": "insert-octet-5e",
+      "inputHex": "54575e4675"
+    },
+    {
+      "id": "insert-octet-5f",
+      "inputHex": "54575f4675"
+    },
+    {
+      "id": "insert-octet-60",
+      "inputHex": "5457604675"
+    },
+    {
+      "id": "insert-octet-61",
+      "inputHex": "5457614675"
+    },
+    {
+      "id": "insert-octet-62",
+      "inputHex": "5457624675"
+    },
+    {
+      "id": "insert-octet-63",
+      "inputHex": "5457634675"
+    },
+    {
+      "id": "insert-octet-64",
+      "inputHex": "5457644675"
+    },
+    {
+      "id": "insert-octet-65",
+      "inputHex": "5457654675"
+    },
+    {
+      "id": "insert-octet-66",
+      "inputHex": "5457664675"
+    },
+    {
+      "id": "insert-octet-67",
+      "inputHex": "5457674675"
+    },
+    {
+      "id": "insert-octet-68",
+      "inputHex": "5457684675"
+    },
+    {
+      "id": "insert-octet-69",
+      "inputHex": "5457694675"
+    },
+    {
+      "id": "insert-octet-6a",
+      "inputHex": "54576a4675"
+    },
+    {
+      "id": "insert-octet-6b",
+      "inputHex": "54576b4675"
+    },
+    {
+      "id": "insert-octet-6c",
+      "inputHex": "54576c4675"
+    },
+    {
+      "id": "insert-octet-6d",
+      "inputHex": "54576d4675"
+    },
+    {
+      "id": "insert-octet-6e",
+      "inputHex": "54576e4675"
+    },
+    {
+      "id": "insert-octet-6f",
+      "inputHex": "54576f4675"
+    },
+    {
+      "id": "insert-octet-70",
+      "inputHex": "5457704675"
+    },
+    {
+      "id": "insert-octet-71",
+      "inputHex": "5457714675"
+    },
+    {
+      "id": "insert-octet-72",
+      "inputHex": "5457724675"
+    },
+    {
+      "id": "insert-octet-73",
+      "inputHex": "5457734675"
+    },
+    {
+      "id": "insert-octet-74",
+      "inputHex": "5457744675"
+    },
+    {
+      "id": "insert-octet-75",
+      "inputHex": "5457754675"
+    },
+    {
+      "id": "insert-octet-76",
+      "inputHex": "5457764675"
+    },
+    {
+      "id": "insert-octet-77",
+      "inputHex": "5457774675"
+    },
+    {
+      "id": "insert-octet-78",
+      "inputHex": "5457784675"
+    },
+    {
+      "id": "insert-octet-79",
+      "inputHex": "5457794675"
+    },
+    {
+      "id": "insert-octet-7a",
+      "inputHex": "54577a4675"
+    },
+    {
+      "id": "insert-octet-7b",
+      "inputHex": "54577b4675"
+    },
+    {
+      "id": "insert-octet-7c",
+      "inputHex": "54577c4675"
+    },
+    {
+      "id": "insert-octet-7d",
+      "inputHex": "54577d4675"
+    },
+    {
+      "id": "insert-octet-7e",
+      "inputHex": "54577e4675"
+    },
+    {
+      "id": "insert-octet-7f",
+      "inputHex": "54577f4675"
+    },
+    {
+      "id": "insert-octet-80",
+      "inputHex": "5457804675"
+    },
+    {
+      "id": "insert-octet-81",
+      "inputHex": "5457814675"
+    },
+    {
+      "id": "insert-octet-82",
+      "inputHex": "5457824675"
+    },
+    {
+      "id": "insert-octet-83",
+      "inputHex": "5457834675"
+    },
+    {
+      "id": "insert-octet-84",
+      "inputHex": "5457844675"
+    },
+    {
+      "id": "insert-octet-85",
+      "inputHex": "5457854675"
+    },
+    {
+      "id": "insert-octet-86",
+      "inputHex": "5457864675"
+    },
+    {
+      "id": "insert-octet-87",
+      "inputHex": "5457874675"
+    },
+    {
+      "id": "insert-octet-88",
+      "inputHex": "5457884675"
+    },
+    {
+      "id": "insert-octet-89",
+      "inputHex": "5457894675"
+    },
+    {
+      "id": "insert-octet-8a",
+      "inputHex": "54578a4675"
+    },
+    {
+      "id": "insert-octet-8b",
+      "inputHex": "54578b4675"
+    },
+    {
+      "id": "insert-octet-8c",
+      "inputHex": "54578c4675"
+    },
+    {
+      "id": "insert-octet-8d",
+      "inputHex": "54578d4675"
+    },
+    {
+      "id": "insert-octet-8e",
+      "inputHex": "54578e4675"
+    },
+    {
+      "id": "insert-octet-8f",
+      "inputHex": "54578f4675"
+    },
+    {
+      "id": "insert-octet-90",
+      "inputHex": "5457904675"
+    },
+    {
+      "id": "insert-octet-91",
+      "inputHex": "5457914675"
+    },
+    {
+      "id": "insert-octet-92",
+      "inputHex": "5457924675"
+    },
+    {
+      "id": "insert-octet-93",
+      "inputHex": "5457934675"
+    },
+    {
+      "id": "insert-octet-94",
+      "inputHex": "5457944675"
+    },
+    {
+      "id": "insert-octet-95",
+      "inputHex": "5457954675"
+    },
+    {
+      "id": "insert-octet-96",
+      "inputHex": "5457964675"
+    },
+    {
+      "id": "insert-octet-97",
+      "inputHex": "5457974675"
+    },
+    {
+      "id": "insert-octet-98",
+      "inputHex": "5457984675"
+    },
+    {
+      "id": "insert-octet-99",
+      "inputHex": "5457994675"
+    },
+    {
+      "id": "insert-octet-9a",
+      "inputHex": "54579a4675"
+    },
+    {
+      "id": "insert-octet-9b",
+      "inputHex": "54579b4675"
+    },
+    {
+      "id": "insert-octet-9c",
+      "inputHex": "54579c4675"
+    },
+    {
+      "id": "insert-octet-9d",
+      "inputHex": "54579d4675"
+    },
+    {
+      "id": "insert-octet-9e",
+      "inputHex": "54579e4675"
+    },
+    {
+      "id": "insert-octet-9f",
+      "inputHex": "54579f4675"
+    },
+    {
+      "id": "insert-octet-a0",
+      "inputHex": "5457a04675"
+    },
+    {
+      "id": "insert-octet-a1",
+      "inputHex": "5457a14675"
+    },
+    {
+      "id": "insert-octet-a2",
+      "inputHex": "5457a24675"
+    },
+    {
+      "id": "insert-octet-a3",
+      "inputHex": "5457a34675"
+    },
+    {
+      "id": "insert-octet-a4",
+      "inputHex": "5457a44675"
+    },
+    {
+      "id": "insert-octet-a5",
+      "inputHex": "5457a54675"
+    },
+    {
+      "id": "insert-octet-a6",
+      "inputHex": "5457a64675"
+    },
+    {
+      "id": "insert-octet-a7",
+      "inputHex": "5457a74675"
+    },
+    {
+      "id": "insert-octet-a8",
+      "inputHex": "5457a84675"
+    },
+    {
+      "id": "insert-octet-a9",
+      "inputHex": "5457a94675"
+    },
+    {
+      "id": "insert-octet-aa",
+      "inputHex": "5457aa4675"
+    },
+    {
+      "id": "insert-octet-ab",
+      "inputHex": "5457ab4675"
+    },
+    {
+      "id": "insert-octet-ac",
+      "inputHex": "5457ac4675"
+    },
+    {
+      "id": "insert-octet-ad",
+      "inputHex": "5457ad4675"
+    },
+    {
+      "id": "insert-octet-ae",
+      "inputHex": "5457ae4675"
+    },
+    {
+      "id": "insert-octet-af",
+      "inputHex": "5457af4675"
+    },
+    {
+      "id": "insert-octet-b0",
+      "inputHex": "5457b04675"
+    },
+    {
+      "id": "insert-octet-b1",
+      "inputHex": "5457b14675"
+    },
+    {
+      "id": "insert-octet-b2",
+      "inputHex": "5457b24675"
+    },
+    {
+      "id": "insert-octet-b3",
+      "inputHex": "5457b34675"
+    },
+    {
+      "id": "insert-octet-b4",
+      "inputHex": "5457b44675"
+    },
+    {
+      "id": "insert-octet-b5",
+      "inputHex": "5457b54675"
+    },
+    {
+      "id": "insert-octet-b6",
+      "inputHex": "5457b64675"
+    },
+    {
+      "id": "insert-octet-b7",
+      "inputHex": "5457b74675"
+    },
+    {
+      "id": "insert-octet-b8",
+      "inputHex": "5457b84675"
+    },
+    {
+      "id": "insert-octet-b9",
+      "inputHex": "5457b94675"
+    },
+    {
+      "id": "insert-octet-ba",
+      "inputHex": "5457ba4675"
+    },
+    {
+      "id": "insert-octet-bb",
+      "inputHex": "5457bb4675"
+    },
+    {
+      "id": "insert-octet-bc",
+      "inputHex": "5457bc4675"
+    },
+    {
+      "id": "insert-octet-bd",
+      "inputHex": "5457bd4675"
+    },
+    {
+      "id": "insert-octet-be",
+      "inputHex": "5457be4675"
+    },
+    {
+      "id": "insert-octet-bf",
+      "inputHex": "5457bf4675"
+    },
+    {
+      "id": "insert-octet-c0",
+      "inputHex": "5457c04675"
+    },
+    {
+      "id": "insert-octet-c1",
+      "inputHex": "5457c14675"
+    },
+    {
+      "id": "insert-octet-c2",
+      "inputHex": "5457c24675"
+    },
+    {
+      "id": "insert-octet-c3",
+      "inputHex": "5457c34675"
+    },
+    {
+      "id": "insert-octet-c4",
+      "inputHex": "5457c44675"
+    },
+    {
+      "id": "insert-octet-c5",
+      "inputHex": "5457c54675"
+    },
+    {
+      "id": "insert-octet-c6",
+      "inputHex": "5457c64675"
+    },
+    {
+      "id": "insert-octet-c7",
+      "inputHex": "5457c74675"
+    },
+    {
+      "id": "insert-octet-c8",
+      "inputHex": "5457c84675"
+    },
+    {
+      "id": "insert-octet-c9",
+      "inputHex": "5457c94675"
+    },
+    {
+      "id": "insert-octet-ca",
+      "inputHex": "5457ca4675"
+    },
+    {
+      "id": "insert-octet-cb",
+      "inputHex": "5457cb4675"
+    },
+    {
+      "id": "insert-octet-cc",
+      "inputHex": "5457cc4675"
+    },
+    {
+      "id": "insert-octet-cd",
+      "inputHex": "5457cd4675"
+    },
+    {
+      "id": "insert-octet-ce",
+      "inputHex": "5457ce4675"
+    },
+    {
+      "id": "insert-octet-cf",
+      "inputHex": "5457cf4675"
+    },
+    {
+      "id": "insert-octet-d0",
+      "inputHex": "5457d04675"
+    },
+    {
+      "id": "insert-octet-d1",
+      "inputHex": "5457d14675"
+    },
+    {
+      "id": "insert-octet-d2",
+      "inputHex": "5457d24675"
+    },
+    {
+      "id": "insert-octet-d3",
+      "inputHex": "5457d34675"
+    },
+    {
+      "id": "insert-octet-d4",
+      "inputHex": "5457d44675"
+    },
+    {
+      "id": "insert-octet-d5",
+      "inputHex": "5457d54675"
+    },
+    {
+      "id": "insert-octet-d6",
+      "inputHex": "5457d64675"
+    },
+    {
+      "id": "insert-octet-d7",
+      "inputHex": "5457d74675"
+    },
+    {
+      "id": "insert-octet-d8",
+      "inputHex": "5457d84675"
+    },
+    {
+      "id": "insert-octet-d9",
+      "inputHex": "5457d94675"
+    },
+    {
+      "id": "insert-octet-da",
+      "inputHex": "5457da4675"
+    },
+    {
+      "id": "insert-octet-db",
+      "inputHex": "5457db4675"
+    },
+    {
+      "id": "insert-octet-dc",
+      "inputHex": "5457dc4675"
+    },
+    {
+      "id": "insert-octet-dd",
+      "inputHex": "5457dd4675"
+    },
+    {
+      "id": "insert-octet-de",
+      "inputHex": "5457de4675"
+    },
+    {
+      "id": "insert-octet-df",
+      "inputHex": "5457df4675"
+    },
+    {
+      "id": "insert-octet-e0",
+      "inputHex": "5457e04675"
+    },
+    {
+      "id": "insert-octet-e1",
+      "inputHex": "5457e14675"
+    },
+    {
+      "id": "insert-octet-e2",
+      "inputHex": "5457e24675"
+    },
+    {
+      "id": "insert-octet-e3",
+      "inputHex": "5457e34675"
+    },
+    {
+      "id": "insert-octet-e4",
+      "inputHex": "5457e44675"
+    },
+    {
+      "id": "insert-octet-e5",
+      "inputHex": "5457e54675"
+    },
+    {
+      "id": "insert-octet-e6",
+      "inputHex": "5457e64675"
+    },
+    {
+      "id": "insert-octet-e7",
+      "inputHex": "5457e74675"
+    },
+    {
+      "id": "insert-octet-e8",
+      "inputHex": "5457e84675"
+    },
+    {
+      "id": "insert-octet-e9",
+      "inputHex": "5457e94675"
+    },
+    {
+      "id": "insert-octet-ea",
+      "inputHex": "5457ea4675"
+    },
+    {
+      "id": "insert-octet-eb",
+      "inputHex": "5457eb4675"
+    },
+    {
+      "id": "insert-octet-ec",
+      "inputHex": "5457ec4675"
+    },
+    {
+      "id": "insert-octet-ed",
+      "inputHex": "5457ed4675"
+    },
+    {
+      "id": "insert-octet-ee",
+      "inputHex": "5457ee4675"
+    },
+    {
+      "id": "insert-octet-ef",
+      "inputHex": "5457ef4675"
+    },
+    {
+      "id": "insert-octet-f0",
+      "inputHex": "5457f04675"
+    },
+    {
+      "id": "insert-octet-f1",
+      "inputHex": "5457f14675"
+    },
+    {
+      "id": "insert-octet-f2",
+      "inputHex": "5457f24675"
+    },
+    {
+      "id": "insert-octet-f3",
+      "inputHex": "5457f34675"
+    },
+    {
+      "id": "insert-octet-f4",
+      "inputHex": "5457f44675"
+    },
+    {
+      "id": "insert-octet-f5",
+      "inputHex": "5457f54675"
+    },
+    {
+      "id": "insert-octet-f6",
+      "inputHex": "5457f64675"
+    },
+    {
+      "id": "insert-octet-f7",
+      "inputHex": "5457f74675"
+    },
+    {
+      "id": "insert-octet-f8",
+      "inputHex": "5457f84675"
+    },
+    {
+      "id": "insert-octet-f9",
+      "inputHex": "5457f94675"
+    },
+    {
+      "id": "insert-octet-fa",
+      "inputHex": "5457fa4675"
+    },
+    {
+      "id": "insert-octet-fb",
+      "inputHex": "5457fb4675"
+    },
+    {
+      "id": "insert-octet-fc",
+      "inputHex": "5457fc4675"
+    },
+    {
+      "id": "insert-octet-fd",
+      "inputHex": "5457fd4675"
+    },
+    {
+      "id": "insert-octet-fe",
+      "inputHex": "5457fe4675"
+    },
+    {
+      "id": "insert-octet-ff",
+      "inputHex": "5457ff4675"
+    }
+  ],
+  "split": [
+    {
+      "id": "manual-split-0",
+      "inputHex": ""
+    },
+    {
+      "id": "manual-split-1",
+      "inputHex": "61"
+    },
+    {
+      "id": "manual-split-2",
+      "inputHex": "0d0a"
+    },
+    {
+      "id": "manual-split-3",
+      "inputHex": "0d0d0a0a"
+    },
+    {
+      "id": "manual-split-4",
+      "inputHex": "610d0a0a620d630a"
+    },
+    {
+      "id": "manual-split-5",
+      "inputHex": "610a0d620d0a63"
+    },
+    {
+      "id": "manual-split-6",
+      "inputHex": "610062ff"
+    },
+    {
+      "id": "manual-split-7",
+      "inputHex": "ff0d00"
+    },
+    {
+      "id": "split-octet-00",
+      "inputHex": "610062"
+    },
+    {
+      "id": "split-octet-01",
+      "inputHex": "610162"
+    },
+    {
+      "id": "split-octet-02",
+      "inputHex": "610262"
+    },
+    {
+      "id": "split-octet-03",
+      "inputHex": "610362"
+    },
+    {
+      "id": "split-octet-04",
+      "inputHex": "610462"
+    },
+    {
+      "id": "split-octet-05",
+      "inputHex": "610562"
+    },
+    {
+      "id": "split-octet-06",
+      "inputHex": "610662"
+    },
+    {
+      "id": "split-octet-07",
+      "inputHex": "610762"
+    },
+    {
+      "id": "split-octet-08",
+      "inputHex": "610862"
+    },
+    {
+      "id": "split-octet-09",
+      "inputHex": "610962"
+    },
+    {
+      "id": "split-octet-0a",
+      "inputHex": "610a62"
+    },
+    {
+      "id": "split-octet-0b",
+      "inputHex": "610b62"
+    },
+    {
+      "id": "split-octet-0c",
+      "inputHex": "610c62"
+    },
+    {
+      "id": "split-octet-0d",
+      "inputHex": "610d62"
+    },
+    {
+      "id": "split-octet-0e",
+      "inputHex": "610e62"
+    },
+    {
+      "id": "split-octet-0f",
+      "inputHex": "610f62"
+    },
+    {
+      "id": "split-octet-10",
+      "inputHex": "611062"
+    },
+    {
+      "id": "split-octet-11",
+      "inputHex": "611162"
+    },
+    {
+      "id": "split-octet-12",
+      "inputHex": "611262"
+    },
+    {
+      "id": "split-octet-13",
+      "inputHex": "611362"
+    },
+    {
+      "id": "split-octet-14",
+      "inputHex": "611462"
+    },
+    {
+      "id": "split-octet-15",
+      "inputHex": "611562"
+    },
+    {
+      "id": "split-octet-16",
+      "inputHex": "611662"
+    },
+    {
+      "id": "split-octet-17",
+      "inputHex": "611762"
+    },
+    {
+      "id": "split-octet-18",
+      "inputHex": "611862"
+    },
+    {
+      "id": "split-octet-19",
+      "inputHex": "611962"
+    },
+    {
+      "id": "split-octet-1a",
+      "inputHex": "611a62"
+    },
+    {
+      "id": "split-octet-1b",
+      "inputHex": "611b62"
+    },
+    {
+      "id": "split-octet-1c",
+      "inputHex": "611c62"
+    },
+    {
+      "id": "split-octet-1d",
+      "inputHex": "611d62"
+    },
+    {
+      "id": "split-octet-1e",
+      "inputHex": "611e62"
+    },
+    {
+      "id": "split-octet-1f",
+      "inputHex": "611f62"
+    },
+    {
+      "id": "split-octet-20",
+      "inputHex": "612062"
+    },
+    {
+      "id": "split-octet-21",
+      "inputHex": "612162"
+    },
+    {
+      "id": "split-octet-22",
+      "inputHex": "612262"
+    },
+    {
+      "id": "split-octet-23",
+      "inputHex": "612362"
+    },
+    {
+      "id": "split-octet-24",
+      "inputHex": "612462"
+    },
+    {
+      "id": "split-octet-25",
+      "inputHex": "612562"
+    },
+    {
+      "id": "split-octet-26",
+      "inputHex": "612662"
+    },
+    {
+      "id": "split-octet-27",
+      "inputHex": "612762"
+    },
+    {
+      "id": "split-octet-28",
+      "inputHex": "612862"
+    },
+    {
+      "id": "split-octet-29",
+      "inputHex": "612962"
+    },
+    {
+      "id": "split-octet-2a",
+      "inputHex": "612a62"
+    },
+    {
+      "id": "split-octet-2b",
+      "inputHex": "612b62"
+    },
+    {
+      "id": "split-octet-2c",
+      "inputHex": "612c62"
+    },
+    {
+      "id": "split-octet-2d",
+      "inputHex": "612d62"
+    },
+    {
+      "id": "split-octet-2e",
+      "inputHex": "612e62"
+    },
+    {
+      "id": "split-octet-2f",
+      "inputHex": "612f62"
+    },
+    {
+      "id": "split-octet-30",
+      "inputHex": "613062"
+    },
+    {
+      "id": "split-octet-31",
+      "inputHex": "613162"
+    },
+    {
+      "id": "split-octet-32",
+      "inputHex": "613262"
+    },
+    {
+      "id": "split-octet-33",
+      "inputHex": "613362"
+    },
+    {
+      "id": "split-octet-34",
+      "inputHex": "613462"
+    },
+    {
+      "id": "split-octet-35",
+      "inputHex": "613562"
+    },
+    {
+      "id": "split-octet-36",
+      "inputHex": "613662"
+    },
+    {
+      "id": "split-octet-37",
+      "inputHex": "613762"
+    },
+    {
+      "id": "split-octet-38",
+      "inputHex": "613862"
+    },
+    {
+      "id": "split-octet-39",
+      "inputHex": "613962"
+    },
+    {
+      "id": "split-octet-3a",
+      "inputHex": "613a62"
+    },
+    {
+      "id": "split-octet-3b",
+      "inputHex": "613b62"
+    },
+    {
+      "id": "split-octet-3c",
+      "inputHex": "613c62"
+    },
+    {
+      "id": "split-octet-3d",
+      "inputHex": "613d62"
+    },
+    {
+      "id": "split-octet-3e",
+      "inputHex": "613e62"
+    },
+    {
+      "id": "split-octet-3f",
+      "inputHex": "613f62"
+    },
+    {
+      "id": "split-octet-40",
+      "inputHex": "614062"
+    },
+    {
+      "id": "split-octet-41",
+      "inputHex": "614162"
+    },
+    {
+      "id": "split-octet-42",
+      "inputHex": "614262"
+    },
+    {
+      "id": "split-octet-43",
+      "inputHex": "614362"
+    },
+    {
+      "id": "split-octet-44",
+      "inputHex": "614462"
+    },
+    {
+      "id": "split-octet-45",
+      "inputHex": "614562"
+    },
+    {
+      "id": "split-octet-46",
+      "inputHex": "614662"
+    },
+    {
+      "id": "split-octet-47",
+      "inputHex": "614762"
+    },
+    {
+      "id": "split-octet-48",
+      "inputHex": "614862"
+    },
+    {
+      "id": "split-octet-49",
+      "inputHex": "614962"
+    },
+    {
+      "id": "split-octet-4a",
+      "inputHex": "614a62"
+    },
+    {
+      "id": "split-octet-4b",
+      "inputHex": "614b62"
+    },
+    {
+      "id": "split-octet-4c",
+      "inputHex": "614c62"
+    },
+    {
+      "id": "split-octet-4d",
+      "inputHex": "614d62"
+    },
+    {
+      "id": "split-octet-4e",
+      "inputHex": "614e62"
+    },
+    {
+      "id": "split-octet-4f",
+      "inputHex": "614f62"
+    },
+    {
+      "id": "split-octet-50",
+      "inputHex": "615062"
+    },
+    {
+      "id": "split-octet-51",
+      "inputHex": "615162"
+    },
+    {
+      "id": "split-octet-52",
+      "inputHex": "615262"
+    },
+    {
+      "id": "split-octet-53",
+      "inputHex": "615362"
+    },
+    {
+      "id": "split-octet-54",
+      "inputHex": "615462"
+    },
+    {
+      "id": "split-octet-55",
+      "inputHex": "615562"
+    },
+    {
+      "id": "split-octet-56",
+      "inputHex": "615662"
+    },
+    {
+      "id": "split-octet-57",
+      "inputHex": "615762"
+    },
+    {
+      "id": "split-octet-58",
+      "inputHex": "615862"
+    },
+    {
+      "id": "split-octet-59",
+      "inputHex": "615962"
+    },
+    {
+      "id": "split-octet-5a",
+      "inputHex": "615a62"
+    },
+    {
+      "id": "split-octet-5b",
+      "inputHex": "615b62"
+    },
+    {
+      "id": "split-octet-5c",
+      "inputHex": "615c62"
+    },
+    {
+      "id": "split-octet-5d",
+      "inputHex": "615d62"
+    },
+    {
+      "id": "split-octet-5e",
+      "inputHex": "615e62"
+    },
+    {
+      "id": "split-octet-5f",
+      "inputHex": "615f62"
+    },
+    {
+      "id": "split-octet-60",
+      "inputHex": "616062"
+    },
+    {
+      "id": "split-octet-61",
+      "inputHex": "616162"
+    },
+    {
+      "id": "split-octet-62",
+      "inputHex": "616262"
+    },
+    {
+      "id": "split-octet-63",
+      "inputHex": "616362"
+    },
+    {
+      "id": "split-octet-64",
+      "inputHex": "616462"
+    },
+    {
+      "id": "split-octet-65",
+      "inputHex": "616562"
+    },
+    {
+      "id": "split-octet-66",
+      "inputHex": "616662"
+    },
+    {
+      "id": "split-octet-67",
+      "inputHex": "616762"
+    },
+    {
+      "id": "split-octet-68",
+      "inputHex": "616862"
+    },
+    {
+      "id": "split-octet-69",
+      "inputHex": "616962"
+    },
+    {
+      "id": "split-octet-6a",
+      "inputHex": "616a62"
+    },
+    {
+      "id": "split-octet-6b",
+      "inputHex": "616b62"
+    },
+    {
+      "id": "split-octet-6c",
+      "inputHex": "616c62"
+    },
+    {
+      "id": "split-octet-6d",
+      "inputHex": "616d62"
+    },
+    {
+      "id": "split-octet-6e",
+      "inputHex": "616e62"
+    },
+    {
+      "id": "split-octet-6f",
+      "inputHex": "616f62"
+    },
+    {
+      "id": "split-octet-70",
+      "inputHex": "617062"
+    },
+    {
+      "id": "split-octet-71",
+      "inputHex": "617162"
+    },
+    {
+      "id": "split-octet-72",
+      "inputHex": "617262"
+    },
+    {
+      "id": "split-octet-73",
+      "inputHex": "617362"
+    },
+    {
+      "id": "split-octet-74",
+      "inputHex": "617462"
+    },
+    {
+      "id": "split-octet-75",
+      "inputHex": "617562"
+    },
+    {
+      "id": "split-octet-76",
+      "inputHex": "617662"
+    },
+    {
+      "id": "split-octet-77",
+      "inputHex": "617762"
+    },
+    {
+      "id": "split-octet-78",
+      "inputHex": "617862"
+    },
+    {
+      "id": "split-octet-79",
+      "inputHex": "617962"
+    },
+    {
+      "id": "split-octet-7a",
+      "inputHex": "617a62"
+    },
+    {
+      "id": "split-octet-7b",
+      "inputHex": "617b62"
+    },
+    {
+      "id": "split-octet-7c",
+      "inputHex": "617c62"
+    },
+    {
+      "id": "split-octet-7d",
+      "inputHex": "617d62"
+    },
+    {
+      "id": "split-octet-7e",
+      "inputHex": "617e62"
+    },
+    {
+      "id": "split-octet-7f",
+      "inputHex": "617f62"
+    },
+    {
+      "id": "split-octet-80",
+      "inputHex": "618062"
+    },
+    {
+      "id": "split-octet-81",
+      "inputHex": "618162"
+    },
+    {
+      "id": "split-octet-82",
+      "inputHex": "618262"
+    },
+    {
+      "id": "split-octet-83",
+      "inputHex": "618362"
+    },
+    {
+      "id": "split-octet-84",
+      "inputHex": "618462"
+    },
+    {
+      "id": "split-octet-85",
+      "inputHex": "618562"
+    },
+    {
+      "id": "split-octet-86",
+      "inputHex": "618662"
+    },
+    {
+      "id": "split-octet-87",
+      "inputHex": "618762"
+    },
+    {
+      "id": "split-octet-88",
+      "inputHex": "618862"
+    },
+    {
+      "id": "split-octet-89",
+      "inputHex": "618962"
+    },
+    {
+      "id": "split-octet-8a",
+      "inputHex": "618a62"
+    },
+    {
+      "id": "split-octet-8b",
+      "inputHex": "618b62"
+    },
+    {
+      "id": "split-octet-8c",
+      "inputHex": "618c62"
+    },
+    {
+      "id": "split-octet-8d",
+      "inputHex": "618d62"
+    },
+    {
+      "id": "split-octet-8e",
+      "inputHex": "618e62"
+    },
+    {
+      "id": "split-octet-8f",
+      "inputHex": "618f62"
+    },
+    {
+      "id": "split-octet-90",
+      "inputHex": "619062"
+    },
+    {
+      "id": "split-octet-91",
+      "inputHex": "619162"
+    },
+    {
+      "id": "split-octet-92",
+      "inputHex": "619262"
+    },
+    {
+      "id": "split-octet-93",
+      "inputHex": "619362"
+    },
+    {
+      "id": "split-octet-94",
+      "inputHex": "619462"
+    },
+    {
+      "id": "split-octet-95",
+      "inputHex": "619562"
+    },
+    {
+      "id": "split-octet-96",
+      "inputHex": "619662"
+    },
+    {
+      "id": "split-octet-97",
+      "inputHex": "619762"
+    },
+    {
+      "id": "split-octet-98",
+      "inputHex": "619862"
+    },
+    {
+      "id": "split-octet-99",
+      "inputHex": "619962"
+    },
+    {
+      "id": "split-octet-9a",
+      "inputHex": "619a62"
+    },
+    {
+      "id": "split-octet-9b",
+      "inputHex": "619b62"
+    },
+    {
+      "id": "split-octet-9c",
+      "inputHex": "619c62"
+    },
+    {
+      "id": "split-octet-9d",
+      "inputHex": "619d62"
+    },
+    {
+      "id": "split-octet-9e",
+      "inputHex": "619e62"
+    },
+    {
+      "id": "split-octet-9f",
+      "inputHex": "619f62"
+    },
+    {
+      "id": "split-octet-a0",
+      "inputHex": "61a062"
+    },
+    {
+      "id": "split-octet-a1",
+      "inputHex": "61a162"
+    },
+    {
+      "id": "split-octet-a2",
+      "inputHex": "61a262"
+    },
+    {
+      "id": "split-octet-a3",
+      "inputHex": "61a362"
+    },
+    {
+      "id": "split-octet-a4",
+      "inputHex": "61a462"
+    },
+    {
+      "id": "split-octet-a5",
+      "inputHex": "61a562"
+    },
+    {
+      "id": "split-octet-a6",
+      "inputHex": "61a662"
+    },
+    {
+      "id": "split-octet-a7",
+      "inputHex": "61a762"
+    },
+    {
+      "id": "split-octet-a8",
+      "inputHex": "61a862"
+    },
+    {
+      "id": "split-octet-a9",
+      "inputHex": "61a962"
+    },
+    {
+      "id": "split-octet-aa",
+      "inputHex": "61aa62"
+    },
+    {
+      "id": "split-octet-ab",
+      "inputHex": "61ab62"
+    },
+    {
+      "id": "split-octet-ac",
+      "inputHex": "61ac62"
+    },
+    {
+      "id": "split-octet-ad",
+      "inputHex": "61ad62"
+    },
+    {
+      "id": "split-octet-ae",
+      "inputHex": "61ae62"
+    },
+    {
+      "id": "split-octet-af",
+      "inputHex": "61af62"
+    },
+    {
+      "id": "split-octet-b0",
+      "inputHex": "61b062"
+    },
+    {
+      "id": "split-octet-b1",
+      "inputHex": "61b162"
+    },
+    {
+      "id": "split-octet-b2",
+      "inputHex": "61b262"
+    },
+    {
+      "id": "split-octet-b3",
+      "inputHex": "61b362"
+    },
+    {
+      "id": "split-octet-b4",
+      "inputHex": "61b462"
+    },
+    {
+      "id": "split-octet-b5",
+      "inputHex": "61b562"
+    },
+    {
+      "id": "split-octet-b6",
+      "inputHex": "61b662"
+    },
+    {
+      "id": "split-octet-b7",
+      "inputHex": "61b762"
+    },
+    {
+      "id": "split-octet-b8",
+      "inputHex": "61b862"
+    },
+    {
+      "id": "split-octet-b9",
+      "inputHex": "61b962"
+    },
+    {
+      "id": "split-octet-ba",
+      "inputHex": "61ba62"
+    },
+    {
+      "id": "split-octet-bb",
+      "inputHex": "61bb62"
+    },
+    {
+      "id": "split-octet-bc",
+      "inputHex": "61bc62"
+    },
+    {
+      "id": "split-octet-bd",
+      "inputHex": "61bd62"
+    },
+    {
+      "id": "split-octet-be",
+      "inputHex": "61be62"
+    },
+    {
+      "id": "split-octet-bf",
+      "inputHex": "61bf62"
+    },
+    {
+      "id": "split-octet-c0",
+      "inputHex": "61c062"
+    },
+    {
+      "id": "split-octet-c1",
+      "inputHex": "61c162"
+    },
+    {
+      "id": "split-octet-c2",
+      "inputHex": "61c262"
+    },
+    {
+      "id": "split-octet-c3",
+      "inputHex": "61c362"
+    },
+    {
+      "id": "split-octet-c4",
+      "inputHex": "61c462"
+    },
+    {
+      "id": "split-octet-c5",
+      "inputHex": "61c562"
+    },
+    {
+      "id": "split-octet-c6",
+      "inputHex": "61c662"
+    },
+    {
+      "id": "split-octet-c7",
+      "inputHex": "61c762"
+    },
+    {
+      "id": "split-octet-c8",
+      "inputHex": "61c862"
+    },
+    {
+      "id": "split-octet-c9",
+      "inputHex": "61c962"
+    },
+    {
+      "id": "split-octet-ca",
+      "inputHex": "61ca62"
+    },
+    {
+      "id": "split-octet-cb",
+      "inputHex": "61cb62"
+    },
+    {
+      "id": "split-octet-cc",
+      "inputHex": "61cc62"
+    },
+    {
+      "id": "split-octet-cd",
+      "inputHex": "61cd62"
+    },
+    {
+      "id": "split-octet-ce",
+      "inputHex": "61ce62"
+    },
+    {
+      "id": "split-octet-cf",
+      "inputHex": "61cf62"
+    },
+    {
+      "id": "split-octet-d0",
+      "inputHex": "61d062"
+    },
+    {
+      "id": "split-octet-d1",
+      "inputHex": "61d162"
+    },
+    {
+      "id": "split-octet-d2",
+      "inputHex": "61d262"
+    },
+    {
+      "id": "split-octet-d3",
+      "inputHex": "61d362"
+    },
+    {
+      "id": "split-octet-d4",
+      "inputHex": "61d462"
+    },
+    {
+      "id": "split-octet-d5",
+      "inputHex": "61d562"
+    },
+    {
+      "id": "split-octet-d6",
+      "inputHex": "61d662"
+    },
+    {
+      "id": "split-octet-d7",
+      "inputHex": "61d762"
+    },
+    {
+      "id": "split-octet-d8",
+      "inputHex": "61d862"
+    },
+    {
+      "id": "split-octet-d9",
+      "inputHex": "61d962"
+    },
+    {
+      "id": "split-octet-da",
+      "inputHex": "61da62"
+    },
+    {
+      "id": "split-octet-db",
+      "inputHex": "61db62"
+    },
+    {
+      "id": "split-octet-dc",
+      "inputHex": "61dc62"
+    },
+    {
+      "id": "split-octet-dd",
+      "inputHex": "61dd62"
+    },
+    {
+      "id": "split-octet-de",
+      "inputHex": "61de62"
+    },
+    {
+      "id": "split-octet-df",
+      "inputHex": "61df62"
+    },
+    {
+      "id": "split-octet-e0",
+      "inputHex": "61e062"
+    },
+    {
+      "id": "split-octet-e1",
+      "inputHex": "61e162"
+    },
+    {
+      "id": "split-octet-e2",
+      "inputHex": "61e262"
+    },
+    {
+      "id": "split-octet-e3",
+      "inputHex": "61e362"
+    },
+    {
+      "id": "split-octet-e4",
+      "inputHex": "61e462"
+    },
+    {
+      "id": "split-octet-e5",
+      "inputHex": "61e562"
+    },
+    {
+      "id": "split-octet-e6",
+      "inputHex": "61e662"
+    },
+    {
+      "id": "split-octet-e7",
+      "inputHex": "61e762"
+    },
+    {
+      "id": "split-octet-e8",
+      "inputHex": "61e862"
+    },
+    {
+      "id": "split-octet-e9",
+      "inputHex": "61e962"
+    },
+    {
+      "id": "split-octet-ea",
+      "inputHex": "61ea62"
+    },
+    {
+      "id": "split-octet-eb",
+      "inputHex": "61eb62"
+    },
+    {
+      "id": "split-octet-ec",
+      "inputHex": "61ec62"
+    },
+    {
+      "id": "split-octet-ed",
+      "inputHex": "61ed62"
+    },
+    {
+      "id": "split-octet-ee",
+      "inputHex": "61ee62"
+    },
+    {
+      "id": "split-octet-ef",
+      "inputHex": "61ef62"
+    },
+    {
+      "id": "split-octet-f0",
+      "inputHex": "61f062"
+    },
+    {
+      "id": "split-octet-f1",
+      "inputHex": "61f162"
+    },
+    {
+      "id": "split-octet-f2",
+      "inputHex": "61f262"
+    },
+    {
+      "id": "split-octet-f3",
+      "inputHex": "61f362"
+    },
+    {
+      "id": "split-octet-f4",
+      "inputHex": "61f462"
+    },
+    {
+      "id": "split-octet-f5",
+      "inputHex": "61f562"
+    },
+    {
+      "id": "split-octet-f6",
+      "inputHex": "61f662"
+    },
+    {
+      "id": "split-octet-f7",
+      "inputHex": "61f762"
+    },
+    {
+      "id": "split-octet-f8",
+      "inputHex": "61f862"
+    },
+    {
+      "id": "split-octet-f9",
+      "inputHex": "61f962"
+    },
+    {
+      "id": "split-octet-fa",
+      "inputHex": "61fa62"
+    },
+    {
+      "id": "split-octet-fb",
+      "inputHex": "61fb62"
+    },
+    {
+      "id": "split-octet-fc",
+      "inputHex": "61fc62"
+    },
+    {
+      "id": "split-octet-fd",
+      "inputHex": "61fd62"
+    },
+    {
+      "id": "split-octet-fe",
+      "inputHex": "61fe62"
+    },
+    {
+      "id": "split-octet-ff",
+      "inputHex": "61ff62"
+    }
+  ]
+}

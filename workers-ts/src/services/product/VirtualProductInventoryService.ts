@@ -44,6 +44,22 @@ export const VIRTUAL_INVENTORY_EXPORT_CONFIRM = "EXPORT_AVAILABLE_VIRTUAL_CARDS"
 
 export type VirtualInventoryRiskLevel = "shortage" | "low_buffer" | "healthy";
 
+export interface VirtualInventoryAlertRow {
+  sku_id: number;
+  product_id: number;
+  store_name: string;
+  owner_type: number;
+  owner_id: number;
+  attr_unique: string;
+  suk: string;
+  sellable_stock: number;
+  total_cards: number;
+  available_cards: number;
+  assigned_cards: number;
+  buffer: number;
+  risk_level: VirtualInventoryRiskLevel;
+}
+
 export type VirtualInventoryOwner =
   | { kind: "admin" }
   | { kind: "supplier"; supplierId: number };
@@ -319,21 +335,6 @@ export class VirtualProductInventoryService {
       ? sql`risk_level <> 'healthy'`
       : sql`risk_level = ${level}`;
 
-    interface AlertRow {
-      sku_id: number;
-      product_id: number;
-      store_name: string;
-      owner_type: number;
-      owner_id: number;
-      attr_unique: string;
-      suk: string;
-      sellable_stock: number;
-      total_cards: number;
-      available_cards: number;
-      assigned_cards: number;
-      buffer: number;
-      risk_level: VirtualInventoryRiskLevel;
-    }
     interface AlertQueryResult {
       products_scanned: number;
       skus_scanned: number;
@@ -341,7 +342,7 @@ export class VirtualProductInventoryService {
       alert_skus: number;
       shortage_skus: number;
       low_buffer_skus: number;
-      page_rows: AlertRow[];
+      page_rows: VirtualInventoryAlertRow[];
     }
 
     return withTx(this.container, async (tx) => {

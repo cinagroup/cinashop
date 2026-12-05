@@ -1,0 +1,298 @@
+{
+  "schema": "work-group-template-filter-admin-audit/v1",
+  "predecessorCommit": "d92b307ae648de7869777d991c2cb969807ef196",
+  "sources": [
+    {
+      "file": "view/admin-ts/src/api/enterpriseWechat.ts",
+      "current": {
+        "bytes": 9499,
+        "sha256": "6ddb3da62b48f401fb3989c7df670f6960ca566dcf982756a8196815281845e2",
+        "gitBlobSha1": "e3b755015aca260f915ee676af2075c144ccff5e"
+      },
+      "predecessor": {
+        "bytes": 9176,
+        "sha256": "c5a966f869861d6448d2fa0cc7d8fff15d8cec42978b17026d1198cb93533f1d",
+        "gitBlobSha1": "b2169beaaf51ba1faad771adebe090086742b21c"
+      },
+      "inverseEdits": [
+        {
+          "start": 129,
+          "after": [
+            "    const matchesTemplateFilters = section !== \"template\"\n",
+            "      || ((params.type === undefined || params.type === \"\" || Number(row.type) === Number(params.type))\n",
+            "        && (params.client_type === undefined || params.client_type === \"\" || Number(row.client_type) === Number(params.client_type)));\n",
+            "    return (!search || searchable.includes(search)) && matchesStatus && matchesCategory && matchesTemplateFilters;\n"
+          ],
+          "before": [
+            "    return (!search || searchable.includes(search)) && matchesStatus && matchesCategory;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/EnterpriseWechat.vue",
+      "current": {
+        "bytes": 42446,
+        "sha256": "ef0f076f10694f60cfa539476012bdcd2e93784cf98cde6f9be6af4af93f8419",
+        "gitBlobSha1": "d4a77ef6f4911594437b7791da9271a689850b42"
+      },
+      "predecessor": {
+        "bytes": 40315,
+        "sha256": "da623016aa56b7b58786159b19c998d456204dc92ad8f37ed67996b5c58dc425",
+        "gitBlobSha1": "c0b6e3231bc635d3ef84c0c8c9779da7766c07f2"
+      },
+      "inverseEdits": [
+        {
+          "start": 38,
+          "after": [
+            "      <div v-if=\"activeSection !== 'welcome'\" class=\"toolbar\" :class=\"{ 'template-toolbar': activeSection === 'template' }\">\n"
+          ],
+          "before": [
+            "      <div v-if=\"activeSection !== 'welcome'\" class=\"toolbar\">\n"
+          ]
+        },
+        {
+          "start": 50,
+          "after": [
+            "        <template v-if=\"activeSection === 'template'\">\n",
+            "          <el-select v-model=\"filters.templateType\" clearable placeholder=\"全部群发对象\" @change=\"loadRows(1)\">\n",
+            "            <el-option label=\"客户群发\" :value=\"0\" />\n",
+            "            <el-option label=\"客户群群发\" :value=\"1\" />\n",
+            "          </el-select>\n",
+            "          <el-select v-model=\"filters.clientType\" clearable placeholder=\"全部客户范围\" @change=\"loadRows(1)\">\n",
+            "            <el-option label=\"全部客户\" :value=\"0\" />\n",
+            "            <el-option label=\"指定客户\" :value=\"1\" />\n",
+            "          </el-select>\n",
+            "        </template>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 93,
+          "after": [
+            "              <span v-else-if=\"activeSection === 'template' && column.key === 'type'\">{{ templateTargetText(row[column.key]) }}</span>\n",
+            "              <span v-else-if=\"activeSection === 'template' && column.key === 'client_type'\">{{ templateClientText(row[column.key]) }}</span>\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 111,
+          "after": [
+            "              <dd>{{ column.kind === \"time\" ? formatTime(row[column.key]) : activeSection === \"channel\" && column.key === \"skip_verify\" ? channelVerificationText(row[column.key]) : column.kind === \"bool\" ? (row[column.key] ? \"是\" : \"否\") : activeSection === \"channel\" && column.key === \"type\" ? channelTypeText(row[column.key]) : activeSection === \"template\" && column.key === \"type\" ? templateTargetText(row[column.key]) : activeSection === \"template\" && column.key === \"client_type\" ? templateClientText(row[column.key]) : displayValue(row[column.key]) }}</dd>\n"
+          ],
+          "before": [
+            "              <dd>{{ column.kind === \"time\" ? formatTime(row[column.key]) : activeSection === \"channel\" && column.key === \"skip_verify\" ? channelVerificationText(row[column.key]) : column.kind === \"bool\" ? (row[column.key] ? \"是\" : \"否\") : activeSection === \"channel\" && column.key === \"type\" ? channelTypeText(row[column.key]) : displayValue(row[column.key]) }}</dd>\n"
+          ]
+        },
+        {
+          "start": 310,
+          "after": [
+            "    { key: \"client_type\", label: \"客户范围\", width: 100 }, { key: \"assigned_member_count\", label: \"成员数\", width: 85 },\n",
+            "    { key: \"template_type\", label: \"发送方式\", width: 90 },\n"
+          ],
+          "before": [
+            "    { key: \"assigned_member_count\", label: \"成员数\", width: 85 }, { key: \"template_type\", label: \"发送方式\", width: 90 },\n"
+          ]
+        },
+        {
+          "start": 344,
+          "after": [
+            "const filters = reactive<{\n",
+            "  keyword: string; status: number | \"\"; category: number | \"\"; templateType: number | \"\"; clientType: number | \"\";\n",
+            "}>({ keyword: \"\", status: \"\", category: \"\", templateType: \"\", clientType: \"\" });\n"
+          ],
+          "before": [
+            "const filters = reactive<{ keyword: string; status: number | \"\"; category: number | \"\" }>({ keyword: \"\", status: \"\", category: \"\" });\n"
+          ]
+        },
+        {
+          "start": 369,
+          "after": [
+            "function templateTargetText(value: unknown): string { return value === 0 ? \"客户群发\" : value === 1 ? \"客户群群发\" : displayValue(value); }\n",
+            "function templateClientText(value: unknown): string { return value === 0 ? \"全部客户\" : value === 1 ? \"指定客户\" : displayValue(value); }\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 409,
+          "after": [
+            "  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType]);\n"
+          ],
+          "before": [
+            "  return context === null ? null : JSON.stringify([context, activeSection.value, page.value, filters.keyword, filters.status, filters.category]);\n"
+          ]
+        },
+        {
+          "start": 469,
+          "after": [
+            "watch(() => [activeSection.value, filters.keyword, filters.status, filters.category, filters.templateType, filters.clientType], () => {\n"
+          ],
+          "before": [
+            "watch(() => [activeSection.value, filters.keyword, filters.status, filters.category], () => {\n"
+          ]
+        },
+        {
+          "start": 477,
+          "after": [
+            "  filters.templateType = \"\"; filters.clientType = \"\"; clearChannelCategories(); clearWelcome(); welcomeUserids.value = \"\"; welcomeTransport.invalidateSession();\n"
+          ],
+          "before": [
+            "  clearChannelCategories(); clearWelcome(); welcomeUserids.value = \"\"; welcomeTransport.invalidateSession();\n"
+          ]
+        },
+        {
+          "start": 502,
+          "after": [
+            "    cate_id: section === \"channel\" && !filters.keyword.trim() ? filters.category : undefined,\n",
+            "    type: section === \"template\" ? filters.templateType : undefined,\n",
+            "    client_type: section === \"template\" ? filters.clientType : undefined };\n"
+          ],
+          "before": [
+            "    cate_id: section === \"channel\" && !filters.keyword.trim() ? filters.category : undefined };\n"
+          ]
+        },
+        {
+          "start": 516,
+          "after": [
+            "  filters.keyword = \"\"; filters.status = \"\"; filters.category = \"\"; filters.templateType = \"\"; filters.clientType = \"\"; void loadRows(1);\n"
+          ],
+          "before": [
+            "  filters.keyword = \"\"; filters.status = \"\"; filters.category = \"\"; void loadRows(1);\n"
+          ]
+        },
+        {
+          "start": 580,
+          "after": [
+            ".toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 160px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 16px; }.toolbar.template-toolbar { grid-template-columns: minmax(160px, 1fr) minmax(120px, 160px) minmax(120px, 160px) auto 1fr; }.result-count { justify-self: end; color: #7b8883; font-size: 13px; }.mobile-list { display: none; }.pager { justify-content: flex-end; margin-top: 16px; }\n"
+          ],
+          "before": [
+            ".toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 160px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 16px; }.result-count { justify-self: end; color: #7b8883; font-size: 13px; }.mobile-list { display: none; }.pager { justify-content: flex-end; margin-top: 16px; }\n"
+          ]
+        },
+        {
+          "start": 583,
+          "after": [
+            "@media (max-width: 1050px) { .toolbar.template-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.catalog-head,.action-head { align-items: flex-start; flex-direction: column; gap: 8px; }.catalog-tabs { width: 100%; } }\n"
+          ],
+          "before": [
+            "@media (max-width: 1050px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.catalog-head,.action-head { align-items: flex-start; flex-direction: column; gap: 8px; }.catalog-tabs { width: 100%; } }\n"
+          ]
+        },
+        {
+          "start": 586,
+          "after": [
+            "  .toolbar,.toolbar.template-toolbar,.action-toolbar { grid-template-columns: 1fr; }.result-count { justify-self: start; }.desktop-table { display: none; }.mobile-list { display: grid; gap: 10px; }.mobile-card { padding: 14px; border: 1px solid #e4ebe8; border-radius: 10px; background: #fff; }.mobile-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }.mobile-card dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 10px; margin: 14px 0 0; font-size: 12px; }.mobile-card dt { color: #87938f; }.mobile-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #354740; }.boundary-note { flex-direction: column; gap: 5px; }\n"
+          ],
+          "before": [
+            "  .toolbar,.action-toolbar { grid-template-columns: 1fr; }.result-count { justify-self: start; }.desktop-table { display: none; }.mobile-list { display: grid; gap: 10px; }.mobile-card { padding: 14px; border: 1px solid #e4ebe8; border-radius: 10px; background: #fff; }.mobile-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }.mobile-card dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 10px; margin: 14px 0 0; font-size: 12px; }.mobile-card dt { color: #87938f; }.mobile-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #354740; }.boundary-note { flex-direction: column; gap: 5px; }\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "report": {
+    "file": "Admin frontend API AST report",
+    "current": {
+      "bytes": 775812,
+      "sha256": "28bef91497f0e4b3fc9905c7056563d683eb35fc21299f233a1e1f1f8d69192e",
+      "gitBlobSha1": "13762a63275a9dc5c21ec47fff63727daa99a27c"
+    },
+    "predecessor": {
+      "bytes": 775812,
+      "sha256": "240435f573eb49ef3e49daa7068d428a5cd84a54e065e840922b9adc5a88cef6",
+      "gitBlobSha1": "11b9b5aed1a1a71708a08f0875309f9e37f5a203"
+    },
+    "inverseEdits": [
+      {
+        "start": 15466,
+        "after": [
+          "      \"sha256\": \"6ddb3da62b48f401fb3989c7df670f6960ca566dcf982756a8196815281845e2\"\n"
+        ],
+        "before": [
+          "      \"sha256\": \"c5a966f869861d6448d2fa0cc7d8fff15d8cec42978b17026d1198cb93533f1d\"\n"
+        ]
+      },
+      {
+        "start": 18052,
+        "after": [
+          "      \"line\": 145,\n"
+        ],
+        "before": [
+          "      \"line\": 142,\n"
+        ]
+      },
+      {
+        "start": 18062,
+        "after": [
+          "      \"line\": 152,\n"
+        ],
+        "before": [
+          "      \"line\": 149,\n"
+        ]
+      },
+      {
+        "start": 18072,
+        "after": [
+          "      \"line\": 172,\n"
+        ],
+        "before": [
+          "      \"line\": 169,\n"
+        ]
+      },
+      {
+        "start": 18082,
+        "after": [
+          "      \"line\": 172,\n"
+        ],
+        "before": [
+          "      \"line\": 169,\n"
+        ]
+      },
+      {
+        "start": 18092,
+        "after": [
+          "      \"line\": 172,\n"
+        ],
+        "before": [
+          "      \"line\": 169,\n"
+        ]
+      },
+      {
+        "start": 18102,
+        "after": [
+          "      \"line\": 172,\n"
+        ],
+        "before": [
+          "      \"line\": 169,\n"
+        ]
+      },
+      {
+        "start": 18112,
+        "after": [
+          "      \"line\": 172,\n"
+        ],
+        "before": [
+          "      \"line\": 169,\n"
+        ]
+      },
+      {
+        "start": 18122,
+        "after": [
+          "      \"line\": 172,\n"
+        ],
+        "before": [
+          "      \"line\": 169,\n"
+        ]
+      },
+      {
+        "start": 18132,
+        "after": [
+          "      \"line\": 172,\n"
+        ],
+        "before": [
+          "      \"line\": 169,\n"
+        ]
+      }
+    ]
+  }
+}

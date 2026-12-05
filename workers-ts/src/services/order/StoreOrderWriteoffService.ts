@@ -118,7 +118,7 @@ export async function generatePickupVerifyCode(
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const candidate = randomVerifyCode();
     const matches = await tx
-      .select({ id: storeOrder.id })
+      .select<Pick<typeof storeOrder, 'id'>>({ id: storeOrder.id })
       .from(storeOrder)
       .where(and(
         eq(storeOrder.verifyCode, candidate),
@@ -341,7 +341,7 @@ export class StoreOrderWriteoffService {
     if (/^\d{12}$/.test(lookup)) return [await this.info(actor, lookup)];
     return withTx(this.container, async (tx) => {
       const users = await tx
-        .select({ uid: user.uid })
+        .select<Pick<typeof user, 'uid'>>({ uid: user.uid })
         .from(user)
         .where(and(
           eq(user.barCode, lookup),
@@ -352,7 +352,7 @@ export class StoreOrderWriteoffService {
         .limit(2);
       if (users.length !== 1) throw new NotFoundException("用户不存在或用户码不唯一");
       const orders = await tx
-        .select({ id: storeOrder.id })
+        .select<Pick<typeof storeOrder, 'id'>>({ id: storeOrder.id })
         .from(storeOrder)
         .where(and(
           eq(storeOrder.uid, users[0].uid),
@@ -385,7 +385,7 @@ export class StoreOrderWriteoffService {
       let orderIds: number[];
       let directOrder = false;
       const users = await tx
-        .select({ uid: user.uid })
+        .select<Pick<typeof user, 'uid'>>({ uid: user.uid })
         .from(user)
         .where(and(
           eq(user.barCode, lookup),
@@ -397,7 +397,7 @@ export class StoreOrderWriteoffService {
       if (users.length > 1) throw new NotFoundException("用户码对应多个有效用户");
       if (users.length === 1) {
         const rows = await tx
-          .select({ id: storeOrder.id })
+          .select<Pick<typeof storeOrder, 'id'>>({ id: storeOrder.id })
           .from(storeOrder)
           .where(and(
             eq(storeOrder.uid, users[0].uid),
@@ -416,7 +416,7 @@ export class StoreOrderWriteoffService {
         orderIds = rows.map((row) => row.id);
       } else if (/^\d{12}$/.test(lookup)) {
         const rows = await tx
-          .select({ id: storeOrder.id })
+          .select<Pick<typeof storeOrder, 'id'>>({ id: storeOrder.id })
           .from(storeOrder)
           .where(and(
             eq(storeOrder.verifyCode, lookup),
@@ -464,7 +464,7 @@ export class StoreOrderWriteoffService {
           throw error;
         }
       }
-      const orders = await tx.select({ id: storeOrder.id }).from(storeOrder).where(and(
+      const orders = await tx.select<Pick<typeof storeOrder, 'id'>>({ id: storeOrder.id }).from(storeOrder).where(and(
         eq(storeOrder.uid, memberUid), this.actorLookupCondition(actor),
         this.memberActorDirectoryCondition(actor), this.memberOrderEligibilityCondition(tx, actor),
         eq(storeOrder.paid, 1), inArray(storeOrder.refundStatus, [0, 3]),
@@ -848,7 +848,7 @@ export class StoreOrderWriteoffService {
       .where(and(
         eq(storeOrder.id, orderId),
         memberUid === undefined ? undefined : eq(storeOrder.uid, memberUid),
-        memberCode === undefined ? undefined : exists(tx.select({ uid: user.uid }).from(user).where(and(
+        memberCode === undefined ? undefined : exists(tx.select<Pick<typeof user, 'uid'>>({ uid: user.uid }).from(user).where(and(
           eq(user.uid, storeOrder.uid), eq(user.barCode, memberCode), eq(user.status, 1),
           eq(user.isDel, 0), isNull(user.deleteTime),
         ))),
@@ -938,7 +938,7 @@ export class StoreOrderWriteoffService {
     const pickup = and(
       eq(storeOrder.shippingType, 2), gt(storeOrder.storeId, 0),
       inArray(storeOrder.status, [0, 5]),
-      exists(tx.select({ id: systemStore.id }).from(systemStore)
+      exists(tx.select<Pick<typeof systemStore, 'id'>>({ id: systemStore.id }).from(systemStore)
         .where(eq(systemStore.id, storeOrder.storeId))),
     );
     const delivery = and(
@@ -946,7 +946,7 @@ export class StoreOrderWriteoffService {
       gt(storeOrder.deliveryUid, 0), inArray(storeOrder.status, [1, 5]),
     );
     const mode = actor.kind === "staff" ? pickup : actor.kind === "delivery" ? delivery : or(pickup, delivery);
-    const openRefund = exists(tx.select({ id: storeOrderRefund.id }).from(storeOrderRefund).where(and(
+    const openRefund = exists(tx.select<Pick<typeof storeOrderRefund, 'id'>>({ id: storeOrderRefund.id }).from(storeOrderRefund).where(and(
       eq(storeOrderRefund.storeOrderId, storeOrder.id),
       inArray(storeOrderRefund.refundType, OPEN_REFUND_TYPES),
       eq(storeOrderRefund.isCancel, 0), eq(storeOrderRefund.isDel, 0),
@@ -998,14 +998,14 @@ export class StoreOrderWriteoffService {
     }
     if (mode === "pickup" && !(actor?.kind === 'customer' && order.storeId === 0)) {
       const stores = await tx
-        .select({ id: systemStore.id })
+        .select<Pick<typeof systemStore, 'id'>>({ id: systemStore.id })
         .from(systemStore)
         .where(eq(systemStore.id, order.storeId))
         .limit(1);
       if (!stores[0]) throw new ValidateException("订单关联门店不存在");
     }
     const openRefunds = await tx
-      .select({ id: storeOrderRefund.id })
+      .select<Pick<typeof storeOrderRefund, 'id'>>({ id: storeOrderRefund.id })
       .from(storeOrderRefund)
       .where(and(
         eq(storeOrderRefund.storeOrderId, order.id),

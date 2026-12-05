@@ -1,0 +1,757 @@
+{
+  "schema": "admin-store-local-frozen-evidence/v1",
+  "canonicalRoot": "/home/cina/cinagroup/cinashop",
+  "boundary": "local-only exact SHA metadata; original log content is not tracked or transferred",
+  "members": [
+    {
+      "file": "workers-ts/audit/catalog-20261014/admin-build.log",
+      "bytes": 23530,
+      "sha256": "f67f42ae10c873a372df00e7597620ab93fb44d45932f72dbdce1f2a3215add0"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/admin-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/batch-context-ordinary.log",
+      "bytes": 3690,
+      "sha256": "9b9bceaaf4c985e2267df67f75e84c89d76577a0ce5a466e4ef7f3518ed6d705"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/catalog-native.log",
+      "bytes": 13388,
+      "sha256": "fce31322b8ea97b964425b6250c006f928bac0d71135fc7ef529b56001b040d8"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/corrected-ordinary.log",
+      "bytes": 41449,
+      "sha256": "01a2cadf0145973315495a66eb0d6f2b7b4c80e854092b7682641a1ca17969d3"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/final-native.log",
+      "bytes": 135099,
+      "sha256": "e206e0d0328d254c80b3907efbb67aff99a1fca9f34a8752102bcfa5c7435a64"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/final-ordinary.log",
+      "bytes": 79851,
+      "sha256": "16d34529ba9784da3c578d1732c6b4f9a0bdba9c276dd7c02c48b4c70e9e61a6"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/initial-ordinary.log",
+      "bytes": 46417,
+      "sha256": "2c7333bc6de33af6611a9dc01e623049abd656c31436504ab9ab79d2ffa4a9f2"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/pre-type-repair-worker-unit-types.log",
+      "bytes": 1276,
+      "sha256": "0f3f9ae224c67086961dfbf58ff51b7f352aa47ba7048b944a0e5c5d0a001999"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/supplier-build.log",
+      "bytes": 4237,
+      "sha256": "b39edeaddb17d1427255c5e93fc4588b7bf6731011d67f8310f684536317fd9f"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/supplier-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/catalog-20261014/worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/admin-build.log",
+      "bytes": 23360,
+      "sha256": "7cc43c4d081fd011b7aea22988c38c5781e8ddfb110c5a88755f0333ca304498"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/admin-vue-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/final-native.log",
+      "bytes": 28878,
+      "sha256": "bb275a62b7988dc33e0d228850874ffcb71ef2cd72f113cb60c564826ce28284"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/final-ordinary.log",
+      "bytes": 38941,
+      "sha256": "3838154cacca5e62650652b24654b46c17a78d9b6afef539ed2530a56472af59"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/http-repair.log",
+      "bytes": 4675,
+      "sha256": "701e756e7ce86fd71fb947c9824f15d62bb9d1c88eeaa1278159a447d51d7a81"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/initial-http.log",
+      "bytes": 12600,
+      "sha256": "8bcb100a158a0c936a934e76a357f394a89f2f3ee419eaa73313e98ccffe36ec"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/initial-native.log",
+      "bytes": 4570,
+      "sha256": "252b8aab96e171d3e3f2564b44cfe09aea38d9f2511b7abca0678d7815ef049c"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/initial-ordinary.log",
+      "bytes": 15376,
+      "sha256": "1358379e7004f40306897129874f77209e7e311672c79289ba4e5c0ced34e824"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/pre-freeze-ordinary.log",
+      "bytes": 38941,
+      "sha256": "6429943b49cba1b3ac275fa2809e840e7a24912e2d01b4f0aa8261581e649cb8"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/route-audit.log",
+      "bytes": 854,
+      "sha256": "27a08b848f943b720336447200ea4cd45852b1dc191cb03a9bf16eeaa1dd6ad7"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/ensure-20261014/worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/admin-build.log",
+      "bytes": 23530,
+      "sha256": "3514a2356e5c9cc38af013d2e8d1d573eb19532fef5187f79984b9abbc9eb5cb"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/admin-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/corrected-native.log",
+      "bytes": 48728,
+      "sha256": "4ccc6bdc228c95f78644b0d455603abeaf08637430ec266afc807a9207340e0e"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/corrected-ordinary.log",
+      "bytes": 45066,
+      "sha256": "99b7a9e75b458ce8d6b66730a3c4a465c6b2507e6ad5139717d0606cce9baec5"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/failed-native-offline-catalog-probe.log",
+      "bytes": 874,
+      "sha256": "52551d27c358c3795647355c7c06d27c1e7f6786e2fe9b8745b8b35f985845e4"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/failed-native-offline-cleanup.log",
+      "bytes": 1386,
+      "sha256": "de3719c2d5426ce5361909011ffcf3f4d9beb450e9d1e48d3be3b2d39dd0385b"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/final-native.log",
+      "bytes": 235815,
+      "sha256": "fd0259eb95ae55168b5a80634fb10e7d76d9eb42640ccdcca2f5a96d8fe8dd2e"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/final-ordinary.log",
+      "bytes": 192143,
+      "sha256": "5ea0e7cfe1624589d50ba6e80ae35ac137cfc5d0bbd447c8bfa04dead5ef905b"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/initial-native.log",
+      "bytes": 52224,
+      "sha256": "3672e55955888f31f51ad3845a3ad6fa323b6d3bb17296e052f6b30b0e74630a"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/initial-ordinary.log",
+      "bytes": 42047,
+      "sha256": "83ff4c2eaf777c6a2bd8c2dccf641c3038da07780cc307662478f59e5c75e93f"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/post-unit-lock-bound-native.log",
+      "bytes": 6550,
+      "sha256": "1c96580a036c8ad7712ad9ad57e74a1b267ca918b1991d760c39f96e176ed5ab"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/pre-coverage-acl-ui-repair-final-ordinary.log",
+      "bytes": 211438,
+      "sha256": "1a7c52647292e3a0db38d3a695fa01bfc81d574e6f6bae1958e40f7a36e86704"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/pre-type-repair-worker-unit-types.log",
+      "bytes": 3109,
+      "sha256": "0ea2b44a2ccc8dd06819da11ed42270d5135fba1a3a2a6295c2eedcb78b7ed12"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/pre-unit-lock-bound-repair-admin-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/pre-unit-lock-bound-repair-final-native.log",
+      "bytes": 237953,
+      "sha256": "ec55d6465c1055b11c2609b1d0e1aa9e1a7ce7d9df2903ec5bbc06cb364958cb"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/pre-unit-lock-bound-repair-final-ordinary.log",
+      "bytes": 191910,
+      "sha256": "39ce7aa3e1f3215b361ef4afdae1c7de690fae1edb5e1cb5a69b454244230886"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/pre-unit-lock-bound-repair-supplier-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/pre-unit-lock-bound-repair-worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/pre-unit-lock-bound-repair-worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/supplier-build.log",
+      "bytes": 4237,
+      "sha256": "a4282c978abd584f4211c78bc7ebcf2fc1f8326efc3f1c16ef4aaddf9f4bfc3e"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/supplier-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/fictitious-20261014/worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/admin-build.log",
+      "bytes": 23360,
+      "sha256": "0e717af48a275c0f820009c410feaff4d3ac416a73994fb4bb1f659101d76133"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/admin-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/corrected-ordinary-http-frontend.log",
+      "bytes": 9904,
+      "sha256": "37eeffcaad34eeea6405cce4da1d056b1a5b56826a0b96698ccdb2a2c3801efe"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/initial-ordinary.log",
+      "bytes": 9581,
+      "sha256": "b6cb647c7ea2b3a4bb8f73dcaa24efeb4751cb53031f22582d601155034bcb9f"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/post-json-native.log",
+      "bytes": 76774,
+      "sha256": "ef6fc7d6704c6a4c91d114002ae3028630aa6e19454a6e329c1daf882c171d64"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/post-json-ordinary.log",
+      "bytes": 15490,
+      "sha256": "4d51fd7330e120fda9091710e8036fb6a5feb3eae6a5c88239d230c80fe22186"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/pre-contract-review-worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/pre-json-wire-repair-final-native.log",
+      "bytes": 173693,
+      "sha256": "3484705c40a3ee30f86e164444b7968ac1faf0d42ba5c531a9b57b8996e88b8b"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/pre-json-wire-repair-final-ordinary.log",
+      "bytes": 93800,
+      "sha256": "803ac8a65f688356553db9ded41c70ae637fe9afa15b42841aa542f5467b68d6"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/pre-json-wire-repair-worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/pre-json-wire-repair-worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/pre-native-sequence-repair-final-native.log",
+      "bytes": 177867,
+      "sha256": "6d546c506b1c856509b7bdbbb0cec76dd58bccf88f1922eba6575cd8030a8d64"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/pre-native-sequence-repair-final-ordinary.log",
+      "bytes": 93799,
+      "sha256": "b9df1e0563bd353e5b2e685ffe009f378da699e36a11564ff78d0e020044bb94"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/repaired-ordinary-http-frontend.log",
+      "bytes": 14854,
+      "sha256": "4611b57f5a5296a8bc0cbd8d77d71cb3f208012e91a30312e6e0bc79fc79b7bc"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/supplier-build.log",
+      "bytes": 4237,
+      "sha256": "1e2d724acbf9c62aca6c7afa183ed5dc65de6c9cfe7d92f08d1d5bd86da8a145"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/supplier-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/reply-20261014/worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/admin-build.log",
+      "bytes": 23530,
+      "sha256": "f95fc778ada7c987655b42fcfa90134d2a6bcdfefae36cd617ff79fdfeba4743"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/admin-types-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/final-gates.log",
+      "bytes": 1528,
+      "sha256": "4208da3b205d82b80be8fdc8c0ecb94c96543a14137642044d27e374fb558b23"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/final-native-annotations.log",
+      "bytes": 5144,
+      "sha256": "1a6e5bba192032a4d148fe13b24675272d5a4ad07536f19ee6092b02411be399"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/final-unit.log",
+      "bytes": 16736,
+      "sha256": "d729b1324c75298b2b508929c94fa7bcf8a0006f20c569dc0599d80bdaac2d89"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/frontend-cleanup-final.log",
+      "bytes": 2807,
+      "sha256": "d27fe1f0c2b4d02e4bd85c3aaf5046d41d3fdf9828c2c97da0aa359c8bb08f75"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/initial-admin-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/initial-frontend.log",
+      "bytes": 8624,
+      "sha256": "d9b92d4f3388780a9ef112dba98fea8238324089cac354e4beb1990809fb053d"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/initial-moderation.log",
+      "bytes": 6985,
+      "sha256": "67818eb13a19af1be86e33b3e58e30fc0d5df639d504394b97b3ea9d0f6ccfcc"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/initial-native.log",
+      "bytes": 9903,
+      "sha256": "d9fcf7eba10306d450d8921aed8dd3b3d462b95f1b82cf4a396f8324eafd08ee"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/initial-scheduler.log",
+      "bytes": 2759,
+      "sha256": "601215119c86b954a8200c451a9863af985669ecc8cb47d58fb83edef7f5dcd8"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/queue-runtime.log",
+      "bytes": 8095,
+      "sha256": "7e617a9adba4844f588bd283b22b4831f22db1f65e2d2cdfdd4e34af29abe62b"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/second-frontend.log",
+      "bytes": 6255,
+      "sha256": "46aed00caa3e9ba8093e72d933c214c1293788f6d8fe3a0e560980673c7b7581"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/worker-unit-types-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/review-20261015/worker-unit-types.log",
+      "bytes": 1680,
+      "sha256": "55d333c5a6e45150964acb565de500325217e7d633ceb159f70ff4d918f50d3a"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/admin-build.log",
+      "bytes": 23360,
+      "sha256": "a6779f0e587c083930aa8352e880823df0c5cd743626c9e3ffab2ddfc86eb02e"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/admin-vue-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/audit-scope-repro.log",
+      "bytes": 95,
+      "sha256": "6bd432aba3dfbd328b6f6e14c82f6acd312655353ec708b8acd2545697acb502"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/final-native.log",
+      "bytes": 98237,
+      "sha256": "45d16d4959f19ba3b3050e936bd485deeb768a08bc1d817869dd6c5c271e83a8"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/final-ordinary.log",
+      "bytes": 75136,
+      "sha256": "b7b47f097b67ff5eabea73e1a6357cf3e53cdc12dc458f85a151efc63a60de23"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/identity-repair-ordinary.log",
+      "bytes": 5047,
+      "sha256": "b0471e135f01be9f3f40f39e8f4a3bc398b60e77693fd6e8d75655a8c659a966"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/initial-contract-http.log",
+      "bytes": 5081,
+      "sha256": "6356ef92d109889d7886a9f0754490ca6265e25dcab1ff853284fb985261cb95"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/initial-native.log",
+      "bytes": 4662,
+      "sha256": "88b87f25899ecde3c11e14347203d5f7714e16bd079afa5bfec09b6fa9e83188"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/initial-shared-regression.log",
+      "bytes": 115,
+      "sha256": "d9c5ff8eec513f03d47d7ca70f855216ec6c6657725c901b92ffcb1b1ec3bcba"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/initial-worker-unit-types.log",
+      "bytes": 128,
+      "sha256": "c7ef1028f37010ac40f5e42551a93c77107a184464d6ffd14a3000c8fb024614"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/interrupted-cluster-cleanup.log",
+      "bytes": 7753,
+      "sha256": "929c804b7f1fa7fe614e2768928bba9269fae1a585d9a7902aaf31e24755fff0"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/interrupted-final-native.log",
+      "bytes": 7047,
+      "sha256": "af1bcc05745745226fd8ac3679726cf23de80fed15d510b04243574eaa8472a6"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/interrupted-final-ordinary.log",
+      "bytes": 7407,
+      "sha256": "67c5db8c3889057613a2f4175fc186641b4367ad5dd298c22ca07c70b42c47fd"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/interrupted-worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/pre-supplier-unicode-final-native.log",
+      "bytes": 90031,
+      "sha256": "5b4556b65766ff129bd6d9d4bf3691635af2e316ea21ab2f8080372b703aff73"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/pre-supplier-unicode-final-ordinary.log",
+      "bytes": 74009,
+      "sha256": "81538c4bd4a3be4a3b445a26614f8159e60dbcbea8e20fc6fa57f5725a571157"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/pre-supplier-unicode-worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/pre-supplier-unicode-worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/pre-type-repair-final-native.log",
+      "bytes": 89581,
+      "sha256": "c2b7ba3fa17d302d64470eb75d86803264777bd486154c22cb3b7964a895d7c4"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/pre-type-repair-final-ordinary.log",
+      "bytes": 74026,
+      "sha256": "dc73c8c9061e8a2763652bfa609f2af9d6ff294c2595a3bdd3e0f947adc5f76f"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/pre-type-repair-worker-unit-types.log",
+      "bytes": 102,
+      "sha256": "c2aa3b1de4065ad6aa617ae1e2de1120e59d57208f3e67b635a6e52638a3d91e"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/repaired-contract-http.log",
+      "bytes": 8712,
+      "sha256": "cd5895db0eb3a62856766f54ea621487238bc56886cbb88419f24a8138436779"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/route-audit.log",
+      "bytes": 854,
+      "sha256": "27a08b848f943b720336447200ea4cd45852b1dc191cb03a9bf16eeaa1dd6ad7"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/second-interrupted-cluster-cleanup.log",
+      "bytes": 10493,
+      "sha256": "044863fa4e2c36c969f8bdbf9e9cd70da8a98b2ed1f0205a01bfcd38e82bbece"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/second-interrupted-final-native.log",
+      "bytes": 8784,
+      "sha256": "6f2991b3ec7d5ced4a2e790530d80ea874142e15b610ff8aa5681f612fa43bc1"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/second-interrupted-final-ordinary.log",
+      "bytes": 20590,
+      "sha256": "6f0e851c982f5affac1b9fcb6c3feec2ac9a8b6e787695b12dd42cd18c3b8b9c"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/second-interrupted-worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/second-interrupted-worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/shared-regression-repair.log",
+      "bytes": 114,
+      "sha256": "db44c0bfe5135c1bb541d0019d414fc3117d44e72804df0cd750218ca6bcbc19"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/supplier-build.log",
+      "bytes": 4237,
+      "sha256": "1a9e7be7ad02a6bf5127abd978801f15425f98705a5be193ce30b709fd134b74"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/supplier-unicode-affected.log",
+      "bytes": 3503,
+      "sha256": "b44deacf99a48cecd467fd6a918b7eba134a4209aaca9fe7fcd46fa72221b687"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/supplier-unicode-pre-review-affected.log",
+      "bytes": 3503,
+      "sha256": "d574ac94b779933c4064ce96ef432e59365743baefc25a39af7b272dd57654be"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/supplier-vue-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/rule-20261014/worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/specs-20261014/admin-build.log",
+      "bytes": 23360,
+      "sha256": "210ebaaf0123bf02b40c8a557d1e47de9e75ecd4ace1a81e287ba149c53ef79d"
+    },
+    {
+      "file": "workers-ts/audit/specs-20261014/admin-vue-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/specs-20261014/final-native.log",
+      "bytes": 13552,
+      "sha256": "218f239ffd6784d318cad4ecfdc3efbce0a18afe8c2ec8f8ce44ca53631038bd"
+    },
+    {
+      "file": "workers-ts/audit/specs-20261014/final-ordinary.log",
+      "bytes": 25946,
+      "sha256": "a30e312f51e5b089aef03760d795f885d40cc39ee0a999e1ae81af0a98db6f1b"
+    },
+    {
+      "file": "workers-ts/audit/specs-20261014/route-audit.log",
+      "bytes": 854,
+      "sha256": "27a08b848f943b720336447200ea4cd45852b1dc191cb03a9bf16eeaa1dd6ad7"
+    },
+    {
+      "file": "workers-ts/audit/specs-20261014/worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/specs-20261014/worker-unit-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/admin-build.log",
+      "bytes": 23530,
+      "sha256": "0c28486437910107e2e2e928dae152c04798dde5c77f07901dc9663547ff0402"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/final-frontend.log",
+      "bytes": 7949,
+      "sha256": "26b391cdaa65671d01d198e859cfff25dee55d6c31d8cdccc7f599ffd9b7bda9"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/initial-admin-types.log",
+      "bytes": 485,
+      "sha256": "3d352c1ebf41a6f1f9fcc4432a5927ec486b67c0ed3153bc44b2b06f83b0d1db"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/initial-ordinary.log",
+      "bytes": 19874,
+      "sha256": "37882f28f4bf389c2db88bc4f4ffc7e7d064e4243f4b7cbcf9161e2fbf45c1e8"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/kefu-build.log",
+      "bytes": 1106,
+      "sha256": "3f9859b32fdd990d854a065423e022845946a7eb4408fd3ec16a41efe5bceb38"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/notification-runtime.log",
+      "bytes": 10868,
+      "sha256": "3d90f4ad892b93dce34a5d2f55265961c8f3fc6bb34a791eaa7a3d9384ada9e0"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/stock-corrected-ordinary.log",
+      "bytes": 20661,
+      "sha256": "456b5c395ab17019e33cd79205608ee7e814bc6257cbcf5914264169492a5b2e"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/stock-final-ordinary.log",
+      "bytes": 22770,
+      "sha256": "04bab707976bb5f7c0b6b821fe5ac92275e4ed2fa17b5c435b4c7709f89dd535"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/stock-http-workflow-v2.log",
+      "bytes": 9880,
+      "sha256": "b74da5824d0fbcb72092227c3b103d7f152742db745bacb22a89bcd8b3a0e821"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/stock-native-pass.log",
+      "bytes": 10562,
+      "sha256": "7085d3517d1b5807d4da283ef3eb1a0d9aeb1fe274d3f879196eae2dcf8a209a"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/stock-native.log",
+      "bytes": 13057,
+      "sha256": "2fb9a285cd645db0b08545915bce1c893819fd536067e7cadc6ee34007ae9e37"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/stock-ordinary-pass.log",
+      "bytes": 20657,
+      "sha256": "229f61c4ebcdbe6cde8ed6105471f8e8e33f05100357a9b08a495f6beea04883"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/stock-workflow-http.log",
+      "bytes": 11242,
+      "sha256": "4ec0a2ac64d6a2682abbd22c6b01fa8ab4dc16f88d76550e0e99aaa320875e78"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/worker-runtime-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/worker-types-final.log",
+      "bytes": 164,
+      "sha256": "fb3bde2c25f5ea5debaff252e3e2ba4e828335c6a94b7c3d9f15f76182099b01"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/worker-unit-types-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/worker-unit-types-pass.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "workers-ts/audit/stock-20261015/worker-unit-types.log",
+      "bytes": 667,
+      "sha256": "d7d84ffc6a4b6944e0b7c704adaa6a3363431afb6424303ada1c828c4d6a0773"
+    },
+    {
+      "file": "workers-ts/audit/unit-group-20261014/admin-build.log",
+      "bytes": 23421,
+      "sha256": "6e9f8e44169c581786ab0e0dd2127b85ac9b4915ff58dfc10d4993436ce4d6fa"
+    },
+    {
+      "file": "workers-ts/audit/unit-group-20261014/group-unit-first.log",
+      "bytes": 1546,
+      "sha256": "d1f8ad6987b86e722581f23818e6e3ce020fb9294e91ff05d86892f500d98b39"
+    },
+    {
+      "file": "workers-ts/audit/unit-group-20261014/group-unit-second.log",
+      "bytes": 227,
+      "sha256": "4e6ae833416de2a92735286fbd8ef09784377119ecc6a13edc04a7d449a373fe"
+    },
+    {
+      "file": "workers-ts/audit/unit-group-20261014/native-final-2.log",
+      "bytes": 15342,
+      "sha256": "562d45751c7708e76b47b4394142d8852bc19ed348ac23b5090b8bd450e0eee2"
+    },
+    {
+      "file": "workers-ts/audit/unit-group-20261014/native-final.log",
+      "bytes": 17938,
+      "sha256": "060f8ce2bac8a34c474f45c0c6f673d5714fb2a55fb6b5ed41a7d21520b8be53"
+    },
+    {
+      "file": "workers-ts/audit/unit-group-20261014/unit-agent-ordinary-final.log",
+      "bytes": 1349,
+      "sha256": "200db723c0e287ed660655038468234616680e74b66ed9b415a074fc41ab672e"
+    },
+    {
+      "file": "workers-ts/audit/unit-group-20261014/worker-typecheck-final.log",
+      "bytes": 356,
+      "sha256": "c352104a790180fae1014c361893c81d1b04a868c104d56453a0fa2e69cd457c"
+    },
+    {
+      "file": "workers-ts/audit/unit-group-20261014/worker-typecheck.log",
+      "bytes": 1082,
+      "sha256": "540acdb5b8afb7bbe82616773ca6ea1a85085a5f11a1e214e4aa480e729ade30"
+    }
+  ]
+}

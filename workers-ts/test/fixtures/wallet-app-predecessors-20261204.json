@@ -1,0 +1,636 @@
+{
+  "schema": "wallet-app-predecessors/v1",
+  "predecessorCommit": "926a3c15ddc55634362e909daf7feb57e951d3a3",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/build-artifacts.test.cjs",
+      "current": {
+        "bytes": 4269,
+        "sha256": "5e14755189414e48592010cee56630497d02843e9e23053210d999dd05cb18ec",
+        "gitBlobSha1": "b421beb7bdd2285a6121c43ee074e025c17656dd"
+      },
+      "predecessor": {
+        "bytes": 4178,
+        "sha256": "55ce123ff8419cf36d7304ca168fee9309a9ac28f48de3cceb11f206e1d30b5a",
+        "gitBlobSha1": "32026f3104694322d7c8b10e87cf16d399b6154d"
+      },
+      "inverseEdits": [
+        {
+          "start": 2129,
+          "removeBytes": 91,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/diy-state-widgets-runtime.test.cjs",
+      "current": {
+        "bytes": 24301,
+        "sha256": "253bd8adc28951138965967c49fc995142d9ee21159bc8fd98496ee55ec552d9",
+        "gitBlobSha1": "4dc1dbee3e207f2d75f5acd1de478439170146d3"
+      },
+      "predecessor": {
+        "bytes": 24170,
+        "sha256": "60f9604bda76e5cb2b10c0f77f132acbfa8f96a48beae1530ec247705cc2ff3d",
+        "gitBlobSha1": "5fea94916e0e721e4a9623d53239d046a6996871"
+      },
+      "inverseEdits": [
+        {
+          "start": 5718,
+          "removeBytes": 607,
+          "restoreUtf8": "test('all selected member actions use registered exact destinations and unknown or unselected actions do nothing',options,async()=>{const r=setup();try{await tick();for(const action of ['integral','money','coupon','code','collect','visit'])r.c.openMember(action);assert.deepEqual(r.navigations,['/pages/user/integral','/pages/user/balanceLogs','/pages/user/coupon','/pages/user/memberCode','/pages/user/collect','/pages/user/visitHistory']);r.c.openMember('anything');r.props.block.checkboxInfo.type=[];await tick();r.c.openMember('money');assert.equal(r.navigations.length,6);noWrites(r);}finally{r.stop();}});\n"
+        },
+        {
+          "start": 24165,
+          "removeBytes": 136,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/invite-friend-runtime.test.cjs",
+      "current": {
+        "bytes": 21861,
+        "sha256": "77858cc062353ce1972d33668659b444d206fd813ec1abd0200b958e2a2093a9",
+        "gitBlobSha1": "b638989620daea16559d7408119d4967bec4bf2c"
+      },
+      "predecessor": {
+        "bytes": 21813,
+        "sha256": "355e60b8cefc869f7f79689b62289c4949e078cdbb3bbc019c24950732ea6efb",
+        "gitBlobSha1": "e1931513c28e9d4895618d7a1320a60af6fae10e"
+      },
+      "inverseEdits": [
+        {
+          "start": 20802,
+          "removeBytes": 352,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,160);assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/spendingRecords'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/member-spending-runtime.test.cjs",
+      "current": {
+        "bytes": 25577,
+        "sha256": "00824ffc894e5250aafd7915d123c72cd01cdb1993deb0339d9a155593f8d441",
+        "gitBlobSha1": "fa8c1ba1e56630bbbd6e4e64e85d9dfd8ac29a8f"
+      },
+      "predecessor": {
+        "bytes": 25529,
+        "sha256": "2ef5fefc36aff87ed7521924bafa3321c6a9c006e6610fd5335ad40684956954",
+        "gitBlobSha1": "b38b27f2f1f7a0c86826382863b7f64efd713528"
+      },
+      "inverseEdits": [
+        {
+          "start": 9221,
+          "removeBytes": 425,
+          "restoreUtf8": " const registry=r.load(path.join(root,'src/config/navigation.ts'));assert.equal(registry.resolveRegisteredPageRoute(legacy),route);const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,160);assert.ok(pages.includes(route));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/merchant-orders-runtime.test.cjs",
+      "current": {
+        "bytes": 38540,
+        "sha256": "a94b8da4668e38baedc27ceee4ce4534898b7726018235598c83d950c2d47790",
+        "gitBlobSha1": "323bd2dbc5d98715686dd68a35d71ce168769427"
+      },
+      "predecessor": {
+        "bytes": 38494,
+        "sha256": "54ff6e80ca72f7cd9a2b60301e594c81d2a840855543c2e325ba6b9cc2474a39",
+        "gitBlobSha1": "79602438be7014a14fd5c91b29399ebb81328c16"
+      },
+      "inverseEdits": [
+        {
+          "start": 8900,
+          "removeBytes": 111,
+          "restoreUtf8": " assert.equal(live.length,160);assert.equal(new Set(live).size,160);assert.equal(live[0],'pages/index/index');\n"
+        },
+        {
+          "start": 9113,
+          "removeBytes": 103,
+          "restoreUtf8": " assert.ok(live.includes('pages/user/spendingRecords'));\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "current": {
+        "bytes": 25327,
+        "sha256": "3b7eadd9c9b68f1eb306a88a40e2c0d0f87bee2943cba30503650cb4f675ed59",
+        "gitBlobSha1": "ec05c940a7bbd700b8f90970304217c5042b8dd5"
+      },
+      "predecessor": {
+        "bytes": 25079,
+        "sha256": "844cfa2af65be10dc49c95e5ed9ec5d8485730045aa399b878c95c4321662db5",
+        "gitBlobSha1": "4e937c0aab6334c21d6acb945db1d37013025ee2"
+      },
+      "inverseEdits": [
+        {
+          "start": 4343,
+          "removeBytes": 24,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11088,
+          "removeBytes": 102,
+          "restoreUtf8": "  \"/pages/users/user_money/index\": { target: \"/pages/user/balanceLogs\", coverage: \"partial_replacement\" },\n"
+        },
+        {
+          "start": 22902,
+          "removeBytes": 229,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages.json",
+      "current": {
+        "bytes": 23233,
+        "sha256": "fe3539768cad975eeba977172e52e5a6c2dbea735f75775891be37d19651171f",
+        "gitBlobSha1": "13f678daaaf6d36f0e4d9d12268a3b78f0dd7c07"
+      },
+      "predecessor": {
+        "bytes": 23125,
+        "sha256": "d193bae1960a556f24f498f08b8970d62e3de05011b390b185280515926bcb11",
+        "gitBlobSha1": "798b430d4cc5902749d8b603bf224de55d6062c9"
+      },
+      "inverseEdits": [
+        {
+          "start": 10477,
+          "removeBytes": 108,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/balanceLogs.vue",
+      "current": {
+        "bytes": 5928,
+        "sha256": "dd01135c06926c1d399ef8d781b5a9191eaa78f58139d14a324ecb822810bc98",
+        "gitBlobSha1": "5b4d6dd5b4d2d732bcb699b29af5ce63f4cdcf81"
+      },
+      "predecessor": {
+        "bytes": 4288,
+        "sha256": "7e406492f90eefe3dd7046c920f5048d04a76f79c8327cfcea331c103dcfa716",
+        "gitBlobSha1": "1b922c20a13ca9663598790a799b77582320935e"
+      },
+      "inverseEdits": [
+        {
+          "start": 25,
+          "removeBytes": 589,
+          "restoreUtf8": "  <view class=\"balance-logs\">\n    <!-- 余额总览 -->\n    <view class=\"balance-card\">\n      <view class=\"balance-label\">当前余额</view>\n      <view class=\"balance-num\">{{ state.summary ? '¥' + state.summary.now_money : '—' }}</view>\n      <view v-if=\"state.summary\">累计充值 ¥{{ state.summary.recharge.toFixed(2) }}</view>\n      <view v-if=\"state.summary\">累计消费 ¥{{ state.summary.orderStatusSum.toFixed(2) }}</view>\n      <button v-if=\"state.summaryError\" @tap=\"reader.summary()\">{{ state.summaryError }}，重试</button>\n    </view>\n\n    <!-- 余额明细 -->\n    <view class=\"filter-bar\">\n      <view\n        v-for=\"f in filters\"\n        :key=\"f.value\"\n        class=\"filter-item\"\n        :class=\"{ active: state.direction === f.value }\"\n        @tap=\"reader.select(f.value)\"\n      >\n        {{ f.name }}\n"
+        },
+        {
+          "start": 628,
+          "removeBytes": 2782,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3422,
+          "removeBytes": 31,
+          "restoreUtf8": "\n    <view v-if=\"state.rows.length\" class=\"log-list\">\n      <view v-for=\"l in state.rows\" :key=\"l.id\" class=\"log-item\">\n        <view class=\"log-left\">\n          <view class=\"log-title\">{{ l.title }}</view>\n          <view class=\"log-mark\">{{ l.mark || \"\" }}</view>\n          <view class=\"log-time\">{{ l.add_time }}</view>\n        </view>\n        <view class=\"log-right\" :class=\"{ income: l.pm === 1 }\">\n          {{ l.pm === 1 ? \"+\" : \"-\" }}¥{{ l.number }}\n        </view>\n      </view>\n    </view>\n    <view v-else-if=\"!state.loading && !state.historyError\" class=\"empty\">暂无余额明细</view>\n\n    <view v-if=\"state.more\" class=\"load-more\" @tap=\"reader.next()\">{{ state.loading ? '加载中' : state.historyError ? '加载失败，重试' : '加载更多' }}</view>\n  </view>\n  <DiySuspendedNavigation />\n"
+        },
+        {
+          "start": 3480,
+          "removeBytes": 0,
+          "restoreUtf8": "\n"
+        },
+        {
+          "start": 3505,
+          "removeBytes": 0,
+          "restoreUtf8": "import { reactive, watch } from 'vue';\nimport { onShow, onHide, onUnload } from '@dcloudio/uni-app';\n"
+        },
+        {
+          "start": 3557,
+          "removeBytes": 274,
+          "restoreUtf8": "import { useAuthStore } from '@/stores/auth';\nimport { http } from '@/utils/request';\nimport { memberBalanceReader, memberBalanceState, type MemberBalance, type MemberMoneyPage } from '../../../../common/memberBalance';\n\nconst filters = [{ value: 0, name: '全部' }, { value: 2, name: '收入' }, { value: 1, name: '支出' }] as const;\nconst auth = useAuthStore();\nconst state = reactive(memberBalanceState());\nconst reader = memberBalanceReader(state, {\n  summary: () => http.get<MemberBalance>('/user/balance'),\n  history: (direction, page) => http.get<MemberMoneyPage>('/v2/user/money_list/' + direction, { page, limit: 20 }),\n});\nlet shown = false;\nfunction loadAccount() {\n  if (shown && auth.token) void reader.refresh();\n  else reader.clear();\n}\nwatch(() => auth.sessionVersion, loadAccount);\nonShow(() => { shown = true; loadAccount(); });\nonHide(() => { shown = false; reader.clear(); });\nonUnload(() => { shown = false; reader.clear(); });\n"
+        },
+        {
+          "start": 3841,
+          "removeBytes": 0,
+          "restoreUtf8": "\n"
+        },
+        {
+          "start": 3856,
+          "removeBytes": 2063,
+          "restoreUtf8": ".balance-logs {\n  padding: 20rpx;\n}\n\n.balance-card {\n  background: linear-gradient(135deg, var(--view-theme, #e93323), var(--view-gradient, #FF7931));\n  border-radius: 16rpx;\n  padding: 30rpx;\n  color: #fff;\n  margin-bottom: 20rpx;\n}\n\n.balance-label {\n  font-size: 24rpx;\n  opacity: 0.9;\n}\n\n.balance-num {\n  font-size: 48rpx;\n  font-weight: 700;\n  margin-top: 8rpx;\n}\n\n.filter-bar {\n  display: flex;\n  gap: 20rpx;\n  margin-bottom: 20rpx;\n}\n\n.filter-item {\n  flex: 1;\n  text-align: center;\n  padding: 14rpx 0;\n  background: #fff;\n  border-radius: 12rpx;\n  font-size: 26rpx;\n  color: #666;\n}\n\n.filter-item.active {\n  background: var(--view-theme, #e93323);\n  color: #fff;\n  font-weight: 600;\n}\n\n.log-list {\n  background: #fff;\n  border-radius: 16rpx;\n  padding: 0 24rpx;\n}\n\n.log-item {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 20rpx 0;\n  border-bottom: 1rpx solid #f7f7f7;\n}\n\n.log-title {\n  font-size: 26rpx;\n  color: #333;\n}\n\n.log-mark {\n  font-size: 22rpx;\n  color: #999;\n  margin-top: 4rpx;\n}\n\n.log-time {\n  font-size: 20rpx;\n  color: #ccc;\n  margin-top: 4rpx;\n}\n\n.log-right {\n  font-size: 28rpx;\n  color: #999;\n  font-weight: 600;\n}\n\n.log-right.income {\n  color: #e93323;\n}\n\n.empty {\n  text-align: center;\n  color: #999;\n  font-size: 26rpx;\n  padding: 100rpx 0;\n}\n\n.load-more {\n  text-align: center;\n  color: #999;\n  font-size: 26rpx;\n  padding: 24rpx;\n}\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1171,
+        "sha256": "2dec80d073c76290b55c198c6732e5d09cb8a0db5b06125da6f5deeb66c37578",
+        "gitBlobSha1": "c186e07defffb58646ab296353d026125cee9776"
+      },
+      "predecessor": {
+        "bytes": 1130,
+        "sha256": "de0701ce93389c0ced49ccf2915479fcdda4ad5997298a5908d3d118a361892c",
+        "gitBlobSha1": "20025258e897422c501069ef98c9a7a8a66b65c5"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 799,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 9862,
+        "sha256": "07cb4b9439da60655912d3b0f38f46003d20bdaf429a1ae89b6b2b4f68240886",
+        "gitBlobSha1": "1a800bbb604c75b1b930a8647c2ffa185ef8c6a3"
+      },
+      "predecessor": {
+        "bytes": 9415,
+        "sha256": "0c8f86d32c179d3cf0e8dfe2178194f09054cf707a7e0c0a04f42d9b52f8747a",
+        "gitBlobSha1": "65d0607422d831517858fbc31ff9693b8f3099fa"
+      },
+      "inverseEdits": [
+        {
+          "start": 1383,
+          "removeBytes": 93,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6678,
+          "removeBytes": 354,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 25405,
+        "sha256": "fbdce073153f43527d220579319b84081bb7d2297bd9aa52043e07668ab83a93",
+        "gitBlobSha1": "8e38b3c40c93b1ee1ae79d6521e30e67272c6044"
+      },
+      "predecessor": {
+        "bytes": 25135,
+        "sha256": "866c7289a51bfcca874da7bdbdfde52165608327d0c91ce16fd5dfc4e0b84a44",
+        "gitBlobSha1": "db007a8db08d6b9ee0e7070da7131c836f8ac701"
+      },
+      "inverseEdits": [
+        {
+          "start": 4399,
+          "removeBytes": 24,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11144,
+          "removeBytes": 102,
+          "restoreUtf8": "  \"/pages/users/user_money/index\": { target: \"/pages/user/balanceLogs\", coverage: \"partial_replacement\" },\n"
+        },
+        {
+          "start": 22958,
+          "removeBytes": 251,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/UserCenterPublicReadService.ts",
+      "current": {
+        "bytes": 18206,
+        "sha256": "32ea99251732c0bd280f1f189cf0d5633e0f320bb02a6d5f0b8c2f8aa63a4c92",
+        "gitBlobSha1": "b45b0278fa41e30a86db678b2bf43ed0a191bad9"
+      },
+      "predecessor": {
+        "bytes": 18177,
+        "sha256": "2f33d806cb247ef61b41ec2431073fb04c13d50b0f779259a3f0fc70acb0e3d3",
+        "gitBlobSha1": "639156d27d1ad38ef5761ccf5b88a3bb68d9087a"
+      },
+      "inverseEdits": [
+        {
+          "start": 7682,
+          "removeBytes": 139,
+          "restoreUtf8": "        if((path==='/pages/user/balanceLogs'||path==='/pages/user/recharge')&&!capabilities.balance)return[];\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-purchased-label-alias.test.ts",
+      "current": {
+        "bytes": 13242,
+        "sha256": "3cd161f8c146f39f59b879cf9c8d5d364d71119f03093d478f405d3e61fa68b6",
+        "gitBlobSha1": "8262659d7a5ee63e4b525ca4150b9982a33df429"
+      },
+      "predecessor": {
+        "bytes": 13169,
+        "sha256": "cea8368a1bdea19c8a528170653ccbfac44ee2cdec0c9495a5fb6168725a7ab4",
+        "gitBlobSha1": "cf9b866627eb5e7cc30ccbfa557f747dbb5ad71a"
+      },
+      "inverseEdits": [
+        {
+          "start": 12514,
+          "removeBytes": 124,
+          "restoreUtf8": "    expect(REGISTERED_PAGE_ROUTES.size).toBe(160);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-wechat-app-author-source-binding.test.ts",
+      "current": {
+        "bytes": 33874,
+        "sha256": "d8387634e89360e41cda6d573268e8d7cd7553dedb71ffbaf8f5a2ce881fed68",
+        "gitBlobSha1": "f6433c506e3c58b066dc6a263d4429735fa28197"
+      },
+      "predecessor": {
+        "bytes": 28111,
+        "sha256": "9b2bb87b19cbe1b586a542d87be965909d5c97c38b9fa032cebfb98e52f407dc",
+        "gitBlobSha1": "264ff8b69163d8aac448777c34d4785ae4542f3e"
+      },
+      "inverseEdits": [
+        {
+          "start": 706,
+          "removeBytes": 114,
+          "restoreUtf8": " reverseWechatAppAuthorPredecessorPublication,readWechatAppAuthorPredecessor,\n"
+        },
+        {
+          "start": 1398,
+          "removeBytes": 271,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3976,
+          "removeBytes": 343,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4678,
+          "removeBytes": 102,
+          "restoreUtf8": "   const raw=read(row.file),before=reverseWechatAppAuthorSource(row.file,raw);\n"
+        },
+        {
+          "start": 5173,
+          "removeBytes": 474,
+          "restoreUtf8": "   const raw=read(row.file);\n"
+        },
+        {
+          "start": 6272,
+          "removeBytes": 4645,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/memberSpendingHistoricalInput.cjs",
+      "current": {
+        "bytes": 2566,
+        "sha256": "a04568828ac46c3bf4aca2e769398d7efd60fd757f07e05f7333c62fc08e8569",
+        "gitBlobSha1": "b6e9b96cc1e5e8abb3d1f6b2ed53977f9f85a3a4"
+      },
+      "predecessor": {
+        "bytes": 2430,
+        "sha256": "d6467d09b1570f3a956bda3cae04bd68fb19d1e5590b03e6b307104f2e48b06c",
+        "gitBlobSha1": "7e71e74406f57b015139102a68c4e32d87824fc7"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 81,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1452,
+          "removeBytes": 55,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/memberSpendingRouteBinding.ts",
+      "current": {
+        "bytes": 1870,
+        "sha256": "bb35c175e23cc5e0c6cc88e0b76d8ebeda73fa62014069130d57c38bdd867b2b",
+        "gitBlobSha1": "2e1aefc31cb225703ce431340222540893e4d010"
+      },
+      "predecessor": {
+        "bytes": 1714,
+        "sha256": "95d27351e16ae0a8c8cebef7dd28b74985403ea139d378d0426a86d47d1a2a2d",
+        "gitBlobSha1": "6b0d9743ce023beff5225349638776678c33fab2"
+      },
+      "inverseEdits": [
+        {
+          "start": 121,
+          "removeBytes": 77,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 530,
+          "removeBytes": 40,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1237,
+          "removeBytes": 39,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/wechatAppAuthorSourceBinding.ts",
+      "current": {
+        "bytes": 24842,
+        "sha256": "2d0f09e9e48bffa86cea9b9a53d5a7350da3653f50d869db0652ed6f29f2c12d",
+        "gitBlobSha1": "e61b1a20e27c8fd96d81084b327f8fa1aa7a378e"
+      },
+      "predecessor": {
+        "bytes": 24020,
+        "sha256": "9bc726d5ccfb9bf0a2f05d7107e0ae9591e0277073178be5311ee6522fff5f5b",
+        "gitBlobSha1": "494b1397b0d086cb0785b8e40ae1cb6b041a46c6"
+      },
+      "inverseEdits": [
+        {
+          "start": 1888,
+          "removeBytes": 107,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5647,
+          "removeBytes": 468,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13536,
+          "removeBytes": 366,
+          "restoreUtf8": " const active=transforms.slice(0,layer+1),checkpointSuccessor=isAdminStoreCheckpointHistoricalSource(name);\n if(!checkpointSuccessor&&!active.some(row=>row.proof.sources.some(item=>item.file===name)||Boolean(row.proof.predecessor_publication?.some(item=>item.file===name))))return result;\n"
+        },
+        {
+          "start": 14124,
+          "removeBytes": 147,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14383,
+          "removeBytes": 100,
+          "restoreUtf8": " if(checkpointSuccessor)value=reverseAdminStoreCheckpointSource(name,value);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/invite-dashboard-route-continuity.test.ts",
+      "current": {
+        "bytes": 3245,
+        "sha256": "ba706c18851149d50f60e6b7ba4756eae91c716914d6dec8c19a315d8d3d5589",
+        "gitBlobSha1": "cd07c774954c3033da1bcaa785e47e70383e4ada"
+      },
+      "predecessor": {
+        "bytes": 3245,
+        "sha256": "ee8d60774cdde6ebc930ed129d077219f930731185b1d33e49bb0550b27e9277",
+        "gitBlobSha1": "cc91ddaae01fe217bb191328d975bb434c844e1b"
+      },
+      "inverseEdits": [
+        {
+          "start": 1221,
+          "removeBytes": 347,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(160);expect(projectMemberSpendingRoutes(clientRoutes).size).toBe(159);expect(Object.keys(projectMemberSpendingRules(clientRules))).toHaveLength(115);expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'邀请好友'}}]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-balance-summary.test.ts",
+      "current": {
+        "bytes": 6389,
+        "sha256": "44407ea4ec3e2834b67446feb23323472a18cd179a78d81b9d59be9ea778aa7e",
+        "gitBlobSha1": "417ca974ad0195be435750d267c46a9876fbe51e"
+      },
+      "predecessor": {
+        "bytes": 6072,
+        "sha256": "645d9d704d2aafcdc0c62024022cc94a13c4c41ada059ea7ad4a1f4d45450d72",
+        "gitBlobSha1": "ed5f3737c0be3c237cc8949cacb8320248a07133"
+      },
+      "inverseEdits": [
+        {
+          "start": 667,
+          "removeBytes": 78,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3567,
+          "removeBytes": 321,
+          "restoreUtf8": "    const mobile = source('../../view/uniapp-ts/src/pages/user/balanceLogs.vue');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-spending-route-continuity.test.ts",
+      "current": {
+        "bytes": 2714,
+        "sha256": "1b6bcb07ab4c4606a3530fb974db9a18fba2abd61f8975982a2caef05afff1b6",
+        "gitBlobSha1": "0fa642df18e4a894e86a21dae4f71437e99d4d3c"
+      },
+      "predecessor": {
+        "bytes": 2714,
+        "sha256": "be7272cece8342bb206330d725384e9ea05312b697859d600b09cf25f2740cea",
+        "gitBlobSha1": "9b450a9c73c48438b4abff70d3cd12d046936f4c"
+      },
+      "inverseEdits": [
+        {
+          "start": 1043,
+          "removeBytes": 46,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(160);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-spending-source-continuity.test.ts",
+      "current": {
+        "bytes": 3365,
+        "sha256": "75d07f91965e9af2169b868051998d0c3c700899f3aac9e5a24e8f49a8abc01b",
+        "gitBlobSha1": "fa0582cd66dbf89615c3b50ed88bbf619e0575a8"
+      },
+      "predecessor": {
+        "bytes": 3225,
+        "sha256": "ec47c92ddb75090c803d37c45d0b98172877525a4478c1e7228ad5069e750b74",
+        "gitBlobSha1": "e1db99727fc5d4ca23a157adf7bbe3b2849399bc"
+      },
+      "inverseEdits": [
+        {
+          "start": 250,
+          "removeBytes": 78,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2830,
+          "removeBytes": 141,
+          "restoreUtf8": "    const source=physical(row.file);expect(image(source)).toEqual(row.current);\n"
+        },
+        {
+          "start": 3088,
+          "removeBytes": 37,
+          "restoreUtf8": "    expect(source).not.toBe(prior);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/presale-business-source-continuity.test.ts",
+      "current": {
+        "bytes": 3900,
+        "sha256": "2c8c4627a693f2238d95aaa9cccb44b42858c150c8eb91289a6408764c159766",
+        "gitBlobSha1": "c9f541a1309c579e04d6e1d7f8ac7ca03f3847d4"
+      },
+      "predecessor": {
+        "bytes": 3781,
+        "sha256": "8c36be879c58f8362d164be4f05074720ae7f46643e5ad9f42dba2e749b011f3",
+        "gitBlobSha1": "c9f9d1ebbd7dd0b747b33fba3defde78e4d24026"
+      },
+      "inverseEdits": [
+        {
+          "start": 530,
+          "removeBytes": 80,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2668,
+          "removeBytes": 221,
+          "restoreUtf8": "    const current=projectIntegralCouponWorkHistoricalInput(row.file,projectCatalogueAddressHistoricalInput(row.file,physical(row.file)));expect(image(current)).toEqual(row.current);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 28958,
+        "sha256": "06d3c5bf0538670d629b51b76b122c29f50566a87b042917988ca592929cc551",
+        "gitBlobSha1": "47c264fbd3aa41fbf8ad791f0e0e2bc601f85697"
+      },
+      "predecessor": {
+        "bytes": 28582,
+        "sha256": "c134ac2113a1a9ae11bc2251533ab4bb6f939847e7f2fdcecc9a60aa4fac1fb7",
+        "gitBlobSha1": "cf145630d45aa81ec0b3bc3fc255339e20198486"
+      },
+      "inverseEdits": [
+        {
+          "start": 9305,
+          "removeBytes": 139,
+          "restoreUtf8": "  it('directly verifies the actual160 pages, both real registries/resolvers and the dated153-page exact8 additive styles/aliases', () => {\n"
+        },
+        {
+          "start": 10256,
+          "removeBytes": 165,
+          "restoreUtf8": "    expect(live.pages).toHaveLength(160); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);\n"
+        },
+        {
+          "start": 10787,
+          "removeBytes": 353,
+          "restoreUtf8": "    expect({...live,pages:live.pages.filter((row:{path:string})=>![\"pages/user/inviteFriend\",\"pages/user/spendingRecords\"].includes(row.path))}).toEqual(priorLive);\n"
+        },
+        {
+          "start": 11352,
+          "removeBytes": 108,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(160); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);\n"
+        },
+        {
+          "start": 11974,
+          "removeBytes": 188,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}

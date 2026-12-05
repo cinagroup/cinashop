@@ -14,11 +14,14 @@ import { projectPurchasedLabelRunnerPredecessor } from './helpers/purchasedLabel
 import { projectOutLabelRunnerPredecessor } from './helpers/outProductLabelRunnerSourceContinuity';
 import { projectUnitDiscoveryPredecessor } from './helpers/unitDiscoverySourceContinuity';
 import { readRechargeRefundPredecessorFile } from './helpers/rechargeRefundSourceContinuity';
+import { projectApprovedDependencyPredecessor } from './helpers/approvedDependencySourceBinding';
+import { projectBargainDetailPredecessor } from './helpers/bargainDetailSourceBinding';
+import { projectSeckillVisibilityPredecessor } from './helpers/seckillVisibilitySourceBinding';
 const root = resolve(import.meta.dirname, '../..');
 const physical = (file: string) => readFileSync(resolve(root, file), 'utf8');
 // These original fifty assertions check the explicit fixed9743 view. The new
 // Kefu continuity suite separately binds every real physical current byte.
-const atPublicProductEstimate9743 = (file: string) => projectFirstOrderAuthorityPredecessor(file, projectKefuProductMediaPredecessor(file, physical(file)));
+const atPublicProductEstimate9743 = (file: string) => projectFirstOrderAuthorityPredecessor(file, projectKefuProductMediaPredecessor(file, projectBargainDetailPredecessor(file, projectApprovedDependencyPredecessor(file, projectSeckillVisibilityPredecessor(file, physical(file))))));
 const sha = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
 const sources = [
   'view/uniapp-ts/scripts/product-coupons-runtime.test.cjs',

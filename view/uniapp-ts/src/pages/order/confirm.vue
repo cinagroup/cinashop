@@ -34,9 +34,25 @@
           <button size="mini" :disabled="locked" @tap="addAddress">新增或管理地址</button>
         </template>
         <template v-else-if="shippingType === 2">
-          <button v-for="store in stores" :key="store.id" class="address" :class="{ active: storeId === store.id }" :disabled="locked" @tap="storeId = store.id">
+          <view v-if="activity.type === 0 && stores.length" class="pickup-discovery">
+            <text class="muted">仅在您主动查找时临时使用位置，按距离排序不会更改已选门店或订单报价。</text>
+            <view class="choices">
+              <button size="mini" :disabled="!pickupDiscovery.available.value || pickupDiscovery.busy.value" :loading="pickupDiscovery.busy.value" @tap="pickupDiscovery.findNearby">查找附近自提门店</button>
+              <button v-if="pickupDiscovery.nearest.value && pickupDiscovery.nearest.value !== storeId" size="mini" :disabled="locked" @tap="pickupDiscovery.selectNearest">选择最近门店</button>
+            </view>
+            <view v-if="pickupDiscovery.notice.value" class="muted" role="status">{{ pickupDiscovery.notice.value }}</view>
+          </view>
+          <button v-for="store in displayPickupStores" :key="store.id" class="address" :class="{ active: storeId === store.id }" :disabled="locked" @tap="selectPickupStore(store.id)">
             <view>{{ store.name }}</view><view class="muted">{{ store.address }}{{ store.detailed_address }}</view>
+            <view v-if="store.phone" class="muted">门店电话：{{ store.phone }}</view>
+            <view v-if="store.day_time || store.valid_time" class="muted">营业时间：{{ store.day_time }} {{ store.valid_time }}</view>
+            <view v-if="pickupDiscovery.rangeFor(store.id) !== null" class="pickup-distance">距离 {{ pickupDiscovery.rangeFor(store.id) }}</view>
           </button>
+          <view v-if="activity.type === 0 && storeId" class="pickup-map">
+            <button size="mini" :disabled="locked || !pickupDiscovery.selectedDestination.value" @tap="pickupDiscovery.openSelectedMap">查看已选门店地图</button>
+            <text v-if="!pickupDiscovery.selectedDestination.value" class="muted">门店暂无有效地图位置，可查看地址和电话。</text>
+            <text v-else class="muted">地图仅使用所选门店的位置和地址。</text>
+          </view>
           <input v-model="contact.realName" :disabled="locked" maxlength="32" placeholder="自提联系人" />
           <input v-model="contact.userPhone" :disabled="locked" maxlength="18" placeholder="自提手机号" />
         </template>
@@ -134,11 +150,12 @@ import { useAuthStore } from '@/stores/auth';
 import { cartPromotionSummary } from '../../../../common/cartPrice';
 // Route parameters are validated by useCheckout.onLoad, not DOM attributes.
 defineOptions({ inheritAttrs: false });
-const { invoiceState, invoiceFlow, loading, error, load, locked, formLocked, items, displayItems, addresses, stores, addressId, storeId, shippingType, setShipping, contact, mark,
+const { invoiceState, invoiceFlow, loading, error, load, locked, formLocked, items, displayItems, addresses, stores, addressId, storeId, shippingType, setShipping, selectPickupStore, pickupDiscovery, contact, mark,
   allowedShippingTypes, requiresAddress, shippingLoading,
   customForm, formName, formRevision, formValidation, uploads, activity, integralEligible, useIntegral, quote, ready, deliveryError, refreshQuote,
   coupons, couponId, couponScope, selectCoupon, loadCoupons, couponBuyRequested, couponBuyPending, couponBuyError, canDeclineCouponBuy, declineCouponBuy, reviewCouponBuy, couponBuyProductId,
   pending, submissionError, submitting, canSubmit, submit } = useCheckout();
+const { displayStores: displayPickupStores } = pickupDiscovery;
 const auth = useAuthStore();
 const reviewingOrders = ref(false);
 let reviewGeneration = 0;
@@ -183,6 +200,10 @@ onUnload(resetOrderReview);
 button { font-size: 26rpx; white-space: normal; }
 .active { color: var(--view-theme, #e93323); background: var(--view-minorColorT, rgba(233, 51, 35, 0.1)); border: 2rpx solid var(--view-theme, #e93323); }
 .address, .coupon-card { width: 100%; text-align: left; padding: 18rpx; line-height: 1.6; margin-bottom: 16rpx; }
+.pickup-discovery { margin: 14rpx 0 20rpx; padding: 16rpx; border: 1px solid #e9e4dc; border-radius: 10rpx; }
+.pickup-distance { color: #8c4929; font-size: 24rpx; margin-top: 8rpx; }
+.pickup-map { display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx; }
+.pickup-map button { margin: 0; }
 .coupon-head { display: flex; flex-wrap: wrap; gap: 16rpx; align-items: baseline; }
 input { border: 1rpx solid #ddd; border-radius: 8rpx; padding: 18rpx; margin-top: 18rpx; }
 textarea { box-sizing: border-box; width: 100%; min-height: 100rpx; font-size: 28rpx; }

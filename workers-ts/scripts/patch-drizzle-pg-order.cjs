@@ -91,6 +91,9 @@ function patchDirectory(directory) {
 
 module.exports = { hashes, before, after, originalSource, patchSource, patchDirectory };
 if (require.main === module) {
+  const insertTypes = require("./patch-drizzle-insert-types.cjs");
+  const declarations = insertTypes.patchDirectory(join(__dirname, "../node_modules/drizzle-orm"));
+  console.log(`Verified drizzle-orm INSERT declarations (${declarations} patched)`);
   const result = patchDirectory(join(__dirname, "../node_modules/drizzle-kit"));
   console.log(result.skipped ? "DB-008: dev-only drizzle-kit absent; skipped" : `DB-008: pinned PG ordering verified (${result.changed.length} entry points patched)`);
 }

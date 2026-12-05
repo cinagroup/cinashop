@@ -1,0 +1,21 @@
+{
+  "predecessorCommit": "de36d1eaa7d047889d78a8310f81450a3bab0ddd",
+  "file": "workers-ts/scripts/audit-runtime-table-access.ts",
+  "current": {
+    "bytes": 4466,
+    "sha256": "46cd38632c28b782415f14b5d43d1de6cfdf240300a68db4a3375bf2b5c4c3fb",
+    "gitBlobSha1": "f0cc67f16d67625d46f2e25a230c47d2ff0bff40"
+  },
+  "predecessor": {
+    "bytes": 4457,
+    "sha256": "05f5108ed277490d222ce0e61387f864f6f61236cb46a221cb9f1e7ff89a350f",
+    "gitBlobSha1": "e17bacfccb6a8b3de3ad9d4c04f63992a4cb4c35"
+  },
+  "inverseEdits": [
+    {
+      "start": 594,
+      "removeBytes": 9,
+      "restoreUtf8": ""
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "schema": "home-coupon-proof-predecessors/v1",
+  "predecessorCommit": "8b728a7c0232c8e940f622f345151fa816714a89",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/diy-page-state-runtime.test.cjs",
+      "current": {
+        "bytes": 16884,
+        "sha256": "13d8c388d1c40366e6a91d414a5c3f58c4b5360611dcb420b3067d6b1a02ae6d",
+        "gitBlobSha1": "3d9ae83d4c6dbb565ed5a4dddea4f6610a58272b"
+      },
+      "predecessor": {
+        "bytes": 16740,
+        "sha256": "27597a8a9e34873bb5422d75fa7aade6ea920fa6732f613f99cf316a9793c0e0",
+        "gitBlobSha1": "ac55f2452269dfe697ee270424f6c5822ea9147d"
+      },
+      "inverseEdits": [
+        {
+          "start": 16740,
+          "removeBytes": 144,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/index/index.vue",
+      "current": {
+        "bytes": 17362,
+        "sha256": "15978a01d6d96ef587b2ce4e7fc8a5a68a1bc7250d897fdd1d706a544dd57a20",
+        "gitBlobSha1": "94f42b50b84b1cfa7942bbfb5a38aee36d0e2a63"
+      },
+      "predecessor": {
+        "bytes": 15257,
+        "sha256": "d722a4675af8c6843f8b89a4341bbfbe4b85c2e275f9d9e1fce0e489e107e26e",
+        "gitBlobSha1": "aa03e3e021448eb522f4eb7982fa6134c0cc4253"
+      },
+      "inverseEdits": [
+        {
+          "start": 660,
+          "removeBytes": 454,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5228,
+          "removeBytes": 12,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5250,
+          "removeBytes": 132,
+          "restoreUtf8": "  <DiyGlobalFooter :active=\"footerVisible\" :blocked=\"diyPhase==='closed'\" :modal=\"showOpenAdv\" @height=\"footerHeight=$event\" />\n"
+        },
+        {
+          "start": 6440,
+          "removeBytes": 151,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6749,
+          "removeBytes": 134,
+          "restoreUtf8": "onPageScroll(event=>{if(diyCommunityVisible.value)diyScrollTop.value=event.scrollTop;});\n"
+        },
+        {
+          "start": 6995,
+          "removeBytes": 439,
+          "restoreUtf8": "onShow(() => { if (!diyCommunityDisposed) { diyCommunityVisible.value = true; void load(); } });\nonHide(() => { diyCommunityVisible.value = false; goodsGeneration++; loading.value = false; closeOpenAdv(); });\nonUnload(() => { diyCommunityDisposed = true; diyCommunityVisible.value = false; goodsGeneration++; diyHost.dispose(); });\n"
+        },
+        {
+          "start": 8248,
+          "removeBytes": 840,
+          "restoreUtf8": "const showOpenAdv = ref(false);\n"
+        },
+        {
+          "start": 10784,
+          "removeBytes": 267,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11098,
+          "removeBytes": 52,
+          "restoreUtf8": "    if (!diyCommunityVisible.value || diyCommunityDisposed) return;\n"
+        },
+        {
+          "start": 11655,
+          "removeBytes": 0,
+          "restoreUtf8": "    uni.setStorageSync(\"cinashop_open_adv_last\", Date.now());\n"
+        },
+        {
+          "start": 11734,
+          "removeBytes": 107,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11900,
+          "removeBytes": 62,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11966,
+          "removeBytes": 131,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12757,
+          "removeBytes": 31,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13817,
+          "removeBytes": 81,
+          "restoreUtf8": "onPullDownRefresh(() => { void diyHost.refresh(load); });\n"
+        },
+        {
+          "start": 13899,
+          "removeBytes": 46,
+          "restoreUtf8": "onMounted(() => {\n  void loadOpenAdv();\n  void loadShareConfig();\n});\n"
+        },
+        {
+          "start": 13946,
+          "removeBytes": 36,
+          "restoreUtf8": "onBeforeUnmount(closeOpenAdv);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 942,
+        "sha256": "822c85288e31f4773ea4f38bdfc3de53483e754cbc9d4da69d68eed4a79930be",
+        "gitBlobSha1": "e1bc18a16e03bea59e1f1b10d26c374f559d9ca3"
+      },
+      "predecessor": {
+        "bytes": 897,
+        "sha256": "1ae9e4e92fa72d1e475ec97dd3919fc007796bab4efe6cbb406e6c0a57c83e6d",
+        "gitBlobSha1": "b6a58b3c73c0252967348a93f0a73f44d2a06ed2"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 570,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/UserActivityController.ts",
+      "current": {
+        "bytes": 25678,
+        "sha256": "1e0c4aa9a601b7b44bd3a7fd7f67e868f60738f7d49f3dea35193257f4632002",
+        "gitBlobSha1": "e12056bd2053fa24597903b7826ced569e54f995"
+      },
+      "predecessor": {
+        "bytes": 23752,
+        "sha256": "48cadcc2e33efbb4320801157d2e644e8feb11b34bab339e8b49969783da9894",
+        "gitBlobSha1": "c7388ff8e1f3a4aec9c03a5edf2fd1b89b365743"
+      },
+      "inverseEdits": [
+        {
+          "start": 125,
+          "removeBytes": 43,
+          "restoreUtf8": "import type { Context } from \"hono\";\n"
+        },
+        {
+          "start": 217,
+          "removeBytes": 67,
+          "restoreUtf8": "import { ValidateException } from \"@/utils/errors\";\n"
+        },
+        {
+          "start": 1519,
+          "removeBytes": 159,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14438,
+          "removeBytes": 2025,
+          "restoreUtf8": "/** GET /api/v2/new_coupon — read-only newcomer coupon popup contract. */\nexport async function couponNewV2(c: C) {\n  const uid = c.get(\"uid\");\n  if (!uid) return jsonFail(c, \"请先登录\");\n  const service = new V2CouponCompatibilityService(c.get(\"container\"));\n"
+        },
+        {
+          "start": 16471,
+          "removeBytes": 36,
+          "restoreUtf8": "    return jsonOk(c, await service.newCoupons(uid));\n"
+        },
+        {
+          "start": 16630,
+          "removeBytes": 195,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16952,
+          "removeBytes": 71,
+          "restoreUtf8": "  const service = new V2CouponCompatibilityService(c.get(\"container\"));\n  try {\n    return jsonOk(c, await service.today(c.get(\"uid\") ?? 0));\n  } catch (error) {\n    if (error instanceof ValidateException) return jsonFail(c, error.message);\n    throw error;\n  }\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 8875,
+        "sha256": "7a9c316d0b83d7595ffa9b2d059c7cb0ce6d5bcfb76e77d9a8d4baa1d9e62e09",
+        "gitBlobSha1": "24d9f0e3beba8ffd912ffe9673b46ae3c3f3afb8"
+      },
+      "predecessor": {
+        "bytes": 8821,
+        "sha256": "befa2061d16ca9e9267ce97bb6ed430a72fbaf8e566fe1ea77fc0ceb59d1ed45",
+        "gitBlobSha1": "e09068cd25378f2b460850466d44b7367a4b4a46"
+      },
+      "inverseEdits": [
+        {
+          "start": 4308,
+          "removeBytes": 259,
+          "restoreUtf8": "v2Routes.get(\"/new_coupon\", authMiddleware({ force: true }), UserActivityController.couponNewV2);\nv2Routes.get(\"/get_today_coupon\", authMiddleware({ force: false }), UserActivityController.couponTodayV2);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/activity/V2CouponCompatibilityService.ts",
+      "current": {
+        "bytes": 27979,
+        "sha256": "d17c8b269ae95fbdf4ad7015c88a0cb058c5a741aa0cf56f588e688257440cc0",
+        "gitBlobSha1": "cb28220d42759be45dc74de5abca04789bccd9c3"
+      },
+      "predecessor": {
+        "bytes": 27678,
+        "sha256": "4dc6d133fb30635e3664b729af79f0de3450385c6a80347484c1cf94d79848f9",
+        "gitBlobSha1": "f78a05fd59efc1b79c7a8b2bc2f0835528ada9cf"
+      },
+      "inverseEdits": [
+        {
+          "start": 616,
+          "removeBytes": 56,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 18355,
+          "removeBytes": 318,
+          "restoreUtf8": "      const membershipEnabled = String(memberCardStatus || \"1\") === \"1\";\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/catalogue-address-route-tail-source-continuity.test.ts",
+      "current": {
+        "bytes": 2960,
+        "sha256": "134d142195e111f2aa03561ff8d283c4c2001b2552fce702ad6a30786bd546e3",
+        "gitBlobSha1": "6cdfad1c442413b4e299a95721c60efd36c9f6f5"
+      },
+      "predecessor": {
+        "bytes": 2831,
+        "sha256": "e07a6b8adcb65bd0b278ded76d1fde674589e6f58ec5aa865bb975e277757907",
+        "gitBlobSha1": "0a80c0189be93f1adc1f5455f4a1b23e09b8871f"
+      },
+      "inverseEdits": [
+        {
+          "start": 247,
+          "removeBytes": 86,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2492,
+          "removeBytes": 125,
+          "restoreUtf8": "    const current=physical(row.file);expect(image(current)).toEqual(row.current);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 24945,
+        "sha256": "dd1b31afca034c8ff7a4beff163694e8e1e74e102331ef13ffb79221389b7bc8",
+        "gitBlobSha1": "c0abde6b18e803c556d21c6d98fba464a79e6435"
+      },
+      "predecessor": {
+        "bytes": 24509,
+        "sha256": "f6b06dcfcd1ff62e99588528729a4c2864f51e38950fa168d9b2fb1769f00bc0",
+        "gitBlobSha1": "d474bd849044c39d3ddae1af0daed8794714c280"
+      },
+      "inverseEdits": [
+        {
+          "start": 423,
+          "removeBytes": 80,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 21344,
+          "removeBytes": 356,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/seckillDefaultPersonalDataSourceBinding.cjs",
+      "current": {
+        "bytes": 9590,
+        "sha256": "9a918b1cf9b2af140442e079b323ddc5a7a40190c6b90a15eee27bc61053e21f",
+        "gitBlobSha1": "02c02c8c519330602cf9ad376bc92f67e27b89bf"
+      },
+      "predecessor": {
+        "bytes": 9419,
+        "sha256": "3adc97d54e3061405b31edbe3143e30c755c814fb2bacb229020a7ef674ba89e",
+        "gitBlobSha1": "588aeb1c0ae2fcaab5190bfea08388115a6b120c"
+      },
+      "inverseEdits": [
+        {
+          "start": 294,
+          "removeBytes": 89,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6036,
+          "removeBytes": 82,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/integral-coupon-work-source-continuity.test.ts",
+      "current": {
+        "bytes": 3244,
+        "sha256": "45cde4419f249ffbe34e79a054733786f113999e404a480b422af51279a9e94e",
+        "gitBlobSha1": "3cd3634b5585fe19e526ccb4d8b05b448ea6301e"
+      },
+      "predecessor": {
+        "bytes": 3115,
+        "sha256": "d3fe19f347cc99df90bcd2847fc3fa998966108839fd78658e836cb093b87a96",
+        "gitBlobSha1": "75f61e6b28055a70afe4a7e9ce204a29b2d075cd"
+      },
+      "inverseEdits": [
+        {
+          "start": 249,
+          "removeBytes": 86,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2768,
+          "removeBytes": 125,
+          "restoreUtf8": "    const current=physical(row.file);expect(image(current)).toEqual(row.current);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 17364,
+        "sha256": "2c6713f7779bd5e6aefcce241e2af7f6e1570cc9ea7dbbde2619d0f79e90bf61",
+        "gitBlobSha1": "7c636594b85a4d965731b7bcdaf7cef17bf65543"
+      },
+      "predecessor": {
+        "bytes": 11832,
+        "sha256": "f56a3521a08f81bc2a040fbd70f2b4781b8f2696e96b791b2aba961745661469",
+        "gitBlobSha1": "917f04b7f2e186a137944399874536218f8eac87"
+      },
+      "inverseEdits": [
+        {
+          "start": 40,
+          "removeBytes": 184,
+          "restoreUtf8": "import {readMainMergePredecessor as readFileSync} from './helpers/migrationMergeSourceBinding';\n"
+        },
+        {
+          "start": 331,
+          "removeBytes": 623,
+          "restoreUtf8": "import {buildAdminFrontendApiAuditReport} from './helpers/migrationMergeMainReport';\n"
+        },
+        {
+          "start": 1476,
+          "removeBytes": 541,
+          "restoreUtf8": "const root=resolve(import.meta.dirname,'../..'),read=(file:string)=>readFileSync(resolve(root,file),'utf8');\n"
+        },
+        {
+          "start": 2306,
+          "removeBytes": 199,
+          "restoreUtf8": "const routeFile='workers-ts/src/routes/v1/index.ts',controllerFile='workers-ts/src/controllers/api/v1/UserMessageController.ts';\n"
+        },
+        {
+          "start": 2573,
+          "removeBytes": 453,
+          "restoreUtf8": "let report:ReturnType<typeof buildAdminFrontendApiAuditReport>|undefined;\nconst currentReport=()=>structuredClone(report??=buildAdminFrontendApiAuditReport());\n"
+        },
+        {
+          "start": 4510,
+          "removeBytes": 230,
+          "restoreUtf8": "  for(const row of p.current_sources){const source=read(row.file);expect(sourceMeta(source)).toEqual([row.bytes,row.sha256,row.git_blob_sha1]);expect(()=>assertMessageCenterCurrentSource(row.file,source)).not.toThrow();}\n"
+        },
+        {
+          "start": 6135,
+          "removeBytes": 1591,
+          "restoreUtf8": "  const source=tree(read(routeFile)),contracts=[['/user/message','UserMessageController.messageCenter'],['/user/message_system/list','UserMessageController.messageList'],['/user/message_system/detail/:id','UserMessageController.messageDetail']];\n  const actual=calls(source,source).filter(n=>ts.isPropertyAccessExpression(n.expression)&&n.expression.expression.getText(source)==='v1Routes'&&n.arguments[0]&&ts.isStringLiteral(n.arguments[0])&&contracts.some(r=>r[0]===(n.arguments[0]as ts.StringLiteral).text));\n  expect(actual).toHaveLength(3);\n  for(const [index,n]of actual.entries()){\n   expect(n.expression.getText(source)).toBe('v1Routes.get');expect(n.arguments).toHaveLength(4);\n   expect(n.arguments[0]!.getText(source)).toBe(JSON.stringify(contracts[index]![0]));\n   expect(compact(n.arguments[2]!.getText(source))).toBe('authMiddleware({force:true})');\n   expect(n.arguments[3]!.getText(source)).toBe(contracts[index]![1]);\n   const cache=n.arguments[1]!;expect(ts.isArrowFunction(cache)).toBe(true);if(!ts.isArrowFunction(cache))throw Error('cache handler missing');\n   expect(cache.modifiers?.some(m=>m.kind===ts.SyntaxKind.AsyncKeyword)).toBe(true);\n   expect(cache.parameters.map(x=>x.name.getText(source))).toEqual(['c','next']);\n   const headers=calls(cache,source,'c.header');expect(headers).toHaveLength(1);expect(headers[0]!.arguments.map(a=>ts.isStringLiteral(a)?a.text:null)).toEqual(['Cache-Control','private, no-store']);\n   expect(compact(cache.getText(source)).endsWith('awaitnext();}')).toBe(true);\n"
+        },
+        {
+          "start": 7991,
+          "removeBytes": 1723,
+          "restoreUtf8": "  const source=tree(read('workers-ts/src/services/message/MessageCenterService.ts')),center=method(source,'center'),list=method(source,'list');\n  const queries=calls(center,source).map(n=>compact(n.getText(source)));\n  expect(queries.filter(q=>q==='tx.select().from(systemMessage).where(visibleSystemMessageWhere(actor.uid)).orderBy(desc(systemMessage.addTime),desc(systemMessage.id)).limit(1)')).toHaveLength(1);\n  const statements:ts.TaggedTemplateExpression[]=[];function visit(n:ts.Node){if(ts.isTaggedTemplateExpression(n)&&n.tag.getText(source)==='sql')statements.push(n);ts.forEachChild(n,visit);}visit(list);\n  expect(statements).toHaveLength(1);const sql=compact(statements[0]!.getText(source));\n  for(const fragment of ['WITHvisibleASMATERIALIZED(','FROMpublic.system_messagemWHEREm.status=1ANDm.is_del=0ANDm.typeIN(0,1)ANDm.user_idIN(0,${actor.uid})',\n   'pageASMATERIALIZED(','SELECT*FROMvisibleORDERBYadd_timeDESC,idDESCLIMIT${q.limit}OFFSET${(q.page-1)*q.limit}',\n   '(SELECTcount(*)::integerFROMvisible)AStotal','(SELECTcount(*)::integerFROMvisibleWHERENOTseen)ASunread',\n   'jsonb_agg(to_jsonb(p)ORDERBYp.add_timeDESC,p.idDESC)','r.uid=${actor.uid}ANDr.message_id=m.idANDr.is_read=1'])expect(sql).toContain(fragment);\n  const controller=tree(read(controllerFile));for(const[name,target]of[['messageCenter','center'],['messageList','list'],['messageDetail','detail']]){\n   const fn=controller.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name);expect(fn).toBeDefined();expect(calls(fn!,controller,'service.'+target)).toHaveLength(1);\n"
+        },
+        {
+          "start": 9718,
+          "removeBytes": 1371,
+          "restoreUtf8": "  expect(read('workers-ts/src/services/message/UserMessageVisibility.ts')).toContain('inArray(systemMessage.type, [0, 1])');\n"
+        },
+        {
+          "start": 11186,
+          "removeBytes": 1196,
+          "restoreUtf8": "  const actual=currentReport(),before=reverseMessageCenterReport(actual),proof=p.api_report;\n"
+        },
+        {
+          "start": 13215,
+          "removeBytes": 1035,
+          "restoreUtf8": "  for(const row of actual.backend.rootRouteSources)expect(sha(read(row.file).replace(/\\r\\n?/gu,'\\n'))).toBe(row.sha256);\n"
+        },
+        {
+          "start": 15697,
+          "removeBytes": 592,
+          "restoreUtf8": "  expect(()=>peelMessageCenterSourceIfPresent(routeFile,read(routeFile),bad)).toThrow();expect(()=>peelMessageCenterReportIfPresent(currentReport(),bad)).toThrow();\n"
+        },
+        {
+          "start": 16448,
+          "removeBytes": 717,
+          "restoreUtf8": "  const changed=currentReport();if(kind==='count')changed.counts.callSites++;if(kind==='path')changed.calls[0]!.path+='/unknown';if(kind==='handler')changed.backend.registeredRoutes[0]!.handler='Unknown.handler';if(kind==='source')changed.frontendSources[0]!.sha256='0'.repeat(64);if(kind==='line')changed.calls[0]!.line++;if(kind==='extra')Object.assign(changed,{unreviewed:true});if(kind==='missing')changed.calls.pop();if(kind==='order')changed.calls.reverse();if(kind==='methodology')changed.methodology.scope+='unknown';\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/v2-coupon-compatibility-migration.test.ts",
+      "current": {
+        "bytes": 5595,
+        "sha256": "3a6b146706888126ed55ee8e89e2cf53c3c63934729c033d0f14b8ad129f7cfb",
+        "gitBlobSha1": "7946988589eac6bf2a4ccc9b59322568ff6d5efe"
+      },
+      "predecessor": {
+        "bytes": 5223,
+        "sha256": "d93b549bba568f96766547aa6d734065fc7f4cd8d480c5dacef3254624984580",
+        "gitBlobSha1": "265789320162aface2a1a58a151f4eb16ff1a5b6"
+      },
+      "inverseEdits": [
+        {
+          "start": 1863,
+          "removeBytes": 116,
+          "restoreUtf8": "  it(\"mounts the three PHP routes with the exact original auth boundaries\", () => {\n"
+        },
+        {
+          "start": 2076,
+          "removeBytes": 133,
+          "restoreUtf8": "      'v2Routes.get(\"/new_coupon\", authMiddleware({ force: true }), UserActivityController.couponNewV2)',\n"
+        },
+        {
+          "start": 2246,
+          "removeBytes": 142,
+          "restoreUtf8": "      'v2Routes.get(\"/get_today_coupon\", authMiddleware({ force: false }), UserActivityController.couponTodayV2)',\n"
+        },
+        {
+          "start": 2537,
+          "removeBytes": 286,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}

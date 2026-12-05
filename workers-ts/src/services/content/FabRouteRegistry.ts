@@ -1,7 +1,10 @@
+import { legacyExchangeOrderList } from '../../../../view/common/orderListRoute';
+import { publicReviewQuery,publicReviewListPath,publicReviewDetailPath,legacyPublicReviewListPath,legacyPublicReviewDetailPath } from '../../../../view/common/publicProductReviewRoute';
+import { buyerReviewLegacyPath,buyerReviewQuery,buyerReviewPageRoute } from '../../../../view/common/buyerReviewRoute';
 import { resolveCommunityPageRoute } from "../../../../view/common/communityRoute";
 import { resolveCustomerWorkPageRoute } from '../../../../view/common/customerWorkRoute';
 import { divisionStaffInviteReturnPath, parseDivisionStaffInviteRoute } from '../../../../view/common/divisionStaff';
-
+import { legacyInviteLotteryPath, resolveLegacyInviteLotteryRoute } from '../../../../view/common/legacyInviteLottery';
 export type LegacyRouteCoverage = "candidate_covered" | "partial_replacement";
 
 export interface LegacyRouteRule {
@@ -44,6 +47,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/delivery/scanDetail",
   "/pages/merchant/statistics",
   "/pages/merchant/orders",
+  "/pages/merchant/assignedOrders",
   "/pages/merchant/orderDetail",
   "/pages/merchant/delivery",
   "/pages/merchant/refund",
@@ -94,6 +98,9 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/order/detail",
   "/pages/order/express",
   "/pages/order/reply",
+  "/pages/goods/goods_comment_con/index",
+  "/pages/goods/goods_comment_list/index",
+  "/pages/goods/goods_comment_con/comment_con",
   "/pages/order/refundApply",
   "/pages/order/refundList",
   "/pages/order/refundDetail",
@@ -101,6 +108,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/user/integral",
   "/pages/user/sign",
   "/pages/user/signRecords",
+  "/pages/user/settings",
   "/pages/user/profile",
   "/pages/user/memberCode",
   "/pages/user/agreements",
@@ -109,6 +117,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/user/messageDetail",
   "/pages/user/integralLogs",
   "/pages/user/kefu",
+  "/pages/user/wallet",
   "/pages/user/balanceLogs",
   "/pages/user/address",
   "/pages/user/collect",
@@ -126,6 +135,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/user/promoterRank",
   "/pages/user/commissionRank",
   "/pages/users/user_distribution_level/index",
+  "/pages/user/inviteFriend",
   "/pages/user/spread",
   "/pages/users/distributor/apply",
   "/pages/users/agent/apply",
@@ -144,6 +154,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/annex/offline_pay/index",
   "/pages/annex/offline_result/index",
   "/pages/user/invoice",
+  "/pages/user/invoiceOrder",
   "/pages/goods/search",
   "/pages/goods/commentList",
   "/pages/goods/commentDetail",
@@ -161,6 +172,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/columnGoods/live_list/index",
   "/pages/order/payResult",
   "/pages/user/level",
+  "/pages/user/spendingRecords",
   "/pages/user/growthRecords",
   "/pages/user/recharge",
   "/pages/user/message",
@@ -208,14 +220,14 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/users/user_vip_areer/index": { target: "/pages/user/growthRecords", coverage: "candidate_covered" },
   "/pages/users/message_center/index": { target: "/pages/user/message", coverage: "candidate_covered" },
   "/pages/users/message_center/messageDetail": { target: "/pages/user/messageDetail", coverage: "candidate_covered" },
-  "/pages/users/user_invoice_order/index": { target: "/pages/user/invoice", coverage: "partial_replacement" },
+  "/pages/users/user_invoice_order/index": { target: "/pages/user/invoiceOrder", coverage: "partial_replacement", queryAliases: { order_id: "orderId" } },
   "/pages/users/scan_login/index": { target: "/pages/auth/scanLogin", coverage: "candidate_covered" },
   "/pages/users/user_invoice_list/index": { target: "/pages/user/invoice", coverage: "candidate_covered" },
   "/pages/users/user_invoice_form/index": { target: "/pages/user/invoice", coverage: "partial_replacement" },
   "/pages/users/wechat_login/index": { target: "/pages/auth/login", coverage: "partial_replacement" },
   "/pages/users/binding_phone/index": { target: "/pages/user/phone", coverage: "candidate_covered" },
   "/pages/users/retrievePassword/index": { target: "/pages/auth/reset", coverage: "candidate_covered" },
-  "/pages/users/user_set/index": { target: "/pages/user/profile", coverage: "partial_replacement" },
+  "/pages/users/user_set/index": { target: "/pages/user/settings", coverage: "partial_replacement" },
   "/pages/users/user_info/index": { target: "/pages/user/profile", coverage: "candidate_covered" },
   "/pages/users/privacy/index": { target: "/pages/user/legalContent", coverage: "partial_replacement" },
   "/pages/users/user_agreement_list/index": { target: "/pages/user/agreements", coverage: "candidate_covered" },
@@ -223,7 +235,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/users/visit_list/index": { target: "/pages/user/visitHistory", coverage: "partial_replacement" },
   "/pages/users/user_sgin/index": { target: "/pages/user/sign", coverage: "candidate_covered" },
   "/pages/users/user_sgin_list/index": { target: "/pages/user/signRecords", coverage: "candidate_covered" },
-  "/pages/users/user_money/index": { target: "/pages/user/balanceLogs", coverage: "partial_replacement" },
+  "/pages/users/user_money/index": { target: "/pages/user/wallet", coverage: "partial_replacement" },
   "/pages/users/user_bill/index": { target: "/pages/user/balanceLogs", coverage: "candidate_covered" },
   "/pages/users/user_integral/index": { target: "/pages/user/points", coverage: "candidate_covered" },
   "/pages/users/user_integral_detail/index": { target: "/pages/user/integralLogs", coverage: "candidate_covered" },
@@ -276,12 +288,13 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/annex/vip_paid_active/index": { target: "/pages/annex/vip_active/index", coverage: "candidate_covered" },
   "/pages/annex/vip_paid_rights/index": { target: "/pages/user/vipRights", coverage: "candidate_covered" },
   "/pages/annex/vip_grade/index": { target: "/pages/user/level", coverage: "candidate_covered" },
+  "/pages/annex/record_list/index": { target: "/pages/user/spendingRecords", coverage: "candidate_covered" },
   "/pages/annex/vip_grade_active/index": { target: "/pages/user/levelActivation", coverage: "candidate_covered" },
   "/pages/annex/vip_coupon/index": { target: "/pages/user/memberCoupons", coverage: "candidate_covered" },
   "/pages/annex/vip_clause/index": { target: "/pages/user/memberClause", coverage: "candidate_covered" },
   "/pages/annex/special/index": { target: "/pages/diy/detail", coverage: "candidate_covered" },
 
-  "/pages/extension/invite_friend/index": { target: "/pages/user/spread", coverage: "candidate_covered" },
+  "/pages/extension/invite_friend/index": { target: "/pages/user/inviteFriend", coverage: "candidate_covered" },
   "/pages/extension/customer_list/chat": { target: "/pages/user/kefu", coverage: "candidate_covered" },
   "/pages/extension/news_list/index": { target: "/pages/article/list", coverage: "candidate_covered" },
   "/pages/extension/news_details/index": { target: "/pages/article/detail", coverage: "candidate_covered" },
@@ -298,7 +311,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
     queryAliases: { order_id: "orderId", totalPrice: "amount" },
   },
   "/pages/goods/goods_comment_list/index": { target: "/pages/goods/commentList", coverage: "candidate_covered" },
-  "/pages/goods/goods_comment_con/index": { target: "/pages/order/reply", coverage: "candidate_covered" },
+  "/pages/goods/goods_comment_con/index": { target: "/pages/order/reply", coverage: "partial_replacement" },
   "/pages/goods/goods_comment_con/comment_con": { target: "/pages/goods/commentDetail", coverage: "candidate_covered" },
   "/pages/goods/goods_comment_con/lottery_comment": { target: "/pages/order/reply", coverage: "partial_replacement" },
   "/pages/goods/goods_logistics/index": { target: "/pages/order/express", coverage: "candidate_covered" },
@@ -316,7 +329,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/goods/lottery/wheel/index": { target: "/pages/activity/lottery", coverage: "candidate_covered" },
   "/pages/goods/lottery/grids/record": { target: "/pages/activity/lotteryRecords", coverage: "candidate_covered" },
   "/pages/goods/order_after_details/index": { target: "/pages/order/refundDetail", coverage: "partial_replacement" },
-  "/pages/goods/goodsDiscover/index": { target: "/pages/discover/index", coverage: "partial_replacement" },
+  "/pages/goods/goodsDiscover/index": { target: "/pages/goods/productCommunity", coverage: "partial_replacement" },
 
   "/pages/discover/discoverUser/index": { target: "/pages/discover/workspace", coverage: "partial_replacement" },
   "/pages/discover/discoverCreate/index": { target: "/pages/discover/workspace", coverage: "partial_replacement" },
@@ -382,6 +395,25 @@ function resolveLegacyActivityDetail(query: string): string {
 }
 
 export function resolveRegisteredPageRoute(path: string, query = ""): string {
+  if (path === '/pages/users/user_bill/index' || path === '/pages/user/balanceLogs') {
+    if (query === '') return '/pages/user/balanceLogs';
+    return query.length === 6 && /^type=[012]$/u.test(query) ? '/pages/user/balanceLogs?' + query : '';
+  }
+  if([publicReviewListPath,publicReviewDetailPath,legacyPublicReviewListPath,legacyPublicReviewDetailPath].includes(path)){
+    const detail=path===publicReviewDetailPath||path===legacyPublicReviewDetailPath;
+    try{return(detail?publicReviewDetailPath+'?id=':publicReviewListPath+'?productId=')+publicReviewQuery(query,detail);}catch{return '';}
+  }
+  if(path===buyerReviewLegacyPath||path==='/pages/order/reply'){
+    try { const q=buyerReviewQuery(query,path===buyerReviewLegacyPath);return buyerReviewPageRoute(q); } catch { return ''; }
+  }
+  const exchange = legacyExchangeOrderList(path, query);
+  if (exchange !== null) return exchange;
+  if (path === '/pages/users/user_set/index' || path === '/pages/user/settings') return query === '' ? '/pages/user/settings' : '';
+  if (path === '/pages/goods/goodsDiscover/index' || path === '/pages/goods/productCommunity') {
+    const pattern = path === '/pages/goods/goodsDiscover/index' ? /^id=([1-9]\d{0,9})$/u : /^productId=([1-9]\d{0,9})$/u;
+    const match = pattern.exec(query);
+    return match && match[0] === query && Number(match[1]) <= 2_147_483_647 ? '/pages/goods/productCommunity?productId=' + match[1] : '';
+  }
   const community = resolveCommunityPageRoute(path, query);
   if (community !== null) return community;
   const work = resolveCustomerWorkPageRoute(path, query);
@@ -401,6 +433,10 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
   }
   if (path === "/pages/activity/goods_details/index") return resolveLegacyActivityDetail(query);
   if (path === "/pages/activity/integralDetail") return resolveLegacyActivityDetail(`${query}&type=4`);
+  if (path === legacyInviteLotteryPath) {
+    const invite = resolveLegacyInviteLotteryRoute(query);
+    if (invite !== null) return invite;
+  }
   const rule = LEGACY_ROUTE_RULES[path];
   const target = rule?.target ?? path;
   if (!REGISTERED_PAGE_ROUTES.has(target)) return "";

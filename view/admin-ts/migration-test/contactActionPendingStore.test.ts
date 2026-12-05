@@ -1,0 +1,10 @@
+import {describe,it,expect} from 'vitest';
+import {createContactActionPendingStore} from '../src/utils/contactActionPendingStore';
+import {readActionPending} from '../src/utils/contactActionIntent';
+/** Runs only when the test host supplies real IndexedDB; the remapping wrapper
+ * uses a unique test database and never opens or deletes the product database. */
+const native=typeof indexedDB!=='undefined'&&typeof crypto!=='undefined';
+const pending=(id:string)=>readActionPending({version:1,requestId:id,fingerprint:'a'.repeat(64),actionId:7,actionKey:'b'.repeat(64),actionType:'AUTO_TAG',actionVersion:3,observedStateHash:'c'.repeat(64),operation:'CLOSE',fromStatus:'UNKNOWN',actorId:1,corpId:'corp',scopeKey:'d'.repeat(64),ownerNonce:'abcdefab-1234-4234-8234-123456789abc'});
+describe.skipIf(!native)('native IndexedDB contact action slot',()=>{
+ it('commits reserve and preserves another slot on terminal CAS',async()=>{const name='contact-action-test-'+crypto.randomUUID();const factory={open:(_name:string,version?:number)=>indexedDB.open(name,version)} as unknown as IDBFactory;const locks={request:async(_name:string,_options:unknown,fn:()=>Promise<unknown>)=>fn()} as unknown as LockManager;const store=createContactActionPendingStore(factory,locks);const p=pending('12345678-1234-4234-8234-123456789abc'),q=pending('22345678-1234-4234-8234-123456789abc');try{await store.reserve(q);const conflict=readActionPending({...q,ownerNonce:'bbbbbbbb-1234-4234-8234-123456789abc'});await expect(store.clearTerminal(conflict)).rejects.toThrow();expect(await store.load()).toEqual(q);expect(await store.clearTerminal(p)).toEqual({remaining:q});expect(await store.load()).toEqual(q);await expect(store.reserve(p)).rejects.toThrow();expect(await store.load()).toEqual(q);await store.clearTerminal(q);expect(await store.load()).toBeNull();}finally{await new Promise<void>((resolve,reject)=>{const r=indexedDB.deleteDatabase(name);r.onsuccess=()=>resolve();r.onerror=r.onblocked=()=>reject(Error('test cleanup failed'));});}});
+});

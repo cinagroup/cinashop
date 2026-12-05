@@ -1,0 +1,123 @@
+{
+  "predecessorCommit": "07cae0deacb6398fb4ab9a4f03e68977a9f3abd0",
+  "auth": {
+    "file": "workers-ts/src/services/wechat/WechatAuthService.ts",
+    "current": {
+      "bytes": 74366,
+      "sha256": "07fa218ef7bc0ac5d6668016a1f6dfb23170bab615af9e420551ce5972e3cb2b",
+      "gitBlobSha1": "816cb3783179b966ce7dd92db2905363f220cc7b"
+    },
+    "predecessor": {
+      "bytes": 73696,
+      "sha256": "90d0608ec756d476af217d13a80144101867261c37ed7b349fd2f4f229b532e7",
+      "gitBlobSha1": "ec78cedc66ef26abff417002d3da7c5e433aac0e"
+    },
+    "inverseEdits": [
+      {
+        "start": 30542,
+        "removeBytes": 99,
+        "restoreUtf8": "    const uid = await this.reconcileVerifiedIdentity(identity);\n"
+      },
+      {
+        "start": 32392,
+        "removeBytes": 111,
+        "restoreUtf8": "    const uid = await this.reconcileVerifiedIdentity({ ...pending, phone });\n"
+      },
+      {
+        "start": 64343,
+        "removeBytes": 31,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 66152,
+        "removeBytes": 0,
+        "restoreUtf8": "      const now = Math.floor(Date.now() / 1000);\n"
+      },
+      {
+        "start": 66725,
+        "removeBytes": 51,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 69761,
+        "removeBytes": 394,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 70172,
+        "removeBytes": 0,
+        "restoreUtf8": "        const firstOfficialBinding = subscription && !exact.length;\n        if (firstOfficialBinding) await tx.execute(sql`SELECT pg_advisory_xact_lock(505602, 0)`);\n"
+      },
+      {
+        "start": 70757,
+        "removeBytes": 446,
+        "restoreUtf8": "        if (firstOfficialBinding) {\n          if (user.status !== 1) throw new ValidateException('已被禁止,请联系管理员');\n          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now, { ...user, unionid: params.unionid ?? \"\" });\n"
+      },
+      {
+        "start": 73272,
+        "removeBytes": 236,
+        "restoreUtf8": "          subscribeTime: now,\n"
+      }
+    ]
+  },
+  "callback": {
+    "file": "workers-ts/src/services/wechat/WechatCallbackService.ts",
+    "current": {
+      "bytes": 50761,
+      "sha256": "26a19a2f6fbdde604aa26672a037730e60d2d42bb3d3b417b21a85fceae62015",
+      "gitBlobSha1": "54c951a2dc00de941922e9411e0b5acb6020dfde"
+    },
+    "predecessor": {
+      "bytes": 50777,
+      "sha256": "5ea39931fb49cef001b6781cf9def0b3734b208df89910bdd3a80e28bed867b9",
+      "gitBlobSha1": "0ccbe6b9c8feafc373b76101bedfedfc75a0e30e"
+    },
+    "inverseEdits": [
+      {
+        "start": 42394,
+        "removeBytes": 66,
+        "restoreUtf8": "        subscribeTime: subscribe ? profile?.subscribeTime ?? event.eventTime : 0,\n"
+      }
+    ]
+  },
+  "lottery": {
+    "file": "workers-ts/src/services/activity/LotteryService.ts",
+    "current": {
+      "bytes": 34092,
+      "sha256": "8187391398d1cb51698a2ae01c50cb98e04f239aba4cf844051d304047a46aa8",
+      "gitBlobSha1": "54bf4e9dbf4365e10a3db506c30fb6d2b4a09d0f"
+    },
+    "predecessor": {
+      "bytes": 32652,
+      "sha256": "f567c3d6235e02d0302a76c5a77f766c02fdd929afe0bceb9aeab2feb0c9ba56",
+      "gitBlobSha1": "ca0f519a1e3e0c585743052560d2a9b90ad28c6f"
+    },
+    "inverseEdits": [
+      {
+        "start": 151,
+        "removeBytes": 6,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 5166,
+        "removeBytes": 372,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 5701,
+        "removeBytes": 49,
+        "restoreUtf8": "    .where(\n      and(\n        eq(luckLottery.factor, factor),\n        eq(luckLottery.status, 1),\n        eq(luckLottery.isDel, 0),\n        lte(luckLottery.startTime, now),\n        gte(luckLottery.endTime, now),\n      ),\n    )\n"
+      },
+      {
+        "start": 10829,
+        "removeBytes": 1147,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 26070,
+        "removeBytes": 150,
+        "restoreUtf8": "        lottery.startTime > now || lottery.endTime < now\n"
+      }
+    ]
+  }
+}

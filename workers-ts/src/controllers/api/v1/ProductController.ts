@@ -11,6 +11,7 @@ import { StoreCategoryService } from "@/services/product/StoreCategoryService";
 import { ProductExperienceService } from "@/services/product/ProductExperienceService";
 import { PublicCatalogService, normalizeCatalogPage } from "@/services/product/PublicCatalogService";
 import { RecommendationNavigationService } from "@/services/product/RecommendationNavigationService";
+import { SearchDiscoveryReadService } from "@/services/product/SearchDiscoveryReadService";
 import { PresaleSkuCatalogService } from "@/services/activity/PresaleSkuCatalogService";
 import { memberLevelRecommendationsPage } from '@/services/product/MemberLevelRecommendationsInput';
 import { MemberLevelRecommendationsService } from '@/services/product/MemberLevelRecommendationsService';
@@ -26,6 +27,7 @@ import { themeDeadlines } from '@/services/content/ThemeReadService';
 import { readProductCommunity } from '@/services/product/ProductDetailDesignData';
 import { publicProductPictures, renderProductPictures } from '@/services/activity/ProductAssetPolicy';
 import { productEstimate } from './PublicProductEstimateController';
+import { ordinaryCatalogueScope } from "@/services/product/OrdinaryCatalogueInput";
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
 
@@ -44,17 +46,16 @@ export async function productCommunity(c:C){
  * 对应 PHP StoreProduct::lst
  */
 export async function lst(c: C) {
-  const q = c.req.query();
+  c.header("Cache-Control", "private, no-store");
+  const q = c.req.query(), query = new URL(c.req.url).searchParams;
+  const scope = ordinaryCatalogueScope(query);
   const params: GoodsListParams = {
-    ...publicCategoryQuery(new URL(c.req.url).searchParams),
+    ...publicCategoryQuery(query),
     store_name: q.store_name || q.keyword,
     cate_id: q.cate_id,
-    brand_id: q.brand_id,
-    store_label_id: q.store_label_id,
     priceOrder: (q.priceOrder as "" | "asc" | "desc") || "",
     salesOrder: (q.salesOrder as "" | "asc" | "desc") || "",
     news: q.news ? Number(q.news) : undefined,
-    ids: q.ids,
     promotions_type: q.promotions_type ? Number(q.promotions_type) : undefined,
     defaultOrder: q.defaultOrder !== undefined ? Number(q.defaultOrder) : undefined,
     page: q.page ? Number(q.page) : 1,
@@ -63,7 +64,7 @@ export async function lst(c: C) {
 
   const uid = c.get("uid");
   const svc = new StoreProductService(c.get("container"), c.env);
-  const { list, count } = await svc.getGoodsList(params, uid);
+  const { list, count } = await svc.getGoodsList(params, uid, scope);
   return jsonOk(c, { list, count });
 }
 
@@ -181,15 +182,16 @@ export async function brand(c: C) {
 
 /** GET /api/search/filter — promotions, brands and store labels for current filters. */
 export async function searchFilter(c: C) {
-  return jsonOk(c, await new PublicCatalogService(c.get("container"), c.env).searchFilter(catalogParams(c)));
+  c.header("Cache-Control", "private, no-store");
+  return jsonOk(c, await new PublicCatalogService(c.get("container"), c.env).searchFilter(catalogParams(c), ordinaryCatalogueScope(new URL(c.req.url).searchParams), c.get("uid") ?? 0));
 }
 
 /** GET /api/search/recommend/:type */
 export async function searchRecommend(c: C) {
-  const type = Number(c.req.param("type"));
-  const rank = type === 2 ? "star" : type === 3 ? "collect" : "sales";
-  return jsonOk(c, await new PublicCatalogService(c.get("container"), c.env)
-    .recommend(c.get("uid") ?? 0, { rank, limit: 8 }));
+  c.header("Cache-Control", "private, no-store");
+  c.header("Referrer-Policy", "no-referrer");
+  return jsonOk(c, await new SearchDiscoveryReadService(c.get("container"), c.env)
+    .preview(c.get("uid") ?? 0, c.req.param("type")));
 }
 
 /** GET /api/product/rank/category */

@@ -1,0 +1,65 @@
+{
+  "predecessorCommit": "a5f10d26e8cf9c71c43b5640532b964f2a77c090",
+  "sources": [
+    {
+      "file": "workers-ts/scripts/product-detail-design-coverage.ts",
+      "current": {
+        "bytes": 66823,
+        "sha256": "57af33028de17a963bc129d5bbca6d2e30994ef3e6a7194de1790ed590da2086",
+        "gitBlobSha1": "71d84905674b972ffc9106e2f0794db41ef94b8d"
+      },
+      "predecessor": {
+        "bytes": 66065,
+        "sha256": "87008ccd524117c9482998eae17d3a29fd851df142129ddad2ad106b86d81877",
+        "gitBlobSha1": "53457769efb9901031153e7bd9455c3c00a9c6ea"
+      },
+      "inverseEdits": [
+        {
+          "start": 57317,
+          "removeBytes": 184,
+          "restoreUtf8": "    '(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(activity.specs??base.specs,[]):[]',\n"
+        },
+        {
+          "start": 57748,
+          "removeBytes": 298,
+          "restoreUtf8": "    'ensure=design.showService.includes(2)?await readDetailEnsures(tx,product):[]','gallery.length>20','replyCount:stats?.sum_count??0')\n"
+        },
+        {
+          "start": 58130,
+          "removeBytes": 511,
+          "restoreUtf8": "    && data.call('readActivityDetailDesign','readDetailEnsures','tx','product')\n"
+        },
+        {
+          "start": 59185,
+          "removeBytes": 227,
+          "restoreUtf8": "    && s('activity').in('seckillDetail','REPEATABLE READ, READ ONLY','seckillDetailSnapshot(id,now)')\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-product-detail-design-coverage.test.ts",
+      "current": {
+        "bytes": 55498,
+        "sha256": "495775641124950b4a1a307bb309cfc46bdd472625f2e147d06c86c9b5974ef3",
+        "gitBlobSha1": "40081034bdc050d2ad0538b9af7b944f0150c724"
+      },
+      "predecessor": {
+        "bytes": 54482,
+        "sha256": "01f4856cad0f2b23fec34f3da7395f1848dbaa514b5794d465683be5e74443ed",
+        "gitBlobSha1": "73f70d136a93a593e7357a3b8d253cf6c23361fe"
+      },
+      "inverseEdits": [
+        {
+          "start": 29398,
+          "removeBytes": 378,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 30415,
+          "removeBytes": 746,
+          "restoreUtf8": "  ['activity real ensures call', 'data', 'await readDetailEnsures(tx,product)', '[]', 'activityConsumers'],\n"
+        }
+      ]
+    }
+  ]
+}

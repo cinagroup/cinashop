@@ -1,3 +1,5 @@
+import type { SeckillVisitRecoveryMessage } from './services/activity/SeckillVisitEventService';
+import type { SeckillVisitMessage } from './services/activity/SeckillVisitEventService';
 import type { PurchasedProductLabelMessage, PurchasedProductLabelDispatch } from './services/order/PurchasedProductLabelQueue';
 import type {RechargeRefundNoticeMessage,RechargeRefundNoticeDispatch}from '@/services/payment/RechargeRefundNoticeQueue';
 import type {UserLabelSyncMessage} from './services/admin/AdminUserLabelSyncQueue';
@@ -86,6 +88,9 @@ export interface Env extends Omit<WorkerBindings, "ALLOWED_ORIGINS" | "PC_AUTH_A
   OFFLINE_H5_RETURN_ORIGIN?: string;
   /** Canonical public H5 origin for storefront sharing; independent of API/PC hosts. */
   PUBLIC_H5_ORIGIN?: string;
+  /** Independently commissioned legacy site_url for temporary seckill scans.
+   * Set only after the ticket and scan-delivery schemas and roles are ready. */
+  SECKILL_QR_CALLBACK_SITE_ORIGIN?: string;
   /** Explicit HTTPS image origins for imported public WeChat follow-code media. */
   WECHAT_FOLLOW_IMAGE_ORIGINS?: string;
   /** 阿里云物流市场 AppCode；优先于旧 system_config 中的同名配置。 */
@@ -206,6 +211,8 @@ export interface Env extends Omit<WorkerBindings, "ALLOWED_ORIGINS" | "PC_AUTH_A
 
   // ─── Queues ───────────────────────────────────────────
   /** 订单领域队列；支付 outbox 消息有可重试消费者，历史消息仍只兼容告警。 */
+  /** Enable after commissioning the visit event table and recovery reader. */
+  SECKILL_VISIT_RECOVERY_ENABLED?: string;
   ORDER_QUEUE: Queue<OrderMessage>;
 
 }
@@ -520,6 +527,8 @@ export interface PaymentReconciliationDispatchMessage {
 }
 
 export type OrderMessage =
+  | SeckillVisitRecoveryMessage
+  | SeckillVisitMessage
   | PurchasedProductLabelMessage
   | PurchasedProductLabelDispatch
   | RechargeRefundNoticeMessage

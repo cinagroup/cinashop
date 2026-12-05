@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import type { AppVariables, Env } from "@/env";
 import { StoreOrderWriteoffService, type WriteoffLineInput } from "@/services/order/StoreOrderWriteoffService";
 import { StoreOperationsService } from "@/services/store/StoreOperationsService";
+import { hasCheckoutPickupCoordinateQuery, locationOrderedPickupStores, parseCheckoutPickupCoordinates } from "@/services/store/CheckoutPickupDiscovery";
 import { ValidateException } from "@/utils/errors";
 import { jsonOk } from "@/utils/json";
 import * as DeliveryWorkbenchWriteoff from "./DeliveryWorkbenchWriteoffController";
@@ -61,8 +62,14 @@ function memberOrderIdFrom(body: Record<string, unknown>): unknown {
 }
 
 export async function publicPickupStores(c: C) {
+  const query = new URL(c.req.url).searchParams;
+  if (hasCheckoutPickupCoordinateQuery(query)) {
+    c.header("Cache-Control", "private, no-store");
+    c.header("Referrer-Policy", "no-referrer");
+  }
+  const coordinates = parseCheckoutPickupCoordinates(query);
   const rows = await new StoreOperationsService(c.get("container")).publicPickupStores();
-  return jsonOk(c, rows);
+  return jsonOk(c, coordinates ? locationOrderedPickupStores(rows, coordinates) : rows);
 }
 
 export async function operatorProfile(c: C) {

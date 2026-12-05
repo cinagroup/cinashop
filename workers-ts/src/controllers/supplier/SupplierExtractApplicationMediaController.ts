@@ -1,11 +1,11 @@
 import type {Context,MiddlewareHandler} from 'hono';
-import type {AppVariables,Env} from '@/env';
+import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import {ValidateException} from '@/utils/errors';
 import {jsonOk} from '@/utils/json';
 import {parseSupplierExtractApplicationMediaQuery,SupplierExtractApplicationMediaService} from '@/services/supplier/SupplierExtractApplicationMediaService';
 import {categoryActor} from './SupplierProductCategoryController';
-type C=Context<{Bindings:Env;Variables:AppVariables}>;
-export const privateResponse:MiddlewareHandler<{Bindings:Env;Variables:AppVariables}>=async(c,next)=>{
+type C=Context<AppHonoEnv>;
+export const privateResponse:MiddlewareHandler<AppHonoEnv>=async(c,next)=>{
  c.header('Cache-Control','private, no-store, max-age=0');c.header('Pragma','no-cache');await next();
 };
 export async function read(c:C){

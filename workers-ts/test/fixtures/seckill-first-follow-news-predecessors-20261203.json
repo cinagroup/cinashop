@@ -1,0 +1,163 @@
+{
+  "predecessorCommit": "ea0c2adef04f55bd82406dfcb5e4c7e317f39098",
+  "lottery": {
+    "file": "workers-ts/src/services/activity/LotteryService.ts",
+    "current": {
+      "bytes": 34818,
+      "sha256": "497d72d53eb668369f261819dd222bc513f4aeb380f5b4c57dc56deaa16af1b8",
+      "gitBlobSha1": "a3bc343a3b3e12a2fdd710aa633dc6e6d7b30b0d"
+    },
+    "predecessor": {
+      "bytes": 34092,
+      "sha256": "8187391398d1cb51698a2ae01c50cb98e04f239aba4cf844051d304047a46aa8",
+      "gitBlobSha1": "54bf4e9dbf4365e10a3db506c30fb6d2b4a09d0f"
+    },
+    "inverseEdits": [
+      {
+        "start": 0,
+        "removeBytes": 114,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 11102,
+        "removeBytes": 654,
+        "restoreUtf8": "export async function grantOfficialSubscriptionLotteryChance(tx: DbClient, parent: number, now: number) {\n"
+      },
+      {
+        "start": 11852,
+        "removeBytes": 97,
+        "restoreUtf8": "      SELECT lottery_num_term,spread_num,lottery_num FROM ONLY public.luck_lottery\n"
+      },
+      {
+        "start": 12027,
+        "removeBytes": 33,
+        "restoreUtf8": "    ), eligibility AS (\n"
+      },
+      {
+        "start": 12357,
+        "removeBytes": 80,
+        "restoreUtf8": "      END AS referrals FROM activity a\n"
+      }
+    ]
+  },
+  "callback": {
+    "file": "workers-ts/src/services/wechat/WechatCallbackService.ts",
+    "current": {
+      "bytes": 51472,
+      "sha256": "aabcb455c610b7a77174f63b749a484da8f57cc638b80af189b3faeffdd567ec",
+      "gitBlobSha1": "7b1e2a468f366d4135b98edcbdacc439bd1e081c"
+    },
+    "predecessor": {
+      "bytes": 50761,
+      "sha256": "26a19a2f6fbdde604aa26672a037730e60d2d42bb3d3b417b21a85fceae62015",
+      "gitBlobSha1": "54c951a2dc00de941922e9411e0b5acb6020dfde"
+    },
+    "inverseEdits": [
+      {
+        "start": 1585,
+        "removeBytes": 213,
+        "restoreUtf8": "import { persistSeckillQrScanInTx, processSeckillQrScanDelivery, dispatchPendingSeckillQrScans } from './SeckillQrCallbackDelivery';\n"
+      },
+      {
+        "start": 7287,
+        "removeBytes": 108,
+        "restoreUtf8": "type CompletedScan = { kind: 'seckill-delivery'; result: 'already-completed' | 'dead' };\n"
+      },
+      {
+        "start": 21245,
+        "removeBytes": 154,
+        "restoreUtf8": "    const [generic, scans] = await Promise.all([\n"
+      },
+      {
+        "start": 21457,
+        "removeBytes": 173,
+        "restoreUtf8": "      onlyOutboxId === undefined && this.env.SECKILL_QR_CALLBACK_SITE_ORIGIN\n        ? dispatchPendingSeckillQrScans(this.container, this.env) : 0,\n"
+      },
+      {
+        "start": 21638,
+        "removeBytes": 105,
+        "restoreUtf8": "    return { claimed: generic.claimed + scans, enqueued: generic.enqueued + scans };\n"
+      },
+      {
+        "start": 24842,
+        "removeBytes": 63,
+        "restoreUtf8": "      await processSeckillQrScanDelivery(this.container, this.env, message);\n"
+      },
+      {
+        "start": 24989,
+        "removeBytes": 99,
+        "restoreUtf8": "    if (dedicatedScan(claim.event)) await processSeckillQrScanDelivery(this.container, this.env, message);\n"
+      },
+      {
+        "start": 25107,
+        "removeBytes": 400,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 28016,
+        "removeBytes": 119,
+        "restoreUtf8": "        ? { kind: 'seckill-delivery', result: 'already-completed' } : 'already-completed';\n"
+      },
+      {
+        "start": 28226,
+        "removeBytes": 93,
+        "restoreUtf8": "        ? { kind: 'seckill-delivery', result: 'dead' } : 'dead';\n"
+      },
+      {
+        "start": 29772,
+        "removeBytes": 121,
+        "restoreUtf8": "        return dedicatedScan(event) ? { kind: 'seckill-delivery', result: 'dead' } : 'dead';\n"
+      }
+    ]
+  },
+  "navigation": {
+    "file": "view/uniapp-ts/src/config/navigation.ts",
+    "current": {
+      "bytes": 24727,
+      "sha256": "d98b95cbaed6eb4752e90cf0f474cbbc0d9056d53105ea66b011460f41b895e0",
+      "gitBlobSha1": "007337ed1c7d377b9e3ad52ae7827507ccfabfde"
+    },
+    "predecessor": {
+      "bytes": 24470,
+      "sha256": "bb62098e9d604b804037ea9f19aaae5c08187820972b43522a53f91bbe149314",
+      "gitBlobSha1": "403324e2f35b0e3ee0406f7f6b7f6cef6955b40a"
+    },
+    "inverseEdits": [
+      {
+        "start": 558,
+        "removeBytes": 112,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 24313,
+        "removeBytes": 145,
+        "restoreUtf8": ""
+      }
+    ]
+  },
+  "appEntry": {
+    "file": "view/uniapp-ts/src/main.ts",
+    "current": {
+      "bytes": 858,
+      "sha256": "fe8580de325bcd44687cab26d0c365a0f2fd20a6932480590276cfc96ed10984",
+      "gitBlobSha1": "738350b720e54bad00c1e8b767dcd6ba17fa5c95"
+    },
+    "predecessor": {
+      "bytes": 775,
+      "sha256": "984e54b347cd29323c62efab42ee01c32b42623f4cfe020760868f3fb6c2bb27",
+      "gitBlobSha1": "98bf7dfd13903deff25cc653545379f420c2b67a"
+    },
+    "inverseEdits": [
+      {
+        "start": 452,
+        "removeBytes": 60,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 567,
+        "removeBytes": 23,
+        "restoreUtf8": ""
+      }
+    ]
+  }
+}

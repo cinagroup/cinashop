@@ -41,6 +41,7 @@ import { requireCheckoutScenarioPricingOwner } from "./CheckoutScenarioPricing";
 const CLONED_TABLES = [
   "user",
   "user_bill",
+  "user_money",
   "user_brokerage",
   "system_store",
   "store_cart",
@@ -86,6 +87,8 @@ interface PublicSnapshot {
   cart_info_sequence: string | null;
   refund_sequence: string | null;
   status_sequence: string | null;
+  user_money_sequence: string | null;
+  money_entries: number;
   user_bill_sequence: string | null;
 }
 
@@ -367,6 +370,7 @@ async function publicSnapshot(db: DbClient): Promise<PublicSnapshot> {
   const rows = await db.$client<PublicSnapshot[]>`
     SELECT
       (SELECT count(*)::integer FROM public."user") AS users,
+      (SELECT count(*)::integer FROM public.user_money) AS money_entries,
       (SELECT count(*)::integer FROM public.store_cart) AS carts,
       (SELECT count(*)::integer FROM public.store_order) AS orders,
       (SELECT count(*)::integer FROM public.store_order_cart_info) AS cart_infos,
@@ -376,6 +380,7 @@ async function publicSnapshot(db: DbClient): Promise<PublicSnapshot> {
       (SELECT count(*)::integer FROM public.store_product_attr_value) AS skus,
       (SELECT count(*)::integer FROM public.store_discounts) AS packages,
       (SELECT count(*)::integer FROM public.store_discounts_products) AS package_products,
+      (SELECT last_value::text FROM pg_sequences WHERE schemaname = 'public' AND sequencename = 'user_money_id_seq') AS user_money_sequence,
       (SELECT last_value::text FROM pg_sequences WHERE schemaname = 'public' AND sequencename = 'store_cart_id_seq') AS cart_sequence,
       (SELECT last_value::text FROM pg_sequences WHERE schemaname = 'public' AND sequencename = 'store_order_id_seq') AS order_sequence,
       (SELECT last_value::text FROM pg_sequences WHERE schemaname = 'public' AND sequencename = 'store_order_cart_info_id_seq') AS cart_info_sequence,

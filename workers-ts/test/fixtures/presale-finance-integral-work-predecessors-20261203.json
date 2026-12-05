@@ -1,0 +1,621 @@
+{
+  "schema": "presale-finance-integral-work-predecessors/v1",
+  "predecessorCommit": "14b479a69fac23d74bc611c7f33846f0333e3dbc",
+  "sources": [
+    {
+      "file": "workers-ts/src/dao/activity/ActivityDaos.ts",
+      "current": {
+        "bytes": 10589,
+        "sha256": "62386c7def38f3ce502683e0cb33acc997b30a9e67122f405ebd983d17573b8e",
+        "gitBlobSha1": "f7d5da844dd73d13e4a2d168e4b49c6c66976fec"
+      },
+      "predecessor": {
+        "bytes": 10533,
+        "sha256": "3b0b42fa89cd3e810d077b875af64eaacad11c53ec5947bf216ceab45795b286",
+        "gitBlobSha1": "9b4b2c7559fa4de5e63fe93c22bfd7bbaa6660e8"
+      },
+      "inverseEdits": [
+        {
+          "start": 10073,
+          "removeBytes": 125,
+          "restoreUtf8": "      .leftJoin(storeBrand, eq(storeBrand.id, storeProduct.brandId))\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/activity-list-compatibility.test.ts",
+      "current": {
+        "bytes": 6795,
+        "sha256": "1440d36e35d341f7a5d0f2d335e21a55533fd0203e785e67cf4bb9355208bf38",
+        "gitBlobSha1": "446731cd26390798151ac7983f74cb25c0d02fd8"
+      },
+      "predecessor": {
+        "bytes": 6613,
+        "sha256": "41b227f5d269164cfb25e4fdbc83d360a3fba88dc02c3c7e9c99439ebe780ac5",
+        "gitBlobSha1": "87fa9a529d85ca71b61bb142caee327a22dfbd76"
+      },
+      "inverseEdits": [
+        {
+          "start": 256,
+          "removeBytes": 124,
+          "restoreUtf8": "import { StoreBargainDao, StoreCombinationDao, StoreSeckillDao } from '../src/dao/activity/ActivityDaos';\n"
+        },
+        {
+          "start": 3152,
+          "removeBytes": 30,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4386,
+          "removeBytes": 103,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5869,
+          "removeBytes": 50,
+          "restoreUtf8": "    expect(transaction).toHaveBeenCalledTimes(4);\n"
+        },
+        {
+          "start": 6043,
+          "removeBytes": 31,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/integral-storefront-compatibility.test.ts",
+      "current": {
+        "bytes": 8794,
+        "sha256": "3d918e596b4976e0ab133f16b8dd967bf4dbc896d1c1d7e0bab7d45fdc8dfdfa",
+        "gitBlobSha1": "49b4416d9ef796b05e5f8785ce5c76a3d89cd0e7"
+      },
+      "predecessor": {
+        "bytes": 7929,
+        "sha256": "a6888285f55fdf5a349dbf8977b7cc779cf98ca7acbf68c65a55983faebbb32e",
+        "gitBlobSha1": "ef2a012741770a2c2e404e45ae323a755d54204f"
+      },
+      "inverseEdits": [
+        {
+          "start": 431,
+          "removeBytes": 69,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3247,
+          "removeBytes": 30,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3456,
+          "removeBytes": 501,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3998,
+          "removeBytes": 65,
+          "restoreUtf8": "      { storeIntegralDao: { list } } as never,\n"
+        },
+        {
+          "start": 4307,
+          "removeBytes": 71,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5057,
+          "removeBytes": 30,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5315,
+          "removeBytes": 84,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6253,
+          "removeBytes": 175,
+          "restoreUtf8": "      expect(modes).toEqual([{isolation:'repeatable read',readonly:'on'}]);\n    }finally{await fixture.close();}\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/api/activity.ts",
+      "current": {
+        "bytes": 6923,
+        "sha256": "745a8105f9a7dbf907bae7d77d5a1135d4a444afaae1b798b9c5f1f8e3f08a2e",
+        "gitBlobSha1": "5d64fbbc6cf4450016a0cc882b15a8a57a784336"
+      },
+      "predecessor": {
+        "bytes": 6584,
+        "sha256": "6ac2a1bddd91709c3ab9fbd1ae7138c1ca3515638f84d6e199c1b7d9695c915b",
+        "gitBlobSha1": "da381c89223d37cea211caf22551c126a4cead82"
+      },
+      "inverseEdits": [
+        {
+          "start": 3722,
+          "removeBytes": 23,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5657,
+          "removeBytes": 117,
+          "restoreUtf8": "export function apiIntegralList(params: ActivityPageParams = {}): Promise<IntegralListItem[]> {\n"
+        },
+        {
+          "start": 5872,
+          "removeBytes": 295,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/integral.vue",
+      "current": {
+        "bytes": 15721,
+        "sha256": "38804dac6d1a754cb398e0f71fcb035ea2849bc59f15e15d114f0ee68e550572",
+        "gitBlobSha1": "2e54ef7d58d5fb7dab4428629ce3ee43d3040227"
+      },
+      "predecessor": {
+        "bytes": 10176,
+        "sha256": "b21fcdd0b43aae08456c2186e6fd3f9aeb9ab28981c244f9f579398afc2060cb",
+        "gitBlobSha1": "3a186036a6d8e45c8ddc47b14a12cca8e539c9d4"
+      },
+      "inverseEdits": [
+        {
+          "start": 301,
+          "removeBytes": 1803,
+          "restoreUtf8": "    <view class=\"logs-link\" @tap=\"goLogs\">📊 积分明细 ›</view>\n"
+        },
+        {
+          "start": 2721,
+          "removeBytes": 187,
+          "restoreUtf8": "          <view class=\"goods-name\">{{ g.title }}</view>\n"
+        },
+        {
+          "start": 3558,
+          "removeBytes": 255,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5513,
+          "removeBytes": 167,
+          "restoreUtf8": "import { onShow, onHide, onUnload } from '@dcloudio/uni-app';\nimport { http } from \"@/utils/request\";\nimport { apiIntegralList, type IntegralListItem } from \"@/api/activity\";\n"
+        },
+        {
+          "start": 5980,
+          "removeBytes": 166,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6522,
+          "removeBytes": 235,
+          "restoreUtf8": "const list = ref<IntegralListItem[]>([]);\n"
+        },
+        {
+          "start": 6837,
+          "removeBytes": 125,
+          "restoreUtf8": "let visible = false, generation = 0, disposed = false;\n"
+        },
+        {
+          "start": 7140,
+          "removeBytes": 1542,
+          "restoreUtf8": "\n"
+        },
+        {
+          "start": 8758,
+          "removeBytes": 1012,
+          "restoreUtf8": "  const current = ++generation;\n  listLoading.value = true; listError.value = ''; points.value = auth.isLoggedIn ? '读取中' : '未登录';\n  try {\n    const rows = await apiIntegralList({ page: 1, limit: 20 });\n    if (current !== generation || !visible || disposed) return;\n    list.value = rows;\n  } catch (e) {\n    if (current === generation && visible) listError.value = e instanceof Error ? e.message : '积分商城读取失败';\n  } finally {\n    if (current === generation) listLoading.value = false;\n  }\n  if (!auth.isLoggedIn || current !== generation || !visible) return;\n  try {\n    const info = await http.get<Record<string, unknown>>(\"/user/info\");\n    if (current === generation && visible && !disposed) points.value = typeof info.integral === 'number' && Number.isFinite(info.integral) && info.integral >= 0\n      || typeof info.integral === 'string' && /^(?:0|[1-9]\\d*)(?:\\.\\d+)?$/u.test(info.integral) ? String(info.integral) : '暂不可读';\n  } catch {\n    if (current === generation && visible) points.value = '暂不可读';\n  }\n"
+        },
+        {
+          "start": 9772,
+          "removeBytes": 355,
+          "restoreUtf8": "async function exchange(item: IntegralListItem) {\n  await purchase.open(item.id);\n}\nfunction openDetail(id: number) { if (!locked.value) uni.navigateTo({ url: integralDetailUrl(id) }); }\n"
+        },
+        {
+          "start": 10128,
+          "removeBytes": 403,
+          "restoreUtf8": "function goSign() {\n  uni.navigateTo({ url: \"/pages/user/sign\" });\n}\n"
+        },
+        {
+          "start": 10532,
+          "removeBytes": 543,
+          "restoreUtf8": "function goLogs() {\n  uni.navigateTo({ url: \"/pages/user/integralLogs\" });\n}\n\nwatch(() => [auth.sessionVersion, auth.token, auth.uid], () => { generation++; list.value = []; points.value = auth.isLoggedIn ? '待读取' : '未登录'; listLoading.value = false; listError.value = ''; }, { flush: 'sync' });\n"
+        },
+        {
+          "start": 11159,
+          "removeBytes": 243,
+          "restoreUtf8": "onHide(() => { visible = false; generation++; listLoading.value = false; purchase.suspend(); });\nonUnload(() => { disposed = true; visible = false; generation++; purchase.dispose(); });\n"
+        },
+        {
+          "start": 11977,
+          "removeBytes": 712,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/integral-purchase-runtime.test.cjs",
+      "current": {
+        "bytes": 42323,
+        "sha256": "0abdebc764b42aab0f823e18648268e4afce49d228fb9f67bebd4dfea3410d72",
+        "gitBlobSha1": "298ad981fb387ee24516c7f4edfeb640e5922361"
+      },
+      "predecessor": {
+        "bytes": 37573,
+        "sha256": "8751364f789120183962ba96760af320a23721720e6218898b14bf198a1229df",
+        "gitBlobSha1": "07a107ed398c745b687028dfa9c18fdc2b77f080"
+      },
+      "inverseEdits": [
+        {
+          "start": 3028,
+          "removeBytes": 220,
+          "restoreUtf8": "      if (call.url === '/api/user/info') return { data: { integral: 500 } };\n"
+        },
+        {
+          "start": 22526,
+          "removeBytes": 170,
+          "restoreUtf8": "    const gate = deferred();\n"
+        },
+        {
+          "start": 22774,
+          "removeBytes": 451,
+          "restoreUtf8": "      if (call.url.endsWith('/store_integral/list')) return boundary === 'list' ? gate.promise : { data: [] };\n      if (call.url.endsWith('/user/info')) return gate.promise;\n"
+        },
+        {
+          "start": 23288,
+          "removeBytes": 393,
+          "restoreUtf8": "    try { await r.start(); r.auth.setLogin('new-account', 22); gate.resolve({ data: boundary === 'list' ? [{ id:70 }] : { integral:900 } }); await tick();\n      assert.equal(r.checkout.list.value.length, 0); assert.equal(r.checkout.points.value, '待读取'); assert.equal(r.checkout.listError.value, '');\n"
+        },
+        {
+          "start": 23713,
+          "removeBytes": 4103,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/UserFinanceController.ts",
+      "current": {
+        "bytes": 11583,
+        "sha256": "df7bfa73371ad66698a21d657ca9705eb12d35c4189f41f33311960b1687217c",
+        "gitBlobSha1": "d53d2846c603a0c21e329da44053804cebe5ea1d"
+      },
+      "predecessor": {
+        "bytes": 11697,
+        "sha256": "042edf6d2ec133c17358cbd1c67bfa256077d6a09fbc9c620750b09fc1157e5b",
+        "gitBlobSha1": "ec0cb80000ba74cee8f47b7e8da5c54c0c34a82f"
+      },
+      "inverseEdits": [
+        {
+          "start": 10726,
+          "removeBytes": 79,
+          "restoreUtf8": "/** GET /api/user/balance — 余额明细 (user_bill category=now_money) */\n"
+        },
+        {
+          "start": 10847,
+          "removeBytes": 50,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 10973,
+          "removeBytes": 128,
+          "restoreUtf8": "  const q = c.req.query();\n  const page = Number(q.page ?? 1);\n  const limit = Number(q.limit ?? 20);\n  const container = c.get(\"container\");\n  const list = await container.userBillDao.selectList({\n    where: { uid, category: \"now_money\" },\n    page,\n    limit,\n  });\n  return jsonOk(c, list);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/user/UserFinanceReadService.ts",
+      "current": {
+        "bytes": 23848,
+        "sha256": "c9b4535244b80c95ce77a32a212de777a945555d26aae73bf9a5bb2e831126e0",
+        "gitBlobSha1": "525dab4066c37021c5377b08583c38b38b8fb5b5"
+      },
+      "predecessor": {
+        "bytes": 22774,
+        "sha256": "81f488496e5bc8907d1ded9764546394b9996c54a0e56b84147d154d5863a7ca",
+        "gitBlobSha1": "b41a0af89f3e55332903f288b45fce5aba8e2317"
+      },
+      "inverseEdits": [
+        {
+          "start": 3034,
+          "removeBytes": 1074,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/api/user.ts",
+      "current": {
+        "bytes": 2894,
+        "sha256": "1b259e770c18e935f3d059dd43574de11be45be389a0aa4019a2ddbfdcfa085e",
+        "gitBlobSha1": "4a0bc388b96918a93cb570927fd06c5950b35a2b"
+      },
+      "predecessor": {
+        "bytes": 2813,
+        "sha256": "5f087ea1f6403ac8f35e49dee4214011abbed6163115ce7a9e35b233fd3b86e1",
+        "gitBlobSha1": "e07f133102cafbf7c882b5e9903533fcbb5eea37"
+      },
+      "inverseEdits": [
+        {
+          "start": 299,
+          "removeBytes": 69,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2580,
+          "removeBytes": 162,
+          "restoreUtf8": "/** 余额明细 (GET /api/user/balance) */\nexport function apiBalance(): Promise<unknown> {\n  return getData(request.get<unknown>(\"/user/balance\"));\n"
+        }
+      ]
+    },
+    {
+      "file": "view/pc-ts/src/pages/user/BalanceList.vue",
+      "current": {
+        "bytes": 3847,
+        "sha256": "ef84c4a6562c2bb7daed412a1f7d90baea22ddd779128ab453255d529f4096cd",
+        "gitBlobSha1": "2afa835b7bcef5e169cbc394b8a6fce8b1548c78"
+      },
+      "predecessor": {
+        "bytes": 4108,
+        "sha256": "08827f9987d814b97d05a6486033ac2e614ecd13f49e6070e60e30f5b0f8e3aa",
+        "gitBlobSha1": "230a75e6e3eb9343c797e6092bc11f7d88c895c5"
+      },
+      "inverseEdits": [
+        {
+          "start": 200,
+          "removeBytes": 421,
+          "restoreUtf8": "      <div class=\"balance-num\">¥{{ balance }}</div>\n"
+        },
+        {
+          "start": 682,
+          "removeBytes": 263,
+          "restoreUtf8": "      <el-radio-group v-model=\"filter\" @change=\"load(true)\">\n        <el-radio-button value=\"0\">全部</el-radio-button>\n        <el-radio-button value=\"1\">收入</el-radio-button>\n        <el-radio-button value=\"2\">支出</el-radio-button>\n"
+        },
+        {
+          "start": 1007,
+          "removeBytes": 67,
+          "restoreUtf8": "    <el-table :data=\"filteredList\" v-loading=\"loading\" border>\n"
+        },
+        {
+          "start": 1820,
+          "removeBytes": 76,
+          "restoreUtf8": "        <template #default=\"{ row }\">{{ formatTime(row.addTime) }}</template>\n"
+        },
+        {
+          "start": 1938,
+          "removeBytes": 191,
+          "restoreUtf8": "    <div class=\"load-more\" v-if=\"hasMore\">\n      <el-button @click=\"loadMore\">加载更多</el-button>\n"
+        },
+        {
+          "start": 2298,
+          "removeBytes": 322,
+          "restoreUtf8": "import { ref, computed, onMounted } from \"vue\";\nimport request, { getData } from \"@/utils/request\";\n"
+        },
+        {
+          "start": 2621,
+          "removeBytes": 265,
+          "restoreUtf8": "interface BillItem {\n  id: number;\n  title: string;\n  mark: string;\n  pm: number;\n  number: string;\n  addTime: number;\n}\n\nconst list = ref<BillItem[]>([]);\nconst balance = ref(\"0.00\");\nconst loading = ref(false);\nconst filter = ref(\"0\");\nconst page = ref(1);\nconst hasMore = ref(true);\n\nconst filteredList = computed(() => {\n  if (filter.value === \"1\") return list.value.filter((l) => l.pm === 1);\n  if (filter.value === \"2\") return list.value.filter((l) => l.pm === 0);\n  return list.value;\n"
+        },
+        {
+          "start": 2890,
+          "removeBytes": 119,
+          "restoreUtf8": "\nfunction formatTime(ts: number): string {\n  if (!ts) return \"—\";\n  const d = new Date(ts * 1000);\n  const p = (n: number) => String(n).padStart(2, \"0\");\n  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;\n"
+        },
+        {
+          "start": 3011,
+          "removeBytes": 89,
+          "restoreUtf8": "\nasync function load(reset = false) {\n  if (reset) {\n    page.value = 1;\n    list.value = [];\n  }\n  loading.value = true;\n  try {\n    const result = await getData<BillItem[]>(\n      request.get<BillItem[]>(\"/user/balance\", { params: { page: page.value, limit: 20 } }),\n    );\n    const rows = result as BillItem[];\n    list.value = [...list.value, ...rows];\n    hasMore.value = rows.length >= 20;\n  } catch (e) {\n    console.error(\"余额明细加载失败\", e);\n  } finally {\n    loading.value = false;\n  }\n"
+        },
+        {
+          "start": 3102,
+          "removeBytes": 124,
+          "restoreUtf8": "\nasync function loadMore() {\n  page.value += 1;\n  await load();\n}\n\nonMounted(async () => {\n  await load(true);\n  try {\n    const info = await getData<Record<string, unknown>>(request.get(\"/user/info\"));\n    balance.value = String(info?.now_money ?? \"0.00\");\n  } catch {\n    // ignore\n  }\n});\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/balanceLogs.vue",
+      "current": {
+        "bytes": 4288,
+        "sha256": "7e406492f90eefe3dd7046c920f5048d04a76f79c8327cfcea331c103dcfa716",
+        "gitBlobSha1": "1b922c20a13ca9663598790a799b77582320935e"
+      },
+      "predecessor": {
+        "bytes": 4336,
+        "sha256": "649558b35ae36deef8475e7e5311d6eaa70c3aa04e3461666cbc99787bd3e5c9",
+        "gitBlobSha1": "17b6f1310baf73721c5f48012c0a9e53f6081c12"
+      },
+      "inverseEdits": [
+        {
+          "start": 167,
+          "removeBytes": 403,
+          "restoreUtf8": "      <view class=\"balance-num\">¥{{ balance }}</view>\n"
+        },
+        {
+          "start": 731,
+          "removeBytes": 95,
+          "restoreUtf8": "        :class=\"{ active: filter === f.value }\"\n        @tap=\"switchFilter(f.value)\"\n"
+        },
+        {
+          "start": 882,
+          "removeBytes": 119,
+          "restoreUtf8": "    <view v-if=\"filteredList.length\" class=\"log-list\">\n      <view v-for=\"l in filteredList\" :key=\"(l as any).id\" class=\"log-item\">\n"
+        },
+        {
+          "start": 1033,
+          "removeBytes": 171,
+          "restoreUtf8": "          <view class=\"log-title\">{{ (l as any).title }}</view>\n          <view class=\"log-mark\">{{ (l as any).mark || \"\" }}</view>\n          <view class=\"log-time\">{{ formatTime((l as any).addTime) }}</view>\n"
+        },
+        {
+          "start": 1220,
+          "removeBytes": 120,
+          "restoreUtf8": "        <view class=\"log-right\" :class=\"{ income: (l as any).pm === 1 }\">\n          {{ (l as any).pm === 1 ? \"+\" : \"-\" }}¥{{ (l as any).number }}\n"
+        },
+        {
+          "start": 1382,
+          "removeBytes": 100,
+          "restoreUtf8": "    <view v-else class=\"empty\">暂无余额明细</view>\n"
+        },
+        {
+          "start": 1483,
+          "removeBytes": 172,
+          "restoreUtf8": "    <view v-if=\"hasMore\" class=\"load-more\" @tap=\"loadMore\">加载更多</view>\n"
+        },
+        {
+          "start": 1747,
+          "removeBytes": 101,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1900,
+          "removeBytes": 220,
+          "restoreUtf8": "import { ref, computed, onMounted } from \"vue\";\nimport { http } from \"@/utils/request\";\n"
+        },
+        {
+          "start": 2121,
+          "removeBytes": 411,
+          "restoreUtf8": "const list = ref<unknown[]>([]);\nconst balance = ref(\"0.00\");\nconst page = ref(1);\nconst hasMore = ref(true);\nconst filter = ref(0);\n\nconst filters = [\n  { value: 0, name: \"全部\" },\n  { value: 1, name: \"收入\" },\n  { value: 2, name: \"支出\" },\n];\n\nfunction switchFilter(value: number) {\n  filter.value = value;\n  load(true);\n}\n\nconst filteredList = computed(() => {\n  if (filter.value === 1) return list.value.filter((l) => (l as any).pm === 1);\n  if (filter.value === 2) return list.value.filter((l) => (l as any).pm === 0);\n  return list.value;\n"
+        },
+        {
+          "start": 2536,
+          "removeBytes": 117,
+          "restoreUtf8": "\nfunction formatTime(ts: number): string {\n  if (!ts) return \"\";\n  const d = new Date(ts * 1000);\n  const p = (n: number) => String(n).padStart(2, \"0\");\n  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;\n"
+        },
+        {
+          "start": 2655,
+          "removeBytes": 197,
+          "restoreUtf8": "\nasync function load(reset = false) {\n  if (reset) {\n    page.value = 1;\n    list.value = [];\n  }\n  try {\n    const rows = await http.get<unknown[]>(\"/user/balance\", { page: page.value, limit: 20 });\n    list.value = [...list.value, ...rows];\n    hasMore.value = rows.length >= 20;\n  } catch {\n    hasMore.value = false;\n  }\n}\n\nasync function loadMore() {\n  page.value += 1;\n  await load();\n}\n\nonMounted(async () => {\n  await load(true);\n  try {\n    const info = await http.get<Record<string, unknown>>(\"/user/info\");\n    balance.value = String(info.now_money ?? \"0.00\");\n  } catch {\n    // 静默\n  }\n});\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/product/PublicCatalogService.ts",
+      "current": {
+        "bytes": 37229,
+        "sha256": "b5dda7e7f3a00ef0350efe055902eaa16bc7f140c380f54058a88f37b9dd4430",
+        "gitBlobSha1": "e6cabfd6081388fd4e4afab6806c9200b1d5f2e3"
+      },
+      "predecessor": {
+        "bytes": 36958,
+        "sha256": "702a0b20a7ceac5bd2dd865cae5a4fba72c844e899031a59984b2743f6ab816a",
+        "gitBlobSha1": "849aff2a13768cc3be00e7ddf86b02dc0db05a78"
+      },
+      "inverseEdits": [
+        {
+          "start": 1553,
+          "removeBytes": 87,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 35392,
+          "removeBytes": 358,
+          "restoreUtf8": "      return { list: await new PublicCatalogService(snapshot, this.env).decorateProducts(rows.map(productListRow), now), count: Number(countRows[0]?.count ?? 0), pictures };\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/presale-sku-catalog-postgres.test.ts",
+      "current": {
+        "bytes": 20662,
+        "sha256": "8086bb251dde3f6f53b75c3f90b2b40f4a459f278663fb3038d8e3cb99787105",
+        "gitBlobSha1": "d22fa0dabf8c05bc626a4e0614b07ee14964d86e"
+      },
+      "predecessor": {
+        "bytes": 20533,
+        "sha256": "920414ea0f4ca2850f247614c2b2dad7364afba04af955c3737e11291c50477d",
+        "gitBlobSha1": "7920ceef30695d88a5f6cca85127a2d1d64afda5"
+      },
+      "inverseEdits": [
+        {
+          "start": 271,
+          "removeBytes": 333,
+          "restoreUtf8": "import { storeProduct, storeProductAttrValue, storeCart, storeOrder, user, systemDise, storeProductDescription, storeProductRelation, storeProductEnsure, storeProductReply, userRelation, systemAttachment, systemStore, systemSupplier } from \"../src/models/schema\";\n"
+        },
+        {
+          "start": 1500,
+          "removeBytes": 327,
+          "restoreUtf8": "    f = await financePostgres([storeProduct, storeProductAttrValue, storeCart, storeOrder, user, systemDise, storeProductDescription, storeProductRelation, storeProductEnsure, storeProductReply, userRelation, systemAttachment, systemStore, systemSupplier]);\n"
+        },
+        {
+          "start": 9173,
+          "removeBytes": 148,
+          "restoreUtf8": "        expect(queries).toHaveBeenCalledTimes(view === \"sku\" ? 9 : 3); // SKU adds six bounded shared display reads; list retains its three original queries\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts",
+      "current": {
+        "bytes": 59978,
+        "sha256": "8d2129e1820f5aafd04f8cf061d0caa8f5291190d1f2b30fcb1db4f513e90340",
+        "gitBlobSha1": "0a0abff70ca64b4622f7d1da5d985f2f7fcb50c6"
+      },
+      "predecessor": {
+        "bytes": 58566,
+        "sha256": "d1ca649a9d5e3b0360912bd5faf0789dd5948e62daa585ffd5a5a18e369e59e9",
+        "gitBlobSha1": "2287c883763b0d9994b86c5f13dcfef1881075ee"
+      },
+      "inverseEdits": [
+        {
+          "start": 39,
+          "removeBytes": 7,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 65,
+          "removeBytes": 13,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 600,
+          "removeBytes": 699,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 54781,
+          "removeBytes": 98,
+          "restoreUtf8": "  async templates(query: Record<string, string>) {\n"
+        },
+        {
+          "start": 54982,
+          "removeBytes": 385,
+          "restoreUtf8": "    const type = optionalStatus(query.type);\n"
+        },
+        {
+          "start": 55837,
+          "removeBytes": 269,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 57103,
+          "removeBytes": 37,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/AdminEnterpriseWechatController.ts",
+      "current": {
+        "bytes": 3083,
+        "sha256": "5fcddcfe1c6850682a126c8dd8abf7a5b609ece6d0182bc29046b9981190a645",
+        "gitBlobSha1": "8ac0004d3185d1f52e83aac49d4d30f6bb74d93c"
+      },
+      "predecessor": {
+        "bytes": 3000,
+        "sha256": "969557f9d6e3a275dce808d663fb84c7ed1d492a995f09e388aefb8db59218bf",
+        "gitBlobSha1": "7ea6b1e69f89cfc2609eb0bb6cc3dcfbef9c73e4"
+      },
+      "inverseEdits": [
+        {
+          "start": 85,
+          "removeBytes": 132,
+          "restoreUtf8": "import { EnterpriseWechatCatalogService } from \"@/services/work/EnterpriseWechatCatalogService\";\n"
+        },
+        {
+          "start": 1981,
+          "removeBytes": 151,
+          "restoreUtf8": "export async function templates(c: C) { return jsonOk(c, await service(c).templates(c.req.query())); }\n"
+        }
+      ]
+    }
+  ]
+}

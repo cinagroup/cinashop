@@ -250,6 +250,10 @@ async function seedFixture(db: DbClient, schemaName: string): Promise<void> {
       { id: 920_001, path: "/", parentId: 0, type: "province", name: "审计省", level: 1 },
       { id: 920_002, path: "/920001/", parentId: 920_001, type: "city", name: "审计市", level: 2 },
       { id: 920_003, path: "/920001/920002/", parentId: 920_002, type: "district", name: "审计区", level: 3 },
+      { id: 920_004, path: "/", parentId: 0, type: "province", name: "测试直辖市", level: 1 },
+      { id: 920_005, path: "/920004/", parentId: 920_004, type: "city", name: "测试直辖市", level: 2 },
+      { id: 920_006, path: "/920004/920005/", parentId: 920_005, type: "district", name: "测试区", level: 3 },
+      { id: 920_007, path: "/920004/920005/920006/", parentId: 920_006, type: "street", name: "测试街道", level: 4 },
     ]);
     await tx.insert(storeProduct).values([
       {
@@ -353,6 +357,16 @@ async function exerciseAddress(
     cityId: 0,
     detail: "不应写入",
   })));
+  // The legacy normalization collapses identical adjacent municipality
+  // labels. A deepest street still carries its actual province/city/district ancestry.
+  const municipalityId = await useService((service) => service.addressSave(910_001, {
+    ...base, province: "测试直辖市", city: "测试直辖市", district: "测试区",
+    street: "测试街道", cityId: 920_007, isDefault: 0,
+  }));
+  const municipality = await useService((service) => service.addressDetail(910_001, municipalityId));
+  const municipalityPathValidated = municipality.city_id === 920_007 && municipality.street === "测试街道"
+    && Array.isArray(municipality.city_list) && municipality.city_list.length === 4;
+  await useService((service) => service.addressDel(910_001, municipalityId));
   const foreignReadRejected = await rejected(() => useService(
     (service) => service.addressDetail(910_002, first),
   ));
@@ -379,6 +393,7 @@ async function exerciseAddress(
   const cityList = Array.isArray(detail.city_list) ? detail.city_list : [];
   const ownerIsolation = foreignReadRejected && foreignDefaultRejected;
   const cityPathValidated = mismatchRejected
+    && municipalityPathValidated
     && incompletePathRejected
     && addresses.every((row) => row.cityId === 920_003)
     && cityList.length === 3;

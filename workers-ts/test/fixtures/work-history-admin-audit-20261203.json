@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "sourceCommit": "771e807a9504e6f9a3797c8991d26db421c3b715",
+  "predecessorCommit": "945169d72f5833a6d0a35f69f33b239691b61a45",
+  "sources": [
+    {
+      "file": "view/admin-ts/src/api/enterpriseWechat.ts",
+      "current": {
+        "bytes": 8532,
+        "sha256": "9f8dd63cb46b3b99e7f2a8c852ee1fd6f7188a85e4366f4798f3b9362ab67d8c",
+        "gitBlobSha1": "7d9eb6f68db31b6176ba46d27716b1d59ad28e31"
+      },
+      "predecessor": {
+        "bytes": 8468,
+        "sha256": "d5ea2efde60cb8e66628fcfa5edf2a0c5a4367a2c6795c52333256d5f8cb84b4",
+        "gitBlobSha1": "41aa0dc71d063e8bf1e08a1e2d226d11576ac4d7"
+      },
+      "inverseEdits": [
+        {
+          "start": 101,
+          "after": [
+            "    { id: 42, name: \"秋季新品朋友圈\", type: 1, assigned_member_count: 9, user_count: 0, unuser_count: 0, client_type: 1, send_type: 1, send_time: 1786312800, remote_job_state: \"recorded\", remote_moment_state: \"not_recorded\", has_invalid_recipients: false, create_time: 1786210000 },\n",
+            "    { id: 39, name: \"七夕会员礼遇\", type: 0, assigned_member_count: 0, user_count: 7, unuser_count: 2, client_type: 0, send_type: 1, send_time: 1786068000, remote_job_state: \"recorded\", remote_moment_state: \"recorded\", has_invalid_recipients: true, create_time: 1786000000 },\n"
+          ],
+          "before": [
+            "    { id: 42, name: \"秋季新品朋友圈\", type: 1, assigned_member_count: 9, client_type: 1, send_type: 1, send_time: 1786312800, remote_job_state: \"recorded\", remote_moment_state: \"not_recorded\", has_invalid_recipients: false, create_time: 1786210000 },\n",
+            "    { id: 39, name: \"七夕会员礼遇\", type: 0, assigned_member_count: 0, client_type: 0, send_type: 1, send_time: 1786068000, remote_job_state: \"recorded\", remote_moment_state: \"recorded\", has_invalid_recipients: true, create_time: 1786000000 },\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/pages/operations/EnterpriseWechat.vue",
+      "current": {
+        "bytes": 37582,
+        "sha256": "939a5ecca2573647561f5d1f9cc130d28598951fc73d8c707ea60a606d80b99b",
+        "gitBlobSha1": "85caf1d71d22e31b9177ba209c236f20bdf3a6ba"
+      },
+      "predecessor": {
+        "bytes": 37454,
+        "sha256": "3185657f52eb9537c98ee6f416b71dee5eb8c35ef684867dc55d692aa060c599",
+        "gitBlobSha1": "049b6da79cb2daf1e224a3b1ce09ca7254f78e32"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "after": [
+            "    { key: \"user_count\", label: \"已发送成员\", width: 100 }, { key: \"unuser_count\", label: \"未发送成员\", width: 100 },\n"
+          ],
+          "before": []
+        }
+      ]
+    }
+  ],
+  "report": {
+    "file": "Admin frontend API AST report",
+    "current": {
+      "bytes": 775288,
+      "sha256": "4372149d6299425f68673d3906ef6ee629625d838cf762f42316eb29419ad79f",
+      "gitBlobSha1": "5a2b533d17cf267c5ce3d987fe07a56d938894c8"
+    },
+    "predecessor": {
+      "bytes": 775288,
+      "sha256": "e2477c9ad17faff0648e4ddeb659390a1db6be44de45cade5835dd4216a2dfd4",
+      "gitBlobSha1": "286a94b388ecf3be99aa4bdad5ef726adfd53d0d"
+    },
+    "inverseEdits": [
+      {
+        "start": 15459,
+        "after": [
+          "      \"sha256\": \"9f8dd63cb46b3b99e7f2a8c852ee1fd6f7188a85e4366f4798f3b9362ab67d8c\"\n"
+        ],
+        "before": [
+          "      \"sha256\": \"d5ea2efde60cb8e66628fcfa5edf2a0c5a4367a2c6795c52333256d5f8cb84b4\"\n"
+        ]
+      }
+    ]
+  }
+}

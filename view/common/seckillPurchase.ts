@@ -1,7 +1,9 @@
 /** The selection catalogue is not a quote, eligibility guarantee or inventory reservation. */
 export interface SeckillSlot { id: number; start_time: string; end_time: string; status: 0 | 1 | 2; state: string }
 export interface SeckillIndex { seckillTime: SeckillSlot[]; seckillTimeIndex: number }
-export interface SeckillItem { id: number; product_id: number; title: string; image: string; price: number; ot_price: number }
+export interface SeckillListLabel { id: number; label_name: string; icon: string }
+export interface SeckillItem { id: number; product_id: number; title: string; image: string; price: number; ot_price: number;
+  brand_name?: string; store_label?: SeckillListLabel[]; activity_image?: string; percent?: number; discount_num?: number }
 export interface SeckillSku { unique: string; suk: string; catalog_price: string; ot_price: string; image: string; stock: number; max_quantity: number }
 export interface SeckillSelection {
   selection_only: true; type: 1; seckill_id: number; product_id: number; title: string; image: string;
@@ -19,6 +21,11 @@ function int(value: unknown, min = 0, max = 2_147_483_647): number {
   return value;
 }
 function string(value: unknown): string { return typeof value === 'string' ? value : invalid(); }
+function boundedText(value: unknown, max: number): string {
+  const text = string(value);
+  // PostgreSQL VARCHAR counts Unicode code points, not UTF-16 code units.
+  return text.length <= max || (text.length <= max * 2 && [...text].length <= max) ? text : invalid();
+}
 function array(value: unknown, max: number): unknown[] { return Array.isArray(value) && value.length <= max ? value : invalid(); }
 function unique(value: unknown): string {
   const key = string(value);
@@ -57,8 +64,25 @@ export function parseSeckillList(value: unknown): SeckillItem[] {
     const row = record(value), id = int(row.id, 1);
     if (seen.has(id)) return invalid(); seen.add(id);
     const price = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : invalid();
-    return { id, product_id: int(row.product_id, 1), title: string(row.title), image: seckillImage(row.image),
+    const item: SeckillItem = { id, product_id: int(row.product_id, 1), title: string(row.title), image: seckillImage(row.image),
       price: price(row.price), ot_price: price(row.ot_price) };
+    // Optional metadata keeps older compatible responses usable. Claims and
+    // media remain display-only; neither modifies the selected activity ID.
+    if (row.brand_name !== undefined) item.brand_name = boundedText(row.brand_name, 100);
+    if (row.activity_image !== undefined) item.activity_image = seckillImage(row.activity_image);
+    if (row.store_label !== undefined) {
+      const labelIds = new Set<number>();
+      item.store_label = array(row.store_label, 500).map(value => {
+        const label = record(value), id = int(label.id, 1), name = boundedText(label.label_name, 255);
+        if (labelIds.has(id)) return invalid();
+        labelIds.add(id);
+        return { id, label_name: name, icon: seckillImage(label.icon) };
+      });
+    }
+    const displayNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : invalid();
+    if (row.percent !== undefined) item.percent = displayNumber(row.percent);
+    if (row.discount_num !== undefined) item.discount_num = displayNumber(row.discount_num);
+    return item;
   });
 }
 export function parseSeckillSelection(value: unknown, expectedId: number): SeckillSelection {

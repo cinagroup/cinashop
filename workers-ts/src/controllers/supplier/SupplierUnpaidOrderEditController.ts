@@ -1,12 +1,12 @@
 import type { Context } from 'hono';
-import type { AppVariables, Env } from '@/env';
+import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { categoryActor } from './SupplierProductCategoryController';
 import { SupplierUnpaidOrderEditService } from '@/services/supplier/SupplierUnpaidOrderEditService';
 import { readSupplierOrderEditBody, supplierOrderEditId } from '@/services/supplier/SupplierUnpaidOrderEditInput';
 import { OrderOutboxService } from '@/services/order/OrderOutboxService';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
-type C = Context<{ Bindings: Env; Variables: AppVariables }>;
+type C = Context<AppHonoEnv>;
 function service(c: C) {
   if (new URL(c.req.url).search) throw new ValidateException('订单编辑不接受查询参数');
   c.header('Cache-Control', 'private, no-store'); c.header('Pragma', 'no-cache');

@@ -20,6 +20,14 @@ import {
 } from "@/services/product/ProductSkuIdentity";
 import { ValidateException } from "@/utils/errors";
 
+type SkuEditorProductColumns = Pick<typeof storeProduct,
+  'specType' | 'stock' | 'price' | 'settlePrice' | 'cost' | 'otPrice'
+  | 'vipPrice' | 'isSold'>;
+type SkuEditorAttributeValueColumns = Pick<typeof storeProductAttrValue,
+  'suk' | 'unique' | 'stock' | 'price' | 'settlePrice' | 'cost' | 'otPrice'
+  | 'vipPrice' | 'image' | 'barCode' | 'code' | 'weight' | 'volume' | 'diskInfo'
+  | 'writeTimes' | 'writeValid' | 'writeDays' | 'writeStart' | 'writeEnd'>;
+
 const PRODUCT_ATTR_TYPE = 0;
 const PHYSICAL_PRODUCT_TYPE = 0;
 const CARD_PRODUCT_TYPE = 1;
@@ -282,7 +290,7 @@ export async function loadProductSkuEditor(
   specType: number,
 ) {
   const [dimensionRows, skuRows] = await Promise.all([
-    db.select({
+    db.select<Pick<typeof storeProductAttr, 'attrName' | 'attrValues'>>({
       attrName: storeProductAttr.attrName,
       attrValues: storeProductAttr.attrValues,
     }).from(storeProductAttr).where(and(
@@ -377,7 +385,7 @@ export async function rebuildActiveProductSkuState(
   now: number,
 ): Promise<ProductSkuEditorRow[]> {
   const [dimensionRows, activeRows] = await Promise.all([
-    tx.select({
+    tx.select<Pick<typeof storeProductAttr, 'attrName' | 'attrValues'>>({
       attrName: storeProductAttr.attrName,
       attrValues: storeProductAttr.attrValues,
     }).from(storeProductAttr).where(and(
@@ -428,7 +436,7 @@ export async function rebuildActiveProductSkuState(
     isSold: summary.isSold,
   }).where(eq(storeProduct.id, product.id));
   const [products, savedDimensions, savedRows, results] = await Promise.all([
-    tx.select({
+    tx.select<SkuEditorProductColumns>({
       specType: storeProduct.specType,
       stock: storeProduct.stock,
       price: storeProduct.price,
@@ -438,11 +446,11 @@ export async function rebuildActiveProductSkuState(
       vipPrice: storeProduct.vipPrice,
       isSold: storeProduct.isSold,
     }).from(storeProduct).where(eq(storeProduct.id, product.id)).limit(1),
-    tx.select({ attrName: storeProductAttr.attrName, attrValues: storeProductAttr.attrValues })
+    tx.select<Pick<typeof storeProductAttr, 'attrName' | 'attrValues'>>({ attrName: storeProductAttr.attrName, attrValues: storeProductAttr.attrValues })
       .from(storeProductAttr).where(and(
         eq(storeProductAttr.productId, product.id), eq(storeProductAttr.type, PRODUCT_ATTR_TYPE),
       )).orderBy(asc(storeProductAttr.id)),
-    tx.select({
+    tx.select<SkuEditorAttributeValueColumns>({
       suk: storeProductAttrValue.suk,
       unique: storeProductAttrValue.unique,
       stock: storeProductAttrValue.stock,
@@ -467,7 +475,7 @@ export async function rebuildActiveProductSkuState(
       eq(storeProductAttrValue.type, PRODUCT_ATTR_TYPE),
       eq(storeProductAttrValue.isRetired, 0),
     )).orderBy(asc(storeProductAttrValue.id)),
-    tx.select({ result: storeProductAttrResult.result }).from(storeProductAttrResult).where(and(
+    tx.select<Pick<typeof storeProductAttrResult, 'result'>>({ result: storeProductAttrResult.result }).from(storeProductAttrResult).where(and(
       eq(storeProductAttrResult.productId, product.id), eq(storeProductAttrResult.type, PRODUCT_ATTR_TYPE),
     )).limit(1),
   ]);
@@ -823,7 +831,7 @@ export async function replaceProductSkuEditor(
   }).where(eq(storeProduct.id, product.id));
 
   const [products, dimensionRows, skuRows, results] = await Promise.all([
-    tx.select({
+    tx.select<SkuEditorProductColumns>({
       specType: storeProduct.specType,
       stock: storeProduct.stock,
       price: storeProduct.price,
@@ -833,11 +841,11 @@ export async function replaceProductSkuEditor(
       vipPrice: storeProduct.vipPrice,
       isSold: storeProduct.isSold,
     }).from(storeProduct).where(eq(storeProduct.id, product.id)).limit(1),
-    tx.select({ attrName: storeProductAttr.attrName, attrValues: storeProductAttr.attrValues })
+    tx.select<Pick<typeof storeProductAttr, 'attrName' | 'attrValues'>>({ attrName: storeProductAttr.attrName, attrValues: storeProductAttr.attrValues })
       .from(storeProductAttr).where(and(
         eq(storeProductAttr.productId, product.id), eq(storeProductAttr.type, PRODUCT_ATTR_TYPE),
       )).orderBy(asc(storeProductAttr.id)),
-    tx.select({
+    tx.select<SkuEditorAttributeValueColumns>({
       suk: storeProductAttrValue.suk,
       unique: storeProductAttrValue.unique,
       stock: storeProductAttrValue.stock,
@@ -862,7 +870,7 @@ export async function replaceProductSkuEditor(
       eq(storeProductAttrValue.type, PRODUCT_ATTR_TYPE),
       eq(storeProductAttrValue.isRetired, 0),
     )).orderBy(asc(storeProductAttrValue.id)),
-    tx.select({ result: storeProductAttrResult.result }).from(storeProductAttrResult).where(and(
+    tx.select<Pick<typeof storeProductAttrResult, 'result'>>({ result: storeProductAttrResult.result }).from(storeProductAttrResult).where(and(
       eq(storeProductAttrResult.productId, product.id), eq(storeProductAttrResult.type, PRODUCT_ATTR_TYPE),
     )).limit(1),
   ]);

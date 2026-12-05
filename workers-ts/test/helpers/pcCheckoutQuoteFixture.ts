@@ -9,7 +9,7 @@ import { createContainerFromDb } from "../../src/lib/di";
 import { orderConfirm, orderComputed } from "../../src/controllers/api/v1/OrderController";
 import { StoreCartService } from "../../src/services/order/StoreCartService";
 import {
-  user, userAddress, userBill, storeCart, storeOrder, storeProduct, storeProductAttrValue,
+  user, userAddress, userBill, userMoney, storeCart, storeOrder, storeProduct, storeProductAttrValue,
   memberRight, systemConfig, shippingTemplates, shippingTemplatesRegion, shippingTemplatesFree, shippingTemplatesNoDelivery, cityArea, systemStore,
   storePromotions, storePromotionsAuxiliary, storeProductRelation, storeOrderCartInfo,
   storeProductAttr, storeBrand, systemSupplier, systemAttachment,
@@ -23,7 +23,7 @@ import type { AppVariables, Env } from "../../src/env";
 type QuoteFixtureDatabase = Pick<Awaited<ReturnType<typeof financePostgres>>, 'db' | 'exec' | 'close'> & { canonicalOrm?: true };
 export async function createPcCheckoutQuoteFixture(extraTables: PgTable[] = [],
   createDatabase: (tables: PgTable[]) => Promise<QuoteFixtureDatabase> = tables => financePostgres(tables, { namespace: 'public' })) {
-  let fixture = await createDatabase([...new Set([user, userAddress, userBill, storeCart, storeOrder, storeProduct, storeProductAttrValue,
+  let fixture = await createDatabase([...new Set([user, userAddress, userBill, userMoney, storeCart, storeOrder, storeProduct, storeProductAttrValue,
     memberRight, systemConfig, shippingTemplates, shippingTemplatesRegion, shippingTemplatesFree, shippingTemplatesNoDelivery, cityArea, systemStore,
     storePromotions, storePromotionsAuxiliary, storeProductRelation, storeOrderCartInfo,
     storeProductAttr, storeBrand, systemSupplier, systemAttachment,

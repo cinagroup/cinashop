@@ -1,0 +1,100 @@
+name: Worker seckill QR delivery PG16
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "workers-ts/**"
+      - ".github/workflows/worker-seckill-qr-delivery-pg16.yml"
+  push:
+    branches: [main]
+    paths:
+      - "workers-ts/**"
+      - ".github/workflows/worker-seckill-qr-delivery-pg16.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  delivery:
+    name: Callback receipt, scan count and send reservation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16.14-alpine
+        env:
+          POSTGRES_USER: qr_fixture
+          POSTGRES_PASSWORD: qr_fixture
+          POSTGRES_DB: cinashop_qr_hosted
+        ports:
+          - "127.0.0.1:5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U qr_fixture -d cinashop_qr_hosted"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: workers-ts
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: "24.14.1"
+          cache: npm
+          cache-dependency-path: workers-ts/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Apply the callback and QR migrations to the disposable database
+        run: |
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          psql 'postgresql://qr_fixture:qr_fixture@127.0.0.1:5432/cinashop_qr_hosted' -X -v ON_ERROR_STOP=1 \
+            -f migrations/0000_init.sql \
+            -f migrations/0001_product.sql \
+            -f migrations/0002_order.sql \
+            -f migrations/0003_refund.sql \
+            -f migrations/0004_user_activity.sql \
+            -f migrations/0005_wechat.sql \
+            -f migrations/0006_admin_kefu.sql \
+            -f migrations/0006a_embedded_schema_parity.sql \
+            -f migrations/0007_supplier_core.sql \
+            -f migrations/0010_payment_outbox.sql \
+            -f migrations/0012_order_rewards.sql \
+            -f migrations/0013_division_brokerage.sql \
+            -f migrations/0016_supplier_product_management.sql \
+            -f migrations/0019_order_review_integrity.sql \
+            -f migrations/0023_legacy_column_preservation.sql \
+            -f migrations/0025_coupon_user_legacy_mapping.sql \
+            -f migrations/0031_coupon_issue_legacy_columns.sql \
+            -f migrations/0032_activity_catalog_legacy_columns.sql \
+            -f migrations/0036_shipping_geography.sql \
+            -f migrations/0038_legacy_content_notifications.sql \
+            -f migrations/0039_community_relationships.sql \
+            -f migrations/0041_promotion_catalog.sql \
+            -f migrations/0042_activity_catalog.sql \
+            -f migrations/0045_finance_ledgers.sql \
+            -f migrations/0047_product_metadata_and_system_groups.sql \
+            -f migrations/0053_bargain_user_help.sql \
+            -f migrations/0054_product_assurance_and_visit_analytics.sql \
+            -f migrations/0056_distribution_relationships.sql \
+            -f migrations/0057_user_friend_relationships.sql \
+            -f migrations/0058_user_search_and_visit.sql \
+            -f migrations/0062_coupon_relationship_evidence.sql \
+            -f migrations/0063_store_fulfillment_identity.sql \
+            -f migrations/0067_attachment_storage.sql \
+            -f migrations/0070_lottery_domain.sql \
+            -f migrations/0085_external_notification_delivery.sql \
+            -f migrations/0122_wechat_callback_pipeline.sql \
+            -f migrations/0131_withdrawal_effects.sql \
+            -f src/migrations/maintenance/0204_seckill_visit_event.sql \
+            -f src/migrations/maintenance/0205_seckill_default_qr_image.sql \
+            -f src/migrations/maintenance/0206_seckill_default_qr_ticket.sql \
+            -f src/migrations/maintenance/0207_seckill_qr_scan_delivery.sql \
+            -f src/migrations/maintenance/0208_seckill_qr_first_follow_notice.sql \
+            -f src/migrations/maintenance/0209_lottery_invitation_qr.sql
+          psql 'postgresql://qr_fixture:qr_fixture@127.0.0.1:5432/cinashop_qr_hosted' -X -1 -v ON_ERROR_STOP=1 \
+            -f migrations/0185_review_community_sync.sql
+      - name: Exercise production delivery SQL with competing consumers
+        run: node node_modules/vitest/vitest.mjs run --config hosted-test/seckill-qr-delivery.vitest.mjs

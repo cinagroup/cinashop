@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "baseCommit": "416921f484e6799fae323e7c3e9334d76dff8eb1",
+  "scope": "Default/SKU current source-product eligibility and explicit historical adapters only; no complete PHP detail-envelope or existing-order acceptance.",
+  "sources": [
+    {
+      "file": "workers-ts/src/services/activity/ActivityService.ts",
+      "current": {
+        "bytes": 46214,
+        "sha256": "c5ce02f1a50085b9dd653db7d20dc090d90d400eb65ff6acc8b6257a6c61aa3d",
+        "gitBlobSha1": "6d04bcfdc796be3f86edcb77711181d144d99dbd"
+      },
+      "predecessor": {
+        "bytes": 45218,
+        "sha256": "17e608e4692bdd991df9466d79a8a43d7b9395eebd3ea09c956f790f235d3a7b",
+        "gitBlobSha1": "ac27f249c7ec65e1468743e1571aff2893b8b389"
+      },
+      "inverseEdits": [
+        {
+          "start": 332,
+          "after": [
+            "  async seckillDetail(id: number, now = new Date(), uid = 0) {\n",
+            "    if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647 ||\n",
+            "        !Number.isSafeInteger(uid) || uid < 0 || !Number.isFinite(now.getTime())) {\n",
+            "      throw new ValidateException('秒杀详情查询参数无效');\n",
+            "    }\n",
+            "    const result=await withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);return new ActivityService(createContainerFromDb(tx),this.env).seckillDetailSnapshot(id,now,uid);});\n"
+          ],
+          "before": [
+            "  async seckillDetail(id: number, now = new Date()) {\n",
+            "    const result=await withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);return new ActivityService(createContainerFromDb(tx),this.env).seckillDetailSnapshot(id,now);});\n"
+          ]
+        },
+        {
+          "start": 340,
+          "after": [
+            "  private async seckillDetailSnapshot(id:number,now:Date,uid:number){\n",
+            "    const current = uid > 0 ? await this.container.userDao.findForAuth(uid) : null;\n",
+            "    if (uid > 0 && (!current || current.status !== 1)) throw new ValidateException('请重新登录');\n"
+          ],
+          "before": [
+            "  private async seckillDetailSnapshot(id:number,now:Date){\n"
+          ]
+        },
+        {
+          "start": 345,
+          "after": [
+            "    // The default detail must enforce the same base-product visibility as the\n",
+            "    // SKU view before reading or returning the activity's display content.\n",
+            "    const [product] = await this.container.db.select({ id: storeProduct.id }).from(storeProduct)\n",
+            "      .where(and(eq(storeProduct.id,item.productId),eq(storeProduct.isShow,1),eq(storeProduct.isDel,0),\n",
+            "        eq(storeProduct.isVerify,1),eq(storeProduct.isVipProduct,0),eq(storeProduct.isPresaleProduct,0))).limit(1);\n",
+            "    if (!product) throw new NotFoundException('秒杀商品不存在或不可见');\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/UserActivityController.ts",
+      "current": {
+        "bytes": 23482,
+        "sha256": "fd5e82976da0c1f3337e076d9a1b5505d1c77edc7f66c65650b32a68110dcbfe",
+        "gitBlobSha1": "cfa79ccd6fd1a64fee83983420e4c658cb840601"
+      },
+      "predecessor": {
+        "bytes": 23453,
+        "sha256": "d8e4cc80d38a3ff6cf52ba81e15d24a0c0113a84a5b9a52bd030d180985349bd",
+        "gitBlobSha1": "bf1360c34aa9684cc375447d627cde00c2d60722"
+      },
+      "inverseEdits": [
+        {
+          "start": 491,
+          "after": [
+            "  privateNoStore(c);\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 494,
+          "after": [],
+          "before": [
+            "    privateNoStore(c);\n"
+          ]
+        },
+        {
+          "start": 498,
+          "after": [
+            "  return jsonOk(c, await svc.seckillDetail(Number(c.req.param(\"id\")), new Date(), c.get(\"uid\") ?? 0));\n"
+          ],
+          "before": [
+            "  return jsonOk(c, await svc.seckillDetail(Number(c.req.param(\"id\"))));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/activity/SeckillSkuCatalogService.ts",
+      "current": {
+        "bytes": 10031,
+        "sha256": "7cd02b61e985925c5639d3b46539533d16c520dc94ef102858e8bb5efaeb7361",
+        "gitBlobSha1": "cb3e4441d4fb30772f34ab871a9fe8cdffb5a690"
+      },
+      "predecessor": {
+        "bytes": 10030,
+        "sha256": "aea42a3aaff82c85805ab2b0644b0f547a3a4c009cdfab39a4c3839e759ab2e8",
+        "gitBlobSha1": "1c9cd5a7ca6725d27d9f3f6586b8200d7a023165"
+      },
+      "inverseEdits": [
+        {
+          "start": 82,
+          "after": [
+            "        eq(storeProduct.isVerify, 1), eq(storeProduct.isVipProduct, 0), eq(storeProduct.isPresaleProduct, 0)))\n"
+          ],
+          "before": [
+            "        eq(storeProduct.isVerify, 1), ...(!current?.isMoneyLevel ? [eq(storeProduct.isVipProduct, 0)] : [])))\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/seckill-sku-catalog-postgres.test.ts",
+      "current": {
+        "bytes": 25272,
+        "sha256": "ded9b6b81aa216b30ac36a08d548ff3685f293d14763285e3a78e636e8d8fabd",
+        "gitBlobSha1": "5d29624c87b51297213ca3c45e78fb5ffe540ab5"
+      },
+      "predecessor": {
+        "bytes": 24653,
+        "sha256": "d8b3966fc5c8455498f3879839c2dd6a4902caf01b471d6f0aa972bc5dd33aa5",
+        "gitBlobSha1": "b0b223bac0b59221abfe57781a792042d8205d73"
+      },
+      "inverseEdits": [
+        {
+          "start": 126,
+          "after": [
+            "  it(\"enforces current source eligibility for anonymous and authenticated users, not query or membership flags\", async () => {\n",
+            "    expect((await read()).skus).toHaveLength(2);\n",
+            "    expect((await read(11)).skus).toHaveLength(2);\n",
+            "    await f.db.update(user).set({ isMoneyLevel: 1 });\n",
+            "    expect((await read(11)).skus).toHaveLength(2);\n",
+            "    for (const excluded of [{ isVipProduct: 1, isPresaleProduct: 0 }, { isVipProduct: 0, isPresaleProduct: 1 }]) {\n",
+            "      await f.db.update(storeProduct).set(excluded);\n",
+            "      await expect(read()).rejects.toThrow(\"不可见\");\n",
+            "      await expect(read(11)).rejects.toThrow(\"不可见\");\n",
+            "      expect(await (await app.request(\"/api/seckill/detail/20?view=skus&uid=11&vip=1\")).json()).toMatchObject({ status: 400 });\n",
+            "    }\n",
+            "    await f.db.update(storeProduct).set({ isVipProduct: 0, isPresaleProduct: 0 });\n"
+          ],
+          "before": [
+            "  it(\"uses current database membership, not forged query flags, and rechecks revoked or deleted identities\", async () => {\n",
+            "    await f.db.update(storeProduct).set({ isVipProduct: 1 });\n",
+            "    await expect(read()).rejects.toThrow(\"不可见\"); await expect(read(11)).rejects.toThrow(\"不可见\");\n",
+            "    expect(await (await app.request(\"/api/seckill/detail/20?view=skus&uid=11&vip=1\")).json()).toMatchObject({ status: 400 });\n",
+            "    await f.db.update(user).set({ isMoneyLevel: 1 }); expect((await read(11)).skus).toHaveLength(2);\n",
+            "    await f.db.update(user).set({ isMoneyLevel: 0 }); await expect(read(11)).rejects.toThrow(\"不可见\");\n"
+          ]
+        },
+        {
+          "start": 139,
+          "after": [
+            "  });\n",
+            "  it(\"still displays a source-eligible product whose current stock is zero\", async () => {\n",
+            "    await f.db.update(storeProduct).set({ stock: 0 });\n",
+            "    const result = await read();\n",
+            "    expect(result.skus).toHaveLength(2);\n",
+            "    expect(result.skus.every(sku => sku.stock === 0)).toBe(true);\n",
+            "    expect(await (await app.request('/api/seckill/detail/20')).json()).toMatchObject({ status: 200, data: { id: 20 } });\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/public-product-estimate-source-continuity.test.ts",
+      "current": {
+        "bytes": 10672,
+        "sha256": "0285057ffc631a5da63dbcae7853e6e39ea5335989518b26eb77771487719dfb",
+        "gitBlobSha1": "0e37352b9792c700e83df6190387b3c95848c8b3"
+      },
+      "predecessor": {
+        "bytes": 10533,
+        "sha256": "b7c14afe57fd7f373e8164ed8c94cc7e03dc4aebda8647135db85c35dd8019db",
+        "gitBlobSha1": "a161e92c94b3f9f67a51eee62270ac009c93eab6"
+      },
+      "inverseEdits": [
+        {
+          "start": 18,
+          "after": [
+            "import { projectSeckillVisibilityPredecessor } from './helpers/seckillVisibilitySourceBinding';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 23,
+          "after": [
+            "const atPublicProductEstimate9743 = (file: string) => projectFirstOrderAuthorityPredecessor(file, projectKefuProductMediaPredecessor(file, projectBargainDetailPredecessor(file, projectApprovedDependencyPredecessor(file, projectSeckillVisibilityPredecessor(file, physical(file))))));\n"
+          ],
+          "before": [
+            "const atPublicProductEstimate9743 = (file: string) => projectFirstOrderAuthorityPredecessor(file, projectKefuProductMediaPredecessor(file, projectBargainDetailPredecessor(file, projectApprovedDependencyPredecessor(file, physical(file)))));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/bargain-detail-source-binding.test.ts",
+      "current": {
+        "bytes": 2060,
+        "sha256": "14026a263f24510b778421142b6bf8f2bd459bad724e026c1ecbada40c9d1eb3",
+        "gitBlobSha1": "d61c2c744e3bd64385bfefbcb0a0289041c494f4"
+      },
+      "predecessor": {
+        "bytes": 1921,
+        "sha256": "df9bca457c65c2381310b456c63b936a7560bcc611a47da8ec98985a1fd8b4cd",
+        "gitBlobSha1": "29fc3fb5cb8937c913533e23e4dfd488fc383aeb"
+      },
+      "inverseEdits": [
+        {
+          "start": 5,
+          "after": [
+            "import { projectSeckillVisibilityPredecessor } from './helpers/seckillVisibilitySourceBinding';\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 19,
+          "after": [
+            "    const current = projectSeckillVisibilityPredecessor(file, readFileSync(path, 'utf8'));\n"
+          ],
+          "before": [
+            "    const current = readFileSync(path, 'utf8');\n"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/terser-ws-source-continuity.test.cjs",
+      "current": {
+        "bytes": 3281,
+        "sha256": "2f241b31cf0d0d87bec98975bf0496ccdb353320cb484292e241122c2be71009",
+        "gitBlobSha1": "4dcd62d0541abd8f0f097f68a9e7c4001e753d62"
+      },
+      "predecessor": {
+        "bytes": 3067,
+        "sha256": "e730c45a3b54ded643da5c54d8c99d886b9523ba04335e2129ea59387a78c34b",
+        "gitBlobSha1": "fb9a115b06b8d527fd0a5535b386ef4eff75957c"
+      },
+      "inverseEdits": [
+        {
+          "start": 7,
+          "after": [
+            "const { projectSeckillVisibilityPredecessor } = require('../../../workers-ts/test/helpers/seckillVisibilitySourceBinding.cjs');\n"
+          ],
+          "before": []
+        },
+        {
+          "start": 22,
+          "after": [
+            "    const physical = projectSeckillVisibilityPredecessor(file, readFileSync(resolve(root, file), 'utf8'));\n"
+          ],
+          "before": [
+            "    const physical = readFileSync(resolve(root, file), 'utf8');\n"
+          ]
+        },
+        {
+          "start": 30,
+          "after": [
+            "    const physical = projectSeckillVisibilityPredecessor(file, readFileSync(resolve(root, file), 'utf8'));\n"
+          ],
+          "before": [
+            "    const physical = readFileSync(resolve(root, file), 'utf8');\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

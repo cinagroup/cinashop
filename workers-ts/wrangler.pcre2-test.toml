@@ -1,0 +1,5 @@
+# Local-only PCRE2 module fixture; no deployed resources or database bindings.
+name = "cinashop-pcre2-runtime-test"
+main = "migration-test/runtime/worker.ts"
+compatibility_date = "2026-08-09"
+compatibility_flags = ["nodejs_compat"]

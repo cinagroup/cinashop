@@ -15,7 +15,10 @@ const navigationExports: Record<string, unknown> = {}, fabExports: Record<string
 const compile = (source: string) => transpileModule(source, { compilerOptions: {
   module: ModuleKind.CommonJS, target: ScriptTarget.ES2022,
 } }).outputText;
-const commonSources = new Set(['communityRoute', 'communityShare', 'customerWorkRoute', 'customerWorkWriteoff', 'customerWorkIntent', 'userCenterDesign', 'divisionStaff', 'checkoutQuote']);
+const navigationModules = ['orderListRoute', 'publicProductReviewRoute', 'buyerReviewRoute', 'communityRoute',
+  'customerWorkRoute', 'divisionStaff', 'legacyInviteLottery'];
+const commonSources = new Set([...navigationModules, 'publicProductReviews', 'buyerReview', 'orderDetailIdentity',
+  'buyerReviewCommunitySync', 'communityShare', 'customerWorkWriteoff', 'customerWorkIntent', 'userCenterDesign', 'checkoutQuote']);
 const commonExports = new Map<string, Record<string, unknown>>();
 function actualCommonModule(name: string): Record<string, unknown> {
   if (!commonSources.has(name)) throw Error(`Unexpected navigation pure dependency: ${name}`);
@@ -24,7 +27,7 @@ function actualCommonModule(name: string): Record<string, unknown> {
   const exports: Record<string, unknown> = {};
   commonExports.set(name, exports);
   runInNewContext(compile(readFileSync(resolve(root, `../view/common/${name}.ts`), 'utf8')), {
-    exports, URL, TextEncoder, require: (dependency: string) => {
+    exports, URL, URLSearchParams, TextEncoder, require: (dependency: string) => {
       if (!/^\.\/[A-Za-z]+$/.test(dependency)) throw Error(`Unexpected common pure dependency: ${dependency}`);
       return actualCommonModule(dependency.slice(2));
     },
@@ -32,7 +35,7 @@ function actualCommonModule(name: string): Record<string, unknown> {
   return exports;
 }
 runInNewContext(compile(navigation), { exports: navigationExports, URL, require: (name: string) => {
-  if (!['../../../common/communityRoute', '../../../common/customerWorkRoute', '../../../common/divisionStaff'].includes(name)) throw Error(`Unexpected navigation pure dependency: ${name}`);
+  if (!navigationModules.some(module => name === '../../../common/' + module)) throw Error(`Unexpected navigation pure dependency: ${name}`);
   return actualCommonModule(name.split('/').at(-1)!);
 } });
 runInNewContext(compile(fabSource), { exports: fabExports, URL, require: (name: string) => {
@@ -267,6 +270,11 @@ describe("DIY-home frontend migration", () => {
       } });
       return exports;
     };
+    dependencies.set('../../../common/userCenterDesign', actualCommonModule('userCenterDesign'));
+    dependencies.set('@/config/navigation', navigationExports);
+    dependencies.set('@/utils/request', { API_BASE: '' });
+    dependencies.set('./userCenter', actualModule(readFileSync(resolve(root, '../view/uniapp-ts/src/utils/userCenter.ts'), 'utf8')));
+    dependencies.set('./diyEditorialLink', actualModule(readFileSync(resolve(root, '../view/uniapp-ts/src/utils/diyEditorialLink.ts'), 'utf8')));
     const themeExports = actualModule(readFileSync(resolve(root, '../view/uniapp-ts/src/utils/diyTheme.ts'), 'utf8'));
     dependencies.set('./diyTheme', themeExports); dependencies.set('@/utils/diyTheme', themeExports);
     dependencies.set('./diyListConfig', actualModule(listConfig));

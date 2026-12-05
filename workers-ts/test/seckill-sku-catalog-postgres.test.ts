@@ -124,13 +124,26 @@ describe("read-only seckill SKU selection catalogue on disposable SQL", () => {
       await expect(read()).rejects.toThrow("不可见");
     }
   });
-  it("uses current database membership, not forged query flags, and rechecks revoked or deleted identities", async () => {
-    await f.db.update(storeProduct).set({ isVipProduct: 1 });
-    await expect(read()).rejects.toThrow("不可见"); await expect(read(11)).rejects.toThrow("不可见");
-    expect(await (await app.request("/api/seckill/detail/20?view=skus&uid=11&vip=1")).json()).toMatchObject({ status: 400 });
-    await f.db.update(user).set({ isMoneyLevel: 1 }); expect((await read(11)).skus).toHaveLength(2);
-    await f.db.update(user).set({ isMoneyLevel: 0 }); await expect(read(11)).rejects.toThrow("不可见");
+  it("enforces current source eligibility for anonymous and authenticated users, not query or membership flags", async () => {
+    expect((await read()).skus).toHaveLength(2);
+    expect((await read(11)).skus).toHaveLength(2);
+    await f.db.update(user).set({ isMoneyLevel: 1 });
+    expect((await read(11)).skus).toHaveLength(2);
+    for (const excluded of [{ isVipProduct: 1, isPresaleProduct: 0 }, { isVipProduct: 0, isPresaleProduct: 1 }]) {
+      await f.db.update(storeProduct).set(excluded);
+      await expect(read()).rejects.toThrow("不可见");
+      await expect(read(11)).rejects.toThrow("不可见");
+      expect(await (await app.request("/api/seckill/detail/20?view=skus&uid=11&vip=1")).json()).toMatchObject({ status: 400 });
+    }
+    await f.db.update(storeProduct).set({ isVipProduct: 0, isPresaleProduct: 0 });
     await f.db.update(user).set({ status: 0 }); await expect(read(11)).rejects.toThrow("重新登录");
+  });
+  it("still displays a source-eligible product whose current stock is zero", async () => {
+    await f.db.update(storeProduct).set({ stock: 0 });
+    const result = await read();
+    expect(result.skus).toHaveLength(2);
+    expect(result.skus.every(sku => sku.stock === 0)).toBe(true);
+    expect(await (await app.request('/api/seckill/detail/20')).json()).toMatchObject({ status: 200, data: { id: 20 } });
   });
   it("isolates activity type, product ID and retired rows rather than filling from ordinary SKUs", async () => {
     await f.db.insert(storeProductAttrValue).values([

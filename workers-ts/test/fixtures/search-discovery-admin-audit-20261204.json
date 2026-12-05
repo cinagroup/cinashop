@@ -1,0 +1,59 @@
+{
+  "schema": "search-discovery-admin-audit/v1",
+  "predecessorCommit": "8b3cf2df9274ddbc72e1060cb5e602d0a61359a1",
+  "sourceCommit": "209344ad3565634278cef0a5f3dc914d48cb19dc",
+  "source": {
+    "file": "workers-ts/src/routes/v1/index.ts",
+    "current": {
+      "bytes": 200487,
+      "sha256": "32eb1e8edb2e831c02007634cbaee070bf4cc6eb04cd4c7c15f895daacc4e390",
+      "gitBlobSha1": "d257654f022aa5c1e8fac66ddec0cbd04d5b2287"
+    },
+    "predecessor": {
+      "bytes": 200471,
+      "sha256": "1a8b67e4f9cbce8ce384635daab6e5e109b20168be22eaddb45f710917e35be9",
+      "gitBlobSha1": "1a336c40a16264b471c81d2edfa3cbcc2cb574c8"
+    },
+    "inverseEdits": [
+      {
+        "start": 421,
+        "after": [
+          "v1Routes.get(\"/search/recommend/:type\", authMiddleware({ force: false, readOnly: true }), ProductController.searchRecommend);\n"
+        ],
+        "before": [
+          "v1Routes.get(\"/search/recommend/:type\", authMiddleware({ force: false }), ProductController.searchRecommend);\n"
+        ]
+      }
+    ]
+  },
+  "report": {
+    "file": "native complete Admin API AST report",
+    "current": {
+      "bytes": 776324,
+      "sha256": "5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879",
+      "gitBlobSha1": "aea29825925dcf9adb276b20de2a78bb07c3b104"
+    },
+    "predecessor": {
+      "bytes": 776324,
+      "sha256": "d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa",
+      "gitBlobSha1": "8fcd1b956bed632c57049e3d88177ca931af9c86"
+    },
+    "inverseEdits": [
+      {
+        "start": 22,
+        "after": [
+          "        \"sha256\": \"32eb1e8edb2e831c02007634cbaee070bf4cc6eb04cd4c7c15f895daacc4e390\"\n"
+        ],
+        "before": [
+          "        \"sha256\": \"1a8b67e4f9cbce8ce384635daab6e5e109b20168be22eaddb45f710917e35be9\"\n"
+        ]
+      }
+    ],
+    "scalarPath": [
+      "backend",
+      "rootRouteSources",
+      2,
+      "sha256"
+    ]
+  }
+}

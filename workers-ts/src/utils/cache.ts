@@ -149,6 +149,25 @@ export async function cacheSetIfAbsent(
   return result === "OK";
 }
 
+/** Keep the winning value and its remaining lifetime in a single Redis transaction. */
+export async function cacheGetOrCreateWithTtl(
+  key: string,
+  candidate: string,
+  ttlSeconds: number,
+  env: RedisEnv,
+): Promise<{ value: unknown; remainingMs: number } | null> {
+  if (!env.UPSTASH_REDIS_URL || !env.UPSTASH_REDIS_TOKEN) return null;
+  const redis = getRedis(env);
+  if (!redis) return null;
+  const name = PREFIX + key;
+  const [, value, remainingMs] = await redis.multi()
+    .set(name, candidate, { ex: ttlSeconds, nx: true })
+    .get(name)
+    .pttl(name)
+    .exec();
+  return { value, remainingMs };
+}
+
 export async function cacheDelete(key: string, env: RedisEnv): Promise<boolean> {
   const r = getRedis(env);
   if (!r) return true;

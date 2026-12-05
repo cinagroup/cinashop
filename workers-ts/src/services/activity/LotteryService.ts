@@ -1,3 +1,6 @@
+import { requireLotteryDrawFollow } from './LotteryDrawFollow';
+import { firstFollowNoticeInstalled, firstFollowTable } from '@/services/wechat/SeckillFirstFollowNoticeStorage';
+import { legacyPhpJsonDecodeWire } from '@/utils/legacy-php-json';
 import { publicUserAvatars } from '@/services/user/UserProfilePublicAvatar';
 import {
   and,
@@ -7,8 +10,10 @@ import {
   gt,
   gte,
   inArray,
+  isNull,
   lte,
   ne,
+  or,
   sql,
 } from "drizzle-orm";
 import {
@@ -21,6 +26,7 @@ import {
   storeCouponUser,
   user as userTable,
   userBill,
+  userMoney,
   userLabelRelation,
 } from "@/models/schema";
 import { withTx, type Container, type DbClient } from "@/lib/di";
@@ -28,6 +34,7 @@ import { calculateMembershipExpiry } from "@/services/user/PaidMembershipService
 import { detectUserLevel } from "@/services/order/OrderRewardService";
 import { NotFoundException, ValidateException } from "@/utils/errors";
 
+const DECIMAL_FACTOR = /^[ \t\n\r\f\v]*[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[ \t\n\r\f\v]*$/;
 const TICKET_TTL_SECONDS = 120;
 const CHINA_OFFSET_SECONDS = 8 * 60 * 60;
 const AUTO_RECEIVE_TYPES = new Set([1, 2, 3, 5, 7, 9]);
@@ -174,19 +181,21 @@ export function selectWeightedPrize(
   return null;
 }
 
+function activeLotteryConditions(factor: number, now: number) {
+  const window = and(lte(luckLottery.startTime, now), gte(luckLottery.endTime, now));
+  return and(
+    eq(luckLottery.factor, factor),
+    eq(luckLottery.status, 1),
+    eq(luckLottery.isDel, 0),
+    factor === 5 ? or(window, and(eq(luckLottery.startTime, 0), eq(luckLottery.endTime, 0))) : window,
+  );
+}
+
 async function activeLottery(db: DbClient, factor: number, now: number): Promise<LotteryRow | null> {
   const rows = await db
     .select()
     .from(luckLottery)
-    .where(
-      and(
-        eq(luckLottery.factor, factor),
-        eq(luckLottery.status, 1),
-        eq(luckLottery.isDel, 0),
-        lte(luckLottery.startTime, now),
-        gte(luckLottery.endTime, now),
-      ),
-    )
+    .where(activeLotteryConditions(factor, now))
     .orderBy(desc(luckLottery.id))
     .limit(1);
   return rows[0] ?? null;
@@ -257,15 +266,16 @@ async function availableDraws(
   lottery: LotteryRow,
   now: number,
 ): Promise<{ lotteryNum: number; cacheTime: number }> {
-  const factorNum = Math.max(1, lottery.factorNum);
+  const factorNum = lottery.factorNum;
   switch (lottery.factor) {
     case 1:
-      return { lotteryNum: Math.floor(account.integral / factorNum), cacheTime: 0 };
-    case 2:
-      return {
-        lotteryNum: Math.floor(toHundredths(account.nowMoney, "用户余额") / (factorNum * 100)),
-        cacheTime: 0,
-      };
+      return { lotteryNum: factorNum > 0 ? Math.max(0, Math.floor(account.integral / factorNum)) : 0, cacheTime: 0 };
+    case 2: {
+      // The source treats non-positive member balance or configured cost as
+      // no available draws. Do not substitute a one-unit fee for zero.
+      const balance = /^-\d+(?:\.\d{1,2})?$/.test(account.nowMoney) ? 0 : toHundredths(account.nowMoney, "用户余额");
+      return { lotteryNum: factorNum > 0 ? Math.floor(balance / (factorNum * 100)) : 0, cacheTime: 0 };
+    }
     case 3:
     case 4: {
       const summary = await entitlementSummary(db, account.uid, lottery.factor, now);
@@ -336,6 +346,37 @@ export function shouldGrantReferralChance(
   return referralCount <= Math.ceil(lotteryNum / spreadNum);
 }
 
+// Count the same physical user rows as UserJob::subscribeSpreadLottery.
+// Its daily term counts all referrals, and equality with the cap skips the award.
+export async function recordOfficialSubscriptionLottery(
+  tx: DbClient, eventId: number, subscriberUid: number, siteOrigin: string, parent: number, now: number, seckillNotice = true,
+) {
+  const installed = seckillNotice && await firstFollowNoticeInstalled(tx);
+  if (!installed && !parent) return;
+  const notice = installed ? sql`, notice AS (
+    INSERT INTO ${firstFollowTable}(event_id,subscriber_uid,site_origin,lottery_id,lottery_name,lottery_image)
+    SELECT ${eventId},${subscriberUid},${siteOrigin},id,name,image FROM activity
+    ON CONFLICT(event_id) DO NOTHING RETURNING lottery_id
+  )` : sql``;
+  const fromNotice = installed ? sql`JOIN notice n ON n.lottery_id=a.id` : sql``;
+  const day = startOfChinaDay(now);
+  await tx.execute(sql`
+    WITH activity AS MATERIALIZED (
+      SELECT id,name,image,lottery_num_term,spread_num,lottery_num FROM ONLY public.luck_lottery
+      WHERE ${activeLotteryConditions(5, now)}
+      ORDER BY id DESC LIMIT 1
+    )${notice}, eligibility AS (
+      SELECT a.*, CASE WHEN a.lottery_num_term=1 THEN
+        (SELECT count(*) FROM ONLY public."user" WHERE delete_time IS NULL AND spread_time>=${day} AND spread_time<${day + 86400})
+      ELSE
+        (SELECT count(*) FROM ONLY public."user" WHERE delete_time IS NULL AND spread_uid=${parent})
+      END AS referrals FROM activity a ${fromNotice} WHERE ${parent}::integer>0
+    )
+    UPDATE ONLY public."user" p SET spread_lottery=LEAST(e.lottery_num::bigint,p.spread_lottery::bigint+e.spread_num)
+    FROM eligibility e WHERE p.uid=${parent} AND p.delete_time IS NULL
+      AND e.referrals>0 AND e.referrals*e.spread_num<e.lottery_num`);
+}
+
 /** Apply the source referral cap after a new permanent spread relation is inserted. */
 export async function grantReferralLotteryChance(
   tx: DbClient,
@@ -369,6 +410,16 @@ export async function grantReferralLotteryChance(
   return Boolean(updated[0]);
 }
 
+async function writeLotteryMoney(tx: DbClient, entry: typeof userMoney.$inferInsert): Promise<void> {
+  const [journal] = await tx.insert(userMoney).values(entry).returning({ id: userMoney.id });
+  if (!journal) throw new Error("抽奖余额流水保存失败");
+}
+
+async function writeLotteryPoints(tx: DbClient, entry: typeof userBill.$inferInsert): Promise<void> {
+  const [journal] = await tx.insert(userBill).values(entry).returning({ id: userBill.id });
+  if (!journal) throw new Error("抽奖积分流水保存失败");
+}
+
 async function consumeFactor(
   tx: DbClient,
   account: UserRow,
@@ -377,45 +428,34 @@ async function consumeFactor(
 ): Promise<void> {
   const linkId = String(lottery.id);
   if (lottery.factor === 1) {
-    const cost = Math.max(1, lottery.factorNum);
-    if (account.integral < cost) throw new ValidateException("积分不足，没有更多抽奖次数");
+    const cost = lottery.factorNum;
+    if (cost <= 0 || account.integral < cost) throw new ValidateException("积分不足，没有更多抽奖次数");
     const balance = account.integral - cost;
-    await tx.update(userTable).set({ integral: balance }).where(eq(userTable.uid, account.uid));
-    await tx.insert(userBill).values({
-      uid: account.uid,
-      linkId,
-      pm: 0,
-      title: "抽奖使用积分",
-      category: "integral",
-      type: "lottery_use_integral",
-      eventKey: "lottery_use_integral",
-      number: String(cost),
-      balance: String(balance),
-      mark: `参与抽奖活动 ${lottery.name}`,
-      status: 1,
-      addTime: now,
+    const [updated] = await tx.update(userTable).set({ integral: balance })
+      .where(eq(userTable.uid, account.uid)).returning({ balance: userTable.integral });
+    if (!updated) throw new NotFoundException("用户不存在");
+    await writeLotteryPoints(tx, {
+      uid: account.uid, linkId, pm: 0, title: "参与抽奖使用积分", category: "integral",
+      type: "lottery_use", eventKey: "lottery_use_integral", number: String(cost),
+      balance: String(updated.balance), mark: `参与抽奖使用${cost}积分`, status: 1, addTime: now,
     });
     return;
   }
   if (lottery.factor === 2) {
-    const cost = Math.max(1, lottery.factorNum) * 100;
+    const cost = lottery.factorNum * 100;
+    if (cost <= 0 || /^-\d+(?:\.\d{1,2})?$/.test(account.nowMoney)) throw new ValidateException("余额不足，没有更多抽奖次数");
     const current = toHundredths(account.nowMoney, "用户余额");
     if (current < cost) throw new ValidateException("余额不足，没有更多抽奖次数");
     const balance = current - cost;
-    await tx.update(userTable).set({ nowMoney: fromHundredths(balance) }).where(eq(userTable.uid, account.uid));
-    await tx.insert(userBill).values({
-      uid: account.uid,
-      linkId,
-      pm: 0,
-      title: "抽奖使用余额",
-      category: "now_money",
-      type: "lottery_use_money",
-      eventKey: "lottery_use_money",
-      number: fromHundredths(cost),
-      balance: fromHundredths(balance),
-      mark: `参与抽奖活动 ${lottery.name}`,
-      status: 1,
-      addTime: now,
+    const [updated] = await tx.update(userTable)
+      .set({ nowMoney: fromHundredths(balance) })
+      .where(eq(userTable.uid, account.uid))
+      .returning({ balance: userTable.nowMoney });
+    if (!updated) throw new NotFoundException("用户不存在");
+    await writeLotteryMoney(tx, {
+      uid: account.uid, linkId, pm: 0, type: "lottery_use", title: "参与抽奖使用余额",
+      number: fromHundredths(cost), balance: updated.balance,
+      mark: `参与抽奖使用${lottery.factorNum}余额`, status: 1, addTime: now,
     });
     return;
   }
@@ -547,10 +587,10 @@ async function applyAward(
       .where(eq(userTable.uid, account.uid))
       .returning({ balance: userTable.integral });
     if (!updated[0]) throw new NotFoundException("用户不存在");
-    await tx.insert(userBill).values({
-      uid: account.uid, linkId, pm: 1, title: "抽奖获得积分", category: "integral",
-      type: "lottery_give_integral", eventKey: "lottery_give_integral", number: String(points),
-      balance: String(updated[0].balance), mark: "抽奖奖品自动到账", status: 1, addTime: now,
+    await writeLotteryPoints(tx, {
+      uid: account.uid, linkId: String(prize.id), pm: 1, title: "抽奖中奖赠送积分", category: "integral",
+      type: "lottery_add", eventKey: "lottery_give_integral", number: String(points),
+      balance: String(updated[0].balance), mark: `抽奖中奖赠送${points}积分`, status: 1, addTime: now,
     });
     return;
   }
@@ -563,10 +603,10 @@ async function applyAward(
       .where(eq(userTable.uid, account.uid))
       .returning({ balance: userTable.nowMoney });
     if (!updated[0]) throw new NotFoundException("用户不存在");
-    await tx.insert(userBill).values({
-      uid: account.uid, linkId, pm: 1, title: "抽奖获得余额", category: "now_money",
-      type: "lottery_give_money", eventKey: "lottery_give_money", number: fromHundredths(cents),
-      balance: updated[0].balance, mark: "抽奖奖品自动到账", status: 1, addTime: now,
+    const number = fromHundredths(cents);
+    await writeLotteryMoney(tx, {
+      uid: account.uid, linkId: String(prize.id), pm: 1, type: "lottery_add", title: "抽奖中奖赠送余额",
+      number, balance: updated[0].balance, mark: `抽奖中奖赠送${number}余额`, status: 1, addTime: now,
     });
     return;
   }
@@ -603,6 +643,19 @@ async function applyAward(
     prize.type === 4 ? "微信红包奖品尚未接入可靠付款通道" : "该奖品类型暂不支持自动领取",
   );
 }
+
+async function markReceived(tx: DbClient, uid: number, recordId: number, now: number, info: Record<string, string>) {
+  const [received] = await tx.update(luckLotteryRecord)
+    .set({ isReceive: 1, receiveTime: now, receiveInfo: JSON.stringify(info) })
+    .where(and(eq(luckLotteryRecord.id, recordId), eq(luckLotteryRecord.uid, uid), eq(luckLotteryRecord.isReceive, 0)))
+    .returning({ id: luckLotteryRecord.id });
+  if (!received) throw new ValidateException("中奖记录未领取");
+}
+
+const recordClock = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+});
 
 function recordPrize(record: { prizeInfo: string | null }, fallback?: PrizeRow | null) {
   const raw = parseJsonObject(record.prizeInfo);
@@ -644,8 +697,23 @@ export class LotteryService {
     const totalCount = lottery.factor === 1
       ? Math.max(0, lottery.totalLotteryNum - counts.total)
       : availability.lotteryNum;
+    // The old page reads the configured activity from a nested object and
+    // reads the member's available count from the outer response. In particular
+    // the configured daily cap must not be replaced by the available count.
+    const legacyLottery = {
+      id: lottery.id, type: lottery.type, name: lottery.name, desc: lottery.desc, image: lottery.image,
+      factor: lottery.factor, factor_num: lottery.factorNum, attends_user: lottery.attendsUser,
+      user_level: parseIdList(lottery.userLevel), user_label: parseIdList(lottery.userLabel),
+      is_svip: lottery.isSvip, prize_num: lottery.prizeNum, start_time: lottery.startTime, end_time: lottery.endTime,
+      lottery_num_term: lottery.lotteryNumTerm, lottery_num: lottery.lotteryNum, total_lottery_num: lottery.totalLotteryNum,
+      spread_num: lottery.spreadNum, is_all_record: lottery.isAllRecord, is_personal_record: lottery.isPersonalRecord,
+      is_content: lottery.isContent, content: lottery.content, status: lottery.status, sort: lottery.sort,
+      is_del: lottery.isDel, add_time: lottery.addTime,
+      prize: prizes.map(({id,type,name,image,prompt}) => ({id,type,name,image,prompt})),
+    };
     return {
       ...lottery,
+      lottery: legacyLottery,
       factor_num: lottery.factorNum,
       attends_user: lottery.attendsUser,
       user_level: parseIdList(lottery.userLevel),
@@ -669,19 +737,22 @@ export class LotteryService {
     };
   }
 
-  async draw(uid: number, input: { id?: unknown; type?: unknown }) {
-    const lotteryId = positiveInteger(input.id, "活动");
-    const requestedType = input.type === undefined ? 0 : Number(input.type);
+  async draw(uid: number, input: { id?: unknown; type?: unknown }, wechatTerminal = false) {
+    const factor = typeof input.type === "string" && DECIMAL_FACTOR.test(input.type) ? Number(input.type) : input.type;
+    const invitationRequested = wechatTerminal && factor === 5;
     const now = Math.floor(Date.now() / 1000);
     return withTx(this.container, async (tx) => {
       const users = await tx
         .select()
         .from(userTable)
-        .where(and(eq(userTable.uid, uid), eq(userTable.status, 1), eq(userTable.isDel, 0)))
+        .where(and(eq(userTable.uid, uid), eq(userTable.status, 1), eq(userTable.isDel, 0), isNull(userTable.deleteTime)))
         .limit(1)
         .for("update");
       const account = users[0];
       if (!account) throw new NotFoundException("用户不存在");
+      // PHP checks the submitted invitation factor before validating the activity.
+      if (invitationRequested) await requireLotteryDrawFollow(tx, uid, this.appKey);
+      const lotteryId = positiveInteger(input.id, "活动");
       const lotteryRows = await tx
         .select()
         .from(luckLottery)
@@ -691,9 +762,14 @@ export class LotteryService {
       const lottery = lotteryRows[0];
       if (
         !lottery || lottery.status !== 1 || lottery.isDel !== 0 ||
-        lottery.startTime > now || lottery.endTime < now
+        ((lottery.startTime > now || lottery.endTime < now) &&
+          !(lottery.factor === 5 && lottery.startTime === 0 && lottery.endTime === 0))
       ) throw new ValidateException("该活动已经下架，请持续关注");
-      if (requestedType && requestedType !== lottery.type) throw new ValidateException("抽奖活动类型不匹配");
+      // Older Worker clients submitted board geometry. Protect an invitation
+      // activity even if that client omits or misidentifies its factor.
+      if (wechatTerminal && !invitationRequested && lottery.factor === 5) {
+        await requireLotteryDrawFollow(tx, uid, this.appKey);
+      }
       await assertUserEligible(tx, account, lottery);
       if (lottery.factor === 1) {
         const counts = await drawCounts(tx, uid, lottery.id, now);
@@ -744,10 +820,7 @@ export class LotteryService {
       if (!record) throw new Error("抽奖记录创建失败");
       if (AUTO_RECEIVE_TYPES.has(prize.type)) {
         await applyAward(tx, account, prize, record.id, now, couponIssue);
-        await tx
-          .update(luckLotteryRecord)
-          .set({ isReceive: 1, receiveTime: now, receiveInfo: "{}" })
-          .where(eq(luckLotteryRecord.id, record.id));
+        await markReceived(tx, uid, record.id, now, {});
       }
       return { ...publicPrize(prize), lottery_record_id: record.id, is_receive: AUTO_RECEIVE_TYPES.has(prize.type) ? 1 : 0 };
     });
@@ -794,10 +867,7 @@ export class LotteryService {
         if (prize.type === 5) couponIssue = await lockCouponAward(tx, uid, prize.coupon_id, now);
         await applyAward(tx, account, prize, record.id, now, couponIssue);
       }
-      await tx
-        .update(luckLotteryRecord)
-        .set({ isReceive: 1, receiveTime: now, receiveInfo: JSON.stringify(receiveInfo) })
-        .where(and(eq(luckLotteryRecord.id, record.id), eq(luckLotteryRecord.uid, uid), eq(luckLotteryRecord.isReceive, 0)));
+      await markReceived(tx, uid, record.id, now, receiveInfo);
     });
   }
 
@@ -809,16 +879,28 @@ export class LotteryService {
       .from(luckLotteryRecord)
       .leftJoin(luckPrize, eq(luckPrize.id, luckLotteryRecord.prizeId))
       .where(and(eq(luckLotteryRecord.uid, uid), ne(luckLotteryRecord.type, 1)))
-      .orderBy(desc(luckLotteryRecord.id))
+      .orderBy(desc(luckLotteryRecord.addTime), desc(luckLotteryRecord.id))
       .limit(limit)
       .offset((page - 1) * limit);
-    return rows.map(({ record, prize }) => ({
-      ...record,
-      prize_info: recordPrize(record, prize),
-      prize: recordPrize(record, prize),
-      receive_info: parseJsonObject(record.receiveInfo),
-      deliver_info: parseJsonObject(record.deliverInfo),
-    }));
+    return rows.map(({ record, prize }) => {
+      // PHP selected the joined prize only when the stored snapshot was falsey.
+      const hasSnapshot = Boolean(record.prizeInfo && record.prizeInfo !== "0");
+      const prizeInfo = hasSnapshot ? legacyPhpJsonDecodeWire(record.prizeInfo) : record.prizeInfo;
+      return {
+        ...record,
+        lottery_id: record.lotteryId,
+        prize_id: record.prizeId,
+        prize_info: prizeInfo,
+        prize: hasSnapshot ? prizeInfo : prize ? snapshot(prize) : null,
+        is_receive: record.isReceive,
+        receive_time: record.receiveTime ? recordClock.format(record.receiveTime * 1000) : "",
+        receive_info: record.receiveInfo && record.receiveInfo !== "0" ? legacyPhpJsonDecodeWire(record.receiveInfo) : [],
+        is_deliver: record.isDeliver,
+        deliver_time: record.deliverTime ? recordClock.format(record.deliverTime * 1000) : "",
+        deliver_info: record.deliverInfo && record.deliverInfo !== "0" ? legacyPhpJsonDecodeWire(record.deliverInfo) : [],
+        add_time: record.addTime,
+      };
+    });
   }
 
   private async winRecords(lotteryId: number, uid?: number, limit = 10) {
@@ -835,7 +917,7 @@ export class LotteryService {
       .leftJoin(luckPrize, eq(luckPrize.id, luckLotteryRecord.prizeId))
       .leftJoin(userTable, eq(userTable.uid, luckLotteryRecord.uid))
       .where(and(...conditions))
-      .orderBy(desc(luckLotteryRecord.id))
+      .orderBy(desc(luckLotteryRecord.addTime), desc(luckLotteryRecord.id))
       .limit(limit);
     const avatars=await publicUserAvatars(this.container.db,this.appKey,rows.map(row=>({uid:row.record.uid,image:row.avatar??''})));
     return rows.map(({ record, prize, nickname },index) => {
@@ -843,8 +925,13 @@ export class LotteryService {
       return {
         id: record.id,
         uid: record.uid,
-        add_time: record.addTime,
-        receive_time: record.receiveTime,
+        type: record.type,
+        prize_id: record.prizeId,
+        lottery_id: record.lotteryId,
+        addTime: record.addTime,
+        receiveTime: record.receiveTime,
+        add_time: record.addTime ? recordClock.format(record.addTime * 1000).slice(0, 16) : "",
+        receive_time: record.receiveTime ? recordClock.format(record.receiveTime * 1000) : "",
         user: { nickname: nickname || "用户已注销", avatar: avatars[index] },
         prize: storedPrize
           ? publicPrize(storedPrize)

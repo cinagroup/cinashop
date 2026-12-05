@@ -1,6 +1,7 @@
 import { projectKefuSplitCartMediaPredecessor } from './helpers/kefuSplitCartMediaSourceContinuity';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { readKefuRetainedProof } from './helpers/kefuRetainedProofReader';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KEFU_ORDER_MEDIA_PREDECESSOR, KEFU_ORDER_MEDIA_PROOF_FILE, KEFU_ORDER_MEDIA_PROOF_SHA256,
@@ -181,7 +182,7 @@ describe('Kefu order media verified fixed54047 sources before fixed4428 historic
     }
   });
   it('preserves every earlier immutable proof and unchanged helper byte', () => {
-    for (const row of retained) expect(sha(readFileSync(resolve(root, row.path)))).toBe(row.sha256);
+    for (const row of retained) expect(sha(readKefuRetainedProof(row.path))).toBe(row.sha256);
   });
   it('deep-freezes proof images, origins and exact unique inverse anchors', () => {
     expect(Object.isFrozen(proof)).toBe(true); expect(Object.isFrozen(proof.sources)).toBe(true);

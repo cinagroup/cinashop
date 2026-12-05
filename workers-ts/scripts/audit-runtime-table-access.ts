@@ -9,7 +9,7 @@ import { PgTable } from 'drizzle-orm/pg-core';
 import * as schema from '../src/models/schema';
 
 const tables = new Map<string, string>();
-for (const [key, table] of Object.entries(schema)) if (is(table, PgTable)) tables.set(key, getTableName(table));
+for (const [key, table] of Object.entries<unknown>(schema)) if (is(table, PgTable)) tables.set(key, getTableName(table));
 const root = resolve('src');
 const evidence = new Map<string, Map<string, Set<string>>>();
 async function walk(directory: string): Promise<void> {

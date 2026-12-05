@@ -130,18 +130,20 @@ export class StoreCombinationDao extends BaseDao<typeof storeCombination> {
     super(db, storeCombination, { status: (v) => eq(storeCombination.status, Number(v)) });
   }
 
-  async list(page = 1, limit = 10) {
-    const now = new Date().toISOString();
+  /** The original list binds the base product's prices and rejects missing or
+   * deleted products BEFORE pagination. An absent date is not an active window. */
+  async list(page = 1, limit = 10, now = new Date()) {
     return this.db
-      .select()
+      .select({ id: storeCombination.id, productId: storeCombination.productId, type: storeCombination.type,
+        relationId: storeCombination.relationId, storeName: storeCombination.storeName, image: storeCombination.image,
+        price: storeCombination.price, people: storeCombination.people, quota: storeCombination.quota,
+        quotaShow: storeCombination.quotaShow, stock: storeCombination.stock, otPrice: storeProduct.otPrice,
+        productPrice: storeProduct.price, baseBrandId: storeProduct.brandId })
       .from(storeCombination)
-      .where(
-        sql`${storeCombination.status} = 1
-          AND ${storeCombination.isShow} = 1
-          AND ${storeCombination.isDel} = 0
-          AND (${storeCombination.startTime} IS NULL OR ${storeCombination.startTime} <= ${now})
-          AND (${storeCombination.stopTime} IS NULL OR ${storeCombination.stopTime} >= ${now})`,
-      )
+      .innerJoin(storeProduct, eq(storeProduct.id, storeCombination.productId))
+      .where(and(eq(storeCombination.status, 1), eq(storeCombination.isShow, 1),
+        eq(storeCombination.isDel, 0), eq(storeProduct.isDel, 0),
+        lte(storeCombination.startTime, now), gte(storeCombination.stopTime, now)))
       .orderBy(desc(storeCombination.sort), desc(storeCombination.id))
       .limit(limit)
       .offset((page - 1) * limit);
@@ -246,7 +248,7 @@ export class StoreIntegralDao extends BaseDao<typeof storeIntegral> {
       })
       .from(storeIntegral)
       .innerJoin(storeProduct, eq(storeProduct.id, storeIntegral.productId))
-      .leftJoin(storeBrand, eq(storeBrand.id, storeProduct.brandId))
+      .leftJoin(storeBrand, and(eq(storeBrand.id, storeProduct.brandId), eq(storeBrand.isShow, 1), eq(storeBrand.isDel, 0)))
       .where(and(...conditions))
       .orderBy(...ordering)
       .limit(limit)

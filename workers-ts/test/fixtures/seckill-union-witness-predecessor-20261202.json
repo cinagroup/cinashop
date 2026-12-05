@@ -1,0 +1,88 @@
+{
+  "predecessorCommit": "d9e903d356e6de5140a957b90595e6c00726867d",
+  "auth": {
+    "file": "workers-ts/src/services/wechat/WechatAuthService.ts",
+    "current": {
+      "bytes": 73696,
+      "sha256": "90d0608ec756d476af217d13a80144101867261c37ed7b349fd2f4f229b532e7",
+      "gitBlobSha1": "ec78cedc66ef26abff417002d3da7c5e433aac0e"
+    },
+    "predecessor": {
+      "bytes": 72990,
+      "sha256": "c209ace598bc7a7906746ec7bac888eea6c12e5daf157d426e5eb69e62acfb81",
+      "gitBlobSha1": "0f981f84ec316d31603810323e68acaa32472dc9"
+    },
+    "inverseEdits": [
+      {
+        "start": 44786,
+        "removeBytes": 332,
+        "restoreUtf8": "    if (receipt && data.openid !== openid) throw new ValidateException(\"公众号扫码身份不一致\");\n"
+      },
+      {
+        "start": 45181,
+        "removeBytes": 15,
+        "restoreUtf8": "      unionid: String(data.unionid ?? \"\").trim().slice(0, 30),\n"
+      },
+      {
+        "start": 53831,
+        "removeBytes": 35,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 54192,
+        "removeBytes": 208,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 66600,
+        "removeBytes": 39,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 67020,
+        "removeBytes": 208,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 70560,
+        "removeBytes": 179,
+        "restoreUtf8": "          await applySeckillSubscriberReferral(tx, this.env, subscription.receipt, subscription.credentials, params.openid, uid, now, user);\n"
+      }
+    ]
+  },
+  "callback": {
+    "file": "workers-ts/src/services/wechat/WechatCallbackService.ts",
+    "current": {
+      "bytes": 50777,
+      "sha256": "5ea39931fb49cef001b6781cf9def0b3734b208df89910bdd3a80e28bed867b9",
+      "gitBlobSha1": "0ccbe6b9c8feafc373b76101bedfedfc75a0e30e"
+    },
+    "predecessor": {
+      "bytes": 49851,
+      "sha256": "2c17d748b93a70aa3fe93ec3127ad3ed4d4fbf3f59de6df836915c719ad9a0cb",
+      "gitBlobSha1": "884f37aaa89c173593fdd6062d91b864be942098"
+    },
+    "inverseEdits": [
+      {
+        "start": 41904,
+        "removeBytes": 415,
+        "restoreUtf8": ""
+      },
+      {
+        "start": 42500,
+        "removeBytes": 68,
+        "restoreUtf8": "          unionid: profile.unionid,\n"
+      },
+      {
+        "start": 42831,
+        "removeBytes": 487,
+        "restoreUtf8": "      }).where(and(eq(wechatUser.openid, openid), eq(wechatUser.userType, \"wechat\"), eq(wechatUser.isDel, 0)))\n"
+      },
+      {
+        "start": 43361,
+        "removeBytes": 103,
+        "restoreUtf8": ""
+      }
+    ]
+  }
+}

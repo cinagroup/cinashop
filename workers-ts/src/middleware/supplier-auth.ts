@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from "hono";
-import type { AppVariables, Env } from "@/env";
+import type { AppHonoEnv } from "@/http/AppHonoEnv";
 import { clearToken, getTokenBucket } from "@/utils/cache";
 import { ApiErrorCode, AuthException } from "@/utils/errors";
 import { md5, verifyToken } from "@/utils/jwt";
@@ -11,10 +11,10 @@ import { extractToken } from "@/middleware/auth";
  * supplierId 始终从已签名 token 对应的 system_admin 关系中派生，
  * 业务处理器不得接受客户端传入的 supplierId 覆盖它。
  */
-export const supplierAuthMiddleware: MiddlewareHandler<{
-  Bindings: Env;
-  Variables: AppVariables;
-}> = async (c, next) => {
+export const supplierAuthMiddleware:
+  MiddlewareHandler<
+    AppHonoEnv
+  > = async (c, next) => {
   const token = extractToken(c);
   if (!token || token === "undefined" || token === "null") {
     throw new AuthException("请登录", ApiErrorCode.ERR_LOGIN);

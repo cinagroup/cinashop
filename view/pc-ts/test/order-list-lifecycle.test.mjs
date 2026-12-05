@@ -135,6 +135,35 @@ export function registerOrderListTests(getContext){
       await f.view.loadMore();assert.equal(f.calls.length,count);overlap=false;await f.view.reload();await f.view.loadMore();assert.equal(f.view.orders.value.length,22);
     }finally{f.close();}
   });
+  it('PC exchange order list keeps order type across tabs and routes an unpaid exchange to ordinary buyer detail', async () => {
+    const f = await mount(() => ({status:200,data:[row(7,{type:4})]}));
+    try {
+      await f.router.push('/order?order_type=4'); await flush();
+      assert.deepEqual(f.calls.at(-1).params,{page:1,limit:20,type:4,status:undefined});
+      await f.view.switchTab('unpaid'); await flush();
+      assert.equal(f.router.currentRoute.value.query.order_type,'4');
+      assert.deepEqual(f.calls.at(-1).params,{page:1,limit:20,type:4,status:0});
+      await f.view.pay(f.view.orders.value[0]); await flush();
+      assert.equal(f.router.currentRoute.value.path,'/order/local_list_7');
+    } finally { f.close(); }
+  });
+  it('PC rejects wrong exchange types and ignores late responses after the order scope changes', async () => {
+    const held = gate();
+    const f = await mount(config => config.params?.type === 4 && config.params.status === 1
+      ? held.promise : {status:200,data:[row(1,{type:0})]});
+    try {
+      await f.router.push('/order?order_type=4'); await flush();
+      assert.ok(f.view.list.error); assert.deepEqual(f.view.orders.value,[]);
+      await f.router.push('/order?order_type=4&status=1'); await flush();
+      await f.router.push('/order?type=4'); await flush();
+      held.resolve({status:200,data:[row(22,{type:4})]}); await flush();
+      assert.equal(f.calls.at(-1).params.status,4); assert.equal(f.calls.at(-1).params.type,undefined);
+      assert.deepEqual(f.view.orders.value.map(order=>order.id),[1]);
+      const count=f.calls.length;
+      await f.router.push('/order?order_type=04'); await flush(); await f.view.switchTab('all'); await flush();
+      assert.equal(f.calls.length,count); assert.deepEqual(f.view.orders.value,[]);
+    } finally { f.close(); }
+  });
   it('PC order list rejects ambiguous route filters and recovers through a selected tab',async()=>{
     const f=await mount();try{const count=f.calls.length;await f.router.push('/order?status=0&status=1');await flush();assert.equal(f.calls.length,count);assert.equal(f.view.orders.value.length,0);assert.ok(f.view.list.error);
       await f.view.switchTab('review');await flush();assert.equal(f.calls.at(-1).params.status,3);

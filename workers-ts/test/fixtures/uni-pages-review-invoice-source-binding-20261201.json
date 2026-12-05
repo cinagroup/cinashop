@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "file": "view/uniapp-ts/src/pages.json",
+  "layers": [
+    {
+      "commit": "9a60d183f86cc2d0217b09a3762286c0562b9973",
+      "parent_commit": "52de07804f4f75eb87b8932de035f7b1b17e651e",
+      "current": {
+        "bytes": 22894,
+        "sha256": "e539ef17741c7c06d7d2d85149dba365252dcb5e6eb2c7b0cbfb688dc32309af"
+      },
+      "predecessor": {
+        "bytes": 22667,
+        "sha256": "ec0cf1fababa3f1665e64bfedb87582ad7a64ac63582ba510fb0bf4be4cf8f23"
+      },
+      "edits": [
+        {
+          "start": 15,
+          "after": [
+            "    { \"path\": \"pages/goods/goods_comment_list/index\", \"style\": { \"navigationBarTitleText\": \"商品评价\" } },\n",
+            "    { \"path\": \"pages/goods/goods_comment_con/comment_con\", \"style\": { \"navigationBarTitleText\": \"评价详情\" } },\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "commit": "366dcafd0fd0dcd1f2e2f0692139514fe5e27f2f",
+      "parent_commit": "56b34f6b4ac30c3a55408d0aa8b5cdd0e708eef1",
+      "current": {
+        "bytes": 22667,
+        "sha256": "ec0cf1fababa3f1665e64bfedb87582ad7a64ac63582ba510fb0bf4be4cf8f23"
+      },
+      "predecessor": {
+        "bytes": 22557,
+        "sha256": "666d8fad55b084bee6d231a92909c7af22c10282dc827aed6244435afa3036fa"
+      },
+      "edits": [
+        {
+          "start": 15,
+          "after": [
+            "    { \"path\": \"pages/goods/goods_comment_con/index\", \"style\": { \"navigationBarTitleText\": \"订单评价\" } },\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "commit": "a30a9151dcefa39fcf7f7c398cd5c986acab81a7",
+      "parent_commit": "3b9d8210ccc423233685841824eec2a3ffcfcbe2",
+      "current": {
+        "bytes": 22557,
+        "sha256": "666d8fad55b084bee6d231a92909c7af22c10282dc827aed6244435afa3036fa"
+      },
+      "predecessor": {
+        "bytes": 22443,
+        "sha256": "45941e7e947815611b37cbea795fabf861d6040317f220ca8d90dd700226d744"
+      },
+      "edits": [
+        {
+          "start": 658,
+          "after": [
+            "      \"path\": \"pages/user/invoiceOrder\",\n",
+            "      \"style\": { \"navigationBarTitleText\": \"订单发票\" }\n",
+            "    },\n",
+            "    {\n"
+          ],
+          "before": []
+        }
+      ]
+    }
+  ],
+  "boundary": "Exact committed source images for historical test readers only; actual page registration remains unchanged."
+}

@@ -1,0 +1,44 @@
+import {describe,it,expect,vi} from 'vitest';
+import {PgDialect} from 'drizzle-orm/pg-core';
+import {createWelcomeMediaRuntime} from '../../src/services/work/EnterpriseWechatWelcomeMediaRuntime';
+import {mediaCredentialFingerprint} from '../../src/services/work/EnterpriseWechatMediaCredential';
+const holdId='33333333-3333-4333-8333-333333333333',requestId='44444444-4444-4444-8444-444444444444',markId='55555555-5555-4555-8555-555555555555',opId='66666666-6666-4666-8666-666666666666';
+async function setup(options:{grantMissing?:boolean;grantCorp?:string;lost?:'prepare'|'mark'|'finish';transportFail?:boolean;changedAsset?:boolean}={}){
+ const secret='runtime-synthetic-secret',fp=await mediaCredentialFingerprint('corpA',3,secret);
+ const obs={version:1,kind:'observed',holdId,corpId:'corpA',eventId:42,authorHash:'a'.repeat(64),origin:'inline',sourceSnapshotHash:'a'.repeat(64),attachmentIndex:1,attachmentKind:'image',sourceRef:'/api/assets/17',attachmentId:17,objectKey:'attachments/admin/1/2026/11/11111111-1111-4111-8111-111111111111.png',size:9,contentType:'image/png',authorization:'HOLD',requiresTrustedTransactionVerification:true};
+ const assetHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([137,80,78,71,13,10,26,10,0]))),x=>x.toString(16).padStart(2,'0')).join('');
+ const grant=options.grantMissing?{version:1,kind:'unavailable',reason:'grant_missing',holdId,authorization:'HOLD'}:{version:1,kind:'authorized',holdId,corpId:options.grantCorp??'corpA',eventId:42,operationId:opId,authorHash:obs.authorHash,origin:'inline',sourceSnapshotHash:obs.sourceSnapshotHash,attachmentIndex:1,attachmentKind:'image',sourceRef:obs.sourceRef,attachmentId:17,authorization:'HOLD',requiresTrustedTransactionVerification:true};
+ const context={version:1,kind:'observed',holdId,corpId:'corpA',eventId:42,authorHash:obs.authorHash,credentialGeneration:fp,credentialFingerprint:fp,configuration:{corpIdRaw:'corpA',agentIdRaw:'3'},authorization:'HOLD',requiresTrustedTransactionVerification:true};
+ const calls:{sql:string;params:unknown[];tx:number}[]=[],events:string[]=[],outcomes:unknown[]=[];let next=0,history=false,source:any;
+ const db={async transaction<T>(fn:(tx:any)=>Promise<T>):Promise<T>{const txId=++next;events.push('begin:'+txId);let stage='other';
+  const tx={async execute(q:any){const v=new PgDialect().sqlToQuery(q);calls.push({...v,tx:txId});
+   if(v.sql.includes('set_config'))return [{evidence:'1000ms'}];
+   if(v.sql.includes('wcb_channel_purpose_context_candidate'))return [{result:{version:1,kind:'registered',corpId:'corpA',authorization:'HOLD'}}];
+   let evidence:any;
+   if(v.sql.includes('wcb_media_credential_context_candidate'))evidence=context;
+   else if(v.sql.includes('wcb_channel_asset_observe_candidate'))evidence=obs;
+   else if(v.sql.includes('wcb_channel_asset_content_authorization_'))evidence=options.grantMissing?{version:1,kind:'unavailable',reason:'content_missing',holdId,authorization:'HOLD'}:{...grant,assetHash};
+   else if(v.sql.includes('wcb_channel_asset_authorization_candidate'))evidence=grant;
+   else if(v.sql.includes('wcb_media_prepare_candidate')){stage='prepare';if(history)evidence={kind:'hold',holdId,attachmentIndex:1};else {history=true;source={kind:'ready',requestId,holdId,eventId:42,corpId:'corpA',origin:'inline',sourceSnapshotHash:obs.sourceSnapshotHash,authorHash:obs.authorHash,attachmentIndex:1,attachmentKind:'image',sourceRef:obs.sourceRef,assetId:'17',assetHash:v.params[2],credentialGeneration:fp};evidence=source;}}
+   else if(v.sql.includes('wcb_media_mark_candidate')){stage='mark';evidence={kind:'marked',requestId,markId};}
+   else if(v.sql.includes('wcb_media_finish_candidate')){stage='finish';outcomes.push(JSON.parse(v.params[2] as string));evidence={kind:'recorded',holdId,attachmentIndex:1,requestId};}
+   else throw Error('unexpected SQL');return [{evidence}];
+  }};
+  try{const result=await fn(tx);events.push('commit:'+txId);if(options.lost===stage)throw Error('unknown_'+stage+'_commit_ack');return result;}catch(e){events.push('reject:'+txId);throw e;}
+ }};
+ let reads=0;const bucket={get:vi.fn(async(key:string)=>{reads++;const bytes=new Uint8Array([137,80,78,71,13,10,26,10,options.changedAsset&&reads>1?1:0]);return {key,size:9,version:'v1',etag:'etag1',customMetadata:{ownerType:'1',ownerId:'0'},httpMetadata:{contentType:'image/png'},body:new ReadableStream<Uint8Array>({start(c){c.enqueue(bytes);c.close();}})};})};
+ const kv={get:vi.fn(async()=>null),put:vi.fn(async()=>{}),delete:vi.fn(async()=>{})};
+ const fetcher=vi.fn(async(url:URL|string)=>{const path=new URL(String(url)).pathname;events.push('fetch:'+path);if(path==='/cgi-bin/gettoken')return Response.json({errcode:0,access_token:'synthetic-token',expires_in:7200});if(options.transportFail)throw Error('synthetic_network');return Response.json({errcode:0,type:'image',media_id:'media-real-code-mock',created_at:1700000000});});
+ const env={CONFIG_KV:kv,WECHAT_WORK_EXTERNAL_CONTACT_SECRET:secret,ASSETS_BUCKET:bucket};
+ return {runtime:createWelcomeMediaRuntime(db as never,env as never,{corpId:'corpA',assetOrigin:'https://shop.test'},fetcher as typeof fetch),calls,events,outcomes,bucket,fetcher};
+}
+describe('real media runtime, real observer/ports/worker/provider with synthetic DB and R2/fetch',()=>{
+ it('checks grant before R2 and commits distinct prepare/mark/finish before and after actual provider code',async()=>{const x=await setup();expect(await x.runtime.run(holdId,1)).toEqual({kind:'recorded',authorization:'HOLD'});expect(x.bucket.get).toHaveBeenCalledTimes(2);const stage=(s:string)=>x.calls.find(c=>c.sql.includes(s))!;const p=stage('media_prepare_candidate'),m=stage('media_mark_candidate'),f=stage('media_finish_candidate');expect(new Set([p.tx,m.tx,f.tx]).size).toBe(3);expect(x.events.indexOf('commit:'+m.tx)).toBeLessThan(x.events.indexOf('fetch:/cgi-bin/media/upload'));expect(x.events.indexOf('begin:'+f.tx)).toBeGreaterThan(x.events.indexOf('fetch:/cgi-bin/media/upload'));expect(x.outcomes).toEqual([{kind:'ACK',type:'image',mediaId:'media-real-code-mock',createdAt:1700000000}]);await x.runtime.close();});
+ it('holds a missing accepted grant before reading any R2 bytes or preparing',async()=>{const x=await setup({grantMissing:true});expect(await x.runtime.run(holdId,1)).toEqual({kind:'hold',authorization:'HOLD'});expect(x.bucket.get).not.toHaveBeenCalled();expect(x.calls.some(q=>q.sql.includes('media_prepare_candidate'))).toBe(false);expect(x.fetcher).not.toHaveBeenCalled();await x.runtime.close();});
+ it('rejects a cross-corp grant without reading bytes',async()=>{const x=await setup({grantCorp:'corpB'});await expect(x.runtime.run(holdId,1)).rejects.toThrow();expect(x.bucket.get).not.toHaveBeenCalled();await expect(x.runtime.close()).rejects.toThrow();});
+ it.each(['prepare','mark'] as const)('never uploads after lost %s COMMIT ACK and never hides a retry',async lost=>{const x=await setup({lost});await expect(x.runtime.run(holdId,1)).rejects.toThrow('unknown_'+lost+'_commit_ack');expect(x.fetcher).not.toHaveBeenCalled();await expect(x.runtime.run(holdId,1)).rejects.toThrow();await expect(x.runtime.close()).rejects.toThrow();});
+ it('propagates lost outcome COMMIT ACK after exactly one mock business POST',async()=>{const x=await setup({lost:'finish'});await expect(x.runtime.run(holdId,1)).rejects.toThrow('unknown_finish_commit_ack');expect(x.fetcher.mock.calls.filter(c=>new URL(String(c[0])).pathname==='/cgi-bin/media/upload')).toHaveLength(1);expect(x.outcomes).toHaveLength(1);await expect(x.runtime.close()).rejects.toThrow();});
+ it('records UNKNOWN from transport ambiguity and does not upload on historical prepare again',async()=>{const x=await setup({transportFail:true});expect(await x.runtime.run(holdId,1)).toEqual({kind:'hold',authorization:'HOLD'});expect(x.outcomes).toEqual([{kind:'UNKNOWN'}]);expect(await x.runtime.run(holdId,1)).toEqual({kind:'hold',authorization:'HOLD'});expect(x.fetcher.mock.calls.filter(c=>new URL(String(c[0])).pathname==='/cgi-bin/media/upload')).toHaveLength(1);await x.runtime.close();});
+ it('rejects changed R2 bytes before mark or provider access',async()=>{const x=await setup({changedAsset:true});await expect(x.runtime.run(holdId,1)).rejects.toThrow();expect(x.calls.some(c=>c.sql.includes('media_mark_candidate'))).toBe(false);expect(x.fetcher).not.toHaveBeenCalled();await expect(x.runtime.close()).rejects.toThrow();});
+ it('blocks overlap, drains detached work to preserve outcome, then closes retained methods',async()=>{const x=await setup(),pending=x.runtime.run(holdId,1);await expect(x.runtime.run(holdId,1)).rejects.toThrow();const close=expect(x.runtime.close()).rejects.toThrow('failed_or_detached');await pending;await close;expect(x.outcomes).toHaveLength(1);await expect(x.runtime.run(holdId,1)).rejects.toThrow();});
+});

@@ -1,0 +1,311 @@
+{
+  "schema": "wallet-activity-frame-predecessors/v1",
+  "predecessorCommit": "be19c0f8f93fab9480fb781438746361fd7f761d",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs",
+      "current": {
+        "bytes": 30723,
+        "sha256": "841caf7cb00d112fe913d5337e39e152d145033041396abac8e3b4021f95f504",
+        "gitBlobSha1": "85c17a1fbf2e65838758ef67036f0f0647c618d1"
+      },
+      "predecessor": {
+        "bytes": 30723,
+        "sha256": "fdadcfc26378b44f29a59bd278ecfb17247d99cd78a6ad44ef55fc9e6068b956",
+        "gitBlobSha1": "43500c48a9943a7677b14d1b2f0a1b80bde21e1a"
+      },
+      "inverseEdits": [
+        {
+          "start": 558,
+          "removeBytes": 151,
+          "restoreUtf8": "const overviewApi='/api/v2/user/wallet_overview',historyApi='/api/v2/user/wallet_history',recommendationsApi='/api/v2/user/wallet_recommendations/v3';\n"
+        },
+        {
+          "start": 4283,
+          "removeBytes": 107,
+          "restoreUtf8": "   publicIO.push(c);verifyPublic(c);return receipt({version:3,page:c.data.page,limit:10,count:0,list:[]});\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/wallet-recommendations-runtime.test.cjs",
+      "current": {
+        "bytes": 95442,
+        "sha256": "fa0c3213058e4755ac00b1bb1929a51939c66971683d192e0e74c25a3df7deae",
+        "gitBlobSha1": "d0c4d0f355e757cac5a33b2d8b5188c1faeffe7d"
+      },
+      "predecessor": {
+        "bytes": 69973,
+        "sha256": "a2d3e79a1f3c4475b7a7d437ef2898fd383f3d93d87b67a14eabdfa0146aea2b",
+        "gitBlobSha1": "726ee739530220d16d9bf01fd5cf27e9ee2f57dc"
+      },
+      "inverseEdits": [
+        {
+          "start": 468,
+          "removeBytes": 161,
+          "restoreUtf8": "const root=path.resolve(__dirname,'..'),V1='/api/v2/user/wallet_recommendations',V2=V1+'/v2',PUBLIC=V1+'/v3',PRIVATE='/api/v2/user/wallet_overview';\n"
+        },
+        {
+          "start": 1609,
+          "removeBytes": 307,
+          "restoreUtf8": "const card=(id,extra={})=>{const row=v2Card(id,extra);return {...row,labels:Array.isArray(row.labels)?row.labels.map(label=>label&&Object.hasOwn(label,'style_type')?label:{...label,style_type:1,icon_source:'',icon:''}):row.labels};};\n"
+        },
+        {
+          "start": 2019,
+          "removeBytes": 265,
+          "restoreUtf8": "const page=(n,list=productList,extra={})=>({version:3,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});\n"
+        },
+        {
+          "start": 5618,
+          "removeBytes": 154,
+          "restoreUtf8": " const privateIO=[],publicIO=[],v1IO=[],v2IO=[],writes=[],providers=[],nav=[],platform=options.platform??'H5',storage=options.storage??new Map();\n"
+        },
+        {
+          "start": 6194,
+          "removeBytes": 207,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9301,
+          "removeBytes": 127,
+          "restoreUtf8": " return{...r,tree,publicIO,privateIO,v1IO,v2IO,writes,providers,nav,unmount,async start(query={}){await r.start(query);},\n"
+        },
+        {
+          "start": 9549,
+          "removeBytes": 160,
+          "restoreUtf8": "   assert.equal(r.calls.length,publicIO.length+v1IO.length+v2IO.length+privateIO.length,'no unadmitted per-card, enrichment or mutation endpoint');\n"
+        },
+        {
+          "start": 10237,
+          "removeBytes": 95,
+          "restoreUtf8": "   assert.equal(v1IO.length,options.allowV1?1:0,'mounted v3 consumer never falls back to v1');\n"
+        },
+        {
+          "start": 10570,
+          "removeBytes": 95,
+          "restoreUtf8": "   assert.equal(v2IO.length,options.allowV2?1:0,'mounted v3 consumer never falls back to v2');\n"
+        },
+        {
+          "start": 10903,
+          "removeBytes": 380,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 56273,
+          "removeBytes": 220,
+          "restoreUtf8": "  const first={version:1,page:1,limit:10,count:1,list:[baseCard(71)]},second=v2Page(1,[v2Card(71,{labels:[badge(7,'旧文字')]})]),third=page(1,[card(71,{labels:[iconBadge(7,'当前图标','/static/logo.png')]})]);\n"
+        },
+        {
+          "start": 70808,
+          "removeBytes": 24634,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/components/WalletRecommendations.vue",
+      "current": {
+        "bytes": 7865,
+        "sha256": "18f728886247350a77d4fed3a2d5e3e45fff46a0a49f48d3b082af8f6c2a87f1",
+        "gitBlobSha1": "ccaa2232b2f9a09d3089519f800c273b9de848be"
+      },
+      "predecessor": {
+        "bytes": 7285,
+        "sha256": "8a59c024b16257ec2ef4850cbf93c97a8928d1bdbcdb34d3d16e5013aad6507a",
+        "gitBlobSha1": "559a5e3f8b06f8126e6146e2ac3bc1edf1d768eb"
+      },
+      "inverseEdits": [
+        {
+          "start": 1066,
+          "removeBytes": 748,
+          "restoreUtf8": "        <image v-if=\"item.image\" :key=\"item.imageKey\" class=\"wallet-recommend-image\" :src=\"item.image\" mode=\"aspectFill\" :aria-label=\"item.title\" :data-recommend-lease=\"item.key\" @error=\"invoke(item.key,item.imageError,$event)\" />\n        <view v-else class=\"wallet-recommend-placeholder\" aria-label=\"图片暂不可用\">图片暂不可用</view>\n"
+        },
+        {
+          "start": 5451,
+          "removeBytes": 306,
+          "restoreUtf8": ".wallet-recommend-image,.wallet-recommend-placeholder{display:block;width:100%;height:300rpx;max-height:240px;background:#eee}\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/composables/useWalletRecommendations.ts",
+      "current": {
+        "bytes": 15227,
+        "sha256": "8c85d575ed22cd1ba411eabdd43bcd2b17bd3c546e82f64bc5e15e10d09a6611",
+        "gitBlobSha1": "c7914b42040f62c4300cbb93bd81414561be39a5"
+      },
+      "predecessor": {
+        "bytes": 13287,
+        "sha256": "9041ab997d4002b53f4764bcd1064c5176c8b6e5442700518058c628eedf777c",
+        "gitBlobSha1": "c2f3c399c8b51dbd048952beb8bb8a069125488d"
+      },
+      "inverseEdits": [
+        {
+          "start": 422,
+          "removeBytes": 131,
+          "restoreUtf8": "import { apiWalletRecommendationsV3, type WalletRecommendationWithLabelIcons } from '@/api/walletRecommendationLabelIcons';\n"
+        },
+        {
+          "start": 1049,
+          "removeBytes": 125,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1392,
+          "removeBytes": 70,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3106,
+          "removeBytes": 143,
+          "restoreUtf8": "  const rows = shallowRef<WalletRecommendationWithLabelIcons[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),\n"
+        },
+        {
+          "start": 3457,
+          "removeBytes": 182,
+          "restoreUtf8": "    failedIcons = shallowRef<ReadonlySet<string>>(new Set());\n"
+        },
+        {
+          "start": 5396,
+          "removeBytes": 143,
+          "restoreUtf8": "    failedMedia.value = new Set(); failedIcons.value = new Set(); clock.value++;\n"
+        },
+        {
+          "start": 6090,
+          "removeBytes": 114,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7234,
+          "removeBytes": 61,
+          "restoreUtf8": "      const result = await apiWalletRecommendationsV3(next);\n"
+        },
+        {
+          "start": 8626,
+          "removeBytes": 76,
+          "restoreUtf8": "  function open(row: WalletRecommendationWithLabelIcons, scope: Scope) {\n"
+        },
+        {
+          "start": 10566,
+          "removeBytes": 1338,
+          "restoreUtf8": "      return { id: row.id, key: scope.epoch + ':' + row.id, title: row.title, price: row.price, image, brand: row.brand, labels,\n"
+        },
+        {
+          "start": 11986,
+          "removeBytes": 177,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12357,
+          "removeBytes": 38,
+          "restoreUtf8": "          if (!current(scope) || !image || !rows.value.includes(row) || failedMedia.value.has(row.id)) return;\n"
+        },
+        {
+          "start": 12466,
+          "removeBytes": 123,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1406,
+        "sha256": "f582da68b249b4cd3f4158b07b75eb70bbb02d274c14bcd25046970d1950ccb4",
+        "gitBlobSha1": "6254e460c5b8f18b49d3c49ae83979bc8a643346"
+      },
+      "predecessor": {
+        "bytes": 1341,
+        "sha256": "8fcb12060f427a62996a8fc1e6ae316cfef6b470a2c81375ee31e33aeb2f227f",
+        "gitBlobSha1": "eb6e784e8c340ea8cf21547c11b86b6aadfb41f8"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 1034,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-icons-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 11035,
+        "sha256": "d02f59cf12a340e7f96966b901c9fd022db4269eaf42cb3beca56cdf049add30",
+        "gitBlobSha1": "de48870e05353c111c181f503905c29f1f859d1d"
+      },
+      "predecessor": {
+        "bytes": 10716,
+        "sha256": "e5891357c928876de9d6b64ccc5a618affd6978dd3120f958d26f45c91bde7c0",
+        "gitBlobSha1": "b25ca7713e22686c3b20668c9dc009a6b29ff1de"
+      },
+      "inverseEdits": [
+        {
+          "start": 1823,
+          "removeBytes": 131,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8017,
+          "removeBytes": 188,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/walletLabelIconsHistoricalInput.cjs",
+      "current": {
+        "bytes": 2605,
+        "sha256": "a29efdaaa5e22368bc020dae3ac2ab3d673bf876769185e812922ec8578e61e9",
+        "gitBlobSha1": "56f9c41ec9a64fcdf658f24134e6354f79ef727c"
+      },
+      "predecessor": {
+        "bytes": 2430,
+        "sha256": "7b2ef2ec3e77acde27dfc5be3313a5302e9f75a3d09e5d26c404c4ce0b102f12",
+        "gitBlobSha1": "b414cc68d8b38f28902c8a208c180b89bd34111e"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 107,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1464,
+          "removeBytes": 68,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-label-icons-source-continuity.test.ts",
+      "current": {
+        "bytes": 2674,
+        "sha256": "cdad69e035d6030b855e5bb95c68b674a1ef682ca8c69f581b59db773d2b7ead",
+        "gitBlobSha1": "d6c6075004120c1e03f3ff11a693bfbcb98be9a8"
+      },
+      "predecessor": {
+        "bytes": 2495,
+        "sha256": "c39ce9e84bfc0a8770d520f3d59cecb1f469b7d43296df78f7120b28b3ce22ab",
+        "gitBlobSha1": "30135de3331fa52ee3c1247f0ccc92b21199d803"
+      },
+      "inverseEdits": [
+        {
+          "start": 254,
+          "removeBytes": 104,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2122,
+          "removeBytes": 154,
+          "restoreUtf8": "    const source=physical(row.file);expect(image(source)).toEqual(row.current);\n"
+        },
+        {
+          "start": 2395,
+          "removeBytes": 37,
+          "restoreUtf8": "    expect(source).not.toBe(prior);\n"
+        }
+      ]
+    }
+  ]
+}

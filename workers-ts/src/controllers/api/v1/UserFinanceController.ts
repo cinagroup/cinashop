@@ -266,20 +266,13 @@ export async function integralLogs(c: C) {
   return jsonOk(c, list);
 }
 
-/** GET /api/user/balance — 余额明细 (user_bill category=now_money) */
+/** GET /api/user/balance — 当前余额、累计充值与累计消费。 */
 export async function balanceLogs(c: C) {
+  c.header("Cache-Control", "private, no-store");
   const uid = c.get("uid");
   if (!uid) return jsonFail(c, "请先登录");
-  const q = c.req.query();
-  const page = Number(q.page ?? 1);
-  const limit = Number(q.limit ?? 20);
-  const container = c.get("container");
-  const list = await container.userBillDao.selectList({
-    where: { uid, category: "now_money" },
-    page,
-    limit,
-  });
-  return jsonOk(c, list);
+  const service = new UserFinanceReadService(c.get("container"), c.env);
+  return jsonOk(c, await service.balanceSummary(uid));
 }
 
 /** GET /api/user/money_list/9 — external cash purchase/membership records. */

@@ -64,6 +64,25 @@ function safeAvatar(value: unknown): string {
 export class UserFinanceReadService {
   constructor(private readonly container: Container, private readonly env: Env) {}
 
+  async balanceSummary(uid: number) {
+    // The PHP pid=0 search includes split children and omits their superseded parent (pid=-1).
+    const [summary] = await this.container.db.execute<{
+      now_money: string; recharge: number; orderStatusSum: number;
+    }>(sql`
+      SELECT member.now_money,
+        (SELECT COALESCE(SUM(money.number), 0)::float8 FROM ${userMoney} AS money
+         WHERE money.uid = member.uid AND money.pm = 1 AND money.status = 1
+           AND money.type IN ('system_add', 'recharge', 'extract', 'lottery_add', 'newcomer_add', 'level_add')) AS recharge,
+        (SELECT COALESCE(SUM(orders.pay_price), 0)::float8 FROM ${storeOrder} AS orders
+         WHERE orders.uid = member.uid AND orders.pid >= 0 AND orders.paid = 1
+           AND orders.is_del = 0 AND orders.refund_status IN (0, 3)) AS "orderStatusSum"
+      FROM ${user} AS member
+      WHERE member.uid = ${uid} AND member.status = 1 AND member.is_del = 0 AND member.delete_time IS NULL
+    `);
+    if (!summary) throw new ValidateException("数据不存在");
+    return summary;
+  }
+
   private async result(statement: SQL): Promise<ReadResult> {
     const rows = await this.container.db.execute<{ data: ReadResult }>(statement);
     return rows[0]?.data ?? {};

@@ -42,6 +42,7 @@ import { readDetailDescription,renderDetailDescription,readDetailPackages } from
 import { publicProductPictures,renderProductPictures } from '@/services/activity/ProductAssetPolicy';
 import { resolveProductLabelIcons } from './ProductLabelAssetPolicy';
 import { isOperationalGroupName, operationalGroupPublicPictures, renderOperationalGroupPictures } from '@/services/content/OperationalGroupDataAssetPolicy';
+import { readPresaleCatalogCoupons } from '@/services/activity/PresaleCatalogCoupons';
 import { presaleProductVisibility, readPresaleCatalogAccount, validatePresaleCatalogUid, withPresaleCatalogSnapshot } from '@/services/activity/PresaleCatalogSnapshot';
 import { decoratePublicProductActivities } from './PublicProductActivityData';
 import { publicProductLabelIds, readPublicProductLabelMap } from './PublicProductLabelData';
@@ -49,6 +50,7 @@ import { parseLegacyDiyJson } from '@/services/content/V2PublicCompatibilityServ
 import { renderDiyEditorialMedia } from '@/services/content/DiyEditorialMediaPolicy';
 
 import { HomepageReadBudget } from './HomepageReadBudget';
+import type { OrdinaryCatalogueScope } from './OrdinaryCatalogueInput';
 import { readPcBaseRuntimeInTx, type PcBaseRuntimeSnapshot } from '@/services/pc/PcBaseRuntimeConfig';
 
 /** A failed chunk must quiesce sibling reads before the enclosing transaction
@@ -476,10 +478,20 @@ export class PublicCatalogService {
       .orderBy(desc(storeBrand.sort), asc(storeBrand.id));
   }
 
-  async searchFilter(params: GoodsListParams & { productId?: string }): Promise<Record<string, unknown>> {
+  async searchFilter(params: GoodsListParams & { productId?: string }, scope?: OrdinaryCatalogueScope, uid = 0): Promise<Record<string, unknown>> {
+    if (scope) return withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await themeDeadlines(tx);
+      const scoped = new PublicCatalogService(createContainerFromDb(tx), this.env);
+      const ids = await scoped.products.getOrdinaryFacetIds(params, uid, scope);
+      return scoped.searchFilterProjection(ids);
+    });
     const where = this.productWhere(params);
     if (params.selectId) where.cateId = await this.categoryIds(params.selectId);
-    const ids = await this.container.storeProductDao.getIdsByWhere(where);
+    return this.searchFilterProjection(await this.container.storeProductDao.getIdsByWhere(where));
+  }
+
+  private async searchFilterProjection(ids: number[]): Promise<Record<string, unknown>> {
     if (!ids.length) return { promotions: [], brand: [], store_label: [] };
     const products = await this.container.db.select({
       id: storeProduct.id, brandId: storeProduct.brandId, storeLabelId: storeProduct.storeLabelId,
@@ -687,7 +699,9 @@ export class PublicCatalogService {
       const pictures = await publicProductPictures(snapshot.db, rows.map(item => ({ image: item.image,
         ...(item.type === 1 && Number.isSafeInteger(item.relationId) && item.relationId > 0 && item.relationId <= 2147483647
           ? { type: 0, relationId: 0 } : { type: item.type, relationId: item.relationId }) })), 256);
-      return { list: await new PublicCatalogService(snapshot, this.env).decorateProducts(rows.map(productListRow), now), count: Number(countRows[0]?.count ?? 0), pictures };
+      const coupons = await readPresaleCatalogCoupons(snapshot.db, rows.map(row => row.id), uid, now);
+      const list = rows.map(row => ({ ...productListRow(row), coupon: coupons.get(row.id) ?? [] }));
+      return { list: await new PublicCatalogService(snapshot, this.env).decorateProducts(list, now), count: Number(countRows[0]?.count ?? 0), pictures };
     });
     const images = await renderProductPictures(this.env.APP_KEY, result.pictures);
     return { list: result.list.map((item, index): Record<string, unknown> => ({ ...item, image: images[index] ?? '' })), count: result.count };

@@ -417,6 +417,12 @@
       }
     },
     {
+      "path": "pages/user/settings",
+      "style": {
+        "navigationBarTitleText": "账户设置"
+      }
+    },
+    {
       "path": "pages/user/profile",
       "style": {
         "navigationBarTitleText": "个人资料"
@@ -457,6 +463,10 @@
       "style": {
         "navigationBarTitleText": "在线客服"
       }
+    },
+    {
+      "path": "pages/user/wallet",
+      "style": { "navigationBarTitleText": "我的账户" }
     },
     {
       "path": "pages/user/balanceLogs",
@@ -543,6 +553,10 @@
       "style": {
         "navigationBarTitleText": "分销等级"
       }
+    },
+    {
+      "path": "pages/user/inviteFriend",
+      "style": { "navigationBarTitleText": "邀请好友" }
     },
     {
       "path": "pages/user/spread",
@@ -739,6 +753,10 @@
       "style": {
         "navigationBarTitleText": "会员等级"
       }
+    },
+    {
+      "path": "pages/user/spendingRecords",
+      "style": { "navigationBarTitleText": "消费记录" }
     },
     {
       "path": "pages/user/growthRecords",

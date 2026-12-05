@@ -1,0 +1,561 @@
+{
+  "schema": "member-spending-app-additions-predecessors/v1",
+  "predecessorCommit": "96556f9d28ecef01933aecb9f2f55495693cafb5",
+  "sources": [
+    {
+      "file": ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
+      "current": {
+        "bytes": 4538,
+        "sha256": "114162cc15f8c4f5732ea1a3dfdc5a11a95a66c989ead683fc28429f924c16fb",
+        "gitBlobSha1": "28af3ae1e42e55cd36095c44693d0b8334b76886"
+      },
+      "predecessor": {
+        "bytes": 4309,
+        "sha256": "d3e94b724facaba95f937386e2e72f88c923fdeb5b587d4d5ebc38cbac6bbffe",
+        "gitBlobSha1": "7286d8588908c64659addefda008c51795a2988e"
+      },
+      "inverseEdits": [
+        {
+          "start": 2084,
+          "removeBytes": 52,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2861,
+          "removeBytes": 53,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3540,
+          "removeBytes": 68,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3670,
+          "removeBytes": 56,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/build-artifacts.test.cjs",
+      "current": {
+        "bytes": 4178,
+        "sha256": "55ce123ff8419cf36d7304ca168fee9309a9ac28f48de3cceb11f206e1d30b5a",
+        "gitBlobSha1": "32026f3104694322d7c8b10e87cf16d399b6154d"
+      },
+      "predecessor": {
+        "bytes": 4126,
+        "sha256": "e9c3ff42ad857066626c0841cbccc63fbbce288aacba68ea7a21905d0ae24658",
+        "gitBlobSha1": "30069ca242a4ecd3a73deb49431f65b0952853d9"
+      },
+      "inverseEdits": [
+        {
+          "start": 2077,
+          "removeBytes": 52,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/invite-friend-runtime.test.cjs",
+      "current": {
+        "bytes": 21813,
+        "sha256": "355e60b8cefc869f7f79689b62289c4949e078cdbb3bbc019c24950732ea6efb",
+        "gitBlobSha1": "e1931513c28e9d4895618d7a1320a60af6fae10e"
+      },
+      "predecessor": {
+        "bytes": 21756,
+        "sha256": "d3c2bb62d3fc452114d8c5ce078d83cf1b917b2135bcdbca6ab8687ff95039c4",
+        "gitBlobSha1": "bd0b07e9e26daa6649433793d8f4582e4c134a22"
+      },
+      "inverseEdits": [
+        {
+          "start": 20802,
+          "removeBytes": 304,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,159);assert.ok(pages.includes(route));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/member-level-recommendations-runtime.test.cjs",
+      "current": {
+        "bytes": 14968,
+        "sha256": "2b156568a68253d666e8d042e81d0d94a9b6861a395c3ceacb7c66ecdb3dbd93",
+        "gitBlobSha1": "b40ef7701efc5988c5cdd0331f960795e0a4ddf9"
+      },
+      "predecessor": {
+        "bytes": 14443,
+        "sha256": "1cdd436664118b572dba7b7c9587516c1b261594033c69807277c6b1c82af9f3",
+        "gitBlobSha1": "5791c11ea7961dac6269da09605d2e61b9fc2a9f"
+      },
+      "inverseEdits": [
+        {
+          "start": 1061,
+          "removeBytes": 229,
+          "restoreUtf8": " const traces=[];const r=runtime({feature:'useMemberLevelRecommendations',component:options.component,authenticated:options.authenticated??true,platform:options.platform,navigationFails:options.navigationFails,\n"
+        },
+        {
+          "start": 1406,
+          "removeBytes": 433,
+          "restoreUtf8": "  const trace={path:url.pathname,method:c.method,data:structuredClone(c.data),auth:c.header['Authori-zation'],form:c.header['Form-type']};traces.push(trace);\n"
+        },
+        {
+          "start": 2352,
+          "removeBytes": 57,
+          "restoreUtf8": " }});await r.start();return{...r,traces};\n"
+        },
+        {
+          "start": 12958,
+          "removeBytes": 281,
+          "restoreUtf8": " assert.equal(s.s.overview.actor_uid,11);assert.equal(s.recommendations.items.length,10);assert.deepEqual(r.traces.map(t=>t.path),['/api/user/level/detection','/api/user/level/info','/api/product/hot']);\n"
+        },
+        {
+          "start": 13383,
+          "removeBytes": 498,
+          "restoreUtf8": " await s.s.load();assert.equal(hot(r).length,3);r.hooks.onHide();r.hooks.onShow();await tick();assert.equal(r.traces.filter(t=>t.path.endsWith('/detection')).length,1);assert.equal(s.recommendations.items.length,10);r.stop();\n const disabled=await start({component:'pages/user/level.vue',enabled:false});assert.equal(hot(disabled).length,0);disabled.stop();\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/member-levels-runtime.test.cjs",
+      "current": {
+        "bytes": 19071,
+        "sha256": "993ab64335dcb4dc093e441e247781a2537f6704abdf37795bd296f87bc39d0c",
+        "gitBlobSha1": "7fdd83590972688f98bcdc09c01f983401c94b3c"
+      },
+      "predecessor": {
+        "bytes": 18510,
+        "sha256": "6835543a91b6417f1f358b3e26cf4232b0723137f2646088871b1a56e2b0c066",
+        "gitBlobSha1": "49526627d42299042b9d6e47ef925200fcc52dec"
+      },
+      "inverseEdits": [
+        {
+          "start": 872,
+          "removeBytes": 42,
+          "restoreUtf8": "  const traces = [];\n"
+        },
+        {
+          "start": 1040,
+          "removeBytes": 455,
+          "restoreUtf8": "    send: c => { const trace = { path: c.url, method: c.method, data: structuredClone(c.data), auth: c.header['Authori-zation'] }; traces.push(trace);\n"
+        },
+        {
+          "start": 1885,
+          "removeBytes": 60,
+          "restoreUtf8": "  await r.start(); return { ...r, traces };\n"
+        },
+        {
+          "start": 15376,
+          "removeBytes": 239,
+          "restoreUtf8": "  const r=await start({component:'pages/user/level.vue'});assert.equal(r.checkout.s.levels.length,3);assert.equal(r.checkout.s.selectedId,101);r.stop();\n"
+        },
+        {
+          "start": 18937,
+          "removeBytes": 134,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/merchant-orders-runtime.test.cjs",
+      "current": {
+        "bytes": 38494,
+        "sha256": "54ff6e80ca72f7cd9a2b60301e594c81d2a840855543c2e325ba6b9cc2474a39",
+        "gitBlobSha1": "79602438be7014a14fd5c91b29399ebb81328c16"
+      },
+      "predecessor": {
+        "bytes": 37970,
+        "sha256": "ab2c78d672e235f144e5f876de8b35d1c3ecc925a833c1d56c8a2a1cf26dd81c",
+        "gitBlobSha1": "830034c814132321e73f43c8fe275c97397a06b3"
+      },
+      "inverseEdits": [
+        {
+          "start": 8461,
+          "removeBytes": 709,
+          "restoreUtf8": " const current=JSON.parse(fs.readFileSync(path.join(R.root,'src/pages.json'))).pages.map(p=>p.path),hash=paths=>crypto.createHash('sha256').update(JSON.stringify(paths)).digest('hex');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "current": {
+        "bytes": 25079,
+        "sha256": "844cfa2af65be10dc49c95e5ed9ec5d8485730045aa399b878c95c4321662db5",
+        "gitBlobSha1": "4e937c0aab6334c21d6acb945db1d37013025ee2"
+      },
+      "predecessor": {
+        "bytes": 24936,
+        "sha256": "a30b789655f810dc41a2e9b0f4916596b720e5bcc7cab6fc32854aab66b9649e",
+        "gitBlobSha1": "9571b7db407fe358e03cf372457d0a506d519eb9"
+      },
+      "inverseEdits": [
+        {
+          "start": 6066,
+          "removeBytes": 33,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16560,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages.json",
+      "current": {
+        "bytes": 23125,
+        "sha256": "d193bae1960a556f24f498f08b8970d62e3de05011b390b185280515926bcb11",
+        "gitBlobSha1": "798b430d4cc5902749d8b603bf224de55d6062c9"
+      },
+      "predecessor": {
+        "bytes": 23008,
+        "sha256": "ae2a1f9be43deb5fb48186d42b1f4ae29f66cc96d493f41b0916e54229ddd529",
+        "gitBlobSha1": "79a47caf3ff8fa0fd52f16261d036d8000c5402c"
+      },
+      "inverseEdits": [
+        {
+          "start": 17412,
+          "removeBytes": 117,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/level.vue",
+      "current": {
+        "bytes": 22244,
+        "sha256": "df9fae49d4fe69f00d17ae3bcb6bf514c3b44a061eef958b11a14e893c831bfc",
+        "gitBlobSha1": "5800d7ed5efa7025142ab21dfd5936864b77da96"
+      },
+      "predecessor": {
+        "bytes": 18997,
+        "sha256": "70d1eea1575bb35c581fe9a19213a1f3cfb2c56994aa31c4422fb438819475cc",
+        "gitBlobSha1": "dd1bcca9b6ae59a807185a6658216f83d9a142f2"
+      },
+      "inverseEdits": [
+        {
+          "start": 6190,
+          "removeBytes": 3884,
+          "restoreUtf8": "            <view class=\"recommendations\" aria-label=\"会员等级商品推荐\" :data-level-recommendation-page=\"recommendations.page\">\n              <template v-if=\"recommendations.items.length\">\n                <view class=\"recommendation-heading\"><image src=\"/static/php-assets/images/recommend_zs.png\" mode=\"aspectFit\" /><text>商品推荐</text><image src=\"/static/php-assets/images/recommend_zs.png\" mode=\"aspectFit\" /></view>\n                <view class=\"recommendation-grid\">\n                  <view v-for=\"item in recommendations.items\" :key=\"item.id\" class=\"recommendation-card\" role=\"button\" :aria-label=\"'查看推荐商品：' + item.title\" :aria-disabled=\"recommendations.navigating\" :data-level-product-id=\"item.id\" @tap=\"recommendations.openProduct(item.id)\">\n                    <view class=\"recommendation-picture\"><image v-if=\"item.image.src\" :key=\"item.image.key\" class=\"recommendation-image\" :src=\"item.image.src\" mode=\"aspectFill\" @error=\"item.image.error\" /><view v-else class=\"recommendation-image recommendation-placeholder\">商品图片暂不可用</view><image v-if=\"item.frameImage.src\" :key=\"item.frameImage.key\" class=\"recommendation-frame\" :src=\"item.frameImage.src\" mode=\"scaleToFill\" @error=\"item.frameImage.error\" /></view>\n                    <view class=\"recommendation-copy\">\n                      <view class=\"recommendation-name\"><text v-if=\"item.brand\" class=\"recommendation-brand\">{{ item.brand }}</text>{{ item.title }}</view>\n                      <view v-if=\"item.labels.length\" class=\"recommendation-labels\"><view v-for=\"label in item.labels\" :key=\"label.id\" class=\"recommendation-label\" :style=\"{color:label.color,backgroundColor:label.background,borderColor:label.border}\"><image v-if=\"label.image.src\" :key=\"label.image.key\" :src=\"label.image.src\" @error=\"label.image.error\" />{{ label.name }}</view></view>\n                      <view class=\"recommendation-price-row\"><text class=\"recommendation-price\"><text class=\"recommendation-symbol\">¥</text>{{ item.price }}</text><view v-if=\"item.vipOffer || item.levelOffer\" class=\"recommendation-offer\"><text>{{ item.vipOffer ? 'SVIP' : '等级价' }}</text><text>¥{{ item.vipPrice }}</text></view></view>\n                    </view>\n                  </view>\n"
+        },
+        {
+          "start": 10098,
+          "removeBytes": 22,
+          "restoreUtf8": "              </template>\n              <view v-if=\"recommendations.loading\" class=\"recommendation-state\" role=\"status\">正在加载商品推荐…</view>\n              <view v-if=\"recommendations.error\" class=\"recommendation-state\" role=\"alert\">{{ recommendations.error }}<button :disabled=\"recommendations.loading\" @tap=\"recommendations.retry\">重试商品推荐</button></view>\n              <view v-if=\"recommendations.mediaExpired\" class=\"recommendation-state\">商品图片已过期，请刷新商品推荐</view>\n              <button v-if=\"recommendations.hasMore && !recommendations.error\" class=\"recommendation-more\" :disabled=\"recommendations.loading || recommendations.navigating\" @tap=\"recommendations.load(true)\">加载更多推荐</button>\n              <view v-if=\"recommendations.items.length && !recommendations.hasMore && !recommendations.loading\" class=\"recommendation-state\">没有更多推荐了</view>\n              <button v-if=\"recommendations.items.length || recommendations.error || recommendations.mediaExpired\" class=\"recommendation-refresh\" :disabled=\"recommendations.loading || recommendations.navigating\" @tap=\"recommendations.refresh\">刷新商品推荐</button>\n"
+        },
+        {
+          "start": 10162,
+          "removeBytes": 1290,
+          "restoreUtf8": "          <view v-if=\"s.mediaUnavailable\" class=\"member-notice\">等级图片已过期，刷新信息后重试</view>\n        </template>\n"
+        },
+        {
+          "start": 12136,
+          "removeBytes": 130,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12406,
+          "removeBytes": 57,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 20786,
+          "removeBytes": 1449,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1130,
+        "sha256": "de0701ce93389c0ced49ccf2915479fcdda4ad5997298a5908d3d118a361892c",
+        "gitBlobSha1": "20025258e897422c501069ef98c9a7a8a66b65c5"
+      },
+      "predecessor": {
+        "bytes": 1086,
+        "sha256": "0a75f6c5ca13b48ca38d7e33b19a5bb359b983cb6f84b03f367024ad4d0b56df",
+        "gitBlobSha1": "bb9e123b467a59d731537289bb64d961311aa34a"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 758,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 9415,
+        "sha256": "0c8f86d32c179d3cf0e8dfe2178194f09054cf707a7e0c0a04f42d9b52f8747a",
+        "gitBlobSha1": "65d0607422d831517858fbc31ff9693b8f3099fa"
+      },
+      "predecessor": {
+        "bytes": 9148,
+        "sha256": "308822dd6a83ff9275836ebf16ef5f6ea8ca443e043ac60e05a5c7f6143c6579",
+        "gitBlobSha1": "3e528ab7d0e94cd720d7fe926bdfb47c5407c671"
+      },
+      "inverseEdits": [
+        {
+          "start": 1292,
+          "removeBytes": 91,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6409,
+          "removeBytes": 176,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 25135,
+        "sha256": "866c7289a51bfcca874da7bdbdfde52165608327d0c91ce16fd5dfc4e0b84a44",
+        "gitBlobSha1": "db007a8db08d6b9ee0e7070da7131c836f8ac701"
+      },
+      "predecessor": {
+        "bytes": 24992,
+        "sha256": "00f74b64509ff0859f1ce1274c438d7aa4a6e3d039dc81f175a93b8cabcec552",
+        "gitBlobSha1": "3c291b01647e6e30bb7793666e081ec56d98c9c3"
+      },
+      "inverseEdits": [
+        {
+          "start": 6122,
+          "removeBytes": 33,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16616,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-purchased-label-alias.test.ts",
+      "current": {
+        "bytes": 13169,
+        "sha256": "cea8368a1bdea19c8a528170653ccbfac44ee2cdec0c9495a5fb6168725a7ab4",
+        "gitBlobSha1": "cf9b866627eb5e7cc30ccbfa557f747dbb5ad71a"
+      },
+      "predecessor": {
+        "bytes": 13087,
+        "sha256": "74cf813360bd6c7f062e06285b7a2d50d922ac3027ac331f6e10bcb51f6f4877",
+        "gitBlobSha1": "6dbeb7e4b15dc005f5d50cb6e572d06b29ee5033"
+      },
+      "inverseEdits": [
+        {
+          "start": 12514,
+          "removeBytes": 133,
+          "restoreUtf8": "    expect(REGISTERED_PAGE_ROUTES.size).toBe(159);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-wechat-app-author-source-binding.test.ts",
+      "current": {
+        "bytes": 28111,
+        "sha256": "9b2bb87b19cbe1b586a542d87be965909d5c97c38b9fa032cebfb98e52f407dc",
+        "gitBlobSha1": "264ff8b69163d8aac448777c34d4785ae4542f3e"
+      },
+      "predecessor": {
+        "bytes": 24784,
+        "sha256": "5c8365e0075c30a4f83add73680c6eb3b7d8e59d7dd04cc109d559317603c51d",
+        "gitBlobSha1": "f0ba20ccfda53b549270e7fd936e6d7793be376d"
+      },
+      "inverseEdits": [
+        {
+          "start": 1127,
+          "removeBytes": 235,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5239,
+          "removeBytes": 377,
+          "restoreUtf8": "  const raw=readFileSync(resolve(root,row.file));expect(raw.byteLength).toBe(row.bytes);expect(sha(raw)).toBe(row.sha256);\n"
+        },
+        {
+          "start": 5688,
+          "removeBytes": 2838,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/inviteDashboardHistoricalInput.cjs",
+      "current": {
+        "bytes": 2592,
+        "sha256": "5e8a77a15fe44810d2c54bb4ae8de21f068f17ae4dbcac6e59990a2408e2d45a",
+        "gitBlobSha1": "a2c5ee2ad30f09e43161bffb67fef774b41c01c9"
+      },
+      "predecessor": {
+        "bytes": 2432,
+        "sha256": "88bb67fb24ac5a41a52a32e8407ef1d5c55887d959caa2502fcc694326dacc46",
+        "gitBlobSha1": "3bbf31eda32406f4b88b8c46386721b02ced406b"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 97,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1465,
+          "removeBytes": 63,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/inviteDashboardRouteBinding.ts",
+      "current": {
+        "bytes": 2015,
+        "sha256": "88e456b45abd6cc889ee6a979ae68b507ee9f4fc8381f2e184cf1e8efa41b7a6",
+        "gitBlobSha1": "2ce0e899b89d35582e92912ff4967bd30948161c"
+      },
+      "predecessor": {
+        "bytes": 1819,
+        "sha256": "6a74ffe928ab3f9e5acbf16805ce9f95430dc8a0e8ac7da25a616f2724fe147b",
+        "gitBlobSha1": "3e2cc46f042a28bbab81a9140d3338a8ddfe7843"
+      },
+      "inverseEdits": [
+        {
+          "start": 194,
+          "removeBytes": 101,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 631,
+          "removeBytes": 48,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1349,
+          "removeBytes": 47,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/uniPagesReviewInvoiceSourceBinding.ts",
+      "current": {
+        "bytes": 434,
+        "sha256": "54071c810a7dfc987bca046db9f141f831c3c4488ce075a48b7ac73870b35237",
+        "gitBlobSha1": "2aad149c2fa0f595e59c9e23de09b5564fe5406e"
+      },
+      "predecessor": {
+        "bytes": 2364,
+        "sha256": "d42ba7e9caef60c34e3ebe1cc83593ebbe546e2fbb1a1c614538150331d9d60c",
+        "gitBlobSha1": "13896259536db4e60de0dc4507e762a04293f55d"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 434,
+          "restoreUtf8": "/** Exact historical page-manifest view only; never used by runtime navigation. */\nimport { createHash } from 'node:crypto';\nimport { readFileSync } from 'node:fs';\nimport { resolve } from 'node:path';\nimport { projectInviteDashboardHistoricalInput } from './inviteDashboardHistoricalInput';\n\ninterface Image { bytes: number; sha256: string }\ninterface Edit { start: number; after: string[]; before: string[] }\ninterface Layer { current: Image; predecessor: Image; edits: Edit[] }\ninterface Proof { version: number; file: string; layers: Layer[] }\nconst root = resolve(import.meta.dirname, '../../..');\nconst digest = (s: string | Uint8Array) => createHash('sha256').update(s).digest('hex');\nconst raw = readFileSync(resolve(root, 'workers-ts/test/fixtures/uni-pages-review-invoice-source-binding-20261201.json'));\nif (digest(raw) !== 'd7772348c922cc1adbd4b5679ee554baaba9cc5aa060fbc97491cf19fb5ab015') throw Error('Uni pages exact proof differs');\nconst proof = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(raw)) as Proof;\nif (proof.version !== 1 || proof.file !== 'view/uniapp-ts/src/pages.json' || proof.layers.length !== 3) throw Error('Uni pages proof scope differs');\n\nexport function projectUniPagesReviewInvoicePredecessor(source: string): string {\n  try { source=projectInviteDashboardHistoricalInput(proof.file,source); }\n  catch (error) { throw Error('Uni pages current image differs',{cause:error}); }\n  for (const layer of proof.layers) {\n    if (Buffer.byteLength(source) !== layer.current.bytes || digest(source) !== layer.current.sha256) throw Error('Uni pages current image differs');\n    const lines = source.match(/[^\\n]*\\n|[^\\n]+$/g) ?? [];\n    let end = lines.length;\n    for (const edit of [...layer.edits].reverse()) {\n      if (!Number.isSafeInteger(edit.start) || edit.start < 0 || edit.start + edit.after.length > end\n        || JSON.stringify(lines.slice(edit.start, edit.start + edit.after.length)) !== JSON.stringify(edit.after))\n        throw Error('Uni pages inverse edit differs');\n      lines.splice(edit.start, edit.after.length, ...edit.before);\n      end = edit.start;\n    }\n    source = lines.join('');\n    if (Buffer.byteLength(source) !== layer.predecessor.bytes || digest(source) !== layer.predecessor.sha256)\n      throw Error('Uni pages predecessor image differs');\n  }\n  return source;\n}\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/invite-dashboard-route-continuity.test.ts",
+      "current": {
+        "bytes": 3245,
+        "sha256": "ee8d60774cdde6ebc930ed129d077219f930731185b1d33e49bb0550b27e9277",
+        "gitBlobSha1": "cc91ddaae01fe217bb191328d975bb434c844e1b"
+      },
+      "predecessor": {
+        "bytes": 2992,
+        "sha256": "69a45186ffd0ddbbdc2700c98216155d906aed8fa54ff1024b5d18ca8050d814",
+        "gitBlobSha1": "794df26bb8b6149f356f3d955a73083a0a7c06a9"
+      },
+      "inverseEdits": [
+        {
+          "start": 591,
+          "removeBytes": 109,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1221,
+          "removeBytes": 347,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(159);expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'邀请好友'}}]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/invite-dashboard-source-continuity.test.ts",
+      "current": {
+        "bytes": 3554,
+        "sha256": "0116e62bebb574df1fba4476171f354a6d412b115a9d75781bb6f8963642dcdd",
+        "gitBlobSha1": "a8a3529253abdadb2bee651030acbe2fdccc6299"
+      },
+      "predecessor": {
+        "bytes": 3330,
+        "sha256": "ea4fed2a82f4fcab93b13895c6809a524b02753ebbb6a0a0cdcf4e703ff7c1d1",
+        "gitBlobSha1": "5b689cc3cf7cb3d3e7e537d0abe96f64d6bb3188"
+      },
+      "inverseEdits": [
+        {
+          "start": 252,
+          "removeBytes": 94,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2941,
+          "removeBytes": 299,
+          "restoreUtf8": "    const current=physical(row.file);expect(image(current)).toEqual(row.current);\n    const prior=projectInviteDashboardHistoricalInput(row.file,current);expect(image(prior)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 3277,
+          "removeBytes": 149,
+          "restoreUtf8": "    for(const altered of [prior,current+'\\n',current.slice(1),current.replace(/^[\\s\\S]/u,current[0]==='a'?'b':'a')])\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 28582,
+        "sha256": "c134ac2113a1a9ae11bc2251533ab4bb6f939847e7f2fdcecc9a60aa4fac1fb7",
+        "gitBlobSha1": "cf145630d45aa81ec0b3bc3fc255339e20198486"
+      },
+      "predecessor": {
+        "bytes": 28171,
+        "sha256": "19e62d6301368818b5bed81f99cd45d58356ab3618f841a47f2b55a130cf3407",
+        "gitBlobSha1": "6588738bbe787e826a19ba00eae49abd301db805"
+      },
+      "inverseEdits": [
+        {
+          "start": 9305,
+          "removeBytes": 139,
+          "restoreUtf8": "  it('directly verifies the actual159 pages, both real registries/resolvers and the dated153-page exact8 additive styles/aliases', () => {\n"
+        },
+        {
+          "start": 10256,
+          "removeBytes": 165,
+          "restoreUtf8": "    expect(live.pages).toHaveLength(159); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);\n"
+        },
+        {
+          "start": 10601,
+          "removeBytes": 351,
+          "restoreUtf8": "    expect({...live,pages:live.pages.filter((row:{path:string})=>row.path!==\"pages/user/inviteFriend\")}).toEqual(priorLive);\n"
+        },
+        {
+          "start": 11164,
+          "removeBytes": 108,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(159); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);\n"
+        },
+        {
+          "start": 11786,
+          "removeBytes": 185,
+          "restoreUtf8": ""
+        }
+      ]
+    }
+  ]
+}

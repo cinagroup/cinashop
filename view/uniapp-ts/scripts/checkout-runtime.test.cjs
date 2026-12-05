@@ -475,3 +475,6 @@ test('UniApp mismatched invoice quote cannot enable checkout',async()=>{
 for(const ending of ['onHide','onUnload','identity'])test(`UniApp late invoice title read cannot restore private data after ${ending}`,async()=>{
  const wait=deferred(),r=runtime({send:server({'/api/invoice':()=>wait.promise})});try{await r.start();if(ending==='identity')r.auth.setLogin('new-invoice-owner',22);else r.hooks[ending]();wait.resolve({data:invoiceFixture.page()});await tick();assert.equal(r.checkout.invoiceState.page,null);assert.equal(r.checkout.invoiceState.selected,null);}finally{wait.resolve({data:invoiceFixture.page()});r.stop();}
 });
+
+// Optional location discovery is exercised against the actual registered checkout under this mandatory runtime gate.
+require('./checkout-pickup-discovery-runtime.test.cjs');

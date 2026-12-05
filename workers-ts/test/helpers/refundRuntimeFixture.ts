@@ -33,6 +33,7 @@ export const runtimeTablePrivileges: Record<string, readonly string[]> = {
   store_order_refund: ['SELECT', 'INSERT', 'UPDATE'],
   store_order_invoice: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
   store_order_status: ['SELECT', 'INSERT'], store_order_outbox: ['SELECT', 'INSERT'],
+  user_money: ['SELECT', 'INSERT'],
   user_bill: ['SELECT', 'INSERT', 'UPDATE'], user_brokerage: ['SELECT', 'INSERT', 'UPDATE'],
   supplier_flowing_water: ['SELECT', 'INSERT', 'UPDATE'], supplier_transactions: ['SELECT', 'INSERT'],
   member_right: ['SELECT'], system_config: ['SELECT'], payment_reconciliation_case: ['SELECT', 'INSERT', 'UPDATE'],
@@ -56,7 +57,7 @@ export const runtimeRowLockTables = ['user_address', 'city_area', 'system_user_l
 const protectedTables = new Set(['store_order_invoice_evidence', 'store_order_invoice_allocation',
   'store_order_refund_split', 'store_order_fulfillment_branch', 'store_order_purchase_origin', 'store_order_purchase_physical_origin', 'store_order_purchase_cancellation']);
 export const runtimeSequenceTables = ['store_order', 'store_order_cart_info', 'store_order_refund',
-  'store_order_invoice', 'store_order_status', 'store_order_outbox', 'user_bill', 'user_brokerage',
+  'store_order_invoice', 'store_order_status', 'store_order_outbox', 'user_bill', 'user_money', 'user_brokerage',
   'supplier_flowing_water', 'supplier_transactions', 'payment_reconciliation_case', 'agent_level_task_record'] as const;
 export const shipping = { deliveryType: 'express', deliveryName: 'Local', deliveryCode: 'local',
   deliveryId: 'NO-SHIPMENT', fictitiousContent: '', deliveryUid: 0 } as const;

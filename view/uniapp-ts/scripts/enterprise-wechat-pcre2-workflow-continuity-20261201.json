@@ -1,0 +1,39 @@
+{
+  "schema": "enterprise-wechat-pcre2-workflow-continuity/v1",
+  "file": ".github/workflows/workers-runtime-linux.yml",
+  "current": {
+    "bytes": 25462,
+    "sha256": "33fe76307eb734133ca3c4bc669b855e0af492b767b1ca6417c5fd3ffbde6dbc",
+    "gitBlobSha1": "9381320abcb000df1018b3f0d3de149ec6f8bcd5"
+  },
+  "predecessor": {
+    "bytes": 24961,
+    "sha256": "c91e65fda6d8ce4857e3c19a1963424f8c4841c2c42b06292bb39b3f7a930d67",
+    "gitBlobSha1": "2c8dfa8ad5517190d0b69b79fc988f6b65deebe7"
+  },
+  "inverseEdits": [
+    {
+      "start": 354,
+      "after": [
+        "      - name: Check PCRE2 adapter types and isolated static Wasm runtime\n",
+        "        run: |\n",
+        "          node node_modules/typescript/bin/tsc -p tsconfig.pcre2-node.json --noEmit\n",
+        "          node node_modules/typescript/bin/tsc -p tsconfig.pcre2.json --noEmit\n",
+        "          node node_modules/vitest/vitest.mjs run --config vitest.pcre2-runtime.config.ts --maxWorkers=1 --reporter=verbose --reporter=json --outputFile.json=pcre2-runtime-results.json\n",
+        "\n"
+      ],
+      "before": []
+    },
+    {
+      "start": 365,
+      "after": [
+        "          path: |\n",
+        "            workers-ts/migration-test-results.json\n",
+        "            workers-ts/pcre2-runtime-results.json\n"
+      ],
+      "before": [
+        "          path: workers-ts/migration-test-results.json\n"
+      ]
+    }
+  ]
+}

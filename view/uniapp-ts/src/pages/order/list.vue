@@ -1,6 +1,7 @@
 <template>
   <ThemePage>
   <view class="order-list">
+    <view v-if="list.orderType === 4" class="exchange-heading">兑换记录</view>
     <!-- 状态 tab -->
     <view class="tabs">
       <view
@@ -66,7 +67,8 @@ import { onLoad, onShow, onHide, onUnload } from "@dcloudio/uni-app";
 import { apiOrderList, apiOrderDelete } from "@/api/order";
 import type { OrderInfo } from "@/types/order";
 import { useAuthStore } from "@/stores/auth";
-import { createOrderList, initialOrderList, orderListFilter, orderListQuery, orderListHash, customerOrderStatus as statusText } from "../../../../common/orderListState";
+import { createOrderList, initialOrderList, orderListFilter, orderListQuery, customerOrderStatus as statusText } from "../../../../common/orderListState";
+import { orderListType, orderListHashQuery, type OrderListRouteQuery } from '../../../../common/orderListRoute';
 import { canDeleteOrder, orderDeleteConfirmation } from '../../../../common/orderDeletion';
 
 defineOptions({ inheritAttrs: false });
@@ -74,11 +76,12 @@ const auth = useAuthStore(), list = reactive(initialOrderList<OrderInfo>());
 const orders = computed(() => list.rows), activeStatus = computed(() => list.status), hasMore = computed(() => list.hasMore);
 const navigating = ref(false), deleting = ref(false), navigationError = ref('');
 const busy = computed(() => list.loading || navigating.value || deleting.value);
-let visible = false, disposed = false, navigationVersion = 0, lastHash = '', routeValid = true;
+let visible = false, disposed = false, navigationVersion = 0, lastHash = '', routeValid = true, scopeValid = true;
 function capture() {
   const uid = auth.uid, version = auth.sessionVersion, token = auth.token, revision = list.revision;
   return { uid, current: () => visible && !disposed && revision === list.revision && uid > 0 && !!token
-    && uid === auth.uid && version === auth.sessionVersion && token === auth.token };
+    && uid === auth.uid && version === auth.sessionVersion && token === auth.token
+    && (typeof window === 'undefined' || window.location.hash === lastHash) };
 }
 const controller = createOrderList(list, { capture, read: apiOrderList }, 10);
 function clearView() { controller.clear(); navigationVersion++; navigating.value = false; deleting.value = false; navigationError.value = ''; }
@@ -93,13 +96,17 @@ const tabs = [
 ];
 
 function switchTab(status: number | undefined) {
-  if (!visible || disposed) return;
+  if (!visible || disposed || !scopeValid) return;
   try {
     const next = orderListFilter(status); clearView(); routeValid = true; list.status = next;
     // Keep H5 back/refresh navigation bound to the selected filter as well.
     // #ifdef H5
     if (typeof window !== 'undefined') {
-      const hash = '#/pages/order/list' + (next === undefined ? '' : `?status=${next}`);
+      const params = new URLSearchParams();
+      if (list.orderType === 4) params.set('order_type', '4');
+      if (next !== undefined) params.set('status', String(next));
+      const query = params.toString();
+      const hash = '#/pages/order/list' + (query ? '?' + query : '');
       if (window.location.hash !== hash) { window.location.hash = hash; return; }
     }
     // #endif
@@ -111,7 +118,7 @@ function switchTab(status: number | undefined) {
 async function load(reset = false) {
   if (!visible || disposed || navigating.value || deleting.value) return;
   if (!routeValid) { list.error = '订单筛选链接无效，请重新选择状态'; list.refreshRequired = true; return; }
-  if (reset) { clearView(); await controller.refresh(list.status); }
+  if (reset) { clearView(); await controller.refresh(list.status, list.orderType); }
   else if (!navigationError.value) await controller.more();
 }
 
@@ -161,9 +168,13 @@ async function remove(order: OrderInfo) {
   } finally { if (owner.current()) deleting.value = false; }
 }
 
-function setRoute(query: { status?: unknown; type?: unknown }) {
+function setRoute(query: OrderListRouteQuery) {
   clearView();
-  try { list.status = orderListQuery(query); routeValid = true; }
+  scopeValid = false; list.orderType = undefined;
+  try {
+    list.orderType = orderListType(query.order_type); scopeValid = true;
+    list.status = orderListQuery(query); routeValid = true;
+  }
   catch (error) { routeValid = false; list.error = error instanceof Error ? error.message : '筛选无效'; list.refreshRequired = true; }
 }
 function readHashRoute(): boolean {
@@ -171,10 +182,10 @@ function readHashRoute(): boolean {
   if (typeof window !== 'undefined' && window.location.hash && window.location.hash !== lastHash) {
     lastHash = window.location.hash;
     try {
-      const route = orderListHash(lastHash);
-      if (route === null) { clearView(); routeValid = false; return true; }
-      setRoute({ status: route.status }); void load(true); return true;
-    } catch (error) { clearView(); routeValid = false; list.error = error instanceof Error ? error.message : '筛选无效'; list.refreshRequired = true; return true; }
+      const route = orderListHashQuery(lastHash);
+      if (route === null) { clearView(); scopeValid = false; routeValid = false; return true; }
+      setRoute(route); void load(true); return true;
+    } catch (error) { clearView(); scopeValid = false; routeValid = false; list.error = error instanceof Error ? error.message : '筛选无效'; list.refreshRequired = true; return true; }
   }
   // #endif
   return false;
@@ -196,6 +207,7 @@ onUnload(() => {
 </script>
 
 <style scoped>
+.exchange-heading { font-size: 34rpx; font-weight: 600; padding: 18rpx 24rpx; }
 .order-list {
   padding: 20rpx;
 }

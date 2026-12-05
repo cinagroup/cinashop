@@ -43,6 +43,7 @@ export class StoreProductDao extends BaseDao<typeof storeProduct> {
     page?: number;
     limit?: number;
     fields?: string[]; // 默认用 getGoodsList 的字段集
+    stableOrder?: boolean; // Ordinary storefront pagination: resolve price/sales ties deterministically.
   }): Promise<Record<string, unknown>[]> {
     const { where, page, limit } = opts;
     const cond = this.buildWhere(where);
@@ -136,7 +137,7 @@ export class StoreProductDao extends BaseDao<typeof storeProduct> {
     if (page && limit) {
       q = q.limit(limit).offset((page - 1) * limit);
     }
-    q = q.orderBy(orderSQL);
+    q = opts.stableOrder ? q.orderBy(orderSQL, desc(storeProduct.sort), desc(storeProduct.id)) : q.orderBy(orderSQL);
 
     const result = await q;
     return result as unknown as Record<string, unknown>[];

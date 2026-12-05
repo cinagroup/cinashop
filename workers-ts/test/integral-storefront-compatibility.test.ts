@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { createContainerFromDb, type DbClient } from "../src/lib/di";
 import { legacyCategory, systemGroup, systemGroupData, systemAttachment, user } from "../src/models/schema";
 import { PublicCatalogService } from "../src/services/product/PublicCatalogService";
+import { StoreIntegralDao } from "../src/dao/activity/ActivityDaos";
 import { financeMemoryPostgres } from "./helpers/financePostgres";
 import {
   ActivityService,
@@ -56,6 +57,7 @@ describe("legacy integral storefront compatibility", () => {
     const list = vi.fn().mockResolvedValue([{
       id: 14,
       productId: 104,
+      type: 0, relationId: 0,
       storeName: "积分商品",
       image: "/api/assets/7",
       integral: 300,
@@ -64,8 +66,15 @@ describe("legacy integral storefront compatibility", () => {
       stock: 7,
       brandName: "示例品牌",
     }]);
+    const attachment = { attId:7, type:1, relationId:0, attDir:'/api/assets/7',
+      name:'attachments/admin/1/integral.png', attType:'image/png' };
+    const tx = { execute:vi.fn().mockResolvedValue([]), select:vi.fn().mockReturnValue({
+      from:vi.fn().mockReturnValue({where:vi.fn().mockResolvedValue([attachment])})
+    }) };
+    const transaction=vi.fn(async (work:(tx:unknown)=>Promise<unknown>)=>work(tx));
+    const dao=vi.spyOn(StoreIntegralDao.prototype,'list').mockImplementation(list);
     const service = new ActivityService(
-      { storeIntegralDao: { list } } as never,
+      { db:{transaction}, storeIntegralDao: { list } } as never,
       { APP_KEY: "test-integral-app-key" } as never,
     );
 
@@ -76,6 +85,8 @@ describe("legacy integral storefront compatibility", () => {
       range: "100-500",
     });
 
+    dao.mockRestore();
+    expect(transaction).toHaveBeenCalledOnce();
     expect(list).toHaveBeenCalledWith(1, 50, {
       storeName: "商品名称",
       priceOrder: "desc",
@@ -98,6 +109,7 @@ describe("legacy integral storefront compatibility", () => {
     const list = vi.fn().mockResolvedValue([{
       id: 8,
       productId: 18,
+      type: 0, relationId: 0,
       storeName: "推荐商品",
       image: "/recommended.png",
       integral: 88,
@@ -107,6 +119,7 @@ describe("legacy integral storefront compatibility", () => {
       brandName: "",
     }]);
     const fixture=await homeFixture(),modes:ReadMode[]=[];
+    const dao=vi.spyOn(StoreIntegralDao.prototype,'list').mockImplementation(list);
     try {
       // The list mapper remains the explicit DAO double; group, attachment and
       // account reads execute actual SQL, including the production transaction.
@@ -125,8 +138,8 @@ describe("legacy integral storefront compatibility", () => {
         link: "",
         img: expect.stringMatching(/^\/api\/assets\/9\?expires=\d+&signature=/),
       })]);
-      expect(modes).toEqual([{isolation:'repeatable read',readonly:'on'}]);
-    }finally{await fixture.close();}
+      expect(modes).toEqual([{isolation:'repeatable read',readonly:'on'},{isolation:'repeatable read',readonly:'on'}]);
+    }finally{dao.mockRestore();await fixture.close();}
   },30_000);
 
   it('enforces the real group snapshot READ ONLY mode and rolls back an attempted setter',async()=>{

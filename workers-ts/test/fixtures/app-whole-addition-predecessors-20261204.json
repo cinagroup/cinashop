@@ -1,0 +1,368 @@
+{
+  "schema": "app-whole-addition-predecessors/v1",
+  "baselineCommit": "96556f9d28ecef01933aecb9f2f55495693cafb5",
+  "baselineTree": "05461976fe222d860d793c25a3c3113fd9e504bd",
+  "originalAppProofSha256": "2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d",
+  "sources": [
+    {
+      "file": "workers-ts/src/migrations/runAdminWechatAppUpgrade.ts",
+      "current": {
+        "bytes": 10863,
+        "sha256": "fbf1b49fef502a60f98991ffd115ac65b1787ac80603d9a78661c050596ab261",
+        "gitBlobSha1": "ab63e5d9b25d1b9e79b079b82c617b4a78711cc8"
+      },
+      "predecessor": {
+        "bytes": 8181,
+        "sha256": "c8a6bb1f7200ff8b32f9bed06417d94f38b55bf3eae45625e0a0a2d3da91edcb",
+        "gitBlobSha1": "0c232471edbb35d02fa77807ece64d4eeaeed85e"
+      },
+      "currentOrigin": "96556f9d28ecef01933aecb9f2f55495693cafb5",
+      "predecessorOrigin": {
+        "kind": "git",
+        "commit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+        "gitBlobSha1": "0c232471edbb35d02fa77807ece64d4eeaeed85e"
+      },
+      "inverseEdits": [
+        {
+          "start": 460,
+          "removeBytes": 320,
+          "removeSha256": "d9f39958693767fcd0c533a57b18a050005233b55d21f993440921414f9d1a73",
+          "restoreUtf8": "import type { SeckillScheduleRuntimeTarget } from './runSeckillScheduleRuntimeUpgrade';\n"
+        },
+        {
+          "start": 862,
+          "removeBytes": 2161,
+          "removeSha256": "b8a7d56bfb625aef202c8059684a3bdfc91773fd42ca6648dc0f9c7783124803",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3357,
+          "removeBytes": 237,
+          "removeSha256": "4db19cf85f2cc9f2045175982c574066d2198693634bf10ae7f08d123419045d",
+          "restoreUtf8": "export async function installAdminWechatAppUpgradeInTransaction(tx: Pick<DbClient,'execute'>, target: SeckillScheduleRuntimeTarget) {\n"
+        },
+        {
+          "start": 3718,
+          "removeBytes": 97,
+          "removeSha256": "ecc660542ff971241761d7e40a20173bcda9f8df56553de7bcb2472d8d5f2f65",
+          "restoreUtf8": "  const identities = [target.maintenance,target.app,target.admin];\n  [...identities,target.database].forEach(pricingIdentifier);\n  if (new Set(identities).size !== 3) throw Error('Distinct WechatApp operation maintenance/runtime identities required');\n"
+        },
+        {
+          "start": 4480,
+          "removeBytes": 219,
+          "removeSha256": "ea718ac1f91dd928ea9eba0c68b8d93aa634ee14c28ec3b14b9b2a0130549d9e",
+          "restoreUtf8": "    AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=current_user AND rolsuper)\n"
+        },
+        {
+          "start": 8398,
+          "removeBytes": 198,
+          "removeSha256": "cb2ed6929ca85783f0844e7ff0d0127c14319ee4f0539a5e89593b0a827ba8a9",
+          "restoreUtf8": "    app: await inspectRuntimeBusinessProfileInTransaction(tx,'app',target,'current'),\n    admin: await inspectRuntimeBusinessProfileInTransaction(tx,'admin',target,'current'),\n"
+        },
+        {
+          "start": 10287,
+          "removeBytes": 183,
+          "removeSha256": "c566545ece71c9f801d2e82fe9e095b9b48df03f855637140d1c918a2f18ee11",
+          "restoreUtf8": "export async function runAdminWechatAppUpgrade(db: DbClient, target: SeckillScheduleRuntimeTarget) {\n"
+        },
+        {
+          "start": 10604,
+          "removeBytes": 257,
+          "removeSha256": "58db0247eefa36f96d7551c3a77dea880fc15a2ef1c60c03e7cb9b5e091944ed",
+          "restoreUtf8": "  return db.transaction(tx => installAdminWechatAppUpgradeInTransaction(tx,target), { isolationLevel: 'read committed', accessMode: 'read write' });\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminWechatAppService.ts",
+      "current": {
+        "bytes": 16006,
+        "sha256": "a9f1de879baf636544497362ad094bb756889a5b75b2e2f64915c570b8b98adc",
+        "gitBlobSha1": "796dd2adc14c7a92b947a1a558ded546b2565427"
+      },
+      "predecessor": {
+        "bytes": 15755,
+        "sha256": "62039688bfb06c8d0198653081f6aa1a921fa3cef367921ee931d3128ada08ef",
+        "gitBlobSha1": "642f21367177c947a2f0ccd96ca5cc5f4ab0cfc6"
+      },
+      "currentOrigin": "96556f9d28ecef01933aecb9f2f55495693cafb5",
+      "predecessorOrigin": {
+        "kind": "git",
+        "commit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+        "gitBlobSha1": "642f21367177c947a2f0ccd96ca5cc5f4ab0cfc6"
+      },
+      "inverseEdits": [
+        {
+          "start": 389,
+          "removeBytes": 111,
+          "removeSha256": "8252b9728e521c22d6f55f6a38159a409b5d2ff38630104c9318ff9ba128c05f",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9154,
+          "removeBytes": 80,
+          "removeSha256": "5e49568972017a2a6e621b3298325ce9060ad6f90294abb21908fff44e109e64",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9661,
+          "removeBytes": 156,
+          "removeSha256": "43888a473deda72d339b14ef2ff9726609a862e8dce61521d965644dc030f47c",
+          "restoreUtf8": "      AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid AND NOT tgisinternal) AS safe\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/payment/NativeAppPaymentAuthority.ts",
+      "current": {
+        "bytes": 36951,
+        "sha256": "10d10dd6a1487c20ba7236e5011f9406545bd9780bdea7f9b9d293cfd28b7449",
+        "gitBlobSha1": "1a4ce725ce9fcecb95679554f7e447ee92387cce"
+      },
+      "predecessor": {
+        "bytes": 32463,
+        "sha256": "5aa9eb930de9a9fb0d799fe19110f51b383f456db1353fe5c308a5f80e4a7228",
+        "gitBlobSha1": "7cfbe02b80eaefca459e002e1c0fd2272cb14d01"
+      },
+      "currentOrigin": "96556f9d28ecef01933aecb9f2f55495693cafb5",
+      "predecessorOrigin": {
+        "kind": "git",
+        "commit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+        "gitBlobSha1": "7cfbe02b80eaefca459e002e1c0fd2272cb14d01"
+      },
+      "inverseEdits": [
+        {
+          "start": 16126,
+          "removeBytes": 4488,
+          "removeSha256": "2532df1d15e193b56bdaa20bb5290ea04b2b06d254ef557e813dd28519ed0025",
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/payment/NativeAppRefundProviderAuthority.ts",
+      "current": {
+        "bytes": 18700,
+        "sha256": "d4b86ef880083a05615d0c50f73986356c1044016f9b36290d885dae05e1bc3b",
+        "gitBlobSha1": "9c571107efab9697d75d271faa032bdc8fb3c1d1"
+      },
+      "predecessor": {
+        "bytes": 11623,
+        "sha256": "3aaf691fca08a612910b2c0d5fdfb29d94a39deeb6359e8be280f7257de680e4",
+        "gitBlobSha1": "9e0946ba9e33b951f0a6f3228b3bf44b1c8cd28f"
+      },
+      "currentOrigin": "96556f9d28ecef01933aecb9f2f55495693cafb5",
+      "predecessorOrigin": {
+        "kind": "git",
+        "commit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+        "gitBlobSha1": "9e0946ba9e33b951f0a6f3228b3bf44b1c8cd28f"
+      },
+      "inverseEdits": [
+        {
+          "start": 269,
+          "removeBytes": 144,
+          "removeSha256": "2092057e1b8a40fbcecd07eb4f3be4089260fa60321dafef9edbc478a968353e",
+          "restoreUtf8": "import { assertNativeAppRefundAccountInTx, refundBundlePresent } from './NativeAppPaymentAuthority';\n"
+        },
+        {
+          "start": 490,
+          "removeBytes": 283,
+          "removeSha256": "fddb57c56e5dd73102195f3be5683c412408cbe00b12ee0052d93e30a06fa643",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11949,
+          "removeBytes": 6751,
+          "removeSha256": "d7faf94075e4efb0a7b5de84238cda705f95c28c8e78695bd985331f2dc1b983",
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/membership-native-payment-contract.test.ts",
+      "current": {
+        "bytes": 8333,
+        "sha256": "2e9204a406fc1a45c506105b9e461f49ce649e9b1c40c270142dcc29c57613cd",
+        "gitBlobSha1": "b65d1c5a7ce5e40a9105245637b9069f8281eb75"
+      },
+      "predecessor": {
+        "bytes": 7799,
+        "sha256": "03b3e0a3782a5bb57348a66fa58d4841458095cce6174db84bbf7cf871e2cc81",
+        "gitBlobSha1": "21fd7d485e441bfefed97f768eedd3f4bd601dd7"
+      },
+      "currentOrigin": "96556f9d28ecef01933aecb9f2f55495693cafb5",
+      "predecessorOrigin": {
+        "kind": "canonical-old-test-source",
+        "snapshot": "recovery-01/inputs-candidate18/workers-ts/test/membership-native-payment-contract.test.ts",
+        "independentSnapshot": "source-reset-run-01/failed-source01-inputs/workers-ts/test/membership-native-payment-contract.test.ts",
+        "acceptedInputManifestSha256": "6dd59e533d9504621292f4e1f9971996311dc570c680dbadce6eee84ba0c87ca",
+        "candidateInputManifestSha256": "39a067009063baa660ed4a70a0b88840e4082b99b7417080c8ee8e09102aa988",
+        "independentInputManifestSha256": "2f6fa6f7713d99b6577664204390ec26090df429a8180368bd57e5d0e4b7c2b1"
+      },
+      "inverseEdits": [
+        {
+          "start": 777,
+          "removeBytes": 124,
+          "removeSha256": "b2c6dd1edc968207c9ef4a376b9a4f81cf3d8e116b0319d223f8d6f4af07f862",
+          "restoreUtf8": "vi.mock('../src/services/payment/PaymentReconciliationRegistry', () => ({ registerPaymentReconciliationIntent: boundary.intent }));\n"
+        },
+        {
+          "start": 961,
+          "removeBytes": 190,
+          "removeSha256": "dd109fc52e335ae0576a75c6fb4ccee1f954ebe980e4173692d7db6ef9e098f7",
+          "restoreUtf8": "  WechatPayService: class { createOrder = boundary.create; },\n"
+        },
+        {
+          "start": 3823,
+          "removeBytes": 98,
+          "removeSha256": "8819705e983e38a6afb58e866ab0a7823a8f47e0c817f82ce96fcf2d6d734896",
+          "restoreUtf8": "    { from: 'routine', stored: 'routine', profile: 'routine', mode: 'jsapi', openid: 'owned_routine_payer' },\n"
+        },
+        {
+          "start": 4958,
+          "removeBytes": 899,
+          "removeSha256": "4a63326cc837600304fa362aecee1a54cb5d4dc7e5fcd94353dd17ef79491d11",
+          "restoreUtf8": "    expect(boundary.readiness).toHaveBeenCalledExactlyOnceWith(expect.anything(), expect.anything(), row.profile);\n    expect(boundary.intent).toHaveBeenCalledExactlyOnceWith(expect.anything(), expect.objectContaining({ provider: 'wechat',\n      profile: row.profile, orderDomain: 'membership', orderNo: ORDER, expectedAmountCents: 900, initiated: true }));\n"
+        },
+        {
+          "start": 6178,
+          "removeBytes": 0,
+          "removeSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "restoreUtf8": "    expect(boundary.intent.mock.invocationCallOrder[0]).toBeLessThan(boundary.create.mock.invocationCallOrder[0]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/native-app-payment-transport.test.ts",
+      "current": {
+        "bytes": 21458,
+        "sha256": "c88d5f30dadbfbc6e59f4425d106d970099cac3ee5510e9eabd715470f14c32f",
+        "gitBlobSha1": "fa927a00c7f5c5cda7b355a6d550a2025dcd3429"
+      },
+      "predecessor": {
+        "bytes": 20855,
+        "sha256": "4536143a9842eabf33bb0e2d1703fe1d154a0fb18d2c16455d312dd76e05da5d",
+        "gitBlobSha1": "49e9b7147f50977ec93658fed591f0365e0f6545"
+      },
+      "currentOrigin": "96556f9d28ecef01933aecb9f2f55495693cafb5",
+      "predecessorOrigin": {
+        "kind": "canonical-old-test-source",
+        "snapshot": "recovery-01/inputs-candidate18/workers-ts/test/native-app-payment-transport.test.ts",
+        "independentSnapshot": "source-reset-run-01/failed-source01-inputs/workers-ts/test/native-app-payment-transport.test.ts",
+        "acceptedInputManifestSha256": "6dd59e533d9504621292f4e1f9971996311dc570c680dbadce6eee84ba0c87ca",
+        "candidateInputManifestSha256": "39a067009063baa660ed4a70a0b88840e4082b99b7417080c8ee8e09102aa988",
+        "independentInputManifestSha256": "2f6fa6f7713d99b6577664204390ec26090df429a8180368bd57e5d0e4b7c2b1"
+      },
+      "inverseEdits": [
+        {
+          "start": 60,
+          "removeBytes": 137,
+          "removeSha256": "5516c99eb65dcc4632f4852beaf65775e25e2c63d6f62aba6e333bd0b35508e0",
+          "restoreUtf8": "import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';\n"
+        },
+        {
+          "start": 231,
+          "removeBytes": 114,
+          "removeSha256": "1acdbbee6da271176578c94494e292b6ea42e835fcffdff0ea4750690df8fbc6",
+          "restoreUtf8": "import type { Container } from '@/lib/di';\nimport { SystemConfigService } from '@/services/system/SystemConfigService';\n"
+        },
+        {
+          "start": 600,
+          "removeBytes": 67,
+          "removeSha256": "8a9d1e415acde35efad85e5ed2ee952701f2437c3f9d7d718aa6f8b33e9800e2",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1626,
+          "removeBytes": 170,
+          "removeSha256": "ddc076140b9a015a2d74f66deac50c00d578e772046fc0f493cf6cf6704f34c8",
+          "restoreUtf8": "const container = {} as Container;\nlet keys: ReturnType<typeof paymentQueryKeys>, env: Env, service: WechatPayService;\n"
+        },
+        {
+          "start": 2058,
+          "removeBytes": 299,
+          "removeSha256": "54b1e065658efc67aef076aa317440073ecc9bbda8c45079214164146cd1d4dc",
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4455,
+          "removeBytes": 159,
+          "removeSha256": "554563b82dfe2d3bdbb9fc12e3918011af2561d62ebd70ce1e7e4778f3bc0e3c",
+          "restoreUtf8": "/** Real local RSA/AES and signed HTTP bytes; the account/DB primitives are\n * deliberately mocked and covered separately by restricted PG16 tests.\n"
+        },
+        {
+          "start": 4773,
+          "removeBytes": 314,
+          "removeSha256": "9356b4bbdbae3c6abefac49424291a34e38a081da43cb42045b8bc2b7c2a767b",
+          "restoreUtf8": "  beforeAll(() => { keys = paymentQueryKeys(); });\n  beforeEach(() => {\n"
+        },
+        {
+          "start": 5605,
+          "removeBytes": 0,
+          "removeSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "restoreUtf8": "    vi.spyOn(SystemConfigService.prototype, 'getMany').mockImplementation(async names => {\n      expect(names).not.toContain('wechat_app_appid'); expect(names).not.toContain('wechat_app_appsecret');\n      return config();\n    });\n"
+        },
+        {
+          "start": 5901,
+          "removeBytes": 152,
+          "removeSha256": "20e866dc984c7d581b52ca4960eb5b039395f6a8d8bb49be13630087aa3932a2",
+          "restoreUtf8": "      CONFIG_KV: { get: vi.fn(), put: vi.fn(), delete: vi.fn() } } as unknown as Env;\n"
+        },
+        {
+          "start": 6111,
+          "removeBytes": 247,
+          "removeSha256": "99fd4b955c5131110f46c8ed718909d20ebfcbcb7b0e55d1904c087ae7b198ed",
+          "restoreUtf8": "  afterEach(() => vi.restoreAllMocks());\n"
+        },
+        {
+          "start": 16257,
+          "removeBytes": 182,
+          "removeSha256": "fba612192a46a313ddb6c6098fd0834246a806973f6887c5127eebdbd39c46f6",
+          "restoreUtf8": "  function merchantOnly() {\n    vi.mocked(SystemConfigService.prototype.getMany).mockImplementation(async names => {\n      expect(names).toEqual(['pay_weixin_mchid', 'pay_weixin_serial_no', 'site_url']);\n      return { pay_weixin_mchid: M, pay_weixin_serial_no: 'ABCDEF123456', site_url: 'https://owned.example' };\n    });\n"
+        },
+        {
+          "start": 16603,
+          "removeBytes": 86,
+          "removeSha256": "f9d7c4cf921973c665b6234a7d6c7004bdbc17fd57e25f227ad553e672dea14d",
+          "restoreUtf8": "    merchantOnly(); vi.mocked(fetch).mockResolvedValue(response(refundBody()));\n"
+        },
+        {
+          "start": 17600,
+          "removeBytes": 106,
+          "removeSha256": "d3818c08449f064aefb1ee3b3a0c07b9b747615a2dac797915d82cb221007a4d",
+          "restoreUtf8": "    merchantOnly(); authority.refundRequest.mockRejectedValue(Error('Original merchant mismatch'));\n"
+        },
+        {
+          "start": 18050,
+          "removeBytes": 127,
+          "removeSha256": "1c709efc09a632037a7a92cb8f49a7503a7e0eab0b15c8510d9d09903d50ef78",
+          "restoreUtf8": "    merchantOnly(); vi.mocked(fetch).mockResolvedValue(response(refundBody({ transaction_id: 'foreign_transaction' })));\n"
+        },
+        {
+          "start": 18462,
+          "removeBytes": 26,
+          "removeSha256": "bb807acd0e848a2b7e18d8ec02820f15c9ebe5d848128de4eb056cbf6a56a0ba",
+          "restoreUtf8": "    merchantOnly();\n"
+        },
+        {
+          "start": 19139,
+          "removeBytes": 122,
+          "removeSha256": "e3b0e9bb86e6a9ceed7e999e43b25577b5740fb450e6308827b078b3eb4acadc",
+          "restoreUtf8": "    merchantOnly(); const notify = notification({ ...refundBody(), mchid: M, refund_status: 'SUCCESS' }, 'refund');\n"
+        },
+        {
+          "start": 19644,
+          "removeBytes": 106,
+          "removeSha256": "84eeaf316ad0205217da7ad4cab29f7e17d8e035b6a4beb2f9e566043b6c0df7",
+          "restoreUtf8": "    merchantOnly(); authority.refund.mockRejectedValue(Error('Original refund identity mismatch'));\n"
+        },
+        {
+          "start": 21228,
+          "removeBytes": 30,
+          "removeSha256": "8d51676c94dde801d63821eee18e3d278bc804f1434697a10a911c5b32adfcb7",
+          "restoreUtf8": "    vi.mocked(SystemConfigService.prototype.getMany).mockResolvedValue(values);\n"
+        }
+      ]
+    }
+  ]
+}

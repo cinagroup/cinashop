@@ -66,6 +66,7 @@ function coupon(value: unknown): ProductDetailCoupon {
     validity: { kind, days, startTime, endTime }, receivedCount: integer(row.receivedCount), receiveLimit: integer(row.receiveLimit),
     claimable: row.claimable, claimReason: text(row.claimReason, 255), isMember: row.isMember };
 }
+export { coupon as normalizeCouponOffer };
 export function normalizeProductDetailCouponPage(value: unknown, expected: { uid: number; productId: number; page: number; limit: number }): ProductDetailCouponPage {
   const row = object(value);
   if (row.version !== 1 || row.uid !== expected.uid || row.productId !== expected.productId || row.page !== expected.page || row.limit !== expected.limit) return invalid();

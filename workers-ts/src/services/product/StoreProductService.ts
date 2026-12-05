@@ -28,6 +28,7 @@ import { decoratePublicProductActivities } from './PublicProductActivityData';
 import { detailDisplayPrice,readProductDetailExtras,renderProductDetailExtras,readDetailVideo } from './ProductDetailDesignData';
 import { HomepageReadBudget } from './HomepageReadBudget';
 import { parseSystemFormDefinition } from "@/services/system/SystemMetadataService";
+import { applyOrdinaryCatalogueScope, type OrdinaryCatalogueScope } from './OrdinaryCatalogueInput';
 
 /** 默认分页大小 (对应 PHP database.page.defaultLimit) */
 const DEFAULT_LIMIT = 10;
@@ -171,7 +172,7 @@ export class StoreProductService {
    *   5. 每行做 getMinPrice 后处理 (会员价/等级价)
    *   6. 返回 { list, count }
    */
-  async getGoodsList(params: GoodsListParams, _uid: number): Promise<{
+  async getGoodsList(params: GoodsListParams, _uid: number, ordinaryScope?: OrdinaryCatalogueScope): Promise<{
     list: Record<string, unknown>[];
     count: number | null;
   }> {
@@ -179,7 +180,7 @@ export class StoreProductService {
       // Keyword search retains its existing history write. The catalogue,
       // membership and count still observe one bounded transaction snapshot.
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ`); await themeDeadlines(tx);
-      return new StoreProductService(createContainerFromDb(tx), this.env).getGoodsListInSnapshot(params, _uid);
+      return new StoreProductService(createContainerFromDb(tx), this.env).getGoodsListInSnapshot(params, _uid, undefined, ordinaryScope);
     });
   }
   async getOutGoodsList(params: OutGoodsListParams): Promise<{ list: Record<string, unknown>[]; count: number }> {
@@ -190,7 +191,16 @@ export class StoreProductService {
       return { ...result, list: await projectOutProductList(tx, result.list, this.env.APP_KEY) };
     });
   }
-  private async getGoodsListInSnapshot(params: GoodsListParams, _uid: number, out?: OutGoodsListParams): Promise<{ list: Record<string, unknown>[]; count: number }> {
+  /** Facets and rows resolve the same ordinary membership, category and query
+   * predicates. Facet projection itself reads persisted display columns. */
+  async getOrdinaryFacetIds(params: GoodsListParams, uid: number, scope: OrdinaryCatalogueScope): Promise<number[]> {
+    const where = await this.goodsListWhere(params, uid, undefined, scope);
+    // Preserve the existing facet-specific new-product flag.
+    if (params.news) where.isNew = 1;
+    return this.container.storeProductDao.getIdsByWhere(where);
+  }
+
+  private async goodsListWhere(params: GoodsListParams, _uid: number, out?: OutGoodsListParams, ordinaryScope?: OrdinaryCatalogueScope): Promise<Record<string, unknown>> {
     if (!out) await validatePublicCategoryFilters(this.container.db, { cid: params.cid, sid: params.sid, tid: params.tid, selectId: params.selectId });
     // 1. 组装 where
     const where: Record<string, unknown> = {
@@ -247,8 +257,8 @@ export class StoreProductService {
     if (tid) where.tid = tid;
     if (!out && params.type !== undefined && params.type !== "") where.status = Number(params.type);
     if (params.product_types?.length) where.productType = params.product_types;
-    if (params.brand_id) where.brandId = String(params.brand_id).split(",").map(Number);
-    if (params.store_label_id) {
+    if (!ordinaryScope && params.brand_id) where.brandId = String(params.brand_id).split(",").map(Number);
+    if (!ordinaryScope && params.store_label_id) {
       where.storeLabelIds = String(params.store_label_id)
         .split(",")
         .map(Number)
@@ -258,9 +268,8 @@ export class StoreProductService {
     if (params.salesOrder) where.salesOrder = params.salesOrder;
     if (params.defaultOrder !== undefined) where.defaultOrder = params.defaultOrder;
 
-    // Explicit product scopes participate in the cached keyword query instead
-    // of replacing its result afterwards.
-    if (params.ids) {
+    if (ordinaryScope) applyOrdinaryCatalogueScope(where, ordinaryScope);
+    else if (params.ids) {
       const ids = String(params.ids)
         .split(",")
         .map(Number)
@@ -268,13 +277,23 @@ export class StoreProductService {
       if (ids.length) where.ids = ids;
     }
 
+    return where;
+  }
+
+  private async getGoodsListInSnapshot(params: GoodsListParams, _uid: number, out?: OutGoodsListParams,
+    ordinaryScope?: OrdinaryCatalogueScope): Promise<{ list: Record<string, unknown>[]; count: number }> {
+    const where = await this.goodsListWhere(params, _uid, out, ordinaryScope);
     // PHP UserSearchServices::vicSearch caches the complete matching id set for
     // two hours, then stores/updates the user's search history before paging.
     const searchKeyword = params.store_name?.trim();
     if (searchKeyword && !out) {
       const searchIds = await new UserBehaviorService(this.container)
         .resolveProductSearch(_uid, searchKeyword, where);
-      if (searchIds.length > 0) {
+      // Ordinary catalogue admission must intersect the explicit scope with
+      // the live keyword predicate, never widen or narrow it through the
+      // cross-actor history cache. Preserve the existing history write and
+      // leave the legacy cached lookup semantics of other consumers intact.
+      if (!ordinaryScope && searchIds.length > 0) {
         where.ids = searchIds;
         delete where.store_name;
       }
@@ -288,6 +307,7 @@ export class StoreProductService {
       where,
       page,
       limit,
+      ...(ordinaryScope ? { stableOrder: true } : {}),
     });
 
     // 3.5 取用户会员折扣 (列表级共享, 避免每行查询)

@@ -86,7 +86,7 @@ describe("admin assisted order migration", () => {
     expect(service).toContain("admin:assisted:checkout:");
     expect(service).toContain("snapshot.adminId !== adminId");
     expect(service).toContain("eq(storeOrder.staffId, adminId)");
-    expect(service).toContain("authorizeBeforePayment: this.authorizePayment(adminId, uid, expectedPayCents)");
+    expect(service).toContain("authorizeBeforePayment: this.authorizePayment(adminId, uid, order.orderId, expectedPayCents, payType, auditMessage)");
     expect(service).toContain('changeType: "admin_assisted_pay"');
     expect(service).toContain("appendOrderStatusConditions(conditions, status)");
     expect(service).toContain('"1": "weixin"');

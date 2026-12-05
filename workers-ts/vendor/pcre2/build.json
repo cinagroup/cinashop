@@ -1,0 +1,84 @@
+{
+  "schema": "cinashop-pcre2-wasi-build/v1",
+  "platform": "linux-x86_64",
+  "sdk": {
+    "name": "wasi-sdk-34.0-x86_64-linux",
+    "archiveSha256": "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4",
+    "url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz",
+    "wasiLibcCommit": "2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13",
+    "llvmProjectCommit": "895aa2c896ada719451be2e3673c83da8ddf1141"
+  },
+  "pcre2": {
+    "name": "pcre2-10.49",
+    "archiveSha256": "929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae",
+    "configure": [
+      "--host=wasm32-wasi",
+      "--enable-static",
+      "--disable-shared",
+      "--enable-unicode",
+      "--disable-jit",
+      "--disable-pcre2-16",
+      "--disable-pcre2-32",
+      "--disable-pcre2grep",
+      "--disable-pcre2test",
+      "--disable-pcre2grep-callout",
+      "--disable-pcre2grep-callout-fork"
+    ],
+    "configureWarnings": "--disable-pcre2grep and --disable-pcre2test are unrecognized by this configure script; the build explicitly selects only libpcre2-8.la.",
+    "makeTarget": "make -j1 libpcre2-8.la",
+    "cflags": "-Os -flto -fvisibility=hidden",
+    "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz"
+  },
+  "abi": {
+    "path": "pcre2-abi.c",
+    "sha256": "24e4ebbcd2116e3b17229c3a017815f53837eac84b3c213090305a22b5f922bb",
+    "version": 1
+  },
+  "link": {
+    "target": "wasm32-wasip1",
+    "map": "link.map in the exclusive build directory; the artifact hash is checked after linking",
+    "execModel": "reactor",
+    "flags": [
+      "-Os",
+      "-flto",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "--export-memory",
+      "--initial-memory=2097152",
+      "--max-memory=67108864",
+      "-z,stack-size=262144",
+      "--strip-all"
+    ],
+    "exports": [
+      "malloc",
+      "free",
+      "pc_abi_version",
+      "pc_version",
+      "pc_caseless_restrict",
+      "pc_error",
+      "pc_error_offset",
+      "pc_match_start",
+      "pc_match_end",
+      "pc_active_handles",
+      "pc_release",
+      "pc_compile",
+      "pc_match",
+      "pc_utf",
+      "pc_crlf"
+    ]
+  },
+  "output": {
+    "bytes": 312789,
+    "sha256": "f41c93ba93b68050f05e8c13cebc1b829b6e6a1cae6551e22ff3d8d6e6ef83a3",
+    "imports": [
+      "wasi_snapshot_preview1.random_get"
+    ]
+  },
+  "scope": "Reproducible source candidate; does not establish target PHP configuration equivalence or route/deployment readiness.",
+  "notices": {
+    "pcre2": "LICENCE.md",
+    "runtime": "licenses/sources.json",
+    "scope": "Retained pinned upstream notices; this is not an independently hermetic toolchain attestation."
+  }
+}

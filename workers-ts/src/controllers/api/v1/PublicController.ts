@@ -13,6 +13,7 @@ import { jsonFail } from "@/utils/json";
 import { ValidateException } from "@/utils/errors";
 import type { AppVariables, Env } from "@/env";
 import { PublicHotwordService } from "@/services/product/PublicHotwordService";
+import { SearchDiscoveryReadService } from "@/services/product/SearchDiscoveryReadService";
 import { PublicBrandingService } from "@/services/system/PublicBrandingService";
 import { PublicBootstrapCompatibilityService } from "@/services/system/PublicBootstrapCompatibilityService";
 import { PublicLocationStoreService } from "@/services/system/PublicLocationStoreService";
@@ -77,26 +78,10 @@ export async function hotKeywords(c: C) {
 
 /** GET /api/search/keyword — 关键词联想 (商品名模糊匹配) */
 export async function searchWords(c: C) {
-  const keyword = c.req.query("keyword") ?? "";
-  if (!keyword || keyword === "%") {
-    return jsonOk(c, { keyword, list: [] });
-  }
-  const container = c.get("container");
-  const { sql } = await import("drizzle-orm");
-  const { storeProduct } = await import("@/models/schema");
-  try {
-    const rows = await container.db
-      .select({ id: storeProduct.id, storeName: storeProduct.storeName })
-      .from(storeProduct)
-      .where(
-        sql`${storeProduct.storeName} LIKE ${`%${keyword}%`} AND ${storeProduct.isShow} = 1 AND ${storeProduct.isDel} = 0 AND ${storeProduct.isVerify} = 1`,
-      )
-      .orderBy(sql`${storeProduct.sort} DESC, ${storeProduct.sales} DESC`)
-      .limit(10);
-    return jsonOk(c, { keyword, list: rows });
-  } catch {
-    return jsonOk(c, { keyword, list: [] });
-  }
+  c.header("Cache-Control", "private, no-store");
+  c.header("Referrer-Policy", "no-referrer");
+  return jsonOk(c, await new SearchDiscoveryReadService(c.get("container"), c.env)
+    .suggestions(new URL(c.req.url).searchParams));
 }
 
 /** GET /api/user_agreement/:type — 用户协议 (type: 1=用户协议 2=隐私政策) */

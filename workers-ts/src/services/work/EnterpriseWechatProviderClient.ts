@@ -4,6 +4,31 @@ import {
   isCorpTagCreateResponse,
   type CorpTagCreateRequest,
 } from "./EnterpriseWechatCorpTagProtocol";
+import {
+  normalizeContactWayCreate,
+  normalizeContactWayUpdate,
+  normalizeContactWayConfigId,
+  normalizeContactWayListRequest,
+  readContactWayCreated,
+  readContactWayDetails,
+  readContactWayCandidate,
+  readContactWayPage,
+  readContactWayAcknowledged,
+  type ContactWayCreateRequest,
+  type ContactWayUpdateRequest,
+  type ContactWayListRequest,
+  type ContactWayCreated,
+  type ContactWayDetails,
+  type ContactWayCandidate,
+  type ContactWayPage,
+} from "./EnterpriseWechatContactWayProtocol";
+import {
+  normalizeEnterpriseWechatTemporaryMedia,
+  readEnterpriseWechatTemporaryMediaReceipt,
+  type EnterpriseWechatTemporaryMediaInput,
+  type EnterpriseWechatTemporaryMediaReceipt,
+} from "./EnterpriseWechatMediaProtocol";
+import { normalizeEnterpriseWechatWelcomeMessage } from "./EnterpriseWechatWelcomeProtocol";
 
 export type { CorpTagCreateRequest } from "./EnterpriseWechatCorpTagProtocol";
 
@@ -427,6 +452,48 @@ export class EnterpriseWechatProviderClient {
     }, { body: { chat_id: requiredIdentifier(chatId, "external_group_chat_get"), need_name: 0 } });
   }
 
+  /** Only a durable operation may dispatch this non-idempotent creation. An
+   * ambiguous result must be reconciled with list/get, never sent again. */
+  async contactWayCreate(value: ContactWayCreateRequest): Promise<ContactWayCreated> {
+    const operation = "external_contact_way_create";
+    const request = this.contactWayInput(operation, normalizeContactWayCreate, value);
+    return this.contactWayWrite(operation, "/cgi-bin/externalcontact/add_contact_way", { ...request }, readContactWayCreated);
+  }
+
+  async contactWayGet(configId: string): Promise<ContactWayDetails> {
+    const operation = "external_contact_way_get";
+    const id = this.contactWayInput(operation, normalizeContactWayConfigId, configId);
+    return this.contactWayRead(operation, "/cgi-bin/externalcontact/get_contact_way", { config_id: id },
+      value => readContactWayDetails(value, id));
+  }
+
+  /** Compatible wire shape does not confer ownership. The durable operation
+   * still needs to match its state, full desired configuration and sole result. */
+  async contactWayGetCandidate(configId: string): Promise<ContactWayCandidate> {
+    const operation = "external_contact_way_get";
+    const id = this.contactWayInput(operation, normalizeContactWayConfigId, configId);
+    return this.contactWayRead(operation, "/cgi-bin/externalcontact/get_contact_way", { config_id: id },
+      value => readContactWayCandidate(value, id));
+  }
+
+  async contactWayList(value: ContactWayListRequest = {}): Promise<ContactWayPage> {
+    const operation = "external_contact_way_list";
+    const request = this.contactWayInput(operation, normalizeContactWayListRequest, value);
+    return this.contactWayRead(operation, "/cgi-bin/externalcontact/list_contact_way", { ...request }, readContactWayPage);
+  }
+
+  async contactWayUpdate(value: ContactWayUpdateRequest): Promise<void> {
+    const operation = "external_contact_way_update";
+    const request = this.contactWayInput(operation, normalizeContactWayUpdate, value);
+    await this.contactWayWrite(operation, "/cgi-bin/externalcontact/update_contact_way", { ...request }, readContactWayAcknowledged);
+  }
+
+  async contactWayDelete(configId: string): Promise<void> {
+    const operation = "external_contact_way_delete";
+    const id = this.contactWayInput(operation, normalizeContactWayConfigId, configId);
+    await this.contactWayWrite(operation, "/cgi-bin/externalcontact/del_contact_way", { config_id: id }, readContactWayAcknowledged);
+  }
+
   async corpTagList(tagIds: string[] = [], groupIds: string[] = []): Promise<JsonRecord> {
     if (tagIds.length > 100 || groupIds.length > 100) {
       throw new EnterpriseWechatProviderError("terminal", "external_corp_tag_list", -1, 0);
@@ -532,8 +599,13 @@ export class EnterpriseWechatProviderClient {
     welcomeCode: string,
     message: { text?: { content: string }; attachments?: unknown[] },
   ): Promise<void> {
+    const operation = "external_contact_send_welcome";
+    let normalized: ReturnType<typeof normalizeEnterpriseWechatWelcomeMessage>;
+    try { normalized = normalizeEnterpriseWechatWelcomeMessage(message); } catch {
+      throw new EnterpriseWechatProviderError("terminal", operation, -1, 0);
+    }
     await this.authorizedWrite(
-      "external_contact_send_welcome",
+      operation,
       "/cgi-bin/externalcontact/send_welcome_msg",
       {
         welcome_code: requiredIdentifier(
@@ -541,10 +613,30 @@ export class EnterpriseWechatProviderClient {
           "external_contact_send_welcome",
           512,
         ),
-        ...message,
+        ...normalized,
       },
       true,
     );
+  }
+
+  /** Accepts bytes already resolved from an approved stored asset, never a URL.
+   * A complete ACK is required before a durable owner may publish the media ID. */
+  async uploadTemporaryMedia(input: EnterpriseWechatTemporaryMediaInput): Promise<EnterpriseWechatTemporaryMediaReceipt> {
+    const operation = "external_contact_media_upload";
+    let media: ReturnType<typeof normalizeEnterpriseWechatTemporaryMedia>;
+    try { media = normalizeEnterpriseWechatTemporaryMedia(input); } catch {
+      throw new EnterpriseWechatProviderError("terminal", operation, -1, 0);
+    }
+    const boundary = `----cinashop-${crypto.randomUUID()}`;
+    // Native FormData omits the documented per-file filelength attribute.
+    // All interpolated metadata has already passed the bounded header contract.
+    const body = new Blob([
+      `--${boundary}\r\nContent-Disposition: form-data; name="media"; filename="${media.filename}"; filelength=${media.bytes.byteLength}\r\nContent-Type: ${media.contentType}\r\n\r\n`,
+      media.bytes,
+      `\r\n--${boundary}--\r\n`,
+    ], { type: `multipart/form-data; boundary=${boundary}` });
+    return this.acknowledgedExternalContactWrite(operation, "/cgi-bin/media/upload", body,
+      value => readEnterpriseWechatTemporaryMediaReceipt(value, media.type), { type: media.type });
   }
 
   /** One desired tag-set delta. UNKNOWN is left for reconciliation/manual replay. */
@@ -756,6 +848,73 @@ export class EnterpriseWechatProviderClient {
     throw new EnterpriseWechatProviderError("configuration", operation.name, -1, 0);
   }
 
+  private contactWayInput<T>(operation: string, normalize: (value: unknown) => T, value: unknown): T {
+    try { return normalize(value); } catch {
+      throw new EnterpriseWechatProviderError("terminal", operation, -1, 0);
+    }
+  }
+
+  private async contactWayRead<T>(operation: string, path: string, body: JsonRecord, parse: (value: unknown) => T): Promise<T> {
+    const data = await this.authorized({ name: operation, path, method: "POST", scope: "external-contact",
+      maxResponseBytes: MAX_RESPONSE_BYTES }, { body });
+    try { return parse(data); } catch {
+      throw new EnterpriseWechatProviderError("retryable", operation, UNAVAILABLE_PROVIDER_CODE, 200);
+    }
+  }
+
+  /** Unlike authorized() reads, every failure after dispatch without a complete
+   * acknowledgement is UNKNOWN. The only internal re-dispatch follows an
+   * explicit invalid-token rejection. Provider text and request URLs never escape. */
+  private async contactWayWrite<T>(operation: string, path: string, payload: JsonRecord, parse: (value: unknown) => T): Promise<T> {
+    let body: string;
+    try { body = JSON.stringify(payload); } catch {
+      throw new EnterpriseWechatProviderError("terminal", operation, -1, 0);
+    }
+    if (utf8Bytes(body) > MAX_REQUEST_BYTES) throw new EnterpriseWechatProviderError("terminal", operation, -1, 0);
+    return this.acknowledgedExternalContactWrite(operation, path, body, parse);
+  }
+
+  private async acknowledgedExternalContactWrite<T>(operation: string, path: string, body: string | Blob,
+    parse: (value: unknown) => T, query: Record<string, string> = {}): Promise<T> {
+    let staleToken: string | undefined;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const credential = await this.accessToken("external-contact", operation, attempt > 0, staleToken);
+      const url = new URL(path, PROVIDER_ORIGIN);
+      url.searchParams.set("access_token", credential.token);
+      for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+      let response: Response;
+      let data: JsonRecord;
+      try {
+        response = await this.fetcher(url, { method: "POST", redirect: "manual",
+          headers: { Accept: "application/json", "Content-Type": typeof body === "string" ? "application/json" : body.type },
+          body, signal: controller.signal });
+        try { data = await readBoundedJson(response, operation, MAX_RESPONSE_BYTES); } catch {
+          throw new EnterpriseWechatProviderError("unknown", operation, UNAVAILABLE_PROVIDER_CODE, response.status);
+        }
+      } catch (error) {
+        if (error instanceof EnterpriseWechatProviderError) throw error;
+        throw new EnterpriseWechatProviderError("unknown", operation, UNAVAILABLE_PROVIDER_CODE, 0);
+      } finally { clearTimeout(timeout); }
+      const code = providerCode(data);
+      if (response.ok && code === 0) {
+        try { return parse(data); } catch {
+          throw new EnterpriseWechatProviderError("unknown", operation, UNAVAILABLE_PROVIDER_CODE, response.status);
+        }
+      }
+      if (attempt === 0 && response.ok && INVALID_ACCESS_TOKEN_CODES.has(code)) {
+        staleToken = credential.token;
+        continue;
+      }
+      if (code === 0 || response.status === 408 || response.status === 425 || response.status >= 500 || code === UNAVAILABLE_PROVIDER_CODE) {
+        throw new EnterpriseWechatProviderError("unknown", operation, code, response.status);
+      }
+      throw responseFailure(operation, response, code);
+    }
+    throw new EnterpriseWechatProviderError("configuration", operation, -1, 0);
+  }
+
   private async authorizedWrite(
     operation: string,
     path: string,
@@ -830,7 +989,7 @@ export class EnterpriseWechatProviderClient {
           response.status,
         );
       }
-      if (response.status === 408 || response.status === 425 || response.status >= 500) {
+      if (code === 0 || code === UNAVAILABLE_PROVIDER_CODE || response.status === 408 || response.status === 425 || response.status >= 500) {
         throw new EnterpriseWechatProviderError(
           "unknown",
           operation,
@@ -841,13 +1000,14 @@ export class EnterpriseWechatProviderClient {
       if (
         response.status === 429
         || RETRYABLE_PROVIDER_CODES.has(code)
+        || welcomeCodeSingleUse && response.ok && code === 41_096
       ) {
         throw new EnterpriseWechatProviderError(
           "retryable",
           operation,
           code,
           response.status,
-          retryAfterSeconds(response),
+          welcomeCodeSingleUse && code === 41_096 ? Math.max(1, retryAfterSeconds(response) ?? 1) : retryAfterSeconds(response),
         );
       }
       if (INVALID_ACCESS_TOKEN_CODES.has(code) || CONFIGURATION_PROVIDER_CODES.has(code)) {

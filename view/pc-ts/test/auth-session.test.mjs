@@ -7,6 +7,7 @@ import { buyerTrackingPlugin, registerBuyerTrackingTests } from './buyer-order-t
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 import { createServer } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { createPinia } from "pinia";
@@ -123,6 +124,15 @@ describe("actual Axios + storage + Pinia auth-session isolation", { concurrency:
   registerProductDetailLifecycleTests(() => ({ server, authUtils, api, location, response }));
   registerCartStateTests(() => ({ cart, authUtils, api, response }));
   registerCartTemplateTests(() => ({ server, cart, api, response }));
+  it('runs both independent mounted catalogue and address-book suites in an isolated Node test process', () => {
+    // Node marks its test subprocess; the independent child must not inherit
+    // that marker, which would silently suppress execution as recursive tests.
+    const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+    const output = execFileSync(process.execPath, ['--test', '--test-concurrency=1', '--test-reporter=spec', 'test/ordinary-catalogue.test.mjs', 'test/address-book.test.mjs'],
+      { cwd: root, env, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout: 120000 });
+    assert.match(output, /(?:pass|passed)\s+14\b/u);
+    assert.match(output, /fail\s+0\b/u);
+  });
   it('binds an already-invoked write to the dispatching session before a same-turn account switch', async () => {
     let sentToken;
     api.defaults.adapter = async config => { sentToken = config.headers.get('Authori-zation'); return response(config, { status: 200, data: { id: 91 } }); };

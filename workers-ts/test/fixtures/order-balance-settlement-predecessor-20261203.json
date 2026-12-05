@@ -1,0 +1,66 @@
+{
+  "predecessorCommit": "8899b14a11225755251c2f43f6a35c4f3eb0ae4b",
+  "file": "workers-ts/src/services/order/StoreOrderPayService.ts",
+  "current": {
+    "bytes": 32629,
+    "sha256": "fa4666a93c659692ebb2754d9c5b54a560a957822d013a59f649838c461e1a8a",
+    "gitBlobSha1": "be03c254f45f9d2e0bf3ef38f2ea1828f451eccd"
+  },
+  "predecessor": {
+    "bytes": 31943,
+    "sha256": "94f7abd31652f77ab9b013c30f87a4bb75477bef6cbf5b45d679f2403c0d5050",
+    "gitBlobSha1": "dd85b62316447120043093118174882ea7783079"
+  },
+  "inverseEdits": [
+    {
+      "start": 6089,
+      "removeBytes": 100,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 6243,
+      "removeBytes": 44,
+      "restoreUtf8": ""
+    },
+    {
+      "start": 14646,
+      "removeBytes": 80,
+      "restoreUtf8": "    if (!paidOrder) return { outcome: \"not-payable\", outbox: null };\n"
+    },
+    {
+      "start": 15663,
+      "removeBytes": 138,
+      "restoreUtf8": "  params = { ...params, routineNotice: captureNoticeSigning(params.routineNotice) };\n"
+    },
+    {
+      "start": 16543,
+      "removeBytes": 554,
+      "restoreUtf8": "    if (order.paid === 1) return { outcome: \"already-paid\", outbox: null };\n"
+    },
+    {
+      "start": 17338,
+      "removeBytes": 0,
+      "restoreUtf8": "    const payCents = decimalToCents(order.payPrice);\n"
+    },
+    {
+      "start": 19150,
+      "removeBytes": 80,
+      "restoreUtf8": "    if (!paidOrder) return { outcome: \"not-payable\", outbox: null };\n"
+    },
+    {
+      "start": 20126,
+      "removeBytes": 242,
+      "restoreUtf8": "  async yuePay(uid: number, orderId: string): Promise<{ paid: boolean }> {\n    const result = await applyStoreOrderBalancePayment(this.container, { uid, orderId, routineNotice: this.env });\n"
+    },
+    {
+      "start": 22460,
+      "removeBytes": 117,
+      "restoreUtf8": "    if (decimalToCents(order.payPrice) === 0) {\n      await this.yuePay(uid, orderId);\n      return { order_id: orderId, paid: true, pay_type: PayType.YUE };\n    }\n\n    if (normalizedPayType !== PayType.WEIXIN) {\n"
+    },
+    {
+      "start": 22838,
+      "removeBytes": 170,
+      "restoreUtf8": "    if (normalizedPayType === PayType.YUE) {\n      await this.yuePay(uid, orderId);\n"
+    }
+  ]
+}

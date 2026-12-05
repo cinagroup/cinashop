@@ -44,6 +44,27 @@
       >
         价格 {{ sortType === "price_desc" ? "↓" : "↑" }}
       </view>
+      <button class="filter-button" size="mini" :disabled="!!state.routeError" @tap="catalogue.open">筛选 <text v-if="selectedCount">({{ selectedCount }})</text></button>
+    </view>
+    <view v-if="state.base.ids" class="scope-note" data-catalogue-fixed-scope>指定商品范围 · {{ state.base.ids.split(',').length }} 件候选</view>
+    <view v-if="selectedCount" class="scope-note">已选 {{ state.selected.brands.length }} 个品牌 · {{ state.selected.labels.length }} 个标签</view>
+    <view v-if="state.open" class="filter-mask" @tap="catalogue.close">
+      <view class="filter-drawer" role="dialog" aria-label="商品筛选" @tap.stop>
+        <view class="drawer-heading"><text>商品筛选</text><button size="mini" @tap="catalogue.close">关闭</button></view>
+        <view v-if="state.facetLoading" class="empty" role="status">正在读取筛选选项…</view>
+        <view v-else-if="state.facetError" class="empty" role="alert">{{ state.facetError }}<button size="mini" @tap="catalogue.readFacets">重试筛选</button></view>
+        <template v-else>
+          <view v-for="group in groups" :key="group.key" class="filter-group">
+            <text class="filter-title">{{ group.name }}</text>
+            <view class="filter-options">
+              <button v-for="choice in state.choices[group.key]" :key="choice.id" size="mini" :aria-pressed="state.draft[group.key].includes(choice.id)" :class="{ chosen: state.draft[group.key].includes(choice.id) }" @tap="catalogue.toggle(group.key, choice.id)">{{ choice.name }}</button>
+              <text v-if="!state.choices[group.key].length" class="filter-empty">当前范围暂无选项</text>
+              <button v-for="id in missingChoices(group.key)" :key="'missing-'+id" size="mini" class="chosen" @tap="removeDraft(group.key,id)">已选 #{{ id }} ×</button>
+            </view>
+          </view>
+          <view class="filter-actions"><button @tap="catalogue.resetDraft">清除已选</button><button class="confirm-filter" @tap="catalogue.apply">确定筛选</button></view>
+        </template>
+      </view>
     </view>
 
     <!-- 商品网格 -->
@@ -65,13 +86,13 @@
       </view>
     </view>
 
-    <view v-if="error" class="empty" role="alert">{{ error }}<button size="mini" @tap="fetch(!goods.length)">重新读取商品</button></view>
+    <view v-if="error" class="empty" role="alert">{{ error }}<button size="mini" @tap="catalogue.retry">重新读取商品</button></view>
     <view v-else-if="!goods.length && !loading" class="empty">暂无商品</view>
     <view v-if="loading" class="empty" role="status">正在读取商品…</view>
 
     <!-- 加载更多 -->
-    <view v-if="goods.length && hasMore" class="load-more" @tap="loadMore">加载更多</view>
-    <view v-if="goods.length && !hasMore" class="load-more">没有更多了</view>
+    <view v-if="goods.length && hasMore && !error" class="load-more" @tap="loadMore">加载更多</view>
+    <view v-if="goods.length && !hasMore && !error && !loading" class="load-more">没有更多了</view>
   </view>
   <DiySuspendedNavigation />
   </ThemePage>
@@ -79,115 +100,76 @@
 
 <script setup lang="ts">
 import ThemePage from '@/components/ThemePage.vue';
-import { ref, watch } from "vue";
-import { onLoad, onShow, onHide, onUnload, onReachBottom } from "@dcloudio/uni-app";
-import { apiCategoryProducts, apiCategoryTree } from "@/api/product";
+import { computed, reactive, ref, watch } from 'vue';
+import { onLoad, onShow, onHide, onUnload, onReachBottom } from '@dcloudio/uni-app';
+import { apiCategoryProducts, apiCategoryTree } from '@/api/product';
+import { apiCatalogueFacets } from '@/api/ordinaryCatalogue';
 import { useAuthStore } from '@/stores/auth';
-import { categoryQuery, categoryPath, type CategoryScope } from '../../../../common/categoryCatalog';
-import type { GoodsItem, CategoryNode } from "@/types/product";
+import { categoryPath, type CategoryProduct } from '../../../../common/categoryCatalog';
+import { catalogueRouteKeys, catalogueState, ordinaryCatalogue, type CatalogueGroup, type CatalogueSort } from '../../../../common/ordinaryCatalogue';
+import type { CategoryNode } from '@/types/product';
 
-const goods = ref<GoodsItem[]>([]);
-const loading = ref(true);
-const page = ref(1);
-const limit = 10;
-const hasMore = ref(true);
-const sortType = ref("");
-const keyword = ref("");
-const cid = ref<number | undefined>();
-const sid = ref<number | undefined>(), tid = ref<number | undefined>();
-const categories = ref<CategoryNode[]>([]);
-const activeCateId = ref<number | undefined>();
-const auth = useAuthStore(), visible = ref(false), error = ref('');
-let generation = 0, categoryGeneration = 0, disposed = false, routeValid = true;
-function owner() { const actor = {version:auth.sessionVersion,token:auth.token,uid:auth.uid}; return ()=>visible.value&&!disposed&&actor.version===auth.sessionVersion&&actor.token===auth.token&&actor.uid===auth.uid; }
+const auth=useAuthStore(),visible=ref(false),categories=ref<CategoryNode[]>([]),activeCateId=ref<number|undefined>();
+const state=reactive(catalogueState<CategoryProduct>()),limit=10;
+let disposed=false,categoryGeneration=0,lastRoute='';
+function persisted(){try{return String(uni.getStorageSync('uni_token')||'')===auth.token&&(Number(uni.getStorageSync('uni_uid'))||0)===auth.uid;}catch{return false;}}
+function owner(){const actor={version:auth.sessionVersion,token:auth.token,uid:auth.uid};return ()=>visible.value&&!disposed&&persisted()&&actor.version===auth.sessionVersion&&actor.token===auth.token&&actor.uid===auth.uid;}
+const catalogue=ordinaryCatalogue(state,{limit,currentActor:owner,products:params=>apiCategoryProducts(params),facets:params=>apiCatalogueFacets({...params})});
+const goods=computed(()=>state.list),loading=computed(()=>state.loading),hasMore=computed(()=>state.hasMore),sortType=computed(()=>state.sort),error=computed(()=>state.error);
+const selectedCount=computed(()=>state.selected.brands.length+state.selected.labels.length),groups=[{key:'brands',name:'品牌'},{key:'labels',name:'商品标签'}] as const;
+function missingChoices(group:CatalogueGroup){return state.draft[group].filter(id=>!state.choices[group].some(choice=>choice.id===id));}
+function removeDraft(group:CatalogueGroup,id:number){if(state.open&&missingChoices(group).includes(id))state.draft[group]=state.draft[group].filter(value=>value!==id);}
+const placeholder="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23eee' width='100%25' height='100%25'/%3E%3C/svg%3E";
 
-const placeholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect fill='%23eee' width='100%25' height='100%25'/%3E%3C/svg%3E";
-
-async function fetch(reset = false) {
-  if (!visible.value || disposed || !routeValid || !reset && (loading.value || !hasMore.value)) return;
-  if (reset) {
-    page.value = 1;
-    goods.value = [];
-  }
-  const current=owner(),request=++generation,requestedPage=page.value;
-  loading.value = true; error.value='';
-  try {
-    const params = { page: requestedPage, limit, ...(keyword.value ? {keyword:keyword.value} : {}), ...(cid.value?{cid:cid.value}:{}), ...(sid.value?{sid:sid.value}:{}), ...(tid.value?{tid:tid.value}:{}) };
-    const result = await apiCategoryProducts({...params,...(sortType.value==='sales'?{salesOrder:'desc' as const}:sortType.value==='price_asc'?{priceOrder:'asc' as const}:sortType.value==='price_desc'?{priceOrder:'desc' as const}:{})});
-    if(!current()||request!==generation)return;
-    const seen=new Set(goods.value.map(item=>item.id)); goods.value=goods.value.concat(result.list.filter(item=>!seen.has(item.id)));
-    hasMore.value = requestedPage * limit < result.count && result.list.length === limit;
-    page.value = requestedPage + 1;
-  } catch (e) {
-    if(current()&&request===generation)error.value=e instanceof Error?e.message:'商品列表读取失败';
-  } finally {
-    if(current()&&request===generation)loading.value=false;
-  }
+function fetch(reset=false){return reset?catalogue.load():catalogue.load(state.page+1,true);}
+function setSort(type:CatalogueSort){if(!owner()()||state.routeError)return;state.sort=type;return fetch(true);}
+function togglePrice(){return setSort(state.sort==='price_asc'?'price_desc':'price_asc');}
+function switchCate(id:number|undefined){if(!owner()()||state.routeError)return;activeCateId.value=id;return catalogue.changeCategory(id);}
+function goDetail(id:number){if(owner()()&&!state.loading&&!state.error&&state.list.some(item=>item.id===id))uni.navigateTo({url:`/pages/goods/detail?id=${id}`});}
+function loadMore(){if(hasMore.value&&!error.value)return fetch();}
+function fingerprint(options:Record<string,unknown>){return JSON.stringify(catalogueRouteKeys.map(key=>[key,options[key]??null]));}
+function setRoute(options:Record<string,unknown>){categoryGeneration++;lastRoute=fingerprint(options);catalogue.route(options);const selected=state.base.tid??state.base.sid??state.base.cid;activeCateId.value=selected?categoryPath(categories.value,selected)[0]?.id:undefined;}
+async function readCategories(){
+  const current=owner(),request=++categoryGeneration;if(!current()||state.routeError)return;
+  try{const tree=await apiCategoryTree();if(current()&&request===categoryGeneration){categories.value=tree;const selected=state.base.tid??state.base.sid??state.base.cid;activeCateId.value=selected?categoryPath(tree,selected)[0]?.id:undefined;}}catch{/* Preserve the original catalogue scope rather than guess missing categories. */}
 }
-
-function setSort(type: string) {
-  sortType.value = type;
-  fetch(true);
-}
-
-/** 切换一级分类 tab */
-function switchCate(cateId: number | undefined) {
-  activeCateId.value = cateId;
-  cid.value = cateId;
-  sid.value=undefined;tid.value=undefined;
-  fetch(true);
-}
-
-/** 从分类树中找 cid 所属的一级分类 (二级分类定位到父级高亮) */
-function findParentId(tree: CategoryNode[], target: number): number | undefined {
-  return categoryPath(tree,target)[0]?.id;
-}
-
-function togglePrice() {
-  sortType.value = sortType.value === "price_asc" ? "price_desc" : "price_asc";
-  fetch(true);
-}
-
-function goDetail(id: number) {
-  if(visible.value&&goods.value.some(item=>item.id===id))uni.navigateTo({ url: `/pages/goods/detail?id=${id}` });
-}
-
-function loadMore() {
-  if (hasMore.value) fetch();
-}
-
-function setRoute(options:Record<string,unknown>){
-  generation++;categoryGeneration++;goods.value=[];error.value='';routeValid=true;
-  try{const scope:CategoryScope=categoryQuery(options);cid.value=scope.cid;sid.value=scope.sid;tid.value=scope.tid;
-    const word=options.keyword??options.searchValue??'';if(typeof word!=='string'||[...word].length>100||/[\u0000-\u001f\u007f]/u.test(word))throw Error('搜索文字无效');keyword.value=word.trim();}
-  catch(e){routeValid=false;error.value=e instanceof Error?e.message:'商品分类链接无效';}
-}
-async function readCategories(){const current=owner(),request=++categoryGeneration;try{const tree=await apiCategoryTree();if(current()&&request===categoryGeneration){categories.value=tree;const selected=tid.value??sid.value??cid.value;activeCateId.value=selected?findParentId(tree,selected):undefined;}}catch{/* 商品列表仍按原范围读取，分类导航不猜测。 */}}
 function readHashRoute(){
   // #ifdef H5
   if(typeof window!=='undefined'&&window.location.hash.split('?')[0]==='#/pages/goods/list'){
-    try{const params=new URLSearchParams(window.location.hash.split('?').slice(1).join('?'));for(const key of ['cid','sid','tid','keyword','searchValue'])if(params.getAll(key).length>1)throw Error();setRoute(Object.fromEntries(params));}
-    catch{setRoute({cid:'invalid'});}return true;
+    try{
+      const params=new URLSearchParams(window.location.hash.split('?').slice(1).join('?'));
+      const raw:Record<string,unknown>=Object.fromEntries(params);
+      for(const key of catalogueRouteKeys){const values=params.getAll(key);if(values.length>1)raw[key]=values;}
+      if(fingerprint(raw)!==lastRoute)setRoute(raw);
+    }catch{setRoute({cid:'invalid'});}return true;
   }
   // #endif
   return false;
 }
-function show(){if(disposed)return;visible.value=true;readHashRoute();void fetch(true);void readCategories();}
-function hide(){visible.value=false;generation++;categoryGeneration++;loading.value=false;}
-function hashChanged(){if(visible.value&&!disposed){readHashRoute();void fetch(true);void readCategories();}}
-onLoad(options=>setRoute(options??{}));onShow(show);onHide(hide);onUnload(()=>{disposed=true;hide();
+function syncStoredActor(){
+  if(!visible.value||disposed)return false;
+  try{
+    const token=uni.getStorageSync('uni_token')||'',uid=Number(uni.getStorageSync('uni_uid'))||0;
+    if(typeof token!=='string'||!Number.isSafeInteger(uid)||uid<0||!!token!==(uid>0)){catalogue.invalidate();state.error='登录状态待核对，请重新打开商品列表';return false;}
+    if(token!==auth.token||uid!==auth.uid){auth.$patch({token,uid,sessionVersion:auth.sessionVersion+1});return false;}
+    return true;
+  }catch{catalogue.invalidate();state.error='登录状态待核对，请重试';return false;}
+}
+function show(){if(disposed)return;visible.value=true;catalogue.activate();readHashRoute();if(syncStoredActor()){void fetch(true);void readCategories();}}
+function hide(){visible.value=false;categoryGeneration++;catalogue.deactivate();categories.value=[];}
+function hashChanged(){if(visible.value&&!disposed){if(readHashRoute()){void fetch(true);void readCategories();}else hide();}}
+function storageChanged(){if(visible.value&&!disposed)syncStoredActor();}
+onLoad(options=>setRoute(options??{}));onShow(show);onHide(hide);
+onUnload(()=>{disposed=true;hide();
   // #ifdef H5
-  if(typeof window!=='undefined')window.removeEventListener('hashchange',hashChanged);
+  if(typeof window!=='undefined'){window.removeEventListener('hashchange',hashChanged);window.removeEventListener('storage',storageChanged);window.removeEventListener('focus',storageChanged);}
   // #endif
 });
-watch(()=>auth.sessionVersion,()=>{generation++;categoryGeneration++;goods.value=[];categories.value=[];void Promise.resolve().then(()=>{if(visible.value&&!disposed){void fetch(true);void readCategories();}});},{flush:'sync'});
+watch(()=>auth.sessionVersion,()=>{categoryGeneration++;catalogue.invalidate();categories.value=[];void Promise.resolve().then(()=>{if(visible.value&&!disposed&&persisted()){void fetch(true);void readCategories();}});},{flush:'sync'});
 // #ifdef H5
-if(typeof window!=='undefined')window.addEventListener('hashchange',hashChanged);
+if(typeof window!=='undefined'){window.addEventListener('hashchange',hashChanged);window.addEventListener('storage',storageChanged);window.addEventListener('focus',storageChanged);}
 // #endif
-
-onReachBottom(() => {
-  if (hasMore.value) fetch();
-});
+onReachBottom(loadMore);
 </script>
 
 <style scoped>
@@ -242,4 +224,5 @@ onReachBottom(() => {
   padding: 30rpx;
   font-size: 26rpx;
 }
+ .filter-button{margin:0 0 0 12rpx;padding:0 16rpx;background:transparent;color:var(--view-theme,#e93323);font-size:24rpx;align-self:center}.scope-note{margin:10rpx 0 20rpx;padding:12rpx 18rpx;background:#fff;border-radius:12rpx;color:#777;font-size:24rpx}.filter-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1000;display:flex;justify-content:flex-end}.filter-drawer{width:92%;max-width:680rpx;background:#fff;overflow-y:auto;padding:28rpx 24rpx calc(36rpx + env(safe-area-inset-bottom));box-sizing:border-box}.drawer-heading{display:flex;justify-content:space-between;align-items:center;font-size:30rpx;font-weight:600}.drawer-heading button{margin:0}.filter-group{margin:24rpx 0}.filter-title{font-size:27rpx;font-weight:600}.filter-options{display:flex;flex-wrap:wrap;gap:14rpx;margin-top:16rpx}.filter-options button{margin:0;background:#f5f5f5;font-size:24rpx;padding:4rpx 16rpx;white-space:normal;line-height:1.7}.filter-options .chosen{color:var(--view-theme,#e93323);border:1px solid currentColor;background:#fff}.filter-empty{color:#999;font-size:24rpx}.filter-actions{display:flex;gap:14rpx;position:sticky;bottom:0;background:#fff;padding:15rpx 0}.filter-actions button{flex:1;margin:0;font-size:25rpx}.confirm-filter{color:white;background:var(--view-theme,#e93323)}
 </style>
