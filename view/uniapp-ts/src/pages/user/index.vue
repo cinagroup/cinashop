@@ -24,7 +24,8 @@
           </view>
           <view class="header-actions">
             <view role="button" aria-label="会员码" @tap="go('/pages/user/memberCode')"><text class="action-symbol">▦</text><text>会员码</text></view>
-            <view role="button" aria-label="账户设置" @tap="go('/pages/user/profile')"><text class="action-symbol">⚙</text><text>设置</text></view>
+            <view v-for="action in settingsEntry" :key="action.lease" role="button" aria-label="账户设置" :aria-busy="settingsNavigating"
+              :data-settings-lease="action.lease" @tap="invokeAccountSettingsAction(action.lease,action.open,$event)"><text class="action-symbol">⚙</text><text>{{ action.label }}</text></view>
             <view role="button" aria-label="消息中心" @tap="go('/pages/user/message')"><text class="action-symbol">信</text><text>消息</text><text v-if="profile?.service_num" class="message-badge">{{ profile.service_num>99?'99+':profile.service_num }}</text></view>
           </view>
           <view v-if="properties.length" class="property-row">
@@ -66,8 +67,10 @@ const { visible: footerVisible, height: footerHeight } = useDiyFooterHost();
 import UserCenterMenus from '@/components/userCenter/UserCenterMenus.vue';
 import { computed,ref,watch } from 'vue';
 import { useUserCenter } from '@/composables/useUserCenter';
+import { invokeAccountSettingsAction, useAccountSettingsEntry } from '@/composables/useAccountSettings';
 import { userCenterMedia as media,userCenterIssueText } from '@/utils/userCenter';
 const {auth,admin,snapshot,loading,error,navigationError,properties,pendingOrder,countdown,orderEntries,toolsOpen,shortcuts,load,login,go,openMemberLevel,memberOpening,openMenu,openProperty,openOperator,openMerchant,logout,goAdmin}=useUserCenter();
+const { settingsEntry, settingsNavigating } = useAccountSettingsEntry(snapshot);
 const design=computed(()=>snapshot.value!.menu.diy_data),profile=computed(()=>snapshot.value?.menu.profile);
 const diagnostics=computed(()=>[...new Set((snapshot.value?.menu.user_center_design_state.issues??[]).map(userCenterIssueText))]);
 const commission=computed(()=>{const value=snapshot.value?.stats.commission;return value&&!Array.isArray(value)?value:null;});

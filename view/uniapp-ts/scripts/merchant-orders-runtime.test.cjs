@@ -16,7 +16,7 @@ test('registered pages retain original 98 routes, all prior 153 routes and homep
  const {projectUniPagesReviewInvoicePredecessor}=require('../../../workers-ts/test/helpers/uniPagesReviewInvoiceSourceBinding.cjs');
  const physical=fs.readFileSync(path.join(R.root,'src/pages.json'),'utf8');
  const live=JSON.parse(physical).pages.map(p=>p.path),current=JSON.parse(projectUniPagesReviewInvoicePredecessor(physical)).pages.map(p=>p.path),hash=paths=>crypto.createHash('sha256').update(JSON.stringify(paths)).digest('hex');
- assert.equal(live.length,161);assert.equal(new Set(live).size,161);assert.equal(live[0],'pages/index/index');
+ assert.equal(live.length,162);assert.equal(new Set(live).size,162);assert.equal(live[0],'pages/index/index');assert.equal(live[live.indexOf('pages/user/profile')-1],'pages/user/settings');assert.equal(hash(live.filter(p=>p!=='pages/user/settings')),'8f7ac72275dd0bd840ae2d7e8a00b253b5ab49a5280c764e3a9e18df8377f2e8');
  for(const route of current)assert.ok(live.includes(route),'historical route retained live: '+route);
  assert.ok(live.includes('pages/user/spendingRecords'));assert.ok(live.includes('pages/user/wallet'));
  assert.equal(original98Paths.length,98);assert.equal(new Set(original98Paths).size,98);assert.equal(hash(original98Paths),'ff054396164df09ce27fceff2c8b98c36e06b0979614409b5d4a6bad2f190932');

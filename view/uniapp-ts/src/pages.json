@@ -417,6 +417,12 @@
       }
     },
     {
+      "path": "pages/user/settings",
+      "style": {
+        "navigationBarTitleText": "账户设置"
+      }
+    },
+    {
       "path": "pages/user/profile",
       "style": {
         "navigationBarTitleText": "个人资料"

@@ -180,3 +180,6 @@ test('a new selection works after explicit cancellation while the old callback a
  choices[1].success({tempFilePaths:['/local/current.png'],tempFiles:[{size:100}]});await second;
  assert.equal(r.uploads.length,1);assert.equal(r.uploads[0].filePath,'/local/current.png');assert.equal(s.draft.value.avatar,'/api/assets/101');assert.equal(s.draft.value.nickname,'继续选择的草稿');assert.equal(s.busy.value,'');assert.equal(s.uploadReview.value,false);assert.equal(s.editable.value,true);assert.deepEqual(r.traces.map(t=>t.method),['GET']);r.stop();
 });
+
+// The standalone registered settings launcher must run in the mandatory account toolchain.
+require("./account-settings-runtime.test.cjs");
