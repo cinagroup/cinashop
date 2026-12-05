@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectWalletActivityFrameHistoricalInput } = require('./walletActivityFrameHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/wallet-label-icons-predecessors-20261204.json'));
 if (sha(raw) !== '6696bd784bd80768ad8af3ff16d2aa73f7e424e69f40ea04b8d3df00c0e3ee96') throw Error('Wallet label icons immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectWalletLabelIconsHistoricalInput(file, source) {
+  source = projectWalletActivityFrameHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Wallet label icons complete current source differs');
