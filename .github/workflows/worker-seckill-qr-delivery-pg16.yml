@@ -63,6 +63,7 @@ jobs:
             -f migrations/0010_payment_outbox.sql \
             -f migrations/0012_order_rewards.sql \
             -f migrations/0013_division_brokerage.sql \
+            -f migrations/0015_admin_menu_acl.sql \
             -f migrations/0016_supplier_product_management.sql \
             -f migrations/0019_order_review_integrity.sql \
             -f migrations/0023_legacy_column_preservation.sql \
@@ -76,6 +77,7 @@ jobs:
             -f migrations/0042_activity_catalog.sql \
             -f migrations/0045_finance_ledgers.sql \
             -f migrations/0047_product_metadata_and_system_groups.sql \
+            -f migrations/0049_system_forms_and_config_tabs.sql \
             -f migrations/0053_bargain_user_help.sql \
             -f migrations/0054_product_assurance_and_visit_analytics.sql \
             -f migrations/0056_distribution_relationships.sql \
