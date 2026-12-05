@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import {projectWalletLabelColorsCiBudgetHistoricalInput} from './walletLabelColorsCiBudgetHistoricalInput';
 
 const root = resolve(import.meta.dirname, '../../..');
 const require = createRequire(import.meta.url);
@@ -16,6 +17,7 @@ export function projectWorkflowToPurchasedOperations(source: string): string {
     projectReleaseWorkflowToOperations(file: string, text: string): string;
   };
   const file = '.github/workflows/workers-runtime-linux.yml';
+  source = projectWalletLabelColorsCiBudgetHistoricalInput(file, source);
   return bridge.projectReleaseWorkflowToOperations(file,
     bridge.projectPcreWorkflowToRelease(file,
       bridge.projectNativeWorkflowToPcre(file, bridge.projectAuditWorkflowToNative(file, source))));

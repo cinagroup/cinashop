@@ -1,0 +1,43 @@
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,expect,it} from 'vitest';
+import {projectWalletLabelColorsCiBudgetHistoricalInput} from './helpers/walletLabelColorsCiBudgetHistoricalInput';
+const root=resolve(import.meta.dirname,'../..');
+const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
+const image=(value:string)=>({
+  bytes:Buffer.byteLength(value),
+  sha256:createHash('sha256').update(value).digest('hex'),
+  gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')
+});
+const proof=JSON.parse(physical('workers-ts/test/fixtures/wallet-label-colors-ci-budget-predecessors-20261204.json')) as {
+  predecessorCommit:string; sources:Array<{file:string;current:ReturnType<typeof image>;predecessor:ReturnType<typeof image>}>;
+};
+describe('exact wallet label colors and CI budget source successor (historical only)',()=>{
+  it('pins only the 12 modified existing source files to the immutable previous release',()=>{
+    expect(proof.predecessorCommit).toBe('c8e489d49e82632c127b18fc4cd4046dd032a358');
+    expect(proof.sources.map(row=>row.file)).toEqual([
+      '.github/workflows/workers-runtime-linux.yml',
+      'view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs',
+      'view/uniapp-ts/scripts/wallet-recommendations-runtime.test.cjs',
+      'view/uniapp-ts/scripts/workflow-source-continuity.cjs',
+      'view/uniapp-ts/scripts/workflow-source-continuity.test.cjs',
+      'view/uniapp-ts/src/components/WalletRecommendations.vue',
+      'view/uniapp-ts/src/composables/useWalletRecommendations.ts',
+      'workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs',
+      'workers-ts/src/routes/v2/index.ts',
+      'workers-ts/test/helpers/historicalWorkflowPackageBridge.ts',
+      'workers-ts/test/helpers/walletActivityFrameHistoricalInput.cjs',
+      'workers-ts/test/wallet-activity-frame-source-continuity.test.ts'
+    ]);
+    expect(projectWalletLabelColorsCiBudgetHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
+    expect(projectWalletLabelColorsCiBudgetHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
+  });
+  it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
+    const source=physical(row.file);expect(image(source)).toEqual(row.current);
+    const prior=projectWalletLabelColorsCiBudgetHistoricalInput(row.file,source);expect(image(prior)).toEqual(row.predecessor);
+    expect(source).not.toBe(prior);
+    for(const altered of [prior,source+'\n',source.slice(1),source.replace(/^[\s\S]/u,source[0]==='a'?'b':'a')])
+      expect(()=>projectWalletLabelColorsCiBudgetHistoricalInput(row.file,altered)).toThrow('complete current source differs');
+  });
+});

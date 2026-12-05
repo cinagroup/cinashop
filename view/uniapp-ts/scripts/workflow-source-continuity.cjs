@@ -7,6 +7,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectWalletLabelColorsCiBudgetHistoricalInput } = require('../../../workers-ts/test/helpers/walletLabelColorsCiBudgetHistoricalInput.cjs');
 const WORKFLOW_FILE = '.github/workflows/workers-runtime-linux.yml';
 const root = resolve(__dirname, '../../..');
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -241,7 +242,7 @@ for (let i = 1; i < rows.length; i++) {
   if (JSON.stringify(rows[i-1].predecessor) !== JSON.stringify(rows[i].current)) fail('complete intermediate image differs');
 }
 
-function projectCurrentWorkflowToLegacyCandidate(file, source) {
+function projectD287WorkflowToLegacyCandidate(file, source) {
   if (file !== WORKFLOW_FILE) return source;
   source = projectAuditWorkflowToNative(file, source);
   source = projectNativeWorkflowToPcre(file, source);
@@ -270,5 +271,14 @@ function projectCurrentWorkflowToLegacyCandidate(file, source) {
   return source;
 }
 
+// Actual current source must match the complete D288 image before any older proof.
+function projectCurrentWorkflowToLegacyCandidate(file, source) {
+  if (file !== WORKFLOW_FILE) return source;
+  let prior;
+  try { prior = projectWalletLabelColorsCiBudgetHistoricalInput(file, source); }
+  catch { fail('current workflow source differs'); }
+  return projectD287WorkflowToLegacyCandidate(file, prior);
+}
+
 module.exports = { WORKFLOW_FILE, PINS, RELEASE_PIN, PCRE_PIN, NATIVE_PIN, AUDIT_PIN, decodeAuditWorkflowProof, projectAuditWorkflowToNative, decodeNativeWorkflowProof, projectNativeWorkflowToPcre, decodePcreWorkflowProof, projectPcreWorkflowToRelease, decodeReleaseWorkflowProof,
-  projectReleaseWorkflowToOperations, decodeWorkflowContinuityProof, projectCurrentWorkflowToLegacyCandidate };
+  projectReleaseWorkflowToOperations, decodeWorkflowContinuityProof, projectD287WorkflowToLegacyCandidate, projectCurrentWorkflowToLegacyCandidate };

@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectWalletLabelColorsCiBudgetHistoricalInput } = require('./walletLabelColorsCiBudgetHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/wallet-activity-frame-predecessors-20261204.json'));
 if (sha(raw) !== '4794694eda4e2f97f438b85c45796a5572f9d627b85c3980d3335b0b724730d6') throw Error('Wallet activity frame immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectWalletActivityFrameHistoricalInput(file, source) {
+  source = projectWalletLabelColorsCiBudgetHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Wallet activity frame complete current source differs');

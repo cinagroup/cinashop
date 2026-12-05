@@ -1,0 +1,431 @@
+{
+  "schema": "wallet-label-colors-ci-budget-predecessors/v1",
+  "predecessorCommit": "c8e489d49e82632c127b18fc4cd4046dd032a358",
+  "sources": [
+    {
+      "file": ".github/workflows/workers-runtime-linux.yml",
+      "current": {
+        "bytes": 29779,
+        "sha256": "f2db61b77b0a38a8ad6e68f6dc851e5c12ea58184f300584488b3c20852e2f7f",
+        "gitBlobSha1": "6b557190bacd88f56a15c59839031fd2be805658"
+      },
+      "predecessor": {
+        "bytes": 28288,
+        "sha256": "65ef8337f9868973255da6c0beedd7610aa6a2baef8927d693c67db48a381360",
+        "gitBlobSha1": "4a92f2798d189a3297870aadfdc9a9ad81a95335"
+      },
+      "inverseEdits": [
+        {
+          "start": 18339,
+          "removeBytes": 144,
+          "restoreUtf8": "  # Keep the exact required check, but require both complete UniApp groups.\n"
+        },
+        {
+          "start": 18540,
+          "removeBytes": 50,
+          "restoreUtf8": "    needs: [uni-core, uni-authors]\n"
+        },
+        {
+          "start": 18650,
+          "removeBytes": 66,
+          "restoreUtf8": "      - name: Require both unchanged UniApp gate groups to succeed\n"
+        },
+        {
+          "start": 18801,
+          "removeBytes": 62,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 18978,
+          "removeBytes": 47,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19071,
+          "removeBytes": 222,
+          "restoreUtf8": "  # Run 41390906709 completed the original core contract in 16m59s, then\n  # cancelled during the author chain at 20m17s. Preserve both complete chains\n  # and their original 20-minute execution limits on independent runners.\n"
+        },
+        {
+          "start": 20132,
+          "removeBytes": 124,
+          "restoreUtf8": "        run: node --test --test-concurrency=1 scripts/ci-migration-gates.test.cjs\n"
+        },
+        {
+          "start": 20305,
+          "removeBytes": 301,
+          "restoreUtf8": "        run: npm run typecheck && npm run test:toolchain && npm run test:admzip && npm run test:express-qs && npm run test:jest-jsdom-once && npm run test:d3-advisories && npm run build:h5 && npm run build:mp-weixin && npm run build:app && npm run test:build-artifacts && npm run test:automator-qr && npm run test:runtime-i18n\n"
+        },
+        {
+          "start": 21232,
+          "removeBytes": 1288,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs",
+      "current": {
+        "bytes": 30723,
+        "sha256": "4797048b45b3b906bed52e0192e3365cb376b3197b7065e074d86133c722fef7",
+        "gitBlobSha1": "9fb836fc843563ad962fbb96099fa9e02f036553"
+      },
+      "predecessor": {
+        "bytes": 30723,
+        "sha256": "841caf7cb00d112fe913d5337e39e152d145033041396abac8e3b4021f95f504",
+        "gitBlobSha1": "85c17a1fbf2e65838758ef67036f0f0647c618d1"
+      },
+      "inverseEdits": [
+        {
+          "start": 558,
+          "removeBytes": 151,
+          "restoreUtf8": "const overviewApi='/api/v2/user/wallet_overview',historyApi='/api/v2/user/wallet_history',recommendationsApi='/api/v2/user/wallet_recommendations/v4';\n"
+        },
+        {
+          "start": 4283,
+          "removeBytes": 107,
+          "restoreUtf8": "   publicIO.push(c);verifyPublic(c);return receipt({version:4,page:c.data.page,limit:10,count:0,list:[]});\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/wallet-recommendations-runtime.test.cjs",
+      "current": {
+        "bytes": 117881,
+        "sha256": "9c883930c9906929cd6fc9d4f213ae049bce92cab4934903b5566e2aaf358fca",
+        "gitBlobSha1": "c40dd39c2a4c1d0ff610c6d9a2019bfb30861eec"
+      },
+      "predecessor": {
+        "bytes": 95442,
+        "sha256": "fa0c3213058e4755ac00b1bb1929a51939c66971683d192e0e74c25a3df7deae",
+        "gitBlobSha1": "d0c4d0f355e757cac5a33b2d8b5188c1faeffe7d"
+      },
+      "inverseEdits": [
+        {
+          "start": 468,
+          "removeBytes": 173,
+          "restoreUtf8": "const root=path.resolve(__dirname,'..'),V1='/api/v2/user/wallet_recommendations',V2=V1+'/v2',V3=V1+'/v3',PUBLIC=V1+'/v4',PRIVATE='/api/v2/user/wallet_overview';\n"
+        },
+        {
+          "start": 1857,
+          "removeBytes": 239,
+          "restoreUtf8": "const card=(id,extra={})=>({activity_frame:null,...v3Card(id,extra)});\n"
+        },
+        {
+          "start": 2199,
+          "removeBytes": 265,
+          "restoreUtf8": "const page=(n,list=productList,extra={})=>({version:4,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});\n"
+        },
+        {
+          "start": 5932,
+          "removeBytes": 162,
+          "restoreUtf8": " const privateIO=[],publicIO=[],v1IO=[],v2IO=[],v3IO=[],writes=[],providers=[],nav=[],platform=options.platform??'H5',storage=options.storage??new Map();\n"
+        },
+        {
+          "start": 6516,
+          "removeBytes": 193,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 9816,
+          "removeBytes": 132,
+          "restoreUtf8": " return{...r,tree,publicIO,privateIO,v1IO,v2IO,v3IO,writes,providers,nav,unmount,async start(query={}){await r.start(query);},\n"
+        },
+        {
+          "start": 10069,
+          "removeBytes": 172,
+          "restoreUtf8": "   assert.equal(r.calls.length,publicIO.length+v1IO.length+v2IO.length+v3IO.length+privateIO.length,'no unadmitted per-card, enrichment or mutation endpoint');\n"
+        },
+        {
+          "start": 10769,
+          "removeBytes": 95,
+          "restoreUtf8": "   assert.equal(v1IO.length,options.allowV1?1:0,'mounted v4 consumer never falls back to v1');\n"
+        },
+        {
+          "start": 11102,
+          "removeBytes": 95,
+          "restoreUtf8": "   assert.equal(v2IO.length,options.allowV2?1:0,'mounted v4 consumer never falls back to v2');\n"
+        },
+        {
+          "start": 11435,
+          "removeBytes": 95,
+          "restoreUtf8": "   assert.equal(v3IO.length,options.allowV3?1:0,'mounted v4 consumer never falls back to v3');\n"
+        },
+        {
+          "start": 11815,
+          "removeBytes": 380,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 79228,
+          "removeBytes": 150,
+          "restoreUtf8": "  const a={version:1,page:1,limit:10,count:1,list:[baseCard(71)]},b=v2Page(1),c=v3Page(1),d=page(1,[framed(71)]);\n"
+        },
+        {
+          "start": 79831,
+          "removeBytes": 281,
+          "restoreUtf8": "  for(const bound of [2_000,2_147_483_648_000]){const f=activityFrame(7,'边框','/static/frame.png','/static/frame.png',new Date(bound).toISOString());assert.equal(v4.decodeWalletRecommendationsV4(page(1,[framed(71,f)]),1).list[0].activityFrame.endsAt,bound);}\n"
+        },
+        {
+          "start": 96409,
+          "removeBytes": 21472,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/workflow-source-continuity.cjs",
+      "current": {
+        "bytes": 18196,
+        "sha256": "89712894c74318e34423d3bbaadbdcebfd2b33873c673c7d924e103f8894c34e",
+        "gitBlobSha1": "fb6a51278ed2c9a1cc52e0067040bfdc8fd9df28"
+      },
+      "predecessor": {
+        "bytes": 17607,
+        "sha256": "a82e67c3c20f466dffb657ee17dc1392102607eb9c91e45ee4c69d762e033356",
+        "gitBlobSha1": "308b237735167f54d4ea2677ef8f48b1bf117a76"
+      },
+      "inverseEdits": [
+        {
+          "start": 430,
+          "removeBytes": 150,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 15533,
+          "removeBytes": 62,
+          "restoreUtf8": "function projectCurrentWorkflowToLegacyCandidate(file, source) {\n"
+        },
+        {
+          "start": 17361,
+          "removeBytes": 404,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 18046,
+          "removeBytes": 150,
+          "restoreUtf8": "  projectReleaseWorkflowToOperations, decodeWorkflowContinuityProof, projectCurrentWorkflowToLegacyCandidate };\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/workflow-source-continuity.test.cjs",
+      "current": {
+        "bytes": 17871,
+        "sha256": "56f6feef89cdf641a4613850aca0d67990f726995dbc1bb49b2759fdc49629c5",
+        "gitBlobSha1": "6b8526e876475958f178467b65da99ef8346fc21"
+      },
+      "predecessor": {
+        "bytes": 17470,
+        "sha256": "4e32338095cc514cf9b18587f28007434fc0c2e0b3f33ac2b1cadb51dbeea6c1",
+        "gitBlobSha1": "ab108028b9a276ac0280ea7a1e6cde5f29074af5"
+      },
+      "inverseEdits": [
+        {
+          "start": 569,
+          "removeBytes": 247,
+          "restoreUtf8": "  projectCurrentWorkflowToLegacyCandidate: project } = require('./workflow-source-continuity.cjs');\n"
+        },
+        {
+          "start": 932,
+          "removeBytes": 173,
+          "restoreUtf8": "const current = readFileSync(resolve(root, WORKFLOW_FILE), 'utf8');\n"
+        },
+        {
+          "start": 3574,
+          "removeBytes": 226,
+          "restoreUtf8": "  assert.equal(readFileSync(resolve(root, WORKFLOW_FILE), 'utf8'), current);\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/components/WalletRecommendations.vue",
+      "current": {
+        "bytes": 7903,
+        "sha256": "9852fd7b3d3e84eadb596ea2e11f6f0408a8413f42f28fb042eb60ef96516d27",
+        "gitBlobSha1": "773576240b86719b8652dddc2f3bd362cda8df2f"
+      },
+      "predecessor": {
+        "bytes": 7865,
+        "sha256": "18f728886247350a77d4fed3a2d5e3e45fff46a0a49f48d3b082af8f6c2a87f1",
+        "gitBlobSha1": "ccaa2232b2f9a09d3089519f800c273b9de848be"
+      },
+      "inverseEdits": [
+        {
+          "start": 2515,
+          "removeBytes": 120,
+          "restoreUtf8": "              <text v-else class=\"wallet-recommend-label\">{{ badge.name }}</text>\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/composables/useWalletRecommendations.ts",
+      "current": {
+        "bytes": 15411,
+        "sha256": "d77a603886d4a7d0baa0b7d1c847adc188ac14bf6b90a5ee41e9d8d831261cb2",
+        "gitBlobSha1": "31d4205ca37cbbb5357a6b9c5e2a2e7f94d3c2cb"
+      },
+      "predecessor": {
+        "bytes": 15227,
+        "sha256": "8c85d575ed22cd1ba411eabdd43bcd2b17bd3c546e82f64bc5e15e10d09a6611",
+        "gitBlobSha1": "c7914b42040f62c4300cbb93bd81414561be39a5"
+      },
+      "inverseEdits": [
+        {
+          "start": 422,
+          "removeBytes": 181,
+          "restoreUtf8": "import { apiWalletRecommendationsV4, type WalletRecommendationWithActivityFrame } from '@/api/walletRecommendationActivityFrames';\n"
+        },
+        {
+          "start": 1097,
+          "removeBytes": 45,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3201,
+          "removeBytes": 141,
+          "restoreUtf8": "  const rows = shallowRef<WalletRecommendationWithActivityFrame[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),\n"
+        },
+        {
+          "start": 7327,
+          "removeBytes": 61,
+          "restoreUtf8": "      const result = await apiWalletRecommendationsV4(next);\n"
+        },
+        {
+          "start": 8719,
+          "removeBytes": 74,
+          "restoreUtf8": "  function open(row: WalletRecommendationWithActivityFrame, scope: Scope) {\n"
+        },
+        {
+          "start": 10312,
+          "removeBytes": 93,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1469,
+        "sha256": "55e366879b19868f5f9db83891e0276cf8f2dda6c7fb54a83f8448457c03e0fa",
+        "gitBlobSha1": "de47df6b40e6da4bf4436b63b2798b1fc39ae449"
+      },
+      "predecessor": {
+        "bytes": 1406,
+        "sha256": "f582da68b249b4cd3f4158b07b75eb70bbb02d274c14bcd25046970d1950ccb4",
+        "gitBlobSha1": "6254e460c5b8f18b49d3c49ae83979bc8a643346"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 1097,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-icons-pg16.spec.ts', 'hosted-test/wallet-recommendation-activity-frame-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v2/index.ts",
+      "current": {
+        "bytes": 11346,
+        "sha256": "09da945ae13160d9ec9a673a44231eb8b0155f1cba5e798df5b0515daa8cbb59",
+        "gitBlobSha1": "74eec81eb6c6fe169960aa1be3d91f14f0b141d6"
+      },
+      "predecessor": {
+        "bytes": 11035,
+        "sha256": "d02f59cf12a340e7f96966b901c9fd022db4269eaf42cb3beca56cdf049add30",
+        "gitBlobSha1": "de48870e05353c111c181f503905c29f1f859d1d"
+      },
+      "inverseEdits": [
+        {
+          "start": 1954,
+          "removeBytes": 129,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8334,
+          "removeBytes": 182,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/historicalWorkflowPackageBridge.ts",
+      "current": {
+        "bytes": 2159,
+        "sha256": "e7af2b158a519ef6123bf7432bde5fa24ed9ed1faf7951cd12c5bfd3203a1da8",
+        "gitBlobSha1": "6452a0f5dc0f41a53a12bc89825d0744cb16c96f"
+      },
+      "predecessor": {
+        "bytes": 1977,
+        "sha256": "eb588cdd0c8106dc5160fabd7d1c6807fe47e1b91672402e2df768864912d923",
+        "gitBlobSha1": "b0da600b89e2de6e0649a771ea9ab10354b1fc16"
+      },
+      "inverseEdits": [
+        {
+          "start": 278,
+          "removeBytes": 108,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1107,
+          "removeBytes": 74,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/walletActivityFrameHistoricalInput.cjs",
+      "current": {
+        "bytes": 2653,
+        "sha256": "0d9d456d364cfe6fc70fbd14c0d57754f82904b10cba0fc3db742c562d5b2d13",
+        "gitBlobSha1": "2ca640219d6ef5135b7cd28c730f26e538135605"
+      },
+      "predecessor": {
+        "bytes": 2460,
+        "sha256": "c06289e539c47c199b64a6bf95cf4753fe035f6f965972519f570208f33995b8",
+        "gitBlobSha1": "323cfc710aea995a35b13933ca7041f4afe81b68"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 119,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1491,
+          "removeBytes": 74,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-activity-frame-source-continuity.test.ts",
+      "current": {
+        "bytes": 2712,
+        "sha256": "7c4c0092540aebd57ff7d198613d1171ba156200f9b7272335e60b8da6663672",
+        "gitBlobSha1": "6c8586c2f45960fd6006aa496c1240ca89afd77d"
+      },
+      "predecessor": {
+        "bytes": 2515,
+        "sha256": "2722a9ce4aedc2d9e2722f097093bb61c04f339fcabdc846fed746b4f339aedc",
+        "gitBlobSha1": "3bf05a691f8a0f591739b3e636c405f0ebea1c91"
+      },
+      "inverseEdits": [
+        {
+          "start": 260,
+          "removeBytes": 116,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2148,
+          "removeBytes": 160,
+          "restoreUtf8": "    const source=physical(row.file);expect(image(source)).toEqual(row.current);\n"
+        },
+        {
+          "start": 2430,
+          "removeBytes": 37,
+          "restoreUtf8": "    expect(source).not.toBe(prior);\n"
+        }
+      ]
+    }
+  ]
+}

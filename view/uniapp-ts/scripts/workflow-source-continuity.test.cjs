@@ -7,10 +7,12 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { WORKFLOW_FILE, PINS, RELEASE_PIN, PCRE_PIN, NATIVE_PIN, AUDIT_PIN, decodeAuditWorkflowProof, projectAuditWorkflowToNative, decodeNativeWorkflowProof, projectNativeWorkflowToPcre, decodePcreWorkflowProof, projectPcreWorkflowToRelease, decodeReleaseWorkflowProof, projectReleaseWorkflowToOperations,
   decodeWorkflowContinuityProof,
-  projectCurrentWorkflowToLegacyCandidate: project } = require('./workflow-source-continuity.cjs');
+  projectD287WorkflowToLegacyCandidate: project } = require('./workflow-source-continuity.cjs');
+const { projectWalletLabelColorsCiBudgetHistoricalInput } = require('../../../workers-ts/test/helpers/walletLabelColorsCiBudgetHistoricalInput.cjs');
 const root = resolve(__dirname, '../../..');
 const sha = value => createHash('sha256').update(value).digest('hex');
-const current = readFileSync(resolve(root, WORKFLOW_FILE), 'utf8');
+const physicalCurrent = readFileSync(resolve(root, WORKFLOW_FILE), 'utf8');
+const current = projectWalletLabelColorsCiBudgetHistoricalInput(WORKFLOW_FILE, physicalCurrent);
 const legacyBytes = readFileSync(resolve(root, 'workers-ts/test/fixtures/legacy-php-input-source-binding-20261103.json'));
 assert.equal(sha(legacyBytes), 'e5427c63002e4def70c41cd63c5c1e06bc771d6a2dc7400622db972f98f13d47');
 const legacy = JSON.parse(legacyBytes);
@@ -46,7 +48,8 @@ test('complete native workflow derives the independent legacy candidate through 
   assert.equal(candidate, legacy.images.candidate.raw_utf8);
   assert.equal(Buffer.byteLength(candidate), 20868);
   assert.equal(sha(candidate), PINS.refund.predecessor.sha256);
-  assert.equal(readFileSync(resolve(root, WORKFLOW_FILE), 'utf8'), current);
+  assert.equal(readFileSync(resolve(root, WORKFLOW_FILE), 'utf8'), physicalCurrent);
+  assert.equal(projectWalletLabelColorsCiBudgetHistoricalInput(WORKFLOW_FILE, readFileSync(resolve(root, WORKFLOW_FILE), 'utf8')), current);
   assert.equal(project('other.yml', current + '\n# unknown\n'), current + '\n# unknown\n');
 });
 
