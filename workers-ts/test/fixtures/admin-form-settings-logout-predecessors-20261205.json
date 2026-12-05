@@ -438,6 +438,31 @@
       ]
     },
     {
+      "file": "workers-ts/test/helpers/kefuProofReaderSourceBinding.ts",
+      "current": {
+        "bytes": 6812,
+        "sha256": "464572f9e76e8c1e7d230693dae1e70c9b13c3a3b1a3477e1dd0df3482a0a23c",
+        "gitBlobSha1": "3235afdbc42053dbb1c2bcd9603433972f1d00d1"
+      },
+      "predecessor": {
+        "bytes": 6403,
+        "sha256": "7ff533aae55e4ef5bf4154c79f3c03452115f7030c87ecdac63cb08f4545acb1",
+        "gitBlobSha1": "df2fac429d075d911547a6edb36da6f58b72a16d"
+      },
+      "inverseEdits": [
+        {
+          "start": 514,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4453,
+          "removeBytes": 303,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
       "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
       "current": {
         "bytes": 28470,

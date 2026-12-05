@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-form-settings-logout-predecessors-20261205.json'));
-if (sha(raw) !== 'df7a5aae95ba5e85eec1a7f4ba832dd48de2f2030151120b964c11275e5d57ad') throw Error('Admin form and settings logout immutable source proof differs');
+if (sha(raw) !== '8a253380c9f689856b1631f09ef27e0bae60c961313c8cbceedde5be53548c1d') throw Error('Admin form and settings logout immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'admin-form-settings-logout-predecessors/v1' ||

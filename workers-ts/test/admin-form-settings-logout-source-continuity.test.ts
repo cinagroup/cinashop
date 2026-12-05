@@ -8,7 +8,7 @@ const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
 const proof=JSON.parse(physical('workers-ts/test/fixtures/admin-form-settings-logout-predecessors-20261205.json')) as {predecessorCommit:string;sources:Array<{file:string;current:ReturnType<typeof image>;predecessor:ReturnType<typeof image>}>};
 describe('exact Admin form and settings logout successor (historical inputs only)',()=>{
-  it('pins only the 20 modified existing sources to the immutable exact previous release',()=>{
+  it('pins only the 21 modified existing sources to the immutable exact previous release',()=>{
     expect(proof.predecessorCommit).toBe('075e8bc694692e40285cddc061e7a32fa3ac2575');
     expect(proof.sources.map(row=>row.file)).toEqual([
       ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
@@ -25,6 +25,7 @@ describe('exact Admin form and settings logout successor (historical inputs only
       "workers-ts/test/admin-store-source-binding.test.ts",
       "workers-ts/test/helpers/accountSettingsHistoricalInput.cjs",
       "workers-ts/test/helpers/accountSettingsHistoricalInput.ts",
+      "workers-ts/test/helpers/kefuProofReaderSourceBinding.ts",
       "workers-ts/test/helpers/providerHistoricalInputs.ts",
       "workers-ts/test/helpers/providerTransportSourceContinuity.ts",
       "workers-ts/test/helpers/workHistoryAdminAudit.ts",
