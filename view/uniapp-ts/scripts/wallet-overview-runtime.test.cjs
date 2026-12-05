@@ -3,7 +3,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vue=require('vue'),pinia=require('pinia');
 const {runtime,tick,deferred}=require('./uni-store-runtime.cjs');
 const root=path.resolve(__dirname,'..'),wallet='/pages/user/wallet',bill='/pages/user/balanceLogs',oldWallet='/pages/users/user_money/index',oldBill='/pages/users/user_bill/index';
-const overviewApi='/api/v2/user/wallet_overview',historyApi='/api/v2/user/wallet_history',recommendationsApi='/api/v2/user/wallet_recommendations/v2';
+const overviewApi='/api/v2/user/wallet_overview',historyApi='/api/v2/user/wallet_history',recommendationsApi='/api/v2/user/wallet_recommendations/v3';
 const copy=value=>JSON.parse(JSON.stringify(value)),receipt=data=>({data});
 const totals=(uid,extra={})=>({version:1,owner_uid:uid,now_money:'10.01',credited_total:'100.20',debited_total:'12.34',balance_enabled:true,recharge_enabled:true,...extra});
 const row=(id,pm=0,number='7.40',add_time='2026/12/01 00:00',extra={})=>({id,pm,title:'钱包记录'+id,number,month:add_time?add_time.slice(0,7).replace('/','-'):'',day:add_time?add_time.slice(0,10).replaceAll('/','-'):'',add_time,posted:true,...extra});
@@ -39,7 +39,7 @@ function mount(options={}){
   // assertions. Model only its exact empty anonymous response here; its real
   // nonempty/error/lifecycle contracts are exercised by the dedicated suite.
   if(c.url===recommendationsApi){
-   publicIO.push(c);verifyPublic(c);return receipt({version:2,page:c.data.page,limit:10,count:0,list:[]});
+   publicIO.push(c);verifyPublic(c);return receipt({version:3,page:c.data.page,limit:10,count:0,list:[]});
   }
   io.push(c);assert.equal(call.url,isOverview?overviewApi:historyApi);
   if(options.send){const result=options.send(call,r);if(result!==undefined)return result;}

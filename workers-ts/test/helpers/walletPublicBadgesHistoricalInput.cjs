@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectWalletLabelIconsHistoricalInput } = require('./walletLabelIconsHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/wallet-public-badges-app-proof-predecessors-20261204.json'));
 if (sha(raw) !== '450429c27bfebd09f9955e8af20249f574faeb9860a343193ee251484f3f715f') throw Error('Wallet public badges immutable source proof differs');
@@ -18,6 +19,7 @@ function matches(bytes, image) {
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
 function projectWalletPublicBadgesHistoricalInput(file, source) {
+  source = projectWalletLabelIconsHistoricalInput(file, source);
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Wallet public badges complete current source differs');
