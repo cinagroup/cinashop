@@ -1,0 +1,621 @@
+{
+  "schema": "admin-form-settings-logout-predecessors/v1",
+  "predecessorCommit": "075e8bc694692e40285cddc061e7a32fa3ac2575",
+  "sources": [
+    {
+      "file": ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
+      "current": {
+        "bytes": 4717,
+        "sha256": "689580a23feb1570e9122296f83248d8abb8c5c3a238fa970345a582b486b558",
+        "gitBlobSha1": "cf216a5de439456ba82d649cb5e867d421326e4d"
+      },
+      "predecessor": {
+        "bytes": 4599,
+        "sha256": "b6df601176131ac5c281848b8c63555f1d13c07d320537a815e079dad4c16443",
+        "gitBlobSha1": "f9d733bf887dbb314e4b865b5df2102e28304f28"
+      },
+      "inverseEdits": [
+        {
+          "start": 2243,
+          "removeBytes": 52,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3099,
+          "removeBytes": 66,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/scripts/admin-navigation-runtime.test.cjs",
+      "current": {
+        "bytes": 4644,
+        "sha256": "184c8c567d51af4207bf5a4d21cc342dd4149771e9fa0dd4f3d7abeaacd40589",
+        "gitBlobSha1": "bb967615ee17a57f88b8138758f49da8ab9f589a"
+      },
+      "predecessor": {
+        "bytes": 4489,
+        "sha256": "3d375a3c1c42ac28d7ddb307b51793978473ebe64b1c8a4fd32a4bb10b70630e",
+        "gitBlobSha1": "f3d19d035123feb36e7fab0f436f3356ee706289"
+      },
+      "inverseEdits": [
+        {
+          "start": 4489,
+          "removeBytes": 155,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/router/index.ts",
+      "current": {
+        "bytes": 31761,
+        "sha256": "935f0cbb8431f2b110995555d6e8dd99042ed98b41d56d45ca0bf4e2be2ece53",
+        "gitBlobSha1": "f9a3a8fc3f4255f5a2e0ca47e966c6ca1ebae3ac"
+      },
+      "predecessor": {
+        "bytes": 31716,
+        "sha256": "0f84fcf101204a7710881a7cafffe6339a917b1cc144cac8397d7d14c6ad07b6",
+        "gitBlobSha1": "2cde7e891532a6c1d9d97fbf38dc30809ab06a18"
+      },
+      "inverseEdits": [
+        {
+          "start": 12870,
+          "removeBytes": 45,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/account-settings-runtime.test.cjs",
+      "current": {
+        "bytes": 38518,
+        "sha256": "865906565f8c0bebef22056edf13788276ac5f398fcbe48e94a633f70f914cda",
+        "gitBlobSha1": "e636784bc1aeb02fddf42a1c8d0cff24ee95a281"
+      },
+      "predecessor": {
+        "bytes": 22279,
+        "sha256": "c2083b080d5014801ae391e307ec6a6cc2acafa55f3927fda87519fa40ff92b1",
+        "gitBlobSha1": "8a9f160fa96116a4c9214e6b91055823771ca686"
+      },
+      "inverseEdits": [
+        {
+          "start": 155,
+          "removeBytes": 97,
+          "restoreUtf8": "// Transport (existing user-center reads only) and navigation are synthetic.\n"
+        },
+        {
+          "start": 5163,
+          "removeBytes": 74,
+          "restoreUtf8": " const io=[],writes=[],providers=[],nav=[],toasts=[],tabs=[];\n"
+        },
+        {
+          "start": 6082,
+          "removeBytes": 795,
+          "restoreUtf8": " const set=r.uni.setStorageSync,remove=r.uni.removeStorageSync;r.uni.setStorageSync=(k,v)=>{writes.push({k,v});return set(k,v);};r.uni.removeStorageSync=k=>{writes.push({k});return remove(k);};\n const request=r.uni.request;r.uni.request=call=>{request(call);return{abort(){}};};\n"
+        },
+        {
+          "start": 9390,
+          "removeBytes": 179,
+          "restoreUtf8": " return{...r,tree,dom,io,writes,providers,nav,toasts,unmount,async start(query={}){await r.start(query);},async renew(){r.hooks.onHide();r.hooks.onShow();await tick();},\n"
+        },
+        {
+          "start": 9992,
+          "removeBytes": 561,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12294,
+          "removeBytes": 409,
+          "restoreUtf8": " const r=mount();try{await r.start();validDestinations(r);assert.deepEqual(destinations(r).map(n=>text(n)),LABELS.map(x=>x+'›'));assert.equal(login(r).length,0);assert.doesNotMatch(text(r.tree),/手机号|昵称|UID|退出登录|注销|支付|清除缓存/u);assert.deepEqual(urls(r),[]);assert.deepEqual(r.writes,[]);}finally{r.finish();}\n"
+        },
+        {
+          "start": 23464,
+          "removeBytes": 15054,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/composables/useAccountSettings.ts",
+      "current": {
+        "bytes": 14839,
+        "sha256": "724cfcc0f8cd1aeba570a0489cc9056d2a3b1566559874871ceec01204ef169e",
+        "gitBlobSha1": "208ea92310a3f736a8adb61bd482a631d22d22f3"
+      },
+      "predecessor": {
+        "bytes": 10826,
+        "sha256": "c774df4ffcf19e83b98c7afbafbd6d4f41786fb655b740e83dc8e49a66b21792",
+        "gitBlobSha1": "505037ce37ae3110f6d118adf9752863457fb1a6"
+      },
+      "inverseEdits": [
+        {
+          "start": 248,
+          "removeBytes": 103,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3422,
+          "removeBytes": 297,
+          "restoreUtf8": "/** Only local visibility, route and actor fences; no account data read or new\n * authentication action. Both actual settings entry and the launcher capture\n * immutable per-presentation actions, including a native event lease. */\nfunction useSettingsScope(kind: RouteKind) {\n"
+        },
+        {
+          "start": 5322,
+          "removeBytes": 16,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8644,
+          "removeBytes": 362,
+          "restoreUtf8": "  return { auth, routeStatus, mode, navigating, error, ready, capture, navigate, replaceScope };\n"
+        },
+        {
+          "start": 9310,
+          "removeBytes": 182,
+          "restoreUtf8": "/** Actual settings launcher: only the four existing independently-authorized\n * destinations, or an explicit guest login. No guessed identity or reads. */\n"
+        },
+        {
+          "start": 9531,
+          "removeBytes": 503,
+          "restoreUtf8": "  const scope = useSettingsScope('launcher');\n"
+        },
+        {
+          "start": 10435,
+          "removeBytes": 87,
+          "restoreUtf8": "      open: () => scope.navigate(captured, item.url) }));\n"
+        },
+        {
+          "start": 10528,
+          "removeBytes": 3218,
+          "restoreUtf8": "  return { actions, mode: scope.mode, routeStatus: scope.routeStatus, navigating: scope.navigating, error: scope.error };\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/user/settings.vue",
+      "current": {
+        "bytes": 4842,
+        "sha256": "d4acc3561e0b08610b7b352ec6ab53fbf94e19b468a744ce9c33389c0cf5862e",
+        "gitBlobSha1": "684bd06481d59f3f81377e9e4cc130bbdff9d642"
+      },
+      "predecessor": {
+        "bytes": 2807,
+        "sha256": "027886613d1752f7bb956188044b10690fe19b294f4ea758e7d1d0f4a060d858",
+        "gitBlobSha1": "601a209e5c7643fdeac167babaf5d4f19165fd2c"
+      },
+      "inverseEdits": [
+        {
+          "start": 875,
+          "removeBytes": 134,
+          "restoreUtf8": "          <button v-for=\"action in actions\" :key=\"action.lease\" class=\"settings-destination\" :disabled=\"navigating\"\n"
+        },
+        {
+          "start": 1291,
+          "removeBytes": 1364,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2978,
+          "removeBytes": 144,
+          "restoreUtf8": "const { actions, mode, routeStatus, navigating, error } = useAccountSettings();\n"
+        },
+        {
+          "start": 4139,
+          "removeBytes": 694,
+          "restoreUtf8": ".settings-destination::after,.settings-login::after{border:0}.settings-page button[disabled]{opacity:.6}\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 1588,
+        "sha256": "c96d910a0912e01f1296f6142b1ef89981646630c164a9697cfcf9e0a1e25422",
+        "gitBlobSha1": "66c5024ff1858d3379dab008f1004546e80dd3a7"
+      },
+      "predecessor": {
+        "bytes": 1524,
+        "sha256": "11af34dae67e7b213083a06adaa1438d54ab07d459bd0cb95b80f353f1081dff",
+        "gitBlobSha1": "a117b65282ec28fc51bd3e1851a38553f002f620"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 1216,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-icons-pg16.spec.ts', 'hosted-test/wallet-recommendation-activity-frame-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-colors-pg16.spec.ts', 'hosted-test/product-community-overview-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 130402,
+        "sha256": "b5b5db51d02569aed9488f7ab48e3c1a6e92effd03131a2be7ae020b6ba1f420",
+        "gitBlobSha1": "51435e886711829147dc9ee49c796d5d66d660b3"
+      },
+      "predecessor": {
+        "bytes": 129768,
+        "sha256": "23015586bcb532317004f5287bd1b27f3d585460e2f206c6780435a77b193ca1",
+        "gitBlobSha1": "f10e978de14fc62f4838944f35ed9e66c9185533"
+      },
+      "inverseEdits": [
+        {
+          "start": 3130,
+          "removeBytes": 117,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 60198,
+          "removeBytes": 517,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminPermissionService.ts",
+      "current": {
+        "bytes": 154050,
+        "sha256": "255b1737389bf02e55157378a9cb1dfeb08e83d43228176ec223370208affd5e",
+        "gitBlobSha1": "063a3f53c1ce4c3cc5b69f826b0b31c1b8c28e29"
+      },
+      "predecessor": {
+        "bytes": 153458,
+        "sha256": "52df31b2aaf02c53fd9a46339ca58484556c355c330b879a7b27ff04e5b791e6",
+        "gitBlobSha1": "d8c1ed9e9f1b917e14e3b398d6d1c731e8137b18"
+      },
+      "inverseEdits": [
+        {
+          "start": 288,
+          "removeBytes": 121,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 36977,
+          "removeBytes": 109,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 102808,
+          "removeBytes": 358,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 105046,
+          "removeBytes": 81,
+          "restoreUtf8": "    && methods.every(method => !requiredAdminPermission(method, menu.apiUrl));\n"
+        },
+        {
+          "start": 153233,
+          "removeBytes": 93,
+          "restoreUtf8": "        const fromApi = menu.apiUrl ? requiredAdminPermission(method, menu.apiUrl) : null;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/account-settings-source-continuity.test.ts",
+      "current": {
+        "bytes": 3531,
+        "sha256": "ccb3772f74525a5a58e87166aeff83554c6df72a4c1517028ee6c9a2144d7de6",
+        "gitBlobSha1": "dc1cf8bcd508b771125ac5b5703fba1bf7d8e415"
+      },
+      "predecessor": {
+        "bytes": 3313,
+        "sha256": "67d23795f523d4ca66ea8073240d5d40f0a1779c7db1679efdffd44541f1c52f",
+        "gitBlobSha1": "2c777da09a6277623a5c0952c79aa0c0e983c4fe"
+      },
+      "inverseEdits": [
+        {
+          "start": 156,
+          "removeBytes": 250,
+          "restoreUtf8": "import {projectAccountSettingsHistoricalInput} from './helpers/accountSettingsHistoricalInput';\n"
+        },
+        {
+          "start": 2988,
+          "removeBytes": 260,
+          "restoreUtf8": "    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);\n    const before=projectAccountSettingsHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 3399,
+          "removeBytes": 122,
+          "restoreUtf8": "      expect(()=>projectAccountSettingsHistoricalInput(row.file,invalid)).toThrow('complete current source differs');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 25298,
+        "sha256": "c0ad79e6276bc30fe214bf143897fb557b3bf1855418d4e68d01e98c63fdbc82",
+        "gitBlobSha1": "bea4b6b5403a49063d6cf09d6ca3985f1dd5dadb"
+      },
+      "predecessor": {
+        "bytes": 24705,
+        "sha256": "b42b21da8f28a5dfa82e349472e1a8c06ce5213a18969c554f5e565f4d2f6e83",
+        "gitBlobSha1": "1be46b1f9abda709ad38ec2addc7bee35419fd6c"
+      },
+      "inverseEdits": [
+        {
+          "start": 1632,
+          "removeBytes": 105,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 12832,
+          "removeBytes": 731,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);\n  const predecessorReport=restoreSearchDiscoveryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 14267,
+          "removeBytes": 97,
+          "restoreUtf8": "  const only=structuredClone(live);only.backend.rootRouteSources[2]!.sha256=sha(priorRoute);\n"
+        },
+        {
+          "start": 14849,
+          "removeBytes": 139,
+          "restoreUtf8": "  const currentReport=Buffer.from(pretty(live)),alteredReport=structuredClone(live);alteredReport.backend.rootRouteSources[2]!.sha256='0'.repeat(64);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 32165,
+        "sha256": "8a0772bb72c6087fe17c30213c8b17f98f32e161d8a83e2aeba972068603b8e1",
+        "gitBlobSha1": "3642c91119fae8fd381fb4adab030e8d6c1c5d1d"
+      },
+      "predecessor": {
+        "bytes": 31565,
+        "sha256": "46d1cab1454bc1a2d0f59688fbae56ec18d8ade33c0bc30b833ec63e8d865047",
+        "gitBlobSha1": "3cb432ae76ed7a4da53e4c5ea8f4b627e55b6707"
+      },
+      "inverseEdits": [
+        {
+          "start": 1571,
+          "removeBytes": 105,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 14041,
+          "removeBytes": 731,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);\n  const predecessorReport=restoreSearchDiscoveryAdminReport(Buffer.from(pretty(live)));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/accountSettingsHistoricalInput.cjs",
+      "current": {
+        "bytes": 2805,
+        "sha256": "0c8f7898102021439b931ed1128d228b2e7f547ba6b4e56e5aa4f70ca3308797",
+        "gitBlobSha1": "82fc63847460c971af84bf4ac0b3e027afdcc9b9"
+      },
+      "predecessor": {
+        "bytes": 2460,
+        "sha256": "d5005b9882c56d31b384dd662903fc3593f204ea4761e0ded901d6730cddbe72",
+        "gitBlobSha1": "c6d53748f4ceec8ccff1c9b097cebafdb8c526aa"
+      },
+      "inverseEdits": [
+        {
+          "start": 296,
+          "removeBytes": 115,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1424,
+          "removeBytes": 67,
+          "restoreUtf8": "function projectAccountSettingsHistoricalInput(file, source) {\n"
+        },
+        {
+          "start": 2523,
+          "removeBytes": 282,
+          "restoreUtf8": "module.exports={projectAccountSettingsHistoricalInput};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/accountSettingsHistoricalInput.ts",
+      "current": {
+        "bytes": 549,
+        "sha256": "f894eebd6794e6406aec59800214a3158f0ae59254702140ccc12d9283611ba7",
+        "gitBlobSha1": "2eb088beb0e44b3acc623bf25fcc2f9a311491d5"
+      },
+      "predecessor": {
+        "bytes": 428,
+        "sha256": "fde6debd63e35937779b59509fbf6ece2e45a986ad403d3f45224d0b5a84a26c",
+        "gitBlobSha1": "ca5a5b0683a8d1ca93a491d34d5160efb1b75c5f"
+      },
+      "inverseEdits": [
+        {
+          "start": 363,
+          "removeBytes": 79,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 445,
+          "removeBytes": 104,
+          "restoreUtf8": "export const {projectAccountSettingsHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 28470,
+        "sha256": "8575f9e01b17fdf18a6c07b3c35652367f1410308e829c37aa638053a6206506",
+        "gitBlobSha1": "4de1680fd7c0416bbc5ab7e4a133ef43b7d27157"
+      },
+      "predecessor": {
+        "bytes": 26516,
+        "sha256": "cfe64cb5fb66f9abd9aa6769435c4a9c88e36d77db58ee5665897c2ec907cbe2",
+        "gitBlobSha1": "3a471ea90d0eb9edaf455ed662788529922a68a9"
+      },
+      "inverseEdits": [
+        {
+          "start": 713,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 17379,
+          "removeBytes": 349,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 19171,
+          "removeBytes": 199,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 22770,
+          "removeBytes": 1300,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/providerTransportSourceContinuity.ts",
+      "current": {
+        "bytes": 7244,
+        "sha256": "f5c0b26bfc3173847450bae51e0824723dd15941288c1b942214275a938e3f75",
+        "gitBlobSha1": "51246ae6df0e8c033c35e1d75bbbb68d33742be1"
+      },
+      "predecessor": {
+        "bytes": 6834,
+        "sha256": "daaeae07539cb1a3f0cfb9dee7f298d7282d1e41ff723227a58b12b2683b7241",
+        "gitBlobSha1": "e318a788b728992e505ed2d1c7bbfecbcc5b4615"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4120,
+          "removeBytes": 304,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/workHistoryAdminAudit.ts",
+      "current": {
+        "bytes": 3041,
+        "sha256": "a144551dd22f18adbc4053485110a8196b90dfac9005279701bd47fe11835c1a",
+        "gitBlobSha1": "56006006ffcee6006656af90977b3b533940d81d"
+      },
+      "predecessor": {
+        "bytes": 2792,
+        "sha256": "0e1085e45a42fc64b5422124154efbf4a5240ad90e2b7e78575c367696852a1d",
+        "gitBlobSha1": "481f0df2fe9c3657f78f110c02e90185a92cf1e4"
+      },
+      "inverseEdits": [
+        {
+          "start": 918,
+          "removeBytes": 139,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1895,
+          "removeBytes": 144,
+          "restoreUtf8": "  const priorMoment = restoreWorkMomentDetailAdminReport(restoreSearchDiscoveryAdminReport(source));\n"
+        },
+        {
+          "start": 2503,
+          "removeBytes": 67,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 18267,
+        "sha256": "1bc088192ed028887de0c37413b5df535d7ae40891c1103776d6ff83ffd38445",
+        "gitBlobSha1": "f5bcf05213cfe5e25491900ec8d1c1f5f4f66b63"
+      },
+      "predecessor": {
+        "bytes": 17727,
+        "sha256": "dfcf8122a86842f238db91224eb5a3bf623a7283c1ce16ffafed66efa95ce448",
+        "gitBlobSha1": "1b657d4638e36993956fb2b39c4f96dfd76ef2d3"
+      },
+      "inverseEdits": [
+        {
+          "start": 789,
+          "removeBytes": 105,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 11656,
+          "removeBytes": 671,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);\n  const predecessorReport=restoreSearchDiscoveryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 12662,
+          "removeBytes": 107,
+          "restoreUtf8": "  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2058);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 29679,
+        "sha256": "a37eb0473c055a1cdc355e1695fa3b85a04b7e7085f5c350a890d1135ea5ae0c",
+        "gitBlobSha1": "b93b8bcfcd4ac1cfc617c881bac74b27acff17e1"
+      },
+      "predecessor": {
+        "bytes": 29131,
+        "sha256": "7b50be4f47e37d7c6e5bbb18f87bcc8ad2649e18b8c68830e5217e7a1411b965",
+        "gitBlobSha1": "dc79757f017f43cda4392a47197843695345a2dc"
+      },
+      "inverseEdits": [
+        {
+          "start": 973,
+          "removeBytes": 105,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 16498,
+          "removeBytes": 685,
+          "restoreUtf8": "    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879', 776324]);\n    const predecessorReport=restoreSearchDiscoveryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 17537,
+          "removeBytes": 110,
+          "restoreUtf8": "    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2058);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/uniapp-frontend-parity.test.ts",
+      "current": {
+        "bytes": 30017,
+        "sha256": "b894ef7db4ecfc359383a124984677b66729fb3251cd5981b26ad5389994c9e8",
+        "gitBlobSha1": "975278d257263008954cd3817e3c165728c9d285"
+      },
+      "predecessor": {
+        "bytes": 29572,
+        "sha256": "7a59a30fb0e862431a9040138e22924acedba554731033e2727d3f2dd8bec76a",
+        "gitBlobSha1": "b1170aff2977e2b66f2793f3635decdf51bc605a"
+      },
+      "inverseEdits": [
+        {
+          "start": 187,
+          "removeBytes": 664,
+          "restoreUtf8": "const REGISTERED_PAGE_ROUTES=reverseMembershipRightsRegisteredRoutes(currentClientRoutes);\nconst SERVER_REGISTERED_PAGE_ROUTES=reverseMembershipRightsRegisteredRoutes(currentServerRoutes);\nconst LEGACY_ROUTE_RULES=reverseMembershipRightsLegacyRules(currentClientRules);\n"
+        },
+        {
+          "start": 7555,
+          "removeBytes": 201,
+          "restoreUtf8": "const home = readFileSync(\"../view/uniapp-ts/src/pages/index/index.vue\", \"utf8\");\nconst search = readFileSync(\"../view/uniapp-ts/src/pages/goods/search.vue\", \"utf8\");\n"
+        },
+        {
+          "start": 28927,
+          "removeBytes": 117,
+          "restoreUtf8": "    const controller = readFileSync('../view/uniapp-ts/src/composables/useGoodsSearch.ts', 'utf8');\n"
+        }
+      ]
+    }
+  ]
+}

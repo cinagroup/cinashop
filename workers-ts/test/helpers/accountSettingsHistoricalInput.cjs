@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectAdminFormSettingsLogoutHistoricalInput } = require('./adminFormSettingsLogoutHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/account-settings-route-predecessors-20261205.json'));
 if (sha(raw) !== '7bc8d5a79358877a8b0791c7d8c64b7812e89e53b598f2d65082bba26499cc98') throw Error('Account settings route immutable source proof differs');
@@ -17,7 +18,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAccountSettingsHistoricalInput(file, source) {
+function projectD290AccountSettingsHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Account settings route complete current source differs');
@@ -36,4 +37,7 @@ function projectAccountSettingsHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Account settings route complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAccountSettingsHistoricalInput};
+function projectAccountSettingsHistoricalInput(file, source) {
+  return projectD290AccountSettingsHistoricalInput(file, projectAdminFormSettingsLogoutHistoricalInput(file, source));
+}
+module.exports={projectAccountSettingsHistoricalInput,projectD290AccountSettingsHistoricalInput};
