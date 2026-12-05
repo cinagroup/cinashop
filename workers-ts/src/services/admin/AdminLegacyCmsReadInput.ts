@@ -1,0 +1,52 @@
+import { ValidateException } from "@/utils/errors";
+
+const PREFIX = "/adminapi/cms/";
+type CmsRead = "list" | "detail" | "category";
+
+export function legacyCmsReadNamespace(normalizedRoute: string) {
+  return normalizedRoute === "cms" || normalizedRoute.startsWith("cms/");
+}
+
+function canonicalInteger(value: string, min: number, max: number) {
+  if (!/^(?:0|[1-9][0-9]{0,9})$/u.test(value)) return false;
+  const number = Number(value);
+  return String(number) === value && Number.isSafeInteger(number) && number >= min && number <= max;
+}
+
+/** An exact mounted request path, never a new permission grant from a
+ * legacy numeric menu API rule. */
+export function legacyCmsReadRequestPermission(method: string, routePath: string): "article.view" | null {
+  if (!["GET", "HEAD"].includes(method.toUpperCase()) || !routePath.startsWith(PREFIX)) return null;
+  const suffix = routePath.slice(PREFIX.length);
+  if (suffix === "cms" || suffix === "category") return "article.view";
+  const parts = suffix.split("/");
+  return parts.length === 2 && parts[0] === "cms"
+    && (parts[1] === ":id" || canonicalInteger(parts[1], 1, 2_147_483_647)) ? "article.view" : null;
+}
+
+/** Preserve the current admitted article and category DTOs with an alias-only
+ * strict path, singular query, and the current service's bounded read scope. */
+export function validateLegacyCmsReadRequest(read: CmsRead, url: URL) {
+  const suffix = url.pathname.startsWith(PREFIX) ? url.pathname.slice(PREFIX.length) : "";
+  if (read === "detail") {
+    const parts = suffix.split("/");
+    if (parts.length !== 2 || parts[0] !== "cms" || !canonicalInteger(parts[1], 1, 2_147_483_647))
+      throw new ValidateException("文章ID错误");
+  } else if (suffix !== (read === "list" ? "cms" : "category")) {
+    throw new ValidateException("文章读取路径无效");
+  }
+
+  const query = url.searchParams;
+  const allowed = read === "list" ? ["page", "limit", "cid", "status", "title"]
+    : read === "category" ? ["page", "limit", "status", "title"] : [];
+  for (const key of query.keys()) {
+    if (!allowed.includes(key) || query.getAll(key).length !== 1) throw new ValidateException("文章查询参数无效");
+    const value = query.get(key)!;
+    if ((key === "page" && !canonicalInteger(value, 1, 10_000))
+      || (key === "limit" && !canonicalInteger(value, 1, read === "category" ? 500 : 100))
+      || (key === "cid" && value !== "" && !canonicalInteger(value, 1, 2_147_483_647))
+      || (key === "status" && !["", "0", "1"].includes(value))
+      || (key === "title" && (value.length > (read === "category" ? 50 : 80) || /[\p{Cc}\uD800-\uDFFF]/u.test(value))))
+      throw new ValidateException("文章查询参数无效");
+  }
+}

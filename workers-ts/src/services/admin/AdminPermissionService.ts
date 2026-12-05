@@ -4,6 +4,7 @@ import type { Container } from "@/lib/di";
 import { systemMenus, systemRole } from "@/models/schema";
 import { ApiErrorCode, AuthException, ValidateException } from "@/utils/errors";
 import { legacyFormDefinitionNamespace, legacyFormDefinitionRequestPermission } from "./AdminLegacyFormDefinitionInput";
+import { legacyCmsReadNamespace, legacyCmsReadRequestPermission } from "./AdminLegacyCmsReadInput";
 import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePermissionBinding';
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
@@ -574,6 +575,7 @@ export function requiredAdminPermission(method: string, routePath: string): stri
   if (['GET', 'HEAD'].includes(method.toUpperCase()) && routePath === '/api/admin/product/category') return PRODUCT_CATEGORY_SELECTION_PERMISSION;
   const route = normalizeAdminRoute(routePath);
   if (legacyFormDefinitionNamespace(route)) return legacyFormDefinitionRequestPermission(method, routePath);
+  if (legacyCmsReadNamespace(route)) return legacyCmsReadRequestPermission(method, routePath);
   if (route === 'finance/recharge-refunds' || route.startsWith('finance/recharge-refunds/')) {
     return rechargeRefundRoutePermission(method, route);
   }
@@ -1448,10 +1450,11 @@ function legacyRoleMenuBinding(menu: LegacyAdminMenuMetadata): { protected: bool
   return { protected:true,permission:identityMatches && (!expected[menu.id] || permission === expected[menu.id]) ? permission : null };
 }
 
-/** Physical alias reads require an existing config grant; they must not turn
+/** Physical alias reads require existing grants; they must not turn
  * previously opaque numeric API-menu rules into new group-wide grants. */
 function existingMenuApiPermission(method: string, apiUrl: string): string | null {
-  return legacyFormDefinitionNamespace(normalizeAdminRoute(apiUrl)) ? null : requiredAdminPermission(method, apiUrl);
+  const route = normalizeAdminRoute(apiUrl);
+  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);
 }
 
 export function canRetainOpaqueLegacyMenu(menu: Pick<typeof systemMenus.$inferSelect,

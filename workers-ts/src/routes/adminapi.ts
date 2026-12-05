@@ -163,6 +163,7 @@ import * as AdminDiscountPackage from "@/controllers/api/v1/AdminDiscountPackage
 import * as AdminLegacyContent from "@/controllers/api/v1/AdminLegacyContentController";
 import * as AdminCommunity from "@/controllers/api/v1/AdminCommunityController";
 import * as AdminArticle from "@/controllers/api/v1/AdminArticleController";
+import * as AdminCmsReadCompatibility from "@/controllers/api/v1/AdminCmsReadCompatibilityController";
 import * as VirtualProductInventory from "@/controllers/api/v1/VirtualProductInventoryController";
 import * as PrintDocumentController from "@/controllers/system/PrintDocumentController";
 import * as PrintJobController from "@/controllers/system/PrintJobController";
@@ -1353,6 +1354,9 @@ adminapiRoutes.get("/article/detail/:id", adminAuth, AdminArticle.detail);
 adminapiRoutes.post("/article/save", adminAuth, AdminArticle.save);
 adminapiRoutes.delete("/article/del/:id", adminAuth, AdminArticle.remove);
 adminapiRoutes.get("/article/category", adminAuth, AdminArticle.categoryList);
+adminapiRoutes.get("/cms/cms", AdminCmsReadCompatibility.privateResponse, adminAuth, AdminCmsReadCompatibility.list);
+adminapiRoutes.get("/cms/cms/:id", AdminCmsReadCompatibility.privateResponse, adminAuth, AdminCmsReadCompatibility.detail);
+adminapiRoutes.get("/cms/category", AdminCmsReadCompatibility.privateResponse, adminAuth, AdminCmsReadCompatibility.category);
 adminapiRoutes.post("/article/category", adminAuth, AdminArticle.createCategory);
 adminapiRoutes.put("/article/category/:id", adminAuth, AdminArticle.updateCategory);
 adminapiRoutes.put("/article/category/:id/status", adminAuth, AdminArticle.categoryStatus);
