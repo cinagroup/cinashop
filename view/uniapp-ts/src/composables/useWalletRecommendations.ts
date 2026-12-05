@@ -3,7 +3,7 @@ import { onHide, onReachBottom, onShow, onUnload } from '@dcloudio/uni-app';
 import { useAuthStore } from '@/stores/auth';
 import { walletRecommendationImage, WALLET_RECOMMENDATION_LIMIT, WALLET_RECOMMENDATION_MAX_PAGE } from '@/api/walletRecommendations';
 import type { WalletRecommendationBadge } from '@/api/walletRecommendationBadges';
-import { apiWalletRecommendationsV3, type WalletRecommendationWithLabelIcons } from '@/api/walletRecommendationLabelIcons';
+import { apiWalletRecommendationsV4, type WalletRecommendationWithActivityFrame } from '@/api/walletRecommendationActivityFrames';
 
 const REQUEST_LIMIT_MS = 12_000;
 const routes = ['/pages/user/wallet', '/pages/users/user_money/index'];
@@ -14,9 +14,13 @@ interface Scope extends ActorStamp { epoch: number; route: string }
 export interface WalletRecommendationLabelItem extends WalletRecommendationBadge {
   image: string; imageKey: string; lease: string; imageError: () => void;
 }
+export interface WalletRecommendationFrameItem {
+  image: string; lease: string; imageKey: string; imageError: () => void;
+}
 export interface WalletRecommendationItem {
   id: number; key: string; title: string; price: string; image: string; imageKey: string;
   brand: WalletRecommendationBadge | null; labels: WalletRecommendationLabelItem[];
+  frame: WalletRecommendationFrameItem | null; imageLoad: () => void;
   canOpen: boolean; label: string; open: () => void; imageError: () => void;
 }
 export interface WalletRecommendationActions { key: string; retry: () => void; refresh: () => void; more: () => void }
@@ -54,10 +58,11 @@ function storedStamp() {
  * catalogue or couple its outcome to the owner's private balance. */
 export function useWalletRecommendations() {
   const auth = useAuthStore(), route = ref(routeKey()), documentVisible = ref(documentShown()), visible = ref(false);
-  const rows = shallowRef<WalletRecommendationWithLabelIcons[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),
+  const rows = shallowRef<WalletRecommendationWithActivityFrame[]>([]), count = ref<number | null>(null), page = ref(0), loading = ref(false),
     loaded = ref(false), error = ref(''), changed = ref(false), navigating = ref(false), epoch = ref(0), actionRevision = ref(0),
     clock = ref(0), failedMedia = shallowRef<ReadonlySet<number>>(new Set()),
-    failedIcons = shallowRef<ReadonlySet<string>>(new Set());
+    failedIcons = shallowRef<ReadonlySet<string>>(new Set()), readyMedia = shallowRef<ReadonlySet<number>>(new Set()),
+    failedFrames = shallowRef<ReadonlySet<string>>(new Set());
   let disposed = false, listening = false, readRevision = 0, navigationRevision = 0, expiryRevision = 0;
   let requestTimer: Timer | undefined, expiryTimer: Timer | undefined;
   let lastStored = storedStamp();
@@ -75,7 +80,7 @@ export function useWalletRecommendations() {
     epoch.value = ++nextScopeLease; actionRevision.value++; readRevision++; navigationRevision++;
     stopReadTimer(); stopExpiryTimer(); rows.value = []; count.value = null; page.value = 0;
     loading.value = loaded.value = changed.value = navigating.value = false; error.value = '';
-    failedMedia.value = new Set(); failedIcons.value = new Set(); clock.value++;
+    failedMedia.value = new Set(); failedIcons.value = new Set(); readyMedia.value = new Set(); failedFrames.value = new Set(); clock.value++;
   }
   function scheduleExpiry() {
     stopExpiryTimer(); clock.value++;
@@ -86,6 +91,7 @@ export function useWalletRecommendations() {
     const consider = (value: number | null) => { if (value !== null && value > now && value < nearest) nearest = value; };
     for (const row of rows.value) {
       consider(row.media.expiresAt); consider(row.target.expiresAt);
+      if (row.activityFrame) { consider(row.activityFrame.endsAt); consider(row.activityFrame.media.expiresAt); }
       for (const label of row.labels) consider(label.media.expiresAt);
     }
     if (!Number.isFinite(nearest)) return;
@@ -106,7 +112,7 @@ export function useWalletRecommendations() {
       error.value = '推荐商品读取超时，请重试';
     }, REQUEST_LIMIT_MS);
     try {
-      const result = await apiWalletRecommendationsV3(next);
+      const result = await apiWalletRecommendationsV4(next);
       if (!valid()) return;
       if (append && (count.value !== result.count || rows.value.length !== (next - 1) * WALLET_RECOMMENDATION_LIMIT
           || result.list.some(row => rows.value.some(old => old.id === row.id)))) {
@@ -129,7 +135,7 @@ export function useWalletRecommendations() {
     const ticket = epoch.value;
     void nextTick(() => { if (ticket === epoch.value) { lastStored = storedStamp(); enter(); } });
   }
-  function open(row: WalletRecommendationWithLabelIcons, scope: Scope) {
+  function open(row: WalletRecommendationWithActivityFrame, scope: Scope) {
     if (!current(scope) || !rows.value.includes(row) || navigating.value || !row.target.destination
         || row.target.expiresAt !== null && row.target.expiresAt <= Date.now()) return;
     const ticket = ++navigationRevision; navigating.value = true; actionRevision.value++;
@@ -160,13 +166,36 @@ export function useWalletRecommendations() {
           },
         };
       });
-      return { id: row.id, key: scope.epoch + ':' + row.id, title: row.title, price: row.price, image, brand: row.brand, labels,
+      // Frame readiness is independent of label icons and the target. Until
+      // this exact admitted base picture has loaded, there is no overlay.
+      const samePicture = () => current(scope) && !!image && rows.value.includes(row)
+        && !failedMedia.value.has(row.id) && walletRecommendationImage(row.media) === image;
+      const selection = row.activityFrame;
+      let frame: WalletRecommendationFrameItem | null = null;
+      if (image && readyMedia.value.has(row.id) && selection && selection.endsAt > now) {
+        const lease = 'frame:' + scope.epoch + ':' + row.id + ':' + selection.id;
+        const preview = !failedFrames.value.has(lease) ? walletRecommendationImage(selection.media, now) : '';
+        if (preview) frame = { image: preview, lease, imageKey: lease + ':image',
+          imageError: () => {
+            if (!samePicture() || !readyMedia.value.has(row.id) || row.activityFrame !== selection
+                || selection.endsAt <= Date.now() || failedFrames.value.has(lease)
+                || walletRecommendationImage(selection.media) !== preview) return;
+            failedFrames.value = new Set([...failedFrames.value, lease]);
+          },
+        };
+      }
+      return { id: row.id, key: scope.epoch + ':' + row.id, title: row.title, price: row.price, image, brand: row.brand, labels, frame,
         imageKey: scope.epoch + ':' + row.id + ':' + (image ? 'image' : 'empty'),
+        imageLoad: () => {
+          if (!samePicture() || readyMedia.value.has(row.id)) return;
+          readyMedia.value = new Set([...readyMedia.value, row.id]);
+        },
         canOpen: !!row.target.destination && !expired, label: expired ? '活动已结束，请刷新推荐' : row.target.label,
         open: () => open(row, scope),
         imageError: () => {
-          if (!current(scope) || !image || !rows.value.includes(row) || failedMedia.value.has(row.id)) return;
+          if (!samePicture()) return;
           failedMedia.value = new Set([...failedMedia.value, row.id]);
+          if (readyMedia.value.has(row.id)) readyMedia.value = new Set([...readyMedia.value].filter(id => id !== row.id));
         },
       };
     });

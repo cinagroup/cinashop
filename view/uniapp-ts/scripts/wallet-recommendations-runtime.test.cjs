@@ -3,7 +3,7 @@
 // clock and synthetic network only; no product/media/provider request is real.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vue=require('vue'),pinia=require('pinia');
 const {runtime,tick,deferred}=require('./uni-store-runtime.cjs');
-const root=path.resolve(__dirname,'..'),V1='/api/v2/user/wallet_recommendations',V2=V1+'/v2',PUBLIC=V1+'/v3',PRIVATE='/api/v2/user/wallet_overview';
+const root=path.resolve(__dirname,'..'),V1='/api/v2/user/wallet_recommendations',V2=V1+'/v2',V3=V1+'/v3',PUBLIC=V1+'/v4',PRIVATE='/api/v2/user/wallet_overview';
 const WALLET='/pages/user/wallet',OLD='/pages/users/user_money/index',BASE='https://cinashop-api.cinagroup.workers.dev';
 const at=Date.parse('2031-01-01T08:00:00Z'),copy=x=>JSON.parse(JSON.stringify(x));
 const summary=(owner,extra={})=>({version:1,owner_uid:owner,now_money:'10.01',credited_total:'20.02',debited_total:'3.03',balance_enabled:true,recharge_enabled:true,...extra});
@@ -13,10 +13,12 @@ const v2Card=(id,extra={})=>({...baseCard(id),brand:null,labels:[],...extra});
 const badge=(id,name)=>({id,name});
 const textBadge=(id,name)=>({...badge(id,name),style_type:1,icon_source:'',icon:''});
 const iconBadge=(id,name,icon_source='',icon=icon_source)=>({...badge(id,name),style_type:2,icon_source,icon});
-const card=(id,extra={})=>{const row=v2Card(id,extra);return {...row,labels:Array.isArray(row.labels)?row.labels.map(label=>label&&Object.hasOwn(label,'style_type')?label:{...label,style_type:1,icon_source:'',icon:''}):row.labels};};
+const v3Card=(id,extra={})=>{const row=v2Card(id,extra);return {...row,labels:Array.isArray(row.labels)?row.labels.map(label=>label&&Object.hasOwn(label,'style_type')?label:{...label,style_type:1,icon_source:'',icon:''}):row.labels};};
+const card=(id,extra={})=>({activity_frame:null,...v3Card(id,extra)});
 const productList=[93,10,88,14,200,53,31,9,81,72,2].map(id=>card(id));
 const receipt=(data)=>({data});
-const page=(n,list=productList,extra={})=>({version:3,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});
+const page=(n,list=productList,extra={})=>({version:4,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});
+const v3Page=(n,list=[v3Card(71)],extra={})=>({version:3,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});
 const v2Page=(n,list=[v2Card(71)],extra={})=>({version:2,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});
 const imageTicket=(id,expires=at/1000+20)=>'/api/assets/'+id+'?expires='+expires+'&signature='+'A'.repeat(43);
 function compile(file){
@@ -48,10 +50,11 @@ function browser(hash='#'+WALLET){
  restore(){for(const [k,v] of Object.entries(desc)){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}}};
 }
 function mount(options={}){
- const privateIO=[],publicIO=[],v1IO=[],v2IO=[],writes=[],providers=[],nav=[],platform=options.platform??'H5',storage=options.storage??new Map();
+ const privateIO=[],publicIO=[],v1IO=[],v2IO=[],v3IO=[],writes=[],providers=[],nav=[],platform=options.platform??'H5',storage=options.storage??new Map();
  const r=runtime({component:'components/diy/DiyLiveBroadcastCard.vue',platform,authenticated:options.authenticated??true,storage,send:call=>{
   const c={url:call.url,method:call.method,data:copy(call.data??{}),header:copy(call.header??{}),withCredentials:call.withCredentials};
   if(call.url.endsWith(PUBLIC)){publicIO.push(c);return options.public?.(call,r)??receipt(page(call.data.page,options.products??productList));}
+  if(call.url.endsWith(V3)){v3IO.push(c);return options.v3?.(call,r)??receipt(v3Page(call.data.page,[v3Card(71,{brand:badge(70,'旧公开品牌'),labels:[iconBadge(72,'旧图标','/static/logo.png')]})]));}
   if(call.url.endsWith(V2)){v2IO.push(c);return options.v2?.(call,r)??receipt(v2Page(call.data.page,[v2Card(71,{brand:badge(70,'旧公开品牌'),labels:[badge(72,'旧文字标签')]})]));}
   if(call.url.endsWith(V1)){v1IO.push(c);return options.v1?.(call,r)??receipt({version:1,page:call.data.page,limit:10,count:1,list:call.data.page===1?[baseCard(71)]:[]});}
   if(call.url.endsWith(PRIVATE)){privateIO.push(c);return options.private?.(call,r)??receipt(summary(r.auth.uid));}
@@ -80,17 +83,19 @@ function mount(options={}){
  app.config.warnHandler=m=>warnings.push(m);app.config.errorHandler=e=>errors.push(e);
  const tree=node('root');app.mount(tree);let alive=true;
  function unmount(){if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}}
- return{...r,tree,publicIO,privateIO,v1IO,v2IO,writes,providers,nav,unmount,async start(query={}){await r.start(query);},
+ return{...r,tree,publicIO,privateIO,v1IO,v2IO,v3IO,writes,providers,nav,unmount,async start(query={}){await r.start(query);},
   finish(){try{
    assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assert.deepEqual(providers,[]);
-   assert.equal(r.calls.length,publicIO.length+v1IO.length+v2IO.length+privateIO.length,'no unadmitted per-card, enrichment or mutation endpoint');
+   assert.equal(r.calls.length,publicIO.length+v1IO.length+v2IO.length+v3IO.length+privateIO.length,'no unadmitted per-card, enrichment or mutation endpoint');
    for(const c of publicIO){assert.equal(c.url,(platform==='H5'?'':BASE)+PUBLIC);assert.equal(c.method,'GET');assert.deepEqual(Object.keys(c.data).sort(),['limit','page']);assert.equal(c.data.limit,10);
     assert.ok(Number.isSafeInteger(c.data.page)&&c.data.page>=1&&c.data.page<=1000);assert.equal(c.header['Authori-zation'],undefined);assert.equal(c.header.Authorization,undefined);
     assert.equal(c.header['Form-type'],platform==='H5'?'h5':platform==='MP-WEIXIN'?'routine':'app');assert.notEqual(c.withCredentials,true);}
-   assert.equal(v1IO.length,options.allowV1?1:0,'mounted v3 consumer never falls back to v1');
+   assert.equal(v1IO.length,options.allowV1?1:0,'mounted v4 consumer never falls back to v1');
    for(const c of v1IO){assert.equal(c.url,(platform==='H5'?'':BASE)+V1);assert.equal(c.method,'GET');assert.deepEqual(c.data,{page:1,limit:10});assert.equal(c.header['Authori-zation'],undefined);assert.notEqual(c.withCredentials,true);}
-   assert.equal(v2IO.length,options.allowV2?1:0,'mounted v3 consumer never falls back to v2');
+   assert.equal(v2IO.length,options.allowV2?1:0,'mounted v4 consumer never falls back to v2');
    for(const c of v2IO){assert.equal(c.url,(platform==='H5'?'':BASE)+V2);assert.equal(c.method,'GET');assert.deepEqual(c.data,{page:1,limit:10});assert.equal(c.header['Authori-zation'],undefined);assert.notEqual(c.withCredentials,true);}
+   assert.equal(v3IO.length,options.allowV3?1:0,'mounted v4 consumer never falls back to v3');
+   for(const c of v3IO){assert.equal(c.url,(platform==='H5'?'':BASE)+V3);assert.equal(c.method,'GET');assert.deepEqual(c.data,{page:1,limit:10});assert.equal(c.header['Authori-zation'],undefined);assert.equal(c.header.Authorization,undefined);assert.notEqual(c.withCredentials,true);}
    for(const c of privateIO){assert.equal(c.url,(platform==='H5'?'':BASE)+PRIVATE);assert.equal(c.method,'GET');assert.deepEqual(c.data,{});assert.match(c.header['Authori-zation'],/^Bearer /u);}
    assert.ok(writes.every(w=>['uni_token','uni_uid'].includes(w.key)),JSON.stringify(writes));assert.ok([...r.storage.keys()].every(k=>['uni_token','uni_uid'].includes(k)));
   }finally{unmount();r.stop();}}
@@ -475,7 +480,7 @@ test('v2 exact text decoder and actual anonymous transport remain separate; v1/v
   const old1=await v1.apiWalletRecommendations(1),old2=await v2.apiWalletRecommendationsV2(1);
   assert.deepEqual(Object.keys(old1.list[0]).sort(),['id','media','price','target','title']);assert.deepEqual(Object.keys(old2.list[0].labels[0]).sort(),['id','name']);
   assert.deepEqual(old2.list[0].brand,{id:70,name:'旧公开品牌'});assert.deepEqual(old2.list[0].labels,[{id:72,name:'旧文字标签'}]);
-  const first={version:1,page:1,limit:10,count:1,list:[baseCard(71)]},second=v2Page(1,[v2Card(71,{labels:[badge(7,'旧文字')]})]),third=page(1,[card(71,{labels:[iconBadge(7,'当前图标','/static/logo.png')]})]);
+  const first={version:1,page:1,limit:10,count:1,list:[baseCard(71)]},second=v2Page(1,[v2Card(71,{labels:[badge(7,'旧文字')]})]),third=v3Page(1,[v3Card(71,{labels:[iconBadge(7,'当前图标','/static/logo.png')]})]);
   assert.equal(v1.decodeWalletRecommendations(first,1).list[0].id,71);assert.equal(v2.decodeWalletRecommendationsV2(second,1).list[0].labels[0].name,'旧文字');
   for(const raw of [first,second])assert.throws(()=>v3.decodeWalletRecommendationsV3(raw,1),/响应无效/u);
   assert.throws(()=>v1.decodeWalletRecommendations(third,1),/响应无效/u);assert.throws(()=>v2.decodeWalletRecommendationsV2(third,1),/响应无效/u);
@@ -583,5 +588,186 @@ test('signed v3 icon presentation and local fallback remain independent of held 
  try{await r.start();assert.equal(css(r,'wallet-balance-amount').length,0);assert.deepEqual(iconNames(r),['公开图标']);wait.resolve({transport:'private offline'});await tick();assert.match(text(r.tree),/账户余额读取失败/u);
   replay(handler(iconNodes(r)[0],'onError'));await tick();assert.deepEqual(labels(r),['公开图标']);tap(css(r,'wallet-retry')[0]);await tick();assert.equal(text(css(r,'wallet-balance-amount')[0]),'¥10.01');
   assert.deepEqual(labels(r),['公开图标']);assert.equal(r.publicIO.length,1);assert.equal(r.privateIO.length,2);assert.deepEqual(r.navigations,[]);
+ }finally{wait.resolve({transport:'retired'});r.finish();}
+});
+
+// D287 actual v4 decoration. Use the existing real mounted page/component
+// transport, clock and native host: no image download or provider execution.
+const frameDeadline=(seconds=60)=>new Date(at+seconds*1000).toISOString();
+const activityFrame=(id,name='活动边框',image_source='/static/frame.png',image=image_source,ends_at=frameDeadline())=>({id,name,ends_at,image_source,image});
+const framed=(id,frame=activityFrame(7),extra={})=>card(id,{activity_frame:frame,...extra});
+const frameNodes=r=>css(r,'wallet-recommend-frame');
+const frameUrls=r=>frameNodes(r).map(n=>n.props.src);
+const pictures=r=>css(r,'wallet-recommend-image');
+const lease=n=>n.props['data-recommend-lease'];
+const nativeEvent=key=>({currentTarget:{dataset:{recommendLease:key}},stopPropagation(){}});
+const pictureLoad=n=>replay(handler(n,'onLoad'),nativeEvent(lease(n)));
+const loadPictures=r=>pictures(r).forEach(pictureLoad);
+const frameActivity=n=>replay(handler(n,'onError'),nativeEvent(lease(n)));
+
+test('actual v4 guest wallet renders decorative frame only after current admitted picture load, with existing price and explicit product target',async()=>{
+ const time=clock(),r=mount({authenticated:false,products:[framed(71,activityFrame(7,'原活动 <b>边框</b>'),{price:'123.45',labels:[textBadge(8,'固定文字')]})]});
+ try{await r.start();assert.equal(frameNodes(r).length,0);assert.equal(pictures(r).length,1);
+  const main=pictures(r)[0],key=lease(main);assert.match(key,/^\d+:71$/u);assert.deepEqual(r.privateIO,[]);
+  pictureLoad(main);await tick();const overlay=frameNodes(r)[0];assert.ok(overlay);assert.strictEqual(pictures(r)[0],main);assert.equal(overlay.props.src,'/static/frame.png');
+  assert.strictEqual(overlay.parent,main.parent);assert.equal(overlay.parent.props.class,'wallet-recommend-picture');assert.equal(overlay.props.mode,'scaleToFill');assert.equal(overlay.props['aria-hidden'],'true');assert.match(lease(overlay),/^frame:\d+:71:7$/u);
+  for(const attr of ['onTap','onClick','href','style','role','aria-label'])assert.equal(overlay.props[attr],undefined,attr);
+  assert.equal(nodes(r.tree,n=>['b','a','rich-text'].includes(n.tag)).length,0);assert.doesNotMatch(text(r.tree),/原活动/u);
+  const style=fs.readFileSync(path.join(root,'src/components/WalletRecommendations.vue'),'utf8');
+  assert.match(style,/\.wallet-recommend-picture\{position:relative;width:100%;height:300rpx;max-height:240px/);assert.match(style,/\.wallet-recommend-frame\{position:absolute;inset:0;pointer-events:none\}/);
+  assert.equal(text(css(r,'wallet-recommend-price')[0]),'¥123.45');assert.deepEqual(labels(r),['固定文字']);assert.deepEqual(r.navigations,[]);
+  tap(css(r,'wallet-recommend-open')[0]);assert.deepEqual(r.navigations,['/pages/goods/detail?id=71']);assert.equal(r.publicIO.length,1);
+ }finally{r.finish();time.restore();}
+});
+test('null and bounded denied frame-media pairs do not erase valid cards or show unadmitted raw image',async()=>{
+ const time=clock(),rows=[card(1),framed(2,activityFrame(7,'不匹配','/api/assets/7',imageTicket(8))),framed(3,activityFrame(7,'空','/api/assets/7','')),
+  framed(4,activityFrame(7,'私有','/api/kefu/7')),framed(5,activityFrame(7,'原始','javascript:alert(1)')),framed(6,activityFrame(7,'差异','/uploads/frame.png','/uploads/other.png')),
+  framed(7,activityFrame(7,'非公开地址','https://x.test/adminapi/frame.png')),framed(8,activityFrame(7,'已停止','/static/frame.png','/static/frame.png',frameDeadline(-1))),
+  framed(9,activityFrame(7,'过期签名','/api/assets/7',imageTicket(7,at/1000))),framed(10,activityFrame(7,'允许','/uploads/frame.png'))];
+ const r=mount({authenticated:false,products:rows});
+ try{await r.start();loadPictures(r);await tick();assert.deepEqual(titles(r),rows.map(v=>v.title));assert.deepEqual(frameUrls(r),['/uploads/frame.png']);assert.equal(pictures(r).length,10);assert.equal(css(r,'wallet-recommend-open').length,10);assert.equal(r.publicIO.length,1);assert.deepEqual(r.navigations,[]);
+ }finally{r.finish();time.restore();}
+});
+test('strict v4 frame identity/name/time/exact fields and string bounds reject malformed page without v1-v3 fallback',async()=>{
+ const variants={v1:d=>d.version=1,v2:d=>d.version=2,v3:d=>d.version=3,missing:d=>delete d.list[0].activity_frame,array:d=>d.list[0].activity_frame=[],scalar:d=>d.list[0].activity_frame='frame',
+  idZero:f=>f.id=0,idOverflow:f=>f.id=2147483648,idFraction:f=>f.id=1.5,idString:f=>f.id='7',nameEmpty:f=>f.name='',nameTrim:f=>f.name=' 边框 ',nameControl:f=>f.name='x\u0000y',nameC1:f=>f.name='x\u0085y',
+  nameFormat:f=>f.name='x\u200cy',nameBidi:f=>f.name='x\u202ey',nameSurrogate:f=>f.name='x\ud800y',nameInvisible:f=>f.name='\u200d\ufe0f',nameLong:f=>f.name='😀'.repeat(256),
+  timeNumber:f=>f.ends_at=123,timeDate:f=>f.ends_at='2031-01-01',timeZone:f=>f.ends_at='2031-01-01T08:00:01+00:00',timeMillis:f=>f.ends_at='2031-01-01T08:00:01.001Z',timeInvalid:f=>f.ends_at='2031-02-30T08:00:01.000Z',timeNewline:f=>f.ends_at+='\n',timeZero:f=>f.ends_at='1970-01-01T00:00:00.000Z',timeBelow:f=>f.ends_at='1970-01-01T00:00:01.000Z',timeAbove:f=>f.ends_at='2038-01-19T03:14:09.000Z',
+  sourceMissing:f=>delete f.image_source,sourceNumber:f=>f.image_source=7,sourceLong:f=>f.image_source='😀'.repeat(256),imageMissing:f=>delete f.image,imageArray:f=>f.image=[],imageLong:f=>f.image='x'.repeat(8193),
+  extraOwner:f=>f.owner_uid=22,extraStyle:f=>f.style='background:red',extraLink:f=>f.link='/pages/goods/detail?id=999',extraDiscount:f=>f.discount='1.00'};
+ let variant;const rowVariants=new Set(['v1','v2','v3','missing','array','scalar']),r=mount({public:c=>{const d=page(c.data.page,[framed(71)]);if(variant)variants[variant](rowVariants.has(variant)?d:d.list[0].activity_frame);return receipt(d);}});
+ try{for(const key of Object.keys(variants)){variant=key;if(!r.publicIO.length)await r.start();else retry(r);await tick();
+   assert.equal(css(r,'wallet-recommend-card').length,0,key);assert.deepEqual(frameNodes(r),[],key);assert.match(text(r.tree),/推荐商品读取失败/u,key);assert.equal(css(r,'wallet-recharge').length,1);}
+  variant=undefined;retry(r);await tick();loadPictures(r);await tick();assert.deepEqual(frameUrls(r),['/static/frame.png']);assert.equal(r.privateIO.length,1);assert.equal(r.publicIO.length,Object.keys(variants).length+1);
+ }finally{r.finish();}
+});
+test('all exact v1-v3 standalone anonymous transports persist and reject new frame field/version; v4 rejects old exact pages',async()=>{
+ const r=mount({allowV1:true,allowV2:true,allowV3:true,products:[framed(71)]});
+ try{await r.start();const v1=r.load(path.join(root,'src/api/walletRecommendations.ts')),v2=r.load(path.join(root,'src/api/walletRecommendationBadges.ts')),v3=r.load(path.join(root,'src/api/walletRecommendationLabelIcons.ts')),v4=r.load(path.join(root,'src/api/walletRecommendationActivityFrames.ts'));
+  assert.deepEqual([r.v1IO.length,r.v2IO.length,r.v3IO.length],[0,0,0]);const one=await v1.apiWalletRecommendations(1),two=await v2.apiWalletRecommendationsV2(1),three=await v3.apiWalletRecommendationsV3(1);
+  assert.deepEqual(Object.keys(one.list[0]).sort(),['id','media','price','target','title']);assert.deepEqual(Object.keys(two.list[0].labels[0]).sort(),['id','name']);
+  assert.deepEqual(Object.keys(three.list[0]).sort(),['brand','id','labels','media','price','target','title']);assert.deepEqual(Object.keys(three.list[0].labels[0]).sort(),['id','media','name','style_type']);assert.equal(three.list[0].labels[0].name,'旧图标');
+  const a={version:1,page:1,limit:10,count:1,list:[baseCard(71)]},b=v2Page(1),c=v3Page(1),d=page(1,[framed(71)]);
+  const decoders=[v1.decodeWalletRecommendations,v2.decodeWalletRecommendationsV2,v3.decodeWalletRecommendationsV3,v4.decodeWalletRecommendationsV4];
+  for(const [i,decode] of decoders.entries())for(const [j,wire] of [a,b,c,d].entries()){
+   if(i===j)assert.equal(decode(wire,1).list[0].id,71);else assert.throws(()=>decode(wire,1),/响应无效/u,i+':'+j);
+  }
+  assert.throws(()=>v3.decodeWalletRecommendationsV3({...d,version:3},1),/响应无效/u);
+  for(const bound of [2_000,2_147_483_648_000]){const f=activityFrame(7,'边框','/static/frame.png','/static/frame.png',new Date(bound).toISOString());assert.equal(v4.decodeWalletRecommendationsV4(page(1,[framed(71,f)]),1).list[0].activityFrame.endsAt,bound);}
+  await assert.rejects(v4.apiWalletRecommendationsV4(0),/响应无效/u);await assert.rejects(v4.apiWalletRecommendationsV4(1001),/响应无效/u);
+  assert.deepEqual(requests(r),[{page:1,limit:10}]);assert.equal(r.privateIO.length,1);
+ }finally{r.finish();}
+});
+test('exact Unicode 255-code-point frame name, positive int32 identity and canonical media survive without textual promotion or product alteration',async()=>{
+ const name='👩‍💻'+ '😀'.repeat(252),r=mount({authenticated:false,products:[framed(71,activityFrame(2147483647,name),{title:'不变商品',price:'0.00'})]});
+ try{await r.start();loadPictures(r);await tick();assert.equal(frameNodes(r).length,1);assert.match(lease(frameNodes(r)[0]),/:2147483647$/u);assert.ok(!text(r.tree).includes(name));assert.equal(text(css(r,'wallet-recommend-price')[0]),'¥0.00');assert.deepEqual(titles(r),['不变商品']);assert.equal(r.publicIO.length,1);
+ }finally{r.finish();}
+});
+test('same frame identity across two products has independent exact row lease and local frame failure',async()=>{
+ const r=mount({products:[framed(1,activityFrame(7),{labels:[iconBadge(7,'图标A','/static/logo.png')]}),framed(2,activityFrame(7),{labels:[iconBadge(7,'图标B','/static/logo.png')]})]});
+ try{await r.start();const [first,second]=pictures(r);pictureLoad(second);await tick();assert.equal(frameNodes(r).length,1);assert.match(lease(frameNodes(r)[0]),/:2:7$/u);
+  pictureLoad(first);await tick();const [a,b]=frameNodes(r);assert.notEqual(lease(a),lease(b));frameActivity(a);await tick();assert.deepEqual(frameNodes(r),[b]);assert.deepEqual(pictures(r),[first,second]);assert.deepEqual(iconNames(r),['图标A','图标B']);
+  assert.equal(css(r,'wallet-recommend-open').length,2);assert.equal(r.publicIO.length,1);assert.deepEqual(r.navigations,[]);
+ }finally{r.finish();}
+});
+test('main image missing, pre-load failure, post-load failure and late load cannot display frame over placeholder',async()=>{
+ const r=mount({authenticated:false,products:[framed(1,activityFrame(7),{image_source:'',image:''}),framed(2),framed(3)]});
+ try{await r.start();const [a,b]=pictures(r);assert.equal(css(r,'wallet-recommend-placeholder').length,1);const oldLoad=handler(a,'onLoad');replay(handler(a,'onError'),nativeEvent(lease(a)));await tick();
+  replay(oldLoad,nativeEvent(lease(a)));await tick();assert.equal(frameNodes(r).length,0);pictureLoad(b);await tick();assert.equal(frameNodes(r).length,1);assert.match(lease(frameNodes(r)[0]),/:3:7$/u);
+  replay(handler(b,'onError'),nativeEvent(lease(b)));await tick();assert.equal(frameNodes(r).length,0);assert.equal(css(r,'wallet-recommend-placeholder').length,3);assert.equal(css(r,'wallet-recommend-open').length,3);assert.equal(r.publicIO.length,1);
+ }finally{r.finish();}
+});
+test('label icon load error and frame load error retire only own visual slot, never card or base picture or navigation',async()=>{
+ const r=mount({authenticated:false,products:[framed(71,activityFrame(7),{labels:[iconBadge(7,'同 ID 标签','/static/logo.png'),iconBadge(8,'其他标签','/static/logo.png')]})]});
+ try{await r.start();loadPictures(r);await tick();const frame=frameNodes(r)[0],picture=pictures(r)[0],open=css(r,'wallet-recommend-open')[0];replay(handler(iconNodes(r)[0],'onError'));await tick();
+  assert.deepEqual(labels(r),['同 ID 标签']);assert.strictEqual(frameNodes(r)[0],frame);assert.strictEqual(pictures(r)[0],picture);frameActivity(frame);await tick();
+  assert.equal(frameNodes(r).length,0);assert.deepEqual(iconNames(r),['其他标签']);assert.strictEqual(pictures(r)[0],picture);assert.strictEqual(css(r,'wallet-recommend-open')[0],open);tap(open);assert.deepEqual(r.navigations,['/pages/goods/detail?id=71']);assert.equal(r.publicIO.length,1);
+ }finally{r.finish();}
+});
+test('independent exact frame authority exclusive instant and signed capability deadlines expire locally in nearest order',async()=>{
+ const time=clock(),rows=[framed(1,activityFrame(7,'活动时间先结束','/api/assets/7',imageTicket(7,at/1000+5),frameDeadline(1))),
+  framed(2,activityFrame(7,'签名先结束','/api/assets/7',imageTicket(7,at/1000+2),frameDeadline(5))),
+  framed(3,activityFrame(8,'后续活动','/static/frame.png','/static/frame.png',frameDeadline(3)),{labels:[iconBadge(8,'标签','/static/logo.png')]})],r=mount({products:rows});
+ try{await r.start();loadPictures(r);await tick();assert.equal(frameNodes(r).length,3);time.jump(999);await tick();assert.equal(frameNodes(r).length,3);
+  time.jump(1);await tick();assert.deepEqual(frameNodes(r).map(lease).map(v=>v.split(':').slice(-2)),[['2','7'],['3','8']]);
+  time.jump(1000);await tick();assert.equal(frameNodes(r).length,1);assert.match(lease(frameNodes(r)[0]),/:3:8$/u);time.jump(1000);await tick();assert.equal(frameNodes(r).length,0);
+  assert.equal(pictures(r).length,3);assert.deepEqual(iconNames(r),['标签']);assert.equal(css(r,'wallet-recommend-open').length,3);assert.doesNotMatch(text(r.tree),/部分推荐图片已过期/u);assert.equal(r.publicIO.length,1);assert.equal(r.privateIO.length,1);
+ }finally{r.finish();time.restore();}
+});
+test('base picture capability expiry hides ready overlay but independent label and exact activity navigation survive',async()=>{
+ const time=clock(),expiry=frameDeadline(2),r=mount({products:[framed(71,activityFrame(7),{image_source:'/api/assets/71',image:imageTicket(71,at/1000+1),labels:[iconBadge(8,'标签','/static/logo.png')],recommendation_target:target(71,'seckill',80,expiry)})]});
+ try{await r.start();const old=handler(pictures(r)[0],'onLoad');loadPictures(r);await tick();assert.equal(frameNodes(r).length,1);assert.equal(iconNodes(r).length,1);
+  time.jump(1000);replay(old);await tick();assert.equal(frameNodes(r).length,0);assert.equal(pictures(r).length,0);assert.equal(css(r,'wallet-recommend-placeholder').length,1);assert.equal(iconNodes(r).length,1);assert.equal(css(r,'wallet-recommend-open').length,1);
+  time.jump(1000);await tick();assert.equal(css(r,'wallet-recommend-open').length,0);assert.match(text(r.tree),/活动已结束/u);assert.equal(r.publicIO.length,1);
+ }finally{r.finish();time.restore();}
+});
+test('held v4 page response after frame authority expiry and delayed base load after signature expiry never installs overlay',async()=>{
+ const time=clock(),wait=deferred(),r=mount({authenticated:false,public:()=>wait.promise});
+ try{await r.start();time.jump(1000);wait.resolve(receipt(page(1,[framed(1,activityFrame(7,'过期','/static/frame.png','/static/frame.png',frameDeadline(1))),
+   framed(2,activityFrame(7,'签名短','/api/assets/7',imageTicket(7,at/1000+2),frameDeadline(10)))])));await tick();assert.equal(pictures(r).length,2);
+  pictureLoad(pictures(r)[0]);await tick();assert.equal(frameNodes(r).length,0);time.jump(1000);pictureLoad(pictures(r)[1]);await tick();assert.equal(frameNodes(r).length,0);assert.equal(css(r,'wallet-recommend-open').length,2);assert.equal(r.publicIO.length,1);
+ }finally{wait.resolve({transport:'retired'});r.finish();time.restore();}
+});
+test('actual frame 10+1 paging retains ready picture and accepted first frame host, no implicit overlay on next unloaded picture',async()=>{
+ const rows=Array.from({length:11},(_,i)=>framed(i+1)),r=mount({products:rows});
+ try{await r.start();pictureLoad(pictures(r)[0]);await tick();const first=pictures(r)[0],overlay=frameNodes(r)[0];more(r);await tick();
+  assert.equal(pictures(r).length,11);assert.strictEqual(pictures(r)[0],first);assert.deepEqual(frameNodes(r),[overlay]);pictureLoad(pictures(r)[10]);await tick();assert.equal(frameNodes(r).length,2);assert.strictEqual(frameNodes(r)[0],overlay);assert.match(lease(frameNodes(r)[1]),/:11:7$/u);assert.deepEqual(requests(r),[{page:1,limit:10},{page:2,limit:10}]);assert.match(text(r.tree),/没有更多推荐了/u);
+ }finally{r.finish();}
+});
+test('malformed appended frame retains old ready picture/overlay and retries only exact next page; changed catalogue resets readiness',async()=>{
+ const rows=Array.from({length:11},(_,i)=>framed(i+1));let mode='bad';const r=mount({products:rows,public:c=>c.data.page===2&&mode==='bad'?receipt(page(2,rows,{list:[framed(11,{image:'/raw'})]})):c.data.page===2&&mode==='changed'?receipt(page(2,rows,{count:10,list:[]})):undefined});
+ try{await r.start();pictureLoad(pictures(r)[0]);await tick();const old=frameNodes(r)[0];more(r);await tick();assert.deepEqual(frameNodes(r),[old]);assert.match(text(r.tree),/已显示上次读取的商品/u);
+  mode='changed';retry(r);await tick();assert.equal(frameNodes(r).length,0);assert.equal(pictures(r).length,0);assert.match(text(r.tree),/推荐商品已变化/u);
+  mode='ok';retry(r);await tick();assert.equal(pictures(r).length,10);assert.equal(frameNodes(r).length,0);assert.deepEqual(requests(r).map(v=>v.page),[1,2,2,1]);assert.equal(r.privateIO.length,1);
+ }finally{r.finish();}
+});
+test('same product/frame refresh retires old picture load, overlay error, recycled dataset and stale timer before new ready frame',async()=>{
+ const time=clock();let calls=0;const r=mount({public:c=>receipt(page(c.data.page,[framed(71,activityFrame(7,'边框','/api/assets/7',imageTicket(7,at/1000+(++calls===1?1:20))))]))});
+ try{await r.start();const oldPicture=pictures(r)[0],oldLoad=handler(oldPicture,'onLoad'),oldPictureLease=lease(oldPicture);pictureLoad(oldPicture);await tick();const old=frameNodes(r)[0],oldError=handler(old,'onError'),oldLease=lease(old);
+  const oldTimer=[...time.timers.values()].find(t=>t.due===at+1000);assert.ok(oldTimer);refresh(r);await tick();const freshPicture=pictures(r)[0];
+  assert.notEqual(lease(freshPicture),oldPictureLease);replay(oldLoad,nativeEvent(oldPictureLease));replay(handler(freshPicture,'onLoad'),nativeEvent(oldPictureLease));await tick();assert.equal(frameNodes(r).length,0);
+  pictureLoad(freshPicture);await tick();const fresh=frameNodes(r)[0];assert.notEqual(lease(fresh),oldLease);replay(oldError,nativeEvent(oldLease));replay(handler(fresh,'onError'),nativeEvent(oldLease));
+  oldTimer.fn(...oldTimer.args);time.jump(1000);await tick();assert.deepEqual(frameUrls(r),[imageTicket(7,at/1000+20)]);assert.strictEqual(frameNodes(r)[0],fresh);assert.equal(r.publicIO.length,2);
+ }finally{r.finish();time.restore();}
+});
+test('native recycled frame, label and product datasets cannot cross rows or visual slot types',async()=>{
+ const r=mount({platform:'MP-WEIXIN',authenticated:false,products:[framed(1,activityFrame(7),{labels:[iconBadge(7,'图标','/static/logo.png')]}),framed(2)]});
+ try{await r.start();const [a,b]=pictures(r),icon=iconNodes(r)[0];replay(handler(a,'onLoad'),nativeEvent(lease(b)));replay(handler(b,'onLoad'),nativeEvent(lease(icon)));await tick();assert.equal(frameNodes(r).length,0);
+  pictureLoad(a);pictureLoad(b);await tick();const [x,y]=frameNodes(r);
+  for(const [node,event,foreign] of [[x,'onError',y],[y,'onError',x],[x,'onError',a],[x,'onError',icon],[a,'onError',x],[icon,'onError',x]])replay(handler(node,event),nativeEvent(lease(foreign)));
+  await tick();assert.deepEqual(frameNodes(r),[x,y]);assert.equal(pictures(r).length,2);assert.equal(iconNodes(r).length,1);frameActivity(y);await tick();assert.deepEqual(frameNodes(r),[x]);assert.equal(r.publicIO.length,1);
+ }finally{r.finish();}
+});
+for(const edge of ['actor','renew','hide','hash','document','unload'])test('v4 frame and base load callbacks retire across '+edge+' and cannot affect fresh same row/frame identity',async()=>{
+ const dom=browser();let calls=0;const r=mount({public:c=>receipt(page(c.data.page,[framed(71,activityFrame(7,'活动','/uploads/frame-'+(++calls)+'.png'))]))});
+ try{await r.start();const oldPicture=pictures(r)[0],oldLoad=handler(oldPicture,'onLoad'),oldPictureLease=lease(oldPicture);pictureLoad(oldPicture);await tick();const oldFrame=frameNodes(r)[0],oldError=handler(oldFrame,'onError'),oldFrameLease=lease(oldFrame);
+  if(edge==='actor')r.auth.setLogin('frame-new-synthetic',22);else if(edge==='renew')r.auth.setLogin(r.auth.token,11);else if(edge==='hide'){r.hooks.onHide();r.hooks.onShow();}
+  else if(edge==='hash'){window.location.hash='#/pages/user/index';window.location.hash='#'+WALLET;dom.w.fire('hashchange');}
+  else if(edge==='document'){document.visibilityState='hidden';document.visibilityState='visible';dom.d.fire('visibilitychange');}else r.unmount();
+  await tick();replay(oldLoad,nativeEvent(oldPictureLease));replay(oldError,nativeEvent(oldFrameLease));await tick();assert.equal(frameNodes(r).length,0);assert.deepEqual(r.navigations,[]);
+  if(edge==='unload'){assert.equal(pictures(r).length,0);assert.equal(r.publicIO.length,1);}
+  else{const main=pictures(r)[0];assert.notEqual(lease(main),oldPictureLease);replay(handler(main,'onLoad'),nativeEvent(oldPictureLease));await tick();assert.equal(frameNodes(r).length,0);
+   pictureLoad(main);await tick();const fresh=frameNodes(r)[0];assert.notEqual(lease(fresh),oldFrameLease);replay(handler(fresh,'onError'),nativeEvent(oldFrameLease));await tick();assert.deepEqual(frameUrls(r),['/uploads/frame-2.png']);assert.equal(r.publicIO.length,2);}
+ }finally{r.finish();assert.equal(dom.w.m.size,0);assert.equal(dom.d.m.size,0);dom.restore();}
+});
+test('late retired public frame response cannot attach old media to same product/frame after actor replacement',async()=>{
+ const a=deferred(),b=deferred();let calls=0;const r=mount({public:()=>++calls===1?a.promise:b.promise});
+ try{await r.start();r.auth.setLogin('frame-next',22);await tick();b.resolve(receipt(page(1,[framed(71,activityFrame(7,'新','/uploads/new-frame.png'))])));await tick();loadPictures(r);await tick();
+  const fresh=frameNodes(r)[0];assert.deepEqual(frameUrls(r),['/uploads/new-frame.png']);a.resolve(receipt(page(1,[framed(71,activityFrame(7,'旧','/uploads/old-frame.png'))])));await tick();
+  assert.deepEqual(frameNodes(r),[fresh]);assert.deepEqual(frameUrls(r),['/uploads/new-frame.png']);assert.equal(r.publicIO.length,2);assert.deepEqual(r.navigations,[]);
+ }finally{a.resolve({transport:'retired'});b.resolve({transport:'retired'});r.finish();}
+});
+for(const platform of ['MP-WEIXIN','APP-PLUS'])test('actual '+platform+' v4 frame uses portable authorized image, readiness and decorative nonnavigation with no global URL',async()=>{
+ const time=clock(),r=mount({platform,authenticated:false,products:[framed(71,activityFrame(7,'签名边框','/api/assets/7',imageTicket(7)),{labels:[iconBadge(8,'标签','/uploads/label.png')]}),framed(72,activityFrame(9,'公开边框','/uploads/frame.png'))]}),saved=global.URL;
+ try{global.URL=undefined;await r.start();assert.equal(frameNodes(r).length,0);loadPictures(r);await tick();assert.deepEqual(frameUrls(r),[BASE+imageTicket(7),BASE+'/uploads/frame.png']);assert.deepEqual(iconUrls(r),[BASE+'/uploads/label.png']);
+  for(const n of frameNodes(r)){assert.equal(n.props['aria-hidden'],'true');assert.equal(n.props.onTap,undefined);assert.equal(n.props.href,undefined);}assert.deepEqual(r.navigations,[]);assert.deepEqual(r.privateIO,[]);
+  tap(css(r,'wallet-recommend-open')[0]);assert.deepEqual(r.navigations,['/pages/goods/detail?id=71']);assert.equal(r.publicIO.length,1);
+ }finally{global.URL=saved;r.finish();time.restore();}
+});
+test('signed current frame and local error remain independent of held/failed private summary and explicit private retry',async()=>{
+ const wait=deferred();let first=true;const r=mount({private:()=>first?(first=false,wait.promise):receipt(summary(11)),products:[framed(71,activityFrame(7),{labels:[iconBadge(8,'边框旁标签','/static/logo.png')]})]});
+ try{await r.start();loadPictures(r);await tick();const frame=frameNodes(r)[0];assert.ok(frame);assert.equal(css(r,'wallet-balance-amount').length,0);wait.resolve({transport:'private offline'});await tick();
+  assert.match(text(r.tree),/账户余额读取失败/u);assert.deepEqual(frameNodes(r),[frame]);frameActivity(frame);await tick();assert.equal(frameNodes(r).length,0);assert.equal(pictures(r).length,1);assert.deepEqual(iconNames(r),['边框旁标签']);
+  tap(css(r,'wallet-retry')[0]);await tick();assert.equal(text(css(r,'wallet-balance-amount')[0]),'¥10.01');assert.deepEqual(iconNames(r),['边框旁标签']);assert.equal(frameNodes(r).length,0);assert.equal(r.publicIO.length,1);assert.equal(r.privateIO.length,2);
  }finally{wait.resolve({transport:'retired'});r.finish();}
 });

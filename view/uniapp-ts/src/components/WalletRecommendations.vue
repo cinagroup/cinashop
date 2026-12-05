@@ -12,8 +12,13 @@
     <view v-if="loaded && !items.length" class="wallet-recommend-state">暂无推荐商品</view>
     <view v-if="items.length" class="wallet-recommend-grid">
       <view v-for="item in items" :key="item.key" class="wallet-recommend-card">
-        <image v-if="item.image" :key="item.imageKey" class="wallet-recommend-image" :src="item.image" mode="aspectFill" :aria-label="item.title" :data-recommend-lease="item.key" @error="invoke(item.key,item.imageError,$event)" />
-        <view v-else class="wallet-recommend-placeholder" aria-label="图片暂不可用">图片暂不可用</view>
+        <view class="wallet-recommend-picture">
+          <image v-if="item.image" :key="item.imageKey" class="wallet-recommend-image" :src="item.image" mode="aspectFill" :aria-label="item.title" :data-recommend-lease="item.key"
+            @load="invoke(item.key,item.imageLoad,$event)" @error="invoke(item.key,item.imageError,$event)" />
+          <view v-else class="wallet-recommend-placeholder" aria-label="图片暂不可用">图片暂不可用</view>
+          <image v-if="item.frame" :key="item.frame.imageKey" class="wallet-recommend-frame" :src="item.frame.image" mode="scaleToFill" aria-hidden="true"
+            :data-recommend-lease="item.frame.lease" @error="invoke(item.frame.lease,item.frame.imageError,$event)" />
+        </view>
         <view class="wallet-recommend-copy">
           <text v-if="item.brand" class="wallet-recommend-brand" :aria-label="'品牌：'+item.brand.name">{{ item.brand.name }}</text>
           <text class="wallet-recommend-product">{{ item.title }}</text>
@@ -59,7 +64,9 @@ function invoke(lease: string, action: () => void, event: unknown) {
 .wallet-recommend-heading{display:flex;flex-direction:column;gap:8rpx;margin:0 6rpx 22rpx}
 .wallet-recommend-title{font-size:34rpx;font-weight:600;color:#292929}.wallet-recommend-note{font-size:23rpx;color:#777;line-height:1.5}
 .wallet-recommend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16rpx}.wallet-recommend-card{min-width:0;border-radius:20rpx;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-.wallet-recommend-image,.wallet-recommend-placeholder{display:block;width:100%;height:300rpx;max-height:240px;background:#eee}
+.wallet-recommend-picture{position:relative;width:100%;height:300rpx;max-height:240px;background:#eee;overflow:hidden}
+.wallet-recommend-image,.wallet-recommend-placeholder,.wallet-recommend-frame{display:block;width:100%;height:100%}
+.wallet-recommend-frame{position:absolute;inset:0;pointer-events:none}
 .wallet-recommend-placeholder{display:flex;align-items:center;justify-content:center;color:#888;font-size:23rpx}
 .wallet-recommend-copy{display:flex;flex-direction:column;gap:12rpx;padding:18rpx;flex:1;overflow-wrap:anywhere}
 .wallet-recommend-product{font-size:27rpx;color:#333;line-height:1.4;min-height:70rpx;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
