@@ -1,7 +1,9 @@
 import { readMembershipRightsHistoricalFile as readFileSync, reverseMembershipRightsRegisteredRoutes, reverseMembershipRightsLegacyRules } from './helpers/membershipRightsSourceBinding';
-const REGISTERED_PAGE_ROUTES=reverseMembershipRightsRegisteredRoutes(currentClientRoutes);
-const SERVER_REGISTERED_PAGE_ROUTES=reverseMembershipRightsRegisteredRoutes(currentServerRoutes);
-const LEGACY_ROUTE_RULES=reverseMembershipRightsLegacyRules(currentClientRules);
+import { projectStandaloneFrontendParityDatedRoutes, projectStandaloneFrontendParityDatedRules } from './helpers/standaloneFrontendParityHistoricalRoutes';
+import { readStandaloneFrontendParityMergedSource } from './helpers/standaloneFrontendParityMergedSource';
+const REGISTERED_PAGE_ROUTES=reverseMembershipRightsRegisteredRoutes(projectStandaloneFrontendParityDatedRoutes(currentClientRoutes));
+const SERVER_REGISTERED_PAGE_ROUTES=reverseMembershipRightsRegisteredRoutes(projectStandaloneFrontendParityDatedRoutes(currentServerRoutes));
+const LEGACY_ROUTE_RULES=reverseMembershipRightsLegacyRules(projectStandaloneFrontendParityDatedRules(currentClientRules));
 import { reverseGrowthRecordsManifest } from './helpers/customerGrowthRecordsManifest';
 import { reversePointsCentreManifest } from './helpers/customerPointsCentreManifest';
 import { reverseSignCentreManifest } from './helpers/customerSignCentreManifest';
@@ -97,8 +99,8 @@ const pages = JSON.parse(readFileSync("../view/uniapp-ts/src/pages.json", "utf8"
   pages: Array<{ path: string }>;
 };
 const diy = readFileSync("../view/uniapp-ts/src/utils/diy.ts", "utf8");
-const home = readFileSync("../view/uniapp-ts/src/pages/index/index.vue", "utf8");
-const search = readFileSync("../view/uniapp-ts/src/pages/goods/search.vue", "utf8");
+const home = readStandaloneFrontendParityMergedSource("view/uniapp-ts/src/pages/index/index.vue");
+const search = readStandaloneFrontendParityMergedSource("view/uniapp-ts/src/pages/goods/search.vue");
 
 describe("UniApp manifest and legacy-navigation parity", () => {
   it('pins the complete current manifest and all ten real native selected/unselected icon assets without altering historical ledgers', () => {
@@ -410,7 +412,7 @@ describe("UniApp manifest and legacy-navigation parity", () => {
 
   it("restores legacy searchVal deep-link behavior", () => {
     expect(search).toContain("useGoodsSearch()");
-    const controller = readFileSync('../view/uniapp-ts/src/composables/useGoodsSearch.ts', 'utf8');
+    const controller = readStandaloneFrontendParityMergedSource('view/uniapp-ts/src/composables/useGoodsSearch.ts');
     expect(controller).toContain("options?.keyword ?? options?.searchVal");
     expect(controller).toContain("initialPending = false");
     expect(controller).toContain("void search()");
