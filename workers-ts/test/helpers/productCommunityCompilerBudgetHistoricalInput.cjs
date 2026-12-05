@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectAccountSettingsHistoricalInput } = require('./accountSettingsHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/product-community-compiler-budget-predecessors-20261205.json'));
 if (sha(raw) !== 'ee8a0093b3174ceecf4eb197ae1e2ea53caa651c756b9c80a1b55070b93a017f') throw Error('Product community and compiler budget immutable source proof differs');
@@ -17,7 +18,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectProductCommunityCompilerBudgetHistoricalInput(file, source) {
+function projectD289ProductCommunityCompilerBudgetHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Product community and compiler budget complete current source differs');
@@ -36,4 +37,7 @@ function projectProductCommunityCompilerBudgetHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Product community and compiler budget complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectProductCommunityCompilerBudgetHistoricalInput};
+function projectProductCommunityCompilerBudgetHistoricalInput(file, source) {
+  return projectD289ProductCommunityCompilerBudgetHistoricalInput(file, projectAccountSettingsHistoricalInput(file, source));
+}
+module.exports={projectProductCommunityCompilerBudgetHistoricalInput,projectD289ProductCommunityCompilerBudgetHistoricalInput};

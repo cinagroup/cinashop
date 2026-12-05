@@ -108,6 +108,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/user/integral",
   "/pages/user/sign",
   "/pages/user/signRecords",
+  "/pages/user/settings",
   "/pages/user/profile",
   "/pages/user/memberCode",
   "/pages/user/agreements",
@@ -226,7 +227,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/users/wechat_login/index": { target: "/pages/auth/login", coverage: "partial_replacement" },
   "/pages/users/binding_phone/index": { target: "/pages/user/phone", coverage: "candidate_covered" },
   "/pages/users/retrievePassword/index": { target: "/pages/auth/reset", coverage: "candidate_covered" },
-  "/pages/users/user_set/index": { target: "/pages/user/profile", coverage: "partial_replacement" },
+  "/pages/users/user_set/index": { target: "/pages/user/settings", coverage: "partial_replacement" },
   "/pages/users/user_info/index": { target: "/pages/user/profile", coverage: "candidate_covered" },
   "/pages/users/privacy/index": { target: "/pages/user/legalContent", coverage: "partial_replacement" },
   "/pages/users/user_agreement_list/index": { target: "/pages/user/agreements", coverage: "candidate_covered" },
@@ -407,6 +408,7 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
   }
   const exchange = legacyExchangeOrderList(path, query);
   if (exchange !== null) return exchange;
+  if (path === '/pages/users/user_set/index' || path === '/pages/user/settings') return query === '' ? '/pages/user/settings' : '';
   if (path === '/pages/goods/goodsDiscover/index' || path === '/pages/goods/productCommunity') {
     const pattern = path === '/pages/goods/goodsDiscover/index' ? /^id=([1-9]\d{0,9})$/u : /^productId=([1-9]\d{0,9})$/u;
     const match = pattern.exec(query);

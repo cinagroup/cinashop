@@ -10,7 +10,7 @@ const route='/pages/user/inviteFriend',alias='/pages/extension/invite_friend/ind
 describe('actual invite dashboard registration, paired navigation and exact historical route projection',()=>{
   it('registers the one actual new page on both registries and separates poster from outcomes',()=>{
     const manifest=JSON.parse(file('view/uniapp-ts/src/pages.json'));
-    expect(manifest.pages).toHaveLength(161);expect(projectMemberSpendingRoutes(clientRoutes).size).toBe(159);expect(Object.keys(projectMemberSpendingRules(clientRules))).toHaveLength(115);expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'邀请好友'}}]);
+    expect(manifest.pages).toHaveLength(162);expect(projectMemberSpendingRoutes(clientRoutes).size).toBe(159);expect(Object.keys(projectMemberSpendingRules(clientRules))).toHaveLength(115);expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'邀请好友'}}]);
     expect(existsSync(resolve(root,'view/uniapp-ts/src'+route+'.vue'))).toBe(true);
     expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);
     expect([...clientRoutes].sort()).toEqual(manifest.pages.map((row:{path:string})=>'/'+row.path).sort());

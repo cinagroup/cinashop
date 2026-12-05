@@ -5,11 +5,12 @@ import {REGISTERED_PAGE_ROUTES as clientRoutes,LEGACY_ROUTE_RULES as clientRules
 import {REGISTERED_PAGE_ROUTES as serverRoutes,LEGACY_ROUTE_RULES as serverRules,resolveRegisteredPageRoute as serverResolve} from '../src/services/content/FabRouteRegistry';
 import {fabLink} from '../src/services/admin/AdminFabSettingsInput';
 import {projectProductCommunityRules} from './helpers/productCommunityRouteBinding';
+import {projectAccountSettingsRoutes} from './helpers/accountSettingsRouteBinding';
 const root=resolve(import.meta.dirname,'../..'),old='/pages/goods/goodsDiscover/index',page='/pages/goods/productCommunity',global='/pages/discover/index';
 describe('actual product community scoped legacy and canonical navigation',()=>{
   it('retains 161 registered pages and 116 aliases with exact server/client paired target',()=>{
     const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
-    expect(manifest.pages).toHaveLength(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);
+    expect(manifest.pages).toHaveLength(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);
     expect(existsSync(resolve(root,'view/uniapp-ts/src'+page+'.vue'))).toBe(true);
     expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual(manifest.pages.map((r:{path:string})=>'/'+r.path).sort());
     expect(clientRules).toEqual(serverRules);expect(Object.keys(clientRules)).toHaveLength(116);

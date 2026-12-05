@@ -1,10 +1,12 @@
 /** Exact test-only runtime-set projection of the new wallet overview and alias. */
 import {createHash} from 'node:crypto';
 import {projectProductCommunityRules} from './productCommunityRouteBinding';
+import {projectAccountSettingsRoutes} from './accountSettingsRouteBinding';
 const added='/pages/user/wallet',alias='/pages/users/user_money/index';
 const sha=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const routeHash=(routes:ReadonlySet<string>)=>sha([...routes].sort());
 export function projectWalletRoutes(current:ReadonlySet<string>):Set<string>{
+  current=projectAccountSettingsRoutes(current);
   if(current.size!==161||routeHash(current)!=='fc91dea36eadfda73fd180d3ca12f384f833f63844ccfe5a621e2831fe9cbb78'||!current.has(added))
     throw Error('Wallet complete current registered routes differ');
   const before=new Set(current);before.delete(added);
