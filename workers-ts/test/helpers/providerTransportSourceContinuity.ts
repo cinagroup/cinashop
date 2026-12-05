@@ -1,3 +1,4 @@
+import { projectAdminFormSettingsLogoutHistoricalInput } from './adminFormSettingsLogoutHistoricalInput';
 /** Historical source projection only. Production and runtime acceptance import
  * the real providers. No older proof file/hash, inventory or assertion is replaced. */
 import { createHash } from 'node:crypto';
@@ -44,6 +45,10 @@ export const isProviderTransportSource = (file: string) => isKefuProductMediaSou
 /** A selected old image is refused, including an otherwise valid predecessor.
  * Every changed line must match exactly; the whole output must be fixed353. */
 export function projectProviderTransportPredecessor(file: string, source: string): string {
+  // Direct physical Admin permission reads bypass the separate refund-reader
+  // port; verify the same exact D291 current image here before older proofs.
+  if (file === 'workers-ts/src/services/admin/AdminPermissionService.ts')
+    source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
   return projectProviderTransportFromFirstOrderAuthorityView(file, projectKefuProductMediaPredecessor(file, source));
 }
 

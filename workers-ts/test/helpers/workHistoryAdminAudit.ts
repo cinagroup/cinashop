@@ -11,6 +11,7 @@ import { restoreWorkGroupTemplateFilterAdminInput, restoreWorkGroupTemplateFilte
 import { restoreWorkGroupTemplateDateAdminInput, restoreWorkGroupTemplateDateAdminReport } from './workGroupTemplateDateAdminAudit';
 import { restoreWorkMomentDetailAdminInput, restoreWorkMomentDetailAdminReport } from './workMomentDetailAdminAudit';
 import { restoreSearchDiscoveryAdminInput, restoreSearchDiscoveryAdminReport } from './searchDiscoveryAdminAudit';
+import { restoreAdminFormSettingsLogoutAdminInput, restoreAdminFormSettingsLogoutAdminReport } from './adminFormSettingsLogoutAdminAudit';
 
 type Change = Parameters<typeof reverseMembershipAuditInput>[1] & {
   predecessor: Parameters<typeof verifyMembershipImage>[1];
@@ -26,7 +27,7 @@ const proof = JSON.parse(decodeMembershipAuditBytes(bytes)) as { sources: Change
  * The Vue source is in the historical input inventory even though the report
  * lists only the changed API module in its frontendSources metadata. */
 export function verifyWorkHistoryAdminReport(source: Buffer): void {
-  const priorMoment = restoreWorkMomentDetailAdminReport(restoreSearchDiscoveryAdminReport(source));
+  const priorMoment = restoreWorkMomentDetailAdminReport(restoreSearchDiscoveryAdminReport(restoreAdminFormSettingsLogoutAdminReport(source)));
   const priorDate = restoreWorkGroupTemplateDateAdminReport(priorMoment);
   const priorGroupFilter = restoreWorkGroupTemplateFilterAdminReport(priorDate);
   const previous = reverseMembershipAuditInput(restoreWorkChannelCategoryAdminReport(priorGroupFilter), proof.report, proof.report.predecessor);
@@ -34,6 +35,7 @@ export function verifyWorkHistoryAdminReport(source: Buffer): void {
 }
 
 export function restoreWorkHistoryAdminInput(file: string, source: Buffer): Buffer {
+  source = restoreAdminFormSettingsLogoutAdminInput(file, source);
   source = restoreSearchDiscoveryAdminInput(file, source);
   source = restoreWorkMomentDetailAdminInput(file, source);
   source = restoreWorkGroupTemplateDateAdminInput(file, source);

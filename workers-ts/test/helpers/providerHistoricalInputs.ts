@@ -8,6 +8,7 @@ import { projectMembershipAuditReaderPredecessor } from './membershipAuditReader
 import { projectHomeCouponHistoricalInput } from './homeCouponHistoricalInput';
 import { projectInviteDashboardHistoricalInput } from './inviteDashboardHistoricalInput';
 import { projectProductCommunityCompilerBudgetHistoricalInput } from './productCommunityCompilerBudgetHistoricalInput';
+import { projectAdminFormSettingsLogoutHistoricalInput } from './adminFormSettingsLogoutHistoricalInput';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
 interface Row {
@@ -162,6 +163,10 @@ function reverse(row: Row, source: string): string {
 /** Input to the December 1 historical reader proof. */
 export function projectProviderReaderWiring(file: string, source: string): string {
   if (file === privilege.financial.file) return reverse(privilege.financial, source);
+  // This entry receives the physical Admin route/permission sources. The
+  // original Work/purchased-label layers still require their complete images.
+  if (file === 'workers-ts/src/routes/adminapi.ts' || file === 'workers-ts/src/services/admin/AdminPermissionService.ts')
+    source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
   if (file === "workers-ts/src/routes/adminapi.ts") {
     source = decode(restoreWorkMomentDetailAdminInput(file, Buffer.from(source, "utf8")));
     source = decode(restoreWorkChannelCategoryAdminInput(file, Buffer.from(source, "utf8")));
@@ -188,6 +193,8 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
+  // The Admin router reaches this older membership reader as actual source.
+  if (file === 'view/admin-ts/src/router/index.ts') source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
   if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, projectInviteDashboardHistoricalInput(file,source));
   if (file === fabRoute.readerWiring.file) {
     // D278 changes only this historical checkpoint reader's selected test.
@@ -245,6 +252,22 @@ export function projectCatalogueAddressHistoricalInput(file:string,source:string
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  // These three physical Admin inputs were verified by their exact D291
+  // early readports and the older independent reader chain before reaching
+  // this merge gate. Admit only the complete already restored October image,
+  // never apply the physical D291 layer twice or accept a current substitution.
+  const restoredAdminImages: Readonly<Record<string, Image>> = {
+    'view/admin-ts/src/router/index.ts': { bytes: 31218, sha256: 'ad9f817a57ad1d428570e54ecdf227037e3cebc647f73ce3e78f70a57b7917ef', gitBlobSha1: '573fe496ce8bd8ae91b176b1a003296ffbfdac30' },
+    'workers-ts/src/routes/adminapi.ts': { bytes: 128136, sha256: '1886cf7111800759be6d2d9934bd91e1adfad3b849c570abff3f7d99ae4d2860', gitBlobSha1: '70672e175a3fafd69efd42ec52eab9ed00d70b7a' },
+    'workers-ts/src/services/admin/AdminPermissionService.ts': { bytes: 149678, sha256: 'c2704f5b91d651e933873c937e647d34341e178565b1bcf671848d13855f4f0c', gitBlobSha1: '631cb44196f78f296c7a963ba93c89a3529c9f8a' },
+  };
+  const restoredAdmin = Object.hasOwn(restoredAdminImages, file) ? restoredAdminImages[file] : undefined;
+  if (restoredAdmin) {
+    if (typeof source !== 'string' || !matches(Buffer.from(source, 'utf8'), restoredAdmin))
+      throw Error('Admin historical merge complete current source differs');
+    return source;
+  }
+
   // This workflow enters through readUniCiHistoricalWorkflow, which already
   // verifies the physical D288 image and all intervening exact inverses to
   // the accepted October merge. Do not apply the physical-source chain twice.

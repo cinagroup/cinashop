@@ -1,0 +1,69 @@
+{
+  "schema": "admin-form-settings-logout-admin-audit/v1",
+  "predecessorCommit": "075e8bc694692e40285cddc061e7a32fa3ac2575",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "b5b5db51d02569aed9488f7ab48e3c1a6e92effd03131a2be7ae020b6ba1f420",
+  "predecessorBackendSha256": "23015586bcb532317004f5287bd1b27f3d585460e2f206c6780435a77b193ca1",
+  "currentReport": {
+    "bytes": 776935,
+    "sha256": "18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818",
+    "gitBlobSha1": "53e008112819b87b2e857b89213ec5335ddda93d"
+  },
+  "predecessorReport": {
+    "bytes": 776324,
+    "sha256": "5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879",
+    "gitBlobSha1": "aea29825925dcf9adb276b20de2a78bb07c3b104"
+  },
+  "currentRouteCount": 2061,
+  "predecessorRouteCount": 2058,
+  "removedStart": 459,
+  "addedRoutes": [
+    {
+      "method": "GET",
+      "path": "/system/form/index",
+      "line": 796,
+      "handler": "AdminFormDefinitionCompatibility.list",
+      "availability": "executable"
+    },
+    {
+      "method": "GET",
+      "path": "/system/form/info/:id",
+      "line": 797,
+      "handler": "AdminFormDefinitionCompatibility.info",
+      "availability": "executable"
+    },
+    {
+      "method": "GET",
+      "path": "/system/form/all_system_form",
+      "line": 798,
+      "handler": "AdminFormDefinitionCompatibility.all",
+      "availability": "executable"
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 459,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 459,
+      "end": 1142,
+      "addedLineDelta": 5
+    },
+    {
+      "start": 1142,
+      "end": 2058,
+      "addedLineDelta": 0
+    }
+  ],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}
