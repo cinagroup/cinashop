@@ -78,3 +78,6 @@ test('collapsed sections can be opened by click and Enter without depending on h
 
 // Keep the exact historical definition alias in the existing mandatory Admin navigation run.
 require('./system-form-definition-route-runtime.test.cjs');
+
+// Retain the exact legacy article-list path in the existing Admin navigation run.
+require('./cms-article-list-route-runtime.test.cjs');

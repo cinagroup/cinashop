@@ -695,6 +695,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "content/article",
+        alias: "/admin/content/article/index",
         name: "content-article",
         component: () => import("@/pages/content/ArticleList.vue"),
         meta: { title: "CMS 文章" },
