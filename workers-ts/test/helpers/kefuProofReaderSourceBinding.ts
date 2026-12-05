@@ -5,6 +5,7 @@ import { projectSeckillVisibilityPredecessor } from './seckillVisibilitySourceBi
 import { projectApprovedDependencyPredecessor } from './approvedDependencySourceBinding';
 import { projectCatalogueAddressHistoricalInput, projectIntegralCouponWorkHistoricalInput } from './providerHistoricalInputs';
 import { projectSearchDiscoveryHistoricalInput } from './searchDiscoveryHistoricalInput';
+import { projectAdminFormSettingsLogoutHistoricalInput } from './adminFormSettingsLogoutHistoricalInput';
 
 interface Image { bytes: number; sha256: string; gitBlobSha1: string }
 interface Proof {
@@ -57,6 +58,10 @@ function matches(source: string, image: Image): boolean {
 /** Reconstruct the three unmodified test readers used by the dated Kefu and
  * public product proofs, including the complete pre-change Git blob identity. */
 export function projectKefuProofReaderPredecessor(file: string, source: string): string {
+  // The dated Kefu order proof pins this complete provider helper source.
+  // Restore its exact physical D291 successor before the old Kefu layers.
+  if (file === 'workers-ts/test/helpers/providerTransportSourceContinuity.ts')
+    source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
   if (file === 'workers-ts/src/controllers/api/v1/ProductController.ts' || file === 'workers-ts/src/routes/v1/index.ts')
     source = projectSearchDiscoveryHistoricalInput(file, source);
   if (file === 'workers-ts/src/controllers/api/v1/ProductController.ts')
