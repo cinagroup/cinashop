@@ -3,17 +3,21 @@
 // clock and synthetic network only; no product/media/provider request is real.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vue=require('vue'),pinia=require('pinia');
 const {runtime,tick,deferred}=require('./uni-store-runtime.cjs');
-const root=path.resolve(__dirname,'..'),V1='/api/v2/user/wallet_recommendations',PUBLIC=V1+'/v2',PRIVATE='/api/v2/user/wallet_overview';
+const root=path.resolve(__dirname,'..'),V1='/api/v2/user/wallet_recommendations',V2=V1+'/v2',PUBLIC=V1+'/v3',PRIVATE='/api/v2/user/wallet_overview';
 const WALLET='/pages/user/wallet',OLD='/pages/users/user_money/index',BASE='https://cinashop-api.cinagroup.workers.dev';
 const at=Date.parse('2031-01-01T08:00:00Z'),copy=x=>JSON.parse(JSON.stringify(x));
 const summary=(owner,extra={})=>({version:1,owner_uid:owner,now_money:'10.01',credited_total:'20.02',debited_total:'3.03',balance_enabled:true,recharge_enabled:true,...extra});
 const target=(product_id,kind='product',id=product_id,ends_at=null)=>({version:1,product_id,kind,id,ends_at});
 const baseCard=(id,extra={})=>({id,title:'推荐商品 '+id,price:'0.10',image_source:'/static/logo.png',image:'/static/logo.png',recommendation_target:target(id),...extra});
-const card=(id,extra={})=>({...baseCard(id),brand:null,labels:[],...extra});
+const v2Card=(id,extra={})=>({...baseCard(id),brand:null,labels:[],...extra});
 const badge=(id,name)=>({id,name});
+const textBadge=(id,name)=>({...badge(id,name),style_type:1,icon_source:'',icon:''});
+const iconBadge=(id,name,icon_source='',icon=icon_source)=>({...badge(id,name),style_type:2,icon_source,icon});
+const card=(id,extra={})=>{const row=v2Card(id,extra);return {...row,labels:Array.isArray(row.labels)?row.labels.map(label=>label&&Object.hasOwn(label,'style_type')?label:{...label,style_type:1,icon_source:'',icon:''}):row.labels};};
 const productList=[93,10,88,14,200,53,31,9,81,72,2].map(id=>card(id));
 const receipt=(data)=>({data});
-const page=(n,list=productList,extra={})=>({version:2,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});
+const page=(n,list=productList,extra={})=>({version:3,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});
+const v2Page=(n,list=[v2Card(71)],extra={})=>({version:2,page:n,limit:10,count:list.length,list:list.slice((n-1)*10,n*10),...extra});
 const imageTicket=(id,expires=at/1000+20)=>'/api/assets/'+id+'?expires='+expires+'&signature='+'A'.repeat(43);
 function compile(file){
  const sfc=require('@vue/compiler-sfc'),dom=require('@vue/compiler-dom'),descriptor=sfc.parse(fs.readFileSync(file,'utf8'),{filename:file}).descriptor;
@@ -44,10 +48,11 @@ function browser(hash='#'+WALLET){
  restore(){for(const [k,v] of Object.entries(desc)){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}}};
 }
 function mount(options={}){
- const privateIO=[],publicIO=[],v1IO=[],writes=[],providers=[],nav=[],platform=options.platform??'H5',storage=options.storage??new Map();
+ const privateIO=[],publicIO=[],v1IO=[],v2IO=[],writes=[],providers=[],nav=[],platform=options.platform??'H5',storage=options.storage??new Map();
  const r=runtime({component:'components/diy/DiyLiveBroadcastCard.vue',platform,authenticated:options.authenticated??true,storage,send:call=>{
   const c={url:call.url,method:call.method,data:copy(call.data??{}),header:copy(call.header??{}),withCredentials:call.withCredentials};
   if(call.url.endsWith(PUBLIC)){publicIO.push(c);return options.public?.(call,r)??receipt(page(call.data.page,options.products??productList));}
+  if(call.url.endsWith(V2)){v2IO.push(c);return options.v2?.(call,r)??receipt(v2Page(call.data.page,[v2Card(71,{brand:badge(70,'旧公开品牌'),labels:[badge(72,'旧文字标签')]})]));}
   if(call.url.endsWith(V1)){v1IO.push(c);return options.v1?.(call,r)??receipt({version:1,page:call.data.page,limit:10,count:1,list:call.data.page===1?[baseCard(71)]:[]});}
   if(call.url.endsWith(PRIVATE)){privateIO.push(c);return options.private?.(call,r)??receipt(summary(r.auth.uid));}
   assert.fail('Wallet recommendations must not call other endpoint: '+call.url);
@@ -75,15 +80,17 @@ function mount(options={}){
  app.config.warnHandler=m=>warnings.push(m);app.config.errorHandler=e=>errors.push(e);
  const tree=node('root');app.mount(tree);let alive=true;
  function unmount(){if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}}
- return{...r,tree,publicIO,privateIO,v1IO,writes,providers,nav,unmount,async start(query={}){await r.start(query);},
+ return{...r,tree,publicIO,privateIO,v1IO,v2IO,writes,providers,nav,unmount,async start(query={}){await r.start(query);},
   finish(){try{
    assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assert.deepEqual(providers,[]);
-   assert.equal(r.calls.length,publicIO.length+v1IO.length+privateIO.length,'no unadmitted per-card, enrichment or mutation endpoint');
+   assert.equal(r.calls.length,publicIO.length+v1IO.length+v2IO.length+privateIO.length,'no unadmitted per-card, enrichment or mutation endpoint');
    for(const c of publicIO){assert.equal(c.url,(platform==='H5'?'':BASE)+PUBLIC);assert.equal(c.method,'GET');assert.deepEqual(Object.keys(c.data).sort(),['limit','page']);assert.equal(c.data.limit,10);
     assert.ok(Number.isSafeInteger(c.data.page)&&c.data.page>=1&&c.data.page<=1000);assert.equal(c.header['Authori-zation'],undefined);assert.equal(c.header.Authorization,undefined);
     assert.equal(c.header['Form-type'],platform==='H5'?'h5':platform==='MP-WEIXIN'?'routine':'app');assert.notEqual(c.withCredentials,true);}
-   assert.equal(v1IO.length,options.allowV1?1:0,'mounted v2 consumer never falls back to v1');
+   assert.equal(v1IO.length,options.allowV1?1:0,'mounted v3 consumer never falls back to v1');
    for(const c of v1IO){assert.equal(c.url,(platform==='H5'?'':BASE)+V1);assert.equal(c.method,'GET');assert.deepEqual(c.data,{page:1,limit:10});assert.equal(c.header['Authori-zation'],undefined);assert.notEqual(c.withCredentials,true);}
+   assert.equal(v2IO.length,options.allowV2?1:0,'mounted v3 consumer never falls back to v2');
+   for(const c of v2IO){assert.equal(c.url,(platform==='H5'?'':BASE)+V2);assert.equal(c.method,'GET');assert.deepEqual(c.data,{page:1,limit:10});assert.equal(c.header['Authori-zation'],undefined);assert.notEqual(c.withCredentials,true);}
    for(const c of privateIO){assert.equal(c.url,(platform==='H5'?'':BASE)+PRIVATE);assert.equal(c.method,'GET');assert.deepEqual(c.data,{});assert.match(c.header['Authori-zation'],/^Bearer /u);}
    assert.ok(writes.every(w=>['uni_token','uni_uid'].includes(w.key)),JSON.stringify(writes));assert.ok([...r.storage.keys()].every(k=>['uni_token','uni_uid'].includes(k)));
   }finally{unmount();r.stop();}}
@@ -329,8 +336,8 @@ test('v1 exact decoder and actual anonymous default transport stay separate; v1 
   assert.equal(r.v1IO.length,1);assert.equal(r.publicIO.length,1);assert.equal(r.privateIO.length,1);
   const v1={version:1,page:1,limit:10,count:1,list:[baseCard(71)]};
   assert.equal(old.decodeWalletRecommendations(v1,1).list[0].id,71);
-  assert.throws(()=>old.decodeWalletRecommendations({...v1,list:[card(71)]},1),/响应无效/u);
-  assert.throws(()=>old.decodeWalletRecommendations(page(1,[decorated(71)]),1),/响应无效/u);
+  assert.throws(()=>old.decodeWalletRecommendations({...v1,list:[v2Card(71)]},1),/响应无效/u);
+  assert.throws(()=>old.decodeWalletRecommendations(v2Page(1,[v2Card(71,{brand:badge(71,'品牌 71'),labels:[badge(1000,'标签 71')]})]),1),/响应无效/u);
   assert.throws(()=>v2.decodeWalletRecommendationsV2(v1,1),/响应无效/u);
   assert.throws(()=>v2.decodeWalletRecommendationsV2({...v1,version:2},1),/响应无效/u);
   await assert.rejects(v2.apiWalletRecommendationsV2(0),/响应无效/u);await assert.rejects(v2.apiWalletRecommendationsV2(1001),/响应无效/u);
@@ -410,4 +417,171 @@ test('normal Unicode code-point text including emoji ZWJ clusters, variation sel
  const brandName='👩‍💻 品牌 ✨',names=['❤️','Cafe\u0301','家庭 👨‍👩‍👧‍👦'];const r=mount({products:[decorated(71,brandName,names)]});
  try{await r.start();assert.deepEqual(brands(r),[brandName]);assert.deepEqual(labels(r),names);assert.equal(css(r,'wallet-recommend-card').length,1);assert.equal(r.publicIO.length,1);assert.deepEqual(r.navigations,[]);
  }finally{r.finish();}
+});
+
+// D286 retains the exact historical test names above while the actual page
+// now selects v3. The style-1 fixtures are the same text badges with explicit
+// empty icon fields; legacy v1/v2 direct transports remain separate.
+const iconNodes=r=>css(r,'wallet-recommend-label-icon');
+const iconUrls=r=>iconNodes(r).map(n=>n.props.src);
+const iconNames=r=>iconNodes(r).map(n=>n.props['aria-label']);
+const labelSlots=n=>nodes(n,node=>['wallet-recommend-label','wallet-recommend-label-icon'].some(cls=>String(node.props?.class??'').split(' ').includes(cls)))
+ .map(node=>node.tag==='image'?['icon',node.props['aria-label']]:['text',text(node)]);
+const iconLease=node=>node.props['data-recommend-lease'];
+test('actual v3 guest wallet preserves mixed configured text/icon/empty-fallback label order and exact accessible names',async()=>{
+ const rows=[card(1,{brand:badge(11,'公开品牌'),labels:[textBadge(8,'文字A'),iconBadge(42,'图标 <b>名</b>','/static/logo.png'),textBadge(3,'文字B'),iconBadge(90,'无图标')]}),card(2)];
+ const r=mount({authenticated:false,products:rows});
+ try{await r.start();const cards=css(r,'wallet-recommend-card');assert.equal(cards.length,2);assert.deepEqual(labelSlots(cards[0]),[['text','文字A'],['icon','图标 <b>名</b>'],['text','文字B'],['text','无图标']]);assert.deepEqual(labelSlots(cards[1]),[]);
+  assert.deepEqual(brands(r),['公开品牌']);assert.deepEqual(titles(r),rows.map(v=>v.title));assert.deepEqual(iconUrls(r),['/static/logo.png']);assert.deepEqual(r.privateIO,[]);
+  const icon=iconNodes(r)[0];assert.equal(icon.props.role,'img');assert.equal(icon.props.mode,'aspectFit');assert.match(iconLease(icon),/^label:\d+:1:42$/u);
+  for(const attr of ['onTap','onClick','href','style'])assert.equal(icon.props[attr],undefined);assert.equal(nodes(r.tree,n=>['b','a','rich-text'].includes(n.tag)).length,0);
+  assert.equal(css(r,'wallet-recommend-open').length,2);assert.equal(r.publicIO.length,1);assert.deepEqual(r.navigations,[]);
+ }finally{r.finish();}
+});
+test('admitted style2 label uses only safe paired public or canonical signed icon; denied, expired, mismatched and raw private references keep own text',async()=>{
+ const time=clock(),valid=[iconBadge(1,'签名图标','/api/assets/7',imageTicket(7)),iconBadge(2,'公开图标','https://static.example.test/catalog/l.png'),iconBadge(3,'上传图标','/uploads/l.png')];
+ const denied=[iconBadge(4,'无预览','/api/assets/7',''),iconBadge(5,'错误附件','/api/assets/7',imageTicket(8)),iconBadge(6,'裸附件','/api/assets/7'),
+  iconBadge(7,'外部私有','https://other.test/api/assets/7',imageTicket(7)),iconBadge(8,'认证网址','https://user@host.test/a.png'),iconBadge(9,'协议相对','//host.test/a.png'),
+  iconBadge(10,'遍历路径','/static/../api/assets/7'),iconBadge(11,'错误静态配对','/static/a.png','/static/b.png'),iconBadge(12,'过期图标','/api/assets/7',imageTicket(7,at/1000)),
+  iconBadge(13,'伪签名','/api/assets/7',imageTicket(7)+'&expires=4'),iconBadge(14,'仅预览','',imageTicket(7)),iconBadge(15,'空图标')];
+ const r=mount({products:[card(71,{labels:[...valid,...denied]})]});
+ try{await r.start();assert.deepEqual(iconUrls(r),[imageTicket(7),'https://static.example.test/catalog/l.png','/uploads/l.png']);assert.deepEqual(iconNames(r),valid.map(v=>v.name));assert.deepEqual(labels(r),denied.map(v=>v.name));
+  assert.deepEqual(labelSlots(css(r,'wallet-recommend-card')[0]),[...valid.map(v=>['icon',v.name]),...denied.map(v=>['text',v.name])]);assert.equal(css(r,'wallet-recommend-image').length,1);assert.equal(css(r,'wallet-recommend-open').length,1);
+  assert.doesNotMatch(text(r.tree),/部分推荐图片已过期/u);assert.equal(r.publicIO.length,1);assert.deepEqual(r.navigations,[]);
+ }finally{r.finish();time.restore();}
+});
+test('strict v3 label variant keys and media field bounds, style1 nonempty icons, unknown/private metadata and older versions fail closed',async()=>{
+ const variants={
+  v1:d=>d.version=1,v2:d=>d.version=2,missingStyle:d=>delete d.list[0].labels[0].style_type,styleZero:d=>d.list[0].labels[0].style_type=0,styleThree:d=>d.list[0].labels[0].style_type=3,styleText:d=>d.list[0].labels[0].style_type='2',
+  missingSource:d=>delete d.list[0].labels[0].icon_source,missingIcon:d=>delete d.list[0].labels[0].icon,
+  sourceNull:d=>d.list[0].labels[0].icon_source=null,sourceNumber:d=>d.list[0].labels[0].icon_source=7,iconNull:d=>d.list[0].labels[0].icon=null,iconArray:d=>d.list[0].labels[0].icon=[],
+  sourceOverflow:d=>d.list[0].labels[0].icon_source='😀'.repeat(256),previewOverflow:d=>d.list[0].labels[0].icon='x'.repeat(8193),
+  textSource:d=>d.list[0].labels[1].icon_source='/static/a.png',textPreview:d=>d.list[0].labels[1].icon='/static/a.png',
+  textBoth:d=>{d.list[0].labels[1].icon_source='/static/a.png';d.list[0].labels[1].icon='/static/a.png';},
+  extraOwner:d=>d.list[0].labels[0].owner_uid=11,extraCss:d=>d.list[0].labels[0].style='background:url(x)',extraLink:d=>d.list[0].labels[0].link='https://x.test',
+  duplicate:d=>d.list[0].labels[1].id=d.list[0].labels[0].id,unknownRow:d=>d.list[0].icon='/x',missingLabels:d=>delete d.list[0].labels,
+  cap:d=>d.list[0].labels=Array.from({length:101},(_,i)=>textBadge(i+1,'标签')),
+ };
+ let variant;const r=mount({public:c=>{const d=page(c.data.page,[card(71,{labels:[iconBadge(7,'图标','/static/logo.png'),textBadge(8,'文字')]})]);variants[variant]?.(d);return receipt(d);}});
+ try{for(const key of Object.keys(variants)){variant=key;if(!r.publicIO.length)await r.start();else retry(r);await tick();assert.equal(css(r,'wallet-recommend-card').length,0,key);assert.equal(iconNodes(r).length,0,key);
+   assert.equal(labels(r).length,0,key);assert.match(text(r.tree),/推荐商品读取失败/u,key);assert.equal(css(r,'wallet-recharge').length,1);assert.deepEqual(r.v1IO,[]);assert.deepEqual(r.v2IO,[]);}
+  variant=undefined;retry(r);await tick();assert.deepEqual(iconNames(r),['图标']);assert.deepEqual(labels(r),['文字']);assert.equal(r.privateIO.length,1);assert.equal(r.publicIO.length,Object.keys(variants).length+1);
+ }finally{r.finish();}
+});
+test('v2 exact text decoder and actual anonymous transport remain separate; v1/v2 reject v3 and v3 rejects exact earlier replies',async()=>{
+ const r=mount({allowV1:true,allowV2:true,products:[card(71,{labels:[iconBadge(7,'当前图标','/static/logo.png')]})]});
+ try{await r.start();assert.equal(r.v1IO.length,0);assert.equal(r.v2IO.length,0);assert.deepEqual(iconNames(r),['当前图标']);
+  const v1=r.load(path.join(root,'src/api/walletRecommendations.ts')),v2=r.load(path.join(root,'src/api/walletRecommendationBadges.ts')),v3=r.load(path.join(root,'src/api/walletRecommendationLabelIcons.ts'));
+  const old1=await v1.apiWalletRecommendations(1),old2=await v2.apiWalletRecommendationsV2(1);
+  assert.deepEqual(Object.keys(old1.list[0]).sort(),['id','media','price','target','title']);assert.deepEqual(Object.keys(old2.list[0].labels[0]).sort(),['id','name']);
+  assert.deepEqual(old2.list[0].brand,{id:70,name:'旧公开品牌'});assert.deepEqual(old2.list[0].labels,[{id:72,name:'旧文字标签'}]);
+  const first={version:1,page:1,limit:10,count:1,list:[baseCard(71)]},second=v2Page(1,[v2Card(71,{labels:[badge(7,'旧文字')]})]),third=page(1,[card(71,{labels:[iconBadge(7,'当前图标','/static/logo.png')]})]);
+  assert.equal(v1.decodeWalletRecommendations(first,1).list[0].id,71);assert.equal(v2.decodeWalletRecommendationsV2(second,1).list[0].labels[0].name,'旧文字');
+  for(const raw of [first,second])assert.throws(()=>v3.decodeWalletRecommendationsV3(raw,1),/响应无效/u);
+  assert.throws(()=>v1.decodeWalletRecommendations(third,1),/响应无效/u);assert.throws(()=>v2.decodeWalletRecommendationsV2(third,1),/响应无效/u);
+  assert.throws(()=>v2.decodeWalletRecommendationsV2({...third,version:2},1),/响应无效/u);
+  await assert.rejects(v3.apiWalletRecommendationsV3(0),/响应无效/u);await assert.rejects(v3.apiWalletRecommendationsV3(1001),/响应无效/u);
+  assert.equal(r.publicIO.length,1);assert.equal(r.privateIO.length,1);
+ }finally{r.finish();}
+});
+test('v3 exact mixed 100 label cap and Unicode names remain admitted, with no icon limit truncation or name dedup',async()=>{
+ const all=Array.from({length:100},(_,i)=>i%2?iconBadge(100-i,'同名 '+(i%3),'/static/logo.png'):textBadge(100-i,i===0?'😀'.repeat(255):'文字 '+i));
+ const r=mount({authenticated:false,products:[card(71,{labels:all})]});
+ try{await r.start();assert.equal(iconNodes(r).length,50);assert.equal(css(r,'wallet-recommend-label').length,50);
+  assert.deepEqual(labelSlots(css(r,'wallet-recommend-card')[0]),all.map(v=>[v.style_type===2?'icon':'text',v.name]));assert.equal(r.publicIO.length,1);assert.deepEqual(r.privateIO,[]);assert.deepEqual(r.navigations,[]);
+ }finally{r.finish();}
+});
+test('v3 actual 10+1 paging keeps stable row and label icon hosts, persisted order and separate per-product leases for shared labels',async()=>{
+ const rows=productList.map((v,i)=>card(v.id,{labels:[textBadge(31,'文字 '+i),iconBadge(7,'共享标签','/static/logo.png'),iconBadge(99-i,'另一图标 '+i,'/uploads/label.png')]}));
+ const r=mount({products:rows});
+ try{await r.start();const first=css(r,'wallet-recommend-card')[0],firstIcon=iconNodes(r)[0];assert.equal(iconNodes(r).length,20);assert.equal(new Set(iconNodes(r).map(iconLease)).size,20);
+  r.hooks.onReachBottom();await tick();assert.equal(css(r,'wallet-recommend-card').length,11);assert.strictEqual(css(r,'wallet-recommend-card')[0],first);assert.strictEqual(iconNodes(r)[0],firstIcon);
+  assert.equal(new Set(iconNodes(r).map(iconLease)).size,22);assert.deepEqual(titles(r),rows.map(v=>v.title));assert.deepEqual(css(r,'wallet-recommend-card').map(labelSlots),rows.map(x=>x.labels.map(v=>[v.style_type===2?'icon':'text',v.name])));
+  assert.deepEqual(requests(r),[{page:1,limit:10},{page:2,limit:10}]);assert.equal(css(r,'wallet-recommend-more').length,0);assert.equal(r.privateIO.length,1);
+ }finally{r.finish();}
+});
+test('v3 malformed label variant on append preserves prior exact image and label hosts, retry only exact next page',async()=>{
+ const rows=productList.map((v,i)=>card(v.id,{labels:[iconBadge(7,'图标 '+i,'/static/logo.png')]}));let bad=true;
+ const r=mount({products:rows,public:c=>c.data.page===2&&bad?receipt(page(2,rows,{list:[card(rows[10].id,{labels:[{...textBadge(7,'坏文字'),icon:'/static/logo.png'}]})]})):undefined});
+ try{await r.start();const first=iconNodes(r)[0],before=iconNames(r);more(r);await tick();assert.deepEqual(iconNames(r),before);assert.strictEqual(iconNodes(r)[0],first);assert.match(text(r.tree),/已显示上次读取的商品/u);
+  bad=false;retry(r);await tick();assert.deepEqual(iconNames(r),rows.map(v=>v.labels[0].name));assert.deepEqual(requests(r).map(v=>v.page),[1,2,2]);assert.equal(r.privateIO.length,1);
+ }finally{r.finish();}
+});
+test('localized label image error affects only exact row and label even with repeated label ID/source, not main picture or other labels',async()=>{
+ const rows=[card(1,{labels:[iconBadge(7,'同一标签','/static/logo.png'),iconBadge(8,'另一标签同图','/static/logo.png')]}),
+  card(2,{labels:[iconBadge(7,'同一标签','/static/logo.png')]})];const r=mount({products:rows});
+ try{await r.start();const cards=css(r,'wallet-recommend-card'),first=iconNodes(r)[0],others=iconNodes(r).slice(1),productImage=css(r,'wallet-recommend-image')[0];
+  replay(handler(first,'onError'));await tick();assert.deepEqual(labelSlots(cards[0]),[['text','同一标签'],['icon','另一标签同图']]);assert.deepEqual(labelSlots(cards[1]),[['icon','同一标签']]);
+  assert.strictEqual(iconNodes(r)[0],others[0]);assert.strictEqual(iconNodes(r)[1],others[1]);assert.strictEqual(css(r,'wallet-recommend-image')[0],productImage);
+  replay(handler(productImage,'onError'));await tick();assert.equal(css(r,'wallet-recommend-image').length,1);assert.equal(iconNodes(r).length,2);
+  assert.equal(css(r,'wallet-recommend-open').length,2);assert.equal(r.publicIO.length,1);assert.deepEqual(r.navigations,[]);
+ }finally{r.finish();}
+});
+test('absolute nearest icon expiries fall back in order without network and without retiring independent product picture or current activity',async()=>{
+ const time=clock(),r=mount({products:[card(71,{image_source:'/api/assets/9',image:imageTicket(9,at/1000+3),
+  recommendation_target:target(71,'seckill',701,new Date(at+4000).toISOString()),labels:[iconBadge(7,'第一图标','/api/assets/7',imageTicket(7,at/1000+1)),iconBadge(8,'第二图标','/api/assets/8',imageTicket(8,at/1000+2)),textBadge(9,'固定文字')]})]});
+ try{await r.start();const old=handler(css(r,'wallet-recommend-open')[0]);assert.deepEqual(iconNames(r),['第一图标','第二图标']);assert.equal(css(r,'wallet-recommend-image').length,1);
+  time.jump(1000);await tick();assert.deepEqual(iconNames(r),['第二图标']);assert.deepEqual(labels(r),['第一图标','固定文字']);assert.equal(css(r,'wallet-recommend-image').length,1);assert.doesNotMatch(text(r.tree),/部分推荐图片已过期/u);
+  time.jump(1000);await tick();assert.deepEqual(iconNames(r),[]);assert.deepEqual(labels(r),['第一图标','第二图标','固定文字']);assert.equal(css(r,'wallet-recommend-image').length,1);
+  time.jump(1000);await tick();assert.equal(css(r,'wallet-recommend-image').length,0);assert.match(text(r.tree),/部分推荐图片已过期/u);assert.equal(css(r,'wallet-recommend-open').length,1);
+  time.jump(1000);replay(old);await tick();assert.equal(css(r,'wallet-recommend-open').length,0);assert.match(text(r.tree),/活动已结束/u);assert.deepEqual(r.navigations,[]);assert.equal(r.publicIO.length,1);assert.equal(r.privateIO.length,1);
+ }finally{r.finish();time.restore();}
+});
+test('icon capability already expired before response is never installed and exact same-label fallback remains without retry or page loss',async()=>{
+ const time=clock(),wait=deferred(),r=mount({authenticated:false,public:()=>wait.promise});
+ try{await r.start();time.jump(2000);wait.resolve(receipt(page(1,[card(71,{labels:[iconBadge(7,'已失效','/api/assets/7',imageTicket(7,at/1000+1)),textBadge(8,'当前文字')]})])));await tick();
+  assert.equal(iconNodes(r).length,0);assert.deepEqual(labels(r),['已失效','当前文字']);assert.equal(css(r,'wallet-recommend-image').length,1);assert.equal(css(r,'wallet-recommend-open').length,1);
+  assert.equal(r.publicIO.length,1);assert.deepEqual(r.privateIO,[]);assert.deepEqual(r.navigations,[]);
+ }finally{wait.resolve({transport:'retired'});r.finish();time.restore();}
+});
+test('same-ID refreshed icon label has a new lease; old native callback, reused dataset and old expiry timer cannot hide fresh slot',async()=>{
+ const time=clock();let calls=0;const r=mount({public:c=>receipt(page(c.data.page,[card(71,{labels:[iconBadge(7,'标记 '+(++calls),'/api/assets/7',imageTicket(7,at/1000+(calls===1?1:20)))]})]))});
+ try{await r.start();const staleNode=iconNodes(r)[0],staleError=handler(staleNode,'onError'),staleLease=iconLease(staleNode);const oldTimer=[...time.timers.values()].find(t=>t.due===at+1000);assert.ok(oldTimer);
+  refresh(r);await tick();const fresh=iconNodes(r)[0];assert.notEqual(iconLease(fresh),staleLease);assert.deepEqual(iconNames(r),['标记 2']);
+  const native=lease=>({currentTarget:{dataset:{recommendLease:lease}},stopPropagation(){}});replay(staleError,native(staleLease));replay(handler(fresh,'onError'),native(staleLease));
+  oldTimer.fn(...oldTimer.args);time.jump(1000);await tick();assert.deepEqual(iconNames(r),['标记 2']);assert.equal(r.publicIO.length,2);
+  replay(handler(fresh,'onError'),native(iconLease(fresh)));await tick();assert.equal(iconNodes(r).length,0);assert.deepEqual(labels(r),['标记 2']);assert.equal(css(r,'wallet-recommend-image').length,1);
+ }finally{r.finish();time.restore();}
+});
+test('native recycled label dataset from another row or label slot never aliases a current icon or product event',async()=>{
+ const r=mount({platform:'MP-WEIXIN',authenticated:false,products:[card(1,{labels:[iconBadge(7,'A','/static/logo.png'),iconBadge(8,'B','/static/logo.png')]}),card(2,{labels:[iconBadge(7,'C','/static/logo.png')]})]});
+ try{await r.start();const [a,b,c]=iconNodes(r),product=css(r,'wallet-recommend-image')[0];const native=lease=>({currentTarget:{dataset:{recommendLease:lease}},stopPropagation(){}});
+  assert.notEqual(iconLease(a),iconLease(b));assert.notEqual(iconLease(a),iconLease(c));assert.notEqual(iconLease(a),product.props['data-recommend-lease']);
+  replay(handler(a,'onError'),native(iconLease(b)));replay(handler(c,'onError'),native(iconLease(a)));replay(handler(a,'onError'),native(product.props['data-recommend-lease']));replay(handler(product,'onError'),native(iconLease(a)));await tick();
+  assert.deepEqual(iconNames(r),['A','B','C']);assert.equal(css(r,'wallet-recommend-image').length,2);
+  replay(handler(c,'onError'),native(iconLease(c)));await tick();assert.deepEqual(iconNames(r),['A','B']);assert.deepEqual(labels(r),['C']);assert.equal(css(r,'wallet-recommend-image').length,2);
+ }finally{r.finish();}
+});
+for(const edge of ['actor','renew','hide','hash','document','unload'])test('stale label icon callback retires across '+edge+' and cannot hide fresh same product-label identity',async()=>{
+ const dom=browser();let calls=0;const r=mount({public:c=>receipt(page(c.data.page,[card(71,{labels:[iconBadge(7,'图标 '+(++calls),'/static/logo.png')]})]))});
+ try{await r.start();const node=iconNodes(r)[0],old=handler(node,'onError'),lease=iconLease(node);
+  if(edge==='actor')r.auth.setLogin('new-icon-synthetic',22);else if(edge==='renew')r.auth.setLogin(r.auth.token,11);
+  else if(edge==='hide'){r.hooks.onHide();r.hooks.onShow();}else if(edge==='hash'){window.location.hash='#/pages/user/index';window.location.hash='#'+WALLET;dom.w.fire('hashchange');}
+  else if(edge==='document'){document.visibilityState='hidden';document.visibilityState='visible';dom.d.fire('visibilitychange');}else r.unmount();
+  await tick();replay(old,{currentTarget:{dataset:{recommendLease:lease}},stopPropagation(){}});await tick();assert.deepEqual(r.navigations,[]);
+  if(edge==='unload'){assert.equal(iconNodes(r).length,0);assert.equal(r.publicIO.length,1);}
+  else{const fresh=iconNodes(r)[0];assert.ok(fresh);assert.notEqual(iconLease(fresh),lease);assert.deepEqual(iconNames(r),['图标 2']);assert.equal(r.publicIO.length,2);
+   replay(handler(fresh,'onError'),{currentTarget:{dataset:{recommendLease:lease}},stopPropagation(){}});await tick();assert.deepEqual(iconNames(r),['图标 2']);}
+ }finally{r.finish();assert.equal(dom.w.m.size,0);assert.equal(dom.d.m.size,0);dom.restore();}
+});
+test('retired pending public icon response cannot attach old media to fresh same row and label ID after account replacement',async()=>{
+ const a=deferred(),b=deferred();let calls=0;const r=mount({public:()=>++calls===1?a.promise:b.promise});
+ try{await r.start();r.auth.setLogin('icon-next',22);await tick();b.resolve(receipt(page(1,[card(71,{labels:[iconBadge(7,'新图标','/uploads/new.png')]})])));await tick();
+  assert.deepEqual(iconNames(r),['新图标']);assert.deepEqual(iconUrls(r),['/uploads/new.png']);a.resolve(receipt(page(1,[card(71,{labels:[iconBadge(7,'旧图标','/uploads/old.png')]})])));await tick();
+  assert.deepEqual(iconNames(r),['新图标']);assert.deepEqual(iconUrls(r),['/uploads/new.png']);assert.equal(r.publicIO.length,2);assert.deepEqual(r.navigations,[]);
+ }finally{a.resolve({transport:'retired'});b.resolve({transport:'retired'});r.finish();}
+});
+for(const platform of ['MP-WEIXIN','APP-PLUS'])test('actual '+platform+' v3 label icons use portable canonical safe media without URL global or icon navigation',async()=>{
+ const time=clock(),r=mount({platform,authenticated:false,products:[card(71,{labels:[iconBadge(7,'签名图标','/api/assets/7',imageTicket(7)),iconBadge(8,'上传图标','/uploads/label.png'),iconBadge(9,'不可用','/api/assets/9',''),textBadge(10,'文字')]})]});const saved=global.URL;
+ try{global.URL=undefined;await r.start();assert.deepEqual(iconUrls(r),[BASE+imageTicket(7),BASE+'/uploads/label.png']);assert.deepEqual(iconNames(r),['签名图标','上传图标']);assert.deepEqual(labels(r),['不可用','文字']);
+  assert.deepEqual(r.privateIO,[]);assert.deepEqual(r.navigations,[]);for(const node of iconNodes(r)){assert.equal(node.props.onTap,undefined);assert.equal(node.props.href,undefined);}
+  tap(css(r,'wallet-recommend-open')[0]);assert.deepEqual(r.navigations,['/pages/goods/detail?id=71']);assert.equal(r.publicIO.length,1);
+ }finally{global.URL=saved;r.finish();time.restore();}
+});
+test('signed v3 icon presentation and local fallback remain independent of held and failed private summary with private retry',async()=>{
+ const wait=deferred();let first=true;const r=mount({private:()=>first?(first=false,wait.promise):receipt(summary(11)),products:[card(71,{labels:[iconBadge(7,'公开图标','/static/logo.png')]})]});
+ try{await r.start();assert.equal(css(r,'wallet-balance-amount').length,0);assert.deepEqual(iconNames(r),['公开图标']);wait.resolve({transport:'private offline'});await tick();assert.match(text(r.tree),/账户余额读取失败/u);
+  replay(handler(iconNodes(r)[0],'onError'));await tick();assert.deepEqual(labels(r),['公开图标']);tap(css(r,'wallet-retry')[0]);await tick();assert.equal(text(css(r,'wallet-balance-amount')[0]),'¥10.01');
+  assert.deepEqual(labels(r),['公开图标']);assert.equal(r.publicIO.length,1);assert.equal(r.privateIO.length,2);assert.deepEqual(r.navigations,[]);
+ }finally{wait.resolve({transport:'retired'});r.finish();}
 });
