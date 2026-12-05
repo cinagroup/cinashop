@@ -1,6 +1,7 @@
 import * as ProductCouponDirectory from '@/controllers/api/v1/ProductCouponDirectoryController';
 import { buyerReviewOrder, buyerReviewSubmit, buyerReviewCommunityRetry } from '@/controllers/api/v1/BuyerReviewController';
 import { buyerInvoiceView, privateBuyerInvoiceResponse } from '@/controllers/api/v1/BuyerInvoiceController';
+import * as RefundReferenceController from '@/controllers/api/v1/RefundReferenceController';
 import * as UserExtractController from '@/controllers/api/v1/UserExtractController';
 import * as AdminWechatOpen from "@/controllers/api/v1/AdminWechatOpenController";
 import * as AdminWechatApp from '@/controllers/api/v1/AdminWechatAppController';
@@ -922,6 +923,7 @@ v1Routes.post("/order/refund/apply/:id", authMiddleware({ force: true }), PayCon
 v1Routes.post("/order/refund/cancel/:uni", authMiddleware({ force: true }), PayController.refundCancel);
 v1Routes.get("/order/refund/list", authMiddleware({ force: true }), PayController.refundList);
 v1Routes.get("/order/refund/detail/:uni", authMiddleware({ force: true }), PayController.refundDetail);
+v1Routes.get('/order/refund/reference', RefundReferenceController.privateRefundReferenceResponse, authMiddleware({ force: true, readOnly: true }), RefundReferenceController.read);
 v1Routes.get("/order/refund/reason", authMiddleware({ force: true }), OrderController.orderRefundReason);
 v1Routes.get("/order/refund/cart_info/:id", authMiddleware({ force: true }), OrderController.orderRefundCartInfo);
 v1Routes.post("/order/refund/cart_info", authMiddleware({ force: true }), OrderController.orderRefundCartInfoList);

@@ -103,6 +103,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/goods/goods_comment_con/comment_con",
   "/pages/order/refundApply",
   "/pages/order/refundList",
+  "/pages/goods/order_after_details/index",
   "/pages/order/refundDetail",
   "/pages/user/points",
   "/pages/user/integral",
@@ -328,7 +329,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/goods/lottery/grids/index": { target: "/pages/activity/lottery", coverage: "candidate_covered" },
   "/pages/goods/lottery/wheel/index": { target: "/pages/activity/lottery", coverage: "candidate_covered" },
   "/pages/goods/lottery/grids/record": { target: "/pages/activity/lotteryRecords", coverage: "candidate_covered" },
-  "/pages/goods/order_after_details/index": { target: "/pages/order/refundDetail", coverage: "partial_replacement" },
+  "/pages/goods/order_after_details/index": { target: "/pages/goods/order_after_details/index", coverage: "partial_replacement" },
   "/pages/goods/goodsDiscover/index": { target: "/pages/goods/productCommunity", coverage: "partial_replacement" },
 
   "/pages/discover/discoverUser/index": { target: "/pages/discover/workspace", coverage: "partial_replacement" },
@@ -413,6 +414,10 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
     const pattern = path === '/pages/goods/goodsDiscover/index' ? /^id=([1-9]\d{0,9})$/u : /^productId=([1-9]\d{0,9})$/u;
     const match = pattern.exec(query);
     return match && match[0] === query && Number(match[1]) <= 2_147_483_647 ? '/pages/goods/productCommunity?productId=' + match[1] : '';
+  }
+  if (path === '/pages/goods/order_after_details/index') {
+    const match = /^order_id=([A-Za-z0-9_-]{1,50})&isReturen=1$/u.exec(query);
+    return match && match[0] === query ? path + '?' + query : '';
   }
   const community = resolveCommunityPageRoute(path, query);
   if (community !== null) return community;

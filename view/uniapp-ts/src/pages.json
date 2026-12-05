@@ -387,6 +387,12 @@
       }
     },
     {
+      "path": "pages/goods/order_after_details/index",
+      "style": {
+        "navigationBarTitleText": "退款详情"
+      }
+    },
+    {
       "path": "pages/order/refundDetail",
       "style": {
         "navigationBarTitleText": "退款详情"
