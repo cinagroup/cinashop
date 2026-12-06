@@ -92,8 +92,12 @@ function encodeMetadata(value: unknown) { return JSON.stringify(value); }
 function gitRead(root: string, ...args: string[]) {
   return decoder.decode(execFileSync("git", ["-C", root, ...args], {
     maxBuffer: 32 * 1024 * 1024,
-    env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: process.env.HOME ?? "", GIT_OPTIONAL_LOCKS: "0",
-      GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
+    // Node child env is intentionally this partial allowlist, not the Worker
+    // application bindings required by the generated ProcessEnv augmentation.
+    env: ({ PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: process.env.HOME ?? "", GIT_OPTIONAL_LOCKS: "0",
+      GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" } satisfies Record<
+        "PATH" | "HOME" | "GIT_OPTIONAL_LOCKS" | "GIT_CONFIG_NOSYSTEM" | "GIT_CONFIG_GLOBAL", string
+      >) as unknown as NodeJS.ProcessEnv,
   }));
 }
 
