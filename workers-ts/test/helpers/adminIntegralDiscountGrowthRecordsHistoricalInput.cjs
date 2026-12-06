@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectAdminSeckillWechatMemberClauseHistoricalInput } = require('./adminSeckillWechatMemberClauseHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-integral-discount-growth-records-predecessors-20261206.json'));
 if (sha(raw) !== 'a5fc1ac23a8ff1113ebf1e7baaa685c7452794d4d946b04439eebd91afc02faf') throw Error('Admin integral discount and growth records immutable source proof differs');
@@ -17,7 +18,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminIntegralDiscountGrowthRecordsHistoricalInput(file, source) {
+function projectD295AdminIntegralDiscountGrowthRecordsHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin integral discount and growth records complete current source differs');
@@ -36,4 +37,7 @@ function projectAdminIntegralDiscountGrowthRecordsHistoricalInput(file, source) 
   if (!matches(predecessor,row.predecessor)) throw Error('Admin integral discount and growth records complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminIntegralDiscountGrowthRecordsHistoricalInput};
+function projectAdminIntegralDiscountGrowthRecordsHistoricalInput(file, source) {
+  return projectD295AdminIntegralDiscountGrowthRecordsHistoricalInput(file, projectAdminSeckillWechatMemberClauseHistoricalInput(file, source));
+}
+module.exports={projectAdminIntegralDiscountGrowthRecordsHistoricalInput,projectD295AdminIntegralDiscountGrowthRecordsHistoricalInput};
