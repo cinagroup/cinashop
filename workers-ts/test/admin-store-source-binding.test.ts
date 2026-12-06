@@ -16,7 +16,8 @@ import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminA
 import { restoreD291AdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
 import { restoreD292AdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
 import { restoreD293AdminDecorativeOrderNoticeAdminReport } from './helpers/adminDecorativeOrderNoticeAdminAudit';
-import { restoreAdminShippingWalletBillAdminReport } from './helpers/adminShippingWalletBillAdminAudit';
+import { restoreD294AdminShippingWalletBillAdminReport } from './helpers/adminShippingWalletBillAdminAudit';
+import { restoreAdminIntegralDiscountGrowthRecordsAdminReport } from './helpers/adminIntegralDiscountGrowthRecordsAdminAudit';
 import {STORE_FIELDS,newStoreValues,storeAction,storeCanonical,storeReceipt,type StoreAction} from '../../view/common/storeAuthor';
 
 const root=resolve(import.meta.dirname,'../..');
@@ -155,8 +156,11 @@ describe('pickup-store complete author exact source increment and immutable acce
  it('rebuilds the actual inventory with eight new executable wrappers and every predecessor call unchanged',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['434a6333541b3a4099e5427861bb8b22856dbe302e664e3e25b88f5c122779a4',779041]);
-  const d293Report=restoreAdminShippingWalletBillAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['bb37dd5169b1cb09c4c8ff24ad371a884d7f24d4a88464aa3bc5fa7fa8d0ca93',779938]);
+  const d294Report=restoreAdminIntegralDiscountGrowthRecordsAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d294Report).digest('hex'),d294Report.byteLength]).toEqual(['434a6333541b3a4099e5427861bb8b22856dbe302e664e3e25b88f5c122779a4',779041]);
+  expect((JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d294Report)) as typeof live).backend.registeredRoutes).toHaveLength(2071);
+  const d293Report=restoreD294AdminShippingWalletBillAdminReport(d294Report);
   expect([createHash('sha256').update(d293Report).digest('hex'),d293Report.byteLength]).toEqual(['14e831af407dd9f37b9cd6d78d618d7415d746527617b55bd1d80691f8861324',778394]);
   expect((JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d293Report)) as typeof live).backend.registeredRoutes).toHaveLength(2068);
   const d292Report=restoreD293AdminDecorativeOrderNoticeAdminReport(d293Report);
@@ -170,7 +174,7 @@ describe('pickup-store complete author exact source increment and immutable acce
   expect([createHash('sha256').update(d290Report).digest('hex'),d290Report.byteLength]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
   const d290Live=JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(d290Report)) as typeof live;
   expect(d290Live.backend.registeredRoutes).toHaveLength(2058);
-  expect(live.backend.registeredRoutes).toHaveLength(2071);
+  expect(live.backend.registeredRoutes).toHaveLength(2075);
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});

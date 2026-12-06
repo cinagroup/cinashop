@@ -8,7 +8,8 @@ import { restoreAdminFormSettingsLogoutAdminInput, restoreAdminFormSettingsLogou
 import { restoreAdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
 import { projectD292AdminCmsUserReadHistoricalInput } from './helpers/adminCmsUserReadHistoricalInput';
 import { projectD293AdminDecorativeOrderNoticeHistoricalInput } from './helpers/adminDecorativeOrderNoticeHistoricalInput';
-import { projectAdminShippingWalletBillHistoricalInput } from './helpers/adminShippingWalletBillHistoricalInput';
+import { projectD294AdminShippingWalletBillHistoricalInput } from './helpers/adminShippingWalletBillHistoricalInput';
+import { projectAdminIntegralDiscountGrowthRecordsHistoricalInput } from './helpers/adminIntegralDiscountGrowthRecordsHistoricalInput';
 import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 import { readUniCiHistoricalWorkflow } from './helpers/uniCiWorkflowSourceBinding';
 import { projectMigrationMergeInput } from './helpers/providerHistoricalInputs';
@@ -80,8 +81,10 @@ describe('exact current Admin definition compatibility audit predecessor', () =>
 
   it('admits only the exact physical current Admin route source before the existing Work source proof', () => {
     const current = readFileSync(resolve(root, sourceFile));
-    expect(sha(current)).toBe('a0b6c759c7af6b79452b05e4b0878212f1d2b1a47e94a748c5c6290fd7fb70f9');
-    const d293=projectAdminShippingWalletBillHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));
+    expect(sha(current)).toBe('53ff77579e5d6f2f23ecc1a7bf779871b73b0702d9077f59dc0ba7af4f354f24');
+    const d294=projectAdminIntegralDiscountGrowthRecordsHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));
+    expect(sha(Buffer.from(d294,'utf8'))).toBe('a0b6c759c7af6b79452b05e4b0878212f1d2b1a47e94a748c5c6290fd7fb70f9');
+    const d293=projectD294AdminShippingWalletBillHistoricalInput(sourceFile,d294);
     expect(sha(Buffer.from(d293,'utf8'))).toBe('a2255699423b75eeedf1f9257b98074f03064fab8d4f1f2621e5bc28c818ec4e');
     const d292=projectD293AdminDecorativeOrderNoticeHistoricalInput(sourceFile,d293);
     expect(sha(Buffer.from(d292,'utf8'))).toBe('1c24111dcc330b3acfb2829d616ae427be5ccbbc85690a473c699fbc15fe0cdd');

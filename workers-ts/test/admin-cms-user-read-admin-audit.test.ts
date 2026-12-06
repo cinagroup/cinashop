@@ -5,7 +5,8 @@ import {describe,it,expect} from 'vitest';
 import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-audit';
 import {restoreD292AdminCmsUserReadAdminReport} from './helpers/adminCmsUserReadAdminAudit';
 import {restoreAdminDecorativeOrderNoticeAdminReport} from './helpers/adminDecorativeOrderNoticeAdminAudit';
-import {restoreAdminShippingWalletBillAdminReport} from './helpers/adminShippingWalletBillAdminAudit';
+import {restoreD294AdminShippingWalletBillAdminReport} from './helpers/adminShippingWalletBillAdminAudit';
+import {restoreAdminIntegralDiscountGrowthRecordsAdminReport} from './helpers/adminIntegralDiscountGrowthRecordsAdminAudit';
 import {projectAdminDecorativeOrderNoticeHistoricalInput} from './helpers/adminDecorativeOrderNoticeHistoricalInput';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
@@ -18,9 +19,12 @@ const d292=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminDecorativeOrder
 describe('actual Admin CMS plus signed customer refund source audit successor',()=>{
  it('binds all2064 real backend AST route rows and exactly three added CMS reads, retaining all previous 869 executable call variants',()=>{
   const current=live(),currentRaw=encode(current);
-  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['434a6333541b3a4099e5427861bb8b22856dbe302e664e3e25b88f5c122779a4',779041]);
-  expect(current.backend.registeredRoutes).toHaveLength(2071);
-  const d293Raw=restoreAdminShippingWalletBillAdminReport(currentRaw);
+  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['bb37dd5169b1cb09c4c8ff24ad371a884d7f24d4a88464aa3bc5fa7fa8d0ca93',779938]);
+  expect(current.backend.registeredRoutes).toHaveLength(2075);
+  const d294Raw=restoreAdminIntegralDiscountGrowthRecordsAdminReport(currentRaw);
+  expect([sha(d294Raw),d294Raw.byteLength]).toEqual(['434a6333541b3a4099e5427861bb8b22856dbe302e664e3e25b88f5c122779a4',779041]);
+  expect((JSON.parse(decodeMembershipAuditBytes(d294Raw)) as typeof current).backend.registeredRoutes).toHaveLength(2071);
+  const d293Raw=restoreD294AdminShippingWalletBillAdminReport(d294Raw);
   expect([sha(d293Raw),d293Raw.byteLength]).toEqual(['14e831af407dd9f37b9cd6d78d618d7415d746527617b55bd1d80691f8861324',778394]);
   expect((JSON.parse(decodeMembershipAuditBytes(d293Raw)) as typeof current).backend.registeredRoutes).toHaveLength(2068);
   const report=d292(),raw=encode(report);

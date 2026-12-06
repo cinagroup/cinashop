@@ -12,7 +12,8 @@ import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminA
 import { restoreD291AdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
 import { restoreD292AdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
 import { restoreD293AdminDecorativeOrderNoticeAdminReport } from './helpers/adminDecorativeOrderNoticeAdminAudit';
-import { restoreAdminShippingWalletBillAdminReport } from './helpers/adminShippingWalletBillAdminAudit';
+import { restoreD294AdminShippingWalletBillAdminReport } from './helpers/adminShippingWalletBillAdminAudit';
+import { restoreAdminIntegralDiscountGrowthRecordsAdminReport } from './helpers/adminIntegralDiscountGrowthRecordsAdminAudit';
 import {isReviewedRouteTailReportSource,projectReviewedRouteTailReportSource} from './helpers/reviewedRouteTailReportSources';
 import {isMessageCenterPcSuccessorSource,projectMessageCenterPcPredecessor} from './helpers/messageCenterPcSuccessorSource';
 import {reverseReviewedRouteTailReport} from './helpers/reviewedRouteTailSourceBinding';
@@ -111,8 +112,11 @@ describe('exact message center CI tail preserves historical proofs and independe
  it('recomputes the complete live API report and reverses only one source SHA scalar',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputFiles=membershipContractSourceContinuity.report.inputFiles;
   expect(inputFiles).toHaveLength(329);expect(new Set([...inputFiles,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['434a6333541b3a4099e5427861bb8b22856dbe302e664e3e25b88f5c122779a4',779041]);
-  const d293Report=restoreAdminShippingWalletBillAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['bb37dd5169b1cb09c4c8ff24ad371a884d7f24d4a88464aa3bc5fa7fa8d0ca93',779938]);
+  const d294Report=restoreAdminIntegralDiscountGrowthRecordsAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d294Report).digest('hex'),d294Report.byteLength]).toEqual(['434a6333541b3a4099e5427861bb8b22856dbe302e664e3e25b88f5c122779a4',779041]);
+  expect((JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d294Report)) as typeof live).backend.registeredRoutes).toHaveLength(2071);
+  const d293Report=restoreD294AdminShippingWalletBillAdminReport(d294Report);
   expect([createHash('sha256').update(d293Report).digest('hex'),d293Report.byteLength]).toEqual(['14e831af407dd9f37b9cd6d78d618d7415d746527617b55bd1d80691f8861324',778394]);
   expect((JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d293Report)) as typeof live).backend.registeredRoutes).toHaveLength(2068);
   const d292Report=restoreD293AdminDecorativeOrderNoticeAdminReport(d293Report);
@@ -129,7 +133,7 @@ describe('exact message center CI tail preserves historical proofs and independe
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
-  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2071);
+  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2075);
   for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
    expect(sha(native(row.file).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);
   expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
