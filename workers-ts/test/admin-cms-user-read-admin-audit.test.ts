@@ -10,7 +10,8 @@ import {restoreD295AdminIntegralDiscountGrowthRecordsAdminReport} from './helper
 import {restoreD296AdminSeckillWechatMemberClauseAdminReport} from './helpers/adminSeckillWechatMemberClauseAdminAudit';
 import {restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport} from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
 import {restoreD298AdminCombinationBargainAgreementIndexAdminReport} from './helpers/adminCombinationBargainAgreementIndexAdminAudit';
-import {restoreAdminIntegralCouponLegalContentAdminReport} from './helpers/adminIntegralCouponLegalContentAdminAudit';
+import {restoreD299AdminIntegralCouponLegalContentAdminReport} from './helpers/adminIntegralCouponLegalContentAdminAudit';
+import {restoreAdminPaidMembershipSpendingEntryAdminReport} from './helpers/adminPaidMembershipSpendingEntryAdminAudit';
 import {projectAdminDecorativeOrderNoticeHistoricalInput} from './helpers/adminDecorativeOrderNoticeHistoricalInput';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
@@ -23,9 +24,12 @@ const d292=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminDecorativeOrder
 describe('actual Admin CMS plus signed customer refund source audit successor',()=>{
  it('binds all2064 real backend AST route rows and exactly three added CMS reads, retaining all previous 869 executable call variants',()=>{
   const current=live(),currentRaw=encode(current);
-  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['ce2f89bcfe64d015d35c735f24b378312e81003d7c7c1ae174f51648006f1b20',784782]);
-  expect(current.backend.registeredRoutes).toHaveLength(2097);
-  const d298Raw=restoreAdminIntegralCouponLegalContentAdminReport(currentRaw);
+  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['2e75c4a57f37b99b39c39f48bcafff4901493cf3e3892174d8fdec7fcf343204',785652]);
+  expect(current.backend.registeredRoutes).toHaveLength(2101);
+  const d299Raw=restoreAdminPaidMembershipSpendingEntryAdminReport(currentRaw);
+  expect([sha(d299Raw),d299Raw.byteLength]).toEqual(['ce2f89bcfe64d015d35c735f24b378312e81003d7c7c1ae174f51648006f1b20',784782]);
+  expect((JSON.parse(decodeMembershipAuditBytes(d299Raw)) as typeof current).backend.registeredRoutes).toHaveLength(2097);
+  const d298Raw=restoreD299AdminIntegralCouponLegalContentAdminReport(d299Raw);
   expect([sha(d298Raw),d298Raw.byteLength]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);
   expect((JSON.parse(decodeMembershipAuditBytes(d298Raw)) as typeof current).backend.registeredRoutes).toHaveLength(2093);
   const d297Raw=restoreD298AdminCombinationBargainAgreementIndexAdminReport(d298Raw);
