@@ -138,3 +138,4 @@ test('agreement list contains exactly the legacy read-only links; candidate has 
 });
 
 require('./legacy-agreement-index-entry-runtime.test.cjs');
+require('./legacy-legal-content-entry-runtime.test.cjs');

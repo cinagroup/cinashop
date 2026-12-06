@@ -451,6 +451,10 @@
       }
     },
     {
+      "path": "pages/users/privacy/index",
+      "style": { "navigationBarTitleText": "协议详情" }
+    },
+    {
       "path": "pages/user/legalContent",
       "style": {
         "navigationBarTitleText": "协议详情"
