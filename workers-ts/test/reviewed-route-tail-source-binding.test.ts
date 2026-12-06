@@ -1,3 +1,4 @@
+import {projectAgreementIndexEntryRoutes} from './helpers/agreementIndexEntryRouteBinding';
 import {projectAgentExplanationEntryRoutes} from './helpers/agentExplanationEntryRouteBinding';
 import {projectMemberClauseEntryRoutes} from './helpers/memberClauseEntryRouteBinding';
 import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
@@ -22,7 +23,8 @@ import { restoreD293AdminDecorativeOrderNoticeAdminReport } from './helpers/admi
 import { restoreD294AdminShippingWalletBillAdminReport } from './helpers/adminShippingWalletBillAdminAudit';
 import { restoreD295AdminIntegralDiscountGrowthRecordsAdminReport } from './helpers/adminIntegralDiscountGrowthRecordsAdminAudit';
 import { restoreD296AdminSeckillWechatMemberClauseAdminReport } from './helpers/adminSeckillWechatMemberClauseAdminAudit';
-import { restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
+import { restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
+import { restoreAdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';
 import {projectInviteDashboardHistoricalInput} from './helpers/inviteDashboardHistoricalInput';
 import {projectInviteDashboardRoutes,projectInviteDashboardRules} from './helpers/inviteDashboardRouteBinding';
 import {projectAccountSettingsRoutes} from './helpers/accountSettingsRouteBinding';
@@ -127,14 +129,14 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     }
     const live = JSON.parse(readNative(navFiles[0]!));
     const priorLive=JSON.parse(projectInviteDashboardHistoricalInput(navFiles[0]!,readNative(navFiles[0]!)));
-    expect(live.pages).toHaveLength(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
+    expect(live.pages).toHaveLength(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);
     expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/inviteFriend")).toEqual([{path:"pages/user/inviteFriend",style:{navigationBarTitleText:"邀请好友"}}]);
     expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/spendingRecords")).toEqual([{path:"pages/user/spendingRecords",style:{navigationBarTitleText:"消费记录"}}]);
     expect(live.pages.filter((row:{path:string})=>row.path==="pages/user/wallet")).toEqual([{path:"pages/user/wallet",style:{navigationBarTitleText:"我的账户"}}]);
-    expect({...live,pages:live.pages.filter((row:{path:string})=>!["pages/user/inviteFriend","pages/user/spendingRecords","pages/user/wallet","pages/user/settings","pages/goods/order_after_details/index","pages/goods/order_details/index","pages/users/user_bill/index","pages/users/user_vip_areer/index","pages/annex/vip_clause/index","pages/users/user_distribution_info/index"].includes(row.path))}).toEqual(priorLive);
+    expect({...live,pages:live.pages.filter((row:{path:string})=>!["pages/user/inviteFriend","pages/user/spendingRecords","pages/user/wallet","pages/user/settings","pages/goods/order_after_details/index","pages/goods/order_details/index","pages/users/user_bill/index","pages/users/user_vip_areer/index","pages/annex/vip_clause/index","pages/users/user_distribution_info/index","pages/users/user_agreement_list/index"].includes(row.path))}).toEqual(priorLive);
     expect([...clientRoutes]).toEqual([...serverRoutes]); expect(clientRules).toEqual(serverRules);
     expect([...clientRoutes].sort()).toEqual(live.pages.map((row: { path: string }) => '/' + row.path).sort());
-    expect(clientRoutes.size).toBe(168); expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);
+    expect(clientRoutes.size).toBe(169); expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);
     const successorPaths = new Set(successorPages.map(row => row.path));
     expect(live.pages.filter((row: { path: string }) => successorPaths.has(row.path))).toEqual(successorPages);
     expect({ ...priorLive, pages: priorLive.pages.filter((row: { path: string }) => !successorPaths.has(row.path)) }).toEqual(actual);
@@ -192,8 +194,11 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const inputFiles = membershipContractSourceContinuity.report.inputFiles;
     expect(inputFiles).toHaveLength(329);
     expect(new Set([...inputFiles, ...membershipLiveAuditProof.sourceChanges].map(row => row.file)).size).toBe(344);
-    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['79da7f768cadbab9f6b966947d6174eb38172af5f09414dd799ac09461e8ecd2', 783031]);
-    const d296Report=restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport(Buffer.from(pretty(live)));
+    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292', 783916]);
+    const d297Report=restoreAdminCombinationBargainAgreementIndexAdminReport(Buffer.from(pretty(live)));
+    expect([createHash('sha256').update(d297Report).digest('hex'),d297Report.byteLength]).toEqual(['79da7f768cadbab9f6b966947d6174eb38172af5f09414dd799ac09461e8ecd2',783031]);
+    expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d297Report)).backend.registeredRoutes).toHaveLength(2089);
+    const d296Report=restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport(d297Report);
     expect([createHash('sha256').update(d296Report).digest('hex'),d296Report.byteLength]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a',781432]);
     expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d296Report)).backend.registeredRoutes).toHaveLength(2082);
     const d295Report=restoreD296AdminSeckillWechatMemberClauseAdminReport(d296Report);
@@ -218,7 +223,7 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
     expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
     expect(live.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
-    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2089);
+    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2093);
     for (const source of [{ file: live.backend.file, sha256: live.backend.sha256 }, ...live.backend.rootRouteSources, ...live.frontendSources])
       expect(sha(readNative(source.file).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
     expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);

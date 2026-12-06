@@ -17,7 +17,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput(file, source) {
+function projectD297AdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin speechcraft WeChat category and agent explanation complete current source differs');
@@ -36,4 +36,6 @@ function projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput(fi
   if (!matches(predecessor,row.predecessor)) throw Error('Admin speechcraft WeChat category and agent explanation complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput};
+const {projectAdminCombinationBargainAgreementIndexHistoricalInput}=require('./adminCombinationBargainAgreementIndexHistoricalInput.cjs');
+function projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput(file,source){return projectD297AdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput(file,projectAdminCombinationBargainAgreementIndexHistoricalInput(file,source));}
+module.exports={projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput,projectD297AdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput};
