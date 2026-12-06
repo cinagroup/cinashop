@@ -1,0 +1,157 @@
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { extractStaticMigrationSql } from "../scripts/data-migration/schema-source-extraction";
+import { proveExplicitMaintenancePair, proveStaticSqlConstants, sourceProofSha256 } from "../scripts/data-migration/schema-constant-source-proof";
+import { collectSchemaConstantSourceProof, readSchemaConstantSourceProofFixture,
+  verifySchemaConstantSourceProof, main, type SourceProofReport } from "../scripts/schema-constant-source-proof-report";
+
+describe("supplemental immutable schema declaration source proof", () => {
+  it("proves only exact previously unresolved exported SQL constants and their earlier literal dependencies", () => {
+    const sourceName = "src/migrations/synthetic-constant.ts";
+    const source = [
+      'const HEADER = "CREATE TABLE public.";',
+      'const BODY = "fixture (id int PRIMARY KEY);";',
+      'const TRAILER = `\\n-- exact footer\\n`;',
+      'const JOINED = HEADER + BODY;',
+      'export const DDL_SQL = `${JOINED}${TRAILER}`;',
+      'export const DDL_ALIAS_SQL = DDL_SQL;',
+      'const unexported_SQL = DDL_SQL;',
+      'export const LOOKS_STATIC_SQL = "CREATE TABLE public.extra (id int);";',
+    ].join("\n");
+    const original = extractStaticMigrationSql(source, sourceName);
+    expect(original.unresolved.map(x=>x.symbol)).toEqual(["DDL_SQL","DDL_ALIAS_SQL"]);
+    expect(original.staticSqlLiterals.map(x=>x.symbol)).toEqual(["LOOKS_STATIC_SQL"]);
+    const proofs=proveStaticSqlConstants(source,sourceName);
+    expect(proofs.map(p=>p.metadata.symbol)).toEqual(["DDL_SQL","DDL_ALIAS_SQL"]);
+    const exact="CREATE TABLE public.fixture (id int PRIMARY KEY);\n-- exact footer\n";
+    for(const proof of proofs){
+      expect(proof.value).toBe(exact);
+      expect(proof.metadata.sourceSha256).toBe(sourceProofSha256(source));
+      expect(proof.metadata.valueSha256).toBe(sourceProofSha256(exact));
+      expect(proof.metadata.valueBytes).toBe(new TextEncoder().encode(exact).length);
+      for(const range of [proof.metadata.expression,proof.metadata.declaration,
+        ...proof.metadata.dependencies.flatMap(d=>[d.declaration,d.initializer])])
+        expect(range.sha256).toBe(sourceProofSha256(source.slice(range.start,range.end)));
+      expect(JSON.stringify(proof.metadata)).not.toContain("CREATE TABLE");
+      expect(proof.metadata.expression.line).toBeGreaterThan(0);
+    }
+    expect(proofs[0].metadata.dependencies.map(d=>d.symbol)).toEqual(["BODY","HEADER","JOINED","TRAILER"]);
+    expect(proofs[1].metadata.dependencies.map(d=>d.symbol)).toEqual(["BODY","DDL_SQL","HEADER","JOINED","TRAILER"]);
+    // The actual existing extraction is still unresolved and is not mutated.
+    expect(extractStaticMigrationSql(source,sourceName)).toEqual(original);
+  });
+
+  it("refuses dynamic or ambiguous binding, interpolation, calls, imports, writes, coercion and unsupported expression forms", () => {
+    const cases = [
+      'import { EXTERNAL } from "elsewhere"; export const DDL_SQL = EXTERNAL;',
+      'const A = "CREATE "; export const DDL_SQL = A + String("TABLE x");',
+      'const A = {sql:"CREATE TABLE x"}; export const DDL_SQL = A.sql;',
+      'let A = "CREATE TABLE x"; export const DDL_SQL = A;',
+      'export let DDL_SQL = "CREATE TABLE x";',
+      'export const DDL_SQL = A; const A = "CREATE TABLE x";',
+      'const A = "CREATE TABLE x"; const A = "other"; export const DDL_SQL = A;',
+      'const A = "CREATE TABLE x"; function independent(A:string){return A} export const DDL_SQL = A;',
+      'const A = "CREATE TABLE x"; function independent(){const A="other";return A} export const DDL_SQL = A;',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; A="other";',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; A+="other";',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; A++;',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; [A]=["other"];',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; ({field:A}={field:"other"});',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; for(A of []){}',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; DDL_SQL="other";',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; A.field="other";',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; A! = "other";',
+      'const A = "CREATE TABLE x"; export const DDL_SQL=A; (A as string)="other";',
+      'export const DDL_SQL = "CREATE " + 123;',
+      'export const DDL_SQL = `CREATE TABLE ${"x"}`;',
+      'const A = "CREATE"; export const DDL_SQL = `${A + " table"}`;',
+      'const A = "CREATE TABLE x"; export const DDL_SQL = A as string;',
+      'export const DDL_SQL = sql`CREATE TABLE x`;',
+      'export const DDL_SQL = `CREATE ${(() => { throw Error("must not run") })()}`;',
+      'const A=B; const B=A; export const DDL_SQL=A;',
+      'export const DDL_SQL=MISSING;',
+    ];
+    for(const source of cases){
+      expect(extractStaticMigrationSql(source,"synthetic.ts").unresolved.length).toBeGreaterThan(0);
+      expect(proveStaticSqlConstants(source,"synthetic.ts")).toEqual([]);
+    }
+  });
+
+  it("bounds proof depth, value size and UTF-8 representability without executing anything", () => {
+    const deep=['const A0="CREATE TABLE x";',...Array.from({length:40},(_,i)=>'const A'+(i+1)+'=A'+i+';'),'export const DDL_SQL=A40;'].join("\n");
+    expect(proveStaticSqlConstants(deep,"deep.ts")).toEqual([]);
+    const large='const A='+JSON.stringify("x".repeat(2_000_001))+'; export const DDL_SQL=A;';
+    expect(proveStaticSqlConstants(large,"large.ts")).toEqual([]);
+    expect(proveStaticSqlConstants('const A="\\uD800";export const DDL_SQL=A;',"invalid-unicode.ts")).toEqual([]);
+    expect(proveStaticSqlConstants('const A="😀";export const DDL_SQL=A;',"unicode.ts")[0].metadata.valueBytes).toBe(4);
+    expect(()=>proveStaticSqlConstants('export const BAD_SQL = "unterminated',"broken.ts")).toThrow();
+  });
+
+  it("allows only an exact entire maintenance SQL suffix with full leading blank/comment lines", () => {
+    const source='const DDL = "CREATE TABLE public.fixture (id integer);\\n"; export const DDL_SQL=DDL;';
+    const proof=proveStaticSqlConstants(source,"synthetic.ts")[0];
+    const path="src/migrations/maintenance/0000_fixture.sql",prefix="-- reviewed header\r\n\n";
+    const full=prefix+proof.value;
+    expect(proveExplicitMaintenancePair(proof,path,full)).toEqual({
+      maintenancePath:path,maintenanceBytes:new TextEncoder().encode(full).length,maintenanceSha256:sourceProofSha256(full),
+      leadingCommentPrefixBytes:new TextEncoder().encode(prefix).length,leadingCommentPrefixSha256:sourceProofSha256(prefix),
+      sourceName:"synthetic.ts",sourceSha256:sourceProofSha256(source),symbol:"DDL_SQL",
+      valueBytes:proof.metadata.valueBytes,valueSha256:proof.metadata.valueSha256,
+    });
+    expect(proveExplicitMaintenancePair(proof,path,proof.value)?.leadingCommentPrefixBytes).toBe(0);
+    for(const other of ["BEGIN;\n"+proof.value,"/* owner */\n"+proof.value,"-- no newline "+proof.value,
+      "-- invalid\u2028 fiscal line\n"+proof.value,
+      prefix+proof.value+"\n",prefix+proof.value.replace("integer","bigint"),prefix+proof.value.replace("fixture","different")])
+      expect(proveExplicitMaintenancePair(proof,path,other)).toBeNull();
+    expect(proveExplicitMaintenancePair({...proof,value:proof.value+"changed"},path,full+"changed")).toBeNull();
+  });
+
+  it("binds the exact tracked 652-file cohort and 11 independent maintenance pairs without changing the existing failed gate", () => {
+    const workerRoot=resolve(import.meta.dirname,"..");
+    const head=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(execFileSync("git",["-C",workerRoot,"rev-parse","HEAD"])).trim();
+    const fixture=readSchemaConstantSourceProofFixture(workerRoot);
+    const report=collectSchemaConstantSourceProof(workerRoot,head);
+    verifySchemaConstantSourceProof(report,fixture);
+    expect(report.cohort).toMatchObject({files:652,topLevelTypeScript:440,numberedRootSql:183,explicitMaintenanceSql:29});
+    expect(report.existing).toMatchObject({unresolved:659,staticLiterals:36,externalTables:287,workerDeclaredTables:393,externalOnly:0,workerOnly:106,columnDrift:0});
+    expect(report.supplemental).toMatchObject({provenConstants:67,recognizedCreateTableExpressions:66,exactMaintenancePairs:11,pairedWorkerOnlyTables:15});
+    expect(report.maintenancePairs.map(p=>p.maintenancePath)).toEqual([
+      "src/migrations/maintenance/0184_admin_product_editor_operation.sql",
+      "src/migrations/maintenance/0185_admin_product_video_upload.sql",
+      "src/migrations/maintenance/0186_supplier_product_video_upload.sql",
+      "src/migrations/maintenance/0187_product_video_gc.sql",
+      "src/migrations/maintenance/0190_supplier_product_copy_operation.sql",
+      "src/migrations/maintenance/0191_supplier_order_edit_operation.sql",
+      "src/migrations/maintenance/0192_legacy_order_gain_partition.sql",
+      "src/migrations/maintenance/0194_supplier_offline_payment_operation.sql",
+      "src/migrations/maintenance/0195_supplier_manual_refund.sql",
+      "src/migrations/maintenance/0196_supplier_proactive_refund.sql",
+      "src/migrations/maintenance/0197_supplier_extract_application.sql",
+    ]);
+    expect(report.interpretation).toBe("supplemental-source-proof-not-installed-catalog");
+    expect(report.installationEquivalenceProven).toBe(false);
+    expect(report.completeStaticSqlExtraction).toBe(false);
+    expect(report.unresolvedListExhaustive).toBe(false);
+    expect(report.strictGateChanged).toBe(false);
+    expect(report.maintenanceIncludedInNumberedRootComparison).toBe(false);
+    expect(report.proofMetadata).toHaveLength(67);
+    expect(JSON.stringify(report)).not.toContain("CREATE TABLE public.");
+    for(const change of [
+      (copy:typeof fixture)=>{copy.cohort.files--;},
+      (copy:typeof fixture)=>{copy.existing.unresolved--;},
+      (copy:typeof fixture)=>{copy.supplemental.pairedWorkerOnlyTables++;},
+      (copy:typeof fixture)=>{copy.maintenancePairs.pop();},
+      (copy:typeof fixture)=>{copy.maintenancePairs[0].leadingCommentPrefixSha256="invalid";},
+      (copy:typeof fixture)=>{copy.protectedGateInputsSha256["scripts/mysql-to-postgres.ts"]="invalid";},
+    ]) {
+      const copy=structuredClone(fixture);change(copy);expect(()=>verifySchemaConstantSourceProof(report,copy)).toThrow();
+    }
+    const alteredProof=structuredClone(report);
+    alteredProof.proofMetadata[0].valueSha256="invalid";
+    expect(()=>verifySchemaConstantSourceProof(alteredProof,fixture)).toThrow();
+    const falseAcceptance={...report,installationEquivalenceProven:true} as unknown as SourceProofReport;
+    expect(()=>verifySchemaConstantSourceProof(falseAcceptance,fixture)).toThrow();
+    expect(()=>main(["--head",head,"--override"])).toThrow();
+  },30_000);
+});

@@ -1,0 +1,212 @@
+/**
+ * Supplemental metadata-only declaration proof. Explicitly not installation
+ * equivalence, migration execution, a replacement for schema-audit, or a
+ * reason to waive its existing failures.
+ */
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { extractStaticMigrationSql } from "./data-migration/schema-source-extraction.js";
+import { comparePostgresDefinitions, parseCreateTables } from "./data-migration/schema-audit.js";
+import { proveStaticSqlConstants, proveExplicitMaintenancePair, sourceProofSha256,
+  type ExplicitMaintenancePair, type StaticConstantProofMetadata } from "./data-migration/schema-constant-source-proof.js";
+
+const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+const utf8 = new TextEncoder();
+const BASELINE_FIXTURE = "test/fixtures/schema-constant-source-proof-20261206.json";
+const REPO_WORKER = "workers-ts/";
+const MAX_FILE_BYTES = 4_000_000;
+const MAX_COHORT_FILES = 2_000;
+const PROTECTED_GATE_INPUTS = [
+  "scripts/data-migration/schema-source-extraction.ts",
+  "scripts/data-migration/schema-audit.ts",
+  "scripts/data-migration/manifest.ts",
+  "scripts/mysql-to-postgres.ts",
+  "package.json",
+  "package-lock.json",
+] as const;
+
+export interface CohortBinding {
+  files: number;
+  topLevelTypeScript: number;
+  numberedRootSql: number;
+  explicitMaintenanceSql: number;
+  immutableEntriesSha256: string;
+}
+interface PairMetadata extends ExplicitMaintenancePair {
+  tableCount: number;
+  workerOnlyTableCount: number;
+  declaredTableNamesSha256: string;
+}
+export interface SourceProofFixture {
+  version: 1;
+  baselineHead: string;
+  baselineTree: string;
+  cohort: CohortBinding;
+  protectedGateInputsSha256: Record<string, string>;
+  existing: {
+    unresolved: number;
+    staticLiterals: number;
+    externalTables: number;
+    workerDeclaredTables: number;
+    externalOnly: number;
+    workerOnly: number;
+    columnDrift: number;
+    workerOnlyNamesSha256: string;
+  };
+  supplemental: {
+    provenConstants: number;
+    recognizedCreateTableExpressions: number;
+    proofMetadataSha256: string;
+    exactMaintenancePairs: number;
+    pairedWorkerOnlyTables: number;
+    pairedWorkerOnlyNamesSha256: string;
+  };
+  maintenancePairs: PairMetadata[];
+}
+export interface SourceProofReport {
+  version: 1;
+  candidateHead: string;
+  candidateTree: string;
+  interpretation: "supplemental-source-proof-not-installed-catalog";
+  cohort: CohortBinding;
+  protectedGateInputsSha256: Record<string, string>;
+  existing: SourceProofFixture["existing"];
+  supplemental: SourceProofFixture["supplemental"];
+  maintenancePairs: PairMetadata[];
+  proofMetadata: StaticConstantProofMetadata[];
+  installationEquivalenceProven: false;
+  completeStaticSqlExtraction: false;
+  unresolvedListExhaustive: false;
+  strictGateChanged: false;
+  maintenanceIncludedInNumberedRootComparison: false;
+}
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+function exactHash(value: string) { return /^[a-f0-9]{40}$/u.test(value) && value.length === 40; }
+function encodeMetadata(value: unknown) { return JSON.stringify(value); }
+
+function gitRead(root: string, ...args: string[]) {
+  return decoder.decode(execFileSync("git", ["-C", root, ...args], {
+    maxBuffer: 32 * 1024 * 1024,
+    env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: process.env.HOME ?? "", GIT_OPTIONAL_LOCKS: "0",
+      GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
+  }));
+}
+
+/** Only exact Git-tracked public Worker SQL/TS cohorts. No source-schema input,
+ * private PHP paths, env overrides, module evaluation, or arbitrary files. */
+export function collectSchemaConstantSourceProof(workerRoot: string, candidateHead: string): SourceProofReport {
+  assert(exactHash(candidateHead), "A full exact Git candidate SHA is required");
+  const root = gitRead(workerRoot, "rev-parse", "--show-toplevel").trim();
+  assert(resolve(root, "workers-ts") === resolve(workerRoot), "Expected the repository Worker root");
+  assert(gitRead(root, "rev-parse", candidateHead + "^{commit}").trim() === candidateHead, "Candidate commit identity mismatch");
+  const candidateTree = gitRead(root, "rev-parse", candidateHead + "^{tree}").trim();
+  // Bind the exact existing parser/gate and locked tool inputs. The current
+  // imported parser source cannot drift from the selected Git candidate.
+  const protectedGateInputsSha256: Record<string, string> = {};
+  for (const path of PROTECTED_GATE_INPUTS) {
+    const exact = gitRead(root, "show", candidateHead + ":" + REPO_WORKER + path);
+    const current = decoder.decode(readFileSync(resolve(workerRoot, path)));
+    assert(exact===current, "Protected gate working copy differs from selected candidate");
+    protectedGateInputsSha256[path] = sourceProofSha256(exact);
+  }
+  const files = gitRead(root, "ls-tree", "-r", "-z", "--name-only", candidateHead, "--", "workers-ts/src/migrations", "workers-ts/migrations")
+    .split("\0").filter(Boolean);
+  const numbers = files.filter(p => /^workers-ts\/migrations\/\d+[^/]*\.sql$/iu.test(p)).sort();
+  const maintenance = files.filter(p => /^workers-ts\/src\/migrations\/maintenance\/[^/]+\.sql$/u.test(p)).sort();
+  const typescript = ["workers-ts/src/services/MigrationService.ts",
+    ...files.filter(p => /^workers-ts\/src\/migrations\/[^/]+\.ts$/u.test(p)).sort()];
+  const ordered = [...typescript, ...numbers, ...maintenance];
+  assert(ordered.length <= MAX_COHORT_FILES && new Set(ordered).size === ordered.length, "Unexpected proof cohort shape");
+  const inputs = new Map<string, string>();
+  for (const file of ordered) {
+    assert(file.startsWith(REPO_WORKER) && !file.includes("\n") && !file.includes("\r"), "Unexpected tracked migration path");
+    const source = gitRead(root, "show", candidateHead + ":" + file);
+    assert(utf8.encode(source).length <= MAX_FILE_BYTES, "Migration source exceeds supplemental proof bounds");
+    inputs.set(file, source);
+  }
+  const digestEntries = ordered.map(path => {
+    const source = inputs.get(path)!;
+    return { path, bytes: utf8.encode(source).length, sha256: sourceProofSha256(source) };
+  });
+  const cohort: CohortBinding = { files: ordered.length, topLevelTypeScript: typescript.length,
+    numberedRootSql: numbers.length, explicitMaintenanceSql: maintenance.length,
+    immutableEntriesSha256: sourceProofSha256(encodeMetadata(digestEntries)) };
+  const extracts = typescript.map(path => extractStaticMigrationSql(inputs.get(path)!, path.slice(REPO_WORKER.length)));
+  const existingLiterals = extracts.flatMap(x => x.staticSqlLiterals);
+  const rawSources = typescript.map(path => inputs.get(path)!).join("\n");
+  const externalSql = numbers.map(path => inputs.get(path)!).join("\n");
+  // Exactly the existing raw+literal declaration comparison, not a changed gate.
+  const drift = comparePostgresDefinitions(externalSql, [rawSources, ...existingLiterals.map(l => l.sql)].join("\n"));
+  const only = new Set(drift.workerOnlyTables);
+  const existing: SourceProofFixture["existing"] = {
+    unresolved: extracts.reduce((n,x) => n+x.unresolved.length,0), staticLiterals: existingLiterals.length,
+    externalTables: drift.externalTableCount, workerDeclaredTables: drift.workerTableCount,
+    externalOnly: drift.externalOnlyTables.length, workerOnly: drift.workerOnlyTables.length,
+    columnDrift: drift.columnDrift.length, workerOnlyNamesSha256: sourceProofSha256([...only].sort().join("\n")),
+  };
+
+  const proofs = typescript.flatMap(path => proveStaticSqlConstants(inputs.get(path)!, path.slice(REPO_WORKER.length)));
+  const proofMetadata = proofs.map(p => p.metadata);
+  const proofTableNames = proofs.map(p => [...parseCreateTables(p.value,"postgres").keys()].sort());
+  const maintenancePairs: PairMetadata[] = [], pairedWorkerOnly = new Set<string>();
+  for (const [index, proof] of proofs.entries()) {
+    const pairs = maintenance.map(path => proveExplicitMaintenancePair(proof, path.slice(REPO_WORKER.length), inputs.get(path)!))
+      .filter((p): p is ExplicitMaintenancePair => p !== null);
+    assert(pairs.length <= 1, "Ambiguous explicit maintenance mapping (no one-to-one proof)");
+    if (!pairs.length) continue;
+    const tables = proofTableNames[index], workerOnlyTables = tables.filter(t => only.has(t));
+    for (const name of workerOnlyTables) pairedWorkerOnly.add(name);
+    maintenancePairs.push({ ...pairs[0], tableCount: tables.length, workerOnlyTableCount: workerOnlyTables.length,
+      declaredTableNamesSha256: sourceProofSha256(tables.join("\n")) });
+  }
+  assert(new Set(maintenancePairs.map(p => p.maintenancePath)).size === maintenancePairs.length, "Duplicate explicit maintenance mapping");
+  maintenancePairs.sort((a,b) => a.maintenancePath < b.maintenancePath ? -1 : a.maintenancePath > b.maintenancePath ? 1 : 0);
+  const supplemental: SourceProofFixture["supplemental"] = {
+    provenConstants: proofMetadata.length, recognizedCreateTableExpressions: proofTableNames.filter(t=>t.length>0).length,
+    proofMetadataSha256: sourceProofSha256(encodeMetadata(proofMetadata)), exactMaintenancePairs: maintenancePairs.length,
+    pairedWorkerOnlyTables: pairedWorkerOnly.size, pairedWorkerOnlyNamesSha256: sourceProofSha256([...pairedWorkerOnly].sort().join("\n")),
+  };
+  return { version:1,candidateHead,candidateTree,interpretation:"supplemental-source-proof-not-installed-catalog",
+    cohort,protectedGateInputsSha256,existing,supplemental,maintenancePairs,proofMetadata,
+    installationEquivalenceProven:false,completeStaticSqlExtraction:false,unresolvedListExhaustive:false,
+    strictGateChanged:false,maintenanceIncludedInNumberedRootComparison:false };
+}
+
+/** A changed, added, removed, ambiguous or mismatched definition is not
+ * accepted by the immutable current cohort proof. */
+export function verifySchemaConstantSourceProof(report: SourceProofReport, fixture: SourceProofFixture): void {
+  assert(report.version===1 && fixture.version===1 && exactHash(fixture.baselineHead) && exactHash(fixture.baselineTree), "Invalid supplemental proof fixture version or baseline");
+  for (const key of ["cohort","protectedGateInputsSha256","existing","supplemental","maintenancePairs"] as const)
+    assert(encodeMetadata(report[key])===encodeMetadata(fixture[key]), "Supplemental proof fixture mismatch: "+key);
+  assert(report.proofMetadata.length===report.supplemental.provenConstants &&
+    sourceProofSha256(encodeMetadata(report.proofMetadata))===report.supplemental.proofMetadataSha256,
+    "Supplemental expression proof metadata mismatch");
+  assert(report.installationEquivalenceProven===false && report.completeStaticSqlExtraction===false &&
+    report.unresolvedListExhaustive===false && report.strictGateChanged===false &&
+    report.maintenanceIncludedInNumberedRootComparison===false, "Supplemental proof cannot grant installation authority");
+}
+
+export function readSchemaConstantSourceProofFixture(workerRoot: string): SourceProofFixture {
+  return JSON.parse(decoder.decode(readFileSync(resolve(workerRoot,BASELINE_FIXTURE)))) as SourceProofFixture;
+}
+
+export function main(args: readonly string[]=process.argv.slice(2)): void {
+  assert(args.length===2 && args[0]==="--head" && exactHash(args[1]), "Usage: schema-constant-source-proof-report.ts --head <exact candidate SHA>");
+  const workerRoot=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+  const report=collectSchemaConstantSourceProof(workerRoot,args[1]);
+  verifySchemaConstantSourceProof(report,readSchemaConstantSourceProofFixture(workerRoot));
+  process.stdout.write(JSON.stringify(report,null,2)+"\n");
+}
+
+if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+  try { main(); } catch {
+    // Keep the CLI output metadata-only even on a malformed source.
+    process.stderr.write("Supplemental schema source proof failed. Existing schema-audit unchanged.\n");
+    process.exitCode=1;
+  }
+}
