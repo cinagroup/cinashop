@@ -81,3 +81,6 @@ require('./system-form-definition-route-runtime.test.cjs');
 
 // Retain the exact legacy article-list path in the existing Admin navigation run.
 require('./cms-article-list-route-runtime.test.cjs');
+
+// Retain both independent legacy decorative list destinations in mandatory navigation.
+require('./decorative-definition-route-runtime.test.cjs');

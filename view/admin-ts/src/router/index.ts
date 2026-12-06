@@ -469,6 +469,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "marketing/activity-frame",
+        alias: "/admin/marketing/activity_frame",
         name: "activity-frame",
         component: () => import("@/pages/marketing/ActivityFrameList.vue"),
         meta: { title: "活动边框" },
@@ -481,6 +482,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "marketing/activity-background",
+        alias: "/admin/marketing/activity_background",
         name: "activity-background",
         component: () => import("@/pages/marketing/ActivityBackgroundList.vue"),
         meta: { title: "活动背景" },
