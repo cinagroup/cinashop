@@ -567,6 +567,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "kefu/speechcraft",
+        alias: "/admin/setting/store_service/speechcraft",
         name: "speechcraft",
         component: () => import("@/pages/kefu/Speechcraft.vue"),
         meta: { title: "客服话术" },

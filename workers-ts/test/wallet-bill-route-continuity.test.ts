@@ -1,3 +1,4 @@
+import {projectAgentExplanationEntryRoutes} from './helpers/agentExplanationEntryRouteBinding';
 import {projectMemberClauseEntryRoutes} from './helpers/memberClauseEntryRouteBinding';
 import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
 import {createHash} from 'node:crypto';
@@ -14,11 +15,12 @@ describe('actual physical wallet-bill notice bridge and unchanged managed canoni
  it('adds one exact raw page before the existing canonical ledger, retains all164 ordered predecessors and both actual registries',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
   const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(167);expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(167);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
-  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_vip_areer/index'&&r!=='/pages/annex/vip_clause/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');
+  expect(routes).toHaveLength(168);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(168);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_vip_areer/index'&&r!=='/pages/annex/vip_clause/index'&&r!=='/pages/users/user_distribution_info/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');
   expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'余额明细'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectAgentExplanationEntryRoutes(clientRoutes)).toEqual(projectAgentExplanationEntryRoutes(serverRoutes));
   expect(projectMemberClauseEntryRoutes(clientRoutes)).toEqual(projectMemberClauseEntryRoutes(serverRoutes));
   expect(projectGrowthEntryRoutes(clientRoutes)).toEqual(projectGrowthEntryRoutes(serverRoutes));
   expect(projectWalletBillRoutes(clientRoutes)).toEqual(projectWalletBillRoutes(serverRoutes));

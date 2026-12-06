@@ -57,8 +57,8 @@ function mount(options={}){
 test('actual legacy member clause raw registration adds only one physical route before canonical preserving prior166 and managed canonical paid-member target',()=>{
  const r=mount({authenticated:false});try{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')),routes=manifest.pages.map(p=>'/'+p.path),nav=r.load(path.join(root,'src/config/navigation.ts'));
- assert.equal(routes.length,167);assert.equal(new Set(routes).size,167);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'会员协议');
- assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');
+ assert.equal(routes.length,168);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(new Set(routes).size,168);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'会员协议');
+ assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_distribution_info/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');
  assert.deepEqual(nav.LEGACY_ROUTE_RULES[PAGE],{target:CANONICAL,coverage:'candidate_covered'});
  assert.equal(nav.resolveRegisteredPageRoute(PAGE),CANONICAL);assert.equal(nav.resolveRegisteredPageRoute(CANONICAL),CANONICAL);assert.equal(nav.resolveRegisteredPageRoute(PAGE,'from=menu'),CANONICAL+'?from=menu');
  assert.deepEqual(urls(r),[]);assert.deepEqual(r.io,[]);

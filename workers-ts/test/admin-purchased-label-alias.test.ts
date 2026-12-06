@@ -1,3 +1,4 @@
+import {projectAgentExplanationEntryRoutes} from './helpers/agentExplanationEntryRouteBinding';
 import {projectMemberClauseEntryRoutes} from './helpers/memberClauseEntryRouteBinding';
 import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
 import {projectWalletBillRoutes} from './helpers/walletBillRouteBinding';
@@ -175,7 +176,7 @@ describe('purchased-label Admin route mounts', () => {
 
   it('validates the entire live navigation set, including review and invoice routes', () => {
     const dated = projectRoutesToMembership(REGISTERED_PAGE_ROUTES);
-    expect(REGISTERED_PAGE_ROUTES.size).toBe(167);expect(projectMemberClauseEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(166);expect(projectGrowthEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(165);expect(projectWalletBillRoutes(REGISTERED_PAGE_ROUTES).size).toBe(164);expect(projectOrderNoticeRoutes(REGISTERED_PAGE_ROUTES).size).toBe(163);expect(projectRefundReferenceRoutes(REGISTERED_PAGE_ROUTES).size).toBe(162);
+    expect(REGISTERED_PAGE_ROUTES.size).toBe(168);expect(projectAgentExplanationEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(167);expect(projectMemberClauseEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(166);expect(projectGrowthEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(165);expect(projectWalletBillRoutes(REGISTERED_PAGE_ROUTES).size).toBe(164);expect(projectOrderNoticeRoutes(REGISTERED_PAGE_ROUTES).size).toBe(163);expect(projectRefundReferenceRoutes(REGISTERED_PAGE_ROUTES).size).toBe(162);
     expect(REGISTERED_PAGE_ROUTES.has("/pages/user/wallet")).toBe(true);
     expect(REGISTERED_PAGE_ROUTES.has("/pages/user/spendingRecords")).toBe(true);
     expect(REGISTERED_PAGE_ROUTES.has("/pages/user/inviteFriend")).toBe(true);

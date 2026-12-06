@@ -86,6 +86,7 @@ jobs:
             -f migrations/0049_system_forms_and_config_tabs.sql \
             -f migrations/0053_bargain_user_help.sql \
             -f migrations/0054_product_assurance_and_visit_analytics.sql \
+            -f migrations/0055_customer_service_feedback_and_speechcraft.sql \
             -f migrations/0056_distribution_relationships.sql \
             -f migrations/0057_user_friend_relationships.sql \
             -f migrations/0058_user_search_and_visit.sql \
@@ -95,6 +96,7 @@ jobs:
             -f migrations/0067_attachment_storage.sql \
             -f migrations/0070_lottery_domain.sql \
             -f migrations/0071_wechat_reply_content.sql \
+            -f migrations/0072_wechat_qrcode.sql \
             -f migrations/0085_external_notification_delivery.sql \
             -f migrations/0122_wechat_callback_pipeline.sql \
             -f migrations/0126_product_sku_retirement.sql \

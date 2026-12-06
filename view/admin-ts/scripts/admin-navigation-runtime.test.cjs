@@ -90,3 +90,6 @@ require('./shipping-definition-route-runtime.test.cjs');
 
 // Retain the exact no-ID legacy integral category definition list.
 require('./integral-category-definition-route-runtime.test.cjs');
+
+// Retain the exact old platform speechcraft no-ID list.
+require('./speechcraft-definition-route-runtime.test.cjs');
