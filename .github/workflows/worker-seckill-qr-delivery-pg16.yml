@@ -109,5 +109,7 @@ jobs:
             -f src/migrations/maintenance/0209_lottery_invitation_qr.sql
           psql 'postgresql://qr_fixture:qr_fixture@127.0.0.1:5432/cinashop_qr_hosted' -X -1 -v ON_ERROR_STOP=1 \
             -f migrations/0185_review_community_sync.sql
+          psql 'postgresql://qr_fixture:qr_fixture@127.0.0.1:5432/cinashop_qr_hosted' -X -1 -v ON_ERROR_STOP=1 \
+            -f migrations/0169_coupon_template_catalog.sql
       - name: Exercise production delivery SQL with competing consumers
         run: node node_modules/vitest/vitest.mjs run --config hosted-test/seckill-qr-delivery.vitest.mjs

@@ -96,3 +96,6 @@ require('./speechcraft-definition-route-runtime.test.cjs');
 
 // Retain the exact old no-ID combination definition list.
 require('./combination-definition-route-runtime.test.cjs');
+
+// Retain the exact old no-ID coupon template definition list.
+require('./coupon-template-definition-route-runtime.test.cjs');

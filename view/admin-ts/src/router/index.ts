@@ -870,6 +870,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "marketing/coupon-templates",
+        alias: "/admin/marketing/store_coupon/index",
         name: "coupon-templates",
         component: () => import("@/pages/marketing/CouponTemplates.vue"),
         meta: { title: "优惠券模板" },

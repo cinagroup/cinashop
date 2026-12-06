@@ -1,0 +1,32 @@
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,expect,it} from 'vitest';
+import {REGISTERED_PAGE_ROUTES as clientRoutes,LEGACY_ROUTE_RULES as clientRules,resolveRegisteredPageRoute as clientResolve} from '../../view/uniapp-ts/src/config/navigation';
+import {REGISTERED_PAGE_ROUTES as serverRoutes,LEGACY_ROUTE_RULES as serverRules,resolveRegisteredPageRoute as serverResolve} from '../src/services/content/FabRouteRegistry';
+import {fabLink} from '../src/services/admin/AdminFabSettingsInput';
+import {projectLegalContentEntryRoutes} from './helpers/legalContentEntryRouteBinding';
+const root=resolve(import.meta.dirname,'../..'),raw='/pages/users/privacy/index',modern='/pages/user/legalContent';
+const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+describe('actual public legal content raw bridge and unchanged managed destination',()=>{
+ it('adds one exact public old physical page immediately before canonical and retains all169 previous ordered routes',()=>{
+  const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8')),routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
+  expect(routes).toHaveLength(170);expect(new Set(routes).size).toBe(170);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');
+  expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'协议详情'}}]);
+  expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
+  expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectLegalContentEntryRoutes(clientRoutes)).toEqual(projectLegalContentEntryRoutes(serverRoutes));
+ });
+ it('preserves the full managed aliases and canonical public legal content path instead of the raw bridge',()=>{
+  expect(clientRules).toEqual(serverRules);expect(Object.keys(clientRules)).toHaveLength(116);expect(sha(clientRules)).toBe('999eff98f3839e4998368616d86e0093f21de43486a0863e450ce922b0013827');
+  expect(clientRules[raw]).toEqual({target:modern,coverage:'partial_replacement'});
+  for(const resolver of [clientResolve,serverResolve]){expect(resolver(raw)).toBe(modern);expect(resolver(modern)).toBe(modern);expect(resolver(raw,'from=menu')).toBe(resolver(modern,'from=menu'));}
+  for(const type of ['user','privacy','cancel','supplier','payVip']){for(const resolver of [clientResolve,serverResolve])expect(resolver(raw,'type='+type)).toBe(modern+'?type='+type);expect(fabLink(raw+'?type='+type)).toMatchObject({target:modern+'?type='+type,kind:'page',partial:true});}
+  expect(fabLink(raw)).toMatchObject({target:modern,kind:'page',partial:true});
+ });
+ it('rejects predecessor and incomplete or tampered complete route images',()=>{
+  const prior=projectLegalContentEntryRoutes(clientRoutes);expect(prior.size).toBe(169);expect(prior.has(raw)).toBe(false);expect(prior.has(modern)).toBe(true);
+  for(const bad of [prior,new Set([...clientRoutes,'/pages/nonexistent']),new Set([...clientRoutes].filter(r=>r!==modern))])expect(()=>projectLegalContentEntryRoutes(bad)).toThrow('complete current registered routes differ');
+ });
+});
