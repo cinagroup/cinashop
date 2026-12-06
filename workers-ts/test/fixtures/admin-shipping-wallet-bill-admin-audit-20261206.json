@@ -1,0 +1,78 @@
+{
+  "schema": "admin-shipping-wallet-bill-admin-audit/v1",
+  "predecessorCommit": "c2adae78f2cfb15b86d24936ebefb3730eea7276",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "a0b6c759c7af6b79452b05e4b0878212f1d2b1a47e94a748c5c6290fd7fb70f9",
+  "predecessorBackendSha256": "a2255699423b75eeedf1f9257b98074f03064fab8d4f1f2621e5bc28c818ec4e",
+  "currentReport": {
+    "bytes": 779041,
+    "sha256": "434a6333541b3a4099e5427861bb8b22856dbe302e664e3e25b88f5c122779a4",
+    "gitBlobSha1": "8d65c6c9a5ee8d6765aa8611a638a8db8449fa11"
+  },
+  "predecessorReport": {
+    "bytes": 778394,
+    "sha256": "14e831af407dd9f37b9cd6d78d618d7415d746527617b55bd1d80691f8861324",
+    "gitBlobSha1": "2b161545ffc39d9f9b80b7e0e148733bd1a48971"
+  },
+  "currentRouteCount": 2071,
+  "predecessorRouteCount": 2068,
+  "addedRoutes": [
+    {
+      "index": 866,
+      "route": {
+        "method": "GET",
+        "path": "/setting/shipping_templates/list",
+        "line": 1282,
+        "handler": "AdminShippingReadCompatibility.list",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 867,
+      "route": {
+        "method": "GET",
+        "path": "/setting/shipping_templates/:id/edit",
+        "line": 1283,
+        "handler": "AdminShippingReadCompatibility.detail",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 868,
+      "route": {
+        "method": "GET",
+        "path": "/setting/shipping_templates/city_list",
+        "line": 1284,
+        "handler": "AdminShippingReadCompatibility.cities",
+        "availability": "executable"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 866,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 866,
+      "end": 1152,
+      "addedLineDelta": 4
+    },
+    {
+      "start": 1152,
+      "end": 2068,
+      "addedLineDelta": 0
+    }
+  ],
+  "rootRouteSourceChanges": [],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}

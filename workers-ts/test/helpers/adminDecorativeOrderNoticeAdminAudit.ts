@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {decodeMembershipAuditBytes,verifyMembershipImage} from './membershipAuditReaderSourceBinding';
+import {restoreAdminShippingWalletBillAdminReport} from './adminShippingWalletBillAdminAudit';
 type Image=Parameters<typeof verifyMembershipImage>[1];
 type Route={method:string;path:string;line:number;handler:string;availability:string;source?:string};
 type Counts={callSites:number;pathVariants:number;registered:number;executable:number;controlledUnavailable:number;unregistered:number;unresolved:number};
@@ -23,7 +24,7 @@ if(proof.schema!=='admin-decorative-order-notice-admin-audit/v1'||proof.predeces
   proof.rootRouteSourceChanges.length!==1||proof.rootRouteSourceChanges[0]!.index!==2||proof.rootRouteSourceChanges[0]!.file!=='workers-ts/src/routes/v1/index.ts')
   throw Error('Admin decorative exact live audit scope differs');
 
-export function restoreAdminDecorativeOrderNoticeAdminReport(source:Buffer):Buffer{
+export function restoreD293AdminDecorativeOrderNoticeAdminReport(source:Buffer):Buffer{
  verifyMembershipImage(source,proof.currentReport);
  const report=JSON.parse(decodeMembershipAuditBytes(source)) as Report;
  const backend=report.backend,routes=backend.registeredRoutes;
@@ -53,4 +54,8 @@ export function restoreAdminDecorativeOrderNoticeAdminReport(source:Buffer):Buff
  const previous=Buffer.from(JSON.stringify(report,null,2)+'\n');
  verifyMembershipImage(previous,proof.predecessorReport);
  return previous;
+}
+
+export function restoreAdminDecorativeOrderNoticeAdminReport(source:Buffer):Buffer{
+ return restoreD293AdminDecorativeOrderNoticeAdminReport(restoreAdminShippingWalletBillAdminReport(source));
 }
