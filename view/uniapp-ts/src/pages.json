@@ -441,6 +441,10 @@
       }
     },
     {
+      "path": "pages/users/user_agreement_list/index",
+      "style": { "navigationBarTitleText": "用户协议" }
+    },
+    {
       "path": "pages/user/agreements",
       "style": {
         "navigationBarTitleText": "用户协议"

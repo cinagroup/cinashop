@@ -136,3 +136,5 @@ test('agreement list contains exactly the legacy read-only links; candidate has 
   ]);
   assert.doesNotMatch(source, /cancel\/user|rand_code|<form|@submit/);
 });
+
+require('./legacy-agreement-index-entry-runtime.test.cjs');
