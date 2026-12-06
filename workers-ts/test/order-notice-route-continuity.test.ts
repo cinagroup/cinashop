@@ -1,0 +1,48 @@
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,expect,it} from 'vitest';
+import {REGISTERED_PAGE_ROUTES as clientRoutes,LEGACY_ROUTE_RULES as clientRules,resolveRegisteredPageRoute as clientResolve} from '../../view/uniapp-ts/src/config/navigation';
+import {REGISTERED_PAGE_ROUTES as serverRoutes,LEGACY_ROUTE_RULES as serverRules,resolveRegisteredPageRoute as serverResolve} from '../src/services/content/FabRouteRegistry';
+import {fabLink} from '../src/services/admin/AdminFabSettingsInput';
+import {projectOrderNoticeRoutes,projectOrderNoticeRules,projectD292OrderNoticeHistoricalDestination} from './helpers/orderNoticeRouteBinding';
+const root=resolve(import.meta.dirname,'../..'),page='/pages/goods/order_details/index',modern='/pages/order/detail';
+const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+describe('actual distinct old order notice identity and exact paired routes',()=>{
+ it('registers one exact old notice page before canonical detail and retains all163 prior ordered physical pages and both actual registries',()=>{
+  const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
+  const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
+  expect(routes).toHaveLength(164);expect(new Set(routes).size).toBe(164);expect(routes[routes.indexOf(page)+1]).toBe(modern);
+  expect(sha(routes.filter((p:string)=>p!==page))).toBe('0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');
+  expect(manifest.pages.filter((v:{path:string})=>v.path===page.slice(1))).toEqual([{path:page.slice(1),style:{navigationBarTitleText:'订单通知'}}]);
+  expect(existsSync(resolve(root,'view/uniapp-ts/src'+page+'.vue'))).toBe(true);
+  expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());expect(clientRules).toEqual(serverRules);
+  expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectOrderNoticeRoutes(serverRoutes)).toEqual(projectOrderNoticeRoutes(clientRoutes));
+  expect(projectOrderNoticeRules(clientRules)[page]).toEqual({target:modern,coverage:'candidate_covered',queryAliases:{order_id:'orderId'}});
+ });
+ it('retains the literal old business reference for current owner resolution and does not directly open an ordinary or membership order receipt',()=>{
+  expect(clientRules[page]).toEqual({target:page,coverage:'partial_replacement'});
+  for(const ref of ['notice_1','ABC-1','001','hy_membership18','Z'.repeat(32)]){
+   const q='order_id='+ref,target=page+'?'+q;
+   expect(clientResolve(page,q)).toBe(target);expect(serverResolve(page,q)).toBe(target);
+   expect(fabLink(target)).toMatchObject({target,kind:'page',partial:true});
+  }
+  for(const resolver of [clientResolve,serverResolve]){
+   expect(resolver(modern,'orderId=notice_1')).toBe(modern+'?orderId=notice_1');
+   expect(resolver('/pages/user/spendingRecords')).toBe('/pages/user/spendingRecords');
+   expect(resolver('/pages/goods/order_after_details/index','order_id=refund_1&isReturen=1')).toBe('/pages/goods/order_after_details/index?order_id=refund_1&isReturen=1');
+  }
+  expect(projectD292OrderNoticeHistoricalDestination(clientRules,'order_id=abc&from=share')).toBe(modern+'?orderId=abc&from=share');
+ });
+ it('rejects unregistered query shapes, encodings, duplication, mixed identity and excessive literal length in both actual registries',()=>{
+  for(const q of ['', 'order_id=', 'orderId=1','order_id=%31','order_id=1&id=1','order_id=1&uid=7','order_id=1&from=share','order_id=1&order_id=2','order_id=1\n','order_id='+ 'x'.repeat(33),'order_id=a.b','order_id=a+b','order_id=a/b']){
+   expect(clientResolve(page,q),q).toBe('');expect(serverResolve(page,q),q).toBe('');expect(()=>fabLink(page+(q?'?'+q:''))).toThrow();
+  }
+ });
+ it('historical projection rejects complete predecessor, changed, missing, reordered and unknown input images',()=>{
+  const prior=projectOrderNoticeRoutes(clientRoutes),rules=projectOrderNoticeRules(clientRules);
+  expect(prior.has(page)).toBe(false);expect(prior.has(modern)).toBe(true);expect(rules[page]?.target).toBe(modern);
+  for(const invalid of [prior,new Set([...clientRoutes,'/pages/unknown']),new Set([...clientRoutes].filter(p=>p!==modern))])expect(()=>projectOrderNoticeRoutes(invalid)).toThrow('complete current registered routes differ');
+  for(const invalid of [rules,{...clientRules,[page]:{target:page,coverage:'candidate_covered'}},Object.fromEntries(Object.entries(clientRules).reverse())])expect(()=>projectOrderNoticeRules(invalid)).toThrow('complete current route aliases differ');
+ });
+});

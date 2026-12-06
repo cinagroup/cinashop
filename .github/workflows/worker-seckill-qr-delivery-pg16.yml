@@ -78,6 +78,7 @@ jobs:
             -f migrations/0041_promotion_catalog.sql \
             -f migrations/0042_activity_catalog.sql \
             -f migrations/0045_finance_ledgers.sql \
+            -f migrations/0046_integral_orders.sql \
             -f migrations/0047_product_metadata_and_system_groups.sql \
             -f migrations/0049_system_forms_and_config_tabs.sql \
             -f migrations/0053_bargain_user_help.sql \
@@ -85,6 +86,7 @@ jobs:
             -f migrations/0056_distribution_relationships.sql \
             -f migrations/0057_user_friend_relationships.sql \
             -f migrations/0058_user_search_and_visit.sql \
+            -f migrations/0061_paid_membership_core.sql \
             -f migrations/0062_coupon_relationship_evidence.sql \
             -f migrations/0063_store_fulfillment_identity.sql \
             -f migrations/0067_attachment_storage.sql \

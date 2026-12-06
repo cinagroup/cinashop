@@ -95,6 +95,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/user/phone",
   "/pages/order/confirm",
   "/pages/order/list",
+  "/pages/goods/order_details/index",
   "/pages/order/detail",
   "/pages/order/express",
   "/pages/order/reply",
@@ -191,8 +192,6 @@ export const TAB_ROUTES = new Set<string>([
   "/pages/cart/index",
   "/pages/user/index",
 ] as const);
-
-const orderIdAlias = { order_id: "orderId" } as const;
 
 /**
  * Only routes with a real target are listed. A partial replacement deliberately
@@ -318,11 +317,7 @@ export const LEGACY_ROUTE_RULES: Readonly<Record<string, LegacyRouteRule>> = {
   "/pages/goods/goods_logistics/index": { target: "/pages/order/express", coverage: "candidate_covered" },
   "/pages/goods/goods_return_list/index": { target: "/pages/order/refundList", coverage: "candidate_covered" },
   "/pages/goods/goods_return/index": { target: "/pages/order/refundApply", coverage: "candidate_covered" },
-  "/pages/goods/order_details/index": {
-    target: "/pages/order/detail",
-    coverage: "candidate_covered",
-    queryAliases: orderIdAlias,
-  },
+  "/pages/goods/order_details/index": { target: "/pages/goods/order_details/index", coverage: "partial_replacement" },
   "/pages/goods/order_list/index": { target: "/pages/order/list", coverage: "candidate_covered" },
   "/pages/goods/order_refund_goods/index": { target: "/pages/order/refundApply", coverage: "partial_replacement" },
   "/pages/goods/order_confirm/index": { target: "/pages/order/confirm", coverage: "candidate_covered" },
@@ -414,6 +409,10 @@ export function resolveRegisteredPageRoute(path: string, query = ""): string {
     const pattern = path === '/pages/goods/goodsDiscover/index' ? /^id=([1-9]\d{0,9})$/u : /^productId=([1-9]\d{0,9})$/u;
     const match = pattern.exec(query);
     return match && match[0] === query && Number(match[1]) <= 2_147_483_647 ? '/pages/goods/productCommunity?productId=' + match[1] : '';
+  }
+  if (path === '/pages/goods/order_details/index') {
+    const match = /^order_id=([A-Za-z0-9_-]{1,32})$/u.exec(query);
+    return match && match[0] === query ? path + '?' + query : '';
   }
   if (path === '/pages/goods/order_after_details/index') {
     const match = /^order_id=([A-Za-z0-9_-]{1,50})&isReturen=1$/u.exec(query);

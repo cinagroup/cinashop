@@ -1,3 +1,4 @@
+import {projectOrderNoticeRoutes} from './helpers/orderNoticeRouteBinding';
 import {projectRefundReferenceRoutes} from './helpers/refundReferenceRouteBinding';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -9,7 +10,7 @@ const root=resolve(import.meta.dirname,'../..'),route='/pages/user/spendingRecor
 describe('member spending actual page and paired routing, exact predecessor (historical only)',()=>{
   it('registers a single new page on the paired registries, distinct from member level',()=>{
     const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
-    expect(manifest.pages).toHaveLength(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);
+    expect(manifest.pages).toHaveLength(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);
     expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'消费记录'}}]);
     expect(existsSync(resolve(root,'view/uniapp-ts/src'+route+'.vue'))).toBe(true);
     expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);

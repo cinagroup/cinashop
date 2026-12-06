@@ -1,3 +1,4 @@
+import { projectD292OrderNoticeHistoricalDestination } from './helpers/orderNoticeRouteBinding';
 import { readMembershipRightsHistoricalFile as readFileSync, reverseMembershipRightsRegisteredRoutes, reverseMembershipRightsLegacyRules } from './helpers/membershipRightsSourceBinding';
 import { projectStandaloneFrontendParityDatedRoutes, projectStandaloneFrontendParityDatedRules } from './helpers/standaloneFrontendParityHistoricalRoutes';
 import { readStandaloneFrontendParityMergedSource } from './helpers/standaloneFrontendParityMergedSource';
@@ -254,8 +255,12 @@ describe("UniApp manifest and legacy-navigation parity", () => {
     expect(resolveRegisteredPageRoute("/pages/index/index")).toBe("/pages/index/index");
     expect(resolveRegisteredPageRoute("/pages/user/couponProducts", "couponId=60"))
       .toBe("/pages/user/couponProducts?couponId=60");
-    expect(resolveRegisteredPageRoute("/pages/goods/order_details/index", "order_id=abc&from=share"))
+    // This standalone assertion describes the exact D292 legacy alias.
+    // The current raw notification entry has its independently scoped query.
+    expect(projectD292OrderNoticeHistoricalDestination(currentClientRules, "order_id=abc&from=share"))
       .toBe("/pages/order/detail?orderId=abc&from=share");
+    expect(resolveRegisteredPageRoute("/pages/goods/order_details/index", "order_id=abc&from=share")).toBe("");
+    expect(resolveRegisteredPageRoute("/pages/goods/order_details/index", "order_id=abc")).toBe("/pages/goods/order_details/index?order_id=abc");
     expect(resolveRegisteredPageRoute("/pages/goods/goods_search/index", "searchVal=tea"))
       .toBe("/pages/goods/search?keyword=tea");
     expect(resolveRegisteredPageRoute("/pages/activity/goods_seckill/index"))
