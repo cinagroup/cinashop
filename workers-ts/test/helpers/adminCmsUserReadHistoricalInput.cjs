@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectAdminDecorativeOrderNoticeHistoricalInput } = require('./adminDecorativeOrderNoticeHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-cms-user-read-predecessors-20261205.json'));
 if (sha(raw) !== '5b095306d556711d2ad6272d5d2c1abeccc43fb99d9617a1bb8ce82ee4db4940') throw Error('Admin CMS and user read immutable source proof differs');
@@ -17,7 +18,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminCmsUserReadHistoricalInput(file, source) {
+function projectD292AdminCmsUserReadHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin CMS and user read complete current source differs');
@@ -36,4 +37,7 @@ function projectAdminCmsUserReadHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Admin CMS and user read complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminCmsUserReadHistoricalInput};
+function projectAdminCmsUserReadHistoricalInput(file, source) {
+  return projectD292AdminCmsUserReadHistoricalInput(file, projectAdminDecorativeOrderNoticeHistoricalInput(file, source));
+}
+module.exports={projectAdminCmsUserReadHistoricalInput,projectD292AdminCmsUserReadHistoricalInput};

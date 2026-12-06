@@ -4,5 +4,6 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 const binding=require(resolve(import.meta.dirname,'adminCmsUserReadHistoricalInput.cjs')) as {
   projectAdminCmsUserReadHistoricalInput(file:string,source:string):string;
+  projectD292AdminCmsUserReadHistoricalInput(file:string,source:string):string;
 };
-export const {projectAdminCmsUserReadHistoricalInput}=binding;
+export const {projectAdminCmsUserReadHistoricalInput,projectD292AdminCmsUserReadHistoricalInput}=binding;
