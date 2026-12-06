@@ -425,6 +425,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "activity/combinations",
+        alias: "/admin/marketing/store_combination/index",
         name: "combinations",
         component: () => import("@/pages/activity/Combinations.vue"),
         meta: { title: "拼团商品" },

@@ -93,3 +93,6 @@ require('./integral-category-definition-route-runtime.test.cjs');
 
 // Retain the exact old platform speechcraft no-ID list.
 require('./speechcraft-definition-route-runtime.test.cjs');
+
+// Retain the exact old no-ID combination definition list.
+require('./combination-definition-route-runtime.test.cjs');

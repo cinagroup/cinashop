@@ -1,0 +1,31 @@
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,expect,it} from 'vitest';
+import {REGISTERED_PAGE_ROUTES as clientRoutes,LEGACY_ROUTE_RULES as clientRules,resolveRegisteredPageRoute as clientResolve} from '../../view/uniapp-ts/src/config/navigation';
+import {REGISTERED_PAGE_ROUTES as serverRoutes,LEGACY_ROUTE_RULES as serverRules,resolveRegisteredPageRoute as serverResolve} from '../src/services/content/FabRouteRegistry';
+import {fabLink} from '../src/services/admin/AdminFabSettingsInput';
+import {projectAgreementIndexEntryRoutes} from './helpers/agreementIndexEntryRouteBinding';
+const root=resolve(import.meta.dirname,'../..'),raw='/pages/users/user_agreement_list/index',modern='/pages/user/agreements';
+const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+describe('actual public agreement index raw bridge and unchanged managed destination',()=>{
+ it('adds one exact public old physical page immediately before canonical and retains all168 previous ordered routes',()=>{
+  const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8')),routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
+  expect(routes).toHaveLength(169);expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');
+  expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'用户协议'}}]);
+  expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
+  expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectAgreementIndexEntryRoutes(clientRoutes)).toEqual(projectAgreementIndexEntryRoutes(serverRoutes));
+ });
+ it('preserves the full managed aliases and canonical public agreement index path instead of the raw bridge',()=>{
+  expect(clientRules).toEqual(serverRules);expect(Object.keys(clientRules)).toHaveLength(116);expect(sha(clientRules)).toBe('999eff98f3839e4998368616d86e0093f21de43486a0863e450ce922b0013827');
+  expect(clientRules[raw]).toEqual({target:modern,coverage:'candidate_covered'});
+  for(const resolver of [clientResolve,serverResolve]){expect(resolver(raw)).toBe(modern);expect(resolver(modern)).toBe(modern);expect(resolver(raw,'from=menu')).toBe(resolver(modern,'from=menu'));}
+  expect(fabLink(raw)).toMatchObject({target:modern,kind:'page'});
+ });
+ it('rejects predecessor and incomplete or tampered complete route images',()=>{
+  const prior=projectAgreementIndexEntryRoutes(clientRoutes);expect(prior.size).toBe(168);expect(prior.has(raw)).toBe(false);expect(prior.has(modern)).toBe(true);
+  for(const bad of [prior,new Set([...clientRoutes,'/pages/nonexistent']),new Set([...clientRoutes].filter(r=>r!==modern))])expect(()=>projectAgreementIndexEntryRoutes(bad)).toThrow('complete current registered routes differ');
+ });
+});

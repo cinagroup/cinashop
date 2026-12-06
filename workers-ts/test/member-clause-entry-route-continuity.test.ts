@@ -1,3 +1,4 @@
+import {projectAgreementIndexEntryRoutes} from './helpers/agreementIndexEntryRouteBinding';
 import {projectAgentExplanationEntryRoutes} from './helpers/agentExplanationEntryRouteBinding';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
@@ -13,8 +14,8 @@ describe('actual physical membership clause bridge and unchanged managed paid-me
  it('adds exactly one old physical page before canonical and retains all166 prior ordered routes in both actual registries',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
   const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(168);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(new Set(routes).size).toBe(168);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
-  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_distribution_info/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');
+  expect(routes).toHaveLength(169);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_distribution_info/index'&&r!=='/pages/users/user_agreement_list/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');
   expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'会员协议'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());

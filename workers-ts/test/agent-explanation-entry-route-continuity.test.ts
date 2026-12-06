@@ -1,3 +1,4 @@
+import {projectAgreementIndexEntryRoutes} from './helpers/agreementIndexEntryRouteBinding';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -11,11 +12,12 @@ const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('he
 describe('actual public agent explanation raw bridge and unchanged managed destination',()=>{
  it('adds one exact public old physical page immediately before canonical and retains all167 previous ordered routes',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8')),routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(168);expect(new Set(routes).size).toBe(168);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
-  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');
+  expect(routes).toHaveLength(169);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_agreement_list/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');
   expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'分销说明'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectAgreementIndexEntryRoutes(clientRoutes)).toEqual(projectAgreementIndexEntryRoutes(serverRoutes));
   expect(projectAgentExplanationEntryRoutes(clientRoutes)).toEqual(projectAgentExplanationEntryRoutes(serverRoutes));
  });
  it('preserves the full managed aliases and canonical public explanation path instead of the raw bridge',()=>{

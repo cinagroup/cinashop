@@ -113,6 +113,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/user/settings",
   "/pages/user/profile",
   "/pages/user/memberCode",
+  "/pages/users/user_agreement_list/index",
   "/pages/user/agreements",
   "/pages/user/legalContent",
   "/pages/user/couponCenter",
