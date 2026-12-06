@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectAdminIntegralDiscountGrowthRecordsHistoricalInput } = require('./adminIntegralDiscountGrowthRecordsHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-shipping-wallet-bill-predecessors-20261206.json'));
 if (sha(raw) !== '7f75ffbc943c9b1b1bc723a0e7acb347040300266ead63485babcbda5761bda3') throw Error('Admin shipping and wallet bill immutable source proof differs');
@@ -17,7 +18,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminShippingWalletBillHistoricalInput(file, source) {
+function projectD294AdminShippingWalletBillHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin shipping and wallet bill complete current source differs');
@@ -36,4 +37,7 @@ function projectAdminShippingWalletBillHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Admin shipping and wallet bill complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminShippingWalletBillHistoricalInput};
+function projectAdminShippingWalletBillHistoricalInput(file, source) {
+  return projectD294AdminShippingWalletBillHistoricalInput(file, projectAdminIntegralDiscountGrowthRecordsHistoricalInput(file, source));
+}
+module.exports={projectAdminShippingWalletBillHistoricalInput,projectD294AdminShippingWalletBillHistoricalInput};
