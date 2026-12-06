@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectAdminShippingWalletBillHistoricalInput } = require('./adminShippingWalletBillHistoricalInput.cjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-decorative-order-notice-predecessors-20261206.json'));
 if (sha(raw) !== 'f562669acadb24ec5595a15c2ee6e644613e31e2a256cfae4a6289a57e725602') throw Error('Admin decorative and order notice immutable source proof differs');
@@ -17,7 +18,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminDecorativeOrderNoticeHistoricalInput(file, source) {
+function projectD293AdminDecorativeOrderNoticeHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin decorative and order notice complete current source differs');
@@ -36,4 +37,7 @@ function projectAdminDecorativeOrderNoticeHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Admin decorative and order notice complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminDecorativeOrderNoticeHistoricalInput};
+function projectAdminDecorativeOrderNoticeHistoricalInput(file, source) {
+  return projectD293AdminDecorativeOrderNoticeHistoricalInput(file, projectAdminShippingWalletBillHistoricalInput(file, source));
+}
+module.exports={projectAdminDecorativeOrderNoticeHistoricalInput,projectD293AdminDecorativeOrderNoticeHistoricalInput};

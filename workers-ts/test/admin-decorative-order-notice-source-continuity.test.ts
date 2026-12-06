@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
-import {projectAdminDecorativeOrderNoticeHistoricalInput} from './helpers/adminDecorativeOrderNoticeHistoricalInput';
+import {projectAdminShippingWalletBillHistoricalInput} from './helpers/adminShippingWalletBillHistoricalInput';
+import {projectAdminDecorativeOrderNoticeHistoricalInput,projectD293AdminDecorativeOrderNoticeHistoricalInput} from './helpers/adminDecorativeOrderNoticeHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
@@ -55,10 +56,10 @@ describe('exact Admin decorative and order notice successor (historical inputs o
     expect(projectAdminDecorativeOrderNoticeHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);
-    const before=projectAdminDecorativeOrderNoticeHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
+    const actual=projectAdminShippingWalletBillHistoricalInput(row.file,physical(row.file));expect(image(actual)).toEqual(row.current);
+    const before=projectD293AdminDecorativeOrderNoticeHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
     expect(actual).not.toBe(before);
     for(const invalid of [before,actual+'\n',actual.slice(1),actual.replace(/^[\s\S]/u,actual[0]==='a'?'b':'a')])
-      expect(()=>projectAdminDecorativeOrderNoticeHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
+      expect(()=>projectD293AdminDecorativeOrderNoticeHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
   });
 });
