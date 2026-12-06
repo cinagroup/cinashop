@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {decodeMembershipAuditBytes,verifyMembershipImage} from './membershipAuditReaderSourceBinding';
+import {restoreAdminDecorativeOrderNoticeAdminReport} from './adminDecorativeOrderNoticeAdminAudit';
 type Image=Parameters<typeof verifyMembershipImage>[1];
 type Route={method:string;path:string;line:number;handler:string;availability:string;source?:string};
 type Counts={callSites:number;pathVariants:number;registered:number;executable:number;controlledUnavailable:number;unregistered:number;unresolved:number};
@@ -23,7 +24,7 @@ if(proof.schema!=='admin-cms-user-read-admin-audit/v1'||proof.predecessorCommit!
   proof.rootRouteSourceChanges.length!==1||proof.rootRouteSourceChanges[0]!.index!==2||proof.rootRouteSourceChanges[0]!.file!=='workers-ts/src/routes/v1/index.ts')
   throw Error('Admin CMS exact live audit scope differs');
 
-export function restoreAdminCmsUserReadAdminReport(source:Buffer):Buffer{
+export function restoreD292AdminCmsUserReadAdminReport(source:Buffer):Buffer{
  verifyMembershipImage(source,proof.currentReport);
  const report=JSON.parse(decodeMembershipAuditBytes(source)) as Report;
  const backend=report.backend,routes=backend.registeredRoutes;
@@ -53,4 +54,8 @@ export function restoreAdminCmsUserReadAdminReport(source:Buffer):Buffer{
  const previous=Buffer.from(JSON.stringify(report,null,2)+'\n');
  verifyMembershipImage(previous,proof.predecessorReport);
  return previous;
+}
+
+export function restoreAdminCmsUserReadAdminReport(source:Buffer):Buffer{
+ return restoreD292AdminCmsUserReadAdminReport(restoreAdminDecorativeOrderNoticeAdminReport(source));
 }

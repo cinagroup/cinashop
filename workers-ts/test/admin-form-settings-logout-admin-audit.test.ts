@@ -6,7 +6,8 @@ import { buildAdminFrontendApiAuditReport } from '../scripts/admin-frontend-api-
 import { decodeMembershipAuditBytes } from './helpers/membershipAuditReaderSourceBinding';
 import { restoreAdminFormSettingsLogoutAdminInput, restoreAdminFormSettingsLogoutAdminReport, restoreD291AdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
 import { restoreAdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
-import { projectAdminCmsUserReadHistoricalInput } from './helpers/adminCmsUserReadHistoricalInput';
+import { projectD292AdminCmsUserReadHistoricalInput } from './helpers/adminCmsUserReadHistoricalInput';
+import { projectAdminDecorativeOrderNoticeHistoricalInput } from './helpers/adminDecorativeOrderNoticeHistoricalInput';
 import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 import { readUniCiHistoricalWorkflow } from './helpers/uniCiWorkflowSourceBinding';
 import { projectMigrationMergeInput } from './helpers/providerHistoricalInputs';
@@ -78,8 +79,10 @@ describe('exact current Admin definition compatibility audit predecessor', () =>
 
   it('admits only the exact physical current Admin route source before the existing Work source proof', () => {
     const current = readFileSync(resolve(root, sourceFile));
-    expect(sha(current)).toBe('1c24111dcc330b3acfb2829d616ae427be5ccbbc85690a473c699fbc15fe0cdd');
-    const d291=projectAdminCmsUserReadHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));
+    expect(sha(current)).toBe('a2255699423b75eeedf1f9257b98074f03064fab8d4f1f2621e5bc28c818ec4e');
+    const d292=projectAdminDecorativeOrderNoticeHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));
+    expect(sha(Buffer.from(d292,'utf8'))).toBe('1c24111dcc330b3acfb2829d616ae427be5ccbbc85690a473c699fbc15fe0cdd');
+    const d291=projectD292AdminCmsUserReadHistoricalInput(sourceFile,d292);
     expect(sha(Buffer.from(d291,'utf8'))).toBe('b5b5db51d02569aed9488f7ab48e3c1a6e92effd03131a2be7ae020b6ba1f420');
     const before = restoreAdminFormSettingsLogoutAdminInput(sourceFile, current);
     expect(sha(before)).toBe('23015586bcb532317004f5287bd1b27f3d585460e2f206c6780435a77b193ca1');

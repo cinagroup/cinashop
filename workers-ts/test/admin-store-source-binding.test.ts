@@ -14,7 +14,8 @@ import {membershipContractSourceContinuity} from './helpers/membershipContractSo
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
 import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminAudit';
 import { restoreD291AdminFormSettingsLogoutAdminReport } from './helpers/adminFormSettingsLogoutAdminAudit';
-import { restoreAdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
+import { restoreD292AdminCmsUserReadAdminReport } from './helpers/adminCmsUserReadAdminAudit';
+import { restoreAdminDecorativeOrderNoticeAdminReport } from './helpers/adminDecorativeOrderNoticeAdminAudit';
 import {STORE_FIELDS,newStoreValues,storeAction,storeCanonical,storeReceipt,type StoreAction} from '../../view/common/storeAuthor';
 
 const root=resolve(import.meta.dirname,'../..');
@@ -153,15 +154,19 @@ describe('pickup-store complete author exact source increment and immutable acce
  it('rebuilds the actual inventory with eight new executable wrappers and every predecessor call unchanged',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['4a575229c4d7ffb874ae714a634bd6edf134c625439d101dfc6442fbbdbfbc93',777497]);
-  const d291Report=restoreAdminCmsUserReadAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['14e831af407dd9f37b9cd6d78d618d7415d746527617b55bd1d80691f8861324',778394]);
+  const d292Report=restoreAdminDecorativeOrderNoticeAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d292Report).digest('hex'),d292Report.byteLength]).toEqual(['4a575229c4d7ffb874ae714a634bd6edf134c625439d101dfc6442fbbdbfbc93',777497]);
+  const d292Live=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d292Report)) as typeof live;
+  expect(d292Live.backend.registeredRoutes).toHaveLength(2064);
+  const d291Report=restoreD292AdminCmsUserReadAdminReport(d292Report);
   expect([createHash('sha256').update(d291Report).digest('hex'),d291Report.byteLength]).toEqual(['18e8776c84e6bcce910fa023f406beadaf9df1f44dafcfe567a5d4a41205d818',776935]);
   expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d291Report)).backend.registeredRoutes).toHaveLength(2061);
   const d290Report=restoreD291AdminFormSettingsLogoutAdminReport(d291Report);
   expect([createHash('sha256').update(d290Report).digest('hex'),d290Report.byteLength]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
   const d290Live=JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(d290Report)) as typeof live;
   expect(d290Live.backend.registeredRoutes).toHaveLength(2058);
-  expect(live.backend.registeredRoutes).toHaveLength(2064);
+  expect(live.backend.registeredRoutes).toHaveLength(2068);
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});

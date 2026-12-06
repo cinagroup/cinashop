@@ -1,0 +1,100 @@
+{
+  "schema": "admin-decorative-order-notice-admin-audit/v1",
+  "predecessorCommit": "6d8b1f4a582240c75055b2d2fa9afaefe792de9e",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "a2255699423b75eeedf1f9257b98074f03064fab8d4f1f2621e5bc28c818ec4e",
+  "predecessorBackendSha256": "1c24111dcc330b3acfb2829d616ae427be5ccbbc85690a473c699fbc15fe0cdd",
+  "currentReport": {
+    "bytes": 778394,
+    "sha256": "14e831af407dd9f37b9cd6d78d618d7415d746527617b55bd1d80691f8861324",
+    "gitBlobSha1": "2b161545ffc39d9f9b80b7e0e148733bd1a48971"
+  },
+  "predecessorReport": {
+    "bytes": 777497,
+    "sha256": "4a575229c4d7ffb874ae714a634bd6edf134c625439d101dfc6442fbbdbfbc93",
+    "gitBlobSha1": "41cd0e700d34d2a5a38708f85b934a85ddb3a231"
+  },
+  "currentRouteCount": 2068,
+  "predecessorRouteCount": 2064,
+  "addedRoutes": [
+    {
+      "index": 1083,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/activity_frame/list",
+        "line": 1548,
+        "handler": "AdminDecorativeReadCompatibility.frameList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 1084,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/activity_frame/info/:id",
+        "line": 1549,
+        "handler": "AdminDecorativeReadCompatibility.frameDetail",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 1094,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/activity_background/list",
+        "line": 1560,
+        "handler": "AdminDecorativeReadCompatibility.backgroundList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 1095,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/activity_background/info/:id",
+        "line": 1561,
+        "handler": "AdminDecorativeReadCompatibility.backgroundDetail",
+        "availability": "executable"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 1083,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 1083,
+      "end": 1092,
+      "addedLineDelta": 3
+    },
+    {
+      "start": 1092,
+      "end": 1148,
+      "addedLineDelta": 5
+    },
+    {
+      "start": 1148,
+      "end": 2064,
+      "addedLineDelta": 2
+    }
+  ],
+  "rootRouteSourceChanges": [
+    {
+      "index": 2,
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "currentSha256": "7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19",
+      "predecessorSha256": "5c6d8d6afab43012b813604db148838414c67232f05792daf2247e2649f77bd5"
+    }
+  ],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}
