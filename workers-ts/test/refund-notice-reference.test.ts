@@ -57,8 +57,9 @@ describe('strict customer refund notice reference read', () => {
         const value = await request(q); expect(value.status).not.toBe(200); expect(value.data).toBeNull();
       }
       const before = read.mock.calls.length;
-      for (const headers of [{}, {'Authori-zation':'Bearer invalid'}, {'Authorization':'Bearer '+ 'a'.repeat(8193)+'.b.c'}, {'Authorization':'Bearer '+token,'Authori-zation':'Bearer '+foreign},
-        {'Authorization':'Bearer '+token,'Sec-WebSocket-Protocol':'fixture'}, {'Authorization':'Bearer '+token,'Authori-zation':'Bearer '+token}]) {
+      const invalidHeaders: Record<string,string>[] = [{}, {'Authori-zation':'Bearer invalid'}, {'Authorization':'Bearer '+ 'a'.repeat(8193)+'.b.c'}, {'Authorization':'Bearer '+token,'Authori-zation':'Bearer '+foreign},
+        {'Authorization':'Bearer '+token,'Sec-WebSocket-Protocol':'fixture'}, {'Authorization':'Bearer '+token,'Authori-zation':'Bearer '+token}];
+      for (const headers of invalidHeaders) {
         const value = await request('?refund_no=r123',headers); expect(value.status).not.toBe(200); expect(value.data).toBeNull();
       }
       expect(read.mock.calls.length).toBe(before); expect(clear).not.toHaveBeenCalled(); expect(outbound).not.toHaveBeenCalled();
