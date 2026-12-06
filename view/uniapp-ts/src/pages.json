@@ -481,6 +481,12 @@
       "style": { "navigationBarTitleText": "我的账户" }
     },
     {
+      "path": "pages/users/user_bill/index",
+      "style": {
+        "navigationBarTitleText": "余额明细"
+      }
+    },
+    {
       "path": "pages/user/balanceLogs",
       "style": {
         "navigationBarTitleText": "余额明细"

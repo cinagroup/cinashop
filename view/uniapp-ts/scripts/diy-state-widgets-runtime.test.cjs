@@ -59,3 +59,5 @@ test('actual extracted article instances retain category and limit isolation thr
 
 // The mandatory actual widget runner also exercises the wallet and balance bill pages.
 require('./wallet-overview-runtime.test.cjs');
+
+require('./legacy-wallet-bill-entry-runtime.test.cjs');
