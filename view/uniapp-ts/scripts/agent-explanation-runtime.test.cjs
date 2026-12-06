@@ -101,3 +101,5 @@ test('real templates compile, registered legacy destination is complete, and ori
   const root=path.join(__dirname,'../src/static/php-agent-explanation'),provenance=JSON.parse(fs.readFileSync(path.join(root,'provenance.json'),'utf8'));assert.equal(provenance.php_ref,'8ed2a5b139f9170dd11b0dff91803f2fd59e40a5');assert.equal(provenance.assets.length,1);
   const b=fs.readFileSync(path.join(root,'spread_sm.png'));assert.equal(b.length,3597);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),'3da112701fb32a25f56568d0e10817a2de75a03591a52ac3a8566733e1a672a3');assert.equal(provenance.assets[0].sha256,crypto.createHash('sha256').update(b).digest('hex'));
 });
+
+require('./legacy-agent-explanation-entry-runtime.test.cjs');

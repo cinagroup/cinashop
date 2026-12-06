@@ -521,6 +521,10 @@
       }
     },
     {
+      "path": "pages/users/user_distribution_info/index",
+      "style": { "navigationBarTitleText": "分销说明" }
+    },
+    {
       "path": "pages/user/agentExplanation",
       "style": { "navigationBarTitleText": "分销说明" }
     },
