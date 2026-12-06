@@ -1,3 +1,4 @@
+import {projectMemberClauseEntryRoutes} from './helpers/memberClauseEntryRouteBinding';
 import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
 import {projectWalletBillRoutes} from './helpers/walletBillRouteBinding';
 import {createHash} from 'node:crypto';
@@ -14,13 +15,13 @@ describe('actual distinct old order notice identity and exact paired routes',()=
  it('registers one exact old notice page before canonical detail and retains all163 prior ordered physical pages and both actual registries',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
   const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(166);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(166);expect(routes[routes.indexOf(page)+1]).toBe(modern);
-  expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');
-  expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'))).toBe('0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');
+  expect(routes).toHaveLength(167);expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(167);expect(routes[routes.indexOf(page)+1]).toBe(modern);
+  expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');
+  expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');
   expect(manifest.pages.filter((v:{path:string})=>v.path===page.slice(1))).toEqual([{path:page.slice(1),style:{navigationBarTitleText:'订单通知'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+page+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());expect(clientRules).toEqual(serverRules);
-  expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectOrderNoticeRoutes(serverRoutes)).toEqual(projectOrderNoticeRoutes(clientRoutes));
+  expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectOrderNoticeRoutes(serverRoutes)).toEqual(projectOrderNoticeRoutes(clientRoutes));
   expect(projectOrderNoticeRules(clientRules)[page]).toEqual({target:modern,coverage:'candidate_covered',queryAliases:{order_id:'orderId'}});
  });
  it('retains the literal old business reference for current owner resolution and does not directly open an ordinary or membership order receipt',()=>{

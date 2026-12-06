@@ -1,3 +1,4 @@
+import {projectMemberClauseEntryRoutes} from './helpers/memberClauseEntryRouteBinding';
 import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
 import {projectWalletBillRoutes} from './helpers/walletBillRouteBinding';
 import {projectOrderNoticeRoutes} from './helpers/orderNoticeRouteBinding';
@@ -14,7 +15,7 @@ const root=resolve(import.meta.dirname,'../..'),old='/pages/goods/goodsDiscover/
 describe('actual product community scoped legacy and canonical navigation',()=>{
   it('retains 161 registered pages and 116 aliases with exact server/client paired target',()=>{
     const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
-    expect(manifest.pages).toHaveLength(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);
+    expect(manifest.pages).toHaveLength(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);
     expect(existsSync(resolve(root,'view/uniapp-ts/src'+page+'.vue'))).toBe(true);
     expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual(manifest.pages.map((r:{path:string})=>'/'+r.path).sort());
     expect(clientRules).toEqual(serverRules);expect(Object.keys(clientRules)).toHaveLength(116);

@@ -1,3 +1,4 @@
+import {projectMemberClauseEntryRoutes} from './helpers/memberClauseEntryRouteBinding';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -12,11 +13,12 @@ describe('actual physical growth record bridge and unchanged managed membership 
  it('adds one precise old physical page immediately before canonical and retains all165 prior ordered routes in both actual registries',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
   const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(166);expect(new Set(routes).size).toBe(166);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
-  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');
+  expect(routes).toHaveLength(167);expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(new Set(routes).size).toBe(167);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/annex/vip_clause/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');
   expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'成长值记录'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectMemberClauseEntryRoutes(clientRoutes)).toEqual(projectMemberClauseEntryRoutes(serverRoutes));
   expect(projectGrowthEntryRoutes(clientRoutes)).toEqual(projectGrowthEntryRoutes(serverRoutes));
  });
  it('preserves the complete managed alias ledger and canonical target rather than exposing the raw bridge through managed routing',()=>{

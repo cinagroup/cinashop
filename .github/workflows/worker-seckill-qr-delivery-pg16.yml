@@ -94,8 +94,10 @@ jobs:
             -f migrations/0063_store_fulfillment_identity.sql \
             -f migrations/0067_attachment_storage.sql \
             -f migrations/0070_lottery_domain.sql \
+            -f migrations/0071_wechat_reply_content.sql \
             -f migrations/0085_external_notification_delivery.sql \
             -f migrations/0122_wechat_callback_pipeline.sql \
+            -f migrations/0126_product_sku_retirement.sql \
             -f migrations/0131_withdrawal_effects.sql \
             -f src/migrations/maintenance/0204_seckill_visit_event.sql \
             -f src/migrations/maintenance/0205_seckill_default_qr_image.sql \
