@@ -715,9 +715,9 @@
     {
       "file": "workers-ts/test/growth-entry-route-continuity.test.ts",
       "current": {
-        "bytes": 4380,
-        "sha256": "57c9bdc099acaf9fa9a4fbbffbfa9b2ffb7e68261cc88cb42745a4b821bfd316",
-        "gitBlobSha1": "72e17888ecd2230a0482ba562884dc17cbf0113a"
+        "bytes": 4494,
+        "sha256": "9338daac282aa493dfc7f4bb4d6b00d635df5e74365d86d6acc32a1ecd848e30",
+        "gitBlobSha1": "89f80582deab2ee7b4dfa1d457fa5103b2fadafb"
       },
       "predecessor": {
         "bytes": 3992,
@@ -734,6 +734,11 @@
           "start": 1553,
           "removeBytes": 991,
           "restoreUtf8": "  expect(routes).toHaveLength(168);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(new Set(routes).size).toBe(168);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/annex/vip_clause/index'&&r!=='/pages/users/user_distribution_info/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');\n"
+        },
+        {
+          "start": 2896,
+          "removeBytes": 114,
+          "restoreUtf8": ""
         }
       ]
     },
@@ -870,9 +875,9 @@
     {
       "file": "workers-ts/test/member-clause-entry-route-continuity.test.ts",
       "current": {
-        "bytes": 3932,
-        "sha256": "533ec1828de98cbea397df547c06d59a7eba3c0e15bca457892789f302f0d48a",
-        "gitBlobSha1": "d769edf53ff908c4c670f74fc532b0f01c420883"
+        "bytes": 4046,
+        "sha256": "cc55a4f520d50cf1da5f14995cfebd1c5e044cad1f46c55197f39bd98e867698",
+        "gitBlobSha1": "caf0918af918f6f0e181a97f5b343fef8ed04a88"
       },
       "predecessor": {
         "bytes": 3590,
@@ -889,6 +894,11 @@
           "start": 1465,
           "removeBytes": 710,
           "restoreUtf8": "  expect(routes).toHaveLength(168);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(new Set(routes).size).toBe(168);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_distribution_info/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');\n"
+        },
+        {
+          "start": 2524,
+          "removeBytes": 114,
+          "restoreUtf8": ""
         }
       ]
     },
@@ -1140,9 +1150,9 @@
     {
       "file": "workers-ts/test/wallet-bill-route-continuity.test.ts",
       "current": {
-        "bytes": 5073,
-        "sha256": "aaac8a6d98ba437bf651fd8b55b0d1f3c3aa46b98617674eff47a77b4028ad38",
-        "gitBlobSha1": "e73dae97899e0d613c282619b4a576f2dadddb44"
+        "bytes": 5187,
+        "sha256": "0e9fc0b52abf2456e46045d23dfcbbee0ec3e98197ded90f82f3d3e099ba89a0",
+        "gitBlobSha1": "9769fd8e61ad9d28042b20c06c83401ecf75d999"
       },
       "predecessor": {
         "bytes": 4639,
@@ -1159,6 +1169,11 @@
           "start": 1617,
           "removeBytes": 1317,
           "restoreUtf8": "  expect(routes).toHaveLength(168);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(168);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_vip_areer/index'&&r!=='/pages/annex/vip_clause/index'&&r!=='/pages/users/user_distribution_info/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n"
+        },
+        {
+          "start": 3283,
+          "removeBytes": 114,
+          "restoreUtf8": ""
         }
       ]
     },

@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-combination-bargain-agreement-index-predecessors-20261206.json'));
-if (sha(raw) !== '886997f6d12262e4af772a807aa4156e973e28891554db2a806ce04d0e217c3e') throw Error('Admin combination bargain and agreement index immutable source proof differs');
+if (sha(raw) !== 'df65b17ff657766a705f7d8f507afb3446f8374ce88609d06b1212268b0f9602') throw Error('Admin combination bargain and agreement index immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'admin-combination-bargain-agreement-index-predecessors/v1' ||

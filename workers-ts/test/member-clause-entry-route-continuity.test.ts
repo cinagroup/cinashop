@@ -19,6 +19,7 @@ describe('actual physical membership clause bridge and unchanged managed paid-me
   expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'会员协议'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectAgreementIndexEntryRoutes(clientRoutes)).toEqual(projectAgreementIndexEntryRoutes(serverRoutes));
   expect(projectAgentExplanationEntryRoutes(clientRoutes)).toEqual(projectAgentExplanationEntryRoutes(serverRoutes));
   expect(projectMemberClauseEntryRoutes(clientRoutes)).toEqual(projectMemberClauseEntryRoutes(serverRoutes));
  });
