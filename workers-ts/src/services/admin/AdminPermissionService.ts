@@ -11,6 +11,7 @@ import { legacyIntegralCouponDefinitionNamespace, legacyIntegralCouponDefinition
 import { legacySeckillWechatReadNamespace, legacySeckillWechatReadRequestPermission } from "./AdminLegacySeckillWechatReadInput";
 import { legacySpeechcraftCategoryReadNamespace, legacySpeechcraftCategoryReadRequestPermission } from "./AdminLegacySpeechcraftCategoryReadInput";
 import { legacyCombinationBargainReadNamespace, legacyCombinationBargainReadRequestPermission } from "./AdminLegacyCombinationBargainReadInput";
+import { legacyPaidMembershipDefinitionNamespace, legacyPaidMembershipDefinitionRequestPermission } from "./AdminLegacyPaidMembershipDefinitionInput";
 import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePermissionBinding';
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
@@ -588,6 +589,7 @@ export function requiredAdminPermission(method: string, routePath: string): stri
   if (legacySeckillWechatReadNamespace(route)) return legacySeckillWechatReadRequestPermission(method, routePath);
   if (legacySpeechcraftCategoryReadNamespace(route)) return legacySpeechcraftCategoryReadRequestPermission(method, routePath);
   if (legacyCombinationBargainReadNamespace(route)) return legacyCombinationBargainReadRequestPermission(method, routePath);
+  if (legacyPaidMembershipDefinitionNamespace(route)) return legacyPaidMembershipDefinitionRequestPermission(method, routePath);
   if (route === 'finance/recharge-refunds' || route.startsWith('finance/recharge-refunds/')) {
     return rechargeRefundRoutePermission(method, route);
   }
@@ -1470,6 +1472,9 @@ function existingMenuApiPermission(method: string, apiUrl: string): string | nul
   // config.view/manage for this old menu namespace. Preserve that exact old
   // grant, never reinterpret an existing numeric rule as shipping.view.
   if (legacyShippingReadNamespace(route)) return ["GET", "HEAD"].includes(method.toUpperCase()) ? "config.view" : "config.manage";
+  // The original user/member* URLs matched the broad user/ group. Keep
+  // that legacy numeric API-menu inference, not paid membership admission.
+  if (legacyPaidMembershipDefinitionNamespace(route)) return ["GET", "HEAD"].includes(method.toUpperCase()) ? "user.view" : "user.manage";
   return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) || legacyIntegralDiscountReadNamespace(route) || legacyIntegralCouponDefinitionNamespace(route) || legacySeckillWechatReadNamespace(route) || legacySpeechcraftCategoryReadNamespace(route) || legacyCombinationBargainReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);
 }
 

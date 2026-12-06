@@ -157,6 +157,7 @@ import * as AdminOutApiController from "@/controllers/api/v1/AdminOutApiControll
 import * as AdminEnterpriseWechat from "@/controllers/api/v1/AdminEnterpriseWechatController";
 import * as AdminWechatMemberCard from "@/controllers/api/v1/AdminWechatMemberCardController";
 import * as AdminPaidMembership from "@/controllers/api/v1/AdminPaidMembershipController";
+import * as AdminPaidMembershipDefinitionCompatibility from "@/controllers/api/v1/AdminPaidMembershipDefinitionCompatibilityController";
 import * as AdminNewcomer from "@/controllers/api/v1/AdminNewcomerController";
 import * as AdminLevelActivation from '@/controllers/api/v1/AdminLevelActivationController';
 import * as AdminPaidMembershipConfig from '@/controllers/api/v1/AdminPaidMembershipConfigController';
@@ -704,6 +705,11 @@ adminapiRoutes.post(
   AdminPaidMembership.saveAgreement,
 );
 adminapiRoutes.get("/member_scan", adminAuth, AdminPaidMembership.memberScan);
+// Historical member definitions only; card, member, activation and author actions stay unmounted.
+adminapiRoutes.get("/user/member/ship", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.plans);
+adminapiRoutes.get("/user/member/ship_select", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.planSelect);
+adminapiRoutes.get("/user/member/agreement", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.membershipAgreement);
+adminapiRoutes.get("/user/member/right", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.rights);
 adminapiRoutes.get("/user/user_group/list", adminAuth, AdminUserGroups.list);
 adminapiRoutes.get("/user/user_group/add/:id", adminAuth, AdminUserGroups.form);
 adminapiRoutes.post("/user/user_group/save", adminAuth, AdminUserGroups.save);
