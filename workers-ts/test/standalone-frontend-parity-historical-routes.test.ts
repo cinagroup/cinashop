@@ -1,3 +1,4 @@
+import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
 import {projectWalletBillRoutes} from './helpers/walletBillRouteBinding';
 import {projectOrderNoticeRoutes,projectOrderNoticeRules} from './helpers/orderNoticeRouteBinding';
 import {projectRefundReferenceRoutes,projectRefundReferenceRules} from './helpers/refundReferenceRouteBinding';
@@ -33,8 +34,8 @@ const manifestRoutes = (text: string): Set<string> => {
 describe('standalone historical frontend parity route input boundary', () => {
   it('admits both complete physical runtime registries and their actual matching manifest before the strict dated chain', () => {
     const currentManifest = manifestRoutes(readNativeFileSync(resolve(root, 'view/uniapp-ts/src/pages.json'), 'utf8'));
-    expect(currentManifest.size).toBe(165);expect(projectWalletBillRoutes(currentManifest).size).toBe(164);expect(projectOrderNoticeRoutes(currentManifest).size).toBe(163);expect(projectRefundReferenceRoutes(currentManifest).size).toBe(162);
-    expect(routeHash(currentManifest)).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(currentManifest))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(currentManifest))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(currentManifest))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');
+    expect(currentManifest.size).toBe(166);expect(projectGrowthEntryRoutes(currentManifest).size).toBe(165);expect(projectWalletBillRoutes(currentManifest).size).toBe(164);expect(projectOrderNoticeRoutes(currentManifest).size).toBe(163);expect(projectRefundReferenceRoutes(currentManifest).size).toBe(162);
+    expect(routeHash(currentManifest)).toBe('a86d1fda7e5ddf537792e581f04d0972daf488730df1cf85ac342e2e73c40bcd');expect(routeHash(projectGrowthEntryRoutes(currentManifest))).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(currentManifest))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(currentManifest))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(currentManifest))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');
     expect([...clientRoutes].sort()).toEqual([...currentManifest].sort());
     expect([...serverRoutes].sort()).toEqual([...currentManifest].sort());
     for (const routes of [clientRoutes, serverRoutes]) {
@@ -82,7 +83,7 @@ describe('standalone historical frontend parity route input boundary', () => {
     const dated = projectStandaloneFrontendParityDatedRoutes(clientRoutes);
     for (const forged of [missing, extra, replaced, dated, reverseMembershipRightsRegisteredRoutes(dated)])
       expect(() => projectStandaloneFrontendParityDatedRoutes(forged)).toThrow();
-    expect(routeHash(clientRoutes)).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(clientRoutes))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(clientRoutes))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(clientRoutes))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');
+    expect(routeHash(clientRoutes)).toBe('a86d1fda7e5ddf537792e581f04d0972daf488730df1cf85ac342e2e73c40bcd');expect(routeHash(projectGrowthEntryRoutes(clientRoutes))).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(clientRoutes))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(clientRoutes))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(clientRoutes))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');
   });
 
   it('rejects missing, extra, replaced, reordered or dated aliases without changing the physical alias ledger', () => {

@@ -843,6 +843,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "marketing/integral-categories",
+        alias: "/admin/marketing/integral/classify",
         name: "integral-categories",
         component: () => import("@/pages/marketing/IntegralCategories.vue"),
         meta: { title: "积分分类" },

@@ -87,3 +87,6 @@ require('./decorative-definition-route-runtime.test.cjs');
 
 // Retain the exact old no-ID shipping definition list in mandatory navigation.
 require('./shipping-definition-route-runtime.test.cjs');
+
+// Retain the exact no-ID legacy integral category definition list.
+require('./integral-category-definition-route-runtime.test.cjs');

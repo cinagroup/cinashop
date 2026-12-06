@@ -79,6 +79,7 @@ jobs:
             -f migrations/0039_community_relationships.sql \
             -f migrations/0041_promotion_catalog.sql \
             -f migrations/0042_activity_catalog.sql \
+            -f migrations/0043_discount_packages.sql \
             -f migrations/0045_finance_ledgers.sql \
             -f migrations/0046_integral_orders.sql \
             -f migrations/0047_product_metadata_and_system_groups.sql \

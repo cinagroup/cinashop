@@ -1,3 +1,4 @@
+import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
 import {projectWalletBillRoutes} from './helpers/walletBillRouteBinding';
 import {projectOrderNoticeRoutes} from './helpers/orderNoticeRouteBinding';
 import {projectRefundReferenceRoutes} from './helpers/refundReferenceRouteBinding';
@@ -27,7 +28,7 @@ describe('opening ad unchanged producer, anonymous transport and registered home
     for(const [file,digest] of Object.entries(pins))expect(sha(source(file)),file).toBe(digest);
     expect(source('workers-ts/src/routes/v1/index.ts')).toContain('v1Routes.get("/get_open_adv", PublicController.getOpenAdv);');
     expect(source('view/uniapp-ts/src/api/legacyContent.ts')).toContain('http.get<OpenAdvConfig>("/get_open_adv", {}, { noAuth: true });');
-    expect(clientRoutes.size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);
+    expect(clientRoutes.size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);
     const guide='/pages/guide/index',home='/pages/index/index';
     expect(clientRules[guide]).toEqual({target:home,coverage:'partial_replacement'});
     expect(clientResolve(guide)).toBe(home);expect(serverResolve(guide)).toBe(home);

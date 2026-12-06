@@ -1,0 +1,35 @@
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,expect,it} from 'vitest';
+import {REGISTERED_PAGE_ROUTES as clientRoutes,LEGACY_ROUTE_RULES as clientRules,resolveRegisteredPageRoute as clientResolve} from '../../view/uniapp-ts/src/config/navigation';
+import {REGISTERED_PAGE_ROUTES as serverRoutes,LEGACY_ROUTE_RULES as serverRules,resolveRegisteredPageRoute as serverResolve} from '../src/services/content/FabRouteRegistry';
+import {fabLink} from '../src/services/admin/AdminFabSettingsInput';
+import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
+const root=resolve(import.meta.dirname,'../..'),raw='/pages/users/user_vip_areer/index',modern='/pages/user/growthRecords';
+const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+describe('actual physical growth record bridge and unchanged managed membership destination',()=>{
+ it('adds one precise old physical page immediately before canonical and retains all165 prior ordered routes in both actual registries',()=>{
+  const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
+  const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
+  expect(routes).toHaveLength(166);expect(new Set(routes).size).toBe(166);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');
+  expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'成长值记录'}}]);
+  expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
+  expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectGrowthEntryRoutes(clientRoutes)).toEqual(projectGrowthEntryRoutes(serverRoutes));
+ });
+ it('preserves the complete managed alias ledger and canonical target rather than exposing the raw bridge through managed routing',()=>{
+  expect(clientRules).toEqual(serverRules);expect(Object.keys(clientRules)).toHaveLength(116);expect(sha(clientRules)).toBe('999eff98f3839e4998368616d86e0093f21de43486a0863e450ce922b0013827');
+  expect(clientRules[raw]).toEqual({target:modern,coverage:'candidate_covered'});
+  for(const resolver of [clientResolve,serverResolve]){
+   expect(resolver(raw)).toBe(modern);expect(resolver(modern)).toBe(modern);
+   expect(resolver(raw,'source=menu')).toBe(resolver(modern,'source=menu'));
+  }
+  expect(fabLink(raw)).toMatchObject({target:modern,kind:'page'});
+ });
+ it('rejects historical and corrupted complete registered sets',()=>{
+  const prior=projectGrowthEntryRoutes(clientRoutes);expect(prior.size).toBe(165);expect(prior.has(raw)).toBe(false);expect(prior.has(modern)).toBe(true);
+  for(const bad of [prior,new Set([...clientRoutes,'/pages/nonexistent']),new Set([...clientRoutes].filter(r=>r!==modern))]) expect(()=>projectGrowthEntryRoutes(bad)).toThrow('complete current registered routes differ');
+ });
+});

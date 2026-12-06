@@ -1,3 +1,4 @@
+import {projectGrowthEntryRoutes} from './helpers/growthEntryRouteBinding';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -12,11 +13,12 @@ describe('actual physical wallet-bill notice bridge and unchanged managed canoni
  it('adds one exact raw page before the existing canonical ledger, retains all164 ordered predecessors and both actual registries',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
   const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(165);expect(new Set(routes).size).toBe(165);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
-  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');
+  expect(routes).toHaveLength(166);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(166);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_vip_areer/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');
   expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'余额明细'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectGrowthEntryRoutes(clientRoutes)).toEqual(projectGrowthEntryRoutes(serverRoutes));
   expect(projectWalletBillRoutes(clientRoutes)).toEqual(projectWalletBillRoutes(serverRoutes));
  });
  it('keeps every managed alias byte-for-byte and targets the existing canonical capability path, never the raw bridge',()=>{
