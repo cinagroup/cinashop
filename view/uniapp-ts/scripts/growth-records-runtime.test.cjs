@@ -116,3 +116,5 @@ test('actual SFC setup and template compile with PHP empty art and all recovery 
   for(const text of ['暂无经验记录~','日期未记录','时间未记录','没有更多了～','刷新成长值记录','s.retry','/static/php-points/noOrder.gif'])assert.ok(source.includes(text),text);
   assert.doesNotMatch(source,/as any|onMounted|parseFloat|Math\.trunc/);
 });
+
+require('./legacy-growth-records-entry-runtime.test.cjs');

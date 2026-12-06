@@ -777,6 +777,12 @@
       "style": { "navigationBarTitleText": "消费记录" }
     },
     {
+      "path": "pages/users/user_vip_areer/index",
+      "style": {
+        "navigationBarTitleText": "成长值记录"
+      }
+    },
+    {
       "path": "pages/user/growthRecords",
       "style": {
         "navigationBarTitleText": "成长值记录"
