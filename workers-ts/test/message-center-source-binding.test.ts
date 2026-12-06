@@ -16,7 +16,8 @@ import { restoreD294AdminShippingWalletBillAdminReport } from './helpers/adminSh
 import { restoreD295AdminIntegralDiscountGrowthRecordsAdminReport } from './helpers/adminIntegralDiscountGrowthRecordsAdminAudit';
 import { restoreD296AdminSeckillWechatMemberClauseAdminReport } from './helpers/adminSeckillWechatMemberClauseAdminAudit';
 import { restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
-import { restoreAdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';
+import { restoreD298AdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';
+import { restoreAdminIntegralCouponLegalContentAdminReport } from './helpers/adminIntegralCouponLegalContentAdminAudit';
 import {isReviewedRouteTailReportSource,projectReviewedRouteTailReportSource} from './helpers/reviewedRouteTailReportSources';
 import {isMessageCenterPcSuccessorSource,projectMessageCenterPcPredecessor} from './helpers/messageCenterPcSuccessorSource';
 import {reverseReviewedRouteTailReport} from './helpers/reviewedRouteTailSourceBinding';
@@ -115,8 +116,11 @@ describe('exact message center CI tail preserves historical proofs and independe
  it('recomputes the complete live API report and reverses only one source SHA scalar',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputFiles=membershipContractSourceContinuity.report.inputFiles;
   expect(inputFiles).toHaveLength(329);expect(new Set([...inputFiles,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);
-  const d297Report=restoreAdminCombinationBargainAgreementIndexAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['ce2f89bcfe64d015d35c735f24b378312e81003d7c7c1ae174f51648006f1b20',784782]);
+  const d298Report=restoreAdminIntegralCouponLegalContentAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d298Report).digest('hex'),d298Report.byteLength]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);
+  expect((JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d298Report)) as typeof live).backend.registeredRoutes).toHaveLength(2093);
+  const d297Report=restoreD298AdminCombinationBargainAgreementIndexAdminReport(d298Report);
   expect([createHash('sha256').update(d297Report).digest('hex'),d297Report.byteLength]).toEqual(['79da7f768cadbab9f6b966947d6174eb38172af5f09414dd799ac09461e8ecd2',783031]);
   expect((JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d297Report)) as typeof live).backend.registeredRoutes).toHaveLength(2089);
   const d296Report=restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport(d297Report);
@@ -145,7 +149,7 @@ describe('exact message center CI tail preserves historical proofs and independe
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
-  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2093);
+  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2097);
   for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
    expect(sha(native(row.file).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);
   expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
