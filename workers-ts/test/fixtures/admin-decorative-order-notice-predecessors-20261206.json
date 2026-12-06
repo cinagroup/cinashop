@@ -735,9 +735,9 @@
     {
       "file": "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
       "current": {
-        "bytes": 8192,
-        "sha256": "fea5edc5edbe75ef3f98e75ac6fa89caa4d24d02158a558adad9f16f8aba755b",
-        "gitBlobSha1": "b36f7b3902a541021698ebecd2459671bf9aef50"
+        "bytes": 8938,
+        "sha256": "16cee577838288e80ed4678fa548a7fa58ad047d070acd52a61efd6e012de61c",
+        "gitBlobSha1": "1026e3ba2daba2c910b45bf924fcbffb84bf102e"
       },
       "predecessor": {
         "bytes": 8032,
@@ -746,8 +746,13 @@
       },
       "inverseEdits": [
         {
-          "start": 4331,
-          "removeBytes": 160,
+          "start": 755,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3365,
+          "removeBytes": 796,
           "restoreUtf8": ""
         }
       ]

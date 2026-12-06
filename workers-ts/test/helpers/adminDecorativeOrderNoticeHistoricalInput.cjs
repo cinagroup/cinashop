@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-decorative-order-notice-predecessors-20261206.json'));
-if (sha(raw) !== 'eb7ffce809ba249ef0417d66d8511b748dac5bbbf1a7392fa3822eef6bba1de5') throw Error('Admin decorative and order notice immutable source proof differs');
+if (sha(raw) !== 'f562669acadb24ec5595a15c2ee6e644613e31e2a256cfae4a6289a57e725602') throw Error('Admin decorative and order notice immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'admin-decorative-order-notice-predecessors/v1' ||
