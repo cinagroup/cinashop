@@ -163,6 +163,7 @@ import * as AdminPaidMembershipConfig from '@/controllers/api/v1/AdminPaidMember
 import * as AdminCommerceSettings from "@/controllers/api/v1/AdminCommerceSettingsController";
 import * as AdminDiscountPackage from "@/controllers/api/v1/AdminDiscountPackageController";
 import * as AdminIntegralDiscountReadCompatibility from "@/controllers/api/v1/AdminIntegralDiscountReadCompatibilityController";
+import * as AdminSeckillWechatReadCompatibility from "@/controllers/api/v1/AdminSeckillWechatReadCompatibilityController";
 import * as AdminLegacyContent from "@/controllers/api/v1/AdminLegacyContentController";
 import * as AdminCommunity from "@/controllers/api/v1/AdminCommunityController";
 import * as AdminArticle from "@/controllers/api/v1/AdminArticleController";
@@ -1062,6 +1063,9 @@ adminapiRoutes.get("/wechat/code_reply/:id", adminAuth, AdminWechatQrcodeControl
 adminapiRoutes.post("/wechat/code_reply/:id/provision", adminAuth, AdminWechatQrcodeController.provisionReplyCode);
 adminapiRoutes.get("/wechat/keyword", adminAuth, AdminWechatContentController.replyList);
 adminapiRoutes.get("/wechat/keyword/:id", adminAuth, AdminWechatContentController.replyDetail);
+adminapiRoutes.get("/app/wechat/reply", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.reservedReply);
+adminapiRoutes.get("/app/wechat/keyword", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.replyList);
+adminapiRoutes.get("/app/wechat/keyword/:id", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.replyDetail);
 adminapiRoutes.post("/wechat/keyword/:id", adminAuth, AdminWechatContentController.saveReply);
 adminapiRoutes.delete("/wechat/keyword/:id", adminAuth, AdminWechatContentController.deleteReply);
 adminapiRoutes.put(
@@ -1119,6 +1123,8 @@ adminapiRoutes.get("/activity/bargain_users/:bargainId", adminAuth, AdminCrud.ad
 adminapiRoutes.get("/activity/seckill_times", adminAuth, AdminCrud.adminSeckillTimes);
 adminapiRoutes.get("/activity/seckill-times", adminAuth, AdminSeckillTime.list);
 adminapiRoutes.get("/activity/seckill-times/:id", adminAuth, AdminSeckillTime.detail);
+adminapiRoutes.get("/marketing/seckill/time", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.slotList);
+adminapiRoutes.get("/marketing/seckill/time/create/:id", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.slotDetail);
 adminapiRoutes.post("/activity/seckill-times", adminAuth, AdminSeckillTime.create);
 adminapiRoutes.put("/activity/seckill-times/:id", adminAuth, AdminSeckillTime.update);
 adminapiRoutes.put("/activity/seckill-times/:id/status", adminAuth, AdminSeckillTime.status);
@@ -1156,6 +1162,8 @@ adminapiRoutes.get("/activity/seckill-activities/options", adminAuth, AdminSecki
 adminapiRoutes.get("/activity/seckill-activities/products", adminAuth, AdminSeckillActivity.products);
 adminapiRoutes.get("/activity/seckill-activities/products/:productId", adminAuth, AdminSeckillActivity.product);
 adminapiRoutes.get("/activity/seckill-activities/:id", adminAuth, AdminSeckillActivity.detail);
+adminapiRoutes.get("/marketing/seckill", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.activityList);
+adminapiRoutes.get("/marketing/seckill/:id", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.activityDetail);
 adminapiRoutes.post("/activity/seckill-activities", adminAuth, AdminSeckillActivity.create);
 adminapiRoutes.put("/activity/seckill-activities/:id", adminAuth, AdminSeckillActivity.update);
 adminapiRoutes.put("/activity/seckill-activities/:id/status", adminAuth, AdminSeckillActivity.status);
