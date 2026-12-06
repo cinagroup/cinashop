@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync as diskExecFileSync} from 'node:child_process';
 import {readUniCiHistoricalWorkflow as diskReadFileSync} from './uniCiWorkflowSourceBinding';
 import {isAdminAuthorInput,projectAdminAuthorInput,projectMigrationMergeInput} from './providerHistoricalInputs';
+import {projectAdminDecorativeOrderNoticeHistoricalInput} from './adminDecorativeOrderNoticeHistoricalInput';
 import {relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(import.meta.dirname,'../../..');
@@ -42,6 +43,16 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
   const name=relative(root,path).replace(/\\/g,'/');
+  // This unchanged checkpoint path must stop at the physical D293 inverse.
+  // The separate main-parent provider history goes further to the App author
+  // image; the accepted checkpoint's older App reader owns that later inverse.
+  if(parent==='checkpoint'&&name==='view/uniapp-ts/scripts/order-detail-lifecycle.test.cjs'){
+    if(binding.parents.checkpoint.sources[name]||binding.checkpoint_accepted_author.sources[name])
+      throw Error('Order notice runner unexpectedly has an older checkpoint source row');
+    const physical=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);
+    const previous=projectAdminDecorativeOrderNoticeHistoricalInput(name,physical);
+    return typeof value==='string'?previous:Buffer.from(previous,'utf8');
+  }
   const adminAuthor=accepted&&isAdminAuthorInput(name);
   // The combination-list successor touched the DAO that the checkpoint parent had
   // already accepted unchanged. Its checkpoint reader still needs the exact
@@ -57,8 +68,6 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     // The Staff author harness is another unchanged checkpoint source; its
     // exact D279 successor inverse must precede direct October App reads.
     name==='workers-ts/test/admin-staff-source-binding.test.ts'||
-    // The order-notice runner is a new exact successor of an unchanged checkpoint input.
-    name==='view/uniapp-ts/scripts/order-detail-lifecycle.test.cjs'||
     // The search discovery successor also changed these six old author inputs
     // that the checkpoint retained; exact successor reversal must run before
     // the original signed-icon/old author projections.
