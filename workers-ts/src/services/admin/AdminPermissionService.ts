@@ -7,6 +7,7 @@ import { legacyFormDefinitionNamespace, legacyFormDefinitionRequestPermission } 
 import { legacyCmsReadNamespace, legacyCmsReadRequestPermission } from "./AdminLegacyCmsReadInput";
 import { legacyShippingReadNamespace, legacyShippingReadRequestPermission } from "./AdminLegacyShippingReadInput";
 import { legacyIntegralDiscountReadNamespace, legacyIntegralDiscountReadRequestPermission } from "./AdminLegacyIntegralDiscountReadInput";
+import { legacyIntegralCouponDefinitionNamespace, legacyIntegralCouponDefinitionRequestPermission } from "./AdminLegacyIntegralCouponDefinitionInput";
 import { legacySeckillWechatReadNamespace, legacySeckillWechatReadRequestPermission } from "./AdminLegacySeckillWechatReadInput";
 import { legacySpeechcraftCategoryReadNamespace, legacySpeechcraftCategoryReadRequestPermission } from "./AdminLegacySpeechcraftCategoryReadInput";
 import { legacyCombinationBargainReadNamespace, legacyCombinationBargainReadRequestPermission } from "./AdminLegacyCombinationBargainReadInput";
@@ -583,6 +584,7 @@ export function requiredAdminPermission(method: string, routePath: string): stri
   if (legacyCmsReadNamespace(route)) return legacyCmsReadRequestPermission(method, routePath);
   if (legacyShippingReadNamespace(route)) return legacyShippingReadRequestPermission(method, routePath);
   if (legacyIntegralDiscountReadNamespace(route)) return legacyIntegralDiscountReadRequestPermission(method, routePath);
+  if (legacyIntegralCouponDefinitionNamespace(route)) return legacyIntegralCouponDefinitionRequestPermission(method, routePath);
   if (legacySeckillWechatReadNamespace(route)) return legacySeckillWechatReadRequestPermission(method, routePath);
   if (legacySpeechcraftCategoryReadNamespace(route)) return legacySpeechcraftCategoryReadRequestPermission(method, routePath);
   if (legacyCombinationBargainReadNamespace(route)) return legacyCombinationBargainReadRequestPermission(method, routePath);
@@ -1468,7 +1470,7 @@ function existingMenuApiPermission(method: string, apiUrl: string): string | nul
   // config.view/manage for this old menu namespace. Preserve that exact old
   // grant, never reinterpret an existing numeric rule as shipping.view.
   if (legacyShippingReadNamespace(route)) return ["GET", "HEAD"].includes(method.toUpperCase()) ? "config.view" : "config.manage";
-  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) || legacyIntegralDiscountReadNamespace(route) || legacySeckillWechatReadNamespace(route) || legacySpeechcraftCategoryReadNamespace(route) || legacyCombinationBargainReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);
+  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) || legacyIntegralDiscountReadNamespace(route) || legacyIntegralCouponDefinitionNamespace(route) || legacySeckillWechatReadNamespace(route) || legacySpeechcraftCategoryReadNamespace(route) || legacyCombinationBargainReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);
 }
 
 export function canRetainOpaqueLegacyMenu(menu: Pick<typeof systemMenus.$inferSelect,

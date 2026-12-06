@@ -163,6 +163,7 @@ import * as AdminPaidMembershipConfig from '@/controllers/api/v1/AdminPaidMember
 import * as AdminCommerceSettings from "@/controllers/api/v1/AdminCommerceSettingsController";
 import * as AdminDiscountPackage from "@/controllers/api/v1/AdminDiscountPackageController";
 import * as AdminIntegralDiscountReadCompatibility from "@/controllers/api/v1/AdminIntegralDiscountReadCompatibilityController";
+import * as AdminIntegralCouponDefinitionRead from "@/controllers/api/v1/AdminIntegralCouponDefinitionReadCompatibilityController";
 import * as AdminSeckillWechatReadCompatibility from "@/controllers/api/v1/AdminSeckillWechatReadCompatibilityController";
 import * as AdminSpeechcraftCategoryReadCompatibility from "@/controllers/api/v1/AdminSpeechcraftCategoryReadCompatibilityController";
 import * as AdminCombinationBargainReadCompatibility from "@/controllers/api/v1/AdminCombinationBargainReadCompatibilityController";
@@ -965,6 +966,8 @@ adminapiRoutes.get("/activity/combination", adminAuth, AdminCrud.adminCombinatio
 adminapiRoutes.get("/activity/bargain", adminAuth, AdminCrud.adminBargainList);
 adminapiRoutes.get("/activity/bargain/sku-options", adminAuth, AdminCrud.adminBargainSkuOptions);
 adminapiRoutes.get("/activity/integral", adminAuth, AdminCrud.adminIntegralList);
+adminapiRoutes.get("/marketing/integral_product", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.integralList);
+adminapiRoutes.get("/marketing/integral/:id{[0-9]+}", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.integralDetail);
 adminapiRoutes.get("/activity/integral-batch/products", adminAuth, AdminIntegralBatch.products);
 adminapiRoutes.get("/activity/integral-batch/products/:productId", adminAuth, AdminIntegralBatch.product);
 adminapiRoutes.post("/activity/integral-batch", adminAuth, AdminIntegralBatch.create);
@@ -1541,6 +1544,7 @@ adminapiRoutes.get("/marketing/coupon-records/list", adminAuth, AdminCouponRecor
 
 // Independent template catalog and publication; issue CRUD remains /coupon.
 adminapiRoutes.get("/marketing/coupon-templates", adminAuth, AdminCouponTemplate.list);
+adminapiRoutes.get("/marketing/coupon/list", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.templateList);
 adminapiRoutes.get("/marketing/coupon-templates/options", adminAuth, AdminCouponTemplate.options);
 adminapiRoutes.get("/marketing/coupon-templates/products", adminAuth, AdminCouponTemplate.products);
 adminapiRoutes.get("/marketing/coupon-templates/:id/issues", adminAuth, AdminCouponTemplate.issues);
@@ -1640,6 +1644,7 @@ adminapiRoutes.delete("/marketing/full-gifts/:id", adminAuth, AdminFullGift.remo
 
 // Independent issuers: copying creates a new definition, never edits the source.
 adminapiRoutes.get("/marketing/coupon-issues", adminAuth, AdminCouponIssue.list);
+adminapiRoutes.get("/marketing/coupon/released", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.issueList);
 adminapiRoutes.get("/marketing/coupon-issues/options", adminAuth, AdminCouponIssue.options);
 adminapiRoutes.get("/marketing/coupon-issues/products", adminAuth, AdminCouponIssue.products);
 adminapiRoutes.get("/marketing/coupon-issues/:id/claims", adminAuth, AdminCouponIssue.claims);
