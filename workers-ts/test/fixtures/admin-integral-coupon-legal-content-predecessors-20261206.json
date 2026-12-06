@@ -1,0 +1,1286 @@
+{
+  "schema": "admin-integral-coupon-legal-content-predecessors/v1",
+  "predecessorCommit": "0681cee48be7741cb2c78d667627c3051e813c6a",
+  "sources": [
+    {
+      "file": ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
+      "current": {
+        "bytes": 5562,
+        "sha256": "2b359dc5b4c384bd9fe6ea11d691b1df4c17e90cbe25af0af231625ea10493ba",
+        "gitBlobSha1": "08969ba7dae9f067e531fc782138602b8b22bb16"
+      },
+      "predecessor": {
+        "bytes": 5390,
+        "sha256": "286c65b92803c3c6c5d7e8ac6a7cb4bd7fa1efb09bcfdd1e4a833b4ed8b4ceea",
+        "gitBlobSha1": "5e7172b813499f368fba764ae4a696bb28215261"
+      },
+      "inverseEdits": [
+        {
+          "start": 5213,
+          "removeBytes": 172,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/scripts/admin-navigation-runtime.test.cjs",
+      "current": {
+        "bytes": 5569,
+        "sha256": "b693fd8c439f2ade64339a10ff1b7b6cde740cabd9db9cae37be25be6ac2512e",
+        "gitBlobSha1": "1c9a14530e5b075b0f1d5c91ffc17cc0546834da"
+      },
+      "predecessor": {
+        "bytes": 5441,
+        "sha256": "0d3bceb7e49ab14502fb90a349325a7c848de4e58ce8ecc6b26c9a05dfe03871",
+        "gitBlobSha1": "e1dc643086dbc58ba3ffea80bad278c557a0c2f2"
+      },
+      "inverseEdits": [
+        {
+          "start": 5441,
+          "removeBytes": 128,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/router/index.ts",
+      "current": {
+        "bytes": 32203,
+        "sha256": "2abf9b7593d05505db3b9ff150508bef2b052f9fe2fc256cb794b8f15710aa54",
+        "gitBlobSha1": "5364da47305f34af7445e450398d1fb98c3d431c"
+      },
+      "predecessor": {
+        "bytes": 32149,
+        "sha256": "f8a16f9880c94f9a19da3005389b1db4cb4c2d7218663bdb698b94f1fa26982f",
+        "gitBlobSha1": "b76ec50bee8795952b02292a68e1cf17b7f79568"
+      },
+      "inverseEdits": [
+        {
+          "start": 30292,
+          "removeBytes": 54,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/account-settings-runtime.test.cjs",
+      "current": {
+        "bytes": 42247,
+        "sha256": "ddc23355c16645232f6a26aa8061f7da43a475a5e36b63feb59606b338481aca",
+        "gitBlobSha1": "16cc509a95944b6e5d3e972ffb6a46b26722bde6"
+      },
+      "predecessor": {
+        "bytes": 41681,
+        "sha256": "2bf5c90871c6660eb545d2d31c989c40a9d85e53bd0a1e8b5f180db3ae1265f2",
+        "gitBlobSha1": "c8e7bd52d10c778f0d652900dbdbc195f5062172"
+      },
+      "inverseEdits": [
+        {
+          "start": 11185,
+          "removeBytes": 4129,
+          "restoreUtf8": "  assert.equal(routes.length,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(routes[routes.indexOf(PAGE)+1],TARGETS[0]);assert.equal(m.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'账户设置');\n  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/governance-agreements-runtime.test.cjs",
+      "current": {
+        "bytes": 6720,
+        "sha256": "ad1b94f393bff4c891ad8d7f06edfccd7cb023fbd82db7f4eac095d0e73718f8",
+        "gitBlobSha1": "47d0845e462f56b0213edf208faca0f94b4200b2"
+      },
+      "predecessor": {
+        "bytes": 6662,
+        "sha256": "f6a365d28e581a2bc959e62b531f38dee9573bb62a34bc6644962fb5a06bb070",
+        "gitBlobSha1": "2141d6b283e6d29aab5747db431cdeb5592e0f3d"
+      },
+      "inverseEdits": [
+        {
+          "start": 6662,
+          "removeBytes": 58,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/invite-friend-runtime.test.cjs",
+      "current": {
+        "bytes": 25988,
+        "sha256": "7b171d40525a8d760c1aff1392c8927f9b8c3a7020e0785134f7218d596cad64",
+        "gitBlobSha1": "6958191b1501fb689e49dfdd56fd56b2f8524cef"
+      },
+      "predecessor": {
+        "bytes": 25409,
+        "sha256": "9d091b0fd2f87d193dd3053ead27ba9bf42b42c36564943c83c4193d16bfaffe",
+        "gitBlobSha1": "768ba78b5395cd3a1049c08369a542c3e506953f"
+      },
+      "inverseEdits": [
+        {
+          "start": 20802,
+          "removeBytes": 4479,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,169);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(pages[pages.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(pages[pages.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/spendingRecords'));assert.ok(pages.includes('/pages/user/wallet'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-agent-explanation-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 19554,
+        "sha256": "569889752f2a77d23e6c0599c983084520c190d595d174913f0a391c0fd6b1f6",
+        "gitBlobSha1": "5c2abe64144b77b4d7e611d4667fce7350a0ab7b"
+      },
+      "predecessor": {
+        "bytes": 19192,
+        "sha256": "c619d9b5237d68e10b5dddae940326306202f9558ccb8c53051655445d8555a3",
+        "gitBlobSha1": "a13e0655613fb944a67748df69bb4b10521b86aa"
+      },
+      "inverseEdits": [
+        {
+          "start": 7184,
+          "removeBytes": 1128,
+          "restoreUtf8": " assert.equal(routes.length,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(new Set(routes).size,169);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'分销说明');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-agreement-index-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 19334,
+        "sha256": "7283aeacea0d508fb0d5821b1fb03e8765ea65850963e9b62134c734fe65c845",
+        "gitBlobSha1": "fbbfac5998f84a4fda5f3ecc33a92bf043dabf59"
+      },
+      "predecessor": {
+        "bytes": 19006,
+        "sha256": "0503d9b0364f5c7a44fc4c41462bb7584573c3ab1935f76acc087e895740e559",
+        "gitBlobSha1": "739a378f13190984aba328c0b2bcf2f24487a5c9"
+      },
+      "inverseEdits": [
+        {
+          "start": 7152,
+          "removeBytes": 732,
+          "restoreUtf8": " assert.equal(routes.length,169);assert.equal(new Set(routes).size,169);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'用户协议');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-growth-records-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 19110,
+        "sha256": "4625453ff96425a6536225f11532a67c3d283769a193cb754f885e8edab40321",
+        "gitBlobSha1": "96f5b473a5db24e6afaf80ddefa410158490f359"
+      },
+      "predecessor": {
+        "bytes": 18680,
+        "sha256": "a81e19552a8bdf28205420fbe4e6876d0afe936c9e98b835ee14cb53c709018a",
+        "gitBlobSha1": "ddef1f34bef652d5132eb5aaaea4365e20eb25c2"
+      },
+      "inverseEdits": [
+        {
+          "start": 7059,
+          "removeBytes": 2052,
+          "restoreUtf8": " assert.equal(routes.length,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(new Set(routes).size,169);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'成长值记录');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-member-clause-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 18945,
+        "sha256": "8552241f7df40c029b126ab80bf6e14a9b8cd774eeaad1baa20a3435af0be419",
+        "gitBlobSha1": "5bf7122f7e99efdc60add75527b3dccbc820065d"
+      },
+      "predecessor": {
+        "bytes": 18549,
+        "sha256": "c7b3886c0c1252488511839c845baeaba1d1f9af004d89b32683cf0a93912dd4",
+        "gitBlobSha1": "7fb58b5d40fa181277de1acdb68f478e709091d9"
+      },
+      "inverseEdits": [
+        {
+          "start": 7121,
+          "removeBytes": 1585,
+          "restoreUtf8": " assert.equal(routes.length,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(new Set(routes).size,169);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'会员协议');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-wallet-bill-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 20460,
+        "sha256": "134d6588b1ddfeb9c47665a74f693dbaabf50b23d309566c942577594ddb3db1",
+        "gitBlobSha1": "9192de45aaf600504faf9e7c38e3e00e99e87f50"
+      },
+      "predecessor": {
+        "bytes": 19996,
+        "sha256": "04199aaffd2c30fd2f789a69eb9c0683e5edc47d0d839f50c5d600e7030959da",
+        "gitBlobSha1": "c3c9f11cdacc3729ceca9d404983b2d998cfae46"
+      },
+      "inverseEdits": [
+        {
+          "start": 7254,
+          "removeBytes": 2565,
+          "restoreUtf8": " assert.equal(routes.length,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(new Set(routes).size,169);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'余额明细');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/member-spending-runtime.test.cjs",
+      "current": {
+        "bytes": 29704,
+        "sha256": "03c572e3cd8df8c7f32278fe833aee27fe19414d84e441fb85e03c5596eb2ab8",
+        "gitBlobSha1": "3c8ab8783293d907afe143d1b85f88b081c11acf"
+      },
+      "predecessor": {
+        "bytes": 29125,
+        "sha256": "2553c82dbe5ff8dd8bb3bc76de6e470ab06ac3ec53a2e01e4a93485ec5a20e9f",
+        "gitBlobSha1": "503c105e91e2717238e12d32715a918a3a3342e5"
+      },
+      "inverseEdits": [
+        {
+          "start": 9221,
+          "removeBytes": 4552,
+          "restoreUtf8": " const registry=r.load(path.join(root,'src/config/navigation.ts'));assert.equal(registry.resolveRegisteredPageRoute(legacy),route);const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,169);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(pages[pages.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(pages[pages.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/wallet'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/merchant-orders-runtime.test.cjs",
+      "current": {
+        "bytes": 41901,
+        "sha256": "ec226610e2d4c12f6d95523c11f92b1551565ca79aa153faa2457b545529ab5d",
+        "gitBlobSha1": "74c2bf8bc77ee3ed712540c6136c70cef988c12d"
+      },
+      "predecessor": {
+        "bytes": 41412,
+        "sha256": "4763c5e6da224540bed720fb3c0d290f534031a6079e11195cc184bc9eb451a3",
+        "gitBlobSha1": "6249edcd100b36dc86ad57093102450ade027145"
+      },
+      "inverseEdits": [
+        {
+          "start": 8900,
+          "removeBytes": 3472,
+          "restoreUtf8": " assert.equal(live.length,169);assert.equal(hash(live.filter(p=>p!=='pages/users/user_agreement_list/index')),'885f248c1c636887ddd03367fa08d8ea6db55985929a4ef1385a1f96b76e63dc');assert.equal(live[live.indexOf('pages/users/user_agreement_list/index')+1],'pages/user/agreements');assert.equal(hash(live.filter(p=>p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index')),'def0e4f1e707c548017aff28c1cd2127bb0de4f5fadda2c88855ddab077d8c38');assert.equal(live[live.indexOf('pages/users/user_distribution_info/index')+1],'pages/user/agentExplanation');assert.equal(hash(live.filter(p=>p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index')),'fdae125afa412914697b22291b54bdc8ed989699c4c5663e2a784f872b6af9db');assert.equal(live[live.indexOf('pages/annex/vip_clause/index')+1],'pages/user/memberClause');assert.equal(hash(live.filter(p=>p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index')),'7761ae706ce9b181482640ce00a37967b046b0a3c45c5ac6363fd271fbf55634');assert.equal(live[live.indexOf('pages/users/user_vip_areer/index')+1],'pages/user/growthRecords');assert.equal(hash(live.filter(p=>p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index')),'13a9f55c168e016d6e3c17a7975740573b903e3b898e23c6d9bbcfab7efd4c5f');assert.equal(live[live.indexOf('pages/users/user_bill/index')+1],'pages/user/balanceLogs');assert.equal(new Set(live).size,169);assert.equal(hash(live.filter(p=>p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index')),'add00d04eda5fdcb292d8c0358ae88179ba42e4b29e34c3b365581861d3f122a');assert.equal(hash(live.filter(p=>p!=='pages/goods/order_after_details/index'&&p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index')),'1881eb485e4282aa1d6ed638ea1399daec6325b371944ec5ec316785114ad952');assert.equal(live[0],'pages/index/index');assert.equal(live[live.indexOf('pages/user/profile')-1],'pages/user/settings');assert.equal(hash(live.filter(p=>p!=='pages/user/settings'&&p!=='pages/goods/order_after_details/index'&&p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index')),'8f7ac72275dd0bd840ae2d7e8a00b253b5ab49a5280c764e3a9e18df8377f2e8');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/order-notice-reference-runtime.test.cjs",
+      "current": {
+        "bytes": 26841,
+        "sha256": "eb1ef33d0e4123728f44ffc18c8aa819353b80206a80a4e344612ecacd58f475",
+        "gitBlobSha1": "fd5b70d93b3558344e2764834355ba87c8e25ac5"
+      },
+      "predecessor": {
+        "bytes": 26343,
+        "sha256": "9d567627d7ec6d4735d8bde3af6e1397b5e32927650701817c435aa4582dc403",
+        "gitBlobSha1": "1948e988770a3f1a0807179c94c31d5e127251cb"
+      },
+      "inverseEdits": [
+        {
+          "start": 9232,
+          "removeBytes": 3104,
+          "restoreUtf8": " assert.equal(routes.length,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,169);assert.equal(routes[routes.indexOf(PAGE)+1],DETAIL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'订单通知');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/refund-notice-reference-runtime.test.cjs",
+      "current": {
+        "bytes": 25803,
+        "sha256": "dcba01dd35de83e8e9d26ed01b531fb64bfc0ce22404573bfcec8e24ef2ab074",
+        "gitBlobSha1": "9bdfd30c2f7d70bd1800318c05850b02165da9b5"
+      },
+      "predecessor": {
+        "bytes": 25271,
+        "sha256": "353feaf64307600cd040708215ace50d0c72a7a59021e2303990537984bde632",
+        "gitBlobSha1": "83605c71e826d6ae3f61dab72d9627a5581ca318"
+      },
+      "inverseEdits": [
+        {
+          "start": 8958,
+          "removeBytes": 3591,
+          "restoreUtf8": " assert.equal(routes.length,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,169);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(routes[routes.indexOf(PAGE)+1],DETAIL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'退款详情');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs",
+      "current": {
+        "bytes": 35430,
+        "sha256": "b0d0c6757856a5b66adff340a0433fc544b3aef5e18a0a349cf5ca129998c472",
+        "gitBlobSha1": "658cede5069411a133b81013a36ed9366719ad41"
+      },
+      "predecessor": {
+        "bytes": 34783,
+        "sha256": "4a5b3b2242b5b9375129cf07ec2fe6a74f3817c89163ada7c4e9900158d6dbc4",
+        "gitBlobSha1": "d978456ec105a529f83e98d2efc85e0a1ae69b1c"
+      },
+      "inverseEdits": [
+        {
+          "start": 14258,
+          "removeBytes": 4971,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,169);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(pages[pages.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(pages[pages.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.equal(pages[pages.indexOf(bill)-1],'/pages/users/user_bill/index');assert.equal(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index')[pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index').indexOf(bill)-1],wallet);assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "current": {
+        "bytes": 26534,
+        "sha256": "c1839a936fc535185b6e80836fbd5b00df50f113343afb8cc677cca2f2927578",
+        "gitBlobSha1": "9cea23ada55859f1e4a0b249d419b7992bbd6809"
+      },
+      "predecessor": {
+        "bytes": 26502,
+        "sha256": "a56dac44f5715e5275b4fb1bef211d878c25ff58b8b9dda36fc0aaca5eb53c0a",
+        "gitBlobSha1": "0bec0f983450db5373d15d538cbba83dbc79633d"
+      },
+      "inverseEdits": [
+        {
+          "start": 4352,
+          "removeBytes": 32,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages.json",
+      "current": {
+        "bytes": 24415,
+        "sha256": "821c14825cc07df4568894a7e6faf05ba6a88bd8c271c478928013d3501dc3a2",
+        "gitBlobSha1": "c438bbda3f184c5fb577c3b22f04afe1bec45eb2"
+      },
+      "predecessor": {
+        "bytes": 24299,
+        "sha256": "c9c468ef3e3149128e6a42314a9b4349a55bac5e7e10db529f935e134e2594db",
+        "gitBlobSha1": "50fb4ae81445eece87fe792f564604c63f46b54e"
+      },
+      "inverseEdits": [
+        {
+          "start": 10374,
+          "removeBytes": 116,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 2504,
+        "sha256": "b2142a496c6d9a14d88e3797e1467a0f938a630ed71fcce8a38863d87af64ff6",
+        "gitBlobSha1": "69589dc85b3637ca5e2b220ba54d3707d15d36c6"
+      },
+      "predecessor": {
+        "bytes": 2424,
+        "sha256": "86303cede45c4030b53c5b16e569736763e2a567891bf7db824483233d638fd6",
+        "gitBlobSha1": "ae042a026fd51f82c6fc2eb7b2d4ecde2708a26c"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 2132,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-icons-pg16.spec.ts', 'hosted-test/wallet-recommendation-activity-frame-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-colors-pg16.spec.ts', 'hosted-test/product-community-overview-pg16.spec.ts', 'hosted-test/admin-form-definition-compatibility-pg16.spec.ts', 'hosted-test/admin-cms-read-compatibility-pg16.spec.ts', 'hosted-test/refund-notice-reference-pg16.spec.ts', 'hosted-test/admin-decorative-read-compatibility-pg16.spec.ts', 'hosted-test/order-notice-reference-pg16.spec.ts', 'hosted-test/admin-shipping-read-compatibility-pg16.spec.ts', 'hosted-test/admin-integral-category-read-compatibility-pg16.spec.ts', 'hosted-test/admin-discount-package-read-compatibility-pg16.spec.ts', 'hosted-test/admin-seckill-time-read-compatibility-pg16.spec.ts', 'hosted-test/admin-seckill-activity-read-compatibility-pg16.spec.ts', 'hosted-test/admin-wechat-reply-read-compatibility-pg16.spec.ts', 'hosted-test/admin-speechcraft-read-compatibility-pg16.spec.ts', 'hosted-test/admin-wechat-category-read-compatibility-pg16.spec.ts', 'hosted-test/admin-combination-bargain-read-compatibility-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 137293,
+        "sha256": "c510be50ddd601f57a5a8981ae2a3825a46652aed8a75d072a6915aa0f2bad1c",
+        "gitBlobSha1": "549924d9b0e1339d88d5bab3e134ce0c2bcde0a7"
+      },
+      "predecessor": {
+        "bytes": 136520,
+        "sha256": "0701cdebc4d42723df83ec3524622470fee3322a8f1cadeec3426070f797dcb0",
+        "gitBlobSha1": "cb30143fd53ca3c51ea6f8c6a7617a320f52fdae"
+      },
+      "inverseEdits": [
+        {
+          "start": 13877,
+          "removeBytes": 132,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 75933,
+          "removeBytes": 328,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 127000,
+          "removeBytes": 156,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 135943,
+          "removeBytes": 157,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminPermissionService.ts",
+      "current": {
+        "bytes": 156431,
+        "sha256": "cc51e49ef76761cdf4ee5ef8afd6ebba9cb81be67bb3d218390ca8a1674ad8a2",
+        "gitBlobSha1": "a38fea63d9e1514c164ba166d592d7f727dbaadb"
+      },
+      "predecessor": {
+        "bytes": 156101,
+        "sha256": "eaf5690376469e4c86042f092ac398b3302cd15a23354e197d40b23918463cdd",
+        "gitBlobSha1": "d2a2fafddc0e58d2f7a035ea4b97c03ec951c7fc"
+      },
+      "inverseEdits": [
+        {
+          "start": 763,
+          "removeBytes": 151,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 38335,
+          "removeBytes": 129,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 105179,
+          "removeBytes": 365,
+          "restoreUtf8": "  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) || legacyIntegralDiscountReadNamespace(route) || legacySeckillWechatReadNamespace(route) || legacySpeechcraftCategoryReadNamespace(route) || legacyCombinationBargainReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 26612,
+        "sha256": "61e39ddae5a160e2c40920b037b5cd1597f99bc79002d938e21187fd0eb3dc61",
+        "gitBlobSha1": "52c5ec80d80359d51a8ac354cdd43e2e62fa68eb"
+      },
+      "predecessor": {
+        "bytes": 26580,
+        "sha256": "1c58c79370c044c8be19ef940eca425d899e6ffff1c8b318c00c3f698dc4201b",
+        "gitBlobSha1": "8f1f5e243c3d95234b091075c525dc6386603e24"
+      },
+      "inverseEdits": [
+        {
+          "start": 4408,
+          "removeBytes": 32,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/account-settings-route-continuity.test.ts",
+      "current": {
+        "bytes": 5572,
+        "sha256": "7f27b113b12d6a353c0afc069edf9f7b9e59b81369ba559f5718d78eaafa5521",
+        "gitBlobSha1": "82e95995bd4ad21cd3b4aba526e9ef9910931c83"
+      },
+      "predecessor": {
+        "bytes": 5416,
+        "sha256": "591a11950876ea7b918d69f74e764e07ef62a3507ca0c7644ae039ffc3a4ba57",
+        "gitBlobSha1": "98b61e45ecbac6003a9e7a5669374a8ba3d326e4"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1798,
+          "removeBytes": 632,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(manifest.pages[0].path).toBe('pages/index/index');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-cms-user-read-admin-audit.test.ts",
+      "current": {
+        "bytes": 7719,
+        "sha256": "7cf8f41ea3bc4763987b92d2c038381702d8cf118d3b57601755af7e4751eb62",
+        "gitBlobSha1": "db26bdc3e9849962c5094572ec579fadbd895882"
+      },
+      "predecessor": {
+        "bytes": 7263,
+        "sha256": "4ac19f6dd53d34107b9cf6a1c7762b715d79f3b5177bda4f13f8b8f929d4c944",
+        "gitBlobSha1": "de282547a21e62b8bbfdb8a6675e10382dedbfc4"
+      },
+      "inverseEdits": [
+        {
+          "start": 954,
+          "removeBytes": 254,
+          "restoreUtf8": "import {restoreAdminCombinationBargainAgreementIndexAdminReport} from './helpers/adminCombinationBargainAgreementIndexAdminAudit';\n"
+        },
+        {
+          "start": 2284,
+          "removeBytes": 617,
+          "restoreUtf8": "  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);\n  expect(current.backend.registeredRoutes).toHaveLength(2093);\n  const d297Raw=restoreAdminCombinationBargainAgreementIndexAdminReport(currentRaw);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-combination-bargain-agreement-index-admin-audit.test.ts",
+      "current": {
+        "bytes": 6312,
+        "sha256": "d67a5014c6e18f5119362812807ce12c940522059a3dfde52317c4de942418c5",
+        "gitBlobSha1": "904b13dc9134e006e631eb9fd034826b76b17eb1"
+      },
+      "predecessor": {
+        "bytes": 5697,
+        "sha256": "98243c66e326d982ef0c5c8f30c1403865a9f69353f0132c46df83d33e6162a6",
+        "gitBlobSha1": "ce5830134fa05a49d9f530d90d6b56b7df7fd457"
+      },
+      "inverseEdits": [
+        {
+          "start": 331,
+          "removeBytes": 526,
+          "restoreUtf8": "import {restoreAdminCombinationBargainAgreementIndexAdminReport} from './helpers/adminCombinationBargainAgreementIndexAdminAudit';\nimport {projectAdminCombinationBargainAgreementIndexHistoricalInput} from './helpers/adminCombinationBargainAgreementIndexHistoricalInput';\n"
+        },
+        {
+          "start": 1201,
+          "removeBytes": 270,
+          "restoreUtf8": "const live=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());\n"
+        },
+        {
+          "start": 2861,
+          "removeBytes": 149,
+          "restoreUtf8": "   const source=readFileSync(resolve(root,row.file),'utf8').replace(/\\r\\n?/gu,'\\n');\n"
+        },
+        {
+          "start": 3129,
+          "removeBytes": 80,
+          "restoreUtf8": "  const prior=restoreAdminCombinationBargainAgreementIndexAdminReport(raw);\n"
+        },
+        {
+          "start": 3921,
+          "removeBytes": 125,
+          "restoreUtf8": "  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();\n"
+        },
+        {
+          "start": 4203,
+          "removeBytes": 99,
+          "restoreUtf8": "  const raw=encode(live()),prior=restoreAdminCombinationBargainAgreementIndexAdminReport(raw);\n"
+        },
+        {
+          "start": 4953,
+          "removeBytes": 95,
+          "restoreUtf8": "   expect(()=>restoreAdminCombinationBargainAgreementIndexAdminReport(invalid)).toThrow();\n"
+        },
+        {
+          "start": 5194,
+          "removeBytes": 159,
+          "restoreUtf8": "  const file='workers-ts/src/routes/adminapi.ts',physical=readFileSync(resolve(root,file),'utf8');\n"
+        },
+        {
+          "start": 5506,
+          "removeBytes": 94,
+          "restoreUtf8": "  const prior=projectAdminCombinationBargainAgreementIndexHistoricalInput(file,physical);\n"
+        },
+        {
+          "start": 5747,
+          "removeBytes": 200,
+          "restoreUtf8": "  for(const invalid of [prior,physical+'\\n',physical.slice(1),''])expect(()=>projectAdminCombinationBargainAgreementIndexHistoricalInput(file,invalid)).toThrow('complete current source differs');\n"
+        },
+        {
+          "start": 6198,
+          "removeBytes": 105,
+          "restoreUtf8": "  expect(projectAdminCombinationBargainAgreementIndexHistoricalInput(v1,unchanged)).toBe(unchanged);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-combination-bargain-agreement-index-source-continuity.test.ts",
+      "current": {
+        "bytes": 5512,
+        "sha256": "48c679931d324d55992d9e4f659b96dabf239b31e6eb7980945f9f7e16a8e719",
+        "gitBlobSha1": "62e238f2d9474341c0c925e297561c9c9477c798"
+      },
+      "predecessor": {
+        "bytes": 5300,
+        "sha256": "a68e2645107a35c39e16ffd4bce1d17a9e562c5602578c627d8cdd794903ee71",
+        "gitBlobSha1": "a1611cf242339ee4b45bb9c2663d3b91a6d2dcdc"
+      },
+      "inverseEdits": [
+        {
+          "start": 156,
+          "removeBytes": 272,
+          "restoreUtf8": "import {projectAdminCombinationBargainAgreementIndexHistoricalInput} from './helpers/adminCombinationBargainAgreementIndexHistoricalInput';\n"
+        },
+        {
+          "start": 4539,
+          "removeBytes": 261,
+          "restoreUtf8": "    expect(projectAdminCombinationBargainAgreementIndexHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');\n    expect(projectAdminCombinationBargainAgreementIndexHistoricalInput('unrelated.ts','untouched')).toBe('untouched');\n"
+        },
+        {
+          "start": 4917,
+          "removeBytes": 290,
+          "restoreUtf8": "    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);\n    const before=projectAdminCombinationBargainAgreementIndexHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 5358,
+          "removeBytes": 144,
+          "restoreUtf8": "      expect(()=>projectAdminCombinationBargainAgreementIndexHistoricalInput(row.file,invalid)).toThrow('complete current source differs');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-form-settings-logout-admin-audit.test.ts",
+      "current": {
+        "bytes": 8955,
+        "sha256": "027bd7d8d4320ab395924eadf5237d8a1444c3d77959c68887a9b7632918b1f2",
+        "gitBlobSha1": "e3ec18ad3525cca9d33cf1a87098a12858edadb0"
+      },
+      "predecessor": {
+        "bytes": 8614,
+        "sha256": "8d326f333ff732fa8edd98f7df0240e30f6936e620cc04baee76598d2749d564",
+        "gitBlobSha1": "b71491f050ea0a1bf522602cef06eb06c22792a2"
+      },
+      "inverseEdits": [
+        {
+          "start": 1412,
+          "removeBytes": 276,
+          "restoreUtf8": "import { projectAdminCombinationBargainAgreementIndexHistoricalInput } from './helpers/adminCombinationBargainAgreementIndexHistoricalInput';\n"
+        },
+        {
+          "start": 6795,
+          "removeBytes": 331,
+          "restoreUtf8": "    const d297=projectAdminCombinationBargainAgreementIndexHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-purchased-label-alias.test.ts",
+      "current": {
+        "bytes": 14525,
+        "sha256": "132723f86009a50856c3833d530d76e28041934e85dcf86b08436f646e21a604",
+        "gitBlobSha1": "dbde200df8b797cda6f8ce8553db3b8e2d393030"
+      },
+      "predecessor": {
+        "bytes": 14359,
+        "sha256": "da69e41747b89683ca1bf7d8f1e4f64843953bc34f80d95c0ab48133dbe78329",
+        "gitBlobSha1": "20c10e075ba30b834c95ac88d666a189f251aa43"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13188,
+          "removeBytes": 660,
+          "restoreUtf8": "    expect(REGISTERED_PAGE_ROUTES.size).toBe(169);expect(projectAgreementIndexEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(168);expect(projectAgentExplanationEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(167);expect(projectMemberClauseEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(166);expect(projectGrowthEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(165);expect(projectWalletBillRoutes(REGISTERED_PAGE_ROUTES).size).toBe(164);expect(projectOrderNoticeRoutes(REGISTERED_PAGE_ROUTES).size).toBe(163);expect(projectRefundReferenceRoutes(REGISTERED_PAGE_ROUTES).size).toBe(162);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 31289,
+        "sha256": "a2ac1bcc46485c5cc6018ddff9703034d4a213305d9da1e1b8bf2d166230c529",
+        "gitBlobSha1": "f2eb3ded3b85ea414dc59774fcf5acc3f4f0c566"
+      },
+      "predecessor": {
+        "bytes": 30748,
+        "sha256": "af403a4ded345b0ad074646b348a48f5b9550de9e806042ec7069fd0233d27e5",
+        "gitBlobSha1": "d2ab6c45d43fcc8db5fb74a87c530a9f54b79733"
+      },
+      "inverseEdits": [
+        {
+          "start": 2511,
+          "removeBytes": 258,
+          "restoreUtf8": "import { restoreAdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';\n"
+        },
+        {
+          "start": 14088,
+          "removeBytes": 667,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);\n  const d297Report=restoreAdminCombinationBargainAgreementIndexAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 18001,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2093);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 36486,
+        "sha256": "27ecd0de954cfc16938e5ad84f58310d078d5a8d1f797520f6835cdc8a8cb36a",
+        "gitBlobSha1": "2c7a387d5c107805f58aa379d53ad1618d7c4a63"
+      },
+      "predecessor": {
+        "bytes": 35945,
+        "sha256": "6ebef41f2a412177ada86de1001f87716721245e783da9e63678147425583527",
+        "gitBlobSha1": "5543c24ee0d153c50e7029706ffda7449fc0b82e"
+      },
+      "inverseEdits": [
+        {
+          "start": 2408,
+          "removeBytes": 258,
+          "restoreUtf8": "import { restoreAdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';\n"
+        },
+        {
+          "start": 15031,
+          "removeBytes": 667,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);\n  const d297Report=restoreAdminCombinationBargainAgreementIndexAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 18960,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2093);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/agent-explanation-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 3962,
+        "sha256": "d402f34a08b25bb71be17eba1cb7f33e008c04cd0e5d812fd3b97003540efb89",
+        "gitBlobSha1": "a5d448c558a2186612b91f9fef23810d6f370b73"
+      },
+      "predecessor": {
+        "bytes": 3550,
+        "sha256": "394c9666fb5192f4787d3844c68f02ca7e698fa79b6d33a67fb6f92b37f5a918",
+        "gitBlobSha1": "4813cef5990dd1e30b55dedaad60b5ed62c6ca4c"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1456,
+          "removeBytes": 668,
+          "restoreUtf8": "  expect(routes).toHaveLength(169);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_agreement_list/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');\n"
+        },
+        {
+          "start": 2473,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/agreement-index-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 3499,
+        "sha256": "7208a51cafa424e71099e6948d797f9a3ba67a65c7566a197c8a73af5b84ab0a",
+        "gitBlobSha1": "b6aa9ee232d1049a15161fd3a1912bf3173196d3"
+      },
+      "predecessor": {
+        "bytes": 3121,
+        "sha256": "36469a3c7bd0a4226e635372a8f0771ab2bc0f2205153a0110deebd6dcf5d1ff",
+        "gitBlobSha1": "9a8474b0daede5d02c8b2b3cff7dfd174b3303dd"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1349,
+          "removeBytes": 430,
+          "restoreUtf8": "  expect(routes).toHaveLength(169);expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');\n"
+        },
+        {
+          "start": 2128,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/growth-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 4974,
+        "sha256": "3cc3281c990d376e14560cf1edfab4d2c855af7a9fc2c575dfcfbae27c5fdd18",
+        "gitBlobSha1": "412bdedafdd7aed2dfa6b0064306f23252fbc922"
+      },
+      "predecessor": {
+        "bytes": 4494,
+        "sha256": "9338daac282aa493dfc7f4bb4d6b00d635df5e74365d86d6acc32a1ecd848e30",
+        "gitBlobSha1": "89f80582deab2ee7b4dfa1d457fa5103b2fadafb"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1641,
+          "removeBytes": 1273,
+          "restoreUtf8": "  expect(routes).toHaveLength(169);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/annex/vip_clause/index'&&r!=='/pages/users/user_distribution_info/index'&&r!=='/pages/users/user_agreement_list/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');\n"
+        },
+        {
+          "start": 3266,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminCombinationBargainAgreementIndexAdminAudit.ts",
+      "current": {
+        "bytes": 4759,
+        "sha256": "5e59faf6d9b9fa94bd2847a157d04f0f92da8de1186e68acb1356624846da972",
+        "gitBlobSha1": "71a75caef1c68cf8728a4db156b801e590a0cda6"
+      },
+      "predecessor": {
+        "bytes": 4418,
+        "sha256": "7178d37342e5f374ca3eb1f66a6c6384d75dfc9cd2f297bd49144d08092f7f0d",
+        "gitBlobSha1": "5ada49be7b771f3368a791884081038dd8b95ffd"
+      },
+      "inverseEdits": [
+        {
+          "start": 369,
+          "removeBytes": 111,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2635,
+          "removeBytes": 99,
+          "restoreUtf8": "export function restoreAdminCombinationBargainAgreementIndexAdminReport(source:Buffer):Buffer{\n"
+        },
+        {
+          "start": 4533,
+          "removeBytes": 226,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminCombinationBargainAgreementIndexHistoricalInput.cjs",
+      "current": {
+        "bytes": 3103,
+        "sha256": "b16a6ec8fce9006a55e151ab4bf575413d72bc2a0c4ed827935ce55189325517",
+        "gitBlobSha1": "c834517044a4a44af165842df50ade9b9bf746ee"
+      },
+      "predecessor": {
+        "bytes": 2680,
+        "sha256": "a605d29d26b1835a211073ac66bb765161739241c2cad5d83025f0fa9f033ddc",
+        "gitBlobSha1": "f53396887a1ab5b5214200b61ae923366044b89e"
+      },
+      "inverseEdits": [
+        {
+          "start": 1393,
+          "removeBytes": 89,
+          "restoreUtf8": "function projectAdminCombinationBargainAgreementIndexHistoricalInput(file, source) {\n"
+        },
+        {
+          "start": 2606,
+          "removeBytes": 497,
+          "restoreUtf8": "module.exports={projectAdminCombinationBargainAgreementIndexHistoricalInput};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminCombinationBargainAgreementIndexHistoricalInput.ts",
+      "current": {
+        "bytes": 659,
+        "sha256": "9305f63367f38d4a8254743bd0a09e7afc2739371ded9f35214e58534c0165a8",
+        "gitBlobSha1": "8fd1c3d9b7190e62784a00b02e732b629fe5457e"
+      },
+      "predecessor": {
+        "bytes": 494,
+        "sha256": "319115e417af2ac06ecdd4076982d98aa055c882a7d2cf6f74cd739cd995ec1f",
+        "gitBlobSha1": "f72e42f3c087dd90372121194c217e95c9623a77"
+      },
+      "inverseEdits": [
+        {
+          "start": 407,
+          "removeBytes": 101,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 511,
+          "removeBytes": 148,
+          "restoreUtf8": "export const {projectAdminCombinationBargainAgreementIndexHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/agreementIndexEntryRouteBinding.ts",
+      "current": {
+        "bytes": 1010,
+        "sha256": "72a139d19096ad40e6ef057c94ada97e0deb8038ba0c8d23b05a83aa7643e194",
+        "gitBlobSha1": "6b96940af4ee22de1f856d44c587d4ee1127ef92"
+      },
+      "predecessor": {
+        "bytes": 880,
+        "sha256": "ff0498acf931d185038934540ad21e6050315e3241977b4b891cd23be1e7f5ba",
+        "gitBlobSha1": "28cb750bf54600786fa3d4caf15923156b2ffd44"
+      },
+      "inverseEdits": [
+        {
+          "start": 152,
+          "removeBytes": 80,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 495,
+          "removeBytes": 50,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/invite-dashboard-route-continuity.test.ts",
+      "current": {
+        "bytes": 4448,
+        "sha256": "3348a37353bca6de794ebe93a4622e92a7d4a79e0f331ac99461d33afd2b0331",
+        "gitBlobSha1": "9950065a422f9b7b405ea0066cfab13d4d94242c"
+      },
+      "predecessor": {
+        "bytes": 4292,
+        "sha256": "366f663d3e8533e5fb280126bb447d09eb9a57307344397886f3e530625108fa",
+        "gitBlobSha1": "517722d66c6b4723ecd4d637f98de82f8b7fe4c2"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1895,
+          "removeBytes": 876,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectMemberSpendingRoutes(clientRoutes).size).toBe(159);expect(Object.keys(projectMemberSpendingRules(clientRules))).toHaveLength(115);expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'邀请好友'}}]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-clause-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 4492,
+        "sha256": "9fd7a62dcfb0a18120ce81df338cece37d0e5b42e2590440610ba47f2e18012c",
+        "gitBlobSha1": "072a6df92a7c0dc5e22129dafb096811b1cba05b"
+      },
+      "predecessor": {
+        "bytes": 4046,
+        "sha256": "cc55a4f520d50cf1da5f14995cfebd1c5e044cad1f46c55197f39bd98e867698",
+        "gitBlobSha1": "caf0918af918f6f0e181a97f5b343fef8ed04a88"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1553,
+          "removeBytes": 958,
+          "restoreUtf8": "  expect(routes).toHaveLength(169);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_distribution_info/index'&&r!=='/pages/users/user_agreement_list/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');\n"
+        },
+        {
+          "start": 2860,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-spending-route-continuity.test.ts",
+      "current": {
+        "bytes": 3917,
+        "sha256": "9ea70699b9446100f519ae02c0c737b1b20ccba5074d9b2a288dcfad43e611ce",
+        "gitBlobSha1": "8404afb962404ebb9aecbd45fecf7aa543d7ac36"
+      },
+      "predecessor": {
+        "bytes": 3761,
+        "sha256": "522a694e061fc3ecd63ac2cfa93534b9497bd5f2eeb8572d9f117ee3716ae0ad",
+        "gitBlobSha1": "02523b49d4f90fe42f85f6185066556b4899f545"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1717,
+          "removeBytes": 575,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 22588,
+        "sha256": "f3c9d401eca67eb8325892201c4b1e809ec425a38739b1aab38e918b5414279e",
+        "gitBlobSha1": "b037784884efd685609186de42d8e52ea12920b9"
+      },
+      "predecessor": {
+        "bytes": 22047,
+        "sha256": "d1d18f7f816b3a7f80666f81864b2d2d6d3bc2d2e4732ec04773c2afa8718d23",
+        "gitBlobSha1": "030d58a7fde2f0fefc49ba424dba940d662f6ccb"
+      },
+      "inverseEdits": [
+        {
+          "start": 1626,
+          "removeBytes": 258,
+          "restoreUtf8": "import { restoreAdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';\n"
+        },
+        {
+          "start": 12646,
+          "removeBytes": 667,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);\n  const d297Report=restoreAdminCombinationBargainAgreementIndexAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 16983,
+          "removeBytes": 107,
+          "restoreUtf8": "  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2093);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/opening-ad-public-contract-continuity.test.ts",
+      "current": {
+        "bytes": 5069,
+        "sha256": "8421f8314fe3ca5936a507a7de367293493810cb34ed5459d38c6b6d6bade9f5",
+        "gitBlobSha1": "4a6f9f5e95f5f85cd8014d5a24f472f8dd42c040"
+      },
+      "predecessor": {
+        "bytes": 4913,
+        "sha256": "db3809cc48d5130d5f3b9cf77c42da9ae51b72438064c44c1071b3c3f9255cb4",
+        "gitBlobSha1": "84bc9bfb645195c3cd233304e57b72822e29e28f"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3190,
+          "removeBytes": 664,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/order-notice-route-continuity.test.ts",
+      "current": {
+        "bytes": 7381,
+        "sha256": "494179d208cddeb4a8012efc3e973923bab605ccdb1580ea2d85be5bc8968a09",
+        "gitBlobSha1": "bb9d963da3e866bbec61e186e0d6b366fcc0ad70"
+      },
+      "predecessor": {
+        "bytes": 6875,
+        "sha256": "051548c88639be8ff12725541e79feb07f13c5179624012fde5f7df028f99d94",
+        "gitBlobSha1": "283bae887c50897b351c8cc55d8fb4aa6874387e"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1842,
+          "removeBytes": 2029,
+          "restoreUtf8": "  expect(routes).toHaveLength(169);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(page)+1]).toBe(modern);\n  expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n  expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');\n"
+        },
+        {
+          "start": 4264,
+          "removeBytes": 561,
+          "restoreUtf8": "  expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectOrderNoticeRoutes(serverRoutes)).toEqual(projectOrderNoticeRoutes(clientRoutes));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/product-community-route-continuity.test.ts",
+      "current": {
+        "bytes": 4925,
+        "sha256": "24223b5b1740db8f07d99594204781c53600c662c5f64d28695726b3ac9ef3d8",
+        "gitBlobSha1": "e55a4152d7abb4e2684950ade5e4e3b37b4d305b"
+      },
+      "predecessor": {
+        "bytes": 4769,
+        "sha256": "a5d57dc3de1b473ca76dffb8a286fae83c68688c728d2dfda75ca9deb07e6cf4",
+        "gitBlobSha1": "639f91c33e92da21bc8906368f45528f46722989"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1824,
+          "removeBytes": 730,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/refund-reference-route-continuity.test.ts",
+      "current": {
+        "bytes": 7522,
+        "sha256": "13b23d9bd06b2a859a554be21a071c716066c03bb12c78810670db325c1cbaf7",
+        "gitBlobSha1": "0177de7210ebc392675997f266260a9f833e6fbb"
+      },
+      "predecessor": {
+        "bytes": 7016,
+        "sha256": "993ecfc226ca6d7e6bc247270efaa27adb14162c2f109e26bfed5f01fc3012e4",
+        "gitBlobSha1": "adbd7bde0f2fd47c6e159735a4dcde5a97f7d107"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1920,
+          "removeBytes": 1716,
+          "restoreUtf8": "    expect(routes).toHaveLength(169);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);\n"
+        },
+        {
+          "start": 3693,
+          "removeBytes": 770,
+          "restoreUtf8": "    expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n    expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 35383,
+        "sha256": "a02d24bc8a7debd2c5271a63bd581378ecc48e07cea857ed0ee53dc05e466ac6",
+        "gitBlobSha1": "c835cdc36524d7f0974480ac50b5429ea794e0eb"
+      },
+      "predecessor": {
+        "bytes": 34669,
+        "sha256": "73c8a60b25dadb5d20901ad73e1e700baac213becce996d2d419d5caa584005f",
+        "gitBlobSha1": "3e6a00330a06a7ef393f89890efcba6523e55d2e"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2484,
+          "removeBytes": 258,
+          "restoreUtf8": "import { restoreAdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';\n"
+        },
+        {
+          "start": 12109,
+          "removeBytes": 694,
+          "restoreUtf8": "    expect(live.pages).toHaveLength(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);\n"
+        },
+        {
+          "start": 13337,
+          "removeBytes": 488,
+          "restoreUtf8": "    expect({...live,pages:live.pages.filter((row:{path:string})=>![\"pages/user/inviteFriend\",\"pages/user/spendingRecords\",\"pages/user/wallet\",\"pages/user/settings\",\"pages/goods/order_after_details/index\",\"pages/goods/order_details/index\",\"pages/users/user_bill/index\",\"pages/users/user_vip_areer/index\",\"pages/annex/vip_clause/index\",\"pages/users/user_distribution_info/index\",\"pages/users/user_agreement_list/index\"].includes(row.path))}).toEqual(priorLive);\n"
+        },
+        {
+          "start": 14037,
+          "removeBytes": 175,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(169); expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);\n"
+        },
+        {
+          "start": 18972,
+          "removeBytes": 662,
+          "restoreUtf8": "    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292', 783916]);\n    const d297Report=restoreAdminCombinationBargainAgreementIndexAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 23241,
+          "removeBytes": 110,
+          "restoreUtf8": "    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2093);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/standalone-frontend-parity-historical-routes.test.ts",
+      "current": {
+        "bytes": 12332,
+        "sha256": "d448ab846ca06d625ee43a9a3c8fb895cbba43a4b32198e12e3bfbca639edd71",
+        "gitBlobSha1": "ecc9779f60281c30b8582af92ba9631929021e2c"
+      },
+      "predecessor": {
+        "bytes": 11896,
+        "sha256": "4633f26bd1448b0f065e57212d122cda925c45deeee401e2c53583025bef880d",
+        "gitBlobSha1": "663776ee754fefeb22576a44f9f3f8275c02842f"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2732,
+          "removeBytes": 1815,
+          "restoreUtf8": "    expect(currentManifest.size).toBe(169);expect(projectAgreementIndexEntryRoutes(currentManifest).size).toBe(168);expect(projectAgentExplanationEntryRoutes(currentManifest).size).toBe(167);expect(projectMemberClauseEntryRoutes(currentManifest).size).toBe(166);expect(projectGrowthEntryRoutes(currentManifest).size).toBe(165);expect(projectWalletBillRoutes(currentManifest).size).toBe(164);expect(projectOrderNoticeRoutes(currentManifest).size).toBe(163);expect(projectRefundReferenceRoutes(currentManifest).size).toBe(162);\n    expect(routeHash(currentManifest)).toBe('8f45c51cf3ce030a10cbc3ebe24ba1d956b3d7b90d78e3d3c6fdad37633a8c88');expect(routeHash(projectAgreementIndexEntryRoutes(currentManifest))).toBe('a56539aca8e0487bcbf4c188ea024cbe7e9782f181d8239fb5c247a68e99096d');expect(routeHash(projectAgentExplanationEntryRoutes(currentManifest))).toBe('494f068dc56e125e01501aec1509ed39a3d64a1351bdd0b54a9e3a3cd206ed4e');expect(routeHash(projectMemberClauseEntryRoutes(currentManifest))).toBe('a86d1fda7e5ddf537792e581f04d0972daf488730df1cf85ac342e2e73c40bcd');expect(routeHash(projectGrowthEntryRoutes(currentManifest))).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(currentManifest))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(currentManifest))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(currentManifest))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');\n"
+        },
+        {
+          "start": 8041,
+          "removeBytes": 1191,
+          "restoreUtf8": "    expect(routeHash(clientRoutes)).toBe('8f45c51cf3ce030a10cbc3ebe24ba1d956b3d7b90d78e3d3c6fdad37633a8c88');expect(routeHash(projectAgreementIndexEntryRoutes(clientRoutes))).toBe('a56539aca8e0487bcbf4c188ea024cbe7e9782f181d8239fb5c247a68e99096d');expect(routeHash(projectAgentExplanationEntryRoutes(clientRoutes))).toBe('494f068dc56e125e01501aec1509ed39a3d64a1351bdd0b54a9e3a3cd206ed4e');expect(routeHash(projectMemberClauseEntryRoutes(clientRoutes))).toBe('a86d1fda7e5ddf537792e581f04d0972daf488730df1cf85ac342e2e73c40bcd');expect(routeHash(projectGrowthEntryRoutes(clientRoutes))).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(clientRoutes))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(clientRoutes))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(clientRoutes))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-bill-route-continuity.test.ts",
+      "current": {
+        "bytes": 5701,
+        "sha256": "af22d0944cbc96751c015f7aef14968366b9cd052f1554844c32c908fd5e55ce",
+        "gitBlobSha1": "de7a433e9414b881985f596ad8bf211c6c874f8a"
+      },
+      "predecessor": {
+        "bytes": 5187,
+        "sha256": "0e9fc0b52abf2456e46045d23dfcbbee0ec3e98197ded90f82f3d3e099ba89a0",
+        "gitBlobSha1": "9769fd8e61ad9d28042b20c06c83401ecf75d999"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1705,
+          "removeBytes": 1633,
+          "restoreUtf8": "  expect(routes).toHaveLength(169);expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(169);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_vip_areer/index'&&r!=='/pages/annex/vip_clause/index'&&r!=='/pages/users/user_distribution_info/index'&&r!=='/pages/users/user_agreement_list/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n"
+        },
+        {
+          "start": 3687,
+          "removeBytes": 110,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-route-continuity.test.ts",
+      "current": {
+        "bytes": 4902,
+        "sha256": "cf756ce7be91b947a4315760bfbb8478d39d26a6661013cb3d5008952482b0bd",
+        "gitBlobSha1": "dc30e9b50a14c0da478d98603089b076a7b28464"
+      },
+      "predecessor": {
+        "bytes": 4746,
+        "sha256": "495d8114bbd3c937c2d8da4bbcd47cc0aa6788dbe2924c81681eaf68c5151213",
+        "gitBlobSha1": "a5f87df9f9c3687edef57ed8a39357c01c72b85e"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1721,
+          "removeBytes": 575,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);\n"
+        }
+      ]
+    }
+  ]
+}

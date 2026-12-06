@@ -17,7 +17,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminCombinationBargainAgreementIndexHistoricalInput(file, source) {
+function projectD298AdminCombinationBargainAgreementIndexHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin combination bargain and agreement index complete current source differs');
@@ -36,4 +36,6 @@ function projectAdminCombinationBargainAgreementIndexHistoricalInput(file, sourc
   if (!matches(predecessor,row.predecessor)) throw Error('Admin combination bargain and agreement index complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminCombinationBargainAgreementIndexHistoricalInput};
+const {projectAdminIntegralCouponLegalContentHistoricalInput}=require('./adminIntegralCouponLegalContentHistoricalInput.cjs');
+function projectAdminCombinationBargainAgreementIndexHistoricalInput(file,source){return projectD298AdminCombinationBargainAgreementIndexHistoricalInput(file,projectAdminIntegralCouponLegalContentHistoricalInput(file,source));}
+module.exports={projectAdminCombinationBargainAgreementIndexHistoricalInput,projectD298AdminCombinationBargainAgreementIndexHistoricalInput};
