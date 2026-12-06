@@ -57,6 +57,8 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     // The Staff author harness is another unchanged checkpoint source; its
     // exact D279 successor inverse must precede direct October App reads.
     name==='workers-ts/test/admin-staff-source-binding.test.ts'||
+    // The order-notice runner is a new exact successor of an unchanged checkpoint input.
+    name==='view/uniapp-ts/scripts/order-detail-lifecycle.test.cjs'||
     // The search discovery successor also changed these six old author inputs
     // that the checkpoint retained; exact successor reversal must run before
     // the original signed-icon/old author projections.

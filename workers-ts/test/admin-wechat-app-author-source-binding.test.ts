@@ -18,6 +18,7 @@ import {appChangedSourcePredecessorProof,isAppChangedHistoricalSource,verifyAppC
 import {reverseAdminStoreCheckpointSource} from './helpers/adminStoreCheckpointSourceBinding';
 import {appPcPublicationPredecessorProof,isAppPcPublicationHistoricalSource,verifyAppPcPublicationImage,projectAppPcPublicationAcceptedSource} from './helpers/appPcPublicationPredecessor';
 import {appObservedUnchangedPredecessorProof,isAppObservedUnchangedHistoricalSource,projectAppObservedUnchangedDigest} from './helpers/appObservedUnchangedPredecessor';
+import {projectAdminDecorativeOrderNoticeHistoricalInput} from './helpers/adminDecorativeOrderNoticeHistoricalInput';
 
 const root=resolve(import.meta.dirname,'../..');
 const sha=(raw:string|Uint8Array)=>createHash('sha256').update(raw).digest('hex');
@@ -55,10 +56,20 @@ function readFrozenAppEvidence(file:string,digest:string):Buffer{
  if(digest!==member.sha256||bytes.byteLength!==member.bytes||sha(bytes)!==digest)throw Error('Wechat App logical frozen-evidence member bytes differ');
  return bytes;
 }
+const orderDetailHistoricalRunner='view/uniapp-ts/scripts/order-detail-lifecycle.test.cjs';
+/** Only this newly changed native path must establish the exact D292 image
+ * before the sealed older App native-stage comparisons. The checkpoint view
+ * restores the same physical successor independently. */
+function readAppChangedNativeStage(file:string):Uint8Array{
+ const raw=readNativeFileSync(resolve(root,file));
+ if(file!==orderDetailHistoricalRunner)return raw;
+ const physical=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw);
+ return Buffer.from(projectAdminDecorativeOrderNoticeHistoricalInput(file,physical),'utf8');
+}
 function readAppCurrentChangedSource(file:string):string{
  const current=read(file);
  if(!isAppChangedHistoricalSource(file))return current;
- verifyAppChangedSourceImage(file,'native',readNativeFileSync(resolve(root,file)));
+ verifyAppChangedSourceImage(file,'native',readAppChangedNativeStage(file));
  verifyAppChangedSourceImage(file,'checkpoint',current);
  return prepareWechatAppAuthorCurrentSource(file,current);
 }
@@ -98,8 +109,15 @@ describe('fixed PHP native WeChat App author and consumer source preservation',(
   expect(appChangedSourcePredecessorProof.sources.map(row=>row.inverseEditCount)).toEqual([2,13,0,0,4]);
   for(const row of appChangedSourcePredecessorProof.sources){
    const file=row.file,member=proof.sources.find(item=>item.file===file)!;
-   const original=readAppCurrentChangedSource(file),checkpoint=read(file),physical=readNativeFileSync(resolve(root,file));
+   const original=readAppCurrentChangedSource(file),checkpoint=read(file),physical=readAppChangedNativeStage(file);
    verifyAppChangedSourceImage(file,'native',physical);verifyAppChangedSourceImage(file,'checkpoint',checkpoint);
+   if(file===orderDetailHistoricalRunner){
+    const actual=readNativeFileSync(resolve(root,file),'utf8');
+    expect(actual).not.toBe(checkpoint);
+    expect(projectAdminDecorativeOrderNoticeHistoricalInput(file,actual)).toBe(checkpoint);
+    expect(()=>projectAdminDecorativeOrderNoticeHistoricalInput(file,actual+'\n')).toThrow('Admin decorative and order notice complete current source differs');
+    expect(()=>projectAdminDecorativeOrderNoticeHistoricalInput(file,checkpoint)).toThrow('Admin decorative and order notice complete current source differs');
+   }
    expect(row.nativeEqualsCheckpoint).toBe(Buffer.from(checkpoint).equals(physical));
    const effective=row.checkpointExtraHistoricalStoreLayer?reverseAdminStoreCheckpointSource(file,checkpoint):checkpoint;
    verifyAppChangedSourceImage(file,'beforeApp',effective);verifyAppChangedSourceImage(file,'appCurrent',original);
