@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
-import {projectAdminIntegralCouponLegalContentHistoricalInput} from './helpers/adminIntegralCouponLegalContentHistoricalInput';
+import {projectD299AdminIntegralCouponLegalContentHistoricalInput} from './helpers/adminIntegralCouponLegalContentHistoricalInput';
+import {projectAdminPaidMembershipSpendingEntryHistoricalInput} from './helpers/adminPaidMembershipSpendingEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
@@ -61,14 +62,14 @@ describe('exact Admin integral coupon and legal content successor (historical in
       "workers-ts/test/wallet-bill-route-continuity.test.ts",
       "workers-ts/test/wallet-route-continuity.test.ts",
     ]);
-    expect(projectAdminIntegralCouponLegalContentHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
-    expect(projectAdminIntegralCouponLegalContentHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
+    expect(projectD299AdminIntegralCouponLegalContentHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
+    expect(projectD299AdminIntegralCouponLegalContentHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);
-    const before=projectAdminIntegralCouponLegalContentHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
+    const actual=projectAdminPaidMembershipSpendingEntryHistoricalInput(row.file,physical(row.file));expect(image(actual)).toEqual(row.current);
+    const before=projectD299AdminIntegralCouponLegalContentHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
     expect(actual).not.toBe(before);
     for(const invalid of [before,actual+'\n',actual.slice(1),actual.replace(/^[\s\S]/u,actual[0]==='a'?'b':'a')])
-      expect(()=>projectAdminIntegralCouponLegalContentHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
+      expect(()=>projectD299AdminIntegralCouponLegalContentHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
   });
 });

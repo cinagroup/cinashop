@@ -17,7 +17,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminIntegralCouponLegalContentHistoricalInput(file, source) {
+function projectD299AdminIntegralCouponLegalContentHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin integral coupon and legal content complete current source differs');
@@ -36,4 +36,6 @@ function projectAdminIntegralCouponLegalContentHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Admin integral coupon and legal content complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminIntegralCouponLegalContentHistoricalInput};
+const {projectAdminPaidMembershipSpendingEntryHistoricalInput}=require('./adminPaidMembershipSpendingEntryHistoricalInput.cjs');
+function projectAdminIntegralCouponLegalContentHistoricalInput(file,source){return projectD299AdminIntegralCouponLegalContentHistoricalInput(file,projectAdminPaidMembershipSpendingEntryHistoricalInput(file,source));}
+module.exports={projectAdminIntegralCouponLegalContentHistoricalInput,projectD299AdminIntegralCouponLegalContentHistoricalInput};
