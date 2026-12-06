@@ -164,6 +164,7 @@ import * as AdminCommerceSettings from "@/controllers/api/v1/AdminCommerceSettin
 import * as AdminDiscountPackage from "@/controllers/api/v1/AdminDiscountPackageController";
 import * as AdminIntegralDiscountReadCompatibility from "@/controllers/api/v1/AdminIntegralDiscountReadCompatibilityController";
 import * as AdminSeckillWechatReadCompatibility from "@/controllers/api/v1/AdminSeckillWechatReadCompatibilityController";
+import * as AdminSpeechcraftCategoryReadCompatibility from "@/controllers/api/v1/AdminSpeechcraftCategoryReadCompatibilityController";
 import * as AdminLegacyContent from "@/controllers/api/v1/AdminLegacyContentController";
 import * as AdminCommunity from "@/controllers/api/v1/AdminCommunityController";
 import * as AdminArticle from "@/controllers/api/v1/AdminArticleController";
@@ -1015,6 +1016,11 @@ adminapiRoutes.put("/wechat/speechcraft/categories/:id", adminAuth, CustomerServ
 adminapiRoutes.delete("/wechat/speechcraft/categories/:id", adminAuth, CustomerServiceCatalogController.adminSpeechcraftCategoryDelete);
 adminapiRoutes.post("/wechat/speechcraft", adminAuth, CustomerServiceCatalogController.adminSpeechcraftCreate);
 adminapiRoutes.get("/wechat/speechcraft/:id", adminAuth, CustomerServiceCatalogController.adminSpeechcraftDetail);
+adminapiRoutes.get("/app/wechat/speechcraft", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.speechList);
+adminapiRoutes.get("/app/wechat/speechcraft/:id", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.speechDetail);
+adminapiRoutes.get("/app/wechat/speechcraft/:id/edit", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.speechEditDetail);
+adminapiRoutes.get("/app/wechat/speechcraftcate", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.categoryList);
+adminapiRoutes.get("/app/wechat/speechcraftcate/:id", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.categoryDetail);
 adminapiRoutes.put("/wechat/speechcraft/:id", adminAuth, CustomerServiceCatalogController.adminSpeechcraftUpdate);
 adminapiRoutes.delete("/wechat/speechcraft/:id", adminAuth, CustomerServiceCatalogController.adminSpeechcraftDelete);
 
@@ -1091,6 +1097,8 @@ adminapiRoutes.post("/wechat/card", adminAuth, AdminWechatMemberCard.remoteWrite
 
 adminapiRoutes.get("/wechat_qrcode/cate/list", adminAuth, AdminWechatQrcodeController.categoryList);
 adminapiRoutes.get("/wechat_qrcode/cate/create/:id", adminAuth, AdminWechatQrcodeController.categoryDetail);
+adminapiRoutes.get("/app/wechat_qrcode/cate/list", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.qrCategoryList);
+adminapiRoutes.get("/app/wechat_qrcode/cate/create/:id", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.qrCategoryDetail);
 adminapiRoutes.post("/wechat_qrcode/cate/save", adminAuth, AdminWechatQrcodeController.saveCategory);
 adminapiRoutes.delete("/wechat_qrcode/cate/del/:id", adminAuth, AdminWechatQrcodeController.deleteCategory);
 adminapiRoutes.post("/wechat_qrcode/save/:id", adminAuth, AdminWechatQrcodeController.saveChannel);
