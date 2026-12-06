@@ -1,0 +1,123 @@
+{
+  "schema": "admin-speechcraft-wechat-category-agent-explanation-admin-audit/v1",
+  "predecessorCommit": "610425b62ad8aa5611b340917f452147c6a43de8",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "9dab854e9ae3324477e0604c51e22b26fb6e30ca170510abb642d8d21cd9528d",
+  "predecessorBackendSha256": "de885d9287eab38e485e9d60177d3828781c9ca75ad4bcb565fae2553234c754",
+  "currentReport": {
+    "bytes": 783031,
+    "sha256": "79da7f768cadbab9f6b966947d6174eb38172af5f09414dd799ac09461e8ecd2",
+    "gitBlobSha1": "24c137a18e18ed48ed5cac89cb2ee7cfc748056e"
+  },
+  "predecessorReport": {
+    "bytes": 781432,
+    "sha256": "ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a",
+    "gitBlobSha1": "d99dcffc48c433fd27f43ef5ee62cf961ce17610"
+  },
+  "currentRouteCount": 2089,
+  "predecessorRouteCount": 2082,
+  "addedRoutes": [
+    {
+      "index": 640,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat/speechcraft",
+        "line": 1019,
+        "handler": "AdminSpeechcraftCategoryReadCompatibility.speechList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 641,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat/speechcraft/:id",
+        "line": 1020,
+        "handler": "AdminSpeechcraftCategoryReadCompatibility.speechDetail",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 642,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat/speechcraft/:id/edit",
+        "line": 1021,
+        "handler": "AdminSpeechcraftCategoryReadCompatibility.speechEditDetail",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 643,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat/speechcraftcate",
+        "line": 1022,
+        "handler": "AdminSpeechcraftCategoryReadCompatibility.categoryList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 644,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat/speechcraftcate/:id",
+        "line": 1023,
+        "handler": "AdminSpeechcraftCategoryReadCompatibility.categoryDetail",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 710,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat_qrcode/cate/list",
+        "line": 1100,
+        "handler": "AdminSpeechcraftCategoryReadCompatibility.qrCategoryList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 711,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat_qrcode/cate/create/:id",
+        "line": 1101,
+        "handler": "AdminSpeechcraftCategoryReadCompatibility.qrCategoryDetail",
+        "availability": "executable"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 640,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 640,
+      "end": 705,
+      "addedLineDelta": 6
+    },
+    {
+      "start": 705,
+      "end": 1166,
+      "addedLineDelta": 8
+    },
+    {
+      "start": 1166,
+      "end": 2082,
+      "addedLineDelta": 0
+    }
+  ],
+  "rootRouteSourceChanges": [],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}

@@ -7,7 +7,8 @@ import {restoreD292AdminCmsUserReadAdminReport} from './helpers/adminCmsUserRead
 import {restoreAdminDecorativeOrderNoticeAdminReport} from './helpers/adminDecorativeOrderNoticeAdminAudit';
 import {restoreD294AdminShippingWalletBillAdminReport} from './helpers/adminShippingWalletBillAdminAudit';
 import {restoreD295AdminIntegralDiscountGrowthRecordsAdminReport} from './helpers/adminIntegralDiscountGrowthRecordsAdminAudit';
-import {restoreAdminSeckillWechatMemberClauseAdminReport} from './helpers/adminSeckillWechatMemberClauseAdminAudit';
+import {restoreD296AdminSeckillWechatMemberClauseAdminReport} from './helpers/adminSeckillWechatMemberClauseAdminAudit';
+import {restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport} from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
 import {projectAdminDecorativeOrderNoticeHistoricalInput} from './helpers/adminDecorativeOrderNoticeHistoricalInput';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
@@ -20,9 +21,12 @@ const d292=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminDecorativeOrder
 describe('actual Admin CMS plus signed customer refund source audit successor',()=>{
  it('binds all2064 real backend AST route rows and exactly three added CMS reads, retaining all previous 869 executable call variants',()=>{
   const current=live(),currentRaw=encode(current);
-  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a',781432]);
-  expect(current.backend.registeredRoutes).toHaveLength(2082);
-  const d295Raw=restoreAdminSeckillWechatMemberClauseAdminReport(currentRaw);
+  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['79da7f768cadbab9f6b966947d6174eb38172af5f09414dd799ac09461e8ecd2',783031]);
+  expect(current.backend.registeredRoutes).toHaveLength(2089);
+  const d296Raw=restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport(currentRaw);
+  expect([sha(d296Raw),d296Raw.byteLength]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a',781432]);
+  expect((JSON.parse(decodeMembershipAuditBytes(d296Raw)) as typeof current).backend.registeredRoutes).toHaveLength(2082);
+  const d295Raw=restoreD296AdminSeckillWechatMemberClauseAdminReport(d296Raw);
   expect([sha(d295Raw),d295Raw.byteLength]).toEqual(['bb37dd5169b1cb09c4c8ff24ad371a884d7f24d4a88464aa3bc5fa7fa8d0ca93',779938]);
   expect((JSON.parse(decodeMembershipAuditBytes(d295Raw)) as typeof current).backend.registeredRoutes).toHaveLength(2075);
   const d294Raw=restoreD295AdminIntegralDiscountGrowthRecordsAdminReport(d295Raw);
