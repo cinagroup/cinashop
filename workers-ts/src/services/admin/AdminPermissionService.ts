@@ -6,6 +6,7 @@ import { ApiErrorCode, AuthException, ValidateException } from "@/utils/errors";
 import { legacyFormDefinitionNamespace, legacyFormDefinitionRequestPermission } from "./AdminLegacyFormDefinitionInput";
 import { legacyCmsReadNamespace, legacyCmsReadRequestPermission } from "./AdminLegacyCmsReadInput";
 import { legacyShippingReadNamespace, legacyShippingReadRequestPermission } from "./AdminLegacyShippingReadInput";
+import { legacyIntegralDiscountReadNamespace, legacyIntegralDiscountReadRequestPermission } from "./AdminLegacyIntegralDiscountReadInput";
 import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePermissionBinding';
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
@@ -578,6 +579,7 @@ export function requiredAdminPermission(method: string, routePath: string): stri
   if (legacyFormDefinitionNamespace(route)) return legacyFormDefinitionRequestPermission(method, routePath);
   if (legacyCmsReadNamespace(route)) return legacyCmsReadRequestPermission(method, routePath);
   if (legacyShippingReadNamespace(route)) return legacyShippingReadRequestPermission(method, routePath);
+  if (legacyIntegralDiscountReadNamespace(route)) return legacyIntegralDiscountReadRequestPermission(method, routePath);
   if (route === 'finance/recharge-refunds' || route.startsWith('finance/recharge-refunds/')) {
     return rechargeRefundRoutePermission(method, route);
   }
@@ -1460,7 +1462,7 @@ function existingMenuApiPermission(method: string, apiUrl: string): string | nul
   // config.view/manage for this old menu namespace. Preserve that exact old
   // grant, never reinterpret an existing numeric rule as shipping.view.
   if (legacyShippingReadNamespace(route)) return ["GET", "HEAD"].includes(method.toUpperCase()) ? "config.view" : "config.manage";
-  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);
+  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) || legacyIntegralDiscountReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);
 }
 
 export function canRetainOpaqueLegacyMenu(menu: Pick<typeof systemMenus.$inferSelect,

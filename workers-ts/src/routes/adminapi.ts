@@ -162,6 +162,7 @@ import * as AdminLevelActivation from '@/controllers/api/v1/AdminLevelActivation
 import * as AdminPaidMembershipConfig from '@/controllers/api/v1/AdminPaidMembershipConfigController';
 import * as AdminCommerceSettings from "@/controllers/api/v1/AdminCommerceSettingsController";
 import * as AdminDiscountPackage from "@/controllers/api/v1/AdminDiscountPackageController";
+import * as AdminIntegralDiscountReadCompatibility from "@/controllers/api/v1/AdminIntegralDiscountReadCompatibilityController";
 import * as AdminLegacyContent from "@/controllers/api/v1/AdminLegacyContentController";
 import * as AdminCommunity from "@/controllers/api/v1/AdminCommunityController";
 import * as AdminArticle from "@/controllers/api/v1/AdminArticleController";
@@ -886,6 +887,8 @@ adminapiRoutes.get("/activity/seckill", adminAuth, AdminCrud.adminSeckillList);
 adminapiRoutes.get("/marketing/integral-categories", adminAuth, AdminIntegralCategory.list);
 adminapiRoutes.get("/marketing/recharge-quotas", adminAuth, AdminRechargeQuota.list);
 adminapiRoutes.get("/marketing/integral-categories/:id", adminAuth, AdminIntegralCategory.detail);
+adminapiRoutes.get("/marketing/integral/category", AdminIntegralDiscountReadCompatibility.privateResponse, adminAuth, AdminIntegralDiscountReadCompatibility.integralList);
+adminapiRoutes.get("/marketing/integral/category/:id", AdminIntegralDiscountReadCompatibility.privateResponse, adminAuth, AdminIntegralDiscountReadCompatibility.integralDetail);
 adminapiRoutes.get("/marketing/recharge-quotas/:id", adminAuth, AdminRechargeQuota.detail);
 adminapiRoutes.post("/marketing/integral-categories", adminAuth, AdminIntegralCategory.create);
 adminapiRoutes.post("/marketing/recharge-quotas", adminAuth, AdminRechargeQuota.create);
@@ -970,6 +973,8 @@ adminapiRoutes.get("/discounts/products", adminAuth, AdminDiscountPackage.produc
 adminapiRoutes.get("/discounts/labels", adminAuth, AdminDiscountPackage.labelOptions);
 adminapiRoutes.get("/discounts/list", adminAuth, AdminDiscountPackage.list);
 adminapiRoutes.get("/discounts/info/:id", adminAuth, AdminDiscountPackage.detail);
+adminapiRoutes.get("/marketing/discounts/list", AdminIntegralDiscountReadCompatibility.privateResponse, adminAuth, AdminIntegralDiscountReadCompatibility.discountList);
+adminapiRoutes.get("/marketing/discounts/info/:id", AdminIntegralDiscountReadCompatibility.privateResponse, adminAuth, AdminIntegralDiscountReadCompatibility.discountDetail);
 adminapiRoutes.post("/discounts/save", adminAuth, AdminDiscountPackage.save);
 adminapiRoutes.get(
   "/discounts/set_status/:id/:status",
