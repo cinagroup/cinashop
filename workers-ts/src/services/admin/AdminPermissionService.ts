@@ -5,6 +5,7 @@ import { systemMenus, systemRole } from "@/models/schema";
 import { ApiErrorCode, AuthException, ValidateException } from "@/utils/errors";
 import { legacyFormDefinitionNamespace, legacyFormDefinitionRequestPermission } from "./AdminLegacyFormDefinitionInput";
 import { legacyCmsReadNamespace, legacyCmsReadRequestPermission } from "./AdminLegacyCmsReadInput";
+import { legacyShippingReadNamespace, legacyShippingReadRequestPermission } from "./AdminLegacyShippingReadInput";
 import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePermissionBinding';
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
@@ -576,6 +577,7 @@ export function requiredAdminPermission(method: string, routePath: string): stri
   const route = normalizeAdminRoute(routePath);
   if (legacyFormDefinitionNamespace(route)) return legacyFormDefinitionRequestPermission(method, routePath);
   if (legacyCmsReadNamespace(route)) return legacyCmsReadRequestPermission(method, routePath);
+  if (legacyShippingReadNamespace(route)) return legacyShippingReadRequestPermission(method, routePath);
   if (route === 'finance/recharge-refunds' || route.startsWith('finance/recharge-refunds/')) {
     return rechargeRefundRoutePermission(method, route);
   }
@@ -1454,6 +1456,10 @@ function legacyRoleMenuBinding(menu: LegacyAdminMenuMetadata): { protected: bool
  * previously opaque numeric API-menu rules into new group-wide grants. */
 function existingMenuApiPermission(method: string, apiUrl: string): string | null {
   const route = normalizeAdminRoute(apiUrl);
+  // Before these shipping aliases, the broad setting/ matcher inferred
+  // config.view/manage for this old menu namespace. Preserve that exact old
+  // grant, never reinterpret an existing numeric rule as shipping.view.
+  if (legacyShippingReadNamespace(route)) return ["GET", "HEAD"].includes(method.toUpperCase()) ? "config.view" : "config.manage";
   return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);
 }
 

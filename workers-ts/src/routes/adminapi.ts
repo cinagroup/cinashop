@@ -42,6 +42,7 @@ import * as ExpressAuthor from '@/controllers/api/v1/AdminExpressController';
 import { Hono } from "hono";
 import { privateRefundOperationResponse, retiredAdminRefundMutation as adminRefundMutationUnavailable } from '@/controllers/api/v1/AdminRefundOperationController';
 import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreationController';
+import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
 import { adminRuntimeAuthMiddleware } from "@/middleware/admin-runtime-auth";
 import { upgradeStaffNotification } from "@/services/notification/StaffNotificationGateway";
 import * as AdminController from "@/controllers/api/v1/AdminController";
@@ -1278,6 +1279,9 @@ adminapiRoutes.put("/user/user_level/set_show/:id/:is_show", adminAuth, LevelAut
 adminapiRoutes.get("/shipping_template/list", adminAuth, AdminCrud.adminShippingTemplateList);
 adminapiRoutes.get("/shipping_template/city_list", adminAuth, AdminCrud.adminShippingTemplateCities);
 adminapiRoutes.get("/shipping_template/:id/edit", adminAuth, AdminCrud.adminShippingTemplateDetail);
+adminapiRoutes.get("/setting/shipping_templates/list", AdminShippingReadCompatibility.privateResponse, adminAuth, AdminShippingReadCompatibility.list);
+adminapiRoutes.get("/setting/shipping_templates/:id/edit", AdminShippingReadCompatibility.privateResponse, adminAuth, AdminShippingReadCompatibility.detail);
+adminapiRoutes.get("/setting/shipping_templates/city_list", AdminShippingReadCompatibility.privateResponse, adminAuth, AdminShippingReadCompatibility.cities);
 adminapiRoutes.post("/shipping_template/save", ShippingCreation.privateResponse, adminAuth, ShippingCreation.adminSave);
 adminapiRoutes.post("/shipping_template/creation-receipt", ShippingCreation.privateResponse, adminAuth, ShippingCreation.adminReceipt);
 adminapiRoutes.delete("/shipping_template/del/:id", adminAuth, AdminCrud.adminShippingTemplateDel);
