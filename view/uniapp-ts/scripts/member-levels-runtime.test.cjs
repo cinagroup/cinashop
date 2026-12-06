@@ -176,3 +176,6 @@ test('a manual refresh that fails across expiry immediately suppresses the retai
 
 // Real spending card and full-history page mounted by the existing mandatory runner.
 require('./member-spending-runtime.test.cjs');
+
+// Raw physical historical entry, mounted in the same mandatory membership runner.
+require('./legacy-spending-records-entry-runtime.test.cjs');

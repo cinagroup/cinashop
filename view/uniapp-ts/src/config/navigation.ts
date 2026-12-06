@@ -179,6 +179,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/columnGoods/live_list/index",
   "/pages/order/payResult",
   "/pages/user/level",
+  "/pages/annex/record_list/index",
   "/pages/user/spendingRecords",
   "/pages/users/user_vip_areer/index",
   "/pages/user/growthRecords",
