@@ -143,6 +143,7 @@ import * as PageNavigationController from "@/controllers/api/v1/PageNavigationCo
 import * as AdminLotteryController from "@/controllers/api/v1/AdminLotteryController";
 import * as AdminActivityFrame from "@/controllers/api/v1/AdminActivityFrameController";
 import * as AdminActivityBackground from "@/controllers/api/v1/AdminActivityBackgroundController";
+import * as AdminDecorativeReadCompatibility from "@/controllers/api/v1/AdminDecorativeReadCompatibilityController";
 import * as AdminTimeDiscount from "@/controllers/api/v1/AdminTimeDiscountController";
 import * as AdminFullDiscount from "@/controllers/api/v1/AdminFullDiscountController";
 import * as AdminNthDiscount from "@/controllers/api/v1/AdminNthDiscountController";
@@ -1544,6 +1545,8 @@ adminapiRoutes.get("/marketing/activity-frame/brands", adminAuth, AdminActivityF
 adminapiRoutes.get("/marketing/activity-frame/labels", adminAuth, AdminActivityFrame.labels);
 adminapiRoutes.get("/marketing/activity-frame", adminAuth, AdminActivityFrame.list);
 adminapiRoutes.get("/marketing/activity-frame/:id", adminAuth, AdminActivityFrame.detail);
+adminapiRoutes.get("/marketing/activity_frame/list", AdminDecorativeReadCompatibility.privateResponse, adminAuth, AdminDecorativeReadCompatibility.frameList);
+adminapiRoutes.get("/marketing/activity_frame/info/:id", AdminDecorativeReadCompatibility.privateResponse, adminAuth, AdminDecorativeReadCompatibility.frameDetail);
 adminapiRoutes.post("/marketing/activity-frame", adminAuth, AdminActivityFrame.create);
 adminapiRoutes.put("/marketing/activity-frame/:id", adminAuth, AdminActivityFrame.update);
 adminapiRoutes.patch("/marketing/activity-frame/:id/status", adminAuth, AdminActivityFrame.status);
@@ -1554,6 +1557,8 @@ adminapiRoutes.get("/marketing/activity-background/brands", adminAuth, AdminActi
 adminapiRoutes.get("/marketing/activity-background/labels", adminAuth, AdminActivityBackground.labels);
 adminapiRoutes.get("/marketing/activity-background", adminAuth, AdminActivityBackground.list);
 adminapiRoutes.get("/marketing/activity-background/:id", adminAuth, AdminActivityBackground.detail);
+adminapiRoutes.get("/marketing/activity_background/list", AdminDecorativeReadCompatibility.privateResponse, adminAuth, AdminDecorativeReadCompatibility.backgroundList);
+adminapiRoutes.get("/marketing/activity_background/info/:id", AdminDecorativeReadCompatibility.privateResponse, adminAuth, AdminDecorativeReadCompatibility.backgroundDetail);
 adminapiRoutes.post("/marketing/activity-background", adminAuth, AdminActivityBackground.create);
 adminapiRoutes.put("/marketing/activity-background/:id", adminAuth, AdminActivityBackground.update);
 adminapiRoutes.patch("/marketing/activity-background/:id/status", adminAuth, AdminActivityBackground.status);
