@@ -649,6 +649,12 @@
       }
     },
     {
+      "path": "pages/annex/vip_clause/index",
+      "style": {
+        "navigationBarTitleText": "会员协议"
+      }
+    },
+    {
       "path": "pages/user/memberClause",
       "style": {
         "navigationBarTitleText": "会员协议",
