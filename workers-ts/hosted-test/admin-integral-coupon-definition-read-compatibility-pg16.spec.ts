@@ -25,7 +25,7 @@ const legacyTemplate = root + "coupon/list", legacyIssue = root + "coupon/releas
 const relations = root + "coupon/";
 
 it("reads only the current bounded integral and coupon definitions with distinct live admin auth and no mutation or external I/O", async () => {
-  const db = container.db.$client, key = randomUUID(), password = "d299-definition-fixture", prefix = "d299-" + key;
+  const db = container.db.$client, key = randomUUID(), password = randomUUID(), prefix = "d299-" + key;
   const env = { APP_KEY: key, HYPERDRIVE_ADMIN: { connectionString: "postgresql://qr_fixture:qr_fixture@127.0.0.1:5432/cinashop_qr_hosted" } } as Env;
   const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
   app.use("*", async (c, next) => { c.set("container", container); await next(); });
@@ -101,7 +101,9 @@ it("reads only the current bounded integral and coupon definitions with distinct
       disabled = await identity(9, "activity.manage,coupon_template.manage,coupon.manage", "disabled", 0),
       categoryOnly = await identity(10, "integral_category.manage", "categories"), pointsOnly = await identity(11, String(pointMenu), "points"),
       batch = await identity(12, String(batchMenu), "batch"),
-      tmanager = await identity(13, "coupon_template.manage", "tmpl-mgr"), imanager = await identity(14, "coupon.manage", "iss-mgr");
+      tmanager = await identity(13, "coupon_template.manage", "tmpl-mgr"), imanager = await identity(14, "coupon.manage", "iss-mgr"),
+      templatePageOnly = await identity(15, String(historicalTemplatePage), "tpl-page"),
+      issuePageOnly = await identity(16, String(historicalIssuePage), "iss-page");
     const productId = base + 201, categoryId = base + 202, brandId = base + 203;
     await db`INSERT INTO public.store_product(id,store_name,is_del) VALUES (${productId},${prefix + "-product"},0)`; products.push(productId);
     await db`INSERT INTO public.store_product_category(id,pid,type,relation_id,cate_name,is_show) VALUES (${categoryId},0,0,0,${prefix + "-category"},1)`; categories.push(categoryId);
@@ -141,8 +143,13 @@ it("reads only the current bounded integral and coupon definitions with distinct
     expect(await auth.resolveRulePermissionKeys(String(currentActivity))).toEqual(["activity.view"]);
     expect(await auth.resolveRulePermissionKeys(String(currentTemplate))).toEqual(["coupon_template.view"]);
     expect(await auth.resolveRulePermissionKeys(String(currentIssue))).toEqual(["coupon.view"]);
-    expect(await auth.resolveRulePermissionKeys(String(historicalTemplatePage))).toEqual(["coupon_template.view"]);
-    expect(await auth.resolveRulePermissionKeys(String(historicalIssuePage))).toEqual(["coupon.view"]);
+    // Existing live SQL admits API rows and only the audited page tuples.
+    // These two page-shaped fixtures are not on that whitelist; downstream
+    // page-path recognition alone never grants a role capability.
+    expect(await auth.resolveRulePermissionKeys(String(historicalTemplatePage))).toEqual([]);
+    expect(await auth.resolveRulePermissionKeys(String(historicalIssuePage))).toEqual([]);
+    expect([...await auth.resolveAdminPermissionKeys({ level: 1, roles: String(templatePageOnly.roleId) })]).toEqual([]);
+    expect([...await auth.resolveAdminPermissionKeys({ level: 1, roles: String(issuePageOnly.roleId) })]).toEqual([]);
     const query = "?page=1&limit=15&keyword=" + encodeURIComponent(prefix);
     const integralModern = "/adminapi/activity/integral", templateModern = root + "coupon-templates", issueModern = root + "coupon-issues";
     for (const token of [activity.token, manager.token, canonical.token]) {
@@ -187,7 +194,7 @@ it("reads only the current bounded integral and coupon definitions with distinct
       expect((await same<Page<CouponIssueRow>>(legacyIssue, issueModern, "?keyword=" + encodeURIComponent(prefix + "-issue%_"), token)).list.map(row => row.id)).toEqual([issueProduct]);
     }
     const nonadmin = (await createToken(activity.id, "api", md5(password), key)).token;
-    for (const token of [undefined, record.token, publisher.token, numeric.token, disabled.token, categoryOnly.token, pointsOnly.token, batch.token, nonadmin])
+    for (const token of [undefined, record.token, publisher.token, numeric.token, disabled.token, categoryOnly.token, pointsOnly.token, batch.token, templatePageOnly.token, issuePageOnly.token, nonadmin])
       for (const path of [legacyIntegral + query, detail + active, legacyTemplate + query, legacyIssue + query]) {
         const denied = await request(path, token); expect(denied.body.status, path).not.toBe(200); expect(denied.body.data).toBeNull(); expect(denied.cache).toBe("private, no-store");
       }

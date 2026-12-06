@@ -97,7 +97,13 @@ describe("exact historical integral product and coupon definition readers", () =
       { ...base, apiUrl: "", authType: 1, menuPath: "/admin/marketing/store_coupon_issue/index" },
       { ...base, apiUrl: "", authType: 1, menuPath: "/admin/marketing/store_integral/add_store_integral", uniqueAuth: "marketing-store_integral-create" },
     ].map((row, i) => ({ ...row, id: base.id + i }));
-    const selected = vi.fn(() => Promise.resolve(rows));
+    // This portable fixture models the existing SQL admission boundary:
+    // API rows are eligible; the exact existing integral-batch page is the
+    // only admitted page among these three. The live PG16 case independently
+    // executes that predicate instead of trusting this simulated selection.
+    const admittedRows = rows.filter(row => row.authType === 2
+      || (row.menuPath === "/admin/marketing/store_integral/add_store_integral" && row.uniqueAuth === "marketing-store_integral-create"));
+    const selected = vi.fn((_predicate: SQL) => Promise.resolve(admittedRows));
     const service = new AdminPermissionService({ db: { select: () => ({ from: () => ({ where: selected }) }) } } as unknown as Container);
     for (const row of rows.slice(0, 8)) {
       expect(canRetainOpaqueLegacyMenu(row)).toBe(true);
@@ -105,12 +111,17 @@ describe("exact historical integral product and coupon definition readers", () =
     }
     const expected = [["integral_batch.manage", "integral_batch.view"], [], ["activity.view"], ["coupon_template.view"], ["coupon.view"],
       ["integral_category.view"], ["integral_log.view"], ["coupon_record.view"], ["coupon_template_issue.manage", "coupon_template_issue.view"],
-      ["coupon_template.view"], ["coupon.view"], ["integral_batch.manage", "integral_batch.view"]];
+      [], [], ["integral_batch.manage", "integral_batch.view"]];
     for (const [i, keys] of expected.entries()) {
       expect(canRetainOpaqueLegacyMenu(rows[i + 8])).toBe(false);
       expect((await service.resolveRulePermissionKeys(String(rows[i + 8].id))).sort()).toEqual(keys.sort());
     }
     expect(selected).toHaveBeenCalled();
+    const query = new PgDialect().sqlToQuery(selected.mock.calls[0][0]);
+    expect(query.params).toContain("marketing-store_integral-create");
+    expect(query.params).toContain("/admin/marketing/store_integral/add_store_integral");
+    expect(query.params).not.toContain("/admin/marketing/store_coupon/index");
+    expect(query.params).not.toContain("/admin/marketing/store_coupon_issue/index");
   });
 
   it("accepts only current bounded directory filters and canonical positive int32 detail without query", () => {
