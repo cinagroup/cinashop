@@ -68,8 +68,10 @@ jobs:
             -f migrations/0019_order_review_integrity.sql \
             -f migrations/0023_legacy_column_preservation.sql \
             -f migrations/0025_coupon_user_legacy_mapping.sql \
+            -f migrations/0028_shipping_region_legacy_mapping.sql \
             -f migrations/0031_coupon_issue_legacy_columns.sql \
             -f migrations/0032_activity_catalog_legacy_columns.sql \
+            -f migrations/0034_shipping_exception_rules.sql \
             -f migrations/0035_renamed_legacy_catalog_tables.sql \
             -f migrations/0036_shipping_geography.sql \
             -f migrations/0037_article_taxonomy_content.sql \

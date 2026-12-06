@@ -1,10 +1,12 @@
 /** Exact historical-only D293 order notice route/alias predecessor. */
 import {createHash} from 'node:crypto';
+import {projectWalletBillRoutes} from './walletBillRouteBinding';
 const added='/pages/goods/order_details/index';
 type Rule={target:string;coverage:string;queryAliases?:Readonly<Record<string,string>>};
 const sha=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const routeHash=(routes:ReadonlySet<string>)=>sha([...routes].sort());
 export function projectOrderNoticeRoutes(current:ReadonlySet<string>):Set<string>{
+ current=projectWalletBillRoutes(current);
  if(current.size!==164||routeHash(current)!=='3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c'||!current.has(added))
   throw Error('Order notice complete current registered routes differ');
  const before=new Set(current);before.delete(added);

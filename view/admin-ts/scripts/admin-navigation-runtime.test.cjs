@@ -84,3 +84,6 @@ require('./cms-article-list-route-runtime.test.cjs');
 
 // Retain both independent legacy decorative list destinations in mandatory navigation.
 require('./decorative-definition-route-runtime.test.cjs');
+
+// Retain the exact old no-ID shipping definition list in mandatory navigation.
+require('./shipping-definition-route-runtime.test.cjs');

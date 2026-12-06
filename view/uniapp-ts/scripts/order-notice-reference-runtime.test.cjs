@@ -70,8 +70,8 @@ const membership=/这是当前账号的会员通知。可查看全部消费记�
 test('actual legacy order-notice registration admits one literal query, preserves all 163 prior physical paths and canonical order/refund detail',()=>{
  const r=mount({authenticated:false});try{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')),routes=manifest.pages.map(p=>'/'+p.path),nav=r.load(path.join(root,'src/config/navigation.ts'));
- assert.equal(routes.length,164);assert.equal(new Set(routes).size,164);assert.equal(routes[routes.indexOf(PAGE)+1],DETAIL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'订单通知');
- assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');
+ assert.equal(routes.length,165);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,165);assert.equal(routes[routes.indexOf(PAGE)+1],DETAIL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'订单通知');
+ assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_bill/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');
  assert.equal(nav.LEGACY_ROUTE_RULES[PAGE].target,PAGE);assert.equal(nav.LEGACY_ROUTE_RULES[PAGE].coverage,'partial_replacement');
  assert.equal(nav.resolveRegisteredPageRoute(PAGE,'order_id='+REF),hash().slice(1));assert.equal(nav.resolveRegisteredPageRoute(DETAIL,'orderId='+REF),detail());assert.equal(nav.resolveRegisteredPageRoute('/pages/order/refundDetail','id=97'),'/pages/order/refundDetail?id=97');
  assert.equal(nav.resolveRegisteredPageRoute(MEMBERSHIP),MEMBERSHIP);

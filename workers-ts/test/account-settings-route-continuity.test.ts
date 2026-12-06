@@ -1,3 +1,4 @@
+import {projectWalletBillRoutes} from './helpers/walletBillRouteBinding';
 import {projectOrderNoticeRoutes} from './helpers/orderNoticeRouteBinding';
 import {projectRefundReferenceRoutes} from './helpers/refundReferenceRouteBinding';
 import {existsSync,readFileSync} from 'node:fs';
@@ -11,7 +12,7 @@ const root=resolve(import.meta.dirname,'../..'),legacy='/pages/users/user_set/in
 describe('actual distinct account settings legacy and canonical routes',()=>{
   it('registers only one new actual settings page, retains the prior161 and all116 aliases',()=>{
     const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
-    expect(manifest.pages).toHaveLength(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(manifest.pages[0].path).toBe('pages/index/index');
+    expect(manifest.pages).toHaveLength(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(manifest.pages[0].path).toBe('pages/index/index');
     expect(manifest.pages.filter((row:{path:string})=>row.path===page.slice(1))).toEqual([{path:page.slice(1),style:{navigationBarTitleText:'账户设置'}}]);
     expect(existsSync(resolve(root,'view/uniapp-ts/src'+page+'.vue'))).toBe(true);
     expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual(manifest.pages.map((r:{path:string})=>'/'+r.path).sort());

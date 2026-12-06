@@ -1,3 +1,4 @@
+import {projectWalletBillRoutes} from './helpers/walletBillRouteBinding';
 import {projectOrderNoticeRoutes} from './helpers/orderNoticeRouteBinding';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
@@ -13,9 +14,10 @@ describe('actual legacy refund notice reference route and strict paired aliases'
   it('registers one precise old notification page before existing modern refund detail, retains all162 ordered predecessors and exact mirrored registries',()=>{
     const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
     const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-    expect(routes).toHaveLength(164);expect(new Set(routes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);
+    expect(routes).toHaveLength(165);expect(new Set(routes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);
     expect(routes[routes.indexOf(page)+1]).toBe(modern);
-    expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/goods/order_details/index'))).toBe('a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');
+    expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');
+    expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'))).toBe('a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');
     expect(manifest.pages.filter((v:{path:string})=>v.path===page.slice(1))).toEqual([{path:page.slice(1),style:{navigationBarTitleText:'退款详情'}}]);
     expect(existsSync(resolve(root,'view/uniapp-ts/src'+page+'.vue'))).toBe(true);
     expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());

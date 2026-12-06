@@ -664,6 +664,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "shipping",
+        alias: "/admin/setting/freight/shipping_templates/list",
         name: "shipping",
         component: () => import("@/pages/shipping/ShippingTemplates.vue"),
         meta: { title: "运费模板" },

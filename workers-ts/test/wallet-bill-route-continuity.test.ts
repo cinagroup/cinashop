@@ -1,0 +1,37 @@
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,expect,it} from 'vitest';
+import {REGISTERED_PAGE_ROUTES as clientRoutes,LEGACY_ROUTE_RULES as clientRules,resolveRegisteredPageRoute as clientResolve} from '../../view/uniapp-ts/src/config/navigation';
+import {REGISTERED_PAGE_ROUTES as serverRoutes,LEGACY_ROUTE_RULES as serverRules,resolveRegisteredPageRoute as serverResolve} from '../src/services/content/FabRouteRegistry';
+import {fabLink} from '../src/services/admin/AdminFabSettingsInput';
+import {projectWalletBillRoutes} from './helpers/walletBillRouteBinding';
+const root=resolve(import.meta.dirname,'../..'),raw='/pages/users/user_bill/index',modern='/pages/user/balanceLogs';
+const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+describe('actual physical wallet-bill notice bridge and unchanged managed canonical direction',()=>{
+ it('adds one exact raw page before the existing canonical ledger, retains all164 ordered predecessors and both actual registries',()=>{
+  const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8'));
+  const routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
+  expect(routes).toHaveLength(165);expect(new Set(routes).size).toBe(165);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');
+  expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'余额明细'}}]);
+  expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
+  expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
+  expect(projectWalletBillRoutes(clientRoutes)).toEqual(projectWalletBillRoutes(serverRoutes));
+ });
+ it('keeps every managed alias byte-for-byte and targets the existing canonical capability path, never the raw bridge',()=>{
+  expect(clientRules).toEqual(serverRules);expect(Object.keys(clientRules)).toHaveLength(116);expect(sha(clientRules)).toBe('999eff98f3839e4998368616d86e0093f21de43486a0863e450ce922b0013827');
+  expect(clientRules[raw]).toEqual({target:modern,coverage:'candidate_covered'});
+  for(const resolver of [clientResolve,serverResolve])for(const path of [raw,modern]){
+   expect(resolver(path)).toBe(modern);
+   for(const type of ['0','1','2'])expect(resolver(path,'type='+type)).toBe(modern+'?type='+type);
+   for(const bad of ['type=01','type=3','type=','type=2&type=2','type=2&uid=7','type=%32','type=2\n','type[]=2'])expect(resolver(path,bad)).toBe('');
+  }
+  expect(fabLink(raw+'?type=2')).toMatchObject({target:modern+'?type=2',kind:'page'});
+ });
+ it('historical projection rejects predecessor and incomplete or tampered current registered sets',()=>{
+  const prior=projectWalletBillRoutes(clientRoutes);expect(prior.size).toBe(164);expect(prior.has(raw)).toBe(false);expect(prior.has(modern)).toBe(true);
+  for(const bad of [prior,new Set([...clientRoutes,'/pages/nonexistent']),new Set([...clientRoutes].filter(r=>r!==modern))])
+   expect(()=>projectWalletBillRoutes(bad)).toThrow('complete current registered routes differ');
+ });
+});
