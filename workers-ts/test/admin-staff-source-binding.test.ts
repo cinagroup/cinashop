@@ -19,7 +19,8 @@ import { restoreD293AdminDecorativeOrderNoticeAdminReport } from './helpers/admi
 import { restoreD294AdminShippingWalletBillAdminReport } from './helpers/adminShippingWalletBillAdminAudit';
 import { restoreD295AdminIntegralDiscountGrowthRecordsAdminReport } from './helpers/adminIntegralDiscountGrowthRecordsAdminAudit';
 import { restoreD296AdminSeckillWechatMemberClauseAdminReport } from './helpers/adminSeckillWechatMemberClauseAdminAudit';
-import { restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
+import { restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
+import { restoreAdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';
 import { projectAdminDecorativeOrderNoticeHistoricalInput } from './helpers/adminDecorativeOrderNoticeHistoricalInput';
 import { projectD292AdminCmsUserReadHistoricalInput } from './helpers/adminCmsUserReadHistoricalInput';
 import {STAFF_FIELDS,newStaffValues,staffAction,staffCanonical,staffReceipt,type StaffAction} from '../../view/common/staffAuthor';
@@ -136,8 +137,11 @@ describe('pickup-staff complete author exact source increment and immutable acce
  it('rebuilds actual748 calls/786 variants while retaining every old741/779 object and adding exactly seven wrappers',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['79da7f768cadbab9f6b966947d6174eb38172af5f09414dd799ac09461e8ecd2',783031]);
-  const d296Report=restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);
+  const d297Report=restoreAdminCombinationBargainAgreementIndexAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d297Report).digest('hex'),d297Report.byteLength]).toEqual(['79da7f768cadbab9f6b966947d6174eb38172af5f09414dd799ac09461e8ecd2',783031]);
+  expect((JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d297Report)) as typeof live).backend.registeredRoutes).toHaveLength(2089);
+  const d296Report=restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport(d297Report);
   expect([createHash('sha256').update(d296Report).digest('hex'),d296Report.byteLength]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a',781432]);
   expect((JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d296Report)) as typeof live).backend.registeredRoutes).toHaveLength(2082);
   const d295Report=restoreD296AdminSeckillWechatMemberClauseAdminReport(d296Report);
@@ -160,7 +164,7 @@ describe('pickup-staff complete author exact source increment and immutable acce
   expect([createHash('sha256').update(d290Report).digest('hex'),d290Report.byteLength]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
   const d290Live=JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(d290Report)) as typeof live;
   expect(d290Live.backend.registeredRoutes).toHaveLength(2058);
-  expect(live.backend.registeredRoutes).toHaveLength(2089);
+  expect(live.backend.registeredRoutes).toHaveLength(2093);
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   const routeFile='workers-ts/src/routes/v1/index.ts',routePhysical=readNativeFileSync(resolve(root,routeFile));

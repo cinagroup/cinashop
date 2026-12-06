@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {decodeMembershipAuditBytes,verifyMembershipImage} from './membershipAuditReaderSourceBinding';
+import {restoreAdminCombinationBargainAgreementIndexAdminReport} from './adminCombinationBargainAgreementIndexAdminAudit';
 type Image=Parameters<typeof verifyMembershipImage>[1];
 type Route={method:string;path:string;line:number;handler:string;availability:string;source?:string};
 type Counts={callSites:number;pathVariants:number;registered:number;executable:number;controlledUnavailable:number;unregistered:number;unresolved:number};
@@ -23,7 +24,7 @@ if(proof.schema!=='admin-speechcraft-wechat-category-agent-explanation-admin-aud
   proof.rootRouteSourceChanges.length!==0)
   throw Error('Admin speechcraft and WeChat category exact live audit scope differs');
 
-export function restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport(source:Buffer):Buffer{
+export function restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport(source:Buffer):Buffer{
  verifyMembershipImage(source,proof.currentReport);
  const report=JSON.parse(decodeMembershipAuditBytes(source)) as Report;
  const backend=report.backend,routes=backend.registeredRoutes;
@@ -53,4 +54,8 @@ export function restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport
  const previous=Buffer.from(JSON.stringify(report,null,2)+'\n');
  verifyMembershipImage(previous,proof.predecessorReport);
  return previous;
+}
+
+export function restoreAdminSpeechcraftWechatCategoryAgentExplanationAdminReport(source:Buffer):Buffer{
+ return restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport(restoreAdminCombinationBargainAgreementIndexAdminReport(source));
 }

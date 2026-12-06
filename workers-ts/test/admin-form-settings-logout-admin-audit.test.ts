@@ -11,7 +11,8 @@ import { projectD293AdminDecorativeOrderNoticeHistoricalInput } from './helpers/
 import { projectD294AdminShippingWalletBillHistoricalInput } from './helpers/adminShippingWalletBillHistoricalInput';
 import { projectD295AdminIntegralDiscountGrowthRecordsHistoricalInput } from './helpers/adminIntegralDiscountGrowthRecordsHistoricalInput';
 import { projectD296AdminSeckillWechatMemberClauseHistoricalInput } from './helpers/adminSeckillWechatMemberClauseHistoricalInput';
-import { projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationHistoricalInput';
+import { projectD297AdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationHistoricalInput';
+import { projectAdminCombinationBargainAgreementIndexHistoricalInput } from './helpers/adminCombinationBargainAgreementIndexHistoricalInput';
 import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 import { readUniCiHistoricalWorkflow } from './helpers/uniCiWorkflowSourceBinding';
 import { projectMigrationMergeInput } from './helpers/providerHistoricalInputs';
@@ -83,8 +84,9 @@ describe('exact current Admin definition compatibility audit predecessor', () =>
 
   it('admits only the exact physical current Admin route source before the existing Work source proof', () => {
     const current = readFileSync(resolve(root, sourceFile));
-    expect(sha(current)).toBe('9dab854e9ae3324477e0604c51e22b26fb6e30ca170510abb642d8d21cd9528d');
-    const d296=projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));
+    const d297=projectAdminCombinationBargainAgreementIndexHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));
+    expect(sha(Buffer.from(d297,'utf8'))).toBe('9dab854e9ae3324477e0604c51e22b26fb6e30ca170510abb642d8d21cd9528d');
+    const d296=projectD297AdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput(sourceFile,d297);
     expect(sha(Buffer.from(d296,'utf8'))).toBe('de885d9287eab38e485e9d60177d3828781c9ca75ad4bcb565fae2553234c754');
     const d295=projectD296AdminSeckillWechatMemberClauseHistoricalInput(sourceFile,d296);
     expect(sha(Buffer.from(d295,'utf8'))).toBe('53ff77579e5d6f2f23ecc1a7bf779871b73b0702d9077f59dc0ba7af4f354f24');

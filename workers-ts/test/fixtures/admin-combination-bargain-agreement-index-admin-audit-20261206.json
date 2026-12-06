@@ -1,0 +1,88 @@
+{
+  "schema": "admin-combination-bargain-agreement-index-admin-audit/v1",
+  "predecessorCommit": "4d3c24761b92582b5e59bb6ad0abd4031d819c88",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "0701cdebc4d42723df83ec3524622470fee3322a8f1cadeec3426070f797dcb0",
+  "predecessorBackendSha256": "9dab854e9ae3324477e0604c51e22b26fb6e30ca170510abb642d8d21cd9528d",
+  "currentReport": {
+    "bytes": 783916,
+    "sha256": "03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292",
+    "gitBlobSha1": "e339e1e60c65e67927689fcb8424b0e7332e8dbe"
+  },
+  "predecessorReport": {
+    "bytes": 783031,
+    "sha256": "79da7f768cadbab9f6b966947d6174eb38172af5f09414dd799ac09461e8ecd2",
+    "gitBlobSha1": "24c137a18e18ed48ed5cac89cb2ee7cfc748056e"
+  },
+  "currentRouteCount": 2093,
+  "predecessorRouteCount": 2089,
+  "addedRoutes": [
+    {
+      "index": 759,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/bargain",
+        "line": 1155,
+        "handler": "AdminCombinationBargainReadCompatibility.bargainList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 760,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/bargain/:id",
+        "line": 1156,
+        "handler": "AdminCombinationBargainReadCompatibility.bargainDetail",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 761,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/combination",
+        "line": 1157,
+        "handler": "AdminCombinationBargainReadCompatibility.combinationList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 762,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/combination/:id",
+        "line": 1158,
+        "handler": "AdminCombinationBargainReadCompatibility.combinationDetail",
+        "availability": "executable"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 759,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 759,
+      "end": 1173,
+      "addedLineDelta": 5
+    },
+    {
+      "start": 1173,
+      "end": 2089,
+      "addedLineDelta": 0
+    }
+  ],
+  "rootRouteSourceChanges": [],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}
