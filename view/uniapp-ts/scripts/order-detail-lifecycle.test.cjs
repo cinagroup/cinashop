@@ -244,3 +244,5 @@ test('UniApp invoice entry binds the currently loaded order and rejects a stale 
 });
 
 require('./buyer-reviews-lifecycle.test.cjs');
+
+require('./order-notice-reference-runtime.test.cjs');

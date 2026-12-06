@@ -357,6 +357,12 @@
       }
     },
     {
+      "path": "pages/goods/order_details/index",
+      "style": {
+        "navigationBarTitleText": "订单通知"
+      }
+    },
+    {
       "path": "pages/order/detail",
       "style": {
         "navigationBarTitleText": "订单详情"
