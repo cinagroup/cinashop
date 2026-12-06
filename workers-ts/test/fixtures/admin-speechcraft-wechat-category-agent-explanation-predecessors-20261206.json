@@ -1,0 +1,1186 @@
+{
+  "schema": "admin-speechcraft-wechat-category-agent-explanation-predecessors/v1",
+  "predecessorCommit": "610425b62ad8aa5611b340917f452147c6a43de8",
+  "sources": [
+    {
+      "file": ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
+      "current": {
+        "bytes": 5390,
+        "sha256": "286c65b92803c3c6c5d7e8ac6a7cb4bd7fa1efb09bcfdd1e4a833b4ed8b4ceea",
+        "gitBlobSha1": "5e7172b813499f368fba764ae4a696bb28215261"
+      },
+      "predecessor": {
+        "bytes": 5260,
+        "sha256": "35dd421b1c81f5043dfdd553abc6ea2b8e1bfec68fd1273be5aecf279fd6ebc8",
+        "gitBlobSha1": "7d6721e9dc4e50e7e0051c5de4847b6a0ec1db89"
+      },
+      "inverseEdits": [
+        {
+          "start": 3662,
+          "removeBytes": 79,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4281,
+          "removeBytes": 51,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/scripts/admin-navigation-runtime.test.cjs",
+      "current": {
+        "bytes": 5321,
+        "sha256": "3c1bd2c62ff6c750d1f82227d4d589e045703be8761d888694d4f65b857ceae5",
+        "gitBlobSha1": "14503b74873566284c3bc7bbd8b889c1c7e20bb8"
+      },
+      "predecessor": {
+        "bytes": 5203,
+        "sha256": "c9b5023a20a33d63455499b8a5b0209912f47a52551c662c9500b830fbd349db",
+        "gitBlobSha1": "9099675fe82de9ead4c6cf58f71b1e798e36dd19"
+      },
+      "inverseEdits": [
+        {
+          "start": 5203,
+          "removeBytes": 118,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/router/index.ts",
+      "current": {
+        "bytes": 32090,
+        "sha256": "c2b2b89354991335d983238bf8dab41969477319a0614e7c06afcffaadd21728",
+        "gitBlobSha1": "1482397f2ae546a62f673eb4197671edceeeab96"
+      },
+      "predecessor": {
+        "bytes": 32031,
+        "sha256": "65a30740d60ab4597ffccf252036456d4d5cb314c67e9168b398ba53e3a5ad89",
+        "gitBlobSha1": "635c4bc898f2637a85ed3555c42ec3f078edbcef"
+      },
+      "inverseEdits": [
+        {
+          "start": 19960,
+          "removeBytes": 59,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/account-settings-runtime.test.cjs",
+      "current": {
+        "bytes": 41043,
+        "sha256": "8f231f388e5f48f4486ea0890203296f502279d357148d0bdaaaaa1a6869ac6e",
+        "gitBlobSha1": "574f0db77241d23d21c18d2200ab14c1ba551907"
+      },
+      "predecessor": {
+        "bytes": 40421,
+        "sha256": "dbbda14b1fdbff840faffa6c65a7d3f4527aa0c096f1434fe193bc4b1bbae438",
+        "gitBlobSha1": "2df25ee3ec5818036f57c15dbc22f28b0fcc5bf1"
+      },
+      "inverseEdits": [
+        {
+          "start": 11185,
+          "removeBytes": 2925,
+          "restoreUtf8": "  assert.equal(routes.length,167);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,167);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(routes[routes.indexOf(PAGE)+1],TARGETS[0]);assert.equal(m.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'账户设置');\n  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/agent-explanation-runtime.test.cjs",
+      "current": {
+        "bytes": 12282,
+        "sha256": "2fa1a8d3ca747324083a9e6085474388f19d16199f4fb034bc3b9378ce828b8d",
+        "gitBlobSha1": "ba0a39ec009b9fe1e43fd5ae3c275e6a0fe6c64d"
+      },
+      "predecessor": {
+        "bytes": 12219,
+        "sha256": "8e198cb23ad793944dd103b3f98536c4a6262e0d88a8ec266328144a73d79814",
+        "gitBlobSha1": "04b36d451f9c73f67539515d6d2b77389d0a94e2"
+      },
+      "inverseEdits": [
+        {
+          "start": 12219,
+          "removeBytes": 63,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/invite-friend-runtime.test.cjs",
+      "current": {
+        "bytes": 24758,
+        "sha256": "5fff4b7ea42eb1cbbeb17854a33423d0fdb41966c91b5b8c304f7eca7a1ee450",
+        "gitBlobSha1": "da9452c550e24d227bb9aba766255f3af34bb2e6"
+      },
+      "predecessor": {
+        "bytes": 24123,
+        "sha256": "c2782cbf9310b54ef73d3e2a750844c87c3d62d7d4237ac6ff2f4fcd075748a9",
+        "gitBlobSha1": "8041b9cec8b8f190cd4a8d55febbb376dff7bccc"
+      },
+      "inverseEdits": [
+        {
+          "start": 20802,
+          "removeBytes": 3249,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,167);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/spendingRecords'));assert.ok(pages.includes('/pages/user/wallet'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-growth-records-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 18226,
+        "sha256": "1f7d98fe2e915120783c08814864fe5d1b8984a343684dc56f4fe03d0b8a2ce7",
+        "gitBlobSha1": "6e7c9b8153ba8301d0ed63057052e42aaf271c03"
+      },
+      "predecessor": {
+        "bytes": 17800,
+        "sha256": "cd91ca66c33bcc962cbd32e329a78149c968fdc5038ae943963709dc9e495b28",
+        "gitBlobSha1": "53971b6e4020036e5eabb4b12ea965480c1cff2f"
+      },
+      "inverseEdits": [
+        {
+          "start": 7059,
+          "removeBytes": 1168,
+          "restoreUtf8": " assert.equal(routes.length,167);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(new Set(routes).size,167);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'成长值记录');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-member-clause-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 18141,
+        "sha256": "11af5cc2fe1c77da1b758c2595bcd972cc3369fd07f131197ac42f87055063d4",
+        "gitBlobSha1": "af476e1d8d64bce869798af0179f2ea4ef67b91b"
+      },
+      "predecessor": {
+        "bytes": 17764,
+        "sha256": "72977f2dd78b3667aa85ada3ca36c7954ddd0529e1694e4fe243eac29eddf70d",
+        "gitBlobSha1": "3f3acc444339f2f0986e7dcfd79a6921c4695b82"
+      },
+      "inverseEdits": [
+        {
+          "start": 7121,
+          "removeBytes": 781,
+          "restoreUtf8": " assert.equal(routes.length,167);assert.equal(new Set(routes).size,167);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'会员协议');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-wallet-bill-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 19496,
+        "sha256": "f6d02d8f91d42f196500609227879a5d2e3d026e7fd76bdcc41e22de04be6147",
+        "gitBlobSha1": "dc07837098ef53cddb50b286a30b39ef4924799a"
+      },
+      "predecessor": {
+        "bytes": 19021,
+        "sha256": "8f0d568832036a6e7ce020d9a0dd210edf85efec08045d8f08f1d3ed77e9e720",
+        "gitBlobSha1": "6463823650f12831f9acb03668f1c42df4e3719b"
+      },
+      "inverseEdits": [
+        {
+          "start": 7254,
+          "removeBytes": 1601,
+          "restoreUtf8": " assert.equal(routes.length,167);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(new Set(routes).size,167);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'余额明细');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/member-spending-runtime.test.cjs",
+      "current": {
+        "bytes": 28474,
+        "sha256": "aed061389f9a9655babbe337cce97ed3795ebd8242963691d134ce08bd27937b",
+        "gitBlobSha1": "c7f2e767259de38542935a79c82b200294b70d85"
+      },
+      "predecessor": {
+        "bytes": 27839,
+        "sha256": "9b753726e90200184f4eda673598923845d7eaaf307fb10acfe779684937368a",
+        "gitBlobSha1": "38019344ab0ebdee5e38618cb851acffaba8f734"
+      },
+      "inverseEdits": [
+        {
+          "start": 9221,
+          "removeBytes": 3322,
+          "restoreUtf8": " const registry=r.load(path.join(root,'src/config/navigation.ts'));assert.equal(registry.resolveRegisteredPageRoute(legacy),route);const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,167);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/wallet'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/merchant-orders-runtime.test.cjs",
+      "current": {
+        "bytes": 40850,
+        "sha256": "85b989b28d1ebb44ade4083e34d50d6a3cf0768b49c87767fe89d4e13264f20b",
+        "gitBlobSha1": "aef8a24a3f06dc68d95a6436d6f23570041a21f0"
+      },
+      "predecessor": {
+        "bytes": 40303,
+        "sha256": "e1c59408c3fcd554d11934f18b555baded6021c3406d26861fe16c1b8de22b7a",
+        "gitBlobSha1": "833560fc21c19b622a8ee0fa09851d4b0ba0108c"
+      },
+      "inverseEdits": [
+        {
+          "start": 8900,
+          "removeBytes": 2421,
+          "restoreUtf8": " assert.equal(live.length,167);assert.equal(hash(live.filter(p=>p!=='pages/annex/vip_clause/index')),'fdae125afa412914697b22291b54bdc8ed989699c4c5663e2a784f872b6af9db');assert.equal(live[live.indexOf('pages/annex/vip_clause/index')+1],'pages/user/memberClause');assert.equal(hash(live.filter(p=>p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index')),'7761ae706ce9b181482640ce00a37967b046b0a3c45c5ac6363fd271fbf55634');assert.equal(live[live.indexOf('pages/users/user_vip_areer/index')+1],'pages/user/growthRecords');assert.equal(hash(live.filter(p=>p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index')),'13a9f55c168e016d6e3c17a7975740573b903e3b898e23c6d9bbcfab7efd4c5f');assert.equal(live[live.indexOf('pages/users/user_bill/index')+1],'pages/user/balanceLogs');assert.equal(new Set(live).size,167);assert.equal(hash(live.filter(p=>p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index')),'add00d04eda5fdcb292d8c0358ae88179ba42e4b29e34c3b365581861d3f122a');assert.equal(hash(live.filter(p=>p!=='pages/goods/order_after_details/index'&&p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index')),'1881eb485e4282aa1d6ed638ea1399daec6325b371944ec5ec316785114ad952');assert.equal(live[0],'pages/index/index');assert.equal(live[live.indexOf('pages/user/profile')-1],'pages/user/settings');assert.equal(hash(live.filter(p=>p!=='pages/user/settings'&&p!=='pages/goods/order_after_details/index'&&p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index')),'8f7ac72275dd0bd840ae2d7e8a00b253b5ab49a5280c764e3a9e18df8377f2e8');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/order-notice-reference-runtime.test.cjs",
+      "current": {
+        "bytes": 25797,
+        "sha256": "a7046503e7600e00e19a2e64c433b7d438c41c531d47a17bfc4a3f1398875b75",
+        "gitBlobSha1": "23851847a9c1facd3d261ee5012bf4acdf0880f7"
+      },
+      "predecessor": {
+        "bytes": 25273,
+        "sha256": "8500f12498f724f260447d1d5d733a889701a608b4f6e1f9a86d5213203774bf",
+        "gitBlobSha1": "c88a423f640b59ff4f47e2b734660b6dba4a16ec"
+      },
+      "inverseEdits": [
+        {
+          "start": 9232,
+          "removeBytes": 2060,
+          "restoreUtf8": " assert.equal(routes.length,167);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,167);assert.equal(routes[routes.indexOf(PAGE)+1],DETAIL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'订单通知');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/refund-notice-reference-runtime.test.cjs",
+      "current": {
+        "bytes": 24679,
+        "sha256": "2078b36a66df97859b5357427017b343905e5ab38e0ca795d6ee9fa6d1538483",
+        "gitBlobSha1": "18a5fd69aaf9e66da149ecfdb6163117d68cdc41"
+      },
+      "predecessor": {
+        "bytes": 24106,
+        "sha256": "abf23f9a1f88b04342d12c006b9dfbcc2bbad98ded9ab832387fbf68aa54af59",
+        "gitBlobSha1": "c1a6d22ab29bf703d4254a2985cb4acb60322fb7"
+      },
+      "inverseEdits": [
+        {
+          "start": 8958,
+          "removeBytes": 2467,
+          "restoreUtf8": " assert.equal(routes.length,167);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,167);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(routes[routes.indexOf(PAGE)+1],DETAIL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'退款详情');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs",
+      "current": {
+        "bytes": 34040,
+        "sha256": "bb9c92967c76786f10ff497cdcdee8cf10429e83e3c8559b0b24bd6ef1b73399",
+        "gitBlobSha1": "ddd5a08ad88bd48af42730c7dcc69d75f72df708"
+      },
+      "predecessor": {
+        "bytes": 33307,
+        "sha256": "7473ab81d781f1c322801af6a0e7bc45f4248405794d0f5295d4bea84fce9513",
+        "gitBlobSha1": "a05c1499c16f33c278ec83d4ee3dd14951235da9"
+      },
+      "inverseEdits": [
+        {
+          "start": 14258,
+          "removeBytes": 3581,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,167);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.equal(pages[pages.indexOf(bill)-1],'/pages/users/user_bill/index');assert.equal(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index')[pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index').indexOf(bill)-1],wallet);assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "current": {
+        "bytes": 26458,
+        "sha256": "741f919c62fd9c3e31d31eb2bfaa4f07d0b4121e08273632acf24133fa815066",
+        "gitBlobSha1": "017f4ab3abf57a0979309fb777b948a2813a893b"
+      },
+      "predecessor": {
+        "bytes": 26411,
+        "sha256": "cf24836fdc564bceea5004d7332d711585987604a9c7518f146cc4442de7b785",
+        "gitBlobSha1": "cde1b559ec86b350ea7acbee9e642dd4da7c25a1"
+      },
+      "inverseEdits": [
+        {
+          "start": 4740,
+          "removeBytes": 47,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages.json",
+      "current": {
+        "bytes": 24171,
+        "sha256": "6f55ac81a5ccb525aa52a096eea2fcf29408f74d9ec290748a992ae8cdd27661",
+        "gitBlobSha1": "f7728eb50822d80a7e7bfe9bfef94ac9f4c28c55"
+      },
+      "predecessor": {
+        "bytes": 24040,
+        "sha256": "1bd0ad1b3e82122edb0a0a026ac7c51ef7e991049b8da78742f372a9e2ae602f",
+        "gitBlobSha1": "21256ff5c2e60ebfb5cbb578cc37bc10ca34f92a"
+      },
+      "inverseEdits": [
+        {
+          "start": 11886,
+          "removeBytes": 131,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 2351,
+        "sha256": "00e94533ef40e87dc3403d2d53baa2ece1385470ee78b48fb7a683ad1d76ade5",
+        "gitBlobSha1": "91dca99301a5c6ac9fdce3ea7a9c258a211aaee2"
+      },
+      "predecessor": {
+        "bytes": 2217,
+        "sha256": "2483a31df201b5bbd4f74f6e30658540cd7a6583949ae96c776c295f9f251b7b",
+        "gitBlobSha1": "adefc8e8df38e13aff5924dd8f79806750f2eae1"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 1979,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-icons-pg16.spec.ts', 'hosted-test/wallet-recommendation-activity-frame-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-colors-pg16.spec.ts', 'hosted-test/product-community-overview-pg16.spec.ts', 'hosted-test/admin-form-definition-compatibility-pg16.spec.ts', 'hosted-test/admin-cms-read-compatibility-pg16.spec.ts', 'hosted-test/refund-notice-reference-pg16.spec.ts', 'hosted-test/admin-decorative-read-compatibility-pg16.spec.ts', 'hosted-test/order-notice-reference-pg16.spec.ts', 'hosted-test/admin-shipping-read-compatibility-pg16.spec.ts', 'hosted-test/admin-integral-category-read-compatibility-pg16.spec.ts', 'hosted-test/admin-discount-package-read-compatibility-pg16.spec.ts', 'hosted-test/admin-seckill-time-read-compatibility-pg16.spec.ts', 'hosted-test/admin-seckill-activity-read-compatibility-pg16.spec.ts', 'hosted-test/admin-wechat-reply-read-compatibility-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 135699,
+        "sha256": "9dab854e9ae3324477e0604c51e22b26fb6e30ca170510abb642d8d21cd9528d",
+        "gitBlobSha1": "7aa7460d899a90eb6afbd48a3ef09d498e751b09"
+      },
+      "predecessor": {
+        "bytes": 134302,
+        "sha256": "de885d9287eab38e485e9d60177d3828781c9ca75ad4bcb565fae2553234c754",
+        "gitBlobSha1": "cb9f8c3431c42aeaee738f5f25089adb6d33722c"
+      },
+      "inverseEdits": [
+        {
+          "start": 14000,
+          "removeBytes": 135,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 80036,
+          "removeBytes": 894,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 87420,
+          "removeBytes": 368,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminPermissionService.ts",
+      "current": {
+        "bytes": 155783,
+        "sha256": "69a2643e3353e5dac2ed995956de98a8d799a0177f4fd1d11d22f0f351f3dbef",
+        "gitBlobSha1": "82764bc28d0a55c1a61ac58d18ed9b714b65db98"
+      },
+      "predecessor": {
+        "bytes": 155459,
+        "sha256": "3c96ca0efc636e8afc10222141b9d3316102891a0ac44327fc3cc3eb1eeb48af",
+        "gitBlobSha1": "97e6b37e393e7e53f97e9352005e929ca3c5c7c3"
+      },
+      "inverseEdits": [
+        {
+          "start": 893,
+          "removeBytes": 148,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 38154,
+          "removeBytes": 127,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 104629,
+          "removeBytes": 267,
+          "restoreUtf8": "  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) || legacyIntegralDiscountReadNamespace(route) || legacySeckillWechatReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 26536,
+        "sha256": "b86a0fa6464a6e4773b978da318b725d8a0a0158d11e1fa6db29348ccd10f9e2",
+        "gitBlobSha1": "11e45aff1ccb5958c1f4f5172174e6a4f6ea7fde"
+      },
+      "predecessor": {
+        "bytes": 26489,
+        "sha256": "fde83c5c3d6d6ad680c94a3181ba5ecca8c1f8b3f09c726bda071e325e30e118",
+        "gitBlobSha1": "019c245c5215def5c1a7a6a91a9204491d4290bb"
+      },
+      "inverseEdits": [
+        {
+          "start": 4796,
+          "removeBytes": 47,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/account-settings-route-continuity.test.ts",
+      "current": {
+        "bytes": 5254,
+        "sha256": "c799e80562fa140664919fb863d1db01f0433f3de35bde5b4eeeb9a03bed589d",
+        "gitBlobSha1": "50151441d792c47a8263002ae9840d60916c868c"
+      },
+      "predecessor": {
+        "bytes": 5086,
+        "sha256": "db0434dba2314c9532e2bb47344ad844ab11d6d54a0d6728fa4f93b9b7a3a4b8",
+        "gitBlobSha1": "c569885ae2e6fffd894b8a04cf8e575881f85d5d"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1618,
+          "removeBytes": 494,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(manifest.pages[0].path).toBe('pages/index/index');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-cms-user-read-admin-audit.test.ts",
+      "current": {
+        "bytes": 6789,
+        "sha256": "2b11a451467f26fc7723a7d963160355b8bdff6ef083645bc9344294df2fd21f",
+        "gitBlobSha1": "d1041a435c9df42055b8492766fc03c69e035e30"
+      },
+      "predecessor": {
+        "bytes": 6288,
+        "sha256": "b05ab92fd64fa442e6d5a2b3224e7ad1013a3f2d4c9a5d70b08eaff158a3b91c",
+        "gitBlobSha1": "0d9af62a2760c605e9060c85ddaeaf7b47bd2297"
+      },
+      "inverseEdits": [
+        {
+          "start": 680,
+          "removeBytes": 270,
+          "restoreUtf8": "import {restoreAdminSeckillWechatMemberClauseAdminReport} from './helpers/adminSeckillWechatMemberClauseAdminAudit';\n"
+        },
+        {
+          "start": 2026,
+          "removeBytes": 625,
+          "restoreUtf8": "  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a',781432]);\n  expect(current.backend.registeredRoutes).toHaveLength(2082);\n  const d295Raw=restoreAdminSeckillWechatMemberClauseAdminReport(currentRaw);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-form-settings-logout-admin-audit.test.ts",
+      "current": {
+        "bytes": 8354,
+        "sha256": "7f76c8e649908b7df74e242a806d707bac46e384f388662e521487775c24f38a",
+        "gitBlobSha1": "35fafe15f15c7f8c03106c1461657d683c0edcc0"
+      },
+      "predecessor": {
+        "bytes": 7968,
+        "sha256": "c041c5bc6746e47751e549c45f92c02cb45e7a482575adcf7e7ff9d40e2e5c95",
+        "gitBlobSha1": "d5e1f2a8d0e1a7fc94ac10625f6a2b0f0ff83480"
+      },
+      "inverseEdits": [
+        {
+          "start": 1116,
+          "removeBytes": 292,
+          "restoreUtf8": "import { projectAdminSeckillWechatMemberClauseHistoricalInput } from './helpers/adminSeckillWechatMemberClauseHistoricalInput';\n"
+        },
+        {
+          "start": 6515,
+          "removeBytes": 438,
+          "restoreUtf8": "    expect(sha(current)).toBe('de885d9287eab38e485e9d60177d3828781c9ca75ad4bcb565fae2553234c754');\n    const d295=projectAdminSeckillWechatMemberClauseHistoricalInput(sourceFile,decodeMembershipAuditBytes(current));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-purchased-label-alias.test.ts",
+      "current": {
+        "bytes": 14187,
+        "sha256": "7ddd2311b59a044df9d1edc2b6abc7ad90537e8d17b8505b6892df117dfd3c06",
+        "gitBlobSha1": "3c9eff3667f9d5c322788e72be35145f4933c5c4"
+      },
+      "predecessor": {
+        "bytes": 14009,
+        "sha256": "14e5df165aaef76c84beef4517be8c7372f086a4eed7b3a7ed31bac145cb5591",
+        "gitBlobSha1": "c34af711fb86fe6501d451990c6b6891b1984ad8"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 13008,
+          "removeBytes": 502,
+          "restoreUtf8": "    expect(REGISTERED_PAGE_ROUTES.size).toBe(167);expect(projectMemberClauseEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(166);expect(projectGrowthEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(165);expect(projectWalletBillRoutes(REGISTERED_PAGE_ROUTES).size).toBe(164);expect(projectOrderNoticeRoutes(REGISTERED_PAGE_ROUTES).size).toBe(163);expect(projectRefundReferenceRoutes(REGISTERED_PAGE_ROUTES).size).toBe(162);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-seckill-wechat-member-clause-admin-audit.test.ts",
+      "current": {
+        "bytes": 6371,
+        "sha256": "c6b1a5c6d6112ef3a5012394a296a62a74b5b909eae0f574af4c145d66dbf0d9",
+        "gitBlobSha1": "ea058860c7df34c70d10ecd7d3d01c30efadc5a0"
+      },
+      "predecessor": {
+        "bytes": 5623,
+        "sha256": "4b67385a83ec8dbfa9d91d5da9e1c7419cfa716680eed0263fc6ecbf946a6538",
+        "gitBlobSha1": "2c6fd6addc20b0d8f76c630f3e24d661377eaef5"
+      },
+      "inverseEdits": [
+        {
+          "start": 331,
+          "removeBytes": 558,
+          "restoreUtf8": "import {restoreAdminSeckillWechatMemberClauseAdminReport} from './helpers/adminSeckillWechatMemberClauseAdminAudit';\nimport {projectAdminSeckillWechatMemberClauseHistoricalInput} from './helpers/adminSeckillWechatMemberClauseHistoricalInput';\n"
+        },
+        {
+          "start": 1233,
+          "removeBytes": 285,
+          "restoreUtf8": "const live=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());\n"
+        },
+        {
+          "start": 3162,
+          "removeBytes": 192,
+          "restoreUtf8": "   const source=readFileSync(resolve(root,row.file),'utf8').replace(/\\r\\n?/gu,'\\n');\n"
+        },
+        {
+          "start": 3473,
+          "removeBytes": 73,
+          "restoreUtf8": "  const prior=restoreAdminSeckillWechatMemberClauseAdminReport(raw);\n"
+        },
+        {
+          "start": 4016,
+          "removeBytes": 125,
+          "restoreUtf8": "  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();\n"
+        },
+        {
+          "start": 4282,
+          "removeBytes": 92,
+          "restoreUtf8": "  const raw=encode(live()),prior=restoreAdminSeckillWechatMemberClauseAdminReport(raw);\n"
+        },
+        {
+          "start": 5025,
+          "removeBytes": 88,
+          "restoreUtf8": "   expect(()=>restoreAdminSeckillWechatMemberClauseAdminReport(invalid)).toThrow();\n"
+        },
+        {
+          "start": 5259,
+          "removeBytes": 174,
+          "restoreUtf8": "  const file='workers-ts/src/routes/adminapi.ts',physical=readFileSync(resolve(root,file),'utf8');\n"
+        },
+        {
+          "start": 5586,
+          "removeBytes": 87,
+          "restoreUtf8": "  const prior=projectAdminSeckillWechatMemberClauseHistoricalInput(file,physical);\n"
+        },
+        {
+          "start": 5820,
+          "removeBytes": 193,
+          "restoreUtf8": "  for(const invalid of [prior,physical+'\\n',physical.slice(1),''])expect(()=>projectAdminSeckillWechatMemberClauseHistoricalInput(file,invalid)).toThrow('complete current source differs');\n"
+        },
+        {
+          "start": 6264,
+          "removeBytes": 98,
+          "restoreUtf8": "  expect(projectAdminSeckillWechatMemberClauseHistoricalInput(v1,unchanged)).toBe(unchanged);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-seckill-wechat-member-clause-source-continuity.test.ts",
+      "current": {
+        "bytes": 5076,
+        "sha256": "ec3b9a473ed04c03fee7b41d62a5f9ccf33b85652b203407dd6cb74fd4e1f11f",
+        "gitBlobSha1": "49892ad7d15968f1c26e845bdfb7d6ca4a876d1f"
+      },
+      "predecessor": {
+        "bytes": 4819,
+        "sha256": "810f7dc5b4b5fb4901c44afc2110d9e0645783e9e2431759c627f796c24805d9",
+        "gitBlobSha1": "620c5904844f3cce199927338f4c19f5d404b886"
+      },
+      "inverseEdits": [
+        {
+          "start": 156,
+          "removeBytes": 288,
+          "restoreUtf8": "import {projectAdminSeckillWechatMemberClauseHistoricalInput} from './helpers/adminSeckillWechatMemberClauseHistoricalInput';\n"
+        },
+        {
+          "start": 4116,
+          "removeBytes": 247,
+          "restoreUtf8": "    expect(projectAdminSeckillWechatMemberClauseHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');\n    expect(projectAdminSeckillWechatMemberClauseHistoricalInput('unrelated.ts','untouched')).toBe('untouched');\n"
+        },
+        {
+          "start": 4480,
+          "removeBytes": 298,
+          "restoreUtf8": "    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);\n    const before=projectAdminSeckillWechatMemberClauseHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 4929,
+          "removeBytes": 137,
+          "restoreUtf8": "      expect(()=>projectAdminSeckillWechatMemberClauseHistoricalInput(row.file,invalid)).toThrow('complete current source differs');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 30189,
+        "sha256": "9f17ee9329abfee883db26ba10f7a95beaef575f3f64c35dc6cf6333690ffdf8",
+        "gitBlobSha1": "598d5bc137edb805332409ef79ac9a9bb976b4a5"
+      },
+      "predecessor": {
+        "bytes": 29603,
+        "sha256": "bfdcea4d0acbc8fc1e41aabeba5b3eccc100e7f9fcc974c7d76189a8a3f78ff3",
+        "gitBlobSha1": "f39d07707a7cd6fd531a1412a679c4279c19d9ec"
+      },
+      "inverseEdits": [
+        {
+          "start": 2233,
+          "removeBytes": 274,
+          "restoreUtf8": "import { restoreAdminSeckillWechatMemberClauseAdminReport } from './helpers/adminSeckillWechatMemberClauseAdminAudit';\n"
+        },
+        {
+          "start": 13826,
+          "removeBytes": 675,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a',781432]);\n  const d295Report=restoreAdminSeckillWechatMemberClauseAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 16901,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2082);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 35386,
+        "sha256": "e15cfa89b0afcb553cbd1234d491952d95ce0edd60a175b49ff5c1e9b0de9562",
+        "gitBlobSha1": "00c010865683007788aebe03e1c766a0f02597eb"
+      },
+      "predecessor": {
+        "bytes": 34800,
+        "sha256": "0edb29bd1a56f5f34d70a52cbdd5ad46897feb327a4e7052e7deb87511aa3bd5",
+        "gitBlobSha1": "5698d912d28f97cfa999ec27a18f865160c21482"
+      },
+      "inverseEdits": [
+        {
+          "start": 2130,
+          "removeBytes": 274,
+          "restoreUtf8": "import { restoreAdminSeckillWechatMemberClauseAdminReport } from './helpers/adminSeckillWechatMemberClauseAdminAudit';\n"
+        },
+        {
+          "start": 14769,
+          "removeBytes": 675,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a',781432]);\n  const d295Report=restoreAdminSeckillWechatMemberClauseAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 17860,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2082);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/growth-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 3992,
+        "sha256": "c144077156dcc8fca13ee5972af8a29d4e1d74a2ef9c3cf4b980fc48e66d34d8",
+        "gitBlobSha1": "4520ae1251670086da01514e3ab656aaa60b34cb"
+      },
+      "predecessor": {
+        "bytes": 3519,
+        "sha256": "7eb7eeed5034cbe5c824fa92cf557837a818beb692d1222ee99ec49fd7e35025",
+        "gitBlobSha1": "721fb5783994e78388a3a9aa0c384cc863d8cf74"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1461,
+          "removeBytes": 695,
+          "restoreUtf8": "  expect(routes).toHaveLength(167);expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(new Set(routes).size).toBe(167);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/annex/vip_clause/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');\n"
+        },
+        {
+          "start": 2508,
+          "removeBytes": 118,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminSeckillWechatMemberClauseAdminAudit.ts",
+      "current": {
+        "bytes": 4884,
+        "sha256": "9bd83134a33127606a3139f0a8845f1cc959e4a721857437e33304d86441ad36",
+        "gitBlobSha1": "2a6301b7b8f1052cc1b82a00d4873a00ee51ad5a"
+      },
+      "predecessor": {
+        "bytes": 4512,
+        "sha256": "508c70d832c97bb988f6654b2a2ce8e8314e6ac5a6b4a3a14180963668346b5d",
+        "gitBlobSha1": "741d2706fdfac191d7abef9872e2a86bbf3a039e"
+      },
+      "inverseEdits": [
+        {
+          "start": 369,
+          "removeBytes": 141,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2820,
+          "removeBytes": 92,
+          "restoreUtf8": "export function restoreAdminSeckillWechatMemberClauseAdminReport(source:Buffer):Buffer{\n"
+        },
+        {
+          "start": 4657,
+          "removeBytes": 227,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminSeckillWechatMemberClauseHistoricalInput.cjs",
+      "current": {
+        "bytes": 3057,
+        "sha256": "bc10a4043d8a2e807a6dd6fdecc99b005f71ff18843414525567ade46f6518cc",
+        "gitBlobSha1": "cd0e24f25f1dd1ccda78185759ce4a000ef180ff"
+      },
+      "predecessor": {
+        "bytes": 2610,
+        "sha256": "7805be79332c12676b0e3e0e378a15cea5d98810a1afa10cc764adee50fdd188",
+        "gitBlobSha1": "905511c255c973fc6a4c362e80f79130d7a06eef"
+      },
+      "inverseEdits": [
+        {
+          "start": 1365,
+          "removeBytes": 82,
+          "restoreUtf8": "function projectAdminSeckillWechatMemberClauseHistoricalInput(file, source) {\n"
+        },
+        {
+          "start": 2543,
+          "removeBytes": 514,
+          "restoreUtf8": "module.exports={projectAdminSeckillWechatMemberClauseHistoricalInput};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminSeckillWechatMemberClauseHistoricalInput.ts",
+      "current": {
+        "bytes": 624,
+        "sha256": "9c65315c0417af5c888ce093b2095928599c56c8b0cd8f0cf0bbb7c5e58df9e3",
+        "gitBlobSha1": "1c6fd665d6c492adc0e020846331b2e6a136dd45"
+      },
+      "predecessor": {
+        "bytes": 473,
+        "sha256": "c32249582bb08252293680a33a8a63dcf03275aaf531534b8f8ad79e7dd5c593",
+        "gitBlobSha1": "3c7f92197f090e37d5949813a8710315d22ed99c"
+      },
+      "inverseEdits": [
+        {
+          "start": 393,
+          "removeBytes": 94,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 490,
+          "removeBytes": 134,
+          "restoreUtf8": "export const {projectAdminSeckillWechatMemberClauseHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/memberClauseEntryRouteBinding.ts",
+      "current": {
+        "bytes": 1002,
+        "sha256": "ea3cbffddff82b3b2dad137994958fd73e65244ea38495b0382e2a0a280a02a5",
+        "gitBlobSha1": "a7785528745c89113f0f0830df34ca046d121f2f"
+      },
+      "predecessor": {
+        "bytes": 860,
+        "sha256": "5941a114dfec954229d5ddb0519d6d916d8a5d2d6f44b749b65da1d87d1770e0",
+        "gitBlobSha1": "c9f024f55bae4e26b4349e2a08f1ba16679ba3ab"
+      },
+      "inverseEdits": [
+        {
+          "start": 147,
+          "removeBytes": 88,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 487,
+          "removeBytes": 54,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/invite-dashboard-route-continuity.test.ts",
+      "current": {
+        "bytes": 4130,
+        "sha256": "a4d8724a0705ea7df4573faa144645bb2bdbfcd48dc48a1034c34b790f3827a8",
+        "gitBlobSha1": "a636179942a25e2c8eb5307b37e94f39cd9535f5"
+      },
+      "predecessor": {
+        "bytes": 3962,
+        "sha256": "3be1c260f91798a1f9c53d80d5dc770c7e3775648bfd1d8b5dd1edc2f7c36dc0",
+        "gitBlobSha1": "51700a1b957a8fe063f328cc8243866418e11c33"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1715,
+          "removeBytes": 738,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectMemberSpendingRoutes(clientRoutes).size).toBe(159);expect(Object.keys(projectMemberSpendingRules(clientRules))).toHaveLength(115);expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'邀请好友'}}]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-clause-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 3590,
+        "sha256": "51b1f0e95e37e8ee1720979156b32b1c23c8935fcc6cf32aab8ed5cc42d84eb4",
+        "gitBlobSha1": "fa131f9dcc72e563b2d2ececae78178b759675b3"
+      },
+      "predecessor": {
+        "bytes": 3166,
+        "sha256": "7b8e02d29225519bcaacfe455d6dd379373e49fb5286adc35c7e87ceb5d2ce86",
+        "gitBlobSha1": "fcfdd17213da3f57a88affe7319cc8b79ad026fb"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1373,
+          "removeBytes": 460,
+          "restoreUtf8": "  expect(routes).toHaveLength(167);expect(new Set(routes).size).toBe(167);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');\n"
+        },
+        {
+          "start": 2182,
+          "removeBytes": 118,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-spending-route-continuity.test.ts",
+      "current": {
+        "bytes": 3599,
+        "sha256": "76888d37f1dc25a62138d247a38cf603c6aa3d818994cbcdf60d79ebdf33ede9",
+        "gitBlobSha1": "819d7e00151c24dbd1e7f86b49edf032b9d12e88"
+      },
+      "predecessor": {
+        "bytes": 3431,
+        "sha256": "f29567b5cf77413401e46135db8034733d5f7973765742eaff7011650bed17e1",
+        "gitBlobSha1": "6fbe2ba268f4406981c53ac5f71f29f7a09fb933"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1537,
+          "removeBytes": 437,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 21488,
+        "sha256": "ae0938802393f3636695cbb049fe980deed182b8e5a701856192cdce8419924d",
+        "gitBlobSha1": "6e099cac69bd4302c799ca294654352d6895bbb1"
+      },
+      "predecessor": {
+        "bytes": 20902,
+        "sha256": "aa2141f7543f96addd363fc2635e89e3a08033635b1609a734a25e12f1b0d9ad",
+        "gitBlobSha1": "42afb8b2eec04e32f458fbacbb3350bcba8f8f06"
+      },
+      "inverseEdits": [
+        {
+          "start": 1348,
+          "removeBytes": 274,
+          "restoreUtf8": "import { restoreAdminSeckillWechatMemberClauseAdminReport } from './helpers/adminSeckillWechatMemberClauseAdminAudit';\n"
+        },
+        {
+          "start": 12384,
+          "removeBytes": 675,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a',781432]);\n  const d295Report=restoreAdminSeckillWechatMemberClauseAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 15883,
+          "removeBytes": 107,
+          "restoreUtf8": "  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2082);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/opening-ad-public-contract-continuity.test.ts",
+      "current": {
+        "bytes": 4751,
+        "sha256": "91fe77b6f85c9e602208e3cb24dc1d9488bce7d1b0522932a041a2496edcf4c9",
+        "gitBlobSha1": "f69662df02af3a66db8de9a5c090eb4bc1f8c290"
+      },
+      "predecessor": {
+        "bytes": 4583,
+        "sha256": "8681f3c7d484cce5b9708746a0e05434b5442364069d4849c37c6f88daeda18b",
+        "gitBlobSha1": "ffa6c0d7808121232b9d82a149fbd62630c5be0d"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3010,
+          "removeBytes": 526,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/order-notice-route-continuity.test.ts",
+      "current": {
+        "bytes": 6325,
+        "sha256": "96d7827dd3bbaf57fce813f8524973ab601cad31b49f5b99b56b05936cf2acb3",
+        "gitBlobSha1": "2a5d7dbcfc99e21bfb843db30f98d4eec70b5441"
+      },
+      "predecessor": {
+        "bytes": 5800,
+        "sha256": "ec507cb2db42bbf42691a3fad4b9041104a134bb3322d9bf9ef2dc35fcf679dd",
+        "gitBlobSha1": "9281c159e13c872045ff69cdd7c19456918da95c"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1662,
+          "removeBytes": 1291,
+          "restoreUtf8": "  expect(routes).toHaveLength(167);expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(167);expect(routes[routes.indexOf(page)+1]).toBe(modern);\n  expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n  expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');\n"
+        },
+        {
+          "start": 3346,
+          "removeBytes": 423,
+          "restoreUtf8": "  expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectOrderNoticeRoutes(serverRoutes)).toEqual(projectOrderNoticeRoutes(clientRoutes));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/product-community-route-continuity.test.ts",
+      "current": {
+        "bytes": 4607,
+        "sha256": "a47d281ee7e7b9f03d8d8647c588b16dfe084dcc7721d0c379aeb54a44b1b94b",
+        "gitBlobSha1": "520c5bdb4782d4853f539923eded8a3696d6b2bd"
+      },
+      "predecessor": {
+        "bytes": 4439,
+        "sha256": "ce81078085723da9d103811d6dfc4e306cce544dd311eb7c80df77f85de185dd",
+        "gitBlobSha1": "892192a443f09ca616009606109894102d324351"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1644,
+          "removeBytes": 592,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/refund-reference-route-continuity.test.ts",
+      "current": {
+        "bytes": 6466,
+        "sha256": "7f3eb7b5aa33517e2c14e7e6c1ee77ff65a65d390203a6a4ff68f8c4fe011aea",
+        "gitBlobSha1": "8b5db008eb17811f91cee20d2ddec3c1f1784700"
+      },
+      "predecessor": {
+        "bytes": 5941,
+        "sha256": "d5ec2faeec412059e8f441fbe40be56183a5931448f53d9e0395b628cdda272d",
+        "gitBlobSha1": "8d2824be15bcb831325b939c9b40d257ba47be0f"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1740,
+          "removeBytes": 1000,
+          "restoreUtf8": "    expect(routes).toHaveLength(167);expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);\n"
+        },
+        {
+          "start": 2797,
+          "removeBytes": 610,
+          "restoreUtf8": "    expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n    expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 33919,
+        "sha256": "0e2d6dc738531cfddf6a7fa8ede1da145e7ca68fe6296d4d9b9130395dfcdfd9",
+        "gitBlobSha1": "468d3cd676d5ae58f30d850d83d1fe798d8c5af7"
+      },
+      "predecessor": {
+        "bytes": 33133,
+        "sha256": "f349620bd7eb70f700931e4f303e8cce7a62cad1315116c25da3f2d46f3e8398",
+        "gitBlobSha1": "e4bde08a630a6c29b8ca5b055c3756a31b50d2b4"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2026,
+          "removeBytes": 274,
+          "restoreUtf8": "import { restoreAdminSeckillWechatMemberClauseAdminReport } from './helpers/adminSeckillWechatMemberClauseAdminAudit';\n"
+        },
+        {
+          "start": 11667,
+          "removeBytes": 556,
+          "restoreUtf8": "    expect(live.pages).toHaveLength(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);\n"
+        },
+        {
+          "start": 12757,
+          "removeBytes": 420,
+          "restoreUtf8": "    expect({...live,pages:live.pages.filter((row:{path:string})=>![\"pages/user/inviteFriend\",\"pages/user/spendingRecords\",\"pages/user/wallet\",\"pages/user/settings\",\"pages/goods/order_after_details/index\",\"pages/goods/order_details/index\",\"pages/users/user_bill/index\",\"pages/users/user_vip_areer/index\",\"pages/annex/vip_clause/index\"].includes(row.path))}).toEqual(priorLive);\n"
+        },
+        {
+          "start": 13389,
+          "removeBytes": 175,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(167); expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);\n"
+        },
+        {
+          "start": 18324,
+          "removeBytes": 670,
+          "restoreUtf8": "    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a', 781432]);\n    const d295Report=restoreAdminSeckillWechatMemberClauseAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 21777,
+          "removeBytes": 110,
+          "restoreUtf8": "    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2082);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/standalone-frontend-parity-historical-routes.test.ts",
+      "current": {
+        "bytes": 11450,
+        "sha256": "6b112bcd26db6633711509c3e6babd4da3b91391bc413514e6ceec50896c9ece",
+        "gitBlobSha1": "65528cb180879667b4c421abd26e4cde2d3ba68b"
+      },
+      "predecessor": {
+        "bytes": 10994,
+        "sha256": "8301af3cd534808b390b347e6ced5d43286080e3c1574dd869a34d2cd70c4874",
+        "gitBlobSha1": "1052be47afff6d5cc951267ca609b10ad44aa93a"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2552,
+          "removeBytes": 1389,
+          "restoreUtf8": "    expect(currentManifest.size).toBe(167);expect(projectMemberClauseEntryRoutes(currentManifest).size).toBe(166);expect(projectGrowthEntryRoutes(currentManifest).size).toBe(165);expect(projectWalletBillRoutes(currentManifest).size).toBe(164);expect(projectOrderNoticeRoutes(currentManifest).size).toBe(163);expect(projectRefundReferenceRoutes(currentManifest).size).toBe(162);\n    expect(routeHash(currentManifest)).toBe('494f068dc56e125e01501aec1509ed39a3d64a1351bdd0b54a9e3a3cd206ed4e');expect(routeHash(projectMemberClauseEntryRoutes(currentManifest))).toBe('a86d1fda7e5ddf537792e581f04d0972daf488730df1cf85ac342e2e73c40bcd');expect(routeHash(projectGrowthEntryRoutes(currentManifest))).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(currentManifest))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(currentManifest))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(currentManifest))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');\n"
+        },
+        {
+          "start": 7435,
+          "removeBytes": 915,
+          "restoreUtf8": "    expect(routeHash(clientRoutes)).toBe('494f068dc56e125e01501aec1509ed39a3d64a1351bdd0b54a9e3a3cd206ed4e');expect(routeHash(projectMemberClauseEntryRoutes(clientRoutes))).toBe('a86d1fda7e5ddf537792e581f04d0972daf488730df1cf85ac342e2e73c40bcd');expect(routeHash(projectGrowthEntryRoutes(clientRoutes))).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(clientRoutes))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(clientRoutes))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(clientRoutes))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-bill-route-continuity.test.ts",
+      "current": {
+        "bytes": 4639,
+        "sha256": "e28ced77ced1fdce9b2d2b3dd8581d549177ef51b28f47e781ccdc9f8639ff20",
+        "gitBlobSha1": "c89fbc1c18e01c2ec342464322b060c852bd5500"
+      },
+      "predecessor": {
+        "bytes": 4117,
+        "sha256": "54e5f8386d0f727e29d8b06be9e418f7acc5a3099f15a9ea74745ca961edf2f6",
+        "gitBlobSha1": "6d82d8d6c0b962222792184ecead52ed655d23f9"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1525,
+          "removeBytes": 975,
+          "restoreUtf8": "  expect(routes).toHaveLength(167);expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(167);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_vip_areer/index'&&r!=='/pages/annex/vip_clause/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n"
+        },
+        {
+          "start": 2849,
+          "removeBytes": 118,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-route-continuity.test.ts",
+      "current": {
+        "bytes": 4584,
+        "sha256": "fedeb6d9bddeb7b9b209d3a3b5a9d271664cfa2d23503feadbdce797c0051d1f",
+        "gitBlobSha1": "b6c48303f9ffa1ccdc68603898a879a5eaa3911f"
+      },
+      "predecessor": {
+        "bytes": 4416,
+        "sha256": "c42e2f5187d5b2b09fcdb2f875ec34014ba6f3d986ce93487eed121816e17264",
+        "gitBlobSha1": "6109e8cedbdef3f718c75c3248defcc620bf21d5"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 96,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1541,
+          "removeBytes": 437,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);\n"
+        }
+      ]
+    }
+  ]
+}

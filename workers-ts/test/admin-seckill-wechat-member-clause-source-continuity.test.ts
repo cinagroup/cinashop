@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
-import {projectAdminSeckillWechatMemberClauseHistoricalInput} from './helpers/adminSeckillWechatMemberClauseHistoricalInput';
+import {projectD296AdminSeckillWechatMemberClauseHistoricalInput} from './helpers/adminSeckillWechatMemberClauseHistoricalInput';
+import {projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput} from './helpers/adminSpeechcraftWechatCategoryAgentExplanationHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
@@ -53,14 +54,14 @@ describe('exact Admin seckill WeChat and member clause successor (historical inp
       "workers-ts/test/wallet-bill-route-continuity.test.ts",
       "workers-ts/test/wallet-route-continuity.test.ts",
     ]);
-    expect(projectAdminSeckillWechatMemberClauseHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
-    expect(projectAdminSeckillWechatMemberClauseHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
+    expect(projectD296AdminSeckillWechatMemberClauseHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
+    expect(projectD296AdminSeckillWechatMemberClauseHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);
-    const before=projectAdminSeckillWechatMemberClauseHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
+    const actual=projectAdminSpeechcraftWechatCategoryAgentExplanationHistoricalInput(row.file,physical(row.file));expect(image(actual)).toEqual(row.current);
+    const before=projectD296AdminSeckillWechatMemberClauseHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
     expect(actual).not.toBe(before);
     for(const invalid of [before,actual+'\n',actual.slice(1),actual.replace(/^[\s\S]/u,actual[0]==='a'?'b':'a')])
-      expect(()=>projectAdminSeckillWechatMemberClauseHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
+      expect(()=>projectD296AdminSeckillWechatMemberClauseHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
   });
 });

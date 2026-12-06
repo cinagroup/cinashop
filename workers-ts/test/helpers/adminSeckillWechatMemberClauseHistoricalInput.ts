@@ -4,5 +4,6 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 const binding=require(resolve(import.meta.dirname,'adminSeckillWechatMemberClauseHistoricalInput.cjs')) as {
   projectAdminSeckillWechatMemberClauseHistoricalInput(file:string,source:string):string;
+  projectD296AdminSeckillWechatMemberClauseHistoricalInput(file:string,source:string):string;
 };
-export const {projectAdminSeckillWechatMemberClauseHistoricalInput}=binding;
+export const {projectAdminSeckillWechatMemberClauseHistoricalInput,projectD296AdminSeckillWechatMemberClauseHistoricalInput}=binding;
