@@ -8,7 +8,7 @@ const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
 const proof=JSON.parse(physical('workers-ts/test/fixtures/admin-decorative-order-notice-predecessors-20261206.json')) as {predecessorCommit:string;sources:Array<{file:string;current:ReturnType<typeof image>;predecessor:ReturnType<typeof image>}>};
 describe('exact Admin decorative and order notice successor (historical inputs only)',()=>{
-  it('pins only the 37 modified existing sources to the immutable exact previous release',()=>{
+  it('pins only the 39 modified existing sources to the immutable exact previous release',()=>{
     expect(proof.predecessorCommit).toBe('6d8b1f4a582240c75055b2d2fa9afaefe792de9e');
     expect(proof.sources.map(row=>row.file)).toEqual([
       ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
@@ -34,9 +34,11 @@ describe('exact Admin decorative and order notice successor (historical inputs o
       "workers-ts/test/admin-purchased-label-alias.test.ts",
       "workers-ts/test/admin-staff-source-binding.test.ts",
       "workers-ts/test/admin-store-source-binding.test.ts",
+      "workers-ts/test/admin-wechat-app-author-source-binding.test.ts",
       "workers-ts/test/helpers/adminCmsUserReadAdminAudit.ts",
       "workers-ts/test/helpers/adminCmsUserReadHistoricalInput.cjs",
       "workers-ts/test/helpers/adminCmsUserReadHistoricalInput.ts",
+      "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
       "workers-ts/test/helpers/refundReferenceRouteBinding.ts",
       "workers-ts/test/invite-dashboard-route-continuity.test.ts",
       "workers-ts/test/member-spending-route-continuity.test.ts",

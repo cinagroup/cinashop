@@ -608,6 +608,46 @@
       ]
     },
     {
+      "file": "workers-ts/test/admin-wechat-app-author-source-binding.test.ts",
+      "current": {
+        "bytes": 44650,
+        "sha256": "487b197823605e268a2c096fc0838c358648fb87346362f2c8967e5aaaa8f1ff",
+        "gitBlobSha1": "6122089e62f8a25769c53db9dfa8ec8121254d8a"
+      },
+      "predecessor": {
+        "bytes": 43338,
+        "sha256": "519bb1cc960c34d7da1a7ded8cca17bc7d2c0f44f19b8661e5b4331e05a5af32",
+        "gitBlobSha1": "38a3d1804cab085fd2db329c3c5da30610eb6809"
+      },
+      "inverseEdits": [
+        {
+          "start": 2027,
+          "removeBytes": 118,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4452,
+          "removeBytes": 642,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5235,
+          "removeBytes": 77,
+          "restoreUtf8": " verifyAppChangedSourceImage(file,'native',readNativeFileSync(resolve(root,file)));\n"
+        },
+        {
+          "start": 7818,
+          "removeBytes": 116,
+          "restoreUtf8": "   const original=readAppCurrentChangedSource(file),checkpoint=read(file),physical=readNativeFileSync(resolve(root,file));\n"
+        },
+        {
+          "start": 8048,
+          "removeBytes": 566,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
       "file": "workers-ts/test/helpers/adminCmsUserReadAdminAudit.ts",
       "current": {
         "bytes": 4528,
@@ -689,6 +729,26 @@
           "start": 448,
           "removeBytes": 106,
           "restoreUtf8": "export const {projectAdminCmsUserReadHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/migrationMergeSourceBinding.ts",
+      "current": {
+        "bytes": 8192,
+        "sha256": "fea5edc5edbe75ef3f98e75ac6fa89caa4d24d02158a558adad9f16f8aba755b",
+        "gitBlobSha1": "b36f7b3902a541021698ebecd2459671bf9aef50"
+      },
+      "predecessor": {
+        "bytes": 8032,
+        "sha256": "4f51c1c64cd64463bf52f5277eb93edc24a3782b6470421e13d97f99f7988ff8",
+        "gitBlobSha1": "db2f240b94552334faa6dc0135a9d29c15746622"
+      },
+      "inverseEdits": [
+        {
+          "start": 4331,
+          "removeBytes": 160,
+          "restoreUtf8": ""
         }
       ]
     },
