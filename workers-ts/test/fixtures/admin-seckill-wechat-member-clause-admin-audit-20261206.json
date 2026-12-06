@@ -1,0 +1,128 @@
+{
+  "schema": "admin-seckill-wechat-member-clause-admin-audit/v1",
+  "predecessorCommit": "071db6bf71034edaac7a3fb1a7c6cbca8bac300f",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "de885d9287eab38e485e9d60177d3828781c9ca75ad4bcb565fae2553234c754",
+  "predecessorBackendSha256": "53ff77579e5d6f2f23ecc1a7bf779871b73b0702d9077f59dc0ba7af4f354f24",
+  "currentReport": {
+    "bytes": 781432,
+    "sha256": "ba8679cbe4d21bae03bee3e50e38995cae9021402e2e531b9e835ebc0910333a",
+    "gitBlobSha1": "d99dcffc48c433fd27f43ef5ee62cf961ce17610"
+  },
+  "predecessorReport": {
+    "bytes": 779938,
+    "sha256": "bb37dd5169b1cb09c4c8ff24ad371a884d7f24d4a88464aa3bc5fa7fa8d0ca93",
+    "gitBlobSha1": "2460c75d3fb7a57c9d27a222cc96869fa1454423"
+  },
+  "currentRouteCount": 2082,
+  "predecessorRouteCount": 2075,
+  "addedRoutes": [
+    {
+      "index": 685,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat/reply",
+        "line": 1066,
+        "handler": "AdminSeckillWechatReadCompatibility.reservedReply",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 686,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat/keyword",
+        "line": 1067,
+        "handler": "AdminSeckillWechatReadCompatibility.replyList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 687,
+      "route": {
+        "method": "GET",
+        "path": "/app/wechat/keyword/:id",
+        "line": 1068,
+        "handler": "AdminSeckillWechatReadCompatibility.replyDetail",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 732,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/seckill/time",
+        "line": 1126,
+        "handler": "AdminSeckillWechatReadCompatibility.slotList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 733,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/seckill/time/create/:id",
+        "line": 1127,
+        "handler": "AdminSeckillWechatReadCompatibility.slotDetail",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 771,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/seckill",
+        "line": 1165,
+        "handler": "AdminSeckillWechatReadCompatibility.activityList",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 772,
+      "route": {
+        "method": "GET",
+        "path": "/marketing/seckill/:id",
+        "line": 1166,
+        "handler": "AdminSeckillWechatReadCompatibility.activityDetail",
+        "availability": "executable"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 685,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 685,
+      "end": 729,
+      "addedLineDelta": 4
+    },
+    {
+      "start": 729,
+      "end": 766,
+      "addedLineDelta": 6
+    },
+    {
+      "start": 766,
+      "end": 1159,
+      "addedLineDelta": 8
+    },
+    {
+      "start": 1159,
+      "end": 2075,
+      "addedLineDelta": 0
+    }
+  ],
+  "rootRouteSourceChanges": [],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}
