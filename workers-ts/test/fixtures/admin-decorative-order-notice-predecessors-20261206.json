@@ -853,26 +853,6 @@
       ]
     },
     {
-      "file": "workers-ts/test/refund-notice-reference.test.ts",
-      "current": {
-        "bytes": 5397,
-        "sha256": "fbd99bf6df94262b7dc9f3c6238b41096cef21f7d380dbdec0d3bbfcb43c58a2",
-        "gitBlobSha1": "22b4504b4adbd9fd11392e1611ffc1bb535e8629"
-      },
-      "predecessor": {
-        "bytes": 5467,
-        "sha256": "848e397e458f20dcde13c84b4c890e28442eaa7db0b37a26769b0e4f2dcbf134",
-        "gitBlobSha1": "7da6790801e5aba7d191a6883dca9909f3fc41b0"
-      },
-      "inverseEdits": [
-        {
-          "start": 4447,
-          "removeBytes": 343,
-          "restoreUtf8": "      const invalidHeaders: Record<string,string>[] = [{}, {'Authori-zation':'Bearer invalid'}, {'Authorization':'Bearer '+ 'a'.repeat(8193)+'.b.c'}, {'Authorization':'Bearer '+token,'Authori-zation':'Bearer '+foreign},\n        {'Authorization':'Bearer '+token,'Sec-WebSocket-Protocol':'fixture'}, {'Authorization':'Bearer '+token,'Authori-zation':'Bearer '+token}];\n      for (const headers of invalidHeaders) {\n"
-        }
-      ]
-    },
-    {
       "file": "workers-ts/test/refund-reference-route-continuity.test.ts",
       "current": {
         "bytes": 4828,

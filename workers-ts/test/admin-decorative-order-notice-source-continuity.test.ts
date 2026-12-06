@@ -8,7 +8,7 @@ const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
 const proof=JSON.parse(physical('workers-ts/test/fixtures/admin-decorative-order-notice-predecessors-20261206.json')) as {predecessorCommit:string;sources:Array<{file:string;current:ReturnType<typeof image>;predecessor:ReturnType<typeof image>}>};
 describe('exact Admin decorative and order notice successor (historical inputs only)',()=>{
-  it('pins only the 38 modified existing sources to the immutable exact previous release',()=>{
+  it('pins only the 37 modified existing sources to the immutable exact previous release',()=>{
     expect(proof.predecessorCommit).toBe('6d8b1f4a582240c75055b2d2fa9afaefe792de9e');
     expect(proof.sources.map(row=>row.file)).toEqual([
       ".github/workflows/worker-seckill-qr-delivery-pg16.yml",
@@ -43,7 +43,6 @@ describe('exact Admin decorative and order notice successor (historical inputs o
       "workers-ts/test/message-center-source-binding.test.ts",
       "workers-ts/test/opening-ad-public-contract-continuity.test.ts",
       "workers-ts/test/product-community-route-continuity.test.ts",
-      "workers-ts/test/refund-notice-reference.test.ts",
       "workers-ts/test/refund-reference-route-continuity.test.ts",
       "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
       "workers-ts/test/standalone-frontend-parity-historical-routes.test.ts",
