@@ -165,6 +165,7 @@ import * as AdminDiscountPackage from "@/controllers/api/v1/AdminDiscountPackage
 import * as AdminIntegralDiscountReadCompatibility from "@/controllers/api/v1/AdminIntegralDiscountReadCompatibilityController";
 import * as AdminSeckillWechatReadCompatibility from "@/controllers/api/v1/AdminSeckillWechatReadCompatibilityController";
 import * as AdminSpeechcraftCategoryReadCompatibility from "@/controllers/api/v1/AdminSpeechcraftCategoryReadCompatibilityController";
+import * as AdminCombinationBargainReadCompatibility from "@/controllers/api/v1/AdminCombinationBargainReadCompatibilityController";
 import * as AdminLegacyContent from "@/controllers/api/v1/AdminLegacyContentController";
 import * as AdminCommunity from "@/controllers/api/v1/AdminCommunityController";
 import * as AdminArticle from "@/controllers/api/v1/AdminArticleController";
@@ -1151,6 +1152,10 @@ adminapiRoutes.get("/marketing/bargain_list_info/:id", adminAuth, AdminBargainRe
 adminapiRoutes.get("/marketing/bargain/statistics/head/:id", adminAuth, AdminBargainRecords.head);
 adminapiRoutes.get("/marketing/bargain/statistics/list/:id", adminAuth, AdminBargainRecords.legacyActivityRecords);
 adminapiRoutes.get("/marketing/bargain/statistics/order/:id", adminAuth, AdminBargainRecords.legacyOrders);
+adminapiRoutes.get("/marketing/bargain", AdminCombinationBargainReadCompatibility.privateResponse, adminAuth, AdminCombinationBargainReadCompatibility.bargainList);
+adminapiRoutes.get("/marketing/bargain/:id", AdminCombinationBargainReadCompatibility.privateResponse, adminAuth, AdminCombinationBargainReadCompatibility.bargainDetail);
+adminapiRoutes.get("/marketing/combination", AdminCombinationBargainReadCompatibility.privateResponse, adminAuth, AdminCombinationBargainReadCompatibility.combinationList);
+adminapiRoutes.get("/marketing/combination/:id", AdminCombinationBargainReadCompatibility.privateResponse, adminAuth, AdminCombinationBargainReadCompatibility.combinationDetail);
 adminapiRoutes.get("/activity/combination-groups/head", adminAuth, AdminCombinationStatistics.globalHead);
 adminapiRoutes.get("/activity/combination-groups", adminAuth, AdminCombinationStatistics.groups);
 adminapiRoutes.get("/activity/combination-groups/:groupId/members", adminAuth, AdminCombinationStatistics.members);
