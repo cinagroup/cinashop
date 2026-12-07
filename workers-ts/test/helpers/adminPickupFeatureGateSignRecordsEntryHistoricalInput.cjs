@@ -17,7 +17,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput(file, source) {
+function projectD303AdminPickupFeatureGateSignRecordsEntryHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin pickup feature gate and sign records entry complete current source differs');
@@ -36,4 +36,6 @@ function projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput(file, sour
   if (!matches(predecessor,row.predecessor)) throw Error('Admin pickup feature gate and sign records entry complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput};
+const {projectBoundedDistributionReportEntryHistoricalInput}=require('./boundedDistributionReportEntryHistoricalInput.cjs');
+function projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput(file,source){return projectD303AdminPickupFeatureGateSignRecordsEntryHistoricalInput(file,projectBoundedDistributionReportEntryHistoricalInput(file,source));}
+module.exports={projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput,projectD303AdminPickupFeatureGateSignRecordsEntryHistoricalInput};
