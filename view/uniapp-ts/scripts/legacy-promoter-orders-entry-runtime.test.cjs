@@ -58,10 +58,10 @@ function mount(options={}){
 test('actual legacy promoter orders registration adds three exact physical routes before canonical preserving prior174 and own managed canonical target',()=>{
  const r=mount({authenticated:false});try{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')),routes=manifest.pages.map(p=>'/'+p.path),nav=r.load(path.join(root,'src/config/navigation.ts'));
-  assert.equal(routes.length,177);assert.equal(new Set(routes).size,177);
+  assert.equal(routes.length,180);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/promoter_rank/index'&&p!=='/pages/users/commission_rank/index'&&p!=='/pages/users/user_return_list/index'))).digest('hex'),'b7e0e33d3cb011ab503f151e16648e2303d5fe3ac595b2341052926b36777cb7');assert.equal(routes[routes.indexOf('/pages/users/promoter_rank/index')+1],'/pages/user/promoterRank');assert.equal(routes[routes.indexOf('/pages/users/commission_rank/index')+1],'/pages/user/commissionRank');assert.equal(routes[routes.indexOf('/pages/users/user_return_list/index')+1],'/pages/order/refundList');assert.equal(new Set(routes).size,180);
   const added=[['/pages/users/user_spread_money/index', '/pages/user/distributionLedgers', '佣金记录'], ['/pages/users/promoter-list/index', '/pages/user/promoterPeople', '我的推广'], ['/pages/users/promoter-order/index', '/pages/user/promoterOrders', '分销订单']];
   for(const [old,target,title] of added){assert.equal(routes[routes.indexOf(old)+1],target);assert.deepEqual(manifest.pages.find(p=>'/'+p.path===old),{path:old.slice(1),style:{navigationBarTitleText:title}});}
-  const prior=routes.filter(p=>!added.some(([old])=>p===old));
+  const prior=routes.filter(p=>!added.some(([old])=>p===old)&&p!=='/pages/users/promoter_rank/index'&&p!=='/pages/users/commission_rank/index'&&p!=='/pages/users/user_return_list/index');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),'086c5537aae33ba8c1bf8f1d9232ce1fafbc59643185cc9bd61f2b0df0854723');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify([...prior].sort())).digest('hex'),'45172b18060de4e34de65ee496e0e1d439d2fbc91f0ae1a83b29b5e93e4f99ed');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes)).digest('hex'),'b7e0e33d3cb011ab503f151e16648e2303d5fe3ac595b2341052926b36777cb7');
