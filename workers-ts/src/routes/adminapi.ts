@@ -159,6 +159,7 @@ import * as AdminEnterpriseWechat from "@/controllers/api/v1/AdminEnterpriseWech
 import * as AdminWechatMemberCard from "@/controllers/api/v1/AdminWechatMemberCardController";
 import * as AdminPaidMembership from "@/controllers/api/v1/AdminPaidMembershipController";
 import * as AdminPaidMembershipDefinitionCompatibility from "@/controllers/api/v1/AdminPaidMembershipDefinitionCompatibilityController";
+import * as AdminRefundReasonDefinitionCompatibility from "@/controllers/api/v1/AdminRefundReasonDefinitionCompatibilityController";
 import * as AdminNewcomer from "@/controllers/api/v1/AdminNewcomerController";
 import * as AdminLevelActivation from '@/controllers/api/v1/AdminLevelActivationController';
 import * as AdminPaidMembershipConfig from '@/controllers/api/v1/AdminPaidMembershipConfigController';
@@ -729,6 +730,8 @@ adminapiRoutes.put("/save_set_label", adminAuth, AdminCrud.adminUsersSetLabel);
 
 // ─── 退款审核 ───────────────────────────────────────────────
 adminapiRoutes.get("/refund/list", adminAuth, AdminCrud.adminRefundList);
+// Fixed platform reason strings only; no refund state or financial operations.
+adminapiRoutes.get("/refund/reason", AdminRefundReasonDefinitionCompatibility.privateResponse, adminAuth, AdminRefundReasonDefinitionCompatibility.reasons);
 adminapiRoutes.get("/refund/detail/:id", adminAuth, AdminCrud.adminRefundDetail);
 adminapiRoutes.get("/refund/settlement/:id", adminAuth, AdminCrud.adminRefundSettlement);
 // Explicit Unavailable handler keeps route-parity from counting HTTP410 as a
