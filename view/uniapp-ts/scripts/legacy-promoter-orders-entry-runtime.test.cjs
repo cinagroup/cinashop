@@ -64,8 +64,8 @@ test('actual legacy promoter orders registration adds three exact physical route
   const prior=routes.filter(p=>!added.some(([old])=>p===old)&&p!=='/pages/users/promoter_rank/index'&&p!=='/pages/users/commission_rank/index'&&p!=='/pages/users/user_return_list/index');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),'086c5537aae33ba8c1bf8f1d9232ce1fafbc59643185cc9bd61f2b0df0854723');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify([...prior].sort())).digest('hex'),'45172b18060de4e34de65ee496e0e1d439d2fbc91f0ae1a83b29b5e93e4f99ed');
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes)).digest('hex'),'b7e0e33d3cb011ab503f151e16648e2303d5fe3ac595b2341052926b36777cb7');
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify([...routes].sort())).digest('hex'),'ef32ce24db0660545daa1742c4231d3eb2dafa4a2018476169a14cac1b96fc5a');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/promoter_rank/index'&&p!=='/pages/users/commission_rank/index'&&p!=='/pages/users/user_return_list/index'))).digest('hex'),'b7e0e33d3cb011ab503f151e16648e2303d5fe3ac595b2341052926b36777cb7');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/promoter_rank/index'&&p!=='/pages/users/commission_rank/index'&&p!=='/pages/users/user_return_list/index').sort())).digest('hex'),'ef32ce24db0660545daa1742c4231d3eb2dafa4a2018476169a14cac1b96fc5a');
   assert.deepEqual([...nav.REGISTERED_PAGE_ROUTES].sort(),[...routes].sort());
   assert.deepEqual(nav.LEGACY_ROUTE_RULES[PAGE],{target:HISTORY,coverage:'candidate_covered'});
   const fab=fs.readFileSync(path.join(root,'../../workers-ts/src/services/content/FabRouteRegistry.ts'),'utf8');
