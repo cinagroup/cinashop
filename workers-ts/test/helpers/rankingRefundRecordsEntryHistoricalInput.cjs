@@ -17,7 +17,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectRankingRefundRecordsEntryHistoricalInput(file, source) {
+function projectD305RankingRefundRecordsEntryHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Ranking and refund records entry complete current source differs');
@@ -36,4 +36,6 @@ function projectRankingRefundRecordsEntryHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Ranking and refund records entry complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectRankingRefundRecordsEntryHistoricalInput};
+const {projectLegacyNewsListEntryHistoricalInput}=require('./legacyNewsListEntryHistoricalInput.cjs');
+function projectRankingRefundRecordsEntryHistoricalInput(file,source){return projectD305RankingRefundRecordsEntryHistoricalInput(file,projectLegacyNewsListEntryHistoricalInput(file,source));}
+module.exports={projectRankingRefundRecordsEntryHistoricalInput,projectD305RankingRefundRecordsEntryHistoricalInput};

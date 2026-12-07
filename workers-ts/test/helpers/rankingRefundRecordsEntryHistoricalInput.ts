@@ -4,5 +4,6 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 const binding=require(resolve(import.meta.dirname,'rankingRefundRecordsEntryHistoricalInput.cjs')) as {
   projectRankingRefundRecordsEntryHistoricalInput(file:string,source:string):string;
+  projectD305RankingRefundRecordsEntryHistoricalInput(file:string,source:string):string;
 };
-export const {projectRankingRefundRecordsEntryHistoricalInput}=binding;
+export const {projectRankingRefundRecordsEntryHistoricalInput,projectD305RankingRefundRecordsEntryHistoricalInput}=binding;
