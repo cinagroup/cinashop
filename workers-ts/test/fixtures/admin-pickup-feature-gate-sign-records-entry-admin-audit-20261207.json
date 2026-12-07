@@ -1,0 +1,58 @@
+{
+  "schema": "admin-pickup-feature-gate-sign-records-entry-admin-audit/v1",
+  "predecessorCommit": "a311fbd6abf67d2c6662875113fa1efcf8781d8f",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "164d5c4d916740faea1f2a9194b2fb46ba5bc27b6bf0c2638ede9173294af198",
+  "predecessorBackendSha256": "81b3c88ef9c72a0925605b84ad860f3ef64f1681cb9325a19a4b5e80c59d121c",
+  "currentReport": {
+    "bytes": 786285,
+    "sha256": "5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a",
+    "gitBlobSha1": "bff16b163698f09a4e9a8b4a805a86520513e0bf"
+  },
+  "predecessorReport": {
+    "bytes": 786078,
+    "sha256": "3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f",
+    "gitBlobSha1": "37db24f1db61a1ba0d6191089386c0b8e5efb2a4"
+  },
+  "currentRouteCount": 2104,
+  "predecessorRouteCount": 2103,
+  "addedRoutes": [
+    {
+      "index": 957,
+      "route": {
+        "method": "GET",
+        "path": "/diy/get_store_status",
+        "line": 1393,
+        "handler": "AdminPickupFeatureGateCompatibility.status",
+        "availability": "executable"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 957,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 957,
+      "end": 1187,
+      "addedLineDelta": 3
+    },
+    {
+      "start": 1187,
+      "end": 2103,
+      "addedLineDelta": 0
+    }
+  ],
+  "rootRouteSourceChanges": [],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}

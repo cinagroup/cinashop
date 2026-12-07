@@ -1,4 +1,5 @@
-import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
+import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
+import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {projectSpendingRecordsEntryRoutes} from './helpers/spendingRecordsEntryRouteBinding';
 import {projectLegalContentEntryRoutes} from './helpers/legalContentEntryRouteBinding';
@@ -200,8 +201,11 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const inputFiles = membershipContractSourceContinuity.report.inputFiles;
     expect(inputFiles).toHaveLength(329);
     expect(new Set([...inputFiles, ...membershipLiveAuditProof.sourceChanges].map(row => row.file)).size).toBe(344);
-    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f', 786078]);
-    const d301Report=restoreAdminRefundReasonPointsLedgerEntryAdminReport(Buffer.from(pretty(live)));
+    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a', 786285]);
+    const d302Report=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d302Report).digest('hex'),d302Report.byteLength]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);
+  expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d302Report)).backend.registeredRoutes).toHaveLength(2103);
+  const d301Report=restoreD302AdminRefundReasonPointsLedgerEntryAdminReport(d302Report);
   expect([createHash('sha256').update(d301Report).digest('hex'),d301Report.byteLength]).toEqual(['5ed0925a0ab27ffb08a42a80e8f22bb9dcfabafc651ba50df82a0f1e7443fde3',785872]);
   expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d301Report)).backend.registeredRoutes).toHaveLength(2102);
   const d300Report=restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport(d301Report);
@@ -241,7 +245,7 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
     expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
     expect(live.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
-    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2103);
+    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2104);
     for (const source of [{ file: live.backend.file, sha256: live.backend.sha256 }, ...live.backend.rootRouteSources, ...live.frontendSources])
       expect(sha(readNative(source.file).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
     expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
