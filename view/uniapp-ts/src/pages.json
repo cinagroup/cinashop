@@ -563,12 +563,30 @@
       "style": { "navigationBarTitleText": "提现审核" }
     },
     {
+      "path": "pages/users/user_spread_money/index",
+      "style": {
+        "navigationBarTitleText": "佣金记录"
+      }
+    },
+    {
       "path": "pages/user/distributionLedgers",
       "style": {"navigationBarTitleText": "佣金记录"}
     },
     {
+      "path": "pages/users/promoter-list/index",
+      "style": {
+        "navigationBarTitleText": "我的推广"
+      }
+    },
+    {
       "path": "pages/user/promoterPeople",
       "style": { "navigationBarTitleText": "我的推广" }
+    },
+    {
+      "path": "pages/users/promoter-order/index",
+      "style": {
+        "navigationBarTitleText": "分销订单"
+      }
     },
     {
       "path": "pages/user/promoterOrders",
