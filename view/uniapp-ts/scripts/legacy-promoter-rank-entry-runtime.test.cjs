@@ -58,14 +58,14 @@ function mount(options={}){
 test('actual legacy promoter rank registration adds three exact physical routes before canonical preserving prior177 and own managed canonical target',()=>{
  const r=mount({authenticated:false});try{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')),routes=manifest.pages.map(p=>'/'+p.path),nav=r.load(path.join(root,'src/config/navigation.ts'));
-  assert.equal(routes.length,180);assert.equal(new Set(routes).size,180);
+  assert.equal(routes.length,181);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/extension/news_list/index'))).digest('hex'),'eccc14374294f9e732deece10433ff48c96f4b2edc91eef29e7b96f74de18f20');assert.equal(routes[routes.indexOf('/pages/extension/news_list/index')+1],'/pages/article/list');assert.equal(new Set(routes).size,181);
   const added=[['/pages/users/user_return_list/index', '/pages/order/refundList', '退款记录'], ['/pages/users/promoter_rank/index', '/pages/user/promoterRank', '推广人排行'], ['/pages/users/commission_rank/index', '/pages/user/commissionRank', '佣金排行']];
   for(const [old,target,title] of added){assert.equal(routes[routes.indexOf(old)+1],target);assert.deepEqual(manifest.pages.find(p=>'/'+p.path===old),{path:old.slice(1),style:{navigationBarTitleText:title}});}
-  const prior=routes.filter(p=>!added.some(([old])=>p===old));
+  const prior=routes.filter(p=>!added.some(([old])=>p===old)&&p!=='/pages/extension/news_list/index');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),'b7e0e33d3cb011ab503f151e16648e2303d5fe3ac595b2341052926b36777cb7');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify([...prior].sort())).digest('hex'),'ef32ce24db0660545daa1742c4231d3eb2dafa4a2018476169a14cac1b96fc5a');
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes)).digest('hex'),'eccc14374294f9e732deece10433ff48c96f4b2edc91eef29e7b96f74de18f20');
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify([...routes].sort())).digest('hex'),'50528fef94374f74e36eb88711d80162740faafe7095fdb1e43c30434953dd4b');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/extension/news_list/index'))).digest('hex'),'eccc14374294f9e732deece10433ff48c96f4b2edc91eef29e7b96f74de18f20');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/extension/news_list/index').sort())).digest('hex'),'50528fef94374f74e36eb88711d80162740faafe7095fdb1e43c30434953dd4b');
   assert.deepEqual([...nav.REGISTERED_PAGE_ROUTES].sort(),[...routes].sort());
   assert.deepEqual(nav.LEGACY_ROUTE_RULES[PAGE],{target:HISTORY,coverage:'candidate_covered'});
   const fab=fs.readFileSync(path.join(root,'../../workers-ts/src/services/content/FabRouteRegistry.ts'),'utf8');

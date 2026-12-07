@@ -83,6 +83,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/goods/list",
   "/pages/goods/detail",
   "/pages/goods/productCommunity",
+  "/pages/extension/news_list/index",
   "/pages/article/list",
   "/pages/article/detail",
   "/pages/diy/detail",

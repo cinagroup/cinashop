@@ -12,7 +12,7 @@ const rawSet=new Set<string>(pairs.map(x=>x.raw));const sha=(v:unknown)=>createH
 describe('actual three independent ranking and owner refund records raw bridges and unchanged managed destinations',()=>{
  it('adds exactly three old physical pages immediately before their distinct canonical destinations and retains all177 previous ordered routes',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8')),routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(180);expect(new Set(routes).size).toBe(180);expect(sha(routes.filter((r:string)=>!rawSet.has(r)))).toBe('b7e0e33d3cb011ab503f151e16648e2303d5fe3ac595b2341052926b36777cb7');
+  expect(routes).toHaveLength(181);expect(sha(routes.filter((r:string)=>r!=='/pages/extension/news_list/index'))).toBe('eccc14374294f9e732deece10433ff48c96f4b2edc91eef29e7b96f74de18f20');expect(routes[routes.indexOf('/pages/extension/news_list/index')+1]).toBe('/pages/article/list');expect(new Set(routes).size).toBe(181);expect(sha(routes.filter((r:string)=>!rawSet.has(r)&&r!=='/pages/extension/news_list/index'))).toBe('b7e0e33d3cb011ab503f151e16648e2303d5fe3ac595b2341052926b36777cb7');
   for(const {raw,modern,title} of pairs){expect(routes[routes.indexOf(raw)+1]).toBe(modern);expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:title}}]);expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);}
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());expect(projectRankingRefundRecordsEntryRoutes(clientRoutes)).toEqual(projectRankingRefundRecordsEntryRoutes(serverRoutes));
  });
