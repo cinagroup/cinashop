@@ -1,4 +1,5 @@
-import {restoreAdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
+import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
+import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
 import {lstatSync,readFileSync as readNativeFileSync,realpathSync} from 'node:fs';
 import {readDeliveryPredecessor as readFileSync} from './helpers/wechatAppAuthorSourceBinding';
@@ -140,8 +141,11 @@ describe('pickup-staff complete author exact source increment and immutable acce
  it('rebuilds actual748 calls/786 variants while retaining every old741/779 object and adding exactly seven wrappers',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5ed0925a0ab27ffb08a42a80e8f22bb9dcfabafc651ba50df82a0f1e7443fde3',785872]);
-  const d300Report=restoreAdminGeographicPaidMembershipRightsEntryAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);
+  const d301Report=restoreAdminRefundReasonPointsLedgerEntryAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d301Report).digest('hex'),d301Report.byteLength]).toEqual(['5ed0925a0ab27ffb08a42a80e8f22bb9dcfabafc651ba50df82a0f1e7443fde3',785872]);
+  expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d301Report)).backend.registeredRoutes).toHaveLength(2102);
+  const d300Report=restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport(d301Report);
   expect([createHash('sha256').update(d300Report).digest('hex'),d300Report.byteLength]).toEqual(['2e75c4a57f37b99b39c39f48bcafff4901493cf3e3892174d8fdec7fcf343204',785652]);
   expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d300Report)).backend.registeredRoutes).toHaveLength(2101);
   const d299Report=restoreD300AdminPaidMembershipSpendingEntryAdminReport(d300Report);
@@ -176,7 +180,7 @@ describe('pickup-staff complete author exact source increment and immutable acce
   expect([createHash('sha256').update(d290Report).digest('hex'),d290Report.byteLength]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
   const d290Live=JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(d290Report)) as typeof live;
   expect(d290Live.backend.registeredRoutes).toHaveLength(2058);
-  expect(live.backend.registeredRoutes).toHaveLength(2102);
+  expect(live.backend.registeredRoutes).toHaveLength(2103);
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   const routeFile='workers-ts/src/routes/v1/index.ts',routePhysical=readNativeFileSync(resolve(root,routeFile));

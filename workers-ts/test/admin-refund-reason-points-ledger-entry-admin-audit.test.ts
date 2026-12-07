@@ -1,0 +1,59 @@
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,it,expect} from 'vitest';
+import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-audit';
+import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
+import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
+import {projectAdminRefundReasonPointsLedgerEntryHistoricalInput} from './helpers/adminRefundReasonPointsLedgerEntryHistoricalInput';
+import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
+const root=resolve(import.meta.dirname,'../..');
+const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
+const encode=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
+let cached:ReturnType<typeof buildAdminFrontendApiAuditReport>|undefined;
+const live=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());
+describe('actual Admin refund reason definition read and legacy points ledger entry audit successor',()=>{
+ it('binds all2103 actual backend AST route rows and the one bounded refund reason definition read while retaining every previous executable call variant',()=>{
+  const report=live(),raw=encode(report);
+  expect([sha(raw),raw.byteLength]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);
+  expect(report.backend.registeredRoutes).toHaveLength(2103);
+  const additions=[['GET','/refund/reason','AdminRefundReasonDefinitionCompatibility.reasons','executable']];
+  expect([404].map(i=>{const r=report.backend.registeredRoutes[i]!;return [r.method,r.path,r.handler,r.availability];})).toEqual(additions);
+  expect(report.backend.registeredRoutes.filter(r=>r.handler.startsWith('AdminRefundReasonDefinitionCompatibility.')).map(r=>[r.method,r.path,r.handler,r.availability])).toEqual(additions);
+  expect(report.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
+  for(const row of [{file:report.backend.file,sha256:report.backend.sha256},...report.backend.rootRouteSources,...report.frontendSources]){
+   const source=readFileSync(resolve(root,row.file),'utf8').replace(/\r\n?/gu,'\n');expect(sha(Buffer.from(source)),row.file).toBe(row.sha256);
+  }
+  expect(report.frontendSources).toHaveLength(130);
+  const prior=restoreAdminRefundReasonPointsLedgerEntryAdminReport(raw);
+  expect([sha(prior),prior.byteLength]).toEqual(['5ed0925a0ab27ffb08a42a80e8f22bb9dcfabafc651ba50df82a0f1e7443fde3',785872]);
+  const restored=JSON.parse(decodeMembershipAuditBytes(prior)) as typeof report;
+  expect(restored.backend.registeredRoutes).toHaveLength(2102);
+  expect(restored.calls).toEqual(report.calls);expect(restored.frontendSources).toEqual(report.frontendSources);expect(restored.backend.rootRouteSources).toEqual(report.backend.rootRouteSources);
+  expect(restored.backend.registeredRoutes.some(row=>row.handler.startsWith('AdminRefundReasonDefinitionCompatibility.'))).toBe(false);
+  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();
+ });
+ it('requires the complete actual D302 audit report, refusing predecessor, extra, duplicate, reordered, shifted and unknown report bodies',()=>{
+  const raw=encode(live()),prior=restoreAdminRefundReasonPointsLedgerEntryAdminReport(raw);
+  const missing=live();missing.backend.registeredRoutes.splice(404,1);
+  const extra=live();extra.backend.registeredRoutes.push(extra.backend.registeredRoutes[404]!);
+  const shifted=live();shifted.backend.registeredRoutes[0]!.line++;
+  const reordered=live();reordered.backend.registeredRoutes.reverse();
+  const rootChanged=live();rootChanged.backend.rootRouteSources[2]!.sha256='0'.repeat(64);
+  const currentChanged=live();currentChanged.backend.sha256='0'.repeat(64);
+  const frontendChanged=live();frontendChanged.frontendSources[0]!.sha256='0'.repeat(64);
+  const methodChanged=live();methodChanged.backend.registeredRoutes[404]!.method='POST';
+  for(const invalid of [prior,encode(missing),encode(extra),encode(shifted),encode(reordered),encode(rootChanged),encode(currentChanged),encode(frontendChanged),encode(methodChanged),Buffer.concat([raw,Buffer.from('\n')])])
+   expect(()=>restoreAdminRefundReasonPointsLedgerEntryAdminReport(invalid)).toThrow();
+ });
+ it('checks the sole changed physical Admin AST source before D301 projection and leaves the exact existing v1 route source unchanged',()=>{
+  const file='workers-ts/src/routes/adminapi.ts',physical=readFileSync(resolve(root,file),'utf8');
+  expect([Buffer.byteLength(physical),sha(Buffer.from(physical))]).toEqual([138983,'81b3c88ef9c72a0925605b84ad860f3ef64f1681cb9325a19a4b5e80c59d121c']);
+  const prior=projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file,physical);
+  expect([Buffer.byteLength(prior),sha(Buffer.from(prior))]).toEqual([138613,'4635f5a5346f78615ccbc725bf2df37178e61c951b47615313b6358d462bb501']);
+  for(const invalid of [prior,physical+'\n',physical.slice(1),''])expect(()=>projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file,invalid)).toThrow('complete current source differs');
+  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');
+  expect([Buffer.byteLength(unchanged),sha(Buffer.from(unchanged))]).toEqual([201058,'7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19']);
+  expect(projectAdminRefundReasonPointsLedgerEntryHistoricalInput(v1,unchanged)).toBe(unchanged);
+ });
+});

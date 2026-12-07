@@ -1,0 +1,58 @@
+{
+  "schema": "admin-refund-reason-points-ledger-entry-admin-audit/v1",
+  "predecessorCommit": "da46e90af450c5c71f8ce74ccce140a1411642ae",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "81b3c88ef9c72a0925605b84ad860f3ef64f1681cb9325a19a4b5e80c59d121c",
+  "predecessorBackendSha256": "4635f5a5346f78615ccbc725bf2df37178e61c951b47615313b6358d462bb501",
+  "currentReport": {
+    "bytes": 786078,
+    "sha256": "3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f",
+    "gitBlobSha1": "37db24f1db61a1ba0d6191089386c0b8e5efb2a4"
+  },
+  "predecessorReport": {
+    "bytes": 785872,
+    "sha256": "5ed0925a0ab27ffb08a42a80e8f22bb9dcfabafc651ba50df82a0f1e7443fde3",
+    "gitBlobSha1": "9606fa199352891736b46c681d9035569e4ed7fc"
+  },
+  "currentRouteCount": 2103,
+  "predecessorRouteCount": 2102,
+  "addedRoutes": [
+    {
+      "index": 404,
+      "route": {
+        "method": "GET",
+        "path": "/refund/reason",
+        "line": 734,
+        "handler": "AdminRefundReasonDefinitionCompatibility.reasons",
+        "availability": "executable"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 404,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 404,
+      "end": 1186,
+      "addedLineDelta": 3
+    },
+    {
+      "start": 1186,
+      "end": 2102,
+      "addedLineDelta": 0
+    }
+  ],
+  "rootRouteSourceChanges": [],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}
