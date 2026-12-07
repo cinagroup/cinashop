@@ -57,9 +57,9 @@ function mount(options={}){
 test('actual legacy sign records registration adds one physical route before canonical preserving prior173 and managed canonical target',()=>{
  const r=mount({authenticated:false});try{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')),routes=manifest.pages.map(p=>'/'+p.path),nav=r.load(path.join(root,'src/config/navigation.ts'));
-  assert.equal(routes.length,174);assert.equal(new Set(routes).size,174);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);
+  assert.equal(routes.length,177);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_spread_money/index'&&p!=='/pages/users/promoter-list/index'&&p!=='/pages/users/promoter-order/index'))).digest('hex'),'086c5537aae33ba8c1bf8f1d9232ce1fafbc59643185cc9bd61f2b0df0854723');assert.equal(routes[routes.indexOf('/pages/users/user_spread_money/index')+1],'/pages/user/distributionLedgers');assert.equal(routes[routes.indexOf('/pages/users/promoter-list/index')+1],'/pages/user/promoterPeople');assert.equal(routes[routes.indexOf('/pages/users/promoter-order/index')+1],'/pages/user/promoterOrders');assert.equal(new Set(routes).size,177);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);
   assert.deepEqual(manifest.pages.find(p=>'/'+p.path===PAGE),{path:PAGE.slice(1),style:{navigationBarTitleText:'签到记录'}});
-  const prior=routes.filter(p=>p!==PAGE);
+  const prior=routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_spread_money/index'&&p!=='/pages/users/promoter-list/index'&&p!=='/pages/users/promoter-order/index');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),'a9ad924a15e7eeec157776e059d805113242764085b03e8ad5b10dd1512d0596');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify([...prior].sort())).digest('hex'),'f2756d999b69cf0cce79b08f7a65f092ad0b0bf1094ef75213d8e25485e6ef7a');
   assert.deepEqual([...nav.REGISTERED_PAGE_ROUTES].sort(),[...routes].sort());
