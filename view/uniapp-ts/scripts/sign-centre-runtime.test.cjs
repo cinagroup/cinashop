@@ -221,3 +221,6 @@ test('the actual compiled sign page uses server reward estimates before signing 
   assert.deepEqual(r.checkout.reward.value, { point: 9, exp: 1 });
   assert.equal(r.checkout.s.canSign, false); r.stop();
 });
+
+// Raw physical historical sign-records entry mounted by the existing mandatory runner.
+require('./legacy-sign-records-entry-runtime.test.cjs');
