@@ -11,8 +11,8 @@ const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('he
 describe('actual owner-only paid-membership rights raw bridge and unchanged managed destination',()=>{
  it('adds one exact old physical page immediately before canonical and retains all171 previous ordered routes',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8')),routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(172);expect(new Set(routes).size).toBe(172);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
-  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');
+  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');
   expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'会员权益'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());

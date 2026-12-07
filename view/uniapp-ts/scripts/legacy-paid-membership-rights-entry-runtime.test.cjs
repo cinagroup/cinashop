@@ -57,9 +57,9 @@ function mount(options={}){
 test('actual legacy paid-membership rights registration adds one physical route immediately before canonical with prior171 and both managed aliases exact',()=>{
  const r=mount({authenticated:false});try{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')),routes=manifest.pages.map(p=>'/'+p.path),nav=r.load(path.join(root,'src/config/navigation.ts'));
-  assert.equal(routes.length,172);assert.equal(new Set(routes).size,172);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);
+  assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);
   assert.deepEqual(manifest.pages.find(p=>'/'+p.path===PAGE),{path:PAGE.slice(1),style:{navigationBarTitleText:'会员权益'}});
-  const prior=routes.filter(p=>p!==PAGE);
+  const prior=routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_integral_detail/index');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify([...prior].sort())).digest('hex'),'31454db4a001cbf517432ce2bea071a024d42b402f042d28f85d897f794fb464');
   assert.deepEqual([...nav.REGISTERED_PAGE_ROUTES].sort(),[...routes].sort());
