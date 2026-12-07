@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-paid-membership-spending-entry-predecessors-20261206.json'));
-if (sha(raw) !== 'e36f0a60f8e82add0c27c3c951bd4f2b76d9b38c5b1a036f34324eb6d77ad2c4') throw Error('Admin paid membership and spending entry immutable source proof differs');
+if (sha(raw) !== 'e364751695b5d0515b7013b4015b0138845ae92fc6bd1999782b864a4203292c') throw Error('Admin paid membership and spending entry immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'admin-paid-membership-spending-entry-predecessors/v1' ||

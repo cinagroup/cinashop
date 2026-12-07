@@ -119,7 +119,7 @@ describe('exact message center CI tail preserves historical proofs and independe
   expect(inputFiles).toHaveLength(329);expect(new Set([...inputFiles,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
   expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['2e75c4a57f37b99b39c39f48bcafff4901493cf3e3892174d8fdec7fcf343204',785652]);
   const d299Report=restoreAdminPaidMembershipSpendingEntryAdminReport(Buffer.from(pretty(live)));
-  expect([sha(d299Report),d299Report.byteLength]).toEqual(['ce2f89bcfe64d015d35c735f24b378312e81003d7c7c1ae174f51648006f1b20',784782]);
+  expect([createHash('sha256').update(d299Report).digest('hex'),d299Report.byteLength]).toEqual(['ce2f89bcfe64d015d35c735f24b378312e81003d7c7c1ae174f51648006f1b20',784782]);
   expect((JSON.parse(decodeMembershipAuditBytes(d299Report)) as typeof live).backend.registeredRoutes).toHaveLength(2097);
   const d298Report=restoreD299AdminIntegralCouponLegalContentAdminReport(d299Report);
   expect([createHash('sha256').update(d298Report).digest('hex'),d298Report.byteLength]).toEqual(['03e6500066a20cb309b5ebbe03cd520dca2d5cc0d1209aef404a2381d181e292',783916]);

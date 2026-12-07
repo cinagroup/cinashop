@@ -970,9 +970,9 @@
     {
       "file": "workers-ts/test/message-center-source-binding.test.ts",
       "current": {
-        "bytes": 23061,
-        "sha256": "73dfc605a917b516b047efb94d4b39863667f8026d2b55841a2845c18f8f9ee6",
-        "gitBlobSha1": "e85514a125192143f4b66e61943e8c8a6b1277d2"
+        "bytes": 23099,
+        "sha256": "b1d9ded5edfc3071cb1aabeac6b04f7cdf4cc06546c24c20c90fdc16a3657d2b",
+        "gitBlobSha1": "b1e798362fd024e0b7bcf7653ea486c047e845d3"
       },
       "predecessor": {
         "bytes": 22588,
@@ -987,11 +987,11 @@
         },
         {
           "start": 12773,
-          "removeBytes": 591,
+          "removeBytes": 629,
           "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['ce2f89bcfe64d015d35c735f24b378312e81003d7c7c1ae174f51648006f1b20',784782]);\n  const d298Report=restoreAdminIntegralCouponLegalContentAdminReport(Buffer.from(pretty(live)));\n"
         },
         {
-          "start": 17456,
+          "start": 17494,
           "removeBytes": 107,
           "restoreUtf8": "  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2097);\n"
         }
