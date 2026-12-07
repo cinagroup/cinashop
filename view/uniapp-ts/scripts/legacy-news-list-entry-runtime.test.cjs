@@ -21,20 +21,28 @@ const invalid=/品牌资讯入口无效/u,blocked=/当前身份待核对，请�
 function browser(value=hash()){
  const desc={window:Object.getOwnPropertyDescriptor(globalThis,'window'),document:Object.getOwnPropertyDescriptor(globalThis,'document')};
  const listeners=()=>{const m=new Map();return{m,add:(n,fn)=>{if(!m.has(n))m.set(n,new Set());m.get(n).add(fn);},remove:(n,fn)=>{const g=m.get(n);g?.delete(fn);if(!g?.size)m.delete(n);},fire:(n,...args)=>{for(const fn of [...(m.get(n)??[])])fn(...args);}}};
- const w=listeners(),d=listeners();Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{hash:value},addEventListener:w.add,removeEventListener:w.remove}});
- Object.defineProperty(globalThis,'document',{configurable:true,value:{visibilityState:'visible',documentElement:{style:{setProperty(){}}},addEventListener:d.add,removeEventListener:d.remove}});
- return{w,d,hash(value){window.location.hash=value;w.fire('hashchange');},hide(value=true){document.visibilityState=value?'hidden':'visible';d.fire('visibilitychange');},
+ const w=listeners(),d=listeners(),cssVars=new Map(),cssWrites=[];Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{hash:value},addEventListener:w.add,removeEventListener:w.remove}});
+ Object.defineProperty(globalThis,'document',{configurable:true,value:{visibilityState:'visible',documentElement:{style:{setProperty(key,value){cssWrites.push([key,value]);cssVars.set(key,value);}}},addEventListener:d.add,removeEventListener:d.remove}});
+ return{w,d,cssVars,cssWrites,hash(value){window.location.hash=value;w.fire('hashchange');},hide(value=true){document.visibilityState=value?'hidden':'visible';d.fire('visibilitychange');},
  restore(){for(const [k,v] of Object.entries(desc)){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}}};
 }
 function mount(options={}){
  const platform=options.platform??'H5',storage=options.storage??new Map(),dom=platform==='H5'&&!options.noBrowser?browser(options.rawHash??hash()):null;
- const io=[],writes=[],providers=[],nav=[],toasts=[];
+ const io=[],writes=[],providers=[],nav=[],toasts=[],themeSync=[],themeActions=[];
+ const cacheKey='cinashop_theme_v1',cacheHad=storage.has(cacheKey),cacheBefore=structuredClone(storage.get(cacheKey));
  const r=runtime({component:'components/diy/DiyLiveBroadcastCard.vue',platform,authenticated:options.authenticated??true,storage,send:()=>{assert.fail('No network in news-list launcher');}});
  const set=r.uni.setStorageSync,remove=r.uni.removeStorageSync;r.uni.setStorageSync=(k,v)=>{writes.push({k,v});return set(k,v);};r.uni.removeStorageSync=k=>{writes.push({k});return remove(k);};
  r.uni.request=call=>{io.push(call);assert.fail('News list entry must not call any private or public transport');};
- for(const name of ['requestPayment','getProvider','login','getLocation','requestSubscribeMessage','navigateToMiniProgram','share','openSetting','getUserInfo','setClipboardData','previewImage','chooseImage','openLocation','saveImageToPhotosAlbum','uploadFile','showModal','makePhoneCall','createVideoContext','openDocument','reLaunch','redirectTo','switchTab','setNavigationBarColor','setNavigationBarTitle','setTabBarStyle','setBackgroundColor','setBackgroundTextStyle'])r.uni[name]=(...args)=>{providers.push({name,args});assert.fail('News list entry must not call '+name);};
+ for(const name of ['requestPayment','getProvider','login','getLocation','requestSubscribeMessage','navigateToMiniProgram','share','openSetting','getUserInfo','setClipboardData','previewImage','chooseImage','openLocation','saveImageToPhotosAlbum','uploadFile','showModal','makePhoneCall','createVideoContext','openDocument','reLaunch','redirectTo','switchTab','setNavigationBarColor','setNavigationBarTitle','setBackgroundColor','setBackgroundTextStyle'])r.uni[name]=(...args)=>{providers.push({name,args});assert.fail('News list entry must not call '+name);};
  r.uni.navigateTo=opts=>{nav.push(opts);options.nav?.(opts,r);};r.uni.showToast=o=>toasts.push(o);
- const componentFile=path.join(root,'src/pages/extension/news_list/index.vue');
+ // The existing ThemePage local host may synchronize the already cached
+ // palette (CSS variables/native tabbar). Every transport, refresh and
+ // business write remains forbidden, including theme cache mutation.
+ const theme=r.load(path.join(root,'src/stores/theme.ts')).useThemeStore();
+ const unsubscribeTheme=theme.$onAction(({name})=>themeActions.push(name));
+ r.uni.setTabBarStyle=opts=>{themeSync.push(opts);assert.deepEqual(Object.keys(opts).sort(),['fail','selectedColor']);assert.equal(opts.selectedColor,theme.preset.theme);assert.equal(typeof opts.fail,'function');if(options.tabbarFail)opts.fail({errMsg:'synthetic no tabbar on non-tab page'});};
+ const componentFile=path.join(root,'src/pages/extension/news_list/index.vue'),themeFile=path.join(root,'src/components/ThemePage.vue');
+ r.load(themeFile).default.render=compile(themeFile);
  const component=r.load(componentFile).default;component.render=compile(componentFile);
  const node=tag=>({tag,props:{},children:[],parent:null,text:''});
  const renderer=vue.createRenderer({
@@ -47,12 +55,16 @@ function mount(options={}){
  const app=renderer.createApp({render:()=>vue.h(component)}),warnings=[],errors=[];app.use(pinia.getActivePinia());app.config.warnHandler=m=>warnings.push(m);app.config.errorHandler=e=>errors.push(e);
  const tree=node('root');app.mount(tree);let alive=true;
  function unmount(){if(alive){alive=false;r.hooks.onUnload?.();app.unmount();}}
- return{...r,tree,dom,io,writes,providers,nav,toasts,unmount,async start(optionsValue={}){await r.start(optionsValue);},
+ return{...r,tree,dom,io,writes,providers,nav,toasts,theme,themeSync,themeActions,unmount,async start(optionsValue={}){await r.start(optionsValue);},
  finish(){try{
   assert.deepEqual(warnings,[]);assert.deepEqual(errors.map(String),[]);assert.deepEqual(providers,[]);assert.deepEqual(toasts,[]);assert.deepEqual(r.calls,[]);assert.deepEqual(io,[]);
   for(const n of nav){assert.equal(n.url,HISTORY);assert.deepEqual(Object.keys(n).sort(),['fail','url']);}
-  assert.ok(writes.every(w=>['uni_token','uni_uid'].includes(w.k)),JSON.stringify(writes));assert.ok([...storage.keys()].every(k=>['uni_token','uni_uid'].includes(k)));
- }finally{unmount();r.stop();if(dom){assert.equal(dom.w.m.size,0);assert.equal(dom.d.m.size,0);dom.restore();}}}
+  assert.ok(themeSync.length>=1,'actual ThemePage must sync local host');
+  assert.ok(themeActions.length>=1&&themeActions.every(name=>name==='syncPlatform'),JSON.stringify(themeActions));
+  assert.equal(theme.loading,false);assert.equal(theme.configured,false);assert.equal(theme.stale,true);
+  assert.equal(storage.has(cacheKey),cacheHad);assert.deepEqual(storage.get(cacheKey),cacheBefore);
+  assert.ok(writes.every(w=>['uni_token','uni_uid'].includes(w.k)),JSON.stringify(writes));assert.ok([...storage.keys()].every(k=>['uni_token','uni_uid',...(cacheHad?[cacheKey]:[])].includes(k)));
+ }finally{unmount();unsubscribeTheme();r.stop();if(dom){assert.equal(dom.w.m.size,0);assert.equal(dom.d.m.size,0);dom.restore();}}}
  };
 }
 test('actual legacy news list registration adds exactly one physical route before public canonical preserving prior180 and all managed query forwarding',()=>{
@@ -227,5 +239,19 @@ test('native synchronous news list navigation throw is local explicit retry only
  let fail=true;const r=mount({platform:'APP-PLUS',nav:()=>{if(fail){fail=false;throw Error('synthetic local navigation');}}});try{
   await r.start();tap(open(r)[0]);await tick();assert.match(text(r.tree),/页面未打开，请重试/u);assert.deepEqual(urls(r),[HISTORY]);
   tap(open(r)[0]);assert.deepEqual(urls(r),[HISTORY,HISTORY]);assert.deepEqual(r.writes,[]);
+ }finally{r.finish();}
+});
+
+for(const platform of ['H5','MP-WEIXIN','APP-PLUS'])test('actual '+platform+' real ThemePage applies only cached palette and native tabbar local style without refresh, transport, cache write or auth operation',async()=>{
+ const cache={version:1,status:1},r=mount({platform,authenticated:false,storage:new Map([['cinashop_theme_v1',cache]]),tabbarFail:true});
+ try{
+  await r.start();const host=css(r,'theme-page');assert.equal(host.length,1);
+  assert.equal(host[0].props.style,r.theme.style);assert.match(r.theme.style,/--view-theme:\s*#1DB0FC/u);assert.match(r.theme.style,/--view-priceColor:\s*#FD502F/u);
+  assert.equal(r.theme.status,1);assert.equal(r.theme.configured,false);assert.equal(r.theme.stale,true);
+  assert.ok(r.themeSync.length>=2);assert.ok(r.themeSync.every(x=>x.selectedColor==='#1DB0FC'));
+  if(r.dom){assert.deepEqual(Object.fromEntries(r.dom.cssVars),r.theme.variables);assert.ok(r.dom.cssWrites.length>=Object.keys(r.theme.variables).length*2);assert.ok(r.dom.cssWrites.every(([key,value])=>r.theme.variables[key]===value));}
+  assert.ok(r.themeActions.every(name=>name==='syncPlatform'));assert.deepEqual(r.io,[]);assert.deepEqual(r.writes,[]);assert.deepEqual(urls(r),[]);
+  tap(open(r)[0]);assert.deepEqual(urls(r),[HISTORY]);assert.deepEqual(r.storage.get('cinashop_theme_v1'),cache);
+  assert.deepEqual(r.io,[]);assert.deepEqual(r.writes,[]);assert.ok(r.themeActions.every(name=>name==='syncPlatform'));
  }finally{r.finish();}
 });
