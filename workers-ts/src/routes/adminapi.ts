@@ -160,6 +160,7 @@ import * as AdminWechatMemberCard from "@/controllers/api/v1/AdminWechatMemberCa
 import * as AdminPaidMembership from "@/controllers/api/v1/AdminPaidMembershipController";
 import * as AdminPaidMembershipDefinitionCompatibility from "@/controllers/api/v1/AdminPaidMembershipDefinitionCompatibilityController";
 import * as AdminRefundReasonDefinitionCompatibility from "@/controllers/api/v1/AdminRefundReasonDefinitionCompatibilityController";
+import * as AdminPickupFeatureGateCompatibility from "@/controllers/api/v1/AdminPickupFeatureGateCompatibilityController";
 import * as AdminNewcomer from "@/controllers/api/v1/AdminNewcomerController";
 import * as AdminLevelActivation from '@/controllers/api/v1/AdminLevelActivationController';
 import * as AdminPaidMembershipConfig from '@/controllers/api/v1/AdminPaidMembershipConfigController';
@@ -1388,6 +1389,8 @@ adminapiRoutes.get("/dise/author-options/list-article-categories", adminAuth, Ad
 adminapiRoutes.get("/dise/list", adminAuth, AdminCrud.adminDiseList);
 adminapiRoutes.post("/dise/save", adminAuth, AdminCrud.adminDiseSave);
 adminapiRoutes.delete("/dise/del/:id", adminAuth, AdminCrud.adminDiseDel);
+// Fixed platform pickup flags only; no store directory, checkout or author state.
+adminapiRoutes.get("/diy/get_store_status", AdminPickupFeatureGateCompatibility.privateResponse, adminAuth, AdminPickupFeatureGateCompatibility.status);
 adminapiRoutes.get("/diy/get_page_category", adminAuth, PageNavigationController.getPageCategory);
 adminapiRoutes.get("/diy/get_page_link/:cate_id", adminAuth, PageNavigationController.getPageLinks);
 adminapiRoutes.post("/diy/save_link/:cate_id", adminAuth, PageNavigationController.savePageLink);
