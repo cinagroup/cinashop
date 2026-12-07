@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/admin-geographic-paid-membership-rights-entry-predecessors-20261206.json'));
-if (sha(raw) !== '3e8cea1af5046971c8aa35e1d367570ee611c6bbb6aed3d6d77e729194ddeb69') throw Error('Admin geographic and paid membership rights entry immutable source proof differs');
+if (sha(raw) !== '21cffa8c181d3e069996b58f4319f416b17d6f7b44a02d84df597e0aeef311f7') throw Error('Admin geographic and paid membership rights entry immutable source proof differs');
 const decode = bytes => new TextDecoder('utf-8', { fatal:true, ignoreBOM:false }).decode(bytes);
 const proof = JSON.parse(decode(raw));
 if (proof.schema !== 'admin-geographic-paid-membership-rights-entry-predecessors/v1' ||

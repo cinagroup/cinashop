@@ -44,7 +44,7 @@ describe('actual Admin paid membership definition reads and legacy spending entr
   const existing=(r:typeof report)=>r.backend.registeredRoutes.filter(row=>row.handler.startsWith('AdminPaidMembership.')||row.handler.startsWith('AdminPaidMembershipConfig.')).map(({line,...row})=>row);
   expect(existing(report)).toEqual(existing(restored));expect(existing(report).length).toBeGreaterThan(10);
   expect(restored.backend.registeredRoutes.some(row=>row.handler.startsWith('AdminPaidMembershipDefinitionCompatibility.'))).toBe(false);
-  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();
+  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(encode(physicalLive()))).not.toThrow();
  });
  it('requires the complete actual D300 report, refusing predecessor, extra, duplicate, reordered, shifted, root-source and unknown report bodies',()=>{
   const raw=encode(live()),prior=restoreD300AdminPaidMembershipSpendingEntryAdminReport(raw);

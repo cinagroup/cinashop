@@ -500,9 +500,9 @@
     {
       "file": "workers-ts/test/admin-paid-membership-spending-entry-admin-audit.test.ts",
       "current": {
-        "bytes": 6923,
-        "sha256": "bee1e35668bc6cfb02d935b340a0af0cda44e221763852327ee3de55e567bc01",
-        "gitBlobSha1": "4026575fafb4a4a0f0aacdb9ced398003b2345bb"
+        "bytes": 6942,
+        "sha256": "b51a4c4f1d1ae83c30a1171d80c25cb79a51d692164e3c0ce12da6151fcad0f6",
+        "gitBlobSha1": "b8cf6377dc101090fed657131d2c6474cbf0f353"
       },
       "predecessor": {
         "bytes": 6264,
@@ -536,32 +536,37 @@
           "restoreUtf8": "  const prior=restoreAdminPaidMembershipSpendingEntryAdminReport(raw);\n"
         },
         {
-          "start": 4605,
+          "start": 4342,
+          "removeBytes": 125,
+          "restoreUtf8": "  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();\n"
+        },
+        {
+          "start": 4624,
           "removeBytes": 94,
           "restoreUtf8": "  const raw=encode(live()),prior=restoreAdminPaidMembershipSpendingEntryAdminReport(raw);\n"
         },
         {
-          "start": 5575,
+          "start": 5594,
           "removeBytes": 90,
           "restoreUtf8": "   expect(()=>restoreAdminPaidMembershipSpendingEntryAdminReport(invalid)).toThrow();\n"
         },
         {
-          "start": 5811,
+          "start": 5830,
           "removeBytes": 168,
           "restoreUtf8": "  const file='workers-ts/src/routes/adminapi.ts',physical=readFileSync(resolve(root,file),'utf8');\n"
         },
         {
-          "start": 6132,
+          "start": 6151,
           "removeBytes": 89,
           "restoreUtf8": "  const prior=projectAdminPaidMembershipSpendingEntryHistoricalInput(file,physical);\n"
         },
         {
-          "start": 6368,
+          "start": 6387,
           "removeBytes": 195,
           "restoreUtf8": "  for(const invalid of [prior,physical+'\\n',physical.slice(1),''])expect(()=>projectAdminPaidMembershipSpendingEntryHistoricalInput(file,invalid)).toThrow('complete current source differs');\n"
         },
         {
-          "start": 6814,
+          "start": 6833,
           "removeBytes": 100,
           "restoreUtf8": "  expect(projectAdminPaidMembershipSpendingEntryHistoricalInput(v1,unchanged)).toBe(unchanged);\n"
         }
