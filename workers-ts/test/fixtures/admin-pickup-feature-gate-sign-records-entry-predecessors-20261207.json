@@ -1,0 +1,1241 @@
+{
+  "schema": "admin-pickup-feature-gate-sign-records-entry-predecessors/v1",
+  "predecessorCommit": "a311fbd6abf67d2c6662875113fa1efcf8781d8f",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/account-settings-runtime.test.cjs",
+      "current": {
+        "bytes": 45257,
+        "sha256": "f66e779172d43659541cc3aed5892b08124648c9e9debc6cb150c65e245d4686",
+        "gitBlobSha1": "61563a1a2ee20deafa838f2c24914c6415f914a5"
+      },
+      "predecessor": {
+        "bytes": 44458,
+        "sha256": "80fd904c74ec8cb7d70d423b77b2f710a9e7631b68c9087f2d4a899e6f9f27cb",
+        "gitBlobSha1": "0d36c6c31d1a1d27e4a8022bc481a830558bbfea"
+      },
+      "inverseEdits": [
+        {
+          "start": 11185,
+          "removeBytes": 7139,
+          "restoreUtf8": "  assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(routes[routes.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(routes[routes.indexOf(PAGE)+1],TARGETS[0]);assert.equal(m.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'账户设置');\n  assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/invite-friend-runtime.test.cjs",
+      "current": {
+        "bytes": 29050,
+        "sha256": "623bc3176c31e8d05e5579a522a758a5998364591332ad14303c98c523d74684",
+        "gitBlobSha1": "6bd698276bbb0e455414d8251bf0aac088cece24"
+      },
+      "predecessor": {
+        "bytes": 28238,
+        "sha256": "3ceb963393cd41b71b102f9f70bf1e8116d3176baa33743dc0b4d49325c0336e",
+        "gitBlobSha1": "4f02b81c6c4445e9d4f3c54e0f117b4050de18af"
+      },
+      "inverseEdits": [
+        {
+          "start": 20802,
+          "removeBytes": 7541,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,173);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(pages[pages.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(pages[pages.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(pages[pages.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(pages[pages.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(pages[pages.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(pages[pages.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/spendingRecords'));assert.ok(pages.includes('/pages/user/wallet'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-agent-explanation-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 21556,
+        "sha256": "6ed330272f40d73d842ccc82d5d52ba17e285aefd029db430a84da98001cb4ec",
+        "gitBlobSha1": "612874bf9f6ab679cdbfaae480b041cde6107317"
+      },
+      "predecessor": {
+        "bytes": 21003,
+        "sha256": "24a368efe3555293f86d3728ca0c5451a5d987c8f38a520714a6872f2c9c747f",
+        "gitBlobSha1": "8142275aa4c12727612852c0516e28032a34103d"
+      },
+      "inverseEdits": [
+        {
+          "start": 7184,
+          "removeBytes": 3130,
+          "restoreUtf8": " assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(routes[routes.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'分销说明');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-agreement-index-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 21168,
+        "sha256": "18ba593288d5504b7ec2960c6ed4c89d379f4e44fa106e392523c95f61c459ef",
+        "gitBlobSha1": "5b330e413f60c2aea0258c12651126dcb882bf9d"
+      },
+      "predecessor": {
+        "bytes": 20656,
+        "sha256": "2a3da7dc551f41756f2986eedbb612bb55d20a298ed931a02333cb2ec8ebce71",
+        "gitBlobSha1": "386d2b72e8c5f2d73a943d794bcb1be098b403fc"
+      },
+      "inverseEdits": [
+        {
+          "start": 7152,
+          "removeBytes": 2566,
+          "restoreUtf8": " assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(routes[routes.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'用户协议');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-growth-records-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 21448,
+        "sha256": "a56eed369adef8183510a1e3d5862fa1a4e0d85070ec9c0c4448265f090f34cb",
+        "gitBlobSha1": "a345749f8d53f6c3dcf1db39694772af96541c10"
+      },
+      "predecessor": {
+        "bytes": 20813,
+        "sha256": "52fe68998a3dfbfd95373f0abc03af5e7c9ef030bd2c57538a8a72c2311a3dab",
+        "gitBlobSha1": "0b49aea35c6d113ecd7e975bbbbe1f4bd6da9957"
+      },
+      "inverseEdits": [
+        {
+          "start": 7059,
+          "removeBytes": 4390,
+          "restoreUtf8": " assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(routes[routes.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'成长值记录');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-legal-content-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 24025,
+        "sha256": "8b53ec19f3383855aa2836a40f31594f1ed8f9efc3af58328317fcb173c88565",
+        "gitBlobSha1": "d3364fb0ed8987680c1b803033dac9b15a0a327c"
+      },
+      "predecessor": {
+        "bytes": 23554,
+        "sha256": "367f61e921981d8147c6128749dbf47d77172e8d6a5213efa7c946fcef94a5d5",
+        "gitBlobSha1": "2324b8aacb04b5887506f437f1a5675a5461da7f"
+      },
+      "inverseEdits": [
+        {
+          "start": 7428,
+          "removeBytes": 1626,
+          "restoreUtf8": " assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);\n"
+        },
+        {
+          "start": 9183,
+          "removeBytes": 344,
+          "restoreUtf8": " assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-member-clause-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 21115,
+        "sha256": "8b6d2bc06fe2848569850840c0636c6ce2bd5b6a905a76f0d23c75b20d2d986f",
+        "gitBlobSha1": "e970041811d590988f3146a7023e7954b7b90c3f"
+      },
+      "predecessor": {
+        "bytes": 20521,
+        "sha256": "8225372ebacc2e63e702b74af5c87aa190557214372a6bbea08712d0336c85ef",
+        "gitBlobSha1": "5ac5cb64c398af6ea51dc387c259bba483e115a0"
+      },
+      "inverseEdits": [
+        {
+          "start": 7121,
+          "removeBytes": 3755,
+          "restoreUtf8": " assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(routes[routes.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],CANONICAL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'会员协议');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-paid-membership-rights-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 26304,
+        "sha256": "55340c5571dafbd194cac97d690fe2c8d46c79d22e7ef50a5204af80d501d2d5",
+        "gitBlobSha1": "5cb3f0767c30d048380128bb47f53f3578657e93"
+      },
+      "predecessor": {
+        "bytes": 25915,
+        "sha256": "4b47b82511ad1ac788bb8ab19bb622a4600b6d25b2ef3cd5f238f8167ba493ea",
+        "gitBlobSha1": "dca564ac368fa0008ef779e25aa82a79efd66bb4"
+      },
+      "inverseEdits": [
+        {
+          "start": 7578,
+          "removeBytes": 795,
+          "restoreUtf8": "  assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);\n"
+        },
+        {
+          "start": 8503,
+          "removeBytes": 130,
+          "restoreUtf8": "  const prior=routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_integral_detail/index');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-points-ledger-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 23265,
+        "sha256": "84e287e55f3dfe447b78e605f1ecf91be608120acb6699d32fe920be8b2b3a07",
+        "gitBlobSha1": "377088bf6dc08f2b51feb25f73173d0952568f5f"
+      },
+      "predecessor": {
+        "bytes": 22917,
+        "sha256": "b352e7092e0f78bf8c242a8dfa6dc5c9a7de14fc8cc1d03b8bf0e76abb245a14",
+        "gitBlobSha1": "9f93a41ba4be1f5679f1f8f9eec501b135014018"
+      },
+      "inverseEdits": [
+        {
+          "start": 7164,
+          "removeBytes": 434,
+          "restoreUtf8": "  assert.equal(routes.length,173);assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);\n"
+        },
+        {
+          "start": 7728,
+          "removeBytes": 83,
+          "restoreUtf8": "  const prior=routes.filter(p=>p!==PAGE);\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-spending-records-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 23797,
+        "sha256": "d75844eb52df6ff86c7321e3ab779d5a29105fbccbf7a43da214d79ad5d97865",
+        "gitBlobSha1": "a3444627f9a3b926e88c262052055b06cf066577"
+      },
+      "predecessor": {
+        "bytes": 23367,
+        "sha256": "845cd51949d4becb016b8686a99b32d0a015431934280a03e5c3f472b6f517b3",
+        "gitBlobSha1": "1dc3b60e37831f354bbb81f8bd6c9f33f305b494"
+      },
+      "inverseEdits": [
+        {
+          "start": 7156,
+          "removeBytes": 1190,
+          "restoreUtf8": "  assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);\n"
+        },
+        {
+          "start": 8476,
+          "removeBytes": 172,
+          "restoreUtf8": "  const prior=routes.filter(p=>p!==PAGE&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/legacy-wallet-bill-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 22966,
+        "sha256": "79fcd3ae815c2e538ed3b90fbd7c9426d0b2ecb6724a5212e16ed50d79451181",
+        "gitBlobSha1": "0deecb6829061317c6b8857905334a4dd4c061ad"
+      },
+      "predecessor": {
+        "bytes": 22290,
+        "sha256": "483dfb247bd8aad81bca118aba5ee04d5e2a9673efe2ae74b16e11f482676bcc",
+        "gitBlobSha1": "b7576d52261873b2751bdc9e6af98bd895f4a690"
+      },
+      "inverseEdits": [
+        {
+          "start": 7254,
+          "removeBytes": 5071,
+          "restoreUtf8": " assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(routes[routes.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'余额明细');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/member-spending-runtime.test.cjs",
+      "current": {
+        "bytes": 32766,
+        "sha256": "d586bdac7d11938bf937bba31f8e9f411b8880609cce33832a12b1494482bdfc",
+        "gitBlobSha1": "713c316d0f330662cc0a60c492bc2c039ef5dfc6"
+      },
+      "predecessor": {
+        "bytes": 31954,
+        "sha256": "284759e8fea771a7eb93f0e4386022ed948a8e6c5233775c0ae4a6113c9e9d5e",
+        "gitBlobSha1": "efe047664cd812633664b0338ca59560cf433d97"
+      },
+      "inverseEdits": [
+        {
+          "start": 9221,
+          "removeBytes": 7614,
+          "restoreUtf8": " const registry=r.load(path.join(root,'src/config/navigation.ts'));assert.equal(registry.resolveRegisteredPageRoute(legacy),route);const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,173);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(pages[pages.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(pages[pages.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(pages[pages.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(pages[pages.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(pages[pages.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(pages[pages.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.ok(pages.includes(route));assert.ok(pages.includes('/pages/user/wallet'));assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/merchant-orders-runtime.test.cjs",
+      "current": {
+        "bytes": 44593,
+        "sha256": "44990be4560cc58765030ef987b406e69f287fa9ecb5fc9c15d892298283a404",
+        "gitBlobSha1": "dc90c2bb9e48ed21333b32e0212dd039eabd0b4b"
+      },
+      "predecessor": {
+        "bytes": 43875,
+        "sha256": "38fb09b44a7c1c1a0410877478d1a2d45ac52b03da9458383041896e4eae6ca1",
+        "gitBlobSha1": "75f317d5ac1ee56c78b2697d02a7b4606790ea4e"
+      },
+      "inverseEdits": [
+        {
+          "start": 8900,
+          "removeBytes": 6164,
+          "restoreUtf8": " assert.equal(live.length,173);assert.equal(hash(live.filter(p=>p!=='pages/users/user_integral_detail/index')),'fc8ae09e4c5aefcd280a9d012d25147ffb95a3dd19e96c042ea2bba9e2303416');assert.equal(live[live.indexOf('pages/users/user_integral_detail/index')+1],'pages/user/integralLogs');assert.equal(hash(live.filter(p=>p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'8e4679a056669c803cdbc71ef9522a9dede32fa712c1e64db89fdc909a4d8658');assert.equal(live[live.indexOf('pages/annex/vip_paid_rights/index')+1],'pages/user/vipRights');assert.equal(hash(live.filter(p=>p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'58764b665c82f124022f4f5c37bbcab1f0fc855715ed4539b78ad92189de627e');assert.equal(live[live.indexOf('pages/annex/record_list/index')+1],'pages/user/spendingRecords');assert.equal(hash(live.filter(p=>p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'c7f2838be4064025e905a595e11b70dd591ab604d8358d2ff0864e1982b98f6c');assert.equal(live[live.indexOf('pages/users/privacy/index')+1],'pages/user/legalContent');assert.equal(hash(live.filter(p=>p!=='pages/users/user_agreement_list/index'&&p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'885f248c1c636887ddd03367fa08d8ea6db55985929a4ef1385a1f96b76e63dc');assert.equal(live[live.indexOf('pages/users/user_agreement_list/index')+1],'pages/user/agreements');assert.equal(hash(live.filter(p=>p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index'&&p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'def0e4f1e707c548017aff28c1cd2127bb0de4f5fadda2c88855ddab077d8c38');assert.equal(live[live.indexOf('pages/users/user_distribution_info/index')+1],'pages/user/agentExplanation');assert.equal(hash(live.filter(p=>p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index'&&p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'fdae125afa412914697b22291b54bdc8ed989699c4c5663e2a784f872b6af9db');assert.equal(live[live.indexOf('pages/annex/vip_clause/index')+1],'pages/user/memberClause');assert.equal(hash(live.filter(p=>p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index'&&p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'7761ae706ce9b181482640ce00a37967b046b0a3c45c5ac6363fd271fbf55634');assert.equal(live[live.indexOf('pages/users/user_vip_areer/index')+1],'pages/user/growthRecords');assert.equal(hash(live.filter(p=>p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index'&&p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'13a9f55c168e016d6e3c17a7975740573b903e3b898e23c6d9bbcfab7efd4c5f');assert.equal(live[live.indexOf('pages/users/user_bill/index')+1],'pages/user/balanceLogs');assert.equal(new Set(live).size,173);assert.equal(hash(live.filter(p=>p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index'&&p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'add00d04eda5fdcb292d8c0358ae88179ba42e4b29e34c3b365581861d3f122a');assert.equal(hash(live.filter(p=>p!=='pages/goods/order_after_details/index'&&p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index'&&p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'1881eb485e4282aa1d6ed638ea1399daec6325b371944ec5ec316785114ad952');assert.equal(live[0],'pages/index/index');assert.equal(live[live.indexOf('pages/user/profile')-1],'pages/user/settings');assert.equal(hash(live.filter(p=>p!=='pages/user/settings'&&p!=='pages/goods/order_after_details/index'&&p!=='pages/goods/order_details/index'&&p!=='pages/users/user_bill/index'&&p!=='pages/users/user_vip_areer/index'&&p!=='pages/annex/vip_clause/index'&&p!=='pages/users/user_distribution_info/index'&&p!=='pages/users/user_agreement_list/index'&&p!=='pages/users/privacy/index'&&p!=='pages/annex/record_list/index'&&p!=='pages/annex/vip_paid_rights/index'&&p!=='pages/users/user_integral_detail/index')),'8f7ac72275dd0bd840ae2d7e8a00b253b5ab49a5280c764e3a9e18df8377f2e8');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/order-notice-reference-runtime.test.cjs",
+      "current": {
+        "bytes": 29515,
+        "sha256": "f284775ac4f9bbf06c053ec26a4c011316162a4c5dfc3b19f0a78759dcd2c02a",
+        "gitBlobSha1": "a89c4af2ee54dc50a09d67a10de81b56fca2be98"
+      },
+      "predecessor": {
+        "bytes": 28798,
+        "sha256": "077806cc53217ea81288f39eea76578308131a63fa683056c259720f1af21a01",
+        "gitBlobSha1": "36c772fbc057ce4760ccda523ce2c9a3adbdf624"
+      },
+      "inverseEdits": [
+        {
+          "start": 9232,
+          "removeBytes": 5778,
+          "restoreUtf8": " assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(routes[routes.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],DETAIL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'订单通知');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/refund-notice-reference-runtime.test.cjs",
+      "current": {
+        "bytes": 28645,
+        "sha256": "d56a14c02bf36e41b57b271390e32d4eb86d50e7ecd5d230265a8a06b00b0be1",
+        "gitBlobSha1": "807bfd769cdeec01d09243da272817592657301b"
+      },
+      "predecessor": {
+        "bytes": 27887,
+        "sha256": "132fcfca55144653910571b50ad0f5625e84996f366e09e11834fd8069690fb3",
+        "gitBlobSha1": "8f155c506569861b4d237b0c4c6dca1492e75a09"
+      },
+      "inverseEdits": [
+        {
+          "start": 8958,
+          "removeBytes": 6433,
+          "restoreUtf8": " assert.equal(routes.length,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(routes[routes.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(routes[routes.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(routes[routes.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(routes[routes.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(routes[routes.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(routes[routes.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(routes[routes.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(new Set(routes).size,173);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(routes[routes.indexOf(PAGE)+1],DETAIL);assert.equal(manifest.pages.find(p=>'/'+p.path===PAGE).style.navigationBarTitleText,'退款详情');\n assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!==PAGE&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/sign-centre-runtime.test.cjs",
+      "current": {
+        "bytes": 21264,
+        "sha256": "21f3c83defb92bc481539dc564867f882aea1d88b8d257f9a864c53b5c13b3af",
+        "gitBlobSha1": "1f1403f2332b2d1f265d5fd8bca4ba87fa0bb73d"
+      },
+      "predecessor": {
+        "bytes": 21118,
+        "sha256": "5a0c3caa2d29ca27e8d8b58af9caf41190df1423240568c3efb338abb933d24e",
+        "gitBlobSha1": "d3eaf293002ae29707421d6a869d35e0d8fc6f67"
+      },
+      "inverseEdits": [
+        {
+          "start": 21118,
+          "removeBytes": 146,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/wallet-overview-runtime.test.cjs",
+      "current": {
+        "bytes": 38828,
+        "sha256": "91652f31ad386b2a9b11592ccb424e8233749af1f7428e047e16d0c5c6a9fed9",
+        "gitBlobSha1": "f9481afee47861a72e1554b84b93c8b181f3424b"
+      },
+      "predecessor": {
+        "bytes": 37934,
+        "sha256": "feda9111ec026df4696e4006d06d1fe5151312efa05ce040f40b25f052cade1f",
+        "gitBlobSha1": "f95282ac490544a42d3a189a52c73b71de156c76"
+      },
+      "inverseEdits": [
+        {
+          "start": 14258,
+          "removeBytes": 8369,
+          "restoreUtf8": " const pages=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')).pages.map(p=>'/'+p.path);assert.equal(pages.length,173);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');assert.equal(pages[pages.indexOf('/pages/users/user_integral_detail/index')+1],'/pages/user/integralLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');assert.equal(pages[pages.indexOf('/pages/annex/vip_paid_rights/index')+1],'/pages/user/vipRights');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');assert.equal(pages[pages.indexOf('/pages/annex/record_list/index')+1],'/pages/user/spendingRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');assert.equal(pages[pages.indexOf('/pages/users/privacy/index')+1],'/pages/user/legalContent');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');assert.equal(pages[pages.indexOf('/pages/users/user_agreement_list/index')+1],'/pages/user/agreements');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');assert.equal(pages[pages.indexOf('/pages/users/user_distribution_info/index')+1],'/pages/user/agentExplanation');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');assert.equal(pages[pages.indexOf('/pages/annex/vip_clause/index')+1],'/pages/user/memberClause');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');assert.equal(pages[pages.indexOf('/pages/users/user_vip_areer/index')+1],'/pages/user/growthRecords');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');assert.equal(pages[pages.indexOf('/pages/users/user_bill/index')+1],'/pages/user/balanceLogs');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');assert.equal(pages[pages.indexOf('/pages/user/profile')-1],'/pages/user/settings');assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(pages.filter(p=>p!=='/pages/user/settings'&&p!=='/pages/goods/order_after_details/index'&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).digest('hex'),'512f522e6989001ad076ead069ccefb18bbf01171cc7288725fe4d5f6332fa6e');assert.equal(pages[pages.indexOf(bill)-1],'/pages/users/user_bill/index');assert.equal(pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index')[pages.filter(p=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index').indexOf(bill)-1],wallet);assert.deepEqual([...registry.REGISTERED_PAGE_ROUTES].sort(),pages.sort());\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/config/navigation.ts",
+      "current": {
+        "bytes": 26694,
+        "sha256": "b46953655bb5100c83f8a4cb3a125d9fc2792f48f998142d9c0903163b99fe98",
+        "gitBlobSha1": "bd4494043d06c0b9c1a40cccae268d7469406d27"
+      },
+      "predecessor": {
+        "bytes": 26655,
+        "sha256": "7468915b90c2b7f2b5e4c8d38c06493d046784e08a2811d30408d72b45d9cd91",
+        "gitBlobSha1": "167a5f8ec2ef3110084ee0a1a6e319e72f67332a"
+      },
+      "inverseEdits": [
+        {
+          "start": 4172,
+          "removeBytes": 39,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages.json",
+      "current": {
+        "bytes": 24939,
+        "sha256": "2bf66dd0ebf8c56d17c7ff2e972ded0be373d0b689b4533a6a07481d3236c295",
+        "gitBlobSha1": "51e2392973528a2ca0549d57a886fa36a0b42ac6"
+      },
+      "predecessor": {
+        "bytes": 24802,
+        "sha256": "b0bb3803a60af278e3cf0869c3da0495d90094f5233f0e48990ce4b1274ab082",
+        "gitBlobSha1": "0fa73bd13900ba6d957024d89288c1ef6fb78ac2"
+      },
+      "inverseEdits": [
+        {
+          "start": 9738,
+          "removeBytes": 137,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/hosted-test/seckill-qr-delivery.vitest.mjs",
+      "current": {
+        "bytes": 2790,
+        "sha256": "e6d858c483780cd34f1cd88cdf85e6722afd8e766ee55a6a99e2a7884896ff08",
+        "gitBlobSha1": "ad5dc00b2744b212f7186a345554e3be1b6cadf4"
+      },
+      "predecessor": {
+        "bytes": 2722,
+        "sha256": "c9ade9aede800b15f64fb9efbe7c8464f33de1b6663b24a903411f0aeb41efa5",
+        "gitBlobSha1": "5c38d94a31c83fa6d7c94ccdad09b6ea6b89a805"
+      },
+      "inverseEdits": [
+        {
+          "start": 292,
+          "removeBytes": 2418,
+          "restoreUtf8": "    include: ['hosted-test/seckill-qr-*-pg16.spec.ts', 'hosted-test/seckill-default-attributes-pg16.spec.ts', 'hosted-test/seckill-default-composition-pg16.spec.ts', 'hosted-test/lottery-ledger-pg16.spec.ts', 'hosted-test/combination-list-pg16.spec.ts', 'hosted-test/bargain-list-pg16.spec.ts', 'hosted-test/integral-storefront-pg16.spec.ts', 'hosted-test/presale-catalog-coupon-pg16.spec.ts', 'hosted-test/coupon-center-pg16.spec.ts', 'hosted-test/ordinary-catalogue-pg16.spec.ts', 'hosted-test/address-book-pg16.spec.ts', 'hosted-test/coupon-discovery-pg16.spec.ts', 'hosted-test/checkout-pickup-discovery-pg16.spec.ts', 'hosted-test/search-discovery-pg16.spec.ts', 'hosted-test/invite-dashboard-pg16.spec.ts', 'hosted-test/member-spending-pg16.spec.ts', 'hosted-test/buyer-wallet-pg16.spec.ts', 'hosted-test/wallet-recommendations-pg16.spec.ts', 'hosted-test/wallet-recommendation-badges-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-icons-pg16.spec.ts', 'hosted-test/wallet-recommendation-activity-frame-pg16.spec.ts', 'hosted-test/wallet-recommendation-label-colors-pg16.spec.ts', 'hosted-test/product-community-overview-pg16.spec.ts', 'hosted-test/admin-form-definition-compatibility-pg16.spec.ts', 'hosted-test/admin-cms-read-compatibility-pg16.spec.ts', 'hosted-test/refund-notice-reference-pg16.spec.ts', 'hosted-test/admin-decorative-read-compatibility-pg16.spec.ts', 'hosted-test/order-notice-reference-pg16.spec.ts', 'hosted-test/admin-shipping-read-compatibility-pg16.spec.ts', 'hosted-test/admin-integral-category-read-compatibility-pg16.spec.ts', 'hosted-test/admin-discount-package-read-compatibility-pg16.spec.ts', 'hosted-test/admin-seckill-time-read-compatibility-pg16.spec.ts', 'hosted-test/admin-seckill-activity-read-compatibility-pg16.spec.ts', 'hosted-test/admin-wechat-reply-read-compatibility-pg16.spec.ts', 'hosted-test/admin-speechcraft-read-compatibility-pg16.spec.ts', 'hosted-test/admin-wechat-category-read-compatibility-pg16.spec.ts', 'hosted-test/admin-combination-bargain-read-compatibility-pg16.spec.ts', 'hosted-test/admin-integral-coupon-definition-read-compatibility-pg16.spec.ts', 'hosted-test/admin-paid-membership-definition-compatibility-pg16.spec.ts', 'hosted-test/admin-geographic-definition-compatibility-pg16.spec.ts', 'hosted-test/admin-refund-reason-definition-compatibility-pg16.spec.ts'],\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 139342,
+        "sha256": "164d5c4d916740faea1f2a9194b2fb46ba5bc27b6bf0c2638ede9173294af198",
+        "gitBlobSha1": "d2c2eb2d98fc297bffd3f6d6eb5b37d1d6f0d29b"
+      },
+      "predecessor": {
+        "bytes": 138983,
+        "sha256": "81b3c88ef9c72a0925605b84ad860f3ef64f1681cb9325a19a4b5e80c59d121c",
+        "gitBlobSha1": "d4318453be091537855060abc53a576ba12183d5"
+      },
+      "inverseEdits": [
+        {
+          "start": 13684,
+          "removeBytes": 123,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 115375,
+          "removeBytes": 236,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/content/FabRouteRegistry.ts",
+      "current": {
+        "bytes": 26772,
+        "sha256": "7ca4810fc81e7dc5f8e93cbf71fa69562bc7f770ee1b5beee5ced5848b8c5c30",
+        "gitBlobSha1": "75c2bc21480fc140da38b202cc0b00acb96d2b87"
+      },
+      "predecessor": {
+        "bytes": 26733,
+        "sha256": "1eaa526e3377134d56c0447a015efed2803dd8bcee755e87bb54b426a164db0d",
+        "gitBlobSha1": "90457f809952c1f6405f9ef39afd5f0d3a00f48e"
+      },
+      "inverseEdits": [
+        {
+          "start": 4228,
+          "removeBytes": 39,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/account-settings-route-continuity.test.ts",
+      "current": {
+        "bytes": 5737,
+        "sha256": "c7dd9e720c01a0ea512ccc3c7429c2e85eb46df4d4c1baad423b360b695a1451",
+        "gitBlobSha1": "8726aa04b1a8ce607fa137917356f66187a79bf1"
+      },
+      "predecessor": {
+        "bytes": 5737,
+        "sha256": "ce05694186d50780c49918fb3e1f80ec7972a17d5258b70bd85575e74d4ec49d",
+        "gitBlobSha1": "d92448e3f81a8e82032823a12e27bd77ee3d01d2"
+      },
+      "inverseEdits": [
+        {
+          "start": 1892,
+          "removeBytes": 703,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(173);expect(projectSpendingRecordsEntryRoutes(clientRoutes).size).toBe(170);expect(projectLegalContentEntryRoutes(clientRoutes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(manifest.pages[0].path).toBe('pages/index/index');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-cms-user-read-admin-audit.test.ts",
+      "current": {
+        "bytes": 9642,
+        "sha256": "52917ad10507ce38d9dd16d431936acd81c8b539ac5537f16744cdc7f551cc21",
+        "gitBlobSha1": "bfab7b911a5a056064a180caa5b010c306711b16"
+      },
+      "predecessor": {
+        "bytes": 9152,
+        "sha256": "64f8bf46998d6cfb7b0f8fae0c91a2d5a211ba001c5ac09d1aff7e8217661f79",
+        "gitBlobSha1": "7c9333ea0e69b50d9bccdb2c0d705774b52e72d1"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 262,
+          "restoreUtf8": "import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';\n"
+        },
+        {
+          "start": 2816,
+          "removeBytes": 634,
+          "restoreUtf8": "  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);\n  expect(current.backend.registeredRoutes).toHaveLength(2103);\n  const d301Raw=restoreAdminRefundReasonPointsLedgerEntryAdminReport(currentRaw);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-purchased-label-alias.test.ts",
+      "current": {
+        "bytes": 14700,
+        "sha256": "25f76d0563d5322782f3c3ede03e6c3031b0183428e3d07554dc8f9b54997857",
+        "gitBlobSha1": "0a36e4cedc7b0ddc207c8e5a0c11d6a8d07bc44e"
+      },
+      "predecessor": {
+        "bytes": 14700,
+        "sha256": "892e0f39015774fe82542baf761ab01a297767e83f7af3631f50fa875242edbb",
+        "gitBlobSha1": "880a92f50beabd1a26845558bf85d2473634c2c1"
+      },
+      "inverseEdits": [
+        {
+          "start": 13282,
+          "removeBytes": 741,
+          "restoreUtf8": "    expect(REGISTERED_PAGE_ROUTES.size).toBe(173);expect(projectSpendingRecordsEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(170);expect(projectLegalContentEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(169);expect(projectAgreementIndexEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(168);expect(projectAgentExplanationEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(167);expect(projectMemberClauseEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(166);expect(projectGrowthEntryRoutes(REGISTERED_PAGE_ROUTES).size).toBe(165);expect(projectWalletBillRoutes(REGISTERED_PAGE_ROUTES).size).toBe(164);expect(projectOrderNoticeRoutes(REGISTERED_PAGE_ROUTES).size).toBe(163);expect(projectRefundReferenceRoutes(REGISTERED_PAGE_ROUTES).size).toBe(162);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-refund-reason-points-ledger-entry-admin-audit.test.ts",
+      "current": {
+        "bytes": 6269,
+        "sha256": "96f7c9d3192e655d2f8652b79e54efdddd40992b2e07b2f4f8dceca0c4950268",
+        "gitBlobSha1": "d3df35360888ce3b26187d27069b37e201b61bb6"
+      },
+      "predecessor": {
+        "bytes": 5605,
+        "sha256": "b4b9c14bd814b764403db08251cdbc6e27768aac222e3dd0deec01b4c0a795ff",
+        "gitBlobSha1": "bf5e394d348f67a6f31a37df94eb63470ef3de7c"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 275,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 606,
+          "removeBytes": 267,
+          "restoreUtf8": "import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';\nimport {projectAdminRefundReasonPointsLedgerEntryHistoricalInput} from './helpers/adminRefundReasonPointsLedgerEntryHistoricalInput';\n"
+        },
+        {
+          "start": 1216,
+          "removeBytes": 277,
+          "restoreUtf8": "const live=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());\n"
+        },
+        {
+          "start": 2717,
+          "removeBytes": 215,
+          "restoreUtf8": "   const source=readFileSync(resolve(root,row.file),'utf8').replace(/\\r\\n?/gu,'\\n');expect(sha(Buffer.from(source)),row.file).toBe(row.sha256);\n"
+        },
+        {
+          "start": 2988,
+          "removeBytes": 77,
+          "restoreUtf8": "  const prior=restoreAdminRefundReasonPointsLedgerEntryAdminReport(raw);\n"
+        },
+        {
+          "start": 3668,
+          "removeBytes": 125,
+          "restoreUtf8": "  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();\n"
+        },
+        {
+          "start": 3943,
+          "removeBytes": 96,
+          "restoreUtf8": "  const raw=encode(live()),prior=restoreAdminRefundReasonPointsLedgerEntryAdminReport(raw);\n"
+        },
+        {
+          "start": 4915,
+          "removeBytes": 92,
+          "restoreUtf8": "   expect(()=>restoreAdminRefundReasonPointsLedgerEntryAdminReport(invalid)).toThrow();\n"
+        },
+        {
+          "start": 5153,
+          "removeBytes": 166,
+          "restoreUtf8": "  const file='workers-ts/src/routes/adminapi.ts',physical=readFileSync(resolve(root,file),'utf8');\n"
+        },
+        {
+          "start": 5472,
+          "removeBytes": 91,
+          "restoreUtf8": "  const prior=projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file,physical);\n"
+        },
+        {
+          "start": 5710,
+          "removeBytes": 197,
+          "restoreUtf8": "  for(const invalid of [prior,physical+'\\n',physical.slice(1),''])expect(()=>projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file,invalid)).toThrow('complete current source differs');\n"
+        },
+        {
+          "start": 6158,
+          "removeBytes": 102,
+          "restoreUtf8": "  expect(projectAdminRefundReasonPointsLedgerEntryHistoricalInput(v1,unchanged)).toBe(unchanged);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-refund-reason-points-ledger-entry-source-continuity.test.ts",
+      "current": {
+        "bytes": 5844,
+        "sha256": "8ed6e98902278a382a9e5e24ff72981f75edf8048eb44aa62a0f08c4784741e5",
+        "gitBlobSha1": "a2c99dbf0f6d6ba77d02da0989e7823d669b700e"
+      },
+      "predecessor": {
+        "bytes": 5611,
+        "sha256": "f35d7929172ebba93a4bb40b89cef53eb4e03131a716d36a2f1912239acf2710",
+        "gitBlobSha1": "06e895c237b70e3ceb5498310efb26848d4706a1"
+      },
+      "inverseEdits": [
+        {
+          "start": 156,
+          "removeBytes": 280,
+          "restoreUtf8": "import {projectAdminRefundReasonPointsLedgerEntryHistoricalInput} from './helpers/adminRefundReasonPointsLedgerEntryHistoricalInput';\n"
+        },
+        {
+          "start": 4876,
+          "removeBytes": 255,
+          "restoreUtf8": "    expect(projectAdminRefundReasonPointsLedgerEntryHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');\n    expect(projectAdminRefundReasonPointsLedgerEntryHistoricalInput('unrelated.ts','untouched')).toBe('untouched');\n"
+        },
+        {
+          "start": 5248,
+          "removeBytes": 294,
+          "restoreUtf8": "    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);\n    const before=projectAdminRefundReasonPointsLedgerEntryHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 5693,
+          "removeBytes": 141,
+          "restoreUtf8": "      expect(()=>projectAdminRefundReasonPointsLedgerEntryHistoricalInput(row.file,invalid)).toThrow('complete current source differs');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 33385,
+        "sha256": "fba5738f614b1c84de56f61e2e0e733faa5edddfafc0606a1430caf88001ac86",
+        "gitBlobSha1": "9243edb8b5745e4e7ac775b43e48d2a70b8f5555"
+      },
+      "predecessor": {
+        "bytes": 32842,
+        "sha256": "b7afb2cb26215361cde61742099c0388aa565d655b9fc2004fbedce44a1d7a48",
+        "gitBlobSha1": "e24a44abc38c5f1ed3ddfb03cab9083faabe2a66"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 262,
+          "restoreUtf8": "import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';\n"
+        },
+        {
+          "start": 14622,
+          "removeBytes": 654,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);\n  const d301Report=restoreAdminRefundReasonPointsLedgerEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 20097,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2103);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 38582,
+        "sha256": "4b8612fa479ff97bd54ab553edeb8158d7179bb6f6509097c04f4330a7009115",
+        "gitBlobSha1": "faeec77c55a3667c0ef96fb5affe19f7f387bf9b"
+      },
+      "predecessor": {
+        "bytes": 38039,
+        "sha256": "ee0767da22947383a561fbffda31d0e1ee20c3d4710b14ef407d425c5c2a9ab5",
+        "gitBlobSha1": "df77f78f7e633d7e0e0b01a0b43b3a510b47e6f5"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 262,
+          "restoreUtf8": "import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';\n"
+        },
+        {
+          "start": 15565,
+          "removeBytes": 654,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);\n  const d301Report=restoreAdminRefundReasonPointsLedgerEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 21056,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2103);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/agent-explanation-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 5863,
+        "sha256": "d2d44c4630d9206d2c8a142d50fff1e6295c7cf778b9c4ea98732ca8cda1ff5a",
+        "gitBlobSha1": "6ba83eb6d4625116f9250807666291b1d9328845"
+      },
+      "predecessor": {
+        "bytes": 5362,
+        "sha256": "56deeedf4f14391deeeb40013601b368233a6b0919786a671b4f1372639152ed",
+        "gitBlobSha1": "e6c3a210becd4d1980ddc0bbffbbbc3f4aeb19ee"
+      },
+      "inverseEdits": [
+        {
+          "start": 1550,
+          "removeBytes": 2359,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');expect(sha(routes.filter((p:string)=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_agreement_list/index'&&r!=='/pages/users/privacy/index'&&r!=='/pages/annex/record_list/index'&&r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/agreement-index-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 5232,
+        "sha256": "915ccaa3f7479e7f66a9acdc771f7155977c8a89a4c26fbbd586d87c0e0c977d",
+        "gitBlobSha1": "9c4ff2083bb30a45c374565d3f21c24a0f22d811"
+      },
+      "predecessor": {
+        "bytes": 4772,
+        "sha256": "f5c4f403e0a571a46274ab6a72cbb596ec5679d464b504d203115eedc8dacc7c",
+        "gitBlobSha1": "8601c10614643d44b4be6cb265b2f5816569cd32"
+      },
+      "inverseEdits": [
+        {
+          "start": 1443,
+          "removeBytes": 1953,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');expect(sha(routes.filter((p:string)=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/privacy/index'&&r!=='/pages/annex/record_list/index'&&r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/growth-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 7211,
+        "sha256": "43cacf5fda3ab409b55a9269989fc09dd675fd8edcace6053a9001524d94dd03",
+        "gitBlobSha1": "68b7c28b44dce98b86580ca1ae14d1a05830cf7d"
+      },
+      "predecessor": {
+        "bytes": 6628,
+        "sha256": "46d6a0977ff20ea85767595abcdbd551f17a1c9d8f1de1deab476822a65ea33f",
+        "gitBlobSha1": "dad8b7facf8c29e881286a970090f5175ab322f2"
+      },
+      "inverseEdits": [
+        {
+          "start": 1735,
+          "removeBytes": 3300,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');expect(sha(routes.filter((p:string)=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/annex/vip_clause/index'&&r!=='/pages/users/user_distribution_info/index'&&r!=='/pages/users/user_agreement_list/index'&&r!=='/pages/users/privacy/index'&&r!=='/pages/annex/record_list/index'&&r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminRefundReasonPointsLedgerEntryAdminAudit.ts",
+      "current": {
+        "bytes": 4674,
+        "sha256": "cc87b738ecd977adaa5141d997d8242178ad06a810eac4c122caddbe405459f7",
+        "gitBlobSha1": "aa26001ac85526e821267a30dd9a64df75d684c4"
+      },
+      "predecessor": {
+        "bytes": 4318,
+        "sha256": "c903fc48ccef4124b924beea608d129559bb675e2b77ce3a3331902a41dde42d",
+        "gitBlobSha1": "f99378110f8e34de212d360ff4f462354fe11db7"
+      },
+      "inverseEdits": [
+        {
+          "start": 369,
+          "removeBytes": 125,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2546,
+          "removeBytes": 96,
+          "restoreUtf8": "export function restoreAdminRefundReasonPointsLedgerEntryAdminReport(source:Buffer):Buffer{\n"
+        },
+        {
+          "start": 4447,
+          "removeBytes": 227,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminRefundReasonPointsLedgerEntryHistoricalInput.cjs",
+      "current": {
+        "bytes": 3093,
+        "sha256": "db92b7ec6b2d9559cd08229fc243ae02b6a9cf9b5f893cb0287ea27285726dc8",
+        "gitBlobSha1": "08d84f09eacfdb6cdbc9c6ea3e99d49facbcf26a"
+      },
+      "predecessor": {
+        "bytes": 2658,
+        "sha256": "1aded2bebc6fcec1d402bcfc20339268509d7e26845bf302aa5490bfd70d383f",
+        "gitBlobSha1": "a2db8c26ebd23fddee4841a35bed6de9231193b0"
+      },
+      "inverseEdits": [
+        {
+          "start": 1385,
+          "removeBytes": 86,
+          "restoreUtf8": "function projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file, source) {\n"
+        },
+        {
+          "start": 2587,
+          "removeBytes": 506,
+          "restoreUtf8": "module.exports={projectAdminRefundReasonPointsLedgerEntryHistoricalInput};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminRefundReasonPointsLedgerEntryHistoricalInput.ts",
+      "current": {
+        "bytes": 644,
+        "sha256": "b8cf452c688446a102d9419599949e73965a4fad5af5105af37bf8e6f699e757",
+        "gitBlobSha1": "c3c7b3ec0c220517df8a978a1555945fbd96ff6b"
+      },
+      "predecessor": {
+        "bytes": 485,
+        "sha256": "c266c3b7c32d34a636c66273ebc6c57fbf99a358b49374528ea45b3c220d31a7",
+        "gitBlobSha1": "d7d6600d85f91f063510438c006049d964b9c026"
+      },
+      "inverseEdits": [
+        {
+          "start": 401,
+          "removeBytes": 98,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 502,
+          "removeBytes": 142,
+          "restoreUtf8": "export const {projectAdminRefundReasonPointsLedgerEntryHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/pointsLedgerEntryRouteBinding.ts",
+      "current": {
+        "bytes": 1004,
+        "sha256": "a199f96ee86390b0c30cf7b8a9fda093885370d513225508d39585979c0a7e94",
+        "gitBlobSha1": "68bbb970eb72c09c6cf0027521bd36fa4408ae70"
+      },
+      "predecessor": {
+        "bytes": 877,
+        "sha256": "d326b3d7ff94be6278c5cc01e05d107ae43d8503ebdbb43e925356953d6a1437",
+        "gitBlobSha1": "d11e542d8df56fec93d19bf36fea8a4497a71b5c"
+      },
+      "inverseEdits": [
+        {
+          "start": 154,
+          "removeBytes": 78,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 494,
+          "removeBytes": 49,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/invite-dashboard-route-continuity.test.ts",
+      "current": {
+        "bytes": 4613,
+        "sha256": "a3b0ccddb26d9141bfc56e8072d88bb3bd0d0e9ca395ad911d8492f3c9309f5d",
+        "gitBlobSha1": "8179aad3128a466868d4e09fe8ecbc55085474cb"
+      },
+      "predecessor": {
+        "bytes": 4613,
+        "sha256": "14cb610bbf81dd28ce7d47d3af726fcf304e75c3324286a143228fcb836e3028",
+        "gitBlobSha1": "7deddb413c0224853e07df3f6774822df883abaa"
+      },
+      "inverseEdits": [
+        {
+          "start": 1989,
+          "removeBytes": 947,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(173);expect(projectSpendingRecordsEntryRoutes(clientRoutes).size).toBe(170);expect(projectLegalContentEntryRoutes(clientRoutes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectMemberSpendingRoutes(clientRoutes).size).toBe(159);expect(Object.keys(projectMemberSpendingRules(clientRules))).toHaveLength(115);expect(manifest.pages.filter((row:{path:string})=>row.path===route.slice(1))).toEqual([{path:route.slice(1),style:{navigationBarTitleText:'邀请好友'}}]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/legal-content-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 4965,
+        "sha256": "082b83ae1f705d6817da47677d037d320fed42462aa199143923f3eb2ee70a95",
+        "gitBlobSha1": "a8d001d052dfec2286e69c5028e29703522f8add"
+      },
+      "predecessor": {
+        "bytes": 4546,
+        "sha256": "49d7364662ee320b3d64d6472951d5ca98e9fe5abe74b8b4f4f546cfb8244792",
+        "gitBlobSha1": "3fe5f17478afab6080f2ff328de2d5a85921795c"
+      },
+      "inverseEdits": [
+        {
+          "start": 1339,
+          "removeBytes": 1605,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/annex/record_list/index'&&r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-clause-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 6561,
+        "sha256": "8d5dd44b70897860233a8dadd405223a72ffc7fc6582598e1c42398f7c0c6a2f",
+        "gitBlobSha1": "46c05af283f90a326e7348f816e9534b0f590b27"
+      },
+      "predecessor": {
+        "bytes": 6019,
+        "sha256": "209d6c9b8d3b1e85f58d73c2bcd0ef2b0d04c98ca814d0e3483814412d262ca2",
+        "gitBlobSha1": "83b27c3d513467812e585f9419a6ef26354af186"
+      },
+      "inverseEdits": [
+        {
+          "start": 1647,
+          "removeBytes": 2817,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');expect(sha(routes.filter((p:string)=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_distribution_info/index'&&r!=='/pages/users/user_agreement_list/index'&&r!=='/pages/users/privacy/index'&&r!=='/pages/annex/record_list/index'&&r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/member-spending-route-continuity.test.ts",
+      "current": {
+        "bytes": 4082,
+        "sha256": "cf961dc980752ae599c8bd0f7c4f3cc1933730b66874dde276cefed3b3f77545",
+        "gitBlobSha1": "7a25eab75aa1796ee403e177c4956073bfab3409"
+      },
+      "predecessor": {
+        "bytes": 4082,
+        "sha256": "00566007f6acfc9589b1595c9fc879587fbfc3a5164d40ddabf3a2867acea271",
+        "gitBlobSha1": "beb1ecfdec742267ba04689c785cf1bb820b211a"
+      },
+      "inverseEdits": [
+        {
+          "start": 1811,
+          "removeBytes": 646,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(173);expect(projectSpendingRecordsEntryRoutes(clientRoutes).size).toBe(170);expect(projectLegalContentEntryRoutes(clientRoutes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 24722,
+        "sha256": "4699f049ba74c54ba8b2141cad4aefad358923cda5eccc870de7114f4a2ad6bf",
+        "gitBlobSha1": "600abb9f0cdb861ce215cd0102e3fb6e01cef6b9"
+      },
+      "predecessor": {
+        "bytes": 24179,
+        "sha256": "c292c8df5311193f4389ca1385a0a47c0b3472ddaaa7be970c66373e814827f5",
+        "gitBlobSha1": "0ff8e155f11eb4c3d78b225671f14606cec91ac5"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 262,
+          "restoreUtf8": "import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';\n"
+        },
+        {
+          "start": 13180,
+          "removeBytes": 654,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);\n  const d301Report=restoreAdminRefundReasonPointsLedgerEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 19117,
+          "removeBytes": 107,
+          "restoreUtf8": "  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2103);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/opening-ad-public-contract-continuity.test.ts",
+      "current": {
+        "bytes": 5234,
+        "sha256": "8e0647f1b3cab19b22a48f9efb24940ad2021e2b255fa6dbf2252b0438db9352",
+        "gitBlobSha1": "f0a32aab006cfeadf2dea27e30f31c5afe8a4b97"
+      },
+      "predecessor": {
+        "bytes": 5234,
+        "sha256": "f1c88452fd48408a85872a30cf3d485dc4e04c35f5845418f7e3f1e3f7764c15",
+        "gitBlobSha1": "b75fded39684106331c250f08a1ecb43602611ac"
+      },
+      "inverseEdits": [
+        {
+          "start": 3284,
+          "removeBytes": 735,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(173);expect(projectSpendingRecordsEntryRoutes(clientRoutes).size).toBe(170);expect(projectLegalContentEntryRoutes(clientRoutes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect([...clientRoutes]).toEqual([...serverRoutes]);expect(clientRules).toEqual(serverRules);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/order-notice-route-continuity.test.ts",
+      "current": {
+        "bytes": 9909,
+        "sha256": "554c61a863faedce6e98adb7af892c4f7d449a69f0b4a99e80d3f4b5fdeee8d2",
+        "gitBlobSha1": "1a638f0b28ce09f40e047a58731224dec5368211"
+      },
+      "predecessor": {
+        "bytes": 9244,
+        "sha256": "9a7c712203c73c8465c6b4273eea851de019133b8e7c4befc298b0e3c343ec37",
+        "gitBlobSha1": "a89f432e9453341b29f3b66d2c5765383d6f29f3"
+      },
+      "inverseEdits": [
+        {
+          "start": 1936,
+          "removeBytes": 4392,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');expect(sha(routes.filter((p:string)=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(page)+1]).toBe(modern);\n  expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n  expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('0dc885d1029ff537b280d88ccea5ba4fe5bf26351688549e35b1c5f56c6f712b');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/paid-membership-rights-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 3868,
+        "sha256": "ba96c1588a68b619220f28b45fb5c59a0486cfd2a2193cc7fce4e7b590f5a637",
+        "gitBlobSha1": "5dcf2fd44ed3f22d907ebe652457a62660803a48"
+      },
+      "predecessor": {
+        "bytes": 3531,
+        "sha256": "723db927b71d9dabc4c56beacb86566008bc213548b9a3115747dddbeb586e10",
+        "gitBlobSha1": "c92415b434ad52633b8f7426cf731c3217d5cb70"
+      },
+      "inverseEdits": [
+        {
+          "start": 1272,
+          "removeBytes": 902,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/points-ledger-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 3669,
+        "sha256": "f7923b92718f844ae5584d9d46ab7e400ee637af266463c5983d971c34a8628e",
+        "gitBlobSha1": "74a087635458e994cda0e91c93eb3e8b9779505f"
+      },
+      "predecessor": {
+        "bytes": 3373,
+        "sha256": "6244feb217a30deda829482c300e6fefabf7658f613d8a93a8f70bfaa22c1b45",
+        "gitBlobSha1": "084bf0dc85a68b8cc41ba99c401172edd3316eba"
+      },
+      "inverseEdits": [
+        {
+          "start": 1262,
+          "removeBytes": 546,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/product-community-route-continuity.test.ts",
+      "current": {
+        "bytes": 5090,
+        "sha256": "86e789060b3d62f8907df9d8c3b437f56f64f2ce5eaff0ce11bfb2d8a75fc322",
+        "gitBlobSha1": "7e12e2f8ac5bda3f2b94836bed56aa4c09f24bce"
+      },
+      "predecessor": {
+        "bytes": 5090,
+        "sha256": "5624ebc1cc80c48ba7530f341e3c99030c52c581e99720c8113b26269cb5933f",
+        "gitBlobSha1": "9638cd47e7a3de8a96442c7132e77c62678c43a8"
+      },
+      "inverseEdits": [
+        {
+          "start": 1918,
+          "removeBytes": 801,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(173);expect(projectSpendingRecordsEntryRoutes(clientRoutes).size).toBe(170);expect(projectLegalContentEntryRoutes(clientRoutes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161);expect(manifest.pages.filter((r:{path:string})=>r.path===page.slice(1))).toHaveLength(1);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/refund-reference-route-continuity.test.ts",
+      "current": {
+        "bytes": 10050,
+        "sha256": "2ab964758774ca8f2633eef3668ce6576a3e942044c198b3d45ee28fc1ab8e46",
+        "gitBlobSha1": "bc3c424bbe22fb37be25dd274a92f64aa37b733e"
+      },
+      "predecessor": {
+        "bytes": 9385,
+        "sha256": "7bd1e10ec4634d7b78dd5650b6ccd6b516d8ccaaddb30d37ece2478c8b23980a",
+        "gitBlobSha1": "e58fbff62f9c2347cce5520c84f77bc5c6d5568c"
+      },
+      "inverseEdits": [
+        {
+          "start": 2014,
+          "removeBytes": 3814,
+          "restoreUtf8": "    expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');expect(sha(routes.filter((p:string)=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(173);expect(projectSpendingRecordsEntryRoutes(clientRoutes).size).toBe(170);expect(projectLegalContentEntryRoutes(clientRoutes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);\n"
+        },
+        {
+          "start": 5885,
+          "removeBytes": 1106,
+          "restoreUtf8": "    expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n    expect(sha(routes.filter((p:string)=>p!==page&&p!=='/pages/goods/order_details/index'&&p!=='/pages/users/user_bill/index'&&p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('a472d6ff3299e89f3c332463e19f8373d7835463124d268ccb830a74b35a3d13');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 37848,
+        "sha256": "9a87d41ba9d4c0d67f83613458d02175ac47c553986c2a9d6b6b5ccdf2854df1",
+        "gitBlobSha1": "8c2936f6fb03374fb03775536918873e0075a3f8"
+      },
+      "predecessor": {
+        "bytes": 37270,
+        "sha256": "fafd833906d0d9772760d7321bd1264f5a4ded3c56e30b431782bece1e8f0be6",
+        "gitBlobSha1": "fcb4e2ade0d3a1351217828b0d27bac006ec2ae0"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 262,
+          "restoreUtf8": "import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';\n"
+        },
+        {
+          "start": 12737,
+          "removeBytes": 765,
+          "restoreUtf8": "    expect(live.pages).toHaveLength(173);expect(projectSpendingRecordsEntryRoutes(clientRoutes).size).toBe(170);expect(projectLegalContentEntryRoutes(clientRoutes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162); expect(priorLive.pages).toHaveLength(158); expect(actual.pages).toHaveLength(153); expect(before.pages).toHaveLength(145);\n"
+        },
+        {
+          "start": 14036,
+          "removeBytes": 632,
+          "restoreUtf8": "    expect({...live,pages:live.pages.filter((row:{path:string})=>![\"pages/user/inviteFriend\",\"pages/user/spendingRecords\",\"pages/user/wallet\",\"pages/user/settings\",\"pages/goods/order_after_details/index\",\"pages/goods/order_details/index\",\"pages/users/user_bill/index\",\"pages/users/user_vip_areer/index\",\"pages/annex/vip_clause/index\",\"pages/users/user_distribution_info/index\",\"pages/users/user_agreement_list/index\",\"pages/users/privacy/index\",\"pages/annex/record_list/index\",\"pages/annex/vip_paid_rights/index\",\"pages/users/user_integral_detail/index\"].includes(row.path))}).toEqual(priorLive);\n"
+        },
+        {
+          "start": 14880,
+          "removeBytes": 175,
+          "restoreUtf8": "    expect(clientRoutes.size).toBe(173); expect(projectAccountSettingsRoutes(clientRoutes).size).toBe(161); expect(projectInviteDashboardRoutes(clientRoutes).size).toBe(158);\n"
+        },
+        {
+          "start": 19815,
+          "removeBytes": 660,
+          "restoreUtf8": "    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f', 786078]);\n    const d301Report=restoreAdminRefundReasonPointsLedgerEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 25706,
+          "removeBytes": 110,
+          "restoreUtf8": "    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2103);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/spending-records-entry-route-continuity.test.ts",
+      "current": {
+        "bytes": 4189,
+        "sha256": "5075ec65bd3d51f00c4aaad6c3a560b040756d9f0da15a727751837ae801ee7b",
+        "gitBlobSha1": "25066039ea33b624041fc7b767b55e2a9a6512d3"
+      },
+      "predecessor": {
+        "bytes": 3811,
+        "sha256": "f2882822f538d4259cf9523969d945674a2c8bd80a6837a2f209c9153830980a",
+        "gitBlobSha1": "c6558e8ed29ef0762f12cda8a38377b9dae62538"
+      },
+      "inverseEdits": [
+        {
+          "start": 1269,
+          "removeBytes": 1287,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/standalone-frontend-parity-historical-routes.test.ts",
+      "current": {
+        "bytes": 14126,
+        "sha256": "ecc15be0d5347b91bbc5b56f2247a7da5b8eb5d1d472204af9fe4ca0358006b3",
+        "gitBlobSha1": "052cc48e66649df14bf81805e52b8fdec824a9c9"
+      },
+      "predecessor": {
+        "bytes": 13695,
+        "sha256": "d7d8c70dadafaed373a7da56e4245cdd4cd82747531f89988cac56138c8ed6cd",
+        "gitBlobSha1": "71eb5771c0cd534085ce47fcbdaf90d723f1c2cb"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 86,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3104,
+          "removeBytes": 2679,
+          "restoreUtf8": "    expect(currentManifest.size).toBe(173);expect(projectPointsLedgerEntryRoutes(currentManifest).size).toBe(172);expect(projectPaidMembershipRightsEntryRoutes(currentManifest).size).toBe(171);expect(projectSpendingRecordsEntryRoutes(currentManifest).size).toBe(170);expect(projectLegalContentEntryRoutes(currentManifest).size).toBe(169);expect(projectAgreementIndexEntryRoutes(currentManifest).size).toBe(168);expect(projectAgentExplanationEntryRoutes(currentManifest).size).toBe(167);expect(projectMemberClauseEntryRoutes(currentManifest).size).toBe(166);expect(projectGrowthEntryRoutes(currentManifest).size).toBe(165);expect(projectWalletBillRoutes(currentManifest).size).toBe(164);expect(projectOrderNoticeRoutes(currentManifest).size).toBe(163);expect(projectRefundReferenceRoutes(currentManifest).size).toBe(162);\n    expect(routeHash(currentManifest)).toBe('f2756d999b69cf0cce79b08f7a65f092ad0b0bf1094ef75213d8e25485e6ef7a');expect(routeHash(projectPointsLedgerEntryRoutes(currentManifest))).toBe('4979d861015538cdfc5b2695b199b6d3e1e52e6306537bfdf14e4e00fb527f71');expect(routeHash(projectPaidMembershipRightsEntryRoutes(currentManifest))).toBe('31454db4a001cbf517432ce2bea071a024d42b402f042d28f85d897f794fb464');expect(routeHash(projectSpendingRecordsEntryRoutes(currentManifest))).toBe('72ffd0c279bf693e54346636efa8c4a266fd93c78e3603bf69a8a176e57077a2');expect(routeHash(projectLegalContentEntryRoutes(currentManifest))).toBe('8f45c51cf3ce030a10cbc3ebe24ba1d956b3d7b90d78e3d3c6fdad37633a8c88');expect(routeHash(projectAgreementIndexEntryRoutes(currentManifest))).toBe('a56539aca8e0487bcbf4c188ea024cbe7e9782f181d8239fb5c247a68e99096d');expect(routeHash(projectAgentExplanationEntryRoutes(currentManifest))).toBe('494f068dc56e125e01501aec1509ed39a3d64a1351bdd0b54a9e3a3cd206ed4e');expect(routeHash(projectMemberClauseEntryRoutes(currentManifest))).toBe('a86d1fda7e5ddf537792e581f04d0972daf488730df1cf85ac342e2e73c40bcd');expect(routeHash(projectGrowthEntryRoutes(currentManifest))).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(currentManifest))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(currentManifest))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(currentManifest))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');\n"
+        },
+        {
+          "start": 9277,
+          "removeBytes": 1749,
+          "restoreUtf8": "    expect(routeHash(clientRoutes)).toBe('f2756d999b69cf0cce79b08f7a65f092ad0b0bf1094ef75213d8e25485e6ef7a');expect(routeHash(projectPointsLedgerEntryRoutes(clientRoutes))).toBe('4979d861015538cdfc5b2695b199b6d3e1e52e6306537bfdf14e4e00fb527f71');expect(routeHash(projectPaidMembershipRightsEntryRoutes(clientRoutes))).toBe('31454db4a001cbf517432ce2bea071a024d42b402f042d28f85d897f794fb464');expect(routeHash(projectSpendingRecordsEntryRoutes(clientRoutes))).toBe('72ffd0c279bf693e54346636efa8c4a266fd93c78e3603bf69a8a176e57077a2');expect(routeHash(projectLegalContentEntryRoutes(clientRoutes))).toBe('8f45c51cf3ce030a10cbc3ebe24ba1d956b3d7b90d78e3d3c6fdad37633a8c88');expect(routeHash(projectAgreementIndexEntryRoutes(clientRoutes))).toBe('a56539aca8e0487bcbf4c188ea024cbe7e9782f181d8239fb5c247a68e99096d');expect(routeHash(projectAgentExplanationEntryRoutes(clientRoutes))).toBe('494f068dc56e125e01501aec1509ed39a3d64a1351bdd0b54a9e3a3cd206ed4e');expect(routeHash(projectMemberClauseEntryRoutes(clientRoutes))).toBe('a86d1fda7e5ddf537792e581f04d0972daf488730df1cf85ac342e2e73c40bcd');expect(routeHash(projectGrowthEntryRoutes(clientRoutes))).toBe('b3f8061744a5a2e120c539e5c53ee2342c314a43d8a7bf6b87f5cc06a978ace7');expect(routeHash(projectWalletBillRoutes(clientRoutes))).toBe('3372178157a8db1c409c34c8542d9de1ec37e6bd1bca789b485baac1e132fe5c');expect(routeHash(projectOrderNoticeRoutes(clientRoutes))).toBe('02e1e2fe633aa1a99266695673c946065c71efea9b642dc4ad816e0199520022');expect(routeHash(projectRefundReferenceRoutes(clientRoutes))).toBe('11c8e08c0ebf90026b0b164c34447add2c8b07d6a7b721d77e77e86702bc9e20');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-bill-route-continuity.test.ts",
+      "current": {
+        "bytes": 8106,
+        "sha256": "eea2fd46d8dccdac1681cad49039a33dcac126fa2fc98feba161387d1ebd8f57",
+        "gitBlobSha1": "46ddd2dcc37620e979a1cf5ddeab5fda8791c801"
+      },
+      "predecessor": {
+        "bytes": 7482,
+        "sha256": "3b45077df76d9aefecc83375000feb10c4766b667eda33ce8f8427fc97bf46aa",
+        "gitBlobSha1": "922ae5bed5b3a620397b97d4f97033f7284c4b42"
+      },
+      "inverseEdits": [
+        {
+          "start": 1799,
+          "removeBytes": 3828,
+          "restoreUtf8": "  expect(routes).toHaveLength(173);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_integral_detail/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');expect(routes[routes.indexOf('/pages/users/user_integral_detail/index')+1]).toBe('/pages/user/integralLogs');expect(sha(routes.filter((r:string)=>r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('b6a59e92ce1088a04dc812cea3d641087169bee64d957624a043dd2e93793a95');expect(routes[routes.indexOf('/pages/annex/vip_paid_rights/index')+1]).toBe('/pages/user/vipRights');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1e02fdcac61d29be2d32f7b7818c42ea3e72185bac900c1de5d0742dcc3277d8');expect(sha(routes.filter((p:string)=>p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('1bde66b4bb9a3da9fd3fc975b66cdc62ef208ad7db4607cf868b79eb7e5a46b2');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('61e8c701e6b6ce5949b84209d4db2d655b41dea04ee9f1dfb71af6825d537497');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('8f3d249e6f963d4b45619248d53711541eb297e97e177804e386d108be1d0306');expect(sha(routes.filter((p:string)=>p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('159acf87633bbd58fac68d3ae6dd03ea7e33a8c48190d96fd25d4ad9178039af');expect(sha(routes.filter((p:string)=>p!=='/pages/users/user_vip_areer/index'&&p!=='/pages/annex/vip_clause/index'&&p!=='/pages/users/user_distribution_info/index'&&p!=='/pages/users/user_agreement_list/index'&&p!=='/pages/users/privacy/index'&&p!=='/pages/annex/record_list/index'&&p!=='/pages/annex/vip_paid_rights/index'&&p!=='/pages/users/user_integral_detail/index'))).toBe('38537f16975c306c9e0ce71b68f97b7c6bc74fedd710f44996f9ff95e39a7ac3');expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);\n  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_vip_areer/index'&&r!=='/pages/annex/vip_clause/index'&&r!=='/pages/users/user_distribution_info/index'&&r!=='/pages/users/user_agreement_list/index'&&r!=='/pages/users/privacy/index'&&r!=='/pages/annex/record_list/index'&&r!=='/pages/annex/vip_paid_rights/index'&&r!=='/pages/users/user_integral_detail/index'))).toBe('a5c821886e97d0b76d57eeaf98c63d789102fc6153795b85a1c1ff41567dcd71');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/wallet-route-continuity.test.ts",
+      "current": {
+        "bytes": 5067,
+        "sha256": "07d7ded1d33a9952678e452203f364176d76e09e2b48d98c3767114328ee0a62",
+        "gitBlobSha1": "8991eda0bc8e5475c201d92ea74e9c6717021d98"
+      },
+      "predecessor": {
+        "bytes": 5067,
+        "sha256": "6440f2c5b8f0d3d7e4533c96bd41572daf2380f770cb31512a2526feb7f1496c",
+        "gitBlobSha1": "b53b0df3b732c859bcb32b5f3552c861636bc4ae"
+      },
+      "inverseEdits": [
+        {
+          "start": 1815,
+          "removeBytes": 646,
+          "restoreUtf8": "    expect(manifest.pages).toHaveLength(173);expect(projectSpendingRecordsEntryRoutes(clientRoutes).size).toBe(170);expect(projectLegalContentEntryRoutes(clientRoutes).size).toBe(169);expect(projectAgreementIndexEntryRoutes(clientRoutes).size).toBe(168);expect(projectAgentExplanationEntryRoutes(clientRoutes).size).toBe(167);expect(projectMemberClauseEntryRoutes(clientRoutes).size).toBe(166);expect(projectGrowthEntryRoutes(clientRoutes).size).toBe(165);expect(projectWalletBillRoutes(clientRoutes).size).toBe(164);expect(projectOrderNoticeRoutes(clientRoutes).size).toBe(163);expect(projectRefundReferenceRoutes(clientRoutes).size).toBe(162);\n"
+        }
+      ]
+    }
+  ]
+}

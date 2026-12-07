@@ -17,7 +17,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file, source) {
+function projectD302AdminRefundReasonPointsLedgerEntryHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin refund reason and points ledger entry complete current source differs');
@@ -36,4 +36,6 @@ function projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file, source) 
   if (!matches(predecessor,row.predecessor)) throw Error('Admin refund reason and points ledger entry complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminRefundReasonPointsLedgerEntryHistoricalInput};
+const {projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput}=require('./adminPickupFeatureGateSignRecordsEntryHistoricalInput.cjs');
+function projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file,source){return projectD302AdminRefundReasonPointsLedgerEntryHistoricalInput(file,projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput(file,source));}
+module.exports={projectAdminRefundReasonPointsLedgerEntryHistoricalInput,projectD302AdminRefundReasonPointsLedgerEntryHistoricalInput};
