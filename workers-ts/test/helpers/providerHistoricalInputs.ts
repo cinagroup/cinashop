@@ -135,7 +135,25 @@ const catalogueAddressRaw = readFileSync(resolve(import.meta.dirname, '../fixtur
 if (sha(catalogueAddressRaw) !== '4fee4e4e8dd2ff014b61a3205d16edab12121566e7bcdc37e9c34f2cafa7d4a0') throw Error('Catalogue address and route-tail predecessor inputs differ');
 const catalogueAddress: { schema: string; predecessorCommit: string; sources: Row[] } = JSON.parse(decode(catalogueAddressRaw));
 if (catalogueAddress.schema !== 'catalogue-address-route-tail-predecessors/v1' || catalogueAddress.predecessorCommit !== '7c4f5eca2a371f8f0d2ef2b8e7123d9ab08facee') throw Error('Catalogue address history origin differs');
-const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];
+// D308 only: these four physical successor paths were unchanged in the old
+// PC/Wechat App author manifests. Restore the exact D307 bytes before the
+// historical merge reader's no-row fast return; native/current reads stay real.
+const pcProjectionAuthorRaw = readFileSync(resolve(import.meta.dirname, '../fixtures/pc-projection-author-predecessors-20261207.json'));
+if (sha(pcProjectionAuthorRaw) !== '3f5e77ffc4e4633c6fcf57bd89cae71d697f21a2af45fd30d12d3fea0dbce74b') throw Error('PC and projection historical author inputs differ');
+const pcProjectionAuthor: { schema: string; predecessorCommit: string; predecessorTree: string; sources: Row[] } = JSON.parse(decode(pcProjectionAuthorRaw));
+const pcProjectionAuthorPaths = [
+  'view/pc-ts/src/pages/goods/GoodsSearch.vue',
+  'workers-ts/src/migrations/workClientCurrentProjection.ts',
+  'workers-ts/src/migrations/workExternalTagCurrentProjection.ts',
+  'workers-ts/src/migrations/workGroupChatCurrentProjection.ts',
+];
+if (pcProjectionAuthor.schema !== 'pc-projection-author-predecessors/v1' ||
+    pcProjectionAuthor.predecessorCommit !== '8d312d6270d4d7fe90fdef6ad6062768c8f2efbf' ||
+    pcProjectionAuthor.predecessorTree !== 'b77e8b721956718eaacf18525f360713877635cf' ||
+    JSON.stringify(pcProjectionAuthor.sources.map(row => row.file)) !== JSON.stringify(pcProjectionAuthorPaths) ||
+    pcProjectionAuthor.sources.some(row => row.inverseEdits.length === 0))
+  throw Error('PC and projection historical author scope differs');
+const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring, ...pcProjectionAuthor.sources];
 
 function matches(bytes: Buffer, image: Image): boolean {
   return bytes.length === image.bytes && sha(bytes) === image.sha256

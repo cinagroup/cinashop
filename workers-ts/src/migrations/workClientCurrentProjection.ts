@@ -1,5 +1,5 @@
 /** Exact bundled copy of migrations/0115_work_client_current_projection.sql. */
-export const WORK_CLIENT_CURRENT_PROJECTION_SQL = String.raw`-- Expand-only canonical Enterprise WeChat external-contact projection. Legacy
+export const WORK_CLIENT_CURRENT_PROJECTION_SQL: string = `-- Expand-only canonical Enterprise WeChat external-contact projection. Legacy
 -- work_client/work_client_follow/work_client_follow_tags remain import evidence.
 DO $work_client_current_projection$
 DECLARE

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "historicalCandidate": "8d312d6270d4d7fe90fdef6ad6062768c8f2efbf",
+  "historicalTree": "b77e8b721956718eaacf18525f360713877635cf",
+  "historicalRawFixtureSha256": "b62a2dccebe5b80ba2c32c5d5f79efb0803f223e385e44947b80df40085bdc03",
+  "historicalConstantFixtureSha256": "1611cf1a930f415a6e4f9f17f3bfdf9256e97a5362b3707d17b8bd424fb2b5df",
+  "interpretation": "exact-public-static-cooked-projection-source-transition-not-installed-catalog",
+  "oldCohortSha256": "a21658d850f592051d83e15030abd2215d00dc816b1ff87dd896771f2dee4467",
+  "currentCohortSha256": "0678578aa674b583e10ec30d650260a3a787e527badfa892eed793c555538c96",
+  "oldUnresolved": 659,
+  "currentUnresolved": 656,
+  "oldStaticLiterals": 36,
+  "currentStaticLiterals": 39,
+  "strictGateChanged": false,
+  "installationEquivalenceProven": false,
+  "completeStaticExtractionProven": false,
+  "rows": [
+    {
+      "file": "workers-ts/src/migrations/workClientCurrentProjection.ts",
+      "symbol": "WORK_CLIENT_CURRENT_PROJECTION_SQL",
+      "numberedFile": "workers-ts/migrations/0115_work_client_current_projection.sql",
+      "sourceBytes": 41374,
+      "sourceSha256": "b2601c40210208d2e5d5b4ceb43c25d6f4aa0f94c6a0ba3bc911e16f9832352c",
+      "gitBlob": "1798fe5be0e533bc44702224459ac6167193080a",
+      "expressionStart": 139,
+      "expressionEnd": 41372,
+      "expressionSha256": "2bc9c2547a2a1eafd79bd8bfc84715edfa260b4851c8aa267a42e0885e4b7830",
+      "cookedBytes": 41231,
+      "cookedSha256": "2b4c4790aa35f1264f0923e297692740e52e35e89f0cda9f15b97abf976b2853"
+    },
+    {
+      "file": "workers-ts/src/migrations/workExternalTagCurrentProjection.ts",
+      "symbol": "WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL",
+      "numberedFile": "workers-ts/migrations/0117_work_external_tag_current_projection.sql",
+      "sourceBytes": 29531,
+      "sourceSha256": "0b9b5827c06c12cb0c6eab8bba663ebc0c828fe52688bc18d7526f674067a012",
+      "gitBlob": "394d3378ac3bcc3ed5412e17b0afa50ca1129a01",
+      "expressionStart": 151,
+      "expressionEnd": 29529,
+      "expressionSha256": "d096ffb6e71be65d49d2d0664530232eb2ef8c1548898eb3c670306b1dac4459",
+      "cookedBytes": 29376,
+      "cookedSha256": "76b094e41449016704a7184cf96eb1cf8141586cad457309f00e150fb3c482fa"
+    },
+    {
+      "file": "workers-ts/src/migrations/workGroupChatCurrentProjection.ts",
+      "symbol": "WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL",
+      "numberedFile": "workers-ts/migrations/0116_work_group_chat_current_projection.sql",
+      "sourceBytes": 33667,
+      "sourceSha256": "d1eb5dc9c7a891fc852acbdccfba73028545a383ef698960e316fe5f77565e65",
+      "gitBlob": "dac26fb1777c7e6d350917b1ce97dde581bed51d",
+      "expressionStart": 147,
+      "expressionEnd": 33665,
+      "expressionSha256": "a02a4ea616a11588139ae11f4620de7424529eeb93df921bd92d33e62c0cd80c",
+      "cookedBytes": 33513,
+      "cookedSha256": "30a88f1daaee16023d0ceb4c517f9796707898e0f47981539b213090fbef5eb4"
+    }
+  ]
+}

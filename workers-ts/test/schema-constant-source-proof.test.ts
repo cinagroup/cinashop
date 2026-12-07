@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { extractStaticMigrationSql } from "../scripts/data-migration/schema-source-extraction";
 import { proveExplicitMaintenancePair, proveStaticSqlConstants, sourceProofSha256 } from "../scripts/data-migration/schema-constant-source-proof";
-import { collectSchemaConstantSourceProof, readSchemaConstantSourceProofFixture,
+import { collectSchemaConstantTransitionProof, readSchemaConstantSourceProofFixture,
   verifySchemaConstantSourceProof, main, type SourceProofReport } from "../scripts/schema-constant-source-proof-report";
 
 describe("supplemental immutable schema declaration source proof", () => {
@@ -107,12 +107,35 @@ describe("supplemental immutable schema declaration source proof", () => {
     expect(proveExplicitMaintenancePair({...proof,value:proof.value+"changed"},path,full+"changed")).toBeNull();
   });
 
-  it("binds the exact tracked 652-file cohort and 11 independent maintenance pairs without changing the existing failed gate", () => {
+  it("binds the exact historical tracked 652-file cohort and 11 independent maintenance pairs, and the three-source live successor, without changing the existing failed gate", () => {
     const workerRoot=resolve(import.meta.dirname,"..");
     const head=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(execFileSync("git",["-C",workerRoot,"rev-parse","HEAD"])).trim();
     const fixture=readSchemaConstantSourceProofFixture(workerRoot);
-    const report=collectSchemaConstantSourceProof(workerRoot,head);
+    const transition=collectSchemaConstantTransitionProof(workerRoot,head);
+    const report=transition.historicalD307;
     verifySchemaConstantSourceProof(report,fixture);
+    expect([report.candidateHead,report.candidateTree]).toEqual([
+      "8d312d6270d4d7fe90fdef6ad6062768c8f2efbf","b77e8b721956718eaacf18525f360713877635cf",
+    ]);
+    const current=transition.current;
+    expect(current.candidateHead).toBe(head);
+    expect(current.cohort).toEqual({...report.cohort,immutableEntriesSha256:"0678578aa674b583e10ec30d650260a3a787e527badfa892eed793c555538c96"});
+    expect(current.existing).toEqual({...report.existing,unresolved:656,staticLiterals:39});
+    expect(current.supplemental).toEqual(report.supplemental);
+    expect(current.proofMetadata).toEqual(report.proofMetadata);
+    expect(current.maintenancePairs).toEqual(report.maintenancePairs);
+    expect(current.protectedGateInputsSha256).toEqual(report.protectedGateInputsSha256);
+    expect(current.interpretation).toBe(report.interpretation);
+    expect([current.installationEquivalenceProven,current.completeStaticSqlExtraction,current.unresolvedListExhaustive,
+      current.strictGateChanged,current.maintenanceIncludedInNumberedRootComparison]).toEqual([false,false,false,false,false]);
+    expect(transition.historicalSourceView).toBe("three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout");
+    expect(transition.historicalCommitCheckoutObserved).toBe(false);
+    expect(transition.convertedSymbols).toEqual(["WORK_CLIENT_CURRENT_PROJECTION_SQL","WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL","WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL"]);
+    expect([transition.strictGateChanged,transition.installationEquivalenceProven,transition.completeStaticExtractionProven]).toEqual([false,false,false]);
+    // The old exact verifier is not allowed to accept even this reviewed new
+    // cohort. Only the explicit separately verified successor path admits it.
+    expect(()=>verifySchemaConstantSourceProof(current,fixture)).toThrow("Supplemental proof fixture mismatch: cohort");
+
     expect(report.cohort).toMatchObject({files:652,topLevelTypeScript:440,numberedRootSql:183,explicitMaintenanceSql:29});
     expect(report.existing).toMatchObject({unresolved:659,staticLiterals:36,externalTables:287,workerDeclaredTables:393,externalOnly:0,workerOnly:106,columnDrift:0});
     expect(report.supplemental).toMatchObject({provenConstants:67,recognizedCreateTableExpressions:66,exactMaintenancePairs:11,pairedWorkerOnlyTables:15});
@@ -153,5 +176,6 @@ describe("supplemental immutable schema declaration source proof", () => {
     const falseAcceptance={...report,installationEquivalenceProven:true} as unknown as SourceProofReport;
     expect(()=>verifySchemaConstantSourceProof(falseAcceptance,fixture)).toThrow();
     expect(()=>main(["--head",head,"--override"])).toThrow();
+    expect(()=>main(["--transition-head",head,"--override"])).toThrow();
   },30_000);
 });

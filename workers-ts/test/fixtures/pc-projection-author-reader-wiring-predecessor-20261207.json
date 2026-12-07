@@ -1,0 +1,28 @@
+{
+  "schema": "pc-projection-author-reader-wiring-predecessor/v1",
+  "predecessorCommit": "8d312d6270d4d7fe90fdef6ad6062768c8f2efbf",
+  "predecessorTree": "b77e8b721956718eaacf18525f360713877635cf",
+  "sources": [
+    {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 29990,
+        "sha256": "6b7b26ae9cbd04ed4b911e9a4c4a499f45c9d2b998a6a69a233a6fb04f5003cc",
+        "gitBlobSha1": "a3277c9ec73a1a7b49be624b69ec402c688f5257"
+      },
+      "predecessor": {
+        "bytes": 28470,
+        "sha256": "8575f9e01b17fdf18a6c07b3c35652367f1410308e829c37aa638053a6206506",
+        "gitBlobSha1": "4de1680fd7c0416bbc5ab7e4a133ef43b7d27157"
+      },
+      "inverseEdits": [
+        {
+          "start": 15696,
+          "removeBytes": 1723,
+          "restoreUtf8": "const membershipInputs = [integralQuery, tableAccess, privilege.manager, balance, subscriber.auth, ...proof.membershipInputs, ...declaration.sources, mergeInputs.readerWiring, adminInputs.readerWiring];\n"
+        }
+      ]
+    }
+  ],
+  "boundary": "Separate exact inverse for the provider helper wiring in older dated source-continuity chains only. No historical inventory filtering or current-source substitution."
+}

@@ -36,4 +36,13 @@ function projectLegacyNewsListEntryHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Legacy news list entry complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectLegacyNewsListEntryHistoricalInput};
+// Keep the D306 leaf exact; the later historical chain first restores the one
+// reviewed provider-helper wiring image required by older dated proofs.
+const {projectD308PcProjectionAuthorWiringHistoricalInput}=require('./pcProjectionAuthorWiringHistoricalInput.cjs');
+function projectLegacyNewsListEntryHistoricalChain(file,source) {
+  return projectLegacyNewsListEntryHistoricalInput(file, projectD308PcProjectionAuthorWiringHistoricalInput(file,source));
+}
+module.exports={
+  projectLegacyNewsListEntryHistoricalInput:projectLegacyNewsListEntryHistoricalChain,
+  projectD306LegacyNewsListEntryHistoricalInput:projectLegacyNewsListEntryHistoricalInput,
+};

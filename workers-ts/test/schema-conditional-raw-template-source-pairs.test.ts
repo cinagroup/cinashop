@@ -7,12 +7,24 @@ import { proveStaticSqlConstants } from "../scripts/data-migration/schema-consta
 import { parseCreateTables } from "../scripts/data-migration/schema-audit";
 import { CONDITIONAL_RAW_TEMPLATE_ASSUMPTION, assertConditionalRawTemplatePairIdentity, proveConditionalNumberedRootPair, proveConditionalRawTemplateSource,
   type ConditionalRawTemplatePairMetadata } from "./helpers/schemaConditionalRawTemplateSourceProof";
+import { readProjectionTransitionFixture, projectCookedProjectionToRaw } from "../scripts/schema-raw-to-cooked-projection-transition";
+import { WORK_CLIENT_CURRENT_PROJECTION_SQL } from "../src/migrations/workClientCurrentProjection";
+import { WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL } from "../src/migrations/workExternalTagCurrentProjection";
+import { WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL } from "../src/migrations/workGroupChatCurrentProjection";
 
 const root=resolve(import.meta.dirname,"../..");
 const read=(path:string)=>readFileSync(resolve(root,path));
 const sha=(value:Uint8Array|string)=>createHash("sha256").update(value).digest("hex");
 const fixtureBytes=read("workers-ts/test/fixtures/schema-conditional-raw-template-source-pairs-20261207.json");
 const fixtureHash="b62a2dccebe5b80ba2c32c5d5f79efb0803f223e385e44947b80df40085bdc03";
+const workerRoot=resolve(root,"workers-ts"), transition=readProjectionTransitionFixture(workerRoot);
+// This is only the historical D307 view. Each converted current source must
+// first match its exact reviewed cooked successor and unchanged numbered body.
+// The other seven historical sources are still read physically and unchanged.
+function historicalRawSource(path:string):Uint8Array {
+  const row=transition.rows.find(candidate=>candidate.file===path);
+  return row?Buffer.from(projectCookedProjectionToRaw(workerRoot,path,read(path),read(row.numberedFile)),"utf8"):read(path);
+}
 const fixture=JSON.parse(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(fixtureBytes)) as {
   version:number;predecessorCommit:string;predecessorTree:string;candidateReceiptSha256:string;
   assumption:string;interpretation:string;exactPairCount:number;distinctSharedParsedTables:number;sharedTableNamesSha256:string;
@@ -38,7 +50,7 @@ const synthetic=(value=body)=>"export const SYNTHETIC_SQL = String.raw`"+value+"
 const source=(text:string|Uint8Array)=>proveConditionalRawTemplateSource(typeof text==="string"?Buffer.from(text):text,SYNTHETIC_FILE,SYNTHETIC_SYMBOL);
 const validPair=()=>source(synthetic());
 
-describe("conditional authored raw-template source-only numbered-root pairing",()=>{
+describe("historical D307 conditional authored raw-template source-only numbered-root pairing",()=>{
   it("pins exactly the ten reviewed numbered identities with explicit intrinsic assumption and no strict or installed-catalog reclassification",()=>{
     expect(sha(fixtureBytes)).toBe(fixtureHash);
     expect([fixture.version,fixture.predecessorCommit,fixture.predecessorTree,fixture.candidateReceiptSha256]).toEqual([1,"7644bfdc805cef48957ded42f883abe12e59625a","4ec37cd12439e95571ebd0441e951c95d90e0d4e","ad73ef4b1ca432131a05d89d28cc753936b4edc5b4ada6b94f36962483818ca3"]);
@@ -51,7 +63,7 @@ describe("conditional authored raw-template source-only numbered-root pairing",(
   });
 
   it.each(fixture.rows)("pins authored source and complete numbered body bytes for $source.symbol",row=>{
-    const proof=proveConditionalRawTemplateSource(read(row.source.file),row.source.file,row.source.symbol);
+    const proof=proveConditionalRawTemplateSource(historicalRawSource(row.source.file),row.source.file,row.source.symbol);
     expect(proof.assumption).toBe(CONDITIONAL_RAW_TEMPLATE_ASSUMPTION);
     expect(proof.metadata).toEqual(row.source);
     // Compare only metadata; SQL bytes remain transient and never appear in a
@@ -63,7 +75,7 @@ describe("conditional authored raw-template source-only numbered-root pairing",(
   it("retains eleven distinct shared static table declarations and 173 parsed columns, with byte-pair drift zero",()=>{
     const distinct=new Set<string>();let columns=0,primaryKeys=0;
     for(const row of fixture.rows){
-      const proof=proveConditionalRawTemplateSource(read(row.source.file),row.source.file,row.source.symbol);
+      const proof=proveConditionalRawTemplateSource(historicalRawSource(row.source.file),row.source.file,row.source.symbol);
       const pair=proveConditionalNumberedRootPair(proof,row.numbered.file,read(row.numbered.file));
       const tables=parseCreateTables(proof.rawTemplate,"postgres");
       for(const name of tables.keys()){expect(distinct.has(name)).toBe(false);distinct.add(name);}
@@ -77,9 +89,9 @@ describe("conditional authored raw-template source-only numbered-root pairing",(
     ]);
   });
 
-  it("leaves all ten ordinary static extraction rows unresolved and preserves the existing immutable 67-proof fixture",()=>{
+  it("in the exact historical D307 view leaves all ten ordinary static extraction rows unresolved and preserves the immutable 67-proof fixture",()=>{
     for(const row of fixture.rows){
-      const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(read(row.source.file)),name=row.source.file.slice("workers-ts/".length);
+      const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(historicalRawSource(row.source.file)),name=row.source.file.slice("workers-ts/".length);
       const old=extractStaticMigrationSql(text,name),unresolved=old.unresolved.filter(u=>u.symbol===row.source.symbol);
       expect(unresolved.map(u=>[u.start,u.end,u.reason])).toEqual([[row.source.expressionStart,row.source.expressionEnd,"non-literal-sql-expression"]]);
       expect(proveStaticSqlConstants(text,name).some(p=>p.metadata.symbol===row.source.symbol)).toBe(false);
@@ -97,6 +109,7 @@ describe("conditional authored raw-template source-only numbered-root pairing",(
   });
 
   it("retains authored backslash and UTF-8 bytes under the explicit conditional intrinsic assumption and complete comment-prefix rule",()=>{
+
     const raw=body+"-- literal backslash \\n and Unicode 数据 😀\n";
     const proof=source("import type { Example } from './types';\ninterface Before { item: string }\n"+synthetic(raw));
     expect(proof.metadata.rawSha256).toBe(sha(raw));expect(proof.metadata.rawBytes).toBe(Buffer.byteLength(raw));
@@ -185,5 +198,44 @@ ${synthetic()}`],
     const expected=proveConditionalNumberedRootPair(proof,SYNTHETIC_NUMBERED,Buffer.from(body));
     const alternate=proveConditionalNumberedRootPair(proof,"workers-ts/migrations/0998_other.sql",Buffer.from(body));
     expect(()=>assertConditionalRawTemplatePairIdentity(alternate,expected)).toThrow("explicit reviewed pair metadata differs");
+  });
+});
+
+describe("exact cooked schema projection successor values and ordinary static declarations",()=>{
+  // These three pure modules expose strings only; importing the values neither
+  // imports an installer nor evaluates, sends, or executes any SQL.
+  const currentRuntimeValues = new Map<string,string>([
+    ["WORK_CLIENT_CURRENT_PROJECTION_SQL",WORK_CLIENT_CURRENT_PROJECTION_SQL],
+    ["WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL",WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL],
+    ["WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL",WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL],
+  ]);
+  it.each(transition.rows)("recognizes each exact physical cooked successor in the unchanged ordinary extractor: $symbol",row=>{
+    const current=read(row.file),numbered=read(row.numberedFile);
+    const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(current);
+    const sourceName=row.file.slice("workers-ts/".length);
+    expect(sha(current)).toBe(row.sourceSha256);
+    expect(current.byteLength).toBe(row.sourceBytes);
+    const prior=projectCookedProjectionToRaw(workerRoot,row.file,current,numbered);
+    const old=fixture.rows.find(candidate=>candidate.source.file===row.file);
+    expect(old).toBeDefined();
+    expect(sha(prior)).toBe(old!.source.sourceSha256);
+    expect(sha(numbered)).toBe(row.cookedSha256);
+    const runtimeValue=currentRuntimeValues.get(row.symbol);
+    expect(typeof runtimeValue).toBe("string");
+    expect(runtimeValue!==undefined && Buffer.from(runtimeValue,"utf8").equals(numbered)).toBe(true);
+    const extraction=extractStaticMigrationSql(text,sourceName);
+    expect(extraction.unresolved.filter(candidate=>candidate.symbol===row.symbol)).toEqual([]);
+    const literals=extraction.staticSqlLiterals.filter(candidate=>candidate.symbol===row.symbol);
+    expect(literals.map(candidate=>({representation:candidate.representation,start:candidate.start,end:candidate.end,
+      bytes:Buffer.byteLength(candidate.sql),sha256:sha(candidate.sql)}))).toEqual([{
+      representation:"no-substitution-template",start:row.expressionStart,end:row.expressionEnd,
+      bytes:row.cookedBytes,sha256:row.cookedSha256,
+    }]);
+    expect(proveStaticSqlConstants(text,sourceName).some(p=>p.metadata.symbol===row.symbol)).toBe(false);
+    // No other source image or numbered input is admitted to the inverse.
+    expect(()=>projectCookedProjectionToRaw(workerRoot,row.file,Buffer.concat([current,Buffer.from("\n")]),numbered)).toThrow("complete current source differs");
+    expect(()=>projectCookedProjectionToRaw(workerRoot,row.file,prior,numbered)).toThrow("complete current source differs");
+    expect(()=>projectCookedProjectionToRaw(workerRoot,row.file,current,Buffer.concat([numbered,Buffer.from("\n")]))).toThrow("complete numbered SQL differs");
+    expect(()=>projectCookedProjectionToRaw(workerRoot,"workers-ts/src/migrations/Unknown.ts",current,numbered)).toThrow("not an admitted projection");
   });
 });

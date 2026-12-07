@@ -1,0 +1,188 @@
+{
+  "schema": "pc-projection-author-predecessors/v1",
+  "predecessorCommit": "8d312d6270d4d7fe90fdef6ad6062768c8f2efbf",
+  "predecessorTree": "b77e8b721956718eaacf18525f360713877635cf",
+  "sources": [
+    {
+      "file": "view/pc-ts/src/pages/goods/GoodsSearch.vue",
+      "current": {
+        "bytes": 9187,
+        "sha256": "540aa985b08519200083bb142d2bf833af65ec533949c9d6c6c82dabbcba5373",
+        "gitBlobSha1": "8c88a0e4fde5928761058e601dddcb77777317cc"
+      },
+      "predecessor": {
+        "bytes": 3728,
+        "sha256": "c511e6e27af8d1681e937fc6238b77a3b4181bc93a38288ab9b3118126182203",
+        "gitBlobSha1": "d9081936ad3feb0dc39eea857b32d3140f2e0e49"
+      },
+      "inverseEdits": [
+        {
+          "start": 167,
+          "removeBytes": 82,
+          "restoreUtf8": "    <div v-if=\"!keyword && hotKeywords.length\" class=\"hot-section\">\n"
+        },
+        {
+          "start": 479,
+          "removeBytes": 290,
+          "restoreUtf8": "    <div v-if=\"goods.length\" class=\"goods-grid\">\n"
+        },
+        {
+          "start": 860,
+          "removeBytes": 32,
+          "restoreUtf8": "        @click=\"$router.push(`/goods/${item.id}`)\"\n"
+        },
+        {
+          "start": 1341,
+          "removeBytes": 609,
+          "restoreUtf8": "    <el-empty v-else-if=\"!loading\" description=\"未找到相关商品\" />\n"
+        },
+        {
+          "start": 2055,
+          "removeBytes": 68,
+          "restoreUtf8": "import { ref, watch, onMounted } from \"vue\";\n"
+        },
+        {
+          "start": 2173,
+          "removeBytes": 282,
+          "restoreUtf8": "import { apiGoodsList } from \"@/api/product\";\nimport request, { getData } from \"@/utils/request\";\nimport type { GoodsItem } from \"@/types/product\";\n"
+        },
+        {
+          "start": 2535,
+          "removeBytes": 124,
+          "restoreUtf8": "const goods = ref<GoodsItem[]>([]);\nconst loading = ref(true);\n"
+        },
+        {
+          "start": 2698,
+          "removeBytes": 776,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3510,
+          "removeBytes": 298,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3816,
+          "removeBytes": 201,
+          "restoreUtf8": "    const words = await getData<{ keyword: string }[]>(request.get(\"/search/hot_keyword\"));\n    hotKeywords.value = words.map((w) => w.keyword);\n"
+        },
+        {
+          "start": 4029,
+          "removeBytes": 96,
+          "restoreUtf8": "    hotKeywords.value = [];\n"
+        },
+        {
+          "start": 4167,
+          "removeBytes": 146,
+          "restoreUtf8": "  router.push({ path: \"/search\", query: { keyword: word } });\n"
+        },
+        {
+          "start": 4316,
+          "removeBytes": 504,
+          "restoreUtf8": "async function search() {\n"
+        },
+        {
+          "start": 4852,
+          "removeBytes": 634,
+          "restoreUtf8": "    const result = await apiGoodsList({ keyword: keyword.value, page: 1, limit: 24 });\n"
+        },
+        {
+          "start": 5517,
+          "removeBytes": 105,
+          "restoreUtf8": "  } catch (e) {\n    console.error(\"搜索失败\", e);\n"
+        },
+        {
+          "start": 5636,
+          "removeBytes": 42,
+          "restoreUtf8": "    loading.value = false;\n"
+        },
+        {
+          "start": 5685,
+          "removeBytes": 132,
+          "restoreUtf8": "watch(\n  () => route.query.keyword,\n  (kw) => {\n    keyword.value = (kw as string) ?? \"\";\n    search();\n  },\n);\n"
+        },
+        {
+          "start": 5818,
+          "removeBytes": 1289,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7125,
+          "removeBytes": 492,
+          "restoreUtf8": "  keyword.value = (route.query.keyword as string) ?? \"\";\n  search();\n  loadHotKeywords();\n"
+        },
+        {
+          "start": 8792,
+          "removeBytes": 386,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/workClientCurrentProjection.ts",
+      "current": {
+        "bytes": 41374,
+        "sha256": "b2601c40210208d2e5d5b4ceb43c25d6f4aa0f94c6a0ba3bc911e16f9832352c",
+        "gitBlobSha1": "1798fe5be0e533bc44702224459ac6167193080a"
+      },
+      "predecessor": {
+        "bytes": 41376,
+        "sha256": "3325aba1af542bcb0833ddf63b21a37406d06d0c03dc9165523267de89b1b108",
+        "gitBlobSha1": "50017f6e6832e2b07384c13729f670a20ff30839"
+      },
+      "inverseEdits": [
+        {
+          "start": 81,
+          "removeBytes": 138,
+          "restoreUtf8": "export const WORK_CLIENT_CURRENT_PROJECTION_SQL = String.raw`-- Expand-only canonical Enterprise WeChat external-contact projection. Legacy\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/workExternalTagCurrentProjection.ts",
+      "current": {
+        "bytes": 29531,
+        "sha256": "0b9b5827c06c12cb0c6eab8bba663ebc0c828fe52688bc18d7526f674067a012",
+        "gitBlobSha1": "394d3378ac3bcc3ed5412e17b0afa50ca1129a01"
+      },
+      "predecessor": {
+        "bytes": 29533,
+        "sha256": "bd76d4b4bcb8ef7c71e5270ae29590096c27db29ae2e388fbc9adf4944ef6040",
+        "gitBlobSha1": "e037b765b45443a192573b3e87eb7cc4607b2a18"
+      },
+      "inverseEdits": [
+        {
+          "start": 87,
+          "removeBytes": 141,
+          "restoreUtf8": "export const WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL = String.raw`-- Expand-only canonical Enterprise WeChat customer-tag catalog projection.\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/workGroupChatCurrentProjection.ts",
+      "current": {
+        "bytes": 33667,
+        "sha256": "d1eb5dc9c7a891fc852acbdccfba73028545a383ef698960e316fe5f77565e65",
+        "gitBlobSha1": "dac26fb1777c7e6d350917b1ce97dde581bed51d"
+      },
+      "predecessor": {
+        "bytes": 33666,
+        "sha256": "60334f487654a7b4da62b95a66b62809712684cdd8d14fc16b5f9541c46a5554",
+        "gitBlobSha1": "453dd11993b79469a02e8929dcb0c39712f2bf5a"
+      },
+      "inverseEdits": [
+        {
+          "start": 85,
+          "removeBytes": 138,
+          "restoreUtf8": "export const WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL = String.raw`-- Expand-only canonical Enterprise WeChat external group-chat projection.\n"
+        },
+        {
+          "start": 7675,
+          "removeBytes": 693,
+          "restoreUtf8": "      WHEN 'wgcc_values_ck' THEN EXECUTE format($q$ALTER TABLE %I.work_group_chat_current ADD CONSTRAINT wgcc_values_ck CHECK (id > 0 AND (name IS NULL OR name !~ '[[:cntrl:]]') AND (owner IS NULL OR (owner = lower(owner) AND owner ~ '^[a-z0-9][a-z0-9_@.-]{0,63}$')) AND (group_created_time IS NULL OR group_created_time >= 0) AND (notice IS NULL OR translate(notice, E'\\t\\r\\n', '') !~ '[[:cntrl:]]') AND (admin_list IS NULL OR (jsonb_typeof(admin_list) = 'array' AND octet_length(admin_list::text) <= 8192)) AND (provider_status IS NULL OR provider_status BETWEEN 0 AND 255) AND (member_count IS NULL OR member_count BETWEEN 0 AND 2000) AND departed_member_count >= 0)$q$, target_schema);\n"
+        }
+      ]
+    }
+  ],
+  "boundary": "Historical exact four author source-byte readports only; native current reads, runtime, actual source AST, inventory and all release gates unchanged."
+}

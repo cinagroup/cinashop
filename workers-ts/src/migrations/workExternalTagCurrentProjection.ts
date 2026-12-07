@@ -1,5 +1,5 @@
 /** Exact bundled copy of migrations/0117_work_external_tag_current_projection.sql. */
-export const WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL = String.raw`-- Expand-only canonical Enterprise WeChat customer-tag catalog projection.
+export const WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL: string = `-- Expand-only canonical Enterprise WeChat customer-tag catalog projection.
 -- Legacy work_label/user_label rows remain immutable import evidence.
 DO $work_external_tag_current_projection$
 DECLARE

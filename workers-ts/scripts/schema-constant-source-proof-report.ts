@@ -11,6 +11,8 @@ import { extractStaticMigrationSql } from "./data-migration/schema-source-extrac
 import { comparePostgresDefinitions, parseCreateTables } from "./data-migration/schema-audit.js";
 import { proveStaticSqlConstants, proveExplicitMaintenancePair, sourceProofSha256,
   type ExplicitMaintenancePair, type StaticConstantProofMetadata } from "./data-migration/schema-constant-source-proof.js";
+import { PROJECTION_TRANSITION_FIXTURE, HISTORICAL_RAW_PROJECTION_FIXTURE, HISTORICAL_CONSTANT_PROJECTION_FIXTURE,
+  readProjectionTransitionFixture, projectCookedProjectionToRaw } from "./schema-raw-to-cooked-projection-transition.js";
 
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 const utf8 = new TextEncoder();
@@ -103,7 +105,18 @@ function gitRead(root: string, ...args: string[]) {
 
 /** Only exact Git-tracked public Worker SQL/TS cohorts. No source-schema input,
  * private PHP paths, env overrides, module evaluation, or arbitrary files. */
-export function collectSchemaConstantSourceProof(workerRoot: string, candidateHead: string): SourceProofReport {
+interface TrackedSourceProofInputs {
+  root: string;
+  candidateHead: string;
+  candidateTree: string;
+  protectedGateInputsSha256: Record<string, string>;
+  typescript: string[];
+  numbers: string[];
+  maintenance: string[];
+  ordered: string[];
+  inputs: Map<string, string>;
+}
+function readTrackedSourceProofInputs(workerRoot: string, candidateHead: string): TrackedSourceProofInputs {
   assert(exactHash(candidateHead), "A full exact Git candidate SHA is required");
   const root = gitRead(workerRoot, "rev-parse", "--show-toplevel").trim();
   assert(resolve(root, "workers-ts") === resolve(workerRoot), "Expected the repository Worker root");
@@ -133,6 +146,11 @@ export function collectSchemaConstantSourceProof(workerRoot: string, candidateHe
     assert(utf8.encode(source).length <= MAX_FILE_BYTES, "Migration source exceeds supplemental proof bounds");
     inputs.set(file, source);
   }
+  return { root,candidateHead,candidateTree,protectedGateInputsSha256,typescript,numbers,maintenance,ordered,inputs };
+}
+
+function deriveSourceProof(source: TrackedSourceProofInputs): SourceProofReport {
+  const { candidateHead,candidateTree,protectedGateInputsSha256,typescript,numbers,maintenance,ordered,inputs } = source;
   const digestEntries = ordered.map(path => {
     const source = inputs.get(path)!;
     return { path, bytes: utf8.encode(source).length, sha256: sourceProofSha256(source) };
@@ -181,6 +199,72 @@ export function collectSchemaConstantSourceProof(workerRoot: string, candidateHe
     strictGateChanged:false,maintenanceIncludedInNumberedRootComparison:false };
 }
 
+/** The original collector still observes only actual exact Git-tracked sources. */
+export function collectSchemaConstantSourceProof(workerRoot: string, candidateHead: string): SourceProofReport {
+  return deriveSourceProof(readTrackedSourceProofInputs(workerRoot, candidateHead));
+}
+
+export interface SourceProofTransitionReport {
+  version: 1;
+  interpretation: "exact-public-static-cooked-projection-source-transition-not-installed-catalog";
+  current: SourceProofReport;
+  historicalD307: SourceProofReport;
+  historicalSourceView: "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout";
+  historicalCommitCheckoutObserved: false;
+  convertedSymbols: string[];
+  strictGateChanged: false;
+  installationEquivalenceProven: false;
+  completeStaticExtractionProven: false;
+}
+
+/** Explicit successor path only: accept the exact reviewed three new physical
+ * sources, then reconstruct only their pinned original byte images to reprove
+ * the unchanged D306/D307 historical cohort. The live report never consumes
+ * this inverse. Unknown changes to either cohort or gate inputs fail closed.
+ */
+export function collectSchemaConstantTransitionProof(workerRoot: string, candidateHead: string): SourceProofTransitionReport {
+  const currentInputs = readTrackedSourceProofInputs(workerRoot, candidateHead);
+  const transition = readProjectionTransitionFixture(workerRoot);
+  // All three immutable fixture files must also be in the selected candidate;
+  // the physical current fixture or an ad hoc old fixture is not sufficient.
+  for (const path of [PROJECTION_TRANSITION_FIXTURE,HISTORICAL_RAW_PROJECTION_FIXTURE,HISTORICAL_CONSTANT_PROJECTION_FIXTURE]) {
+    assert(gitRead(currentInputs.root, "show", candidateHead + ":" + REPO_WORKER + path) ===
+      decoder.decode(readFileSync(resolve(workerRoot, path))), "Transition fixture differs from selected candidate");
+  }
+  const oldFixture = readSchemaConstantSourceProofFixture(workerRoot);
+  assert(oldFixture.cohort.immutableEntriesSha256 === transition.oldCohortSha256 &&
+    oldFixture.existing.unresolved === transition.oldUnresolved &&
+    oldFixture.existing.staticLiterals === transition.oldStaticLiterals, "Historical aggregate fixture differs");
+  const historicalInputs = new Map(currentInputs.inputs);
+  for (const row of transition.rows) {
+    assert(currentInputs.typescript.includes(row.file) && currentInputs.numbers.includes(row.numberedFile),
+      "Transition pair is outside the tracked declaration cohort");
+    const actualSource = currentInputs.inputs.get(row.file), numberedSource = currentInputs.inputs.get(row.numberedFile);
+    assert(actualSource !== undefined && numberedSource !== undefined, "Transition source is missing");
+    assert(decoder.decode(readFileSync(resolve(currentInputs.root,row.file))) === actualSource &&
+      decoder.decode(readFileSync(resolve(currentInputs.root,row.numberedFile))) === numberedSource,
+      "Transition projection or numbered worktree differs from selected candidate");
+    historicalInputs.set(row.file, projectCookedProjectionToRaw(workerRoot, row.file, actualSource, numberedSource));
+  }
+  const historicalD307 = deriveSourceProof({ ...currentInputs, inputs: historicalInputs,
+    candidateHead: transition.historicalCandidate, candidateTree: transition.historicalTree });
+  verifySchemaConstantSourceProof(historicalD307, oldFixture);
+  const current = deriveSourceProof(currentInputs);
+  // Only the three resolved ordinary declarations and exact cohort byte hash
+  // may differ. The underlying 67 proofs, 11 maintenance pairs, worker-only
+  // set, protected gates and all other existing fields must remain identical.
+  const successorFixture: SourceProofFixture = { ...oldFixture,
+    cohort: { ...oldFixture.cohort, immutableEntriesSha256: transition.currentCohortSha256 },
+    existing: { ...oldFixture.existing, unresolved: transition.currentUnresolved,
+      staticLiterals: transition.currentStaticLiterals } };
+  verifySchemaConstantSourceProof(current, successorFixture);
+  return { version: 1, interpretation: transition.interpretation, current, historicalD307,
+    historicalSourceView: "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout",
+    historicalCommitCheckoutObserved: false,
+    convertedSymbols: transition.rows.map(row => row.symbol), strictGateChanged: false,
+    installationEquivalenceProven: false, completeStaticExtractionProven: false };
+}
+
 /** A changed, added, removed, ambiguous or mismatched definition is not
  * accepted by the immutable current cohort proof. */
 export function verifySchemaConstantSourceProof(report: SourceProofReport, fixture: SourceProofFixture): void {
@@ -200,8 +284,14 @@ export function readSchemaConstantSourceProofFixture(workerRoot: string): Source
 }
 
 export function main(args: readonly string[]=process.argv.slice(2)): void {
-  assert(args.length===2 && args[0]==="--head" && exactHash(args[1]), "Usage: schema-constant-source-proof-report.ts --head <exact candidate SHA>");
+  assert(args.length===2 && (args[0]==="--head" || args[0]==="--transition-head") && exactHash(args[1]),
+    "Usage: schema-constant-source-proof-report.ts --head|--transition-head <exact candidate SHA>");
   const workerRoot=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+  if (args[0] === "--transition-head") {
+    const transition=collectSchemaConstantTransitionProof(workerRoot,args[1]);
+    process.stdout.write(JSON.stringify(transition,null,2)+"\n");
+    return;
+  }
   const report=collectSchemaConstantSourceProof(workerRoot,args[1]);
   verifySchemaConstantSourceProof(report,readSchemaConstantSourceProofFixture(workerRoot));
   process.stdout.write(JSON.stringify(report,null,2)+"\n");
