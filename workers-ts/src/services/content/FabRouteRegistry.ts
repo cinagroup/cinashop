@@ -156,6 +156,7 @@ export const REGISTERED_PAGE_ROUTES = new Set<string>([
   "/pages/annex/vip_clause/index",
   "/pages/user/memberClause",
   "/pages/user/levelActivation",
+  "/pages/annex/vip_paid_rights/index",
   "/pages/user/vipRights",
   "/pages/annex/vip_active/index",
   "/pages/annex/offline_pay/index",
