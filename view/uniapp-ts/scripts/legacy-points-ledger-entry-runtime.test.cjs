@@ -57,9 +57,9 @@ function mount(options={}){
 test('actual legacy points ledger registration adds one physical route before canonical preserving prior172 and managed canonical target',()=>{
  const r=mount({authenticated:false});try{
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'src/pages.json'),'utf8')),routes=manifest.pages.map(p=>'/'+p.path),nav=r.load(path.join(root,'src/config/navigation.ts'));
-  assert.equal(routes.length,173);assert.equal(new Set(routes).size,173);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);
+  assert.equal(routes.length,174);assert.equal(crypto.createHash('sha256').update(JSON.stringify(routes.filter(p=>p!=='/pages/users/user_sgin_list/index'))).digest('hex'),'a9ad924a15e7eeec157776e059d805113242764085b03e8ad5b10dd1512d0596');assert.equal(routes[routes.indexOf('/pages/users/user_sgin_list/index')+1],'/pages/user/signRecords');assert.equal(new Set(routes).size,174);assert.equal(routes[routes.indexOf(PAGE)+1],HISTORY);
   assert.deepEqual(manifest.pages.find(p=>'/'+p.path===PAGE),{path:PAGE.slice(1),style:{navigationBarTitleText:'积分明细'}});
-  const prior=routes.filter(p=>p!==PAGE);
+  const prior=routes.filter(p=>p!==PAGE&&p!=='/pages/users/user_sgin_list/index');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),'2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify([...prior].sort())).digest('hex'),'4979d861015538cdfc5b2695b199b6d3e1e52e6306537bfdf14e4e00fb527f71');
   assert.deepEqual([...nav.REGISTERED_PAGE_ROUTES].sort(),[...routes].sort());

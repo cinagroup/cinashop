@@ -11,8 +11,8 @@ const sha=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('he
 describe('actual owner-only points ledger raw bridge and unchanged managed destination',()=>{
  it('adds one exact old physical ledger page immediately before canonical and retains all172 previous ordered routes',()=>{
   const manifest=JSON.parse(readFileSync(resolve(root,'view/uniapp-ts/src/pages.json'),'utf8')),routes=manifest.pages.map((r:{path:string})=>'/'+r.path);
-  expect(routes).toHaveLength(173);expect(new Set(routes).size).toBe(173);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
-  expect(sha(routes.filter((r:string)=>r!==raw))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');
+  expect(routes).toHaveLength(174);expect(sha(routes.filter((r:string)=>r!=='/pages/users/user_sgin_list/index'))).toBe('a9ad924a15e7eeec157776e059d805113242764085b03e8ad5b10dd1512d0596');expect(routes[routes.indexOf('/pages/users/user_sgin_list/index')+1]).toBe('/pages/user/signRecords');expect(new Set(routes).size).toBe(174);expect(routes[routes.indexOf(raw)+1]).toBe(modern);
+  expect(sha(routes.filter((r:string)=>r!==raw&&r!=='/pages/users/user_sgin_list/index'))).toBe('2ed1ca39a5abc1c3ebaa22bdd5a74aa78747545b044a2215af1fae0f6b953ea9');
   expect(manifest.pages.filter((r:{path:string})=>r.path===raw.slice(1))).toEqual([{path:raw.slice(1),style:{navigationBarTitleText:'积分明细'}}]);
   expect(existsSync(resolve(root,'view/uniapp-ts/src'+raw+'.vue'))).toBe(true);
   expect([...clientRoutes]).toEqual([...serverRoutes]);expect([...clientRoutes].sort()).toEqual([...routes].sort());
