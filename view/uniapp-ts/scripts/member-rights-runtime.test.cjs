@@ -27,3 +27,6 @@ for(const platform of ['MP-WEIXIN','APP-PLUS'])test(platform+' resolves native p
   const url=signed(),r=await create({platform,send:()=>({data:{rights_owner_uid:11,member_rights:rows({pic:url,content_preview:'<p>会员礼遇<img src="'+url.replaceAll('&','&amp;')+'"></p>'})}})});
   try{const s=r.checkout;s.select(501);const expected='https://cinashop-api.cinagroup.workers.dev'+url;assert.equal(s.rights.value[0].pic,url);assert.equal(s.items.value[0].preview.src,expected);assert.equal(flattenNodes(s.nodes(s.selected.value)).find(node=>node.name==='img').attrs.src,expected);assert.equal(s.items.value[1].preview.src,'/static/logo.png');s.items.value[0].preview.error();assert.equal(s.items.value[0].preview.src,'');assert.equal(r.traces.length,1);assert.deepEqual(r.modals,[]);}finally{r.stop();}
 });
+
+// Raw physical historical entry mounted by the existing mandatory rights runner.
+require('./legacy-paid-membership-rights-entry-runtime.test.cjs');

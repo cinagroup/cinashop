@@ -643,6 +643,10 @@
       }
     },
     {
+      "path": "pages/annex/vip_paid_rights/index",
+      "style": { "navigationBarTitleText": "会员权益" }
+    },
+    {
       "path": "pages/user/vipRights",
       "style": { "navigationBarTitleText": "会员权益", "navigationBarBackgroundColor": "#312B23", "navigationBarTextStyle": "white" }
     },
