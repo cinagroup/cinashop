@@ -127,3 +127,6 @@ test('all ten PHP assets retain independently fixed source bytes and are actuall
   for (const asset of manifest.assets) { const b=fs.readFileSync(path.join(root,asset.target)); assert.equal(b.length,asset.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),asset.sha256);assert.ok(source.includes('/static/php-points/'+path.basename(asset.target))); }
   assert.doesNotMatch(source,/background(?:-image)?\s*:[^;]*url\(/);
 });
+
+// Raw physical historical points-ledger entry mounted by the existing mandatory runner.
+require('./legacy-points-ledger-entry-runtime.test.cjs');

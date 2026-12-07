@@ -473,6 +473,12 @@
       }
     },
     {
+      "path": "pages/users/user_integral_detail/index",
+      "style": {
+        "navigationBarTitleText": "积分明细"
+      }
+    },
+    {
       "path": "pages/user/integralLogs",
       "style": {
         "navigationBarTitleText": "积分明细"
