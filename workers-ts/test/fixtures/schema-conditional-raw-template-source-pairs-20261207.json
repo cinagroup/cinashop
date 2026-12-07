@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "predecessorCommit": "7644bfdc805cef48957ded42f883abe12e59625a",
+  "predecessorTree": "4ec37cd12439e95571ebd0441e951c95d90e0d4e",
+  "candidateReceiptSha256": "ad73ef4b1ca432131a05d89d28cc753936b4edc5b4ada6b94f36962483818ca3",
+  "assumption": "standard-unmodified-String.raw-intrinsic-only",
+  "interpretation": "conditional-authored-raw-template-numbered-root-source-bytes-not-runtime-evaluation-or-installation",
+  "exactPairCount": 10,
+  "distinctSharedParsedTables": 11,
+  "sharedTableNamesSha256": "c24213094e75786abec0d1a598d3f3327c7e2248dc5ff691af6505065d2cc928",
+  "parsedColumnCount": 173,
+  "parsedPrimaryKeyColumnCount": 0,
+  "strictGateUnresolvedStill": 659,
+  "workerOnlyStill": 106,
+  "workerOnlyDelta": 0,
+  "existingProvenConstants": 67,
+  "strictGateChanged": false,
+  "installationEquivalenceProven": false,
+  "completeStaticExtractionProven": false,
+  "rows": [
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/brokeragePaidOrderFence.ts",
+        "gitBlob": "328fd8f57cd9a17e715fe9779da0da4cf8f534f0",
+        "sourceSha256": "bdc142a13887156c7f9595de5631f367fce4cb75b4a01707740508813c026776",
+        "sourceBytes": 8927,
+        "symbol": "BROKERAGE_PAID_ORDER_FENCE_SQL",
+        "expressionStart": 212,
+        "expressionEnd": 8491,
+        "expressionSha256": "728d8b7e13ecb55223d806f8e38456c4bd75052a7c9ce8e06e730566a00e477f",
+        "rawBytes": 8267,
+        "rawSha256": "9a540ca17249bdb600021072c2b32132277019a1402792b540e3a89765304ff8"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0150_brokerage_paid_order_fence.sql",
+        "gitBlob": "1b0a3401359f60e7a64dd661164a89c42f577edb",
+        "sha256": "9a540ca17249bdb600021072c2b32132277019a1402792b540e3a89765304ff8",
+        "bytes": 8267,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 0,
+      "createTableNamesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parsedDefinitionMetadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "parsedColumnCount": 0,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/foreignKeyNameAlignment.ts",
+        "gitBlob": "d0ae902e6f793c792f56fd0410e8bfaa99ecbd35",
+        "sourceSha256": "a39b611a4bed229016a28fbadc3b47a9681a35b33f6dccb3c344b858283a4124",
+        "sourceBytes": 20943,
+        "symbol": "FOREIGN_KEY_NAME_ALIGNMENT_SQL",
+        "expressionStart": 127,
+        "expressionEnd": 20941,
+        "expressionSha256": "4bc9d1f4dc18ff792ffc1e6bc3d0a653a6f4d1c2784be38dd646f6f5397f3fde",
+        "rawBytes": 20802,
+        "rawSha256": "fd4ac32d92f882d545f299f502cca501b36a724c2a1a3a204724275cf867cbbc"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0143_foreign_key_name_alignment.sql",
+        "gitBlob": "ff6df629e92691b7edcde802529cf8f3de8eef27",
+        "sha256": "fd4ac32d92f882d545f299f502cca501b36a724c2a1a3a204724275cf867cbbc",
+        "bytes": 20802,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 0,
+      "createTableNamesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parsedDefinitionMetadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "parsedColumnCount": 0,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/presaleDeliveryOutbox.ts",
+        "gitBlob": "cce86f11f2915fa1f38714c247926bd4d4dbf4d0",
+        "sourceSha256": "83123842973fb56e37e244020f21db3bf1247338910fdcf389d911699c38c847",
+        "sourceBytes": 3902,
+        "symbol": "PRESALE_DELIVERY_OUTBOX_SQL",
+        "expressionStart": 120,
+        "expressionEnd": 3900,
+        "expressionSha256": "c27463eef6e8febaece74f99fc3790800826e0232044396cc9b747c567157b0a",
+        "rawBytes": 3768,
+        "rawSha256": "5a1100ddfbf41343632e2c0a05e657995ccef06cfaf9dd440dc17943adf3466a"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0161_presale_delivery_outbox.sql",
+        "gitBlob": "39c1a3e68dd9755f41ff5f502fb621f9ddcfc5aa",
+        "sha256": "5a1100ddfbf41343632e2c0a05e657995ccef06cfaf9dd440dc17943adf3466a",
+        "bytes": 3768,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 0,
+      "createTableNamesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parsedDefinitionMetadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "parsedColumnCount": 0,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/productAutoShelf.ts",
+        "gitBlob": "4cf57fa88afeb668f60d691703444cc97eede8e0",
+        "sourceSha256": "34e430fbc2e3b984acc856d0c213d15433f5add90bdb6260ad45f63acebaa509",
+        "sourceBytes": 2558,
+        "symbol": "PRODUCT_AUTO_SHELF_SQL",
+        "expressionStart": 115,
+        "expressionEnd": 2556,
+        "expressionSha256": "bfb94ff3af722eba7c28a00f95d71a8585ba30123159e0e49e0c7711221a8a58",
+        "rawBytes": 2429,
+        "rawSha256": "46b3e860bfafbd29bd17596c88f9b0299c3b04dd776ed81818a919bef92e9f07"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0176_product_auto_shelf.sql",
+        "gitBlob": "a105b5d47553b9e01886e24df4b7f8945d0a90d8",
+        "sha256": "46b3e860bfafbd29bd17596c88f9b0299c3b04dd776ed81818a919bef92e9f07",
+        "bytes": 2429,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 0,
+      "createTableNamesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parsedDefinitionMetadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "parsedColumnCount": 0,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/repositoryColumnWidthAlignment.ts",
+        "gitBlob": "69bcd41de0756e326b7da7927c89f9c9de61b8e2",
+        "sourceSha256": "a45ccb6d86e429c8bddb6ac71d628f746ba73f2ceb3b0eec67853f5e5249bdc4",
+        "sourceBytes": 1803,
+        "symbol": "REPOSITORY_COLUMN_WIDTH_ALIGNMENT_SQL",
+        "expressionStart": 53,
+        "expressionEnd": 1801,
+        "expressionSha256": "cf844fb8698aae9820e643ac17f25e7ea7bde9a6bcd9f02507ca054b82ab98df",
+        "rawBytes": 1736,
+        "rawSha256": "9fcd26e9dea4ea65e2a4f3540d26f9ebb0dfb4d71a121b74cf4f775dba7c7275"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0134_repository_column_width_alignment.sql",
+        "gitBlob": "ff65d8bd096fb4a8c8c308cf769ac6b7829b9847",
+        "sha256": "9fcd26e9dea4ea65e2a4f3540d26f9ebb0dfb4d71a121b74cf4f775dba7c7275",
+        "bytes": 1736,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 0,
+      "createTableNamesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parsedDefinitionMetadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "parsedColumnCount": 0,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/reviewCommunitySync.ts",
+        "gitBlob": "399f116e9acceec038a0d69466b76024340f9f53",
+        "sourceSha256": "cd75c3fa0f3cde10ff00c3f55b724cefb76ee752dc0f3fc972c9441ec0a06591",
+        "sourceBytes": 3424,
+        "symbol": "REVIEW_COMMUNITY_SYNC_SQL",
+        "expressionStart": 105,
+        "expressionEnd": 3422,
+        "expressionSha256": "02ca68bf03ed7123582d2b933623fbff5096e2f9509404bb7fc791d96f2653d6",
+        "rawBytes": 3305,
+        "rawSha256": "53e3c1bb763b453addc7d0048ff2b253b8aeaa23a9c9425bfe2eed6f74566d75"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0185_review_community_sync.sql",
+        "gitBlob": "ed3f441b2fb9c46a1b9a0ed4d543936f54fddd16",
+        "sha256": "53e3c1bb763b453addc7d0048ff2b253b8aeaa23a9c9425bfe2eed6f74566d75",
+        "bytes": 3305,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 0,
+      "createTableNamesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parsedDefinitionMetadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "parsedColumnCount": 0,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/supplierRefundLookupIndexes.ts",
+        "gitBlob": "0b4c348670ef28ee395982ecad6fbcb52861a536",
+        "sourceSha256": "78b357ab2b1b3b97a758ced97a9516711758f5140b2e3527d993fa811713436a",
+        "sourceBytes": 5569,
+        "symbol": "SUPPLIER_REFUND_LOOKUP_INDEX_SQL",
+        "expressionStart": 133,
+        "expressionEnd": 5567,
+        "expressionSha256": "3e724122321802fe9c972f23e2a25746cf622b5f0792235bf4634b2e1e8a268c",
+        "rawBytes": 5422,
+        "rawSha256": "84ed285b63decec34c07ff9cef0f4b4960132a5ea347d18aa12280dbea93ebc0"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0162_supplier_refund_lookup_indexes.sql",
+        "gitBlob": "274e8e4b24b085f2648fbad6db3c90173ac63a5c",
+        "sha256": "84ed285b63decec34c07ff9cef0f4b4960132a5ea347d18aa12280dbea93ebc0",
+        "bytes": 5422,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 0,
+      "createTableNamesSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parsedDefinitionMetadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "parsedColumnCount": 0,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/workClientCurrentProjection.ts",
+        "gitBlob": "50017f6e6832e2b07384c13729f670a20ff30839",
+        "sourceSha256": "3325aba1af542bcb0833ddf63b21a37406d06d0c03dc9165523267de89b1b108",
+        "sourceBytes": 41376,
+        "symbol": "WORK_CLIENT_CURRENT_PROJECTION_SQL",
+        "expressionStart": 131,
+        "expressionEnd": 41374,
+        "expressionSha256": "888c2711393e3a43d08e6bf19b2f2935a805f212985b23697b095b3dc1ca37c4",
+        "rawBytes": 41231,
+        "rawSha256": "2b4c4790aa35f1264f0923e297692740e52e35e89f0cda9f15b97abf976b2853"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0115_work_client_current_projection.sql",
+        "gitBlob": "2a9c15a01adfe0df21453c9dd87a3be59921eaa4",
+        "sha256": "2b4c4790aa35f1264f0923e297692740e52e35e89f0cda9f15b97abf976b2853",
+        "bytes": 41231,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 5,
+      "createTableNamesSha256": "2c80007988b15c91146bf8b3f210055e65eb4323b29f8f3f6f0e2d8d181fe805",
+      "parsedDefinitionMetadataSha256": "aafa7a011c961c777e7c5c43e119c63a8670d4bc8487739eaba6e45318cc5b5d",
+      "parsedColumnCount": 77,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/workExternalTagCurrentProjection.ts",
+        "gitBlob": "e037b765b45443a192573b3e87eb7cc4607b2a18",
+        "sourceSha256": "bd76d4b4bcb8ef7c71e5270ae29590096c27db29ae2e388fbc9adf4944ef6040",
+        "sourceBytes": 29533,
+        "symbol": "WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL",
+        "expressionStart": 143,
+        "expressionEnd": 29531,
+        "expressionSha256": "5aee8bf6c9fcea271946038178f2848860fbd9acc46210f482e9db152ade7eb7",
+        "rawBytes": 29376,
+        "rawSha256": "76b094e41449016704a7184cf96eb1cf8141586cad457309f00e150fb3c482fa"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0117_work_external_tag_current_projection.sql",
+        "gitBlob": "0a98c62845fa386ac6c478a9b75f1433a74e8636",
+        "sha256": "76b094e41449016704a7184cf96eb1cf8141586cad457309f00e150fb3c482fa",
+        "bytes": 29376,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 3,
+      "createTableNamesSha256": "d9fc9285e8b1d736d1618a74110d076b6018bc548b478f9b2a7f39d39d8d8ac3",
+      "parsedDefinitionMetadataSha256": "05d2198b2d5485462002312f4df0f832c716a08ead2097ac6715355d256368ef",
+      "parsedColumnCount": 44,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    },
+    {
+      "source": {
+        "file": "workers-ts/src/migrations/workGroupChatCurrentProjection.ts",
+        "gitBlob": "453dd11993b79469a02e8929dcb0c39712f2bf5a",
+        "sourceSha256": "60334f487654a7b4da62b95a66b62809712684cdd8d14fc16b5f9541c46a5554",
+        "sourceBytes": 33666,
+        "symbol": "WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL",
+        "expressionStart": 139,
+        "expressionEnd": 33664,
+        "expressionSha256": "14069944478f74e9a5fb83415255c1a04a720fc8cd0c55dd93b9b1b4d0f41143",
+        "rawBytes": 33513,
+        "rawSha256": "30a88f1daaee16023d0ceb4c517f9796707898e0f47981539b213090fbef5eb4"
+      },
+      "numbered": {
+        "file": "workers-ts/migrations/0116_work_group_chat_current_projection.sql",
+        "gitBlob": "eec0bd2f4997ccd5b56134e91827e2ffbfdddbbd",
+        "sha256": "30a88f1daaee16023d0ceb4c517f9796707898e0f47981539b213090fbef5eb4",
+        "bytes": 33513,
+        "leadingCommentOnlyPrefixBytes": 0,
+        "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "numbered-root"
+      },
+      "createTableCount": 3,
+      "createTableNamesSha256": "39238c828aaafbf3b6e993a00ad78c422de7d3337020c37766c0a781288c9deb",
+      "parsedDefinitionMetadataSha256": "b5f155a9cafa1b6a1f9efe9729658a78c3a6c6eddb3e7a999357c4c6032a627d",
+      "parsedColumnCount": 52,
+      "parsedPrimaryKeyColumnCount": 0,
+      "exactPairStaticTableDefinitionDrift": 0
+    }
+  ]
+}
