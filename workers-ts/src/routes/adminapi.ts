@@ -43,6 +43,7 @@ import { Hono } from "hono";
 import { privateRefundOperationResponse, retiredAdminRefundMutation as adminRefundMutationUnavailable } from '@/controllers/api/v1/AdminRefundOperationController';
 import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreationController';
 import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
+import * as AdminGeographicDefinitionCompatibility from "@/controllers/api/v1/AdminGeographicDefinitionCompatibilityController";
 import { adminRuntimeAuthMiddleware } from "@/middleware/admin-runtime-auth";
 import { upgradeStaffNotification } from "@/services/notification/StaffNotificationGateway";
 import * as AdminController from "@/controllers/api/v1/AdminController";
@@ -1317,6 +1318,8 @@ adminapiRoutes.get("/shipping_template/:id/edit", adminAuth, AdminCrud.adminShip
 adminapiRoutes.get("/setting/shipping_templates/list", AdminShippingReadCompatibility.privateResponse, adminAuth, AdminShippingReadCompatibility.list);
 adminapiRoutes.get("/setting/shipping_templates/:id/edit", AdminShippingReadCompatibility.privateResponse, adminAuth, AdminShippingReadCompatibility.detail);
 adminapiRoutes.get("/setting/shipping_templates/city_list", AdminShippingReadCompatibility.privateResponse, adminAuth, AdminShippingReadCompatibility.cities);
+// Separate city_area child definitions; never the system_city shipping tree or old author/cache routes.
+adminapiRoutes.get("/setting/city/list/:parent_id", AdminGeographicDefinitionCompatibility.privateResponse, adminAuth, AdminGeographicDefinitionCompatibility.children);
 adminapiRoutes.post("/shipping_template/save", ShippingCreation.privateResponse, adminAuth, ShippingCreation.adminSave);
 adminapiRoutes.post("/shipping_template/creation-receipt", ShippingCreation.privateResponse, adminAuth, ShippingCreation.adminReceipt);
 adminapiRoutes.delete("/shipping_template/del/:id", adminAuth, AdminCrud.adminShippingTemplateDel);
