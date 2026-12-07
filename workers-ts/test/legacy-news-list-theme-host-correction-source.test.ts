@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { TextDecoder } from 'node:util';
 import { describe, expect, it } from 'vitest';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -58,7 +59,7 @@ describe('D307 real ThemePage host corrective source history, not a deployment a
     expect(image(now)).toEqual(row.current);
     const prior = reconstruct(row, now);
     expect(image(prior)).toEqual(row.predecessor);
-    expect(now.equals(prior)).toBe(false);
+    expect(now.length === prior.length && now.every((value, index) => value === prior[index])).toBe(false);
     for (const broken of [prior, Buffer.concat([now, Buffer.from('\n')]), now.subarray(1), Buffer.concat([Buffer.from('x'), now.subarray(1)])])
       expect(() => reconstruct(row, broken)).toThrow('Complete current corrected source differs');
   });
