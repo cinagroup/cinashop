@@ -283,6 +283,12 @@
       }
     },
     {
+      "path": "pages/extension/news_list/index",
+      "style": {
+        "navigationBarTitleText": "品牌资讯"
+      }
+    },
+    {
       "path": "pages/article/list",
       "style": {
         "navigationBarTitleText": "品牌资讯",
