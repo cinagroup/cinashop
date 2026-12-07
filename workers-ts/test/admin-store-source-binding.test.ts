@@ -1,3 +1,4 @@
+import {restoreAdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
 import {lstatSync,readFileSync as readNativeFileSync,realpathSync} from 'node:fs';
 import {readStaffPredecessor as readFileSync} from './helpers/wechatAppAuthorSourceBinding';
@@ -22,7 +23,7 @@ import { restoreD296AdminSeckillWechatMemberClauseAdminReport } from './helpers/
 import { restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
 import { restoreD298AdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';
 import { restoreD299AdminIntegralCouponLegalContentAdminReport } from './helpers/adminIntegralCouponLegalContentAdminAudit';
-import { restoreAdminPaidMembershipSpendingEntryAdminReport } from './helpers/adminPaidMembershipSpendingEntryAdminAudit';
+import { restoreD300AdminPaidMembershipSpendingEntryAdminReport } from './helpers/adminPaidMembershipSpendingEntryAdminAudit';
 import {STORE_FIELDS,newStoreValues,storeAction,storeCanonical,storeReceipt,type StoreAction} from '../../view/common/storeAuthor';
 
 const root=resolve(import.meta.dirname,'../..');
@@ -161,8 +162,11 @@ describe('pickup-store complete author exact source increment and immutable acce
  it('rebuilds the actual inventory with eight new executable wrappers and every predecessor call unchanged',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['2e75c4a57f37b99b39c39f48bcafff4901493cf3e3892174d8fdec7fcf343204',785652]);
-  const d299Report=restoreAdminPaidMembershipSpendingEntryAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5ed0925a0ab27ffb08a42a80e8f22bb9dcfabafc651ba50df82a0f1e7443fde3',785872]);
+  const d300Report=restoreAdminGeographicPaidMembershipRightsEntryAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d300Report).digest('hex'),d300Report.byteLength]).toEqual(['2e75c4a57f37b99b39c39f48bcafff4901493cf3e3892174d8fdec7fcf343204',785652]);
+  expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d300Report)).backend.registeredRoutes).toHaveLength(2101);
+  const d299Report=restoreD300AdminPaidMembershipSpendingEntryAdminReport(d300Report);
   expect([sha(d299Report),d299Report.byteLength]).toEqual(['ce2f89bcfe64d015d35c735f24b378312e81003d7c7c1ae174f51648006f1b20',784782]);
   expect((JSON.parse(decodeMembershipAuditBytes(d299Report)) as typeof live).backend.registeredRoutes).toHaveLength(2097);
   const d298Report=restoreD299AdminIntegralCouponLegalContentAdminReport(d299Report);
@@ -194,7 +198,7 @@ describe('pickup-store complete author exact source increment and immutable acce
   expect([createHash('sha256').update(d290Report).digest('hex'),d290Report.byteLength]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
   const d290Live=JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(d290Report)) as typeof live;
   expect(d290Live.backend.registeredRoutes).toHaveLength(2058);
-  expect(live.backend.registeredRoutes).toHaveLength(2101);
+  expect(live.backend.registeredRoutes).toHaveLength(2102);
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});

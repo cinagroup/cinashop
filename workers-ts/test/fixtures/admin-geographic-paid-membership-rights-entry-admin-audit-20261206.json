@@ -1,0 +1,58 @@
+{
+  "schema": "admin-geographic-paid-membership-rights-entry-admin-audit/v1",
+  "predecessorCommit": "e13dddc22f43310978cb4f285594a2af94c24424",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "4635f5a5346f78615ccbc725bf2df37178e61c951b47615313b6358d462bb501",
+  "predecessorBackendSha256": "dfed66d63096baa1a0323e4226c6ab1ea8211540b0fac5af8acc915576527d7b",
+  "currentReport": {
+    "bytes": 785872,
+    "sha256": "5ed0925a0ab27ffb08a42a80e8f22bb9dcfabafc651ba50df82a0f1e7443fde3",
+    "gitBlobSha1": "9606fa199352891736b46c681d9035569e4ed7fc"
+  },
+  "predecessorReport": {
+    "bytes": 785652,
+    "sha256": "2e75c4a57f37b99b39c39f48bcafff4901493cf3e3892174d8fdec7fcf343204",
+    "gitBlobSha1": "54c7bc9098c94fa2fd53a2aae5afc2aa98b463e0"
+  },
+  "currentRouteCount": 2102,
+  "predecessorRouteCount": 2101,
+  "addedRoutes": [
+    {
+      "index": 897,
+      "route": {
+        "method": "GET",
+        "path": "/setting/city/list/:parent_id",
+        "line": 1322,
+        "handler": "AdminGeographicDefinitionCompatibility.children",
+        "availability": "executable"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 897,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 897,
+      "end": 1185,
+      "addedLineDelta": 3
+    },
+    {
+      "start": 1185,
+      "end": 2101,
+      "addedLineDelta": 0
+    }
+  ],
+  "rootRouteSourceChanges": [],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}

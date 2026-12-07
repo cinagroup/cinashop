@@ -1,3 +1,4 @@
+import {restoreAdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {projectSpendingRecordsEntryRoutes} from './helpers/spendingRecordsEntryRouteBinding';
 import {projectLegalContentEntryRoutes} from './helpers/legalContentEntryRouteBinding';
 import {projectAgreementIndexEntryRoutes} from './helpers/agreementIndexEntryRouteBinding';
@@ -28,7 +29,7 @@ import { restoreD296AdminSeckillWechatMemberClauseAdminReport } from './helpers/
 import { restoreD297AdminSpeechcraftWechatCategoryAgentExplanationAdminReport } from './helpers/adminSpeechcraftWechatCategoryAgentExplanationAdminAudit';
 import { restoreD298AdminCombinationBargainAgreementIndexAdminReport } from './helpers/adminCombinationBargainAgreementIndexAdminAudit';
 import { restoreD299AdminIntegralCouponLegalContentAdminReport } from './helpers/adminIntegralCouponLegalContentAdminAudit';
-import { restoreAdminPaidMembershipSpendingEntryAdminReport } from './helpers/adminPaidMembershipSpendingEntryAdminAudit';
+import { restoreD300AdminPaidMembershipSpendingEntryAdminReport } from './helpers/adminPaidMembershipSpendingEntryAdminAudit';
 import {projectInviteDashboardHistoricalInput} from './helpers/inviteDashboardHistoricalInput';
 import {projectInviteDashboardRoutes,projectInviteDashboardRules} from './helpers/inviteDashboardRouteBinding';
 import {projectAccountSettingsRoutes} from './helpers/accountSettingsRouteBinding';
@@ -198,8 +199,11 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const inputFiles = membershipContractSourceContinuity.report.inputFiles;
     expect(inputFiles).toHaveLength(329);
     expect(new Set([...inputFiles, ...membershipLiveAuditProof.sourceChanges].map(row => row.file)).size).toBe(344);
-    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['2e75c4a57f37b99b39c39f48bcafff4901493cf3e3892174d8fdec7fcf343204', 785652]);
-    const d299Report=restoreAdminPaidMembershipSpendingEntryAdminReport(Buffer.from(pretty(live)));
+    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['5ed0925a0ab27ffb08a42a80e8f22bb9dcfabafc651ba50df82a0f1e7443fde3', 785872]);
+    const d300Report=restoreAdminGeographicPaidMembershipRightsEntryAdminReport(Buffer.from(pretty(live)));
+  expect([createHash('sha256').update(d300Report).digest('hex'),d300Report.byteLength]).toEqual(['2e75c4a57f37b99b39c39f48bcafff4901493cf3e3892174d8fdec7fcf343204',785652]);
+  expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d300Report)).backend.registeredRoutes).toHaveLength(2101);
+  const d299Report=restoreD300AdminPaidMembershipSpendingEntryAdminReport(d300Report);
     expect([createHash('sha256').update(d299Report).digest('hex'),d299Report.byteLength]).toEqual(['ce2f89bcfe64d015d35c735f24b378312e81003d7c7c1ae174f51648006f1b20',784782]);
     expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d299Report)).backend.registeredRoutes).toHaveLength(2097);
     const d298Report=restoreD299AdminIntegralCouponLegalContentAdminReport(d299Report);
@@ -233,7 +237,7 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
     expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
     expect(live.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
-    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2101);
+    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2102);
     for (const source of [{ file: live.backend.file, sha256: live.backend.sha256 }, ...live.backend.rootRouteSources, ...live.frontendSources])
       expect(sha(readNative(source.file).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
     expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
