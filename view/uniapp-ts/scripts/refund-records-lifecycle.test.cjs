@@ -212,3 +212,6 @@ test('refund detail logistics entry binds only the current owned return record, 
 
 // Actual old refund notice inbound page is part of the mandatory buyer refund runner.
 require("./refund-notice-reference-runtime.test.cjs");
+
+// Raw physical historical refund-list entry follows the existing mandatory detail/notice tests.
+require('./legacy-refund-list-entry-runtime.test.cjs');

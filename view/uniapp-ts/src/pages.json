@@ -387,6 +387,12 @@
       }
     },
     {
+      "path": "pages/users/user_return_list/index",
+      "style": {
+        "navigationBarTitleText": "退款记录"
+      }
+    },
+    {
       "path": "pages/order/refundList",
       "style": {
         "navigationBarTitleText": "退款记录"
@@ -593,11 +599,23 @@
       "style": { "navigationBarTitleText": "分销订单" }
     },
     {
+      "path": "pages/users/promoter_rank/index",
+      "style": {
+        "navigationBarTitleText": "推广人排行"
+      }
+    },
+    {
       "path": "pages/user/promoterRank",
       "style": {
         "navigationBarTitleText": "推广人排行",
         "navigationBarBackgroundColor": "#FCCEA4",
         "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/users/commission_rank/index",
+      "style": {
+        "navigationBarTitleText": "佣金排行"
       }
     },
     {
