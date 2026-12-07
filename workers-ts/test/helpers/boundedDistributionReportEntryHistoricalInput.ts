@@ -4,5 +4,6 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 const binding=require(resolve(import.meta.dirname,'boundedDistributionReportEntryHistoricalInput.cjs')) as {
   projectBoundedDistributionReportEntryHistoricalInput(file:string,source:string):string;
+  projectD304BoundedDistributionReportEntryHistoricalInput(file:string,source:string):string;
 };
-export const {projectBoundedDistributionReportEntryHistoricalInput}=binding;
+export const {projectBoundedDistributionReportEntryHistoricalInput,projectD304BoundedDistributionReportEntryHistoricalInput}=binding;

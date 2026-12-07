@@ -17,7 +17,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectBoundedDistributionReportEntryHistoricalInput(file, source) {
+function projectD304BoundedDistributionReportEntryHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Bounded distribution report entry complete current source differs');
@@ -36,4 +36,6 @@ function projectBoundedDistributionReportEntryHistoricalInput(file, source) {
   if (!matches(predecessor,row.predecessor)) throw Error('Bounded distribution report entry complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectBoundedDistributionReportEntryHistoricalInput};
+const {projectRankingRefundRecordsEntryHistoricalInput}=require('./rankingRefundRecordsEntryHistoricalInput.cjs');
+function projectBoundedDistributionReportEntryHistoricalInput(file,source){return projectD304BoundedDistributionReportEntryHistoricalInput(file,projectRankingRefundRecordsEntryHistoricalInput(file,source));}
+module.exports={projectBoundedDistributionReportEntryHistoricalInput,projectD304BoundedDistributionReportEntryHistoricalInput};

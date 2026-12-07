@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
-import {projectBoundedDistributionReportEntryHistoricalInput} from './helpers/boundedDistributionReportEntryHistoricalInput';
+import {projectD304BoundedDistributionReportEntryHistoricalInput} from './helpers/boundedDistributionReportEntryHistoricalInput';
+import {projectRankingRefundRecordsEntryHistoricalInput} from './helpers/rankingRefundRecordsEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
@@ -60,14 +61,14 @@ describe('exact Bounded distribution report entry successor (historical inputs o
       "workers-ts/test/wallet-bill-route-continuity.test.ts",
       "workers-ts/test/wallet-route-continuity.test.ts",
     ]);
-    expect(projectBoundedDistributionReportEntryHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
-    expect(projectBoundedDistributionReportEntryHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
+    expect(projectD304BoundedDistributionReportEntryHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
+    expect(projectD304BoundedDistributionReportEntryHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);
-    const before=projectBoundedDistributionReportEntryHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
+    const actual=projectRankingRefundRecordsEntryHistoricalInput(row.file,physical(row.file));expect(image(actual)).toEqual(row.current);
+    const before=projectD304BoundedDistributionReportEntryHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
     expect(actual).not.toBe(before);
     for(const invalid of [before,actual+'\n',actual.slice(1),actual.replace(/^[\s\S]/u,actual[0]==='a'?'b':'a')])
-      expect(()=>projectBoundedDistributionReportEntryHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
+      expect(()=>projectD304BoundedDistributionReportEntryHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
   });
 });
