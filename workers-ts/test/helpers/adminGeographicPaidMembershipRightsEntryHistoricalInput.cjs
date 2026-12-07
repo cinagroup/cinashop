@@ -17,7 +17,7 @@ function matches(bytes, image) {
   return bytes.length === image.bytes && sha(bytes) === image.sha256 &&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') === image.gitBlobSha1;
 }
-function projectAdminGeographicPaidMembershipRightsEntryHistoricalInput(file, source) {
+function projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput(file, source) {
   const row = proof.sources.find(entry=>entry.file===file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Admin geographic and paid membership rights entry complete current source differs');
@@ -36,4 +36,6 @@ function projectAdminGeographicPaidMembershipRightsEntryHistoricalInput(file, so
   if (!matches(predecessor,row.predecessor)) throw Error('Admin geographic and paid membership rights entry complete predecessor differs');
   return decode(predecessor);
 }
-module.exports={projectAdminGeographicPaidMembershipRightsEntryHistoricalInput};
+const {projectAdminRefundReasonPointsLedgerEntryHistoricalInput}=require('./adminRefundReasonPointsLedgerEntryHistoricalInput.cjs');
+function projectAdminGeographicPaidMembershipRightsEntryHistoricalInput(file,source){return projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput(file,projectAdminRefundReasonPointsLedgerEntryHistoricalInput(file,source));}
+module.exports={projectAdminGeographicPaidMembershipRightsEntryHistoricalInput,projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput};

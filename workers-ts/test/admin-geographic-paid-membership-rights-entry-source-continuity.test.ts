@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
-import {projectAdminGeographicPaidMembershipRightsEntryHistoricalInput} from './helpers/adminGeographicPaidMembershipRightsEntryHistoricalInput';
+import {projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput} from './helpers/adminGeographicPaidMembershipRightsEntryHistoricalInput';
+import {projectAdminRefundReasonPointsLedgerEntryHistoricalInput} from './helpers/adminRefundReasonPointsLedgerEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const physical=(file:string)=>readFileSync(resolve(root,file),'utf8');
 const image=(value:string)=>({bytes:Buffer.byteLength(value),sha256:createHash('sha256').update(value).digest('hex'),gitBlobSha1:createHash('sha1').update('blob '+Buffer.byteLength(value)+'\0').update(value).digest('hex')});
@@ -61,14 +62,14 @@ describe('exact Admin geographic and paid membership rights entry successor (his
       "workers-ts/test/wallet-bill-route-continuity.test.ts",
       "workers-ts/test/wallet-route-continuity.test.ts",
     ]);
-    expect(projectAdminGeographicPaidMembershipRightsEntryHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
-    expect(projectAdminGeographicPaidMembershipRightsEntryHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
+    expect(projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');
+    expect(projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput('unrelated.ts','untouched')).toBe('untouched');
   });
   it.each(proof.sources)('restores $file exactly and rejects predecessor and corrupted complete images',row=>{
-    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);
-    const before=projectAdminGeographicPaidMembershipRightsEntryHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
+    const actual=projectAdminRefundReasonPointsLedgerEntryHistoricalInput(row.file,physical(row.file));expect(image(actual)).toEqual(row.current);
+    const before=projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);
     expect(actual).not.toBe(before);
     for(const invalid of [before,actual+'\n',actual.slice(1),actual.replace(/^[\s\S]/u,actual[0]==='a'?'b':'a')])
-      expect(()=>projectAdminGeographicPaidMembershipRightsEntryHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
+      expect(()=>projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput(row.file,invalid)).toThrow('complete current source differs');
   });
 });
