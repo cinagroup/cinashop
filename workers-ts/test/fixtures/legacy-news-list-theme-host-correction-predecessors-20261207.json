@@ -1,0 +1,158 @@
+{
+  "schema": "legacy-news-list-theme-host-correction-predecessors/v1",
+  "predecessorCommit": "7644bfdc805cef48957ded42f883abe12e59625a",
+  "predecessorTree": "4ec37cd12439e95571ebd0441e951c95d90e0d4e",
+  "correctionSourceHead": "4e52cad612e088d29386dd3119e7561846669f04",
+  "correctionSourceTree": "8e0c5f35cd0a11f076399ec739d35d4a9a710cfa",
+  "sources": [
+    {
+      "file": "view/uniapp-ts/scripts/legacy-news-list-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 26843,
+        "sha256": "2f616b53e08ee059ee9810680c717d9a7d6482d33dd56d995caacf20525365dd",
+        "gitBlobSha1": "f1d7ffd2ddc75767d824ed5c3d03c3b9bc41d3f0"
+      },
+      "predecessor": {
+        "bytes": 23898,
+        "sha256": "a603760792365eb345c27baae0d9e952380dd21f90bf03510480bb7ddd3cdbdd",
+        "gitBlobSha1": "add7f953f056403eb43ca995eff6f666ed3755ef"
+      },
+      "inverseEdits": [
+        {
+          "start": 2642,
+          "removeBytes": 656,
+          "restoreUtf8": " const w=listeners(),d=listeners();Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{hash:value},addEventListener:w.add,removeEventListener:w.remove}});\n Object.defineProperty(globalThis,'document',{configurable:true,value:{visibilityState:'visible',documentElement:{style:{setProperty(){}}},addEventListener:d.add,removeEventListener:d.remove}});\n return{w,d,hash(value){window.location.hash=value;w.fire('hashchange');},hide(value=true){document.visibilityState=value?'hidden':'visible';d.fire('visibilitychange');},\n"
+        },
+        {
+          "start": 3607,
+          "removeBytes": 202,
+          "restoreUtf8": " const io=[],writes=[],providers=[],nav=[],toasts=[];\n"
+        },
+        {
+          "start": 4311,
+          "removeBytes": 561,
+          "restoreUtf8": " for(const name of ['requestPayment','getProvider','login','getLocation','requestSubscribeMessage','navigateToMiniProgram','share','openSetting','getUserInfo','setClipboardData','previewImage','chooseImage','openLocation','saveImageToPhotosAlbum','uploadFile','showModal','makePhoneCall','createVideoContext','openDocument','reLaunch','redirectTo','switchTab','setNavigationBarColor','setNavigationBarTitle','setTabBarStyle','setBackgroundColor','setBackgroundTextStyle'])r.uni[name]=(...args)=>{providers.push({name,args});assert.fail('News list entry must not call '+name);};\n"
+        },
+        {
+          "start": 4971,
+          "removeBytes": 853,
+          "restoreUtf8": " const componentFile=path.join(root,'src/pages/extension/news_list/index.vue');\n"
+        },
+        {
+          "start": 7080,
+          "removeBytes": 150,
+          "restoreUtf8": " return{...r,tree,dom,io,writes,providers,nav,toasts,unmount,async start(optionsValue={}){await r.start(optionsValue);},\n"
+        },
+        {
+          "start": 7537,
+          "removeBytes": 723,
+          "restoreUtf8": "  assert.ok(writes.every(w=>['uni_token','uni_uid'].includes(w.k)),JSON.stringify(writes));assert.ok([...storage.keys()].every(k=>['uni_token','uni_uid'].includes(k)));\n }finally{unmount();r.stop();if(dom){assert.equal(dom.w.m.size,0);assert.equal(dom.d.m.size,0);dom.restore();}}}\n"
+        },
+        {
+          "start": 25381,
+          "removeBytes": 1462,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/src/pages/extension/news_list/index.vue",
+      "current": {
+        "bytes": 1927,
+        "sha256": "2f2575d1796cdb47ca64b85e18ba4c76ea11995ef10d92bc1abafc386abdd62d",
+        "gitBlobSha1": "c8a2bbb7562b3cfffff3963da2bfa0feacbdaa2f"
+      },
+      "predecessor": {
+        "bytes": 1806,
+        "sha256": "8423548516b6c57ee2bdc062b2dd80340f5608a1fbafacb5b0ddcd705a740670",
+        "gitBlobSha1": "1b7ee87578979c33ef327e0a7faeae0ed8601238"
+      },
+      "inverseEdits": [
+        {
+          "start": 11,
+          "removeBytes": 967,
+          "restoreUtf8": "  <view class=\"news-list-entry-page\">\n    <view class=\"news-list-entry-heading\">品牌资讯</view>\n    <view v-if=\"status === 'invalid'\" class=\"news-list-entry-error\" role=\"alert\">品牌资讯入口无效</view>\n    <template v-else-if=\"status === 'valid'\">\n      <view v-if=\"mode === 'blocked'\" class=\"news-list-entry-state\" role=\"status\">当前身份待核对，请重新进入</view>\n      <view v-else class=\"news-list-entry-state\">打开现有公开品牌资讯列表，无需登录。此入口不读取资讯或修改数据。</view>\n      <view v-if=\"error\" class=\"news-list-entry-error\" role=\"alert\">{{ error }}</view>\n      <button v-for=\"action in actions\" :key=\"action.lease\" :class=\"'news-list-entry-' + action.id\" :disabled=\"navigating\"\n        :data-news-list-lease=\"action.lease\" @tap=\"invokeLegacyNewsListAction(action.lease,action.run,$event)\">{{ action.label }}</button>\n    </template>\n  </view>\n"
+        },
+        {
+          "start": 1015,
+          "removeBytes": 52,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1615,
+          "removeBytes": 207,
+          "restoreUtf8": ".news-list-entry-error{color:#a72823}.news-list-entry-page button{margin:28rpx auto 0;background:#b4382a;color:#fff;border-radius:18rpx;padding:14rpx 32rpx;font-size:28rpx;line-height:1.5}\n"
+        }
+      ]
+    }
+  ],
+  "protectedUnchangedInputs": {
+    ".github/workflows/workers-runtime-linux.yml": {
+      "bytes": 29943,
+      "sha256": "73e11ff6450a673fef458ba8ed070a8261b31e9a4fc263548a3426ff49adaf03",
+      "gitBlobSha1": "a600eb6ab860e623825d204fcd93825639ab96da"
+    },
+    "view/uniapp-ts/scripts/theme-runtime.test.cjs": {
+      "bytes": 27223,
+      "sha256": "40bb633a2047097f1f7166d9eae73218019de3085e0f322b892ba71bf3e32680",
+      "gitBlobSha1": "3c4f111278fd66833737ab70b088ef3dc24bab37"
+    },
+    "view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs": {
+      "bytes": 10666,
+      "sha256": "23d1969ec31bd7a0fa51e0757a2468700a0fad8d053a0042b3520f473770da11",
+      "gitBlobSha1": "a8523840f971dd2c292a68b2888fcdcfe75829c2"
+    },
+    "view/uniapp-ts/src/App.vue": {
+      "bytes": 2834,
+      "sha256": "cfc3c8ba61192ae61ab19806f34e26bc8d73cb4c9884edcf225807a6ebe82926",
+      "gitBlobSha1": "b6e252501b247688f3d4cb46c04b4d4ba4fc2ee4"
+    },
+    "view/uniapp-ts/src/api/theme.ts": {
+      "bytes": 1109,
+      "sha256": "d06307fd96b39fae3b934d3a725dd4333c86b046b7b518b94448e1af84de8a30",
+      "gitBlobSha1": "86b9b8dc837dfddcfeb128714da77cd929bbebec"
+    },
+    "view/uniapp-ts/src/components/ThemePage.vue": {
+      "bytes": 424,
+      "sha256": "c9105bbc13439df895dfc394cd3fe5fa30886bc11869c29c37991f4e55aace67",
+      "gitBlobSha1": "c2c7eb0d2c31764a8a15566111a7b5d58f27c803"
+    },
+    "view/uniapp-ts/src/composables/useLegacyNewsListEntry.ts": {
+      "bytes": 9285,
+      "sha256": "a5e5324caf98548078dd40ef9ff1f5514bcd57565d06997f75ebddce37041068",
+      "gitBlobSha1": "61505a390d070bd039d4415677b47561bbb315ad"
+    },
+    "view/uniapp-ts/src/config/navigation.ts": {
+      "bytes": 26970,
+      "sha256": "db82cf7c273b2830af3d85abdcd331e2c452c794cc242bc81876d56efa93cd40",
+      "gitBlobSha1": "a2964a81361f68b951dfc7284f2555b894a15c0f"
+    },
+    "view/uniapp-ts/src/pages.json": {
+      "bytes": 25904,
+      "sha256": "74c2790e47dff1b7dadfba0d2ce5d17db9077bb191bcd9682a65358931e74f48",
+      "gitBlobSha1": "ce570261d79390651088bac4ff6e6a26a2a721e3"
+    },
+    "view/uniapp-ts/src/pages/article/list.vue": {
+      "bytes": 7979,
+      "sha256": "ed6fea97a31c543ecb846c5fdedce2c1dbc7684a2dddc10dbe8ac8d31f942c38",
+      "gitBlobSha1": "28e88ca31d74bb7d1c62bfb57fef9214ced8f02e"
+    },
+    "view/uniapp-ts/src/stores/theme.ts": {
+      "bytes": 2773,
+      "sha256": "034b01103e9e230b5c318e7e273a1d84ea955eaa7fe465f62f231ff7e7b0b652",
+      "gitBlobSha1": "4fae7cdadc8102135c338ae13481222572fe5f5e"
+    },
+    "view/uniapp-ts/src/utils/request.ts": {
+      "bytes": 5670,
+      "sha256": "06e13d1b841eb7600466a8ca49eac15d74f2d373acb5ac4438888b9e26d3bd6a",
+      "gitBlobSha1": "12471fa5af126d9e43b7d9c9566afe06e6d3b8f6"
+    },
+    "workers-ts/src/services/content/FabRouteRegistry.ts": {
+      "bytes": 27048,
+      "sha256": "1994201a7c60e4b6ef5132d315e2429af22715c34f4d08e80e5f2da0596cf512",
+      "gitBlobSha1": "5e41b7fbb539a1b2aa146a496270df8a011f6f72"
+    }
+  },
+  "priorFailureGatePreserved": true,
+  "noBusinessLogicOrApiSourceChanged": true
+}
