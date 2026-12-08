@@ -228,7 +228,11 @@ function read(file:NativePath,options:NativeOptions,view:View):ReturnType<typeof
  const encoding=typeof options==='string'?options:options?.encoding;
  if(encoding&&encoding!=='utf8'&&encoding!=='utf-8')throw Error('Refund historical reader requires exact UTF8 or bytes');
  const decoded=typeof value==='string'?value:decode(value);
- const current=projectCurrentProviderReaderPredecessor(name,projectApprovedDependencyPredecessor(name,projectSeckillVisibilityPredecessor(name,decoded)));
+ const afterSeckill=projectSeckillVisibilityPredecessor(name,decoded);
+ // The two named provider-reader sources enter that physical readport once.
+ // It owns the D310 recharge selector inverse; never pre-project it twice.
+ const dependencyView=isCurrentProviderReaderSource(name)?afterSeckill:projectApprovedDependencyPredecessor(name,afterSeckill);
+ const current=projectCurrentProviderReaderPredecessor(name,dependencyView);
  const physical=bargainDetail?projectBargainDetailPredecessor(name,current)
   :name==='.github/workflows/workers-runtime-linux.yml'?projectWorkflowToPurchasedOperations(current)
   :uniPages?projectUniPagesReviewInvoicePredecessor(current):current;

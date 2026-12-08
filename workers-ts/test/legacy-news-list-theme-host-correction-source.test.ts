@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TextDecoder } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import { projectAdminReadLegacyEntryHistoricalInput } from './helpers/adminReadLegacyEntryHistoricalInput';
 
 const root = resolve(import.meta.dirname, '../..');
 const physical = (file: string) => readFileSync(resolve(root, file));
@@ -52,7 +53,14 @@ describe('D307 real ThemePage host corrective source history, not a deployment a
     expect(proof.priorFailureGatePreserved).toBe(true);
     expect(proof.noBusinessLogicOrApiSourceChanged).toBe(true);
     expect(Object.keys(proof.protectedUnchangedInputs)).toHaveLength(13);
-    for (const [file, expected] of Object.entries(proof.protectedUnchangedInputs)) expect(image(physical(file))).toEqual(expected);
+    for (const [file, expected] of Object.entries(proof.protectedUnchangedInputs)) {
+      // The later approved dependency repair changes just the exact partition
+      // input digest. Retain this dated ThemePage guard observation unchanged.
+      const actual = physical(file);
+      const dated = file === 'view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs'
+        ? Buffer.from(projectAdminReadLegacyEntryHistoricalInput(file, actual.toString('utf8')), 'utf8') : actual;
+      expect(image(dated)).toEqual(expected);
+    }
   });
   it.each(proof.sources)('reconstructs exact prior failed-source bytes for $file and rejects corrupt or already-projected images', row => {
     const now = physical(row.file);

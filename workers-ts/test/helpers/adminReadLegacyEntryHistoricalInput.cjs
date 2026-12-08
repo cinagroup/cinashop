@@ -5,6 +5,7 @@ const {createHash}=require('node:crypto');
 const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {TextDecoder}=require('node:util');
+const {projectMinimatchPatchPredecessor}=require('../../../view/uniapp-ts/scripts/minimatch-patch-source-continuity.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const decode=bytes=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
 const raw=readFileSync(resolve(__dirname,'../fixtures/admin-read-legacy-entry-predecessors-20261208.json'));
@@ -51,6 +52,10 @@ function matches(bytes,image){
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')===image.gitBlobSha1;
 }
 function projectAdminReadLegacyEntryHistoricalInput(file,source){
+  // The older compiler-budget proof receives the physical current guard via
+  // this exact latest historical chain, not through the runtime partition.
+  if(file==='view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs')
+    return projectMinimatchPatchPredecessor(file,source);
   const row=proof.sources.find(entry=>entry.file===file);
   if(!row)return source;
   if(typeof source!=='string')throw Error('Admin read legacy entry complete current source differs');

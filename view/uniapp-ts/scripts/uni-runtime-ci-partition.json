@@ -3,14 +3,14 @@
   "predecessorCommit": "c8e489d49e82632c127b18fc4cd4046dd032a358",
   "predecessorTree": "38faa04aa197bb3090138e1c1e14cb943cd58e4b",
   "package": {
-    "bytes": 13529,
-    "sha256": "8dadbccf7ae03c8b040267766eceb0dadcc9bb30cf29506db439790619273555",
-    "gitBlobSha1": "1aca16ba1f699571b55d8856c320b6e74adaf88c"
+    "bytes": 13531,
+    "sha256": "f30a220de4ce3c7ad25b6388abb5f7a9559167cfb4e76317fed8fbbba75b7a3e",
+    "gitBlobSha1": "9386fb8b355b5f49c9c03a3307f2476233f8cf5f"
   },
   "packageLock": {
-    "bytes": 422076,
-    "sha256": "c677671514769461c6c770194ec093168453c21aba24c09be389eb949eb0b3fe",
-    "gitBlobSha1": "0635ebf04990d513eabc0924e15384e7f403ce62"
+    "bytes": 422064,
+    "sha256": "1a7a052379dea019834fee2d637536d946dff4fe774d944a80d21864a6abc3c0",
+    "gitBlobSha1": "13211d5ec8b983c89fd48e4bfea32b2e20cd961f"
   },
   "toolchain": {
     "sha256": "65d096430237769112d4feef7434d3d9eb76663af532c5291344632c0449a9b4",

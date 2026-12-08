@@ -23,9 +23,15 @@ const predecessorHashes = {
   'view/uniapp-ts/scripts/d3-advisory-gate.test.cjs': 'b2c7c605d185d4865cddb1586049c29003825c027d86c5d533934d4a836ec871',
   'view/uniapp-ts/scripts/minimatch-consumer-boundary.test.cjs': 'eba5824a3a34cf5dfecdfb78253c421ef8e517cf8ccd645e663171605ab8155d',
   'view/uniapp-ts/scripts/terser-ws-source-continuity.cjs': 'fed8d126a601495c1333852ba7d21179378fccff160c7e475c9966631054306a',
+  'view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs': '23d1969ec31bd7a0fa51e0757a2468700a0fad8d053a0042b3520f473770da11',
+  'view/uniapp-ts/scripts/uni-runtime-ci-partition.json': '7c61e301e73aaa8a6bea4f15d98aa62a92ea0759699db84ea7c3eec431dbe9dc',
   'workers-ts/test/admin-read-legacy-entry-source-continuity.test.ts': 'ee83b2d57637713e8a8ee6b85b376829ff722822a941c512703e758e425ea1be',
+  'workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs': 'f75cc3c658bfa4f509bb0a03fc744653c5af24142ccbbe323be4a56a46c7498b',
   'workers-ts/test/helpers/approvedDependencySourceBinding.ts': 'c9afeedd3600e74263f3a87ab226279badc9bf0fd31eb00b5b8e9fcc4f5d38e0',
+  'workers-ts/test/helpers/currentProviderReaderSourceBinding.ts': '3161c031afa64d9654d2db5ec9d120657cc2a9b1bb105d68e2edcf0df3dbb9cb',
+  'workers-ts/test/helpers/currentProviderTransportSourceContinuity.ts': '1a2b649730da20cc2a11cf1b7a6666dd46852f3213366037684e0e7733111c09',
   'workers-ts/test/helpers/rechargeRefundSourceContinuity.ts': 'f47db7641ad6ac809995058ad89ab012da39d7ebb9be2372896ea78211db313f',
+  'workers-ts/test/legacy-news-list-theme-host-correction-source.test.ts': '9b3b821bc657a5324e23611501aedcc76cb140acccce131ccd302e72e1459f9d',
   'workers-ts/test/pc-projection-author-historical-inputs.test.ts': 'd25618a01c9a7ce2fecf270cb5e684cf388d177ae3b2d33cedb30c5ed0604d5f',
   'workers-ts/test/post-merge-source-binding.test.ts': 'b6b462d60fa2bd16724fabe6ba49e4692129b72172ae5b19afdf264b41408f38',
 };
@@ -98,4 +104,19 @@ test('approved minimatch patch binds the physical audit lock without changing an
     '781507e6d3f23f0597807fe02c2bed99c458522ae1d4763d37720caed3808d13');
   assert.equal(hash(physical('view/uniapp-ts/vendor/minimatch-official-source-20261101.json')),
     '8e6462b8c95ffc933ecce62e0755870e4d61e06006ee5bc8bc882132b71bb5ec');
+  // The mandatory physical partition guard binds the same approved current
+  // package/lock inputs, preserving every command and all seven group ranges.
+  const manifestFile = 'view/uniapp-ts/scripts/uni-runtime-ci-partition.json';
+  const gateFile = 'view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs';
+  const packageFile = 'view/uniapp-ts/package.json';
+  const identity = source => ({ bytes: Buffer.byteLength(source), sha256: hash(source),
+    gitBlobSha1: createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0`).update(source).digest('hex') });
+  const currentPartition = JSON.parse(physical(manifestFile)), oldPartition = JSON.parse(previous(manifestFile));
+  assert.deepEqual(oldPartition.package, identity(previous(packageFile)));
+  assert.deepEqual(oldPartition.packageLock, identity(previous(lockFile)));
+  assert.deepEqual(currentPartition, { ...oldPartition, package: identity(physical(packageFile)), packageLock: identity(physical(lockFile)) });
+  const oldManifestSha = hash(previous(manifestFile)), currentManifestSha = hash(physical(manifestFile));
+  const oldLiteral = `const MANIFEST_SHA='${oldManifestSha}';`;
+  assert.equal(previous(gateFile).split(oldLiteral).length, 2);
+  assert.equal(physical(gateFile), previous(gateFile).replace(oldLiteral, `const MANIFEST_SHA='${currentManifestSha}';`));
 });

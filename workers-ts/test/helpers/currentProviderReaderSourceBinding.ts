@@ -1,5 +1,6 @@
 /** Exact pre-successor reader-test view for older source proofs only. */
 import { projectProviderReaderWiring } from './providerHistoricalInputs';
+import { projectApprovedDependencyPredecessor } from './approvedDependencySourceBinding';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -19,6 +20,10 @@ if (proof.version !== 1 || JSON.stringify(proof.sources.map(row => row.file)) !=
 export const isCurrentProviderReaderSource = (file: string) => targets.includes(file);
 
 export function projectCurrentProviderReaderPredecessor(file: string, source: string): string {
+  // This named physical readport owns the exact D310 selector change; peels
+  // once before the older provider/reader wiring layers, never on arbitrary files.
+  if (file === 'workers-ts/test/helpers/rechargeRefundSourceContinuity.ts')
+    source = projectApprovedDependencyPredecessor(file, source);
   source = projectProviderReaderWiring(file, source);
   const row = proof.sources.find(item => item.file === file);
   if (!row) return source;

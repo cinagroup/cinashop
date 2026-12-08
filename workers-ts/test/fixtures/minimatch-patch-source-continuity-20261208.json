@@ -444,6 +444,51 @@
       ]
     },
     {
+      "file": "view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs",
+      "current": {
+        "bytes": 10666,
+        "sha256": "26a63747ab8fdf27583c9ca08d725b26a760e349859e791d7d16854043218530",
+        "gitBlobSha1": "2b481444b6cd8868a68a7f4ea3a77ea11f5b299a"
+      },
+      "predecessor": {
+        "bytes": 10666,
+        "sha256": "23d1969ec31bd7a0fa51e0757a2468700a0fad8d053a0042b3520f473770da11",
+        "gitBlobSha1": "a8523840f971dd2c292a68b2888fcdcfe75829c2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 930,
+          "afterBase64": "Y29uc3QgTUFOSUZFU1RfU0hBPSc2YTI5NjVlYTcyMTY1OGIzZjk2OTJkODVhNjVjNTYwMThjN2M3OTYyYzRkOTUzMmRlNTc3OWZlY2U4Y2MxMmJhJzsK",
+          "beforeBase64": "Y29uc3QgTUFOSUZFU1RfU0hBPSc3YzYxZTMwMWU3M2FhYThhNmJlYTRmMTVkOThhYTYyYTkyZWEwNzU5Njk5ZGI4NGVhN2MzZWVjNDMxZGJlOWRjJzsK"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/uni-runtime-ci-partition.json",
+      "current": {
+        "bytes": 1949,
+        "sha256": "6a2965ea721658b3f9692d85a65c56018c7c7962c4d9532de5779fece8cc12ba",
+        "gitBlobSha1": "1e1eb1f9d2bce8c69def98103b9941665caa3de4"
+      },
+      "predecessor": {
+        "bytes": 1949,
+        "sha256": "7c61e301e73aaa8a6bea4f15d98aa62a92ea0759699db84ea7c3eec431dbe9dc",
+        "gitBlobSha1": "df7fe94788feb0fb4fac3d52d6fbb042b1c90749"
+      },
+      "inverseEdits": [
+        {
+          "offset": 192,
+          "afterBase64": "ICAgICJieXRlcyI6IDEzNTMxLAogICAgInNoYTI1NiI6ICJmMzBhMjIwZGU0Y2UzYzdhZDI1YjYzODhhYmI1ZjdhOTU1OTE2N2NmYjRlNzYzMTdmZWQ4ZmJiYmE3NWI3YTNlIiwKICAgICJnaXRCbG9iU2hhMSI6ICI5Mzg2ZmI4YjM1NWI1ZjQ5YzljMDNhMzMwN2YyNDc2MjMzZjhjZjVmIgo=",
+          "beforeBase64": "ICAgICJieXRlcyI6IDEzNTI5LAogICAgInNoYTI1NiI6ICI4ZGFkYmNjZjdhZTAzYzhiMDQwMjY3NzY2ZWNlYjBkYWRjYzliYjMwY2YyOTUwNmRiNDM5NzkwNjE5MjczNTU1IiwKICAgICJnaXRCbG9iU2hhMSI6ICIxYWNhMTZiYTFmNjk5NTcxYjU1ZDg4NTZjMzIwYjZlNzRhZGFmODhjIgo="
+        },
+        {
+          "offset": 380,
+          "afterBase64": "ICAgICJieXRlcyI6IDQyMjA2NCwKICAgICJzaGEyNTYiOiAiMWE3YTA1MjM3OWRlYTAxOTgzNGZlZTJkNjM3NTM2ZDk0NmRmZjRmZTc3NGQ5NDRhODBkMjE4NjRhNmFiYzNjMCIsCiAgICAiZ2l0QmxvYlNoYTEiOiAiMTMyMTFkNWVjOGI5ODNjODlmZDQ4ZTRiZmVhMzJiMmUyMGNkOTYxZiIK",
+          "beforeBase64": "ICAgICJieXRlcyI6IDQyMjA3NiwKICAgICJzaGEyNTYiOiAiYzY3NzY3MTUxNDc2OTQ2MWM2Yzc3MDE5NGVjMDkzMTY4NDUzYzIxYWJhMjRjMDliZTM4OWViOTQ5ZWIwYjNmZSIsCiAgICAiZ2l0QmxvYlNoYTEiOiAiMDYzNWViZjA0OTkwZDUxM2VhYmMwOTI0ZTE1Mzg0ZTdmNDAzY2U2MiIK"
+        }
+      ]
+    },
+    {
       "file": "workers-ts/test/admin-read-legacy-entry-source-continuity.test.ts",
       "current": {
         "bytes": 8094,
@@ -479,6 +524,31 @@
       ]
     },
     {
+      "file": "workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs",
+      "current": {
+        "bytes": 4849,
+        "sha256": "2053ca323a07bf67e8a87751e144e7b7769e257b02b5aebae11016ed8276d8b7",
+        "gitBlobSha1": "78680ccb20bd0748019ff3566947efda6e7e5bf2"
+      },
+      "predecessor": {
+        "bytes": 4448,
+        "sha256": "f75cc3c658bfa4f509bb0a03fc744653c5af24142ccbbe323be4a56a46c7498b",
+        "gitBlobSha1": "4f56113ca25770030e958162f2e295bfe5d810f7"
+      },
+      "inverseEdits": [
+        {
+          "offset": 330,
+          "afterBase64": "Y29uc3Qge3Byb2plY3RNaW5pbWF0Y2hQYXRjaFByZWRlY2Vzc29yfT1yZXF1aXJlKCcuLi8uLi8uLi92aWV3L3VuaWFwcC10cy9zY3JpcHRzL21pbmltYXRjaC1wYXRjaC1zb3VyY2UtY29udGludWl0eS5janMnKTsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 3508,
+          "afterBase64": "ICAvLyBUaGUgb2xkZXIgY29tcGlsZXItYnVkZ2V0IHByb29mIHJlY2VpdmVzIHRoZSBwaHlzaWNhbCBjdXJyZW50IGd1YXJkIHZpYQogIC8vIHRoaXMgZXhhY3QgbGF0ZXN0IGhpc3RvcmljYWwgY2hhaW4sIG5vdCB0aHJvdWdoIHRoZSBydW50aW1lIHBhcnRpdGlvbi4KICBpZihmaWxlPT09J3ZpZXcvdW5pYXBwLXRzL3NjcmlwdHMvdW5pLXJ1bnRpbWUtY2ktcGFydGl0aW9uLmNqcycpCiAgICByZXR1cm4gcHJvamVjdE1pbmltYXRjaFBhdGNoUHJlZGVjZXNzb3IoZmlsZSxzb3VyY2UpOwo=",
+          "beforeBase64": ""
+        }
+      ]
+    },
+    {
       "file": "workers-ts/test/helpers/approvedDependencySourceBinding.ts",
       "current": {
         "bytes": 656,
@@ -509,11 +579,61 @@
       ]
     },
     {
+      "file": "workers-ts/test/helpers/currentProviderReaderSourceBinding.ts",
+      "current": {
+        "bytes": 3110,
+        "sha256": "549c948474df877dccf272c003cfa850dd74728f573e2a85abb2f2ad0938d63c",
+        "gitBlobSha1": "069994d16c93d3be2df1efff9cfa703ce213f7fa"
+      },
+      "predecessor": {
+        "bytes": 2718,
+        "sha256": "3161c031afa64d9654d2db5ec9d120657cc2a9b1bb105d68e2edcf0df3dbb9cb",
+        "gitBlobSha1": "25ab42f8e4a1dcb0eafb12177f59a256109ff112"
+      },
+      "inverseEdits": [
+        {
+          "offset": 148,
+          "afterBase64": "aW1wb3J0IHsgcHJvamVjdEFwcHJvdmVkRGVwZW5kZW5jeVByZWRlY2Vzc29yIH0gZnJvbSAnLi9hcHByb3ZlZERlcGVuZGVuY3lTb3VyY2VCaW5kaW5nJzsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 1772,
+          "afterBase64": "ICAvLyBUaGlzIG5hbWVkIHBoeXNpY2FsIHJlYWRwb3J0IG93bnMgdGhlIGV4YWN0IEQzMTAgc2VsZWN0b3IgY2hhbmdlOyBwZWVscwogIC8vIG9uY2UgYmVmb3JlIHRoZSBvbGRlciBwcm92aWRlci9yZWFkZXIgd2lyaW5nIGxheWVycywgbmV2ZXIgb24gYXJiaXRyYXJ5IGZpbGVzLgogIGlmIChmaWxlID09PSAnd29ya2Vycy10cy90ZXN0L2hlbHBlcnMvcmVjaGFyZ2VSZWZ1bmRTb3VyY2VDb250aW51aXR5LnRzJykKICAgIHNvdXJjZSA9IHByb2plY3RBcHByb3ZlZERlcGVuZGVuY3lQcmVkZWNlc3NvcihmaWxlLCBzb3VyY2UpOwo=",
+          "beforeBase64": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/currentProviderTransportSourceContinuity.ts",
+      "current": {
+        "bytes": 5857,
+        "sha256": "6f0258e4096c752d4e0022874c5bfb646772e4ae8f24b995719b46ed389e3081",
+        "gitBlobSha1": "1f7f02a95e7023c7e015e70ccbed7fb01d64e203"
+      },
+      "predecessor": {
+        "bytes": 5484,
+        "sha256": "1a2b649730da20cc2a11cf1b7a6666dd46852f3213366037684e0e7733111c09",
+        "gitBlobSha1": "aa5092b2611d13271a8d4d8766015e1e97d75880"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1211,
+          "afterBase64": "aW1wb3J0IHsgcHJvamVjdEFwcHJvdmVkRGVwZW5kZW5jeVByZWRlY2Vzc29yIH0gZnJvbSAnLi9hcHByb3ZlZERlcGVuZGVuY3lTb3VyY2VCaW5kaW5nJzsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 4156,
+          "afterBase64": "ICAvLyBUaGlzIGRpcmVjdCBwaHlzaWNhbCBwcm9vZiBhbHNvIG9ic2VydmVzIHRoZSBEMzEwIHBvc3QtbWVyZ2UgRkQgdGVzdC4KICAvLyBUaGUgcmVmdW5kIGZpbGUgcmVhZGVyIGVudGVycyBzZXBhcmF0ZWx5IHZpYSB0aGUgYWxyZWFkeS1zdGFnZWQgcG9ydC4KICBpZiAoZmlsZSA9PT0gJ3dvcmtlcnMtdHMvdGVzdC9wb3N0LW1lcmdlLXNvdXJjZS1iaW5kaW5nLnRlc3QudHMnKQogICAgc291cmNlID0gcHJvamVjdEFwcHJvdmVkRGVwZW5kZW5jeVByZWRlY2Vzc29yKGZpbGUsIHNvdXJjZSk7Cg==",
+          "beforeBase64": ""
+        }
+      ]
+    },
+    {
       "file": "workers-ts/test/helpers/rechargeRefundSourceContinuity.ts",
       "current": {
-        "bytes": 19074,
-        "sha256": "b8b9bcdb6f9afe03b71c4a106ee2b6cf15e4ccb67b65aa05454e677316965c7a",
-        "gitBlobSha1": "a29724ecb8403981d88009f11d1152cb36c776c6"
+        "bytes": 19348,
+        "sha256": "0299149fe8f8f499276ee2000d0905f5a2f891b5fd7189c2eb64ec2b11621ba7",
+        "gitBlobSha1": "bd92f6c0dab2b6aaccbea508fa42c9df7e2b84de"
       },
       "predecessor": {
         "bytes": 19021,
@@ -530,6 +650,36 @@
           "offset": 16782,
           "afterBase64": "IGNvbnN0IGFwcHJvdmVkRGVwZW5kZW5jeT1pc01pbmltYXRjaFBhdGNoU291cmNlKG5hbWUpfHxuYW1lPT09J3ZpZXcvdW5pYXBwLXRzL3NjcmlwdHMvZDMtYWR2aXNvcnktZ2F0ZS5iYXNlbGluZS5qc29uJwo=",
           "beforeBase64": "IGNvbnN0IGFwcHJvdmVkRGVwZW5kZW5jeT1uYW1lPT09J3ZpZXcvdW5pYXBwLXRzL3NjcmlwdHMvZDMtYWR2aXNvcnktZ2F0ZS5iYXNlbGluZS5qc29uJwo="
+        },
+        {
+          "offset": 17557,
+          "afterBase64": "IGNvbnN0IGFmdGVyU2Vja2lsbD1wcm9qZWN0U2Vja2lsbFZpc2liaWxpdHlQcmVkZWNlc3NvcihuYW1lLGRlY29kZWQpOwogLy8gVGhlIHR3byBuYW1lZCBwcm92aWRlci1yZWFkZXIgc291cmNlcyBlbnRlciB0aGF0IHBoeXNpY2FsIHJlYWRwb3J0IG9uY2UuCiAvLyBJdCBvd25zIHRoZSBEMzEwIHJlY2hhcmdlIHNlbGVjdG9yIGludmVyc2U7IG5ldmVyIHByZS1wcm9qZWN0IGl0IHR3aWNlLgogY29uc3QgZGVwZW5kZW5jeVZpZXc9aXNDdXJyZW50UHJvdmlkZXJSZWFkZXJTb3VyY2UobmFtZSk/YWZ0ZXJTZWNraWxsOnByb2plY3RBcHByb3ZlZERlcGVuZGVuY3lQcmVkZWNlc3NvcihuYW1lLGFmdGVyU2Vja2lsbCk7CiBjb25zdCBjdXJyZW50PXByb2plY3RDdXJyZW50UHJvdmlkZXJSZWFkZXJQcmVkZWNlc3NvcihuYW1lLGRlcGVuZGVuY3lWaWV3KTsK",
+          "beforeBase64": "IGNvbnN0IGN1cnJlbnQ9cHJvamVjdEN1cnJlbnRQcm92aWRlclJlYWRlclByZWRlY2Vzc29yKG5hbWUscHJvamVjdEFwcHJvdmVkRGVwZW5kZW5jeVByZWRlY2Vzc29yKG5hbWUscHJvamVjdFNlY2tpbGxWaXNpYmlsaXR5UHJlZGVjZXNzb3IobmFtZSxkZWNvZGVkKSkpOwo="
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/legacy-news-list-theme-host-correction-source.test.ts",
+      "current": {
+        "bytes": 4676,
+        "sha256": "bc82ad2aa23563e2710e281568d5fec78307c1b07bc786d8719670dd33ff7072",
+        "gitBlobSha1": "34d80501b3d62248fab8b011ed1dd59db25644a0"
+      },
+      "predecessor": {
+        "bytes": 4169,
+        "sha256": "9b3b821bc657a5324e23611501aedcc76cb140acccce131ccd302e72e1459f9d",
+        "gitBlobSha1": "ebf51c3a8cf6f0fa477f0d5a60028a06bcfbf417"
+      },
+      "inverseEdits": [
+        {
+          "offset": 207,
+          "afterBase64": "aW1wb3J0IHsgcHJvamVjdEFkbWluUmVhZExlZ2FjeUVudHJ5SGlzdG9yaWNhbElucHV0IH0gZnJvbSAnLi9oZWxwZXJzL2FkbWluUmVhZExlZ2FjeUVudHJ5SGlzdG9yaWNhbElucHV0JzsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 3465,
+          "afterBase64": "ICAgIGZvciAoY29uc3QgW2ZpbGUsIGV4cGVjdGVkXSBvZiBPYmplY3QuZW50cmllcyhwcm9vZi5wcm90ZWN0ZWRVbmNoYW5nZWRJbnB1dHMpKSB7CiAgICAgIC8vIFRoZSBsYXRlciBhcHByb3ZlZCBkZXBlbmRlbmN5IHJlcGFpciBjaGFuZ2VzIGp1c3QgdGhlIGV4YWN0IHBhcnRpdGlvbgogICAgICAvLyBpbnB1dCBkaWdlc3QuIFJldGFpbiB0aGlzIGRhdGVkIFRoZW1lUGFnZSBndWFyZCBvYnNlcnZhdGlvbiB1bmNoYW5nZWQuCiAgICAgIGNvbnN0IGFjdHVhbCA9IHBoeXNpY2FsKGZpbGUpOwogICAgICBjb25zdCBkYXRlZCA9IGZpbGUgPT09ICd2aWV3L3VuaWFwcC10cy9zY3JpcHRzL3VuaS1ydW50aW1lLWNpLXBhcnRpdGlvbi5janMnCiAgICAgICAgPyBCdWZmZXIuZnJvbShwcm9qZWN0QWRtaW5SZWFkTGVnYWN5RW50cnlIaXN0b3JpY2FsSW5wdXQoZmlsZSwgYWN0dWFsLnRvU3RyaW5nKCd1dGY4JykpLCAndXRmOCcpIDogYWN0dWFsOwogICAgICBleHBlY3QoaW1hZ2UoZGF0ZWQpKS50b0VxdWFsKGV4cGVjdGVkKTsKICAgIH0K",
+          "beforeBase64": "ICAgIGZvciAoY29uc3QgW2ZpbGUsIGV4cGVjdGVkXSBvZiBPYmplY3QuZW50cmllcyhwcm9vZi5wcm90ZWN0ZWRVbmNoYW5nZWRJbnB1dHMpKSBleHBlY3QoaW1hZ2UocGh5c2ljYWwoZmlsZSkpKS50b0VxdWFsKGV4cGVjdGVkKTsK"
         }
       ]
     },

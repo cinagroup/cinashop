@@ -13,6 +13,7 @@ import { projectOutLabelRunnerPredecessor } from './outProductLabelRunnerSourceC
 import { projectUnitDiscoveryPredecessor } from './unitDiscoverySourceContinuity';
 import { projectProviderHistoricalInput } from './providerHistoricalInputs';
 import { projectCurrentProviderReaderPredecessor } from './currentProviderReaderSourceBinding';
+import { projectApprovedDependencyPredecessor } from './approvedDependencySourceBinding';
 import { projectWorkflowToPurchasedOperations } from './historicalWorkflowPackageBridge';
 import { projectProviderTransportFromPublicProductEstimateView, providerTransportSourceContinuity } from './providerTransportSourceContinuity';
 
@@ -56,6 +57,10 @@ function projectToPurchasedOperations(file: string, source: string): string {
 
 /** Entry for a complete physical source; every selected successor has one exact admissible image. */
 export function projectCurrentSourceToPurchasedOperations(file: string, source: string): string {
+  // This direct physical proof also observes the D310 post-merge FD test.
+  // The refund file reader enters separately via the already-staged port.
+  if (file === 'workers-ts/test/post-merge-source-binding.test.ts')
+    source = projectApprovedDependencyPredecessor(file, source);
   source = projectCurrentProviderReaderPredecessor(file, source);
   if (file === '.github/workflows/workers-runtime-linux.yml') source = projectWorkflowToPurchasedOperations(source);
   return projectToPurchasedOperations(file, source);

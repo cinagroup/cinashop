@@ -8,7 +8,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const blob = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 const decode = bytes => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
 const raw = readFileSync(resolve(__dirname, '../../../workers-ts/test/fixtures/minimatch-patch-source-continuity-20261208.json'));
-if (hash(raw) !== 'e42ba7c89724857f332f088aa693166343bee49d0153e33b877f96c73017814f') throw Error('Approved minimatch immutable proof differs');
+if (hash(raw) !== '7743dc696bd4bcb29d47647c246450950101bec662c6762bdeb49116191d6a63') throw Error('Approved minimatch immutable proof differs');
 const proof = JSON.parse(decode(raw));
 const files = [
   'view/common/language-core-minimatch.test.mjs',
@@ -22,9 +22,15 @@ const files = [
   'view/uniapp-ts/scripts/d3-advisory-gate.test.cjs',
   'view/uniapp-ts/scripts/minimatch-consumer-boundary.test.cjs',
   'view/uniapp-ts/scripts/terser-ws-source-continuity.cjs',
+  'view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs',
+  'view/uniapp-ts/scripts/uni-runtime-ci-partition.json',
   'workers-ts/test/admin-read-legacy-entry-source-continuity.test.ts',
+  'workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs',
   'workers-ts/test/helpers/approvedDependencySourceBinding.ts',
+  'workers-ts/test/helpers/currentProviderReaderSourceBinding.ts',
+  'workers-ts/test/helpers/currentProviderTransportSourceContinuity.ts',
   'workers-ts/test/helpers/rechargeRefundSourceContinuity.ts',
+  'workers-ts/test/legacy-news-list-theme-host-correction-source.test.ts',
   'workers-ts/test/pc-projection-author-historical-inputs.test.ts',
   'workers-ts/test/post-merge-source-binding.test.ts',
 ];

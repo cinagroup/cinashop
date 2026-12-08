@@ -14,7 +14,7 @@ const sha=value=>createHash('sha256').update(value).digest('hex');
 const image=bytes=>({bytes:bytes.length,sha256:sha(bytes),gitBlobSha1:createHash('sha1')
   .update('blob '+bytes.length+'\0').update(bytes).digest('hex')});
 const manifestRaw=readFileSync(resolve(__dirname,'uni-runtime-ci-partition.json'));
-const MANIFEST_SHA='7c61e301e73aaa8a6bea4f15d98aa62a92ea0759699db84ea7c3eec431dbe9dc';
+const MANIFEST_SHA='6a2965ea721658b3f9692d85a65c56018c7c7962c4d9532de5779fece8cc12ba';
 assert.equal(sha(manifestRaw),MANIFEST_SHA,'exact Uni runtime partition manifest bytes');
 const parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(manifestRaw));
 const canonicalManifestSha=sha(JSON.stringify(parsed));
