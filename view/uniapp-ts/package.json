@@ -113,6 +113,12 @@
     "follow-redirects": "1.16.2",
     "unplugin-auto-import": {
       "minimatch": "11.0.10"
+    },
+    "cross-env@7.0.3": {
+      "cross-spawn": "7.1.1"
+    },
+    "execa@5.1.1": {
+      "cross-spawn": "7.1.1"
     }
   }
 }

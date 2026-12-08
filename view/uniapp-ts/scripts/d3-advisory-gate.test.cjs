@@ -16,6 +16,7 @@ assert.equal(createHash('sha256').update(preTerserWsBaselineBytes).digest('hex')
 const preTerserWsBaseline = JSON.parse(preTerserWsBaselineBytes.toString('utf8'));
 require('./terser-ws-source-continuity.test.cjs');
 require('./minimatch-patch-source-continuity.test.cjs');
+require('./cross-spawn-compat-source-continuity.test.cjs');
 const preRangeBaselineBytes = readFileSync(resolve(__dirname, "d3-advisory-gate.pre-minimatch-range-20261105.baseline.json"));
 const preRangeBaseline = JSON.parse(preRangeBaselineBytes.toString("utf8"));
 const preSecurityBaselineBytes = readFileSync(resolve(__dirname, "d3-advisory-gate.pre-security-backports-20261028.baseline.json"));

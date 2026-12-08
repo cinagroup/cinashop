@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "cross-spawn",
+    "version": "7.1.1",
+    "tarball": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.1.tgz",
+    "integrity": "sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==",
+    "archiveSha256": "362828f7bf26b4140738209c146c9ba65aa9e1ffa9005a289ac9e24b26fc7c05",
+    "files": [
+      {
+        "path": "LICENSE",
+        "sha256": "aaa78451b6fecd1b9c4594c796c133c0e90cad100372ff8bc6de615e9ef9adf1",
+        "size": 1105,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "sha256": "cca0429a9e233f13cfef9726d1f2b3018eb51611e7b2673f3d2527c184224a23",
+        "size": 6674,
+        "mode": 420
+      },
+      {
+        "path": "index.js",
+        "sha256": "b8e01cb18ba87ee1b0e5eb2eb1ce6cbb25a2bdd229f9e08671f8a10ed7e3ad35",
+        "size": 1192,
+        "mode": 420
+      },
+      {
+        "path": "lib/enoent.js",
+        "sha256": "0f9aab5c708991cf01d3fda557318c4600a46071138742ee8596244f7fd73ef5",
+        "size": 1471,
+        "mode": 420
+      },
+      {
+        "path": "lib/parse.js",
+        "sha256": "2b0833e03b2cc98b70ed337e5fec7f6929d26fe717ff3f8499e3cf2380457135",
+        "size": 4345,
+        "mode": 420
+      },
+      {
+        "path": "lib/util/escape.js",
+        "sha256": "7009f31c0a9a8a40efd61445b79558de47da9dc8c30b405c02d8b49902d649f7",
+        "size": 4083,
+        "mode": 420
+      },
+      {
+        "path": "lib/util/readShebang.js",
+        "sha256": "db43f4cd694638b5bc9d2f5ce8d215d1a1a6780ceeffec6412327098b52bbee9",
+        "size": 741,
+        "mode": 420
+      },
+      {
+        "path": "lib/util/resolveCommand.js",
+        "sha256": "34480358d5be44e7349b78ce7fcad57f85b3264408b5333acd4455297e12fdfe",
+        "size": 1791,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "sha256": "80e326ff59f86b09a9bab36800cdc1b40f5e796539c966103c5305d7990b7be1",
+        "size": 1582,
+        "mode": 420
+      }
+    ]
+  }
+}

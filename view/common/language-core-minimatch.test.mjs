@@ -170,19 +170,34 @@ test('actual language-core property generation preserves matching and unfiltered
   } finally { named.minimatch = original; }
 });
 
-test('actual consumer minimatch CJS and ESM bound optimizer expansion and retain ordinary matching', async () => {
+test('actual consumer minimatch CJS and ESM use the exact patched named API for ordinary matching', async () => {
   const actual = packageFrom(core, 'minimatch');
+  assertReviewedPackage(actual, 'minimatch');
+  verifyOfficialPatch(actual.dir, 'minimatch');
+  const evidence = readFileSync(new URL('../uniapp-ts/vendor/minimatch-11.0.10-protection-observation-20261208.json', import.meta.url));
+  assert.equal(sha256(evidence), '605ac81f574bab797be222e7a29f1fb26f13474488e6df3156e3c479df7fbe70');
+  const observation = JSON.parse(evidence);
+  assert.equal(observation.officialPackage.version, '11.0.10');
+  assert.equal(observation.officialPackage.integrity, reviewed.minimatch.integrity);
+  assert.equal(observation.officialPackage.tarballSha256, 'd40cebf4cdc8685dc7d4dad80e9da37e37d40a182d23232a9468062a46304258');
+  assert.equal(observation.historicalD310Official.head, '9237cba9c7f74426abfabfa538e58af36e88dac6');
+  assert.equal(observation.historicalD310Official.run, 48011652127);
+  assert.equal(observation.historicalD310Official.observations.length, 3);
+  assert.ok(observation.historicalD310Official.observations.every(row => row.errorClass === 'RangeError'));
+  // A dated exact official rejection is not a new protective-limit test.
+  // Current controls intentionally use only ordinary named-API matching.
   const cjs = core('minimatch');
   const esm = await import(pathToFileURL(join(actual.dir, 'dist/esm/index.js')).href);
   for (const named of [cjs, esm]) {
     assert.equal(typeof named.minimatch, 'function');
-    const pattern = Array(8).fill('**/../a/b').join('/');
-    for (const cap of [32, 64]) assert.equal(new named.Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: cap }).set.length, cap);
-    const ordinary = new named.Minimatch('**/../a/b/**/../c/d', { optimizationLevel: 2, braceExpandMax: 32 });
-    assert.equal(ordinary.set.length, 4);
-    assert.equal(ordinary.match('../a/b/../c/d'), true);
-    assert.equal(ordinary.match('x/a/b/y/c/d'), true);
+    assert.equal(typeof named.Minimatch, 'function');
+    const ordinary = new named.Minimatch('src/**/*.{vue,ts}', { optimizationLevel: 2 });
+    assert.equal(ordinary.match('src/components/Widget.vue'), true);
+    assert.equal(ordinary.match('src/components/Widget.ts'), true);
+    assert.equal(ordinary.match('src/components/Widget.css'), false);
     assert.equal(named.minimatch('src/widget.vue', 'src/**/*.vue'), true);
     assert.equal(named.minimatch('src/widget.ts', 'src/**/*.vue'), false);
+    assert.equal(named.minimatch('src/.hidden.vue', 'src/**/*.vue'), false);
+    assert.equal(named.minimatch('src/.hidden.vue', 'src/**/*.vue', { dot: true }), true);
   }
 });

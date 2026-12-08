@@ -58,7 +58,7 @@ describe('D307 real ThemePage host corrective source history, not a deployment a
       // input digest. Retain this dated ThemePage guard observation unchanged.
       const actual = physical(file);
       const dated = file === 'view/uniapp-ts/scripts/uni-runtime-ci-partition.cjs'
-        ? Buffer.from(projectAdminReadLegacyEntryHistoricalInput(file, actual.toString('utf8')), 'utf8') : actual;
+        ? Buffer.from(projectAdminReadLegacyEntryHistoricalInput(file, new TextDecoder('utf-8', { fatal: true }).decode(actual)), 'utf8') : actual;
       expect(image(dated)).toEqual(expected);
     }
   });

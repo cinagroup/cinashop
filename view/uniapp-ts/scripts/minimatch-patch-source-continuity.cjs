@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { isCrossSpawnCompatibilitySource, projectCrossSpawnCompatibilityPredecessor } = require('./cross-spawn-compat-source-continuity.cjs');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const blob = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 const decode = bytes => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
@@ -39,7 +40,7 @@ if (proof.schema !== 'minimatch-patch-source-continuity/v1'
   || proof.predecessorTree !== 'ac35b6d0fe9fc69ead455201e63cb32905b1fbcc'
   || JSON.stringify(proof.sources.map(row => row.file)) !== JSON.stringify(files))
   throw Error('Approved minimatch proof scope differs');
-const isMinimatchPatchSource = file => files.includes(file);
+const isMinimatchPatchSource = file => files.includes(file) || isCrossSpawnCompatibilitySource(file);
 const whole = (bytes, image) => bytes.length === image.bytes && hash(bytes) === image.sha256 && blob(bytes) === image.gitBlobSha1;
 function canonicalBase64(value) {
   if (typeof value !== 'string') throw Error('Approved minimatch exact inverse differs');
@@ -47,7 +48,7 @@ function canonicalBase64(value) {
   if (bytes.toString('base64') !== value) throw Error('Approved minimatch exact inverse differs');
   return bytes;
 }
-function projectMinimatchPatchPredecessor(file, source) {
+function projectD310MinimatchPatchPredecessor(file, source) {
   const row = proof.sources.find(item => item.file === file);
   if (!row) return source;
   if (typeof source !== 'string') throw Error('Approved minimatch complete current source differs');
@@ -69,4 +70,9 @@ function projectMinimatchPatchPredecessor(file, source) {
   if (!whole(previous, row.predecessor)) throw Error('Approved minimatch complete predecessor differs');
   return decode(previous);
 }
-module.exports = { isMinimatchPatchSource, projectMinimatchPatchPredecessor };
+// D310's exact leaf above remains a dated image. Current historical callers
+// first admit the complete newer D311 dependency/compatibility successor.
+function projectMinimatchPatchPredecessor(file, source) {
+  return projectD310MinimatchPatchPredecessor(file, projectCrossSpawnCompatibilityPredecessor(file, source));
+}
+module.exports = { isMinimatchPatchSource, projectMinimatchPatchPredecessor, projectD310MinimatchPatchPredecessor };

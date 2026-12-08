@@ -4,11 +4,14 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
-const { isMinimatchPatchSource, projectMinimatchPatchPredecessor } = require('./minimatch-patch-source-continuity.cjs');
+const { isMinimatchPatchSource, projectD310MinimatchPatchPredecessor: projectMinimatchPatchPredecessor } = require('./minimatch-patch-source-continuity.cjs');
+const { projectCrossSpawnCompatibilityPredecessor } = require('./cross-spawn-compat-source-continuity.cjs');
 const { projectD301TerserWsPredecessor } = require('./terser-ws-source-continuity.cjs');
 const root = resolve(__dirname, '../../..');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const physical = file => readFileSync(resolve(root, file), 'utf8');
+// These existing D310 tests keep their exactly reviewed current-at-D310
+// source images; new physical D311 checks are independently mandatory.
+const physical = file => projectCrossSpawnCompatibilityPredecessor(file, readFileSync(resolve(root, file), 'utf8'));
 const previous = file => projectMinimatchPatchPredecessor(file, physical(file));
 // Independent SHA256 values of the complete actual sources in D309 11e0d7e0.
 const predecessorHashes = {

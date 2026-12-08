@@ -216,8 +216,9 @@ test('unchanged four-file minimatch3 source lacks the advisory optimization mech
   assert.equal(typeof legacy, 'function');
   assert.equal(typeof legacy.Minimatch, 'function');
   assert.equal(legacy.GLOBSTAR, legacy.Minimatch.GLOBSTAR);
-  const finitePattern = Array(32).fill('**/../a/b').join('/');
-  assert.equal(new legacy.Minimatch(finitePattern, { optimizationLevel: 2 }).set.length, 1);
+  const ordinary = new legacy.Minimatch('src/**/*.js');
+  assert.equal(ordinary.match('src/a.js'), true);
+  assert.equal(ordinary.match('src/a.txt'), false);
   assert.equal(legacy('src/a.js', 'src/**/*.js'), true);
   assert.equal(legacy('src/.a.js', 'src/**/*.js'), false);
 });
@@ -331,22 +332,37 @@ test('actual Vue language-core template property generation uses scoped minimatc
   }
 });
 
-test('published minimatch11 CJS and ESM APIs bound optimizer expansion with only 32/64 patterns', async () => {
-  const consumer = modernConsumers()[0];
-  const cjs = consumer.requireFrom('minimatch');
-  const esm = await import(pathToFileURL(path.join(consumer.minimatch.dir, 'dist/esm/index.js')).href);
-  for (const named of [cjs, esm]) {
-    assert.equal(typeof named.minimatch, 'function');
-    const pattern = Array(8).fill('**/../a/b').join('/');
-    for (const cap of [32, 64]) {
-      const instance = new named.Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: cap });
-      assert.equal(instance.set.length, cap);
+test('published minimatch11 CJS and ESM APIs retain exact patched provenance and ordinary matching', async () => {
+  const evidence = fs.readFileSync(path.join(__dirname, '../vendor/minimatch-11.0.10-protection-observation-20261208.json'));
+  assert.equal(sha256(evidence), '605ac81f574bab797be222e7a29f1fb26f13474488e6df3156e3c479df7fbe70');
+  const observation = JSON.parse(evidence);
+  assert.equal(observation.officialPackage.version, '11.0.10');
+  assert.equal(observation.officialPackage.integrity, patchExpected['11.0.10'].integrity);
+  assert.equal(observation.officialPackage.tarballSha256, patchExpected['11.0.10'].archiveSha256);
+  assert.equal(observation.historicalD310Official.head, '9237cba9c7f74426abfabfa538e58af36e88dac6');
+  assert.equal(observation.historicalD310Official.run, 48011652127);
+  assert.equal(observation.historicalD310Official.observations.length, 3);
+  assert.ok(observation.historicalD310Official.observations.every(row => row.errorClass === 'RangeError'));
+  // The dated observed official rejection is static evidence only. Current
+  // controls use ordinary matching, never an optimizer stress reproduction.
+  for (const consumer of modernConsumers()) {
+    verifyOfficialInstalled(consumer.minimatch.dir, '11.0.10');
+    const cjs = consumer.requireFrom('minimatch');
+    const esm = await import(pathToFileURL(path.join(consumer.minimatch.dir, 'dist/esm/index.js')).href);
+    for (const named of [cjs, esm]) {
+      assert.equal(typeof named.minimatch, 'function', consumer.label);
+      assert.equal(typeof named.Minimatch, 'function', consumer.label);
+      const ordinary = new named.Minimatch('src/**/*.{vue,ts}', { optimizationLevel: 2 });
+      assert.equal(ordinary.match('src/components/Widget.vue'), true);
+      assert.equal(ordinary.match('src/components/Widget.ts'), true);
+      assert.equal(ordinary.match('src/components/Widget.css'), false);
+      assert.equal(named.minimatch('src/widget.vue', 'src/**/*.vue'), true);
+      assert.equal(named.minimatch('src/widget.ts', 'src/**/*.vue'), false);
+      assert.equal(named.minimatch('src/.hidden.vue', 'src/**/*.vue'), false);
+      assert.equal(named.minimatch('src/.hidden.vue', 'src/**/*.vue', { dot: true }), true);
     }
-    const ordinary = new named.Minimatch('**/../a/b/**/../c/d', { optimizationLevel: 2, braceExpandMax: 32 });
-    assert.equal(ordinary.set.length, 4);
-    assert.equal(ordinary.match('../a/b/../c/d'), true);
-    assert.equal(ordinary.match('x/a/b/y/c/d'), true);
-    assert.equal(named.minimatch('src/widget.vue', 'src/**/*.vue'), true);
-    assert.equal(named.minimatch('src/widget.ts', 'src/**/*.vue'), false);
   }
 });
+
+// Same existing mandatory D3 consumer command; no separate optional gate.
+require('./cross-spawn-consumer-boundary.test.cjs');

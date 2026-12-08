@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "version": "11.0.10",
+  "officialPackage": {
+    "name": "minimatch",
+    "version": "11.0.10",
+    "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
+    "tarballSha256": "d40cebf4cdc8685dc7d4dad80e9da37e37d40a182d23232a9468062a46304258",
+    "completeOfficialFileReceiptSha256": "0f74ce78432c57b2198c858e108af6be66f87912496f3772b1ed7de1b6752288"
+  },
+  "historicalD310Official": {
+    "head": "9237cba9c7f74426abfabfa538e58af36e88dac6",
+    "tree": "d5710f25648ccf082738b5fb5b63967270bc7ab1",
+    "run": 48011652127,
+    "attempt": 1,
+    "formalSummarySha256": "6936602f6156a629c1f3958ba266b9cd81ee0d228f54eee878c7daa557780739",
+    "failureDiagnosticReceiptSha256": "584dded9a7a91e26f53ccb8026d7eb9f37792bf74a0d55c42dc1ede7b2da5d2e",
+    "observations": [
+      {
+        "jobName": "PC build",
+        "jobId": 147290762522,
+        "actualFailedTestTitle": "actual consumer minimatch CJS and ESM bound optimizer expansion and retain ordinary matching",
+        "errorClass": "RangeError",
+        "jobLogSha256": "866acb9877350baa8afd1dea9d3bee0939f4ce92d04a3fc661e961b91d3e4668",
+        "actualFailedStep": "Verify frontend dependency security regressions"
+      },
+      {
+        "jobName": "Kefu build",
+        "jobId": 147290762405,
+        "actualFailedTestTitle": "actual consumer minimatch CJS and ESM bound optimizer expansion and retain ordinary matching",
+        "errorClass": "RangeError",
+        "jobLogSha256": "d0b5ad399eb0d31aef01dbbb1f65cb62bc2a4f81abf161da879ebe707b51271c",
+        "actualFailedStep": "Verify frontend dependency security regressions"
+      },
+      {
+        "jobName": "UniApp type, runtime and three-platform build execution",
+        "jobId": 147290762482,
+        "actualFailedTestTitle": "published minimatch11 CJS and ESM APIs bound optimizer expansion with only 32/64 patterns",
+        "errorClass": "RangeError",
+        "jobLogSha256": "177b5e895b7a3839eb65b87559a488210fc0538dab9dfdc5ed3bc51cf12178d8",
+        "actualFailedStep": "Run type, test and build contract"
+      }
+    ]
+  },
+  "boundary": "Historical official fail-closed complexity rejection only. No stress input, pattern, reproduction or current protective-limit execution is asserted. D311 current consumer regressions retain only finite ordinary matching and exact official archive provenance."
+}
