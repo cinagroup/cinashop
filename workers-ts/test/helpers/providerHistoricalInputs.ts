@@ -208,11 +208,12 @@ export function projectRechargeNoticeInput(file: string, source: string): string
   return file === proof.noticeInput.file ? reverse(proof.noticeInput, source) : source;
 }
 
-export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);
+const d309LegacyController = 'workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts';
+export const isMembershipInput = (file: string) => file === d309LegacyController || membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
   // The Admin router reaches this older membership reader as actual source.
-  if (file === 'view/admin-ts/src/router/index.ts') source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
+  if (file === 'view/admin-ts/src/router/index.ts' || file === d309LegacyController) source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
   if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, projectInviteDashboardHistoricalInput(file,source));
   if (file === fabRoute.readerWiring.file) {
     // D278 changes only this historical checkpoint reader's selected test.

@@ -1,3 +1,4 @@
+import {projectAdminReadLegacyEntryHistoricalInput} from './helpers/adminReadLegacyEntryHistoricalInput';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -62,7 +63,8 @@ describe('actual Admin seckill and WeChat definition reads and member-clause sou
   const prior=projectD296AdminSeckillWechatMemberClauseHistoricalInput(file,physical);
   expect([Buffer.byteLength(prior),sha(Buffer.from(prior))]).toEqual([133064,'53ff77579e5d6f2f23ecc1a7bf779871b73b0702d9077f59dc0ba7af4f354f24']);
   for(const invalid of [prior,physical+'\n',physical.slice(1),''])expect(()=>projectD296AdminSeckillWechatMemberClauseHistoricalInput(file,invalid)).toThrow('complete current source differs');
-  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');
+  const v1='workers-ts/src/routes/v1/index.ts',physicalV1=readFileSync(resolve(root,v1),'utf8');
+  const unchanged=projectAdminReadLegacyEntryHistoricalInput(v1,physicalV1);
   expect([Buffer.byteLength(unchanged),sha(Buffer.from(unchanged))]).toEqual([201058,'7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19']);
   expect(projectD296AdminSeckillWechatMemberClauseHistoricalInput(v1,unchanged)).toBe(unchanged);
  });

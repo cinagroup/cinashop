@@ -1,4 +1,5 @@
-import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
+import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
+import {restoreAdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
@@ -27,9 +28,12 @@ const d292=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminDecorativeOrder
 describe('actual Admin CMS plus signed customer refund source audit successor',()=>{
  it('binds all2064 real backend AST route rows and exactly three added CMS reads, retaining all previous 869 executable call variants',()=>{
   const current=live(),currentRaw=encode(current);
-  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);
-  expect(current.backend.registeredRoutes).toHaveLength(2104);
-  const d302Raw=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(currentRaw);
+  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1',786753]);
+  expect(current.backend.registeredRoutes).toHaveLength(2106);
+  const d308Raw=restoreAdminReadLegacyEntryAdminReport(currentRaw);
+  expect([sha(d308Raw),d308Raw.byteLength]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);
+  expect(JSON.parse(decodeMembershipAuditBytes(d308Raw)).backend.registeredRoutes).toHaveLength(2104);
+  const d302Raw=restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport(d308Raw);
   expect([sha(d302Raw),d302Raw.byteLength]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);
   expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d302Raw)).backend.registeredRoutes).toHaveLength(2103);
   const d301Raw=restoreD302AdminRefundReasonPointsLedgerEntryAdminReport(d302Raw);

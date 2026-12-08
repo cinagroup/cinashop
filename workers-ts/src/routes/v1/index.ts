@@ -2083,6 +2083,7 @@ v1Routes.get("/admin/city_delivery/records/:id", adminAuth, AdminCityDeliveryRec
 v1Routes.get("/admin/city_delivery/stores", adminAuth, AdminCityDeliveryRecords.stores);
 v1Routes.get('/admin/config/product-category-style', adminAuth, AdminProductCategoryStyle.read);
 v1Routes.get('/admin/config/product-detail-design', adminAuth, AdminProductDetailDesign.read);
+v1Routes.get('/admin/diy/get_product_detail', AdminProductDetailDesign.privateLegacyReadResponse, adminAuth, AdminProductDetailDesign.legacyRead);
 v1Routes.post('/admin/config/product-detail-design/save', adminAuth, AdminProductDetailDesign.save);
 v1Routes.get('/admin/config/product-detail-design/receipt/:operationId', adminAuth, AdminProductDetailDesign.receipt);
 v1Routes.get('/admin/config/user-center-design', adminAuth, AdminUserCenterDesign.read);

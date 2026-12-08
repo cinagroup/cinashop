@@ -99,3 +99,6 @@ require('./combination-definition-route-runtime.test.cjs');
 
 // Retain the exact old no-ID coupon template definition list.
 require('./coupon-template-definition-route-runtime.test.cjs');
+
+// Restore only the documented legacy read-only bill and report entry paths.
+require('./read-only-report-entry-runtime.test.cjs');

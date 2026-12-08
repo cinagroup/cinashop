@@ -573,6 +573,17 @@ function productLabelPermission(method: string, route: string): string | null {
   return null;
 }
 
+function legacyProductDetailDesignNamespace(route: string): boolean {
+  return /^diy\/(?:get_product_detail|save_product_detail)(?:$|[/?#])/u.test(route);
+}
+
+/** The dedicated legacy editor reader is not a generic DIY capability. */
+export function legacyProductDetailDesignRequestPermission(method: string, path: string): 'product_detail_design.view' | null {
+  return ['GET', 'HEAD'].includes(method.toUpperCase())
+    && ['/adminapi/diy/get_product_detail', '/api/admin/diy/get_product_detail'].includes(path)
+    ? 'product_detail_design.view' : null;
+}
+
 export function requiredAdminPermission(method: string, routePath: string): string | null {
   if (routePath.startsWith('/erpapi/')) {
     if (!['GET', 'HEAD'].includes(method.toUpperCase())) return null;
@@ -592,6 +603,7 @@ export function requiredAdminPermission(method: string, routePath: string): stri
   if (legacyCombinationBargainReadNamespace(route)) return legacyCombinationBargainReadRequestPermission(method, routePath);
   if (legacyPaidMembershipDefinitionNamespace(route)) return legacyPaidMembershipDefinitionRequestPermission(method, routePath);
   if (legacyGeographicDefinitionNamespace(route)) return legacyGeographicDefinitionRequestPermission(method, routePath);
+  if (legacyProductDetailDesignNamespace(route)) return legacyProductDetailDesignRequestPermission(method, routePath);
   if (route === 'finance/recharge-refunds' || route.startsWith('finance/recharge-refunds/')) {
     return rechargeRefundRoutePermission(method, route);
   }
@@ -1470,6 +1482,10 @@ function legacyRoleMenuBinding(menu: LegacyAdminMenuMetadata): { protected: bool
  * previously opaque numeric API-menu rules into new group-wide grants. */
 function existingMenuApiPermission(method: string, apiUrl: string): string | null {
   const route = normalizeAdminRoute(apiUrl);
+  // The old product-detail GET/save API tuples previously matched the broad
+  // diy/ group. Preserve that numeric rule meaning; they do not grant the
+  // dedicated reader or an implicit product-detail design writer.
+  if (legacyProductDetailDesignNamespace(route)) return ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'dise.view' : 'dise.manage';
   // Before these shipping aliases, the broad setting/ matcher inferred
   // config.view/manage for this old menu namespace. Preserve that exact old
   // grant, never reinterpret an existing numeric rule as shipping.view.

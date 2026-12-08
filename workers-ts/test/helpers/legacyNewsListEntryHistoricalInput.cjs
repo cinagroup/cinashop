@@ -39,8 +39,9 @@ function projectLegacyNewsListEntryHistoricalInput(file, source) {
 // Keep the D306 leaf exact; the later historical chain first restores the one
 // reviewed provider-helper wiring image required by older dated proofs.
 const {projectD308PcProjectionAuthorWiringHistoricalInput}=require('./pcProjectionAuthorWiringHistoricalInput.cjs');
+const {projectAdminReadLegacyEntryHistoricalInput}=require('./adminReadLegacyEntryHistoricalInput.cjs');
 function projectLegacyNewsListEntryHistoricalChain(file,source) {
-  return projectLegacyNewsListEntryHistoricalInput(file, projectD308PcProjectionAuthorWiringHistoricalInput(file,source));
+  return projectLegacyNewsListEntryHistoricalInput(file, projectD308PcProjectionAuthorWiringHistoricalInput(file,projectAdminReadLegacyEntryHistoricalInput(file,source)));
 }
 module.exports={
   projectLegacyNewsListEntryHistoricalInput:projectLegacyNewsListEntryHistoricalChain,

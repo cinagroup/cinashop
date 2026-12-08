@@ -1,0 +1,802 @@
+{
+  "schema": "admin-read-legacy-entry-predecessors/v1",
+  "predecessorCommit": "14e0128c34ae92298312bddca2b64df4b3353ee3",
+  "predecessorTree": "f72758a289a378ba7a15a8d7202eef72f6a27c36",
+  "sources": [
+    {
+      "file": "view/admin-ts/scripts/admin-navigation-runtime.test.cjs",
+      "current": {
+        "bytes": 5701,
+        "sha256": "86311742adee2d3a46a7a372abf1994b31714171a538daca21dfbf5e7ef28493",
+        "gitBlobSha1": "454b7c1529712be0b55f09a98a7428a64c1e8c00"
+      },
+      "predecessor": {
+        "bytes": 5569,
+        "sha256": "b693fd8c439f2ade64339a10ff1b7b6cde740cabd9db9cae37be25be6ac2512e",
+        "gitBlobSha1": "1c9a14530e5b075b0f1d5c91ffc17cc0546834da"
+      },
+      "inverseEdits": [
+        {
+          "start": 5569,
+          "removeBytes": 132,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/router/index.ts",
+      "current": {
+        "bytes": 33868,
+        "sha256": "a1677db7f5254045222a9372f6ea73ef2a95b6bd8d8b646f708f59f380d38756",
+        "gitBlobSha1": "d0d8b9387786c34dd8be94cfa62afdd0859198a4"
+      },
+      "predecessor": {
+        "bytes": 32203,
+        "sha256": "2abf9b7593d05505db3b9ff150508bef2b052f9fe2fc256cb794b8f15710aa54",
+        "gitBlobSha1": "5364da47305f34af7445e450398d1fb98c3d431c"
+      },
+      "inverseEdits": [
+        {
+          "start": 149,
+          "removeBytes": 102,
+          "restoreUtf8": "import { createRouter, createWebHistory, type RouteRecordRaw } from \"vue-router\";\n"
+        },
+        {
+          "start": 408,
+          "removeBytes": 566,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7585,
+          "removeBytes": 711,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8735,
+          "removeBytes": 194,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29634,
+          "removeBytes": 174,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts",
+      "current": {
+        "bytes": 3049,
+        "sha256": "0bd650315df35506b681a39eb86e5811c7a39c2eb2a204c0e0c4d1ead64bac21",
+        "gitBlobSha1": "4268812eca8b19e6ca77e9050a8aeb47550ad0a2"
+      },
+      "predecessor": {
+        "bytes": 1893,
+        "sha256": "2b3de391079d8f06af1d57f59e3a49549d15e62329ec6d0c43eaa0552ababfbc",
+        "gitBlobSha1": "fd75792f90981db5c9cdb2f62bb2cb619c7b0e40"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 56,
+          "restoreUtf8": "import type { Context } from 'hono';\n"
+        },
+        {
+          "start": 203,
+          "removeBytes": 102,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 568,
+          "removeBytes": 93,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1223,
+          "removeBytes": 942,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 139489,
+        "sha256": "ac8574f7bcc725426f33f2fd74747b6cdfe346f11f130c2cc051d479b95b2529",
+        "gitBlobSha1": "e119a7137e6206ec30ecdf50c7a4c0805ec714dc"
+      },
+      "predecessor": {
+        "bytes": 139342,
+        "sha256": "164d5c4d916740faea1f2a9194b2fb46ba5bc27b6bf0c2638ede9173294af198",
+        "gitBlobSha1": "d2c2eb2d98fc297bffd3f6d6eb5b37d1d6f0d29b"
+      },
+      "inverseEdits": [
+        {
+          "start": 75411,
+          "removeBytes": 147,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 201205,
+        "sha256": "48d10276c40020c0fa599b6d8e97ae862afb9e1b10b75d294e403aa3c3b79889",
+        "gitBlobSha1": "a2e81d0185e633f4722d79d921d61ef1412d0427"
+      },
+      "predecessor": {
+        "bytes": 201058,
+        "sha256": "7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19",
+        "gitBlobSha1": "743763ebd624786d17ee4235ebe8d7285811f6c6"
+      },
+      "inverseEdits": [
+        {
+          "start": 145150,
+          "removeBytes": 147,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminPermissionService.ts",
+      "current": {
+        "bytes": 158577,
+        "sha256": "a8cf6ced67e4a5f571b94f9d2e0266f06b187c84acfa4b4e6e88ce9b733e86f9",
+        "gitBlobSha1": "ddc15fe7146e268760561a3179a786a4b5f22e3e"
+      },
+      "predecessor": {
+        "bytes": 157546,
+        "sha256": "58fee7b2530ddeff9e78841ada8ef88a380e0192aff30d189bdc8565713ae879",
+        "gitBlobSha1": "f7d9f353edb1229b4e6843c0e33fda36faad03ff"
+      },
+      "inverseEdits": [
+        {
+          "start": 37514,
+          "removeBytes": 559,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 39930,
+          "removeBytes": 119,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 106044,
+          "removeBytes": 353,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-cms-user-read-admin-audit.test.ts",
+      "current": {
+        "bytes": 10045,
+        "sha256": "7cd379e8b6f2aa1dd57c2aec6852a1a675a43adfa2fa376c858d98d56b935d42",
+        "gitBlobSha1": "1a41b4d88a41b243e7bbe3b55af4049c7feeb87a"
+      },
+      "predecessor": {
+        "bytes": 9642,
+        "sha256": "52917ad10507ce38d9dd16d431936acd81c8b539ac5537f16744cdc7f551cc21",
+        "gitBlobSha1": "bfab7b911a5a056064a180caa5b010c306711b16"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 234,
+          "restoreUtf8": "import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';\n"
+        },
+        {
+          "start": 2917,
+          "removeBytes": 587,
+          "restoreUtf8": "  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);\n  expect(current.backend.registeredRoutes).toHaveLength(2104);\n  const d302Raw=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(currentRaw);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-combination-bargain-agreement-index-admin-audit.test.ts",
+      "current": {
+        "bytes": 6496,
+        "sha256": "f401bbf4516c79852961b02e3c7fbff9bceb3d93bb5f5b9d40086cefd4a14578",
+        "gitBlobSha1": "1921076191de0839c70ba15ef355c15b155ce4ae"
+      },
+      "predecessor": {
+        "bytes": 6312,
+        "sha256": "d67a5014c6e18f5119362812807ce12c940522059a3dfde52317c4de942418c5",
+        "gitBlobSha1": "904b13dc9134e006e631eb9fd034826b76b17eb1"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6053,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-geographic-paid-membership-rights-entry-admin-audit.test.ts",
+      "current": {
+        "bytes": 6498,
+        "sha256": "cef8f47e3ef9d1d57e3971693c77feb733d1546c8e988f8085c8eda6b66e76f9",
+        "gitBlobSha1": "875c277e952f96f1b219f19ecb2bb21d9e0b790b"
+      },
+      "predecessor": {
+        "bytes": 6314,
+        "sha256": "dfac5bebf44d11f088592684860036933e4cb4e478257ef66c9e819596ec0def",
+        "gitBlobSha1": "616e0cded3af7d0d8a458c5257fd71a23aa7d7ab"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6052,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-integral-coupon-legal-content-admin-audit.test.ts",
+      "current": {
+        "bytes": 6634,
+        "sha256": "1ba086889e1143940dcd0b5873d06eb16b3f6529f6ed70efbf61c164095fd680",
+        "gitBlobSha1": "93a1ccb7e00ff108675c31762fb4e2b1d620f1d0"
+      },
+      "predecessor": {
+        "bytes": 6450,
+        "sha256": "7225363cdd0083495f6a4a70cd0d21069dad47a79f83d5a723015bb48c6ad6d3",
+        "gitBlobSha1": "fcca63400ab691d9282502102d8087017357ad59"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6197,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-integral-discount-growth-records-admin-audit.test.ts",
+      "current": {
+        "bytes": 6199,
+        "sha256": "4f503433f7470e314d0b4864d8e19415d5187906634b4f7d4412876dae9da819",
+        "gitBlobSha1": "0dddf88a2488a5e0ef4a5716d025858145eab797"
+      },
+      "predecessor": {
+        "bytes": 6015,
+        "sha256": "60aeb946402846ee3273cbe1d8b0a3a3a7b4ddfacbf3eadd672d11e9076d23d2",
+        "gitBlobSha1": "2a262d9c3a987f138aaa16d0d164de9f4c5622b1"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5759,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-paid-membership-spending-entry-admin-audit.test.ts",
+      "current": {
+        "bytes": 7126,
+        "sha256": "ed114ec66768af3798d964692f1644d6b75d246ce5510f6ace0bb3dabf748dd7",
+        "gitBlobSha1": "837e6051b7866d99360f2b7f53cf4a2a405d05aa"
+      },
+      "predecessor": {
+        "bytes": 6942,
+        "sha256": "b51a4c4f1d1ae83c30a1171d80c25cb79a51d692164e3c0ce12da6151fcad0f6",
+        "gitBlobSha1": "b8cf6377dc101090fed657131d2c6474cbf0f353"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6688,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-pickup-feature-gate-sign-records-entry-admin-audit.test.ts",
+      "current": {
+        "bytes": 6263,
+        "sha256": "b4f158d5b1004b416e6267574b426ebb5541316e4b6dc4451552d7ae860054a7",
+        "gitBlobSha1": "4f93ec243d01400fa7bed5a12aa67b17d558ab3c"
+      },
+      "predecessor": {
+        "bytes": 5647,
+        "sha256": "e91b2a237400e5a343585f19e9d2a4268c876c268d7161ac04e2d95caaae5389",
+        "gitBlobSha1": "13a2c2f67102523c5ac4d816e5a37aac4105027d"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 437,
+          "removeBytes": 380,
+          "restoreUtf8": "import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';\nimport {projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput} from './helpers/adminPickupFeatureGateSignRecordsEntryHistoricalInput';\n"
+        },
+        {
+          "start": 1160,
+          "removeBytes": 259,
+          "restoreUtf8": "const live=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());\n"
+        },
+        {
+          "start": 2650,
+          "removeBytes": 197,
+          "restoreUtf8": "   const source=readFileSync(resolve(root,row.file),'utf8').replace(/\\r\\n?/gu,'\\n');expect(sha(Buffer.from(source)),row.file).toBe(row.sha256);\n"
+        },
+        {
+          "start": 2903,
+          "removeBytes": 81,
+          "restoreUtf8": "  const prior=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(raw);\n"
+        },
+        {
+          "start": 3582,
+          "removeBytes": 125,
+          "restoreUtf8": "  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();\n"
+        },
+        {
+          "start": 3857,
+          "removeBytes": 100,
+          "restoreUtf8": "  const raw=encode(live()),prior=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(raw);\n"
+        },
+        {
+          "start": 4833,
+          "removeBytes": 96,
+          "restoreUtf8": "   expect(()=>restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(invalid)).toThrow();\n"
+        },
+        {
+          "start": 5075,
+          "removeBytes": 148,
+          "restoreUtf8": "  const file='workers-ts/src/routes/adminapi.ts',physical=readFileSync(resolve(root,file),'utf8');\n"
+        },
+        {
+          "start": 5376,
+          "removeBytes": 95,
+          "restoreUtf8": "  const prior=projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput(file,physical);\n"
+        },
+        {
+          "start": 5618,
+          "removeBytes": 375,
+          "restoreUtf8": "  for(const invalid of [prior,physical+'\\n',physical.slice(1),''])expect(()=>projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput(file,invalid)).toThrow('complete current source differs');\n  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        },
+        {
+          "start": 6148,
+          "removeBytes": 106,
+          "restoreUtf8": "  expect(projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput(v1,unchanged)).toBe(unchanged);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-refund-reason-points-ledger-entry-admin-audit.test.ts",
+      "current": {
+        "bytes": 6453,
+        "sha256": "d41081c91e3efbb0f2527070b6f0660fca56c69775b57bb81278127b8fb6e097",
+        "gitBlobSha1": "e0a4bbf1295bb12d1fd58cf691c905cec1320ed2"
+      },
+      "predecessor": {
+        "bytes": 6269,
+        "sha256": "96f7c9d3192e655d2f8652b79e54efdddd40992b2e07b2f4f8dceca0c4950268",
+        "gitBlobSha1": "d3df35360888ce3b26187d27069b37e201b61bb6"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6013,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-seckill-wechat-member-clause-admin-audit.test.ts",
+      "current": {
+        "bytes": 6555,
+        "sha256": "f395aad462c93b30cf90489e97d32379dac2aeb63818a1a3a958a54afb435e48",
+        "gitBlobSha1": "2cc7aa374ce02e5c679d561e5ab81a8354be47e1"
+      },
+      "predecessor": {
+        "bytes": 6371,
+        "sha256": "c6b1a5c6d6112ef3a5012394a296a62a74b5b909eae0f574af4c145d66dbf0d9",
+        "gitBlobSha1": "ea058860c7df34c70d10ecd7d3d01c30efadc5a0"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6119,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-shipping-wallet-bill-admin-audit.test.ts",
+      "current": {
+        "bytes": 5927,
+        "sha256": "0820454df163332e5a858a959ed996d80a0cd7cb991becc58b69899c86c0fa12",
+        "gitBlobSha1": "e3a670922663d7b54dddf8df328629e0b6a6b762"
+      },
+      "predecessor": {
+        "bytes": 5743,
+        "sha256": "0405fde8d43074b16dd5b0cdc8e89ea8281b70ecdf354727e1a38fd3a46d1a85",
+        "gitBlobSha1": "9b39ae824df768e2cdf409f514cf3bf9ad5924b1"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5498,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-speechcraft-wechat-category-agent-explanation-admin-audit.test.ts",
+      "current": {
+        "bytes": 6765,
+        "sha256": "64a72eb766f15d5c63532d7b7af8ca4a3c78844aa5bce84b8236447674dfaa5a",
+        "gitBlobSha1": "c26da170f8dcf4e8985197bbfac7dde92b47e847"
+      },
+      "predecessor": {
+        "bytes": 6581,
+        "sha256": "7b9eeb7e1c02e1c28ae7fd6f8c2f2c66cf8a0cc8fe89ab2b65fde37ef94a2747",
+        "gitBlobSha1": "2776e7677021679ab8de6a91a748fb979169bbee"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 6313,
+          "removeBytes": 174,
+          "restoreUtf8": "  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 34178,
+        "sha256": "1643adb0c9363c0a215078b861211f5d481f9aa8ffc6d350b9a99adaa20bf9f3",
+        "gitBlobSha1": "2714185372b42fba637f645e94f835c57765707a"
+      },
+      "predecessor": {
+        "bytes": 33385,
+        "sha256": "fba5738f614b1c84de56f61e2e0e733faa5edddfafc0606a1430caf88001ac86",
+        "gitBlobSha1": "9243edb8b5745e4e7ac775b43e48d2a70b8f5555"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 340,
+          "restoreUtf8": "import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';\n"
+        },
+        {
+          "start": 14829,
+          "removeBytes": 569,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);\n  const d302Report=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 20621,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2104);\n"
+        },
+        {
+          "start": 21055,
+          "removeBytes": 411,
+          "restoreUtf8": "  expect([sha(routePhysical),routePhysical.byteLength]).toEqual(['7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19',201058]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 39000,
+        "sha256": "e6311bb606872c439c2402f329cd54a48a84fb9056b63fe1b1c7a71ae7f13046",
+        "gitBlobSha1": "518f97d0c4e14d6b76f80ed0ec9ada9741d5b5ea"
+      },
+      "predecessor": {
+        "bytes": 38582,
+        "sha256": "4b8612fa479ff97bd54ab553edeb8158d7179bb6f6509097c04f4330a7009115",
+        "gitBlobSha1": "faeec77c55a3667c0ef96fb5affe19f7f387bf9b"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 234,
+          "restoreUtf8": "import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';\n"
+        },
+        {
+          "start": 15666,
+          "removeBytes": 569,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);\n  const d302Report=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 21474,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2104);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit.ts",
+      "current": {
+        "bytes": 4697,
+        "sha256": "b9de20ac801bdd95ee7ceac945c20499c829ff6a5c065ce21a1e5096153896a4",
+        "gitBlobSha1": "4592c5f3e2e882d05ac897c0780d2e6aa3c07a8d"
+      },
+      "predecessor": {
+        "bytes": 4387,
+        "sha256": "16b1beadf0890b18f0ec9689584eb9612d93b9c6f273221513c5b4aec34fd2d0",
+        "gitBlobSha1": "1f3234a15e66096bd8391407596caf8af6825a3e"
+      },
+      "inverseEdits": [
+        {
+          "start": 369,
+          "removeBytes": 89,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2539,
+          "removeBytes": 100,
+          "restoreUtf8": "export function restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(source:Buffer):Buffer{\n"
+        },
+        {
+          "start": 4480,
+          "removeBytes": 217,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/legacyNewsListEntryHistoricalInput.cjs",
+      "current": {
+        "bytes": 3220,
+        "sha256": "c808eae253f19e20f3aa415a3ab6d6c214034cc0b8053664976bacb4b9632d2b",
+        "gitBlobSha1": "4a9414f7542669150093b6ea8534f6891a204654"
+      },
+      "predecessor": {
+        "bytes": 3066,
+        "sha256": "df9c41cefab60e0c31ee60e6d22e9c14927f14e38c20a49de499eb69178c1c82",
+        "gitBlobSha1": "bda326203d1099e19f2c4caa101fd87817faeffa"
+      },
+      "inverseEdits": [
+        {
+          "start": 2677,
+          "removeBytes": 105,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 2848,
+          "removeBytes": 172,
+          "restoreUtf8": "  return projectLegacyNewsListEntryHistoricalInput(file, projectD308PcProjectionAuthorWiringHistoricalInput(file,source));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/legacyNewsListEntryHistoricalInput.ts",
+      "current": {
+        "bytes": 569,
+        "sha256": "0d6787da05271a1901feab2522d9c4f65912ae3dce099dba3630c656d6445621",
+        "gitBlobSha1": "94a92ba12d3fdb138fdb2be077a17cebdf11ec9c"
+      },
+      "predecessor": {
+        "bytes": 440,
+        "sha256": "0e140ad63d0802aab6cd71b5b4223cdbfe6fabd13dd58367fb1bcfd63d985c53",
+        "gitBlobSha1": "c4f3a0c9f2184cbfc118ca8a9d2da7a3117878c5"
+      },
+      "inverseEdits": [
+        {
+          "start": 371,
+          "removeBytes": 83,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 457,
+          "removeBytes": 112,
+          "restoreUtf8": "export const {projectLegacyNewsListEntryHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 30160,
+        "sha256": "b78773a5c0251a5ac16f1c80efecad40d92edab5d70641056f63bb5f90e98eb7",
+        "gitBlobSha1": "87032f181c5ad9e7c9ccbb22a6578985394f7013"
+      },
+      "predecessor": {
+        "bytes": 29990,
+        "sha256": "6b7b26ae9cbd04ed4b911e9a4c4a499f45c9d2b998a6a69a233a6fb04f5003cc",
+        "gitBlobSha1": "a3277c9ec73a1a7b49be624b69ec402c688f5257"
+      },
+      "inverseEdits": [
+        {
+          "start": 20509,
+          "removeBytes": 239,
+          "restoreUtf8": "export const isMembershipInput = (file: string) => membershipInputs.some(item => item.file === file);\n"
+        },
+        {
+          "start": 20905,
+          "removeBytes": 155,
+          "restoreUtf8": "  if (file === 'view/admin-ts/src/router/index.ts') source = projectAdminFormSettingsLogoutHistoricalInput(file, source);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/legacy-news-list-entry-source-continuity.test.ts",
+      "current": {
+        "bytes": 6003,
+        "sha256": "9000cc9605a0cedf10f3277572f8822dfad4a7dead6c3ec7c850473a1c7875c3",
+        "gitBlobSha1": "1ce5a99a14d16426dd2b5fc0a1edb71869ed5955"
+      },
+      "predecessor": {
+        "bytes": 5824,
+        "sha256": "5e7317f815b816c7971e1b72d1faf9d55b52f28fe69f788704996d826f0cd976",
+        "gitBlobSha1": "4c089807ea3ac0e182eec0d897ee8af0cb5c2cee"
+      },
+      "inverseEdits": [
+        {
+          "start": 156,
+          "removeBytes": 214,
+          "restoreUtf8": "import {projectLegacyNewsListEntryHistoricalInput} from './helpers/legacyNewsListEntryHistoricalInput';\n"
+        },
+        {
+          "start": 5113,
+          "removeBytes": 225,
+          "restoreUtf8": "    expect(projectLegacyNewsListEntryHistoricalInput('./'+proof.sources[0]!.file,'unmodified')).toBe('unmodified');\n    expect(projectLegacyNewsListEntryHistoricalInput('unrelated.ts','untouched')).toBe('untouched');\n"
+        },
+        {
+          "start": 5455,
+          "removeBytes": 261,
+          "restoreUtf8": "    const actual=physical(row.file);expect(image(actual)).toEqual(row.current);\n    const before=projectLegacyNewsListEntryHistoricalInput(row.file,actual);expect(image(before)).toEqual(row.predecessor);\n"
+        },
+        {
+          "start": 5867,
+          "removeBytes": 126,
+          "restoreUtf8": "      expect(()=>projectLegacyNewsListEntryHistoricalInput(row.file,invalid)).toThrow('complete current source differs');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 25178,
+        "sha256": "fb8149e584d546d73c79b4ba2cd82264d42c75c03318f4b34ebb5248dd7ef3ca",
+        "gitBlobSha1": "cf6ff0ae5e5acc16b6fe8c4d830e5d7e71ca0d2b"
+      },
+      "predecessor": {
+        "bytes": 24722,
+        "sha256": "4699f049ba74c54ba8b2141cad4aefad358923cda5eccc870de7114f4a2ad6bf",
+        "gitBlobSha1": "600abb9f0cdb861ce215cd0102e3fb6e01cef6b9"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 234,
+          "restoreUtf8": "import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';\n"
+        },
+        {
+          "start": 13281,
+          "removeBytes": 607,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);\n  const d302Report=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 19573,
+          "removeBytes": 107,
+          "restoreUtf8": "  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2104);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/pc-projection-author-historical-inputs.test.ts",
+      "current": {
+        "bytes": 10476,
+        "sha256": "d25618a01c9a7ce2fecf270cb5e684cf388d177ae3b2d33cedb30c5ed0604d5f",
+        "gitBlobSha1": "bbde8a72bbbbf2d8e956247c9e7e86b69f40d4a9"
+      },
+      "predecessor": {
+        "bytes": 10265,
+        "sha256": "a2139e77e8920f2b899d4890caf1b8f6546669b774853fee261c19c19ba5c8ff",
+        "gitBlobSha1": "66b9211ded20343f896f9fbb81fea57e017b8a6e"
+      },
+      "inverseEdits": [
+        {
+          "start": 998,
+          "removeBytes": 106,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 7945,
+          "removeBytes": 242,
+          "restoreUtf8": "  const row=wiring.sources[0]!,physical=native(row.file),source=decode(physical);\n  expect(image(physical)).toEqual(row.current);\n"
+        },
+        {
+          "start": 8426,
+          "removeBytes": 91,
+          "restoreUtf8": "  expect(projectLegacyNewsListEntryHistoricalInput(row.file,source)).toBe(prior);\n"
+        },
+        {
+          "start": 8792,
+          "removeBytes": 117,
+          "restoreUtf8": "   expect(()=>projectLegacyNewsListEntryHistoricalInput(row.file,drift)).toThrow('provider wiring complete current source differs');\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 38584,
+        "sha256": "a216a30252a6994767a3b41550b13858e8b420142452bb0f59cc4431059ac090",
+        "gitBlobSha1": "f73779a54e11463c3218c1f5ea4ff078f0dbd3aa"
+      },
+      "predecessor": {
+        "bytes": 38096,
+        "sha256": "87eb34d2dfe6cf2c73ef32c1b4b7882a08101964e8d98864620cf7e3d3d39d95",
+        "gitBlobSha1": "d1f8d8da7420c7779f1844f6f115e1f942329bb5"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 234,
+          "restoreUtf8": "import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';\n"
+        },
+        {
+          "start": 1828,
+          "removeBytes": 144,
+          "restoreUtf8": "import { membershipLiveAuditProof, projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';\n"
+        },
+        {
+          "start": 20192,
+          "removeBytes": 617,
+          "restoreUtf8": "    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a', 786285]);\n    const d302Report=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 26442,
+          "removeBytes": 110,
+          "restoreUtf8": "    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2104);\n"
+        }
+      ]
+    }
+  ]
+}

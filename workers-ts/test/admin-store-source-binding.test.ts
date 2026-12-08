@@ -1,4 +1,5 @@
-import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
+import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
+import {restoreAdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
@@ -164,8 +165,11 @@ describe('pickup-store complete author exact source increment and immutable acce
  it('rebuilds the actual inventory with eight new executable wrappers and every predecessor call unchanged',()=>{
   const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
-  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);
-  const d302Report=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(Buffer.from(pretty(live)));
+  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1',786753]);
+  const d308Report=restoreAdminReadLegacyEntryAdminReport(Buffer.from(pretty(live)));
+  expect([sha(d308Report),d308Report.byteLength]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);
+  expect(JSON.parse(decodeMembershipAuditBytes(d308Report)).backend.registeredRoutes).toHaveLength(2104);
+  const d302Report=restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport(d308Report);
   expect([createHash('sha256').update(d302Report).digest('hex'),d302Report.byteLength]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);
   expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d302Report)).backend.registeredRoutes).toHaveLength(2103);
   const d301Report=restoreD302AdminRefundReasonPointsLedgerEntryAdminReport(d302Report);
@@ -206,7 +210,7 @@ describe('pickup-store complete author exact source increment and immutable acce
   expect([createHash('sha256').update(d290Report).digest('hex'),d290Report.byteLength]).toEqual(['5bc576f3efcbf167f1347a8d0fe6f1b4f326a7d09770f6489ea3d1ff1369e879',776324]);
   const d290Live=JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(d290Report)) as typeof live;
   expect(d290Live.backend.registeredRoutes).toHaveLength(2058);
-  expect(live.backend.registeredRoutes).toHaveLength(2104);
+  expect(live.backend.registeredRoutes).toHaveLength(2106);
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});

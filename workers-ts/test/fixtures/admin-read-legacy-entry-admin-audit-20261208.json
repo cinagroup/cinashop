@@ -1,0 +1,82 @@
+{
+  "schema": "admin-read-legacy-entry-admin-audit/v1",
+  "predecessorCommit": "14e0128c34ae92298312bddca2b64df4b3353ee3",
+  "predecessorTree": "f72758a289a378ba7a15a8d7202eef72f6a27c36",
+  "routeSource": "workers-ts/src/routes/adminapi.ts",
+  "currentBackendSha256": "ac8574f7bcc725426f33f2fd74747b6cdfe346f11f130c2cc051d479b95b2529",
+  "predecessorBackendSha256": "164d5c4d916740faea1f2a9194b2fb46ba5bc27b6bf0c2638ede9173294af198",
+  "currentReport": {
+    "bytes": 786753,
+    "sha256": "cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1",
+    "gitBlobSha1": "071b380c477d839d54d11277a9cec93c7ba5f2d2"
+  },
+  "predecessorReport": {
+    "bytes": 786285,
+    "sha256": "5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a",
+    "gitBlobSha1": "bff16b163698f09a4e9a8b4a805a86520513e0bf"
+  },
+  "currentRouteCount": 2106,
+  "predecessorRouteCount": 2104,
+  "addedRoutes": [
+    {
+      "index": 584,
+      "route": {
+        "method": "GET",
+        "path": "/diy/get_product_detail",
+        "line": 959,
+        "handler": "AdminProductDetailDesign.legacyRead",
+        "availability": "executable"
+      }
+    },
+    {
+      "index": 1539,
+      "route": {
+        "method": "GET",
+        "path": "/api/admin/diy/get_product_detail",
+        "line": 2086,
+        "handler": "AdminProductDetailDesign.legacyRead",
+        "availability": "executable",
+        "source": "workers-ts/src/routes/v1/index.ts"
+      }
+    }
+  ],
+  "retainedRouteLineShifts": [
+    {
+      "start": 0,
+      "end": 584,
+      "addedLineDelta": 0
+    },
+    {
+      "start": 584,
+      "end": 1188,
+      "addedLineDelta": 1
+    },
+    {
+      "start": 1188,
+      "end": 1538,
+      "addedLineDelta": 0
+    },
+    {
+      "start": 1538,
+      "end": 2104,
+      "addedLineDelta": 1
+    }
+  ],
+  "rootRouteSourceChanges": [
+    {
+      "index": 2,
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "currentSha256": "48d10276c40020c0fa599b6d8e97ae862afb9e1b10b75d294e403aa3c3b79889",
+      "predecessorSha256": "7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19"
+    }
+  ],
+  "counts": {
+    "callSites": 831,
+    "pathVariants": 869,
+    "registered": 869,
+    "executable": 869,
+    "controlledUnavailable": 0,
+    "unregistered": 0,
+    "unresolved": 0
+  }
+}

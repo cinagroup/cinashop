@@ -1,4 +1,5 @@
-import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
+import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
+import {restoreAdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {projectSpendingRecordsEntryRoutes} from './helpers/spendingRecordsEntryRouteBinding';
@@ -18,7 +19,7 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { buildMembershipAuditHistory } from './helpers/membershipLiveAuditHistory';
-import { membershipLiveAuditProof, projectRoutesToMembership } from './helpers/membershipAuditReaderSourceBinding';
+import { membershipLiveAuditProof, projectRoutesToMembership, decodeMembershipAuditBytes } from './helpers/membershipAuditReaderSourceBinding';
 import { membershipContractSourceContinuity, projectMembershipHistoricalRoutes } from './helpers/membershipContractSourceContinuity';
 import { verifyWorkHistoryAdminReport } from './helpers/workHistoryAdminAudit';
 import {restoreSearchDiscoveryAdminReport} from './helpers/searchDiscoveryAdminAudit';
@@ -201,8 +202,11 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const inputFiles = membershipContractSourceContinuity.report.inputFiles;
     expect(inputFiles).toHaveLength(329);
     expect(new Set([...inputFiles, ...membershipLiveAuditProof.sourceChanges].map(row => row.file)).size).toBe(344);
-    expect([sha(pretty(live)), Buffer.byteLength(pretty(live))]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a', 786285]);
-    const d302Report=restoreAdminPickupFeatureGateSignRecordsEntryAdminReport(Buffer.from(pretty(live)));
+    expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1',786753]);
+    const d308Report=restoreAdminReadLegacyEntryAdminReport(Buffer.from(pretty(live)));
+    expect([createHash('sha256').update(d308Report).digest('hex'),d308Report.byteLength]).toEqual(['5e849fa045de96e6d7f613287129ba67da71f45af1de8832821a019fa7a67a4a',786285]);
+    expect(JSON.parse(decodeMembershipAuditBytes(d308Report)).backend.registeredRoutes).toHaveLength(2104);
+    const d302Report=restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport(d308Report);
   expect([createHash('sha256').update(d302Report).digest('hex'),d302Report.byteLength]).toEqual(['3c2c49aa42a470e37308d7aebc7179a87b24c1130c77c0c57218326499798f4f',786078]);
   expect(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(d302Report)).backend.registeredRoutes).toHaveLength(2103);
   const d301Report=restoreD302AdminRefundReasonPointsLedgerEntryAdminReport(d302Report);
@@ -245,7 +249,7 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
     expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
     expect(live.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
-    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2104);
+    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2106);
     for (const source of [{ file: live.backend.file, sha256: live.backend.sha256 }, ...live.backend.rootRouteSources, ...live.frontendSources])
       expect(sha(readNative(source.file).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
     expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);

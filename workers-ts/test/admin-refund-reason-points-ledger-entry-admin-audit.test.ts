@@ -1,3 +1,4 @@
+import {projectAdminReadLegacyEntryHistoricalInput} from './helpers/adminReadLegacyEntryHistoricalInput';
 import {restoreAdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
 import {projectAdminPickupFeatureGateSignRecordsEntryHistoricalInput} from './helpers/adminPickupFeatureGateSignRecordsEntryHistoricalInput';
 import {createHash} from 'node:crypto';
@@ -55,7 +56,8 @@ describe('actual Admin refund reason definition read and legacy points ledger en
   const prior=projectD302AdminRefundReasonPointsLedgerEntryHistoricalInput(file,physical);
   expect([Buffer.byteLength(prior),sha(Buffer.from(prior))]).toEqual([138613,'4635f5a5346f78615ccbc725bf2df37178e61c951b47615313b6358d462bb501']);
   for(const invalid of [prior,physical+'\n',physical.slice(1),''])expect(()=>projectD302AdminRefundReasonPointsLedgerEntryHistoricalInput(file,invalid)).toThrow('complete current source differs');
-  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');
+  const v1='workers-ts/src/routes/v1/index.ts',physicalV1=readFileSync(resolve(root,v1),'utf8');
+  const unchanged=projectAdminReadLegacyEntryHistoricalInput(v1,physicalV1);
   expect([Buffer.byteLength(unchanged),sha(Buffer.from(unchanged))]).toEqual([201058,'7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19']);
   expect(projectD302AdminRefundReasonPointsLedgerEntryHistoricalInput(v1,unchanged)).toBe(unchanged);
  });

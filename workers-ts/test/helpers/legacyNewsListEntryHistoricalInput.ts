@@ -4,5 +4,6 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 const binding=require(resolve(import.meta.dirname,'legacyNewsListEntryHistoricalInput.cjs')) as {
   projectLegacyNewsListEntryHistoricalInput(file:string,source:string):string;
+  projectD306LegacyNewsListEntryHistoricalInput(file:string,source:string):string;
 };
-export const {projectLegacyNewsListEntryHistoricalInput}=binding;
+export const {projectLegacyNewsListEntryHistoricalInput,projectD306LegacyNewsListEntryHistoricalInput}=binding;

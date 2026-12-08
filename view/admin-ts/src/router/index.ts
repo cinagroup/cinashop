@@ -3,11 +3,25 @@ import { installWelcomeRouterBridge } from "@/api/welcomeRouterBridge";
  * 路由配置 (admin)
  * 对应后端已实现的 CRUD + Dashboard
  */
-import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
+import { createRouter, createWebHistory, type RouteLocation, type RouteRecordRaw } from "vue-router";
 import { isLoggedIn } from "@/utils/auth";
 
 const previewMode =
   import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "1";
+
+// The published legacy report paths carry no query/fragment authority. For
+// bills only the exact documented path suffix selects a settlement status.
+function legacyReadOnlyReportEntry(
+  path: "/supplier/bills" | "/supplier/order-statistics" | "/division/statistics",
+  status?: "-1" | "0" | "1",
+) {
+  return (to: RouteLocation) => {
+    if (to.fullPath !== to.path || Object.keys(to.query).length !== 0 || to.hash) {
+      return { path: "/404", query: {}, hash: "" };
+    }
+    return { path, query: status === undefined ? {} : { status }, hash: "" };
+  };
+}
 
 const routes: RouteRecordRaw[] = [
   {
@@ -204,6 +218,30 @@ const routes: RouteRecordRaw[] = [
         meta: { title: "供应商账单" },
       },
       {
+        path: "/admin/supplier/bill/index",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/supplier/bills"),
+      },
+      {
+        path: "/admin/supplier/bill/index/-1",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/supplier/bills", "-1"),
+      },
+      {
+        path: "/admin/supplier/bill/index/0",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/supplier/bills", "0"),
+      },
+      {
+        path: "/admin/supplier/bill/index/1",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/supplier/bills", "1"),
+      },
+      {
         path: "supplier/capital-flow",
         name: "supplier-capital-flow",
         component: () => import("@/pages/supplier/SupplierCapitalFlow.vue"),
@@ -214,6 +252,12 @@ const routes: RouteRecordRaw[] = [
         name: "supplier-order-statistics",
         component: () => import("@/pages/supplier/SupplierOrderStatistics.vue"),
         meta: { title: "供应商订单统计" },
+      },
+      {
+        path: "/admin/supplier/orderStatistics/index",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/supplier/order-statistics"),
       },
       {
         path: "operations/outbox",
@@ -806,6 +850,12 @@ const routes: RouteRecordRaw[] = [
         name: "division-statistics",
         component: () => import("@/pages/agent/DivisionStatistics.vue"),
         meta: { title: "事业部统计" },
+      },
+      {
+        path: "/admin/agent/statistics",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/division/statistics"),
       },
       {
         path: "setting/notification",

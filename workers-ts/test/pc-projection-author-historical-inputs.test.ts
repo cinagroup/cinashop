@@ -12,6 +12,7 @@ import {readUniCiHistoricalWorkflow} from './helpers/uniCiWorkflowSourceBinding'
 import {readMainMergePredecessor,readCheckpointMergePredecessor,readCheckpointAcceptedAuthorView} from './helpers/migrationMergeSourceBinding';
 import {readWechatAppAuthorPredecessor,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
 import {projectLegacyNewsListEntryHistoricalInput} from './helpers/legacyNewsListEntryHistoricalInput';
+import {projectAdminReadLegacyEntryHistoricalInput} from './helpers/adminReadLegacyEntryHistoricalInput';
 
 const root=resolve(import.meta.dirname,'../..');
 const native=(file:string)=>readNativeFileSync(resolve(root,file));
@@ -110,16 +111,17 @@ describe('D308 exact PC and projection historical author bytes, not a current in
   }
  });
  it('restores only the precise provider-helper wiring at the explicit latest historical chain, retaining the standalone D306 leaf',()=>{
-  const row=wiring.sources[0]!,physical=native(row.file),source=decode(physical);
-  expect(image(physical)).toEqual(row.current);
+  const row=wiring.sources[0]!,physical=native(row.file),physicalCurrent=decode(physical);
+  const source=projectAdminReadLegacyEntryHistoricalInput(row.file,physicalCurrent);
+  expect(image(Buffer.from(source,'utf8'))).toEqual(row.current);
   const prior=projectD308PcProjectionAuthorWiringHistoricalInput(row.file,source);
   expect(image(Buffer.from(prior,'utf8'))).toEqual(row.predecessor);
   expect(projectD306LegacyNewsListEntryHistoricalInput(row.file,source)).toBe(source);
-  expect(projectLegacyNewsListEntryHistoricalInput(row.file,source)).toBe(prior);
+  expect(projectLegacyNewsListEntryHistoricalInput(row.file,physicalCurrent)).toBe(prior);
   expect(equalBytes(native(row.file),physical)).toBe(true);
   for(const drift of [prior,source+'\n',source.slice(1),source+source]){
    expect(()=>projectD308PcProjectionAuthorWiringHistoricalInput(row.file,drift)).toThrow('provider wiring complete current source differs');
-   expect(()=>projectLegacyNewsListEntryHistoricalInput(row.file,drift)).toThrow('provider wiring complete current source differs');
+   expect(()=>projectLegacyNewsListEntryHistoricalInput(row.file,drift)).toThrow('complete current source differs');
   }
   expect(projectD308PcProjectionAuthorWiringHistoricalInput('./'+row.file,'unrelated')).toBe('unrelated');
   // Physical D306 row input and historic complete inverse are still genuine:

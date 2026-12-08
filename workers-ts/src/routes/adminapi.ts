@@ -956,6 +956,7 @@ adminapiRoutes.get("/setting/theme-style/request/:requestId", adminAuth, AdminTh
 adminapiRoutes.post("/setting/theme-style", adminAuth, AdminThemeSettings.save);
 adminapiRoutes.get('/config/product-category-style', adminAuth, AdminProductCategoryStyle.read);
 adminapiRoutes.get('/config/product-detail-design', adminAuth, AdminProductDetailDesign.read);
+adminapiRoutes.get('/diy/get_product_detail', AdminProductDetailDesign.privateLegacyReadResponse, adminAuth, AdminProductDetailDesign.legacyRead);
 adminapiRoutes.post('/config/product-detail-design/save', adminAuth, AdminProductDetailDesign.save);
 adminapiRoutes.get('/config/product-detail-design/receipt/:operationId', adminAuth, AdminProductDetailDesign.receipt);
 adminapiRoutes.get('/config/user-center-design', adminAuth, AdminUserCenterDesign.read);

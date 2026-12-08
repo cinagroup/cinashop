@@ -1,3 +1,4 @@
+import {projectAdminReadLegacyEntryHistoricalInput} from './helpers/adminReadLegacyEntryHistoricalInput';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -59,7 +60,8 @@ describe('actual Admin integral and discount reads and growth-records source aud
   const prior=projectD295AdminIntegralDiscountGrowthRecordsHistoricalInput(file,physical);
   expect([Buffer.byteLength(prior),sha(Buffer.from(prior))]).toEqual([132241,'a0b6c759c7af6b79452b05e4b0878212f1d2b1a47e94a748c5c6290fd7fb70f9']);
   for(const invalid of [prior,physical+'\n',physical.slice(1),''])expect(()=>projectD295AdminIntegralDiscountGrowthRecordsHistoricalInput(file,invalid)).toThrow('complete current source differs');
-  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');
+  const v1='workers-ts/src/routes/v1/index.ts',physicalV1=readFileSync(resolve(root,v1),'utf8');
+  const unchanged=projectAdminReadLegacyEntryHistoricalInput(v1,physicalV1);
   expect([Buffer.byteLength(unchanged),sha(Buffer.from(unchanged))]).toEqual([201058,'7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19']);
   expect(projectD295AdminIntegralDiscountGrowthRecordsHistoricalInput(v1,unchanged)).toBe(unchanged);
  });

@@ -1,3 +1,4 @@
+import {projectAdminReadLegacyEntryHistoricalInput} from './helpers/adminReadLegacyEntryHistoricalInput';
 import {restoreAdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {projectAdminRefundReasonPointsLedgerEntryHistoricalInput} from './helpers/adminRefundReasonPointsLedgerEntryHistoricalInput';
 import {createHash} from 'node:crypto';
@@ -55,7 +56,8 @@ describe('actual Admin geographic definition read and legacy paid membership rig
   const prior=projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput(file,physical);
   expect([Buffer.byteLength(prior),sha(Buffer.from(prior))]).toEqual([138210,'dfed66d63096baa1a0323e4226c6ab1ea8211540b0fac5af8acc915576527d7b']);
   for(const invalid of [prior,physical+'\n',physical.slice(1),''])expect(()=>projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput(file,invalid)).toThrow('complete current source differs');
-  const v1='workers-ts/src/routes/v1/index.ts',unchanged=readFileSync(resolve(root,v1),'utf8');
+  const v1='workers-ts/src/routes/v1/index.ts',physicalV1=readFileSync(resolve(root,v1),'utf8');
+  const unchanged=projectAdminReadLegacyEntryHistoricalInput(v1,physicalV1);
   expect([Buffer.byteLength(unchanged),sha(Buffer.from(unchanged))]).toEqual([201058,'7ea91458615ec8fb1eaed0eb4636bab3e009d95010997280e7814ee0c099ec19']);
   expect(projectD301AdminGeographicPaidMembershipRightsEntryHistoricalInput(v1,unchanged)).toBe(unchanged);
  });
