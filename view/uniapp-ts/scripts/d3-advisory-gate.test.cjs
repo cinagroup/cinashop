@@ -8,13 +8,14 @@ const { tmpdir } = require("node:os");
 const { delimiter, join, resolve } = require("node:path");
 const test = require("node:test");
 const { evaluateAudit } = require("./d3-advisory-gate.cjs");
-const { projectTerserWsPredecessor } = require('./terser-ws-source-continuity.cjs');
+const { projectTerserWsPredecessor, projectMinimatchPatchPredecessor } = require('./terser-ws-source-continuity.cjs');
 
 const baseline = JSON.parse(readFileSync(resolve(__dirname, "d3-advisory-gate.baseline.json"), "utf8"));
 const preTerserWsBaselineBytes = readFileSync(resolve(__dirname, 'd3-advisory-gate.pre-terser-ws-20261201.baseline.json'));
 assert.equal(createHash('sha256').update(preTerserWsBaselineBytes).digest('hex'), '3f9c818060156a52217a9ec917cab9f26ad0825c3146e88e38572966b52c002b');
 const preTerserWsBaseline = JSON.parse(preTerserWsBaselineBytes.toString('utf8'));
 require('./terser-ws-source-continuity.test.cjs');
+require('./minimatch-patch-source-continuity.test.cjs');
 const preRangeBaselineBytes = readFileSync(resolve(__dirname, "d3-advisory-gate.pre-minimatch-range-20261105.baseline.json"));
 const preRangeBaseline = JSON.parse(preRangeBaselineBytes.toString("utf8"));
 const preSecurityBaselineBytes = readFileSync(resolve(__dirname, "d3-advisory-gate.pre-security-backports-20261028.baseline.json"));
@@ -779,7 +780,10 @@ test('current upstream range excludes installed3.1.5 while retaining an active7-
   assert.equal(record.unchangedInstalledVersion, '3.1.5'); assert.equal(record.advisoryWithdrawn, false);
   assert.equal(record.dependencyUpgradePerformed, false); assert.equal(record.upstreamPatchedVersion, '11.0.1');
   assert.equal(rangeReview.scope.officialFixed3xClaimed, false); assert.equal(rangeReview.scope.generalMinimatch3SafetyClaimed, false);
-  const lock = JSON.parse(readFileSync(resolve(__dirname, '../package-lock.json'), 'utf8'));
+  // Keep the dated 11.0.1 evidence on the exact pre-patch lock; the current
+  // physical installation is asserted separately by the D310 successor test.
+  const lock = JSON.parse(projectMinimatchPatchPredecessor('view/uniapp-ts/package-lock.json',
+    readFileSync(resolve(__dirname, '../package-lock.json'), 'utf8')));
   const installed = Object.entries(lock.packages).filter(([name]) => name.endsWith('/minimatch'));
   assert.equal(installed.length, 4); assert.equal(lock.packages['node_modules/minimatch'].version, '3.1.5');
   assert.ok(installed.every(([,entry]) => ['3.1.5','11.0.1'].includes(entry.version)));

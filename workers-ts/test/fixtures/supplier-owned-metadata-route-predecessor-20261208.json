@@ -1,0 +1,41 @@
+{
+  "schema": "supplier-owned-metadata-route-predecessor/v1",
+  "predecessorCommit": "11e0d7e0ffd09608a319a2e299eb7611bd0d57cc",
+  "predecessorTree": "ac35b6d0fe9fc69ead455201e63cb32905b1fbcc",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 27477,
+      "sha256": "caef00f73a87521d5d917909bd633f20cf545f8bfd2e94752062c10e0b115441",
+      "gitBlobSha1": "e743c2e1f9323b709fb9b171ff918312ae26c871"
+    },
+    "predecessor": {
+      "bytes": 27199,
+      "sha256": "12ef162ddc4676d5d0388deb415b83abb368c7f85a27553423e4112cafd7f1c3",
+      "gitBlobSha1": "96d0ffdc9cea20fea87aad0a253ea7ab815805a3"
+    },
+    "inverseEdits": [
+      {
+        "start": 17,
+        "after": [
+          "import * as SupplierOwnedUserLabels from '@/controllers/supplier/SupplierOwnedUserLabelMetadataController';\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 54,
+        "after": [
+          "supplierapiRoutes.use('/product/getUserLabel', SupplierOwnedUserLabels.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 236,
+        "after": [
+          "supplierapiRoutes.get('/product/getUserLabel', SupplierOwnedUserLabels.catalog);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

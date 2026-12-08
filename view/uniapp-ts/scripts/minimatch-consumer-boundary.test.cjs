@@ -17,6 +17,8 @@ H.denyNetwork();
 const receiptPath = path.join(__dirname, '../vendor/minimatch-official-source-20261101.json');
 const receiptBytes = fs.readFileSync(receiptPath);
 const receipt = JSON.parse(receiptBytes);
+const patchBytes = fs.readFileSync(path.join(__dirname, '../vendor/minimatch-approved-patch-official-source-20261208.json'));
+const patchReceipt = JSON.parse(patchBytes);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(fs.readFileSync(path.join(H.installRoot, 'package-lock.json'), 'utf8'));
 const projectPackage = JSON.parse(fs.readFileSync(path.join(H.installRoot, 'package.json'), 'utf8'));
@@ -30,6 +32,18 @@ const expected = {
     files: 37,
     integrity: 'sha512-t+Vn6DX4wPCxS23y03C0uhF7S1jpi1GfqPrnlEipCJaA2ykiNbMkVlDutZtmvLfRcUN6R8AYVlzTsQrT4RZoLQ==',
     archiveSha256: '8e6e370e8cc4d4d0d9e6b041f5ef888dbd9a15b5bdb1957794fe8eef6d60ac62',
+  },
+};
+const patchExpected = {
+  '11.0.10': {
+    name: 'minimatch', version: '11.0.10', files: 37,
+    integrity: 'sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==',
+    archiveSha256: 'd40cebf4cdc8685dc7d4dad80e9da37e37d40a182d23232a9468062a46304258',
+  },
+  '@isaacs/nonrecursive-glob-match@1.1.0': {
+    name: '@isaacs/nonrecursive-glob-match', version: '1.1.0', files: 36,
+    integrity: 'sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==',
+    archiveSha256: 'd8eab172188bcaa83b950160fcd7c0b9dc68f44f7c470660e5d7f4c8a437d658',
   },
 };
 
@@ -64,8 +78,10 @@ function modernConsumers() {
   ];
 }
 
-function verifyOfficialInstalled(dir, version) {
-  const contract = receipt.packages[version];
+function verifyOfficialInstalled(dir, packageKey) {
+  const contract = packageKey === '3.1.5' ? receipt.packages[packageKey] : patchReceipt.packages[packageKey];
+  const pinned = packageKey === '3.1.5' ? expected[packageKey] : patchExpected[packageKey];
+  const version = contract.version;
   const found = [];
   const walk = (current, prefix = '') => {
     for (const item of fs.readdirSync(current, { withFileTypes: true })) {
@@ -103,7 +119,10 @@ function verifyOfficialInstalled(dir, version) {
   const locked = lock.packages[key];
   assert.ok(locked, 'installed source must be represented in the actual lock: ' + key);
   assert.equal(locked.version, version, key);
-  assert.equal(locked.integrity, expected[version].integrity, key);
+  assert.equal(locked.integrity, pinned.integrity, key);
+  const installed = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+  assert.equal(installed.name, contract.name, key);
+  assert.equal(installed.version, version, key);
   // Keep the historical root lock location while proving all four installed
   // files and its SRI equal the separately captured official source archive.
   assert.equal(locked.resolved, version === '3.1.5'
@@ -125,25 +144,44 @@ test('official minimatch receipts retain the complete reviewed 3.x and 11.x sour
     assert.equal(item.files.length, pinned.files);
     assert.equal(new Set(item.files.map(file => file.path)).size, pinned.files);
   }
+  // Keep the older official identities above, and pin the separate approved successor.
+  assert.equal(sha256(patchBytes), '0f74ce78432c57b2198c858e108af6be66f87912496f3772b1ed7de1b6752288');
+  assert.equal(patchReceipt.schemaVersion, 1);
+  assert.deepEqual(Object.keys(patchReceipt.packages).sort(), Object.keys(patchExpected).sort());
+  for (const [key, pinned] of Object.entries(patchExpected)) {
+    const item = patchReceipt.packages[key], short = pinned.name.split('/').at(-1);
+    assert.equal(item.name, pinned.name);
+    assert.equal(item.version, pinned.version);
+    assert.equal(item.tarball, `https://registry.npmjs.org/${pinned.name}/-/${short}-${pinned.version}.tgz`);
+    assert.equal(item.integrity, pinned.integrity);
+    assert.equal(item.archiveSha256, pinned.archiveSha256);
+    assert.equal(item.files.length, pinned.files);
+    assert.equal(new Set(item.files.map(file => file.path)).size, pinned.files);
+  }
 });
 
 test('only named-API consumers move to official 11.x while Glob and TestExclude retain callable 3.x', () => {
   assert.equal(projectPackage.overrides.minimatch, undefined, 'a global major override breaks callable consumers');
-  assert.equal(projectPackage.overrides['unplugin-auto-import'].minimatch, '11.0.1');
-  assert.equal(projectPackage.overrides['@vue/language-core'].minimatch, '11.0.1');
+  assert.equal(projectPackage.overrides['unplugin-auto-import'].minimatch, '11.0.10');
+  assert.equal(projectPackage.overrides['@vue/language-core'].minimatch, '11.0.10');
   const verified = new Set();
   for (const consumer of modernConsumers()) {
-    assert.equal(consumer.minimatch.manifest.version, '11.0.1', consumer.label);
+    assert.equal(consumer.minimatch.manifest.version, '11.0.10', consumer.label);
     assert.notEqual(consumer.minimatch.dir, path.join(H.modules, 'minimatch'), consumer.label);
     assert.equal(typeof consumer.requireFrom('minimatch').minimatch, 'function', consumer.label);
-    assert.deepEqual(consumer.minimatch.manifest.engines, { node: '18 || 20 || >=22' });
+    assert.deepEqual(consumer.minimatch.manifest.engines, { node: '20 || >=22' });
     assert.deepEqual(consumer.minimatch.manifest.dependencies,
-      { 'brace-expansion': '^5.0.12', '@isaacs/nonrecursive-glob-match': '^1.0.1' });
+      { 'brace-expansion': '^5.0.12', '@isaacs/nonrecursive-glob-match': '^1.1.0' });
+    const childName = '@isaacs/nonrecursive-glob-match';
+    const child = packageDirectory(consumer.minimatch.requireFrom.resolve(childName), childName);
+    assert.equal(child, path.join(H.modules, childName));
+    verifyOfficialInstalled(child, childName + '@1.1.0');
     if (!verified.has(consumer.minimatch.dir)) {
-      verifyOfficialInstalled(consumer.minimatch.dir, '11.0.1');
+      verifyOfficialInstalled(consumer.minimatch.dir, '11.0.10');
       verified.add(consumer.minimatch.dir);
     }
   }
+  assert.equal(verified.size, 3, 'three distinct named-API installations');
   for (const owner of ['glob', 'test-exclude']) {
     const from = H.from(owner), actual = minimatchFrom(from);
     assert.equal(actual.dir, path.join(H.modules, 'minimatch'), owner);
@@ -160,9 +198,12 @@ test('only named-API consumers move to official 11.x while Glob and TestExclude 
     'node_modules/minimatch',
   ]);
   for (const [name, item] of minimatchNodes) {
-    assert.ok(Object.hasOwn(expected, item.version), name + ' unexpected minimatch family');
-    assert.equal(item.integrity, expected[item.version].integrity, name);
+    const version = name === 'node_modules/minimatch' ? '3.1.5' : '11.0.10';
+    assert.equal(item.version, version, name);
+    assert.equal(item.integrity, (version === '3.1.5' ? expected : patchExpected)[version].integrity, name);
   }
+  assert.deepEqual(Object.keys(lock.packages).filter(name => name.endsWith('/@isaacs/nonrecursive-glob-match')),
+    ['node_modules/@isaacs/nonrecursive-glob-match']);
 });
 
 test('unchanged four-file minimatch3 source lacks the advisory optimization mechanism', () => {

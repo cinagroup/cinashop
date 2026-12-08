@@ -108,11 +108,11 @@
     "@vue/language-core": {
       "@vue/compiler-dom": "3.5.42",
       "@vue/shared": "3.5.42",
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     },
     "follow-redirects": "1.16.2",
     "unplugin-auto-import": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     }
   }
 }

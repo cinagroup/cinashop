@@ -1,5 +1,6 @@
 /** Exact D309 changed source images, not a replacement for any acceptance gate. */
 import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -12,6 +13,10 @@ import {readMainMergePredecessor,readCheckpointMergePredecessor,readCheckpointAc
 import {readWechatAppAuthorPredecessor,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
 
 const root=resolve(import.meta.dirname,'../..');
+const require=createRequire(import.meta.url);
+const {projectMinimatchPatchPredecessor}=require('../../view/uniapp-ts/scripts/minimatch-patch-source-continuity.cjs') as {
+ projectMinimatchPatchPredecessor(file:string,source:string):string;
+};
 const native=(file:string)=>readFileSync(resolve(root,file));
 const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const decode=(bytes:Uint8Array)=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
@@ -65,12 +70,19 @@ describe('exact physical D309 read-only report entry and design-read successors 
   for(const row of proof.sources)expect(project('./'+row.file,'untouched')).toBe('untouched');
  });
  it.each(proof.sources)('restores $file exactly and rejects older or corrupt complete images',row=>{
-  const current=native(row.file),text=decode(current);
+  const physical=native(row.file);
+  // One reviewed historical test carries D310's new dependency-reader pin.
+  // First verify its full physical D310 image, then run the unchanged D309 leaf.
+  const text=row.file==='workers-ts/test/pc-projection-author-historical-inputs.test.ts'
+   ?projectMinimatchPatchPredecessor(row.file,decode(physical)):decode(physical);
+  const current=Buffer.from(text,'utf8');
   expect(image(current)).toEqual(row.current);
   const before=project(row.file,text),bytes=Buffer.from(before,'utf8');
   expect(image(bytes)).toEqual(row.predecessor);
   expect(before).not.toBe(text);
-  expect(image(native(row.file))).toEqual(row.current);
+  expect(native(row.file)).toEqual(physical);
+  if(row.file==='workers-ts/test/pc-projection-author-historical-inputs.test.ts')
+   expect(()=>projectMinimatchPatchPredecessor(row.file,text)).toThrow('complete current source differs');
   for(const bad of [before,text+'\n',text.slice(1),text+text,text.replace(/^[\s\S]/u,text[0]==='a'?'b':'a')]){
    expect(bad).not.toBe(text);
    expect(()=>project(row.file,bad)).toThrow('complete current source differs');

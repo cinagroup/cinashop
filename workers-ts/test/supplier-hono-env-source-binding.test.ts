@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 type Image = { bytes: number; sha256: string; gitBlobSha1: string };
 type Projection = (file: string, source: string) => string;
 const require = createRequire(import.meta.url);
+const { projectSupplierOwnedMetadataRoutePredecessor }: { projectSupplierOwnedMetadataRoutePredecessor: Projection } =
+  require('./helpers/supplierOwnedMetadataRoutePredecessor.cjs');
 const { isSupplierHonoEnvSource, projectSupplierHonoEnvPredecessor }: {
   isSupplierHonoEnvSource(file: string): boolean;
   projectSupplierHonoEnvPredecessor: Projection;
@@ -54,16 +56,17 @@ describe('exact Supplier shared Hono type-only source increment', () => {
 
   for (const row of proof.sources) {
     it(`reverses only matching full source and retains byte-identical isolated JS: ${row.file}`, () => {
-      const current = read(row.file);
+      const physical = read(row.file);
+      const current = projectSupplierOwnedMetadataRoutePredecessor(row.file, physical);
       expect(identity(current)).toEqual(row.current);
       expect(isSupplierHonoEnvSource(row.file)).toBe(true);
       expect(isSeckillVisibilitySource(row.file)).toBe(true);
-      const before = projectSupplierHonoEnvPredecessor(row.file, current);
+      const before = projectSupplierHonoEnvPredecessor(row.file, physical);
       expect(identity(before)).toEqual(row.predecessor);
-      expect(projectSeckillVisibilityPredecessor(row.file, current)).toBe(before);
+      expect(projectSeckillVisibilityPredecessor(row.file, physical)).toBe(before);
       expect(current).toContain('import type { AppHonoEnv } from ');
       expect(current.split('\n')).toHaveLength(before.split('\n').length);
-      for (const invalid of [current + '\n', current.slice(1), before])
+      for (const invalid of [physical + '\n', physical.slice(1), before])
         expect(() => projectSupplierHonoEnvPredecessor(row.file, invalid)).toThrow('complete current source differs');
       // No transitive module resolution occurs in this check. It independently
       // compares the erased runtime source; the original full TS gate is retained.

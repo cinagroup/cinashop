@@ -1,0 +1,49 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { readMembershipContinuityHistoricalFile, readRechargeRefundPredecessorFile,
+  readRechargeNoticePredecessorFile } from './helpers/rechargeRefundSourceContinuity';
+
+const require = createRequire(import.meta.url);
+const { projectSupplierOwnedMetadataRoutePredecessor: project }: {
+  projectSupplierOwnedMetadataRoutePredecessor: (name: string, source: string) => string;
+} = require('./helpers/supplierOwnedMetadataRoutePredecessor.cjs');
+const { projectSupplierHonoEnvPredecessor: priorTypeView }: {
+  projectSupplierHonoEnvPredecessor: (name: string, source: string) => string;
+} = require('./helpers/supplierHonoEnvSourceBinding.cjs');
+const root = resolve(import.meta.dirname, '../..');
+const route = 'workers-ts/src/routes/supplierapi.ts';
+const path = resolve(root, route);
+const sha = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
+const current = readFileSync(path, 'utf8');
+
+describe('exact Supplier-owned metadata route successor', () => {
+  it('independently binds the full physical route and fully restored D309 image to fixed byte identities', () => {
+    const fixture = readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-owned-metadata-route-predecessor-20261208.json'));
+    expect(sha(fixture)).toBe('fbe5efac2fd0a3eaf34bb0fb0e21178aca7770db3fad1f0d284f55415d80788d');
+    expect(sha(current)).toBe('caef00f73a87521d5d917909bd633f20cf545f8bfd2e94752062c10e0b115441');
+    const previous = project(route, current);
+    expect(sha(previous)).toBe('12ef162ddc4676d5d0388deb415b83abb368c7f85a27553423e4112cafd7f1c3');
+    expect(previous).not.toContain('SupplierOwnedUserLabels');
+    expect(current).toContain("supplierapiRoutes.get('/product/getUserLabel', SupplierOwnedUserLabels.catalog);");
+    expect(current).toContain("supplierapiRoutes.get('/product/user-label/catalog', SupplierController.productUserLabelCatalog);");
+  });
+
+  it('admits no altered, already restored or unrelated source image into the route inverse', () => {
+    for (const invalid of [current + '\n', current.slice(1), project(route, current)])
+      expect(() => project(route, invalid)).toThrow('Supplier metadata complete current source differs');
+    expect(project('workers-ts/src/routes/other.ts', 'unrelated')).toBe('unrelated');
+  });
+
+  it('reconstitutes the original historical Supplier Hono source only at the named membership reader', () => {
+    const older = priorTypeView(route, current);
+    expect(readMembershipContinuityHistoricalFile(path, 'utf8')).toBe(older);
+    const physicalHistoricalBytes = readMembershipContinuityHistoricalFile(path);
+    expect(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(physicalHistoricalBytes)).toBe(older);
+    expect(readRechargeRefundPredecessorFile(path, 'utf8')).toBe(current);
+    expect(readRechargeNoticePredecessorFile(path, 'utf8')).toBe(current);
+    expect(readFileSync(path, 'utf8')).toBe(current);
+  });
+});

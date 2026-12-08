@@ -15,7 +15,7 @@ import {projectBargainDetailPredecessor} from './bargainDetailSourceBinding';
 import {projectPackageToMembership,projectWorkflowToPurchasedOperations} from './historicalWorkflowPackageBridge';
 import {projectUniPagesReviewInvoicePredecessor} from './uniPagesReviewInvoiceSourceBinding';
 import {isMembershipInput,projectMembershipInput,projectRechargeNoticeInput} from './providerHistoricalInputs';
-import {projectApprovedDependencyPredecessor} from './approvedDependencySourceBinding';
+import {isMinimatchPatchSource,projectApprovedDependencyPredecessor} from './approvedDependencySourceBinding';
 export * from './rechargeNoticeSourceContinuity';
 
 const root=resolve(import.meta.dirname,'../../..');
@@ -220,7 +220,7 @@ function read(file:NativePath,options:NativeOptions,view:View):ReturnType<typeof
   ||name==='workers-ts/src/services/activity/ActivityService.ts';
  const uniPages=view==='membership'&&name==='view/uniapp-ts/src/pages.json';
  const successor=view==='membership'&&(isCurrentProviderReaderSource(name)||isSeckillVisibilitySource(name));
- const approvedDependency=name==='view/uniapp-ts/scripts/d3-advisory-gate.baseline.json'
+ const approvedDependency=isMinimatchPatchSource(name)||name==='view/uniapp-ts/scripts/d3-advisory-gate.baseline.json'
   ||name==='view/uniapp-ts/scripts/d3-advisory-gate.test.cjs'||(view==='recharge'&&name==='view/uniapp-ts/package-lock.json');
  const memberInput=view!=='refund'&&isMembershipInput(name);
  const selected=memberInput||approvedDependency||successor||uniPages||bargainDetail||transportType||(view==='refund'?refundFiles:view==='recharge'?rechargeFiles:membershipFiles).has(name);

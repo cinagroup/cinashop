@@ -5,6 +5,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { isMinimatchPatchSource, projectMinimatchPatchPredecessor } = require('./minimatch-patch-source-continuity.cjs');
 const hash = source => createHash('sha256').update(source).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../../../workers-ts/test/fixtures/terser-ws-source-continuity-20261201.json'));
 if (hash(raw) !== '4d8ef66cea71e484ac8d9821a0f3b553b6400b9c00466a7d859144c37cd25f32') throw Error('Approved dependency immutable proof differs');
@@ -21,7 +22,7 @@ if (proof.schema !== 'terser-ws-source-continuity/v1'
   || JSON.stringify(proof.sources.map(row => row.file)) !== JSON.stringify(files))
   throw Error('Approved dependency proof scope differs');
 
-function projectTerserWsPredecessor(file, source) {
+function projectD301TerserWsPredecessor(file, source) {
   const row = proof.sources.find(item => item.file === file);
   if (!row) return source;
   if (typeof source !== 'string' || Buffer.byteLength(source) !== row.current.bytes || hash(source) !== row.current.sha256)
@@ -42,4 +43,11 @@ function projectTerserWsPredecessor(file, source) {
   return previous;
 }
 
-module.exports = { projectTerserWsPredecessor };
+// Historical callers keep the same entry point and peel the newest approved
+// patch before invoking the untouched D301 inverse. Neither is runtime I/O.
+function projectTerserWsPredecessor(file, source) {
+  return projectD301TerserWsPredecessor(file, projectMinimatchPatchPredecessor(file, source));
+}
+
+module.exports = { projectTerserWsPredecessor, projectD301TerserWsPredecessor,
+  isMinimatchPatchSource, projectMinimatchPatchPredecessor };

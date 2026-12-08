@@ -15,6 +15,7 @@ import * as SupplierProductCatalogController from "@/controllers/supplier/Suppli
 import * as SupplierCategory from "@/controllers/supplier/SupplierProductCategoryController";
 import * as SupplierBatch from "@/controllers/supplier/SupplierProductBatchController";
 import * as SupplierLabels from '@/controllers/supplier/SupplierProductLabelController';
+import * as SupplierOwnedUserLabels from '@/controllers/supplier/SupplierOwnedUserLabelMetadataController';
 import * as SupplierProductRules from '@/controllers/supplier/SupplierProductRuleController';
 import * as SupplierProductRecycle from '@/controllers/supplier/SupplierProductRecycleController';
 import * as PrintDocumentController from "@/controllers/system/PrintDocumentController";
@@ -51,6 +52,7 @@ supplierapiRoutes.use('/product/product/shipping-template-options/*', ShippingCr
 supplierapiRoutes.use('/product/product/get_template', ShippingCreation.privateResponse);
 supplierapiRoutes.use("/product/product_label", SupplierProductCatalogController.privateResponse);
 supplierapiRoutes.use('/product/user-label/catalog', SupplierLabels.privateResponse);
+supplierapiRoutes.use('/product/getUserLabel', SupplierOwnedUserLabels.privateResponse);
 supplierapiRoutes.use('/product/coupon/catalog', SupplierLabels.privateResponse);
 supplierapiRoutes.use('/product/all_label', SupplierLabels.privateResponse);
 supplierapiRoutes.use('/product/label/*', SupplierLabels.privateResponse);
@@ -232,6 +234,7 @@ supplierapiRoutes.get("/product/category/create", SupplierCategory.createForm);
 supplierapiRoutes.get("/product/category/:id/detail", SupplierCategory.modernDetail);
 supplierapiRoutes.get("/product/get_all_unit", SupplierController.productUnits);
 supplierapiRoutes.get('/product/user-label/catalog', SupplierController.productUserLabelCatalog);
+supplierapiRoutes.get('/product/getUserLabel', SupplierOwnedUserLabels.catalog);
 supplierapiRoutes.get('/product/coupon/catalog', SupplierController.productCouponCatalog);
 supplierapiRoutes.get("/product/all_ensure", SupplierController.productEnsures);
 supplierapiRoutes.get("/product/all_specs", SupplierController.productSpecsAll);

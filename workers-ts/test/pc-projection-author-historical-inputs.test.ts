@@ -47,6 +47,9 @@ interface Author {observed_unchanged:Record<string,string>;controlled_source_man
 const app=JSON.parse(decode(native('workers-ts/audit/wechat-app-author-source-binding-20261028.json'))) as Author;
 const pc=JSON.parse(decode(native('workers-ts/audit/pc-base-author-source-binding-20261028.json'))) as Author;
 const require=createRequire(import.meta.url);
+const {projectMinimatchPatchPredecessor}=require('../../view/uniapp-ts/scripts/minimatch-patch-source-continuity.cjs') as {
+ projectMinimatchPatchPredecessor(file:string,source:string):string;
+};
 const {projectD308PcProjectionAuthorWiringHistoricalInput}=require('./helpers/pcProjectionAuthorWiringHistoricalInput.cjs') as {
  projectD308PcProjectionAuthorWiringHistoricalInput(file:string,source:string):string;
 };
@@ -82,7 +85,11 @@ describe('D308 exact PC and projection historical author bytes, not a current in
   expect((JSON.parse(decode(merge)) as {current_inventory:string[]}).current_inventory.length).toBe(8385);
   expect(sha(native('workers-ts/test/helpers/migrationMergeSourceBinding.ts'))).toBe('16cee577838288e80ed4678fa548a7fa58ad047d070acd52a61efd6e012de61c');
   expect(sha(native('workers-ts/test/helpers/uniCiWorkflowSourceBinding.ts'))).toBe('3aa9949144954b6acc066bd59afe9120f934c3f8430e588f0a08158fc8ea9f46');
-  expect(sha(native('workers-ts/test/helpers/rechargeRefundSourceContinuity.ts'))).toBe('f47db7641ad6ac809995058ad89ab012da39d7ebb9be2372896ea78211db313f');
+  const rechargeReader='workers-ts/test/helpers/rechargeRefundSourceContinuity.ts';
+  // D310 changed only the exact dependency-history selector. Restore the
+  // complete D309 source before retaining this original D308 reader pin.
+  const rechargeD309=projectMinimatchPatchPredecessor(rechargeReader,decode(native(rechargeReader)));
+  expect(sha(Buffer.from(rechargeD309,'utf8'))).toBe('f47db7641ad6ac809995058ad89ab012da39d7ebb9be2372896ea78211db313f');
  });
  it.each(proof.sources)('restores $file only at actual historical ports while native source stays current',row=>{
   const absolute=resolve(root,row.file),physical=readNativeFileSync(absolute),source=decode(physical);

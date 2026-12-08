@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { closeSync, openSync } from 'node:fs';
+import { closeSync, openSync, readFileSync as readNativeFileSync } from 'node:fs';
 import { readMembershipContinuityHistoricalFile as readFileSync } from './helpers/rechargeRefundSourceContinuity';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -61,8 +61,9 @@ describe('complete post-merge source continuity before immutable historical read
     const file = resolve(root, 'workers-ts/tsconfig.json');
     expect(readPostMergeHistoricalSource(file)).toEqual(readFileSync(file));
     expect(projectPostMergeSource('unrelated.ts', 'real bytes')).toBe('real bytes');
-    const fd = openSync(resolve(root, proof.sources[0]!.file), 'r');
-    try { expect(readPostMergeHistoricalSource(fd, 'utf8')).toBe(proof.sources[0]!.current.raw_utf8); }
+    const physicalFile = resolve(root, proof.sources[0]!.file);
+    const fd = openSync(physicalFile, 'r');
+    try { expect(readPostMergeHistoricalSource(fd, 'utf8')).toBe(readNativeFileSync(physicalFile, 'utf8')); }
     finally { closeSync(fd); }
     expect(() => readPostMergeHistoricalSource(resolve(root, '.missing-post-merge-source'))).toThrow();
   });

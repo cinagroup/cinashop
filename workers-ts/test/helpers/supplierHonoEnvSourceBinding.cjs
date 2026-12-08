@@ -4,6 +4,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { projectSupplierOwnedMetadataRoutePredecessor } = require('./supplierOwnedMetadataRoutePredecessor.cjs');
 const sha = source => createHash('sha256').update(source).digest('hex');
 const blob = source => createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0`).update(source).digest('hex');
 const whole = (source, image) => typeof source === 'string' && Buffer.byteLength(source) === image.bytes
@@ -34,6 +35,7 @@ const isSupplierHonoEnvSource = file => files.includes(file);
 function projectSupplierHonoEnvPredecessor(file, source) {
   const row = proof.sources.find(item => item.file === file);
   if (!row) return source;
+  source = projectSupplierOwnedMetadataRoutePredecessor(file, source);
   if (!whole(source, row.current)) throw Error('Supplier Hono environment complete current source differs');
   if (!Array.isArray(row.inverseEdits) || !row.inverseEdits.length)
     throw Error('Supplier Hono environment exact inverse differs');
