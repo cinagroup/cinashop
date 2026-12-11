@@ -21,7 +21,8 @@ let initialBareDelimiterPath = browserBareDelimiterPath();
 // bills only the exact documented path suffix selects a settlement status.
 function legacyReadOnlyReportEntry(
   path: "/supplier/bills" | "/supplier/order-statistics" | "/division/statistics"
-    | "/system/log" | "/finance/commissions" | "/finance/recharges",
+    | "/system/log" | "/finance/commissions" | "/finance/recharges"
+    | "/setting/city-delivery-records",
   status?: "-1" | "0" | "1",
 ) {
   return (to: RouteLocation) => {
@@ -349,6 +350,12 @@ const routes: RouteRecordRaw[] = [
         name: "city-delivery-records",
         component: () => import("@/pages/setting/CityDeliveryRecords.vue"),
         meta: { title: "同城配送记录" },
+      },
+      {
+        path: "/admin/setting/city/delivery/record",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/setting/city-delivery-records"),
       },
       {
         path: "setting/distributor-levels/tasks/:levelId?",

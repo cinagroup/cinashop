@@ -79,10 +79,14 @@ describe('D313 exact production and historical-workflow successor input binding'
   const {projectD313LegacyBrowserEntryHistoricalInput:leaf}=require('./helpers/legacyBrowserEntryHistoricalInput.cjs') as {
    projectD313LegacyBrowserEntryHistoricalInput(file:string,source:string):string;
   };
+  const {projectAdminCityDeliveryRecordEntryPredecessor}=require('./helpers/adminCityDeliveryRecordEntryHistoricalInput.cjs') as {
+   projectAdminCityDeliveryRecordEntryPredecessor(file:string,source:string):string;
+  };
   const actual=native(row.file),physical=decode(actual);
-  // D314 changes only this one row of the immutable D313 source inventory.
-  const text=row.file==='workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs'
-    ? projectAdmZipProviderIdentityPredecessor(row.file,physical) : physical;
+  const d314=projectAdminCityDeliveryRecordEntryPredecessor(row.file,physical);
+  // The two exact D316 frontend inputs and the one D314 historical helper
+  // must each reach the immutable D313 leaf as its complete dated image.
+  const text=projectAdmZipProviderIdentityPredecessor(row.file,d314);
   const before=leaf(row.file,text);
   expect(image(Buffer.from(text,'utf8'))).toEqual(row.current);
   expect(image(Buffer.from(before,'utf8'))).toEqual(row.predecessor);

@@ -237,3 +237,115 @@ test('cold browser delimiter loss fails closed for all nine reviewed entries and
     }
   }
 });
+
+// The city-delivery record menu is an independent, documented read surface.
+// The existing city-delivery settings alias is not part of this redirect.
+const cityRecordEntry = {
+  old: '/admin/setting/city/delivery/record', path: '/setting/city-delivery-records',
+  name: 'city-delivery-records', page: '@/pages/setting/CityDeliveryRecords.vue', title: '同城配送记录',
+};
+scenario('actual Admin cold-entry city-delivery record redirect selects the independent canonical page', async make => {
+  const entry = cityRecordEntry;
+  const r = await make({ path: entry.old, token: 'actor-A', session: session([menu(entry.path)]) });
+  verifyDestination(r, entry);
+  const registrations = r.router.getRoutes().filter(route => route.path === entry.old);
+  assert.equal(registrations.length, 1);
+  assert.equal(registrations[0].aliasOf, undefined);
+  quiet(r);
+});
+scenario('actual Admin city-delivery record redirect removes prior filters but keeps the established settings entry distinct', async make => {
+  const entry = cityRecordEntry;
+  const r = await make({ path: entry.path + '?page=9#old-filter', token: 'actor-A' });
+  await r.go(entry.old);
+  verifyDestination(r, entry);
+  await r.go('/admin/setting/city/delivery/setting');
+  assert.equal(r.router.currentRoute.value.name, 'city-delivery-settings');
+  assert.deepEqual(visible(r), ['@/pages/setting/CityDeliverySettings.vue']);
+  await r.go(entry.old);
+  verifyDestination(r, entry);
+  quiet(r);
+});
+scenario('existing Admin guest guard remains identical for legacy and canonical city-delivery record destinations', async make => {
+  const entry = cityRecordEntry;
+  const r = await make({ path: entry.old });
+  assert.equal(r.router.currentRoute.value.name, 'login');
+  for (const path of [entry.old, entry.path]) {
+    await r.go(path);
+    assert.equal(r.router.currentRoute.value.path, '/login', path);
+    assert.equal(r.router.currentRoute.value.name, 'login', path);
+  }
+  quiet(r);
+});
+scenario('city-delivery record legacy query and fragment selectors fail closed before rendering the read page', async make => {
+  const entry = cityRecordEntry;
+  const r = await make({ path: '/404', token: 'actor-A' });
+  for (const suffix of ['?', '#', '?#', '?page=2', '?page=1&page=2', '?store_id=3',
+    '?time=2026/10/01-2026/10/02', '?unknown=x', '#details']) {
+    const path = entry.old + suffix;
+    await r.go(path);
+    assert.equal(r.router.currentRoute.value.fullPath, '/404', path);
+    assert.equal(r.router.currentRoute.value.name, '404', path);
+    assert.deepEqual(visible(r), [], path);
+  }
+  assert.equal(r.modules.lazy.has(entry.page), false);
+  quiet(r);
+});
+scenario('city-delivery record legacy entry admits no additional or noncanonical old path segments', async make => {
+  const entry = cityRecordEntry;
+  const r = await make({ path: '/404', token: 'actor-A' });
+  for (const path of [entry.old + '/', entry.old + '/1', entry.old + '/edit',
+    entry.old.replace('/admin/', '/ADMIN/'), entry.old.replace('/admin/', '/%61dmin/'),
+    '/admin/setting/city/delivery/%72ecord', '/admin/setting/city/delivery/Record',
+    '/admin/setting/city/delivery//record', '/admin/setting/city/delivery/record%2f']) {
+    // Distinct raw paths can decode to the same catch-all params in Vue
+    // Router; begin each actual navigation from a different route.
+    await r.go('/404');
+    await r.go(path);
+    assert.equal(r.router.currentRoute.value.path, path, path);
+    assert.equal(r.router.currentRoute.value.name, 'not-found', path);
+    assert.deepEqual(visible(r), [], path);
+  }
+  assert.equal(r.modules.lazy.has(entry.page), false);
+  quiet(r);
+});
+test('city-delivery record cold browser delimiter loss fails closed and permits a later clean retry', { concurrency: false }, async () => {
+  const entry = cityRecordEntry;
+  for (const delimiter of ['?', '#', '?#']) {
+    const window = new EventTarget();
+    window.location = new URL(entry.old + delimiter, 'https://admin.invalid');
+    const writes = [];
+    const localStorage = {
+      getItem: key => key === 'admin_token' ? 'actor-A' : null,
+      setItem: (...args) => writes.push(args),
+      removeItem: (...args) => writes.push(args),
+    };
+    window.localStorage = localStorage;
+    const noIO = () => { throw Error('Unexpected request during Admin route resolution'); };
+    const modules = moduleLoader({ window, document: { title: '' }, localStorage, StorageEvent: Event, fetch: noIO });
+    const normalized = window.location.pathname + window.location.search + window.location.hash;
+    assert.equal(normalized, entry.old, entry.old + delimiter);
+    const router = modules.load('router/index.ts').default;
+    try {
+      // Missing history.state may normalize away bare markers at startup.
+      window.location = new URL(normalized, window.location.href);
+      await router.push(normalized);
+      assert.equal(router.currentRoute.value.path, '/404', entry.old + delimiter);
+      assert.equal(router.currentRoute.value.name, '404', entry.old + delimiter);
+      assert.equal(modules.lazy.has(entry.page), false);
+      window.location = new URL('/404', window.location.href);
+      await router.push(entry.old);
+      assert.equal(router.currentRoute.value.fullPath, entry.path);
+      assert.equal(router.currentRoute.value.name, entry.name);
+      assert.deepEqual(router.currentRoute.value.query, {});
+      assert.equal(router.currentRoute.value.hash, '');
+      // Initial state has been consumed; live existing-state URL is separate.
+      window.location = new URL(entry.old + delimiter, window.location.href);
+      await router.push(normalized);
+      assert.equal(router.currentRoute.value.path, '/404', entry.old + delimiter);
+      assert.equal(router.currentRoute.value.name, '404', entry.old + delimiter);
+      assert.deepEqual(writes, []);
+    } finally {
+      router.options.history.destroy();
+    }
+  }
+});

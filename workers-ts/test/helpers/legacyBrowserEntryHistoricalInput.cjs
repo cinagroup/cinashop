@@ -6,6 +6,7 @@ const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {TextDecoder}=require('node:util');
 const {projectAdmZipProviderIdentityPredecessor}=require('./admZipProviderIdentityHistoricalInput.cjs');
+const {projectAdminCityDeliveryRecordEntryPredecessor}=require('./adminCityDeliveryRecordEntryHistoricalInput.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const decode=bytes=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
 const raw=readFileSync(resolve(__dirname,'../fixtures/legacy-browser-entry-predecessors-20261210.json'));
@@ -65,7 +66,8 @@ function projectD313LegacyBrowserEntryHistoricalInput(file,source){
   return decode(previous);
 }
 function projectLegacyBrowserEntryHistoricalInput(file,source){
-  // Only the five exact D314 historical inputs precede this unchanged D313 leaf.
-  return projectD313LegacyBrowserEntryHistoricalInput(file,projectAdmZipProviderIdentityPredecessor(file,source));
+  // Only exact D316/D314 historical inputs precede the unchanged D313 leaf.
+  const d314=projectAdminCityDeliveryRecordEntryPredecessor(file,source);
+  return projectD313LegacyBrowserEntryHistoricalInput(file,projectAdmZipProviderIdentityPredecessor(file,d314));
 }
 module.exports={projectLegacyBrowserEntryHistoricalInput,projectD313LegacyBrowserEntryHistoricalInput};
