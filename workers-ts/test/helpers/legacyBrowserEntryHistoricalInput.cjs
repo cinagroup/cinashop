@@ -5,6 +5,7 @@ const {createHash}=require('node:crypto');
 const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {TextDecoder}=require('node:util');
+const {projectAdmZipProviderIdentityPredecessor}=require('./admZipProviderIdentityHistoricalInput.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const decode=bytes=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
 const raw=readFileSync(resolve(__dirname,'../fixtures/legacy-browser-entry-predecessors-20261210.json'));
@@ -45,7 +46,7 @@ function matches(bytes,image){
   return bytes.length===image.bytes&&sha(bytes)===image.sha256&&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')===image.gitBlobSha1;
 }
-function projectLegacyBrowserEntryHistoricalInput(file,source){
+function projectD313LegacyBrowserEntryHistoricalInput(file,source){
   const row=proof.sources.find(entry=>entry.file===file);
   if(!row)return source;
   if(typeof source!=='string')throw Error('Legacy browser entry complete current source differs');
@@ -63,4 +64,8 @@ function projectLegacyBrowserEntryHistoricalInput(file,source){
   if(!matches(previous,row.predecessor))throw Error('Legacy browser entry complete predecessor differs');
   return decode(previous);
 }
-module.exports={projectLegacyBrowserEntryHistoricalInput};
+function projectLegacyBrowserEntryHistoricalInput(file,source){
+  // Only the five exact D314 historical inputs precede this unchanged D313 leaf.
+  return projectD313LegacyBrowserEntryHistoricalInput(file,projectAdmZipProviderIdentityPredecessor(file,source));
+}
+module.exports={projectLegacyBrowserEntryHistoricalInput,projectD313LegacyBrowserEntryHistoricalInput};

@@ -808,3 +808,84 @@ for (const kind of ['exact old alert', 'entire old62 report', 'same URL under a 
 }
 
 require('./d3-audit-evidence.test.cjs');
+
+test('adm-zip provider source identity changes only the exact reviewed key and entry reference', () => {
+  const oldSource = 1123686, newSource = 1252413;
+  const tuple = { package: 'adm-zip', url: 'https://github.com/advisories/GHSA-xcpc-8h2w-3j85',
+    severity: 'high', range: '<0.6.0', chain: 'encrypted-zip' };
+  assert.deepEqual(baseline.advisories[newSource], tuple);
+  assert.equal(baseline.advisories[oldSource], undefined);
+  assert.equal(baseline.resolvedAdvisories[oldSource], undefined);
+  assert.equal(baseline.resolvedAdvisories[newSource], undefined);
+  assert.deepEqual(Object.entries(baseline.advisories).filter(([, record]) => record.url === tuple.url),
+    [[String(newSource), tuple]]);
+  assert.deepEqual(baseline.entries['adm-zip'].advisorySources,
+    [1193734, 1239030, 1240032, 1240034, 1240064, 1240065, 1240066, newSource]);
+
+  const { projectAdmZipProviderIdentityPredecessor: project } =
+    require('../../../workers-ts/test/helpers/admZipProviderIdentityHistoricalInput.cjs');
+  const file = 'view/uniapp-ts/scripts/d3-advisory-gate.baseline.json';
+  const source = readFileSync(resolve(__dirname, 'd3-advisory-gate.baseline.json'), 'utf8');
+  const prior = project(file, source);
+  const exactExpected = JSON.parse(prior);
+  assert.deepEqual(exactExpected.advisories[oldSource], tuple);
+  assert.equal(exactExpected.advisories[newSource], undefined);
+  delete exactExpected.advisories[oldSource];
+  exactExpected.advisories[newSource] = tuple;
+  exactExpected.entries['adm-zip'].advisorySources = exactExpected.entries['adm-zip'].advisorySources
+    .map(id => id === oldSource ? newSource : id).sort((a, b) => a - b);
+  assert.deepEqual(baseline, exactExpected);
+  assert.notEqual(prior, source);
+  assert.throws(() => project(file, prior), /complete current source differs/);
+  assert.throws(() => project(file, source + '\n'), /complete current source differs/);
+  const self = 'view/uniapp-ts/scripts/d3-advisory-gate.test.cjs';
+  const currentTest = readFileSync(__filename, 'utf8');
+  const previousTest = project(self, currentTest);
+  assert.notEqual(currentTest, previousTest);
+  assert.throws(() => project(self, previousTest), /complete current source differs/);
+  assert.throws(() => project(self, currentTest + '\n'), /complete current source differs/);
+  assert.equal(project('unrelated.cjs', 'untouched'), 'untouched');
+});
+
+test('adm-zip provider identity rejects the old source, alternate source and changed reviewed tuple', () => {
+  const oldSource = 1123686, newSource = 1252413;
+  const current = reviewedFixture();
+  const actual = current.vulnerabilities['adm-zip'].via.find(v => typeof v === 'object' && v.source === newSource);
+  assert.ok(actual);
+  assert.equal(evaluateAudit(current, baseline).ok, true);
+  for (const source of [oldSource, 9999999]) {
+    const replaced = structuredClone(current);
+    replaced.vulnerabilities['adm-zip'].via.find(v => typeof v === 'object' && v.source === newSource).source = source;
+    rejected(replaced, `unknown direct advisory ${source} on adm-zip`);
+  }
+  const duplicated = structuredClone(current);
+  duplicated.vulnerabilities['adm-zip'].via.push({ ...actual, source: oldSource });
+  rejected(duplicated, 'unknown direct advisory 1123686 on adm-zip');
+  for (const [key, value] of [['url', 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc'],
+    ['severity', 'moderate'], ['range', '<=0.6.0']]) {
+    const changed = structuredClone(current);
+    changed.vulnerabilities['adm-zip'].via.find(v => typeof v === 'object' && v.source === newSource)[key] = value;
+    rejected(changed, 'direct advisory changed: 1252413');
+  }
+  const moved = structuredClone(current);
+  moved.vulnerabilities['adm-zip'].via = moved.vulnerabilities['adm-zip'].via.filter(v => v.source !== newSource);
+  moved.vulnerabilities.vite.via.push({ ...actual, name: 'vite', dependency: 'vite' });
+  rejected(moved, 'direct advisory changed: 1252413');
+  const disappeared = structuredClone(current);
+  disappeared.vulnerabilities['adm-zip'].via = disappeared.vulnerabilities['adm-zip'].via.filter(v => v.source !== newSource);
+  rejected(disappeared, 'direct advisory disappeared without baseline review: 1252413');
+});
+
+test('adm-zip provider identity correction leaves the separate glob advisory unwaived', () => {
+  const fixture = reviewedFixture();
+  assert.equal(evaluateAudit(fixture, baseline).ok, true);
+  assert.equal(baseline.advisories['1251594'], undefined);
+  assert.equal(baseline.resolvedAdvisories['1251594'], undefined);
+  fixture.vulnerabilities.glob = {
+    name: 'glob', severity: 'moderate', isDirect: false, range: '<=14.0.5',
+    nodes: ['node_modules/glob'], effects: [], via: [{ source: 1251594, name: 'glob', dependency: 'glob',
+      url: 'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g', severity: 'moderate', range: '<=14.0.5' }],
+  };
+  refreshMetadata(fixture);
+  assert.deepEqual(evaluateAudit(fixture, baseline).issues, ['unknown direct advisory 1251594 on glob']);
+});

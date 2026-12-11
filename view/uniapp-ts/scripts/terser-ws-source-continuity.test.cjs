@@ -38,7 +38,10 @@ test('changed current bytes and already historical images cannot bypass source a
 test('the current audit fingerprint admits only the approved lock change and retains every advisory rule', () => {
   const file = 'view/uniapp-ts/scripts/d3-advisory-gate.baseline.json';
   const physical = readFileSync(resolve(root, file), 'utf8');
-  const current = JSON.parse(physical), before = JSON.parse(projectTerserWsPredecessor(file, physical));
+  // This dated lock-only review predates the exact D314 provider identity binding.
+  const { projectAdmZipProviderIdentityPredecessor } = require('../../../workers-ts/test/helpers/admZipProviderIdentityHistoricalInput.cjs');
+  const current = JSON.parse(projectAdmZipProviderIdentityPredecessor(file, physical)),
+    before = JSON.parse(projectTerserWsPredecessor(file, physical));
   const lock = JSON.parse(readFileSync(resolve(root, 'view/uniapp-ts/package-lock.json'), 'utf8'));
   assert.equal(current.lockSemanticSha256, hash(JSON.stringify(lock)));
   assert.notEqual(current.lockSemanticSha256, before.lockSemanticSha256);

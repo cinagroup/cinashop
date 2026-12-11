@@ -62,13 +62,6 @@
       "range": "<=6.4.2",
       "chain": "vite-toolchain"
     },
-    "1123686": {
-      "package": "adm-zip",
-      "url": "https://github.com/advisories/GHSA-xcpc-8h2w-3j85",
-      "severity": "high",
-      "range": "<0.6.0",
-      "chain": "encrypted-zip"
-    },
     "1146054": {
       "package": "@intlify/core-base",
       "url": "https://github.com/advisories/GHSA-p2ph-7g93-hw3m",
@@ -187,6 +180,13 @@
       "severity": "low",
       "range": ">=9.0.0-beta.12 <11.4.14",
       "chain": "intlify"
+    },
+    "1252413": {
+      "package": "adm-zip",
+      "url": "https://github.com/advisories/GHSA-xcpc-8h2w-3j85",
+      "severity": "high",
+      "range": "<0.6.0",
+      "chain": "encrypted-zip"
     }
   },
   "entries": {
@@ -893,14 +893,14 @@
       ],
       "viaPackages": [],
       "advisorySources": [
-        1123686,
         1193734,
         1239030,
         1240032,
         1240034,
         1240064,
         1240065,
-        1240066
+        1240066,
+        1252413
       ],
       "effects": [],
       "chains": [

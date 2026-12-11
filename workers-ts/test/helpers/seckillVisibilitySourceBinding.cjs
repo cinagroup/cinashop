@@ -9,6 +9,7 @@ const { isSupplierHonoEnvSource, projectSupplierHonoEnvPredecessor } = require('
 const { projectSeckillDefaultPersonalDataPredecessor } = require('./seckillDefaultPersonalDataSourceBinding.cjs');
 const { projectSeckillControllerEnvironmentPredecessor } = require('./seckillControllerEnvironmentSourceBinding.cjs');
 const { projectSeckillPersonalizationPredecessor } = require('./seckillPersonalizationSourceBinding.cjs');
+const { projectAdmZipProviderIdentityPredecessor } = require('./admZipProviderIdentityHistoricalInput.cjs');
 const sha = source => createHash('sha256').update(source).digest('hex');
 const raw = readFileSync(resolve(__dirname, '../fixtures/seckill-visibility-source-binding-20261201.json'));
 if (sha(raw) !== '3dcac38bdf00642c1d1f59ef9700501a9cb0b7c1e9dc46ab1dc26af0b85a92cd') throw Error('Seckill visibility immutable proof differs');
@@ -30,6 +31,9 @@ if (proof.version !== 1 || proof.baseCommit !== '416921f484e6799fae323e7c3e9334d
 // seckill visibility rows above; this selector admits only those exact paths.
 const isSeckillVisibilitySource = file => files.includes(file) || isSupplierHonoEnvSource(file);
 function projectSeckillVisibilityPredecessor(file, source) {
+  // Only the changed dated Terser/Ws test enters through this older source proof.
+  if (file === 'view/uniapp-ts/scripts/terser-ws-source-continuity.test.cjs')
+    source = projectAdmZipProviderIdentityPredecessor(file, source);
   // The product-detail runner enters via this older public-product readport.
   if (file === 'view/uniapp-ts/scripts/product-detail-design-runtime.test.cjs')
     source = projectProductCommunityCompilerBudgetHistoricalInput(file, source);

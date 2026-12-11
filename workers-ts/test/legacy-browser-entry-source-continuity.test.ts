@@ -72,14 +72,27 @@ describe('D313 exact production and historical-workflow successor input binding'
   for(const row of proof.sources)expect(project('./'+row.file,'untouched')).toBe('untouched');
  });
  it.each(proof.sources)('restores exact predecessor bytes and rejects corrupt/old input for $file',row=>{
-  const actual=native(row.file),text=decode(actual),before=project(row.file,text);
-  expect(image(actual)).toEqual(row.current);
+  const require=createRequire(import.meta.url);
+  const {projectAdmZipProviderIdentityPredecessor}=require('./helpers/admZipProviderIdentityHistoricalInput.cjs') as {
+   projectAdmZipProviderIdentityPredecessor(file:string,source:string):string;
+  };
+  const {projectD313LegacyBrowserEntryHistoricalInput:leaf}=require('./helpers/legacyBrowserEntryHistoricalInput.cjs') as {
+   projectD313LegacyBrowserEntryHistoricalInput(file:string,source:string):string;
+  };
+  const actual=native(row.file),physical=decode(actual);
+  // D314 changes only this one row of the immutable D313 source inventory.
+  const text=row.file==='workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs'
+    ? projectAdmZipProviderIdentityPredecessor(row.file,physical) : physical;
+  const before=leaf(row.file,text);
+  expect(image(Buffer.from(text,'utf8'))).toEqual(row.current);
   expect(image(Buffer.from(before,'utf8'))).toEqual(row.predecessor);
+  expect(project(row.file,physical)).toBe(before);
   expect(before).not.toBe(text);
   expect(native(row.file)).toEqual(actual);
+  expect(()=>project(row.file,physical+'\n')).toThrow('complete current source differs');
   for(const drift of [before,text+'\n',text.slice(1),text+text,text.replace(/^[\s\S]/u,text[0]==='a'?'b':'a')]){
    expect(drift).not.toBe(text);
-   expect(()=>project(row.file,drift)).toThrow('complete current source differs');
+   expect(()=>leaf(row.file,drift)).toThrow('complete current source differs');
   }
  });
  it('admits the four affected D310/D311 historical dependency selections only before their unchanged exact leaves',()=>{
