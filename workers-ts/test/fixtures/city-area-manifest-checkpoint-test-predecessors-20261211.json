@@ -1,0 +1,135 @@
+{
+  "schema": "city-area-manifest-checkpoint-test-predecessors/v1",
+  "currentCommit": "e6d73b051c9dcef529d65faff79bb07ae35bed1e",
+  "currentTree": "9a481e6acab9c028b23a703923893c7f487fc968",
+  "predecessorCommit": "be40d20224635b7619c838cf4a09542664482cad",
+  "predecessorTree": "a1e8170515c39f2a9fd4324b84b7fbf4fa88112d",
+  "sources": [
+    {
+      "file": "workers-ts/test/enterprise-wechat-migration.test.ts",
+      "current": {
+        "bytes": 9379,
+        "sha256": "4dbbf226f0b5c35d401909a19af3adf66093acfb098c6486ded02b2005058317",
+        "gitBlobSha1": "83391875460ea623ee8dde9ece742762352a8220"
+      },
+      "predecessor": {
+        "bytes": 9379,
+        "sha256": "1fef05e86a9cdcf4b6bb8d3ce6888dbf10ea3eb912937714851eb59513fc828b",
+        "gitBlobSha1": "5192d490f975f310ce9d47d32e97c6b9ec95f705"
+      },
+      "inverse": {
+        "offset": 4953,
+        "currentUtf8": "2026-08-11.58",
+        "predecessorUtf8": "2026-08-11.57"
+      }
+    },
+    {
+      "file": "workers-ts/test/legacy-runtime-migration.test.ts",
+      "current": {
+        "bytes": 5609,
+        "sha256": "00925c08f54d207b0dff27d5f767a9afd189d0cc50cf75034f0c8bc95695f749",
+        "gitBlobSha1": "337a50f1d1ffa333a1748df1b617bc011b5fa2ca"
+      },
+      "predecessor": {
+        "bytes": 5609,
+        "sha256": "943b923bcfd95fe94916315fd3833aeb46c49a2995efd5eebd6facc27e90cc40",
+        "gitBlobSha1": "cb0e87b9dd7a9ce317cf6ccd7e2b019e8c2ee5bc"
+      },
+      "inverse": {
+        "offset": 1959,
+        "currentUtf8": "2026-08-11.58",
+        "predecessorUtf8": "2026-08-11.57"
+      }
+    },
+    {
+      "file": "workers-ts/test/out-api-migration.test.ts",
+      "current": {
+        "bytes": 28685,
+        "sha256": "4d57876cf316afa110835d2ef8d39a211c5d8d7755c026bd00d88343110c04f3",
+        "gitBlobSha1": "65fd079ba299816cf70027934ea8557da30e4c95"
+      },
+      "predecessor": {
+        "bytes": 28685,
+        "sha256": "b84336788ccc4af6f2b7bcefe22cdb8037149ac18d40ba4381e425cf6e371f9a",
+        "gitBlobSha1": "2e4b63eff55a86ff7868f4bcdb5f6c53604885c2"
+      },
+      "inverse": {
+        "offset": 2125,
+        "currentUtf8": "2026-08-11.58",
+        "predecessorUtf8": "2026-08-11.57"
+      }
+    },
+    {
+      "file": "workers-ts/test/wechat-content-migration.test.ts",
+      "current": {
+        "bytes": 8379,
+        "sha256": "5963ed3b88761b0ac668a5cdbba26ea919e335abb6885e8d025e65278b79e85d",
+        "gitBlobSha1": "a6807d6ac4dd6e7a927e623519132e4a80b033f7"
+      },
+      "predecessor": {
+        "bytes": 8379,
+        "sha256": "c516eb0ea0807f79edde8562435ec57bc89f8d6e33cc68084c9354cb1cf4da48",
+        "gitBlobSha1": "d34ec756237445b31fde26253c71cb5e167241ce"
+      },
+      "inverse": {
+        "offset": 2258,
+        "currentUtf8": "2026-08-11.58",
+        "predecessorUtf8": "2026-08-11.57"
+      }
+    },
+    {
+      "file": "workers-ts/test/wechat-live-migration.test.ts",
+      "current": {
+        "bytes": 9407,
+        "sha256": "0224c405ccd1af0b1a5251075682b7e9439c242c6b0644c59909d5fd69bf0228",
+        "gitBlobSha1": "61b1220d00f184cbc509bbbc9fd83d0b8007502c"
+      },
+      "predecessor": {
+        "bytes": 9407,
+        "sha256": "4e48e3963db70495a92294d93011680974ef460261ce357e2c8f2649c128cca8",
+        "gitBlobSha1": "cb5f317d504c99a0a7c3fd052f418c8e4114c519"
+      },
+      "inverse": {
+        "offset": 2708,
+        "currentUtf8": "2026-08-11.58",
+        "predecessorUtf8": "2026-08-11.57"
+      }
+    },
+    {
+      "file": "workers-ts/test/wechat-member-card-migration.test.ts",
+      "current": {
+        "bytes": 5914,
+        "sha256": "089793e1929d4afdab87f3efb932e97354d6a491522263a11052545277974fb3",
+        "gitBlobSha1": "98fb7d05ba98b3390b69c5b8bdaf4eea848242f2"
+      },
+      "predecessor": {
+        "bytes": 5914,
+        "sha256": "a6034e242342f797c3c714c7653b0bec113e278333d850e0d907b7acf3d4c16f",
+        "gitBlobSha1": "47abd4f66a0f919dcee8cc6232e33e1f25f8b07e"
+      },
+      "inverse": {
+        "offset": 2705,
+        "currentUtf8": "2026-08-11.58",
+        "predecessorUtf8": "2026-08-11.57"
+      }
+    },
+    {
+      "file": "workers-ts/test/wechat-qrcode-migration.test.ts",
+      "current": {
+        "bytes": 8210,
+        "sha256": "3f9d73d002f145345699e7231e93f64fa1ac092cc134e2d1c272258e375afcfe",
+        "gitBlobSha1": "98f0208f0130c755d5c6362b32dd86d934b32144"
+      },
+      "predecessor": {
+        "bytes": 8210,
+        "sha256": "6791108e5a796cd9bc77c5fe0a9d56cc319e62fdf3423e1ae710e28b7c25880c",
+        "gitBlobSha1": "ebb422d5d82bd37b5a4efad972aed4964d15f005"
+      },
+      "inverse": {
+        "offset": 2260,
+        "currentUtf8": "2026-08-11.58",
+        "predecessorUtf8": "2026-08-11.57"
+      }
+    }
+  ]
+}

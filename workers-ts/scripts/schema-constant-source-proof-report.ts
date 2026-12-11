@@ -4,6 +4,7 @@
  * reason to waive its existing failures.
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,10 +21,46 @@ const BASELINE_FIXTURE = "test/fixtures/schema-constant-source-proof-20261206.js
 const REPO_WORKER = "workers-ts/";
 const MAX_FILE_BYTES = 4_000_000;
 const MAX_COHORT_FILES = 2_000;
+const MANIFEST_INPUT = "scripts/data-migration/manifest.ts";
+const CITY_TIMESTAMP_MANIFEST_SUCCESSOR = {
+  path: MANIFEST_INPUT,
+  predecessor: {
+    head: "be40d20224635b7619c838cf4a09542664482cad",
+    tree: "a1e8170515c39f2a9fd4324b84b7fbf4fa88112d",
+    blob: "c7f05fecae9834512127fd63bdcaa02d021c5a97",
+    bytes: 35_420,
+    sha256: "9668231ce2b89336befab2780e63dbb962df3012d474437194a99296e23a79f1",
+  },
+  current: {
+    head: "e6d73b051c9dcef529d65faff79bb07ae35bed1e",
+    tree: "9a481e6acab9c028b23a703923893c7f487fc968",
+    blob: "13ed5308d95fd601126e46e3f9a3de5c8d4f62b8",
+    bytes: 35_543,
+    sha256: "4f569f1f5985698d230306e644b202dfe47cc80193e00bd3582e868c5acf0761",
+  },
+} as const;
+const CITY_TIMESTAMP_MANIFEST_INVERSE = [
+  {
+    offset: 878,
+    after: '    Record<string, "numeric_string_to_integer" | "epoch_string_to_timestamp" | "mysql_timestamp_to_epoch_seconds">\n',
+    before: '    Record<string, "numeric_string_to_integer" | "epoch_string_to_timestamp">\n',
+  },
+  {
+    offset: 3647,
+    after: '    columnConversions: { create_time: "mysql_timestamp_to_epoch_seconds" },\n' +
+      '    note: "The PHP order path expands city_area.path into ancestor IDs for shipping rules; create_time preserves the MySQL TIMESTAMP instant as epoch seconds.",\n',
+    before: '    note: "The PHP order path expands city_area.path into ancestor IDs for shipping rules; create_time is converted from timestamp to epoch seconds.",\n',
+  },
+  {
+    offset: 35484,
+    after: 'export const MIGRATION_MANIFEST_VERSION = "2026-08-11.58";\n',
+    before: 'export const MIGRATION_MANIFEST_VERSION = "2026-08-11.57";\n',
+  },
+] as const;
 const PROTECTED_GATE_INPUTS = [
   "scripts/data-migration/schema-source-extraction.ts",
   "scripts/data-migration/schema-audit.ts",
-  "scripts/data-migration/manifest.ts",
+  MANIFEST_INPUT,
   "scripts/mysql-to-postgres.ts",
   "package.json",
   "package-lock.json",
@@ -209,6 +246,7 @@ export interface SourceProofTransitionReport {
   interpretation: "exact-public-static-cooked-projection-source-transition-not-installed-catalog";
   current: SourceProofReport;
   historicalD307: SourceProofReport;
+  manifestSuccessor?: typeof CITY_TIMESTAMP_MANIFEST_SUCCESSOR;
   historicalSourceView: "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout";
   historicalCommitCheckoutObserved: false;
   convertedSymbols: string[];
@@ -217,10 +255,56 @@ export interface SourceProofTransitionReport {
   completeStaticExtractionProven: false;
 }
 
+function verifyManifestImage(bytes: Buffer, image: { bytes: number; sha256: string; blob: string }) {
+  assert(bytes.length === image.bytes && createHash("sha256").update(bytes).digest("hex") === image.sha256 &&
+    createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex") === image.blob,
+  "City timestamp manifest whole source differs");
+}
+
+/** Reconstruct the exact earlier manifest from the reviewed current bytes.
+ * Shared by supplemental schema evidence and the selected historical App digest.
+ */
+export function projectCityTimestampManifestPredecessor(source: Uint8Array): Buffer {
+  const bytes = Buffer.from(source);
+  const binding = CITY_TIMESTAMP_MANIFEST_SUCCESSOR;
+  verifyManifestImage(bytes, binding.current);
+
+  const pieces: Buffer[] = [];
+  let cursor = 0;
+  for (const edit of CITY_TIMESTAMP_MANIFEST_INVERSE) {
+    const after = Buffer.from(edit.after, "utf8");
+    const end = edit.offset + after.length;
+    assert(edit.offset >= cursor && bytes.subarray(edit.offset, end).equals(after),
+      "City timestamp manifest exact inverse differs");
+    pieces.push(bytes.subarray(cursor, edit.offset), Buffer.from(edit.before, "utf8"));
+    cursor = end;
+  }
+  pieces.push(bytes.subarray(cursor));
+  const predecessor = Buffer.concat(pieces);
+  verifyManifestImage(predecessor, binding.predecessor);
+  return predecessor;
+}
+
+function verifyManifestSuccessor(inputs: TrackedSourceProofInputs, historical: SourceProofFixture) {
+  const currentDigest = inputs.protectedGateInputsSha256[MANIFEST_INPUT];
+  const predecessorDigest = historical.protectedGateInputsSha256[MANIFEST_INPUT];
+  if (currentDigest === predecessorDigest) return undefined;
+
+  const binding = CITY_TIMESTAMP_MANIFEST_SUCCESSOR;
+  const { root, candidateHead } = inputs;
+  const ref = candidateHead + ":" + REPO_WORKER + binding.path;
+  assert(currentDigest === binding.current.sha256 && predecessorDigest === binding.predecessor.sha256,
+    "Supplemental proof fixture mismatch: protectedGateInputsSha256");
+  assert(gitRead(root, "rev-parse", ref).trim() === binding.current.blob, "City timestamp manifest candidate blob differs");
+  // The exact inverse uses the selected candidate bytes even in a shallow checkout.
+  projectCityTimestampManifestPredecessor(Buffer.from(gitRead(root, "show", ref), "utf8"));
+  return structuredClone(binding);
+}
+
 /** Explicit successor path only: accept the exact reviewed three new physical
  * sources, then reconstruct only their pinned original byte images to reprove
- * the unchanged D306/D307 historical cohort. The live report never consumes
- * this inverse. Unknown changes to either cohort or gate inputs fail closed.
+ * the unchanged D306/D307 historical cohort. Bind the city timestamp manifest
+ * successor separately. The live report uses the selected Git candidate.
  */
 export function collectSchemaConstantTransitionProof(workerRoot: string, candidateHead: string): SourceProofTransitionReport {
   const currentInputs = readTrackedSourceProofInputs(workerRoot, candidateHead);
@@ -235,6 +319,7 @@ export function collectSchemaConstantTransitionProof(workerRoot: string, candida
   assert(oldFixture.cohort.immutableEntriesSha256 === transition.oldCohortSha256 &&
     oldFixture.existing.unresolved === transition.oldUnresolved &&
     oldFixture.existing.staticLiterals === transition.oldStaticLiterals, "Historical aggregate fixture differs");
+  const manifestSuccessor = verifyManifestSuccessor(currentInputs, oldFixture);
   const historicalInputs = new Map(currentInputs.inputs);
   for (const row of transition.rows) {
     assert(currentInputs.typescript.includes(row.file) && currentInputs.numbers.includes(row.numberedFile),
@@ -247,18 +332,22 @@ export function collectSchemaConstantTransitionProof(workerRoot: string, candida
     historicalInputs.set(row.file, projectCookedProjectionToRaw(workerRoot, row.file, actualSource, numberedSource));
   }
   const historicalD307 = deriveSourceProof({ ...currentInputs, inputs: historicalInputs,
+    protectedGateInputsSha256: manifestSuccessor ? { ...currentInputs.protectedGateInputsSha256,
+      [MANIFEST_INPUT]: manifestSuccessor.predecessor.sha256 } : currentInputs.protectedGateInputsSha256,
     candidateHead: transition.historicalCandidate, candidateTree: transition.historicalTree });
   verifySchemaConstantSourceProof(historicalD307, oldFixture);
   const current = deriveSourceProof(currentInputs);
-  // Only the three resolved ordinary declarations and exact cohort byte hash
-  // may differ. The underlying 67 proofs, 11 maintenance pairs, worker-only
-  // set, protected gates and all other existing fields must remain identical.
+  // Bind the three declarations and admitted manifest alongside the historical
+  // proof metadata and protected input pins.
   const successorFixture: SourceProofFixture = { ...oldFixture,
+    protectedGateInputsSha256: manifestSuccessor ? { ...oldFixture.protectedGateInputsSha256,
+      [MANIFEST_INPUT]: manifestSuccessor.current.sha256 } : oldFixture.protectedGateInputsSha256,
     cohort: { ...oldFixture.cohort, immutableEntriesSha256: transition.currentCohortSha256 },
     existing: { ...oldFixture.existing, unresolved: transition.currentUnresolved,
       staticLiterals: transition.currentStaticLiterals } };
   verifySchemaConstantSourceProof(current, successorFixture);
   return { version: 1, interpretation: transition.interpretation, current, historicalD307,
+    ...(manifestSuccessor ? { manifestSuccessor } : {}),
     historicalSourceView: "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout",
     historicalCommitCheckoutObserved: false,
     convertedSymbols: transition.rows.map(row => row.symbol), strictGateChanged: false,

@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { extractStaticMigrationSql } from "../scripts/data-migration/schema-source-extraction";
@@ -124,7 +125,31 @@ describe("supplemental immutable schema declaration source proof", () => {
     expect(current.supplemental).toEqual(report.supplemental);
     expect(current.proofMetadata).toEqual(report.proofMetadata);
     expect(current.maintenancePairs).toEqual(report.maintenancePairs);
-    expect(current.protectedGateInputsSha256).toEqual(report.protectedGateInputsSha256);
+    const manifestPath = "scripts/data-migration/manifest.ts";
+    const manifest = readFileSync(resolve(workerRoot, manifestPath), "utf8");
+    const manifestSha = sourceProofSha256(manifest);
+    expect(current.protectedGateInputsSha256[manifestPath]).toBe(manifestSha);
+    if (manifestSha === fixture.protectedGateInputsSha256[manifestPath]) {
+      expect(transition.manifestSuccessor).toBeUndefined();
+      expect(current.protectedGateInputsSha256).toEqual(report.protectedGateInputsSha256);
+    } else {
+      expect(manifestSha).toBe("4f569f1f5985698d230306e644b202dfe47cc80193e00bd3582e868c5acf0761");
+      expect(manifest).toContain('columnConversions: { create_time: "mysql_timestamp_to_epoch_seconds" }');
+      expect(report.protectedGateInputsSha256[manifestPath]).toBe("9668231ce2b89336befab2780e63dbb962df3012d474437194a99296e23a79f1");
+      expect(transition.manifestSuccessor).toEqual({
+        path: manifestPath,
+        predecessor: { head: "be40d20224635b7619c838cf4a09542664482cad", tree: "a1e8170515c39f2a9fd4324b84b7fbf4fa88112d",
+          blob: "c7f05fecae9834512127fd63bdcaa02d021c5a97", bytes: 35_420, sha256: report.protectedGateInputsSha256[manifestPath] },
+        current: { head: "e6d73b051c9dcef529d65faff79bb07ae35bed1e", tree: "9a481e6acab9c028b23a703923893c7f487fc968",
+          blob: "13ed5308d95fd601126e46e3f9a3de5c8d4f62b8", bytes: 35_543, sha256: manifestSha },
+      });
+      expect(current.protectedGateInputsSha256).toEqual({ ...report.protectedGateInputsSha256, [manifestPath]: manifestSha });
+    }
+    const unknownManifest = { ...current, protectedGateInputsSha256: { ...current.protectedGateInputsSha256,
+      [manifestPath]: sourceProofSha256(manifest + "\n") } };
+    expect(() => verifySchemaConstantSourceProof(unknownManifest, { ...fixture, cohort: current.cohort, existing: current.existing,
+      protectedGateInputsSha256: { ...fixture.protectedGateInputsSha256, [manifestPath]: manifestSha } }))
+      .toThrow("Supplemental proof fixture mismatch: protectedGateInputsSha256");
     expect(current.interpretation).toBe(report.interpretation);
     expect([current.installationEquivalenceProven,current.completeStaticSqlExtraction,current.unresolvedListExhaustive,
       current.strictGateChanged,current.maintenanceIncludedInNumberedRootComparison]).toEqual([false,false,false,false,false]);

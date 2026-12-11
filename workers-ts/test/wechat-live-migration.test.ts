@@ -40,7 +40,7 @@ describe("WeChat mini-program live catalog migration", () => {
     expect(MIGRATION_TABLES.find((entry) => entry.table === "live_room_goods")?.key).toEqual([]);
     expect(MIGRATION_TABLES.find((entry) => entry.table === "live_room_goods")?.copyStrategy)
       .toBe("append_multiset");
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external 0074 and embedded 0081 SQL exactly equivalent", () => {

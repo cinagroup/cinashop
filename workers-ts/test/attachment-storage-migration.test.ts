@@ -55,7 +55,7 @@ describe("attachment and R2 storage migration boundary", () => {
     ] as const) {
       expect(MIGRATION_TABLES.find((entry) => entry.table === table)?.key).toEqual(key);
     }
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external and embedded 0067 SQL identical without invented relational constraints", () => {

@@ -1,0 +1,32 @@
+{
+  "schema": "city-area-merge-test-reader-predecessor/v1",
+  "currentCommit": "6349266b86bcb3e667769ca92a23f220a12eb210",
+  "currentTree": "767d7cc06872ed6b2b48d4c6437c3b3c2571a3d1",
+  "predecessorCommit": "e6d73b051c9dcef529d65faff79bb07ae35bed1e",
+  "predecessorTree": "9a481e6acab9c028b23a703923893c7f487fc968",
+  "source": {
+    "file": "workers-ts/test/migration-merge-source-binding.test.ts",
+    "current": {
+      "bytes": 2160,
+      "sha256": "e03534dda41b26d10637312db6ef4b9c4ba442d3c0fcd8a42204aa875624c260",
+      "gitBlobSha1": "a02c8cfd8278b544ca9e0e66e5a8f0306e40221b"
+    },
+    "predecessor": {
+      "bytes": 1684,
+      "sha256": "5bbf352e0b19d8489ed9f1dd407ba64423ad2e4f522fed15874b165e2110071d",
+      "gitBlobSha1": "4a1c93a1bdb4a774ee5c36e37eae2691b40245a4"
+    },
+    "inverseEdits": [
+      {
+        "offset": 378,
+        "currentUtf8": "import {projectCityAreaManifestCheckpointTestPredecessor} from './helpers/cityAreaManifestCheckpointTestPredecessor';\n",
+        "predecessorUtf8": ""
+      },
+      {
+        "offset": 1215,
+        "currentUtf8": "  const physical=readFileSync(resolve(root,file),'utf8');\n  const input=projectCityAreaManifestCheckpointTestPredecessor(file,physical);\n  if(input!==physical){\n   expect(()=>projectCityAreaManifestCheckpointTestPredecessor(file,input)).toThrow('complete current source differs');\n   expect(()=>projectCityAreaManifestCheckpointTestPredecessor(file,physical+'\\0')).toThrow('complete current source differs');\n  }\n",
+        "predecessorUtf8": "  const input=readFileSync(resolve(root,file),'utf8');\n"
+      }
+    ]
+  }
+}

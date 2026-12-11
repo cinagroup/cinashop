@@ -1,0 +1,50 @@
+{
+  "schema": "app-city-timestamp-runner-predecessor/v1",
+  "file": "workers-ts/scripts/data-migration/runner.ts",
+  "currentCommit": "e6d73b051c9dcef529d65faff79bb07ae35bed1e",
+  "currentTree": "9a481e6acab9c028b23a703923893c7f487fc968",
+  "predecessorCommit": "be40d20224635b7619c838cf4a09542664482cad",
+  "predecessorTree": "a1e8170515c39f2a9fd4324b84b7fbf4fa88112d",
+  "current": {
+    "bytes": 88930,
+    "sha256": "d4086051dcb2fa66c6272692b9c82063414f63dd40f033b5c0ecbe021de10f3c",
+    "gitBlobSha1": "cad043303e850d2b268ac7e7805a79ab9527d157"
+  },
+  "predecessor": {
+    "bytes": 87192,
+    "sha256": "0fb05f86d750dd933f61bd4e763a8655d160d54665cc403b59651045fa818edc",
+    "gitBlobSha1": "99da3799305c52b58afe8d50bdf21c5747a5b612"
+  },
+  "inverseEdits": [
+    {
+      "offset": 680,
+      "afterUtf8": "    | \"mysql_timestamp_to_epoch_seconds\"\n",
+      "beforeUtf8": ""
+    },
+    {
+      "offset": 19981,
+      "afterUtf8": "      } else if (explicitConversion === \"mysql_timestamp_to_epoch_seconds\") {\n        compatibility = {\n          compatible:\n            copyStrategy === \"keyset\" &&\n            normalizeType(sourceColumn.dataType) === \"timestamp\" &&\n            integerRange(targetColumn)?.[1] === 2_147_483_647n,\n          conversion: { column: transfer.target, kind: explicitConversion },\n        };\n",
+      "beforeUtf8": ""
+    },
+    {
+      "offset": 40863,
+      "afterUtf8": "    } else if (conversion.kind === \"mysql_timestamp_to_epoch_seconds\") {\n      converted[conversion.column] = mysqlTimestampEpochSeconds(value, conversion.column);\n",
+      "beforeUtf8": ""
+    },
+    {
+      "offset": 41537,
+      "afterUtf8": "function mysqlTimestampEpochSeconds(value: unknown, column: string): number {\n  if (value === null) return 0;\n  const raw = typeof value === \"string\" || typeof value === \"number\" ? String(value) : \"\";\n  // mysql2 can return integers and DECIMAL values as strings. Use the integer\n  // part directly so fractional seconds cannot round the value up.\n  const match = /^([1-9]\\d*)(?:\\.\\d{1,6})?$/.exec(raw);\n  const seconds = match ? Number(match[1]) : NaN;\n  if (!Number.isSafeInteger(seconds) || seconds > 2_147_483_647) {\n    throw new Error(`Invalid MySQL TIMESTAMP epoch seconds in ${column}`);\n  }\n  return seconds;\n}\n\n",
+      "beforeUtf8": ""
+    },
+    {
+      "offset": 47669,
+      "afterUtf8": "  const mysqlTimestampColumns = new Set(\n    plan.conversions\n      .filter(({ kind }) => kind === \"mysql_timestamp_to_epoch_seconds\")\n      .map(({ column }) => column),\n  );\n",
+      "beforeUtf8": ""
+    },
+    {
+      "offset": 47911,
+      "afterUtf8": "      const sourceColumn = quoteMysqlIdentifier(plan.sourceColumnByTarget[targetColumn] ?? targetColumn);\n      // A typed TIMESTAMP yields its stored instant directly. Converting a\n      // session-local datetime string would lose information at DST folds.\n      const projection = mysqlTimestampColumns.has(targetColumn)\n        ? `CASE WHEN ${sourceColumn} IS NULL THEN NULL ELSE COALESCE(UNIX_TIMESTAMP(${sourceColumn}), 0) END`\n        : sourceColumn;\n      return `${projection} AS ${quoteMysqlIdentifier(targetColumn)}`;\n",
+      "beforeUtf8": "      const sourceColumn = plan.sourceColumnByTarget[targetColumn] ?? targetColumn;\n      return `${quoteMysqlIdentifier(sourceColumn)} AS ${quoteMysqlIdentifier(targetColumn)}`;\n"
+    }
+  ]
+}

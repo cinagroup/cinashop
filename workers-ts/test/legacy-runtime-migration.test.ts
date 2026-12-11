@@ -36,7 +36,7 @@ describe("legacy queue and timer catalog migration", () => {
       .toEqual(["id"]);
     expect(MIGRATION_TABLES.find((entry) => entry.table === "system_timer")?.key)
       .toEqual(["id"]);
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external 0073 and embedded 0080 SQL exactly equivalent", () => {

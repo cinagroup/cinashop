@@ -43,7 +43,7 @@ describe("official-account member-card migration boundary", () => {
     expect(manifest.get("wechat_card")?.note).toContain("read-only history");
     expect(manifest.get("user_card")?.key).toEqual(["id"]);
     expect(manifest.get("user_card")?.note).toContain("masked admin diagnostics");
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external 0077 and embedded 0084 SQL exactly equivalent", () => {

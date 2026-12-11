@@ -90,7 +90,7 @@ describe("superseded product auxiliary migration", () => {
     ]) {
       expect(MIGRATION_TABLES.find((entry) => entry.table === table)?.key).toEqual(["id"]);
     }
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external and embedded 0068 SQL equivalent without inventing constraints", () => {

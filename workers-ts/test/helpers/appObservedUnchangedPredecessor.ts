@@ -1,9 +1,9 @@
-/** Test-only digest projection for the single observed-unchanged member in
- * chunk zero. Never changes the actual attributes file or returns source bytes.
- * The current archive/privacy rules remain authoritative for every real read. */
+/** Test-only digest projections for exact observed-unchanged members.
+ * Real source reads and the existing App proof inventory stay unchanged. */
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {projectCityTimestampManifestPredecessor} from '../../scripts/schema-constant-source-proof-report';
 
 interface Image {bytes:number;sha256:string;gitBlobSha1:string}
 interface Metadata {
@@ -48,15 +48,72 @@ function inventory(candidate:Metadata):void{
 }
 inventory(proof);
 export const appObservedUnchangedPredecessorProof=immutable(proof);
-export const isAppObservedUnchangedHistoricalSource=(file:string,chunkStart:number):boolean=>file===proof.file&&chunkStart===proof.chunkStart;
+const cityTimestampChunk = {
+ start: 2208,
+ entriesSha256: 'b08414fb41259b3e55ffd7ab4bd6b2f62dbf2bbf68ef2362476a1986172c6ff7',
+ members: [
+  {file:'workers-ts/scripts/data-migration/manifest.ts',index:2222},
+  {file:'workers-ts/scripts/data-migration/runner.ts',index:2229},
+ ],
+} as const;
+const runnerFile = 'workers-ts/scripts/data-migration/runner.ts';
+const runnerProofRaw = readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-timestamp-runner-predecessor-20261211.json'));
+if(sha(runnerProofRaw)!=='34e1df158c19a505234f9fc01ba1b348e957f78cd78c0e831f9ffaaaac97d01a')
+ throw Error('App city timestamp runner immutable proof differs');
+const runnerProof = JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(runnerProofRaw)) as {
+ schema:string;file:string;currentCommit:string;currentTree:string;predecessorCommit:string;predecessorTree:string;
+ current:Image;predecessor:Image;inverseEdits:{offset:number;afterUtf8:string;beforeUtf8:string}[];
+};
+if(runnerProof.schema!=='app-city-timestamp-runner-predecessor/v1'||runnerProof.file!==runnerFile
+ ||runnerProof.currentCommit!=='e6d73b051c9dcef529d65faff79bb07ae35bed1e'
+ ||runnerProof.currentTree!=='9a481e6acab9c028b23a703923893c7f487fc968'
+ ||runnerProof.predecessorCommit!=='be40d20224635b7619c838cf4a09542664482cad'
+ ||runnerProof.predecessorTree!=='a1e8170515c39f2a9fd4324b84b7fbf4fa88112d'
+ ||runnerProof.inverseEdits.length!==6)
+ throw Error('App city timestamp runner historical scope differs');
+
+const cityTimestampMember = (file:string,chunkStart:number) =>
+ chunkStart===cityTimestampChunk.start?cityTimestampChunk.members.find(member=>member.file===file):undefined;
+export const isAppObservedUnchangedHistoricalSource=(file:string,chunkStart:number):boolean =>
+ (file===proof.file&&chunkStart===proof.chunkStart)||cityTimestampMember(file,chunkStart)!==undefined;
 function matches(bytes:Uint8Array,image:Image):boolean{
  return bytes.byteLength===image.bytes&&sha(bytes)===image.sha256&&blob(bytes)===image.gitBlobSha1;
 }
+function projectCityTimestampRunnerPredecessor(native:Uint8Array):Buffer{
+ if(!matches(native,runnerProof.current))throw Error('App city timestamp runner complete current source differs');
+ const bytes=Buffer.from(native),parts:Buffer[]=[];
+ let cursor=0;
+ for(const {offset,afterUtf8,beforeUtf8} of runnerProof.inverseEdits){
+  const after=Buffer.from(afterUtf8),before=Buffer.from(beforeUtf8);
+  if(!Number.isSafeInteger(offset)||offset<cursor||offset+after.length>bytes.length
+    ||(!after.length&&!before.length)||!bytes.subarray(offset,offset+after.length).equals(after))
+   throw Error('App city timestamp runner exact inverse differs');
+  parts.push(bytes.subarray(cursor,offset),before);
+  cursor=offset+after.length;
+ }
+ const predecessor=Buffer.concat([...parts,bytes.subarray(cursor)]);
+ if(!matches(predecessor,runnerProof.predecessor))throw Error('App city timestamp runner complete predecessor source differs');
+ return predecessor;
+}
+
 export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,native:Uint8Array,checkpoint:Uint8Array,
  original:OriginalObservedCatalog,candidate=appObservedUnchangedPredecessorProof):string{
  inventory(candidate);
  if(!isAppObservedUnchangedHistoricalSource(file,chunkStart))
   throw Error('App observed unchanged file not in exact chunk scope');
+ const reviewedCityTimestamp=cityTimestampMember(file,chunkStart);
+ if(reviewedCityTimestamp){
+  if(!Buffer.from(native).equals(Buffer.from(checkpoint)))
+   throw Error('App city timestamp native and checkpoint images differ');
+  const predecessor=file===runnerFile?projectCityTimestampRunnerPredecessor(native):projectCityTimestampManifestPredecessor(native);
+  const digest=sha(predecessor),entries=Object.entries(original.observed_unchanged);
+  const member=entries[reviewedCityTimestamp.index];
+  if(entries.length!==candidate.observedCount||sha(JSON.stringify(entries))!==candidate.observedEntriesSha256
+    ||sha(JSON.stringify(entries.slice(chunkStart,chunkStart+candidate.chunkSize)))!==cityTimestampChunk.entriesSha256
+    ||member?.[0]!==file||member?.[1]!==digest)
+   throw Error('App city timestamp original proof inventory differs');
+  return digest;
+ }
  if(!matches(native,candidate.native))throw Error('App observed unchanged complete native image differs');
  if(!matches(checkpoint,candidate.checkpoint)||!Buffer.from(native).equals(Buffer.from(checkpoint)))
   throw Error('App observed unchanged complete checkpoint image differs');
