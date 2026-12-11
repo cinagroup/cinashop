@@ -42,7 +42,7 @@ describe("supplier onboarding migration and security boundary", () => {
     ]);
     expect(MIGRATION_TABLES.find((entry) => entry.table === "system_user_apply")?.key).toEqual(["id"]);
     expect(MIGRATION_TABLES.find((entry) => entry.table === "sms_record")?.key).toEqual(["id"]);
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external and Worker-embedded SQL identical without invented constraints", () => {

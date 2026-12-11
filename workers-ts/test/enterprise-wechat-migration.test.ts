@@ -98,7 +98,7 @@ describe("Enterprise WeChat migration boundary", () => {
     }
     expect(manifest.get("work_member")?.key).toEqual(["id"]);
     expect(manifest.get("work_member_other")?.key).toEqual(["member_id"]);
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external 0076 and embedded 0083 SQL exactly equivalent", () => {

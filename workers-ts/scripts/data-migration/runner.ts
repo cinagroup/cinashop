@@ -26,6 +26,7 @@ export interface ColumnConversion {
   kind:
     | "epoch_seconds_to_timestamp"
     | "timestamp_to_epoch_seconds"
+    | "mysql_timestamp_to_epoch_seconds"
     | "numeric_string_to_integer"
     | "epoch_string_to_timestamp"
     | "parse_json"
@@ -554,6 +555,14 @@ export function buildTransferPlans(
           column: transfer.target,
           maximum: "8640000000000",
         });
+      } else if (explicitConversion === "mysql_timestamp_to_epoch_seconds") {
+        compatibility = {
+          compatible:
+            copyStrategy === "keyset" &&
+            normalizeType(sourceColumn.dataType) === "timestamp" &&
+            integerRange(targetColumn)?.[1] === 2_147_483_647n,
+          conversion: { column: transfer.target, kind: explicitConversion },
+        };
       } else {
         compatibility = planConversion(
           transfer.target,
@@ -1103,6 +1112,8 @@ export function convertRowForTarget(
         }
         converted[conversion.column] = timestamp;
       }
+    } else if (conversion.kind === "mysql_timestamp_to_epoch_seconds") {
+      converted[conversion.column] = mysqlTimestampEpochSeconds(value, conversion.column);
     } else if (conversion.kind === "timestamp_to_epoch_seconds") {
       if (value === null || value === undefined || value === "") {
         converted[conversion.column] = 0;
@@ -1116,6 +1127,19 @@ export function convertRowForTarget(
     }
   }
   return converted;
+}
+
+function mysqlTimestampEpochSeconds(value: unknown, column: string): number {
+  if (value === null) return 0;
+  const raw = typeof value === "string" || typeof value === "number" ? String(value) : "";
+  // mysql2 can return integers and DECIMAL values as strings. Use the integer
+  // part directly so fractional seconds cannot round the value up.
+  const match = /^([1-9]\d*)(?:\.\d{1,6})?$/.exec(raw);
+  const seconds = match ? Number(match[1]) : NaN;
+  if (!Number.isSafeInteger(seconds) || seconds > 2_147_483_647) {
+    throw new Error(`Invalid MySQL TIMESTAMP epoch seconds in ${column}`);
+  }
+  return seconds;
 }
 
 function stableJson(value: unknown): string {
@@ -1274,10 +1298,20 @@ export async function readSourceBatch(
   afterKey: MigrationCursor,
   limit: number,
 ): Promise<Array<Record<string, unknown>>> {
+  const mysqlTimestampColumns = new Set(
+    plan.conversions
+      .filter(({ kind }) => kind === "mysql_timestamp_to_epoch_seconds")
+      .map(({ column }) => column),
+  );
   const selectColumns = plan.columns
     .map((targetColumn) => {
-      const sourceColumn = plan.sourceColumnByTarget[targetColumn] ?? targetColumn;
-      return `${quoteMysqlIdentifier(sourceColumn)} AS ${quoteMysqlIdentifier(targetColumn)}`;
+      const sourceColumn = quoteMysqlIdentifier(plan.sourceColumnByTarget[targetColumn] ?? targetColumn);
+      // A typed TIMESTAMP yields its stored instant directly. Converting a
+      // session-local datetime string would lose information at DST folds.
+      const projection = mysqlTimestampColumns.has(targetColumn)
+        ? `CASE WHEN ${sourceColumn} IS NULL THEN NULL ELSE COALESCE(UNIX_TIMESTAMP(${sourceColumn}), 0) END`
+        : sourceColumn;
+      return `${projection} AS ${quoteMysqlIdentifier(targetColumn)}`;
     })
     .join(", ");
   const sourceTable = quoteMysqlIdentifier(plan.sourceTable);

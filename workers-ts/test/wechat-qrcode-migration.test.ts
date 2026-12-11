@@ -43,7 +43,7 @@ describe("official-account QR and channel-code migration", () => {
     for (const table of ["qrcode", "wechat_qrcode", "wechat_qrcode_cate", "wechat_qrcode_record"]) {
       expect(MIGRATION_TABLES.find((entry) => entry.table === table)?.key).toEqual(["id"]);
     }
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external 0072 and embedded 0079 SQL exactly equivalent", () => {

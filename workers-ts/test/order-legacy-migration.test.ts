@@ -42,7 +42,7 @@ describe("order legacy migration parity", () => {
       key: ["id"],
       phase: "commerce",
     });
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("snapshots current Worker order cost and homogeneous legacy classifications", () => {

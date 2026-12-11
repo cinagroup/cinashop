@@ -80,7 +80,7 @@ describe("lottery domain migration", () => {
       expect(MIGRATION_TABLES.find((entry) => entry.table === table)?.key).toEqual(["id"]);
     }
     expect(MIGRATION_TABLES.some((entry) => entry.table === "luck_lottery_entitlement")).toBe(false);
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external 0070 and embedded 0077 SQL exactly equivalent", () => {

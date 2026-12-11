@@ -15,7 +15,7 @@ export interface MigrationTableSpec {
   columnMappings?: Readonly<Record<string, string>>;
   /** Explicit conversions for legacy columns whose declared type hides their stored semantics. */
   columnConversions?: Readonly<
-    Record<string, "numeric_string_to_integer" | "epoch_string_to_timestamp">
+    Record<string, "numeric_string_to_integer" | "epoch_string_to_timestamp" | "mysql_timestamp_to_epoch_seconds">
   >;
   note?: string;
 }
@@ -85,7 +85,8 @@ export const MIGRATION_TABLES: readonly MigrationTableSpec[] = [
     table: "city_area",
     key: ["id"],
     phase: "identity",
-    note: "The PHP order path expands city_area.path into ancestor IDs for shipping rules; create_time is converted from timestamp to epoch seconds.",
+    columnConversions: { create_time: "mysql_timestamp_to_epoch_seconds" },
+    note: "The PHP order path expands city_area.path into ancestor IDs for shipping rules; create_time preserves the MySQL TIMESTAMP instant as epoch seconds.",
   },
   { table: "system_role", key: ["id"], phase: "identity" },
   { table: "system_menus", key: ["id"], phase: "identity" },
@@ -906,4 +907,4 @@ export const MIGRATION_TABLES: readonly MigrationTableSpec[] = [
   },
 ] as const;
 
-export const MIGRATION_MANIFEST_VERSION = "2026-08-11.57";
+export const MIGRATION_MANIFEST_VERSION = "2026-08-11.58";

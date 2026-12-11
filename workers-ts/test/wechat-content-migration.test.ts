@@ -51,7 +51,7 @@ describe("official-account content migration", () => {
     for (const table of ["wechat_key", "wechat_media", "wechat_message", "wechat_news_category", "wechat_reply"]) {
       expect(MIGRATION_TABLES.find((entry) => entry.table === table)?.key).toEqual(["id"]);
     }
-    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.57");
+    expect(MIGRATION_MANIFEST_VERSION).toBe("2026-08-11.58");
   });
 
   it("keeps external 0071 and embedded 0078 SQL exactly equivalent", () => {
