@@ -1,6 +1,7 @@
 import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
 import {restoreD309AdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
-import {restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import {restoreD313LegacyBrowserEntryAdminReport as restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import { projectAdminProductShippingTemplateReport } from './helpers/adminProductShippingTemplateAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {projectSpendingRecordsEntryRoutes} from './helpers/spendingRecordsEntryRouteBinding';
@@ -199,7 +200,7 @@ describe('reviewed current route tail retains dated proofs and proves real curre
   });
 
   it('recomputes the complete real report, verifies all 344 physical inputs and bridges via the 329 dated inputs to the711-call dated report', () => {
-    const history = buildMembershipAuditHistory(), live = history.live;
+    const history = buildMembershipAuditHistory(), live = projectAdminProductShippingTemplateReport(history.live);
     const inputFiles = membershipContractSourceContinuity.report.inputFiles;
     expect(inputFiles).toHaveLength(329);
     expect(new Set([...inputFiles, ...membershipLiveAuditProof.sourceChanges].map(row => row.file)).size).toBe(344);
@@ -254,7 +255,7 @@ describe('reviewed current route tail retains dated proofs and proves real curre
     expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
     expect(live.counts).toEqual({ callSites: 831, pathVariants: 869, registered: 869, executable: 869, controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
     expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2108);
-    for (const source of [{ file: live.backend.file, sha256: live.backend.sha256 }, ...live.backend.rootRouteSources, ...live.frontendSources])
+    for (const source of [{ file: history.live.backend.file, sha256: history.live.backend.sha256 }, ...history.live.backend.rootRouteSources, ...history.live.frontendSources])
       expect(sha(readNative(source.file).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
     expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
     expect(sha(pretty(history.historical))).toBe(membershipContractSourceContinuity.report.historical.sha256);

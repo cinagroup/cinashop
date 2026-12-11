@@ -1,6 +1,7 @@
 import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
 import {restoreD309AdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
-import {restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import {restoreD313LegacyBrowserEntryAdminReport as restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import { restoreAdminProductShippingTemplateReport } from './helpers/adminProductShippingTemplateAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
@@ -28,7 +29,8 @@ const live=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());
 const d292=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminDecorativeOrderNoticeAdminReport(encode(live())))) as ReturnType<typeof buildAdminFrontendApiAuditReport>;
 describe('actual Admin CMS plus signed customer refund source audit successor',()=>{
  it('binds all2064 real backend AST route rows and exactly three added CMS reads, retaining all previous 869 executable call variants',()=>{
-  const current=live(),currentRaw=encode(current);
+  const physicalRaw=encode(live()),currentRaw=restoreAdminProductShippingTemplateReport(physicalRaw);
+  const current=JSON.parse(decodeMembershipAuditBytes(currentRaw)) as ReturnType<typeof live>;
   expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['a794ed160972ce9f6549e551bfcf33f32e543693e51f2af223b734a4a7c48588',787227]);
   expect(current.backend.registeredRoutes).toHaveLength(2108);
   const d311Report=restoreLegacyBrowserEntryAdminReport(currentRaw);
@@ -90,7 +92,7 @@ describe('actual Admin CMS plus signed customer refund source audit successor',(
   expect(restored.backend.rootRouteSources.slice(0,2)).toEqual(report.backend.rootRouteSources.slice(0,2));
   expect(report.backend.rootRouteSources[2]).toEqual({file:'workers-ts/src/routes/v1/index.ts',sha256:'5c6d8d6afab43012b813604db148838414c67232f05792daf2247e2649f77bd5'});
   expect(restored.backend.rootRouteSources[2]).toEqual({file:'workers-ts/src/routes/v1/index.ts',sha256:'32eb1e8edb2e831c02007634cbaee070bf4cc6eb04cd4c7c15f895daacc4e390'});
-  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(currentRaw)).not.toThrow();
+  expect(sha(encode(report))).toBe(sha(raw));expect(()=>verifyWorkHistoryAdminReport(physicalRaw)).not.toThrow();
  });
  it('requires the exact complete real report before projection, refusing prior, extra, reordered, shifted, root-source or unknown report data',()=>{
   const raw=encode(d292()),prior=restoreD292AdminCmsUserReadAdminReport(raw);

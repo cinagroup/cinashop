@@ -2,7 +2,8 @@ import {projectAdminReadLegacyEntryHistoricalInput} from './helpers/adminReadLeg
 import {projectLegacyBrowserEntryHistoricalInput} from './helpers/legacyBrowserEntryHistoricalInput';
 import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
 import {restoreD309AdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
-import {restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import {restoreD313LegacyBrowserEntryAdminReport as restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import { projectAdminProductShippingTemplateReport } from './helpers/adminProductShippingTemplateAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
@@ -144,7 +145,7 @@ describe('pickup-staff complete author exact source increment and immutable acce
   expect(proof.sources.some(r=>r.file==='workers-ts/test/helpers/storeSourceBinding.ts')).toBe(false);expect(proof.sources.some(r=>r.file==='workers-ts/audit/store-author-source-binding-20261026.json')).toBe(false);
  });
  it('rebuilds actual748 calls/786 variants while retaining every old741/779 object and adding exactly seven wrappers',()=>{
-  const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
+  const history=buildMembershipAuditHistory(),live=projectAdminProductShippingTemplateReport(history.live),inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
   expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['a794ed160972ce9f6549e551bfcf33f32e543693e51f2af223b734a4a7c48588',787227]);
   const d311Report=restoreLegacyBrowserEntryAdminReport(Buffer.from(pretty(live)));
@@ -228,13 +229,13 @@ describe('pickup-staff complete author exact source increment and immutable acce
    expect(sha(altered)).not.toBe(sha(currentReport));expect(()=>restoreSearchDiscoveryAdminReport(altered)).toThrow('complete current source differs');
   }
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
-  for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
+  for(const row of [{file:history.live.backend.file,sha256:history.live.backend.sha256},...history.live.backend.rootRouteSources,...history.live.frontendSources])
    expect(sha(decodeMembershipAuditBytes(readNativeFileSync(resolve(root,row.file))).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);
   expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
   expect(sha(pretty(history.historical))).toBe(membershipContractSourceContinuity.report.historical.sha256);
   const app=projectAcceptedCheckpointReport(history.historical);
   expect(sha(pretty(app))).toBe('a4793dc65c2eb4b66616d9a0b392c9c7d218f86355cac09b071816d8695b156e');
-  const changed=structuredClone(live);changed.counts.registered++;expect(()=>verifyWorkHistoryAdminReport(Buffer.from(pretty(changed)))).toThrow();
+  const changed=structuredClone(history.live);changed.counts.registered++;expect(()=>verifyWorkHistoryAdminReport(Buffer.from(pretty(changed)))).toThrow();
   const current=buildAdminFrontendApiAuditReport(),before=buildStaffPredecessorApiAuditReport(),raw=read(proof.current_report.file);
   expect(JSON.stringify(current,null,2)+'\n').toBe(raw);expect(sha(raw)).toBe(proof.current_report.sha256);
   expect(before.counts).toEqual({callSites:741,pathVariants:779,registered:779,executable:779,controlledUnavailable:0,unregistered:0,unresolved:0});

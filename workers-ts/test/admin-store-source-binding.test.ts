@@ -1,6 +1,7 @@
 import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
 import {restoreD309AdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
-import {restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import {restoreD313LegacyBrowserEntryAdminReport as restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import { projectAdminProductShippingTemplateReport } from './helpers/adminProductShippingTemplateAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
@@ -164,7 +165,7 @@ describe('pickup-store complete author exact source increment and immutable acce
   expect(proof.sources.some(r=>r.file==='workers-ts/audit/user-label-author-source-binding-20261026.json')).toBe(false);
  });
  it('rebuilds the actual inventory with eight new executable wrappers and every predecessor call unchanged',()=>{
-  const history=buildMembershipAuditHistory(),live=history.live,inputs=membershipContractSourceContinuity.report.inputFiles;
+  const history=buildMembershipAuditHistory(),live=projectAdminProductShippingTemplateReport(history.live),inputs=membershipContractSourceContinuity.report.inputFiles;
   expect(inputs).toHaveLength(329);expect(new Set([...inputs,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
   expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['a794ed160972ce9f6549e551bfcf33f32e543693e51f2af223b734a4a7c48588',787227]);
   const d311Report=restoreLegacyBrowserEntryAdminReport(Buffer.from(pretty(live)));
@@ -218,14 +219,14 @@ describe('pickup-store complete author exact source increment and immutable acce
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
-  for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
+  for(const row of [{file:history.live.backend.file,sha256:history.live.backend.sha256},...history.live.backend.rootRouteSources,...history.live.frontendSources])
    expect(sha(decodeMembershipAuditBytes(readNativeFileSync(resolve(root,row.file))).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);
   expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
   expect(sha(pretty(history.historical))).toBe(membershipContractSourceContinuity.report.historical.sha256);
   const app=projectAcceptedCheckpointReport(history.historical);
   expect(sha(pretty(app))).toBe('a4793dc65c2eb4b66616d9a0b392c9c7d218f86355cac09b071816d8695b156e');
   expect(app.counts).toEqual({callSites:821,pathVariants:859,registered:859,executable:859,controlledUnavailable:0,unregistered:0,unresolved:0});
-  const altered=structuredClone(live);altered.counts.registered++;expect(()=>verifyWorkHistoryAdminReport(Buffer.from(pretty(altered)))).toThrow();
+  const altered=structuredClone(history.live);altered.counts.registered++;expect(()=>verifyWorkHistoryAdminReport(Buffer.from(pretty(altered)))).toThrow();
   const current=buildAdminFrontendApiAuditReport(),raw=read(proof.current_report.file),before=buildStorePredecessorApiAuditReport();
   expect(JSON.stringify(current,null,2)+'\n').toBe(raw);expect(sha(raw)).toBe(proof.current_report.sha256);
   expect(before.counts).toEqual({callSites:733,pathVariants:771,registered:771,executable:771,controlledUnavailable:0,unregistered:0,unresolved:0});

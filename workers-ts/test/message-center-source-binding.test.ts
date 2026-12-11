@@ -1,6 +1,7 @@
 import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
 import {restoreD309AdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
-import {restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import {restoreD313LegacyBrowserEntryAdminReport as restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
+import { projectAdminProductShippingTemplateReport } from './helpers/adminProductShippingTemplateAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
@@ -120,7 +121,7 @@ describe('exact message center CI tail preserves historical proofs and independe
   }
  });
  it('recomputes the complete live API report and reverses only one source SHA scalar',()=>{
-  const history=buildMembershipAuditHistory(),live=history.live,inputFiles=membershipContractSourceContinuity.report.inputFiles;
+  const history=buildMembershipAuditHistory(),live=projectAdminProductShippingTemplateReport(history.live),inputFiles=membershipContractSourceContinuity.report.inputFiles;
   expect(inputFiles).toHaveLength(329);expect(new Set([...inputFiles,...membershipLiveAuditProof.sourceChanges].map(row=>row.file)).size).toBe(344);
   expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['a794ed160972ce9f6549e551bfcf33f32e543693e51f2af223b734a4a7c48588',787227]);
   const d311Report=restoreLegacyBrowserEntryAdminReport(Buffer.from(pretty(live)));
@@ -174,7 +175,7 @@ describe('exact message center CI tail preserves historical proofs and independe
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   expect(live.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
   expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2108);
-  for(const row of [{file:live.backend.file,sha256:live.backend.sha256},...live.backend.rootRouteSources,...live.frontendSources])
+  for(const row of [{file:history.live.backend.file,sha256:history.live.backend.sha256},...history.live.backend.rootRouteSources,...history.live.frontendSources])
    expect(sha(native(row.file).replace(/\r\n?/gu,'\n')),row.file).toBe(row.sha256);
   expect(sha(pretty(history.dated))).toBe(membershipContractSourceContinuity.report.current.sha256);
   expect(sha(pretty(history.historical))).toBe(membershipContractSourceContinuity.report.historical.sha256);
