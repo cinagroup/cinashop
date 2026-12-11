@@ -261,6 +261,30 @@ function verifyManifestImage(bytes: Buffer, image: { bytes: number; sha256: stri
   "City timestamp manifest whole source differs");
 }
 
+/** Reconstruct the exact earlier manifest from the reviewed current bytes.
+ * Shared by supplemental schema evidence and the selected historical App digest.
+ */
+export function projectCityTimestampManifestPredecessor(source: Uint8Array): Buffer {
+  const bytes = Buffer.from(source);
+  const binding = CITY_TIMESTAMP_MANIFEST_SUCCESSOR;
+  verifyManifestImage(bytes, binding.current);
+
+  const pieces: Buffer[] = [];
+  let cursor = 0;
+  for (const edit of CITY_TIMESTAMP_MANIFEST_INVERSE) {
+    const after = Buffer.from(edit.after, "utf8");
+    const end = edit.offset + after.length;
+    assert(edit.offset >= cursor && bytes.subarray(edit.offset, end).equals(after),
+      "City timestamp manifest exact inverse differs");
+    pieces.push(bytes.subarray(cursor, edit.offset), Buffer.from(edit.before, "utf8"));
+    cursor = end;
+  }
+  pieces.push(bytes.subarray(cursor));
+  const predecessor = Buffer.concat(pieces);
+  verifyManifestImage(predecessor, binding.predecessor);
+  return predecessor;
+}
+
 function verifyManifestSuccessor(inputs: TrackedSourceProofInputs, historical: SourceProofFixture) {
   const currentDigest = inputs.protectedGateInputsSha256[MANIFEST_INPUT];
   const predecessorDigest = historical.protectedGateInputsSha256[MANIFEST_INPUT];
@@ -272,23 +296,8 @@ function verifyManifestSuccessor(inputs: TrackedSourceProofInputs, historical: S
   assert(currentDigest === binding.current.sha256 && predecessorDigest === binding.predecessor.sha256,
     "Supplemental proof fixture mismatch: protectedGateInputsSha256");
   assert(gitRead(root, "rev-parse", ref).trim() === binding.current.blob, "City timestamp manifest candidate blob differs");
-  const source = Buffer.from(gitRead(root, "show", ref), "utf8");
-  verifyManifestImage(source, binding.current);
-
-  // These three exact inverse edits reproduce the historical file in memory
-  // using the selected candidate's source, including in a shallow checkout.
-  const pieces: Buffer[] = [];
-  let cursor = 0;
-  for (const edit of CITY_TIMESTAMP_MANIFEST_INVERSE) {
-    const after = Buffer.from(edit.after, "utf8");
-    const end = edit.offset + after.length;
-    assert(edit.offset >= cursor && source.subarray(edit.offset, end).equals(after),
-      "City timestamp manifest exact inverse differs");
-    pieces.push(source.subarray(cursor, edit.offset), Buffer.from(edit.before, "utf8"));
-    cursor = end;
-  }
-  pieces.push(source.subarray(cursor));
-  verifyManifestImage(Buffer.concat(pieces), binding.predecessor);
+  // The exact inverse uses the selected candidate bytes even in a shallow checkout.
+  projectCityTimestampManifestPredecessor(Buffer.from(gitRead(root, "show", ref), "utf8"));
   return structuredClone(binding);
 }
 
