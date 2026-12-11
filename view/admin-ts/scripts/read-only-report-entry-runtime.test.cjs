@@ -104,3 +104,136 @@ scenario('encoded, case-varied, extra or unsupported old path segments are not a
   }
   quiet(r);
 });
+
+// These three separately documented legacy entries carry no filter/fragment
+// authority. Keep the operation log distinct from the browser-local log.
+const additionalEntries = [
+  { old: '/admin/system/maintain/system_log/index', path: '/system/log', name: 'system-log', page: '@/pages/system/LogList.vue', title: '操作日志' },
+  { old: '/admin/finance/finance/commission', path: '/finance/commissions', name: 'finance-commissions', page: '@/pages/finance/CommissionRecords.vue', title: '佣金记录' },
+  { old: '/admin/finance/user_recharge/index', path: '/finance/recharges', name: 'finance-recharges', page: '@/pages/finance/RechargeOrders.vue', title: '充值订单' },
+];
+
+for (const entry of additionalEntries) {
+  scenario('actual Admin cold-entry report redirect preserves ' + entry.old, async make => {
+    const r = await make({ path: entry.old, token: 'actor-A', session: session([menu(entry.path)]) });
+    verifyDestination(r, entry);
+    quiet(r);
+  });
+}
+
+scenario('additional historical report redirects select exactly their canonical routes without retaining previous query or fragment', async make => {
+  const r = await make({ path: '/supplier/bills?status=1', token: 'actor-A' });
+  for (const entry of [additionalEntries[0], additionalEntries[1], entries[2], additionalEntries[2], additionalEntries[0]]) {
+    await r.go(entry.path + '?page=9#old-filter');
+    await r.go(entry.old);
+    verifyDestination(r, entry);
+  }
+  quiet(r);
+});
+
+scenario('guest guard remains identical for all additional historical and canonical report destinations', async make => {
+  for (const entry of additionalEntries) {
+    const r = await make({ path: entry.old });
+    assert.equal(r.router.currentRoute.value.path, '/login', entry.old);
+    assert.equal(r.router.currentRoute.value.name, 'login', entry.old);
+    await r.go(entry.path);
+    assert.equal(r.router.currentRoute.value.path, '/login', entry.path);
+    assert.equal(r.router.currentRoute.value.name, 'login', entry.path);
+    quiet(r);
+  }
+});
+
+scenario('additional legacy entries reject all undocumented query and fragment input before rendering a report', async make => {
+  const r = await make({ path: '/supplier/bills?status=1', token: 'actor-A' });
+  const invalid = additionalEntries.flatMap(({ old }) => [
+    old + '?', old + '#', old + '?page=2', old + '?status=1', old + '?page=1&page=2',
+    old + '?keyword=sample', old + '?unknown=x', old + '#details',
+  ]);
+  for (const path of invalid) {
+    await r.go(path);
+    assert.equal(r.router.currentRoute.value.path, '/404', path);
+    assert.equal(r.router.currentRoute.value.name, '404', path);
+    assert.deepEqual(visible(r), [], path);
+  }
+  quiet(r);
+});
+
+scenario('additional legacy entries do not redirect encoded, case-varied, or extra path segments', async make => {
+  const r = await make({ path: '/supplier/bills?status=1', token: 'actor-A' });
+  const invalid = [
+    ...additionalEntries.flatMap(({ old }) => [old + '/', old + '/1', old + '/edit', old.replace('/admin/', '/ADMIN/'), old.replace('/admin/', '/%61dmin/')]),
+    '/admin/system/maintain/system_log/%69ndex',
+    '/admin/finance/finance/%63ommission',
+    '/admin/finance/user_recharge/%69ndex',
+    '/admin/system/maintain/system_log/Index',
+    '/admin/finance/finance/Commission',
+    '/admin/finance/user_recharge/Index',
+  ];
+  for (const path of invalid) {
+    await r.go(path);
+    assert.equal(r.router.currentRoute.value.path, path, path);
+    assert.equal(r.router.currentRoute.value.name, 'not-found', path);
+    assert.deepEqual(visible(r), [], path);
+  }
+  quiet(r);
+});
+
+scenario('legacy operation log and existing browser-local log remain distinct destinations', async make => {
+  const r = await make({ path: additionalEntries[0].old, token: 'actor-A' });
+  verifyDestination(r, additionalEntries[0]);
+  await r.go('/admin/system/log');
+  assert.equal(r.router.currentRoute.value.name, 'browser-log');
+  assert.deepEqual(visible(r), ['@/pages/system/BrowserLog.vue']);
+  await r.go(additionalEntries[0].old);
+  verifyDestination(r, additionalEntries[0]);
+  quiet(r);
+});
+
+// Browser Location.search/hash hide a lone delimiter. On initial HTML5
+// history setup the adapter may replace the URL with its normalized path
+// before invoking the route redirect. Simulate that exact adapter input
+// sequence around the actual router module (history itself is a memory port).
+const { moduleLoader } = require('./helpers/exception-page-runtime.cjs');
+test('cold browser delimiter loss fails closed for all nine reviewed entries and does not poison a subsequent clean entry', { concurrency: false }, async () => {
+  for (const entry of [...entries, ...additionalEntries]) {
+    for (const delimiter of ['?', '#']) {
+      const window = new EventTarget();
+      window.location = new URL(entry.old + delimiter, 'https://admin.invalid');
+      const writes = [];
+      const localStorage = {
+        getItem: key => key === 'admin_token' ? 'actor-A' : null,
+        setItem: (...args) => writes.push(args),
+        removeItem: (...args) => writes.push(args),
+      };
+      window.localStorage = localStorage;
+      const noIO = () => { throw Error('Unexpected request during Admin route resolution'); };
+      const modules = moduleLoader({ window, document: { title: '' }, localStorage, StorageEvent: Event, fetch: noIO });
+      const normalized = window.location.pathname + window.location.search + window.location.hash;
+      assert.equal(normalized, entry.old, entry.old + delimiter);
+      const router = modules.load('router/index.ts').default;
+      try {
+        // createWebHistory's initial state setup can erase the bare delimiter
+        // before navigation, even when the original browser href had it.
+        window.location = new URL(normalized, window.location.href);
+        await router.push(normalized);
+        assert.equal(router.currentRoute.value.path, '/404', entry.old + delimiter);
+        assert.equal(router.currentRoute.value.name, '404', entry.old + delimiter);
+        assert.equal(modules.lazy.has(entry.page), false, entry.old + delimiter);
+        window.location = new URL('/404', window.location.href);
+        await router.push(entry.old);
+        assert.equal(router.currentRoute.value.path, entry.path, entry.old);
+        assert.equal(router.currentRoute.value.name, entry.name, entry.old);
+        assert.deepEqual(router.currentRoute.value.query, entry.status === undefined ? {} : { status: entry.status });
+        // Existing-state history entries can keep the raw delimiter until
+        // the redirect. This independently exercises the live location.
+        window.location = new URL(entry.old + delimiter, window.location.href);
+        await router.push(normalized);
+        assert.equal(router.currentRoute.value.path, '/404', entry.old + delimiter);
+        assert.equal(router.currentRoute.value.name, '404', entry.old + delimiter);
+        assert.deepEqual(writes, []);
+      } finally {
+        router.options.history.destroy();
+      }
+    }
+  }
+});

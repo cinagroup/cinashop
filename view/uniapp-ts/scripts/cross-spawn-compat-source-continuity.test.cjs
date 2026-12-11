@@ -5,9 +5,12 @@ const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { isCrossSpawnCompatibilitySource, projectCrossSpawnCompatibilityPredecessor } = require('./cross-spawn-compat-source-continuity.cjs');
+const { projectLegacyBrowserEntryHistoricalInput } = require('../../../workers-ts/test/helpers/legacyBrowserEntryHistoricalInput.cjs');
 const root = resolve(__dirname, '../../..');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const physical = file => readFileSync(resolve(root, file), 'utf8');
+// Keep the original D311 current image strict; D313 only changes historical
+// reader/test sources, not package/lock, audit metadata or runtime behavior.
+const physical = file => projectLegacyBrowserEntryHistoricalInput(file, readFileSync(resolve(root, file), 'utf8'));
 const previous = file => projectCrossSpawnCompatibilityPredecessor(file, physical(file));
 // Whole actual D310 Git source hashes independent of the inverse fixture.
 const predecessorHashes = {

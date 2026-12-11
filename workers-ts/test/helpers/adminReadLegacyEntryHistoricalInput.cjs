@@ -73,4 +73,11 @@ function projectAdminReadLegacyEntryHistoricalInput(file,source){
   if(!matches(previous,row.predecessor))throw Error('Admin read legacy entry complete predecessor differs');
   return decode(previous);
 }
-module.exports={projectAdminReadLegacyEntryHistoricalInput};
+const {projectLegacyBrowserEntryHistoricalInput}=require('./legacyBrowserEntryHistoricalInput.cjs');
+function projectAdminReadLegacyEntryHistoricalChain(file,source){
+  return projectAdminReadLegacyEntryHistoricalInput(file,projectLegacyBrowserEntryHistoricalInput(file,source));
+}
+module.exports={
+  projectAdminReadLegacyEntryHistoricalInput:projectAdminReadLegacyEntryHistoricalChain,
+  projectD309AdminReadLegacyEntryHistoricalInput:projectAdminReadLegacyEntryHistoricalInput
+};

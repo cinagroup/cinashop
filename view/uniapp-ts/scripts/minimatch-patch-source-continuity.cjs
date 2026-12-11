@@ -5,6 +5,7 @@ const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { isCrossSpawnCompatibilitySource, projectCrossSpawnCompatibilityPredecessor } = require('./cross-spawn-compat-source-continuity.cjs');
+const { projectLegacyBrowserEntryHistoricalInput } = require('../../../workers-ts/test/helpers/legacyBrowserEntryHistoricalInput.cjs');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const blob = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 const decode = bytes => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
@@ -70,9 +71,11 @@ function projectD310MinimatchPatchPredecessor(file, source) {
   if (!whole(previous, row.predecessor)) throw Error('Approved minimatch complete predecessor differs');
   return decode(previous);
 }
-// D310's exact leaf above remains a dated image. Current historical callers
-// first admit the complete newer D311 dependency/compatibility successor.
+// D310's exact leaf above remains a dated image. Only the existing dependency
+// historical selection first admits D313's exact changed reader/test sources,
+// then the unchanged D311 dependency/compatibility successor.
 function projectMinimatchPatchPredecessor(file, source) {
-  return projectD310MinimatchPatchPredecessor(file, projectCrossSpawnCompatibilityPredecessor(file, source));
+  const current = isMinimatchPatchSource(file) ? projectLegacyBrowserEntryHistoricalInput(file, source) : source;
+  return projectD310MinimatchPatchPredecessor(file, projectCrossSpawnCompatibilityPredecessor(file, current));
 }
 module.exports = { isMinimatchPatchSource, projectMinimatchPatchPredecessor, projectD310MinimatchPatchPredecessor };

@@ -5,14 +5,17 @@ import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
 import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-audit';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
-import {restoreAdminReadLegacyEntryAdminReport as restore} from './helpers/adminReadLegacyEntryAdminAudit';
+import {restoreD309AdminReadLegacyEntryAdminReport as restore} from './helpers/adminReadLegacyEntryAdminAudit';
+import {restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
-import {projectAdminReadLegacyEntryHistoricalInput as project} from './helpers/adminReadLegacyEntryHistoricalInput';
+import {projectD309AdminReadLegacyEntryHistoricalInput as project} from './helpers/adminReadLegacyEntryHistoricalInput';
+import {projectLegacyBrowserEntryHistoricalInput as projectD313} from './helpers/legacyBrowserEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
 const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const encode=(value:unknown)=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 let cached:ReturnType<typeof buildAdminFrontendApiAuditReport>|undefined;
-const live=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());
+const physicalLive=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());
+const live=()=>JSON.parse(decodeMembershipAuditBytes(restoreLegacyBrowserEntryAdminReport(encode(physicalLive())))) as ReturnType<typeof buildAdminFrontendApiAuditReport>;
 const identities=[
  ['GET','/diy/get_product_detail','AdminProductDetailDesign.legacyRead','executable',null],
  ['GET','/api/admin/diy/get_product_detail','AdminProductDetailDesign.legacyRead','executable','workers-ts/src/routes/v1/index.ts'],
@@ -28,7 +31,7 @@ describe('D309 actual legacy product-detail design GET route audit',()=>{
   expect(report.counts).toEqual({callSites:831,pathVariants:869,registered:869,executable:869,controlledUnavailable:0,unregistered:0,unresolved:0});
   expect(report.frontendSources).toHaveLength(130);
   for(const row of [{file:report.backend.file,sha256:report.backend.sha256},...report.backend.rootRouteSources,...report.frontendSources]){
-   const physical=readFileSync(resolve(root,row.file),'utf8').replace(/\r\n?/gu,'\n');
+   const physical=projectD313(row.file,readFileSync(resolve(root,row.file),'utf8')).replace(/\r\n?/gu,'\n');
    expect(sha(Buffer.from(physical)),row.file).toBe(row.sha256);
   }
   const prior=restore(raw);
@@ -40,11 +43,11 @@ describe('D309 actual legacy product-detail design GET route audit',()=>{
   expect(d308.frontendSources).toEqual(report.frontendSources);
   expect(d308.backend.rootRouteSources.slice(0,2)).toEqual(report.backend.rootRouteSources.slice(0,2));
   for(const row of [{file:d308.backend.file,sha256:d308.backend.sha256},d308.backend.rootRouteSources[2]!]){
-   const physical=readFileSync(resolve(root,row.file),'utf8');
+   const physical=projectD313(row.file,readFileSync(resolve(root,row.file),'utf8'));
    expect(sha(Buffer.from(project(row.file,physical))),row.file).toBe(row.sha256);
   }
   expect(sha(encode(report))).toBe(sha(raw));
-  expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();
+  expect(()=>verifyWorkHistoryAdminReport(encode(physicalLive()))).not.toThrow();
  });
  it('rejects old, missing, reordered, duplicate, shifted, root or frontend changed metadata and altered complete reports',()=>{
   const raw=encode(live()),prior=restore(raw);

@@ -1,0 +1,141 @@
+/** D313 physical source successors for immutable dated proof readers only. */
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {TextDecoder} from 'node:util';
+import {describe,expect,it} from 'vitest';
+import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
+import {isMembershipInput,projectMembershipInput} from './helpers/providerHistoricalInputs';
+import {readUniCiHistoricalWorkflow} from './helpers/uniCiWorkflowSourceBinding';
+import {readMainMergePredecessor,readCheckpointMergePredecessor,readCheckpointAcceptedAuthorView} from './helpers/migrationMergeSourceBinding';
+import {readWechatAppAuthorPredecessor,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
+
+const root=resolve(import.meta.dirname,'../..');
+const native=(file:string)=>readFileSync(resolve(root,file));
+const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
+const decode=(bytes:Uint8Array)=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+const image=(bytes:Uint8Array)=>({bytes:bytes.byteLength,sha256:sha(bytes),
+ gitBlobSha1:createHash('sha1').update('blob '+bytes.byteLength+'\0').update(bytes).digest('hex')});
+interface Image{bytes:number;sha256:string;gitBlobSha1:string}
+interface Row{file:string;current:Image;predecessor:Image;inverseEdits:{start:number;removeBytes:number;restoreUtf8:string}[]}
+const raw=native('workers-ts/test/fixtures/legacy-browser-entry-predecessors-20261210.json');
+const proof=JSON.parse(decode(raw)) as {schema:string;predecessorCommit:string;predecessorTree:string;sources:Row[]};
+const frontend=[
+ 'view/admin-ts/scripts/read-only-report-entry-runtime.test.cjs',
+ 'view/admin-ts/src/router/index.ts',
+ 'view/supplier-ts/package.json',
+ 'view/supplier-ts/src/router.ts',
+];
+const dependencyHistorical=[
+ 'view/uniapp-ts/scripts/cross-spawn-compat-source-continuity.test.cjs',
+ 'view/uniapp-ts/scripts/minimatch-patch-source-continuity.cjs',
+ 'view/uniapp-ts/scripts/minimatch-patch-source-continuity.test.cjs',
+];
+const production=[
+ 'workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts',
+ 'workers-ts/src/routes/adminapi.ts',
+ 'workers-ts/src/routes/v1/index.ts',
+ 'workers-ts/src/services/admin/AdminPermissionService.ts',
+];
+const historical=[
+ 'workers-ts/test/admin-cms-user-read-admin-audit.test.ts',
+ 'workers-ts/test/admin-read-legacy-entry-admin-audit.test.ts',
+ 'workers-ts/test/admin-read-legacy-entry-source-continuity.test.ts',
+ 'workers-ts/test/admin-staff-source-binding.test.ts',
+ 'workers-ts/test/admin-store-source-binding.test.ts',
+ 'workers-ts/test/helpers/adminReadLegacyEntryAdminAudit.ts',
+ 'workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs',
+ 'workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.ts',
+ 'workers-ts/test/helpers/providerHistoricalInputs.ts',
+ 'workers-ts/test/message-center-source-binding.test.ts',
+ 'workers-ts/test/reviewed-route-tail-source-binding.test.ts',
+];
+const unchangedEarlyInputs=[
+ 'workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts',
+ 'view/supplier-ts/package.json',
+ 'view/supplier-ts/src/router.ts',
+];
+const readers=[readUniCiHistoricalWorkflow,readMainMergePredecessor,readCheckpointMergePredecessor,
+ readCheckpointAcceptedAuthorView,readWechatAppAuthorPredecessor,readPcBaseAuthorPredecessor] as const;
+
+describe('D313 exact production and historical-workflow successor input binding',()=>{
+ it('pins exactly the reviewed changed tracked sources, D311 Git tree and immutable predecessor witness',()=>{
+  expect(sha(raw)).toBe('8c31081e5a4d3a9f48f9e93254b3c94546d68fcf9b9ae45ad9bfad05f66d3cdc');
+  expect([proof.schema,proof.predecessorCommit,proof.predecessorTree]).toEqual([
+    'legacy-browser-entry-predecessors/v1','d5e6118936092f70a53f629f167023567f16babe','cdf1cf75c55ad761f1b0f72d10a2605be4da914c']);
+  expect(proof.sources.map(row=>row.file)).toEqual([...frontend,...dependencyHistorical,...production,...historical]);
+  expect(new Set(proof.sources.map(row=>row.file)).size).toBe(proof.sources.length);
+  expect(proof.sources.every(row=>row.inverseEdits.length>0)).toBe(true);
+  expect(project('unrelated.ts','untouched')).toBe('untouched');
+  for(const row of proof.sources)expect(project('./'+row.file,'untouched')).toBe('untouched');
+ });
+ it.each(proof.sources)('restores exact predecessor bytes and rejects corrupt/old input for $file',row=>{
+  const actual=native(row.file),text=decode(actual),before=project(row.file,text);
+  expect(image(actual)).toEqual(row.current);
+  expect(image(Buffer.from(before,'utf8'))).toEqual(row.predecessor);
+  expect(before).not.toBe(text);
+  expect(native(row.file)).toEqual(actual);
+  for(const drift of [before,text+'\n',text.slice(1),text+text,text.replace(/^[\s\S]/u,text[0]==='a'?'b':'a')]){
+   expect(drift).not.toBe(text);
+   expect(()=>project(row.file,drift)).toThrow('complete current source differs');
+  }
+ });
+ it('admits the four affected D310/D311 historical dependency selections only before their unchanged exact leaves',()=>{
+  const require=createRequire(import.meta.url);
+  const {isMinimatchPatchSource,projectMinimatchPatchPredecessor,projectD310MinimatchPatchPredecessor}=require('../../view/uniapp-ts/scripts/minimatch-patch-source-continuity.cjs') as {
+   isMinimatchPatchSource(file:string):boolean;
+   projectMinimatchPatchPredecessor(file:string,source:string):string;
+   projectD310MinimatchPatchPredecessor(file:string,source:string):string;
+  };
+  const {projectCrossSpawnCompatibilityPredecessor}=require('../../view/uniapp-ts/scripts/cross-spawn-compat-source-continuity.cjs') as {
+   projectCrossSpawnCompatibilityPredecessor(file:string,source:string):string;
+  };
+  const selected=[
+   dependencyHistorical[1]!,dependencyHistorical[2]!,
+   'workers-ts/test/admin-read-legacy-entry-source-continuity.test.ts',
+   'workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs',
+  ];
+  for(const file of selected){
+   const physical=decode(native(file)),d311=project(file,physical);
+   expect(isMinimatchPatchSource(file),file).toBe(true);
+   const dated=projectD310MinimatchPatchPredecessor(file,projectCrossSpawnCompatibilityPredecessor(file,d311));
+   expect(projectMinimatchPatchPredecessor(file,physical),file).toBe(dated);
+   expect(()=>projectMinimatchPatchPredecessor(file,d311),file).toThrow('complete current source differs');
+   expect(()=>projectMinimatchPatchPredecessor(file,physical+'\n'),file).toThrow('complete current source differs');
+   expect(decode(native(file)),file).toBe(physical);
+  }
+  for(const file of [frontend[1]!,dependencyHistorical[0]!]){
+   const physical=decode(native(file));
+   expect(isMinimatchPatchSource(file),file).toBe(false);
+   expect(projectMinimatchPatchPredecessor(file,physical),file).toBe(physical);
+  }
+ });
+ it.each(unchangedEarlyInputs)('proves historical early/no-row reader identity for $file against both old full inventories',file=>{
+  const row=proof.sources.find(item=>item.file===file)!;
+  const actual=native(file),text=decode(actual),prior=project(file,text),priorBytes=Buffer.from(prior,'utf8');
+  for(const author of ['wechat-app-author-source-binding-20261028.json','pc-base-author-source-binding-20261028.json']){
+   const manifest=JSON.parse(decode(native('workers-ts/audit/'+author))) as {
+    observed_unchanged:Record<string,string>;controlled_source_manifest:{path:string;bytes:number;sha256:string}[]};
+   if(author==='wechat-app-author-source-binding-20261028.json')expect(manifest.observed_unchanged[file]).toBe(row.predecessor.sha256);
+   else expect(Object.hasOwn(manifest.observed_unchanged,file)).toBe(false);
+   expect(manifest.controlled_source_manifest.filter(item=>item.path===file)).toEqual([
+    {path:file,bytes:row.predecessor.bytes,sha256:row.predecessor.sha256}]);
+  }
+  expect(isMembershipInput(file)).toBe(true);
+  expect(isMembershipInput(file+'.other')).toBe(false);
+  expect(projectMembershipInput(file,text)).toBe(prior);
+  expect(()=>projectMembershipInput(file,prior)).toThrow('complete current source differs');
+  const absolute=resolve(root,file);
+  for(const read of readers){
+   expect(read(absolute)).toEqual(priorBytes);
+   expect(read(absolute,'utf8')).toBe(prior);
+   expect(read(pathToFileURL(absolute),'utf8')).toBe(prior);
+   expect(read(Buffer.from(absolute),'utf8')).toBe(prior);
+   expect(()=>read(absolute,'ascii')).toThrow();
+  }
+  expect(native(file)).toEqual(actual);
+  expect(image(actual)).toEqual(row.current);
+ });
+});

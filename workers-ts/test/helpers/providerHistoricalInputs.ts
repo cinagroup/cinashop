@@ -209,11 +209,19 @@ export function projectRechargeNoticeInput(file: string, source: string): string
 }
 
 const d309LegacyController = 'workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts';
-export const isMembershipInput = (file: string) => file === d309LegacyController || membershipInputs.some(item => item.file === file);
+// These exact D313 successors were retained unchanged by the October merge.
+// The historical early readport must verify the full physical image before
+// a later no-row return; neither runtime nor current inventories read this view.
+const d313UnchangedInputs = new Set([
+  'workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts',
+  'view/supplier-ts/package.json',
+  'view/supplier-ts/src/router.ts',
+]);
+export const isMembershipInput = (file: string) => file === d309LegacyController || d313UnchangedInputs.has(file) || membershipInputs.some(item => item.file === file);
 
 export function projectMembershipInput(file: string, source: string): string {
   // The Admin router reaches this older membership reader as actual source.
-  if (file === 'view/admin-ts/src/router/index.ts' || file === d309LegacyController) source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
+  if (file === 'view/admin-ts/src/router/index.ts' || file === d309LegacyController || d313UnchangedInputs.has(file)) source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
   if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, projectInviteDashboardHistoricalInput(file,source));
   if (file === fabRoute.readerWiring.file) {
     // D278 changes only this historical checkpoint reader's selected test.

@@ -9,14 +9,24 @@ import { isLoggedIn } from "@/utils/auth";
 const previewMode =
   import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") === "1";
 
+// History's initial replaceState can discard a bare '?' or '#' before its
+// first redirect. Remember the original path until the first navigation gate.
+function browserBareDelimiterPath() {
+  const { pathname, search, hash, href } = window.location;
+  return !search && !hash && typeof href === "string" && /[?#]$/.test(href) ? pathname : undefined;
+}
+let initialBareDelimiterPath = browserBareDelimiterPath();
+
 // The published legacy report paths carry no query/fragment authority. For
 // bills only the exact documented path suffix selects a settlement status.
 function legacyReadOnlyReportEntry(
-  path: "/supplier/bills" | "/supplier/order-statistics" | "/division/statistics",
+  path: "/supplier/bills" | "/supplier/order-statistics" | "/division/statistics"
+    | "/system/log" | "/finance/commissions" | "/finance/recharges",
   status?: "-1" | "0" | "1",
 ) {
   return (to: RouteLocation) => {
-    if (to.fullPath !== to.path || Object.keys(to.query).length !== 0 || to.hash) {
+    if (to.fullPath !== to.path || Object.keys(to.query).length !== 0 || to.hash
+      || initialBareDelimiterPath === to.path || browserBareDelimiterPath() === to.path) {
       return { path: "/404", query: {}, hash: "" };
     }
     return { path, query: status === undefined ? {} : { status }, hash: "" };
@@ -672,10 +682,22 @@ const routes: RouteRecordRaw[] = [
         meta: { title: "充值订单" },
       },
       {
+        path: "/admin/finance/user_recharge/index",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/finance/recharges"),
+      },
+      {
         path: "finance/commissions",
         name: "finance-commissions",
         component: () => import("@/pages/finance/CommissionRecords.vue"),
         meta: { title: "佣金记录" },
+      },
+      {
+        path: "/admin/finance/finance/commission",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/finance/commissions"),
       },
       {
         path: "assets",
@@ -820,6 +842,12 @@ const routes: RouteRecordRaw[] = [
         name: "system-log",
         component: () => import("@/pages/system/LogList.vue"),
         meta: { title: "操作日志" },
+      },
+      {
+        path: "/admin/system/maintain/system_log/index",
+        strict: true,
+        sensitive: true,
+        redirect: legacyReadOnlyReportEntry("/system/log"),
       },
       {
         path: "agent",
@@ -973,6 +1001,7 @@ installWelcomeRouterBridge(router, window);
 
 // 路由守卫: 未登录跳登录页
 router.beforeEach((to) => {
+  initialBareDelimiterPath = undefined;
   document.title = to.meta.title ? `${to.meta.title} - CinaShop 管理后台` : "CinaShop 管理后台";
   if (to.meta.exceptionPage === true || previewMode) return true;
   if (to.path !== "/login" && !isLoggedIn()) {

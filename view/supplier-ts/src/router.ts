@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { previewMode } from "@/api/supplier";
 import Login from "@/pages/Login.vue";
@@ -25,10 +25,64 @@ const protectedDestinations = [
   { path: "/administrators", permission: "supplier.admin.view" },
 ] as const;
 
+// Reviewed static legacy browser entries only. A legacy path does not confer
+// permission, supply resource IDs, or carry modern query/fragment selectors.
+const legacyBrowserEntries = [
+  ["/supplier/login", "/login"],
+  ["/supplier/home/index", "/dashboard"],
+  ["/supplier/order/list", "/orders"],
+  ["/supplier/order/refund", "/refunds"],
+  ["/supplier/capital/index", "/finance"],
+  ["/supplier/finance/set", "/finance/accounts"],
+  ["/supplier/product/index", "/products"],
+  ["/supplier/product/product_attr", "/product-specifications"],
+  ["/supplier/product/product_reply", "/product-reviews"],
+  ["/supplier/product/shipping_template", "/shipping-templates"],
+  ["/supplier/setting/merchant", "/profile"],
+  ["/supplier/setting/managers", "/administrators"],
+  ["/supplier/setting/document", "/printers"],
+] as const;
+
+// Initial createWebHistory may replace the browser URL with just
+// pathname+search+hash; an otherwise bare '?' or '#' is then lost before
+// routing. Capture only exact allowlisted legacy paths, once before history.
+function browserBareDelimiterPath() {
+  if (typeof window === "undefined" || !window.location) return undefined;
+  const { pathname, search, hash, href } = window.location;
+  return !search && !hash && typeof href === "string" && /[?#]$/.test(href)
+    && legacyBrowserEntries.some(([legacy]) => legacy === pathname) ? pathname : undefined;
+}
+let initialBareDelimiterPath = browserBareDelimiterPath();
+
+const legacyBrowserRoutes: RouteRecordRaw[] = legacyBrowserEntries.map(([legacy, path]) => ({
+  path: legacy,
+  strict: true,
+  sensitive: true,
+  redirect: (to) => {
+    // fullPath distinguishes bare delimiters on programmatic navigation.
+    // The pre-history snapshot and live browser URL cover cold/history entry.
+    if (to.path !== legacy || to.fullPath !== legacy || Object.keys(to.query).length || to.hash
+      || initialBareDelimiterPath === legacy || browserBareDelimiterPath() === legacy) {
+      return { path: "/404", query: {}, hash: "" };
+    }
+    return { path, query: {}, hash: "" };
+  },
+}));
+
+// Classify only the first segment of unmatched paths for rejection. Never
+// decode/rewrite a malformed legacy entry into an allowed canonical route.
+function isLegacySupplierNamespace(path: string) {
+  const firstSegment = path.split("/").find(Boolean) ?? "";
+  const decoded = firstSegment.replace(/%(?:25)*([0-9a-f]{2})/gi,
+    (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+  return /^[\\/]*supplier(?:[\\/%]|$)/i.test(decoded);
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/login", component: Login, meta: { public: true } },
+    ...legacyBrowserRoutes,
     { path: "/orders/picking-sheet", component: () => import("@/pages/PickingSheets.vue"), meta: { permission: "supplier.order.view" } },
     {
       path: "/",
@@ -72,11 +126,16 @@ const router = createRouter({
         { path: "administrators", component: () => import("@/pages/Administrators.vue"), meta: { permission: "supplier.admin.view" } },
       ],
     },
-    { path: "/:pathMatch(.*)*", redirect: "/dashboard" },
+    { path: "/404", component: () => import("@/pages/NotFound.vue"), meta: { public: true, notFound: true } },
+    { path: "/:pathMatch(.*)*", redirect: (to) => isLegacySupplierNamespace(to.path)
+      ? { path: "/404", query: {}, hash: "" } : "/dashboard" },
   ],
 });
 
 router.beforeEach((to) => {
+  // Redirect resolution precedes the guard. Never carry the first location
+  // into a later clean navigation, irrespective of first-route permissions.
+  initialBareDelimiterPath = undefined;
   if (to.meta.public || previewMode) return true;
   const auth = useAuthStore();
   if (!auth.token) return { path: "/login", query: { redirect: to.fullPath } };

@@ -6,7 +6,8 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {TextDecoder} from 'node:util';
 import {describe,expect,it} from 'vitest';
-import {projectAdminReadLegacyEntryHistoricalInput as project} from './helpers/adminReadLegacyEntryHistoricalInput';
+import {projectD309AdminReadLegacyEntryHistoricalInput as project} from './helpers/adminReadLegacyEntryHistoricalInput';
+import {projectLegacyBrowserEntryHistoricalInput as projectD313} from './helpers/legacyBrowserEntryHistoricalInput';
 import {isMembershipInput,projectMembershipInput} from './helpers/providerHistoricalInputs';
 import {readUniCiHistoricalWorkflow} from './helpers/uniCiWorkflowSourceBinding';
 import {readMainMergePredecessor,readCheckpointMergePredecessor,readCheckpointAcceptedAuthorView} from './helpers/migrationMergeSourceBinding';
@@ -73,8 +74,9 @@ describe('exact physical D309 read-only report entry and design-read successors 
   const physical=native(row.file);
   // One reviewed historical test carries D310's new dependency-reader pin.
   // First verify its full physical D310 image, then run the unchanged D309 leaf.
+  const d311=projectD313(row.file,decode(physical));
   const text=row.file==='workers-ts/test/pc-projection-author-historical-inputs.test.ts'
-   ?projectMinimatchPatchPredecessor(row.file,decode(physical)):decode(physical);
+   ?projectMinimatchPatchPredecessor(row.file,d311):d311;
   const current=Buffer.from(text,'utf8');
   expect(image(current)).toEqual(row.current);
   const before=project(row.file,text),bytes=Buffer.from(before,'utf8');

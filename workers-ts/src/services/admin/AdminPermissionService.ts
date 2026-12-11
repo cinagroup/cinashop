@@ -584,6 +584,17 @@ export function legacyProductDetailDesignRequestPermission(method: string, path:
     ? 'product_detail_design.view' : null;
 }
 
+function legacyProductCategoryStyleNamespace(route: string): boolean {
+  return /^diy\/(?:get_product_category|save_product_category)(?:$|[/?#])/u.test(route);
+}
+
+/** Legacy category editor access uses the existing specific read capability. */
+export function legacyProductCategoryStyleRequestPermission(method: string, path: string): 'product_category_style.view' | null {
+  return ['GET', 'HEAD'].includes(method.toUpperCase())
+    && ['/adminapi/diy/get_product_category', '/api/admin/diy/get_product_category'].includes(path)
+    ? 'product_category_style.view' : null;
+}
+
 export function requiredAdminPermission(method: string, routePath: string): string | null {
   if (routePath.startsWith('/erpapi/')) {
     if (!['GET', 'HEAD'].includes(method.toUpperCase())) return null;
@@ -604,6 +615,7 @@ export function requiredAdminPermission(method: string, routePath: string): stri
   if (legacyPaidMembershipDefinitionNamespace(route)) return legacyPaidMembershipDefinitionRequestPermission(method, routePath);
   if (legacyGeographicDefinitionNamespace(route)) return legacyGeographicDefinitionRequestPermission(method, routePath);
   if (legacyProductDetailDesignNamespace(route)) return legacyProductDetailDesignRequestPermission(method, routePath);
+  if (legacyProductCategoryStyleNamespace(route)) return legacyProductCategoryStyleRequestPermission(method, routePath);
   if (route === 'finance/recharge-refunds' || route.startsWith('finance/recharge-refunds/')) {
     return rechargeRefundRoutePermission(method, route);
   }
@@ -1486,6 +1498,9 @@ function existingMenuApiPermission(method: string, apiUrl: string): string | nul
   // diy/ group. Preserve that numeric rule meaning; they do not grant the
   // dedicated reader or an implicit product-detail design writer.
   if (legacyProductDetailDesignNamespace(route)) return ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'dise.view' : 'dise.manage';
+  // The old category GET/save API tuples had the same broad DIY grant. Keep
+  // their numeric-menu interpretation independent of the new exact reader.
+  if (legacyProductCategoryStyleNamespace(route)) return ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'dise.view' : 'dise.manage';
   // Before these shipping aliases, the broad setting/ matcher inferred
   // config.view/manage for this old menu namespace. Preserve that exact old
   // grant, never reinterpret an existing numeric rule as shipping.view.

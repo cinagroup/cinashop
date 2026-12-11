@@ -1,0 +1,652 @@
+{
+  "schema": "legacy-browser-entry-predecessors/v1",
+  "predecessorCommit": "d5e6118936092f70a53f629f167023567f16babe",
+  "predecessorTree": "cdf1cf75c55ad761f1b0f72d10a2605be4da914c",
+  "sources": [
+    {
+      "file": "view/admin-ts/scripts/read-only-report-entry-runtime.test.cjs",
+      "current": {
+        "bytes": 12404,
+        "sha256": "03065c25fcd3ec023d1ae91298563dab33e32f98766e42b3c4934dccaf6f4650",
+        "gitBlobSha1": "1c6f3ea44ca8c72d2b9ec9f2fad0a9ee04e3a802"
+      },
+      "predecessor": {
+        "bytes": 5375,
+        "sha256": "7216cd6970f460ae55fbbba5481e2de36749ebb76ef39f9fe2333e50ca22bf7d",
+        "gitBlobSha1": "d3e78bf09a7ca701f61890bd76400cf03594841d"
+      },
+      "inverseEdits": [
+        {
+          "start": 5375,
+          "removeBytes": 7029,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/admin-ts/src/router/index.ts",
+      "current": {
+        "bytes": 35026,
+        "sha256": "278b3b0aac2f840b3e1687771994ed03b397cbaeabc0c2e9c97cab1aa3ec7606",
+        "gitBlobSha1": "801a66cbb3f622de161382d2d0b3cf4c75ac9955"
+      },
+      "predecessor": {
+        "bytes": 33868,
+        "sha256": "a1677db7f5254045222a9372f6ea73ef2a95b6bd8d8b646f708f59f380d38756",
+        "gitBlobSha1": "d0d8b9387786c34dd8be94cfa62afdd0859198a4"
+      },
+      "inverseEdits": [
+        {
+          "start": 409,
+          "removeBytes": 414,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1011,
+          "removeBytes": 151,
+          "restoreUtf8": "  path: \"/supplier/bills\" | \"/supplier/order-statistics\" | \"/division/statistics\",\n"
+        },
+        {
+          "start": 1229,
+          "removeBytes": 172,
+          "restoreUtf8": "    if (to.fullPath !== to.path || Object.keys(to.query).length !== 0 || to.hash) {\n"
+        },
+        {
+          "start": 24093,
+          "removeBytes": 183,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 24465,
+          "removeBytes": 184,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 29573,
+          "removeBytes": 181,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 34605,
+          "removeBytes": 40,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/supplier-ts/package.json",
+      "current": {
+        "bytes": 889,
+        "sha256": "d5ac8d083da32655497159664fbe2b6a48da21f731f80aef0cff10697d4ada6d",
+        "gitBlobSha1": "98d43accec11119899d8476db93c7d0a9b8c0b1e"
+      },
+      "predecessor": {
+        "bytes": 737,
+        "sha256": "5e9bddda0f2675e64876d6a4b5a9ea9f9b8ba56e978d48dd225287a0df866037",
+        "gitBlobSha1": "de74bdb13bcfe8ae9207336d8ea9eaff52b61cf0"
+      },
+      "inverseEdits": [
+        {
+          "start": 131,
+          "removeBytes": 193,
+          "restoreUtf8": "    \"build\": \"vue-tsc -b && vite build\",\n"
+        }
+      ]
+    },
+    {
+      "file": "view/supplier-ts/src/router.ts",
+      "current": {
+        "bytes": 9919,
+        "sha256": "0edc3724523bacc019267e3b584cd1a44559e5f4ba3036a64c8f63d09491049f",
+        "gitBlobSha1": "436ad598c2bf0f029c1cfdf65b1c4f68db5d7a74"
+      },
+      "predecessor": {
+        "bytes": 6951,
+        "sha256": "a4e208f6510e8f11fa88c42388ce2752e4c207729d245f43c0e918cca36a2021",
+        "gitBlobSha1": "26d4ac811b41d62470f12b9b9ea6edf069ae6ae5"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 82,
+          "restoreUtf8": "import { createRouter, createWebHistory } from \"vue-router\";\n"
+        },
+        {
+          "start": 1485,
+          "removeBytes": 2524,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4148,
+          "removeBytes": 28,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 8963,
+          "removeBytes": 260,
+          "restoreUtf8": "    { path: \"/:pathMatch(.*)*\", redirect: \"/dashboard\" },\n"
+        },
+        {
+          "start": 9261,
+          "removeBytes": 193,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/cross-spawn-compat-source-continuity.test.cjs",
+      "current": {
+        "bytes": 7685,
+        "sha256": "c7f412eea12b07b7e6fa9b6303f61ab03e38f894b32664c63e7d76cea3a14c43",
+        "gitBlobSha1": "97e59503cd68c6e5e08d87b05a2e40f07624ecf0"
+      },
+      "predecessor": {
+        "bytes": 7346,
+        "sha256": "2400fa386eb1fba8859244dc231c2e15b3dca5ae5f9eb9e63d80532eb7d3d579",
+        "gitBlobSha1": "a6ef07c6fb490f4c6b2c11666264af3389ac1769"
+      },
+      "inverseEdits": [
+        {
+          "start": 371,
+          "removeBytes": 136,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 624,
+          "removeBytes": 271,
+          "restoreUtf8": "const physical = file => readFileSync(resolve(root, file), 'utf8');\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/minimatch-patch-source-continuity.cjs",
+      "current": {
+        "bytes": 5139,
+        "sha256": "0b38a8f8d6faeb899630513384ddb850c1ff691f0ed480f267846c9795e8aad3",
+        "gitBlobSha1": "2931df7f5d001510c5a202e48ed3ac0de4ab9f88"
+      },
+      "predecessor": {
+        "bytes": 4819,
+        "sha256": "f4a4af3477471da091a3a118b466c85deec0104230b816fb4058e21f286f4081",
+        "gitBlobSha1": "bed2f5e581cb5f15007f6a1760512d1c7fd0af06"
+      },
+      "inverseEdits": [
+        {
+          "start": 431,
+          "removeBytes": 136,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 4516,
+          "removeBytes": 221,
+          "restoreUtf8": "// D310's exact leaf above remains a dated image. Current historical callers\n// first admit the complete newer D311 dependency/compatibility successor.\n"
+        },
+        {
+          "start": 4795,
+          "removeBytes": 225,
+          "restoreUtf8": "  return projectD310MinimatchPatchPredecessor(file, projectCrossSpawnCompatibilityPredecessor(file, source));\n"
+        }
+      ]
+    },
+    {
+      "file": "view/uniapp-ts/scripts/minimatch-patch-source-continuity.test.cjs",
+      "current": {
+        "bytes": 10082,
+        "sha256": "545af163a2caf5ecccabfc29ca20e1f4fbd2bf6a063ac3d7412087154158df2f",
+        "gitBlobSha1": "4408d7179be68e5e3aa2360433e801cfba9e9bde"
+      },
+      "predecessor": {
+        "bytes": 9890,
+        "sha256": "af208c0316e0e43ddf59d1e2e11c7249f8e048722818111ea2ce5aa4659575de",
+        "gitBlobSha1": "785c5decb130921864432bde314dfb6ffff902d0"
+      },
+      "inverseEdits": [
+        {
+          "start": 497,
+          "removeBytes": 136,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 912,
+          "removeBytes": 245,
+          "restoreUtf8": "// source images; new physical D311 checks are independently mandatory.\nconst physical = file => projectCrossSpawnCompatibilityPredecessor(file, readFileSync(resolve(root, file), 'utf8'));\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts",
+      "current": {
+        "bytes": 3294,
+        "sha256": "3f9ba6324dd14b45cba742d7f9c379c5b9628591459019495a78618d74f0c0c0",
+        "gitBlobSha1": "a7ac8d7ef4658056af8877d5a950cf1bb0803531"
+      },
+      "predecessor": {
+        "bytes": 2128,
+        "sha256": "fba8fae55539f41d5c920f1634656fb269abd461ef9303abcfc66359e269ab1d",
+        "gitBlobSha1": "1194c0fa36876ac6a48ea22d207b344f5225d975"
+      },
+      "inverseEdits": [
+        {
+          "start": 0,
+          "removeBytes": 56,
+          "restoreUtf8": "import type { Context } from 'hono';\n"
+        },
+        {
+          "start": 206,
+          "removeBytes": 103,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 579,
+          "removeBytes": 95,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 1270,
+          "removeBytes": 949,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 139640,
+        "sha256": "1d03d97e9e892bca45be3cc4124863267e5dff1ca13e978bebc5cbc68de0bdb8",
+        "gitBlobSha1": "79418221cbc3f6d3902a5573904185565e213576"
+      },
+      "predecessor": {
+        "bytes": 139489,
+        "sha256": "ac8574f7bcc725426f33f2fd74747b6cdfe346f11f130c2cc051d479b95b2529",
+        "gitBlobSha1": "e119a7137e6206ec30ecdf50c7a4c0805ec714dc"
+      },
+      "inverseEdits": [
+        {
+          "start": 75316,
+          "removeBytes": 151,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 201356,
+        "sha256": "94c1665b683c71031bb557f2ccf4cdb5afd2919c8b04fdb8746782d5ab0f7dc3",
+        "gitBlobSha1": "99000471a76035e79a3a4064b865c8a209979c7b"
+      },
+      "predecessor": {
+        "bytes": 201205,
+        "sha256": "48d10276c40020c0fa599b6d8e97ae862afb9e1b10b75d294e403aa3c3b79889",
+        "gitBlobSha1": "a2e81d0185e633f4722d79d921d61ef1412d0427"
+      },
+      "inverseEdits": [
+        {
+          "start": 145055,
+          "removeBytes": 151,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminPermissionService.ts",
+      "current": {
+        "bytes": 159563,
+        "sha256": "33ee688d001b2324c33e97498848799806d9ba0e574fc35bac66c76461fcbbc0",
+        "gitBlobSha1": "d4daf98e1943b6f7b140afefd75aab2f09166db6"
+      },
+      "predecessor": {
+        "bytes": 158577,
+        "sha256": "a8cf6ced67e4a5f571b94f9d2e0266f06b187c84acfa4b4e6e88ce9b733e86f9",
+        "gitBlobSha1": "ddc15fe7146e268760561a3179a786a4b5f22e3e"
+      },
+      "inverseEdits": [
+        {
+          "start": 38073,
+          "removeBytes": 577,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 40626,
+          "removeBytes": 121,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 107095,
+          "removeBytes": 288,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-cms-user-read-admin-audit.test.ts",
+      "current": {
+        "bytes": 10457,
+        "sha256": "c7a3d2be09c37adcb6356e808a53a8f071d38a819ecfb6ac9d8caeec5e52c6d5",
+        "gitBlobSha1": "59b3c096f859fb83e0b1951d1779dbc0ceb1ce79"
+      },
+      "predecessor": {
+        "bytes": 10045,
+        "sha256": "7cd379e8b6f2aa1dd57c2aec6852a1a675a43adfa2fa376c858d98d56b935d42",
+        "gitBlobSha1": "1a41b4d88a41b243e7bbe3b55af4049c7feeb87a"
+      },
+      "inverseEdits": [
+        {
+          "start": 137,
+          "removeBytes": 194,
+          "restoreUtf8": "import {restoreAdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';\n"
+        },
+        {
+          "start": 3014,
+          "removeBytes": 582,
+          "restoreUtf8": "  expect([sha(currentRaw),currentRaw.byteLength]).toEqual(['cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1',786753]);\n  expect(current.backend.registeredRoutes).toHaveLength(2106);\n  const d308Raw=restoreAdminReadLegacyEntryAdminReport(currentRaw);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-read-legacy-entry-admin-audit.test.ts",
+      "current": {
+        "bytes": 5088,
+        "sha256": "5e1e9addc95ab1d39bfdaf725081c2fb5244dcd349ed7a42840b96a8ed80c232",
+        "gitBlobSha1": "5a70becbaaadcf5e06898efb190b0c4e748298b7"
+      },
+      "predecessor": {
+        "bytes": 4627,
+        "sha256": "5623f8476ef17e099015082db7a0c5d636eac4cbe5202f391cf94c7c37ef1251",
+        "gitBlobSha1": "e47f1a0b71f3367a8db21ed602372360cf852f60"
+      },
+      "inverseEdits": [
+        {
+          "start": 423,
+          "removeBytes": 205,
+          "restoreUtf8": "import {restoreAdminReadLegacyEntryAdminReport as restore} from './helpers/adminReadLegacyEntryAdminAudit';\n"
+        },
+        {
+          "start": 706,
+          "removeBytes": 238,
+          "restoreUtf8": "import {projectAdminReadLegacyEntryHistoricalInput as project} from './helpers/adminReadLegacyEntryHistoricalInput';\n"
+        },
+        {
+          "start": 1225,
+          "removeBytes": 257,
+          "restoreUtf8": "const live=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());\n"
+        },
+        {
+          "start": 2860,
+          "removeBytes": 109,
+          "restoreUtf8": "   const physical=readFileSync(resolve(root,row.file),'utf8').replace(/\\r\\n?/gu,'\\n');\n"
+        },
+        {
+          "start": 3766,
+          "removeBytes": 85,
+          "restoreUtf8": "   const physical=readFileSync(resolve(root,row.file),'utf8');\n"
+        },
+        {
+          "start": 3984,
+          "removeBytes": 82,
+          "restoreUtf8": "  expect(()=>verifyWorkHistoryAdminReport(raw)).not.toThrow();\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-read-legacy-entry-source-continuity.test.ts",
+      "current": {
+        "bytes": 8244,
+        "sha256": "2b740a0124286c360248df4b8173632f1188f2021c048871f12ea8bbc881b53d",
+        "gitBlobSha1": "9c071e0ab3f5b06ebf46d858f0df0f54a27c915e"
+      },
+      "predecessor": {
+        "bytes": 8094,
+        "sha256": "294ab2d98f34dcfedb7b0c07d49e9d09e4e4915cc22914f446962194ca4146a7",
+        "gitBlobSha1": "0374fa48fd94888eb6f3d0cb06805be452c6f22c"
+      },
+      "inverseEdits": [
+        {
+          "start": 362,
+          "removeBytes": 238,
+          "restoreUtf8": "import {projectAdminReadLegacyEntryHistoricalInput as project} from './helpers/adminReadLegacyEntryHistoricalInput';\n"
+        },
+        {
+          "start": 5453,
+          "removeBytes": 53,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 5595,
+          "removeBytes": 58,
+          "restoreUtf8": "   ?projectMinimatchPatchPredecessor(row.file,decode(physical)):decode(physical);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 34959,
+        "sha256": "50efccfcdac9e291307c205142d45a0674595b0acb4ace320eeb6d5a30eae171",
+        "gitBlobSha1": "921f99e377875503c028d1f3c4d85f19e756db74"
+      },
+      "predecessor": {
+        "bytes": 34178,
+        "sha256": "1643adb0c9363c0a215078b861211f5d481f9aa8ffc6d350b9a99adaa20bf9f3",
+        "gitBlobSha1": "2714185372b42fba637f645e94f835c57765707a"
+      },
+      "inverseEdits": [
+        {
+          "start": 106,
+          "removeBytes": 102,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 345,
+          "removeBytes": 194,
+          "restoreUtf8": "import {restoreAdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';\n"
+        },
+        {
+          "start": 15028,
+          "removeBytes": 549,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1',786753]);\n  const d308Report=restoreAdminReadLegacyEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 21135,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2106);\n"
+        },
+        {
+          "start": 21569,
+          "removeBytes": 409,
+          "restoreUtf8": "  expect([sha(routePhysical),routePhysical.byteLength]).toEqual(['48d10276c40020c0fa599b6d8e97ae862afb9e1b10b75d294e403aa3c3b79889',201205]);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-store-source-binding.test.ts",
+      "current": {
+        "bytes": 39412,
+        "sha256": "7f97a63e51ab420c709c41bed6d15e898918e3773fd2c542dc92a7b43f5807c9",
+        "gitBlobSha1": "8af1334cfadc150294f6d2337fc6e7a4b84bc267"
+      },
+      "predecessor": {
+        "bytes": 39000,
+        "sha256": "e6311bb606872c439c2402f329cd54a48a84fb9056b63fe1b1c7a71ae7f13046",
+        "gitBlobSha1": "518f97d0c4e14d6b76f80ed0ec9ada9741d5b5ea"
+      },
+      "inverseEdits": [
+        {
+          "start": 137,
+          "removeBytes": 194,
+          "restoreUtf8": "import {restoreAdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';\n"
+        },
+        {
+          "start": 15763,
+          "removeBytes": 549,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1',786753]);\n  const d308Report=restoreAdminReadLegacyEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 21886,
+          "removeBytes": 60,
+          "restoreUtf8": "  expect(live.backend.registeredRoutes).toHaveLength(2106);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminReadLegacyEntryAdminAudit.ts",
+      "current": {
+        "bytes": 5198,
+        "sha256": "6778e19f273ee61dadfdead77d638caacef9e9c41198205ec78bcf29e8b0eb22",
+        "gitBlobSha1": "dfb9414e99aeb667ac60a7b9a967f0eee517a02a"
+      },
+      "predecessor": {
+        "bytes": 4863,
+        "sha256": "5e92e831d84a416a25acbba46a53d4b5925ce8a69d6f45cdb93acf76214a164c",
+        "gitBlobSha1": "c9a8e8ac394b509e78f07ce26defd3d2f6ea54aa"
+      },
+      "inverseEdits": [
+        {
+          "start": 369,
+          "removeBytes": 85,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 3011,
+          "removeBytes": 82,
+          "restoreUtf8": "export function restoreAdminReadLegacyEntryAdminReport(source:Buffer):Buffer{\n"
+        },
+        {
+          "start": 4952,
+          "removeBytes": 246,
+          "restoreUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.cjs",
+      "current": {
+        "bytes": 5271,
+        "sha256": "94adf23666311c83cbdf7f94b7716b9f41c40f4625244f407b9bf9681818f5dd",
+        "gitBlobSha1": "5a6c8be8e68bd2b8746f274ff573b2c812d1134a"
+      },
+      "predecessor": {
+        "bytes": 4849,
+        "sha256": "2053ca323a07bf67e8a87751e144e7b7769e257b02b5aebae11016ed8276d8b7",
+        "gitBlobSha1": "78680ccb20bd0748019ff3566947efda6e7e5bf2"
+      },
+      "inverseEdits": [
+        {
+          "start": 4788,
+          "removeBytes": 483,
+          "restoreUtf8": "module.exports={projectAdminReadLegacyEntryHistoricalInput};\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/adminReadLegacyEntryHistoricalInput.ts",
+      "current": {
+        "bytes": 580,
+        "sha256": "73c5e68e70140cd59471979f2d9f7ca0ca19b98b23cbc91a371a86d09dc00ac5",
+        "gitBlobSha1": "36ed26f423d1dc6e48b2978c6e2ef732e085ef95"
+      },
+      "predecessor": {
+        "bytes": 450,
+        "sha256": "7433bdbdbbf8a2dacc0ae40f31bb1402f418c2ee1da8c07d500e3f35b550f05a",
+        "gitBlobSha1": "cda7d25ddd0c4bdcf7b674ef80434ffc773ca798"
+      },
+      "inverseEdits": [
+        {
+          "start": 380,
+          "removeBytes": 83,
+          "restoreUtf8": ""
+        },
+        {
+          "start": 466,
+          "removeBytes": 114,
+          "restoreUtf8": "export const {projectAdminReadLegacyEntryHistoricalInput}=binding;\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/helpers/providerHistoricalInputs.ts",
+      "current": {
+        "bytes": 30652,
+        "sha256": "5ea491965a70160ec6faf44ba4bbc55a43e24a4bb6269a6433697e972e8956dd",
+        "gitBlobSha1": "5c4e47e00bad40a7681681a0ef10ca43c967369c"
+      },
+      "predecessor": {
+        "bytes": 30160,
+        "sha256": "b78773a5c0251a5ac16f1c80efecad40d92edab5d70641056f63bb5f90e98eb7",
+        "gitBlobSha1": "87032f181c5ad9e7c9ccbb22a6578985394f7013"
+      },
+      "inverseEdits": [
+        {
+          "start": 20613,
+          "removeBytes": 594,
+          "restoreUtf8": "export const isMembershipInput = (file: string) => file === d309LegacyController || membershipInputs.some(item => item.file === file);\n"
+        },
+        {
+          "start": 21364,
+          "removeBytes": 188,
+          "restoreUtf8": "  if (file === 'view/admin-ts/src/router/index.ts' || file === d309LegacyController) source = projectAdminFormSettingsLogoutHistoricalInput(file, source);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/message-center-source-binding.test.ts",
+      "current": {
+        "bytes": 25628,
+        "sha256": "02d3d134cda39a956d72191950a3ecd8bd59eafc867b1fdcea7aa207919b94ff",
+        "gitBlobSha1": "2ad827cea1704c034595aa8de62ee5cbb08a4427"
+      },
+      "predecessor": {
+        "bytes": 25178,
+        "sha256": "fb8149e584d546d73c79b4ba2cd82264d42c75c03318f4b34ebb5248dd7ef3ca",
+        "gitBlobSha1": "cf6ff0ae5e5acc16b6fe8c4d830e5d7e71ca0d2b"
+      },
+      "inverseEdits": [
+        {
+          "start": 137,
+          "removeBytes": 194,
+          "restoreUtf8": "import {restoreAdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';\n"
+        },
+        {
+          "start": 13378,
+          "removeBytes": 587,
+          "restoreUtf8": "  expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1',786753]);\n  const d308Report=restoreAdminReadLegacyEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 20023,
+          "removeBytes": 107,
+          "restoreUtf8": "  expect(live.frontendSources).toHaveLength(130);expect(live.backend.registeredRoutes).toHaveLength(2106);\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/reviewed-route-tail-source-binding.test.ts",
+      "current": {
+        "bytes": 39040,
+        "sha256": "178144a43ec8ec3d24d8e83c9251de6cf99c5932f0348700e8ebc0f87ae88d8d",
+        "gitBlobSha1": "d58e25ab9effcf370230c8bd5a69c463255669bb"
+      },
+      "predecessor": {
+        "bytes": 38584,
+        "sha256": "a216a30252a6994767a3b41550b13858e8b420142452bb0f59cc4431059ac090",
+        "gitBlobSha1": "f73779a54e11463c3218c1f5ea4ff078f0dbd3aa"
+      },
+      "inverseEdits": [
+        {
+          "start": 137,
+          "removeBytes": 194,
+          "restoreUtf8": "import {restoreAdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';\n"
+        },
+        {
+          "start": 20289,
+          "removeBytes": 597,
+          "restoreUtf8": "    expect([sha(pretty(live)),Buffer.byteLength(pretty(live))]).toEqual(['cccace6aacce89ce52bfb59a9554ea5146960d760efa9a0b2adcdfb346150de1',786753]);\n    const d308Report=restoreAdminReadLegacyEntryAdminReport(Buffer.from(pretty(live)));\n"
+        },
+        {
+          "start": 26898,
+          "removeBytes": 110,
+          "restoreUtf8": "    expect(live.frontendSources).toHaveLength(130); expect(live.backend.registeredRoutes).toHaveLength(2106);\n"
+        }
+      ]
+    }
+  ]
+}

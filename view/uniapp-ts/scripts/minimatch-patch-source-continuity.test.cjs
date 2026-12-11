@@ -6,12 +6,14 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { isMinimatchPatchSource, projectD310MinimatchPatchPredecessor: projectMinimatchPatchPredecessor } = require('./minimatch-patch-source-continuity.cjs');
 const { projectCrossSpawnCompatibilityPredecessor } = require('./cross-spawn-compat-source-continuity.cjs');
+const { projectLegacyBrowserEntryHistoricalInput } = require('../../../workers-ts/test/helpers/legacyBrowserEntryHistoricalInput.cjs');
 const { projectD301TerserWsPredecessor } = require('./terser-ws-source-continuity.cjs');
 const root = resolve(__dirname, '../../..');
 const hash = value => createHash('sha256').update(value).digest('hex');
 // These existing D310 tests keep their exactly reviewed current-at-D310
-// source images; new physical D311 checks are independently mandatory.
-const physical = file => projectCrossSpawnCompatibilityPredecessor(file, readFileSync(resolve(root, file), 'utf8'));
+// source images; the exact D313 and D311 successor checks precede that leaf.
+const physical = file => projectCrossSpawnCompatibilityPredecessor(file,
+  projectLegacyBrowserEntryHistoricalInput(file, readFileSync(resolve(root, file), 'utf8')));
 const previous = file => projectMinimatchPatchPredecessor(file, physical(file));
 // Independent SHA256 values of the complete actual sources in D309 11e0d7e0.
 const predecessorHashes = {
