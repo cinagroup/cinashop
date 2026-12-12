@@ -84,7 +84,9 @@ describe('purchased-label Admin route mounts', () => {
       expect(read).toHaveBeenCalledTimes(1);
       expect(categoryDb.open).toHaveBeenCalledTimes(1);
       expect(close).toHaveBeenCalledTimes(1);
-      expect(await (await fixture(1).request(path, { method: 'POST', headers }, env)).json()).toMatchObject({ status: 501, data: null });
+      expect(await (await fixture(1).request(path, { method: 'POST', headers }, env)).json())
+        .toMatchObject({ error: 'AuthException', message: '暂时没有权限访问' });
+      expect(categoryDb.open).toHaveBeenCalledTimes(1);
       expect(read).toHaveBeenCalledTimes(1);
     } finally { permissions.mockRestore(); read.mockRestore(); categoryDb.open.mockReset(); }
   });
