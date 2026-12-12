@@ -65,17 +65,22 @@ it("reads only stored local channel category names through exact historic routes
       const invalid=await f.request(path,viewer.token);expect(invalid.body.status,path).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
     for(const [suffix,method] of [["/cate/save","POST"],["/cate/del/"+a,"DELETE"],["/list","GET"],
+      ["/info/"+a,"GET"],["/set_status/"+a+"/1","PUT"],["/del/"+a,"DELETE"],
       ["/user_list/"+a,"GET"],["/statistic/"+a,"GET"]]){
       const deniedTokens=[opaque.token,unrelated.token,speechOnly.token];
-      if(method!=="GET")deniedTokens.push(viewer.token,prior.token);
+      if(method!=="GET"||suffix==="/info/"+a)deniedTokens.push(viewer.token,prior.token);
       for(const token of deniedTokens){
         const denied=await f.request(legacy+suffix,token,method);
         expect(denied.body,suffix).toMatchObject({status:ApiErrorCode.ERR_AUTH,data:null});
         expect(denied.cache).toBe("private, no-store");
       }
     }
-    for(const [suffix,method] of [["/cate/save","PUT"],["/cate/del/"+a,"POST"],["/info/"+a,"GET"],["/list","PUT"],
-      ["/user_list/"+a,"PUT"],["/statistic/"+a,"POST"],["/save/"+a,"POST"],["/set_status/"+a+"/1","PUT"],["/del/"+a,"DELETE"]])
+    // The fixture creates only categories. The editing endpoint needs a channel.
+    const missing=await f.request(legacy+"/info/"+a,manager.token);
+    expect(missing.body).toMatchObject({status:404,data:null});
+    expect(missing.cache).toBe("private, no-store");
+    for(const [suffix,method] of [["/cate/save","PUT"],["/cate/del/"+a,"POST"],["/list","PUT"],
+      ["/user_list/"+a,"PUT"],["/statistic/"+a,"POST"],["/save/"+a,"POST"]])
       expect((await f.request(legacy+suffix,manager.token,method)).body.status,suffix).toBe(501);
     await f.head(legacy+"/cate/create/"+a,viewer.token);
     expect(await snapshot()).toEqual(before);for(const spy of spies)expect(spy).not.toHaveBeenCalled();

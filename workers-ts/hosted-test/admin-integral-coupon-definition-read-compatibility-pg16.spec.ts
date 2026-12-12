@@ -213,9 +213,17 @@ it("reads only the current bounded integral and coupon definitions with distinct
       expect((await request(path, manager.token)).body.status).toBe(400011);
     expect((await request(detail + "batch", batch.token, "POST")).body.status).toBe(400);
     expect((await request(detail + "batch", manager.token, "POST")).body.status).toBe(400011);
-    for (const [path, method, token] of [[detail + active, "DELETE", manager.token], [detail + active, "POST", manager.token],
-      [legacyTemplate, "POST", tmanager.token], [legacyIssue, "POST", imanager.token]])
-      expect((await request(path, token, method)).body.status, path).toBe(501);
+    for (const method of ["DELETE", "POST"]) {
+      const denied = await request(detail + active, activity.token, method);
+      expect(denied.body, method).toMatchObject({ status: 400011, data: null });
+      expect(denied.cache).toBe("private, no-store");
+      // No revision for deletion and no JSON body for an update.
+      const incomplete = await request(detail + active, manager.token, method);
+      expect(incomplete.body, method).toMatchObject({ status: 400, data: null });
+      expect(incomplete.cache).toBe("private, no-store");
+    }
+    for (const [path, token] of [[legacyTemplate, tmanager.token], [legacyIssue, imanager.token]])
+      expect((await request(path, token, "POST")).body.status, path).toBe(501);
     const unconfirmed = await request(relations + "status/1/1", imanager.token);
     expect(unconfirmed.body).toMatchObject({ status: 400, data: null });
     expect(unconfirmed.cache).toBe("private, no-store");
