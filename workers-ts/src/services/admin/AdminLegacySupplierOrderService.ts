@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm';
 import type { DbClient } from '@/lib/di';
-import { storeOrder } from '@/models/schema';
+import { expressCompany, storeOrder, storeOrderRefund } from '@/models/schema';
 import { supplierOrderListInput } from '@/services/supplier/SupplierOrderListInput';
 import { platformSupplierOrderListConditions } from '@/services/supplier/SupplierOrderListFilter';
 import { readSupplierCarts } from '@/services/supplier/SupplierReadSupport';
@@ -106,6 +106,58 @@ export class AdminLegacySupplierOrderService extends AdminLegacyOrderSnapshot {
     return this.snapshot(async db => {
       await reference(db, id, supplierId);
       return readLegacyAdminOrderHistory(db, id);
+    });
+  }
+
+  expressList(params: URLSearchParams) {
+    if (params.size) throw invalid();
+    // The carrier selector is global. Never include partner options or
+    // credentials, and never invoke the tracking or waybill providers.
+    return this.snapshot(async db => {
+      const companies = await db.select({ id: expressCompany.id, code: expressCompany.code, name: expressCompany.name })
+        .from(expressCompany).where(and(eq(expressCompany.isShow, 1), eq(expressCompany.status, 1)))
+        .orderBy(desc(expressCompany.sort), asc(expressCompany.id)).limit(2049);
+      if (companies.length > 2048) throw new ValidateException('快递公司目录过大');
+      return companies;
+    });
+  }
+
+  splitCart(value: unknown, params: URLSearchParams) {
+    const id = adminOrderHistoryId(value), supplierId = scope(params, []);
+    return this.snapshot(async db => {
+      const row = await reference(db, id, supplierId);
+      let active = row;
+      if (row.pid === -1) {
+        // Resolve only a single pending shipment for the same owner. A direct
+        // child lookup never falls through to siblings under a payment root.
+        const pending = await db.select(header).from(storeOrder).where(and(
+          visible(row.supplier_id), eq(storeOrder.pid, row.id), eq(storeOrder.uid, row.uid),
+          eq(storeOrder.storeId, row.store_id), eq(storeOrder.status, 0), ne(storeOrder.refundStatus, 2),
+        )).orderBy(asc(storeOrder.id)).limit(2);
+        if (pending.length > 1) throw new ValidateException('订单存在多个待发货子单，请先完成数据核对');
+        if (!pending.length) return [];
+        active = pending[0];
+      }
+      if (active.status !== 0 || active.refund_status === 2) return [];
+      if (active.paid !== 1 || active.shipping_type === 2 || ![0, 3].includes(active.refund_status)
+        || [2, 3].includes(active.product_type)) throw new ValidateException('订单状态不允许拆分发货');
+      // A conflicting refund owner must not make this order look shippable.
+      const [refund] = await db.select({ id: storeOrderRefund.id }).from(storeOrderRefund).where(and(
+        eq(storeOrderRefund.storeOrderId, active.id), eq(storeOrderRefund.isCancel, 0), eq(storeOrderRefund.isDel, 0),
+        inArray(storeOrderRefund.refundType, [0, 1, 2, 4, 5]))).limit(1);
+      if (refund) throw new ValidateException('订单存在进行中的售后');
+      const carts = await readSupplierCarts(db, active.supplier_id, [active]);
+      const seen = new Set<string>();
+      return carts.flatMap(cart => {
+        if (cart.cartNum < 0 || cart.refundNum < 0 || cart.refundNum > cart.cartNum
+          || cart.splitSurplusNum < 0 || cart.splitSurplusNum > cart.cartNum || ![0, 1, 2].includes(cart.splitStatus)) {
+          throw new ValidateException('订单商品数量或拆分状态不一致，请核对');
+        }
+        if (cart.splitStatus === 2 || !cart.splitSurplusNum) return [];
+        if (!cart.cartId || cart.cartId !== cart.cartId.trim() || seen.has(cart.cartId)) throw new ValidateException('订单商品快照 ID 无效或重复');
+        seen.add(cart.cartId);
+        return [legacyOrderItem(cart)];
+      });
     });
   }
 

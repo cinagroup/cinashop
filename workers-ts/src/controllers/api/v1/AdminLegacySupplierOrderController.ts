@@ -25,3 +25,9 @@ export async function status(c: C) {
 export async function split(c: C) {
   return jsonOk(c, await service(c).split(c.req.param('id'), new URL(c.req.url).searchParams));
 }
+export async function expressList(c: C) {
+  return jsonOk(c, await service(c).expressList(new URL(c.req.url).searchParams));
+}
+export async function splitCart(c: C) {
+  return jsonOk(c, await service(c).splitCart(c.req.param('id'), new URL(c.req.url).searchParams));
+}
