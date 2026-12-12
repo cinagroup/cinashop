@@ -49,6 +49,16 @@ function centsFromSnapshot(value: string): bigint {
   return BigInt(whole) * 1_000_000n + BigInt(fraction.padEnd(6, '0'));
 }
 
+function snapshotImage(image: string): string {
+  if (!image || /[\\\s]/u.test(image)) return '';
+  if (/^\/(?!\/)/u.test(image)) return image;
+  if (!/^https?:\/\//iu.test(image)) return '';
+  try {
+    const url = new URL(image);
+    return url.hostname && !url.username && !url.password ? image : '';
+  } catch { return ''; }
+}
+
 function orderCartItem(row: { id: number; productId: number; cartId: string; cartNum: number; cartInfo: string | null }) {
   if (row.cartNum <= 0 || !row.cartInfo) throw new ValidateException('订单商品行缺失或数量异常');
   let parsed: unknown;
@@ -79,7 +89,7 @@ function orderCartItem(row: { id: number; productId: number; cartId: string; car
     product_name: snapshotText(product?.store_name ?? product?.storeName ?? product?.title, 512) ?? '商品快照缺少名称',
     category_name: snapshotText(snapshot.class_name ?? product?.class_name, 256),
     sku: snapshotText(sku?.suk, 255) ?? '默认', unit_price: price,
-    quantity: row.cartNum, image: /^(https?:\/\/|\/(?!\/))/u.test(image) ? image : '' },
+    quantity: row.cartNum, image: snapshotImage(image) },
     vipCents };
 }
 
@@ -114,8 +124,9 @@ function parseQuery(parameters: URLSearchParams): Query {
   if (limit > 100 || offset > 10_000) throw new ValidateException('发票分页超出范围');
   const field = parameters.get('field') || 'all';
   if (!['all', 'order_number', 'uid', 'real_name', 'user_phone', 'invoice_name', 'drawer_phone'].includes(field)) throw new ValidateException('发票搜索字段无效');
-  const keyword = (parameters.get('keyword') || '').trim();
-  if ([...keyword].length > 100 || /[\u0000-\u001f\u007f]/u.test(keyword)) throw new ValidateException('发票搜索词无效');
+  const rawKeyword = parameters.get('keyword') ?? '';
+  const keyword = rawKeyword.trim();
+  if ([...keyword].length > 100 || /[\p{Cc}]/u.test(rawKeyword)) throw new ValidateException('发票搜索词无效');
   if (field === 'uid' && keyword) buyerUid(keyword);
   const rawStatus = parameters.get('status') || 'all';
   if (!['all', '-1', '0', '1', 'pending', 'refunded'].includes(rawStatus)) throw new ValidateException('开票状态无效');
@@ -126,21 +137,60 @@ function parseQuery(parameters: URLSearchParams): Query {
   if (first && last && first.precision !== last.precision) throw new ValidateException('创建时间须使用相同精度');
   const start = first?.seconds;
   const end = last ? last.seconds + (last.precision === 'day' ? 86_400 : 60) : undefined;
+  if (end !== undefined && end > MAX_ID + 1) throw new ValidateException('结束时间超出可查询范围');
   if (start !== undefined && end !== undefined && (end <= start || end - start > 366 * 86_400)) throw new ValidateException('创建时间范围须在366天内');
   return { page, limit, offset, status: rawStatus === 'all' ? undefined
     : rawStatus === 'pending' || rawStatus === 'refunded' ? rawStatus : Number(rawStatus), start, end,
     field: field as Query['field'], keyword };
 }
 
+function invoiceStatus(status: NonNullable<Query['status']>): SQL {
+  if (status === 'refunded') return eq(storeOrderInvoice.isRefund, 1);
+  const state = eq(storeOrderInvoice.isInvoice, status === 'pending' ? 0 : status);
+  if (status === 'pending') return and(state, eq(storeOrderInvoice.invoiceTime, 0), eq(storeOrderInvoice.isRefund, 0))!;
+  if (status === 1) return and(state, eq(storeOrderInvoice.isRefund, 0))!;
+  return state;
+}
+
+function invoicePredicate(query: Query) {
+  const conditions: SQL[] = [eq(storeOrderInvoice.isPay, 1), eq(storeOrderInvoice.isDel, 0)];
+  if (query.status !== undefined) conditions.push(invoiceStatus(query.status));
+  if (query.start !== undefined && query.end !== undefined) {
+    conditions.push(gte(storeOrderInvoice.addTime, query.start), lt(storeOrderInvoice.addTime, query.end));
+  }
+  if (query.keyword) {
+    const escaped = `%${query.keyword.replace(/[\\%_]/g, '\\$&')}%`;
+    const search = query.field === 'order_number' ? ilike(storeOrder.orderId, escaped)
+      : query.field === 'uid' ? eq(storeOrderInvoice.uid, buyerUid(query.keyword))
+      : query.field === 'real_name' ? eq(storeOrder.realName, query.keyword)
+      : query.field === 'user_phone' ? eq(storeOrder.userPhone, query.keyword)
+      : query.field === 'invoice_name' ? ilike(storeOrderInvoice.name, escaped)
+      : query.field === 'drawer_phone' ? ilike(storeOrderInvoice.drawerPhone, escaped)
+      : or(ilike(storeOrder.orderId, escaped), ilike(storeOrder.realName, escaped),
+        ilike(storeOrder.userPhone, escaped), ilike(storeOrderInvoice.name, escaped),
+        ilike(storeOrderInvoice.drawerPhone, escaped), ilike(storeOrderInvoice.email, escaped),
+        ilike(storeOrderInvoice.address, escaped), ilike(storeOrderInvoice.bank, escaped),
+        // Account searches require a matched member order. A guest or a damaged
+        // invoice must not pick up an unrelated account's name or phone.
+        sql`EXISTS (SELECT 1 FROM ${user} WHERE ${user.uid} > 0
+          AND ${user.uid} = ${storeOrderInvoice.uid} AND ${user.uid} = ${storeOrder.uid}
+          AND (${user.nickname} ILIKE ${escaped} OR ${user.phone} ILIKE ${escaped}))`,
+        /^(0|[1-9]\d{0,9})$/.test(query.keyword) && Number(query.keyword) <= MAX_ID
+          ? eq(storeOrderInvoice.uid, Number(query.keyword)) : undefined);
+    if (search) conditions.push(search);
+  }
+  return and(...conditions);
+}
+
 function processInput(body: Record<string, unknown>): ProcessInput {
   const fields = new Set(['is_invoice', 'invoice_number', 'remark', 'revision', 'request_id']);
   if (Object.keys(body).some(key => !fields.has(key))) throw new ValidateException('不支持的发票处理字段；金额只能由订单计算');
   if (body.is_invoice !== -1 && body.is_invoice !== 0 && body.is_invoice !== 1) throw new ValidateException('开票状态必须是-1、0或1');
-  if (typeof body.invoice_number !== 'string' || body.invoice_number.length > 50 || /[\u0000-\u001f\u007f]/.test(body.invoice_number)) throw new ValidateException('开票号无效');
+  if (typeof body.invoice_number !== 'string' || body.invoice_number.length > 50 || /[\p{Cc}\p{Cs}]/u.test(body.invoice_number)) throw new ValidateException('开票号无效');
   const invoiceNumber = body.invoice_number.trim();
-  if (body.is_invoice === 1 && !invoiceNumber) throw new ValidateException('请填写开票号');
+  if (body.is_invoice === 1 && !/^\d{8,20}$/u.test(invoiceNumber)) throw new ValidateException('开票号须为8至20位数字');
   if (body.is_invoice !== 1 && invoiceNumber) throw new ValidateException('非已开票状态须清空开票号');
-  if (typeof body.remark !== 'string' || [...body.remark].length > 255 || /[\u0000-\u001f\u007f]/.test(body.remark)) throw new ValidateException('开票备注无效');
+  if (typeof body.remark !== 'string' || [...body.remark].length > 255 || /[\p{Cc}\p{Cs}]/u.test(body.remark)) throw new ValidateException('开票备注无效');
   if (typeof body.revision !== 'string' || !/^[a-f0-9]{64}$/.test(body.revision)) throw new ValidateException('发票版本无效，请刷新');
   if (typeof body.request_id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(body.request_id)) throw new ValidateException('请求标识必须为UUID');
   return { isInvoice: body.is_invoice, invoiceNumber, remark: body.remark, revision: body.revision, requestId: body.request_id };
@@ -289,29 +339,7 @@ export class AdminInvoiceService {
     return withTx(this.container, async tx => {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
       await deadlines(tx);
-      const conditions: SQL[] = [eq(storeOrderInvoice.isPay, 1), eq(storeOrderInvoice.isDel, 0)];
-      if (query.status === 'refunded') conditions.push(eq(storeOrderInvoice.isRefund, 1));
-      else if (query.status === 'pending') conditions.push(eq(storeOrderInvoice.isInvoice, 0), eq(storeOrderInvoice.invoiceTime, 0), eq(storeOrderInvoice.isRefund, 0));
-      else if (query.status !== undefined) {
-        conditions.push(eq(storeOrderInvoice.isInvoice, query.status));
-        if (query.status === 1) conditions.push(eq(storeOrderInvoice.isRefund, 0));
-      }
-      if (query.start !== undefined && query.end !== undefined) conditions.push(gte(storeOrderInvoice.addTime, query.start), lt(storeOrderInvoice.addTime, query.end));
-      if (query.keyword) {
-        const escaped = `%${query.keyword.replace(/[\\%_]/g, '\\$&')}%`;
-        const search = query.field === 'order_number' ? ilike(storeOrder.orderId, escaped)
-          : query.field === 'uid' ? eq(storeOrderInvoice.uid, buyerUid(query.keyword))
-          : query.field === 'real_name' ? eq(storeOrder.realName, query.keyword)
-          : query.field === 'user_phone' ? eq(storeOrder.userPhone, query.keyword)
-          : query.field === 'invoice_name' ? ilike(storeOrderInvoice.name, escaped)
-          : query.field === 'drawer_phone' ? ilike(storeOrderInvoice.drawerPhone, escaped)
-          : or(ilike(storeOrder.orderId, escaped), ilike(storeOrder.realName, escaped),
-            ilike(storeOrder.userPhone, escaped), ilike(storeOrderInvoice.name, escaped),
-            ilike(storeOrderInvoice.drawerPhone, escaped),
-            /^(0|[1-9]\d{0,9})$/.test(query.keyword)&&Number(query.keyword)<=MAX_ID ? eq(storeOrderInvoice.uid, Number(query.keyword)) : undefined);
-        if (search) conditions.push(search);
-      }
-      const predicate = and(...conditions);
+      const predicate = invoicePredicate(query);
       const [total] = await tx.select({ count: count() }).from(storeOrderInvoice)
         .leftJoin(storeOrder, eq(storeOrder.id, storeOrderInvoice.orderId)).where(predicate);
       const rows = await tx.select({ invoice: storeOrderInvoice, order: storeOrder,
@@ -323,6 +351,24 @@ export class AdminInvoiceService {
       const list = [];
       for (const row of rows) list.push(await project(tx, row));
       return { list, count: total.count, page: query.page, limit: query.limit };
+    });
+  }
+
+  /** Count all matching applications before pagination. These filters can
+   * overlap (pending is a subset of unissued), as on the invoice list. */
+  async chart(parameters: URLSearchParams) {
+    const query = parseQuery(parameters);
+    const bucket = (status: NonNullable<Query['status']>) =>
+      sql`COUNT(*) FILTER (WHERE ${invoiceStatus(status)})`.mapWith(Number);
+    return withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      await deadlines(tx);
+      const [totals] = await tx.select({
+        all: count(), pending: bucket('pending'), unissued: bucket(0),
+        issued: bucket(1), rejected: bucket(-1), refunded: bucket('refunded'),
+      }).from(storeOrderInvoice).leftJoin(storeOrder, eq(storeOrder.id, storeOrderInvoice.orderId))
+        .where(invoicePredicate(query));
+      return totals;
     });
   }
 
@@ -482,7 +528,6 @@ export class AdminInvoiceService {
       const current = await readOne(tx, invoiceId);
       if (input.revision !== await revision(current)) throw new ValidateException('发票申请或订单已变化，请刷新后重试');
       const unchanged = invoice.isInvoice === input.isInvoice && invoice.invoiceNumber === input.invoiceNumber && invoice.remark === input.remark;
-      if (!unchanged && input.isInvoice === 1 && !/^\d{8,20}$/.test(input.invoiceNumber)) throw new ValidateException('开票号须为8至20位数字');
       if (!unchanged || needsAmountRepair) {
         const updated = await tx.update(storeOrderInvoice).set({ isInvoice: input.isInvoice,
           invoiceNumber: input.invoiceNumber, remark: input.remark,
