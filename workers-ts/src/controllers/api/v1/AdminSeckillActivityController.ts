@@ -5,6 +5,7 @@ import type { SeckillActivityOperation } from '@/services/admin/AdminSeckillActi
 import { readBoundedJsonObject } from '@/utils/request-body';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
+import { legacySeckillWrite } from './AdminLegacySeckillWrite';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
 const service = (c: C) => new AdminSeckillActivityService(c.get('container'), c.env.APP_KEY);
@@ -25,3 +26,6 @@ export const create = (c: C) => write(c, 'create');
 export const update = (c: C) => write(c, 'update');
 export const status = (c: C) => write(c, 'status');
 export const remove = (c: C) => write(c, 'delete');
+export const legacySave = (c: C) => legacySeckillWrite(c, service(c), 'save', 768000);
+export const legacyStatus = (c: C) => legacySeckillWrite(c, service(c), 'status');
+export const legacyRemove = (c: C) => legacySeckillWrite(c, service(c), 'delete');

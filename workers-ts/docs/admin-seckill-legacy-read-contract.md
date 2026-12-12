@@ -17,6 +17,6 @@
 - [父表单调查](admin-seckill-parent-contract.md#2-旧页面与-api-实际接线)将 `time_list` 指向场次选项。[SeckillActivities.vue](../../view/admin-ts/src/pages/activity/SeckillActivities.vue) 使用父表单选项中的 `times`，因此按父活动查看权限投影，避免读取分类、标签或时段管理明细。独立时段管理仍走 `/time` 和 `seckill_time.view`。
 - [营销屏映射](../scripts/admin-marketing-frontend-parity-audit.ts)将旧 `StoreSeckill/index` 的商品页对应到 [ActivityList.vue](../../view/admin-ts/src/pages/activity/ActivityList.vue) 的秒杀子商品 tab。父活动 `StoreActivitySeckill/index` 和基础商品选择器使用各自的服务。旧商品页的时间状态、完整搜索范围和默认 15 条分页与当前目录仍有差异。
 - [SeckillStatistics.vue](../../view/admin-ts/src/pages/activity/SeckillStatistics.vue) 与 [统计客户端](../../view/admin-ts/src/api/seckillStatistics.ts) 已按三个现代入口分栏访问。保留[统计口径](admin-marketing-route-parity.md)中对旧列表总数的修正，未扩展到旧通用 DAO 的用户、地址、基础商品或活动标题关联搜索。
-- 当前证据支持路径、实体、权限隔离和上述 TypeScript 数据合同。旧 PHP 字段包装、场次状态过滤和子商品完整筛选缺少可复核的线上响应样本。这里记录为兼容读取候选，不能据此将旧子商品整屏提升为已完成。未增加写路径，也未更换现有 Admin 客户端使用的现代路径。
+- 当前证据支持路径、实体、权限隔离和上述 TypeScript 数据合同。旧 PHP 字段包装、场次状态过滤和子商品完整筛选缺少可复核的线上响应样本。这里记录为兼容读取候选，不能据此将旧子商品整屏提升为已完成。现有 Admin 客户端继续使用现代路径。后续时段和父活动的保存、启停与删除单列于[旧写入路径合同](admin-seckill-legacy-write-contract.md)。
 
 本地合成 HTTP 回归见 [admin-seckill-legacy-read-http.test.ts](../test/admin-seckill-legacy-read-http.test.ts)，只替换 Admin 数据库连接，使用 PGlite、合成 JWT 和真实权限解析。托管 PG16 的对应案例位于 [admin-seckill-activity-read-compatibility-pg16.spec.ts](../hosted-test/admin-seckill-activity-read-compatibility-pg16.spec.ts)，汇总依赖 `0021_repository_schema_parity.sql` 提供的 `store_order.refund_type`。本地回归与托管执行分开记账。

@@ -48,8 +48,10 @@ it("reads exact historical slot list and positive-ID current slot detail through
       old+"/time/create/0",old+"/time/create/01",old+"/time/create/%31",old+"/time/create/"+late+"?uid=1"]){
       const invalid=await f.request(path,viewer.token);expect(invalid.body.status,path).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
-    for(const [path,method] of [[old+"/time/"+late,"POST"],[old+"/time/"+late,"DELETE"],[old+"/time/set_status/"+late+"/1","PUT"]])
-      expect((await f.request(path,manager.token,method)).body.status).toBe(501);
+    for(const [path,method] of [[old+"/time/"+late,"POST"],[old+"/time/"+late,"DELETE"],[old+"/time/set_status/"+late+"/1","PUT"]]){
+      expect((await f.request(path,viewer.token,method)).body).toMatchObject({status:400011,data:null});
+      expect((await f.request(path,manager.token,method)).body).toMatchObject({status:400,data:null});
+    }
     await f.head(old+"/time/create/"+late,viewer.token);
     expect(await snapshot()).toEqual(before);expect(mutate).not.toHaveBeenCalled();expect(network).not.toHaveBeenCalled();
   }finally{

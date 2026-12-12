@@ -38,6 +38,10 @@ const seckillReads=[
   [old+"/statistics/people/:id","/adminapi/activity/seckill-statistics/:id/people","seckill_statistics.view"],
   [old+"/statistics/order/:id","/adminapi/activity/seckill-statistics/:id/orders","seckill_statistics.view"],
 ] as const;
+const writes=[
+  ["post","/marketing/seckill/time/:id"],["delete","/marketing/seckill/time/:id"],["put","/marketing/seckill/time/set_status/:id/:status"],
+  ["post","/marketing/seckill/:id"],["delete","/marketing/seckill/:id"],["put","/marketing/seckill/set_status/:id/:status"],
+] as const;
 function appWithSyntheticActor(){
   const app=new Hono<{Bindings:Env;Variables:AppVariables}>();
   app.use("*",async(c,next)=>{c.set("container",{} as Container);await next();});
@@ -54,7 +58,8 @@ describe("exact historic seckill and stored WeChat reply definition reads",()=>{
     for(const [legacy,current,permission] of [...reads,...seckillReads]){
       for(const path of [legacy,legacy.replace(":id","2147483647")]){
         for(const method of ["GET","HEAD"]){expect(legacySeckillWechatReadRequestPermission(method,path)).toBe(permission);expect(requiredAdminPermission(method,path)).toBe(permission);}
-        for(const method of ["POST","PUT","PATCH","DELETE","OPTIONS"])expect(requiredAdminPermission(method,path)).toBeNull();
+        for(const method of ["POST","PUT","PATCH","DELETE","OPTIONS"])expect(requiredAdminPermission(method,path)).toBe(
+          legacy===old+"/:id" && ["POST","DELETE"].includes(method) ? "seckill_activity.manage" : null);
       }
       expect(requiredAdminPermission("GET",current)).toBe(permission);
       for(const path of [legacy.replace("/adminapi/",""),legacy.replace("/adminapi/","/api/admin/"),legacy.replace("/adminapi/","/ADMINAPI/"),legacy+"/"])
@@ -174,9 +179,12 @@ describe("exact historic seckill and stored WeChat reply definition reads",()=>{
         const denied=await request(app,path.replace(":id","8"),path.endsWith("/time_list")?"seckill_time.manage":"seckill_activity.view");
         expect(denied.body).toMatchObject({status:400011,data:null});expect(denied.cache).toContain("no-store");
       }
-      for(const [path,method,key] of [[old+"/time/7","POST","seckill_time.manage"],[old+"/time/7","DELETE","seckill_time.manage"],
-        [old+"/time/set_status/7/1","PUT","seckill_time.manage"],[old+"/8","POST","seckill_activity.manage"],[old+"/8","DELETE","seckill_activity.manage"],
-        [old+"/set_status/8/1","PUT","seckill_activity.manage"],[old+"/statistics/head/8","POST","seckill_activity.view"],
+      for(const [method,template] of writes){
+        const path="/adminapi"+template.replace(":id","7").replace(":status","1");
+        const viewer=template.includes("/time/")?"seckill_time.view":"seckill_activity.view";
+        expect((await request(app,path,viewer,method.toUpperCase())).body.status,path).toBe(400011);
+      }
+      for(const [path,method,key] of [[old+"/statistics/head/8","POST","seckill_activity.view"],
         [old+"/statistics/people/8","POST","seckill_activity.view"],[old+"/statistics/order/8","POST","seckill_activity.view"],
         [chat+"/keyword/9","POST","wechat_content.manage"],[chat+"/keyword/9","DELETE","wechat_content.manage"],[chat+"/keyword/set_status/9/1","PUT","wechat_content.manage"],
         [chat+"/news","GET","wechat_content.view"],[chat+"/news/9","GET","wechat_content.view"],[chat+"/code_reply/9","GET","wechat_content.view"]])
@@ -184,12 +192,12 @@ describe("exact historic seckill and stored WeChat reply definition reads",()=>{
       for(const spy of spies)expect(spy).not.toHaveBeenCalled();
     }finally{vi.restoreAllMocks();}
   });
-  it("registers only the exact historic reads, placing child and time paths before the parent ID",()=>{
+  it("registers only the exact historic reads and versioned writes, placing child and time paths before the parent ID",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),controller=readFileSync("src/controllers/api/v1/AdminSeckillWechatReadCompatibilityController.ts","utf8");
     expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/(?:marketing\/seckill(?:\/[^"]*)?|app\/wechat\/(?:reply|keyword)(?:\/[^"]*)?))"/g)].map(m=>[m[1],m[2]])).toEqual([
       ["get","/app/wechat/reply"],["get","/app/wechat/keyword"],["get","/app/wechat/keyword/:id"],
       ["get","/marketing/seckill/time"],["get","/marketing/seckill/time/create/:id"],["get","/marketing/seckill"],
-      ...seckillReads.map(([path])=>["get",path.slice("/adminapi".length)]),["get","/marketing/seckill/:id"],
+      ...seckillReads.map(([path])=>["get",path.slice("/adminapi".length)]),["get","/marketing/seckill/:id"],...writes,
     ]);
     for(const target of ["Slot.list(c)","Slot.detail(c)","Activity.list(c)","Activity.detail(c)","Reply.reservedReply(c)","Reply.replyList(c)","Reply.replyDetail(c)"])
       expect(controller).toContain("return "+target);

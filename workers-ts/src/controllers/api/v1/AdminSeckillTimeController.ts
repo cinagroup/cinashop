@@ -4,6 +4,7 @@ import { AdminSeckillTimeService, type SeckillTimeOperation } from '@/services/a
 import { readBoundedJsonObject } from '@/utils/request-body';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
+import { legacySeckillWrite } from './AdminLegacySeckillWrite';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
 const service = (c: C) => new AdminSeckillTimeService(c.get('container'), c.env.APP_KEY);
@@ -26,3 +27,6 @@ export const create = (c: C) => write(c, 'create');
 export const update = (c: C) => write(c, 'update');
 export const status = (c: C) => write(c, 'status');
 export const remove = (c: C) => write(c, 'delete');
+export const legacySave = (c: C) => legacySeckillWrite(c, service(c), 'save');
+export const legacyStatus = (c: C) => legacySeckillWrite(c, service(c), 'status');
+export const legacyRemove = (c: C) => legacySeckillWrite(c, service(c), 'delete');

@@ -108,8 +108,11 @@ it("keeps parent definitions and slot options separate from the child directory 
       const denied=await f.request(path,manager.token);
       expect(denied.body).toMatchObject({status:400011,data:null});expect(denied.cache).toContain("no-store");
     }
-    for(const [path,method] of [[old+"/"+active,"POST"],[old+"/"+active,"DELETE"],[old+"/set_status/"+active+"/1","PUT"],
-      [old+"/statistics/head/"+active,"POST"],[old+"/statistics/people/"+active,"POST"],[old+"/statistics/order/"+active,"POST"]])
+    for(const [path,method] of [[old+"/"+active,"POST"],[old+"/"+active,"DELETE"],[old+"/set_status/"+active+"/1","PUT"]]){
+      expect((await f.request(path,viewer.token,method)).body).toMatchObject({status:400011,data:null});
+      expect((await f.request(path,manager.token,method)).body).toMatchObject({status:400,data:null});
+    }
+    for(const [path,method] of [[old+"/statistics/head/"+active,"POST"],[old+"/statistics/people/"+active,"POST"],[old+"/statistics/order/"+active,"POST"]])
       expect((await f.request(path,manager.token,method)).body.status,path).toBe(501);
     await f.head(old+"/"+active,viewer.token);
     expect(await snapshot()).toEqual(before);for(const spy of spies)expect(spy).not.toHaveBeenCalled();

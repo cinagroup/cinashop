@@ -23,11 +23,27 @@ function admittedId(value: string, permission = false) {
   return permission && value === ":id" || canonicalInteger(value);
 }
 
+function seckillWritePermission(method: string, path: string) {
+  for (const [prefix, permission] of [[SECKILL + "/time/", "seckill_time.manage"], [SECKILL + "/", "seckill_activity.manage"]] as const) {
+    if (!path.startsWith(prefix)) continue;
+    const suffix = path.slice(prefix.length);
+    if (method === "POST" && (suffix === "0" || admittedId(suffix, true))) return permission;
+    if (method === "DELETE" && admittedId(suffix, true)) return permission;
+    if (method === "PUT") {
+      if (suffix === "set_status/:id/:status") return permission;
+      const match = /^set_status\/([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+      if (match && canonicalInteger(match[1])) return permission;
+    }
+  }
+  return null;
+}
+
 /** Exact mounted request authority. Existing numeric legacy API-menu rows
  * retain their former opaque behavior rather than acquiring a new grant. */
 export function legacySeckillWechatReadRequestPermission(method: string, path: string):
-  "seckill_time.view" | "seckill_activity.view" | "activity.view" | "seckill_statistics.view" | "wechat_content.view" | null {
-  if (!["GET", "HEAD"].includes(method.toUpperCase())) return null;
+  "seckill_time.view" | "seckill_time.manage" | "seckill_activity.view" | "seckill_activity.manage"
+  | "activity.view" | "seckill_statistics.view" | "wechat_content.view" | null {
+  if (!["GET", "HEAD"].includes(method.toUpperCase())) return seckillWritePermission(method.toUpperCase(), path);
   if (path === SECKILL + "/time") return "seckill_time.view";
   const slot = SECKILL + "/time/create/";
   if (path.startsWith(slot) && admittedId(path.slice(slot.length), true)) return "seckill_time.view";

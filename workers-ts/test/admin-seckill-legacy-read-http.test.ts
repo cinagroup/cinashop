@@ -175,15 +175,17 @@ describe('mounted historical seckill options, child directory and statistics', (
     expect(transaction).not.toHaveBeenCalled();
   });
 
-  it('serves authenticated HEAD privately and never adds a write route or an /api/admin alias', async () => {
+  it('serves authenticated HEAD privately and prevents child or time_list slugs from matching parent write IDs', async () => {
     for (const [suffix, grant] of reads) {
       for (const actor of [grant, other, null]) {
         const head = await request(base + suffix, actor, 'HEAD');
         expect(head.headers.get('Cache-Control')).toContain('private, no-store');
         expect(await head.text()).toBe('');
       }
-      for (const method of ['POST', 'PATCH', 'PUT', 'DELETE'])
-        expect(await (await request(base + suffix, all, method)).json()).toMatchObject({ status: 501, data: null });
+      for (const method of ['POST', 'PATCH', 'PUT', 'DELETE']) {
+        const invalidParent = ['/product', '/time_list'].includes(suffix) && ['POST', 'DELETE'].includes(method);
+        expect(await (await request(base + suffix, all, method)).json()).toMatchObject({ status: invalidParent ? 400 : 501, data: null });
+      }
       expect((await request('/api/admin/marketing/seckill' + suffix, all)).status).toBe(404);
     }
     expect(openSession).toHaveBeenCalledTimes(reads.length);
