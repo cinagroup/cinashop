@@ -11,8 +11,10 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
   const parameter = /\/:(id|qid|card_batch_id|type|uid)(?=\/(?:edit|status)$|$)/u.exec(expected);
   if (parameter) {
     const id = c.req.param(parameter[1]);
-    const catalog = expected === '/adminapi/user/label/:uid' && id === '0';
-    if (!catalog && (!id || !/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647))
+    const couponScope = expected === '/adminapi/marketing/coupon/create/:type';
+    const zero = id === '0' && (expected === '/adminapi/user/label/:uid' || couponScope);
+    if (couponScope && !['0', '1', '2'].includes(id ?? '')) throw new ValidateException('优惠券类型无效');
+    if (!zero && (!id || !/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647))
       throw new ValidateException('读取记录 ID 无效');
     expected = expected.slice(0, parameter.index + 1) + id + expected.slice(parameter.index + parameter[0].length);
   }

@@ -205,6 +205,11 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  const couponType = '/adminapi/marketing/coupon/create/';
+  if (path.startsWith(couponType)) {
+    const valid = [':type', '0', '1', '2'].includes(path.slice(couponType.length));
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'coupon_template.manage' : null;
+  }
   const profile = /^\/adminapi\/user\/user\/([^/]+)\/edit$/u.exec(path);
   if (profile) {
     const valid = profile[1] === ':id' || (/^[1-9][0-9]{0,9}$/u.test(profile[1]) && Number(profile[1]) <= 2147483647);

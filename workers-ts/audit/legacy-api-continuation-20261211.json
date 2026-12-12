@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "559d5502de1013fbcf7b4a619436671299eb21d41cef4ea82e24c8bc0fa87443",
+  "adminRoutesSha256": "4041cf40e1f635f463added3d8914188ca987ab88a5c87a4258b06afbf9007ff",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3424,
-    "matched": 1470,
-    "executableMatched": 1449,
+    "ts": 3425,
+    "matched": 1471,
+    "executableMatched": 1450,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 418
+    "actionableMissing": 417
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1509,
-        "matched": 775,
-        "executableMatched": 760,
+        "ts": 1510,
+        "matched": 776,
+        "executableMatched": 761,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 378
+        "actionableMissing": 377
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -206,6 +206,7 @@
         "GET /adminapi/marketing/activity_background/set_status/:id/:status": "AdminMarketingStatus.background",
         "GET /adminapi/marketing/activity_frame/set_status/:id/:status": "AdminMarketingStatus.frame",
         "GET /adminapi/marketing/coupon/copy/:id": "AdminCouponIssue.copy",
+        "GET /adminapi/marketing/coupon/create/:type": "AdminLegacyMarketingForm.createTemplate",
         "GET /adminapi/marketing/coupon/grant": "AdminCouponIssue.list",
         "GET /adminapi/marketing/coupon/issue/:id": "AdminLegacyMarketingForm.publishTemplate",
         "GET /adminapi/marketing/coupon/released/:id/status": "AdminLegacyMarketingForm.issueStatus",
@@ -509,7 +510,6 @@
         "GET /adminapi/live/goods/audit/:id",
         "GET /adminapi/live/goods/resestAudit/:id",
         "GET /adminapi/login/info",
-        "GET /adminapi/marketing/coupon/create/:type",
         "GET /adminapi/marketing/integral_config/edit_basics",
         "GET /adminapi/marketing/point_record",
         "GET /adminapi/marketing/video/comment",
@@ -1077,7 +1077,6 @@
           "GET /adminapi/diy/groom_list/:type",
           "GET /adminapi/diy/recovery/:id",
           "GET /adminapi/diy/set_default_data/:id",
-          "GET /adminapi/marketing/coupon/create/:type",
           "GET /adminapi/product/copy_config",
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",
