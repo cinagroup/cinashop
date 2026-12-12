@@ -15,4 +15,4 @@
 
 新建批次及套餐需额外携带小写 UUID 格式的 `request_id`。在同一管理员、入口和请求编号的历史记录已存在时拒绝重复创建，避免响应丢失后再制卡。卡密只出现在首次成功制卡响应中，日志只保存操作、请求路径、操作者及结果 ID。这不是对所有旧客户端可直接重放的承诺，清理操作日志后也不能依赖其判断历史请求。既有账户密钥、真实卡、支付和扫码渠道均未使用。
 
-未扩展带副作用的 GET、扫码、权益内容和协议编辑。原定义读取和相邻拒绝门禁继续覆盖，新增 HTTP、JWT、SQL 和日志失败回滚见 `test/admin-legacy-membership-http.test.ts`。
+本批之后另补了[状态确认](admin-legacy-membership-status.md)、[权益内容](admin-membership-right-legacy-write-contract.md)和[协议编辑](admin-legacy-membership-agreement.md)。扫码入口保持未开放。原定义读取和相邻拒绝门禁继续覆盖，新增 HTTP、JWT、SQL 和日志失败回滚见 `test/admin-legacy-membership-http.test.ts`。

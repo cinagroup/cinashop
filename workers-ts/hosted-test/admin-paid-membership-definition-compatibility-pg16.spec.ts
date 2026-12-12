@@ -217,13 +217,12 @@ it("reads exactly the current definitions with live admin authorization, complet
         expect(await denied.json(),path).toMatchObject({status:400011,data:null});expect(denied.headers.get("Cache-Control")).toContain("no-store");
       }
     }
-    for (const path of ["/user/member_right/save/1", "/user/member/save/content/1"]) {
+    for (const path of ["/user/member_right/save/1", "/user/member/save/content/1", "/user/member_agreement/save/1"]) {
       for (const token of [viewer.token,userManager.token,oldNumeric.token])
         expect((await request("/adminapi"+path,token,"POST")).body,path).toMatchObject({status:400011,data:null});
     }
     for (const [method,path] of [
       ["GET","/user/member_scan"],
-      ["POST","/user/member_agreement/save/1"],
     ]) expect((await request("/adminapi"+path,manager.token,method)).body.status,path).toBe(501);
     expect(await snapshot()).toEqual(before);
 

@@ -2,6 +2,7 @@ import type { Context, MiddlewareHandler } from "hono";
 import type { AppVariables, Env } from "@/env";
 import { parseMembershipDefinitionPage, validateMembershipDefinitionPath } from "@/services/admin/AdminLegacyPaidMembershipDefinitionInput";
 import { AdminLegacyPaidMembershipDefinitionService } from "@/services/admin/AdminLegacyPaidMembershipDefinitionService";
+import { membershipAgreementRevision } from "@/services/admin/AdminLegacyMembershipAgreement";
 import { jsonOk } from "@/utils/json";
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
@@ -27,7 +28,9 @@ export async function planSelect(c: C) {
 
 export async function membershipAgreement(c: C) {
   validateMembershipDefinitionPath("agreement", new URL(c.req.url));
-  return jsonOk(c, await service(c).membershipAgreement());
+  const terms = await service(c).membershipAgreement();
+  c.header('X-Admin-Revision', await membershipAgreementRevision(terms));
+  return jsonOk(c, terms);
 }
 
 export async function rights(c: C) {
