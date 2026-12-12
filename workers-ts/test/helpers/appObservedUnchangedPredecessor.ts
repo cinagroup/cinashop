@@ -3,6 +3,8 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
+import {decodeMembershipAuditBytes} from './membershipAuditReaderSourceBinding';
 import {projectCityTimestampManifestPredecessor} from '../../scripts/schema-constant-source-proof-report';
 
 interface Image {bytes:number;sha256:string;gitBlobSha1:string}
@@ -195,8 +197,17 @@ function projectObservedByteEdits(native:Uint8Array,row:ObservedByteEdits,label:
 
 const cityTimestampMember = (file:string,chunkStart:number) =>
  chunkStart===cityTimestampChunk.start?cityTimestampChunk.members.find(member=>member.file===file):undefined;
+// The test runner config has distinct physical, checkpoint and App versions.
+// Reuse the Store proof for the same two edits on the checkpoint bytes.
+const runnerConfig = {
+ file:'workers-ts/vitest.config.ts', index:5923, chunkStart:5920,
+ chunkEntriesSha256:'f3a94b6109472f15c97280733e0b22213caeb0bf247754990a4931fe16827027',
+ native:{bytes:4442,sha256:'d02332818aefb724c00e07e60f4ad77580d94fab97e7bc7426ac75c7d36f4690',
+  gitBlobSha1:'d8411f6a2dd22da2404945b53d0e744971c1c94e'},
+} as const;
+const isRunnerConfig = (file:string,start:number) => file===runnerConfig.file && start===runnerConfig.chunkStart;
 export const isAppObservedUnchangedHistoricalSource=(file:string,chunkStart:number):boolean =>
- (file===proof.file&&chunkStart===proof.chunkStart)||cityTimestampMember(file,chunkStart)!==undefined
+ isRunnerConfig(file,chunkStart)||(file===proof.file&&chunkStart===proof.chunkStart)||cityTimestampMember(file,chunkStart)!==undefined
  ||editedMember(file,chunkStart)!==undefined||cityManifestMember(file,chunkStart)!==undefined;
 function matches(bytes:Uint8Array,image:Image):boolean{
  return bytes.byteLength===image.bytes&&sha(bytes)===image.sha256&&blob(bytes)===image.gitBlobSha1;
@@ -226,17 +237,20 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  const reviewedCityTimestamp=cityTimestampMember(file,chunkStart);
  const edited=editedMember(file,chunkStart);
  const cityManifest=cityManifestMember(file,chunkStart);
- const reviewed=edited??cityManifest??reviewedCityTimestamp;
+ const config=isRunnerConfig(file,chunkStart)?runnerConfig:undefined;
+ const reviewed=edited??cityManifest??reviewedCityTimestamp??config;
  if(reviewed){
-  const label=edited===menuService?'user center menu':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
-  if(!Buffer.from(native).equals(Buffer.from(checkpoint)))
+  const label=config?'runner config':edited===menuService?'user center menu':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
+  if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
+  if(!config && !Buffer.from(native).equals(Buffer.from(checkpoint)))
    throw Error('App '+label+' native and checkpoint images differ');
-  const predecessor=edited?projectObservedByteEdits(native,edited,label):
+  const predecessor=config?reverseAdminStoreCheckpointSource(file,decodeMembershipAuditBytes(checkpoint)):
+    edited?projectObservedByteEdits(native,edited,label):
     cityManifest?projectTimestampPredecessor(native,cityManifest,label):
     file===runnerFile?projectTimestampPredecessor(native,runnerProof,'city timestamp runner'):projectCityTimestampManifestPredecessor(native);
   const digest=sha(predecessor),entries=Object.entries(original.observed_unchanged);
   const member=entries[reviewed.index];
-  const chunkDigest=edited?.chunkEntriesSha256??cityManifest?.chunkEntriesSha256??cityTimestampChunk.entriesSha256;
+  const chunkDigest=config?.chunkEntriesSha256??edited?.chunkEntriesSha256??cityManifest?.chunkEntriesSha256??cityTimestampChunk.entriesSha256;
   if(entries.length!==candidate.observedCount||sha(JSON.stringify(entries))!==candidate.observedEntriesSha256
     ||reviewed.index<chunkStart||reviewed.index>=chunkStart+candidate.chunkSize
     ||sha(JSON.stringify(entries.slice(chunkStart,chunkStart+candidate.chunkSize)))!==chunkDigest
