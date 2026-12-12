@@ -5,8 +5,9 @@ import type { DbClient } from '@/lib/di';
 import { notificationTemplate as t } from '@/models/schema';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
+import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
-import { NotFoundException, ValidateException } from '@/utils/errors';
+import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
 type C = Context<AppHonoEnv>;
@@ -26,16 +27,44 @@ function positive(raw: string | undefined, max: number) {
   return Number(raw);
 }
 
-function read<T>(c: C, channel: Channel, select: (db: DbClient) => Promise<T>) {
+function read<T>(c: C, channel: Channel, select: (db: DbClient) => Promise<T>, mode: 'view' | 'create' = 'view') {
   const actor = {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
   };
   return adminReadSnapshot(c.get('container'), async ({ db }) => {
-    await loadAdminAuthorityReadActor(db, actor, permissions[channel]);
+    const live = await loadAdminAuthorityReadActor(db, actor, permissions[channel]);
+    if (mode === 'create' && live.level !== 0 && !hasAdminPermission(live.keys, 'notification.manage'))
+      throw new AuthException('无权管理通知模板', ApiErrorCode.ERR_AUTH);
     const result = await select(db);
     await assertAdminLegacyProductReadDeadline(db, actor);
     return result;
   }).catch(adminAuthorityWriteError);
+}
+
+function create(channel: Channel) {
+  return async (c: C) => {
+    if (new URL(c.req.url).search) throw new ValidateException('新建模板不接受查询参数');
+    // No record lookup, ID field or copied provider data. The existing local
+    // editor accepts a channel string on creation, not the legacy number.
+    const required = (field: string, title: string, maxlength: number) => ({
+      type: 'input', field, title, value: '', props: { maxlength },
+      validate: [{ required: true, whitespace: true, message: '请输入' + title }],
+    });
+    const form = await read(c, channel, async () => ({
+      title: channel === 0 ? '添加小程序订阅模板' : '添加公众号消息模板',
+      action: 'notification/save', method: 'POST',
+      rules: [
+        { type: 'hidden', field: 'type', value: channel === 0 ? 'routine' : 'wechat' },
+        required('title', '标题', 128),
+        { ...required('mark', '通知标识', 128), info: '以英文字母开头，只使用英文字母、数字、下划线、点或短横线' },
+        required('tempid', '提供商模板 ID', 100),
+        { type: 'input', field: 'content', title: '字段映射', value: '', props: { type: 'textarea', rows: 3, maxlength: 4000 } },
+        { type: 'input', field: 'example', title: '示例', value: '', props: { type: 'textarea', rows: 2, maxlength: 300 } },
+        { type: 'switch', field: 'status', title: '状态', value: 0, props: { activeValue: 1, inactiveValue: 0 } },
+      ],
+    }), 'create');
+    return jsonOk(c, form);
+  };
 }
 
 function list(channel: Channel) {
@@ -70,3 +99,4 @@ function detail(channel: Channel) {
 
 export const routineList = list(0), routineDetail = detail(0);
 export const wechatList = list(1), wechatDetail = detail(1);
+export const routineCreate = create(0), wechatCreate = create(1);

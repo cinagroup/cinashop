@@ -12,6 +12,7 @@ vi.mock('@/lib/di', async original => ({
 
 const mini = '/adminapi/app/routine', official = '/adminapi/app/wechat/template';
 const routine = 'routine_template.view', wechat = 'wechat_template.view', manage = 'notification.manage';
+const author = (channel: string) => manage + ',' + channel;
 const adjacent = 'notification.view,wechat_routine.manage,wechat_content.manage,wechat_base.manage,config.manage';
 const channels = [
   { path: mini, permission: routine, id: 31, other: wechat, foreign: 32, type: 0 },
@@ -19,15 +20,15 @@ const channels = [
 ] as const;
 const menus = channels.flatMap(({ path, permission }, index) => [
   { apiUrl: path, uniqueAuth: '' }, { apiUrl: path + '/<id>', uniqueAuth: permission },
-  { apiUrl: path.slice('/adminapi/'.length), uniqueAuth: '' },
-].map((data, n) => ({ ...data, id: 1900041111 + 3 * index + n, type: 1, access: 1, authType: 2, methods: 'GET' })));
+  { apiUrl: path.slice('/adminapi/'.length), uniqueAuth: '' }, { apiUrl: path + '/create', uniqueAuth: '' },
+].map((data, n) => ({ ...data, id: 1900041111 + 4 * index + n, type: 1, access: 1, authType: 2, methods: 'GET' })));
 const numeric = menus.map(row => row.id).join(',');
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>, initial: (typeof templates.$inferSelect)[];
 const snapshot = () => f.db.select().from(templates).orderBy(templates.id);
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('Provider calls forbidden for a local template catalog'));
   // Neither the notification event catalog nor message deliveries are present.
-  f = await adminLegacyHttp([templates], [routine, wechat, manage, adjacent, numeric]);
+  f = await adminLegacyHttp([templates], [routine, wechat, manage, adjacent, numeric, author(routine), author(wechat)]);
   session.mockReturnValue(f.session);
   await f.db.insert(systemMenus).values(menus);
   const secrets = {
@@ -125,7 +126,7 @@ it('reflects each modern local template saved via the existing notification edit
 it('rejects unsupported filters, malformed IDs and reserved actions without treating neighboring requests as operations', async () => {
   for (const { path, permission, id } of channels) {
     for (const suffix of ['?type=1', '?legacy_type=0', '?status=1', '?page=', '?page=01', '?limit=101', '?limit=1&limit=2',
-      '?page=102&limit=100', '?tempkey=%ff', '/0', '/01', '/-1', '/%31', '/2147483648', '/create', '/' + id + '?id=32'])
+      '?page=102&limit=100', '?tempkey=%ff', '/0', '/01', '/-1', '/%31', '/2147483648', '/%63reate', '/' + id + '?id=32'])
       expect((await read(path + suffix, permission)).status, suffix).toBe(400);
     for (const url of [path, path + '/' + id])
       expect((await read(url, permission, { 'Content-Length': '1' })).status).toBe(400);
@@ -137,6 +138,97 @@ it('rejects unsupported filters, malformed IDs and reserved actions without trea
     expect((await read(mini + '/' + action, routine)).status).toBe(400);
   expect(await (await f.request(mini + '/download', routine, 'POST')).json()).toMatchObject({ status: 501, data: null });
   expect(await (await f.request('/adminapi/app/wechat/syncSubscribe', wechat)).json()).toMatchObject({ status: 501, data: null });
+});
+
+type CreationForm = {
+  action: string; method: string; title: string;
+  rules: { field: string; type: string; value: string | number; props?: { maxlength?: number } }[];
+};
+async function createRequest(path: string, role: string | null, suffix = '', headers?: Record<string, string>) {
+  const r = await f.request(path + '/create' + suffix, role, 'GET', undefined, headers);
+  expect(r.headers.get('cache-control')).toBe('private, no-store');
+  const body = await r.json<{ status: number; data: CreationForm | null }>();
+  expect(JSON.stringify(body)).not.toMatch(/SECRET-|notification_template|SELECT |UPDATE /u);
+  if (body.status !== 200) expect(body.data).toBeNull();
+  return body;
+}
+
+it('reserves the static create paths for notification writers who also hold the exact channel grant', async () => {
+  for (const { path, permission, other } of channels) {
+    const url = path + '/create', writer = author(permission);
+    for (const verb of ['GET', 'HEAD']) expect(requiredAdminPermission(verb, url)).toBe(manage);
+    for (const verb of ['PUT', 'POST', 'DELETE']) expect(requiredAdminPermission(verb, url)).toBeNull();
+    for (const role of [numeric, permission, other, adjacent, manage, author(other)])
+      expect((await createRequest(path, role)).status, role).toBe(ApiErrorCode.ERR_AUTH);
+    expect((await createRequest(path, null)).status).toBe(ApiErrorCode.ERR_LOGIN);
+    expect((await createRequest(path, 'customer')).status).toBe(ApiErrorCode.ERR_BANNED);
+    for (const suffix of ['?id=31', '?type=routine', '?mark=3098', '?tempid=SECRET-override', '?id=31&id=32', '?x=%ff'])
+      expect((await createRequest(path, writer, suffix)).status, suffix).toBe(400);
+    expect((await createRequest(path, writer, '', { 'content-length': '1' })).status).toBe(400);
+    const head = await f.request(url, writer, 'HEAD');
+    expect(head.headers.get('cache-control')).toBe('private, no-store');
+    expect(await head.text()).toBe('');
+    expect((await f.request(url.replace('/adminapi/', '/api/admin/'), writer)).status).toBe(404);
+    expect(await (await f.request(url, writer, 'POST')).json()).toMatchObject({ status: 501, data: null });
+  }
+});
+
+it('builds blank forms without reading existing records and rechecks both grants in the live snapshot', async () => {
+  const db = f.session.container.db, run = db.transaction.bind(db);
+  await f.exec('ALTER TABLE notification_template RENAME TO unavailable_templates');
+  try {
+    for (const { path, permission, type } of channels) {
+      const writer = author(permission);
+      expect((await createRequest(path, writer)).status).toBe(200);
+      for (const retained of [manage, permission]) {
+        const gate = vi.spyOn(db, 'transaction').mockImplementationOnce(async callback => {
+          await f.db.update(systemRole).set({ rules: retained }).where(eq(systemRole.id, 8105 + type));
+          return run(callback);
+        });
+        try {
+          expect((await createRequest(path, writer)).status).toBe(ApiErrorCode.ERR_AUTH);
+          expect(gate).toHaveBeenCalledOnce();
+        } finally {
+          gate.mockRestore();
+          await f.db.update(systemRole).set({ rules: writer }).where(eq(systemRole.id, 8105 + type));
+        }
+      }
+    }
+  } finally { await f.exec('ALTER TABLE unavailable_templates RENAME TO notification_template'); }
+});
+
+it('posts the actual blank form through the editor and reads a new disabled row in only the selected channel', async () => {
+  for (const { path, permission, type, other } of channels) {
+    const writer = author(permission);
+    const response = await createRequest(path, writer);
+    expect(response.status).toBe(200);
+    const { title, action, method, rules } = response.data!;
+    expect(title).toBe(type ? '添加公众号消息模板' : '添加小程序订阅模板');
+    expect([action, method]).toEqual(['notification/save', 'POST']);
+    expect(rules.map(rule => rule.field)).toEqual(['type', 'title', 'mark', 'tempid', 'content', 'example', 'status']);
+    expect(rules[0]).toEqual({ type: 'hidden', field: 'type', value: type ? 'wechat' : 'routine' });
+    expect(rules.slice(1, 6).map(rule => rule.props?.maxlength)).toEqual([128, 128, 100, 4000, 300]);
+    const defaults = Object.fromEntries(rules.map(({ field, value }) => [field, value]));
+    expect(defaults).toEqual({ type: type ? 'wechat' : 'routine', title: '', mark: '', tempid: '', content: '', example: '', status: 0 });
+    const submit = async (patch: Record<string, string>, role = writer) => {
+      const result = await f.request('/adminapi/' + action, role, method, JSON.stringify({ ...defaults, ...patch }));
+      return result.json<{ status: number; data: { id: number; legacyType: number; status: number } }>();
+    };
+    const values = { title: '本地模板', mark: 'template_form', tempid: 'SECRET-local-id' };
+    expect((await submit({})).status).toBe(400);
+    expect((await submit({ ...values, mark: '3098' })).status).toBe(400);
+    expect((await submit(values, permission)).status).toBe(ApiErrorCode.ERR_AUTH);
+    const saved = await submit(values);
+    expect(saved).toMatchObject({ status: 200, data: { legacyType: type, status: 0 } });
+    const { id } = saved.data;
+    try {
+      expect(initial.some(row => row.id === id)).toBe(false);
+      expect((await read(path + '/' + id, permission)).data).toMatchObject({
+        id, type, tempkey: values.mark, name: values.title, tempid_configured: true, status: 0,
+      });
+      expect((await read((type ? mini : official) + '/' + id, other)).status).toBe(404);
+    } finally { await f.db.delete(templates).where(eq(templates.id, id)); }
+  }
 });
 
 it('rechecks the precise channel grant in each real snapshot, then hides database errors', async () => {

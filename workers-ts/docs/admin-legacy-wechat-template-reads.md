@@ -1,4 +1,4 @@
-# 小程序订阅模板和公众号消息模板的本地目录
+# 小程序订阅模板和公众号消息模板的本地目录与创建表单
 
 ## 怎样确认资源
 
@@ -23,8 +23,21 @@
 
 两项独立权限列于通知配置下。通知配置、微信基础配置、其他渠道和数字 API 菜单都不代授。读取在可重复读只读事务内核对管理员身份、密码版本、角色及有效期。GET 和 HEAD 均校验权限并禁止缓存。没有修改 `/api/admin`。新列表的权限不能调用原通知管理接口。
 
+## 本地模板创建表单
+
+第 425、435 行还包含两个静态创建入口，在各自的数字详情前匹配。GET 返回 `{title,action,method,rules}`，HEAD 使用相同鉴权。拒绝正文、查询串、指定旧 ID、预填提供商参数和类型覆盖。创建页在只读快照内复核 `notification.manage` 与对应渠道权限，既不查模板表，也不读取提供商配置。
+
+| 表单 | 所需授权 | 隐藏字段 `type` |
+| --- | --- | --- |
+| `GET /adminapi/app/routine/create` | `notification.manage` 和 `routine_template.view` | `routine` |
+| `GET /adminapi/app/wechat/template/create` | `notification.manage` 和 `wechat_template.view` | `wechat` |
+
+字段来源为[管理端模板编辑器](../../view/admin-ts/src/pages/setting/NotificationList.vue#L105)及[保存校验](../src/services/order/OrderNotificationAdminService.ts#L244)。输入为空，不提供 `id` 控件。必填标题 `title`、通知标识 `mark`、提供商模板 ID `tempid` 的长度上限依次为 128、128、100。可选字段映射 `content` 和示例 `example` 采用页面和写入端都接受的上限 4000、300。兼容表单的 `status` 默认 0 停用，启用须由操作者主动选择。现有页面的默认值保持不变。
+
+提交时用各条规则的 field 和当前值组成 JSON，发到 action 指定的 `POST /adminapi/notification/save`。该[现有接口](../src/controllers/api/v1/AdminNotificationController.ts#L67)另验通知管理权限，按提交内容决定新增或更新。创建表单只生成无 ID 的新建请求，不改变通用保存接口的编辑权限或入参。隐藏渠道字段用于填写新建参数，原保存服务继续验证渠道、通知标识以及同一渠道和标识下启用模板的唯一性。没有新增旧资源 POST，也不调用同步或发送接口。
+
 ## 仍待核实的动作
 
-[第八批复核](admin-pending-integration-evidence.md)记录当时两组模板资源、开关及同步共 18 项缺口。本次只落实上述 4 个读取。旧创建及编辑表单、增改删、启停、同步仍缺旧表单字段、渠道绑定、编辑约束、删除引用保护或提供商同步依据。小程序下载信息和下载也仍未接入。静态 `create`、`routine/info`、`routine/syncSubscribe` 等即使命中动态路由，也在数字 ID 校验时拒绝，不访问模板或启动任务。
+[第八批复核](admin-pending-integration-evidence.md)记录当时两组模板资源、开关及同步共 18 项缺口。现已接入 4 个目录读取及 2 个创建表单。旧编辑、增改删、启停、同步仍缺保留原提供商标识的编辑约定、渠道绑定、删除引用保护或同步依据。小程序下载信息和下载也仍未接入。`routine/info`、`routine/syncSubscribe` 等即使命中动态路由，也在数字 ID 校验时拒绝，不访问模板或启动任务。
 
-[合成 HTTP 回归](../test/admin-legacy-wechat-template-http.test.ts)使用真实管理端保存接口和隔离数据库，对照导入行、现代创建行、未分类行、停用和同标识行。覆盖权限隔离、事务前撤权、静态动作、分页、查询失败、最小字段及无写入。未访问外部服务、真实通知或生产库。
+[合成 HTTP 回归](../test/admin-legacy-wechat-template-http.test.ts)使用真实管理端保存接口和隔离数据库，对照导入行、现代创建行、未分类行、停用和同标识行。覆盖权限隔离、事务前撤权、静态动作、分页、查询失败、最小字段及无写入。另在模板表不可用时验证表单不读取历史行，恢复后按返回的方法和字段提交、确认新增行默认停用并核对跨渠道拒绝。未访问外部服务、真实通知或生产库。
