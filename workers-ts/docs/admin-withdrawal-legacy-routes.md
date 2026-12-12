@@ -32,4 +32,9 @@
 
 [专项回归](../test/admin-legacy-withdrawal-remark-http.test.ts)使用隔离合成数据，通过真实 JWT 请求表单、提交、回执和分销流水，并核对修改前后的用户可见字段、财务表和事件。覆盖无权、跨记录、陈旧版本、相同值更新、伪造历史、审计失败、事务中撤权和延迟约束改写。未使用真实支付或外部服务。
 
-第 726、728 行的收款资料编辑及提交仍缺支付对象、状态、已存在申请指纹与变更范围的合同，未在备注入口开放。[充值合同](admin-recharge-order-contract.md)中的物理删除和提供方退款仍须另行核验支付意图、回调竞争及幂等边界。
+## 尚待核实的两类旧财务表单
+
+- 第 726、728 行的 `GET /adminapi/finance/extract/:id/edit` 与 `PUT /adminapi/finance/extract/:id` 对应收款资料变更。[旧页面审计](../scripts/admin-cross-module-frontend-parity-audit.ts)只证实编辑入口，仍缺可安全回显的字段、各渠道和审核状态允许修改的范围、收款人确认及变更审计要求。[申请服务](../src/services/user/UserWithdrawalService.ts)的请求指纹绑定用户和标准化收款资料，同一请求键改参返回 409。必须先明确如何保留原申请意图与重放语义。[目录媒体版本](admin-withdrawal-directory-contract.md)和内部备注版本都不能授权变更收款人。
+- 第 744、746 行的 `GET /adminapi/finance/recharge/:id/refund_edit` 与 `PUT /adminapi/finance/recharge/:id` 对应充值退款。[充值合同](admin-recharge-order-contract.md)记录旧全额退款、扣余额及赠送额处理，仍缺旧提交字段、赠送额选择、支付回调竞争和幂等恢复规则。旧 GET 不能替代[现行退款 POST](../src/routes/admin-recharge-refunds.ts) 的安全要求。[控制器](../src/controllers/api/v1/AdminRechargeRefundController.ts)和[准入服务](../src/services/admin/AdminRechargeRefundAdmission.ts)要求独立的 `recharge_order.refund`、操作者绑定与协议版本，执行时还需明确选择 `recoverGift`、校验报价签名、账户批准与幂等键。浏览表单不得推断退款意图、扣款或调用支付方。旧充值删除仍须另行查证资金留存与审计规则。
+
+以上路径保留待补，未将其归为退役。
