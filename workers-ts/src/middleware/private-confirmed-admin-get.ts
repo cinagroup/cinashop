@@ -7,7 +7,7 @@ type Admin = { Bindings: Env; Variables: AppVariables };
 /** Only for historic GET actions that mutate state. The route owns the exact
  * path, query and target binding. No ambient credential or navigation suffices. */
 export function privateConfirmedAdminGet(
-  header: 'X-Confirm-Promoter-Review' | 'X-Confirm-Marketing-Status' | 'X-Confirm-System-Form-Status' | 'X-Confirm-Membership-Status',
+  header: 'X-Confirm-Promoter-Review' | 'X-Confirm-Marketing-Status' | 'X-Confirm-System-Form-Status' | 'X-Confirm-Membership-Status' | 'X-Admin-Confirmed',
   target: (c: Context<Admin>, url: URL) => string,
 ): MiddlewareHandler<Admin> {
   return async (c, next) => {

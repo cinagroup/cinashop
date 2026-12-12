@@ -33,12 +33,14 @@ describe('current administrator navigation and brand assets', () => {
     open.mockReturnValue({ container, close });
     app.use('*', async (c, next) => { c.set('container', container); await next(); });
     app.route('/adminapi', adminapiRoutes);
-    await f.db.insert(systemRole).values([{ id: 1, rules: 'recharge_order.view' }, { id: 2, rules: 'invoice.export' }]);
+    await f.db.insert(systemRole).values([{ id: 1, rules: 'recharge_order.view' }, { id: 2, rules: 'invoice.export' }, { id: 3, rules: 'config.view' }, { id: 4, rules: 'config.manage' }]);
     await f.db.insert(systemAdmin).values([
       { id: 1, account: 'reader', pwd, level: 1, roles: '1' },
       { id: 2, account: 'export', pwd, level: 1, roles: '2' },
       { id: 3, account: 'supplier', pwd, level: 0, adminType: 4 },
       { id: 4, account: 'scoped', pwd, level: 0, relationId: 11 },
+      { id: 6, account: 'config-viewer', pwd, level: 1, roles: '3' },
+      { id: 7, account: 'config-manager', pwd, level: 1, roles: '4' },
       { id: 5, account: 'disabled', pwd, level: 0, status: 0 },
     ]);
     await f.db.insert(systemConfig).values([
@@ -46,6 +48,11 @@ describe('current administrator navigation and brand assets', () => {
       { menuName: 'site_logo', value: '["/uploads/brand.png"]' },
       { menuName: 'site_logo', value: '/private-store.png', isStore: 1 },
       { menuName: 'site_logo_square', value: '/api/assets/33' },
+      { menuName: 'erp_open', value: '"1"' },
+      { menuName: 'erp_account', value: 'synthetic-erp-data' },
+      { menuName: 'copyright_context', value: '本站版权' },
+      { menuName: 'copyright_image', value: '/uploads/legal.png' },
+      { menuName: 'image_site_url', value: 'https://cdn.example' },
       { menuName: 'private_setting', value: 'private-setting-value' },
     ]);
   }, 30_000);
@@ -81,6 +88,24 @@ describe('current administrator navigation and brand assets', () => {
     expect(await request('menus', 2)).toMatchObject({ status: 200, data: [] });
     await f.db.update(systemRole).set({ rules: 'commission.view' }).where(eq(systemRole.id, 1));
     expect((await request('menus')).data).toMatchObject([{ path: '/finance/commissions' }]);
+  });
+
+  it('reads only the ERP switch and public copyright fields with config view, never connection settings', async () => {
+    for (const path of ['erp/config', 'copyright']) {
+      for (const id of [0, 1, 2, 3, 4, 5]) expect((await request(path, id)).status).not.toBe(200);
+      expect((await request(path + '?name=erp_account', 6)).status).not.toBe(200);
+    }
+    for (const id of [6, 7]) {
+      const erp = await request('erp/config', id);
+      expect(erp.status).toBe(200);
+      expect(erp.data).toStrictEqual({ open_erp: true });
+      expect((await request('copyright', id)).data).toStrictEqual({
+        copyright_context: '本站版权', copyright_image: '/uploads/legal.png', image_site_url: 'https://cdn.example',
+      });
+    }
+    expect(cache.has('cfg_erp_account')).toBe(false);
+    cache.set('cfg_erp_open', 'enabled');
+    expect((await request('erp/config', 6)).data).toStrictEqual({ open_erp: false });
   });
 
   it('limits the response to the platform logo pair, including signed private assets and safe fallback', async () => {

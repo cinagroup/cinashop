@@ -11,6 +11,8 @@
 
 查询接受 `page`、`limit`、`paid`、`keyword`、`start_time` 和 `end_time`。统计同样校验分页与支付状态，实际聚合保留关键词及上海创建时间范围。两条路径均不接受重复键、控制字符或导出参数。列表只投影摘要，搜索手机号、姓名时不会回传这些字段。关联用户缺失仍保留订单，未知充值类型显示“其他充值”。每次查询使用只读、可重复读事务和最多 5 秒的 SQL 语句期限。响应保持 `private, no-store`，失败返回空数据及对应错误码，查询异常不返回虚假零值。
 
-[当前后台调用端](../../view/admin-ts/src/api/rechargeOrders.ts)继续使用现行路径。旧页面入口已重定向至 `/finance/recharges`。已提交证据未提供旧页面所有请求参数和显示字段的逐字协议，因此这里仅承接上述查询与响应。旧删除、退款表单、退款写入和循环导出仍不开放。现行 `/finance/recharge-refunds` 的授权和操作协议保持独立。
+[当前后台调用端](../../view/admin-ts/src/api/rechargeOrders.ts)继续使用现行路径。旧页面入口已重定向至 `/finance/recharges`。已提交证据未提供旧页面所有请求参数和显示字段的逐字协议，因此这里仅承接上述查询与响应。循环导出已按[独立的财务导出合同](admin-finance-legacy-exports.md)接入。
+
+仍缺 `DELETE /finance/recharge/:id`、`GET /finance/recharge/:id/refund_edit` 和 `PUT /finance/recharge/:id` 的旧协议。缺少删除后资金记录留存与审计规则、旧表单的金额和赠送额处理证据。现行[退款流程](../src/routes/admin-recharge-refunds.ts)将报价、执行和回执分为不同的 POST 操作，[准入校验](../src/services/admin/AdminRechargeRefundAdmission.ts)和[控制器](../src/controllers/api/v1/AdminRechargeRefundController.ts)要求独立授权、操作人和目标绑定，以及各步骤适用的版本、幂等键和支付回执。不能在浏览旧表单时发起退款，也不能由旧 ID 推断应全额退回。
 
 [隔离 HTTP 测试](../test/admin-recharge-order-legacy-http.test.ts)使用合成账号、菜单和订单，覆盖旧路径与现行调用响应的一致性、已付统计、权限继承、拒绝与失败后的会话关闭。该测试在内存 PGlite 中执行，不涉及支付服务或生产数据。
