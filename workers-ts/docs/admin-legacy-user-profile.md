@@ -1,0 +1,24 @@
+# 后台旧用户资源的昵称编辑
+
+[资源清单第 2324 行](../audit/legacy-route-authority.json#L13687)记录 GET `/adminapi/user/user/:id/edit` 和 PUT `/adminapi/user/user/:id`。这两项只支持修改昵称，沿用以下已签入行为。
+
+- [用户目录](../../view/admin-ts/src/pages/user/UserList.vue#L102)在详情展示昵称，[现有详情](admin-user-legacy-reads.md)以内部 UID 查用户。
+- [后台用户更新](../src/controllers/api/v1/AdminCrudController.ts#L754)的可写字段包含 `nickname`。[用户资料校验](../src/services/user/UserProfileInput.ts#L15)与[保存服务](../src/services/user/CustomerProfileService.ts#L89)限制新昵称为 1 至 16 个 Unicode 码点。
+- 表单采用[同域账户调整](admin-user-legacy-account.md)的 `title`、相对 `action`、`method` 和 `rules` 格式。签入资料没有完整旧编辑页逐字段证据，现代目录仍走原有详情请求。
+
+## 调用
+
+两个入口均需平台管理员的 `user.manage`，拒绝事业部管理员。用户资源原 GET 详情仍使用 `user.view`。菜单数字授权继承保持原判定，其他业务域的管理权不能用于修改昵称。UID 必须是 1 到 2147483647 的规范十进制整数。路径不接受编码变体和查询参数，响应禁止缓存。未新增 `/api/admin` 镜像。
+
+仅处理启用、未软删除且删除时间为空的用户。[用户模型](../src/models/schema/user.ts#L30)中的事业部类型、状态、事业部 ID、代理商和员工 ID 均须为 0，另排除 `partner_id`、`adminid` 非零的归属不明记录。不可编辑、已删除或不存在的用户返回 404。
+
+1. GET 编辑表单在可重复读的只读事务内复查会话和权限。响应 `data.action` 为 `user/user/<uid>`，`method` 为 `PUT`。隐藏规则 `version` 是绑定管理员、UID、当前行版本和昵称的签名。文本规则 `nickname` 预填当前可显示昵称。历史空值、超长、控制字符、尖括号、首尾空白以及带邮箱标志或累计 7 个以上数字的旧昵称保持空白。调用端必须输入新值才能提交空白表单。
+2. 按规则的 `field` 和 `value` 生成对象，仅提交 `version` 与 `nickname`。PUT 接收至多 1024 字节的 UTF-8 JSON，拒绝重名、额外字段、空昵称、首尾空白、控制字符、双向重排标记和尖括号。无手机号、账号、凭据、实名证件、头像、余额、等级、状态、标签或分组的修改路径。错误输入返回 400。
+3. [服务](../src/services/admin/AdminLegacyUserProfileService.ts)在管理员写事务内核权，锁定原 UID 及归属一致的记录，先校验版本。同值不写且不记重复审计。成功沿用 `data: null` 和“修改成功”。原版本跨用户、跨管理员、已失效或在其他写入后重放均返回 409，须重新读取表单。
+4. 变更仅更新 `nickname`，并写入同事务的 `system_log.type=user_nickname`。审计只保存操作者、模板路径、动作时间、目标 UID 摘要等元数据。数据库端计算除昵称之外各列的摘要，写后复核原归属、昵称、摘要、审计回执和管理员权限。其他列被改写会回滚并返回 409。审计写入或回读失败回滚并返回 500，锁冲突及语句超时沿用 409 和 503。非昵称列的校验摘要、昵称原文、联系方式和扩展资料均不写入审计动作。
+
+[合成 HTTP 回归](../test/admin-legacy-user-profile-http.test.ts)核对表单提交和现有详情回读、仅昵称 UPDATE 的受限角色、动态撤权、账户归属、同值免写、跨用户和跨管理员版本、原始输入、触发器篡改、审计失败与事务回滚。
+
+## 仍未接入的扩展资料
+
+[第 2320 和 2322 行](../audit/legacy-route-authority.json#L13633)明确 GET、POST `user/user/extend_info/:id` 各自对应 `extendInfoForm` 和 `saveExtendForm`。[客户资料服务](../src/services/user/CustomerProfileService.ts#L20)按客户本人及 `use`、`user_show` 选择定义，还可映射真实姓名、证件、地址等敏感字段。[Out 用户写入](../src/services/out/OutUserService.ts#L286)另有原始扩展数据输入。两者均未证明后台管理员可以读取哪些定义、跨权限修改哪些映射列、如何保留隐藏字段或清除历史条目。两项继续待补，不转发原始 JSON。开户、注销、换绑和其他独立业务仍保留各自合同。
