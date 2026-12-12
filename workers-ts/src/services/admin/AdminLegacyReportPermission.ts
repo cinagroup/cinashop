@@ -3,6 +3,7 @@
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/supplier/extract/transfer/:id', 'supplier_extract.manage'],
   ['/adminapi/finance/extract', 'extract.view'],
   ['/adminapi/supplier/home/header', 'supplier_order_statistics.view'],
   ['/adminapi/supplier/home/order', 'supplier_order_statistics.view'],
