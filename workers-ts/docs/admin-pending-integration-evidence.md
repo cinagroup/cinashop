@@ -1,0 +1,62 @@
+# 第八批后管理端设置、系统及外部服务证据
+
+本页固定在 `cbbd8b55` 的[第八批余额](../audit/legacy-api-continuation-20261211.json)与[旧路由清单](../audit/legacy-route-authority.json)。将 `surfaces.admin.actionableRemaining` 按方法和完整路径逐项匹配，得到下表。文中省略 `/adminapi/` 前缀，数字引用清单条目的 `line`，资源展开以清单中的方法为准。这里只记录该批次的业务证据。新接入数量由后续实际测试和总账确定。
+
+| 前缀 | 基线 | 有具体实现依据 | 已证实空方法 | 合同或运行能力有缺口 |
+| --- | ---: | ---: | ---: | ---: |
+| setting | 90 | 3 | 6 | 81 |
+| system | 18 | 0 | 0 | 18 |
+| app | 40 | 0 | 0 | 40 |
+| file | 7 | 1 | 0 | 6 |
+| notify | 14 | 0 | 0 | 14 |
+| serve | 22 | 0 | 0 | 22 |
+| 合计 | 191 | 4 | 6 | 181 |
+
+## 可用本地合同处理的 4 项
+
+- **当前会话退出**。1744 的 `GET setting/admin/logout` 由会话模块单独处理。只撤销已认证管理员的当前令牌，依赖可验证的令牌状态存储。与外部短信账号注销分开。参见[令牌存储](../src/utils/cache.ts)。
+- **上传偏好**。690 的 `GET file/set/way_data/:is_way` 对应 `SystemAttachment/setAdminsData`。[管理员表](../src/models/schema/admin.ts)明确 0 本地、1 网络、2 扫码。[原读取](admin-legacy-directory-contract.md)只展示登录管理员本人的值。写入需 `attachment.manage`、按目标显式确认的同源 Bearer 请求、事务内核权及回读。此偏好不会开通外部导入或扫码。
+- **配置分类详情**。1954 的 `GET setting/config_class/:id` 是 `SystemConfigTab` 资源声明。[配置分类合同](php-ts-config-class-author-20261025.md#读取与图结构)及[现有详情](../src/services/admin/AdminConfigClassService.ts)提供十字段分类元数据、全目录版本、只读授权和 5000 条上限。可以复用 `config.view` 与同实体的 `{info,revision}`。没有原响应快照，也未见该资源单项读取为空的证据。
+- **配置导航**。1770 的 `GET setting/config/header_basics` 有[页面调用和导航调查](admin-marketing-config-legacy-source-20260930.md#路由真实默认分类与表单-api)。默认 `type=0,pid=0`。type 3 返回空导航，其他类型在 pid 为 0 时取所有 type 0 分类组树，正 pid 取直接下级，按 sort 降序、id 升序。可只读授权后使用[完整分类目录](../src/services/admin/AdminConfigClassService.ts)，校验父链并拒绝循环和过深目录。需优先于 [`setting/config/:menuName`](../src/routes/adminapi.ts) 注册，避免把动作名当配置键。此处无权生成动态值表单。
+
+## 六项原目标为空
+
+[运营组合数据](admin-operational-group-data-20261013.md#L32)及[签到合同](admin-legacy-sign-day-contract.md#保留项目)记载 `SystemGroupData.read($id)` 是空方法。1884、1894、1904、1914、1924、1944 对应的六个裸 GET 为 `setting/{order,sign,usermenu,poster,seckill,group}_data/:id`。带 `/edit` 的表单是不同动作。不能由资源自动展开推断原有业务，也不返回空成功占位。未据此调整退役清单。
+
+## 设置仍缺依据的 81 项
+
+| 入口和数量 | 可核实边界 |
+| --- | --- |
+| `setting/{order,usermenu,poster,seckill}_data`，32 | 1843–1857 和相应资源扣除四个空读取后，每组剩 header、set_status、列表、创建表单、新增、编辑表单、修改、删除。缺固定组名、字段及权限。[已核别名](admin-legacy-sign-day-contract.md#保留项目)涉及多个个人中心组、海报回退和独立秒杀时段表，不能共用一个写入口。 |
+| `setting/group_all` 和 `setting/group`，8 | 1790、1934 的组目录和七项资源处理组定义。[旧系统页面调查](../scripts/admin-system-frontend-parity-audit.ts#L154)涉及字段类型和动态表头。现有运营图片仅覆盖固定组，缺通用定义校验、引用变更和历史条目兼容规则。 |
+| `setting/config` 及 `setting/get_version`，15 | 1768、1772–1780、1784–1788、1964。包括开关、动态表单、image、user 读写、按名读取、上传、版本和资源六项。现有 pc、routine、app、wxopen、wechat 五个固定表单有各自权限，不能证明任意 type。[通用配置边界](admin-config-batch-authority.md)与[旧基本设置](admin-marketing-config-legacy-source-20260930.md)显示名称、tab、密钥和缓存副作用有不同规则。现行版本号不能证明旧版本来源或授权信息。既有按名读取不能据以认定旧资源数字 ID 等价。 |
+| `setting/city`，5 | 1798–1806 的 add、edit、save、del、clean_cache。[城市读取](admin-legacy-directory-contract.md)只证实层级和子项。[旧设置调查](../scripts/admin-setting-frontend-parity-audit.ts#L1474)没有编辑表单字段、编码唯一性、删除引用保护及缓存刷新范围的完整依据。 |
+| `setting/config/storage`，10 | 1860–1882 的 save_type、create、form、保存 config、synch、domain 读写、按 type 保存、删除及 status。[存储合同](admin-legacy-storage.md)明确历史配置没有运行时控制权。缺少域名验证、密钥保管、对象迁移和切换回滚合同。 |
+| `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
+| `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
+
+## 系统运行及附件仍缺依据的 24 项
+
+- **服务器与数据库 9 项**。2118 的 `system/file` 涉及应用文件路径、校验码和时间。2126–2140 的 `system/backup` 含列表、结构、优化、修复、备份、文件、删除与导入。[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)与当前业务素材和数据库驱动的用途不同，缺运行主体、文件范围、恢复和授权合同。
+- **破坏性维护及库存 5 项**。2142–2150 的 `system/clear/:type`、`refresh_cache/cache`、`refresh_cache/log`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
+- **定时任务 4 项**。2157–2165 的 `system/timer` 删除、开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
+- **扫码和外部上传 5 项**。56 的 `POST file/scan/upload` 目标是 PublicController。679–685 的扫码二维码、移除、按令牌列图和在线上传属于 SystemAttachment。缺扫码令牌签发、归属、过期和销毁、媒体校验与外部源准入规则，不能把[当前上传](../src/controllers/system/AttachmentController.ts)公开复用。
+- **附件移动 1 项**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。缺原 GET 是选择器、表单还是其他动作的输入和返回证据。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
+
+## 小程序和公众号仍缺依据的 40 项
+
+| 入口和数量 | 业务约束 |
+| --- | --- |
+| `app/routine` 与 `app/wechat/template`，18 | 348–358、425、435。两组七项资源、两个状态及 `app/{routine,wechat}/syncSubscribe`。[旧模板页面](../scripts/admin-app-frontend-parity-audit.ts#L116)及[订阅模板页面](../scripts/admin-app-frontend-parity-audit.ts#L153)区分两端。缺原模板实体、提供方编号、同步范围、去重和冲突处理。通知开关不能作为两套模板目录。 |
+| `app/routine/info` 和 `download`，2 | 421、423 指向 getDownloadInfo、downloadTemp。[小程序配置](php-ts-wechat-routine-20261029.md)只拥有五项字段，缺下载信息安全投影、包版本、直播选项、构建产物及授权交付。 |
+| `app/wechat_qrcode`，2 | 365、366 的 save 和 info 涉及回复正文、素材授权及申请永久码。[渠道合同](admin-wechat-qrcode-legacy-contract.md)的目录只投影票据存在性。 |
+| `app/wechat/code_reply/:id`、`push` 和 `card`，4 | 377、397、475、477。[内容合同](admin-wechat-content-legacy-contract.md#保留缺项和验证)区分二维码状态及生成，卡片单项配置与历史分页也不同。缺票据展示、远程制卡及发送授权，不能把队列调用当成读取。 |
+| `app/wechat/kefu`，11 | 399–419。[客服身份边界](admin-wechat-kefu-legacy-evidence.md)区分账号目录、表单、增改删及启停、代登录和私聊。缺商户归属、人员管理或监督权限及脱敏合同。管理员令牌不能替代客服身份。 |
+| `app/wechat/{speechcraft,speechcraftcate}`，3 | 445、455 的两项 create 和分类 edit。[话术合同](admin-speechcraft-legacy-write-contract.md)记录当前浏览器初始化表单。缺服务端表单字段、规则和提交动作。 |
+
+## 短信和服务平台仍缺依据的 36 项
+
+- **notify/sms 共 14 项**。1289–1301 的 config、record、data、is_login、logout、captcha、register 要区分提供方登录、数据查询和本地通知。[当前短信配置](../src/controllers/api/v1/AdminNotificationController.ts#L149)仅展示就绪度，禁止后台写入或回显凭据。[短信记录表](../src/models/schema/supplier_application.ts#L42)含手机号、IP 和正文，无法证明旧 record 的数据源、范围或脱敏规则。1303–1309 的 temp 列表、创建、提交和 public_temp 缺公共模板与申请状态的提供方接口。1311–1315 的 number、price、pay_code 缺套餐、报价和支付订单合同。
+- **serve 共 22 项**。1689–1707 的登录、验证码、注册、快递开通、账号、套餐、付款及两项开通，1709–1717 的签名、短信模板和申请记录及服务账单，1719–1723 的 dump_open、export_all、export_temp，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。1729–1731 虽指向 `SystemConfig`，仍缺短信专属 tab、字段和权限，须遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
+
+本页使用已签入的审计、文档、TypeScript 和调用端证据。上述缺口未改为退役、受控不可用或空实现。
