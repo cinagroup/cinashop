@@ -132,8 +132,8 @@ describe("exact historical Admin pickup feature gate read",()=>{
         expect(await request(path,rule)).toMatchObject({cache:"private, no-store",body:{status:400011,data:null}});
       for(const suffix of ["?is_store=1","?store_id=17","?key=store_self_mention","?uid=17","?&"])expect(await request(path+suffix)).toMatchObject({cache:"private, no-store",body:{status:400,data:null}});
       for(const method of ["POST","PUT","PATCH","DELETE"])expect((await request(path,"dise.manage",method)).body.status).toBe(501);
-      for(const alias of [path+"/17","/adminapi/file/category/17"])
-        expect((await request(alias,"dise.manage")).body.status).toBe(501);
+      expect((await request(path+"/17","dise.manage")).body.status).toBe(501);
+      expect(await request("/adminapi/file/category/17","dise.manage")).toMatchObject({cache:"private, no-store",body:{status:400011,data:null}});
       for(const alias of ["/adminapi/diy/get_color_change/color_change","/adminapi/diy/get_suspended_window"])
         expect(await request(alias,"dise.manage")).toMatchObject({cache:"private, no-store",body:{status:400011,data:null}});
       const head=await app.request(path,{method:"HEAD",headers:{"x-fixture-permission":"dise.view"}},{} as Env);

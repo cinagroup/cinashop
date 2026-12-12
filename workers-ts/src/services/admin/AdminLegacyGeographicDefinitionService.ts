@@ -3,6 +3,8 @@ import { withTx, type Container, type DbClient } from "@/lib/di";
 import { cityArea } from "@/models/schema/geography";
 import { NotFoundException, ValidateException } from "@/utils/errors";
 
+import { assertAdminAuthoritySession, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
+
 const MAX_ROWS = 1000;
 const MAX_ID = 2_147_483_647;
 // city_area is the complete province/city/area/street hierarchy. system_city
@@ -38,7 +40,7 @@ function checkedNode(row: {id: number; pid: number; level: number}, name: string
 /** Read-only compatibility for the existing immediate-child picker DTO.
  * No actor-selected scope, cache, addresses, store or provider services. */
 export class AdminLegacyGeographicDefinitionService {
-  constructor(private readonly container: Container) {}
+  constructor(private readonly container: Container, private readonly actor?: AdminAuthorityActor) {}
 
   private read<T>(run: (tx: DbClient) => Promise<T>): Promise<T> {
     return withTx(this.container, async tx => {
@@ -47,7 +49,12 @@ export class AdminLegacyGeographicDefinitionService {
         set_config('statement_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text||'ms',true),
         set_config('lock_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='lock_timeout'),0),2000)::text||'ms',true),
         set_config('idle_in_transaction_session_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='idle_in_transaction_session_timeout'),0),5000)::text||'ms',true)`);
-      return run(tx);
+      // Common/city supplies its actor for an in-snapshot recheck. Keep the
+      // original mounted setting/city picker and its authority witness intact.
+      if (this.actor) await loadAdminAuthorityReadActor(tx, this.actor, 'config.view');
+      const result = await run(tx);
+      if (this.actor) assertAdminAuthoritySession(this.actor);
+      return result;
     });
   }
 

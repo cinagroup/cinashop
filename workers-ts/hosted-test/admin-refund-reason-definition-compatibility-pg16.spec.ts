@@ -110,7 +110,7 @@ it("reads only the bounded fresh stor_reason definition list behind actual refun
     for(const token of [undefined,order.token,configuration.token,user.token,system.token,otherMenu.token,excluded.token,disabled.token,wrongType,wrongClaim])await rejected(token);
     for(const bad of ["?key=stor_reason","?is_store=1","?uid=17","?page=1","?&"])await rejected(viewer.token,path+bad,400);
     for(const verb of ["POST","PUT","PATCH","DELETE"])expect((await request(path,manager.token,verb)).body.status).toBe(501);
-    expect((await request("/adminapi/file/category/17",manager.token)).body.status).toBe(501);
+    await rejected(manager.token,"/adminapi/file/category/17",400011);
     const head=await app.request(path,{method:"HEAD",headers:{Authorization:"Bearer "+viewer.token}},env);
     expect(head.status).toBe(200);expect(head.headers.get("Cache-Control")).toBe("private, no-store");expect(await head.text()).toBe("");
     expect(await snapshot()).toEqual(before);

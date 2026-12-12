@@ -151,7 +151,8 @@ describe("exact historical Admin refund-reason definition read", () => {
       }
       for (const bad of ["?key=stor_reason","?is_store=1","?uid=17","?page=1","?&"]) expect(await request(path+bad)).toMatchObject({cache:"private, no-store",body:{status:400,data:null}});
       for (const method of ["POST","PUT","DELETE","PATCH"]) expect((await request(path,"refund.manage",method)).body.status).toBe(501);
-      expect((await request("/adminapi/file/category/17","attachment.view")).body.status).toBe(501);
+      expect(await request("/adminapi/file/category/17","refund.manage")).toMatchObject({cache:"private, no-store",body:{status:400011,data:null}});
+      expect(requiredAdminPermission("GET","/adminapi/file/category/17")).toBe("attachment.view");
       const head=await app.request(path,{method:"HEAD",headers:{"x-fixture-permission":"refund.view"}},{} as Env);
       expect(head.status).toBe(200);expect(head.headers.get("Cache-Control")).toBe("private, no-store");expect(await head.text()).toBe("");
       expect(reasons).toHaveBeenCalledTimes(3);

@@ -111,8 +111,8 @@ it("reads only the fresh fixed public pickup feature flags under actual dise aut
     for(const token of [undefined,configAdmin.token,theme.token,shipping.token,store.token,order.token,product.token,otherMenu.token,excluded.token,disabled.token,wrongType,wrongClaim])await reject(token);
     for(const bad of ["?is_store=1","?store_id=17","?uid=17","?key=store_self_mention","?&"])await reject(viewer.token,path+bad,400);
     for(const method of ["POST","PUT","PATCH","DELETE"])expect((await request(path,manager.token,method)).body.status).toBe(501);
-    for(const alias of [path+"/17","/adminapi/file/category/17"])
-      expect((await request(alias,manager.token)).body.status).toBe(501);
+    expect((await request(path+"/17",manager.token)).body.status).toBe(501);
+    await reject(manager.token,"/adminapi/file/category/17",400011);
     for(const alias of ["/adminapi/diy/get_color_change/color_change","/adminapi/diy/get_suspended_window"])
       for(const token of [manager.token,oldMixedNumeric.token])await reject(token,alias,400011);
     const head=await app.request(path,{method:"HEAD",headers:{Authorization:"Bearer "+viewer.token}},env);expect(head.status).toBe(200);

@@ -121,6 +121,9 @@ it("reads the exact bounded city_area definition projection under live config au
         {value:p,id:p,label:prefix+"-省",pid:0,level:1,parent_name:"中国",children:[],loading:false,_loading:false},
         {value:p2,id:p2,label:prefix+"-省二",pid:0,level:1,parent_name:"中国"},
       ]);
+      const common=await request("/adminapi/city?pid=0",token);
+      expect(common.cache).toBe("private, no-store");
+      expect(common.body).toEqual({status:200,msg:expect.any(String),data:top.map(row=>({...row,name:row.label}))});
       const cities=await same(p,token);
       expect(cities).toEqual([
         {value:c,id:c,label:prefix+"-市",pid:p,level:2,parent_name:prefix+"-省",children:[],loading:false,_loading:false},
@@ -132,6 +135,8 @@ it("reads the exact bounded city_area definition projection under live config au
     }
     const wrongType=(await createToken(viewer.id,"api",md5(password),key)).token,wrongClaim=(await createToken(viewer.id,"admin",md5(randomUUID()),key)).token;
     for(const token of [undefined,bareOnly.token,oldPageOnly.token,userViewer.token,shipping.token,store.token,delivery.token,otherMenu.token,disabled.token,wrongType,wrongClaim]){
+      const common=await request("/adminapi/city?pid="+p,token);
+      expect(common.cache).toBe("private, no-store");expect(common.body.status).not.toBe(200);expect(common.body.data).toBeNull();
       const r=await request(path+p,token);
       expect(r.cache).toBe("private, no-store");expect(r.body.status).not.toBe(200);expect(r.body.data).toBeNull();
     }
@@ -139,7 +144,7 @@ it("reads the exact bounded city_area definition projection under live config au
       const r=await request(path+bad,viewer.token);expect(r.cache).toBe("private, no-store");
       expect(r.body.status,bad).toBe(400);expect(r.body.data).toBeNull();
     }
-    for(const [method,url] of [["GET","/adminapi/city?pid=0"],["GET","/adminapi/setting/city/add/0"],["GET","/adminapi/setting/city/"+p+"/edit"],
+    for(const [method,url] of [["GET","/adminapi/setting/city/add/0"],["GET","/adminapi/setting/city/"+p+"/edit"],
       ["POST","/adminapi/setting/city/save"],["DELETE","/adminapi/setting/city/del/"+p],["GET","/adminapi/setting/city/clean_cache"],
       ["POST",path+p],["PUT",path+p],["DELETE",path+p],["PATCH",path+p]])
       expect((await request(url,manager.token,method)).body.status,url).toBe(501);

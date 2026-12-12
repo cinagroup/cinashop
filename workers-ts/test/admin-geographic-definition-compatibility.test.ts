@@ -29,7 +29,7 @@ vi.mock("@/middleware/admin-runtime-auth", async () => {
 });
 
 const prefix="/adminapi/setting/city/list/";
-const withheld=[["GET","/adminapi/city"],["GET","/adminapi/setting/city/add/0"],["GET","/adminapi/setting/city/12/edit"],
+const withheld=[["GET","/adminapi/setting/city/add/0"],["GET","/adminapi/setting/city/12/edit"],
   ["POST","/adminapi/setting/city/save"],["DELETE","/adminapi/setting/city/del/12"],["GET","/adminapi/setting/city/clean_cache"]];
 const url=(path:string)=>new URL("https://fixture.invalid"+path);
 const rootProvince={id:10,pid:0,level:1,label:"  甲省\u0001 "};
@@ -59,7 +59,7 @@ function readFixture(results: unknown[][]) {
 }
 
 describe("exact historical Admin geographic child definitions",()=>{
-  it("admits existing config.view only on the canonical read; no Common/city, cache/form or alternate authority routing",async()=>{
+  it("requires config.view for both exact pickers while excluding cache, forms and alternate routing",async()=>{
     for(const id of [":parent_id","0","1","2147483647"]){
       for(const method of ["GET","HEAD"]){
         expect(legacyGeographicDefinitionRequestPermission(method,prefix+id)).toBe("config.view");
@@ -73,6 +73,12 @@ describe("exact historical Admin geographic child definitions",()=>{
       "/adminapi/Setting/city/list/0"," /adminapi/setting/city/list/0","/adminapi/setting/city"])
       expect(requiredAdminPermission("GET",path),path).toBeNull();
     for(const [method,path] of withheld)expect(requiredAdminPermission(method,path),path).toBeNull();
+    for(const method of ["GET","HEAD"]){
+      expect(legacyGeographicDefinitionRequestPermission(method,"/adminapi/city")).toBeNull();
+      expect(requiredAdminPermission(method,"/adminapi/city")).toBe("config.view");
+      expect(requiredAdminPermission(method,"/api/admin/city")).toBeNull();
+    }
+    for(const method of ["POST","PUT","DELETE","PATCH"])expect(requiredAdminPermission(method,"/adminapi/city")).toBeNull();
     expect(requiredAdminPermission("GET","/adminapi/user/filter_regions")).toBe("user.view");
     expect(requiredAdminPermission("GET","/adminapi/merchant/store/author/regions")).toBe("store.manage");
     expect(requiredAdminPermission("GET","/adminapi/shipping_template/city_list")).toBe("shipping.view");
@@ -149,6 +155,11 @@ describe("exact historical Admin geographic child definitions",()=>{
       const head=await app.request(prefix+"0",{method:"HEAD",headers:{"x-fixture-permission":"config.view"}},{} as Env);
       expect(head.status).toBe(200);expect(head.headers.get("Cache-Control")).toBe("private, no-store");expect(await head.text()).toBe("");
       expect(children.mock.calls).toEqual([[0],[2147483647],[0],[2147483647],[0]]);
+      expect(await request("/adminapi/city?pid=0","shipping.manage")).toMatchObject({cache:"private, no-store",body:{status:400011,data:null}});
+      expect(await request("/adminapi/city?pid=0","config.manage")).toMatchObject({
+        cache:"private, no-store",body:{status:200,data:rootDto.map(row=>({...row,name:row.label}))},
+      });
+      expect(children).toHaveBeenCalledTimes(6);expect(children).toHaveBeenLastCalledWith(0);
       for(const spy of forbidden)expect(spy).not.toHaveBeenCalled();
     }finally{vi.restoreAllMocks();}
   });
@@ -203,9 +214,9 @@ describe("exact historical Admin geographic child definitions",()=>{
     expect(f.transaction).not.toHaveBeenCalled();
   });
 
-  it("registers only the one allowed historical route while preserving independent canonical readers",()=>{
+  it("registers the two historical pickers while preserving independent canonical readers",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),routes=[...source.matchAll(/adminapiRoutes\.(\w+)\(\s*"(\/setting\/city(?:\/[^"]*)?|\/city)"/g)].map(m=>[m[1],m[2]]);
-    expect(routes).toEqual([["get","/setting/city/list/:parent_id"]]);
+    expect(routes).toEqual([["get","/setting/city/list/:parent_id"],["get","/city"]]);
     expect(source).toContain('adminapiRoutes.get("/shipping_template/city_list", adminAuth, AdminCrud.adminShippingTemplateCities);');
     expect(source).toContain('adminapiRoutes.get("/user/filter_regions", adminAuth, AdminCrud.adminUserRegions);');
     const publicRoutes=readFileSync("src/routes/v1/index.ts","utf8");
