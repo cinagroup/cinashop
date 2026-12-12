@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, ilike, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { supplierFlowingWater, systemSupplier, user } from '@/models/schema';
 import { ValidateException } from '@/utils/errors';
@@ -14,10 +14,14 @@ type BillQuery = {
 };
 type Page = { page: number; limit: number; offset: number };
 type GroupQuery = BillQuery & Page;
-type DetailQuery = BillQuery & Page & { period: string; keyword: string };
+type DetailQuery = BillQuery & Page & { period: string; keyword: string; ids?: number[] };
 
 const MAX_INT = 2_147_483_647;
 const MAX_GROUPS = 10_000;
+// 500 int32 IDs with encoded commas leave room for the other selectors
+// inside the exact Admin read middleware's 8192-byte query ceiling.
+const MAX_LEGACY_IDS = 500;
+const MAX_PAGE_IDS = 5000;
 const MAX_EXPORT_ROWS = 5_000;
 const MAX_EXPORT_BYTES = 2 * 1024 * 1024;
 const EXPORT_HEADER = ['交易单号', '关联订单', '交易时间', '交易金额', '支出收入', '交易人', '交易类型', '支付方式'] as const;
@@ -102,16 +106,29 @@ function periodPattern(type: PeriodType) {
   return type === 'day' ? /^\d{4}-\d{2}-\d{2}$/ : type === 'month' ? /^\d{4}-\d{2}$/ : /^\d{4}-\d{2}$/;
 }
 
-function detailsQuery(parameters: URLSearchParams, exportMode = false): DetailQuery {
-  allowed(parameters, exportMode
-    ? ['timeType', 'period', 'data', 'supplier_id', 'status']
-    : ['timeType', 'period', 'data', 'supplier_id', 'status', 'keyword', 'page', 'limit']);
+function legacyIds(raw: string | null): number[] {
+  const values = raw?.split(',') ?? [];
+  if (!values.length || values.length > MAX_LEGACY_IDS
+    || values.some(value => !/^[1-9]\d{0,9}$/u.test(value) || Number(value) > MAX_INT)
+    || new Set(values).size !== values.length) throw new ValidateException('账单流水 ID 集合无效');
+  return values.map(Number).sort((left, right) => right - left);
+}
+
+function detailsQuery(parameters: URLSearchParams, exportMode = false, requireIds = false): DetailQuery {
+  const keys = ['timeType', 'period', 'data', 'supplier_id', 'status'];
+  if (!exportMode) keys.push('keyword', 'page', 'limit');
+  if (requireIds) keys.push('ids');
+  allowed(parameters, keys);
   const base = baseQuery(parameters);
   const period = parameters.get('period') ?? '';
-  if (!periodPattern(base.timeType).test(period)) throw new ValidateException('账单周期键无效');
-  const keyword = (parameters.get('keyword') ?? '').trim();
-  if ([...keyword].length > 80 || /[\u0000-\u001f\u007f]/u.test(keyword)) throw new ValidateException('账单搜索词无效');
-  return { ...base, ...pageQuery(parameters, 10), period, keyword };
+  if ((!requireIds || parameters.has('period')) && !periodPattern(base.timeType).test(period)) {
+    throw new ValidateException('账单周期键无效');
+  }
+  const rawKeyword = parameters.get('keyword') ?? '';
+  const keyword = rawKeyword.trim();
+  if ([...keyword].length > 80 || /[\p{Cc}]/u.test(rawKeyword)) throw new ValidateException('账单搜索词无效');
+  return { ...base, ...pageQuery(parameters, 10), period, keyword,
+    ids: requireIds ? legacyIds(parameters.get('ids')) : undefined };
 }
 
 function periodExpression(type: PeriodType,
@@ -152,6 +169,43 @@ async function validateSupplier(tx: DbClient, supplierId: number | null) {
   if (!supplier) throw new ValidateException('供应商不存在');
 }
 
+async function legacyGroupIds(tx: DbClient, query: BillQuery, periods: string[]) {
+  const ids = new Map<string, number[]>();
+  if (!periods.length) return ids;
+  const period = periodExpression(query.timeType,
+    query.status === 1 ? supplierFlowingWater.finishTime : supplierFlowingWater.addTime);
+  const rows = await tx.select({ id: supplierFlowingWater.id, period }).from(supplierFlowingWater)
+    .where(and(scopedWhere(query), inArray(period, periods))).orderBy(desc(supplierFlowingWater.id))
+    .limit(Math.min(periods.length * MAX_LEGACY_IDS, MAX_PAGE_IDS) + 1);
+  if (rows.length > MAX_PAGE_IDS) throw new ValidateException('本页账单流水过多，请减少每页分组数');
+  for (const row of rows) {
+    const group = ids.get(row.period) ?? [];
+    if (row.id <= 0 || group.length === MAX_LEGACY_IDS) throw new ValidateException('旧账单分组无法完整表示，请缩小范围');
+    group.push(row.id);
+    ids.set(row.period, group);
+  }
+  if (ids.size !== periods.length) throw new ValidateException('账单分组不完整，请刷新');
+  return ids;
+}
+
+/** IDs are a witness of one complete visible group, never an access predicate.
+ * Recompute membership before applying a detail keyword or page limit. */
+async function verifyLegacyGroup(tx: DbClient, query: DetailQuery): Promise<DetailQuery> {
+  if (!query.ids) return query;
+  const mismatch = () => new ValidateException('流水集合与账单分组不一致，请刷新');
+  const period = periodExpression(query.timeType,
+    query.status === 1 ? supplierFlowingWater.finishTime : supplierFlowingWater.addTime);
+  const [first] = await tx.select({ period }).from(supplierFlowingWater)
+    .where(and(scopedWhere(query), eq(supplierFlowingWater.id, query.ids[0]))).limit(1);
+  if (!first || (query.period && query.period !== first.period)) throw mismatch();
+  // The same error covers missing, partial, oversize, deleted and foreign groups.
+  const rows = await tx.select({ id: supplierFlowingWater.id }).from(supplierFlowingWater)
+    .where(and(scopedWhere(query), eq(period, first.period)))
+    .orderBy(desc(supplierFlowingWater.id)).limit(query.ids.length + 1);
+  if (rows.length !== query.ids.length || query.ids.some((id, i) => rows[i].id !== id)) throw mismatch();
+  return { ...query, period: first.period };
+}
+
 function detailWhere(query: DetailQuery): SQL {
   const period = periodExpression(query.timeType,
     query.status === 1 ? supplierFlowingWater.finishTime : supplierFlowingWater.addTime);
@@ -160,7 +214,7 @@ function detailWhere(query: DetailQuery): SQL {
     const pattern = `%${query.keyword.replace(/[\\%_]/g, '\\$&')}%`;
     conditions.push(or(ilike(supplierFlowingWater.orderId, pattern),
       sql`EXISTS (SELECT 1 FROM "user" keyword_user WHERE keyword_user.uid=${supplierFlowingWater.uid}
-        AND keyword_user.delete_time IS NULL AND
+        AND keyword_user.is_del=0 AND keyword_user.delete_time IS NULL AND
         (keyword_user.nickname ILIKE ${pattern} OR keyword_user.uid::text ILIKE ${pattern}))`)!);
   }
   return and(...conditions)!;
@@ -198,12 +252,12 @@ function detailRecord(row: Awaited<ReturnType<typeof detailRows>>[number]) {
     finish_time: displayTime(row.finishTime), number: row.number, pm: row.pm,
     uid: row.uid, user_nickname: row.nickname || '游客',
     type_name: row.type === 1 ? '支付订单' : row.type === 2 ? '退款订单' : '其他类型',
-    pay_type_name: payTypes[row.payType] ?? '其他方式', remark: row.remark, status: row.status };
+    pay_type_name: Object.hasOwn(payTypes, row.payType) ? payTypes[row.payType] : '其他方式', remark: row.remark, status: row.status };
 }
 
 function detailRows(tx: DbClient, where: SQL, limit: number, offset = 0) {
   return tx.select(detailSelection).from(supplierFlowingWater)
-    .leftJoin(user, and(eq(user.uid, supplierFlowingWater.uid), isNull(user.deleteTime)))
+    .leftJoin(user, and(eq(user.uid, supplierFlowingWater.uid), eq(user.isDel, 0), isNull(user.deleteTime)))
     .leftJoin(systemSupplier, eq(systemSupplier.id, supplierFlowingWater.supplierId))
     .where(where).orderBy(desc(supplierFlowingWater.id)).limit(limit).offset(offset);
 }
@@ -228,7 +282,7 @@ export class AdminSupplierBillScreenService {
     });
   }
 
-  async groups(parameters: URLSearchParams) {
+  async groups(parameters: URLSearchParams, includeIds = false) {
     const query = groupsQuery(parameters);
     return withTx(this.container, async tx => {
       await readOnly(tx);
@@ -246,7 +300,9 @@ export class AdminSupplierBillScreenService {
         - coalesce(sum(CASE WHEN ${supplierFlowingWater.pm}=0 THEN ${supplierFlowingWater.number} ELSE 0 END),0))::numeric(20,2)::text`;
       const rows = await tx.select({ period, income, expense, entry }).from(supplierFlowingWater)
         .where(where).groupBy(period).orderBy(desc(period)).limit(query.limit).offset(query.offset);
+      const ids = includeIds ? await legacyGroupIds(tx, query, rows.map(row => row.period)) : undefined;
       return { list: rows.map((row, index) => ({ id: index + 1, period: row.period, day: row.period,
+        ...(ids ? { ids: ids.get(row.period)!.join(',') } : {}),
         title: query.timeType === 'day' ? '日账单' : query.timeType === 'week' ? '周账单' : '月账单',
         add_time: query.timeType === 'week' ? `${row.period.slice(0, 4)}年第${row.period.slice(5)}周` : row.period,
         income_num: row.income, exp_num: row.expense, entry_num: row.entry })),
@@ -254,11 +310,13 @@ export class AdminSupplierBillScreenService {
     });
   }
 
-  async details(parameters: URLSearchParams) {
-    const query = detailsQuery(parameters), where = detailWhere(query);
+  async details(parameters: URLSearchParams, requireIds = false) {
+    const input = detailsQuery(parameters, false, requireIds);
     return withTx(this.container, async tx => {
       await readOnly(tx);
-      await validateSupplier(tx, query.supplierId);
+      await validateSupplier(tx, input.supplierId);
+      const query = await verifyLegacyGroup(tx, input);
+      const where = detailWhere(query);
       const [total] = await tx.select({ count: sql<number>`count(*)::int` }).from(supplierFlowingWater)
         .where(where);
       const rows = await detailRows(tx, where, query.limit, query.offset);
@@ -267,11 +325,13 @@ export class AdminSupplierBillScreenService {
     });
   }
 
-  async export(parameters: URLSearchParams) {
-    const query = detailsQuery(parameters, true), where = detailWhere(query);
+  async export(parameters: URLSearchParams, requireIds = false) {
+    const input = detailsQuery(parameters, true, requireIds);
     return withTx(this.container, async tx => {
       await readOnly(tx);
-      await validateSupplier(tx, query.supplierId);
+      await validateSupplier(tx, input.supplierId);
+      const query = await verifyLegacyGroup(tx, input);
+      const where = detailWhere(query);
       const rows = await detailRows(tx, where, MAX_EXPORT_ROWS + 1);
       if (rows.length > MAX_EXPORT_ROWS) throw new ValidateException('账单导出超过5000行，请缩小供应商或日期范围');
       const exportRows = rows.map(row => {

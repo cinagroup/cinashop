@@ -157,9 +157,19 @@ describe("legacy Admin supplier and agent route parity audit", () => {
     expect(followup.routes.find((route) => route.legacy.path === "/admin/supplier/apply")?.status).toBe("partial");
     expect(followup.routes.find((route) => route.legacy.path === "/admin/agent/apply_list")?.status).toBe("partial");
     const adminRoutes = source("src/routes/adminapi.ts");
-    expect(adminRoutes).not.toContain('adminapiRoutes.get("/supplier/flowing_water/fund_record"');
-    expect(adminRoutes).not.toContain('adminapiRoutes.get("/supplier/flowing_water/fund_record_info"');
-    expect(adminRoutes).not.toContain('adminapiRoutes.get("/export/supplierWaterRecord"');
+    // The dated screen still uses period-only requests. The separate legacy
+    // HTTP adapters require a complete group and independent bill permission.
+    const client = source("../view/admin-ts/src/api/supplierBill.ts");
+    expect(client).toContain('const base = "/supplier/bill-screen"');
+    for (const [path, handler] of [
+      ["/supplier/flowing_water/fund_record", "legacyGroups"],
+      ["/supplier/flowing_water/fund_record_info", "legacyDetails"],
+      ["/export/supplierWaterRecord", "legacyExport"],
+    ]) {
+      expect(client).not.toContain(path);
+      const matches = adminRoutes.split("\n").filter(line => line.includes(`adminapiRoutes.get("${path}"`));
+      expect(matches).toEqual([`adminapiRoutes.get("${path}", privateExactAdminRead, adminAuth, AdminSupplierBillScreen.${handler});`]);
+    }
     const generated = execFileSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "scripts/admin-supplier-agent-frontend-parity-audit.ts", "--supplier-bill-followup"], {
       cwd: process.cwd(), encoding: "utf8",
     });
