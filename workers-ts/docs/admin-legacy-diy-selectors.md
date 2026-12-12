@@ -29,3 +29,5 @@
 [专项合成 HTTP 测试](../test/admin-legacy-diy-selector-http.test.ts)使用真实 Hono 挂载、JWT、菜单与隔离 SQL，逐次核对表快照及连接关闭。测试编译当前装修作者的查询、选择保存和权益解析代码，仅在测试适配器中替换选择器目标地址，保留查询参数和原始响应。使用合成的跨商家、失效分类、重复关系、错配素材及撤权样本，防止漏出或扩大目录。
 
 [此前待证清单](admin-pending-growth-evidence.md#L82)中的 `get_info/:id` 仍缺可编辑内容和私有素材边界。[旧组件审计](../audit/php-ts-diy-commerce-20261021.json#L687)明确指出 `getGroomList` 在注释中，实际组件委托 `goodList`。[前台推荐](../src/controllers/api/v1/ProductController.ts#L251)和[运营图合同](admin-operational-group-data-20261013.md#L11)能确认前台类型 1 至 4 的横幅和会员类型 5 的独立分页，仍缺后台 `groom_list/:type` 对应的调用、横幅范围和会员价口径。保存、改名、删除、状态、恢复、默认数据和小程序码仍需原写入条件、版本保护、渠道授权或确认协议。本批没有接入这些动作。
+
+第十八批已按[停用普通页面的版本化更名合同](admin-legacy-diy-rename.md)接入 update/name/:id。该动作不更改组件内容或发布状态。
