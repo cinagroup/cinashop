@@ -69,7 +69,8 @@ function reverseExactEdits(bytes: Buffer, edits: typeof proof.source.inverseEdit
     const current = Buffer.from(currentUtf8);
     if (
       !Number.isSafeInteger(offset) || offset < cursor || current.length === 0 ||
-      offset + current.length > bytes.length || !bytes.subarray(offset, offset + current.length).equals(current)
+      offset + current.length > bytes.length ||
+      !current.every((byte: number, index: number) => bytes[offset + index] === byte)
     ) {
       throw new Error("City-area merge test exact inverse differs");
     }

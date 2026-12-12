@@ -17,7 +17,7 @@ import { readUniCiHistoricalWorkflow } from './helpers/uniCiWorkflowSourceBindin
 const root = resolve(import.meta.dirname, '../..');
 const raw = readFileSync(resolve(root, 'workers-ts/audit/wechat-app-author-source-binding-20261028.json'));
 const sha = (data: Uint8Array | string) => createHash('sha256').update(data).digest('hex');
-const catalog = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)) as {
+const catalog = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw)) as {
   observed_unchanged: Record<string, string>;
 };
 const observed = Object.entries(catalog.observed_unchanged);
