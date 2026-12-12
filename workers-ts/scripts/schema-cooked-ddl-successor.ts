@@ -52,7 +52,7 @@ const declarations = [
 function matchesSource(path: string, source: string): boolean {
   const actual = readFileSync(path);
   const expected = Buffer.from(source, "utf8");
-  return actual.byteLength === expected.byteLength && expected.every((byte, index) => actual[index] === byte);
+  return actual.byteLength === expected.byteLength && expected.every((byte: number, index: number) => actual[index] === byte);
 }
 
 /** Read only exact committed inputs. This reconstructs earlier source strings
