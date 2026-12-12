@@ -3,7 +3,7 @@
 import { PRODUCT_STOCK_EFFECTS_EVENTS } from './productStockEffects';
 export const PRODUCT_RECYCLE_EFFECTS_EVENTS = [...PRODUCT_STOCK_EFFECTS_EVENTS, 'product.recycle.effects'] as const;
 export const PRODUCT_RECYCLE_EFFECTS_CHECK_DEFINITION = `CHECK (((event_type)::text = ANY ((ARRAY[${PRODUCT_RECYCLE_EFFECTS_EVENTS.map(event => `'${event}'::character varying`).join(', ')}])::text[])))`;
-export const PRODUCT_RECYCLE_EFFECTS_SQL = String.raw`-- Expand only the known event whitelist. No business rows, roles or privileges change.
+export const PRODUCT_RECYCLE_EFFECTS_SQL: string = `-- Expand only the known event whitelist. No business rows, roles or privileges change.
 -- Existing databases must use this standalone upgrade, never the full bootstrap.
 SET LOCAL search_path TO pg_catalog, public, pg_temp;
 SELECT set_config('statement_timeout', LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text || 'ms',true),

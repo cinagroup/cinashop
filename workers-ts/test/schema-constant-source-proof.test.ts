@@ -120,8 +120,8 @@ describe("supplemental immutable schema declaration source proof", () => {
     ]);
     const current=transition.current;
     expect(current.candidateHead).toBe(head);
-    expect(current.cohort).toEqual({...report.cohort,immutableEntriesSha256:"0678578aa674b583e10ec30d650260a3a787e527badfa892eed793c555538c96"});
-    expect(current.existing).toEqual({...report.existing,unresolved:656,staticLiterals:39});
+    expect(current.cohort).toEqual({...report.cohort,immutableEntriesSha256:"b91b23eb8b60a2b20eb51a4fe2d5c3345395c113d7bd65c8fb4176bf0942a29e"});
+    expect(current.existing).toEqual({...report.existing,unresolved:652,staticLiterals:43});
     expect(current.supplemental).toEqual(report.supplemental);
     expect(current.proofMetadata).toEqual(report.proofMetadata);
     expect(current.maintenancePairs).toEqual(report.maintenancePairs);
@@ -153,9 +153,12 @@ describe("supplemental immutable schema declaration source proof", () => {
     expect(current.interpretation).toBe(report.interpretation);
     expect([current.installationEquivalenceProven,current.completeStaticSqlExtraction,current.unresolvedListExhaustive,
       current.strictGateChanged,current.maintenanceIncludedInNumberedRootComparison]).toEqual([false,false,false,false,false]);
-    expect(transition.historicalSourceView).toBe("three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout");
+    expect(transition.historicalSourceView).toBe("seven-pinned-inverses-from-current-exact-tracked-cohort-not-checkout");
     expect(transition.historicalCommitCheckoutObserved).toBe(false);
-    expect(transition.convertedSymbols).toEqual(["WORK_CLIENT_CURRENT_PROJECTION_SQL","WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL","WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL"]);
+    expect(transition.convertedSymbols).toEqual([
+      "WORK_CLIENT_CURRENT_PROJECTION_SQL", "WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL", "WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL",
+      "PRODUCT_STOCK_EFFECTS_SQL", "PRODUCT_RECYCLE_EFFECTS_SQL", "PRODUCT_SAVE_EFFECTS_SQL", "PURCHASE_PHYSICAL_ORIGIN_TABLE_SQL",
+    ]);
     expect([transition.strictGateChanged,transition.installationEquivalenceProven,transition.completeStaticExtractionProven]).toEqual([false,false,false]);
     // The old exact verifier is not allowed to accept even this reviewed new
     // cohort. Only the explicit separately verified successor path admits it.

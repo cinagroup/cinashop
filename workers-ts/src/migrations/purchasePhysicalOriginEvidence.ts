@@ -1,5 +1,5 @@
 /** 0184 adds a final physical-row witness without changing charged origin-v1. */
-export const PURCHASE_PHYSICAL_ORIGIN_TABLE_SQL = String.raw`CREATE TABLE public.store_order_purchase_physical_origin (
+export const PURCHASE_PHYSICAL_ORIGIN_TABLE_SQL: string = `CREATE TABLE public.store_order_purchase_physical_origin (
   order_id integer PRIMARY KEY CHECK (order_id > 0),
   buyer_id integer NOT NULL CHECK (buyer_id >= 0),
   version text NOT NULL CHECK (version = 'purchase-physical-origin-v1'),

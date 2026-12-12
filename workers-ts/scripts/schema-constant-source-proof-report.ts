@@ -14,6 +14,7 @@ import { proveStaticSqlConstants, proveExplicitMaintenancePair, sourceProofSha25
   type ExplicitMaintenancePair, type StaticConstantProofMetadata } from "./data-migration/schema-constant-source-proof.js";
 import { PROJECTION_TRANSITION_FIXTURE, HISTORICAL_RAW_PROJECTION_FIXTURE, HISTORICAL_CONSTANT_PROJECTION_FIXTURE,
   readProjectionTransitionFixture, projectCookedProjectionToRaw } from "./schema-raw-to-cooked-projection-transition.js";
+import { COOKED_DDL_COHORT_SHA256, reconstructCookedDdlPredecessor } from "./schema-cooked-ddl-successor.js";
 
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 const utf8 = new TextEncoder();
@@ -247,7 +248,8 @@ export interface SourceProofTransitionReport {
   current: SourceProofReport;
   historicalD307: SourceProofReport;
   manifestSuccessor?: typeof CITY_TIMESTAMP_MANIFEST_SUCCESSOR;
-  historicalSourceView: "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout";
+  historicalSourceView: "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout" |
+    "seven-pinned-inverses-from-current-exact-tracked-cohort-not-checkout";
   historicalCommitCheckoutObserved: false;
   convertedSymbols: string[];
   strictGateChanged: false;
@@ -301,10 +303,8 @@ function verifyManifestSuccessor(inputs: TrackedSourceProofInputs, historical: S
   return structuredClone(binding);
 }
 
-/** Explicit successor path only: accept the exact reviewed three new physical
- * sources, then reconstruct only their pinned original byte images to reprove
- * the unchanged D306/D307 historical cohort. Bind the city timestamp manifest
- * successor separately. The live report uses the selected Git candidate.
+/** Reconstruct pinned predecessor declarations only for the D307 proof.
+ * The live comparison uses the exact selected Git candidate.
  */
 export function collectSchemaConstantTransitionProof(workerRoot: string, candidateHead: string): SourceProofTransitionReport {
   const currentInputs = readTrackedSourceProofInputs(workerRoot, candidateHead);
@@ -320,7 +320,8 @@ export function collectSchemaConstantTransitionProof(workerRoot: string, candida
     oldFixture.existing.unresolved === transition.oldUnresolved &&
     oldFixture.existing.staticLiterals === transition.oldStaticLiterals, "Historical aggregate fixture differs");
   const manifestSuccessor = verifyManifestSuccessor(currentInputs, oldFixture);
-  const historicalInputs = new Map(currentInputs.inputs);
+  const ddlSuccessor = reconstructCookedDdlPredecessor(currentInputs.root, currentInputs.inputs);
+  const historicalInputs = ddlSuccessor?.before ?? new Map(currentInputs.inputs);
   for (const row of transition.rows) {
     assert(currentInputs.typescript.includes(row.file) && currentInputs.numbers.includes(row.numberedFile),
       "Transition pair is outside the tracked declaration cohort");
@@ -337,20 +338,20 @@ export function collectSchemaConstantTransitionProof(workerRoot: string, candida
     candidateHead: transition.historicalCandidate, candidateTree: transition.historicalTree });
   verifySchemaConstantSourceProof(historicalD307, oldFixture);
   const current = deriveSourceProof(currentInputs);
-  // Bind the three declarations and admitted manifest alongside the historical
-  // proof metadata and protected input pins.
+  const ddlSymbols = ddlSuccessor?.convertedSymbols ?? [];
   const successorFixture: SourceProofFixture = { ...oldFixture,
     protectedGateInputsSha256: manifestSuccessor ? { ...oldFixture.protectedGateInputsSha256,
       [MANIFEST_INPUT]: manifestSuccessor.current.sha256 } : oldFixture.protectedGateInputsSha256,
-    cohort: { ...oldFixture.cohort, immutableEntriesSha256: transition.currentCohortSha256 },
-    existing: { ...oldFixture.existing, unresolved: transition.currentUnresolved,
-      staticLiterals: transition.currentStaticLiterals } };
+    cohort: { ...oldFixture.cohort, immutableEntriesSha256: ddlSuccessor ? COOKED_DDL_COHORT_SHA256 : transition.currentCohortSha256 },
+    existing: { ...oldFixture.existing, unresolved: transition.currentUnresolved - ddlSymbols.length,
+      staticLiterals: transition.currentStaticLiterals + ddlSymbols.length } };
   verifySchemaConstantSourceProof(current, successorFixture);
   return { version: 1, interpretation: transition.interpretation, current, historicalD307,
     ...(manifestSuccessor ? { manifestSuccessor } : {}),
-    historicalSourceView: "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout",
+    historicalSourceView: ddlSuccessor ? "seven-pinned-inverses-from-current-exact-tracked-cohort-not-checkout" :
+      "three-pinned-inverses-from-current-exact-tracked-cohort-not-checkout",
     historicalCommitCheckoutObserved: false,
-    convertedSymbols: transition.rows.map(row => row.symbol), strictGateChanged: false,
+    convertedSymbols: [...transition.rows.map(row => row.symbol), ...ddlSymbols], strictGateChanged: false,
     installationEquivalenceProven: false, completeStaticExtractionProven: false };
 }
 
