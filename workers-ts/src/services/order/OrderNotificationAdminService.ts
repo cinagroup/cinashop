@@ -197,6 +197,55 @@ export interface NotificationTemplateSaveInput {
   status?: unknown;
 }
 
+export function assertTemplateChannel(requestedMark: string, type: ProviderTemplateType) {
+  const orderPolicy = MARK_POLICY[requestedMark as OrderNotificationMark];
+  if (orderPolicy && type === "wechat" && !orderPolicy.official) {
+    throw new ValidateException("该 PHP 通知事件不支持公众号模板");
+  }
+  if (orderPolicy && type === "routine" && !orderPolicy.routine) {
+    throw new ValidateException("该 PHP 通知事件不支持小程序订阅模板");
+  }
+}
+
+export function prepareNotificationTemplate(input: NotificationTemplateSaveInput) {
+  const id = optionalPositiveInt(input.id, "模板ID");
+  const type = providerType(input.type);
+  const requestedMark = templateMark(input.mark);
+  const mark = requestedMark === 'order_user_groups_success' && type === 'routine' ? '3098' : requestedMark;
+  const title = boundedString(input.title, "模板标题", 128, 1);
+  const content = boundedString(input.content ?? "", "模板说明", 20_000);
+  const tempid = boundedString(input.tempid, "提供商模板ID", 100, 1);
+  const example = boundedString(input.example ?? "", "模板示例", 300);
+  const status = bit(input.status ?? 1, "模板状态");
+  const legacyType = type === "routine" ? 0 : 1;
+  assertTemplateChannel(requestedMark, type);
+  return { id, title, content, type, legacyType, mark, tempid, example, status };
+}
+
+// Withdrawal dispatch accepts either its semantic key or the numeric import
+// key. The two semantic Mini Program events do not conflict with each other.
+function templateSources(mark: string, legacyType: number) {
+  const pairs = legacyType === 0
+    ? [['3098', 'order_user_groups_success'], ['1470', 'user_extract'], ['1470', 'user_balance_change']]
+    : [['51729', 'user_extract']];
+  return [...new Set([mark, ...pairs.filter(pair => pair.includes(mark)).flat()])].sort();
+}
+
+export async function lockTemplateSources(tx: DbClient, mark: string, legacyType: number) {
+  for (const key of templateSources(mark, legacyType)) {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`notification-template:${key}:${legacyType}`}))`);
+  }
+}
+
+export async function hasEnabledTemplateConflict(tx: DbClient, mark: string, legacyType: number, id?: number) {
+  const [duplicate] = await tx.select({ id: notificationTemplate.id }).from(notificationTemplate).where(and(
+    inArray(notificationTemplate.mark, templateSources(mark, legacyType)),
+    eq(notificationTemplate.legacyType, legacyType), eq(notificationTemplate.status, 1),
+    id ? ne(notificationTemplate.id, id) : undefined,
+  )).limit(1);
+  return !!duplicate;
+}
+
 export interface OrderNotificationConfigSaveInput {
   name?: unknown;
   title?: unknown;
@@ -242,42 +291,18 @@ export class OrderNotificationAdminService {
   }
 
   async saveTemplate(input: NotificationTemplateSaveInput) {
-    const id = optionalPositiveInt(input.id, "模板ID");
-    const type = providerType(input.type);
-    const requestedMark = templateMark(input.mark);
-    const mark = requestedMark === 'order_user_groups_success' && type === 'routine' ? '3098' : requestedMark;
-    const title = boundedString(input.title, "模板标题", 128, 1);
-    const content = boundedString(input.content ?? "", "模板说明", 20_000);
-    const tempid = boundedString(input.tempid, "提供商模板ID", 100, 1);
-    const example = boundedString(input.example ?? "", "模板示例", 300);
-    const status = bit(input.status ?? 1, "模板状态");
-    const legacyType = type === "routine" ? 0 : 1;
-    const orderPolicy = MARK_POLICY[requestedMark as OrderNotificationMark];
-    if (orderPolicy && type === "wechat" && !orderPolicy.official) {
-      throw new ValidateException("该 PHP 通知事件不支持公众号模板");
-    }
-    if (orderPolicy && type === "routine" && !orderPolicy.routine) {
-      throw new ValidateException("该 PHP 通知事件不支持小程序订阅模板");
-    }
+    const { id, title, content, type, legacyType, mark, tempid, example, status } = prepareNotificationTemplate(input);
     const now = Math.floor(Date.now() / 1_000);
 
     return withTx(this.container, async (tx) => {
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`notification-template:${mark}:${legacyType}`}))`);
+      await lockTemplateSources(tx, mark, legacyType);
       if (id) {
         const existing = await tx.select().from(notificationTemplate)
           .where(eq(notificationTemplate.id, id)).for("update").limit(1);
         if (!existing[0]) throw new NotFoundException("通知模板不存在");
       }
-      if (status === 1) {
-        const conditions: SQL[] = [
-          eq(notificationTemplate.mark, mark),
-          eq(notificationTemplate.legacyType, legacyType),
-          eq(notificationTemplate.status, 1),
-        ];
-        if (id) conditions.push(ne(notificationTemplate.id, id));
-        const duplicate = await tx.select({ id: notificationTemplate.id })
-          .from(notificationTemplate).where(and(...conditions)).limit(1);
-        if (duplicate[0]) throw new ValidateException("该事件和渠道已有启用模板，请先停用旧模板");
+      if (status === 1 && await hasEnabledTemplateConflict(tx, mark, legacyType, id)) {
+        throw new ValidateException("该事件和渠道已有启用模板，请先停用旧模板");
       }
 
       if (id) {
