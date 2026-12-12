@@ -58,8 +58,9 @@ function parseQuery(parameters: URLSearchParams): Query {
   if (limit > 100 || offset > 10_000) throw new ValidateException('充值订单分页超出范围');
   const rawPaid = parameters.get('paid') || 'all';
   if (!['all', '0', '1'].includes(rawPaid)) throw new ValidateException('支付状态无效');
-  const keyword = (parameters.get('keyword') || '').trim();
-  if ([...keyword].length > 80 || /[\u0000-\u001f\u007f]/u.test(keyword)) throw new ValidateException('充值订单搜索词无效');
+  const rawKeyword = parameters.get('keyword') ?? '';
+  const keyword = rawKeyword.trim();
+  if (/[\u0000-\u001f\u007f]/u.test(rawKeyword) || [...keyword].length > 80) throw new ValidateException('充值订单搜索词无效');
   const rawStart = parameters.get('start_time'), rawEnd = parameters.get('end_time');
   if (Boolean(rawStart) !== Boolean(rawEnd)) throw new ValidateException('创建时间须成对填写');
   const start = rawStart ? shanghaiMinute(rawStart, '开始时间') : undefined;
@@ -97,10 +98,10 @@ function conditions(query: Query, paidForStats = false): SQL[] {
   return result;
 }
 
-function rechargeTypeLabel(value: string): string {
-  return ({ routine: '小程序充值', weixin: '公众号充值', alipay: '支付宝充值',
-    balance: '佣金转入', store: '门店余额充值' } as Record<string, string>)[value] ?? '其他充值';
-}
+const rechargeTypeLabels = new Map([
+  ['routine', '小程序充值'], ['weixin', '公众号充值'], ['alipay', '支付宝充值'],
+  ['balance', '佣金转入'], ['store', '门店余额充值'],
+]);
 
 function safeAvatar(value: string | null): string {
   if (!value || value.includes('\\') || /[\u0000-\u001f\u007f\s]/u.test(value)) return '';
@@ -131,7 +132,7 @@ function summary(row: SummaryRow) {
   return { id: row.id, uid: row.uid, order_id: row.orderId,
     price: row.price, give_price: row.givePrice, refund_price: row.refundPrice,
     paid: row.paid, paid_type: row.paid === 1 ? '已支付' : row.paid === 0 ? '待付款' : '状态异常',
-    recharge_type: row.rechargeType, recharge_type_label: rechargeTypeLabel(row.rechargeType),
+    recharge_type: row.rechargeType, recharge_type_label: rechargeTypeLabels.get(row.rechargeType) ?? '其他充值',
     add_time: row.addTime, pay_time: row.payTime, nickname: row.nickname ?? '',
     avatar: safeAvatar(row.avatar), user_deleted: row.userUid !== null &&
       (row.userIsDel !== 0 || row.userDeleteTime !== null),

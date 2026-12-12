@@ -1,0 +1,16 @@
+# 平台后台旧充值读取路径
+
+[旧路由清单](../audit/legacy-route-authority.json)记录了 `UserRecharge/index` 和 `UserRecharge/user_recharge`。这两条路径由 [充值订单只读合同](admin-recharge-order-contract.md) 的控制器和服务承接，沿用已验证的查询参数及响应字段。
+
+| 平台旧 GET | 对应的现行 GET | 查询范围 |
+| --- | --- | --- |
+| `/adminapi/finance/recharge` | `/adminapi/finance/recharge-orders` | `user_recharge` 按 ID 倒序分页。默认包含未支付、已支付和异常状态，`paid=0` 仅取未支付单。 |
+| `/adminapi/finance/recharge/user_recharge` | `/adminapi/finance/recharge-orders/stats` | 始终限 `paid=1`，对所有匹配记录分别汇总本金、退款、小程序本金和公众号本金。赠送额不计入本金，退款单独汇总。 |
+
+两条旧路径均仅挂在 `/adminapi`，HEAD 使用相同鉴权且没有响应体。非超级管理员需要 `recharge_order.view`。保存 `recharge_order.refund` 角色时，现有规则会同时写入查看权。历史裸退款规则、仅有旧路径的数字菜单以及普通财务、充值档位和订单权限均不会因此获得查看权。使用者通过平台鉴权后才进入独立 Admin 数据库会话。
+
+查询接受 `page`、`limit`、`paid`、`keyword`、`start_time` 和 `end_time`。统计同样校验分页与支付状态，实际聚合保留关键词及上海创建时间范围。两条路径均不接受重复键、控制字符或导出参数。列表只投影摘要，搜索手机号、姓名时不会回传这些字段。关联用户缺失仍保留订单，未知充值类型显示“其他充值”。每次查询使用只读、可重复读事务和最多 5 秒的 SQL 语句期限。响应保持 `private, no-store`，失败返回空数据及对应错误码，查询异常不返回虚假零值。
+
+[当前后台调用端](../../view/admin-ts/src/api/rechargeOrders.ts)继续使用现行路径。旧页面入口已重定向至 `/finance/recharges`。已提交证据未提供旧页面所有请求参数和显示字段的逐字协议，因此这里仅承接上述查询与响应。旧删除、退款表单、退款写入和循环导出仍不开放。现行 `/finance/recharge-refunds` 的授权和操作协议保持独立。
+
+[隔离 HTTP 测试](../test/admin-recharge-order-legacy-http.test.ts)使用合成账号、菜单和订单，覆盖旧路径与现行调用响应的一致性、已付统计、权限继承、拒绝与失败后的会话关闭。该测试在内存 PGlite 中执行，不涉及支付服务或生产数据。
