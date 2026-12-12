@@ -72,6 +72,86 @@ describe('desktop Admin segmentation updates', () => {
     return result;
   }
 
+  const groupForm = base + 'set_group', labelForm = base + 'set_label';
+  async function prepare(path: string, data: unknown, role: string | null = both) {
+    const response = await f.request(path, role, 'POST', typeof data === 'string' ? data : JSON.stringify(data));
+    expect(response.headers.get('cache-control')).toContain('private, no-store');
+    const result = await response.json();
+    expect(JSON.stringify(result)).not.toMatch(/private-|13800000001|nickname|phone|relation_id|groupName|constraint/i);
+    return result;
+  }
+
+  function defaults(form: { rules: { field: string; value: unknown }[] }) {
+    return Object.fromEntries(form.rules.map(rule => [rule.field, rule.value]));
+  }
+
+  it('prepares explicit group choices without defaulting to cancellation and submits through the existing PUT', async () => {
+    await f.db.update(user).set({ groupId: 13 }).where(eq(user.uid, 1));
+    const { status, data } = await prepare(groupForm, { uids: '2,1,2' }, manage);
+    expect(status).toBe(200);
+    expect(data).toEqual({ action: 'user/save_set_group', method: 'PUT', title: '设置用户分组', rules: [
+      { type: 'hidden', field: 'uids', value: [1, 2] },
+      { type: 'select', field: 'group_id', title: '用户分组', value: '', props: { multiple: false },
+        options: [{ value: 0, label: '取消分组' }, { value: 12, label: '首组' }, { value: 13, label: '测试组' }] },
+    ] });
+    const path = '/adminapi/' + data.action;
+    expect(await write(path, defaults(data), manage)).toMatchObject({ status: 400 });
+    expect(await groups()).toEqual([13, 0, 0, 0]);
+    expect(await audit()).toEqual([]);
+    for (const option of [1, 0]) {
+      const group_id = data.rules[1].options[option].value;
+      expect(await write(path, { ...defaults(data), group_id }, manage)).toMatchObject({ status: 200, data: null });
+      expect(await groups()).toEqual([group_id, group_id, 0, 0]);
+    }
+  });
+
+  it('offers only visible platform tags and revalidates the selection when the form is submitted', async () => {
+    const before = await assignments();
+    const { status, data } = await prepare(labelForm, { uid: [2, 1, 2] });
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ action: 'user/save_set_label', method: 'PUT', rules: [
+      { type: 'hidden', field: 'uids', value: [1, 2] },
+      { type: 'select', field: 'label_ids', value: [], props: { multiple: true, multipleLimit: 200 },
+        options: [{ value: 31 }, { value: 32 }, { value: 33 }] },
+    ] });
+    expect(await assignments()).toEqual(before);
+    expect(await audit()).toEqual([]);
+    const path = '/adminapi/' + data.action;
+    expect(await write(path, defaults(data))).toMatchObject({ status: 400 });
+    const payload = { ...defaults(data), label_ids: data.rules[1].options.slice(0, 2).map((o: {value: number}) => o.value) };
+    expect(await write(path, payload, manage)).toMatchObject({ status: ApiErrorCode.ERR_AUTH });
+    await f.db.update(userLabel).set({ status: 0 }).where(eq(userLabel.id, 32));
+    try {
+      expect(await write(path, payload)).toMatchObject({ status: 404 });
+      expect(await assignments()).toEqual(before);
+    } finally {
+      await f.db.update(userLabel).set({ status: 1 }).where(eq(userLabel.id, 32));
+    }
+    for (let i = 0; i < 2; i++) expect(await write(path, payload)).toMatchObject({ status: 200 });
+    expect(await assignments()).toMatchObject([...before, { uid: 1, labelId: 32 }, { uid: 2, labelId: 32 }]);
+    expect(await audit()).toHaveLength(1);
+  });
+
+  it('refuses selection by search, arbitrary fields, ambiguous IDs, incomplete user sets and insufficient grants', async () => {
+    const before = await assignments();
+    for (const path of [groupForm, labelForm]) {
+      expect(requiredAdminPermission('POST', path)).toBe(manage);
+      for (const denied of [null, 'customer', view, tags, ...(path === labelForm ? [manage, numeric] : [])]) {
+        expect(await prepare(path, { uid: 1 }, denied)).toMatchObject({ status: denied === null ? ApiErrorCode.ERR_LOGIN
+          : denied === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH, data: null });
+      }
+      for (const item of [{}, { uids: [] }, { uid: 0 }, { uid: '1,,2' }, { uid: 1, uids: [1] }, { uid: 1, group_id: 0 },
+        { uid: 1, label_ids: [32] }, { all: 1 }, { keyword: 'test' }, { uids: Array(501).fill(1) }, '{"uid":1,"uid":2}']) {
+        expect(await prepare(path, item)).toMatchObject({ status: 400, data: null });
+      }
+      for (const bad of [3, 4, 999]) expect(await prepare(path, { uids: [1, bad] })).toMatchObject({ status: 404 });
+      expect(await prepare(path + '?all=1', { uid: 1 })).toMatchObject({ status: 400 });
+    }
+    expect(await assignments()).toEqual(before);
+    expect(await audit()).toEqual([]);
+    expect(await groups()).toEqual([0, 0, 0, 0]);
+  });
+
   it('requires user.manage and additionally label.manage for tag changes without changing numeric menu grants', async () => {
     const permissions = new AdminPermissionService(f.session.container);
     expect(new Set(await permissions.resolveRulePermissionKeys(numeric))).toEqual(new Set(['user.view', manage]));

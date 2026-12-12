@@ -1,10 +1,12 @@
-import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
 import { legacyCategory, systemLog, user, userGroup, userLabel, userLabelRelation } from '@/models/schema';
 import { outRequestHash } from '@/services/out/OutIdempotency';
 import { normalizeSegmentationIds } from '@/services/user/UserSegmentationService';
-import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
-import { withAdminAuthorityWriteTx, loadAdminAuthorityLiveActor,
+import { ApiErrorCode, AuthException, NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
+import { adminReadSnapshot } from './AdminReadSnapshot';
+import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
+import { adminAuthorityWriteError, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx, loadAdminAuthorityLiveActor,
   type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
 import { hasAdminPermission } from './AdminPermissionService';
 import { existingDirectoryUser, visibleDirectoryLabels } from './AdminLegacyUserReadService';
@@ -108,8 +110,49 @@ async function apply(tx: DbClient, change: Assignment) {
   return changed;
 }
 
+type FormKind = 'group' | 'addLabels';
+
+async function assignmentField(db: DbClient, kind: FormKind) {
+  const group = kind === 'group';
+  const rows = group
+    ? await db.select({ value: userGroup.id, label: userGroup.groupName }).from(userGroup)
+      .where(gt(userGroup.id, 0)).orderBy(asc(userGroup.id)).limit(5001)
+    : await db.select({ value: userLabel.id, label: userLabel.name }).from(userLabel)
+      .innerJoin(legacyCategory, eq(legacyCategory.id, userLabel.labelCate))
+      .where(and(gt(userLabel.id, 0), visibleDirectoryLabels()))
+      .orderBy(desc(legacyCategory.sort), asc(legacyCategory.id), desc(userLabel.sort), asc(userLabel.id)).limit(5001);
+  if (rows.length > 5000) throw new ServiceUnavailableException('用户分组或标签超过选择器容量');
+  if (!group && !rows.length) throw new NotFoundException('暂无可用用户标签');
+  const title = group ? '用户分组' : '用户标签';
+  const options = rows.map(({ value, label }) => ({ value, label: label?.trim() || title + ' #' + value }));
+  if (group) options.unshift({ value: 0, label: '取消分组' });
+  // The initial selection is deliberately invalid. Only an explicit 0 clears a group.
+  return { type: 'select', field: group ? 'group_id' : 'label_ids', title, value: group ? '' : [],
+    options, props: group ? { multiple: false } : { multiple: true, multipleLimit: 200 } };
+}
+
 export class AdminLegacyUserAssignmentService {
   constructor(private readonly container: Container, private readonly actor: AdminAuthorityActor) {}
+
+  form(kind: FormKind, body: Body) {
+    const keys = Object.keys(body);
+    if (keys.length !== 1 || !['uid', 'uids'].includes(keys[0])) throw invalid();
+    const users = ids(body[keys[0]], 500);
+    if (!users.length) throw invalid();
+    return adminReadSnapshot(this.container, async ({ db }) => {
+      authorize(await loadAdminAuthorityReadActor(db, this.actor, 'user.manage'), kind);
+      const found = await db.select({ uid: user.uid }).from(user)
+        .where(and(inArray(user.uid, users), existingDirectoryUser()));
+      if (found.length !== users.length) throw new NotFoundException('部分用户不存在');
+      const field = await assignmentField(db, kind);
+      await assertAdminLegacyProductReadDeadline(db, this.actor);
+      return {
+        title: kind === 'group' ? '设置用户分组' : '追加用户标签', method: 'PUT',
+        action: kind === 'group' ? 'user/save_set_group' : 'user/save_set_label',
+        rules: [{ type: 'hidden', field: 'uids', value: users }, field],
+      };
+    }).catch(adminAuthorityWriteError);
+  }
 
   assign(kind: Assignment['kind'], uid: string | undefined, body: Body) {
     const change = parse(kind, uid, body);

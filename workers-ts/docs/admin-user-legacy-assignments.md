@@ -14,9 +14,21 @@
 
 `test/admin-legacy-user-assignment-http.test.ts` 使用真实 Hono 路由、合成 JWT、数字菜单和内存 PostgreSQL，覆盖两种权限的独立拒绝、跨平台与隐藏分类、整批失败、重复关系、重复提交、事务中撤权和审计写失败。
 
+## POST 选择用户并准备表单
+
+[旧路由清单](../audit/legacy-route-authority.json)将 `set_group` 与 `save_set_group`、`set_label` 与 `save_set_label` 分成 POST 和 PUT 两个动作。沿用上面的保存合同与[平台标签目录可见范围](admin-user-legacy-reads.md)，为明确勾选用户提供以下表单适配。没有原表单响应样本，未实现通过筛选条件全选。
+
+| 只读请求 | 额外约束与输出 |
+| --- | --- |
+| POST `/adminapi/user/set_group` | 需要 user.manage。分组选项按正 ID 升序，另加明确的 0 取消分组。目标为 PUT `user/save_set_group`。 |
+| POST `/adminapi/user/set_label` | 同时需要 user.manage 和 label.manage。选项按平台可见分类、标签排序，排除隐藏、停用和其他主体。目标为 PUT `user/save_set_label`，最多选 200 个标签。 |
+
+两条均使用只读事务，请求体仅接受 uid 或 uids 之一，沿用前述编号、数量和 JSON 限制。最多 5000 个目录项，超限返回 503，标签没有可选项时返回 404。任一用户缺失或已删除即整批 404。只核对用户 ID，不读取联系方式、原分组或当前标签关系。rules 携带去重升序的隐藏 uids 以及初值为空的 group_id 或 label_ids。表单读取不写入业务或审计。提交时独立复核权限和目标，空选择不执行变更。
+
+[HTTP 测试](../test/admin-legacy-user-assignment-http.test.ts)从返回规则生成提交数据，覆盖取消分组、停用标签后拒绝、重复提交和保留原有重复关系。
+
 ## 同目录仍待核实
 
-- `set_group` 和 `set_label` 是单独的 POST 动作。现有依据只证实 `save_set_*` 提交，未证实前者的表单规则、筛选范围和选中用户传递，未映射为重复提交。
 - `edit_other/:id` 的 GET 现已和对应 PUT 表单联测，见[用户状态与账户调整](admin-user-legacy-account.md)。
 - `give_level`、`give_level_time`、`del_level` 及提交动作需确认普通等级、付费会员时长和历史记录的各自语义。付费会员独立权限不能由旧用户菜单推导。`user/extend_info`、通用用户编辑和创建还缺扩展字段可见性、账号唯一性及有效写字段依据。
 - [普通会员等级作者记录](php-ts-level-author-20261026.md) 已说明原 PHP 普通等级定义的 task/read 目标缺失，任意 set_value 也未恢复，不作为已实现接口。推广列表缺口见[读取记录](admin-user-legacy-reads.md)。
