@@ -1,5 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import type { AppVariables,Env } from '@/env';
+import { legacyProductDesignInput } from '@/services/admin/AdminLegacyProductDesignInput';
 import { AdminProductDetailDesignService } from '@/services/admin/AdminProductDetailDesignService';
 import { legacyProductDetailDesignRequestPermission } from '@/services/admin/AdminPermissionService';
 import { ProductDetailDesignRejected,ProductDetailDesignStaleVersion,readProductDetailDesignBody } from '@/services/admin/AdminProductDetailDesignInput';
@@ -26,9 +27,30 @@ export async function legacyRead(c: C) {
   // Absence has the real legacy defaults. Corrupt/ambiguous state has no
   // valid value and must not masquerade as those defaults to an old editor.
   if (!isProductDetailDesignValue(snapshot.value)) throw new ValidateException('商品详情设计配置异常');
+  c.header('X-Admin-Revision', snapshot.revision);
   return jsonOk(c, { product_detail_diy: snapshot.value });
 }
 export async function receipt(c:C){privateResponse(c);try{return jsonOk(c,await service(c).receipt(c.req.param('operationId'),actor(c)));}catch(error){if(error instanceof NotFoundException)return c.json({status:404,msg:error.message,data:null},404);throw error;}}
-export async function save(c:C){privateResponse(c);try{return jsonOk(c,await service(c).save(await readProductDetailDesignBody(c.req.raw),actor(c)),'商品详情设计保存成功');}catch(error){
-  if(error instanceof ProductDetailDesignStaleVersion||error instanceof ProductDetailDesignRejected){const status=error instanceof ProductDetailDesignStaleVersion?409:400;
-    return c.json({status,msg:error.message,data:{code:status===409?'PRODUCT_DETAIL_DESIGN_STALE_VERSION':'PRODUCT_DETAIL_DESIGN_REJECTED',operation:error.operation,operationId:error.operationId,payloadHash:error.payloadHash}},status);}throw error;}}
+async function modernSave(c: C) {
+  privateResponse(c);
+  return save(c, await readProductDetailDesignBody(c.req.raw));
+}
+export { modernSave as save };
+
+export async function legacySave(c: C) {
+  return save(c, await legacyProductDesignInput(c.req.raw, 'product_detail_diy'));
+}
+
+async function save(c: C, input: unknown) {
+  try { return jsonOk(c, await service(c).save(input, actor(c)), '商品详情设计保存成功'); }
+  catch (error) {
+    if (error instanceof ProductDetailDesignStaleVersion || error instanceof ProductDetailDesignRejected) {
+      const status = error instanceof ProductDetailDesignStaleVersion ? 409 : 400;
+      return c.json({ status, msg: error.message, data: {
+        code: status === 409 ? 'PRODUCT_DETAIL_DESIGN_STALE_VERSION' : 'PRODUCT_DETAIL_DESIGN_REJECTED',
+        operation:error.operation, operationId:error.operationId, payloadHash:error.payloadHash
+      } }, status);
+    }
+    throw error;
+  }
+}

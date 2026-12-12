@@ -83,7 +83,8 @@ describe('exact historical Admin product-detail configuration read', () => {
         if (suffix) expect(requiredAdminPermission('GET', prefix + oldRead + suffix), prefix + oldRead + suffix).toBeNull();
         for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) expect(requiredAdminPermission(method, prefix + oldRead + suffix)).toBeNull();
       }
-      for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) expect(requiredAdminPermission(method, prefix + oldSave)).toBeNull();
+      for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])
+        expect(requiredAdminPermission(method, prefix + oldSave)).toBe(prefix === '/adminapi' && method === 'POST' ? 'product_detail_design.manage' : null);
       expect(requiredAdminPermission('GET', prefix + modernRead)).toBe('product_detail_design.view');
       expect(requiredAdminPermission('POST', prefix + modernRead + '/save')).toBe('product_detail_design.manage');
     }
@@ -154,7 +155,7 @@ describe('exact historical Admin product-detail configuration read', () => {
     }
   });
 
-  it('denies unsigned/borrowed permissions and malformed requests before read, and mounts no old writer', async () => {
+  it('denies unsigned/borrowed permissions and malformed requests before a detail read or write', async () => {
     const f = fixture([row('{}')]);
     const save = vi.spyOn(AdminProductDetailDesignService.prototype, 'save');
     const receipt = vi.spyOn(AdminProductDetailDesignService.prototype, 'receipt');
@@ -169,7 +170,16 @@ describe('exact historical Admin product-detail configuration read', () => {
         for (const path of [prefix + oldRead, prefix + oldSave]) {
           for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
             const result = await f.request(path, 'product_detail_design.manage', method);
-            expect(await result.text()).not.toContain('"status":200');
+            if (path === prefix + oldSave && method === 'POST') {
+              if (prefix === '/adminapi') {
+                expect(await envelope(result)).toMatchObject({ cache: 'private, no-store', body: { status: 400, data: null } });
+                for (const denied of ['', 'product_detail_design.view', '1594', 'dise.manage', 'config.manage']) {
+                  expect(await envelope(await f.request(path, denied, method))).toMatchObject({
+                    cache: 'private, no-store', body: { status: denied ? 400011 : 410000, data: null },
+                  });
+                }
+              } else expect(result.status).toBe(404);
+            } else expect(await result.text()).not.toContain('"status":200');
           }
         }
         for (const path of [prefix + oldSave, prefix + oldRead + '/', prefix + oldRead + '/child', prefix + '/diy/Get_Product_Detail', prefix + '/diy/%67et_product_detail']) {
@@ -181,13 +191,15 @@ describe('exact historical Admin product-detail configuration read', () => {
     } finally { vi.restoreAllMocks(); }
   });
 
-  it('binds the exact two production mounts, leaving the original read and write registrations', () => {
+  it('binds legacy reads at both mounts and the legacy write only at /adminapi', () => {
     const definitions = [['src/routes/adminapi.ts', 'adminapiRoutes', '/diy'], ['src/routes/v1/index.ts', 'v1Routes', '/admin/diy']];
     for (const [file, router, prefix] of definitions) {
       const source = readFileSync(file, 'utf8');
       const escaped = prefix.replace('/', '\\/');
       const pattern = new RegExp(router + '\\.(get|post|put|patch|delete|all)\\s*\\(\\s*["\'](' + escaped + '\\/(?:get_product_detail|save_product_detail)[^"\']*)["\']', 'g');
-      expect([...source.matchAll(pattern)].map(match => [match[1], match[2]])).toEqual([['get', prefix + '/get_product_detail']]);
+      expect([...source.matchAll(pattern)].map(match => [match[1], match[2]])).toEqual([
+        ['get', prefix + '/get_product_detail'], ...(prefix === '/diy' ? [['post', oldSave]] : []),
+      ]);
       expect(source).toContain(router + ".get('" + (prefix === '/diy' ? '' : '/admin') + modernRead + "', adminAuth, AdminProductDetailDesign.read)");
       expect(source).toContain(router + ".post('" + (prefix === '/diy' ? '' : '/admin') + modernRead + "/save', adminAuth, AdminProductDetailDesign.save)");
     }

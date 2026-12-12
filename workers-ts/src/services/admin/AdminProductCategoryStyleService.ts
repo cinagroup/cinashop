@@ -4,7 +4,7 @@ import { systemDise, systemLog } from '@/models/schema';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { lockDiseCatalogForMutation, themeDeadlines, themeHash } from '@/services/content/ThemeReadService';
 import { decodeProductCategoryStyle, productCategoryStyleCatalog, ProductCategoryStyleReadService,
-  PRODUCT_CATEGORY_TEMPLATE_NAME, projectProductCategoryStyle } from '@/services/content/ProductCategoryStyleReadService';
+  PRODUCT_CATEGORY_MAX_VALUE_BYTES, PRODUCT_CATEGORY_TEMPLATE_NAME, projectProductCategoryStyle } from '@/services/content/ProductCategoryStyleReadService';
 import { categoryStyleInput, categoryStyleOperationId, ProductCategoryStyleRejected, ProductCategoryStyleStaleVersion } from './AdminProductCategoryStyleInput';
 import type { ProductCategoryStyleReceipt } from '../../../../view/common/productCategoryStyle';
 export const PRODUCT_CATEGORY_STYLE_LOCK_NAMESPACE = 731_721;
@@ -46,7 +46,10 @@ export class AdminProductCategoryStyleService {
       const now = Math.floor(Date.now() / 1000), version = crypto.randomUUID(), row = catalog.rows[0]; let resultId: number;
       if (row) {
         resultId = row.id; const saved = decodeProductCategoryStyle(row.value)!;
-        await tx.update(systemDise).set({ value: JSON.stringify({ ...saved, level: canonical.level, index: canonical.index }), version,
+        const merged = JSON.stringify({ ...saved, level: canonical.level, index: canonical.index });
+        if (new TextEncoder().encode(merged).byteLength > PRODUCT_CATEGORY_MAX_VALUE_BYTES)
+          throw new ProductCategoryStyleRejected(operationId, payloadHash);
+        await tx.update(systemDise).set({ value: merged, version,
           updateTime: sql<number>`GREATEST(${systemDise.updateTime}+1,${now})` }).where(eq(systemDise.id, row.id));
       } else {
         const [created] = await tx.insert(systemDise).values({ templateName: PRODUCT_CATEGORY_TEMPLATE_NAME, type: 3, name: '商品分类', title: '商品分类可视化',
