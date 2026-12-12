@@ -139,6 +139,25 @@ function positiveId(value: unknown, label: string): number {
   return integer(value, label, 1);
 }
 
+const categoryFields = {
+  id: articleCategory.id, pid: articleCategory.pid, title: articleCategory.title,
+  intr: articleCategory.intr, image: articleCategory.image, status: articleCategory.status,
+  sort: articleCategory.sort, hidden: articleCategory.hidden, add_time: articleCategory.addTime,
+};
+
+/** Keep the editor and standalone association command on the same product
+ * scope. Visibility is displayed to the editor, not a publication request. */
+async function lockArticleProduct(tx: DbClient, productId: number) {
+  if (productId === 0) return;
+  const [product] = await tx.select({ id: storeProduct.id }).from(storeProduct).where(and(
+    eq(storeProduct.id, productId),
+    eq(storeProduct.type, 0),
+    eq(storeProduct.relationId, 0),
+    eq(storeProduct.isDel, 0),
+  )).limit(1).for("share");
+  if (!product) throw new ValidateException("关联商品不存在或已删除");
+}
+
 function articleSnapshot(db: DbClient, id: number) {
   return db.select({
     id: systemArticle.id,
@@ -288,15 +307,7 @@ export class AdminArticleService {
       )).limit(1).for("share"))[0];
       if (!category) throw new ValidateException("文章分类不存在或已删除");
 
-      if (input.productId > 0) {
-        const product = (await tx.select({ id: storeProduct.id }).from(storeProduct).where(and(
-          eq(storeProduct.id, input.productId),
-          eq(storeProduct.type, 0),
-          eq(storeProduct.relationId, 0),
-          eq(storeProduct.isDel, 0),
-        )).limit(1).for("share"))[0];
-        if (!product) throw new ValidateException("关联商品不存在或已删除");
-      }
+      await lockArticleProduct(tx, input.productId);
 
       let id = input.id;
       if (id > 0) {
@@ -371,6 +382,27 @@ export class AdminArticleService {
     return { ...result, article: (await this.withImagePreviews([result.article]))[0] };
   }
 
+  /** A relationship edit must not replay a previously read title, category,
+   * body, publication state or counters over a concurrent editor's changes. */
+  async setProduct(idValue: unknown, productId: number, actor: AdminArticleActor) {
+    const id = positiveId(idValue, "文章ID");
+    if (!Number.isSafeInteger(productId) || productId < 0 || productId > 2_147_483_647)
+      throw new ValidateException("关联商品ID格式错误");
+    return withTx(this.container, async tx => {
+      await configureWriteTx(tx);
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(${ARTICLE_LOCK_NAMESPACE}, ${id})`);
+      await lockArticleProduct(tx, productId);
+      const [updated] = await tx.update(systemArticle).set({ productId, adminId: actor.id })
+        .where(and(eq(systemArticle.id, id), eq(systemArticle.isDel, 0)))
+        .returning({ id: systemArticle.id, product_id: systemArticle.productId, admin_id: systemArticle.adminId });
+      if (!updated) throw new ValidateException("文章不存在或已删除");
+      if (updated.product_id !== productId || updated.admin_id !== actor.id) throw new Error("article_product_readback_mismatch");
+      const action = productId ? "relation" : "unrelation";
+      await audit(tx, actor, `/adminapi/cms/cms/${action}/${id}`, "PUT", `article.${action};id=${id};product=${productId}`);
+      return { id, product_id: productId, verified: true as const };
+    });
+  }
+
   async remove(idValue: unknown, actor: AdminArticleActor) {
     const id = positiveId(idValue, "文章ID");
     return withTx(this.container, async (tx) => {
@@ -392,6 +424,14 @@ export class AdminArticleService {
     });
   }
 
+  async categoryDetail(idValue: unknown) {
+    const id = positiveId(idValue, "分类ID");
+    const [row] = await this.container.db.select(categoryFields).from(articleCategory)
+      .where(and(eq(articleCategory.id, id), eq(articleCategory.isDel, 0))).limit(1);
+    if (!row) throw new ValidateException("分类不存在或已删除");
+    return (await this.withCategoryPreviews([row]))[0];
+  }
+
   async categories(query: Record<string, string>) {
     const page = queryInteger(query.page, "页码", 1, 1, MAX_LIST_PAGE);
     const limit = queryInteger(query.limit, "每页数量", 100, 1, 500);
@@ -402,17 +442,7 @@ export class AdminArticleService {
     if (status !== null) conditions.push(eq(articleCategory.status, status));
     const where = and(...conditions)!;
     const [rows, totals] = await Promise.all([
-      this.container.db.select({
-        id: articleCategory.id,
-        pid: articleCategory.pid,
-        title: articleCategory.title,
-        intr: articleCategory.intr,
-        image: articleCategory.image,
-        status: articleCategory.status,
-        sort: articleCategory.sort,
-        hidden: articleCategory.hidden,
-        add_time: articleCategory.addTime,
-      }).from(articleCategory).where(where)
+      this.container.db.select(categoryFields).from(articleCategory).where(where)
         .orderBy(desc(articleCategory.sort), asc(articleCategory.id))
         .limit(limit).offset((page - 1) * limit),
       this.container.db.select({ count: sql<number>`count(*)::int` }).from(articleCategory).where(where),

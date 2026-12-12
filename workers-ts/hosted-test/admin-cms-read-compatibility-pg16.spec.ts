@@ -20,7 +20,7 @@ type CategoryRow = { id: number; title: string; status: number; image: string; i
 type List<T> = { list: T[]; count: number; page: number; limit: number };
 type Body<T> = { status: number; msg: string; data: T | null };
 
-it("serves only the three exact CMS reads through existing live Admin permissions and disposable PG16 article DTOs without writes", async () => {
+it("serves exact CMS reads through existing live Admin permissions and disposable PG16 article DTOs without writes", async () => {
   const db = container.db.$client, key = randomUUID(), password = "cms-read-fixture";
   const env = { APP_KEY: key, HYPERDRIVE_ADMIN: { connectionString: "postgresql://qr_fixture:qr_fixture@127.0.0.1:5432/cinashop_qr_hosted" } } as Env;
   const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
@@ -28,6 +28,7 @@ it("serves only the three exact CMS reads through existing live Admin permission
   app.onError(errorHandler); app.route("/adminapi", adminapiRoutes);
   const network = vi.spyOn(globalThis, "fetch").mockRejectedValue(Error("No external I/O for synthetic CMS reads"));
   const save = vi.spyOn(AdminArticleService.prototype, "save"), remove = vi.spyOn(AdminArticleService.prototype, "remove"),
+    relation = vi.spyOn(AdminArticleService.prototype, "setProduct"),
     saveCategory = vi.spyOn(AdminArticleService.prototype, "saveCategory"),
     categoryStatus = vi.spyOn(AdminArticleService.prototype, "setCategoryStatus"),
     removeCategory = vi.spyOn(AdminArticleService.prototype, "removeCategory");
@@ -80,7 +81,7 @@ it("serves only the three exact CMS reads through existing live Admin permission
       unrelated = await identity(3, "config.view", "config"), numeric = await identity(4, [absolute, relative, categoryMenu].join(","), "numeric"),
       disabled = await identity(5, "article.view", "disabled", 0);
     const cat = await category(1, "published-category", 1, 10), inactiveCat = await category(2, "draft-category", 0, 10);
-    await category(3, "deleted-category", 1, 20, 1);
+    const deletedCat = await category(3, "deleted-category", 1, 20, 1);
     const published = await article(1, cat, "published", 1, 10, "<p>Stored synthetic article</p>");
     const draft = await article(2, cat, "draft", 0, 10, "");
     const other = await article(3, inactiveCat, "other", 1, 20, "<p>Other synthetic article</p>");
@@ -125,33 +126,44 @@ it("serves only the three exact CMS reads through existing live Admin permission
       for (const row of categoryRows.list) {
         expect(Object.keys(row).sort()).toEqual(["add_time", "hidden", "id", "image", "image_preview", "intr", "pid", "sort", "status", "title"]);
         expect(row.image_preview).toBe("/static/cms-category.png");
+        const detail = await request<CategoryRow>(legacy, "category/" + row.id, token);
+        expect(detail.body).toMatchObject({ status: 200, data: row });
+        expect(detail.body.data).toEqual(row);
+        expect(detail.cache).toBe("private, no-store");
       }
       const activeCategories = await same<List<CategoryRow>>("category" + query + "&status=1", "category" + query + "&status=1", token);
       expect(activeCategories.count).toBe(1); expect(activeCategories.list.map(row => row.id)).toEqual([cat]);
     }
     for (const token of [undefined, unrelated.token, numeric.token, disabled.token, (await createToken(viewer.id, "api", md5(password), key)).token])
-      for (const suffix of ["cms" + query, "cms/" + published, "category" + query]) {
+      for (const suffix of ["cms" + query, "cms/" + published, "category" + query, "category/" + cat]) {
         const denied = await request(legacy, suffix, token);
         expect(denied.body.status).not.toBe(200); expect(denied.body.data).toBeNull(); expect(denied.cache).toContain("no-store");
       }
     for (const suffix of ["cms?page=01", "cms?page=1&page=2", "cms?uid=1", "cms?limit=101", "cms?cid=0", "cms?status=2",
-      "cms/0", "cms/01", "cms/2147483648", "cms/%31", "cms/" + published + "?uid=1", "cms/create", "category?cid=1", "category?limit=501"]) {
+      "cms/0", "cms/01", "cms/2147483648", "cms/%31", "cms/" + published + "?uid=1", "cms/create", "category?cid=1", "category?limit=501",
+      "category/01", "category/" + deletedCat, "category/" + cat + "?uid=1"]) {
       const invalid = await request(legacy, suffix, viewer.token);
       expect(invalid.body.status, suffix).toBe(400); expect(invalid.body.data).toBeNull(); expect(invalid.cache).toContain("no-store");
     }
     const deletedAlias = await request(legacy, "cms/" + deleted, viewer.token);
     expect(deletedAlias).toEqual(await request(modern, "detail/" + deleted, viewer.token));
     expect(deletedAlias.body.status).toBe(400); expect(deletedAlias.body.data).toBeNull();
-    for (const [suffix, method] of [["category_list", "GET"], ["category/" + cat, "GET"], ["cms/edit/" + published, "GET"],
-      ["cms/" + published + "/set_show/0", "GET"], ["cms", "POST"], ["cms/" + published, "PUT"],
-      ["cms/" + published, "DELETE"], ["category", "POST"]]) {
+    for (const [suffix, method] of [["category_list", "GET"], ["cms/edit/" + published, "GET"],
+      ["cms/" + published + "/set_show/0", "GET"], ["cms/" + published, "PATCH"], ["category/" + cat, "PATCH"]]) {
       const response = await request(legacy, suffix, manager.token, method);
       expect(response.body.status, suffix).toBe(501); expect(response.body.data).toBeNull();
+    }
+    for (const [suffix, method] of [["cms", "POST"], ["cms/" + published, "PUT"], ["cms/" + published, "DELETE"],
+      ["cms/relation/" + published, "PUT"], ["cms/unrelation/" + published, "PUT"], ["category", "POST"],
+      ["category/" + cat, "PUT"], ["category/" + cat, "DELETE"], ["category/set_status/" + cat + "/0", "PUT"]]) {
+      for (const token of [viewer.token, numeric.token])
+        expect((await request(legacy, suffix, token, method)).body, suffix).toMatchObject({ status: 400011, data: null });
+      expect((await request(legacy, suffix + "?id=1", manager.token, method)).body, suffix).toMatchObject({ status: 400, data: null });
     }
     const head = await app.request(legacy + "cms/" + published, { method: "HEAD", headers: { Authorization: "Bearer " + viewer.token } }, env);
     expect(head.status).toBe(200); expect(head.headers.get("Cache-Control")).toBe("private, no-store"); expect(await head.text()).toBe("");
     expect(await before()).toEqual(snapshot);
-    for (const write of [save, remove, saveCategory, categoryStatus, removeCategory]) expect(write).not.toHaveBeenCalled();
+    for (const write of [save, remove, saveCategory, categoryStatus, removeCategory, relation]) expect(write).not.toHaveBeenCalled();
     expect(network).not.toHaveBeenCalled();
   } finally {
     if (articles.length) {

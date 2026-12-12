@@ -15,13 +15,23 @@ function canonicalInteger(value: string, min: number, max: number) {
 
 /** An exact mounted request path, never a new permission grant from a
  * legacy numeric menu API rule. */
-export function legacyCmsReadRequestPermission(method: string, routePath: string): "article.view" | null {
-  if (!["GET", "HEAD"].includes(method.toUpperCase()) || !routePath.startsWith(PREFIX)) return null;
+export function legacyCmsReadRequestPermission(method: string, routePath: string): "article.view" | "article.manage" | null {
+  if (!routePath.startsWith(PREFIX)) return null;
+  const verb = method.toUpperCase();
   const suffix = routePath.slice(PREFIX.length);
-  if (suffix === "cms" || suffix === "category") return "article.view";
   const parts = suffix.split("/");
-  return parts.length === 2 && parts[0] === "cms"
-    && (parts[1] === ":id" || canonicalInteger(parts[1], 1, 2_147_483_647)) ? "article.view" : null;
+  const root = parts[0] === "cms" || parts[0] === "category";
+  const id = (part: string) => part === ":id" || canonicalInteger(part, 1, 2_147_483_647);
+  if (root && parts.length === 1)
+    return ["GET", "HEAD"].includes(verb) ? "article.view" : verb === "POST" ? "article.manage" : null;
+  if (root && parts.length === 2 && id(parts[1]))
+    return ["GET", "HEAD"].includes(verb) ? "article.view" : ["PUT", "DELETE"].includes(verb) ? "article.manage" : null;
+  if (verb !== "PUT") return null;
+  if (parts.length === 3 && parts[0] === "cms" && ["relation", "unrelation"].includes(parts[1]) && id(parts[2]))
+    return "article.manage";
+  if (suffix === "category/set_status/:id/:status") return "article.manage";
+  return parts.length === 4 && parts[0] === "category" && parts[1] === "set_status"
+    && canonicalInteger(parts[2], 1, 2_147_483_647) && ["0", "1"].includes(parts[3]) ? "article.manage" : null;
 }
 
 /** Preserve the current admitted article and category DTOs with an alias-only

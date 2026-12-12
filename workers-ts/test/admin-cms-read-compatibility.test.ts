@@ -25,18 +25,24 @@ vi.mock("@/middleware/admin-runtime-auth", async () => {
 
 const prefix = "/adminapi/cms/", modern = "/adminapi/article/";
 const url = (path: string) => new URL("https://fixture.invalid" + path);
+const writes = [
+  ["post", "category"], ["put", "category/:id"], ["put", "category/set_status/:id/:status"], ["delete", "category/:id"],
+  ["post", "cms"], ["put", "cms/:id"], ["delete", "cms/:id"], ["put", "cms/relation/:id"], ["put", "cms/unrelation/:id"],
+];
 
 describe("exact legacy Admin CMS read aliases", () => {
   it("requires the existing article.view only for exact absolute read paths", () => {
-    for (const path of ["cms", "category", "cms/:id", "cms/1", "cms/2147483647"]) {
+    for (const path of ["cms", "category", "cms/:id", "cms/1", "cms/2147483647", "category/:id", "category/1", "category/2147483647"]) {
       for (const method of ["GET", "HEAD"]) {
         expect(legacyCmsReadRequestPermission(method, prefix + path)).toBe("article.view");
         expect(requiredAdminPermission(method, prefix + path)).toBe("article.view");
       }
-      for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
-        expect(requiredAdminPermission(method, prefix + path)).toBeNull();
+      for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
+        const admitted = path.includes("/") ? ["PUT", "DELETE"].includes(method) : method === "POST";
+        expect(requiredAdminPermission(method, prefix + path)).toBe(admitted ? "article.manage" : null);
+      }
     }
-    for (const path of ["category_list", "category/1", "cms/create", "cms/edit/1", "cms/set_show/1", "cms/0",
+    for (const path of ["category_list", "category/0", "category/create", "cms/create", "cms/edit/1", "cms/set_show/1", "cms/0",
       "cms/01", "cms/2147483648", "cms/%31", "cms/1.0", "cms/:other", "cms/1/extra", "cms/1\n", "cms/"])
       expect(requiredAdminPermission("GET", prefix + path), path).toBeNull();
     for (const path of ["cms/cms", "/cms/cms", "/api/admin/cms/cms", "/ADMINAPI/cms/cms",
@@ -53,10 +59,13 @@ describe("exact legacy Admin CMS read aliases", () => {
     const relative = { ...menu, id: 1_900_000_002, apiUrl: "cms/cms/:id" };
     const category = { ...menu, id: 1_900_000_003, apiUrl: prefix + "category" };
     const current = { ...menu, id: 1_900_000_004, apiUrl: "article/list" };
-    const selected = vi.fn(() => Promise.resolve([menu, relative, category, current]));
+    const numeric = writes.flatMap(([verb, path], index) => [path, path.replace(":id", "<id>").replace(":status", "<status>"),
+      path.replace(":id", "7").replace(":status", "0")].map((suffix, i) =>
+        ({ ...menu, id: 1_900_000_005 + index * 3 + i, apiUrl: prefix + suffix, methods: verb.toUpperCase() })));
+    const selected = vi.fn(() => Promise.resolve([menu, relative, category, current, ...numeric]));
     const db = { select: () => ({ from: () => ({ where: selected }) }) };
     const service = new AdminPermissionService({ db } as unknown as Container);
-    for (const row of [menu, relative, category]) {
+    for (const row of [menu, relative, category, ...numeric]) {
       expect(canRetainOpaqueLegacyMenu(row)).toBe(true);
       expect(await service.resolveRulePermissionKeys(String(row.id))).toEqual([]);
     }
@@ -96,6 +105,8 @@ describe("exact legacy Admin CMS read aliases", () => {
     const detail = vi.spyOn(AdminArticleService.prototype, "detail").mockResolvedValue({
       ...row, content: "<p>fixture</p>", is_del: 0, share_title: "", share_synopsis: "", likes: 0, url: "" });
     const categories = vi.spyOn(AdminArticleService.prototype, "categories").mockResolvedValue({ list: [category], count: 1, page: 1, limit: 100 });
+    const categoryDetail = vi.spyOn(AdminArticleService.prototype, "categoryDetail").mockResolvedValue(category);
+    const relation = vi.spyOn(AdminArticleService.prototype, "setProduct").mockRejectedValue(Error("unexpected write"));
     const save = vi.spyOn(AdminArticleService.prototype, "save").mockRejectedValue(Error("unexpected write"));
     const remove = vi.spyOn(AdminArticleService.prototype, "remove").mockRejectedValue(Error("unexpected write"));
     const saveCategory = vi.spyOn(AdminArticleService.prototype, "saveCategory").mockRejectedValue(Error("unexpected write"));
@@ -117,30 +128,36 @@ describe("exact legacy Admin CMS read aliases", () => {
       expect(list.mock.calls).toEqual([[{ page: "1", limit: "20", cid: "8" }], [{ page: "1", limit: "20", cid: "8" }]]);
       expect(detail.mock.calls).toEqual([["7"], ["7"]]);
       expect(categories.mock.calls).toEqual([[{ page: "1", limit: "100" }], [{ page: "1", limit: "100" }]]);
-      for (const path of ["cms", "cms/7", "category"]) {
+      expect((await read(prefix + "category/8")).body).toMatchObject({ status: 200, data: category });
+      for (const path of ["cms", "cms/7", "category", "category/8"]) {
         const denied = await read(prefix + path, "config.view");
         expect(denied.body.status).toBe(400011); expect(denied.cache).toContain("no-store");
       }
       for (const path of ["cms?page=1&page=2", "cms?uid=1", "cms?cid=0", "cms/01", "cms/%37", "cms/7?page=1",
-        "cms/create", "category?limit=501", "category?cid=8"]) {
+        "cms/create", "category?limit=501", "category?cid=8", "category/0", "category/01", "category/%38", "category/8?cid=8"]) {
         const invalid = await read(prefix + path);
         expect(invalid.body.status, path).toBe(400); expect(invalid.cache).toContain("no-store");
       }
-      for (const [path, method] of [["category_list", "GET"], ["category/8", "GET"], ["cms/edit/7", "GET"],
-        ["cms/7/set_show/0", "GET"], ["cms", "POST"], ["cms/7", "PUT"], ["cms/7", "DELETE"], ["category", "POST"]])
+      for (const [path, method] of [["category_list", "GET"], ["cms/edit/7", "GET"], ["cms/7/set_show/0", "GET"],
+        ["cms/7", "PATCH"], ["category/8", "PATCH"]])
         expect((await read(prefix + path, "article.view", method)).body.status).toBe(501);
+      for (const [verb, template] of writes) {
+        const path = template.replace(":id", "7").replace(":status", "1");
+        expect((await read(prefix + path, "article.view", verb.toUpperCase())).body).toMatchObject({ status: 400011, data: null });
+      }
+      expect(categoryDetail.mock.calls).toEqual([["8"]]);
       expect(list).toHaveBeenCalledTimes(2); expect(detail).toHaveBeenCalledTimes(2); expect(categories).toHaveBeenCalledTimes(2);
-      for (const write of [save, remove, saveCategory, status, removeCategory]) expect(write).not.toHaveBeenCalled();
+      for (const write of [save, remove, saveCategory, status, removeCategory, relation]) expect(write).not.toHaveBeenCalled();
       const head = await app.request(prefix + "cms/7", { method: "HEAD", headers: { "x-fixture-permission": "article.view" } }, {} as Env);
       expect(head.status).toBe(200); expect(head.headers.get("Cache-Control")).toBe("private, no-store"); expect(await head.text()).toBe("");
     } finally { vi.restoreAllMocks(); }
   });
 
-  it("keeps the new registry closed and delegates only the existing article definition reads", () => {
+  it("pins the complete registry and keeps write handling outside the read compatibility controller", () => {
     const source = readFileSync("src/routes/adminapi.ts", "utf8");
     const controller = readFileSync("src/controllers/api/v1/AdminCmsReadCompatibilityController.ts", "utf8");
     expect([...source.matchAll(/adminapiRoutes\.(\w+)\("\/cms\/([^\"]+)"[^\n]+/g)].map(m => [m[1], m[2]])).toEqual([
-      ["get", "cms"], ["get", "cms/:id"], ["get", "category"],
+      ["get", "cms"], ["get", "cms/:id"], ["get", "category"], ["get", "category/:id"], ...writes,
     ]);
     for (const name of ["list", "detail", "categoryList"]) expect(controller).toContain("return AdminArticle." + name + "(c)");
     for (const name of ["save", "remove", "createCategory", "updateCategory", "categoryStatus", "removeCategory"])
