@@ -756,6 +756,8 @@ adminapiRoutes.get("/user/user/:id", privateExactAdminRead, adminAuth, AdminLega
 adminapiRoutes.get("/user/one_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.one);
 adminapiRoutes.get("/user/label/:uid", privateExactAdminRead, adminAuth, AdminLegacyUserRead.labels);
 adminapiRoutes.get("/user/visit_list/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.visits);
+adminapiRoutes.post("/user/set_group", privateExactAdminWrite, adminAuth, AdminLegacyUserAssignment.groupForm);
+adminapiRoutes.post("/user/set_label", privateExactAdminWrite, adminAuth, AdminLegacyUserAssignment.labelForm);
 adminapiRoutes.put("/user/save_set_group", privateExactAdminWrite, adminAuth, AdminLegacyUserAssignment.group);
 adminapiRoutes.put("/user/save_set_label", privateExactAdminWrite, adminAuth, AdminLegacyUserAssignment.addLabels);
 adminapiRoutes.post("/user/label/:uid", privateExactAdminWrite, adminAuth, AdminLegacyUserAssignment.labels);
@@ -1191,8 +1193,10 @@ adminapiRoutes.get("/feedback/:id", adminAuth, CustomerServiceCatalogController.
 adminapiRoutes.put("/feedback/:id", adminAuth, CustomerServiceCatalogController.adminFeedbackUpdate);
 adminapiRoutes.delete("/feedback/:id", adminAuth, CustomerServiceCatalogController.adminFeedbackDelete);
 adminapiRoutes.get("/app/routine", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineList);
+adminapiRoutes.get("/app/routine/create", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineCreate);
 adminapiRoutes.get("/app/routine/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineDetail);
 adminapiRoutes.get("/app/wechat/template", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatList);
+adminapiRoutes.get("/app/wechat/template/create", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatCreate);
 adminapiRoutes.get("/app/wechat/template/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatDetail);
 adminapiRoutes.get("/app/feedback", privateExactAdminRead, adminAuth, CustomerServiceCatalogController.legacyFeedbackList);
 adminapiRoutes.get("/app/feedback/:id/edit", privateExactAdminRead, adminAuth, CustomerServiceCatalogController.legacyFeedbackEdit);
