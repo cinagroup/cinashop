@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "ba6cf5693f3992fa5a1b403fd0277a464c65571d03160459078393d54bc273f1",
+  "adminRoutesSha256": "e545c5b02b9f14591a9748d417df22e798d7b5983afe628075732f1d7694ad15",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3422,
-    "matched": 1468,
-    "executableMatched": 1447,
+    "ts": 3423,
+    "matched": 1469,
+    "executableMatched": 1448,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 420
+    "actionableMissing": 419
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1507,
-        "matched": 773,
-        "executableMatched": 758,
+        "ts": 1508,
+        "matched": 774,
+        "executableMatched": 759,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 380
+        "actionableMissing": 379
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -182,6 +182,7 @@
         "GET /adminapi/export/supplierWaterExport": "AdminSupplierCapitalScreen.legacyExport",
         "GET /adminapi/export/supplierWaterRecord": "AdminSupplierBillScreen.legacyExport",
         "GET /adminapi/export/systemFormDataExport/:id": "AdminLegacyReferenceExport.formData",
+        "GET /adminapi/export/userAgent": "AdminPromoterDirectory.exportRoster",
         "GET /adminapi/export/userCommission": "AdminLegacyFinanceExport.userCommission",
         "GET /adminapi/export/userFinance": "AdminUserMoneyLedger.exportManifest",
         "GET /adminapi/export/userPoint": "AdminIntegralLog.exportManifest",
@@ -495,7 +496,6 @@
         "GET /adminapi/export/storeMerchant",
         "GET /adminapi/export/storeOrder",
         "GET /adminapi/export/storeProductCardTemplate",
-        "GET /adminapi/export/userAgent",
         "GET /adminapi/export/wechatUser",
         "GET /adminapi/file/file/move",
         "GET /adminapi/file/remove/qrcode",
@@ -829,7 +829,6 @@
           "GET /adminapi/export/storeMerchant",
           "GET /adminapi/export/storeOrder",
           "GET /adminapi/export/storeProductCardTemplate",
-          "GET /adminapi/export/userAgent",
           "GET /adminapi/export/wechatUser"
         ],
         "admin-legacy-sign-day-contract.md": [

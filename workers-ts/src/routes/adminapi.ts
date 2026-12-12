@@ -1408,6 +1408,7 @@ adminapiRoutes.delete("/activity/seckill-times/:id", adminAuth, AdminSeckillTime
 adminapiRoutes.get("/activity/seckill-activities", adminAuth, AdminSeckillActivity.list);
 adminapiRoutes.get("/activity/combinations", adminAuth, AdminCombination.list);
 adminapiRoutes.get("/activity/combinations/export", adminAuth, AdminCombinationStatistics.exportManifest);
+adminapiRoutes.get("/export/userAgent", privateExactAdminRead, adminAuth, AdminPromoterDirectory.exportRoster);
 adminapiRoutes.get("/export/divisionOrderExport", privateExactAdminRead, adminAuth, AdminDivisionOrderExport.manifest);
 adminapiRoutes.get("/export/storeProduct", privateExactAdminRead, adminAuth, AdminLegacyProductExport.storeProduct);
 adminapiRoutes.get("/export/expressList", privateExactAdminRead, adminAuth, AdminLegacyReferenceExport.expressList);
