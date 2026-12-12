@@ -128,7 +128,15 @@ describe("exact read-only historic decorative promotion definitions", () => {
         for (const path of ["list?page=1&page=2", "list?promotions_type=6", "list?page=01", "list?limit=51", "info/01", "info/%37", "info/7?uid=1"]) {
           const reply = await read(prefix(family) + path, permission); expect(reply.body.status, path).toBe(400); expect(reply.cache).toContain("no-store");
         }
-        for (const [path, method] of [["set_status/7/1", "GET"], ["save/7", "POST"], ["del/7", "DELETE"], ["list", "POST"],
+        for (const [path, method] of [["save/7", "POST"], ["del/7", "DELETE"]]) {
+          for (const denied of [permission, opposite, "activity.manage"]) {
+            const reply = await read(prefix(family) + path, denied, method);
+            expect(reply.body.status).toBe(400011); expect(reply.cache).toContain("no-store");
+          }
+          const malformed = await read(prefix(family) + path + "?owner=7", family + ".manage", method);
+          expect(malformed.body.status).toBe(400); expect(malformed.cache).toContain("no-store");
+        }
+        for (const [path, method] of [["set_status/7/1", "GET"], ["save/7", "GET"], ["del/7", "GET"], ["list", "POST"],
           ["info/7", "PUT"], ["info/7", "DELETE"], ["create", "GET"], ["info/7/extra", "GET"]])
           expect((await read(prefix(family) + path, family + ".manage", method)).body.status).toBe(501);
       }
@@ -146,12 +154,14 @@ describe("exact read-only historic decorative promotion definitions", () => {
     } finally { vi.restoreAllMocks(); }
   });
 
-  it("registers only four historic GET aliases and delegates existing read controllers", () => {
+  it("keeps four historic GET aliases separate from the four versioned writes", () => {
     const registry = readFileSync("src/routes/adminapi.ts", "utf8");
     const controller = readFileSync("src/controllers/api/v1/AdminDecorativeReadCompatibilityController.ts", "utf8");
     expect([...registry.matchAll(/adminapiRoutes\.(\w+)\("\/marketing\/(activity_frame|activity_background)\/([^\"]+)"/g)].map(m => [m[1], m[2], m[3]])).toEqual([
       ["get", "activity_frame", "list"], ["get", "activity_frame", "info/:id"],
+      ["post", "activity_frame", "save/:id"], ["delete", "activity_frame", "del/:id"],
       ["get", "activity_background", "list"], ["get", "activity_background", "info/:id"],
+      ["post", "activity_background", "save/:id"], ["delete", "activity_background", "del/:id"],
     ]);
     for (const target of ["Frame.list(c)", "Frame.detail(c)", "Background.list(c)", "Background.detail(c)"]) expect(controller).toContain("return " + target);
     for (const target of ["create", "update", "status", "remove", "products", "brands", "labels"]) {

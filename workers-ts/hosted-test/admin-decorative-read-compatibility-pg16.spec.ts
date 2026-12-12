@@ -144,7 +144,15 @@ it("serves only four historic decorative definition reads through actual scoped 
         const invalid=await request(legacy(f.name)+suffix,f.tokens[0]);
         expect(invalid.body.status,suffix).toBe(400); expect(invalid.body.data).toBeNull(); expect(invalid.cache).toContain("no-store");
       }
-      for (const [suffix,method] of [["set_status/"+f.active+"/0","GET"],["save/"+f.active,"POST"],["del/"+f.active,"DELETE"],
+      for (const [suffix,method] of [["save/"+f.active,"POST"],["del/"+f.active,"DELETE"]]) {
+        for (const token of [f.tokens[0], f.tokens[2], generic.token, ...f.deniedTokens]) {
+          const denial=await request(legacy(f.name)+suffix,token,method);
+          expect(denial.body.status,suffix).toBe(400011); expect(denial.body.data).toBeNull(); expect(denial.cache).toContain("no-store");
+        }
+        const invalid=await request(legacy(f.name)+suffix+"?owner=7",f.tokens[1],method);
+        expect(invalid.body.status,suffix).toBe(400); expect(invalid.body.data).toBeNull(); expect(invalid.cache).toContain("no-store");
+      }
+      for (const [suffix,method] of [["set_status/"+f.active+"/0","GET"],["save/"+f.active,"GET"],["del/"+f.active,"GET"],
         ["list","POST"],["info/"+f.active,"PUT"],["create","GET"],["info/"+f.active+"/extra","GET"]]) {
         const absent=await request(legacy(f.name)+suffix,f.tokens[1],method);
         expect(absent.body.status,suffix).toBe(501); expect(absent.body.data).toBeNull();
