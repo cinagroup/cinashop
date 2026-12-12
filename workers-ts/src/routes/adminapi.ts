@@ -47,6 +47,9 @@ import * as AdminLegacyCatalogExport from '@/controllers/api/v1/AdminLegacyCatal
 import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinanceExportController';
 import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionFormController';
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
+import * as AdminLegacyDiyRename from '@/controllers/api/v1/AdminLegacyDiyRenameController';
+import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserProfileController';
+import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
 import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrderTrackingController';
 import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySelectorController';
@@ -780,6 +783,8 @@ adminapiRoutes.delete("/merchant/store_staff/del/:id", adminAuth, AdminStore.sta
 adminapiRoutes.get("/user/list", adminAuth, AdminCrud.adminUserList);
 adminapiRoutes.get("/user/user", privateExactAdminRead, adminAuth, AdminCrud.adminUserList);
 adminapiRoutes.get("/user/user/type_header", privateExactAdminRead, adminAuth, AdminLegacyUserRead.sourceHeader);
+adminapiRoutes.get("/user/user/:id/edit", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.edit);
+adminapiRoutes.put("/user/user/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.update);
 adminapiRoutes.get("/user/user/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.detail);
 adminapiRoutes.get("/user/one_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.one);
 adminapiRoutes.get("/user/label/:uid", privateExactAdminRead, adminAuth, AdminLegacyUserRead.labels);
@@ -1142,6 +1147,7 @@ adminapiRoutes.get("/diy/get_category", privateExactAdminRead, adminAuth, AdminL
 adminapiRoutes.get("/diy/get_product", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.products);
 adminapiRoutes.get("/diy/get_by_category", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.byCategory);
 adminapiRoutes.get("/diy/newcomer_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.newcomers);
+adminapiRoutes.post("/diy/update/name/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyRename.rename);
 adminapiRoutes.get("/diy/get_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.pages);
 adminapiRoutes.get('/diy/get_product_category', AdminProductCategoryStyle.privateLegacyReadResponse, adminAuth, AdminProductCategoryStyle.legacyRead);
 adminapiRoutes.post("/diy/save_product_category", privateExactAdminWrite, adminAuth, AdminProductCategoryStyle.legacySave);
@@ -1822,6 +1828,8 @@ adminapiRoutes.get("/agent/division/apply/list", adminAuth, AdminDivision.applic
 adminapiRoutes.post("/agent/division/apply/examine/save", adminAuth, AdminDivision.applicationReview);
 adminapiRoutes.delete("/agent/division/apply/del/:id", adminAuth, AdminDivision.applicationDelete);
 adminapiRoutes.get("/notification/list", adminAuth, AdminNotification.templateList);
+adminapiRoutes.post("/setting/notification/save", privateExactAdminWrite, adminAuth, AdminLegacyNotificationWrite.save);
+adminapiRoutes.put("/setting/notification/set_status/:type/:status/:id", AdminLegacyNotificationWrite.privateStatus, adminAuth, AdminLegacyNotificationWrite.setStatus);
 adminapiRoutes.get("/setting/notification/index", privateExactAdminRead, adminAuth, AdminLegacyNotification.index);
 adminapiRoutes.get("/setting/notification/info", privateExactAdminRead, adminAuth, AdminLegacyNotification.info);
 adminapiRoutes.post("/notification/save", adminAuth, AdminNotification.templateSave);

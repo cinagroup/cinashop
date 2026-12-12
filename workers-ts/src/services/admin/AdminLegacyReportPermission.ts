@@ -132,6 +132,9 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/diy/update/name/:id', ['POST', 'dise.manage']],
+  ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
+  ['/adminapi/setting/notification/save', ['POST', 'notification.manage']],
   ['/adminapi/app/routine/:id', ['PUT', 'notification.manage']],
   ['/adminapi/app/wechat/template/:id', ['PUT', 'notification.manage']],
   ['/adminapi/app/routine', ['POST', 'notification.manage']],
@@ -194,6 +197,18 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  const profile = /^\/adminapi\/user\/user\/([^/]+)\/edit$/u.exec(path);
+  if (profile) {
+    const valid = profile[1] === ':id' || (/^[1-9][0-9]{0,9}$/u.test(profile[1]) && Number(profile[1]) <= 2147483647);
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'user.manage' : null;
+  }
+  const notification = '/adminapi/setting/notification/set_status/';
+  if (path.startsWith(notification)) {
+    const tail = path.slice(notification.length);
+    const inbox = /^is_system\/[01]\/([1-9][0-9]{0,9})$/u.exec(tail);
+    const valid = tail === ':type/:status/:id' || (inbox && Number(inbox[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'PUT' ? 'notification.manage' : null;
+  }
   const attributes = /^\/adminapi\/product\/product\/attrs\/([^/]+)\/(.*)$/u.exec(path);
   if (attributes) {
     const [, id, type] = attributes;
