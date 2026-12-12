@@ -18,7 +18,7 @@ type Info={info:FormListRow&{value:unknown[];default_value:string|null;is_del:nu
 type Options={id:number;name:string}[];
 type ResponseBody<T>={status:number;msg:string;data:T|null};
 
-it("registers only the three definition reads on actual Admin auth and disposable PG16, preserving config grants and existing DTOs without writes or submissions",async()=>{
+it("preserves three definition reads on actual Admin auth and disposable PG16 while denying write and submission access to viewers",async()=>{
   const db=container.db.$client,key=randomUUID(),password="form-definition-fixture";
   // Independent actual Admin session reader on the same verified disposable
   // hosted service, not a mocked production session or a real tenant/account.
@@ -103,8 +103,16 @@ it("registers only the three definition reads on actual Admin auth and disposabl
       const denied=await request(newPath,suffix,viewer.token);expect(denied.body.status,suffix).toBe(400);expect(denied.body.data).toBeNull();expect(denied.cache).toContain("no-store");
     }
     expect((await request(newPath,"info/"+deleted,viewer.token)).body.status).toBe(404);
-    for(const [suffix,method] of [["data/"+active,"GET"],["set_show/"+active+"/0","GET"],["save/"+active,"POST"],
-      ["update_name/"+active,"POST"],["del/"+active,"DELETE"],["index","POST"],["info/"+active+"/extra","GET"]]){
+    for(const [suffix,method] of [["save/"+active,"POST"],["update_name/"+active,"POST"],["del/"+active,"DELETE"],["data/"+active,"GET"]]){
+      for(const token of [viewer.token,numeric.token,unrelated.token]){
+        const denied=await request(newPath,suffix,token,method);
+        expect(denied.body.status).toBe(400011);expect(denied.body.data).toBeNull();expect(denied.cache).toContain("no-store");
+      }
+      const malformed=await request(newPath,suffix+"?uid=1&uid=2",manager.token,method);
+      expect(malformed.body.status).toBe(400);expect(malformed.body.data).toBeNull();expect(malformed.cache).toContain("no-store");
+    }
+    for(const [suffix,method] of [["set_show/"+active+"/0","GET"],["save/"+active,"GET"],
+      ["update_name/"+active,"GET"],["del/"+active,"GET"],["index","POST"],["info/"+active+"/extra","GET"]]){
       const response=await request(newPath,suffix,manager.token,method);expect(response.body.status,suffix).toBe(501);expect(response.body.data).toBeNull();
     }
     const head=await app.request(newPath+"info/"+active,{method:"HEAD",headers:{Authorization:"Bearer "+viewer.token}},env);

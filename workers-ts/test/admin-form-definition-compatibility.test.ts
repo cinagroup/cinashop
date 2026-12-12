@@ -16,7 +16,8 @@ import { adminapiRoutes } from "@/routes/adminapi";
 vi.mock("@/middleware/admin-runtime-auth", async () => {
   const { requiredAdminPermission } = await import("@/services/admin/AdminPermissionService");
   return { adminRuntimeAuthMiddleware: () => async (c: import("hono").Context, next: () => Promise<void>) => {
-    if (!requiredAdminPermission(c.req.method,c.req.routePath) || c.req.header("x-fixture-permission") !== "config.view")
+    const permission=requiredAdminPermission(c.req.method,c.req.routePath);
+    if (!permission || c.req.header("x-fixture-permission") !== permission)
       return c.json({ status: 400011, msg: "fixture denied", data: null });
     await next();
   } };
@@ -33,7 +34,8 @@ describe("exact legacy Admin form definition reads",()=>{
       }
       for(const method of ["POST","PUT","PATCH","DELETE","OPTIONS"])expect(requiredAdminPermission(method,prefix+path)).toBeNull();
     }
-    for(const path of ["data/1","set_show/1/1","save/1","update_name/1","del/1","unknown","index/extra","all_system_form/",
+    expect(requiredAdminPermission("GET",prefix+"data/1")).toBe("config.manage");
+    for(const path of ["data/0","data/01","set_show/1/1","save/1","update_name/1","del/1","unknown","index/extra","all_system_form/",
       "info/0","info/01","info/2147483648","info/%31","info/1.0","info/:other","info/1/extra","info/1\n"])
       expect(requiredAdminPermission("GET",prefix+path),path).toBeNull();
     for(const path of ["system/form/index","/system/form/index","/api/admin/system/form/index","/ADMINAPI/system/form/index",
@@ -107,7 +109,11 @@ describe("exact legacy Admin form definition reads",()=>{
       for(const suffix of ["index?page=1&page=2","index?uid=1","info/01","info/%37","info/7?type=2","all_system_form?limit=10"]){
         const invalid=await read(prefix+suffix);expect(invalid.body.status,suffix).toBe(400);expect(invalid.cache).toContain("no-store");
       }
-      for(const [suffix,method] of [["data/7","GET"],["set_show/7/0","GET"],["save/7","POST"],["update_name/7","POST"],["del/7","DELETE"],["index","POST"]])
+      for(const [suffix,method] of [["save/7","POST"],["update_name/7","POST"],["del/7","DELETE"],["data/7","GET"]]){
+        expect((await read(prefix+suffix,"config.view",method)).body.status).toBe(400011);
+        expect((await read(prefix+suffix+"?uid=1&uid=2","config.manage",method)).body.status).toBe(400);
+      }
+      for(const [suffix,method] of [["set_show/7/0","GET"],["save/7","GET"],["update_name/7","GET"],["del/7","GET"],["index","POST"]])
         expect((await read(prefix+suffix,"config.view",method)).body.status).toBe(501);
       expect(list).toHaveBeenCalledTimes(2);expect(info).toHaveBeenCalledTimes(2);expect(all).toHaveBeenCalledTimes(2);expect(data).not.toHaveBeenCalled();
     } finally {vi.restoreAllMocks();}
@@ -116,7 +122,8 @@ describe("exact legacy Admin form definition reads",()=>{
   it("keeps the new route registry closed and delegates only the immutable modern definitions",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),controller=readFileSync("src/controllers/api/v1/AdminFormDefinitionCompatibilityController.ts","utf8");
     expect([...source.matchAll(/adminapiRoutes\.(\w+)\("\/system\/form\/([^\"]+)"[^\n]+/g)].map(m=>[m[1],m[2]])).toEqual([
-      ["get","index"],["get","info/:id"],["get","all_system_form"]]);
+      ["get","index"],["get","info/:id"],["get","all_system_form"],
+      ["post","update_name/:id"],["post","save/:id"],["delete","del/:id"],["get","data/:id"]]);
     for(const target of ["adminSystemFormList","adminSystemFormInfo","adminSystemFormAll"])expect(controller).toContain("return AdminCrud."+target+"(c)");
     for(const forbidden of ["adminSystemFormData","adminSystemFormStatus","adminSystemFormSave","adminSystemFormDelete","adminSystemFormRename"])
       expect(controller).not.toContain(forbidden);

@@ -16,9 +16,16 @@ function canonicalInteger(value: string, min: number, max: number) {
 /** Request authorization only. The actual router supplies its absolute
  * mounted path (including :id); neither relative menu rules nor malformed
  * normalized spellings become permission grants. */
-export function legacyFormDefinitionRequestPermission(method: string, routePath: string): "config.view" | null {
-  if (!["GET", "HEAD"].includes(method.toUpperCase()) || !routePath.startsWith(PREFIX)) return null;
+export function legacyFormDefinitionRequestPermission(method: string, routePath: string): "config.view" | "config.manage" | null {
+  if (!routePath.startsWith(PREFIX)) return null;
   const suffix = routePath.slice(PREFIX.length);
+  const verb = method.toUpperCase();
+  const [operation, id, ...extra] = suffix.split("/");
+  if (extra.length) return null;
+  if (verb === "POST" && (operation === "save" || operation === "update_name") || verb === "DELETE" && operation === "del")
+    return id === ":id" || canonicalInteger(id, operation === "save" ? 0 : 1, 2_147_483_647) ? "config.manage" : null;
+  if (!["GET", "HEAD"].includes(verb)) return null;
+  if (operation === "data" && (id === ":id" || canonicalInteger(id, 1, 2_147_483_647))) return "config.manage";
   if (suffix === "index" || suffix === "all_system_form") return "config.view";
   const parts = suffix.split("/");
   return parts.length === 2 && parts[0] === "info"
