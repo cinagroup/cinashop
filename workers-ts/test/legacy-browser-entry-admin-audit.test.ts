@@ -246,11 +246,11 @@ it('binds the image POST to exactly one changed v1 digest and the full previous 
   expect(before).not.toContain('LegacyImageBase64');
   expect(current.backend.rootRouteSources[2]).toStrictEqual({ file, sha256: sha(Buffer.from(native)) });
   expect(previous.backend.rootRouteSources[2]).toStrictEqual({ file, sha256: sha(Buffer.from(before)) });
-  expect(current.backend.registeredRoutes).toHaveLength(2427);
+  expect(current.backend.registeredRoutes).toHaveLength(2434);
   const expected = structuredClone(previous);
   expected.backend.rootRouteSources[2]!.sha256 = sha(Buffer.from(native));
   expect(encode(current).equals(encode(expected))).toBe(true);
-  expect(sha(encode(previous))).toBe('360b8a0ee35309d991efe40f8d436255d90452dae8d53e7aee440d1a31619e63');
+  expect(sha(encode(previous))).toBe('926ddd494bfd206ed36a10253380b7901900e19d21cf5df41acc356ba2090283');
   const wrongRoot = physicalLive(), changed = physicalLive(), shifted = physicalLive();
   wrongRoot.backend.rootRouteSources.reverse();
   changed.backend.rootRouteSources[2]!.sha256 = '0'.repeat(64);

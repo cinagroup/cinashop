@@ -9,9 +9,10 @@ function read(kind: MarketingForm) {
     if (new URL(c.req.url).search) throw new ValidateException('营销表单不接受查询参数');
     return jsonOk(c, await marketingForm(c.get('container'), {
       id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
-    }, kind, c.req.param('id')));
+    }, kind, c.req.param(kind === 'createTemplate' ? 'type' : 'id')));
   };
 }
 export const integralCategory = read('integralCategory');
 export const publishTemplate = read('publishTemplate');
 export const issueStatus = read('issueStatus');
+export const createTemplate = read('createTemplate');

@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { COUPON_PRODUCT_SCOPE_FENCE_SQL } from '@/migrations/couponProductScopeFence';
 import { legacyCategory, storeBrand, storeCouponIssue, storeCouponProduct, storeCouponTemplate, storeCouponTemplateIssue,
-  systemMenus, systemRole } from '@/models/schema';
+  systemAdmin, systemMenus, systemRole, storeProductCategory } from '@/models/schema';
 import { AdminCouponTemplateService } from '@/services/admin/AdminCouponTemplateService';
 import * as forms from '@/services/admin/AdminLegacyMarketingFormService';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
@@ -20,11 +23,12 @@ const paired = 'coupon_template.view,' + publish, template = 'coupon_template.ma
 const reader = 'integral_category.view,coupon.view,coupon_template.view', unrelated = 'activity.manage,coupon_record.view,category.manage';
 const root = '/adminapi/marketing/', create = root + 'integral/category/create', publication = root + 'coupon/issue/';
 const status = (id: string | number) => root + 'coupon/released/' + id + '/status';
+const newTemplate = root + 'coupon/create/';
 const routes = [[create, category, category], [publication + '45001', paired, publish], [status(46002), issue, issue]] as const;
-const menus = routes.map(([apiUrl], index) => ({ apiUrl, id: 198721 + index, authType: 2, methods: 'GET' }));
+const menus = [...routes, ...['0', '1', '2'].map(type => [newTemplate + type])].map(([apiUrl], index) => ({ apiUrl, id: 198721 + index, authType: 2, methods: 'GET' }));
 const numeric = menus.map(menu => menu.id).join(',');
 const roles = [category, issue, publish, paired, template, reader, unrelated, numeric];
-type Form = { action: string; method: string; rules: { field: string; type: string; value: unknown }[] };
+type Form = { action: string; method: string; rules: { field: string; type: string; value: unknown; source?: { action: string } }[] };
 type Command = { id: number; issue_id: number; template_id: number };
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 beforeAll(async () => {
@@ -213,4 +217,132 @@ it('allows expired active issues to close only, and rejects a stale publication 
   const before = await snapshot();
   expect((await submit(old, paired)).status).toBe(400);
   expect(await snapshot()).toEqual(before);
+});
+
+it('matches the verified legacy creation wrapper and its exact three scope labels', async () => {
+  const fixture = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/bargain-records-source-binding-20261027.json'), 'utf8'));
+  const source: string = fixture.PHP_sources.find((row: { file: string }) => row.file === 'view/admin/src/api/marketing.js').raw_utf8;
+  expect(createHash('sha256').update(source).digest('hex')).toBe('bef418a916c1b5df20399b882593755dd7da13d630a98d888c09cb7853728f73');
+  const block = source.slice(source.indexOf('type:添加优惠券类型'), source.indexOf('export function couponCreateApi') + 160);
+  const labels = [...block.matchAll(/([012])：(通用|品类|商品)/gu)].map(match => [match[1], match[2]]);
+  expect(labels).toEqual([['0', '通用'], ['1', '品类'], ['2', '商品']]);
+  const wrapper = /function couponCreateApi\(type\)\s*\{\s*return request\(\{\s*url: `([^`]+)`,\s*method: 'get'\s*\}\)/u.exec(block);
+  expect(wrapper?.[1]).toBe('marketing/coupon/create/${type}');
+  for (const [type, label] of labels) {
+    const editor = await form('/adminapi/' + wrapper![1].replace('${type}', type), template);
+    expect(editor).toMatchObject({ title: '新增' + label + '优惠券模板', method: 'POST', action: 'marketing/coupon/save' });
+    expect(values(editor).scope_type).toBe(Number(type));
+  }
+});
+
+it('keeps all three template creation scopes distinct from issuance, record and numeric menu permissions', async () => {
+  const before = await snapshot();
+  for (const type of ['0', '1', '2']) {
+    const path = newTemplate + type;
+    for (const verb of ['GET', 'HEAD']) expect(requiredAdminPermission(verb, path)).toBe(template);
+    for (const verb of ['POST', 'PUT', 'DELETE']) expect(requiredAdminPermission(verb, path)).toBeNull();
+    for (const role of [null, 'customer', reader, unrelated, category, issue, paired, numeric]) {
+      const status = role === null ? ApiErrorCode.ERR_LOGIN : role === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH;
+      expect(await call(path, role)).toMatchObject({ status, data: null });
+    }
+    const head = await f.request(path, template, 'HEAD');
+    expect(head.headers.get('cache-control')).toContain('private, no-store');
+    expect(await head.text()).toBe('');
+    expect((await f.request('/api/admin/marketing/coupon/create/' + type, template)).status).toBe(404);
+    expect((await call(path + '?category_id=4001', template)).status).toBe(400);
+    const body = await f.request(path, template, 'GET', undefined, { 'content-length': '1' });
+    expect(await body.json()).toMatchObject({ status: 400, data: null });
+  }
+  for (const bad of ['00', '01', '-1', '%30', '%31', '3', '0.0', '2147483648']) {
+    expect(await call(newTemplate + bad, template)).toMatchObject({ status: 400, data: null });
+  }
+  expect(await snapshot()).toEqual(before);
+});
+
+it('verifies platform authority before showing options, including when grants change between admission and snapshot', async () => {
+  const id = 8100 + roles.indexOf(template);
+  const handler = forms.marketingForm;
+  const gate = vi.spyOn(forms, 'marketingForm');
+  try {
+    await f.db.update(systemAdmin).set({ divisionId: 14 }).where(eq(systemAdmin.id, id));
+    expect(await call(newTemplate + '1', template)).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+    await f.db.update(systemAdmin).set({ divisionId: 0 }).where(eq(systemAdmin.id, id));
+    gate.mockImplementationOnce(async (...args) => {
+      await f.db.update(systemRole).set({ rules: reader }).where(eq(systemRole.id, id));
+      return handler(...args);
+    });
+    expect(await call(newTemplate + '1', template)).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+    expect(gate).toHaveBeenCalledTimes(2);
+  } finally {
+    gate.mockRestore();
+    await f.db.update(systemAdmin).set({ divisionId: 0 }).where(eq(systemAdmin.id, id));
+    await f.db.update(systemRole).set({ rules: template }).where(eq(systemRole.id, id));
+  }
+});
+
+it('submits the three editor payloads through the existing template writer without issuing coupons', async () => {
+  const issues = await f.db.select().from(storeCouponIssue).orderBy(storeCouponIssue.id);
+  for (const type of [0, 1, 2]) {
+    const path = newTemplate + type;
+    const before = await snapshot();
+    const editor = await form(path, template);
+    expect(editor).toMatchObject({ action: 'marketing/coupon/save', method: 'POST' });
+    expect(values(editor)).toEqual({ request_id: expect.any(String), title: '', scope_type: type,
+      category_id: 0, product_ids: [], coupon_price: '', use_min_price: '0.00', valid_days: 1, sort: 0, status: 1 });
+    expect(values(await form(path, template)).request_id).not.toEqual(values(editor).request_id);
+    const categoryRule = editor.rules.find(rule => rule.field === 'category_id');
+    const productRule = editor.rules.find(rule => rule.field === 'product_ids');
+    expect(categoryRule?.type).toBe(type === 1 ? 'select' : 'hidden');
+    expect(productRule?.type).toBe(type === 2 ? 'select' : 'hidden');
+    const changes = { title: '模板' + type, coupon_price: '3.5', category_id: 0, product_ids: [] as number[] };
+    if (type === 1) {
+      expect(categoryRule).toMatchObject({ options: [{ value: 4001, label: '真实商品分类', pid: 0 }] });
+      changes.category_id = 4001;
+    }
+    if (type === 2) {
+      expect(productRule).toMatchObject({ props: { multipleLimit: 100 },
+        source: { action: 'marketing/coupon-templates/products', value: 'id', label: 'store_name' } });
+      const source = productRule!.source!;
+      const candidates = await call<{ list: { id: number }[] }>('/adminapi/' + source.action + '?page=1&limit=15', template);
+      expect(candidates.status).toBe(200);
+      changes.product_ids = candidates.data.list.map(row => row.id);
+      expect(changes.product_ids).toEqual([4101, 4100]);
+    }
+    expect(await snapshot()).toEqual(before);
+    const invalid = type === 0 ? [{ category_id: 4001 }, { product_ids: [4100] }] :
+      type === 1 ? [{ category_id: 4002 }, { category_id: 0 }] :
+      [{ product_ids: [4102] }, { product_ids: [] }, { product_ids: [{ id: 4100 }] }, { product_ids: [4100, 4100] }];
+    for (const bad of [...invalid, { coupon_price: '0' }, { valid_days: 3651 }, { request_id: '' }])
+      expect((await submit(editor, template, { ...changes, ...bad })).status).toBe(400);
+    expect((await submit(editor, issue, changes)).status).toBe(ApiErrorCode.ERR_AUTH);
+    expect(await snapshot()).toEqual(before);
+    const saved = await submit(editor, template, changes);
+    expect(saved.status, saved.msg).toBe(200);
+    const [stored] = await f.db.select().from(storeCouponTemplate).where(eq(storeCouponTemplate.id, saved.data.id));
+    expect(stored).toMatchObject({ title: changes.title, scopeType: type, categoryId: changes.category_id,
+      productIds: type === 2 ? '4100,4101' : '', couponPrice: '3.50', useMinPrice: '0.00', validDays: 1, status: 1 });
+    const after = await snapshot();
+    expect(await submit(editor, template, changes)).toEqual(saved);
+    expect((await submit(editor, template, { ...changes, sort: 1 })).status).toBe(400);
+    expect(await snapshot()).toEqual(after);
+  }
+  expect(await f.db.select().from(storeCouponIssue).orderBy(storeCouponIssue.id)).toEqual(issues);
+}, 20000);
+
+it('checks visible ancestors and rejects an option hidden between opening and submission', async () => {
+  await f.db.insert(storeProductCategory).values([
+    { id: 4200, pid: 4002, cateName: '隐藏父类下的可见项' },
+    { id: 4201, cateName: '供应商分类', relationId: 17, type: 2 },
+  ]);
+  try {
+    const editor = await form(newTemplate + '1', template);
+    expect(JSON.stringify(editor)).not.toMatch(/隐藏|供应商分类/);
+    await f.db.update(storeProductCategory).set({ isShow: 0 }).where(eq(storeProductCategory.id, 4001));
+    const before = await snapshot();
+    expect((await submit(editor, template, { title: '失效候选', coupon_price: '2', category_id: 4001 })).status).toBe(400);
+    expect(await snapshot()).toEqual(before);
+  } finally {
+    await f.db.update(storeProductCategory).set({ isShow: 1 }).where(eq(storeProductCategory.id, 4001));
+    for (const id of [4200, 4201]) await f.db.delete(storeProductCategory).where(eq(storeProductCategory.id, id));
+  }
 });

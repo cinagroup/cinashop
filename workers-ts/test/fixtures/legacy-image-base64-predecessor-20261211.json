@@ -1,7 +1,7 @@
 {
   "schema": "legacy-image-base64-predecessor/v1",
-  "predecessorCommit": "58124acc5169b6fbe705e82c74a6b28eb5fb1137",
-  "predecessorTree": "596ad5dc1bdd6ddb743600d8b84191b163aa9218",
+  "predecessorCommit": "adf88edca8c90efa7ede5eae2eae314e52bbd97f",
+  "predecessorTree": "ea80e3eba43eeee24dcd91319a9c5c46a04348a1",
   "sources": [
     {
       "file": "workers-ts/src/routes/v1/index.ts",
@@ -56,16 +56,16 @@
   ],
   "report": {
     "current": {
-      "bytes": 851648,
-      "sha256": "4a8d5d76d97c6ba6207d26c5d056b5dfed9bc705c1b2dfb60e8e43b39adaa04c",
-      "gitBlobSha1": "f6c1b0e18c0d7426d9cdf2d77f38559d9b191ef4"
+      "bytes": 853048,
+      "sha256": "2b273b7613a150eaf2d8e186901a4630701f1d5f82f34e9b3d850fb6cbced81a",
+      "gitBlobSha1": "c6478cf390bf4be7db265a37fd55ce6779df6fe5"
     },
     "predecessor": {
-      "bytes": 851648,
-      "sha256": "360b8a0ee35309d991efe40f8d436255d90452dae8d53e7aee440d1a31619e63",
-      "gitBlobSha1": "9f7e3eeab34bb20d5ba6923c988db9bd4134df93"
+      "bytes": 853048,
+      "sha256": "926ddd494bfd206ed36a10253380b7901900e19d21cf5df41acc356ba2090283",
+      "gitBlobSha1": "937d29f88de162d7f7ad8eea3200da085e09b089"
     },
     "rootRouteIndex": 2,
-    "routeCount": 2427
+    "routeCount": 2434
   }
 }

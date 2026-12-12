@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '4e3f73a0ef5e667f86edaac32faaca0d015a945dd34092a3698676a98909af99') {
+if (sha(operationsRaw) !== '6fe1938266b99bc248e3b05f851b32020b3dccaec4fdc603b75e93b5078bb507') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -96,7 +96,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[5].predecessor.sha256 !== '45665ac63051776727f67efdb994f9e03333958beaa6f39f9f7c90802b053069'
   || operations.sources[6].predecessor.sha256 !== '4e7c0452cf39c0b9f26e16ef413a21c94415cf58876a6a741dd4046afcd82738'
   || operations.sources[7].predecessor.sha256 !== '16cee577838288e80ed4678fa548a7fa58ad047d070acd52a61efd6e012de61c'
-  || operations.report.insertions.length !== 311
+  || operations.report.insertions.length !== 318
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -104,7 +104,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
 // A consumer POST changes the v1 source digest, but no Admin registration.
 // Project its source and the Staff test reader before the older exact leaves.
 const imageRaw = readFileSync(resolve(__dirname, '../fixtures/legacy-image-base64-predecessor-20261211.json'));
-if (sha(imageRaw) !== 'd86193a20b8bc0e0f484ac153731ea58561dfee3e5649f26415b51fa3bc62bf0') {
+if (sha(imageRaw) !== '72dec3c1ac1e2eb67447e3b0a0ab036f0297e6fea809009b4909f99ac14fd943') {
   throw Error('Legacy image base64 historical proof differs');
 }
 const image = JSON.parse(decode(imageRaw));
@@ -112,8 +112,8 @@ const route = image.sources[0];
 const suffix = "import * as LegacyImageBase64 from '@/controllers/api/v1/LegacyImageBase64Controller';\n"
   + "v1Routes.post('/image_base64', LegacyImageBase64.convert);\n";
 if (image.schema !== 'legacy-image-base64-predecessor/v1'
-  || image.predecessorCommit !== '58124acc5169b6fbe705e82c74a6b28eb5fb1137'
-  || image.predecessorTree !== '596ad5dc1bdd6ddb743600d8b84191b163aa9218'
+  || image.predecessorCommit !== 'adf88edca8c90efa7ede5eae2eae314e52bbd97f'
+  || image.predecessorTree !== 'ea80e3eba43eeee24dcd91319a9c5c46a04348a1'
   || JSON.stringify(image.sources.map(row => row.file)) !== JSON.stringify([
     'workers-ts/src/routes/v1/index.ts', 'workers-ts/test/admin-staff-source-binding.test.ts',
   ])

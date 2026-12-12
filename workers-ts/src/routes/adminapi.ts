@@ -49,6 +49,8 @@ import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionForm
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
 import * as AdminPromoterDirectory from '@/controllers/api/v1/AdminLegacyPromoterDirectoryController';
 import * as AdminLegacyDiyRename from '@/controllers/api/v1/AdminLegacyDiyRenameController';
+import * as AdminLegacyUserLevelGrant from '@/controllers/api/v1/AdminLegacyUserLevelGrantController';
+import * as AdminLegacyShortVideo from '@/controllers/api/v1/AdminLegacyShortVideoController';
 import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserProfileController';
 import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
@@ -784,6 +786,8 @@ adminapiRoutes.delete("/merchant/store_staff/del/:id", adminAuth, AdminStore.sta
 adminapiRoutes.get("/user/list", adminAuth, AdminCrud.adminUserList);
 adminapiRoutes.get("/user/user", privateExactAdminRead, adminAuth, AdminCrud.adminUserList);
 adminapiRoutes.get("/user/user/type_header", privateExactAdminRead, adminAuth, AdminLegacyUserRead.sourceHeader);
+adminapiRoutes.get("/user/give_level/:id", privateExactAdminRead, adminAuth, AdminLegacyUserLevelGrant.form);
+adminapiRoutes.put("/user/save_give_level/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserLevelGrant.save);
 adminapiRoutes.get("/user/user/:id/edit", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.edit);
 adminapiRoutes.put("/user/user/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.update);
 adminapiRoutes.get("/user/user/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.detail);
@@ -2043,6 +2047,11 @@ adminapiRoutes.delete("/marketing/full-gifts/:id", adminAuth, AdminFullGift.remo
 
 // Independent issuers: copying creates a new definition, never edits the source.
 adminapiRoutes.get("/marketing/coupon-issues", adminAuth, AdminCouponIssue.list);
+adminapiRoutes.get("/marketing/video/index", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.list);
+adminapiRoutes.get("/marketing/video/info/:id", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.info);
+adminapiRoutes.get("/marketing/video/comment", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.comments);
+adminapiRoutes.get("/marketing/video/comment/reply/:id", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.replies);
+adminapiRoutes.get("/marketing/coupon/create/:type", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.createTemplate);
 adminapiRoutes.get("/marketing/coupon/issue/:id", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.publishTemplate);
 adminapiRoutes.get("/marketing/coupon/released/:id/status", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.issueStatus);
 adminapiRoutes.get("/marketing/coupon/released", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.issueList);
