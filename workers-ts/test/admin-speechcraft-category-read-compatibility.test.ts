@@ -194,10 +194,12 @@ describe("exact historic platform speechcraft and local WeChat category definiti
         [category,"PUT","speechcraft.manage"],[category+"/8","PATCH","speechcraft.manage"],[category+"/8/edit","GET","speechcraft.manage"],
         [qr+"/save","PUT","wechat_qrcode.manage"],[qr+"/del/9","POST","wechat_qrcode.manage"],
         ["/adminapi/app/wechat_qrcode/info/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/list","POST","wechat_qrcode.manage"],
-        ["/adminapi/app/wechat_qrcode/user_list/9","PUT","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/statistic/9","DELETE","wechat_qrcode.manage"]])
+        ["/adminapi/app/wechat_qrcode/user_list/9","PUT","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/statistic/9","DELETE","wechat_qrcode.manage"],
+        ["/adminapi/app/wechat_qrcode/del/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/set_status/9/1","POST","wechat_qrcode.manage"]])
         expect((await request(app,path,key,method)).body.status,path).toBe(501);
       for(const [path,method] of [[qr+"/save","POST"],[qr+"/del/9","DELETE"],["/adminapi/app/wechat_qrcode/list","GET"],
-        ["/adminapi/app/wechat_qrcode/user_list/9","GET"],["/adminapi/app/wechat_qrcode/statistic/9","GET"]]){
+        ["/adminapi/app/wechat_qrcode/user_list/9","GET"],["/adminapi/app/wechat_qrcode/statistic/9","GET"],
+        ["/adminapi/app/wechat_qrcode/del/9","DELETE"],["/adminapi/app/wechat_qrcode/set_status/9/1","PUT"]]){
         const key=method==="GET"?"speechcraft.manage":"wechat_qrcode.view";
         expect((await request(app,path,key,method)).body,path).toMatchObject({status:400011,data:null});
       }
@@ -211,6 +213,7 @@ describe("exact historic platform speechcraft and local WeChat category definiti
         ["get","/app/wechat_qrcode/cate/list"],["get","/app/wechat_qrcode/cate/create/:id"],
         ["post","/app/wechat_qrcode/cate/save"],["delete","/app/wechat_qrcode/cate/del/:id"],["get","/app/wechat_qrcode/list"],
         ["get","/app/wechat_qrcode/user_list/:qid"],["get","/app/wechat_qrcode/statistic/:qid"],
+        ["delete","/app/wechat_qrcode/del/:id"],["put","/app/wechat_qrcode/set_status/:id/:status"],
       ]);
     }finally{vi.restoreAllMocks();}
   });

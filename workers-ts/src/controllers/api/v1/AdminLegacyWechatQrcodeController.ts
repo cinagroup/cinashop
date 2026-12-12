@@ -56,6 +56,26 @@ export async function deleteCategory(c: C) {
   return jsonOk(c, null, '删除成功');
 }
 
+// Only the path identifies the target and the desired state. Neither command
+// saves reply content nor invokes the provider to issue or refresh a code.
+function channelCommand(c: C) {
+  const request = c.req.raw;
+  if (/[?#]/u.test(request.url) || request.body !== null || request.headers.has('transfer-encoding')
+    || (request.headers.get('content-length') ?? '0') !== '0')
+    throw new ValidateException('渠道码操作不接受查询参数或请求体');
+  return new WechatQrcodeAdminService(c.get('container'), c.env);
+}
+
+export async function deleteChannel(c: C) {
+  await channelCommand(c).deleteChannel(c.req.param('id'));
+  return jsonOk(c, null, '删除成功');
+}
+
+export async function setChannelStatus(c: C) {
+  await channelCommand(c).setChannelStatus(c.req.param('id'), c.req.param('status'));
+  return jsonOk(c, null, '设置成功');
+}
+
 export async function channelList(c: C) {
   const values = page(c, ['name', 'cate_id', 'status']);
   if (values.status) integer(values.status, 0, 1);

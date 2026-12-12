@@ -16,14 +16,15 @@ const view = 'wechat_qrcode.view', manage = 'wechat_qrcode.manage', adjacent = '
 const actions = [
   ['GET', '/list', view], ['GET', '/user_list/:qid', view], ['GET', '/statistic/:qid', view],
   ['POST', '/cate/save', manage], ['DELETE', '/cate/del/:id', manage],
+  ['DELETE', '/del/:id', manage], ['PUT', '/set_status/:id/:status', manage],
 ] as const;
 const menus = actions.map(([methods, path], index) => ({
-  id: 9601 + index, authType: 2, apiUrl: base + path.replace(':qid', '<qid>').replace(':id', '<id>'), methods,
+  id: 9601 + index, authType: 2, apiUrl: base + path.replace(':qid', '<qid>').replace(':id', '<id>').replace(':status', '<status>'), methods,
 }));
 const numeric = menus.map(row => row.id).join(',');
 const start = Date.parse('2026-09-30T00:00:00+08:00') / 1000;
 
-describe('legacy WeChat QR categories, local catalog, distinct visitors and event totals', () => {
+describe('legacy WeChat QR categories, channel management, distinct visitors and event totals', () => {
   let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
   const observed = [
     vi.spyOn(OfficialAccountQrcodeService.prototype, 'status'),
@@ -87,7 +88,7 @@ describe('legacy WeChat QR categories, local catalog, distinct visitors and even
   }
 
   it.each(actions)('requires a dedicated grant for %s %s, never inferring one from a newly executable menu', async (verb, suffix, grant) => {
-    const path = suffix.replace(':qid', '31').replace(':id', '21');
+    const path = suffix.replace(':qid', '31').replace(':id', suffix.startsWith('/cate/') ? '21' : '31').replace(':status', '0');
     for (const value of [suffix, path]) expect(requiredAdminPermission(verb, base + value)).toBe(grant);
     for (const actor of [null, 'customer', adjacent, numeric, ...(grant === manage ? [view, '9700'] : [])]) {
       const status = actor === null ? ApiErrorCode.ERR_LOGIN : actor === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH;
@@ -150,6 +151,63 @@ describe('legacy WeChat QR categories, local catalog, distinct visitors and even
       expect(await call('/cate/create/' + id)).toMatchObject({ status: 404, data: null });
       expect(await f.db.select().from(wechatQrcodeCate).where(eq(wechatQrcodeCate.id, id))).toMatchObject([{ cateName: 'Revised', isDel: 1 }]);
     } finally { await f.db.delete(wechatQrcodeCate).where(eq(wechatQrcodeCate.id, id)); }
+  });
+
+  it('switches only the target status and retires the channel without touching its cache, replies or visitor records', async () => {
+    const set = (id: number, value: number) => call('/set_status/' + id + '/' + value, manage, 'PUT');
+    const remove = (id: number) => call('/del/' + id, manage, 'DELETE');
+    const expected = (status: number, isDel = 0) => ({
+      ...original, channels: original.channels.map(row => row.id === 31 ? { ...row, status, isDel } : row),
+    });
+    for (const id of [33, 999]) {
+      expect(await set(id, 1)).toMatchObject({ status: 404, data: null });
+      expect(await remove(id)).toMatchObject({ status: 404, data: null });
+    }
+    try {
+      for (const status of [0, 0, 1]) {
+        expect(await set(31, status)).toEqual({ status: 200, msg: '设置成功', data: null });
+        expect(await snapshot()).toEqual(expected(status));
+        expect(await call('/list?name=Entry%25&status=' + status)).toMatchObject({ data: { count: 1, list: [{ id: 31, status }] } });
+      }
+      expect(await remove(31)).toEqual({ status: 200, msg: '删除成功', data: null });
+      expect(await remove(31)).toMatchObject({ status: 404, data: null });
+      expect(await set(31, 1)).toMatchObject({ status: 404, data: null });
+      expect(await call('/list')).toMatchObject({ data: { count: 1, list: [{ id: 32 }] } });
+      for (const suffix of ['/statistic/31', '/user_list/31']) expect(await call(suffix)).toMatchObject({ status: 404, data: null });
+      expect(await snapshot()).toEqual(expected(0, 1));
+    } finally {
+      await f.db.update(wechatQrcode).set({ status: 1, isDel: 0 }).where(eq(wechatQrcode.id, 31));
+    }
+  });
+
+  it('accepts no alternate target, state, payload, or declared request body for channel commands', async () => {
+    for (const [verb, path] of [['PUT', '/set_status/31/0'], ['DELETE', '/del/31']]) {
+      for (const id of ['0', '031', '%33%31', '-1', '2147483648'])
+        expect(await call(path.replace('31', id), manage, verb)).toMatchObject({ status: 400, data: null });
+      for (const suffix of ['?', '?id=32', '?status=1']) expect(await call(path + suffix, manage, verb)).toMatchObject({ status: 400, data: null });
+      for (const body of [{}, { id: 32, status: 1 }, ' '])
+        expect(await call(path, manage, verb, body)).toMatchObject({ status: 400, data: null });
+      for (const header of ['content-length', 'transfer-encoding']) {
+        const response = await f.request(base + path, manage, verb, undefined, { [header]: header === 'content-length' ? '12' : 'chunked' });
+        expect(await response.json()).toMatchObject({ status: 400, data: null });
+      }
+    }
+    for (const status of ['01', '2', '%30', '-1', 'false'])
+      expect(await call('/set_status/31/' + status, manage, 'PUT')).toMatchObject({ status: 400, data: null });
+  });
+
+  it('rolls back a rejected channel update and protects SQL diagnostics', async () => {
+    await f.exec('ALTER TABLE wechat_qrcode ADD CONSTRAINT reject_channel CHECK (id <> 31 OR status = 1)');
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      for (const [verb, path] of [['PUT', '/set_status/31/0'], ['DELETE', '/del/31']]) {
+        expect(await call(path, manage, verb)).toEqual({ status: 500, msg: '系统繁忙,请稍后再试', data: null });
+        expect(await snapshot()).toEqual(original);
+      }
+    } finally {
+      quiet.mockRestore();
+      await f.exec('ALTER TABLE wechat_qrcode DROP CONSTRAINT reject_channel');
+    }
   });
 
   it('rejects malformed IDs, unknown or repeated filters, invalid calendar dates and ambiguous writes', async () => {
