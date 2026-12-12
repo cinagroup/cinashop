@@ -9,23 +9,23 @@
 | 接口域 | 旧路由 | 原待补 | 本轮新增 | 现可执行 | 已注册但不可用 | 退役 | 现待补 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | api | 457 | 4 | 0 | 446 | 6 | 1 | 4 |
-| admin | 1153 | 689 | 166 | 615 | 15 | 0 | 523 |
+| admin | 1153 | 689 | 179 | 628 | 15 | 0 | 510 |
 | supplier | 182 | 31 | 0 | 139 | 0 | 12 | 31 |
 | kefu | 63 | 0 | 0 | 60 | 0 | 3 | 0 |
 | out | 41 | 0 | 0 | 41 | 0 | 0 | 0 |
 | erp | 8 | 8 | 0 | 0 | 0 | 0 | 8 |
-| 合计 | 1904 | 732 | 166 | 1301 | 21 | 16 | 566 |
+| 合计 | 1904 | 732 | 179 | 1314 | 21 | 16 | 553 |
 
-[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 只列其中已核实的部分合同缺口，不能再加一次。按本轮三个检查点，累计补入 120、155、166 条，剩余 612、577、566 条。所有新增都在平台后台。带 supplier 前缀的后台接口仍要求平台管理员身份。
+[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 只列其中已核实的部分合同缺口，不能再加一次。按本轮四个检查点，累计补入 120、155、166、179 条，剩余 612、577、566、553 条。所有新增都在平台后台。带 supplier 前缀的后台接口仍要求平台管理员身份。
 
 ## 代码和复核入口
 
 | Admin 路径首段 | 数量 | 业务边界和记录 |
 | --- | ---: | --- |
 | marketing | 49 | [秒杀读](admin-seckill-legacy-read-contract.md)和[写](admin-seckill-legacy-write-contract.md)、[拼团砍价](admin-combination-bargain-legacy-write-contract.md)、[积分](admin-integral-legacy-operations.md)、[优惠券](admin-legacy-coupon-export-20261211.md)、[分域促销](admin-promotions-legacy-contract.md)、[套餐](admin-discount-package-legacy-write-contract.md)、[边框背景](admin-decorative-legacy-write-contract.md)及[状态确认](admin-legacy-marketing-status-contract.md) |
-| user | 16 | [用户目录及足迹](admin-user-legacy-reads.md)、[分组及标签](admin-user-legacy-assignments.md)、[状态与账户](admin-user-legacy-account.md)、[付费会员](admin-legacy-membership-20261211.md) |
+| user | 22 | [用户目录及足迹](admin-user-legacy-reads.md)、[分组及标签](admin-user-legacy-assignments.md)、[状态与账户](admin-user-legacy-account.md)、[付费会员](admin-legacy-membership-20261211.md)、[会员卡与套餐状态](admin-legacy-membership-status.md)、[权益](admin-membership-right-legacy-write-contract.md)、[协议](admin-legacy-membership-agreement.md) |
 | supplier | 16 | [统计及资金流水](admin-supplier-reports-legacy.md)、[账单](admin-supplier-bills-legacy.md)、[凭证表单](admin-supplier-transfer-form.md)、[订单和拆单](admin-supplier-orders-legacy.md) |
-| app | 15 | [话术](admin-speechcraft-legacy-write-contract.md)、[二维码本地报表](admin-wechat-qrcode-legacy-contract.md)、[反馈](admin-feedback-legacy-contract.md) |
+| app | 22 | [话术](admin-speechcraft-legacy-write-contract.md)、[二维码本地报表](admin-wechat-qrcode-legacy-contract.md)、[反馈](admin-feedback-legacy-contract.md)、[本地图文与关键词](admin-wechat-content-legacy-contract.md) |
 | finance | 12 | [充值](admin-recharge-legacy-reads.md)、[佣金及资金账本](admin-legacy-ledger-entry.md)、[提现](admin-withdrawal-legacy-routes.md) |
 | cms | 10 | [栏目和内容](admin-cms-legacy-write-contract.md) |
 | order | 9 | [销售订单详情与拆分](admin-order-legacy-detail-reads.md)、[发票](admin-invoice-legacy-routes.md)、[同城配送记录](admin-city-delivery-records-legacy-contract.md) |

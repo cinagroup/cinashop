@@ -10,7 +10,7 @@ type Route = { method: string; path: string };
 const base = resolve(import.meta.dirname, '..');
 const read = (file: string) => readFileSync(resolve(base, file));
 const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
-const decoder = new TextDecoder('utf-8', { fatal: true });
+const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const authority = read('audit/legacy-route-authority.json');
 const routes = JSON.parse(decoder.decode(authority)).surfaces as Record<string, Route[]>;
 const snapshot = JSON.parse(decoder.decode(read('audit/legacy-api-continuation-20261211.json'))) as {
