@@ -6,6 +6,7 @@ import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
 import { assertInvoiceWriteEvidence, invoiceWriteAmount, lockSingleOrderInvoice } from '@/services/order/InvoiceWriteGuard';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { assertAdminInvoiceGuestIdentity } from './AdminInvoiceRedNoteService';
+import { supplierFinanceSnapshot, visibleSupplierInvoice, type AdminSupplierFinanceScope } from './AdminSupplierFinanceScope';
 
 type Invoice = typeof storeOrderInvoice.$inferSelect;
 type Order = typeof storeOrder.$inferSelect;
@@ -354,20 +355,53 @@ export class AdminInvoiceService {
     });
   }
 
-  /** Count all matching applications before pagination. These filters can
-   * overlap (pending is a subset of unissued), as on the invoice list. */
-  async chart(parameters: URLSearchParams) {
+  /** Platform staff viewing supplier orders only. Never expose the processing
+   * revision or bank/contact data through this read-only selector. */
+  async supplierList(parameters: URLSearchParams, scope: AdminSupplierFinanceScope) {
     const query = parseQuery(parameters);
-    const bucket = (status: NonNullable<Query['status']>) =>
-      sql`COUNT(*) FILTER (WHERE ${invoiceStatus(status)})`.mapWith(Number);
+    const predicate = and(invoicePredicate(query), visibleSupplierInvoice(scope));
+    return this.invoiceRead(scope, async tx => {
+      const [total] = await tx.select({ count: count() }).from(storeOrderInvoice)
+        .innerJoin(storeOrder, eq(storeOrder.id, storeOrderInvoice.orderId)).where(predicate);
+      const list = await tx.select({
+        id: storeOrderInvoice.id, order_db_id: storeOrder.id, order_number: storeOrder.orderId,
+        supplier_id: storeOrder.supplierId, template_id: storeOrderInvoice.invoiceId, uid: storeOrderInvoice.uid,
+        category: storeOrderInvoice.category, name: storeOrderInvoice.name, type: storeOrderInvoice.type,
+        header_type: storeOrderInvoice.headerType, is_invoice: storeOrderInvoice.isInvoice,
+        invoice_number: storeOrderInvoice.invoiceNumber, invoice_amount: storeOrderInvoice.invoiceAmount,
+        invoice_time: storeOrderInvoice.invoiceTime, add_time: storeOrderInvoice.addTime,
+        is_pay: storeOrderInvoice.isPay, is_refund: storeOrderInvoice.isRefund,
+      }).from(storeOrderInvoice).innerJoin(storeOrder, eq(storeOrder.id, storeOrderInvoice.orderId))
+        .where(predicate).orderBy(desc(storeOrderInvoice.addTime), desc(storeOrderInvoice.id))
+        .limit(query.limit).offset(query.offset);
+      return { list, count: total.count, page: query.page, limit: query.limit };
+    });
+  }
+
+  private invoiceRead<T>(scope: AdminSupplierFinanceScope | undefined, read: (tx: DbClient) => Promise<T>) {
+    if (scope) return supplierFinanceSnapshot(this.container, scope, 'invoice.view', async tx => {
+      await deadlines(tx);
+      return read(tx);
+    });
     return withTx(this.container, async tx => {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
       await deadlines(tx);
+      return read(tx);
+    });
+  }
+
+  /** Count all matching applications before pagination. These filters can
+   * overlap (pending is a subset of unissued), as on the invoice list. */
+  async chart(parameters: URLSearchParams, scope?: AdminSupplierFinanceScope) {
+    const query = parseQuery(parameters);
+    const bucket = (status: NonNullable<Query['status']>) =>
+      sql`COUNT(*) FILTER (WHERE ${invoiceStatus(status)})`.mapWith(Number);
+    return this.invoiceRead(scope, async tx => {
       const [totals] = await tx.select({
         all: count(), pending: bucket('pending'), unissued: bucket(0),
         issued: bucket(1), rejected: bucket(-1), refunded: bucket('refunded'),
       }).from(storeOrderInvoice).leftJoin(storeOrder, eq(storeOrder.id, storeOrderInvoice.orderId))
-        .where(invoicePredicate(query));
+        .where(and(invoicePredicate(query), scope && visibleSupplierInvoice(scope)));
       return totals;
     });
   }
@@ -383,15 +417,14 @@ export class AdminInvoiceService {
 
   /** The legacy invoice page's order dialog, bound to a paid invoice request.
    * This is deliberately not an alias of the generic order.detail capability. */
-  async orderInfo(invoiceIdInput: unknown) {
+  async orderInfo(invoiceIdInput: unknown, scope?: AdminSupplierFinanceScope) {
     const invoiceId = id(invoiceIdInput);
-    return withTx(this.container, async tx => {
-      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
-      await deadlines(tx);
+    return this.invoiceRead(scope, async tx => {
       const [invoice] = await tx.select({ id: storeOrderInvoice.id, uid: storeOrderInvoice.uid,
         orderId: storeOrderInvoice.orderId, category: storeOrderInvoice.category,
         isPay: storeOrderInvoice.isPay, isDel: storeOrderInvoice.isDel })
-        .from(storeOrderInvoice).where(eq(storeOrderInvoice.id, invoiceId)).limit(1);
+        .from(storeOrderInvoice).leftJoin(storeOrder, eq(storeOrder.id, storeOrderInvoice.orderId))
+        .where(and(eq(storeOrderInvoice.id, invoiceId), scope && visibleSupplierInvoice(scope))).limit(1);
       if (!invoice || invoice.isDel !== 0) throw new NotFoundException('发票申请不存在');
       if (invoice.category !== 'order' || invoice.isPay !== 1 || !Number.isSafeInteger(invoice.uid)||invoice.uid<0||invoice.uid>MAX_ID||invoice.orderId <= 0) {
         throw new ValidateException('发票申请未付款或关联异常，不能读取订单信息');
@@ -464,7 +497,7 @@ export class AdminInvoiceService {
       if (memberDiscount !== null && memberDiscount > 999_999_999_999n) {
         throw new ValidateException('订单会员优惠快照超出金额边界');
       }
-      return { invoice_id: invoiceId,
+      return { invoice_id: invoiceId, ...(scope ? { supplier_id: order.supplierId } : {}),
         order: { id: order.id, order_number: order.orderId, uid: order.uid, pid: order.pid,
           status: order.status, refund_status: order.refundStatus,
           total_num: order.totalNum, total_price: order.totalPrice,
