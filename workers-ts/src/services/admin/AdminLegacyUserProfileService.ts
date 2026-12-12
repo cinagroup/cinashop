@@ -106,6 +106,7 @@ export class AdminLegacyUserProfileService {
       page: '用户管理', action: JSON.stringify({ target: await outRequestHash({ uid }) }), addTime: Math.floor(Date.now() / 1000) };
     const [saved] = await tx.insert(systemLog).values(entry).returning({ id: systemLog.id });
     if (!saved || saved.id < 1) throw Error('用户资料审计写入失败');
+    await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
     const [log] = await tx.select().from(systemLog).where(eq(systemLog.id, saved.id));
     if (!log || (Object.keys(entry) as (keyof typeof entry)[]).some(key => log[key] !== entry[key]))
       throw Error('用户资料审计回执不完整');

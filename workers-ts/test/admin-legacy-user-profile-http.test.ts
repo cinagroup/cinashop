@@ -246,6 +246,23 @@ it('rolls back on audit loss, unauthorized side effects, owner changes or an in-
   }
 });
 
+it('does not let a deferred trigger invalidate a verified nickname or its audit at commit', async () => {
+  const before = await snapshot(), body = { ...(await form()).input, uid: 1, nickname: '新昵称' };
+  for (const [statement, status] of [
+    ['UPDATE "user" SET integral=integral+1 WHERE uid=1;', 409],
+    ["UPDATE system_log SET action='private-late' WHERE id=NEW.id;", 500],
+    ["UPDATE system_role SET rules='user.view' WHERE id=8100;", ApiErrorCode.ERR_AUTH],
+  ] as const) {
+    await f.exec('CREATE FUNCTION late_profile() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN ' + statement
+      + ' RETURN NEW; END $$; CREATE CONSTRAINT TRIGGER late_profile AFTER INSERT ON system_log'
+      + ' DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION late_profile()');
+    try { expect((await put(body)).status, statement).toBe(status); }
+    finally { await f.exec('DROP TRIGGER late_profile ON system_log; DROP FUNCTION late_profile()'); }
+    expect(await snapshot()).toEqual(before);
+    expect((await f.db.select().from(systemRole).where(eq(systemRole.id, 8100)))[0].rules).toBe(manage);
+  }
+});
+
 it('retains the shared conflict and timeout response boundaries without partial data or DML', async () => {
   const before = await snapshot(), { input } = await form();
   for (const [code, expected] of [['55P03', 409], ['57014', 503]] as const) {
