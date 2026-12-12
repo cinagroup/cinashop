@@ -93,10 +93,10 @@ describe('Admin supplier directory forms reuse the existing editor and save prot
     for (const id of [101, 102, 404]) expect((await get(base + '/' + id + '/edit')).status).toBe(404);
     expect((await get(base + '/103/edit')).status).toBe(409);
     for (const [role, status] of [['1459', ApiErrorCode.ERR_AUTH], ['1460', 400]] as const) {
-      expect((await (await f.request(base + '/100', role, 'PUT', '{}')).json()).status).toBe(status);
+      expect((await (await f.request(base + '/100', role, 'PUT', '{}')).json<{ status: number }>()).status).toBe(status);
     }
-    expect((await (await f.request(base + '/100', view)).json()).status).toBe(200);
-    expect((await (await f.request('/api/admin/supplier/supplier/create', admin)).json()).status).toBe(400);
+    expect((await (await f.request(base + '/100', view)).json<{ status: number }>()).status).toBe(200);
+    expect((await (await f.request('/api/admin/supplier/supplier/create', admin)).json<{ status: number }>()).status).toBe(400);
   });
 
   it('restores the exact editor, options and immutable account/revision while keeping password fields empty and reads side-effect free', async () => {
