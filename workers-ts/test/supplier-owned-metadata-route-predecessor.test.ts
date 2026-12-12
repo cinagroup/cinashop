@@ -47,11 +47,11 @@ describe('exact Supplier-owned metadata route successor', () => {
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-invoice-route-predecessor-20261211.json'))))
       .toBe('2343b64c88e9d912f80ad77f1f193e671786c30a801fd6c0535ac2ec24241b83');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-sheet-info-route-predecessor-20261212.json'))))
-      .toBe('2108b2dbde60d0b73c7a0cc2719ce4c26ec1dd083de327f51ed56a7cf1f0b198');
+      .toBe('7e3280c9941a0dbe589c80a5a0d4e677ad6a6bce14334241e6ccd943d54a012b');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-copyright-route-predecessor-20261212.json'))))
-      .toBe('e6acc99af2cce0eec8abecd5787641d2565d2d74df0d16b5c5e5fff9e6dbfbda');
+      .toBe('0b1dbab74b76c0e015b772288631434410030be0fa6e4b854af998c8abf3c370');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-waybill-template-route-predecessor-20261212.json'))))
-      .toBe('e003e3dbbd934557cc42fc3a515d390be37b855d4ad1708e073189f5eec37924');
+      .toBe('017b7b10fc4a412ba158d2d1d67ce287585e2c347a41bd075f0be5bdd32b861b');
     expect(sha(current)).toBe('4977a0dbfef3f80acac653000fa3c899f7f4c0d1e42e882ea574c0e51c014f6b');
     expect(copyrightSource).toBe(templateLines.reduce((s, line) => s.replace(line, ''), current));
     expect(copyrightSource).not.toContain('/order/express/temp');
