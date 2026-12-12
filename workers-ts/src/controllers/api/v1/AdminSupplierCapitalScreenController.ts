@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
+import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { AdminSupplierCapitalScreenService, type CapitalRemarkActor } from '@/services/admin/AdminSupplierCapitalScreenService';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -43,4 +44,24 @@ export async function remark(c: C) {
   if (!/^[1-9]\d*$/.test(raw)) throw new ValidateException('流水 ID 无效');
   const body = await readBoundedJsonObject(c.req.raw, 2 * 1024);
   return jsonOk(c, await service(c).remark(Number(raw), body, actor(c)), '备注成功');
+}
+
+/** The old browser sent date where PHP read data. Never drop either
+ * selector silently, or export more than the requested range. */
+export async function legacyExport(c: C) {
+  noStore(c);
+  const params = new URL(c.req.url).searchParams;
+  if (params.has('date')) {
+    if (params.has('data') || params.getAll('date').length !== 1) throw new ValidateException('流水导出日期重复');
+    params.set('data', params.get('date')!);
+    params.delete('date');
+  }
+  return jsonOk(c, await service(c).export(params));
+}
+
+export async function legacyRemark(c: C) {
+  noStore(c);
+  const body = await legacyWriteBody(c.req.raw, 2048);
+  return jsonOk(c, await service(c).remark(Number(c.req.param('id')), body, actor(c),
+    '/adminapi/supplier/flowing_water/mark/:id'), '备注成功');
 }

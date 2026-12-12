@@ -4,6 +4,7 @@ import { createContainerFromDb, type Container } from '../src/lib/di';
 import type { Env } from '../src/env';
 import { storeOrder, storeOrderRefund, systemAdmin, systemMenus, systemRole, systemSupplier } from '../src/models/schema';
 import { AdminPermissionService, requiredAdminPermission } from '../src/services/admin/AdminPermissionService';
+import { ApiErrorCode } from '../src/utils/errors';
 import { createToken, md5 } from '../src/utils/jwt';
 import { financePostgres } from './helpers/financePostgres';
 
@@ -97,8 +98,15 @@ it('maps only the exact legacy statistics menu despite the shared uniqueAuth', a
   expect(await perms.resolveRulePermissionKeys('1439')).not.toContain('supplier_order_statistics.view');
   expect(perms.buildMenus(new Set(['supplier_order_statistics.view'])).map(row => row.path))
     .toEqual(['/supplier/order-statistics']);
-  expect(requiredAdminPermission('GET', '/adminapi/supplier/home/header'))
-    .not.toBe('supplier_order_statistics.view');
+  const path = 'supplier/home/header';
+  expect(requiredAdminPermission('GET', '/adminapi/' + path)).toBe('supplier_order_statistics.view');
+  expect(requiredAdminPermission('GET', '/api/admin/' + path)).not.toBe('supplier_order_statistics.view');
+  for (const role of ['legacyList', 'capitalOnly'] as const) {
+    expect((await request('/adminapi', role, path + '?' + time)).body).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+  }
+  expect((await request('/adminapi', 'legacyStatistics', path + '?' + time)).body).toMatchObject({
+    status: 200, data: { payPrice: '6.00', payCount: 1, refundCount: 0 },
+  });
 });
 
 it('rejects malformed time and extraneous query parameters', async () => {

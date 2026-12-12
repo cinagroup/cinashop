@@ -4,6 +4,7 @@ import { createContainerFromDb, type Container } from '../src/lib/di';
 import type { Env } from '../src/env';
 import { supplierFlowingWater, systemAdmin, systemLog, systemMenus, systemRole, systemSupplier, user } from '../src/models/schema';
 import { AdminPermissionService, requiredAdminPermission } from '../src/services/admin/AdminPermissionService';
+import { ApiErrorCode } from '../src/utils/errors';
 import { createToken, md5 } from '../src/utils/jwt';
 import { financePostgres } from './helpers/financePostgres';
 
@@ -96,7 +97,7 @@ it.each(['/adminapi', '/api/admin'])('routes read and guarded remark through %s 
   expect(stale.body.status).toBe(409);
 });
 
-it('rejects malformed inputs and keeps old broad routes unavailable', async () => {
+it('rejects malformed inputs, confines the legacy ledger to capital readers and keeps the unscoped export unavailable', async () => {
   expect((await request('/adminapi', 'reader', 'supplier/capital-screen/list?page=1&page=2')).body.status)
     .not.toBe(200);
   expect((await request('/adminapi', 'reader', 'supplier/capital-screen/export?page=1')).body.status)
@@ -105,7 +106,16 @@ it('rejects malformed inputs and keeps old broad routes unavailable', async () =
     { remark: 'x', expected_remark: '' })).body.status).not.toBe(200);
   expect((await request('/adminapi', 'writer', 'supplier/capital-screen/remark/1', 'PUT',
     { remark: 'x' })).body.status).not.toBe(200);
-  expect((await request('/adminapi', 'reader', 'supplier/flowing_water/list')).body.status).not.toBe(200);
+  const path = 'supplier/flowing_water/list';
+  expect(requiredAdminPermission('GET', '/adminapi/' + path)).toBe('supplier_capital.view');
+  for (const role of ['billOnly', 'platformOnly'] as const) {
+    expect((await request('/adminapi', role, path)).body).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+  }
+  for (const role of ['reader', 'legacyPage'] as const) {
+    expect((await request('/adminapi', role, path)).body).toMatchObject({ status: 200,
+      data: { count: 1, list: [{ id: 1, order_id: 'A-1', number: '6.00' }] } });
+  }
+  expect((await request('/api/admin', 'reader', path)).body.status).not.toBe(200);
   expect((await request('/adminapi', 'reader', 'supplierWaterExport')).body.status).not.toBe(200);
 });
 

@@ -75,8 +75,9 @@ function query(parameters: URLSearchParams, exportMode: boolean): CapitalQuery {
   // a literal 0 means supplier_id=0 and must never broaden the result scope.
   const supplierId = rawSupplier === null || rawSupplier === '' ? null
     : rawSupplier === '0' ? 0 : positiveInt(rawSupplier, '供应商', 0, MAX_INT);
-  const keyword = (parameters.get('keyword') ?? '').trim();
-  if ([...keyword].length > 80 || /[\u0000-\u001f\u007f]/u.test(keyword)) throw new ValidateException('流水搜索词无效');
+  const rawKeyword = parameters.get('keyword') ?? '';
+  const keyword = rawKeyword.trim();
+  if ([...keyword].length > 80 || /[\p{Cc}]/u.test(rawKeyword)) throw new ValidateException('流水搜索词无效');
   const page = exportMode ? 1 : positiveInt(parameters.get('page'), '页码', 1, 1000);
   const limit = exportMode ? MAX_EXPORT_ROWS + 1 : positiveInt(parameters.get('limit'), '每页条数', 20, 100);
   const offset = (page - 1) * limit;
@@ -102,7 +103,7 @@ function scopedWhere(input: CapitalQuery): SQL {
     const pattern = `%${input.keyword.replace(/[\\%_]/g, '\\$&')}%`;
     conditions.push(or(ilike(supplierFlowingWater.orderId, pattern),
       sql`EXISTS (SELECT 1 FROM "user" keyword_user WHERE keyword_user.uid=${supplierFlowingWater.uid}
-        AND keyword_user.delete_time IS NULL AND
+        AND keyword_user.is_del=0 AND keyword_user.delete_time IS NULL AND
         (keyword_user.nickname ILIKE ${pattern} OR keyword_user.uid::text ILIKE ${pattern}))`)!);
   }
   return and(...conditions)!;
@@ -127,7 +128,7 @@ const selection = {
 
 function rows(tx: DbClient, where: SQL, limit: number, offset = 0) {
   return tx.select(selection).from(supplierFlowingWater)
-    .leftJoin(user, and(eq(user.uid, supplierFlowingWater.uid), isNull(user.deleteTime)))
+    .leftJoin(user, and(eq(user.uid, supplierFlowingWater.uid), eq(user.isDel, 0), isNull(user.deleteTime)))
     .leftJoin(systemSupplier, eq(systemSupplier.id, supplierFlowingWater.supplierId))
     .where(where).orderBy(desc(supplierFlowingWater.id)).limit(limit).offset(offset);
 }
@@ -138,7 +139,7 @@ function displayTime(epoch: number) {
 
 /** Worker split/refund materialization stores machine lineage in this same column. */
 export function isMachineLineageRemark(value: string): boolean {
-  if (!value.startsWith('{')) return false;
+  if (!value.trimStart().startsWith('{')) return false;
   try {
     const parsed: unknown = JSON.parse(value);
     return !!parsed && typeof parsed === 'object' && 'version' in parsed &&
@@ -151,7 +152,7 @@ function record(row: Awaited<ReturnType<typeof rows>>[number]) {
     order_id: row.orderId, link_id: row.linkId, trade_time: displayTime(row.tradeTime || row.addTime),
     number: row.number, pm: row.pm, uid: row.uid, user_nickname: row.nickname || '游客',
     type_name: row.type === 1 ? '支付订单' : row.type === 2 ? '退款订单' : '其他类型',
-    pay_type_name: PAY_NAMES[row.payType] ?? '其他方式', remark: row.remark,
+    pay_type_name: Object.hasOwn(PAY_NAMES, row.payType) ? PAY_NAMES[row.payType] : '其他方式', remark: row.remark,
     remark_editable: !isMachineLineageRemark(row.remark) };
 }
 
@@ -161,7 +162,7 @@ function csvSafe(value: string) {
 }
 
 function validRemark(value: unknown, label: string, max: number, allowEmpty: boolean): string {
-  if (typeof value !== 'string' || [...value].length > max || /[\u0000-\u0009\u000b-\u001f\u007f]/u.test(value) ||
+  if (typeof value !== 'string' || [...value].length > max || /[\u0000-\u0009\u000b-\u001f\u007f\p{Cs}]/u.test(value) ||
     (!allowEmpty && !value.trim())) throw new ValidateException(`${label}无效`);
   return value;
 }
@@ -212,12 +213,15 @@ export class AdminSupplierCapitalScreenService {
     });
   }
 
-  async remark(id: number, body: Record<string, unknown>, actor: CapitalRemarkActor) {
+  async remark(id: number, body: Record<string, unknown>, actor: CapitalRemarkActor,
+    path: '/adminapi/supplier/capital-screen/remark/:id' | '/adminapi/supplier/flowing_water/mark/:id'
+      = '/adminapi/supplier/capital-screen/remark/:id') {
     if (!Number.isSafeInteger(id) || id <= 0 || id > MAX_INT) throw new ValidateException('流水 ID 无效');
     if (!Number.isSafeInteger(actor.id) || actor.id <= 0) throw new ValidateException('管理员身份无效');
     if (Object.keys(body).some(key => !['remark', 'expected_remark'].includes(key)) ||
       !Object.hasOwn(body, 'expected_remark')) throw new ValidateException('备注请求字段无效');
     const remark = validRemark(body.remark, '备注', 200, false);
+    if (isMachineLineageRemark(remark)) throw new ValidateException('备注不能伪造系统血缘记录');
     const expected = validRemark(body.expected_remark, '原备注', 512, true);
     return withTx(this.container, async tx => {
       await tx.execute(sql`SELECT set_config('lock_timeout','2000ms',true),
@@ -236,7 +240,7 @@ export class AdminSupplierCapitalScreenService {
         .returning({ id: supplierFlowingWater.id, remark: supplierFlowingWater.remark });
       if (!updated) throw new HttpApiException('备注已变更，请刷新后重试', 409, 409);
       await tx.insert(systemLog).values({ adminId: actor.id, adminName: actor.name.slice(0, 64),
-        path: '/adminapi/supplier/capital-screen/remark/:id', page: '/supplier/capital-flow',
+        path, page: '/supplier/capital-flow',
         method: 'PUT', action: `supplier_capital.remark.update;id=${id};length=${[...remark].length}`,
         ip: actor.ip.slice(0, 45), type: 'supplier_capital', addTime: Math.floor(Date.now() / 1000) });
       return updated;
