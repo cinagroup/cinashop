@@ -1,0 +1,106 @@
+{
+  "schema": "admin-promoter-list-predecessor/v1",
+  "predecessorCommit": "22710592a9e30804dc206c5209f278b99a8e3ac3",
+  "predecessorTree": "92db6763c6c5b321ffc53bf0160a713b3c23f566",
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 140075,
+        "sha256": "b1bc2faef67a47ff33f66be36fad358531f53682d8e254b2b7f46178a9b8948b",
+        "gitBlobSha1": "994650965095ab58510aef722c427f9d88c32459"
+      },
+      "predecessor": {
+        "bytes": 139871,
+        "sha256": "b24243411d25f3737b272bf7ed87412bf05e1842ff0936e19f31b3412c346e79",
+        "gitBlobSha1": "684fa2e94f0569048adbe85b5789c29e7087e5dd"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3060,
+          "afterBase64": "aW1wb3J0IHsgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkIH0gZnJvbSAiQC9taWRkbGV3YXJlL3ByaXZhdGUtZXhhY3QtYWRtaW4tcmVhZCI7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 118904,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvYWdlbnQvcHJvbW90ZXIvYXBwbHkvbGlzdCIsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBQcm9tb3RlckFwcGxpY2F0aW9uQ29udHJvbGxlci5hZG1pbkxpc3QpOwo=",
+          "beforeBase64": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminPermissionService.ts",
+      "current": {
+        "bytes": 159904,
+        "sha256": "113b9e0fc60210389d754007fadb10490aafd2fa576168366620aaeb09cad6df",
+        "gitBlobSha1": "bf39ca8c8a097f475536b10958557f3dd0135426"
+      },
+      "predecessor": {
+        "bytes": 159563,
+        "sha256": "33ee688d001b2324c33e97498848799806d9ba0e574fc35bac66c76461fcbbc0",
+        "gitBlobSha1": "d4daf98e1943b6f7b140afefd75aab2f09166db6"
+      },
+      "inverseEdits": [
+        {
+          "offset": 38650,
+          "afterBase64": "Y29uc3QgbGVnYWN5UHJvbW90ZXJMaXN0UGF0aCA9ICIvYWRtaW5hcGkvYWdlbnQvcHJvbW90ZXIvYXBwbHkvbGlzdCI7Cgo=",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 38813,
+          "afterBase64": "ICBpZiAocm91dGVQYXRoID09PSBsZWdhY3lQcm9tb3Rlckxpc3RQYXRoKSB7CiAgICByZXR1cm4gWyJHRVQiLCAiSEVBRCJdLmluY2x1ZGVzKG1ldGhvZC50b1VwcGVyQ2FzZSgpKSA/ICJkaXN0cmlidXRpb24udmlldyIgOiBudWxsOwogIH0K",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 106906,
+          "afterBase64": "ICAvLyBUaGlzIHJlcXVlc3QgYWxpYXMgd2FzIG5ldmVyIGEgZGlzdHJpYnV0aW9uIGdyYW50IGZvciBudW1lcmljIEFQSSBtZW51cy4KICBpZiAoYXBpVXJsID09PSBsZWdhY3lQcm9tb3Rlckxpc3RQYXRoKSByZXR1cm4gbnVsbDsK",
+          "beforeBase64": ""
+        }
+      ]
+    }
+  ],
+  "report": {
+    "current": {
+      "bytes": 787652,
+      "sha256": "b17bd1085003a3f341dacc38a3ed8eace7abcdc6c77863a1853c6b8faa50fa28",
+      "gitBlobSha1": "8ef34bee36eee4c28ed1edc558bee27bb1d5483a"
+    },
+    "predecessor": {
+      "bytes": 787442,
+      "sha256": "41a5aef0cbde449c0e0f3c62a3d0951bc4cde7e83158718fb3cce46d6ff2ed73",
+      "gitBlobSha1": "475bc52afebd77fb1c061564e7d5b220f7855005"
+    },
+    "routeFile": "workers-ts/src/routes/adminapi.ts",
+    "currentBackendSha256": "b1bc2faef67a47ff33f66be36fad358531f53682d8e254b2b7f46178a9b8948b",
+    "predecessorBackendSha256": "b24243411d25f3737b272bf7ed87412bf05e1842ff0936e19f31b3412c346e79",
+    "currentRouteCount": 2110,
+    "predecessorRouteCount": 2109,
+    "addedRoute": {
+      "index": 990,
+      "route": {
+        "method": "GET",
+        "path": "/agent/promoter/apply/list",
+        "line": 1430,
+        "handler": "PromoterApplicationController.adminList",
+        "availability": "executable"
+      }
+    },
+    "retainedRouteLineShifts": [
+      [
+        0,
+        990,
+        1
+      ],
+      [
+        990,
+        1191,
+        2
+      ],
+      [
+        1191,
+        2109,
+        0
+      ]
+    ]
+  }
+}

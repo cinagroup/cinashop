@@ -6,7 +6,7 @@ import {describe,expect,it} from 'vitest';
 import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-audit';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {restoreD313LegacyBrowserEntryAdminReport as restore} from './helpers/legacyBrowserEntryAdminAudit';
-import {projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreAdminProductShippingTemplateReport} from './helpers/adminProductShippingTemplateAdminAudit';
+import {projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
@@ -65,8 +65,9 @@ describe('D313 actual legacy product-category style GET route audit',()=>{
 });
 
 it('binds the exact D322 freight-template GET and every unchanged source and route to D316',()=>{
- const current=physicalLive(),raw=encode(current);
- const predecessorBytes=restoreAdminProductShippingTemplateReport(raw);
+ const raw=restoreAdminPromoterListReport(encode(physicalLive()));
+ const current=JSON.parse(decodeMembershipAuditBytes(raw)) as ReturnType<typeof physicalLive>;
+ const predecessorBytes=restoreD322FreightReport(raw);
  const predecessor=JSON.parse(decodeMembershipAuditBytes(predecessorBytes)) as typeof current;
  const added={method:'GET',path:'/product/product/get_template',line:507,handler:'AdminProductShippingTemplateOptions.legacy',availability:'executable'};
  expect(current.backend.registeredRoutes).toHaveLength(2109);
@@ -74,7 +75,7 @@ it('binds the exact D322 freight-template GET and every unchanged source and rou
  expect(current.backend.registeredRoutes.filter(row=>row.handler===added.handler)).toStrictEqual([added]);
  expect(current.backend.registeredRoutes[248]).toStrictEqual(added);
  for(const row of [{file:current.backend.file,sha256:current.backend.sha256},...current.backend.rootRouteSources,...current.frontendSources]){
-  expect(sha(Buffer.from(readFileSync(resolve(root,row.file),'utf8').replace(/\r\n?/gu,'\n'))),row.file).toBe(row.sha256);
+  expect(sha(Buffer.from(projectAdminPromoterListPredecessor(row.file,readFileSync(resolve(root,row.file),'utf8')).replace(/\r\n?/gu,'\n'))),row.file).toBe(row.sha256);
  }
  const retained=current.backend.registeredRoutes.filter((_,index)=>index!==248);
  expect(retained.map((row,index)=>({...row,line:row.line-(index<248?1:index<1190?2:0)}))).toEqual(predecessor.backend.registeredRoutes);
@@ -83,7 +84,7 @@ it('binds the exact D322 freight-template GET and every unchanged source and rou
  expect(current.calls).toEqual(predecessor.calls);
  expect(current.counts).toEqual(predecessor.counts);
 
- const file=current.backend.file,source=readFileSync(resolve(root,file),'utf8');
+ const file=current.backend.file,physical=readFileSync(resolve(root,file),'utf8'),source=projectAdminPromoterListPredecessor(file,physical);
  const priorSource=projectAdminProductShippingTemplatePredecessor(file,source);
  expect(sha(Buffer.from(priorSource))).toBe(predecessor.backend.sha256);
  expect(priorSource).toBe(source
@@ -92,8 +93,45 @@ it('binds the exact D322 freight-template GET and every unchanged source and rou
  expect(projectAdminProductShippingTemplatePredecessor('./'+file,source)).toBe(source);
  for(const bad of [priorSource,source+'\n',source+'\ud800'])
   expect(()=>projectAdminProductShippingTemplatePredecessor(file,bad)).toThrow('Freight template complete current source differs');
- const shifted=physicalLive();shifted.backend.registeredRoutes[248]!.line++;
+ const shifted=structuredClone(current);shifted.backend.registeredRoutes[248]!.line++;
  for(const bad of [predecessorBytes,encode(shifted),Buffer.concat([raw,Buffer.from('\n')])])
-  expect(()=>restoreAdminProductShippingTemplateReport(bad)).toThrow('complete current source differs');
- expect(readFileSync(resolve(root,file),'utf8')).toBe(source);
+  expect(()=>restoreD322FreightReport(bad)).toThrow('complete current source differs');
+ expect(readFileSync(resolve(root,file),'utf8')).toBe(physical);
+});
+
+it('retains only the promoter application list read and preserves the full D322 Admin inventory',()=>{
+ const current=physicalLive(), raw=encode(current), bytes=restoreAdminPromoterListReport(raw);
+ const prior=JSON.parse(decodeMembershipAuditBytes(bytes)) as typeof current;
+ const added={method:'GET',path:'/agent/promoter/apply/list',line:1430,handler:'PromoterApplicationController.adminList',availability:'executable'};
+ const routes=current.backend.registeredRoutes;
+ expect(routes).toHaveLength(2110);
+ expect(routes[990]).toEqual(added);
+ expect(routes.filter(row=>row.path.startsWith('/agent/promoter/'))).toEqual([added]);
+ const retained=routes.filter((_,index)=>index!==990);
+ expect(retained.map((row,index)=>({...row,line:row.line-(index<990?1:index<1191?2:0)}))).toEqual(prior.backend.registeredRoutes);
+ expect(current.backend.rootRouteSources).toEqual(prior.backend.rootRouteSources);
+ expect(current.frontendSources).toEqual(prior.frontendSources);
+ expect(current.calls).toEqual(prior.calls);
+ expect(current.counts).toEqual(prior.counts);
+ const file=current.backend.file, source=readFileSync(resolve(root,file),'utf8');
+ expect(sha(Buffer.from(source))).toBe(current.backend.sha256);
+ const before=projectAdminPromoterListPredecessor(file,source);
+ expect(sha(Buffer.from(before))).toBe(prior.backend.sha256);
+ expect(before).toBe(source
+   .replace('import { privateExactAdminRead } from "@/middleware/private-exact-admin-read";\n','')
+   .replace('adminapiRoutes.get("/agent/promoter/apply/list", privateExactAdminRead, adminAuth, PromoterApplicationController.adminList);\n',''));
+ const permission='workers-ts/src/services/admin/AdminPermissionService.ts';
+ const auth=readFileSync(resolve(root,permission),'utf8');
+ const previousAuth=projectAdminPromoterListPredecessor(permission,auth);
+ expect(sha(Buffer.from(previousAuth))).toBe('33ee688d001b2324c33e97498848799806d9ba0e574fc35bac66c76461fcbbc0');
+ for(const [name,liveSource,old] of [[file,source,before],[permission,auth,previousAuth]] as const){
+  expect(projectAdminPromoterListPredecessor('./'+name,liveSource)).toBe(liveSource);
+  for(const bad of [old,liveSource+'\n',liveSource.slice(1)])
+   expect(()=>projectAdminPromoterListPredecessor(name,bad)).toThrow('complete current source differs');
+ }
+ const changed=physicalLive();changed.backend.registeredRoutes[990]!.method='POST';
+ const missing=physicalLive();missing.backend.registeredRoutes.splice(990,1);
+ const shifted=physicalLive();shifted.backend.registeredRoutes[0]!.line++;
+ for(const bad of [bytes,encode(changed),encode(missing),encode(shifted),Buffer.concat([raw,Buffer.from('\n')])])
+  expect(()=>restoreAdminPromoterListReport(bad)).toThrow('complete current source differs');
 });

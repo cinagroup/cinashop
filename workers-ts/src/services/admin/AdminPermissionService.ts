@@ -595,7 +595,12 @@ export function legacyProductCategoryStyleRequestPermission(method: string, path
     ? 'product_category_style.view' : null;
 }
 
+const legacyPromoterListPath = "/adminapi/agent/promoter/apply/list";
+
 export function requiredAdminPermission(method: string, routePath: string): string | null {
+  if (routePath === legacyPromoterListPath) {
+    return ["GET", "HEAD"].includes(method.toUpperCase()) ? "distribution.view" : null;
+  }
   if (routePath.startsWith('/erpapi/')) {
     if (!['GET', 'HEAD'].includes(method.toUpperCase())) return null;
     if (routePath === '/erpapi/auth/access_token') return 'erp.connection.secret.read';
@@ -1493,6 +1498,8 @@ function legacyRoleMenuBinding(menu: LegacyAdminMenuMetadata): { protected: bool
 /** Physical alias reads require existing grants; they must not turn
  * previously opaque numeric API-menu rules into new group-wide grants. */
 function existingMenuApiPermission(method: string, apiUrl: string): string | null {
+  // This request alias was never a distribution grant for numeric API menus.
+  if (apiUrl === legacyPromoterListPath) return null;
   const route = normalizeAdminRoute(apiUrl);
   // The old product-detail GET/save API tuples previously matched the broad
   // diy/ group. Preserve that numeric rule meaning; they do not grant the

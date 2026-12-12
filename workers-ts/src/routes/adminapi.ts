@@ -45,6 +45,7 @@ import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreatio
 import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
 import * as AdminGeographicDefinitionCompatibility from "@/controllers/api/v1/AdminGeographicDefinitionCompatibilityController";
 import { adminRuntimeAuthMiddleware } from "@/middleware/admin-runtime-auth";
+import { privateExactAdminRead } from "@/middleware/private-exact-admin-read";
 import { upgradeStaffNotification } from "@/services/notification/StaffNotificationGateway";
 import * as AdminController from "@/controllers/api/v1/AdminController";
 import * as PublicController from "@/controllers/api/v1/PublicController";
@@ -1426,6 +1427,7 @@ adminapiRoutes.get("/system/log/search_admin", adminAuth, AdminLegacySystemLog.a
 adminapiRoutes.get("/spread/list", adminAuth, AdminCrud.adminSpreadList);
 adminapiRoutes.get("/brokerage/list", adminAuth, AdminCrud.adminBrokerageList);
 adminapiRoutes.get("/promoter/apply/list", adminAuth, PromoterApplicationController.adminList);
+adminapiRoutes.get("/agent/promoter/apply/list", privateExactAdminRead, adminAuth, PromoterApplicationController.adminList);
 adminapiRoutes.post(
   "/promoter/apply/examine/:id/:uid/:status",
   adminAuth,
