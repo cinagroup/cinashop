@@ -7,7 +7,8 @@ import { readMembershipContinuityHistoricalFile, readRechargeRefundPredecessorFi
   readRechargeNoticePredecessorFile } from './helpers/rechargeRefundSourceContinuity';
 
 const require = createRequire(import.meta.url);
-const { projectSupplierOwnedMetadataRoutePredecessor: project }: {
+const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierInvoiceRoutePredecessor: invoice }: {
+  projectSupplierInvoiceRoutePredecessor: (name: string, source: string) => string;
   projectSupplierOwnedMetadataRoutePredecessor: (name: string, source: string) => string;
 } = require('./helpers/supplierOwnedMetadataRoutePredecessor.cjs');
 const { projectSupplierHonoEnvPredecessor: priorTypeView }: {
@@ -23,7 +24,12 @@ describe('exact Supplier-owned metadata route successor', () => {
   it('independently binds the full physical route and fully restored D309 image to fixed byte identities', () => {
     const fixture = readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-owned-metadata-route-predecessor-20261208.json'));
     expect(sha(fixture)).toBe('fbe5efac2fd0a3eaf34bb0fb0e21178aca7770db3fad1f0d284f55415d80788d');
-    expect(sha(current)).toBe('caef00f73a87521d5d917909bd633f20cf545f8bfd2e94752062c10e0b115441');
+    expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-invoice-route-predecessor-20261211.json'))))
+      .toBe('2343b64c88e9d912f80ad77f1f193e671786c30a801fd6c0535ac2ec24241b83');
+    expect(sha(current)).toBe('31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954');
+    const metadata = invoice(route, current);
+    expect(metadata).not.toContain('SupplierInvoiceRead');
+    expect(sha(metadata)).toBe('caef00f73a87521d5d917909bd633f20cf545f8bfd2e94752062c10e0b115441');
     const previous = project(route, current);
     expect(sha(previous)).toBe('12ef162ddc4676d5d0388deb415b83abb368c7f85a27553423e4112cafd7f1c3');
     expect(previous).not.toContain('SupplierOwnedUserLabels');
@@ -32,7 +38,8 @@ describe('exact Supplier-owned metadata route successor', () => {
   });
 
   it('admits no altered, already restored or unrelated source image into the route inverse', () => {
-    for (const invalid of [current + '\n', current.slice(1), project(route, current)])
+    for (const invalid of [current + '\n', current.slice(1), current.replace("SupplierInvoiceRead.chart", "SupplierInvoiceRead.list"),
+      invoice(route, current), project(route, current)])
       expect(() => project(route, invalid)).toThrow('Supplier metadata complete current source differs');
     expect(project('workers-ts/src/routes/other.ts', 'unrelated')).toBe('unrelated');
   });

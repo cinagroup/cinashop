@@ -1,0 +1,44 @@
+{
+  "schema": "supplier-invoice-route-predecessor/v1",
+  "predecessorCommit": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
+  "predecessorTree": "730350879f2defda205f37cd765ea88b9aaa7a80",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 27974,
+      "sha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
+      "gitBlobSha1": "7d0332348e4bebd36985df74acba52363e03f22d"
+    },
+    "predecessor": {
+      "bytes": 27477,
+      "sha256": "caef00f73a87521d5d917909bd633f20cf545f8bfd2e94752062c10e0b115441",
+      "gitBlobSha1": "e743c2e1f9323b709fb9b171ff918312ae26c871"
+    },
+    "inverseEdits": [
+      {
+        "start": 7,
+        "after": [
+          "import * as SupplierInvoiceRead from '@/controllers/supplier/SupplierInvoiceReadController';\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 75,
+        "after": [
+          "supplierapiRoutes.use('/order/invoice/*', SupplierInvoiceRead.privateResponse);\n",
+          "supplierapiRoutes.use('/order/invoice_order_info/*', SupplierInvoiceRead.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 323,
+        "after": [
+          "supplierapiRoutes.get('/order/invoice/chart', SupplierInvoiceRead.chart);\n",
+          "supplierapiRoutes.get('/order/invoice/list', SupplierInvoiceRead.list);\n",
+          "supplierapiRoutes.get('/order/invoice_order_info/:id', SupplierInvoiceRead.orderInfo);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

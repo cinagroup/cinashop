@@ -1,6 +1,6 @@
 'use strict';
 // Test-only exact fully bound D309 route image. Current imports, router tests,
-// and route inventory continue to read the actual D310 source.
+// and route inventory continue to read the actual source.
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
@@ -20,9 +20,27 @@ if (proof.schema !== 'supplier-owned-metadata-route-predecessor/v1' ||
   proof.predecessorTree !== 'ac35b6d0fe9fc69ead455201e63cb32905b1fbcc' ||
   proof.source?.file !== file || !Array.isArray(proof.source.inverseEdits) || proof.source.inverseEdits.length !== 3)
   throw Error('Supplier metadata exact route predecessor scope differs');
+const invoiceRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-invoice-route-predecessor-20261211.json'));
+if (sha(invoiceRaw) !== '2343b64c88e9d912f80ad77f1f193e671786c30a801fd6c0535ac2ec24241b83')
+  throw Error('Supplier invoice immutable route predecessor proof differs');
+const invoice = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(invoiceRaw));
+if (invoice.schema !== 'supplier-invoice-route-predecessor/v1' || invoice.source.file !== file ||
+    invoice.predecessorCommit !== 'ed9f12727f793abb7ced65de568c4eb1f739dde0' ||
+    invoice.predecessorTree !== '730350879f2defda205f37cd765ea88b9aaa7a80' ||
+    JSON.stringify(invoice.source.predecessor) !== JSON.stringify(proof.source.current) ||
+    invoice.source.inverseEdits.length !== 3)
+  throw Error('Supplier invoice exact route predecessor scope differs');
+
+// Both stages accept only their own complete input image. Never accept
+// the intermediate metadata router as a substitute for the live source.
+function projectSupplierInvoiceRoutePredecessor(name, source) {
+  return name === file ? restore(invoice.source, source) : source;
+}
 function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
   if (name !== file) return source;
-  const row = proof.source;
+  return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, source));
+}
+function restore(row, source) {
   if (!same(source, row.current)) throw Error('Supplier metadata complete current source differs');
   const lines = source.match(/[^\n]*\n|[^\n]+$/g) ?? [];
   let boundary = 0;
@@ -40,4 +58,4 @@ function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierOwnedMetadataRoutePredecessor };
+module.exports = { projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor };
