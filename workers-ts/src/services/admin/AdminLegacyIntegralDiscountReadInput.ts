@@ -21,8 +21,11 @@ function admittedId(value: string, routePermission: boolean) {
 
 /** Mounted request authority only; neither old numeric menu metadata nor
  * generic marketing paths acquire a new business permission. */
-export function legacyIntegralDiscountReadRequestPermission(method: string, path: string): "integral_category.view" | "integral_category.manage" | "activity.view" | null {
+export function legacyIntegralDiscountReadRequestPermission(method: string, path: string): "integral_category.view" | "integral_category.manage" | "activity.view" | "activity.manage" | null {
   const verb = method.toUpperCase();
+  if (path === DISCOUNT + "save" && verb === "POST") return "activity.manage";
+  if (verb === "DELETE" && path.startsWith(DISCOUNT + "del/")
+    && admittedId(path.slice((DISCOUNT + "del/").length), true)) return "activity.manage";
   if (path === INTEGRAL && verb === "POST") return "integral_category.manage";
   if (path.startsWith(INTEGRAL + "/") && ["POST", "DELETE"].includes(verb)
     && admittedId(path.slice(INTEGRAL.length + 1), true)) return "integral_category.manage";

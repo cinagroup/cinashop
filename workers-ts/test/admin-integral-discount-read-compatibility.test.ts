@@ -124,8 +124,12 @@ describe("exact historic integral-category and discount-package definition reads
         expect((await read(path,key,method)).body.status).toBe(400);
         expect((await read(path,"integral_category.view",method)).body.status).toBe(400011);
       }
-      for(const [path,method,key] of [[discount+"set_status/8/1","GET","activity.manage"],[discount+"save","POST","activity.manage"],[discount+"del/8","DELETE","activity.manage"]])
-        expect((await read(path,key,method)).body.status).toBe(501);
+      for(const [path,method] of [[discount+"save","POST"],[discount+"del/8","DELETE"]]){
+        expect((await read(path,"activity.view",method)).body.status).toBe(400011);
+        expect((await read(path+"?owner=1","activity.manage",method)).body.status).toBe(400);
+      }
+      for(const path of [discount+"set_status/8/1",discount+"save",discount+"del/8"])
+        expect((await read(path,"activity.manage","GET")).body.status).toBe(501);
       expect(ilist).toHaveBeenCalledTimes(2);expect(idetail).toHaveBeenCalledTimes(2);expect(dlist).toHaveBeenCalledTimes(2);expect(ddetail).toHaveBeenCalledTimes(2);
       for(const spy of [imutate,dsave,dstatus,dremove,dproducts,dlabels])expect(spy).not.toHaveBeenCalled();
       for(const [path,key] of [[integral+"/7","integral_category.view"],[discount+"info/8","activity.view"]]){
@@ -134,13 +138,14 @@ describe("exact historic integral-category and discount-package definition reads
       }
     }finally{vi.restoreAllMocks();}
   });
-  it("keeps the four historic readers isolated from the four versioned category writes",()=>{
+  it("keeps the four historic readers isolated from the versioned category and transactional package writes",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),controller=readFileSync("src/controllers/api/v1/AdminIntegralDiscountReadCompatibilityController.ts","utf8");
     expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/marketing\/(?:integral\/category|discounts\/)[^\"]*)"/g)].map(m=>[m[1],m[2]])).toEqual([
       ["get","/marketing/integral/category"],["get","/marketing/integral/category/:id"],
       ["post","/marketing/integral/category"],["post","/marketing/integral/category/:id"],
       ["delete","/marketing/integral/category/:id"],["put","/marketing/integral/category/set_show/:id/:is_show"],
       ["get","/marketing/discounts/list"],["get","/marketing/discounts/info/:id"],
+      ["post","/marketing/discounts/save"],["delete","/marketing/discounts/del/:id"],
     ]);
     for(const target of ["Integral.list(c)","Integral.detail(c)","Discount.list(c)","Discount.detail(c)"])expect(controller).toContain("return "+target);
     for(const target of ["Integral.create","Integral.update","Integral.status","Integral.remove","Discount.save","Discount.setStatus","Discount.remove","Discount.productOptions","Discount.labelOptions"])expect(controller).not.toContain(target);
