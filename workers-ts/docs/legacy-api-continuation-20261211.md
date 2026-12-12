@@ -1,0 +1,57 @@
+# 旧 API 迁移续作记录
+
+工作树为 `codex/php-ts-migration-d336`，起点为 `ed9f12727f793abb7ced65de568c4eb1f739dde0`。本记录只覆盖代码、测试及本地核对。尚未完成全部旧接口。
+
+## 计数办法
+
+依据 [PHP 路由快照](../audit/legacy-route-authority.json)，以请求方法和路径为一条记录。路由报告以快照为输入，显式指定不存在的本地 PHP 根目录。本批基线与第 336 号记录的公开统计一致。已有六条拼团读取包含在起点内。新增项逐条关联实际处理函数，不能用原有 501、已退役动作、其他接口别名或前端调用次数抵数。
+
+| 接口域 | 旧路由 | 原待补 | 本轮新增 | 现可执行 | 已注册但不可用 | 退役 | 现待补 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| api | 457 | 4 | 0 | 446 | 6 | 1 | 4 |
+| admin | 1153 | 689 | 166 | 615 | 15 | 0 | 523 |
+| supplier | 182 | 31 | 0 | 139 | 0 | 12 | 31 |
+| kefu | 63 | 0 | 0 | 60 | 0 | 3 | 0 |
+| out | 41 | 0 | 0 | 41 | 0 | 0 | 0 |
+| erp | 8 | 8 | 0 | 0 | 0 | 0 | 8 |
+| 合计 | 1904 | 732 | 166 | 1301 | 21 | 16 | 566 |
+
+[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 只列其中已核实的部分合同缺口，不能再加一次。按本轮三个检查点，累计补入 120、155、166 条，剩余 612、577、566 条。所有新增都在平台后台。带 supplier 前缀的后台接口仍要求平台管理员身份。
+
+## 代码和复核入口
+
+| Admin 路径首段 | 数量 | 业务边界和记录 |
+| --- | ---: | --- |
+| marketing | 49 | [秒杀读](admin-seckill-legacy-read-contract.md)和[写](admin-seckill-legacy-write-contract.md)、[拼团砍价](admin-combination-bargain-legacy-write-contract.md)、[积分](admin-integral-legacy-operations.md)、[优惠券](admin-legacy-coupon-export-20261211.md)、[分域促销](admin-promotions-legacy-contract.md)、[套餐](admin-discount-package-legacy-write-contract.md)、[边框背景](admin-decorative-legacy-write-contract.md)及[状态确认](admin-legacy-marketing-status-contract.md) |
+| user | 16 | [用户目录及足迹](admin-user-legacy-reads.md)、[分组及标签](admin-user-legacy-assignments.md)、[状态与账户](admin-user-legacy-account.md)、[付费会员](admin-legacy-membership-20261211.md) |
+| supplier | 16 | [统计及资金流水](admin-supplier-reports-legacy.md)、[账单](admin-supplier-bills-legacy.md)、[凭证表单](admin-supplier-transfer-form.md)、[订单和拆单](admin-supplier-orders-legacy.md) |
+| app | 15 | [话术](admin-speechcraft-legacy-write-contract.md)、[二维码本地报表](admin-wechat-qrcode-legacy-contract.md)、[反馈](admin-feedback-legacy-contract.md) |
+| finance | 12 | [充值](admin-recharge-legacy-reads.md)、[佣金及资金账本](admin-legacy-ledger-entry.md)、[提现](admin-withdrawal-legacy-routes.md) |
+| cms | 10 | [栏目和内容](admin-cms-legacy-write-contract.md) |
+| order | 9 | [销售订单详情与拆分](admin-order-legacy-detail-reads.md)、[发票](admin-invoice-legacy-routes.md)、[同城配送记录](admin-city-delivery-records-legacy-contract.md) |
+| diy | 8 | [个人中心](admin-legacy-member-design-20261211.md)、[商品设计](admin-product-design-legacy-write-contract.md)、[主题和悬浮窗](admin-design-settings-legacy-contract.md) |
+| store | 6 | [提货点、地图、营业及回收](admin-legacy-pickup-store-20261211.md) |
+| setting | 6 | [运费模板](admin-legacy-shipping-writes-20261211.md)、[外部接口目录](admin-legacy-out-read.md) |
+| system | 5 | [系统表单、受限答卷和状态操作](admin-system-form-legacy-operations.md) |
+| product | 5 | [商品范围、上下架、配送和标签选择](admin-legacy-product-selection-20261211.md) |
+| export | 5 | [资金和积分](admin-legacy-ledger-entry.md)、[拼团](admin-legacy-coupon-export-20261211.md)、[供应商流水](admin-supplier-reports-legacy.md)和[账单](admin-supplier-bills-legacy.md) |
+| agent | 4 | [等级和任务明细测试](../test/admin-legacy-distributor-detail-http.test.ts)、[推广员审核](admin-promoter-legacy-review-contract.md) |
+
+独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。
+
+## 未决范围
+
+- [商城四条路径](cart-computation-contract-20261013.md)分别涉及公开媒体来源、H5 账户切换、注销的完整事务、缺少批量领券目标。没有开放任意地址代理或通过 GET 清空账户。
+- [微信客服 11 项](admin-wechat-kefu-legacy-evidence.md)含人员管理、私聊及代登录。现有管理员身份不能代替客服。二维码的原始回复内容与生成、凭据签发、任意地址推送仍需各自授权合同。
+- point_record 及备注未证明等价于已有积分日志。促销的 save 与 save_discount 尚无可区分的完整旧入参。用户推广列表不能凭单一 spread_uid 推断关系历史或层级。
+- 平台代查供应商发票及供应商自己的发票各四项。现有平台发票域没有所需的供应商隔离，缺申请与订单标识、拆单归属、授权及防重边界。不能直接套用平台全局列表。
+- PHP 的定时和队列执行器在现行系统中没有相同执行语义，保留既有只读检查。ERP 八项涉及授权、商品同步和库存、发货、取消、退款回调，需要来源、签名、租户和重放约束。
+- 其余待补项保持原状。不能由缺少本轮实现推断应退役，也不能从新接口已注册推断旧 PHP 的所有行为完全相同。
+
+## 验证范围
+
+[清单测试](../test/legacy-api-continuation-ledger.test.ts)核对总量、方法、路径、互斥分类和旧清单摘要。[Admin 源码还原](../test/legacy-browser-entry-admin-audit.test.ts)保留原有路由及顺序，核对每条新增的处理器、鉴权和来源。[App 字节还原](../test/app-legacy-operations-predecessors.test.ts)按文件复核已签入的原始清单，拒绝截断、替换和跨块输入。Admin 前端严格检查仍有 831 处调用、869 个路径变体，均指向可执行接口。
+
+[合成建库测试](../test/admin-combination-hosted-migrations.test.ts)复现缺少团长资料列及订单退款字段的两个失败，建库顺序加入 0021 和 0030。托管任务身份和 PG16 见证仍保留，未在本机模拟托管身份。
+
+使用共享串行脚本和 Vitest 单 worker。局部测试结果不能替代全仓门禁。历史 App 完整运行原有 130 项失败，本轮抽查的 15 个块中有 9 项摘要差异，首个失败文件分别与起点相同。分类 categoryScopes 的页面检查依赖旧 categoryQuery，起点页面已改用 ordinaryCatalogue。没有修改这些检查的预期。整仓类型检查因内存压力中止，另对变更文件做针对性诊断。

@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c6d676acdffdb80f5ebf3698e319d3aad871067a6499d19ac0bdfc2080a3793a",
+  "adminRoutesSha256": "3b6f2b4d8de15a88d3664029a19aec9ea57708bfdb9381b2858da7c3c597f164",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -13,12 +13,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3265,
-    "matched": 1311,
-    "executableMatched": 1290,
+    "ts": 3276,
+    "matched": 1322,
+    "executableMatched": 1301,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 577
+    "actionableMissing": 566
   },
   "adminClient": {
     "callSites": 831,
@@ -66,7 +66,15 @@
         "POST /api/coupon/receive/batch",
         "POST /api/image_base64",
         "POST /api/switch_h5"
-      ]
+      ],
+      "openContractSubsetByDocument": {
+        "cart-computation-contract-20261013.md": [
+          "GET /api/cancel/user",
+          "POST /api/coupon/receive/batch",
+          "POST /api/image_base64",
+          "POST /api/switch_h5"
+        ]
+      }
     },
     "admin": {
       "before": {
@@ -80,12 +88,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1353,
-        "matched": 619,
-        "executableMatched": 604,
+        "ts": 1364,
+        "matched": 630,
+        "executableMatched": 615,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 534
+        "actionableMissing": 523
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -119,6 +127,9 @@
         "GET /adminapi/app/wechat_qrcode/statistic/:qid": "AdminLegacyWechatQrcode.statistics",
         "GET /adminapi/app/wechat_qrcode/user_list/:qid": "AdminLegacyWechatQrcode.channelUsers",
         "GET /adminapi/cms/category/:id": "AdminArticle.legacyCategoryDetail",
+        "GET /adminapi/diy/get_color_change/:type": "AdminLegacyDesignSettings.theme",
+        "GET /adminapi/diy/get_member": "AdminLegacyMemberDesign.read",
+        "GET /adminapi/diy/get_suspended_window": "AdminLegacyDesignSettings.fab",
         "GET /adminapi/export/storeCombination": "AdminCombinationStatistics.exportManifest",
         "GET /adminapi/export/supplierWaterExport": "AdminSupplierCapitalScreen.legacyExport",
         "GET /adminapi/export/supplierWaterRecord": "AdminSupplierBillScreen.legacyExport",
@@ -176,11 +187,14 @@
         "GET /adminapi/supplier/home/order_channel": "AdminSupplierOrderStatisticsScreen.channel",
         "GET /adminapi/supplier/home/order_type": "AdminSupplierOrderStatisticsScreen.type",
         "GET /adminapi/supplier/home/supplier": "AdminSupplierOrderStatisticsScreen.supplierTable",
+        "GET /adminapi/supplier/order/express_list": "AdminLegacySupplierOrder.expressList",
         "GET /adminapi/supplier/order/info/:id": "AdminLegacySupplierOrder.info",
         "GET /adminapi/supplier/order/list": "AdminLegacySupplierOrder.list",
+        "GET /adminapi/supplier/order/split_cart_info/:id": "AdminLegacySupplierOrder.splitCart",
         "GET /adminapi/supplier/order/split_order/:id": "AdminLegacySupplierOrder.split",
         "GET /adminapi/supplier/order/status/:id": "AdminLegacySupplierOrder.status",
         "GET /adminapi/system/form/data/:id": "AdminLegacySystemForm.data",
+        "GET /adminapi/system/form/set_show/:id/:is_show": "AdminLegacySystemForm.status",
         "GET /adminapi/user/label/:uid": "AdminLegacyUserRead.labels",
         "GET /adminapi/user/member/record": "AdminLegacyMembership.records",
         "GET /adminapi/user/member_batch/index": "AdminLegacyMembership.batches",
@@ -194,6 +208,10 @@
         "POST /adminapi/app/wechat_qrcode/cate/save": "AdminLegacyWechatQrcode.saveCategory",
         "POST /adminapi/cms/category": "AdminArticle.legacyCreateCategory",
         "POST /adminapi/cms/cms": "AdminArticle.legacyCreate",
+        "POST /adminapi/diy/member_save": "AdminLegacyMemberDesign.save",
+        "POST /adminapi/diy/save_product_category": "AdminProductCategoryStyle.legacySave",
+        "POST /adminapi/diy/save_product_detail": "AdminProductDetailDesign.legacySave",
+        "POST /adminapi/diy/save_suspended_window": "AdminLegacyDesignSettings.saveFab",
         "POST /adminapi/finance/flow/set_mark/:id": "AdminLegacyLedger.mark",
         "POST /adminapi/marketing/activity_background/save/:id": "AdminDecorativeWrite.backgroundSave",
         "POST /adminapi/marketing/activity_frame/save/:id": "AdminDecorativeWrite.frameSave",
@@ -224,6 +242,7 @@
         "PUT /adminapi/cms/cms/:id": "AdminArticle.legacyUpdate",
         "PUT /adminapi/cms/cms/relation/:id": "AdminArticle.legacyRelation",
         "PUT /adminapi/cms/cms/unrelation/:id": "AdminArticle.legacyUnrelation",
+        "PUT /adminapi/diy/color_change/:status/:type": "AdminLegacyDesignSettings.saveTheme",
         "PUT /adminapi/finance/extract/adopt/:id": "AdminWithdrawalDirectory.adopt",
         "PUT /adminapi/finance/extract/refuse/:id": "AdminWithdrawalDirectory.refuse",
         "PUT /adminapi/marketing/bargain/set_status/:id/:status": "AdminBargainWrite.status",
@@ -357,13 +376,10 @@
         "GET /adminapi/crmeb_verify",
         "GET /adminapi/diy/get_by_category",
         "GET /adminapi/diy/get_category",
-        "GET /adminapi/diy/get_color_change/:type",
         "GET /adminapi/diy/get_info/:id",
         "GET /adminapi/diy/get_list",
-        "GET /adminapi/diy/get_member",
         "GET /adminapi/diy/get_product",
         "GET /adminapi/diy/get_routine_code/:id",
-        "GET /adminapi/diy/get_suspended_window",
         "GET /adminapi/diy/groom_list/:type",
         "GET /adminapi/diy/newcomer_list",
         "GET /adminapi/diy/recovery/:id",
@@ -539,7 +555,6 @@
         "GET /adminapi/supplier/order/expr/temp",
         "GET /adminapi/supplier/order/express/:id",
         "GET /adminapi/supplier/order/express/temp",
-        "GET /adminapi/supplier/order/express_list",
         "GET /adminapi/supplier/order/hand/batch_delivery",
         "GET /adminapi/supplier/order/invoice/chart",
         "GET /adminapi/supplier/order/invoice/list",
@@ -552,7 +567,6 @@
         "GET /adminapi/supplier/order/refund_integral/:id",
         "GET /adminapi/supplier/order/scan_list",
         "GET /adminapi/supplier/order/sheet_info",
-        "GET /adminapi/supplier/order/split_cart_info/:id",
         "GET /adminapi/supplier/refund/agree/:order_id",
         "GET /adminapi/supplier/refund/detail/:id",
         "GET /adminapi/supplier/refund/list",
@@ -565,7 +579,6 @@
         "GET /adminapi/system/backup/read",
         "GET /adminapi/system/clear/:type",
         "GET /adminapi/system/file",
-        "GET /adminapi/system/form/set_show/:id/:is_show",
         "GET /adminapi/system/refresh_cache/cache",
         "GET /adminapi/system/refresh_cache/log",
         "GET /adminapi/system/timer/del/:id",
@@ -624,11 +637,7 @@
         "POST /adminapi/crmeb_login",
         "POST /adminapi/crmeb_order",
         "POST /adminapi/crmeb_pay",
-        "POST /adminapi/diy/member_save",
         "POST /adminapi/diy/save/[:id]",
-        "POST /adminapi/diy/save_product_category",
-        "POST /adminapi/diy/save_product_detail",
-        "POST /adminapi/diy/save_suspended_window",
         "POST /adminapi/diy/update/name/:id",
         "POST /adminapi/file/online/upload",
         "POST /adminapi/file/scan/upload",
@@ -733,7 +742,6 @@
         "PUT /adminapi/app/wechat/template/:id",
         "PUT /adminapi/app/wechat/template/set_status/:id/:status",
         "PUT /adminapi/app/wechat_qrcode/set_status/:id/:status",
-        "PUT /adminapi/diy/color_change/:status/:type",
         "PUT /adminapi/diy/set_status/:id",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/finance/extract/remark/:id",
@@ -797,7 +805,68 @@
         "PUT /adminapi/user/user_level/set_value/:id",
         "PUT /adminapi/work/channel/cate/:id",
         "PUT /adminapi/work/channel/code/:id"
-      ]
+      ],
+      "openContractSubsetByDocument": {
+        "admin-wechat-kefu-legacy-evidence.md": [
+          "DELETE /adminapi/app/wechat/kefu/:id",
+          "GET /adminapi/app/wechat/kefu",
+          "GET /adminapi/app/wechat/kefu/:id/edit",
+          "GET /adminapi/app/wechat/kefu/add",
+          "GET /adminapi/app/wechat/kefu/chat_list",
+          "GET /adminapi/app/wechat/kefu/create",
+          "GET /adminapi/app/wechat/kefu/login/:id",
+          "GET /adminapi/app/wechat/kefu/record/:id",
+          "POST /adminapi/app/wechat/kefu",
+          "PUT /adminapi/app/wechat/kefu/:id",
+          "PUT /adminapi/app/wechat/kefu/set_status/:id/:status"
+        ],
+        "admin-wechat-qrcode-legacy-contract.md": [
+          "DELETE /adminapi/app/wechat_qrcode/del/:id",
+          "GET /adminapi/app/wechat_qrcode/info/:id",
+          "POST /adminapi/app/wechat_qrcode/save/:id",
+          "PUT /adminapi/app/wechat_qrcode/set_status/:id/:status"
+        ],
+        "admin-legacy-out-read.md": [
+          "DELETE /adminapi/setting/system_out/delete/:id",
+          "DELETE /adminapi/setting/system_out/interface/del/:id",
+          "POST /adminapi/setting/system_out/interface/save/:id",
+          "POST /adminapi/setting/system_out/save",
+          "POST /adminapi/setting/system_out/text_out_url",
+          "POST /adminapi/setting/system_out/update/:id",
+          "PUT /adminapi/setting/system_out/interface/edit_name",
+          "PUT /adminapi/setting/system_out/set_status/:id/:status",
+          "PUT /adminapi/setting/system_out/set_up/:id"
+        ],
+        "admin-promotions-legacy-contract.md": [
+          "POST /adminapi/marketing/promotions/save/:type/:id",
+          "POST /adminapi/marketing/promotions/save_discount/:type/:id"
+        ],
+        "admin-user-legacy-reads.md": [
+          "GET /adminapi/user/spread_list/:id"
+        ],
+        "php-ts-level-author-20261026.md": [
+          "GET /adminapi/user/user_level/read/:id",
+          "GET /adminapi/user/user_level/task/:level_id",
+          "PUT /adminapi/user/user_level/set_value/:id"
+        ],
+        "admin-integral-legacy-operations.md": [
+          "GET /adminapi/marketing/point_record",
+          "POST /adminapi/marketing/point_record/remark/:id"
+        ],
+        "legacy-api-continuation-20261211.md": [
+          "GET /adminapi/queue/again/do_queue/:id/:type",
+          "GET /adminapi/queue/del/wrong_queue/:id/:type",
+          "GET /adminapi/queue/stop/wrong_queue/:id",
+          "GET /adminapi/supplier/order/invoice/chart",
+          "GET /adminapi/supplier/order/invoice/list",
+          "GET /adminapi/supplier/order/invoice_order_info/:id",
+          "GET /adminapi/system/timer/del/:id",
+          "GET /adminapi/system/timer/set_show/:id/:is_show",
+          "POST /adminapi/supplier/order/invoice/set/:id",
+          "POST /adminapi/system/timer/save",
+          "POST /adminapi/system/timer/update/:id"
+        ]
+      }
     },
     "supplier": {
       "before": {
@@ -866,7 +935,15 @@
         "PUT /supplierapi/order/no_refund/:id",
         "PUT /supplierapi/order/refund_integral/:id",
         "PUT /supplierapi/product/category/set_category/:id"
-      ]
+      ],
+      "openContractSubsetByDocument": {
+        "legacy-api-continuation-20261211.md": [
+          "GET /supplierapi/order/invoice/chart",
+          "GET /supplierapi/order/invoice/list",
+          "GET /supplierapi/order/invoice_order_info/:id",
+          "POST /supplierapi/order/invoice/set/:id"
+        ]
+      }
     },
     "kefu": {
       "before": {
@@ -894,7 +971,8 @@
         "POST /kefuapi/order/refund"
       ],
       "unavailable": [],
-      "actionableRemaining": []
+      "actionableRemaining": [],
+      "openContractSubsetByDocument": {}
     },
     "out": {
       "before": {
@@ -918,7 +996,8 @@
       "addedExecutable": {},
       "retired": [],
       "unavailable": [],
-      "actionableRemaining": []
+      "actionableRemaining": [],
+      "openContractSubsetByDocument": {}
     },
     "erp": {
       "before": {
@@ -951,7 +1030,19 @@
         "POST /erpapi/order/deliver_callback",
         "POST /erpapi/refund/receive_callback",
         "POST /erpapi/stock/callback"
-      ]
+      ],
+      "openContractSubsetByDocument": {
+        "legacy-api-continuation-20261211.md": [
+          "GET /erpapi/auth",
+          "GET /erpapi/auth/access_token",
+          "GET /erpapi/auth/call_back",
+          "GET /erpapi/product/syncProduct",
+          "POST /erpapi/order/cancel_callback",
+          "POST /erpapi/order/deliver_callback",
+          "POST /erpapi/refund/receive_callback",
+          "POST /erpapi/stock/callback"
+        ]
+      }
     }
   }
 }

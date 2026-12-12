@@ -1,0 +1,62 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { expect, it } from 'vitest';
+
+type Counts = { php: number; ts: number; matched: number; executableMatched: number; retired: number; unavailable: number; actionableMissing: number };
+type Surface = { before: Counts; after: Counts; addedExecutable: Record<string, string>; retired: string[]; unavailable: string[];
+  actionableRemaining: string[]; openContractSubsetByDocument: Record<string, string[]> };
+type Route = { method: string; path: string };
+const base = resolve(import.meta.dirname, '..');
+const read = (file: string) => readFileSync(resolve(base, file));
+const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
+const decoder = new TextDecoder('utf-8', { fatal: true });
+const authority = read('audit/legacy-route-authority.json');
+const routes = JSON.parse(decoder.decode(authority)).surfaces as Record<string, Route[]>;
+const snapshot = JSON.parse(decoder.decode(read('audit/legacy-api-continuation-20261211.json'))) as {
+  baseline: string; authoritySha256: string; adminRoutesSha256: string;
+  before: Counts; after: Counts; surfaces: Record<string, Surface>;
+};
+const proof = JSON.parse(decoder.decode(read('test/fixtures/admin-legacy-operations-predecessor-20261211.json'))) as {
+  predecessorCommit: string; report: { currentBackendSha256: string;
+    insertions: { route: Route & { handler: string; availability: string } }[] };
+};
+
+it('reconciles the frozen authority with every method, handler and surface delta', () => {
+  expect(sha(authority)).toBe('d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14');
+  expect(snapshot.authoritySha256).toBe(sha(authority));
+  expect(snapshot.adminRoutesSha256).toBe(proof.report.currentBackendSha256);
+  expect(snapshot.baseline).toBe(proof.predecessorCommit);
+  expect(snapshot.before).toEqual({ php: 1904, ts: 3110, matched: 1156, executableMatched: 1135, retired: 16, unavailable: 21, actionableMissing: 732 });
+  expect(Object.keys(snapshot.surfaces).sort()).toEqual(Object.keys(routes).sort());
+  const additions = Object.fromEntries(proof.report.insertions.map(({ route }) => {
+    expect(route.availability).toBe('executable');
+    return [route.method + ' /adminapi' + route.path, route.handler];
+  }));
+  expect(Object.keys(additions)).toHaveLength(proof.report.insertions.length);
+  for (const [name, surface] of Object.entries(snapshot.surfaces)) {
+    const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
+    const inserted = Object.keys(addedExecutable);
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : {});
+    expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
+      executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
+    expect(after.php).toBe(routes[name].length);
+    expect(after.matched).toBe(after.unavailable + after.executableMatched);
+    expect(after.php).toBe(after.matched + after.retired + after.actionableMissing);
+    expect(retired).toHaveLength(after.retired);
+    expect(unavailable).toHaveLength(after.unavailable);
+    expect(actionableRemaining).toHaveLength(after.actionableMissing);
+    const keys = new Set(routes[name].map(route => route.method + ' ' + route.path));
+    for (const key of [...inserted, ...retired, ...unavailable, ...actionableRemaining])
+      expect(keys.delete(key), key).toBe(true);
+    const backlog = new Set(actionableRemaining);
+    for (const [document, items] of Object.entries(surface.openContractSubsetByDocument)) {
+      expect(existsSync(resolve(base, 'docs', document)), document).toBe(true);
+      for (const key of items) expect(backlog.delete(key), key).toBe(true);
+    }
+  }
+  for (const stage of ['before', 'after'] as const) {
+    for (const key of Object.keys(snapshot[stage]) as (keyof Counts)[])
+      expect(Object.values(snapshot.surfaces).reduce((n, s) => n + s[stage][key], 0)).toBe(snapshot[stage][key]);
+  }
+});

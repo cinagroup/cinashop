@@ -102,6 +102,147 @@
       ]
     },
     {
+      "index": 2378,
+      "chunkStart": 2368,
+      "chunkEntriesSha256": "ad62069eacbb4431f1c459114e7d8c88a05fd9284ae2a53e6fc22ca4716a9bff",
+      "file": "workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts",
+      "current": {
+        "bytes": 3922,
+        "sha256": "77142df2734a8d37fa0f1bbc9bb5f41e2a0357bf68241d7fc9ed52d2771be71b",
+        "gitBlobSha1": "e411750ef66c11eeb599fb8917e8a599c5c78f04"
+      },
+      "predecessor": {
+        "bytes": 3294,
+        "sha256": "3f9ba6324dd14b45cba742d7f9c379c5b9628591459019495a78618d74f0c0c0",
+        "gitBlobSha1": "a7ac8d7ef4658056af8877d5a950cf1bb0803531"
+      },
+      "inverseEdits": [
+        {
+          "offset": 104,
+          "afterBytes": 91,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1941,
+          "afterBytes": 55,
+          "beforeUtf8": "  const { value } = await service(c).read();\n"
+        },
+        {
+          "offset": 2254,
+          "afterBytes": 42,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2656,
+          "afterBytes": 676,
+          "beforeUtf8": "export async function save(c: C) {\n  privateResponse(c); try { return jsonOk(c, await service(c).save(await readProductCategoryStyleBody(c.req.raw), actor(c)), '分类样式保存成功'); }\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 3294,
+          "sha256": "3f9ba6324dd14b45cba742d7f9c379c5b9628591459019495a78618d74f0c0c0",
+          "gitBlobSha1": "a7ac8d7ef4658056af8877d5a950cf1bb0803531"
+        },
+        "predecessor": {
+          "bytes": 2128,
+          "sha256": "fba8fae55539f41d5c920f1634656fb269abd461ef9303abcfc66359e269ab1d",
+          "gitBlobSha1": "1194c0fa36876ac6a48ea22d207b344f5225d975"
+        },
+        "inverseEdits": [
+          {
+            "offset": 0,
+            "afterBytes": 56,
+            "beforeUtf8": "import type { Context } from 'hono';\n"
+          },
+          {
+            "offset": 206,
+            "afterBytes": 103,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 579,
+            "afterBytes": 95,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 1270,
+            "afterBytes": 949,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
+      "index": 2379,
+      "chunkStart": 2368,
+      "chunkEntriesSha256": "ad62069eacbb4431f1c459114e7d8c88a05fd9284ae2a53e6fc22ca4716a9bff",
+      "file": "workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts",
+      "current": {
+        "bytes": 3515,
+        "sha256": "6770517024b864d41045e3d06c4c98bf028d5e401743521469ebd3d53e5f7754",
+        "gitBlobSha1": "f5434f842a34b8de7d282b41dc76d8429565bdd5"
+      },
+      "predecessor": {
+        "bytes": 3049,
+        "sha256": "0bd650315df35506b681a39eb86e5811c7a39c2eb2a204c0e0c4d1ead64bac21",
+        "gitBlobSha1": "4268812eca8b19e6ca77e9050a8aeb47550ad0a2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 103,
+          "afterBytes": 91,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2194,
+          "afterBytes": 51,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2571,
+          "afterBytes": 944,
+          "beforeUtf8": "export async function save(c:C){privateResponse(c);try{return jsonOk(c,await service(c).save(await readProductDetailDesignBody(c.req.raw),actor(c)),'商品详情设计保存成功');}catch(error){\n  if(error instanceof ProductDetailDesignStaleVersion||error instanceof ProductDetailDesignRejected){const status=error instanceof ProductDetailDesignStaleVersion?409:400;\n    return c.json({status,msg:error.message,data:{code:status===409?'PRODUCT_DETAIL_DESIGN_STALE_VERSION':'PRODUCT_DETAIL_DESIGN_REJECTED',operation:error.operation,operationId:error.operationId,payloadHash:error.payloadHash}},status);}throw error;}}\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 3049,
+          "sha256": "0bd650315df35506b681a39eb86e5811c7a39c2eb2a204c0e0c4d1ead64bac21",
+          "gitBlobSha1": "4268812eca8b19e6ca77e9050a8aeb47550ad0a2"
+        },
+        "predecessor": {
+          "bytes": 1893,
+          "sha256": "2b3de391079d8f06af1d57f59e3a49549d15e62329ec6d0c43eaa0552ababfbc",
+          "gitBlobSha1": "fd75792f90981db5c9cdb2f62bb2cb619c7b0e40"
+        },
+        "inverseEdits": [
+          {
+            "offset": 0,
+            "afterBytes": 56,
+            "beforeUtf8": "import type { Context } from 'hono';\n"
+          },
+          {
+            "offset": 203,
+            "afterBytes": 102,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 568,
+            "afterBytes": 93,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 1223,
+            "afterBytes": 942,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 2400,
       "chunkStart": 2400,
       "chunkEntriesSha256": "0223abf04143e107a133424c51bf2c926a48310ded147b622304336fc3a83840",
@@ -523,6 +664,34 @@
       ]
     },
     {
+      "index": 3210,
+      "chunkStart": 3200,
+      "chunkEntriesSha256": "32052d14b6aef8e0046c2e3cce142d312ce3dd8975cae9a25aadb2e5ef5f67ed",
+      "file": "workers-ts/src/services/admin/AdminProductCategoryStyleService.ts",
+      "current": {
+        "bytes": 5291,
+        "sha256": "c1e7bf54fae12fce035788dae20cbd9c5bfc8980f58a75468c14092e240508d2",
+        "gitBlobSha1": "1ff007434182e868876ced94d0ded1ea042ee7c5"
+      },
+      "predecessor": {
+        "bytes": 5058,
+        "sha256": "2c55e31d4a8a38ee329da3cb256c5cf3343d045d5a1becc8a57c64ac07985f44",
+        "gitBlobSha1": "43245ac396131e2e0f9873c571c4137160aaf1d4"
+      },
+      "inverseEdits": [
+        {
+          "offset": 431,
+          "afterBytes": 157,
+          "beforeUtf8": "  PRODUCT_CATEGORY_TEMPLATE_NAME, projectProductCategoryStyle } from '@/services/content/ProductCategoryStyleReadService';\n"
+        },
+        {
+          "offset": 4093,
+          "afterBytes": 335,
+          "beforeUtf8": "        await tx.update(systemDise).set({ value: JSON.stringify({ ...saved, level: canonical.level, index: canonical.index }), version,\n"
+        }
+      ]
+    },
+    {
       "index": 3234,
       "chunkStart": 3232,
       "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
@@ -929,6 +1098,77 @@
       ]
     },
     {
+      "index": 3275,
+      "chunkStart": 3264,
+      "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",
+      "file": "workers-ts/src/services/admin/AdminThemeSettingsService.ts",
+      "current": {
+        "bytes": 5083,
+        "sha256": "5913b4ec71acab15ef4dd8160b653d13a24afac1da11dcc8a2681a5e2226ca93",
+        "gitBlobSha1": "ca4fe00124366837bfc21e53c62ea6935d2b7825"
+      },
+      "predecessor": {
+        "bytes": 4745,
+        "sha256": "d19e08a288c84ab916f13d090b7bbf8927be4b9b61cbab7e95d9ed7a92d75d71",
+        "gitBlobSha1": "0c7492ac4c869ceb6559ca1f0042efc36ae93ea0"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2245,
+          "afterBytes": 110,
+          "beforeUtf8": "  async save(input: unknown, actor: { id: number }): Promise<ThemeReceipt> {\n"
+        },
+        {
+          "offset": 3527,
+          "afterBytes": 313,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4775,
+          "afterBytes": 134,
+          "beforeUtf8": "      await tx.insert(systemLog).values({ adminId: id, type: JOURNAL_TYPE, path: receiptPath(request_id), page: JOURNAL_TYPE, method: 'POST',\n"
+        }
+      ]
+    },
+    {
+      "index": 3281,
+      "chunkStart": 3264,
+      "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",
+      "file": "workers-ts/src/services/admin/AdminUserCenterDesignService.ts",
+      "current": {
+        "bytes": 10676,
+        "sha256": "6fb6eccfe28dc4516c556dfe449772d09fa33345ebf7df06b0e25ec898277873",
+        "gitBlobSha1": "afcc27e61971c7c8e1760faadaf05b365ba4e8f1"
+      },
+      "predecessor": {
+        "bytes": 10082,
+        "sha256": "879e440e77a309fb4164ecb0990998f2b7eb37c4bb9ffb1fb9fc1066211499d0",
+        "gitBlobSha1": "0dd928a51e4ebec22dd88c63535ac0d2798e7d92"
+      },
+      "inverseEdits": [
+        {
+          "offset": 618,
+          "afterBytes": 137,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2800,
+          "afterBytes": 654,
+          "beforeUtf8": "  async save(input:unknown,actor:{id:number}){const id=actorId(actor),{operationId,canonical}=userCenterDesignInput(input),payloadHash=await themeHash(canonical);\n    return withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`);await themeDeadlines(tx);await tx.execute(sql`SELECT pg_advisory_xact_lock(${USER_CENTER_DESIGN_LOCK_NAMESPACE},0)`);\n"
+        },
+        {
+          "offset": 3656,
+          "afterBytes": 383,
+          "beforeUtf8": "      if(journals.length){const receipt=journals.length===1?parseReceipt(journals[0].action,operationId):null;if(!receipt||journals[0].actor!==id||receipt.payloadHash!==payloadHash)throw new ValidateException('操作标识已用于其他个人中心请求');return receipt;}\n"
+        },
+        {
+          "offset": 10493,
+          "afterBytes": 90,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 3309,
       "chunkStart": 3296,
       "chunkEntriesSha256": "4780e3db2250a933f0fd4b4c0a54977a420cfab8cb928e9025cc9439e9a61c66",
@@ -968,6 +1208,29 @@
           "offset": 19668,
           "afterBytes": 82,
           "beforeUtf8": "      this.container.db.select({\n        id: articleCategory.id,\n        pid: articleCategory.pid,\n        title: articleCategory.title,\n        intr: articleCategory.intr,\n        image: articleCategory.image,\n        status: articleCategory.status,\n        sort: articleCategory.sort,\n        hidden: articleCategory.hidden,\n        add_time: articleCategory.addTime,\n      }).from(articleCategory).where(where)\n"
+        }
+      ]
+    },
+    {
+      "index": 3323,
+      "chunkStart": 3296,
+      "chunkEntriesSha256": "4780e3db2250a933f0fd4b4c0a54977a420cfab8cb928e9025cc9439e9a61c66",
+      "file": "workers-ts/src/services/content/UserCenterDesignReadService.ts",
+      "current": {
+        "bytes": 11701,
+        "sha256": "f91b8891a1002d9352fc2c65364cf2e4a03e8cd6266e54b578da537eb0a2a52d",
+        "gitBlobSha1": "ebb3d00552ff535c7189cca2d9ab22a82f55b033"
+      },
+      "predecessor": {
+        "bytes": 11694,
+        "sha256": "ad92b9e0fa09f25a14b563718637365a9ef0a9357f96af26d40ca746dff9403f",
+        "gitBlobSha1": "f77aecad4c88d5c85087813a208e2a2703566961"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2103,
+          "afterBytes": 87,
+          "beforeUtf8": "function legacyMenuType(item:Record<string,unknown>,issues:string[]):1|2|null {\n"
         }
       ]
     },
@@ -1398,6 +1661,34 @@
           "offset": 5798,
           "afterBytes": 627,
           "beforeUtf8": "  expect(requiredAdminPermission('GET', '/adminapi/supplier/home/header'))\n    .not.toBe('supplier_order_statistics.view');\n"
+        }
+      ]
+    },
+    {
+      "index": 4213,
+      "chunkStart": 4192,
+      "chunkEntriesSha256": "0b583cda08933a8b2e3c45441f029d8e5f3e6f85c412913ce8a0e3da04c1c762",
+      "file": "workers-ts/test/admin-theme-settings-http.test.ts",
+      "current": {
+        "bytes": 17753,
+        "sha256": "1e467ea301acfa32477ef183c96580a44972ac374d7cdf9e8d5dec7aa2bb1464",
+        "gitBlobSha1": "f2c3179fbe018eb863936862057c7220e2ad2da1"
+      },
+      "predecessor": {
+        "bytes": 17515,
+        "sha256": "6e634560afa3182169207b4df385058a79606305aba26d05c939713ca8aa2124",
+        "gitBlobSha1": "42cee783720912d7d5ae00e87acd66ef802b660f"
+      },
+      "inverseEdits": [
+        {
+          "offset": 13166,
+          "afterBytes": 122,
+          "beforeUtf8": "  it('keeps raw parse/query/transport failures and unregistered legacy writes outside rollback proof', async () => {\n"
+        },
+        {
+          "offset": 14488,
+          "afterBytes": 380,
+          "beforeUtf8": "          expect(legacy.response.status).toBe(200); expect(legacy.body).toMatchObject({ status: prefix === '/adminapi' ? 501 : 404, data: null });\n"
         }
       ]
     }

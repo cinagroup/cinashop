@@ -192,16 +192,15 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='18ff7eb64ffac5eff37868485bd1a7d80a42ef246ed3366cfcd7b404cf86404e')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='6bb9f0751d395dbb930e0f72c927a113256070f90b295d87d868e76bdcd656a9')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2345,2400,2401,2402,2408,2409,2411,2435,2465,3120,3154,3181,3206,3234,3249,3250,3265,3267,3268,3270,3309,3383,3399,3523,3649,3697,3767,4175,4181,4190,4204]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3120,3154,3181,3206,3210,3234,3249,3250,3265,3267,3268,3270,3275,3281,3309,3323,3383,3399,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
- file===menuService.file && chunkStart===menuService.chunkStart ? menuService :
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -220,10 +219,17 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
  }
  const predecessor=Buffer.concat([...parts,native.subarray(cursor)]);
  if(!matches(predecessor,row.predecessor))throw Error('App '+label+' complete predecessor source differs');
+ if(row.file===menuService.file&&row!==menuService){
+  if(row.index!==menuService.index||row.chunkStart!==menuService.chunkStart||row.priorSelection)
+   throw Error('App user center menu predecessor scope differs');
+  return projectObservedByteEdits(predecessor,menuService,'user center menu');
+ }
  if(row.priorSelection){
   const selected = row.file==='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts' && row.index===3767
     ? '34394ce5e8de675c6fd6175683155bc37cf80712'
-    : row.file==='workers-ts/src/services/out/OutApiService.ts' && row.index===3523
+    : (row.file==='workers-ts/src/services/out/OutApiService.ts' && row.index===3523)
+      || (row.file==='workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts' && row.index===2378)
+      || (row.file==='workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts' && row.index===2379)
       ? '0cae32bda15d3bf4f68ca507fcb1174e6b58fa87' : null;
   if(!selected||row.priorSelection.commit!==selected)throw Error('App historical selection scope differs');
   return projectObservedByteEdits(predecessor,{...row,...row.priorSelection,priorSelection:undefined},'historical selection');
@@ -321,7 +327,16 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
     edited && operationsProof.members.includes(edited)?'legacy operations':
     edited && combinationProof.members.includes(edited)?'combination':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
-  if(!config && !Buffer.from(native).equals(Buffer.from(checkpoint)))
+  // The D309 and D313 controller readers have already restored the accepted
+  // image. The operation layer independently checks every native byte below.
+  const editor = operationsProof.members.find(row=>row===edited && (
+    (row.index===2378 && row.file==='workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts')
+    || (row.index===2379 && row.file==='workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts')
+  ));
+  if(editor && !matches(native,editor.current))throw Error('App '+label+' complete current source differs');
+  if(!config && (editor
+    ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)
+    : !Buffer.from(native).equals(Buffer.from(checkpoint))))
    throw Error('App '+label+' native and checkpoint images differ');
   const predecessor=config?reverseAdminStoreCheckpointSource(file,decodeMembershipAuditBytes(checkpoint)):
     source?reviewedSourceImage(file,checkpoint):

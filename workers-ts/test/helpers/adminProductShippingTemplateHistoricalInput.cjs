@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '72ad0b78e4a72418b95d082fc0fe73020562b38b8874f01b94650d9ed0be90d6') {
+if (sha(operationsRaw) !== '69a875e68bfa69926aa25eaa33f26159e6a5dae37e85b84dffde8da7e2abfc6a') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -82,11 +82,15 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.predecessorCommit !== 'ed9f12727f793abb7ced65de568c4eb1f739dde0'
   || operations.predecessorTree !== '730350879f2defda205f37cd765ea88b9aaa7a80'
   || JSON.stringify(operations.sources.map(row => row.file)) !== JSON.stringify([...promoter.sources.map(row => row.file),
-    'workers-ts/src/services/user/UserWithdrawalService.ts'])
+    'workers-ts/src/services/user/UserWithdrawalService.ts',
+    'workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts',
+    'workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts'])
   || operations.sources[0].predecessor.sha256 !== combination.sources[0].current.sha256
   || operations.sources[1].predecessor.sha256 !== promoter.sources[1].current.sha256
   || operations.sources[2].predecessor.sha256 !== '35d7a2137e46a1fd3afa5e19dd3e100caba134b7e4d42b53092c397ff49d9ed4'
-  || operations.report.insertions.length !== 155
+  || operations.sources[3].predecessor.sha256 !== '3f9ba6324dd14b45cba742d7f9c379c5b9628591459019495a78618d74f0c0c0'
+  || operations.sources[4].predecessor.sha256 !== '0bd650315df35506b681a39eb86e5811c7a39c2eb2a204c0e0c4d1ead64bac21'
+  || operations.report.insertions.length !== 166
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
