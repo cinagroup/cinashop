@@ -201,10 +201,28 @@ it("reads exactly the current definitions with live admin authorization, complet
       ["GET","/user/member_batch/index"],["POST","/user/member_batch/save/1"],["GET","/user/member_card/index/1"],
       ["POST","/user/member_ship/save/1"],["DELETE","/user/member_ship/delete/1"],["GET","/user/member/record"],
     ]) expect((await request("/adminapi"+path,userManager.token,method)).body.status,path).toBe(400011);
+    for (const [path,query,confirmation] of [
+      ["/user/member_card/set_status","card_batch_id=1&card_id=2&status=1","card:1:2:1"],
+      ["/user/member_batch/set_value/1","field=status&value=0","batch:1:all:0"],
+      ["/user/member_ship/set_ship_status","id=1&is_del=0","plan:1:is_del:0"],
+    ]) {
+      for (const suffix of ["", "?" + query]) {
+        const invalid = await request("/adminapi"+path+suffix,manager.token);
+        expect(invalid.body,path).toMatchObject({status:400,data:null});expect(invalid.cache).toContain("no-store");
+      }
+      for (const token of [viewer.token,userManager.token,oldNumeric.token]) {
+        const denied = await app.request("/adminapi"+path+"?"+query,{headers:{
+          Authorization:"Bearer "+token,"X-Confirm-Membership-Status":confirmation,
+        }},env);
+        expect(await denied.json(),path).toMatchObject({status:400011,data:null});expect(denied.headers.get("Cache-Control")).toContain("no-store");
+      }
+    }
+    for (const path of ["/user/member_right/save/1", "/user/member/save/content/1"]) {
+      for (const token of [viewer.token,userManager.token,oldNumeric.token])
+        expect((await request("/adminapi"+path,token,"POST")).body,path).toMatchObject({status:400011,data:null});
+    }
     for (const [method,path] of [
-      ["GET","/user/member_card/set_status"],["GET","/user/member_batch/set_value/1"],["GET","/user/member_ship/set_ship_status"],
       ["GET","/user/member_scan"],
-      ["POST","/user/member_right/save/1"],["POST","/user/member/save/content/1"],
       ["POST","/user/member_agreement/save/1"],
     ]) expect((await request("/adminapi"+path,manager.token,method)).body.status,path).toBe(501);
     expect(await snapshot()).toEqual(before);

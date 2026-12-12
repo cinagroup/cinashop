@@ -33,10 +33,11 @@ const paths = ["ship", "ship_select", "agreement", "right"] as const;
 const operations = [
   ["GET", "/user/member_batch/index"], ["GET", "/user/member_card/index/1"], ["GET", "/user/member/record"],
   ["POST", "/user/member_batch/save/1"], ["POST", "/user/member_ship/save/1"], ["DELETE", "/user/member_ship/delete/1"],
+  ["POST", "/user/member_right/save/1"], ["POST", "/user/member/save/content/1"],
 ];
+const statusChanges = ["/user/member_card/set_status", "/user/member_batch/set_value/1", "/user/member_ship/set_ship_status"];
 const withheld = [
-  ["GET", "/user/member_card/set_status"], ["GET", "/user/member_batch/set_value/1"], ["GET", "/user/member_ship/set_ship_status"],
-  ["GET", "/user/member_scan"], ["POST", "/user/member_right/save/1"], ["POST", "/user/member/save/content/1"],
+  ["GET", "/user/member_scan"],
   ["POST", "/user/member_agreement/save/1"],
 ];
 const url = (path: string) => new URL("https://fixture.invalid" + path);
@@ -64,6 +65,14 @@ describe("exact historical paid membership definitions", () => {
     }
     for (const [method, path] of operations) expect(requiredAdminPermission(method, "/adminapi" + path))
       .toBe(method === "GET" ? "paid_membership.view" : "paid_membership.manage");
+    for (const path of ["/user/member_right/save/1", "/user/member/save/content/1"]) {
+      for (const method of ["GET", "HEAD", "PUT", "DELETE"]) expect(requiredAdminPermission(method, "/adminapi" + path)).toBeNull();
+    }
+    for (const path of statusChanges) {
+      expect(requiredAdminPermission("GET", "/adminapi" + path)).toBe("paid_membership.manage");
+      for (const method of ["HEAD", "POST", "PUT", "DELETE"])
+        expect(requiredAdminPermission(method, "/adminapi" + path)).toBeNull();
+    }
     for (const [method, path] of withheld) expect(requiredAdminPermission(method, "/adminapi" + path), path).toBeNull();
     expect(requiredAdminPermission("GET", "/adminapi/user/member/%72ight")).toBeNull();
     expect(requiredAdminPermission("GET", "/adminapi/member/record")).toBe("paid_membership.view");
@@ -181,6 +190,11 @@ describe("exact historical paid membership definitions", () => {
         expect(await request(old + s)).toMatchObject({cache: "private, no-store", body: {status: 400, data: null}});
       for (const [method, path] of operations)
         expect((await request("/adminapi" + path, "user.manage", method)).body.status, path).toBe(400011);
+      for (const path of ["/user/member_right/save/1", "/user/member/save/content/1"]) {
+        expect((await request("/adminapi" + path, "paid_membership.view", "POST")).body.status).toBe(400011);
+      }
+      for (const path of statusChanges) expect(await request("/adminapi" + path, "paid_membership.manage", "GET"))
+        .toMatchObject({cache: "private, no-store", body: {status: 400, data: null}});
       for (const [method, path] of withheld) expect((await request("/adminapi" + path, "paid_membership.manage", method)).body.status, path).toBe(501);
       expect([plans, options, agreementRead, rights].map(spy => spy.mock.calls.length)).toEqual(calls);
       for (const spy of forbidden) expect(spy).not.toHaveBeenCalled();
@@ -272,6 +286,8 @@ describe("exact historical paid membership definitions", () => {
     expect(routes).toEqual([
       ["get", "/user/member_batch/index"], ["get", "/user/member_card/index/:card_batch_id"], ["get", "/user/member/record"],
       ["post", "/user/member_batch/save/:id"], ["post", "/user/member_ship/save/:id"], ["delete", "/user/member_ship/delete/:id"],
+      ["get", "/user/member_card/set_status"], ["get", "/user/member_batch/set_value/:id"], ["get", "/user/member_ship/set_ship_status"],
+      ["post", "/user/member_right/save/:id"], ["post", "/user/member/save/content/:id"],
       ...paths.map(path=>["get","/user/member/" + path]),
     ]);
     for (const [path,handler] of [["ship","plans"],["ship_select","planSelect"],["agreement","membershipAgreement"],["right","rights"]]) {
