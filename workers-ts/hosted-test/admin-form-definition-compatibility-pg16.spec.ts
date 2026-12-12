@@ -111,7 +111,17 @@ it("preserves three definition reads on actual Admin auth and disposable PG16 wh
       const malformed=await request(newPath,suffix+"?uid=1&uid=2",manager.token,method);
       expect(malformed.body.status).toBe(400);expect(malformed.body.data).toBeNull();expect(malformed.cache).toContain("no-store");
     }
-    for(const [suffix,method] of [["set_show/"+active+"/0","GET"],["save/"+active,"GET"],
+    const statusPath="set_show/"+active+"/0";
+    const missingConfirmation=await request(newPath,statusPath,manager.token);
+    expect(missingConfirmation.body).toMatchObject({status:400,data:null});expect(missingConfirmation.cache).toContain("no-store");
+    const confirm={"X-Confirm-System-Form-Status":active+":0"};
+    for(const token of [viewer.token,numeric.token,unrelated.token]){
+      const denied=await app.request(newPath+statusPath,{headers:{Authorization:"Bearer "+token,...confirm}},env);
+      expect(await denied.json()).toMatchObject({status:400011,data:null});expect(denied.headers.get("Cache-Control")).toContain("no-store");
+    }
+    const statusHead=await app.request(newPath+statusPath,{method:"HEAD",headers:{Authorization:"Bearer "+manager.token,...confirm}},env);
+    expect(await statusHead.text()).toBe("");expect(statusHead.headers.get("Cache-Control")).toContain("no-store");
+    for(const [suffix,method] of [["save/"+active,"GET"],
       ["update_name/"+active,"GET"],["del/"+active,"GET"],["index","POST"],["info/"+active+"/extra","GET"]]){
       const response=await request(newPath,suffix,manager.token,method);expect(response.body.status,suffix).toBe(501);expect(response.body.data).toBeNull();
     }

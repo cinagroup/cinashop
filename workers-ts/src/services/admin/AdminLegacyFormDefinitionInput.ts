@@ -21,6 +21,12 @@ export function legacyFormDefinitionRequestPermission(method: string, routePath:
   const suffix = routePath.slice(PREFIX.length);
   const verb = method.toUpperCase();
   const [operation, id, ...extra] = suffix.split("/");
+  if (operation === "set_show") {
+    const template = suffix === "set_show/:id/:is_show";
+    const target = extra.length === 1 && canonicalInteger(id, 1, 2_147_483_647)
+      && (extra[0] === "0" || extra[0] === "1");
+    return verb === "GET" && (template || target) ? "config.manage" : null;
+  }
   if (extra.length) return null;
   if (verb === "POST" && (operation === "save" || operation === "update_name") || verb === "DELETE" && operation === "del")
     return id === ":id" || canonicalInteger(id, operation === "save" ? 0 : 1, 2_147_483_647) ? "config.manage" : null;

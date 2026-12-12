@@ -7,7 +7,7 @@ import { errorHandler } from "@/middleware/error";
 import { AdminPermissionService, canRetainOpaqueLegacyMenu, requiredAdminPermission } from "@/services/admin/AdminPermissionService";
 import { legacyFormDefinitionRequestPermission, validateLegacyFormDefinitionRequest } from "@/services/admin/AdminLegacyFormDefinitionInput";
 import { SystemMetadataService } from "@/services/system/SystemMetadataService";
-import { ValidateException } from "@/utils/errors";
+import { ApiErrorCode, ValidateException } from "@/utils/errors";
 import { adminapiRoutes } from "@/routes/adminapi";
 
 // This portable route witness exercises the actual mounted registry and
@@ -35,7 +35,12 @@ describe("exact legacy Admin form definition reads",()=>{
       for(const method of ["POST","PUT","PATCH","DELETE","OPTIONS"])expect(requiredAdminPermission(method,prefix+path)).toBeNull();
     }
     expect(requiredAdminPermission("GET",prefix+"data/1")).toBe("config.manage");
-    for(const path of ["data/0","data/01","set_show/1/1","save/1","update_name/1","del/1","unknown","index/extra","all_system_form/",
+    for(const path of ["set_show/1/1","set_show/2147483647/0","set_show/:id/:is_show"]){
+      expect(requiredAdminPermission("GET",prefix+path)).toBe("config.manage");
+      for(const method of ["HEAD","POST","PUT","DELETE","OPTIONS"]) expect(requiredAdminPermission(method,prefix+path)).toBeNull();
+    }
+    for(const path of ["data/0","data/01","set_show/1/2","set_show/0/1","set_show/01/1","set_show/1/00",
+      "set_show/:id/0","set_show/1/:is_show","set_show/:id/:status","set_show/1/1/extra","save/1","update_name/1","del/1","unknown","index/extra","all_system_form/",
       "info/0","info/01","info/2147483648","info/%31","info/1.0","info/:other","info/1/extra","info/1\n"])
       expect(requiredAdminPermission("GET",prefix+path),path).toBeNull();
     for(const path of ["system/form/index","/system/form/index","/api/admin/system/form/index","/ADMINAPI/system/form/index",
@@ -113,7 +118,8 @@ describe("exact legacy Admin form definition reads",()=>{
         expect((await read(prefix+suffix,"config.view",method)).body.status).toBe(400011);
         expect((await read(prefix+suffix+"?uid=1&uid=2","config.manage",method)).body.status).toBe(400);
       }
-      for(const [suffix,method] of [["set_show/7/0","GET"],["save/7","GET"],["update_name/7","GET"],["del/7","GET"],["index","POST"]])
+      expect((await read(prefix+"set_show/7/0","config.view")).body).toMatchObject({status:ApiErrorCode.ERR_LOGIN,data:null});
+      for(const [suffix,method] of [["save/7","GET"],["update_name/7","GET"],["del/7","GET"],["index","POST"]])
         expect((await read(prefix+suffix,"config.view",method)).body.status).toBe(501);
       expect(list).toHaveBeenCalledTimes(2);expect(info).toHaveBeenCalledTimes(2);expect(all).toHaveBeenCalledTimes(2);expect(data).not.toHaveBeenCalled();
     } finally {vi.restoreAllMocks();}
@@ -123,7 +129,7 @@ describe("exact legacy Admin form definition reads",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),controller=readFileSync("src/controllers/api/v1/AdminFormDefinitionCompatibilityController.ts","utf8");
     expect([...source.matchAll(/adminapiRoutes\.(\w+)\("\/system\/form\/([^\"]+)"[^\n]+/g)].map(m=>[m[1],m[2]])).toEqual([
       ["get","index"],["get","info/:id"],["get","all_system_form"],
-      ["post","update_name/:id"],["post","save/:id"],["delete","del/:id"],["get","data/:id"]]);
+      ["post","update_name/:id"],["post","save/:id"],["delete","del/:id"],["get","data/:id"],["get","set_show/:id/:is_show"]]);
     for(const target of ["adminSystemFormList","adminSystemFormInfo","adminSystemFormAll"])expect(controller).toContain("return AdminCrud."+target+"(c)");
     for(const forbidden of ["adminSystemFormData","adminSystemFormStatus","adminSystemFormSave","adminSystemFormDelete","adminSystemFormRename"])
       expect(controller).not.toContain(forbidden);
