@@ -3,6 +3,19 @@
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/setting/system_out/index', 'external_api.view'],
+  ['/adminapi/setting/system_out/info/:id', 'external_api.view'],
+  ['/adminapi/setting/system_out/interface/list', 'external_api.view'],
+  ['/adminapi/setting/system_out/interface/info/:id', 'external_api.view'],
+  ['/adminapi/store/store', 'store.view'],
+  ['/adminapi/store/store/get_info/:id', 'store.view'],
+  ['/adminapi/store/store/address', 'store.manage'],
+  ['/adminapi/app/feedback', 'feedback.view'],
+  ['/adminapi/user/user', 'user.view'],
+  ['/adminapi/user/user/:id', 'user.view'],
+  ['/adminapi/user/one_info/:id', 'user.view'],
+  ['/adminapi/user/label/:uid', 'user.view'],
+  ['/adminapi/user/visit_list/:id', 'user.view'],
   ['/adminapi/order/info/:id', 'order.view'],
   ['/adminapi/order/split_order/:id', 'order.view'],
   ['/adminapi/order/split_cart_info/:id', 'order.view'],
@@ -48,6 +61,14 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/setting/shipping_templates/save/:id', ['POST', 'shipping.manage']],
+  ['/adminapi/setting/shipping_templates/del/:id', ['DELETE', 'shipping.manage']],
+  ['/adminapi/agent/promoter/apply/del/:id', ['DELETE', 'distribution.manage']],
+  ['/adminapi/store/store/:id', ['POST', 'store.manage']],
+  ['/adminapi/store/store/del/:id', ['DELETE', 'store.manage']],
+  ['/adminapi/user/save_set_group', ['PUT', 'user.manage']],
+  ['/adminapi/user/save_set_label', ['PUT', 'user.manage']],
+  ['/adminapi/user/label/:uid', ['POST', 'user.manage']],
   ['/adminapi/user/member_batch/save/:id', ['POST', 'paid_membership.manage']],
   ['/adminapi/user/member_ship/save/:id', ['POST', 'paid_membership.manage']],
   ['/adminapi/user/member_ship/delete/:id', ['DELETE', 'paid_membership.manage']],
@@ -75,26 +96,66 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
-  const show = '/adminapi/product/product/set_show/';
+  const marketing = /^\/adminapi\/marketing\/(activity_frame|activity_background|discounts)\/set_status\/(.*)$/u.exec(path);
+  if (marketing) {
+    const suffix = marketing[2];
+    const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+    const valid = suffix === ':id/:status' || (match && Number(match[1]) <= 2_147_483_647);
+    if (!valid || method.toUpperCase() !== 'GET') return null;
+    return marketing[1] === 'discounts' ? 'activity.manage' : marketing[1] + '.manage';
+  }
+  const account = '/adminapi/user/set_status/';
+  if (path.startsWith(account)) {
+    const suffix = path.slice(account.length);
+    const match = /^[01]\/([1-9][0-9]{0,9})$/u.exec(suffix);
+    const valid = suffix === ':status/:id' || (match && Number(match[1]) <= 2_147_483_647);
+    return valid && method.toUpperCase() === 'PUT' ? 'user.manage' : null;
+  }
+  const adjust = '/adminapi/user/update_other/';
+  if (path.startsWith(adjust)) {
+    // Leave the existing POST /:uid handler under its original permission resolver.
+    if (method.toUpperCase() === 'POST') return undefined;
+    const suffix = path.slice(adjust.length);
+    const valid = suffix === ':id' || (/^[1-9][0-9]{0,9}$/u.test(suffix) && Number(suffix) <= 2_147_483_647);
+    return valid && method.toUpperCase() === 'PUT' ? 'user.manage' : null;
+  }
+  const review = '/adminapi/agent/promoter/apply/examine/';
+  if (path.startsWith(review)) {
+    const suffix = path.slice(review.length);
+    const match = /^([1-9][0-9]{0,9})\/([1-9][0-9]{0,9})\/[12]$/u.exec(suffix);
+    const valid = suffix === ':id/:uid/:status' || (match && Number(match[1]) <= 2_147_483_647 && Number(match[2]) <= 2_147_483_647);
+    return valid && method.toUpperCase() === 'GET' ? 'distribution.manage' : null;
+  }
+  const feedback = '/adminapi/app/feedback/';
+  if (path.startsWith(feedback)) {
+    const [id, suffix, ...extra] = path.slice(feedback.length).split('/');
+    if (extra.length || (id !== ':id' && (!id || !/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647))) return null;
+    if (suffix === 'edit') return ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'feedback.view' : null;
+    return suffix === undefined && ['PUT', 'DELETE'].includes(method.toUpperCase()) ? 'feedback.manage' : null;
+  }
+  const storeShow = '/adminapi/store/store/set_show/';
+  const show = path.startsWith(storeShow) ? storeShow : '/adminapi/product/product/set_show/';
   if (path.startsWith(show)) {
     const suffix = path.slice(show.length);
     const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
     const valid = suffix === ':id/:is_show' || (match && Number(match[1]) <= 2_147_483_647);
-    return valid && method.toUpperCase() === 'PUT' ? 'product.manage' : null;
+    return valid && method.toUpperCase() === 'PUT' ? (show === storeShow ? 'store.manage' : 'product.manage') : null;
   }
   const separator = path.lastIndexOf('/') + 1;
   const prefix = path.slice(0, separator);
-  const template = prefix + (prefix === '/adminapi/user/member_card/index/' ? ':card_batch_id' : ':id');
-  const dynamic = reads.has(template) || writes.has(template);
+  const template = prefix + (prefix === '/adminapi/user/member_card/index/' ? ':card_batch_id'
+    : prefix === '/adminapi/user/label/' ? ':uid' : ':id');
+  const dynamic = !reads.has(path) && !writes.has(path) && (reads.has(template) || writes.has(template));
   const key = dynamic ? template : path;
   if (dynamic && path !== template) {
     const id = path.slice(separator);
-    const create = key.endsWith('/save/:id') && id === '0';
+    const create = id === '0' && (key.endsWith('/save/:id') || key === '/adminapi/store/store/:id'
+      || (key === '/adminapi/user/label/:uid' && ['GET', 'HEAD'].includes(method.toUpperCase())));
     if (!create && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
   }
   const read = reads.get(key);
-  if (read) return ['GET', 'HEAD'].includes(method.toUpperCase()) ? read : null;
+  if (read && ['GET', 'HEAD'].includes(method.toUpperCase())) return read;
   const write = writes.get(key);
   if (write) return method.toUpperCase() === write[0] ? write[1] : null;
-  return undefined;
+  return read ? null : undefined;
 }
