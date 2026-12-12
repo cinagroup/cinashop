@@ -93,8 +93,59 @@ if(pickingDdlProof.schema!=='app-supplier-picking-ddl-predecessors/v1'
  ||pickingDdlProof.predecessorTree!=='96299946e1981bd38314be9acfbe0dce38e76f7b'
  ||pickingDdlProof.members.map(row=>row.index).join(',')!=='1061,2726,2728,2730,2748,3657,5717,5718')
  throw Error('App picking and DDL historical scope differs');
+// Presale and group-buy outboxes share the same original 32-file inventory.
+// Their only permitted inverse restores the exact String.raw declaration.
+const outboxMembers: readonly PickingDdlMember[] = immutable([
+  {
+    "file": "workers-ts/src/migrations/pinkSuccessNotice.ts",
+    "index": 2723,
+    "chunkStart": 2720,
+    "chunkEntriesSha256": "20dbf06c73510ee9d652f1e747273bc042ef1612649328c1a6a50a1d3c869c28",
+    "current": {
+      "bytes": 4984,
+      "sha256": "6f918d8653c652eee9d3523de08c67b3d6d3a2a336cd3d32255c2f1f6cd3b6bc",
+      "gitBlobSha1": "e89b1f24e38f1b2ddcbbace3a5d3cb284bb95dd6"
+    },
+    "predecessor": {
+      "bytes": 4986,
+      "sha256": "57133ef4aec61d4fae7f39724fe9d06f04a167743ba52b8f63df41f5ed1d4a52",
+      "gitBlobSha1": "6c7bc7d2258539e334523c8c213e8e2764dd7cae"
+    },
+    "inverseEdits": [
+      {
+        "offset": 698,
+        "afterBytes": 12,
+        "beforeUtf8": " = String.raw`"
+      }
+    ]
+  },
+  {
+    "file": "workers-ts/src/migrations/presaleDeliveryOutbox.ts",
+    "index": 2724,
+    "chunkStart": 2720,
+    "chunkEntriesSha256": "20dbf06c73510ee9d652f1e747273bc042ef1612649328c1a6a50a1d3c869c28",
+    "current": {
+      "bytes": 3900,
+      "sha256": "c77a2cd81bd0ab6dce8f60ebb2c7ed696a185d5a76a5fd93a88f8712ae6d40fb",
+      "gitBlobSha1": "dfff44363bf712b3384ef5b13133b25c0b4dfc01"
+    },
+    "predecessor": {
+      "bytes": 3902,
+      "sha256": "83123842973fb56e37e244020f21db3bf1247338910fdcf389d911699c38c847",
+      "gitBlobSha1": "cce86f11f2915fa1f38714c247926bd4d4dbf4d0"
+    },
+    "inverseEdits": [
+      {
+        "offset": 117,
+        "afterBytes": 12,
+        "beforeUtf8": " = String.raw`"
+      }
+    ]
+  }
+]);
 const pickingDdlMember = (file:string,chunkStart:number) =>
- pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart);
+ pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
 function projectPickingDdlPredecessor(native:Uint8Array,row:PickingDdlMember):Buffer{
  if(!matches(native,row.current))throw Error('App picking and DDL complete current source differs');

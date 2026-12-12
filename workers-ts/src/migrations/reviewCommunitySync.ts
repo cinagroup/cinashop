@@ -1,5 +1,5 @@
 /** Exact copy of migrations/0185_review_community_sync.sql. */
-export const REVIEW_COMMUNITY_SYNC_SQL = String.raw`-- Durable opt-in and one-post receipt for explicit buyer review synchronization.
+export const REVIEW_COMMUNITY_SYNC_SQL: string = `-- Durable opt-in and one-post receipt for explicit buyer review synchronization.
 -- No historical review is enrolled, no business rows or runtime grants change.
 SET LOCAL search_path TO pg_catalog, public, pg_temp;
 SELECT set_config('statement_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text||'ms',true),

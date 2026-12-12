@@ -108,7 +108,7 @@ describe("supplemental immutable schema declaration source proof", () => {
     expect(proveExplicitMaintenancePair({...proof,value:proof.value+"changed"},path,full+"changed")).toBeNull();
   });
 
-  it("binds the exact historical tracked 652-file cohort and 11 independent maintenance pairs, and the three-source live successor, without changing the existing failed gate", () => {
+  it("binds D307, D325 and the live 652-file cohort with 11 independent maintenance pairs and the existing failed gate", () => {
     const workerRoot=resolve(import.meta.dirname,"..");
     const head=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(execFileSync("git",["-C",workerRoot,"rev-parse","HEAD"])).trim();
     const fixture=readSchemaConstantSourceProofFixture(workerRoot);
@@ -120,8 +120,22 @@ describe("supplemental immutable schema declaration source proof", () => {
     ]);
     const current=transition.current;
     expect(current.candidateHead).toBe(head);
-    expect(current.cohort).toEqual({...report.cohort,immutableEntriesSha256:"5d7779d7a220ba6698fff695bbdea3abcf9f4f718fc3d4da8223cbbc8973591b"});
-    expect(current.existing).toEqual({...report.existing,unresolved:652,staticLiterals:43});
+    const d325=transition.historicalD325;
+    if (!d325) throw new Error("Missing exact D325 predecessor proof");
+    expect([d325.candidateHead,d325.candidateTree]).toEqual([
+      "b548609daa311311fdd3478c511b39a15eae16ee","08d16ceadd8d247e848b63d395be1809ded272b6",
+    ]);
+    expect(d325.cohort).toEqual({...report.cohort,immutableEntriesSha256:"5d7779d7a220ba6698fff695bbdea3abcf9f4f718fc3d4da8223cbbc8973591b"});
+    expect(d325.existing).toEqual({...report.existing,unresolved:652,staticLiterals:43});
+    expect(d325.protectedGateInputsSha256).toEqual(current.protectedGateInputsSha256);
+    expect(d325.supplemental).toEqual(report.supplemental);
+    expect(d325.proofMetadata).toEqual(report.proofMetadata);
+    expect(d325.maintenancePairs).toEqual(report.maintenancePairs);
+    expect(current.cohort).toEqual({...report.cohort,immutableEntriesSha256:"67077c0ac032c168cfe57957a6961e31a9c19f41c0942fb84870ba867dd0de9d"});
+    expect(current.existing).toEqual({...report.existing,unresolved:649,staticLiterals:46});
+    const d325Fixture={...fixture,cohort:d325.cohort,existing:d325.existing,protectedGateInputsSha256:d325.protectedGateInputsSha256};
+    verifySchemaConstantSourceProof(d325,d325Fixture);
+    expect(()=>verifySchemaConstantSourceProof(current,d325Fixture)).toThrow("Supplemental proof fixture mismatch: cohort");
     expect(current.supplemental).toEqual(report.supplemental);
     expect(current.proofMetadata).toEqual(report.proofMetadata);
     expect(current.maintenancePairs).toEqual(report.maintenancePairs);
@@ -153,11 +167,12 @@ describe("supplemental immutable schema declaration source proof", () => {
     expect(current.interpretation).toBe(report.interpretation);
     expect([current.installationEquivalenceProven,current.completeStaticSqlExtraction,current.unresolvedListExhaustive,
       current.strictGateChanged,current.maintenanceIncludedInNumberedRootComparison]).toEqual([false,false,false,false,false]);
-    expect(transition.historicalSourceView).toBe("seven-pinned-inverses-from-current-exact-tracked-cohort-not-checkout");
+    expect(transition.historicalSourceView).toBe("ten-pinned-inverses-from-current-exact-tracked-cohort-not-checkout");
     expect(transition.historicalCommitCheckoutObserved).toBe(false);
     expect(transition.convertedSymbols).toEqual([
       "WORK_CLIENT_CURRENT_PROJECTION_SQL", "WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL", "WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL",
       "PRODUCT_STOCK_EFFECTS_SQL", "PRODUCT_RECYCLE_EFFECTS_SQL", "PRODUCT_SAVE_EFFECTS_SQL", "PURCHASE_PHYSICAL_ORIGIN_TABLE_SQL",
+      "PRESALE_DELIVERY_OUTBOX_SQL", "PINK_SUCCESS_NOTICE_SQL", "REVIEW_COMMUNITY_SYNC_SQL",
     ]);
     expect([transition.strictGateChanged,transition.installationEquivalenceProven,transition.completeStaticExtractionProven]).toEqual([false,false,false]);
     // The old exact verifier is not allowed to accept even this reviewed new

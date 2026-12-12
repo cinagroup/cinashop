@@ -49,6 +49,43 @@ const declarations = [
   },
 ] as const;
 
+export const OUTBOX_REVIEW_DDL_COHORT_SHA256 = "67077c0ac032c168cfe57957a6961e31a9c19f41c0942fb84870ba867dd0de9d";
+
+// These three complete numbered ALTER TABLE bodies also qualify under the
+// ordinary declaration extractor. Dynamic SQL inside format() does not.
+const outboxReviewDeclarations = [
+  {
+    file: "workers-ts/src/migrations/presaleDeliveryOutbox.ts",
+    symbol: "PRESALE_DELIVERY_OUTBOX_SQL",
+    numbered: "workers-ts/migrations/0161_presale_delivery_outbox.sql",
+    before: "83123842973fb56e37e244020f21db3bf1247338910fdcf389d911699c38c847",
+    after: "c77a2cd81bd0ab6dce8f60ebb2c7ed696a185d5a76a5fd93a88f8712ae6d40fb",
+    numberedSha: "5a1100ddfbf41343632e2c0a05e657995ccef06cfaf9dd440dc17943adf3466a",
+    start: 0,
+    end: 3768,
+  },
+  {
+    file: "workers-ts/src/migrations/pinkSuccessNotice.ts",
+    symbol: "PINK_SUCCESS_NOTICE_SQL",
+    numbered: "workers-ts/migrations/0168_pink_success_notice.sql",
+    before: "57133ef4aec61d4fae7f39724fe9d06f04a167743ba52b8f63df41f5ed1d4a52",
+    after: "6f918d8653c652eee9d3523de08c67b3d6d3a2a336cd3d32255c2f1f6cd3b6bc",
+    numberedSha: "09dc63ae1f4d8532ccf9cd6299db3dda3fca1be32580c305822b22e06c3ea848",
+    start: 0,
+    end: 4271,
+  },
+  {
+    file: "workers-ts/src/migrations/reviewCommunitySync.ts",
+    symbol: "REVIEW_COMMUNITY_SYNC_SQL",
+    numbered: "workers-ts/migrations/0185_review_community_sync.sql",
+    before: "cd75c3fa0f3cde10ff00c3f55b724cefb76ee752dc0f3fc972c9441ec0a06591",
+    after: "a55eaf9f1d8f9379252d08641880f9a910bdde8fda3c90c19808ea64eb5103cd",
+    numberedSha: "53e3c1bb763b453addc7d0048ff2b253b8aeaa23a9c9425bfe2eed6f74566d75",
+    start: 0,
+    end: 3305,
+  },
+] as const;
+
 function matchesSource(path: string, source: string): boolean {
   const actual = readFileSync(path);
   const expected = Buffer.from(source, "utf8");
@@ -57,10 +94,11 @@ function matchesSource(path: string, source: string): boolean {
 
 /** Read only exact committed inputs. This reconstructs earlier source strings
  * for historical proof; the live comparison uses the unmodified input map. */
-export function reconstructCookedDdlPredecessor(root: string, inputs: ReadonlyMap<string, string>) {
+function reconstructGroup(root: string, inputs: ReadonlyMap<string, string>,
+  group: typeof declarations | typeof outboxReviewDeclarations) {
   const before = new Map(inputs);
   const convertedSymbols: string[] = [];
-  for (const row of declarations) {
+  for (const row of group) {
     const source = inputs.get(row.file);
     if (source === undefined) throw new Error("Cooked DDL source is absent from the tracked cohort");
     const digest = sourceProofSha256(source);
@@ -92,6 +130,14 @@ export function reconstructCookedDdlPredecessor(root: string, inputs: ReadonlyMa
     convertedSymbols.push(row.symbol);
   }
   if (convertedSymbols.length === 0) return undefined;
-  if (convertedSymbols.length !== declarations.length) throw new Error("Cooked DDL transition is incomplete");
+  if (convertedSymbols.length !== group.length) throw new Error("Cooked DDL transition is incomplete");
   return { before, convertedSymbols };
+}
+
+export function reconstructCookedDdlPredecessor(root: string, inputs: ReadonlyMap<string, string>) {
+  return reconstructGroup(root, inputs, declarations);
+}
+
+export function reconstructOutboxReviewPredecessor(root: string, inputs: ReadonlyMap<string, string>) {
+  return reconstructGroup(root, inputs, outboxReviewDeclarations);
 }

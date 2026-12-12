@@ -21,7 +21,7 @@ describe('App source inventory for supplier picking and product/purchase declara
 
   // Run each member independently. A failed earlier check in the same App chunk
   // must not hide a new change to another file in that chunk.
-  it.each([1061, 2726, 2728, 2730, 2748, 3657, 5717, 5718])('binds both source images at index %i', index => {
+  it.each([1061, 2723, 2724, 2726, 2728, 2730, 2748, 3657, 5717, 5718])('binds both source images at index %i', index => {
     const [file, expected] = entries[index];
     const start = index - index % 32;
     const path = resolve(root, file);

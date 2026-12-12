@@ -1,5 +1,5 @@
 /** External 0161 / embedded 0167: bounded, forward-only event expansion. */
-export const PRESALE_DELIVERY_OUTBOX_SQL = String.raw`-- Expand only the known event whitelist. No business rows, roles or privileges change.
+export const PRESALE_DELIVERY_OUTBOX_SQL: string = `-- Expand only the known event whitelist. No business rows, roles or privileges change.
 -- Existing databases must use this standalone upgrade, never the full bootstrap.
 SET LOCAL search_path TO pg_catalog, public, pg_temp;
 SELECT set_config('statement_timeout', LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text || 'ms',true),

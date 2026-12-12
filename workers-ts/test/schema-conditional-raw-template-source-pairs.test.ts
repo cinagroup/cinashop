@@ -8,6 +8,10 @@ import { parseCreateTables } from "../scripts/data-migration/schema-audit";
 import { CONDITIONAL_RAW_TEMPLATE_ASSUMPTION, assertConditionalRawTemplatePairIdentity, proveConditionalNumberedRootPair, proveConditionalRawTemplateSource,
   type ConditionalRawTemplatePairMetadata } from "./helpers/schemaConditionalRawTemplateSourceProof";
 import { readProjectionTransitionFixture, projectCookedProjectionToRaw } from "../scripts/schema-raw-to-cooked-projection-transition";
+import { reconstructOutboxReviewPredecessor } from "../scripts/schema-cooked-ddl-successor";
+import { PRESALE_DELIVERY_OUTBOX_SQL } from "../src/migrations/presaleDeliveryOutbox";
+import { PINK_SUCCESS_NOTICE_SQL } from "../src/migrations/pinkSuccessNotice";
+import { REVIEW_COMMUNITY_SYNC_SQL } from "../src/migrations/reviewCommunitySync";
 import { WORK_CLIENT_CURRENT_PROJECTION_SQL } from "../src/migrations/workClientCurrentProjection";
 import { WORK_EXTERNAL_TAG_CURRENT_PROJECTION_SQL } from "../src/migrations/workExternalTagCurrentProjection";
 import { WORK_GROUP_CHAT_CURRENT_PROJECTION_SQL } from "../src/migrations/workGroupChatCurrentProjection";
@@ -18,10 +22,29 @@ const sha=(value:Uint8Array|string)=>createHash("sha256").update(value).digest("
 const fixtureBytes=read("workers-ts/test/fixtures/schema-conditional-raw-template-source-pairs-20261207.json");
 const fixtureHash="b62a2dccebe5b80ba2c32c5d5f79efb0803f223e385e44947b80df40085bdc03";
 const workerRoot=resolve(root,"workers-ts"), transition=readProjectionTransitionFixture(workerRoot);
-// This is only the historical D307 view. Each converted current source must
-// first match its exact reviewed cooked successor and unchanged numbered body.
-// The other seven historical sources are still read physically and unchanged.
+const outboxReviewPairs = [
+  { symbol: "PRESALE_DELIVERY_OUTBOX_SQL", value: PRESALE_DELIVERY_OUTBOX_SQL,
+    file: "workers-ts/src/migrations/presaleDeliveryOutbox.ts", numbered: "workers-ts/migrations/0161_presale_delivery_outbox.sql" },
+  { symbol: "PINK_SUCCESS_NOTICE_SQL", value: PINK_SUCCESS_NOTICE_SQL,
+    file: "workers-ts/src/migrations/pinkSuccessNotice.ts", numbered: "workers-ts/migrations/0168_pink_success_notice.sql" },
+  { symbol: "REVIEW_COMMUNITY_SYNC_SQL", value: REVIEW_COMMUNITY_SYNC_SQL,
+    file: "workers-ts/src/migrations/reviewCommunitySync.ts", numbered: "workers-ts/migrations/0185_review_community_sync.sql" },
+];
+const outboxReviewInputs = new Map<string, string>();
+for (const { file, numbered } of outboxReviewPairs) {
+  for (const path of [file, numbered]) {
+    outboxReviewInputs.set(path, new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(read(path)));
+  }
+}
+const previous = reconstructOutboxReviewPredecessor(root, outboxReviewInputs);
+if (!previous) throw new Error("Missing outbox and review predecessor sources");
+const outboxReviewBefore = previous.before;
+
+// The D307 fixture covers three projections, two later ALTER TABLE sources
+// and five physically unchanged raw templates. It does not include 0168.
 function historicalRawSource(path:string):Uint8Array {
+  const prior = outboxReviewBefore.get(path);
+  if (prior !== undefined) return Buffer.from(prior, "utf8");
   const row=transition.rows.find(candidate=>candidate.file===path);
   return row?Buffer.from(projectCookedProjectionToRaw(workerRoot,path,read(path),read(row.numberedFile)),"utf8"):read(path);
 }
@@ -237,5 +260,28 @@ describe("exact cooked schema projection successor values and ordinary static de
     expect(()=>projectCookedProjectionToRaw(workerRoot,row.file,prior,numbered)).toThrow("complete current source differs");
     expect(()=>projectCookedProjectionToRaw(workerRoot,row.file,current,Buffer.concat([numbered,Buffer.from("\n")]))).toThrow("complete numbered SQL differs");
     expect(()=>projectCookedProjectionToRaw(workerRoot,"workers-ts/src/migrations/Unknown.ts",current,numbered)).toThrow("not an admitted projection");
+  });
+});
+
+describe("outbox and review ALTER TABLE declarations", () => {
+  it.each(outboxReviewPairs)("preserves the complete numbered bytes and recovers the raw source for $symbol", row => {
+    const source = outboxReviewInputs.get(row.file)!;
+    const sql = outboxReviewInputs.get(row.numbered)!;
+    const before = outboxReviewBefore.get(row.file)!;
+    const prior = extractStaticMigrationSql(before, row.file);
+    const current = extractStaticMigrationSql(source, row.file);
+    expect(prior.unresolved.map(u => [u.symbol, u.reason])).toEqual([[row.symbol, "non-literal-sql-expression"]]);
+    expect(prior.staticSqlLiterals).toHaveLength(0);
+    expect(current.unresolved).toHaveLength(0);
+    expect(current.staticSqlLiterals.map(l => [l.symbol, l.representation, sha(l.sql)]))
+      .toEqual([[row.symbol, "no-substitution-template", sha(sql)]]);
+    expect(Buffer.from(row.value, "utf8").equals(read(row.numbered))).toBe(true);
+    expect(before === source.replace("export const " + row.symbol + ": string = ",
+      "export const " + row.symbol + " = String.raw")).toBe(true);
+    const projectWith = (file: string, value: string) =>
+      reconstructOutboxReviewPredecessor(root, new Map(outboxReviewInputs).set(file, value));
+    expect(() => projectWith(row.file, source + "\n")).toThrow("differs from its reviewed image");
+    expect(() => projectWith(row.numbered, sql + "\n")).toThrow("differs from the tracked image");
+    expect(() => projectWith(row.file, before)).toThrow("transition is incomplete");
   });
 });
