@@ -15,13 +15,16 @@ type ReportProof = {
   currentRouteCount: number;
   predecessorRouteCount: number;
   retainedRouteLineShifts: Array<[start: number, end: number, delta: number]>;
-} & ({ addedRoute: { index: number; route: Route } } | { addedRoutes: { index: number; routes: Route[] } });
+} & ({ insertions: Array<{ index: number; route: Route }> } | { addedRoute: { index: number; route: Route } } | { addedRoutes: { index: number; routes: Route[] } });
 const {
+  projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,
 } = require('./adminProductShippingTemplateHistoricalInput.cjs') as {
   projectAdminProductShippingTemplatePredecessor(file: string, source: string): string;
+  projectAdminLegacyOperationsPredecessor(file: string, source: string): string;
+  readAdminLegacyOperationsReportProof(): ReportProof;
   projectAdminCombinationStatisticsPredecessor(file: string, source: string): string;
   readAdminCombinationStatisticsReportProof(): ReportProof;
   projectAdminPromoterListPredecessor(file: string, source: string): string;
@@ -32,21 +35,28 @@ const {
 const freight = readAdminProductShippingTemplateReportProof();
 const promoter = readAdminPromoterListReportProof();
 const combination = readAdminCombinationStatisticsReportProof();
-export { projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminPromoterListPredecessor };
+const operations = readAdminLegacyOperationsReportProof();
+export { projectAdminLegacyOperationsPredecessor, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminPromoterListPredecessor };
 
 function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
   verifyMembershipImage(current, proof.current);
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const backend = report.backend;
   const routes = backend.registeredRoutes;
-  const { index, routes: added } = 'addedRoutes' in proof ? proof.addedRoutes
-    : { index: proof.addedRoute.index, routes: [proof.addedRoute.route] };
+  const additions = 'insertions' in proof ? proof.insertions : 'addedRoutes' in proof
+    ? proof.addedRoutes.routes.map((route, offset) => ({ index: proof.addedRoutes.index + offset, route }))
+    : [proof.addedRoute];
   if (backend.file !== proof.routeFile || backend.sha256 !== proof.currentBackendSha256
-    || routes.length !== proof.currentRouteCount || added.length === 0
-    || JSON.stringify(routes.slice(index, index + added.length)) !== JSON.stringify(added)) {
+    || routes.length !== proof.currentRouteCount || additions.length === 0) {
     throw Error('Exact Admin audit route differs');
   }
-  routes.splice(index, added.length);
+  let previous = routes.length;
+  for (const { index, route } of [...additions].reverse()) {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= previous
+      || JSON.stringify(routes[index]) !== JSON.stringify(route)) throw Error('Exact Admin audit route differs');
+    routes.splice(index, 1);
+    previous = index;
+  }
   let cursor = 0;
   for (const [start, end, delta] of proof.retainedRouteLineShifts) {
     if (start !== cursor || end <= start || end > routes.length) throw Error('Exact Admin route shift differs');
@@ -62,13 +72,14 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
   return predecessor;
 }
 
+export const restoreAdminLegacyOperationsReport = (current: Buffer) => restoreExactAddition(current, operations);
 export const restoreAdminCombinationStatisticsReport = (current: Buffer) => restoreExactAddition(current, combination);
 export const restoreAdminPromoterListReport = (current: Buffer) => restoreExactAddition(current, promoter);
 export const restoreD322FreightReport = (current: Buffer) => restoreExactAddition(current, freight);
 
 /** Check the live report first, then reconstruct D329, D322 and finally D316. */
 export function restoreAdminProductShippingTemplateReport(current: Buffer): Buffer {
-  return restoreD322FreightReport(restoreAdminPromoterListReport(restoreAdminCombinationStatisticsReport(current)));
+  return restoreD322FreightReport(restoreAdminPromoterListReport(restoreAdminCombinationStatisticsReport(restoreAdminLegacyOperationsReport(current))));
 }
 
 export function projectAdminProductShippingTemplateReport(current: Report): Report {

@@ -6,7 +6,7 @@ import {describe,expect,it} from 'vitest';
 import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-audit';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {restoreD313LegacyBrowserEntryAdminReport as restore} from './helpers/legacyBrowserEntryAdminAudit';
-import {restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
+import {restoreAdminLegacyOperationsReport, projectAdminLegacyOperationsPredecessor, restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
@@ -14,8 +14,10 @@ const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const encode=(value:unknown)=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 let cached:ReturnType<typeof buildAdminFrontendApiAuditReport>|undefined;
 const physicalLive=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());
-const d329Live=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminCombinationStatisticsReport(encode(physicalLive())))) as ReturnType<typeof physicalLive>;
-const d322Source=(file:string,source:string)=>projectAdminPromoterListPredecessor(file,projectAdminCombinationStatisticsPredecessor(file,source));
+const d336Live=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminLegacyOperationsReport(encode(physicalLive())))) as ReturnType<typeof physicalLive>;
+const d336Source=projectAdminLegacyOperationsPredecessor;
+const d329Live=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminCombinationStatisticsReport(encode(d336Live())))) as ReturnType<typeof physicalLive>;
+const d322Source=(file:string,source:string)=>projectAdminPromoterListPredecessor(file,projectAdminCombinationStatisticsPredecessor(file,d336Source(file,source)));
 const live=()=>projectAdminProductShippingTemplateReport(physicalLive());
 const identities=[
  ['GET','/diy/get_product_category','AdminProductCategoryStyle.legacyRead','executable',null],
@@ -116,7 +118,7 @@ it('retains only the promoter application list read and preserves the full D322 
  expect(current.frontendSources).toEqual(prior.frontendSources);
  expect(current.calls).toEqual(prior.calls);
  expect(current.counts).toEqual(prior.counts);
- const file=current.backend.file, source=projectAdminCombinationStatisticsPredecessor(file,readFileSync(resolve(root,file),'utf8'));
+ const file=current.backend.file, source=projectAdminCombinationStatisticsPredecessor(file,d336Source(file,readFileSync(resolve(root,file),'utf8')));
  expect(sha(Buffer.from(source))).toBe(current.backend.sha256);
  const before=projectAdminPromoterListPredecessor(file,source);
  expect(sha(Buffer.from(before))).toBe(prior.backend.sha256);
@@ -124,7 +126,7 @@ it('retains only the promoter application list read and preserves the full D322 
    .replace('import { privateExactAdminRead } from "@/middleware/private-exact-admin-read";\n','')
    .replace('adminapiRoutes.get("/agent/promoter/apply/list", privateExactAdminRead, adminAuth, PromoterApplicationController.adminList);\n',''));
  const permission='workers-ts/src/services/admin/AdminPermissionService.ts';
- const auth=readFileSync(resolve(root,permission),'utf8');
+ const auth=d336Source(permission,readFileSync(resolve(root,permission),'utf8'));
  const previousAuth=projectAdminPromoterListPredecessor(permission,auth);
  expect(sha(Buffer.from(previousAuth))).toBe('33ee688d001b2324c33e97498848799806d9ba0e574fc35bac66c76461fcbbc0');
  for(const [name,liveSource,old] of [[file,source,before],[permission,auth,previousAuth]] as const){
@@ -140,7 +142,7 @@ it('retains only the promoter application list read and preserves the full D322 
 });
 
 it('adds only the six private combination GETs before the legacy detail wildcard and preserves D329',()=>{
- const current=physicalLive(), raw=encode(current), bytes=restoreAdminCombinationStatisticsReport(raw);
+ const current=d336Live(), raw=encode(current), bytes=restoreAdminCombinationStatisticsReport(raw);
  const prior=JSON.parse(decodeMembershipAuditBytes(bytes)) as typeof current;
  const expected=[
   ['statistics','globalHead'],['combine/list','groups'],['order_pink/:id','legacyMembers'],
@@ -159,7 +161,7 @@ it('adds only the six private combination GETs before the legacy detail wildcard
  expect(current.frontendSources).toEqual(prior.frontendSources);
  expect(current.calls).toEqual(prior.calls);
  expect(current.counts).toEqual(prior.counts);
- const file=current.backend.file,source=readFileSync(resolve(root,file),'utf8');
+ const file=current.backend.file,source=d336Source(file,readFileSync(resolve(root,file),'utf8'));
  const previous=projectAdminCombinationStatisticsPredecessor(file,source);
  expect(sha(Buffer.from(source))).toBe(current.backend.sha256);
  expect(sha(Buffer.from(previous))).toBe(prior.backend.sha256);
@@ -169,10 +171,59 @@ it('adds only the six private combination GETs before the legacy detail wildcard
  expect(projectAdminCombinationStatisticsPredecessor('./'+file,source)).toBe(source);
  for(const bad of [previous,source+'\n',source.slice(1),source.replace(inserted,inserted.replace('adminAuth','wrongAuth'))])
   expect(()=>projectAdminCombinationStatisticsPredecessor(file,bad)).toThrow('complete current source differs');
- const changed=physicalLive();changed.backend.registeredRoutes[772]!.method='POST';
- const missing=physicalLive();missing.backend.registeredRoutes.splice(777,1);
- const shifted=physicalLive();shifted.backend.registeredRoutes[778]!.line++;
- const reordered=physicalLive();reordered.backend.registeredRoutes.splice(772,6,...routes.slice(772,778).reverse());
+ const changed=d336Live();changed.backend.registeredRoutes[772]!.method='POST';
+ const missing=d336Live();missing.backend.registeredRoutes.splice(777,1);
+ const shifted=d336Live();shifted.backend.registeredRoutes[778]!.line++;
+ const reordered=d336Live();reordered.backend.registeredRoutes.splice(772,6,...routes.slice(772,778).reverse());
  for(const bad of [bytes,encode(changed),encode(missing),encode(shifted),encode(reordered),Buffer.concat([raw,Buffer.from('\n')])])
   expect(()=>restoreAdminCombinationStatisticsReport(bad)).toThrow('complete current source differs');
+});
+
+it('verifies every new executable Admin operation against the frozen authority and reconstructs the complete D336 report', () => {
+  const current = physicalLive(), previous = d336Live();
+  const operations = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/admin-legacy-operations-predecessor-20261211.json'), 'utf8')) as {
+    sources: { file: string; current: { sha256: string }; predecessor: { sha256: string } }[];
+    report: { insertions: { index: number; route: typeof current.backend.registeredRoutes[number] }[] };
+  };
+  const authority = JSON.parse(readFileSync(resolve(root, 'workers-ts/audit/legacy-route-authority.json'), 'utf8')) as {
+    surfaces: { admin: { method: string; path: string }[] };
+  };
+  const keys = new Set(authority.surfaces.admin.map(row => row.method + ' ' + row.path));
+  const original = previous.backend.registeredRoutes;
+  const inserted = new Set<number>();
+  const paths = new Set<string>();
+  const physical = readFileSync(resolve(root, current.backend.file), 'utf8').split('\n');
+  for (const { index, route } of operations.report.insertions) {
+    expect(current.backend.registeredRoutes[index]).toStrictEqual(route);
+    expect(route.availability).toBe('executable');
+    const key = route.method + ' /adminapi' + route.path;
+    expect(keys.has(key), key).toBe(true);
+    expect(paths.has(key), key).toBe(false);
+    expect(original.some(row => row.method === route.method && row.path === route.path)).toBe(false);
+    expect(physical[route.line - 1]).toContain('adminAuth, ' + route.handler + ');');
+    inserted.add(index);
+    paths.add(key);
+  }
+  expect(sha(encode(previous))).toBe('181d5d2922d441fcec7b4ce1de15b883060806cce32447d8d4f576f445dff0e0');
+  const withoutLine = (row: typeof original[number]) => ({...row, line: 0});
+  expect(current.backend.registeredRoutes.filter((_, i) => !inserted.has(i)).map(withoutLine)).toStrictEqual(original.map(withoutLine));
+  expect(current.backend.rootRouteSources).toStrictEqual(previous.backend.rootRouteSources);
+  expect(current.frontendSources).toStrictEqual(previous.frontendSources);
+  expect(current.calls).toStrictEqual(previous.calls);
+  expect(current.counts).toStrictEqual(previous.counts);
+  for (const row of operations.sources) {
+    const input = readFileSync(resolve(root, row.file), 'utf8'), prior = d336Source(row.file, input);
+    expect(sha(Buffer.from(input))).toBe(row.current.sha256);
+    expect(sha(Buffer.from(prior))).toBe(row.predecessor.sha256);
+    for (const corrupt of [input.slice(1), input + '\n', prior]) {
+      expect(() => d336Source(row.file, corrupt)).toThrow('complete current source differs');
+    }
+  }
+  const index = operations.report.insertions[0]!.index;
+  const missing = physicalLive(), wrong = physicalLive(), reordered = physicalLive();
+  missing.backend.registeredRoutes.splice(index, 1);
+  wrong.backend.registeredRoutes[index]!.handler = 'wrong';
+  reordered.backend.registeredRoutes.reverse();
+  for (const bad of [previous, missing, wrong, reordered])
+    expect(() => restoreAdminLegacyOperationsReport(encode(bad))).toThrow('complete current source differs');
 });

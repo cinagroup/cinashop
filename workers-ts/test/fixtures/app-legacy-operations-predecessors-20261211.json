@@ -1,0 +1,1139 @@
+{
+  "predecessorCommit": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
+  "predecessorTree": "730350879f2defda205f37cd765ea88b9aaa7a80",
+  "members": [
+    {
+      "index": 2311,
+      "chunkStart": 2304,
+      "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
+      "file": "workers-ts/src/controllers/api/v1/AdminArticleController.ts",
+      "current": {
+        "bytes": 7627,
+        "sha256": "8b95e7a9272ff6e63dfb9a906bebc2c53a95019b2f57b85e82c2f5093b65e6ad",
+        "gitBlobSha1": "4ec5882a8c20cad4d07b66ee22d975e5e3dd4de8"
+      },
+      "predecessor": {
+        "bytes": 3964,
+        "sha256": "3ba1aa0308a045e05b2122aa56e2894ee393d7be9e14004af812c3a7072bfb14",
+        "gitBlobSha1": "9e80be8faf7a947c2e2e5f9bb736cfc581e86346"
+      },
+      "inverseEdits": [
+        {
+          "offset": 445,
+          "afterBytes": 74,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3030,
+          "afterBytes": 3589,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 2317,
+      "chunkStart": 2304,
+      "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
+      "file": "workers-ts/src/controllers/api/v1/AdminCombinationController.ts",
+      "current": {
+        "bytes": 2293,
+        "sha256": "ba6e95cce043cfbb3bed69904b133f631db4a70ce4267137f41c2df549379543",
+        "gitBlobSha1": "4be80eb4f0753635a6cce2005e8f022168d00bf4"
+      },
+      "predecessor": {
+        "bytes": 1971,
+        "sha256": "e5537046f6c5d4c2defd57209bfa24bb79d2504b1fa9304da4f382d379796c9b",
+        "gitBlobSha1": "b8b70fce8fdccdf76f84171e3c134e127d0a9fd9"
+      },
+      "inverseEdits": [
+        {
+          "offset": 322,
+          "afterBytes": 66,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2037,
+          "afterBytes": 256,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 2345,
+      "chunkStart": 2336,
+      "chunkEntriesSha256": "175246492e88ca584063ae15a9ba1b2e51f2f6f1dc19dcbcb8ab743bb1dfc6bf",
+      "file": "workers-ts/src/controllers/api/v1/AdminInvoiceController.ts",
+      "current": {
+        "bytes": 1831,
+        "sha256": "6462fa8399196a2796f920d0155d29e9d9c4767b234e5b30a6e4f9ec744b0176",
+        "gitBlobSha1": "15e31f18bed334d7bf6baf4a7e58969fbc743f12"
+      },
+      "predecessor": {
+        "bytes": 1408,
+        "sha256": "7a20d9a5ab060937e38bbf614a88a294e7b68ad6bd2370bdad58078668ec4c9f",
+        "gitBlobSha1": "e2599f46328d06ba16b01998c2751473930d1824"
+      },
+      "inverseEdits": [
+        {
+          "offset": 85,
+          "afterBytes": 74,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 876,
+          "afterBytes": 138,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1300,
+          "afterBytes": 78,
+          "beforeUtf8": "export async function process(c: C) {\n"
+        },
+        {
+          "offset": 1521,
+          "afterBytes": 124,
+          "beforeUtf8": "  return jsonOk(c, await service(c).process(c.req.param('id'), await readBoundedJsonObject(c.req.raw, 4096), actor.id), '处理成功');\n"
+        },
+        {
+          "offset": 1647,
+          "afterBytes": 184,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 2400,
+      "chunkStart": 2400,
+      "chunkEntriesSha256": "0223abf04143e107a133424c51bf2c926a48310ded147b622304336fc3a83840",
+      "file": "workers-ts/src/controllers/api/v1/AdminSeckillActivityController.ts",
+      "current": {
+        "bytes": 2472,
+        "sha256": "5d38a83a22280d503075d7ecb56b3379a6fab7ffd4c9bae5db9214ed751b9407",
+        "gitBlobSha1": "619254c170795c4ad6c11abbaf7e95c6151e8cd2"
+      },
+      "predecessor": {
+        "bytes": 2030,
+        "sha256": "4d7afc756679f785dc33a208bd97486a07ca6ac3791d3c796d580e971b093442",
+        "gitBlobSha1": "cab7b0779790dd97225ecb6216232056a1485fdd"
+      },
+      "inverseEdits": [
+        {
+          "offset": 422,
+          "afterBytes": 66,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1109,
+          "afterBytes": 120,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2216,
+          "afterBytes": 256,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 2401,
+      "chunkStart": 2400,
+      "chunkEntriesSha256": "0223abf04143e107a133424c51bf2c926a48310ded147b622304336fc3a83840",
+      "file": "workers-ts/src/controllers/api/v1/AdminSeckillStatisticsController.ts",
+      "current": {
+        "bytes": 1272,
+        "sha256": "3e1ec750c45828941597e0ad6213611958ef80df631b4388277f7ff3d5dbbd0e",
+        "gitBlobSha1": "de0be0c0e384feb69a363e417bd078f79d633c63"
+      },
+      "predecessor": {
+        "bytes": 1070,
+        "sha256": "4f49755bb10c73a1278bce006d11ead4e75cb46fef1c29990bb62b97a99b7752",
+        "gitBlobSha1": "6077a3ef64c12be01087e11500fed63a645034c7"
+      },
+      "inverseEdits": [
+        {
+          "offset": 236,
+          "afterBytes": 52,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 579,
+          "afterBytes": 44,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 734,
+          "afterBytes": 130,
+          "beforeUtf8": "  const { id, service } = privateRead(c);\n"
+        },
+        {
+          "offset": 948,
+          "afterBytes": 141,
+          "beforeUtf8": "  const { id, service } = privateRead(c);\n  return jsonOk(c, await service.people(id, parseSeckillStatisticsQuery(c.req.query())));\n"
+        },
+        {
+          "offset": 1129,
+          "afterBytes": 141,
+          "beforeUtf8": "  const { id, service } = privateRead(c);\n  return jsonOk(c, await service.orders(id, parseSeckillStatisticsQuery(c.req.query())));\n"
+        }
+      ]
+    },
+    {
+      "index": 2402,
+      "chunkStart": 2400,
+      "chunkEntriesSha256": "0223abf04143e107a133424c51bf2c926a48310ded147b622304336fc3a83840",
+      "file": "workers-ts/src/controllers/api/v1/AdminSeckillTimeController.ts",
+      "current": {
+        "bytes": 1872,
+        "sha256": "449dbc6c840a1a91ae792b381e70d65e8533b5e8b4fbf25a1194c8d18c12bc36",
+        "gitBlobSha1": "7bcb41be9e454c1e5c719027eb9e97d43b2b2a63"
+      },
+      "predecessor": {
+        "bytes": 1558,
+        "sha256": "7cc3428f0ea47a1258c70a990b3af2210c7b8422877dda4e3648f48e0e63e15a",
+        "gitBlobSha1": "1901e28840de40ad1dc3a5eed6198b3dcdd781ee"
+      },
+      "inverseEdits": [
+        {
+          "offset": 349,
+          "afterBytes": 66,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1624,
+          "afterBytes": 248,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 2408,
+      "chunkStart": 2400,
+      "chunkEntriesSha256": "0223abf04143e107a133424c51bf2c926a48310ded147b622304336fc3a83840",
+      "file": "workers-ts/src/controllers/api/v1/AdminSupplierBillScreenController.ts",
+      "current": {
+        "bytes": 1248,
+        "sha256": "7b1d01080f850e70d9e943e0d1ffa244b07c1415a5799c3b13b94cfc85fadabf",
+        "gitBlobSha1": "8ffbff015aa8edf09e37fbd4b4bcfa4dd9fd8874"
+      },
+      "predecessor": {
+        "bytes": 927,
+        "sha256": "6ae370d4018cb93b01ccc5acaac0684de050ca7395d8470467cbaff405509e60",
+        "gitBlobSha1": "1b7018e0b1395d17232664504c4984713e273bdc"
+      },
+      "inverseEdits": [
+        {
+          "offset": 286,
+          "afterBytes": 97,
+          "beforeUtf8": "function response(c: C, method: 'suppliers' | 'groups' | 'details' | 'export') {\n"
+        },
+        {
+          "offset": 478,
+          "afterBytes": 114,
+          "beforeUtf8": "  return new AdminSupplierBillScreenService(c.get('container'))[method](new URL(c.req.url).searchParams);\n"
+        },
+        {
+          "offset": 951,
+          "afterBytes": 297,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 2409,
+      "chunkStart": 2400,
+      "chunkEntriesSha256": "0223abf04143e107a133424c51bf2c926a48310ded147b622304336fc3a83840",
+      "file": "workers-ts/src/controllers/api/v1/AdminSupplierCapitalScreenController.ts",
+      "current": {
+        "bytes": 2593,
+        "sha256": "e92bf484215f28ba902c97128a3ca69ccf088c0ede3484651e78fab90494e322",
+        "gitBlobSha1": "564338276d79ec00f702c93001a2f9bc3fa251e8"
+      },
+      "predecessor": {
+        "bytes": 1726,
+        "sha256": "67518ada106055e9c1bb952281c1a9a8acd116f29d7d0d39956b60dd5c57b593",
+        "gitBlobSha1": "3f39204ec7a2988a2d07370e00fce403bcbc2adf"
+      },
+      "inverseEdits": [
+        {
+          "offset": 85,
+          "afterBytes": 74,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1800,
+          "afterBytes": 793,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 2411,
+      "chunkStart": 2400,
+      "chunkEntriesSha256": "0223abf04143e107a133424c51bf2c926a48310ded147b622304336fc3a83840",
+      "file": "workers-ts/src/controllers/api/v1/AdminSupplierFinanceController.ts",
+      "current": {
+        "bytes": 2245,
+        "sha256": "e5d8c11aa9aa29e54b6145896a067a034592d4f4a6e390fa9ad4a787eea3345b",
+        "gitBlobSha1": "509b2d5c949fa948668481edb75f7a833ca845d2"
+      },
+      "predecessor": {
+        "bytes": 1981,
+        "sha256": "4305e01c65822d39388aa6a9a3ca8f024ffbf7a0dd2d411f0cef9f6785262740",
+        "gitBlobSha1": "0658af3506480295862fa4a8fe297df85c5089eb"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1628,
+          "afterBytes": 264,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3120,
+      "chunkStart": 3104,
+      "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
+      "file": "workers-ts/src/services/admin/AdminCouponRecordService.ts",
+      "current": {
+        "bytes": 5184,
+        "sha256": "ec8048ad77f6462b533b03e1839712aa64e2aa519b581e7277d607df1fa1335f",
+        "gitBlobSha1": "5bb076e8c739e756693f9382335937dd5d6344d8"
+      },
+      "predecessor": {
+        "bytes": 5136,
+        "sha256": "a37925b65726be5da24ebf6c321e8f8aa01a1b4dec8f49ba6ed192d3ed05a092",
+        "gitBlobSha1": "e69b9f25dc1c9f872867d46880881e43affa5eae"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4816,
+          "afterBytes": 135,
+          "beforeUtf8": "        receive_source_label: sourceLabels[row.receiveSource] ?? \"其他获取方式\",\n"
+        }
+      ]
+    },
+    {
+      "index": 3154,
+      "chunkStart": 3136,
+      "chunkEntriesSha256": "87e384e56d7924ba94660eef597e5d4c1275a81e078ba7bb7389e8b7176951d4",
+      "file": "workers-ts/src/services/admin/AdminInvoiceService.ts",
+      "current": {
+        "bytes": 38077,
+        "sha256": "7bcd80ea81759f818b28de01abc0ed13bfc97f78bfa0335dba27230ca4a82196",
+        "gitBlobSha1": "7c6f54a723edb2780c0348afa6a2aabb7ffbeeee"
+      },
+      "predecessor": {
+        "bytes": 36257,
+        "sha256": "4d858692c21012d0445d2ea509248119374f626048821a92b7c64115b7d34ff6",
+        "gitBlobSha1": "4296b92f39312a6d0ea2006958dbed84b5f5d727"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2965,
+          "afterBytes": 332,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5571,
+          "afterBytes": 58,
+          "beforeUtf8": "    quantity: row.cartNum, image: /^(https?:\\/\\/|\\/(?!\\/))/u.test(image) ? image : '' },\n"
+        },
+        {
+          "offset": 7811,
+          "afterBytes": 210,
+          "beforeUtf8": "  const keyword = (parameters.get('keyword') || '').trim();\n  if ([...keyword].length > 100 || /[\\u0000-\\u001f\\u007f]/u.test(keyword)) throw new ValidateException('发票搜索词无效');\n"
+        },
+        {
+          "offset": 8846,
+          "afterBytes": 111,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 9344,
+          "afterBytes": 2401,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 12202,
+          "afterBytes": 177,
+          "beforeUtf8": "  if (typeof body.invoice_number !== 'string' || body.invoice_number.length > 50 || /[\\u0000-\\u001f\\u007f]/.test(body.invoice_number)) throw new ValidateException('开票号无效');\n"
+        },
+        {
+          "offset": 12431,
+          "afterBytes": 130,
+          "beforeUtf8": "  if (body.is_invoice === 1 && !invoiceNumber) throw new ValidateException('请填写开票号');\n"
+        },
+        {
+          "offset": 12676,
+          "afterBytes": 162,
+          "beforeUtf8": "  if (typeof body.remark !== 'string' || [...body.remark].length > 255 || /[\\u0000-\\u001f\\u007f]/.test(body.remark)) throw new ValidateException('开票备注无效');\n"
+        },
+        {
+          "offset": 23137,
+          "afterBytes": 49,
+          "beforeUtf8": "      const conditions: SQL[] = [eq(storeOrderInvoice.isPay, 1), eq(storeOrderInvoice.isDel, 0)];\n      if (query.status === 'refunded') conditions.push(eq(storeOrderInvoice.isRefund, 1));\n      else if (query.status === 'pending') conditions.push(eq(storeOrderInvoice.isInvoice, 0), eq(storeOrderInvoice.invoiceTime, 0), eq(storeOrderInvoice.isRefund, 0));\n      else if (query.status !== undefined) {\n        conditions.push(eq(storeOrderInvoice.isInvoice, query.status));\n        if (query.status === 1) conditions.push(eq(storeOrderInvoice.isRefund, 0));\n      }\n      if (query.start !== undefined && query.end !== undefined) conditions.push(gte(storeOrderInvoice.addTime, query.start), lt(storeOrderInvoice.addTime, query.end));\n      if (query.keyword) {\n        const escaped = `%${query.keyword.replace(/[\\\\%_]/g, '\\\\$&')}%`;\n        const search = query.field === 'order_number' ? ilike(storeOrder.orderId, escaped)\n          : query.field === 'uid' ? eq(storeOrderInvoice.uid, buyerUid(query.keyword))\n          : query.field === 'real_name' ? eq(storeOrder.realName, query.keyword)\n          : query.field === 'user_phone' ? eq(storeOrder.userPhone, query.keyword)\n          : query.field === 'invoice_name' ? ilike(storeOrderInvoice.name, escaped)\n          : query.field === 'drawer_phone' ? ilike(storeOrderInvoice.drawerPhone, escaped)\n          : or(ilike(storeOrder.orderId, escaped), ilike(storeOrder.realName, escaped),\n            ilike(storeOrder.userPhone, escaped), ilike(storeOrderInvoice.name, escaped),\n            ilike(storeOrderInvoice.drawerPhone, escaped),\n            /^(0|[1-9]\\d{0,9})$/.test(query.keyword)&&Number(query.keyword)<=MAX_ID ? eq(storeOrderInvoice.uid, Number(query.keyword)) : undefined);\n        if (search) conditions.push(search);\n      }\n      const predicate = and(...conditions);\n"
+        },
+        {
+          "offset": 24000,
+          "afterBytes": 905,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 36611,
+          "afterBytes": 0,
+          "beforeUtf8": "      if (!unchanged && input.isInvoice === 1 && !/^\\d{8,20}$/.test(input.invoiceNumber)) throw new ValidateException('开票号须为8至20位数字');\n"
+        }
+      ]
+    },
+    {
+      "index": 3206,
+      "chunkStart": 3200,
+      "chunkEntriesSha256": "32052d14b6aef8e0046c2e3cce142d312ce3dd8975cae9a25aadb2e5ef5f67ed",
+      "file": "workers-ts/src/services/admin/AdminProductCatalogReadService.ts",
+      "current": {
+        "bytes": 24709,
+        "sha256": "346b70f970484e96e64fca0dcd2c58735b700e1512418e6c3de1e55c5aeb08fc",
+        "gitBlobSha1": "9383b3a291b2cd0ea2d3cf541369c14ec6aef1d7"
+      },
+      "predecessor": {
+        "bytes": 24452,
+        "sha256": "ab437259de0f691f544019fad86aaad31101de7713f26740f32c00a4f757504f",
+        "gitBlobSha1": "8f133279c0671de90a328fa0f93cb1c3eb40b5b2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 24452,
+          "afterBytes": 257,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3234,
+      "chunkStart": 3232,
+      "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+      "file": "workers-ts/src/services/admin/AdminRechargeOrderService.ts",
+      "current": {
+        "bytes": 10651,
+        "sha256": "cb36e6931125afb3de96bb37fc709606f599307593f6f75512ced8dd42ae071b",
+        "gitBlobSha1": "f690fa0c52de9b1115de03ebb2f58de2f9db4d15"
+      },
+      "predecessor": {
+        "bytes": 10653,
+        "sha256": "39113382b6bf34d68a1ffc5e3d0a1c986bf9c8e61bc1461fb12b5b266fb834bc",
+        "gitBlobSha1": "0ece356f657f041a67f0fadfd4195952ec0b1f83"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3268,
+          "afterBytes": 228,
+          "beforeUtf8": "  const keyword = (parameters.get('keyword') || '').trim();\n  if ([...keyword].length > 80 || /[\\u0000-\\u001f\\u007f]/u.test(keyword)) throw new ValidateException('充值订单搜索词无效');\n"
+        },
+        {
+          "offset": 5713,
+          "afterBytes": 201,
+          "beforeUtf8": "function rechargeTypeLabel(value: string): string {\n  return ({ routine: '小程序充值', weixin: '公众号充值', alipay: '支付宝充值',\n    balance: '佣金转入', store: '门店余额充值' } as Record<string, string>)[value] ?? '其他充值';\n}\n"
+        },
+        {
+          "offset": 7492,
+          "afterBytes": 118,
+          "beforeUtf8": "    recharge_type: row.rechargeType, recharge_type_label: rechargeTypeLabel(row.rechargeType),\n"
+        }
+      ]
+    },
+    {
+      "index": 3249,
+      "chunkStart": 3232,
+      "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+      "file": "workers-ts/src/services/admin/AdminSeckillActivityService.ts",
+      "current": {
+        "bytes": 37203,
+        "sha256": "18d59e9396fc164b6a7edbf1332af50b30a8e00efbcc4bd134de02b305e23361",
+        "gitBlobSha1": "a2e67272e0563b787520cec59d780d991a15bea0"
+      },
+      "predecessor": {
+        "bytes": 37622,
+        "sha256": "d0b7798f967f7fac2132050bcec573d7d537ac016df8ed0319e23b14237c7a8c",
+        "gitBlobSha1": "43e9f70b562194e92ac4c4ad8d3ac43066132465"
+      },
+      "inverseEdits": [
+        {
+          "offset": 386,
+          "afterBytes": 79,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2326,
+          "afterBytes": 0,
+          "beforeUtf8": "async function deadlines(tx: DbClient) {\n  await tx.execute(sql`SELECT\n    set_config('statement_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text||'ms',true),\n    set_config('lock_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='lock_timeout'),0),2000)::text||'ms',true),\n    set_config('idle_in_transaction_session_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='idle_in_transaction_session_timeout'),0),5000)::text||'ms',true)`);\n}\n"
+        },
+        {
+          "offset": 4669,
+          "afterBytes": 0,
+          "beforeUtf8": "  private async read<T>(run: (tx: DbClient) => Promise<T>) {\n    return withTx(this.container, async tx => {\n      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`); await deadlines(tx); return run(tx);\n    });\n  }\n"
+        },
+        {
+          "offset": 6599,
+          "afterBytes": 71,
+          "beforeUtf8": "    const result = await this.read(async tx => {\n"
+        },
+        {
+          "offset": 7197,
+          "afterBytes": 409,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7626,
+          "afterBytes": 167,
+          "beforeUtf8": "    return this.read(async tx => {\n      const rows = await tx.select().from(storeSeckillTime).orderBy(asc(storeSeckillTime.id)).limit(1001);\n      if (rows.length > 1000) throw new ValidateException('场次选项超过1000项，请先整理场次；不能截断保存');\n      return { times: rows.map(slotView), max_slots: 64, max_products: SECKILL_ACTIVITY_MAX_PRODUCTS,\n"
+        },
+        {
+          "offset": 8140,
+          "afterBytes": 71,
+          "beforeUtf8": "    const result = await this.read(async tx => {\n"
+        },
+        {
+          "offset": 9475,
+          "afterBytes": 71,
+          "beforeUtf8": "    const result = await this.read(async tx => {\n"
+        },
+        {
+          "offset": 11260,
+          "afterBytes": 71,
+          "beforeUtf8": "    const result = await this.read(async tx => {\n"
+        },
+        {
+          "offset": 17022,
+          "afterBytes": 108,
+          "beforeUtf8": "      await deadlines(tx); await tx.execute(sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE},1)`);\n"
+        }
+      ]
+    },
+    {
+      "index": 3250,
+      "chunkStart": 3232,
+      "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+      "file": "workers-ts/src/services/admin/AdminSeckillStatisticsService.ts",
+      "current": {
+        "bytes": 9421,
+        "sha256": "111618e78f60d7bf61561d5b42c4c181598d99938672e874c3db45d580ae49b6",
+        "gitBlobSha1": "d0df6feb1a4ee2e70e1ca00788b9d5a5d1b11998"
+      },
+      "predecessor": {
+        "bytes": 8894,
+        "sha256": "ca6cfbbe00c2130d7dbd1c8e5f8aa63f3d1fccf97eb9ae95dde6f309963b270d",
+        "gitBlobSha1": "d8d4c55452483b6325cc5b06f0719837e96f5b45"
+      },
+      "inverseEdits": [
+        {
+          "offset": 80,
+          "afterBytes": 114,
+          "beforeUtf8": "import type { Container } from \"@/lib/di\";\n"
+        },
+        {
+          "offset": 454,
+          "afterBytes": 161,
+          "beforeUtf8": "function boundedInteger(raw: string | undefined, fallback: number, min: number, max: number, label: string): number {\n  if (raw === undefined || raw === \"\") return fallback;\n  if (!/^\\d+$/u.test(raw)) throw new ValidateException(`${label}无效`);\n"
+        },
+        {
+          "offset": 644,
+          "afterBytes": 98,
+          "beforeUtf8": "  if (!Number.isSafeInteger(value) || value < min || value > max) throw new ValidateException(`${label}无效`);\n"
+        },
+        {
+          "offset": 837,
+          "afterBytes": 69,
+          "beforeUtf8": "  if (!raw) throw new ValidateException(\"秒杀商品ID无效\");\n  return boundedInteger(raw, 0, 1, 2_147_483_647, \"秒杀商品ID\");\n"
+        },
+        {
+          "offset": 909,
+          "afterBytes": 457,
+          "beforeUtf8": "export function parseSeckillStatisticsQuery(raw: Record<string, string>): SeckillStatisticsQuery {\n  const status = raw.status?.trim();\n"
+        },
+        {
+          "offset": 1478,
+          "afterBytes": 376,
+          "beforeUtf8": "  const realName = (raw.real_name ?? \"\").trim();\n  if (realName.length > 100 || /[\\u0000-\\u001f\\u007f]/u.test(realName)) throw new ValidateException(\"搜索词无效\");\n  const page = boundedInteger(raw.page, 1, 1, 10_000, \"页码\");\n  const limit = boundedInteger(raw.limit, 15, 1, 100, \"每页数量\");\n"
+        },
+        {
+          "offset": 1941,
+          "afterBytes": 117,
+          "beforeUtf8": "  return { page, limit, realName, status: status === undefined || status === \"\" ? undefined : Number(status) as 0 | 1 | 2 | 3 | 4 };\n"
+        },
+        {
+          "offset": 5032,
+          "afterBytes": 96,
+          "beforeUtf8": "  private async requireSeckill(id: number) {\n    const [item] = await this.container.db.select({\n"
+        },
+        {
+          "offset": 5443,
+          "afterBytes": 914,
+          "beforeUtf8": "    const item = await this.requireSeckill(id);\n    const [totals] = await this.container.db.select({\n      orderCount: sql<number>`COUNT(DISTINCT ${storeOrder.uid})::int`,\n      payCount: sql<number>`COUNT(DISTINCT ${storeOrder.uid}) FILTER (WHERE ${storeOrder.paid} = 1)::int`,\n      allPrice: sql<string>`COALESCE(SUM(${storeOrder.payPrice}) FILTER (WHERE ${storeOrder.paid} = 1 AND ${storeOrder.refundType} IN (0, 3)), 0)::numeric(14,2)::text`,\n    }).from(storeOrder).where(baseOrders(id));\n    return {\n      id: item.id, store_name: item.storeName,\n      order_count: totals?.orderCount ?? 0,\n      all_price: totals?.allPrice ?? \"0.00\",\n      pay_count: totals?.payCount ?? 0,\n      // Legacy key pay_rate means remaining/total stock, not a payment conversion rate.\n      pay_rate: `${item.quota}/${item.quotaShow}`,\n    };\n"
+        },
+        {
+          "offset": 6422,
+          "afterBytes": 1356,
+          "beforeUtf8": "    await this.requireSeckill(id);\n    const where = and(baseOrders(id), eq(storeOrder.paid, 1), searchedPeople(query));\n    const [rows, totals] = await Promise.all([\n      this.container.db.select({\n        uid: storeOrder.uid,\n        realName: sql<string>`(ARRAY_AGG(${storeOrder.realName} ORDER BY ${storeOrder.addTime} DESC, ${storeOrder.id} DESC))[1]`,\n        goodsNum: sql<number>`COALESCE(SUM(${storeOrder.totalNum}), 0)::int`,\n        orderNum: sql<number>`COUNT(*)::int`,\n        totalPrice: sql<string>`COALESCE(SUM(${storeOrder.payPrice}), 0)::numeric(14,2)::text`,\n        addTime: sql<number>`MAX(${storeOrder.addTime})::int`,\n      }).from(storeOrder).where(where).groupBy(storeOrder.uid)\n        .orderBy(desc(sql`MAX(${storeOrder.addTime})`), desc(storeOrder.uid))\n        .limit(query.limit).offset((query.page - 1) * query.limit),\n      this.container.db.select({ count: sql<number>`COUNT(DISTINCT ${storeOrder.uid})::int` })\n        .from(storeOrder).where(where),\n    ]);\n    return {\n      list: rows.map((row) => ({ uid: row.uid, real_name: row.realName,\n        goods_num: row.goodsNum, order_num: row.orderNum, total_price: row.totalPrice, add_time: row.addTime })),\n      count: totals[0]?.count ?? 0, page: query.page, limit: query.limit,\n    };\n"
+        },
+        {
+          "offset": 7843,
+          "afterBytes": 1572,
+          "beforeUtf8": "    await this.requireSeckill(id);\n    // Deliberate correction: PHP's list uses paid main orders, but its count omits both filters.\n    // Applying exactly one predicate to list and count keeps paging honest.\n    const where = and(baseOrders(id), eq(storeOrder.paid, 1), searchedOrders(query), statusPredicate(query.status));\n    const [rows, totals] = await Promise.all([\n      this.container.db.select({\n        id: storeOrder.id, orderId: storeOrder.orderId, uid: storeOrder.uid,\n        realName: storeOrder.realName, status: storeOrder.status,\n        payPrice: storeOrder.payPrice, totalNum: storeOrder.totalNum,\n        addTime: storeOrder.addTime, payTime: storeOrder.payTime,\n        paid: storeOrder.paid, shippingType: storeOrder.shippingType,\n        refundStatus: storeOrder.refundStatus, isDel: storeOrder.isDel,\n        isSystemDel: storeOrder.isSystemDel,\n      }).from(storeOrder).where(where).orderBy(desc(storeOrder.addTime), desc(storeOrder.id))\n        .limit(query.limit).offset((query.page - 1) * query.limit),\n      this.container.db.select({ count: sql<number>`COUNT(*)::int` }).from(storeOrder).where(where),\n    ]);\n    return {\n      list: rows.map((row) => ({ id: row.id, order_id: row.orderId, uid: row.uid,\n        real_name: row.realName, status: orderStatus(row), pay_price: row.payPrice,\n        total_num: row.totalNum, add_time: row.addTime, pay_time: row.payTime })),\n      count: totals[0]?.count ?? 0, page: query.page, limit: query.limit,\n    };\n"
+        }
+      ]
+    },
+    {
+      "index": 3267,
+      "chunkStart": 3264,
+      "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",
+      "file": "workers-ts/src/services/admin/AdminSupplierBillScreenService.ts",
+      "current": {
+        "bytes": 19340,
+        "sha256": "c66d35b1b4626c6756e3d575df0450df3797e0eb62378edb38fc8b98e00e2d1d",
+        "gitBlobSha1": "8cc47050593024d09f810676641d267fdca43a29"
+      },
+      "predecessor": {
+        "bytes": 15749,
+        "sha256": "e004eb43e37d961dbd72e17070b18f118553fdaa91091091e90a5f16419c9fe7",
+        "gitBlobSha1": "fc2a82c1ce43b74f07844e4a0a3a76ba2e6588ac"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 98,
+          "beforeUtf8": "import { and, desc, eq, gte, ilike, isNull, lte, or, sql, type SQL } from 'drizzle-orm';\n"
+        },
+        {
+          "offset": 598,
+          "afterBytes": 91,
+          "beforeUtf8": "type DetailQuery = BillQuery & Page & { period: string; keyword: string };\n"
+        },
+        {
+          "offset": 748,
+          "afterBytes": 196,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5425,
+          "afterBytes": 710,
+          "beforeUtf8": "function detailsQuery(parameters: URLSearchParams, exportMode = false): DetailQuery {\n  allowed(parameters, exportMode\n    ? ['timeType', 'period', 'data', 'supplier_id', 'status']\n    : ['timeType', 'period', 'data', 'supplier_id', 'status', 'keyword', 'page', 'limit']);\n"
+        },
+        {
+          "offset": 6222,
+          "afterBytes": 505,
+          "beforeUtf8": "  if (!periodPattern(base.timeType).test(period)) throw new ValidateException('账单周期键无效');\n  const keyword = (parameters.get('keyword') ?? '').trim();\n  if ([...keyword].length > 80 || /[\\u0000-\\u001f\\u007f]/u.test(keyword)) throw new ValidateException('账单搜索词无效');\n  return { ...base, ...pageQuery(parameters, 10), period, keyword };\n"
+        },
+        {
+          "offset": 9078,
+          "afterBytes": 2309,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 11915,
+          "afterBytes": 75,
+          "beforeUtf8": "        AND keyword_user.delete_time IS NULL AND\n"
+        },
+        {
+          "offset": 13688,
+          "afterBytes": 140,
+          "beforeUtf8": "    pay_type_name: payTypes[row.payType] ?? '其他方式', remark: row.remark, status: row.status };\n"
+        },
+        {
+          "offset": 13969,
+          "afterBytes": 109,
+          "beforeUtf8": "    .leftJoin(user, and(eq(user.uid, supplierFlowingWater.uid), isNull(user.deleteTime)))\n"
+        },
+        {
+          "offset": 15040,
+          "afterBytes": 66,
+          "beforeUtf8": "  async groups(parameters: URLSearchParams) {\n"
+        },
+        {
+          "offset": 16607,
+          "afterBytes": 105,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 16813,
+          "afterBytes": 65,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 17254,
+          "afterBytes": 130,
+          "beforeUtf8": "  async details(parameters: URLSearchParams) {\n    const query = detailsQuery(parameters), where = detailWhere(query);\n"
+        },
+        {
+          "offset": 17458,
+          "afterBytes": 148,
+          "beforeUtf8": "      await validateSupplier(tx, query.supplierId);\n"
+        },
+        {
+          "offset": 17940,
+          "afterBytes": 128,
+          "beforeUtf8": "  async export(parameters: URLSearchParams) {\n    const query = detailsQuery(parameters, true), where = detailWhere(query);\n"
+        },
+        {
+          "offset": 18142,
+          "afterBytes": 148,
+          "beforeUtf8": "      await validateSupplier(tx, query.supplierId);\n"
+        }
+      ]
+    },
+    {
+      "index": 3268,
+      "chunkStart": 3264,
+      "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",
+      "file": "workers-ts/src/services/admin/AdminSupplierCapitalScreenService.ts",
+      "current": {
+        "bytes": 14097,
+        "sha256": "a827331530caa6912f5f66aafcf0a24d3700789eead5f518ef1ca400fbb100cc",
+        "gitBlobSha1": "995ab24de0f6bb0dd3a10070a3ed58a2a26a80e7"
+      },
+      "predecessor": {
+        "bytes": 13754,
+        "sha256": "ad66a4ccc1d267c3c8a2e3d780c51b473f76ead89e9d48257229de535aa9f2e5",
+        "gitBlobSha1": "7c9ecb4628d67c0057677f0128fdbd6dab29cb80"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4303,
+          "afterBytes": 209,
+          "beforeUtf8": "  const keyword = (parameters.get('keyword') ?? '').trim();\n  if ([...keyword].length > 80 || /[\\u0000-\\u001f\\u007f]/u.test(keyword)) throw new ValidateException('流水搜索词无效');\n"
+        },
+        {
+          "offset": 6259,
+          "afterBytes": 75,
+          "beforeUtf8": "        AND keyword_user.delete_time IS NULL AND\n"
+        },
+        {
+          "offset": 7153,
+          "afterBytes": 109,
+          "beforeUtf8": "    .leftJoin(user, and(eq(user.uid, supplierFlowingWater.uid), isNull(user.deleteTime)))\n"
+        },
+        {
+          "offset": 7735,
+          "afterBytes": 56,
+          "beforeUtf8": "  if (!value.startsWith('{')) return false;\n"
+        },
+        {
+          "offset": 8506,
+          "afterBytes": 120,
+          "beforeUtf8": "    pay_type_name: PAY_NAMES[row.payType] ?? '其他方式', remark: row.remark,\n"
+        },
+        {
+          "offset": 8963,
+          "afterBytes": 121,
+          "beforeUtf8": "  if (typeof value !== 'string' || [...value].length > max || /[\\u0000-\\u0009\\u000b-\\u001f\\u007f]/u.test(value) ||\n"
+        },
+        {
+          "offset": 11500,
+          "afterBytes": 246,
+          "beforeUtf8": "  async remark(id: number, body: Record<string, unknown>, actor: CapitalRemarkActor) {\n"
+        },
+        {
+          "offset": 12227,
+          "afterBytes": 109,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13808,
+          "afterBytes": 46,
+          "beforeUtf8": "        path: '/adminapi/supplier/capital-screen/remark/:id', page: '/supplier/capital-flow',\n"
+        }
+      ]
+    },
+    {
+      "index": 3270,
+      "chunkStart": 3264,
+      "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",
+      "file": "workers-ts/src/services/admin/AdminSupplierFinanceService.ts",
+      "current": {
+        "bytes": 21844,
+        "sha256": "5d56f567945b854a7ea01dd92051ffe5460d69420ef0dd219044b7a9397863a2",
+        "gitBlobSha1": "02e08a3a98f23cb437d19b27ff4ce77df929c5a6"
+      },
+      "predecessor": {
+        "bytes": 20278,
+        "sha256": "ed89f73d630d441d837566507a667cdfd79aeb972b03e75dc54282de88a86801",
+        "gitBlobSha1": "847328f5788520508e4bce8b5f582260bb471390"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2274,
+          "afterBytes": 56,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2411,
+          "afterBytes": 404,
+          "beforeUtf8": "  const voucherTitle = optionalText(input, \"voucher_title\", 256);\n  const voucherImage = optionalText(input, \"voucher_image\", 256);\n"
+        },
+        {
+          "offset": 16790,
+          "afterBytes": 1238,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3309,
+      "chunkStart": 3296,
+      "chunkEntriesSha256": "4780e3db2250a933f0fd4b4c0a54977a420cfab8cb928e9025cc9439e9a61c66",
+      "file": "workers-ts/src/services/content/AdminArticleService.ts",
+      "current": {
+        "bytes": 26128,
+        "sha256": "9c3f27436dc3b86094d7ed531157467a1903703bb3beda9dd086c3b9a1489868",
+        "gitBlobSha1": "8dd363d073763acd297c9b5d030c0761200295c7"
+      },
+      "predecessor": {
+        "bytes": 24118,
+        "sha256": "3ead6c3fefacf3b371b97bcb6abe1fba0752bbfa790050f3b740853f7a209e41",
+        "gitBlobSha1": "45c1996091768d5648ef857406aef0a53146b365"
+      },
+      "inverseEdits": [
+        {
+          "offset": 5833,
+          "afterBytes": 891,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 12775,
+          "afterBytes": 53,
+          "beforeUtf8": "      if (input.productId > 0) {\n        const product = (await tx.select({ id: storeProduct.id }).from(storeProduct).where(and(\n          eq(storeProduct.id, input.productId),\n          eq(storeProduct.type, 0),\n          eq(storeProduct.relationId, 0),\n          eq(storeProduct.isDel, 0),\n        )).limit(1).for(\"share\"))[0];\n        if (!product) throw new ValidateException(\"关联商品不存在或已删除\");\n      }\n"
+        },
+        {
+          "offset": 15986,
+          "afterBytes": 1425,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 18589,
+          "afterBytes": 399,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 19668,
+          "afterBytes": 82,
+          "beforeUtf8": "      this.container.db.select({\n        id: articleCategory.id,\n        pid: articleCategory.pid,\n        title: articleCategory.title,\n        intr: articleCategory.intr,\n        image: articleCategory.image,\n        status: articleCategory.status,\n        sort: articleCategory.sort,\n        hidden: articleCategory.hidden,\n        add_time: articleCategory.addTime,\n      }).from(articleCategory).where(where)\n"
+        }
+      ]
+    },
+    {
+      "index": 3383,
+      "chunkStart": 3360,
+      "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+      "file": "workers-ts/src/services/finance/CapitalFlowService.ts",
+      "current": {
+        "bytes": 7639,
+        "sha256": "26ce6ecb94e145def343c238d40b4d06bdd231e6807b863c773f575e44c3d99f",
+        "gitBlobSha1": "9dfc6d2862689ecec5632c558315dc3fbcb0842d"
+      },
+      "predecessor": {
+        "bytes": 7532,
+        "sha256": "840b568e896448a2295454831ac8a11165093c5370d51cf64132056dd813693e",
+        "gitBlobSha1": "0ae0cfef1f06510301461730bf9874fb8b83a911"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2211,
+          "afterBytes": 127,
+          "beforeUtf8": "export type AdminCapitalFlowActor = { id: number; name: string; ip: string };\n"
+        },
+        {
+          "offset": 5683,
+          "afterBytes": 95,
+          "beforeUtf8": "      pay_type: PAY_TYPE_NAMES[row.payType] ?? \"\",\n"
+        },
+        {
+          "offset": 7282,
+          "afterBytes": 59,
+          "beforeUtf8": "        path: \"/adminapi/flow/set_mark/:id\",\n"
+        }
+      ]
+    },
+    {
+      "index": 3649,
+      "chunkStart": 3648,
+      "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+      "file": "workers-ts/src/services/supplier/SupplierOrderListFilter.ts",
+      "current": {
+        "bytes": 5607,
+        "sha256": "555756a72899b07fb0f79dfc37ee87ab8621d8c0c6a4692c7ddb23d0cd702707",
+        "gitBlobSha1": "ad649ed7522ea9bb48fd357ce117fb07a94d6a04"
+      },
+      "predecessor": {
+        "bytes": 4763,
+        "sha256": "9ec8ffc6d584038a26ac388890bafdcff59f053eaa54b5edf7c57f2e5918c54c",
+        "gitBlobSha1": "03bcc29e280d00be9d40f833656bb078fb57980a"
+      },
+      "inverseEdits": [
+        {
+          "offset": 940,
+          "afterBytes": 476,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1452,
+          "afterBytes": 92,
+          "beforeUtf8": "  const conditions: SQL[] = [eq(storeOrder.supplierId, supplierId), eq(storeOrder.isSystemDel, 0), gte(storeOrder.pid, 0)];\n"
+        },
+        {
+          "offset": 2696,
+          "afterBytes": 380,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4368,
+          "afterBytes": 371,
+          "beforeUtf8": "    sql`EXISTS(SELECT 1 FROM public.\"user\" u WHERE u.uid=${storeOrder.uid} AND (u.nickname ILIKE ${pattern} OR u.phone ILIKE ${pattern} OR u.uid::text ILIKE ${pattern}))`,\n    sql`EXISTS(SELECT 1 FROM public.user_address a WHERE a.uid=${storeOrder.uid} AND (a.real_name ILIKE ${pattern} OR a.phone ILIKE ${pattern} OR a.uid::text ILIKE ${pattern}))`,\n"
+        }
+      ]
+    },
+    {
+      "index": 3697,
+      "chunkStart": 3680,
+      "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
+      "file": "workers-ts/src/services/supplier/SupplierReadSupport.ts",
+      "current": {
+        "bytes": 8078,
+        "sha256": "a7a4c089a5e38939bf091ab02e4f923ad0bcc765ffa68cfd96ae17038e2f42fb",
+        "gitBlobSha1": "b524115bb39402fac1117d51ab167d88fc063d9a"
+      },
+      "predecessor": {
+        "bytes": 7683,
+        "sha256": "c1646a8c38cc407681012bcaaab9bcba796ec681609e3cc1d295ffcf6fcc0f8d",
+        "gitBlobSha1": "0526422e5861f1b9682156585cc2462748cd69ac"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3846,
+          "afterBytes": 293,
+          "beforeUtf8": "/** Call inside the caller's read snapshot. Validate the complete order/cart\n * collection before filtering deliverable rows or projecting printable prices. */\nexport async function readSupplierCarts(db: DbClient, supplierId: number,\n  orders: ReadonlyArray<{ id: number; uid: number }>, maximumBytes = 65536, maximumRows = 200) {\n"
+        },
+        {
+          "offset": 6040,
+          "afterBytes": 433,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3767,
+      "chunkStart": 3744,
+      "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+      "file": "workers-ts/src/services/wechat/WechatQrcodeAdminService.ts",
+      "current": {
+        "bytes": 27125,
+        "sha256": "55eadc5999793fbeb643b29e323db383db503fc4f1df2f3575b82b51d5eb52e7",
+        "gitBlobSha1": "fa0a509ffead3112a06ab6acb716df8a9c4ef921"
+      },
+      "predecessor": {
+        "bytes": 26229,
+        "sha256": "3c6b690b23ab669a139eb60fa0bb436990d5fc2547451ea7f3ead54ca022abfb",
+        "gitBlobSha1": "a0e089c103d477424c6075e9ff0679f1b63c63ef"
+      },
+      "inverseEdits": [
+        {
+          "offset": 9364,
+          "afterBytes": 231,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10263,
+          "afterBytes": 282,
+          "beforeUtf8": "      await tx.update(wechatQrcodeCate).set({ isDel: 1 }).where(eq(wechatQrcodeCate.id, id));\n"
+        },
+        {
+          "offset": 11470,
+          "afterBytes": 436,
+          "beforeUtf8": "        .select()\n"
+        },
+        {
+          "offset": 14071,
+          "afterBytes": 138,
+          "beforeUtf8": "            .select({ thirdId: qrcode.thirdId, ticket: qrcode.ticket, url: qrcode.url, status: qrcode.status })\n"
+        },
+        {
+          "offset": 15786,
+          "afterBytes": 111,
+          "beforeUtf8": "          provisioning: provision?.ticket && provision.url && provision.status === 1 ? \"ready\" : \"pending\",\n"
+        },
+        {
+          "offset": 23688,
+          "afterBytes": 86,
+          "beforeUtf8": "        .orderBy(desc(max(wechatQrcodeRecord.addTime)))\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "34394ce5e8de675c6fd6175683155bc37cf80712",
+        "current": {
+          "bytes": 26229,
+          "sha256": "3c6b690b23ab669a139eb60fa0bb436990d5fc2547451ea7f3ead54ca022abfb",
+          "gitBlobSha1": "a0e089c103d477424c6075e9ff0679f1b63c63ef"
+        },
+        "predecessor": {
+          "bytes": 25720,
+          "sha256": "98d7c632caf6e4ffac88b1732627c38f8da724b639bcf77ab329e2f508eccda0",
+          "gitBlobSha1": "b032fe3a505e68ddc9d8b7ccc53528679ce42749"
+        },
+        "inverseEdits": [
+          {
+            "offset": 609,
+            "afterBytes": 82,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 8090,
+            "afterBytes": 82,
+            "beforeUtf8": "        .select({ id: wechatQrcodeCate.id })\n"
+          },
+          {
+            "offset": 9396,
+            "afterBytes": 82,
+            "beforeUtf8": "        .select({ id: wechatQrcodeCate.id })\n"
+          },
+          {
+            "offset": 9741,
+            "afterBytes": 74,
+            "beforeUtf8": "        .select({ id: wechatQrcode.id })\n"
+          },
+          {
+            "offset": 11752,
+            "afterBytes": 110,
+            "beforeUtf8": "            .select({ uid: user.uid, nickname: user.nickname, avatar: user.avatar })\n"
+          },
+          {
+            "offset": 12244,
+            "afterBytes": 103,
+            "beforeUtf8": "            .select({ id: userLabel.id, name: userLabel.name })\n"
+          },
+          {
+            "offset": 15621,
+            "afterBytes": 103,
+            "beforeUtf8": "            .select({ id: userLabel.id, name: userLabel.name })\n"
+          },
+          {
+            "offset": 15843,
+            "afterBytes": 106,
+            "beforeUtf8": "        .select({ uid: user.uid, nickname: user.nickname, avatar: user.avatar })\n"
+          },
+          {
+            "offset": 17060,
+            "afterBytes": 82,
+            "beforeUtf8": "        .select({ id: wechatQrcodeCate.id })\n"
+          },
+          {
+            "offset": 17413,
+            "afterBytes": 61,
+            "beforeUtf8": "        .select({ uid: user.uid })\n"
+          },
+          {
+            "offset": 17725,
+            "afterBytes": 68,
+            "beforeUtf8": "        .select({ id: userLabel.id })\n"
+          },
+          {
+            "offset": 21402,
+            "afterBytes": 72,
+            "beforeUtf8": "      .select({ id: wechatQrcode.id })\n"
+          },
+          {
+            "offset": 22017,
+            "afterBytes": 72,
+            "beforeUtf8": "      .select({ id: wechatQrcode.id })\n"
+          },
+          {
+            "offset": 23400,
+            "afterBytes": 72,
+            "beforeUtf8": "      .select({ id: wechatQrcode.id })\n"
+          }
+        ]
+      }
+    },
+    {
+      "index": 4181,
+      "chunkStart": 4160,
+      "chunkEntriesSha256": "d61f66e2ef992c36334a9f0b8ef1f70664627b39a2fa8fc084753a8f2beb5b93",
+      "file": "workers-ts/test/admin-supplier-agent-frontend-parity.test.ts",
+      "current": {
+        "bytes": 19817,
+        "sha256": "6e5a4cf5b6d32f9703120e68846fa275ac45dbce03af20cfd8cff3c7bf627c27",
+        "gitBlobSha1": "0955e80e10d1710bce622f1f5536990699ea0a35"
+      },
+      "predecessor": {
+        "bytes": 19288,
+        "sha256": "6670619e7f540bed31df2aaa20059e86d3e5964b8269e1e66203969c7117fbf6",
+        "gitBlobSha1": "bb48d9e4fba85e5fab4c84ba3a6109eb737076f8"
+      },
+      "inverseEdits": [
+        {
+          "offset": 10723,
+          "afterBytes": 823,
+          "beforeUtf8": "    expect(adminRoutes).not.toContain('adminapiRoutes.get(\"/supplier/flowing_water/fund_record\"');\n    expect(adminRoutes).not.toContain('adminapiRoutes.get(\"/supplier/flowing_water/fund_record_info\"');\n    expect(adminRoutes).not.toContain('adminapiRoutes.get(\"/export/supplierWaterRecord\"');\n"
+        }
+      ]
+    },
+    {
+      "index": 4190,
+      "chunkStart": 4160,
+      "chunkEntriesSha256": "d61f66e2ef992c36334a9f0b8ef1f70664627b39a2fa8fc084753a8f2beb5b93",
+      "file": "workers-ts/test/admin-supplier-capital-screen-http.test.ts",
+      "current": {
+        "bytes": 7905,
+        "sha256": "e3b0c570b221e24971099cb1928de1c6246e3c4921c0f01f0be99ea5fcc91afd",
+        "gitBlobSha1": "b532ec1055265ba96f9fe8d8b81272a0fdaa5f73"
+      },
+      "predecessor": {
+        "bytes": 7272,
+        "sha256": "1906e21736767624078dafdef1bf84e32e375abbf24ea8ed0a48d9ec4d3f3a73",
+        "gitBlobSha1": "3fd6a6af84f4bb6e6092d6d858e86c37aa89b3e5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 458,
+          "afterBytes": 52,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5485,
+          "afterBytes": 134,
+          "beforeUtf8": "it('rejects malformed inputs and keeps old broad routes unavailable', async () => {\n"
+        },
+        {
+          "offset": 6171,
+          "afterBytes": 638,
+          "beforeUtf8": "  expect((await request('/adminapi', 'reader', 'supplier/flowing_water/list')).body.status).not.toBe(200);\n"
+        }
+      ]
+    },
+    {
+      "index": 4204,
+      "chunkStart": 4192,
+      "chunkEntriesSha256": "0b583cda08933a8b2e3c45441f029d8e5f3e6f85c412913ce8a0e3da04c1c762",
+      "file": "workers-ts/test/admin-supplier-order-statistics-screen-http.test.ts",
+      "current": {
+        "bytes": 7011,
+        "sha256": "43aba0f22e0af49a1e4e8050a142803decb3508d22536a315eacfd21c2617921",
+        "gitBlobSha1": "7dbb1fbb2cdcc4e393e8aa07bcf9c3f3b4736b7d"
+      },
+      "predecessor": {
+        "bytes": 6456,
+        "sha256": "3086e64c8fc5e251ae745f09040ea77b7db96d688b435f29c963e37200a6a66f",
+        "gitBlobSha1": "fec20fdbe434fd91c7e9ee70812c248a7ff2fea3"
+      },
+      "inverseEdits": [
+        {
+          "offset": 449,
+          "afterBytes": 52,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5798,
+          "afterBytes": 627,
+          "beforeUtf8": "  expect(requiredAdminPermission('GET', '/adminapi/supplier/home/header'))\n    .not.toBe('supplier_order_statistics.view');\n"
+        }
+      ]
+    }
+  ]
+}

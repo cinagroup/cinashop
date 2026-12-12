@@ -187,13 +187,27 @@ if(combinationProof.predecessorCommit!=='cbd4103a0651ebaa7da92cb4b5988a0f205e2a7
  ||combinationProof.predecessorTree!=='73e326b36af2c567a27f8079c6b7b360b00a2465'
  ||JSON.stringify(combinationProof.members.map(row=>row.index))!=='[1791,2318,3114]')
  throw Error('App combination historical scope differs');
+// The QR visitor projection also needs the prior typed-selection inverse.
+type OperationMember = ObservedByteEdits & {
+ priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
+};
+const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
+if(sha(operationsRaw)!=='cce519d5ae654b697d533c79a0dce80c53712f7090a39d8e001fa77cfc5e65f8')throw Error('App legacy operations historical proof differs');
+const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
+ predecessorCommit:string;predecessorTree:string;members:OperationMember[];
+});
+if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
+ ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2345,2400,2401,2402,2408,2409,2411,3120,3154,3206,3234,3249,3250,3267,3268,3270,3309,3383,3649,3697,3767,4181,4190,4204]')
+ throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  file===menuService.file && chunkStart===menuService.chunkStart ? menuService :
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
-function projectObservedByteEdits(native:Uint8Array,row:ObservedByteEdits,label:string):Buffer{
+function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  if(!matches(native,row.current))throw Error('App '+label+' complete current source differs');
  const parts:Uint8Array[]=[];
  let cursor=0;
@@ -206,6 +220,11 @@ function projectObservedByteEdits(native:Uint8Array,row:ObservedByteEdits,label:
  }
  const predecessor=Buffer.concat([...parts,native.subarray(cursor)]);
  if(!matches(predecessor,row.predecessor))throw Error('App '+label+' complete predecessor source differs');
+ if(row.priorSelection){
+  if(row.file!=='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts'||row.index!==3767)
+   throw Error('App QR selection scope differs');
+  return projectObservedByteEdits(predecessor,{...row,...row.priorSelection,priorSelection:undefined},'QR selection');
+ }
  return predecessor;
 }
 
@@ -296,6 +315,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  const reviewed=edited??cityManifest??reviewedCityTimestamp??config??source;
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
+    edited && operationsProof.members.includes(edited)?'legacy operations':
     edited && combinationProof.members.includes(edited)?'combination':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
   if(!config && !Buffer.from(native).equals(Buffer.from(checkpoint)))

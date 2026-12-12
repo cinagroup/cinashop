@@ -1,0 +1,40 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { expect, it } from 'vitest';
+import { readCheckpointAcceptedAuthorView } from './helpers/migrationMergeSourceBinding';
+import { projectAppObservedUnchangedDigest } from './helpers/appObservedUnchangedPredecessor';
+
+const root = resolve(import.meta.dirname, '../..');
+const original = JSON.parse(readFileSync(resolve(root, 'workers-ts/audit/wechat-app-author-source-binding-20261028.json'), 'utf8')) as {
+  observed_unchanged: Record<string,string>;
+};
+const proof = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-legacy-operations-predecessors-20261211.json'), 'utf8')) as {
+  members: { file: string; index: number; chunkStart: number }[];
+};
+
+it.each(proof.members)('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+  const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
+  const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
+  expect(name).toBe(file);
+  expect(createHash('sha256').update(native).digest('hex')).not.toBe(expected);
+  const project = (data: Uint8Array, accepted: Uint8Array, start = chunkStart, catalog = original) =>
+    projectAppObservedUnchangedDigest(file, start, data, accepted, catalog);
+  expect(project(native, checkpoint)).toBe(expected);
+  const altered = Buffer.from(native);
+  altered[Math.floor(native.length / 2)] ^= 1;
+  for (const corrupt of [altered, native.subarray(1), Buffer.concat([native, Buffer.from('\n')])]) {
+    expect(() => project(corrupt, corrupt)).toThrow('complete current source differs');
+  }
+  expect(() => project(native, altered)).toThrow('native and checkpoint images differ');
+  expect(() => project(native, checkpoint, chunkStart + 32)).toThrow('file not in exact chunk scope');
+  expect(() => project(native, checkpoint, chunkStart, {
+    observed_unchanged: { ...original.observed_unchanged, [file]: '0'.repeat(64) },
+  })).toThrow('original proof inventory differs');
+});
+
+it('restores the accepted withdrawal source through the migration merge checkpoint', () => {
+  const path = resolve(root, 'workers-ts/src/services/user/UserWithdrawalService.ts');
+  expect(createHash('sha256').update(readCheckpointAcceptedAuthorView(path)).digest('hex'))
+    .toBe('727f749ca2dc7467149d92f61d27c99a9b9007b9eace334a60fd87b3bcf75f07');
+});
