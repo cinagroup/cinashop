@@ -6,6 +6,8 @@
 
 第二十二批根据签入的旧营销客户端确认[三种优惠券模板表单](admin-legacy-marketing-form-contract.md#通用品类和商品券模板)的类型映射。
 
+第二十三批已接入[普通等级赠送](admin-legacy-user-level-grant.md)，另见[普通等级任务证据](admin-ordinary-level-task-evidence.md)。第二十四批接入[公开短视频和讨论](admin-legacy-short-video.md)。
+
 第十四批已增加[事业部三种角色表单](admin-legacy-division-role-forms.md)和[积分商品](admin-legacy-integral-product.md)的保存、显隐与删除。第十六批另见[用户来源统计](admin-legacy-user-source-header.md)和[商品活动依赖](admin-legacy-product-activity-check.md)。
 
 ## 核对口径
