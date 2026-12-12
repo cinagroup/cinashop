@@ -1429,6 +1429,34 @@
       ]
     },
     {
+      "index": 3382,
+      "chunkStart": 3360,
+      "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+      "file": "workers-ts/src/services/erp/ErpStockService.ts",
+      "current": {
+        "bytes": 7934,
+        "sha256": "a8c9692a5d37edfa141c20c50e356b085c362db1362ebc96c925daae1b0e5e78",
+        "gitBlobSha1": "590a211c127a95398cfb5faa7fe77005059403c1"
+      },
+      "predecessor": {
+        "bytes": 7738,
+        "sha256": "342ceb6319d6564061e327e5d0385cc430e34d08a6f52e3ce8621563f87432b7",
+        "gitBlobSha1": "4038c596a21038f9bd5fde4ea979f596e9b5def1"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1021,
+          "afterBytes": 132,
+          "beforeUtf8": "async function candidates(tx:DbClient,codes:string[]){return tx.execute<{id:number;productId:number;code:string}>(sql`\n"
+        },
+        {
+          "offset": 1682,
+          "afterBytes": 249,
+          "beforeUtf8": "  ) matched WHERE matched.match_number<=2 ORDER BY matched.id`);}\n"
+        }
+      ]
+    },
+    {
       "index": 3383,
       "chunkStart": 3360,
       "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",

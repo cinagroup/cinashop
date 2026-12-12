@@ -12,13 +12,18 @@ import type { ErpObservedStock } from './ErpProviderFacts';
 
 const eligibleProduct=and(eq(storeProduct.type,0),eq(storeProduct.relationId,0),eq(storeProduct.productType,0),eq(storeProduct.isDel,0));
 const eligibleSku=and(eq(storeProductAttrValue.type,0),eq(storeProductAttrValue.isRetired,0));
-async function candidates(tx:DbClient,codes:string[]){return tx.execute<{id:number;productId:number;code:string}>(sql`
+async function candidates(tx:DbClient,codes:string[]){
+  const rows=await tx.execute<{id:number;productId:number;code:string}>(sql`
   SELECT matched.id,matched.product_id AS "productId",matched.code FROM (
     SELECT ${storeProductAttrValue.id} AS id,${storeProductAttrValue.productId} AS product_id,${storeProductAttrValue.code} AS code,
       row_number() OVER(PARTITION BY ${storeProductAttrValue.code} ORDER BY ${storeProductAttrValue.id}) AS match_number
     FROM ${storeProductAttrValue} JOIN ${storeProduct} ON ${eq(storeProduct.id,storeProductAttrValue.productId)}
     WHERE ${and(eligibleProduct,eligibleSku,inArray(storeProductAttrValue.code,codes))}
-  ) matched WHERE matched.match_number<=2 ORDER BY matched.id`);}
+  ) matched WHERE matched.match_number<=2 ORDER BY matched.id`);
+  // Raw SQL results carry driver metadata such as count. Canonicalize only
+  // the full, ordered set of rows, without relaxing JSON checks on callbacks.
+  return Array.from(rows);
+}
 export class ErpStockService {
   constructor(private readonly container:Container,private readonly operations:ErpOperationService){}
   async plan(snapshot:ErpRuntimeSnapshot,input:ErpStockInput,stocks:ErpObservedStock[]):Promise<ErpOperationScope>{
