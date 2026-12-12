@@ -1207,7 +1207,7 @@ function toSnakeValue(value: unknown): unknown {
   );
 }
 
-function outRuntimeStatus(method: string, url: string): "available_read" | "available_write" | "not_migrated" {
+export function outRuntimeStatus(method: string, url: string): "available_read" | "available_write" | "not_migrated" {
   const route = normalizeOutRoute(method, url);
   if (SUPPORTED_READ_ROUTES.has(route)) return "available_read";
   if (SUPPORTED_WRITE_ROUTES.has(route)) return "available_write";
