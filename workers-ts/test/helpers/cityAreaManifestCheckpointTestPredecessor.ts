@@ -56,6 +56,8 @@ function whole(bytes: Buffer, image: Image): boolean {
     createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex") === image.gitBlobSha1;
 }
 
+export const isCityAreaManifestCheckpointTest = (file: string): boolean => files.includes(file);
+
 /** Reconstruct only the older checkpoint proof view. Runtime tests use the current manifest. */
 export function projectCityAreaManifestCheckpointTestPredecessor(file: string, source: string): string {
   const row = proof.sources.find((item) => item.file === file);

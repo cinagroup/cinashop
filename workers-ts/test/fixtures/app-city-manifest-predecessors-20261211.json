@@ -1,0 +1,147 @@
+{
+  "schema": "app-city-manifest-predecessors/v1",
+  "currentCommit": "e6d73b051c9dcef529d65faff79bb07ae35bed1e",
+  "currentTree": "9a481e6acab9c028b23a703923893c7f487fc968",
+  "predecessorCommit": "be40d20224635b7619c838cf4a09542664482cad",
+  "predecessorTree": "a1e8170515c39f2a9fd4324b84b7fbf4fa88112d",
+  "members": [
+    {
+      "file": "workers-ts/test/attachment-storage-migration.test.ts",
+      "index": 4273,
+      "chunkStart": 4256,
+      "chunkEntriesSha256": "99ff40a50c48693892c305f6260458f0e03bab9d24c913554e93e117d9f229fa",
+      "current": {
+        "bytes": 16601,
+        "sha256": "3626561cc23ae81879715f744610d8ff86a162bd8e3793425eed550084d088d0",
+        "gitBlobSha1": "c91f3bbf8d1d66b037e3397dfbcf8bc2b41be552"
+      },
+      "predecessor": {
+        "bytes": 16601,
+        "sha256": "e24db671b0509833b7defa72c9042c8e62a81434ce762a893797aeafd135a9e2",
+        "gitBlobSha1": "791a5cab7db876312c8a1a9c8a2fb256080fd676"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2529,
+          "afterUtf8": "2026-08-11.58",
+          "beforeUtf8": "2026-08-11.57"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/order-legacy-migration.test.ts",
+      "index": 5339,
+      "chunkStart": 5312,
+      "chunkEntriesSha256": "f3053f1a5ccfb43d3710187b5159be9a9407429abe90ee8e477d7a520eb62141",
+      "current": {
+        "bytes": 2251,
+        "sha256": "e4fe180300746ee664f1e8a7a8fc899d9f24e884206ac719baf807ebf83981a5",
+        "gitBlobSha1": "a218de801dd4c5ef29c2cf2330696ec4cac115c3"
+      },
+      "predecessor": {
+        "bytes": 2251,
+        "sha256": "10432116a59b126d88d4f805e84586702e677c0e207a44263b1fae58cb962814",
+        "gitBlobSha1": "b5929e22ab0c276db1f0130547fd97e4e5334667"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1494,
+          "afterUtf8": "2026-08-11.58",
+          "beforeUtf8": "2026-08-11.57"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/page-navigation-migration.test.ts",
+      "index": 5378,
+      "chunkStart": 5376,
+      "chunkEntriesSha256": "5ef17b70e68270e820dd9419cc00ab1797ed7c2ab3bd0a8a715b983d3aafb210",
+      "current": {
+        "bytes": 5289,
+        "sha256": "0e1661ab47982e4d52471c639b2a4d314b3360c4cbaf26a8a0945834315d4a53",
+        "gitBlobSha1": "6129df83330626eff5425d0a66cb8cc11bc03b4d"
+      },
+      "predecessor": {
+        "bytes": 5289,
+        "sha256": "ba4b3e9dcd209cba62ecc97f9358d2162787d1cf5ca3b36f469f0d0039250ccc",
+        "gitBlobSha1": "4d1ae0f6c5f29cdc98211040d3c959e2957df413"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1281,
+          "afterUtf8": "2026-08-11.58",
+          "beforeUtf8": "2026-08-11.57"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/print-document-migration.test.ts",
+      "index": 5440,
+      "chunkStart": 5440,
+      "chunkEntriesSha256": "a399afc568172d42215035b4bf2caf685363e60d254d80452bb30001d6587cca",
+      "current": {
+        "bytes": 7216,
+        "sha256": "df1bce719416ae3444830bb9c48d68c2e0f387b63e530715ce5e0b216691fc28",
+        "gitBlobSha1": "c1bb228252f740ec53c57aa5ccbc985ab87feada"
+      },
+      "predecessor": {
+        "bytes": 7216,
+        "sha256": "6ed1d2602183f9f8c26a55dff5ecb7957e0764ea997d7774207f739bd754d77e",
+        "gitBlobSha1": "19c1f7033b55fedb387368c107f2d37ed471f43f"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2367,
+          "afterUtf8": "2026-08-11.58",
+          "beforeUtf8": "2026-08-11.57"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/product-auxiliary-migration.test.ts",
+      "index": 5445,
+      "chunkStart": 5440,
+      "chunkEntriesSha256": "a399afc568172d42215035b4bf2caf685363e60d254d80452bb30001d6587cca",
+      "current": {
+        "bytes": 9256,
+        "sha256": "8dcf155a253276b89ed6c92bdf66691e50c9952926d09496c9f2583709b1e164",
+        "gitBlobSha1": "37a4f1ad644fc2d75941561f1faf65f14066a42e"
+      },
+      "predecessor": {
+        "bytes": 9256,
+        "sha256": "a9ee394fa279a54f8993ef537776b8ce776432079ab41e4b46b4d0874831aad2",
+        "gitBlobSha1": "ca1d85e208f34d0b65c2bede851cd3548f117b75"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6445,
+          "afterUtf8": "2026-08-11.58",
+          "beforeUtf8": "2026-08-11.57"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/supplier-onboarding-migration.test.ts",
+      "index": 5696,
+      "chunkStart": 5696,
+      "chunkEntriesSha256": "0291d41eb0d4dcbc0134845dc3c614448b094e6042b84cc0dd6a7107f06162fd",
+      "current": {
+        "bytes": 6260,
+        "sha256": "56b1c1de7eee4402847f20b1b244a9a49a2e680752ec583a1ea7872f9fda5b5c",
+        "gitBlobSha1": "fafb92d3c1aa9a31c764f3b11452656a9320f90c"
+      },
+      "predecessor": {
+        "bytes": 6260,
+        "sha256": "e86110093b425f408414948f8ee90111008ec45841ddad42b52a56b6349cbe00",
+        "gitBlobSha1": "133459f720c8653309875cf7e49b7cd49580f2ca"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1966,
+          "afterUtf8": "2026-08-11.58",
+          "beforeUtf8": "2026-08-11.57"
+        }
+      ]
+    }
+  ]
+}

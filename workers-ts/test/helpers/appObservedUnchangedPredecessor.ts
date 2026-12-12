@@ -57,12 +57,14 @@ const cityTimestampChunk = {
  ],
 } as const;
 const runnerFile = 'workers-ts/scripts/data-migration/runner.ts';
+interface TimestampInverse {
+ current:Image;predecessor:Image;inverseEdits:{offset:number;afterUtf8:string;beforeUtf8:string}[];
+}
 const runnerProofRaw = readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-timestamp-runner-predecessor-20261211.json'));
 if(sha(runnerProofRaw)!=='34e1df158c19a505234f9fc01ba1b348e957f78cd78c0e831f9ffaaaac97d01a')
  throw Error('App city timestamp runner immutable proof differs');
-const runnerProof = JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(runnerProofRaw)) as {
+const runnerProof = JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(runnerProofRaw)) as TimestampInverse & {
  schema:string;file:string;currentCommit:string;currentTree:string;predecessorCommit:string;predecessorTree:string;
- current:Image;predecessor:Image;inverseEdits:{offset:number;afterUtf8:string;beforeUtf8:string}[];
 };
 if(runnerProof.schema!=='app-city-timestamp-runner-predecessor/v1'||runnerProof.file!==runnerFile
  ||runnerProof.currentCommit!=='e6d73b051c9dcef529d65faff79bb07ae35bed1e'
@@ -71,6 +73,26 @@ if(runnerProof.schema!=='app-city-timestamp-runner-predecessor/v1'||runnerProof.
  ||runnerProof.predecessorTree!=='a1e8170515c39f2a9fd4324b84b7fbf4fa88112d'
  ||runnerProof.inverseEdits.length!==6)
  throw Error('App city timestamp runner historical scope differs');
+
+// Only these six direct reads have a pre-timestamp image identical to the App
+// catalog. The merge checkpoint owns its own inverses. Lottery predates this change.
+const cityManifestRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-manifest-predecessors-20261211.json'));
+if(sha(cityManifestRaw)!=='5c90d6a40f2bb294a9ea1d54302f3e86a7abff51978f6eed0d58267feacbb98d')
+ throw Error('App city manifest immutable proof differs');
+const cityManifestProof=immutable(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(cityManifestRaw)) as {
+ schema:string;currentCommit:string;currentTree:string;predecessorCommit:string;predecessorTree:string;
+ members:(TimestampInverse & {file:string;index:number;chunkStart:number;chunkEntriesSha256:string})[];
+});
+if(cityManifestProof.schema!=='app-city-manifest-predecessors/v1'
+ ||cityManifestProof.currentCommit!==runnerProof.currentCommit||cityManifestProof.currentTree!==runnerProof.currentTree
+ ||cityManifestProof.predecessorCommit!==runnerProof.predecessorCommit||cityManifestProof.predecessorTree!==runnerProof.predecessorTree
+ ||cityManifestProof.members.map(row=>row.index).join(',')!=='4273,5339,5378,5440,5445,5696'
+ ||cityManifestProof.members.some(({index,chunkStart,inverseEdits})=>
+   chunkStart!==index-index%proof.chunkSize||inverseEdits.length!==1
+   ||inverseEdits[0]?.afterUtf8!=='2026-08-11.58'||inverseEdits[0]?.beforeUtf8!=='2026-08-11.57'))
+ throw Error('App city manifest historical scope differs');
+const cityManifestMember=(file:string,chunkStart:number)=>
+ cityManifestProof.members.find(row=>row.file===file&&row.chunkStart===chunkStart);
 
 // Historical App inventory only. Pin both complete images before admitting
 // a reverse edit. Do not replace the file or the live source seen by other tests.
@@ -167,24 +189,24 @@ const cityTimestampMember = (file:string,chunkStart:number) =>
  chunkStart===cityTimestampChunk.start?cityTimestampChunk.members.find(member=>member.file===file):undefined;
 export const isAppObservedUnchangedHistoricalSource=(file:string,chunkStart:number):boolean =>
  (file===proof.file&&chunkStart===proof.chunkStart)||cityTimestampMember(file,chunkStart)!==undefined
- ||pickingDdlMember(file,chunkStart)!==undefined;
+ ||pickingDdlMember(file,chunkStart)!==undefined||cityManifestMember(file,chunkStart)!==undefined;
 function matches(bytes:Uint8Array,image:Image):boolean{
  return bytes.byteLength===image.bytes&&sha(bytes)===image.sha256&&blob(bytes)===image.gitBlobSha1;
 }
-function projectCityTimestampRunnerPredecessor(native:Uint8Array):Buffer{
- if(!matches(native,runnerProof.current))throw Error('App city timestamp runner complete current source differs');
+function projectTimestampPredecessor(native:Uint8Array,row:TimestampInverse,label:string):Buffer{
+ if(!matches(native,row.current))throw Error('App '+label+' complete current source differs');
  const bytes=Buffer.from(native),parts:Buffer[]=[];
  let cursor=0;
- for(const {offset,afterUtf8,beforeUtf8} of runnerProof.inverseEdits){
+ for(const {offset,afterUtf8,beforeUtf8} of row.inverseEdits){
   const after=Buffer.from(afterUtf8),before=Buffer.from(beforeUtf8);
   if(!Number.isSafeInteger(offset)||offset<cursor||offset+after.length>bytes.length
     ||(!after.length&&!before.length)||!bytes.subarray(offset,offset+after.length).equals(after))
-   throw Error('App city timestamp runner exact inverse differs');
+   throw Error('App '+label+' exact inverse differs');
   parts.push(bytes.subarray(cursor,offset),before);
   cursor=offset+after.length;
  }
  const predecessor=Buffer.concat([...parts,bytes.subarray(cursor)]);
- if(!matches(predecessor,runnerProof.predecessor))throw Error('App city timestamp runner complete predecessor source differs');
+ if(!matches(predecessor,row.predecessor))throw Error('App '+label+' complete predecessor source differs');
  return predecessor;
 }
 
@@ -195,16 +217,18 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   throw Error('App observed unchanged file not in exact chunk scope');
  const reviewedCityTimestamp=cityTimestampMember(file,chunkStart);
  const pickingDdl=pickingDdlMember(file,chunkStart);
- const reviewed=pickingDdl??reviewedCityTimestamp;
+ const cityManifest=cityManifestMember(file,chunkStart);
+ const reviewed=pickingDdl??cityManifest??reviewedCityTimestamp;
  if(reviewed){
-  const label=pickingDdl?'picking and DDL':'city timestamp';
+  const label=pickingDdl?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(!Buffer.from(native).equals(Buffer.from(checkpoint)))
    throw Error('App '+label+' native and checkpoint images differ');
   const predecessor=pickingDdl?projectPickingDdlPredecessor(native,pickingDdl):
-    file===runnerFile?projectCityTimestampRunnerPredecessor(native):projectCityTimestampManifestPredecessor(native);
+    cityManifest?projectTimestampPredecessor(native,cityManifest,label):
+    file===runnerFile?projectTimestampPredecessor(native,runnerProof,'city timestamp runner'):projectCityTimestampManifestPredecessor(native);
   const digest=sha(predecessor),entries=Object.entries(original.observed_unchanged);
   const member=entries[reviewed.index];
-  const chunkDigest=pickingDdl?.chunkEntriesSha256??cityTimestampChunk.entriesSha256;
+  const chunkDigest=pickingDdl?.chunkEntriesSha256??cityManifest?.chunkEntriesSha256??cityTimestampChunk.entriesSha256;
   if(entries.length!==candidate.observedCount||sha(JSON.stringify(entries))!==candidate.observedEntriesSha256
     ||reviewed.index<chunkStart||reviewed.index>=chunkStart+candidate.chunkSize
     ||sha(JSON.stringify(entries.slice(chunkStart,chunkStart+candidate.chunkSize)))!==chunkDigest

@@ -42,16 +42,30 @@ function whole(bytes: Buffer, image: Image): boolean {
     createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex") === image.gitBlobSha1;
 }
 
-/** Feed the untouched old membership/Uni readers their exact merge-test input. */
-export function projectCityAreaMergeTestHistoricalInput(file: string, source: string): string {
-  if (file !== fileName) return source;
-  const bytes = Buffer.from(source);
-  if (!whole(bytes, proof.source.current) || decoder.decode(bytes) !== source) {
-    throw new Error("City-area merge test complete current source differs");
+// The merge test now compares the shared reader with an independent native
+// read. Restore its two exact edits before verifying the original D324 proof.
+const sharedReaderTest: Image = {
+  "bytes": 2383,
+  "sha256": "a8723862a263d56a07005d2511456c355883f58a8d3372cf022d4c9b31c72f84",
+  "gitBlobSha1": "52961cd034973f1efd8bb8ab81360c7334dc1dbd"
+};
+const sharedReaderEdits = [
+  {
+    "offset": 378,
+    "currentUtf8": "import {readFileSync as readNativeFileSync} from 'node:fs';\nimport {isCityAreaManifestCheckpointTest,projectCityAreaManifestCheckpointTestPredecessor} from './helpers/cityAreaManifestCheckpointTestPredecessor';\n",
+    "predecessorUtf8": "import {projectCityAreaManifestCheckpointTestPredecessor} from './helpers/cityAreaManifestCheckpointTestPredecessor';\n"
+  },
+  {
+    "offset": 1308,
+    "currentUtf8": "  const input=readFileSync(resolve(root,file),'utf8');\n  if(isCityAreaManifestCheckpointTest(file)){\n   const physical=readNativeFileSync(resolve(root,file),'utf8');\n   expect(input).not.toBe(physical);\n   expect(projectCityAreaManifestCheckpointTestPredecessor(file,physical)).toBe(input);\n",
+    "predecessorUtf8": "  const physical=readFileSync(resolve(root,file),'utf8');\n  const input=projectCityAreaManifestCheckpointTestPredecessor(file,physical);\n  if(input!==physical){\n"
   }
+];
+
+function reverseExactEdits(bytes: Buffer, edits: typeof proof.source.inverseEdits): Buffer {
   const pieces: Buffer[] = [];
   let cursor = 0;
-  for (const { offset, currentUtf8, predecessorUtf8 } of proof.source.inverseEdits) {
+  for (const { offset, currentUtf8, predecessorUtf8 } of edits) {
     const current = Buffer.from(currentUtf8);
     if (
       !Number.isSafeInteger(offset) || offset < cursor || current.length === 0 ||
@@ -63,7 +77,20 @@ export function projectCityAreaMergeTestHistoricalInput(file: string, source: st
     cursor = offset + current.length;
   }
   pieces.push(bytes.subarray(cursor));
-  const prior = Buffer.concat(pieces);
+  return Buffer.concat(pieces);
+}
+
+/** Feed the untouched old membership/Uni readers their exact merge-test input. */
+export function projectCityAreaMergeTestHistoricalInput(file: string, source: string): string {
+  if (file !== fileName) return source;
+  const physical = Buffer.from(source);
+  if (!whole(physical, sharedReaderTest) || decoder.decode(physical) !== source)
+    throw new Error("City-area shared reader complete current source differs");
+  const bytes = reverseExactEdits(physical, sharedReaderEdits);
+  if (!whole(bytes, proof.source.current)) {
+    throw new Error("City-area merge test complete current source differs");
+  }
+  const prior = reverseExactEdits(bytes, proof.source.inverseEdits);
   if (!whole(prior, proof.source.predecessor)) {
     throw new Error("City-area merge test complete predecessor source differs");
   }
