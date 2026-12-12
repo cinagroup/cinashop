@@ -46,9 +46,15 @@ export function normalizeSupplierExtractReviewInput(input: Record<string, unknow
   return { approved, message };
 }
 
+const VOUCHER_TITLE_MAX = 30, VOUCHER_IMAGE_MAX = 256;
+
 export function normalizeSupplierTransferInput(input: Record<string, unknown>) {
-  const voucherTitle = optionalText(input, "voucher_title", 256);
-  const voucherImage = optionalText(input, "voucher_image", 256);
+  for (const [key, value] of Object.entries(input)) {
+    if (!["voucher_title", "voucher_image"].includes(key) ||
+      (typeof value === "string" && /[\p{Cc}\p{Cs}]/u.test(value))) throw new ValidateException("转账登记字段无效");
+  }
+  const voucherTitle = optionalText(input, "voucher_title", VOUCHER_TITLE_MAX);
+  const voucherImage = optionalText(input, "voucher_image", VOUCHER_IMAGE_MAX);
   if (!voucherTitle) throw new ValidateException("请填写转账说明");
   // Legacy transfer form requires its title; the image picker is optional.
   return { voucherTitle, voucherImage };
@@ -278,6 +284,29 @@ export class AdminSupplierFinanceService {
         .where(eq(supplierExtract.id, id)).limit(1);
       if (!existing) throw new NotFoundException("提现记录不存在");
       throw new ValidateException("提现记录已审核，请勿重复操作");
+    });
+  }
+
+  /** The legacy GET serves form metadata only. POST still checks both
+   * status predicates in the actual conditional update. */
+  async transferForm(id: number) {
+    if (!Number.isSafeInteger(id) || id <= 0 || id > MAX_INT) throw new ValidateException("提现记录ID错误");
+    return withTx(this.container, async tx => {
+      await readOnly(tx);
+      const [row] = await tx.select({ status: supplierExtract.status, payStatus: supplierExtract.payStatus })
+        .from(supplierExtract).where(eq(supplierExtract.id, id)).limit(1);
+      if (!row) throw new NotFoundException("提现记录不存在");
+      if (row.status !== 1) throw new ValidateException("请先审核通过提现记录");
+      if (row.payStatus !== 0) throw new ValidateException("该提现记录已经完成转账");
+      return {
+        title: "供应商转账登记",
+        method: "POST",
+        action: `/adminapi/supplier/extract/save_transfer/${id}`,
+        rules: [
+          { field: "voucher_title", title: "转账说明", type: "input", required: true, maxlength: VOUCHER_TITLE_MAX },
+          { field: "voucher_image", title: "转账凭证", type: "input", required: false, maxlength: VOUCHER_IMAGE_MAX },
+        ],
+      };
     });
   }
 

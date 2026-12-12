@@ -49,6 +49,12 @@ export async function supplierExtractReview(c: C) {
   return jsonOk(c, null, "审核完成");
 }
 
+export async function supplierExtractTransferForm(c: C) {
+  noStore(c);
+  if ([...new URL(c.req.url).searchParams.keys()].length) throw new ValidateException("转账表单不接受查询参数");
+  return jsonOk(c, await service(c).transferForm(extractId(c)));
+}
+
 export async function supplierExtractTransfer(c: C) {
   await service(c).transfer(extractId(c), adminId(c), await body(c));
   return jsonOk(c, null, "转账记录已确认");
