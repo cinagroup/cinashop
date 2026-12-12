@@ -12,8 +12,18 @@ function parentNumber(keyword: string): SQL {
       OR (r.supplier_id=0 AND r.store_id=0 AND r.supplier_allocation_status=2)))`;
 }
 export function supplierOrderListConditions(supplierId: number, input: SupplierOrderListInput): SQL[] {
+  return orderConditions(eq(storeOrder.supplierId, supplierId), input);
+}
+
+/** The platform reader has an explicit order.view check. Keep its positive
+ * supplier scope separate from the single-supplier JWT path. */
+export function platformSupplierOrderListConditions(input: SupplierOrderListInput): SQL[] {
+  return orderConditions(gte(storeOrder.supplierId, 1), input, true);
+}
+
+function orderConditions(scope: SQL, input: SupplierOrderListInput, platform = false): SQL[] {
   const { keyword, field } = input;
-  const conditions: SQL[] = [eq(storeOrder.supplierId, supplierId), eq(storeOrder.isSystemDel, 0), gte(storeOrder.pid, 0)];
+  const conditions: SQL[] = [scope, eq(storeOrder.isSystemDel, 0), gte(storeOrder.pid, 0)];
   if (input.paid !== null) conditions.push(eq(storeOrder.paid, input.paid));
   if (input.status !== null) conditions.push(eq(storeOrder.status, input.status));
   if (input.businessStatus !== null) conditions.push(orderReadStatusPredicate(input.businessStatus));
@@ -30,6 +40,11 @@ export function supplierOrderListConditions(supplierId: number, input: SupplierO
     return conditions;
   }
   const pattern = `%${keyword.replace(/[\\%_]/g, '\\$&')}%`;
+  // The platform reader must not let guest or soft-deleted contact records
+  // influence search results. Keep existing tenant query semantics separate.
+  const buyer = platform ? sql`AND u.uid>0 AND u.is_del=0 AND u.delete_time IS NULL` : sql``;
+  const address = platform ? sql`AND a.is_del=0 AND EXISTS(
+    SELECT 1 FROM public."user" u WHERE u.uid=a.uid ${buyer})` : sql``;
   const title = sql`EXISTS(SELECT 1 FROM public.store_order_cart_info c JOIN public.store_product p ON p.id=c.product_id
     WHERE c.oid=${storeOrder.id} AND c.uid=${storeOrder.uid}
       AND ((c.type IN(0,2) AND c.relation_id=${storeOrder.supplierId}) OR (c.type=0 AND c.relation_id=0
@@ -42,8 +57,8 @@ export function supplierOrderListConditions(supplierId: number, input: SupplierO
   else if (field === 'order_id') conditions.push(or(eq(storeOrder.orderId, keyword), parentNumber(keyword))!);
   else if (field === 'real_name' || field === 'user_phone') conditions.push(eq(field === 'real_name' ? storeOrder.realName : storeOrder.userPhone, keyword));
   else conditions.push(or(ilike(storeOrder.orderId, pattern), ilike(storeOrder.realName, pattern), ilike(storeOrder.userPhone, pattern), parentNumber(keyword), title,
-    sql`EXISTS(SELECT 1 FROM public."user" u WHERE u.uid=${storeOrder.uid} AND (u.nickname ILIKE ${pattern} OR u.phone ILIKE ${pattern} OR u.uid::text ILIKE ${pattern}))`,
-    sql`EXISTS(SELECT 1 FROM public.user_address a WHERE a.uid=${storeOrder.uid} AND (a.real_name ILIKE ${pattern} OR a.phone ILIKE ${pattern} OR a.uid::text ILIKE ${pattern}))`,
+    sql`EXISTS(SELECT 1 FROM public."user" u WHERE u.uid=${storeOrder.uid} ${buyer} AND (u.nickname ILIKE ${pattern} OR u.phone ILIKE ${pattern} OR u.uid::text ILIKE ${pattern}))`,
+    sql`EXISTS(SELECT 1 FROM public.user_address a WHERE a.uid=${storeOrder.uid} ${address} AND (a.real_name ILIKE ${pattern} OR a.phone ILIKE ${pattern} OR a.uid::text ILIKE ${pattern}))`,
     sql`(${storeOrder.type}=1 AND EXISTS(SELECT 1 FROM public.store_seckill a WHERE a.id=${storeOrder.activityId}
       AND ((a.type=2 AND a.relation_id=${storeOrder.supplierId}) OR (a.type=0 AND a.relation_id=0)) AND (a.store_name ILIKE ${pattern} OR a.info ILIKE ${pattern})))`,
     sql`(${storeOrder.type}=2 AND EXISTS(SELECT 1 FROM public.store_bargain a WHERE a.id=${storeOrder.activityId}

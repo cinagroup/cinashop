@@ -52,6 +52,16 @@ async function state(tx: DbClient, id: number) {
   return { count: Number(row.count), bytes: String(row.bytes), hash: String(row.hash) };
 }
 
+/** Caller owns order.view authorization and any narrower supplier scope in
+ * the same read-only snapshot. Aggregate limits apply before projection. */
+export async function readLegacyAdminOrderHistory(tx: DbClient, id: number) {
+  const current = await state(tx, id);
+  if (current.count > 2000 || Number(current.bytes) > 2_097_152)
+    throw new ValidateException('订单记录过多，请使用新版订单详情分页查看');
+  return (await tx.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid, id))
+    .orderBy(asc(storeOrderStatus.changeTime), asc(storeOrderStatus.id)).limit(2001)).map(legacyRow);
+}
+
 /** PHP returns all rows in chronological order and ignores its caller's page
  * query. The separate modern endpoint supports stable, revision-bound pages.
  * Neither endpoint merges a payment header with its fulfillment descendants. */
@@ -73,15 +83,9 @@ export class AdminOrderHistoryService {
 
   legacy(value: unknown, actor: AdminAuthorityActor) {
     const id = adminOrderHistoryId(value);
-    return this.snapshot(actor, async tx => {
-      const current = await state(tx, id);
-      if (current.count > 2000 || Number(current.bytes) > 2_097_152)
-        throw new ValidateException('订单记录过多，请使用新版订单详情分页查看');
-      // As in PHP, orphan/deleted history remains queryable by its exact oid;
-      // a missing oid with no records returns [], without number-ID fallback.
-      return (await tx.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid, id))
-        .orderBy(asc(storeOrderStatus.changeTime), asc(storeOrderStatus.id)).limit(2001)).map(legacyRow);
-    });
+    // As in PHP, orphan/deleted history remains queryable by its exact oid;
+    // a missing oid with no records returns [], without number-ID fallback.
+    return this.snapshot(actor, tx => readLegacyAdminOrderHistory(tx, id));
   }
 
   page(value: unknown, query: Record<string, string>, actor: AdminAuthorityActor) {
