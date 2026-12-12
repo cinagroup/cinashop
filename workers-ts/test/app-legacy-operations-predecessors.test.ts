@@ -19,7 +19,10 @@ const supplier = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/
     inverseEdits: { offset: number; afterBytes: number; beforeUtf8: string }[] }[];
 };
 
-it.each([...proof.members, ...supplier.members])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+const permissions = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-supplier-permission-predecessor-20261212.json'), 'utf8')) as typeof supplier;
+const supplierFiles = [...supplier.members, ...permissions.members];
+
+it.each([...proof.members, ...supplierFiles])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);
@@ -28,10 +31,13 @@ it.each([...proof.members, ...supplier.members])('recovers the exact signed App 
     projectAppObservedUnchangedDigest(file, start, data, accepted, catalog);
   expect(project(native, checkpoint)).toBe(expected);
   if (file === 'workers-ts/src/routes/supplierapi.ts') {
-    const { projectSupplierSheetInfoRoutePredecessor } = createRequire(import.meta.url)('./helpers/supplierOwnedMetadataRoutePredecessor.cjs') as {
+    const { projectSupplierCopyrightRoutePredecessor, projectSupplierSheetInfoRoutePredecessor } = createRequire(import.meta.url)('./helpers/supplierOwnedMetadataRoutePredecessor.cjs') as {
+      projectSupplierCopyrightRoutePredecessor(file: string, source: string): string;
       projectSupplierSheetInfoRoutePredecessor(file: string, source: string): string;
     };
-    const invoice = Buffer.from(projectSupplierSheetInfoRoutePredecessor(file, new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(native)));
+    const sheet = projectSupplierCopyrightRoutePredecessor(file, new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(native));
+    expect(() => project(Buffer.from(sheet), checkpoint)).toThrow('complete current source differs');
+    const invoice = Buffer.from(projectSupplierSheetInfoRoutePredecessor(file, sheet));
     expect(createHash('sha256').update(invoice).digest('hex')).toBe('31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954');
     expect(() => project(invoice, checkpoint)).toThrow('complete current source differs');
     expect(() => project(native, invoice)).toThrow('native and checkpoint images differ');
@@ -51,7 +57,7 @@ it.each([...proof.members, ...supplier.members])('recovers the exact signed App 
   })).toThrow('original proof inventory differs');
 });
 
-it.each(supplier.members)('rejects the already projected supplier parent as either image for $file', row => {
+it.each(supplierFiles)('rejects the already projected supplier parent as either image for $file', row => {
   const path = resolve(root, row.file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   expect(Buffer.from(checkpoint).equals(native)).toBe(true);
   let parent: Buffer = native;

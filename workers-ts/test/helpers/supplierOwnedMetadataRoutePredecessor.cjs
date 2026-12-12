@@ -43,8 +43,22 @@ if (sheet.schema !== 'supplier-sheet-info-route-predecessor/v1' || sheet.source.
     !sheet.source.inverseEdits.every(edit => edit.after.length === 1 && edit.before.length === 0))
   throw Error('Supplier sheet info exact route predecessor scope differs');
 
-// Only the sheet-info stage accepts the live route. Each older stage keeps
-// its own immutable input identity and rejects every other router image.
+const copyrightRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-copyright-route-predecessor-20261212.json'));
+if (sha(copyrightRaw) !== '0b1dbab74b76c0e015b772288631434410030be0fa6e4b854af998c8abf3c370')
+  throw Error('Supplier copyright immutable route predecessor proof differs');
+const copyright = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(copyrightRaw));
+if (copyright.schema !== 'supplier-copyright-route-predecessor/v1' || copyright.source.file !== file ||
+    copyright.predecessorCommit !== 'de357bb33edce3a926cf7a710271836832d02c3e' ||
+    copyright.predecessorTree !== 'ef7edfc4acdb5449a63076dce287631cdf46ee85' ||
+    JSON.stringify(copyright.source.predecessor) !== JSON.stringify(sheet.source.current) ||
+    copyright.source.inverseEdits.length !== 3 ||
+    !copyright.source.inverseEdits.every(edit => edit.after.length === 1 && edit.before.length === 0))
+  throw Error('Supplier copyright exact route predecessor scope differs');
+
+// Each stage admits exactly its own input image.
+function projectSupplierCopyrightRoutePredecessor(name, source) {
+  return name === file ? restore(copyright.source, source) : source;
+}
 function projectSupplierSheetInfoRoutePredecessor(name, source) {
   return name === file ? restore(sheet.source, source) : source;
 }
@@ -53,7 +67,8 @@ function projectSupplierInvoiceRoutePredecessor(name, source) {
 }
 function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
   if (name !== file) return source;
-  const invoiceSource = projectSupplierSheetInfoRoutePredecessor(name, source);
+  const sheetSource = projectSupplierCopyrightRoutePredecessor(name, source);
+  const invoiceSource = projectSupplierSheetInfoRoutePredecessor(name, sheetSource);
   return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, invoiceSource));
 }
 function restore(row, source) {
@@ -76,5 +91,5 @@ function restore(row, source) {
 }
 module.exports = {
   projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor,
-  projectSupplierSheetInfoRoutePredecessor,
+  projectSupplierSheetInfoRoutePredecessor, projectSupplierCopyrightRoutePredecessor,
 };

@@ -1,0 +1,55 @@
+{
+  "schema": "app-supplier-permission-predecessor/v1",
+  "predecessorCommit": "de357bb33edce3a926cf7a710271836832d02c3e",
+  "predecessorTree": "ef7edfc4acdb5449a63076dce287631cdf46ee85",
+  "members": [
+    {
+      "index": 3656,
+      "chunkStart": 3648,
+      "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+      "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
+      "current": {
+        "bytes": 21861,
+        "sha256": "075a129cd93204fda9e4ae8bda64d4a9aa557a159471ee037a108e7fa3fabe36",
+        "gitBlobSha1": "c75bc8986a1b502b1136dd0a5e194448c1758d19"
+      },
+      "predecessor": {
+        "bytes": 21624,
+        "sha256": "b1164745bb1b5d17594fe1cfb764423267522b388e87c348c2baa4d20cdeab12",
+        "gitBlobSha1": "7b42e19d386d6f28a617aa02c77107038a734c13"
+      },
+      "inverseEdits": [
+        {
+          "offset": 14536,
+          "afterBytes": 90,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 17474,
+          "afterBytes": 147,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+        "current": {
+          "bytes": 21624,
+          "sha256": "b1164745bb1b5d17594fe1cfb764423267522b388e87c348c2baa4d20cdeab12",
+          "gitBlobSha1": "7b42e19d386d6f28a617aa02c77107038a734c13"
+        },
+        "predecessor": {
+          "bytes": 21246,
+          "sha256": "aad51e0798f91107f4096b1570ce3df54856d010bdbc1399288290df587026f3",
+          "gitBlobSha1": "ff2745136e6183541431b2cb8aadb8633a609b21"
+        },
+        "inverseEdits": [
+          {
+            "offset": 11836,
+            "afterBytes": 378,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    }
+  ]
+}

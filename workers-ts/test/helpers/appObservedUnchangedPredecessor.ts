@@ -202,11 +202,16 @@ if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0
  ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3115,3119,3120,3122,3154,3181,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3399,3458,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
  throw Error('App legacy operations historical scope differs');
 // App member 3012 has its own checkpoint and an older, separately signed
-// operation image. Only the exact sheet-info inverse may supply that image.
-const {projectSupplierSheetInfoRoutePredecessor}=createRequire(import.meta.url)('./supplierOwnedMetadataRoutePredecessor.cjs') as {
+// operation image. Verify each route addition before reading the invoice image.
+const {projectSupplierCopyrightRoutePredecessor,projectSupplierSheetInfoRoutePredecessor}=createRequire(import.meta.url)('./supplierOwnedMetadataRoutePredecessor.cjs') as {
+ projectSupplierCopyrightRoutePredecessor(file:string,source:string):string;
  projectSupplierSheetInfoRoutePredecessor(file:string,source:string):string;
 };
 const supplierRouteCurrent:Image={
+ bytes:28432,sha256:'550f16deec5ead332452f14eb02e5e9d8fd209871fe6fc87c067f5af96fcf300',
+ gitBlobSha1:'59c59bbcf104273295265cf9b233c3b8d448bc9d',
+};
+const supplierSheetRoute:Image={
  bytes:28210,sha256:'aaeba193ee5d11f9d35541193993b507c7e7931b8cb2e7327ff0710544229f17',
  gitBlobSha1:'479b3a12176b64d9835d89ddc523a6d6ae31bea0',
 };
@@ -228,10 +233,24 @@ if(supplierProof.schema!=='app-supplier-order-video-predecessors/v1'
  ||JSON.stringify(supplierProof.members[0]!.priorSelection?.current)!==JSON.stringify(supplierProof.members[0]!.predecessor)
  ||supplierProof.members[1]!.priorSelection)
  throw Error('App supplier historical scope differs');
+const permissionRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-supplier-permission-predecessor-20261212.json'));
+if(sha(permissionRaw)!=='696620bebc71e282d12d2fe40fad613d0637993f064030571aec52892e0d41f9')throw Error('App supplier permission proof differs');
+const permissionProof=immutable(JSON.parse(decodeMembershipAuditBytes(permissionRaw)) as {
+ schema:string;predecessorCommit:string;predecessorTree:string;members:OperationMember[];
+});
+const permissionMember=permissionProof.members[0]!;
+if(permissionProof.schema!=='app-supplier-permission-predecessor/v1'
+ ||permissionProof.predecessorCommit!=='de357bb33edce3a926cf7a710271836832d02c3e'
+ ||permissionProof.predecessorTree!=='ef7edfc4acdb5449a63076dce287631cdf46ee85'
+ ||permissionProof.members.length!==1||permissionMember.file!=='workers-ts/src/services/supplier/SupplierPermissionService.ts'
+ ||permissionMember.index!==3656||permissionMember.chunkStart!==3648||permissionMember.inverseEdits.length!==2
+ ||JSON.stringify(permissionMember.priorSelection?.current)!==JSON.stringify(permissionMember.predecessor))
+ throw Error('App supplier permission scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? permissionProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? supplierProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
@@ -254,7 +273,8 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
   return projectObservedByteEdits(predecessor,menuService,'user center menu');
  }
  if(row.priorSelection){
-  const selected = row.file==='workers-ts/src/routes/supplierapi.ts' && row.index===3012
+  const selected = (row.file==='workers-ts/src/routes/supplierapi.ts' && row.index===3012)
+      || (row.file===permissionMember.file && row.index===3656)
     ? '3bff515e1af0eedb73d796e2e9ab1fc85520cd5a'
     : row.file==='view/supplier-ts/src/pages/Orders.vue' && row.index===1022
     ? '1bba8bfa775040f08dfb4b3d76e9024b9347db03'
@@ -360,7 +380,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited && operationsProof.members.includes(edited)?'legacy operations':
-    edited && supplierProof.members.includes(edited)?'supplier':
+    edited && (edited===permissionMember||supplierProof.members.includes(edited))?'supplier':
     edited && combinationProof.members.includes(edited)?'combination':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
   // The controller and user directory readers have already restored the accepted
@@ -375,8 +395,11 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   // It predates the invoice routes but differs from the App selection at 3bff515e.
   const supplier = operationsProof.members.find(row=>row===edited && row.index===3012 && row.file==='workers-ts/src/routes/supplierapi.ts');
   if(supplier && !matches(native,supplierRouteCurrent))throw Error('App '+label+' complete current source differs');
+  const sheetInput=supplier
+   ? Buffer.from(projectSupplierCopyrightRoutePredecessor(file,decodeMembershipAuditBytes(native))) : native;
+  if(supplier && !matches(sheetInput,supplierSheetRoute))throw Error('App '+label+' sheet input differs');
   const operationInput=supplier
-   ? Buffer.from(projectSupplierSheetInfoRoutePredecessor(file,decodeMembershipAuditBytes(native)))
+   ? Buffer.from(projectSupplierSheetInfoRoutePredecessor(file,decodeMembershipAuditBytes(sheetInput)))
    : native;
   if(supplier && !matches(operationInput,supplier.current))throw Error('App '+label+' complete current source differs');
   if(!config && (supplier

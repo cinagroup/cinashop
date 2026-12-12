@@ -9,8 +9,9 @@ import { readMembershipContinuityHistoricalFile, readRechargeRefundPredecessorFi
 const require = createRequire(import.meta.url);
 const {
   projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierInvoiceRoutePredecessor: invoice,
-  projectSupplierSheetInfoRoutePredecessor: sheet,
+  projectSupplierSheetInfoRoutePredecessor: sheet, projectSupplierCopyrightRoutePredecessor: copyright,
 }: {
+  projectSupplierCopyrightRoutePredecessor: (name: string, source: string) => string;
   projectSupplierSheetInfoRoutePredecessor: (name: string, source: string) => string;
   projectSupplierInvoiceRoutePredecessor: (name: string, source: string) => string;
   projectSupplierOwnedMetadataRoutePredecessor: (name: string, source: string) => string;
@@ -23,6 +24,11 @@ const route = 'workers-ts/src/routes/supplierapi.ts';
 const path = resolve(root, route);
 const sha = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
 const current = readFileSync(path, 'utf8');
+const copyrightLines = [
+  "import * as SupplierCopyright from '@/controllers/supplier/SupplierCopyrightController';\n",
+  "supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);\n",
+  "supplierapiRoutes.get('/copyright', SupplierCopyright.read);\n"
+];
 const sheetImport = "import * as SupplierSheetInfo from '@/controllers/supplier/SupplierSheetInfoController';\n";
 const sheetPrivacy = "supplierapiRoutes.use('/order/sheet_info', SupplierSheetInfo.privateResponse);\n";
 const sheetRead = "supplierapiRoutes.get('/order/sheet_info', SupplierSheetInfo.read);\n";
@@ -35,9 +41,15 @@ describe('exact Supplier-owned metadata route successor', () => {
       .toBe('2343b64c88e9d912f80ad77f1f193e671786c30a801fd6c0535ac2ec24241b83');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-sheet-info-route-predecessor-20261212.json'))))
       .toBe('2108b2dbde60d0b73c7a0cc2719ce4c26ec1dd083de327f51ed56a7cf1f0b198');
-    expect(sha(current)).toBe('aaeba193ee5d11f9d35541193993b507c7e7931b8cb2e7327ff0710544229f17');
-    const invoiceSource = sheet(route, current);
-    expect(invoiceSource).toBe(current.replace(sheetImport, '').replace(sheetPrivacy, '').replace(sheetRead, ''));
+    expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-copyright-route-predecessor-20261212.json'))))
+      .toBe('e6acc99af2cce0eec8abecd5787641d2565d2d74df0d16b5c5e5fff9e6dbfbda');
+    expect(sha(current)).toBe('550f16deec5ead332452f14eb02e5e9d8fd209871fe6fc87c067f5af96fcf300');
+    const sheetSource = copyright(route, current);
+    expect(sheetSource).toBe(copyrightLines.reduce((s, line) => s.replace(line, ''), current));
+    expect(sheetSource).not.toContain('SupplierCopyright');
+    expect(sha(sheetSource)).toBe('aaeba193ee5d11f9d35541193993b507c7e7931b8cb2e7327ff0710544229f17');
+    const invoiceSource = sheet(route, sheetSource);
+    expect(invoiceSource).toBe(sheetSource.replace(sheetImport, '').replace(sheetPrivacy, '').replace(sheetRead, ''));
     expect(invoiceSource).not.toContain('SupplierSheetInfo');
     expect(sha(invoiceSource)).toBe('31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954');
     const metadata = invoice(route, invoiceSource);
@@ -51,17 +63,24 @@ describe('exact Supplier-owned metadata route successor', () => {
   });
 
   it('admits no altered, already restored or unrelated source image into the route inverse', () => {
-    const invoiceSource = sheet(route, current), metadata = invoice(route, invoiceSource);
-    for (const invalid of [current + '\n', current.slice(1), current.replaceAll('\n', '\r\n'),
+    const sheetSource = copyright(route, current);
+    const invoiceSource = sheet(route, sheetSource), metadata = invoice(route, invoiceSource);
+    for (const invalid of [sheetSource, ...copyrightLines.map(line => current.replace(line, '')),
+      current.replace('SupplierCopyright.read', 'SupplierCopyright.other'), current + '\n', current.slice(1), current.replaceAll('\n', '\r\n'),
       current.replace(sheetImport, ''), current.replace(sheetPrivacy, ''), current.replace(sheetRead, sheetRead + sheetRead),
       current.replace(sheetRead, sheetRead.replace('.get(', '.post(')),
       current.replace('SupplierSheetInfo.read', 'SupplierSheetInfo.list'),
       current.replace('SupplierInvoiceRead.chart', 'SupplierInvoiceRead.list'),
       invoiceSource, metadata, project(route, current)]) {
       expect(invalid).not.toBe(current);
-      expect(() => sheet(route, invalid)).toThrow('Supplier metadata complete current source differs');
+      expect(() => copyright(route, invalid)).toThrow('Supplier metadata complete current source differs');
       expect(() => project(route, invalid)).toThrow('Supplier metadata complete current source differs');
     }
+    for (const invalid of [current, invoiceSource, sheetSource + '\n', sheetSource.replace(sheetRead, ''),
+      sheetSource.replace(sheetImport, ''), sheetSource.replace(sheetPrivacy, ''), sheetSource.replace(sheetRead, sheetRead + sheetRead),
+      sheetSource.replace(sheetRead, sheetRead.replace('.get(', '.post(')), sheetSource.replace('SupplierSheetInfo.read', 'SupplierSheetInfo.list')])
+      expect(() => sheet(route, invalid)).toThrow('Supplier metadata complete current source differs');
+    expect(copyright('./' + route, current)).toBe(current);
     for (const invalid of [current, metadata, invoiceSource + '\n'])
       expect(() => invoice(route, invalid)).toThrow('Supplier metadata complete current source differs');
     expect(sheet('./' + route, current)).toBe(current);

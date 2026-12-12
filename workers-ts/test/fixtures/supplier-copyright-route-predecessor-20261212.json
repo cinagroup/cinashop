@@ -1,0 +1,41 @@
+{
+  "schema": "supplier-copyright-route-predecessor/v1",
+  "predecessorCommit": "de357bb33edce3a926cf7a710271836832d02c3e",
+  "predecessorTree": "ef7edfc4acdb5449a63076dce287631cdf46ee85",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 28432,
+      "sha256": "550f16deec5ead332452f14eb02e5e9d8fd209871fe6fc87c067f5af96fcf300",
+      "gitBlobSha1": "59c59bbcf104273295265cf9b233c3b8d448bc9d"
+    },
+    "predecessor": {
+      "bytes": 28210,
+      "sha256": "aaeba193ee5d11f9d35541193993b507c7e7931b8cb2e7327ff0710544229f17",
+      "gitBlobSha1": "479b3a12176b64d9835d89ddc523a6d6ae31bea0"
+    },
+    "inverseEdits": [
+      {
+        "start": 7,
+        "after": [
+          "import * as SupplierCopyright from '@/controllers/supplier/SupplierCopyrightController';\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 77,
+        "after": [
+          "supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 104,
+        "after": [
+          "supplierapiRoutes.get('/copyright', SupplierCopyright.read);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

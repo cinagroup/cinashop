@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。本轮落实其中 3 条发票读取，其余 28 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。其中已落实 3 条发票读取、1 条本店电子面单发件配置、1 条版权展示读取，余 26 条。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项中已接入 3 项
 
@@ -22,7 +22,7 @@
 - 列表的 `id` 是申请行 ID，`order_id` 是履约单主键，`order_number` 是订单号。列表不带税号和联系方式。详情使用普通订单已有的有限税务字段和本次申请的记录金额，商品只返回 ID、名称、规格、数量和赠品标记。不查当前开票模板、账户资料或外部渠道，不提供卡号、额外电话、原始商品 JSON、虚拟卡密、处理版本或操作许可。旧供应商独立发票页缺逐字段的 PHP 响应样本，以上为当前实现的明确合同。
 - [专项 HTTP 测试](../test/supplier-invoice-legacy-http.test.ts)使用合成 JWT、真实路由和独立内存 PostgreSQL，核对只读事务隔离级别、权限撤销、跨店混合主单、总量与快照异常、过滤和不外联。未以此声称真实 PG16 运行角色、托管环境或税务服务验收。
 
-## 登录、公开信息和测试入口，6 项未接入
+## 登录、公开信息和测试入口，6 项中已接入 1 项
 
 [当前供应商路由和鉴权顺序](../src/routes/supplierapi.ts)将登录、登录资料和验证码开关置于供应商认证之前。[SupplierController](../src/controllers/supplier/SupplierController.ts)的登录使用 account、pwd。开关为关不能证明验证码挑战或校验成功。客户端 [supplier.ts](../../view/supplier-ts/src/api/supplier.ts) 未给出下列六项的供应商专有消费合同。
 
@@ -33,7 +33,14 @@
 | 31 | `GET /supplierapi/captcha_store` | `Login/captcha` | 缺图片或响应格式、挑战键、核验者和有效期。动作名不足以确定与滑块共用协议。 |
 | 27 | `GET /supplierapi/code` | `Test/code` | 缺业务用途、参数、授权边界和副作用说明。不能据 Test 名称自动退役。 |
 | 28 | `GET /supplierapi/index` | `Test/index` | 缺返回类型及实际调用证据。供应商首页已使用 home 系列，不能由此推导该动作。 |
-| 33 | `GET /supplierapi/copyright` | `Common/getCopyright` | [消费者端](../src/controllers/api/v1/PublicController.ts)的 `/api/get_copyright` 对应 `v1.Common`，读取 copyright_context、copyright_image、image_site_url。[客服端](../src/controllers/kefu/KefuController.ts)虽同名却返回常量。均未证实供应商的公开性、序列化键与授权状态来源。品牌、登录模板和版权授权不能互推。 |
+| 33 | `GET /supplierapi/copyright` | `Common/getCopyright` | 已接入受限的版权展示读取，见下文。 |
+
+### 供应商版权展示
+
+[消费者端同名动作](../src/controllers/api/v1/PublicController.ts)与[后台版权展示](admin-legacy-header.md)使用同一组公开配置。新[供应商入口](../src/controllers/supplier/SupplierCopyrightController.ts)只返回 `copyright_context`、`copyright_image`、`image_site_url`。缺项为空字符串，不读取商户配置，不提供商业授权结论。[客服端](../src/controllers/kefu/KefuController.ts)的常量响应不能证明供应商也应返回该格式。尚无旧供应商的匿名访问和逐字段响应证据。
+
+- 仅允许 GET 和 HEAD。拒绝正文及所有查询参数，鉴权前设置私有、禁止缓存和禁止发送来源的响应头。使用供应商登录、当前店铺和 `supplier.config.view`。管理权限沿用原有查看继承。[权限解析](../src/services/supplier/SupplierPermissionService.ts)跳过指向版权入口的数字菜单，防止其授予整个履约配置的查看权。
+- 在两个独立的只读快照中核对账号、密码版本、店铺、数据库时钟和权限。中间由普通应用配置服务读取平台配置，允许使用现有缓存。最终复核可看见读取期间的撤权。[合成 HTTP 用例](../test/supplier-copyright-http.test.ts)覆盖角色、绑定、缓存、缺省值、拒绝输入和读取期间的变更。
 
 ## 商品，2 项未接入
 

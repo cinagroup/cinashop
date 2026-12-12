@@ -232,6 +232,7 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     if (verb === 'PUT' && new RegExp(`^product/category/set_show/${identifier}/(?:[01]|:is_show|<is_show>)$`).test(route)) return ['supplier.product.manage'];
     return null;
   }
+  if (route === 'copyright') return readMethod(method) ? ['supplier.config.view'] : null;
   if (authenticatedSelfServiceRoutes.has(route)) return [];
   if (route.startsWith("order/print/")) return ["supplier.order.view", "supplier.print.manage"];
   if (route.startsWith("order/waybill/")) return ["supplier.order.view", "supplier.waybill.manage"];
@@ -299,6 +300,8 @@ function resolveRuleTokensWithMenus(
   const allowedMenuIds = new Set(numericTokens(tokens));
   for (const menu of menus) {
     if (!allowedMenuIds.has(menu.id)) continue;
+    // A legacy branding menu cannot confer access to fulfillment settings.
+    if (normalizeSupplierRoute(menu.apiUrl) === 'copyright') continue;
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
       const required = requiredSupplierPermissions(method, menu.apiUrl);

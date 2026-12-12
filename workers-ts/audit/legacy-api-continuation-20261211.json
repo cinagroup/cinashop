@@ -3,7 +3,7 @@
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "559d5502de1013fbcf7b4a619436671299eb21d41cef4ea82e24c8bc0fa87443",
   "v1RoutesSha256": "75622a8877c0ace1cfb1c9ded36c38da0424d28282d4b77d73d76f711a6dc89b",
-  "supplierRoutesSha256": "aaeba193ee5d11f9d35541193993b507c7e7931b8cb2e7327ff0710544229f17",
+  "supplierRoutesSha256": "550f16deec5ead332452f14eb02e5e9d8fd209871fe6fc87c067f5af96fcf300",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3426,
-    "matched": 1472,
-    "executableMatched": 1451,
+    "ts": 3427,
+    "matched": 1473,
+    "executableMatched": 1452,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 416
+    "actionableMissing": 415
   },
   "adminClient": {
     "callSites": 831,
@@ -1243,18 +1243,19 @@
       },
       "after": {
         "php": 182,
-        "ts": 222,
-        "matched": 143,
-        "executableMatched": 143,
+        "ts": 223,
+        "matched": 144,
+        "executableMatched": 144,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 27
+        "actionableMissing": 26
       },
       "addedExecutable": {
         "GET /supplierapi/order/invoice/chart": "SupplierInvoiceRead.chart",
         "GET /supplierapi/order/invoice/list": "SupplierInvoiceRead.list",
         "GET /supplierapi/order/invoice_order_info/:id": "SupplierInvoiceRead.orderInfo",
-        "GET /supplierapi/order/sheet_info": "SupplierSheetInfo.read"
+        "GET /supplierapi/order/sheet_info": "SupplierSheetInfo.read",
+        "GET /supplierapi/copyright": "SupplierCopyright.read"
       },
       "retired": [
         "DELETE /supplierapi/product/reply/:id",
@@ -1276,7 +1277,6 @@
         "GET /supplierapi/ajcaptcha",
         "GET /supplierapi/captcha_store",
         "GET /supplierapi/code",
-        "GET /supplierapi/copyright",
         "GET /supplierapi/index",
         "GET /supplierapi/order/delivery/list",
         "GET /supplierapi/order/expr/temp",
@@ -1306,7 +1306,6 @@
           "GET /supplierapi/ajcaptcha",
           "GET /supplierapi/captcha_store",
           "GET /supplierapi/code",
-          "GET /supplierapi/copyright",
           "GET /supplierapi/index",
           "GET /supplierapi/order/delivery/list",
           "GET /supplierapi/order/expr/temp",
