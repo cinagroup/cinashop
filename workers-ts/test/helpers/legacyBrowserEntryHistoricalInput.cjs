@@ -83,7 +83,23 @@ function projectD313LegacyBrowserEntryHistoricalInput(file,source){
   if(!matches(previous,row.predecessor))throw Error('Legacy browser entry complete predecessor differs');
   return decode(previous);
 }
+// The D299 workflow image predates the two combination-report migrations.
+// Only dated readers may remove the two added psql lines from the exact file.
+function projectCombinationWorkflowPredecessor(file,source){
+  if(file!=='.github/workflows/worker-seckill-qr-delivery-pg16.yml')return source;
+  const current={bytes:5692,sha256:'aea6003c9add98653a904292934972ebe88a46525bd81219f5df2cadff4d403f',
+    gitBlobSha1:'8088f9bb9d1151dca80e47e10bf4626083fe94ca'};
+  const predecessor={bytes:5562,sha256:'2b359dc5b4c384bd9fe6ea11d691b1df4c17e90cbe25af0af231625ea10493ba',
+    gitBlobSha1:'08969ba7dae9f067e531fc782138602b8b22bb16'};
+  if(typeof source!=='string')throw Error('Combination workflow complete current source differs');
+  const bytes=Buffer.from(source,'utf8');
+  if(!matches(bytes,current)||decode(bytes)!==source)throw Error('Combination workflow complete current source differs');
+  const previous=Buffer.concat([bytes.subarray(0,2420),bytes.subarray(2482,2678),bytes.subarray(2746)]);
+  if(!matches(previous,predecessor))throw Error('Combination workflow complete predecessor differs');
+  return decode(previous);
+}
 function projectLegacyBrowserEntryHistoricalInput(file,source){
+  source=projectCombinationWorkflowPredecessor(file,source);
   source=projectCouponWindowReaderPredecessor(file,source);
   const d314=projectAdminCityDeliveryRecordEntryPredecessor(file,source);
   return projectD313LegacyBrowserEntryHistoricalInput(file,projectAdmZipProviderIdentityPredecessor(file,d314));

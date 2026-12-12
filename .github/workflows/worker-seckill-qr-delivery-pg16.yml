@@ -66,9 +66,11 @@ jobs:
             -f migrations/0015_admin_menu_acl.sql \
             -f migrations/0016_supplier_product_management.sql \
             -f migrations/0019_order_review_integrity.sql \
+            -f migrations/0021_repository_schema_parity.sql \
             -f migrations/0023_legacy_column_preservation.sql \
             -f migrations/0025_coupon_user_legacy_mapping.sql \
             -f migrations/0028_shipping_region_legacy_mapping.sql \
+            -f migrations/0030_order_cart_pink_legacy_columns.sql \
             -f migrations/0031_coupon_issue_legacy_columns.sql \
             -f migrations/0032_activity_catalog_legacy_columns.sql \
             -f migrations/0034_shipping_exception_rules.sql \
