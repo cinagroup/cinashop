@@ -5,6 +5,7 @@ import { systemAttachment,systemDise,systemGroup,systemGroupData,systemLog } fro
 import { NotFoundException,ValidateException } from '@/utils/errors';
 import { lockDiseCatalogForMutation,themeDeadlines,themeHash } from '@/services/content/ThemeReadService';
 import { USER_CENTER_GROUP_NAMES,USER_CENTER_MAX_BYTES,UserCenterDesignReadService,userCenterDesignCatalog,projectUserCenterDesign,type UserCenterListModule } from '@/services/content/UserCenterDesignReadService';
+import { acquireAdminAuthorityWriteBarrier, loadAdminAuthorityLiveActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { fabImage,fabLink } from './AdminFabSettingsInput';
 import { publicProductPictures } from '@/services/activity/ProductAssetPolicy';
 import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
@@ -20,10 +21,20 @@ export class AdminUserCenterDesignService{
   receipt(value:unknown,actor:{id:number}){const operationId=userCenterDesignOperationId(value),id=actorId(actor);return withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);await themeDeadlines(tx);
     const rows=await tx.select({action:systemLog.action}).from(systemLog).where(and(eq(systemLog.type,JOURNAL_TYPE),eq(systemLog.path,receiptPath(operationId)),eq(systemLog.adminId,id))).limit(2);
     if(!rows.length)throw new NotFoundException('个人中心设计回执不存在');const receipt=rows.length===1?parseReceipt(rows[0].action,operationId):null;if(!receipt)throw new ValidateException('个人中心设计回执异常，结果未知');return receipt;});}
-  async save(input:unknown,actor:{id:number}){const id=actorId(actor),{operationId,canonical}=userCenterDesignInput(input),payloadHash=await themeHash(canonical);
-    return withTx(this.container,async tx=>{await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`);await themeDeadlines(tx);await tx.execute(sql`SELECT pg_advisory_xact_lock(${USER_CENTER_DESIGN_LOCK_NAMESPACE},0)`);
+  async save(input:unknown,actor:{id:number}|AdminAuthorityActor){const id=actorId(actor),{operationId,canonical}=userCenterDesignInput(input),payloadHash=await themeHash(canonical);
+    return withTx(this.container,async tx=>{
+      const live = 'authVersion' in actor ? actor : null;
+      if (live) {
+        await acquireAdminAuthorityWriteBarrier(tx);
+        await loadAdminAuthorityLiveActor(tx, live, 'user_center_design.manage');
+      } else await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`);
+      await themeDeadlines(tx);
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(${USER_CENTER_DESIGN_LOCK_NAMESPACE},0)`);
       const journals=await tx.select({action:systemLog.action,actor:systemLog.adminId}).from(systemLog).where(and(eq(systemLog.type,JOURNAL_TYPE),eq(systemLog.path,receiptPath(operationId)))).limit(2);
-      if(journals.length){const receipt=journals.length===1?parseReceipt(journals[0].action,operationId):null;if(!receipt||journals[0].actor!==id||receipt.payloadHash!==payloadHash)throw new ValidateException('操作标识已用于其他个人中心请求');return receipt;}
+      if(journals.length){const receipt=journals.length===1?parseReceipt(journals[0].action,operationId):null;if(!receipt||journals[0].actor!==id||receipt.payloadHash!==payloadHash)throw new ValidateException('操作标识已用于其他个人中心请求');
+        if (live) await loadAdminAuthorityLiveActor(tx, live, 'user_center_design.manage');
+        return receipt;
+      }
       // Ordered locks and fixed-name INSERTs serialize cooperating runtime APIs.
       // High-privilege raw group-alias imports require the same maintenance protocol.
       await lockDiseCatalogForMutation(tx);
@@ -78,6 +89,7 @@ export class AdminUserCenterDesignService{
       if(row){resultId=row.id;await tx.update(systemDise).set({value:serialized,version,updateTime:sql<number>`GREATEST(${systemDise.updateTime}+1,${now})`}).where(eq(systemDise.id,row.id));}
       else{const[created]=await tx.insert(systemDise).values({templateName:'member',type:3,name:'个人中心',title:'个人中心六模块',value:serialized,status:0,isShow:0,isDel:0,isDiy:1,version,addTime:now,updateTime:now}).returning({id:systemDise.id});resultId=created.id;}
       await tx.insert(systemLog).values({adminId:id,type:JOURNAL_TYPE,path:receiptPath(operationId),page:JOURNAL_TYPE,method:'POST',action:`update;id=${resultId};payload=${payloadHash}`,addTime:now});
+      if (live) await loadAdminAuthorityLiveActor(tx, live, 'user_center_design.manage');
       return{operation:'update' as const,id:resultId,operationId,payloadHash};
     });
   }

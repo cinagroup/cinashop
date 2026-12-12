@@ -18,7 +18,7 @@ export function flattenUserCenterGroup(source:Record<string,unknown>){return Obj
 const historicalMerchantTargets=new Set(['/kefu/mobile_list','/pages/store_spread/index','/pages/admin/order_cancellation/index','/pages/admin/order/index','/pages/admin/work/index','/pages/admin/distribution/index']);
 // Legacy PHP treats the string "0" as empty too. Only empty scalar values
 // use the historical destination fallback. A menu type never grants access.
-function legacyMenuType(item:Record<string,unknown>,issues:string[]):1|2|null {
+export function legacyMenuType(item:Record<string,unknown>,issues:string[]):1|2|null {
   const type=item.type;
   if(type===undefined||type===null||type===false||type===0||type===''||type==='0'){
     issues.push('user_center_menu_type_defaulted');
