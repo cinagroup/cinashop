@@ -55,8 +55,15 @@ const QR_TEST_PATH = 'workers-ts/test/seckill-qr-scan-delivery.test.ts';
 const QR_TEST_LINE = 17;
 const QR_TEST_SHA256 = '8d1b34ecb2e13bf6b6499823c1b5ab048cb193f003aedea098d5e14cef409ed8';
 const QR_FINGERPRINT = `${QR_COMMIT}:${QR_TEST_PATH}:generic-api-key:${QR_TEST_LINE}`;
-const REVIEWED_COUNT = MIGRATION_REVIEWED_COUNT + 1;
-const REVIEWED_IGNORE_SHA256 = '01706ae43571e35065355a876ea48c34e20cc20db6f37d3216408c40a200aec7';
+const QR_REVIEWED_COUNT = MIGRATION_REVIEWED_COUNT + 1;
+const QR_REVIEWED_IGNORE_SHA256 = '01706ae43571e35065355a876ea48c34e20cc20db6f37d3216408c40a200aec7';
+const INTEGRAL_COUPON_TEST_COMMIT = '5a740e08f1d694cecf1e7983bacd61d05ba1b1ea';
+const INTEGRAL_COUPON_TEST_PATH = 'workers-ts/hosted-test/admin-integral-coupon-definition-read-compatibility-pg16.spec.ts';
+const INTEGRAL_COUPON_TEST_LINE = 28;
+const INTEGRAL_COUPON_TEST_SHA256 = '8327e6ed465ff23bdf24b677d843486937b08d8340c38c9032da389dc8163418';
+const INTEGRAL_COUPON_TEST_FINGERPRINT = `${INTEGRAL_COUPON_TEST_COMMIT}:${INTEGRAL_COUPON_TEST_PATH}:generic-api-key:${INTEGRAL_COUPON_TEST_LINE}`;
+const REVIEWED_COUNT = QR_REVIEWED_COUNT + 1;
+const REVIEWED_IGNORE_SHA256 = 'f9a72e3b45549a0378bdd4642863c8a9593512542e0a8035daa1d032939d9972';
 const FROZEN_PATH = 'workers-ts/audit/wechat-app-author-source-binding-20261028.json';
 const CANARIES = [
   { rule: 'generic-api-key', field: 'api_key' },
@@ -107,6 +114,11 @@ async function main() {
     'The previous 289 reviewed fingerprints must remain byte-identical');
   requireCondition(fingerprints[MIGRATION_REVIEWED_COUNT] === QR_FINGERPRINT,
     'Only the separately reviewed QR callback test fingerprint may follow the migration set');
+  const throughQr = fingerprints.slice(0, QR_REVIEWED_COUNT).join('\n') + '\n';
+  requireCondition(createHash('sha256').update(throughQr).digest('hex') === QR_REVIEWED_IGNORE_SHA256,
+    'The previous 290 reviewed fingerprints must remain byte-identical');
+  requireCondition(fingerprints[QR_REVIEWED_COUNT] === INTEGRAL_COUPON_TEST_FINGERPRINT,
+    'Only the separately reviewed password fixture fingerprint may follow the QR callback entry');
 
   const temporary = await mkdtemp(join(tmpdir(), 'cinashop-gitleaks-canary-'));
   const ownedTemporary = await realpath(temporary);
@@ -137,6 +149,11 @@ async function main() {
       { cwd: REPOSITORY, env: environment });
     requireCondition(qrSource.status === 0 && createHash('sha256').update(qrSource.stdout).digest('hex') === QR_TEST_SHA256,
       'The reviewed QR callback test source object differs or is unavailable');
+    const passwordFixtureSource = execute('git', ['-c', 'core.hooksPath=/dev/null', 'show',
+      `${INTEGRAL_COUPON_TEST_COMMIT}:${INTEGRAL_COUPON_TEST_PATH}`], { cwd: REPOSITORY, env: environment });
+    requireCondition(passwordFixtureSource.status === 0
+      && createHash('sha256').update(passwordFixtureSource.stdout).digest('hex') === INTEGRAL_COUPON_TEST_SHA256,
+    'The reviewed password fixture source object differs or is unavailable');
     const version = execute(binary, ['version'], options);
     requireCondition(version.status === 0 && version.stdout.trim() === VERSION, 'The canary requires checksum-pinned Gitleaks 8.29.0');
     const git = (command) => {
@@ -183,6 +200,8 @@ async function main() {
       { file: contract, entries: [{ rule: 'generic-api-key', line: 10, text: `const key = '${createGenericKeyCanary()}';` }] },
       { file: QR_TEST_PATH, entries: [{ rule: 'generic-api-key', line: QR_TEST_LINE,
         text: `const address = { replayKey: '${createGenericKeyCanary()}' };` }] },
+      { file: INTEGRAL_COUPON_TEST_PATH, entries: [{ rule: 'generic-api-key', line: INTEGRAL_COUPON_TEST_LINE,
+        text: `const password = '${createGenericKeyCanary()}';` }] },
     ];
     for (const [file, line] of MIGRATION_ADDRESSES) {
       let addition = additions.find(item => item.file === file);
@@ -216,7 +235,7 @@ async function main() {
       requireCondition(matches.every(finding => typeof finding.Fingerprint === 'string'
         && !fingerprints.includes(finding.Fingerprint)), 'A new canary unexpectedly reused a historical fingerprint');
     }
-    console.log(`Gitleaks ${VERSION}: all ${expectedCanaries.length} generated canaries detected across the original, recharge, migration, and QR callback test paths; ${REVIEWED_COUNT} exact historical fingerprints retained.`);
+    console.log(`Gitleaks ${VERSION}: all ${expectedCanaries.length} generated canaries detected at the reviewed test addresses; ${REVIEWED_COUNT} exact historical fingerprints retained.`);
   } finally {
     // This path is created by this invocation, never supplied by the caller.
     await rm(ownedTemporary, { recursive: true, force: true });

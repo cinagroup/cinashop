@@ -72,3 +72,11 @@ Gitleaks 8.29.0 reported one `generic-api-key` finding at line 17 of `workers-ts
 The reviewed Git blob has SHA-256 `8d1b34ecb2e13bf6b6499823c1b5ab048cb193f003aedea098d5e14cef409ed8`. The verifier checks these bytes and the digest of the first 289 fingerprints. Appending the single reported fingerprint gives the 290-entry file SHA-256 `01706ae43571e35065355a876ea48c34e20cc20db6f37d3216408c40a200aec7`.
 
 In a fresh temporary commit, checksum-pinned Gitleaks detected all 17 generated canaries, including a new random value under the same field on the same line of the QR test. A bounded scan of the original commit reproduced exactly one finding with the prior 289 entries and zero with the reviewed 290 entries.
+
+## Test password fixture reviewed on 2026-12-11
+
+Gitleaks 8.29.0 reported one `generic-api-key` finding at line 28 in commit `5a740e08f1d694cecf1e7983bacd61d05ba1b1ea`. The historical string was a synthetic password declared inside one Vitest callback. All three references resolve to the same declaration within that callback. The file uses mocks, and the source review found no production environment lookup or direct network call on the fixture references. Commit `7adbddeca3b4c44efeef6247061bd751782ba4cd` replaced the string with a generated value. [Original scan](https://github.com/cinagroup/cinashop/actions/runs/48735838653/job/149815932318) and [D324 scan](https://github.com/cinagroup/cinashop/actions/runs/48896142865/job/150375041510)
+
+The verifier pins the original source blob to SHA-256 `8327e6ed465ff23bdf24b677d843486937b08d8340c38c9032da389dc8163418`. The prior 290 fingerprints remain byte-identical. Appending the single approved entry gives the 291-entry `.gitleaksignore` SHA-256 `f9a72e3b45549a0378bdd4642863c8a9593512542e0a8035daa1d032939d9972`.
+
+The bounded scan of the historical commit found one match with the 290-entry registry and zero with the 291-entry registry. The pinned scanner detected all 18 generated canaries in a fresh temporary commit, including the new random password canary at the same file and line. The full-history CI scan remains required.

@@ -288,3 +288,4 @@ d715da71abf6ce6f3dba6f2ee1b57e143744ebe3:workers-ts/src/services/customer-work/C
 975c7ddb5ded3b23cc51c1dd423948afe4e675b0:workers-ts/migration-test/test/welcome-crud-http.test.ts:generic-api-key:25
 975c7ddb5ded3b23cc51c1dd423948afe4e675b0:workers-ts/migration-test/test/welcome-client-protocol.test.ts:generic-api-key:4
 52059d22760e1f7ecde58720c152182ab5b6f41a:workers-ts/test/seckill-qr-scan-delivery.test.ts:generic-api-key:17
+5a740e08f1d694cecf1e7983bacd61d05ba1b1ea:workers-ts/hosted-test/admin-integral-coupon-definition-read-compatibility-pg16.spec.ts:generic-api-key:28
