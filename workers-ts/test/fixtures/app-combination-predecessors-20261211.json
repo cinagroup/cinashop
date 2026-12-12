@@ -1,0 +1,80 @@
+{
+  "predecessorCommit": "cbd4103a0651ebaa7da92cb4b5988a0f205e2a71",
+  "predecessorTree": "73e326b36af2c567a27f8079c6b7b360b00a2465",
+  "members": [
+    {
+      "file": "workers-ts/docs/admin-combination-contract.md",
+      "index": 1791,
+      "chunkStart": 1760,
+      "chunkEntriesSha256": "dd721173bbb7185c93e23fa4610c28b517530f58d23c5e54a5425b3408e41b81",
+      "current": {
+        "bytes": 26080,
+        "sha256": "f31375c7750f6b46c44ea60ccee87809b2242ef908ce699bb77b3e3672885c9a",
+        "gitBlobSha1": "ce23b031dc655bffe9d64080d040497dfe079425"
+      },
+      "predecessor": {
+        "bytes": 24923,
+        "sha256": "d06ecf23ce43ce14d6639c4e828d786492513659e30b2775c716e4eb7d8e4bc8",
+        "gitBlobSha1": "9cba8b35a92d4a7443fd8e63fa4a391b3a893aed"
+      },
+      "inverseEdits": [
+        {
+          "offset": 24923,
+          "afterBytes": 1157,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/AdminCombinationStatisticsController.ts",
+      "index": 2318,
+      "chunkStart": 2304,
+      "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
+      "current": {
+        "bytes": 2044,
+        "sha256": "a535db1cd98911e90065dabc7973d9668e94c2cf6dd5e843a7ed449a110033b5",
+        "gitBlobSha1": "6dacd122a66c0384dc37b30cc87743d85158c2b5"
+      },
+      "predecessor": {
+        "bytes": 1819,
+        "sha256": "6200a006ad9fbb3b14804404c256e884aa377beba9b31c88ce366cfac6aef991",
+        "gitBlobSha1": "99526d5ef0a4b832fe2281b8b8cfd5023edbed26"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1283,
+          "afterBytes": 225,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/admin/AdminCombinationStatisticsService.ts",
+      "index": 3114,
+      "chunkStart": 3104,
+      "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
+      "current": {
+        "bytes": 19501,
+        "sha256": "52543f55b34629bc700df1904565b0d04da562c7a4bf3bf342b50384e35bf07e",
+        "gitBlobSha1": "ebd123f93962ff276bd169207439ce609f5f2d50"
+      },
+      "predecessor": {
+        "bytes": 18965,
+        "sha256": "6b099004525f519371fd196dabea8c65771992669c48dfba307abe39bfc18c07",
+        "gitBlobSha1": "57cddc857367f5aaf3aff94fc71b45d0ee853334"
+      },
+      "inverseEdits": [
+        {
+          "offset": 11026,
+          "afterBytes": 600,
+          "beforeUtf8": "  async members(groupId: unknown, parameters: URLSearchParams, scopeCombinationId?: unknown) {\n"
+        },
+        {
+          "offset": 12124,
+          "afterBytes": 159,
+          "beforeUtf8": "      if (!leader || (leader.k_id !== 0 && leader.is_refund === 0)) throw new NotFoundException('拼团团长记录不存在');\n"
+        }
+      ]
+    }
+  ]
+}

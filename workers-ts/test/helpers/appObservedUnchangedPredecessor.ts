@@ -176,9 +176,21 @@ if(sha(menuRaw)!=='3000236d9f72dfcfcdedd08ab49bb91c3252bc4e735b65b91c60d8f1ebe12
 const menuService=immutable(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(menuRaw)) as ObservedByteEdits);
 if(menuService.file!=='workers-ts/src/services/content/UserCenterDesignReadService.ts'
   ||menuService.index!==3323||menuService.chunkStart!==3296)throw Error('App user center menu scope differs');
+// The contract, HTTP controller and service each occupied a different
+// immutable App inventory chunk before the combination reads were added.
+const combinationRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-combination-predecessors-20261211.json'));
+if(sha(combinationRaw)!=='b7ada12d87db51a69ed407bea6023b37fdd1339fe0dd7fe55c1c2030161dcc4f')throw Error('App combination historical proof differs');
+const combinationProof=immutable(JSON.parse(decodeMembershipAuditBytes(combinationRaw)) as {
+ predecessorCommit:string;predecessorTree:string;members:ObservedByteEdits[];
+});
+if(combinationProof.predecessorCommit!=='cbd4103a0651ebaa7da92cb4b5988a0f205e2a71'
+ ||combinationProof.predecessorTree!=='73e326b36af2c567a27f8079c6b7b360b00a2465'
+ ||JSON.stringify(combinationProof.members.map(row=>row.index))!=='[1791,2318,3114]')
+ throw Error('App combination historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  file===menuService.file && chunkStart===menuService.chunkStart ? menuService :
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
 function projectObservedByteEdits(native:Uint8Array,row:ObservedByteEdits,label:string):Buffer{
@@ -283,7 +295,8 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  const source=sourceMember(file,chunkStart);
  const reviewed=edited??cityManifest??reviewedCityTimestamp??config??source;
  if(reviewed){
-  const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
+  const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
+    edited && combinationProof.members.includes(edited)?'combination':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
   if(!config && !Buffer.from(native).equals(Buffer.from(checkpoint)))
    throw Error('App '+label+' native and checkpoint images differ');
