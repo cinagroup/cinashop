@@ -6,7 +6,13 @@ import {describe,expect,it} from 'vitest';
 import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-audit';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {restoreD313LegacyBrowserEntryAdminReport as restore} from './helpers/legacyBrowserEntryAdminAudit';
-import {restoreAdminLegacyOperationsReport, projectAdminLegacyOperationsPredecessor, restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
+import {
+  restoreLegacyImageBase64Report, projectLegacyImageBase64Predecessor,
+  restoreAdminLegacyOperationsReport, projectAdminLegacyOperationsPredecessor,
+  restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor,
+  projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport,
+  restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor,
+} from './helpers/adminProductShippingTemplateAdminAudit';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
@@ -14,8 +20,9 @@ const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const encode=(value:unknown)=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 let cached:ReturnType<typeof buildAdminFrontendApiAuditReport>|undefined;
 const physicalLive=()=>structuredClone(cached??=buildAdminFrontendApiAuditReport());
-const d336Live=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminLegacyOperationsReport(encode(physicalLive())))) as ReturnType<typeof physicalLive>;
-const d336Source=projectAdminLegacyOperationsPredecessor;
+const operationsLive=()=>JSON.parse(decodeMembershipAuditBytes(restoreLegacyImageBase64Report(encode(physicalLive())))) as ReturnType<typeof physicalLive>;
+const d336Live=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminLegacyOperationsReport(encode(operationsLive())))) as ReturnType<typeof physicalLive>;
+const d336Source=(file:string,source:string)=>projectAdminLegacyOperationsPredecessor(file,projectLegacyImageBase64Predecessor(file,source));
 const d329Live=()=>JSON.parse(decodeMembershipAuditBytes(restoreAdminCombinationStatisticsReport(encode(d336Live())))) as ReturnType<typeof physicalLive>;
 const d322Source=(file:string,source:string)=>projectAdminPromoterListPredecessor(file,projectAdminCombinationStatisticsPredecessor(file,d336Source(file,source)));
 const live=()=>projectAdminProductShippingTemplateReport(physicalLive());
@@ -180,7 +187,7 @@ it('adds only the six private combination GETs before the legacy detail wildcard
 });
 
 it('verifies every new executable Admin operation against the frozen authority and reconstructs the complete D336 report', () => {
-  const current = physicalLive(), previous = d336Live();
+  const current = operationsLive(), previous = d336Live();
   const operations = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/admin-legacy-operations-predecessor-20261211.json'), 'utf8')) as {
     sources: { file: string; current: { sha256: string }; predecessor: { sha256: string } }[];
     report: { insertions: { index: number; route: typeof current.backend.registeredRoutes[number] }[] };
@@ -220,10 +227,44 @@ it('verifies every new executable Admin operation against the frozen authority a
     }
   }
   const index = operations.report.insertions[0]!.index;
-  const missing = physicalLive(), wrong = physicalLive(), reordered = physicalLive();
+  const missing = operationsLive(), wrong = operationsLive(), reordered = operationsLive();
   missing.backend.registeredRoutes.splice(index, 1);
   wrong.backend.registeredRoutes[index]!.handler = 'wrong';
   reordered.backend.registeredRoutes.reverse();
   for (const bad of [previous, missing, wrong, reordered])
     expect(() => restoreAdminLegacyOperationsReport(encode(bad))).toThrow('complete current source differs');
+});
+
+it('binds the image POST to exactly one changed v1 digest and the full previous Admin operation inventory', () => {
+  const current = physicalLive(), previous = operationsLive();
+  const file = 'workers-ts/src/routes/v1/index.ts';
+  const native = readFileSync(resolve(root, file), 'utf8');
+  const before = projectLegacyImageBase64Predecessor(file, native);
+  const suffix = "import * as LegacyImageBase64 from '@/controllers/api/v1/LegacyImageBase64Controller';\n"
+    + "v1Routes.post('/image_base64', LegacyImageBase64.convert);\n";
+  expect(native).toBe(before + suffix);
+  expect(before).not.toContain('LegacyImageBase64');
+  expect(current.backend.rootRouteSources[2]).toStrictEqual({ file, sha256: sha(Buffer.from(native)) });
+  expect(previous.backend.rootRouteSources[2]).toStrictEqual({ file, sha256: sha(Buffer.from(before)) });
+  expect(current.backend.registeredRoutes).toHaveLength(2387);
+  const expected = structuredClone(previous);
+  expected.backend.rootRouteSources[2]!.sha256 = sha(Buffer.from(native));
+  expect(encode(current).equals(encode(expected))).toBe(true);
+  expect(sha(encode(previous))).toBe('2bdd4bcc0a530b503bc7ca19f6008a59e4e22214734c0772b210495f8277f07f');
+  const wrongRoot = physicalLive(), changed = physicalLive(), shifted = physicalLive();
+  wrongRoot.backend.rootRouteSources.reverse();
+  changed.backend.rootRouteSources[2]!.sha256 = '0'.repeat(64);
+  shifted.backend.registeredRoutes[0]!.line++;
+  for (const bad of [encode(previous), encode(wrongRoot), encode(changed), encode(shifted), Buffer.concat([encode(current), Buffer.from('\n')])])
+    expect(() => restoreLegacyImageBase64Report(bad)).toThrow('complete current source differs');
+  expect(() => restoreAdminLegacyOperationsReport(encode(current))).toThrow('complete current source differs');
+  for (const name of [file, 'workers-ts/test/admin-staff-source-binding.test.ts']) {
+    const input = readFileSync(resolve(root, name), 'utf8');
+    const prior = projectLegacyImageBase64Predecessor(name, input);
+    expect(projectLegacyImageBase64Predecessor('./' + name, input)).toBe(input);
+    for (const drift of [prior, input.slice(1), input + '\ud800', input + '\n', input.replaceAll('\n', '\r\n')])
+      expect(() => projectLegacyImageBase64Predecessor(name, drift)).toThrow('complete current source differs');
+  }
+  for (const drift of [native + suffix, native.replace('LegacyImageBase64.convert', 'LegacyImageBase64.changed')])
+    expect(() => projectLegacyImageBase64Predecessor(file, drift)).toThrow('complete current source differs');
 });

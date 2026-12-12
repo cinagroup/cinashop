@@ -17,11 +17,17 @@ type ReportProof = {
   retainedRouteLineShifts: Array<[start: number, end: number, delta: number]>;
 } & ({ insertions: Array<{ index: number; route: Route }> } | { addedRoute: { index: number; route: Route } } | { addedRoutes: { index: number; routes: Route[] } });
 const {
+  projectLegacyImageBase64Predecessor, readLegacyImageBase64ReportProof,
   projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,
 } = require('./adminProductShippingTemplateHistoricalInput.cjs') as {
+  projectLegacyImageBase64Predecessor(file: string, source: string): string;
+  readLegacyImageBase64ReportProof(): {
+    current: Image; predecessor: Image; file: string; currentSource: Image; previousSource: Image;
+    rootRouteIndex: number; routeCount: number;
+  };
   projectAdminProductShippingTemplatePredecessor(file: string, source: string): string;
   projectAdminLegacyOperationsPredecessor(file: string, source: string): string;
   readAdminLegacyOperationsReportProof(): ReportProof;
@@ -36,7 +42,12 @@ const freight = readAdminProductShippingTemplateReportProof();
 const promoter = readAdminPromoterListReportProof();
 const combination = readAdminCombinationStatisticsReportProof();
 const operations = readAdminLegacyOperationsReportProof();
-export { projectAdminLegacyOperationsPredecessor, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminPromoterListPredecessor };
+const image = readLegacyImageBase64ReportProof();
+export {
+  projectLegacyImageBase64Predecessor, projectAdminLegacyOperationsPredecessor,
+  projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor,
+  projectAdminPromoterListPredecessor,
+};
 
 function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
   verifyMembershipImage(current, proof.current);
@@ -77,9 +88,25 @@ export const restoreAdminCombinationStatisticsReport = (current: Buffer) => rest
 export const restoreAdminPromoterListReport = (current: Buffer) => restoreExactAddition(current, promoter);
 export const restoreD322FreightReport = (current: Buffer) => restoreExactAddition(current, freight);
 
-/** Check the live report first, then reconstruct D329, D322 and finally D316. */
+/** The consumer POST changes exactly one source digest in the Admin report. */
+export function restoreLegacyImageBase64Report(current: Buffer): Buffer {
+  verifyMembershipImage(current, image.current);
+  const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const row = report.backend.rootRouteSources[image.rootRouteIndex];
+  if (row?.file !== image.file || row.sha256 !== image.currentSource.sha256
+    || report.backend.registeredRoutes.length !== image.routeCount) {
+    throw Error('Legacy image base64 Admin report scope differs');
+  }
+  row.sha256 = image.previousSource.sha256;
+  const predecessor = Buffer.from(JSON.stringify(report, null, 2) + '\n');
+  verifyMembershipImage(predecessor, image.predecessor);
+  return predecessor;
+}
+
+/** Check the complete live report before reconstructing each older report. */
 export function restoreAdminProductShippingTemplateReport(current: Buffer): Buffer {
-  return restoreD322FreightReport(restoreAdminPromoterListReport(restoreAdminCombinationStatisticsReport(restoreAdminLegacyOperationsReport(current))));
+  const operationsReport = restoreLegacyImageBase64Report(current);
+  return restoreD322FreightReport(restoreAdminPromoterListReport(restoreAdminCombinationStatisticsReport(restoreAdminLegacyOperationsReport(operationsReport))));
 }
 
 export function projectAdminProductShippingTemplateReport(current: Report): Report {

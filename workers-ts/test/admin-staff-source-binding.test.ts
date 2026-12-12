@@ -3,7 +3,7 @@ import {projectLegacyBrowserEntryHistoricalInput} from './helpers/legacyBrowserE
 import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
 import {restoreD309AdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
 import {restoreD313LegacyBrowserEntryAdminReport as restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
-import { projectAdminProductShippingTemplateReport } from './helpers/adminProductShippingTemplateAdminAudit';
+import { projectAdminProductShippingTemplateReport, projectLegacyImageBase64Predecessor } from './helpers/adminProductShippingTemplateAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {createHash} from 'node:crypto';
@@ -199,7 +199,8 @@ describe('pickup-staff complete author exact source increment and immutable acce
   const predecessorReport=restoreSearchDiscoveryAdminReport(d290Report);
   expect([createHash('sha256').update(predecessorReport).digest('hex'),predecessorReport.byteLength]).toEqual(['d2eddc222c619478d4ee45cc0d6db907410c00e43eb2bc21b9b475529f75aefa',776324]);
   const routeFile='workers-ts/src/routes/v1/index.ts',routePhysical=readNativeFileSync(resolve(root,routeFile));
-  expect([sha(routePhysical),routePhysical.byteLength]).toEqual(['94c1665b683c71031bb557f2ccf4cdb5afd2919c8b04fdb8746782d5ab0f7dc3',201356]);
+  const routeD313=Buffer.from(projectLegacyImageBase64Predecessor(routeFile,decodeMembershipAuditBytes(routePhysical)));
+  expect([sha(routeD313),routeD313.byteLength]).toEqual(['94c1665b683c71031bb557f2ccf4cdb5afd2919c8b04fdb8746782d5ab0f7dc3',201356]);
   const d311Route=Buffer.from(projectLegacyBrowserEntryHistoricalInput(routeFile,decodeMembershipAuditBytes(routePhysical)),'utf8');
   expect([sha(d311Route),d311Route.byteLength]).toEqual(['48d10276c40020c0fa599b6d8e97ae862afb9e1b10b75d294e403aa3c3b79889',201205]);
   const d308Route=Buffer.from(projectAdminReadLegacyEntryHistoricalInput(routeFile,decodeMembershipAuditBytes(routePhysical)),'utf8');
@@ -215,7 +216,7 @@ describe('pickup-staff complete author exact source increment and immutable acce
    expect(()=>projectD292AdminCmsUserReadHistoricalInput(routeFile,decodeMembershipAuditBytes(altered))).toThrow('complete current source differs');
   expect([sha(route),route.byteLength]).toEqual(['32eb1e8edb2e831c02007634cbaee070bf4cc6eb04cd4c7c15f895daacc4e390',200487]);
   expect([sha(priorRoute),priorRoute.byteLength]).toEqual(['1a8b67e4f9cbce8ce384635daab6e5e109b20168be22eaddb45f710917e35be9',200471]);
-  expect(live.backend.rootRouteSources[2]).toEqual({file:routeFile,sha256:sha(routePhysical)});
+  expect(live.backend.rootRouteSources[2]).toEqual({file:routeFile,sha256:sha(routeD313)});
   expect(d292Live.backend.rootRouteSources[2]).toEqual({file:routeFile,sha256:sha(d292Route)});
   expect((JSON.parse(decodeMembershipAuditBytes(d291Report)) as typeof live).backend.rootRouteSources[2]).toEqual({file:routeFile,sha256:sha(route)});
   const only=structuredClone(d290Live);only.backend.rootRouteSources[2]!.sha256=sha(priorRoute);

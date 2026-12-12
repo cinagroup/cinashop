@@ -1,0 +1,71 @@
+{
+  "schema": "legacy-image-base64-predecessor/v1",
+  "predecessorCommit": "28c2aa27c0ed13f0c76cdcec4bcc72e58bc40b4f",
+  "predecessorTree": "c378bfd33b01e166b20d805f7bd58caf34e68450",
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 201502,
+        "sha256": "75622a8877c0ace1cfb1c9ded36c38da0424d28282d4b77d73d76f711a6dc89b",
+        "gitBlobSha1": "f85c41e9c1270dabd0df0b95ec6496e8ad6650a4"
+      },
+      "predecessor": {
+        "bytes": 201356,
+        "sha256": "94c1665b683c71031bb557f2ccf4cdb5afd2919c8b04fdb8746782d5ab0f7dc3",
+        "gitBlobSha1": "99000471a76035e79a3a4064b865c8a209979c7b"
+      },
+      "inverseEdits": [
+        {
+          "offset": 201356,
+          "afterBase64": "aW1wb3J0ICogYXMgTGVnYWN5SW1hZ2VCYXNlNjQgZnJvbSAnQC9jb250cm9sbGVycy9hcGkvdjEvTGVnYWN5SW1hZ2VCYXNlNjRDb250cm9sbGVyJzsKdjFSb3V0ZXMucG9zdCgnL2ltYWdlX2Jhc2U2NCcsIExlZ2FjeUltYWdlQmFzZTY0LmNvbnZlcnQpOwo=",
+          "beforeBase64": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/admin-staff-source-binding.test.ts",
+      "current": {
+        "bytes": 35342,
+        "sha256": "e05957f8c7a3f38b325590b44d88957f432dc3f85202e1cf298f5106c3e83b66",
+        "gitBlobSha1": "d3f94584a67ac84ec5b15734220e9470bf97818f"
+      },
+      "predecessor": {
+        "bytes": 35196,
+        "sha256": "35df4c26c92b3f95af95db9f467bdbdb00ad4b381ef9c8cdb211329adcdf40af",
+        "gitBlobSha1": "01805b9ad41f64e8d823a89222c684e9d587e1a5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 583,
+          "afterBase64": "aW1wb3J0IHsgcHJvamVjdEFkbWluUHJvZHVjdFNoaXBwaW5nVGVtcGxhdGVSZXBvcnQsIHByb2plY3RMZWdhY3lJbWFnZUJhc2U2NFByZWRlY2Vzc29yIH0gZnJvbSAnLi9oZWxwZXJzL2FkbWluUHJvZHVjdFNoaXBwaW5nVGVtcGxhdGVBZG1pbkF1ZGl0JzsK",
+          "beforeBase64": "aW1wb3J0IHsgcHJvamVjdEFkbWluUHJvZHVjdFNoaXBwaW5nVGVtcGxhdGVSZXBvcnQgfSBmcm9tICcuL2hlbHBlcnMvYWRtaW5Qcm9kdWN0U2hpcHBpbmdUZW1wbGF0ZUFkbWluQXVkaXQnOwo="
+        },
+        {
+          "offset": 21803,
+          "afterBase64": "ICBjb25zdCByb3V0ZUQzMTM9QnVmZmVyLmZyb20ocHJvamVjdExlZ2FjeUltYWdlQmFzZTY0UHJlZGVjZXNzb3Iocm91dGVGaWxlLGRlY29kZU1lbWJlcnNoaXBBdWRpdEJ5dGVzKHJvdXRlUGh5c2ljYWwpKSk7CiAgZXhwZWN0KFtzaGEocm91dGVEMzEzKSxyb3V0ZUQzMTMuYnl0ZUxlbmd0aF0pLnRvRXF1YWwoWyc5NGMxNjY1YjY4M2M3MTAzMWJiNTU3ZjJjY2Y0Y2RiNWFmZDI5MTljOGIwNGZkYjg3NDY3ODJkNWFiMGY3ZGMzJywyMDEzNTZdKTsK",
+          "beforeBase64": "ICBleHBlY3QoW3NoYShyb3V0ZVBoeXNpY2FsKSxyb3V0ZVBoeXNpY2FsLmJ5dGVMZW5ndGhdKS50b0VxdWFsKFsnOTRjMTY2NWI2ODNjNzEwMzFiYjU1N2YyY2NmNGNkYjVhZmQyOTE5YzhiMDRmZGI4NzQ2NzgyZDVhYjBmN2RjMycsMjAxMzU2XSk7Cg=="
+        },
+        {
+          "offset": 23932,
+          "afterBase64": "ICBleHBlY3QobGl2ZS5iYWNrZW5kLnJvb3RSb3V0ZVNvdXJjZXNbMl0pLnRvRXF1YWwoe2ZpbGU6cm91dGVGaWxlLHNoYTI1NjpzaGEocm91dGVEMzEzKX0pOwo=",
+          "beforeBase64": "ICBleHBlY3QobGl2ZS5iYWNrZW5kLnJvb3RSb3V0ZVNvdXJjZXNbMl0pLnRvRXF1YWwoe2ZpbGU6cm91dGVGaWxlLHNoYTI1NjpzaGEocm91dGVQaHlzaWNhbCl9KTsK"
+        }
+      ]
+    }
+  ],
+  "report": {
+    "current": {
+      "bytes": 843770,
+      "sha256": "4ffba4967021450bf716cc517fbee8e5e188fa789507d4e0d5ba9968c24b805b",
+      "gitBlobSha1": "c75277ee4c98926aaacb7a8bc5d9db9c5609805f"
+    },
+    "predecessor": {
+      "bytes": 843770,
+      "sha256": "2bdd4bcc0a530b503bc7ca19f6008a59e4e22214734c0772b210495f8277f07f",
+      "gitBlobSha1": "ff2cad84ff98139f913a8d9a1a302647e460706e"
+    },
+    "rootRouteIndex": 2,
+    "routeCount": 2387
+  }
+}

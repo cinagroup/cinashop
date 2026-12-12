@@ -5,7 +5,11 @@ const {createHash}=require('node:crypto');
 const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {TextDecoder}=require('node:util');
-const {projectAdminLegacyOperationsPredecessor,projectAdminCombinationStatisticsPredecessor,projectAdminProductShippingTemplatePredecessor,projectAdminPromoterListPredecessor}=require('./adminProductShippingTemplateHistoricalInput.cjs');
+const {
+  projectLegacyImageBase64Predecessor, projectAdminLegacyOperationsPredecessor,
+  projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor,
+  projectAdminPromoterListPredecessor,
+}=require('./adminProductShippingTemplateHistoricalInput.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const blob=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 const decode=bytes=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
@@ -31,6 +35,7 @@ function base64(value) {
   return bytes;
 }
 function projectAdminCityDeliveryRecordEntryPredecessor(file,source) {
+  source=projectLegacyImageBase64Predecessor(file,source);
   source=projectAdminLegacyOperationsPredecessor(file,source);
   source=projectAdminCombinationStatisticsPredecessor(file,source);
   source=projectAdminPromoterListPredecessor(file,source);

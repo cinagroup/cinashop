@@ -95,6 +95,38 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   throw Error('Admin legacy operations historical proof scope differs');
 }
 
+// A consumer POST changes the v1 source digest, but no Admin registration.
+// Project its source and the Staff test reader before the older exact leaves.
+const imageRaw = readFileSync(resolve(__dirname, '../fixtures/legacy-image-base64-predecessor-20261211.json'));
+if (sha(imageRaw) !== '3ac8790ab65a17bf9e8bf6cf6f8288deefb0ee35349aadb32a9b709cf55c8b83') {
+  throw Error('Legacy image base64 historical proof differs');
+}
+const image = JSON.parse(decode(imageRaw));
+const route = image.sources[0];
+const suffix = "import * as LegacyImageBase64 from '@/controllers/api/v1/LegacyImageBase64Controller';\n"
+  + "v1Routes.post('/image_base64', LegacyImageBase64.convert);\n";
+if (image.schema !== 'legacy-image-base64-predecessor/v1'
+  || image.predecessorCommit !== '28c2aa27c0ed13f0c76cdcec4bcc72e58bc40b4f'
+  || image.predecessorTree !== 'c378bfd33b01e166b20d805f7bd58caf34e68450'
+  || JSON.stringify(image.sources.map(row => row.file)) !== JSON.stringify([
+    'workers-ts/src/routes/v1/index.ts', 'workers-ts/test/admin-staff-source-binding.test.ts',
+  ])
+  || route.inverseEdits.length !== 1 || route.inverseEdits[0].offset !== route.predecessor.bytes
+  || route.inverseEdits[0].beforeBase64 !== '' || !base64(route.inverseEdits[0].afterBase64).equals(Buffer.from(suffix))
+  || image.sources[1].predecessor.sha256 !== proof.sources.find(row => row.file === image.sources[1].file).current.sha256
+  || image.report.predecessor.sha256 !== operations.report.current.sha256
+  || image.report.rootRouteIndex !== 2 || image.report.routeCount !== operations.report.currentRouteCount) {
+  throw Error('Legacy image base64 historical proof scope differs');
+}
+
+function projectLegacyImageBase64Predecessor(file, source) {
+  return projectSource(file, source, image, 'Legacy image base64');
+}
+
+function readLegacyImageBase64ReportProof() {
+  return structuredClone({ ...image.report, file: route.file, currentSource: route.current, previousSource: route.predecessor });
+}
+
 function projectAdminLegacyOperationsPredecessor(file, source) {
   return projectSource(file, source, operations, 'Admin legacy operations');
 }
@@ -154,6 +186,7 @@ function readAdminProductShippingTemplateReportProof() {
 }
 
 module.exports = {
+  projectLegacyImageBase64Predecessor, readLegacyImageBase64ReportProof,
   projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,

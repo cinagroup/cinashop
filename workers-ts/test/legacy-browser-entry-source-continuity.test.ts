@@ -8,6 +8,7 @@ import {TextDecoder} from 'node:util';
 import {describe,expect,it} from 'vitest';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
 import {isMembershipInput,projectMembershipInput,projectIntegralCouponWorkHistoricalInput} from './helpers/providerHistoricalInputs';
+import {projectAdminLegacyOperationsPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
 import {readUniCiHistoricalWorkflow} from './helpers/uniCiWorkflowSourceBinding';
 import {readMainMergePredecessor,readCheckpointMergePredecessor,readCheckpointAcceptedAuthorView} from './helpers/migrationMergeSourceBinding';
 import {readWechatAppAuthorPredecessor,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
@@ -181,6 +182,13 @@ describe('D313 exact production and historical-workflow successor input binding'
    expect(()=>read(absolute,'ascii')).toThrow();
   }
   expect(native(file)).toEqual(actual);
-  expect(image(actual)).toEqual(row.current);
+  // The Admin category controller acquired a later, separately pinned read adapter.
+  // Verify its entire physical file before checking the original D313 identity.
+  const d313=projectAdminLegacyOperationsPredecessor(file,text);
+  expect(image(Buffer.from(d313,'utf8'))).toEqual(row.current);
+  if(file===production[0]){
+   expect(d313).not.toBe(text);
+   expect(()=>projectAdminLegacyOperationsPredecessor(file,d313)).toThrow('complete current source differs');
+  }else expect(d313).toBe(text);
  });
 });

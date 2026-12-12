@@ -2751,3 +2751,5 @@ v1Routes.post("/admin/sms/config", adminAuth, AdminNotification.smsConfigSave);
 // Opaque, credential-bound Turnstile host and completion; no profile mutation.
 v1Routes.get("/admin-profile/challenge", AdminProfile.adminProfileChallengeHost);
 v1Routes.post("/admin-profile/challenge/complete", AdminProfile.adminProfileChallengeComplete);
+import * as LegacyImageBase64 from '@/controllers/api/v1/LegacyImageBase64Controller';
+v1Routes.post('/image_base64', LegacyImageBase64.convert);
