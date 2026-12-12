@@ -1,6 +1,7 @@
-import { sql } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
-import { storeOrder } from '@/models/schema';
+import { ValidateException } from '@/utils/errors';
+import { expressCompany, storeOrder } from '@/models/schema';
 import { supplierDisplayCart, supplierReadSnapshot } from '@/services/supplier/SupplierReadSupport';
 import { adminAuthorityWriteError, assertAdminAuthoritySession, loadAdminAuthorityReadActor,
   type AdminAuthorityActor } from './AdminAuthorityWriteService';
@@ -33,6 +34,19 @@ export function legacyOrderItem(cart: Parameters<typeof supplierDisplayCart>[0])
 
 export abstract class AdminLegacyOrderSnapshot {
   constructor(private readonly container: Container, private readonly actor: AdminAuthorityActor) {}
+
+  expressList(params: URLSearchParams) {
+    if (params.size) throw new ValidateException('快递公司选择器不接受查询参数');
+    // The carrier selector is global. Never include partner options or
+    // credentials, and never invoke the tracking or waybill providers.
+    return this.snapshot(async db => {
+      const companies = await db.select({ id: expressCompany.id, code: expressCompany.code, name: expressCompany.name })
+        .from(expressCompany).where(and(eq(expressCompany.isShow, 1), eq(expressCompany.status, 1)))
+        .orderBy(desc(expressCompany.sort), asc(expressCompany.id)).limit(2049);
+      if (companies.length > 2048) throw new ValidateException('快递公司目录过大');
+      return companies;
+    });
+  }
 
   protected snapshot<T>(read: (db: DbClient) => Promise<T>) {
     assertAdminAuthoritySession(this.actor);

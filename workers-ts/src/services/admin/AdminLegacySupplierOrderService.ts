@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm';
 import type { DbClient } from '@/lib/di';
-import { expressCompany, storeOrder, storeOrderRefund } from '@/models/schema';
+import { storeOrder, storeOrderRefund } from '@/models/schema';
 import { supplierOrderListInput } from '@/services/supplier/SupplierOrderListInput';
 import { platformSupplierOrderListConditions } from '@/services/supplier/SupplierOrderListFilter';
 import { readSupplierCarts } from '@/services/supplier/SupplierReadSupport';
@@ -106,19 +106,6 @@ export class AdminLegacySupplierOrderService extends AdminLegacyOrderSnapshot {
     return this.snapshot(async db => {
       await reference(db, id, supplierId);
       return readLegacyAdminOrderHistory(db, id);
-    });
-  }
-
-  expressList(params: URLSearchParams) {
-    if (params.size) throw invalid();
-    // The carrier selector is global. Never include partner options or
-    // credentials, and never invoke the tracking or waybill providers.
-    return this.snapshot(async db => {
-      const companies = await db.select({ id: expressCompany.id, code: expressCompany.code, name: expressCompany.name })
-        .from(expressCompany).where(and(eq(expressCompany.isShow, 1), eq(expressCompany.status, 1)))
-        .orderBy(desc(expressCompany.sort), asc(expressCompany.id)).limit(2049);
-      if (companies.length > 2048) throw new ValidateException('快递公司目录过大');
-      return companies;
     });
   }
 

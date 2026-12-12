@@ -17,3 +17,7 @@
 可拆商品读取会拒绝未支付、核销、人工虚拟商品、售后冲突、异常数量及重复购物车标识。返回的是当前可见余量，不签发配送凭证，不触发发货、支付、电子面单或外部请求。实际发货仍由写入流程重新审核全部资格。
 
 `test/admin-legacy-order-read-http.test.ts` 使用合成身份和内存 PostgreSQL 跑真实权限、SQL、商品归属、父子单隔离和失败边界。仓库没有三个桌面旧响应的逐字段快照，字段依据已提交的业务合同和现有同类读取实现，未复刻未经证实的关联数据。
+
+## 快递公司选择器
+
+`GET /adminapi/order/express_list` 的旧目标为 `v1.order.StoreOrder/express`。与[平台供应商订单](admin-supplier-orders-legacy.md)的同名方法共用全局承运商目录和订单权限快照。平台履约写入使用配送名称，旧选择器返回 `id, code, name` 数组，只包含启用并展示的公司，不按用户或订单分页。拒绝筛选参数和超过 2048 行的结果。与 `/adminapi/order/kuaidi_coms` 的合同尚未证实一致，后者仍待核实。没有调用运单、打印或物流提供方。两个入口的真实路由及 SQL 验证在 `test/admin-supplier-fulfillment-legacy-http.test.ts`。

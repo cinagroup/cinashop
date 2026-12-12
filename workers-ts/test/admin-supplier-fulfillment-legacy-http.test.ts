@@ -10,6 +10,7 @@ vi.mock('@/lib/di', async original => ({
   ...await original<typeof import('@/lib/di')>(), createAdminDatabaseSession: session,
 }));
 
+const platformCarriers = '/adminapi/order/express_list';
 const base = '/adminapi/supplier/order/', couriers = base + 'express_list', split = base + 'split_cart_info/';
 const view = 'order.view', manage = 'order.manage', numeric = '8711,8712';
 const other = 'supplier_order_statistics.view,supplier_bill.view,supplier_directory.manage,supplier_capital.manage,invoice.manage';
@@ -126,13 +127,25 @@ describe('Admin supplier carrier and split selectors', () => {
     expect(session).toHaveBeenCalledTimes(2);
   });
 
-  it('returns only enabled visible carriers in local sort order and fails closed on a catalog above the cap', async () => {
-    expect((await read(couriers)).data).toEqual([
+  it('checks live order permissions on the exact platform carrier selector', async () => {
+    expect(requiredAdminPermission('GET', platformCarriers)).toBe(view);
+    expect(requiredAdminPermission('PUT', platformCarriers)).toBeNull();
+    for (const role of [other, numeric, 'customer', null]) {
+      expect((await read(platformCarriers, role)).status).not.toBe(200);
+    }
+    const head = await f.request(platformCarriers, manage, 'HEAD');
+    expect(head.headers.get('cache-control')).toContain('no-store');
+    expect(await head.text()).toBe('');
+    expect((await read(platformCarriers, view, { 'content-length': '1' })).status).toBe(400);
+  });
+
+  it.each([couriers, platformCarriers])('projects enabled local carriers only and enforces the size cap on %s', async route => {
+    expect((await read(route)).data).toEqual([
       { id: 3, code: 'YTO', name: '圆通' }, { id: 1, code: 'SF', name: '顺丰' }, { id: 2, code: 'ZTO', name: '中通' },
     ]);
-    for (const query of ['?page=1', '?supplier_id=7', '?code=SF']) expect((await read(couriers + query)).status).toBe(400);
+    for (const query of ['?page=1', '?supplier_id=7', '?code=SF']) expect((await read(route + query)).status).toBe(400);
     await f.exec('INSERT INTO express_company (id) SELECT generate_series(10,2055)');
-    try { expect((await read(couriers)).status).toBe(400); }
+    try { expect((await read(route)).status).toBe(400); }
     finally { await f.db.delete(expressCompany).where(gt(expressCompany.id, 5)); }
   });
 
