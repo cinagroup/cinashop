@@ -58,10 +58,11 @@ describe('explicit Admin review and soft deletion on old promoter application pa
         Purpose: 'prefetch', 'Sec-Purpose': 'prefetch;prerender', 'X-Moz': 'prefetch', Origin: 'https://foreign.invalid',
         Referer: 'https://admin.invalid.foreign.invalid/', 'X-Purpose': 'preview' }).map(([key, value]) => ({ ...valid, [key]: value })),
     ] as const) expect(await review(decision, supplied)).toMatchObject({ status: 400, data: null });
-    for (const supplied of [
+    const invalidCredentials: Record<string, string>[] = [
       { [confirmation]: '101:11:1', Cookie: 'session=fixture' }, { ...valid, Authorization: f.tokens.manager },
       { ...valid, 'Authori-zation': valid.Authorization }, { ...valid, 'Sec-WebSocket-Protocol': 'cinashop-auth.' + f.tokens.manager },
-    ] as const) expect(await review(decision, supplied)).toMatchObject({ status: ApiErrorCode.ERR_LOGIN, data: null });
+    ];
+    for (const supplied of invalidCredentials) expect(await review(decision, supplied)).toMatchObject({ status: ApiErrorCode.ERR_LOGIN, data: null });
     for (const actor of [f.tokens.reader, f.tokens.unrelated]) {
       expect(await review(decision, headers('101:11:1', actor))).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
       expect(await del(undefined, actor)).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });

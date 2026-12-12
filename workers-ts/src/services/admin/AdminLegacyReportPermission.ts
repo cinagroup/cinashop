@@ -3,6 +3,8 @@
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/diy/get_member', 'user_center_design.view'],
+  ['/adminapi/diy/get_suspended_window', 'fab_settings.view'],
   ['/adminapi/setting/system_out/index', 'external_api.view'],
   ['/adminapi/setting/system_out/info/:id', 'external_api.view'],
   ['/adminapi/setting/system_out/interface/list', 'external_api.view'],
@@ -32,6 +34,8 @@ const reads = new Map([
   ['/adminapi/marketing/coupon/released/issue_log/:id', 'coupon_record.view'],
   ['/adminapi/marketing/coupon/user', 'coupon_record.view'],
   ['/adminapi/finance/extract', 'extract.view'],
+  ['/adminapi/supplier/order/express_list', 'order.view'],
+  ['/adminapi/supplier/order/split_cart_info/:id', 'order.view'],
   ['/adminapi/supplier/order/list', 'order.view'],
   ['/adminapi/supplier/order/info/:id', 'order.view'],
   ['/adminapi/supplier/order/status/:id', 'order.view'],
@@ -69,6 +73,10 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/user/save_set_group', ['PUT', 'user.manage']],
   ['/adminapi/user/save_set_label', ['PUT', 'user.manage']],
   ['/adminapi/user/label/:uid', ['POST', 'user.manage']],
+  ['/adminapi/diy/member_save', ['POST', 'user_center_design.manage']],
+  ['/adminapi/diy/save_suspended_window', ['POST', 'fab_settings.manage']],
+  ['/adminapi/diy/save_product_detail', ['POST', 'product_detail_design.manage']],
+  ['/adminapi/diy/save_product_category', ['POST', 'product_category_style.manage']],
   ['/adminapi/user/member_batch/save/:id', ['POST', 'paid_membership.manage']],
   ['/adminapi/user/member_ship/save/:id', ['POST', 'paid_membership.manage']],
   ['/adminapi/user/member_ship/delete/:id', ['DELETE', 'paid_membership.manage']],
@@ -96,6 +104,16 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const themeRead = '/adminapi/diy/get_color_change/';
+  if (path.startsWith(themeRead)) {
+    const type = path.slice(themeRead.length);
+    return (type === ':type' || type === 'color_change') && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'theme_settings.view' : null;
+  }
+  const themeWrite = '/adminapi/diy/color_change/';
+  if (path.startsWith(themeWrite)) {
+    const suffix = path.slice(themeWrite.length);
+    return (suffix === ':status/:type' || /^[1-6]\/color_change$/u.test(suffix)) && method.toUpperCase() === 'PUT' ? 'theme_settings.manage' : null;
+  }
   const marketing = /^\/adminapi\/marketing\/(activity_frame|activity_background|discounts)\/set_status\/(.*)$/u.exec(path);
   if (marketing) {
     const suffix = marketing[2];

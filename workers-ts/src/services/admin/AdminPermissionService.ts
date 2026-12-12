@@ -2165,20 +2165,25 @@ export class AdminPermissionService {
           if (menu.id === 1592 && menu.authType === 1 && menu.menuPath === '/admin/setting/pages/home' && menu.uniqueAuth === 'admin-setting-pages-home') resolved.add('user_center_design.view');
           continue;
         }
+        // The three legacy editor POST mappings are HTTP-only. Existing API
+        // menu rules must still resolve through their previous DIY mapping.
         if (menu.uniqueAuth === 'user_center_design.view' || menu.uniqueAuth === 'user_center_design.manage'
-          || (menu.apiUrl && requiredAdminPermission('POST', menu.apiUrl)?.startsWith('user_center_design.'))) continue;
+          || (menu.apiUrl && menu.apiUrl !== '/adminapi/diy/member_save'
+            && requiredAdminPermission('POST', menu.apiUrl)?.startsWith('user_center_design.'))) continue;
         if (menu.id === 1594 || menu.menuPath === '/admin/setting/pages/product_detail' || menu.uniqueAuth === 'admin-setting-pages-product_detail') {
           if (menu.id === 1594 && menu.authType === 1 && menu.menuPath === '/admin/setting/pages/product_detail' && menu.uniqueAuth === 'admin-setting-pages-product_detail') resolved.add('product_detail_design.view');
           continue;
         }
         if (menu.uniqueAuth === 'product_detail_design.view' || menu.uniqueAuth === 'product_detail_design.manage'
-          || (menu.apiUrl && requiredAdminPermission('POST', menu.apiUrl)?.startsWith('product_detail_design.'))) continue;
+          || (menu.apiUrl && !legacyProductDetailDesignNamespace(normalizeAdminRoute(menu.apiUrl))
+            && requiredAdminPermission('POST', menu.apiUrl)?.startsWith('product_detail_design.'))) continue;
         if (menu.id === 1593 || menu.menuPath === '/admin/setting/pages/product_category' || menu.uniqueAuth === 'admin-setting-pages-product_category') {
           if (menu.id === 1593 && menu.authType === 1 && menu.menuPath === '/admin/setting/pages/product_category' && menu.uniqueAuth === 'admin-setting-pages-product_category') resolved.add('product_category_style.view');
           continue;
         }
         if (menu.uniqueAuth === 'product_category_style.view' || menu.uniqueAuth === 'product_category_style.manage'
-          || (menu.apiUrl && requiredAdminPermission('POST', menu.apiUrl)?.startsWith('product_category_style.'))) continue;
+          || (menu.apiUrl && !legacyProductCategoryStyleNamespace(normalizeAdminRoute(menu.apiUrl))
+            && requiredAdminPermission('POST', menu.apiUrl)?.startsWith('product_category_style.'))) continue;
         if (menu.id === 1490 || menu.menuPath === '/admin/setting/city/delivery/setting' || menu.uniqueAuth === 'setting-city-delivery-setting') {
           if (menu.id === 1490 && menu.authType === 1 && menu.menuPath === '/admin/setting/city/delivery/setting' && menu.uniqueAuth === 'setting-city-delivery-setting') resolved.add('city_delivery_settings.view');
           continue;
