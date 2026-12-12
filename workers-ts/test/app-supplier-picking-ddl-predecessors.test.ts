@@ -9,7 +9,7 @@ import { readCheckpointAcceptedAuthorView } from './helpers/migrationMergeSource
 
 const root = resolve(import.meta.dirname, '../..');
 const audit = readFileSync(resolve(root, 'workers-ts/audit/wechat-app-author-source-binding-20261028.json'));
-const { observed_unchanged } = JSON.parse(audit.toString('utf8')) as { observed_unchanged: Record<string, string> };
+const { observed_unchanged } = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(audit)) as { observed_unchanged: Record<string, string> };
 const entries = Object.entries(observed_unchanged);
 
 describe('App source inventory for supplier picking and product/purchase declarations', () => {

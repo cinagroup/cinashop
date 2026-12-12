@@ -49,6 +49,12 @@ const declarations = [
   },
 ] as const;
 
+function matchesSource(path: string, source: string): boolean {
+  const actual = readFileSync(path);
+  const expected = Buffer.from(source, "utf8");
+  return actual.byteLength === expected.byteLength && expected.every((byte, index) => actual[index] === byte);
+}
+
 /** Read only exact committed inputs. This reconstructs earlier source strings
  * for historical proof; the live comparison uses the unmodified input map. */
 export function reconstructCookedDdlPredecessor(root: string, inputs: ReadonlyMap<string, string>) {
@@ -63,8 +69,8 @@ export function reconstructCookedDdlPredecessor(root: string, inputs: ReadonlyMa
 
     const numbered = inputs.get(row.numbered);
     if (numbered === undefined || sourceProofSha256(numbered) !== row.numberedSha ||
-        !readFileSync(resolve(root, row.file)).equals(Buffer.from(source)) ||
-        !readFileSync(resolve(root, row.numbered)).equals(Buffer.from(numbered))) {
+        !matchesSource(resolve(root, row.file), source) ||
+        !matchesSource(resolve(root, row.numbered), numbered)) {
       throw new Error("Cooked DDL source or numbered SQL differs from the tracked image");
     }
     const { staticSqlLiterals } = extractStaticMigrationSql(source, row.file);

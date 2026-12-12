@@ -82,7 +82,7 @@ interface PickingDdlMember {
 const pickingDdlRaw = readFileSync(resolve(import.meta.dirname,'../fixtures/app-supplier-picking-ddl-predecessors-20261211.json'));
 if(sha(pickingDdlRaw)!=='7a90c2cee1327150c1a5f924a8f1cf2e63a283a0b4fc4ce024b9281da3af49e0')
  throw Error('App picking and DDL inverse inventory differs');
-const pickingDdlProof = immutable(JSON.parse(pickingDdlRaw.toString('utf8')) as {
+const pickingDdlProof = immutable(JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(pickingDdlRaw)) as {
  schema:string; currentCommit:string; currentTree:string; predecessorCommit:string; predecessorTree:string;
  members:PickingDdlMember[];
 });
