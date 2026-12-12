@@ -325,3 +325,9 @@ export class AdminProductCatalogReadService {
     });
   }
 }
+
+/** A checked-all command selects the displayed rows, never the separate PHP count query. */
+export function productCatalogSelection(query: URLSearchParams): SQL[] {
+  const input = options(query);
+  return conditions(input, input.status, false, false);
+}
