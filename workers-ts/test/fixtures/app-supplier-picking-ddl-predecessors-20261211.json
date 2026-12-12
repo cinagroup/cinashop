@@ -1,0 +1,233 @@
+{
+  "schema": "app-supplier-picking-ddl-predecessors/v1",
+  "currentCommit": "41c53383fc904cf69238e1e5df592100ee6d91c8",
+  "currentTree": "03138e2ad92791c4c255f7df2c56223cf59d71f5",
+  "predecessorCommit": "e60f8f5c8c7758cd2ef5420393af4ca6f554081c",
+  "predecessorTree": "96299946e1981bd38314be9acfbe0dce38e76f7b",
+  "members": [
+    {
+      "file": "view/supplier-ts/src/utils/pickingSheet.ts",
+      "index": 1061,
+      "chunkStart": 1056,
+      "chunkEntriesSha256": "067d62074f0613e8a636535f8fd23c0286a3869367feec41c94841f36a8c2785",
+      "current": {
+        "bytes": 4882,
+        "sha256": "ee665fe9e06a0e74a977355ae068fcf99422561e0ba34146cc63509ecf02c7e1",
+        "gitBlobSha1": "a61fd3ddd6718398bd5c18f97dffc4a405cd1413"
+      },
+      "predecessor": {
+        "bytes": 4018,
+        "sha256": "1829f9ccfeb84669f533d3f33887f1623c7862b177a16776917cfdc3ca7dcd01",
+        "gitBlobSha1": "75d53227df56ec7f719a17c74ba7213e2f6bcc10"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1005,
+          "afterBytes": 712,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3777,
+          "afterBytes": 263,
+          "beforeUtf8": "      if (index !== itemIndex + 1 || cents(unitPrice) * BigInt(quantity) !== cents(subtotal)) throw invalid();\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/productRecycleEffects.ts",
+      "index": 2726,
+      "chunkStart": 2720,
+      "chunkEntriesSha256": "20dbf06c73510ee9d652f1e747273bc042ef1612649328c1a6a50a1d3c869c28",
+      "current": {
+        "bytes": 5167,
+        "sha256": "d8ccfbc2d55f40106d677b8f472ac8a8baf7a99d333d23f7c725b23cfcef8f0b",
+        "gitBlobSha1": "c658ef3af29e3a9498a3fdc0af2bdd8ad19d0636"
+      },
+      "predecessor": {
+        "bytes": 5169,
+        "sha256": "048e957691e934d92b26a142f301aafea6d3d6b52fc7d7607337214aeacd62ca",
+        "gitBlobSha1": "38e9a0537095a96fd23d9426ec07c6d7264909a5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 544,
+          "afterBytes": 140,
+          "beforeUtf8": "export const PRODUCT_RECYCLE_EFFECTS_SQL = String.raw`-- Expand only the known event whitelist. No business rows, roles or privileges change.\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/productSaveEffects.ts",
+      "index": 2728,
+      "chunkStart": 2720,
+      "chunkEntriesSha256": "20dbf06c73510ee9d652f1e747273bc042ef1612649328c1a6a50a1d3c869c28",
+      "current": {
+        "bytes": 5258,
+        "sha256": "ac1a0843097d735819b291ebc0c8cacb8cff61d72d2df3053dcc6061e1acb7fb",
+        "gitBlobSha1": "8324bdb0b3ddd8a1740107b29859186846ddad05"
+      },
+      "predecessor": {
+        "bytes": 5260,
+        "sha256": "cb04b623e0950f2653fe430a187bc568662b4d009e9cd30dd986e24b6d6e8043",
+        "gitBlobSha1": "e851209fb4440d7cb32f10feb90f6ae6f80b9ebc"
+      },
+      "inverseEdits": [
+        {
+          "offset": 536,
+          "afterBytes": 137,
+          "beforeUtf8": "export const PRODUCT_SAVE_EFFECTS_SQL = String.raw`-- Expand only the known event whitelist. No business rows, roles or privileges change.\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/productStockEffects.ts",
+      "index": 2730,
+      "chunkStart": 2720,
+      "chunkEntriesSha256": "20dbf06c73510ee9d652f1e747273bc042ef1612649328c1a6a50a1d3c869c28",
+      "current": {
+        "bytes": 5024,
+        "sha256": "9f8435964da8203c25a02fade251787ac2400f062983036a9232f55bae18af95",
+        "gitBlobSha1": "181c5ba5598ecfdc6ee4e3fb2974199948c39d49"
+      },
+      "predecessor": {
+        "bytes": 5026,
+        "sha256": "d7e0fe72d2378a47abec20951ab2853ba3b5cbb30d96cf3e6a3ece56494cfbdf",
+        "gitBlobSha1": "997452f69a8dc4418d1b8eee3e7cea548c100a27"
+      },
+      "inverseEdits": [
+        {
+          "offset": 534,
+          "afterBytes": 138,
+          "beforeUtf8": "export const PRODUCT_STOCK_EFFECTS_SQL = String.raw`-- Expand only the known event whitelist. No business rows, roles or privileges change.\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/migrations/purchasePhysicalOriginEvidence.ts",
+      "index": 2748,
+      "chunkStart": 2720,
+      "chunkEntriesSha256": "20dbf06c73510ee9d652f1e747273bc042ef1612649328c1a6a50a1d3c869c28",
+      "current": {
+        "bytes": 14860,
+        "sha256": "0aed334a51816b57b9fede460cd7933d4be22ea7c3512a262cf926a5fc821059",
+        "gitBlobSha1": "a5e4cf155dd9163ee73c0ee3a8ade07f479c9a82"
+      },
+      "predecessor": {
+        "bytes": 14862,
+        "sha256": "2a8c8f14fdec99a0fe984e9ee59fad8877833b5e25ecec0367457266ebd67215",
+        "gitBlobSha1": "0a1bca6fadb3c1e493ea79e0ab8a919640226cce"
+      },
+      "inverseEdits": [
+        {
+          "offset": 82,
+          "afterBytes": 118,
+          "beforeUtf8": "export const PURCHASE_PHYSICAL_ORIGIN_TABLE_SQL = String.raw`CREATE TABLE public.store_order_purchase_physical_origin (\n"
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/services/supplier/SupplierPickingSheetReadService.ts",
+      "index": 3657,
+      "chunkStart": 3648,
+      "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+      "current": {
+        "bytes": 7976,
+        "sha256": "f1503d0eb5efa8a98fb47f335e462bb3405a83cdab4c2f429d58b8f29e5f0499",
+        "gitBlobSha1": "49a7c4fadfa81bf3659fd55ad9a9e4715af7e56c"
+      },
+      "predecessor": {
+        "bytes": 7700,
+        "sha256": "475d71a790c9677d8d27101e0c892d7c33b165ca856a2779dd03d69909c016df",
+        "gitBlobSha1": "feab69d7e52e192b6e66b95fe9176aef15fffc0d"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3417,
+          "afterBytes": 276,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/supplier-picking-frontend.test.ts",
+      "index": 5717,
+      "chunkStart": 5696,
+      "chunkEntriesSha256": "0291d41eb0d4dcbc0134845dc3c614448b094e6042b84cc0dd6a7107f06162fd",
+      "current": {
+        "bytes": 15808,
+        "sha256": "e1609797d9d9e186ec27ee78211cfbc4a64e957a20641f25b555ccb08f85faa0",
+        "gitBlobSha1": "2f208ced2b8a0beac6524bac1bb2288b765e0ba2"
+      },
+      "predecessor": {
+        "bytes": 12999,
+        "sha256": "758f67ab955a040aef0649a93ce4e11a509ec42280858d34f4e960557b2fffbb",
+        "gitBlobSha1": "bdce0c20bfec507a0a36fda470ce57b2239df973"
+      },
+      "inverseEdits": [
+        {
+          "offset": 230,
+          "afterBytes": 283,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10636,
+          "afterBytes": 2526,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/test/supplier-picking-promotion-lines.test.ts",
+      "index": 5718,
+      "chunkStart": 5696,
+      "chunkEntriesSha256": "0291d41eb0d4dcbc0134845dc3c614448b094e6042b84cc0dd6a7107f06162fd",
+      "current": {
+        "bytes": 1934,
+        "sha256": "3fdac9eeb2674646737e6248edaf23b6ae59e6bb93c8561c8d35cbeb8e0e2e26",
+        "gitBlobSha1": "ab03dfb1f92dd423c0d5a33d9cae28e0456390d4"
+      },
+      "predecessor": {
+        "bytes": 2664,
+        "sha256": "0a66d801fd1a4b93ea0e85febd077f9c3be0f4b123cc8646da29d655490e9ea4",
+        "gitBlobSha1": "b39fc11d450a63891c9305feaf70c2397fb4f589"
+      },
+      "inverseEdits": [
+        {
+          "offset": 155,
+          "afterBytes": 84,
+          "beforeUtf8": "\nconst allocation = { promotionId: 101, rootId: 101, type: 1,\n  savingsCents: 50, discountQuantity: 1, labelIds: [], name: '限时五折' };\n\nfunction mixedLine() {\n  return {\n    cart_num: 2, product: { storeName: '混合折扣商品' }, sku: { suk: '标准', price: '0.67' },\n    sum_price: '0.67', vip_truePrice: '0.07',\n    coupon_price: '0.05', integral_price: '0.00', first_order_price: '0.00', sum_true_price: '1.30',\n    promotion_quote_version: 'order-promotion-quote-v1', promotion_line_price: '1.35',\n    promotion_line_savings: '0.50', promotion_line_member_savings: '0.15',\n    promotion_discount_quantity: 1, promotion_allocations: [allocation],\n    promotion_segments: [\n      { quantity: 1, rawGrossCents: 100, totalPriceCents: 50, unitPriceCents: 50,\n        membershipSavingsCents: 0, promotionIds: [101], promotionAllocations: [allocation], couponEligibleGrossCents: 0 },\n      { quantity: 1, rawGrossCents: 100, totalPriceCents: 85, unitPriceCents: 85,\n        membershipSavingsCents: 15, promotionIds: [], promotionAllocations: [], couponEligibleGrossCents: 85 },\n    ],\n  };\n}\n"
+        },
+        {
+          "offset": 603,
+          "afterBytes": 97,
+          "beforeUtf8": "    const projected = projectPickingSheetCartSnapshot(cart(mixedLine()), 1);\n"
+        },
+        {
+          "offset": 839,
+          "afterBytes": 150,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1388,
+          "afterBytes": 66,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1496,
+          "afterBytes": 171,
+          "beforeUtf8": "    expect(() => projectPickingSheetCartSnapshot(cart({ ...mixedLine(), promotion_line_member_savings: '0.14' }), 1))\n"
+        },
+        {
+          "offset": 1693,
+          "afterBytes": 113,
+          "beforeUtf8": "    expect(() => projectPickingSheetCartSnapshot(cart({ ...mixedLine(), promotion_quote_version: 'unknown' }), 1))\n"
+        },
+        {
+          "offset": 1832,
+          "afterBytes": 92,
+          "beforeUtf8": "    expect(() => projectPickingSheetCartSnapshot(cart(mixedLine(), 1), 1)).toThrow('快照');\n"
+        }
+      ]
+    }
+  ]
+}
