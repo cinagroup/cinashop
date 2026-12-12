@@ -79,7 +79,9 @@ export type AdminCapitalFlowQuery = {
   export?: boolean;
 };
 
-export type AdminCapitalFlowActor = { id: number; name: string; ip: string };
+export type AdminCapitalFlowActor = {
+  id: number; name: string; ip: string; path?: "/adminapi/finance/flow/set_mark/:id";
+};
 
 function literalLikePattern(value: string): string {
   return `%${value.replace(/[\\%_]/g, "\\$&")}%`;
@@ -160,7 +162,7 @@ export class CapitalFlowService {
       trading_type_code: row.tradingType,
       trading_type: ADMIN_TYPE_NAMES[row.tradingType] ?? ADMIN_TYPE_NAMES[0],
       pay_type_code: row.payType,
-      pay_type: PAY_TYPE_NAMES[row.payType] ?? "",
+      pay_type: Object.hasOwn(PAY_TYPE_NAMES, row.payType) ? PAY_TYPE_NAMES[row.payType] : "",
       mark: row.mark,
       add_time: formatUnix(row.addTime, "second"),
     }));
@@ -199,7 +201,7 @@ export class CapitalFlowService {
       await tx.insert(systemLog).values({
         adminId: actor.id,
         adminName: actor.name.slice(0, 64),
-        path: "/adminapi/flow/set_mark/:id",
+        path: actor.path ?? "/adminapi/flow/set_mark/:id",
         page: "/finance/capital-flow",
         method: "POST",
         action: `capital_flow.mark.update;id=${id};length=${mark.length}`,

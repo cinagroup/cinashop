@@ -16,6 +16,7 @@ import { legacyGeographicDefinitionNamespace, legacyGeographicDefinitionRequestP
 import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePermissionBinding';
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
+import { legacyReportPermission } from './AdminLegacyReportPermission';
 import { RECHARGE_REFUND_PERMISSION, rechargeRefundRoutePermission } from './AdminRechargeRefundPermission';
 
 export interface AdminPermissionGroup {
@@ -598,10 +599,11 @@ export function legacyProductCategoryStyleRequestPermission(method: string, path
 const legacyPromoterListPath = "/adminapi/agent/promoter/apply/list";
 
 export function requiredAdminPermission(method: string, routePath: string): string | null {
-  // Request-only legacy entries cannot become new grants through API menu metadata.
-  if (routePath === "/adminapi/finance/recharge" || routePath === "/adminapi/finance/recharge/user_recharge") {
-    return ["GET", "HEAD"].includes(method.toUpperCase()) ? "recharge_order.view" : null;
-  }
+  const permission = legacyReportPermission(method, routePath);
+  return permission === undefined ? existingAdminPermission(method, routePath) : permission;
+}
+
+function existingAdminPermission(method: string, routePath: string): string | null {
   if (routePath === legacyPromoterListPath) {
     return ["GET", "HEAD"].includes(method.toUpperCase()) ? "distribution.view" : null;
   }
@@ -1503,8 +1505,7 @@ function legacyRoleMenuBinding(menu: LegacyAdminMenuMetadata): { protected: bool
  * previously opaque numeric API-menu rules into new group-wide grants. */
 function existingMenuApiPermission(method: string, apiUrl: string): string | null {
   // This request alias was never a distribution grant for numeric API menus.
-  if (apiUrl === legacyPromoterListPath || apiUrl === "/adminapi/finance/recharge"
-    || apiUrl === "/adminapi/finance/recharge/user_recharge") return null;
+  if (apiUrl === legacyPromoterListPath) return null;
   const route = normalizeAdminRoute(apiUrl);
   // The old product-detail GET/save API tuples previously matched the broad
   // diy/ group. Preserve that numeric rule meaning; they do not grant the
@@ -1523,7 +1524,7 @@ function existingMenuApiPermission(method: string, apiUrl: string): string | nul
   // The original user/member* URLs matched the broad user/ group. Keep
   // that legacy numeric API-menu inference, not paid membership admission.
   if (legacyPaidMembershipDefinitionNamespace(route)) return ["GET", "HEAD"].includes(method.toUpperCase()) ? "user.view" : "user.manage";
-  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) || legacyIntegralDiscountReadNamespace(route) || legacyIntegralCouponDefinitionNamespace(route) || legacySeckillWechatReadNamespace(route) || legacySpeechcraftCategoryReadNamespace(route) || legacyCombinationBargainReadNamespace(route) ? null : requiredAdminPermission(method, apiUrl);
+  return legacyFormDefinitionNamespace(route) || legacyCmsReadNamespace(route) || legacyIntegralDiscountReadNamespace(route) || legacyIntegralCouponDefinitionNamespace(route) || legacySeckillWechatReadNamespace(route) || legacySpeechcraftCategoryReadNamespace(route) || legacyCombinationBargainReadNamespace(route) ? null : existingAdminPermission(method, apiUrl);
 }
 
 export function canRetainOpaqueLegacyMenu(menu: Pick<typeof systemMenus.$inferSelect,

@@ -17,5 +17,19 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
   if (!['GET', 'HEAD'].includes(c.req.method) || new URL(c.req.url).pathname !== expected) {
     throw new ValidateException('读取路径或方法无效');
   }
+  const request = c.req.raw;
+  const length = request.headers.get('content-length');
+  if (request.body !== null || request.headers.has('transfer-encoding') || (length !== null && length !== '0'))
+    throw new ValidateException('读取请求不能携带正文');
+  // URLSearchParams alone silently repairs malformed UTF-8 and percent escapes.
+  const { search, searchParams } = new URL(request.url);
+  if (search.length > 8192) throw new ValidateException('读取参数过长');
+  try { decodeURIComponent(search); }
+  catch { throw new ValidateException('读取参数编码无效'); }
+  const seen = new Set<string>();
+  for (const [key, value] of searchParams) {
+    if (seen.has(key) || /[\p{Cc}]/u.test(key + value)) throw new ValidateException('读取参数无效或重复');
+    seen.add(key);
+  }
   await next();
 };

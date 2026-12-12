@@ -45,6 +45,8 @@ import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreatio
 import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
 import * as AdminGeographicDefinitionCompatibility from "@/controllers/api/v1/AdminGeographicDefinitionCompatibilityController";
 import { adminRuntimeAuthMiddleware } from "@/middleware/admin-runtime-auth";
+import { privateExactAdminWrite } from "@/middleware/private-exact-admin-write";
+import * as AdminLegacyLedger from "@/controllers/api/v1/AdminLegacyLedgerController";
 import { privateExactAdminRead } from "@/middleware/private-exact-admin-read";
 import { upgradeStaffNotification } from "@/services/notification/StaffNotificationGateway";
 import * as AdminController from "@/controllers/api/v1/AdminController";
@@ -1592,6 +1594,16 @@ adminapiRoutes.get('/order/invoices/:id/red-notes',adminAuth,AdminInvoiceRedNote
 adminapiRoutes.post('/order/invoices/:id/red-notes',adminAuth,AdminInvoiceRedNote.record);
 adminapiRoutes.post('/order/invoices/:id/red-notes/:recordId/review',adminAuth,AdminInvoiceRedNote.review);
 adminapiRoutes.get('/order/invoices/:id/red-notes/operations/:requestId',adminAuth,AdminInvoiceRedNote.operation);
+adminapiRoutes.get("/finance/finance/list", privateExactAdminRead, adminAuth, AdminLegacyLedger.money);
+adminapiRoutes.get("/finance/finance/bill_type", privateExactAdminRead, adminAuth, AdminUserMoneyLedger.types);
+adminapiRoutes.get("/finance/finance/commission_list", privateExactAdminRead, adminAuth, AdminCommissionRead.list);
+adminapiRoutes.get("/finance/finance/user_info/:id", privateExactAdminRead, adminAuth, AdminLegacyLedger.commissionUser);
+adminapiRoutes.get("/finance/finance/extract_list/:id", privateExactAdminRead, adminAuth, AdminLegacyLedger.commissionRecords);
+adminapiRoutes.get("/finance/flow/get_list", privateExactAdminRead, adminAuth, AdminLegacyLedger.flow);
+adminapiRoutes.post("/finance/flow/set_mark/:id", privateExactAdminWrite, adminAuth, AdminLegacyLedger.mark);
+adminapiRoutes.get("/marketing/point_record", privateExactAdminRead, adminAuth, AdminLegacyLedger.points);
+adminapiRoutes.get("/export/userFinance", privateExactAdminRead, adminAuth, AdminUserMoneyLedger.exportManifest);
+adminapiRoutes.get("/export/userPoint", privateExactAdminRead, adminAuth, AdminIntegralLog.exportManifest);
 adminapiRoutes.get("/finance/recharge", privateExactAdminRead, adminAuth, AdminRechargeOrder.list);
 adminapiRoutes.get("/finance/recharge/user_recharge", privateExactAdminRead, adminAuth, AdminRechargeOrder.stats);
 adminapiRoutes.get("/finance/recharge-orders", adminAuth, AdminRechargeOrder.list);
