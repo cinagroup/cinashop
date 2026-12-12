@@ -59,7 +59,12 @@ describe("exact historical integral product and coupon definition readers", () =
         expect(legacyIntegralCouponDefinitionRequestPermission(verb, path)).toBe(permission);
         expect(requiredAdminPermission(verb, path)).toBe(permission);
       }
-      for (const verb of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) expect(requiredAdminPermission(verb, path)).toBeNull();
+      for (const verb of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
+        expect(legacyIntegralCouponDefinitionRequestPermission(verb, path)).toBeNull();
+        const productWriter = (verb === "POST" || verb === "DELETE") &&
+          [integralDetail + ":id", integralDetail + "1", integralDetail + "2147483647"].includes(path);
+        expect(requiredAdminPermission(verb, path)).toBe(productWriter ? "activity.manage" : null);
+      }
     }
     expect(requiredAdminPermission("GET", integralDetail.slice(0,-1))).toBe("integral_log.view");
     expect(requiredAdminPermission("GET", integralDetail + "statistics")).toBe("integral_log.view");
@@ -190,8 +195,12 @@ describe("exact historical integral product and coupon definition readers", () =
         expect((await req(path, "activity.manage", "GET")).body.status).toBe(400011);
       expect((await req(integralDetail + "batch", "integral_batch.manage", "POST")).body.status).toBe(400);
       expect((await req(integralDetail + "batch", "activity.manage", "POST")).body.status).toBe(400011);
+      for (const [path, method] of [[integralDetail + "7", "POST"], [integralDetail + "7", "DELETE"], [integralDetail + "set_show/7/1", "PUT"]]) {
+        for (const denied of ["activity.view", "integral_batch.manage", "integral_category.manage", "integral_log.view"])
+          expect((await req(path, denied, method)).body).toMatchObject({ status: 400011, data: null });
+        expect((await req(path, "activity.manage", method)).body).toMatchObject({ status: 400, data: null });
+      }
       for (const [path, method, key] of [
-        [integralDetail + "7", "POST", "activity.manage"], [integralDetail + "7", "DELETE", "activity.manage"],
         [template, "POST", "coupon_template.manage"], [issue, "POST", "coupon.manage"],
       ]) expect((await req(path, key, method)).body.status, method + " " + path).toBe(501);
       const noBearer = await req("/adminapi/marketing/coupon/status/7/1", "coupon.manage", "GET");
@@ -241,8 +250,9 @@ describe("exact historical integral product and coupon definition readers", () =
 
   it("has exactly the scoped registered reads and no changed current definition handlers", () => {
     const source = readFileSync("src/routes/adminapi.ts", "utf8");
-    const routes = [...source.matchAll(/adminapiRoutes\.(\w+)\("(\/marketing\/(?:integral_product|integral\/:id|coupon\/(?:list|released))[^"]*)"/g)].map(match => [match[1], match[2]]);
+    const routes = [...source.matchAll(/adminapiRoutes\.(\w+)\("(\/marketing\/(?:integral_product|integral\/(?::id|set_show)|coupon\/(?:list|released))[^"]*)"/g)].map(match => [match[1], match[2]]);
     expect(routes).toEqual([["get", "/marketing/integral_product"], ["get", "/marketing/integral/:id{[0-9]+}"],
+      ["post", "/marketing/integral/:id"], ["put", "/marketing/integral/set_show/:id/:is_show"], ["delete", "/marketing/integral/:id"],
       ["get", "/marketing/coupon/list"], ["get", "/marketing/coupon/released/:id/status"], ["get", "/marketing/coupon/released"],
       ["get", "/marketing/coupon/released/issue_log/:id"], ["put", "/marketing/coupon/released/status/:id"],
       ["delete", "/marketing/coupon/released/:id"]]);

@@ -2,6 +2,7 @@ import type { Context, MiddlewareHandler } from "hono";
 import type { AppVariables, Env } from "@/env";
 import { validateLegacyIntegralCouponDirectory, validateLegacyIntegralDefinitionDetail } from "@/services/admin/AdminLegacyIntegralCouponDefinitionInput";
 import { readAdminIntegralDefinition } from "@/services/admin/AdminIntegralDefinitionReadService";
+import { activityHash } from "@/services/admin/AdminSeckillActivityInput";
 import { jsonOk } from "@/utils/json";
 import * as Activity from "./AdminCrudController";
 import * as Template from "./AdminCouponTemplateController";
@@ -22,7 +23,9 @@ export async function integralList(c: C) {
 
 export async function integralDetail(c: C) {
   const id = validateLegacyIntegralDefinitionDetail(new URL(c.req.url));
-  return jsonOk(c, await readAdminIntegralDefinition(c.get("container"), id));
+  const row = await readAdminIntegralDefinition(c.get("container"), id);
+  c.header("X-Admin-Revision", await activityHash(row));
+  return jsonOk(c, row);
 }
 
 export async function templateList(c: C) {
