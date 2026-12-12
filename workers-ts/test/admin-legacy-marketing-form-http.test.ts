@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { COUPON_PRODUCT_SCOPE_FENCE_SQL } from '@/migrations/couponProductScopeFence';
@@ -214,6 +217,22 @@ it('allows expired active issues to close only, and rejects a stale publication 
   const before = await snapshot();
   expect((await submit(old, paired)).status).toBe(400);
   expect(await snapshot()).toEqual(before);
+});
+
+it('matches the verified legacy creation wrapper and its exact three scope labels', async () => {
+  const fixture = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/bargain-records-source-binding-20261027.json'), 'utf8'));
+  const source: string = fixture.PHP_sources.find((row: { file: string }) => row.file === 'view/admin/src/api/marketing.js').raw_utf8;
+  expect(createHash('sha256').update(source).digest('hex')).toBe('bef418a916c1b5df20399b882593755dd7da13d630a98d888c09cb7853728f73');
+  const block = source.slice(source.indexOf('type:添加优惠券类型'), source.indexOf('export function couponCreateApi') + 160);
+  const labels = [...block.matchAll(/([012])：(通用|品类|商品)/gu)].map(match => [match[1], match[2]]);
+  expect(labels).toEqual([['0', '通用'], ['1', '品类'], ['2', '商品']]);
+  const wrapper = /function couponCreateApi\(type\)\s*\{\s*return request\(\{\s*url: `([^`]+)`,\s*method: 'get'\s*\}\)/u.exec(block);
+  expect(wrapper?.[1]).toBe('marketing/coupon/create/${type}');
+  for (const [type, label] of labels) {
+    const editor = await form('/adminapi/' + wrapper![1].replace('${type}', type), template);
+    expect(editor).toMatchObject({ title: '新增' + label + '优惠券模板', method: 'POST', action: 'marketing/coupon/save' });
+    expect(values(editor).scope_type).toBe(Number(type));
+  }
 });
 
 it('keeps all three template creation scopes distinct from issuance, record and numeric menu permissions', async () => {
