@@ -290,6 +290,72 @@
       ]
     },
     {
+      "index": 2435,
+      "chunkStart": 2432,
+      "chunkEntriesSha256": "e81e4fa22d78dfee02b04f029e4f3f84e9c4cbe3c09be7a80631c7ad968d2149",
+      "file": "workers-ts/src/controllers/api/v1/CustomerServiceCatalogController.ts",
+      "current": {
+        "bytes": 5432,
+        "sha256": "7c019d05e098282ad85e87e5bb237a72d2f6c35275ebbf8361de702b78bcf4ce",
+        "gitBlobSha1": "18a9a903f9810fa8591aef03d20e9a6699856f48"
+      },
+      "predecessor": {
+        "bytes": 3426,
+        "sha256": "6425e2da27728a884fc01c8fe639b339c9f98e175737924384ebc56f13624075",
+        "gitBlobSha1": "e4e0ee79b95097a1ce6f8600b0229f78ca5e8a6f"
+      },
+      "inverseEdits": [
+        {
+          "offset": 260,
+          "afterBytes": 74,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2016,
+          "afterBytes": 1932,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 2465,
+      "chunkStart": 2464,
+      "chunkEntriesSha256": "e418273fe38c60e058aa183bfea50001f9e69d665cdb6c7c0d39d9964a9583ba",
+      "file": "workers-ts/src/controllers/api/v1/PromoterApplicationController.ts",
+      "current": {
+        "bytes": 4977,
+        "sha256": "ce33f15a636e7e9f801b34b0da6ea923913853b493d3635422a32c62d4f0b098",
+        "gitBlobSha1": "98a9f82c505990e0a77b7908702732d1038aca28"
+      },
+      "predecessor": {
+        "bytes": 3596,
+        "sha256": "407b27470668d9f537694cf3e755c5b0f45c6fa1fb61ebb57d0d8ebef212ccc5",
+        "gitBlobSha1": "02af21801362380dbd32e6ab5d5704f4a70dbd0e"
+      },
+      "inverseEdits": [
+        {
+          "offset": 263,
+          "afterBytes": 159,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1691,
+          "afterBytes": 787,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3910,
+          "afterBytes": 452,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4484,
+          "afterBytes": 60,
+          "beforeUtf8": "  const input = hasBody ? await readBoundedJsonObject(c.req.raw, 1024) : {};\n"
+        }
+      ]
+    },
+    {
       "index": 3120,
       "chunkStart": 3104,
       "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
@@ -382,6 +448,54 @@
           "offset": 36611,
           "afterBytes": 0,
           "beforeUtf8": "      if (!unchanged && input.isInvoice === 1 && !/^\\d{8,20}$/.test(input.invoiceNumber)) throw new ValidateException('开票号须为8至20位数字');\n"
+        }
+      ]
+    },
+    {
+      "index": 3181,
+      "chunkStart": 3168,
+      "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
+      "file": "workers-ts/src/services/admin/AdminMobileUserService.ts",
+      "current": {
+        "bytes": 22118,
+        "sha256": "0e2a8b5f2c12c8da43ca28f17f8406e681daf8d2974f9789fae74884655ac714",
+        "gitBlobSha1": "bac6d7a260253069393fa50543066f2e9794e023"
+      },
+      "predecessor": {
+        "bytes": 21624,
+        "sha256": "4e77786e86bcc4c81c982a92af9e3ec48d3414e4b78f7e9e66c0c68ca7b9e890",
+        "gitBlobSha1": "e8f4ce4356f87d006ebb1181d6e234aeea60de25"
+      },
+      "inverseEdits": [
+        {
+          "offset": 479,
+          "afterBytes": 182,
+          "beforeUtf8": "import {applyMobileUserState,applyMobileUserFinance,applyMobileUserMembership,applyMobileUserCoupons} from '@/services/user/MobileUserManagementCore';\n"
+        },
+        {
+          "offset": 1296,
+          "afterBytes": 23,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 11232,
+          "afterBytes": 41,
+          "beforeUtf8": "    method: \"POST\",\n"
+        },
+        {
+          "offset": 11998,
+          "afterBytes": 839,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 19636,
+          "afterBytes": 0,
+          "beforeUtf8": "    const hash = await outRequestHash({ operation: \"finance\", input });\n    const subject = `uid=${input.uid}`;\n"
+        },
+        {
+          "offset": 19721,
+          "afterBytes": 63,
+          "beforeUtf8": "      if (await replayed(tx, actor, \"finance\", key, hash)) {\n        return { uid: input.uid, idempotent: true };\n      }\n      const linkId = (await outRequestHash({ actor: actor.id, operation: \"finance\", key })).slice(0,32);\n      return applyMobileUserFinance(tx,input,linkId,async event => recordReplay(tx,actor,\"finance\",key,hash,subject,event.evidence,event.now));\n"
         }
       ]
     },
@@ -579,6 +693,44 @@
           "offset": 7843,
           "afterBytes": 1572,
           "beforeUtf8": "    await this.requireSeckill(id);\n    // Deliberate correction: PHP's list uses paid main orders, but its count omits both filters.\n    // Applying exactly one predicate to list and count keeps paging honest.\n    const where = and(baseOrders(id), eq(storeOrder.paid, 1), searchedOrders(query), statusPredicate(query.status));\n    const [rows, totals] = await Promise.all([\n      this.container.db.select({\n        id: storeOrder.id, orderId: storeOrder.orderId, uid: storeOrder.uid,\n        realName: storeOrder.realName, status: storeOrder.status,\n        payPrice: storeOrder.payPrice, totalNum: storeOrder.totalNum,\n        addTime: storeOrder.addTime, payTime: storeOrder.payTime,\n        paid: storeOrder.paid, shippingType: storeOrder.shippingType,\n        refundStatus: storeOrder.refundStatus, isDel: storeOrder.isDel,\n        isSystemDel: storeOrder.isSystemDel,\n      }).from(storeOrder).where(where).orderBy(desc(storeOrder.addTime), desc(storeOrder.id))\n        .limit(query.limit).offset((query.page - 1) * query.limit),\n      this.container.db.select({ count: sql<number>`COUNT(*)::int` }).from(storeOrder).where(where),\n    ]);\n    return {\n      list: rows.map((row) => ({ id: row.id, order_id: row.orderId, uid: row.uid,\n        real_name: row.realName, status: orderStatus(row), pay_price: row.payPrice,\n        total_num: row.totalNum, add_time: row.addTime, pay_time: row.payTime })),\n      count: totals[0]?.count ?? 0, page: query.page, limit: query.limit,\n    };\n"
+        }
+      ]
+    },
+    {
+      "index": 3265,
+      "chunkStart": 3264,
+      "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",
+      "file": "workers-ts/src/services/admin/AdminStoreAuthorService.ts",
+      "current": {
+        "bytes": 22126,
+        "sha256": "2288db242ed675036ce1509c9a000ea71dd097c3590a9f043c4a7343a7f052d4",
+        "gitBlobSha1": "630db33775e233a58a019b7ce255c51386fd81c0"
+      },
+      "predecessor": {
+        "bytes": 21659,
+        "sha256": "1f53a07b5e98744b570205aa22e13cb04f1800c57c69f95571e6c625662b0edc",
+        "gitBlobSha1": "cc5b32896386a36414035f852f01b525a2f7c5a5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 7649,
+          "afterBytes": 1128,
+          "beforeUtf8": " legacyList(q:URLSearchParams,a:AdminAuthorityActor){const p=storeQuery(q,['page','limit','keywords','keyword','type']);if(p.keyword!==undefined&&p.keywords!==undefined)throw new ValidateException('提货点关键词别名重复');const page=storeId(p.page??1),limit=storeId(p.limit??20),keyword=p.keywords??p.keyword??'',type=p.type??'';if(page>5000||limit>100||![\"\",\"1\",\"-1\",\"2\"].includes(type)||[...keyword].length>80||/[\\u0000-\\u001f\\u007f]/u.test(keyword))throw new ValidateException('提货点筛选或分页无效');return this.transaction(a,false,false,async tx=>{const s=await this.source(tx),pattern=new RegExp(keyword.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&').replaceAll('%','.*').replaceAll('_','.'),'iu');const rows=s.rows.filter(r=>(type==='2'?r.isDel===1:r.isDel===0&&(type==='1'?r.isShow===1:type==='-1'?r.isShow===0:true))&&(!keyword||[r.id,r.name,r.introduction,r.phone,r.address,r.detailedAddress].some(v=>pattern.test(String(v))))).sort((a,b)=>b.id-a.id);return {list:rows.slice((page-1)*limit,page*limit).map(legacyRow),count:rows.length,page,limit};});}\n"
+        },
+        {
+          "offset": 9203,
+          "afterBytes": 344,
+          "beforeUtf8": " detail(id:unknown,q:URLSearchParams,a:AdminAuthorityActor){storeQuery(q);const n=storeId(id);return this.transaction(a,false,false,async tx=>{const r=(await this.source(tx)).rows.find(r=>r.id===n);if(!r)throw new NotFoundException('提货点不存在');return {info:legacyRow(r)};});}\n"
+        },
+        {
+          "offset": 18737,
+          "afterBytes": 1150,
+          "beforeUtf8": " async legacy(operation:StoreOperation,idValue:unknown,input:Record<string,unknown>,actor:AdminAuthorityActor){const id=operation==='create'?0:storeId(idValue),snapshot=await this.catalog(new URLSearchParams(),actor),row=snapshot.list.find(r=>r.id===id);if(id&&!row)throw new NotFoundException('提货点不存在');const readonly=['erp_shop_id','province','city','area','street','oblong_image','valid_time','day_start','day_end','add_time','is_del','status_name'] as const;const allowed=[...STORE_FIELDS,'id','latlng','timeVal','address2','dataVal',...readonly];if(Object.keys(input).some(k=>!allowed.includes(k as typeof allowed[number])))throw new ValidateException('旧提货点请求包含未授权字段');if(input.id!==undefined&&storeId(input.id,true)!==id)throw new ValidateException('提货点ID不一致');\n"
+        },
+        {
+          "offset": 21888,
+          "afterBytes": 233,
+          "beforeUtf8": "  const a:StoreAction={operation_id:crypto.randomUUID(),actor_id:actor.id,operation,target_id:id,revision:snapshot.revision,payload,payload_hash:''};a.payload_hash=storeActionHash(a);return this.mutate(a,actor);\n"
         }
       ]
     },
@@ -853,6 +1005,92 @@
       ]
     },
     {
+      "index": 3399,
+      "chunkStart": 3392,
+      "chunkEntriesSha256": "50d61400416d3f0f47926a5a2385d263b677d95d3dc13f3f561b4157f19d892e",
+      "file": "workers-ts/src/services/message/CustomerServiceCatalogService.ts",
+      "current": {
+        "bytes": 19512,
+        "sha256": "877c7b5c995531b616db8928e90b10fd6f6bb40f6530adbd5dbf887483fa40e0",
+        "gitBlobSha1": "6018ca16e89e5a03c1b53544106148616f162401"
+      },
+      "predecessor": {
+        "bytes": 19401,
+        "sha256": "90151327789cbd0413a0c93addf93b88fb6e43bae8c7bb160201d3e82b2c0acf",
+        "gitBlobSha1": "da46f8ea635a95980fea8d7de295ec0dd3a3d478"
+      },
+      "inverseEdits": [
+        {
+          "offset": 7607,
+          "afterBytes": 643,
+          "beforeUtf8": "    const [rows, countRows] = await Promise.all([\n      this.container.db\n        .select()\n        .from(storeServiceFeedback)\n        .where(where)\n        .orderBy(desc(storeServiceFeedback.id))\n        .limit(limit)\n        .offset(offset),\n      this.container.db\n        .select({ count: sql<number>`COUNT(*)::int` })\n        .from(storeServiceFeedback)\n        .where(where),\n    ]);\n    return {\n      data: rows.map((row) => this.formatFeedback(row)),\n      count: countRows[0]?.count ?? 0,\n      page,\n      limit,\n    };\n"
+        }
+      ]
+    },
+    {
+      "index": 3523,
+      "chunkStart": 3520,
+      "chunkEntriesSha256": "cd12dbe7be44fa1a89462047bf058344bc53e527bf2668059ac9338a62b87887",
+      "file": "workers-ts/src/services/out/OutApiService.ts",
+      "current": {
+        "bytes": 120528,
+        "sha256": "4bfc84a466156071d353e47659c490fe9d07c14bb9f779b34df7a84087c47081",
+        "gitBlobSha1": "e7eb8dfa0b74711cffb4cc4469fc009a4f985cac"
+      },
+      "predecessor": {
+        "bytes": 120521,
+        "sha256": "69ec208546fd2ecd409dfb4b814f51b1bbf5dbdb731ea2c20c26a2fa2ba0af64",
+        "gitBlobSha1": "35d87748eead2de6bc1c40997d440525c1c80709"
+      },
+      "inverseEdits": [
+        {
+          "offset": 41712,
+          "afterBytes": 119,
+          "beforeUtf8": "function outRuntimeStatus(method: string, url: string): \"available_read\" | \"available_write\" | \"not_migrated\" {\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 120521,
+          "sha256": "69ec208546fd2ecd409dfb4b814f51b1bbf5dbdb731ea2c20c26a2fa2ba0af64",
+          "gitBlobSha1": "35d87748eead2de6bc1c40997d440525c1c80709"
+        },
+        "predecessor": {
+          "bytes": 120809,
+          "sha256": "f30f32281ef796d5aae9abd20def4cdb20eff875e361a027353070bcf056b389",
+          "gitBlobSha1": "d4809429af3c590ab52440b7d1f5b4480df881c6"
+        },
+        "inverseEdits": [
+          {
+            "offset": 1108,
+            "afterBytes": 165,
+            "beforeUtf8": "import { StoreProductService, type GoodsListParams } from \"@/services/product/StoreProductService\";\n"
+          },
+          {
+            "offset": 60661,
+            "afterBytes": 138,
+            "beforeUtf8": "    const params: GoodsListParams = {\n      store_name: String(query.store_name ?? \"\").trim() || undefined,\n      cate_id: query.cate_id === undefined ? undefined : String(query.cate_id),\n      news: query.is_new === undefined || query.is_new === \"\" ? undefined : Number(query.is_new),\n      brand_id: query.brand_id === undefined ? undefined : String(query.brand_id),\n      page: positiveInteger(query.page, 1),\n      limit: Math.min(positiveInteger(query.limit, 20), MAX_PAGE_SIZE),\n    };\n    const result = await new StoreProductService(this.container, this.env).getGoodsList(params, 0);\n"
+          },
+          {
+            "offset": 61147,
+            "afterBytes": 131,
+            "beforeUtf8": "    const product = await new OutProductService(this.container).detail(id);\n"
+          },
+          {
+            "offset": 61291,
+            "afterBytes": 97,
+            "beforeUtf8": "      ...(toSnakeValue(product) as Record<string, unknown>),\n"
+          },
+          {
+            "offset": 108741,
+            "afterBytes": 25,
+            "beforeUtf8": "      }, now);\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 3649,
       "chunkStart": 3648,
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
@@ -1050,6 +1288,34 @@
           }
         ]
       }
+    },
+    {
+      "index": 4175,
+      "chunkStart": 4160,
+      "chunkEntriesSha256": "d61f66e2ef992c36334a9f0b8ef1f70664627b39a2fa8fc084753a8f2beb5b93",
+      "file": "workers-ts/test/admin-store-author-http.test.ts",
+      "current": {
+        "bytes": 17073,
+        "sha256": "6dd09d23bd745f2695618cf669d48195e7698f2981f3b2f4d8bd3f79dd7c9871",
+        "gitBlobSha1": "01606867b37738b98e911fd64cc6225fd47644e3"
+      },
+      "predecessor": {
+        "bytes": 12059,
+        "sha256": "a9930c2daf6d30ff415a14c583ff7c8166c7d816e548c6e64db96b0128fd64b5",
+        "gitBlobSha1": "46422bd883035d1eaacb06fc8822d766b7b73efb"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4099,
+          "afterBytes": 614,
+          "beforeUtf8": " async function request(path:string,method='GET',body?:unknown,id=1,options:{type?:TokenType;auth?:string;raw?:string}={}):Promise<Reply>{const token=id?(await createToken(id,options.type??'admin',options.auth??md5(pwd),env.APP_KEY)).token:'';return f.asAdmin(async()=>{const r=await app.request(path,{method,headers:{...(token?{'Authori-zation':`Bearer ${token}`} : {}),'Content-Type':'application/json'},body:options.raw??(body===undefined?undefined:JSON.stringify(body))},env);return{status:r.status,headers:r.headers,body:await r.json() as Reply['body']};});}\n"
+        },
+        {
+          "offset": 12105,
+          "afterBytes": 4964,
+          "beforeUtf8": ""
+        }
+      ]
     },
     {
       "index": 4181,
