@@ -9,6 +9,9 @@ const reads = new Map([
   ['/adminapi/supplier/home/order_channel', 'supplier_order_statistics.view'],
   ['/adminapi/supplier/home/order_type', 'supplier_order_statistics.view'],
   ['/adminapi/supplier/home/supplier', 'supplier_order_statistics.view'],
+  ['/adminapi/supplier/flowing_water/fund_record', 'supplier_bill.view'],
+  ['/adminapi/supplier/flowing_water/fund_record_info', 'supplier_bill.view'],
+  ['/adminapi/export/supplierWaterRecord', 'supplier_bill.view'],
   ['/adminapi/supplier/flowing_water/list', 'supplier_capital.view'],
   ['/adminapi/export/supplierWaterExport', 'supplier_capital.view'],
   ['/adminapi/order/invoice/chart', 'invoice.view'],
@@ -26,6 +29,10 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/marketing/activity_frame/save/:id', ['POST', 'activity_frame.manage']],
+  ['/adminapi/marketing/activity_frame/del/:id', ['DELETE', 'activity_frame.manage']],
+  ['/adminapi/marketing/activity_background/save/:id', ['POST', 'activity_background.manage']],
+  ['/adminapi/marketing/activity_background/del/:id', ['DELETE', 'activity_background.manage']],
   ['/adminapi/finance/extract/refuse/:id', ['PUT', 'extract.manage']],
   ['/adminapi/finance/extract/adopt/:id', ['PUT', 'extract.manage']],
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
@@ -42,7 +49,8 @@ export function legacyReportPermission(method: string, path: string): string | n
   const key = dynamic ? template : path;
   if (dynamic && path !== template) {
     const id = path.slice(separator);
-    if (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647) return null;
+    const create = key.endsWith('/save/:id') && id === '0';
+    if (!create && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
   }
   const read = reads.get(key);
   if (read) return ['GET', 'HEAD'].includes(method.toUpperCase()) ? read : null;
