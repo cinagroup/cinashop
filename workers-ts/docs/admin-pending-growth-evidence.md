@@ -1,0 +1,86 @@
+# 管理端用户、分销、营销、商品和装修的待补合同
+
+## 核对口径
+
+以第八批本地提交 `cbbd8b55` 的[逐条台账](../audit/legacy-api-continuation-20261211.json)中 `surfaces.admin.actionableRemaining` 为分母，逐个方法及路径对照[路由快照](../audit/legacy-route-authority.json)。表中行号均为该快照记录的原 Admin 路由行号。只使用已提交的清单、TypeScript、文档和前端夹具，未读取旧库。
+
+本次核对共 108 项，占第八批管理端 465 项待补的一部分。仅两项开关有足够证据接入确认式 GET。下表保留第八批计数，后续实装以总账为准。待核项均未据此转为退役、占位或已实现。现代相邻动作可以证明部分字段或业务约束，不能直接证明旧接口的入参与响应。
+
+| 前缀 | 第八批待补 | 本次确认可接 | 仍待核 |
+|---|---:|---:|---:|
+| `/adminapi/user` | 29 | 0 | 29 |
+| `/adminapi/agent` | 21 | 0 | 21 |
+| `/adminapi/marketing` | 31 | 2 | 29 |
+| `/adminapi/product` | 13 | 0 | 13 |
+| `/adminapi/diy` | 14 | 0 | 14 |
+| 合计 | 108 | 2 | 106 |
+
+## 用户与权益
+
+各路径相对于 `/adminapi/user/`。可对照[用户与订单逐屏复核](admin-user-order-route-parity.md)、[已有读取范围](admin-user-legacy-reads.md)及[权限和赋值事务](admin-user-legacy-assignments.md)。
+
+| 行 | 方法与路径 | 已证实范围与缺项 |
+|---|---|---|
+| 2195 | POST `batch_process` | 旧列表有批量分组、标签、等级、赠券等功能。[移动端更新](../src/services/admin/AdminMobileUserService.ts#L156)规定类型 1 至 5，前两种只收单用户，另有时长与赠券回执。桌面 `batchProcess` 的类型编号、全选筛选及排除集、逐域权限和重试范围均待核。 |
+| 2197、2324 | POST `user/save`、POST `user`、PUT `user/:id`、DELETE `user/:id` | 前者为 `save_info`，其余为资源路由。[现有编辑](../src/controllers/api/v1/AdminCrudController.ts#L754)只处理部分基础字段及关系。需区分开户与资料更新，核实账号与手机号唯一性、凭据、可写范围、注销方式及关联订单、钱包与历史的保留要求。 |
+| 2199、2201 | GET `user/syncUsers`、GET `user/type_header` | 同步目标为 `syncWechatUsers`，涉及第三方授权、分页与重复导入处理。表头统计需明确用户来源、时间和删除筛选及各项计数，现有目录筛选选项不足以确定数字。 |
+| 2203、2205、2207、2209、2211 | GET `give_level/:id`、PUT `save_give_level/:id`、GET `give_level_time/:id`、PUT `save_give_level_time/:id`、DELETE `del_level/:id` | [普通等级](php-ts-level-author-20261026.md)、[收费会员运营](admin-legacy-membership-20261211.md)和[权益内容](admin-membership-right-legacy-write-contract.md)分域。已接权益文案编辑不包含个人授予。待核 ID 对应用户还是授予记录、等级来源、时长起点、永久会员、扣减或撤销、订单与历史记录、缓存失效和逐项权限。 |
+| 2213、2320、2322、2324 | GET `edit_other/:id`、GET 与 POST `user/extend_info/:id`、GET `user/create`、GET `user/:id/edit` | [账户调整](admin-user-legacy-account.md)有严格金额、积分和幂等约束。旧表单展示余额、积分或时长的范围、动态字段来源、输入类型、校验与提交动作待核。不能把含联系方式、密码摘要或完整扩展资料的用户行传给动态表单。 |
+| 2223 | GET `spread_list/:id` | 现有详情仅提供上级和人数。直接关系、历史关系、层级、时间及独立分销授权未决，不能直接提供下级账号与手机号。 |
+| 2230、2238、2240、2242、2244、2246、2248、2250、2252 | GET `user_level/read/:id`、PUT `user_level/set_value/:id`、GET `user_level/task/:level_id`、PUT `user_level/set_task/:id`、PUT `user_level/set_task_show/:id/:is_show`、PUT `user_level/set_task_must/:id/:is_must`、GET `user_level/create_task`、POST `user_level/save_task`、DELETE `user_level/delete_task/:id` | [等级作者记录](php-ts-level-author-20261026.md#L11)记载旧普通等级任务入口已注释，task/read 目标缺失。需有效目标、任务模型、等级归属和允许修改的具体字段。分销等级任务及普通等级编辑服务不可混用。 |
+| 2262、2276 | POST `set_group`、POST `set_label` | 已接 PUT `save_set_group` 和 `save_set_label`。旧 POST 的选人参数、动态表单和提交目的未定，不能另行追加标签或覆盖分组。 |
+
+## 分销与事业部
+
+各路径相对于 `/adminapi/agent/`。[分销员名单复核](admin-video-agent-legacy-evidence.md#L23)区分推广资格、当前下级、历史流水和佣金归属。
+
+| 行 | 方法与路径 | 已证实范围与缺项 |
+|---|---|---|
+| 245、249、251、253、255、257 | GET `index`、`statistics`、`stair`、`stair/statistics`、`stair/order`、`stair/order/statistics` | `adminSpreadList` 仅按推广人数筛选且带账号电话。[本人下级](promoter-people-contract.md)和[本人订单](promoter-orders-contract.md)在付款根单、履约子单和返佣口径上不同。管理员名单资格、层级、订单归属、筛选与指标分母待核。 |
+| 247、259、261 | PUT `spread`、`stair/delete_spread/:uid`、`stair/delete_system_spread/:uid` | 需区分解除一条关系与解除系统关系。绑定模式、循环关系防护、计数、历史归因及后续待结佣金的处理未证实。 |
+| 263、265、267 | GET `look_code`、`look_xcx_code`、`look_h5_code` | 目标用户、三种渠道的场景参数、生成或缓存副作用、素材归属和第三方取码边界不清。 |
+| 269、271、334 | GET `config/edit_basics`、POST `config/save_basics`、GET `promoter/mode/:type` | [基础配置来源](admin-marketing-config-legacy-source-20260930.md#L143)指出绑定模式变化可能触发重置任务。缺分销专用字段、授权、模式值及变更副作用。不能用任意配置键或假定 GET 只作查询。 |
+| 297、299 | GET `get_level_form`、POST `give_level` | [分销等级目录](admin-distributor-levels.md)能定义等级与任务，授予指定推广员的表单、名单、身份、现有任务记录及佣金生效时间另需确认。 |
+| 309、311、313、318 | GET `division/form/:uid`、`division_agent/form/:uid`、`division_staff/form/:uid`、`division/apply/examine/:id/:type` | [现有事业部控制器](../src/controllers/api/v1/AdminDivisionController.ts#L103)有角色详情、分角色提交与独立 POST 审核。缺新建 UID 约定、上级可选范围、比率与截止时间的表单规则，`applyExamine` 是表单还是直接审批也未证实。[推广员审核](admin-promoter-legacy-review-contract.md)属于另一实体。 |
+
+## 营销、放券和积分
+
+各路径相对于 `/adminapi/marketing/`。确认可实施的两个入口都会变更状态，需显式同源确认、管理权限、版本和请求标识。旧客户端自动访问或浏览器预取不得触发变更。
+
+| 行 | 方法与路径 | 已证实范围与缺项 |
+|---|---|---|
+| 949 | GET `coupon/status/:id/:status` | **可接入。** [发行合同](admin-coupon-issue-contract.md#L9)确认原列表直接变更发行状态，未删除的 -1 可改为 0 或 1。[发行服务](../src/services/admin/AdminCouponIssueService.ts#L353)提供 `coupon.manage` 下的版本、回执、有效期和范围校验。单参数 PUT 同名前缀仍为模板失效。 |
+| 957、965、971 | GET `coupon/create/:type`、`coupon/issue/:id`、`coupon/released/:id/status` | 模板创建、发布和发行编辑的动态表单缺类型枚举、字段与选项。未绑定的发行编辑表单有 -1 限制，不能等同直接启停。[已接操作](admin-legacy-coupon-export-20261211.md)分别要求模板、发布、发行权限。 |
+| 979 | POST `coupon/user/grant` | 目标为 `StoreCouponUser/grant`。移动端 [type 3 赠券](../src/services/admin/AdminMobileUserService.ts#L594)有管理员与请求回执，但未证明桌面选人、券来源、受众限制、领取限额、重复领取及授权相同。GET `coupon/grant` 只列发行，不发券。 |
+| 1077、1095、1097 | GET `integral/category/create`、GET `integral_config/edit_basics`、POST `integral_config/save_basics` | 现有组 5 分类添加已接，未获旧动态表单。配置菜单 79 是 type 3、tab 11，[已核实缺口](admin-legacy-sign-day-contract.md#L40)包括专用字段、保存授权和副作用。拒绝跨 tab 或用通用配置代写。 |
+| 1103、1107、1109 | POST `integral/:id`、PUT `integral/set_show/:id/:is_show`、DELETE `integral/:id` | [批量添加](admin-integral-batch.md#L24)区分批量 935 与单品 958，前者无权代写。需单品建改 ID、活动及基础 SKU 身份、限量、启用资格、历史兑换订单、软删和事务回执。现有[兑换详情](integral-product-detail.md#L35)仅能佐证读取与库存约束。 |
+| 1118、1119 | GET `point_record`、POST `point_record/remark/:id` | [积分操作合同](admin-integral-legacy-operations.md)只证实 UserPoint 日志与统计。独立记录实体、记录主键和备注归属未明，不允许直接改积分流水。 |
+| 1141、1143 | POST `promotions/save_discount/:type/:id`、POST `promotions/save/:type/:id` | [限时折扣](../src/services/admin/AdminTimeDiscountService.ts#L504)和[第 N 件折扣](../src/services/admin/AdminNthDiscountService.ts#L534)的注释都将单根规则关联到 `save_discount`。仍缺两种保存动作完整的类型分工、新建 ID 约定、阶梯和循环规则的旧提交证据。 |
+| 1145 | GET `promotions/set_status/:id/:status` | **可接入。** [四类分域](admin-promotions-legacy-contract.md)可在获准管理的类型内定位平台根记录。四个服务均有 `mutate('status')`，启用前分别校验时段、范围与规则。满送还同步有效的同域平台子层级。 |
+| 1151、1153、1155、1157、1159、1161、1163、1165 | GET `video/index`、`video/info/:id`，POST `video/save/:id`，GET `video/set_status/:id/:status`、`video/set_recommend/:id/:recommend`、`video/verify/:id/:verify`、`video/take_down/:id`，DELETE `video/del/:id` | [短视频证据](admin-video-agent-legacy-evidence.md#L5)记录后台归属、审核、推荐、下架及删除状态机未明。前台详情会排除给定 ID 再随机推荐，无法作为管理详情。 |
+| 1168、1170、1172、1174、1176、1178、1180 | GET `video/comment`，GET 与 POST `video/comment/reply/:id`，GET `video/comment/get_reply/:id`，DELETE `video/comment/:id`，GET `video/comment/fictitious/:video_id`，POST `video/comment/save_fictitious` | 缺回复对象、评论树、后台删除及虚拟评论的身份和审核合同。用户本人评论删除、商品评价及上传权限不可替代。 |
+
+## 商品变更、来源及库存
+
+各路径相对于 `/adminapi/product/`。
+
+| 行 | 方法与路径 | 已证实范围与缺项 |
+|---|---|---|
+| 1493、1610 | PUT `category/set_category/:id`、GET `label_cate/:id` | [分类](admin-product-category-catalog-20261013.md#L21)与[标签分组](admin-product-label-catalog-20261013.md#L29)记载直系目标缺失、继承行为未决。编辑表单、列表和显隐操作均不能证明这两项。 |
+| 1499 | POST `import_erp_product` | [ERP 商品编码](php-ts-platform-erp-product-codes-20261112.md)只佐证编码约束。外部来源、导入范围、库存主体、去重、覆盖及失败重跑待核。 |
+| 1507 | GET `product/attrs/:id/:type` | [库存合同](php-ts-admin-stock-migration-20261015.md#L9)与[调用夹具](../test/fixtures/php-admin-source/src/api/product.js#L547)只证明单 ID 的普通 SKU。带类型目标为 `get_attrs`，类型域、活动身份和可见字段未明，不能忽略路径类型。 |
+| 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。彻底删除的引用约束、历史保留和级联范围缺失。部分字段快捷变更缺白名单和版本，不可复用整商品覆盖。 |
+| 1543、1545、1547、1549 | GET `copy_config`，POST `crawl`、`copy`、`crawl/save` | [前端夹具](../test/fixtures/php-admin-source/src/api/product.js#L237)表明涉及第三方商品获取和提交。[本地复制](../src/services/admin/AdminProductCopy.ts)验证内部来源商品和归属。外部采集配置的公开字段、授权、网络边界、映射与持久化均待核。 |
+| 1567、1569、1571 | GET `product/get_temp_keys`、`product/check_activity/:id`、`product/import_card` | [上传及活动包装](../test/fixtures/php-admin-source/src/api/product.js#L351)和[导入包装](../test/fixtures/php-admin-source/src/api/product.js#L617)仅确认用途。缺上传票据范围与寿命、SKU 编辑前的活动参与范围和阻断结果、卡密导入来源与去重回执。不能返真实密钥、默认为无活动或把 GET 绑定为库存下载。 |
+
+## DIY 读取和页面操作
+
+各路径相对于 `/adminapi/diy/`。
+
+| 行 | 方法与路径 | 已证实范围与缺项 |
+|---|---|---|
+| 528、530 | GET `get_list`、GET `get_info/:id` | [现代装修列表](../src/controllers/api/v1/AdminCrudController.ts#L2189)只取近 100 个未删、排除专用模板的页面，含原始 value 和 content。缺旧列表分页、模板与发布状态筛选、单页可编辑范围及私有素材投影，不能直接返回原始配置。 |
+| 532、534、536、538 | DELETE `del/:id`、PUT `set_status/:id`、POST `update/name/:id`、POST `save/[:id]` | [页面设置](php-ts-diy-page-settings-20261023.md)和现有行级保护只证明部分现代写入。旧动作还需核对默认模板保护、发布互斥、状态取值、可选 ID 的新建语义、名称和完整组件保存范围。 |
+| 542、544、552、554 | GET `get_category`、`get_product`、`get_by_category`、`groom_list/:type` | [现有作者选择器](php-ts-diy-list-author-20261024.md#L15)提供可选公开目标。缺旧动作对应的分类实体、商品查询、按类取数、推荐类型枚举、分页和价格口径。`get_product_category` 保存的是分类样式配置。 |
+| 548、550、560 | GET `recovery/:id`、`set_default_data/:id`、`get_routine_code/:id` | 前两项可能修改页面或初始化默认数据，需恢复来源、覆盖范围、权限和确认协议。小程序码需渠道主体、场景参数、素材访问和外部调用边界。 |
+| 593 | GET `newcomer_list` | [前台入口](../src/controllers/api/v1/DiyHomeController.ts#L53)把访客 UID 及查询传给新人服务。缺管理员选品与预览语义，不能借用登录用户资格或把 UID 固定为 0。 |
