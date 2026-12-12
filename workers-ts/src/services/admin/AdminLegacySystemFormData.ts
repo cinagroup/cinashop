@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
-import type { Container } from '@/lib/di';
+import type { Container, DbClient } from '@/lib/di';
 import { systemForm, systemFormData } from '@/models/schema';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { assertAdminAuthoritySession, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
@@ -90,26 +90,29 @@ function filters(params: URLSearchParams) {
   return { page, limit, uid, type, relation_id, start_time, end_time };
 }
 
-export async function legacyFormData(container: Container, actor: AdminAuthorityActor, id: number, query: URLSearchParams) {
-  const { page, limit, uid, type, relation_id, start_time, end_time } = filters(query);
-  return adminReadSnapshot(container, async ({ db }) => {
-    await loadAdminAuthorityReadActor(db, actor, 'config.manage');
-    const [form] = await db.select({ name: systemForm.name,
-      value: sql<string | null>`CASE WHEN octet_length(${systemForm.value}) <= 1000000 THEN ${systemForm.value} END`,
-    }).from(systemForm).where(and(eq(systemForm.id, id), eq(systemForm.isDel, 0))).limit(1);
-    if (!form) throw new NotFoundException('系统表单不存在');
-    const template = fields(form.value) ?? [];
-    const t = systemFormData;
-    const where = and(eq(t.systemFormId, String(id)), eq(t.isDel, 0), inArray(t.type, [1, 2]),
-      uid === undefined ? undefined : eq(t.uid, uid), type === undefined ? undefined : eq(t.type, type),
-      relation_id === undefined ? undefined : eq(t.relationId, relation_id),
-      start_time === undefined ? undefined : gte(t.addTime, start_time),
-      end_time === undefined ? undefined : lte(t.addTime, end_time));
-    const [count] = await db.select({ n: sql<number>`COUNT(*)::int` }).from(t).where(where);
+// List and complete-file export must use the same template, filters and
+// redaction rules. Keep all pages of a single export in one caller snapshot.
+async function source(db: DbClient, actor: AdminAuthorityActor, id: number, input: ReturnType<typeof filters>) {
+  const { limit, uid, type, relation_id, start_time, end_time } = input;
+  await loadAdminAuthorityReadActor(db, actor, 'config.manage');
+  const [form] = await db.select({ name: systemForm.name,
+    value: sql<string | null>`CASE WHEN octet_length(${systemForm.value}) <= 1000000 THEN ${systemForm.value} END`,
+  }).from(systemForm).where(and(eq(systemForm.id, id), eq(systemForm.isDel, 0))).limit(1);
+  if (!form) throw new NotFoundException('系统表单不存在');
+  const template = fields(form.value) ?? [];
+  const t = systemFormData;
+  const where = and(eq(t.systemFormId, String(id)), eq(t.isDel, 0), inArray(t.type, [1, 2]),
+    uid === undefined ? undefined : eq(t.uid, uid), type === undefined ? undefined : eq(t.type, type),
+    relation_id === undefined ? undefined : eq(t.relationId, relation_id),
+    start_time === undefined ? undefined : gte(t.addTime, start_time),
+    end_time === undefined ? undefined : lte(t.addTime, end_time));
+  const [count] = await db.select({ n: sql<number>`COUNT(*)::int` }).from(t).where(where);
+  async function read(page: number) {
     const rows = await db.select({ id: t.id, uid: t.uid, type: t.type, relation_id: t.relationId, add_time: t.addTime,
       bytes: sql<number>`COALESCE(octet_length(${t.value}), 0)`,
     }).from(t).where(where).orderBy(desc(t.id)).limit(limit).offset((page - 1) * limit);
-    if (rows.reduce((total, row) => total + row.bytes, 0) > maxPageBytes)
+    const rawBytes = rows.reduce((total, row) => total + row.bytes, 0);
+    if (rawBytes > maxPageBytes)
       throw new ValidateException('本页提交数据过大，请减少每页数量');
     const values = rows.length ? await db.select({ id: t.id, value: t.value }).from(t)
       .where(and(where, inArray(t.id, rows.map(row => row.id)))) : [];
@@ -122,6 +125,32 @@ export async function legacyFormData(container: Container, actor: AdminAuthority
     if (new TextEncoder().encode(JSON.stringify(list)).byteLength > maxPageBytes)
       throw new ValidateException('本页提交响应过大，请减少每页数量');
     assertAdminAuthoritySession(actor);
-    return { list, count: count.n, page, limit };
+    return { list, rawBytes };
+  }
+  return { count: count.n, read };
+}
+
+export async function legacyFormData(container: Container, actor: AdminAuthorityActor, id: number, query: URLSearchParams) {
+  const input = filters(query);
+  return adminReadSnapshot(container, async ({ db }) => {
+    const reader = await source(db, actor, id, input);
+    const { list } = await reader.read(input.page);
+    return { list, count: reader.count, page: input.page, limit: input.limit };
   });
+}
+
+export async function* legacyFormExportRows(db: DbClient, actor: AdminAuthorityActor, id: number, query: URLSearchParams) {
+  if (query.has('page') || query.has('limit')) throw new ValidateException('提交导出只接受筛选条件');
+  const input = { ...filters(query), limit: 100 };
+  await loadAdminAuthorityReadActor(db, actor, 'system_form.export');
+  const reader = await source(db, actor, id, input);
+  if (reader.count > 5000) throw new ValidateException('提交数据超过5000条，请先缩小筛选范围');
+  let totalBytes = 0;
+  for (let page = 1, offset = 0; offset < reader.count; page++, offset += input.limit) {
+    const { list, rawBytes } = await reader.read(page);
+    if (list.length !== Math.min(input.limit, reader.count - offset)) throw new ValidateException('提交导出数据不完整');
+    totalBytes += rawBytes;
+    if (totalBytes > 16 * 1024 * 1024) throw new ValidateException('提交数据过大，请先缩小筛选范围');
+    yield* list;
+  }
 }
