@@ -9,20 +9,20 @@
 | 接口域 | 旧路由 | 原待补 | 本轮新增 | 现可执行 | 已注册但不可用 | 退役 | 现待补 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | api | 457 | 4 | 0 | 446 | 6 | 1 | 4 |
-| admin | 1153 | 689 | 214 | 663 | 15 | 0 | 475 |
+| admin | 1153 | 689 | 224 | 673 | 15 | 0 | 465 |
 | supplier | 182 | 31 | 3 | 142 | 0 | 12 | 28 |
 | kefu | 63 | 0 | 0 | 60 | 0 | 3 | 0 |
 | out | 41 | 0 | 0 | 41 | 0 | 0 | 0 |
 | erp | 8 | 8 | 0 | 0 | 0 | 0 | 8 |
-| 合计 | 1904 | 732 | 217 | 1352 | 21 | 16 | 515 |
+| 合计 | 1904 | 732 | 227 | 1362 | 21 | 16 | 505 |
 
-[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 只列其中已核实的部分合同缺口，不能再加一次。按七个检查点，累计补入 120、155、166、179、198、201、217 条，剩余 612、577、566、553、534、531、515 条。带 supplier 前缀的平台后台接口仍要求管理员身份。第六批的三条位于供应商独立接口域。
+[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 只列其中已核实的部分合同缺口，不能再加一次。按八个检查点，累计补入 120、155、166、179、198、201、217、227 条，剩余 612、577、566、553、534、531、515、505 条。带 supplier 前缀的平台后台接口仍要求管理员身份。第六批的三条位于供应商独立接口域。
 
 ## 供应商自用接口
 
 [供应商发票与余项](supplier-api-remaining-evidence.md)列出三条已补读取和其余 28 条的证据。列表、状态统计和按申请 ID 取订单使用 `supplier.order.view`，租户只取自已验证的供应商会话。先筛已付款的自有履约单和完整商品集，确认归属、发票唯一性和归档状态。付款主单、其他供应商子单、其他用户或模板 ID 不能代替指定申请。见[独立的合成租户测试](../test/supplier-invoice-legacy-http.test.ts)和[双层源码还原](../test/supplier-owned-metadata-route-predecessor.test.ts)。
 
-## 平台后台的 214 条入口
+## 平台后台的 224 条入口
 
 | Admin 路径首段 | 数量 | 业务边界和记录 |
 | --- | ---: | --- |
@@ -38,9 +38,11 @@
 | setting | 18 | [签到天数组](admin-legacy-sign-day-contract.md)、 [运费模板](admin-legacy-shipping-writes-20261211.md)、[外部接口目录](admin-legacy-out-read.md)、[存储元数据](admin-legacy-storage.md)、[会员及平台通知目录](admin-legacy-notification-catalog.md) |
 | system | 5 | [系统表单、受限答卷和状态操作](admin-system-form-legacy-operations.md) |
 | product | 5 | [商品范围、上下架、配送和标签选择](admin-legacy-product-selection-20261211.md) |
-| export | 11 | [秒杀、砍价和积分订单](admin-legacy-catalog-export.md)、[充值、佣金及发票](admin-finance-legacy-exports.md)、 [资金和积分](admin-legacy-ledger-entry.md)、[拼团](admin-legacy-coupon-export-20261211.md)、[供应商流水](admin-supplier-reports-legacy.md)和[账单](admin-supplier-bills-legacy.md) |
+| export | 15 | [平台商品](admin-legacy-product-export-contract.md)、[事业部订单](admin-division-order-export.md)、[快递公司和脱敏答卷](admin-legacy-reference-export.md)、 [秒杀、砍价和积分订单](admin-legacy-catalog-export.md)、[充值、佣金及发票](admin-finance-legacy-exports.md)、 [资金和积分](admin-legacy-ledger-entry.md)、[拼团](admin-legacy-coupon-export-20261211.md)、[供应商流水](admin-supplier-reports-legacy.md)和[账单](admin-supplier-bills-legacy.md) |
 | agent | 4 | [等级和任务明细测试](../test/admin-legacy-distributor-detail-http.test.ts)、[推广员审核](admin-promoter-legacy-review-contract.md) |
 | file | 2 | [附件分类与当前上传方式](admin-legacy-directory-contract.md) |
+| work | 4 | [企业微信部门、群成员、渠道码和客户群群发](admin-legacy-work-directory.md) |
+| menus、logo | 2 | [当前账号菜单和平台标识](admin-legacy-header.md) |
 | freight | 2 | [快递公司详情和创建表单](admin-legacy-express-resource.md) |
 | city | 1 | [地区子级选择](admin-legacy-directory-contract.md) |
 
@@ -70,3 +72,5 @@
 第六批合并复核覆盖 29 个文件、559 项测试，全部通过。对起点以来变更的 215 个 TypeScript 文件按项目配置单独诊断，未发现类型错误。
 
 第七批的源码、路由和清单复核覆盖 29 个文件，561 项通过。快递回归 115 项、导出权限回归 34 项、签到回归 34 项、活动导出回归 40 项和财务导出专项 8 项分别通过。
+
+第八批的来源与路由复核 29 个文件、561 项通过。企业微信及导出权限 87 项、管理导航和权限 44 项、商品导出及目录 54 项、物流公司和答卷相关 35 项、事业部与财务导出 14 项分别通过。各项含交叉回归，不能简单相加。
