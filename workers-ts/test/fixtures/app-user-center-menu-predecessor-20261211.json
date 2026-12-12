@@ -1,0 +1,48 @@
+{
+  "file": "workers-ts/src/services/content/UserCenterDesignReadService.ts",
+  "index": 3323,
+  "chunkStart": 3296,
+  "chunkEntriesSha256": "4780e3db2250a933f0fd4b4c0a54977a420cfab8cb928e9025cc9439e9a61c66",
+  "current": {
+    "bytes": 11694,
+    "sha256": "ad92b9e0fa09f25a14b563718637365a9ef0a9357f96af26d40ca746dff9403f",
+    "gitBlobSha1": "f77aecad4c88d5c85087813a208e2a2703566961"
+  },
+  "predecessor": {
+    "bytes": 11350,
+    "sha256": "64220510fe8a7045e819b119aa986e54a1355d2840a1103872738f65d9f6531f",
+    "gitBlobSha1": "d26fcecebbbe2efbc89b6cd36c70822c842c6129"
+  },
+  "inverseEdits": [
+    {
+      "offset": 1951,
+      "afterBytes": 648,
+      "beforeUtf8": ""
+    },
+    {
+      "offset": 5316,
+      "afterBytes": 212,
+      "beforeUtf8": "  const groupLists=new Map<string,Array<{original:Record<string,unknown>;flat:Record<string,unknown>;row:typeof systemGroupData.$inferSelect}>>();\n"
+    },
+    {
+      "offset": 5878,
+      "afterBytes": 152,
+      "beforeUtf8": "    if(!candidates.length){issues.push(`user_center_${name}_missing`);groupLists.set(name,[]);continue;}\n    const data=catalog.data.filter(item=>item.gid===candidates[0].id),items=[];\n"
+    },
+    {
+      "offset": 6117,
+      "afterBytes": 590,
+      "beforeUtf8": "    for(const item of data){const original=decodeUserCenterObject(item.value);if(!original||![0,1].includes(item.status))return reject(`user_center_${name}_value_invalid`);if(item.status===1)items.push({original,flat:flattenUserCenterGroup(original),row:item});}\n    if(name==='routine_my_menus')for(const item of items){const type=item.flat.type;if(type!==undefined&&![1,2,'1','2'].includes(type as number|string))return reject('user_center_menu_type_invalid');if(typeof type==='string')issues.push('user_center_menu_type_normalized');}\n    groupLists.set(name,items);\n"
+    },
+    {
+      "offset": 7445,
+      "afterBytes": 76,
+      "beforeUtf8": "    const savedBlock=object(source?.[module]),groupName=module==='poster'?'routine_my_banner':'routine_my_menus';\n    const groupRows=groupLists.get(groupName)!.filter(item=>{if(module==='poster')return true;const type=item.flat.type===undefined?historicalMerchantTargets.has(String(item.flat.url))?2:1:Number(item.flat.type);if(item.flat.type===undefined)issues.push('user_center_menu_type_defaulted');return type===(module==='menu'?1:2);});\n"
+    },
+    {
+      "offset": 8051,
+      "afterBytes": 158,
+      "beforeUtf8": "      if(module!=='poster'&&original.type!==undefined&&original.type!==(module==='menu'?1:2))issues.push(`user_center_${module}_type_normalized`);\n"
+    }
+  ]
+}

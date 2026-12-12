@@ -16,6 +16,21 @@ const object=(value:unknown):Record<string,unknown>|null=>value!==null&&typeof v
 export function decodeUserCenterObject(value:string|null){return decodeProductDetailDesign(value);}
 export function flattenUserCenterGroup(source:Record<string,unknown>){return Object.fromEntries(Object.entries(source).map(([key,item])=>[key,object(item)&&Object.hasOwn(item as object,'value')?(item as Record<string,unknown>).value:item]));}
 const historicalMerchantTargets=new Set(['/kefu/mobile_list','/pages/store_spread/index','/pages/admin/order_cancellation/index','/pages/admin/order/index','/pages/admin/work/index','/pages/admin/distribution/index']);
+// Legacy PHP treats the string "0" as empty too. Only empty scalar values
+// use the historical destination fallback. A menu type never grants access.
+function legacyMenuType(item:Record<string,unknown>,issues:string[]):1|2|null {
+  const type=item.type;
+  if(type===undefined||type===null||type===false||type===0||type===''||type==='0'){
+    issues.push('user_center_menu_type_defaulted');
+    return typeof item.url==='string'&&historicalMerchantTargets.has(item.url)?2:1;
+  }
+  if(type===1||type===2)return type;
+  if(type==='1'||type==='2'){
+    issues.push('user_center_menu_type_normalized');
+    return type==='1'?1:2;
+  }
+  return null;
+}
 export async function userCenterDesignCatalog(tx:DbClient){
   const member=await tx.select({id:systemDise.id,templateName:systemDise.templateName,type:systemDise.type,isDel:systemDise.isDel,status:systemDise.status,isShow:systemDise.isShow,version:systemDise.version,updateTime:systemDise.updateTime,xmin:sql<string>`xmin::text`,
     value:sql<string|null>`CASE WHEN octet_length(${systemDise.value})<=${USER_CENTER_MAX_BYTES} THEN ${systemDise.value} ELSE NULL END`,valueBytes:sql<number|null>`octet_length(${systemDise.value})`})
@@ -36,17 +51,28 @@ export async function projectUserCenterDesign(tx:DbClient,catalog:Awaited<Return
   const source=row?decodeUserCenterObject(row.value):null;
   if(row&&!source)return reject('user_center_member_value_invalid');
   if(catalog.data.length>USER_CENTER_MAX_ROWS*3)return reject('user_center_group_rows_overflow');
-  const groupLists=new Map<string,Array<{original:Record<string,unknown>;flat:Record<string,unknown>;row:typeof systemGroupData.$inferSelect}>>();
+  type GroupItem={original:Record<string,unknown>;flat:Record<string,unknown>;row:typeof systemGroupData.$inferSelect};
+  const groupLists:Record<UserCenterListModule,GroupItem[]>={poster:[],menu:[],merMenu:[]};
   for(const name of USER_CENTER_GROUP_NAMES){
     const candidates=catalog.groups.filter(group=>group.configName.trim().toLowerCase()===name);
     if(candidates.length>1)return reject(`user_center_${name}_duplicate`);
     if(candidates[0]&&(candidates[0].id<=0||candidates[0].configName!==name))return reject(`user_center_${name}_identity_invalid`);
-    if(!candidates.length){issues.push(`user_center_${name}_missing`);groupLists.set(name,[]);continue;}
-    const data=catalog.data.filter(item=>item.gid===candidates[0].id),items=[];
+    if(!candidates.length){issues.push(`user_center_${name}_missing`);continue;}
+    const data=catalog.data.filter(item=>item.gid===candidates[0].id);
     if(data.length>USER_CENTER_MAX_ROWS)return reject(`user_center_${name}_overflow`);
-    for(const item of data){const original=decodeUserCenterObject(item.value);if(!original||![0,1].includes(item.status))return reject(`user_center_${name}_value_invalid`);if(item.status===1)items.push({original,flat:flattenUserCenterGroup(original),row:item});}
-    if(name==='routine_my_menus')for(const item of items){const type=item.flat.type;if(type!==undefined&&![1,2,'1','2'].includes(type as number|string))return reject('user_center_menu_type_invalid');if(typeof type==='string')issues.push('user_center_menu_type_normalized');}
-    groupLists.set(name,items);
+    for(const item of data){
+      const original=decodeUserCenterObject(item.value);
+      if(!original||![0,1].includes(item.status))return reject(`user_center_${name}_value_invalid`);
+      if(item.status!==1)continue;
+      const flat=flattenUserCenterGroup(original);
+      let module:UserCenterListModule='poster';
+      if(name==='routine_my_menus'){
+        const type=legacyMenuType(flat,issues);
+        if(type===null)return reject('user_center_menu_type_invalid');
+        module=type===2?'merMenu':'menu';
+      }
+      groupLists[module].push({original,flat,row:item});
+    }
   }
   const value=cloneUserCenterDesign();
   for(const key of ['member','order','orderStatic','poster','menu','merMenu'] as const){
@@ -59,8 +85,7 @@ export async function projectUserCenterDesign(tx:DbClient,catalog:Awaited<Return
   // List source IDs bind a single incoming item to the whole three-authority revision.
   // A missing legacy list can use its real group rows, with an explicit diagnostic.
   for(const module of ['poster','menu','merMenu'] as const){
-    const savedBlock=object(source?.[module]),groupName=module==='poster'?'routine_my_banner':'routine_my_menus';
-    const groupRows=groupLists.get(groupName)!.filter(item=>{if(module==='poster')return true;const type=item.flat.type===undefined?historicalMerchantTargets.has(String(item.flat.url))?2:1:Number(item.flat.type);if(item.flat.type===undefined)issues.push('user_center_menu_type_defaulted');return type===(module==='menu'?1:2);});
+    const savedBlock=object(source?.[module]),groupRows=groupLists[module];
     const backfill=!savedBlock||!Object.hasOwn(savedBlock,'list');
     const rawList=backfill?groupRows.map(item=>item.flat):savedBlock.list;
     if(backfill&&groupRows.length)issues.push(`user_center_${module}_group_backfill`);
@@ -68,7 +93,7 @@ export async function projectUserCenterDesign(tx:DbClient,catalog:Awaited<Return
     const list=[];
     for(let index=0;index<rawList.length;index++){
       const original=object(rawList[index]);if(!original)return reject(`user_center_${module}_item_invalid`);
-      if(module!=='poster'&&original.type!==undefined&&original.type!==(module==='menu'?1:2))issues.push(`user_center_${module}_type_normalized`);
+      if(!backfill&&module!=='poster'&&original.type!==undefined&&original.type!==(module==='menu'?1:2))issues.push(`user_center_${module}_type_normalized`);
       let pic=original.pic;if(Array.isArray(pic)&&pic.length===1&&typeof pic[0]==='string'){pic=pic[0];issues.push(`user_center_${module}_legacy_picture_array`);}
       const sourceId=await themeHash({revision:catalog.revision,module,index});
       const item={sourceId,name:original.name??original.title??'',pic:pic??'',url:original.url??'',...(module==='poster'?{}:{type:module==='menu'?1:2})};

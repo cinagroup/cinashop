@@ -96,7 +96,7 @@ const cityManifestMember=(file:string,chunkStart:number)=>
 
 // Historical App inventory only. Pin both complete images before admitting
 // a reverse edit. Do not replace the file or the live source seen by other tests.
-interface PickingDdlMember {
+interface ObservedByteEdits {
  file:string; index:number; chunkStart:number; chunkEntriesSha256:string;
  current:Image; predecessor:Image;
  inverseEdits:{offset:number; afterBytes:number; beforeUtf8:string}[];
@@ -106,7 +106,7 @@ if(sha(pickingDdlRaw)!=='7a90c2cee1327150c1a5f924a8f1cf2e63a283a0b4fc4ce024b9281
  throw Error('App picking and DDL inverse inventory differs');
 const pickingDdlProof = immutable(JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(pickingDdlRaw)) as {
  schema:string; currentCommit:string; currentTree:string; predecessorCommit:string; predecessorTree:string;
- members:PickingDdlMember[];
+ members:ObservedByteEdits[];
 });
 if(pickingDdlProof.schema!=='app-supplier-picking-ddl-predecessors/v1'
  ||pickingDdlProof.currentCommit!=='41c53383fc904cf69238e1e5df592100ee6d91c8'
@@ -117,7 +117,7 @@ if(pickingDdlProof.schema!=='app-supplier-picking-ddl-predecessors/v1'
  throw Error('App picking and DDL historical scope differs');
 // Presale and group-buy outboxes share the same original 32-file inventory.
 // Their only permitted inverse restores the exact String.raw declaration.
-const outboxMembers: readonly PickingDdlMember[] = immutable([
+const outboxMembers: readonly ObservedByteEdits[] = immutable([
   {
     "file": "workers-ts/src/migrations/pinkSuccessNotice.ts",
     "index": 2723,
@@ -165,23 +165,31 @@ const outboxMembers: readonly PickingDdlMember[] = immutable([
     ]
   }
 ]);
-const pickingDdlMember = (file:string,chunkStart:number) =>
+// The original App inventory records this service byte for byte. Recreate
+// that one historical input without changing its live menu projection.
+const menuRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-user-center-menu-predecessor-20261211.json'));
+if(sha(menuRaw)!=='3000236d9f72dfcfcdedd08ab49bb91c3252bc4e735b65b91c60d8f1ebe12e41')throw Error('App user center menu historical proof differs');
+const menuService=immutable(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(menuRaw)) as ObservedByteEdits);
+if(menuService.file!=='workers-ts/src/services/content/UserCenterDesignReadService.ts'
+  ||menuService.index!==3323||menuService.chunkStart!==3296)throw Error('App user center menu scope differs');
+const editedMember = (file:string,chunkStart:number) =>
+ file===menuService.file && chunkStart===menuService.chunkStart ? menuService :
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
-function projectPickingDdlPredecessor(native:Uint8Array,row:PickingDdlMember):Buffer{
- if(!matches(native,row.current))throw Error('App picking and DDL complete current source differs');
+function projectObservedByteEdits(native:Uint8Array,row:ObservedByteEdits,label:string):Buffer{
+ if(!matches(native,row.current))throw Error('App '+label+' complete current source differs');
  const parts:Uint8Array[]=[];
  let cursor=0;
  for(const {offset,afterBytes,beforeUtf8} of row.inverseEdits){
   if(!Number.isSafeInteger(offset)||!Number.isSafeInteger(afterBytes)||offset<cursor||afterBytes<0
     ||offset+afterBytes>native.length||(!afterBytes&&!beforeUtf8))
-   throw Error('App picking and DDL inverse boundaries differ');
+   throw Error('App '+label+' inverse boundaries differ');
   parts.push(native.subarray(cursor,offset),Buffer.from(beforeUtf8));
   cursor=offset+afterBytes;
  }
  const predecessor=Buffer.concat([...parts,native.subarray(cursor)]);
- if(!matches(predecessor,row.predecessor))throw Error('App picking and DDL complete predecessor source differs');
+ if(!matches(predecessor,row.predecessor))throw Error('App '+label+' complete predecessor source differs');
  return predecessor;
 }
 
@@ -189,7 +197,7 @@ const cityTimestampMember = (file:string,chunkStart:number) =>
  chunkStart===cityTimestampChunk.start?cityTimestampChunk.members.find(member=>member.file===file):undefined;
 export const isAppObservedUnchangedHistoricalSource=(file:string,chunkStart:number):boolean =>
  (file===proof.file&&chunkStart===proof.chunkStart)||cityTimestampMember(file,chunkStart)!==undefined
- ||pickingDdlMember(file,chunkStart)!==undefined||cityManifestMember(file,chunkStart)!==undefined;
+ ||editedMember(file,chunkStart)!==undefined||cityManifestMember(file,chunkStart)!==undefined;
 function matches(bytes:Uint8Array,image:Image):boolean{
  return bytes.byteLength===image.bytes&&sha(bytes)===image.sha256&&blob(bytes)===image.gitBlobSha1;
 }
@@ -216,19 +224,19 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(!isAppObservedUnchangedHistoricalSource(file,chunkStart))
   throw Error('App observed unchanged file not in exact chunk scope');
  const reviewedCityTimestamp=cityTimestampMember(file,chunkStart);
- const pickingDdl=pickingDdlMember(file,chunkStart);
+ const edited=editedMember(file,chunkStart);
  const cityManifest=cityManifestMember(file,chunkStart);
- const reviewed=pickingDdl??cityManifest??reviewedCityTimestamp;
+ const reviewed=edited??cityManifest??reviewedCityTimestamp;
  if(reviewed){
-  const label=pickingDdl?'picking and DDL':cityManifest?'city manifest':'city timestamp';
+  const label=edited===menuService?'user center menu':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(!Buffer.from(native).equals(Buffer.from(checkpoint)))
    throw Error('App '+label+' native and checkpoint images differ');
-  const predecessor=pickingDdl?projectPickingDdlPredecessor(native,pickingDdl):
+  const predecessor=edited?projectObservedByteEdits(native,edited,label):
     cityManifest?projectTimestampPredecessor(native,cityManifest,label):
     file===runnerFile?projectTimestampPredecessor(native,runnerProof,'city timestamp runner'):projectCityTimestampManifestPredecessor(native);
   const digest=sha(predecessor),entries=Object.entries(original.observed_unchanged);
   const member=entries[reviewed.index];
-  const chunkDigest=pickingDdl?.chunkEntriesSha256??cityManifest?.chunkEntriesSha256??cityTimestampChunk.entriesSha256;
+  const chunkDigest=edited?.chunkEntriesSha256??cityManifest?.chunkEntriesSha256??cityTimestampChunk.entriesSha256;
   if(entries.length!==candidate.observedCount||sha(JSON.stringify(entries))!==candidate.observedEntriesSha256
     ||reviewed.index<chunkStart||reviewed.index>=chunkStart+candidate.chunkSize
     ||sha(JSON.stringify(entries.slice(chunkStart,chunkStart+candidate.chunkSize)))!==chunkDigest
