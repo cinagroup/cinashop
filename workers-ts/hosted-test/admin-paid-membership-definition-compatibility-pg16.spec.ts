@@ -221,8 +221,11 @@ it("reads exactly the current definitions with live admin authorization, complet
       for (const token of [viewer.token,userManager.token,oldNumeric.token])
         expect((await request("/adminapi"+path,token,"POST")).body,path).toMatchObject({status:400011,data:null});
     }
+    for (const token of [userManager.token,oldNumeric.token])
+      expect((await request("/adminapi/user/member_scan",token)).body).toMatchObject({status:400011,data:null});
+    expect((await request("/adminapi/user/member_scan?uid=1",viewer.token)).body).toMatchObject({status:400,data:null});
     for (const [method,path] of [
-      ["GET","/user/member_scan"],
+      ["POST","/user/member_scan"], ["GET","/user/member_scan/1"],
     ]) expect((await request("/adminapi"+path,manager.token,method)).body.status,path).toBe(501);
     expect(await snapshot()).toEqual(before);
 
