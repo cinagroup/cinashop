@@ -4,7 +4,9 @@ import { adminUserWriteReplay, systemLog, user, userBill, userMoney } from '@/mo
 import { normalizeOutRequestKey, outRequestHash } from '@/services/out/OutIdempotency';
 import type { MobileUserCoreExpectation } from '@/services/user/MobileUserManagementCore';
 import { NotFoundException, ValidateException } from '@/utils/errors';
-import { withAdminAuthorityWriteTx, loadAdminAuthorityLiveActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { adminReadSnapshot } from './AdminReadSnapshot';
+import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
+import { adminAuthorityWriteError, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx, loadAdminAuthorityLiveActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { applyAdminUserFinanceInTx, parseAdminUserFinanceInput, type AdminUserFinanceInput } from './AdminMobileUserService';
 import { existingDirectoryUser } from './AdminLegacyUserReadService';
 
@@ -65,6 +67,32 @@ async function verifyFinance(tx: DbClient, actor: number, input: AdminUserFinanc
 
 export class AdminLegacyUserAccountService {
   constructor(private readonly container: Container, private readonly actor: AdminAuthorityActor) {}
+
+  editOther(raw: string | undefined) {
+    const uid = target(raw);
+    return adminReadSnapshot(this.container, async ({ db }) => {
+      await loadAdminAuthorityReadActor(db, this.actor, 'user.manage');
+      // A target check, not a balance quote. The PUT locks and reads the
+      // account again and owns all balance/points arithmetic and replay.
+      const [account] = await db.select({ uid: user.uid }).from(user)
+        .where(and(eq(user.uid, uid), existingDirectoryUser())).limit(1);
+      if (!account) throw new NotFoundException('用户不存在');
+      await assertAdminLegacyProductReadDeadline(db, this.actor);
+      return {
+        title: '调整用户账户 #' + account.uid, method: 'PUT', action: 'user/update_other/' + account.uid,
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        rules: [
+          { type: 'radio', field: 'type', title: '账户', value: 1,
+            options: [{ label: '余额', value: 1 }, { label: '积分', value: 2 }] },
+          { type: 'radio', field: 'status', title: '操作', value: 1,
+            options: [{ label: '增加', value: 1 }, { label: '减少', value: 2 }] },
+          { type: 'input', field: 'number', title: '金额或积分数量', value: '',
+            props: { maxlength: 13, placeholder: '余额最多两位小数，积分为正整数' },
+            validate: [{ required: true, message: '请输入大于零的调整数量' }] },
+        ],
+      };
+    }).catch(adminAuthorityWriteError);
+  }
 
   status(raw: string | undefined, rawStatus: string | undefined) {
     const uid = target(raw);

@@ -23,6 +23,11 @@ export async function status(c: C) {
   return jsonOk(c, null, '设置成功');
 }
 
+export async function editOther(c: C) {
+  if (new URL(c.req.url).search) throw new ValidateException('账户调整表单不接受查询参数');
+  return jsonOk(c, await service(c).editOther(c.req.param('id')));
+}
+
 export async function updateOther(c: C) {
   const admin = c.get('adminInfo');
   if (!admin) throw new ValidateException('管理员身份不存在');

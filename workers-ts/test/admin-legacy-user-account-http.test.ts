@@ -78,6 +78,61 @@ describe('desktop Admin user status and shared finance receipt', () => {
       logs: await f.db.select().from(systemLog).orderBy(systemLog.id) };
   }
 
+  it('prepares a target-only form without reading back balances, then reuses the exact PUT replay contract', async () => {
+    const path = base + 'edit_other/1';
+    const before = await snapshot();
+    async function load() {
+      const res = await f.request(path, manage);
+      expect(res.headers.get('cache-control')).toBe('private, no-store');
+      const result = await res.json() as { status: number; data: {
+        title: string; action: string; method: string; headers: Record<string, string>;
+        rules: { field: string; value: string | number; options?: {value: number}[] }[];
+      } };
+      expect(result.status).toBe(200);
+      expect(JSON.stringify(result)).not.toMatch(/private-|13800000001|1\.20|balance|now_money|integral|pwd/);
+      expect(Object.keys(result.data).sort()).toEqual(['action', 'headers', 'method', 'rules', 'title']);
+      expect(result.data).toMatchObject({ method: 'PUT', action: 'user/update_other/1' });
+      expect(result.data.headers['Idempotency-Key']).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      return result.data;
+    }
+    const form = await load(), second = await load();
+    expect(form.headers).not.toEqual(second.headers);
+    expect(form.rules.slice(0, 2).map(rule => rule.options?.map(option => option.value))).toEqual([[1, 2], [1, 2]]);
+    const fields = Object.fromEntries(form.rules.map(rule => [rule.field, rule.value]));
+    expect(fields).toEqual({ status: 1, type: 1, number: '' });
+    expect(await snapshot()).toEqual(before);
+    const submit = (number: string) => write('/adminapi/' + form.action, { ...fields, number }, undefined, form.method, manage, form.headers);
+    expect(await submit('')).toMatchObject({ status: 400, data: null });
+    expect(await snapshot()).toEqual(before);
+    expect(await submit('2.31')).toMatchObject({ status: 200, data: { balance: '3.51', idempotent: false } });
+    expect(await submit('2.31')).toMatchObject({ status: 200, data: { idempotent: true } });
+    expect(await submit('2.32')).not.toMatchObject({ status: 200 });
+    expect(await write('/adminapi/' + second.action, { ...fields, type: 2, status: 2, number: '2' }, undefined,
+      second.method, manage, second.headers)).toMatchObject({ status: 200, data: { kind: 'integral', balance: 1 } });
+    const after = await snapshot();
+    expect(after.money).toHaveLength(1); expect(after.points).toHaveLength(1);
+    expect(after.receipts).toHaveLength(2); expect(after.logs).toHaveLength(2);
+  });
+
+  it('denies account targeting by query, deleted users and credentials without management', async () => {
+    const path = base + 'edit_other/', before = await snapshot();
+    for (const role of [null, 'customer', other, view]) {
+      const denied = await f.request(path + '1', role);
+      expect(denied.headers.get('cache-control')).toBe('private, no-store');
+      expect(await denied.json()).toMatchObject({ status: role === null ? ApiErrorCode.ERR_LOGIN
+        : role === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH, data: null });
+    }
+    for (const id of ['0', '01', '1?uid=2', '%31', '2147483648'])
+      expect(await (await f.request(path + id, manage)).json()).toMatchObject({ status: 400, data: null });
+    for (const id of ['3', '4', '7'])
+      expect(await (await f.request(path + id, manage)).json()).toMatchObject({ status: 404, data: null });
+    const head = await f.request(path + '1', manage, 'HEAD');
+    expect(await head.text()).toBe('');
+    expect(requiredAdminPermission('HEAD', path + '1')).toBe(manage);
+    expect(requiredAdminPermission('PUT', path + '1')).toBeNull();
+    expect(await snapshot()).toEqual(before);
+  });
+
   it('preserves user.manage numeric grants and denies other identities without opening a write session', async () => {
     const permissions = new AdminPermissionService(f.session.container);
     expect(new Set(await permissions.resolveRulePermissionKeys(numeric))).toEqual(new Set([view, manage]));

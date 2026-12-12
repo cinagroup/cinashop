@@ -17,6 +17,6 @@
 ## 同目录仍待核实
 
 - `set_group` 和 `set_label` 是单独的 POST 动作。现有依据只证实 `save_set_*` 提交，未证实前者的表单规则、筛选范围和选中用户传递，未映射为重复提交。
-- `edit_other/:id` 的 GET 表单仍缺字段与选项证据。两个 PUT 操作已单独实现，见[用户状态与账户调整](admin-user-legacy-account.md)。
+- `edit_other/:id` 的 GET 现已和对应 PUT 表单联测，见[用户状态与账户调整](admin-user-legacy-account.md)。
 - `give_level`、`give_level_time`、`del_level` 及提交动作需确认普通等级、付费会员时长和历史记录的各自语义。付费会员独立权限不能由旧用户菜单推导。`user/extend_info`、通用用户编辑和创建还缺扩展字段可见性、账号唯一性及有效写字段依据。
 - [普通会员等级作者记录](php-ts-level-author-20261026.md) 已说明原 PHP 普通等级定义的 task/read 目标缺失，任意 set_value 也未恢复，不作为已实现接口。推广列表缺口见[读取记录](admin-user-legacy-reads.md)。
