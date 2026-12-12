@@ -4,6 +4,8 @@
 
 第十七至十九批补入[商品规格](admin-legacy-product-attributes.md)、[装修选择器](admin-legacy-diy-selectors.md)、[页面重命名](admin-legacy-diy-rename.md)、[用户昵称](admin-legacy-user-profile.md)和[推广名册及下级](admin-legacy-promoter-directory.md)。
 
+第二十二批根据签入的旧营销客户端确认[三种优惠券模板表单](admin-legacy-marketing-form-contract.md#通用品类和商品券模板)的类型映射。
+
 第十四批已增加[事业部三种角色表单](admin-legacy-division-role-forms.md)和[积分商品](admin-legacy-integral-product.md)的保存、显隐与删除。第十六批另见[用户来源统计](admin-legacy-user-source-header.md)和[商品活动依赖](admin-legacy-product-activity-check.md)。
 
 ## 核对口径

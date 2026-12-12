@@ -1,10 +1,11 @@
 # 积分分类与优惠券动态表单
 
-本批在平台管理员端恢复三条表单读取。旧路径、目标和提交动词取自[签入的路由清单](../audit/legacy-route-authority.json)，字段与约束采用当前管理端能实际提交的合同。下面的路径省略 `/adminapi/marketing/`。仅 GET 返回表单，HEAD 执行相同鉴权与读取但不返回正文。
+平台管理员端先恢复三条表单读取，第二十二批根据签入的旧客户端补入优惠券新增表单。旧路径、目标和提交动词取自[签入的路由清单](../audit/legacy-route-authority.json)，字段与约束采用当前管理端能实际提交的合同。下面的路径省略 `/adminapi/marketing/`。仅 GET 返回表单，HEAD 执行相同鉴权与读取但不返回正文。
 
 | 旧路由行 | 读取 | 提交 | 管理员权限 |
 | --- | --- | --- | --- |
 | 1077、1079 | `integral/category/create` | POST `integral/category` | `integral_category.manage` |
+| 957、959 | `coupon/create/:type` | POST `coupon/save` | `coupon_template.manage` |
 | 965、967 | `coupon/issue/:id` | POST `coupon/issue/:id` | `coupon_template_issue.manage` 和 `coupon_template.view` |
 | 971、973 | `coupon/released/:id/status` | PUT `coupon/released/status/:id` | `coupon.manage` |
 
@@ -24,4 +25,14 @@
 
 [合成 HTTP 测试](../test/admin-legacy-marketing-form-http.test.ts)使用真实 JWT、角色、Hono 路由、内存 PostgreSQL 和提交服务，覆盖跨权限、读取前撤权、禁止缓存、只读快照、规范 ID、过期与已删对象、提交重放、版本冲突及写入结果。相邻历史测试把 `category/create` 与数字详情分开，区分发布读取和同路径提交，保留其他未支持动作的拒绝。托管 PG16 两个读取夹具保留原有身份和无写入断言。发行直接状态命令已独立支持，夹具中持有 `coupon.manage` 的 Bearer 缺少确认时应返回 400。
 
-路由行 957 的 `GET coupon/create/:type` 仍待核实。现有依据能确认旧模板有通用、品类、商品三类范围，也能确认现代保存使用 `scope_type=0/1/2`。签入资料没有给出旧 URL 参数的可选值或它与范围的映射，且旧选品对象与当前商品 ID 数组不同。保留待补，继续索取原调用参数与表单提交转换的证据，不将该项列为退役或已支持。
+## 通用、品类和商品券模板
+
+以前缺少路由行 957 的类型枚举。复核[已签入的管理端 marketing.js](../audit/bargain-records-source-binding-20261027.json#L20)后，确认该段 JS 的第 24 至 34 行中 couponCreateApi(type) 发起不带查询的 GET，注释把 0、1、2 分别定义为通用、品类和商品。该片段 SHA-256 为 `bef418a916c1b5df20399b882593755dd7da13d630a98d888c09cb7853728f73`。这三种范围共用一条模板路由。只对这个入口允许 0 类型，其他 ID 校验维持原约束。平台管理员还须有独立模板管理权。发行管理、模板发布、相邻数字菜单和模板只读均无权打开此表单。
+
+表单按[当前模板编辑器的初始值](../../view/admin-ts/src/pages/marketing/CouponTemplates.vue#L47)返回标题、固定 scope_type、category_id、product_ids、面额、使用门槛、有效天数、排序、状态和本次 request_id。面额、大于等于零的门槛使用十进制字符串，有效期为 1 至 3650 天。模板创建不发行实例或发券。原 JS 能确定创建入口和范围，不能证明旧动态表单的全部控件和原对象序列化。兼容调用端需按[当前写入合同](../src/services/admin/AdminCouponTemplateInput.ts)传编号。
+
+- 通用券表单隐藏分类和商品，提交 0 和空数组。
+- 品类券在同一快照使用[活动分类树](../src/services/admin/AdminSeckillActivityData.ts#L18)投影可见平台分类。选项提供编号、名称及父级，提交一个正整数。父级隐藏的子项不允许选择。
+- 商品券在 product_ids 规则的 source 提供现行 GET `marketing/coupon-templates/products` 的分页选项，按 keyword、page、limit 查找，使用 list 行的 store_name 显示、id 作为值。提交去重的数字编号数组，最多 100 个，逗号连接后至多 500 字符。禁止直接提交对象、已删商品或分类与商品混用。
+
+调用 POST `marketing/coupon/save` 时服务端重新校验当前分类和商品。打开表单不保留写权限或锁定候选，request_id 用于创建请求重放。表单类型控制初始编辑范围，既有保存动作仍按模板管理权验证完整请求，不把隐藏字段作为授权凭据。新增合成联测从三个 GET 读取初值，选取真实候选，提交并核对持久化、请求重放、范围变化冲突、无发行副作用和错误权限。
