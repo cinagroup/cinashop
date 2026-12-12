@@ -23,7 +23,7 @@ import {
   userLabelRelation,
 } from "@/models/schema";
 import { normalizeOutRequestKey, outRequestHash } from "@/services/out/OutIdempotency";
-import {applyMobileUserState,applyMobileUserFinance,applyMobileUserMembership,applyMobileUserCoupons} from '@/services/user/MobileUserManagementCore';
+import {type MobileUserCoreExpectation,applyMobileUserState,applyMobileUserFinance,applyMobileUserMembership,applyMobileUserCoupons} from '@/services/user/MobileUserManagementCore';
 import { NotFoundException, ValidateException } from "@/utils/errors";
 
 const MAX_PAGE = 1_000_000;
@@ -45,6 +45,7 @@ export interface AdminMobileUserActor {
   id: number;
   name: string;
   ip: string;
+  auditMethod?: "PUT";
 }
 
 export interface AdminUserFinanceInput {
@@ -335,7 +336,7 @@ async function recordReplay(
     adminName: actor.name.slice(0, 64),
     path: auditPath(operation, key),
     page: "/user",
-    method: "POST",
+    method: actor.auditMethod ?? "POST",
     action: `${subject};request_sha256=${hash}`,
     ip: actor.ip.slice(0, 45),
     type: AUDIT_TYPE,
@@ -362,6 +363,25 @@ async function recordStateAudit(
     type: AUDIT_TYPE,
     addTime: now,
   });
+}
+
+/** Both Admin verbs share one administrator, operation and UUID namespace.
+ * The caller owns the transaction and passes the normalized input and key. */
+export async function applyAdminUserFinanceInTx(
+  tx: DbClient,
+  actor: AdminMobileUserActor,
+  input: AdminUserFinanceInput,
+  key: string,
+  expected?: (facts: MobileUserCoreExpectation) => void,
+) {
+  const hash = await outRequestHash({ operation: "finance", input });
+  const subject = `uid=${input.uid}`;
+  if (await replayed(tx, actor, "finance", key, hash)) {
+    return { uid: input.uid, idempotent: true };
+  }
+  const linkId = (await outRequestHash({ actor: actor.id, operation: "finance", key })).slice(0,32);
+  return applyMobileUserFinance(tx,input,linkId,async event =>
+    recordReplay(tx,actor,"finance",key,hash,subject,event.evidence,event.now), { expected });
 }
 
 export class AdminMobileUserService {
@@ -532,15 +552,9 @@ export class AdminMobileUserService {
   ) {
     const input = parseAdminUserFinanceInput(rawUid, value);
     const key = normalizeOutRequestKey(requestKeyValue);
-    const hash = await outRequestHash({ operation: "finance", input });
-    const subject = `uid=${input.uid}`;
     return withTx(this.container, async (tx) => {
       await transactionLimits(tx);
-      if (await replayed(tx, actor, "finance", key, hash)) {
-        return { uid: input.uid, idempotent: true };
-      }
-      const linkId = (await outRequestHash({ actor: actor.id, operation: "finance", key })).slice(0,32);
-      return applyMobileUserFinance(tx,input,linkId,async event => recordReplay(tx,actor,"finance",key,hash,subject,event.evidence,event.now));
+      return applyAdminUserFinanceInTx(tx, actor, input, key);
     });
   }
 
