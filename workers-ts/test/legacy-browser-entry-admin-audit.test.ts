@@ -31,7 +31,8 @@ describe('D313 actual legacy product-category style GET route audit',()=>{
   expect(report.frontendSources).toHaveLength(130);
   for(const row of [{file:report.backend.file,sha256:report.backend.sha256},...report.backend.rootRouteSources,...report.frontendSources]){
    const physical=readFileSync(resolve(root,row.file),'utf8');
-   const predecessor=projectAdminProductShippingTemplatePredecessor(row.file,physical).replace(/\r\n?/gu,'\n');
+   const freightSource=projectAdminPromoterListPredecessor(row.file,physical);
+   const predecessor=projectAdminProductShippingTemplatePredecessor(row.file,freightSource).replace(/\r\n?/gu,'\n');
    expect(sha(Buffer.from(predecessor)),row.file).toBe(row.sha256);
   }
   const prior=restore(raw);
