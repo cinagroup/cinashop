@@ -247,6 +247,9 @@ export class WechatQrcodeAdminService {
     const id = integerValue(idValue, "分类 ID", { min: 1 });
     await withTx(this.container, async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${CATEGORY_LOCK})`);
+      // Serialize the reference check with saveChannel's category validation
+      // and assignment, so a new channel cannot race a category retirement.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(${CHANNEL_LOCK})`);
       const category = await tx
         .select<Pick<typeof wechatQrcodeCate, 'id'>>({ id: wechatQrcodeCate.id })
         .from(wechatQrcodeCate)
@@ -260,7 +263,10 @@ export class WechatQrcodeAdminService {
         .where(and(eq(wechatQrcode.cateId, id), eq(wechatQrcode.isDel, 0)))
         .limit(1);
       if (used[0]) throw new ValidateException("该分组下有渠道码，暂不能删除");
-      await tx.update(wechatQrcodeCate).set({ isDel: 1 }).where(eq(wechatQrcodeCate.id, id));
+      const [retired] = await tx.update(wechatQrcodeCate).set({ isDel: 1 })
+        .where(and(eq(wechatQrcodeCate.id, id), eq(wechatQrcodeCate.isDel, 0)))
+        .returning({ id: wechatQrcodeCate.id });
+      if (!retired) throw new NotFoundException("渠道码分类不存在");
     });
   }
 
@@ -285,7 +291,12 @@ export class WechatQrcodeAdminService {
     const where = and(...conditions);
     const [rows, totals] = await Promise.all([
       this.container.db
-        .select()
+        .select({
+          id: wechatQrcode.id, uid: wechatQrcode.uid, name: wechatQrcode.name, image: wechatQrcode.image,
+          cateId: wechatQrcode.cateId, labelId: wechatQrcode.labelId, type: wechatQrcode.type,
+          follow: wechatQrcode.follow, scan: wechatQrcode.scan, addTime: wechatQrcode.addTime,
+          continueTime: wechatQrcode.continueTime, endTime: wechatQrcode.endTime, status: wechatQrcode.status,
+        })
         .from(wechatQrcode)
         .where(where)
         .orderBy(desc(wechatQrcode.id))
@@ -330,7 +341,7 @@ export class WechatQrcodeAdminService {
         : [],
       channelIds.length
         ? this.container.db
-            .select({ thirdId: qrcode.thirdId, ticket: qrcode.ticket, url: qrcode.url, status: qrcode.status })
+            .select({ thirdId: qrcode.thirdId, hasTicket: sql<boolean>`${qrcode.ticket} <> ''`, url: qrcode.url, status: qrcode.status })
             .from(qrcode)
             .where(and(eq(qrcode.thirdType, "wechatqrcode"), inArray(qrcode.thirdId, channelIds)))
         : [],
@@ -367,7 +378,7 @@ export class WechatQrcodeAdminService {
           status: row.status,
           nickname: relatedUser?.nickname ?? "",
           avatar: relatedUser?.avatar ?? "",
-          provisioning: provision?.ticket && provision.url && provision.status === 1 ? "ready" : "pending",
+          provisioning: provision?.hasTicket && provision.url && provision.status === 1 ? "ready" : "pending",
         };
       }),
       count: totals[0]?.count ?? 0,
@@ -553,7 +564,7 @@ export class WechatQrcodeAdminService {
         .leftJoin(user, eq(user.uid, wechatQrcodeRecord.uid))
         .where(eq(wechatQrcodeRecord.qid, qid))
         .groupBy(wechatQrcodeRecord.uid, user.nickname, user.avatar, user.userType)
-        .orderBy(desc(max(wechatQrcodeRecord.addTime)))
+        .orderBy(desc(max(wechatQrcodeRecord.addTime)), desc(wechatQrcodeRecord.uid))
         .limit(limit)
         .offset((page - 1) * limit),
       this.container.db

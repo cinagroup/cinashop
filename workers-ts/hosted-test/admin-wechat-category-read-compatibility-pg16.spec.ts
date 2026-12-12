@@ -1,4 +1,5 @@
 import { expect,it,vi } from "vitest";
+import { ApiErrorCode } from "../src/utils/errors";
 import { AdminPermissionService } from "../src/services/admin/AdminPermissionService";
 import { WechatQrcodeAdminService } from "../src/services/wechat/WechatQrcodeAdminService";
 import { OfficialAccountQrcodeService } from "../src/services/wechat/OfficialAccountQrcodeService";
@@ -63,8 +64,18 @@ it("reads only stored local channel category names through exact historic routes
       legacy+"/cate/create/%31",legacy+"/cate/create/"+a+"?owner=1"]){
       const invalid=await f.request(path,viewer.token);expect(invalid.body.status,path).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
-    for(const [suffix,method] of [["/cate/save","POST"],["/cate/del/"+a,"DELETE"],["/info/"+a,"GET"],["/list","GET"],
-      ["/user_list/"+a,"GET"],["/statistic/"+a,"GET"],["/save/"+a,"POST"],["/set_status/"+a+"/1","PUT"]])
+    for(const [suffix,method] of [["/cate/save","POST"],["/cate/del/"+a,"DELETE"],["/list","GET"],
+      ["/user_list/"+a,"GET"],["/statistic/"+a,"GET"]]){
+      const deniedTokens=[opaque.token,unrelated.token,speechOnly.token];
+      if(method!=="GET")deniedTokens.push(viewer.token,prior.token);
+      for(const token of deniedTokens){
+        const denied=await f.request(legacy+suffix,token,method);
+        expect(denied.body,suffix).toMatchObject({status:ApiErrorCode.ERR_AUTH,data:null});
+        expect(denied.cache).toBe("private, no-store");
+      }
+    }
+    for(const [suffix,method] of [["/cate/save","PUT"],["/cate/del/"+a,"POST"],["/info/"+a,"GET"],["/list","PUT"],
+      ["/user_list/"+a,"PUT"],["/statistic/"+a,"POST"],["/save/"+a,"POST"],["/set_status/"+a+"/1","PUT"],["/del/"+a,"DELETE"]])
       expect((await f.request(legacy+suffix,manager.token,method)).body.status,suffix).toBe(501);
     await f.head(legacy+"/cate/create/"+a,viewer.token);
     expect(await snapshot()).toEqual(before);for(const spy of spies)expect(spy).not.toHaveBeenCalled();

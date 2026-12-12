@@ -65,7 +65,7 @@ describe("exact historic platform speechcraft and local WeChat category definiti
         expect(requiredAdminPermission("GET",path)).toBeNull();
     }
     for(const path of [speech+"/0",speech+"/01",speech+"/%31",speech+"/2147483648",speech+"/create",speech+"/0/edit",speech+"/1/edit/extra",
-      category+"/create",category+"/1/edit",qr+"/save",qr+"/del/1",qr+"/create/0",qr+"/create/:other","/adminapi/app/wechat_qrcode/list","/adminapi/app/wechat_qrcode/user_list/1"])
+      category+"/create",category+"/1/edit",qr+"/save",qr+"/del/1",qr+"/create/0",qr+"/create/:other","/adminapi/app/wechat_qrcode/list/1","/adminapi/app/wechat_qrcode/user_list/0"])
       expect(requiredAdminPermission("GET",path)).toBeNull();
     expect(requiredAdminPermission("GET","/adminapi/app/wechat/reply")).toBe("wechat_content.view");
     expect(requiredAdminPermission("GET","/adminapi/app/wechat/menu")).toBe("wechat_menu.view");
@@ -192,18 +192,25 @@ describe("exact historic platform speechcraft and local WeChat category definiti
       }
       for(const [path,method,key] of [[speech,"DELETE","speechcraft.manage"],[speech+"/7","POST","speechcraft.manage"],
         [category,"PUT","speechcraft.manage"],[category+"/8","PATCH","speechcraft.manage"],[category+"/8/edit","GET","speechcraft.manage"],
-        [qr+"/save","POST","wechat_qrcode.manage"],[qr+"/del/9","DELETE","wechat_qrcode.manage"],
-        ["/adminapi/app/wechat_qrcode/info/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/list","GET","wechat_qrcode.manage"],
-        ["/adminapi/app/wechat_qrcode/user_list/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/statistic/9","GET","wechat_qrcode.manage"]])
+        [qr+"/save","PUT","wechat_qrcode.manage"],[qr+"/del/9","POST","wechat_qrcode.manage"],
+        ["/adminapi/app/wechat_qrcode/info/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/list","POST","wechat_qrcode.manage"],
+        ["/adminapi/app/wechat_qrcode/user_list/9","PUT","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/statistic/9","DELETE","wechat_qrcode.manage"]])
         expect((await request(app,path,key,method)).body.status,path).toBe(501);
+      for(const [path,method] of [[qr+"/save","POST"],[qr+"/del/9","DELETE"],["/adminapi/app/wechat_qrcode/list","GET"],
+        ["/adminapi/app/wechat_qrcode/user_list/9","GET"],["/adminapi/app/wechat_qrcode/statistic/9","GET"]]){
+        const key=method==="GET"?"speechcraft.manage":"wechat_qrcode.view";
+        expect((await request(app,path,key,method)).body,path).toMatchObject({status:400011,data:null});
+      }
       for(const spy of spies)expect(spy).not.toHaveBeenCalled();
       const source=readFileSync("src/routes/adminapi.ts","utf8");
-      expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/app\/wechat(?:\/speechcraft(?:cate)?|_qrcode\/cate)(?:\/[^"]*)?)"/g)].map(m=>[m[1],m[2]])).toEqual([
+      expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/app\/wechat(?:\/speechcraft(?:cate)?|_qrcode)(?:\/[^"]*)?)"/g)].map(m=>[m[1],m[2]])).toEqual([
         ["get","/app/wechat/speechcraft"],["get","/app/wechat/speechcraft/:id"],["get","/app/wechat/speechcraft/:id/edit"],
         ["get","/app/wechat/speechcraftcate"],["get","/app/wechat/speechcraftcate/:id"],
         ["post","/app/wechat/speechcraft"],["put","/app/wechat/speechcraft/:id"],["delete","/app/wechat/speechcraft/:id"],
         ["post","/app/wechat/speechcraftcate"],["put","/app/wechat/speechcraftcate/:id"],["delete","/app/wechat/speechcraftcate/:id"],
         ["get","/app/wechat_qrcode/cate/list"],["get","/app/wechat_qrcode/cate/create/:id"],
+        ["post","/app/wechat_qrcode/cate/save"],["delete","/app/wechat_qrcode/cate/del/:id"],["get","/app/wechat_qrcode/list"],
+        ["get","/app/wechat_qrcode/user_list/:qid"],["get","/app/wechat_qrcode/statistic/:qid"],
       ]);
     }finally{vi.restoreAllMocks();}
   });

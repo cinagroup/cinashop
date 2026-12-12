@@ -2,15 +2,15 @@ import { ValidateException } from "@/utils/errors";
 
 const SPEECH="/adminapi/app/wechat/speechcraft";
 const CATEGORY=SPEECH+"cate";
-const QR_CATEGORY="/adminapi/app/wechat_qrcode/cate";
+const QR="/adminapi/app/wechat_qrcode";
+const QR_CATEGORY=QR+"/cate";
 type DefinitionRead="speech-list"|"speech-detail"|"speech-edit-detail"|"category-list"|"category-detail"|"qr-category-list"|"qr-category-detail";
 
-/** Narrowly isolated from prior reply/menu aliases and from QR channels,
- * customer feedback and actual/private customer-service sessions. */
+/** Reserve legacy platform and channel routes independently from menu grants. */
 export function legacySpeechcraftCategoryReadNamespace(route:string){
   return route==="app/wechat/speechcraft" || route.startsWith("app/wechat/speechcraft/")
     || route==="app/wechat/speechcraftcate" || route.startsWith("app/wechat/speechcraftcate/")
-    || route==="app/wechat_qrcode/cate" || route.startsWith("app/wechat_qrcode/cate/");
+    || route==="app/wechat_qrcode" || route.startsWith("app/wechat_qrcode/");
 }
 
 function canonicalInteger(value:string,max=2_147_483_647,allowZero=false){
@@ -26,15 +26,23 @@ function idSuffix(path:string,prefix:string,edit:boolean,permission=false){
   return edit ? suffix.endsWith("/edit") && admittedId(suffix.slice(0,-5),permission) : admittedId(suffix,permission);
 }
 
-export function legacySpeechcraftCategoryReadRequestPermission(method:string,path:string): "speechcraft.view"|"speechcraft.manage"|"wechat_qrcode.view"|null{
+export function legacySpeechcraftCategoryReadRequestPermission(method:string,path:string): "speechcraft.view"|"speechcraft.manage"|"wechat_qrcode.view"|"wechat_qrcode.manage"|null{
   const verb=method.toUpperCase();
   if(verb==="POST" && (path===SPEECH || path===CATEGORY))return "speechcraft.manage";
   if((verb==="PUT" || verb==="DELETE") && (idSuffix(path,SPEECH,false,true) || idSuffix(path,CATEGORY,false,true)))
     return "speechcraft.manage";
+  if((verb==="POST" && path===QR_CATEGORY+"/save") ||
+    (verb==="DELETE" && idSuffix(path,QR_CATEGORY+"/del",false,true)))return "wechat_qrcode.manage";
   if(!["GET","HEAD"].includes(verb))return null;
   if(path===SPEECH || idSuffix(path,SPEECH,false,true) || idSuffix(path,SPEECH,true,true)
     || path===CATEGORY || idSuffix(path,CATEGORY,false,true))return "speechcraft.view";
-  if(path===QR_CATEGORY+"/list" || idSuffix(path,QR_CATEGORY+"/create",false,true))return "wechat_qrcode.view";
+  if(path===QR_CATEGORY+"/list" || idSuffix(path,QR_CATEGORY+"/create",false,true) || path===QR+"/list")return "wechat_qrcode.view";
+  for(const prefix of [QR+"/user_list/",QR+"/statistic/"]){
+    if(path.startsWith(prefix)){
+      const qid=path.slice(prefix.length);
+      return qid===":qid" || canonicalInteger(qid) ? "wechat_qrcode.view" : null;
+    }
+  }
   return null;
 }
 function validText(value:string,raw:number,characters:number){
