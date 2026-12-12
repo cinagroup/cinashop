@@ -29,8 +29,12 @@ function validName(value: string) {
   return Boolean(value) && value === value.trim() && [...value].length <= 16
     && !/[<>\p{Cc}\u202A-\u202E\u2066-\u2069]/u.test(value);
 }
-function parse(body: Record<string, unknown>) {
-  if (Object.keys(body).length !== 2 || !Object.hasOwn(body, 'version') || !Object.hasOwn(body, 'nickname')
+function parse(body: Record<string, unknown>, uid: number) {
+  // putUserApi builds the path from data.uid, then sends the same object.
+  // The URL remains authoritative even when the caller echoes this field.
+  const echoed = Object.hasOwn(body, 'uid');
+  if (echoed && body.uid !== uid && body.uid !== String(uid)) throw new ValidateException('用户编号与路径不一致');
+  if (Object.keys(body).length !== (echoed ? 3 : 2) || !Object.hasOwn(body, 'version') || !Object.hasOwn(body, 'nickname')
     || typeof body.version !== 'string' || !/^[a-f0-9]{64}$/u.test(body.version)) throw new ValidateException('请提交昵称和资料版本');
   const nickname = profileText(body.nickname, 16, '昵称', false);
   if (!validName(nickname)) throw new ValidateException('昵称格式无效');
@@ -76,7 +80,7 @@ export class AdminLegacyUserProfileService {
   }
 
   update(raw: string | undefined, body: Record<string, unknown>) {
-    const uid = target(raw), input = parse(body);
+    const uid = target(raw), input = parse(body, uid);
     return withAdminAuthorityWriteTx(this.container, this.actor, permission, async (tx, live) => {
       platform(live);
       const before = await writeState(tx, uid);

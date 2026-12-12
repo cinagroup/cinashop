@@ -159,6 +159,28 @@ it('never echoes overlong, contact-like or unsafe old values and requires an exp
   expect((await snapshot()).logs).toHaveLength(4);
 });
 
+it('accepts the exact UID echoed by putUserApi while retaining actor, path and version checks', async () => {
+  const { input } = await form(), body = { ...input, uid: 1, nickname: '新昵称' };
+  const before = await snapshot();
+  for (const uid of [2, '2', 0, -1, '01', '+1', '1.0', '1 ', '1e0', '2147483648', null, true, [1], { id: 1 }])
+    expect((await put({ ...body, uid })).status, String(uid)).toBe(400);
+  for (const invalid of [{ ...body, id: 1 }, { ...body, phone: 'x' }, { uid: '1', nickname: '新昵称' },
+    '{"uid":1,"u\\u0069d":1,"version":"' + input.version + '","nickname":"新昵称"}'])
+    expect((await put(invalid)).status).toBe(400);
+  expect((await put(body, base + '2')).status).toBe(400);
+  expect((await put({ ...body, uid: '2' }, base + '2')).status).toBe(409);
+  expect((await put(body, update, view)).status).toBe(ApiErrorCode.ERR_AUTH);
+  expect((await put(body, update, numericManage)).status).toBe(409);
+  expect(await snapshot()).toEqual(before);
+  expect((await put(body, base + body.uid)).status).toBe(200);
+  expect((await put(body)).status).toBe(409);
+  const next = { ...(await form()).input, uid: '1', nickname: '另一个昵称' };
+  expect((await put(next, base + next.uid)).status).toBe(200);
+  const after = await snapshot();
+  expect(after.users).toEqual(before.users.map(row => row.uid === 1 ? { ...row, nickname: next.nickname } : row));
+  expect(after.logs).toHaveLength(2);
+});
+
 it('refuses alternate targets, ambiguous fields and attempts to write other domains', async () => {
   const before = await snapshot(), { input } = await form();
   for (const suffix of ['0', '01', '%31', '-1', '2147483648']) {
@@ -168,7 +190,7 @@ it('refuses alternate targets, ambiguous fields and attempts to write other doma
   expect((await send(edit + '?uid=2', manage, 'GET')).status).toBe(400);
   expect((await send(edit, manage, 'GET', undefined, { 'content-length': '1' })).status).toBe(400);
   expect((await put(input, update + '?uid=2')).status).toBe(400);
-  for (const key of ['id', 'uid', 'phone', 'account', 'pwd', 'avatar', 'mark', 'status', 'integral', 'level', 'group_id', 'label_id',
+  for (const key of ['id', 'phone', 'account', 'pwd', 'avatar', 'mark', 'status', 'integral', 'level', 'group_id', 'label_id',
     'real_name', 'card_id', 'now_money', 'spread_uid', 'division_id', 'extend_info', 'extendInfo', 'level_extend_info'])
     expect((await put({ ...input, [key]: 1 })).status, key).toBe(400);
   for (const nickname of ['', ' ', ' leading', 'tail ', 'a\nb', '<b>x', 'a\u202eb', '过'.repeat(17), false, null, {}, ['昵称']])
