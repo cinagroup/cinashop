@@ -1,5 +1,7 @@
 # 管理端用户、分销、营销、商品和装修的待补合同
 
+本页保留当时的数字与证据。已接入的后续动作见[第十至十三批记录](legacy-api-continuation-20261211.md#第十至十三批的实际变更)，当前待补项以[逐条清单](../audit/legacy-api-continuation-20261211.json)为准。
+
 ## 核对口径
 
 以第八批本地提交 `cbbd8b55` 的[逐条台账](../audit/legacy-api-continuation-20261211.json)中 `surfaces.admin.actionableRemaining` 为分母，逐个方法及路径对照[路由快照](../audit/legacy-route-authority.json)。表中行号均为该快照记录的原 Admin 路由行号。只使用已提交的清单、TypeScript、文档和前端夹具，未读取旧库。
