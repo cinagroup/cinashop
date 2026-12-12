@@ -43,7 +43,7 @@ describe('unchanged App entries with exact route, membership and merge predecess
       : Buffer.from(projectMigrationMergeInput(file, decodeMembershipAuditBytes(checkpoint)));
     const project = (live: Uint8Array, accepted: Uint8Array, catalog = observed_unchanged, chunk = start) =>
       projectAppObservedUnchangedDigest(file, chunk, live, accepted, { observed_unchanged: catalog });
-    expect(native.equals(checkpoint)).toBe(true);
+    expect(Buffer.from(native).equals(Buffer.from(checkpoint))).toBe(true);
     expect(entries[index]).toEqual([file, sha(original)]);
     expect(sha(native)).not.toBe(sha(original));
     expect(project(native, checkpoint)).toBe(sha(original));

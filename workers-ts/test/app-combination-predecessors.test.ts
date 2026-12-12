@@ -7,7 +7,7 @@ import { projectAppObservedUnchangedDigest } from './helpers/appObservedUnchange
 
 const root = resolve(import.meta.dirname, '../..');
 const raw = readFileSync(resolve(root, 'workers-ts/audit/wechat-app-author-source-binding-20261028.json'));
-const { observed_unchanged } = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)) as {
+const { observed_unchanged } = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw)) as {
   observed_unchanged: Record<string, string>;
 };
 const entries = Object.entries(observed_unchanged);
