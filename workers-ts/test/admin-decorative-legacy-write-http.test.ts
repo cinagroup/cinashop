@@ -90,7 +90,8 @@ describe('versioned decorative promotion writes at historic Admin paths', () => 
         const method = suffix.startsWith('save') ? 'POST' : 'DELETE';
         expect((await call(prefix + suffix, manager, method, body())).status, suffix).toBe(400);
       }
-      for (const suffix of ['set_status/8/1', 'save/8', 'del/8']) {
+      expect((await call(prefix + 'set_status/8/1', manager, 'GET')).status).toBe(400);
+      for (const suffix of ['save/8', 'del/8']) {
         const reply = await f.request(prefix + suffix, manager);
         expect(await reply.json()).toMatchObject({ status: 501, data: null });
       }
@@ -170,4 +171,69 @@ describe('versioned decorative promotion writes at historic Admin paths', () => 
     } finally { await f.exec('DROP TRIGGER reject_log ON system_log'); }
     expect((await call(prefix + 'save/' + id, actor, 'POST', update)).status).toBe(200);
   });
+
+  for (const { key, other, type, view, edit } of families) {
+    it(key + ' requires a matching explicit decision, owner, version and request identity for status changes', async () => {
+      const manager = key + '.manage', prefix = base(key);
+      const created = await call(prefix + 'save/0', manager, 'POST', body());
+      const id = created.data.id, path = prefix + 'set_status/' + id + '/';
+      const read = async () => (await call(prefix + 'info/' + id, view, 'GET')).data.info;
+      const first = await read(), before = await snapshot();
+      const headers = (status: number, revision: string, target = id) => ({
+        'X-Confirm-Marketing-Status': key + ':' + target + ':' + status,
+        'X-Admin-Operation-Id': crypto.randomUUID(), 'X-Admin-Revision': revision,
+      });
+      const off = headers(0, first.revision);
+      const request = (state: number, actor: string | null, extra: Record<string, string>) =>
+        call(path + state, actor, 'GET', undefined, extra);
+      const initialSessions = session.mock.calls.length;
+      for (const actor of [null, 'customer', view, key + '.view', other + '.manage', 'activity.manage']) {
+        const expected = actor === null ? ApiErrorCode.ERR_LOGIN : actor === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH;
+        expect((await request(0, actor, off)).status).toBe(expected);
+      }
+      for (const invalid of [other + ':' + id + ':0', key + ':' + id + ':1', key + ':999:0'])
+        expect((await request(0, manager, { ...off, 'X-Confirm-Marketing-Status': invalid })).status).toBe(400);
+      for (const [name, value] of [['Sec-Purpose', 'prefetch'], ['Sec-Fetch-Mode', 'navigate'], ['Origin', 'https://other.invalid'],
+        ['Sec-Fetch-Site', 'cross-site'], ['Referer', 'https://other.invalid/link']])
+        expect((await request(0, manager, { ...off, [name]: value })).status).toBe(400);
+      for (const suffix of ['0/0', '01/0', '2147483648/0', '%31/0', id + '/01', id + '/2', id + '/0?owner=7'])
+        expect((await call(prefix + 'set_status/' + suffix, manager, 'GET', undefined, off)).status).toBe(400);
+      const head = await f.request(path + '0', manager, 'HEAD', undefined, off);
+      expect(await head.text()).toBe(''); expect(head.headers.get('Cache-Control')).toContain('no-store');
+      expect(session).toHaveBeenCalledTimes(initialSessions);
+      for (const invalid of [{ 'X-Admin-Operation-Id': '' }, { 'X-Admin-Revision': '' }, { 'X-Admin-Revision': 'X'.repeat(64) }] as const)
+        expect((await request(0, manager, { ...off, ...invalid })).status).toBe(400);
+      for (const target of [110 + type, 120 + type, 130 + type, 999])
+        expect((await call(prefix + 'set_status/' + target + '/0', manager, 'GET', undefined, headers(0, first.revision, target))).status).toBe(404);
+      expect((await call(base(other) + 'set_status/' + id + '/0', other + '.manage', 'GET', undefined,
+        { ...off, 'X-Confirm-Marketing-Status': other + ':' + id + ':0' })).status).toBe(404);
+      expect(await snapshot()).toEqual(before);
+      const disabled = await request(0, edit, off);
+      expect(disabled).toEqual({ status: 200, msg: '操作成功', data: { id } });
+      expect(await request(0, edit, off)).toEqual(disabled);
+      expect((await request(1, edit, { ...off, 'X-Confirm-Marketing-Status': key + ':' + id + ':1' })).status).toBe(409);
+      expect((await request(1, manager, headers(1, first.revision))).status).toBe(409);
+      const second = await read();
+      expect(second).toMatchObject({ id, status: 0 }); expect(second.revision).not.toBe(first.revision);
+      const on = headers(1, second.revision), after = await snapshot();
+      expect(after.logs).toHaveLength(before.logs.length + 1);
+      expect(after.links).toEqual(before.links);
+      await f.db.update(storeProduct).set({ isShow: 0 }).where(eq(storeProduct.id, 1));
+      try { expect((await request(1, manager, on)).status).toBe(400); }
+      finally { await f.db.update(storeProduct).set({ isShow: 1 }).where(eq(storeProduct.id, 1)); }
+      await f.exec("CREATE OR REPLACE FUNCTION fail_status() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'private-status-error'; END; $$");
+      await f.exec('CREATE TRIGGER reject_status AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION fail_status()');
+      try {
+        expect(await request(1, manager, on)).toEqual({ status: 500, msg: '系统繁忙,请稍后再试', data: null });
+        expect(await snapshot()).toEqual(after);
+      } finally { await f.exec('DROP TRIGGER reject_status ON system_log'); }
+      expect(await request(1, manager, on)).toEqual(disabled);
+      expect(await read()).toMatchObject({ id, status: 1 });
+      const result = await snapshot();
+      expect(result.logs.slice(before.logs.length)).toMatchObject([0, 1].map(() =>
+        ({ type: key, action: expect.stringContaining('status;id=' + id + ';payload=') })));
+      expect(result.items.filter(row => row.id !== id)).toEqual(before.items.filter(row => row.id !== id));
+      expect(result.links).toEqual(before.links);
+    });
+  }
 });

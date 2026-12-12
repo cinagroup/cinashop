@@ -1,7 +1,8 @@
-import type { Context, MiddlewareHandler } from "hono";
+import type { Context } from "hono";
 import type { AppVariables, Env } from "@/env";
 import { PromoterApplicationService, type PromoterApplicationAdminActor } from "@/services/agent/PromoterApplicationService";
-import { ApiErrorCode, AuthException, ValidateException } from "@/utils/errors";
+import { ValidateException } from "@/utils/errors";
+import { privateConfirmedAdminGet } from "@/middleware/private-confirmed-admin-get";
 import { legacyWriteBody } from "@/middleware/private-exact-admin-write";
 import { jsonOk } from "@/utils/json";
 import { readBoundedJsonObject } from "@/utils/request-body";
@@ -43,40 +44,17 @@ function actor(c: C): PromoterApplicationAdminActor {
   return { id: admin.id, method: c.req.method as PromoterApplicationAdminActor['method'] };
 }
 
-/** This one historic GET changes account privileges. A navigable URL, a
- * prefetch or an ambient credential must never express a review decision. */
-export const privateLegacyReview: MiddlewareHandler<{ Bindings: Env; Variables: AppVariables }> = async (c, next) => {
-  c.header("Cache-Control", "private, no-store");
-  c.header("Pragma", "no-cache");
-  const request = c.req.raw, url = new URL(request.url), headers = request.headers;
+export const privateLegacyReview = privateConfirmedAdminGet("X-Confirm-Promoter-Review", (c, url) => {
   const id = c.req.param("id"), uid = c.req.param("uid"), status = c.req.param("status");
   const integer = (value: string | undefined) => !!value && /^[1-9][0-9]{0,9}$/u.test(value) && Number(value) <= 2_147_483_647;
-  if (request.method !== "GET" || !integer(id) || !integer(uid) || !["1", "2"].includes(status ?? "")
-    || url.pathname !== `/adminapi/agent/promoter/apply/examine/${id}/${uid}/${status}`
-    || request.body !== null || headers.has("transfer-encoding") || (headers.get("content-length") ?? "0") !== "0")
-    throw new ValidateException("申请审核路径或方式无效");
-  const bearer = [headers.get("Authorization"), headers.get("Authori-zation")].filter(value => value !== null);
-  if (bearer.length !== 1 || !/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/u.test(bearer[0] ?? "")
-    || headers.has("sec-websocket-protocol")) throw new AuthException("请使用管理员令牌", ApiErrorCode.ERR_LOGIN);
-  if (headers.get("X-Confirm-Promoter-Review") !== `${id}:${uid}:${status}`
-    || ["purpose", "sec-purpose", "x-purpose", "x-moz"].some(key => headers.has(key))
-    || (headers.get("sec-fetch-site") ?? "same-origin") !== "same-origin"
-    || (headers.get("sec-fetch-dest") ?? "empty") !== "empty"
-    || !["same-origin", "cors"].includes(headers.get("sec-fetch-mode") ?? "same-origin")
-    || (headers.get("origin") ?? url.origin) !== url.origin)
-    throw new ValidateException("请在同源后台明确确认审核目标");
-  const referrer = headers.get("referer");
-  if (referrer !== null) {
-    let origin: string;
-    try { origin = new URL(referrer).origin; }
-    catch { throw new ValidateException("审核请求来源无效"); }
-    if (origin !== url.origin) throw new ValidateException("审核请求来源无效");
-  }
+  if (!integer(id) || !integer(uid) || !["1", "2"].includes(status ?? "")
+    || url.pathname !== `/adminapi/agent/promoter/apply/examine/${id}/${uid}/${status}`)
+    throw new ValidateException("申请审核路径无效");
   if (url.search.length > 12_288) throw new ValidateException("审核查询参数过长");
   try { decodeURIComponent(url.search); }
   catch { throw new ValidateException("审核参数编码错误"); }
-  await next();
-};
+  return `${id}:${uid}:${status}`;
+});
 
 export async function adminExamine(c: C) {
   c.header("Cache-Control", "private, no-store");

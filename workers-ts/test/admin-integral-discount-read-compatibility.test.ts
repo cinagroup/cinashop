@@ -39,7 +39,9 @@ describe("exact historic integral-category and discount-package definition reads
     }
     for(const suffix of ["/create","/0","/01","/%31","/2147483648","/1.0","/1/extra","/:other","/1\n","/set_show/1/1","/"])
       expect(requiredAdminPermission("GET",integral+suffix)).toBeNull();
-    for(const suffix of ["save","del/1","set_status/1/0","info/0","info/01","info/%31","info/2147483648","info/1/extra","info/:other","list/extra","list/"])
+    expect(requiredAdminPermission("GET",discount+"set_status/1/0")).toBe("activity.manage");
+    expect(legacyIntegralDiscountReadRequestPermission("GET",discount+"set_status/1/0")).toBeNull();
+    for(const suffix of ["save","del/1","set_status/1/2","info/0","info/01","info/%31","info/2147483648","info/1/extra","info/:other","list/extra","list/"])
       expect(requiredAdminPermission("GET",discount+suffix)).toBeNull();
     for(const path of ["marketing/integral/category","/marketing/integral/category","/api/admin/marketing/integral/category",
       "/ADMINAPI/marketing/integral/category","/adminapi/marketing/integral/Category","marketing/discounts/list","/api/admin/marketing/discounts/list"])
@@ -128,7 +130,9 @@ describe("exact historic integral-category and discount-package definition reads
         expect((await read(path,"activity.view",method)).body.status).toBe(400011);
         expect((await read(path+"?owner=1","activity.manage",method)).body.status).toBe(400);
       }
-      for(const path of [discount+"set_status/8/1",discount+"save",discount+"del/8"])
+      const unconfirmed=await read(discount+"set_status/8/1","activity.manage","GET");
+      expect(unconfirmed.body).toMatchObject({status:410000,data:null});expect(unconfirmed.cache).toContain("no-store");
+      for(const path of [discount+"save",discount+"del/8"])
         expect((await read(path,"activity.manage","GET")).body.status).toBe(501);
       expect(ilist).toHaveBeenCalledTimes(2);expect(idetail).toHaveBeenCalledTimes(2);expect(dlist).toHaveBeenCalledTimes(2);expect(ddetail).toHaveBeenCalledTimes(2);
       for(const spy of [imutate,dsave,dstatus,dremove,dproducts,dlabels])expect(spy).not.toHaveBeenCalled();
@@ -146,6 +150,7 @@ describe("exact historic integral-category and discount-package definition reads
       ["delete","/marketing/integral/category/:id"],["put","/marketing/integral/category/set_show/:id/:is_show"],
       ["get","/marketing/discounts/list"],["get","/marketing/discounts/info/:id"],
       ["post","/marketing/discounts/save"],["delete","/marketing/discounts/del/:id"],
+      ["get","/marketing/discounts/set_status/:id/:status"],
     ]);
     for(const target of ["Integral.list(c)","Integral.detail(c)","Discount.list(c)","Discount.detail(c)"])expect(controller).toContain("return "+target);
     for(const target of ["Integral.create","Integral.update","Integral.status","Integral.remove","Discount.save","Discount.setStatus","Discount.remove","Discount.productOptions","Discount.labelOptions"])expect(controller).not.toContain(target);

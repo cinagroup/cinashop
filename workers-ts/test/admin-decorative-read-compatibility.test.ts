@@ -136,7 +136,10 @@ describe("exact read-only historic decorative promotion definitions", () => {
           const malformed = await read(prefix(family) + path + "?owner=7", family + ".manage", method);
           expect(malformed.body.status).toBe(400); expect(malformed.cache).toContain("no-store");
         }
-        for (const [path, method] of [["set_status/7/1", "GET"], ["save/7", "GET"], ["del/7", "GET"], ["list", "POST"],
+        const unconfirmed = await read(prefix(family) + "set_status/7/1", family + ".manage");
+        expect(unconfirmed.body).toMatchObject({ status: 410000, data: null });
+        expect(unconfirmed.cache).toContain("no-store");
+        for (const [path, method] of [["save/7", "GET"], ["del/7", "GET"], ["list", "POST"],
           ["info/7", "PUT"], ["info/7", "DELETE"], ["create", "GET"], ["info/7/extra", "GET"]])
           expect((await read(prefix(family) + path, family + ".manage", method)).body.status).toBe(501);
       }
@@ -154,14 +157,16 @@ describe("exact read-only historic decorative promotion definitions", () => {
     } finally { vi.restoreAllMocks(); }
   });
 
-  it("keeps four historic GET aliases separate from the four versioned writes", () => {
+  it("keeps four historic read aliases separate from the six versioned writes", () => {
     const registry = readFileSync("src/routes/adminapi.ts", "utf8");
     const controller = readFileSync("src/controllers/api/v1/AdminDecorativeReadCompatibilityController.ts", "utf8");
     expect([...registry.matchAll(/adminapiRoutes\.(\w+)\("\/marketing\/(activity_frame|activity_background)\/([^\"]+)"/g)].map(m => [m[1], m[2], m[3]])).toEqual([
       ["get", "activity_frame", "list"], ["get", "activity_frame", "info/:id"],
       ["post", "activity_frame", "save/:id"], ["delete", "activity_frame", "del/:id"],
+      ["get", "activity_frame", "set_status/:id/:status"],
       ["get", "activity_background", "list"], ["get", "activity_background", "info/:id"],
       ["post", "activity_background", "save/:id"], ["delete", "activity_background", "del/:id"],
+      ["get", "activity_background", "set_status/:id/:status"],
     ]);
     for (const target of ["Frame.list(c)", "Frame.detail(c)", "Background.list(c)", "Background.detail(c)"]) expect(controller).toContain("return " + target);
     for (const target of ["create", "update", "status", "remove", "products", "brands", "labels"]) {

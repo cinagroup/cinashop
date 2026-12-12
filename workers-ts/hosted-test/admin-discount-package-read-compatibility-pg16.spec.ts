@@ -107,7 +107,9 @@ it("serves exact historic package definition reads with existing activity scope 
       const invalid=await request(legacy,suffix+"?owner=1",manager.token,method);
       expect(invalid.body.status).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
-    for(const [suffix,method] of [["set_status/"+fixed+"/1","GET"],["save","GET"],["del/"+fixed,"GET"],["list","POST"],["info/"+fixed,"PUT"],
+    const unconfirmed=await request(legacy,"set_status/"+fixed+"/1",manager.token);
+    expect(unconfirmed.body.status).toBe(400);expect(unconfirmed.body.data).toBeNull();expect(unconfirmed.cache).toContain("no-store");
+    for(const [suffix,method] of [["save","GET"],["del/"+fixed,"GET"],["list","POST"],["info/"+fixed,"PUT"],
       ["products","GET"],["labels","GET"],["info/"+fixed+"/extra","GET"]])
       expect((await request(legacy,suffix,manager.token,method)).body.status).toBe(501);
     const head=await app.request(legacy+"info/"+fixed,{method:"HEAD",headers:{Authorization:"Bearer "+viewer.token}},env);
