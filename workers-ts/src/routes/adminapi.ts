@@ -46,6 +46,7 @@ import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShipp
 import * as AdminGeographicDefinitionCompatibility from "@/controllers/api/v1/AdminGeographicDefinitionCompatibilityController";
 import { adminRuntimeAuthMiddleware } from "@/middleware/admin-runtime-auth";
 import { privateExactAdminSave, privateExactAdminWrite } from "@/middleware/private-exact-admin-write";
+import * as AdminLegacyWechatQrcode from "@/controllers/api/v1/AdminLegacyWechatQrcodeController";
 import * as AdminSpeechcraftWrite from "@/controllers/api/v1/AdminSpeechcraftWriteController";
 import * as AdminLegacyIntegral from "@/controllers/api/v1/AdminLegacyIntegralController";
 import * as AdminLegacyLedger from "@/controllers/api/v1/AdminLegacyLedgerController";
@@ -1138,6 +1139,11 @@ adminapiRoutes.get("/wechat_qrcode/cate/list", adminAuth, AdminWechatQrcodeContr
 adminapiRoutes.get("/wechat_qrcode/cate/create/:id", adminAuth, AdminWechatQrcodeController.categoryDetail);
 adminapiRoutes.get("/app/wechat_qrcode/cate/list", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.qrCategoryList);
 adminapiRoutes.get("/app/wechat_qrcode/cate/create/:id", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.qrCategoryDetail);
+adminapiRoutes.post("/app/wechat_qrcode/cate/save", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcode.saveCategory);
+adminapiRoutes.delete("/app/wechat_qrcode/cate/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcode.deleteCategory);
+adminapiRoutes.get("/app/wechat_qrcode/list", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.channelList);
+adminapiRoutes.get("/app/wechat_qrcode/user_list/:qid", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.channelUsers);
+adminapiRoutes.get("/app/wechat_qrcode/statistic/:qid", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.statistics);
 adminapiRoutes.post("/wechat_qrcode/cate/save", adminAuth, AdminWechatQrcodeController.saveCategory);
 adminapiRoutes.delete("/wechat_qrcode/cate/del/:id", adminAuth, AdminWechatQrcodeController.deleteCategory);
 adminapiRoutes.post("/wechat_qrcode/save/:id", adminAuth, AdminWechatQrcodeController.saveChannel);
@@ -1306,6 +1312,8 @@ adminapiRoutes.get("/system_menus/tree", adminAuth, AdminCrud.adminSystemPermiss
 // ─── 提现审核 (M17) ─────────────────────────────────────────
 adminapiRoutes.get("/extract/list", adminAuth, AdminCrud.adminExtractList);
 adminapiRoutes.get("/finance/extract", privateExactAdminRead, adminAuth, AdminWithdrawalDirectory.directory);
+adminapiRoutes.put("/finance/extract/refuse/:id", privateExactAdminWrite, adminAuth, AdminWithdrawalDirectory.refuse);
+adminapiRoutes.put("/finance/extract/adopt/:id", privateExactAdminWrite, adminAuth, AdminWithdrawalDirectory.adopt);
 adminapiRoutes.get("/extract/directory", adminAuth, AdminWithdrawalDirectory.directory);
 adminapiRoutes.get("/extract/directory/:id/media", adminAuth, AdminWithdrawalDirectory.media);
 adminapiRoutes.post("/extract/status/:id", adminAuth, AdminCrud.adminExtractStatus);

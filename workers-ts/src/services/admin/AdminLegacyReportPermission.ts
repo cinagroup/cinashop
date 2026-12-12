@@ -26,6 +26,8 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/finance/extract/refuse/:id', ['PUT', 'extract.manage']],
+  ['/adminapi/finance/extract/adopt/:id', ['PUT', 'extract.manage']],
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
   ['/adminapi/marketing/integral/batch', ['POST', 'integral_batch.manage']],
   ['/adminapi/order/invoice/set/:id', ['POST', 'invoice.manage']],
