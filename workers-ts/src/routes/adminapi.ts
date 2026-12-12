@@ -46,6 +46,7 @@ import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShipp
 import * as AdminGeographicDefinitionCompatibility from "@/controllers/api/v1/AdminGeographicDefinitionCompatibilityController";
 import { adminRuntimeAuthMiddleware } from "@/middleware/admin-runtime-auth";
 import { privateExactAdminWrite } from "@/middleware/private-exact-admin-write";
+import * as AdminSpeechcraftWrite from "@/controllers/api/v1/AdminSpeechcraftWriteController";
 import * as AdminLegacyLedger from "@/controllers/api/v1/AdminLegacyLedgerController";
 import { privateExactAdminRead } from "@/middleware/private-exact-admin-read";
 import { upgradeStaffNotification } from "@/services/notification/StaffNotificationGateway";
@@ -1043,6 +1044,12 @@ adminapiRoutes.get("/app/wechat/speechcraft/:id", AdminSpeechcraftCategoryReadCo
 adminapiRoutes.get("/app/wechat/speechcraft/:id/edit", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.speechEditDetail);
 adminapiRoutes.get("/app/wechat/speechcraftcate", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.categoryList);
 adminapiRoutes.get("/app/wechat/speechcraftcate/:id", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.categoryDetail);
+adminapiRoutes.post("/app/wechat/speechcraft", privateExactAdminWrite, adminAuth, AdminSpeechcraftWrite.speechCreate);
+adminapiRoutes.put("/app/wechat/speechcraft/:id", privateExactAdminWrite, adminAuth, AdminSpeechcraftWrite.speechUpdate);
+adminapiRoutes.delete("/app/wechat/speechcraft/:id", privateExactAdminWrite, adminAuth, AdminSpeechcraftWrite.speechDelete);
+adminapiRoutes.post("/app/wechat/speechcraftcate", privateExactAdminWrite, adminAuth, AdminSpeechcraftWrite.categoryCreate);
+adminapiRoutes.put("/app/wechat/speechcraftcate/:id", privateExactAdminWrite, adminAuth, AdminSpeechcraftWrite.categoryUpdate);
+adminapiRoutes.delete("/app/wechat/speechcraftcate/:id", privateExactAdminWrite, adminAuth, AdminSpeechcraftWrite.categoryDelete);
 adminapiRoutes.put("/wechat/speechcraft/:id", adminAuth, CustomerServiceCatalogController.adminSpeechcraftUpdate);
 adminapiRoutes.delete("/wechat/speechcraft/:id", adminAuth, CustomerServiceCatalogController.adminSpeechcraftDelete);
 
@@ -1589,6 +1596,10 @@ adminapiRoutes.delete("/marketing/coupon-templates/:id", adminAuth, AdminCouponT
 adminapiRoutes.post("/marketing/coupon-template-issues", adminAuth, AdminCouponTemplate.publish);
 
 // Independent issuers: copying creates a new definition, never edits the source.
+adminapiRoutes.get("/order/invoice/chart", privateExactAdminRead, adminAuth, AdminInvoice.chart);
+adminapiRoutes.get("/order/invoice/list", privateExactAdminRead, adminAuth, AdminInvoice.list);
+adminapiRoutes.post("/order/invoice/set/:id", privateExactAdminWrite, adminAuth, AdminInvoice.legacyProcess);
+adminapiRoutes.get("/order/invoice_order_info/:id", privateExactAdminRead, adminAuth, AdminInvoice.orderInfo);
 adminapiRoutes.get("/order/invoices", adminAuth, AdminInvoice.list);
 adminapiRoutes.get('/order/invoices/:id/red-notes',adminAuth,AdminInvoiceRedNote.list);
 adminapiRoutes.post('/order/invoices/:id/red-notes',adminAuth,AdminInvoiceRedNote.record);

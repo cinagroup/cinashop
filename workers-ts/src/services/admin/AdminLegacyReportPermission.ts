@@ -3,6 +3,9 @@
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/order/invoice/chart', 'invoice.view'],
+  ['/adminapi/order/invoice/list', 'invoice.view'],
+  ['/adminapi/order/invoice_order_info/:id', 'invoice.view'],
   ['/adminapi/finance/recharge', 'recharge_order.view'],
   ['/adminapi/finance/recharge/user_recharge', 'recharge_order.view'],
   ['/adminapi/finance/finance/commission_list', 'commission.view'],
@@ -11,8 +14,9 @@ const reads = new Map([
   ['/adminapi/finance/flow/get_list', 'capital_flow.view'],
   ['/adminapi/marketing/point_record', 'integral_log.view'],
 ]);
-const writes = new Map([
-  ['/adminapi/finance/flow/set_mark/:id', ['POST', 'capital_flow.manage'] as const],
+const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/order/invoice/set/:id', ['POST', 'invoice.manage']],
+  ['/adminapi/finance/flow/set_mark/:id', ['POST', 'capital_flow.manage']],
 ]);
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
