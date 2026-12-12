@@ -26,8 +26,12 @@ function idSuffix(path:string,prefix:string,edit:boolean,permission=false){
   return edit ? suffix.endsWith("/edit") && admittedId(suffix.slice(0,-5),permission) : admittedId(suffix,permission);
 }
 
-export function legacySpeechcraftCategoryReadRequestPermission(method:string,path:string): "speechcraft.view"|"wechat_qrcode.view"|null{
-  if(!["GET","HEAD"].includes(method.toUpperCase()))return null;
+export function legacySpeechcraftCategoryReadRequestPermission(method:string,path:string): "speechcraft.view"|"speechcraft.manage"|"wechat_qrcode.view"|null{
+  const verb=method.toUpperCase();
+  if(verb==="POST" && (path===SPEECH || path===CATEGORY))return "speechcraft.manage";
+  if((verb==="PUT" || verb==="DELETE") && (idSuffix(path,SPEECH,false,true) || idSuffix(path,CATEGORY,false,true)))
+    return "speechcraft.manage";
+  if(!["GET","HEAD"].includes(verb))return null;
   if(path===SPEECH || idSuffix(path,SPEECH,false,true) || idSuffix(path,SPEECH,true,true)
     || path===CATEGORY || idSuffix(path,CATEGORY,false,true))return "speechcraft.view";
   if(path===QR_CATEGORY+"/list" || idSuffix(path,QR_CATEGORY+"/create",false,true))return "wechat_qrcode.view";

@@ -1,4 +1,5 @@
 import { expect,it,vi } from "vitest";
+import { ApiErrorCode } from "../src/utils/errors";
 import { AdminPermissionService } from "../src/services/admin/AdminPermissionService";
 import { CustomerServiceCatalogService } from "../src/services/message/CustomerServiceCatalogService";
 import { openAdminDefinitionReadFixture } from "./admin-definition-read-hosted-fixture";
@@ -85,7 +86,18 @@ it("reads platform speechcraft definitions and bounded same-scope category rows 
       const invalid=await f.request(path,viewer.token);expect(invalid.body.status,path).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
     for(const [path,method] of [[legacy,"POST"],[legacy+"/"+a,"PUT"],[legacy+"/"+a,"DELETE"],[category,"POST"],
-      [category+"/"+c1,"PUT"],[category+"/"+c1,"DELETE"],[category+"/"+c1+"/edit","GET"]])
+      [category+"/"+c1,"PUT"],[category+"/"+c1,"DELETE"]]){
+      for(const token of [viewer.token,opaque.token,prior.token,unrelated.token,qrOnly.token]){
+        const denied=await f.request(path,token,method);
+        expect(denied.body,path).toMatchObject({status:ApiErrorCode.ERR_AUTH,data:null});
+        expect(denied.cache).toBe("private, no-store");
+      }
+      // An otherwise authorized caller still cannot override the platform scope.
+      const invalid=await f.request(path+"?kefu_id=0",manager.token,method);
+      expect(invalid.body,path).toMatchObject({status:400,data:null});
+      expect(invalid.cache).toBe("private, no-store");
+    }
+    for(const [path,method] of [[legacy,"DELETE"],[legacy+"/"+a,"POST"],[category,"PUT"],[category+"/"+c1,"POST"],[category+"/"+c1+"/edit","GET"]])
       expect((await f.request(path,manager.token,method)).body.status,path).toBe(501);
     await f.head(legacy+"/"+a+"/edit",viewer.token);await f.head(category+"/"+c1,viewer.token);
     expect(await snapshot()).toEqual(before);for(const spy of spies)expect(spy).not.toHaveBeenCalled();
