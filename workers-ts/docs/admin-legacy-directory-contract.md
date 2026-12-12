@@ -12,7 +12,7 @@
 ## 来源与范围
 
 - Admin 和 Supplier 第 47 行均指向 `Common/city`。按 `SupplierController.city` 和 `SupplierCompatibilityService.cityChildren` 的 `pid` 及返回字段，在 `AdminLegacyGeographicDefinitionService` 已校验的 `city_area` 即时子项上补 `name`。每项提供 `id,value,pid,level,label,name,parent_name`，有下级时附带懒加载标记。层级、父链、重复子项和 1000 项上限与 `/setting/city/list/:parent_id` 共用。未访问物流树、门店、地址、地图或缓存刷新服务。
-- 上传偏好采用 Admin 与 Supplier 对应目标 `SystemAttachment/getAdminsData`、`AttachmentController.supplierUploadWayData` 和 `uploadType` 的字段。读取本人的 `system_admin.is_way`，0 本地、1 网络、2 扫码。使用当前 `AttachmentService.MAX_IMAGE_BYTES` 和 `R2_IMAGE_TYPE`，不读取对象、存储密钥或其他账号。返回的偏好不表示外部导入或扫码流程已开通，旧 GET `/file/set/way_data/:is_way` 写操作未接入。
+- 上传偏好采用 Admin 与 Supplier 对应目标 `SystemAttachment/getAdminsData`、`AttachmentController.supplierUploadWayData` 和 `uploadType` 的字段。读取本人的 `system_admin.is_way`，0 本地、1 网络、2 扫码。使用当前 `AttachmentService.MAX_IMAGE_BYTES` 和 `R2_IMAGE_TYPE`，不读取对象、存储密钥或其他账号。返回的偏好不表示外部导入或扫码流程已开通。
 - 两个分类详情采用资源路由和已提交目录的单项字段，未验证旧 PHP 逐字节响应。附件以 `view/admin-ts/src/api/attachment.ts`、`adminAttachmentScope()`、`AdminAttachmentCategoryEditFormService` 为依据。仅开放 `type=1,relation_id=0`，有上级时必须是同文件类型的平台根分类。用户标签分类取自 `view/common/labelAuthor.ts`、`AdminUserLabelAuthorService`、`docs/php-ts-user-label-author-20261026.md`。仅开放 `type=relation_id=owner_id=group=0`，上级须同属平台用户标签目录。只投影必要字段，排除企业微信映射、同步状态和其他标签。保留 `create`、`all`、编辑表单和 PUT、DELETE 原处理器。
 - 商品标签分类 `GET /product/label_cate/:id` 仍未接入。`docs/admin-product-label-catalog-20261013.md` 和 `docs/parallel-product-catalog-migration-20261013.md` 明确记载未证实的加密基类继承行为，已有 `/:id/edit` 和列表不足以确认该目标。继续保留其拒绝断言。
 
@@ -21,3 +21,11 @@
 拒绝额外参数、重复参数、非法编码、正文、路径替换和超出正整数范围的 ID。读取在有超时限制的只读可重复读事务中复核活跃管理员、凭据及角色。无权为业务状态 400011，参数或地区层级错误为 400，记录缺失或不属平台为 404，异常分类关系或非法上传偏好为 409。读取不会写回默认值。
 
 `test/admin-legacy-directory-http.test.ts` 通过隔离 PGlite、合成账号和实际 JWT，覆盖四个入口的权限、数据库投影、外域隔离、撤权、异常值和无副作用。地区、提货开关和退款原因的旧缺席守卫改验准确的权限与行为，保留未开放写操作及相邻路径的拒绝断言。托管 PG16 守卫仅更新断言，未在本地执行。
+
+## 保存当前管理员的上传偏好
+
+[旧路由清单](../audit/legacy-route-authority.json)的 Admin 第 690 行对应 `GET /adminapi/file/set/way_data/:is_way` 和 `SystemAttachment/setAdminsData`。目标仅限已验证的平台管理员本人。选项来源见[账号字段](../src/models/schema/admin.ts)和上方已验证的读取。无旧成功正文快照，兼容响应采用 `保存成功` 和上述 `GET /file/get/way_data` 同一投影。供应商、顾客入口保持原状。
+
+- 使用 `attachment.manage`。路径最后一段只能为字面量 `0`、`1`、`2`。调用端必须使用同源后台 Bearer 和 `X-Admin-Confirmed: upload-way:1`（末位换成路径值）。拒绝 HEAD、预取、导航、跨站、冲突令牌、正文、查询串、编码别名及不支持的操作 ID 或版本声明。所有响应禁止缓存。
+- [实现](../src/services/admin/AdminLegacyDirectoryService.ts)在管理员权限写事务中锁定授权源并复核账号、密码版本、角色和有效期。仅更新本人的 `is_way`，不切换存储或请求网络，不创建上传会话。已是目标值时返回现值且不重复写审计。历史偏好超出枚举时返回 409。变更后记录 `system_log`、复核权限和回读值，失败一并回滚。
+- [合成 HTTP 测试](../test/admin-legacy-upload-way-http.test.ts)使用本地隔离数据库，覆盖三种选择、按人隔离、菜单、确认头、身份及撤权、异常历史值、审计和回读失败。

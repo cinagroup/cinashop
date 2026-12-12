@@ -1,11 +1,11 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
-import { legacyCategory, systemAdmin, systemAttachmentCategory } from '@/models/schema';
+import { legacyCategory, systemAdmin, systemAttachmentCategory, systemLog } from '@/models/schema';
 import { adminAttachmentScope, MAX_IMAGE_BYTES, R2_IMAGE_TYPE } from '@/services/system/AttachmentService';
 import { HttpApiException, NotFoundException, ValidateException } from '@/utils/errors';
 import { parseAdminCategoryEditFormQuery } from './AdminAttachmentCategoryEditFormService';
-import { adminAuthorityWriteError, assertAdminAuthoritySession, loadAdminAuthorityReadActor,
-  type AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { adminAuthorityWriteError, assertAdminAuthoritySession, loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor,
+  type AdminAuthorityActor, withAdminAuthorityWriteTx } from './AdminAuthorityWriteService';
 import { canonicalGeographicParentId } from './AdminLegacyGeographicDefinitionInput';
 import { AdminLegacyGeographicDefinitionService } from './AdminLegacyGeographicDefinitionService';
 import { labelId, labelQuery } from './AdminUserLabelAuthorService';
@@ -39,17 +39,42 @@ export class AdminLegacyDirectoryService {
     return rows.map(row => ({ ...row, name: row.label }));
   }
 
+  private currentAdmin() {
+    return and(eq(systemAdmin.id, this.actor.id), eq(systemAdmin.adminType, 1), eq(systemAdmin.relationId, 0),
+      eq(systemAdmin.status, 1), eq(systemAdmin.isDel, 0));
+  }
+
+  private async currentUploadWay(tx: DbClient) {
+    const [row] = await tx.select({ way: systemAdmin.isWay }).from(systemAdmin).where(this.currentAdmin()).limit(1);
+    if (!row || ![0, 1, 2].includes(row.way)) throw inconsistent();
+    // A preference does not imply that remote ingest or code scanning is available.
+    return { is_way: row.way, upload_file_size_max: MAX_IMAGE_BYTES / 1024, upload_type: '1',
+      storage_type: String(R2_IMAGE_TYPE), binding: 'ASSETS_BUCKET' };
+  }
+
   uploadWay(query: URLSearchParams) {
     if (query.size) throw new ValidateException('上传方式查询不接受参数');
-    return this.read('attachment.view', async tx => {
-      const [row] = await tx.select({ way: systemAdmin.isWay }).from(systemAdmin).where(and(
-        eq(systemAdmin.id, this.actor.id), eq(systemAdmin.adminType, 1), eq(systemAdmin.relationId, 0),
-        eq(systemAdmin.status, 1), eq(systemAdmin.isDel, 0))).limit(1);
-      if (!row || ![0, 1, 2].includes(row.way)) throw inconsistent();
-      // This is the signed-in administrator's preference, not a promise
-      // that remote ingest or code scanning is available.
-      return { is_way: row.way, upload_file_size_max: MAX_IMAGE_BYTES / 1024, upload_type: '1',
-        storage_type: String(R2_IMAGE_TYPE), binding: 'ASSETS_BUCKET' };
+    return this.read('attachment.view', tx => this.currentUploadWay(tx));
+  }
+
+  setUploadWay(way: number, adminName: string) {
+    if (![0, 1, 2].includes(way)) throw new ValidateException('上传方式无效');
+    return withAdminAuthorityWriteTx(this.container, this.actor, 'attachment.manage', async tx => {
+      const before = await this.currentUploadWay(tx);
+      if (before.is_way === way) return before;
+      const changed = await tx.update(systemAdmin).set({ isWay: way })
+        .where(and(this.currentAdmin(), eq(systemAdmin.isWay, before.is_way))).returning({ way: systemAdmin.isWay });
+      if (changed.length !== 1 || changed[0]?.way !== way) throw inconsistent();
+      const logs = await tx.insert(systemLog).values({
+        adminId: this.actor.id, adminName: adminName.slice(0, 64), method: 'GET', type: 'attachment',
+        path: '/adminapi/file/set/way_data/' + way, page: '/file', action: 'upload-way:' + way,
+        addTime: Math.floor(Date.now() / 1000),
+      }).returning({ id: systemLog.id });
+      if (logs.length !== 1) throw new Error('上传方式审计写入失败');
+      await loadAdminAuthorityLiveActor(tx, this.actor, 'attachment.manage');
+      const saved = await this.currentUploadWay(tx);
+      if (saved.is_way !== way) throw inconsistent();
+      return saved;
     });
   }
 
