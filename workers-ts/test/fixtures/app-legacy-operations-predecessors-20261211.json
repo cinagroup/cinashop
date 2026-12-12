@@ -1559,6 +1559,94 @@
       ]
     },
     {
+      "index": 3458,
+      "chunkStart": 3456,
+      "chunkEntriesSha256": "17f6f54af66401ef981647856db8dc4561d4139c6809fa4452e6ad846d656052",
+      "file": "workers-ts/src/services/order/OrderNotificationAdminService.ts",
+      "current": {
+        "bytes": 29129,
+        "sha256": "f8b25aabe88b8a887a1fde9b19313e5a47045b12066f335a42f6ffa7b51cb0fa",
+        "gitBlobSha1": "321b34a659e7f9c44132b418f0e81f0689a58dbe"
+      },
+      "predecessor": {
+        "bytes": 27934,
+        "sha256": "9b7eaaf4c5e73d5af015f630df1f4b36591828e08f6d452cc897a47377afbe29",
+        "gitBlobSha1": "8b11cbb4f289c55d07e3db8b08770f1df4c4728a"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6517,
+          "afterBytes": 2586,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10269,
+          "afterBytes": 120,
+          "beforeUtf8": "    const id = optionalPositiveInt(input.id, \"模板ID\");\n    const type = providerType(input.type);\n    const requestedMark = templateMark(input.mark);\n    const mark = requestedMark === 'order_user_groups_success' && type === 'routine' ? '3098' : requestedMark;\n    const title = boundedString(input.title, \"模板标题\", 128, 1);\n    const content = boundedString(input.content ?? \"\", \"模板说明\", 20_000);\n    const tempid = boundedString(input.tempid, \"提供商模板ID\", 100, 1);\n    const example = boundedString(input.example ?? \"\", \"模板示例\", 300);\n    const status = bit(input.status ?? 1, \"模板状态\");\n    const legacyType = type === \"routine\" ? 0 : 1;\n    const orderPolicy = MARK_POLICY[requestedMark as OrderNotificationMark];\n    if (orderPolicy && type === \"wechat\" && !orderPolicy.official) {\n      throw new ValidateException(\"该 PHP 通知事件不支持公众号模板\");\n    }\n    if (orderPolicy && type === \"routine\" && !orderPolicy.routine) {\n      throw new ValidateException(\"该 PHP 通知事件不支持小程序订阅模板\");\n    }\n"
+        },
+        {
+          "offset": 10488,
+          "afterBytes": 55,
+          "beforeUtf8": "      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`notification-template:${mark}:${legacyType}`}))`);\n"
+        },
+        {
+          "offset": 10791,
+          "afterBytes": 189,
+          "beforeUtf8": "      if (status === 1) {\n        const conditions: SQL[] = [\n          eq(notificationTemplate.mark, mark),\n          eq(notificationTemplate.legacyType, legacyType),\n          eq(notificationTemplate.status, 1),\n        ];\n        if (id) conditions.push(ne(notificationTemplate.id, id));\n        const duplicate = await tx.select({ id: notificationTemplate.id })\n          .from(notificationTemplate).where(and(...conditions)).limit(1);\n        if (duplicate[0]) throw new ValidateException(\"该事件和渠道已有启用模板，请先停用旧模板\");\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 27934,
+          "sha256": "9b7eaaf4c5e73d5af015f630df1f4b36591828e08f6d452cc897a47377afbe29",
+          "gitBlobSha1": "8b11cbb4f289c55d07e3db8b08770f1df4c4728a"
+        },
+        "predecessor": {
+          "bytes": 27526,
+          "sha256": "4f43b82ba8fc8b50b918445461c8fbe6908bfe58913e0e4b06f4e763513e9574",
+          "gitBlobSha1": "6a1f67d75b2d2b2834f31637e493c7d0578acd52"
+        },
+        "inverseEdits": [
+          {
+            "offset": 592,
+            "afterBytes": 113,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 936,
+            "afterBytes": 18,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 2062,
+            "afterBytes": 74,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 16398,
+            "afterBytes": 312,
+            "beforeUtf8": "    const [values, duplicates, notifications, templates, identities, deliverySummary] = await Promise.all([\n      new SystemConfigService(this.container, this.env).getMany(keys),\n"
+          },
+          {
+            "offset": 17545,
+            "afterBytes": 53,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 18416,
+            "afterBytes": 132,
+            "beforeUtf8": "        routineAppIdConfigured: configured(\"routine_appId\"),\n        routineSecretConfigured: configured(\"routine_appsecret\"),\n"
+          },
+          {
+            "offset": 19734,
+            "afterBytes": 290,
+            "beforeUtf8": "    if (eventKey && !/^(?:order\\.delivery\\.notice:[1-9]\\d*(?::city:[1-9]\\d*)?|(?:order\\.refund\\.refused\\.notice|order\\.pink\\.success\\.notice|withdrawal\\.(?:approved|refused)\\.notice):[1-9]\\d*|order\\.second_card\\.(?:advent|expired)\\.notice:[1-9]\\d*:[1-9]\\d*)$/.test(eventKey)) {\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 3523,
       "chunkStart": 3520,
       "chunkEntriesSha256": "cd12dbe7be44fa1a89462047bf058344bc53e527bf2668059ac9338a62b87887",

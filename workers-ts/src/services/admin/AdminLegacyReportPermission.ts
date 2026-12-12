@@ -26,6 +26,7 @@ const reads = new Map([
   ['/adminapi/setting/group_all', 'group_definition.view'],
   ['/adminapi/setting/group/:id', 'group_definition.view'],
   ['/adminapi/user/edit_other/:id', 'user.manage'],
+  ['/adminapi/app/wechat_qrcode/info/:id', 'wechat_qrcode.manage'],
   ['/adminapi/app/routine/create', 'notification.manage'],
   ['/adminapi/app/wechat/template/create', 'notification.manage'],
   ['/adminapi/app/routine/:id', 'routine_template.view'],
@@ -114,6 +115,8 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/app/routine', ['POST', 'notification.manage']],
+  ['/adminapi/app/wechat/template', ['POST', 'notification.manage']],
   ['/adminapi/app/wechat_qrcode/del/:id', ['DELETE', 'wechat_qrcode.manage']],
   ['/adminapi/app/wechat/news', ['POST', 'wechat_content.manage']],
   ['/adminapi/app/wechat/news/:id', ['DELETE', 'wechat_content.manage']],
@@ -221,6 +224,13 @@ export function legacyReportPermission(method: string, path: string): string | n
     if (['create', 'all'].includes(id) || !['GET', 'HEAD'].includes(method.toUpperCase())) return undefined;
     if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
     return category[1] === 'file/category' ? 'attachment.view' : 'label.view';
+  }
+  const templateStatus = /^\/adminapi\/app\/(?:routine|wechat\/template)\/set_status\/(.*)$/u.exec(path);
+  if (templateStatus) {
+    const suffix = templateStatus[1];
+    const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+    const valid = suffix === ':id/:status' || (match && Number(match[1]) <= 2_147_483_647);
+    return valid && method.toUpperCase() === 'PUT' ? 'notification.manage' : null;
   }
   const channel = '/adminapi/app/wechat_qrcode/set_status/';
   if (path.startsWith(channel)) {

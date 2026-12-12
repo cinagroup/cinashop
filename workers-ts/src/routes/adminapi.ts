@@ -57,6 +57,8 @@ import * as AdminLegacyOrderPickingSheet from '@/controllers/api/v1/AdminLegacyO
 import * as AdminLegacyMarketingForm from '@/controllers/api/v1/AdminLegacyMarketingFormController';
 import * as AdminLegacyGroupCatalog from '@/controllers/api/v1/AdminLegacyGroupCatalogController';
 import * as AdminLegacyCmsForm from '@/controllers/api/v1/AdminLegacyCmsFormController';
+import * as AdminLegacyWechatTemplateWrite from '@/controllers/api/v1/AdminLegacyWechatTemplateWriteController';
+import * as AdminLegacyWechatQrcodeInfoController from '@/controllers/api/v1/AdminLegacyWechatQrcodeInfoController';
 import * as AdminLegacyWechatTemplate from '@/controllers/api/v1/AdminLegacyWechatTemplateController';
 import * as AdminLegacySpeechcraftForm from '@/controllers/api/v1/AdminLegacySpeechcraftFormController';
 import * as AdminLegacySupplierDirectoryForm from '@/controllers/api/v1/AdminLegacySupplierDirectoryFormController';
@@ -1192,9 +1194,13 @@ adminapiRoutes.get("/feedback", adminAuth, CustomerServiceCatalogController.admi
 adminapiRoutes.get("/feedback/:id", adminAuth, CustomerServiceCatalogController.adminFeedbackDetail);
 adminapiRoutes.put("/feedback/:id", adminAuth, CustomerServiceCatalogController.adminFeedbackUpdate);
 adminapiRoutes.delete("/feedback/:id", adminAuth, CustomerServiceCatalogController.adminFeedbackDelete);
+adminapiRoutes.post("/app/routine", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.createRoutine);
+adminapiRoutes.put("/app/routine/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.routineStatus);
 adminapiRoutes.get("/app/routine", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineList);
 adminapiRoutes.get("/app/routine/create", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineCreate);
 adminapiRoutes.get("/app/routine/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineDetail);
+adminapiRoutes.post("/app/wechat/template", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.createWechat);
+adminapiRoutes.put("/app/wechat/template/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.wechatStatus);
 adminapiRoutes.get("/app/wechat/template", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatList);
 adminapiRoutes.get("/app/wechat/template/create", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatCreate);
 adminapiRoutes.get("/app/wechat/template/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatDetail);
@@ -1310,6 +1316,7 @@ adminapiRoutes.get("/app/wechat_qrcode/cate/list", AdminSpeechcraftCategoryReadC
 adminapiRoutes.get("/app/wechat_qrcode/cate/create/:id", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.qrCategoryDetail);
 adminapiRoutes.post("/app/wechat_qrcode/cate/save", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcode.saveCategory);
 adminapiRoutes.delete("/app/wechat_qrcode/cate/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcode.deleteCategory);
+adminapiRoutes.get("/app/wechat_qrcode/info/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcodeInfoController.info);
 adminapiRoutes.get("/app/wechat_qrcode/list", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.channelList);
 adminapiRoutes.get("/app/wechat_qrcode/user_list/:qid", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.channelUsers);
 adminapiRoutes.get("/app/wechat_qrcode/statistic/:qid", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.statistics);
