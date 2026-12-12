@@ -34,6 +34,7 @@ export function legacySpeechcraftCategoryReadRequestPermission(method:string,pat
   if((verb==="POST" && path===QR_CATEGORY+"/save") ||
     (verb==="DELETE" && idSuffix(path,QR_CATEGORY+"/del",false,true)))return "wechat_qrcode.manage";
   if(!["GET","HEAD"].includes(verb))return null;
+  if(path===SPEECH+"/create" || path===CATEGORY+"/create" || idSuffix(path,CATEGORY,true,true))return "speechcraft.manage";
   if(path===SPEECH || idSuffix(path,SPEECH,false,true) || idSuffix(path,SPEECH,true,true)
     || path===CATEGORY || idSuffix(path,CATEGORY,false,true))return "speechcraft.view";
   if(path===QR_CATEGORY+"/list" || idSuffix(path,QR_CATEGORY+"/create",false,true) || path===QR+"/list")return "wechat_qrcode.view";

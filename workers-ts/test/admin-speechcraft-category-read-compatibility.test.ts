@@ -64,8 +64,15 @@ describe("exact historic platform speechcraft and local WeChat category definiti
       for(const path of [legacy.replace("/adminapi/",""),legacy.replace("/adminapi/","/api/admin/"),legacy.replace("/adminapi/","/ADMINAPI/"),legacy+"/"])
         expect(requiredAdminPermission("GET",path)).toBeNull();
     }
-    for(const path of [speech+"/0",speech+"/01",speech+"/%31",speech+"/2147483648",speech+"/create",speech+"/0/edit",speech+"/1/edit/extra",
-      category+"/create",category+"/1/edit",qr+"/save",qr+"/del/1",qr+"/create/0",qr+"/create/:other","/adminapi/app/wechat_qrcode/list/1","/adminapi/app/wechat_qrcode/user_list/0"])
+    for(const path of [speech+"/create",category+"/create",category+"/1/edit",category+"/:id/edit"]){
+      for(const method of ["GET","HEAD"]){
+        expect(legacySpeechcraftCategoryReadRequestPermission(method,path)).toBe("speechcraft.manage");
+        expect(requiredAdminPermission(method,path)).toBe("speechcraft.manage");
+      }
+      for(const method of ["POST","PUT","PATCH","DELETE","OPTIONS"])expect(requiredAdminPermission(method,path)).toBeNull();
+    }
+    for(const path of [speech+"/0",speech+"/01",speech+"/%31",speech+"/2147483648",speech+"/create/1",speech+"/0/edit",speech+"/1/edit/extra",
+      category+"/create/1",category+"/0/edit",category+"/01/edit",category+"/%31/edit",category+"/1/edit/extra",qr+"/save",qr+"/del/1",qr+"/create/0",qr+"/create/:other","/adminapi/app/wechat_qrcode/list/1","/adminapi/app/wechat_qrcode/user_list/0"])
       expect(requiredAdminPermission("GET",path)).toBeNull();
     expect(requiredAdminPermission("GET","/adminapi/app/wechat/reply")).toBe("wechat_content.view");
     expect(requiredAdminPermission("GET","/adminapi/app/wechat/menu")).toBe("wechat_menu.view");
@@ -80,7 +87,7 @@ describe("exact historic platform speechcraft and local WeChat category definiti
   });
   it("keeps all predecessor numeric API menus opaque and current permissions intact",async()=>{
     const base={id:1_900_000_001,pid:0,type:1,module:"",controller:"",action:"",authType:2,apiUrl:speech,methods:"GET",menuPath:"",uniqueAuth:""};
-    const legacy=[...reads.map(([path])=>path.replace(":id","<id>")),speech+"/create",category+"/<id>/edit",qr+"/save",qr+"/del/<id>"];
+    const legacy=[...reads.map(([path])=>path.replace(":id","<id>")),speech+"/create",category+"/create",category+"/<id>/edit",qr+"/save",qr+"/del/<id>"];
     const modern=[current,current+"/categories",currentQr+"/list"];
     const rows=[...legacy,...modern].map((apiUrl,i)=>({...base,id:base.id+i,apiUrl,methods:i===legacy.length-2?"POST":"GET"}));
     const selected=vi.fn(()=>Promise.resolve(rows));
@@ -163,7 +170,7 @@ describe("exact historic platform speechcraft and local WeChat category definiti
     for(const key of ["owner_id","type","group"])expect(predicate.sql).toContain('"category"."'+key+'"');
     limit.mockResolvedValueOnce([]);await expect(service.detail(9)).rejects.toBeInstanceOf(NotFoundException);
   });
-  it("unadmitted forms, unauthorized writes, channel/customer/provider requests never reach any definition or mutation method",async()=>{
+  it("unauthorized forms, writes and unadmitted channel/customer/provider requests never reach any definition or mutation method",async()=>{
     const spies=[
       vi.spyOn(CustomerServiceCatalogService.prototype,"speechcraftList"),vi.spyOn(CustomerServiceCatalogService.prototype,"speechcraftDetail"),
       vi.spyOn(CustomerServiceCatalogService.prototype,"speechcraftCategories"),vi.spyOn(AdminPlatformSpeechcraftCategoryReadService.prototype,"detail"),
@@ -178,11 +185,12 @@ describe("exact historic platform speechcraft and local WeChat category definiti
     ];
     const app=appWithSyntheticActor();
     try{
-      for(const [path,key] of [[speech+"?kefu_id=1","speechcraft.view"],[speech+"?page=01","speechcraft.view"],[speech+"/create","speechcraft.view"],
-        [speech+"/01/edit","speechcraft.view"],[category+"?owner=0","speechcraft.view"],[category+"/create","speechcraft.view"],[category+"/%31","speechcraft.view"],
+      for(const [path,key] of [[speech+"?kefu_id=1","speechcraft.view"],[speech+"?page=01","speechcraft.view"],[speech+"/create?kefu_id=0","speechcraft.manage"],
+        [speech+"/01/edit","speechcraft.view"],[category+"?owner=0","speechcraft.view"],[category+"/create?owner_id=0","speechcraft.manage"],[category+"/%31","speechcraft.view"],
+        [category+"/8/edit?group=1","speechcraft.manage"],
         [qr+"/list?page=1","wechat_qrcode.view"],[qr+"/create/0","wechat_qrcode.view"],[qr+"/create/01","wechat_qrcode.view"]])
         expect((await request(app,path,key)).body.status,path).toBe(400);
-      for(const [route,method] of writes){
+      for(const [route,method] of [...writes,[speech+"/create","GET"],[category+"/create","GET"],[category+"/8/edit","GET"]]){
         const path=route.replace(":id","7");
         for(const key of ["speechcraft.view","service.manage","wechat_content.manage"]){
           const denied=await request(app,path,key,method);
@@ -191,7 +199,7 @@ describe("exact historic platform speechcraft and local WeChat category definiti
         }
       }
       for(const [path,method,key] of [[speech,"DELETE","speechcraft.manage"],[speech+"/7","POST","speechcraft.manage"],
-        [category,"PUT","speechcraft.manage"],[category+"/8","PATCH","speechcraft.manage"],[category+"/8/edit","GET","speechcraft.manage"],
+        [category,"PUT","speechcraft.manage"],[category+"/8","PATCH","speechcraft.manage"],[category+"/8/edit","POST","speechcraft.manage"],
         [qr+"/save","PUT","wechat_qrcode.manage"],[qr+"/del/9","POST","wechat_qrcode.manage"],
         ["/adminapi/app/wechat_qrcode/info/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/list","POST","wechat_qrcode.manage"],
         ["/adminapi/app/wechat_qrcode/user_list/9","PUT","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/statistic/9","DELETE","wechat_qrcode.manage"],
@@ -206,8 +214,8 @@ describe("exact historic platform speechcraft and local WeChat category definiti
       for(const spy of spies)expect(spy).not.toHaveBeenCalled();
       const source=readFileSync("src/routes/adminapi.ts","utf8");
       expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/app\/wechat(?:\/speechcraft(?:cate)?|_qrcode)(?:\/[^"]*)?)"/g)].map(m=>[m[1],m[2]])).toEqual([
-        ["get","/app/wechat/speechcraft"],["get","/app/wechat/speechcraft/:id"],["get","/app/wechat/speechcraft/:id/edit"],
-        ["get","/app/wechat/speechcraftcate"],["get","/app/wechat/speechcraftcate/:id"],
+        ["get","/app/wechat/speechcraft"],["get","/app/wechat/speechcraft/create"],["get","/app/wechat/speechcraft/:id"],["get","/app/wechat/speechcraft/:id/edit"],
+        ["get","/app/wechat/speechcraftcate"],["get","/app/wechat/speechcraftcate/create"],["get","/app/wechat/speechcraftcate/:id/edit"],["get","/app/wechat/speechcraftcate/:id"],
         ["post","/app/wechat/speechcraft"],["put","/app/wechat/speechcraft/:id"],["delete","/app/wechat/speechcraft/:id"],
         ["post","/app/wechat/speechcraftcate"],["put","/app/wechat/speechcraftcate/:id"],["delete","/app/wechat/speechcraftcate/:id"],
         ["get","/app/wechat_qrcode/cate/list"],["get","/app/wechat_qrcode/cate/create/:id"],

@@ -81,11 +81,30 @@ it("reads platform speechcraft definitions and bounded same-scope category rows 
       }
     }
     for(const path of [legacy+"?page=01",legacy+"?page=1&page=2",legacy+"?limit=101",legacy+"?cate_id=01",legacy+"?kefu_id=1",
-      legacy+"/0",legacy+"/01",legacy+"/%31",legacy+"/create",legacy+"/"+a+"/edit?uid=1",category+"?owner=0",category+"/create",
+      legacy+"/0",legacy+"/01",legacy+"/%31",legacy+"/"+a+"/edit?uid=1",category+"?owner=0",
       category+"/0",category+"/%31",category+"/"+c1+"?group=2"]){
       const invalid=await f.request(path,viewer.token);expect(invalid.body.status,path).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
+    const forms=[[legacy+"/create",legacy,"POST"],[category+"/create",category,"POST"],[category+"/"+c1+"/edit",category+"/"+c1,"PUT"]];
+    for(const [path,action,method] of forms){
+      const response=await f.request<{rules:Array<{field:string;value:unknown;options?:Array<{value:number;label:string}>}>}>(path,manager.token);
+      expect(response.cache).toBe("private, no-store");
+      expect(response.body).toMatchObject({status:200,data:{action:action.slice("/adminapi/".length),method}});
+      const rules=response.body.data!.rules;
+      if(action===legacy){
+        expect(rules.map(rule=>rule.field)).toEqual(["cate_id","title","message","sort"]);
+        expect(rules[0].options!.filter(option=>categoryIds.includes(option.value))).toEqual([
+          {value:c2,label:prefix+"-hidden"},{value:c1,label:prefix+"-platform"},
+        ]);
+      }else{
+        expect(rules.map(({field,value})=>[field,value])).toEqual([["name",method==="PUT"?prefix+"-platform":""],["sort",method==="PUT"?5:0]]);
+      }
+      await f.head(path,manager.token);
+    }
+    for(const id of [privateCat,otherType,otherGroup])
+      expect((await f.request(category+"/"+id+"/edit",manager.token)).body).toMatchObject({status:404,data:null});
     for(const [path,method] of [[legacy,"POST"],[legacy+"/"+a,"PUT"],[legacy+"/"+a,"DELETE"],[category,"POST"],
+      ...forms.map(([path])=>[path,"GET"]),
       [category+"/"+c1,"PUT"],[category+"/"+c1,"DELETE"]]){
       for(const token of [viewer.token,opaque.token,prior.token,unrelated.token,qrOnly.token]){
         const denied=await f.request(path,token,method);
@@ -97,7 +116,7 @@ it("reads platform speechcraft definitions and bounded same-scope category rows 
       expect(invalid.body,path).toMatchObject({status:400,data:null});
       expect(invalid.cache).toBe("private, no-store");
     }
-    for(const [path,method] of [[legacy,"DELETE"],[legacy+"/"+a,"POST"],[category,"PUT"],[category+"/"+c1,"POST"],[category+"/"+c1+"/edit","GET"]])
+    for(const [path,method] of [[legacy,"DELETE"],[legacy+"/"+a,"POST"],[category,"PUT"],[category+"/"+c1,"POST"],[category+"/"+c1+"/edit","POST"]])
       expect((await f.request(path,manager.token,method)).body.status,path).toBe(501);
     await f.head(legacy+"/"+a+"/edit",viewer.token);await f.head(category+"/"+c1,viewer.token);
     expect(await snapshot()).toEqual(before);for(const spy of spies)expect(spy).not.toHaveBeenCalled();
