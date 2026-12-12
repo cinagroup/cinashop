@@ -1,43 +1,11 @@
-import { sql, type SQL, type SQLWrapper } from 'drizzle-orm';
-import { withTx, type Container, type DbClient } from '@/lib/di';
+import { sql } from 'drizzle-orm';
+import type { Container } from '@/lib/di';
 import { storeOrder, storeOrderInvoice as invoice, user, userBrokerage, userExtract, userRecharge } from '@/models/schema';
-import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
-import { adminAuthorityWriteError, assertAdminAuthoritySession, loadAdminAuthorityReadActor,
-  type AdminAuthorityActor } from './AdminAuthorityWriteService';
+import type { AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { commissionExportFilter } from './AdminCommissionReadService';
+import { dateCell, exportPage, readFinancialExport, textCell, type Projection } from './AdminFinancialExportManifest';
 import { invoiceExportPage } from './AdminInvoiceService';
-import { hasAdminPermission } from './AdminPermissionService';
 import { rechargeExportFilter } from './AdminRechargeOrderService';
-import { activityHash } from './AdminSeckillActivityInput';
-
-const MAX_ROWS = 100_000, MAX_BYTES = 16 * 1024 * 1024, MAX_RESPONSE = 4 * 1024 * 1024;
-const encoder = new TextEncoder();
-const invalid = () => new ValidateException('财务导出参数无效');
-type Domain = 'recharge_order' | 'commission' | 'invoice';
-interface Projection {
-  domain: Domain; header: string[]; keys: string[]; filename: string; select: SQL; filters: unknown;
-  page: number; limit: number; offset: number; snapshot: string | null; countFrom?: SQL;
-}
-
-function exportPage(parameters: URLSearchParams) {
-  const filters = new URLSearchParams(parameters);
-  for (const [key, value] of filters) {
-    if (filters.getAll(key).length !== 1 || /[\p{Cc}]/u.test(value)) throw invalid();
-  }
-  const raw = filters.get('page') ?? '1', size = filters.get('limit') ?? '1000', snapshot = filters.get('snapshot');
-  if (!/^[1-9]\d{0,5}$/.test(raw) || !/^[1-9]\d{0,3}$/.test(size) || Number(size) > 1000 ||
-    (snapshot !== null && !/^[a-f0-9]{64}$/.test(snapshot)) || (Number(raw) > 1 && !snapshot)) throw invalid();
-  const page = Number(raw), limit = Number(size), offset = (page - 1) * limit;
-  if (offset >= MAX_ROWS) throw invalid();
-  for (const key of ['page', 'limit', 'snapshot']) filters.delete(key);
-  return { page, limit, offset, snapshot, filters };
-}
-
-// Apply formula protection before computing either the snapshot or quoted CSV size.
-const prefix = '^([\\x01-\\x20\\x7f-\\x9f\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff]*[=+@-]|[\\x09\\x0a\\x0d])';
-const textCell = (value: SQLWrapper) => sql`CASE WHEN ${value} ~ ${prefix} THEN chr(39)||${value} ELSE coalesce(${value},'') END`;
-const dateCell = (value: SQLWrapper) => sql`CASE WHEN ${value}=0 THEN '—'
-  ELSE to_char(to_timestamp(${value}) AT TIME ZONE 'Asia/Shanghai','YYYY/MM/DD HH24:MI') END`;
 
 function recharges(parameters: URLSearchParams): Projection {
   const { filters, ...page } = exportPage(parameters);
@@ -109,61 +77,6 @@ function invoices(parameters: URLSearchParams): Projection {
       WHERE ${where ?? sql`true`} ORDER BY ${invoice.addTime} DESC, ${invoice.id} DESC LIMIT ${query.limit} OFFSET ${query.offset}` };
 }
 
-async function authorize(tx: DbClient, actor: AdminAuthorityActor, domain: Domain) {
-  const live = await loadAdminAuthorityReadActor(tx, actor, domain + '.export');
-  if (live.level !== 0 && !hasAdminPermission(live.keys, domain + '.view')) {
-    throw new AuthException('缺少对应的查看权限', ApiErrorCode.ERR_AUTH);
-  }
-}
-
-async function manifest(tx: DbClient, actor: AdminAuthorityActor, source: Projection) {
-  const { page, limit, offset, keys, header, domain } = source;
-  let expected: number | undefined;
-  if (source.countFrom) {
-    const [size] = await tx.execute(sql`SELECT count(*)::int AS n FROM
-      (SELECT 1 ${source.countFrom} LIMIT ${MAX_ROWS + 1}) bounded`);
-    expected = Number(size?.n);
-    if (!Number.isSafeInteger(expected) || expected > MAX_ROWS) throw new ValidateException('导出超过100000行，请缩小查询范围');
-  }
-  // Only page rows leave PostgreSQL. Fingerprint all ordered projection rows,
-  // including row identity, so changing another page invalidates this cursor.
-  const [result] = await tx.execute(sql`WITH projected AS MATERIALIZED (${source.select}),
-    ranked AS (SELECT *, row_number() OVER (ORDER BY sort_key DESC, row_id DESC) AS pos FROM projected)
-    SELECT count(*)::int AS total, coalesce(bool_or(invalid_money),false) AS invalid_money,
-      coalesce(sum((SELECT sum(octet_length(replace(cell,'"','""'))+2) FROM unnest(cells) cell)+${keys.length + 1}::int),0)::text AS bytes,
-      encode(sha256(convert_to(coalesce(string_agg(encode(sha256(convert_to(
-        jsonb_build_array(row_id,sort_key,version,cells)::text,'UTF8')),'hex'),'' ORDER BY pos),''),'UTF8')),'hex') AS fingerprint,
-      coalesce(jsonb_agg(cells ORDER BY pos) FILTER (WHERE pos>${offset} AND pos<=${offset+limit}), '[]'::jsonb) AS items
-    FROM ranked`);
-  const count = Number(result?.total);
-  if (!Number.isSafeInteger(count) || count < 0 || count !== (expected ?? count) ||
-    typeof result.fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(result.fingerprint)) {
-    throw new ValidateException('财务导出快照不完整，请重试');
-  }
-  if (result.invalid_money !== false) throw new ValidateException('导出记录含异常金额，请先核对');
-  const csvBytes = Number(result.bytes) + encoder.encode('\ufeff' + header.map(name => '"' + name.replaceAll('"', '""') + '"').join(',') + '\r\n').byteLength;
-  if (!Number.isSafeInteger(csvBytes) || csvBytes > MAX_BYTES) throw new ValidateException('导出超过16MiB，请缩小查询范围');
-  const single = domain === 'invoice';
-  const snapshot = await activityHash({ version: 1, domain, actorId: actor.id, filters: source.filters, header, keys, limit,
-    count, csvBytes, fingerprint: result.fingerprint });
-  if (source.snapshot !== null && source.snapshot !== snapshot) throw new ValidateException('财务导出数据已变化，请重新开始');
-  if (page > 1 && offset >= count) throw new ValidateException('导出页码超出结果范围');
-  if (!Array.isArray(result.items) || result.items.length !== Math.min(limit, count - offset)) {
-    throw new ValidateException('导出结果不完整，请重试');
-  }
-  const rows = result.items.map((cells: unknown) => {
-    if (!Array.isArray(cells) || cells.length !== keys.length || cells.some(value => typeof value !== 'string')) {
-      throw new ValidateException('财务导出字段异常');
-    }
-    return Object.fromEntries(keys.map((key, i) => [key, cells[i]]));
-  });
-  const output = { header, filekey: keys, export: rows, filename: source.filename, count, page, limit,
-    has_more: !single && offset + rows.length < count, snapshot, csv_bytes: csvBytes,
-    max_rows: single ? limit : MAX_ROWS, max_bytes: MAX_BYTES, timezone: 'Asia/Shanghai' };
-  if (encoder.encode(JSON.stringify(output)).byteLength > MAX_RESPONSE - 1024) throw new ValidateException('导出单页超过4MiB，请减少条数');
-  return output;
-}
-
 export class AdminLegacyFinanceExportService {
   constructor(private readonly container: Container, private readonly actor: AdminAuthorityActor) {}
 
@@ -172,17 +85,6 @@ export class AdminLegacyFinanceExportService {
   invoiceExport(params: URLSearchParams) { return this.read(invoices(params)); }
 
   private read(source: Projection) {
-    assertAdminAuthoritySession(this.actor);
-    return withTx(this.container, async tx => {
-      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
-      await tx.execute(sql`SELECT set_config('statement_timeout',
-        LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text||'ms',true),
-        set_config('lock_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='lock_timeout'),0),2000)::text||'ms',true),
-        set_config('idle_in_transaction_session_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='idle_in_transaction_session_timeout'),0),5000)::text||'ms',true)`);
-      await authorize(tx, this.actor, source.domain);
-      const output = await manifest(tx, this.actor, source);
-      await authorize(tx, this.actor, source.domain);
-      return output;
-    }).catch(adminAuthorityWriteError);
+    return readFinancialExport(this.container, this.actor, source.domain, () => source);
   }
 }
