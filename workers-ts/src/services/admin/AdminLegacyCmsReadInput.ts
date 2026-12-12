@@ -22,6 +22,11 @@ export function legacyCmsReadRequestPermission(method: string, routePath: string
   const parts = suffix.split("/");
   const root = parts[0] === "cms" || parts[0] === "category";
   const id = (part: string) => part === ":id" || canonicalInteger(part, 1, 2_147_483_647);
+  if (["GET", "HEAD"].includes(verb)) {
+    if (suffix === "category_list") return "article.view";
+    if (root && ((parts.length === 2 && parts[1] === "create")
+      || (parts.length === 3 && id(parts[1]) && parts[2] === "edit"))) return "article.manage";
+  }
   if (root && parts.length === 1)
     return ["GET", "HEAD"].includes(verb) ? "article.view" : verb === "POST" ? "article.manage" : null;
   if (root && parts.length === 2 && id(parts[1]))

@@ -140,7 +140,7 @@ it("serves exact CMS reads through existing live Admin permissions and disposabl
         expect(denied.body.status).not.toBe(200); expect(denied.body.data).toBeNull(); expect(denied.cache).toContain("no-store");
       }
     for (const suffix of ["cms?page=01", "cms?page=1&page=2", "cms?uid=1", "cms?limit=101", "cms?cid=0", "cms?status=2",
-      "cms/0", "cms/01", "cms/2147483648", "cms/%31", "cms/" + published + "?uid=1", "cms/create", "category?cid=1", "category?limit=501",
+      "cms/0", "cms/01", "cms/2147483648", "cms/%31", "cms/" + published + "?uid=1", "cms/00", "category?cid=1", "category?limit=501",
       "category/01", "category/" + deletedCat, "category/" + cat + "?uid=1"]) {
       const invalid = await request(legacy, suffix, viewer.token);
       expect(invalid.body.status, suffix).toBe(400); expect(invalid.body.data).toBeNull(); expect(invalid.cache).toContain("no-store");
@@ -148,7 +148,32 @@ it("serves exact CMS reads through existing live Admin permissions and disposabl
     const deletedAlias = await request(legacy, "cms/" + deleted, viewer.token);
     expect(deletedAlias).toEqual(await request(modern, "detail/" + deleted, viewer.token));
     expect(deletedAlias.body.status).toBe(400); expect(deletedAlias.body.data).toBeNull();
-    for (const [suffix, method] of [["category_list", "GET"], ["cms/edit/" + published, "GET"],
+    for (const suffix of ["cms/create", "cms/" + published + "/edit", "category/create", "category/" + cat + "/edit"]) {
+      for (const token of [viewer.token, numeric.token]) {
+        const denied = await request(legacy, suffix, token);
+        expect(denied.body, suffix).toMatchObject({ status: 400011, data: null });
+        expect(denied.cache).toContain("no-store");
+      }
+      expect((await request(legacy, suffix + "?id=1", manager.token)).body).toMatchObject({ status: 400, data: null });
+    }
+    for (const token of [viewer.token, manager.token]) {
+      const options = await request<{ id: number; value: number; status: number }[]>(legacy, "category_list", token);
+      expect(options.body.status).toBe(200);
+      expect(options.body.data).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: cat, value: cat, status: 1 }),
+        expect.objectContaining({ id: inactiveCat, value: inactiveCat, status: 0 }),
+      ]));
+      expect(options.body.data!.some(row => row.id === deletedCat)).toBe(false);
+    }
+    expect((await request(legacy, "cms/create", manager.token)).body).toMatchObject({
+      status: 200, data: { method: "POST", action: "cms/cms" },
+    });
+    expect((await request(legacy, "cms/" + draft + "/edit", manager.token)).body).toMatchObject({
+      status: 200, data: { method: "PUT", action: "cms/cms/" + draft, rules: expect.arrayContaining([
+        expect.objectContaining({ field: "content", value: "<p>Mirrored synthetic draft</p>" }),
+      ]) },
+    });
+    for (const [suffix, method] of [["cms/edit/" + published, "GET"],
       ["cms/" + published + "/set_show/0", "GET"], ["cms/" + published, "PATCH"], ["category/" + cat, "PATCH"]]) {
       const response = await request(legacy, suffix, manager.token, method);
       expect(response.body.status, suffix).toBe(501); expect(response.body.data).toBeNull();

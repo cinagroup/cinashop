@@ -1,6 +1,6 @@
 # Admin CMS 文章与分类旧入口
 
-[旧路由清单](../audit/legacy-route-authority.json)的 `line` 489、491、493 分别记录文章关联、取消关联和分类启停，497 与 507 记录分类和文章资源路由。本批新增 10 条。另有 3 条已实现的列表或文章详情读取，5 条待核实。路径均相对 `/adminapi/cms`。
+[旧路由清单](../audit/legacy-route-authority.json)的 `line` 489、491、493 分别记录文章关联、取消关联和分类启停，497 与 507 记录分类和文章资源路由。先前补入 10 条，另有 3 条现行列表或文章详情读取。第十批接入剩余 5 条编辑器相关 GET。路径均相对 `/adminapi/cms`。
 
 | 方法与路径 | 权限 | 输入及成功结果 |
 | --- | --- | --- |
@@ -27,7 +27,18 @@
 
 [本地 HTTP 测试](../test/admin-cms-legacy-write-http.test.ts)在独立 PGlite 数据库中验证真实 JWT、角色、精确路径、字段、外部商品归属、正文双表、分类引用、退役和日志故障回滚。[读取回归](../test/admin-cms-read-compatibility.test.ts)覆盖原有分类和文章读取及数值菜单。[托管 PG16 读取用例](../hosted-test/admin-cms-read-compatibility-pg16.spec.ts)继续保留托管身份限制和无写入快照，不能由本地用例替代托管执行结果。
 
-以上为旧路径与当前可核验业务字段的适配。旧 PHP 的完整请求包、响应字段及独立关联动作的原始字段拼写尚缺直接样本。以下 5 个 GET 暂未注册。
+以上为旧路径与当前可核验业务字段的适配。旧 PHP 的完整请求包、响应字段及独立关联动作的原始字段拼写尚缺直接样本。
 
-- `/category_list` 有独立的 `categoryList` 动作。现有分类分页不能确定其是否仅列启用项、是否返回选项或使用其他响应格式。
-- `/category/create`、`/category/:id/edit`、`/cms/create`、`/cms/:id/edit` 由资源路由展开。缺少实际页面调用、表单结构、校验规则及提交方式的独立证据。现有分类详情、文章详情不替代动态表单。
+## 第十批的分类选项和编辑表单
+
+[文章页面](../../view/admin-ts/src/pages/content/ArticleList.vue#L155)把停用分类也列为选项，并在标题后标明停用。新建时取排序后首个启用分类，编辑保留原分类。[字段定义](../../view/admin-ts/src/api/article.ts#L47)、[页面默认值](../../view/admin-ts/src/pages/content/ArticleList.vue#L334)和[已接通的旧保存路径](../src/controllers/api/v1/AdminArticleController.ts)共同确定表单。这里沿用其他管理表单的 `title,action,method,rules` 结构，不声称已恢复原始 PHP 渲染器的全部属性。
+
+| GET 路径 | 权限 | 数据与提交 |
+| --- | --- | --- |
+| `/category_list` | `article.view` | 不分页的平面分类选择器，按 sort 降序和 id 升序返回非删除根分类，仅含 id、title、status、value、label。最多 500 条，超限整体拒绝。 |
+| `/category/create`、`/category/:id/edit` | `article.manage` | 分类名称、简介、图片、排序和状态，提交至 `POST cms/category` 或 `PUT cms/category/:id`。 |
+| `/cms/create`、`/cms/:id/edit` | `article.manage` | 文章编辑器的 14 个可写字段，提交至 `POST cms/cms` 或 `PUT cms/cms/:id`。不从请求指定商户、管理员或正文 ID。 |
+
+[读取服务](../src/services/admin/AdminLegacyCmsForm.ts)在限时只读快照内校验身份、角色和凭据。所有入口拒绝正文、查询、非规范路径，并在成功及失败时禁止缓存。空分类目录可独立读取，缺少分类时不生成无法保存的文章表单。停用项仅在显式选择或保留原值时使用。文章编辑仅限未删除的平台记录，商品引用须是未删除的平台商品。正文主表为空时使用镜像正文，复用保存时的清洗、链接和图片规则，移除过期图片签名。编辑器不返回管理员、浏览量等非提交字段。历史记录无法通过当前约束时拒绝，避免截断后误保存。
+
+[新旧表单回归](../test/admin-legacy-cms-form-http.test.ts)使用合成数据实际提交全部四种表单并核对文章双表及审计。原先的未注册及路径拒绝断言改为选择器、管理权、无权和错误目标检查，其他未接入写法仍拒绝。托管 PG16 断言保留原身份与完整无写入快照，本机未执行托管任务。

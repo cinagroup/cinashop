@@ -42,7 +42,13 @@ describe("exact legacy Admin CMS read aliases", () => {
         expect(requiredAdminPermission(method, prefix + path)).toBe(admitted ? "article.manage" : null);
       }
     }
-    for (const path of ["category_list", "category/0", "category/create", "cms/create", "cms/edit/1", "cms/set_show/1", "cms/0",
+    for (const path of ["category_list", "category/create", "cms/create", "cms/1/edit", "category/1/edit"]) {
+      for (const method of ["GET", "HEAD"])
+        expect(requiredAdminPermission(method, prefix + path)).toBe(path === "category_list" ? "article.view" : "article.manage");
+      for (const method of ["PUT", "POST", "DELETE", "PATCH"])
+        expect(requiredAdminPermission(method, prefix + path)).toBeNull();
+    }
+    for (const path of ["category/0", "cms/01/edit", "category/0/edit", "cms/edit/1", "cms/set_show/1", "cms/0",
       "cms/01", "cms/2147483648", "cms/%31", "cms/1.0", "cms/:other", "cms/1/extra", "cms/1\n", "cms/"])
       expect(requiredAdminPermission("GET", prefix + path), path).toBeNull();
     for (const path of ["cms/cms", "/cms/cms", "/api/admin/cms/cms", "/ADMINAPI/cms/cms",
@@ -134,11 +140,17 @@ describe("exact legacy Admin CMS read aliases", () => {
         expect(denied.body.status).toBe(400011); expect(denied.cache).toContain("no-store");
       }
       for (const path of ["cms?page=1&page=2", "cms?uid=1", "cms?cid=0", "cms/01", "cms/%37", "cms/7?page=1",
-        "cms/create", "category?limit=501", "category?cid=8", "category/0", "category/01", "category/%38", "category/8?cid=8"]) {
+        "cms/0", "category?limit=501", "category?cid=8", "category/0", "category/01", "category/%38", "category/8?cid=8"]) {
         const invalid = await read(prefix + path);
         expect(invalid.body.status, path).toBe(400); expect(invalid.cache).toContain("no-store");
       }
-      for (const [path, method] of [["category_list", "GET"], ["cms/edit/7", "GET"], ["cms/7/set_show/0", "GET"],
+      for (const path of ["cms/create", "category/create", "cms/7/edit", "category/8/edit"]) {
+        const denied = await read(prefix + path, "article.view");
+        expect(denied.body, path).toMatchObject({ status: 400011, data: null });
+        expect(denied.cache).toBe("private, no-store");
+      }
+      expect((await read(prefix + "category_list", "config.view")).body).toMatchObject({ status: 400011, data: null });
+      for (const [path, method] of [["cms/edit/7", "GET"], ["cms/7/set_show/0", "GET"],
         ["cms/7", "PATCH"], ["category/8", "PATCH"]])
         expect((await read(prefix + path, "article.view", method)).body.status).toBe(501);
       for (const [verb, template] of writes) {
@@ -157,7 +169,9 @@ describe("exact legacy Admin CMS read aliases", () => {
     const source = readFileSync("src/routes/adminapi.ts", "utf8");
     const controller = readFileSync("src/controllers/api/v1/AdminCmsReadCompatibilityController.ts", "utf8");
     expect([...source.matchAll(/adminapiRoutes\.(\w+)\("\/cms\/([^\"]+)"[^\n]+/g)].map(m => [m[1], m[2]])).toEqual([
-      ["get", "cms"], ["get", "cms/:id"], ["get", "category"], ["get", "category/:id"], ...writes,
+      ["get", "cms"], ["get", "cms/create"], ["get", "cms/:id/edit"], ["get", "cms/:id"],
+      ["get", "category_list"], ["get", "category"], ["get", "category/create"], ["get", "category/:id/edit"],
+      ["get", "category/:id"], ...writes,
     ]);
     for (const name of ["list", "detail", "categoryList"]) expect(controller).toContain("return AdminArticle." + name + "(c)");
     for (const name of ["save", "remove", "createCategory", "updateCategory", "categoryStatus", "removeCategory"])
