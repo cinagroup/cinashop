@@ -29,9 +29,13 @@ export function couponClaimUseWindow(issue: Issue, nowMs: number):
   const now = new Date(nowMs);
   if ((issue.couponTitle || issue.title).length > 64)
     return { reason: '优惠券名称超过可领取范围', startTime: now, endTime: null };
+  // Only zero denotes a fixed window. An invalid imported day count must
+  // never fall back to dates left over from a different configuration.
+  if (!Number.isSafeInteger(issue.day) || issue.day < 0 || !Number.isFinite(now.getTime()))
+    return { reason: '优惠券有效期配置无效', startTime: now, endTime: null };
   if (issue.day > 0) {
     const endTime = new Date(nowMs + issue.day * DAY_MS);
-    if (!Number.isSafeInteger(issue.day) || !Number.isFinite(endTime.getTime()))
+    if (!Number.isFinite(endTime.getTime()))
       return { reason: '优惠券有效期配置无效', startTime: now, endTime: null };
     return { reason: '', startTime: now, endTime };
   }
@@ -39,6 +43,8 @@ export function couponClaimUseWindow(issue: Issue, nowMs: number):
     return { reason: '优惠券固定有效期未配置', startTime: now, endTime: null };
   if (!Number.isFinite(issue.useEndTime.getTime()) || issue.useEndTime.getTime() < nowMs)
     return { reason: '优惠券固定使用期已过期', startTime: now, endTime: null };
+  if (issue.useStartTime && (!Number.isFinite(issue.useStartTime.getTime()) || issue.useStartTime > issue.useEndTime))
+    return { reason: '优惠券固定使用期配置无效', startTime: now, endTime: null };
   return { reason: '', startTime: issue.useStartTime ?? now, endTime: issue.useEndTime };
 }
 

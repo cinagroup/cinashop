@@ -4,6 +4,7 @@
  */
 import { and, asc, desc, eq, getTableColumns, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
 import { BaseDao, type DB } from "@/dao/BaseDao";
+import { couponClaimUseWindow } from "@/services/activity/CouponClaimAdmission";
 import { seckillCatalogSchedulePredicate } from "@/services/activity/SeckillScheduleQuery";
 import {
   storeCouponIssue,
@@ -27,8 +28,9 @@ export class StoreCouponIssueDao extends BaseDao<typeof storeCouponIssue> {
 
   /** PHP 手动领取券列表 (status=1, 未删除且在领取窗口内)。 */
   async getIssueList() {
-    const now = new Date().toISOString();
-    return this.db
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
+    const issues = await this.db
       .select()
       .from(storeCouponIssue)
       .where(
@@ -43,6 +45,9 @@ export class StoreCouponIssueDao extends BaseDao<typeof storeCouponIssue> {
           AND (${storeCouponIssue.endTime} IS NULL OR ${storeCouponIssue.endTime} >= ${now})`,
       )
       .orderBy(sql`${storeCouponIssue.sort} DESC, ${storeCouponIssue.addTime} DESC`);
+    // This directory is unpaginated. Use the grant's final date checks at
+    // the same instant, including relative dates outside the JS Date range.
+    return issues.filter(issue => !couponClaimUseWindow(issue, nowMs).reason);
   }
 }
 

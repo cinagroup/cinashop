@@ -264,9 +264,23 @@ export function projectFabRouteHistoricalInput(file: string, source:string): str
   return row ? reverse(row, source) : source;
 }
 
+// The D331 manual coupon directory precedes the presale and catalogue
+// snapshots in this historical reader. Pin the entire DAO on both sides.
+const couponWindowDao: Row = {
+  file: 'workers-ts/src/dao/activity/ActivityDaos.ts',
+  current: {"bytes": 10950, "sha256": "5ed264dd8f89cf00d07b6d51789f5f89ce4f12d2064e8a1031ebd7459b966432", "gitBlobSha1": "965dd710493012c6de228030f6f481e5704f3212"},
+  predecessor: presaleBusiness.sources[0].current,
+  inverseEdits: [
+    {"start": 241, "removeBytes": 81, "restoreUtf8": ""},
+    {"start": 1090, "removeBytes": 110, "restoreUtf8": "    const now = new Date().toISOString();\n    return this.db\n"},
+    {"start": 1995, "removeBytes": 231, "restoreUtf8": ""},
+  ],
+};
+
 /** The complete D275 physical image is admitted before any older proof layer.
  * This always refuses the predecessor as a new current image. */
 export function projectIntegralCouponWorkHistoricalInput(file: string, source: string): string {
+  if (file === couponWindowDao.file) return reverse(couponWindowDao, source);
   const row = integralCouponWork.sources.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }
