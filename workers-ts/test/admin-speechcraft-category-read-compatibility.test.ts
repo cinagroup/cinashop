@@ -201,10 +201,18 @@ describe("exact historic platform speechcraft and local WeChat category definiti
       for(const [path,method,key] of [[speech,"DELETE","speechcraft.manage"],[speech+"/7","POST","speechcraft.manage"],
         [category,"PUT","speechcraft.manage"],[category+"/8","PATCH","speechcraft.manage"],[category+"/8/edit","POST","speechcraft.manage"],
         [qr+"/save","PUT","wechat_qrcode.manage"],[qr+"/del/9","POST","wechat_qrcode.manage"],
-        ["/adminapi/app/wechat_qrcode/info/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/list","POST","wechat_qrcode.manage"],
+        ["/adminapi/app/wechat_qrcode/list","POST","wechat_qrcode.manage"],
         ["/adminapi/app/wechat_qrcode/user_list/9","PUT","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/statistic/9","DELETE","wechat_qrcode.manage"],
         ["/adminapi/app/wechat_qrcode/del/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/set_status/9/1","POST","wechat_qrcode.manage"]])
         expect((await request(app,path,key,method)).body.status,path).toBe(501);
+      const channelInfo="/adminapi/app/wechat_qrcode/info/9";
+      for(const method of ["GET","HEAD"])expect(requiredAdminPermission(method,channelInfo)).toBe("wechat_qrcode.manage");
+      for(const key of ["wechat_qrcode.view","speechcraft.manage","wechat_content.manage"]){
+        const denied=await request(app,channelInfo,key);
+        expect(denied.body).toMatchObject({status:400011,data:null});expect(denied.cache).toBe("private, no-store");
+      }
+      expect((await request(app,channelInfo+"?uid=1","wechat_qrcode.manage")).body).toMatchObject({status:400,data:null});
+      expect((await request(app,channelInfo,"wechat_qrcode.manage","POST")).body.status).toBe(501);
       for(const [path,method] of [[qr+"/save","POST"],[qr+"/del/9","DELETE"],["/adminapi/app/wechat_qrcode/list","GET"],
         ["/adminapi/app/wechat_qrcode/user_list/9","GET"],["/adminapi/app/wechat_qrcode/statistic/9","GET"],
         ["/adminapi/app/wechat_qrcode/del/9","DELETE"],["/adminapi/app/wechat_qrcode/set_status/9/1","PUT"]]){
@@ -219,7 +227,7 @@ describe("exact historic platform speechcraft and local WeChat category definiti
         ["post","/app/wechat/speechcraft"],["put","/app/wechat/speechcraft/:id"],["delete","/app/wechat/speechcraft/:id"],
         ["post","/app/wechat/speechcraftcate"],["put","/app/wechat/speechcraftcate/:id"],["delete","/app/wechat/speechcraftcate/:id"],
         ["get","/app/wechat_qrcode/cate/list"],["get","/app/wechat_qrcode/cate/create/:id"],
-        ["post","/app/wechat_qrcode/cate/save"],["delete","/app/wechat_qrcode/cate/del/:id"],["get","/app/wechat_qrcode/list"],
+        ["post","/app/wechat_qrcode/cate/save"],["delete","/app/wechat_qrcode/cate/del/:id"],["get","/app/wechat_qrcode/info/:id"],["get","/app/wechat_qrcode/list"],
         ["get","/app/wechat_qrcode/user_list/:qid"],["get","/app/wechat_qrcode/statistic/:qid"],
         ["delete","/app/wechat_qrcode/del/:id"],["put","/app/wechat_qrcode/set_status/:id/:status"],
       ]);

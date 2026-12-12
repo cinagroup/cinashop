@@ -59,7 +59,10 @@ async function details(tx: DbClient, id: number) {
   return { ...category, articles: list };
 }
 
-async function verifySource(tx: DbClient, reply: NormalizedReplyInput) {
+/** The existing write path locks the group and every member before
+ * comparing the snapshot. QR editor reads use the same source checks inside
+ * their read-only transaction and must not request any row locks. */
+async function checkReplySource(tx: DbClient, reply: NormalizedReplyInput, lock: boolean) {
   if (reply.type === 'text') return;
   if (reply.type === 'image' || reply.type === 'voice') {
     // Imported, permanent public references only. No provider fetch or provisioning.
@@ -72,12 +75,16 @@ async function verifySource(tx: DbClient, reply: NormalizedReplyInput) {
   const [source] = await tx.select({ id: groups.id }).from(groups).where(and(eligible(), eq(groups.status, 1),
     sql`split_part(${groups.newId}, ',', 1)=${String(reply.data.id)}`)).orderBy(asc(groups.id)).limit(1);
   if (!source) throw missing();
-  await group(tx, source.id, true);
+  if (lock) await group(tx, source.id, true);
   const item = (await details(tx, source.id)).articles[0];
   const expected = normalizeReplyInput({ key: reply.keys, type: 'news', data: {
     id: item.id, title: item.title, synopsis: item.synopsis, image: item.imageInput, image_input: item.image_input, url: item.url,
   } });
   if (JSON.stringify(reply.data) !== JSON.stringify(expected.data)) throw new ValidateException('请重新选择图文组首篇文章');
+}
+
+export function verifyLocalWechatReplyInSnapshot(tx: DbClient, reply: NormalizedReplyInput) {
+  return checkReplySource(tx, reply, false);
 }
 
 async function lockReply(tx: DbClient, id: number, next?: NormalizedReplyInput) {
@@ -180,7 +187,7 @@ export class AdminLegacyWechatContentService {
     const id = contentId(raw, true), input = replyInput(body);
     return this.write('reply-save', async (tx, content) => {
       if (id) await lockReply(tx, id, input);
-      await verifySource(tx, input);
+      await checkReplySource(tx, input, true);
       const result = await content.saveReply(id, body);
       const saved = await content.replyDetail(result.id);
       if (saved.hide !== 0 || saved.type !== input.type || saved.status !== input.status ||
@@ -211,7 +218,7 @@ export class AdminLegacyWechatContentService {
         const overlap = await tx.select({ id: wechatKey.id }).from(wechatKey)
           .where(and(ne(wechatKey.replyId, id), inArray(wechatKey.keys, input.keys))).limit(1);
         if (overlap.length || input.keys.length !== current.keys.length) throw new ValidateException('关键词存在冲突');
-        await verifySource(tx, input);
+        await checkReplySource(tx, input, true);
       }
       await content.setReplyStatus(id, status);
       const [saved] = await tx.select({ status: wechatReply.status }).from(wechatReply).where(eq(wechatReply.id, id));
