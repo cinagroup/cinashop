@@ -21,6 +21,19 @@ function cents(value: string): bigint {
   const [whole, fraction = ''] = value.split('.');
   return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
 }
+function checkPromotionSubtotal(value: unknown, quantity: number, subtotal: string) {
+  if (!Array.isArray(value) || value.length === 0 || value.length > Math.min(200, quantity)) throw invalid();
+  let segmentQuantity = 0;
+  let segmentSubtotal = 0n;
+  for (const entry of value) {
+    const segment = object(entry);
+    if (Object.keys(segment).length !== 2 || !Object.hasOwn(segment, 'quantity')
+      || !Object.hasOwn(segment, 'subtotal_cents')) throw invalid();
+    segmentQuantity += integer(segment.quantity, 1, quantity);
+    segmentSubtotal += BigInt(integer(segment.subtotal_cents, 0, 999_999_999_999));
+  }
+  if (segmentQuantity !== quantity || segmentSubtotal !== cents(subtotal)) throw invalid();
+}
 /** Keep cents exact even for a large valid quantity subtotal. No Number coercion. */
 export function formatPickingMoney(value: string): string {
   const [whole, fraction = ''] = money(value).split('.');
@@ -52,7 +65,9 @@ export function parsePickingSheets(value: unknown, ids: readonly number[]): Pick
     const items = row.items.map((value, itemIndex) => {
       const item = object(value), index = integer(item.index, 1, 200), quantity = integer(item.quantity, 1);
       const unitPrice = money(item.unit_price), subtotal = money(item.subtotal);
-      if (index !== itemIndex + 1 || cents(unitPrice) * BigInt(quantity) !== cents(subtotal)) throw invalid();
+      if (index !== itemIndex + 1) throw invalid();
+      if (Object.hasOwn(item, 'promotion_segments')) checkPromotionSubtotal(item.promotion_segments, quantity, subtotal);
+      else if (cents(unitPrice) * BigInt(quantity) !== cents(subtotal)) throw invalid();
       return { index, product_name: text(item.product_name, 256), sku: text(item.sku, 255),
         unit_price: unitPrice, quantity, subtotal };
     });

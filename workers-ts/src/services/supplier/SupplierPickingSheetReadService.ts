@@ -47,6 +47,10 @@ export function projectPickingSheetCartSnapshot(row: PickingSheetCartSource, ind
       sku: pickingText(sku?.suk ?? attrInfo?.suk ?? row.skuUnique, '默认', 255),
       unit_price: money(unitPrice), quantity,
       subtotal: money(promotion ? BigInt(promotion.priceCents) : unitPrice * BigInt(quantity)),
+      // The display unit survives splits, while promoted subtotals follow the allocated segments.
+      ...(promotion ? { promotion_segments: promotion.segments.map(segment => ({
+        quantity: segment.quantity, subtotal_cents: segment.totalPriceCents,
+      })) } : {}),
     },
     vipDiscount: promotion ? BigInt(promotion.memberSavingsCents)
       : minor(snapshot.vip_truePrice ?? snapshot.vip_true_price ?? '0') * BigInt(quantity),

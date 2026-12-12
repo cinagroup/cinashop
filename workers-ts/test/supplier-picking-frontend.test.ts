@@ -3,6 +3,9 @@ import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { partitionRefundCartSnapshot } from '../src/services/order/RefundSplitAllocation';
+import { projectPickingSheetCartSnapshot } from '../src/services/supplier/SupplierPickingSheetReadService';
+import { mixedSupplierPickingPromotion } from './helpers/supplierPickingPromotion';
 
 // Actual SFC setup, router, session and Axios; only transport/dialogs/printing
 // are isolated. Browser rendering is verified separately, not inferred here.
@@ -135,6 +138,50 @@ it('accepts ordered multi-order batches and six-item page boundaries without cha
     expect(runtime.contract.formatPickingMoney('2147483647000000000.29')).toBe('¥2,147,483,647,000,000,000.29');
     const boundary = sheets([25], { items: Array.from({ length: 200 }, (_, i) => item(i + 1)) });
     expect(runtime.contract.parsePickingSheets(boundary, [25]).list[0].items).toHaveLength(200);
+  } finally { f.close(); }
+});
+
+it('prints the exact Worker totals for mixed promotions and their split children through the picking-sheet GET', async () => {
+  const original = JSON.stringify(mixedSupplierPickingPromotion());
+  const { selected, remaining } = partitionRefundCartSnapshot(original, 2, 1, false);
+  const value = sheets([25, 26, 27, 28]);
+  const snapshots = [[original, 2], [selected, 1], [remaining, 1]] as const;
+  snapshots.forEach(([cartInfo, cartNum], index) => {
+    const projection = projectPickingSheetCartSnapshot({ cartInfo, cartNum, skuUnique: 'standard', settlePrice: '99.00' }, 1);
+    value.list[index].items = [projection.item];
+  });
+  const f = await mount(() => envelope(value), '/orders/picking-sheet?ids=25,26,27,28');
+  try {
+    expect(f.calls).toHaveLength(1);
+    expect(f.calls[0]).toMatchObject({ method: 'get', url: '/order/distribution_info', params: { ids: '25,26,27,28' } });
+    expect(f.view.pages.value.map(({ order, items: [line] }: any) => [order.id, line.unit_price, line.quantity, line.subtotal]))
+      .toEqual([[25, '0.67', 2, '1.35'], [26, '0.67', 1, '0.50'], [27, '0.67', 1, '0.85'], [28, '0.29', 3, '0.87']]);
+    await f.view.printSheets();
+    expect(surface.print).toHaveBeenCalledTimes(1);
+  } finally { f.close(); }
+});
+
+const malformedPromotionSegments: Array<[string, unknown]> = [
+  ['explicit null', null],
+  ['empty evidence', []],
+  ['too many segments', Array.from({ length: 201 }, () => ({ quantity: 1, subtotal_cents: 0 }))],
+  ['missing segment cents', [{ quantity: 3 }]],
+  ['unexpected segment field', [{ quantity: 3, subtotal_cents: 87, promotion_id: 101 }]],
+  ['string segment quantity', [{ quantity: '3', subtotal_cents: 87 }]],
+  ['zero segment quantity', [{ quantity: 0, subtotal_cents: 0 }, { quantity: 3, subtotal_cents: 87 }]],
+  ['incorrect total quantity', [{ quantity: 2, subtotal_cents: 87 }]],
+  ['fractional cents', [{ quantity: 3, subtotal_cents: 87.5 }]],
+  ['incorrect total cents', [{ quantity: 3, subtotal_cents: 86 }]],
+];
+it.each(malformedPromotionSegments)('rejects %s in a promotion receipt before displaying any order', async (_, promotion_segments) => {
+  const value = sheets([25, 26]);
+  Object.assign(value.list[1].items[0], { promotion_segments });
+  const f = await mount(() => envelope(value), '/orders/picking-sheet?ids=25,26');
+  try {
+    expect(f.view.pages.value).toEqual([]);
+    expect(f.view.errorMessage.value).toBeTruthy();
+    await f.view.printSheets();
+    expect(surface.print).not.toHaveBeenCalled();
   } finally { f.close(); }
 });
 
