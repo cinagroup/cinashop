@@ -2,13 +2,13 @@ import type { MiddlewareHandler } from 'hono';
 import type { AppVariables, Env } from '@/env';
 import { ValidateException } from '@/utils/errors';
 
-/** Require a literal Admin path, optionally ending in a single positive :id, :qid or :type. Apply privacy
+/** Require a literal Admin path, optionally ending in a single positive :id, :qid, :card_batch_id or :type. Apply privacy
  * headers before authentication so rejected reads cannot be cached either. */
 export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables: AppVariables }> = async (c, next) => {
   c.header('Cache-Control', 'private, no-store');
   c.header('Pragma', 'no-cache');
   let expected = c.req.routePath;
-  const parameter = /\/:(id|qid|type)$/u.exec(expected);
+  const parameter = /\/:(id|qid|card_batch_id|type)$/u.exec(expected);
   if (parameter) {
     const id = c.req.param(parameter[1]);
     if (!id || !/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)

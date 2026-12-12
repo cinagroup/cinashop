@@ -199,9 +199,12 @@ it("reads exactly the current definitions with live admin authorization, complet
     }
     for (const [method,path] of [
       ["GET","/user/member_batch/index"],["POST","/user/member_batch/save/1"],["GET","/user/member_card/index/1"],
+      ["POST","/user/member_ship/save/1"],["DELETE","/user/member_ship/delete/1"],["GET","/user/member/record"],
+    ]) expect((await request("/adminapi"+path,userManager.token,method)).body.status,path).toBe(400011);
+    for (const [method,path] of [
       ["GET","/user/member_card/set_status"],["GET","/user/member_batch/set_value/1"],["GET","/user/member_ship/set_ship_status"],
-      ["POST","/user/member_ship/save/1"],["DELETE","/user/member_ship/delete/1"],["GET","/user/member_scan"],
-      ["GET","/user/member/record"],["POST","/user/member_right/save/1"],["POST","/user/member/save/content/1"],
+      ["GET","/user/member_scan"],
+      ["POST","/user/member_right/save/1"],["POST","/user/member/save/content/1"],
       ["POST","/user/member_agreement/save/1"],
     ]) expect((await request("/adminapi"+path,manager.token,method)).body.status,path).toBe(501);
     expect(await snapshot()).toEqual(before);

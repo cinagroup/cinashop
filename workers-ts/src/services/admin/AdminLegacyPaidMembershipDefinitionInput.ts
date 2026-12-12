@@ -10,7 +10,7 @@ export interface MembershipDefinitionPage {
 const reads = new Set<string>(["ship", "ship_select", "agreement", "right"]);
 
 /** The old membership namespace has no general user-management admission:
- * only the four exact definition reads are mounted. Numeric API-menu rules
+ * this helper admits the four definition reads. Numeric API-menu rules
  * keep the original broad user-group inference independently. */
 export function legacyPaidMembershipDefinitionNamespace(route: string): boolean {
   return /^user\/member(?:_batch|_card|_ship|_right|_agreement|_scan)?(?:\/|$)/u.test(route);

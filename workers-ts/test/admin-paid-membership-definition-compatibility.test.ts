@@ -30,11 +30,13 @@ vi.mock("@/middleware/admin-runtime-auth", async () => {
 
 const old = "/adminapi/user/member/", modern = "/adminapi/member/";
 const paths = ["ship", "ship_select", "agreement", "right"] as const;
+const operations = [
+  ["GET", "/user/member_batch/index"], ["GET", "/user/member_card/index/1"], ["GET", "/user/member/record"],
+  ["POST", "/user/member_batch/save/1"], ["POST", "/user/member_ship/save/1"], ["DELETE", "/user/member_ship/delete/1"],
+];
 const withheld = [
-  ["GET", "/user/member_batch/index"], ["POST", "/user/member_batch/save/1"], ["GET", "/user/member_card/index/1"],
   ["GET", "/user/member_card/set_status"], ["GET", "/user/member_batch/set_value/1"], ["GET", "/user/member_ship/set_ship_status"],
-  ["POST", "/user/member_ship/save/1"], ["DELETE", "/user/member_ship/delete/1"], ["GET", "/user/member_scan"],
-  ["GET", "/user/member/record"], ["POST", "/user/member_right/save/1"], ["POST", "/user/member/save/content/1"],
+  ["GET", "/user/member_scan"], ["POST", "/user/member_right/save/1"], ["POST", "/user/member/save/content/1"],
   ["POST", "/user/member_agreement/save/1"],
 ];
 const url = (path: string) => new URL("https://fixture.invalid" + path);
@@ -60,6 +62,8 @@ describe("exact historical paid membership definitions", () => {
         expect(requiredAdminPermission("GET", path), path).toBeNull();
       }
     }
+    for (const [method, path] of operations) expect(requiredAdminPermission(method, "/adminapi" + path))
+      .toBe(method === "GET" ? "paid_membership.view" : "paid_membership.manage");
     for (const [method, path] of withheld) expect(requiredAdminPermission(method, "/adminapi" + path), path).toBeNull();
     expect(requiredAdminPermission("GET", "/adminapi/user/member/%72ight")).toBeNull();
     expect(requiredAdminPermission("GET", "/adminapi/member/record")).toBe("paid_membership.view");
@@ -175,6 +179,8 @@ describe("exact historical paid membership definitions", () => {
       const calls = [plans, options, agreementRead, rights].map(spy => spy.mock.calls.length);
       for (const s of ["ship?uid=1", "ship?include_deleted=true", "ship?page=01", "right?author=1", "agreement?type=2", "ship_select?limit=1"])
         expect(await request(old + s)).toMatchObject({cache: "private, no-store", body: {status: 400, data: null}});
+      for (const [method, path] of operations)
+        expect((await request("/adminapi" + path, "user.manage", method)).body.status, path).toBe(400011);
       for (const [method, path] of withheld) expect((await request("/adminapi" + path, "paid_membership.manage", method)).body.status, path).toBe(501);
       expect([plans, options, agreementRead, rights].map(spy => spy.mock.calls.length)).toEqual(calls);
       for (const spy of forbidden) expect(spy).not.toHaveBeenCalled();
@@ -263,7 +269,11 @@ describe("exact historical paid membership definitions", () => {
   it("registers exactly the four historic definitions without replacing the canonical handlers", () => {
     const source = readFileSync("src/routes/adminapi.ts", "utf8");
     const routes = [...source.matchAll(/adminapiRoutes\.(\w+)\(\s*"(\/user\/member(?:_\w+)?\/[^"]*|\/user\/member_scan)"/g)].map(match => [match[1], match[2]]);
-    expect(routes).toEqual(paths.map(path=>["get","/user/member/" + path]));
+    expect(routes).toEqual([
+      ["get", "/user/member_batch/index"], ["get", "/user/member_card/index/:card_batch_id"], ["get", "/user/member/record"],
+      ["post", "/user/member_batch/save/:id"], ["post", "/user/member_ship/save/:id"], ["delete", "/user/member_ship/delete/:id"],
+      ...paths.map(path=>["get","/user/member/" + path]),
+    ]);
     for (const [path,handler] of [["ship","plans"],["ship_select","planSelect"],["agreement","membershipAgreement"],["right","rights"]]) {
       expect(source).toContain('adminapiRoutes.get("/member/' + path + '", adminAuth, AdminPaidMembership.' + handler + ');');
       expect(source).toContain('adminapiRoutes.get("/user/member/' + path + '", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.' + handler + ');');
