@@ -3,6 +3,8 @@
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/app/wechat/news', 'wechat_content.view'],
+  ['/adminapi/app/wechat/news/:id', 'wechat_content.view'],
   ['/adminapi/diy/get_member', 'user_center_design.view'],
   ['/adminapi/diy/get_suspended_window', 'fab_settings.view'],
   ['/adminapi/setting/system_out/index', 'external_api.view'],
@@ -65,6 +67,9 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/app/wechat/news', ['POST', 'wechat_content.manage']],
+  ['/adminapi/app/wechat/news/:id', ['DELETE', 'wechat_content.manage']],
+  ['/adminapi/user/member_agreement/save/:id', ['POST', 'paid_membership.manage']],
   ['/adminapi/setting/shipping_templates/save/:id', ['POST', 'shipping.manage']],
   ['/adminapi/setting/shipping_templates/del/:id', ['DELETE', 'shipping.manage']],
   ['/adminapi/agent/promoter/apply/del/:id', ['DELETE', 'distribution.manage']],
@@ -77,6 +82,11 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/diy/save_suspended_window', ['POST', 'fab_settings.manage']],
   ['/adminapi/diy/save_product_detail', ['POST', 'product_detail_design.manage']],
   ['/adminapi/diy/save_product_category', ['POST', 'product_category_style.manage']],
+  ['/adminapi/user/member_card/set_status', ['GET', 'paid_membership.manage']],
+  ['/adminapi/user/member_batch/set_value/:id', ['GET', 'paid_membership.manage']],
+  ['/adminapi/user/member_ship/set_ship_status', ['GET', 'paid_membership.manage']],
+  ['/adminapi/user/member_right/save/:id', ['POST', 'paid_membership.manage']],
+  ['/adminapi/user/member/save/content/:id', ['POST', 'paid_membership.manage']],
   ['/adminapi/user/member_batch/save/:id', ['POST', 'paid_membership.manage']],
   ['/adminapi/user/member_ship/save/:id', ['POST', 'paid_membership.manage']],
   ['/adminapi/user/member_ship/delete/:id', ['DELETE', 'paid_membership.manage']],
@@ -104,6 +114,21 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const keyword = '/adminapi/app/wechat/keyword/';
+  if (path.startsWith(keyword)) {
+    const verb = method.toUpperCase();
+    // GET and HEAD stay under the established, separate WeChat read resolver.
+    if (verb === 'GET' || verb === 'HEAD') return undefined;
+    const suffix = path.slice(keyword.length);
+    if (verb === 'PUT') {
+      const match = /^set_status\/([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+      return suffix === 'set_status/:id/:status' || (match && Number(match[1]) <= 2_147_483_647)
+        ? 'wechat_content.manage' : null;
+    }
+    const valid = suffix === ':id' || (suffix === '0' && verb === 'POST')
+      || (/^[1-9][0-9]{0,9}$/u.test(suffix) && Number(suffix) <= 2_147_483_647);
+    return valid && (verb === 'POST' || verb === 'DELETE') ? 'wechat_content.manage' : null;
+  }
   const themeRead = '/adminapi/diy/get_color_change/';
   if (path.startsWith(themeRead)) {
     const type = path.slice(themeRead.length);

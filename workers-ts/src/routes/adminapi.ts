@@ -43,6 +43,10 @@ import { Hono } from "hono";
 import { privateRefundOperationResponse, retiredAdminRefundMutation as adminRefundMutationUnavailable } from '@/controllers/api/v1/AdminRefundOperationController';
 import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreationController';
 import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
+import * as AdminLegacyMembershipAgreement from "@/controllers/api/v1/AdminLegacyMembershipAgreementController";
+import * as AdminLegacyWechatContent from "@/controllers/api/v1/AdminLegacyWechatContentController";
+import * as AdminLegacyMembershipRight from "@/controllers/api/v1/AdminLegacyMembershipRightController";
+import * as AdminLegacyMembershipStatus from "@/controllers/api/v1/AdminLegacyMembershipStatusController";
 import * as AdminLegacyDesignSettings from "@/controllers/api/v1/AdminLegacyDesignSettingsController";
 import { privateLegacyTheme } from "@/middleware/private-legacy-theme";
 import * as AdminLegacyMemberDesign from "@/controllers/api/v1/AdminLegacyMemberDesignController";
@@ -760,13 +764,19 @@ adminapiRoutes.post(
   AdminPaidMembership.saveAgreement,
 );
 adminapiRoutes.get("/member_scan", adminAuth, AdminPaidMembership.memberScan);
-// Historical paid membership operations. State changes by GET are deliberately excluded.
+// Historical paid membership operations. Historic GET commands require explicit, target-bound confirmation.
 adminapiRoutes.get("/user/member_batch/index", privateExactAdminRead, adminAuth, AdminLegacyMembership.batches);
 adminapiRoutes.get("/user/member_card/index/:card_batch_id", privateExactAdminRead, adminAuth, AdminLegacyMembership.cards);
 adminapiRoutes.get("/user/member/record", privateExactAdminRead, adminAuth, AdminLegacyMembership.records);
 adminapiRoutes.post("/user/member_batch/save/:id", privateExactAdminSave, adminAuth, AdminLegacyMembership.batch);
 adminapiRoutes.post("/user/member_ship/save/:id", privateExactAdminSave, adminAuth, AdminLegacyMembership.plan);
 adminapiRoutes.delete("/user/member_ship/delete/:id", privateExactAdminWrite, adminAuth, AdminLegacyMembership.removePlan);
+adminapiRoutes.get("/user/member_card/set_status", AdminLegacyMembershipStatus.privateCard, adminAuth, AdminLegacyMembershipStatus.card);
+adminapiRoutes.get("/user/member_batch/set_value/:id", AdminLegacyMembershipStatus.privateBatch, adminAuth, AdminLegacyMembershipStatus.batch);
+adminapiRoutes.get("/user/member_ship/set_ship_status", AdminLegacyMembershipStatus.privatePlan, adminAuth, AdminLegacyMembershipStatus.plan);
+adminapiRoutes.post("/user/member_right/save/:id", privateExactAdminSave, adminAuth, AdminLegacyMembershipRight.save);
+adminapiRoutes.post("/user/member/save/content/:id", privateExactAdminWrite, adminAuth, AdminLegacyMembershipRight.saveContent);
+adminapiRoutes.post("/user/member_agreement/save/:id", privateExactAdminSave, adminAuth, AdminLegacyMembershipAgreement.save);
 adminapiRoutes.get("/user/member/ship", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.plans);
 adminapiRoutes.get("/user/member/ship_select", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.planSelect);
 adminapiRoutes.get("/user/member/agreement", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.membershipAgreement);
@@ -1190,6 +1200,13 @@ adminapiRoutes.get("/wechat/keyword/:id", adminAuth, AdminWechatContentControlle
 adminapiRoutes.get("/app/wechat/reply", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.reservedReply);
 adminapiRoutes.get("/app/wechat/keyword", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.replyList);
 adminapiRoutes.get("/app/wechat/keyword/:id", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.replyDetail);
+adminapiRoutes.get("/app/wechat/news", privateExactAdminRead, adminAuth, AdminLegacyWechatContent.newsList);
+adminapiRoutes.get("/app/wechat/news/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatContent.newsDetail);
+adminapiRoutes.post("/app/wechat/news", privateExactAdminWrite, adminAuth, AdminLegacyWechatContent.saveNews);
+adminapiRoutes.delete("/app/wechat/news/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatContent.deleteNews);
+adminapiRoutes.delete("/app/wechat/keyword/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatContent.deleteReply);
+adminapiRoutes.put("/app/wechat/keyword/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminLegacyWechatContent.setReplyStatus);
+adminapiRoutes.post("/app/wechat/keyword/:id", privateExactAdminSave, adminAuth, AdminLegacyWechatContent.saveReply);
 adminapiRoutes.post("/wechat/keyword/:id", adminAuth, AdminWechatContentController.saveReply);
 adminapiRoutes.delete("/wechat/keyword/:id", adminAuth, AdminWechatContentController.deleteReply);
 adminapiRoutes.put(
