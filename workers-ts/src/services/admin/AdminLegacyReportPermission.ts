@@ -3,6 +3,21 @@
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/user/member_scan', 'paid_membership.view'],
+  ['/adminapi/city', 'config.view'],
+  ['/adminapi/file/get/way_data', 'attachment.view'],
+  ['/adminapi/order/writeoff/records/:id', 'order.view'],
+  ['/adminapi/order/writeOff/cartInfo', 'order.manage'],
+  ['/adminapi/setting/notification/index', 'notification.view'],
+  ['/adminapi/setting/notification/info', 'notification.view'],
+  ['/adminapi/order/express_list', 'order.view'],
+  ['/adminapi/supplier/order/invoice/chart', 'invoice.view'],
+  ['/adminapi/supplier/order/invoice/list', 'invoice.view'],
+  ['/adminapi/supplier/order/invoice_order_info/:id', 'invoice.view'],
+  ['/adminapi/supplier/refund/list', 'refund.view'],
+  ['/adminapi/supplier/refund/detail/:id', 'refund.view'],
+  ['/adminapi/setting/config/storage', 'attachment.view'],
+  ['/adminapi/setting/config/storage/config', 'attachment.view'],
   ['/adminapi/app/wechat/news', 'wechat_content.view'],
   ['/adminapi/app/wechat/news/:id', 'wechat_content.view'],
   ['/adminapi/diy/get_member', 'user_center_design.view'],
@@ -67,6 +82,7 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/app/wechat_qrcode/del/:id', ['DELETE', 'wechat_qrcode.manage']],
   ['/adminapi/app/wechat/news', ['POST', 'wechat_content.manage']],
   ['/adminapi/app/wechat/news/:id', ['DELETE', 'wechat_content.manage']],
   ['/adminapi/user/member_agreement/save/:id', ['POST', 'paid_membership.manage']],
@@ -114,6 +130,21 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const category = /^\/adminapi\/(file\/category|user\/user_label_cate)\/([^/]+)$/u.exec(path);
+  if (category) {
+    // Preserve the established create/all forms and PUT/DELETE targets.
+    const id = category[2];
+    if (['create', 'all'].includes(id) || !['GET', 'HEAD'].includes(method.toUpperCase())) return undefined;
+    if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
+    return category[1] === 'file/category' ? 'attachment.view' : 'label.view';
+  }
+  const channel = '/adminapi/app/wechat_qrcode/set_status/';
+  if (path.startsWith(channel)) {
+    const suffix = path.slice(channel.length);
+    const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+    const valid = suffix === ':id/:status' || (match && Number(match[1]) <= 2_147_483_647);
+    return valid && method.toUpperCase() === 'PUT' ? 'wechat_qrcode.manage' : null;
+  }
   const keyword = '/adminapi/app/wechat/keyword/';
   if (path.startsWith(keyword)) {
     const verb = method.toUpperCase();
