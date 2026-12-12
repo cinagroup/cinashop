@@ -155,11 +155,14 @@ describe('legacy combination group and statistics reads on mounted Admin routes'
   });
 
   it('does not treat a member as its leader or cross activity and group identities', async () => {
-    for (const suffix of ['/order_pink/9002', '/order_pink/501', '/statistics/head/9001',
+    expect(await read('/order_pink/9005', group)).toMatchObject({
+      status: 200, data: { group_id: 9005, count: 2, list: [{ pink_id: 9005, is_leader: true }, { pink_id: 9006 }] },
+    });
+    for (const suffix of ['/order_pink/9002', '/order_pink/9004', '/order_pink/501', '/statistics/head/9001',
       '/statistics/list/504', '/statistics/order/504']) {
       expect(await read(suffix, both), suffix).toMatchObject({ status: 404, data: null });
     }
-    expect(transaction).toHaveBeenCalledTimes(5);
+    expect(transaction).toHaveBeenCalledTimes(7);
   });
 
   it('does not expose mutations, adjacent actions or an /api/admin alias', async () => {
