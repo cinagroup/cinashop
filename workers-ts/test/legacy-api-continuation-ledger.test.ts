@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 type Counts = { php: number; ts: number; matched: number; executableMatched: number; retired: number; unavailable: number; actionableMissing: number };
 type Surface = { before: Counts; after: Counts; addedExecutable: Record<string, string>; retired: string[]; unavailable: string[];
   actionableRemaining: string[]; openContractSubsetByDocument: Record<string, string[]> };
-type Route = { method: string; path: string };
+type Route = { method: string; path: string; target?: string };
 const base = resolve(import.meta.dirname, '..');
 const read = (file: string) => readFileSync(resolve(base, file));
 const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
@@ -15,7 +15,7 @@ const authority = read('audit/legacy-route-authority.json');
 const routes = JSON.parse(decoder.decode(authority)).surfaces as Record<string, Route[]>;
 const snapshot = JSON.parse(decoder.decode(read('audit/legacy-api-continuation-20261211.json'))) as {
   baseline: string; authoritySha256: string; adminRoutesSha256: string; supplierRoutesSha256: string;
-  before: Counts; after: Counts; surfaces: Record<string, Surface>;
+  before: Counts; after: Counts; surfaces: Record<string, Surface>; confirmedEmptyActions: string[];
 };
 const proof = JSON.parse(decoder.decode(read('test/fixtures/admin-legacy-operations-predecessor-20261211.json'))) as {
   predecessorCommit: string; report: { currentBackendSha256: string;
@@ -73,7 +73,14 @@ it('reconciles the frozen authority with every method, handler and surface delta
       expect(existsSync(resolve(base, 'docs', document)), document).toBe(true);
       for (const key of items) expect(backlog.delete(key), key).toBe(true);
     }
+    expect([...backlog], name).toEqual([]);
   }
+  const empty = routes.admin.filter(route => route.target === 'v1.system.config.SystemGroupData'
+    && route.method === 'GET' && route.path.endsWith('_data/:id')).map(route => 'GET ' + route.path).sort();
+  expect(empty).toHaveLength(6);
+  expect(snapshot.confirmedEmptyActions).toEqual(empty);
+  const groups = snapshot.surfaces.admin.openContractSubsetByDocument['admin-legacy-sign-day-contract.md'];
+  for (const action of empty) expect(groups).toContain(action);
   for (const stage of ['before', 'after'] as const) {
     for (const key of Object.keys(snapshot[stage]) as (keyof Counts)[])
       expect(Object.values(snapshot.surfaces).reduce((n, s) => n + s[stage][key], 0)).toBe(snapshot[stage][key]);
