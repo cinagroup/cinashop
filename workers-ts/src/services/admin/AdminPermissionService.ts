@@ -16,8 +16,8 @@ import { legacyGeographicDefinitionNamespace, legacyGeographicDefinitionRequestP
 import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePermissionBinding';
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
-import { legacyExportActions, legacyReportPermission } from './AdminLegacyReportPermission';
-import { legacyPromotionPermission, promotionDeleteAdmission, promotionDomains, promotionReadAdmission } from './AdminLegacyPromotionPermission';
+import { legacyDirectActions, legacyReportPermission } from './AdminLegacyReportPermission';
+import { legacyPromotionPermission, promotionDeleteAdmission, promotionStatusAdmission, promotionDomains, promotionReadAdmission } from './AdminLegacyPromotionPermission';
 import { RECHARGE_REFUND_PERMISSION, rechargeRefundRoutePermission } from './AdminRechargeRefundPermission';
 
 export interface AdminPermissionGroup {
@@ -304,7 +304,7 @@ permissionKeys.add("order.assisted");
 permissionKeys.add(RECHARGE_REFUND_PERMISSION);
 permissionKeys.add("integral_log.export");
 permissionKeys.add("bill.export");
-for (const action of legacyExportActions) permissionKeys.add(action.key);
+for (const action of legacyDirectActions) permissionKeys.add(action.key);
 permissionKeys.add("system.legacy_admin_view");
 permissionKeys.add('erp.connection.secret.read');
 permissionKeys.add("system.legacy_admin_form_view");
@@ -333,7 +333,7 @@ export const DISE_AUTHOR_SELECTION_PERMISSION = 'dise.author_selection_view';
 /** Canonical grants cover narrower legacy contracts; legacy grants stay within their own workflow. */
 export function hasAdminPermission(granted: ReadonlySet<string>, required: string): boolean {
   if (required === promotionReadAdmission) return promotionDomains.some(row => granted.has(row.view) || granted.has(row.manage));
-  if (required === promotionDeleteAdmission) return promotionDomains.some(row => granted.has(row.manage));
+  if (required === promotionDeleteAdmission || required === promotionStatusAdmission) return promotionDomains.some(row => granted.has(row.manage));
   if (required === DISE_AUTHOR_SELECTION_PERMISSION) {
     return granted.has(required) || granted.has('dise.manage');
   }
@@ -1565,7 +1565,7 @@ export class AdminPermissionService {
         ...(group.key === 'recharge_order' ? [{ key: RECHARGE_REFUND_PERMISSION, label: '充值退款' }] : []),
         ...(group.key === "integral_log" ? [{ key: "integral_log.export", label: "导出" }] : []),
         ...(group.key === "bill" ? [{ key: "bill.export", label: "导出" }] : []),
-        ...legacyExportActions.filter(action => action.group === group.key).map(({ key, label }) => ({ key, label })),
+        ...legacyDirectActions.filter(action => action.group === group.key).map(({ key, label }) => ({ key, label })),
         ...(group.key === "system" ? [
           { key: "system.legacy_admin_view", label: "旧管理员列表（下一层级）" },
           { key: "system.legacy_admin_form_view", label: "旧管理员表单（下一层级）" },
@@ -1793,6 +1793,8 @@ export class AdminPermissionService {
     // These authenticated header reads are scoped to the live session. They
     // accept no target, and do not represent assignable API menu permissions.
     if (['GET', 'HEAD'].includes(method.toUpperCase()) && ['/adminapi/menus', '/adminapi/logo'].includes(routePath)) return;
+    // The confirmed logout action has no administrator target or grant to delegate.
+    if (method.toUpperCase() === 'GET' && routePath === '/adminapi/setting/admin/logout') return;
     // Common header: authenticated financial/product-only roles need not hold
     // dashboard access. The controller independently filters EVERY count by role.
     if (["GET", "HEAD"].includes(method.toUpperCase()) && normalizeAdminRoute(routePath) === "new_push") return;
@@ -2246,8 +2248,8 @@ export class AdminPermissionService {
           }
           continue;
         }
-        // Legacy export URLs and menu metadata do not delegate bulk reads.
-        if (legacyExportActions.some(action => action.key === menu.uniqueAuth)) continue;
+        // Legacy URLs and menu metadata do not delegate these additional reads.
+        if (legacyDirectActions.some(action => action.key === menu.uniqueAuth)) continue;
         if (permissionKeys.has(menu.uniqueAuth)) {
           resolved.add(menu.uniqueAuth);
           continue;

@@ -1,6 +1,7 @@
-// Explicit export actions are assignable through the permission tree only.
+// Explicit grants for exports and supplier picking sheets have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
-export const legacyExportActions = [
+export const legacyDirectActions = [
+  { path: '/adminapi/supplier/order/distribution_info', group: 'order', key: 'supplier_picking_sheet.view', label: '查看供应商配货单' },
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
   { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
   { path: '/adminapi/export/systemFormDataExport/:id', group: 'config', key: 'system_form.export', label: '导出脱敏答卷' },
@@ -18,7 +19,9 @@ export const legacyExportActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
-  ...legacyExportActions.map(row => [row.path, row.key] as const),
+  ['/adminapi/erp/config', 'config.view'],
+  ['/adminapi/copyright', 'config.view'],
+  ...legacyDirectActions.map(row => [row.path, row.key] as const),
   ['/adminapi/user/member_scan', 'paid_membership.view'],
   ['/adminapi/city', 'config.view'],
   ['/adminapi/file/get/way_data', 'attachment.view'],
@@ -146,6 +149,24 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const supplierForm = /^\/adminapi\/supplier\/supplier\/(?:create|([^/]+)\/edit)$/u.exec(path);
+  if (supplierForm) {
+    const id = supplierForm[1];
+    if (id && id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
+    return ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'supplier_directory.manage' : null;
+  }
+  const uploadWay = '/adminapi/file/set/way_data/';
+  if (path.startsWith(uploadWay)) {
+    const way = path.slice(uploadWay.length);
+    return method.toUpperCase() === 'GET' && (way === ':is_way' || /^[012]$/u.test(way)) ? 'attachment.manage' : null;
+  }
+  const issueStatus = '/adminapi/marketing/coupon/status/';
+  if (path.startsWith(issueStatus) && path.slice(issueStatus.length).includes('/')) {
+    const suffix = path.slice(issueStatus.length);
+    const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+    return method.toUpperCase() === 'GET' && (suffix === ':id/:status' || (match && Number(match[1]) <= 2_147_483_647))
+      ? 'coupon.manage' : null;
+  }
   const freight = '/adminapi/freight/express/';
   if (path.startsWith(freight) && ['GET', 'HEAD'].includes(method.toUpperCase())) {
     const id = path.slice(freight.length);
