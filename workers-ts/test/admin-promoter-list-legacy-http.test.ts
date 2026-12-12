@@ -173,14 +173,18 @@ describe('legacy Admin promoter application list', () => {
     }
   });
 
-  it('leaves adjacent review and delete operations and list mutations unregistered', async () => {
+  it('blocks unconfirmed review before Admin I/O and keeps unsupported methods unregistered', async () => {
     const f = fixture('distribution.manage');
-    for (const [method, suffix] of [['GET', '/examine/73/42/1'], ['POST', '/examine/73/42/2'],
-      ['DELETE', '/del/73'], ['GET', '/del/73'], ['GET', '/list/73'], ['POST', '/list'], ['DELETE', '/list']]) {
+    expect(await envelope(await f.request(base + '/examine/73/42/1'))).toMatchObject({ status: 400, data: null });
+    for (const [method, suffix] of [['POST', '/examine/73/42/2'],
+      ['GET', '/del/73'], ['GET', '/list/73'], ['POST', '/list'], ['DELETE', '/list']]) {
       expect(requiredAdminPermission(method, base + suffix)).toBeNull();
       expect(await (await f.request(base + suffix, method)).json()).toMatchObject({ status: 501, data: null });
     }
     expect(f.get).not.toHaveBeenCalled();
+    expect(openSession).not.toHaveBeenCalled();
+    const reader = fixture('distribution.view');
+    expect(await envelope(await reader.request(base + '/del/73', 'DELETE'))).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
     expect(openSession).not.toHaveBeenCalled();
   });
 });

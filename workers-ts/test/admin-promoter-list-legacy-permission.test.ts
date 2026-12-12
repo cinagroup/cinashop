@@ -25,7 +25,7 @@ function permissions(rules: string, apiUrl = legacy, methods = "GET") {
 }
 
 describe("legacy promoter application list admission", () => {
-  it("maps only the mounted list read and leaves existing mutation permissions intact", () => {
+  it("distinguishes list reads from confirmed GET reviews and DELETE operations", () => {
     for (const method of reads) {
       expect(requiredAdminPermission(method, legacy)).toBe("distribution.view");
       expect(requiredAdminPermission(method, modern)).toBe("distribution.view");
@@ -35,8 +35,12 @@ describe("legacy promoter application list admission", () => {
       "agent/promoter/apply/list", "/agent/promoter/apply/list", "/api/admin/agent/promoter/apply/list",
       legacy.toUpperCase(), legacy + "/", legacy + "/7", legacy + "?page=1", legacy + "#fragment",
       legacy.replace("/agent/", "//agent/"), legacy.replace("list", "%6cist"),
-      "/adminapi/agent/promoter/apply/examine/1/2/1", "/adminapi/agent/promoter/apply/del/1",
+      "/adminapi/agent/promoter/apply/examine/1/2/0", "/adminapi/agent/promoter/apply/del/0",
     ]) for (const method of [...reads, ...others]) expect(requiredAdminPermission(method, path), path).toBeNull();
+    for (const [verb, suffix] of [["GET", "examine/1/2/1"], ["DELETE", "del/1"]]) {
+      for (const method of [...reads, ...others])
+        expect(requiredAdminPermission(method, legacy.replace("list", suffix))).toBe(method === verb ? "distribution.manage" : null);
+    }
     for (const method of ["GET", "POST"])
       expect(requiredAdminPermission(method, "/adminapi/promoter/apply/examine/1/2/1")).toBe("distribution.manage");
     expect(requiredAdminPermission("DELETE", "/adminapi/promoter/apply/del/1")).toBe("distribution.manage");
@@ -52,17 +56,23 @@ describe("legacy promoter application list admission", () => {
     const { service } = permissions("distribution.view");
     await expect(service.assertAuthorized(actor, "GET", "/adminapi/promoter/apply/examine/1/2/1")).rejects.toThrow(AuthException);
     await expect(service.assertAuthorized(actor, "DELETE", "/adminapi/promoter/apply/del/1")).rejects.toThrow(AuthException);
+    await expect(service.assertAuthorized(actor, "GET", "/adminapi/agent/promoter/apply/examine/1/2/1")).rejects.toThrow(AuthException);
+    await expect(service.assertAuthorized(actor, "DELETE", "/adminapi/agent/promoter/apply/del/1")).rejects.toThrow(AuthException);
   });
 
   it("keeps old numeric API rules opaque in both single and batch resolution", async () => {
     const rule = String(menuId);
-    for (const url of [legacy, "agent/promoter/apply/list", "/api/admin/agent/promoter/apply/list"]) {
-      for (const methods of [...reads, "GET|HEAD", "GET,POST"]) {
+    for (const url of [legacy, "agent/promoter/apply/list", "/api/admin/agent/promoter/apply/list",
+      legacy.replace("list", "examine/<id>/<uid>/<status>"), legacy.replace("list", "examine/1/2/1"),
+      legacy.replace("list", "del/<id>"), legacy.replace("list", "del/1")]) {
+      for (const methods of [...reads, "GET|HEAD", "GET,POST", "DELETE"]) {
         const { service, menu } = permissions(rule, url, methods);
         expect(canRetainOpaqueLegacyMenu(menu)).toBe(true);
         expect(await service.resolveRulePermissionKeys(rule)).toEqual([]);
         expect(await service.resolveManyRulePermissionKeys([rule])).toEqual([[]]);
         await expect(service.assertAuthorized(actor, "GET", legacy)).rejects.toThrow(AuthException);
+        await expect(service.assertAuthorized(actor, "GET", legacy.replace("list", "examine/1/2/1"))).rejects.toThrow(AuthException);
+        await expect(service.assertAuthorized(actor, "DELETE", legacy.replace("list", "del/1"))).rejects.toThrow(AuthException);
       }
     }
     const { service, menu } = permissions(rule, modern);
