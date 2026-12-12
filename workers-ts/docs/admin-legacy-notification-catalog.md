@@ -5,3 +5,34 @@
 两条要求 `notification.view`，使用同一快照读取管理员和角色后查业务表。列表返回 list、count，每行仅含目录字段和六个渠道标志。type 默认 1，按主键升序，page 默认 1，limit 默认 20、最多 100，最大偏移 10000。详情用正整数 id，允许以 type 限定目录，不能只凭 mark 取任一行。目录外、类型不符和不存在均返回业务 404。详情还返回行内模板引用、站内及企业微信文案、短信说明、变量、跳转和添加时间。查询不读取提供方凭据、投递及用户记录，也不会发起测试发送。
 
 没有逐字段的旧客户端请求或响应快照。分页、排序、字段命名和类型默认值按现有数据表与管理端惯例约定，不能据此认定旧页面已无差异。现行编辑服务按有限事件标记和渠道策略写入，旧 `save` 和 `set_status/:type/:status/:id` 的完整可写字段、渠道编号、企业微信编辑和外部模板关联仍需确认，未映射到通用写入。测试见 `test/admin-legacy-notification-http.test.ts`。
+
+## 已接通的会员站内信保存与开关
+
+[旧路由清单](../audit/legacy-route-authority.json)第 2001 和 2003 行分别指向 SystemNotification 的 save 和 set_status。[管理页核对](../scripts/admin-setting-frontend-parity-audit.ts)中的旧 notificationEdit 对应现代 [NotificationList.vue](../../view/admin-ts/src/pages/setting/NotificationList.vue) 的按事件编辑。[现有服务](../src/services/order/OrderNotificationAdminService.ts)提供九种事件的整份配置保存，遗漏的渠道可能被置零。因此旧入口仅按行修改已证实用途的站内信字段，不能把部分修改交给整份配置保存。现代编辑页及其 API 不变。
+
+调用须持平台管理员 Bearer，具备 `notification.manage` 和已继承的 `notification.view`。普通设置、订单、微信权限及只有旧地址的数字菜单均不能取得该管理权。已有菜单明确指定通知管理权的继承关系保留。拒绝关联身份与事业部账号写入。
+
+1. 用 `GET /adminapi/setting/notification/info?id=21&type=1` 取得单行，保存响应头 `ETag`。原详情 JSON 不变。下列两项都需同一管理员以相同会话版本、有效期和原样带引号的强标签提交 `If-Match`。标签用密钥签名，覆盖整行及 PostgreSQL 版本，其他渠道编辑、现代编辑页保存、同值 SQL 重写都会使旧标签失效。
+2. `POST /adminapi/setting/notification/save` 接收最多 16 KiB UTF-8 JSON。仅接受下面六个字段，ID 为正整数，type 固定为数字 1，mark 须与原行相符，is_system 为数字 0 或 1。
+
+   ```json
+   {"id":21,"type":1,"mark":"order_postage_success","is_system":1,"system_title":"发货提醒","system_text":"订单 {order_id} 已发货"}
+   ```
+3. `PUT /adminapi/setting/notification/set_status/is_system/0/21` 仅停用，改为 `/1/21` 仅启用。请求无正文或使用空 JSON 对象。路径 type 只接受目录字段字面值 `is_system`。这是一项受限兼容约定，旧数字渠道与完整保存载荷没有逐字段证据，仍待核对。两项均不接受查询串。
+4. 成功返回 id、type、mark、is_system 和当前版本标签。同版本同值无写入。参数非法为业务 400，行不存在或不在可编辑范围为 404，来源重复或校验冲突为 409，缺少版本或旧版本为 412。发生版本冲突应重新核对详情。
+
+会员事件在[订单站内信消费者](../src/services/order/OrderNotificationOutboxService.ts)及[提现通知消费者](../src/services/user/WithdrawalEffectsService.ts)中都有实际读取路径。标题最多 256 个字符并检查变量展开上限，正文最多 512 个字符。启用时两者都必填，已导入的问题文案仍允许单独关闭。拒绝控制字符、首尾空白、尖括号、常见网址及票据赋值格式、未知变量。允许的变量写成 `{order_id}` 形式。
+
+| 会员事件 mark | 可用变量 |
+| --- | --- |
+| order_postage_success、order_deliver_success、order_fictitious_success | order_id |
+| send_order_refund_no_status | order_id、pay_price |
+| order_refund | order_id、pay_price、refund_price |
+| order_user_groups_success | order_id、count、pink_time |
+| user_extract、user_balance_change | extract_number、date |
+
+写事务锁定并复查管理员及角色，与现代保存使用同一事件锁，并短暂锁住消息目录，防止并发导入同名行。按全部目录检查 mark 唯一性。变更和 system_log 在同一事务，审计仅含操作人、路径、时间等元数据和行标识、事件、开关，省略文案、版本及渠道凭据。延迟约束生效后复核审计、目标行及其他列，撤权或不一致则回滚。
+
+编辑不会发送、排队、重放或改写已有消息，后续消费事件按原消费者策略读取配置。客服提现申请属于[员工收件箱](../src/services/user/WithdrawalApplicationNoticeService.ts)，与会员事件分开。平台消息、其他事件、外部渠道及提供方模板不开放。不得据此推定[小程序下载信息](admin-pending-integration-evidence.md)或[微信当前卡信息](admin-wechat-content-legacy-contract.md)已有可信本地来源。
+
+测试见 [目录守卫](../test/admin-legacy-notification-http.test.ts) 和 [写入与消费联测](../test/admin-legacy-notification-write-http.test.ts)。原未注册拒绝中的无正文保存及数字渠道现分别断言 UTF-8 JSON 和开关路径错误，保留未注册相邻路径 501、无写入和无网络断言。

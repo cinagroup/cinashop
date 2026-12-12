@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
 import type { DbClient } from '@/lib/di';
 import { systemNotification as catalog } from '@/models/schema';
+import { notificationStamp, notificationTag } from '@/services/admin/AdminLegacyNotificationWrite';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { NotFoundException, ValidateException } from '@/utils/errors';
@@ -33,10 +34,11 @@ function query(c: C, keys: string[]) {
   for (const key of params.keys()) if (!keys.includes(key)) throw new ValidateException('不支持的消息查询参数');
   return params;
 }
+function session(c: C) {
+  return { id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0 };
+}
 function read<T>(c: C, select: (db: DbClient) => Promise<T>) {
-  const actor = {
-    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
-  };
+  const actor = session(c);
   return adminReadSnapshot(c.get('container'), async ({ db }) => {
     await loadAdminAuthorityReadActor(db, actor, 'notification.view');
     return select(db);
@@ -64,7 +66,9 @@ export async function info(c: C) {
   const params = query(c, ['id', 'type']);
   const id = positive(params.get('id'), 2147483647);
   const scope = params.has('type') ? eq(catalog.type, positive(params.get('type'), 2)) : inArray(catalog.type, [1, 2]);
-  const [row] = await read(c, db => db.select(detail).from(catalog).where(and(scope, eq(catalog.id, id))).limit(1));
+  const [row] = await read(c, db => db.select({ ...detail, stamp: notificationStamp }).from(catalog).where(and(scope, eq(catalog.id, id))).limit(1));
   if (!row) throw new NotFoundException('消息定义不存在');
-  return jsonOk(c, row);
+  const { stamp, ...data } = row;
+  c.header('ETag', notificationTag(c.env.APP_KEY, session(c), stamp));
+  return jsonOk(c, data);
 }
