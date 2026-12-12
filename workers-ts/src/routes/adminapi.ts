@@ -47,6 +47,7 @@ import * as AdminLegacyCatalogExport from '@/controllers/api/v1/AdminLegacyCatal
 import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinanceExportController';
 import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionFormController';
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
+import * as AdminPromoterDirectory from '@/controllers/api/v1/AdminLegacyPromoterDirectoryController';
 import * as AdminLegacyDiyRename from '@/controllers/api/v1/AdminLegacyDiyRenameController';
 import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserProfileController';
 import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
@@ -1758,6 +1759,11 @@ adminapiRoutes.get("/system/log/search_admin", adminAuth, AdminLegacySystemLog.a
 adminapiRoutes.get("/spread/list", adminAuth, AdminCrud.adminSpreadList);
 adminapiRoutes.get("/brokerage/list", adminAuth, AdminCrud.adminBrokerageList);
 adminapiRoutes.get("/promoter/apply/list", adminAuth, PromoterApplicationController.adminList);
+adminapiRoutes.get("/agent/index", privateExactAdminRead, adminAuth, AdminPromoterDirectory.index);
+adminapiRoutes.get("/agent/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.statistics);
+adminapiRoutes.get("/agent/stair", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stair);
+adminapiRoutes.get("/agent/stair/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stairStatistics);
+adminapiRoutes.get("/user/spread_list/:id", privateExactAdminRead, adminAuth, AdminPromoterDirectory.spread);
 adminapiRoutes.get("/agent/promoter/apply/list", privateExactAdminRead, adminAuth, PromoterApplicationController.adminList);
 adminapiRoutes.get("/agent/promoter/apply/examine/:id/:uid/:status", PromoterApplicationController.privateLegacyReview, adminAuth, PromoterApplicationController.adminExamine);
 adminapiRoutes.delete("/agent/promoter/apply/del/:id", privateExactAdminWrite, adminAuth, PromoterApplicationController.legacyDelete);

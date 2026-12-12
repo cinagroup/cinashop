@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "a6ebdd3187ea32b060ab004f5d57226a19dd9d1659dcecc767b16791f8c340e5",
+  "adminRoutesSha256": "ba6cf5693f3992fa5a1b403fd0277a464c65571d03160459078393d54bc273f1",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3417,
-    "matched": 1463,
-    "executableMatched": 1442,
+    "ts": 3422,
+    "matched": 1468,
+    "executableMatched": 1447,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 425
+    "actionableMissing": 420
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1502,
-        "matched": 768,
-        "executableMatched": 753,
+        "ts": 1507,
+        "matched": 773,
+        "executableMatched": 758,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 385
+        "actionableMissing": 380
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -128,9 +128,13 @@
         "GET /adminapi/agent/division/form/:uid": "AdminDivisionForm.division",
         "GET /adminapi/agent/division_agent/form/:uid": "AdminDivisionForm.agent",
         "GET /adminapi/agent/division_staff/form/:uid": "AdminDivisionForm.staff",
+        "GET /adminapi/agent/index": "AdminPromoterDirectory.index",
         "GET /adminapi/agent/level/:id": "AdminDistributorLevels.levelsDetail",
         "GET /adminapi/agent/level_task/:id": "AdminDistributorLevels.tasksDetail",
         "GET /adminapi/agent/promoter/apply/examine/:id/:uid/:status": "PromoterApplicationController.adminExamine",
+        "GET /adminapi/agent/stair": "AdminPromoterDirectory.stair",
+        "GET /adminapi/agent/stair/statistics": "AdminPromoterDirectory.stairStatistics",
+        "GET /adminapi/agent/statistics": "AdminPromoterDirectory.statistics",
         "GET /adminapi/app/feedback": "CustomerServiceCatalogController.legacyFeedbackList",
         "GET /adminapi/app/feedback/:id/edit": "CustomerServiceCatalogController.legacyFeedbackEdit",
         "GET /adminapi/app/routine": "AdminLegacyWechatTemplate.routineList",
@@ -294,6 +298,7 @@
         "GET /adminapi/user/member_scan": "AdminLegacyMembershipScan.activation",
         "GET /adminapi/user/member_ship/set_ship_status": "AdminLegacyMembershipStatus.plan",
         "GET /adminapi/user/one_info/:id": "AdminLegacyUserRead.one",
+        "GET /adminapi/user/spread_list/:id": "AdminPromoterDirectory.spread",
         "GET /adminapi/user/user": "AdminCrud.adminUserList",
         "GET /adminapi/user/user/:id": "AdminLegacyUserRead.detail",
         "GET /adminapi/user/user/:id/edit": "AdminLegacyUserProfile.edit",
@@ -452,16 +457,12 @@
         "GET /adminapi/agent/config/edit_basics",
         "GET /adminapi/agent/division/apply/examine/:id/:type",
         "GET /adminapi/agent/get_level_form",
-        "GET /adminapi/agent/index",
         "GET /adminapi/agent/look_code",
         "GET /adminapi/agent/look_h5_code",
         "GET /adminapi/agent/look_xcx_code",
         "GET /adminapi/agent/promoter/mode/:type",
-        "GET /adminapi/agent/stair",
         "GET /adminapi/agent/stair/order",
         "GET /adminapi/agent/stair/order/statistics",
-        "GET /adminapi/agent/stair/statistics",
-        "GET /adminapi/agent/statistics",
         "GET /adminapi/ajcaptcha",
         "GET /adminapi/app/routine/info",
         "GET /adminapi/app/routine/syncSubscribe",
@@ -636,7 +637,6 @@
         "GET /adminapi/system/timer/set_show/:id/:is_show",
         "GET /adminapi/user/give_level/:id",
         "GET /adminapi/user/give_level_time/:id",
-        "GET /adminapi/user/spread_list/:id",
         "GET /adminapi/user/user/create",
         "GET /adminapi/user/user/extend_info/:id",
         "GET /adminapi/user/user/syncUsers",
@@ -877,12 +877,8 @@
         "admin-video-agent-legacy-evidence.md": [
           "DELETE /adminapi/marketing/video/comment/:id",
           "DELETE /adminapi/marketing/video/del/:id",
-          "GET /adminapi/agent/index",
-          "GET /adminapi/agent/stair",
           "GET /adminapi/agent/stair/order",
           "GET /adminapi/agent/stair/order/statistics",
-          "GET /adminapi/agent/stair/statistics",
-          "GET /adminapi/agent/statistics",
           "GET /adminapi/marketing/video/comment",
           "GET /adminapi/marketing/video/comment/fictitious/:video_id",
           "GET /adminapi/marketing/video/comment/get_reply/:id",
@@ -955,9 +951,6 @@
         "admin-promotions-legacy-contract.md": [
           "POST /adminapi/marketing/promotions/save/:type/:id",
           "POST /adminapi/marketing/promotions/save_discount/:type/:id"
-        ],
-        "admin-user-legacy-reads.md": [
-          "GET /adminapi/user/spread_list/:id"
         ],
         "php-ts-level-author-20261026.md": [
           "GET /adminapi/user/user_level/read/:id",

@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
   { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
@@ -26,6 +27,11 @@ export const legacyDirectActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/agent/index', 'promoter_directory.view'],
+  ['/adminapi/agent/statistics', 'promoter_directory.view'],
+  ['/adminapi/agent/stair', 'promoter_directory.view'],
+  ['/adminapi/agent/stair/statistics', 'promoter_directory.view'],
+  ['/adminapi/user/spread_list/:id', 'promoter_directory.view'],
   ['/adminapi/order/express/:id', 'order_tracking.view'],
   ['/adminapi/diy/get_category', 'dise.author_selection_view'],
   ['/adminapi/diy/get_product', 'dise.author_selection_view'],
