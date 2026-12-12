@@ -1,6 +1,10 @@
-// Explicit grants for exports and supplier picking sheets have no legacy menu alias.
+// These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/group', group: 'config', key: 'group_definition.view', label: '查看数据组定义' },
+  { path: '/adminapi/app/routine', group: 'notification', key: 'routine_template.view', label: '查看小程序订阅模板' },
+  { path: '/adminapi/app/wechat/template', group: 'notification', key: 'wechat_template.view', label: '查看公众号消息模板' },
+  { path: '/adminapi/order/distribution_info', group: 'order', key: 'order_picking_sheet.view', label: '查看平台自营配货单' },
   { path: '/adminapi/supplier/order/distribution_info', group: 'order', key: 'supplier_picking_sheet.view', label: '查看供应商配货单' },
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
   { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
@@ -19,6 +23,13 @@ export const legacyDirectActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/setting/group_all', 'group_definition.view'],
+  ['/adminapi/setting/group/:id', 'group_definition.view'],
+  ['/adminapi/user/edit_other/:id', 'user.manage'],
+  ['/adminapi/app/routine/:id', 'routine_template.view'],
+  ['/adminapi/app/wechat/template/:id', 'wechat_template.view'],
+  ['/adminapi/marketing/integral/category/create', 'integral_category.manage'],
+  ['/adminapi/marketing/coupon/issue/:id', 'coupon_template_issue.manage'],
   ['/adminapi/erp/config', 'config.view'],
   ['/adminapi/copyright', 'config.view'],
   ...legacyDirectActions.map(row => [row.path, row.key] as const),
@@ -141,6 +152,9 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/product/product/setDeliveryType', ['PUT', 'product.manage']],
   ['/adminapi/finance/extract/refuse/:id', ['PUT', 'extract.manage']],
   ['/adminapi/finance/extract/adopt/:id', ['PUT', 'extract.manage']],
+  ['/adminapi/refund/remark/:id', ['PUT', 'refund.manage']],
+  ['/adminapi/supplier/refund/remark/:id', ['PUT', 'refund.manage']],
+  ['/adminapi/supplier/order/remark/:id', ['PUT', 'order.manage']],
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
   ['/adminapi/marketing/integral/batch', ['POST', 'integral_batch.manage']],
   ['/adminapi/order/invoice/set/:id', ['POST', 'invoice.manage']],
@@ -149,6 +163,12 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const couponStatus = /^\/adminapi\/marketing\/coupon\/released\/([^/]+)\/status$/u.exec(path);
+  if (couponStatus) {
+    const id = couponStatus[1];
+    if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
+    return ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'coupon.manage' : null;
+  }
   const supplierForm = /^\/adminapi\/supplier\/supplier\/(?:create|([^/]+)\/edit)$/u.exec(path);
   if (supplierForm) {
     const id = supplierForm[1];

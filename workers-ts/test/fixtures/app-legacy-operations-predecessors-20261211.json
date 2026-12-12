@@ -593,6 +593,29 @@
       ]
     },
     {
+      "index": 3119,
+      "chunkStart": 3104,
+      "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
+      "file": "workers-ts/src/services/admin/AdminCouponIssueService.ts",
+      "current": {
+        "bytes": 33335,
+        "sha256": "4eac898a53908b0696b528ff262639ad631427f36fc3bd144cdea411bf508891",
+        "gitBlobSha1": "8808ca7e92c6a1d3ca77563119ada0eee6f71cf0"
+      },
+      "predecessor": {
+        "bytes": 33189,
+        "sha256": "495e993ae15e0c4922e1a41ff57ddac18f9a44aeaf2b97d0d4614a3e270a8451",
+        "gitBlobSha1": "a4b2dc6b50f341b3c2f21df61f07dc1b5ae52295"
+      },
+      "inverseEdits": [
+        {
+          "offset": 16617,
+          "afterBytes": 417,
+          "beforeUtf8": "    return this.read(async tx => {\n      const [row] = await tx.select().from(storeCouponIssue).where(eq(storeCouponIssue.id, id)).limit(1);\n      if (!row) throw new NotFoundException('优惠券发行不存在');\n      return (await this.project(tx, [row]))[0];\n    });\n"
+        }
+      ]
+    },
+    {
       "index": 3120,
       "chunkStart": 3104,
       "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
@@ -612,6 +635,29 @@
           "offset": 4816,
           "afterBytes": 135,
           "beforeUtf8": "        receive_source_label: sourceLabels[row.receiveSource] ?? \"其他获取方式\",\n"
+        }
+      ]
+    },
+    {
+      "index": 3122,
+      "chunkStart": 3104,
+      "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
+      "file": "workers-ts/src/services/admin/AdminCouponTemplateService.ts",
+      "current": {
+        "bytes": 21879,
+        "sha256": "f4d51a24a935ed4b5b14468b7cb5f5ce4f24150309fd90dbf7a2c451d79c0e26",
+        "gitBlobSha1": "514b70b08e9278bc2e17b8cd88e39cb5e6fdc8d9"
+      },
+      "predecessor": {
+        "bytes": 21733,
+        "sha256": "48e4e362040a8dd8d9e4e70224568c12f16b59d91e1875dae5a207210554fa99",
+        "gitBlobSha1": "16f6313d67625e2da12273a17b7243c3839ea0e0"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6998,
+          "afterBytes": 423,
+          "beforeUtf8": "    return this.read(async tx => {\n      const [row] = await tx.select().from(storeCouponTemplate).where(eq(storeCouponTemplate.id, id)).limit(1);\n      if (!row) throw new NotFoundException('优惠券模板不存在');\n      return (await this.project(tx, [row]))[0];\n    });\n"
         }
       ]
     },

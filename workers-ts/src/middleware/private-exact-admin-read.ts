@@ -8,7 +8,7 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
   c.header('Cache-Control', 'private, no-store');
   c.header('Pragma', 'no-cache');
   let expected = c.req.routePath;
-  const parameter = /\/:(id|qid|card_batch_id|type|uid)(?=\/edit$|$)/u.exec(expected);
+  const parameter = /\/:(id|qid|card_batch_id|type|uid)(?=\/(?:edit|status)$|$)/u.exec(expected);
   if (parameter) {
     const id = c.req.param(parameter[1]);
     const catalog = expected === '/adminapi/user/label/:uid' && id === '0';
