@@ -1,0 +1,88 @@
+# 供应商旧 API 的 31 项证据复核
+
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。本轮落实其中 3 条发票读取，其余 28 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+
+## 自用发票，4 项中已接入 3 项
+
+| 行 | 路径 | 旧动作 | 结论 |
+| --- | --- | --- | --- |
+| 392 | `GET /supplierapi/order/invoice/chart` | `v1.order.StoreOrderInvoice/chart` | 已接入。按当前租户和筛选条件统计全部匹配申请，分页只校验边界。 |
+| 394 | `GET /supplierapi/order/invoice/list` | `v1.order.StoreOrderInvoice/list` | 已接入。按申请时间、申请 ID 倒序返回 `list,count,page,limit`。 |
+| 398 | `GET /supplierapi/order/invoice_order_info/:id` | `v1.order.StoreOrderInvoice/orderInfo` | 已接入。参数为申请行正整数 ID，响应含本订单的 `invoice,order,cart_items`。不按模板、订单主键或订单号回退。 |
+| 396 | `POST /supplierapi/order/invoice/set/:id` | `v1.order.StoreOrderInvoice/set_invoice` | 未接入。缺供应商签发、拒绝及修改票号的独立权限和凭据，版本、防重及拆单金额证据也须和开票责任主体绑定。普通订单管理权不足以证明签发权。 |
+
+### 权限、范围和投影
+
+[供应商普通订单发票合同](php-ts-supplier-order-invoice-review-20261019.md)、[现有记录投影](../src/services/supplier/SupplierOrderInvoiceReview.ts)和[既有原生用例](../test/supplier-order-invoice-review-native.test.ts)证明供应商可以核对本店订单的冻结申请。[供应商权限规则](../src/services/supplier/SupplierPermissionService.ts)的 `order/` 读取要求 `supplier.order.view`，保留原订单管理权继承、店主及 type=4 数字菜单解析。新路由没有更改权限映射。平台的[发票订单合同](admin-invoice-legacy-routes.md)提供同名动作的申请行 ID 和状态口径，平台的身份、可见字段、搜索范围和开票写入不适用于本接口。
+
+- [控制器](../src/controllers/supplier/SupplierInvoiceReadController.ts)只接受供应商 JWT 和有效后台绑定。GET 和 HEAD 同权，鉴权前设置私有、禁止缓存及禁止发送来源的响应头。租户取自账号关系。拒绝 `supplier_id`、`uid`、`store_id`、其他未知字段、重复键、非规范 ID、异常编码和正文。详情不接受查询参数。
+- [服务](../src/services/supplier/SupplierInvoiceReadService.ts)在同一个可重复读只读快照中，于查询前后按数据库时钟核验会话、账号、密码版本、店铺和订单查看权。只取本店已付、未删除的履约单。付款父单必须已付、未删除、同买家和支付方式，且同店同门店，或是已完成分配的零供应商零门店平台父单。明细、列表和统计的 SQL 都在分页之前验证归属。不能用父单号读取兄弟单。跨店、缺失、归属不明及非活动申请统一返回业务 404。
+- 要求买家相符、类别为 order、申请已付未删、状态和类型有效、金额非负，当前订单及其付款父单无第二份活动申请。付款汇总和归档不参与此列表与统计。旧普通订单详情的归档核对仍保持原行为。商品行须有 1 至 200 条，商品 ID 和数量为正、合计等于订单数量，买家及归属一致。整单旧 0/0 行可以读取，不能与显式归属混用。快照须为 JSON 对象，单行至多 64 KiB，整单至多 512 KiB。详情再次核对商品 ID 和名称等标量，冲突时拒绝。
+- [输入](../src/services/supplier/SupplierInvoiceReadInput.ts)沿用[供应商订单](../src/services/supplier/SupplierOrderListInput.ts)的闭区间秒值 `start_time,end_time`，两端同时传，最多 366 天。分页默认 1、10，页长上限 100，偏移上限 10000。`field` 支持 `all,order_number,invoice_name`，`keyword` 最多 100 个字符，按字面搜索公开订单号或抬头，不搜索客户资料和税务联系方式。`status` 支持 `all,pending,0,1,-1,refunded`，分别对应统计 `all,pending,unissued,issued,rejected,refunded`。待开是未开的一部分，已退款单不能计入待开或已开。
+- 列表的 `id` 是申请行 ID，`order_id` 是履约单主键，`order_number` 是订单号。列表不带税号和联系方式。详情使用普通订单已有的有限税务字段和本次申请的记录金额，商品只返回 ID、名称、规格、数量和赠品标记。不查当前开票模板、账户资料或外部渠道，不提供卡号、额外电话、原始商品 JSON、虚拟卡密、处理版本或操作许可。旧供应商独立发票页缺逐字段的 PHP 响应样本，以上为当前实现的明确合同。
+- [专项 HTTP 测试](../test/supplier-invoice-legacy-http.test.ts)使用合成 JWT、真实路由和独立内存 PostgreSQL，核对只读事务隔离级别、权限撤销、跨店混合主单、总量与快照异常、过滤和不外联。未以此声称真实 PG16 运行角色、托管环境或税务服务验收。
+
+## 登录、公开信息和测试入口，6 项未接入
+
+[当前供应商路由和鉴权顺序](../src/routes/supplierapi.ts)将登录、登录资料和验证码开关置于供应商认证之前。[SupplierController](../src/controllers/supplier/SupplierController.ts)的登录使用 account、pwd。开关为关不能证明验证码挑战或校验成功。客户端 [supplier.ts](../../view/supplier-ts/src/api/supplier.ts) 未给出下列六项的供应商专有消费合同。
+
+| 行 | 路径 | 旧动作 | 可确认范围与缺口 |
+| --- | --- | --- | --- |
+| 22 | `GET /supplierapi/ajcaptcha` | `Login/ajcaptcha` | 缺供应商挑战类型、响应、过期和会话绑定。消费者端同名不可用处理器也不提供挑战。 |
+| 24 | `POST /supplierapi/ajcheck` | `Login/ajcheck` | 缺 proof 格式、校验来源、失败限次及一次性凭据如何接入供应商登录。 |
+| 31 | `GET /supplierapi/captcha_store` | `Login/captcha` | 缺图片或响应格式、挑战键、核验者和有效期。动作名不足以确定与滑块共用协议。 |
+| 27 | `GET /supplierapi/code` | `Test/code` | 缺业务用途、参数、授权边界和副作用说明。不能据 Test 名称自动退役。 |
+| 28 | `GET /supplierapi/index` | `Test/index` | 缺返回类型及实际调用证据。供应商首页已使用 home 系列，不能由此推导该动作。 |
+| 33 | `GET /supplierapi/copyright` | `Common/getCopyright` | [消费者端](../src/controllers/api/v1/PublicController.ts)的 `/api/get_copyright` 对应 `v1.Common`，读取 copyright_context、copyright_image、image_site_url。[客服端](../src/controllers/kefu/KefuController.ts)虽同名却返回常量。均未证实供应商的公开性、序列化键与授权状态来源。品牌、登录模板和版权授权不能互推。 |
+
+## 商品，2 项未接入
+
+| 行 | 路径 | 旧动作 | 可确认范围与缺口 |
+| --- | --- | --- | --- |
+| 189 | `PUT /supplierapi/product/category/set_category/:id` | `product.StoreProductCategory/set_category` | [分类合同](supplier-product-category-management.md)记录直系方法缺失、继承层未确认。[权限测试](../test/supplier-product-category-permission.test.ts)区分分类编辑、显示切换和未决动作。尚不知 id 指分类还是商品，缺请求体和引用更新语义。 |
+| 193 | `GET /supplierapi/product/product/get_temp_keys` | `product.StoreProduct/getTempKeys` | [旧平台调用](../test/fixtures/php-admin-source/src/api/product.js)只说明获取上传参数。[现有供应商上传](../src/services/supplier/SupplierProductVideoUploadService.ts)有独立受控分片流程。缺原提供方、对象前缀、租户约束、过期及签发范围，不能返回长期凭据。 |
+
+## 履约、面单、打印和批量任务，7 项未接入
+
+[供应商订单调用](../../view/supplier-ts/src/api/supplier.ts)和[配送修订合同](php-ts-supplier-order-distribution-20261019.md)区分首次发货、配送信息修订、历史包裹、物流轨迹与打印。旧 GET 可能创建任务，不能直接换成普通可预取读取。
+
+| 行 | 路径 | 旧动作 | 可确认范围与缺口 |
+| --- | --- | --- | --- |
+| 317 | `GET /supplierapi/order/delivery/list` | `Order/get_delivery_list` | [平台库](../src/services/store/StoreOperationsService.ts)的配送员选择限平台范围。[供应商履约](../src/services/supplier/SupplierFulfillmentService.ts)明确拒绝实名配送员同城链路。缺本店配送员来源、选项可见字段及下游分派授权，不能列平台人员电话。 |
+| 325 | `GET /supplierapi/order/sheet_info` | `Order/getDeliveryInfo` | [现有面单](../src/controllers/system/WaybillJobController.ts)以订单、提交键和任务 ID 管理。缺旧查询是配置、面单还是物流事实的证据，缺账号范围及回显规则。 |
+| 329 | `GET /supplierapi/order/express/temp` | `Order/express_temp` | 已有快递公司选择器和独立运费模板。缺本动作的模板来源、公司选择参数和响应格式。 |
+| 400 | `GET /supplierapi/order/expr/temp` | `v1.order.StoreOrder/expr_temp` | 与上一行属于不同动作。尚不能判定是文件、清单或面单模板，不能据近似拼写合并。 |
+| 333 | `GET /supplierapi/order/print/:id` | `Order/order_print` | [现有 POST](../src/controllers/system/PrintJobController.ts)用订单 ID、request_key、可选 printer_id，要求订单查看及打印管理。[测试](../test/receipt-print-job.test.ts)锁定 POST。缺旧 GET 的预览或下发区分、重复点击与重放协议。 |
+| 351 | `GET /supplierapi/order/hand/batch_delivery` | `Order/hand_batch_delivery` | [队列测试](../test/supplier-queue-migration.test.ts)和[导出测试](../test/supplier-export-migration.test.ts)仅支持已归属记录。缺任务输入、是否启动发货、幂等、操作者及失败恢复。 |
+| 365 | `GET /supplierapi/order/order_dump/:order_id` | `Order/order_dump` | 只能确定参数名。缺订单号或主键的消歧、动作用途、输出及是否写入的证据。不能以现有订单导出代替。 |
+
+## 售后、积分和删除，6 项未接入
+
+[旧平台供应商调用](../test/fixtures/php-admin-source/src/api/supplier.js)的 getnoRefund 和 refundIntegral 说明平台代查时按订单取表单。供应商自身的旧表单结构与写入合同尚未确认。[现有售后服务](../src/services/supplier/SupplierAfterSaleService.ts)按售后行授权，[主动退款](../src/services/supplier/SupplierProactiveRefundService.ts)有自己的目标核验，二者不能混用。
+
+| 行 | 路径 | 旧动作 | 可确认范围与缺口 |
+| --- | --- | --- | --- |
+| 355 | `GET /supplierapi/order/no_refund/:id` | `Order/no_refund` | 缺订单关联多个申请时的目标选择、可拒绝状态、原因字段与表单提交路径。 |
+| 357 | `PUT /supplierapi/order/no_refund/:id` | `Order/update_un_refund` | 缺申请主键、审核角色、拒绝原因、数量释放和并发复核。不能将订单主键直接传给 refund/refuse。 |
+| 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | 缺退回抵扣积分或冲销赠分的方向、可退上限、表单控件和拆单分配口径。 |
+| 363 | `PUT /supplierapi/order/refund_integral/:id` | `Order/update_refund_integral` | 缺供应商改动积分账本的授权、数量依据、重复退款防护与审计。 |
+| 367 | `DELETE /supplierapi/order/del/:id` | `Order/del` | 缺可删除状态、供应商独立隐藏或全局删除的区分及履约、退款、发票历史保护。 |
+| 369 | `POST /supplierapi/order/dels` | `Order/del_orders` | 除单项删除缺口外，缺 ID 集合格式、跨租户混合提交拒绝规则和事务粒度。 |
+
+## 线下收银，2 项未接入
+
+| 行 | 路径 | 旧动作 | 可确认范围与缺口 |
+| --- | --- | --- | --- |
+| 388 | `GET /supplierapi/order/offline_scan` | `v1.order.OtherOrder/offline_scan` | [平台收银码](admin-offline-order-read.md)依赖独立收款主体。缺本店收款归属、允许的码类型、渠道配置与是否生成新码的授权。 |
+| 390 | `GET /supplierapi/order/scan_list` | `v1.order.OtherOrder/scan_list` | [other_order](../src/models/schema/paid_membership.ts)有 store_id 和 staff_id，未见供应商外键。平台 type=3、paid=1 只确定业务状态，无法证明租户隔离。不能把门店 ID 当成供应商 ID。 |
+
+## 顾客资料，4 项未接入
+
+[平台顾客读取](admin-user-legacy-reads.md)有独立权限和输出约束。[供应商权限表](../src/services/supplier/SupplierPermissionService.ts)没有通用 user 域。订单收件人、供应商自有标签元数据均不能证明可查看跨商户顾客档案。
+
+| 行 | 路径 | 旧动作 | 可确认范围与缺口 |
+| --- | --- | --- | --- |
+| 433 | `GET /supplierapi/user/user/:id` | `user.User/read` | 缺客户 ID 的供应商关系、可见基础字段、匿名和已删除账号边界。 |
+| 435 | `GET /supplierapi/user/one_info/:id` | `user.User/oneUserInfo` | 缺汇总的订单范围、可见金额和联系方式脱敏依据。 |
+| 437 | `GET /supplierapi/user/visit_list/:id` | `user.User/visitList` | 缺只归本店的访问记录来源、允许查看的访客行为、时间和分页字段。 |
+| 439 | `GET /supplierapi/user/spread_list/:id` | `user.User/spreadList` | 缺推广关系归属、允许展示的下级、佣金及分页范围。不能借平台推广员查询展开跨商户关系。 |
