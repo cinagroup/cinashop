@@ -47,6 +47,24 @@ function matches(bytes,image){
   return bytes.length===image.bytes&&sha(bytes)===image.sha256&&
     createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')===image.gitBlobSha1;
 }
+// D331 adds the coupon DAO proof and its dispatch to this reader only.
+// The unchanged D313 leaf must still receive the exact earlier reader bytes.
+const couponReader='workers-ts/test/helpers/providerHistoricalInputs.ts';
+const couponReaderImage={
+  bytes:31446,sha256:'56376beb40d51154af8312f5e78a75fb2c0b6753d03e823f461a6175696fa654',
+  gitBlobSha1:'1e1181f25ae0a0bbd12d6ca27793b66a66db3a13',
+};
+function projectCouponWindowReaderPredecessor(file,source){
+  if(file!==couponReader)return source;
+  if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
+  const bytes=Buffer.from(source,'utf8');
+  if(!matches(bytes,couponReaderImage)||decode(bytes)!==source)
+    throw Error('Coupon window reader complete current source differs');
+  const previous=Buffer.concat([bytes.subarray(0,24141),bytes.subarray(24857,25099),bytes.subarray(25177)]);
+  if(!matches(previous,proof.sources.find(row=>row.file===couponReader).current))
+    throw Error('Coupon window reader complete predecessor differs');
+  return decode(previous);
+}
 function projectD313LegacyBrowserEntryHistoricalInput(file,source){
   const row=proof.sources.find(entry=>entry.file===file);
   if(!row)return source;
@@ -66,8 +84,8 @@ function projectD313LegacyBrowserEntryHistoricalInput(file,source){
   return decode(previous);
 }
 function projectLegacyBrowserEntryHistoricalInput(file,source){
-  // Only exact D316/D314 historical inputs precede the unchanged D313 leaf.
+  source=projectCouponWindowReaderPredecessor(file,source);
   const d314=projectAdminCityDeliveryRecordEntryPredecessor(file,source);
   return projectD313LegacyBrowserEntryHistoricalInput(file,projectAdmZipProviderIdentityPredecessor(file,d314));
 }
-module.exports={projectLegacyBrowserEntryHistoricalInput,projectD313LegacyBrowserEntryHistoricalInput};
+module.exports={projectLegacyBrowserEntryHistoricalInput,projectD313LegacyBrowserEntryHistoricalInput,projectCouponWindowReaderPredecessor};

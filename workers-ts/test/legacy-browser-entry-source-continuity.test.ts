@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {TextDecoder} from 'node:util';
 import {describe,expect,it} from 'vitest';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
-import {isMembershipInput,projectMembershipInput} from './helpers/providerHistoricalInputs';
+import {isMembershipInput,projectMembershipInput,projectIntegralCouponWorkHistoricalInput} from './helpers/providerHistoricalInputs';
 import {readUniCiHistoricalWorkflow} from './helpers/uniCiWorkflowSourceBinding';
 import {readMainMergePredecessor,readCheckpointMergePredecessor,readCheckpointAcceptedAuthorView} from './helpers/migrationMergeSourceBinding';
 import {readWechatAppAuthorPredecessor,readPcBaseAuthorPredecessor} from './helpers/wechatAppAuthorSourceBinding';
@@ -22,6 +22,11 @@ interface Image{bytes:number;sha256:string;gitBlobSha1:string}
 interface Row{file:string;current:Image;predecessor:Image;inverseEdits:{start:number;removeBytes:number;restoreUtf8:string}[]}
 const raw=native('workers-ts/test/fixtures/legacy-browser-entry-predecessors-20261210.json');
 const proof=JSON.parse(decode(raw)) as {schema:string;predecessorCommit:string;predecessorTree:string;sources:Row[]};
+const {projectD313LegacyBrowserEntryHistoricalInput:leaf,projectCouponWindowReaderPredecessor:couponReader}=
+ createRequire(import.meta.url)('./helpers/legacyBrowserEntryHistoricalInput.cjs') as {
+  projectD313LegacyBrowserEntryHistoricalInput(file:string,source:string):string;
+  projectCouponWindowReaderPredecessor(file:string,source:string):string;
+ };
 const frontend=[
  'view/admin-ts/scripts/read-only-report-entry-runtime.test.cjs',
  'view/admin-ts/src/router/index.ts',
@@ -76,14 +81,11 @@ describe('D313 exact production and historical-workflow successor input binding'
   const {projectAdmZipProviderIdentityPredecessor}=require('./helpers/admZipProviderIdentityHistoricalInput.cjs') as {
    projectAdmZipProviderIdentityPredecessor(file:string,source:string):string;
   };
-  const {projectD313LegacyBrowserEntryHistoricalInput:leaf}=require('./helpers/legacyBrowserEntryHistoricalInput.cjs') as {
-   projectD313LegacyBrowserEntryHistoricalInput(file:string,source:string):string;
-  };
   const {projectAdminCityDeliveryRecordEntryPredecessor}=require('./helpers/adminCityDeliveryRecordEntryHistoricalInput.cjs') as {
    projectAdminCityDeliveryRecordEntryPredecessor(file:string,source:string):string;
   };
   const actual=native(row.file),physical=decode(actual);
-  const d314=projectAdminCityDeliveryRecordEntryPredecessor(row.file,physical);
+  const d314=projectAdminCityDeliveryRecordEntryPredecessor(row.file,couponReader(row.file,physical));
   // The two exact D316 frontend inputs and the one D314 historical helper
   // must each reach the immutable D313 leaf as its complete dated image.
   const text=projectAdmZipProviderIdentityPredecessor(row.file,d314);
@@ -97,6 +99,32 @@ describe('D313 exact production and historical-workflow successor input binding'
   for(const drift of [before,text+'\n',text.slice(1),text+text,text.replace(/^[\s\S]/u,text[0]==='a'?'b':'a')]){
    expect(drift).not.toBe(text);
    expect(()=>leaf(row.file,drift)).toThrow('complete current source differs');
+  }
+ });
+ it('restores only the complete D331 coupon reader before the strict D313 leaf',()=>{
+  const file='workers-ts/test/helpers/providerHistoricalInputs.ts';
+  const current=decode(native(file)),prior=couponReader(file,current);
+  expect(couponReader('./'+file,current)).toBe(current);
+  expect(couponReader('workers-ts/src/dao/activity/ActivityDaos.ts',current)).toBe(current);
+  expect(image(Buffer.from(prior))).toEqual(proof.sources.find(row=>row.file===file)!.current);
+  expect(()=>leaf(file,current)).toThrow('complete current source differs');
+  expect(project(file,current)).toBe(leaf(file,prior));
+  for(const drift of [prior,current+'\n',current.slice(1),current+'\ud800',
+    current.replace('const couponWindowDao','const couponWindowDax'),
+    current.replace('return reverse(couponWindowDao, source)','return reverse(couponWindowDax, source)')]){
+   expect(drift).not.toBe(current);
+   expect(()=>project(file,drift)).toThrow('Coupon window reader complete current source differs');
+  }
+ });
+ it('rejects previous and corrupted DAO bytes before the dated presale proof',()=>{
+  const file='workers-ts/src/dao/activity/ActivityDaos.ts',current=decode(native(file));
+  const prior=projectIntegralCouponWorkHistoricalInput(file,current);
+  const presale=JSON.parse(decode(native('workers-ts/test/fixtures/presale-finance-integral-work-predecessors-20261203.json'))) as {sources:Row[]};
+  expect(image(Buffer.from(prior))).toEqual(presale.sources.find(row=>row.file===file)!.current);
+  expect(projectIntegralCouponWorkHistoricalInput('./'+file,current)).toBe(current);
+  for(const drift of [prior,current+'\n',current.slice(1),current.replace('!couponClaimUseWindow',' couponClaimUseWindow')]){
+   expect(drift).not.toBe(current);
+   expect(()=>projectIntegralCouponWorkHistoricalInput(file,drift)).toThrow('complete current source differs');
   }
  });
  it('admits the four affected D310/D311 historical dependency selections only before their unchanged exact leaves',()=>{
