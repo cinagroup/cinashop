@@ -1,6 +1,8 @@
 import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { systemGroup, systemGroupData, systemLog } from '@/models/schema';
+import { loadAdminAuthorityLiveActor, withAdminAuthorityWriteTx, type AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { signDayGroupFields } from './AdminLegacySignDayInput';
 import { readThemeSnapshot } from '@/services/content/ThemeReadService';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { signDayId, signDayMutationCanonical, signDayPayloadHash, signDayRequestId, signDaySha256,
@@ -112,6 +114,10 @@ async function theme(tx: DbClient): Promise<{ theme: number | null; theme_issue:
   return { theme: snapshot.status, theme_issue: snapshot.issues.length ? messages[snapshot.issues[0]] : null };
 }
 
+/** Shared within the dedicated sign-day reader. Keep collection and row
+ * revisions byte-identical on the modern and historical routes. */
+export const signDayReadModel = { deadlines, groupAndRows, collectionRevision, project, maxRows: MAX_ROWS };
+
 /** Dedicated legacy sign_day_num editor. This data is visual configuration;
  * actual sign rewards are governed by sign_mode/sign_give_point/reward rows. */
 export class AdminSignDayConfigService {
@@ -155,17 +161,27 @@ export class AdminSignDayConfigService {
     });
   }
 
-  async mutate(operation: SignDayOperation, idValue: unknown, raw: Record<string, unknown>, actor: { id: number }): Promise<Receipt> {
+  async mutate(operation: SignDayOperation, idValue: unknown, raw: Record<string, unknown>, actor: { id: number },
+    legacy?: { actor: AdminAuthorityActor; gid: number }): Promise<Receipt> {
     signDayId(actor?.id);
+    if (legacy && legacy.actor.id !== actor.id) throw new ValidateException('管理员身份不一致');
     const id = operation === 'create' ? 0 : signDayId(idValue);
     const { request_id, canonical } = signDayMutationCanonical(operation, id, raw);
     const payload_hash = await signDayPayloadHash(canonical);
     const statusValue = operation === 'status'
       ? (canonical as Extract<SignDayCanonicalMutation, { operation: 'status' }>).status : undefined;
-    return withTx(this.container, async tx => {
-      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`);
+    const apply = async (tx: DbClient): Promise<Receipt> => {
+      if (!legacy) await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`);
       await deadlines(tx);
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE}, ${LOCK_KEY})`);
+      // A replay on the historical path must still target the caller's
+      // explicit live sign group. Never initialize a missing definition here.
+      const scoped = legacy ? await tx.select(groupColumns).from(systemGroup)
+        .where(eq(systemGroup.configName, GROUP_NAME)).limit(2).for('share') : undefined;
+      if (legacy && scoped) {
+        if (scoped.length > 1) throw new ValidateException('签到配置组重复，请先修复');
+        signDayGroupFields(scoped[0], legacy.gid);
+      }
       const journal = await tx.select({ action: systemLog.action, adminId: systemLog.adminId }).from(systemLog)
         .where(and(eq(systemLog.type, JOURNAL_TYPE), eq(systemLog.path, receiptPath(request_id))))
         .orderBy(desc(systemLog.id)).limit(2);
@@ -182,7 +198,7 @@ export class AdminSignDayConfigService {
       // requires only SELECT plus UPDATE(id), without table-wide group UPDATE.
       // The data-table lock also serializes legacy writers that never acquire
       // our advisory lock, so the seven-row cap cannot race their INSERTs.
-      const lockedGroups = await tx.select(groupColumns).from(systemGroup)
+      const lockedGroups = scoped ?? await tx.select(groupColumns).from(systemGroup)
         .where(eq(systemGroup.configName, GROUP_NAME)).limit(2).for('share');
       if (lockedGroups.length > 1) throw new ValidateException('签到配置组重复，请先修复');
       const existingGroup = lockedGroups[0];
@@ -236,8 +252,27 @@ export class AdminSignDayConfigService {
       const receipt: Receipt = { operation, id: resultId, request_id, payload_hash };
       await tx.insert(systemLog).values({ adminId: actor.id, type: JOURNAL_TYPE, path: receiptPath(request_id),
         page: 'sign_day_num', method: operation === 'create' ? 'POST' : operation === 'delete' ? 'DELETE'
-          : operation === 'status' ? 'PATCH' : 'PUT',
+          : operation === 'status' && !legacy ? 'PATCH' : 'PUT',
         action: `${operation};id=${resultId};payload=${payload_hash}`, addTime: Math.floor(Date.now() / 1000) });
+      if (legacy) {
+        const [saved] = await tx.select().from(systemGroupData).where(eq(systemGroupData.id, resultId)).limit(1);
+        const prior = rows.find(row => row.id === resultId);
+        const expected = canonical.operation === 'status' || canonical.operation === 'delete' ? prior?.value
+          : savedValue(prior?.value ?? null, canonical.day, canonical.sign_num);
+        const logs = await tx.select({ action: systemLog.action, adminId: systemLog.adminId }).from(systemLog)
+          .where(and(eq(systemLog.type, JOURNAL_TYPE), eq(systemLog.path, receiptPath(request_id)))).limit(2);
+        if (logs.length !== 1 || logs[0].adminId !== actor.id ||
+          logs[0].action !== `${operation};id=${resultId};payload=${payload_hash}` ||
+          (canonical.operation === 'delete' ? !!saved : !saved || saved.gid !== legacy.gid || saved.value !== expected
+            || saved.status !== canonical.status || saved.sort !== (canonical.operation === 'status' ? prior?.sort : canonical.sort)
+            || (prior && saved.addTime !== prior.addTime))) throw new Error('签到天数保存或回执回读失败');
+      }
+      return receipt;
+    };
+    if (!legacy) return withTx(this.container, apply);
+    return withAdminAuthorityWriteTx(this.container, legacy.actor, 'sign_day_config.manage', async tx => {
+      const receipt = await apply(tx);
+      await loadAdminAuthorityLiveActor(tx, legacy.actor, 'sign_day_config.manage');
       return receipt;
     });
   }
