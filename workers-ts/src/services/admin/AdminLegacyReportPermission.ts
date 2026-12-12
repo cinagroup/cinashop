@@ -2,6 +2,7 @@
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
   { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
+  { path: '/adminapi/supplier/order/express/:id', group: 'order', key: 'supplier_order_tracking.view', label: '查看供应商订单运单' },
   { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },

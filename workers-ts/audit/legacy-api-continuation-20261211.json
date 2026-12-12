@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "e545c5b02b9f14591a9748d417df22e798d7b5983afe628075732f1d7694ad15",
+  "adminRoutesSha256": "559d5502de1013fbcf7b4a619436671299eb21d41cef4ea82e24c8bc0fa87443",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3423,
-    "matched": 1469,
-    "executableMatched": 1448,
+    "ts": 3424,
+    "matched": 1470,
+    "executableMatched": 1449,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 419
+    "actionableMissing": 418
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1508,
-        "matched": 774,
-        "executableMatched": 759,
+        "ts": 1509,
+        "matched": 775,
+        "executableMatched": 760,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 379
+        "actionableMissing": 378
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -274,6 +274,7 @@
         "GET /adminapi/supplier/home/order_type": "AdminSupplierOrderStatisticsScreen.type",
         "GET /adminapi/supplier/home/supplier": "AdminSupplierOrderStatisticsScreen.supplierTable",
         "GET /adminapi/supplier/order/distribution_info": "AdminLegacySupplierPickingSheet.preview",
+        "GET /adminapi/supplier/order/express/:id": "AdminLegacyOrderTracking.supplierExpress",
         "GET /adminapi/supplier/order/express_list": "AdminLegacySupplierOrder.expressList",
         "GET /adminapi/supplier/order/info/:id": "AdminLegacySupplierOrder.info",
         "GET /adminapi/supplier/order/invoice/chart": "AdminLegacySupplierFinanceRead.invoiceChart",
@@ -612,7 +613,6 @@
         "GET /adminapi/supplier/order/distribution/:id",
         "GET /adminapi/supplier/order/edit/:id",
         "GET /adminapi/supplier/order/expr/temp",
-        "GET /adminapi/supplier/order/express/:id",
         "GET /adminapi/supplier/order/express/temp",
         "GET /adminapi/supplier/order/hand/batch_delivery",
         "GET /adminapi/supplier/order/no_refund/:id",
@@ -1179,7 +1179,6 @@
           "GET /adminapi/supplier/order/distribution/:id",
           "GET /adminapi/supplier/order/edit/:id",
           "GET /adminapi/supplier/order/expr/temp",
-          "GET /adminapi/supplier/order/express/:id",
           "GET /adminapi/supplier/order/express/temp",
           "GET /adminapi/supplier/order/hand/batch_delivery",
           "GET /adminapi/supplier/order/no_refund/:id",
