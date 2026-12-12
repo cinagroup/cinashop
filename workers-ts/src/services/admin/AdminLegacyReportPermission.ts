@@ -1,6 +1,8 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/marketing/video/index', group: 'activity', key: 'short_video.view', label: '查看平台公开短视频' },
+  { path: '/adminapi/marketing/video/comment', group: 'activity', key: 'short_video_comment.view', label: '查看平台公开短视频评论' },
   { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
   { path: '/adminapi/supplier/order/express/:id', group: 'order', key: 'supplier_order_tracking.view', label: '查看供应商订单运单' },
   { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
@@ -29,6 +31,8 @@ export const legacyDirectActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/marketing/video/info/:id', 'short_video.view'],
+  ['/adminapi/marketing/video/comment/reply/:id', 'short_video_comment.view'],
   ['/adminapi/agent/index', 'promoter_directory.view'],
   ['/adminapi/agent/statistics', 'promoter_directory.view'],
   ['/adminapi/agent/stair', 'promoter_directory.view'],
