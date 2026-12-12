@@ -1,0 +1,88 @@
+# 管理端订单、售后、供应商、运费与门店的待补合同
+
+以第八批提交 `cbbd8b55` 的[逐项清单](../audit/legacy-api-continuation-20261211.json)中 `surfaces.admin.actionableRemaining` 为基线，对照[旧路由快照](../audit/legacy-route-authority.json)、已签入的客户端、服务、测试及调查文档。旧行号指快照中的 `line`，同一资源行可展开多个方法和路径。只核对 `/adminapi` 下五个一级前缀，供应商自用接口另见[供应商清单](supplier-api-remaining-evidence.md)。没有重读旧 PHP、连接私库或试调支付和履约渠道。
+
+| 前缀 | 旧清单总数 | 第八批待补 | 本轮已补 | 仍待核 |
+| --- | ---: | ---: | ---: | ---: |
+| order | 65 | 36 | 0 | 36 |
+| refund | 7 | 4 | 0 | 4 |
+| supplier | 78 | 39 | 3 | 36 |
+| freight | 9 | 0 | 0 | 0 |
+| store | 10 | 4 | 0 | 4 |
+| 合计 | 169 | 83 | 3 | 80 |
+
+本轮可凭现有证据直接落地的是目录建档和编辑表单、单一供应商配货预览。余下 80 项中，快递公司和供应商发票写入两项在原台账已有缺口归档，另 78 项由本文补记。按方法和路径去重，不把受控拒绝、待核合同或既有现代入口计为旧接口迁移成功。`freight` 的 9 项均属快递公司资源，详见[快递公司表单与详情](admin-legacy-express-resource.md)和[目录管理](php-ts-express-author-20261026.md)。不能把 `order` 下的面单或模板缺口重复记在 `freight`。
+
+以下各组并列表明同一业务约束。带 `supplier` 前缀的代管请求始终需要平台管理身份，入参中的供应商 ID 只能缩小范围。[平台订单](admin-supplier-orders-legacy.md)及[财务读取](admin-supplier-finance-legacy.md)已经分别约束普通履约单和已付申请，但二者都不授予写入权。可先继续核实售后备注标识、供应商订单备注的清空规则、已发货包裹修订凭证。
+
+## 本轮已补
+
+| 旧行号 | 方法与路径 | 证据与边界 |
+| --- | --- | --- |
+| 2397 | `GET /adminapi/supplier/supplier/create`<br>`GET /adminapi/supplier/supplier/:id/edit` | [供应商目录表单](admin-supplier-directory-legacy-forms.md)。资源行展开两项。已有 [16 字段编辑器](../../view/admin-ts/src/pages/supplier/SupplierDirectory.vue#L144)、[目录主账号及修订校验](../src/services/admin/AdminSupplierDirectoryService.ts#L218)和[旧调用端](../test/fixtures/php-admin-source/src/api/supplier.js#L22)。沿用 `supplier_directory.manage`，密码留空，编辑提交原账号和版本。 |
+| 2548 | `GET /adminapi/supplier/order/distribution_info` | [供应商配货单](admin-supplier-picking-sheet.md)。[旧调用](../test/fixtures/php-admin-source/src/api/supplier.js#L110)传 `ids`，[同类服务](../src/services/supplier/SupplierPickingSheetReadService.ts)和[解码器](../../view/supplier-ts/src/utils/pickingSheet.ts)支持 1 至 10 个内部主键和精确小计。平台要求独立预览权及订单查看权，只限同一供应商实际履约单，不传联系方式或备注。 |
+
+## 账户与供应商归属
+
+| 旧行号 | 方法与路径 | 证据与边界 |
+| --- | --- | --- |
+| 1223 | `GET /adminapi/store/erp/shop` | [提货点合同](admin-legacy-pickup-store-20261211.md)只覆盖本地提货点。`getErpShop` 缺 ERP 账户映射、远端目录授权、同步副作用及缺货或停用行规则。 |
+| 1229、2407 | `GET /adminapi/store/store/login/:id`<br>`GET /adminapi/supplier/supplier/login/:id` | [供应商目录合同](admin-supplier-directory-application-agreement-contract.md)明确旧空密码捷径可能绕过停用状态。[调用端](../test/fixtures/php-admin-source/src/api/supplier.js#L241)只有 GET。门店和供应商分别缺代登录授权、目标主账号停用检查、一次性交接、会话注销和审计，不签发替代令牌。 |
+| 1231、1233 | `GET /adminapi/store/store/reset_admin/:id`<br>`POST /adminapi/store/store/reset_admin/:id` | [提货点作者](php-ts-store-author-20261026.md)的目录写入不包含管理员凭据。缺可重置账号身份、验证码或二次确认、密码策略、旧会话失效和重置审计。表单不能指向现有门店资料保存。 |
+| 2467 | `GET /adminapi/supplier/order/delivery/list` | [平台配送员目录](../src/services/store/StoreOperationsService.ts#L731)不能证明平台代某供应商查询时可列的配送员。缺供应商和门店、人员及启用状态的联查规则，不能返回全平台姓名和电话。 |
+| 2534、2536 | `GET /adminapi/supplier/order/offline_scan`<br>`GET /adminapi/supplier/order/scan_list` | 两项均指向平台 `v1.order.OtherOrder`。[平台收银合同](admin-offline-order-read.md)的 `type=0/1` 区分原始码与海报，列表的 [`other_order.type=3`](../src/services/admin/AdminOfflineOrderReadService.ts#L88) 是独立线下消费。[表结构](../src/models/schema/paid_membership.ts#L87)含门店和店员，缺供应商外键。未证实供应商可见平台全量收款或共用收款入口，也没有供应商收款主体、码归属和结算凭据映射。不能直接复制平台码、拉取小程序码或将商品线下支付代入。 |
+
+## 价格、收款、开票及订单编辑
+
+| 旧行号 | 方法与路径 | 证据与边界 |
+| --- | --- | --- |
+| 1332 | `POST /adminapi/order/price` | 目标是 `StoreOrder/getPrice`。移动[绝对改价](php-ts-admin-unpaid-price-proof-20261113.md)是另一动作 `admin.order.StoreOrder/price`，以 `order_id` 和 `price` 改写未付订单。缺本入口询价还是改价、商品范围、费用参数与返回明细，不调用写服务代替。 |
+| 2519、2521 | `GET /adminapi/supplier/order/edit/:id`<br>`PUT /adminapi/supplier/order/update/:id` | [平台六字段编辑](php-ts-admin-desktop-order-edit-20261113.md)及[供应商未付编辑](../src/services/supplier/SupplierUnpaidOrderEditService.ts)均有依据。前者按主键读写和修改赠送积分，后者绑定供应商操作者及回执。缺平台代管能否修改同一组金额和积分、可改订单代际及专属回执范围。必须在签发表单与锁内保存时校验同一供应商和订单，防止预查后换属。 |
+| 1386、2507 | `POST /adminapi/order/pay_offline/:id`<br>`POST /adminapi/supplier/order/pay_offline/:id` | [供应商线下收款](../src/services/supplier/SupplierOfflinePaymentService.ts)依赖供应商身份、原始付款依据、操作回执及恢复流程。缺平台代收主体、支付单与履约单的唯一选择、实收凭证及并发回调排他证据。不能只改 paid，也不能调用独立线下消费服务。 |
+| 2542 | `POST /adminapi/supplier/order/invoice/set/:id` | 平台[发票处理](admin-invoice-legacy-routes.md)按申请主键校验 `revision,request_id,is_invoice,invoice_number,remark`。[供应商发票读取](admin-supplier-finance-legacy.md)限制已付履约单、买家和唯一申请，列表不签发处理令牌。缺受限处理版本、操作锁和回执内相同的供应商与拆单约束，不能复用全平台变更范围。 |
+| 2487 | `PUT /adminapi/supplier/order/remark/:id` | [供应商调用](../../view/supplier-ts/src/api/supplier.ts#L1364)传主键和 `remark`，[供应商服务](../src/services/supplier/SupplierService.ts#L611)去空白并允许清空。旧[平台备注](php-ts-admin-legacy-order-remarks-20261113.md)保留原文，拒绝空串和 `0`，可处理删除项。缺代管时应执行哪组清空和删除规则，写事务还需锁定供应商、父子单、审计及权限。 |
+
+## 售后、退款和积分
+
+| 旧行号 | 方法与路径 | 证据与边界 |
+| --- | --- | --- |
+| 1358、1366、1368、2495、2497 | `POST /adminapi/order/open/refund/:id`<br>`GET /adminapi/order/refund/:id`<br>`PUT /adminapi/order/refund/:id`<br>`GET /adminapi/supplier/order/refund/:id`<br>`PUT /adminapi/supplier/order/refund/:id` | [旧供应商包装](../test/fixtures/php-admin-source/src/api/supplier.js#L154)标为主动退款表单。[平台主动退款](admin-refund-creation.md)按版本化报价和操作号创建申请，含商品数量保留、分摊和恢复。缺各旧入口整单或指定商品约定、选单主键、报价和执行之间的确认数据及失败后恢复键。供应商分支还缺代操作范围，不能返回会提交到未开放 PUT 的表单。 |
+| 2360、2362、2562、2564 | `GET /adminapi/refund/refund/:id`<br>`PUT /adminapi/refund/refund/:id`<br>`GET /adminapi/supplier/refund/refund/:id`<br>`PUT /adminapi/supplier/refund/refund/:id` | [售后申请表单调用](../test/fixtures/php-admin-source/src/api/supplier.js#L270)与商品订单主动退款不同。[现行决策](admin-refund-operation-http.md)和[旧写退役记录](admin-refund-legacy-retirement.md)要求复核申请、阶段、金额、版本、操作号及渠道结果。未确认 GET 下发的操作证据及 PUT 同一操作回查合同。已有的受控拒绝 POST 另计，不改变 GET 或 PUT 的待补状态。 |
+| 1382、1384、2503、2505 | `GET /adminapi/order/no_refund/:id`<br>`PUT /adminapi/order/no_refund/:id`<br>`GET /adminapi/supplier/order/no_refund/:id`<br>`PUT /adminapi/supplier/order/no_refund/:id` | [拒绝表单包装](../test/fixtures/php-admin-source/src/api/supplier.js#L282)只传 `id`。[退款预留](refund-quantity-reservation.md)规定拒绝时释放申请数量。缺订单与多个售后申请的唯一对应、拒绝原因和回执格式、代管主体及待执行支付冲突规则。 |
+| 1388、1390、2509、2511 | `GET /adminapi/order/refund_integral/:id`<br>`PUT /adminapi/order/refund_integral/:id`<br>`GET /adminapi/supplier/order/refund_integral/:id`<br>`PUT /adminapi/supplier/order/refund_integral/:id` | [退积分调用](../test/fixtures/php-admin-source/src/api/supplier.js#L292)证明表单入口。[按行退款](refund-line-finance.md)和[收益处理](refund-earned-income.md)涉及不同账目。缺退抵扣积分或撤回赠分、可退上限、拆分分摊、账本幂等及表单确认依据。 |
+| 2356、2558 | `GET /adminapi/refund/agree/:order_id`<br>`GET /adminapi/supplier/refund/agree/:order_id` | `agreeRefund` 是可能推进售后阶段的 GET。[供应商同类签收前决策](../src/services/supplier/SupplierAfterSaleService.ts#L292)使用事务。[平台决策](admin-refund-operation-http.md)保留版本与原请求恢复。缺 `order_id` 是售后号还是商品订单号、状态分支、退货地址和显式确认凭据，禁止把普通 GET 或 HEAD 当授权写入。 |
+| 2358、2560 | `PUT /adminapi/refund/remark/:id`<br>`PUT /adminapi/supplier/refund/remark/:id` | 最接近的低风险写。[移动平台备注](../src/services/admin/AdminMobileRefundService.ts#L349)以售后号 `order_id` 找未取消未删申请、更新并审计。[供应商调用](../../view/supplier-ts/src/api/supplier.ts#L1453)和[服务](../src/services/supplier/SupplierAfterSaleService.ts#L273)按申请行主键写 `remark`。尚缺桌面路径 `:id` 的标识证明与代管行范围。不得按号码和主键回退匹配，需在同一事务内锁定申请、订单和当前角色并记审计。 |
+
+## 核销与确认收货
+
+| 旧行号 | 方法与路径 | 证据与边界 |
+| --- | --- | --- |
+| 1340、2527 | `POST /adminapi/order/write`<br>`POST /adminapi/supplier/order/write` | [批次通知复核](php-ts-writeoff-batch-notices-20261103.md)明确 `write_order` 走旧路径，触发器与新批次不同。缺旧正文、码或会员身份、隐式全选、部分核销及佣金与通知约定。不能绑定到现代批次核销。 |
+| 1344、2529 | `PUT /adminapi/order/write_update/:order_id`<br>`PUT /adminapi/supplier/order/write_update/:order_id` | 旧平台目标拼为 `wirteoff`，供应商目标为 `write_update`。[当前平台执行](../src/controllers/api/v1/StoreOrderWriteoffController.ts#L154)接受 `code,items`，[预览合同](admin-order-writeoff-legacy-reads.md)按内部 `oid` 且不签发凭据。缺路径 `order_id` 的公开单号与核销凭证绑定、购物车批次并发重放、部分核销及供应商与门店操作者约束，不能由订单号反查核销码后执行。 |
+| 1360、1362 | `GET /adminapi/order/write/form/:id`<br>`POST /adminapi/order/write/form/:id` | [核销服务](../src/services/order/StoreOrderWriteoffService.ts)区分核销码与会员码并处理明细次数。未证实这一对表单的 `:id`、可提交字段、用户在场凭证或批次冲突处理。历史记录或预览不能构成可执行表单。 |
+| 1350、2485 | `PUT /adminapi/order/take/:id`<br>`PUT /adminapi/supplier/order/take/:id` | [订单代际](admin-order-generations.md)区分付款主单和实际履约单。[供应商拆分账](supplier-split-ledger.md)约束归属。缺 `take_delivery` 的平台代收货授权、有效状态、售后并发排他、财务结算与积分或通知幂等，不能按路径直接置已收货。 |
+
+## 物流查询、配货、面单及打印
+
+| 旧行号 | 方法与路径 | 证据与边界 |
+| --- | --- | --- |
+| 1328 | `GET /adminapi/order/kuaidi_coms` | [平台快递公司选择器](admin-order-legacy-detail-reads.md#快递公司选择器)的旧目标为 `express`，此处为 `getKuaidiComs`。未证实是否是电子面单服务商、可签约编码还是启用承运商目录，不能复制 `express_list`。 |
+| 1372、2477 | `GET /adminapi/order/express/:id`<br>`GET /adminapi/supplier/order/express/:id` | [供应商查物流合同](php-ts-supplier-order-tracking-20261019.md)按具体包裹读取 `delivery_name,delivery_id,result`，涉及缓存或承运商查询及前后两次独立授权。[买家物流](php-ts-buyer-order-logistics-20261113.md)另有买家范围。平台当前缺能否触发渠道调用、权限撤回复核及父单聚合范围；运输记录不能替代承运商轨迹。 |
+| 1370、2479、1432、2546 | `GET /adminapi/order/express/temp`<br>`GET /adminapi/supplier/order/express/temp`<br>`GET /adminapi/order/expr/temp`<br>`GET /adminapi/supplier/order/expr/temp` | 清单分别指向 `express_temp` 与 `expr_temp`，第 2546 行还是平台控制器。[供应商余项](supplier-api-remaining-evidence.md)也未确定两类模板的来源、公司参数以及返回文件还是清单。不能依据拼写把它们合并或用运费模板替代。 |
+| 1400、2475 | `GET /adminapi/order/sheet_info`<br>`GET /adminapi/supplier/order/sheet_info` | `getDeliveryInfo` 缺是否需要订单或网点标识、已签发面单内容及敏感列授权。[面单任务](../src/controllers/system/WaybillJobController.ts#L57)的创建会入队，任务查询无法证明此处需返回的服务商、网点或发件信息。 |
+| 1444 | `GET /adminapi/order/distribution_info` | 与第 2548 行分属不同控制器。[配货单依据](admin-supplier-picking-sheet.md)只证明单供应商打印数据。缺普通平台订单与多主体混选时的表头、分组、选择方式及敏感字段权限。 |
+| 1334、2483 | `GET /adminapi/order/print/:id`<br>`GET /adminapi/supplier/order/print/:id` | [当前打印任务](../src/controllers/system/PrintJobController.ts#L53)经 POST 提交请求键及打印机选择，涉及外设和重试。缺旧 GET 仅取预览还是触发打印、凭证和幂等范围，不借 GET 自动打印。 |
+| 1434、2513 | `GET /adminapi/order/order_dump/:order_id`<br>`GET /adminapi/supplier/order/order_dump/:order_id` | `order_dump` 仅有 `order_id` 参数名。[旧供应商余项](supplier-api-remaining-evidence.md)也未确定主键或单号、输出介质和副作用。不能实现为订单原始快照下载。 |
+
+## 履约写入、取消和删除
+
+| 旧行号 | 方法与路径 | 证据与边界 |
+| --- | --- | --- |
+| 1352、2481 | `PUT /adminapi/order/delivery/:id`<br>`PUT /adminapi/supplier/order/delivery/:id` | [平台 POST 发货](../src/controllers/api/v1/AdminCrudController.ts#L446)支持 `express,send,fictitious`，按公开单号和具体配送字段受理。[供应商履约](../src/services/supplier/SupplierFulfillmentService.ts)另有租户约束。缺旧 PUT 主键语义、渠道分支、虚拟交付与配送员归属及重复请求处理。 |
+| 1356、2473 | `PUT /adminapi/order/split_delivery/:id`<br>`PUT /adminapi/supplier/order/split_delivery/:id` | [可拆商品读取](admin-order-legacy-detail-reads.md)只返回剩余量；[拆单财务](order-split-finance.md)和[供应商分账](supplier-split-ledger.md)要求订单、商品和金额共同守恒。缺请求中商品标识、份数、余单选择及重放回执，不能将整单发货包成拆分。 |
+| 1378、1380、2523、2525 | `GET /adminapi/order/distribution/:id`<br>`PUT /adminapi/order/distribution/:id`<br>`GET /adminapi/supplier/order/distribution/:id`<br>`PUT /adminapi/supplier/order/distribution/:id` | [旧供应商配送表单](../test/fixtures/php-admin-source/src/api/supplier.js#L303)确认 GET。[供应商自身修订合同](php-ts-supplier-order-distribution-20261019.md)限制已发货叶子包裹，需 `expected_revision` 及与履约通道匹配的字段。平台代修缺相应的签名范围、部分履约状态、面单与配送员限制，不能借用供应商身份或返回无保存端的表单。 |
+| 1442、2455 | `PUT /adminapi/order/deliver_remind/:supplier_id/:id`<br>`PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id` | [旧提醒调用](../test/fixtures/php-admin-source/src/api/supplier.js#L88)仅传 `supplier_id,id`。两个 URL 指向同一供应商动作。缺待发资格、真正通知对象、模板和渠道、冷却窗口及两入口共用防重记录，不用写日志冒充成功送达。 |
+| 1436、2501、1438 | `GET /adminapi/order/hand/batch_delivery`<br>`GET /adminapi/supplier/order/hand/batch_delivery`<br>`POST /adminapi/order/other/batch_delivery` | [旧批量页面](../scripts/admin-user-order-frontend-parity-audit.ts#L115)及[历史任务类别](../src/services/system/LegacyRuntimeCatalogService.ts)可证存在批量处理。缺手工 GET 的文件或执行语义、其他批量 POST 的输入格式、逐单授权与失败恢复边界。历史任务不能当成可重新执行的指令。 |
+| 1330 | `POST /adminapi/order/shipment_cancel_order/:id` | `shipmentCancelOrder` 不能仅按名称对应同城取消或面单撤销。[面单流程](../src/services/waybill/OrderWaybillJobService.ts)有独立的签发与结果确认。缺可取消业务实体、承运商回执、退款费用和超时恢复规则。 |
+| 1450、1451、1452 | `GET /adminapi/order/delivery_order/cancelForm/:id`<br>`POST /adminapi/order/delivery_order/cancel/:id`<br>`DELETE /adminapi/order/delivery_order/:id` | [同城读取](admin-city-delivery-records-legacy-contract.md)中的 ID 是发单尝试记录。[取消复核](admin-city-delivery-cancellation-contract-review-20261001.md)明确渠道的可取消时点、理由与收费方式各异，尚缺锁价、账户、超时恢复与原单状态回退依据。删除另缺在途回调及费用证据保留规则。不能通过隐藏记录实现取消，表单也不能直接给出零费用。 |
+| 1396、2515、1398、1440、2517 | `DELETE /adminapi/order/del/:id`<br>`DELETE /adminapi/supplier/order/del/:id`<br>`POST /adminapi/order/dels`<br>`POST /adminapi/order/batch/del_orders`<br>`POST /adminapi/supplier/order/dels` | [平台详情](admin-order-legacy-detail-reads.md)过滤买家删除与系统删除，[供应商记录](supplier-order-generations.md)的历史可见性不同。两条平台批量 POST 均指向 `del_orders`。缺单条删除标志、已完成及未结算准入、父子和售后保留范围、批量 ID 结构和部分失败策略，不能猜测软删除或物理删除。 |
