@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { ApiErrorCode } from "../src/utils/errors";
 import { getTableColumns } from "drizzle-orm";
 import { storeBargain } from "../src/models/schema";
 import { AdminPermissionService } from "../src/services/admin/AdminPermissionService";
@@ -104,13 +105,40 @@ it("runs exact old combination definition list and bounded graph on PG16 with cu
       }
     }
     for (const path of [old + "?page=01", old + "?page=1&page=2", old + "?limit=101", old + "?phase=wrong", old + "?uid=1",
-      old + "/0", old + "/01", old + "/%31", old + "/2147483648", old + "/" + active + "?owner=0", old + "/statistics"]) {
+      old + "/0", old + "/01", old + "/%31", old + "/2147483648", old + "/" + active + "?owner=0", old + "/invalid-id"]) {
       const invalid = await f.request(path, viewer.token); expect(invalid.body.status, path).toBe(400); expect(invalid.body.data).toBeNull(); expect(invalid.cache).toContain("no-store");
     }
     for (const [path, method] of [[old + "/" + active, "POST"], [old + "/" + active, "DELETE"], [old + "/set_status/" + active + "/1", "PUT"],
-      [old + "/combine/list", "GET"], [old + "/order_pink/" + active, "GET"], [old + "/statistics/head/" + active, "GET"],
-      [old + "/statistics/list/" + active, "GET"], [old + "/statistics/order/" + active, "GET"]])
+      [old + "/statistics", "POST"], [old + "/combine/list", "PUT"], [old + "/order_pink/" + active, "DELETE"]])
       expect((await f.request(path, manager.token, method)).body.status, path).toBe(501);
+
+    // These six reads have their own grants. Neither the definition manager
+    // nor an opaque legacy menu may open a group or activity report.
+    const group = "/adminapi/activity/combination-groups", stats = "/adminapi/activity/combination-statistics/" + active;
+    for (const suffix of ["/statistics", "/combine/list", "/order_pink/" + active,
+      "/statistics/head/" + active, "/statistics/list/" + active, "/statistics/order/" + active]) {
+      for (const token of [viewer.token, manager.token, opaque.token]) {
+        const denied = await f.request(old + suffix, token);
+        expect(denied.body, suffix).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+        expect(denied.cache).toContain("no-store");
+      }
+    }
+    const reporting = statsOnly.token;
+    await f.same(old + "/statistics", group + "/head", reporting);
+    const filter = "?combination_id=" + active;
+    expect(await f.same(old + "/combine/list" + filter, group + filter, reporting)).toMatchObject({ count: 0, list: [] });
+    expect(await f.same(old + "/statistics/head/" + active, stats + "/head", reporting))
+      .toMatchObject({ id: active, people_count: 0, start_count: 0, success_count: 0, pay_count: 0 });
+    for (const [legacy, current] of [["list", "groups"], ["order", "orders"]]) {
+      expect(await f.same(old + "/statistics/" + legacy + "/" + active, stats + "/" + current, reporting))
+        .toMatchObject({ count: 0, list: [] });
+    }
+    // No participation fixtures exist. A combination ID is not a leader's pink ID.
+    const missingLeader = await f.request(old + "/order_pink/" + active, reporting);
+    expect(missingLeader.body).toMatchObject({ status: 404, data: null });
+    expect(missingLeader.cache).toContain("no-store");
+    await f.head(old + "/statistics", reporting);
+    await f.head(old + "/statistics/head/" + active, reporting);
     await f.head(old + q, viewer.token); await f.head(old + "/" + active, viewer.token);
     expect(await snapshot()).toEqual(before); for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   } finally {
