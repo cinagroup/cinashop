@@ -84,6 +84,7 @@ import * as AdminProductReplies from '@/controllers/api/v1/AdminProductReplyCont
 import * as AdminProductFictitiousReplies from '@/controllers/api/v1/AdminProductFictitiousReplyController';
 import * as AdminProductCatalogRead from '@/controllers/api/v1/AdminProductCatalogReadController';
 import * as AdminLegacyProductSave from '@/controllers/api/v1/AdminLegacyProductSaveController';
+import * as AdminLegacyProductSelection from "@/controllers/api/v1/AdminLegacyProductSelectionController";
 import * as AdminLegacyProductRead from '@/controllers/api/v1/AdminLegacyProductReadController';
 import * as AdminProductShippingTemplateOptions from '@/controllers/api/v1/AdminProductShippingTemplateOptionsController';
 import * as AdminLegacyProductGenerate from '@/controllers/api/v1/AdminLegacyProductGenerateController';
@@ -93,6 +94,7 @@ import * as AdminProductModeration from '@/controllers/api/v1/AdminProductModera
 import * as AdminProductRecycle from '@/controllers/api/v1/AdminProductRecycleController';
 import * as AdminDistributorLevels from "@/controllers/api/v1/AdminDistributorLevelController";
 import * as AdminSupplierFinance from "@/controllers/api/v1/AdminSupplierFinanceController";
+import * as AdminLegacyOrderRead from "@/controllers/api/v1/AdminLegacyOrderReadController";
 import * as AdminLegacySupplierOrder from "@/controllers/api/v1/AdminLegacySupplierOrderController";
 import * as AdminSupplierBillScreen from "@/controllers/api/v1/AdminSupplierBillScreenController";
 import * as AdminSupplierCapitalScreen from "@/controllers/api/v1/AdminSupplierCapitalScreenController";
@@ -169,6 +171,7 @@ import * as WechatLiveController from "@/controllers/api/v1/WechatLiveController
 import * as AdminOutApiController from "@/controllers/api/v1/AdminOutApiController";
 import * as AdminEnterpriseWechat from "@/controllers/api/v1/AdminEnterpriseWechatController";
 import * as AdminWechatMemberCard from "@/controllers/api/v1/AdminWechatMemberCardController";
+import * as AdminLegacyMembership from "@/controllers/api/v1/AdminLegacyMembershipController";
 import * as AdminPaidMembership from "@/controllers/api/v1/AdminPaidMembershipController";
 import * as AdminPaidMembershipDefinitionCompatibility from "@/controllers/api/v1/AdminPaidMembershipDefinitionCompatibilityController";
 import * as AdminRefundReasonDefinitionCompatibility from "@/controllers/api/v1/AdminRefundReasonDefinitionCompatibilityController";
@@ -350,6 +353,11 @@ adminapiRoutes.post("/waybill/jobs/:id/close", adminAuth, WaybillJobController.a
 
 // ─── 商品管理 ───────────────────────────────────────────────
 adminapiRoutes.get("/product/list", adminAuth, AdminCrud.adminProductList);
+adminapiRoutes.get("/product/user_label", privateExactAdminRead, adminAuth, AdminLegacyProductSelection.labels);
+adminapiRoutes.put("/product/product/set_show/:id/:is_show", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.setShow);
+adminapiRoutes.put("/product/product/product_show", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.show);
+adminapiRoutes.put("/product/product/product_unshow", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.hide);
+adminapiRoutes.put("/product/product/setDeliveryType", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.delivery);
 adminapiRoutes.get('/product/product/list', adminAuth, AdminProductFictitiousReplies.products);
 adminapiRoutes.get('/product/product', adminAuth, AdminProductCatalogRead.list);
 adminapiRoutes.get('/product/product/type_header', adminAuth, AdminProductCatalogRead.header);
@@ -568,6 +576,9 @@ adminapiRoutes.get('/order/scan_detail/:id', AdminOfflineOrder.privateResponse, 
 adminapiRoutes.get("/order/chart", adminAuth, AdminCrud.adminOrderChart);
 adminapiRoutes.get("/order/list", adminAuth, AdminCrud.adminOrderList);
 adminapiRoutes.get("/order/detail/:id", adminAuth, AdminCrud.adminOrderDetail);
+adminapiRoutes.get("/order/info/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.info);
+adminapiRoutes.get("/order/split_order/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.split);
+adminapiRoutes.get("/order/split_cart_info/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.splitCart);
 adminapiRoutes.get("/order/edit/:id", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderEdit);
 adminapiRoutes.get('/order/status/:id', AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderStatus);
 adminapiRoutes.get('/order/history/:id', AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminOrderHistory);
@@ -722,7 +733,13 @@ adminapiRoutes.post(
   AdminPaidMembership.saveAgreement,
 );
 adminapiRoutes.get("/member_scan", adminAuth, AdminPaidMembership.memberScan);
-// Historical member definitions only; card, member, activation and author actions stay unmounted.
+// Historical paid membership operations. State changes by GET are deliberately excluded.
+adminapiRoutes.get("/user/member_batch/index", privateExactAdminRead, adminAuth, AdminLegacyMembership.batches);
+adminapiRoutes.get("/user/member_card/index/:card_batch_id", privateExactAdminRead, adminAuth, AdminLegacyMembership.cards);
+adminapiRoutes.get("/user/member/record", privateExactAdminRead, adminAuth, AdminLegacyMembership.records);
+adminapiRoutes.post("/user/member_batch/save/:id", privateExactAdminSave, adminAuth, AdminLegacyMembership.batch);
+adminapiRoutes.post("/user/member_ship/save/:id", privateExactAdminSave, adminAuth, AdminLegacyMembership.plan);
+adminapiRoutes.delete("/user/member_ship/delete/:id", privateExactAdminWrite, adminAuth, AdminLegacyMembership.removePlan);
 adminapiRoutes.get("/user/member/ship", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.plans);
 adminapiRoutes.get("/user/member/ship_select", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.planSelect);
 adminapiRoutes.get("/user/member/agreement", AdminPaidMembershipDefinitionCompatibility.privateResponse, adminAuth, AdminPaidMembershipDefinitionCompatibility.membershipAgreement);
@@ -783,6 +800,8 @@ adminapiRoutes.post("/config/shipping", adminAuth, AdminShippingSettings.save);
 adminapiRoutes.get("/city_delivery/records", adminAuth, AdminCityDeliveryRecords.records);
 adminapiRoutes.get("/city_delivery/records/:id", adminAuth, AdminCityDeliveryRecords.detail);
 adminapiRoutes.get("/city_delivery/stores", adminAuth, AdminCityDeliveryRecords.stores);
+adminapiRoutes.get("/order/delivery_order/list", privateExactAdminRead, adminAuth, AdminCityDeliveryRecords.records);
+adminapiRoutes.get("/order/delivery_order/info/:id", privateExactAdminRead, adminAuth, AdminCityDeliveryRecords.detail);
 adminapiRoutes.post("/config/commerce", adminAuth, AdminCommerceSettings.save);
 adminapiRoutes.get("/config/runtime_content", adminAuth, AdminLegacyContent.runtimeContent);
 adminapiRoutes.post("/config/runtime_content", adminAuth, AdminLegacyContent.saveRuntimeContent);
@@ -862,6 +881,8 @@ adminapiRoutes.get(
   adminAuth,
   AdminCrud.adminAgentLevelTaskCreateForm,
 );
+adminapiRoutes.get("/agent/level/:id", privateExactAdminRead, adminAuth, AdminDistributorLevels.levelsDetail);
+adminapiRoutes.get("/agent/level_task/:id", privateExactAdminRead, adminAuth, AdminDistributorLevels.tasksDetail);
 adminapiRoutes.post("/agent/level_task", adminAuth, AdminCrud.adminAgentLevelTaskCreate);
 adminapiRoutes.get(
   "/agent/level_task/:id/edit",

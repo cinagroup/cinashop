@@ -3,6 +3,15 @@
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/order/info/:id', 'order.view'],
+  ['/adminapi/order/split_order/:id', 'order.view'],
+  ['/adminapi/order/split_cart_info/:id', 'order.view'],
+  ['/adminapi/user/member_batch/index', 'paid_membership.view'],
+  ['/adminapi/user/member_card/index/:card_batch_id', 'paid_membership.view'],
+  ['/adminapi/user/member/record', 'paid_membership.view'],
+  ['/adminapi/order/delivery_order/list', 'city_delivery_record.view'],
+  ['/adminapi/order/delivery_order/info/:id', 'city_delivery_record.view'],
+  ['/adminapi/product/user_label', 'product.view'],
   ['/adminapi/export/storeCombination', 'combination_export.view'],
   ['/adminapi/supplier/extract/transfer/:id', 'supplier_extract.manage'],
   ['/adminapi/marketing/coupon/grant', 'coupon.view'],
@@ -39,6 +48,9 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/user/member_batch/save/:id', ['POST', 'paid_membership.manage']],
+  ['/adminapi/user/member_ship/save/:id', ['POST', 'paid_membership.manage']],
+  ['/adminapi/user/member_ship/delete/:id', ['DELETE', 'paid_membership.manage']],
   ['/adminapi/marketing/activity_frame/save/:id', ['POST', 'activity_frame.manage']],
   ['/adminapi/marketing/activity_frame/del/:id', ['DELETE', 'activity_frame.manage']],
   ['/adminapi/marketing/activity_background/save/:id', ['POST', 'activity_background.manage']],
@@ -50,6 +62,9 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/marketing/coupon/status/:id', ['PUT', 'coupon_template.manage']],
   ['/adminapi/marketing/coupon/del/:id', ['DELETE', 'coupon_template.manage']],
   ['/adminapi/marketing/coupon/issue/:id', ['POST', 'coupon_template_issue.manage']],
+  ['/adminapi/product/product/product_show', ['PUT', 'product.manage']],
+  ['/adminapi/product/product/product_unshow', ['PUT', 'product.manage']],
+  ['/adminapi/product/product/setDeliveryType', ['PUT', 'product.manage']],
   ['/adminapi/finance/extract/refuse/:id', ['PUT', 'extract.manage']],
   ['/adminapi/finance/extract/adopt/:id', ['PUT', 'extract.manage']],
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
@@ -60,8 +75,16 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const show = '/adminapi/product/product/set_show/';
+  if (path.startsWith(show)) {
+    const suffix = path.slice(show.length);
+    const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+    const valid = suffix === ':id/:is_show' || (match && Number(match[1]) <= 2_147_483_647);
+    return valid && method.toUpperCase() === 'PUT' ? 'product.manage' : null;
+  }
   const separator = path.lastIndexOf('/') + 1;
-  const template = path.slice(0, separator) + ':id';
+  const prefix = path.slice(0, separator);
+  const template = prefix + (prefix === '/adminapi/user/member_card/index/' ? ':card_batch_id' : ':id');
   const dynamic = reads.has(template) || writes.has(template);
   const key = dynamic ? template : path;
   if (dynamic && path !== template) {
