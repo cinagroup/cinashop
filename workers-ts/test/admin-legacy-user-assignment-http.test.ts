@@ -81,14 +81,21 @@ describe('desktop Admin segmentation updates', () => {
     return result;
   }
 
+  function submittedForm(response: unknown) {
+    expect(response).toMatchObject({ status: 200, data: { action: expect.any(String), method: 'PUT',
+      rules: [{ type: 'hidden' }, { type: 'select', options: expect.any(Array) }] } });
+    type Rule = { field: string; value: unknown };
+    type Form = { action: string; rules: [Rule, Rule & { options: { value: number }[] }] };
+    return (response as { data: Form }).data;
+  }
+
   function defaults(form: { rules: { field: string; value: unknown }[] }) {
     return Object.fromEntries(form.rules.map(rule => [rule.field, rule.value]));
   }
 
   it('prepares explicit group choices without defaulting to cancellation and submits through the existing PUT', async () => {
     await f.db.update(user).set({ groupId: 13 }).where(eq(user.uid, 1));
-    const { status, data } = await prepare(groupForm, { uids: '2,1,2' }, manage);
-    expect(status).toBe(200);
+    const data = submittedForm(await prepare(groupForm, { uids: '2,1,2' }, manage));
     expect(data).toEqual({ action: 'user/save_set_group', method: 'PUT', title: '设置用户分组', rules: [
       { type: 'hidden', field: 'uids', value: [1, 2] },
       { type: 'select', field: 'group_id', title: '用户分组', value: '', props: { multiple: false },
@@ -107,8 +114,7 @@ describe('desktop Admin segmentation updates', () => {
 
   it('offers only visible platform tags and revalidates the selection when the form is submitted', async () => {
     const before = await assignments();
-    const { status, data } = await prepare(labelForm, { uid: [2, 1, 2] });
-    expect(status).toBe(200);
+    const data = submittedForm(await prepare(labelForm, { uid: [2, 1, 2] }));
     expect(data).toMatchObject({ action: 'user/save_set_label', method: 'PUT', rules: [
       { type: 'hidden', field: 'uids', value: [1, 2] },
       { type: 'select', field: 'label_ids', value: [], props: { multiple: true, multipleLimit: 200 },
@@ -118,7 +124,7 @@ describe('desktop Admin segmentation updates', () => {
     expect(await audit()).toEqual([]);
     const path = '/adminapi/' + data.action;
     expect(await write(path, defaults(data))).toMatchObject({ status: 400 });
-    const payload = { ...defaults(data), label_ids: data.rules[1].options.slice(0, 2).map((o: {value: number}) => o.value) };
+    const payload = { ...defaults(data), label_ids: data.rules[1].options.slice(0, 2).map(o => o.value) };
     expect(await write(path, payload, manage)).toMatchObject({ status: ApiErrorCode.ERR_AUTH });
     await f.db.update(userLabel).set({ status: 0 }).where(eq(userLabel.id, 32));
     try {
@@ -150,6 +156,25 @@ describe('desktop Admin segmentation updates', () => {
     expect(await assignments()).toEqual(before);
     expect(await audit()).toEqual([]);
     expect(await groups()).toEqual([0, 0, 0, 0]);
+  });
+
+  it('prepares choices without reading assignments and fails closed for empty or oversized catalogs', async () => {
+    const before = await assignments();
+    await f.exec('ALTER TABLE user_label_relation RENAME TO withheld_relations');
+    try {
+      for (const path of [groupForm, labelForm])
+        expect(await prepare(path, { uid: 1 })).toMatchObject({ status: 200 });
+      await f.db.update(legacyCategory).set({ isShow: 0 }).where(eq(legacyCategory.id, 10));
+      expect(await prepare(labelForm, { uid: 1 })).toMatchObject({ status: 404, data: null });
+      await f.exec('INSERT INTO user_group (id) SELECT generate_series(1000,5998)');
+      expect(await prepare(groupForm, { uid: 1 })).toMatchObject({ status: 503, data: null });
+    } finally {
+      await f.exec('ALTER TABLE withheld_relations RENAME TO user_label_relation; DELETE FROM user_group WHERE id >= 1000');
+      await f.db.update(legacyCategory).set({ isShow: 1 }).where(eq(legacyCategory.id, 10));
+    }
+    expect(await assignments()).toEqual(before);
+    expect(await groups()).toEqual([0, 0, 0, 0]);
+    expect(await audit()).toEqual([]);
   });
 
   it('requires user.manage and additionally label.manage for tag changes without changing numeric menu grants', async () => {
