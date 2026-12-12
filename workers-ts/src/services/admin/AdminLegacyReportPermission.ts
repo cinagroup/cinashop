@@ -71,6 +71,8 @@ const reads = new Map([
   ['/adminapi/store/store/address', 'store.manage'],
   ['/adminapi/app/feedback', 'feedback.view'],
   ['/adminapi/user/user', 'user.view'],
+  ['/adminapi/product/product/check_activity/:id', 'product.manage'],
+  ['/adminapi/user/user/type_header', 'user.view'],
   ['/adminapi/user/user/:id', 'user.view'],
   ['/adminapi/user/one_info/:id', 'user.view'],
   ['/adminapi/user/label/:uid', 'user.view'],

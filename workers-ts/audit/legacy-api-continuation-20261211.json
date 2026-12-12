@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "2591d1e6d91a9ed740de8501aad463cd7d48368b5b2962b114946b03c75a39d1",
+  "adminRoutesSha256": "10cc864b47655880eb20a59a1d9b42cdc41396ddd262ba90a3ae081d50f00371",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3403,
-    "matched": 1449,
-    "executableMatched": 1428,
+    "ts": 3405,
+    "matched": 1451,
+    "executableMatched": 1430,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 439
+    "actionableMissing": 437
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1488,
-        "matched": 754,
-        "executableMatched": 739,
+        "ts": 1490,
+        "matched": 756,
+        "executableMatched": 741,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 399
+        "actionableMissing": 397
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -229,6 +229,7 @@
         "GET /adminapi/order/split_order/:id": "AdminLegacyOrderRead.split",
         "GET /adminapi/order/writeOff/cartInfo": "AdminLegacyOrderWriteoff.cartInfo",
         "GET /adminapi/order/writeoff/records/:id": "AdminLegacyOrderWriteoff.records",
+        "GET /adminapi/product/product/check_activity/:id": "AdminLegacyProductActivity.check",
         "GET /adminapi/product/user_label": "AdminLegacyProductSelection.labels",
         "GET /adminapi/setting/admin/logout": "AdminLegacyLogout.logout",
         "GET /adminapi/setting/config/header_basics": "AdminLegacyConfigNavigation.header",
@@ -288,6 +289,7 @@
         "GET /adminapi/user/one_info/:id": "AdminLegacyUserRead.one",
         "GET /adminapi/user/user": "AdminCrud.adminUserList",
         "GET /adminapi/user/user/:id": "AdminLegacyUserRead.detail",
+        "GET /adminapi/user/user/type_header": "AdminLegacyUserRead.sourceHeader",
         "GET /adminapi/user/user_label_cate/:id": "AdminLegacyDirectory.userLabelCategory",
         "GET /adminapi/user/visit_list/:id": "AdminLegacyUserRead.visits",
         "GET /adminapi/work/channel/cate/:id/edit": "AdminWorkCategory.form",
@@ -538,7 +540,6 @@
         "GET /adminapi/product/copy_config",
         "GET /adminapi/product/label_cate/:id",
         "GET /adminapi/product/product/attrs/:id/:type",
-        "GET /adminapi/product/product/check_activity/:id",
         "GET /adminapi/product/product/get_temp_keys",
         "GET /adminapi/product/product/import_card",
         "GET /adminapi/queue/again/do_queue/:id/:type",
@@ -635,7 +636,6 @@
         "GET /adminapi/user/user/create",
         "GET /adminapi/user/user/extend_info/:id",
         "GET /adminapi/user/user/syncUsers",
-        "GET /adminapi/user/user/type_header",
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/read/:id",
         "GET /adminapi/user/user_level/task/:level_id",
@@ -1097,7 +1097,6 @@
           "GET /adminapi/marketing/coupon/create/:type",
           "GET /adminapi/product/copy_config",
           "GET /adminapi/product/product/attrs/:id/:type",
-          "GET /adminapi/product/product/check_activity/:id",
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",
           "GET /adminapi/user/give_level/:id",
@@ -1106,7 +1105,6 @@
           "GET /adminapi/user/user/create",
           "GET /adminapi/user/user/extend_info/:id",
           "GET /adminapi/user/user/syncUsers",
-          "GET /adminapi/user/user/type_header",
           "GET /adminapi/user/user_level/create_task",
           "POST /adminapi/agent/config/save_basics",
           "POST /adminapi/agent/give_level",

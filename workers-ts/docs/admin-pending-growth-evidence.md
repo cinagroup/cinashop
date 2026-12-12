@@ -2,6 +2,8 @@
 
 本页保留当时的数字与证据。已接入的后续动作见[第十至十三批记录](legacy-api-continuation-20261211.md#第十至十三批的实际变更)，当前待补项以[逐条清单](../audit/legacy-api-continuation-20261211.json)为准。
 
+第十四批已增加[事业部三种角色表单](admin-legacy-division-role-forms.md)和[积分商品](admin-legacy-integral-product.md)的保存、显隐与删除。第十六批另见[用户来源统计](admin-legacy-user-source-header.md)和[商品活动依赖](admin-legacy-product-activity-check.md)。
+
 ## 核对口径
 
 以第八批本地提交 `cbbd8b55` 的[逐条台账](../audit/legacy-api-continuation-20261211.json)中 `surfaces.admin.actionableRemaining` 为分母，逐个方法及路径对照[路由快照](../audit/legacy-route-authority.json)。表中行号均为该快照记录的原 Admin 路由行号。只使用已提交的清单、TypeScript、文档和前端夹具，未读取旧库。

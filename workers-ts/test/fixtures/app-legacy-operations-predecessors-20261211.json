@@ -1432,6 +1432,114 @@
       ]
     },
     {
+      "index": 3286,
+      "chunkStart": 3264,
+      "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",
+      "file": "workers-ts/src/services/admin/AdminUserListService.ts",
+      "current": {
+        "bytes": 14187,
+        "sha256": "75a38243d2fd457e97cde559e3e9b2646b95474ff4e31c29838b9a1e352800f8",
+        "gitBlobSha1": "d0e16b07b795738886ada3152a7c249b5057bc4d"
+      },
+      "predecessor": {
+        "bytes": 13174,
+        "sha256": "4e7c0452cf39c0b9f26e16ef413a21c94415cf58876a6a741dd4046afcd82738",
+        "gitBlobSha1": "c4904e4448161bc782c54c8bb50568c16e0098fc"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6403,
+          "afterBytes": 152,
+          "beforeUtf8": "export async function listAdminUsers(container: Container, raw: Record<string, unknown>) {\n  const q = parseAdminUserListQuery(raw), conditions: SQL[] = [eq(user.isDel, 0), isNull(user.deleteTime)];\n"
+        },
+        {
+          "offset": 9436,
+          "afterBytes": 1098,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10577,
+          "afterBytes": 0,
+          "beforeUtf8": "    const where = and(...conditions);\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 13174,
+          "sha256": "4e7c0452cf39c0b9f26e16ef413a21c94415cf58876a6a741dd4046afcd82738",
+          "gitBlobSha1": "c4904e4448161bc782c54c8bb50568c16e0098fc"
+        },
+        "predecessor": {
+          "bytes": 4444,
+          "sha256": "6f686f81b07c2e96296d7c81fd6a82e8e455a6cdb3d65e348fcf173baf8537d0",
+          "gitBlobSha1": "982751c0c9f5cca1143f689bf99c1dcd2ca011ce"
+        },
+        "inverseEdits": [
+          {
+            "offset": 0,
+            "afterBytes": 381,
+            "beforeUtf8": "import { and, desc, eq, ilike, isNull, or, sql, type SQL } from 'drizzle-orm';\nimport { withTx, type Container } from '@/lib/di';\nimport { user } from '@/models/schema/user';\n"
+          },
+          {
+            "offset": 467,
+            "afterBytes": 548,
+            "beforeUtf8": "const allowed = new Set(['page', 'limit', 'uid', 'phone', 'nickname', 'group_id', 'status']);\n\n"
+          },
+          {
+            "offset": 1162,
+            "afterBytes": 164,
+            "beforeUtf8": "  if ((typeof value !== 'string' && typeof value !== 'number') || !/^\\d{1,10}$/.test(String(value))) {\n    throw new ValidateException('用户查询整数参数错误');\n  }\n"
+          },
+          {
+            "offset": 1509,
+            "afterBytes": 0,
+            "beforeUtf8": "\n"
+          },
+          {
+            "offset": 1620,
+            "afterBytes": 165,
+            "beforeUtf8": "  if (typeof value !== 'string' || value.length > maximum * 2 || /[\\u0000-\\u001f\\u007f]/.test(value)) {\n    throw new ValidateException('用户查询文本参数错误');\n  }\n"
+          },
+          {
+            "offset": 1957,
+            "afterBytes": 1738,
+            "beforeUtf8": "\n"
+          },
+          {
+            "offset": 3769,
+            "afterBytes": 544,
+            "beforeUtf8": "  if (Object.keys(query).some(key => !allowed.has(key))) throw new ValidateException('不支持的用户查询字段');\n"
+          },
+          {
+            "offset": 4324,
+            "afterBytes": 871,
+            "beforeUtf8": "    page: integer(query.page, 1, 1, 10_000),\n    limit: integer(query.limit, 10, 1, 100),\n    uid: integer(query.uid, 0, 1, maximumId),\n    groupId: integer(query.group_id, -1, 0, maximumId),\n    status: integer(query.status, -1, 0, 1),\n    phone: text(query.phone, 15),\n    nickname: text(query.nickname, 100),\n"
+          },
+          {
+            "offset": 5202,
+            "afterBytes": 229,
+            "beforeUtf8": "\n// An explicit SQL projection, not select(*) followed by a password blacklist.\n// These bounded schema fields serve the current desktop list and buyer picker.\n// Do not add credentials, login metadata, personal documents or arbitrary JSON.\n"
+          },
+          {
+            "offset": 5728,
+            "afterBytes": 99,
+            "beforeUtf8": "\n/** Both existing Admin list routes retain user.view authorization. This is a\n * directory read, not authorization to purchase for the returned buyer. */\nexport async function listAdminUsers(container: Container, raw: Record<string, unknown>) {\n  const query = parseAdminUserListQuery(raw);\n  const conditions: SQL[] = [eq(user.isDel, 0), isNull(user.deleteTime)];\n  if (query.uid) conditions.push(eq(user.uid, query.uid));\n  if (query.groupId >= 0) conditions.push(eq(user.groupId, query.groupId));\n  if (query.status >= 0) conditions.push(eq(user.status, query.status));\n  if (query.phone) conditions.push(eq(user.phone, query.phone));\n  if (query.nickname) {\n    // The legacy picker calls its nickname/phone/UID search `nickname`.\n    // Escape LIKE syntax: a literal '%' must not turn into a directory dump.\n    const pattern = `%${query.nickname.replace(/[\\\\%_]/g, '\\\\$&')}%`;\n    const numericUid = /^\\d{1,10}$/.test(query.nickname) ? Number(query.nickname) : 0;\n    conditions.push(or(ilike(user.nickname, pattern), ilike(user.phone, pattern),\n      numericUid > 0 && numericUid <= maximumId ? eq(user.uid, numericUid) : undefined)!);\n  }\n"
+          },
+          {
+            "offset": 5868,
+            "afterBytes": 289,
+            "beforeUtf8": "    await db.execute(sql`SET TRANSACTION READ ONLY`);\n    // Keep a stricter caller limit; 0 means unbounded, not zero milliseconds.\n    await db.execute(sql`SELECT set_config('statement_timeout',\n      LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text || 'ms',true)`);\n    const rows = await db.select(listColumns).from(user).where(and(...conditions))\n      .orderBy(desc(user.uid)).limit(query.limit).offset((query.page - 1) * query.limit);\n    // Explicit transitional aliases preserve existing camel-case consumers and\n    // provide the snake-case names already used by the Admin/legacy templates.\n    const list = rows.map(row => ({ ...row, now_money: row.nowMoney, add_time: row.addTime,\n      spread_uid: row.spreadUid, group_id: row.groupId }));\n    return { list, page: query.page, limit: query.limit };\n"
+          },
+          {
+            "offset": 6165,
+            "afterBytes": 7009,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 3309,
       "chunkStart": 3296,
       "chunkEntriesSha256": "4780e3db2250a933f0fd4b4c0a54977a420cfab8cb928e9025cc9439e9a61c66",

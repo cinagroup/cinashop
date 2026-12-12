@@ -47,6 +47,7 @@ import * as AdminLegacyCatalogExport from '@/controllers/api/v1/AdminLegacyCatal
 import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinanceExportController';
 import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionFormController';
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
+import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
 import * as AdminWorkHistory from '@/controllers/api/v1/AdminLegacyWorkHistoryController';
 import * as AdminWorkTemplateHistory from '@/controllers/api/v1/AdminLegacyWorkTemplateHistoryController';
 import * as AdminWorkMomentResult from '@/controllers/api/v1/AdminLegacyWorkMomentResultController';
@@ -432,6 +433,7 @@ adminapiRoutes.put("/product/product/product_unshow", privateExactAdminWrite, ad
 adminapiRoutes.put("/product/product/setDeliveryType", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.delivery);
 adminapiRoutes.get('/product/product/list', adminAuth, AdminProductFictitiousReplies.products);
 adminapiRoutes.get('/product/product', adminAuth, AdminProductCatalogRead.list);
+adminapiRoutes.get('/product/product/check_activity/:id', privateExactAdminRead, adminAuth, AdminLegacyProductActivity.check);
 adminapiRoutes.get('/product/product/type_header', adminAuth, AdminProductCatalogRead.header);
 adminapiRoutes.get('/supplier/list', adminAuth, AdminProductCatalogRead.supplierOptions);
 adminapiRoutes.get('/product/product/attrs/:id', adminAuth, AdminProductStock.attrs);
@@ -772,6 +774,7 @@ adminapiRoutes.delete("/merchant/store_staff/del/:id", adminAuth, AdminStore.sta
 // ─── 用户管理 ───────────────────────────────────────────────
 adminapiRoutes.get("/user/list", adminAuth, AdminCrud.adminUserList);
 adminapiRoutes.get("/user/user", privateExactAdminRead, adminAuth, AdminCrud.adminUserList);
+adminapiRoutes.get("/user/user/type_header", privateExactAdminRead, adminAuth, AdminLegacyUserRead.sourceHeader);
 adminapiRoutes.get("/user/user/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.detail);
 adminapiRoutes.get("/user/one_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.one);
 adminapiRoutes.get("/user/label/:uid", privateExactAdminRead, adminAuth, AdminLegacyUserRead.labels);
