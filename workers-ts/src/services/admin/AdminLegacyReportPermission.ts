@@ -88,6 +88,7 @@ const reads = new Map([
   ['/adminapi/user/user', 'user.view'],
   ['/adminapi/product/product/check_activity/:id', 'product.manage'],
   ['/adminapi/user/user/type_header', 'user.view'],
+  ['/adminapi/user/give_level/:id', 'user.manage'],
   ['/adminapi/user/user/:id', 'user.view'],
   ['/adminapi/user/one_info/:id', 'user.view'],
   ['/adminapi/user/label/:uid', 'user.view'],
@@ -141,6 +142,7 @@ const reads = new Map([
 ]);
 const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/diy/update/name/:id', ['POST', 'dise.manage']],
+  ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
   ['/adminapi/setting/notification/save', ['POST', 'notification.manage']],
   ['/adminapi/app/routine/:id', ['PUT', 'notification.manage']],

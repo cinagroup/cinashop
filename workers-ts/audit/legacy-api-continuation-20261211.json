@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4041cf40e1f635f463added3d8914188ca987ab88a5c87a4258b06afbf9007ff",
+  "adminRoutesSha256": "d96a83f2977ac0c777757df7862f5d3f6b2740852bf05ed5eecfcf61413f4c0c",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3425,
-    "matched": 1471,
-    "executableMatched": 1450,
+    "ts": 3427,
+    "matched": 1473,
+    "executableMatched": 1452,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 417
+    "actionableMissing": 415
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1510,
-        "matched": 776,
-        "executableMatched": 761,
+        "ts": 1512,
+        "matched": 778,
+        "executableMatched": 763,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 377
+        "actionableMissing": 375
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -292,6 +292,7 @@
         "GET /adminapi/system/form/data/:id": "AdminLegacySystemForm.data",
         "GET /adminapi/system/form/set_show/:id/:is_show": "AdminLegacySystemForm.status",
         "GET /adminapi/user/edit_other/:id": "AdminLegacyUserAccount.editOther",
+        "GET /adminapi/user/give_level/:id": "AdminLegacyUserLevelGrant.form",
         "GET /adminapi/user/label/:uid": "AdminLegacyUserRead.labels",
         "GET /adminapi/user/member/record": "AdminLegacyMembership.records",
         "GET /adminapi/user/member_batch/index": "AdminLegacyMembership.batches",
@@ -403,6 +404,7 @@
         "PUT /adminapi/supplier/flowing_water/mark/:id": "AdminSupplierCapitalScreen.legacyRemark",
         "PUT /adminapi/supplier/order/remark/:id": "AdminLegacyRemark.supplierOrder",
         "PUT /adminapi/supplier/refund/remark/:id": "AdminLegacyRemark.supplierRefund",
+        "PUT /adminapi/user/save_give_level/:id": "AdminLegacyUserLevelGrant.save",
         "PUT /adminapi/user/save_set_group": "AdminLegacyUserAssignment.group",
         "PUT /adminapi/user/save_set_label": "AdminLegacyUserAssignment.addLabels",
         "PUT /adminapi/user/set_status/:status/:id": "AdminLegacyUserAccount.status",
@@ -635,7 +637,6 @@
         "GET /adminapi/system/refresh_cache/log",
         "GET /adminapi/system/timer/del/:id",
         "GET /adminapi/system/timer/set_show/:id/:is_show",
-        "GET /adminapi/user/give_level/:id",
         "GET /adminapi/user/give_level_time/:id",
         "GET /adminapi/user/user/create",
         "GET /adminapi/user/user/extend_info/:id",
@@ -799,7 +800,6 @@
         "PUT /adminapi/system/backup/backup",
         "PUT /adminapi/system/backup/optimize",
         "PUT /adminapi/system/backup/repair",
-        "PUT /adminapi/user/save_give_level/:id",
         "PUT /adminapi/user/save_give_level_time/:id",
         "PUT /adminapi/user/user_level/set_task/:id",
         "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
@@ -836,7 +836,6 @@
           "DELETE /adminapi/setting/poster_data/:id",
           "DELETE /adminapi/setting/seckill_data/:id",
           "DELETE /adminapi/setting/usermenu_data/:id",
-          "GET /adminapi/marketing/integral_config/edit_basics",
           "GET /adminapi/setting/group_data/:id",
           "GET /adminapi/setting/order_data",
           "GET /adminapi/setting/order_data/:id",
@@ -859,7 +858,6 @@
           "GET /adminapi/setting/usermenu_data/:id/edit",
           "GET /adminapi/setting/usermenu_data/create",
           "GET /adminapi/setting/usermenu_data/header",
-          "POST /adminapi/marketing/integral_config/save_basics",
           "POST /adminapi/setting/order_data",
           "POST /adminapi/setting/poster_data",
           "POST /adminapi/setting/seckill_data",
@@ -897,10 +895,6 @@
           "GET /adminapi/app/wechat/code_reply/:id",
           "POST /adminapi/app/wechat/card",
           "POST /adminapi/app/wechat/push"
-        ],
-        "admin-withdrawal-legacy-routes.md": [
-          "GET /adminapi/finance/extract/:id/edit",
-          "PUT /adminapi/finance/extract/:id"
         ],
         "admin-legacy-storage.md": [
           "DELETE /adminapi/setting/config/storage/:id",
@@ -951,15 +945,6 @@
           "POST /adminapi/marketing/promotions/save/:type/:id",
           "POST /adminapi/marketing/promotions/save_discount/:type/:id"
         ],
-        "php-ts-level-author-20261026.md": [
-          "GET /adminapi/user/user_level/read/:id",
-          "GET /adminapi/user/user_level/task/:level_id",
-          "PUT /adminapi/user/user_level/set_value/:id"
-        ],
-        "admin-integral-legacy-operations.md": [
-          "GET /adminapi/marketing/point_record",
-          "POST /adminapi/marketing/point_record/remark/:id"
-        ],
         "legacy-api-continuation-20261211.md": [
           "GET /adminapi/queue/again/do_queue/:id/:type",
           "GET /adminapi/queue/del/wrong_queue/:id/:type",
@@ -973,9 +958,7 @@
         "admin-pending-integration-evidence.md": [
           "DELETE /adminapi/app/routine/:id",
           "DELETE /adminapi/app/wechat/template/:id",
-          "DELETE /adminapi/setting/city/del/:city_id",
           "DELETE /adminapi/setting/config/:id",
-          "DELETE /adminapi/setting/group/:id",
           "DELETE /adminapi/system/backup/del_file",
           "GET /adminapi/app/routine/info",
           "GET /adminapi/app/routine/syncSubscribe",
@@ -1004,9 +987,6 @@
           "GET /adminapi/serve/sms/open",
           "GET /adminapi/serve/sms/temps",
           "GET /adminapi/serve/sms_config/edit_basics",
-          "GET /adminapi/setting/city/:id/edit",
-          "GET /adminapi/setting/city/add/:parent_id",
-          "GET /adminapi/setting/city/clean_cache",
           "GET /adminapi/setting/config",
           "GET /adminapi/setting/config/:id/edit",
           "GET /adminapi/setting/config/create",
@@ -1016,8 +996,6 @@
           "GET /adminapi/setting/config/image",
           "GET /adminapi/setting/config/user/:type",
           "GET /adminapi/setting/get_version",
-          "GET /adminapi/setting/group/:id/edit",
-          "GET /adminapi/setting/group/create",
           "GET /adminapi/system/backup",
           "GET /adminapi/system/backup/file_list",
           "GET /adminapi/system/backup/read",
@@ -1043,18 +1021,15 @@
           "POST /adminapi/serve/sms/apply",
           "POST /adminapi/serve/sms_config/save_basics",
           "POST /adminapi/serve/update_phone",
-          "POST /adminapi/setting/city/save",
           "POST /adminapi/setting/config",
           "POST /adminapi/setting/config/upload",
           "POST /adminapi/setting/config/user/:type",
-          "POST /adminapi/setting/group",
           "POST /adminapi/system/backup/import",
           "POST /adminapi/system/hot_product_stock",
           "POST /adminapi/system/replace_site_url",
           "PUT /adminapi/serve/sms/sign",
           "PUT /adminapi/setting/config/:id",
           "PUT /adminapi/setting/config/set_status/:id/:status",
-          "PUT /adminapi/setting/group/:id",
           "PUT /adminapi/system/backup/backup",
           "PUT /adminapi/system/backup/optimize",
           "PUT /adminapi/system/backup/repair"
@@ -1062,9 +1037,7 @@
         "admin-pending-growth-evidence.md": [
           "DELETE /adminapi/diy/del/:id",
           "DELETE /adminapi/product/product/thorough/:id",
-          "DELETE /adminapi/user/del_level/:id",
           "DELETE /adminapi/user/user/:id",
-          "DELETE /adminapi/user/user_level/delete_task/:id",
           "GET /adminapi/agent/config/edit_basics",
           "GET /adminapi/agent/division/apply/examine/:id/:type",
           "GET /adminapi/agent/get_level_form",
@@ -1080,12 +1053,9 @@
           "GET /adminapi/product/copy_config",
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",
-          "GET /adminapi/user/give_level/:id",
-          "GET /adminapi/user/give_level_time/:id",
           "GET /adminapi/user/user/create",
           "GET /adminapi/user/user/extend_info/:id",
           "GET /adminapi/user/user/syncUsers",
-          "GET /adminapi/user/user_level/create_task",
           "POST /adminapi/agent/config/save_basics",
           "POST /adminapi/agent/give_level",
           "POST /adminapi/diy/save/[:id]",
@@ -1098,23 +1068,15 @@
           "POST /adminapi/user/user",
           "POST /adminapi/user/user/extend_info/:id",
           "POST /adminapi/user/user/save",
-          "POST /adminapi/user/user_level/save_task",
           "PUT /adminapi/agent/spread",
           "PUT /adminapi/agent/stair/delete_spread/:uid",
           "PUT /adminapi/agent/stair/delete_system_spread/:uid",
           "PUT /adminapi/diy/set_status/:id",
           "PUT /adminapi/product/category/set_category/:id",
-          "PUT /adminapi/product/product/set_product/:id",
-          "PUT /adminapi/user/save_give_level/:id",
-          "PUT /adminapi/user/save_give_level_time/:id",
-          "PUT /adminapi/user/user_level/set_task/:id",
-          "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
-          "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
+          "PUT /adminapi/product/product/set_product/:id"
         ],
         "admin-recharge-legacy-reads.md": [
-          "DELETE /adminapi/finance/recharge/:id",
-          "GET /adminapi/finance/recharge/:id/refund_edit",
-          "PUT /adminapi/finance/recharge/:id"
+          "DELETE /adminapi/finance/recharge/:id"
         ],
         "admin-pending-common-evidence.md": [
           "DELETE /adminapi/live/goods/del/:id",
@@ -1226,6 +1188,44 @@
           "PUT /adminapi/supplier/order/update/:id",
           "PUT /adminapi/supplier/order/write_update/:order_id",
           "PUT /adminapi/supplier/refund/refund/:id"
+        ],
+        "admin-city-group-author-evidence.md": [
+          "DELETE /adminapi/setting/city/del/:city_id",
+          "DELETE /adminapi/setting/group/:id",
+          "GET /adminapi/setting/city/:id/edit",
+          "GET /adminapi/setting/city/add/:parent_id",
+          "GET /adminapi/setting/city/clean_cache",
+          "GET /adminapi/setting/group/:id/edit",
+          "GET /adminapi/setting/group/create",
+          "POST /adminapi/setting/city/save",
+          "POST /adminapi/setting/group",
+          "PUT /adminapi/setting/group/:id"
+        ],
+        "admin-finance-and-point-form-evidence.md": [
+          "GET /adminapi/finance/extract/:id/edit",
+          "GET /adminapi/finance/recharge/:id/refund_edit",
+          "GET /adminapi/marketing/integral_config/edit_basics",
+          "GET /adminapi/marketing/point_record",
+          "POST /adminapi/marketing/integral_config/save_basics",
+          "POST /adminapi/marketing/point_record/remark/:id",
+          "PUT /adminapi/finance/extract/:id",
+          "PUT /adminapi/finance/recharge/:id"
+        ],
+        "admin-ordinary-level-task-evidence.md": [
+          "DELETE /adminapi/user/user_level/delete_task/:id",
+          "GET /adminapi/user/user_level/create_task",
+          "GET /adminapi/user/user_level/read/:id",
+          "GET /adminapi/user/user_level/task/:level_id",
+          "POST /adminapi/user/user_level/save_task",
+          "PUT /adminapi/user/user_level/set_task/:id",
+          "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
+          "PUT /adminapi/user/user_level/set_task_show/:id/:is_show",
+          "PUT /adminapi/user/user_level/set_value/:id"
+        ],
+        "admin-legacy-user-level-grant.md": [
+          "DELETE /adminapi/user/del_level/:id",
+          "GET /adminapi/user/give_level_time/:id",
+          "PUT /adminapi/user/save_give_level_time/:id"
         ]
       }
     },
