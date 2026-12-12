@@ -2,6 +2,8 @@
 
 本页保留当时的数字与证据。已接入的后续动作见[第十至十三批记录](legacy-api-continuation-20261211.md#第十至十三批的实际变更)，当前待补项以[逐条清单](../audit/legacy-api-continuation-20261211.json)为准。
 
+第十七批和第二十一批已分别接入[自营和供应商本地运单读取](admin-legacy-order-tracking.md)。以下原表两条 express/:id 路径的动态轨迹、外部渠道调用和整单聚合仍缺证据。
+
 以第八批提交 `cbbd8b55` 的[逐项清单](../audit/legacy-api-continuation-20261211.json)中 `surfaces.admin.actionableRemaining` 为基线，对照[旧路由快照](../audit/legacy-route-authority.json)、已签入的客户端、服务、测试及调查文档。旧行号指快照中的 `line`，同一资源行可展开多个方法和路径。只核对 `/adminapi` 下五个一级前缀，供应商自用接口另见[供应商清单](supplier-api-remaining-evidence.md)。没有重读旧 PHP、连接私库或试调支付和履约渠道。
 
 | 前缀 | 旧清单总数 | 第八批待补 | 本轮已补 | 仍待核 |
