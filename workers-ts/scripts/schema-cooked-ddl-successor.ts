@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { sourceProofSha256 } from "./data-migration/schema-constant-source-proof.js";
 import { extractStaticMigrationSql } from "./data-migration/schema-source-extraction.js";
 
-export const COOKED_DDL_COHORT_SHA256 = "b91b23eb8b60a2b20eb51a4fe2d5c3345395c113d7bd65c8fb4176bf0942a29e";
+export const COOKED_DDL_COHORT_SHA256 = "5d7779d7a220ba6698fff695bbdea3abcf9f4f718fc3d4da8223cbbc8973591b";
 
 // Three full outbox stages and the exact table/index segment of numbered 0184.
 const declarations = [

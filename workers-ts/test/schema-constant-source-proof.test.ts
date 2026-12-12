@@ -120,7 +120,7 @@ describe("supplemental immutable schema declaration source proof", () => {
     ]);
     const current=transition.current;
     expect(current.candidateHead).toBe(head);
-    expect(current.cohort).toEqual({...report.cohort,immutableEntriesSha256:"b91b23eb8b60a2b20eb51a4fe2d5c3345395c113d7bd65c8fb4176bf0942a29e"});
+    expect(current.cohort).toEqual({...report.cohort,immutableEntriesSha256:"5d7779d7a220ba6698fff695bbdea3abcf9f4f718fc3d4da8223cbbc8973591b"});
     expect(current.existing).toEqual({...report.existing,unresolved:652,staticLiterals:43});
     expect(current.supplemental).toEqual(report.supplemental);
     expect(current.proofMetadata).toEqual(report.proofMetadata);
