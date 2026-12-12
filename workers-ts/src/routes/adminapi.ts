@@ -45,6 +45,10 @@ import { privateRefundOperationResponse, retiredAdminRefundMutation as adminRefu
 import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreationController';
 import * as AdminLegacyCatalogExport from '@/controllers/api/v1/AdminLegacyCatalogExportController';
 import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinanceExportController';
+import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionFormController';
+import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
+import * as AdminWorkCategory from '@/controllers/api/v1/AdminLegacyWorkChannelCategoryController';
+import * as AdminWithdrawalRemark from '@/controllers/api/v1/AdminLegacyWithdrawalRemarkController';
 import * as AdminLegacyWorkDirectory from '@/controllers/api/v1/AdminLegacyWorkDirectoryController';
 import * as AdminLegacyProductExport from '@/controllers/api/v1/AdminLegacyProductExportController';
 import * as AdminLegacyReferenceExport from '@/controllers/api/v1/AdminLegacyReferenceExportController';
@@ -363,6 +367,12 @@ adminapiRoutes.get("/work/moment/:id", adminAuth, AdminEnterpriseWechat.momentDe
 adminapiRoutes.get("/work/welcome", adminAuth, AdminEnterpriseWechat.welcomes);
 adminapiRoutes.get("/work/contact_action", adminAuth, AdminEnterpriseWechat.contactActions);
 adminapiRoutes.post("/work/contact_action/:id/decision", adminAuth, AdminEnterpriseWechat.decideContactAction);
+adminapiRoutes.get("/work/channel/cate/create", privateExactAdminRead, adminAuth, AdminWorkCategory.form);
+adminapiRoutes.get("/work/channel/cate/:id/edit", privateExactAdminRead, adminAuth, AdminWorkCategory.form);
+adminapiRoutes.post("/work/channel/cate", privateExactAdminWrite, adminAuth, AdminWorkCategory.add);
+adminapiRoutes.put("/work/channel/cate/:id", privateExactAdminWrite, adminAuth, AdminWorkCategory.edit);
+adminapiRoutes.delete("/work/channel/cate/:id", privateExactAdminWrite, adminAuth, AdminWorkCategory.remove);
+adminapiRoutes.post("/work/channel/code/bactch/cate", privateExactAdminWrite, adminAuth, AdminWorkCategory.move);
 adminapiRoutes.get("/work/channel/cate", adminAuth, AdminEnterpriseWechat.channelCategories);
 adminapiRoutes.get("/work/client/synch", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable);
 adminapiRoutes.post("/work/synchMember", adminAuth, AdminEnterpriseWechat.remoteWriteUnavailable);
@@ -1146,6 +1156,9 @@ adminapiRoutes.get("/activity/bargain/sku-options", adminAuth, AdminCrud.adminBa
 adminapiRoutes.get("/activity/integral", adminAuth, AdminCrud.adminIntegralList);
 adminapiRoutes.get("/marketing/integral_product", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.integralList);
 adminapiRoutes.get("/marketing/integral/:id{[0-9]+}", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.integralDetail);
+adminapiRoutes.post("/marketing/integral/:id", privateExactAdminSave, adminAuth, AdminLegacyIntegralProduct.save);
+adminapiRoutes.put("/marketing/integral/set_show/:id/:is_show", privateExactAdminWrite, adminAuth, AdminLegacyIntegralProduct.visibility);
+adminapiRoutes.delete("/marketing/integral/:id", privateExactAdminWrite, adminAuth, AdminLegacyIntegralProduct.remove);
 adminapiRoutes.get("/activity/integral-batch/products", adminAuth, AdminIntegralBatch.products);
 adminapiRoutes.get("/activity/integral-batch/products/:productId", adminAuth, AdminIntegralBatch.product);
 adminapiRoutes.post("/activity/integral-batch", adminAuth, AdminIntegralBatch.create);
@@ -1508,6 +1521,8 @@ adminapiRoutes.get("/system_menus/tree", adminAuth, AdminCrud.adminSystemPermiss
 
 // ─── 提现审核 (M17) ─────────────────────────────────────────
 adminapiRoutes.get("/extract/list", adminAuth, AdminCrud.adminExtractList);
+adminapiRoutes.get("/finance/extract/remark/:id", privateExactAdminRead, adminAuth, AdminWithdrawalRemark.form);
+adminapiRoutes.put("/finance/extract/remark/:id", privateExactAdminWrite, adminAuth, AdminWithdrawalRemark.save);
 adminapiRoutes.get("/finance/extract", privateExactAdminRead, adminAuth, AdminWithdrawalDirectory.directory);
 adminapiRoutes.put("/finance/extract/refuse/:id", privateExactAdminWrite, adminAuth, AdminWithdrawalDirectory.refuse);
 adminapiRoutes.put("/finance/extract/adopt/:id", privateExactAdminWrite, adminAuth, AdminWithdrawalDirectory.adopt);
@@ -1762,6 +1777,9 @@ adminapiRoutes.delete("/supplier/supplier/:id", adminAuth, AdminSupplierDirector
 adminapiRoutes.get("/agent/get_agent_agreement", adminAuth, AdminAgentAgreementController.getAgentAgreement);
 adminapiRoutes.post("/agent/set_agent_agreement/:id", adminAuth, AdminAgentAgreementController.setAgentAgreement);
 // 事业部/代理商/员工层级管理与报表
+adminapiRoutes.get("/agent/division/form/:uid", privateExactAdminRead, adminAuth, AdminDivisionForm.division);
+adminapiRoutes.get("/agent/division_agent/form/:uid", privateExactAdminRead, adminAuth, AdminDivisionForm.agent);
+adminapiRoutes.get("/agent/division_staff/form/:uid", privateExactAdminRead, adminAuth, AdminDivisionForm.staff);
 adminapiRoutes.get("/agent/division/list", adminAuth, AdminDivision.divisionList);
 adminapiRoutes.get("/agent/division/down_list", adminAuth, AdminDivision.divisionList);
 adminapiRoutes.get("/agent/division/detail/:uid", adminAuth, AdminDivision.divisionDetail);

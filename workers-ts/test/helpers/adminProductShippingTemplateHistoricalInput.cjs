@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '3929caaea7bb0da6215f8d99454d20e17797ed0dbe90a9d4150d36e48862fb85') {
+if (sha(operationsRaw) !== 'f698d140e1ce9df2e1b93098fcf69331ef51470ecf3bec43f728a03aa5ab83bb') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -84,13 +84,15 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || JSON.stringify(operations.sources.map(row => row.file)) !== JSON.stringify([...promoter.sources.map(row => row.file),
     'workers-ts/src/services/user/UserWithdrawalService.ts',
     'workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts',
-    'workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts'])
+    'workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts',
+    'workers-ts/test/admin-purchased-label-alias.test.ts'])
   || operations.sources[0].predecessor.sha256 !== combination.sources[0].current.sha256
   || operations.sources[1].predecessor.sha256 !== promoter.sources[1].current.sha256
   || operations.sources[2].predecessor.sha256 !== '35d7a2137e46a1fd3afa5e19dd3e100caba134b7e4d42b53092c397ff49d9ed4'
   || operations.sources[3].predecessor.sha256 !== '3f9ba6324dd14b45cba742d7f9c379c5b9628591459019495a78618d74f0c0c0'
   || operations.sources[4].predecessor.sha256 !== '0bd650315df35506b681a39eb86e5811c7a39c2eb2a204c0e0c4d1ead64bac21'
-  || operations.report.insertions.length !== 271
+  || operations.sources[5].predecessor.sha256 !== '45665ac63051776727f67efdb994f9e03333958beaa6f39f9f7c90802b053069'
+  || operations.report.insertions.length !== 285
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }

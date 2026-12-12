@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
   { path: '/adminapi/setting/group', group: 'config', key: 'group_definition.view', label: '查看数据组定义' },
   { path: '/adminapi/app/routine', group: 'notification', key: 'routine_template.view', label: '查看小程序订阅模板' },
   { path: '/adminapi/app/wechat/template', group: 'notification', key: 'wechat_template.view', label: '查看公众号消息模板' },
@@ -83,6 +84,7 @@ const reads = new Map([
   ['/adminapi/marketing/coupon/copy/:id', 'coupon.view'],
   ['/adminapi/marketing/coupon/released/issue_log/:id', 'coupon_record.view'],
   ['/adminapi/marketing/coupon/user', 'coupon_record.view'],
+  ['/adminapi/finance/extract/remark/:id', 'extract.manage'],
   ['/adminapi/finance/extract', 'extract.view'],
   ['/adminapi/supplier/order/express_list', 'order.view'],
   ['/adminapi/supplier/order/split_cart_info/:id', 'order.view'],
@@ -159,6 +161,8 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/product/product/product_show', ['PUT', 'product.manage']],
   ['/adminapi/product/product/product_unshow', ['PUT', 'product.manage']],
   ['/adminapi/product/product/setDeliveryType', ['PUT', 'product.manage']],
+  ['/adminapi/finance/extract/remark/:id', ['PUT', 'extract.manage']],
+  ['/adminapi/work/channel/code/bactch/cate', ['POST', 'enterprise_wechat.manage']],
   ['/adminapi/finance/extract/refuse/:id', ['PUT', 'extract.manage']],
   ['/adminapi/finance/extract/adopt/:id', ['PUT', 'extract.manage']],
   ['/adminapi/refund/remark/:id', ['PUT', 'refund.manage']],
@@ -172,6 +176,33 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const integralVisibility = /^\/adminapi\/marketing\/integral\/set_show\/(.*)$/u.exec(path);
+  if (integralVisibility) {
+    const suffix = integralVisibility[1];
+    const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+    const valid = suffix === ':id/:is_show' || (match && Number(match[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'PUT' ? 'activity.manage' : null;
+  }
+  const integral = /^\/adminapi\/marketing\/integral\/(:id|[0-9]+)$/u.exec(path);
+  if (integral && ['POST', 'DELETE'].includes(method.toUpperCase())) {
+    const id = integral[1];
+    const valid = id === ':id' || (id === '0' && method.toUpperCase() === 'POST')
+      || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid ? 'activity.manage' : null;
+  }
+  const divisionForm = /^\/adminapi\/agent\/division(?:_agent|_staff)?\/form\/([^/]+)$/u.exec(path);
+  if (divisionForm) {
+    const uid = divisionForm[1];
+    const valid = uid === ':uid' || (/^[1-9][0-9]{0,9}$/u.test(uid) && Number(uid) <= 2147483647);
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'division.manage' : null;
+  }
+  const workCategory = /^\/adminapi\/work\/channel\/cate\/([^/]+)(\/edit)?$/u.exec(path);
+  if (workCategory && workCategory[1] !== 'create') {
+    const id = workCategory[1];
+    if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    if (workCategory[2]) return ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'work_channel_category.manage' : null;
+    return ['PUT', 'DELETE'].includes(method.toUpperCase()) ? 'enterprise_wechat.manage' : null;
+  }
   const couponStatus = /^\/adminapi\/marketing\/coupon\/released\/([^/]+)\/status$/u.exec(path);
   if (couponStatus) {
     const id = couponStatus[1];

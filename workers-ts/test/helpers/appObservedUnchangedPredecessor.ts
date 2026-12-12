@@ -192,13 +192,13 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='5bce05182304ecdfe5bd2a156edd98901de6f3484daf95a8668a5ced23ab9115')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='29ed79e3364b9c391aaa79774778e2d93961bfb03f7dbb4de969e7759f4ce3a0')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3115,3119,3120,3122,3154,3181,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3309,3323,3382,3383,3399,3458,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3115,3119,3120,3122,3154,3181,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3309,3323,3367,3382,3383,3399,3458,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)

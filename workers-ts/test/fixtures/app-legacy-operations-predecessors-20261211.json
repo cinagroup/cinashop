@@ -59,6 +59,29 @@
       ]
     },
     {
+      "index": 2330,
+      "chunkStart": 2304,
+      "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
+      "file": "workers-ts/src/controllers/api/v1/AdminDivisionController.ts",
+      "current": {
+        "bytes": 8898,
+        "sha256": "af81cdd5bbb957a0496959781448265f8821e617a440e7a52733d57926891128",
+        "gitBlobSha1": "dcb6cc89cfa74d9c709bb2532f99ab01bfff2832"
+      },
+      "predecessor": {
+        "bytes": 8843,
+        "sha256": "e449a7b6f365f7a1e32e80e8dae55bc63437b5275f601a6b7d50a0b90e7643f5",
+        "gitBlobSha1": "bd07d6e9da54dcd7a7666452563d59421d39aca5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3879,
+          "afterBytes": 149,
+          "beforeUtf8": "  return withValidation(c, () => service.getRole(numberValue(c.req.param(\"uid\")), scope(c)));\n"
+        }
+      ]
+    },
+    {
       "index": 2345,
       "chunkStart": 2336,
       "chunkEntriesSha256": "175246492e88ca584063ae15a9ba1b2e51f2f6f1dc19dcbcb8ab743bb1dfc6bf",
@@ -1471,6 +1494,119 @@
           "offset": 2103,
           "afterBytes": 87,
           "beforeUtf8": "function legacyMenuType(item:Record<string,unknown>,issues:string[]):1|2|null {\n"
+        }
+      ]
+    },
+    {
+      "index": 3367,
+      "chunkStart": 3360,
+      "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+      "file": "workers-ts/src/services/division/DivisionManagementService.ts",
+      "current": {
+        "bytes": 58616,
+        "sha256": "02902d3809f1821db7b3325d18a2d9a6a5c0fd6986e848994177527805afb7b5",
+        "gitBlobSha1": "2fc33a908e23923038a6f7a1864b6783cd3ff5cb"
+      },
+      "predecessor": {
+        "bytes": 55870,
+        "sha256": "fc2368551f30c07c52007467569d457757e3ad981987b638e156dfdaf708e30f",
+        "gitBlobSha1": "3e620e640acb52e6d692435e1f8d719c8f4b4d9c"
+      },
+      "inverseEdits": [
+        {
+          "offset": 163,
+          "afterBytes": 173,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 639,
+          "afterBytes": 31,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2614,
+          "afterBytes": 98,
+          "beforeUtf8": "    if (value < 0) throw new ValidateException(\"到期时间格式错误\");\n"
+        },
+        {
+          "offset": 2734,
+          "afterBytes": 90,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2899,
+          "afterBytes": 110,
+          "beforeUtf8": "  const parsed = Date.parse(`${value}T23:59:59+08:00`);\n  if (!Number.isFinite(parsed)) throw new ValidateException(\"到期时间格式错误\");\n  return Math.floor(parsed / 1000);\n"
+        },
+        {
+          "offset": 14544,
+          "afterBytes": 116,
+          "beforeUtf8": "  async getRole(uid: number, scope: DivisionAdminScope) {\n    if (!uid) throw new ValidateException(\"用户 UID 不能为空\");\n    const rows = await this.container.db.select().from(user).where(eq(user.uid, uid)).limit(1);\n    const role = rows[0];\n    if (!role || !role.divisionType) throw new ValidateException(\"事业部角色不存在\");\n    assertScope(scope, roleDivisionId(role));\n    let admin: typeof systemAdmin.$inferSelect | null = null;\n    if (role.divisionType === 1) {\n      const admins = await this.container.db\n        .select()\n        .from(systemAdmin)\n        .where(and(eq(systemAdmin.divisionId, uid), eq(systemAdmin.isDel, 0)))\n        .limit(1);\n      admin = admins[0] ?? null;\n    }\n    return { role, admin };\n"
+        },
+        {
+          "offset": 14928,
+          "afterBytes": 86,
+          "beforeUtf8": "    if (uid <= 0) throw new ValidateException(\"请选择用户\");\n"
+        },
+        {
+          "offset": 15500,
+          "afterBytes": 265,
+          "beforeUtf8": "    if (input.roleType !== 1 && parentUid <= 0) throw new ValidateException(\"请选择上级\");\n"
+        },
+        {
+          "offset": 16376,
+          "afterBytes": 942,
+          "beforeUtf8": "      await lockUsers(tx, [uid, parentUid]);\n      const locked = await tx\n        .select()\n        .from(user)\n        .where(inArray(user.uid, [...new Set([uid, parentUid].filter((id) => id > 0))]));\n"
+        },
+        {
+          "offset": 17557,
+          "afterBytes": 85,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 17927,
+          "afterBytes": 105,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 18267,
+          "afterBytes": 676,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 22150,
+          "afterBytes": 102,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 23553,
+          "afterBytes": 179,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 23879,
+          "afterBytes": 121,
+          "beforeUtf8": "        const roles = parseAdminAuthorityRoleIds(roleValue).join(\",\");\n"
+        },
+        {
+          "offset": 24460,
+          "afterBytes": 72,
+          "beforeUtf8": "            .set({\n"
+        },
+        {
+          "offset": 27324,
+          "afterBytes": 413,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 28020,
+          "afterBytes": 367,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 46947,
+          "afterBytes": 169,
+          "beforeUtf8": ""
         }
       ]
     },
