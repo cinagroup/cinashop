@@ -18,6 +18,11 @@ export async function exportManifest(c: C) {
 export async function globalHead(c: C) { headers(c); noQuery(c); return jsonOk(c, await service(c).globalHead()); }
 export async function groups(c: C) { headers(c); return jsonOk(c, await service(c).groups(query(c))); }
 export async function members(c: C) { headers(c); return jsonOk(c, await service(c).members(c.req.param('groupId'), query(c))); }
+// Legacy order_pink/:id uses the leader's pink row, never an activity or order ID.
+export async function legacyMembers(c: C) {
+  headers(c);
+  return jsonOk(c, await service(c).members(c.req.param('id'), query(c)));
+}
 export async function head(c: C) { headers(c); noQuery(c); return jsonOk(c, await service(c).head(c.req.param('id'))); }
 export async function activityGroups(c: C) { headers(c); return jsonOk(c, await service(c).groups(query(c), c.req.param('id'))); }
 export async function activityMembers(c: C) {

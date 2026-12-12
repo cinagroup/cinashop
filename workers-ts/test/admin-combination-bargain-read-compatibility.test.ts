@@ -11,6 +11,8 @@ import { AdminPermissionService, ADMIN_PERMISSION_GROUPS, canRetainOpaqueLegacyM
 import { canonicalDefinitionId, legacyCombinationBargainReadRequestPermission, validateLegacyCombinationBargainRead } from "@/services/admin/AdminLegacyCombinationBargainReadInput";
 import { AdminBargainDefinitionReadService } from "@/services/admin/AdminBargainDefinitionReadService";
 import { AdminCombinationService } from "@/services/admin/AdminCombinationService";
+import { AdminCombinationStatisticsService } from "@/services/admin/AdminCombinationStatisticsService";
+import { AdminCombinationExportService } from "@/services/admin/AdminCombinationExportService";
 import { AdminBargainRecordsService } from "@/services/admin/AdminBargainRecordsService";
 import * as ActivityList from "@/services/admin/AdminActivityListService";
 import { NotFoundException, ValidateException } from "@/utils/errors";
@@ -35,9 +37,15 @@ const reads = [
 ] as const;
 const stats = ["head", "list", "order"].map(suffix => bargain + "/statistics/" + suffix);
 const methods = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
+const participationReads = [
+  [combination + "/statistics", "combination_group.view"],
+  [combination + "/combine/list", "combination_group.view"],
+  [combination + "/order_pink/:id", "combination_group.view"],
+  [combination + "/statistics/head/:id", "combination_statistics.view"],
+  [combination + "/statistics/list/:id", "combination_statistics.view"],
+  [combination + "/statistics/order/:id", "combination_statistics.view"],
+] as const;
 const withheld = [
-  combination + "/statistics", combination + "/combine/list", combination + "/order_pink/7",
-  ...["head", "list", "order"].map(suffix => combination + "/statistics/" + suffix + "/7"),
   combination + "/set_status/7/1", bargain + "/set_status/7/1",
 ];
 const permissions = ["combination.view", "activity.view", "bargain_statistics.view", "bargain_record.view",
@@ -85,10 +93,27 @@ describe("exact old combination and bargain definition reads", () => {
         expect(hasAdminPermission(new Set(granted), target)).toBe(source === target || source.replace(".manage", ".view") === target);
     }
   });
+  it("separates global group reads from activity statistics on exact GET and HEAD paths", () => {
+    for (const [template, permission] of participationReads) {
+      for (const path of new Set([template, template.replace(":id", "7"), template.replace(":id", "2147483647")])) {
+        for (const method of methods) {
+          const expected = ["GET", "HEAD"].includes(method) ? permission : null;
+          expect(requiredAdminPermission(method, path), path).toBe(expected);
+          expect(legacyCombinationBargainReadRequestPermission(method, path), path).toBe(expected);
+        }
+        for (const invalid of [path.replace("/adminapi/", ""), path.replace("/adminapi/", "/api/admin/"),
+          path.replace("/adminapi/", "/ADMINAPI/"), path + "/", path + "/extra", path + "?uid=1"])
+          expect(requiredAdminPermission("GET", invalid), invalid).toBeNull();
+      }
+      if (template.includes(":id")) for (const id of ["", "0", "01", "%31", "2147483648", "1.0", "1/extra", ":other", "<id>"])
+        expect(requiredAdminPermission("GET", template.replace(":id", id)), id).toBeNull();
+    }
+  });
   it("preserves opaque historic numeric definitions, existing canonical grants and exact existing statistics numeric non-grants", async () => {
     const base = { id: 1_900_020_001, pid: 0, type: 1, module: "", controller: "", action: "", authType: 2,
       apiUrl: "", methods: "GET", menuPath: "", uniqueAuth: "" };
-    const legacy = [...reads.map(([path]) => path.replace(":id", "<id>")), ...withheld];
+    const legacy = [...reads.map(([path]) => path.replace(":id", "<id>")), ...withheld,
+      ...participationReads.flatMap(([path]) => path.includes(":id") ? [path, path.replace(":id", "7"), path.replace(":id", "<id>")] : [path])];
     const old = legacy.flatMap(apiUrl => methods.map(method => ({ apiUrl, methods: method, grants: [] as string[], opaque: true })));
     const retainedStats = stats.flatMap(path => methods.map(method => ({ apiUrl: path + "/<id>", methods: method, grants: [] as string[], opaque: false })));
     const modern = [{ apiUrl: currentCombination, methods: "GET", grants: ["combination.view"], opaque: false },
@@ -188,6 +213,9 @@ describe("exact old combination and bargain definition reads", () => {
       vi.spyOn(AdminBargainDefinitionReadService.prototype, "detail"), vi.spyOn(ActivityList, "listAdminActivities"),
       vi.spyOn(AdminBargainRecordsService.prototype, "head"), vi.spyOn(AdminBargainRecordsService.prototype, "records"),
       vi.spyOn(AdminBargainRecordsService.prototype, "orders"), vi.spyOn(AdminBargainRecordsService.prototype, "helpers"),
+      vi.spyOn(AdminCombinationStatisticsService.prototype, "globalHead"), vi.spyOn(AdminCombinationStatisticsService.prototype, "groups"),
+      vi.spyOn(AdminCombinationStatisticsService.prototype, "members"), vi.spyOn(AdminCombinationStatisticsService.prototype, "head"),
+      vi.spyOn(AdminCombinationStatisticsService.prototype, "orders"), vi.spyOn(AdminCombinationExportService.prototype, "manifest"),
       vi.spyOn(globalThis, "fetch"),
     ];
     const app = appWithSyntheticActor();
@@ -201,9 +229,13 @@ describe("exact old combination and bargain definition reads", () => {
         for (const [suffix, method] of [["/7", "POST"], ["/7", "DELETE"], ["/7", "PUT"], ["/set_status/7/1", "PUT"]])
           expect((await request(app, base + suffix, key, method)).body.status).toBe(501);
       }
-      for (const path of withheld.filter(path => !path.includes("set_status"))) {
-        const denied = await request(app, path, "combination.manage");
-        expect(denied.body.status, path).toBe(path === combination + "/statistics" ? 400 : 501);
+      for (const [template, required] of participationReads) {
+        const path = template.replace(":id", "7");
+        for (const key of [...permissions, "combination.manage", "activity.manage"]) {
+          if (key === required) continue;
+          const denied = await request(app, path, key);
+          expect(denied.body.status, path + " " + key).toBe(400011);
+        }
       }
       for (const base of stats) for (const key of ["activity.manage", "combination.manage", "bargain_record.view"])
         expect((await request(app, base + "/7", key)).body.status).toBe(400011);
@@ -211,7 +243,9 @@ describe("exact old combination and bargain definition reads", () => {
       const source = readFileSync("src/routes/adminapi.ts", "utf8");
       expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/marketing\/(?:combination|bargain)(?:\/[^"]*)?)"/gu)].map(m => [m[1], m[2]])).toEqual([
         ["get", "/marketing/bargain/statistics/head/:id"], ["get", "/marketing/bargain/statistics/list/:id"], ["get", "/marketing/bargain/statistics/order/:id"],
-        ["get", "/marketing/bargain"], ["get", "/marketing/bargain/:id"], ["get", "/marketing/combination"], ["get", "/marketing/combination/:id"],
+        ["get", "/marketing/bargain"], ["get", "/marketing/bargain/:id"], ["get", "/marketing/combination"],
+        ...participationReads.map(([path]) => ["get", path.slice("/adminapi".length)]),
+        ["get", "/marketing/combination/:id"],
       ]);
       for (const [suffix, handler] of [["head", "head"], ["list", "legacyActivityRecords"], ["order", "legacyOrders"]])
         expect(source).toContain('adminapiRoutes.get("/marketing/bargain/statistics/' + suffix + '/:id", adminAuth, AdminBargainRecords.' + handler + ');');

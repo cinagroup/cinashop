@@ -1174,6 +1174,12 @@ adminapiRoutes.get("/marketing/bargain/statistics/order/:id", adminAuth, AdminBa
 adminapiRoutes.get("/marketing/bargain", AdminCombinationBargainReadCompatibility.privateResponse, adminAuth, AdminCombinationBargainReadCompatibility.bargainList);
 adminapiRoutes.get("/marketing/bargain/:id", AdminCombinationBargainReadCompatibility.privateResponse, adminAuth, AdminCombinationBargainReadCompatibility.bargainDetail);
 adminapiRoutes.get("/marketing/combination", AdminCombinationBargainReadCompatibility.privateResponse, adminAuth, AdminCombinationBargainReadCompatibility.combinationList);
+adminapiRoutes.get("/marketing/combination/statistics", privateExactAdminRead, adminAuth, AdminCombinationStatistics.globalHead);
+adminapiRoutes.get("/marketing/combination/combine/list", privateExactAdminRead, adminAuth, AdminCombinationStatistics.groups);
+adminapiRoutes.get("/marketing/combination/order_pink/:id", privateExactAdminRead, adminAuth, AdminCombinationStatistics.legacyMembers);
+adminapiRoutes.get("/marketing/combination/statistics/head/:id", privateExactAdminRead, adminAuth, AdminCombinationStatistics.head);
+adminapiRoutes.get("/marketing/combination/statistics/list/:id", privateExactAdminRead, adminAuth, AdminCombinationStatistics.activityGroups);
+adminapiRoutes.get("/marketing/combination/statistics/order/:id", privateExactAdminRead, adminAuth, AdminCombinationStatistics.orders);
 adminapiRoutes.get("/marketing/combination/:id", AdminCombinationBargainReadCompatibility.privateResponse, adminAuth, AdminCombinationBargainReadCompatibility.combinationDetail);
 adminapiRoutes.get("/activity/combination-groups/head", adminAuth, AdminCombinationStatistics.globalHead);
 adminapiRoutes.get("/activity/combination-groups", adminAuth, AdminCombinationStatistics.groups);

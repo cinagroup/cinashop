@@ -6,11 +6,11 @@ const COMBINATION = "/adminapi/marketing/combination";
 const BARGAIN = "/adminapi/marketing/bargain";
 type DefinitionRead = "combination-list" | "combination-detail" | "bargain-list" | "bargain-detail";
 
-/** Only the definition root and one record segment are newly recognized.
- * Existing bargain statistics descendants and bargain_list routes retain
- * their independent permission and numeric-menu behavior untouched. */
+/** Include the combination record and statistics subtrees in the request
+ * and opaque-menu checks. Bargain statistics keep their independent rules. */
 export function legacyCombinationBargainReadNamespace(route: string) {
-  return /^marketing\/(?:combination|bargain)(?:\/[^/]+)?$/u.test(route);
+  return /^marketing\/(?:combination|bargain)(?:\/[^/]+)?$/u.test(route)
+    || /^marketing\/combination\/(?:statistics|combine|order_pink)\//u.test(route);
 }
 
 export function canonicalDefinitionId(value: unknown): value is number | string {
@@ -26,11 +26,16 @@ function detailPath(path: string, prefix: string, permission = false) {
   return (permission && suffix === ":id") || canonicalDefinitionId(suffix);
 }
 
-/** Old routes accept only already-issued modern definition permissions;
+/** Old routes accept only already-issued modern read permissions;
  * a legacy numeric menu containing their URL is not a new role grant. */
 export function legacyCombinationBargainReadRequestPermission(method: string, path: string):
-  "combination.view" | "activity.view" | null {
+  "combination.view" | "activity.view" | "combination_group.view" | "combination_statistics.view" | null {
   if (!["GET", "HEAD"].includes(method.toUpperCase())) return null;
+  if (path === COMBINATION + "/statistics" || path === COMBINATION + "/combine/list"
+    || detailPath(path, COMBINATION + "/order_pink", true)) return "combination_group.view";
+  if (detailPath(path, COMBINATION + "/statistics/head", true)
+    || detailPath(path, COMBINATION + "/statistics/list", true)
+    || detailPath(path, COMBINATION + "/statistics/order", true)) return "combination_statistics.view";
   if (path === COMBINATION || detailPath(path, COMBINATION, true)) return "combination.view";
   if (path === BARGAIN || detailPath(path, BARGAIN, true)) return "activity.view";
   return null;
