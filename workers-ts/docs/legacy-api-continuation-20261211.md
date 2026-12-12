@@ -104,7 +104,7 @@
 
 - [签到及配置证据](admin-legacy-sign-day-contract.md)单列六条旧空方法、未确认配置名的别名和积分基本设置。现行签到奖励不会被天数组的编辑覆盖。
 - [导出证据](admin-remaining-export-evidence.md)记录既有导出支持、数据范围和卡密限制。独立导出权无法通过新增路径或数字菜单获取，参见[权限回归](../test/admin-legacy-export-permissions.test.ts)。
-- [商城四条路径](cart-computation-contract-20261013.md)分别涉及公开媒体来源、H5 账户切换、注销的完整事务、缺少批量领券目标。没有开放任意地址代理或通过 GET 清空账户。
+- [商城原有四条路径](cart-computation-contract-20261013.md)中的图片读取已接入。剩余三项分别需要 H5 账户切换的身份绑定、注销的完整事务和批量领券的目标合同。
 - [微信客服 11 项](admin-wechat-kefu-legacy-evidence.md)含人员管理、私聊及代登录。现有管理员身份不能代替客服。二维码的原始回复内容与生成、凭据签发、任意地址推送仍需各自授权合同。
 - point_record 及备注未证明等价于已有积分日志。促销的 save 与 save_discount 尚无可区分的完整旧入参。用户推广列表不能凭单一 spread_uid 推断关系历史或层级。
 - 平台代查和供应商自用的发票读取都已接入，写入仍缺签发权限及防重合同。后台筛选条件不能替代供应商的租户身份。
@@ -162,3 +162,9 @@
 - [企微页面旧断言](../test/enterprise-wechat-migration.test.ts#L159)检查前端是否请求 contact_action。[实际客户端](../../view/admin-ts/src/api/enterpriseWechat.ts#L214)因企业范围和会话绑定不足关闭了列表和处置调用。没有重新启用这组功能。
 - [规格退役测试](../test/product-sku-retirement.test.ts#L170)要求供应商编辑器使用 this.container.db，[当前代码](../src/services/supplier/SupplierProductManagementService.ts#L881)传入事务连接 tx。这组 10 项通过、1 项失败。
 - [等级](../test/admin-level-definition-source-binding.test.ts)和[用户筛选](../test/admin-user-filter-source-binding.test.ts)的旧报告输入清单各有 11 和 9 项失败。固定清单包含 329 个输入，现有完整目录和路由文件共 344 个，多 15 个，缺 0 个。筛选测试另有 3 项旧订单 API 源码检查，签入的 [order.ts](../../view/admin-ts/src/api/order.ts) 为 7383 字节，历史要求 6017 字节。未截短文件或排除额外输入。
+
+### 消费端图片读取的本地复核
+
+以 `95225482` 为参照，消费者接口多一条可执行的 POST，后台 2,408 个注册项逐项一致。两份严格扫描报告之间只有 v1 路由文件摘要发生变化。核验时先检查完整新报告，再恢复该摘要并与前一份报告逐字节比较。[历史校验](../test/legacy-browser-entry-source-continuity.test.ts)另按已有操作记录还原分类控制器，保留变更前后的完整性检查。
+
+八份专项测试共 293 项通过，包含 12 项图片读取和 9 项分享注册路由测试。九份相邻回归在 `95225482` 和 `3e67ae9b` 上各通过 696 项、失败 136 项，逐个文件、用例名、结果和首条错误一致。两组都包含 App 前驱测试，不能直接相加。已对图片接口相对第十六批变更的 TypeScript 文件按项目配置做局部检查。未执行生产服务、真实存储或第三方请求。

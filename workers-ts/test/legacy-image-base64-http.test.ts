@@ -8,6 +8,7 @@ import { financeMemoryPostgres } from './helpers/financePostgres';
 import { signAttachmentReferences, signAttachmentVariantReferences } from '@/services/system/AttachmentService';
 import { LegacyShareCodeService } from '@/services/other/LegacyShareCodeService';
 import { LEGACY_SHARE_IMAGE_LIMIT, legacyShareHmac, legacyShareToken, legacyShareWebsiteQr } from '@/services/other/LegacyShareCodeProtocol';
+import { FOLLOW_BACKGROUND_BASE64 } from '@/services/wechat/WechatFollowBackground';
 import { NotFoundException } from '@/utils/errors';
 
 const wiring = vi.hoisted(() => ({ container: undefined as Container | undefined }));
@@ -81,6 +82,28 @@ describe('registered POST /api/image_base64', () => {
     expect(get).toHaveBeenCalledExactlyOnceWith('attachments/public/37.gif', undefined);
     expect(consume).not.toHaveBeenCalled();
     expect((await post({ image })).body.data).toEqual({ image: data, code: '' });
+  });
+
+  it('keeps PNG bytes unchanged across stream boundaries and rejects a header alone', async () => {
+    const png = Uint8Array.from(atob(FOLLOW_BACKGROUND_BASE64), c => c.charCodeAt(0));
+    const body = new ReadableStream<Uint8Array>({ start(controller) {
+      controller.enqueue(png.subarray(0, 2));
+      controller.enqueue(png.subarray(2));
+      controller.close();
+    } });
+    get.mockResolvedValueOnce({ ...object(png, 'image/png'), body });
+    expect((await post({ image })).body.data).toEqual({ image: 'data:image/png;base64,' + FOLLOW_BACKGROUND_BASE64, code: '' });
+    get.mockResolvedValueOnce(object(png.slice(0, 8), 'image/png'));
+    expect((await post({ image })).body.status).toBe(400);
+  });
+
+  it('rejects noncanonical Base64url padding bits before looking up an attachment', async () => {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const index = alphabet.indexOf(image.slice(-1));
+    expect(index % 4).toBe(0);
+    const alias = image.slice(0, -1) + alphabet[index + 1];
+    expect((await post({ image: alias })).body.status).toBe(400);
+    expect(select).not.toHaveBeenCalled();
   });
 
   it('converts a freshly issued product QR and denies the same grant after delisting', async () => {

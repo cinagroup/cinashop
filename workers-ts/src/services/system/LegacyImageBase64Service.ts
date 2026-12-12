@@ -4,7 +4,8 @@ import { enforceLegacyShareBudget } from '@/services/other/LegacyShareBudget';
 import { LegacyShareCodeService } from '@/services/other/LegacyShareCodeService';
 import { LEGACY_SHARE_IMAGE_LIMIT, verifyLegacyShareImageQuery } from '@/services/other/LegacyShareCodeProtocol';
 import { ValidateException } from '@/utils/errors';
-import { AttachmentService, detectImageType, parseCanonicalAttachmentId } from './AttachmentService';
+import { followRasterMatches } from '@/services/wechat/WechatFollowPosterService';
+import { AttachmentService, parseCanonicalAttachmentId } from './AttachmentService';
 
 const invalid = () => new ValidateException('图片链接或内容无效');
 
@@ -16,6 +17,9 @@ function parseReference(raw: string, origin: string, secret: string) {
   if (asset) {
     const id = parseCanonicalAttachmentId(asset[1]);
     if (!id || id > 2147483647 || Number(asset[2]) <= Math.floor(Date.now() / 1000)) throw invalid();
+    // The last character of a 32-byte HMAC has two unused bits. Refuse
+    // alternate encodings of the same bytes before they reach the verifier.
+    if (Buffer.from(asset[3], 'base64url').toString('base64url') !== asset[3]) throw invalid();
     return { kind: 'asset' as const, path, id, expires: asset[2], signature: asset[3] };
   }
   const share = /^\/api\/share\/code\/image\/([a-f0-9]{24})\/(routine|wechat)\?(expires=[1-9]\d{0,9}&signature=[a-f0-9]{64})$/.exec(path);
@@ -45,7 +49,7 @@ async function toDataUri(response: Response): Promise<string> {
       offset += value.byteLength;
     }
     const payload = bytes.subarray(0, offset);
-    if ((length !== null && offset !== bytes.length) || detectImageType(payload)?.mime !== mime) throw invalid();
+    if ((length !== null && offset !== bytes.length) || !followRasterMatches(payload, mime)) throw invalid();
     return 'data:' + mime + ';base64,' + Buffer.from(payload).toString('base64');
   } catch (error) {
     await reader.cancel().catch(() => undefined);
