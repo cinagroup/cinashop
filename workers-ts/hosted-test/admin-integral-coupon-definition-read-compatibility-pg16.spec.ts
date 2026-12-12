@@ -213,10 +213,12 @@ it("reads only the current bounded integral and coupon definitions with distinct
     expect((await request(detail + "batch", batch.token, "POST")).body.status).toBe(400);
     expect((await request(detail + "batch", manager.token, "POST")).body.status).toBe(400011);
     for (const [path, method, token] of [[detail + active, "DELETE", manager.token], [detail + active, "POST", manager.token],
-      [legacyTemplate, "POST", tmanager.token], [legacyIssue, "POST", imanager.token], [legacyIssue + "/" + issueProduct, "DELETE", imanager.token],
-      [relations + "status/1/1", "GET", imanager.token], [relations + "copy/1", "GET", imanager.token], [relations + "user", "GET", record.token],
-      [relations + "grant", "GET", record.token], [legacyIssue + "/issue_log/" + issueProduct, "GET", record.token]])
+      [legacyTemplate, "POST", tmanager.token], [legacyIssue, "POST", imanager.token], [relations + "status/1/1", "GET", imanager.token]])
       expect((await request(path, token, method)).body.status, path).toBe(501);
+    for (const [path, method, token] of [[legacyIssue + "/" + issueProduct, "DELETE", ireader.token],
+      [relations + "copy/1", "GET", record.token], [relations + "user", "GET", imanager.token],
+      [relations + "grant", "GET", record.token], [legacyIssue + "/issue_log/" + issueProduct, "GET", imanager.token]])
+      expect((await request(path, token, method)).body.status, path).toBe(400011);
     for (const [path, token] of [[legacyIntegral + query, activity.token], [detail + active, activity.token], [legacyTemplate + query, treader.token], [legacyIssue + query, ireader.token]]) {
       const head = await app.request(path, { method: "HEAD", headers: { Authorization: "Bearer " + token } }, env);
       expect(head.status).toBe(200); expect(head.headers.get("Cache-Control")).toContain("private, no-store"); expect(await head.text()).toBe("");

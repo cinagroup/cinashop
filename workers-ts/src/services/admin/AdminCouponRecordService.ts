@@ -110,7 +110,7 @@ export class AdminCouponRecordService {
         start_time: row.startTime?.toISOString() ?? null,
         end_time: row.endTime?.toISOString() ?? null,
         receive_source: row.receiveSource,
-        receive_source_label: sourceLabels[row.receiveSource] ?? "其他获取方式",
+        receive_source_label: Object.hasOwn(sourceLabels, row.receiveSource) ? sourceLabels[row.receiveSource] : "其他获取方式",
         is_fail: row.isFail,
         status: row.status,
         status_label: statusLabels[row.status] ?? "未知状态",

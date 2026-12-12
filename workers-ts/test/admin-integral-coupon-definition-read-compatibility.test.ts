@@ -66,10 +66,13 @@ describe("exact historical integral product and coupon definition readers", () =
     expect(requiredAdminPermission("GET", integralDetail + "order/list")).toBe("order.view");
     expect(requiredAdminPermission("POST", integralDetail + "batch")).toBe("integral_batch.manage");
     for (const path of [integralList + "/", integralDetail + "batch", integralDetail + "0", integralDetail + "01", integralDetail + "2147483648", integralDetail + "%31",
-      integralDetail + "1/extra", integralDetail + "1\n", template + "/", issue + "/1", "/adminapi/marketing/coupon/user",
-      "/adminapi/marketing/coupon/grant", "/adminapi/marketing/coupon/copy/1", "/adminapi/marketing/coupon/status/1/0",
+      integralDetail + "1/extra", integralDetail + "1\n", template + "/", issue + "/1", "/adminapi/marketing/coupon/copy/01", "/adminapi/marketing/coupon/status/1/0",
       "marketing/coupon/list", "/marketing/integral_product", "/api/admin/marketing/coupon/list", "/ADMINAPI/marketing/coupon/released",
       "/adminapi/marketing/Coupon/list"]) expect(requiredAdminPermission("GET", path), path).toBeNull();
+    expect(requiredAdminPermission("GET", "/adminapi/marketing/coupon/grant")).toBe("coupon.view");
+    expect(requiredAdminPermission("GET", "/adminapi/marketing/coupon/copy/1")).toBe("coupon.view");
+    expect(requiredAdminPermission("GET", "/adminapi/marketing/coupon/user")).toBe("coupon_record.view");
+    expect(requiredAdminPermission("GET", issue + "/issue_log/7")).toBe("coupon_record.view");
     expect(requiredAdminPermission("GET", currentIntegral)).toBe("activity.view");
     expect(requiredAdminPermission("POST", "/adminapi/activity/integral-batch")).toBe("integral_batch.manage");
     expect(requiredAdminPermission("GET", integralDetail + "category")).toBe("integral_category.view");
@@ -186,10 +189,13 @@ describe("exact historical integral product and coupon definition readers", () =
       expect((await req(integralDetail + "batch", "activity.manage", "POST")).body.status).toBe(400011);
       for (const [path, method, key] of [
         [integralDetail + "7", "POST", "activity.manage"], [integralDetail + "7", "DELETE", "activity.manage"],
-        [template, "POST", "coupon_template.manage"], [issue, "POST", "coupon.manage"], [issue + "/7", "DELETE", "coupon.manage"],
-        ["/adminapi/marketing/coupon/status/7/1", "GET", "coupon.manage"], ["/adminapi/marketing/coupon/copy/7", "GET", "coupon.manage"],
-        ["/adminapi/marketing/coupon/released/issue_log/7", "GET", "coupon_record.view"], ["/adminapi/marketing/coupon/user", "GET", "coupon_record.view"],
+        [template, "POST", "coupon_template.manage"], [issue, "POST", "coupon.manage"], ["/adminapi/marketing/coupon/status/7/1", "GET", "coupon.manage"],
       ]) expect((await req(path, key, method)).body.status, method + " " + path).toBe(501);
+      for (const [path, method, key] of [
+        [issue + "/7", "DELETE", "coupon.view"], ["/adminapi/marketing/coupon/copy/7", "GET", "coupon_record.view"],
+        [issue + "/issue_log/7", "GET", "coupon.manage"], ["/adminapi/marketing/coupon/user", "GET", "coupon.manage"],
+        ["/adminapi/marketing/coupon/grant", "GET", "coupon_record.view"],
+      ]) expect((await req(path, key, method)).body.status, method + " " + path).toBe(400011);
       expect(ilist).toHaveBeenCalledTimes(2); expect(idetail).toHaveBeenCalledTimes(1); expect(tlist).toHaveBeenCalledTimes(2); expect(clist).toHaveBeenCalledTimes(2);
       expect(idetail.mock.calls[0][1]).toBe(7);
       expect(ilist.mock.calls.map(call => [call[1], [...call[2].entries()]])).toEqual(Array(2).fill(["integral", [["page", "1"], ["limit", "15"], ["keyword", "fixture"]]]));
@@ -231,7 +237,9 @@ describe("exact historical integral product and coupon definition readers", () =
     const source = readFileSync("src/routes/adminapi.ts", "utf8");
     const routes = [...source.matchAll(/adminapiRoutes\.(\w+)\("(\/marketing\/(?:integral_product|integral\/:id|coupon\/(?:list|released))[^"]*)"/g)].map(match => [match[1], match[2]]);
     expect(routes).toEqual([["get", "/marketing/integral_product"], ["get", "/marketing/integral/:id{[0-9]+}"],
-      ["get", "/marketing/coupon/list"], ["get", "/marketing/coupon/released"]]);
+      ["get", "/marketing/coupon/list"], ["get", "/marketing/coupon/released"],
+      ["get", "/marketing/coupon/released/issue_log/:id"], ["put", "/marketing/coupon/released/status/:id"],
+      ["delete", "/marketing/coupon/released/:id"]]);
     const controller = readFileSync("src/controllers/api/v1/AdminIntegralCouponDefinitionReadCompatibilityController.ts", "utf8");
     for (const fragment of ["return Activity.adminIntegralList(c)", "return Template.list(c)", "return Issue.list(c)"]) expect(controller).toContain(fragment);
     for (const fragment of [".claims(", ".copy(", ".mutate(", ".publish(", ".products(", ".options(", ".issues("]) expect(controller).not.toContain(fragment);
