@@ -181,25 +181,15 @@ export class CustomerServiceCatalogService {
     if (time) conditions.push(gte(storeServiceFeedback.addTime, time.start),
       time.inclusiveEnd ? lte(storeServiceFeedback.addTime, time.end) : lt(storeServiceFeedback.addTime, time.end));
     const where = conditions.length ? and(...conditions) : undefined;
-    const [rows, countRows] = await Promise.all([
-      this.container.db
-        .select()
-        .from(storeServiceFeedback)
-        .where(where)
-        .orderBy(desc(storeServiceFeedback.id))
-        .limit(limit)
-        .offset(offset),
-      this.container.db
-        .select({ count: sql<number>`COUNT(*)::int` })
-        .from(storeServiceFeedback)
-        .where(where),
-    ]);
-    return {
-      data: rows.map((row) => this.formatFeedback(row)),
-      count: countRows[0]?.count ?? 0,
-      page,
-      limit,
-    };
+    // A concurrent response or deletion must not change the filtered total
+    // between selecting the page and counting it.
+    return withTx(this.container, async tx => {
+      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      const rows = await tx.select().from(storeServiceFeedback).where(where)
+        .orderBy(desc(storeServiceFeedback.id)).limit(limit).offset(offset);
+      const [total] = await tx.select({ count: sql<number>`COUNT(*)::int` }).from(storeServiceFeedback).where(where);
+      return { data: rows.map(row => this.formatFeedback(row)), count: total.count, page, limit };
+    });
   }
 
   async feedbackDetail(id: number) {
