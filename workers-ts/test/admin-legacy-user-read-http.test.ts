@@ -75,11 +75,11 @@ describe('desktop Admin user directory and private per-user reads', () => {
   });
   afterAll(async () => { vi.restoreAllMocks(); await f?.close(); });
 
-  async function read(path: string, role: string | null = view) {
+  async function read<T = unknown>(path: string, role: string | null = view) {
     const response = await f.request(path, role);
     expect(response.status, path).toBe(200);
     expect(response.headers.get('cache-control')).toContain('private, no-store');
-    const result = await response.json();
+    const result = await response.json<{ status: number; data: T }>();
     expect(JSON.stringify(result)).not.toContain('private-');
     return result;
   }
@@ -146,7 +146,7 @@ describe('desktop Admin user directory and private per-user reads', () => {
 
   it('pages distinct product visits and limits the count to nondeleted product joins in the same UID', async () => {
     const before = await f.db.select().from(storeProductLog).orderBy(storeProductLog.id);
-    const result = await read(visits + '1');
+    const result = await read<{ list: { time_key: string }[]; time: string[] }>(visits + '1');
     expect(result).toMatchObject({ status: 200, data: { count: 2, page: 1, limit: 20,
       list: [{ id: 3, product_id: 2, is_show: 0 }, { id: 2, product_id: 1 }] } });
     expect(result.data.time).toEqual([result.data.list[0].time_key]);
