@@ -4,7 +4,9 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
-import {decodeMembershipAuditBytes} from './membershipAuditReaderSourceBinding';
+import {projectMigrationMergeInput} from './providerHistoricalInputs';
+import {decodeMembershipAuditBytes,membershipLiveAuditProof,reverseMembershipAuditInput} from './membershipAuditReaderSourceBinding';
+import {projectReviewedRouteTailReportSource} from './reviewedRouteTailReportSources';
 import {projectCityTimestampManifestPredecessor} from '../../scripts/schema-constant-source-proof-report';
 
 interface Image {bytes:number;sha256:string;gitBlobSha1:string}
@@ -206,9 +208,49 @@ const runnerConfig = {
   gitBlobSha1:'d8411f6a2dd22da2404945b53d0e744971c1c94e'},
 } as const;
 const isRunnerConfig = (file:string,start:number) => file===runnerConfig.file && start===runnerConfig.chunkStart;
+// These nine unchanged checkpoint reads have reviewed inverses that end
+// exactly at their App inventory images. The live and checkpoint readers
+// retain their own source views for every other consumer.
+const routeApi='view/admin-ts/src/api/enterpriseWechat.ts';
+const rechargeOrders='view/admin-ts/src/pages/finance/RechargeOrders.vue';
+const sourceChunks = [
+ {start:224,digest:'05e38f9775928b34635a3584175b1489a6555dcf4679be5449661fa7bb447498',
+  members:[{index:230,file:routeApi}]},
+ {start:416,digest:'9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b',
+  members:[{index:436,file:rechargeOrders}]},
+ {start:736, digest:'06ab2fe7027f9cf03daf194b93fb34bf63901669b4c32d50db0ed905a8629d6d', members:[
+  {index:736,file:'view/common/orderListState.ts'},
+  {index:763,file:'view/common/seckillPurchase.ts'},
+ ]},
+ {start:1152,digest:'1f4cdc0cd207b4326b4da997cf4644549e52e879a086ad9d36beab3c453ce59d', members:[
+  {index:1172,file:'view/uniapp-ts/scripts/diy-navigation-runtime.test.cjs'},
+  {index:1174,file:'view/uniapp-ts/scripts/diy-page-state-runtime.test.cjs'},
+  {index:1181,file:'view/uniapp-ts/scripts/diy-state-widgets-runtime.test.cjs'},
+ ]},
+ {start:3904,digest:'64f391158647b9f7e81d68c09c8e9641d33d05fa67bb6d5f8f34934acf73815f', members:[
+  {index:3913,file:'workers-ts/test/admin-fab-settings.test.ts'},
+ ]},
+ {start:4928,digest:'d67570e8b508d38557ca9a3d343da16225965e2eb5385cad8dccbec8e9b7ad6e', members:[
+  {index:4945,file:'workers-ts/test/integral-storefront-compatibility.test.ts'},
+ ]},
+] as const;
+function reviewedSourceImage(file:string,checkpoint:Uint8Array) {
+ if(file===routeApi)return projectReviewedRouteTailReportSource(file,Buffer.from(checkpoint));
+ if(file===rechargeOrders){
+  const row=membershipLiveAuditProof.sourceChanges.find(item=>item.file===file);
+  if(!row?.dated)throw Error('App recharge orders historical source absent');
+  return reverseMembershipAuditInput(Buffer.from(checkpoint),row,row.dated);
+ }
+ return projectMigrationMergeInput(file,decodeMembershipAuditBytes(checkpoint));
+}
+function sourceMember(file:string,chunkStart:number) {
+ const chunk=sourceChunks.find(row=>row.start===chunkStart);
+ const member=chunk?.members.find(row=>row.file===file);
+ return chunk&&member?{index:member.index,chunkEntriesSha256:chunk.digest}:undefined;
+}
 export const isAppObservedUnchangedHistoricalSource=(file:string,chunkStart:number):boolean =>
  isRunnerConfig(file,chunkStart)||(file===proof.file&&chunkStart===proof.chunkStart)||cityTimestampMember(file,chunkStart)!==undefined
- ||editedMember(file,chunkStart)!==undefined||cityManifestMember(file,chunkStart)!==undefined;
+ ||editedMember(file,chunkStart)!==undefined||cityManifestMember(file,chunkStart)!==undefined||sourceMember(file,chunkStart)!==undefined;
 function matches(bytes:Uint8Array,image:Image):boolean{
  return bytes.byteLength===image.bytes&&sha(bytes)===image.sha256&&blob(bytes)===image.gitBlobSha1;
 }
@@ -238,19 +280,21 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  const edited=editedMember(file,chunkStart);
  const cityManifest=cityManifestMember(file,chunkStart);
  const config=isRunnerConfig(file,chunkStart)?runnerConfig:undefined;
- const reviewed=edited??cityManifest??reviewedCityTimestamp??config;
+ const source=sourceMember(file,chunkStart);
+ const reviewed=edited??cityManifest??reviewedCityTimestamp??config??source;
  if(reviewed){
-  const label=config?'runner config':edited===menuService?'user center menu':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
+  const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
   if(!config && !Buffer.from(native).equals(Buffer.from(checkpoint)))
    throw Error('App '+label+' native and checkpoint images differ');
   const predecessor=config?reverseAdminStoreCheckpointSource(file,decodeMembershipAuditBytes(checkpoint)):
+    source?reviewedSourceImage(file,checkpoint):
     edited?projectObservedByteEdits(native,edited,label):
     cityManifest?projectTimestampPredecessor(native,cityManifest,label):
     file===runnerFile?projectTimestampPredecessor(native,runnerProof,'city timestamp runner'):projectCityTimestampManifestPredecessor(native);
   const digest=sha(predecessor),entries=Object.entries(original.observed_unchanged);
   const member=entries[reviewed.index];
-  const chunkDigest=config?.chunkEntriesSha256??edited?.chunkEntriesSha256??cityManifest?.chunkEntriesSha256??cityTimestampChunk.entriesSha256;
+  const chunkDigest=source?.chunkEntriesSha256??config?.chunkEntriesSha256??edited?.chunkEntriesSha256??cityManifest?.chunkEntriesSha256??cityTimestampChunk.entriesSha256;
   if(entries.length!==candidate.observedCount||sha(JSON.stringify(entries))!==candidate.observedEntriesSha256
     ||reviewed.index<chunkStart||reviewed.index>=chunkStart+candidate.chunkSize
     ||sha(JSON.stringify(entries.slice(chunkStart,chunkStart+candidate.chunkSize)))!==chunkDigest

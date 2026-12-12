@@ -1,0 +1,60 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { isAppObservedUnchangedHistoricalSource, projectAppObservedUnchangedDigest } from './helpers/appObservedUnchangedPredecessor';
+import { readCheckpointAcceptedAuthorView } from './helpers/migrationMergeSourceBinding';
+import { decodeMembershipAuditBytes, membershipLiveAuditProof, reverseMembershipAuditInput } from './helpers/membershipAuditReaderSourceBinding';
+import { projectReviewedRouteTailReportSource } from './helpers/reviewedRouteTailReportSources';
+import { projectMigrationMergeInput } from './helpers/providerHistoricalInputs';
+
+const root = resolve(import.meta.dirname, '../..');
+const sha = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
+const audit = readFileSync(resolve(root, 'workers-ts/audit/wechat-app-author-source-binding-20261028.json'));
+const { observed_unchanged } = JSON.parse(decodeMembershipAuditBytes(audit)) as { observed_unchanged: Record<string, string> };
+const entries = Object.entries(observed_unchanged);
+const reviewed = [
+  [230, 'view/admin-ts/src/api/enterpriseWechat.ts'],
+  [436, 'view/admin-ts/src/pages/finance/RechargeOrders.vue'],
+  [736, 'view/common/orderListState.ts'],
+  [763, 'view/common/seckillPurchase.ts'],
+  [1172, 'view/uniapp-ts/scripts/diy-navigation-runtime.test.cjs'],
+  [1174, 'view/uniapp-ts/scripts/diy-page-state-runtime.test.cjs'],
+  [1181, 'view/uniapp-ts/scripts/diy-state-widgets-runtime.test.cjs'],
+  [3913, 'workers-ts/test/admin-fab-settings.test.ts'],
+  [4945, 'workers-ts/test/integral-storefront-compatibility.test.ts'],
+] as const;
+
+describe('unchanged App entries with exact route, membership and merge predecessors', () => {
+  it('selects only the reviewed paths in the six original chunks', () => {
+    expect(sha(audit)).toBe('2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d');
+    for (const start of [224, 416, 736, 1152, 3904, 4928]) {
+      const selected = entries.slice(start, start + 32).filter(([file]) => isAppObservedUnchangedHistoricalSource(file, start));
+      expect(selected.map(([file]) => file)).toEqual(reviewed.filter(([i]) => i >= start && i < start + 32).map(([, file]) => file));
+    }
+  });
+
+  it.each(reviewed)('restores entry %i only from complete matching live and checkpoint images', (index, file) => {
+    const start = index - index % 32, path = resolve(root, file);
+    const native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
+    const change = membershipLiveAuditProof.sourceChanges.find(row => row.file === file);
+    const original = index === 230 ? projectReviewedRouteTailReportSource(file, checkpoint)
+      : index === 436 ? reverseMembershipAuditInput(checkpoint, change!, change!.dated!)
+      : Buffer.from(projectMigrationMergeInput(file, decodeMembershipAuditBytes(checkpoint)));
+    const project = (live: Uint8Array, accepted: Uint8Array, catalog = observed_unchanged, chunk = start) =>
+      projectAppObservedUnchangedDigest(file, chunk, live, accepted, { observed_unchanged: catalog });
+    expect(native.equals(checkpoint)).toBe(true);
+    expect(entries[index]).toEqual([file, sha(original)]);
+    expect(sha(native)).not.toBe(sha(original));
+    expect(project(native, checkpoint)).toBe(sha(original));
+    const corrupt = Buffer.from(native);
+    corrupt[0] ^= 1;
+    expect(() => project(native, corrupt)).toThrow('native and checkpoint images differ');
+    expect(() => project(corrupt, checkpoint)).toThrow('native and checkpoint images differ');
+    for (const drift of [original, corrupt, native.subarray(1), Buffer.concat([native, Buffer.from('\n')])])
+      expect(() => project(drift, drift)).toThrow('complete current source differs');
+    expect(() => project(native, checkpoint, { ...observed_unchanged, [file]: sha(native) })).toThrow('original proof inventory differs');
+    expect(() => project(native, checkpoint, observed_unchanged, start + 32)).toThrow('file not in exact chunk scope');
+    expect(isAppObservedUnchangedHistoricalSource('./' + file, start)).toBe(false);
+  });
+});
