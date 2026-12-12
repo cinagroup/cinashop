@@ -33,7 +33,7 @@ export class AdminThemeSettingsService {
       return receipt;
     });
   }
-  async save(input: unknown, actor: { id: number }): Promise<ThemeReceipt> {
+  async save(input: unknown, actor: { id: number }, method: 'POST' | 'PUT' = 'POST'): Promise<ThemeReceipt> {
     const id = actorId(actor), { request_id, canonical } = themeCanonical(input), payload_hash = await themeHash(canonical);
     return withTx(this.container, async tx => {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`); await themeDeadlines(tx);
@@ -49,6 +49,10 @@ export class AdminThemeSettingsService {
       const catalog = await themeCatalog(tx);
       if (catalog.revision !== canonical.revision) throw new ThemeSettingsStaleVersion(request_id, payload_hash);
       const snapshot = projectThemeCatalog(catalog);
+      // Only modern POST can initialize a missing template. Decide from the
+      // rowset fenced by the catalog lock, after receipt replay and CAS.
+      if (method === 'PUT' && !catalog.rows.length)
+        throw new ThemeSettingsRejected('主题模板不存在，请先初始化', request_id, payload_hash);
       if (!snapshot.editable) throw new ThemeSettingsRejected('主题模板存在重复或身份异常，不能自动合并，请先处理导入数据', request_id, payload_hash);
       const now = Math.floor(Date.now() / 1000), version = crypto.randomUUID();
       let resultId: number;
@@ -62,7 +66,7 @@ export class AdminThemeSettingsService {
           addTime: now, updateTime: now }).returning({ id: systemDise.id });
         resultId = created.id;
       }
-      await tx.insert(systemLog).values({ adminId: id, type: JOURNAL_TYPE, path: receiptPath(request_id), page: JOURNAL_TYPE, method: 'POST',
+      await tx.insert(systemLog).values({ adminId: id, type: JOURNAL_TYPE, path: receiptPath(request_id), page: JOURNAL_TYPE, method,
         action: `update;id=${resultId};payload=${payload_hash}`, addTime: now });
       return { operation: 'update', id: resultId, request_id, payload_hash };
     });

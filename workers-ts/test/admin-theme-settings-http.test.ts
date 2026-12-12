@@ -133,7 +133,7 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('registered theme
       expect((await request('/api/admin', actors.manager, `/request/${body.request_id}`)).body).toMatchObject({ status: 400, data: null }); expect(await f.snapshot()).toEqual(before);
     });
   });
-  it('keeps raw parse/query/transport failures and unregistered legacy writes outside rollback proof', async () => {
+  it('keeps raw parse/query/transport failures and conflicting or unsupported PUTs outside rollback proof', async () => {
     await profiles(async () => {
       const body = input((await page()).revision), before = await f.snapshot();
       for (const changed of [{ ...body, actor: 8 }, { ...body, request_id: 'not-uuid' }, { ...body, revision: 'a' }, { ...body, status: '2' }, { ...body, status: 0 }]) {
@@ -144,7 +144,11 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('registered theme
       for (const prefix of ['/adminapi', '/api/admin']) {
         for (const path of ['/setting/theme-style', '/diy/color_change/3/color_change']) {
           const legacy = await request(prefix, actors.manager, '', 'PUT', body, undefined, path);
-          expect(legacy.response.status).toBe(200); expect(legacy.body).toMatchObject({ status: prefix === '/adminapi' ? 501 : 404, data: null });
+          // The desktop compatibility PUT derives the choice only from the
+          // path and refuses an additional status in the submitted payload.
+          const code = prefix === '/api/admin' ? 404 : path === '/setting/theme-style' ? 501 : 400;
+          expect(legacy.response.status).toBe(200);
+          expect(legacy.body).toMatchObject({ status: code, data: null });
         }
       }
       expect(await f.snapshot()).toEqual(before);
