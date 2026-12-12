@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveSchemaDeclarations } from "./data-migration/schema-declaration-resolution.js";
 import { extractStaticMigrationSql } from "./data-migration/schema-source-extraction.js";
 import { comparePostgresDefinitions, parseCreateTables } from "./data-migration/schema-audit.js";
 import { proveStaticSqlConstants, proveExplicitMaintenancePair, sourceProofSha256,
@@ -310,7 +311,11 @@ function verifyManifestSuccessor(inputs: TrackedSourceProofInputs, historical: S
  * The live comparison uses the exact selected Git candidate.
  */
 export function collectSchemaConstantTransitionProof(workerRoot: string, candidateHead: string): SourceProofTransitionReport {
-  const currentInputs = readTrackedSourceProofInputs(workerRoot, candidateHead);
+  return deriveTransitionProof(workerRoot, readTrackedSourceProofInputs(workerRoot, candidateHead));
+}
+
+function deriveTransitionProof(workerRoot: string, currentInputs: TrackedSourceProofInputs): SourceProofTransitionReport {
+  const { candidateHead } = currentInputs;
   const transition = readProjectionTransitionFixture(workerRoot);
   // All three immutable fixture files must also be in the selected candidate;
   // the physical current fixture or an ad hoc old fixture is not sufficient.
@@ -397,10 +402,47 @@ export function readSchemaConstantSourceProofFixture(workerRoot: string): Source
   return JSON.parse(decoder.decode(readFileSync(resolve(workerRoot,BASELINE_FIXTURE)))) as SourceProofFixture;
 }
 
+/** Partition the still-unresolved source locations without changing the
+ * literal-only comparison, altering its exit status, or publishing SQL. */
+export function collectSchemaDeclarationResolution(workerRoot: string, candidateHead: string) {
+  const inputs = readTrackedSourceProofInputs(workerRoot, candidateHead);
+  for (const path of ["scripts/data-migration/schema-declaration-resolution.ts",
+    "scripts/data-migration/schema-constant-source-proof.ts", "scripts/schema-constant-source-proof-report.ts"]) {
+    const tracked = gitRead(inputs.root, "show", candidateHead + ":" + REPO_WORKER + path);
+    assert(decoder.decode(readFileSync(resolve(workerRoot, path))) === tracked,
+      "Declaration proof working copy differs from selected candidate");
+  }
+  const { current } = deriveTransitionProof(workerRoot, inputs);
+  const scan = resolveSchemaDeclarations(inputs.typescript.map(path => ({
+    sourceName: path.slice(REPO_WORKER.length), sourceText: inputs.inputs.get(path)!,
+  })));
+  const { originalUnresolved, provenDeclarations, provenTableNames, unresolved } = scan;
+  assert(originalUnresolved.length === current.existing.unresolved &&
+    scan.staticSqlLiterals.length === current.existing.staticLiterals &&
+    originalUnresolved.length === provenDeclarations.length + unresolved.length,
+    "Declaration source partition differs from the original scan");
+  const constants = new Set(current.proofMetadata.map(encodeMetadata));
+  assert(provenDeclarations.every(row => constants.has(encodeMetadata(row))),
+    "Declaration proof is outside the immutable constant cohort");
+  return {
+    version: 1, candidateHead, candidateTree: current.candidateTree, cohort: current.cohort,
+    interpretation: "supplemental-source-declarations-only",
+    originalComparison: current.existing,
+    originalUnresolvedSha256: sourceProofSha256(encodeMetadata(originalUnresolved)),
+    provenDeclarations, provenTableNames, unresolved,
+    strictGateChanged: false, installationEquivalenceProven: false, completeStaticExtractionProven: false,
+  };
+}
+
 export function main(args: readonly string[]=process.argv.slice(2)): void {
-  assert(args.length===2 && (args[0]==="--head" || args[0]==="--transition-head") && exactHash(args[1]),
-    "Usage: schema-constant-source-proof-report.ts --head|--transition-head <exact candidate SHA>");
+  assert(args.length===2 && ["--head","--transition-head","--declarations-head"].includes(args[0]) && exactHash(args[1]),
+    "Usage: schema-constant-source-proof-report.ts --head|--transition-head|--declarations-head <exact candidate SHA>");
   const workerRoot=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+  if (args[0] === "--declarations-head") {
+    const report = collectSchemaDeclarationResolution(workerRoot, args[1]);
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    return;
+  }
   if (args[0] === "--transition-head") {
     const transition=collectSchemaConstantTransitionProof(workerRoot,args[1]);
     process.stdout.write(JSON.stringify(transition,null,2)+"\n");

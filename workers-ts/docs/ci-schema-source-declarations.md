@@ -70,3 +70,15 @@ final-01 的三来源 proof 还缺 Worker package 后继、final-02 的 600 秒 
 固定角色完整原生收集仍慢，既有容量测试的 10 秒子进程／15 秒 case 期限未提高，也未删实际 collection 或改成假清单。已记录 Vitest 4.1.12 extends:true 多次加载根配置的候选成本，尚未 profile／验证因果，不能当作修复。
 
 完整归属维护 manifest／单次许可／原子切换、其他通知作者／角色／非微信发送及整体迁移继续未完成。没有生产 DDL／Env 切换、部署、真实微信或 Browser／Workerd／Hyperdrive 验收；用户／UID／权益／旧单／付款保持，未知归属不猜，跨 AppID 屏障与 runtime_ready=false 保留。
+
+## 含常量函数体的建表声明
+
+在 Worker 目录运行以下命令，按指定提交的完整文件核对声明。输出仅含来源、位置、表名和摘要。
+
+```bash
+node node_modules/tsx/dist/cli.mjs scripts/schema-constant-source-proof-report.ts --declarations-head "$(git rev-parse HEAD)"
+```
+
+`originalComparison` 保留原始审计统计。补充报告只识别同一文件中先定义的常量，要求完整建表语句位于第一次插值前，且每个插值只提供一个完整的美元引号函数体。所有候选都要与原有常量证明一致。表名冲突、重复引用、动态标识符和无法确定的表达式仍列入 `unresolved`。
+
+在本批 440 份 TypeScript 源码中，原始 649 项中有 47 项满足这些条件，涉及 60 张表，其余 602 项保留原始位置。报告不运行迁移、不向正式比较追加 SQL，也不证明目标数据库已安装这些表。原始 `schema-audit` 的失败条件保持不变。
