@@ -30,7 +30,11 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
   catch { throw new ValidateException('读取参数编码无效'); }
   const seen = new Set<string>();
   for (const [key, value] of searchParams) {
-    if (!key || seen.has(key) || /[\p{Cc}]/u.test(key + value)) throw new ValidateException('读取参数无效或重复');
+    // Only the two old array serializers may repeat a key. Their domain
+    // parsers also validate the values, length and mutually exclusive notations.
+    const array = (expected === '/adminapi/work/group_template_chat' && key === 'time[]' && searchParams.getAll(key).length === 2)
+      || (expected === '/adminapi/export/storeProduct' && ['cate_id[]', 'brand_id[]', 'store_label_id[]'].includes(key));
+    if (!key || (seen.has(key) && !array) || /[\p{Cc}]/u.test(key + value)) throw new ValidateException('读取参数无效或重复');
     seen.add(key);
   }
   await next();

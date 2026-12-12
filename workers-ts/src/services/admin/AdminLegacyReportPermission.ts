@@ -1,6 +1,10 @@
 // Explicit export actions are assignable through the permission tree only.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyExportActions = [
+  { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
+  { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
+  { path: '/adminapi/export/systemFormDataExport/:id', group: 'config', key: 'system_form.export', label: '导出脱敏答卷' },
+  { path: '/adminapi/export/divisionOrderExport', group: 'division', key: 'division.export', label: '导出事业部订单' },
   { path: '/adminapi/export/storeSeckill', group: 'activity', key: 'seckill_export.view', label: '导出秒杀商品' },
   { path: '/adminapi/export/storeBargain', group: 'activity', key: 'bargain_export.view', label: '导出砍价商品' },
   { path: '/adminapi/export/storeIntegralOrder', group: 'order', key: 'integral_order_export.view', label: '导出积分订单' },

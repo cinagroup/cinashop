@@ -5,6 +5,10 @@ import { AdminPermissionService, assertDelegablePermissions, normalizeRoleRules,
 import { financeMemoryPostgres } from './helpers/financePostgres';
 
 const grants = [
+  ['storeProduct', 'product', 'product.export'],
+  ['expressList', 'express', 'express.export'],
+  ['systemFormDataExport/:id', 'config', 'system_form.export'],
+  ['divisionOrderExport', 'division', 'division.export'],
   ['storeSeckill', 'activity', 'seckill_export.view'],
   ['storeBargain', 'activity', 'bargain_export.view'],
   ['storeIntegralOrder', 'order', 'integral_order_export.view'],

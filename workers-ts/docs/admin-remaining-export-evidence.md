@@ -1,10 +1,10 @@
 # 旧 Admin 导出证据复核
 
-复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。这里记录立项依据，未据此把任一入口计为已迁移或退役。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
+复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批中前四项已接入，其余七项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
 
 ## 有同类导出或明确调用端
 
-第 1、2 项已按[物流公司与答卷导出合同](admin-legacy-reference-export.md)实现，以下仍保留复核时的选型依据。
+第 1、2 项见[物流公司与答卷导出合同](admin-legacy-reference-export.md)，第 3、4 项见[平台商品导出](admin-legacy-product-export-contract.md)和[事业部订单导出](admin-division-order-export.md)。以下保留复核时的选型依据。
 
 1. **`expressList`（633）**。[供应商同名导出](../src/services/supplier/SupplierExportService.ts#L410) 有完整的两列合同。只读全局 `express_company` 中展示且启用的公司，按 `sort DESC,id ASC`，上限 1000 条，表头为物流公司名称、物流公司编码，键为 `name,code`。[平台承运商选择器](../src/services/admin/AdminLegacyOrderReadSupport.ts) 证实是同一目录，选择器的 2048 上限不取代导出上限。可按该合同单独绑定平台快递查看和导出权限，不接受供应商身份，不调用同步、电子面单或物流服务。
 2. **`systemFormDataExport/:id`（645）**。[系统表单页面](../../view/admin-ts/src/pages/config/SystemForms.vue#L607) 按当前模板和筛选逐页读取，每页 100 条、最多 5000 条，浏览器生成九列 CSV。已有明确的导出动作，但页面走的是现代列表。[旧答卷读取](../src/services/admin/AdminLegacySystemFormData.ts) 要求 `config.manage`，只承认未删模板与未删的来源 1、2，依据当前模板核对历史选项，隐藏自由文本、附件和联系方式。可以在独立导出授权下复用[脱敏合同](admin-system-form-legacy-operations.md#提交数据)，保留已隐藏标记，用户和手机号列留空。禁止直接将现代页面的原始用户与提交内容复制到新出口。
