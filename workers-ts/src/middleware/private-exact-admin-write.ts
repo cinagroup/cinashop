@@ -4,22 +4,31 @@ import { parseLevelActivationJson } from '@/services/admin/AdminLevelActivationI
 import { ValidateException } from '@/utils/errors';
 import { readBoundedUtf8Text } from '@/utils/request-body';
 
-/** Literal mounted path with one optional positive int32 ID. Never take write targets from query/body. */
-export const privateExactAdminWrite: MiddlewareHandler<{ Bindings: Env; Variables: AppVariables }> = async (c, next) => {
-  c.header('Cache-Control', 'private, no-store');
-  c.header('Pragma', 'no-cache');
-  const url = new URL(c.req.url);
-  let path = c.req.routePath;
-  if (path.endsWith('/:id')) {
-    const id = c.req.param('id');
-    if (!id || !/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)
-      throw new ValidateException('操作记录 ID 无效');
-    path = path.slice(0, -3) + id;
-  }
-  if (!['POST', 'PUT', 'DELETE'].includes(c.req.method) || url.pathname !== path || url.search)
-    throw new ValidateException('操作路径或参数无效');
-  await next();
-};
+type AdminMiddleware = MiddlewareHandler<{ Bindings: Env; Variables: AppVariables }>;
+
+function exactWrite(allowCreate: boolean): AdminMiddleware {
+  return async (c, next) => {
+    c.header('Cache-Control', 'private, no-store');
+    c.header('Pragma', 'no-cache');
+    const url = new URL(c.req.url);
+    const path = c.req.routePath.replace(/:(id|is_show|status)\b/gu, (_, key: string) => {
+      const value = c.req.param(key);
+      if (key === 'id') {
+        if (allowCreate && c.req.method === 'POST' && value === '0') return value;
+        if (!value || !/^[1-9][0-9]{0,9}$/u.test(value) || Number(value) > 2_147_483_647)
+          throw new ValidateException('操作记录 ID 无效');
+      } else if (value !== '0' && value !== '1') throw new ValidateException('操作状态无效');
+      return value;
+    });
+    if (!['POST', 'PUT', 'DELETE'].includes(c.req.method) || url.pathname !== path || url.search)
+      throw new ValidateException('操作路径或参数无效');
+    await next();
+  };
+}
+
+export const privateExactAdminWrite = exactWrite(false);
+/** Only for old POST save/:id actions using literal 0 to create. */
+export const privateExactAdminSave = exactWrite(true);
 
 export async function legacyWriteBody(request: Request, limit: number): Promise<Record<string, unknown>> {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(request.headers.get('content-type') ?? '')

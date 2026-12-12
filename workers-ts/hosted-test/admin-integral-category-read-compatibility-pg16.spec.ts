@@ -86,8 +86,12 @@ it("reads only group-5 integral definitions through exact historic Admin aliases
     for(const suffix of ["?page=01","?page=1&page=2","?limit=101","?page=10002&limit=1","?group=4","?name=a&name=b","/create","/01","/%31","/"+active+"?uid=1"]){
       const invalid=await request(legacy,suffix,view.token);expect(invalid.body.status,suffix).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
-    for(const [suffix,method] of [["","POST"],["/"+active,"POST"],["/"+active,"DELETE"],["/set_show/"+active+"/1","PUT"],["/"+active+"/extra","GET"]])
-      expect((await request(legacy,suffix,manager.token,method)).body.status).toBe(501);
+    for(const [suffix,method] of [["","POST"],["/"+active,"POST"],["/"+active,"DELETE"],["/set_show/"+active+"/1","PUT"]]){
+      expect((await request(legacy,suffix,manager.token,method)).body.status).toBe(400);
+      for(const token of [view.token,numeric.token,unrelated.token])
+        expect((await request(legacy,suffix,token,method)).body.status).toBe(400011);
+    }
+    expect((await request(legacy,"/"+active+"/extra",manager.token)).body.status).toBe(501);
     const head=await app.request(legacy+"/"+active,{method:"HEAD",headers:{Authorization:"Bearer "+view.token}},env);
     expect(head.status).toBe(200);expect(head.headers.get("Cache-Control")).toBe("private, no-store");expect(await head.text()).toBe("");
     expect(await snapshot()).toEqual(before);expect(mutate).not.toHaveBeenCalled();expect(network).not.toHaveBeenCalled();

@@ -32,7 +32,10 @@ describe("exact historic integral-category and discount-package definition reads
       [discount+"list","activity.view"],[discount+"info/:id","activity.view"],[discount+"info/2147483647","activity.view"]];
     for(const [path,key] of reads){
       for(const method of ["GET","HEAD"]){expect(legacyIntegralDiscountReadRequestPermission(method,path)).toBe(key);expect(requiredAdminPermission(method,path)).toBe(key);}
-      for(const method of ["POST","PUT","PATCH","DELETE","OPTIONS"])expect(requiredAdminPermission(method,path)).toBeNull();
+      for(const method of ["POST","PUT","PATCH","DELETE","OPTIONS"]){
+        const admitted=path.startsWith(integral) && (method==="POST" || method==="DELETE" && path!==integral);
+        expect(requiredAdminPermission(method,path)).toBe(admitted?"integral_category.manage":null);
+      }
     }
     for(const suffix of ["/create","/0","/01","/%31","/2147483648","/1.0","/1/extra","/:other","/1\n","/set_show/1/1","/"])
       expect(requiredAdminPermission("GET",integral+suffix)).toBeNull();
@@ -117,8 +120,11 @@ describe("exact historic integral-category and discount-package definition reads
       for(const path of [discount+"list?page=10001",discount+"list?type=2",discount+"list?uid=1",discount+"info/01",discount+"info/%38",discount+"info/8?uid=1"])
         expect((await read(path,"activity.view")).body.status,path).toBe(400);
       for(const [path,method,key] of [[integral,"POST","integral_category.manage"],[integral+"/7","POST","integral_category.manage"],
-        [integral+"/7","DELETE","integral_category.manage"],[integral+"/set_show/7/1","PUT","integral_category.manage"],
-        [discount+"set_status/8/1","GET","activity.manage"],[discount+"save","POST","activity.manage"],[discount+"del/8","DELETE","activity.manage"]])
+        [integral+"/7","DELETE","integral_category.manage"],[integral+"/set_show/7/1","PUT","integral_category.manage"]]){
+        expect((await read(path,key,method)).body.status).toBe(400);
+        expect((await read(path,"integral_category.view",method)).body.status).toBe(400011);
+      }
+      for(const [path,method,key] of [[discount+"set_status/8/1","GET","activity.manage"],[discount+"save","POST","activity.manage"],[discount+"del/8","DELETE","activity.manage"]])
         expect((await read(path,key,method)).body.status).toBe(501);
       expect(ilist).toHaveBeenCalledTimes(2);expect(idetail).toHaveBeenCalledTimes(2);expect(dlist).toHaveBeenCalledTimes(2);expect(ddetail).toHaveBeenCalledTimes(2);
       for(const spy of [imutate,dsave,dstatus,dremove,dproducts,dlabels])expect(spy).not.toHaveBeenCalled();
@@ -128,10 +134,13 @@ describe("exact historic integral-category and discount-package definition reads
       }
     }finally{vi.restoreAllMocks();}
   });
-  it("registers exactly four historic reads, not old writes/forms or new selection routes",()=>{
+  it("keeps the four historic readers isolated from the four versioned category writes",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),controller=readFileSync("src/controllers/api/v1/AdminIntegralDiscountReadCompatibilityController.ts","utf8");
     expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/marketing\/(?:integral\/category|discounts\/)[^\"]*)"/g)].map(m=>[m[1],m[2]])).toEqual([
-      ["get","/marketing/integral/category"],["get","/marketing/integral/category/:id"],["get","/marketing/discounts/list"],["get","/marketing/discounts/info/:id"],
+      ["get","/marketing/integral/category"],["get","/marketing/integral/category/:id"],
+      ["post","/marketing/integral/category"],["post","/marketing/integral/category/:id"],
+      ["delete","/marketing/integral/category/:id"],["put","/marketing/integral/category/set_show/:id/:is_show"],
+      ["get","/marketing/discounts/list"],["get","/marketing/discounts/info/:id"],
     ]);
     for(const target of ["Integral.list(c)","Integral.detail(c)","Discount.list(c)","Discount.detail(c)"])expect(controller).toContain("return "+target);
     for(const target of ["Integral.create","Integral.update","Integral.status","Integral.remove","Discount.save","Discount.setStatus","Discount.remove","Discount.productOptions","Discount.labelOptions"])expect(controller).not.toContain(target);

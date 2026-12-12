@@ -61,8 +61,11 @@ describe("exact historical integral product and coupon definition readers", () =
       }
       for (const verb of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) expect(requiredAdminPermission(verb, path)).toBeNull();
     }
-    for (const path of [integralDetail.slice(0, -1), integralList + "/", integralDetail + "statistics", integralDetail + "batch",
-      integralDetail + "order/list", integralDetail + "0", integralDetail + "01", integralDetail + "2147483648", integralDetail + "%31",
+    expect(requiredAdminPermission("GET", integralDetail.slice(0,-1))).toBe("integral_log.view");
+    expect(requiredAdminPermission("GET", integralDetail + "statistics")).toBe("integral_log.view");
+    expect(requiredAdminPermission("GET", integralDetail + "order/list")).toBe("order.view");
+    expect(requiredAdminPermission("POST", integralDetail + "batch")).toBe("integral_batch.manage");
+    for (const path of [integralList + "/", integralDetail + "batch", integralDetail + "0", integralDetail + "01", integralDetail + "2147483648", integralDetail + "%31",
       integralDetail + "1/extra", integralDetail + "1\n", template + "/", issue + "/1", "/adminapi/marketing/coupon/user",
       "/adminapi/marketing/coupon/grant", "/adminapi/marketing/coupon/copy/1", "/adminapi/marketing/coupon/status/1/0",
       "marketing/coupon/list", "/marketing/integral_product", "/api/admin/marketing/coupon/list", "/ADMINAPI/marketing/coupon/released",
@@ -177,9 +180,12 @@ describe("exact historical integral product and coupon definition readers", () =
       expect(detail.body.status).toBe(200); expect(detail.body.data).toEqual(integralRow); expect(detail.cache).toBe("private, no-store");
       expect((await req(integralDetail + "7", "integral_category.manage")).body.status).toBe(400011);
       for (const id of ["0", "01", "2147483648", "7?status=0", "7?uid=1"]) expect((await req(integralDetail + id, "activity.view")).body.status, id).toBe(400);
+      for (const path of [integralDetail.slice(0,-1), integralDetail + "statistics", integralDetail + "order/list", integralDetail + "order/chart"])
+        expect((await req(path, "activity.manage", "GET")).body.status).toBe(400011);
+      expect((await req(integralDetail + "batch", "integral_batch.manage", "POST")).body.status).toBe(400);
+      expect((await req(integralDetail + "batch", "activity.manage", "POST")).body.status).toBe(400011);
       for (const [path, method, key] of [
-        [integralDetail.slice(0, -1), "GET", "activity.manage"], [integralDetail + "statistics", "GET", "activity.manage"], [integralDetail + "batch", "POST", "integral_batch.manage"],
-        [integralDetail + "7", "POST", "activity.manage"], [integralDetail + "7", "DELETE", "activity.manage"], [integralDetail + "order/list", "GET", "activity.manage"],
+        [integralDetail + "7", "POST", "activity.manage"], [integralDetail + "7", "DELETE", "activity.manage"],
         [template, "POST", "coupon_template.manage"], [issue, "POST", "coupon.manage"], [issue + "/7", "DELETE", "coupon.manage"],
         ["/adminapi/marketing/coupon/status/7/1", "GET", "coupon.manage"], ["/adminapi/marketing/coupon/copy/7", "GET", "coupon.manage"],
         ["/adminapi/marketing/coupon/released/issue_log/7", "GET", "coupon_record.view"], ["/adminapi/marketing/coupon/user", "GET", "coupon_record.view"],

@@ -1,7 +1,6 @@
 import type { Context } from 'hono';
-import { sql } from 'drizzle-orm';
 import type { AppVariables, Env } from '@/env';
-import { createContainerFromDb, withTx, type Container } from '@/lib/di';
+import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { AdminCommissionReadService } from '@/services/admin/AdminCommissionReadService';
 import { AdminIntegralLogService, parseAdminIntegralLogQuery } from '@/services/admin/AdminIntegralLogService';
@@ -13,16 +12,6 @@ import { parseAdminCapitalFlowQuery } from './AdminCapitalFlowController';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
 
-// Bind count, rows and any auxiliary reads to one immutable statement view.
-function snapshot<T>(c: C, read: (container: Container) => Promise<T>) {
-  return withTx(c.get('container'), async tx => {
-    await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
-    await tx.execute(sql`SELECT set_config('statement_timeout',
-      least(nullif((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text||'ms',true)`);
-    return read(createContainerFromDb(tx));
-  });
-}
-
 function filters(c: C, allowed: readonly string[]) {
   const params = new URL(c.req.url).searchParams;
   for (const key of params.keys()) {
@@ -33,12 +22,17 @@ function filters(c: C, allowed: readonly string[]) {
 
 export async function money(c: C) {
   const query = parseAdminUserMoneyLedgerQuery(new URL(c.req.url).searchParams);
-  return jsonOk(c, await snapshot(c, db => new AdminUserMoneyLedgerService(db).list(query)));
+  return jsonOk(c, await adminReadSnapshot(c.get('container'), db => new AdminUserMoneyLedgerService(db).list(query)));
 }
 
 export async function points(c: C) {
   const query = parseAdminIntegralLogQuery(filters(c, ['page', 'limit', 'keyword', 'type', 'start', 'stop']));
-  return jsonOk(c, await snapshot(c, db => new AdminIntegralLogService(db).list(query)));
+  return jsonOk(c, await adminReadSnapshot(c.get('container'), db => new AdminIntegralLogService(db).list(query)));
+}
+
+export async function pointStatistics(c: C) {
+  const query = parseAdminIntegralLogQuery(filters(c, ['keyword', 'type', 'start', 'stop']));
+  return jsonOk(c, await adminReadSnapshot(c.get('container'), db => new AdminIntegralLogService(db).statistics(query)));
 }
 
 export async function commissionUser(c: C) {
@@ -54,7 +48,7 @@ export async function commissionRecords(c: C) {
 
 export async function flow(c: C) {
   const query = parseAdminCapitalFlowQuery(filters(c, ['trading_type', 'keywords', 'ids', 'start', 'stop', 'page', 'limit', 'export']));
-  return jsonOk(c, await snapshot(c, db => new CapitalFlowService(db).adminList(query)));
+  return jsonOk(c, await adminReadSnapshot(c.get('container'), db => new CapitalFlowService(db).adminList(query)));
 }
 
 export async function mark(c: C) {

@@ -3,6 +3,14 @@
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/finance/extract', 'extract.view'],
+  ['/adminapi/supplier/home/header', 'supplier_order_statistics.view'],
+  ['/adminapi/supplier/home/order', 'supplier_order_statistics.view'],
+  ['/adminapi/supplier/home/order_channel', 'supplier_order_statistics.view'],
+  ['/adminapi/supplier/home/order_type', 'supplier_order_statistics.view'],
+  ['/adminapi/supplier/home/supplier', 'supplier_order_statistics.view'],
+  ['/adminapi/supplier/flowing_water/list', 'supplier_capital.view'],
+  ['/adminapi/export/supplierWaterExport', 'supplier_capital.view'],
   ['/adminapi/order/invoice/chart', 'invoice.view'],
   ['/adminapi/order/invoice/list', 'invoice.view'],
   ['/adminapi/order/invoice_order_info/:id', 'invoice.view'],
@@ -12,9 +20,14 @@ const reads = new Map([
   ['/adminapi/finance/finance/user_info/:id', 'commission.view'],
   ['/adminapi/finance/finance/extract_list/:id', 'commission.view'],
   ['/adminapi/finance/flow/get_list', 'capital_flow.view'],
-  ['/adminapi/marketing/point_record', 'integral_log.view'],
+  ['/adminapi/marketing/integral', 'integral_log.view'],
+  ['/adminapi/marketing/integral/statistics', 'integral_log.view'],
+  ['/adminapi/marketing/integral/order/list', 'order.view'],
+  ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
+  ['/adminapi/marketing/integral/batch', ['POST', 'integral_batch.manage']],
   ['/adminapi/order/invoice/set/:id', ['POST', 'invoice.manage']],
   ['/adminapi/finance/flow/set_mark/:id', ['POST', 'capital_flow.manage']],
 ]);

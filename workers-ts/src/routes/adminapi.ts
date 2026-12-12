@@ -45,8 +45,9 @@ import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreatio
 import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
 import * as AdminGeographicDefinitionCompatibility from "@/controllers/api/v1/AdminGeographicDefinitionCompatibilityController";
 import { adminRuntimeAuthMiddleware } from "@/middleware/admin-runtime-auth";
-import { privateExactAdminWrite } from "@/middleware/private-exact-admin-write";
+import { privateExactAdminSave, privateExactAdminWrite } from "@/middleware/private-exact-admin-write";
 import * as AdminSpeechcraftWrite from "@/controllers/api/v1/AdminSpeechcraftWriteController";
+import * as AdminLegacyIntegral from "@/controllers/api/v1/AdminLegacyIntegralController";
 import * as AdminLegacyLedger from "@/controllers/api/v1/AdminLegacyLedgerController";
 import { privateExactAdminRead } from "@/middleware/private-exact-admin-read";
 import { upgradeStaffNotification } from "@/services/notification/StaffNotificationGateway";
@@ -908,8 +909,17 @@ adminapiRoutes.get("/activity/seckill", adminAuth, AdminCrud.adminSeckillList);
 adminapiRoutes.get("/marketing/integral-categories", adminAuth, AdminIntegralCategory.list);
 adminapiRoutes.get("/marketing/recharge-quotas", adminAuth, AdminRechargeQuota.list);
 adminapiRoutes.get("/marketing/integral-categories/:id", adminAuth, AdminIntegralCategory.detail);
+adminapiRoutes.get("/marketing/integral", privateExactAdminRead, adminAuth, AdminLegacyLedger.points);
+adminapiRoutes.get("/marketing/integral/statistics", privateExactAdminRead, adminAuth, AdminLegacyLedger.pointStatistics);
+adminapiRoutes.get("/marketing/integral/order/list", privateExactAdminRead, adminAuth, AdminLegacyIntegral.orders);
+adminapiRoutes.get("/marketing/integral/order/chart", privateExactAdminRead, adminAuth, AdminLegacyIntegral.chart);
+adminapiRoutes.post("/marketing/integral/batch", privateExactAdminWrite, adminAuth, AdminLegacyIntegral.batch);
 adminapiRoutes.get("/marketing/integral/category", AdminIntegralDiscountReadCompatibility.privateResponse, adminAuth, AdminIntegralDiscountReadCompatibility.integralList);
 adminapiRoutes.get("/marketing/integral/category/:id", AdminIntegralDiscountReadCompatibility.privateResponse, adminAuth, AdminIntegralDiscountReadCompatibility.integralDetail);
+adminapiRoutes.post("/marketing/integral/category", privateExactAdminWrite, adminAuth, AdminLegacyIntegral.create);
+adminapiRoutes.post("/marketing/integral/category/:id", privateExactAdminWrite, adminAuth, AdminLegacyIntegral.update);
+adminapiRoutes.delete("/marketing/integral/category/:id", privateExactAdminWrite, adminAuth, AdminLegacyIntegral.remove);
+adminapiRoutes.put("/marketing/integral/category/set_show/:id/:is_show", privateExactAdminWrite, adminAuth, AdminLegacyIntegral.visibility);
 adminapiRoutes.get("/marketing/recharge-quotas/:id", adminAuth, AdminRechargeQuota.detail);
 adminapiRoutes.post("/marketing/integral-categories", adminAuth, AdminIntegralCategory.create);
 adminapiRoutes.post("/marketing/recharge-quotas", adminAuth, AdminRechargeQuota.create);
@@ -1216,6 +1226,12 @@ adminapiRoutes.get("/marketing/seckill/statistics/head/:id", privateExactAdminRe
 adminapiRoutes.get("/marketing/seckill/statistics/people/:id", privateExactAdminRead, adminAuth, AdminSeckillStatistics.people);
 adminapiRoutes.get("/marketing/seckill/statistics/order/:id", privateExactAdminRead, adminAuth, AdminSeckillStatistics.orders);
 adminapiRoutes.get("/marketing/seckill/:id", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.activityDetail);
+adminapiRoutes.post("/marketing/seckill/time/:id", privateExactAdminSave, adminAuth, AdminSeckillTime.legacySave);
+adminapiRoutes.delete("/marketing/seckill/time/:id", privateExactAdminWrite, adminAuth, AdminSeckillTime.legacyRemove);
+adminapiRoutes.put("/marketing/seckill/time/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminSeckillTime.legacyStatus);
+adminapiRoutes.post("/marketing/seckill/:id", privateExactAdminSave, adminAuth, AdminSeckillActivity.legacySave);
+adminapiRoutes.delete("/marketing/seckill/:id", privateExactAdminWrite, adminAuth, AdminSeckillActivity.legacyRemove);
+adminapiRoutes.put("/marketing/seckill/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminSeckillActivity.legacyStatus);
 adminapiRoutes.post("/activity/seckill-activities", adminAuth, AdminSeckillActivity.create);
 adminapiRoutes.put("/activity/seckill-activities/:id", adminAuth, AdminSeckillActivity.update);
 adminapiRoutes.put("/activity/seckill-activities/:id/status", adminAuth, AdminSeckillActivity.status);
@@ -1289,6 +1305,7 @@ adminapiRoutes.get("/system_menus/tree", adminAuth, AdminCrud.adminSystemPermiss
 
 // ─── 提现审核 (M17) ─────────────────────────────────────────
 adminapiRoutes.get("/extract/list", adminAuth, AdminCrud.adminExtractList);
+adminapiRoutes.get("/finance/extract", privateExactAdminRead, adminAuth, AdminWithdrawalDirectory.directory);
 adminapiRoutes.get("/extract/directory", adminAuth, AdminWithdrawalDirectory.directory);
 adminapiRoutes.get("/extract/directory/:id/media", adminAuth, AdminWithdrawalDirectory.media);
 adminapiRoutes.post("/extract/status/:id", adminAuth, AdminCrud.adminExtractStatus);
@@ -1307,6 +1324,14 @@ adminapiRoutes.get("/supplier/bill-screen/details", adminAuth, AdminSupplierBill
 adminapiRoutes.get("/supplier/bill-screen/export", adminAuth, AdminSupplierBillScreen.exportBill);
 
 // Independent Admin supplier flowing-water screen, including guarded remarks.
+adminapiRoutes.get("/supplier/home/header", privateExactAdminRead, adminAuth, AdminSupplierOrderStatisticsScreen.summary);
+adminapiRoutes.get("/supplier/home/order", privateExactAdminRead, adminAuth, AdminSupplierOrderStatisticsScreen.trend);
+adminapiRoutes.get("/supplier/home/order_channel", privateExactAdminRead, adminAuth, AdminSupplierOrderStatisticsScreen.channel);
+adminapiRoutes.get("/supplier/home/order_type", privateExactAdminRead, adminAuth, AdminSupplierOrderStatisticsScreen.type);
+adminapiRoutes.get("/supplier/home/supplier", privateExactAdminRead, adminAuth, AdminSupplierOrderStatisticsScreen.supplierTable);
+adminapiRoutes.get("/supplier/flowing_water/list", privateExactAdminRead, adminAuth, AdminSupplierCapitalScreen.list);
+adminapiRoutes.get("/export/supplierWaterExport", privateExactAdminRead, adminAuth, AdminSupplierCapitalScreen.legacyExport);
+adminapiRoutes.put("/supplier/flowing_water/mark/:id", privateExactAdminWrite, adminAuth, AdminSupplierCapitalScreen.legacyRemark);
 adminapiRoutes.get("/supplier/capital-screen/suppliers", adminAuth, AdminSupplierCapitalScreen.suppliers);
 adminapiRoutes.get("/supplier/capital-screen/list", adminAuth, AdminSupplierCapitalScreen.list);
 adminapiRoutes.get("/supplier/capital-screen/export", adminAuth, AdminSupplierCapitalScreen.exportCapital);
@@ -1612,7 +1637,6 @@ adminapiRoutes.get("/finance/finance/user_info/:id", privateExactAdminRead, admi
 adminapiRoutes.get("/finance/finance/extract_list/:id", privateExactAdminRead, adminAuth, AdminLegacyLedger.commissionRecords);
 adminapiRoutes.get("/finance/flow/get_list", privateExactAdminRead, adminAuth, AdminLegacyLedger.flow);
 adminapiRoutes.post("/finance/flow/set_mark/:id", privateExactAdminWrite, adminAuth, AdminLegacyLedger.mark);
-adminapiRoutes.get("/marketing/point_record", privateExactAdminRead, adminAuth, AdminLegacyLedger.points);
 adminapiRoutes.get("/export/userFinance", privateExactAdminRead, adminAuth, AdminUserMoneyLedger.exportManifest);
 adminapiRoutes.get("/export/userPoint", privateExactAdminRead, adminAuth, AdminIntegralLog.exportManifest);
 adminapiRoutes.get("/finance/recharge", privateExactAdminRead, adminAuth, AdminRechargeOrder.list);

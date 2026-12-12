@@ -208,8 +208,11 @@ it("reads only the current bounded integral and coupon definitions with distinct
     for (const suffix of ["0", "01", "2147483648", active + "?uid=1", active + "?status=1"]) {
       const invalid = await request(detail + suffix, activity.token); expect(invalid.body.status, suffix).toBe(400); expect(invalid.body.data).toBeNull();
     }
-    for (const [path, method, token] of [[root + "integral", "GET", manager.token], [detail + "statistics", "GET", manager.token], [detail + "order/list", "GET", manager.token],
-      [detail + "batch", "POST", batch.token], [detail + active, "DELETE", manager.token], [detail + active, "POST", manager.token],
+    for (const path of [root + "integral", detail + "statistics", detail + "order/list", detail + "order/chart"])
+      expect((await request(path, manager.token)).body.status).toBe(400011);
+    expect((await request(detail + "batch", batch.token, "POST")).body.status).toBe(400);
+    expect((await request(detail + "batch", manager.token, "POST")).body.status).toBe(400011);
+    for (const [path, method, token] of [[detail + active, "DELETE", manager.token], [detail + active, "POST", manager.token],
       [legacyTemplate, "POST", tmanager.token], [legacyIssue, "POST", imanager.token], [legacyIssue + "/" + issueProduct, "DELETE", imanager.token],
       [relations + "status/1/1", "GET", imanager.token], [relations + "copy/1", "GET", imanager.token], [relations + "user", "GET", record.token],
       [relations + "grant", "GET", record.token], [legacyIssue + "/issue_log/" + issueProduct, "GET", record.token]])

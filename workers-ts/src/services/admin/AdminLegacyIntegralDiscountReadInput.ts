@@ -21,7 +21,16 @@ function admittedId(value: string, routePermission: boolean) {
 
 /** Mounted request authority only; neither old numeric menu metadata nor
  * generic marketing paths acquire a new business permission. */
-export function legacyIntegralDiscountReadRequestPermission(method: string, path: string): "integral_category.view" | "activity.view" | null {
+export function legacyIntegralDiscountReadRequestPermission(method: string, path: string): "integral_category.view" | "integral_category.manage" | "activity.view" | null {
+  const verb = method.toUpperCase();
+  if (path === INTEGRAL && verb === "POST") return "integral_category.manage";
+  if (path.startsWith(INTEGRAL + "/") && ["POST", "DELETE"].includes(verb)
+    && admittedId(path.slice(INTEGRAL.length + 1), true)) return "integral_category.manage";
+  if (verb === "PUT" && path.startsWith(INTEGRAL + "/set_show/")) {
+    const parts = path.slice(INTEGRAL.length + "/set_show/".length).split("/");
+    if (parts.length === 2 && (parts[0] === ":id" && parts[1] === ":is_show"
+      || admittedId(parts[0], false) && ["0", "1"].includes(parts[1]))) return "integral_category.manage";
+  }
   if (!["GET", "HEAD"].includes(method.toUpperCase())) return null;
   if (path === INTEGRAL) return "integral_category.view";
   if (path.startsWith(INTEGRAL + "/") && admittedId(path.slice(INTEGRAL.length + 1), true)) return "integral_category.view";

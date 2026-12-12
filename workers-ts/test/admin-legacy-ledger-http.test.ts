@@ -25,13 +25,15 @@ const routes = [
     { uid: 11, number: '4.25', spread_name: '上级' }],
   ['/finance/finance/extract_list/11', '/finance/commissions/11/records', commission,
     { count: 2, list: [{ id: 56, pm: 0, number: '0.75' }, { id: 55, pm: 1, number: '5.00' }] }],
-  ['/marketing/point_record', '/marketing/user-point/logs', points,
+  ['/marketing/integral', '/marketing/user-point/logs', points,
     { count: 1, limit: 15, list: [{ id: 3, number: '9', balance: '19' }] }],
   ['/finance/flow/get_list', '/flow/get_list', flow, { count: 1, list: [{ id: 6, price: '-3.75', trading_type: '订单退款' }] }],
   ['/export/userFinance', '/finance/user-money-ledger/export', moneyExport, { count: 2, export: [
     { uid: '11', pm: '-1.20', mark: "'=A1" }, { uid: '11', pm: '7.00' }] }],
   ['/export/userPoint', '/marketing/user-point/export', pointExport, { count: 1, export: [
     { id: '3', number: '9', nickname: "'+示例%_" }] }],
+  ['/marketing/integral/statistics', '/marketing/user-point/statistics', points,
+    { sign_count: '1', sign_integral: '9', used_integral: '0', total_integral: '9' }],
 ] as const;
 const mark = '/finance/flow/set_mark/';
 const opaque = [routes[2][0], routes[3][0], routes[4][0], routes[5][0], routes[6][0], mark + '6']
@@ -60,7 +62,7 @@ describe('legacy Admin finance, point and cashflow HTTP contracts', () => {
       { id: 5, uid: 11, type: 'sign', title: '排除类型', number: '99.00' },
     ]);
     await f.db.insert(userBill).values([
-      { id: 3, uid: 11, category: 'integral', type: 'sign', number: '9.25', balance: '19.99' },
+      { id: 3, uid: 11, category: 'integral', type: 'sign', pm: 1, number: '9.25', balance: '19.99' },
       { id: 4, uid: 11, category: 'now_money', type: 'sign', number: '99.00' },
     ]);
     await f.db.insert(userBrokerage).values([
