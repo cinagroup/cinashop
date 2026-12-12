@@ -190,3 +190,9 @@ export class AdminRechargeOrderService {
     });
   }
 }
+
+/** Export uses the list filters, never the paid-only statistics override. */
+export function rechargeExportFilter(parameters: URLSearchParams) {
+  const query = parseQuery(parameters);
+  return { query, where: and(...conditions(query)), labels: [...rechargeTypeLabels] };
+}

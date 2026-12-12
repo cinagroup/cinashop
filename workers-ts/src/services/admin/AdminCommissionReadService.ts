@@ -216,3 +216,8 @@ export class AdminCommissionReadService {
     });
   }
 }
+
+export function commissionExportFilter(parameters: URLSearchParams) {
+  const query = listQuery(parameters);
+  return { query, where: and(...commissionConditions(query)) };
+}

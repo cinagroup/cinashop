@@ -582,3 +582,8 @@ export class AdminInvoiceService {
     });
   }
 }
+
+export function invoiceExportPage(parameters: URLSearchParams) {
+  const query = parseQuery(parameters);
+  return { query, where: invoicePredicate(query) };
+}
