@@ -9,6 +9,7 @@ import * as ProductLabelAuthor from '@/controllers/api/v1/AdminProductLabelAutho
 import * as UserLabelAuthor from '@/controllers/api/v1/AdminUserLabelAuthorController';
 import * as LevelAuthor from '@/controllers/api/v1/AdminLevelAuthorController';
 import * as LevelAttachment from '@/controllers/api/v1/AdminLevelAttachmentController';
+import * as AdminLegacyExpress from '@/controllers/api/v1/AdminLegacyExpressController';
 import * as ExpressAuthor from '@/controllers/api/v1/AdminExpressController';
 /**
  * Admin 前端兼容路由 (VUE_APP_API_URL 指向 Workers)
@@ -42,6 +43,9 @@ import * as ExpressAuthor from '@/controllers/api/v1/AdminExpressController';
 import { Hono } from "hono";
 import { privateRefundOperationResponse, retiredAdminRefundMutation as adminRefundMutationUnavailable } from '@/controllers/api/v1/AdminRefundOperationController';
 import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreationController';
+import * as AdminLegacyCatalogExport from '@/controllers/api/v1/AdminLegacyCatalogExportController';
+import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinanceExportController';
+import * as AdminLegacySignDay from "@/controllers/api/v1/AdminLegacySignDayController";
 import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
 import * as AdminLegacyMembershipScan from "@/controllers/api/v1/AdminLegacyMembershipScanController";
 import * as AdminLegacyOrderWriteoff from "@/controllers/api/v1/AdminLegacyOrderWriteoffController";
@@ -227,6 +231,7 @@ export const adminapiRoutes = new Hono<{
 const adminAuth = adminRuntimeAuthMiddleware();
 for (const path of ['/product/generate_attr/*', '/product/product/:id', '/product/del/:id', '/product/product/verify/*', '/product/product/remove/*', '/product/product/get_verify/*', '/product/product/set_verify/*', '/product/brand', '/product/brand/*', '/brand/*', '/product/category', '/product/category/*', '/category/*',
   '/setting/group_data', '/setting/group_data/*', '/setting/operational_group_data', '/setting/operational_group_data/*', '/erp/connections', '/erp/connections/*',
+  '/freight/express', '/freight/express/*',
   '/config_class', '/config_class/*', '/setting/config_class', '/setting/config_class/*']) {
   adminapiRoutes.use(path, async (c, next) => {
     c.header('Cache-Control', 'private, no-store');
@@ -1019,6 +1024,14 @@ adminapiRoutes.delete("/marketing/integral-categories/:id", adminAuth, AdminInte
 adminapiRoutes.delete("/marketing/recharge-quotas/:id", adminAuth, AdminRechargeQuota.remove);
 
 // Fixed legacy sign_day_num management; real sign rewards remain separate.
+adminapiRoutes.get("/setting/sign_data/header", privateExactAdminRead, adminAuth, AdminLegacySignDay.header);
+adminapiRoutes.get("/setting/sign_data/create", privateExactAdminRead, adminAuth, AdminLegacySignDay.createForm);
+adminapiRoutes.get("/setting/sign_data", privateExactAdminRead, adminAuth, AdminLegacySignDay.list);
+adminapiRoutes.get("/setting/sign_data/:id/edit", privateExactAdminRead, adminAuth, AdminLegacySignDay.editForm);
+adminapiRoutes.post("/setting/sign_data", privateExactAdminWrite, adminAuth, AdminLegacySignDay.create);
+adminapiRoutes.put("/setting/sign_data/:id", privateExactAdminWrite, adminAuth, AdminLegacySignDay.update);
+adminapiRoutes.delete("/setting/sign_data/:id", privateExactAdminWrite, adminAuth, AdminLegacySignDay.remove);
+adminapiRoutes.put("/setting/sign_data/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminLegacySignDay.status);
 adminapiRoutes.get("/marketing/sign-day-config", adminAuth, AdminSignDayConfig.adminSignDayConfigList);
 adminapiRoutes.get("/marketing/sign-day-config/receipts/:requestId", adminAuth, AdminSignDayConfig.adminSignDayConfigReceipt);
 adminapiRoutes.get("/marketing/sign-day-config/:id", adminAuth, AdminSignDayConfig.adminSignDayConfigDetail);
@@ -1296,6 +1309,9 @@ adminapiRoutes.delete("/activity/seckill-times/:id", adminAuth, AdminSeckillTime
 adminapiRoutes.get("/activity/seckill-activities", adminAuth, AdminSeckillActivity.list);
 adminapiRoutes.get("/activity/combinations", adminAuth, AdminCombination.list);
 adminapiRoutes.get("/activity/combinations/export", adminAuth, AdminCombinationStatistics.exportManifest);
+adminapiRoutes.get("/export/storeSeckill", privateExactAdminRead, adminAuth, AdminLegacyCatalogExport.seckill);
+adminapiRoutes.get("/export/storeBargain", privateExactAdminRead, adminAuth, AdminLegacyCatalogExport.bargain);
+adminapiRoutes.get("/export/storeIntegralOrder", privateExactAdminRead, adminAuth, AdminLegacyCatalogExport.integralOrders);
 adminapiRoutes.get("/export/storeCombination", privateExactAdminRead, adminAuth, AdminCombinationStatistics.exportManifest);
 adminapiRoutes.get("/activity/bargain-records", adminAuth, AdminBargainRecords.records);
 adminapiRoutes.get("/activity/bargain-records/:recordId/helpers", adminAuth, AdminBargainRecords.helpers);
@@ -1532,6 +1548,8 @@ adminapiRoutes.post("/express/author/resolve", adminAuth, ExpressAuthor.resolve)
 adminapiRoutes.get("/express/author/receipt/:operationId", adminAuth, ExpressAuthor.receipt);
 adminapiRoutes.get("/freight/express", adminAuth, ExpressAuthor.legacyList);
 adminapiRoutes.get("/freight/express/sync_express", adminAuth, ExpressAuthor.sync);
+adminapiRoutes.get("/freight/express/create", privateExactAdminRead, adminAuth, AdminLegacyExpress.createForm);
+adminapiRoutes.get("/freight/express/:id", privateExactAdminRead, adminAuth, AdminLegacyExpress.detail);
 adminapiRoutes.get("/freight/express/:id/edit", adminAuth, ExpressAuthor.form);
 adminapiRoutes.put("/freight/express/set_status/:id/:status", adminAuth, ExpressAuthor.show);
 adminapiRoutes.post("/freight/express", adminAuth, ExpressAuthor.save);
@@ -1796,6 +1814,9 @@ adminapiRoutes.get("/finance/finance/user_info/:id", privateExactAdminRead, admi
 adminapiRoutes.get("/finance/finance/extract_list/:id", privateExactAdminRead, adminAuth, AdminLegacyLedger.commissionRecords);
 adminapiRoutes.get("/finance/flow/get_list", privateExactAdminRead, adminAuth, AdminLegacyLedger.flow);
 adminapiRoutes.post("/finance/flow/set_mark/:id", privateExactAdminWrite, adminAuth, AdminLegacyLedger.mark);
+adminapiRoutes.get("/export/userRecharge", privateExactAdminRead, adminAuth, AdminLegacyFinanceExport.userRecharge);
+adminapiRoutes.get("/export/userCommission", privateExactAdminRead, adminAuth, AdminLegacyFinanceExport.userCommission);
+adminapiRoutes.get("/export/invoiceExport", privateExactAdminRead, adminAuth, AdminLegacyFinanceExport.invoiceExport);
 adminapiRoutes.get("/export/userFinance", privateExactAdminRead, adminAuth, AdminUserMoneyLedger.exportManifest);
 adminapiRoutes.get("/export/userPoint", privateExactAdminRead, adminAuth, AdminIntegralLog.exportManifest);
 adminapiRoutes.get("/finance/recharge", privateExactAdminRead, adminAuth, AdminRechargeOrder.list);

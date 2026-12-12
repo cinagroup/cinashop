@@ -1,8 +1,20 @@
+// Explicit export actions are assignable through the permission tree only.
+// Do not create new page/path fallbacks or reinterpret old numeric menu ids.
+export const legacyExportActions = [
+  { path: '/adminapi/export/storeSeckill', group: 'activity', key: 'seckill_export.view', label: '导出秒杀商品' },
+  { path: '/adminapi/export/storeBargain', group: 'activity', key: 'bargain_export.view', label: '导出砍价商品' },
+  { path: '/adminapi/export/storeIntegralOrder', group: 'order', key: 'integral_order_export.view', label: '导出积分订单' },
+  { path: '/adminapi/export/userRecharge', group: 'recharge_order', key: 'recharge_order.export', label: '导出充值订单' },
+  { path: '/adminapi/export/userCommission', group: 'commission', key: 'commission.export', label: '导出佣金记录' },
+  { path: '/adminapi/export/invoiceExport', group: 'invoice', key: 'invoice.export', label: '导出发票' },
+] as const;
+
 /**
  * HTTP entries only. The original API menu resolver must retain its own
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ...legacyExportActions.map(row => [row.path, row.key] as const),
   ['/adminapi/user/member_scan', 'paid_membership.view'],
   ['/adminapi/city', 'config.view'],
   ['/adminapi/file/get/way_data', 'attachment.view'],
@@ -130,6 +142,29 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const freight = '/adminapi/freight/express/';
+  if (path.startsWith(freight) && ['GET', 'HEAD'].includes(method.toUpperCase())) {
+    const id = path.slice(freight.length);
+    if (id === 'create') return 'express.manage';
+    if (id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2_147_483_647)) return 'express.view';
+    // Keep the older sync and edit routes under their own permission resolver.
+    return undefined;
+  }
+  const sign = '/adminapi/setting/sign_data';
+  if (path === sign || path.startsWith(sign + '/')) {
+    const suffix = path.slice(sign.length);
+    const verb = method.toUpperCase();
+    const read = verb === 'GET' || verb === 'HEAD';
+    if (!suffix) return read ? 'sign_day_config.view' : verb === 'POST' ? 'sign_day_config.manage' : null;
+    if (read && ['/header', '/create', '/:id/edit'].includes(suffix)) return 'sign_day_config.view';
+    if (verb === 'PUT' && suffix === '/set_status/:id/:status') return 'sign_day_config.manage';
+    if ((verb === 'PUT' || verb === 'DELETE') && suffix === '/:id') return 'sign_day_config.manage';
+    const valid = (match: RegExpExecArray | null) => !!match && Number(match[1]) <= 2_147_483_647;
+    if (read && valid(/^\/([1-9]\d{0,9})\/edit$/u.exec(suffix))) return 'sign_day_config.view';
+    if (verb === 'PUT' && valid(/^\/set_status\/([1-9]\d{0,9})\/[01]$/u.exec(suffix))) return 'sign_day_config.manage';
+    if ((verb === 'PUT' || verb === 'DELETE') && valid(/^\/([1-9]\d{0,9})$/u.exec(suffix))) return 'sign_day_config.manage';
+    return null;
+  }
   const category = /^\/adminapi\/(file\/category|user\/user_label_cate)\/([^/]+)$/u.exec(path);
   if (category) {
     // Preserve the established create/all forms and PUT/DELETE targets.

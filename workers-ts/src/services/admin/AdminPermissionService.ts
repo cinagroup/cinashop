@@ -16,7 +16,7 @@ import { legacyGeographicDefinitionNamespace, legacyGeographicDefinitionRequestP
 import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePermissionBinding';
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
-import { legacyReportPermission } from './AdminLegacyReportPermission';
+import { legacyExportActions, legacyReportPermission } from './AdminLegacyReportPermission';
 import { legacyPromotionPermission, promotionDeleteAdmission, promotionDomains, promotionReadAdmission } from './AdminLegacyPromotionPermission';
 import { RECHARGE_REFUND_PERMISSION, rechargeRefundRoutePermission } from './AdminRechargeRefundPermission';
 
@@ -304,6 +304,7 @@ permissionKeys.add("order.assisted");
 permissionKeys.add(RECHARGE_REFUND_PERMISSION);
 permissionKeys.add("integral_log.export");
 permissionKeys.add("bill.export");
+for (const action of legacyExportActions) permissionKeys.add(action.key);
 permissionKeys.add("system.legacy_admin_view");
 permissionKeys.add('erp.connection.secret.read');
 permissionKeys.add("system.legacy_admin_form_view");
@@ -1564,6 +1565,7 @@ export class AdminPermissionService {
         ...(group.key === 'recharge_order' ? [{ key: RECHARGE_REFUND_PERMISSION, label: '充值退款' }] : []),
         ...(group.key === "integral_log" ? [{ key: "integral_log.export", label: "导出" }] : []),
         ...(group.key === "bill" ? [{ key: "bill.export", label: "导出" }] : []),
+        ...legacyExportActions.filter(action => action.group === group.key).map(({ key, label }) => ({ key, label })),
         ...(group.key === "system" ? [
           { key: "system.legacy_admin_view", label: "旧管理员列表（下一层级）" },
           { key: "system.legacy_admin_form_view", label: "旧管理员表单（下一层级）" },
@@ -2241,6 +2243,8 @@ export class AdminPermissionService {
           }
           continue;
         }
+        // Legacy export URLs and menu metadata do not delegate bulk reads.
+        if (legacyExportActions.some(action => action.key === menu.uniqueAuth)) continue;
         if (permissionKeys.has(menu.uniqueAuth)) {
           resolved.add(menu.uniqueAuth);
           continue;
