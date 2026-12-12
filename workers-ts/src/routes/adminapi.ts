@@ -47,6 +47,9 @@ import * as AdminLegacyCatalogExport from '@/controllers/api/v1/AdminLegacyCatal
 import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinanceExportController';
 import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionFormController';
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
+import * as AdminWorkHistory from '@/controllers/api/v1/AdminLegacyWorkHistoryController';
+import * as AdminWorkTemplateHistory from '@/controllers/api/v1/AdminLegacyWorkTemplateHistoryController';
+import * as AdminWorkMomentResult from '@/controllers/api/v1/AdminLegacyWorkMomentResultController';
 import * as AdminWorkCategory from '@/controllers/api/v1/AdminLegacyWorkChannelCategoryController';
 import * as AdminWithdrawalRemark from '@/controllers/api/v1/AdminLegacyWithdrawalRemarkController';
 import * as AdminLegacyWorkDirectory from '@/controllers/api/v1/AdminLegacyWorkDirectoryController';
@@ -350,6 +353,11 @@ adminapiRoutes.delete(
 // imported PostgreSQL history; remote sync/send/tag/contact-way writes remain 501.
 adminapiRoutes.get("/work/department", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.departments);
 adminapiRoutes.get("/work/group_chat/member", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.members);
+adminapiRoutes.get("/work/channel/code/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.channel);
+adminapiRoutes.get("/work/group_chat_auth/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.groupAuth);
+adminapiRoutes.get("/work/group_template/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.client);
+adminapiRoutes.get("/work/group_template_chat/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.chat);
+adminapiRoutes.get("/work/moment_list", privateExactAdminRead, adminAuth, AdminWorkMomentResult.list);
 adminapiRoutes.get("/work/channel/code", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.channels);
 adminapiRoutes.get("/work/group_template_chat", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.templates);
 adminapiRoutes.get("/work/summary", adminAuth, AdminEnterpriseWechat.summary);
