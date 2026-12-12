@@ -1,0 +1,108 @@
+{
+  "schema": "admin-combination-statistics-predecessor/v1",
+  "predecessorCommit": "6a50731c9d20e2a01f076959745cd0887dceadd0",
+  "predecessorTree": "0045685326419e5cf912dd375f99669447eb69c5",
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 140882,
+        "sha256": "c9a57d007cab46b11398805db5ef057c8d847e4a92e83f61cd96880884fcb79a",
+        "gitBlobSha1": "52cf70f0826c21b37b851f3a23770aed7d0d8118"
+      },
+      "predecessor": {
+        "bytes": 140075,
+        "sha256": "b1bc2faef67a47ff33f66be36fad358531f53682d8e254b2b7f46178a9b8948b",
+        "gitBlobSha1": "994650965095ab58510aef722c427f9d88c32459"
+      },
+      "inverseEdits": [
+        {
+          "offset": 96084,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvbWJpbmF0aW9uL3N0YXRpc3RpY3MiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5Db21iaW5hdGlvblN0YXRpc3RpY3MuZ2xvYmFsSGVhZCk7CmFkbWluYXBpUm91dGVzLmdldCgiL21hcmtldGluZy9jb21iaW5hdGlvbi9jb21iaW5lL2xpc3QiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5Db21iaW5hdGlvblN0YXRpc3RpY3MuZ3JvdXBzKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvbWJpbmF0aW9uL29yZGVyX3BpbmsvOmlkIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluQ29tYmluYXRpb25TdGF0aXN0aWNzLmxlZ2FjeU1lbWJlcnMpOwphZG1pbmFwaVJvdXRlcy5nZXQoIi9tYXJrZXRpbmcvY29tYmluYXRpb24vc3RhdGlzdGljcy9oZWFkLzppZCIsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkNvbWJpbmF0aW9uU3RhdGlzdGljcy5oZWFkKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvbWJpbmF0aW9uL3N0YXRpc3RpY3MvbGlzdC86aWQiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5Db21iaW5hdGlvblN0YXRpc3RpY3MuYWN0aXZpdHlHcm91cHMpOwphZG1pbmFwaVJvdXRlcy5nZXQoIi9tYXJrZXRpbmcvY29tYmluYXRpb24vc3RhdGlzdGljcy9vcmRlci86aWQiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5Db21iaW5hdGlvblN0YXRpc3RpY3Mub3JkZXJzKTsK",
+          "beforeBase64": ""
+        }
+      ]
+    }
+  ],
+  "report": {
+    "current": {
+      "bytes": 788963,
+      "sha256": "181d5d2922d441fcec7b4ce1de15b883060806cce32447d8d4f576f445dff0e0",
+      "gitBlobSha1": "93b23e5172d16fe96ce67169101f3bef3833927a"
+    },
+    "predecessor": {
+      "bytes": 787652,
+      "sha256": "b17bd1085003a3f341dacc38a3ed8eace7abcdc6c77863a1853c6b8faa50fa28",
+      "gitBlobSha1": "8ef34bee36eee4c28ed1edc558bee27bb1d5483a"
+    },
+    "routeFile": "workers-ts/src/routes/adminapi.ts",
+    "currentBackendSha256": "c9a57d007cab46b11398805db5ef057c8d847e4a92e83f61cd96880884fcb79a",
+    "predecessorBackendSha256": "b1bc2faef67a47ff33f66be36fad358531f53682d8e254b2b7f46178a9b8948b",
+    "currentRouteCount": 2116,
+    "predecessorRouteCount": 2110,
+    "addedRoutes": {
+      "index": 772,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/marketing/combination/statistics",
+          "line": 1177,
+          "handler": "AdminCombinationStatistics.globalHead",
+          "availability": "executable"
+        },
+        {
+          "method": "GET",
+          "path": "/marketing/combination/combine/list",
+          "line": 1178,
+          "handler": "AdminCombinationStatistics.groups",
+          "availability": "executable"
+        },
+        {
+          "method": "GET",
+          "path": "/marketing/combination/order_pink/:id",
+          "line": 1179,
+          "handler": "AdminCombinationStatistics.legacyMembers",
+          "availability": "executable"
+        },
+        {
+          "method": "GET",
+          "path": "/marketing/combination/statistics/head/:id",
+          "line": 1180,
+          "handler": "AdminCombinationStatistics.head",
+          "availability": "executable"
+        },
+        {
+          "method": "GET",
+          "path": "/marketing/combination/statistics/list/:id",
+          "line": 1181,
+          "handler": "AdminCombinationStatistics.activityGroups",
+          "availability": "executable"
+        },
+        {
+          "method": "GET",
+          "path": "/marketing/combination/statistics/order/:id",
+          "line": 1182,
+          "handler": "AdminCombinationStatistics.orders",
+          "availability": "executable"
+        }
+      ]
+    },
+    "retainedRouteLineShifts": [
+      [
+        0,
+        772,
+        0
+      ],
+      [
+        772,
+        1192,
+        6
+      ],
+      [
+        1192,
+        2110,
+        0
+      ]
+    ]
+  }
+}

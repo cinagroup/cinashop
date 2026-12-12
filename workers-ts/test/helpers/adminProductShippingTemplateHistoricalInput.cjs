@@ -40,7 +40,7 @@ function base64(value) {
   return bytes;
 }
 
-// Both route additions use complete current/predecessor images, with one
+// All route additions use complete current/predecessor images, with one
 // fixed order. No previously accepted source is a fallback for the live one.
 const promoterRaw = readFileSync(resolve(__dirname, '../fixtures/admin-promoter-list-predecessor-20261211.json'));
 if (sha(promoterRaw) !== '88ac28e37b5edce03c9ec771f819f11ea2f5f9f92e6e2ca677dfee42b7f96a5e') {
@@ -54,6 +54,29 @@ if (promoter.schema !== 'admin-promoter-list-predecessor/v1'
     'workers-ts/src/routes/adminapi.ts', 'workers-ts/src/services/admin/AdminPermissionService.ts',
   ]) || promoter.report.predecessor.sha256 !== proof.report.current.sha256) {
   throw Error('Promoter list historical proof scope differs');
+}
+
+const combinationRaw = readFileSync(resolve(__dirname, '../fixtures/admin-combination-statistics-predecessor-20261211.json'));
+if (sha(combinationRaw) !== '0632cc0cffb2c336c91b92bfdca00b499c810e3feadce0025bc2e20626504226') {
+  throw Error('Combination statistics historical proof differs');
+}
+const combination = JSON.parse(decode(combinationRaw));
+if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
+  || combination.predecessorCommit !== '6a50731c9d20e2a01f076959745cd0887dceadd0'
+  || combination.predecessorTree !== '0045685326419e5cf912dd375f99669447eb69c5'
+  || combination.sources.length !== 1 || combination.sources[0].file !== 'workers-ts/src/routes/adminapi.ts'
+  || combination.sources[0].inverseEdits.length !== 1 || combination.report.addedRoutes.routes.length !== 6
+  || combination.sources[0].predecessor.sha256 !== promoter.sources[0].current.sha256
+  || combination.report.predecessor.sha256 !== promoter.report.current.sha256) {
+  throw Error('Combination statistics historical proof scope differs');
+}
+
+function projectAdminCombinationStatisticsPredecessor(file, source) {
+  return projectSource(file, source, combination, 'Combination statistics');
+}
+
+function readAdminCombinationStatisticsReportProof() {
+  return structuredClone(combination.report);
 }
 
 function projectSource(file, source, proof, label) {
@@ -99,6 +122,7 @@ function readAdminProductShippingTemplateReportProof() {
 }
 
 module.exports = {
+  projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,
 };
