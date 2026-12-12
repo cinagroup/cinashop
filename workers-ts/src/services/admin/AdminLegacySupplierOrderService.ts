@@ -1,12 +1,12 @@
 import { and, asc, desc, eq, gte, sql } from 'drizzle-orm';
-import type { Container, DbClient } from '@/lib/di';
+import type { DbClient } from '@/lib/di';
 import { storeOrder } from '@/models/schema';
 import { supplierOrderListInput } from '@/services/supplier/SupplierOrderListInput';
 import { platformSupplierOrderListConditions } from '@/services/supplier/SupplierOrderListFilter';
-import { readSupplierCarts, supplierDisplayCart, supplierReadSnapshot } from '@/services/supplier/SupplierReadSupport';
+import { readSupplierCarts } from '@/services/supplier/SupplierReadSupport';
 import { NotFoundException, ValidateException } from '@/utils/errors';
-import { adminAuthorityWriteError, assertAdminAuthoritySession, loadAdminAuthorityReadActor,
-  type AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { AdminLegacyOrderSnapshot, legacyOrderHeader as header, legacyOrderItem,
+  legacyOrderParentMatches as parentMatches } from './AdminLegacyOrderReadSupport';
 import { adminOrderHistoryId, readLegacyAdminOrderHistory } from './AdminOrderHistoryService';
 import { parseSupplierOrderStatisticsRange } from './AdminSupplierOrderStatisticsScreenService';
 
@@ -57,29 +57,10 @@ function listQuery(params: URLSearchParams) {
   return { input, supplierId };
 }
 
-// Require a current supplier, store and buyer match on every child. A
-// completed mixed allocation may use a platform payment root indirectly.
-const parentMatches = sql`(${storeOrder.pid}<=0 OR EXISTS (
-  SELECT 1 FROM public.store_order root
-  WHERE root.id=${storeOrder.pid} AND root.pid=-1 AND root.uid=${storeOrder.uid}
-    AND root.is_del=0 AND root.is_system_del=0
-    AND ((root.supplier_id=${storeOrder.supplierId} AND root.store_id=${storeOrder.storeId})
-       OR (root.supplier_id=0 AND root.store_id=0 AND root.supplier_allocation_status=2))))`;
 function visible(supplierId: number | null) {
   return and(gte(storeOrder.supplierId, 1), supplierId === null ? undefined : eq(storeOrder.supplierId, supplierId),
     eq(storeOrder.isSystemDel, 0), eq(storeOrder.isDel, 0), gte(storeOrder.pid, -1), parentMatches);
 }
-const header = {
-  id: storeOrder.id, pid: storeOrder.pid, order_id: storeOrder.orderId,
-  supplier_id: storeOrder.supplierId, store_id: storeOrder.storeId, uid: storeOrder.uid,
-  real_name: storeOrder.realName, user_phone: storeOrder.userPhone, total_num: storeOrder.totalNum,
-  pay_price: storeOrder.payPrice, paid: storeOrder.paid, pay_type: storeOrder.payType, type: storeOrder.type,
-  status: storeOrder.status, refund_status: storeOrder.refundStatus, refund_type: storeOrder.refundType,
-  product_type: storeOrder.productType, shipping_type: storeOrder.shippingType, delivery_type: storeOrder.deliveryType,
-  delivery_name: storeOrder.deliveryName, delivery_id: storeOrder.deliveryId, delivery_code: storeOrder.deliveryCode,
-  remark: storeOrder.remark, add_time: storeOrder.addTime, pay_time: storeOrder.payTime,
-};
-
 async function reference(db: DbClient, id: number, supplierId: number | null) {
   const [row] = await db.select(header).from(storeOrder)
     .where(and(eq(storeOrder.id, id), visible(supplierId))).limit(1);
@@ -90,28 +71,12 @@ type Order = Awaited<ReturnType<typeof reference>>;
 async function withCartItems(db: DbClient, orders: Order[]) {
   if (!orders.length) return [];
   const carts = await readSupplierCarts(db, orders[0].supplier_id, orders);
-  return orders.map(order => ({ ...order, cart_info: carts.filter(cart => cart.oid === order.id).map(cart => {
-    // Do not forward raw product or virtual-delivery snapshots to this route.
-    const { cart_info: _snapshot, ...item } = supplierDisplayCart(cart);
-    return item;
-  }) }));
+  return orders.map(order => ({ ...order, cart_info: carts.filter(cart => cart.oid === order.id).map(legacyOrderItem) }));
 }
 
 /** Platform readers use order.view. Never derive a supplier JWT or delegate
  * platform authorization to a caller-supplied supplier_id. */
-export class AdminLegacySupplierOrderService {
-  constructor(private readonly container: Container, private readonly actor: AdminAuthorityActor) {}
-
-  private snapshot<T>(read: (db: DbClient) => Promise<T>) {
-    assertAdminAuthoritySession(this.actor);
-    return supplierReadSnapshot(this.container, async db => {
-      await loadAdminAuthorityReadActor(db, this.actor, 'order.view');
-      const result = await read(db);
-      await loadAdminAuthorityReadActor(db, this.actor, 'order.view');
-      return result;
-    }).catch(adminAuthorityWriteError);
-  }
-
+export class AdminLegacySupplierOrderService extends AdminLegacyOrderSnapshot {
   list(params: URLSearchParams) {
     const { supplierId, input } = listQuery(params);
     const where = and(visible(supplierId), ...platformSupplierOrderListConditions(input));

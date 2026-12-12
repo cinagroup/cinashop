@@ -70,10 +70,10 @@ export function supplierPublicCartText(raw: string | null, productType: number) 
   return visible === record ? raw : JSON.stringify(visible);
 }
 
-/** Call inside the caller's read snapshot. Validate the complete order/cart
- * collection before filtering deliverable rows or projecting printable prices. */
-export async function readSupplierCarts(db: DbClient, supplierId: number,
-  orders: ReadonlyArray<{ id: number; uid: number }>, maximumBytes = 65536, maximumRows = 200) {
+/** SQL transport bounds only. The caller must verify buyer and order
+ * ownership against its own authorized headers before projecting snapshots. */
+export async function boundedOrderCartRows(db: DbClient, orders: ReadonlyArray<{ id: number }>,
+  maximumBytes: number, maximumRows: number) {
   if (!Number.isInteger(maximumRows) || maximumRows < 1 || maximumRows > 2000) throw new ValidateException('商品读取范围错误');
   const bytes = sql`COALESCE(octet_length(${storeOrderCartInfo.cartInfo})::bigint,0)`;
   // Window budget is evaluated before LIMIT, so a large family cannot transfer
@@ -98,6 +98,14 @@ export async function readSupplierCarts(db: DbClient, supplierId: number,
     const count = (counts.get(cart.oid) ?? 0) + 1; counts.set(cart.oid, count);
     if (count > 200) throw new ValidateException('单个订单商品明细过多，请核对');
   }
+  return carts;
+}
+
+/** Call inside the caller's read snapshot. Validate the complete order/cart
+ * collection before filtering deliverable rows or projecting printable prices. */
+export async function readSupplierCarts(db: DbClient, supplierId: number,
+  orders: ReadonlyArray<{ id: number; uid: number }>, maximumBytes = 65536, maximumRows = 200) {
+  const carts = await boundedOrderCartRows(db, orders, maximumBytes, maximumRows);
   const owners = new Map(orders.map(order => [order.id, order.uid]));
   const legacy = new Set(orders.map(order => order.id));
   for (const cart of carts) if (cart.type !== 0 || cart.relationId !== 0) legacy.delete(cart.oid);
