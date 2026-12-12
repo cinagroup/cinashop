@@ -66,8 +66,12 @@ it('enforces notification roles, no automatic API menu grants, HEAD and the sepa
     expect(head.status).toBe(200); expect(await head.text()).toBe('');
     expect(head.headers.get('Cache-Control')).toContain('no-store');
   }
-  for (const [path, method] of [['save', 'POST'], ['set_status/1/1/5', 'PUT']])
-    expect(await (await f.request(root + path, manage, method)).json()).toMatchObject({ status: 501 });
+  for (const [path, method, msg] of [['save', 'POST', '请提交 UTF-8 JSON'], ['set_status/1/1/5', 'PUT', '站内信开关路径或参数无效']]) {
+    const denied = await f.request(root + path, manage, method);
+    expect(denied.headers.get('cache-control')).toContain('no-store');
+    expect(await denied.json()).toMatchObject({ status: 400, msg, data: null });
+  }
+  expect(await (await f.request(root + 'unknown', manage, 'POST')).json()).toMatchObject({ status: 501, data: null });
 });
 it('rejects ambiguous selectors, malformed query bytes, out-of-range types and paging', async () => {
   for (const url of [index + '?type=0', index + '?type=03', index + '?type=3', index + '?page=102&limit=100',

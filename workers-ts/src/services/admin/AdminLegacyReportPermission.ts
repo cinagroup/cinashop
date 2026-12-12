@@ -1,6 +1,9 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
+  { path: '/adminapi/supplier/order/express/:id', group: 'order', key: 'supplier_order_tracking.view', label: '查看供应商订单运单' },
+  { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
   { path: '/adminapi/setting/group', group: 'config', key: 'group_definition.view', label: '查看数据组定义' },
@@ -8,6 +11,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/app/wechat/template', group: 'notification', key: 'wechat_template.view', label: '查看公众号消息模板' },
   { path: '/adminapi/order/distribution_info', group: 'order', key: 'order_picking_sheet.view', label: '查看平台自营配货单' },
   { path: '/adminapi/supplier/order/distribution_info', group: 'order', key: 'supplier_picking_sheet.view', label: '查看供应商配货单' },
+  { path: '/adminapi/export/userAgent', group: 'distribution', key: 'promoter_directory.export', label: '导出平台推广员名册' },
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
   { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
   { path: '/adminapi/export/systemFormDataExport/:id', group: 'config', key: 'system_form.export', label: '导出脱敏答卷' },
@@ -25,6 +29,17 @@ export const legacyDirectActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/agent/index', 'promoter_directory.view'],
+  ['/adminapi/agent/statistics', 'promoter_directory.view'],
+  ['/adminapi/agent/stair', 'promoter_directory.view'],
+  ['/adminapi/agent/stair/statistics', 'promoter_directory.view'],
+  ['/adminapi/user/spread_list/:id', 'promoter_directory.view'],
+  ['/adminapi/order/express/:id', 'order_tracking.view'],
+  ['/adminapi/diy/get_category', 'dise.author_selection_view'],
+  ['/adminapi/diy/get_product', 'dise.author_selection_view'],
+  ['/adminapi/diy/get_by_category', 'dise.author_selection_view'],
+  ['/adminapi/diy/newcomer_list', 'dise.author_selection_view'],
+  ['/adminapi/diy/get_list', 'dise.view'],
   ['/adminapi/work/channel/code/:id', 'work_history.view'],
   ['/adminapi/work/group_chat_auth/:id', 'work_history.view'],
   ['/adminapi/work/group_template/:id', 'work_history.view'],
@@ -125,6 +140,9 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/diy/update/name/:id', ['POST', 'dise.manage']],
+  ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
+  ['/adminapi/setting/notification/save', ['POST', 'notification.manage']],
   ['/adminapi/app/routine/:id', ['PUT', 'notification.manage']],
   ['/adminapi/app/wechat/template/:id', ['PUT', 'notification.manage']],
   ['/adminapi/app/routine', ['POST', 'notification.manage']],
@@ -187,6 +205,25 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  const profile = /^\/adminapi\/user\/user\/([^/]+)\/edit$/u.exec(path);
+  if (profile) {
+    const valid = profile[1] === ':id' || (/^[1-9][0-9]{0,9}$/u.test(profile[1]) && Number(profile[1]) <= 2147483647);
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'user.manage' : null;
+  }
+  const notification = '/adminapi/setting/notification/set_status/';
+  if (path.startsWith(notification)) {
+    const tail = path.slice(notification.length);
+    const inbox = /^is_system\/[01]\/([1-9][0-9]{0,9})$/u.exec(tail);
+    const valid = tail === ':type/:status/:id' || (inbox && Number(inbox[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'PUT' ? 'notification.manage' : null;
+  }
+  const attributes = /^\/adminapi\/product\/product\/attrs\/([^/]+)\/(.*)$/u.exec(path);
+  if (attributes) {
+    const [, id, type] = attributes;
+    const valid = (id === ':id' && type === ':type')
+      || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647 && /^[0-4]$/u.test(type));
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'product.manage' : null;
+  }
   const integralVisibility = /^\/adminapi\/marketing\/integral\/set_show\/(.*)$/u.exec(path);
   if (integralVisibility) {
     const suffix = integralVisibility[1];

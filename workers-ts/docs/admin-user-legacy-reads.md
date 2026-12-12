@@ -14,6 +14,6 @@
 
 `test/admin-legacy-user-read-http.test.ts` 使用合成 JWT、真实 Hono 路由、角色和内存 PostgreSQL，核对菜单、错误边界、目录和移动端标签一致性、软删除、跨域数据、重复关系、足迹分页、响应列及会话释放。
 
-## 证据缺项
+## 后续补充
 
-`/user/spread_list/:id` 的目标为 `spreadList`。现有 Admin 详情只显示上级 UID 和推广人数。会员自助页的 `InviteDashboardReadService` 使用当前一级关系，`user_spread` 另存历史关系，分销管理还有独立授权。尚未确认该 Admin 动作的层级、时间口径、授权和字段，暂未注册，不计入完成。未将这些桌面路由镜像到供应商端，也未更改现代页面访问地址。
+`/user/spread_list/:id` 的目标为 `spreadList`。现有 Admin 详情只显示上级 UID 和推广人数。会员自助页的 `InviteDashboardReadService` 使用当前一级关系，`user_spread` 另存历史关系，分销管理还有独立授权。第十九批已按[当前直属下级合同](admin-legacy-promoter-directory.md)接入，要求额外的平台推广员名册权限并按建立关系的时间筛选。未将这些桌面路由镜像到供应商端，也未更改现代页面访问地址。

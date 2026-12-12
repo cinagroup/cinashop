@@ -41,7 +41,11 @@ it('rejects each live request without an Admin token before opening any business
   try {
     for (const [key] of additions) {
       const [method, template] = key.split(' ');
-      const path = template.replace(/:\w+/gu, param => param === ':type' && template.includes('/diy/') ? 'color_change' : '1');
+      const path = template.replace(/:\w+/gu, param => {
+        if (param === ':type' && template === '/adminapi/setting/notification/set_status/:type/:status/:id') return 'is_system';
+        if (param === ':type' && template.includes('/diy/')) return 'color_change';
+        return '1';
+      });
       const response = await app.request(path + (targets.get(template) ?? ''), { method }, {} as Env);
       const body = await response.json() as { status: number; data: unknown };
       expect(body.status, key + ' ' + JSON.stringify(body)).toBe(ApiErrorCode.ERR_LOGIN);
