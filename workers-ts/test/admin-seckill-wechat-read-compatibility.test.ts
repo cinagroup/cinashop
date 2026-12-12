@@ -59,7 +59,8 @@ describe("exact historic seckill and stored WeChat reply definition reads",()=>{
       for(const path of [legacy,legacy.replace(":id","2147483647")]){
         for(const method of ["GET","HEAD"]){expect(legacySeckillWechatReadRequestPermission(method,path)).toBe(permission);expect(requiredAdminPermission(method,path)).toBe(permission);}
         for(const method of ["POST","PUT","PATCH","DELETE","OPTIONS"])expect(requiredAdminPermission(method,path)).toBe(
-          legacy===old+"/:id" && ["POST","DELETE"].includes(method) ? "seckill_activity.manage" : null);
+          legacy===old+"/:id" && ["POST","DELETE"].includes(method) ? "seckill_activity.manage" :
+          legacy===chat+"/keyword/:id" && ["POST","DELETE"].includes(method) ? "wechat_content.manage" : null);
       }
       expect(requiredAdminPermission("GET",current)).toBe(permission);
       for(const path of [legacy.replace("/adminapi/",""),legacy.replace("/adminapi/","/api/admin/"),legacy.replace("/adminapi/","/ADMINAPI/"),legacy+"/"])
@@ -67,11 +68,12 @@ describe("exact historic seckill and stored WeChat reply definition reads",()=>{
     }
     for(const path of [old+"/0",old+"/01",old+"/%31",old+"/2147483648",old+"/time_list/1",old+"/product/1",old+"/statistics/head/1/extra",
       old+"/time/create/0",old+"/time/create/:other",old+"/time/create/1/extra",chat+"/keyword/0",chat+"/keyword/01",
-      chat+"/keyword/set_status/1/0",chat+"/reply/extra",chat+"/news",chat+"/code_reply/1",chat+"/keyword/:other"])
+      chat+"/keyword/set_status/1/0",chat+"/reply/extra",chat+"/code_reply/1",chat+"/keyword/:other"])
       expect(requiredAdminPermission("GET",path)).toBeNull();
     for(const [path] of seckillReads) if(path.includes(":id"))
       for(const id of ["0","01","%31","2147483648",":other","<id>","1/extra","1?uid=1"])
         expect(requiredAdminPermission("GET",path.replace(":id",id))).toBeNull();
+    expect(requiredAdminPermission("GET",chat+"/news")).toBe("wechat_content.view");
     expect(requiredAdminPermission("GET",chat+"/menu")).toBe("wechat_menu.view");
     expect(requiredAdminPermission("POST",chat+"/menu")).toBe("wechat_menu.manage");
     expect(requiredAdminPermission("POST",slot)).toBe("seckill_time.manage");
@@ -186,16 +188,22 @@ describe("exact historic seckill and stored WeChat reply definition reads",()=>{
       }
       for(const [path,method,key] of [[old+"/statistics/head/8","POST","seckill_activity.view"],
         [old+"/statistics/people/8","POST","seckill_activity.view"],[old+"/statistics/order/8","POST","seckill_activity.view"],
-        [chat+"/keyword/9","POST","wechat_content.manage"],[chat+"/keyword/9","DELETE","wechat_content.manage"],[chat+"/keyword/set_status/9/1","PUT","wechat_content.manage"],
-        [chat+"/news","GET","wechat_content.view"],[chat+"/news/9","GET","wechat_content.view"],[chat+"/code_reply/9","GET","wechat_content.view"]])
+        [chat+"/code_reply/9","GET","wechat_content.view"]])
         expect((await request(app,path,key,method)).body.status,path).toBe(501);
+      for(const [path,method,key] of [[chat+"/keyword/9","POST","wechat_content.view"],[chat+"/keyword/9","DELETE","wechat_content.view"],
+        [chat+"/keyword/set_status/9/1","PUT","wechat_content.view"],[chat+"/news","GET","wechat_menu.manage"],[chat+"/news/9","GET","wechat_menu.manage"]]){
+        const denied=await request(app,path,key,method);
+        expect(denied.body,path).toMatchObject({status:400011,data:null});expect(denied.cache).toContain("private, no-store");
+      }
       for(const spy of spies)expect(spy).not.toHaveBeenCalled();
     }finally{vi.restoreAllMocks();}
   });
-  it("registers only the exact historic reads and versioned writes, placing child and time paths before the parent ID",()=>{
+  it("registers only the exact historic reads, local WeChat operations and versioned seckill writes, placing child and time paths before the parent ID",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),controller=readFileSync("src/controllers/api/v1/AdminSeckillWechatReadCompatibilityController.ts","utf8");
-    expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/(?:marketing\/seckill(?:\/[^"]*)?|app\/wechat\/(?:reply|keyword)(?:\/[^"]*)?))"/g)].map(m=>[m[1],m[2]])).toEqual([
+    expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/(?:marketing\/seckill(?:\/[^"]*)?|app\/wechat\/(?:reply|keyword|news)(?:\/[^"]*)?))"/g)].map(m=>[m[1],m[2]])).toEqual([
       ["get","/app/wechat/reply"],["get","/app/wechat/keyword"],["get","/app/wechat/keyword/:id"],
+      ["get","/app/wechat/news"],["get","/app/wechat/news/:id"],["post","/app/wechat/news"],["delete","/app/wechat/news/:id"],
+      ["delete","/app/wechat/keyword/:id"],["put","/app/wechat/keyword/set_status/:id/:status"],["post","/app/wechat/keyword/:id"],
       ["get","/marketing/seckill/time"],["get","/marketing/seckill/time/create/:id"],["get","/marketing/seckill"],
       ...seckillReads.map(([path])=>["get",path.slice("/adminapi".length)]),["get","/marketing/seckill/:id"],...writes,
     ]);

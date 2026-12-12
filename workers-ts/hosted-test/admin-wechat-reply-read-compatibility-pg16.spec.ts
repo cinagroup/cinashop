@@ -74,7 +74,13 @@ it("reads only existing configured generic WeChat reply and keyword definitions 
       const invalid=await f.request(path,viewer.token);expect(invalid.body.status,path).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
     for(const [path,method] of [[old+"/keyword/"+a,"POST"],[old+"/keyword/"+a,"DELETE"],[old+"/keyword/set_status/"+a+"/1","PUT"],
-      [old+"/news","GET"],[old+"/news/1","GET"],[old+"/code_reply/"+a,"GET"],[old+"/message","GET"],[old+"/syncSubscribe","GET"]])
+      [old+"/news","GET"],[old+"/news/1","GET"]]){
+      for(const token of [method==="GET"?menuOnly.token:viewer.token,opaque.token]){
+        const denied=await f.request(path,token,method);
+        expect(denied.body,path).toMatchObject({status:400011,data:null});expect(denied.cache).toContain("private, no-store");
+      }
+    }
+    for(const [path,method] of [[old+"/code_reply/"+a,"GET"],[old+"/message","GET"],[old+"/syncSubscribe","GET"]])
       expect((await f.request(path,manager.token,method)).body.status,path).toBe(501);
     await f.head(old+"/keyword/"+a,viewer.token);
     expect(await snapshot()).toEqual(before);for(const spy of spies)expect(spy).not.toHaveBeenCalled();
