@@ -102,7 +102,8 @@ export async function divisionList(c: C) {
 /** GET /adminapi/agent/division/detail/:uid */
 export async function divisionDetail(c: C) {
   const service = new DivisionManagementService(c.get("container"));
-  return withValidation(c, () => service.getRole(numberValue(c.req.param("uid")), scope(c)));
+  c.header("Cache-Control", "private, no-store");
+  return withValidation(c, () => service.getRole(numberValue(c.req.param("uid")), writeScope(c)));
 }
 
 export async function saveDivision(c: C) {

@@ -14,12 +14,15 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { hash } from "bcryptjs";
+import { divisionRoleDetail } from "./AdminDivisionRoleRead";
+import { assertRoleDestination, roleFields, roleIdentity, validRoleIdentity } from "./AdminDivisionRoleScope";
 import type { Container, DbClient } from "@/lib/di";
 import { agreement, divisionApply, storeOrder, systemAdmin, user } from "@/models/schema";
 import { ServiceUnavailableException, ValidateException } from "@/utils/errors";
 import {
   assertAdminAuthorityRoleAssignment,
   assertAdminAuthoritySession,
+  loadAdminAuthorityLiveActor,
   assertRemainingActivePlatformSuperAdmin,
   parseAdminAuthorityRoleIds,
   withAdminAuthorityWriteTx,
@@ -92,13 +95,13 @@ export function normalizeDivisionEndTime(value: number | string | undefined): nu
   if (value === undefined || value === "" || value === 0) return 0;
   if (typeof value === "number") {
     assertInteger(value, "到期时间格式错误");
-    if (value < 0) throw new ValidateException("到期时间格式错误");
+    if (value < 0 || value > 2147483647) throw new ValidateException("到期时间格式错误");
     return value;
   }
+  if (typeof value !== "string") throw new ValidateException("到期时间格式错误");
   if (/^\d+$/.test(value)) return normalizeDivisionEndTime(Number(value));
-  const parsed = Date.parse(`${value}T23:59:59+08:00`);
-  if (!Number.isFinite(parsed)) throw new ValidateException("到期时间格式错误");
-  return Math.floor(parsed / 1000);
+  const parsed = parseYmd(value);
+  return normalizeDivisionEndTime(parsed.getTime() / 1000 + 16 * 3600 - 1);
 }
 
 export function validateDivisionHierarchy(
@@ -398,29 +401,15 @@ export class DivisionManagementService {
     };
   }
 
-  async getRole(uid: number, scope: DivisionAdminScope) {
-    if (!uid) throw new ValidateException("用户 UID 不能为空");
-    const rows = await this.container.db.select().from(user).where(eq(user.uid, uid)).limit(1);
-    const role = rows[0];
-    if (!role || !role.divisionType) throw new ValidateException("事业部角色不存在");
-    assertScope(scope, roleDivisionId(role));
-    let admin: typeof systemAdmin.$inferSelect | null = null;
-    if (role.divisionType === 1) {
-      const admins = await this.container.db
-        .select()
-        .from(systemAdmin)
-        .where(and(eq(systemAdmin.divisionId, uid), eq(systemAdmin.isDel, 0)))
-        .limit(1);
-      admin = admins[0] ?? null;
-    }
-    return { role, admin };
+  getRole(uid: number, scope: DivisionAdminWriteScope) {
+    return divisionRoleDetail(this.container, uid, scope);
   }
 
   async saveRole(input: SaveDivisionRoleInput, scope: DivisionAdminWriteScope) {
     if (![1, 2, 3].includes(input.roleType)) throw new ValidateException("角色类型错误");
     const uid = Number(input.uid);
     assertInteger(uid, "用户 UID 格式错误");
-    if (uid <= 0) throw new ValidateException("请选择用户");
+    if (uid <= 0 || uid > 2147483647) throw new ValidateException("请选择用户");
     const parentUid = Number(input.parentUid ?? 0);
     const percent = normalizeDivisionPercent(input.divisionPercent);
     const endTime = normalizeDivisionEndTime(input.divisionEndTime);
@@ -428,7 +417,9 @@ export class DivisionManagementService {
     if (![0, 1].includes(status)) throw new ValidateException("角色状态错误");
     const divisionName = input.divisionName?.trim() ?? "";
     if (input.roleType !== 3 && !divisionName) throw new ValidateException("名称不能为空");
-    if (input.roleType !== 1 && parentUid <= 0) throw new ValidateException("请选择上级");
+    if ([...divisionName].length > 32) throw new ValidateException("名称不能超过 32 个字符");
+    if (input.roleType !== 1 && (!Number.isInteger(parentUid) || parentUid <= 0 || parentUid > 2147483647))
+      throw new ValidateException("请选择上级");
     if (input.adminPassword !== input.adminPasswordConfirm && input.adminPasswordConfirm !== undefined) {
       throw new ValidateException("两次输入的管理员密码不一致");
     }
@@ -438,22 +429,44 @@ export class DivisionManagementService {
     return withAdminAuthorityWriteTx(this.container, scope.actor, "division.manage", async (tx, actor) => {
       const liveScope = { level: actor.level, divisionId: actor.divisionId };
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${ROLE_LOCK_NAMESPACE}, ${uid})`);
-      await lockUsers(tx, [uid, parentUid]);
-      const locked = await tx
-        .select()
-        .from(user)
-        .where(inArray(user.uid, [...new Set([uid, parentUid].filter((id) => id > 0))]));
+      // Include the original supervisor and the requested agent's division in
+      // the ordered lock set. Do not authorize from this preliminary read.
+      const ids = new Set([uid, parentUid].filter(id => id > 0));
+      if (input.roleType === 3) {
+        const candidates = await tx.select(roleIdentity).from(user).where(inArray(user.uid, [...ids]));
+        for (const row of candidates) {
+          if (row.uid === uid && row.agentId > 0) ids.add(row.agentId);
+          if (row.uid === parentUid && row.divisionId > 0) ids.add(row.divisionId);
+        }
+      }
+      await lockUsers(tx, [...ids]);
+      const columns = { ...roleFields, divisionInvite: user.divisionInvite, divisionChangeTime: user.divisionChangeTime,
+        spreadUid: user.spreadUid, spreadTime: user.spreadTime, isPromoter: user.isPromoter };
+      const locked = await tx.select(columns).from(user).where(inArray(user.uid, [...ids])).orderBy(asc(user.uid));
       const target = locked.find((row) => row.uid === uid);
       const parent = locked.find((row) => row.uid === parentUid);
       if (!target || target.isDel || !target.status) throw new ValidateException("用户不存在或已停用");
+      if (target.divisionType !== 0) assertScope(liveScope, roleDivisionId(target));
       if (target.divisionType !== 0 && target.divisionType !== input.roleType) {
         throw new ValidateException("该用户已有其他事业部角色，请先解除原角色");
       }
       if (parentUid === uid) throw new ValidateException("用户不能成为自己的上级");
+      if (parent && !validRoleIdentity(parent)) throw new ValidateException("上级用户归属无效");
       validateDivisionHierarchy(input.roleType, percent, endTime, parent);
 
       const divisionId = input.roleType === 1 ? uid : parent!.divisionType === 1 ? parent!.uid : parent!.divisionId;
       assertScope(liveScope, divisionId);
+      assertRoleDestination(target, divisionId);
+      if (input.roleType === 3) {
+        const division = locked.find(row => row.uid === divisionId);
+        if (!division || !validRoleIdentity(division) || division.divisionType !== 1 || division.divisionStatus !== 1)
+          throw new ValidateException("上级事业部不可用");
+        if (target.divisionType === 3) {
+          const previous = locked.find(row => row.uid === target.agentId);
+          if (!previous || !validRoleIdentity(previous) || previous.divisionType !== 2 || previous.divisionId !== divisionId)
+            throw new ValidateException("员工原代理商归属不一致");
+        }
+      }
       if (actor.level !== 0 && input.roleType === 1 && target.divisionType === 0) {
         throw new ValidateException("事业部管理员不能新建其他事业部");
       }
@@ -540,6 +553,7 @@ export class DivisionManagementService {
         const existingAdmin = adminRows[0];
         if (existingAdmin) {
           if (actor.level !== 0 && existingAdmin.level === 0) throw new ValidateException("不能修改超级管理员");
+          if (existingAdmin.status !== 1) throw new ValidateException("事业部管理员已停用");
           await assertAdminAuthorityRoleAssignment(tx, actor, existingAdmin.roles, true);
         }
         const account = input.adminAccount?.trim() || existingAdmin?.account || "";
@@ -567,9 +581,11 @@ export class DivisionManagementService {
           || !Number.isSafeInteger(id) || id <= 0 || id > 2147483647)) {
           throw new ValidateException("管理员角色ID格式错误");
         }
+        const roleOnly = [input.adminAccount, input.adminPhone, input.adminRoles, input.adminPassword, input.adminPasswordConfirm]
+          .every(value => value === undefined);
         const roleValue = Array.isArray(input.adminRoles) ? input.adminRoles.join(",")
           : input.adminRoles ?? existingAdmin?.roles ?? "";
-        const roles = parseAdminAuthorityRoleIds(roleValue).join(",");
+        const roles = roleOnly && existingAdmin ? existingAdmin.roles : parseAdminAuthorityRoleIds(roleValue).join(",");
         await assertAdminAuthorityRoleAssignment(tx, actor, roles, true);
         if (existingAdmin?.id === actor.id && (account !== existingAdmin.account || passwordHash || existingAdmin.status !== 1
           || !sameAdminRoles(roles, existingAdmin.roles))) {
@@ -578,7 +594,7 @@ export class DivisionManagementService {
         if (existingAdmin) {
           const changed = await tx
             .update(systemAdmin)
-            .set({
+            .set(roleOnly ? { realName: divisionName.slice(0, 16) } : {
               account,
               phone: input.adminPhone?.trim() ?? existingAdmin.phone,
               realName: divisionName.slice(0, 16),
@@ -630,10 +646,18 @@ export class DivisionManagementService {
       assertAdminAuthoritySession(scope.actor);
       const changedRole = await tx.update(user).set(update).where(eq(user.uid, uid)).returning({ uid: user.uid });
       if (changedRole.length !== 1 || changedRole[0].uid !== uid) throw new ValidateException("事业部角色保存失败");
+      await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
+      const persistedRoles = await tx.select(columns).from(user).where(inArray(user.uid, [...ids])).orderBy(asc(user.uid));
+      const expected = locked.map(row => row.uid === uid ? { ...row, ...update } : row);
+      if (JSON.stringify(persistedRoles) !== JSON.stringify(expected)) throw new ValidateException("事业部角色保存结果不一致");
       if (verifiedAdmin) {
         const [persisted] = await tx.select().from(systemAdmin).where(eq(systemAdmin.id, verifiedAdmin.id));
         if (!persisted || !sameAdminRow(verifiedAdmin, persisted)) throw new ValidateException("事业部管理员保存结果不一致");
       }
+      const finalActor = await loadAdminAuthorityLiveActor(tx, scope.actor, "division.manage");
+      if (finalActor.level !== actor.level || finalActor.divisionId !== actor.divisionId)
+        throw new ValidateException("事业部权限已发生变化");
+      if (verifiedAdmin) await assertAdminAuthorityRoleAssignment(tx, finalActor, verifiedAdmin.roles, true);
       return { uid, roleType: input.roleType, divisionId };
     });
   }
@@ -1041,6 +1065,8 @@ export class DivisionManagementService {
       if (target.divisionType !== 0 && target.divisionType !== 2) {
         throw new ValidateException("申请用户已有其他事业部角色");
       }
+      assertRoleDestination(target, application.divisionId);
+      if (parent && !validRoleIdentity(parent)) throw new ValidateException("上级事业部归属无效");
       validateDivisionHierarchy(2, percent, endTime, parent);
       await tx
         .update(user)
