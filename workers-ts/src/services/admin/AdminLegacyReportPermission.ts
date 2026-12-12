@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
   { path: '/adminapi/setting/group', group: 'config', key: 'group_definition.view', label: '查看数据组定义' },
@@ -25,6 +26,12 @@ export const legacyDirectActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/order/express/:id', 'order_tracking.view'],
+  ['/adminapi/diy/get_category', 'dise.author_selection_view'],
+  ['/adminapi/diy/get_product', 'dise.author_selection_view'],
+  ['/adminapi/diy/get_by_category', 'dise.author_selection_view'],
+  ['/adminapi/diy/newcomer_list', 'dise.author_selection_view'],
+  ['/adminapi/diy/get_list', 'dise.view'],
   ['/adminapi/work/channel/code/:id', 'work_history.view'],
   ['/adminapi/work/group_chat_auth/:id', 'work_history.view'],
   ['/adminapi/work/group_template/:id', 'work_history.view'],
@@ -187,6 +194,13 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  const attributes = /^\/adminapi\/product\/product\/attrs\/([^/]+)\/(.*)$/u.exec(path);
+  if (attributes) {
+    const [, id, type] = attributes;
+    const valid = (id === ':id' && type === ':type')
+      || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647 && /^[0-4]$/u.test(type));
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'product.manage' : null;
+  }
   const integralVisibility = /^\/adminapi\/marketing\/integral\/set_show\/(.*)$/u.exec(path);
   if (integralVisibility) {
     const suffix = integralVisibility[1];
