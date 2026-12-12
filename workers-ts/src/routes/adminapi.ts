@@ -45,6 +45,11 @@ import { privateRefundOperationResponse, retiredAdminRefundMutation as adminRefu
 import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreationController';
 import * as AdminLegacyCatalogExport from '@/controllers/api/v1/AdminLegacyCatalogExportController';
 import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinanceExportController';
+import * as AdminLegacyWorkDirectory from '@/controllers/api/v1/AdminLegacyWorkDirectoryController';
+import * as AdminLegacyProductExport from '@/controllers/api/v1/AdminLegacyProductExportController';
+import * as AdminLegacyReferenceExport from '@/controllers/api/v1/AdminLegacyReferenceExportController';
+import * as AdminDivisionOrderExport from '@/controllers/api/v1/AdminDivisionOrderExportController';
+import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
 import * as AdminLegacySignDay from "@/controllers/api/v1/AdminLegacySignDayController";
 import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
 import * as AdminLegacyMembershipScan from "@/controllers/api/v1/AdminLegacyMembershipScanController";
@@ -251,6 +256,8 @@ adminapiRoutes.get("/home/header", adminAuth, AdminController.adminHomeHeader);
 adminapiRoutes.get("/home/order", adminAuth, AdminController.adminOrderChart);
 adminapiRoutes.get("/home/user", adminAuth, AdminController.adminUserChart);
 adminapiRoutes.get("/home/rank", adminAuth, AdminController.adminPurchaseRanking);
+adminapiRoutes.get("/menus", privateExactAdminRead, adminAuth, AdminLegacyHeader.menus);
+adminapiRoutes.get("/logo", privateExactAdminRead, adminAuth, AdminLegacyHeader.logo);
 adminapiRoutes.get("/new_push", adminAuth, AdminController.adminNewPush);
 adminapiRoutes.get("/extract/notifications/socket", adminAuth, (c) => upgradeStaffNotification(c, "admin"));
 
@@ -320,6 +327,10 @@ adminapiRoutes.delete(
 
 // Enterprise WeChat source-compatible read catalog. These endpoints only read
 // imported PostgreSQL history; remote sync/send/tag/contact-way writes remain 501.
+adminapiRoutes.get("/work/department", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.departments);
+adminapiRoutes.get("/work/group_chat/member", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.members);
+adminapiRoutes.get("/work/channel/code", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.channels);
+adminapiRoutes.get("/work/group_template_chat", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.templates);
 adminapiRoutes.get("/work/summary", adminAuth, AdminEnterpriseWechat.summary);
 adminapiRoutes.get("/work/tree", adminAuth, AdminEnterpriseWechat.departments);
 adminapiRoutes.get("/work/member", adminAuth, AdminEnterpriseWechat.members);
@@ -1309,6 +1320,10 @@ adminapiRoutes.delete("/activity/seckill-times/:id", adminAuth, AdminSeckillTime
 adminapiRoutes.get("/activity/seckill-activities", adminAuth, AdminSeckillActivity.list);
 adminapiRoutes.get("/activity/combinations", adminAuth, AdminCombination.list);
 adminapiRoutes.get("/activity/combinations/export", adminAuth, AdminCombinationStatistics.exportManifest);
+adminapiRoutes.get("/export/divisionOrderExport", privateExactAdminRead, adminAuth, AdminDivisionOrderExport.manifest);
+adminapiRoutes.get("/export/storeProduct", privateExactAdminRead, adminAuth, AdminLegacyProductExport.storeProduct);
+adminapiRoutes.get("/export/expressList", privateExactAdminRead, adminAuth, AdminLegacyReferenceExport.expressList);
+adminapiRoutes.get("/export/systemFormDataExport/:id", privateExactAdminRead, adminAuth, AdminLegacyReferenceExport.formData);
 adminapiRoutes.get("/export/storeSeckill", privateExactAdminRead, adminAuth, AdminLegacyCatalogExport.seckill);
 adminapiRoutes.get("/export/storeBargain", privateExactAdminRead, adminAuth, AdminLegacyCatalogExport.bargain);
 adminapiRoutes.get("/export/storeIntegralOrder", privateExactAdminRead, adminAuth, AdminLegacyCatalogExport.integralOrders);

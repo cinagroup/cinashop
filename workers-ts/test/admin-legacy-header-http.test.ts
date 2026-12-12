@@ -1,0 +1,98 @@
+import { eq } from 'drizzle-orm';
+import { Hono } from 'hono';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { AppVariables, Env } from '@/env';
+import { createContainerFromDb } from '@/lib/di';
+import { errorHandler } from '@/middleware/error';
+import { systemAdmin, systemConfig, systemMenus, systemRole } from '@/models/schema';
+import { adminapiRoutes } from '@/routes/adminapi';
+import { AdminPermissionService } from '@/services/admin/AdminPermissionService';
+import { createToken, md5 } from '@/utils/jwt';
+import { financeMemoryPostgres } from './helpers/financePostgres';
+
+const { open, close } = vi.hoisted(() => ({ open: vi.fn(), close: vi.fn(async () => {}) }));
+vi.mock('@/lib/di', async original => ({
+  ...await original<typeof import('@/lib/di')>(), createAdminDatabaseSession: open,
+}));
+const cache = new Map<string, string>();
+const env = {
+  APP_KEY: 'synthetic-admin-header-test', UPSTASH_REDIS_URL: '', UPSTASH_REDIS_TOKEN: '',
+  CONFIG_KV: { get: async (key: string) => cache.get(key) ?? null,
+    put: async (key: string, value: string) => { cache.set(key, value); } },
+} as unknown as Env;
+const pwd = 'test-password-claim';
+const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+app.onError(errorHandler);
+
+describe('current administrator navigation and brand assets', () => {
+  let f: Awaited<ReturnType<typeof financeMemoryPostgres>>;
+  beforeAll(async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No remote session or assets'));
+    f = await financeMemoryPostgres([systemAdmin, systemConfig, systemMenus, systemRole], { namespace: 'public' });
+    const container = createContainerFromDb(f.db);
+    open.mockReturnValue({ container, close });
+    app.use('*', async (c, next) => { c.set('container', container); await next(); });
+    app.route('/adminapi', adminapiRoutes);
+    await f.db.insert(systemRole).values([{ id: 1, rules: 'recharge_order.view' }, { id: 2, rules: 'invoice.export' }]);
+    await f.db.insert(systemAdmin).values([
+      { id: 1, account: 'reader', pwd, level: 1, roles: '1' },
+      { id: 2, account: 'export', pwd, level: 1, roles: '2' },
+      { id: 3, account: 'supplier', pwd, level: 0, adminType: 4 },
+      { id: 4, account: 'scoped', pwd, level: 0, relationId: 11 },
+      { id: 5, account: 'disabled', pwd, level: 0, status: 0 },
+    ]);
+    await f.db.insert(systemConfig).values([
+      { menuName: 'site_url', value: 'https://shop.example/path' },
+      { menuName: 'site_logo', value: '["/uploads/brand.png"]' },
+      { menuName: 'site_logo', value: '/private-store.png', isStore: 1 },
+      { menuName: 'site_logo_square', value: '/api/assets/33' },
+      { menuName: 'private_setting', value: 'private-setting-value' },
+    ]);
+  }, 30_000);
+  afterAll(async () => {
+    try { expect(fetch).not.toHaveBeenCalled(); expect(open.mock.calls.length).toBe(close.mock.calls.length); }
+    finally { vi.restoreAllMocks(); await f?.close(); }
+  });
+  async function request(path: string, id = 1, auth = md5(pwd)) {
+    const token = id && (await createToken(id, 'admin', auth, env.APP_KEY)).token;
+    const response = await app.request('https://admin.example/adminapi/' + path, {
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+    }, env);
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
+    return await response.json() as { status: number; data: unknown };
+  }
+
+  it.each(['menus', 'logo'])('rejects missing, wrong realm, changed or targeted reads of %s', async path => {
+    for (const id of [0, 3, 4, 5]) expect((await request(path, id)).status).not.toBe(200);
+    expect((await request(path, 1, md5('obsolete'))).status).not.toBe(200);
+    for (const query of ['?id=2', '?roles=1', '?key=site_url']) expect((await request(path + query)).status).not.toBe(200);
+    const permissions = new AdminPermissionService(createContainerFromDb(f.db));
+    const reader = { id: 1, account: 'reader', realName: '', divisionId: 0, level: 1, roles: '1' };
+    for (const verb of ['POST', 'DELETE']) await expect(permissions.assertAuthorized(reader, verb, '/adminapi/' + path)).rejects.toThrow();
+    await expect(permissions.assertAuthorized(reader, 'GET', '/adminapi/' + path + '/1')).rejects.toThrow();
+  });
+
+  it('uses live login menu visibility and never substitutes the full permission tree', async () => {
+    const permissions = new AdminPermissionService(createContainerFromDb(f.db));
+    const first = await request('menus');
+    expect(first.status).toBe(200);
+    expect(first.data).toStrictEqual(permissions.buildMenus(new Set(['recharge_order.view'])));
+    expect(first.data).toMatchObject([{ path: '/finance/recharges' }]);
+    expect(await request('menus', 2)).toMatchObject({ status: 200, data: [] });
+    await f.db.update(systemRole).set({ rules: 'commission.view' }).where(eq(systemRole.id, 1));
+    expect((await request('menus')).data).toMatchObject([{ path: '/finance/commissions' }]);
+  });
+
+  it('limits the response to the platform logo pair, including signed private assets and safe fallback', async () => {
+    const before = await f.db.select().from(systemConfig).orderBy(systemConfig.id);
+    const value = await request('logo');
+    expect(value.status).toBe(200);
+    expect(value.data).toStrictEqual({ logo: 'https://shop.example/uploads/brand.png',
+      logo_square: expect.stringMatching(/^https:\/\/admin\.example\/api\/assets\/33\?.*signature=/u) });
+    expect(cache.has('cfg_private_setting')).toBe(false);
+    cache.set('cfg_site_logo', 'javascript:alert(2)');
+    cache.set('cfg_site_logo_square', 'https://user:pass@shop.example/asset.png');
+    expect((await request('logo')).data).toEqual({ logo: '', logo_square: '' });
+    expect(await f.db.select().from(systemConfig).orderBy(systemConfig.id)).toEqual(before);
+  });
+});

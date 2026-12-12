@@ -1790,6 +1790,9 @@ export class AdminPermissionService {
     if (isAdminWechatRoutineRecoveryRoute(method,routePath) || isAdminWechatAppRecoveryRoute(method,routePath) || isAdminPcBaseRecoveryRoute(method,routePath) || isAdminWechatOpenRecoveryRoute(method,routePath) || isAdminWechatBaseRecoveryRoute(method,routePath) || isAdminAuthorityRecoveryRoute(method,routePath) || isAdminProductEditorRecoveryRoute(method,routePath) || isAdminProductVideoRecoveryRoute(method,routePath)) return;
     if (isAdminProfileRoute(method,routePath) || isAdminPlatformMenuRecoveryRoute(method,routePath) || isAdminExpressRecoveryRoute(method,routePath) || isAdminLevelRecoveryRoute(method,routePath) || isAdminUserLabelRecoveryRoute(method,routePath) || isAdminStoreRecoveryRoute(method,routePath) || isAdminStaffRecoveryRoute(method,routePath) || isAdminDeliveryRecoveryRoute(method,routePath) || isAdminGroupRecoveryRoute(method,routePath) || isAdminUnitRecoveryRoute(method,routePath) || isAdminEnsureRecoveryRoute(method,routePath) || isAdminRuleRecoveryRoute(method,routePath) || isAdminParameterRecoveryRoute(method,routePath) || isAdminHotwordRecoveryRoute(method,routePath) || isAdminProductLabelRecoveryRoute(method,routePath)) return;
     if (admin.level === 0) return;
+    // These authenticated header reads are scoped to the live session. They
+    // accept no target, and do not represent assignable API menu permissions.
+    if (['GET', 'HEAD'].includes(method.toUpperCase()) && ['/adminapi/menus', '/adminapi/logo'].includes(routePath)) return;
     // Common header: authenticated financial/product-only roles need not hold
     // dashboard access. The controller independently filters EVERY count by role.
     if (["GET", "HEAD"].includes(method.toUpperCase()) && normalizeAdminRoute(routePath) === "new_push") return;
