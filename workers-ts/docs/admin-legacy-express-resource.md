@@ -6,4 +6,4 @@
 - GET `/adminapi/freight/express/create` 要求 `express.manage`。按 [新建默认值](../../view/common/expressAuthor.ts) 生成 name、code、sort、is_show 四个字段，action 为 freight/express，method 为 POST。回执不可写或目录已达 5000 项时拒绝。保存仍由原服务验编码、唯一性、账号要求、管理员和目录版本，并写入不可变回执。
 - 两项均不接受查询字段或请求正文。管理路由先设置私有、禁止缓存的响应头，适用于拒绝和成功响应。沿用原服务只读快照与身份复验，不联系物流服务。静态的同步路径在参数路径之前，仍要求管理权。数字菜单按起点的规则解析，不能用新增的 URL 自动授予权限。
 
-[合成 HTTP 测试](../test/admin-legacy-express-http.test.ts)采用受限 PGlite 角色，覆盖错属管理员、无权菜单、无效或重复路径、隐藏项投影、创建前零写入、表单提交、回执和重复编码回滚。另有[原有业务回归](../test/admin-express-author.test.ts)。
+[合成 HTTP 测试](../test/admin-legacy-express-http.test.ts)采用受限 PGlite 角色，覆盖错属管理员、无权菜单、无效路径和额外参数、隐藏项投影、创建前零写入、表单提交、回执和重复编码回滚。另有[原有业务回归](../test/admin-express-author.test.ts)。

@@ -570,6 +570,29 @@
       }
     },
     {
+      "index": 3115,
+      "chunkStart": 3104,
+      "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
+      "file": "workers-ts/src/services/admin/AdminCommissionReadService.ts",
+      "current": {
+        "bytes": 12847,
+        "sha256": "7ddf2b54b4f4b92f1236665a5a8f3a840a83e601e6af804221f893d515ea1787",
+        "gitBlobSha1": "63c570c3805e9b34096895f2d5172276f0c31f66"
+      },
+      "predecessor": {
+        "bytes": 12671,
+        "sha256": "a9df948c2e6c7f794ea0f49f45aa320de25f6ee59f2b69d15c896e15f3405deb",
+        "gitBlobSha1": "3137589172a7742872ec6294d7957278e202bf11"
+      },
+      "inverseEdits": [
+        {
+          "offset": 12671,
+          "afterBytes": 176,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 3120,
       "chunkStart": 3104,
       "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
@@ -598,9 +621,9 @@
       "chunkEntriesSha256": "87e384e56d7924ba94660eef597e5d4c1275a81e078ba7bb7389e8b7176951d4",
       "file": "workers-ts/src/services/admin/AdminInvoiceService.ts",
       "current": {
-        "bytes": 40377,
-        "sha256": "ba7b850a7c8160d0e6c218e2edb4a600334e03dcdcea7bc0de77ac3fae7da6ab",
-        "gitBlobSha1": "a5e9bde2fbd92327657419aeb0c9788f45caff7e"
+        "bytes": 40537,
+        "sha256": "906a53fb10badd763645f11ace76f7b0c6c895ab1c1abfad80642bfe599d7354",
+        "gitBlobSha1": "4d0d144eb67c0b0d18aca149c0afa8b01f15ac8e"
       },
       "predecessor": {
         "bytes": 36257,
@@ -687,6 +710,11 @@
           "offset": 38911,
           "afterBytes": 0,
           "beforeUtf8": "      if (!unchanged && input.isInvoice === 1 && !/^\\d{8,20}$/.test(input.invoiceNumber)) throw new ValidateException('开票号须为8至20位数字');\n"
+        },
+        {
+          "offset": 40377,
+          "afterBytes": 160,
+          "beforeUtf8": ""
         }
       ]
     },
@@ -795,9 +823,9 @@
       "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
       "file": "workers-ts/src/services/admin/AdminRechargeOrderService.ts",
       "current": {
-        "bytes": 10651,
-        "sha256": "cb36e6931125afb3de96bb37fc709606f599307593f6f75512ced8dd42ae071b",
-        "gitBlobSha1": "f690fa0c52de9b1115de03ebb2f58de2f9db4d15"
+        "bytes": 10927,
+        "sha256": "1b21a9413709684b71800716eab011a9abb5a8343635d9ce71d6e888c9511d23",
+        "gitBlobSha1": "510bcde71f535b77773b71c00aedfc34a7f1d462"
       },
       "predecessor": {
         "bytes": 10653,
@@ -819,6 +847,11 @@
           "offset": 7492,
           "afterBytes": 118,
           "beforeUtf8": "    recharge_type: row.rechargeType, recharge_type_label: rechargeTypeLabel(row.rechargeType),\n"
+        },
+        {
+          "offset": 10651,
+          "afterBytes": 276,
+          "beforeUtf8": ""
         }
       ]
     },
@@ -960,6 +993,69 @@
           "offset": 7843,
           "afterBytes": 1572,
           "beforeUtf8": "    await this.requireSeckill(id);\n    // Deliberate correction: PHP's list uses paid main orders, but its count omits both filters.\n    // Applying exactly one predicate to list and count keeps paging honest.\n    const where = and(baseOrders(id), eq(storeOrder.paid, 1), searchedOrders(query), statusPredicate(query.status));\n    const [rows, totals] = await Promise.all([\n      this.container.db.select({\n        id: storeOrder.id, orderId: storeOrder.orderId, uid: storeOrder.uid,\n        realName: storeOrder.realName, status: storeOrder.status,\n        payPrice: storeOrder.payPrice, totalNum: storeOrder.totalNum,\n        addTime: storeOrder.addTime, payTime: storeOrder.payTime,\n        paid: storeOrder.paid, shippingType: storeOrder.shippingType,\n        refundStatus: storeOrder.refundStatus, isDel: storeOrder.isDel,\n        isSystemDel: storeOrder.isSystemDel,\n      }).from(storeOrder).where(where).orderBy(desc(storeOrder.addTime), desc(storeOrder.id))\n        .limit(query.limit).offset((query.page - 1) * query.limit),\n      this.container.db.select({ count: sql<number>`COUNT(*)::int` }).from(storeOrder).where(where),\n    ]);\n    return {\n      list: rows.map((row) => ({ id: row.id, order_id: row.orderId, uid: row.uid,\n        real_name: row.realName, status: orderStatus(row), pay_price: row.payPrice,\n        total_num: row.totalNum, add_time: row.addTime, pay_time: row.payTime })),\n      count: totals[0]?.count ?? 0, page: query.page, limit: query.limit,\n    };\n"
+        }
+      ]
+    },
+    {
+      "index": 3259,
+      "chunkStart": 3232,
+      "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+      "file": "workers-ts/src/services/admin/AdminSignDayConfigService.ts",
+      "current": {
+        "bytes": 16769,
+        "sha256": "377353d41ed196976092ff5d899239e03d6c95575ccf237615088c3e071a7eaf",
+        "gitBlobSha1": "7f557079337740ddcb83caf5fcacbe2b594c7a06"
+      },
+      "predecessor": {
+        "bytes": 14153,
+        "sha256": "e6d60257ed10cfe83fc41e4ee40315ca23a5cadc323e4659b70b997524023625",
+        "gitBlobSha1": "1503e367b00b5fc68dabbbf895031af02563b0e6"
+      },
+      "inverseEdits": [
+        {
+          "offset": 208,
+          "afterBytes": 193,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6476,
+          "afterBytes": 251,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8794,
+          "afterBytes": 193,
+          "beforeUtf8": "  async mutate(operation: SignDayOperation, idValue: unknown, raw: Record<string, unknown>, actor: { id: number }): Promise<Receipt> {\n"
+        },
+        {
+          "offset": 9013,
+          "afterBytes": 105,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 9477,
+          "afterBytes": 152,
+          "beforeUtf8": "    return withTx(this.container, async tx => {\n      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`);\n"
+        },
+        {
+          "offset": 9747,
+          "afterBytes": 508,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 11340,
+          "afterBytes": 85,
+          "beforeUtf8": "      const lockedGroups = await tx.select(groupColumns).from(systemGroup)\n"
+        },
+        {
+          "offset": 15101,
+          "afterBytes": 65,
+          "beforeUtf8": "          : operation === 'status' ? 'PATCH' : 'PUT',\n"
+        },
+        {
+          "offset": 15280,
+          "afterBytes": 1453,
+          "beforeUtf8": ""
         }
       ]
     },
