@@ -4,11 +4,12 @@ import { user } from '@/models/schema';
 import { promoterPeopleQuery } from '@/services/user/PromoterPeopleInput';
 import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { legacyExportFile, shanghaiTimestamp } from './AdminLegacyBoundedExport';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { hasAdminPermission } from './AdminPermissionService';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 
-export type Report = 'index' | 'statistics' | 'stair' | 'stairStatistics' | 'spread';
+export type Report = 'index' | 'statistics' | 'stair' | 'stairStatistics' | 'spread' | 'export';
 const invalid = () => new ValidateException('推广人查询参数无效');
 
 function number(raw: string | undefined, max = 2147483647, min = 1) {
@@ -17,8 +18,9 @@ function number(raw: string | undefined, max = 2147483647, min = 1) {
 }
 function parse(kind: Report, params: URLSearchParams, id?: string) {
   const members = kind === 'stair' || kind === 'stairStatistics';
-  const directory = kind === 'index' || kind === 'statistics';
-  const allowed = ['page', 'limit', 'keyword', 'nickname', 'start', 'stop'];
+  const directory = kind === 'index' || kind === 'statistics' || kind === 'export';
+  const allowed = ['keyword', 'nickname', 'start', 'stop'];
+  if (kind !== 'export') allowed.push('page', 'limit');
   if (members) allowed.push('uid', 'grade');
   for (const key of params.keys()) {
     if (!allowed.includes(key) || params.getAll(key).length !== 1) throw invalid();
@@ -68,19 +70,32 @@ type Person = { uid: number; nickname: string; status: number; add_time: number;
   is_promoter: number; child_count: number };
 type Totals = { count: number; enabled: number; disabled: number };
 
-async function directory(db: DbClient, q: Query, summary: boolean) {
+const maxExport = 1000;
+async function directory(db: DbClient, q: Query, kind: Report) {
   const roster = sql`with ${people}, filtered as (
     select * from people where is_promoter=1 and ${filters(q, sql`add_time`)}
   )`;
+  const exporting = kind === 'export';
   const [totals] = await db.execute<Totals & { spread_open: number }>(sql`${roster}
-    select ${counts}, count(*) filter (where spread_open=1)::int as spread_open from filtered`);
-  if (summary) return { ...totals, date_field: 'add_time' };
+    select ${counts}, count(*) filter (where spread_open=1)::int as spread_open
+    from (select status, spread_open from filtered ${exporting ? sql`limit ${maxExport + 1}` : sql``}) as matches`);
+  if (exporting && totals.count > maxExport) throw new ValidateException('推广员超过1000条，请缩小筛选范围');
+  if (kind === 'statistics') return { ...totals, date_field: 'add_time' };
   // Recompute displayed counts. A cached spread_count does not confer the role.
   const rows = await db.execute<Pick<Person, 'uid'|'nickname'|'status'|'add_time'|'child_count'>>(sql`${roster},
-    page as (select * from filtered order by add_time desc,uid desc limit ${q.limit} offset ${(q.page - 1) * q.limit})
-    select p.uid, p.nickname, p.status, p.add_time,
-      (select count(*)::int from people c where ${validChild}) as child_count
-    from page p order by p.add_time desc,p.uid desc`);
+    page as (select * from filtered order by add_time desc,uid desc limit ${exporting ? maxExport : q.limit} offset ${(q.page - 1) * q.limit})
+    select p.uid, p.nickname, p.status, p.add_time, count(c.uid)::int as child_count
+    from page p left join people c on ${validChild}
+    group by p.uid,p.nickname,p.status,p.add_time order by p.add_time desc,p.uid desc`);
+  if (exporting) {
+    if (rows.length !== totals.count) throw new ValidateException('推广员导出数据不完整');
+    const file = legacyExportFile('平台推广员名册', {
+      uid: 'UID', nickname: '昵称', add_time: '注册时间', status: '账号状态', spread_count: '直属推广人数',
+    });
+    for (const row of rows) file.append([String(row.uid), name(row.nickname), shanghaiTimestamp(row.add_time),
+      row.status === 1 ? '启用' : '停用', String(row.child_count)]);
+    return file.result;
+  }
   return { count: totals.count, page: q.page, limit: q.limit, date_field: 'add_time',
     list: rows.map(row => ({ uid: row.uid, nickname: name(row.nickname), status: row.status,
       add_time: row.add_time, addTime: row.add_time, spread_count: row.child_count, spreadCount: row.child_count })) };
@@ -123,8 +138,10 @@ export function promoterDirectory(container: Container, actor: AdminAuthorityAct
     if (live.divisionId !== 0 || (live.level !== 0 &&
       (!hasAdminPermission(live.keys, 'distribution.view') || !hasAdminPermission(live.keys, 'user.view'))))
       throw new AuthException('缺少平台用户和分销目录查看权限', ApiErrorCode.ERR_AUTH);
+    if (kind === 'export' && live.level !== 0 && !hasAdminPermission(live.keys, 'promoter_directory.export'))
+      throw new AuthException('缺少平台推广员名册导出权限', ApiErrorCode.ERR_AUTH);
     const result = query.owner ? await referrals(db, query, kind)
-      : await directory(db, query, kind === 'statistics');
+      : await directory(db, query, kind);
     await assertAdminLegacyProductReadDeadline(db, actor);
     return result;
   }).catch(adminAuthorityWriteError);

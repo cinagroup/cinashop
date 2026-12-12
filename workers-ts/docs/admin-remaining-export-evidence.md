@@ -1,6 +1,6 @@
 # 旧 Admin 导出证据复核
 
-复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批中前四项已接入，其余七项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
+复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，其余六项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
 
 ## 有同类导出或明确调用端
 
@@ -15,7 +15,7 @@
 4. **`divisionOrderExport`（647）**。[旧事业部订单页](../scripts/admin-supplier-agent-frontend-parity-audit.ts#L156) 确认有导出动作。[平台控制器](../src/controllers/api/v1/AdminDivisionController.ts#L166) 和 [orderList](../src/services/division/DivisionManagementService.ts#L730) 有可复用的作用域、关键词、代理商、下单时间与 ID 倒序。现行查询取 `pid=0,division_id>0`，非超级管理员只能读绑定事业部，无绑定返回空。可据此做单独授权、限定订单号和佣金等业务列的安全版本。未证实旧文件列、手机号需求或额外退款和删除规则，不能套用统计页的已付条件。
 5. **`storeOrder`（625）**。[旧订单页调查](../scripts/admin-user-order-frontend-parity-audit.ts#L92) 有导出、多维时间、来源、门店、供应商、支付和用户筛选。[现行平台列表](../src/services/admin/AdminOrderReadService.ts) 按当前履约单读取，需区别[支付父单和实体子单](admin-order-generations.md)。[供应商同名实现](../src/services/supplier/SupplierExportService.ts#L262) 还区分普通与发货文件、精确选择和分页，依赖供应商编号。缺平台端选中范围、表格模式、订单代际和个人信息列依据，不能删除供应商谓词后直接开放。
 6. **`batchOrderDelivery/:id/:queueType/:cacheType`（631）**。[平台历史队列](../src/services/system/LegacyRuntimeCatalogService.ts#L15) 明确 7、8、9、10 分别对应明细类型 3、4、5、6。[供应商导出](../src/services/supplier/SupplierExportService.ts#L428) 会校验任务、明细和订单归属，按任务类型读取物流单号、配送员电话或虚拟发货正文。平台[旧批量任务页](../scripts/admin-user-order-frontend-parity-audit.ts#L115) 有下载动作。可核对历史状态和任务类型，但尚缺平台跨主体可见范围和敏感列授权。仅凭任务号不能返回虚拟交付内容、联系方式、队列载荷或原始错误，历史任务也不能重放。
-7. **`userAgent`（613）**。[旧分销管理页](admin-supplier-agent-route-parity.md) 确有导出。[推广人报表复核](admin-video-agent-legacy-evidence.md#分销员及下级报表) 说明 `spread_count > 0` 名单与旧分销员资格仍未对齐。缺下级关系和本人/后台权限边界、筛选日期、金额及用户列定义，暂不能复用现有推广人或佣金列表直接导出。
+7. **`userAgent`（613）**。[旧分销管理页](admin-supplier-agent-route-parity.md) 确有导出。[推广人报表复核](admin-video-agent-legacy-evidence.md#分销员及下级报表) 说明 `spread_count > 0` 名单与旧分销员资格仍未对齐。第十九批依照审核资格和当前关系建立平台目录，第二十批按该范围提供五列名册。原文件的金额与其他用户列仍缺依据。
 8. **`wechatUser`（615）**。[旧用户页](../scripts/admin-user-order-frontend-parity-audit.ts#L120) 有用户导出，但未将按钮证明为这个方法。[现行用户查询](admin-user-legacy-reads.md) 与公众号身份资料涉及不同数据集。缺平台用户或微信关注者的对象界定、账号去重、过滤与敏感字段范围。不得将 OpenID、UnionID、电话和账号关联资料带入推测性导出。
 9. **`storeMerchant`（627）**。[门店管理调查](../scripts/admin-setting-frontend-parity-audit.ts#L1482) 显示现有平台 `merchant/store` 对应门店、状态和回收管理。[实际页面](../../view/admin-ts/src/pages/operations/StoreOperations.vue) 未将此目录绑定到旧导出。缺证据区分门店、商户主体与订单归属，需确认筛选、地址及联系方式列，不能根据方法名直接复用门店或供应商列表。
 

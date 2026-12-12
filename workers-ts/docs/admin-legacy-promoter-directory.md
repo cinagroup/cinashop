@@ -21,3 +21,12 @@
 | /user/spread_list/:id | 已启用平台用户详情仅查直属下级，允许查看已退出推广的用户当前关系。不能用 uid 或 grade 覆盖主体和层级。 |
 
 [实现](../src/services/admin/AdminLegacyPromoterDirectory.ts)和[合成 HTTP 回归](../test/admin-legacy-promoter-directory-http.test.ts)覆盖从申请审核到名册、无下级与缓存误差、跨主体、日期端点、匿名和撤权、会话释放及无外发。两条[下级订单报表](admin-video-agent-legacy-evidence.md)还缺订单与佣金归属证据，继续待补。
+
+## 推广员名册导出
+
+[旧导出清单第 613 行](admin-remaining-export-evidence.md)和分销管理页的导出动作对应 `GET /adminapi/export/userAgent`。本次提供名册导出，不提供佣金、订单、账号、电话或下级身份。保留原页面和现代列表。没有证据证明旧文件表头和格式与当前投影逐字一致。
+
+- 在三项名册权限之外还要求显式 `promoter_directory.export`。入口和只读事务内分别校验，导出权限不反授名册、用户或分销权限。旧菜单地址和数字编号不能授予导出。HEAD 等同授权并省略正文。
+- 和名册共用同一筛选、注册日期、当前关系人数与顺序。只收 keyword 或 nickname 以及 start、stop。不允许分页、指定用户、改列或传主体。超过 1000 行整份拒绝，空名单返回表头和空数组。结果行数与受限计数不一致时失败。
+- 复用[物流及答卷](admin-legacy-reference-export.md)的[完整文件响应](../src/services/admin/AdminLegacyBoundedExport.ts)。返回 filename、header、filekey、export、bounded。五列依次为 UID、昵称、上海注册时间、账号状态和直属推广人数。单元格阻止公式执行，响应大小上限 4 MiB，不生成外部文件或下载地址。
+- [名册测试](../test/admin-legacy-promoter-directory-http.test.ts)覆盖授权组合、事务时撤权、无下级和停用人员、精确列值、脱敏、公式及 1000 与 1001 条边界。[导出授权测试](../test/admin-legacy-export-permissions.test.ts)同时核对菜单、授权树和不可越权转授。

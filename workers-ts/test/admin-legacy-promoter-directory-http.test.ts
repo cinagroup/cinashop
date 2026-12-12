@@ -19,6 +19,9 @@ const menus = paths.map((path, i) => ({ id: 1900060100 + i, type: 1, access: 1, 
 const numeric = menus.map(row => row.id).join(',');
 const denied = [permission, distribution + ',' + users, permission + ',' + distribution, permission + ',' + users,
   numeric, numeric + ',user.manage,distribution.manage', 'division_statistics.view,division.manage'];
+const download = '/adminapi/export/userAgent', exportKey = 'promoter_directory.export';
+const exporter = all + ',' + exportKey;
+const blockedExports = [all, inherited, exportKey, ...denied.map(role => role + ',' + exportKey)];
 const start = Date.parse('2026-07-02T00:00:00+08:00') / 1000, stop = start + 86399;
 const range = 'start=' + start + '&stop=' + stop;
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
@@ -26,7 +29,7 @@ const snapshot = () => f.db.select().from(user).orderBy(user.uid);
 let before: Awaited<ReturnType<typeof snapshot>>;
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('No network'));
-  f = await adminLegacyHttp([user, promoterApply, systemLog], [all, inherited, ...denied]);
+  f = await adminLegacyHttp([user, promoterApply, systemLog], [all, inherited, ...denied, exporter, ...blockedExports]);
   open.mockReturnValue(f.session);
   await f.db.insert(systemMenus).values(menus);
   const promoted = { isPromoter: 1, addTime: start };
@@ -200,6 +203,81 @@ it('rechecks division and permission state on the transaction connection', async
     } finally {
       gate.mockRestore();
       await f.db.update(systemRole).set({ rules: all }).where(eq(systemRole.id, 8100));
+    }
+  }
+});
+
+it('requires an additional explicit export grant and rejects arbitrary row or column selection', async () => {
+  for (const role of [null, 'customer', ...blockedExports]) {
+    expect(await get(download, role), String(role)).toMatchObject({ status: role === null ? ApiErrorCode.ERR_LOGIN :
+      role === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH, data: null });
+  }
+  for (const query of ['limit=2', 'page=1', 'ids=10', 'uid=10', 'grade=1', 'fields=phone', 'start=0',
+    'start=1&stop=7', 'nickname=x&keyword=y', 'keyword=x&keyword=x', 'supplier_id=9']) {
+    expect(await get(download + '?' + query, exporter), query).toMatchObject({ status: 400, data: null });
+  }
+  expect((await f.request('/api/admin/export/userAgent', exporter)).status).toBe(404);
+  const head = await f.request(download, exporter, 'HEAD');
+  expect(head.headers.get('cache-control')).toContain('no-store');
+  expect(await head.text()).toBe('');
+});
+
+it('exports matching promoters in list order with current direct counts and only the five review columns', async () => {
+  const file = await get(download + '?' + range, exporter);
+  expect(file.status).toBe(200);
+  expect(file.data).toEqual({ filename: '平台推广员名册', bounded: true,
+    header: ['UID', '昵称', '注册时间', '账号状态', '直属推广人数'],
+    filekey: ['uid', 'nickname', 'add_time', 'status', 'spread_count'],
+    export: [
+      { uid: '11', nickname: '无下级', add_time: '2026-07-02 23:59:59', status: '启用', spread_count: '0' },
+      { uid: '10', nickname: '上级%', add_time: '2026-07-02 00:00:00', status: '启用', spread_count: '3' },
+    ],
+  });
+  expect(await get(download + '?keyword=禁用', exporter)).toMatchObject({ status: 200, data: {
+    export: [{ uid: '12', status: '停用' }],
+  } });
+  expect(await get(download + '?keyword=一级', exporter)).toMatchObject({ status: 200, data: { export: [] } });
+  try {
+    await f.db.update(user).set({ nickname: '  =1+2', phone: '13800000001', account: 'PRIVATE' }).where(eq(user.uid, 11));
+    await f.db.update(user).set({ nickname: '138-0000-0001' }).where(eq(user.uid, 10));
+    expect(await get(download + '?' + range, exporter)).toMatchObject({ status: 200, data: {
+      export: [{ uid: '11', nickname: "'=1+2" }, { uid: '10', nickname: '' }],
+    } });
+    expect(await get(download + '?keyword=138', exporter)).toMatchObject({ status: 200, data: { export: [] } });
+  } finally {
+    await f.db.update(user).set({ nickname: '无下级', phone: '', account: '' }).where(eq(user.uid, 11));
+    await f.db.update(user).set({ nickname: '上级%' }).where(eq(user.uid, 10));
+  }
+});
+
+it('returns a complete roster at the ceiling and never returns a partial file', async () => {
+  try {
+    await f.exec('INSERT INTO "user" (uid,is_promoter,nickname) SELECT 2000+n,1,\'合成\' FROM generate_series(1,998) n');
+    const denied = await f.request(download, exporter);
+    expect(await denied.json()).toMatchObject({ status: 400, msg: expect.stringContaining('1000'), data: null });
+    await f.db.delete(user).where(eq(user.uid, 2998));
+    const accepted = await f.request(download, exporter);
+    const file = await accepted.json<{ data: { export: { uid: string }[] } }>();
+    expect(file.data.export).toHaveLength(1000);
+    expect(file.data.export.at(-1)?.uid).toBe('2001');
+  } finally { await f.exec('DELETE FROM "user" WHERE uid BETWEEN 2001 AND 2998'); }
+});
+
+it('rechecks export privileges after authentication and before reading the roster', async () => {
+  const [role] = await f.db.select().from(systemRole).where(eq(systemRole.rules, exporter));
+  const db = f.session.container.db, run = db.transaction.bind(db);
+  for (const removed of exporter.split(',')) {
+    const rules = exporter.split(',').filter(key => key !== removed).join(',');
+    const gate = vi.spyOn(db, 'transaction').mockImplementationOnce(async callback => {
+      await f.db.update(systemRole).set({ rules }).where(eq(systemRole.id, role.id));
+      return run(callback);
+    });
+    try {
+      expect(await get(download, exporter)).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+      expect(gate).toHaveBeenCalledOnce();
+    } finally {
+      gate.mockRestore();
+      await f.db.update(systemRole).set({ rules: exporter }).where(eq(systemRole.id, role.id));
     }
   }
 });
