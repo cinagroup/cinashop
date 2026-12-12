@@ -14,7 +14,7 @@ const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const authority = read('audit/legacy-route-authority.json');
 const routes = JSON.parse(decoder.decode(authority)).surfaces as Record<string, Route[]>;
 const snapshot = JSON.parse(decoder.decode(read('audit/legacy-api-continuation-20261211.json'))) as {
-  baseline: string; authoritySha256: string; adminRoutesSha256: string;
+  baseline: string; authoritySha256: string; adminRoutesSha256: string; supplierRoutesSha256: string;
   before: Counts; after: Counts; surfaces: Record<string, Surface>;
 };
 const proof = JSON.parse(decoder.decode(read('test/fixtures/admin-legacy-operations-predecessor-20261211.json'))) as {
@@ -27,6 +27,25 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(snapshot.authoritySha256).toBe(sha(authority));
   expect(snapshot.adminRoutesSha256).toBe(proof.report.currentBackendSha256);
   expect(snapshot.baseline).toBe(proof.predecessorCommit);
+  const supplierSource = read('src/routes/supplierapi.ts');
+  expect(snapshot.supplierRoutesSha256).toBe(sha(supplierSource));
+  const invoice = JSON.parse(decoder.decode(read('test/fixtures/supplier-invoice-route-predecessor-20261211.json'))) as {
+    predecessorCommit: string; source: { current: { sha256: string }; inverseEdits: { after: string[]; before: string[] }[] };
+  };
+  expect(invoice.predecessorCommit).toBe(snapshot.baseline);
+  expect(invoice.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const invoiceReads = Object.fromEntries(invoice.source.inverseEdits.flatMap(edit => {
+    expect(edit.before).toStrictEqual([]);
+    return edit.after.flatMap(line => {
+      const match = /^supplierapiRoutes\.get\('([^']+)', (SupplierInvoiceRead\.[a-zA-Z]+)\);\n$/u.exec(line);
+      return match ? [['GET /supplierapi' + match[1], match[2]]] : [];
+    });
+  }));
+  expect(invoiceReads).toStrictEqual({
+    'GET /supplierapi/order/invoice/chart': 'SupplierInvoiceRead.chart',
+    'GET /supplierapi/order/invoice/list': 'SupplierInvoiceRead.list',
+    'GET /supplierapi/order/invoice_order_info/:id': 'SupplierInvoiceRead.orderInfo',
+  });
   expect(snapshot.before).toEqual({ php: 1904, ts: 3110, matched: 1156, executableMatched: 1135, retired: 16, unavailable: 21, actionableMissing: 732 });
   expect(Object.keys(snapshot.surfaces).sort()).toEqual(Object.keys(routes).sort());
   const additions = Object.fromEntries(proof.report.insertions.map(({ route }) => {
@@ -37,7 +56,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? invoiceReads : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

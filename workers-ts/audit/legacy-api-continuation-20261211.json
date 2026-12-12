@@ -2,6 +2,7 @@
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "dd6b3315e6414615305ce1808c2788ef7c50655e89a34a823e7f768a850de4ac",
+  "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -13,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3308,
-    "matched": 1354,
-    "executableMatched": 1333,
+    "ts": 3311,
+    "matched": 1357,
+    "executableMatched": 1336,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 534
+    "actionableMissing": 531
   },
   "adminClient": {
     "callSites": 831,
@@ -807,6 +808,18 @@
         "PUT /adminapi/work/channel/code/:id"
       ],
       "openContractSubsetByDocument": {
+        "admin-cms-legacy-write-contract.md": [
+          "GET /adminapi/cms/category/:id/edit",
+          "GET /adminapi/cms/category/create",
+          "GET /adminapi/cms/category_list",
+          "GET /adminapi/cms/cms/:id/edit",
+          "GET /adminapi/cms/cms/create"
+        ],
+        "admin-speechcraft-legacy-write-contract.md": [
+          "GET /adminapi/app/wechat/speechcraft/create",
+          "GET /adminapi/app/wechat/speechcraftcate/:id/edit",
+          "GET /adminapi/app/wechat/speechcraftcate/create"
+        ],
         "admin-video-agent-legacy-evidence.md": [
           "DELETE /adminapi/marketing/video/comment/:id",
           "DELETE /adminapi/marketing/video/del/:id",
@@ -932,14 +945,18 @@
       },
       "after": {
         "php": 182,
-        "ts": 218,
-        "matched": 139,
-        "executableMatched": 139,
+        "ts": 221,
+        "matched": 142,
+        "executableMatched": 142,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 31
+        "actionableMissing": 28
       },
-      "addedExecutable": {},
+      "addedExecutable": {
+        "GET /supplierapi/order/invoice/chart": "SupplierInvoiceRead.chart",
+        "GET /supplierapi/order/invoice/list": "SupplierInvoiceRead.list",
+        "GET /supplierapi/order/invoice_order_info/:id": "SupplierInvoiceRead.orderInfo"
+      },
       "retired": [
         "DELETE /supplierapi/product/reply/:id",
         "GET /supplierapi/file/category/:id",
@@ -966,9 +983,6 @@
         "GET /supplierapi/order/expr/temp",
         "GET /supplierapi/order/express/temp",
         "GET /supplierapi/order/hand/batch_delivery",
-        "GET /supplierapi/order/invoice/chart",
-        "GET /supplierapi/order/invoice/list",
-        "GET /supplierapi/order/invoice_order_info/:id",
         "GET /supplierapi/order/no_refund/:id",
         "GET /supplierapi/order/offline_scan",
         "GET /supplierapi/order/order_dump/:order_id",
@@ -989,11 +1003,35 @@
         "PUT /supplierapi/product/category/set_category/:id"
       ],
       "openContractSubsetByDocument": {
-        "legacy-api-continuation-20261211.md": [
-          "GET /supplierapi/order/invoice/chart",
-          "GET /supplierapi/order/invoice/list",
-          "GET /supplierapi/order/invoice_order_info/:id",
-          "POST /supplierapi/order/invoice/set/:id"
+        "supplier-api-remaining-evidence.md": [
+          "DELETE /supplierapi/order/del/:id",
+          "GET /supplierapi/ajcaptcha",
+          "GET /supplierapi/captcha_store",
+          "GET /supplierapi/code",
+          "GET /supplierapi/copyright",
+          "GET /supplierapi/index",
+          "GET /supplierapi/order/delivery/list",
+          "GET /supplierapi/order/expr/temp",
+          "GET /supplierapi/order/express/temp",
+          "GET /supplierapi/order/hand/batch_delivery",
+          "GET /supplierapi/order/no_refund/:id",
+          "GET /supplierapi/order/offline_scan",
+          "GET /supplierapi/order/order_dump/:order_id",
+          "GET /supplierapi/order/print/:id",
+          "GET /supplierapi/order/refund_integral/:id",
+          "GET /supplierapi/order/scan_list",
+          "GET /supplierapi/order/sheet_info",
+          "GET /supplierapi/product/product/get_temp_keys",
+          "GET /supplierapi/user/one_info/:id",
+          "GET /supplierapi/user/spread_list/:id",
+          "GET /supplierapi/user/user/:id",
+          "GET /supplierapi/user/visit_list/:id",
+          "POST /supplierapi/ajcheck",
+          "POST /supplierapi/order/dels",
+          "POST /supplierapi/order/invoice/set/:id",
+          "PUT /supplierapi/order/no_refund/:id",
+          "PUT /supplierapi/order/refund_integral/:id",
+          "PUT /supplierapi/product/category/set_category/:id"
         ]
       }
     },

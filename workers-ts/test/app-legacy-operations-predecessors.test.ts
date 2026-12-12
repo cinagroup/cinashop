@@ -21,6 +21,11 @@ it.each(proof.members)('recovers the exact signed App inventory member $file and
   const project = (data: Uint8Array, accepted: Uint8Array, start = chunkStart, catalog = original) =>
     projectAppObservedUnchangedDigest(file, start, data, accepted, catalog);
   expect(project(native, checkpoint)).toBe(expected);
+  if (file === 'workers-ts/src/routes/supplierapi.ts') {
+    expect(createHash('sha256').update(checkpoint).digest('hex'))
+      .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');
+    expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+  }
   const altered = Buffer.from(native);
   altered[Math.floor(native.length / 2)] ^= 1;
   for (const corrupt of [altered, native.subarray(1), Buffer.concat([native, Buffer.from('\n')])]) {

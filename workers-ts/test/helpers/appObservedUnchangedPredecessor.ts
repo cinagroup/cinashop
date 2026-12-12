@@ -192,13 +192,13 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='00cd5e9631f89303313bcc50b0c7c4a024b72bf5df612538883720d94e96a985')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='52fe77ae1a00d0d150d9dcf5505935ef0deada61f54256906aed0c908fbf1e6a')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3120,3154,3181,3206,3210,3234,3249,3250,3265,3267,3268,3270,3275,3281,3309,3323,3383,3399,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3120,3154,3181,3206,3210,3234,3249,3250,3265,3267,3268,3270,3275,3281,3309,3323,3383,3399,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -225,7 +225,9 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
   return projectObservedByteEdits(predecessor,menuService,'user center menu');
  }
  if(row.priorSelection){
-  const selected = row.file==='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts' && row.index===3767
+  const selected = row.file==='workers-ts/src/routes/supplierapi.ts' && row.index===3012
+    ? '3bff515e1af0eedb73d796e2e9ab1fc85520cd5a'
+    : row.file==='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts' && row.index===3767
     ? '34394ce5e8de675c6fd6175683155bc37cf80712'
     : (row.file==='workers-ts/src/services/out/OutApiService.ts' && row.index===3523)
       || (row.file==='workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts' && row.index===2378)
@@ -334,8 +336,13 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
     || (row.index===2379 && row.file==='workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts')
   ));
   if(editor && !matches(native,editor.current))throw Error('App '+label+' complete current source differs');
-  if(!config && (editor
-    ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)
+  // Supplier's D309 checkpoint removes the Hono environment type edit.
+  // It predates the invoice routes but differs from the App selection at 3bff515e.
+  const supplier = operationsProof.members.find(row=>row===edited && row.index===3012 && row.file==='workers-ts/src/routes/supplierapi.ts');
+  if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
+  if(!config && (supplier
+    ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})
+    : editor ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)
     : !Buffer.from(native).equals(Buffer.from(checkpoint))))
    throw Error('App '+label+' native and checkpoint images differ');
   const predecessor=config?reverseAdminStoreCheckpointSource(file,decodeMembershipAuditBytes(checkpoint)):

@@ -497,6 +497,79 @@
       ]
     },
     {
+      "index": 3012,
+      "chunkStart": 3008,
+      "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
+      "file": "workers-ts/src/routes/supplierapi.ts",
+      "current": {
+        "bytes": 27974,
+        "sha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
+        "gitBlobSha1": "7d0332348e4bebd36985df74acba52363e03f22d"
+      },
+      "predecessor": {
+        "bytes": 27477,
+        "sha256": "caef00f73a87521d5d917909bd633f20cf545f8bfd2e94752062c10e0b115441",
+        "gitBlobSha1": "e743c2e1f9323b709fb9b171ff918312ae26c871"
+      },
+      "inverseEdits": [
+        {
+          "offset": 504,
+          "afterBytes": 93,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5977,
+          "afterBytes": 171,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 24042,
+          "afterBytes": 233,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+        "current": {
+          "bytes": 27477,
+          "sha256": "caef00f73a87521d5d917909bd633f20cf545f8bfd2e94752062c10e0b115441",
+          "gitBlobSha1": "e743c2e1f9323b709fb9b171ff918312ae26c871"
+        },
+        "predecessor": {
+          "bytes": 26864,
+          "sha256": "30db545c4ec6b813c1792bd74c789426f40ebcc98b0c6eb0563ae3ecc66888d7",
+          "gitBlobSha1": "b3f74e3a5bbe1f2571102259640b4d56cd5fdabd"
+        },
+        "inverseEdits": [
+          {
+            "offset": 123,
+            "afterBytes": 53,
+            "beforeUtf8": "import type { AppVariables, Env } from \"@/env\";\n"
+          },
+          {
+            "offset": 1490,
+            "afterBytes": 108,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 3222,
+            "afterBytes": 67,
+            "beforeUtf8": "export const supplierapiRoutes = new Hono<{\n  Bindings: Env;\n  Variables: AppVariables;\n}>();\n"
+          },
+          {
+            "offset": 4068,
+            "afterBytes": 257,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 17460,
+            "afterBytes": 270,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 3120,
       "chunkStart": 3104,
       "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
