@@ -103,7 +103,8 @@ it("reads only the current bounded integral and coupon definitions with distinct
       batch = await identity(12, String(batchMenu), "batch"),
       tmanager = await identity(13, "coupon_template.manage", "tmpl-mgr"), imanager = await identity(14, "coupon.manage", "iss-mgr"),
       templatePageOnly = await identity(15, String(historicalTemplatePage), "tpl-page"),
-      issuePageOnly = await identity(16, String(historicalIssuePage), "iss-page");
+      issuePageOnly = await identity(16, String(historicalIssuePage), "iss-page"),
+      authorizedPublisher = await identity(17, "coupon_template_issue.manage,coupon_template.view", "pub-form");
     const productId = base + 201, categoryId = base + 202, brandId = base + 203;
     await db`INSERT INTO public.store_product(id,store_name,is_del) VALUES (${productId},${prefix + "-product"},0)`; products.push(productId);
     await db`INSERT INTO public.store_product_category(id,pid,type,relation_id,cate_name,is_show) VALUES (${categoryId},0,0,0,${prefix + "-category"},1)`; categories.push(categoryId);
@@ -213,8 +214,22 @@ it("reads only the current bounded integral and coupon definitions with distinct
     expect((await request(detail + "batch", batch.token, "POST")).body.status).toBe(400);
     expect((await request(detail + "batch", manager.token, "POST")).body.status).toBe(400011);
     for (const [path, method, token] of [[detail + active, "DELETE", manager.token], [detail + active, "POST", manager.token],
-      [legacyTemplate, "POST", tmanager.token], [legacyIssue, "POST", imanager.token], [relations + "status/1/1", "GET", imanager.token]])
+      [legacyTemplate, "POST", tmanager.token], [legacyIssue, "POST", imanager.token]])
       expect((await request(path, token, method)).body.status, path).toBe(501);
+    const unconfirmed = await request(relations + "status/1/1", imanager.token);
+    expect(unconfirmed.body).toMatchObject({ status: 400, data: null });
+    expect(unconfirmed.cache).toBe("private, no-store");
+    const publishPath = relations + "issue/" + templateProduct, statusPath = legacyIssue + "/" + issueProduct + "/status";
+    for (const token of [publisher.token, treader.token, tmanager.token, numeric.token])
+      expect((await request(publishPath, token)).body).toMatchObject({ status: 400011, data: null });
+    for (const token of [ireader.token, tmanager.token, numeric.token])
+      expect((await request(statusPath, token)).body).toMatchObject({ status: 400011, data: null });
+    const publication = await request(publishPath, authorizedPublisher.token), statusForm = await request(statusPath, imanager.token);
+    expect(publication.cache).toBe("private, no-store"); expect(statusForm.cache).toBe("private, no-store");
+    expect(publication.body).toMatchObject({ status: 200, data: { action: "marketing/coupon/issue/" + templateProduct,
+      method: "POST", template: { id: templateProduct, product_ids: [productId], coupon_price: "2.25" } } });
+    expect(statusForm.body).toMatchObject({ status: 200, data: { action: "marketing/coupon/released/status/" + issueProduct,
+      method: "PUT", rules: [{ field: "status", value: 1 }, { field: "revision", type: "hidden" }, { field: "request_id", type: "hidden" }] } });
     for (const [path, method, token] of [[legacyIssue + "/" + issueProduct, "DELETE", ireader.token],
       [relations + "copy/1", "GET", record.token], [relations + "user", "GET", imanager.token],
       [relations + "grant", "GET", record.token], [legacyIssue + "/issue_log/" + issueProduct, "GET", imanager.token]])

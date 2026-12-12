@@ -37,7 +37,11 @@ describe("exact historic integral-category and discount-package definition reads
         expect(requiredAdminPermission(method,path)).toBe(admitted?"integral_category.manage":null);
       }
     }
-    for(const suffix of ["/create","/0","/01","/%31","/2147483648","/1.0","/1/extra","/:other","/1\n","/set_show/1/1","/"])
+    for(const method of ["GET","HEAD"]){
+      expect(requiredAdminPermission(method,integral+"/create")).toBe("integral_category.manage");
+      expect(legacyIntegralDiscountReadRequestPermission(method,integral+"/create")).toBeNull();
+    }
+    for(const suffix of ["/0","/01","/%31","/2147483648","/1.0","/1/extra","/:other","/1\n","/set_show/1/1","/"])
       expect(requiredAdminPermission("GET",integral+suffix)).toBeNull();
     expect(requiredAdminPermission("GET",discount+"set_status/1/0")).toBe("activity.manage");
     expect(legacyIntegralDiscountReadRequestPermission("GET",discount+"set_status/1/0")).toBeNull();
@@ -117,7 +121,8 @@ describe("exact historic integral-category and discount-package definition reads
       expect(ilist.mock.calls.map(c=>[...c[0].entries()])).toEqual([[["page","1"],["limit","15"],["is_show","1"]],[["page","1"],["limit","15"],["is_show","1"]]]);
       expect(idetail.mock.calls).toEqual([["7"],["7"]]);expect(dlist.mock.calls).toEqual([[{page:"1",title:"fixture"}],[{page:"1",title:"fixture"}]]);
       expect(ddetail.mock.calls).toEqual([[8],[8]]);
-      for(const path of [integral+"?page=01",integral+"?group=1",integral+"/create",integral+"/01",integral+"/%37",integral+"/7?type=1"])
+      expect((await read(integral+"/create","integral_category.view")).body).toMatchObject({status:400011,data:null});
+      for(const path of [integral+"?page=01",integral+"?group=1",integral+"/01",integral+"/%37",integral+"/7?type=1"])
         expect((await read(path,"integral_category.view")).body.status,path).toBe(400);
       for(const path of [discount+"list?page=10001",discount+"list?type=2",discount+"list?uid=1",discount+"info/01",discount+"info/%38",discount+"info/8?uid=1"])
         expect((await read(path,"activity.view")).body.status,path).toBe(400);
@@ -145,7 +150,7 @@ describe("exact historic integral-category and discount-package definition reads
   it("keeps the four historic readers isolated from the versioned category and transactional package writes",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),controller=readFileSync("src/controllers/api/v1/AdminIntegralDiscountReadCompatibilityController.ts","utf8");
     expect([...source.matchAll(/adminapiRoutes\.(\w+)\("(\/marketing\/(?:integral\/category|discounts\/)[^\"]*)"/g)].map(m=>[m[1],m[2]])).toEqual([
-      ["get","/marketing/integral/category"],["get","/marketing/integral/category/:id"],
+      ["get","/marketing/integral/category"],["get","/marketing/integral/category/create"],["get","/marketing/integral/category/:id"],
       ["post","/marketing/integral/category"],["post","/marketing/integral/category/:id"],
       ["delete","/marketing/integral/category/:id"],["put","/marketing/integral/category/set_show/:id/:is_show"],
       ["get","/marketing/discounts/list"],["get","/marketing/discounts/info/:id"],

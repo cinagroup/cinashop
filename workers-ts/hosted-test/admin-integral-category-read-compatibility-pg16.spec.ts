@@ -83,9 +83,20 @@ it("reads only group-5 integral definitions through exact historic Admin aliases
     const absent=await request(legacy,"/"+other,view.token);expect(absent).toEqual(await request(modern,"/"+other,view.token));expect(absent.body.status).toBe(404);
     for(const token of [undefined,numeric.token,unrelated.token,disabled.token,(await createToken(view.id,"api",md5(password),key)).token])
       for(const suffix of [query,"/"+active]){const denied=await request(legacy,suffix,token);expect(denied.body.status).not.toBe(200);expect(denied.body.data).toBeNull();expect(denied.cache).toContain("no-store");}
-    for(const suffix of ["?page=01","?page=1&page=2","?limit=101","?page=10002&limit=1","?group=4","?name=a&name=b","/create","/01","/%31","/"+active+"?uid=1"]){
+    for(const suffix of ["?page=01","?page=1&page=2","?limit=101","?page=10002&limit=1","?group=4","?name=a&name=b","/01","/%31","/"+active+"?uid=1"]){
       const invalid=await request(legacy,suffix,view.token);expect(invalid.body.status,suffix).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
+    for(const token of [view.token,prior.token,numeric.token,unrelated.token]){
+      const denied=await request(legacy,"/create",token);
+      expect(denied.body).toMatchObject({status:400011,data:null});expect(denied.cache).toBe("private, no-store");
+    }
+    const form=await request(legacy,"/create",manager.token);
+    expect(form.body).toMatchObject({status:200,data:{action:"marketing/integral/category",method:"POST",rules:[
+      {field:"name",value:""},{field:"integral_min",value:0},{field:"integral_max",value:0},
+      {field:"is_show",value:1},{field:"sort",value:0},{field:"request_id",type:"hidden"},
+    ]}});
+    expect(form.cache).toBe("private, no-store");
+    expect((await request(legacy,"/create?group=4",manager.token)).body.status).toBe(400);
     for(const [suffix,method] of [["","POST"],["/"+active,"POST"],["/"+active,"DELETE"],["/set_show/"+active+"/1","PUT"]]){
       expect((await request(legacy,suffix,manager.token,method)).body.status).toBe(400);
       for(const token of [view.token,numeric.token,unrelated.token])

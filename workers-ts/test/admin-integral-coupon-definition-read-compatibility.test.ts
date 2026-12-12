@@ -243,7 +243,7 @@ describe("exact historical integral product and coupon definition readers", () =
     const source = readFileSync("src/routes/adminapi.ts", "utf8");
     const routes = [...source.matchAll(/adminapiRoutes\.(\w+)\("(\/marketing\/(?:integral_product|integral\/:id|coupon\/(?:list|released))[^"]*)"/g)].map(match => [match[1], match[2]]);
     expect(routes).toEqual([["get", "/marketing/integral_product"], ["get", "/marketing/integral/:id{[0-9]+}"],
-      ["get", "/marketing/coupon/list"], ["get", "/marketing/coupon/released"],
+      ["get", "/marketing/coupon/list"], ["get", "/marketing/coupon/released/:id/status"], ["get", "/marketing/coupon/released"],
       ["get", "/marketing/coupon/released/issue_log/:id"], ["put", "/marketing/coupon/released/status/:id"],
       ["delete", "/marketing/coupon/released/:id"]]);
     const controller = readFileSync("src/controllers/api/v1/AdminIntegralCouponDefinitionReadCompatibilityController.ts", "utf8");

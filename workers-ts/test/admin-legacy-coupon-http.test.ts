@@ -68,7 +68,11 @@ describe('historical coupon routes with isolated JWT and real ledger transaction
 
   it.each(routes)('binds %s only to %s and its declared capability', async (path, method, key, other) => {
     expect(requiredAdminPermission(method, base + path)).toBe(key);
-    expect(requiredAdminPermission(method === 'GET' ? 'POST' : 'GET', base + path)).toBeNull();
+    if (path === 'issue/45001') {
+      expect(requiredAdminPermission('GET', base + path)).toBe(publish);
+      expect(requiredAdminPermission('PUT', base + path)).toBeNull();
+      expect(await call(path, publish)).toMatchObject({ status: 400011, data: null });
+    } else expect(requiredAdminPermission(method === 'GET' ? 'POST' : 'GET', base + path)).toBeNull();
     for (const denied of [numeric, other]) expect(await call(path, denied, method)).toMatchObject({ status: 400011, data: null });
     for (const denied of [null, 'customer']) expect((await call(path, denied, method)).status).not.toBe(200);
     expect((await f.request('/api/admin/marketing/coupon/' + path, key, method)).status).toBe(404);

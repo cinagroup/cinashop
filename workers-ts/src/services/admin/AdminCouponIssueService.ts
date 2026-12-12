@@ -234,11 +234,13 @@ export class AdminCouponIssueService {
   }
   async detail(value: string) {
     const id = couponIssueId(value);
-    return this.read(async tx => {
-      const [row] = await tx.select().from(storeCouponIssue).where(eq(storeCouponIssue.id, id)).limit(1);
-      if (!row) throw new NotFoundException('优惠券发行不存在');
-      return (await this.project(tx, [row]))[0];
-    });
+    return this.read(tx => this.detailInSnapshot(tx, id));
+  }
+  /** Reuse the caller's authorized read-only snapshot for versioned forms. */
+  async detailInSnapshot(tx: DbClient, id: number) {
+    const [row] = await tx.select().from(storeCouponIssue).where(eq(storeCouponIssue.id, id)).limit(1);
+    if (!row) throw new NotFoundException('优惠券发行不存在');
+    return (await this.project(tx, [row]))[0];
   }
   async copy(value: string) { return this.detail(value); }
   private async project(tx: DbClient, rows: Issue[]): Promise<CouponIssueRow[]> {

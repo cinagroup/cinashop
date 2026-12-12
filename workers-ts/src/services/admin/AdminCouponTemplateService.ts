@@ -96,11 +96,13 @@ export class AdminCouponTemplateService {
   }
   async detail(value: string) {
     const id = couponTemplateId(value);
-    return this.read(async tx => {
-      const [row] = await tx.select().from(storeCouponTemplate).where(eq(storeCouponTemplate.id, id)).limit(1);
-      if (!row) throw new NotFoundException('优惠券模板不存在');
-      return (await this.project(tx, [row]))[0];
-    });
+    return this.read(tx => this.detailInSnapshot(tx, id));
+  }
+  /** Reuse the caller's authorized read-only snapshot for versioned forms. */
+  async detailInSnapshot(tx: DbClient, id: number) {
+    const [row] = await tx.select().from(storeCouponTemplate).where(eq(storeCouponTemplate.id, id)).limit(1);
+    if (!row) throw new NotFoundException('优惠券模板不存在');
+    return (await this.project(tx, [row]))[0];
   }
   async issues(value: string, parameters: URLSearchParams) {
     const id = couponTemplateId(value), query = couponTemplateQuery(parameters, 'issues');
