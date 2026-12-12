@@ -170,7 +170,9 @@ describe('legacy combination group and statistics reads on mounted Admin routes'
       for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
         expect(requiredAdminPermission(method, base + suffix)).toBeNull();
         const response = await request(base + suffix, both, method);
-        expect(await response.json()).toMatchObject({ status: 501, data: null });
+        // POST and DELETE /:id reject the reserved word before auth or database access.
+        const invalidId = suffix === '/statistics' && ['POST', 'DELETE'].includes(method);
+        expect(await response.json()).toMatchObject({ status: invalidId ? 400 : 501, data: null });
       }
       const apiPath = '/api/admin/marketing/combination' + suffix;
       for (const method of ['GET', 'HEAD']) {

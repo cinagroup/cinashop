@@ -108,8 +108,13 @@ it("runs exact old combination definition list and bounded graph on PG16 with cu
       old + "/0", old + "/01", old + "/%31", old + "/2147483648", old + "/" + active + "?owner=0", old + "/invalid-id"]) {
       const invalid = await f.request(path, viewer.token); expect(invalid.body.status, path).toBe(400); expect(invalid.body.data).toBeNull(); expect(invalid.cache).toContain("no-store");
     }
-    for (const [path, method] of [[old + "/" + active, "POST"], [old + "/" + active, "DELETE"], [old + "/set_status/" + active + "/1", "PUT"],
-      [old + "/statistics", "POST"], [old + "/combine/list", "PUT"], [old + "/order_pink/" + active, "DELETE"]])
+    for (const [path, method] of [[old + "/" + active, "POST"], [old + "/" + active, "DELETE"], [old + "/set_status/" + active + "/1", "PUT"]]) {
+      for (const token of [viewer.token, opaque.token])
+        expect((await f.request(path, token, method)).body, path).toMatchObject({ status: 400011, data: null });
+      expect((await f.request(path + "?id=1", manager.token, method)).body, path).toMatchObject({ status: 400, data: null });
+    }
+    expect((await f.request(old + "/statistics", manager.token, "POST")).body).toMatchObject({ status: 400, data: null });
+    for (const [path, method] of [[old + "/combine/list", "PUT"], [old + "/order_pink/" + active, "DELETE"]])
       expect((await f.request(path, manager.token, method)).body.status, path).toBe(501);
 
     // These six reads have their own grants. Neither the definition manager
@@ -237,8 +242,11 @@ it("runs exact old bargain list and one nondeleted raw definition row on PG16 wi
       old + "?owner=0", old + "/0", old + "/01", old + "/%31", old + "/2147483648", old + "/" + active + "?supplier_id=1", old + "/create"]) {
       const invalid = await f.request(path, viewer.token); expect(invalid.body.status, path).toBe(400); expect(invalid.body.data).toBeNull(); expect(invalid.cache).toContain("no-store");
     }
-    for (const [path, method] of [[old + "/" + active, "POST"], [old + "/" + active, "DELETE"], [old + "/set_status/" + active + "/1", "PUT"]])
-      expect((await f.request(path, manager.token, method)).body.status, path).toBe(501);
+    for (const [path, method] of [[old + "/" + active, "POST"], [old + "/" + active, "DELETE"], [old + "/set_status/" + active + "/1", "PUT"]]) {
+      for (const token of [viewer.token, opaque.token])
+        expect((await f.request(path, token, method)).body, path).toMatchObject({ status: 400011, data: null });
+      expect((await f.request(path + "?id=1", manager.token, method)).body, path).toMatchObject({ status: 400, data: null });
+    }
     await f.head(old + "/" + active, viewer.token);
     expect(await snapshot()).toEqual(before); for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   } finally {

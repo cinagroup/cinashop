@@ -4,6 +4,7 @@ import { AdminCombinationService } from '@/services/admin/AdminCombinationServic
 import { readBoundedJsonObject } from '@/utils/request-body';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
+import { legacyActivityWrite } from './AdminLegacyActivityWrite';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
 type Operation = 'create' | 'update' | 'status' | 'delete';
@@ -24,3 +25,6 @@ export const create = (c: C) => write(c, 'create');
 export const update = (c: C) => write(c, 'update');
 export const status = (c: C) => write(c, 'status');
 export const remove = (c: C) => write(c, 'delete');
+export const legacySave = (c: C) => legacyActivityWrite(c, service(c), 'save', 768000);
+export const legacyStatus = (c: C) => legacyActivityWrite(c, service(c), 'status');
+export const legacyRemove = (c: C) => legacyActivityWrite(c, service(c), 'delete');

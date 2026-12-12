@@ -45,9 +45,7 @@ const participationReads = [
   [combination + "/statistics/list/:id", "combination_statistics.view"],
   [combination + "/statistics/order/:id", "combination_statistics.view"],
 ] as const;
-const withheld = [
-  combination + "/set_status/7/1", bargain + "/set_status/7/1",
-];
+const statusPaths = [combination, bargain].flatMap(base => [base + "/set_status/7/1", base + "/set_status/:id/:status"]);
 const permissions = ["combination.view", "activity.view", "bargain_statistics.view", "bargain_record.view",
   "combination_export.view", "combination_group.view", "combination_statistics.view"] as const;
 function appWithSyntheticActor() {
@@ -67,7 +65,8 @@ describe("exact old combination and bargain definition reads", () => {
     for (const [legacy, modern, permission] of reads) {
       for (const path of [legacy, legacy.replace(":id", "2147483647")]) {
         for (const method of methods) expect(requiredAdminPermission(method, path)).toBe(
-          ["GET", "HEAD"].includes(method) ? permission : null);
+          ["GET", "HEAD"].includes(method) ? permission
+            : legacy.endsWith("/:id") && ["POST", "DELETE"].includes(method) ? permission.replace(".view", ".manage") : null);
       }
       expect(legacyCombinationBargainReadRequestPermission("GET", legacy)).toBe(permission);
       if (modern) expect(requiredAdminPermission("GET", modern)).toBe(permission);
@@ -77,7 +76,8 @@ describe("exact old combination and bargain definition reads", () => {
     }
     for (const base of [combination, bargain]) for (const suffix of ["/0", "/01", "/%31", "/2147483648", "/create", "/1/extra", "/:other", "/<id>"])
       expect(requiredAdminPermission("GET", base + suffix)).toBeNull();
-    for (const path of withheld) for (const method of methods) expect(requiredAdminPermission(method, path)).toBeNull();
+    for (const path of statusPaths) for (const method of methods)
+      expect(requiredAdminPermission(method, path)).toBe(method !== "PUT" ? null : path.startsWith(combination) ? "combination.manage" : "activity.manage");
     for (const base of stats) for (const method of methods) for (const id of ["7", ":id"])
       expect(requiredAdminPermission(method, base + "/" + id)).toBe("bargain_statistics.view");
     for (const [path, permission] of [
@@ -112,7 +112,8 @@ describe("exact old combination and bargain definition reads", () => {
   it("preserves opaque historic numeric definitions, existing canonical grants and exact existing statistics numeric non-grants", async () => {
     const base = { id: 1_900_020_001, pid: 0, type: 1, module: "", controller: "", action: "", authType: 2,
       apiUrl: "", methods: "GET", menuPath: "", uniqueAuth: "" };
-    const legacy = [...reads.map(([path]) => path.replace(":id", "<id>")), ...withheld,
+    const legacy = [...reads.map(([path]) => path.replace(":id", "<id>")), ...statusPaths,
+      ...[combination, bargain].flatMap(base => [base + "/0", base + "/7", base + "/:id", base + "/set_status/<id>/<status>"]),
       ...participationReads.flatMap(([path]) => path.includes(":id") ? [path, path.replace(":id", "7"), path.replace(":id", "<id>")] : [path])];
     const old = legacy.flatMap(apiUrl => methods.map(method => ({ apiUrl, methods: method, grants: [] as string[], opaque: true })));
     const retainedStats = stats.flatMap(path => methods.map(method => ({ apiUrl: path + "/<id>", methods: method, grants: [] as string[], opaque: false })));
@@ -226,8 +227,9 @@ describe("exact old combination and bargain definition reads", () => {
           expect((await request(app, base + query, key)).body.status).toBe(400);
         for (const suffix of ["/0", "/01", "/%31", "/2147483648", "/create", "/7?uid=1"])
           expect((await request(app, base + suffix, key)).body.status).toBe(400);
-        for (const [suffix, method] of [["/7", "POST"], ["/7", "DELETE"], ["/7", "PUT"], ["/set_status/7/1", "PUT"]])
-          expect((await request(app, base + suffix, key, method)).body.status).toBe(501);
+        for (const [suffix, method] of [["/7", "POST"], ["/7", "DELETE"], ["/set_status/7/1", "PUT"]])
+          expect((await request(app, base + suffix, key.replace(".manage", ".view"), method)).body.status).toBe(400011);
+        expect((await request(app, base + "/7", key, "PUT")).body.status).toBe(501);
       }
       for (const [template, required] of participationReads) {
         const path = template.replace(":id", "7");
@@ -246,6 +248,9 @@ describe("exact old combination and bargain definition reads", () => {
         ["get", "/marketing/bargain"], ["get", "/marketing/bargain/:id"], ["get", "/marketing/combination"],
         ...participationReads.map(([path]) => ["get", path.slice("/adminapi".length)]),
         ["get", "/marketing/combination/:id"],
+        ...["/marketing/combination", "/marketing/bargain"].flatMap(base => [
+          ["post", base + "/:id"], ["delete", base + "/:id"], ["put", base + "/set_status/:id/:status"],
+        ]),
       ]);
       for (const [suffix, handler] of [["head", "head"], ["list", "legacyActivityRecords"], ["order", "legacyOrders"]])
         expect(source).toContain('adminapiRoutes.get("/marketing/bargain/statistics/' + suffix + '/:id", adminAuth, AdminBargainRecords.' + handler + ');');

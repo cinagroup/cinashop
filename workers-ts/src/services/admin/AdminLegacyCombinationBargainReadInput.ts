@@ -10,6 +10,7 @@ type DefinitionRead = "combination-list" | "combination-detail" | "bargain-list"
  * and opaque-menu checks. Bargain statistics keep their independent rules. */
 export function legacyCombinationBargainReadNamespace(route: string) {
   return /^marketing\/(?:combination|bargain)(?:\/[^/]+)?$/u.test(route)
+    || /^marketing\/(?:combination|bargain)\/set_status\//u.test(route)
     || /^marketing\/combination\/(?:statistics|combine|order_pink)\//u.test(route);
 }
 
@@ -26,11 +27,25 @@ function detailPath(path: string, prefix: string, permission = false) {
   return (permission && suffix === ":id") || canonicalDefinitionId(suffix);
 }
 
-/** Old routes accept only already-issued modern read permissions;
+/** Old routes accept only already-issued modern permissions;
  * a legacy numeric menu containing their URL is not a new role grant. */
 export function legacyCombinationBargainReadRequestPermission(method: string, path: string):
-  "combination.view" | "activity.view" | "combination_group.view" | "combination_statistics.view" | null {
-  if (!["GET", "HEAD"].includes(method.toUpperCase())) return null;
+  "combination.view" | "combination.manage" | "activity.view" | "activity.manage"
+  | "combination_group.view" | "combination_statistics.view" | null {
+  const verb = method.toUpperCase();
+  if (!["GET", "HEAD"].includes(verb)) {
+    for (const [prefix, key] of [[COMBINATION, "combination.manage"], [BARGAIN, "activity.manage"]] as const) {
+      if (verb === "POST" && (path === prefix + "/0" || detailPath(path, prefix, true))) return key;
+      if (verb === "DELETE" && detailPath(path, prefix, true)) return key;
+      if (verb === "PUT" && path.startsWith(prefix + "/set_status/")) {
+        const suffix = path.slice((prefix + "/set_status/").length);
+        if (suffix === ":id/:status") return key;
+        const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+        if (match && canonicalDefinitionId(match[1])) return key;
+      }
+    }
+    return null;
+  }
   if (path === COMBINATION + "/statistics" || path === COMBINATION + "/combine/list"
     || detailPath(path, COMBINATION + "/order_pink", true)) return "combination_group.view";
   if (detailPath(path, COMBINATION + "/statistics/head", true)
