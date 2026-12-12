@@ -73,7 +73,11 @@ describe('versioned legacy promotion deletion', () => {
     for (const id of ['0', '01', '%31', '2147483648', '1?type=1']) expect((await remove(id, mixed, dummy)).status).toBe(400);
     expect(session).not.toHaveBeenCalled();
     expect((await f.request('/api/admin/marketing/promotions/del/1', mixed, 'DELETE')).status).toBe(404);
-    expect(await (await f.request(base + 'set_status/1/0', mixed)).json()).toMatchObject({ status: 501 });
+    const unconfirmed = await f.request(base + 'set_status/1/0', mixed);
+    expect(await unconfirmed.json()).toMatchObject({ status: 400, data: null });
+    expect(unconfirmed.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(session).not.toHaveBeenCalled();
+    expect(await snapshot()).toEqual(before);
     for (const bad of [undefined, {}, { revision: dummy.revision }, { request_id: dummy.request_id }, { ...dummy, type: 1 },
       { ...dummy, revision: 'x'.repeat(64) }, '{"request_id":"abc",' + JSON.stringify(dummy).slice(1), ' '.repeat(1025)])
       expect((await remove(1, mixed, bad)).status).toBe(400);

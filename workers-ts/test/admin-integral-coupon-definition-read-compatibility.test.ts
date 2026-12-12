@@ -66,9 +66,12 @@ describe("exact historical integral product and coupon definition readers", () =
     expect(requiredAdminPermission("GET", integralDetail + "order/list")).toBe("order.view");
     expect(requiredAdminPermission("POST", integralDetail + "batch")).toBe("integral_batch.manage");
     for (const path of [integralList + "/", integralDetail + "batch", integralDetail + "0", integralDetail + "01", integralDetail + "2147483648", integralDetail + "%31",
-      integralDetail + "1/extra", integralDetail + "1\n", template + "/", issue + "/1", "/adminapi/marketing/coupon/copy/01", "/adminapi/marketing/coupon/status/1/0",
+      integralDetail + "1/extra", integralDetail + "1\n", template + "/", issue + "/1", "/adminapi/marketing/coupon/copy/01",
       "marketing/coupon/list", "/marketing/integral_product", "/api/admin/marketing/coupon/list", "/ADMINAPI/marketing/coupon/released",
       "/adminapi/marketing/Coupon/list"]) expect(requiredAdminPermission("GET", path), path).toBeNull();
+    expect(requiredAdminPermission("GET", "/adminapi/marketing/coupon/status/1/0")).toBe("coupon.manage");
+    expect(requiredAdminPermission("HEAD", "/adminapi/marketing/coupon/status/1/0")).toBeNull();
+    expect(requiredAdminPermission("GET", "/adminapi/marketing/coupon/status/2147483648/0")).toBeNull();
     expect(requiredAdminPermission("GET", "/adminapi/marketing/coupon/grant")).toBe("coupon.view");
     expect(requiredAdminPermission("GET", "/adminapi/marketing/coupon/copy/1")).toBe("coupon.view");
     expect(requiredAdminPermission("GET", "/adminapi/marketing/coupon/user")).toBe("coupon_record.view");
@@ -189,8 +192,11 @@ describe("exact historical integral product and coupon definition readers", () =
       expect((await req(integralDetail + "batch", "activity.manage", "POST")).body.status).toBe(400011);
       for (const [path, method, key] of [
         [integralDetail + "7", "POST", "activity.manage"], [integralDetail + "7", "DELETE", "activity.manage"],
-        [template, "POST", "coupon_template.manage"], [issue, "POST", "coupon.manage"], ["/adminapi/marketing/coupon/status/7/1", "GET", "coupon.manage"],
+        [template, "POST", "coupon_template.manage"], [issue, "POST", "coupon.manage"],
       ]) expect((await req(path, key, method)).body.status, method + " " + path).toBe(501);
+      const noBearer = await req("/adminapi/marketing/coupon/status/7/1", "coupon.manage", "GET");
+      expect(noBearer.body).toMatchObject({ status: 410000, data: null });
+      expect(noBearer.cache).toBe("private, no-store");
       for (const [path, method, key] of [
         [issue + "/7", "DELETE", "coupon.view"], ["/adminapi/marketing/coupon/copy/7", "GET", "coupon_record.view"],
         [issue + "/issue_log/7", "GET", "coupon.manage"], ["/adminapi/marketing/coupon/user", "GET", "coupon.manage"],

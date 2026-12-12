@@ -11,10 +11,16 @@ const prefix = '/adminapi/marketing/promotions/';
 // requires its own domain. ID lookups always filter by the actor's domains.
 export const promotionReadAdmission = 'marketing.promotion_read_admission';
 export const promotionDeleteAdmission = 'marketing.promotion_delete_admission';
+export const promotionStatusAdmission = 'marketing.promotion_status_admission';
 export function legacyPromotionPermission(method: string, path: string): string | null | undefined {
   if (!path.startsWith(prefix)) return undefined;
   const suffix = path.slice(prefix.length);
   const read = ['GET', 'HEAD'].includes(method.toUpperCase());
+  if (method.toUpperCase() === 'GET' && suffix.startsWith('set_status/')) {
+    if (suffix === 'set_status/:id/:status') return promotionStatusAdmission;
+    const match = /^set_status\/([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
+    return match && Number(match[1]) <= 2_147_483_647 ? promotionStatusAdmission : null;
+  }
   if (read && suffix === 'list/:type') return promotionReadAdmission;
   if (read && suffix.startsWith('list/'))
     return promotionDomains.find(row => suffix === 'list/' + row.type)?.view ?? null;

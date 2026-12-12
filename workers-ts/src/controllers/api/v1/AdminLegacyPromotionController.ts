@@ -41,7 +41,7 @@ export async function list(c: C) {
   return jsonOk(c, await service.list(new URL(c.req.url).searchParams));
 }
 
-async function target(c: C, grant: 'view' | 'manage') {
+export async function promotionTarget(c: C, grant: 'view' | 'manage') {
   const allowed = await allowedTypes(c, grant), id = Number(c.req.param('id'));
   const container = c.get('container');
   // Do not discover an unauthorized type, even for an existing promotion.
@@ -53,11 +53,12 @@ async function target(c: C, grant: 'view' | 'manage') {
       grant === 'view' ? eq(storePromotions.isDel, 0) : inArray(storePromotions.isDel, [0, 1]))).limit(1);
   const type = allowed.find(value => row?.type === value);
   if (!type) throw new NotFoundException('促销活动不存在');
-  return { id, service: new services[type](container) };
+  return { id, Service: services[type], permission: promotionDomains.find(row => row.type === type)![grant] };
 }
 
 export async function detail(c: C) {
-  const { id, service } = await target(c, 'view');
+  const { id, Service } = await promotionTarget(c, 'view');
+  const service = new Service(c.get('container'));
   return jsonOk(c, await service.detail(id));
 }
 
@@ -68,7 +69,8 @@ export async function remove(c: C) {
   if (typeof body.request_id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/iu.test(body.request_id)
     || typeof body.revision !== 'string' || !/^[a-f0-9]{64}$/u.test(body.revision) || Object.keys(body).length !== 2)
     throw new ValidateException('删除促销需要请求标识和当前版本');
-  const { id, service } = await target(c, 'manage');
+  const { id, Service } = await promotionTarget(c, 'manage');
+  const service = new Service(c.get('container'));
   try {
     return jsonOk(c, await service.mutate('delete', id, body, { id: actor.id }), '操作成功');
   } catch (error) {
