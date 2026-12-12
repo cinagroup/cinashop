@@ -147,7 +147,11 @@ it("uses actual Admin shipping permission and PG16 definition reads for exactly 
       const invalid=await request(legacy,suffix,viewer.token);
       expect(invalid.body.status,suffix).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
-    for(const [suffix,method] of [["save/"+platform,"POST"],["del/"+platform,"DELETE"],[platform+"/edit","PUT"],
+    for(const [suffix,method] of [["save/"+platform,"POST"],["del/"+platform,"DELETE"]]){
+      const denied=await request(legacy,suffix,viewer.token,method);
+      expect(denied.body.status,suffix).toBe(400011);expect(denied.body.data).toBeNull();expect(denied.cache).toContain("no-store");
+    }
+    for(const [suffix,method] of [[platform+"/edit","PUT"],
       ["list","POST"],["city_list","POST"],[platform+"/edit/extra","GET"]]){
       const unavailable=await request(legacy,suffix,manager.token,method);
       expect(unavailable.body.status,suffix).toBe(501);expect(unavailable.body.data).toBeNull();

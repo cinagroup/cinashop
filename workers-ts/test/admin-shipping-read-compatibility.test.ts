@@ -129,7 +129,9 @@ describe("exact legacy Admin shipping definitions", () => {
         "01/edit","%37/edit","7/edit?uid=1","city_list?city_id=1"]){
         const invalid=await read(legacy+path);expect(invalid.body.status,path).toBe(400);expect(invalid.cache).toContain("no-store");
       }
-      for(const [suffix,method] of [["save/7","POST"],["del/7","DELETE"],["7/edit","PUT"],["list","POST"],["city_list","POST"],["7/edit/extra","GET"]])
+      for(const [suffix,method] of [["save/7","POST"],["del/7","DELETE"]])
+        expect((await read(legacy+suffix,"shipping.view",method)).body.status).toBe(400011);
+      for(const [suffix,method] of [["7/edit","PUT"],["list","POST"],["city_list","POST"],["7/edit/extra","GET"]])
         expect((await read(legacy+suffix,"shipping.manage",method)).body.status).toBe(501);
       expect(list).toHaveBeenCalledTimes(2);expect(detail).toHaveBeenCalledTimes(2);expect(cities).toHaveBeenCalledTimes(2);
       expect(save).not.toHaveBeenCalled();expect(remove).not.toHaveBeenCalled();
@@ -138,10 +140,10 @@ describe("exact legacy Admin shipping definitions", () => {
     }finally{vi.restoreAllMocks();}
   });
 
-  it("registers only the exact three read aliases and delegates current read methods, never writers",()=>{
+  it("isolates the exact three read aliases from the two write actions",()=>{
     const route=readFileSync("src/routes/adminapi.ts","utf8"),controller=readFileSync("src/controllers/api/v1/AdminShippingReadCompatibilityController.ts","utf8");
     expect([...route.matchAll(/adminapiRoutes\.(\w+)\("\/setting\/shipping_templates\/([^\"]+)"/g)].map(m=>[m[1],m[2]])).toEqual([
-      ["get","list"],["get",":id/edit"],["get","city_list"],
+      ["get","list"],["get",":id/edit"],["get","city_list"],["post","save/:id"],["delete","del/:id"],
     ]);
     for(const name of ["adminShippingTemplateList","adminShippingTemplateDetail","adminShippingTemplateCities"])expect(controller).toContain("return AdminCrud."+name+"(c)");
     for(const name of ["adminShippingTemplateSave","adminShippingTemplateDel","ShippingCreation"])expect(controller).not.toContain(name);
