@@ -1,0 +1,46 @@
+import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import type { DbClient } from '@/lib/di';
+import { storeOrder as order, storeOrderCartInfo } from '@/models/schema';
+import { supplierSnapshotObject } from '@/services/supplier/SupplierReadSupport';
+import { ServiceUnavailableException, ValidateException } from '@/utils/errors';
+
+const invalid = () => new ValidateException('订单商品的自营归属或数量不明确');
+const unknownAssignment = () => new ServiceUnavailableException('门店履约分配记录无法核对');
+
+// A store assignment leaves the financial owner at zero. Exclude even a
+// revoked assignment: this read never infers current grants from the ledger.
+export async function excludeDelegatedOrders(db: DbClient, ids: number[], assignmentConfigured: boolean, unavailable: () => Error) {
+  const [catalog] = await db.execute(sql`SELECT a.oid IS NOT NULL AS installed,
+    a.relkind='r' AND a.relpersistence='p' AND NOT a.relrowsecurity AND NOT a.relforcerowsecurity
+      AND pg_catalog.has_table_privilege(a.oid,'SELECT') AS readable,
+    pg_catalog.to_regclass('public.manager_assigned_fulfillment_request') IS NOT NULL AS manager_receipts
+    FROM (SELECT pg_catalog.to_regclass('public.store_order_fulfillment_assignment') AS id) t
+    LEFT JOIN pg_catalog.pg_class a ON a.oid=t.id`);
+  if (catalog?.installed === false && catalog.manager_receipts === false && !assignmentConfigured) return;
+  if (catalog?.installed !== true || catalog.readable !== true) throw unknownAssignment();
+  const [match] = await db.execute(sql`SELECT 1 FROM public.store_order_fulfillment_assignment
+    WHERE order_id IN ${ids} OR root_order_id IN ${ids} LIMIT 1`);
+  if (match) throw unavailable();
+}
+
+export function checkSelfOperatedSnapshot(snapshot: Record<string, unknown> | null) {
+  if (!snapshot) throw invalid();
+  for (const source of [snapshot, supplierSnapshotObject(snapshot.product), supplierSnapshotObject(snapshot.productInfo)]) {
+    if (!source) continue;
+    for (const key of ['type', 'product_type', 'productType', 'store_id', 'storeId', 'supplier_id', 'supplierId',
+      'relation_id', 'relationId', 'staff_id', 'staffId']) {
+      if (Object.hasOwn(source, key) && source[key] !== 0 && source[key] !== '0') throw invalid();
+    }
+  }
+}
+
+export function selfOperatedOrderScope(ids: number[]) {
+  return and(inArray(order.id, ids),
+    eq(order.pid, 0), eq(order.type, 0), eq(order.productType, 0), gt(order.uid, 0),
+    eq(order.supplierId, 0), eq(order.storeId, 0), eq(order.merId, 0), eq(order.staffId, 0), eq(order.clerkId, 0),
+    eq(order.isDel, 0), eq(order.isSystemDel, 0), eq(order.shippingType, 1), eq(order.deliveryUid, 0),
+    inArray(order.deliveryType, ['', 'express']), inArray(order.supplierAllocationStatus, [0, 2]),
+    sql`NOT EXISTS (SELECT 1 FROM ${order} child WHERE child.pid=${order.id})`,
+    sql`NOT EXISTS (SELECT 1 FROM ${storeOrderCartInfo} line WHERE line.oid=${order.id}
+      AND (line.staff_id<>0 OR line.delivery_id<>0 OR line.old_cart_id<>''))`);
+}
