@@ -18,6 +18,14 @@ function create(channel: Channel) {
   };
 }
 
+function update(channel: Channel) {
+  return async (c: C) => {
+    const edit = await legacyWriteBody(c.req.raw, 96 * 1024);
+    const result = await writeWechatTemplate(c.get('container'), actor(c), channel, { edit, id: Number(c.req.param('id')) });
+    return jsonOk(c, result, '模板已保存');
+  };
+}
+
 function status(channel: Channel) {
   return async (c: C) => {
     const request = c.req.raw;
@@ -34,3 +42,5 @@ export const createRoutine = create('routine');
 export const createWechat = create('wechat');
 export const routineStatus = status('routine');
 export const wechatStatus = status('wechat');
+export const updateRoutine = update('routine');
+export const updateWechat = update('wechat');

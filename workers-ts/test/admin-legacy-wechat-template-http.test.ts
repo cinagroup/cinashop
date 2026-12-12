@@ -75,7 +75,7 @@ it('requires each explicit action on its own channel and never infers it from a 
     for (const url of [path, path + '/:id', path + '/' + id]) {
       for (const verb of ['GET', 'HEAD']) expect(requiredAdminPermission(verb, url)).toBe(permission);
       for (const verb of ['POST', 'DELETE', 'PUT', 'PATCH'])
-        expect(requiredAdminPermission(verb, url)).toBe(verb === 'POST' && url === path ? manage : null);
+        expect(requiredAdminPermission(verb, url)).toBe(verb === (url === path ? 'POST' : 'PUT') ? manage : null);
     }
     for (const url of [path, path + '/' + id]) {
       for (const role of [other, manage, adjacent, numeric]) expect((await read(url, role)).status).toBe(ApiErrorCode.ERR_AUTH);
@@ -131,12 +131,12 @@ it('rejects unsupported filters, malformed IDs and reserved actions without trea
       expect((await read(path + suffix, permission)).status, suffix).toBe(400);
     for (const url of [path, path + '/' + id])
       expect((await read(url, permission, { 'Content-Length': '1' })).status).toBe(400);
-    for (const [verb, url] of [['POST', path], ['PUT', path + '/set_status/' + id + '/1']]) {
+    for (const [verb, url] of [['POST', path], ['PUT', path + '/set_status/' + id + '/1'],
+        ['PUT', path + '/' + id], ['GET', path + '/' + id + '/edit']]) {
       expect(requiredAdminPermission(verb, url)).toBe(manage);
       expect(await (await f.request(url, permission, verb)).json()).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
     }
-    for (const [verb, url] of [['DELETE', path + '/' + id], ['PUT', path + '/' + id], ['GET', path + '/' + id + '/edit']])
-      expect(await (await f.request(url, permission, verb)).json()).toMatchObject({ status: 501, data: null });
+    expect(await (await f.request(path + '/' + id, permission, 'DELETE')).json()).toMatchObject({ status: 501, data: null });
   }
   for (const action of ['info', 'syncSubscribe', 'download'])
     expect((await read(mini + '/' + action, routine)).status).toBe(400);

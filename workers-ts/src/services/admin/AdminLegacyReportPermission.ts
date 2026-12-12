@@ -115,6 +115,8 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/app/routine/:id', ['PUT', 'notification.manage']],
+  ['/adminapi/app/wechat/template/:id', ['PUT', 'notification.manage']],
   ['/adminapi/app/routine', ['POST', 'notification.manage']],
   ['/adminapi/app/wechat/template', ['POST', 'notification.manage']],
   ['/adminapi/app/wechat_qrcode/del/:id', ['DELETE', 'wechat_qrcode.manage']],
@@ -224,6 +226,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     if (['create', 'all'].includes(id) || !['GET', 'HEAD'].includes(method.toUpperCase())) return undefined;
     if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
     return category[1] === 'file/category' ? 'attachment.view' : 'label.view';
+  }
+  const templateEditor = /^\/adminapi\/app\/(?:routine|wechat\/template)\/([^/]+)\/edit$/u.exec(path);
+  if (templateEditor) {
+    const id = templateEditor[1];
+    const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2_147_483_647);
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'notification.manage' : null;
   }
   const templateStatus = /^\/adminapi\/app\/(?:routine|wechat\/template)\/set_status\/(.*)$/u.exec(path);
   if (templateStatus) {

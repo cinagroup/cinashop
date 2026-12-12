@@ -6,11 +6,12 @@ import { assertTemplateChannel, hasEnabledTemplateConflict, lockTemplateSources,
 import { ApiErrorCode, AuthException, HttpApiException, NotFoundException, ValidateException } from '@/utils/errors';
 import { loadAdminAuthorityLiveActor, withAdminAuthorityWriteTx,
   type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
+import { lockTemplateEdit } from './AdminLegacyWechatTemplateEdit';
 import { hasAdminPermission } from './AdminPermissionService';
 
 type Channel = 'routine' | 'wechat';
 type Row = typeof template.$inferSelect;
-type Action = { body: Record<string, unknown> } | { id: number; status: number };
+type Action = { body: Record<string, unknown> } | { id: number; edit: Record<string, unknown> } | { id: number; status: number };
 
 const invalid = () => new ValidateException('消息模板参数无效');
 const conflict = () => new HttpApiException('模板来源冲突或配置不完整，请核对后重试', 409, 409);
@@ -73,16 +74,25 @@ async function toggle(tx: DbClient, channel: Channel, id: number, status: number
   return { expected, changed: true };
 }
 
+async function apply(tx: DbClient, channel: Channel, action: Action) {
+  if ('body' in action) return create(tx, channel, action.body);
+  if ('status' in action) return toggle(tx, channel, action.id, action.status);
+  const edit = await lockTemplateEdit(tx, channel, action.id, action.edit);
+  await assertAvailable(tx, edit.expected, action.id);
+  await edit.save();
+  return edit;
+}
+
 export function writeWechatTemplate(container: Container, actor: AdminAuthorityActor, channel: Channel, action: Action) {
   return withAdminAuthorityWriteTx(container, actor, 'notification.manage', async (tx, live) => {
     authorize(live, channel);
-    const { expected, changed } = 'body' in action
-      ? await create(tx, channel, action.body) : await toggle(tx, channel, action.id, action.status);
+    const { expected, changed } = await apply(tx, channel, action);
     const { id, legacyType: type, status } = expected;
     if (changed) {
       const base = '/adminapi/app/' + (type === 0 ? 'routine' : 'wechat/template');
       const record = { adminId: actor.id, type: 'template_write', page: '消息模板',
-        path: 'body' in action ? base : base + '/set_status/:id/:status', method: 'body' in action ? 'POST' : 'PUT',
+        path: 'body' in action ? base : base + ('edit' in action ? '/:id' : '/set_status/:id/:status'),
+        method: 'body' in action ? 'POST' : 'PUT',
         action: JSON.stringify({ id, type, status }), addTime: Math.floor(Date.now() / 1000) };
       const [log] = await tx.insert(systemLog).values(record).returning({ id: systemLog.id });
       if (!log) throw Error('消息模板审计写入失败');

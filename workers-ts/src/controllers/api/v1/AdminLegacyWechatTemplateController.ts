@@ -5,6 +5,7 @@ import type { DbClient } from '@/lib/di';
 import { notificationTemplate as t } from '@/models/schema';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
+import { editTemplateForm } from '@/services/admin/AdminLegacyWechatTemplateEdit';
 import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
@@ -27,13 +28,13 @@ function positive(raw: string | undefined, max: number) {
   return Number(raw);
 }
 
-function read<T>(c: C, channel: Channel, select: (db: DbClient) => Promise<T>, mode: 'view' | 'create' = 'view') {
+function read<T>(c: C, channel: Channel, select: (db: DbClient) => Promise<T>, mode: 'view' | 'form' = 'view') {
   const actor = {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
   };
   return adminReadSnapshot(c.get('container'), async ({ db }) => {
     const live = await loadAdminAuthorityReadActor(db, actor, permissions[channel]);
-    if (mode === 'create' && live.level !== 0 && !hasAdminPermission(live.keys, 'notification.manage'))
+    if (mode === 'form' && live.level !== 0 && !hasAdminPermission(live.keys, 'notification.manage'))
       throw new AuthException('无权管理通知模板', ApiErrorCode.ERR_AUTH);
     const result = await select(db);
     await assertAdminLegacyProductReadDeadline(db, actor);
@@ -62,8 +63,16 @@ function create(channel: Channel) {
         { type: 'input', field: 'example', title: '示例', value: '', props: { type: 'textarea', rows: 2, maxlength: 300 } },
         { type: 'switch', field: 'status', title: '状态', value: 0, props: { activeValue: 1, inactiveValue: 0 } },
       ],
-    }), 'create');
+    }), 'form');
     return jsonOk(c, form);
+  };
+}
+
+function edit(channel: Channel) {
+  return async (c: C) => {
+    if (new URL(c.req.url).search) throw new ValidateException('模板编辑不接受查询参数');
+    const id = positive(c.req.param('id'), 2_147_483_647);
+    return jsonOk(c, await read(c, channel, db => editTemplateForm(db, channel, id), 'form'));
   };
 }
 
@@ -100,3 +109,4 @@ function detail(channel: Channel) {
 export const routineList = list(0), routineDetail = detail(0);
 export const wechatList = list(1), wechatDetail = detail(1);
 export const routineCreate = create(0), wechatCreate = create(1);
+export const routineEdit = edit(0), wechatEdit = edit(1);
