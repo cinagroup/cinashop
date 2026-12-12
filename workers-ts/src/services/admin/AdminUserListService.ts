@@ -92,8 +92,8 @@ async function snapshot<T>(container: Container, read: (db: DbClient) => Promise
 /** PHP fixed-source filter semantics, preserving existing TS picker/direct-ID
  * compatibility. label_ids repairs the old PHP label_id/d first-ID truncation;
  * LIKE metacharacters remain literals and explicit group0 stays ungrouped. */
-export async function listAdminUsers(container: Container, raw: Record<string, unknown>) {
-  const q = parseAdminUserListQuery(raw), conditions: SQL[] = [eq(user.isDel, 0), isNull(user.deleteTime)];
+function adminUserConditions(q: ReturnType<typeof parseAdminUserListQuery>) {
+  const conditions: SQL[] = [eq(user.isDel, 0), isNull(user.deleteTime)];
   if (q.uid) conditions.push(eq(user.uid, q.uid));
   if (q.groupId >= 0) conditions.push(eq(user.groupId, q.groupId));
   if (q.status >= 0) conditions.push(eq(user.status, q.status));
@@ -129,8 +129,26 @@ export async function listAdminUsers(container: Container, raw: Record<string, u
   if (q.province) geo.push(sql`(EXISTS (SELECT 1 FROM wechat_user w WHERE w.uid=${user.uid} AND w.province=${q.province}) OR ${user.provincials} LIKE ${pattern(q.province)} ESCAPE '\\' OR ${user.addres} LIKE ${pattern(q.province)} ESCAPE '\\')`);
   if (q.city) geo.push(sql`(EXISTS (SELECT 1 FROM wechat_user w WHERE w.uid=${user.uid} AND w.city=${q.city}) OR ${user.provincials} LIKE ${pattern(q.city)} ESCAPE '\\' OR ${user.addres} LIKE ${pattern(q.city)} ESCAPE '\\')`);
   if (geo.length) conditions.push(or(...geo)!);
+  return and(...conditions);
+}
+
+// Count all tabs in one statement. Validate user_type and paging as usual,
+// removing only the selected tab from the shared directory predicate.
+export async function adminUserSourceCounts(db: DbClient, query: ReturnType<typeof parseAdminUserListQuery>) {
+  const where = adminUserConditions({ ...query, source: '' });
+  const countFor = (source: string) => sql<number>`count(*) filter (where ${user.userType} = ${source})::int`;
+  const [counts] = await db.select({
+    '': sql<number>`count(*)::int`, wechat: countFor('wechat'), routine: countFor('routine'),
+    h5: countFor('h5'), pc: countFor('pc'), app: countFor('app'),
+  }).from(user).where(where);
+  const tabs = [['', '全部'], ['wechat', '微信公众号'], ['routine', '微信小程序'],
+    ['h5', 'H5'], ['pc', 'PC'], ['app', 'APP']] as const;
+  return { list: tabs.map(([type, name]) => ({ type, name, count: counts[type] })) };
+}
+
+export async function listAdminUsers(container: Container, raw: Record<string, unknown>) {
+  const q = parseAdminUserListQuery(raw), where = adminUserConditions(q);
   return snapshot(container, async db => {
-    const where = and(...conditions);
     const [total] = await db.select({ count: sql<number>`count(*)::int` }).from(user).where(where);
     const rows = await db.select(listColumns).from(user).where(where).orderBy(desc(user.uid)).limit(q.limit).offset((q.page - 1) * q.limit);
     const list = rows.map(row => ({ ...row, now_money: row.nowMoney, add_time: row.addTime, spread_uid: row.spreadUid, group_id: row.groupId }));

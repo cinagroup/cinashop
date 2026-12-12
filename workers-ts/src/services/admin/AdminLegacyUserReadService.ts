@@ -1,4 +1,6 @@
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
+import { adminUserSourceCounts, parseAdminUserListQuery } from './AdminUserListService';
+import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { legacyCategory, storeProduct, storeProductLog, user, userLabel, userLabelRelation } from '@/models/schema';
 import { productVisitTimeKey } from '@/services/product/ProductExperienceService';
@@ -59,6 +61,20 @@ export class AdminLegacyUserReadService {
       await loadAdminAuthorityReadActor(tx, this.actor, 'user.view');
       return result;
     }).catch(adminAuthorityWriteError);
+  }
+
+  sourceHeader(params: URLSearchParams) {
+    const unique = new Map<string, string>();
+    for (const [key, value] of params) {
+      if (unique.has(key)) throw invalid();
+      unique.set(key, value);
+    }
+    const query = parseAdminUserListQuery(Object.fromEntries(unique));
+    return this.snapshot(async tx => {
+      const result = await adminUserSourceCounts(tx, query);
+      await assertAdminLegacyProductReadDeadline(tx, this.actor);
+      return result;
+    });
   }
 
   detail(raw: string | undefined, params: URLSearchParams) {
