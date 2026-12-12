@@ -1,0 +1,52 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Hono } from 'hono';
+import { expect, it, vi } from 'vitest';
+import type { AppVariables, Env } from '@/env';
+import { errorHandler } from '@/middleware/error';
+import { adminapiRoutes } from '@/routes/adminapi';
+import { ApiErrorCode } from '@/utils/errors';
+
+const ledger = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/legacy-api-continuation-20261211.json'), 'utf8')) as {
+  surfaces: { admin: { addedExecutable: Record<string, string> } };
+};
+const targets = new Map([
+  ['/adminapi/user/member_card/set_status', '?card_batch_id=1&card_id=1&status=1'],
+  ['/adminapi/user/member_batch/set_value/:id', '?field=status&value=1'],
+  ['/adminapi/user/member_ship/set_ship_status', '?id=1&is_del=0'],
+]);
+const additions = Object.entries(ledger.surfaces.admin.addedExecutable);
+const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+app.onError(errorHandler);
+app.route('/adminapi', adminapiRoutes);
+const adminAuth = adminapiRoutes.routes.find(route => route.method === 'GET' && route.path === '/order/list')!.handler;
+
+it('binds each recorded operation to the shared authentication middleware followed by a callable handler', () => {
+  expect(typeof adminAuth).toBe('function');
+  expect(additions.length).toBeGreaterThan(0);
+  for (const [key, name] of additions) {
+    const [method, path] = key.split(' ');
+    const handlers = adminapiRoutes.routes.filter(route => route.method === method && '/adminapi' + route.path === path)
+      .map(route => route.handler);
+    expect(handlers.length, key).toBeGreaterThanOrEqual(2);
+    expect(handlers.filter(handler => handler === adminAuth), key).toHaveLength(1);
+    expect(handlers.at(-2), key).toBe(adminAuth);
+    for (const handler of handlers) expect(typeof handler, key + ' ' + name).toBe('function');
+    expect(handlers.at(-1), key).not.toBe(adminAuth);
+  }
+});
+
+it('rejects each live request without an Admin token before opening any business or network session', async () => {
+  const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No network'));
+  try {
+    for (const [key] of additions) {
+      const [method, template] = key.split(' ');
+      const path = template.replace(/:\w+/gu, param => param === ':type' && template.includes('/diy/') ? 'color_change' : '1');
+      const response = await app.request(path + (targets.get(template) ?? ''), { method }, {} as Env);
+      const body = await response.json() as { status: number; data: unknown };
+      expect(body.status, key + ' ' + JSON.stringify(body)).toBe(ApiErrorCode.ERR_LOGIN);
+      expect(body.data, key).toBeNull();
+    }
+    expect(network).not.toHaveBeenCalled();
+  } finally { network.mockRestore(); }
+});

@@ -525,9 +525,9 @@
       "chunkEntriesSha256": "87e384e56d7924ba94660eef597e5d4c1275a81e078ba7bb7389e8b7176951d4",
       "file": "workers-ts/src/services/admin/AdminInvoiceService.ts",
       "current": {
-        "bytes": 38077,
-        "sha256": "7bcd80ea81759f818b28de01abc0ed13bfc97f78bfa0335dba27230ca4a82196",
-        "gitBlobSha1": "7c6f54a723edb2780c0348afa6a2aabb7ffbeeee"
+        "bytes": 40377,
+        "sha256": "ba7b850a7c8160d0e6c218e2edb4a600334e03dcdcea7bc0de77ac3fae7da6ab",
+        "gitBlobSha1": "a5e9bde2fbd92327657419aeb0c9788f45caff7e"
       },
       "predecessor": {
         "bytes": 36257,
@@ -536,57 +536,82 @@
       },
       "inverseEdits": [
         {
-          "offset": 2965,
+          "offset": 719,
+          "afterBytes": 127,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3092,
           "afterBytes": 332,
           "beforeUtf8": ""
         },
         {
-          "offset": 5571,
+          "offset": 5698,
           "afterBytes": 58,
           "beforeUtf8": "    quantity: row.cartNum, image: /^(https?:\\/\\/|\\/(?!\\/))/u.test(image) ? image : '' },\n"
         },
         {
-          "offset": 7811,
+          "offset": 7938,
           "afterBytes": 210,
           "beforeUtf8": "  const keyword = (parameters.get('keyword') || '').trim();\n  if ([...keyword].length > 100 || /[\\u0000-\\u001f\\u007f]/u.test(keyword)) throw new ValidateException('发票搜索词无效');\n"
         },
         {
-          "offset": 8846,
+          "offset": 8973,
           "afterBytes": 111,
           "beforeUtf8": ""
         },
         {
-          "offset": 9344,
+          "offset": 9471,
           "afterBytes": 2401,
           "beforeUtf8": ""
         },
         {
-          "offset": 12202,
+          "offset": 12329,
           "afterBytes": 177,
           "beforeUtf8": "  if (typeof body.invoice_number !== 'string' || body.invoice_number.length > 50 || /[\\u0000-\\u001f\\u007f]/.test(body.invoice_number)) throw new ValidateException('开票号无效');\n"
         },
         {
-          "offset": 12431,
+          "offset": 12558,
           "afterBytes": 130,
           "beforeUtf8": "  if (body.is_invoice === 1 && !invoiceNumber) throw new ValidateException('请填写开票号');\n"
         },
         {
-          "offset": 12676,
+          "offset": 12803,
           "afterBytes": 162,
           "beforeUtf8": "  if (typeof body.remark !== 'string' || [...body.remark].length > 255 || /[\\u0000-\\u001f\\u007f]/.test(body.remark)) throw new ValidateException('开票备注无效');\n"
         },
         {
-          "offset": 23137,
+          "offset": 23264,
           "afterBytes": 49,
           "beforeUtf8": "      const conditions: SQL[] = [eq(storeOrderInvoice.isPay, 1), eq(storeOrderInvoice.isDel, 0)];\n      if (query.status === 'refunded') conditions.push(eq(storeOrderInvoice.isRefund, 1));\n      else if (query.status === 'pending') conditions.push(eq(storeOrderInvoice.isInvoice, 0), eq(storeOrderInvoice.invoiceTime, 0), eq(storeOrderInvoice.isRefund, 0));\n      else if (query.status !== undefined) {\n        conditions.push(eq(storeOrderInvoice.isInvoice, query.status));\n        if (query.status === 1) conditions.push(eq(storeOrderInvoice.isRefund, 0));\n      }\n      if (query.start !== undefined && query.end !== undefined) conditions.push(gte(storeOrderInvoice.addTime, query.start), lt(storeOrderInvoice.addTime, query.end));\n      if (query.keyword) {\n        const escaped = `%${query.keyword.replace(/[\\\\%_]/g, '\\\\$&')}%`;\n        const search = query.field === 'order_number' ? ilike(storeOrder.orderId, escaped)\n          : query.field === 'uid' ? eq(storeOrderInvoice.uid, buyerUid(query.keyword))\n          : query.field === 'real_name' ? eq(storeOrder.realName, query.keyword)\n          : query.field === 'user_phone' ? eq(storeOrder.userPhone, query.keyword)\n          : query.field === 'invoice_name' ? ilike(storeOrderInvoice.name, escaped)\n          : query.field === 'drawer_phone' ? ilike(storeOrderInvoice.drawerPhone, escaped)\n          : or(ilike(storeOrder.orderId, escaped), ilike(storeOrder.realName, escaped),\n            ilike(storeOrder.userPhone, escaped), ilike(storeOrderInvoice.name, escaped),\n            ilike(storeOrderInvoice.drawerPhone, escaped),\n            /^(0|[1-9]\\d{0,9})$/.test(query.keyword)&&Number(query.keyword)<=MAX_ID ? eq(storeOrderInvoice.uid, Number(query.keyword)) : undefined);\n        if (search) conditions.push(search);\n      }\n      const predicate = and(...conditions);\n"
         },
         {
-          "offset": 24000,
-          "afterBytes": 905,
+          "offset": 24140,
+          "afterBytes": 2984,
           "beforeUtf8": ""
         },
         {
-          "offset": 36611,
+          "offset": 27602,
+          "afterBytes": 80,
+          "beforeUtf8": "  async orderInfo(invoiceIdInput: unknown) {\n"
+        },
+        {
+          "offset": 27724,
+          "afterBytes": 49,
+          "beforeUtf8": "    return withTx(this.container, async tx => {\n      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);\n      await deadlines(tx);\n"
+        },
+        {
+          "offset": 28025,
+          "afterBytes": 207,
+          "beforeUtf8": "        .from(storeOrderInvoice).where(eq(storeOrderInvoice.id, invoiceId)).limit(1);\n"
+        },
+        {
+          "offset": 33773,
+          "afterBytes": 91,
+          "beforeUtf8": "      return { invoice_id: invoiceId,\n"
+        },
+        {
+          "offset": 38911,
           "afterBytes": 0,
           "beforeUtf8": "      if (!unchanged && input.isInvoice === 1 && !/^\\d{8,20}$/.test(input.invoiceNumber)) throw new ValidateException('开票号须为8至20位数字');\n"
         }
