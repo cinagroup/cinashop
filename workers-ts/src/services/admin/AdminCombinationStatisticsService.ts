@@ -136,13 +136,23 @@ export class AdminCombinationStatisticsService {
         count: total.count, page: query.page, limit: query.limit };
     });
   }
-  async members(groupId: unknown, parameters: URLSearchParams, scopeCombinationId?: unknown) {
+  // Legacy order_pink is addressed by a row from the leader list. A refund
+  // marker alone does not distinguish an old leader from a refunded child.
+  legacyMembers(groupId: unknown, parameters: URLSearchParams) {
+    return this.readMembers(groupId, parameters, 'listed');
+  }
+  members(groupId: unknown, parameters: URLSearchParams, scopeCombinationId?: unknown) {
+    return this.readMembers(groupId, parameters, 'historical', scopeCombinationId);
+  }
+  private async readMembers(groupId: unknown, parameters: URLSearchParams,
+    mode: 'listed' | 'historical', scopeCombinationId?: unknown) {
     const id = combinationStatisticsId(groupId, '拼团团长ID'), query = combinationMembersQuery(parameters);
     const scope = scopeCombinationId === undefined ? undefined : combinationStatisticsId(scopeCombinationId);
     return this.read(async tx => {
       if (scope !== undefined) await this.activity(tx, scope);
       const [leader] = await tx.execute<Pink>(sql`SELECT ${pinkColumns} FROM ${pinkUsers} WHERE p.id=${id}${scope === undefined ? sql`` : sql` AND p.combination_id=${scope}`}`);
-      if (!leader || (leader.k_id !== 0 && leader.is_refund === 0)) throw new NotFoundException('拼团团长记录不存在');
+      if (!leader || (leader.k_id !== 0 && (mode === 'listed' || leader.is_refund === 0)))
+        throw new NotFoundException('拼团团长记录不存在');
       const [activity] = await tx.execute<Activity>(sql`SELECT id,store_name,is_del FROM public.store_combination WHERE id=${leader.combination_id}`);
       const activityIssues = !activity ? ['关联活动缺失，保留团历史'] : activity.is_del !== 0 ? ['活动已删除，保留团历史'] : [];
       const where = sql`p.combination_id=${leader.combination_id} AND (p.id=${id} OR (p.k_id=${id} AND p.is_refund=0))`;

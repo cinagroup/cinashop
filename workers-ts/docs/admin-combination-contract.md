@@ -125,3 +125,18 @@
 - [ ] 真实运营角色与 JWT、迁移部署后的数据库权限及真实历史数据读取/导出验收。
 - [ ] 真实附件/R2 图片与头像、线上订单详情、生产配置及实际浏览器/设备验收。
 - [ ] Linux CI、真实 provider/通知投递及正式发布验收。
+
+### 旧后台拼团统计只读入口
+
+这六条 GET 仅注册在 `/adminapi/marketing/combination` 下。HEAD 沿用同一鉴权。返回现行只读 DTO，沿用上表的统计口径、参数校验、分页及私有缓存策略。数字菜单 ID 和活动定义权限都不能代替下列权限。这里验证了路由与现行读模型的对应关系，尚未逐字段验证旧 PHP 响应。
+
+| 相对路径 | 必需权限 | 读取对象 |
+| --- | --- | --- |
+| `/statistics` | `combination_group.view` | 全局两卡 |
+| `/combine/list` | `combination_group.view` | 团长分页 |
+| `/order_pink/:id` | `combination_group.view` | 团长 pink.id 的成员分页 |
+| `/statistics/head/:id` | `combination_statistics.view` | 活动六卡 |
+| `/statistics/list/:id` | `combination_statistics.view` | 指定活动团长分页 |
+| `/statistics/order/:id` | `combination_statistics.view` | 指定活动已付主单分页 |
+
+`order_pink` 只接受团长列表使用的 `k_id=0` 行。已退款团长仍可查看，已退款团员返回 404。现行成员接口保留对历史换团长记录的兼容行为。没有新增写入、导出或订单详情权限。

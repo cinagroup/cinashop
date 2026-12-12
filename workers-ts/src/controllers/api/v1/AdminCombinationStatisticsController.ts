@@ -21,7 +21,7 @@ export async function members(c: C) { headers(c); return jsonOk(c, await service
 // Legacy order_pink/:id uses the leader's pink row, never an activity or order ID.
 export async function legacyMembers(c: C) {
   headers(c);
-  return jsonOk(c, await service(c).members(c.req.param('id'), query(c)));
+  return jsonOk(c, await service(c).legacyMembers(c.req.param('id'), query(c)));
 }
 export async function head(c: C) { headers(c); noQuery(c); return jsonOk(c, await service(c).head(c.req.param('id'))); }
 export async function activityGroups(c: C) { headers(c); return jsonOk(c, await service(c).groups(query(c), c.req.param('id'))); }
