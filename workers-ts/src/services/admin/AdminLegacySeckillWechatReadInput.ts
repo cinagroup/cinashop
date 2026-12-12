@@ -26,12 +26,19 @@ function admittedId(value: string, permission = false) {
 /** Exact mounted request authority. Existing numeric legacy API-menu rows
  * retain their former opaque behavior rather than acquiring a new grant. */
 export function legacySeckillWechatReadRequestPermission(method: string, path: string):
-  "seckill_time.view" | "seckill_activity.view" | "wechat_content.view" | null {
+  "seckill_time.view" | "seckill_activity.view" | "activity.view" | "seckill_statistics.view" | "wechat_content.view" | null {
   if (!["GET", "HEAD"].includes(method.toUpperCase())) return null;
   if (path === SECKILL + "/time") return "seckill_time.view";
   const slot = SECKILL + "/time/create/";
   if (path.startsWith(slot) && admittedId(path.slice(slot.length), true)) return "seckill_time.view";
-  if (path === SECKILL) return "seckill_activity.view";
+  // time_list supplies the parent form's slot options. product lists child
+  // activities, not source products for that form or the parent directory.
+  if (path === SECKILL || path === SECKILL + "/time_list") return "seckill_activity.view";
+  if (path === SECKILL + "/product") return "activity.view";
+  for (const section of ["head", "people", "order"]) {
+    const prefix = SECKILL + "/statistics/" + section + "/";
+    if (path.startsWith(prefix) && admittedId(path.slice(prefix.length), true)) return "seckill_statistics.view";
+  }
   if (path.startsWith(SECKILL + "/") && admittedId(path.slice(SECKILL.length + 1), true)) return "seckill_activity.view";
   if (path === WECHAT + "/reply" || path === WECHAT + "/keyword") return "wechat_content.view";
   const keyword = WECHAT + "/keyword/";

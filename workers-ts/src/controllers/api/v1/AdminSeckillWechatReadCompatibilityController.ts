@@ -1,6 +1,8 @@
 import type { Context, MiddlewareHandler } from "hono";
 import type { AppVariables, Env } from "@/env";
 import { validateLegacySeckillWechatRead } from "@/services/admin/AdminLegacySeckillWechatReadInput";
+import { listAdminActivities } from "@/services/admin/AdminActivityListService";
+import { jsonOk } from "@/utils/json";
 import * as Slot from "./AdminSeckillTimeController";
 import * as Activity from "./AdminSeckillActivityController";
 import * as Reply from "./AdminWechatContentController";
@@ -27,6 +29,9 @@ export async function activityList(c: C) {
 export async function activityDetail(c: C) {
   validateLegacySeckillWechatRead("activity-detail", new URL(c.req.url));
   return Activity.detail(c);
+}
+export async function productList(c: C) {
+  return jsonOk(c, await listAdminActivities(c.get("container"), "seckill", new URL(c.req.url).searchParams));
 }
 export async function reservedReply(c: C) {
   validateLegacySeckillWechatRead("reserved-reply", new URL(c.req.url));

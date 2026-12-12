@@ -12,6 +12,7 @@ function noQuery(c: C) { if (new URL(c.req.url).searchParams.size) throw new Val
 function privateResponse(c: C) { c.header('Cache-Control', 'private, no-store'); }
 export async function list(c: C) { privateResponse(c); return jsonOk(c, await service(c).list(new URL(c.req.url).searchParams)); }
 export async function options(c: C) { privateResponse(c); noQuery(c); return jsonOk(c, await service(c).options()); }
+export async function timeList(c: C) { privateResponse(c); noQuery(c); return jsonOk(c, await service(c).timeList()); }
 export async function products(c: C) { privateResponse(c); return jsonOk(c, await service(c).candidates(new URL(c.req.url).searchParams)); }
 export async function product(c: C) { privateResponse(c); noQuery(c); return jsonOk(c, await service(c).source(c.req.param('productId'))); }
 export async function detail(c: C) { privateResponse(c); noQuery(c); return jsonOk(c, await service(c).detail(c.req.param('id'))); }

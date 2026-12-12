@@ -2,6 +2,7 @@ import { and, asc, desc, eq, getTableColumns, ilike, inArray, or, sql } from 'dr
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { storeActivity, storeProduct, storeProductAttr, storeProductAttrResult, storeProductAttrValue,
   storeProductDescription, storeProductSkuRetirementLog, storeSeckill, storeSeckillTime, systemLog } from '@/models/schema';
+import { seckillDeadlines, withSeckillRead } from './AdminSeckillTransaction';
 import { acquireSeckillTimeReferenceLock } from '@/migrations/seckillTimeReferenceLock';
 import { publicSeckillTimePictures, renderSeckillTimePictures } from '@/services/activity/SeckillTimeAssetPolicy';
 import { publicProductPictures, renderProductPictures } from '@/services/activity/ProductAssetPolicy';
@@ -20,12 +21,6 @@ const LOCK_NAMESPACE = 731_646;
 const sourcePredicate = and(eq(storeProduct.isDel, 0), eq(storeProduct.isVerify, 1), eq(storeProduct.isVipProduct, 0), eq(storeProduct.isPresaleProduct, 0));
 const sourceColumns = { ...getTableColumns(storeProduct) };
 const method = (operation: SeckillActivityOperation) => operation === 'create' ? 'POST' : operation === 'delete' ? 'DELETE' : 'PUT';
-async function deadlines(tx: DbClient) {
-  await tx.execute(sql`SELECT
-    set_config('statement_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text||'ms',true),
-    set_config('lock_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='lock_timeout'),0),2000)::text||'ms',true),
-    set_config('idle_in_transaction_session_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='idle_in_transaction_session_timeout'),0),5000)::text||'ms',true)`);
-}
 async function failFast<T>(run: () => Promise<T>): Promise<T> {
   try { return await run(); } catch (error) {
     let cause: unknown = error;
@@ -59,11 +54,6 @@ function assertChildAccounts(child: ChildRow, rows: SkuRow[]) {
  * side. No maintenance connection, implicit grants or physical identity rebuild. */
 export class AdminSeckillActivityService {
   constructor(private readonly container: Container, private readonly appKey?: string) {}
-  private async read<T>(run: (tx: DbClient) => Promise<T>) {
-    return withTx(this.container, async tx => {
-      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`); await deadlines(tx); return run(tx);
-    });
-  }
   private async preview<T extends { image: string }>(rows: T[]) {
     const signed = await renderSeckillTimePictures(this.appKey, rows.map(row => row.image));
     return rows.map((row, index) => ({ ...row, image_preview: signed[index] ?? '' }));
@@ -85,25 +75,31 @@ export class AdminSeckillActivityService {
       /^[1-9]\d{0,9}$/.test(query.keyword) && Number(query.keyword) <= 2147483647 ? eq(storeActivity.id, Number(query.keyword)) : undefined) : undefined;
     const predicate = and(eq(storeActivity.type, 1), eq(storeActivity.isDel, 0), keyword, phase,
       query.status === 'all' ? undefined : eq(storeActivity.status, Number(query.status)));
-    const result = await this.read(async tx => {
+    const result = await withSeckillRead(this.container, async tx => {
       const rows = await tx.select(parentColumns).from(storeActivity).where(predicate).orderBy(asc(storeActivity.startTime), desc(storeActivity.id)).limit(query.limit).offset(query.offset);
       const [count] = await tx.select({ count: sql<number>`count(*)::integer` }).from(storeActivity).where(predicate);
       return { list: await Promise.all(rows.map(row => parentSummary(tx, row))), count: count.count, page: query.page, limit: query.limit };
     });
     return { ...result, list: await this.preview(result.list) };
   }
+  private async timeOptions(tx: DbClient) {
+    const rows = await tx.select().from(storeSeckillTime).orderBy(asc(storeSeckillTime.id)).limit(1001);
+    if (rows.length > 1000) throw new ValidateException('场次选项超过1000项，请先整理场次；不能截断保存');
+    return rows.map(slotView);
+  }
+  async timeList() {
+    return withSeckillRead(this.container, tx => this.timeOptions(tx));
+  }
   async options() {
-    return this.read(async tx => {
-      const rows = await tx.select().from(storeSeckillTime).orderBy(asc(storeSeckillTime.id)).limit(1001);
-      if (rows.length > 1000) throw new ValidateException('场次选项超过1000项，请先整理场次；不能截断保存');
-      return { times: rows.map(slotView), max_slots: 64, max_products: SECKILL_ACTIVITY_MAX_PRODUCTS,
+    return withSeckillRead(this.container, async tx => {
+      return { times: await this.timeOptions(tx), max_slots: 64, max_products: SECKILL_ACTIVITY_MAX_PRODUCTS,
         max_skus: SECKILL_ACTIVITY_MAX_SKUS, max_total_skus: SECKILL_ACTIVITY_MAX_TOTAL_SKUS,
         categories: (await activityCategories(tx)).options, labels: await activityLabels(tx), max_categories: 5000, max_labels: 5000 };
     });
   }
   async candidates(parameters: URLSearchParams) {
     const query = activityListQuery(parameters, true);
-    const result = await this.read(async tx => {
+    const result = await withSeckillRead(this.container, async tx => {
       const predicate = and(sourcePredicate, await activityCandidateFilters(tx, query), query.keyword ? or(ilike(storeProduct.storeName, `%${query.keyword.replace(/[\\%_]/g, '\\$&')}%`),
         /^[1-9]\d{0,9}$/.test(query.keyword) && Number(query.keyword) <= 2147483647 ? eq(storeProduct.id, Number(query.keyword)) : undefined) : undefined);
       const rows = await tx.select(sourceColumns).from(storeProduct).where(predicate).orderBy(desc(storeProduct.id)).limit(query.limit).offset(query.offset);
@@ -117,7 +113,7 @@ export class AdminSeckillActivityService {
   }
   async source(value: unknown) {
     const id = activityId(value, '基础商品ID');
-    const result = await this.read(async tx => {
+    const result = await withSeckillRead(this.container, async tx => {
       const [source] = await tx.select().from(storeProduct).where(eq(storeProduct.id, id)).limit(1);
       if (!source) throw new NotFoundException('基础商品不存在');
       const rows = await tx.select().from(storeProductAttrValue).where(and(eq(storeProductAttrValue.productId, id), eq(storeProductAttrValue.type, 0), eq(storeProductAttrValue.isRetired, 0)))
@@ -139,7 +135,7 @@ export class AdminSeckillActivityService {
   }
   async detail(value: unknown) {
     const id = activityId(value);
-    const result = await this.read(async tx => {
+    const result = await withSeckillRead(this.container, async tx => {
       const [parent] = await tx.select(parentColumns).from(storeActivity).where(and(eq(storeActivity.id, id), eq(storeActivity.type, 1), eq(storeActivity.isDel, 0))).limit(1);
       if (!parent) throw new NotFoundException('秒杀父活动不存在');
       const summary = await parentSummary(tx, parent), graph = await activityGraph(tx, id);
@@ -194,7 +190,7 @@ export class AdminSeckillActivityService {
     return withTx(this.container, async tx => {
       const [isolation] = await tx.execute(sql`SELECT current_setting('transaction_isolation') AS isolation`);
       if (isolation?.isolation !== 'read committed') throw new ValidateException('父活动写入需要READ COMMITTED事务');
-      await deadlines(tx); await tx.execute(sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE},1)`);
+      await seckillDeadlines(tx); await tx.execute(sql`SELECT pg_advisory_xact_lock(${LOCK_NAMESPACE},1)`);
       const logs = await tx.select({ action: systemLog.action }).from(systemLog).where(and(eq(systemLog.adminId, actor.id), eq(systemLog.type, 'seckill_activity'), eq(systemLog.path, path)))
         .orderBy(desc(systemLog.id)).limit(2);
       if (logs.length) {

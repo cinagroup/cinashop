@@ -7,10 +7,10 @@ type Row={id:number;name:string;start_day:string;end_day:string;time_ids:number[
 type Page={list:Row[];count:number;page:number;limit:number};
 type Detail=Row&{products:{child_id:number;product_id:number;skus:{id:number;price:string;cost:string;ot_price:string;quota:number;stock:number;base_stock:number}[]}[]};
 
-it("reads exact historical parent seckill definitions with existing type-1 bounded graph and independent authority, never customer/order or mutation routes",async()=>{
+it("keeps parent definitions and slot options separate from the child directory and dedicated paid order statistics",async()=>{
   const f=await openAdminDefinitionReadFixture(),{db,base,prefix}=f;
   const old="/adminapi/marketing/seckill",modern="/adminapi/activity/seckill-activities";
-  const parentIds:number[]=[],slotIds:number[]=[],sourceIds:number[]=[],childIds:number[]=[],skuIds:number[]=[];
+  const parentIds:number[]=[],slotIds:number[]=[],sourceIds:number[]=[],childIds:number[]=[],skuIds:number[]=[],orderIds:number[]=[];
   const spies=[vi.spyOn(AdminSeckillActivityService.prototype,"mutate"),vi.spyOn(AdminSeckillActivityService.prototype,"options"),
     vi.spyOn(AdminSeckillActivityService.prototype,"candidates"),vi.spyOn(AdminSeckillActivityService.prototype,"source"),
     vi.spyOn(globalThis,"fetch").mockRejectedValue(Error("No external I/O in seckill definition reads"))];
@@ -23,9 +23,12 @@ it("reads exact historical parent seckill definitions with existing type-1 bound
   try{
     const legacyList=await f.menu(1,old),legacyDetail=await f.menu(2,"marketing/seckill/<id>"),oldWrite=await f.menu(3,"marketing/seckill/<id>","POST"),
       canonical=await f.menu(4,"activity/seckill-activities");
+    const legacyMenus=[legacyList,legacyDetail,oldWrite,await f.menu(5,old+"/time_list"),await f.menu(6,old+"/product"),
+      await f.menu(7,old+"/statistics/head/<id>"),await f.menu(8,old+"/statistics/people/<id>"),await f.menu(9,old+"/statistics/order/<id>")];
     const viewer=await f.identity(1,"seckill_activity.view","viewer"),manager=await f.identity(2,"seckill_activity.manage","manager"),
-      opaque=await f.identity(3,[legacyList,legacyDetail,oldWrite].join(","),"oldmenu"),prior=await f.identity(4,String(canonical),"newmenu"),
-      unrelated=await f.identity(5,"seckill_time.manage","slot"),disabled=await f.identity(6,"seckill_activity.view","disabled",0);
+      opaque=await f.identity(3,legacyMenus.join(","),"oldmenu"),prior=await f.identity(4,String(canonical),"newmenu"),
+      unrelated=await f.identity(5,"seckill_time.manage","slot"),disabled=await f.identity(6,"seckill_activity.view","disabled",0),
+      products=await f.identity(7,"activity.view","products"),stats=await f.identity(8,"seckill_statistics.view","stats");
     const slot=base+80;
     await db`INSERT INTO public.store_seckill_time(id,title,start_time,end_time,status,pic,"describe")
       VALUES (${slot},${prefix+"-slot"},'08:00','09:00',1,'/static/slot.png','synthetic slot')`;slotIds.push(slot);
@@ -40,7 +43,14 @@ it("reads exact historical parent seckill definitions with existing type-1 bound
     await db`INSERT INTO public.store_product_attr_value(id,product_id,type,"unique",suk,stock,sales,price,cost,ot_price,image,quota,quota_show)
       VALUES (${baseSku},${source},0,${baseUnique},'single',20,0,'18.00','5.25','20.00','/static/source-sku.png',0,0),
       (${activitySku},${child},1,${childUnique},'single',6,2,'12.00','5.25','20.00','/static/activity-sku.png',6,8)`;skuIds.push(baseSku,activitySku);
+    const uid=base+98,root=base+85;
+    await db`INSERT INTO public.store_order(id,type,activity_id,uid,real_name,order_id,"unique",pid,paid,pay_price,total_num,status,add_time,pay_time)
+      VALUES (${root},1,${child},${uid},'fixture',${"SK"+root},${"SK"+root},-1,1,'12.00',1,3,1700000000,1700000010),
+      (${root+1},1,${child},${uid},'split',${"SK"+(root+1)},${"SK"+(root+1)},${root},1,'12.00',1,3,1700000000,1700000010),
+      (${root+2},1,${child},${uid+1},'unpaid',${"SK"+(root+2)},${"SK"+(root+2)},0,0,'15.00',1,0,1700000001,0)`;
+    orderIds.push(root,root+1,root+2);
     const snapshot=async()=>({auth:await f.snapshot(),
+      orders:await db`SELECT row_to_json(t) AS row FROM public.store_order t WHERE id=ANY(${db.array(orderIds)}::int[]) ORDER BY id`,
       parents:await db`SELECT row_to_json(t) AS row FROM public.store_activity t WHERE id=ANY(${db.array(parentIds)}::int[]) ORDER BY id`,
       slots:await db`SELECT row_to_json(t) AS row FROM public.store_seckill_time t WHERE id=ANY(${db.array(slotIds)}::int[]) ORDER BY id`,
       sources:await db`SELECT row_to_json(t) AS row FROM public.store_product t WHERE id=ANY(${db.array(sourceIds)}::int[]) ORDER BY id`,
@@ -48,7 +58,7 @@ it("reads exact historical parent seckill definitions with existing type-1 bound
       skus:await db`SELECT row_to_json(t) AS row FROM public.store_product_attr_value t WHERE id=ANY(${db.array(skuIds)}::int[]) ORDER BY id`,
       relations:await db`SELECT row_to_json(t) AS row FROM public.store_activity_relation t WHERE activity_id=ANY(${db.array(parentIds)}::int[]) ORDER BY id`});
     const before=await snapshot(),authority=new AdminPermissionService(f.container);
-    expect(await authority.resolveRulePermissionKeys([legacyList,legacyDetail,oldWrite].map(String))).toEqual([]);
+    expect(await authority.resolveRulePermissionKeys(legacyMenus.map(String))).toEqual([]);
     expect([...await authority.resolveAdminPermissionKeys({level:1,roles:String(opaque.roleId)})]).toEqual([]);
     expect(await authority.resolveRulePermissionKeys(String(canonical))).toEqual(["seckill_activity.view"]);
     const query="?page=1&limit=15&keyword="+encodeURIComponent(prefix);
@@ -65,26 +75,46 @@ it("reads exact historical parent seckill definitions with existing type-1 bound
         skus:[{id:activitySku,base_unique:baseUnique,unique:childUnique,price:"12.00",cost:"5.25",ot_price:"20.00",
           quota:6,quota_total:8,remaining:6,stock:6,base_stock:20,enabled:true,retired:false}]}]});
       expect((await f.same<Detail>(old+"/"+hidden,modern+"/"+hidden,token)).products).toEqual([]);
+      const times=await f.request<{id:number}[]>(old+"/time_list",token);
+      expect(times.body.status).toBe(200);expect(times.cache).toBe("private, no-store");
+      expect(times.body.data?.find(row=>row.id===slot)).toEqual({id:slot,title:prefix+"-slot",start_time:"08:00",end_time:"09:00",status:1,valid:true});
+    }
+    expect(await f.same(old+"/product"+query,"/adminapi/activity/seckill"+query,products.token)).toMatchObject({
+      count:1,page:1,limit:15,list:[{id:child,activityId:active,productId:source,quota:6,quotaShow:8}]});
+    for(const [part,expected] of [
+      ["head",{id:child,order_count:2,pay_count:1,all_price:"12.00",pay_rate:"6/8"}],
+      ["people",{count:1,list:[{uid,real_name:"fixture",order_num:1,goods_num:1,total_price:"12.00"}]}],
+      ["order",{count:1,list:[{id:root,uid,order_id:"SK"+root,pay_price:"12.00",status:"已完成"}]}],
+    ] as const){
+      const result=await f.request(old+"/statistics/"+part+"/"+child,stats.token);
+      const current=await f.request("/adminapi/activity/seckill-statistics/"+child+"/"+(part==="order"?"orders":part),stats.token);
+      expect(result.body).toEqual(current.body);expect(result.cache).toContain("private, no-store");
+      expect(result.body).toMatchObject({status:200,data:expected});
     }
     for(const id of [other,deleted]){
       const missing=await f.request(old+"/"+id,viewer.token),canonicalMissing=await f.request(modern+"/"+id,viewer.token);
       expect(missing.body).toEqual(canonicalMissing.body);expect(missing.body.status).toBe(404);expect(missing.cache).toBe("private, no-store");
     }
     for(const token of [undefined,opaque.token,unrelated.token,disabled.token,(await f.wrongType(viewer.id)).token]){
-      for(const path of [old+query,old+"/"+active]){
+      for(const path of [old+query,old+"/"+active,old+"/time_list",old+"/product",old+"/statistics/head/"+child,old+"/statistics/people/"+child,old+"/statistics/order/"+child]){
         const denied=await f.request(path,token);expect(denied.body.status).not.toBe(200);expect(denied.body.data).toBeNull();expect(denied.cache).toContain("no-store");
       }
     }
     for(const path of [old+"?page=01",old+"?page=1&page=2",old+"?limit=101",old+"?phase=bad",old+"?uid=1",old+"/0",old+"/01",
-      old+"/%31",old+"/"+active+"?uid=1",old+"/time_list",old+"/product"]){
+      old+"/%31",old+"/"+active+"?uid=1",old+"/time_list?uid=1"]){
       const invalid=await f.request(path,viewer.token);expect(invalid.body.status,path).toBe(400);expect(invalid.body.data).toBeNull();expect(invalid.cache).toContain("no-store");
     }
+    for(const path of [old+"/product",old+"/statistics/head/"+child,old+"/statistics/people/"+child,old+"/statistics/order/"+child]){
+      const denied=await f.request(path,manager.token);
+      expect(denied.body).toMatchObject({status:400011,data:null});expect(denied.cache).toContain("no-store");
+    }
     for(const [path,method] of [[old+"/"+active,"POST"],[old+"/"+active,"DELETE"],[old+"/set_status/"+active+"/1","PUT"],
-      [old+"/statistics/head/"+active,"GET"],[old+"/statistics/people/"+active,"GET"],[old+"/statistics/order/"+active,"GET"]])
+      [old+"/statistics/head/"+active,"POST"],[old+"/statistics/people/"+active,"POST"],[old+"/statistics/order/"+active,"POST"]])
       expect((await f.request(path,manager.token,method)).body.status,path).toBe(501);
     await f.head(old+"/"+active,viewer.token);
     expect(await snapshot()).toEqual(before);for(const spy of spies)expect(spy).not.toHaveBeenCalled();
   }finally{
+    if(orderIds.length)await db`DELETE FROM public.store_order WHERE id=ANY(${db.array(orderIds)}::int[])`;
     if(skuIds.length)await db`DELETE FROM public.store_product_attr_value WHERE id=ANY(${db.array(skuIds)}::int[])`;
     if(childIds.length)await db`DELETE FROM public.store_seckill WHERE id=ANY(${db.array(childIds)}::int[])`;
     if(sourceIds.length)await db`DELETE FROM public.store_product WHERE id=ANY(${db.array(sourceIds)}::int[])`;
