@@ -9,7 +9,7 @@ it('binds the menu service to its complete historical App image even if a prior 
   const root = resolve(import.meta.dirname, '../..');
   const audit = readFileSync(resolve(root, 'workers-ts/audit/wechat-app-author-source-binding-20261028.json'));
   expect(createHash('sha256').update(audit).digest('hex')).toBe('2b7be99b30a9e637f93656e89cea53e7fde7c36c9c19dd626ec5b4259a323c8d');
-  const { observed_unchanged } = JSON.parse(audit.toString('utf8')) as { observed_unchanged: Record<string, string> };
+  const { observed_unchanged } = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(audit)) as { observed_unchanged: Record<string, string> };
   const [file, expected] = Object.entries(observed_unchanged)[3323];
   expect(file).toBe('workers-ts/src/services/content/UserCenterDesignReadService.ts');
   const path = resolve(root, file);
