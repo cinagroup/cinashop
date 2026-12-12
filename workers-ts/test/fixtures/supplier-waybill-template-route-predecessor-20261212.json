@@ -1,0 +1,34 @@
+{
+  "schema": "supplier-waybill-template-route-predecessor/v1",
+  "predecessorCommit": "960a8ea395cec1877cd333a1f765853078c3966f",
+  "predecessorTree": "70c49690d24c1006d006979365203a95998924d0",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 28588,
+      "sha256": "4977a0dbfef3f80acac653000fa3c899f7f4c0d1e42e882ea574c0e51c014f6b",
+      "gitBlobSha1": "c8f5b032965f423a6afbcd652c581ce2d621e85b"
+    },
+    "predecessor": {
+      "bytes": 28432,
+      "sha256": "550f16deec5ead332452f14eb02e5e9d8fd209871fe6fc87c067f5af96fcf300",
+      "gitBlobSha1": "59c59bbcf104273295265cf9b233c3b8d448bc9d"
+    },
+    "inverseEdits": [
+      {
+        "start": 76,
+        "after": [
+          "supplierapiRoutes.use('/order/express/temp', SupplierSheetInfo.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 337,
+        "after": [
+          "supplierapiRoutes.get('/order/express/temp', SupplierSheetInfo.templates);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

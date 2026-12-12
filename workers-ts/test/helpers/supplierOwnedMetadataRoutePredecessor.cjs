@@ -55,7 +55,22 @@ if (copyright.schema !== 'supplier-copyright-route-predecessor/v1' || copyright.
     !copyright.source.inverseEdits.every(edit => edit.after.length === 1 && edit.before.length === 0))
   throw Error('Supplier copyright exact route predecessor scope differs');
 
+const templatesRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-waybill-template-route-predecessor-20261212.json'));
+if (sha(templatesRaw) !== '017b7b10fc4a412ba158d2d1d67ce287585e2c347a41bd075f0be5bdd32b861b')
+  throw Error('Supplier template route predecessor proof differs');
+const templates = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(templatesRaw));
+if (templates.schema !== 'supplier-waybill-template-route-predecessor/v1' || templates.source.file !== file ||
+    templates.predecessorCommit !== '960a8ea395cec1877cd333a1f765853078c3966f' ||
+    templates.predecessorTree !== '70c49690d24c1006d006979365203a95998924d0' ||
+    JSON.stringify(templates.source.predecessor) !== JSON.stringify(copyright.source.current) ||
+    templates.source.inverseEdits.length !== 2 ||
+    !templates.source.inverseEdits.every(edit => edit.after.length === 1 && edit.before.length === 0))
+  throw Error('Supplier template exact route predecessor scope differs');
+
 // Each stage admits exactly its own input image.
+function projectSupplierTemplatesRoutePredecessor(name, source) {
+  return name === file ? restore(templates.source, source) : source;
+}
 function projectSupplierCopyrightRoutePredecessor(name, source) {
   return name === file ? restore(copyright.source, source) : source;
 }
@@ -67,7 +82,8 @@ function projectSupplierInvoiceRoutePredecessor(name, source) {
 }
 function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
   if (name !== file) return source;
-  const sheetSource = projectSupplierCopyrightRoutePredecessor(name, source);
+  const copyrightSource = projectSupplierTemplatesRoutePredecessor(name, source);
+  const sheetSource = projectSupplierCopyrightRoutePredecessor(name, copyrightSource);
   const invoiceSource = projectSupplierSheetInfoRoutePredecessor(name, sheetSource);
   return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, invoiceSource));
 }
@@ -91,5 +107,5 @@ function restore(row, source) {
 }
 module.exports = {
   projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor,
-  projectSupplierSheetInfoRoutePredecessor, projectSupplierCopyrightRoutePredecessor,
+  projectSupplierSheetInfoRoutePredecessor, projectSupplierCopyrightRoutePredecessor, projectSupplierTemplatesRoutePredecessor,
 };

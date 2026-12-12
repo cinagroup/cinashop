@@ -10,8 +10,8 @@ export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) =>
   await next();
 };
 
-/** No caller-selected tenant, configuration keys or other inputs. */
-export async function metadataActor(c: Context<AppHonoEnv>, path: '/copyright' | '/order/sheet_info',
+/** Only the template catalog takes a selector. No caller-selected tenant or configuration keys. */
+export async function metadataActor(c: Context<AppHonoEnv>, path: '/copyright' | '/order/sheet_info' | '/order/express/temp',
   permissions: readonly [string, ...string[]]) {
   const grants = c.get('supplierPermissions');
   if (permissions.some(key => !grants?.includes(key))) {
@@ -20,7 +20,7 @@ export async function metadataActor(c: Context<AppHonoEnv>, path: '/copyright' |
   const request = c.req.raw;
   const url = new URL(request.url);
   if (!['GET', 'HEAD'].includes(request.method) || url.pathname !== '/supplierapi' + path
-    || url.search || request.body !== null || request.headers.has('transfer-encoding')
+    || (path !== '/order/express/temp' && url.search) || request.body !== null || request.headers.has('transfer-encoding')
     || (request.headers.get('content-length') ?? '0') !== '0') {
     throw new ValidateException((path === '/copyright' ? '版权信息' : '面单配置') + '不接受查询参数或请求内容');
   }

@@ -74,6 +74,7 @@ supplierapiRoutes.use('/product/product/get_rule/*', SupplierProductRules.privat
 supplierapiRoutes.use('/product/product', SupplierProductRecycle.privateResponse);
 supplierapiRoutes.use('/product/product/*', SupplierProductRecycle.privateResponse);
 supplierapiRoutes.use('/product/type_header', SupplierProductRecycle.privateResponse);
+supplierapiRoutes.use('/order/express/temp', SupplierSheetInfo.privateResponse);
 supplierapiRoutes.use('/order/express/*', SupplierOrderTracking.privateResponse);
 supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);
 supplierapiRoutes.use('/order/sheet_info', SupplierSheetInfo.privateResponse);
@@ -334,6 +335,7 @@ supplierapiRoutes.post("/order/print/:id", PrintJobController.supplierManual);
 supplierapiRoutes.post("/order/waybill/:id", WaybillJobController.supplierCreate);
 supplierapiRoutes.put("/order/remark/:id", SupplierController.updateOrderRemark);
 supplierapiRoutes.get("/order/express_list", SupplierController.expressList);
+supplierapiRoutes.get('/order/express/temp', SupplierSheetInfo.templates);
 supplierapiRoutes.get('/order/express/:id', SupplierOrderTracking.read);
 supplierapiRoutes.get('/order/distribution/:id', SupplierOrderDistribution.read);
 supplierapiRoutes.put('/order/distribution/:id', SupplierOrderDistribution.save);

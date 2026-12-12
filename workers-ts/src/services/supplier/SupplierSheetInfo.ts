@@ -14,7 +14,7 @@ const invalid = () => new ValidateException('请核对本店电子面单配置')
 
 // Stored values may be JSON scalars or legacy bare strings. Never echo a
 // malformed serialized object (which can contain unrelated credentials).
-function readValue(value: string) {
+export function readSheetConfigScalar(value: string) {
   const raw = value.trim();
   if (/[\p{Cc}\p{Cs}]/u.test(value)) throw invalid();
   if (raw.startsWith('"') || raw.endsWith('"')) {
@@ -37,7 +37,7 @@ export function readSupplierSheetInfo(container: Container, actor: SupplierVideo
         eq(storeConfig.relationId, actor.supplierId), inArray(storeConfig.keyName, keys)))
       .limit(keys.length + 1);
     if (rows.length !== keys.length) throw invalid();
-    const byKey = new Map(rows.map(row => [row.key, readValue(row.value)]));
+    const byKey = new Map(rows.map(row => [row.key, readSheetConfigScalar(row.value)]));
     if (byKey.size !== keys.length) throw invalid();
     const field = (suffix: typeof fields[number], max: number, min = 1) => {
       const value = byKey.get('store_config_export_' + suffix);

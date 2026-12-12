@@ -50,10 +50,13 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const invoice = JSON.parse(decoder.decode(read('test/fixtures/supplier-invoice-route-predecessor-20261211.json'))) as SupplierIncrement;
   const sheet = JSON.parse(decoder.decode(read('test/fixtures/supplier-sheet-info-route-predecessor-20261212.json'))) as SupplierIncrement;
   const copyright = JSON.parse(decoder.decode(read('test/fixtures/supplier-copyright-route-predecessor-20261212.json'))) as SupplierIncrement;
+  const templates = JSON.parse(decoder.decode(read('test/fixtures/supplier-waybill-template-route-predecessor-20261212.json'))) as SupplierIncrement;
+  expect(templates.predecessorCommit).toBe('960a8ea395cec1877cd333a1f765853078c3966f');
   expect(copyright.predecessorCommit).toBe('de357bb33edce3a926cf7a710271836832d02c3e');
   expect(invoice.predecessorCommit).toBe(snapshot.baseline);
   expect(sheet.predecessorCommit).toBe('6f452458da285b221c065b53fdf7bc25831c1440');
-  expect(copyright.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(templates.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(templates.source.predecessor).toStrictEqual(copyright.source.current);
   expect(copyright.source.predecessor).toStrictEqual(sheet.source.current);
   expect(sheet.source.predecessor).toStrictEqual(invoice.source.current);
   const physical = decoder.decode(supplierSource);
@@ -61,7 +64,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const lines = [...declarations];
   // Subsequent additions shift the original invoice positions. Verify each block
   // against its actual source before checking the predecessor coordinates.
-  for (const { source } of [copyright, sheet, invoice]) {
+  for (const { source } of [templates, copyright, sheet, invoice]) {
     expect(source.file).toBe('workers-ts/src/routes/supplierapi.ts');
     expect(sha(Buffer.from(lines.join('')))).toBe(source.current.sha256);
     for (const { start, after, before } of [...source.inverseEdits].reverse()) {
@@ -74,9 +77,10 @@ it('reconciles the frozen authority with every method, handler and surface delta
     const match = /^supplierapiRoutes\.get\('([^']+)', ((?:SupplierInvoiceRead|SupplierSheetInfo|SupplierCopyright)\.[a-zA-Z]+)\);\n$/u.exec(line);
     return match ? [['GET /supplierapi' + match[1], match[2]]] : [];
   });
-  expect(supplierEntries).toHaveLength(5);
+  expect(supplierEntries).toHaveLength(6);
   const supplierReads = Object.fromEntries(supplierEntries);
   expect(supplierReads).toStrictEqual({
+    'GET /supplierapi/order/express/temp': 'SupplierSheetInfo.templates',
     'GET /supplierapi/copyright': 'SupplierCopyright.read',
     'GET /supplierapi/order/sheet_info': 'SupplierSheetInfo.read',
     'GET /supplierapi/order/invoice/chart': 'SupplierInvoiceRead.chart',

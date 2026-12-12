@@ -1,0 +1,130 @@
+{
+  "schema": "app-supplier-settings-predecessor/v1",
+  "predecessorCommit": "960a8ea395cec1877cd333a1f765853078c3966f",
+  "predecessorTree": "70c49690d24c1006d006979365203a95998924d0",
+  "members": [
+    {
+      "index": 1035,
+      "chunkStart": 1024,
+      "chunkEntriesSha256": "042223e26ae51e060f33fc06a58e5f0c71d0eeb6a08e36e52408605851fe82bf",
+      "file": "view/supplier-ts/src/pages/Settings.vue",
+      "current": {
+        "bytes": 10839,
+        "sha256": "a0b6cd4f34cafe6e26a968b5d5f44e2a8d75490fda1a09f2738825df54e5f3a8",
+        "gitBlobSha1": "8c4d9ede0bea47aceb60f55d74512a6e545b1174"
+      },
+      "predecessor": {
+        "bytes": 3602,
+        "sha256": "78364c8066dbbd35dfc57a8181488f04c252ad00b3ca22a264773749e8c040d6",
+        "gitBlobSha1": "a5a3a061926c51f9959f2a87d1ebab42df909e55"
+      },
+      "inverseEdits": [
+        {
+          "offset": 25,
+          "afterBytes": 72,
+          "beforeUtf8": "import { onMounted, ref } from \"vue\";\n"
+        },
+        {
+          "offset": 139,
+          "afterBytes": 245,
+          "beforeUtf8": "import { getStoreConfig, saveStoreConfig } from \"@/api/supplier\";\n"
+        },
+        {
+          "offset": 456,
+          "afterBytes": 118,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 575,
+          "afterBytes": 29,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 725,
+          "afterBytes": 3379,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4129,
+          "afterBytes": 25,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4178,
+          "afterBytes": 34,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4220,
+          "afterBytes": 161,
+          "beforeUtf8": "    config.value = await getStoreConfig(\"store_electronic_sheet\");\n"
+        },
+        {
+          "offset": 4401,
+          "afterBytes": 104,
+          "beforeUtf8": "    ElMessage.error(error instanceof Error ? error.message : \"履约配置加载失败\");\n"
+        },
+        {
+          "offset": 4603,
+          "afterBytes": 117,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4896,
+          "afterBytes": 27,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5017,
+          "afterBytes": 98,
+          "beforeUtf8": "    ElMessage.error(error instanceof Error ? error.message : \"配置保存失败\");\n"
+        },
+        {
+          "offset": 5352,
+          "afterBytes": 107,
+          "beforeUtf8": "        <p>管理默认快递公司、模板、云打印机与发件信息；一号通凭据仅由 Worker Secret 注入</p>\n"
+        },
+        {
+          "offset": 5501,
+          "afterBytes": 103,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5641,
+          "afterBytes": 60,
+          "beforeUtf8": "      title=\"敏感密钥不会从服务端回显；已配置的密钥留空即可保持不变。\"\n"
+        },
+        {
+          "offset": 5767,
+          "afterBytes": 107,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6427,
+          "afterBytes": 272,
+          "beforeUtf8": "        <el-form label-position=\"top\" class=\"settings-form\">\n          <el-form-item v-for=\"field in group.fields\" :key=\"field.key\" :label=\"field.label\">\n"
+        },
+        {
+          "offset": 7460,
+          "afterBytes": 1150,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8868,
+          "afterBytes": 105,
+          "beforeUtf8": "          <el-button type=\"primary\" :loading=\"saving === group.key\" @click=\"save(group)\">\n"
+        },
+        {
+          "offset": 9032,
+          "afterBytes": 43,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 9146,
+          "afterBytes": 1693,
+          "beforeUtf8": ""
+        }
+      ]
+    }
+  ]
+}

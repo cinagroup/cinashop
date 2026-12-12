@@ -120,6 +120,10 @@ const connection = '00000000-0000-4000-8000-000000000011';
 const items = [{ sku_id: 'SAMPLE', outer_oi_id: 'row-A', qty: 2 }];
 const ref = { o_id: 11, so_id: 'order_2', shop_id: 9, items };
 const logistics = { l_id: 'TEST', lc_id: 'SF', logistics_company: '模拟物流' };
+const delivery = { ...logistics, so_id: ref.so_id, o_id: ref.o_id, items };
+const cancellation = { so_id: ref.so_id };
+const returnReceipt = { ...ref, as_id: 4, action_name: '确认收货', outer_as_id: 'ref-2' };
+const platform = { providerShopId: 9, storeId: 0, supplierId: 0 };
 const callbackPaths = {
   deliver: '/order/deliver_callback', cancel: '/order/cancel_callback',
   'refund-receive': '/refund/receive_callback', stock: '/stock/callback',
@@ -135,34 +139,64 @@ function post(kind: ErpCallbackKind, payload: object) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   }, env);
 }
-async function withConnection(check: () => Promise<void>, stockCode = 'SAMPLE') {
+async function withConnection(check: (calls: readonly string[]) => Promise<void>, {
+  stockCode = 'SAMPLE', orders = [ref], bindings = [platform], received = ref,
+} = {}) {
   const runtime = {
-    connection: { id: connection, revision: 1, capabilityVersion: 1, scopeRevision: 1,
-      bindings: [{ providerShopId: 9, storeId: 0, supplierId: 0 }] },
+    connection: { id: connection, revision: 1, capabilityVersion: 1, scopeRevision: 1, bindings },
     credential: { version: 1 }, config: { defaultShopId: 9, appKey: 'fixture', appSecret: 'fixture' }, accessToken: 'fixture',
   } as ErpRuntimeSnapshot;
   const snapshot = vi.spyOn(ErpOperationService.prototype, 'snapshot').mockResolvedValue(runtime);
   const recheck = vi.spyOn(ErpOperationService.prototype, 'recheck').mockResolvedValue(runtime.connection);
+  const calls: string[] = [];
   const provider = vi.spyOn(ErpProviderClient.prototype, 'post').mockImplementation(async operation => {
+    calls.push(operation);
     const page = { has_next: false };
-    if (operation === 'order') return { ...page, orders: [{ ...ref, ...logistics, status: 'sent', ts: 1 }] };
-    if (operation === 'received') return { ...page, datas: [{ ...ref, io_id: 3, as_id: 4, status: 'received', ts: 1 }] };
+    if (operation === 'order') return { ...page, orders: orders.map(order => ({ ...order, ...logistics, status: 'sent', ts: 1 })) };
+    if (operation === 'received') return { ...page, datas: [{ ...received, io_id: 3, as_id: 4, status: 'received', ts: 1 }] };
     if (operation === 'inventory') return { ...page, inventorys: [{
       sku_id: stockCode, qty: 8, order_lock: 2, ts: 2, virtual_qty: 0, purchase_qty: 0, in_qty: 0,
       return_qty: 0, lock_qty: 0, customize_qty_1: 0, customize_qty_2: 0, customize_qty_3: 0,
     }] };
     throw Error('Unexpected ERP request');
   });
-  try { await check(); }
+  try { await check(calls); }
   finally { snapshot.mockRestore(); recheck.mockRestore(); provider.mockRestore(); }
 }
 
-it('records pending delivery, cancellation and return receipts without reporting fulfillment or payment', async () => {
+it('rejects unbound shops and conflicting order identities before admitting any receipt', async () => {
+  const other = { ...ref, o_id: 12, shop_id: 10 };
+  const both = [platform, { providerShopId: 10, storeId: 1, supplierId: 0 }];
+  const journal = () => f.db.select().from(erpOperation).orderBy(erpOperation.id);
+  const before = await journal();
+  async function reject(kind: Exclude<ErpCallbackKind, 'stock'>, payload: object, status: number,
+    fixture: Parameters<typeof withConnection>[1], expectedCalls = ['order']) {
+    await withConnection(async calls => {
+      const response = await post(kind, payload);
+      const body = await response.json();
+      expect(response.status, JSON.stringify(body)).toBe(status);
+      expect(body).toMatchObject({ status, data: null });
+      expect(body).not.toHaveProperty('operation');
+      expect(calls).toEqual(expectedCalls);
+      expect(await journal()).toEqual(before);
+    }, fixture);
+  }
+  await reject('cancel', cancellation, 403, { orders: [other] });
+  await reject('cancel', cancellation, 409, { orders: [ref, other], bindings: both });
+  await reject('deliver', delivery, 403, { orders: [ref, other] });
+  await reject('deliver', delivery, 409, { orders: [other], bindings: both });
+  await reject('refund-receive', { ...returnReceipt, shop_id: 10 }, 403, {}, []);
+  await reject('refund-receive', returnReceipt, 403, { orders: [ref, other] });
+  await reject('refund-receive', { ...returnReceipt, o_id: 13 }, 409, {});
+  // Both identifiers exist, but never on the same provider order.
+  await reject('refund-receive', { ...returnReceipt, shop_id: 10 }, 409, { orders: [ref, other], bindings: both });
+  await reject('refund-receive', returnReceipt, 503, { received: other }, ['order', 'received']);
+});
+
+it('records pending delivery, cancellation and return receipts across same-shop parcels without reporting fulfillment or payment', async () => {
   await withConnection(async () => {
     for (const [kind, payload] of [
-      ['deliver', { ...logistics, so_id: ref.so_id, o_id: 11, items }],
-      ['cancel', { so_id: ref.so_id }],
-      ['refund-receive', { ...ref, as_id: 4, action_name: '确认收货', outer_as_id: 'ref-2' }],
+      ['deliver', delivery], ['cancel', cancellation], ['refund-receive', returnReceipt],
     ] as const) {
       const rows = () => f.db.select().from(erpOperation).where(eq(erpOperation.kind, kind));
       for (let attempt = 1; attempt <= 2; attempt++) {
@@ -175,12 +209,13 @@ it('records pending delivery, cancellation and return receipts without reporting
         const receipts = await rows();
         expect(receipts).toHaveLength(1);
         expect(receipts[0]).toMatchObject({ kind, connectionId: connection, attemptCount: attempt, leaseHash: null,
+          providerFacts: { provider: { orders: [{ providerOrderId: 10, shopId: 9 }, { providerOrderId: 11, shopId: 9 }] } },
           paymentAdmissionId: null, errorCode: 'pending_order_mapping', businessResult: null, completedAt: null });
       }
     }
     const conflict = await post('cancel', { so_id: ref.so_id, remark: 'changed' });
     expect(conflict.status).toBe(409);
-  });
+  }, { orders: [ref, { ...ref, o_id: 10 }] });
 });
 
 it('commits a matching platform SKU once and rejects wrong-shop or conflicting stock replays', async () => {
@@ -228,5 +263,5 @@ it('keeps mismatched inventory pending and leaves an ambiguous SKU outside the j
       .toMatchObject([{ stock: 1, sumStock: 4 }]);
     expect(await f.db.select().from(storeProduct).where(eq(storeProduct.id, 3))).toMatchObject([{ stock: 1 }]);
     expect(await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId, 3))).toEqual([]);
-  }, 'PENDING');
+  }, { stockCode: 'PENDING' });
 });

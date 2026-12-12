@@ -1,4 +1,5 @@
-import { ServiceUnavailableException } from '@/utils/errors';
+import { ForbiddenException,ServiceUnavailableException } from '@/utils/errors';
+import { erpConflict } from './ErpConnectionPolicy';
 import { erpInteger,erpObject,erpText,type ErpCallbackInput,type ErpItem } from './ErpInput';
 import { erpCanonical } from './ErpProtocol';
 import { ErpProviderClient } from './ErpProviderPolicy';
@@ -66,7 +67,18 @@ export class ErpProviderFactsService {
         stocks.push(...projectErpStocks(await this.provider.query('inventory',credentials,{sku_ids:selected.join(','),page_index:1,page_size:100,has_lock_qty:true},now()),selected));}
       return {observedAt,stocks};
     }
+    const shops=new Set(snapshot.connection.bindings.map(binding=>binding.providerShopId));
+    if(input.kind==='refund-receive'&&!shops.has(input.shopId))throw new ForbiddenException('ERP 售后店铺不属于该连接');
     const orders=projectErpOrders(await this.provider.query('order',credentials,{so_ids:[input.orderId],page_index:1,page_size:100},now()),input.orderId);
+    // The entire observation is journaled. A matching parcel cannot admit
+    // unrelated shops, and a shop binding alone grants no local write authority.
+    if(orders.some(order=>!shops.has(order.shopId)))throw new ForbiddenException('ERP 订单店铺不属于该连接');
+    if(input.kind==='cancel'){
+      if(new Set(orders.map(order=>order.shopId)).size!==1)throw erpConflict('ERP 取消订单无法唯一定位店铺');
+      return {observedAt,orders};
+    }
+    const target=orders.find(order=>order.providerOrderId===input.providerOrderId);
+    if(!target||input.kind==='refund-receive'&&target.shopId!==input.shopId)throw erpConflict('ERP 回调与当前订单身份不一致');
     if(input.kind==='refund-receive'){
       const returns=projectErpReturns(await this.provider.query('received',credentials,{as_ids:[input.afterSaleId],o_ids:[input.providerOrderId],so_ids:[input.orderId],shop_id:String(input.shopId),page_index:1,page_size:50},now()),input);
       return {observedAt,orders,returns};

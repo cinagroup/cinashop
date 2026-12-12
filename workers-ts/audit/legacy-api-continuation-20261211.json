@@ -3,7 +3,7 @@
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "559d5502de1013fbcf7b4a619436671299eb21d41cef4ea82e24c8bc0fa87443",
   "v1RoutesSha256": "75622a8877c0ace1cfb1c9ded36c38da0424d28282d4b77d73d76f711a6dc89b",
-  "supplierRoutesSha256": "550f16deec5ead332452f14eb02e5e9d8fd209871fe6fc87c067f5af96fcf300",
+  "supplierRoutesSha256": "4977a0dbfef3f80acac653000fa3c899f7f4c0d1e42e882ea574c0e51c014f6b",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3427,
-    "matched": 1473,
-    "executableMatched": 1452,
+    "ts": 3428,
+    "matched": 1474,
+    "executableMatched": 1453,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 415
+    "actionableMissing": 414
   },
   "adminClient": {
     "callSites": 831,
@@ -1243,19 +1243,20 @@
       },
       "after": {
         "php": 182,
-        "ts": 223,
-        "matched": 144,
-        "executableMatched": 144,
+        "ts": 224,
+        "matched": 145,
+        "executableMatched": 145,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 26
+        "actionableMissing": 25
       },
       "addedExecutable": {
         "GET /supplierapi/order/invoice/chart": "SupplierInvoiceRead.chart",
         "GET /supplierapi/order/invoice/list": "SupplierInvoiceRead.list",
         "GET /supplierapi/order/invoice_order_info/:id": "SupplierInvoiceRead.orderInfo",
         "GET /supplierapi/order/sheet_info": "SupplierSheetInfo.read",
-        "GET /supplierapi/copyright": "SupplierCopyright.read"
+        "GET /supplierapi/copyright": "SupplierCopyright.read",
+        "GET /supplierapi/order/express/temp": "SupplierSheetInfo.templates"
       },
       "retired": [
         "DELETE /supplierapi/product/reply/:id",
@@ -1280,7 +1281,6 @@
         "GET /supplierapi/index",
         "GET /supplierapi/order/delivery/list",
         "GET /supplierapi/order/expr/temp",
-        "GET /supplierapi/order/express/temp",
         "GET /supplierapi/order/hand/batch_delivery",
         "GET /supplierapi/order/no_refund/:id",
         "GET /supplierapi/order/offline_scan",
@@ -1309,7 +1309,6 @@
           "GET /supplierapi/index",
           "GET /supplierapi/order/delivery/list",
           "GET /supplierapi/order/expr/temp",
-          "GET /supplierapi/order/express/temp",
           "GET /supplierapi/order/hand/batch_delivery",
           "GET /supplierapi/order/no_refund/:id",
           "GET /supplierapi/order/offline_scan",

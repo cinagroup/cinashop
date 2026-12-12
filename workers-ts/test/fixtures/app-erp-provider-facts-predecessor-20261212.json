@@ -1,0 +1,40 @@
+{
+  "schema": "app-erp-provider-facts-predecessor/v1",
+  "predecessorCommit": "960a8ea395cec1877cd333a1f765853078c3966f",
+  "predecessorTree": "70c49690d24c1006d006979365203a95998924d0",
+  "members": [
+    {
+      "index": 3378,
+      "chunkStart": 3360,
+      "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+      "file": "workers-ts/src/services/erp/ErpProviderFacts.ts",
+      "current": {
+        "bytes": 7841,
+        "sha256": "3ebe1f7b9faf6d88335d477fd0600711c4ed4a1a8c46151dfacfc963ceed212f",
+        "gitBlobSha1": "161e685b30a5a8220e895a840eb5da4e1d330fe9"
+      },
+      "predecessor": {
+        "bytes": 6853,
+        "sha256": "b8f525f6f1bd9895dda0f1d5f985a70a955d8e87dfa10b2c4abccae99b125843",
+        "gitBlobSha1": "bdddc4addb7399e252543f470348e86e5d8fd08a"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 134,
+          "beforeUtf8": "import { ServiceUnavailableException } from '@/utils/errors';\n"
+        },
+        {
+          "offset": 6406,
+          "afterBytes": 223,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6784,
+          "afterBytes": 693,
+          "beforeUtf8": ""
+        }
+      ]
+    }
+  ]
+}

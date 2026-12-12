@@ -1,0 +1,40 @@
+{
+  "schema": "app-supplier-config-save-predecessor/v1",
+  "predecessorCommit": "960a8ea395cec1877cd333a1f765853078c3966f",
+  "predecessorTree": "70c49690d24c1006d006979365203a95998924d0",
+  "members": [
+    {
+      "index": 3656,
+      "chunkStart": 3648,
+      "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+      "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
+      "current": {
+        "bytes": 22260,
+        "sha256": "7d6339aaa74b5317782bb509ef7faad6796c5fa111cecc10c5886b91f7ec6b45",
+        "gitBlobSha1": "6ef22c04eb8d6f28c4d449c4acd75bb502797edf"
+      },
+      "predecessor": {
+        "bytes": 21861,
+        "sha256": "075a129cd93204fda9e4ae8bda64d4a9aa557a159471ee037a108e7fa3fabe36",
+        "gitBlobSha1": "c75bc8986a1b502b1136dd0a5e194448c1758d19"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2518,
+          "afterBytes": 0,
+          "beforeUtf8": "  \"config\",\n"
+        },
+        {
+          "offset": 14524,
+          "afterBytes": 288,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 17750,
+          "afterBytes": 270,
+          "beforeUtf8": "    // A legacy branding menu cannot confer access to fulfillment settings.\n    if (normalizeSupplierRoute(menu.apiUrl) === 'copyright') continue;\n"
+        }
+      ]
+    }
+  ]
+}

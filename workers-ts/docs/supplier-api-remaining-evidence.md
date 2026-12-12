@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。其中已落实 3 条发票读取、1 条本店电子面单发件配置、1 条版权展示读取，余 26 条。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。其中已落实 3 条发票读取、1 条本店电子面单发件配置、1 条模板查询、1 条版权展示读取，余 25 条。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项中已接入 3 项
 
@@ -58,7 +58,16 @@
 - [发货表单](../../view/supplier-ts/src/pages/Orders.vue)仅在本人有配置查看权时显示该预览，关闭弹窗、切换发货方式或会话失效会清理信息。手选公司不被迟到的响应覆盖。签发不回传发件信息，仍走原有整单、拆单请求及权限校验。无配置查看权的账号仍可按原权限手选快递公司。
 - [HTTP 用例](../test/supplier-sheet-info-http.test.ts)使用真实中间件和隔离的内存数据库，覆盖混合租户、角色撤销、失效账号、配置损坏与关闭、整组拒绝及禁止外联。[组件用例](../test/supplier-sheet-info-frontend.test.ts)覆盖预览时序和签发参数。
 
-## 履约、面单、打印和批量任务，7 项中已接入 1 项
+## 供应商电子面单模板查询
+
+[签入的旧管理端订单调用](../audit/delivery-author-source-binding-20261026.json#L22)的 `orderExpressTemp` 说明 GET `/order/express/temp` 使用快递公司编号 `com`。旧供应商路由第 329 行的动作是 `Order/express_temp`。与[客服查询](../src/services/kefu/KefuFulfillmentService.ts)及[移动端输出](../src/services/admin/AdminMobileFulfillmentService.ts)交叉核对后，使用同一号通模板目录。上述调用记录属于管理端，尚未证明旧供应商的返回字段和错误消息逐项一致。
+
+- [控制器](../src/controllers/supplier/SupplierSheetInfoController.ts)在 `/order/express/:id` 前注册固定路径。GET 和 HEAD 都要求登录和面单配置读取的三项权限，只接受一个 `com`。原数字菜单仍只授予订单查看。旧 `/order/expr/temp` 对应另一动作，保留待补。
+- [目录服务](../src/services/supplier/SupplierWaybillTemplates.ts)核对唯一在用、可见且名称有效的公司，按照本店已保存的云打印机配置选择模板协议。首次配置可在启用签发前查询。除认证外，只向固定模板端点发公司编码，不发打印机编号、订单、收发件人或店铺数据。网络请求前后分别在只读快照复核登录、店铺、权限、公司和打印机。失败不返回部分目录、凭据或上游错误。
+- 返回 `data.data` 列表，每项只有 `title,temp_id,pic`。目录不超过 100 项，拒绝重复或冲突的模板 ID、无效预览地址。[供应商履约配置页](../../view/supplier-ts/src/pages/Settings.vue)保留手填，通过公司 ID 解析编码后显式查询。选择只更新草稿，不访问外部图片。修改打印机编号后需先保存。切换租户、撤权或更换公司使旧候选失效。
+- `GET /supplierapi/config` 继续提供登录后的导航配置。`POST /supplierapi/config` 与 `POST /supplierapi/system/config` 均需 `supplier.config.manage`，旧数字菜单不能凭新增的权限检查获得写权限。参见[真实路由和内存数据库测试](../test/supplier-waybill-template-http.test.ts)与[界面交互测试](../test/supplier-waybill-template-frontend.test.ts)。未连接真实一号通或签发面单。
+
+## 履约、面单、打印和批量任务，7 项中已接入 2 项
 
 [供应商订单调用](../../view/supplier-ts/src/api/supplier.ts)和[配送修订合同](php-ts-supplier-order-distribution-20261019.md)区分首次发货、配送信息修订、历史包裹、物流轨迹与打印。旧 GET 可能创建任务，不能直接换成普通可预取读取。
 
@@ -66,7 +75,7 @@
 | --- | --- | --- | --- |
 | 317 | `GET /supplierapi/order/delivery/list` | `Order/get_delivery_list` | [平台库](../src/services/store/StoreOperationsService.ts)的配送员选择限平台范围。[供应商履约](../src/services/supplier/SupplierFulfillmentService.ts)明确拒绝实名配送员同城链路。缺本店配送员来源、选项可见字段及下游分派授权，不能列平台人员电话。 |
 | 325 | `GET /supplierapi/order/sheet_info` | `Order/getDeliveryInfo` | 已接入本店电子面单发件配置，见上文。 |
-| 329 | `GET /supplierapi/order/express/temp` | `Order/express_temp` | 已有快递公司选择器和独立运费模板。缺本动作的模板来源、公司选择参数和响应格式。 |
+| 329 | `GET /supplierapi/order/express/temp` | `Order/express_temp` | 已接入电子面单模板目录，见上文。 |
 | 400 | `GET /supplierapi/order/expr/temp` | `v1.order.StoreOrder/expr_temp` | 与上一行属于不同动作。尚不能判定是文件、清单或面单模板，不能据近似拼写合并。 |
 | 333 | `GET /supplierapi/order/print/:id` | `Order/order_print` | [现有 POST](../src/controllers/system/PrintJobController.ts)用订单 ID、request_key、可选 printer_id，要求订单查看及打印管理。[测试](../test/receipt-print-job.test.ts)锁定 POST。缺旧 GET 的预览或下发区分、重复点击与重放协议。 |
 | 351 | `GET /supplierapi/order/hand/batch_delivery` | `Order/hand_batch_delivery` | [队列测试](../test/supplier-queue-migration.test.ts)和[导出测试](../test/supplier-export-migration.test.ts)仅支持已归属记录。缺任务输入、是否启动发货、幂等、操作者及失败恢复。 |

@@ -50,7 +50,6 @@ const permissionKeys = new Set(
 const authenticatedSelfServiceRoutes = new Set([
   "logout",
   "logo",
-  "config",
   "city",
   "menuslist",
   "updatepwd",
@@ -232,6 +231,10 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     if (verb === 'PUT' && new RegExp(`^product/category/set_show/${identifier}/(?:[01]|:is_show|<is_show>)$`).test(route)) return ['supplier.product.manage'];
     return null;
   }
+  // GET exposes the authenticated shell. POST persists tenant settings just
+  // like /system/config and must never inherit the shell's self-service rule.
+  if (route === 'config') return readMethod(method) ? [] :
+    method.toUpperCase() === 'POST' ? ['supplier.config.manage'] : null;
   if (route === 'copyright') return readMethod(method) ? ['supplier.config.view'] : null;
   if (authenticatedSelfServiceRoutes.has(route)) return [];
   if (route.startsWith("order/print/")) return ["supplier.order.view", "supplier.print.manage"];
@@ -300,8 +303,10 @@ function resolveRuleTokensWithMenus(
   const allowedMenuIds = new Set(numericTokens(tokens));
   for (const menu of menus) {
     if (!allowedMenuIds.has(menu.id)) continue;
-    // A legacy branding menu cannot confer access to fulfillment settings.
-    if (normalizeSupplierRoute(menu.apiUrl) === 'copyright') continue;
+    // Neither of these legacy menus used to grant any capability. Do not
+    // turn an existing numeric shortcut into access to fulfillment settings.
+    const route = normalizeSupplierRoute(menu.apiUrl);
+    if (route === 'copyright' || route === 'config') continue;
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
       const required = requiredSupplierPermissions(method, menu.apiUrl);
