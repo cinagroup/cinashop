@@ -1,6 +1,6 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { withTx, type Container, type DbClient } from "@/lib/di";
-import { user, userBrokerage, userExtract, userMoney, userRecharge } from "@/models/schema";
+import { systemConfig, user, userBrokerage, userExtract, userMoney, userRecharge } from "@/models/schema";
 import { normalizeConfigScalar, parseConfigInteger } from "@/utils/config";
 import { ApiException, NotFoundException, ValidateException } from "@/utils/errors";
 import { centsToDecimal, decimalToCents } from "@/services/order/OrderBrokerageService";
@@ -208,7 +208,6 @@ export class UserWithdrawalService {
     const failMsg = textField(message, 255, "拒绝原因") || "审核拒绝";
     const [initial] = await this.container.db.select({ uid: userExtract.uid }).from(userExtract).where(eq(userExtract.id, id)).limit(1);
     if (!initial) throw new NotFoundException("提现记录不存在");
-    const config = await this.container.systemConfigDao.getValues(["brokerage_type"]);
     return withTx(this.container, async (tx) => {
       await transactionBounds(tx);
       // Same order as apply: user first, request second. Prevent apply/review deadlocks.
@@ -224,8 +223,15 @@ export class UserWithdrawalService {
       if (account.isDel !== 0 || account.deleteTime !== null) {
         throw new ValidateException("提现用户已注销，需人工核对");
       }
-      if (!rejected && request.extractType === "weixin" && parseConfigInteger(config.brokerage_type, 0) === 1) {
-        throw new ValidateException("自动微信提现渠道尚未完成打款接入，不能标记成功");
+      if (!rejected && request.extractType === "weixin") {
+        // Only a single explicit manual configuration permits this decision.
+        // Do not infer a manual payout from a missing or ambiguous setting.
+        const modes = await tx.select({ value: systemConfig.value }).from(systemConfig)
+          .where(and(eq(systemConfig.menuName, "brokerage_type"), eq(systemConfig.isStore, 0)))
+          .limit(2).for("share");
+        if (modes.length !== 1 || normalizeConfigScalar(modes[0].value) !== "0") {
+          throw new ValidateException("自动微信提现渠道尚未完成打款接入，不能标记成功");
+        }
       }
       if (!["bank", "alipay", "weixin"].includes(request.extractType)) throw new ValidateException("非标准提现记录需人工核对");
       const debitWhere = and(eq(userBrokerage.uid, account.uid), eq(userBrokerage.linkId, String(id)), eq(userBrokerage.pm, 0), eq(userBrokerage.type, "extract"));
