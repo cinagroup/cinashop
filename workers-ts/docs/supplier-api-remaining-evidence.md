@@ -42,14 +42,23 @@
 | 189 | `PUT /supplierapi/product/category/set_category/:id` | `product.StoreProductCategory/set_category` | [分类合同](supplier-product-category-management.md)记录直系方法缺失、继承层未确认。[权限测试](../test/supplier-product-category-permission.test.ts)区分分类编辑、显示切换和未决动作。尚不知 id 指分类还是商品，缺请求体和引用更新语义。 |
 | 193 | `GET /supplierapi/product/product/get_temp_keys` | `product.StoreProduct/getTempKeys` | [旧平台调用](../test/fixtures/php-admin-source/src/api/product.js)只说明获取上传参数。[现有供应商上传](../src/services/supplier/SupplierProductVideoUploadService.ts)有独立受控分片流程。缺原提供方、对象前缀、租户约束、过期及签发范围，不能返回长期凭据。 |
 
-## 履约、面单、打印和批量任务，7 项未接入
+## 本店电子面单发件配置
+
+清单第 325 行的 `GET /supplierapi/order/sheet_info` 对应 `Order/getDeliveryInfo`。客服同名动作和移动管理端的配送配置均返回五项发件默认值，见[客服配置](../src/services/kefu/KefuFulfillmentService.ts)和[移动管理端](../src/services/admin/AdminMobileOrderReadService.ts)。供应商使用[本店配置](../src/services/store/StoreScopedConfigService.ts)及[面单任务](../src/services/waybill/OrderWaybillJobService.ts)的字段和范围。旧 PHP 的异常消息、空配置时的具体响应仍未逐项确认。
+
+- [读取接口](../src/controllers/supplier/SupplierSheetInfoController.ts)不接受查询参数或正文。GET 和 HEAD 均需真实供应商登录、`supplier.order.view`、`supplier.waybill.manage` 和 `supplier.config.view`。数字 GET 菜单仍只映射订单查看，不能单凭该菜单签发或看发件资料。响应包括错误均禁止缓存。
+- [只读服务](../src/services/supplier/SupplierSheetInfo.ts)在可重复读快照内核对账号、供应商关系、口令版本、角色及数据库时钟。只读 `type=2` 且 `relation_id` 属于当前登录供应商的六个配置项，要求电子面单已启用、无重复且快递公司可用。返回 `id`、`express_temp_id`、`to_name`、`to_tel`、`to_add` 五个字符串，无密钥、云打印机编号、订单或收件人数据。
+- [发货表单](../../view/supplier-ts/src/pages/Orders.vue)仅在本人有配置查看权时显示该预览，关闭弹窗、切换发货方式或会话失效会清理信息。手选公司不被迟到的响应覆盖。签发不回传发件信息，仍走原有整单、拆单请求及权限校验。无配置查看权的账号仍可按原权限手选快递公司。
+- [HTTP 用例](../test/supplier-sheet-info-http.test.ts)使用真实中间件和隔离的内存数据库，覆盖混合租户、角色撤销、失效账号、配置损坏与关闭、整组拒绝及禁止外联。[组件用例](../test/supplier-sheet-info-frontend.test.ts)覆盖预览时序和签发参数。
+
+## 履约、面单、打印和批量任务，7 项中已接入 1 项
 
 [供应商订单调用](../../view/supplier-ts/src/api/supplier.ts)和[配送修订合同](php-ts-supplier-order-distribution-20261019.md)区分首次发货、配送信息修订、历史包裹、物流轨迹与打印。旧 GET 可能创建任务，不能直接换成普通可预取读取。
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
 | 317 | `GET /supplierapi/order/delivery/list` | `Order/get_delivery_list` | [平台库](../src/services/store/StoreOperationsService.ts)的配送员选择限平台范围。[供应商履约](../src/services/supplier/SupplierFulfillmentService.ts)明确拒绝实名配送员同城链路。缺本店配送员来源、选项可见字段及下游分派授权，不能列平台人员电话。 |
-| 325 | `GET /supplierapi/order/sheet_info` | `Order/getDeliveryInfo` | [现有面单](../src/controllers/system/WaybillJobController.ts)以订单、提交键和任务 ID 管理。缺旧查询是配置、面单还是物流事实的证据，缺账号范围及回显规则。 |
+| 325 | `GET /supplierapi/order/sheet_info` | `Order/getDeliveryInfo` | 已接入本店电子面单发件配置，见上文。 |
 | 329 | `GET /supplierapi/order/express/temp` | `Order/express_temp` | 已有快递公司选择器和独立运费模板。缺本动作的模板来源、公司选择参数和响应格式。 |
 | 400 | `GET /supplierapi/order/expr/temp` | `v1.order.StoreOrder/expr_temp` | 与上一行属于不同动作。尚不能判定是文件、清单或面单模板，不能据近似拼写合并。 |
 | 333 | `GET /supplierapi/order/print/:id` | `Order/order_print` | [现有 POST](../src/controllers/system/PrintJobController.ts)用订单 ID、request_key、可选 printer_id，要求订单查看及打印管理。[测试](../test/receipt-print-job.test.ts)锁定 POST。缺旧 GET 的预览或下发区分、重复点击与重放协议。 |

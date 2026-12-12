@@ -3,7 +3,7 @@
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "10cc864b47655880eb20a59a1d9b42cdc41396ddd262ba90a3ae081d50f00371",
   "v1RoutesSha256": "75622a8877c0ace1cfb1c9ded36c38da0424d28282d4b77d73d76f711a6dc89b",
-  "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
+  "supplierRoutesSha256": "aaeba193ee5d11f9d35541193993b507c7e7931b8cb2e7327ff0710544229f17",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3406,
-    "matched": 1452,
-    "executableMatched": 1431,
+    "ts": 3407,
+    "matched": 1453,
+    "executableMatched": 1432,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 436
+    "actionableMissing": 435
   },
   "adminClient": {
     "callSites": 831,
@@ -1266,17 +1266,18 @@
       },
       "after": {
         "php": 182,
-        "ts": 221,
-        "matched": 142,
-        "executableMatched": 142,
+        "ts": 222,
+        "matched": 143,
+        "executableMatched": 143,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 28
+        "actionableMissing": 27
       },
       "addedExecutable": {
         "GET /supplierapi/order/invoice/chart": "SupplierInvoiceRead.chart",
         "GET /supplierapi/order/invoice/list": "SupplierInvoiceRead.list",
-        "GET /supplierapi/order/invoice_order_info/:id": "SupplierInvoiceRead.orderInfo"
+        "GET /supplierapi/order/invoice_order_info/:id": "SupplierInvoiceRead.orderInfo",
+        "GET /supplierapi/order/sheet_info": "SupplierSheetInfo.read"
       },
       "retired": [
         "DELETE /supplierapi/product/reply/:id",
@@ -1310,7 +1311,6 @@
         "GET /supplierapi/order/print/:id",
         "GET /supplierapi/order/refund_integral/:id",
         "GET /supplierapi/order/scan_list",
-        "GET /supplierapi/order/sheet_info",
         "GET /supplierapi/product/product/get_temp_keys",
         "GET /supplierapi/user/one_info/:id",
         "GET /supplierapi/user/spread_list/:id",
@@ -1341,7 +1341,6 @@
           "GET /supplierapi/order/print/:id",
           "GET /supplierapi/order/refund_integral/:id",
           "GET /supplierapi/order/scan_list",
-          "GET /supplierapi/order/sheet_info",
           "GET /supplierapi/product/product/get_temp_keys",
           "GET /supplierapi/user/one_info/:id",
           "GET /supplierapi/user/spread_list/:id",

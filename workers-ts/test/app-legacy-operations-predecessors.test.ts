@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { readCheckpointAcceptedAuthorView } from './helpers/migrationMergeSourceBinding';
@@ -13,7 +14,12 @@ const proof = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app
   members: { file: string; index: number; chunkStart: number }[];
 };
 
-it.each(proof.members)('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+const supplier = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-supplier-order-video-predecessors-20261212.json'), 'utf8')) as {
+  members: { file: string; index: number; chunkStart: number; predecessor: { sha256: string };
+    inverseEdits: { offset: number; afterBytes: number; beforeUtf8: string }[] }[];
+};
+
+it.each([...proof.members, ...supplier.members])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);
@@ -22,6 +28,13 @@ it.each(proof.members)('recovers the exact signed App inventory member $file and
     projectAppObservedUnchangedDigest(file, start, data, accepted, catalog);
   expect(project(native, checkpoint)).toBe(expected);
   if (file === 'workers-ts/src/routes/supplierapi.ts') {
+    const { projectSupplierSheetInfoRoutePredecessor } = createRequire(import.meta.url)('./helpers/supplierOwnedMetadataRoutePredecessor.cjs') as {
+      projectSupplierSheetInfoRoutePredecessor(file: string, source: string): string;
+    };
+    const invoice = Buffer.from(projectSupplierSheetInfoRoutePredecessor(file, new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(native)));
+    expect(createHash('sha256').update(invoice).digest('hex')).toBe('31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954');
+    expect(() => project(invoice, checkpoint)).toThrow('complete current source differs');
+    expect(() => project(native, invoice)).toThrow('native and checkpoint images differ');
     expect(createHash('sha256').update(checkpoint).digest('hex'))
       .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
@@ -36,6 +49,19 @@ it.each(proof.members)('recovers the exact signed App inventory member $file and
   expect(() => project(native, checkpoint, chunkStart, {
     observed_unchanged: { ...original.observed_unchanged, [file]: '0'.repeat(64) },
   })).toThrow('original proof inventory differs');
+});
+
+it.each(supplier.members)('rejects the already projected supplier parent as either image for $file', row => {
+  const path = resolve(root, row.file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
+  expect(Buffer.from(checkpoint).equals(native)).toBe(true);
+  let parent: Buffer = native;
+  for (const { offset, afterBytes, beforeUtf8 } of [...row.inverseEdits].reverse())
+    parent = Buffer.concat([parent.subarray(0, offset), Buffer.from(beforeUtf8), parent.subarray(offset + afterBytes)]);
+  expect(createHash('sha256').update(parent).digest('hex')).toBe(row.predecessor.sha256);
+  const project = (source: Buffer, accepted: Buffer) =>
+    projectAppObservedUnchangedDigest(row.file, row.chunkStart, source, accepted, original);
+  expect(() => project(parent, parent)).toThrow('complete current source differs');
+  expect(() => project(native, parent)).toThrow('native and checkpoint images differ');
 });
 
 it('restores the accepted withdrawal source through the migration merge checkpoint', () => {

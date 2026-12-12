@@ -37,6 +37,7 @@ import { formatMoney, formatTime, orderStatus, payType } from "@/utils/format";
 import { downloadLegacyExport } from "@/utils/legacy-export";
 
 import { ApiError } from "@/api/http";
+import { getSupplierOrderSheetInfo, type SupplierOrderSheetInfo } from "@/api/orderSheetInfo";
 import { createSupplierSessionScope } from "@/utils/supplierSession";
 import { checkOrderPage, checkOrderDetail, checkDeliveryInputs, checkNullReceipt, positiveId } from "@/utils/orderView";
 import SupplierOrderTracking from '@/components/SupplierOrderTracking.vue';
@@ -102,6 +103,9 @@ const deliveryError = ref("");
 const selectedId = ref<number | null>(null);
 const deliveryTarget = ref<OrderRow | null>(null);
 const deliveryLoading = ref(false);
+const sheetInfo = ref<SupplierOrderSheetInfo | null>(null);
+const sheetFailed = ref(false);
+let carrierChosen = false;
 const uncertainIds = reactive(new Set<number>());
 let confirming = false;
 
@@ -120,6 +124,7 @@ function requestSlot() {
   };
 }
 const listRequest = requestSlot(), detailRequest = requestSlot(), deliveryRequest = requestSlot();
+const sheetRequest = requestSlot();
 const queueRequest = requestSlot(), queueDetailRequest = requestSlot(), exportRequest = requestSlot();
 const session = createSupplierSessionScope(invalidate, previewMode);
 function active() { return !invalidated.value && route.fullPath === mountedPath && session.isCurrent(); }
@@ -132,6 +137,7 @@ function clearDetail() {
 }
 function clearDelivery() {
   deliveryRequest.cancel(); deliveryTarget.value = null; deliveryLoading.value = false; deliveryError.value = "";
+  carrierChosen = false;
   expressCompanies.value = []; splitItems.value = []; deliveryMode.value = "whole";
   for (const key of Object.keys(selectedQuantities)) delete selectedQuantities[key];
   Object.assign(deliveryForm, { delivery_type: "express", company_id: "", delivery_name: "", delivery_code: "", delivery_id: "", fictitious_content: "" });
@@ -149,6 +155,7 @@ function invalidate() {
   listError.value = "会话或页面已变化，请重新进入订单页";
 }
 watch(() => route.fullPath, () => { invalidate(); session.dispose(); }, { flush: "sync" });
+watch([() => auth.token, () => auth.user?.id, () => auth.user?.supplier_id], invalidate, { flush: "sync" });
 watch(drawerOpen, open => { if (!open) clearDetail(); }, { flush: "sync" });
 watch(deliveryDialogOpen, open => { if (!open) clearDelivery(); }, { flush: "sync" });
 watch(queueDialogOpen, open => {
@@ -188,7 +195,7 @@ async function distributionSaved() {
   if (active()) ElMessage.success('配送信息已保存');
 }
 const canManagePrint = computed(() => !invalidated.value && auth.can("supplier.print.manage"));
-const canManageWaybills = computed(() => !invalidated.value && auth.can("supplier.waybill.manage"));
+const canManageWaybills = computed(() => !invalidated.value && auth.can("supplier.order.view") && auth.can("supplier.waybill.manage"));
 function canEditUnpaidOrder(row: OrderRow) {
   return active() && canManageOrders.value && !loading.value && !detailLoading.value && !actionLoading.value
     && !uncertainIds.has(row.id) && Number.isSafeInteger(row.id) && row.id > 0
@@ -437,11 +444,42 @@ function toggleSplitItem(item: SplitCartItem, checked: boolean | string | number
   selectedQuantities[item.cart_id] = checked ? Math.max(1, selectedQuantities[item.cart_id] ?? 1) : 0;
 }
 
-function selectExpress(companyId: number | "") {
+function selectExpress(companyId: number | "", manual = true) {
   const company = expressCompanies.value.find((item) => item.id === companyId);
+  carrierChosen = manual;
+  deliveryForm.company_id = company?.id ?? "";
   deliveryForm.delivery_name = company?.name ?? "";
   deliveryForm.delivery_code = company?.code ?? "";
 }
+
+// A legacy session without a permission snapshot may still issue a waybill, but must not fetch sender details.
+const sheetTarget = computed(() => {
+  const row = deliveryTarget.value;
+  return row && deliveryDialogOpen.value && deliveryForm.delivery_type === "waybill" && !isManualVirtualOrder.value
+    && !deliveryLoading.value && !deliveryError.value && splitItems.value.length && expressCompanies.value.length
+    && !previewMode && auth.permissionsLoaded && canManageWaybills.value && auth.can("supplier.config.view")
+    && canDeliver(row) ? row : null;
+});
+const sheetCarrier = computed(() => expressCompanies.value.find(company =>
+  company.id === Number(sheetInfo.value?.id) && company.name.trim() && company.code.trim()));
+watch(sheetTarget, async (target, _previous, onCleanup) => {
+  if (!target || !active()) return;
+  const request = sheetRequest.start();
+  onCleanup(() => {
+    sheetRequest.cancel();
+    sheetInfo.value = null;
+    sheetFailed.value = false;
+    if (!carrierChosen) selectExpress("", false);
+  });
+  try {
+    const result = await getSupplierOrderSheetInfo(request.signal);
+    if (!request.current()) return;
+    sheetInfo.value = result;
+    if (!carrierChosen && deliveryForm.company_id === "" && sheetCarrier.value) selectExpress(sheetCarrier.value.id, false);
+  } catch {
+    if (request.current()) sheetFailed.value = true;
+  }
+}, { flush: "sync" });
 
 function validateDelivery() {
   if (deliveryForm.delivery_type === "send") {
@@ -732,7 +770,20 @@ onMounted(load);
         <template v-if="deliveryForm.delivery_type === 'express' || deliveryForm.delivery_type === 'waybill'">
           <el-form-item label="快递公司"><el-select v-model="deliveryForm.company_id" filterable placeholder="请选择" style="width:100%" @change="selectExpress"><el-option v-for="company in expressCompanies" :key="company.id" :label="company.name" :value="company.id" /></el-select></el-form-item>
           <el-form-item v-if="deliveryForm.delivery_type === 'express'" label="快递单号"><el-input v-model="deliveryForm.delivery_id" maxlength="64" placeholder="请输入快递单号" /></el-form-item>
-          <el-alert v-else title="签发会异步执行；结果未知时系统不会盲目重签，请到电子面单账本人工核对。" type="info" :closable="false" show-icon />
+          <template v-else>
+            <div v-if="sheetTarget" class="sheet-info" role="status">
+              <template v-if="sheetInfo">
+                <strong>签发前请核对发件信息和面单模板</strong>
+                <div>发件人：{{ sheetInfo.to_name }} · {{ sheetInfo.to_tel }}</div>
+                <div>发件地址：{{ sheetInfo.to_add }}</div>
+                <div>面单模板：{{ sheetInfo.express_temp_id }}</div>
+                <div v-if="!sheetCarrier">默认快递公司不可用，请手动选择。</div>
+              </template>
+              <span v-else-if="sheetFailed">无法读取面单配置，请核对履约配置或手动选择快递公司。</span>
+              <span v-else>正在读取面单配置…</span>
+            </div>
+            <el-alert title="签发会异步执行；结果未知时系统不会盲目重签，请到电子面单账本人工核对。" type="info" :closable="false" show-icon />
+          </template>
         </template>
         <el-form-item v-else label="交付内容"><el-input v-model="deliveryForm.fictitious_content" type="textarea" :rows="5" maxlength="500" show-word-limit placeholder="填写卡密、下载地址或其他可审计交付说明" /></el-form-item>
       </el-form>
@@ -790,6 +841,7 @@ onMounted(load);
 }
 .shipment-products li > span { min-width: 0; overflow-wrap: anywhere; }
 .shipment-products li > strong { flex-shrink: 0; white-space: nowrap; }
+.sheet-info { margin-bottom: 14px; line-height: 1.7; overflow-wrap: anywhere; }
 .split-picker__item :deep(.el-checkbox) { height: auto; width: 100%; max-width: 100%; align-items: flex-start; }
 .split-picker__item :deep(.el-checkbox__label) { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
 .split-picker__item small { display: block; margin-left: 0; }

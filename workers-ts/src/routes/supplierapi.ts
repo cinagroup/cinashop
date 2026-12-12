@@ -5,6 +5,7 @@ import { supplierAuthMiddleware } from "@/middleware/supplier-auth";
 import { supplierPermissionMiddleware } from "@/middleware/supplier-permission";
 import * as SupplierController from "@/controllers/supplier/SupplierController";
 import * as SupplierOrderTracking from '@/controllers/supplier/SupplierOrderTrackingController';
+import * as SupplierSheetInfo from '@/controllers/supplier/SupplierSheetInfoController';
 import * as SupplierInvoiceRead from '@/controllers/supplier/SupplierInvoiceReadController';
 import * as SupplierOrderDistribution from "@/controllers/supplier/SupplierOrderDistributionController";
 import * as ProductShippingOptions from '@/controllers/supplier/SupplierProductShippingOptionsController';
@@ -73,6 +74,7 @@ supplierapiRoutes.use('/product/product', SupplierProductRecycle.privateResponse
 supplierapiRoutes.use('/product/product/*', SupplierProductRecycle.privateResponse);
 supplierapiRoutes.use('/product/type_header', SupplierProductRecycle.privateResponse);
 supplierapiRoutes.use('/order/express/*', SupplierOrderTracking.privateResponse);
+supplierapiRoutes.use('/order/sheet_info', SupplierSheetInfo.privateResponse);
 supplierapiRoutes.use('/order/invoice/*', SupplierInvoiceRead.privateResponse);
 supplierapiRoutes.use('/order/invoice_order_info/*', SupplierInvoiceRead.privateResponse);
 supplierapiRoutes.use('/order/distribution/*', SupplierOrderDistribution.privateResponse);
@@ -321,6 +323,7 @@ supplierapiRoutes.get("/order/split_cart_info/:id", SupplierController.splitCart
 supplierapiRoutes.put("/order/split_delivery/:id", SupplierController.splitDelivery);
 supplierapiRoutes.get("/order/split_order/:id", SupplierController.splitOrders);
 supplierapiRoutes.get("/order/info/:id", SupplierController.orderDetail);
+supplierapiRoutes.get('/order/sheet_info', SupplierSheetInfo.read);
 supplierapiRoutes.get('/order/invoice/chart', SupplierInvoiceRead.chart);
 supplierapiRoutes.get('/order/invoice/list', SupplierInvoiceRead.list);
 supplierapiRoutes.get('/order/invoice_order_info/:id', SupplierInvoiceRead.orderInfo);

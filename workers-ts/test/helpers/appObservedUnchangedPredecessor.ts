@@ -2,6 +2,7 @@
  * Real source reads and the existing App proof inventory stay unchanged. */
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
 import {projectMigrationMergeInput} from './providerHistoricalInputs';
@@ -200,10 +201,38 @@ if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
  ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3115,3119,3120,3122,3154,3181,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3399,3458,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
  throw Error('App legacy operations historical scope differs');
+// App member 3012 has its own checkpoint and an older, separately signed
+// operation image. Only the exact sheet-info inverse may supply that image.
+const {projectSupplierSheetInfoRoutePredecessor}=createRequire(import.meta.url)('./supplierOwnedMetadataRoutePredecessor.cjs') as {
+ projectSupplierSheetInfoRoutePredecessor(file:string,source:string):string;
+};
+const supplierRouteCurrent:Image={
+ bytes:28210,sha256:'aaeba193ee5d11f9d35541193993b507c7e7931b8cb2e7327ff0710544229f17',
+ gitBlobSha1:'479b3a12176b64d9835d89ddc523a6d6ae31bea0',
+};
+// The order page also needs its earlier virtual-delivery selection. The
+// video service already matched the signed App catalog at the parent commit.
+const supplierRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-supplier-order-video-predecessors-20261212.json'));
+if(sha(supplierRaw)!=='086f65bb0ee382c06207d6ceac20ab96e1e7dedf7c3ec4bb4a01a0fb38104786')throw Error('App supplier historical proof differs');
+const supplierProof=immutable(JSON.parse(decodeMembershipAuditBytes(supplierRaw)) as {
+ schema:string;predecessorCommit:string;predecessorTree:string;members:OperationMember[];
+});
+if(supplierProof.schema!=='app-supplier-order-video-predecessors/v1'
+ ||supplierProof.predecessorCommit!=='6f452458da285b221c065b53fdf7bc25831c1440'
+ ||supplierProof.predecessorTree!=='1b6cb33fd55542d42bfb465850799234f89e48c5'
+ ||JSON.stringify(supplierProof.members.map(row=>[row.file,row.index,row.chunkStart]))!==JSON.stringify([
+  ['view/supplier-ts/src/pages/Orders.vue',1022,992],
+  ['workers-ts/src/services/supplier/SupplierVideoAuthority.ts',3708,3680],
+ ])
+ ||supplierProof.members.some(row=>!row.inverseEdits.length)
+ ||JSON.stringify(supplierProof.members[0]!.priorSelection?.current)!==JSON.stringify(supplierProof.members[0]!.predecessor)
+ ||supplierProof.members[1]!.priorSelection)
+ throw Error('App supplier historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? supplierProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
@@ -227,6 +256,8 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
  if(row.priorSelection){
   const selected = row.file==='workers-ts/src/routes/supplierapi.ts' && row.index===3012
     ? '3bff515e1af0eedb73d796e2e9ab1fc85520cd5a'
+    : row.file==='view/supplier-ts/src/pages/Orders.vue' && row.index===1022
+    ? '1bba8bfa775040f08dfb4b3d76e9024b9347db03'
     : row.file==='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts' && row.index===3767
     ? '34394ce5e8de675c6fd6175683155bc37cf80712'
     : (row.file==='workers-ts/src/services/out/OutApiService.ts' && row.index===3523)
@@ -329,6 +360,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited && operationsProof.members.includes(edited)?'legacy operations':
+    edited && supplierProof.members.includes(edited)?'supplier':
     edited && combinationProof.members.includes(edited)?'combination':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
   // The controller and user directory readers have already restored the accepted
@@ -342,7 +374,11 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   // Supplier's D309 checkpoint removes the Hono environment type edit.
   // It predates the invoice routes but differs from the App selection at 3bff515e.
   const supplier = operationsProof.members.find(row=>row===edited && row.index===3012 && row.file==='workers-ts/src/routes/supplierapi.ts');
-  if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
+  if(supplier && !matches(native,supplierRouteCurrent))throw Error('App '+label+' complete current source differs');
+  const operationInput=supplier
+   ? Buffer.from(projectSupplierSheetInfoRoutePredecessor(file,decodeMembershipAuditBytes(native)))
+   : native;
+  if(supplier && !matches(operationInput,supplier.current))throw Error('App '+label+' complete current source differs');
   if(!config && (supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})
     : editor ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)
@@ -350,7 +386,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
    throw Error('App '+label+' native and checkpoint images differ');
   const predecessor=config?reverseAdminStoreCheckpointSource(file,decodeMembershipAuditBytes(checkpoint)):
     source?reviewedSourceImage(file,checkpoint):
-    edited?projectObservedByteEdits(native,edited,label):
+    edited?projectObservedByteEdits(operationInput,edited,label):
     cityManifest?projectTimestampPredecessor(native,cityManifest,label):
     file===runnerFile?projectTimestampPredecessor(native,runnerProof,'city timestamp runner'):projectCityTimestampManifestPredecessor(native);
   const digest=sha(predecessor),entries=Object.entries(original.observed_unchanged);

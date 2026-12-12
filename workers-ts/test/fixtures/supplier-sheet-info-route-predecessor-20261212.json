@@ -1,0 +1,41 @@
+{
+  "schema": "supplier-sheet-info-route-predecessor/v1",
+  "predecessorCommit": "6f452458da285b221c065b53fdf7bc25831c1440",
+  "predecessorTree": "1b6cb33fd55542d42bfb465850799234f89e48c5",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 28210,
+      "sha256": "aaeba193ee5d11f9d35541193993b507c7e7931b8cb2e7327ff0710544229f17",
+      "gitBlobSha1": "479b3a12176b64d9835d89ddc523a6d6ae31bea0"
+    },
+    "predecessor": {
+      "bytes": 27974,
+      "sha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
+      "gitBlobSha1": "7d0332348e4bebd36985df74acba52363e03f22d"
+    },
+    "inverseEdits": [
+      {
+        "start": 7,
+        "after": [
+          "import * as SupplierSheetInfo from '@/controllers/supplier/SupplierSheetInfoController';\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 76,
+        "after": [
+          "supplierapiRoutes.use('/order/sheet_info', SupplierSheetInfo.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 325,
+        "after": [
+          "supplierapiRoutes.get('/order/sheet_info', SupplierSheetInfo.read);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

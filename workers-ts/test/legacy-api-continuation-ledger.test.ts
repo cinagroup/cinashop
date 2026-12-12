@@ -42,19 +42,39 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const apiReads = { 'POST /api/image_base64': 'LegacyImageBase64.convert' };
   const supplierSource = read('src/routes/supplierapi.ts');
   expect(snapshot.supplierRoutesSha256).toBe(sha(supplierSource));
-  const invoice = JSON.parse(decoder.decode(read('test/fixtures/supplier-invoice-route-predecessor-20261211.json'))) as {
-    predecessorCommit: string; source: { current: { sha256: string }; inverseEdits: { after: string[]; before: string[] }[] };
+  type SupplierIncrement = {
+    predecessorCommit: string;
+    source: { file: string; current: { sha256: string }; predecessor: { sha256: string };
+      inverseEdits: { start: number; after: string[]; before: string[] }[] };
   };
+  const invoice = JSON.parse(decoder.decode(read('test/fixtures/supplier-invoice-route-predecessor-20261211.json'))) as SupplierIncrement;
+  const sheet = JSON.parse(decoder.decode(read('test/fixtures/supplier-sheet-info-route-predecessor-20261212.json'))) as SupplierIncrement;
   expect(invoice.predecessorCommit).toBe(snapshot.baseline);
-  expect(invoice.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
-  const invoiceReads = Object.fromEntries(invoice.source.inverseEdits.flatMap(edit => {
-    expect(edit.before).toStrictEqual([]);
-    return edit.after.flatMap(line => {
-      const match = /^supplierapiRoutes\.get\('([^']+)', (SupplierInvoiceRead\.[a-zA-Z]+)\);\n$/u.exec(line);
-      return match ? [['GET /supplierapi' + match[1], match[2]]] : [];
-    });
-  }));
-  expect(invoiceReads).toStrictEqual({
+  expect(sheet.predecessorCommit).toBe('6f452458da285b221c065b53fdf7bc25831c1440');
+  expect(sheet.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(sheet.source.predecessor).toStrictEqual(invoice.source.current);
+  const physical = decoder.decode(supplierSource);
+  const declarations = physical.match(/[^\n]*\n|[^\n]+$/gu) ?? [];
+  const lines = [...declarations];
+  // The sheet additions shift all three invoice positions. Verify each block
+  // against its actual source before checking the predecessor coordinates.
+  for (const { source } of [sheet, invoice]) {
+    expect(source.file).toBe('workers-ts/src/routes/supplierapi.ts');
+    expect(sha(Buffer.from(lines.join('')))).toBe(source.current.sha256);
+    for (const { start, after, before } of [...source.inverseEdits].reverse()) {
+      expect(before).toStrictEqual([]);
+      expect(lines.splice(start, after.length)).toStrictEqual(after);
+    }
+    expect(sha(Buffer.from(lines.join('')))).toBe(source.predecessor.sha256);
+  }
+  const supplierEntries = declarations.flatMap(line => {
+    const match = /^supplierapiRoutes\.get\('([^']+)', ((?:SupplierInvoiceRead|SupplierSheetInfo)\.[a-zA-Z]+)\);\n$/u.exec(line);
+    return match ? [['GET /supplierapi' + match[1], match[2]]] : [];
+  });
+  expect(supplierEntries).toHaveLength(4);
+  const supplierReads = Object.fromEntries(supplierEntries);
+  expect(supplierReads).toStrictEqual({
+    'GET /supplierapi/order/sheet_info': 'SupplierSheetInfo.read',
     'GET /supplierapi/order/invoice/chart': 'SupplierInvoiceRead.chart',
     'GET /supplierapi/order/invoice/list': 'SupplierInvoiceRead.list',
     'GET /supplierapi/order/invoice_order_info/:id': 'SupplierInvoiceRead.orderInfo',
@@ -69,7 +89,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? invoiceReads : name === 'api' ? apiReads : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? supplierReads : name === 'api' ? apiReads : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

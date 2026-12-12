@@ -31,14 +31,30 @@ if (invoice.schema !== 'supplier-invoice-route-predecessor/v1' || invoice.source
     invoice.source.inverseEdits.length !== 3)
   throw Error('Supplier invoice exact route predecessor scope differs');
 
-// Both stages accept only their own complete input image. Never accept
-// the intermediate metadata router as a substitute for the live source.
+const sheetRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-sheet-info-route-predecessor-20261212.json'));
+if (sha(sheetRaw) !== '7e3280c9941a0dbe589c80a5a0d4e677ad6a6bce14334241e6ccd943d54a012b')
+  throw Error('Supplier sheet info immutable route predecessor proof differs');
+const sheet = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(sheetRaw));
+if (sheet.schema !== 'supplier-sheet-info-route-predecessor/v1' || sheet.source.file !== file ||
+    sheet.predecessorCommit !== '6f452458da285b221c065b53fdf7bc25831c1440' ||
+    sheet.predecessorTree !== '1b6cb33fd55542d42bfb465850799234f89e48c5' ||
+    JSON.stringify(sheet.source.predecessor) !== JSON.stringify(invoice.source.current) ||
+    sheet.source.inverseEdits.length !== 3 ||
+    !sheet.source.inverseEdits.every(edit => edit.after.length === 1 && edit.before.length === 0))
+  throw Error('Supplier sheet info exact route predecessor scope differs');
+
+// Only the sheet-info stage accepts the live route. Each older stage keeps
+// its own immutable input identity and rejects every other router image.
+function projectSupplierSheetInfoRoutePredecessor(name, source) {
+  return name === file ? restore(sheet.source, source) : source;
+}
 function projectSupplierInvoiceRoutePredecessor(name, source) {
   return name === file ? restore(invoice.source, source) : source;
 }
 function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
   if (name !== file) return source;
-  return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, source));
+  const invoiceSource = projectSupplierSheetInfoRoutePredecessor(name, source);
+  return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, invoiceSource));
 }
 function restore(row, source) {
   if (!same(source, row.current)) throw Error('Supplier metadata complete current source differs');
@@ -58,4 +74,7 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor };
+module.exports = {
+  projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor,
+  projectSupplierSheetInfoRoutePredecessor,
+};

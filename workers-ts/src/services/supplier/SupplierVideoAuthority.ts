@@ -9,7 +9,7 @@ import { SupplierPermissionService } from './SupplierPermissionService';
 export interface SupplierVideoActor { id: number; supplierId: number; authVersion: string; expiresAt: number }
 /** Caller holds the real authority table barrier. Repeated after every storage
  * stage, so a login, tenant or role change cannot publish a stale reservation. */
-export async function assertSupplierVideoAuthority(db: DbClient, actor: SupplierVideoActor, capability: string | null) {
+export async function assertSupplierVideoAuthority(db: DbClient, actor: SupplierVideoActor, capability: string | readonly [string, ...string[]] | null) {
   const id = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
   if (!actor || !id(actor.id) || !id(actor.supplierId) || typeof actor.authVersion !== 'string'
     || !/^[a-f0-9]{32}$/.test(actor.authVersion) || !Number.isSafeInteger(actor.expiresAt)) throw new AuthException('请重新登录', ApiErrorCode.ERR_LOGIN);
@@ -24,7 +24,10 @@ export async function assertSupplierVideoAuthority(db: DbClient, actor: Supplier
     throw new AuthException('登录凭据已变化', ApiErrorCode.ERR_EXPIRED);
   if (capability) {
     const granted = await new SupplierPermissionService(db).permissionsFor({ id: admin.id, roles: admin.roles, isPrimary: supplier.adminId === admin.id }, supplier.id);
-    if (!granted.has(capability)) throw new AuthException('暂时没有权限访问', ApiErrorCode.ERR_AUTH);
+    // Compound reads need the intersection, without translating a legacy
+    // numeric read menu into a grant for the other capabilities.
+    const required = typeof capability === 'string' ? [capability] : capability;
+    if (!required.length || required.some(key => !granted.has(key))) throw new AuthException('暂时没有权限访问', ApiErrorCode.ERR_AUTH);
   }
 }
 export function supplierVideoWriteError(error: unknown): never {

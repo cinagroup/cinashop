@@ -1,0 +1,143 @@
+{
+  "schema": "app-supplier-order-video-predecessors/v1",
+  "predecessorCommit": "6f452458da285b221c065b53fdf7bc25831c1440",
+  "predecessorTree": "1b6cb33fd55542d42bfb465850799234f89e48c5",
+  "members": [
+    {
+      "index": 1022,
+      "chunkStart": 992,
+      "chunkEntriesSha256": "718a409dcf459b02bd430955db189fe9e94ad7299134e1adc37be4f6cecd6026",
+      "file": "view/supplier-ts/src/pages/Orders.vue",
+      "current": {
+        "bytes": 55129,
+        "sha256": "64502fdcfba6e58593bb43cf0077a5b94d184cf09f9ce4436cdd72347f717673",
+        "gitBlobSha1": "2dd53607d62831908a64a2e751ffdb65c2bc65b8"
+      },
+      "predecessor": {
+        "bytes": 52351,
+        "sha256": "04ccd8f7da231e9f5b61120f4153cf7d79ad96a4f84bcc5b5ff64a8e575ec97b",
+        "gitBlobSha1": "58487cf4f4ff6a0c318ea2fafc40ad4df4a01e11"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1079,
+          "afterBytes": 95,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4202,
+          "afterBytes": 119,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4977,
+          "afterBytes": 36,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5757,
+          "afterBytes": 25,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7018,
+          "afterBytes": 109,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10030,
+          "afterBytes": 35,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 22082,
+          "afterBytes": 15,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 22181,
+          "afterBytes": 73,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 22360,
+          "afterBytes": 1393,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 47579,
+          "afterBytes": 969,
+          "beforeUtf8": "el-alert v-else title=\"签发会异步执行；结果未知时系统不会盲目重签，请到电子面单账本人工核对。\" type=\"info\" :closable=\"false\" show-icon /"
+        },
+        {
+          "offset": 53316,
+          "afterBytes": 80,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "1bba8bfa775040f08dfb4b3d76e9024b9347db03",
+        "current": {
+          "bytes": 52351,
+          "sha256": "04ccd8f7da231e9f5b61120f4153cf7d79ad96a4f84bcc5b5ff64a8e575ec97b",
+          "gitBlobSha1": "58487cf4f4ff6a0c318ea2fafc40ad4df4a01e11"
+        },
+        "predecessor": {
+          "bytes": 52204,
+          "sha256": "e637c67bfa5617f29aeb0aecda4e2d0b65fd5a07f2dd3083d227139fd41595a0",
+          "gitBlobSha1": "d5d0cdd77bda1368edfe15da90a4eb93e7fdb826"
+        },
+        "inverseEdits": [
+          {
+            "offset": 10799,
+            "afterBytes": 86,
+            "beforeUtf8": "deliveryTarget.value?.product_type === 3"
+          },
+          {
+            "offset": 20485,
+            "afterBytes": 50,
+            "beforeUtf8": "row.product_type === 3"
+          },
+          {
+            "offset": 20750,
+            "afterBytes": 50,
+            "beforeUtf8": "row.product_type === 3"
+          },
+          {
+            "offset": 23005,
+            "afterBytes": 84,
+            "beforeUtf8": "deliveryTarget.value.product_type === 3"
+          }
+        ]
+      }
+    },
+    {
+      "index": 3708,
+      "chunkStart": 3680,
+      "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
+      "file": "workers-ts/src/services/supplier/SupplierVideoAuthority.ts",
+      "current": {
+        "bytes": 3303,
+        "sha256": "ea777a2294509fe7c9063caa03310d401e27b95c6bb320f84b16cda24e6276d4",
+        "gitBlobSha1": "9c05b7e8c2fa74c5a5b1bbce0c1ebd7ac55b9a7e"
+      },
+      "predecessor": {
+        "bytes": 3014,
+        "sha256": "0662e066e3944db80444012df3ebe52bd983a28d64aaa16ac0ee8d0ff4bdf189",
+        "gitBlobSha1": "223d3b184202284810be01ac1128e107ca6ccb62"
+      },
+      "inverseEdits": [
+        {
+          "offset": 801,
+          "afterBytes": 33,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2362,
+          "afterBytes": 283,
+          "beforeUtf8": "if (!granted.has(capability"
+        }
+      ]
+    }
+  ]
+}
