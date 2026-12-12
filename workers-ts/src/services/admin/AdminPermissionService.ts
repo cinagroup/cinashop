@@ -17,6 +17,7 @@ import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePerm
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
 import { legacyReportPermission } from './AdminLegacyReportPermission';
+import { legacyPromotionPermission, promotionDeleteAdmission, promotionDomains, promotionReadAdmission } from './AdminLegacyPromotionPermission';
 import { RECHARGE_REFUND_PERMISSION, rechargeRefundRoutePermission } from './AdminRechargeRefundPermission';
 
 export interface AdminPermissionGroup {
@@ -330,6 +331,8 @@ export const DISE_AUTHOR_SELECTION_PERMISSION = 'dise.author_selection_view';
 
 /** Canonical grants cover narrower legacy contracts; legacy grants stay within their own workflow. */
 export function hasAdminPermission(granted: ReadonlySet<string>, required: string): boolean {
+  if (required === promotionReadAdmission) return promotionDomains.some(row => granted.has(row.view) || granted.has(row.manage));
+  if (required === promotionDeleteAdmission) return promotionDomains.some(row => granted.has(row.manage));
   if (required === DISE_AUTHOR_SELECTION_PERMISSION) {
     return granted.has(required) || granted.has('dise.manage');
   }
@@ -599,6 +602,8 @@ export function legacyProductCategoryStyleRequestPermission(method: string, path
 const legacyPromoterListPath = "/adminapi/agent/promoter/apply/list";
 
 export function requiredAdminPermission(method: string, routePath: string): string | null {
+  const promotion = legacyPromotionPermission(method, routePath);
+  if (promotion !== undefined) return promotion;
   const permission = legacyReportPermission(method, routePath);
   return permission === undefined ? existingAdminPermission(method, routePath) : permission;
 }
