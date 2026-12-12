@@ -1201,6 +1201,11 @@ adminapiRoutes.get("/activity/seckill-activities/products", adminAuth, AdminSeck
 adminapiRoutes.get("/activity/seckill-activities/products/:productId", adminAuth, AdminSeckillActivity.product);
 adminapiRoutes.get("/activity/seckill-activities/:id", adminAuth, AdminSeckillActivity.detail);
 adminapiRoutes.get("/marketing/seckill", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.activityList);
+adminapiRoutes.get("/marketing/seckill/time_list", privateExactAdminRead, adminAuth, AdminSeckillActivity.timeList);
+adminapiRoutes.get("/marketing/seckill/product", privateExactAdminRead, adminAuth, AdminSeckillWechatReadCompatibility.productList);
+adminapiRoutes.get("/marketing/seckill/statistics/head/:id", privateExactAdminRead, adminAuth, AdminSeckillStatistics.head);
+adminapiRoutes.get("/marketing/seckill/statistics/people/:id", privateExactAdminRead, adminAuth, AdminSeckillStatistics.people);
+adminapiRoutes.get("/marketing/seckill/statistics/order/:id", privateExactAdminRead, adminAuth, AdminSeckillStatistics.orders);
 adminapiRoutes.get("/marketing/seckill/:id", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.activityDetail);
 adminapiRoutes.post("/activity/seckill-activities", adminAuth, AdminSeckillActivity.create);
 adminapiRoutes.put("/activity/seckill-activities/:id", adminAuth, AdminSeckillActivity.update);
@@ -1587,6 +1592,8 @@ adminapiRoutes.get('/order/invoices/:id/red-notes',adminAuth,AdminInvoiceRedNote
 adminapiRoutes.post('/order/invoices/:id/red-notes',adminAuth,AdminInvoiceRedNote.record);
 adminapiRoutes.post('/order/invoices/:id/red-notes/:recordId/review',adminAuth,AdminInvoiceRedNote.review);
 adminapiRoutes.get('/order/invoices/:id/red-notes/operations/:requestId',adminAuth,AdminInvoiceRedNote.operation);
+adminapiRoutes.get("/finance/recharge", privateExactAdminRead, adminAuth, AdminRechargeOrder.list);
+adminapiRoutes.get("/finance/recharge/user_recharge", privateExactAdminRead, adminAuth, AdminRechargeOrder.stats);
 adminapiRoutes.get("/finance/recharge-orders", adminAuth, AdminRechargeOrder.list);
 adminapiRoutes.get("/finance/recharge-orders/stats", adminAuth, AdminRechargeOrder.stats);
 adminapiRoutes.get("/finance/recharge-orders/:id", adminAuth, AdminRechargeOrder.detail);

@@ -598,6 +598,10 @@ export function legacyProductCategoryStyleRequestPermission(method: string, path
 const legacyPromoterListPath = "/adminapi/agent/promoter/apply/list";
 
 export function requiredAdminPermission(method: string, routePath: string): string | null {
+  // Request-only legacy entries cannot become new grants through API menu metadata.
+  if (routePath === "/adminapi/finance/recharge" || routePath === "/adminapi/finance/recharge/user_recharge") {
+    return ["GET", "HEAD"].includes(method.toUpperCase()) ? "recharge_order.view" : null;
+  }
   if (routePath === legacyPromoterListPath) {
     return ["GET", "HEAD"].includes(method.toUpperCase()) ? "distribution.view" : null;
   }
@@ -1499,7 +1503,8 @@ function legacyRoleMenuBinding(menu: LegacyAdminMenuMetadata): { protected: bool
  * previously opaque numeric API-menu rules into new group-wide grants. */
 function existingMenuApiPermission(method: string, apiUrl: string): string | null {
   // This request alias was never a distribution grant for numeric API menus.
-  if (apiUrl === legacyPromoterListPath) return null;
+  if (apiUrl === legacyPromoterListPath || apiUrl === "/adminapi/finance/recharge"
+    || apiUrl === "/adminapi/finance/recharge/user_recharge") return null;
   const route = normalizeAdminRoute(apiUrl);
   // The old product-detail GET/save API tuples previously matched the broad
   // diy/ group. Preserve that numeric rule meaning; they do not grant the
