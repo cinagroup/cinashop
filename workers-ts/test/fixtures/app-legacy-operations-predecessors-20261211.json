@@ -59,6 +59,29 @@
       ]
     },
     {
+      "index": 2330,
+      "chunkStart": 2304,
+      "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
+      "file": "workers-ts/src/controllers/api/v1/AdminDivisionController.ts",
+      "current": {
+        "bytes": 8898,
+        "sha256": "af81cdd5bbb957a0496959781448265f8821e617a440e7a52733d57926891128",
+        "gitBlobSha1": "dcb6cc89cfa74d9c709bb2532f99ab01bfff2832"
+      },
+      "predecessor": {
+        "bytes": 8843,
+        "sha256": "e449a7b6f365f7a1e32e80e8dae55bc63437b5275f601a6b7d50a0b90e7643f5",
+        "gitBlobSha1": "bd07d6e9da54dcd7a7666452563d59421d39aca5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3879,
+          "afterBytes": 149,
+          "beforeUtf8": "  return withValidation(c, () => service.getRole(numberValue(c.req.param(\"uid\")), scope(c)));\n"
+        }
+      ]
+    },
+    {
       "index": 2345,
       "chunkStart": 2336,
       "chunkEntriesSha256": "175246492e88ca584063ae15a9ba1b2e51f2f6f1dc19dcbcb8ab743bb1dfc6bf",
@@ -1409,6 +1432,114 @@
       ]
     },
     {
+      "index": 3286,
+      "chunkStart": 3264,
+      "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",
+      "file": "workers-ts/src/services/admin/AdminUserListService.ts",
+      "current": {
+        "bytes": 14187,
+        "sha256": "75a38243d2fd457e97cde559e3e9b2646b95474ff4e31c29838b9a1e352800f8",
+        "gitBlobSha1": "d0e16b07b795738886ada3152a7c249b5057bc4d"
+      },
+      "predecessor": {
+        "bytes": 13174,
+        "sha256": "4e7c0452cf39c0b9f26e16ef413a21c94415cf58876a6a741dd4046afcd82738",
+        "gitBlobSha1": "c4904e4448161bc782c54c8bb50568c16e0098fc"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6403,
+          "afterBytes": 152,
+          "beforeUtf8": "export async function listAdminUsers(container: Container, raw: Record<string, unknown>) {\n  const q = parseAdminUserListQuery(raw), conditions: SQL[] = [eq(user.isDel, 0), isNull(user.deleteTime)];\n"
+        },
+        {
+          "offset": 9436,
+          "afterBytes": 1098,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10577,
+          "afterBytes": 0,
+          "beforeUtf8": "    const where = and(...conditions);\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 13174,
+          "sha256": "4e7c0452cf39c0b9f26e16ef413a21c94415cf58876a6a741dd4046afcd82738",
+          "gitBlobSha1": "c4904e4448161bc782c54c8bb50568c16e0098fc"
+        },
+        "predecessor": {
+          "bytes": 4444,
+          "sha256": "6f686f81b07c2e96296d7c81fd6a82e8e455a6cdb3d65e348fcf173baf8537d0",
+          "gitBlobSha1": "982751c0c9f5cca1143f689bf99c1dcd2ca011ce"
+        },
+        "inverseEdits": [
+          {
+            "offset": 0,
+            "afterBytes": 381,
+            "beforeUtf8": "import { and, desc, eq, ilike, isNull, or, sql, type SQL } from 'drizzle-orm';\nimport { withTx, type Container } from '@/lib/di';\nimport { user } from '@/models/schema/user';\n"
+          },
+          {
+            "offset": 467,
+            "afterBytes": 548,
+            "beforeUtf8": "const allowed = new Set(['page', 'limit', 'uid', 'phone', 'nickname', 'group_id', 'status']);\n\n"
+          },
+          {
+            "offset": 1162,
+            "afterBytes": 164,
+            "beforeUtf8": "  if ((typeof value !== 'string' && typeof value !== 'number') || !/^\\d{1,10}$/.test(String(value))) {\n    throw new ValidateException('用户查询整数参数错误');\n  }\n"
+          },
+          {
+            "offset": 1509,
+            "afterBytes": 0,
+            "beforeUtf8": "\n"
+          },
+          {
+            "offset": 1620,
+            "afterBytes": 165,
+            "beforeUtf8": "  if (typeof value !== 'string' || value.length > maximum * 2 || /[\\u0000-\\u001f\\u007f]/.test(value)) {\n    throw new ValidateException('用户查询文本参数错误');\n  }\n"
+          },
+          {
+            "offset": 1957,
+            "afterBytes": 1738,
+            "beforeUtf8": "\n"
+          },
+          {
+            "offset": 3769,
+            "afterBytes": 544,
+            "beforeUtf8": "  if (Object.keys(query).some(key => !allowed.has(key))) throw new ValidateException('不支持的用户查询字段');\n"
+          },
+          {
+            "offset": 4324,
+            "afterBytes": 871,
+            "beforeUtf8": "    page: integer(query.page, 1, 1, 10_000),\n    limit: integer(query.limit, 10, 1, 100),\n    uid: integer(query.uid, 0, 1, maximumId),\n    groupId: integer(query.group_id, -1, 0, maximumId),\n    status: integer(query.status, -1, 0, 1),\n    phone: text(query.phone, 15),\n    nickname: text(query.nickname, 100),\n"
+          },
+          {
+            "offset": 5202,
+            "afterBytes": 229,
+            "beforeUtf8": "\n// An explicit SQL projection, not select(*) followed by a password blacklist.\n// These bounded schema fields serve the current desktop list and buyer picker.\n// Do not add credentials, login metadata, personal documents or arbitrary JSON.\n"
+          },
+          {
+            "offset": 5728,
+            "afterBytes": 99,
+            "beforeUtf8": "\n/** Both existing Admin list routes retain user.view authorization. This is a\n * directory read, not authorization to purchase for the returned buyer. */\nexport async function listAdminUsers(container: Container, raw: Record<string, unknown>) {\n  const query = parseAdminUserListQuery(raw);\n  const conditions: SQL[] = [eq(user.isDel, 0), isNull(user.deleteTime)];\n  if (query.uid) conditions.push(eq(user.uid, query.uid));\n  if (query.groupId >= 0) conditions.push(eq(user.groupId, query.groupId));\n  if (query.status >= 0) conditions.push(eq(user.status, query.status));\n  if (query.phone) conditions.push(eq(user.phone, query.phone));\n  if (query.nickname) {\n    // The legacy picker calls its nickname/phone/UID search `nickname`.\n    // Escape LIKE syntax: a literal '%' must not turn into a directory dump.\n    const pattern = `%${query.nickname.replace(/[\\\\%_]/g, '\\\\$&')}%`;\n    const numericUid = /^\\d{1,10}$/.test(query.nickname) ? Number(query.nickname) : 0;\n    conditions.push(or(ilike(user.nickname, pattern), ilike(user.phone, pattern),\n      numericUid > 0 && numericUid <= maximumId ? eq(user.uid, numericUid) : undefined)!);\n  }\n"
+          },
+          {
+            "offset": 5868,
+            "afterBytes": 289,
+            "beforeUtf8": "    await db.execute(sql`SET TRANSACTION READ ONLY`);\n    // Keep a stricter caller limit; 0 means unbounded, not zero milliseconds.\n    await db.execute(sql`SELECT set_config('statement_timeout',\n      LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text || 'ms',true)`);\n    const rows = await db.select(listColumns).from(user).where(and(...conditions))\n      .orderBy(desc(user.uid)).limit(query.limit).offset((query.page - 1) * query.limit);\n    // Explicit transitional aliases preserve existing camel-case consumers and\n    // provide the snake-case names already used by the Admin/legacy templates.\n    const list = rows.map(row => ({ ...row, now_money: row.nowMoney, add_time: row.addTime,\n      spread_uid: row.spreadUid, group_id: row.groupId }));\n    return { list, page: query.page, limit: query.limit };\n"
+          },
+          {
+            "offset": 6165,
+            "afterBytes": 7009,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 3309,
       "chunkStart": 3296,
       "chunkEntriesSha256": "4780e3db2250a933f0fd4b4c0a54977a420cfab8cb928e9025cc9439e9a61c66",
@@ -1471,6 +1602,119 @@
           "offset": 2103,
           "afterBytes": 87,
           "beforeUtf8": "function legacyMenuType(item:Record<string,unknown>,issues:string[]):1|2|null {\n"
+        }
+      ]
+    },
+    {
+      "index": 3367,
+      "chunkStart": 3360,
+      "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+      "file": "workers-ts/src/services/division/DivisionManagementService.ts",
+      "current": {
+        "bytes": 58616,
+        "sha256": "02902d3809f1821db7b3325d18a2d9a6a5c0fd6986e848994177527805afb7b5",
+        "gitBlobSha1": "2fc33a908e23923038a6f7a1864b6783cd3ff5cb"
+      },
+      "predecessor": {
+        "bytes": 55870,
+        "sha256": "fc2368551f30c07c52007467569d457757e3ad981987b638e156dfdaf708e30f",
+        "gitBlobSha1": "3e620e640acb52e6d692435e1f8d719c8f4b4d9c"
+      },
+      "inverseEdits": [
+        {
+          "offset": 163,
+          "afterBytes": 173,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 639,
+          "afterBytes": 31,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2614,
+          "afterBytes": 98,
+          "beforeUtf8": "    if (value < 0) throw new ValidateException(\"到期时间格式错误\");\n"
+        },
+        {
+          "offset": 2734,
+          "afterBytes": 90,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2899,
+          "afterBytes": 110,
+          "beforeUtf8": "  const parsed = Date.parse(`${value}T23:59:59+08:00`);\n  if (!Number.isFinite(parsed)) throw new ValidateException(\"到期时间格式错误\");\n  return Math.floor(parsed / 1000);\n"
+        },
+        {
+          "offset": 14544,
+          "afterBytes": 116,
+          "beforeUtf8": "  async getRole(uid: number, scope: DivisionAdminScope) {\n    if (!uid) throw new ValidateException(\"用户 UID 不能为空\");\n    const rows = await this.container.db.select().from(user).where(eq(user.uid, uid)).limit(1);\n    const role = rows[0];\n    if (!role || !role.divisionType) throw new ValidateException(\"事业部角色不存在\");\n    assertScope(scope, roleDivisionId(role));\n    let admin: typeof systemAdmin.$inferSelect | null = null;\n    if (role.divisionType === 1) {\n      const admins = await this.container.db\n        .select()\n        .from(systemAdmin)\n        .where(and(eq(systemAdmin.divisionId, uid), eq(systemAdmin.isDel, 0)))\n        .limit(1);\n      admin = admins[0] ?? null;\n    }\n    return { role, admin };\n"
+        },
+        {
+          "offset": 14928,
+          "afterBytes": 86,
+          "beforeUtf8": "    if (uid <= 0) throw new ValidateException(\"请选择用户\");\n"
+        },
+        {
+          "offset": 15500,
+          "afterBytes": 265,
+          "beforeUtf8": "    if (input.roleType !== 1 && parentUid <= 0) throw new ValidateException(\"请选择上级\");\n"
+        },
+        {
+          "offset": 16376,
+          "afterBytes": 942,
+          "beforeUtf8": "      await lockUsers(tx, [uid, parentUid]);\n      const locked = await tx\n        .select()\n        .from(user)\n        .where(inArray(user.uid, [...new Set([uid, parentUid].filter((id) => id > 0))]));\n"
+        },
+        {
+          "offset": 17557,
+          "afterBytes": 85,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 17927,
+          "afterBytes": 105,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 18267,
+          "afterBytes": 676,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 22150,
+          "afterBytes": 102,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 23553,
+          "afterBytes": 179,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 23879,
+          "afterBytes": 121,
+          "beforeUtf8": "        const roles = parseAdminAuthorityRoleIds(roleValue).join(\",\");\n"
+        },
+        {
+          "offset": 24460,
+          "afterBytes": 72,
+          "beforeUtf8": "            .set({\n"
+        },
+        {
+          "offset": 27324,
+          "afterBytes": 413,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 28020,
+          "afterBytes": 367,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 46947,
+          "afterBytes": 169,
+          "beforeUtf8": ""
         }
       ]
     },

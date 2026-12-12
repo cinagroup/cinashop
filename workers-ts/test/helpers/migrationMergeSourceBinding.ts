@@ -83,7 +83,10 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   // without an October merge edit. Its historical reader still needs the exact
   // reviewed new inverse before the older membership source tests.
   const fabRegistrySuccessor=name==='workers-ts/src/services/content/FabRouteRegistry.ts'||name==='workers-ts/src/services/content/UserCenterPublicReadService.ts';
-  if(!adminAuthor&&!unchangedCheckpointSuccessor&&!fabRegistrySuccessor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
+  // The main user-filter proof retained the existing directory service. Restore
+  // its complete pre-header image before the checkpoint's own older inverse.
+  const userDirectorySuccessor=parent==='main'&&name==='workers-ts/src/services/admin/AdminUserListService.ts';
+  if(!adminAuthor&&!unchangedCheckpointSuccessor&&!fabRegistrySuccessor&&!userDirectorySuccessor&&!binding.parents[parent].sources[name]&&!(accepted&&binding.checkpoint_accepted_author.sources[name]))return value;
   const text=typeof value==='string'?value:new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(value);
   const input=adminAuthor?projectAdminAuthorInput(name,text):projectMigrationMergeInput(name,text);
   const original=projectMigrationMergeSource(name,input,parent);

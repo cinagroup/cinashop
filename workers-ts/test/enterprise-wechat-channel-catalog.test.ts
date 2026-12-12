@@ -103,11 +103,17 @@ describe("Channel category selector source boundaries", () => {
       params: [4, 0, 0, 0],
     }]);
   });
-  it("registers exactly the view route without opening local/remote mutations", () => {
+  it("retains the original selector and scopes the independent local category mutations", () => {
     const registered = readFileSync(resolve(import.meta.dirname, "../src/routes/adminapi.ts"), "utf8");
     expect(registered).toContain('adminapiRoutes.get("/work/channel/cate", adminAuth, AdminEnterpriseWechat.channelCategories)');
     expect(requiredAdminPermission("GET", "/adminapi/work/channel/cate")).toBe("enterprise_wechat.view");
     expect(requiredAdminPermission("POST", "/adminapi/work/channel/cate")).toBe("enterprise_wechat.manage");
-    expect(registered).not.toMatch(/adminapiRoutes\.(post|put|delete)\("\/work\/channel\/cate/);
+    expect(registered.match(/^adminapiRoutes\.(?:post|put|delete)\(["']\/work\/channel\/cate.*$/gmu)).toEqual([
+      'adminapiRoutes.post("/work/channel/cate", privateExactAdminWrite, adminAuth, AdminWorkCategory.add);',
+      'adminapiRoutes.put("/work/channel/cate/:id", privateExactAdminWrite, adminAuth, AdminWorkCategory.edit);',
+      'adminapiRoutes.delete("/work/channel/cate/:id", privateExactAdminWrite, adminAuth, AdminWorkCategory.remove);',
+    ]);
+    expect(requiredAdminPermission("GET", "/adminapi/work/channel/cate/create")).toBe("work_channel_category.manage");
+    expect(requiredAdminPermission("DELETE", "/adminapi/work/channel/cate/2")).toBe("enterprise_wechat.manage");
   });
 });

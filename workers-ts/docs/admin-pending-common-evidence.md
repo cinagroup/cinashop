@@ -2,6 +2,8 @@
 
 按[旧路由快照](../audit/legacy-route-authority.json)的请求方法和完整路径核对。第九批后，管理端通用组在[逐项清单](../audit/legacy-api-continuation-20261211.json)中还有 40 项，另有 8 项 ERP 静态漏扫。下面列明业务证据和仍需验证的效果。所有组均保留在原待补数内，未变更退役和占位分类。
 
+第十四批新增[本地渠道分类](admin-legacy-work-channel-category.md)的两个表单及三项写入，本组余 35 项。渠道码批量归类及第十五批的五项历史查询原属其他企微组。下表保留当时的分组与证据。
+
 ## 管理端通用组
 
 下列路径省略 `/adminapi/`。管理首页的菜单、站点标识、ERP 开关、版权展示和本人退出见[实际接入合同](admin-legacy-header.md)。
