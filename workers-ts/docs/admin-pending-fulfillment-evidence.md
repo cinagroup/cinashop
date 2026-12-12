@@ -4,6 +4,8 @@
 
 第十七批和第二十一批已分别接入[自营和供应商本地运单读取](admin-legacy-order-tracking.md)。以下原表两条 express/:id 路径的动态轨迹、外部渠道调用和整单聚合仍缺证据。
 
+另核对[签入的旧管理端 order.js](../audit/delivery-author-source-binding-20261026.json#L19)第 277 至 288 行及 679 至 699 行。orderExpressTemp 传快递公司编号查询电子面单模板。orderBusinessApi 对应商家寄件业务类型，orderPriceApi 计算寄件金额。这能区分用途，仍缺模板和寄件提供方的字段、授权和响应。未将这些路径映射到普通快递公司目录。
+
 以第八批提交 `cbbd8b55` 的[逐项清单](../audit/legacy-api-continuation-20261211.json)中 `surfaces.admin.actionableRemaining` 为基线，对照[旧路由快照](../audit/legacy-route-authority.json)、已签入的客户端、服务、测试及调查文档。旧行号指快照中的 `line`，同一资源行可展开多个方法和路径。只核对 `/adminapi` 下五个一级前缀，供应商自用接口另见[供应商清单](supplier-api-remaining-evidence.md)。没有重读旧 PHP、连接私库或试调支付和履约渠道。
 
 | 前缀 | 旧清单总数 | 第八批待补 | 本轮已补 | 仍待核 |
