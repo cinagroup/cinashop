@@ -525,9 +525,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 27974,
-        "sha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
-        "gitBlobSha1": "7d0332348e4bebd36985df74acba52363e03f22d"
+        "bytes": 28383,
+        "sha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
+        "gitBlobSha1": "50799f16160f2b54f34143a90f9a6b269e265d33"
       },
       "predecessor": {
         "bytes": 27477,
@@ -537,17 +537,22 @@
       "inverseEdits": [
         {
           "offset": 504,
-          "afterBytes": 93,
+          "afterBytes": 186,
           "beforeUtf8": ""
         },
         {
-          "offset": 5977,
-          "afterBytes": 171,
+          "offset": 6070,
+          "afterBytes": 335,
           "beforeUtf8": ""
         },
         {
-          "offset": 24042,
+          "offset": 24299,
           "afterBytes": 233,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 24854,
+          "afterBytes": 152,
           "beforeUtf8": ""
         }
       ],
@@ -1992,6 +1997,59 @@
       ]
     },
     {
+      "index": 3656,
+      "chunkStart": 3648,
+      "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+      "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
+      "current": {
+        "bytes": 22247,
+        "sha256": "a8695c3e37293cb0e4365e18146d958edf7b03ee15196a99ca569b873780997e",
+        "gitBlobSha1": "639ea8b65cb55bbe3631c32a7b0cc069f26f2cc2"
+      },
+      "predecessor": {
+        "bytes": 21624,
+        "sha256": "b1164745bb1b5d17594fe1cfb764423267522b388e87c348c2baa4d20cdeab12",
+        "gitBlobSha1": "7b42e19d386d6f28a617aa02c77107038a734c13"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4071,
+          "afterBytes": 289,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4585,
+          "afterBytes": 81,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 17912,
+          "afterBytes": 326,
+          "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+        "current": {
+          "bytes": 21624,
+          "sha256": "b1164745bb1b5d17594fe1cfb764423267522b388e87c348c2baa4d20cdeab12",
+          "gitBlobSha1": "7b42e19d386d6f28a617aa02c77107038a734c13"
+        },
+        "predecessor": {
+          "bytes": 21246,
+          "sha256": "aad51e0798f91107f4096b1570ce3df54856d010bdbc1399288290df587026f3",
+          "gitBlobSha1": "ff2745136e6183541431b2cb8aadb8633a609b21"
+        },
+        "inverseEdits": [
+          {
+            "offset": 11836,
+            "afterBytes": 378,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 3697,
       "chunkStart": 3680,
       "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
@@ -2016,6 +2074,34 @@
           "offset": 6040,
           "afterBytes": 433,
           "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3708,
+      "chunkStart": 3680,
+      "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
+      "file": "workers-ts/src/services/supplier/SupplierVideoAuthority.ts",
+      "current": {
+        "bytes": 3150,
+        "sha256": "674f6eb981b92232c05ccf373f3dfd3cea157e9935afc9558c5c7ac6392e1cf4",
+        "gitBlobSha1": "7d9bdc78463226d36cb16afc355b0ec8e73a11b3"
+      },
+      "predecessor": {
+        "bytes": 3014,
+        "sha256": "0662e066e3944db80444012df3ebe52bd983a28d64aaa16ac0ee8d0ff4bdf189",
+        "gitBlobSha1": "223d3b184202284810be01ac1128e107ca6ccb62"
+      },
+      "inverseEdits": [
+        {
+          "offset": 688,
+          "afterBytes": 141,
+          "beforeUtf8": "export async function assertSupplierVideoAuthority(db: DbClient, actor: SupplierVideoActor, capability: string | null) {\n"
+        },
+        {
+          "offset": 2345,
+          "afterBytes": 226,
+          "beforeUtf8": "    if (!granted.has(capability)) throw new AuthException('暂时没有权限访问', ApiErrorCode.ERR_AUTH);\n"
         }
       ]
     },

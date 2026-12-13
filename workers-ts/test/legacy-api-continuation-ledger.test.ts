@@ -33,7 +33,24 @@ it('reconciles the frozen authority with every method, handler and surface delta
     predecessorCommit: string; source: { current: { sha256: string }; inverseEdits: { after: string[]; before: string[] }[] };
   };
   expect(invoice.predecessorCommit).toBe(snapshot.baseline);
-  expect(invoice.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const waybill = JSON.parse(decoder.decode(read('test/fixtures/supplier-waybill-route-predecessor-20261213.json'))) as {
+    predecessorCommit: string; source: { current: { sha256: string }; predecessor: { sha256: string };
+      inverseEdits: { after: string[]; before: string[] }[] };
+  };
+  expect(waybill.predecessorCommit).toBe('b9fd7ba9169addd4641d087dbda2c824fe51c923');
+  expect(waybill.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(waybill.source.predecessor).toStrictEqual(invoice.source.current);
+  const waybillReads = Object.fromEntries(waybill.source.inverseEdits.flatMap(edit => {
+    expect(edit.before).toStrictEqual([]);
+    return edit.after.flatMap(line => {
+      const match = /^supplierapiRoutes\.get\('([^']+)', (SupplierWaybillRead\.[a-zA-Z]+)\);\n$/u.exec(line);
+      return match ? [['GET /supplierapi' + match[1], match[2]]] : [];
+    });
+  }));
+  expect(waybillReads).toStrictEqual({
+    'GET /supplierapi/order/sheet_info': 'SupplierWaybillRead.sheetInfo',
+    'GET /supplierapi/order/express/temp': 'SupplierWaybillRead.templates',
+  });
   const invoiceReads = Object.fromEntries(invoice.source.inverseEdits.flatMap(edit => {
     expect(edit.before).toStrictEqual([]);
     return edit.after.flatMap(line => {
@@ -56,7 +73,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? invoiceReads : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads } : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

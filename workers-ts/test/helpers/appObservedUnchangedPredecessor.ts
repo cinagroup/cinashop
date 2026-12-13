@@ -192,13 +192,13 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='dcd0b89796b13ab628fb08066d24e19d0b44551c907773f1d78983c84d27ae57')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='a9cbd34f5228c69a6d36c443901e9e93ad0853cfd0cfce818b1f93dc97a0896a')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3115,3119,3120,3122,3154,3181,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3399,3458,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3115,3119,3120,3122,3154,3181,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3399,3458,3523,3649,3656,3697,3708,3767,4175,4181,4190,4204,4213]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -225,7 +225,8 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
   return projectObservedByteEdits(predecessor,menuService,'user center menu');
  }
  if(row.priorSelection){
-  const selected = row.file==='workers-ts/src/routes/supplierapi.ts' && row.index===3012
+  const selected = (row.file==='workers-ts/src/routes/supplierapi.ts' && row.index===3012)
+    || (row.file==='workers-ts/src/services/supplier/SupplierPermissionService.ts' && row.index===3656)
     ? '3bff515e1af0eedb73d796e2e9ab1fc85520cd5a'
     : row.file==='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts' && row.index===3767
     ? '34394ce5e8de675c6fd6175683155bc37cf80712'

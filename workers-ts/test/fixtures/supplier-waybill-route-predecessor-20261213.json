@@ -1,0 +1,43 @@
+{
+  "schema": "supplier-waybill-route-predecessor/v1",
+  "predecessorCommit": "b9fd7ba9169addd4641d087dbda2c824fe51c923",
+  "predecessorTree": "62523ff7d9d84fd11aed4978eba7457141e265f4",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 28383,
+      "sha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
+      "gitBlobSha1": "50799f16160f2b54f34143a90f9a6b269e265d33"
+    },
+    "predecessor": {
+      "bytes": 27974,
+      "sha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
+      "gitBlobSha1": "7d0332348e4bebd36985df74acba52363e03f22d"
+    },
+    "inverseEdits": [
+      {
+        "start": 7,
+        "after": [
+          "import * as SupplierWaybillRead from '@/controllers/supplier/SupplierWaybillReadController';\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 76,
+        "after": [
+          "supplierapiRoutes.use('/order/sheet_info', SupplierWaybillRead.privateResponse);\n",
+          "supplierapiRoutes.use('/order/express/temp', SupplierWaybillRead.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 333,
+        "after": [
+          "supplierapiRoutes.get('/order/sheet_info', SupplierWaybillRead.sheetInfo);\n",
+          "supplierapiRoutes.get('/order/express/temp', SupplierWaybillRead.templates);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}
