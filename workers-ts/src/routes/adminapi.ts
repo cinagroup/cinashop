@@ -1847,6 +1847,7 @@ adminapiRoutes.get("/agent/division/statistics-screen/ranking", adminAuth, Admin
 adminapiRoutes.get("/agent/division/trend", adminAuth, AdminDivision.divisionTrend);
 adminapiRoutes.get("/agent/division/ranking", adminAuth, AdminDivision.divisionRanking);
 adminapiRoutes.get("/agent/division/apply/list", adminAuth, AdminDivision.applicationList);
+adminapiRoutes.get("/agent/division/apply/examine/:id/:type", privateExactAdminRead, adminAuth, AdminDivisionForm.review);
 adminapiRoutes.post("/agent/division/apply/examine/save", adminAuth, AdminDivision.applicationReview);
 adminapiRoutes.delete("/agent/division/apply/del/:id", adminAuth, AdminDivision.applicationDelete);
 adminapiRoutes.get("/notification/list", adminAuth, AdminNotification.templateList);

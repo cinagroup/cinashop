@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "851b3a7808c123905231f4d6057edf3c053f0ad05e42f3547d696ab55925e2fd",
+  "adminRoutesSha256": "2229f5235bdcded8354f1296f7e7f532cf096ee54de1f33382a296a2e59433ca",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3442,
-    "matched": 1488,
-    "executableMatched": 1467,
+    "ts": 3443,
+    "matched": 1489,
+    "executableMatched": 1468,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 400
+    "actionableMissing": 399
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1527,
-        "matched": 793,
-        "executableMatched": 778,
+        "ts": 1528,
+        "matched": 794,
+        "executableMatched": 779,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 360
+        "actionableMissing": 359
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -125,6 +125,7 @@
         "DELETE /adminapi/system/form/del/:id": "AdminLegacySystemForm.remove",
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
         "DELETE /adminapi/work/channel/cate/:id": "AdminWorkCategory.remove",
+        "GET /adminapi/agent/division/apply/examine/:id/:type": "AdminDivisionForm.review",
         "GET /adminapi/agent/division/form/:uid": "AdminDivisionForm.division",
         "GET /adminapi/agent/division_agent/form/:uid": "AdminDivisionForm.agent",
         "GET /adminapi/agent/division_staff/form/:uid": "AdminDivisionForm.staff",
@@ -475,7 +476,6 @@
         "DELETE /adminapi/work/channel/code/:id",
         "DELETE /adminapi/work/group_template_chat/:id",
         "GET /adminapi/agent/config/edit_basics",
-        "GET /adminapi/agent/division/apply/examine/:id/:type",
         "GET /adminapi/agent/get_level_form",
         "GET /adminapi/agent/look_code",
         "GET /adminapi/agent/look_h5_code",
@@ -1026,7 +1026,6 @@
           "DELETE /adminapi/product/product/thorough/:id",
           "DELETE /adminapi/user/user/:id",
           "GET /adminapi/agent/config/edit_basics",
-          "GET /adminapi/agent/division/apply/examine/:id/:type",
           "GET /adminapi/agent/get_level_form",
           "GET /adminapi/agent/look_code",
           "GET /adminapi/agent/look_h5_code",

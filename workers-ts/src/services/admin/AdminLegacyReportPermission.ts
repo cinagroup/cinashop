@@ -263,6 +263,13 @@ export function legacyReportPermission(method: string, path: string): string | n
       || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
     return valid ? 'activity.manage' : null;
   }
+  const application = /^\/adminapi\/agent\/division\/apply\/examine\/([^/]+)\/([^/]+)$/u.exec(path);
+  if (application) {
+    const [, id, type] = application;
+    const valid = (id === ':id' && type === ':type') ||
+      (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647 && (type === '0' || type === '1'));
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'division.manage' : null;
+  }
   const divisionForm = /^\/adminapi\/agent\/division(?:_agent|_staff)?\/form\/([^/]+)$/u.exec(path);
   if (divisionForm) {
     const uid = divisionForm[1];
