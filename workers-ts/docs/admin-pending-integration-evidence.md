@@ -1,5 +1,7 @@
 # 第八批后管理端设置、系统及外部服务证据
 
+第二十六和三十一批接入了 6 项，见[客服人员管理](admin-wechat-kefu-legacy-evidence.md)和[平台图片展示配置](admin-legacy-presentation-settings.md)。下表保留初次分组时的分母。
+
 本页保留当时的数字与证据。已接入的后续动作见[第十至十三批记录](legacy-api-continuation-20261211.md#第十至十三批的实际变更)，当前待补项以[逐条清单](../audit/legacy-api-continuation-20261211.json)为准。
 
 本页固定在 `cbbd8b55` 的[第八批余额](../audit/legacy-api-continuation-20261211.json)与[旧路由清单](../audit/legacy-route-authority.json)。将 `surfaces.admin.actionableRemaining` 按方法和完整路径逐项匹配，得到下表。文中省略 `/adminapi/` 前缀，数字引用清单条目的 `line`，资源展开以清单中的方法为准。这里只记录该批次的业务证据。新接入数量由后续实际测试和总账确定。

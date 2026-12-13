@@ -92,3 +92,11 @@
 | 1330 | `POST /adminapi/order/shipment_cancel_order/:id` | `shipmentCancelOrder` 不能仅按名称对应同城取消或面单撤销。[面单流程](../src/services/waybill/OrderWaybillJobService.ts)有独立的签发与结果确认。缺可取消业务实体、承运商回执、退款费用和超时恢复规则。 |
 | 1450、1451、1452 | `GET /adminapi/order/delivery_order/cancelForm/:id`<br>`POST /adminapi/order/delivery_order/cancel/:id`<br>`DELETE /adminapi/order/delivery_order/:id` | [同城读取](admin-city-delivery-records-legacy-contract.md)中的 ID 是发单尝试记录。[取消复核](admin-city-delivery-cancellation-contract-review-20261001.md)明确渠道的可取消时点、理由与收费方式各异，尚缺锁价、账户、超时恢复与原单状态回退依据。删除另缺在途回调及费用证据保留规则。不能通过隐藏记录实现取消，表单也不能直接给出零费用。 |
 | 1396、2515、1398、1440、2517 | `DELETE /adminapi/order/del/:id`<br>`DELETE /adminapi/supplier/order/del/:id`<br>`POST /adminapi/order/dels`<br>`POST /adminapi/order/batch/del_orders`<br>`POST /adminapi/supplier/order/dels` | [平台详情](admin-order-legacy-detail-reads.md)过滤买家删除与系统删除，[供应商记录](supplier-order-generations.md)的历史可见性不同。两条平台批量 POST 均指向 `del_orders`。缺单条删除标志、已完成及未结算准入、父子和售后保留范围、批量 ID 结构和部分失败策略，不能猜测软删除或物理删除。 |
+
+## 平台配送修订复核
+
+[已签入的管理端调用](../audit/delivery-author-source-binding-20261026.json)中，`view/admin/src/api/order.js` 第 229 行按订单编号请求配送表单。与供应商后台的 GET 一样，这条请求不能确定 PUT 的完整字段和代修权限。四条路径仍在待补清单。
+
+- [自营包裹读取](../src/services/admin/AdminLegacyOrderTrackingService.ts)和[供应商包裹校验](../src/services/admin/AdminSupplierTrackingScope.ts)能核对归属、商品和当前运单。查询权本身不允许修改运单号、变更承运商或重发货。
+- [供应商本人修订](../src/services/supplier/SupplierOrderDistributionService.ts#L105)在写入前锁定结算根单。平台需要明确的代修权限和绑定管理员、租户、叶子包裹及当前配送信息的版本。不能复用供应商的会话与版本。
+- 仍需确认部分发货、退款、面单、配送员、第三方回调和改号冲突的处理方式。对同城任务需在根单锁内使用[现有冲突检查](../src/services/order/CustomerCityFulfillmentFence.ts#L12)，缺少读取权限或仅安装部分结构时不能把查询失败当作没有任务。未授予附加的运行角色权限。
