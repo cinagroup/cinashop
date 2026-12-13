@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "53dde5079ae198fff38ec5a3d166c71d204daa0c88df4d8ed21df1086df8102a",
+  "adminRoutesSha256": "324d8f8f46d9ba859a01a5c133e4364afc3eb600cc18737768e61d18477b36e6",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3445,
-    "matched": 1491,
-    "executableMatched": 1470,
+    "ts": 3446,
+    "matched": 1492,
+    "executableMatched": 1471,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 397
+    "actionableMissing": 396
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1530,
-        "matched": 796,
-        "executableMatched": 781,
+        "ts": 1531,
+        "matched": 797,
+        "executableMatched": 782,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 357
+        "actionableMissing": 356
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -119,6 +119,7 @@
         "DELETE /adminapi/marketing/promotions/del/:id": "AdminLegacyPromotion.remove",
         "DELETE /adminapi/marketing/seckill/:id": "AdminSeckillActivity.legacyRemove",
         "DELETE /adminapi/marketing/seckill/time/:id": "AdminSeckillTime.legacyRemove",
+        "DELETE /adminapi/marketing/video/comment/:id": "AdminLegacyShortVideo.deleteComment",
         "DELETE /adminapi/setting/shipping_templates/del/:id": "AdminLegacyShippingTemplate.remove",
         "DELETE /adminapi/setting/sign_data/:id": "AdminLegacySignDay.remove",
         "DELETE /adminapi/store/store/del/:id": "AdminLegacyPickupStore.recycle",
@@ -455,7 +456,6 @@
         "DELETE /adminapi/diy/del/:id",
         "DELETE /adminapi/finance/recharge/:id",
         "DELETE /adminapi/live/goods/del/:id",
-        "DELETE /adminapi/marketing/video/comment/:id",
         "DELETE /adminapi/marketing/video/del/:id",
         "DELETE /adminapi/order/del/:id",
         "DELETE /adminapi/order/delivery_order/:id",
@@ -871,7 +871,6 @@
           "PUT /adminapi/setting/usermenu_data/set_status/:id/:status"
         ],
         "admin-video-agent-legacy-evidence.md": [
-          "DELETE /adminapi/marketing/video/comment/:id",
           "DELETE /adminapi/marketing/video/del/:id",
           "GET /adminapi/marketing/video/comment/fictitious/:video_id",
           "GET /adminapi/marketing/video/comment/get_reply/:id",

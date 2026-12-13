@@ -2065,6 +2065,7 @@ adminapiRoutes.get("/marketing/video/set_recommend/:id/:recommend", AdminLegacyS
 adminapiRoutes.get("/marketing/video/set_status/:id/:status", AdminLegacyShortVideo.confirmVisibility, adminAuth, AdminLegacyShortVideo.status);
 adminapiRoutes.get("/marketing/video/index", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.list);
 adminapiRoutes.get("/marketing/video/info/:id", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.info);
+adminapiRoutes.delete("/marketing/video/comment/:id", privateExactAdminWrite, adminAuth, AdminLegacyShortVideo.deleteComment);
 adminapiRoutes.get("/marketing/video/comment", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.comments);
 adminapiRoutes.get("/marketing/video/comment/reply/:id", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.replies);
 adminapiRoutes.get("/marketing/coupon/create/:type", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.createTemplate);

@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/marketing/video/comment/:id', group: 'activity', key: 'short_video_moderate.manage', label: '删除无子回复的平台短视频评论' },
   { path: '/adminapi/user/user/extend_info/:id', group: 'user', key: 'user_profile_choices.manage', label: '修改用户自定义单选资料' },
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
   { path: '/adminapi/app/wechat/kefu', group: 'service', key: 'service_directory.view', label: '查看平台客服人员' },
@@ -386,6 +387,12 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(themeWrite)) {
     const suffix = path.slice(themeWrite.length);
     return (suffix === ':status/:type' || /^[1-6]\/color_change$/u.test(suffix)) && method.toUpperCase() === 'PUT' ? 'theme_settings.manage' : null;
+  }
+  const moderation = /^\/adminapi\/marketing\/video\/comment\/([^/]+)$/u.exec(path);
+  if (moderation) {
+    const id = moderation[1];
+    const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && method.toUpperCase() === 'DELETE' ? 'short_video_moderate.manage' : null;
   }
   const clip = /^\/adminapi\/marketing\/video\/set_(recommend|status)\/(.*)$/u.exec(path);
   if (clip) {
