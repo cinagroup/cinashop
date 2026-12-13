@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '0010c3855302708e1de79b0655a2e5b1944b15462e8e8ebe93e088b697a3b530') {
+if (sha(operationsRaw) !== 'bcdd16159f6549f1620f8eb182455bf30c2bbb6f8676efc97df34e65db29c968') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -96,7 +96,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[5].predecessor.sha256 !== '45665ac63051776727f67efdb994f9e03333958beaa6f39f9f7c90802b053069'
   || operations.sources[6].predecessor.sha256 !== '4e7c0452cf39c0b9f26e16ef413a21c94415cf58876a6a741dd4046afcd82738'
   || operations.sources[7].predecessor.sha256 !== '16cee577838288e80ed4678fa548a7fa58ad047d070acd52a61efd6e012de61c'
-  || operations.report.insertions.length !== 328
+  || operations.report.insertions.length !== 329
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }

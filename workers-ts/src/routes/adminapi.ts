@@ -367,6 +367,7 @@ adminapiRoutes.get("/work/group_chat/member", privateExactAdminRead, adminAuth, 
 adminapiRoutes.get("/work/channel/code/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.channel);
 adminapiRoutes.get("/work/group_chat_auth/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.groupAuth);
 adminapiRoutes.get("/work/group_template/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.client);
+adminapiRoutes.get("/work/group_template_chat/getOwnerChatList", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.groupsByOwner);
 adminapiRoutes.get("/work/group_template_chat/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.chat);
 adminapiRoutes.get("/work/moment_list", privateExactAdminRead, adminAuth, AdminWorkMomentResult.list);
 adminapiRoutes.get("/work/channel/code", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.channels);

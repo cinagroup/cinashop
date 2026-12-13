@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "333775bbd4798300609086a6b9c96685cf37542d68b0bdd3d7e4e003320f32a8",
+  "adminRoutesSha256": "851b3a7808c123905231f4d6057edf3c053f0ad05e42f3547d696ab55925e2fd",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3441,
-    "matched": 1487,
-    "executableMatched": 1466,
+    "ts": 3442,
+    "matched": 1488,
+    "executableMatched": 1467,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 401
+    "actionableMissing": 400
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1526,
-        "matched": 792,
-        "executableMatched": 777,
+        "ts": 1527,
+        "matched": 793,
+        "executableMatched": 778,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 361
+        "actionableMissing": 360
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -331,6 +331,7 @@
         "GET /adminapi/work/group_template/:id": "AdminWorkTemplateHistory.client",
         "GET /adminapi/work/group_template_chat": "AdminLegacyWorkDirectory.templates",
         "GET /adminapi/work/group_template_chat/:id": "AdminWorkTemplateHistory.chat",
+        "GET /adminapi/work/group_template_chat/getOwnerChatList": "AdminWorkTemplateHistory.groupsByOwner",
         "GET /adminapi/work/moment_list": "AdminWorkMomentResult.list",
         "POST /adminapi/app/routine": "AdminLegacyWechatTemplateWrite.createRoutine",
         "POST /adminapi/app/wechat/keyword/:id": "AdminLegacyWechatContent.saveReply",
@@ -651,7 +652,6 @@
         "GET /adminapi/work/group_chat/statisticsList",
         "GET /adminapi/work/group_template/clientList/:id",
         "GET /adminapi/work/group_template/memberList/:id",
-        "GET /adminapi/work/group_template_chat/getOwnerChatList",
         "GET /adminapi/work/group_template_chat/groupChatList/:id",
         "GET /adminapi/work/group_template_chat/groupChatOwnerList/:id",
         "GET /adminapi/work/welcome/:id",
@@ -816,7 +816,6 @@
           "GET /adminapi/work/group_chat/statisticsList",
           "GET /adminapi/work/group_template/clientList/:id",
           "GET /adminapi/work/group_template/memberList/:id",
-          "GET /adminapi/work/group_template_chat/getOwnerChatList",
           "GET /adminapi/work/group_template_chat/groupChatList/:id",
           "GET /adminapi/work/group_template_chat/groupChatOwnerList/:id",
           "GET /adminapi/work/welcome/:id",

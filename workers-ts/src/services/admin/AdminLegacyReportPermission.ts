@@ -53,6 +53,7 @@ const reads = new Map([
   ['/adminapi/work/channel/code/:id', 'work_history.view'],
   ['/adminapi/work/group_chat_auth/:id', 'work_history.view'],
   ['/adminapi/work/group_template/:id', 'work_history.view'],
+  ['/adminapi/work/group_template_chat/getOwnerChatList', 'work_history.view'],
   ['/adminapi/work/group_template_chat/:id', 'work_history.view'],
   ['/adminapi/work/moment_list', 'work_history.view'],
   ['/adminapi/setting/group_all', 'group_definition.view'],
