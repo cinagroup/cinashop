@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "1ba8b708317fad8c243fa6a7052b8b1a7e859075beba9b1a5163c09877af8d2f",
+  "adminRoutesSha256": "e09240cf175ba319471afacb9d96db24701c56a27b45e31d9013e2276510e327",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3431,
-    "matched": 1477,
-    "executableMatched": 1456,
+    "ts": 3433,
+    "matched": 1479,
+    "executableMatched": 1458,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 411
+    "actionableMissing": 409
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1516,
-        "matched": 782,
-        "executableMatched": 767,
+        "ts": 1518,
+        "matched": 784,
+        "executableMatched": 769,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 371
+        "actionableMissing": 369
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -231,6 +231,8 @@
         "GET /adminapi/marketing/video/comment/reply/:id": "AdminLegacyShortVideo.replies",
         "GET /adminapi/marketing/video/index": "AdminLegacyShortVideo.list",
         "GET /adminapi/marketing/video/info/:id": "AdminLegacyShortVideo.info",
+        "GET /adminapi/marketing/video/set_recommend/:id/:recommend": "AdminLegacyShortVideo.recommend",
+        "GET /adminapi/marketing/video/set_status/:id/:status": "AdminLegacyShortVideo.status",
         "GET /adminapi/menus": "AdminLegacyHeader.menus",
         "GET /adminapi/order/delivery_order/info/:id": "AdminCityDeliveryRecords.detail",
         "GET /adminapi/order/delivery_order/list": "AdminCityDeliveryRecords.records",
@@ -520,8 +522,6 @@
         "GET /adminapi/marketing/point_record",
         "GET /adminapi/marketing/video/comment/fictitious/:video_id",
         "GET /adminapi/marketing/video/comment/get_reply/:id",
-        "GET /adminapi/marketing/video/set_recommend/:id/:recommend",
-        "GET /adminapi/marketing/video/set_status/:id/:status",
         "GET /adminapi/marketing/video/take_down/:id",
         "GET /adminapi/marketing/video/verify/:id/:verify",
         "GET /adminapi/menusList",
@@ -878,8 +878,6 @@
           "GET /adminapi/agent/stair/order/statistics",
           "GET /adminapi/marketing/video/comment/fictitious/:video_id",
           "GET /adminapi/marketing/video/comment/get_reply/:id",
-          "GET /adminapi/marketing/video/set_recommend/:id/:recommend",
-          "GET /adminapi/marketing/video/set_status/:id/:status",
           "GET /adminapi/marketing/video/take_down/:id",
           "GET /adminapi/marketing/video/verify/:id/:verify",
           "POST /adminapi/marketing/video/comment/reply/:id",

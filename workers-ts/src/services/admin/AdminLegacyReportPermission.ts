@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/marketing/video/set_recommend/:id/:recommend', group: 'activity', key: 'short_video_curate.manage', label: '管理平台短视频推荐和展示' },
   { path: '/adminapi/marketing/video/index', group: 'activity', key: 'short_video.view', label: '查看平台公开短视频' },
   { path: '/adminapi/marketing/video/comment', group: 'activity', key: 'short_video_comment.view', label: '查看平台公开短视频评论' },
   { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
@@ -361,6 +362,12 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(themeWrite)) {
     const suffix = path.slice(themeWrite.length);
     return (suffix === ':status/:type' || /^[1-6]\/color_change$/u.test(suffix)) && method.toUpperCase() === 'PUT' ? 'theme_settings.manage' : null;
+  }
+  const clip = /^\/adminapi\/marketing\/video\/set_(recommend|status)\/(.*)$/u.exec(path);
+  if (clip) {
+    const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(clip[2]);
+    const valid = clip[2] === ':id/:' + clip[1] || (match && Number(match[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'GET' ? 'short_video_curate.manage' : null;
   }
   const marketing = /^\/adminapi\/marketing\/(activity_frame|activity_background|discounts)\/set_status\/(.*)$/u.exec(path);
   if (marketing) {

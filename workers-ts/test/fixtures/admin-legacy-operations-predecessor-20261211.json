@@ -6,9 +6,9 @@
     {
       "file": "workers-ts/src/routes/adminapi.ts",
       "current": {
-        "bytes": 186147,
-        "sha256": "1ba8b708317fad8c243fa6a7052b8b1a7e859075beba9b1a5163c09877af8d2f",
-        "gitBlobSha1": "48dadbb9b73078ea2c956b3f3804c41d9c602380"
+        "bytes": 186450,
+        "sha256": "e09240cf175ba319471afacb9d96db24701c56a27b45e31d9013e2276510e327",
+        "gitBlobSha1": "c2e21b3a609d87b9451871197843270ad3e16738"
       },
       "predecessor": {
         "bytes": 140882,
@@ -383,11 +383,11 @@
         },
         {
           "offset": 182517,
-          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL2luZGV4IiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5U2hvcnRWaWRlby5saXN0KTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL2luZm8vOmlkIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5U2hvcnRWaWRlby5pbmZvKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL2NvbW1lbnQiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5MZWdhY3lTaG9ydFZpZGVvLmNvbW1lbnRzKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL2NvbW1lbnQvcmVwbHkvOmlkIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5U2hvcnRWaWRlby5yZXBsaWVzKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvdXBvbi9jcmVhdGUvOnR5cGUiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5MZWdhY3lNYXJrZXRpbmdGb3JtLmNyZWF0ZVRlbXBsYXRlKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvdXBvbi9pc3N1ZS86aWQiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5MZWdhY3lNYXJrZXRpbmdGb3JtLnB1Ymxpc2hUZW1wbGF0ZSk7CmFkbWluYXBpUm91dGVzLmdldCgiL21hcmtldGluZy9jb3Vwb24vcmVsZWFzZWQvOmlkL3N0YXR1cyIsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkxlZ2FjeU1hcmtldGluZ0Zvcm0uaXNzdWVTdGF0dXMpOwo=",
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL3NldF9yZWNvbW1lbmQvOmlkLzpyZWNvbW1lbmQiLCBBZG1pbkxlZ2FjeVNob3J0VmlkZW8uY29uZmlybVJlY29tbWVuZGF0aW9uLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5U2hvcnRWaWRlby5yZWNvbW1lbmQpOwphZG1pbmFwaVJvdXRlcy5nZXQoIi9tYXJrZXRpbmcvdmlkZW8vc2V0X3N0YXR1cy86aWQvOnN0YXR1cyIsIEFkbWluTGVnYWN5U2hvcnRWaWRlby5jb25maXJtVmlzaWJpbGl0eSwgYWRtaW5BdXRoLCBBZG1pbkxlZ2FjeVNob3J0VmlkZW8uc3RhdHVzKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL2luZGV4IiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5U2hvcnRWaWRlby5saXN0KTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL2luZm8vOmlkIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5U2hvcnRWaWRlby5pbmZvKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL2NvbW1lbnQiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5MZWdhY3lTaG9ydFZpZGVvLmNvbW1lbnRzKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL3ZpZGVvL2NvbW1lbnQvcmVwbHkvOmlkIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5U2hvcnRWaWRlby5yZXBsaWVzKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvdXBvbi9jcmVhdGUvOnR5cGUiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5MZWdhY3lNYXJrZXRpbmdGb3JtLmNyZWF0ZVRlbXBsYXRlKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvdXBvbi9pc3N1ZS86aWQiLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5MZWdhY3lNYXJrZXRpbmdGb3JtLnB1Ymxpc2hUZW1wbGF0ZSk7CmFkbWluYXBpUm91dGVzLmdldCgiL21hcmtldGluZy9jb3Vwb24vcmVsZWFzZWQvOmlkL3N0YXR1cyIsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkxlZ2FjeU1hcmtldGluZ0Zvcm0uaXNzdWVTdGF0dXMpOwo=",
           "beforeBase64": ""
         },
         {
-          "offset": 183519,
+          "offset": 183822,
           "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvdXBvbi9ncmFudCIsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkNvdXBvbklzc3VlLmxpc3QpOwphZG1pbmFwaVJvdXRlcy5nZXQoIi9tYXJrZXRpbmcvY291cG9uL2NvcHkvOmlkIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluQ291cG9uSXNzdWUuY29weSk7CmFkbWluYXBpUm91dGVzLmdldCgiL21hcmtldGluZy9jb3Vwb24vcmVsZWFzZWQvaXNzdWVfbG9nLzppZCIsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkNvdXBvbklzc3VlLmNsYWltcyk7CmFkbWluYXBpUm91dGVzLmdldCgiL21hcmtldGluZy9jb3Vwb24vdXNlciIsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkxlZ2FjeUNvdXBvbi5yZWNvcmRzKTsKYWRtaW5hcGlSb3V0ZXMucG9zdCgiL21hcmtldGluZy9jb3Vwb24vc2F2ZV9jb3Vwb24iLCBwcml2YXRlRXhhY3RBZG1pbldyaXRlLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5Q291cG9uLmNyZWF0ZUlzc3VlKTsKYWRtaW5hcGlSb3V0ZXMucHV0KCIvbWFya2V0aW5nL2NvdXBvbi9yZWxlYXNlZC9zdGF0dXMvOmlkIiwgcHJpdmF0ZUV4YWN0QWRtaW5Xcml0ZSwgYWRtaW5BdXRoLCBBZG1pbkxlZ2FjeUNvdXBvbi5pc3N1ZVN0YXR1cyk7CmFkbWluYXBpUm91dGVzLmRlbGV0ZSgiL21hcmtldGluZy9jb3Vwb24vcmVsZWFzZWQvOmlkIiwgcHJpdmF0ZUV4YWN0QWRtaW5Xcml0ZSwgYWRtaW5BdXRoLCBBZG1pbkxlZ2FjeUNvdXBvbi5yZW1vdmVJc3N1ZSk7CmFkbWluYXBpUm91dGVzLnBvc3QoIi9tYXJrZXRpbmcvY291cG9uL3NhdmUiLCBwcml2YXRlRXhhY3RBZG1pbldyaXRlLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5Q291cG9uLmNyZWF0ZVRlbXBsYXRlKTsKYWRtaW5hcGlSb3V0ZXMuZ2V0KCIvbWFya2V0aW5nL2NvdXBvbi9zdGF0dXMvOmlkLzpzdGF0dXMiLCBBZG1pbkxlZ2FjeU9mZmVyU3RhdHVzLnByaXZhdGVDb3Vwb24sIGFkbWluQXV0aCwgQWRtaW5MZWdhY3lPZmZlclN0YXR1cy5jb3Vwb24pOwphZG1pbmFwaVJvdXRlcy5wdXQoIi9tYXJrZXRpbmcvY291cG9uL3N0YXR1cy86aWQiLCBwcml2YXRlRXhhY3RBZG1pbldyaXRlLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5Q291cG9uLmludmFsaWRhdGVUZW1wbGF0ZSk7CmFkbWluYXBpUm91dGVzLmRlbGV0ZSgiL21hcmtldGluZy9jb3Vwb24vZGVsLzppZCIsIHByaXZhdGVFeGFjdEFkbWluV3JpdGUsIGFkbWluQXV0aCwgQWRtaW5MZWdhY3lDb3Vwb24ucmVtb3ZlVGVtcGxhdGUpOwphZG1pbmFwaVJvdXRlcy5wb3N0KCIvbWFya2V0aW5nL2NvdXBvbi9pc3N1ZS86aWQiLCBwcml2YXRlRXhhY3RBZG1pbldyaXRlLCBhZG1pbkF1dGgsIEFkbWluTGVnYWN5Q291cG9uLnB1Ymxpc2hUZW1wbGF0ZSk7Cg==",
           "beforeBase64": ""
         }
@@ -636,9 +636,9 @@
   ],
   "report": {
     "current": {
-      "bytes": 853048,
-      "sha256": "926ddd494bfd206ed36a10253380b7901900e19d21cf5df41acc356ba2090283",
-      "gitBlobSha1": "937d29f88de162d7f7ad8eea3200da085e09b089"
+      "bytes": 853479,
+      "sha256": "b1e1023faf3976aeac873686b1b1128c5da7d4a5fcfe471909b0c2d65e1b6102",
+      "gitBlobSha1": "6536d9fd7b73fb950c5af100d806ff2e80d4fc72"
     },
     "predecessor": {
       "bytes": 788963,
@@ -646,9 +646,9 @@
       "gitBlobSha1": "93b23e5172d16fe96ce67169101f3bef3833927a"
     },
     "routeFile": "workers-ts/src/routes/adminapi.ts",
-    "currentBackendSha256": "1ba8b708317fad8c243fa6a7052b8b1a7e859075beba9b1a5163c09877af8d2f",
+    "currentBackendSha256": "e09240cf175ba319471afacb9d96db24701c56a27b45e31d9013e2276510e327",
     "predecessorBackendSha256": "c9a57d007cab46b11398805db5ef057c8d847e4a92e83f61cd96880884fcb79a",
-    "currentRouteCount": 2434,
+    "currentRouteCount": 2436,
     "predecessorRouteCount": 2116,
     "insertions": [
       {
@@ -3645,9 +3645,9 @@
         "index": 1486,
         "route": {
           "method": "GET",
-          "path": "/marketing/video/index",
+          "path": "/marketing/video/set_recommend/:id/:recommend",
           "line": 2050,
-          "handler": "AdminLegacyShortVideo.list",
+          "handler": "AdminLegacyShortVideo.recommend",
           "availability": "executable"
         }
       },
@@ -3655,9 +3655,9 @@
         "index": 1487,
         "route": {
           "method": "GET",
-          "path": "/marketing/video/info/:id",
+          "path": "/marketing/video/set_status/:id/:status",
           "line": 2051,
-          "handler": "AdminLegacyShortVideo.info",
+          "handler": "AdminLegacyShortVideo.status",
           "availability": "executable"
         }
       },
@@ -3665,9 +3665,9 @@
         "index": 1488,
         "route": {
           "method": "GET",
-          "path": "/marketing/video/comment",
+          "path": "/marketing/video/index",
           "line": 2052,
-          "handler": "AdminLegacyShortVideo.comments",
+          "handler": "AdminLegacyShortVideo.list",
           "availability": "executable"
         }
       },
@@ -3675,9 +3675,9 @@
         "index": 1489,
         "route": {
           "method": "GET",
-          "path": "/marketing/video/comment/reply/:id",
+          "path": "/marketing/video/info/:id",
           "line": 2053,
-          "handler": "AdminLegacyShortVideo.replies",
+          "handler": "AdminLegacyShortVideo.info",
           "availability": "executable"
         }
       },
@@ -3685,9 +3685,9 @@
         "index": 1490,
         "route": {
           "method": "GET",
-          "path": "/marketing/coupon/create/:type",
+          "path": "/marketing/video/comment",
           "line": 2054,
-          "handler": "AdminLegacyMarketingForm.createTemplate",
+          "handler": "AdminLegacyShortVideo.comments",
           "availability": "executable"
         }
       },
@@ -3695,9 +3695,9 @@
         "index": 1491,
         "route": {
           "method": "GET",
-          "path": "/marketing/coupon/issue/:id",
+          "path": "/marketing/video/comment/reply/:id",
           "line": 2055,
-          "handler": "AdminLegacyMarketingForm.publishTemplate",
+          "handler": "AdminLegacyShortVideo.replies",
           "availability": "executable"
         }
       },
@@ -3705,9 +3705,19 @@
         "index": 1492,
         "route": {
           "method": "GET",
-          "path": "/marketing/coupon/released/:id/status",
+          "path": "/marketing/coupon/create/:type",
           "line": 2056,
-          "handler": "AdminLegacyMarketingForm.issueStatus",
+          "handler": "AdminLegacyMarketingForm.createTemplate",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 1493,
+        "route": {
+          "method": "GET",
+          "path": "/marketing/coupon/issue/:id",
+          "line": 2057,
+          "handler": "AdminLegacyMarketingForm.publishTemplate",
           "availability": "executable"
         }
       },
@@ -3715,19 +3725,9 @@
         "index": 1494,
         "route": {
           "method": "GET",
-          "path": "/marketing/coupon/grant",
+          "path": "/marketing/coupon/released/:id/status",
           "line": 2058,
-          "handler": "AdminCouponIssue.list",
-          "availability": "executable"
-        }
-      },
-      {
-        "index": 1495,
-        "route": {
-          "method": "GET",
-          "path": "/marketing/coupon/copy/:id",
-          "line": 2059,
-          "handler": "AdminCouponIssue.copy",
+          "handler": "AdminLegacyMarketingForm.issueStatus",
           "availability": "executable"
         }
       },
@@ -3735,9 +3735,9 @@
         "index": 1496,
         "route": {
           "method": "GET",
-          "path": "/marketing/coupon/released/issue_log/:id",
+          "path": "/marketing/coupon/grant",
           "line": 2060,
-          "handler": "AdminCouponIssue.claims",
+          "handler": "AdminCouponIssue.list",
           "availability": "executable"
         }
       },
@@ -3745,88 +3745,108 @@
         "index": 1497,
         "route": {
           "method": "GET",
-          "path": "/marketing/coupon/user",
+          "path": "/marketing/coupon/copy/:id",
           "line": 2061,
-          "handler": "AdminLegacyCoupon.records",
+          "handler": "AdminCouponIssue.copy",
           "availability": "executable"
         }
       },
       {
         "index": 1498,
         "route": {
-          "method": "POST",
-          "path": "/marketing/coupon/save_coupon",
+          "method": "GET",
+          "path": "/marketing/coupon/released/issue_log/:id",
           "line": 2062,
-          "handler": "AdminLegacyCoupon.createIssue",
+          "handler": "AdminCouponIssue.claims",
           "availability": "executable"
         }
       },
       {
         "index": 1499,
         "route": {
-          "method": "PUT",
-          "path": "/marketing/coupon/released/status/:id",
+          "method": "GET",
+          "path": "/marketing/coupon/user",
           "line": 2063,
-          "handler": "AdminLegacyCoupon.issueStatus",
+          "handler": "AdminLegacyCoupon.records",
           "availability": "executable"
         }
       },
       {
         "index": 1500,
         "route": {
-          "method": "DELETE",
-          "path": "/marketing/coupon/released/:id",
+          "method": "POST",
+          "path": "/marketing/coupon/save_coupon",
           "line": 2064,
-          "handler": "AdminLegacyCoupon.removeIssue",
+          "handler": "AdminLegacyCoupon.createIssue",
           "availability": "executable"
         }
       },
       {
         "index": 1501,
         "route": {
-          "method": "POST",
-          "path": "/marketing/coupon/save",
+          "method": "PUT",
+          "path": "/marketing/coupon/released/status/:id",
           "line": 2065,
-          "handler": "AdminLegacyCoupon.createTemplate",
+          "handler": "AdminLegacyCoupon.issueStatus",
           "availability": "executable"
         }
       },
       {
         "index": 1502,
         "route": {
-          "method": "GET",
-          "path": "/marketing/coupon/status/:id/:status",
+          "method": "DELETE",
+          "path": "/marketing/coupon/released/:id",
           "line": 2066,
-          "handler": "AdminLegacyOfferStatus.coupon",
+          "handler": "AdminLegacyCoupon.removeIssue",
           "availability": "executable"
         }
       },
       {
         "index": 1503,
         "route": {
-          "method": "PUT",
-          "path": "/marketing/coupon/status/:id",
+          "method": "POST",
+          "path": "/marketing/coupon/save",
           "line": 2067,
-          "handler": "AdminLegacyCoupon.invalidateTemplate",
+          "handler": "AdminLegacyCoupon.createTemplate",
           "availability": "executable"
         }
       },
       {
         "index": 1504,
         "route": {
-          "method": "DELETE",
-          "path": "/marketing/coupon/del/:id",
+          "method": "GET",
+          "path": "/marketing/coupon/status/:id/:status",
           "line": 2068,
-          "handler": "AdminLegacyCoupon.removeTemplate",
+          "handler": "AdminLegacyOfferStatus.coupon",
           "availability": "executable"
         }
       },
       {
         "index": 1505,
         "route": {
+          "method": "PUT",
+          "path": "/marketing/coupon/status/:id",
+          "line": 2069,
+          "handler": "AdminLegacyCoupon.invalidateTemplate",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 1506,
+        "route": {
+          "method": "DELETE",
+          "path": "/marketing/coupon/del/:id",
+          "line": 2070,
+          "handler": "AdminLegacyCoupon.removeTemplate",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 1507,
+        "route": {
           "method": "POST",
           "path": "/marketing/coupon/issue/:id",
-          "line": 2069,
+          "line": 2071,
           "handler": "AdminLegacyCoupon.publishTemplate",
           "availability": "executable"
         }
@@ -4156,12 +4176,12 @@
       [
         1187,
         1188,
-        383
+        385
       ],
       [
         1188,
         1198,
-        395
+        397
       ],
       [
         1198,
