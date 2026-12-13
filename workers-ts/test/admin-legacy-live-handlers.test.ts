@@ -11,6 +11,7 @@ const ledger = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/le
   surfaces: { admin: { addedExecutable: Record<string, string> } };
 };
 const targets = new Map([
+  ['/adminapi/order/express/temp', '?com=SF'],
   ['/adminapi/user/member_card/set_status', '?card_batch_id=1&card_id=1&status=1'],
   ['/adminapi/user/member_batch/set_value/:id', '?field=status&value=1'],
   ['/adminapi/user/member_ship/set_ship_status', '?id=1&is_del=0'],

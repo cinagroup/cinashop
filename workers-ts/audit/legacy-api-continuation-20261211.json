@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "324d8f8f46d9ba859a01a5c133e4364afc3eb600cc18737768e61d18477b36e6",
+  "adminRoutesSha256": "a22433e1b9a1b94b02c49e34c44b1bd96a79b6359e507da12a7088826ed4948b",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3446,
-    "matched": 1492,
-    "executableMatched": 1471,
+    "ts": 3448,
+    "matched": 1494,
+    "executableMatched": 1473,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 396
+    "actionableMissing": 394
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1531,
-        "matched": 797,
-        "executableMatched": 782,
+        "ts": 1533,
+        "matched": 799,
+        "executableMatched": 784,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 356
+        "actionableMissing": 354
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -245,11 +245,13 @@
         "GET /adminapi/order/delivery_order/list": "AdminCityDeliveryRecords.records",
         "GET /adminapi/order/distribution_info": "AdminLegacyOrderPickingSheet.preview",
         "GET /adminapi/order/express/:id": "AdminLegacyOrderTracking.express",
+        "GET /adminapi/order/express/temp": "AdminLegacyWaybill.templates",
         "GET /adminapi/order/express_list": "AdminLegacyOrderRead.expressList",
         "GET /adminapi/order/info/:id": "AdminLegacyOrderRead.info",
         "GET /adminapi/order/invoice/chart": "AdminInvoice.chart",
         "GET /adminapi/order/invoice/list": "AdminInvoice.list",
         "GET /adminapi/order/invoice_order_info/:id": "AdminInvoice.orderInfo",
+        "GET /adminapi/order/sheet_info": "AdminLegacyWaybill.sheetInfo",
         "GET /adminapi/order/split_cart_info/:id": "AdminLegacyOrderRead.splitCart",
         "GET /adminapi/order/split_order/:id": "AdminLegacyOrderRead.split",
         "GET /adminapi/order/writeOff/cartInfo": "AdminLegacyOrderWriteoff.cartInfo",
@@ -543,7 +545,6 @@
         "GET /adminapi/order/delivery_order/cancelForm/:id",
         "GET /adminapi/order/distribution/:id",
         "GET /adminapi/order/expr/temp",
-        "GET /adminapi/order/express/temp",
         "GET /adminapi/order/hand/batch_delivery",
         "GET /adminapi/order/kuaidi_coms",
         "GET /adminapi/order/no_refund/:id",
@@ -551,7 +552,6 @@
         "GET /adminapi/order/print/:id",
         "GET /adminapi/order/refund/:id",
         "GET /adminapi/order/refund_integral/:id",
-        "GET /adminapi/order/sheet_info",
         "GET /adminapi/order/write/form/:id",
         "GET /adminapi/product/copy_config",
         "GET /adminapi/product/label_cate/:id",
@@ -1103,14 +1103,12 @@
           "GET /adminapi/order/delivery_order/cancelForm/:id",
           "GET /adminapi/order/distribution/:id",
           "GET /adminapi/order/expr/temp",
-          "GET /adminapi/order/express/temp",
           "GET /adminapi/order/hand/batch_delivery",
           "GET /adminapi/order/no_refund/:id",
           "GET /adminapi/order/order_dump/:order_id",
           "GET /adminapi/order/print/:id",
           "GET /adminapi/order/refund/:id",
           "GET /adminapi/order/refund_integral/:id",
-          "GET /adminapi/order/sheet_info",
           "GET /adminapi/order/write/form/:id",
           "GET /adminapi/refund/agree/:order_id",
           "GET /adminapi/refund/refund/:id",
