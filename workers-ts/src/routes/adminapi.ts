@@ -789,6 +789,8 @@ adminapiRoutes.get("/user/user", privateExactAdminRead, adminAuth, AdminCrud.adm
 adminapiRoutes.get("/user/user/type_header", privateExactAdminRead, adminAuth, AdminLegacyUserRead.sourceHeader);
 adminapiRoutes.get("/user/give_level/:id", privateExactAdminRead, adminAuth, AdminLegacyUserLevelGrant.form);
 adminapiRoutes.put("/user/save_give_level/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserLevelGrant.save);
+adminapiRoutes.get("/user/user/extend_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.choices);
+adminapiRoutes.post("/user/user/extend_info/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.saveChoices);
 adminapiRoutes.get("/user/user/:id/edit", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.edit);
 adminapiRoutes.put("/user/user/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.update);
 adminapiRoutes.get("/user/user/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.detail);

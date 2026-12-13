@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/user/user/extend_info/:id', group: 'user', key: 'user_profile_choices.manage', label: '修改用户自定义单选资料' },
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
   { path: '/adminapi/app/wechat/kefu', group: 'service', key: 'service_directory.view', label: '查看平台客服人员' },
   { path: '/adminapi/app/wechat/kefu/create', group: 'service', key: 'service_profile.manage', label: '选择客服候选用户和修改客服展示昵称' },
@@ -151,6 +152,7 @@ const reads = new Map([
 ]);
 const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/diy/update/name/:id', ['POST', 'dise.manage']],
+  ['/adminapi/user/user/extend_info/:id', ['POST', 'user_profile_choices.manage']],
   ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
   ['/adminapi/setting/notification/save', ['POST', 'notification.manage']],
