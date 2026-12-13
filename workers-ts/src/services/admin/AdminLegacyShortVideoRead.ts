@@ -2,10 +2,10 @@ import { and, desc, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
 import { storeProduct as product, video, videoComment } from '@/models/schema';
 import { publicProductPictures } from '@/services/activity/ProductAssetPolicy';
-import { legacyConfigEnabledWithPresence, legacyVideoProductIds } from '@/services/activity/ShortVideoService';
+import { legacyVideoProductIds } from '@/services/activity/ShortVideoService';
 import { publicDiyPresentationVideos } from '@/services/content/DiyPresentationVideoPolicy';
 import { parseCanonicalAttachmentId, signAttachmentReferences } from '@/services/system/AttachmentService';
-import { normalizeConfigScalar } from '@/utils/config';
+import { canCurate, videoEnabled, visibleVideoVersion } from './AdminLegacyShortVideoCuration';
 import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
@@ -130,18 +130,19 @@ async function catalogue(db: DbClient, q: Query) {
 export async function readShortVideo(container: Container, actor: AdminAuthorityActor, appKey: string, kind: VideoReport,
   params: URLSearchParams, pathId?: string) {
   const q = parse(kind, params, pathId);
-  const result = await adminReadSnapshot(container, async ({ db, systemConfigDao }) => {
+  const result = await adminReadSnapshot(container, async ({ db }) => {
     const live = await loadAdminAuthorityReadActor(db, actor, 'short_video.view');
     if (live.divisionId !== 0 || (live.level !== 0 && (!hasAdminPermission(live.keys, 'activity.view')
       || (q.discussion && !hasAdminPermission(live.keys, 'short_video_comment.view')))))
       throw new AuthException('无权查看平台短视频或评论', ApiErrorCode.ERR_AUTH);
-    const config = await systemConfigDao.getValuesWithPresence(['video_func_status']);
-    const setting = config.video_func_status;
-    const active = legacyConfigEnabledWithPresence(setting) &&
-      (!setting?.exists || ['1', 'true'].includes(normalizeConfigScalar(setting.value)));
+    const active = await videoEnabled(db);
     if (!active && kind !== 'list') throw missing();
     const page = q.discussion ? await discussion(db, q) : active ? await catalogue(db, q) :
       { count: 0, list: [], page: q.page, limit: q.limit };
+    if (kind === 'info' && canCurate(live)) {
+      const revision = await visibleVideoVersion(db, q.videoId, actor.id, appKey);
+      Object.assign(page.list[0], { revision });
+    }
     await assertAdminLegacyProductReadDeadline(db, actor);
     return page;
   }).catch(adminAuthorityWriteError);

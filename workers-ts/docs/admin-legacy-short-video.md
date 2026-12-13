@@ -24,4 +24,14 @@
 - 评论只投影记录和父子标识、视频编号、正文、点赞数、时间和回复数。SQL 不选择用户 ID、昵称、头像、IP、城市或会员资料。正文和描述超过 4096 字节或命中控制字符、链接、常见联系方式标记、长数字时置空并标记 content_hidden 或 desc_hidden。这是规则过滤，不能保证识别自由文本中的所有个人信息。
 - [独立后台实现](../src/services/admin/AdminLegacyShortVideoRead.ts)不写播放记录、用户关系、评论或计数，不联络远端或下载素材。[合成回归](../test/admin-legacy-short-video-http.test.ts)以真实 Hono、JWT、PGlite 和现有前台 listDiy 的公开字段验证，覆盖权限撤回、作用域、开关、素材归属、商品过滤、顺序和跨视频评论。
 
-其余 11 条短视频请求继续按[缺项记录](admin-video-agent-legacy-evidence.md)核对。没有开放未审核内容、发布、审核、下架、推荐、删除、冒用身份生成评论或以 GET 修改状态。
+## 推荐和展示
+
+旧管理端 [marketing.js 的已提交副本](../audit/bargain-records-source-binding-20261027.json) 第 993、1004 行分别由 videoSetStatus 和 videoSetRecommend 拼接 GET 路径。取值采用 [ShortVideoService](../src/services/activity/ShortVideoService.ts) 对 is_show 和 is_recommend 的 0、1 语义。只接平台已审核且未删记录，禁止将旧的 take_down 或 verify 当作显隐。这是有意收窄的本地操作合同。
+
+- GET `set_recommend/:id/:recommend` 只对展示中的视频生效。GET `set_status/:id/:status` 可隐藏，恢复时只接受同一操作员隐藏时收到的回执。两项均要求规范正 int32 编号及 0 或 1。推荐开启和显隐只允许无商品关联、平台本地封面和 MP4 均符合现行公开素材规则的记录。已展示视频允许移除旧推荐。
+- 仅限平台管理员。普通角色额外明确授予 short_video_curate.manage，并须有 short_video.view 和 activity.manage。目录权限、评论权限、旧数字菜单均不单独授予。具备全部权限的操作者从公开详情取得 revision。普通查看者响应不变。
+- 同源管理端需在明确确认后提交单个 Bearer、X-Admin-Revision 和 X-Confirm-Marketing-Status。后者分别为 `video_recommend:编号:目标值` 或 `video_status:编号:目标值`。拒绝 HEAD、预取、查询、正文、操作号和跨站请求。返回编号、两个开关及新 revision。禁止缓存。
+- 版本是管理员、视频及整行内容和行版本的 HMAC。隐藏后只在成功响应发放隐藏版本，无法从详情读取。隐藏回执丢失、操作员变化或任何后续修改均不能经本入口恢复。播放计数变化也要求重取版本。旧稿、已审核下架的记录没有这种回执。
+- [写事务](../src/services/admin/AdminLegacyShortVideoCuration.ts)在权限屏障内复核全局开关、锁定目标并检查素材，按版本更新单个字段。相同版本和相同状态不重复写日志。回读日志及整行其他字段、检查权限与期限，异常整体回滚。版本冲突为 409。合成 [HTTP 用例](../test/admin-legacy-video-curation-http.test.ts) 还核对前台装修列表和推荐筛选。
+
+其余 9 条短视频请求继续按[缺项记录](admin-video-agent-legacy-evidence.md)核对。未开放草稿发布、审核、强制下架、删除或代发评论。
