@@ -2,6 +2,7 @@ import { and, eq, sql, type SQLWrapper } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { workGroupTemplate as template } from '@/models/schema';
+import { ownerChats } from '@/services/admin/AdminLegacyWorkOwnerChats';
 import { historyEntries, historyLabel, readWorkHistory } from '@/services/admin/AdminLegacyWorkHistoryRead';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -48,3 +49,9 @@ function detail(type: 0 | 1) {
 
 export const client = detail(0);
 export const chat = detail(1);
+
+export async function groupsByOwner(c: Context<AppHonoEnv>) {
+  return jsonOk(c, await ownerChats(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, c.env, new URL(c.req.url).searchParams));
+}
