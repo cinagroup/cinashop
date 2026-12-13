@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/diy/get_info/:id', group: 'dise', key: 'diy_draft.view', label: '读取普通装修页的文字与排版草稿' },
   { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.view', label: '查看注册、等级激活和付费会员设置' },
   { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.manage', label: '管理注册、等级激活和付费会员设置' },
   { path: '/adminapi/order/sheet_info', group: 'waybill', key: 'waybill_sender.view', label: '查看平台面单默认发件资料' },
@@ -56,6 +57,7 @@ const reads = new Map([
   ['/adminapi/diy/get_by_category', 'dise.author_selection_view'],
   ['/adminapi/diy/newcomer_list', 'dise.author_selection_view'],
   ['/adminapi/diy/get_list', 'dise.view'],
+  ['/adminapi/diy/get_info/:id', 'diy_draft.view'],
   ['/adminapi/work/channel/code/:id', 'work_history.view'],
   ['/adminapi/work/group_chat_auth/:id', 'work_history.view'],
   ['/adminapi/work/group_template/:id', 'work_history.view'],

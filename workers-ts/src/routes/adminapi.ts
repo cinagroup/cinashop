@@ -1166,6 +1166,7 @@ adminapiRoutes.get("/diy/get_product", privateExactAdminRead, adminAuth, AdminLe
 adminapiRoutes.get("/diy/get_by_category", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.byCategory);
 adminapiRoutes.get("/diy/newcomer_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.newcomers);
 adminapiRoutes.post("/diy/update/name/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyRename.rename);
+adminapiRoutes.get("/diy/get_info/:id", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.draft);
 adminapiRoutes.get("/diy/get_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.pages);
 adminapiRoutes.get('/diy/get_product_category', AdminProductCategoryStyle.privateLegacyReadResponse, adminAuth, AdminProductCategoryStyle.legacyRead);
 adminapiRoutes.post("/diy/save_product_category", privateExactAdminWrite, adminAuth, AdminProductCategoryStyle.legacySave);

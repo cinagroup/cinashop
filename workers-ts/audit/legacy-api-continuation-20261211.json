@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "eb9e960ec7a445c7f69015ef0ca46109da58300c8f6e3f40624383d795c9b091",
+  "adminRoutesSha256": "de0bcd888069c32e1090097c1e4b0542a83a2f701708883f469faca209e187bc",
   "supplierRoutesSha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3452,
-    "matched": 1498,
-    "executableMatched": 1477,
+    "ts": 3453,
+    "matched": 1499,
+    "executableMatched": 1478,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 390
+    "actionableMissing": 389
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1535,
-        "matched": 801,
-        "executableMatched": 786,
+        "ts": 1536,
+        "matched": 802,
+        "executableMatched": 787,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 352
+        "actionableMissing": 351
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -172,6 +172,7 @@
         "GET /adminapi/diy/get_by_category": "AdminLegacyDiySelector.byCategory",
         "GET /adminapi/diy/get_category": "AdminLegacyDiySelector.categories",
         "GET /adminapi/diy/get_color_change/:type": "AdminLegacyDesignSettings.theme",
+        "GET /adminapi/diy/get_info/:id": "AdminLegacyDiySelector.draft",
         "GET /adminapi/diy/get_list": "AdminLegacyDiySelector.pages",
         "GET /adminapi/diy/get_member": "AdminLegacyMemberDesign.read",
         "GET /adminapi/diy/get_product": "AdminLegacyDiySelector.products",
@@ -505,7 +506,6 @@
         "GET /adminapi/crmeb_order/:orderId",
         "GET /adminapi/crmeb_product",
         "GET /adminapi/crmeb_verify",
-        "GET /adminapi/diy/get_info/:id",
         "GET /adminapi/diy/get_routine_code/:id",
         "GET /adminapi/diy/groom_list/:type",
         "GET /adminapi/diy/recovery/:id",
@@ -1026,7 +1026,6 @@
           "GET /adminapi/agent/look_h5_code",
           "GET /adminapi/agent/look_xcx_code",
           "GET /adminapi/agent/promoter/mode/:type",
-          "GET /adminapi/diy/get_info/:id",
           "GET /adminapi/diy/get_routine_code/:id",
           "GET /adminapi/diy/groom_list/:type",
           "GET /adminapi/diy/recovery/:id",
