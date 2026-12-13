@@ -28,6 +28,18 @@
 
 [专项合成 HTTP 测试](../test/admin-legacy-diy-selector-http.test.ts)使用真实 Hono 挂载、JWT、菜单与隔离 SQL，逐次核对表快照及连接关闭。测试编译当前装修作者的查询、选择保存和权益解析代码，仅在测试适配器中替换选择器目标地址，保留查询参数和原始响应。使用合成的跨商家、失效分类、重复关系、错配素材及撤权样本，防止漏出或扩大目录。
 
-[此前待证清单](admin-pending-growth-evidence.md#L82)中的 `get_info/:id` 仍缺可编辑内容和私有素材边界。[旧组件审计](../audit/php-ts-diy-commerce-20261021.json#L687)明确指出 `getGroomList` 在注释中，实际组件委托 `goodList`。[前台推荐](../src/controllers/api/v1/ProductController.ts#L251)和[运营图合同](admin-operational-group-data-20261013.md#L11)能确认前台类型 1 至 4 的横幅和会员类型 5 的独立分页，仍缺后台 `groom_list/:type` 对应的调用、横幅范围和会员价口径。保存、改名、删除、状态、恢复、默认数据和小程序码仍需原写入条件、版本保护、渠道授权或确认协议。本批没有接入这些动作。
+[此前待证清单](admin-pending-growth-evidence.md#L82)中的 `get_info/:id` 在第三十六批接入下面的普通草稿读取。涉及私有素材的页面仍不开放。[旧组件审计](../audit/php-ts-diy-commerce-20261021.json#L687)明确指出 `getGroomList` 在注释中，实际组件委托 `goodList`。[前台推荐](../src/controllers/api/v1/ProductController.ts#L251)和[运营图合同](admin-operational-group-data-20261013.md#L11)能确认前台类型 1 至 4 的横幅和会员类型 5 的独立分页，仍缺后台 `groom_list/:type` 对应的调用、横幅范围和会员价口径。保存、改名、删除、状态、恢复、默认数据和小程序码仍需原写入条件、版本保护、渠道授权或确认协议。本批没有接入这些动作。
 
 第十八批已按[停用普通页面的版本化更名合同](admin-legacy-diy-rename.md)接入 update/name/:id。该动作不更改组件内容或发布状态。
+
+
+## 普通草稿详情
+
+[原第 530 行](../audit/legacy-route-authority.json#L6451)给出 `Diy/getInfo`，对应 GET `/adminapi/diy/get_info/:id`。读取用目录中的规范正整数 ID，不接受查询、请求体或商家覆盖头。返回结构取自[现代详情来源](../src/controllers/api/v1/AdminCrudController.ts#L2189)和[编辑器实际赋值](../../view/admin-ts/src/pages/content/DiseList.vue#L299)。旧页面完整字段别名没有逐字凭据。
+
+[读取服务](../src/services/admin/AdminLegacyDiyDraft.ts)只读平台未删、停用、隐藏、非 1 号且模板名为空的普通 DIY 页面，类型限 1 或 2。普通管理员需要 dise.manage 和显式的 diy_draft.view，事业部和仅有旧菜单的身份不可用。封面、模板默认值不入响应。独立 content 和背景图必须为空，图片开关必须关闭。目标不存在或超出这些边界按 404 处理。读取采用只读快照，返回前复核凭证期限。
+
+- data 是单条页面记录，含名称、标题、组件字符串 value、独立 content、显示和背景字段、类型、版本、时间与保护状态。可供[页面设置](../../view/admin-ts/src/utils/diyPageSettingsEditor.ts)及[重命名](admin-legacy-diy-rename.md)使用。
+- 组件限[编辑器创建的完整结构](../../view/admin-ts/src/utils/diyPresentationEditor.ts#L33)中的 titles、blankPage、guide。按[实际属性控件](../../view/admin-ts/src/components/content/DiyPresentationEditor.vue#L107)检查标题、更多文字、线条、对齐、颜色、边距及圆角。链接限空串。按原样保留经验证的非负尺寸数字或十进制字符串，以及组件 JSON 排版。
+- 本入口对 value 设 2,000,000 字节和 256 块上限。损坏的颜色、未知组件和字段、重复键或时间标识、富文本、视频和未核实的链接整页拒绝，返回 409。不能通过忽略未知组件提供可覆盖原内容的残缺详情。
+- [隔离联测](../test/admin-legacy-diy-draft-http.test.ts)编译现有管理端组件和页面设置代码，生成草稿，核对旧入口、现代背景色补丁和既有改名回执。测试还覆盖身份撤回、复制数字菜单、保留字段、跨域拒绝和读前读后库表一致。现行页面仍走原编辑器。没有接通旧整页保存、发布、删除或恢复。

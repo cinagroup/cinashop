@@ -2,6 +2,8 @@ import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { adminDiseDeletionProtectionReason } from './AdminCrudController';
 import { diyNewcomers, diyPages, diyTargets, type Selector } from '@/services/admin/AdminLegacyDiySelector';
+import { diyDraft } from '@/services/admin/AdminLegacyDiyDraft';
+import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
 type C = Context<AppHonoEnv>;
@@ -27,4 +29,13 @@ export async function pages(c: C) {
 
 export async function newcomers(c: C) {
   return jsonOk(c, await diyNewcomers(c.get('container'), actor(c), c.env.APP_KEY, new URL(c.req.url).searchParams));
+}
+
+export async function draft(c: C) {
+  if (new URL(c.req.url).search || ['x-store-id', 'x-merchant-id', 'x-supplier-id'].some(key => c.req.raw.headers.has(key)))
+    throw new ValidateException('装修草稿不接受查询参数或主体覆盖');
+  const result = await diyDraft(c.get('container'), actor(c), Number(c.req.param('id')));
+  const reason = adminDiseDeletionProtectionReason({ id: result.id, type: result.type, status: result.status,
+    isDiy: result.is_diy, templateName: result.template_name });
+  return jsonOk(c, { ...result, delete_protected: reason !== null, delete_protection_reason: reason ?? '' });
 }
