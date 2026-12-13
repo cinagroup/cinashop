@@ -2,6 +2,8 @@
 
 第二十五、二十七、二十八和三十批接入了 7 项，涉及[短视频](admin-legacy-short-video.md)、[推广员下级付款](admin-legacy-promoter-directory.md)、[用户扩展资料](admin-legacy-user-profile.md)及[代理商申请审核表单](admin-legacy-division-role-forms.md)。下表保留初次分组时的分母。
 
+第三十二批接入[没有子回复的评论删除](admin-legacy-short-video.md)，第三十六批接入[普通装修草稿详情](admin-legacy-diy-selectors.md#普通草稿详情)。富文本、视频和其他组件不能靠删掉字段后回传来代替草稿详情。
+
 本页保留当时的数字与证据。已接入的后续动作见[第十至十三批记录](legacy-api-continuation-20261211.md#第十至十三批的实际变更)，当前待补项以[逐条清单](../audit/legacy-api-continuation-20261211.json)为准。
 
 第十七至十九批补入[商品规格](admin-legacy-product-attributes.md)、[装修选择器](admin-legacy-diy-selectors.md)、[页面重命名](admin-legacy-diy-rename.md)、[用户昵称](admin-legacy-user-profile.md)和[推广名册及下级](admin-legacy-promoter-directory.md)。
