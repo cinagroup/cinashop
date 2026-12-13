@@ -243,7 +243,7 @@ export function normalizeRegisterConfig(input: Record<string, unknown>): Normali
   return { values, agreement, products: normalizeProducts(input.product) };
 }
 
-function parseStoredValue(key: RegisterConfigKey, value: string | undefined): unknown {
+export function parseStoredValue(key: RegisterConfigKey, value: string | undefined): unknown {
   if (value === undefined) return DEFAULTS[key];
   const normalized = normalizeConfigScalar(value);
   if (key === "routine_auth_type" || key === "register_give_coupon") {
@@ -355,6 +355,55 @@ function selectedBaseSku(index: ReturnType<typeof indexBaseSkus>, suk: string): 
   if (base && index.byUnique.get(adminBaseSkuUnique(base.unique))?.length !== 1)
     throw new ValidateException("新人专享基础规格标识无效或重复，请重新选择商品");
   return base;
+}
+
+/** Write only platform settings and the agreement. The caller owns the
+ * register lock and the transaction and decides whether to replace the catalog. */
+export async function writeRegisterSettings(tx: DbClient, normalized: NormalizedRegisterConfig, now: number) {
+  const configs = await tx
+    .select({ id: systemConfig.id, menuName: systemConfig.menuName })
+    .from(systemConfig)
+    .where(and(eq(systemConfig.isStore, 0), inArray(systemConfig.menuName, [...REGISTER_CONFIG_KEYS])))
+    .orderBy(asc(systemConfig.id))
+    .for("update");
+  const existing = new Map<string, number[]>();
+  for (const config of configs) {
+    existing.set(config.menuName, [...(existing.get(config.menuName) ?? []), config.id]);
+  }
+  for (const key of REGISTER_CONFIG_KEYS) {
+    const value = JSON.stringify(normalized.values[key]);
+    const ids = existing.get(key) ?? [];
+    if (ids.length) {
+      await tx.update(systemConfig).set({ value }).where(inArray(systemConfig.id, ids));
+    } else {
+      await tx.insert(systemConfig).values({
+        isStore: 0,
+        menuName: key,
+        type: "text",
+        inputType: "input",
+        configTabId: 0,
+        parameter: "",
+        uploadType: 1,
+        required: "",
+        width: 0,
+        high: 0,
+        value,
+        info: CONFIG_INFO[key],
+        desc: CONFIG_INFO[key],
+        sort: 0,
+        status: 0,
+      });
+    }
+  }
+  await tx.insert(legacyCache).values({
+    key: "newcomer_agreement",
+    result: JSON.stringify(normalized.agreement),
+    expireTime: 0,
+    addTime: now,
+  }).onConflictDoUpdate({
+    target: legacyCache.key,
+    set: { result: JSON.stringify(normalized.agreement), expireTime: 0, addTime: now },
+  });
 }
 
 export class AdminNewcomerService {
@@ -609,58 +658,15 @@ export class AdminNewcomerService {
     await withTx(this.container, async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('admin-newcomer-register-config'))`);
 
-      const configs = await tx
-        .select({ id: systemConfig.id, menuName: systemConfig.menuName })
-        .from(systemConfig)
-        .where(and(eq(systemConfig.isStore, 0), inArray(systemConfig.menuName, [...REGISTER_CONFIG_KEYS])))
-        .orderBy(asc(systemConfig.id))
-        .for("update");
-      const existing = new Map<string, number[]>();
-      for (const config of configs) {
-        existing.set(config.menuName, [...(existing.get(config.menuName) ?? []), config.id]);
-      }
-      for (const key of REGISTER_CONFIG_KEYS) {
-        const value = JSON.stringify(normalized.values[key]);
-        const ids = existing.get(key) ?? [];
-        if (ids.length) {
-          await tx.update(systemConfig).set({ value }).where(inArray(systemConfig.id, ids));
-        } else {
-          await tx.insert(systemConfig).values({
-            isStore: 0,
-            menuName: key,
-            type: "text",
-            inputType: "input",
-            configTabId: 0,
-            parameter: "",
-            uploadType: 1,
-            required: "",
-            width: 0,
-            high: 0,
-            value,
-            info: CONFIG_INFO[key],
-            desc: CONFIG_INFO[key],
-            sort: 0,
-            status: 0,
-          });
-        }
-      }
-      await tx.insert(legacyCache).values({
-        key: "newcomer_agreement",
-        result: JSON.stringify(normalized.agreement),
-        expireTime: 0,
-        addTime: now,
-      }).onConflictDoUpdate({
-        target: legacyCache.key,
-        set: { result: JSON.stringify(normalized.agreement), expireTime: 0, addTime: now },
-      });
-
+      await writeRegisterSettings(tx, normalized, now);
       await this.replaceCatalog(tx, normalized.products, now);
     });
     await Promise.all(REGISTER_CONFIG_KEYS.map((key) => this.env.CONFIG_KV.delete(`cfg_${key}`)));
     return this.registerConfig();
   }
 
-  private async replaceCatalog(tx: DbClient, products: NormalizedNewcomerProduct[], now: number) {
+  /** Call only inside the register configuration transaction and advisory lock. */
+  async replaceCatalog(tx: DbClient, products: NormalizedNewcomerProduct[], now: number) {
     const productIds = products.map((product) => product.productId);
     const baseProducts = productIds.length
       ? await tx

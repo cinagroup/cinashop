@@ -1,3 +1,5 @@
+import type { AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { checkLegacyUserConfig, startLegacyUserConfigWrite, verifyLegacyUserConfigWrite } from './AdminLegacyUserConfigAuthority';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { systemConfig, systemLog } from '@/models/schema';
@@ -46,9 +48,10 @@ export class AdminPaidMembershipConfigService {
       }) });
   }
 
-  async get(): Promise<PaidMembershipConfigDto> {
+  async get(legacy?: AdminAuthorityActor): Promise<PaidMembershipConfigDto> {
     return withTx(this.container, async tx => {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`); await deadlines(tx);
+      if (legacy) await checkLegacyUserConfig(tx, legacy, false);
       const rows = await this.winners(tx);
       const settings: PaidMembershipConfigDto['settings'] = { member_card_status: null, svip_price_status: null };
       const raw_values: PaidMembershipConfigDto['raw_values'] = { member_card_status: null, svip_price_status: null };
@@ -65,27 +68,32 @@ export class AdminPaidMembershipConfigService {
           issues.push({ key, message: `${state}；${detail}，请核对原值并明确选择后保存` });
         }
       }
-      return { settings, raw_values, missing_keys: PAID_MEMBERSHIP_CONFIG_KEYS.filter(key => !rows.has(key)),
+      const response = { settings, raw_values, missing_keys: PAID_MEMBERSHIP_CONFIG_KEYS.filter(key => !rows.has(key)),
         issues, revision: await this.revision(tx, rows) };
+      if (legacy) await checkLegacyUserConfig(tx, legacy, false);
+      return response;
     });
   }
 
-  async save(value: unknown, actor: { id: number }): Promise<PaidMembershipConfigResult> {
+  async save(value: unknown, actor: { id: number; legacy?: AdminAuthorityActor }): Promise<PaidMembershipConfigResult> {
     const input = parseAdminPaidMembershipConfigInput(value), actorId = actor?.id;
     if (!Number.isSafeInteger(actorId) || actorId <= 0 || actorId > 2147483647) throw new ValidateException('管理员身份无效');
     const payload = await paidMembershipConfigHash({ domain: 'paid-membership-config-save-v1', input });
     const path = `/config/paid-membership/request/${input.request_id}`;
     const revision = await withTx(this.container, async tx => {
-      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`); await deadlines(tx);
+      if (actor.legacy) await startLegacyUserConfigWrite(tx, actor.legacy, actorId);
+      else await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`);
+      await deadlines(tx);
       // First business lock, shared with ordinary-level and legacy batch writers.
       // It guards missing rows and priority changes as well as UUID serialization.
       await tx.execute(sql`LOCK TABLE ${systemConfig} IN SHARE ROW EXCLUSIVE MODE`);
-      const logs = await tx.select({ action: systemLog.action }).from(systemLog)
+      const logs = await tx.select({ action: systemLog.action, method: systemLog.method }).from(systemLog)
         .where(and(eq(systemLog.adminId, actorId), eq(systemLog.type, LOG_TYPE), eq(systemLog.path, path)))
         .orderBy(desc(systemLog.id)).limit(2);
       if (logs.length) {
         const match = JOURNAL.exec(logs[0].action);
-        if (logs.length !== 1 || !match || match[1] !== payload || match[2] !== input.revision) throw new ValidateException('请求标识已用于不同的付费会员配置');
+        if (logs.length !== 1 || (actor.legacy && logs[0].method !== 'POST') || !match || match[1] !== payload || match[2] !== input.revision) throw new ValidateException('请求标识已用于不同的付费会员配置');
+        if (actor.legacy) await checkLegacyUserConfig(tx, actor.legacy, true);
         return match[3];
       }
       const beforeRows = await this.winners(tx), before = await this.revision(tx, beforeRows);
@@ -103,6 +111,9 @@ export class AdminPaidMembershipConfigService {
       // 203 ASCII characters, no raw configuration or customer/payment data.
       await tx.insert(systemLog).values({ adminId: actorId, type: LOG_TYPE, path, method: 'POST',
         action: `v1;p=${payload};b=${before};a=${after}`, addTime: clock.now });
+      if (actor.legacy) await verifyLegacyUserConfigWrite(tx, actor.legacy, {
+        type: LOG_TYPE, path, action: `v1;p=${payload};b=${before};a=${after}`, after,
+      }, async () => this.revision(tx, await this.winners(tx)));
       return after;
     });
     // This reports completion of these deletions, not instantaneous global KV

@@ -1,3 +1,5 @@
+import type { AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { checkLegacyUserConfig, startLegacyUserConfigWrite, verifyLegacyUserConfigWrite } from './AdminLegacyUserConfigAuthority';
 import { and, asc, desc, eq, getTableColumns, ilike, inArray, or, sql } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { storeCouponIssue, systemConfig, systemLog } from '@/models/schema';
@@ -214,8 +216,9 @@ export class AdminLevelActivationService {
       gift_active: Boolean(settings.member_func_status && settings.level_activate_status && settings.level_coupon_status) };
     return { settings, effective, profile, issues };
   }
-  async get(): Promise<LevelActivationConfigDto> {
+  async get(legacy?: AdminAuthorityActor): Promise<LevelActivationConfigDto> {
     return this.read(async tx => {
+      if (legacy) await checkLegacyUserConfig(tx, legacy, false);
       const values = await this.winners(tx), current = await this.config(values), now = await clock(tx);
       // Raw configuration is bounded by varchar(5000). Even malformed histories
       // are shown explicitly; selected identities never depend on the option page.
@@ -223,7 +226,7 @@ export class AdminLevelActivationService {
       const rows = ids.length ? await tx.select({ ...getTableColumns(storeCouponIssue), rowVersion: sql<string>`xmin::text` })
         .from(storeCouponIssue).where(inArray(storeCouponIssue.id, ids)).orderBy(asc(storeCouponIssue.id)) : [];
       const byId = new Map(rows.map(row => [row.id, row]));
-      return { settings: current.settings, effective: current.effective, revision: await this.revision(tx, values),
+      const response: LevelActivationConfigDto = { settings: current.settings, effective: current.effective, revision: await this.revision(tx, values),
         missing_keys: LEVEL_ACTIVATION_KEYS.filter(key => !values.has(key)),
         raw_values: Object.fromEntries(LEVEL_ACTIVATION_KEYS.map(key => [key, values.get(key)?.value ?? null])) as Record<LevelActivationKey, string | null>,
         issues: current.issues, profile_options: current.profile.options,
@@ -231,6 +234,8 @@ export class AdminLevelActivationService {
         limits: { fields: 64, coupons: 100, config_value_characters: 5000,
           template_characters: values.has('level_extend_info') ? [...values.get('level_extend_info')!.value].length : 0,
           integral_max: 2147483647, money_max: '9999999999' } };
+      if (legacy) await checkLegacyUserConfig(tx, legacy, false);
+      return response;
     });
   }
   async coupons(parameters: URLSearchParams): Promise<{ list: LevelActivationCouponDto[]; count: number; page: number; limit: number }> {
@@ -251,20 +256,23 @@ export class AdminLevelActivationService {
       return { list: await Promise.all(rows.map(row => couponDto(row.id, row, now))), count: count.count, page: query.page, limit: query.limit };
     });
   }
-  async save(value: unknown, actor: { id: number }): Promise<LevelActivationSaveResult> {
+  async save(value: unknown, actor: { id: number; legacy?: AdminAuthorityActor }): Promise<LevelActivationSaveResult> {
     const input = parseAdminLevelActivationInput(value), actorId = levelActivationInteger(actor?.id, '管理员ID', 1);
     const payload = await levelActivationHash({ domain: 'level-activation-save-v1', input });
     const path = `/config/level-activation/request/${input.request_id}`;
     const revision = await withTx(this.container, async tx => {
-      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`); await deadlines(tx);
+      if (actor.legacy) await startLegacyUserConfigWrite(tx, actor.legacy, actorId);
+      else await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`);
+      await deadlines(tx);
       // First business lock. This also serializes UUID lookup and missing-key
       // insertion with other Admin saves and the generic compatibility writer.
       await tx.execute(sql`LOCK TABLE ${systemConfig} IN SHARE ROW EXCLUSIVE MODE`);
-      const logs = await tx.select({ action: systemLog.action }).from(systemLog)
+      const logs = await tx.select({ action: systemLog.action, method: systemLog.method }).from(systemLog)
         .where(and(eq(systemLog.adminId, actorId), eq(systemLog.type, LOG_TYPE), eq(systemLog.path, path))).orderBy(desc(systemLog.id)).limit(2);
       if (logs.length) {
         const match = /^v1;p=([a-f0-9]{64});b=([a-f0-9]{64});a=([a-f0-9]{64})$/.exec(logs[0].action);
-        if (logs.length !== 1 || !match || match[1] !== payload || match[2] !== input.revision) throw new ValidateException('请求标识已用于不同的会员激活配置');
+        if (logs.length !== 1 || (actor.legacy && logs[0].method !== 'POST') || !match || match[1] !== payload || match[2] !== input.revision) throw new ValidateException('请求标识已用于不同的会员激活配置');
+        if (actor.legacy) await checkLegacyUserConfig(tx, actor.legacy, true);
         return match[3];
       }
       const values = await this.winners(tx), before = await this.revision(tx, values);
@@ -308,6 +316,9 @@ export class AdminLevelActivationService {
       // profile value or other customer data enters the administrative journal.
       await tx.insert(systemLog).values({ adminId: actorId, type: LOG_TYPE, path, method: 'POST',
         action: `v1;p=${payload};b=${before};a=${after}`, addTime: now });
+      if (actor.legacy) await verifyLegacyUserConfigWrite(tx, actor.legacy, {
+        type: LOG_TYPE, path, action: `v1;p=${payload};b=${before};a=${after}`, after,
+      }, async () => this.revision(tx, await this.winners(tx)));
       return after;
     });
     // SQL and audit have committed. Attempt every key even if a binding throws
