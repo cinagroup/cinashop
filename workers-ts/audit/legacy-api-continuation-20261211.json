@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "a576116b79db2d567babc726f042f5709d74d3a28b5359cac9efff4197fd12c6",
+  "adminRoutesSha256": "5aa695dac8074f6616d411de4bf454b28ba32ed47b7d56b3cfdeea241229e62b",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3437,
-    "matched": 1483,
-    "executableMatched": 1462,
+    "ts": 3439,
+    "matched": 1485,
+    "executableMatched": 1464,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 405
+    "actionableMissing": 403
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1522,
-        "matched": 788,
-        "executableMatched": 773,
+        "ts": 1524,
+        "matched": 790,
+        "executableMatched": 775,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 365
+        "actionableMissing": 363
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -133,6 +133,8 @@
         "GET /adminapi/agent/level_task/:id": "AdminDistributorLevels.tasksDetail",
         "GET /adminapi/agent/promoter/apply/examine/:id/:uid/:status": "PromoterApplicationController.adminExamine",
         "GET /adminapi/agent/stair": "AdminPromoterDirectory.stair",
+        "GET /adminapi/agent/stair/order": "AdminPromoterDirectory.orders",
+        "GET /adminapi/agent/stair/order/statistics": "AdminPromoterDirectory.orderStatistics",
         "GET /adminapi/agent/stair/statistics": "AdminPromoterDirectory.stairStatistics",
         "GET /adminapi/agent/statistics": "AdminPromoterDirectory.statistics",
         "GET /adminapi/app/feedback": "CustomerServiceCatalogController.legacyFeedbackList",
@@ -476,8 +478,6 @@
         "GET /adminapi/agent/look_h5_code",
         "GET /adminapi/agent/look_xcx_code",
         "GET /adminapi/agent/promoter/mode/:type",
-        "GET /adminapi/agent/stair/order",
-        "GET /adminapi/agent/stair/order/statistics",
         "GET /adminapi/ajcaptcha",
         "GET /adminapi/app/routine/info",
         "GET /adminapi/app/routine/syncSubscribe",
@@ -874,8 +874,6 @@
         "admin-video-agent-legacy-evidence.md": [
           "DELETE /adminapi/marketing/video/comment/:id",
           "DELETE /adminapi/marketing/video/del/:id",
-          "GET /adminapi/agent/stair/order",
-          "GET /adminapi/agent/stair/order/statistics",
           "GET /adminapi/marketing/video/comment/fictitious/:video_id",
           "GET /adminapi/marketing/video/comment/get_reply/:id",
           "GET /adminapi/marketing/video/take_down/:id",

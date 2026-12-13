@@ -1773,6 +1773,8 @@ adminapiRoutes.get("/promoter/apply/list", adminAuth, PromoterApplicationControl
 adminapiRoutes.get("/agent/index", privateExactAdminRead, adminAuth, AdminPromoterDirectory.index);
 adminapiRoutes.get("/agent/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.statistics);
 adminapiRoutes.get("/agent/stair", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stair);
+adminapiRoutes.get("/agent/stair/order", privateExactAdminRead, adminAuth, AdminPromoterDirectory.orders);
+adminapiRoutes.get("/agent/stair/order/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.orderStatistics);
 adminapiRoutes.get("/agent/stair/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stairStatistics);
 adminapiRoutes.get("/user/spread_list/:id", privateExactAdminRead, adminAuth, AdminPromoterDirectory.spread);
 adminapiRoutes.get("/agent/promoter/apply/list", privateExactAdminRead, adminAuth, PromoterApplicationController.adminList);
