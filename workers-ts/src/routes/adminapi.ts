@@ -57,6 +57,7 @@ import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyP
 import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrderTrackingController';
 import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySelectorController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
+import * as AdminServiceDirectory from '@/controllers/api/v1/AdminLegacyServiceDirectoryController';
 import * as AdminWorkHistory from '@/controllers/api/v1/AdminLegacyWorkHistoryController';
 import * as AdminWorkTemplateHistory from '@/controllers/api/v1/AdminLegacyWorkTemplateHistoryController';
 import * as AdminWorkMomentResult from '@/controllers/api/v1/AdminLegacyWorkMomentResultController';
@@ -1233,6 +1234,10 @@ adminapiRoutes.post("/lottery/record/deliver", adminAuth, AdminLotteryController
 adminapiRoutes.post("/lottery/record/deliver/:id", adminAuth, AdminLotteryController.deliver);
 
 // ─── 客服 (M10) ─────────────────────────────────────────────
+adminapiRoutes.get("/app/wechat/kefu", privateExactAdminRead, adminAuth, AdminServiceDirectory.list);
+adminapiRoutes.get("/app/wechat/kefu/create", privateExactAdminRead, adminAuth, AdminServiceDirectory.candidates);
+adminapiRoutes.get("/app/wechat/kefu/:id/edit", privateExactAdminRead, adminAuth, AdminServiceDirectory.edit);
+adminapiRoutes.put("/app/wechat/kefu/:id", privateExactAdminWrite, adminAuth, AdminServiceDirectory.update);
 adminapiRoutes.get("/service/sessions", adminAuth, AdminController.chatSessions);
 adminapiRoutes.get("/service/chat", adminAuth, AdminController.chatHistory);
 adminapiRoutes.get("/feedback", adminAuth, CustomerServiceCatalogController.adminFeedbackList);
