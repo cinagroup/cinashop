@@ -36,6 +36,7 @@ export const legacyDirectActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/setting/config/image', 'config.view'],
   ['/adminapi/agent/stair/order/statistics', 'promoter_orders.view'],
   ['/adminapi/marketing/video/info/:id', 'short_video.view'],
   ['/adminapi/marketing/video/comment/reply/:id', 'short_video_comment.view'],
@@ -219,6 +220,9 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  const named = '/adminapi/setting/config/get_system/';
+  if (path.startsWith(named))
+    return [':name', 'pc_logo'].includes(path.slice(named.length)) && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'pc_base.view' : null;
   const couponType = '/adminapi/marketing/coupon/create/';
   if (path.startsWith(couponType)) {
     const valid = [':type', '0', '1', '2'].includes(path.slice(couponType.length));

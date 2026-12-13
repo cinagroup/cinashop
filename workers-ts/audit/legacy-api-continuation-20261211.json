@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "2229f5235bdcded8354f1296f7e7f532cf096ee54de1f33382a296a2e59433ca",
+  "adminRoutesSha256": "53dde5079ae198fff38ec5a3d166c71d204daa0c88df4d8ed21df1086df8102a",
   "supplierRoutesSha256": "31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3443,
-    "matched": 1489,
-    "executableMatched": 1468,
+    "ts": 3445,
+    "matched": 1491,
+    "executableMatched": 1470,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 399
+    "actionableMissing": 397
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1528,
-        "matched": 794,
-        "executableMatched": 779,
+        "ts": 1530,
+        "matched": 796,
+        "executableMatched": 781,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 359
+        "actionableMissing": 357
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -257,7 +257,9 @@
         "GET /adminapi/product/product/check_activity/:id": "AdminLegacyProductActivity.check",
         "GET /adminapi/product/user_label": "AdminLegacyProductSelection.labels",
         "GET /adminapi/setting/admin/logout": "AdminLegacyLogout.logout",
+        "GET /adminapi/setting/config/get_system/:name": "AdminPresentation.logo",
         "GET /adminapi/setting/config/header_basics": "AdminLegacyConfigNavigation.header",
+        "GET /adminapi/setting/config/image": "AdminPresentation.image",
         "GET /adminapi/setting/config/storage": "AdminLegacyStorage.list",
         "GET /adminapi/setting/config/storage/config": "AdminLegacyStorage.config",
         "GET /adminapi/setting/config_class/:id": "AdminConfigClass.detail",
@@ -580,8 +582,6 @@
         "GET /adminapi/setting/config/create",
         "GET /adminapi/setting/config/edit_basics",
         "GET /adminapi/setting/config/edit_new_build/:type",
-        "GET /adminapi/setting/config/get_system/:name",
-        "GET /adminapi/setting/config/image",
         "GET /adminapi/setting/config/storage/create/:type",
         "GET /adminapi/setting/config/storage/domain/:id",
         "GET /adminapi/setting/config/storage/form/:type",
@@ -979,8 +979,6 @@
           "GET /adminapi/setting/config/create",
           "GET /adminapi/setting/config/edit_basics",
           "GET /adminapi/setting/config/edit_new_build/:type",
-          "GET /adminapi/setting/config/get_system/:name",
-          "GET /adminapi/setting/config/image",
           "GET /adminapi/setting/config/user/:type",
           "GET /adminapi/setting/get_version",
           "GET /adminapi/system/backup",
