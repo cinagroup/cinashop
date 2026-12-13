@@ -20,7 +20,7 @@
 | /agent/stair/statistics | 同下级范围和日期，count、enabled、disabled 为筛选后人数。total 与 total_level 为未筛选的一、二级人数。 |
 | /user/spread_list/:id | 已启用平台用户详情仅查直属下级，允许查看已退出推广的用户当前关系。不能用 uid 或 grade 覆盖主体和层级。 |
 
-[实现](../src/services/admin/AdminLegacyPromoterDirectory.ts)和[合成 HTTP 回归](../test/admin-legacy-promoter-directory-http.test.ts)覆盖从申请审核到名册、无下级与缓存误差、跨主体、日期端点、匿名和撤权、会话释放及无外发。两条[下级订单报表](admin-video-agent-legacy-evidence.md)还缺订单与佣金归属证据，继续待补。
+[实现](../src/services/admin/AdminLegacyPromoterDirectory.ts)和[合成 HTTP 回归](../test/admin-legacy-promoter-directory-http.test.ts)覆盖从申请审核到名册、无下级与缓存误差、跨主体、日期端点、匿名和撤权、会话释放及无外发。新增的两条[下级付款订单](#下级付款订单)单独检查订单权限，不推算佣金。
 
 ## 推广员名册导出
 

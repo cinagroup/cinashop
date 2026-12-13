@@ -20,7 +20,7 @@ function target(raw: string | undefined) {
 function platform(actor: AdminAuthorityLiveActor) {
   if (actor.divisionId !== 0) throw new AuthException('仅限平台管理员', ApiErrorCode.ERR_AUTH);
 }
-function editable(uid: number) {
+export function editablePlatformUser(uid: number) {
   return and(eq(user.uid, uid), existingDirectoryUser(), eq(user.status, 1),
     eq(user.divisionType, 0), eq(user.divisionStatus, 0), eq(user.divisionId, 0), eq(user.agentId, 0), eq(user.staffId, 0),
     eq(user.adminid, 0), eq(user.partnerId, 0));
@@ -48,7 +48,7 @@ type Subject = { uid: number; nickname: string; revision: string };
 async function writeState(tx: DbClient, uid: number) {
   const [row] = await tx.select({ ...fields,
     guard: sql<string>`encode(sha256(convert_to((to_jsonb(${user}) - 'nickname')::text,'UTF8')),'hex')`,
-  }).from(user).where(editable(uid)).for('update', { noWait: true });
+  }).from(user).where(editablePlatformUser(uid)).for('update', { noWait: true });
   return row;
 }
 
@@ -64,7 +64,7 @@ export class AdminLegacyUserProfileService {
     const uid = target(raw);
     return adminReadSnapshot(this.container, async ({ db }) => {
       platform(await loadAdminAuthorityReadActor(db, this.actor, permission));
-      const [row] = await db.select(fields).from(user).where(editable(uid)).limit(1);
+      const [row] = await db.select(fields).from(user).where(editablePlatformUser(uid)).limit(1);
       if (!row) throw new NotFoundException('未找到可编辑的用户');
       // Do not echo contact-like legacy fallbacks into the editor. A blank
       // field always requires an explicit replacement and cannot clear a name.
@@ -88,7 +88,7 @@ export class AdminLegacyUserProfileService {
       if (input.version !== this.version(before)) throw conflict();
       if (before.nickname !== input.nickname) {
         const updated = await tx.update(user).set({ nickname: input.nickname })
-          .where(and(editable(uid), eq(user.nickname, before.nickname), sql`xmin::text = ${before.revision}`))
+          .where(and(editablePlatformUser(uid), eq(user.nickname, before.nickname), sql`xmin::text = ${before.revision}`))
           .returning({ uid: user.uid });
         if (updated.length !== 1 || updated[0].uid !== uid) throw conflict();
         await this.audit(tx, uid);
