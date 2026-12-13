@@ -100,3 +100,7 @@
 - [自营包裹读取](../src/services/admin/AdminLegacyOrderTrackingService.ts)和[供应商包裹校验](../src/services/admin/AdminSupplierTrackingScope.ts)能核对归属、商品和当前运单。查询权本身不允许修改运单号、变更承运商或重发货。
 - [供应商本人修订](../src/services/supplier/SupplierOrderDistributionService.ts#L105)在写入前锁定结算根单。平台需要明确的代修权限和绑定管理员、租户、叶子包裹及当前配送信息的版本。不能复用供应商的会话与版本。
 - 仍需确认部分发货、退款、面单、配送员、第三方回调和改号冲突的处理方式。对同城任务需在根单锁内使用[现有冲突检查](../src/services/order/CustomerCityFulfillmentFence.ts#L12)，缺少读取权限或仅安装部分结构时不能把查询失败当作没有任务。未授予附加的运行角色权限。
+
+## 平台电子面单复核
+
+第三十三批通过签入的订单 JS 及平台既有发货服务交叉核对，接入[第 1370 和 1400 行](admin-legacy-waybill-read.md)。上表保留此前的缺项。第 1328 行对应的 orderBusinessApi 在同一份 order.js 第 685 行注释为商家寄件业务类型，无参数。尚缺有效类型目录、与承运商签约服务的映射及授权。不能直接返回快递公司列表。

@@ -11,12 +11,17 @@ import { createToken, md5 } from '@/utils/jwt';
 import { financeMemoryPostgres } from './financePostgres';
 
 /** Callers mock only createAdminDatabaseSession. Keep both real mounts, JWT, roles and SQL. */
-export async function adminLegacyHttp(tables: PgTable[], roles: string[], appKey: string = crypto.randomUUID()) {
+export async function adminLegacyHttp(tables: PgTable[], roles: string[], appKey: string = crypto.randomUUID(),
+  options: { syntheticWaybill?: boolean } = {}) {
   const fixture = await financeMemoryPostgres([...new Set([systemAdmin, systemMenus, systemRole, ...tables])], { namespace: 'public' });
   expect(fixture.isMemory).toBe(true);
   const { db } = fixture;
   const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
   const env = { APP_KEY: appKey, UPSTASH_REDIS_URL: '', UPSTASH_REDIS_TOKEN: '' } as Env;
+  if (options.syntheticWaybill) {
+    env.CRMEB_ONEPASS_ACCESS_KEY = 'synthetic-' + crypto.randomUUID();
+    env.CRMEB_ONEPASS_SECRET_KEY = 'synthetic-' + crypto.randomUUID();
+  }
   const tokens = new Map<string, string>();
   const pwd = crypto.randomUUID();
   for (const [index, rules] of [...new Set(roles)].entries()) {
