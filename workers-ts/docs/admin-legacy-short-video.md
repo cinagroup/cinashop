@@ -34,4 +34,13 @@
 - 版本是管理员、视频及整行内容和行版本的 HMAC。隐藏后只在成功响应发放隐藏版本，无法从详情读取。隐藏回执丢失、操作员变化或任何后续修改均不能经本入口恢复。播放计数变化也要求重取版本。旧稿、已审核下架的记录没有这种回执。
 - [写事务](../src/services/admin/AdminLegacyShortVideoCuration.ts)在权限屏障内复核全局开关、锁定目标并检查素材，按版本更新单个字段。相同版本和相同状态不重复写日志。回读日志及整行其他字段、检查权限与期限，异常整体回滚。版本冲突为 409。合成 [HTTP 用例](../test/admin-legacy-video-curation-http.test.ts) 还核对前台装修列表和推荐筛选。
 
-其余 9 条短视频请求继续按[缺项记录](admin-video-agent-legacy-evidence.md)核对。未开放草稿发布、审核、强制下架、删除或代发评论。
+其余 8 条短视频请求继续按[缺项记录](admin-video-agent-legacy-evidence.md)核对。未开放草稿发布、审核、强制下架、删除视频或代发评论。
+
+## 删除没有子回复的评论
+
+[路由清单第 1176 行](../audit/legacy-route-authority.json#L8854)将 DELETE `/adminapi/marketing/video/comment/:id` 指向 VideoComment/delete。参照[前台新增、删除和计数](../src/services/activity/ShortVideoService.ts#L508)，目标是评论主键，原记录留存，视频评论总数同步减一。没有旧管理端完整正文样例，当前管理端采用下列受限协议。
+
+- 要求平台管理员有独立的 short_video_moderate.manage 以及 activity.manage、short_video.view、short_video_comment.view。数字菜单和视频推荐权限不授予删除能力。仅在评论和回复目录为符合条件的展示正文附加签名 revision，绑定管理员、登录版本、会话到期时间、视频、评论、父级及整行版本。敏感正文、空正文、已有可见回复或有关联商品时不签发。
+- 路径使用规范正整数，禁止查询，512 字节以内的 JSON 对象只接受整数 video_id 和 revision。只支持无关联主体、无商品、在展示、已审核的视频下具有正整数用户编号的评论，不对用户当前身份作推断。根评论必须没有存活回复，回复必须直接属于同视频的存活根。已有软删历史保留，出现跨视频的活跃子评论也拒绝，避免孤立回复。混合主体或存活评论数与视频计数不一致时拒绝。
+- [写入服务](../src/services/admin/AdminLegacyVideoModeration.ts)锁定管理员权限、平台配置与前台提交共用的视频行，取目标和根行锁时使用 NOWAIT。只改 is_del 和 comment_num。日志仅记录操作标识、视频、评论及父级编号。回读核对计数、数据摘要、授权和审计，失败一起回滚。重复删除返回 404，版本或计数冲突为 409。
+- [合成 HTTP 测试](../test/admin-legacy-video-moderation-http.test.ts)从两个目录取版本、实际提交、用商城服务回读讨论，覆盖错组、改文、不可见内容、异常父子、权限撤销和审计丢失。没有把单连接测试作为原生多会话锁验证。

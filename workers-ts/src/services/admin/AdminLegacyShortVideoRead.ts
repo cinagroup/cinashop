@@ -5,6 +5,7 @@ import { publicProductPictures } from '@/services/activity/ProductAssetPolicy';
 import { legacyVideoProductIds } from '@/services/activity/ShortVideoService';
 import { publicDiyPresentationVideos } from '@/services/content/DiyPresentationVideoPolicy';
 import { parseCanonicalAttachmentId, signAttachmentReferences } from '@/services/system/AttachmentService';
+import { addCommentRevisions, canModerateVideo } from './AdminLegacyVideoModeration';
 import { canCurate, videoEnabled, visibleVideoVersion } from './AdminLegacyShortVideoCuration';
 import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
@@ -139,6 +140,7 @@ export async function readShortVideo(container: Container, actor: AdminAuthority
     if (!active && kind !== 'list') throw missing();
     const page = q.discussion ? await discussion(db, q) : active ? await catalogue(db, q) :
       { count: 0, list: [], page: q.page, limit: q.limit };
+    if ('pid' in page && canModerateVideo(live)) await addCommentRevisions(db, appKey, actor, page.list);
     if (kind === 'info' && canCurate(live)) {
       const revision = await visibleVideoVersion(db, q.videoId, actor.id, appKey);
       Object.assign(page.list[0], { revision });

@@ -1,6 +1,8 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { readShortVideo, type VideoReport } from '@/services/admin/AdminLegacyShortVideoRead';
+import { removeVideoComment } from '@/services/admin/AdminLegacyVideoModeration';
+import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { privateConfirmedAdminGet } from '@/middleware/private-confirmed-admin-get';
 import { curateVideo, type VideoSwitch } from '@/services/admin/AdminLegacyShortVideoCuration';
 import { ValidateException } from '@/utils/errors';
@@ -39,3 +41,11 @@ function videoSwitch(kind: VideoSwitch) {
 
 export const { gate: confirmRecommendation, apply: recommend } = videoSwitch('recommend');
 export const { gate: confirmVisibility, apply: status } = videoSwitch('status');
+
+export async function deleteComment(c: Context<AppHonoEnv>) {
+  c.header('Referrer-Policy', 'no-referrer');
+  const body = await legacyWriteBody(c.req.raw, 512);
+  return jsonOk(c, await removeVideoComment(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, c.env.APP_KEY, Number(c.req.param('id')), body));
+}
