@@ -14,6 +14,11 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
       throw new ValidateException('代理商申请编号或审核类型无效');
     expected = '/adminapi/agent/division/apply/examine/' + id + '/' + type;
   }
+  if (expected === '/adminapi/setting/config/get_system/:name') {
+    const name = c.req.param('name');
+    if (!name || !/^[a-z0-9_]{1,64}$/u.test(name)) throw new ValidateException('配置标识无效');
+    expected = '/adminapi/setting/config/get_system/' + name;
+  }
   const parameter = /\/:(id|qid|card_batch_id|type|uid)(?=\/(?:edit|status)$|$)/u.exec(expected);
   if (parameter) {
     const id = c.req.param(parameter[1]);
