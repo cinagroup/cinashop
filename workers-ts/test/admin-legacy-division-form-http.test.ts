@@ -255,3 +255,85 @@ it('rolls back delayed reassignment and authority changes after the role update'
     } finally { await f.exec('DROP TRIGGER change_actor ON "user"; DROP FUNCTION tamper_division()'); }
   }
 });
+
+const application = '/adminapi/agent/division/apply/examine/';
+async function review(suffix: string, role: string | null = manage, headers?: Record<string, string>) {
+  const response = await f.request(application + suffix, role, 'GET', undefined, headers);
+  expect(response.headers.get('cache-control')).toBe('private, no-store');
+  const body = await response.json<Result>();
+  expect(JSON.stringify(body)).not.toMatch(/PRIVATE|138000|19001122|password|nickname|avatar|images|division_name|uid|SELECT |division_apply/);
+  if (body.status !== 200) expect(body.data).toBeNull();
+  return body;
+}
+const pending = { id: 2, uid: 31, divisionId: 10, divisionInvite: 19001122, divisionName: '新代理',
+  phone: '13800001234', name: 'PRIVATE', images: '["PRIVATE"]' };
+
+it('builds an approval form for an eligible applicant and submits the same fields through the real review action', async () => {
+  await f.db.insert(divisionApply).values(pending);
+  const before = await state();
+  const result = await review('2/1');
+  expect(result).toMatchObject({ status: 200, data: { action: 'agent/division/apply/examine/save', method: 'POST', rules: [
+    { field: 'id', value: 2 }, { field: 'type', value: 1 },
+    { field: 'division_percent', value: 0, props: { max: 80, min: 0, precision: 0 } },
+    { field: 'division_end_time', value: '2030-10-01' }, { field: 'division_status', value: 1 },
+  ] } });
+  const head = await f.request(application + '2/1', manage, 'HEAD');
+  expect(await head.text()).toBe('');
+  expect(head.headers.get('cache-control')).toContain('no-store');
+  expect(await state()).toEqual(before);
+  const { action } = result.data!, body = values(result.data!);
+  expect((await post(action, { ...body, division_percent: 81 })).status).toBe(400);
+  expect(await state()).toEqual(before);
+  expect(await post(action, { ...body, division_percent: 50 })).toMatchObject({ status: 200, data: { id: 2, uid: 31, status: 1 } });
+  expect((await state()).users.find(row => row.uid === 31)).toMatchObject({ divisionId: 10, divisionType: 2,
+    agentId: 31, divisionName: '新代理', divisionStatus: 1, divisionEndTime: end, divisionPercent: 50 });
+  expect((await review('2/1')).status).toBe(404);
+  expect((await post(action, body)).status).toBe(400);
+});
+it('uses type 0 to refuse without promoting, including for a candidate no longer eligible to transfer', async () => {
+  expect((await review('1/1')).status).toBe(404);
+  const result = await review('1/0');
+  expect(result).toMatchObject({ status: 200, data: { rules: [
+    { field: 'id', value: 1 }, { field: 'type', value: 0 }, { field: 'refusal_reason', value: '' },
+  ] } });
+  expect(await state()).toEqual(initial);
+  expect(await post(result.data!.action, { ...values(result.data!), refusal_reason: '资料需更新' }))
+    .toMatchObject({ status: 200, data: { id: 1, status: 2 } });
+  const after = await state();
+  expect(after.users).toEqual(initial.users);
+  expect(after.applications[0]).toMatchObject({ status: 2, refusalReason: '资料需更新' });
+  expect((await review('1/0')).status).toBe(404);
+});
+it('checks the original division, live grant, canonical type and pending state without returning applicant data', async () => {
+  await f.db.insert(divisionApply).values([pending, { ...pending, id: 3, isDel: 1 }, { ...pending, id: 4, status: 2 },
+    { ...pending, id: 5, uid: 24 }, { ...pending, id: 6, uid: 10 }, { ...pending, id: 7, divisionName: '长'.repeat(33) }]);
+  const before = await state();
+  await f.db.insert(systemMenus).values({ id: 7814, type: 1, access: 1, authType: 2,
+    apiUrl: 'agent/division/apply/examine/<id>/<type>', methods: 'GET' });
+  await f.db.update(systemRole).set({ rules: copied + ',7814' }).where(eq(systemRole.id, 8105));
+  try {
+    for (const method of ['GET', 'HEAD']) for (const suffix of ['2/0', '2/1', ':id/:type'])
+      expect(requiredAdminPermission(method, application + suffix)).toBe(manage);
+    for (const role of [null, 'customer', view, copied])
+      expect((await review('2/1', role)).status).toBe(role === null ? ApiErrorCode.ERR_LOGIN
+        : role === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH);
+    for (const role of [unbound, next]) expect((await review('2/0', role)).status).toBe(404);
+    expect((await review('2/1', root)).status).toBe(200);
+    for (const suffix of ['0/0', '01/1', '2/01', '2/2', '2/%31', '%32/1', '2147483648/1', '2/1?type=0'])
+      expect((await review(suffix)).status, suffix).toBe(400);
+    for (const suffix of ['3/0', '4/1', '5/1', '6/0', '7/1', '999/1']) expect((await review(suffix)).status).toBe(404);
+    expect((await review('2/1', manage, { 'content-length': '1' })).status).toBe(400);
+    expect((await f.request('/api/admin/agent/division/apply/examine/2/1', manage)).status).toBe(404);
+  } finally {
+    await f.db.update(systemRole).set({ rules: copied }).where(eq(systemRole.id, 8105));
+    await f.db.delete(systemMenus).where(eq(systemMenus.id, 7814));
+  }
+  const db = f.session.container.db, run = db.transaction.bind(db);
+  const spy = vi.spyOn(db, 'transaction').mockImplementationOnce(async cb => {
+    await f.db.update(systemRole).set({ rules: view }).where(eq(systemRole.id, 8100));
+    return run(cb);
+  });
+  try { expect((await review('2/1')).status).toBe(ApiErrorCode.ERR_AUTH); }
+  finally { spy.mockRestore(); await f.db.update(systemRole).set({ rules: manage }).where(eq(systemRole.id, 8100)); }
+  expect(await state()).toEqual(before);
+});
