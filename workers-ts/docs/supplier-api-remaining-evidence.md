@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。本轮落实其中 3 条发票读取，其余 28 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，其余 26 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项中已接入 3 项
 
@@ -42,15 +42,24 @@
 | 189 | `PUT /supplierapi/product/category/set_category/:id` | `product.StoreProductCategory/set_category` | [分类合同](supplier-product-category-management.md)记录直系方法缺失、继承层未确认。[权限测试](../test/supplier-product-category-permission.test.ts)区分分类编辑、显示切换和未决动作。尚不知 id 指分类还是商品，缺请求体和引用更新语义。 |
 | 193 | `GET /supplierapi/product/product/get_temp_keys` | `product.StoreProduct/getTempKeys` | [旧平台调用](../test/fixtures/php-admin-source/src/api/product.js)只说明获取上传参数。[现有供应商上传](../src/services/supplier/SupplierProductVideoUploadService.ts)有独立受控分片流程。缺原提供方、对象前缀、租户约束、过期及签发范围，不能返回长期凭据。 |
 
-## 履约、面单、打印和批量任务，7 项未接入
+## 供应商自用电子面单
+
+按[原第 325、329 行](../audit/legacy-route-authority.json#L15705)、[发货默认设置和电子面单模板调用](admin-legacy-waybill-read.md)、[供应商配置定义](../src/services/store/StoreScopedConfigService.ts#L33)和[签发时的供应商配置选择](../src/services/waybill/OrderWaybillJobService.ts#L627)交叉核对。原供应商页面逐字段样本仍缺，采用同一消费服务能识别的五个默认字段和模板目录投影。
+
+- GET `/supplierapi/order/sheet_info` 无参数，返回 express_temp_id、id、to_name、to_tel、to_add。GET `/supplierapi/order/express/temp` 只接受合法的公司编码 com，必须唯一命中启用、可见的公司。响应字段及失败边界与[平台模板目录](admin-legacy-waybill-read.md)一致。两项均拒绝正文、租户覆盖和重复参数。HEAD 不会查询外部目录。
+- [供应商读入口](../src/controllers/supplier/SupplierWaybillReadController.ts)仅接受有效供应商会话。必须具备 supplier.order.view、supplier.config.view 和 supplier.waybill.manage。店主和已授予的管理权沿用原继承。两个旧 GET 的数字菜单以前只对应普通订单查看，仍保持该含义，不派生履约配置或面单管理权限。
+- [配置选择](../src/services/waybill/LegacyWaybillRead.ts)只读 store_config 中 type=2、relation_id 为登录供应商的指定字段。绝不回退到平台配置或同号门店。身份、租户、权限、密码版本和时间在只读快照内复核。模板查询前后使用不同快照，不在数据库事务内等待外部服务。仅以承运商代码及是否配置云打印机选协议，不传发件资料、订单或租户凭据。
+- [合成联测](../test/supplier-waybill-legacy-http.test.ts)以两个租户和同号门店交叉验证实际登录、权限、无平台表、默认字段、模板、配置变化与撤权。网络只由内存替身应答。[路由来源证明](../test/supplier-owned-metadata-route-predecessor.test.ts)从新入口逐层还原到原发票、历史元数据和共享环境改动之前的来源，保留旧哈希。
+
+## 履约、面单、打印和批量任务，7 项中已接入 2 项
 
 [供应商订单调用](../../view/supplier-ts/src/api/supplier.ts)和[配送修订合同](php-ts-supplier-order-distribution-20261019.md)区分首次发货、配送信息修订、历史包裹、物流轨迹与打印。旧 GET 可能创建任务，不能直接换成普通可预取读取。
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
 | 317 | `GET /supplierapi/order/delivery/list` | `Order/get_delivery_list` | [平台库](../src/services/store/StoreOperationsService.ts)的配送员选择限平台范围。[供应商履约](../src/services/supplier/SupplierFulfillmentService.ts)明确拒绝实名配送员同城链路。缺本店配送员来源、选项可见字段及下游分派授权，不能列平台人员电话。 |
-| 325 | `GET /supplierapi/order/sheet_info` | `Order/getDeliveryInfo` | [现有面单](../src/controllers/system/WaybillJobController.ts)以订单、提交键和任务 ID 管理。缺旧查询是配置、面单还是物流事实的证据，缺账号范围及回显规则。 |
-| 329 | `GET /supplierapi/order/express/temp` | `Order/express_temp` | 已有快递公司选择器和独立运费模板。缺本动作的模板来源、公司选择参数和响应格式。 |
+| 325 | `GET /supplierapi/order/sheet_info` | `Order/getDeliveryInfo` | 已接入本店发件默认设置。仅用于订单发货，未签发面单。 |
+| 329 | `GET /supplierapi/order/express/temp` | `Order/express_temp` | 已接入本店按快递公司编码查询的面单模板，独立于运费模板。 |
 | 400 | `GET /supplierapi/order/expr/temp` | `v1.order.StoreOrder/expr_temp` | 与上一行属于不同动作。尚不能判定是文件、清单或面单模板，不能据近似拼写合并。 |
 | 333 | `GET /supplierapi/order/print/:id` | `Order/order_print` | [现有 POST](../src/controllers/system/PrintJobController.ts)用订单 ID、request_key、可选 printer_id，要求订单查看及打印管理。[测试](../test/receipt-print-job.test.ts)锁定 POST。缺旧 GET 的预览或下发区分、重复点击与重放协议。 |
 | 351 | `GET /supplierapi/order/hand/batch_delivery` | `Order/hand_batch_delivery` | [队列测试](../test/supplier-queue-migration.test.ts)和[导出测试](../test/supplier-export-migration.test.ts)仅支持已归属记录。缺任务输入、是否启动发货、幂等、操作者及失败恢复。 |

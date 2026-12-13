@@ -102,9 +102,16 @@ export function normalizeSupplierRoute(routePath: string): string {
     .replace(/\/+$/, "");
 }
 
+export const supplierWaybillReadGrants = ['supplier.order.view', 'supplier.config.view', 'supplier.waybill.manage'] as const;
+
+function waybillSettingsRead(method: string, route: string) {
+  return readMethod(method) && (route === 'order/sheet_info' || route === 'order/express/temp');
+}
+
 /** Empty means authenticated self-service; null means an unknown route. */
 export function requiredSupplierPermissions(method: string, routePath: string): string[] | null {
   const route = normalizeSupplierRoute(routePath);
+  if (waybillSettingsRead(method, route)) return [...supplierWaybillReadGrants];
   if (route === 'finance/supplier_extract/cash') {
     if (readMethod(method)) return ['supplier.finance.view'];
     // Replay authenticates the original identity before admitting any new write.
@@ -301,7 +308,10 @@ function resolveRuleTokensWithMenus(
     if (!allowedMenuIds.has(menu.id)) continue;
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
-      const required = requiredSupplierPermissions(method, menu.apiUrl);
+      // These two URLs historically matched the generic order reader. Existing
+      // menu IDs must never become a config grant or a waybill writer.
+      const required = waybillSettingsRead(method, normalizeSupplierRoute(menu.apiUrl))
+        ? ['supplier.order.view'] : requiredSupplierPermissions(method, menu.apiUrl);
       for (const key of required ?? []) direct.add(key);
     }
   }

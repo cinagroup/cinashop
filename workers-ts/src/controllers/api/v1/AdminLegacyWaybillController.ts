@@ -1,6 +1,7 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
-import { platformSheetInfo, platformWaybillTemplates, requestedCarrier } from '@/services/admin/AdminLegacyWaybillRead';
+import { platformSheetInfo, platformWaybillTemplates } from '@/services/admin/AdminLegacyWaybillRead';
+import { requestedCarrier, requireInteractiveCatalogRequest } from '@/services/waybill/LegacyWaybillRead';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
@@ -25,9 +26,6 @@ export const requireCompany: MiddlewareHandler<AppHonoEnv> = async (c, next) => 
 
 export async function templates(c: C) {
   if (c.req.method !== 'GET') { c.header('Allow', 'GET'); return c.body(null, 405); }
-  const headers = c.req.raw.headers;
-  if (['purpose', 'sec-purpose', 'x-purpose', 'x-moz'].some(key => headers.has(key))
-      || (headers.get('sec-fetch-site') ?? 'same-origin') !== 'same-origin'
-      || (headers.get('sec-fetch-dest') ?? 'empty') !== 'empty') throw new ValidateException('请在发货页面查询面单模板');
+  requireInteractiveCatalogRequest(c.req.raw);
   return jsonOk(c, await platformWaybillTemplates(c.get('container'), actor(c), c.env, new URL(c.req.url).searchParams));
 }
