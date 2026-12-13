@@ -1,6 +1,8 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.view', label: '查看注册、等级激活和付费会员设置' },
+  { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.manage', label: '管理注册、等级激活和付费会员设置' },
   { path: '/adminapi/order/sheet_info', group: 'waybill', key: 'waybill_sender.view', label: '查看平台面单默认发件资料' },
   { path: '/adminapi/order/express/temp', group: 'waybill', key: 'waybill_templates.view', label: '查询平台电子面单模板' },
   { path: '/adminapi/marketing/video/comment/:id', group: 'activity', key: 'short_video_moderate.manage', label: '删除无子回复的平台短视频评论' },
@@ -223,6 +225,12 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  const settings = '/adminapi/setting/config/user/';
+  if (path.startsWith(settings)) {
+    if (![':type', 'register', 'level', 'svip'].includes(path.slice(settings.length))) return null;
+    return method.toUpperCase() === 'POST' ? 'user_settings.manage'
+      : ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'user_settings.view' : null;
+  }
   const named = '/adminapi/setting/config/get_system/';
   if (path.startsWith(named))
     return [':name', 'pc_logo'].includes(path.slice(named.length)) && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'pc_base.view' : null;

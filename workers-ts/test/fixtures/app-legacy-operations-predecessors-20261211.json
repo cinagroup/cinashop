@@ -598,6 +598,44 @@
       }
     },
     {
+      "index": 3021,
+      "chunkStart": 3008,
+      "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
+      "file": "workers-ts/src/services/activity/AdminNewcomerService.ts",
+      "current": {
+        "bytes": 31588,
+        "sha256": "61614c682a00373d485404319f0cbe8e94990463c8ec119a34a1c256821e0b9d",
+        "gitBlobSha1": "4afa1da5978b9d8445fea01fafef823fc3507225"
+      },
+      "predecessor": {
+        "bytes": 31356,
+        "sha256": "d37da9391bc5b20439dd216a0c2963ef74895c4b4b27c750824145caf55921f4",
+        "gitBlobSha1": "ae88b8fd4bfe1e9e48555227b5881aa9a5d58892"
+      },
+      "inverseEdits": [
+        {
+          "offset": 9570,
+          "afterBytes": 95,
+          "beforeUtf8": "function parseStoredValue(key: RegisterConfigKey, value: string | undefined): unknown {\n"
+        },
+        {
+          "offset": 13410,
+          "afterBytes": 1700,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 24644,
+          "afterBytes": 56,
+          "beforeUtf8": "      const configs = await tx\n        .select({ id: systemConfig.id, menuName: systemConfig.menuName })\n        .from(systemConfig)\n        .where(and(eq(systemConfig.isStore, 0), inArray(systemConfig.menuName, [...REGISTER_CONFIG_KEYS])))\n        .orderBy(asc(systemConfig.id))\n        .for(\"update\");\n      const existing = new Map<string, number[]>();\n      for (const config of configs) {\n        existing.set(config.menuName, [...(existing.get(config.menuName) ?? []), config.id]);\n      }\n      for (const key of REGISTER_CONFIG_KEYS) {\n        const value = JSON.stringify(normalized.values[key]);\n        const ids = existing.get(key) ?? [];\n        if (ids.length) {\n          await tx.update(systemConfig).set({ value }).where(inArray(systemConfig.id, ids));\n        } else {\n          await tx.insert(systemConfig).values({\n            isStore: 0,\n            menuName: key,\n            type: \"text\",\n            inputType: \"input\",\n            configTabId: 0,\n            parameter: \"\",\n            uploadType: 1,\n            required: \"\",\n            width: 0,\n            high: 0,\n            value,\n            info: CONFIG_INFO[key],\n            desc: CONFIG_INFO[key],\n            sort: 0,\n            status: 0,\n          });\n        }\n      }\n      await tx.insert(legacyCache).values({\n        key: \"newcomer_agreement\",\n        result: JSON.stringify(normalized.agreement),\n        expireTime: 0,\n        addTime: now,\n      }).onConflictDoUpdate({\n        target: legacyCache.key,\n        set: { result: JSON.stringify(normalized.agreement), expireTime: 0, addTime: now },\n      });\n\n"
+        },
+        {
+          "offset": 24909,
+          "afterBytes": 175,
+          "beforeUtf8": "  private async replaceCatalog(tx: DbClient, products: NormalizedNewcomerProduct[], now: number) {\n"
+        }
+      ]
+    },
+    {
       "index": 3115,
       "chunkStart": 3104,
       "chunkEntriesSha256": "a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746",
@@ -793,6 +831,74 @@
       ]
     },
     {
+      "index": 3171,
+      "chunkStart": 3168,
+      "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
+      "file": "workers-ts/src/services/admin/AdminLevelActivationService.ts",
+      "current": {
+        "bytes": 27523,
+        "sha256": "ee37b681361ca9deaba89d4d33686de136a1d39a28d95565e47921edd0f4771f",
+        "gitBlobSha1": "599648d24b7487d3b1536cc414de8e38f4b8f33d"
+      },
+      "predecessor": {
+        "bytes": 26592,
+        "sha256": "528b3eac853f8b71ab33dc2a0ce9b4364487e1cf3fa85ea4d36a4454bb75c160",
+        "gitBlobSha1": "9792c889ce17e8bbfff2f73806b67d3cbc69119a"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 204,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 18033,
+          "afterBytes": 79,
+          "beforeUtf8": "  async get(): Promise<LevelActivationConfigDto> {\n"
+        },
+        {
+          "offset": 18147,
+          "afterBytes": 66,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 18940,
+          "afterBytes": 152,
+          "beforeUtf8": "      return { settings: current.settings, effective: current.effective, revision: await this.revision(tx, values),\n"
+        },
+        {
+          "offset": 19756,
+          "afterBytes": 89,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 21642,
+          "afterBytes": 120,
+          "beforeUtf8": "  async save(value: unknown, actor: { id: number }): Promise<LevelActivationSaveResult> {\n"
+        },
+        {
+          "offset": 22113,
+          "afterBytes": 194,
+          "beforeUtf8": "      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`); await deadlines(tx);\n"
+        },
+        {
+          "offset": 22551,
+          "afterBytes": 107,
+          "beforeUtf8": "      const logs = await tx.select({ action: systemLog.action }).from(systemLog)\n"
+        },
+        {
+          "offset": 22931,
+          "afterBytes": 303,
+          "beforeUtf8": "        if (logs.length !== 1 || !match || match[1] !== payload || match[2] !== input.revision) throw new ValidateException('请求标识已用于不同的会员激活配置');\n"
+        },
+        {
+          "offset": 26775,
+          "afterBytes": 230,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 3181,
       "chunkStart": 3168,
       "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
@@ -837,6 +943,74 @@
           "offset": 19721,
           "afterBytes": 63,
           "beforeUtf8": "      if (await replayed(tx, actor, \"finance\", key, hash)) {\n        return { uid: input.uid, idempotent: true };\n      }\n      const linkId = (await outRequestHash({ actor: actor.id, operation: \"finance\", key })).slice(0,32);\n      return applyMobileUserFinance(tx,input,linkId,async event => recordReplay(tx,actor,\"finance\",key,hash,subject,event.evidence,event.now));\n"
+        }
+      ]
+    },
+    {
+      "index": 3190,
+      "chunkStart": 3168,
+      "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
+      "file": "workers-ts/src/services/admin/AdminPaidMembershipConfigService.ts",
+      "current": {
+        "bytes": 8930,
+        "sha256": "56822e82b49bb579c9670a62b6aa1c690a99945f79e17962011a151c0ed45131",
+        "gitBlobSha1": "2d0c84eca9d897571d73694ce49ed54cc4e70f77"
+      },
+      "predecessor": {
+        "bytes": 8025,
+        "sha256": "f12b85eba08a25ff41e3d19e55c09be068353db28c88462b10450d00f358a466",
+        "gitBlobSha1": "38d3f49e0049a854c6eba9f0327a0eaf3ddd01ca"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 204,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3394,
+          "afterBytes": 78,
+          "beforeUtf8": "  async get(): Promise<PaidMembershipConfigDto> {\n"
+        },
+        {
+          "offset": 3630,
+          "afterBytes": 66,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4792,
+          "afterBytes": 120,
+          "beforeUtf8": "      return { settings, raw_values, missing_keys: PAID_MEMBERSHIP_CONFIG_KEYS.filter(key => !rows.has(key)),\n"
+        },
+        {
+          "offset": 4971,
+          "afterBytes": 89,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5073,
+          "afterBytes": 121,
+          "beforeUtf8": "  async save(value: unknown, actor: { id: number }): Promise<PaidMembershipConfigResult> {\n"
+        },
+        {
+          "offset": 5652,
+          "afterBytes": 194,
+          "beforeUtf8": "      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL READ COMMITTED`); await deadlines(tx);\n"
+        },
+        {
+          "offset": 6098,
+          "afterBytes": 107,
+          "beforeUtf8": "      const logs = await tx.select({ action: systemLog.action }).from(systemLog)\n"
+        },
+        {
+          "offset": 6437,
+          "afterBytes": 303,
+          "beforeUtf8": "        if (logs.length !== 1 || !match || match[1] !== payload || match[2] !== input.revision) throw new ValidateException('请求标识已用于不同的付费会员配置');\n"
+        },
+        {
+          "offset": 8176,
+          "afterBytes": 230,
+          "beforeUtf8": ""
         }
       ]
     },

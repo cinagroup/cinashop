@@ -71,6 +71,7 @@ import * as AdminDivisionOrderExport from '@/controllers/api/v1/AdminDivisionOrd
 import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutController';
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
 import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentationController';
+import * as AdminLegacyUserSettings from '@/controllers/api/v1/AdminLegacyUserSettingsController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
 import * as AdminLegacyRemark from '@/controllers/api/v1/AdminLegacyRemarkController';
 import * as AdminLegacyOrderPickingSheet from '@/controllers/api/v1/AdminLegacyOrderPickingSheetController';
@@ -944,6 +945,8 @@ adminapiRoutes.post("/setting/set_kf_adv", adminAuth, AdminLegacyContent.setKfAd
 adminapiRoutes.get("/setting/get_user_agreement/:type", adminAuth, AdminLegacyContent.getAgreement);
 adminapiRoutes.post("/setting/set_user_agreement/:type", adminAuth, AdminLegacyContent.setAgreement);
 adminapiRoutes.get('/setting/config/header_basics', privateExactAdminRead, adminAuth, AdminLegacyConfigNavigation.header);
+adminapiRoutes.get("/setting/config/user/:type", AdminLegacyUserSettings.privateSettings, adminAuth, AdminLegacyUserSettings.read);
+adminapiRoutes.post("/setting/config/user/:type", AdminLegacyUserSettings.privateSettings, adminAuth, AdminLegacyUserSettings.save);
 adminapiRoutes.get("/setting/config/image", privateExactAdminRead, adminAuth, AdminPresentation.image);
 adminapiRoutes.get("/setting/config/get_system/:name", privateExactAdminRead, adminAuth, AdminPresentation.logo);
 adminapiRoutes.get("/setting/config/:menuName", adminAuth, AdminCrud.adminConfigGet);

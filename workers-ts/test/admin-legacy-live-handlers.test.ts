@@ -44,6 +44,7 @@ it('rejects each live request without an Admin token before opening any business
       const [method, template] = key.split(' ');
       const path = template.replace(/:\w+/gu, param => {
         if (param === ':type' && template === '/adminapi/setting/notification/set_status/:type/:status/:id') return 'is_system';
+        if (param === ':type' && template === '/adminapi/setting/config/user/:type') return 'register';
         if (param === ':type' && template.includes('/diy/')) return 'color_change';
         return '1';
       });
