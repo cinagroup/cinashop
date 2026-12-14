@@ -1628,6 +1628,8 @@ adminapiRoutes.get("/supplier/order/no_refund/:id", privateExactAdminRead, admin
 adminapiRoutes.put("/supplier/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.supplierSave);
 adminapiRoutes.get("/supplier/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.supplierForm);
 adminapiRoutes.put("/supplier/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.supplierSave);
+adminapiRoutes.get("/supplier/order/sheet_info", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierDefaults);
+adminapiRoutes.get("/supplier/order/express/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierTemplates);
 adminapiRoutes.get("/supplier/order/express/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderTracking.supplierExpress);
 adminapiRoutes.get("/supplier/order/express_list", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.expressList);
 adminapiRoutes.get("/supplier/order/split_cart_info/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.splitCart);

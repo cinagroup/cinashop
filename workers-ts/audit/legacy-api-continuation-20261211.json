@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "3719a0960271da7b3dfda434008f151fed1cdbe4310729486dbaa38b3360f1ba",
+  "adminRoutesSha256": "bff0787a30684a7ba022afb92d3de03df3e7faf86481c0040fecea4d7980cc81",
   "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3477,
-    "matched": 1523,
-    "executableMatched": 1502,
+    "ts": 3479,
+    "matched": 1525,
+    "executableMatched": 1504,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 365
+    "actionableMissing": 363
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1558,
-        "matched": 824,
-        "executableMatched": 809,
+        "ts": 1560,
+        "matched": 826,
+        "executableMatched": 811,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 329
+        "actionableMissing": 327
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -301,6 +301,7 @@
         "GET /adminapi/supplier/order/distribution/:id": "AdminLegacyOrderDistribution.supplierForm",
         "GET /adminapi/supplier/order/distribution_info": "AdminLegacySupplierPickingSheet.preview",
         "GET /adminapi/supplier/order/express/:id": "AdminLegacyOrderTracking.supplierExpress",
+        "GET /adminapi/supplier/order/express/temp": "AdminLegacyWaybill.supplierTemplates",
         "GET /adminapi/supplier/order/express_list": "AdminLegacySupplierOrder.expressList",
         "GET /adminapi/supplier/order/info/:id": "AdminLegacySupplierOrder.info",
         "GET /adminapi/supplier/order/invoice/chart": "AdminLegacySupplierFinanceRead.invoiceChart",
@@ -308,6 +309,7 @@
         "GET /adminapi/supplier/order/invoice_order_info/:id": "AdminLegacySupplierFinanceRead.invoiceOrder",
         "GET /adminapi/supplier/order/list": "AdminLegacySupplierOrder.list",
         "GET /adminapi/supplier/order/no_refund/:id": "AdminLegacyOrderRefusal.supplierForm",
+        "GET /adminapi/supplier/order/sheet_info": "AdminLegacyWaybill.supplierDefaults",
         "GET /adminapi/supplier/order/split_cart_info/:id": "AdminLegacySupplierOrder.splitCart",
         "GET /adminapi/supplier/order/split_order/:id": "AdminLegacySupplierOrder.split",
         "GET /adminapi/supplier/order/status/:id": "AdminLegacySupplierOrder.status",
@@ -636,7 +638,6 @@
         "GET /adminapi/supplier/order/delivery/list",
         "GET /adminapi/supplier/order/edit/:id",
         "GET /adminapi/supplier/order/expr/temp",
-        "GET /adminapi/supplier/order/express/temp",
         "GET /adminapi/supplier/order/hand/batch_delivery",
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/order_dump/:order_id",
@@ -644,7 +645,6 @@
         "GET /adminapi/supplier/order/refund/:id",
         "GET /adminapi/supplier/order/refund_integral/:id",
         "GET /adminapi/supplier/order/scan_list",
-        "GET /adminapi/supplier/order/sheet_info",
         "GET /adminapi/supplier/refund/agree/:order_id",
         "GET /adminapi/supplier/refund/refund/:id",
         "GET /adminapi/supplier/supplier/login/:id",
@@ -1101,7 +1101,6 @@
           "GET /adminapi/supplier/order/delivery/list",
           "GET /adminapi/supplier/order/edit/:id",
           "GET /adminapi/supplier/order/expr/temp",
-          "GET /adminapi/supplier/order/express/temp",
           "GET /adminapi/supplier/order/hand/batch_delivery",
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/order_dump/:order_id",
@@ -1109,7 +1108,6 @@
           "GET /adminapi/supplier/order/refund/:id",
           "GET /adminapi/supplier/order/refund_integral/:id",
           "GET /adminapi/supplier/order/scan_list",
-          "GET /adminapi/supplier/order/sheet_info",
           "GET /adminapi/supplier/refund/agree/:order_id",
           "GET /adminapi/supplier/refund/refund/:id",
           "GET /adminapi/supplier/supplier/login/:id",

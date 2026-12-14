@@ -9,3 +9,13 @@
 - [合成 HTTP 回归](../test/admin-legacy-waybill-http.test.ts)使用合成凭据和内存响应，核对实际请求地址、方法、版本、字段、禁用公司、外部响应异常和查询期间授权撤销。使用现行移动后台读取同一配置做比对。未访问真实服务商。
 
 第 1432 和 2546 行的 expr_temp 与 express_temp 对应不同动作。商家寄件业务类型、已签发内容和文件下载另需证据。[供应商自用查询](supplier-api-remaining-evidence.md#供应商自用电子面单)按登录租户取值。平台代供应商查询时用哪一方的默认发件资料尚未证实。
+
+## 平台代查供应商面单
+
+[旧清单](../audit/legacy-route-authority.json)第 2475、2479 行分别指向供应商订单控制器的 getDeliveryInfo 和 express_temp。对照[供应商自用面单](supplier-api-remaining-evidence.md#供应商自用电子面单)、[同域订单筛选](admin-legacy-order-tracking.md)和上述平台面单调用，代查沿用同一字段投影，明确增加单一 supplier_id。未取得旧代查整页的查询样例，不能在缺少该参数时推断供应商。第 2546 行的 expr_temp 是另一个动作，仍待核实。
+
+* GET 或 HEAD `/adminapi/supplier/order/sheet_info?supplier_id=7` 需要 supplier_waybill_sender.view。只读取指定供应商的发件默认值。不会查询平台配置，也不读取订单或已签发的面单。
+* GET `/adminapi/supplier/order/express/temp?supplier_id=7&com=SF` 需要 supplier_waybill_templates.view。拒绝 HEAD、导航和预取。调用现有目录适配器时只传公司编码和是否配置打印机，不传供应商编号、打印机标识或寄件资料。
+* 两项都要求平台身份及 order.manage、waybill.manage、supplier_directory.view。平台自营的两个面单权限、供应商令牌和旧数字菜单不能替代代查权限。供应商编号必须是唯一的正整数，拒绝额外参数及主体头。限定在用、未删除且有名称的供应商。读取 store_config 的 type=2 和该 relation_id，不回退到平台、门店或其他供应商。目录查询前后重新验证供应商行版本、配置、承运商、权限和登录期限，变更则丢弃目录。
+
+[合成 HTTP 测试](../test/admin-legacy-supplier-waybill-http.test.ts)使用隔离表和模拟服务商，验证两个供应商与同号门店的隔离、数字授权、禁缓存、静态路径优先级及外部读取过程中撤权和变更的失败边界。

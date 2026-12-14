@@ -15,6 +15,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/diy/get_info/:id', group: 'dise', key: 'diy_draft.view', label: '读取普通装修页的文字与排版草稿' },
   { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.view', label: '查看注册、等级激活和付费会员设置' },
   { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.manage', label: '管理注册、等级激活和付费会员设置' },
+  { path: '/adminapi/supplier/order/sheet_info', group: 'waybill', key: 'supplier_waybill_sender.view', label: '代查供应商默认发件资料' },
+  { path: '/adminapi/supplier/order/express/temp', group: 'waybill', key: 'supplier_waybill_templates.view', label: '代查供应商电子面单模板' },
   { path: '/adminapi/order/sheet_info', group: 'waybill', key: 'waybill_sender.view', label: '查看平台面单默认发件资料' },
   { path: '/adminapi/order/express/temp', group: 'waybill', key: 'waybill_templates.view', label: '查询平台电子面单模板' },
   { path: '/adminapi/marketing/video/comment/:id', group: 'activity', key: 'short_video_moderate.manage', label: '删除无子回复的平台短视频评论' },
