@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "5bc1c74f37c9e7d87f2236daf71964e3bb3f1cfece16bcc2269543246f855319",
+  "adminRoutesSha256": "a0deab9cd931b76a4b1c0a46be604f9644797c0c1d4d0d1546eadbe5f9761201",
   "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3494,
-    "matched": 1540,
-    "executableMatched": 1519,
+    "ts": 3495,
+    "matched": 1541,
+    "executableMatched": 1520,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 348
+    "actionableMissing": 347
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1575,
-        "matched": 841,
-        "executableMatched": 826,
+        "ts": 1576,
+        "matched": 842,
+        "executableMatched": 827,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 312
+        "actionableMissing": 311
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -187,6 +187,7 @@
         "GET /adminapi/export/storeBargain": "AdminLegacyCatalogExport.bargain",
         "GET /adminapi/export/storeCombination": "AdminCombinationStatistics.exportManifest",
         "GET /adminapi/export/storeIntegralOrder": "AdminLegacyCatalogExport.integralOrders",
+        "GET /adminapi/export/storeOrder": "AdminLegacyOrderExport.manifest",
         "GET /adminapi/export/storeProduct": "AdminLegacyProductExport.storeProduct",
         "GET /adminapi/export/storeSeckill": "AdminLegacyCatalogExport.seckill",
         "GET /adminapi/export/supplierWaterExport": "AdminSupplierCapitalScreen.legacyExport",
@@ -551,7 +552,6 @@
         "GET /adminapi/export/batchOrderDelivery/:id/:queueType/:cacheType",
         "GET /adminapi/export/memberCard/:id",
         "GET /adminapi/export/storeMerchant",
-        "GET /adminapi/export/storeOrder",
         "GET /adminapi/export/storeProductCardTemplate",
         "GET /adminapi/export/wechatUser",
         "GET /adminapi/file/file/move",
@@ -826,7 +826,6 @@
           "GET /adminapi/export/batchOrderDelivery/:id/:queueType/:cacheType",
           "GET /adminapi/export/memberCard/:id",
           "GET /adminapi/export/storeMerchant",
-          "GET /adminapi/export/storeOrder",
           "GET /adminapi/export/storeProductCardTemplate",
           "GET /adminapi/export/wechatUser"
         ],

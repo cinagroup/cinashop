@@ -9,6 +9,7 @@ const grants = [
   ['storeProduct', 'product', 'product.export'],
   ['expressList', 'express', 'express.export'],
   ['systemFormDataExport/:id', 'config', 'system_form.export'],
+  ['storeOrder', 'order', 'order.export'],
   ['divisionOrderExport', 'division', 'division.export'],
   ['storeSeckill', 'activity', 'seckill_export.view'],
   ['storeBargain', 'activity', 'bargain_export.view'],

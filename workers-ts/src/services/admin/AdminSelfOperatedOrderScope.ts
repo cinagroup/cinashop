@@ -47,10 +47,16 @@ export function selfOperatedOrderScope(ids: number[]) {
 
 export async function verifySelfOperatedOrderContents(db: DbClient, row: { id: number; uid: number; total: number }, missing: () => Error) {
   const carts = await boundedOrderCartRows(db, [row], 65536, 200);
+  verifySelfOperatedCartRows(row, carts, missing);
+}
+
+// Bulk reads load the bounded cart set once in the same read-only snapshot.
+export function verifySelfOperatedCartRows(row: { id: number; uid: number; total: number },
+  carts: Awaited<ReturnType<typeof boundedOrderCartRows>>, missing: () => Error) {
   if (!carts.length || carts.reduce((sum, cart) => sum + cart.cartNum, 0) !== row.total) throw missing();
   const ids = new Set<string>();
   for (const cart of carts) {
-    if (cart.oversized || cart.uid !== row.uid || cart.cartNum < 1 || cart.productId < 1 || cart.type !== 0 ||
+    if (cart.oid !== row.id || cart.oversized || cart.uid !== row.uid || cart.cartNum < 1 || cart.productId < 1 || cart.type !== 0 ||
         cart.relationId !== 0 || cart.productType !== 0 || cart.splitStatus !== 0 || ![0, 1].includes(cart.isGift) ||
         !cart.cartId || cart.cartId !== cart.cartId.trim() || ids.has(cart.cartId)) throw missing();
     ids.add(cart.cartId);

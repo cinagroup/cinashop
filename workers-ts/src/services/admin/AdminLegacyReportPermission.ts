@@ -49,6 +49,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
   { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
   { path: '/adminapi/export/systemFormDataExport/:id', group: 'config', key: 'system_form.export', label: '导出脱敏答卷' },
+  { path: '/adminapi/export/storeOrder', group: 'order', key: 'order.export', label: '导出选中自营订单' },
   { path: '/adminapi/export/divisionOrderExport', group: 'division', key: 'division.export', label: '导出事业部订单' },
   { path: '/adminapi/export/storeSeckill', group: 'activity', key: 'seckill_export.view', label: '导出秒杀商品' },
   { path: '/adminapi/export/storeBargain', group: 'activity', key: 'bargain_export.view', label: '导出砍价商品' },

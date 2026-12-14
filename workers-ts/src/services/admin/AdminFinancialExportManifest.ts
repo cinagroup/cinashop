@@ -9,7 +9,7 @@ import { activityHash } from './AdminSeckillActivityInput';
 const MAX_ROWS = 100_000, MAX_BYTES = 16 * 1024 * 1024, MAX_RESPONSE = 4 * 1024 * 1024;
 const encoder = new TextEncoder();
 const invalid = () => new ValidateException('财务导出参数无效');
-type Domain = 'recharge_order' | 'commission' | 'invoice' | 'division';
+type Domain = 'recharge_order' | 'commission' | 'invoice' | 'division' | 'order';
 export interface Projection {
   domain: Domain; header: string[]; keys: string[]; filename: string; select: SQL; filters: unknown;
   page: number; limit: number; offset: number; snapshot: string | null; countFrom?: SQL;
@@ -70,7 +70,7 @@ async function manifest(tx: DbClient, actor: AdminAuthorityActor, source: Projec
   if (result.invalid_money !== false) throw new ValidateException('导出记录含异常金额，请先核对');
   const csvBytes = Number(result.bytes) + encoder.encode('\ufeff' + header.map(name => '"' + name.replaceAll('"', '""') + '"').join(',') + '\r\n').byteLength;
   if (!Number.isSafeInteger(csvBytes) || csvBytes > MAX_BYTES) throw new ValidateException('导出超过16MiB，请缩小查询范围');
-  const single = domain === 'invoice';
+  const single = domain === 'invoice' || domain === 'order';
   const snapshot = await activityHash({ version: 1, domain, actorId: actor.id, filters: source.filters, header, keys, limit,
     count, csvBytes, fingerprint: result.fingerprint });
   if (source.snapshot !== null && source.snapshot !== snapshot) throw new ValidateException('财务导出数据已变化，请重新开始');
@@ -94,7 +94,7 @@ async function manifest(tx: DbClient, actor: AdminAuthorityActor, source: Projec
 /** Derive any organizational scope from the same live identity that owns the
  * RR/RO data snapshot. No export action implies its domain's view action. */
 export function readFinancialExport(container: Container, actor: AdminAuthorityActor, domain: Domain,
-  project: (live: AdminAuthorityLiveActor) => Projection) {
+  project: (live: AdminAuthorityLiveActor, tx: DbClient) => Projection | Promise<Projection>) {
   assertAdminAuthoritySession(actor);
   return withTx(container, async tx => {
     await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
@@ -103,7 +103,7 @@ export function readFinancialExport(container: Container, actor: AdminAuthorityA
       set_config('lock_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='lock_timeout'),0),2000)::text||'ms',true),
       set_config('idle_in_transaction_session_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='idle_in_transaction_session_timeout'),0),5000)::text||'ms',true)`);
     const live = await authorize(tx, actor, domain);
-    const source = project(live);
+    const source = await project(live, tx);
     if (source.domain !== domain) throw invalid();
     const output = await manifest(tx, actor, source);
     await authorize(tx, actor, source.domain);

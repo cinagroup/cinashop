@@ -71,6 +71,7 @@ import * as AdminWithdrawalRemark from '@/controllers/api/v1/AdminLegacyWithdraw
 import * as AdminLegacyWorkDirectory from '@/controllers/api/v1/AdminLegacyWorkDirectoryController';
 import * as AdminLegacyProductExport from '@/controllers/api/v1/AdminLegacyProductExportController';
 import * as AdminLegacyReferenceExport from '@/controllers/api/v1/AdminLegacyReferenceExportController';
+import * as AdminLegacyOrderExport from '@/controllers/api/v1/AdminLegacyOrderExportController';
 import * as AdminDivisionOrderExport from '@/controllers/api/v1/AdminDivisionOrderExportController';
 import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutController';
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
@@ -1467,6 +1468,7 @@ adminapiRoutes.get("/activity/seckill-activities", adminAuth, AdminSeckillActivi
 adminapiRoutes.get("/activity/combinations", adminAuth, AdminCombination.list);
 adminapiRoutes.get("/activity/combinations/export", adminAuth, AdminCombinationStatistics.exportManifest);
 adminapiRoutes.get("/export/userAgent", privateExactAdminRead, adminAuth, AdminPromoterDirectory.exportRoster);
+adminapiRoutes.get('/export/storeOrder', privateExactAdminRead, adminAuth, AdminLegacyOrderExport.manifest);
 adminapiRoutes.get("/export/divisionOrderExport", privateExactAdminRead, adminAuth, AdminDivisionOrderExport.manifest);
 adminapiRoutes.get("/export/storeProduct", privateExactAdminRead, adminAuth, AdminLegacyProductExport.storeProduct);
 adminapiRoutes.get("/export/expressList", privateExactAdminRead, adminAuth, AdminLegacyReferenceExport.expressList);
