@@ -54,3 +54,21 @@ export async function verifySupplierParcel(db: DbClient, row: { id: number; uid:
     }
   }
 }
+
+/** Platform writes require a standalone order with every line explicitly assigned to its supplier. */
+export function independentSupplierParcel(id: number) {
+  return and(supplierParcelScope(id, undefined), eq(order.pid, 0), eq(order.type, 0),
+    sql`NOT EXISTS (SELECT 1 FROM ${cart} line WHERE line.oid=${order.id}
+      AND (line.type<>2 OR line.relation_id<>${order.supplierId} OR line.old_cart_id<>''))`);
+}
+
+export async function activeSupplierParcelVersion(db: DbClient,
+  row: { id: number; uid: number; total: number; supplierId: number }, lock: boolean) {
+  const owner = db.select({ version: sql<string>`xmin::text` }).from(systemSupplier)
+    .where(and(eq(systemSupplier.id, row.supplierId), eq(systemSupplier.isShow, 1), eq(systemSupplier.isDel, 0),
+      sql`btrim(${systemSupplier.supplierName})<>''`));
+  const [active] = await (lock ? owner.for('share', { noWait: true }) : owner);
+  if (!active) throw missingSupplierParcel();
+  await verifySupplierParcel(db, row);
+  return active.version;
+}

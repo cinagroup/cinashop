@@ -23,7 +23,7 @@
 
 - 第 1370、1432 行的 `/order/express/temp` 与 `/order/expr/temp` 指向不同目标。第三十三批已接入[按公司编码查询平台面单模板](admin-legacy-waybill-read.md)。后一动作仍待核实。`temp` 不作为包裹 ID。
 - 第 1378、1380 行的 `/order/distribution/:id` 已接入[自营手填快递修订](#自营手填快递修订)。带发货通知、履约任务或外部回执的记录仍需独立处理。
-- 第 1450、1451 行的同城取消表单及提交仍缺[各渠道的可取消时点、费用、理由和失败恢复](admin-city-delivery-cancellation-contract-review-20261001.md)。第 1382、1384 行的拒绝退款表单仍缺订单与申请的唯一对应、阶段、拒绝原因、预留释放和支付竞争约定。第 1360、1362 行的核销表单仍缺目标、用户在场凭证、次数及重放处理。详情见[履约待核证据](admin-pending-fulfillment-evidence.md)。上述表单及动作继续待补。
+- 第 1450、1451 行的同城取消表单及提交仍缺[各渠道的可取消时点、费用、理由和失败恢复](admin-city-delivery-cancellation-contract-review-20261001.md)。第 1382、1384 行已按[单一待审申请](admin-legacy-order-refusal.md)接入拒绝售后。第 1360、1362 行的核销表单仍缺目标、用户在场凭证、次数及重放处理。详情见[履约待核证据](admin-pending-fulfillment-evidence.md)。同城取消和核销表单继续待补。
 
 ## 平台代查供应商包裹
 

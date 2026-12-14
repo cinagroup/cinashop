@@ -4,7 +4,7 @@ import type { Env } from '@/env';
 import { createContainerFromDb, type Container, type DbClient } from '@/lib/di';
 import { customerCityDeliveryBinding, customerCityDeliveryJob, expressCompany as company, orderNotificationDelivery,
   orderWaybillJob, storeDeliveryOrder, storeOrder as order, storeOrderCartInfo as cart, storeOrderFulfillmentBranch,
-  storeOrderOutbox, storeOrderRefund, storeOrderRefundPayment, storeOrderStatus as history, systemConfig, systemSupplier } from '@/models/schema';
+  storeOrderOutbox, storeOrderRefund, storeOrderRefundPayment, storeOrderStatus as history, systemConfig } from '@/models/schema';
 import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
 import { ORDER_DELIVERY_NOTICE_EVENT, orderDeliveryNoticeEventKey } from '@/services/order/OrderNotificationOutboxService';
 import { assertDistributionRevision, distributionCanonical, distributionConflict, distributionInput } from '@/services/supplier/SupplierOrderDistributionInput';
@@ -18,7 +18,7 @@ import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAu
 import { hasAdminPermission } from './AdminPermissionService';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 import { excludeDelegatedOrders, selfOperatedOrderScope, verifySelfOperatedOrderContents } from './AdminSelfOperatedOrderScope';
-import { supplierParcelScope, verifySupplierParcel } from './AdminSupplierTrackingScope';
+import { activeSupplierParcelVersion, independentSupplierParcel } from './AdminSupplierTrackingScope';
 
 const domains = {
   platform: { permission: 'order_distribution.manage', tracking: 'order_tracking.view', title: '自营手填快递',
@@ -58,10 +58,7 @@ async function guardTables(db: DbClient, lock: boolean) {
 async function state(db: DbClient, id: number, env: Env, lock: boolean, domain: Domain) {
   if (lock) await lockOrderSettlement(db, id);
   await guardTables(db, lock);
-  const scope = domain === 'platform' ? selfOperatedOrderScope([id])
-    : and(supplierParcelScope(id, undefined), eq(order.pid, 0), eq(order.type, 0),
-        sql`NOT EXISTS (SELECT 1 FROM ${cart} line WHERE line.oid=${order.id}
-          AND (line.type<>2 OR line.relation_id<>${order.supplierId} OR line.old_cart_id<>''))`);
+  const scope = domain === 'platform' ? selfOperatedOrderScope([id]) : independentSupplierParcel(id);
   const query = db.select({ id: order.id, uid: order.uid, total: order.totalNum, orderId: order.orderId, supplierId: order.supplierId,
     expressName: order.deliveryName, expressCode: order.deliveryCode, expressNo: order.deliveryId,
     version: sql<string>`xmin::text`,
@@ -98,13 +95,7 @@ async function state(db: DbClient, id: number, env: Env, lock: boolean, domain: 
   if (blocked) throw missing();
   let supplierVersion: string | null = null;
   if (domain === 'supplier') {
-    const owner = db.select({ version: sql<string>`xmin::text` }).from(systemSupplier)
-      .where(and(eq(systemSupplier.id, row.supplierId), eq(systemSupplier.isShow, 1), eq(systemSupplier.isDel, 0),
-        sql`btrim(${systemSupplier.supplierName})<>''`));
-    const [active] = await (lock ? owner.for('share', { noWait: true }) : owner);
-    if (!active) throw missing();
-    supplierVersion = active.version;
-    await verifySupplierParcel(db, row);
+    supplierVersion = await activeSupplierParcelVersion(db, row, lock);
   } else {
     await verifySelfOperatedOrderContents(db, row, missing);
   }
