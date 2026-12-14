@@ -76,6 +76,7 @@ import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutContro
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
 import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentationController';
 import * as AdminLegacyUserSettings from '@/controllers/api/v1/AdminLegacyUserSettingsController';
+import * as AdminSupplierOrderEdit from '@/controllers/api/v1/AdminSupplierOrderEditController';
 import * as AdminLegacyIntegralSettings from '@/controllers/api/v1/AdminLegacyIntegralSettingsController';
 import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
@@ -1627,6 +1628,8 @@ adminapiRoutes.get("/supplier/order/info/:id", privateExactAdminRead, adminAuth,
 adminapiRoutes.get("/supplier/order/status/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.status);
 adminapiRoutes.get("/supplier/order/split_order/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.split);
 adminapiRoutes.get("/supplier/order/distribution_info", privateExactAdminRead, adminAuth, AdminLegacySupplierPickingSheet.preview);
+adminapiRoutes.get("/supplier/order/edit/:id", privateExactAdminRead, adminAuth, AdminSupplierOrderEdit.form);
+adminapiRoutes.put("/supplier/order/update/:id", privateExactAdminWrite, adminAuth, AdminSupplierOrderEdit.update);
 adminapiRoutes.get("/supplier/order/no_refund/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRefusal.supplierForm);
 adminapiRoutes.put("/supplier/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.supplierSave);
 adminapiRoutes.get("/supplier/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.supplierForm);

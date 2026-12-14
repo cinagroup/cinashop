@@ -112,3 +112,12 @@
 ## 平台电子面单复核
 
 第三十三批通过签入的订单 JS 及平台既有发货服务交叉核对，接入[第 1370 和 1400 行](admin-legacy-waybill-read.md)。上表保留此前的缺项。第 1328 行对应的 orderBusinessApi 在同一份 order.js 第 685 行注释为商家寄件业务类型，无参数。尚缺有效类型目录、与承运商签约服务的映射及授权。不能直接返回快递公司列表。
+
+## 第五十批补充，平台修改供应商未付订单
+
+第 2519、2521 行的两个入口采用[六字段订单合同](php-ts-admin-desktop-order-edit-20261113.md)与[供应商编辑资格](../src/services/supplier/SupplierUnpaidOrderEditService.ts#L78)的交集。未取得旧代管表单的逐字段请求样本。使用[平台编辑服务](../src/services/admin/AdminOrderEditService.ts)和现有 PG16 管理员回执，不以供应商身份执行。平台原桌面入口的既有权限、签名和六字段重试行为保持原状。
+
+* GET 或 HEAD `/adminapi/supplier/order/edit/:id` 按内部主键读取。返回六条 rules、精确字符串 values、supplier_id、独立 revision、method 和 action。PUT `/adminapi/supplier/order/update/:id` 只接受上述六字段和 revision，UTF-8 JSON 限 4096 字节，不能指定租户。订单号、商品总价及原始和实际邮费须与当前订单一致，只能调整实际支付金额与赠分。成功返回修改成功及空 data。
+* 平台管理员须有 supplier_order_edit.manage、order.manage 和 supplier_directory.view。事业部身份、供应商令牌和旧数字菜单不获新权限。限可见、独立、未支付且无支付对账记录的供应商普通快递订单。核验所有商品行和快照、归属、整单数量、促销、拆单及售后记录。拒绝委派单和跨主体改价。
+* 表单签名绑定平台管理员会话、供应商版本、订单行和商品快照。写锁内重新核验，原值未变仍须本域有效签名。请求结果不明时重开表单核对，旧版不自动重试。变更时使用现有订单事务、赠分来源证明和受保护的 admin_order_edit_operation_v1，核对 actor_id、supplier_id 和订单范围，写入订单历史和价格变动任务，回查归属和权限。缺少受保护回执环境则拒绝落账。
+* [合成 HTTP 用例](../test/admin-supplier-order-edit-http.test.ts)验证独立权限、原桌面兼容、跨域签名、换属和回执缺失。[原生 PG16 用例](../test/admin-order-edit-native.test.ts)另验受限登录下的成功改价、历史、回执、通知任务及过期版本拒绝。此轮未运行该原生用例。
