@@ -34,4 +34,4 @@
 
 ## 积分基础配置另行保留
 
-[来源调查](admin-marketing-config-legacy-source-20260930.md#L26)和[已登记缺项](admin-legacy-sign-day-contract.md#L40)表明 `marketing/integral_config/edit_basics` 和 `save_basics` 共享系统配置控制器。菜单 79 指向 tab 11，另一旧页面曾以同一地址读取站点 tab 26。尚无 tab 11 的完整字段、保存权限、缓存和其他业务副作用清单。两条配置路径继续保留，单品管理不授予设置权。
+[来源调查](admin-marketing-config-legacy-source-20260930.md#L26)和[已登记缺项](admin-legacy-sign-day-contract.md#L40)表明 `marketing/integral_config/edit_basics` 和 `save_basics` 共享系统配置控制器。菜单 79 指向 tab 11，另一旧页面曾以同一地址读取站点 tab 26。尚无 tab 11 的完整字段、保存权限、缓存和其他业务副作用清单。第四十九批按[五个抵扣字段](admin-finance-and-point-form-evidence.md#第四十九批的积分抵扣表单)受限接入这两条路径，单品管理不授予设置权。

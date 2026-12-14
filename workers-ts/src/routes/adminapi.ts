@@ -76,6 +76,7 @@ import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutContro
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
 import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentationController';
 import * as AdminLegacyUserSettings from '@/controllers/api/v1/AdminLegacyUserSettingsController';
+import * as AdminLegacyIntegralSettings from '@/controllers/api/v1/AdminLegacyIntegralSettingsController';
 import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
 import * as AdminLegacyOrderDistribution from '@/controllers/api/v1/AdminLegacyOrderDistributionController';
@@ -1112,6 +1113,8 @@ adminapiRoutes.get("/activity/seckill", adminAuth, AdminCrud.adminSeckillList);
 adminapiRoutes.get("/marketing/integral-categories", adminAuth, AdminIntegralCategory.list);
 adminapiRoutes.get("/marketing/recharge-quotas", adminAuth, AdminRechargeQuota.list);
 adminapiRoutes.get("/marketing/integral-categories/:id", adminAuth, AdminIntegralCategory.detail);
+adminapiRoutes.get("/marketing/integral_config/edit_basics", privateExactAdminRead, adminAuth, AdminLegacyIntegralSettings.form);
+adminapiRoutes.post("/marketing/integral_config/save_basics", privateExactAdminWrite, adminAuth, AdminLegacyIntegralSettings.save);
 adminapiRoutes.get("/marketing/integral", privateExactAdminRead, adminAuth, AdminLegacyLedger.points);
 adminapiRoutes.get("/marketing/integral/statistics", privateExactAdminRead, adminAuth, AdminLegacyLedger.pointStatistics);
 adminapiRoutes.get("/marketing/integral/order/list", privateExactAdminRead, adminAuth, AdminLegacyIntegral.orders);

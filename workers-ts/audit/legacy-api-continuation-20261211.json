@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "bff0787a30684a7ba022afb92d3de03df3e7faf86481c0040fecea4d7980cc81",
+  "adminRoutesSha256": "cabdec86aabe274c2560b34579bbd2fc06ce200c3cfece3fe2b2af7402de19dd",
   "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3479,
-    "matched": 1525,
-    "executableMatched": 1504,
+    "ts": 3481,
+    "matched": 1527,
+    "executableMatched": 1506,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 363
+    "actionableMissing": 361
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1560,
-        "matched": 826,
-        "executableMatched": 811,
+        "ts": 1562,
+        "matched": 828,
+        "executableMatched": 813,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 327
+        "actionableMissing": 325
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -228,6 +228,7 @@
         "GET /adminapi/marketing/integral/order/chart": "AdminLegacyIntegral.chart",
         "GET /adminapi/marketing/integral/order/list": "AdminLegacyIntegral.orders",
         "GET /adminapi/marketing/integral/statistics": "AdminLegacyLedger.pointStatistics",
+        "GET /adminapi/marketing/integral_config/edit_basics": "AdminLegacyIntegralSettings.form",
         "GET /adminapi/marketing/promotions/info/:id": "AdminLegacyPromotion.detail",
         "GET /adminapi/marketing/promotions/list/:type": "AdminLegacyPromotion.list",
         "GET /adminapi/marketing/promotions/set_status/:id/:status": "AdminLegacyOfferStatus.promotion",
@@ -380,6 +381,7 @@
         "POST /adminapi/marketing/integral/batch": "AdminLegacyIntegral.batch",
         "POST /adminapi/marketing/integral/category": "AdminLegacyIntegral.create",
         "POST /adminapi/marketing/integral/category/:id": "AdminLegacyIntegral.update",
+        "POST /adminapi/marketing/integral_config/save_basics": "AdminLegacyIntegralSettings.save",
         "POST /adminapi/marketing/seckill/:id": "AdminSeckillActivity.legacySave",
         "POST /adminapi/marketing/seckill/time/:id": "AdminSeckillTime.legacySave",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
@@ -551,7 +553,6 @@
         "GET /adminapi/live/goods/audit/:id",
         "GET /adminapi/live/goods/resestAudit/:id",
         "GET /adminapi/login/info",
-        "GET /adminapi/marketing/integral_config/edit_basics",
         "GET /adminapi/marketing/point_record",
         "GET /adminapi/marketing/video/comment/fictitious/:video_id",
         "GET /adminapi/marketing/video/comment/get_reply/:id",
@@ -690,7 +691,6 @@
         "POST /adminapi/live/room/add",
         "POST /adminapi/live/room/add_goods",
         "POST /adminapi/login/secure",
-        "POST /adminapi/marketing/integral_config/save_basics",
         "POST /adminapi/marketing/point_record/remark/:id",
         "POST /adminapi/marketing/promotions/save/:type/:id",
         "POST /adminapi/marketing/promotions/save_discount/:type/:id",
@@ -1158,9 +1158,7 @@
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",
           "GET /adminapi/finance/recharge/:id/refund_edit",
-          "GET /adminapi/marketing/integral_config/edit_basics",
           "GET /adminapi/marketing/point_record",
-          "POST /adminapi/marketing/integral_config/save_basics",
           "POST /adminapi/marketing/point_record/remark/:id",
           "PUT /adminapi/finance/extract/:id",
           "PUT /adminapi/finance/recharge/:id"
