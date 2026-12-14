@@ -2022,6 +2022,74 @@
       ]
     },
     {
+      "index": 3392,
+      "chunkStart": 3392,
+      "chunkEntriesSha256": "50d61400416d3f0f47926a5a2385d263b677d95d3dc13f3f561b4157f19d892e",
+      "file": "workers-ts/src/services/kefu/KefuRealtimeService.ts",
+      "current": {
+        "bytes": 35206,
+        "sha256": "cea38208ae2d45871f91e292363b8288904f89b437e005a9e504f462b7e85139",
+        "gitBlobSha1": "e21e18944a337e5dd8b6e44832c8d1aed982764d"
+      },
+      "predecessor": {
+        "bytes": 34795,
+        "sha256": "15a178de073cc1b7bbbbd9a875cfcc4fc766fb670ff8824643477c0730924174",
+        "gitBlobSha1": "92417fc956cf86a5e684f54f1d34876ed10ef889"
+      },
+      "inverseEdits": [
+        {
+          "offset": 21419,
+          "afterBytes": 190,
+          "beforeUtf8": "        await tx\n"
+        },
+        {
+          "offset": 21684,
+          "afterBytes": 342,
+          "beforeUtf8": "          .where(and(eq(storeService.id, session.authId), eq(storeService.uid, session.principalUid)));\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 34795,
+          "sha256": "15a178de073cc1b7bbbbd9a875cfcc4fc766fb670ff8824643477c0730924174",
+          "gitBlobSha1": "92417fc956cf86a5e684f54f1d34876ed10ef889"
+        },
+        "predecessor": {
+          "bytes": 34369,
+          "sha256": "99d39273f759e43b63146aaffc4c74ea8b425821a9196ea0d6a1b9bb69e1ca25",
+          "gitBlobSha1": "8c808e5192eaa1b2b27995c66401c7b015f997bb"
+        },
+        "inverseEdits": [
+          {
+            "offset": 801,
+            "afterBytes": 153,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 32276,
+            "afterBytes": 105,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 33719,
+            "afterBytes": 100,
+            "beforeUtf8": "        avatar: selected.avatar,\n"
+          },
+          {
+            "offset": 34035,
+            "afterBytes": 139,
+            "beforeUtf8": "    if (!imageIndexes.length) return result;\n"
+          },
+          {
+            "offset": 34447,
+            "afterBytes": 24,
+            "beforeUtf8": "      ...result,\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 3399,
       "chunkStart": 3392,
       "chunkEntriesSha256": "50d61400416d3f0f47926a5a2385d263b677d95d3dc13f3f561b4157f19d892e",

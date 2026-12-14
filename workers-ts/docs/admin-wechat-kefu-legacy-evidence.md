@@ -1,6 +1,6 @@
 # 微信客服管理旧路径复核
 
-[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。剩余七条及原始复核见文末。
+[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，剩余六条及原始复核见文末。
 
 ## 平台人员管理
 
@@ -19,9 +19,19 @@
 
 表单版本按管理员、客服编号、行版本和行摘要做 HMAC。写入限制为 16 个字符内的展示名。锁定人员和绑定用户，回查除昵称外的行摘要及操作日志，异常整体回滚。缺记录或不在范围为 404，旧版为 409。审计只记录目标编号。合成 [HTTP 测试](../test/admin-legacy-service-directory-http.test.ts) 复核 [客服身份投影](../src/services/kefu/KefuAuthService.ts) 显示新昵称，以及无权查看候选、审计丢失、越权修改、后置撤权和并发版本冲突。
 
-## 仍缺的七项
+## 离线客服账号停用
 
-添加表单、聊天双方及聊天记录两项、快捷登录、新建、删除和账号开关保留待核。未启用其他编辑字段。以下保留首次复核时的依据与缺口。
+[旧路由](../audit/legacy-route-authority.json#L5928)第 415 行 PUT `/adminapi/app/wechat/kefu/set_status/:id/:status` 对应 StoreService/set_status。[已签入 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 452–456 行由 kefusetStatusApi 把 id、account_status 放进路径，不传正文。人员是否在线、是否接收提醒和能否登录是不同状态。第六十四批仅恢复 1 到 0 的账号停用。
+
+- 普通管理员须同时具备 service_directory.view、service_profile.manage、service.manage 和独立的 service_account_disable.manage。数字菜单不能授予最后一项。只接受已核验平台管理员，对事业部管理员拒绝。
+- 有权者打开既有 GET `/:id/edit` 时，离线账号的表单额外给出 account_disable。调用者确认后向其中的 action 发无正文 PUT，原样传回 if_match 到 If-Match。旧调用端需要补传这一请求头。版本使用独立用途的 HMAC，绑定操作者、凭据版本、会话期限、账号行和绑定用户的行版本。改名版本不能代用。禁止查询参数和覆盖租户，不接收密码或角色。
+- [同一写事务](../src/services/admin/AdminLegacyServiceDirectory.ts)锁定管理员、角色、账号与绑定用户并复核。要求前述有效唯一平台身份，登录账号非空且未重复、本人离线、两个方向均无客服关系记录，也没有按客服编号或绑定用户匹配的有效访客会话。只判断是否存在，不读取聊天正文或访客令牌。对账号表和两张关联表持有短时表锁，争用时立即拒绝。只更新 account_status，状态、在线、通知、密码、会员和归属字段保持原值。追加 service_disable 日志并核对数据、身份和权限，异常回滚。版本冲突和占用返回 409，已停用或不在范围的账号返回 404，重试不会重复记账。
+- [客服鉴权](../src/middleware/kefu-auth.ts#L45)、[登录签发](../src/services/kefu/KefuAuthService.ts#L57)和[实时身份校验](../src/services/kefu/KefuRealtimeService.ts#L186)都检查账号状态。在线状态更新时重新检查资格，避免检查过后在等待行锁期间账号被停用又写回在线。此操作在下一次校验时阻止继续访问，没有向远端发送断连指令、清空会话存储或中止所有在途操作。旧令牌的凭据版本仍与密码绑定，直接启用可能让旧令牌恢复可用，故 1 仍拒绝。
+- [合成 HTTP 和实时鉴权测试](../test/admin-legacy-service-disable-http.test.ts)使用真实访客建表 SQL 与合成账号，验证登录态失效、重复请求、错属、同名、已接待客户、关联访客、改名版本、动态撤权及审计回滚。单连接测试没有证明多连接锁时序。
+
+## 仍缺的六项
+
+添加表单、聊天双方及聊天记录两项、快捷登录、新建和删除保留待核。账号重新启用和其他编辑字段未开放。以下保留首次复核时的依据与缺口。
 
 | 旧动作 | 已有证据和缺项 |
 | --- | --- |

@@ -1289,6 +1289,7 @@ adminapiRoutes.get("/app/wechat/kefu", privateExactAdminRead, adminAuth, AdminSe
 adminapiRoutes.get("/app/wechat/kefu/create", privateExactAdminRead, adminAuth, AdminServiceDirectory.candidates);
 adminapiRoutes.get("/app/wechat/kefu/:id/edit", privateExactAdminRead, adminAuth, AdminServiceDirectory.edit);
 adminapiRoutes.put("/app/wechat/kefu/:id", privateExactAdminWrite, adminAuth, AdminServiceDirectory.update);
+adminapiRoutes.put("/app/wechat/kefu/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminServiceDirectory.disable);
 adminapiRoutes.get("/service/sessions", adminAuth, AdminController.chatSessions);
 adminapiRoutes.get("/service/chat", adminAuth, AdminController.chatHistory);
 adminapiRoutes.get("/feedback", adminAuth, CustomerServiceCatalogController.adminFeedbackList);

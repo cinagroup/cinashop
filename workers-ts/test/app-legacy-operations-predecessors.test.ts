@@ -21,6 +21,12 @@ it.each(proof.members)('recovers the exact signed App inventory member $file and
   const project = (data: Uint8Array, accepted: Uint8Array, start = chunkStart, catalog = original) =>
     projectAppObservedUnchangedDigest(file, start, data, accepted, catalog);
   expect(project(native, checkpoint)).toBe(expected);
+  if (file === 'workers-ts/src/services/kefu/KefuRealtimeService.ts') {
+    expect(index).toBe(3392);
+    expect(createHash('sha256').update(checkpoint).digest('hex'))
+      .toBe('99d39273f759e43b63146aaffc4c74ea8b425821a9196ea0d6a1b9bb69e1ca25');
+    expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+  }
   if (file === 'workers-ts/src/routes/supplierapi.ts') {
     expect(createHash('sha256').update(checkpoint).digest('hex'))
       .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');

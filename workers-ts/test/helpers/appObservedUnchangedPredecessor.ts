@@ -192,13 +192,13 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='5df97414a862404c5d036ffa3c03682f809b3a6b8ff565a545db22b394e34a39')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='3d0f7c5babc973b28ec84149056c4eb44acf6b7b1a5b06397ca7919fd15ea335')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3181,3182,3190,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3399,3458,3523,3528,3649,3656,3697,3708,3767,4175,4181,4190,4204,4213]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3181,3182,3190,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3392,3399,3458,3523,3528,3649,3656,3697,3708,3767,4175,4181,4190,4204,4213]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -231,6 +231,7 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
     : row.file==='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts' && row.index===3767
     ? '34394ce5e8de675c6fd6175683155bc37cf80712'
     : (row.file==='workers-ts/src/services/out/OutApiService.ts' && row.index===3523)
+      || (row.file==='workers-ts/src/services/kefu/KefuRealtimeService.ts' && row.index===3392)
       || (row.file==='workers-ts/src/services/order/OrderNotificationAdminService.ts' && row.index===3458)
       || (row.file==='workers-ts/src/services/admin/AdminUserListService.ts' && row.index===3286)
       || (row.file==='workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts' && row.index===2378)
@@ -332,10 +333,11 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
     edited && operationsProof.members.includes(edited)?'legacy operations':
     edited && combinationProof.members.includes(edited)?'combination':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
-  // The controller and user directory readers have already restored the accepted
+  // The controllers, realtime presence and user directory readers restored the accepted
   // image. The operation layer independently checks every native byte below.
   const editor = operationsProof.members.find(row=>row===edited && (
     (row.index===3286 && row.file==='workers-ts/src/services/admin/AdminUserListService.ts')
+    || (row.index===3392 && row.file==='workers-ts/src/services/kefu/KefuRealtimeService.ts')
     || (row.index===2378 && row.file==='workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts')
     || (row.index===2379 && row.file==='workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts')
   ));

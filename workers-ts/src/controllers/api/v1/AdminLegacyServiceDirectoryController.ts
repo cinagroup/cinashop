@@ -28,3 +28,14 @@ export async function update(c: Context<AppHonoEnv>) {
   await service(c).update(c.req.param('id'), await legacyWriteBody(c.req.raw, 1024));
   return jsonOk(c, null, '修改成功');
 }
+
+export async function disable(c: Context<AppHonoEnv>) {
+  const { headers, body } = c.req.raw;
+  const version = /^"([0-9a-f]{64})"$/u.exec(headers.get('if-match') ?? '');
+  if (!version || c.req.param('status') !== '0' || body !== null
+    || (headers.has('content-length') && headers.get('content-length') !== '0')
+    || ['content-encoding', 'transfer-encoding', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-tenant-id'].some(k => headers.has(k)))
+    throw new ValidateException('仅支持按版本停用离线平台客服账号');
+  await service(c).disable(c.req.param('id'), version[1]);
+  return jsonOk(c, null, '停用成功');
+}

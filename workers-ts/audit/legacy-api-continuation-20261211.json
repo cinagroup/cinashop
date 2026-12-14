@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "3a4cb0d359714bf9a9d76444cd4f0b67cba778c9638345f9dc9e824b751714b0",
+  "adminRoutesSha256": "8744aaf15ce7cd58b264eb167676704f4089458dd2abbe4f8327d3aa288e273e",
   "supplierRoutesSha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3501,
-    "matched": 1547,
-    "executableMatched": 1526,
+    "ts": 3502,
+    "matched": 1548,
+    "executableMatched": 1527,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 341
+    "actionableMissing": 340
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1581,
-        "matched": 847,
-        "executableMatched": 832,
+        "ts": 1582,
+        "matched": 848,
+        "executableMatched": 833,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 306
+        "actionableMissing": 305
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -429,6 +429,7 @@
         "PUT /adminapi/app/routine/:id": "AdminLegacyWechatTemplateWrite.updateRoutine",
         "PUT /adminapi/app/routine/set_status/:id/:status": "AdminLegacyWechatTemplateWrite.routineStatus",
         "PUT /adminapi/app/wechat/kefu/:id": "AdminServiceDirectory.update",
+        "PUT /adminapi/app/wechat/kefu/set_status/:id/:status": "AdminServiceDirectory.disable",
         "PUT /adminapi/app/wechat/keyword/set_status/:id/:status": "AdminLegacyWechatContent.setReplyStatus",
         "PUT /adminapi/app/wechat/speechcraft/:id": "AdminSpeechcraftWrite.speechUpdate",
         "PUT /adminapi/app/wechat/speechcraftcate/:id": "AdminSpeechcraftWrite.categoryUpdate",
@@ -762,7 +763,6 @@
         "PUT /adminapi/agent/spread",
         "PUT /adminapi/agent/stair/delete_spread/:uid",
         "PUT /adminapi/agent/stair/delete_system_spread/:uid",
-        "PUT /adminapi/app/wechat/kefu/set_status/:id/:status",
         "PUT /adminapi/diy/set_status/:id",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/finance/recharge/:id",
@@ -904,8 +904,7 @@
           "GET /adminapi/app/wechat/kefu/chat_list",
           "GET /adminapi/app/wechat/kefu/login/:id",
           "GET /adminapi/app/wechat/kefu/record/:id",
-          "POST /adminapi/app/wechat/kefu",
-          "PUT /adminapi/app/wechat/kefu/set_status/:id/:status"
+          "POST /adminapi/app/wechat/kefu"
         ],
         "admin-legacy-out-read.md": [
           "DELETE /adminapi/setting/system_out/interface/del/:id",

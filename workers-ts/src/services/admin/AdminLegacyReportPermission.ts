@@ -34,6 +34,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
   { path: '/adminapi/app/wechat/kefu', group: 'service', key: 'service_directory.view', label: '查看平台客服人员' },
   { path: '/adminapi/app/wechat/kefu/create', group: 'service', key: 'service_profile.manage', label: '选择客服候选用户和修改客服展示昵称' },
+  { path: '/adminapi/app/wechat/kefu/set_status/:id/:status', group: 'service', key: 'service_account_disable.manage', label: '停用未接待客户的离线平台客服账号' },
   { path: '/adminapi/marketing/video/set_recommend/:id/:recommend', group: 'activity', key: 'short_video_curate.manage', label: '管理平台短视频推荐和展示' },
   { path: '/adminapi/marketing/video/index', group: 'activity', key: 'short_video.view', label: '查看平台公开短视频' },
   { path: '/adminapi/marketing/video/comment', group: 'activity', key: 'short_video_comment.view', label: '查看平台公开短视频评论' },
@@ -315,6 +316,13 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(couponType)) {
     const valid = [':type', '0', '1', '2'].includes(path.slice(couponType.length));
     return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'coupon_template.manage' : null;
+  }
+  const disable = '/adminapi/app/wechat/kefu/set_status/';
+  if (path.startsWith(disable)) {
+    const tail = path.slice(disable.length);
+    const target = /^([1-9][0-9]{0,9})\/0$/u.exec(tail);
+    const valid = tail === ':id/:status' || (target && Number(target[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'PUT' ? 'service_account_disable.manage' : null;
   }
   const staff = /^\/adminapi\/app\/wechat\/kefu\/(:id|[0-9]+)(\/edit)?$/u.exec(path);
   if (staff) {
