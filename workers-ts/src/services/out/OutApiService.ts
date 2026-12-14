@@ -1192,6 +1192,12 @@ function issueSecret(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** Both Admin entry points issue the same random, single-display credential. */
+export async function issueOutCredential() {
+  const secret = issueSecret();
+  return { secret, verifier: await hash(secret, BCRYPT_COST) };
+}
+
 function toSnakeKey(value: string): string {
   return value.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 }
@@ -3095,8 +3101,9 @@ export class OutApiService {
       throw new ValidateException("不接受自定义appsecret，请使用服务端生成或轮换");
     }
     const rotate = input.rotate_secret === true || input.rotate_secret === 1 || input.rotate_secret === "1";
-    const issuedSecret = !existing || rotate ? issueSecret() : "";
-    const verifier = issuedSecret ? await hash(issuedSecret, BCRYPT_COST) : existing?.appsecret;
+    const issued = !existing || rotate ? await issueOutCredential() : null;
+    const issuedSecret = issued?.secret;
+    const verifier = issued?.verifier ?? existing?.appsecret;
     if (!verifier) throw new ValidateException("缺少appsecret");
     const now = Math.floor(Date.now() / 1000);
 
@@ -3110,15 +3117,18 @@ export class OutApiService {
         )).limit(1);
       if (duplicates.length) throw new ValidateException("appid已存在");
       if (existing) {
-        await tx.update(outAccount).set({
+        // A concurrent legacy rotation, suspension or removal must not be
+        // undone by an editor that loaded the old verifier before waiting.
+        const [saved] = await tx.update(outAccount).set({
           appid,
           appsecret: verifier,
           apppwd: "",
           title,
           status,
           rules: JSON.stringify(rules),
-        }).where(eq(outAccount.id, existing.id));
-        return existing.id;
+        }).where(this.unchangedAccount(existing)).returning({ id: outAccount.id });
+        if (!saved) throw new ValidateException("账号已变化，请刷新后重试");
+        return saved.id;
       }
       const inserted = await tx.insert(outAccount).values({
         appid,
@@ -3138,21 +3148,31 @@ export class OutApiService {
     };
   }
 
+  private unchangedAccount(existing: typeof outAccount.$inferSelect) {
+    return and(eq(outAccount.id, existing.id), eq(outAccount.isDel, 0),
+      eq(outAccount.appid, existing.appid), eq(outAccount.appsecret, existing.appsecret),
+      eq(outAccount.title, existing.title), eq(outAccount.status, existing.status),
+      sql`${outAccount.rules} IS NOT DISTINCT FROM ${existing.rules}`);
+  }
+
   async setAdminAccountStatus(idInput: unknown, statusInput: unknown) {
     const id = positiveInteger(idInput);
     const status = Number(statusInput);
     if (!id || ![1, 2].includes(status)) throw new ValidateException("参数错误");
-    await this.accountRow(id, false);
-    await this.container.db.update(outAccount).set({ status }).where(eq(outAccount.id, id));
+    const before = await this.accountRow(id, false);
+    const [saved] = await this.container.db.update(outAccount).set({ status })
+      .where(this.unchangedAccount(before)).returning({ id: outAccount.id });
+    if (!saved) throw new ValidateException("账号已变化，请刷新后重试");
     return { id, status };
   }
 
   async deleteAdminAccount(idInput: unknown) {
     const id = positiveInteger(idInput);
     if (!id) throw new ValidateException("参数错误");
-    await this.accountRow(id, false);
-    await this.container.db.update(outAccount).set({ isDel: 1, status: 2, apppwd: "" })
-      .where(eq(outAccount.id, id));
+    const before = await this.accountRow(id, false);
+    const [removed] = await this.container.db.update(outAccount).set({ isDel: 1, status: 2, apppwd: "" })
+      .where(this.unchangedAccount(before)).returning({ id: outAccount.id });
+    if (!removed) throw new ValidateException("账号已变化，请刷新后重试");
   }
 
   private async issueToken(account: typeof outAccount.$inferSelect) {
