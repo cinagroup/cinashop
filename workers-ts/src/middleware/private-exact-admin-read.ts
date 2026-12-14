@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
 import type { AppVariables, Env } from '@/env';
+import { deliveryExportTarget, deliveryExportTemplate } from '@/services/admin/AdminLegacyDeliveryExportInput';
 import { ValidateException } from '@/utils/errors';
 
 /** Require a literal Admin path, with route-specific numeric parameters. Apply privacy
@@ -8,6 +9,11 @@ export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables
   c.header('Cache-Control', 'private, no-store');
   c.header('Pragma', 'no-cache');
   let expected = c.req.routePath;
+  if (expected === deliveryExportTemplate) {
+    const path = new URL(c.req.url).pathname;
+    if (!deliveryExportTarget(path)) throw new ValidateException('批量快递发货任务编号或类型无效');
+    expected = path;
+  }
   if (expected === '/adminapi/agent/division/apply/examine/:id/:type') {
     const id = c.req.param('id'), type = c.req.param('type');
     if (!id || !/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2147483647 || (type !== '0' && type !== '1'))

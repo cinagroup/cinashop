@@ -1,6 +1,6 @@
 # 旧 Admin 导出证据复核
 
-复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，其余五项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
+复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，其余四项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
 
 ## 有同类导出或明确调用端
 
@@ -33,3 +33,12 @@
 [服务](../src/services/admin/AdminLegacyOrderExportService.ts) 要求独立的 `order.export` 和订单查看权，拒绝事业部绑定与租户头。数字菜单不转换为导出权。只读可重复读事务内复核当前身份、完整订单集合、[自营归属与分配历史](../src/services/admin/AdminSelfOperatedOrderScope.ts)和商品快照。限没有子单的普通独立快递单，排除付款父单、拆分单、隐删、预分配、门店、供货商、商户、事业部和曾委派履约的订单。商品明细每单最多 200 行、整批 2000 行，快照每行 64 KiB、整批 8 MiB。缺项、越界、错属或异常金额均整批拒绝。
 
 返回 `header,filekey,filename,export` 及数量、CSV 字节数和快照。13 列列出编号、订单号、件数、金额、支付与退款状态和时间，按下单时间和 ID 倒序，保留未付单。无收件资料、备注、交易流水、商品原文及虚拟交付内容。文本按表格公式规则转义。重传 `snapshot` 时校验操作人、选中集、顺序和导出行版本。[HTTP 合成回归](../test/admin-legacy-order-export-http.test.ts) 覆盖角色撤权、越界、混选整批拒绝、历史委派、不可读账本、投影与原表不变，[权限回归](../test/admin-legacy-export-permissions.test.ts) 单独验证权限树和委派。
+
+## 平台批量快递发货历史
+
+[旧订单 JS](../audit/delivery-author-source-binding-20261026.json) 的 `batchOrderDelivery(id,type,catchType)` 按三个路径参数发起无正文 GET。结合[平台队列类型和状态](../src/services/system/LegacyRuntimeCatalogService.ts)、[表结构](../src/models/schema/legacy_runtime.ts)及[供应商文件格式](../src/services/supplier/SupplierExportService.ts#L428)，接入 `GET /adminapi/export/batchOrderDelivery/:id/:queueType/:cacheType`。只支持手动快递 `7/3` 和电子面单 `8/4`，不接触面单原文。配送员和虚拟交付两种文件涉及个人和交付资料，仍不开放。现有管理端历史页保持只读。
+
+- 独立授权 `order_delivery.export`，同一平台管理员还须能查看 `order.view`、`order_tracking.view` 及 `legacy_runtime.view`。数字菜单、普通订单导出权和供应商运单访问权均不授予此权限。沿用平台最高权限角色规则。拒绝事业部身份、租户头、编码路径、筛选或拆页。
+- [导出服务](../src/services/admin/AdminLegacyDeliveryExportService.ts) 先按编号检查唯一性。任务表主键含类型和状态，若同号碰撞，连已删除或其他来源的头也算冲突。只接受未删、来源 admin、有结束时间的已完成或失败任务，1 到 1000 条明细。总数、未成功数、明细类型及终态必须相符，订单不得重复。任一明细缺失、未付、错属、含委派或快照不明均整批拒绝。复用前节的只读事务、订单范围、商品校验和版本比对。两种订单导出同时排除手机号形态、与私有字段重合的订单号。
+- 五列为 `order_id,delivery_name,delivery_id,status_cn,error`。按明细时间及编号倒序。成功行按[现有运单规则](../src/services/admin/AdminLegacyOrderTrackingService.ts)核验当前包裹，呈现当前承运商和运单号。失败行留空物流字段，异常原因仅为“队列异常”。结果不能证明当年发货时的运单值。不读取队列载荷、原始错误或执行键，不触发服务商、发货或任务重放。
+- [HTTP 合成测试](../test/admin-legacy-delivery-export-http.test.ts) 复核两类快递、混合和歧义任务、失败行、原表不变、重复快照和越权。[全入口匿名测试](../test/admin-legacy-live-handlers.test.ts) 对这一模板带入有效的 `7/3`，继续要求统一登录错误、空数据及无网络。

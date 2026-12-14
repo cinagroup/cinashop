@@ -1468,6 +1468,7 @@ adminapiRoutes.get("/activity/seckill-activities", adminAuth, AdminSeckillActivi
 adminapiRoutes.get("/activity/combinations", adminAuth, AdminCombination.list);
 adminapiRoutes.get("/activity/combinations/export", adminAuth, AdminCombinationStatistics.exportManifest);
 adminapiRoutes.get("/export/userAgent", privateExactAdminRead, adminAuth, AdminPromoterDirectory.exportRoster);
+adminapiRoutes.get('/export/batchOrderDelivery/:id/:queueType/:cacheType', privateExactAdminRead, adminAuth, AdminLegacyOrderExport.delivery);
 adminapiRoutes.get('/export/storeOrder', privateExactAdminRead, adminAuth, AdminLegacyOrderExport.manifest);
 adminapiRoutes.get("/export/divisionOrderExport", privateExactAdminRead, adminAuth, AdminDivisionOrderExport.manifest);
 adminapiRoutes.get("/export/storeProduct", privateExactAdminRead, adminAuth, AdminLegacyProductExport.storeProduct);

@@ -9,7 +9,7 @@ import { activityHash } from './AdminSeckillActivityInput';
 const MAX_ROWS = 100_000, MAX_BYTES = 16 * 1024 * 1024, MAX_RESPONSE = 4 * 1024 * 1024;
 const encoder = new TextEncoder();
 const invalid = () => new ValidateException('财务导出参数无效');
-type Domain = 'recharge_order' | 'commission' | 'invoice' | 'division' | 'order';
+type Domain = 'recharge_order' | 'commission' | 'invoice' | 'division' | 'order' | 'order_delivery';
 export interface Projection {
   domain: Domain; header: string[]; keys: string[]; filename: string; select: SQL; filters: unknown;
   page: number; limit: number; offset: number; snapshot: string | null; countFrom?: SQL;
@@ -37,7 +37,8 @@ export const dateCell = (value: SQLWrapper) => sql`CASE WHEN ${value}=0 THEN '�
 
 async function authorize(tx: DbClient, actor: AdminAuthorityActor, domain: Domain) {
   const live = await loadAdminAuthorityReadActor(tx, actor, domain + '.export');
-  if (live.level !== 0 && !hasAdminPermission(live.keys, domain + '.view')) {
+  const required = domain === 'order_delivery' ? ['order.view', 'order_tracking.view', 'legacy_runtime.view'] : [domain + '.view'];
+  if (live.level !== 0 && required.some(key => !hasAdminPermission(live.keys, key))) {
     throw new AuthException('缺少对应的查看权限', ApiErrorCode.ERR_AUTH);
   }
   return live;
@@ -70,7 +71,7 @@ async function manifest(tx: DbClient, actor: AdminAuthorityActor, source: Projec
   if (result.invalid_money !== false) throw new ValidateException('导出记录含异常金额，请先核对');
   const csvBytes = Number(result.bytes) + encoder.encode('\ufeff' + header.map(name => '"' + name.replaceAll('"', '""') + '"').join(',') + '\r\n').byteLength;
   if (!Number.isSafeInteger(csvBytes) || csvBytes > MAX_BYTES) throw new ValidateException('导出超过16MiB，请缩小查询范围');
-  const single = domain === 'invoice' || domain === 'order';
+  const single = domain === 'invoice' || domain === 'order' || domain === 'order_delivery';
   const snapshot = await activityHash({ version: 1, domain, actorId: actor.id, filters: source.filters, header, keys, limit,
     count, csvBytes, fingerprint: result.fingerprint });
   if (source.snapshot !== null && source.snapshot !== snapshot) throw new ValidateException('财务导出数据已变化，请重新开始');

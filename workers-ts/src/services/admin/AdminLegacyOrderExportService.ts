@@ -1,9 +1,9 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import type { Container } from '@/lib/di';
+import type { Container, DbClient } from '@/lib/di';
 import { storeOrder as order } from '@/models/schema';
 import { boundedOrderCartRows } from '@/services/supplier/SupplierReadSupport';
 import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
-import type { AdminAuthorityActor } from './AdminAuthorityWriteService';
+import type { AdminAuthorityActor, AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
 import { dateCell, exportPage, readFinancialExport, textCell } from './AdminFinancialExportManifest';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { excludeDelegatedOrders, selfOperatedOrderScope, verifySelfOperatedCartRows } from './AdminSelfOperatedOrderScope';
@@ -22,26 +22,38 @@ function selection(parameters: URLSearchParams) {
   return { ids: ids.map(Number).sort((a, b) => a - b), snapshot, limit: Math.min(limit, maximum) };
 }
 
+export function assertPlatformExporter(live: AdminAuthorityLiveActor) {
+  if (live.divisionId !== 0) throw new AuthException('无权导出平台自营订单', ApiErrorCode.ERR_AUTH);
+}
+
+export async function verifiedOrderExportScope(tx: DbClient, actor: AdminAuthorityActor, ids: number[],
+  configured: boolean, missing: () => Error, paidOnly = false) {
+  const scope = and(selfOperatedOrderScope(ids), eq(order.divisionId, 0), eq(order.divisionAgentId, 0),
+    eq(order.divisionStaffId, 0), paidOnly ? eq(order.paid, 1) : inArray(order.paid, [0, 1]),
+    sql`${order.orderId} ~ '^[A-Za-z0-9_-]{1,32}$' AND ${order.orderId} <> '0' AND ${order.orderId} !~ '^1[3-9][0-9]{9}$'
+      AND ${order.orderId} NOT IN (${order.userPhone},${order.verifyCode},${order.tradeNo},${order.realName},${order.userAddress})`);
+  const rows = await tx.select({ id: order.id, uid: order.uid, total: order.totalNum }).from(order).where(scope);
+  if (rows.length !== ids.length) throw missing();
+  await excludeDelegatedOrders(tx, ids, configured, missing);
+  const carts = await boundedOrderCartRows(tx, rows, 65536, 2000);
+  const grouped = new Map<number, typeof carts>();
+  for (const cart of carts) {
+    const current = grouped.get(cart.oid);
+    if (current) current.push(cart);
+    else grouped.set(cart.oid, [cart]);
+  }
+  for (const row of rows) verifySelfOperatedCartRows(row, grouped.get(row.id) ?? [], missing);
+  await assertAdminLegacyProductReadDeadline(tx, actor);
+  return scope;
+}
+
 // Ordinary orders only. A selection is indivisible: no expanding a payment
 // header to children, dropping a foreign ID, or falling back to a broad list.
 export async function orderExport(container: Container, actor: AdminAuthorityActor, params: URLSearchParams, configured: boolean) {
   const { ids, snapshot, limit } = selection(params);
   const result = await readFinancialExport(container, actor, 'order', async (live, tx) => {
-    if (live.divisionId) throw new AuthException('无权导出平台自营订单', ApiErrorCode.ERR_AUTH);
-    const scope = and(selfOperatedOrderScope(ids), eq(order.divisionId, 0), eq(order.divisionAgentId, 0),
-      eq(order.divisionStaffId, 0), inArray(order.paid, [0, 1]), sql`${order.orderId} ~ '^[A-Za-z0-9_-]{1,32}$'`);
-    const rows = await tx.select({ id: order.id, uid: order.uid, total: order.totalNum }).from(order).where(scope);
-    if (rows.length !== ids.length) throw missing();
-    await excludeDelegatedOrders(tx, ids, configured, missing);
-    const carts = await boundedOrderCartRows(tx, rows, 65536, 2000);
-    const grouped = new Map<number, typeof carts>();
-    for (const cart of carts) {
-      const current = grouped.get(cart.oid);
-      if (current) current.push(cart);
-      else grouped.set(cart.oid, [cart]);
-    }
-    for (const row of rows) verifySelfOperatedCartRows(row, grouped.get(row.id) ?? [], missing);
-    await assertAdminLegacyProductReadDeadline(tx, actor);
+    assertPlatformExporter(live);
+    const scope = await verifiedOrderExportScope(tx, actor, ids, configured, missing);
     const amounts = [order.totalPrice, order.payPrice, order.payPostage, order.couponPrice, order.deductionPrice];
     const invalidAmount = sql.join(amounts.map(column => sql`${column}::text !~ '^[0-9]+[.][0-9]{2}$'`), sql` OR `);
     return {

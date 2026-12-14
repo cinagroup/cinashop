@@ -35,6 +35,7 @@ beforeEach(async () => {
     { id: 21, supplierAllocationStatus: 1 }, { id: 22, shippingType: 2 }, { id: 23, type: 4 }, { id: 24, productType: 2 },
     { id: 25 }, { id: 26, pid: 25 }, { id: 27, staffId: 7 }, { id: 28, divisionAgentId: 1 }, { id: 29, divisionStaffId: 1 },
     { id: 30 }, { id: 31 }, { id: 32 }, { id: 33 }, { id: 34 }, { id: 35 }, { id: 36 }, { id: 37 },
+    { id: 41, orderId: '13912345678' }, { id: 42, orderId: 'VERIFY', verifyCode: 'VERIFY' },
     { id: 38, payPrice: '-1.00' }, { id: 39, orderId: 'PRIVATE order' }, { id: 40, addTime: at + 1, refundStatus: 3 },
   ];
   await f.db.insert(order).values(rows.map(row => ({ ...common, orderId: 'SN-' + row.id, ...row })));
@@ -99,7 +100,7 @@ it('never exports part of a selection or falls back to all rows or a shipment fi
     exact + '2147483648', exact + '11&ids=12', exact + '11&type=1', exact + '11&uid=61', exact + '11&page=2',
     exact + '11,12&limit=1', exact + Array.from({ length: 251 }, (_, i) => i + 1).join(',')])
     expect((await get(query)).status, query).toBe(400);
-  for (const id of [999, ...Array.from({ length: 27 }, (_, i) => i + 13)]) {
+  for (const id of [999, 41, 42, ...Array.from({ length: 27 }, (_, i) => i + 13)]) {
     const result = await get(exact + '11,' + id);
     expect(result.status, String(id)).toBe([33, 38].includes(id) ? 400 : 404);
     expect(result.data).toBeNull();

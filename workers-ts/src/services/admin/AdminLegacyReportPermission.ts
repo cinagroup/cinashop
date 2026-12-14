@@ -1,3 +1,5 @@
+import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } from './AdminLegacyDeliveryExportInput';
+
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
@@ -49,6 +51,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
   { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
   { path: '/adminapi/export/systemFormDataExport/:id', group: 'config', key: 'system_form.export', label: '导出脱敏答卷' },
+  { path: deliveryExportTemplate, group: 'order', key: 'order_delivery.export', label: '导出平台批量快递发货记录' },
   { path: '/adminapi/export/storeOrder', group: 'order', key: 'order.export', label: '导出选中自营订单' },
   { path: '/adminapi/export/divisionOrderExport', group: 'division', key: 'division.export', label: '导出事业部订单' },
   { path: '/adminapi/export/storeSeckill', group: 'activity', key: 'seckill_export.view', label: '导出秒杀商品' },
@@ -265,6 +268,10 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  if (path.startsWith(deliveryExportPrefix)) {
+    const valid = path === deliveryExportTemplate || deliveryExportTarget(path);
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'order_delivery.export' : null;
+  }
   const refusal = '/adminapi/order/no_refund/';
   if (path.startsWith(refusal)) {
     const id = path.slice(refusal.length);

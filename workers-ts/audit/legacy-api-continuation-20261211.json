@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "a0deab9cd931b76a4b1c0a46be604f9644797c0c1d4d0d1546eadbe5f9761201",
+  "adminRoutesSha256": "8cce2504b214c025c3cb7def79f6dcd7df6c440e925e5dfeb78dfb54f78938cc",
   "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3495,
-    "matched": 1541,
-    "executableMatched": 1520,
+    "ts": 3496,
+    "matched": 1542,
+    "executableMatched": 1521,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 347
+    "actionableMissing": 346
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1576,
-        "matched": 842,
-        "executableMatched": 827,
+        "ts": 1577,
+        "matched": 843,
+        "executableMatched": 828,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 311
+        "actionableMissing": 310
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -181,6 +181,7 @@
         "GET /adminapi/diy/get_suspended_window": "AdminLegacyDesignSettings.fab",
         "GET /adminapi/diy/newcomer_list": "AdminLegacyDiySelector.newcomers",
         "GET /adminapi/erp/config": "AdminLegacyHeader.erp",
+        "GET /adminapi/export/batchOrderDelivery/:id/:queueType/:cacheType": "AdminLegacyOrderExport.delivery",
         "GET /adminapi/export/divisionOrderExport": "AdminDivisionOrderExport.manifest",
         "GET /adminapi/export/expressList": "AdminLegacyReferenceExport.expressList",
         "GET /adminapi/export/invoiceExport": "AdminLegacyFinanceExport.invoiceExport",
@@ -549,7 +550,6 @@
         "GET /adminapi/diy/recovery/:id",
         "GET /adminapi/diy/set_default_data/:id",
         "GET /adminapi/download",
-        "GET /adminapi/export/batchOrderDelivery/:id/:queueType/:cacheType",
         "GET /adminapi/export/memberCard/:id",
         "GET /adminapi/export/storeMerchant",
         "GET /adminapi/export/storeProductCardTemplate",
@@ -823,7 +823,6 @@
           "PUT /adminapi/work/channel/code/:id"
         ],
         "admin-remaining-export-evidence.md": [
-          "GET /adminapi/export/batchOrderDelivery/:id/:queueType/:cacheType",
           "GET /adminapi/export/memberCard/:id",
           "GET /adminapi/export/storeMerchant",
           "GET /adminapi/export/storeProductCardTemplate",
