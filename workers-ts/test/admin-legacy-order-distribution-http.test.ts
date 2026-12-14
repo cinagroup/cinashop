@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { customerCityDeliveryBinding, customerCityDeliveryJob, expressCompany, orderNotificationDelivery, orderWaybillJob,
   storeDeliveryOrder, storeOrder, storeOrderCartInfo, storeOrderFulfillmentBranch, storeOrderOutbox, storeOrderRefund,
-  storeOrderRefundPayment, storeOrderStatus, systemAdmin, systemConfig, systemLog, systemMenus, systemRole } from '@/models/schema';
+  storeOrderRefundPayment, storeOrderStatus, systemAdmin, systemConfig, systemLog, systemMenus, systemRole, systemSupplier } from '@/models/schema';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { ApiErrorCode } from '@/utils/errors';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
@@ -13,7 +13,11 @@ const prefix = '/adminapi/order/', path = prefix + 'distribution/11';
 const grant = 'order_distribution.manage', read = 'order_tracking.view', usual = 'order.manage,' + read;
 const full = usual + ',' + grant, other = full + ',product.view';
 const denied = [grant, usual, 'order.manage,' + grant, 'order.view,' + read + ',' + grant, usual + ',9908', full + ',user.view'];
-const tables = [storeOrder, storeOrderCartInfo, storeOrderRefund, storeOrderRefundPayment, storeOrderStatus, storeOrderOutbox,
+const supplierAction = 'supplier_order_distribution.manage', supplierView = 'supplier_order_tracking.view,order.manage';
+const supplierGrant = supplierAction + ',' + supplierView, both = full + ',' + supplierGrant;
+const supplierPath = '/adminapi/supplier/order/distribution/15';
+const supplierDenied = [full, supplierView, supplierAction + ',' + usual, supplierView + ',9909'];
+const tables = [systemSupplier, storeOrder, storeOrderCartInfo, storeOrderRefund, storeOrderRefundPayment, storeOrderStatus, storeOrderOutbox,
   orderNotificationDelivery, storeOrderFulfillmentBranch, orderWaybillJob, storeDeliveryOrder, customerCityDeliveryJob,
   customerCityDeliveryBinding, expressCompany, systemConfig, systemLog];
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
@@ -31,8 +35,9 @@ const line = { oid: 11, uid: 21, cartId: '101', cartNum: 3, productId: 71,
   cartInfo: JSON.stringify({ uid: 21, productInfo: { id: 71, supplier_id: 0 }, note: 'PRIVATE' }) };
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No shipping or notification calls'));
-  f = await adminLegacyHttp(tables, [full, other, ...denied]);
+  f = await adminLegacyHttp(tables, [full, other, ...denied, supplierGrant, both, ...supplierDenied]);
   session.mockReturnValue(f.session);
+  await f.db.insert(systemMenus).values({ id: 9909, authType: 2, access: 1, type: 1, methods: 'PUT', apiUrl: supplierPath, uniqueAuth: supplierAction });
   await f.db.update(systemAdmin).set({ divisionId: 5 }).where(eq(systemAdmin.id, 8107));
   await f.db.insert(systemMenus).values({ id: 9908, authType: 2, access: 1, type: 1, methods: 'PUT', apiUrl: path, uniqueAuth: grant });
 }, 30000);
@@ -41,6 +46,7 @@ beforeEach(async () => {
   session.mockClear(); f.session.close.mockClear();
   for (const table of tables) await f.db.delete(table);
   await f.db.update(systemRole).set({ rules: full }).where(eq(systemRole.id, 8100));
+  await f.db.update(systemRole).set({ rules: supplierGrant }).where(eq(systemRole.id, 8108));
   await f.db.insert(storeOrder).values([{ ...order, id: 11, orderId: 'ORDER11' }, { ...order, id: 12, orderId: 'ORDER12' }]);
   await f.db.insert(storeOrderCartInfo).values([line, { ...line, oid: 12, cartId: '102' }]);
   await f.db.insert(expressCompany).values([
@@ -180,4 +186,75 @@ it.each(["UPDATE store_order SET pay_price=50", 'DELETE FROM system_log', 'DELET
     expect(await snapshot()).toEqual(before);
     expect(await f.db.select().from(storeDeliveryOrder)).toHaveLength(0);
   } finally { await f.exec('DROP TRIGGER damage_distribution ON system_log; DROP FUNCTION damage_distribution()'); }
+});
+
+async function supplierFixture() {
+  await f.db.insert(systemSupplier).values([{ id: 7, supplierName: 'PRIVATE supplier', phone: '13900001111' },
+    { id: 8, supplierName: 'PRIVATE other' }]);
+  await f.db.insert(storeOrder).values({ ...order, id: 15, orderId: 'SORDER15', supplierId: 7 });
+  await f.db.insert(storeOrderCartInfo).values({ ...line, oid: 15, cartId: '105', type: 2, relationId: 7,
+    cartInfo: JSON.stringify({ uid: 21, oid: 15, productInfo: { id: 71, supplier_id: 7, relation_id: 7 } }) });
+  const opened = await request(undefined, supplierGrant, supplierPath);
+  expect(opened, opened.msg).toMatchObject({ status: 200, data: { supplier_id: 7, action: 'supplier/order/distribution/15',
+    order_id: 'SORDER15', method: 'PUT' } });
+  return { ...Object.fromEntries(opened.data.rules.map(r => [r.field, r.value])), delivery_id: 'BB5678', delivery_name: '乙快递' };
+}
+
+it('reviews a supplier-owned independent package as a platform actor and reads the result in the same order domain', async () => {
+  for (const verb of ['GET', 'HEAD', 'PUT']) expect(requiredAdminPermission(verb, supplierPath)).toBe(supplierAction);
+  const data = await supplierFixture(), before = await snapshot();
+  expect((await request(data, supplierGrant, supplierPath)).data).toMatchObject({ id: 15, changed: true });
+  expect((await request(undefined, supplierView, '/adminapi/supplier/order/express/15?supplier_id=7')).data).toMatchObject({
+    expressName: '乙快递', expressCode: 'BB', expressNo: 'BB5678',
+  });
+  expect((await request(data, supplierGrant, supplierPath)).status).toBe(409);
+  Object.assign(before.orders[2], { deliveryName: '乙快递', deliveryCode: 'BB', deliveryId: 'BB5678' });
+  const result = await snapshot();
+  expect(result).toEqual({ ...before, audit: [expect.objectContaining({ path: '/supplier/order/distribution/:id',
+    type: 'supplier_order_distribution', adminId: 8108, action: expect.stringMatching(/^15:5:\d+:7$/u) })],
+    history: [expect.objectContaining({ oid: 15, changeType: 'distribution' })] });
+});
+
+it('does not borrow self-operated authority, accept supplier overrides or switch the scope of an order', async () => {
+  const data = await supplierFixture(), before = await snapshot();
+  for (const role of supplierDenied) {
+    expect((await request(undefined, role, supplierPath)).status).toBe(ApiErrorCode.ERR_AUTH);
+    expect((await request(data, role, supplierPath)).status).toBe(ApiErrorCode.ERR_AUTH);
+  }
+  expect((await request(undefined, supplierGrant, path)).status).toBe(ApiErrorCode.ERR_AUTH);
+  expect((await request(undefined, both, prefix + 'distribution/15')).status).toBe(404);
+  expect((await request(undefined, both, '/adminapi/supplier/order/distribution/11')).status).toBe(404);
+  expect((await request(undefined, supplierGrant, supplierPath + '?supplier_id=7')).status).toBe(400);
+  expect((await request({ ...data, supplier_id: 8 }, supplierGrant, supplierPath)).status).toBe(400);
+  expect((await request(data, supplierGrant, supplierPath, { 'X-Supplier-Id': '7' })).status).toBe(400);
+  expect((await request(data, both, path)).status).toBe(409);
+  expect(await snapshot()).toEqual(before);
+});
+
+it.each([
+  ["UPDATE system_supplier SET supplier_name='renamed' WHERE id=7", 409],
+  ['UPDATE system_supplier SET is_show=0 WHERE id=7', 404], ['UPDATE system_supplier SET is_del=1 WHERE id=7', 404],
+  ['UPDATE store_order SET supplier_id=8 WHERE id=15', 404], ['UPDATE store_order SET pid=11 WHERE id=15', 404],
+  ['UPDATE store_order_cart_info SET relation_id=0,type=0 WHERE oid=15', 404],
+  ['UPDATE store_order_cart_info SET type=0 WHERE oid=15', 404],
+  [`UPDATE store_order_cart_info SET cart_info='{"productInfo":{"id":71,"supplier_id":8}}' WHERE oid=15`, 404],
+  ["UPDATE system_role SET rules='order.manage' WHERE id=8108", ApiErrorCode.ERR_AUTH],
+])('protects supplier ownership and the signed review after %s', async (change, code) => {
+  const body = await supplierFixture();
+  await f.exec(change);
+  const before = await snapshot();
+  expect((await request(body, supplierGrant, supplierPath)).status).toBe(code);
+  expect(await snapshot()).toEqual(before);
+});
+
+it('rolls back if the supplier is disabled by a trigger during revision', async () => {
+  const data = await supplierFixture(), before = await snapshot();
+  await f.exec(`CREATE FUNCTION hide_supplier() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      UPDATE system_supplier SET is_show=0 WHERE id=7; RETURN NEW; END $$;
+    CREATE TRIGGER hide_supplier AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION hide_supplier()`);
+  try {
+    expect((await request(data, supplierGrant, supplierPath)).status).toBe(404);
+    expect(await snapshot()).toEqual(before);
+    expect((await request(undefined, supplierGrant, supplierPath)).status).toBe(200);
+  } finally { await f.exec('DROP TRIGGER hide_supplier ON system_log; DROP FUNCTION hide_supplier()'); }
 });

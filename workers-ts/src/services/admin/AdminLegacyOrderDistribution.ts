@@ -4,7 +4,7 @@ import type { Env } from '@/env';
 import { createContainerFromDb, type Container, type DbClient } from '@/lib/di';
 import { customerCityDeliveryBinding, customerCityDeliveryJob, expressCompany as company, orderNotificationDelivery,
   orderWaybillJob, storeDeliveryOrder, storeOrder as order, storeOrderCartInfo as cart, storeOrderFulfillmentBranch,
-  storeOrderOutbox, storeOrderRefund, storeOrderRefundPayment, storeOrderStatus as history, systemConfig } from '@/models/schema';
+  storeOrderOutbox, storeOrderRefund, storeOrderRefundPayment, storeOrderStatus as history, systemConfig, systemSupplier } from '@/models/schema';
 import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
 import { ORDER_DELIVERY_NOTICE_EVENT, orderDeliveryNoticeEventKey } from '@/services/order/OrderNotificationOutboxService';
 import { assertDistributionRevision, distributionCanonical, distributionConflict, distributionInput } from '@/services/supplier/SupplierOrderDistributionInput';
@@ -18,15 +18,22 @@ import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAu
 import { hasAdminPermission } from './AdminPermissionService';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 import { excludeDelegatedOrders, selfOperatedOrderScope, verifySelfOperatedOrderContents } from './AdminSelfOperatedOrderScope';
+import { supplierParcelScope, verifySupplierParcel } from './AdminSupplierTrackingScope';
 
-const permission = 'order_distribution.manage';
-const missing = () => new NotFoundException('没有可修订的自营手填快递包裹');
+const domains = {
+  platform: { permission: 'order_distribution.manage', tracking: 'order_tracking.view', title: '自营手填快递',
+    path: 'order/distribution/', log: 'order_distribution' },
+  supplier: { permission: 'supplier_order_distribution.manage', tracking: 'supplier_order_tracking.view', title: '供应商手填快递',
+    path: 'supplier/order/distribution/', log: 'supplier_order_distribution' },
+} as const;
+type Domain = keyof typeof domains;
+const missing = () => new NotFoundException('没有可修订的手填快递包裹');
 const invalid = () => new ValidateException('请从当前目录选择快递公司并提交有效运单号');
 const unavailable = () => new ServiceUnavailableException('无法核对配送渠道、任务或公司目录');
-function authorize(live: AdminAuthorityLiveActor) {
+function authorize(live: AdminAuthorityLiveActor, domain: Domain) {
   if (live.divisionId !== 0 || (live.level !== 0 && (!hasAdminPermission(live.keys, 'order.manage')
-    || !hasAdminPermission(live.keys, 'order_tracking.view'))))
-    throw new AuthException('无权修订自营手填运单', ApiErrorCode.ERR_AUTH);
+    || !hasAdminPermission(live.keys, domains[domain].tracking))))
+    throw new AuthException('无权修订此手填运单', ApiErrorCode.ERR_AUTH);
 }
 
 // A missing task table is not evidence of a manual shipment. Only the optional store assignment extension
@@ -48,14 +55,18 @@ async function guardTables(db: DbClient, lock: boolean) {
   }
 }
 
-async function state(db: DbClient, id: number, env: Env, lock: boolean) {
+async function state(db: DbClient, id: number, env: Env, lock: boolean, domain: Domain) {
   if (lock) await lockOrderSettlement(db, id);
   await guardTables(db, lock);
-  const query = db.select({ id: order.id, uid: order.uid, total: order.totalNum, orderId: order.orderId,
+  const scope = domain === 'platform' ? selfOperatedOrderScope([id])
+    : and(supplierParcelScope(id, undefined), eq(order.pid, 0), eq(order.type, 0),
+        sql`NOT EXISTS (SELECT 1 FROM ${cart} line WHERE line.oid=${order.id}
+          AND (line.type<>2 OR line.relation_id<>${order.supplierId} OR line.old_cart_id<>''))`);
+  const query = db.select({ id: order.id, uid: order.uid, total: order.totalNum, orderId: order.orderId, supplierId: order.supplierId,
     expressName: order.deliveryName, expressCode: order.deliveryCode, expressNo: order.deliveryId,
     version: sql<string>`xmin::text`,
     fixed: sql<string>`encode(sha256(convert_to((to_jsonb(${order})-'delivery_name'-'delivery_code'-'delivery_id')::text,'UTF8')),'hex')`,
-  }).from(order).where(and(selfOperatedOrderScope([id]), eq(order.paid, 1), eq(order.status, 1), eq(order.deliveryType, 'express'),
+  }).from(order).where(and(scope, eq(order.paid, 1), eq(order.status, 1), eq(order.deliveryType, 'express'),
     eq(order.divisionId, 0), eq(order.divisionAgentId, 0), eq(order.divisionStaffId, 0),
     eq(order.refundStatus, 0), eq(order.refundType, 0), eq(order.refundPrice, '0.00'),
     eq(order.erpOrderId, ''), eq(order.isStockUp, 0), eq(order.kuaidiLabel, ''), eq(order.kuaidiOrderId, 0), eq(order.kuaidiTaskId, ''),
@@ -85,7 +96,18 @@ async function state(db: DbClient, id: number, env: Env, lock: boolean) {
     OR EXISTS (SELECT 1 FROM public.order_notification_delivery WHERE event_key=${event}
       OR (order_id=${id} AND (channel='wechat_shipping' OR event_key LIKE 'order.delivery.notice:%')))`);
   if (blocked) throw missing();
-  await verifySelfOperatedOrderContents(db, row, missing);
+  let supplierVersion: string | null = null;
+  if (domain === 'supplier') {
+    const owner = db.select({ version: sql<string>`xmin::text` }).from(systemSupplier)
+      .where(and(eq(systemSupplier.id, row.supplierId), eq(systemSupplier.isShow, 1), eq(systemSupplier.isDel, 0),
+        sql`btrim(${systemSupplier.supplierName})<>''`));
+    const [active] = await (lock ? owner.for('share', { noWait: true }) : owner);
+    if (!active) throw missing();
+    supplierVersion = active.version;
+    await verifySupplierParcel(db, row);
+  } else {
+    await verifySelfOperatedOrderContents(db, row, missing);
+  }
   const lines = await db.select({ id: cart.id, held: cart.refundNum, version: sql<string>`xmin::text` })
     .from(cart).where(eq(cart.oid, id)).orderBy(cart.id).limit(201);
   if (!lines.length || lines.length > 200 || lines.some(line => line.held !== 0)) throw missing();
@@ -100,7 +122,7 @@ async function state(db: DbClient, id: number, env: Env, lock: boolean) {
     validateMerchantTracking({ ...row, expressName: c.name, expressCode: c.code }, unavailable);
   }
   if (!companies.some(c => c.name === row.expressName && (!row.expressCode || row.expressCode === c.code))) throw missing();
-  return { row, channel, lines, companies };
+  return { domain, supplierVersion, row, channel, lines, companies };
 }
 type State = Awaited<ReturnType<typeof state>>;
 function version(actor: AdminAuthorityActor, key: string, data: State) {
@@ -109,7 +131,9 @@ function version(actor: AdminAuthorityActor, key: string, data: State) {
 }
 function form(actor: AdminAuthorityActor, key: string, data: State) {
   const { row, companies } = data;
-  return { title: '修订自营手填快递信息', method: 'PUT', action: 'order/distribution/' + row.id, status: true,
+  const scope = domains[data.domain];
+  return { title: '修订' + scope.title + '信息', method: 'PUT', action: scope.path + row.id, status: true,
+    ...(data.domain === 'supplier' ? { supplier_id: row.supplierId } : {}),
     id: row.id, order_id: row.orderId, rules: [
       { type: 'hidden', field: 'expected_revision', value: version(actor, key, data) },
       { type: 'select', field: 'delivery_name', title: '快递公司', value: row.expressName,
@@ -118,21 +142,22 @@ function form(actor: AdminAuthorityActor, key: string, data: State) {
       { type: 'hidden', field: 'fictitious_content', value: '' },
     ] };
 }
-export function distributionForm(container: Container, actor: AdminAuthorityActor, env: Env, id: number) {
+export function distributionForm(container: Container, actor: AdminAuthorityActor, env: Env, id: number, domain: Domain) {
   return adminReadSnapshot(container, async ({ db }) => {
-    authorize(await loadAdminAuthorityReadActor(db, actor, permission));
-    const data = await state(db, id, env, false);
+    authorize(await loadAdminAuthorityReadActor(db, actor, domains[domain].permission), domain);
+    const data = await state(db, id, env, false, domain);
     await assertAdminLegacyProductReadDeadline(db, actor);
     return form(actor, env.APP_KEY, data);
   }).catch(adminAuthorityWriteError);
 }
 
-export function updateDistribution(container: Container, actor: AdminAuthorityActor, env: Env, id: number, value: unknown) {
+export function updateDistribution(container: Container, actor: AdminAuthorityActor, env: Env, id: number, domain: Domain, value: unknown) {
+  const scope = domains[domain];
   const input = distributionInput(value);
   if (input.fictitious_content) throw invalid();
-  return withAdminAuthorityWriteTx(container, actor, permission, async (tx, live) => {
-    authorize(live);
-    const before = await state(tx, id, env, true);
+  return withAdminAuthorityWriteTx(container, actor, scope.permission, async (tx, live) => {
+    authorize(live, domain);
+    const before = await state(tx, id, env, true, domain);
     assertDistributionRevision(input.expected_revision, version(actor, env.APP_KEY, before));
     const carrier = before.companies.find(c => c.name === input.delivery_name);
     if (!carrier) throw invalid();
@@ -143,21 +168,24 @@ export function updateDistribution(container: Container, actor: AdminAuthorityAc
     let result = before;
     if (changed) {
       const saved = await tx.update(order).set({ deliveryName: next.expressName, deliveryCode: next.expressCode, deliveryId: next.expressNo })
-        .where(and(eq(order.id, id), eq(order.uid, next.uid), eq(order.status, 1), eq(order.deliveryType, 'express'),
+        .where(and(eq(order.id, id), eq(order.uid, next.uid), eq(order.supplierId, next.supplierId),
+          eq(order.status, 1), eq(order.deliveryType, 'express'),
           sql`xmin::text=${before.row.version}`)).returning({ id: order.id });
       if (saved.length !== 1 || saved[0].id !== id) throw distributionConflict();
       const entry = { oid: id, changeType: 'distribution', changeMessage: '平台修订手填快递信息', changeTime: Math.floor(Date.now() / 1000) };
       const [record] = await tx.insert(history).values(entry).returning({ id: history.id });
       if (!record || record.id < 1) throw distributionConflict();
-      await recordLegacyMutation(tx, { adminId: actor.id, path: '/order/distribution/:id', type: 'order_distribution',
-        page: '自营手填快递', method: 'PUT', action: [id, carrier.id, record.id].join(':') });
+      const audit = [id, carrier.id, record.id];
+      if (domain === 'supplier') audit.push(next.supplierId);
+      await recordLegacyMutation(tx, { adminId: actor.id, path: '/' + scope.path + ':id', type: scope.log,
+        page: scope.title, method: 'PUT', action: audit.join(':') });
       const [log] = await tx.select().from(history).where(eq(history.id, record.id));
       if (!log || distributionCanonical(log) !== distributionCanonical({ ...entry, id: record.id })) throw distributionConflict();
-      result = await state(tx, id, env, false);
+      result = await state(tx, id, env, false, domain);
       if (distributionCanonical(result) !== distributionCanonical({ ...before, row: { ...next, version: result.row.version } }))
         throw distributionConflict();
     }
-    authorize(await loadAdminAuthorityLiveActor(tx, actor, permission));
+    authorize(await loadAdminAuthorityLiveActor(tx, actor, scope.permission), domain);
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return { id, changed, revision: version(actor, env.APP_KEY, result) };
   });

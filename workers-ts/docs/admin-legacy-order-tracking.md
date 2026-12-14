@@ -42,3 +42,11 @@
 - 只处理符合[自营归属](../src/services/admin/AdminSelfOperatedOrderScope.ts)的已付、待收货、独立实物快递单。买家、明细归属、数量、分配标记与本地查询渠道都须成立。拒绝拆单、代履约、任一售后或退款支付行、ERP、面单、第三方配送、已有发货通知或专用履约回执。包括发货时写入 isStockUp 的现代订单。缺失必须的渠道表、受行策略约束或无法读取时关闭入口。历史数据不能排除系统之外的通知，本入口不补发、不撤回。
 - [写事务](../src/services/admin/AdminLegacyOrderDistribution.ts)复核身份，使用订单结算锁、订单行锁及辅助表短时共享锁。共享锁使用 NOWAIT，争用时整笔拒绝。版本覆盖操作人、会话、订单、商品明细和公司目录。只改三个快递字段，回读检查其余列、渠道、目录、审计和权限。订单轨迹只记修订动作，管理员日志记订单、公司及轨迹编号。成功返回 id、changed 和新 revision。同一版本无变化时不写入，旧版本提交须重新打开。
 - [合成 HTTP 用例](../test/admin-legacy-order-distribution-http.test.ts)将表单提交结果经原 express 接口回读。覆盖篡改与撤权、面单、分配、通知及外部回执冲突、无效目录、缺表、整单及两份日志回滚。没有调用物流或支付，也未修改首次发货流程。
+
+## 平台修订供应商手填快递
+
+[旧管理端供应商调用](../test/fixtures/php-admin-source/src/api/supplier.js#L303)按订单编号打开表单。[路由清单第 2523、2525 行](../audit/legacy-route-authority.json#L14443)把 GET 和 PUT `/adminapi/supplier/order/distribution/:id` 分别映射到配送表单和提交。仅限平台管理员。供应商自身 `/supplierapi/order/distribution/:id` 的权限、签名、处理器和可编辑范围保持原状。
+
+- 与上一节同样的四字段合同，另需独立的 supplier_order_distribution.manage、supplier_order_tracking.view 和 order.manage。自营入口的权限不可替代。服务端按具体订单定位供应商，表单返回 supplier_id，拒绝提交时选择或覆盖供应商。版本签名包括入口范围、订单、供应商编号和目录行版本。
+- 只允许独立、原始状态 1 的普通实物手填单。沿用[供应商运单归属校验](../src/services/admin/AdminSupplierTrackingScope.ts)，写入时要求每行都是 type=2，有明确同一供应商关联且没有拆单来源。供应商必须启用、未删除且名称非空，写事务内锁定目录行。原有可读的历史无归属行与拆单包裹无法通过此表单修改。
+- 沿用自营的渠道、通知、订单结算锁、权限及双审计检查，平台日志区分路径、类型并增加供应商编号。[联测](../test/admin-legacy-order-distribution-http.test.ts)验证经平台供应商查询接口回读、目录变更、事中停用、历史商品归属不明、双入口隔离和跨主体拒绝。

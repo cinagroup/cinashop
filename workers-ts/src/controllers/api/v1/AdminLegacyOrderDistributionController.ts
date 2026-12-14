@@ -15,8 +15,14 @@ function context(c: C) {
   return [c.get('container'), actor, c.env, Number(c.req.param('id'))] as const;
 }
 export async function form(c: C) {
-  return jsonOk(c, await distributionForm(...context(c)));
+  return jsonOk(c, await distributionForm(...context(c), 'platform'));
 }
 export async function save(c: C) {
-  return jsonOk(c, await updateDistribution(...context(c), await legacyWriteBody(c.req.raw, 2048)));
+  return jsonOk(c, await updateDistribution(...context(c), 'platform', await legacyWriteBody(c.req.raw, 2048)));
+}
+export async function supplierForm(c: C) {
+  return jsonOk(c, await distributionForm(...context(c), 'supplier'));
+}
+export async function supplierSave(c: C) {
+  return jsonOk(c, await updateDistribution(...context(c), 'supplier', await legacyWriteBody(c.req.raw, 2048)));
 }
