@@ -20,6 +20,10 @@
 | 5 | GET `work/channel/cate/create`、`work/channel/cate/:id/edit`，POST `work/channel/cate`，PUT 和 DELETE `work/channel/cate/:id` | [渠道目录守卫](../test/enterprise-wechat-channel-catalog.test.ts#L104)与[旧入口测试](../test/admin-purchased-label-alias.test.ts#L67)保留目录读取及未开放操作的约束。缺少分类归属、重名、引用中删除与表单提交合同。 |
 | 3 | POST `work/channel/code`、`work/client/count`、`work/group_template_chat` | [企业微信目录](admin-legacy-work-directory.md)能核验已有对象。渠道码创建、客户计数和群发仍需企业主体、统计范围、可见成员、外部请求或回执去重等各自的证据。 |
 
+## 登录页展示的证据边界
+
+[供应商登录信息](../src/controllers/supplier/SupplierController.ts#L206)与后台同为 Login/info。[当前后台登录页](../../view/admin-ts/src/pages/Login.vue#L69)从[公开站点配置](../src/services/system/PublicBrandingService.ts#L93)读取轮播图、站点名、登录标志和图标。两者未确认旧后台登录前的完整返回值，尤其是上传额度、站点地址、验证挑战和授权信息。未复制供应商默认值，也未改变登录前可读范围或已登录路由的鉴权测试。
+
 ## ERP 的八条静态缺项
 
 [静态脚本](../scripts/route-parity-audit.ts#L93)给 ERP 的 tsFiles 是空列表。[应用入口](../src/app.ts)已挂载[ERP 路由](../src/routes/erpapi.ts)，八个目标在本轮前已存在。保持脚本和数字不动，在清单 erpRuntimeReview 中独立分组。本轮新增数为零。

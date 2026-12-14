@@ -24,7 +24,7 @@
 
 ## 保留缺项和验证
 
-- 第 377 行 `GET /code_reply/:id` 的目标为 `Reply/code_reply`。现有调用端先查询本地二维码状态，再按需申请生成。状态可能包含票据地址，缺少旧接口只读语义和可公开字段的依据。
+- 第 377 行 `GET /code_reply/:id` 的目标为 `Reply/code_reply`。[旧调用文件](../audit/wechat-menu-author-source-binding-20261027.json)中 `view/admin/src/api/app.js` 第 367–374 行的 `downloadReplyCode(id)` 确认按编号下载二维码，没有说明缺码时是否生成或应返回的格式。[现行调用](../../view/admin-ts/src/api/wechatContent.ts#L178)区分状态 GET 和申请 POST。[状态读取](../src/services/wechat/OfficialAccountQrcodeService.ts#L140)含二维码地址，[公众号配置](../src/services/admin/AdminWechatBaseService.ts#L162)明确历史永久票据缺生成方 AppID，[回调](../src/services/wechat/WechatCallbackService.ts#L361)还拒绝重复票据。缺少按当前账号确认唯一归属和可交付地址的证据，继续保留[托管 501 断言](../hosted-test/admin-wechat-reply-read-compatibility-pg16.spec.ts#L83)。
 - 第 475 行的会员卡读取已按[第六十二批](#会员卡配置读取)接入。第 477 行保存及第 397 行图文推送涉及远端能力，仍未挂载。
 - `test/admin-legacy-wechat-content-http.test.ts` 在合成 JWT 和隔离 PGlite 数据上验证七条入口，包括禁用网络、权限、范围、查询、正文、媒体、回读及审计失败回滚。`test/admin-seckill-wechat-read-compatibility.test.ts` 和托管 PG16 微信回复守卫保留无关拒绝断言。本地未执行托管用例。
 

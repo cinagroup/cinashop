@@ -1,5 +1,7 @@
 # 第八批后管理端设置、系统及外部服务证据
 
+第六十二和六十四批分别增加[会员卡配置读取](admin-wechat-content-legacy-contract.md#会员卡配置读取)和[未接待客户的离线账号停用](admin-wechat-kefu-legacy-evidence.md#离线客服账号停用)。[微信回复码下载](admin-wechat-content-legacy-contract.md#保留缺项和验证)另有票据归属限制，保留旧入口的拒绝断言。
+
 第五十六批依据旧页面的 city_deliver 类型接入[同城配送动态表单](admin-legacy-config-class-reads.md#同城配送动态表单)。五个现有固定类型保持原授权，其他未知类型仍拒绝。
 
 第五十四和第五十五批接入[站点名称和备案号建档](admin-legacy-config-class-reads.md#补建站点名称与备案号)和[站点基本设置表单](admin-legacy-config-class-reads.md#站点基本设置表单)。两项文本使用不同的创建、编辑授权，既有共享 POST 按完整表单判别权限域。
@@ -62,7 +64,7 @@
 | 入口和数量 | 业务约束 |
 | --- | --- |
 | `app/routine` 与 `app/wechat/template`，18 | 348–358、425、435。两组七项资源、两个状态及 `app/{routine,wechat}/syncSubscribe`。[旧模板页面](../scripts/admin-app-frontend-parity-audit.ts#L116)及[订阅模板页面](../scripts/admin-app-frontend-parity-audit.ts#L153)区分两端。缺原模板实体、提供方编号、同步范围、去重和冲突处理。通知开关不能作为两套模板目录。 |
-| `app/routine/info` 和 `download`，2 | 421、423 指向 getDownloadInfo、downloadTemp。[小程序配置](php-ts-wechat-routine-20261029.md)只拥有五项字段，缺下载信息安全投影、包版本、直播选项、构建产物及授权交付。 |
+| `app/routine/info` 和 `download`，2 | 421、423 指向 getDownloadInfo、downloadTemp。[旧 app.js](../audit/wechat-menu-author-source-binding-20261027.json)第 156–175 行区分 routineInfo 无参 GET 取下载页数据与 routineDownload 携带 data 的 POST。[小程序配置](php-ts-wechat-routine-20261029.md)只拥有五项字段，缺下载信息安全投影、包版本、直播选项、构建产物及授权交付。 |
 | `app/wechat_qrcode`，2 | 365、366 的 save 和 info 涉及回复正文、素材授权及申请永久码。[渠道合同](admin-wechat-qrcode-legacy-contract.md)的目录只投影票据存在性。 |
 | `app/wechat/code_reply/:id`、`push` 和 `card`，4 | 377、397、475、477。[内容合同](admin-wechat-content-legacy-contract.md#保留缺项和验证)区分二维码状态及生成，卡片单项配置与历史分页也不同。缺票据展示、远程制卡及发送授权，不能把队列调用当成读取。 |
 | `app/wechat/kefu`，11 | 399–419。[客服身份边界](admin-wechat-kefu-legacy-evidence.md)区分账号目录、表单、增改删及启停、代登录和私聊。缺商户归属、人员管理或监督权限及脱敏合同。管理员令牌不能替代客服身份。 |
