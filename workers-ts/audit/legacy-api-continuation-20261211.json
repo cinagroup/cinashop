@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "2fd2cd3ef7a2a8596684da94f0eaab2caaabe729459dcc160406952bb232256e",
+  "adminRoutesSha256": "5bc1c74f37c9e7d87f2236daf71964e3bb3f1cfece16bcc2269543246f855319",
   "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3492,
-    "matched": 1538,
-    "executableMatched": 1517,
+    "ts": 3494,
+    "matched": 1540,
+    "executableMatched": 1519,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 350
+    "actionableMissing": 348
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1573,
-        "matched": 839,
-        "executableMatched": 824,
+        "ts": 1575,
+        "matched": 841,
+        "executableMatched": 826,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 314
+        "actionableMissing": 312
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -389,6 +389,8 @@
         "POST /adminapi/marketing/integral/category": "AdminLegacyIntegral.create",
         "POST /adminapi/marketing/integral/category/:id": "AdminLegacyIntegral.update",
         "POST /adminapi/marketing/integral_config/save_basics": "AdminLegacyIntegralSettings.save",
+        "POST /adminapi/marketing/promotions/save/:type/:id": "AdminLegacyPromotion.saveFull",
+        "POST /adminapi/marketing/promotions/save_discount/:type/:id": "AdminLegacyPromotion.saveDiscount",
         "POST /adminapi/marketing/seckill/:id": "AdminSeckillActivity.legacySave",
         "POST /adminapi/marketing/seckill/time/:id": "AdminSeckillTime.legacySave",
         "POST /adminapi/marketing/video/save/:id": "AdminLegacyShortVideo.save",
@@ -696,8 +698,6 @@
         "POST /adminapi/live/room/add_goods",
         "POST /adminapi/login/secure",
         "POST /adminapi/marketing/point_record/remark/:id",
-        "POST /adminapi/marketing/promotions/save/:type/:id",
-        "POST /adminapi/marketing/promotions/save_discount/:type/:id",
         "POST /adminapi/marketing/video/comment/reply/:id",
         "POST /adminapi/marketing/video/comment/save_fictitious",
         "POST /adminapi/mobile_login",
@@ -919,10 +919,6 @@
           "POST /adminapi/setting/system_out/text_out_url",
           "PUT /adminapi/setting/system_out/interface/edit_name",
           "PUT /adminapi/setting/system_out/set_up/:id"
-        ],
-        "admin-promotions-legacy-contract.md": [
-          "POST /adminapi/marketing/promotions/save/:type/:id",
-          "POST /adminapi/marketing/promotions/save_discount/:type/:id"
         ],
         "legacy-api-continuation-20261211.md": [
           "GET /adminapi/queue/again/do_queue/:id/:type",

@@ -2064,6 +2064,8 @@ adminapiRoutes.delete("/marketing/activity-background/:id", adminAuth, AdminActi
 adminapiRoutes.get("/marketing/promotions/list/:type", AdminLegacyPromotion.privateResponse, adminAuth, AdminLegacyPromotion.list);
 adminapiRoutes.get("/marketing/promotions/info/:id", AdminLegacyPromotion.privateResponse, adminAuth, AdminLegacyPromotion.detail);
 adminapiRoutes.get("/marketing/promotions/set_status/:id/:status", AdminLegacyOfferStatus.privatePromotion, adminAuth, AdminLegacyOfferStatus.promotion);
+adminapiRoutes.post('/marketing/promotions/save_discount/:type/:id', AdminLegacyPromotion.privateSave, adminAuth, AdminLegacyPromotion.saveDiscount);
+adminapiRoutes.post('/marketing/promotions/save/:type/:id', AdminLegacyPromotion.privateSave, adminAuth, AdminLegacyPromotion.saveFull);
 adminapiRoutes.delete("/marketing/promotions/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyPromotion.remove);
 adminapiRoutes.get("/marketing/time-discounts/products", adminAuth, AdminTimeDiscount.products);
 adminapiRoutes.get("/marketing/time-discounts/brands", adminAuth, AdminTimeDiscount.brands);

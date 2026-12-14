@@ -10,12 +10,20 @@ const prefix = '/adminapi/marketing/promotions/';
 // Route admission only, never assignable permissions. A concrete list
 // requires its own domain. ID lookups always filter by the actor's domains.
 export const promotionReadAdmission = 'marketing.promotion_read_admission';
+export const promotionDiscountAdmission = 'marketing.promotion_discount_admission';
 export const promotionDeleteAdmission = 'marketing.promotion_delete_admission';
 export const promotionStatusAdmission = 'marketing.promotion_status_admission';
 export function legacyPromotionPermission(method: string, path: string): string | null | undefined {
   if (!path.startsWith(prefix)) return undefined;
   const suffix = path.slice(prefix.length);
   const read = ['GET', 'HEAD'].includes(method.toUpperCase());
+  if (method.toUpperCase() === 'POST') {
+    if (suffix === 'save_discount/:type/:id') return promotionDiscountAdmission;
+    if (suffix === 'save/:type/:id') return 'full_discount.manage';
+    const match = /^(save_discount|save)\/([123])\/(0|[1-9]\d{0,9})$/u.exec(suffix);
+    if (!match || Number(match[3]) > 2147483647 || (match[1] === 'save') !== (match[2] === '3')) return null;
+    return promotionDomains.find(row => row.type === Number(match[2]))?.manage ?? null;
+  }
   if (method.toUpperCase() === 'GET' && suffix.startsWith('set_status/')) {
     if (suffix === 'set_status/:id/:status') return promotionStatusAdmission;
     const match = /^set_status\/([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
