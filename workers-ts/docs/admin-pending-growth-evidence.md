@@ -1,5 +1,7 @@
 # 管理端用户、分销、营销、商品和装修的待补合同
 
+第三十九批接入[赠送会员时长](admin-legacy-membership-duration.md)两项。普通等级、会员时长和收费购买各自沿用独立流程。
+
 第二十五、二十七、二十八和三十批接入了 7 项，涉及[短视频](admin-legacy-short-video.md)、[推广员下级付款](admin-legacy-promoter-directory.md)、[用户扩展资料](admin-legacy-user-profile.md)及[代理商申请审核表单](admin-legacy-division-role-forms.md)。下表保留初次分组时的分母。
 
 第三十二批接入[没有子回复的评论删除](admin-legacy-short-video.md)，第三十六批接入[普通装修草稿详情](admin-legacy-diy-selectors.md#普通草稿详情)。富文本、视频和其他组件不能靠删掉字段后回传来代替草稿详情。

@@ -26,6 +26,6 @@
 
 ## 仍缺依据的相邻动作
 
-[赠送或扣减会员时长、删除等级](../audit/legacy-route-authority.json#L13127)另有动作。前端能证明 `give_level_time` 的 ID 是会员 ID，但缺旧保存字段、永久会员处理、时长起点、收费订单和冲正约束。撤销普通等级也缺少如何保留当前经验、取得记录及历史权益的依据。上述操作继续待补。
+第 2207、2209 行已按[赠送会员时长](admin-legacy-membership-duration.md)的独立合同接入。仅支持赠送。第 2211 行的 DELETE `user/del_level/:id` 仍缺撤销等级后如何保留当前经验、取得记录及历史权益的依据。
 
 普通等级定义与任务的九条未决入口分列在[任务证据复核](admin-ordinary-level-task-evidence.md)。
