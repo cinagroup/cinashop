@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/marketing/coupon/user/grant', group: 'coupon', key: 'user_coupon_grant.manage', label: '向指定平台用户赠券' },
   { path: '/adminapi/user/save_give_level_time/:id', group: 'paid_membership', key: 'membership_duration.manage', label: '赠送付费会员时长' },
   { path: '/adminapi/order/no_refund/:id', group: 'refund', key: 'order_refusal.manage', label: '按平台自营订单拒绝唯一待审售后' },
   { path: '/adminapi/setting/system_out/save', group: 'external_api', key: 'external_account.manage', label: '管理平台对外账号和轮换密钥' },
@@ -211,6 +212,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/marketing/coupon/released/status/:id', ['PUT', 'coupon.manage']],
   ['/adminapi/marketing/coupon/released/:id', ['DELETE', 'coupon.manage']],
   ['/adminapi/marketing/coupon/save', ['POST', 'coupon_template.manage']],
+  ['/adminapi/marketing/coupon/user/grant', ['POST', 'user_coupon_grant.manage']],
   ['/adminapi/marketing/coupon/status/:id', ['PUT', 'coupon_template.manage']],
   ['/adminapi/marketing/coupon/del/:id', ['DELETE', 'coupon_template.manage']],
   ['/adminapi/marketing/coupon/issue/:id', ['POST', 'coupon_template_issue.manage']],

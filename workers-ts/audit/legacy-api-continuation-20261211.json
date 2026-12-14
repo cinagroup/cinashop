@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "0d848718500711ba984cb3704611ca153b96ec27afff9e16b1df0a9a0b9f4d28",
+  "adminRoutesSha256": "00570e14754af1366d65c0831a7d5e14e25cc0ba4c944af2ec4af2e8609ff84d",
   "supplierRoutesSha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3461,
-    "matched": 1507,
-    "executableMatched": 1486,
+    "ts": 3462,
+    "matched": 1508,
+    "executableMatched": 1487,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 381
+    "actionableMissing": 380
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1544,
-        "matched": 810,
-        "executableMatched": 795,
+        "ts": 1545,
+        "matched": 811,
+        "executableMatched": 796,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 343
+        "actionableMissing": 342
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -366,6 +366,7 @@
         "POST /adminapi/marketing/coupon/issue/:id": "AdminLegacyCoupon.publishTemplate",
         "POST /adminapi/marketing/coupon/save": "AdminLegacyCoupon.createTemplate",
         "POST /adminapi/marketing/coupon/save_coupon": "AdminLegacyCoupon.createIssue",
+        "POST /adminapi/marketing/coupon/user/grant": "AdminLegacyCouponGrant.grant",
         "POST /adminapi/marketing/discounts/save": "AdminLegacyDiscountPackage.save",
         "POST /adminapi/marketing/integral/:id": "AdminLegacyIntegralProduct.save",
         "POST /adminapi/marketing/integral/batch": "AdminLegacyIntegral.batch",
@@ -682,7 +683,6 @@
         "POST /adminapi/live/room/add",
         "POST /adminapi/live/room/add_goods",
         "POST /adminapi/login/secure",
-        "POST /adminapi/marketing/coupon/user/grant",
         "POST /adminapi/marketing/integral_config/save_basics",
         "POST /adminapi/marketing/point_record/remark/:id",
         "POST /adminapi/marketing/promotions/save/:type/:id",
@@ -1034,7 +1034,6 @@
           "POST /adminapi/agent/config/save_basics",
           "POST /adminapi/agent/give_level",
           "POST /adminapi/diy/save/[:id]",
-          "POST /adminapi/marketing/coupon/user/grant",
           "POST /adminapi/product/copy",
           "POST /adminapi/product/crawl",
           "POST /adminapi/product/crawl/save",

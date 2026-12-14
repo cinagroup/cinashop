@@ -49,6 +49,7 @@ import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionForm
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
 import * as AdminPromoterDirectory from '@/controllers/api/v1/AdminLegacyPromoterDirectoryController';
 import * as AdminLegacyDiyRename from '@/controllers/api/v1/AdminLegacyDiyRenameController';
+import * as AdminLegacyCouponGrant from '@/controllers/api/v1/AdminLegacyCouponGrantController';
 import * as AdminLegacyMembershipDuration from '@/controllers/api/v1/AdminLegacyMembershipDurationController';
 import * as AdminLegacyUserLevelGrant from '@/controllers/api/v1/AdminLegacyUserLevelGrantController';
 import * as AdminLegacyShortVideo from '@/controllers/api/v1/AdminLegacyShortVideoController';
@@ -2090,6 +2091,7 @@ adminapiRoutes.get("/marketing/coupon/create/:type", privateExactAdminRead, admi
 adminapiRoutes.get("/marketing/coupon/issue/:id", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.publishTemplate);
 adminapiRoutes.get("/marketing/coupon/released/:id/status", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.issueStatus);
 adminapiRoutes.get("/marketing/coupon/released", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.issueList);
+adminapiRoutes.post("/marketing/coupon/user/grant", privateExactAdminWrite, adminAuth, AdminLegacyCouponGrant.grant);
 adminapiRoutes.get("/marketing/coupon/grant", privateExactAdminRead, adminAuth, AdminCouponIssue.list);
 adminapiRoutes.get("/marketing/coupon/copy/:id", privateExactAdminRead, adminAuth, AdminCouponIssue.copy);
 adminapiRoutes.get("/marketing/coupon/released/issue_log/:id", privateExactAdminRead, adminAuth, AdminCouponIssue.claims);
