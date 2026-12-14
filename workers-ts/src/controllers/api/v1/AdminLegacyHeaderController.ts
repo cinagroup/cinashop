@@ -2,8 +2,10 @@ import { sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
 import { createContainerFromDb, withTx } from '@/lib/di';
-import { assertAdminAuthoritySession, loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
+import { assertAdminAuthoritySession, loadAdminAuthorityReadActor, parseAdminAuthorityRoleIds } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
+import { loadAdminLegacyRoleReferenceHistory } from '@/services/admin/AdminLegacyRoleDeletionProof';
+import { readAdminPendingCounts, type AdminPendingCounts } from '@/services/admin/AdminNewPushService';
 import { AdminPermissionService } from '@/services/admin/AdminPermissionService';
 import { loadAdminProfileActor } from '@/services/admin/AdminProfileService';
 import { ErpCapabilityService } from '@/services/system/ErpCapabilityService';
@@ -14,8 +16,25 @@ import { jsonOk } from '@/utils/json';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
 
-async function header(c: C, kind: 'menus' | 'logo' | 'erp' | 'copyright') {
+// Same counters and destinations as the Admin todo bell. The legacy inbox
+// envelope has no event ID and reading it does not acknowledge any event.
+function pendingNotices(counts: AdminPendingCounts) {
+  const groups = [
+    [counts.ordernum, '待发货订单', '/order'],
+    [counts.inventory, '库存预警', '/product'],
+    [counts.commentnum, '待回复评价', '/reply'],
+    [counts.reflectnum, '待审核提现', '/finance/extract?status=0'],
+  ] as const;
+  return groups.flatMap(([count, label, url]) => count === 0 ? [] : [{
+    title: `${label}（${count}）`, type: 'bulb', url, icon: 'md-bulb', iconColor: '#87d068', read: 0, time: 0,
+  }]);
+}
+
+async function header(c: C, kind: 'menus' | 'search' | 'notices' | 'logo' | 'erp' | 'copyright') {
   const url = new URL(c.req.url);
+  const listing = kind === 'search' || kind === 'notices';
+  if (listing && ['x-tenant-id', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-admin-id'].some(k => c.req.raw.headers.has(k)))
+    throw new ValidateException('管理导航不能指定其他身份');
   if (url.search) throw new ValidateException('管理导航不接受筛选或目标账号');
   const actor = {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
@@ -33,7 +52,15 @@ async function header(c: C, kind: 'menus' | 'logo' | 'erp' | 'copyright') {
     if (!Number.isInteger(live.level) || live.level < 0 || live.level > 9)
       throw new AuthException('管理员身份已变化', ApiErrorCode.ERR_BANNED);
     const permissions = new AdminPermissionService(createContainerFromDb(tx));
-    const rows = kind === 'menus' ? permissions.buildMenus(await permissions.resolveAdminPermissionKeys(live)) : null;
+    if (listing) {
+      if (live.divisionId !== 0) throw new AuthException('仅限平台管理员', ApiErrorCode.ERR_AUTH);
+      await loadAdminLegacyRoleReferenceHistory(tx, parseAdminAuthorityRoleIds(live.roles), live.level);
+    }
+    const keys = kind === 'logo' ? null : await permissions.resolveAdminPermissionKeys(live);
+    const rows = keys === null ? null
+      : kind === 'notices' ? pendingNotices(await readAdminPendingCounts(tx, keys))
+      : kind === 'search' ? permissions.buildSearchMenus(keys)
+      : permissions.buildMenus(keys);
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return rows;
   });
@@ -54,6 +81,8 @@ async function header(c: C, kind: 'menus' | 'logo' | 'erp' | 'copyright') {
 }
 
 export const menus = (c: C) => header(c, 'menus');
+export const searchMenus = (c: C) => header(c, 'search');
+export const notices = (c: C) => header(c, 'notices');
 export const logo = (c: C) => header(c, 'logo');
 
 export const erp = (c: C) => header(c, 'erp');

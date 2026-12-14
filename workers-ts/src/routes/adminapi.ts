@@ -305,6 +305,8 @@ adminapiRoutes.get("/home/order", adminAuth, AdminController.adminOrderChart);
 adminapiRoutes.get("/home/user", adminAuth, AdminController.adminUserChart);
 adminapiRoutes.get("/home/rank", adminAuth, AdminController.adminPurchaseRanking);
 adminapiRoutes.get("/menus", privateExactAdminRead, adminAuth, AdminLegacyHeader.menus);
+adminapiRoutes.get("/menusList", privateExactAdminRead, adminAuth, AdminLegacyHeader.searchMenus);
+adminapiRoutes.get("/jnotice", privateExactAdminRead, adminAuth, AdminLegacyHeader.notices);
 adminapiRoutes.get("/erp/config", privateExactAdminRead, adminAuth, AdminLegacyHeader.erp);
 adminapiRoutes.get("/copyright", privateExactAdminRead, adminAuth, AdminLegacyHeader.copyright);
 adminapiRoutes.get("/logo", privateExactAdminRead, adminAuth, AdminLegacyHeader.logo);
