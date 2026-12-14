@@ -1420,6 +1420,7 @@ adminapiRoutes.get("/app/wechat_qrcode/cate/list", AdminSpeechcraftCategoryReadC
 adminapiRoutes.get("/app/wechat_qrcode/cate/create/:id", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.qrCategoryDetail);
 adminapiRoutes.post("/app/wechat_qrcode/cate/save", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcode.saveCategory);
 adminapiRoutes.delete("/app/wechat_qrcode/cate/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcode.deleteCategory);
+adminapiRoutes.post("/app/wechat_qrcode/save/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcodeInfoController.save);
 adminapiRoutes.get("/app/wechat_qrcode/info/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcodeInfoController.info);
 adminapiRoutes.get("/app/wechat_qrcode/list", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.channelList);
 adminapiRoutes.get("/app/wechat_qrcode/user_list/:qid", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.channelUsers);

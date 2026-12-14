@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "8cce2504b214c025c3cb7def79f6dcd7df6c440e925e5dfeb78dfb54f78938cc",
+  "adminRoutesSha256": "1c92910f6be43b674a098e12002a1697b92daff7c186101a888402d70ef89260",
   "supplierRoutesSha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3497,
-    "matched": 1543,
-    "executableMatched": 1522,
+    "ts": 3498,
+    "matched": 1544,
+    "executableMatched": 1523,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 345
+    "actionableMissing": 344
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1577,
-        "matched": 843,
-        "executableMatched": 828,
+        "ts": 1578,
+        "matched": 844,
+        "executableMatched": 829,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 310
+        "actionableMissing": 309
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -369,6 +369,7 @@
         "POST /adminapi/app/wechat/speechcraftcate": "AdminSpeechcraftWrite.categoryCreate",
         "POST /adminapi/app/wechat/template": "AdminLegacyWechatTemplateWrite.createWechat",
         "POST /adminapi/app/wechat_qrcode/cate/save": "AdminLegacyWechatQrcode.saveCategory",
+        "POST /adminapi/app/wechat_qrcode/save/:id": "AdminLegacyWechatQrcodeInfoController.save",
         "POST /adminapi/cms/category": "AdminArticle.legacyCreateCategory",
         "POST /adminapi/cms/cms": "AdminArticle.legacyCreate",
         "POST /adminapi/diy/member_save": "AdminLegacyMemberDesign.save",
@@ -683,7 +684,6 @@
         "POST /adminapi/app/wechat/card",
         "POST /adminapi/app/wechat/kefu",
         "POST /adminapi/app/wechat/push",
-        "POST /adminapi/app/wechat_qrcode/save/:id",
         "POST /adminapi/auth_apply",
         "POST /adminapi/copyright",
         "POST /adminapi/crmeb_login",
@@ -907,9 +907,6 @@
           "GET /adminapi/app/wechat/kefu/record/:id",
           "POST /adminapi/app/wechat/kefu",
           "PUT /adminapi/app/wechat/kefu/set_status/:id/:status"
-        ],
-        "admin-wechat-qrcode-legacy-contract.md": [
-          "POST /adminapi/app/wechat_qrcode/save/:id"
         ],
         "admin-legacy-out-read.md": [
           "DELETE /adminapi/setting/system_out/interface/del/:id",

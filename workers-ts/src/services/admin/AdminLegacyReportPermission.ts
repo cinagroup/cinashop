@@ -25,6 +25,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/supplier/order/express/temp', group: 'waybill', key: 'supplier_waybill_templates.view', label: '代查供应商电子面单模板' },
   { path: '/adminapi/order/sheet_info', group: 'waybill', key: 'waybill_sender.view', label: '查看平台面单默认发件资料' },
   { path: '/adminapi/order/express/temp', group: 'waybill', key: 'waybill_templates.view', label: '查询平台电子面单模板' },
+  { path: '/adminapi/app/wechat_qrcode/save/:id', group: 'wechat_qrcode', key: 'wechat_channel_text.manage', label: '修改已有永久渠道码的名称和文字回复' },
   { path: '/adminapi/marketing/video/save/:id', group: 'activity', key: 'short_video_edit.manage', label: '修改平台短视频描述和排序' },
   { path: '/adminapi/marketing/video/take_down/:id', group: 'activity', key: 'short_video_takedown.manage', label: '强制下架平台视频' },
   { path: '/adminapi/marketing/video/del/:id', group: 'activity', key: 'short_video_delete.manage', label: '删除无关联的平台视频' },
@@ -440,6 +441,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(suffix);
     const valid = suffix === ':id/:status' || (match && Number(match[1]) <= 2_147_483_647);
     return valid && method.toUpperCase() === 'PUT' ? 'notification.manage' : null;
+  }
+  const saveChannel = '/adminapi/app/wechat_qrcode/save/';
+  if (path.startsWith(saveChannel)) {
+    const id = path.slice(saveChannel.length);
+    const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && method.toUpperCase() === 'POST' ? 'wechat_channel_text.manage' : null;
   }
   const channel = '/adminapi/app/wechat_qrcode/set_status/';
   if (path.startsWith(channel)) {
