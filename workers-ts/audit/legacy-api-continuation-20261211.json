@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "de0bcd888069c32e1090097c1e4b0542a83a2f701708883f469faca209e187bc",
+  "adminRoutesSha256": "0828d2928a3d0111de799228bf479ae60e4a55afa9ceb4e299dae311a07e8559",
   "supplierRoutesSha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3453,
-    "matched": 1499,
-    "executableMatched": 1478,
+    "ts": 3457,
+    "matched": 1503,
+    "executableMatched": 1482,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 389
+    "actionableMissing": 385
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1536,
-        "matched": 802,
-        "executableMatched": 787,
+        "ts": 1540,
+        "matched": 806,
+        "executableMatched": 791,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 351
+        "actionableMissing": 347
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -122,6 +122,7 @@
         "DELETE /adminapi/marketing/video/comment/:id": "AdminLegacyShortVideo.deleteComment",
         "DELETE /adminapi/setting/shipping_templates/del/:id": "AdminLegacyShippingTemplate.remove",
         "DELETE /adminapi/setting/sign_data/:id": "AdminLegacySignDay.remove",
+        "DELETE /adminapi/setting/system_out/delete/:id": "AdminLegacyOutAccount.remove",
         "DELETE /adminapi/store/store/del/:id": "AdminLegacyPickupStore.recycle",
         "DELETE /adminapi/system/form/del/:id": "AdminLegacySystemForm.remove",
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
@@ -375,6 +376,8 @@
         "POST /adminapi/setting/notification/save": "AdminLegacyNotificationWrite.save",
         "POST /adminapi/setting/shipping_templates/save/:id": "AdminLegacyShippingTemplate.save",
         "POST /adminapi/setting/sign_data": "AdminLegacySignDay.create",
+        "POST /adminapi/setting/system_out/save": "AdminLegacyOutAccount.create",
+        "POST /adminapi/setting/system_out/update/:id": "AdminLegacyOutAccount.update",
         "POST /adminapi/store/store/:id": "AdminLegacyPickupStore.save",
         "POST /adminapi/system/form/save/:id": "AdminLegacySystemForm.save",
         "POST /adminapi/system/form/update_name/:id": "AdminLegacySystemForm.rename",
@@ -424,6 +427,7 @@
         "PUT /adminapi/setting/notification/set_status/:type/:status/:id": "AdminLegacyNotificationWrite.setStatus",
         "PUT /adminapi/setting/sign_data/:id": "AdminLegacySignDay.update",
         "PUT /adminapi/setting/sign_data/set_status/:id/:status": "AdminLegacySignDay.status",
+        "PUT /adminapi/setting/system_out/set_status/:id/:status": "AdminLegacyOutAccount.status",
         "PUT /adminapi/store/store/set_show/:id/:is_show": "AdminLegacyPickupStore.show",
         "PUT /adminapi/supplier/flowing_water/mark/:id": "AdminSupplierCapitalScreen.legacyRemark",
         "PUT /adminapi/supplier/order/remark/:id": "AdminLegacyRemark.supplierOrder",
@@ -472,7 +476,6 @@
         "DELETE /adminapi/setting/order_data/:id",
         "DELETE /adminapi/setting/poster_data/:id",
         "DELETE /adminapi/setting/seckill_data/:id",
-        "DELETE /adminapi/setting/system_out/delete/:id",
         "DELETE /adminapi/setting/system_out/interface/del/:id",
         "DELETE /adminapi/setting/usermenu_data/:id",
         "DELETE /adminapi/supplier/order/del/:id",
@@ -727,9 +730,7 @@
         "POST /adminapi/setting/poster_data",
         "POST /adminapi/setting/seckill_data",
         "POST /adminapi/setting/system_out/interface/save/:id",
-        "POST /adminapi/setting/system_out/save",
         "POST /adminapi/setting/system_out/text_out_url",
-        "POST /adminapi/setting/system_out/update/:id",
         "POST /adminapi/setting/usermenu_data",
         "POST /adminapi/store/store/reset_admin/:id",
         "POST /adminapi/supplier/order/dels",
@@ -782,7 +783,6 @@
         "PUT /adminapi/setting/seckill_data/:id",
         "PUT /adminapi/setting/seckill_data/set_status/:id/:status",
         "PUT /adminapi/setting/system_out/interface/edit_name",
-        "PUT /adminapi/setting/system_out/set_status/:id/:status",
         "PUT /adminapi/setting/system_out/set_up/:id",
         "PUT /adminapi/setting/usermenu_data/:id",
         "PUT /adminapi/setting/usermenu_data/set_status/:id/:status",
@@ -917,14 +917,10 @@
           "POST /adminapi/app/wechat_qrcode/save/:id"
         ],
         "admin-legacy-out-read.md": [
-          "DELETE /adminapi/setting/system_out/delete/:id",
           "DELETE /adminapi/setting/system_out/interface/del/:id",
           "POST /adminapi/setting/system_out/interface/save/:id",
-          "POST /adminapi/setting/system_out/save",
           "POST /adminapi/setting/system_out/text_out_url",
-          "POST /adminapi/setting/system_out/update/:id",
           "PUT /adminapi/setting/system_out/interface/edit_name",
-          "PUT /adminapi/setting/system_out/set_status/:id/:status",
           "PUT /adminapi/setting/system_out/set_up/:id"
         ],
         "admin-promotions-legacy-contract.md": [

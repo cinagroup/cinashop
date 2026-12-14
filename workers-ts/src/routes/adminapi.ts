@@ -102,6 +102,7 @@ import { privateLegacyTheme } from "@/middleware/private-legacy-theme";
 import * as AdminLegacyMemberDesign from "@/controllers/api/v1/AdminLegacyMemberDesignController";
 import * as AdminMarketingStatus from "@/controllers/api/v1/AdminLegacyMarketingStatusController";
 import * as AdminLegacyUserAccount from "@/controllers/api/v1/AdminLegacyUserAccountController";
+import * as AdminLegacyOutAccount from "@/controllers/api/v1/AdminLegacyOutAccountController";
 import * as AdminLegacyOutRead from "@/controllers/api/v1/AdminLegacyOutReadController";
 import * as AdminLegacyUserAssignment from "@/controllers/api/v1/AdminLegacyUserAssignmentController";
 import * as AdminLegacyPickupStore from "@/controllers/api/v1/AdminLegacyPickupStoreController";
@@ -994,6 +995,10 @@ adminapiRoutes.post("/system/form/save/:id", privateExactAdminSave, adminAuth, A
 adminapiRoutes.delete("/system/form/del/:id", privateExactAdminWrite, adminAuth, AdminLegacySystemForm.remove);
 adminapiRoutes.get("/system/form/data/:id", privateExactAdminRead, adminAuth, AdminLegacySystemForm.data);
 adminapiRoutes.get("/system/form/set_show/:id/:is_show", AdminLegacySystemForm.privateStatus, adminAuth, AdminLegacySystemForm.status);
+adminapiRoutes.post("/setting/system_out/save", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.create);
+adminapiRoutes.post("/setting/system_out/update/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.update);
+adminapiRoutes.put("/setting/system_out/set_status/:id/:status", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.status);
+adminapiRoutes.delete("/setting/system_out/delete/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.remove);
 adminapiRoutes.get("/setting/system_out/index", privateExactAdminRead, adminAuth, AdminLegacyOutRead.accountList);
 adminapiRoutes.get("/setting/system_out/info/:id", privateExactAdminRead, adminAuth, AdminLegacyOutRead.accountInfo);
 adminapiRoutes.get("/setting/system_out/interface/list", privateExactAdminRead, adminAuth, AdminLegacyOutRead.interfaceList);

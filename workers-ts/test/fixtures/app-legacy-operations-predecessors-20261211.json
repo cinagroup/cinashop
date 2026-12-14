@@ -2075,9 +2075,9 @@
       "chunkEntriesSha256": "cd12dbe7be44fa1a89462047bf058344bc53e527bf2668059ac9338a62b87887",
       "file": "workers-ts/src/services/out/OutApiService.ts",
       "current": {
-        "bytes": 120528,
-        "sha256": "4bfc84a466156071d353e47659c490fe9d07c14bb9f779b34df7a84087c47081",
-        "gitBlobSha1": "e7eb8dfa0b74711cffb4cc4469fc009a4f985cac"
+        "bytes": 121774,
+        "sha256": "9663ad550f8da51a11ae72c1057d7f32f3d9c9d896ef7e6c294d81c9901e3905",
+        "gitBlobSha1": "59400da3cb67b0f87c18b74d4f13ff18b54c8b46"
       },
       "predecessor": {
         "bytes": 120521,
@@ -2086,9 +2086,44 @@
       },
       "inverseEdits": [
         {
-          "offset": 41712,
+          "offset": 41227,
+          "afterBytes": 225,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 41937,
           "afterBytes": 119,
           "beforeUtf8": "function outRuntimeStatus(method: string, url: string): \"available_read\" | \"available_write\" | \"not_migrated\" {\n"
+        },
+        {
+          "offset": 116293,
+          "afterBytes": 179,
+          "beforeUtf8": "    const issuedSecret = !existing || rotate ? issueSecret() : \"\";\n    const verifier = issuedSecret ? await hash(issuedSecret, BCRYPT_COST) : existing?.appsecret;\n"
+        },
+        {
+          "offset": 117137,
+          "afterBytes": 209,
+          "beforeUtf8": "        await tx.update(outAccount).set({\n"
+        },
+        {
+          "offset": 117491,
+          "afterBytes": 198,
+          "beforeUtf8": "        }).where(eq(outAccount.id, existing.id));\n        return existing.id;\n"
+        },
+        {
+          "offset": 118143,
+          "afterBytes": 394,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 118776,
+          "afterBytes": 295,
+          "beforeUtf8": "    await this.accountRow(id, false);\n    await this.container.db.update(outAccount).set({ status }).where(eq(outAccount.id, id));\n"
+        },
+        {
+          "offset": 119249,
+          "afterBytes": 324,
+          "beforeUtf8": "    await this.accountRow(id, false);\n    await this.container.db.update(outAccount).set({ isDel: 1, status: 2, apppwd: \"\" })\n      .where(eq(outAccount.id, id));\n"
         }
       ],
       "priorSelection": {

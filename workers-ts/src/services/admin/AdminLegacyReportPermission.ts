@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/system_out/save', group: 'external_api', key: 'external_account.manage', label: '管理平台对外账号和轮换密钥' },
   { path: '/adminapi/diy/get_info/:id', group: 'dise', key: 'diy_draft.view', label: '读取普通装修页的文字与排版草稿' },
   { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.view', label: '查看注册、等级激活和付费会员设置' },
   { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.manage', label: '管理注册、等级激活和付费会员设置' },
@@ -160,6 +161,9 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/setting/system_out/save', ['POST', 'external_account.manage']],
+  ['/adminapi/setting/system_out/update/:id', ['POST', 'external_account.manage']],
+  ['/adminapi/setting/system_out/delete/:id', ['DELETE', 'external_account.manage']],
   ['/adminapi/diy/update/name/:id', ['POST', 'dise.manage']],
   ['/adminapi/user/user/extend_info/:id', ['POST', 'user_profile_choices.manage']],
   ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
@@ -227,6 +231,12 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  const outStatus = '/adminapi/setting/system_out/set_status/';
+  if (path.startsWith(outStatus)) {
+    const suffix = path.slice(outStatus.length), match = /^([1-9][0-9]{0,9})\/[12]$/u.exec(suffix);
+    const valid = suffix === ':id/:status' || (match && Number(match[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'PUT' ? 'external_account.manage' : null;
+  }
   const settings = '/adminapi/setting/config/user/';
   if (path.startsWith(settings)) {
     if (![':type', 'register', 'level', 'svip'].includes(path.slice(settings.length))) return null;
