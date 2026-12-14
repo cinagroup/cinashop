@@ -1,8 +1,7 @@
 import { and, eq, inArray, sql, type GetColumnData } from 'drizzle-orm';
-import type { Container, DbClient } from '@/lib/di';
+import type { Container } from '@/lib/di';
 import { storeOrder as order } from '@/models/schema';
 import type { ExpressQueryResult, TrackingPackage } from '@/services/order/ExpressService';
-import { boundedOrderCartRows, parseSupplierSnapshot, supplierSnapshotObject } from '@/services/supplier/SupplierReadSupport';
 import { normalizeConfigScalar } from '@/utils/config';
 import { ApiErrorCode, AuthException, NotFoundException, ServiceUnavailableException } from '@/utils/errors';
 import { adminAuthorityWriteError, assertAdminAuthoritySession, loadAdminAuthorityReadActor,
@@ -11,7 +10,7 @@ import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAu
 import { hasAdminPermission } from './AdminPermissionService';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 import { missingSupplierParcel, supplierParcelScope, verifySupplierParcel } from './AdminSupplierTrackingScope';
-import { checkSelfOperatedSnapshot, excludeDelegatedOrders, selfOperatedOrderScope } from './AdminSelfOperatedOrderScope';
+import { verifySelfOperatedOrderContents, excludeDelegatedOrders, selfOperatedOrderScope } from './AdminSelfOperatedOrderScope';
 
 const missing = () => new NotFoundException('订单没有可供平台查看的自营快递包裹');
 const fields = {
@@ -19,30 +18,6 @@ const fields = {
   expressName: order.deliveryName, expressCode: order.deliveryCode, expressNo: order.deliveryId,
 };
 type PackageRow = { [K in keyof typeof fields]: GetColumnData<(typeof fields)[K]> };
-
-async function verifyContents(db: DbClient, row: PackageRow) {
-  const carts = await boundedOrderCartRows(db, [row], 65536, 200);
-  if (!carts.length || carts.reduce((sum, cart) => sum + cart.cartNum, 0) !== row.total) throw missing();
-  const ids = new Set<string>();
-  for (const cart of carts) {
-    if (cart.oversized || cart.uid !== row.uid || cart.cartNum < 1 || cart.productId < 1 || cart.type !== 0 ||
-        cart.relationId !== 0 || cart.productType !== 0 || cart.splitStatus !== 0 || ![0, 1].includes(cart.isGift) ||
-        !cart.cartId || cart.cartId !== cart.cartId.trim() || ids.has(cart.cartId)) throw missing();
-    ids.add(cart.cartId);
-    const data = parseSupplierSnapshot(cart.cartInfo, 65536);
-    if (!data) throw missing();
-    checkSelfOperatedSnapshot(data);
-    for (const key of ['product', 'productInfo', 'product_info']) {
-      if (!Object.hasOwn(data, key)) continue;
-      const product = supplierSnapshotObject(data[key]);
-      if (!product || (product.id !== undefined && product.id !== cart.productId && product.id !== String(cart.productId))) throw missing();
-      checkSelfOperatedSnapshot(product);
-    }
-    for (const [value, expected] of [[data.oid, row.id], [data.uid, row.uid], [data.product_id, cart.productId], [data.productId, cart.productId]]) {
-      if (value !== undefined && value !== expected && value !== String(expected)) throw missing();
-    }
-  }
-}
 
 // Match ExpressService's merchant-only package and the legacy Order trait.
 // This reader has no provider, KV binding, credential or telephone dependency.
@@ -86,7 +61,7 @@ function tracking(container: Container, actor: AdminAuthorityActor, id: number, 
     if (!row) throw unavailable();
     await excludeDelegatedOrders(db, row.pid > 0 ? [id, row.pid] : [id], assignmentConfigured, unavailable);
     if (supplier) await verifySupplierParcel(db, row);
-    else await verifyContents(db, row);
+    else await verifySelfOperatedOrderContents(db, row, missing);
     const result = merchantPackage(row, unavailable);
     const channel = normalizeConfigScalar(await systemConfigDao.getValue('logistics_type'));
     if (!['', '0', '1'].includes(channel))

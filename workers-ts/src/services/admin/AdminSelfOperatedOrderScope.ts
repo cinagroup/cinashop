@@ -1,7 +1,7 @@
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { DbClient } from '@/lib/di';
 import { storeOrder as order, storeOrderCartInfo } from '@/models/schema';
-import { supplierSnapshotObject } from '@/services/supplier/SupplierReadSupport';
+import { boundedOrderCartRows, parseSupplierSnapshot, supplierSnapshotObject } from '@/services/supplier/SupplierReadSupport';
 import { ServiceUnavailableException, ValidateException } from '@/utils/errors';
 
 const invalid = () => new ValidateException('订单商品的自营归属或数量不明确');
@@ -43,4 +43,28 @@ export function selfOperatedOrderScope(ids: number[]) {
     sql`NOT EXISTS (SELECT 1 FROM ${order} child WHERE child.pid=${order.id})`,
     sql`NOT EXISTS (SELECT 1 FROM ${storeOrderCartInfo} line WHERE line.oid=${order.id}
       AND (line.staff_id<>0 OR line.delivery_id<>0 OR line.old_cart_id<>''))`);
+}
+
+export async function verifySelfOperatedOrderContents(db: DbClient, row: { id: number; uid: number; total: number }, missing: () => Error) {
+  const carts = await boundedOrderCartRows(db, [row], 65536, 200);
+  if (!carts.length || carts.reduce((sum, cart) => sum + cart.cartNum, 0) !== row.total) throw missing();
+  const ids = new Set<string>();
+  for (const cart of carts) {
+    if (cart.oversized || cart.uid !== row.uid || cart.cartNum < 1 || cart.productId < 1 || cart.type !== 0 ||
+        cart.relationId !== 0 || cart.productType !== 0 || cart.splitStatus !== 0 || ![0, 1].includes(cart.isGift) ||
+        !cart.cartId || cart.cartId !== cart.cartId.trim() || ids.has(cart.cartId)) throw missing();
+    ids.add(cart.cartId);
+    const data = parseSupplierSnapshot(cart.cartInfo, 65536);
+    if (!data) throw missing();
+    checkSelfOperatedSnapshot(data);
+    for (const key of ['product', 'productInfo', 'product_info']) {
+      if (!Object.hasOwn(data, key)) continue;
+      const product = supplierSnapshotObject(data[key]);
+      if (!product || (product.id !== undefined && product.id !== cart.productId && product.id !== String(cart.productId))) throw missing();
+      checkSelfOperatedSnapshot(product);
+    }
+    for (const [value, expected] of [[data.oid, row.id], [data.uid, row.uid], [data.product_id, cart.productId], [data.productId, cart.productId]]) {
+      if (value !== undefined && value !== expected && value !== String(expected)) throw missing();
+    }
+  }
 }
