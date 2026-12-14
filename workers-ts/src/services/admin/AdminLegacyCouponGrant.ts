@@ -8,7 +8,7 @@ import { withAdminAuthorityWriteTx, loadAdminAuthorityLiveActor,
 import { couponIssueRevision } from './AdminCouponIssueInput';
 import { AdminCouponIssueService } from './AdminCouponIssueService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
-import { authorizeUserGrant, beginUserGrant } from './AdminLegacyUserGrant';
+import { authorizeUserGrant, beginUserGrant, type UserGrantSource } from './AdminLegacyUserGrant';
 import { existingDirectoryUser } from './AdminLegacyUserReadService';
 import { hasAdminPermission } from './AdminPermissionService';
 
@@ -16,8 +16,8 @@ const permission = 'user_coupon_grant.manage';
 const invalid = () => new ValidateException('请输入明确的用户列表及赠送券发行编号');
 const conflict = () => new HttpApiException('发行、库存或领取记录不一致，请重新核对', 409, 409);
 const validId = (id: unknown): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0 && id <= 2147483647;
-function authorize(live: AdminAuthorityLiveActor) {
-  authorizeUserGrant(live, 'coupon.manage');
+function authorize(live: AdminAuthorityLiveActor, source: UserGrantSource) {
+  authorizeUserGrant(live, 'coupon.manage', source);
   if (live.level !== 0 && !hasAdminPermission(live.keys, 'coupon_record.view'))
     throw new AuthException('缺少领取记录权限', ApiErrorCode.ERR_AUTH);
 }
@@ -72,11 +72,11 @@ async function verifyWallets(tx: DbClient, id: number, uids: number[], expected:
   }
 }
 
-export async function grantCoupon(container: Container, actor: AdminAuthorityActor, appKey: string, body: Record<string, unknown>) {
+export async function grantCoupon(container: Container, actor: AdminAuthorityActor, appKey: string, body: Record<string, unknown>, source: UserGrantSource = 'direct') {
   const { uids, issueId, revision, requestId } = parse(body);
   return withAdminAuthorityWriteTx(container, actor, permission, async (tx, live) => {
-    authorize(live);
-    const receipt = await beginUserGrant(tx, actor.id, requestId, { operation: 'coupon_grant', issueId, revision, uids });
+    authorize(live, source);
+    const receipt = await beginUserGrant(tx, actor.id, requestId, { operation: 'coupon_grant', issueId, revision, uids }, source);
     const output = { coupon_id: issueId, issued_count: uids.length };
     if (receipt.prior) {
       await assertAdminLegacyProductReadDeadline(tx, actor);
@@ -104,7 +104,7 @@ export async function grantCoupon(container: Container, actor: AdminAuthorityAct
     if (after.revision !== revision || !after.valid || after.remain_count !== row.remainCount - (row.isPermanent ? 0 : uids.length)
       || final.targets !== uids.length || final.total !== initial.total + uids.length || result.changed !== uids.length
       || (await accounts(tx, uids, false)) !== before) throw conflict();
-    authorize(await loadAdminAuthorityLiveActor(tx, actor, permission));
+    authorize(await loadAdminAuthorityLiveActor(tx, actor, permission), source);
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return { ...output, replayed: false };
   });

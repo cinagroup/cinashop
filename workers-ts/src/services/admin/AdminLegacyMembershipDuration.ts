@@ -8,7 +8,7 @@ import { HttpApiException, NotFoundException, ValidateException } from '@/utils/
 import { loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx,
   type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
-import { authorizeUserGrant, beginUserGrant } from './AdminLegacyUserGrant';
+import { authorizeUserGrant, beginUserGrant, type UserGrantSource } from './AdminLegacyUserGrant';
 import { existingDirectoryUser } from './AdminLegacyUserReadService';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 
@@ -66,14 +66,14 @@ async function adjustment(db: DbClient, orderId: string) {
 }
 
 export async function giveMembershipDuration(container: Container, actor: AdminAuthorityActor, key: string, uid: number,
-  body: Record<string, unknown>) {
+  body: Record<string, unknown>, source: UserGrantSource = 'direct') {
   const { days, revision, request_id: requestId } = body;
   if (Object.keys(body).length !== 4 || !Object.hasOwn(body, 'request_id') || body.confirm_free_claim !== true
     || typeof revision !== 'string' || !/^[a-f0-9]{64}$/u.test(revision) || typeof days !== 'number'
     || !Number.isInteger(days) || days < 1 || days > 999999) throw invalid();
   return withAdminAuthorityWriteTx(container, actor, permission, async (tx, live) => {
-    authorizeUserGrant(live, secondary);
-    const receipt = await beginUserGrant(tx, actor.id, requestId, { operation: 'membership', uid, days, revision });
+    authorizeUserGrant(live, secondary, source);
+    const receipt = await beginUserGrant(tx, actor.id, requestId, { operation: 'membership', uid, days, revision }, source);
     const orderId = 'ad' + (await outRequestHash({ actor: actor.id, operation: 'membership', key: receipt.key })).slice(0, 30);
     const existing = await adjustment(tx, orderId);
     if (receipt.prior) {
@@ -102,7 +102,7 @@ export async function giveMembershipDuration(container: Container, actor: AdminA
       || order.overdueTime !== after.expires || after.expires !== Math.max(order.addTime, before.expires) + days * 86400
       || statuses.length !== 1 || log.changeTime !== order.addTime || log.shopType !== 1
       || log.changeType !== 'admin_adjust' || log.changeMessage !== label) throw stale();
-    authorizeUserGrant(await loadAdminAuthorityLiveActor(tx, actor, permission), secondary);
+    authorizeUserGrant(await loadAdminAuthorityLiveActor(tx, actor, permission), secondary, source);
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return { uid, order_id: orderId, overdue_time: after.expires, replayed: false };
   });
