@@ -5,6 +5,7 @@ import { supplierAuthMiddleware } from "@/middleware/supplier-auth";
 import { supplierPermissionMiddleware } from "@/middleware/supplier-permission";
 import * as SupplierController from "@/controllers/supplier/SupplierController";
 import * as SupplierOrderTracking from '@/controllers/supplier/SupplierOrderTrackingController';
+import * as SupplierCopyright from '@/controllers/supplier/SupplierCopyrightController';
 import * as SupplierOrderRefusal from '@/controllers/supplier/SupplierOrderRefusalController';
 import * as SupplierWaybillRead from '@/controllers/supplier/SupplierWaybillReadController';
 import * as SupplierInvoiceRead from '@/controllers/supplier/SupplierInvoiceReadController';
@@ -98,10 +99,12 @@ supplierapiRoutes.use('/finance/supplier_extract/application_operations/*', Supp
 supplierapiRoutes.use('/finance/supplier_extract/application_operations/:operationId/media', SupplierExtractApplicationMedia.privateResponse);
 supplierapiRoutes.use('/finance/supplier_extract/list', SupplierController.financeBillPrivateResponse);
 supplierapiRoutes.use('/finance/supplier_extract/mark/*', SupplierController.financeBillPrivateResponse);
+supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);
 supplierapiRoutes.use("/*", supplierAuthMiddleware);
 supplierapiRoutes.use("/*", supplierPermissionMiddleware);
 
 supplierapiRoutes.get("/logout", SupplierController.logout);
+supplierapiRoutes.get('/copyright', SupplierCopyright.read);
 supplierapiRoutes.get("/logo", SupplierController.logo);
 supplierapiRoutes.get("/config", SupplierController.config);
 supplierapiRoutes.get("/jnotice", SupplierController.notices);

@@ -2,7 +2,7 @@
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "8cce2504b214c025c3cb7def79f6dcd7df6c440e925e5dfeb78dfb54f78938cc",
-  "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
+  "supplierRoutesSha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3496,
-    "matched": 1542,
-    "executableMatched": 1521,
+    "ts": 3497,
+    "matched": 1543,
+    "executableMatched": 1522,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 346
+    "actionableMissing": 345
   },
   "adminClient": {
     "callSites": 831,
@@ -1174,14 +1174,15 @@
       },
       "after": {
         "php": 182,
-        "ts": 225,
-        "matched": 146,
-        "executableMatched": 146,
+        "ts": 226,
+        "matched": 147,
+        "executableMatched": 147,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 24
+        "actionableMissing": 23
       },
       "addedExecutable": {
+        "GET /supplierapi/copyright": "SupplierCopyright.read",
         "GET /supplierapi/order/express/temp": "SupplierWaybillRead.templates",
         "GET /supplierapi/order/invoice/chart": "SupplierInvoiceRead.chart",
         "GET /supplierapi/order/invoice/list": "SupplierInvoiceRead.list",
@@ -1210,7 +1211,6 @@
         "GET /supplierapi/ajcaptcha",
         "GET /supplierapi/captcha_store",
         "GET /supplierapi/code",
-        "GET /supplierapi/copyright",
         "GET /supplierapi/index",
         "GET /supplierapi/order/delivery/list",
         "GET /supplierapi/order/expr/temp",
@@ -1237,7 +1237,6 @@
           "GET /supplierapi/ajcaptcha",
           "GET /supplierapi/captcha_store",
           "GET /supplierapi/code",
-          "GET /supplierapi/copyright",
           "GET /supplierapi/index",
           "GET /supplierapi/order/delivery/list",
           "GET /supplierapi/order/expr/temp",

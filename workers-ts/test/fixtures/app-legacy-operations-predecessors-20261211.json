@@ -525,9 +525,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 28709,
-        "sha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
-        "gitBlobSha1": "d21cd20922274d5733597657b812a027c0d1e542"
+        "bytes": 28931,
+        "sha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
+        "gitBlobSha1": "03b728c2b037d2ac24c4e559594fc6548d244b2c"
       },
       "predecessor": {
         "bytes": 27477,
@@ -537,31 +537,41 @@
       "inverseEdits": [
         {
           "offset": 504,
-          "afterBytes": 281,
+          "afterBytes": 370,
           "beforeUtf8": ""
         },
         {
-          "offset": 6165,
+          "offset": 6254,
           "afterBytes": 335,
           "beforeUtf8": ""
         },
         {
-          "offset": 6591,
+          "offset": 6680,
           "afterBytes": 83,
           "beforeUtf8": ""
         },
         {
-          "offset": 23152,
+          "offset": 8535,
+          "afterBytes": 72,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8781,
+          "afterBytes": 61,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 23374,
           "afterBytes": 148,
           "beforeUtf8": ""
         },
         {
-          "offset": 24625,
+          "offset": 24847,
           "afterBytes": 233,
           "beforeUtf8": ""
         },
         {
-          "offset": 25180,
+          "offset": 25402,
           "afterBytes": 152,
           "beforeUtf8": ""
         }
@@ -2259,9 +2269,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
       "current": {
-        "bytes": 22952,
-        "sha256": "c27e01dbe0816560d80b0b9f90a708630cd1cc22bcc6e8b9079ca31da3d24fd7",
-        "gitBlobSha1": "1f96201c6d1714faf1c9116ede1d45ad920bef1c"
+        "bytes": 23020,
+        "sha256": "ec4b79eedd99bfe86c41f2434a940cdc40d07db1deb264858c85acaf08cb6131",
+        "gitBlobSha1": "172fae79df2777166092ace42dc5ef16ffbb06e2"
       },
       "predecessor": {
         "bytes": 21624,
@@ -2276,11 +2286,11 @@
         },
         {
           "offset": 4812,
-          "afterBytes": 297,
+          "afterBytes": 365,
           "beforeUtf8": ""
         },
         {
-          "offset": 18355,
+          "offset": 18423,
           "afterBytes": 588,
           "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
         }

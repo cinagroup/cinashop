@@ -192,7 +192,7 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='f7389a683772c2716d8279cfe9b6de64c3a103a94b3af077c9cd80c9e9824a93')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='4422da2aeb37dddc9f6fc7d54662d8668c90a30176aa3d677310399153ad84b4')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });

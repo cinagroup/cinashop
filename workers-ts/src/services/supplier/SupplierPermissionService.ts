@@ -117,6 +117,7 @@ function orderRefusalRoute(path: string) {
 /** Empty means authenticated self-service; null means an unknown route. */
 export function requiredSupplierPermissions(method: string, routePath: string): string[] | null {
   const route = normalizeSupplierRoute(routePath);
+  if (route === 'copyright') return readMethod(method) ? [] : null;
   if (orderRefusalRoute(route)) {
     return (readMethod(method) || method.toUpperCase() === 'PUT') && /^order\/no_refund\/(?:[1-9]\d{0,9}|:id|<id>)$/u.test(route)
       ? [...supplierOrderRefusalGrants] : null;
