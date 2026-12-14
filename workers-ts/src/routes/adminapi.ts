@@ -1159,6 +1159,8 @@ adminapiRoutes.delete("/marketing/sign-day-config/:id", adminAuth, AdminSignDayC
 adminapiRoutes.get("/setting/pc-banners", adminAuth, AdminPcBanner.list);
 adminapiRoutes.get('/setting/group_all', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.options);
 adminapiRoutes.get('/setting/group', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.list);
+adminapiRoutes.get('/setting/group/create', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.createForm);
+adminapiRoutes.post('/setting/group', privateExactAdminWrite, adminAuth, AdminLegacyGroupCatalog.create);
 adminapiRoutes.get('/setting/group/:id', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.detail);
 adminapiRoutes.get('/setting/group_data/header', adminAuth, AdminOperationalGroup.header);
 adminapiRoutes.get('/setting/group_data/create', adminAuth, AdminOperationalGroup.createForm);

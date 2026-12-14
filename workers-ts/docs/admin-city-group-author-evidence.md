@@ -1,6 +1,6 @@
 # 地区与数据组定义的待补合同
 
-本次核对 10 个旧入口，前缀均为 `/adminapi/setting/`。两项城市 GET 有已签入的前端请求证据，但未取得表单返回规则及可用的保存合同。两项数据组 GET 只能确认资源路由。10 项均保留待补，不计入已实现、空方法或退役项。
+本次核对 10 个旧入口，前缀均为 `/adminapi/setting/`。两项城市 GET 有已签入的前端请求证据，但未取得表单返回规则及可用的保存合同。两项数据组 GET 只能确认资源路由。上述为初次核对结论。第五十一批按已有运营图片组定义和消费端接入创建表单及新建共两项。地区五项、定义编辑两项和删除一项仍待补。
 
 ## 地区定义
 
@@ -32,4 +32,4 @@
 
 [存储模型](../src/models/schema/catalog_templates.ts#L137)对配置键设唯一约束。[迁移合同](../scripts/data-migration/manifest.ts#L44)分开保存 `system_group.fields` 与 `system_group_data`，保留异常历史文本。[详情只读投影](../src/services/admin/AdminLegacyGroupCatalog.ts#L18)仅返回字段名、键和类型，省略选项、默认值和原文。用它回填编辑表单会丢失字段信息。[现有授权测试](../test/admin-legacy-group-catalog-http.test.ts#L48)明确 `group_definition.view` 只支持目录和详情，独立于组内运营条目。
 
-[管理员权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L204)允许组表 SELECT、INSERT 与锁行用的 UPDATE(id)，不允许更改定义列或删除。现有 INSERT 用于[签到](../src/services/admin/AdminSignDayConfigService.ts#L200)、[个人中心](../src/services/admin/AdminUserCenterDesignService.ts#L76)及 [PC 横幅](../src/services/admin/AdminPcBannerService.ts#L231)等已知配置初始化。[运营图表单](../../view/admin-ts/src/api/operationalGroupData.ts#L7)操作 `group_data` 条目，不提供通用组定义的写权限或结构。当前[目录路由](../src/routes/adminapi.ts#L1114)的 `group/:id` 要求正整数，文本 `create` 被参数校验拒绝也不能计入表单实现。
+[管理员权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L204)允许组表 SELECT、INSERT 与锁行用的 UPDATE(id)，不允许更改定义列或删除。现有 INSERT 用于[签到](../src/services/admin/AdminSignDayConfigService.ts#L200)、[个人中心](../src/services/admin/AdminUserCenterDesignService.ts#L76)及 [PC 横幅](../src/services/admin/AdminPcBannerService.ts#L231)等已知配置初始化。[运营图表单](../../view/admin-ts/src/api/operationalGroupData.ts#L7)操作 `group_data` 条目，不提供通用组定义的写权限或结构。[目录路由](../src/routes/adminapi.ts)中的 `group/:id` 仍要求正整数，第五十一批在它前面单独注册了[运营图片组创建表单](admin-legacy-group-catalog.md#创建运营图片组定义)。

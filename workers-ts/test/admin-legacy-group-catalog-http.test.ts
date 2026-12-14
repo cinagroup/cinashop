@@ -52,7 +52,14 @@ it('only delegates metadata via an explicit permission and preserves the origina
   expect(normalizeRoleRules([permission])).toContain(permission);
   for (const path of ['', '_all', '/3']) {
     for (const verb of ['GET', 'HEAD']) expect(requiredAdminPermission(verb, root + path)).toBe(permission);
-    for (const verb of ['POST', 'PUT', 'DELETE']) expect(requiredAdminPermission(verb, root + path)).toBeNull();
+    for (const verb of ['POST', 'PUT', 'DELETE']) {
+      const required = requiredAdminPermission(verb, root + path);
+      if (verb === 'POST' && path === '') {
+        expect(required).toBe('group_creation.manage');
+        const denied = await f.request(root, permission, 'POST', '{}');
+        expect((await denied.json<{ status: number }>()).status).toBe(ApiErrorCode.ERR_AUTH);
+      } else expect(required).toBeNull();
+    }
     for (const role of [null, 'customer', neighbors, numeric]) {
       const denied = await read(path, role);
       if (role === numeric || role === neighbors) expect(denied.status).toBe(ApiErrorCode.ERR_AUTH);

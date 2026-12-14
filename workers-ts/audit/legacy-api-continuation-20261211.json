@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "a30a73df4c23d7b9d441b9c265b3bcad0433dbc9c98680be59488c9f5945ad50",
+  "adminRoutesSha256": "abe706cd7cb11848f006019e8ca7ab1a2959ec1e9a251787765be70d1731131c",
   "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3483,
-    "matched": 1529,
-    "executableMatched": 1508,
+    "ts": 3485,
+    "matched": 1531,
+    "executableMatched": 1510,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 359
+    "actionableMissing": 357
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1564,
-        "matched": 830,
-        "executableMatched": 815,
+        "ts": 1566,
+        "matched": 832,
+        "executableMatched": 817,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 323
+        "actionableMissing": 321
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -276,6 +276,7 @@
         "GET /adminapi/setting/config_class/:id": "AdminConfigClass.detail",
         "GET /adminapi/setting/group": "AdminLegacyGroupCatalog.list",
         "GET /adminapi/setting/group/:id": "AdminLegacyGroupCatalog.detail",
+        "GET /adminapi/setting/group/create": "AdminLegacyGroupCatalog.createForm",
         "GET /adminapi/setting/group_all": "AdminLegacyGroupCatalog.options",
         "GET /adminapi/setting/notification/index": "AdminLegacyNotification.index",
         "GET /adminapi/setting/notification/info": "AdminLegacyNotification.info",
@@ -387,6 +388,7 @@
         "POST /adminapi/marketing/seckill/time/:id": "AdminSeckillTime.legacySave",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
         "POST /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.save",
+        "POST /adminapi/setting/group": "AdminLegacyGroupCatalog.create",
         "POST /adminapi/setting/notification/save": "AdminLegacyNotificationWrite.save",
         "POST /adminapi/setting/shipping_templates/save/:id": "AdminLegacyShippingTemplate.save",
         "POST /adminapi/setting/sign_data": "AdminLegacySignDay.create",
@@ -612,7 +614,6 @@
         "GET /adminapi/setting/config/storage/save_type/:type",
         "GET /adminapi/setting/get_version",
         "GET /adminapi/setting/group/:id/edit",
-        "GET /adminapi/setting/group/create",
         "GET /adminapi/setting/group_data/:id",
         "GET /adminapi/setting/order_data",
         "GET /adminapi/setting/order_data/:id",
@@ -735,7 +736,6 @@
         "POST /adminapi/setting/config/storage/config",
         "POST /adminapi/setting/config/storage/domain/:id",
         "POST /adminapi/setting/config/upload",
-        "POST /adminapi/setting/group",
         "POST /adminapi/setting/order_data",
         "POST /adminapi/setting/poster_data",
         "POST /adminapi/setting/seckill_data",
@@ -1148,9 +1148,7 @@
           "GET /adminapi/setting/city/add/:parent_id",
           "GET /adminapi/setting/city/clean_cache",
           "GET /adminapi/setting/group/:id/edit",
-          "GET /adminapi/setting/group/create",
           "POST /adminapi/setting/city/save",
-          "POST /adminapi/setting/group",
           "PUT /adminapi/setting/group/:id"
         ],
         "admin-finance-and-point-form-evidence.md": [
