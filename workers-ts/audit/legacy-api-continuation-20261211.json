@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "ff13a60c772cc432112f75e79dae2e7effa2c8bf2c3115262de34179187fcc3c",
+  "adminRoutesSha256": "0d848718500711ba984cb3704611ca153b96ec27afff9e16b1df0a9a0b9f4d28",
   "supplierRoutesSha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3459,
-    "matched": 1505,
-    "executableMatched": 1484,
+    "ts": 3461,
+    "matched": 1507,
+    "executableMatched": 1486,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 383
+    "actionableMissing": 381
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1542,
-        "matched": 808,
-        "executableMatched": 793,
+        "ts": 1544,
+        "matched": 810,
+        "executableMatched": 795,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 345
+        "actionableMissing": 343
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -314,6 +314,7 @@
         "GET /adminapi/system/form/set_show/:id/:is_show": "AdminLegacySystemForm.status",
         "GET /adminapi/user/edit_other/:id": "AdminLegacyUserAccount.editOther",
         "GET /adminapi/user/give_level/:id": "AdminLegacyUserLevelGrant.form",
+        "GET /adminapi/user/give_level_time/:id": "AdminLegacyMembershipDuration.form",
         "GET /adminapi/user/label/:uid": "AdminLegacyUserRead.labels",
         "GET /adminapi/user/member/record": "AdminLegacyMembership.records",
         "GET /adminapi/user/member_batch/index": "AdminLegacyMembership.batches",
@@ -435,6 +436,7 @@
         "PUT /adminapi/supplier/order/remark/:id": "AdminLegacyRemark.supplierOrder",
         "PUT /adminapi/supplier/refund/remark/:id": "AdminLegacyRemark.supplierRefund",
         "PUT /adminapi/user/save_give_level/:id": "AdminLegacyUserLevelGrant.save",
+        "PUT /adminapi/user/save_give_level_time/:id": "AdminLegacyMembershipDuration.save",
         "PUT /adminapi/user/save_set_group": "AdminLegacyUserAssignment.group",
         "PUT /adminapi/user/save_set_label": "AdminLegacyUserAssignment.addLabels",
         "PUT /adminapi/user/set_status/:status/:id": "AdminLegacyUserAccount.status",
@@ -646,7 +648,6 @@
         "GET /adminapi/system/refresh_cache/log",
         "GET /adminapi/system/timer/del/:id",
         "GET /adminapi/system/timer/set_show/:id/:is_show",
-        "GET /adminapi/user/give_level_time/:id",
         "GET /adminapi/user/user/create",
         "GET /adminapi/user/user/syncUsers",
         "GET /adminapi/user/user_level/create_task",
@@ -800,7 +801,6 @@
         "PUT /adminapi/system/backup/backup",
         "PUT /adminapi/system/backup/optimize",
         "PUT /adminapi/system/backup/repair",
-        "PUT /adminapi/user/save_give_level_time/:id",
         "PUT /adminapi/user/user_level/set_task/:id",
         "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
         "PUT /adminapi/user/user_level/set_task_show/:id/:is_show",
@@ -1193,9 +1193,7 @@
           "PUT /adminapi/user/user_level/set_value/:id"
         ],
         "admin-legacy-user-level-grant.md": [
-          "DELETE /adminapi/user/del_level/:id",
-          "GET /adminapi/user/give_level_time/:id",
-          "PUT /adminapi/user/save_give_level_time/:id"
+          "DELETE /adminapi/user/del_level/:id"
         ]
       }
     },

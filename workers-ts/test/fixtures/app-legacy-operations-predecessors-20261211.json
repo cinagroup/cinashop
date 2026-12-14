@@ -904,9 +904,9 @@
       "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
       "file": "workers-ts/src/services/admin/AdminMobileUserService.ts",
       "current": {
-        "bytes": 22118,
-        "sha256": "0e2a8b5f2c12c8da43ca28f17f8406e681daf8d2974f9789fae74884655ac714",
-        "gitBlobSha1": "bac6d7a260253069393fa50543066f2e9794e023"
+        "bytes": 22371,
+        "sha256": "f05bc5ae74b76002ee0ed0f8aa2293f022ea0a0c2ff9fc16ecca691a1b3f8805",
+        "gitBlobSha1": "faebdbdf3234b4063fe7de75a09cde38c4f21fed"
       },
       "predecessor": {
         "bytes": 21624,
@@ -925,22 +925,32 @@
           "beforeUtf8": ""
         },
         {
-          "offset": 11232,
+          "offset": 9680,
+          "afterBytes": 344,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10170,
+          "afterBytes": 61,
+          "beforeUtf8": "  const scope = `${actor.id}:${operation}:${key}`;\n  await tx.execute(sql`SELECT pg_advisory_xact_lock(${REPLAY_LOCK_NAMESPACE}, hashtext(${scope}))`);\n"
+        },
+        {
+          "offset": 11485,
           "afterBytes": 41,
           "beforeUtf8": "    method: \"POST\",\n"
         },
         {
-          "offset": 11998,
+          "offset": 12251,
           "afterBytes": 839,
           "beforeUtf8": ""
         },
         {
-          "offset": 19636,
+          "offset": 19889,
           "afterBytes": 0,
           "beforeUtf8": "    const hash = await outRequestHash({ operation: \"finance\", input });\n    const subject = `uid=${input.uid}`;\n"
         },
         {
-          "offset": 19721,
+          "offset": 19974,
           "afterBytes": 63,
           "beforeUtf8": "      if (await replayed(tx, actor, \"finance\", key, hash)) {\n        return { uid: input.uid, idempotent: true };\n      }\n      const linkId = (await outRequestHash({ actor: actor.id, operation: \"finance\", key })).slice(0,32);\n      return applyMobileUserFinance(tx,input,linkId,async event => recordReplay(tx,actor,\"finance\",key,hash,subject,event.evidence,event.now));\n"
         }
