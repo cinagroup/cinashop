@@ -42,10 +42,24 @@ if (waybill.schema !== 'supplier-waybill-route-predecessor/v1' || waybill.source
     waybill.source.inverseEdits.length !== 3)
   throw Error('Supplier waybill exact route predecessor scope differs');
 
-// Each stage accepts only its own complete input image. Neither intermediate
+const refusalRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-refusal-route-predecessor-20261214.json'));
+if (sha(refusalRaw) !== '1772033583d06484ec98cf061a0bb2f094aa1131ed8dab004f40c7be18bedb14')
+  throw Error('Supplier refusal immutable route predecessor proof differs');
+const refusal = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(refusalRaw));
+if (refusal.schema !== 'supplier-refusal-route-predecessor/v1' || refusal.source.file !== file ||
+    refusal.predecessorCommit !== 'b8eb3ff3dbb78d36027b7aa1fb32b6a20c3a391d' ||
+    refusal.predecessorTree !== '71081ffffd5e81c34b54dcff05338584a19b7322' ||
+    JSON.stringify(refusal.source.predecessor) !== JSON.stringify(waybill.source.current) ||
+    refusal.source.inverseEdits.length !== 3)
+  throw Error('Supplier refusal exact route predecessor scope differs');
+
+// Each stage accepts only its own complete input image. No intermediate
 // router can stand in for the physical source.
+function projectSupplierRefusalRoutePredecessor(name, source) {
+  return name === file ? restore(refusal.source, source) : source;
+}
 function projectSupplierWaybillRoutePredecessor(name, source) {
-  return name === file ? restore(waybill.source, source) : source;
+  return name === file ? restore(waybill.source, projectSupplierRefusalRoutePredecessor(name, source)) : source;
 }
 function projectSupplierInvoiceRoutePredecessor(name, source) {
   return name === file ? restore(invoice.source, projectSupplierWaybillRoutePredecessor(name, source)) : source;
@@ -72,4 +86,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor };
+module.exports = { projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor };

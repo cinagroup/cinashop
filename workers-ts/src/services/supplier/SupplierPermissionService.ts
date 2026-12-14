@@ -108,9 +108,19 @@ function waybillSettingsRead(method: string, route: string) {
   return readMethod(method) && (route === 'order/sheet_info' || route === 'order/express/temp');
 }
 
+export const supplierOrderRefusalGrants = ['supplier.order.manage', 'supplier.refund.manage'] as const;
+
+function orderRefusalRoute(path: string) {
+  return path === 'order/no_refund' || path.startsWith('order/no_refund/');
+}
+
 /** Empty means authenticated self-service; null means an unknown route. */
 export function requiredSupplierPermissions(method: string, routePath: string): string[] | null {
   const route = normalizeSupplierRoute(routePath);
+  if (orderRefusalRoute(route)) {
+    return (readMethod(method) || method.toUpperCase() === 'PUT') && /^order\/no_refund\/(?:[1-9]\d{0,9}|:id|<id>)$/u.test(route)
+      ? [...supplierOrderRefusalGrants] : null;
+  }
   if (waybillSettingsRead(method, route)) return [...supplierWaybillReadGrants];
   if (route === 'finance/supplier_extract/cash') {
     if (readMethod(method)) return ['supplier.finance.view'];
@@ -308,6 +318,11 @@ function resolveRuleTokensWithMenus(
     if (!allowedMenuIds.has(menu.id)) continue;
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
+      // Preserve only the former generic order capability of a numeric menu.
+      if (orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl))) {
+        direct.add(readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage');
+        continue;
+      }
       // These two URLs historically matched the generic order reader. Existing
       // menu IDs must never become a config grant or a waybill writer.
       const required = waybillSettingsRead(method, normalizeSupplierRoute(menu.apiUrl))

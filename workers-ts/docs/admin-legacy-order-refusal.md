@@ -13,7 +13,7 @@
 
 ## 平台拒绝供应商订单售后
 
-[签入的供应商订单调用](../test/fixtures/php-admin-source/src/api/supplier.js#L282)明确传入订单主键。[旧路由清单](../audit/legacy-route-authority.json)第 2503、2505 行分别是 GET 与 PUT `/adminapi/supplier/order/no_refund/:id`。使用前述拒绝表单和提交协议，返回时另含 supplier_id，提交不能指定供应商。仅用于平台管理端。供应商自身的 `/supplierapi/order/no_refund/:id` 仍待独立核实。
+[签入的供应商订单调用](../test/fixtures/php-admin-source/src/api/supplier.js#L282)明确传入订单主键。[旧路由清单](../audit/legacy-route-authority.json)第 2503、2505 行分别是 GET 与 PUT `/adminapi/supplier/order/no_refund/:id`。使用前述拒绝表单和提交协议，返回时另含 supplier_id，提交不能指定供应商。仅用于平台管理端。[供应商自身的入口](supplier-api-remaining-evidence.md#供应商按订单拒绝售后)使用独立身份、签名和回执，仅共用订单事实核验与拒绝服务。
 
 - 需要 order.view、refund.manage 及单独的 supplier_order_refusal.manage。拒绝事业部管理、复制的数字菜单及只有自营拒绝权的角色。供应商入口与自营入口使用不同签名和请求摘要。同一个管理员、请求号和动作仍受同一回执表的唯一约束，跨入口重试会被拒绝。
 - 限独立的普通实物快递订单。使用和[平台修订供应商手填快递](admin-legacy-order-tracking.md#平台修订供应商手填快递)相同的归属校验。明细 type 必须为 2，关联编号、买家、数量、商品快照及申请归属须全部相符。只受理唯一待审且已有可验证数量预占的申请。旧 cartIds 形式不用于供应商订单。

@@ -8,7 +8,8 @@ import { readMembershipContinuityHistoricalFile, readRechargeRefundPredecessorFi
 
 const require = createRequire(import.meta.url);
 const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierInvoiceRoutePredecessor: invoice,
-  projectSupplierWaybillRoutePredecessor: waybill }: {
+  projectSupplierRefusalRoutePredecessor: refusal, projectSupplierWaybillRoutePredecessor: waybill }: {
+  projectSupplierRefusalRoutePredecessor: (name: string, source: string) => string;
   projectSupplierWaybillRoutePredecessor: (name: string, source: string) => string;
   projectSupplierInvoiceRoutePredecessor: (name: string, source: string) => string;
   projectSupplierOwnedMetadataRoutePredecessor: (name: string, source: string) => string;
@@ -30,7 +31,12 @@ describe('exact Supplier-owned metadata route successor', () => {
       .toBe('2343b64c88e9d912f80ad77f1f193e671786c30a801fd6c0535ac2ec24241b83');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-waybill-route-predecessor-20261213.json'))))
       .toBe('689ecfead6eae83a4b86df3a6b5e67dca9dd3f7a1d99ecc842df461eddd3f100');
-    expect(sha(current)).toBe('99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d');
+    expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-refusal-route-predecessor-20261214.json'))))
+      .toBe('1772033583d06484ec98cf061a0bb2f094aa1131ed8dab004f40c7be18bedb14');
+    expect(sha(current)).toBe('cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb');
+    const waybillSource = refusal(route, current);
+    expect(waybillSource).not.toContain('SupplierOrderRefusal');
+    expect(sha(waybillSource)).toBe('99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d');
     const invoiceSource = waybill(route, current);
     expect(invoiceSource).not.toContain('SupplierWaybillRead');
     expect(sha(invoiceSource)).toBe('31944cde5c2bcd1e3da94e26292b7ba37b69fcf6f019f6c363cbe73403693954');
@@ -46,6 +52,7 @@ describe('exact Supplier-owned metadata route successor', () => {
 
   it('admits no altered, already restored or unrelated source image into the route inverse', () => {
     for (const invalid of [current + '\n', current.slice(1), current.replace("SupplierInvoiceRead.chart", "SupplierInvoiceRead.list"),
+      current.replace('SupplierOrderRefusal.save', 'SupplierOrderRefusal.form'), refusal(route, current),
       current.replace('SupplierWaybillRead.templates', 'SupplierWaybillRead.sheetInfo'), waybill(route, current),
       invoice(route, current), project(route, current)])
       expect(() => project(route, invalid)).toThrow('Supplier metadata complete current source differs');

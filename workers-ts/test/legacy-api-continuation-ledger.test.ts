@@ -38,7 +38,21 @@ it('reconciles the frozen authority with every method, handler and surface delta
       inverseEdits: { after: string[]; before: string[] }[] };
   };
   expect(waybill.predecessorCommit).toBe('b9fd7ba9169addd4641d087dbda2c824fe51c923');
-  expect(waybill.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const refusal = JSON.parse(decoder.decode(read('test/fixtures/supplier-refusal-route-predecessor-20261214.json'))) as typeof waybill;
+  expect(refusal.predecessorCommit).toBe('b8eb3ff3dbb78d36027b7aa1fb32b6a20c3a391d');
+  expect(refusal.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(waybill.source.current).toStrictEqual(refusal.source.predecessor);
+  const refusalActions = Object.fromEntries(refusal.source.inverseEdits.flatMap(edit => {
+    expect(edit.before).toStrictEqual([]);
+    return edit.after.flatMap(line => {
+      const match = /^supplierapiRoutes\.(get|put)\('([^']+)', (SupplierOrderRefusal\.[a-zA-Z]+)\);\n$/u.exec(line);
+      return match ? [[match[1].toUpperCase() + ' /supplierapi' + match[2], match[3]]] : [];
+    });
+  }));
+  expect(refusalActions).toStrictEqual({
+    'GET /supplierapi/order/no_refund/:id': 'SupplierOrderRefusal.form',
+    'PUT /supplierapi/order/no_refund/:id': 'SupplierOrderRefusal.save',
+  });
   expect(waybill.source.predecessor).toStrictEqual(invoice.source.current);
   const waybillReads = Object.fromEntries(waybill.source.inverseEdits.flatMap(edit => {
     expect(edit.before).toStrictEqual([]);
@@ -73,7 +87,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads } : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions } : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

@@ -525,9 +525,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 28383,
-        "sha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
-        "gitBlobSha1": "50799f16160f2b54f34143a90f9a6b269e265d33"
+        "bytes": 28709,
+        "sha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
+        "gitBlobSha1": "d21cd20922274d5733597657b812a027c0d1e542"
       },
       "predecessor": {
         "bytes": 27477,
@@ -537,21 +537,31 @@
       "inverseEdits": [
         {
           "offset": 504,
-          "afterBytes": 186,
+          "afterBytes": 281,
           "beforeUtf8": ""
         },
         {
-          "offset": 6070,
+          "offset": 6165,
           "afterBytes": 335,
           "beforeUtf8": ""
         },
         {
-          "offset": 24299,
+          "offset": 6591,
+          "afterBytes": 83,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 23152,
+          "afterBytes": 148,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 24625,
           "afterBytes": 233,
           "beforeUtf8": ""
         },
         {
-          "offset": 24854,
+          "offset": 25180,
           "afterBytes": 152,
           "beforeUtf8": ""
         }
@@ -2249,9 +2259,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
       "current": {
-        "bytes": 22247,
-        "sha256": "a8695c3e37293cb0e4365e18146d958edf7b03ee15196a99ca569b873780997e",
-        "gitBlobSha1": "639ea8b65cb55bbe3631c32a7b0cc069f26f2cc2"
+        "bytes": 22952,
+        "sha256": "c27e01dbe0816560d80b0b9f90a708630cd1cc22bcc6e8b9079ca31da3d24fd7",
+        "gitBlobSha1": "1f96201c6d1714faf1c9116ede1d45ad920bef1c"
       },
       "predecessor": {
         "bytes": 21624,
@@ -2261,17 +2271,17 @@
       "inverseEdits": [
         {
           "offset": 4071,
-          "afterBytes": 289,
+          "afterBytes": 516,
           "beforeUtf8": ""
         },
         {
-          "offset": 4585,
-          "afterBytes": 81,
+          "offset": 4812,
+          "afterBytes": 297,
           "beforeUtf8": ""
         },
         {
-          "offset": 17912,
-          "afterBytes": 326,
+          "offset": 18355,
+          "afterBytes": 588,
           "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
         }
       ],

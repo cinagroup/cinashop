@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，其余 26 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，余 24 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项中已接入 3 项
 
@@ -65,18 +65,26 @@
 | 351 | `GET /supplierapi/order/hand/batch_delivery` | `Order/hand_batch_delivery` | [队列测试](../test/supplier-queue-migration.test.ts)和[导出测试](../test/supplier-export-migration.test.ts)仅支持已归属记录。缺任务输入、是否启动发货、幂等、操作者及失败恢复。 |
 | 365 | `GET /supplierapi/order/order_dump/:order_id` | `Order/order_dump` | 只能确定参数名。缺订单号或主键的消歧、动作用途、输出及是否写入的证据。不能以现有订单导出代替。 |
 
-## 售后、积分和删除，6 项未接入
+## 售后、积分和删除，6 项中已接入 2 项
 
-[旧平台供应商调用](../test/fixtures/php-admin-source/src/api/supplier.js)的 getnoRefund 和 refundIntegral 说明平台代查时按订单取表单。供应商自身的旧表单结构与写入合同尚未确认。[现有售后服务](../src/services/supplier/SupplierAfterSaleService.ts)按售后行授权，[主动退款](../src/services/supplier/SupplierProactiveRefundService.ts)有自己的目标核验，二者不能混用。
+[旧平台供应商调用](../test/fixtures/php-admin-source/src/api/supplier.js)的 getnoRefund 和 refundIntegral 说明平台代查时按订单取表单。供应商自身的旧表单结构未完整留存。拒绝入口按下述受限协议对接。[现有售后服务](../src/services/supplier/SupplierAfterSaleService.ts)按售后行授权，[主动退款](../src/services/supplier/SupplierProactiveRefundService.ts)有自己的目标核验，二者不能混用。
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
-| 355 | `GET /supplierapi/order/no_refund/:id` | `Order/no_refund` | 缺订单关联多个申请时的目标选择、可拒绝状态、原因字段与表单提交路径。 |
-| 357 | `PUT /supplierapi/order/no_refund/:id` | `Order/update_un_refund` | 缺申请主键、审核角色、拒绝原因、数量释放和并发复核。不能将订单主键直接传给 refund/refuse。 |
+| 355 | `GET /supplierapi/order/no_refund/:id` | `Order/no_refund` | 已接入。按订单主键核对唯一待审申请和当前供应商的逐行预占，给出拒绝表单。 |
+| 357 | `PUT /supplierapi/order/no_refund/:id` | `Order/update_un_refund` | 已接入。仅按表单确认的申请主键释放数量，核对历史和通知，返回拒绝结果与重放标记。 |
 | 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | 缺退回抵扣积分或冲销赠分的方向、可退上限、表单控件和拆单分配口径。 |
 | 363 | `PUT /supplierapi/order/refund_integral/:id` | `Order/update_refund_integral` | 缺供应商改动积分账本的授权、数量依据、重复退款防护与审计。 |
 | 367 | `DELETE /supplierapi/order/del/:id` | `Order/del` | 缺可删除状态、供应商独立隐藏或全局删除的区分及履约、退款、发票历史保护。 |
 | 369 | `POST /supplierapi/order/dels` | `Order/del_orders` | 除单项删除缺口外，缺 ID 集合格式、跨租户混合提交拒绝规则和事务粒度。 |
+
+### 供应商按订单拒绝售后
+
+[现有供应商调用](../../view/supplier-ts/src/api/supplier.ts#L1471)按申请主键传 refuse_reason。旧入口另以订单主键定位，不能直接把路径值交给该服务。[供应商控制器](../src/controllers/supplier/SupplierOrderRefusalController.ts)要求供应商会话，同时具备 supplier.order.manage 和 supplier.refund.manage。GET、HEAD、PUT 均需双权限。数字菜单只保留原订单权限。平台代审签名、令牌和回执不通用。
+
+* GET 不带查询或租户参数。限本供应商独立的已支付实物订单，申请必须唯一、未取消、未删、未处理，且不存在渠道记录。逐行核验归属与预占，拒绝拆单、委派、混属及无法核清的历史占量。只返回订单和申请编号、金额、数量、申请类型、表单动作、原因字段、revision 和 operation_scope。客户、快照、备注及凭据不进入响应。
+* PUT 只接受 2048 字节以内的 UTF-8 JSON 对象，传整数 refund_id、revision 和 1 至 240 个 UTF-16 码元的 refuse_reason。请求头 X-Refund-Operation-Scope 原样回传 operation_scope，Idempotency-Key 使用 UUID v4。处理结果为 order_id、refund_id、outcome 和 replayed。申请、预占或身份变化须重新核对，同键改载荷返回冲突。
+* [事务服务](../src/services/supplier/SupplierOrderRefusalService.ts)在订单和申请锁内重新核验身份和签名，调用现有拒绝服务，释放预占并写订单历史、通知任务和商户范围的 system_log 回执。回执只保留键、申请编号与绑定载荷的摘要，原因留在售后记录和订单历史。角色或回读事实不符全部回滚。重放先复核权限，只返回原结果。无渠道请求、真实支付或通知发送。具体边界见[合成 HTTP 测试](../test/supplier-order-refusal-legacy-http.test.ts)。
 
 ## 线下收银，2 项未接入
 
