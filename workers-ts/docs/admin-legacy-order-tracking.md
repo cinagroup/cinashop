@@ -22,7 +22,7 @@
 ## 相邻路径仍待补
 
 - 第 1370、1432 行的 `/order/express/temp` 与 `/order/expr/temp` 指向不同目标。第三十三批已接入[按公司编码查询平台面单模板](admin-legacy-waybill-read.md)。后一动作仍待核实。`temp` 不作为包裹 ID。
-- 第 1378、1380 行的 `/order/distribution/:id` 仍缺平台手填运单修订条件。当前 [Admin 发货](../src/controllers/api/v1/AdminCrudController.ts)会设置 `isStockUp=1` 并写入发货通知。[供应商修订服务](../src/services/supplier/SupplierOrderDistributionService.ts)会阻止改动带该标记的记录。需明确修订对已发送或在途通知、面单、原渠道与已提交确认的影响。
+- 第 1378、1380 行的 `/order/distribution/:id` 已接入[自营手填快递修订](#自营手填快递修订)。带发货通知、履约任务或外部回执的记录仍需独立处理。
 - 第 1450、1451 行的同城取消表单及提交仍缺[各渠道的可取消时点、费用、理由和失败恢复](admin-city-delivery-cancellation-contract-review-20261001.md)。第 1382、1384 行的拒绝退款表单仍缺订单与申请的唯一对应、阶段、拒绝原因、预留释放和支付竞争约定。第 1360、1362 行的核销表单仍缺目标、用户在场凭证、次数及重放处理。详情见[履约待核证据](admin-pending-fulfillment-evidence.md)。上述表单及动作继续待补。
 
 ## 平台代查供应商包裹
@@ -33,3 +33,12 @@
 - [供应商范围](../src/services/admin/AdminSupplierTrackingScope.ts)只认已启用、未删的供应商及已付、未删、已发货或已收货的实物快递履约单。只取指定包裹，不按父单选择或拼接兄弟单。父单须未删、已付、同一买家，属于同供应商同店，或为已完成供应商分配的平台支付父单。排除门店、员工、配送员、事业部和有委派记录的订单或父单。
 - 每条商品明细须有当前供应商归属。原列表可展示的无归属历史行不能单独证明包裹归属。复核整单数量、买家、购物车标识及商品快照，不使用商品或收货信息补全运单。空集合、错属、超限及损坏的记录均失败。查询和运单返回使用与自营一致的只读快照和本地渠道规则。
 - [合成联测](../test/admin-legacy-supplier-tracking-http.test.ts)用平台订单详情作为输入，编译现行供应商解码器检查包裹一致性。替换同一支付父单下的订单号会被拒绝。另测权限撤销、越界主体、未完成分配、已删除供应商、明细混属、委派、渠道不可用、无写入和零外发。电子面单模板和实时查询仍未开放。
+
+## 自营手填快递修订
+
+第 1378、1380 行分别为 GET 和 PUT `/adminapi/order/distribution/:id`。[已提交的旧管理端 order.js](../audit/delivery-author-source-binding-20261026.json)第 229 行以订单主键打开配送信息表单，第 591 行另以 distribution_info 打印配货单。采用[已发货包裹修订的四个字段](php-ts-supplier-order-distribution-20261019.md)，平台独立核权、签名及审计。没有原管理员表单的完整字段样例，客户端须按实际返回的规则提交。
+
+- 需平台 order_distribution.manage、order.manage 和 order_tracking.view。旧数字菜单不能单独授权。GET 在只读一致快照内返回当前订单号、相对 action、PUT 和四条 rules。提交 expected_revision、目录内的 delivery_name、delivery_id、空 fictitious_content。拒绝重复字段、查询、额外主体、公司代码、联系方式、虚拟内容和通道切换。快递代码从唯一启用的公司目录读取。
+- 只处理符合[自营归属](../src/services/admin/AdminSelfOperatedOrderScope.ts)的已付、待收货、独立实物快递单。买家、明细归属、数量、分配标记与本地查询渠道都须成立。拒绝拆单、代履约、任一售后或退款支付行、ERP、面单、第三方配送、已有发货通知或专用履约回执。包括发货时写入 isStockUp 的现代订单。缺失必须的渠道表、受行策略约束或无法读取时关闭入口。历史数据不能排除系统之外的通知，本入口不补发、不撤回。
+- [写事务](../src/services/admin/AdminLegacyOrderDistribution.ts)复核身份，使用订单结算锁、订单行锁及辅助表短时共享锁。共享锁使用 NOWAIT，争用时整笔拒绝。版本覆盖操作人、会话、订单、商品明细和公司目录。只改三个快递字段，回读检查其余列、渠道、目录、审计和权限。订单轨迹只记修订动作，管理员日志记订单、公司及轨迹编号。成功返回 id、changed 和新 revision。同一版本无变化时不写入，旧版本提交须重新打开。
+- [合成 HTTP 用例](../test/admin-legacy-order-distribution-http.test.ts)将表单提交结果经原 express 接口回读。覆盖篡改与撤权、面单、分配、通知及外部回执冲突、无效目录、缺表、整单及两份日志回滚。没有调用物流或支付，也未修改首次发货流程。

@@ -21,7 +21,8 @@ type PackageRow = { [K in keyof typeof fields]: GetColumnData<(typeof fields)[K]
 
 // Match ExpressService's merchant-only package and the legacy Order trait.
 // This reader has no provider, KV binding, credential or telephone dependency.
-function merchantPackage(row: PackageRow, unavailable: () => Error) {
+export function validateMerchantTracking(row: Pick<PackageRow, 'orderId' | 'expressName' | 'expressCode' | 'expressNo'>,
+  unavailable: () => Error) {
   const { orderId, expressName, expressCode, expressNo } = row;
   if (!/^[A-Za-z0-9_-]{1,32}$/u.test(orderId) || orderId === '0' ||
       !/^[\p{L}0-9 （）()·_-]{1,64}$/u.test(expressName) || expressName !== expressName.trim() ||
@@ -29,6 +30,11 @@ function merchantPackage(row: PackageRow, unavailable: () => Error) {
       !/^[A-Za-z0-9_-]{0,50}$/u.test(expressCode) ||
       !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/u.test(expressNo) || expressNo === '0' ||
       [orderId, expressCode, expressNo].some(value => /^1[3-9][0-9]{9}$/u.test(value))) throw unavailable();
+}
+
+function merchantPackage(row: PackageRow, unavailable: () => Error) {
+  validateMerchantTracking(row, unavailable);
+  const { orderId, expressName, expressCode, expressNo } = row;
   const parcel: TrackingPackage = {
     orderId, expressName, expressCode, expressNo, deliveryStatus: row.status === 1 ? '已发货' : '已收货',
     trackingState: 'not_configured', trackingSource: 'merchant',
