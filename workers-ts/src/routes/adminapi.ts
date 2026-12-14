@@ -52,6 +52,7 @@ import * as AdminLegacyDiyRename from '@/controllers/api/v1/AdminLegacyDiyRename
 import * as AdminLegacyCouponGrant from '@/controllers/api/v1/AdminLegacyCouponGrantController';
 import * as AdminLegacyMembershipDuration from '@/controllers/api/v1/AdminLegacyMembershipDurationController';
 import * as AdminLegacyUserCreate from '@/controllers/api/v1/AdminLegacyUserCreateController';
+import * as AdminLegacyUserBatch from '@/controllers/api/v1/AdminLegacyUserBatchController';
 import * as AdminLegacyUserLevelGrant from '@/controllers/api/v1/AdminLegacyUserLevelGrantController';
 import * as AdminLegacyShortVideo from '@/controllers/api/v1/AdminLegacyShortVideoController';
 import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserProfileController';
@@ -802,6 +803,7 @@ adminapiRoutes.get("/user/give_level_time/:id", privateExactAdminRead, adminAuth
 adminapiRoutes.put("/user/save_give_level_time/:id", privateExactAdminWrite, adminAuth, AdminLegacyMembershipDuration.save);
 adminapiRoutes.get("/user/user/create", privateExactAdminRead, adminAuth, AdminLegacyUserCreate.form);
 adminapiRoutes.post("/user/user", privateExactAdminWrite, adminAuth, AdminLegacyUserCreate.save);
+adminapiRoutes.post("/user/batch_process", privateExactAdminWrite, adminAuth, AdminLegacyUserBatch.processSelection);
 adminapiRoutes.get("/user/give_level/:id", privateExactAdminRead, adminAuth, AdminLegacyUserLevelGrant.form);
 adminapiRoutes.put("/user/save_give_level/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserLevelGrant.save);
 adminapiRoutes.get("/user/user/extend_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.choices);

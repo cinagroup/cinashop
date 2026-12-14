@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "feb6b75f6f026af1059f36a5980623d102fc2e1c1e4ba7ba59dbe459271c1897",
+  "adminRoutesSha256": "3a4c4bd81dc0e76d3f5e8e7727e5d5ebabdcfc1ade47b5d1569b78ca9926e641",
   "supplierRoutesSha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3464,
-    "matched": 1510,
-    "executableMatched": 1489,
+    "ts": 3465,
+    "matched": 1511,
+    "executableMatched": 1490,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 378
+    "actionableMissing": 377
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1547,
-        "matched": 813,
-        "executableMatched": 798,
+        "ts": 1548,
+        "matched": 814,
+        "executableMatched": 799,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 340
+        "actionableMissing": 339
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -385,6 +385,7 @@
         "POST /adminapi/store/store/:id": "AdminLegacyPickupStore.save",
         "POST /adminapi/system/form/save/:id": "AdminLegacySystemForm.save",
         "POST /adminapi/system/form/update_name/:id": "AdminLegacySystemForm.rename",
+        "POST /adminapi/user/batch_process": "AdminLegacyUserBatch.processSelection",
         "POST /adminapi/user/label/:uid": "AdminLegacyUserAssignment.labels",
         "POST /adminapi/user/member/save/content/:id": "AdminLegacyMembershipRight.saveContent",
         "POST /adminapi/user/member_agreement/save/:id": "AdminLegacyMembershipAgreement.save",
@@ -745,7 +746,6 @@
         "POST /adminapi/system/replace_site_url",
         "POST /adminapi/system/timer/save",
         "POST /adminapi/system/timer/update/:id",
-        "POST /adminapi/user/batch_process",
         "POST /adminapi/user/user/save",
         "POST /adminapi/user/user_level/save_task",
         "POST /adminapi/verify",
@@ -1037,7 +1037,6 @@
           "POST /adminapi/product/crawl",
           "POST /adminapi/product/crawl/save",
           "POST /adminapi/product/import_erp_product",
-          "POST /adminapi/user/batch_process",
           "POST /adminapi/user/user/save",
           "PUT /adminapi/agent/spread",
           "PUT /adminapi/agent/stair/delete_spread/:uid",
