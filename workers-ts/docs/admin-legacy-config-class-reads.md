@@ -21,3 +21,20 @@
 复用上述 `config.view`、完整元数据和只读快照。旧调查未给出逐字段响应，现采用分类十字段加 `children`，不返回凭据、配置值或动态表单。组树前检查选中项及父链，拒绝缺失、跨范围、循环或超过 128 层的祖先链。正 pid 在完整目录上校验，零 pid 在 type 0 目录上校验，防止过滤后缺失的父节点导致错误提升。异常目录返回 HTTP 和业务状态 503，不以部分结果代替。此入口不会开放 `edit_basics` 或配置保存。
 
 [导航回归](../test/admin-legacy-config-navigation-http.test.ts)用无配置值表的隔离数据库验证同名路由优先级、默认首项、排序、正 pid、历史节点、无导航分支、异常父链和事务内撤权。
+
+## 站点展示字段目录及排序
+
+[签入的管理端 system.js](../audit/config-class-author-source-binding-20261025.json) 第 63、87、98 行分别按列表、编辑及显示状态调用。[旧路由清单](../audit/legacy-route-authority.json)第 1964 行的资源更新是 PUT，第 1768 行另有独立状态动作。依据[站点配置种子及表单](admin-marketing-config-legacy-source-20260930.md#tab26-的29条种子与28个启用字段)，只接入平台系统分类 26 中的 site_name、site_logo、seo_title、site_logo_square、login_logo、wap_login_logo、record_No、ico_path。分类须启用且 type 为 0。字段可隐藏，隐藏不等于清空值或停用业务功能。
+
+| 入口 | 请求和结果 |
+| --- | --- |
+| GET `/adminapi/setting/config` | 可选 page、limit、config_tab_id=26、status=0 或 1、menu_name 精确选择。默认每页 20，最多 100。按 sort 和 id 倒序，返回 count、list。仅投影 id、menu_name、config_tab_id、sort、status、固定标题 info 及本次会话的 revision。 |
+| GET `/adminapi/setting/config/:id/edit` | 返回配置字段排序表单，给出相对 action、PUT、隐藏 revision 和 sort 输入框。 |
+| PUT `/adminapi/setting/config/:id` | 提交 revision 与非负 int32 的 sort，禁止更改键、值、分类和显示状态。 |
+| PUT `/adminapi/setting/config/set_status/:id/:status` | 仅 0 或 1，空正文，If-Match 带双引号包围的 revision。两种写操作都返回最新单项及 changed。 |
+
+列表需要显式的 config_definition.view 和 config.view。编辑及变更需要 config_definition.manage 和 config.manage。沿用管理权限蕴含查看的规则，拒绝事业部和单凭旧数字菜单授权。读取采用只读一致快照。不返回保存值、旧模板、规则或数据库自由文本。旧管理端要传版本和受限字段。保留原先按 menuName 读取的 GET 与各专用配置操作，[通用键值编辑器](../../view/admin-ts/src/api/config.ts)维持关闭。
+
+[写事务](../src/services/admin/AdminLegacyConfigDefinition.ts)重新核权，锁配置表及分类，版本签名覆盖会话、目标和分类行版本。排序决定同键运行时取值的优先级，故任一允许键在平台存在重复记录时拒绝整组操作，也检查跨分类重复。仅改目标单列，无变化时不写日志。写后校验审计、原行其余列的数据库摘要、同组其他行和权限。未更改值或清理缓存，未接入新增和删除。
+
+[合成 HTTP 回归](../test/admin-legacy-config-definition-http.test.ts)从列表与表单取得版本，验证按名和导航权限、隐藏字段、私密值不回显、平台与门店重名、跨分类重复、请求重放以及触发器篡改后的回滚。
