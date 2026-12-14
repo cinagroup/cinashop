@@ -286,6 +286,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     const valid = field?.[2] ? ['GET', 'HEAD'].includes(method.toUpperCase()) : method.toUpperCase() === 'PUT';
     return valid ? 'config_definition.manage' : null;
   }
+  const built = '/adminapi/setting/config/edit_new_build/';
+  if (path.startsWith(built)) {
+    const type = path.slice(built.length);
+    if (['pc', 'routine', 'app', 'wxopen', 'wechat'].includes(type)) return undefined;
+    return [':type', 'city_deliver'].includes(type) && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'city_delivery_settings.view' : null;
+  }
   const settings = '/adminapi/setting/config/user/';
   if (path.startsWith(settings)) {
     if (![':type', 'register', 'level', 'svip'].includes(path.slice(settings.length))) return null;

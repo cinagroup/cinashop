@@ -56,3 +56,12 @@
 - 沿用 POST `/adminapi/setting/config/save_basics`。[共享分发器](../src/controllers/api/v1/AdminWechatBasicsController.ts)对六种完整正文逐一解析，只有唯一匹配者可交给对应服务。站点表单只接受原管理路径和最多 2048 字节的 JSON，必须精确提交 tab_id=26、request_id、revision、site_name 和 record_No。备案号可清空，站点名称不可清空。其他五项仍沿用原专用服务的鉴权与正文限制。
 - [站点写事务](../src/services/admin/AdminLegacySiteSettings.ts)在与商城相同的锁下复核权限、分类、版本和元数据。只更新不同值，保留无变化的历史 JSON 编码字节。回读两项和审计，失败回滚。历史请求仅返回原回执，重试两项缓存失效。操作回执与建档隔离。
 - [HTTP 测试](../test/admin-legacy-site-settings-http.test.ts)覆盖原页面表单、签名版本、商城回读、重放、撤权和审计回滚。其他五种配置权限均不能写这两个字段，站点权限也不能提交完整的开放平台配置。此批只新增 GET，既有 POST 不重复计数。
+
+## 同城配送动态表单
+
+[旧页面核对](admin-city-delivery-settings-contract-review-20261001.md#旧页面菜单和接口)给出 GET `/adminapi/setting/config/edit_new_build/city_deliver` 及十个字段。路由快照以 `:type` 计数。原有 pc、routine、app、wxopen、wechat 五个静态处理器优先，当前动态分支仅接受 city_deliver。拒绝附加查询、请求正文、路径编码别名和租户覆盖。
+
+- 要求平台的 city_delivery_settings.view，管理权限包含查看。保留[既有旧菜单](../src/services/admin/AdminPermissionService.ts) 1490、授权标识和页面路径完全匹配时的只读授权。普通配置权与同城配送记录权都不够。
+- [表单](../src/controllers/api/v1/AdminLegacyCityDeliveryFormController.ts)在一致的只读事务中复核实时授权，从[配送解析器](../src/services/delivery/CityDeliverySettingsResolver.ts)获取版本、四个开关、六项凭据状态、就绪条件和异常。保留 dada_app_sercret 旧拼法。未识别的开关为 null。既不返回历史明文、已解析值或密文，也不调用服务商。没有管理权、专用加密未就绪或配置存在别名冲突时不可编辑。
+- 返回 rules、validate、url 和 method。取各条规则的 field 与 value 构造请求。凭据默认 keep，replace 要另传 value，clear 须显式指定。旧客户端需要适配[现有两步提交流程](admin-city-delivery-settings.md)。管理员先向 config/city-delivery/intent 提交完整表单，再以 request_id、client_nonce、payload_hash 显式确认至 confirm_url。保留原有角色、过期、版本和在途业务保护，未恢复通用地址直接提交十项明文的旧行为。
+- [本地合成测试](../test/admin-legacy-city-delivery-form-http.test.ts)仅使用内存数据库和临时随机密钥，核对旧菜单和五项静态路由、密文与明文隔离、读取无写入、异常历史值和配置漂移。用表单真实准备自主配送，再确认、重放和回读。未轮换供应商凭据。

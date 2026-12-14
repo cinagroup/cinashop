@@ -1,5 +1,7 @@
 # 第八批后管理端设置、系统及外部服务证据
 
+第五十六批依据旧页面的 city_deliver 类型接入[同城配送动态表单](admin-legacy-config-class-reads.md#同城配送动态表单)。五个现有固定类型保持原授权，其他未知类型仍拒绝。
+
 第五十四和第五十五批接入[站点名称和备案号建档](admin-legacy-config-class-reads.md#补建站点名称与备案号)和[站点基本设置表单](admin-legacy-config-class-reads.md#站点基本设置表单)。两项文本使用不同的创建、编辑授权，既有共享 POST 按完整表单判别权限域。
 
 第四十三批接入[站点展示字段的列表、排序表单、排序更新及显示状态](admin-legacy-config-class-reads.md#站点展示字段目录及排序)。限定平台分类 26 的八种展示字段，不提供通用键值编辑。下方保留初次核对时的数量。

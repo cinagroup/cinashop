@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "6bcf1fffe5fd85df5137d0233d510fef11ad24578ae8b6b3b7cf80af1f78878d",
+  "adminRoutesSha256": "2fd2cd3ef7a2a8596684da94f0eaab2caaabe729459dcc160406952bb232256e",
   "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3491,
-    "matched": 1537,
-    "executableMatched": 1516,
+    "ts": 3492,
+    "matched": 1538,
+    "executableMatched": 1517,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 351
+    "actionableMissing": 350
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1572,
-        "matched": 838,
-        "executableMatched": 823,
+        "ts": 1573,
+        "matched": 839,
+        "executableMatched": 824,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 315
+        "actionableMissing": 314
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -271,6 +271,7 @@
         "GET /adminapi/setting/config/:id/edit": "AdminLegacyConfigDefinition.edit",
         "GET /adminapi/setting/config/create": "AdminLegacyConfigDefinition.createForm",
         "GET /adminapi/setting/config/edit_basics": "AdminLegacyConfigDefinition.basics",
+        "GET /adminapi/setting/config/edit_new_build/:type": "AdminLegacyCityDeliveryForm.read",
         "GET /adminapi/setting/config/get_system/:name": "AdminPresentation.logo",
         "GET /adminapi/setting/config/header_basics": "AdminLegacyConfigNavigation.header",
         "GET /adminapi/setting/config/image": "AdminPresentation.image",
@@ -609,7 +610,6 @@
         "GET /adminapi/setting/city/:id/edit",
         "GET /adminapi/setting/city/add/:parent_id",
         "GET /adminapi/setting/city/clean_cache",
-        "GET /adminapi/setting/config/edit_new_build/:type",
         "GET /adminapi/setting/config/storage/create/:type",
         "GET /adminapi/setting/config/storage/domain/:id",
         "GET /adminapi/setting/config/storage/form/:type",
@@ -966,7 +966,6 @@
           "GET /adminapi/serve/sms/open",
           "GET /adminapi/serve/sms/temps",
           "GET /adminapi/serve/sms_config/edit_basics",
-          "GET /adminapi/setting/config/edit_new_build/:type",
           "GET /adminapi/setting/get_version",
           "GET /adminapi/system/backup",
           "GET /adminapi/system/backup/file_list",

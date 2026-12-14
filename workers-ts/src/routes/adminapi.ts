@@ -75,6 +75,7 @@ import * as AdminDivisionOrderExport from '@/controllers/api/v1/AdminDivisionOrd
 import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutController';
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
 import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentationController';
+import * as AdminLegacyCityDeliveryForm from '@/controllers/api/v1/AdminLegacyCityDeliveryFormController';
 import * as AdminLegacyUserSettings from '@/controllers/api/v1/AdminLegacyUserSettingsController';
 import * as AdminSupplierOrderEdit from '@/controllers/api/v1/AdminSupplierOrderEditController';
 import * as AdminLegacyIntegralSettings from '@/controllers/api/v1/AdminLegacyIntegralSettingsController';
@@ -1360,6 +1361,7 @@ adminapiRoutes.post("/wechat/open/operations/:operationId/resolve", adminAuth, A
 adminapiRoutes.get("/wechat/base", adminAuth, AdminWechatBase.read);
 adminapiRoutes.post("/wechat/base", adminAuth, AdminWechatBase.save);
 adminapiRoutes.get("/setting/config/edit_new_build/wechat", adminAuth, AdminWechatBase.read);
+adminapiRoutes.get('/setting/config/edit_new_build/:type', AdminLegacyCityDeliveryForm.privateForm, adminAuth, AdminLegacyCityDeliveryForm.read);
 adminapiRoutes.post("/setting/config/save_basics", adminAuth, AdminWechatBasics.save);
 adminapiRoutes.get("/wechat/base/operations/:operationId", adminAuth, AdminWechatBase.receipt);
 adminapiRoutes.post("/wechat/base/operations/:operationId/resolve", adminAuth, AdminWechatBase.resolve);

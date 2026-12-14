@@ -12,13 +12,14 @@ import { financeMemoryPostgres } from './financePostgres';
 
 /** Callers mock only createAdminDatabaseSession. Keep both real mounts, JWT, roles and SQL. */
 export async function adminLegacyHttp(tables: PgTable[], roles: string[], appKey: string = crypto.randomUUID(),
-  options: { syntheticWaybill?: boolean; configDelete?: (key: string) => Promise<void> } = {}) {
+  options: { syntheticCityCipher?: boolean; syntheticWaybill?: boolean; configDelete?: (key: string) => Promise<void> } = {}) {
   const fixture = await financeMemoryPostgres([...new Set([systemAdmin, systemMenus, systemRole, ...tables])], { namespace: 'public' });
   expect(fixture.isMemory).toBe(true);
   const { db } = fixture;
   const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
   const env = { APP_KEY: appKey, UPSTASH_REDIS_URL: '', UPSTASH_REDIS_TOKEN: '' } as Env;
   if (options.configDelete) env.CONFIG_KV = { delete: options.configDelete } as Env['CONFIG_KV'];
+  if (options.syntheticCityCipher) env.CITY_DELIVERY_CONFIG_KEY = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
   if (options.syntheticWaybill) {
     env.CRMEB_ONEPASS_ACCESS_KEY = 'synthetic-' + crypto.randomUUID();
     env.CRMEB_ONEPASS_SECRET_KEY = 'synthetic-' + crypto.randomUUID();
