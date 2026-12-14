@@ -2109,6 +2109,7 @@ adminapiRoutes.delete("/marketing/full-gifts/:id", adminAuth, AdminFullGift.remo
 adminapiRoutes.get("/marketing/coupon-issues", adminAuth, AdminCouponIssue.list);
 adminapiRoutes.get("/marketing/video/set_recommend/:id/:recommend", AdminLegacyShortVideo.confirmRecommendation, adminAuth, AdminLegacyShortVideo.recommend);
 adminapiRoutes.get("/marketing/video/set_status/:id/:status", AdminLegacyShortVideo.confirmVisibility, adminAuth, AdminLegacyShortVideo.status);
+adminapiRoutes.post("/marketing/video/save/:id", privateExactAdminWrite, adminAuth, AdminLegacyShortVideo.save);
 adminapiRoutes.get("/marketing/video/take_down/:id", AdminLegacyShortVideo.confirmTakeDown, adminAuth, AdminLegacyShortVideo.takeDown);
 adminapiRoutes.delete("/marketing/video/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyShortVideo.deleteVideo);
 adminapiRoutes.get("/marketing/video/index", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.list);

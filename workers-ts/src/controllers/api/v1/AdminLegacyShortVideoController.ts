@@ -4,7 +4,7 @@ import { readShortVideo, type VideoReport } from '@/services/admin/AdminLegacySh
 import { removeVideoComment } from '@/services/admin/AdminLegacyVideoModeration';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { privateConfirmedAdminGet } from '@/middleware/private-confirmed-admin-get';
-import { curateVideo, removeVideo, type VideoSwitch } from '@/services/admin/AdminLegacyShortVideoCuration';
+import { curateVideo, removeVideo, saveVideo, type VideoSwitch } from '@/services/admin/AdminLegacyShortVideoCuration';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
@@ -74,4 +74,13 @@ export async function deleteVideo(c: Context<AppHonoEnv>) {
   if (Object.keys(body).length !== 1 || c.req.header('X-Admin-Revision') !== undefined)
     throw new ValidateException('删除短视频只接受正文版本');
   return jsonOk(c, await removal(c, true, body.revision));
+}
+
+export async function save(c: Context<AppHonoEnv>) {
+  c.header('Referrer-Policy', 'no-referrer');
+  if (['x-store-id', 'x-supplier-id', 'x-merchant-id', 'x-tenant-id', 'x-admin-revision'].some(name => c.req.raw.headers.has(name)))
+    throw new ValidateException('只支持平台短视频和正文版本');
+  return jsonOk(c, await saveVideo(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, c.env.APP_KEY, Number(c.req.param('id')), await legacyWriteBody(c.req.raw, 8192)));
 }

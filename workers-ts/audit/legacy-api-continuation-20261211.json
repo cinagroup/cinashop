@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "9f920c268eee727c4be2bbb9c5aa613632bbc2ce90a4653c5ff3e26924633c5f",
+  "adminRoutesSha256": "328c5a344c1481e929b3109079b2d938c5cd788b4286cbee82a3d528c71d6741",
   "supplierRoutesSha256": "cc2af31935aff564a2428c7efed1b6e71f2ea2b708c871aeeba65d2ac61143eb",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3487,
-    "matched": 1533,
-    "executableMatched": 1512,
+    "ts": 3488,
+    "matched": 1534,
+    "executableMatched": 1513,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 355
+    "actionableMissing": 354
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1568,
-        "matched": 834,
-        "executableMatched": 819,
+        "ts": 1569,
+        "matched": 835,
+        "executableMatched": 820,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 319
+        "actionableMissing": 318
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -388,6 +388,7 @@
         "POST /adminapi/marketing/integral_config/save_basics": "AdminLegacyIntegralSettings.save",
         "POST /adminapi/marketing/seckill/:id": "AdminSeckillActivity.legacySave",
         "POST /adminapi/marketing/seckill/time/:id": "AdminSeckillTime.legacySave",
+        "POST /adminapi/marketing/video/save/:id": "AdminLegacyShortVideo.save",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
         "POST /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.save",
         "POST /adminapi/setting/group": "AdminLegacyGroupCatalog.create",
@@ -698,7 +699,6 @@
         "POST /adminapi/marketing/promotions/save_discount/:type/:id",
         "POST /adminapi/marketing/video/comment/reply/:id",
         "POST /adminapi/marketing/video/comment/save_fictitious",
-        "POST /adminapi/marketing/video/save/:id",
         "POST /adminapi/mobile_login",
         "POST /adminapi/notify/sms/captcha",
         "POST /adminapi/notify/sms/config",
@@ -875,8 +875,7 @@
           "GET /adminapi/marketing/video/comment/get_reply/:id",
           "GET /adminapi/marketing/video/verify/:id/:verify",
           "POST /adminapi/marketing/video/comment/reply/:id",
-          "POST /adminapi/marketing/video/comment/save_fictitious",
-          "POST /adminapi/marketing/video/save/:id"
+          "POST /adminapi/marketing/video/comment/save_fictitious"
         ],
         "admin-wechat-content-legacy-contract.md": [
           "GET /adminapi/app/wechat/card",

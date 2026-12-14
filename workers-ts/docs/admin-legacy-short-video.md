@@ -54,3 +54,12 @@
 * GET `/adminapi/marketing/video/take_down/:id` 另需 short_video_takedown.manage。要求同源明确确认，X-Confirm-Marketing-Status 为 video_take_down:编号，X-Admin-Revision 为详情版本。HEAD、导航、预取、正文和查询均拒绝。强制关闭展示和推荐，保留原审核结果、计数、评论和用户关联。返回 id、is_show、is_recommend、is_del，不提供普通恢复版本。仅对同时持删除权者返回限本操作员会话的 deletion_revision。
 * DELETE `/adminapi/marketing/video/del/:id` 另需 short_video_delete.manage。只传 512 字节以内 JSON 对象的 revision，可用可见详情版本，或本操作员强制下架后取得的删除专用版本。拒绝有评论历史、视频用户关联、非零点赞、收藏、评论或分享计数的目标。关闭展示与推荐、置删除标志，保留原始记录、播放次数和附件。不级联删除用户数据。旧版本冲突返回 409，已删除目标返回 404。
 * [事务](../src/services/admin/AdminLegacyShortVideoCuration.ts)与商城评论和关联写入共用视频行锁。更新后复核整行其余字段、审计回执与权限，缺失或漂移回滚。[合成 HTTP 测试](../test/admin-legacy-video-removal-http.test.ts)从详情取得版本，实际回读商城列表，并检验误触发、普通恢复隔离、关联保留及晚期撤权。
+
+## 保存已有视频的描述与排序
+
+[旧路由清单](../audit/legacy-route-authority.json)和[已签入旧管理端 marketing.js 第 979 到 984 行](../audit/bargain-records-source-binding-20261027.json)确认 videoSave(data,id) 向 `POST /adminapi/marketing/video/save/:id` 提交。旧表单正文缺少完整样例，本批仅支持编辑已有视频的描述和排序，不处理创建、替换素材、关联商品或审核。
+
+* 仅平台管理员可用，要求 short_video_edit.manage、short_video_curate.manage、short_video.view 和 activity.manage。先从 info/:id 取 revision。只接受展示中、已审核、无商品和其他主体关联且本地素材有效的视频。
+* 不接受查询参数。UTF-8 JSON 对象最多 8192 字节，只收 revision 和 desc、sort 中至少一项。sort 是非负 int32。desc 最多 4096 字节，禁止首尾空白、控制字符、尖括号及[读取时过滤的常见联系方式](../src/services/admin/AdminShortVideoText.ts)。原文被过滤时禁止写入，避免把脱敏后的空白当成原文覆盖。
+* [保存服务](../src/services/admin/AdminLegacyShortVideoCuration.ts)在事务内锁定配置和目标，复核版本、素材和权限。相同内容不写入。变更后回读两字段并核对其他列摘要，审计只记录编号和字段变更标志，失败一起回滚。成功返回 id、changed 和最新 revision。
+* [合成 HTTP 回归](../test/admin-legacy-video-save-http.test.ts)覆盖权限、输入边界、冲突、无变化、审计失败和商城列表回读。

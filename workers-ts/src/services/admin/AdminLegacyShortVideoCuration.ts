@@ -12,6 +12,7 @@ import { ApiErrorCode, AuthException, HttpApiException, NotFoundException, Valid
 import { loadAdminAuthorityLiveActor, withAdminAuthorityWriteTx, type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
+import { shortVideoText } from './AdminShortVideoText';
 import { hasAdminPermission } from './AdminPermissionService';
 
 const grant = 'short_video_curate.manage';
@@ -166,5 +167,61 @@ export function removeVideo(container: Container, actor: AdminAuthorityActor, ke
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return { id, is_show: 0, is_recommend: 0, is_del: after.deleted,
       ...(!deletion && (final.level === 0 || final.keys.has(remove)) ? { deletion_revision: deletionVersion(key, actor, id, after) } : {}) };
+  });
+}
+
+const editGrant = 'short_video_edit.manage';
+const invalidEdit = () => new ValidateException('请核对短视频描述、排序和版本');
+
+function videoEdit(body: Record<string, unknown>) {
+  const { revision, desc, sort } = body;
+  if (typeof revision !== 'string' || !/^[0-9a-f]{64}$/u.test(revision)
+    || Object.keys(body).some(key => !['revision', 'desc', 'sort'].includes(key))
+    || (desc === undefined && sort === undefined)
+    || (desc !== undefined && (typeof desc !== 'string' || desc !== desc.trim() || new TextEncoder().encode(desc).length > 4096
+      || shortVideoText(desc) === null || /[\p{Cs}]/u.test(desc)))
+    || (sort !== undefined && (typeof sort !== 'number' || !Number.isInteger(sort) || sort < 0 || sort > 2147483647))) throw invalidEdit();
+  return { revision, desc, sort };
+}
+async function editableText(tx: DbClient, id: number) {
+  const [row] = await tx.select({ sort: video.sort,
+    desc: sql<string | null>`CASE WHEN octet_length(${video.desc})<=4096 THEN ${video.desc} END`,
+    guard: sql<string>`encode(sha256(convert_to((to_jsonb(${video})-'desc'-'sort')::text,'UTF8')),'hex')`,
+  }).from(video).where(and(scope(id), eq(video.isShow, 1)));
+  if (!row || row.desc === null || shortVideoText(row.desc) === null) throw conflict();
+  return { ...row, desc: row.desc };
+}
+
+export function saveVideo(container: Container, actor: AdminAuthorityActor, key: string, id: number, body: Record<string, unknown>) {
+  const input = videoEdit(body);
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) throw invalidEdit();
+  return withAdminAuthorityWriteTx(container, actor, editGrant, async (tx, live) => {
+    const denied = () => new AuthException('无权编辑平台视频', ApiErrorCode.ERR_AUTH);
+    if (!canCurate(live)) throw denied();
+    await tx.execute(sql`LOCK TABLE ONLY public.system_config IN SHARE MODE NOWAIT`);
+    if (!await videoEnabled(tx)) throw new NotFoundException('短视频功能不可用');
+    const before = await state(tx, id, true);
+    if (!before.show || input.revision !== version(key, actor.id, before)) throw conflict();
+    await checkMedia(tx, before);
+    // Never replace a filtered description with the redacted empty string from the report.
+    const prior = await editableText(tx, id);
+    const desc = input.desc ?? prior.desc, sort = input.sort ?? prior.sort;
+    const changed = desc !== prior.desc || sort !== prior.sort;
+    let after = before;
+    if (changed) {
+      const saved = await tx.update(video).set({ desc, sort })
+        .where(and(scope(id), eq(video.isShow, 1), sql`xmin::text=${before.revision}`)).returning({ id: video.id });
+      if (saved.length !== 1 || saved[0].id !== id) throw conflict();
+      await recordLegacyMutation(tx, { adminId: actor.id, path: '/adminapi/marketing/video/save/:id', type: 'video_edit',
+        method: 'POST', page: '编辑短视频描述与排序',
+        action: JSON.stringify({ id, desc: desc !== prior.desc, sort: sort !== prior.sort }) });
+      const result = await editableText(tx, id);
+      if (result.desc !== desc || result.sort !== sort || result.guard !== prior.guard || !await videoEnabled(tx)) throw conflict();
+      after = await state(tx, id, true);
+      await checkMedia(tx, after);
+    }
+    if (!canCurate(await loadAdminAuthorityLiveActor(tx, actor, editGrant))) throw denied();
+    await assertAdminLegacyProductReadDeadline(tx, actor);
+    return { id, changed, revision: version(key, actor.id, after) };
   });
 }

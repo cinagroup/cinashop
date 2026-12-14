@@ -6,6 +6,7 @@ import { legacyVideoProductIds } from '@/services/activity/ShortVideoService';
 import { publicDiyPresentationVideos } from '@/services/content/DiyPresentationVideoPolicy';
 import { parseCanonicalAttachmentId, signAttachmentReferences } from '@/services/system/AttachmentService';
 import { addCommentRevisions, canModerateVideo } from './AdminLegacyVideoModeration';
+import { shortVideoText as text } from './AdminShortVideoText';
 import { canCurate, videoEnabled, visibleVideoVersion } from './AdminLegacyShortVideoCuration';
 import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
@@ -40,15 +41,6 @@ type Query = ReturnType<typeof parse>;
 const visible = and(gt(video.id, 0), eq(video.type, 0), eq(video.relationId, 0),
   eq(video.isShow, 1), eq(video.isDel, 0), eq(video.isVerify, 1));
 const comments = and(gt(videoComment.id, 0), eq(videoComment.type, 0), eq(videoComment.relationId, 0), eq(videoComment.isDel, 0));
-// The source is free text. These checks suppress common contact patterns,
-// not a guarantee that an author never included personal information.
-function text(value: string | null) {
-  if (value === null) return null;
-  const check = value.normalize('NFKC');
-  if (/[<>@\p{Cc}\p{Cf}]|\/\/|www\.|(?:联系电话|手机号?|电话|微信|邮箱|加我|地址|微[信号]|\b(?:qq|vx|wechat|tel|email)\b)/iu.test(check)
-      || (check.match(/[\p{Nd}零〇一二三四五六七八九幺]/gu)?.length ?? 0) >= 7) return null;
-  return value;
-}
 const timestamp = (epoch: number) => epoch > 0 ? new Date((epoch + 28800) * 1000).toISOString().slice(0, 19).replace('T', ' ') : '';
 
 async function discussion(db: DbClient, q: Query) {
