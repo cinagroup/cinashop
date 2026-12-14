@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/supplier/order/no_refund/:id', group: 'refund', key: 'supplier_order_refusal.manage', label: '平台拒绝供应商订单唯一待审申请' },
   { path: '/adminapi/supplier/order/distribution/:id', group: 'order', key: 'supplier_order_distribution.manage', label: '平台修订供应商手填运单' },
   { path: '/adminapi/order/distribution/:id', group: 'order', key: 'order_distribution.manage', label: '修订平台自营手填运单' },
   { path: '/adminapi/setting/config', group: 'config', key: 'config_definition.view', label: '查看站点展示字段目录' },
@@ -172,6 +173,7 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/supplier/order/no_refund/:id', ['PUT', 'supplier_order_refusal.manage']],
   ['/adminapi/supplier/order/distribution/:id', ['PUT', 'supplier_order_distribution.manage']],
   ['/adminapi/order/distribution/:id', ['PUT', 'order_distribution.manage']],
   ['/adminapi/setting/system_out/save', ['POST', 'external_account.manage']],
