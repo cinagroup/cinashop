@@ -76,6 +76,7 @@ import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutContro
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
 import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentationController';
 import * as AdminLegacyUserSettings from '@/controllers/api/v1/AdminLegacyUserSettingsController';
+import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
 import * as AdminLegacyOrderRefusal from '@/controllers/api/v1/AdminLegacyOrderRefusalController';
 import * as AdminLegacyRemark from '@/controllers/api/v1/AdminLegacyRemarkController';
@@ -957,6 +958,10 @@ adminapiRoutes.get("/setting/get_kf_adv", adminAuth, AdminLegacyContent.getKfAdv
 adminapiRoutes.post("/setting/set_kf_adv", adminAuth, AdminLegacyContent.setKfAdv);
 adminapiRoutes.get("/setting/get_user_agreement/:type", adminAuth, AdminLegacyContent.getAgreement);
 adminapiRoutes.post("/setting/set_user_agreement/:type", adminAuth, AdminLegacyContent.setAgreement);
+adminapiRoutes.get('/setting/config', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.list);
+adminapiRoutes.get('/setting/config/:id/edit', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.edit);
+adminapiRoutes.put('/setting/config/:id', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.update);
+adminapiRoutes.put('/setting/config/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.status);
 adminapiRoutes.get('/setting/config/header_basics', privateExactAdminRead, adminAuth, AdminLegacyConfigNavigation.header);
 adminapiRoutes.get("/setting/config/user/:type", AdminLegacyUserSettings.privateSettings, adminAuth, AdminLegacyUserSettings.read);
 adminapiRoutes.post("/setting/config/user/:type", AdminLegacyUserSettings.privateSettings, adminAuth, AdminLegacyUserSettings.save);

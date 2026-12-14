@@ -1,6 +1,8 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/config', group: 'config', key: 'config_definition.view', label: '查看站点展示字段目录' },
+  { path: '/adminapi/setting/config/:id/edit', group: 'config', key: 'config_definition.manage', label: '管理站点展示字段顺序与可见性' },
   { path: '/adminapi/user/batch_process', group: 'user', key: 'user_batch.manage', label: '按明确名单批量处理平台用户' },
   { path: '/adminapi/user/user/create', group: 'user', key: 'user_registration.manage', label: '建立平台普通用户档案' },
   { path: '/adminapi/marketing/coupon/user/grant', group: 'coupon', key: 'user_coupon_grant.manage', label: '向指定平台用户赠券' },
@@ -253,6 +255,16 @@ export function legacyReportPermission(method: string, path: string): string | n
     const suffix = path.slice(outStatus.length), match = /^([1-9][0-9]{0,9})\/[12]$/u.exec(suffix);
     const valid = suffix === ':id/:status' || (match && Number(match[1]) <= 2147483647);
     return valid && method.toUpperCase() === 'PUT' ? 'external_account.manage' : null;
+  }
+  // A GET at /setting/config/:menuName belongs to the existing by-name reader.
+  const fieldStatus = /^\/adminapi\/setting\/config\/set_status\/([^/]+)\/([^/]+)$/u.exec(path);
+  const field = /^\/adminapi\/setting\/config\/([^/]+)(\/edit)?$/u.exec(path);
+  if (fieldStatus || field?.[2] || (field && method.toUpperCase() === 'PUT')) {
+    const id = fieldStatus?.[1] ?? field?.[1] ?? '';
+    if (id !== ':id' && (!/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    if (fieldStatus && ![':status', '0', '1'].includes(fieldStatus[2])) return null;
+    const valid = field?.[2] ? ['GET', 'HEAD'].includes(method.toUpperCase()) : method.toUpperCase() === 'PUT';
+    return valid ? 'config_definition.manage' : null;
   }
   const settings = '/adminapi/setting/config/user/';
   if (path.startsWith(settings)) {
