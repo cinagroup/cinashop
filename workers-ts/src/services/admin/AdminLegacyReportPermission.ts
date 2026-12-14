@@ -21,6 +21,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/supplier/order/express/temp', group: 'waybill', key: 'supplier_waybill_templates.view', label: '代查供应商电子面单模板' },
   { path: '/adminapi/order/sheet_info', group: 'waybill', key: 'waybill_sender.view', label: '查看平台面单默认发件资料' },
   { path: '/adminapi/order/express/temp', group: 'waybill', key: 'waybill_templates.view', label: '查询平台电子面单模板' },
+  { path: '/adminapi/marketing/video/take_down/:id', group: 'activity', key: 'short_video_takedown.manage', label: '强制下架平台视频' },
+  { path: '/adminapi/marketing/video/del/:id', group: 'activity', key: 'short_video_delete.manage', label: '删除无关联的平台视频' },
   { path: '/adminapi/marketing/video/comment/:id', group: 'activity', key: 'short_video_moderate.manage', label: '删除无子回复的平台短视频评论' },
   { path: '/adminapi/user/user/extend_info/:id', group: 'user', key: 'user_profile_choices.manage', label: '修改用户自定义单选资料' },
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
@@ -452,6 +454,13 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(themeWrite)) {
     const suffix = path.slice(themeWrite.length);
     return (suffix === ':status/:type' || /^[1-6]\/color_change$/u.test(suffix)) && method.toUpperCase() === 'PUT' ? 'theme_settings.manage' : null;
+  }
+  const retirement = /^\/adminapi\/marketing\/video\/(take_down|del)\/([^/]+)$/u.exec(path);
+  if (retirement) {
+    const [, target, id] = retirement;
+    if (id !== ':id' && (!/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    if (target === 'del') return method.toUpperCase() === 'DELETE' ? 'short_video_delete.manage' : null;
+    return method.toUpperCase() === 'GET' ? 'short_video_takedown.manage' : null;
   }
   const moderation = /^\/adminapi\/marketing\/video\/comment\/([^/]+)$/u.exec(path);
   if (moderation) {

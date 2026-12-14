@@ -4,7 +4,7 @@ import { readShortVideo, type VideoReport } from '@/services/admin/AdminLegacySh
 import { removeVideoComment } from '@/services/admin/AdminLegacyVideoModeration';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { privateConfirmedAdminGet } from '@/middleware/private-confirmed-admin-get';
-import { curateVideo, type VideoSwitch } from '@/services/admin/AdminLegacyShortVideoCuration';
+import { curateVideo, removeVideo, type VideoSwitch } from '@/services/admin/AdminLegacyShortVideoCuration';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
@@ -48,4 +48,30 @@ export async function deleteComment(c: Context<AppHonoEnv>) {
   return jsonOk(c, await removeVideoComment(c.get('container'), {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
   }, c.env.APP_KEY, Number(c.req.param('id')), body));
+}
+
+export const confirmTakeDown = privateConfirmedAdminGet('X-Confirm-Marketing-Status', (c, url) => {
+  const id = c.req.param('id');
+  if (!id || !/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647 || url.search
+    || url.pathname !== '/adminapi/marketing/video/take_down/' + id || c.req.header('X-Admin-Operation-Id') !== undefined)
+    throw new ValidateException('强制下架路径或参数无效');
+  return 'video_take_down:' + id;
+});
+
+function removal(c: Context<AppHonoEnv>, deletion: boolean, revision: unknown) {
+  c.header('Referrer-Policy', 'no-referrer');
+  if (['x-store-id', 'x-supplier-id', 'x-merchant-id', 'x-tenant-id'].some(name => c.req.raw.headers.has(name)))
+    throw new ValidateException('只支持平台短视频');
+  return removeVideo(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, c.env.APP_KEY, Number(c.req.param('id')), deletion, revision);
+}
+export async function takeDown(c: Context<AppHonoEnv>) {
+  return jsonOk(c, await removal(c, false, c.req.header('X-Admin-Revision')));
+}
+export async function deleteVideo(c: Context<AppHonoEnv>) {
+  const body = await legacyWriteBody(c.req.raw, 512);
+  if (Object.keys(body).length !== 1 || c.req.header('X-Admin-Revision') !== undefined)
+    throw new ValidateException('删除短视频只接受正文版本');
+  return jsonOk(c, await removal(c, true, body.revision));
 }

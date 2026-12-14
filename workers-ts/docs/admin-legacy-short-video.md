@@ -34,7 +34,7 @@
 - 版本是管理员、视频及整行内容和行版本的 HMAC。隐藏后只在成功响应发放隐藏版本，无法从详情读取。隐藏回执丢失、操作员变化或任何后续修改均不能经本入口恢复。播放计数变化也要求重取版本。旧稿、已审核下架的记录没有这种回执。
 - [写事务](../src/services/admin/AdminLegacyShortVideoCuration.ts)在权限屏障内复核全局开关、锁定目标并检查素材，按版本更新单个字段。相同版本和相同状态不重复写日志。回读日志及整行其他字段、检查权限与期限，异常整体回滚。版本冲突为 409。合成 [HTTP 用例](../test/admin-legacy-video-curation-http.test.ts) 还核对前台装修列表和推荐筛选。
 
-其余 8 条短视频请求继续按[缺项记录](admin-video-agent-legacy-evidence.md)核对。未开放草稿发布、审核、强制下架、删除视频或代发评论。
+当时其余 8 条短视频请求继续按[缺项记录](admin-video-agent-legacy-evidence.md)核对。未开放草稿发布、审核、强制下架、删除视频或代发评论。
 
 ## 删除没有子回复的评论
 
@@ -44,3 +44,13 @@
 - 路径使用规范正整数，禁止查询，512 字节以内的 JSON 对象只接受整数 video_id 和 revision。只支持无关联主体、无商品、在展示、已审核的视频下具有正整数用户编号的评论，不对用户当前身份作推断。根评论必须没有存活回复，回复必须直接属于同视频的存活根。已有软删历史保留，出现跨视频的活跃子评论也拒绝，避免孤立回复。混合主体或存活评论数与视频计数不一致时拒绝。
 - [写入服务](../src/services/admin/AdminLegacyVideoModeration.ts)锁定管理员权限、平台配置与前台提交共用的视频行，取目标和根行锁时使用 NOWAIT。只改 is_del 和 comment_num。日志仅记录操作标识、视频、评论及父级编号。回读核对计数、数据摘要、授权和审计，失败一起回滚。重复删除返回 404，版本或计数冲突为 409。
 - [合成 HTTP 测试](../test/admin-legacy-video-moderation-http.test.ts)从两个目录取版本、实际提交、用商城服务回读讨论，覆盖错组、改文、不可见内容、异常父子、权限撤销和审计丢失。没有把单连接测试作为原生多会话锁验证。
+
+## 强制下架与软删除
+
+[路由清单](../audit/legacy-route-authority.json)第 1163、1165 行分别为 GET take_down 和 DELETE del。[已签入 marketing.js](../audit/bargain-records-source-binding-20261027.json)第 1024 行明确 videoTakeDown 与普通上下架分开。[商城筛选和关联写入](../src/services/activity/ShortVideoService.ts#L110)以 is_show、is_del 和 is_verify 判定可见性。以下是本地受限方案，未取得旧强制下架与删除的完整联动样例。
+
+两项均要求平台身份、short_video.view、activity.manage、short_video_curate.manage 和各自独立权限，只接受已审核、无商品及其他主体关联的本地有效素材。普通数字菜单不能获得两项权限。操作员从 info/:id 读取可见版本，权限、功能开关和素材在事务内复核。
+
+* GET `/adminapi/marketing/video/take_down/:id` 另需 short_video_takedown.manage。要求同源明确确认，X-Confirm-Marketing-Status 为 video_take_down:编号，X-Admin-Revision 为详情版本。HEAD、导航、预取、正文和查询均拒绝。强制关闭展示和推荐，保留原审核结果、计数、评论和用户关联。返回 id、is_show、is_recommend、is_del，不提供普通恢复版本。仅对同时持删除权者返回限本操作员会话的 deletion_revision。
+* DELETE `/adminapi/marketing/video/del/:id` 另需 short_video_delete.manage。只传 512 字节以内 JSON 对象的 revision，可用可见详情版本，或本操作员强制下架后取得的删除专用版本。拒绝有评论历史、视频用户关联、非零点赞、收藏、评论或分享计数的目标。关闭展示与推荐、置删除标志，保留原始记录、播放次数和附件。不级联删除用户数据。旧版本冲突返回 409，已删除目标返回 404。
+* [事务](../src/services/admin/AdminLegacyShortVideoCuration.ts)与商城评论和关联写入共用视频行锁。更新后复核整行其余字段、审计回执与权限，缺失或漂移回滚。[合成 HTTP 测试](../test/admin-legacy-video-removal-http.test.ts)从详情取得版本，实际回读商城列表，并检验误触发、普通恢复隔离、关联保留及晚期撤权。

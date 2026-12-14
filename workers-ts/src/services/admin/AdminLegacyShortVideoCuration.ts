@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { SystemConfigDao } from '@/dao/system/SystemConfigDao';
 import type { Container, DbClient } from '@/lib/di';
-import { systemAttachment, systemConfig, video } from '@/models/schema';
+import { systemAttachment, systemConfig, userRelation, video, videoComment } from '@/models/schema';
 import { publicProductPictures } from '@/services/activity/ProductAssetPolicy';
 import { legacyConfigEnabledWithPresence } from '@/services/activity/ShortVideoService';
 import { publicDiyPresentationVideos } from '@/services/content/DiyPresentationVideoPolicy';
@@ -99,5 +99,72 @@ export function curateVideo(container: Container, actor: AdminAuthorityActor, ke
     if (!canCurate(await loadAdminAuthorityLiveActor(tx, actor, grant))) throw denied();
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return { id, is_show: result.show, is_recommend: result.recommend, revision: version(key, actor.id, result) };
+  });
+}
+
+const takeDown = 'short_video_takedown.manage', remove = 'short_video_delete.manage';
+const retirementGuard = sql<string>`encode(sha256(convert_to(
+  (to_jsonb(${video})-'is_show'-'is_recommend'-'is_del')::text,'UTF8')),'hex')`;
+
+async function removalState(tx: DbClient, id: number) {
+  const [row] = await tx.select({ guard: retirementGuard, show: video.isShow, recommend: video.isRecommend,
+    deleted: video.isDel, comments: video.commentNum, likes: video.likeNum, collections: video.collectNum,
+    shares: video.shareNum, revision: sql<string>`xmin::text`,
+  }).from(video).where(eq(video.id, id));
+  if (!row) throw conflict();
+  return row;
+}
+
+async function requireUnlinked(tx: DbClient, id: number, row: Awaited<ReturnType<typeof removalState>>) {
+  if (row.comments || row.likes || row.collections || row.shares
+    || (await tx.select({ id: videoComment.id }).from(videoComment).where(eq(videoComment.videoId, id)).limit(1)).length
+    || (await tx.select({ id: userRelation.id }).from(userRelation)
+      .where(and(eq(userRelation.category, 'video'), eq(userRelation.relationId, id))).limit(1)).length)
+    throw new HttpApiException('视频仍有关联记录，请保留下架历史', 409, 409);
+}
+
+// This token cannot restore a forced takedown through the ordinary visibility switch.
+function deletionVersion(key: string, actor: AdminAuthorityActor, id: number, row: Awaited<ReturnType<typeof removalState>>) {
+  return createHmac('sha256', key).update(JSON.stringify(['video.takedown.delete.v1', actor.id, actor.authVersion,
+    actor.expiresAt, id, row])).digest('hex');
+}
+
+export function removeVideo(container: Container, actor: AdminAuthorityActor, key: string, id: number,
+  deletion: boolean, revision: unknown) {
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647 || typeof revision !== 'string' || !/^[a-f0-9]{64}$/u.test(revision))
+    throw new ValidateException('短视频编号或版本无效');
+  const required = deletion ? remove : takeDown;
+  const authorize = (live: AdminAuthorityLiveActor) => {
+    if (!canCurate(live)) throw new AuthException('无权管理平台视频', ApiErrorCode.ERR_AUTH);
+  };
+  return withAdminAuthorityWriteTx(container, actor, required, async (tx, live) => {
+    authorize(live);
+    await tx.execute(sql`LOCK TABLE ONLY public.system_config IN SHARE MODE NOWAIT`);
+    if (!await videoEnabled(tx)) throw new NotFoundException('短视频功能不可用');
+    // Storefront relation and comment creators also lock this video before insertion.
+    const current = await state(tx, id, true);
+    const before = await removalState(tx, id);
+    if (before.show === 1) {
+      if (version(key, actor.id, current) !== revision) throw conflict();
+    } else if (!deletion || before.recommend !== 0 || deletionVersion(key, actor, id, before) !== revision) throw conflict();
+    await checkMedia(tx, current);
+    if (deletion) await requireUnlinked(tx, id, before);
+    const updated = await tx.update(video).set({ isShow: 0, isRecommend: 0, ...(deletion ? { isDel: 1 } : {}) })
+      .where(and(scope(id), sql`xmin::text=${before.revision}`)).returning({ id: video.id });
+    if (updated.length !== 1 || updated[0].id !== id) throw conflict();
+    await recordLegacyMutation(tx, { adminId: actor.id,
+      path: '/adminapi/marketing/video/' + (deletion ? 'del' : 'take_down') + '/:id',
+      type: deletion ? 'video_delete' : 'video_take_down', method: deletion ? 'DELETE' : 'GET',
+      page: deletion ? '删除短视频' : '强制下架短视频',
+      action: JSON.stringify({ id, show: before.show, recommend: before.recommend }) });
+    const after = await removalState(tx, id);
+    if (after.guard !== before.guard || after.show !== 0 || after.recommend !== 0 || after.deleted !== Number(deletion)
+      || !await videoEnabled(tx)) throw conflict();
+    if (deletion) await requireUnlinked(tx, id, after);
+    const final = await loadAdminAuthorityLiveActor(tx, actor, required);
+    authorize(final);
+    await assertAdminLegacyProductReadDeadline(tx, actor);
+    return { id, is_show: 0, is_recommend: 0, is_del: after.deleted,
+      ...(!deletion && (final.level === 0 || final.keys.has(remove)) ? { deletion_revision: deletionVersion(key, actor, id, after) } : {}) };
   });
 }
