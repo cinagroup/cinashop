@@ -78,6 +78,7 @@ import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentation
 import * as AdminLegacyUserSettings from '@/controllers/api/v1/AdminLegacyUserSettingsController';
 import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
+import * as AdminLegacyOrderDistribution from '@/controllers/api/v1/AdminLegacyOrderDistributionController';
 import * as AdminLegacyOrderRefusal from '@/controllers/api/v1/AdminLegacyOrderRefusalController';
 import * as AdminLegacyRemark from '@/controllers/api/v1/AdminLegacyRemarkController';
 import * as AdminLegacyOrderPickingSheet from '@/controllers/api/v1/AdminLegacyOrderPickingSheetController';
@@ -907,6 +908,8 @@ adminapiRoutes.put("/save_set_group", adminAuth, AdminCrud.adminUsersSetGroup);
 adminapiRoutes.put("/save_set_label", adminAuth, AdminCrud.adminUsersSetLabel);
 
 // ─── 退款审核 ───────────────────────────────────────────────
+adminapiRoutes.get("/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.form);
+adminapiRoutes.put("/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.save);
 adminapiRoutes.get("/order/no_refund/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRefusal.form);
 adminapiRoutes.put("/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.save);
 adminapiRoutes.put("/refund/remark/:id", privateExactAdminWrite, adminAuth, AdminLegacyRemark.refund);

@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c8fdf1b64d946d62ba6c0e673721be20e6a8ef5fe5c897e4f42d7901c32d5e63",
+  "adminRoutesSha256": "670b0562bc2fcad05315b488148db9895941256fc04e79c799a2838cef81f7c4",
   "supplierRoutesSha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3469,
-    "matched": 1515,
-    "executableMatched": 1494,
+    "ts": 3471,
+    "matched": 1517,
+    "executableMatched": 1496,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 373
+    "actionableMissing": 371
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1552,
-        "matched": 818,
-        "executableMatched": 803,
+        "ts": 1554,
+        "matched": 820,
+        "executableMatched": 805,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 335
+        "actionableMissing": 333
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -245,6 +245,7 @@
         "GET /adminapi/menus": "AdminLegacyHeader.menus",
         "GET /adminapi/order/delivery_order/info/:id": "AdminCityDeliveryRecords.detail",
         "GET /adminapi/order/delivery_order/list": "AdminCityDeliveryRecords.records",
+        "GET /adminapi/order/distribution/:id": "AdminLegacyOrderDistribution.form",
         "GET /adminapi/order/distribution_info": "AdminLegacyOrderPickingSheet.preview",
         "GET /adminapi/order/express/:id": "AdminLegacyOrderTracking.express",
         "GET /adminapi/order/express/temp": "AdminLegacyWaybill.templates",
@@ -427,6 +428,7 @@
         "PUT /adminapi/marketing/integral/set_show/:id/:is_show": "AdminLegacyIntegralProduct.visibility",
         "PUT /adminapi/marketing/seckill/set_status/:id/:status": "AdminSeckillActivity.legacyStatus",
         "PUT /adminapi/marketing/seckill/time/set_status/:id/:status": "AdminSeckillTime.legacyStatus",
+        "PUT /adminapi/order/distribution/:id": "AdminLegacyOrderDistribution.save",
         "PUT /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.save",
         "PUT /adminapi/product/product/product_show": "AdminLegacyProductSelection.show",
         "PUT /adminapi/product/product/product_unshow": "AdminLegacyProductSelection.hide",
@@ -560,7 +562,6 @@
         "GET /adminapi/notify/sms/temp",
         "GET /adminapi/notify/sms/temp/create",
         "GET /adminapi/order/delivery_order/cancelForm/:id",
-        "GET /adminapi/order/distribution/:id",
         "GET /adminapi/order/expr/temp",
         "GET /adminapi/order/hand/batch_delivery",
         "GET /adminapi/order/kuaidi_coms",
@@ -764,7 +765,6 @@
         "PUT /adminapi/finance/recharge/:id",
         "PUT /adminapi/order/deliver_remind/:supplier_id/:id",
         "PUT /adminapi/order/delivery/:id",
-        "PUT /adminapi/order/distribution/:id",
         "PUT /adminapi/order/refund/:id",
         "PUT /adminapi/order/refund_integral/:id",
         "PUT /adminapi/order/split_delivery/:id",
@@ -1086,7 +1086,6 @@
           "DELETE /adminapi/order/delivery_order/:id",
           "DELETE /adminapi/supplier/order/del/:id",
           "GET /adminapi/order/delivery_order/cancelForm/:id",
-          "GET /adminapi/order/distribution/:id",
           "GET /adminapi/order/expr/temp",
           "GET /adminapi/order/hand/batch_delivery",
           "GET /adminapi/order/order_dump/:order_id",
@@ -1132,7 +1131,6 @@
           "POST /adminapi/supplier/order/write",
           "PUT /adminapi/order/deliver_remind/:supplier_id/:id",
           "PUT /adminapi/order/delivery/:id",
-          "PUT /adminapi/order/distribution/:id",
           "PUT /adminapi/order/refund/:id",
           "PUT /adminapi/order/refund_integral/:id",
           "PUT /adminapi/order/split_delivery/:id",
