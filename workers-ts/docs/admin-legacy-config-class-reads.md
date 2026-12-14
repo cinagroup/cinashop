@@ -38,3 +38,12 @@
 [写事务](../src/services/admin/AdminLegacyConfigDefinition.ts)重新核权，锁配置表及分类，版本签名覆盖会话、目标和分类行版本。排序决定同键运行时取值的优先级，故任一允许键在平台存在重复记录时拒绝整组操作，也检查跨分类重复。仅改目标单列，无变化时不写日志。写后校验审计、原行其余列的数据库摘要、同组其他行和权限。未更改值或清理缓存，未接入新增和删除。
 
 [合成 HTTP 回归](../test/admin-legacy-config-definition-http.test.ts)从列表与表单取得版本，验证按名和导航权限、隐藏字段、私密值不回显、平台与门店重名、跨分类重复、请求重放以及触发器篡改后的回滚。
+
+## 补建站点名称与备案号
+
+[旧 system.js](../audit/config-class-author-source-binding-20261025.json)第 74 至 80 行 configTabAddApi(data) 发送 GET setting/config/create。旧资源路由以 POST setting/config 创建。[分类 26 的旧种子](admin-marketing-config-legacy-source-20260930.md#tab26-的29条种子与28个启用字段)和[商城设置](../src/services/system/AdminCommerceSettingsService.ts)都使用 site_name 和 record_No。只为这两项提供缺失建档，不填充品牌默认值。图片、PC 搜索标题及其他业务配置仍由专用入口负责。
+
+- GET 或 HEAD `/adminapi/setting/config/create` 可用 menu_name 预选。要求处于启用状态的平台系统分类 26，已有的同名平台键无论分类、状态都不提供建档，门店同名行独立。操作员同时需要 config_creation.manage、config_definition.manage 和 config.manage。目录读取、数字菜单及事业部均不授权。
+- POST `/adminapi/setting/config` 仅接受表单返回的 config_tab_id、menu_name、value、sort、revision、request_id，JSON 最多 2048 字节。初始值采用商城的明文存储和 100 字符限制，须非空且无首尾空白，拒绝标量二次解码、尖括号和控制字符。排序为非负 int32，状态固定显示。调用方不能提交模板或校验脚本。
+- [事务内](../src/services/admin/AdminLegacyConfigDefinition.ts)与商城共用写锁，锁定配置表、复核分类和全体展示字段版本，校验写后元数据、原行、权限和审计。记录请求摘要，不保存表单明文到日志。返回 id、menu_name、request_id、committed、replayed、cache_status。提交后仅清理目标 cfg_ 键。若返回 pending，同一管理员可原样重放以重试失效，返回先前回执并保留之后的编辑。
+- [合成 HTTP 回归](../test/admin-legacy-config-creation-http.test.ts)从建档表单走到目录、编辑表单以及[带缓存的商城读取](../src/services/system/SystemConfigService.ts)。覆盖跨分类重复、并发版本漂移、请求重放、撤权、日志及配置篡改回滚。未取得旧动态表单完整正文，不开放通用配置创建和删除。

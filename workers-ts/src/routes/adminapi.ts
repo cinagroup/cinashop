@@ -964,6 +964,8 @@ adminapiRoutes.post("/setting/set_kf_adv", adminAuth, AdminLegacyContent.setKfAd
 adminapiRoutes.get("/setting/get_user_agreement/:type", adminAuth, AdminLegacyContent.getAgreement);
 adminapiRoutes.post("/setting/set_user_agreement/:type", adminAuth, AdminLegacyContent.setAgreement);
 adminapiRoutes.get('/setting/config', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.list);
+adminapiRoutes.get('/setting/config/create', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.createForm);
+adminapiRoutes.post('/setting/config', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.create);
 adminapiRoutes.get('/setting/config/:id/edit', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.edit);
 adminapiRoutes.put('/setting/config/:id', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.update);
 adminapiRoutes.put('/setting/config/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.status);

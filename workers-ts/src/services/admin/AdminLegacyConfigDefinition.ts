@@ -1,7 +1,11 @@
 import { createHmac } from 'node:crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { PgTransaction } from 'drizzle-orm/pg-core';
+import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
-import { systemConfig as config, systemConfigTab as tab } from '@/models/schema';
+import { systemConfig as config, systemConfigTab as tab, systemLog } from '@/models/schema';
+import { normalizeOutRequestKey } from '@/services/out/OutIdempotency';
+import { normalizeConfigScalar } from '@/utils/config';
 import { ApiErrorCode, AuthException, HttpApiException, NotFoundException, ValidateException } from '@/utils/errors';
 import { loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx,
   type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
@@ -108,4 +112,95 @@ export function updateConfigDefinition(container: Container, actor: AdminAuthori
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return { ...projection(actor, key, result, result.local.find(r => r.id === id)!), changed };
   });
+}
+
+const createGrant = 'config_creation.manage';
+const createType = 'config_creation', createPage = '补建站点展示字段';
+const textFields = ['site_name', 'record_No'] as const;
+const invalidCreation = () => new ValidateException('请核对站点展示字段、初始值和版本');
+function authorizeCreation(live: AdminAuthorityLiveActor) {
+  authorize(live, true);
+  if (live.level !== 0 && !hasAdminPermission(live.keys, manage))
+    throw new AuthException('无权创建站点展示字段', ApiErrorCode.ERR_AUTH);
+}
+
+function missingFields(actor: AdminAuthorityActor, key: string, data: Catalog) {
+  const options = textFields.filter(name => !data.rows.some(row => row.menu_name === name))
+    .map(value => ({ value, label: captions.get(value)! }));
+  const revision = createHmac('sha256', key).update(JSON.stringify(['config.creation.v1', actor.id, actor.authVersion,
+    actor.expiresAt, data.scope, data.rows.map(row => [row.id, row.menu_name, row.config_tab_id, row.version]), options])).digest('hex');
+  return { options, revision };
+}
+
+export function configCreationForm(container: Container, actor: AdminAuthorityActor, key: string, params: URLSearchParams) {
+  const { menu_name } = configClassQuery(params, ['menu_name']);
+  if (menu_name !== undefined && !textFields.some(name => name === menu_name)) throw invalidCreation();
+  return adminReadSnapshot(container, async ({ db }) => {
+    authorizeCreation(await loadAdminAuthorityReadActor(db, actor, createGrant));
+    const { options, revision } = missingFields(actor, key, await catalog(db, false));
+    const selected = menu_name ?? options[0]?.value;
+    if (!options.some(option => option.value === selected)) throw conflict();
+    await assertAdminLegacyProductReadDeadline(db, actor);
+    return { title: createPage, action: 'setting/config', method: 'POST', status: true, rules: [
+      { type: 'hidden', field: 'config_tab_id', value: tabId },
+      { type: 'select', field: 'menu_name', title: '字段', value: selected, options },
+      { type: 'input', field: 'value', title: '初始值', value: '', props: { maxlength: 100, required: true } },
+      { type: 'inputNumber', field: 'sort', title: '排序', value: 0, props: { min: 0, max: 2147483647 } },
+      { type: 'hidden', field: 'revision', value: revision },
+      { type: 'hidden', field: 'request_id', value: crypto.randomUUID() },
+    ] };
+  });
+}
+
+export async function createConfigDefinition(container: Container, actor: AdminAuthorityActor, env: Env, body: Record<string, unknown>) {
+  const { menu_name: name, value, sort, revision } = body;
+  // The Commerce author writes plain text. Don't create an empty, escaped or
+  // implicitly decoded value in place of the missing-key fallback.
+  if (container.db instanceof PgTransaction || Object.keys(body).length !== 6 || body.config_tab_id !== tabId
+    || typeof name !== 'string' || !textFields.some(field => field === name)
+    || typeof value !== 'string' || !value || value.length > 100 || normalizeConfigScalar(value) !== value
+    || /[<>\p{Cc}\p{Cf}\p{Cs}]/u.test(value.normalize('NFKC')) || typeof sort !== 'number' || !Number.isInteger(sort)
+    || sort < 0 || sort > 2147483647 || typeof revision !== 'string' || !/^[a-f0-9]{64}$/u.test(revision)) throw invalidCreation();
+  const requestId = normalizeOutRequestKey(body.request_id);
+  const path = '/setting/config/request/' + requestId;
+  const label = captions.get(name)!;
+  const definition = { isStore: 0, menuName: name, configTabId: tabId, type: 'text', inputType: 'input', parameter: '',
+    uploadType: 1, required: '', width: 0, high: 0, info: label, desc: label, sort, status: 1, value };
+  const hash = createHmac('sha256', env.APP_KEY).update(JSON.stringify([createType, actor.id, requestId, revision, definition])).digest('hex');
+  const result = await withAdminAuthorityWriteTx(container, actor, createGrant, async (tx, live) => {
+    authorizeCreation(live);
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('admin-commerce-settings'))`);
+    await tx.execute(sql`LOCK TABLE ONLY public.system_config IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
+    const receipts = () => tx.select().from(systemLog).where(and(eq(systemLog.adminId, actor.id), eq(systemLog.type, createType),
+      eq(systemLog.path, path))).limit(2);
+    const prior = await receipts();
+    if (prior.length) {
+      const [row] = prior;
+      const match = /^v1:([1-9]\d{0,9}):([a-f0-9]{64})$/u.exec(row.action);
+      if (prior.length !== 1 || !match || match[2] !== hash || Number(match[1]) > 2147483647 || row.page !== createPage
+        || row.method !== 'POST' || row.merchantId || row.storeId) throw conflict();
+      await assertAdminLegacyProductReadDeadline(tx, actor);
+      return { id: Number(match[1]), replayed: true };
+    }
+    const before = await catalog(tx, true);
+    const form = missingFields(actor, env.APP_KEY, before);
+    if (form.revision !== revision || !form.options.some(option => option.value === name)) throw conflict();
+    const [saved] = await tx.insert(config).values(definition).returning({ id: config.id });
+    if (!saved || saved.id < 1) throw conflict();
+    const action = `v1:${saved.id}:${hash}`;
+    await recordLegacyMutation(tx, { adminId: actor.id, path, type: createType, method: 'POST', page: createPage, action });
+    const after = await catalog(tx, true);
+    const [row] = await tx.select().from(config).where(eq(config.id, saved.id));
+    if (!row || (Object.keys(definition) as (keyof typeof definition)[]).some(field => definition[field] !== row[field])
+      || after.scope.version !== before.scope.version || after.local.length !== before.local.length + 1
+      || JSON.stringify(after.rows.filter(item => item.id !== saved.id)) !== JSON.stringify(before.rows)
+      || (await receipts()).length !== 1) throw conflict();
+    authorizeCreation(await loadAdminAuthorityLiveActor(tx, actor, createGrant));
+    await assertAdminLegacyProductReadDeadline(tx, actor);
+    return { id: saved.id, replayed: false };
+  });
+  // A replay after an invalidation failure must not overwrite a subsequent edit.
+  let cleared = false;
+  try { await env.CONFIG_KV.delete('cfg_' + name); cleared = true; } catch { /* report the pending invalidation */ }
+  return { ...result, menu_name: name, request_id: requestId, committed: true, cache_status: cleared ? 'cleared' : 'pending' };
 }
