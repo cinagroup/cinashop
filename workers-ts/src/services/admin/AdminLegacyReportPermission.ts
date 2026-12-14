@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/user/user/create', group: 'user', key: 'user_registration.manage', label: '建立平台普通用户档案' },
   { path: '/adminapi/marketing/coupon/user/grant', group: 'coupon', key: 'user_coupon_grant.manage', label: '向指定平台用户赠券' },
   { path: '/adminapi/user/save_give_level_time/:id', group: 'paid_membership', key: 'membership_duration.manage', label: '赠送付费会员时长' },
   { path: '/adminapi/order/no_refund/:id', group: 'refund', key: 'order_refusal.manage', label: '按平台自营订单拒绝唯一待审售后' },
@@ -112,6 +113,7 @@ const reads = new Map([
   ['/adminapi/product/product/check_activity/:id', 'product.manage'],
   ['/adminapi/user/user/type_header', 'user.view'],
   ['/adminapi/user/give_level_time/:id', 'membership_duration.manage'],
+  ['/adminapi/user/user/create', 'user_registration.manage'],
   ['/adminapi/user/give_level/:id', 'user.manage'],
   ['/adminapi/user/user/:id', 'user.view'],
   ['/adminapi/user/one_info/:id', 'user.view'],
@@ -171,6 +173,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/diy/update/name/:id', ['POST', 'dise.manage']],
   ['/adminapi/user/user/extend_info/:id', ['POST', 'user_profile_choices.manage']],
   ['/adminapi/user/save_give_level_time/:id', ['PUT', 'membership_duration.manage']],
+  ['/adminapi/user/user', ['POST', 'user_registration.manage']],
   ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
   ['/adminapi/setting/notification/save', ['POST', 'notification.manage']],

@@ -2178,6 +2178,34 @@
       }
     },
     {
+      "index": 3528,
+      "chunkStart": 3520,
+      "chunkEntriesSha256": "cd12dbe7be44fa1a89462047bf058344bc53e527bf2668059ac9338a62b87887",
+      "file": "workers-ts/src/services/out/OutUserService.ts",
+      "current": {
+        "bytes": 34792,
+        "sha256": "f90c6655de332c5f82713e44a7ef4758819c1dcb7c470aa9f26ebae923c3b09d",
+        "gitBlobSha1": "877fadc084205bb66040337aebad990f9b6da1a0"
+      },
+      "predecessor": {
+        "bytes": 34778,
+        "sha256": "fab02a38dc3c33341715759f59866975173da484d666c88a00ff2458e99cfa9a",
+        "gitBlobSha1": "6fad5476cec0e0c71233028fb6f39f3bde8eb8bb"
+      },
+      "inverseEdits": [
+        {
+          "offset": 17207,
+          "afterBytes": 72,
+          "beforeUtf8": "async function lockPhoneDirectory(tx: DbClient): Promise<void> {\n"
+        },
+        {
+          "offset": 27349,
+          "afterBytes": 66,
+          "beforeUtf8": "function isActivePhoneViolation(error: unknown): boolean {\n"
+        }
+      ]
+    },
+    {
       "index": 3649,
       "chunkStart": 3648,
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",

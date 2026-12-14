@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "00570e14754af1366d65c0831a7d5e14e25cc0ba4c944af2ec4af2e8609ff84d",
+  "adminRoutesSha256": "feb6b75f6f026af1059f36a5980623d102fc2e1c1e4ba7ba59dbe459271c1897",
   "supplierRoutesSha256": "99df943612214a639ab5e29bd6c4abe9f968884a304261fa1c99b0e50f63d64d",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3462,
-    "matched": 1508,
-    "executableMatched": 1487,
+    "ts": 3464,
+    "matched": 1510,
+    "executableMatched": 1489,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 380
+    "actionableMissing": 378
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1545,
-        "matched": 811,
-        "executableMatched": 796,
+        "ts": 1547,
+        "matched": 813,
+        "executableMatched": 798,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 342
+        "actionableMissing": 340
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -328,6 +328,7 @@
         "GET /adminapi/user/user": "AdminCrud.adminUserList",
         "GET /adminapi/user/user/:id": "AdminLegacyUserRead.detail",
         "GET /adminapi/user/user/:id/edit": "AdminLegacyUserProfile.edit",
+        "GET /adminapi/user/user/create": "AdminLegacyUserCreate.form",
         "GET /adminapi/user/user/extend_info/:id": "AdminLegacyUserProfile.choices",
         "GET /adminapi/user/user/type_header": "AdminLegacyUserRead.sourceHeader",
         "GET /adminapi/user/user_label_cate/:id": "AdminLegacyDirectory.userLabelCategory",
@@ -392,6 +393,7 @@
         "POST /adminapi/user/member_ship/save/:id": "AdminLegacyMembership.plan",
         "POST /adminapi/user/set_group": "AdminLegacyUserAssignment.groupForm",
         "POST /adminapi/user/set_label": "AdminLegacyUserAssignment.labelForm",
+        "POST /adminapi/user/user": "AdminLegacyUserCreate.save",
         "POST /adminapi/user/user/extend_info/:id": "AdminLegacyUserProfile.saveChoices",
         "POST /adminapi/work/channel/cate": "AdminWorkCategory.add",
         "POST /adminapi/work/channel/code/bactch/cate": "AdminWorkCategory.move",
@@ -649,7 +651,6 @@
         "GET /adminapi/system/refresh_cache/log",
         "GET /adminapi/system/timer/del/:id",
         "GET /adminapi/system/timer/set_show/:id/:is_show",
-        "GET /adminapi/user/user/create",
         "GET /adminapi/user/user/syncUsers",
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/read/:id",
@@ -745,7 +746,6 @@
         "POST /adminapi/system/timer/save",
         "POST /adminapi/system/timer/update/:id",
         "POST /adminapi/user/batch_process",
-        "POST /adminapi/user/user",
         "POST /adminapi/user/user/save",
         "POST /adminapi/user/user_level/save_task",
         "POST /adminapi/verify",
@@ -1029,7 +1029,6 @@
           "GET /adminapi/product/copy_config",
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",
-          "GET /adminapi/user/user/create",
           "GET /adminapi/user/user/syncUsers",
           "POST /adminapi/agent/config/save_basics",
           "POST /adminapi/agent/give_level",
@@ -1039,7 +1038,6 @@
           "POST /adminapi/product/crawl/save",
           "POST /adminapi/product/import_erp_product",
           "POST /adminapi/user/batch_process",
-          "POST /adminapi/user/user",
           "POST /adminapi/user/user/save",
           "PUT /adminapi/agent/spread",
           "PUT /adminapi/agent/stair/delete_spread/:uid",
