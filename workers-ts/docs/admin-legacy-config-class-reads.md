@@ -47,3 +47,12 @@
 - POST `/adminapi/setting/config` 仅接受表单返回的 config_tab_id、menu_name、value、sort、revision、request_id，JSON 最多 2048 字节。初始值采用商城的明文存储和 100 字符限制，须非空且无首尾空白，拒绝标量二次解码、尖括号和控制字符。排序为非负 int32，状态固定显示。调用方不能提交模板或校验脚本。
 - [事务内](../src/services/admin/AdminLegacyConfigDefinition.ts)与商城共用写锁，锁定配置表、复核分类和全体展示字段版本，校验写后元数据、原行、权限和审计。记录请求摘要，不保存表单明文到日志。返回 id、menu_name、request_id、committed、replayed、cache_status。提交后仅清理目标 cfg_ 键。若返回 pending，同一管理员可原样重放以重试失效，返回先前回执并保留之后的编辑。
 - [合成 HTTP 回归](../test/admin-legacy-config-creation-http.test.ts)从建档表单走到目录、编辑表单以及[带缓存的商城读取](../src/services/system/SystemConfigService.ts)。覆盖跨分类重复、并发版本漂移、请求重放、撤权、日志及配置篡改回滚。未取得旧动态表单完整正文，不开放通用配置创建和删除。
+
+## 站点基本设置表单
+
+[旧页面调查](admin-marketing-config-legacy-source-20260930.md#路由真实默认分类与表单-api)确认 setting_setSystem 分支使用 GET `/adminapi/setting/config/edit_basics?tab_id=26`，页面读取 rules 后提交动态 action 和 method。这里只展示站点名称和备案号。两项都须在启用的平台系统分类 26 且可见，全平台各自唯一。只接受精确的 tab_id 查询，缺行或异常定义返回冲突，缺失项可通过上面的独立建档处理。
+
+- 要求平台的 site_text.manage 和 config.manage。表单同时带 request_id、revision。仅从数据库的一致只读快照提取两项文本，按排序和编号倒序，采用固定标题及控件，不解释旧元数据。
+- 沿用 POST `/adminapi/setting/config/save_basics`。[共享分发器](../src/controllers/api/v1/AdminWechatBasicsController.ts)对六种完整正文逐一解析，只有唯一匹配者可交给对应服务。站点表单只接受原管理路径和最多 2048 字节的 JSON，必须精确提交 tab_id=26、request_id、revision、site_name 和 record_No。备案号可清空，站点名称不可清空。其他五项仍沿用原专用服务的鉴权与正文限制。
+- [站点写事务](../src/services/admin/AdminLegacySiteSettings.ts)在与商城相同的锁下复核权限、分类、版本和元数据。只更新不同值，保留无变化的历史 JSON 编码字节。回读两项和审计，失败回滚。历史请求仅返回原回执，重试两项缓存失效。操作回执与建档隔离。
+- [HTTP 测试](../test/admin-legacy-site-settings-http.test.ts)覆盖原页面表单、签名版本、商城回读、重放、撤权和审计回滚。其他五种配置权限均不能写这两个字段，站点权限也不能提交完整的开放平台配置。此批只新增 GET，既有 POST 不重复计数。

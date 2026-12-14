@@ -3,6 +3,7 @@ import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { configClassInteger } from '@/services/admin/AdminConfigClassInput';
 import { configCreationForm, createConfigDefinition, readConfigDefinitions, updateConfigDefinition } from '@/services/admin/AdminLegacyConfigDefinition';
+import { siteTextForm } from '@/services/admin/AdminLegacySiteSettings';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
@@ -43,4 +44,8 @@ export async function create(c: C) {
   const [container, actor] = session(c);
   if (c.req.raw.headers.has('if-match')) throw new ValidateException('请在表单中提交版本');
   return jsonOk(c, await createConfigDefinition(container, actor, c.env, await legacyWriteBody(c.req.raw, 2048)));
+}
+
+export async function basics(c: C) {
+  return jsonOk(c, await siteTextForm(...session(c), new URL(c.req.url).searchParams));
 }

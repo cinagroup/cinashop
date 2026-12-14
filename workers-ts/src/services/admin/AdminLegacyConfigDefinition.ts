@@ -116,7 +116,11 @@ export function updateConfigDefinition(container: Container, actor: AdminAuthori
 
 const createGrant = 'config_creation.manage';
 const createType = 'config_creation', createPage = '补建站点展示字段';
-const textFields = ['site_name', 'record_No'] as const;
+export const textFields = ['site_name', 'record_No'] as const;
+export function validSiteText(value: unknown, allowEmpty: boolean): value is string {
+  return typeof value === 'string' && (!!value || allowEmpty) && value.length <= 100 && normalizeConfigScalar(value) === value
+    && !/[<>\p{Cc}\p{Cf}\p{Cs}]/u.test(value.normalize('NFKC'));
+}
 const invalidCreation = () => new ValidateException('请核对站点展示字段、初始值和版本');
 function authorizeCreation(live: AdminAuthorityLiveActor) {
   authorize(live, true);
@@ -158,8 +162,7 @@ export async function createConfigDefinition(container: Container, actor: AdminA
   // implicitly decoded value in place of the missing-key fallback.
   if (container.db instanceof PgTransaction || Object.keys(body).length !== 6 || body.config_tab_id !== tabId
     || typeof name !== 'string' || !textFields.some(field => field === name)
-    || typeof value !== 'string' || !value || value.length > 100 || normalizeConfigScalar(value) !== value
-    || /[<>\p{Cc}\p{Cf}\p{Cs}]/u.test(value.normalize('NFKC')) || typeof sort !== 'number' || !Number.isInteger(sort)
+    || !validSiteText(value, false) || typeof sort !== 'number' || !Number.isInteger(sort)
     || sort < 0 || sort > 2147483647 || typeof revision !== 'string' || !/^[a-f0-9]{64}$/u.test(revision)) throw invalidCreation();
   const requestId = normalizeOutRequestKey(body.request_id);
   const path = '/setting/config/request/' + requestId;

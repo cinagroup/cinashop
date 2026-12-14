@@ -6,6 +6,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/order/distribution/:id', group: 'order', key: 'order_distribution.manage', label: '修订平台自营手填运单' },
   { path: '/adminapi/supplier/order/edit/:id', group: 'order', key: 'supplier_order_edit.manage', label: '代管供应商未付订单金额与赠分' },
   { path: '/adminapi/marketing/integral_config/edit_basics', group: 'config', key: 'integral_settings.manage', label: '管理积分抵扣设置' },
+  { path: '/adminapi/setting/config/edit_basics', group: 'config', key: 'site_text.manage', label: '管理站点名称与备案号' },
   { path: '/adminapi/setting/config/create', group: 'config', key: 'config_creation.manage', label: '补建站点名称和备案号' },
   { path: '/adminapi/setting/config', group: 'config', key: 'config_definition.view', label: '查看站点展示字段目录' },
   { path: '/adminapi/setting/config/:id/edit', group: 'config', key: 'config_definition.manage', label: '管理站点展示字段顺序与可见性' },

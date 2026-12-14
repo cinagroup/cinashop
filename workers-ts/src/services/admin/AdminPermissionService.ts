@@ -1806,6 +1806,8 @@ export class AdminPermissionService {
     // Shared legacy URL admission only. Strict complete-body dispatch repeats
     // fresh authority inside the corresponding domain transaction. The default
     // route permission remains Base for existing permission/introspection callers.
+    if (method.toUpperCase() === 'POST' && routePath === '/adminapi/setting/config/save_basics'
+      && hasAdminPermission(granted, 'site_text.manage') && hasAdminPermission(granted, 'config.manage')) return;
     if (method.toUpperCase() === 'POST' && normalizeAdminRoute(routePath) === 'setting/config/save_basics'
       && (hasAdminPermission(granted, 'wechat_open.manage') || hasAdminPermission(granted, 'pc_base.manage') || hasAdminPermission(granted, 'wechat_app.manage') || hasAdminPermission(granted, 'wechat_routine.manage'))) return;
     if (!hasAdminPermission(granted, required)) {
