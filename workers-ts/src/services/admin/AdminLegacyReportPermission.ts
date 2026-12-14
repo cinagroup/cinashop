@@ -1,6 +1,7 @@
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/order/no_refund/:id', group: 'refund', key: 'order_refusal.manage', label: '按平台自营订单拒绝唯一待审售后' },
   { path: '/adminapi/setting/system_out/save', group: 'external_api', key: 'external_account.manage', label: '管理平台对外账号和轮换密钥' },
   { path: '/adminapi/diy/get_info/:id', group: 'dise', key: 'diy_draft.view', label: '读取普通装修页的文字与排版草稿' },
   { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.view', label: '查看注册、等级激活和付费会员设置' },
@@ -231,6 +232,12 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  const refusal = '/adminapi/order/no_refund/';
+  if (path.startsWith(refusal)) {
+    const id = path.slice(refusal.length);
+    const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && ['GET', 'HEAD', 'PUT'].includes(method.toUpperCase()) ? 'order_refusal.manage' : null;
+  }
   const outStatus = '/adminapi/setting/system_out/set_status/';
   if (path.startsWith(outStatus)) {
     const suffix = path.slice(outStatus.length), match = /^([1-9][0-9]{0,9})\/[12]$/u.exec(suffix);
