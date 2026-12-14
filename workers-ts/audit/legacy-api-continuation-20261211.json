@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "1c92910f6be43b674a098e12002a1697b92daff7c186101a888402d70ef89260",
+  "adminRoutesSha256": "0b35e51057bb9df75ea6f0c0939cae3f5c191152a3ea1bee55f9b5dc9eca6823",
   "supplierRoutesSha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3498,
-    "matched": 1544,
-    "executableMatched": 1523,
+    "ts": 3499,
+    "matched": 1545,
+    "executableMatched": 1524,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 344
+    "actionableMissing": 343
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1578,
-        "matched": 844,
-        "executableMatched": 829,
+        "ts": 1579,
+        "matched": 845,
+        "executableMatched": 830,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 309
+        "actionableMissing": 308
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -147,6 +147,7 @@
         "GET /adminapi/app/routine/:id": "AdminLegacyWechatTemplate.routineDetail",
         "GET /adminapi/app/routine/:id/edit": "AdminLegacyWechatTemplate.routineEdit",
         "GET /adminapi/app/routine/create": "AdminLegacyWechatTemplate.routineCreate",
+        "GET /adminapi/app/wechat/card": "AdminLegacyWechatContent.cards",
         "GET /adminapi/app/wechat/kefu": "AdminServiceDirectory.list",
         "GET /adminapi/app/wechat/kefu/:id/edit": "AdminServiceDirectory.edit",
         "GET /adminapi/app/wechat/kefu/create": "AdminServiceDirectory.candidates",
@@ -531,7 +532,6 @@
         "GET /adminapi/ajcaptcha",
         "GET /adminapi/app/routine/info",
         "GET /adminapi/app/routine/syncSubscribe",
-        "GET /adminapi/app/wechat/card",
         "GET /adminapi/app/wechat/code_reply/:id",
         "GET /adminapi/app/wechat/kefu/add",
         "GET /adminapi/app/wechat/kefu/chat_list",
@@ -876,7 +876,6 @@
           "POST /adminapi/marketing/video/comment/save_fictitious"
         ],
         "admin-wechat-content-legacy-contract.md": [
-          "GET /adminapi/app/wechat/card",
           "GET /adminapi/app/wechat/code_reply/:id",
           "POST /adminapi/app/wechat/card",
           "POST /adminapi/app/wechat/push"

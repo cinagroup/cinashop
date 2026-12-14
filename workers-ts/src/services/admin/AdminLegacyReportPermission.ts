@@ -118,6 +118,7 @@ const reads = new Map([
   ['/adminapi/supplier/refund/detail/:id', 'refund.view'],
   ['/adminapi/setting/config/storage', 'attachment.view'],
   ['/adminapi/setting/config/storage/config', 'attachment.view'],
+  ['/adminapi/app/wechat/card', 'wechat_member_card.view'],
   ['/adminapi/app/wechat/news', 'wechat_content.view'],
   ['/adminapi/app/wechat/news/:id', 'wechat_content.view'],
   ['/adminapi/diy/get_member', 'user_center_design.view'],

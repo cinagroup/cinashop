@@ -1384,6 +1384,7 @@ adminapiRoutes.get("/wechat/keyword/:id", adminAuth, AdminWechatContentControlle
 adminapiRoutes.get("/app/wechat/reply", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.reservedReply);
 adminapiRoutes.get("/app/wechat/keyword", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.replyList);
 adminapiRoutes.get("/app/wechat/keyword/:id", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.replyDetail);
+adminapiRoutes.get("/app/wechat/card", privateExactAdminRead, adminAuth, AdminLegacyWechatContent.cards);
 adminapiRoutes.get("/app/wechat/news", privateExactAdminRead, adminAuth, AdminLegacyWechatContent.newsList);
 adminapiRoutes.get("/app/wechat/news/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatContent.newsDetail);
 adminapiRoutes.post("/app/wechat/news", privateExactAdminWrite, adminAuth, AdminLegacyWechatContent.saveNews);
