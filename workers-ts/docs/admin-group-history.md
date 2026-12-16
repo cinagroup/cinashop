@@ -1,0 +1,28 @@
+# 旧组合数据列表和表头
+
+四个入口都在 `/adminapi/setting/` 下，GET 基础路径返回列表，GET `/header` 返回字段展示定义。二者均要求平台管理员身份；非超级管理员须同时有 `group_definition.view` 和下列查看权，事业部账号不可访问。
+
+| 路径 | 固定 config_name | 另需权限 | 允许的业务字段 |
+| --- | --- | --- | --- |
+| order_data | order_details_images | order.view | order_status、pic |
+| poster_data | routine_spread_banner | distribution.view | pic |
+| seckill_data | routine_seckill_time | seckill_time.view | time、continued |
+| usermenu_data | routine_my_menus | user_center_design.view | name、pic、url、可选 type |
+
+旧 `SystemGroupData.php` 按 gid 或 config_name 选组，旧管理页 `system/group/list.vue` 使用 gid。当前至少提供其中之一，若两者同时指定，非空名称和编号必须与路径的唯一规范组匹配。不得通过其他组编号读取数据。不存在的组不自动创建。字段定义不兼容、重复键、异常媒体或不可验证的条目不返回部分结果。只读事务内核对权限，输出不含原始 JSON、控件参数和未知字段。
+
+列表按 PHP `SystemGroupDataDao::getGroupDataList` 的 sort、id 倒序排列。page 默认 1，limit 默认 20、最多 100，偏移最多 5000；status 空为全部，支持 0 和 1。返回 `list,count,gid,type,source`，`source` 明示 `system_group_data`。订单状态按 `SystemGroupDataServices.php:108-135` 展示为标签/编号。图片返回单元素数组，先核验平台素材归属。个人中心沿用历史菜单类型推断，地址校验保留客服入口 `/kefu/mobile_list`。
+
+这是受限的历史读取，不表示配置已在消费端生效。个人中心整体保存可能覆盖菜单，分销海报可能优先使用 `spread_banner`，旧秒杀组不替代当前 `store_seckill_time`。后三组没有开放写操作，所有 PHP 空 `read` 动作仍待决。见[读取测试](../test/admin-group-history-http.test.ts)。
+
+## 订单图片受控维护
+
+`/adminapi/setting/order_data` 的 `GET /create?gid=…` 和 `GET /:id/edit?gid=…` 要求实际组 ID。仅支持唯一的 `order_details_images`、有明确选项的 select/radio 订单状态和单张 upload 图片。限 100 条，包括隐藏记录。非超级管理员除读取所需的两项授权外，还须具备 `config.manage` 和单独的 `order_images.manage`；拒绝事业部身份。
+
+POST 基础路径和 PUT `/:id` 只接受表单的 `gid,request_id,revision,order_status,pic,sort,status`。PUT `/set_status/:id/:status` 和 DELETE `/:id` 使用编辑表单的前三个字段。请求为无查询参数的 UTF-8 JSON，最多 4096 字节。旧页面直接发出的无版本写请求需适配。图片为稳定地址，平台附件复核所有权；不接收临时签名。隐藏记录仍占用订单状态。只对组合数据写入，不改变订单状态，未验证新商城订单页面消费此配置。
+
+签名版本绑定账号、会话、目标、组定义及全部条目。保存时复核权限、锁定定义行与数据表、校验版本和同组唯一性，在同一事务写审计并回读。相同账号和请求号的相同指令可重放原回执，不会再次写入；不同载荷冲突。见[HTTP 测试](../test/admin-order-images-http.test.ts)。
+
+## 维护时复核
+
+第六十六批按本地提交 `4e599caa` 的固定组资料和订单状态配置接入。显式提交空 config_name 即使 gid 正确也拒绝。原状态不再可选时拒绝签发编辑表单。事务回读校验创建时间，提交展示前再次核实图片。测试在审计触发器内更改创建时间并确认配置和回执一同回滚。

@@ -22,7 +22,7 @@ function input(params: URLSearchParams) {
   return { page, limit, status, owner: params.has('owner_id') ? Number(params.get('owner_id')) : undefined };
 }
 
-async function importedCorp(db: DbClient, source: Source) {
+export async function importedCorp(db: DbClient, source: Source) {
   if (source.WECHAT_WORK_GROUP_CHAT_CURRENT_AUTHORITY?.trim() === 'verified'
       || source.WECHAT_WORK_MEMBER_CURRENT_AUTHORITY?.trim() === 'verified') throw unavailable();
   const config = await db.select({ value: systemConfig.value,

@@ -87,6 +87,8 @@ import * as AdminLegacyOrderRefusal from '@/controllers/api/v1/AdminLegacyOrderR
 import * as AdminLegacyRemark from '@/controllers/api/v1/AdminLegacyRemarkController';
 import * as AdminLegacyOrderPickingSheet from '@/controllers/api/v1/AdminLegacyOrderPickingSheetController';
 import * as AdminLegacyMarketingForm from '@/controllers/api/v1/AdminLegacyMarketingFormController';
+import * as AdminOrderImages from '@/controllers/api/v1/AdminOrderImagesController';
+import * as AdminGroupHistory from '@/controllers/api/v1/AdminGroupHistoryController';
 import * as AdminLegacyGroupCatalog from '@/controllers/api/v1/AdminLegacyGroupCatalogController';
 import * as AdminLegacyCmsForm from '@/controllers/api/v1/AdminLegacyCmsFormController';
 import * as AdminLegacyWechatTemplateWrite from '@/controllers/api/v1/AdminLegacyWechatTemplateWriteController';
@@ -380,6 +382,7 @@ adminapiRoutes.delete(
 // Enterprise WeChat source-compatible read catalog. These endpoints only read
 // imported PostgreSQL history; remote sync/send/tag/contact-way writes remain 501.
 adminapiRoutes.get("/work/department", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.departments);
+adminapiRoutes.get("/work/group_chat/statistics", privateExactAdminRead, adminAuth, AdminWorkHistory.statistics);
 adminapiRoutes.get("/work/group_chat/member", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.members);
 adminapiRoutes.get("/work/channel/code/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.channel);
 adminapiRoutes.get("/work/group_chat_auth/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.groupAuth);
@@ -1146,6 +1149,20 @@ adminapiRoutes.delete("/marketing/integral-categories/:id", adminAuth, AdminInte
 adminapiRoutes.delete("/marketing/recharge-quotas/:id", adminAuth, AdminRechargeQuota.remove);
 
 // Fixed legacy sign_day_num management; real sign rewards remain separate.
+adminapiRoutes.get('/setting/order_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.order);
+adminapiRoutes.get('/setting/order_data', privateExactAdminRead, adminAuth, AdminGroupHistory.order);
+adminapiRoutes.get('/setting/order_data/create', privateExactAdminRead, adminAuth, AdminOrderImages.createForm);
+adminapiRoutes.get('/setting/order_data/:id/edit', privateExactAdminRead, adminAuth, AdminOrderImages.editForm);
+adminapiRoutes.post('/setting/order_data', privateExactAdminWrite, adminAuth, AdminOrderImages.create);
+adminapiRoutes.put('/setting/order_data/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminOrderImages.status);
+adminapiRoutes.put('/setting/order_data/:id', privateExactAdminWrite, adminAuth, AdminOrderImages.update);
+adminapiRoutes.delete('/setting/order_data/:id', privateExactAdminWrite, adminAuth, AdminOrderImages.remove);
+adminapiRoutes.get('/setting/poster_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.poster);
+adminapiRoutes.get('/setting/poster_data', privateExactAdminRead, adminAuth, AdminGroupHistory.poster);
+adminapiRoutes.get('/setting/seckill_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.seckill);
+adminapiRoutes.get('/setting/seckill_data', privateExactAdminRead, adminAuth, AdminGroupHistory.seckill);
+adminapiRoutes.get('/setting/usermenu_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.usermenu);
+adminapiRoutes.get('/setting/usermenu_data', privateExactAdminRead, adminAuth, AdminGroupHistory.usermenu);
 adminapiRoutes.get("/setting/sign_data/header", privateExactAdminRead, adminAuth, AdminLegacySignDay.header);
 adminapiRoutes.get("/setting/sign_data/create", privateExactAdminRead, adminAuth, AdminLegacySignDay.createForm);
 adminapiRoutes.get("/setting/sign_data", privateExactAdminRead, adminAuth, AdminLegacySignDay.list);

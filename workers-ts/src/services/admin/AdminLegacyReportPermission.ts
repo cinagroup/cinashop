@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/order_data/create', group: 'config', key: 'order_images.manage', label: '维护订单详情状态图片' },
   { path: '/adminapi/supplier/order/no_refund/:id', group: 'refund', key: 'supplier_order_refusal.manage', label: '平台拒绝供应商订单唯一待审申请' },
   { path: '/adminapi/supplier/order/distribution/:id', group: 'order', key: 'supplier_order_distribution.manage', label: '平台修订供应商手填运单' },
   { path: '/adminapi/order/distribution/:id', group: 'order', key: 'order_distribution.manage', label: '修订平台自营手填运单' },
@@ -87,6 +88,7 @@ const reads = new Map([
   ['/adminapi/diy/get_list', 'dise.view'],
   ['/adminapi/diy/get_info/:id', 'diy_draft.view'],
   ['/adminapi/work/channel/code/:id', 'work_history.view'],
+  ['/adminapi/work/group_chat/statistics', 'work_history.view'],
   ['/adminapi/work/group_chat_auth/:id', 'work_history.view'],
   ['/adminapi/work/group_template/:id', 'work_history.view'],
   ['/adminapi/work/group_template_chat/getOwnerChatList', 'work_history.view'],
@@ -415,6 +417,20 @@ export function legacyReportPermission(method: string, path: string): string | n
     if (id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2_147_483_647)) return 'express.view';
     // Keep the older sync and edit routes under their own permission resolver.
     return undefined;
+  }
+  const groupHistory = /^\/adminapi\/setting\/(order|poster|seckill|usermenu)_data(\/.*)?$/u.exec(path);
+  if (groupHistory) {
+    if (groupHistory[1] === 'order') {
+      const suffix = groupHistory[2] ?? '', verb = method.toUpperCase();
+      const id = (value: string) => value === ':id' || (/^[1-9]\d{0,9}$/u.test(value) && Number(value) <= 2147483647);
+      const parts = suffix.split('/');
+      if (verb === 'POST' && !suffix) return 'order_images.manage';
+      if (['GET', 'HEAD'].includes(verb) && (suffix === '/create' || (parts.length === 3 && parts[2] === 'edit' && id(parts[1])))) return 'order_images.manage';
+      if (['PUT', 'DELETE'].includes(verb) && parts.length === 2 && id(parts[1])) return 'order_images.manage';
+      if (verb === 'PUT' && parts.length === 4 && parts[1] === 'set_status' && id(parts[2]) && ['0', '1', ':status'].includes(parts[3])) return 'order_images.manage';
+    }
+    return ['GET', 'HEAD'].includes(method.toUpperCase()) && (!groupHistory[2] || groupHistory[2] === '/header')
+      ? 'group_definition.view' : null;
   }
   const sign = '/adminapi/setting/sign_data';
   if (path === sign || path.startsWith(sign + '/')) {

@@ -24,10 +24,16 @@
 
 [隔离合成 HTTP 测试](../test/admin-legacy-work-history-http.test.ts)挂载真实路由、JWT 和授权，只建立所需业务表及权限表。覆盖两项独立授权、撤权、平台范围、分类归属、删除时间、重复条目、敏感载荷、缺表、原写入拒绝、无外联及业务数据不变。
 
+## 单群统计概览
+
+`GET /adminapi/work/group_chat/statistics?id=21&time=2024/02/29-2024/03/01` 按本地群主键查询。要求平台 work_history.view 与 enterprise_wechat.view，复用群目录的企业配置与历史来源检查。企业不符、同企业重复群标识或当前投影已存在时不返回统计。不输出群名、成员标识或联系方式，不调用远端。
+
+按 PHP `WorkGroupChatServices::getChatStatistics` 及 `WorkGroupChatMemberDao`，两条序列均按 **join_time** 分组，status=1 和 0 分别计数。因此 `toDayReturn` 是今天加入且当前为退群状态的记录数，不能解读为今天实际发生的退群事件。群总数取导入群记录，今日卡片独立于趋势筛选。使用上海时区，today/yesterday 按小时、year/last year 按月、week/last week/month/last month 和自定义日期按日。日期区间含末日，最多 366 天。未传 time 或空串时读取历史，超过 366 个日期拒绝而非截断。两条序列按时间并集对齐，单侧缺失补零。见[隔离测试](../test/admin-legacy-work-chat-statistics-http.test.ts)。
+
 ## 尚未具备依据的相邻读取
 
 [页面对照记录](admin-work-route-parity.md#L22)指出，旧渠道和客户群按钮的查询参数 `id` 与服务端合同仍需核实。以下操作仍留在待补清单。
 
 - [渠道关联客户](../audit/legacy-route-authority.json#L4957) `GET /adminapi/work/channel/code/client` 的目标是具体渠道的客户清单。运行角色可读渠道、[跟进历史](../src/models/schema/work.ts#L105)和本地客户。渠道行缺企业标识，跟进记录中的 `state` 不能单独证明同一企业。[回调状态解析](../src/services/work/EnterpriseWechatContactActionService.ts#L184)识别 `channelCode-N`，但[来源验证](../src/services/work/EnterpriseWechatCallbackAppliedSource.ts#L66)还要求同企业生效绑定。没有可供该读取使用的已授权绑定证据，也缺客户去重、已删除跟进及筛选口径。[成员累计跟进数](../src/services/work/EnterpriseWechatChannelCodeContract.ts#L54)包含其他渠道和已删除跟进，不能据此还原渠道客户。
-- [单群统计与明细](../audit/legacy-route-authority.json#L4705) `GET /adminapi/work/group_chat/statistics` 和 `statisticsList` 需要[单群趋势及逐日新增、退群数据](admin-work-route-parity.md#L18)。[统计表](../src/models/schema/work.ts#L233)已在[导入清单](../scripts/data-migration/manifest.ts#L792)按 ID 登记，但[运行角色](../src/migrations/runtimeBusinessPrivilegePlan.ts#L175)未获 `work_group_chat_statistic` 的 SELECT。还缺群标识和企业归属的核验、日期范围、分日时间字段及同日多行处理依据。不能用[当前群成员](../src/services/work/EnterpriseWechatCatalogService.ts#L953)反推历史曲线。
+- `GET /adminapi/work/group_chat/statisticsList` 对应 `WorkGroupChatStatisticServices::getChatStatisticsList`，依赖独立日统计表。表已在[导入清单](../scripts/data-migration/manifest.ts#L792)登记，但[运行角色](../src/migrations/runtimeBusinessPrivilegePlan.ts#L175)未获 `work_group_chat_statistic` 的 SELECT。不得用概览代替每日事件快照。
 - `GET /adminapi/work/welcome/:id` 仍待核。[欢迎语详情](../src/services/work/EnterpriseWechatWelcomeCrudGateway.ts#L55)依赖企业归属、配置锁与数据库 RPC 的所有权摘要，并强制校验 `authorization=HOLD`。[现行读取](../src/controllers/api/v1/WelcomeCrudHttp.ts#L85)返回版本 ETag。旧调用的版本消费、正文及附件的读取权限尚未得到证明。不能用列表预览替代企业级详情校验。
