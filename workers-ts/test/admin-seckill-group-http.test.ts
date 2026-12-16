@@ -54,11 +54,13 @@ async function form(id = 0) {
 const intent = (record: Record<string, unknown>) => ({ gid: 13, revision: record.revision, request_id: record.request_id });
 
 it('round trips both midnight boundaries, preserves extensions and replays without duplicate writes', async () => {
-  const create = { ...await form(), time: '10', continued: 14, sort: 3, status: 1 };
+  const initial = await form();
+  expect(initial.request_id).toEqual(expect.any(String));
+  const create = { ...initial, time: '10', continued: 14, sort: 3, status: 1 };
   const saved = await call('', 'POST', create);
   expect(saved.status, saved.msg).toBe(200);
   const id = saved.data.id;
-  expect((await call('', 'POST', create)).data).toEqual({ id, request_id: create.request_id, replayed: true });
+  expect((await call('', 'POST', create)).data).toEqual({ id, request_id: initial.request_id, replayed: true });
   expect((await call('', 'POST', create, other)).status).toBe(409);
   expect((await call('', 'POST', { ...create, sort: 7 })).status).toBe(409);
   expect((await call('?gid=13&status=1')).data.list[0]).toMatchObject({ id, time: 10, continued: 14 });
