@@ -105,7 +105,7 @@ it('requires a single selector and interactive GET before any provider call', as
 it('passes only the chosen carrier and tenant printer flag, returning projected templates', async () => {
   for (const id of [7, 8]) {
     expect((await read(catalog + '?com=SF&supplier_id=' + id, catalogOnly)).data)
-      .toEqual({ data: [{ title: '标准', temp_id: 'SF-1', pic: '' }] });
+      .toEqual([{ title: '标准', temp_id: 'SF-1', pic: '' }]);
     const options = remote.mock.calls.at(-1)?.[1];
     expect(new Headers(options?.headers).get('version')).toBe(id === 7 ? 'v1.1' : null);
     expect(options?.redirect).toBe('manual');

@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4c3d8217cc458dbb05ca27d2af1895d8b1750168f43f0b912a4827c668043fdc",
+  "adminRoutesSha256": "fa7c122c756c0df915e3e039c4115ff207ef72298264e3720a2575f5b4bc4870",
   "supplierRoutesSha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3527,
-    "matched": 1573,
-    "executableMatched": 1552,
+    "ts": 3529,
+    "matched": 1575,
+    "executableMatched": 1554,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 315
+    "actionableMissing": 313
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1607,
-        "matched": 873,
-        "executableMatched": 858,
+        "ts": 1609,
+        "matched": 875,
+        "executableMatched": 860,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 280
+        "actionableMissing": 278
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -258,6 +258,7 @@
         "GET /adminapi/order/delivery_order/list": "AdminCityDeliveryRecords.records",
         "GET /adminapi/order/distribution/:id": "AdminLegacyOrderDistribution.form",
         "GET /adminapi/order/distribution_info": "AdminLegacyOrderPickingSheet.preview",
+        "GET /adminapi/order/expr/temp": "AdminLegacyWaybill.expr",
         "GET /adminapi/order/express/:id": "AdminLegacyOrderTracking.express",
         "GET /adminapi/order/express/temp": "AdminLegacyWaybill.templates",
         "GET /adminapi/order/express_list": "AdminLegacyOrderRead.expressList",
@@ -329,6 +330,7 @@
         "GET /adminapi/supplier/order/distribution/:id": "AdminLegacyOrderDistribution.supplierForm",
         "GET /adminapi/supplier/order/distribution_info": "AdminLegacySupplierPickingSheet.preview",
         "GET /adminapi/supplier/order/edit/:id": "AdminSupplierOrderEdit.form",
+        "GET /adminapi/supplier/order/expr/temp": "AdminLegacyWaybill.supplierExpr",
         "GET /adminapi/supplier/order/express/:id": "AdminLegacyOrderTracking.supplierExpress",
         "GET /adminapi/supplier/order/express/temp": "AdminLegacyWaybill.supplierTemplates",
         "GET /adminapi/supplier/order/express_list": "AdminLegacySupplierOrder.expressList",
@@ -604,7 +606,6 @@
         "GET /adminapi/notify/sms/temp",
         "GET /adminapi/notify/sms/temp/create",
         "GET /adminapi/order/delivery_order/cancelForm/:id",
-        "GET /adminapi/order/expr/temp",
         "GET /adminapi/order/hand/batch_delivery",
         "GET /adminapi/order/kuaidi_coms",
         "GET /adminapi/order/order_dump/:order_id",
@@ -655,7 +656,6 @@
         "GET /adminapi/store/store/login/:id",
         "GET /adminapi/store/store/reset_admin/:id",
         "GET /adminapi/supplier/order/delivery/list",
-        "GET /adminapi/supplier/order/expr/temp",
         "GET /adminapi/supplier/order/hand/batch_delivery",
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/order_dump/:order_id",
@@ -1043,7 +1043,6 @@
           "DELETE /adminapi/order/delivery_order/:id",
           "DELETE /adminapi/supplier/order/del/:id",
           "GET /adminapi/order/delivery_order/cancelForm/:id",
-          "GET /adminapi/order/expr/temp",
           "GET /adminapi/order/hand/batch_delivery",
           "GET /adminapi/order/order_dump/:order_id",
           "GET /adminapi/order/print/:id",
@@ -1055,7 +1054,6 @@
           "GET /adminapi/store/store/login/:id",
           "GET /adminapi/store/store/reset_admin/:id",
           "GET /adminapi/supplier/order/delivery/list",
-          "GET /adminapi/supplier/order/expr/temp",
           "GET /adminapi/supplier/order/hand/batch_delivery",
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/order_dump/:order_id",

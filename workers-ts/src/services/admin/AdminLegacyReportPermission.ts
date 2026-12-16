@@ -74,6 +74,8 @@ export const legacyDirectActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/order/expr/temp', 'waybill_templates.view'],
+  ['/adminapi/supplier/order/expr/temp', 'supplier_waybill_templates.view'],
   ['/adminapi/setting/config/image', 'config.view'],
   ['/adminapi/agent/stair/order/statistics', 'promoter_orders.view'],
   ['/adminapi/marketing/video/info/:id', 'short_video.view'],

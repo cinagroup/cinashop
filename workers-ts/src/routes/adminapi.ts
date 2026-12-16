@@ -696,6 +696,7 @@ adminapiRoutes.get("/order/info/:id", privateExactAdminRead, adminAuth, AdminLeg
 adminapiRoutes.get("/order/split_order/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.split);
 adminapiRoutes.get("/order/split_cart_info/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.splitCart);
 adminapiRoutes.get("/order/sheet_info", privateExactAdminRead, adminAuth, AdminLegacyWaybill.sheetInfo);
+adminapiRoutes.get("/order/expr/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.expr);
 adminapiRoutes.get("/order/express/temp", privateExactAdminRead, AdminLegacyWaybill.requireCompany, adminAuth, AdminLegacyWaybill.templates);
 adminapiRoutes.get("/order/express/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderTracking.express);
 adminapiRoutes.get("/order/express_list", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.expressList);
@@ -1680,6 +1681,7 @@ adminapiRoutes.put("/supplier/order/no_refund/:id", privateExactAdminWrite, admi
 adminapiRoutes.get("/supplier/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.supplierForm);
 adminapiRoutes.put("/supplier/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.supplierSave);
 adminapiRoutes.get("/supplier/order/sheet_info", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierDefaults);
+adminapiRoutes.get("/supplier/order/expr/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierExpr);
 adminapiRoutes.get("/supplier/order/express/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierTemplates);
 adminapiRoutes.get("/supplier/order/express/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderTracking.supplierExpress);
 adminapiRoutes.get("/supplier/order/express_list", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.expressList);

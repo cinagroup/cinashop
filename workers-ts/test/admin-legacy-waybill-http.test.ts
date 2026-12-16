@@ -139,12 +139,12 @@ it('checks literal carrier codes, rejects ambiguous or missing configuration and
 it('uses the real fixed catalog protocol, omits account data and applies the configured printer version', async () => {
   const before = await snapshot();
   expect(await status(query, templatesOnly)).toStrictEqual({ status: 200, msg: 'ok',
-    data: { data: [{ title: good.title, temp_id: good.tempId, pic: good.pic }] } });
+    data: [{ title: good.title, temp_id: good.tempId, pic: good.pic }] });
   expect(calls.at(-1)).toMatchObject({ url: onlyCatalog, version: null });
   expect(await snapshot()).toEqual(before);
   await change('siid', '');
   reply = async () => Response.json({ status: 200, data: [{ title: '简版', temp_id: 8 }] });
-  expect((await status(query)).data).toStrictEqual({ data: [{ title: '简版', temp_id: '8', pic: '' }] });
+  expect((await status(query)).data).toStrictEqual([{ title: '简版', temp_id: '8', pic: '' }]);
   expect(calls.at(-1)).toMatchObject({ url: onlyCatalog, version: 'v1.1' });
 });
 
