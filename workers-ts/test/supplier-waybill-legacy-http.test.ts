@@ -102,6 +102,19 @@ async function get(url: string, who = 72, headers?: Record<string, string>) {
   return body;
 }
 
+it('checks the separate expr path, denies tenant overrides and projects only permitted template fields', async () => {
+  const path = '/supplierapi/order/expr/temp', url = path + '?com=SF';
+  expect(requiredSupplierPermissions('GET', path)).toEqual(keys);
+  expect(requiredSupplierPermissions('PUT', path)).toBeNull();
+  for (const id of [0, 1, 73, 74, 75, 76, 77, 78]) expect((await get(url, id)).data).toBeNull();
+  expect((await get(url, 72, { 'X-Supplier-Id': '8' })).status).toBe(400);
+  for (const bad of [path, url + '&com=SF', url + '&store_id=8']) expect((await get(bad)).status).toBe(400);
+  expect((await request(url, 72, {}, 'HEAD')).status).toBe(405);
+  expect(remote).not.toHaveBeenCalled();
+  expect((await get(url)).data).toEqual({ data: [{ title: '模板', temp_id: 'SF-1', pic: '' }] });
+  expect(reads).toBe(2);
+});
+
 it('keeps previously generic numeric menu reads at order.view and requires all three capabilities', async () => {
   for (const url of [sheet, catalog]) for (const method of ['GET', 'HEAD'])
     expect(requiredSupplierPermissions(method, url)).toEqual(keys);

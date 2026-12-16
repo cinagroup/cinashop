@@ -64,10 +64,24 @@ if (copyright.schema !== 'supplier-copyright-route-predecessor/v1' || copyright.
     copyright.source.inverseEdits.length !== 3)
   throw Error('Supplier copyright exact route predecessor scope differs');
 
+const fulfillmentRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-fulfillment-route-predecessor-20261215.json'));
+if (sha(fulfillmentRaw) !== '674111eed0ab56ebf5a2e0c24f21d141404b545e0f5f90e8eb520c88eafea909')
+  throw Error('Supplier fulfillment immutable route predecessor proof differs');
+const fulfillment = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(fulfillmentRaw));
+if (fulfillment.schema !== 'supplier-fulfillment-route-predecessor/v1' || fulfillment.source.file !== file ||
+    fulfillment.predecessorCommit !== '54e8fd8b113071216e091402670c86b30d093473' ||
+    fulfillment.predecessorTree !== 'd63754684b4408917e8a50e46f21ff3f11a61b23' ||
+    JSON.stringify(fulfillment.source.predecessor) !== JSON.stringify(copyright.source.current) ||
+    fulfillment.source.inverseEdits.length !== 3)
+  throw Error('Supplier fulfillment exact route predecessor scope differs');
+
 // Each stage accepts only its own complete input image. No intermediate
 // router can stand in for the physical source.
+function projectSupplierFulfillmentRoutePredecessor(name, source) {
+  return name === file ? restore(fulfillment.source, source) : source;
+}
 function projectSupplierCopyrightRoutePredecessor(name, source) {
-  return name === file ? restore(copyright.source, source) : source;
+  return name === file ? restore(copyright.source, projectSupplierFulfillmentRoutePredecessor(name, source)) : source;
 }
 function projectSupplierRefusalRoutePredecessor(name, source) {
   return name === file ? restore(refusal.source, projectSupplierCopyrightRoutePredecessor(name, source)) : source;
@@ -100,4 +114,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

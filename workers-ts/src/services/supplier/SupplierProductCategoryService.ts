@@ -334,6 +334,44 @@ export class SupplierProductCategoryService {
     });
   }
 
+  async quickEdit(supplierId: number, id: number, input: Record<string, unknown>, actor: SupplierCategoryActor) {
+    identity(supplierId); identity(id, "分类ID");
+    const expected = expectedRevision(input.expected_revision);
+    const field = Object.keys(input).filter(key => key !== 'expected_revision');
+    if (!expected || field.length !== 1 || !['cate_name', 'sort'].includes(field[0])) {
+      throw new ValidateException('须提供分类确认版本和单个可编辑字段');
+    }
+    const name = typeof input.cate_name === 'string' ? input.cate_name.trim() : '';
+    const sort = input.sort;
+    if (field[0] === 'cate_name' && (!name || name.length > 30 || /[\p{Cc}\p{Cs}]/u.test(name))) {
+      throw new ValidateException('分类名称须为1至30个字符');
+    }
+    if (field[0] === 'sort' && (typeof sort !== 'number' || !Number.isSafeInteger(sort) || sort < 0 || sort > 1_000_000)) {
+      throw new ValidateException('分类排序错误');
+    }
+    return categoryWrite(this.container, async db => {
+      await lockSupplierCategoryScope(db, supplierId);
+      const admin = await assertActor(db, supplierId, actor);
+      const rows = await readRows(db, supplierId, true), current = graph(rows).byId.get(id);
+      if (!current) throw new NotFoundException('分类不存在或不属于当前供应商');
+      if (expected !== await revision(rows)) throw new HttpApiException('分类已变更，请刷新后重试', 409, 409);
+      if (name && rows.some(row => row.id !== id && row.pid === current.pid && row.cateName === name)) {
+        throw new ValidateException('同一父级下分类名称已存在');
+      }
+      const patch = name ? { cateName: name } : { sort: Number(sort) };
+      const updated = await db.update(storeProductCategory).set(patch)
+        .where(and(owner(supplierId), eq(storeProductCategory.id, id))).returning({ id: storeProductCategory.id });
+      if (updated.length !== 1 || updated[0].id !== id) throw new HttpApiException('分类更新冲突', 409, 409);
+      await audit(db, supplierId, admin, `quick_${field[0]}`, id);
+      await assertActor(db, supplierId, actor);
+      const stamp = await revision(await readRows(db, supplierId));
+      if (stamp !== await revision(rows.map(row => row.id === id ? { ...row, ...patch } : row)))
+        throw new HttpApiException('分类已变更，请刷新后重试', 409, 409);
+      assertSession(actor);
+      return { id, revision: stamp };
+    });
+  }
+
   async delete(supplierId: number, id: number, expectedValue: unknown, actor?: SupplierCategoryActor) {
     identity(supplierId); identity(id, "分类ID"); const expected = expectedRevision(expectedValue);
     return categoryWrite(this.container, async db => {

@@ -42,7 +42,22 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(refusal.predecessorCommit).toBe('b8eb3ff3dbb78d36027b7aa1fb32b6a20c3a391d');
   const copyright = JSON.parse(decoder.decode(read('test/fixtures/supplier-copyright-route-predecessor-20261214.json'))) as typeof waybill;
   expect(copyright.predecessorCommit).toBe('c2eceed526250a50348fa503a5703c99e206ad1a');
-  expect(copyright.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const fulfillment = JSON.parse(decoder.decode(read('test/fixtures/supplier-fulfillment-route-predecessor-20261215.json'))) as typeof waybill;
+  expect(fulfillment.predecessorCommit).toBe('54e8fd8b113071216e091402670c86b30d093473');
+  expect(copyright.source.current).toStrictEqual(fulfillment.source.predecessor);
+  expect(fulfillment.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const fulfillmentActions = Object.fromEntries(fulfillment.source.inverseEdits.flatMap(edit => {
+    expect(edit.before).toStrictEqual([]);
+    return edit.after.flatMap(line => {
+      const match = /^supplierapiRoutes\.(get|put)\('([^']+)', (Supplier(?:CategoryQuickEdit|Delivery|WaybillRead)\.[a-zA-Z]+)\);\n$/u.exec(line);
+      return match ? [[match[1].toUpperCase() + ' /supplierapi' + match[2], match[3]]] : [];
+    });
+  }));
+  expect(fulfillmentActions).toStrictEqual({
+    'GET /supplierapi/order/delivery/list': 'SupplierDelivery.list',
+    'GET /supplierapi/order/expr/temp': 'SupplierWaybillRead.exprTemplates',
+    'PUT /supplierapi/product/category/set_category/:id': 'SupplierCategoryQuickEdit.update',
+  });
   expect(refusal.source.current).toStrictEqual(copyright.source.predecessor);
   const branding = Object.fromEntries(copyright.source.inverseEdits.flatMap(edit => {
     expect(edit.before).toStrictEqual([]);
@@ -98,7 +113,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding } : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions } : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

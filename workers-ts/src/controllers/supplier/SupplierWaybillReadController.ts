@@ -18,12 +18,12 @@ export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) =>
   await next();
 };
 
-function input(c: C, path: string) {
+export function orderReadInput(c: C, path: 'delivery/list' | 'express/temp' | 'expr/temp' | 'sheet_info') {
   const request = c.req.raw, url = new URL(request.url);
   if (url.pathname !== '/supplierapi/order/' + path || url.search.length > 256 || request.body !== null
     || (request.headers.get('content-length') ?? '0') !== '0'
     || ['transfer-encoding', 'x-supplier-id', 'x-store-id', 'x-merchant-id'].some(name => request.headers.has(name)))
-    throw new ValidateException('供应商面单查询参数无效');
+    throw new ValidateException('供应商订单查询参数无效');
   return url.searchParams;
 }
 
@@ -43,14 +43,17 @@ async function reader(c: C) {
 }
 
 export async function sheetInfo(c: C) {
-  if (input(c, 'sheet_info').size) throw new ValidateException('读取发件设置不接受附加参数');
+  if (orderReadInput(c, 'sheet_info').size) throw new ValidateException('读取发件设置不接受附加参数');
   const read = await reader(c);
   return jsonOk(c, await read(readSheetDefaults));
 }
 
-export async function templates(c: C) {
+export const templates = (c: C) => catalog(c, 'express/temp');
+export const exprTemplates = (c: C) => catalog(c, 'expr/temp');
+
+async function catalog(c: C, path: 'express/temp' | 'expr/temp') {
   if (c.req.method !== 'GET') { c.header('Allow', 'GET'); return c.body(null, 405); }
-  const code = requestedCarrier(input(c, 'express/temp'));
+  const code = requestedCarrier(orderReadInput(c, path));
   requireInteractiveCatalogRequest(c.req.raw);
   const read = await reader(c);
   return jsonOk(c, await checkedWaybillCatalog(c.env, () => read((db, scope) => templateSource(db, scope, code))));

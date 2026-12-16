@@ -22,7 +22,7 @@
 
 上表前9条 PHP可执行源合同因 optional cascader 显式展开成为10个 TS入口，现代扩展2个。当前路由审计静态覆盖只能计新增旧 `create` 路径，不能把已注册接口的行为修复虚记成新增旧 URL 分子。
 
-旧 `PUT /product/category/set_category/:id` 的直系 Supplier controller 没有该方法，父 `crmeb/basic/BaseController` 是 Swoole Loader 密文；仅凭直系缺失不足以证明不可执行，仍不注册、不退役、不计完成。`tree/:type` 的 `sort_list_tier` 全局 helper 未能从可读源确认全部装饰字段；本批按已确认的第一方 `id/cate_name` 扁平消费与层级数据恢复，不能声称密文 helper 每个装饰字段均字节相等。
+旧 `PUT /product/category/set_category/:id` 的直系 Supplier controller 没有该方法，父 `crmeb/basic/BaseController` 是 Swoole Loader 密文；仅凭直系缺失不足以证明不可执行，当时未接入，现按下述受限合同实现。`tree/:type` 的 `sort_list_tier` 全局 helper 未能从可读源确认全部装饰字段；本批按已确认的第一方 `id/cate_name` 扁平消费与层级数据恢复，不能声称密文 helper 每个装饰字段均字节相等。
 
 ## 权威与事务
 
@@ -51,3 +51,9 @@
 - `test/supplier-product-category-frontend.test.ts`：18项真实Vue setup/HTTP与预览树测试已通过；Supplier 完整应用类型检查 `vue-tsc -p tsconfig.app.json --noEmit` 与生产 build 已通过。Browser plugin absent，regular Playwright本机preview验证桌面1440×1000、手机390×844和只读会话，完成三级新增→编辑移动→同步停用→逐级删除、双图预览、保存按钮可见及写控件隐藏；严格锁文件 `npm ci` 安装 Vue 3.5.42 后再次完整复验，页面身份/非空/无框架overlay通过，console 0错误/0警告。4张截图再次人工复核。预览明确不证明真实数据库引用与权限，临时服务器已停止。
 
 本轮最终统一源码复验：专用PG16分类HTTP **21/21**、原生并发/LOGIN **11/11** 与前端SFC **18/18** 均通过，覆盖最终审计method与旧写合同缺省隐藏状态修正。Worker unit/runtime 完整类型检查、Supplier `vue-tsc -p tsconfig.app.json --noEmit` 与生产 build 均退出0；严格锁文件重装后的桌面、手机及只读 Playwright 流程也全部通过。全批验证与源码证据汇总见 `parallel-product-catalog-migration-20261013.md`。没有生产读写、外部provider调用、提交、推送或部署；父项SUP-002仍包含其他商品类型、批量操作与真实账号发布验收，本批不关闭整个商品迁移。
+
+## 分类快捷编辑
+
+第七十一批参考本地 `4e599caa` 的受限替代合同。`PUT /supplierapi/product/category/set_category/:id` 将 ID 解释为本店分类，未确认旧请求体完全一致。必须有商品管理权，旧数字菜单不新增写权限。租户只从登录上下文取得，忽略旧调用端传来的店铺头。无查询串，JSON 限 1 KiB，只接受树或详情的 `expected_revision` 加 `cate_name` 或 `sort`，重复键拒绝。名称去除两端空白后 1 至 30 个字符，同父不可重名。排序为 0 至 1000000 的整数。
+
+持分类锁核对树版本，只改一列，返回 `{id,revision}`。版本冲突返回 409。事务内写入审计后复核账号权限和完整树，撤权或意外改动均回滚。见[合成 HTTP 测试](../test/supplier-product-category-http.test.ts)。

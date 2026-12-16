@@ -105,7 +105,7 @@ export function normalizeSupplierRoute(routePath: string): string {
 export const supplierWaybillReadGrants = ['supplier.order.view', 'supplier.config.view', 'supplier.waybill.manage'] as const;
 
 function waybillSettingsRead(method: string, route: string) {
-  return readMethod(method) && (route === 'order/sheet_info' || route === 'order/express/temp');
+  return readMethod(method) && (route === 'order/sheet_info' || route === 'order/express/temp' || route === 'order/expr/temp');
 }
 
 export const supplierOrderRefusalGrants = ['supplier.order.manage', 'supplier.refund.manage'] as const;
@@ -122,6 +122,8 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     return (readMethod(method) || method.toUpperCase() === 'PUT') && /^order\/no_refund\/(?:[1-9]\d{0,9}|:id|<id>)$/u.test(route)
       ? [...supplierOrderRefusalGrants] : null;
   }
+  if (route === 'order/delivery/list') return readMethod(method) ? ['supplier.order.view', 'supplier.order.manage'] : null;
+  if (route === 'order/expr/temp' && !readMethod(method)) return null;
   if (waybillSettingsRead(method, route)) return [...supplierWaybillReadGrants];
   if (route === 'finance/supplier_extract/cash') {
     if (readMethod(method)) return ['supplier.finance.view'];
@@ -247,6 +249,7 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
       || new RegExp(`^product/category/${identifier}/detail$`).test(route))) return ['supplier.product.view'];
     if (verb === 'POST' && route === 'product/category') return ['supplier.product.manage'];
     if (['PUT', 'DELETE'].includes(verb) && new RegExp(`^product/category/${identifier}$`).test(route)) return ['supplier.product.manage'];
+    if (verb === 'PUT' && new RegExp(`^product/category/set_category/${identifier}$`).test(route)) return ['supplier.product.manage'];
     if (verb === 'PUT' && new RegExp(`^product/category/set_show/${identifier}/(?:[01]|:is_show|<is_show>)$`).test(route)) return ['supplier.product.manage'];
     return null;
   }
@@ -324,9 +327,11 @@ function resolveRuleTokensWithMenus(
         direct.add(readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage');
         continue;
       }
-      // These two URLs historically matched the generic order reader. Existing
-      // menu IDs must never become a config grant or a waybill writer.
-      const required = waybillSettingsRead(method, normalizeSupplierRoute(menu.apiUrl))
+      const path = normalizeSupplierRoute(menu.apiUrl);
+      // A formerly unknown mutation cannot turn numeric menu IDs into product managers.
+      if (path.startsWith('product/category/set_category/')) continue;
+      // Former generic GET menus cannot grant config, dispatch or waybill management.
+      const required = waybillSettingsRead(method, path) || (readMethod(method) && path === 'order/delivery/list')
         ? ['supplier.order.view'] : requiredSupplierPermissions(method, menu.apiUrl);
       for (const key of required ?? []) direct.add(key);
     }

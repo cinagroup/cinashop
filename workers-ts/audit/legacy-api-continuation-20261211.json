@@ -2,7 +2,7 @@
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "0a177be40f5b800fb2fb4b34c0426b7d7728166dc805f88e2960e3746b77d46e",
-  "supplierRoutesSha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
+  "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3535,
-    "matched": 1581,
-    "executableMatched": 1560,
+    "ts": 3538,
+    "matched": 1584,
+    "executableMatched": 1563,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 307
+    "actionableMissing": 304
   },
   "adminClient": {
     "callSites": 831,
@@ -1134,22 +1134,25 @@
       },
       "after": {
         "php": 182,
-        "ts": 226,
-        "matched": 147,
-        "executableMatched": 147,
+        "ts": 229,
+        "matched": 150,
+        "executableMatched": 150,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 23
+        "actionableMissing": 20
       },
       "addedExecutable": {
         "GET /supplierapi/copyright": "SupplierCopyright.read",
+        "GET /supplierapi/order/delivery/list": "SupplierDelivery.list",
+        "GET /supplierapi/order/expr/temp": "SupplierWaybillRead.exprTemplates",
         "GET /supplierapi/order/express/temp": "SupplierWaybillRead.templates",
         "GET /supplierapi/order/invoice/chart": "SupplierInvoiceRead.chart",
         "GET /supplierapi/order/invoice/list": "SupplierInvoiceRead.list",
         "GET /supplierapi/order/invoice_order_info/:id": "SupplierInvoiceRead.orderInfo",
         "GET /supplierapi/order/no_refund/:id": "SupplierOrderRefusal.form",
         "GET /supplierapi/order/sheet_info": "SupplierWaybillRead.sheetInfo",
-        "PUT /supplierapi/order/no_refund/:id": "SupplierOrderRefusal.save"
+        "PUT /supplierapi/order/no_refund/:id": "SupplierOrderRefusal.save",
+        "PUT /supplierapi/product/category/set_category/:id": "SupplierCategoryQuickEdit.update"
       },
       "retired": [
         "DELETE /supplierapi/product/reply/:id",
@@ -1172,8 +1175,6 @@
         "GET /supplierapi/captcha_store",
         "GET /supplierapi/code",
         "GET /supplierapi/index",
-        "GET /supplierapi/order/delivery/list",
-        "GET /supplierapi/order/expr/temp",
         "GET /supplierapi/order/hand/batch_delivery",
         "GET /supplierapi/order/offline_scan",
         "GET /supplierapi/order/order_dump/:order_id",
@@ -1188,8 +1189,7 @@
         "POST /supplierapi/ajcheck",
         "POST /supplierapi/order/dels",
         "POST /supplierapi/order/invoice/set/:id",
-        "PUT /supplierapi/order/refund_integral/:id",
-        "PUT /supplierapi/product/category/set_category/:id"
+        "PUT /supplierapi/order/refund_integral/:id"
       ],
       "openContractSubsetByDocument": {
         "supplier-api-remaining-evidence.md": [
@@ -1198,8 +1198,6 @@
           "GET /supplierapi/captcha_store",
           "GET /supplierapi/code",
           "GET /supplierapi/index",
-          "GET /supplierapi/order/delivery/list",
-          "GET /supplierapi/order/expr/temp",
           "GET /supplierapi/order/hand/batch_delivery",
           "GET /supplierapi/order/offline_scan",
           "GET /supplierapi/order/order_dump/:order_id",
@@ -1214,8 +1212,7 @@
           "POST /supplierapi/ajcheck",
           "POST /supplierapi/order/dels",
           "POST /supplierapi/order/invoice/set/:id",
-          "PUT /supplierapi/order/refund_integral/:id",
-          "PUT /supplierapi/product/category/set_category/:id"
+          "PUT /supplierapi/order/refund_integral/:id"
         ]
       }
     },

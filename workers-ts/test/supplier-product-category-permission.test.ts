@@ -9,6 +9,7 @@ describe('supplier category exact permission contracts', () => {
     for (const path of reads) for (const method of ['GET', 'HEAD']) expect(requiredSupplierPermissions(method, `/supplierapi/${path}`)).toEqual(['supplier.product.view']);
   });
   it('requires product management for each actual mutation', () => {
+    expect(requiredSupplierPermissions('PUT', 'product/category/set_category/12')).toEqual(['supplier.product.manage']);
     for (const [method, path] of [['POST', 'product/category'], ['PUT', 'product/category/12'],
       ['DELETE', 'product/category/12'], ['PUT', 'product/category/set_show/12/0'], ['PUT', 'product/category/set_show/12/1']]) {
       expect(requiredSupplierPermissions(method, path)).toEqual(['supplier.product.manage']);
@@ -16,7 +17,7 @@ describe('supplier category exact permission contracts', () => {
     expect(requiredSupplierPermissions('PUT', 'product/category/set_show/:id/:is_show')).toEqual(['supplier.product.manage']);
     expect(requiredSupplierPermissions('GET', 'product/category/:id')).toEqual(['supplier.product.view']);
   });
-  it('denies unproved quick-edit, extra children and wrong mutation verbs', () => {
+  it('denies quick-edit reads, extra children and wrong mutation verbs', () => {
     for (const [method, path] of [['GET', 'product/category/set_category/12'], ['GET', 'product/category/set_show/12/1'],
       ['POST', 'product/category/set_show/12/1'], ['PATCH', 'product/category/12'], ['DELETE', 'product/category/create'],
       ['PUT', 'product/category/set_show/12/2'], ['GET', 'product/category/12/extra'], ['POST', 'product/category/tree'],

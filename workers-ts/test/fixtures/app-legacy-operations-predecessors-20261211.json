@@ -525,9 +525,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 28931,
-        "sha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
-        "gitBlobSha1": "03b728c2b037d2ac24c4e559594fc6548d244b2c"
+        "bytes": 29530,
+        "sha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
+        "gitBlobSha1": "7a72dcc94c51d85f8434562f46581afbe370f33e"
       },
       "predecessor": {
         "bytes": 27477,
@@ -537,42 +537,42 @@
       "inverseEdits": [
         {
           "offset": 504,
-          "afterBytes": 370,
+          "afterBytes": 562,
           "beforeUtf8": ""
         },
         {
-          "offset": 6254,
-          "afterBytes": 335,
+          "offset": 6446,
+          "afterBytes": 499,
           "beforeUtf8": ""
         },
         {
-          "offset": 6680,
+          "offset": 7036,
           "afterBytes": 83,
           "beforeUtf8": ""
         },
         {
-          "offset": 8535,
+          "offset": 8891,
           "afterBytes": 72,
           "beforeUtf8": ""
         },
         {
-          "offset": 8781,
+          "offset": 9137,
           "afterBytes": 61,
           "beforeUtf8": ""
         },
         {
-          "offset": 23374,
+          "offset": 23730,
           "afterBytes": 148,
           "beforeUtf8": ""
         },
         {
-          "offset": 24847,
+          "offset": 25203,
           "afterBytes": 233,
           "beforeUtf8": ""
         },
         {
-          "offset": 25402,
-          "afterBytes": 152,
+          "offset": 25758,
+          "afterBytes": 395,
           "beforeUtf8": ""
         }
       ],
@@ -2370,9 +2370,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
       "current": {
-        "bytes": 23020,
-        "sha256": "ec4b79eedd99bfe86c41f2434a940cdc40d07db1deb264858c85acaf08cb6131",
-        "gitBlobSha1": "172fae79df2777166092ace42dc5ef16ffbb06e2"
+        "bytes": 23559,
+        "sha256": "f710c2f48edb5f9e43d593483c8a2875d81792e0b86798eae3e4e4ee6a15ec98",
+        "gitBlobSha1": "e19cf0f1d2629f484a8636527987772152c9dd15"
       },
       "predecessor": {
         "bytes": 21624,
@@ -2382,17 +2382,22 @@
       "inverseEdits": [
         {
           "offset": 4071,
-          "afterBytes": 516,
+          "afterBytes": 547,
           "beforeUtf8": ""
         },
         {
-          "offset": 4812,
-          "afterBytes": 365,
+          "offset": 4843,
+          "afterBytes": 560,
           "beforeUtf8": ""
         },
         {
-          "offset": 18423,
-          "afterBytes": 588,
+          "offset": 15463,
+          "afterBytes": 135,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 18784,
+          "afterBytes": 766,
           "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
         }
       ],
@@ -2416,6 +2421,29 @@
           }
         ]
       }
+    },
+    {
+      "index": 3674,
+      "chunkStart": 3648,
+      "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+      "file": "workers-ts/src/services/supplier/SupplierProductCategoryService.ts",
+      "current": {
+        "bytes": 27833,
+        "sha256": "3588bebc4d405f1781c5eae03640f2741728707961c8861b9e5bac3d4b56ffb8",
+        "gitBlobSha1": "fce75d04e4480277440f3d7284cec43d46995e00"
+      },
+      "predecessor": {
+        "bytes": 25368,
+        "sha256": "1c63659fd8fe972ba36b694e47548320968e12836d29ec75fd3c2c8501f5d45f",
+        "gitBlobSha1": "4f22b7fba0b1083d34eec071bcbfc0ee2efe704c"
+      },
+      "inverseEdits": [
+        {
+          "offset": 22090,
+          "afterBytes": 2465,
+          "beforeUtf8": ""
+        }
+      ]
     },
     {
       "index": 3697,
@@ -2771,6 +2799,62 @@
           "offset": 14488,
           "afterBytes": 380,
           "beforeUtf8": "          expect(legacy.response.status).toBe(200); expect(legacy.body).toMatchObject({ status: prefix === '/adminapi' ? 501 : 404, data: null });\n"
+        }
+      ]
+    },
+    {
+      "index": 5741,
+      "chunkStart": 5728,
+      "chunkEntriesSha256": "5e3941ba563e4d574ead95f6b7c1d585e713cd98e4b702f64039bc7769ce64db",
+      "file": "workers-ts/test/supplier-product-category-http.test.ts",
+      "current": {
+        "bytes": 25728,
+        "sha256": "38f5bdd55a664d383112524eb313df4eb1ae1e4d1e61b7b89ed02bd94063dbd0",
+        "gitBlobSha1": "65bfbf26443551e7797ae0a812ef08c0ad0d44e8"
+      },
+      "predecessor": {
+        "bytes": 21562,
+        "sha256": "aa8d75d7a4ef112622a4300a67a0b1b0a7a21ee31b61e091a60b71ad46d5f407",
+        "gitBlobSha1": "b1d6331d63ae6982a2c1a5e42da07cc9b8636439"
+      },
+      "inverseEdits": [
+        {
+          "offset": 667,
+          "afterBytes": 96,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6156,
+          "afterBytes": 4070,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 5742,
+      "chunkStart": 5728,
+      "chunkEntriesSha256": "5e3941ba563e4d574ead95f6b7c1d585e713cd98e4b702f64039bc7769ce64db",
+      "file": "workers-ts/test/supplier-product-category-permission.test.ts",
+      "current": {
+        "bytes": 2150,
+        "sha256": "2250ede43a7115d1f4a6804ca7d8f6970791cd0926180a664cce45624c00ac7f",
+        "gitBlobSha1": "23f490ce559c413fd7c9212f68294c66828e7bf1"
+      },
+      "predecessor": {
+        "bytes": 2032,
+        "sha256": "e1283a261e483065931298ae3c12576592971da5163eacd8a35ac266fab9d9b5",
+        "gitBlobSha1": "1e0d7e2a3106fec6277d4b118871f7dd174ddb9a"
+      },
+      "inverseEdits": [
+        {
+          "offset": 878,
+          "afterBytes": 121,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1565,
+          "afterBytes": 81,
+          "beforeUtf8": "  it('denies unproved quick-edit, extra children and wrong mutation verbs', () => {\n"
         }
       ]
     }

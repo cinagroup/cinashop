@@ -7,6 +7,7 @@ import { errorHandler } from "../src/middleware/error";
 import { storeProduct, storeProductCategory, storeProductRelation, systemAdmin, systemLog, systemMenus, systemRole, systemSupplier } from "../src/models/schema";
 import { supplierapiRoutes } from "../src/routes/supplierapi";
 import { SupplierProductCategoryService } from "../src/services/supplier/SupplierProductCategoryService";
+import { SupplierPermissionService } from '../src/services/supplier/SupplierPermissionService';
 import { createToken, md5 } from "../src/utils/jwt";
 import * as cache from "../src/utils/cache";
 import { financePostgres } from "./helpers/financePostgres";
@@ -85,6 +86,62 @@ describe("Supplier complete category contracts through actual JWT, RBAC and SQL"
   }
   async function stamp() { return (await request(`${base}/tree`)).body.data[0].revision as string; }
   const writes = () => f.db.select().from(systemLog).orderBy(systemLog.id);
+
+  it('quick edits a single field with a fresh tree revision and leaves hierarchy and products alone', async () => {
+    const path = `${base}/set_category/101`, expected_revision = await stamp();
+    const before = await f.db.select().from(storeProductCategory).orderBy(storeProductCategory.id);
+    const links = await f.db.select().from(storeProductRelation).orderBy(storeProductRelation.id);
+    const renamed = await request(path, 'manager', 'PUT', { expected_revision, cate_name: ' 新子类 ' });
+    expect(renamed.body.status, renamed.body.msg).toBe(200);
+    expect(renamed.body.data.revision).toBe(await stamp());
+    expect((await request(path, 'manager', 'PUT', { expected_revision, sort: 0 })).body.status).toBe(409);
+    expect((await request(path, 'manager', 'PUT', { expected_revision: await stamp(), sort: 0 })).body.status).toBe(200);
+    expect(await f.db.select().from(storeProductCategory).orderBy(storeProductCategory.id)).toEqual(
+      before.map(row => row.id === 101 ? { ...row, cateName: '新子类', sort: 0 } : row));
+    expect(await f.db.select().from(storeProductRelation).orderBy(storeProductRelation.id)).toEqual(links);
+    expect((await writes()).map(row => row.action)).toEqual(['category.quick_cate_name;supplier=20;category=101', 'category.quick_sort;supplier=20;category=101']);
+  });
+
+  it.each([
+    ['UPDATE system_admin SET status=0 WHERE id=21', 'revoked'],
+    ['UPDATE store_product_category SET sort=900 WHERE id=110', 'mutated'],
+  ])('rolls back both quick edits and audit when a trigger intervenes (%s)', async (change, reason) => {
+    const expected_revision = await stamp();
+    await f.exec(`CREATE FUNCTION category_fixture_after_log() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN ${change}; RETURN NEW; END $$;
+      CREATE TRIGGER category_fixture_after_log AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION category_fixture_after_log()`);
+    try {
+      const result = await request(`${base}/set_category/101`, 'manager', 'PUT', { expected_revision, sort: 33 });
+      if (reason === 'mutated') expect(result.body.status).toBe(409);
+      else expect(result.body.msg).toContain('权限已变更');
+      expect(await stamp()).toBe(expected_revision);
+      expect(await writes()).toEqual([]);
+    } finally {
+      await f.exec('DROP TRIGGER category_fixture_after_log ON system_log; DROP FUNCTION category_fixture_after_log()');
+    }
+  });
+
+  it('denies legacy numeric shortcuts, cross-scope targets and mixed or unsafe patches without writing', async () => {
+    const path = `${base}/set_category/100`, expected_revision = await stamp();
+    await f.db.insert(systemMenus).values({ id: 801, type: 4, authType: 2, access: 1, methods: 'PUT', apiUrl: path });
+    expect(await new SupplierPermissionService(f.db).resolveManyRulePermissionKeys(['801'])).toEqual([[]]);
+    for (const role of ['anonymous', 'reader', 'unrelated', 'other'] as const) {
+      expect((await request(path, role, 'PUT', { expected_revision, sort: 2 })).body.status).not.toBe(200);
+    }
+    for (const target of [200, 300, 400]) expect((await request(`${base}/set_category/${target}`, 'manager', 'PUT',
+      { expected_revision, sort: 2 })).body.status).toBe(404);
+    for (const patch of [{ pid: 110 }, { is_show: 0 }, { sort: 1, cate_name: 'A' }, { relation_id: 30, sort: 1 },
+      { cate_name: '父类B' }, { cate_name: ' ' }, { sort: -1 }, { sort: 0.5 }, { sort: null }, { sort: 1000001 }]) {
+      expect((await request(path, 'manager', 'PUT', { expected_revision, ...patch })).body.status).toBe(400);
+    }
+    expect((await request(path, 'manager', 'PUT', { sort: 2 })).body.status).toBe(400);
+    const duplicate = await app.request(path, { method: 'PUT', headers: {
+      Authorization: `Bearer ${tokens.manager}`, 'Content-Type': 'application/json',
+    }, body: `{"expected_revision":"${expected_revision}","sort":2,"\\u0073ort":3}` }, env);
+    expect(await duplicate.json()).toMatchObject({ status: 400 });
+    expect(await stamp()).toBe(expected_revision);
+    expect(await writes()).toEqual([]);
+  });
 
   it("separates legacy lazy list/date DTO from the complete modern tree and bare detail", async () => {
     const legacy = await request(`${base}?type=0&relation_id=30&supplierId=30`, "reader");
