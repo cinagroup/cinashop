@@ -14,3 +14,5 @@ export const stair = read('stair');
 export const stairStatistics = read('stairStatistics');
 export const spread = read('spread');
 export const exportRoster = read('export');
+export const orders = read('orders');
+export const orderStatistics = read('orderStatistics');

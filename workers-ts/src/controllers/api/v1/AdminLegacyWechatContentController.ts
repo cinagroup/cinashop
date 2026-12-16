@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { AdminLegacyWechatContentService } from '@/services/admin/AdminLegacyWechatContentService';
+import { readLegacyMemberCards } from '@/services/admin/AdminLegacyWechatMemberCardRead';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
@@ -15,6 +16,14 @@ function empty(c: C) {
   const request = c.req.raw, length = request.headers.get('content-length');
   if (request.body !== null || request.headers.has('transfer-encoding') || (length !== null && length !== '0'))
     throw new ValidateException('操作不接受正文');
+}
+
+export async function cards(c: C) {
+  if (new URL(c.req.url).search || ['x-store-id', 'x-supplier-id', 'x-merchant-id'].some(key => c.req.raw.headers.has(key)))
+    throw new ValidateException('公众号会员卡不接受查询参数或租户选择');
+  return jsonOk(c, await readLegacyMemberCards(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }));
 }
 
 export async function newsList(c: C) {

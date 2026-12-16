@@ -7,6 +7,8 @@ import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-au
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {restoreD313LegacyBrowserEntryAdminReport as restore} from './helpers/legacyBrowserEntryAdminAudit';
 import {
+  restoreGroupHistoryReport, restoreOrderImagesReport,
+  projectWaybillCouponPredecessor, restoreWaybillCouponReport, restoreD336Integration, restoreCardTemplateReport, restoreChatStatisticsReport,
   restoreLegacyImageBase64Report, projectLegacyImageBase64Predecessor,
   restoreAdminLegacyOperationsReport, projectAdminLegacyOperationsPredecessor,
   restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor,
@@ -199,7 +201,7 @@ it('verifies every new executable Admin operation against the frozen authority a
   const original = previous.backend.registeredRoutes;
   const inserted = new Set<number>();
   const paths = new Set<string>();
-  const physical = readFileSync(resolve(root, current.backend.file), 'utf8').split('\n');
+  const physical = projectWaybillCouponPredecessor(current.backend.file, readFileSync(resolve(root, current.backend.file), 'utf8')).split('\n');
   for (const { index, route } of operations.report.insertions) {
     expect(current.backend.registeredRoutes[index]).toStrictEqual(route);
     expect(route.availability).toBe('executable');
@@ -220,7 +222,7 @@ it('verifies every new executable Admin operation against the frozen authority a
   expect(current.counts).toStrictEqual(previous.counts);
   for (const row of operations.sources) {
     const input = readFileSync(resolve(root, row.file), 'utf8'), prior = d336Source(row.file, input);
-    expect(sha(Buffer.from(input))).toBe(row.current.sha256);
+    expect(sha(Buffer.from(projectWaybillCouponPredecessor(row.file, input)))).toBe(row.current.sha256);
     expect(sha(Buffer.from(prior))).toBe(row.predecessor.sha256);
     for (const corrupt of [input.slice(1), input + '\n', prior]) {
       expect(() => d336Source(row.file, corrupt)).toThrow('complete current source differs');
@@ -235,11 +237,50 @@ it('verifies every new executable Admin operation against the frozen authority a
     expect(() => restoreAdminLegacyOperationsReport(encode(bad))).toThrow('complete current source differs');
 });
 
+it('binds four explicit template reads and the consumer coupon suffix to the prior full report', () => {
+  const report = physicalLive();
+  const previous = JSON.parse(decodeMembershipAuditBytes(restoreD336Integration(encode(report)))) as typeof report;
+  const integrated = JSON.parse(decodeMembershipAuditBytes(restoreCardTemplateReport(encode(report)))) as typeof report;
+  expect(integrated.backend.registeredRoutes.length - previous.backend.registeredRoutes.length).toBe(64);
+  const card = JSON.parse(decodeMembershipAuditBytes(restoreChatStatisticsReport(encode(report)))) as typeof report;
+  expect(card.backend.registeredRoutes.length - integrated.backend.registeredRoutes.length).toBe(1);
+  const chat = JSON.parse(decodeMembershipAuditBytes(restoreGroupHistoryReport(encode(report)))) as typeof report;
+  expect(chat.backend.registeredRoutes.length - card.backend.registeredRoutes.length).toBe(1);
+  const groups = JSON.parse(decodeMembershipAuditBytes(restoreOrderImagesReport(encode(report)))) as typeof report;
+  expect(groups.backend.registeredRoutes.length - chat.backend.registeredRoutes.length).toBe(8);
+  expect(report.backend.registeredRoutes.length - groups.backend.registeredRoutes.length).toBe(6);
+  expect(report.backend.registeredRoutes.filter(r => r.handler.startsWith('AdminOrderImages.')).map(r => r.method))
+    .toEqual(['GET', 'GET', 'POST', 'PUT', 'PUT', 'DELETE']);
+  expect(report.backend.registeredRoutes.filter(r => r.handler.startsWith('AdminGroupHistory.')).map(r => r.path)).toEqual(
+    ['order', 'poster', 'seckill', 'usermenu'].flatMap(name => [`/setting/${name}_data/header`, `/setting/${name}_data`]));
+  expect(report.backend.registeredRoutes.filter(r => r.path === '/work/group_chat/statistics')).toEqual([
+    expect.objectContaining({ method: 'GET', handler: 'AdminWorkHistory.statistics', availability: 'executable' }),
+  ]);
+  expect(report.backend.registeredRoutes.filter(r => r.path === '/export/storeProductCardTemplate')).toEqual([
+    expect.objectContaining({ method: 'GET', handler: 'AdminLegacyProductExport.storeProductCardTemplate', availability: 'executable' }),
+  ]);
+  const routes = report.backend.registeredRoutes.filter(r => r.handler.startsWith('AdminLegacyWaybill.') && r.path.endsWith('/temp'));
+  expect(routes.map(r => [r.method, r.path, r.availability])).toEqual([
+    '/order/express/temp', '/order/expr/temp', '/supplier/order/express/temp', '/supplier/order/expr/temp',
+  ].map(path => ['GET', path, 'executable']));
+  const native = readFileSync(resolve(root, report.backend.file), 'utf8').split('\n');
+  for (const row of routes) {
+    expect(native[row.line - 1]).toContain('privateExactAdminRead,');
+    expect(native[row.line - 1]).toContain(`adminAuth, ${row.handler});`);
+  }
+  expect(sha(restoreWaybillCouponReport(encode(report)))).toBe('2b273b7613a150eaf2d8e186901a4630701f1d5f82f34e9b3d850fb6cbced81a');
+  routes[0]!.handler = 'changed';
+  expect(() => restoreWaybillCouponReport(encode(report))).toThrow('complete current source differs');
+});
+
 it('binds the image POST to exactly one changed v1 digest and the full previous Admin operation inventory', () => {
-  const current = physicalLive(), previous = operationsLive();
+  const current = JSON.parse(decodeMembershipAuditBytes(restoreWaybillCouponReport(encode(physicalLive())))) as ReturnType<typeof physicalLive>;
+  const previous = operationsLive();
   const file = 'workers-ts/src/routes/v1/index.ts';
-  const native = readFileSync(resolve(root, file), 'utf8');
-  const before = projectLegacyImageBase64Predecessor(file, native);
+  const actual = readFileSync(resolve(root, file), 'utf8');
+  const native = projectWaybillCouponPredecessor(file, actual);
+  expect(actual).toBe(native + "v1Routes.post('/coupon/receive/batch', authMiddleware({ force: true }), UserActivityController.couponReceiveBatch);\n");
+  const before = projectLegacyImageBase64Predecessor(file, actual);
   const suffix = "import * as LegacyImageBase64 from '@/controllers/api/v1/LegacyImageBase64Controller';\n"
     + "v1Routes.post('/image_base64', LegacyImageBase64.convert);\n";
   expect(native).toBe(before + suffix);

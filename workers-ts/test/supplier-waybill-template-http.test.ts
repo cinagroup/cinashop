@@ -44,6 +44,7 @@ it('binds the carrier selector to the archived order client and keeps the two le
   expect(action('/supplierapi/order/expr/temp')).toEqual(['v1.order.StoreOrder/expr_temp']);
   const mounted = supplierapiRoutes.routes.filter(row => row.method === 'GET').map(row => row.path);
   expect(mounted.filter(row => row === '/order/express/temp')).toHaveLength(1);
+  expect(mounted.filter(row => row === '/order/expr/temp')).toHaveLength(1);
   expect(mounted.indexOf('/order/express/temp')).toBeLessThan(mounted.indexOf('/order/express/:id'));
 });
 
@@ -114,10 +115,10 @@ describe('Supplier waybill template lookup through the registered order route', 
   });
   afterAll(async () => { vi.restoreAllMocks(); await f?.close(); });
 
-  async function request(id = 72, suffix = query, method = 'GET', extra = {}) {
+  async function request(id = 72, suffix = query, method = 'GET', extra = {}, endpoint = path) {
     const headers = new Headers(extra);
     if (id) headers.set('Authorization', 'Bearer ' + tokens.get(id));
-    const response = await app.request(path + suffix, { method, headers }, env);
+    const response = await app.request(endpoint + suffix, { method, headers }, env);
     expect(response.headers.get('cache-control')).toContain('private, no-store');
     expect(response.headers.get('referrer-policy')).toBe('no-referrer');
     return response;
@@ -132,6 +133,31 @@ describe('Supplier waybill template lookup through the registered order route', 
     return result;
   }
   const setPrinter = (value: string) => f.db.update(storeConfig).set({ value }).where(eq(storeConfig.id, 51));
+
+  const expr = (id = 72, suffix = query, extra = {}) =>
+    request(id, suffix, 'GET', extra, '/supplierapi/order/expr/temp').then(r => r.json<{ status: number; data: unknown }>());
+
+  it('limits expr/temp to the safe catalog and uses only the authenticated tenant printer', async () => {
+    const before = await f.db.select().from(storeConfig).orderBy(storeConfig.id);
+    expect(await expr()).toEqual(expected);
+    expect(await expr(81)).toEqual(expected);
+    expect(queries().map(([, init]) => new Headers(init?.headers).get('version'))).toEqual([null, 'v1.1']);
+    expect(await f.db.select().from(storeConfig).orderBy(storeConfig.id)).toEqual(before);
+  });
+
+  it('blocks unauthorized or ambiguous expr/temp requests before provider access', async () => {
+    for (const id of [0, 1, 2, 73, 74, 75, 76, 77]) expect((await expr(id)).data).toBeNull();
+    for (const suffix of ['', '?com=UNKNOWN', query + '&com=SF_01', query + '&supplier_id=8', query + '&siid=PRINTER007'])
+      expect((await expr(72, suffix)).status).toBe(400);
+    expect((await expr(72, query, { 'Content-Length': '1' })).status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('does not disclose expr/temp results after a printer change during lookup', async () => {
+    duringQuery = async () => setPrinter('"CHANGED007"');
+    expect(await expr()).toMatchObject({ status: 409, data: null });
+    expect(queries()).toHaveLength(1);
+  });
 
   it('matches temp ahead of :id and selects the protocol by the current supplier printer only', async () => {
     const before = await f.db.select().from(storeConfig).orderBy(storeConfig.id);

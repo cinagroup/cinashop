@@ -1,0 +1,180 @@
+{
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 197179,
+        "sha256": "afaab0ffb6f20875f797257d47146eea14d523ae615a2c25570a7215c82e41fa",
+        "gitBlobSha1": "66212af59ed3716794922dbb8f4f27bf97f110d7"
+      },
+      "predecessor": {
+        "bytes": 196224,
+        "sha256": "3025984bf6131ab18a4a6e8770f82007189fafc35f22fcbb7a11ddd6cf0c2a15",
+        "gitBlobSha1": "ea875de4342c04bfb9e0d61ed18f1117ea3880d1"
+      },
+      "inverseEdits": [
+        {
+          "offset": 7228,
+          "afterBase64": "aW1wb3J0ICogYXMgQWRtaW5Hcm91cEhpc3RvcnkgZnJvbSAnQC9jb250cm9sbGVycy9hcGkvdjEvQWRtaW5Hcm91cEhpc3RvcnlDb250cm9sbGVyJzsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97017,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy9vcmRlcl9kYXRhL2hlYWRlcicsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkdyb3VwSGlzdG9yeS5vcmRlcik7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97126,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy9vcmRlcl9kYXRhJywgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluR3JvdXBIaXN0b3J5Lm9yZGVyKTsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97228,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy9wb3N0ZXJfZGF0YS9oZWFkZXInLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5Hcm91cEhpc3RvcnkucG9zdGVyKTsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97339,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy9wb3N0ZXJfZGF0YScsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkdyb3VwSGlzdG9yeS5wb3N0ZXIpOwo=",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97443,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy9zZWNraWxsX2RhdGEvaGVhZGVyJywgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluR3JvdXBIaXN0b3J5LnNlY2tpbGwpOwo=",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97556,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy9zZWNraWxsX2RhdGEnLCBwcml2YXRlRXhhY3RBZG1pblJlYWQsIGFkbWluQXV0aCwgQWRtaW5Hcm91cEhpc3Rvcnkuc2Vja2lsbCk7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97662,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy91c2VybWVudV9kYXRhL2hlYWRlcicsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkdyb3VwSGlzdG9yeS51c2VybWVudSk7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97777,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy91c2VybWVudV9kYXRhJywgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluR3JvdXBIaXN0b3J5LnVzZXJtZW51KTsK",
+          "beforeBase64": ""
+        }
+      ]
+    }
+  ],
+  "report": {
+    "current": {
+      "bytes": 868721,
+      "sha256": "e2d04a9fdf1f1552de4cc34306a0c8bb3e759918f4472b11c70a5b92925c14f8",
+      "gitBlobSha1": "e283569206830183ced899c2db0b3905decf955c"
+    },
+    "predecessor": {
+      "bytes": 867180,
+      "sha256": "b712b049c6fc508dc6ebdc28ce61d1d0a5326b830b89c2de9baa85d1644deb69",
+      "gitBlobSha1": "689559f6fa78d7c21915dd909bf96a1dd4209935"
+    },
+    "routeFile": "workers-ts/src/routes/adminapi.ts",
+    "currentBackendSha256": "afaab0ffb6f20875f797257d47146eea14d523ae615a2c25570a7215c82e41fa",
+    "predecessorBackendSha256": "3025984bf6131ab18a4a6e8770f82007189fafc35f22fcbb7a11ddd6cf0c2a15",
+    "currentRouteCount": 2512,
+    "predecessorRouteCount": 2504,
+    "insertions": [
+      {
+        "index": 683,
+        "route": {
+          "method": "GET",
+          "path": "/setting/order_data/header",
+          "line": 1152,
+          "handler": "AdminGroupHistory.order",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 684,
+        "route": {
+          "method": "GET",
+          "path": "/setting/order_data",
+          "line": 1153,
+          "handler": "AdminGroupHistory.order",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 685,
+        "route": {
+          "method": "GET",
+          "path": "/setting/poster_data/header",
+          "line": 1154,
+          "handler": "AdminGroupHistory.poster",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 686,
+        "route": {
+          "method": "GET",
+          "path": "/setting/poster_data",
+          "line": 1155,
+          "handler": "AdminGroupHistory.poster",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 687,
+        "route": {
+          "method": "GET",
+          "path": "/setting/seckill_data/header",
+          "line": 1156,
+          "handler": "AdminGroupHistory.seckill",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 688,
+        "route": {
+          "method": "GET",
+          "path": "/setting/seckill_data",
+          "line": 1157,
+          "handler": "AdminGroupHistory.seckill",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 689,
+        "route": {
+          "method": "GET",
+          "path": "/setting/usermenu_data/header",
+          "line": 1158,
+          "handler": "AdminGroupHistory.usermenu",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 690,
+        "route": {
+          "method": "GET",
+          "path": "/setting/usermenu_data",
+          "line": 1159,
+          "handler": "AdminGroupHistory.usermenu",
+          "availability": "executable"
+        }
+      }
+    ],
+    "retainedRouteLineShifts": [
+      [
+        0,
+        683,
+        1
+      ],
+      [
+        683,
+        1586,
+        9
+      ],
+      [
+        1586,
+        2504,
+        0
+      ]
+    ]
+  }
+}

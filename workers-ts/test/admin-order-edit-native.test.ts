@@ -155,3 +155,33 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('Admin desktop si
     expect(await s.f.db.select().from(orderNotificationDelivery)).toHaveLength(2);expect(await s.f.db.select().from(systemMessage)).toHaveLength(2);
   }),120000);
 });
+
+describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('Platform management of an explicitly owned supplier parcel', () => {
+  it('commits a supplier-scoped price change through the protected admin ledger and rejects a stale revision', async () => withEditScenario(async s => {
+    const id = 820003, endpoint = '/adminapi/supplier/order/';
+    await s.seed(id, '7039');
+    await s.f.db.update(storeOrder).set({ supplierId: 7, totalNum: 2, totalPrice: '12.00', payPrice: '10.00' })
+      .where(eq(storeOrder.id, id));
+    await s.f.db.insert(storeOrderCartInfo).values({ oid: id, uid: 11, type: 2, relationId: 7, productId: 70,
+      cartId: '205', cartNum: 2, surplusNum: 2, splitSurplusNum: 2, cartInfo: JSON.stringify({ product: { id: 70, supplier_id: 7 } }) });
+    const manager = s.token('manager');
+    expect((await s.request('GET', endpoint + 'edit/' + id, undefined, manager)).status).not.toBe(200);
+    await s.f.db.update(systemRole).set({ rules: 'supplier_order_edit.manage,order.manage,supplier_directory.view' })
+      .where(eq(systemRole.id, 820001));
+    const opened = await s.request('GET', endpoint + 'edit/' + id, undefined, manager);
+    expect(opened.status, opened.msg).toBe(200);
+    expect(opened.data).toMatchObject({ supplier_id: 7, action: '/supplier/order/update/820003', values: { order_id: '7039' } });
+    const body = { ...opened.data.values, pay_price: '7.00', revision: opened.data.revision };
+    const changed = await s.request('PUT', endpoint + 'update/' + id, body, manager);
+    expect(changed.status, changed.msg).toBe(200);
+    const [after] = await s.f.db.select().from(storeOrder).where(eq(storeOrder.id, id));
+    expect(after).toMatchObject({ supplierId: 7, payPrice: '7.00', changePrice: '3.00', paid: 0 });
+    expect(await s.f.exec('SELECT actor_id,supplier_id,order_id,state FROM admin_order_edit_operation_v1 WHERE order_id=820003'))
+      .toEqual([{ actor_id: 102, supplier_id: 7, order_id: id, state: 'committed' }]);
+    expect(await s.f.exec('SELECT change_type FROM store_order_status WHERE oid=820003')).toEqual([{ change_type: 'order_edit' }]);
+    expect(await s.f.exec('SELECT event_type FROM store_order_outbox WHERE aggregate_id=820003')).toEqual([{ event_type: 'order.price.revision' }]);
+    const committed = await s.snapshot();
+    expect((await s.request('PUT', endpoint + 'update/' + id, body, manager)).status).toBe(409);
+    expect(await s.snapshot()).toEqual(committed);
+  }), 120000);
+});

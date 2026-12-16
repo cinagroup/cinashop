@@ -67,7 +67,60 @@ if (templates.schema !== 'supplier-waybill-template-route-predecessor/v1' || tem
     !templates.source.inverseEdits.every(edit => edit.after.length === 1 && edit.before.length === 0))
   throw Error('Supplier template exact route predecessor scope differs');
 
+const deliveryRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-delivery-list-route-predecessor-20261214.json'));
+if (sha(deliveryRaw) !== 'ba7c8127a1babb6d783ee2bab8d9861b4134e154e080a62019708545ea017a21')
+  throw Error('Supplier delivery immutable route predecessor proof differs');
+const delivery = JSON.parse(deliveryRaw.toString('utf8'));
+if (delivery.schema !== 'supplier-delivery-list-route-predecessor/v1' || delivery.source.file !== file ||
+    delivery.predecessorCommit !== 'c605c71c6caba0ce991e49d5dbaa32e039c96d45' ||
+    delivery.predecessorTree !== '5a9b447ede0942bc69a3a3aee02fe503dedc8cca' ||
+    JSON.stringify(delivery.source.predecessor) !== JSON.stringify(templates.source.current) ||
+    delivery.source.inverseEdits.length !== 3 ||
+    !delivery.source.inverseEdits.every(edit => edit.after.length === 1 && edit.before.length === 0))
+  throw Error('Supplier delivery exact route predecessor scope differs');
+
+const exprRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-expr-template-route-predecessor-20261214.json'));
+if (sha(exprRaw) !== '1f330bc0b6eff717340ac4a439f9d5f22bd38261015aec3e01bb4430c471933f')
+  throw Error('Supplier expr template immutable route predecessor proof differs');
+const expr = JSON.parse(exprRaw.toString('utf8'));
+if (expr.schema !== 'supplier-expr-template-route-predecessor/v1' || expr.source.file !== file ||
+    expr.predecessorFixture !== 'supplier-delivery-list-route-predecessor-20261214.json' ||
+    JSON.stringify(expr.source.predecessor) !== JSON.stringify(delivery.source.current) ||
+    expr.source.inverseEdits.length !== 2 ||
+    !expr.source.inverseEdits.every(edit => edit.after.length === 1 && edit.before.length === 0))
+  throw Error('Supplier expr template exact route predecessor scope differs');
+
+const quickRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-category-quick-route-predecessor-20261214.json'));
+if (sha(quickRaw) !== '7a8bd87940387705ff51445cd4898dbb50d13c0f934c3ed98bd6656582af7890')
+  throw Error('Supplier category quick edit route proof differs');
+const quick = JSON.parse(quickRaw.toString('utf8'));
+if (quick.schema !== 'supplier-category-quick-route-predecessor/v1' || quick.source.file !== file ||
+    quick.predecessorFixture !== 'supplier-expr-template-route-predecessor-20261214.json' ||
+    JSON.stringify(quick.source.predecessor) !== JSON.stringify(expr.source.current) || quick.source.inverseEdits.length !== 2)
+  throw Error('Supplier category quick edit route scope differs');
+
+const refusalRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-refusal-route-predecessor-20261214.json'));
+if (sha(refusalRaw) !== '7f225df8f219c8d914989f5d2f37c1d0ec3d000957320d0899c3ea793f288faa')
+  throw Error('Supplier refusal immutable route predecessor proof differs');
+const refusal = JSON.parse(refusalRaw.toString('utf8'));
+if (refusal.schema !== 'supplier-refusal-route-predecessor/v1' || refusal.source.file !== file ||
+    refusal.predecessorFixture !== 'supplier-category-quick-route-predecessor-20261214.json' ||
+    JSON.stringify(refusal.source.predecessor) !== JSON.stringify(quick.source.current) || refusal.source.inverseEdits.length !== 4)
+  throw Error('Supplier refusal route scope differs');
+
 // Each stage admits exactly its own input image.
+function projectSupplierRefusalRoutePredecessor(name, source) {
+  return name === file ? restore(refusal.source, source) : source;
+}
+function projectSupplierQuickRoutePredecessor(name, source) {
+  return name === file ? restore(quick.source, source) : source;
+}
+function projectSupplierExprRoutePredecessor(name, source) {
+  return name === file ? restore(expr.source, source) : source;
+}
+function projectSupplierDeliveryRoutePredecessor(name, source) {
+  return name === file ? restore(delivery.source, source) : source;
+}
 function projectSupplierTemplatesRoutePredecessor(name, source) {
   return name === file ? restore(templates.source, source) : source;
 }
@@ -80,9 +133,17 @@ function projectSupplierSheetInfoRoutePredecessor(name, source) {
 function projectSupplierInvoiceRoutePredecessor(name, source) {
   return name === file ? restore(invoice.source, source) : source;
 }
+function projectSupplierMainRoute(name, source) {
+  if (name !== file) return source;
+  const quickSource = projectSupplierRefusalRoutePredecessor(name, source);
+  const exprSource = projectSupplierQuickRoutePredecessor(name, quickSource);
+  const deliverySource = projectSupplierExprRoutePredecessor(name, exprSource);
+  return projectSupplierDeliveryRoutePredecessor(name, deliverySource);
+}
 function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
   if (name !== file) return source;
-  const copyrightSource = projectSupplierTemplatesRoutePredecessor(name, source);
+  const templateSource = projectSupplierMainRoute(name, source);
+  const copyrightSource = projectSupplierTemplatesRoutePredecessor(name, templateSource);
   const sheetSource = projectSupplierCopyrightRoutePredecessor(name, copyrightSource);
   const invoiceSource = projectSupplierSheetInfoRoutePredecessor(name, sheetSource);
   return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, invoiceSource));
@@ -106,6 +167,11 @@ function restore(row, source) {
   return previous;
 }
 module.exports = {
+  projectSupplierMainRoute,
+  projectSupplierRefusalRoutePredecessor,
+  projectSupplierQuickRoutePredecessor,
+  projectSupplierExprRoutePredecessor,
+  projectSupplierDeliveryRoutePredecessor,
   projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor,
   projectSupplierSheetInfoRoutePredecessor, projectSupplierCopyrightRoutePredecessor, projectSupplierTemplatesRoutePredecessor,
 };

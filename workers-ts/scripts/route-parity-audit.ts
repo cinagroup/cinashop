@@ -92,7 +92,7 @@ const surfaces: SurfaceDefinition[] = [
   {
     name: "erp",
     phpFile: "route/erp.php",
-    tsFiles: [],
+    tsFiles: [{ file: "src/routes/erpapi.ts", prefix: "/erpapi" }],
   },
 ];
 
@@ -278,6 +278,15 @@ function closingCall(source: string, start: number): number {
   return source.length - 1;
 }
 
+// These registered handlers cannot complete the legacy operation. See
+// docs/admin-pending-common-evidence.md and legacy-erp-runtime-inventory.test.ts.
+const incompleteErpOperations = new Map([
+  ["GET /erpapi/product/syncProduct", "disabled_product_import"],
+  ["POST /erpapi/order/deliver_callback", "pending_order_mapping"],
+  ["POST /erpapi/order/cancel_callback", "pending_order_mapping"],
+  ["POST /erpapi/refund/receive_callback", "pending_order_mapping"],
+]);
+
 function parseTsRoutes(file: string, prefix: string): RouteRecord[] {
   const absolute = join(workerRoot, file);
   const source = readFileSync(absolute, "utf8");
@@ -448,7 +457,7 @@ const reports = surfaces.map((surface) => {
   const ts = unique(surface.tsFiles.flatMap(({ file, prefix }) => parseTsRoutes(file, prefix)));
   const tsByKey = new Map(ts.filter((route) => !route.path.includes("*")).map((route) => [key(route), route]));
   const matched = php.filter((route) => tsByKey.has(key(route)));
-  const unavailable = matched.filter((route) => tsByKey.get(key(route))?.unavailable);
+  const unavailable = matched.filter((route) => tsByKey.get(key(route))?.unavailable || incompleteErpOperations.has(key(route)));
   const missing = php.filter((route) => !tsByKey.has(key(route)));
   const surfaceDecisions = routeDecisions.filter((decision) => decision.surface === surface.name);
   const phpByKey = new Map(php.map((route) => [key(route), route]));
@@ -491,6 +500,7 @@ const reports = surfaces.map((surface) => {
     unavailableRoutes: unavailable.map((route) => ({
       ...route,
       tsTarget: tsByKey.get(key(route))?.target,
+      reason: incompleteErpOperations.get(key(route)),
     })),
     additions,
   };
@@ -542,6 +552,7 @@ process.stdout.write(
         "ThinkPHP resource routes are expanded to the standard seven REST actions after only/except filters.",
         "Wildcard 501 fallbacks never count as migrated routes.",
         "Routes wired to handlers named *Unavailable or containing an inline 501 are registered but not executable.",
+        "ERP product import and pending order mappings are registered but excluded from executable coverage.",
         "Retired routes remain in the raw PHP denominator and missing count; effective coverage excludes only manifest entries with source evidence and a replacement.",
       ],
     },

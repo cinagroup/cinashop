@@ -22,7 +22,11 @@
 
 上表前9条 PHP可执行源合同因 optional cascader 显式展开成为10个 TS入口，现代扩展2个。当前路由审计静态覆盖只能计新增旧 `create` 路径，不能把已注册接口的行为修复虚记成新增旧 URL 分子。
 
-旧 `PUT /product/category/set_category/:id` 的直系 Supplier controller 没有该方法，父 `crmeb/basic/BaseController` 是 Swoole Loader 密文；仅凭直系缺失不足以证明不可执行，仍不注册、不退役、不计完成。`tree/:type` 的 `sort_list_tier` 全局 helper 未能从可读源确认全部装饰字段；本批按已确认的第一方 `id/cate_name` 扁平消费与层级数据恢复，不能声称密文 helper 每个装饰字段均字节相等。
+旧 `PUT /product/category/set_category/:id` 的直系 Supplier controller 没有该方法，父 `crmeb/basic/BaseController` 是 Swoole Loader 密文；仅凭直系缺失不足以证明不可执行，当时未接入。`tree/:type` 的 `sort_list_tier` 全局 helper 未能从可读源确认全部装饰字段；本批按已确认的第一方 `id/cate_name` 扁平消费与层级数据恢复，不能声称密文 helper 每个装饰字段均字节相等。
+
+## 2026-12-14 快捷编辑补充
+
+`PUT /supplierapi/product/category/set_category/:id` 按分类 ID 建立受限的新合同，不声称旧载荷一致。读取本店树或详情取得 revision，发送不超过 1 KiB 的 JSON，包含 `expected_revision` 及 `cate_name` 或 `sort` 二选一。名称修剪后 1 至 30 字符，同父不可重名；排序为 0 至 1000000 整数。不接受查询串、重复键或额外字段。只更新目标列，返回 `{id,revision}`。版本过期返回 409，需重新读取。事务内按原分类锁校验账号、角色和数据归属，写入审计；旧数字菜单不因此获得管理权。未新增 UI。
 
 ## 权威与事务
 

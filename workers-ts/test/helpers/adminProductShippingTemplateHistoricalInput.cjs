@@ -125,8 +125,71 @@ if (image.schema !== 'legacy-image-base64-predecessor/v1'
   throw Error('Legacy image base64 historical proof scope differs');
 }
 
+const waybillRaw = readFileSync(resolve(__dirname, '../fixtures/admin-waybill-coupon-predecessor-20261214.json'));
+if (sha(waybillRaw) !== 'da33767d2f92870854c97be691951d86b8511e2f42a40bd915e02814f470b6e6')
+  throw Error('Admin waybill and consumer coupon historical proof differs');
+const waybill = JSON.parse(decode(waybillRaw));
+if (waybill.schema !== 'admin-waybill-coupon-predecessor/v1' || waybill.predecessorCommit !== 'c605c71c6caba0ce991e49d5dbaa32e039c96d45'
+  || waybill.sources[0].predecessor.sha256 !== operations.sources[0].current.sha256
+  || waybill.sources[1].predecessor.sha256 !== route.current.sha256 || waybill.report.insertions.length !== 4)
+  throw Error('Admin waybill and consumer coupon historical scope differs');
+
+const integrationRaw = readFileSync(resolve(__dirname, '../fixtures/admin-d336-integration-20261214.json'));
+if (sha(integrationRaw) !== '2667867c4a3954658ceb604fd1705a58bb407bfc2850185291e27eebe3186f56')
+  throw Error('D336 integration proof differs');
+const integration = JSON.parse(decode(integrationRaw));
+if (integration.commit !== 'c3f25191' || integration.report.insertions.length !== 64
+  || integration.report.predecessor.sha256 !== waybill.report.current.sha256
+  || integration.sources[0].predecessor.sha256 !== waybill.sources[0].current.sha256
+  || integration.sources[1].predecessor.sha256 !== operations.sources[1].current.sha256)
+  throw Error('D336 integration scope differs');
+
+const cardRaw = readFileSync(resolve(__dirname, '../fixtures/admin-card-template-predecessor-20261214.json'));
+if (sha(cardRaw) !== '5be54978d3afee4b9d39ca3739ed6c7cddb10f9b72043d9bac58fcc6aad038c9')
+  throw Error('Card template proof differs');
+const card = JSON.parse(decode(cardRaw));
+if (card.sources[0].predecessor.sha256 !== integration.sources[0].current.sha256
+  || card.report.predecessor.sha256 !== integration.report.current.sha256
+  || card.report.addedRoute.route.path !== '/export/storeProductCardTemplate') throw Error('Card template scope differs');
+
+const chatRaw = readFileSync(resolve(__dirname, '../fixtures/admin-chat-statistics-predecessor-20261214.json'));
+if (sha(chatRaw) !== 'b06f1a7503f5a049b827d3da10026af15d24e895969772d92551ba0fad032390')
+  throw Error('Chat statistics proof differs');
+const chat = JSON.parse(decode(chatRaw));
+if (chat.sources[0].predecessor.sha256 !== card.sources[0].current.sha256
+  || chat.report.predecessor.sha256 !== card.report.current.sha256
+  || chat.report.addedRoute.route.path !== '/work/group_chat/statistics') throw Error('Chat statistics scope differs');
+
+const groupHistoryRaw = readFileSync(resolve(__dirname, '../fixtures/admin-group-history-predecessor-20261214.json'));
+if (sha(groupHistoryRaw) !== '3f20861e626d7e6be5314ee09984052ee8254b877fbe663fdef20a05bd4331ca')
+  throw Error('Group history proof differs');
+const groupHistory = JSON.parse(decode(groupHistoryRaw));
+if (groupHistory.sources[0].predecessor.sha256 !== chat.sources[0].current.sha256
+  || groupHistory.report.predecessor.sha256 !== chat.report.current.sha256
+  || groupHistory.report.insertions.length !== 8) throw Error('Group history scope differs');
+
+const orderImagesRaw = readFileSync(resolve(__dirname, '../fixtures/admin-order-images-predecessor-20261214.json'));
+if (sha(orderImagesRaw) !== 'aa2855541885bf6f73402cc816b937e538f8fc67dec88d3f44f0f89347a77200')
+  throw Error('Order images proof differs');
+const orderImages = JSON.parse(decode(orderImagesRaw));
+if (orderImages.sources[0].predecessor.sha256 !== groupHistory.sources[0].current.sha256
+  || orderImages.report.predecessor.sha256 !== groupHistory.report.current.sha256
+  || orderImages.report.insertions.length !== 6) throw Error('Order images scope differs');
+
+function projectD336Integration(file, source) {
+  const beforeImages = projectSource(file, source, orderImages, 'Order images');
+  const beforeGroups = projectSource(file, beforeImages, groupHistory, 'Group history');
+  const beforeChat = projectSource(file, beforeGroups, chat, 'Chat statistics');
+  return projectSource(file, projectSource(file, beforeChat, card, 'Card template'), integration, 'D336 integration');
+}
+
+function projectWaybillCouponPredecessor(file, source) {
+  const prior = file === integration.sources[4].file ? source : projectD336Integration(file, source);
+  return projectSource(file, prior, waybill, 'Waybill and coupon');
+}
+
 function projectLegacyImageBase64Predecessor(file, source) {
-  return projectSource(file, source, image, 'Legacy image base64');
+  return projectSource(file, projectWaybillCouponPredecessor(file, source), image, 'Legacy image base64');
 }
 
 function readLegacyImageBase64ReportProof() {
@@ -192,6 +255,12 @@ function readAdminProductShippingTemplateReportProof() {
 }
 
 module.exports = {
+  readOrderImagesProof: () => structuredClone(orderImages.report),
+  readGroupHistoryProof: () => structuredClone(groupHistory.report),
+  readChatStatisticsProof: () => structuredClone(chat.report),
+  readCardTemplateProof: () => structuredClone(card.report),
+  projectD336Integration, readD336Integration: () => structuredClone(integration),
+  projectWaybillCouponPredecessor, readWaybillCouponProof: () => structuredClone(waybill),
   projectLegacyImageBase64Predecessor, readLegacyImageBase64ReportProof,
   projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,

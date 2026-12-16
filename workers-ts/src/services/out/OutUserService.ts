@@ -458,7 +458,7 @@ async function recordReplay(
   });
 }
 
-async function lockPhoneDirectory(tx: DbClient): Promise<void> {
+export async function lockPhoneDirectory(tx: DbClient): Promise<void> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(${PHONE_LOCK_NAMESPACE}, 0)`);
 }
 
@@ -724,7 +724,7 @@ function replayResponse(replay: typeof outUserWriteReplay.$inferSelect) {
   };
 }
 
-function isActivePhoneViolation(error: unknown): boolean {
+export function isActivePhoneViolation(error: unknown): boolean {
   const record = error as { code?: string; constraint_name?: string; constraint?: string };
   return record?.code === "23505"
     && [record.constraint_name, record.constraint].includes("user_active_phone_uq");

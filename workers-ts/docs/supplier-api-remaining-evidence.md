@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。其中已落实 3 条发票读取、1 条本店电子面单发件配置、1 条模板查询、1 条版权展示读取，余 25 条。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。已接入 3 条发票读取、1 条本店电子面单发件配置、2 条模板查询路径、1 条版权展示读取、1 条本店配送员列表、1 条分类快捷编辑及 2 条拒绝退款路径，余 20 条。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项中已接入 3 项
 
@@ -42,11 +42,11 @@
 - 仅允许 GET 和 HEAD。拒绝正文及所有查询参数，鉴权前设置私有、禁止缓存和禁止发送来源的响应头。使用供应商登录、当前店铺和 `supplier.config.view`。管理权限沿用原有查看继承。[权限解析](../src/services/supplier/SupplierPermissionService.ts)跳过指向版权入口的数字菜单，防止其授予整个履约配置的查看权。
 - 在两个独立的只读快照中核对账号、密码版本、店铺、数据库时钟和权限。中间由普通应用配置服务读取平台配置，允许使用现有缓存。最终复核可看见读取期间的撤权。[合成 HTTP 用例](../test/supplier-copyright-http.test.ts)覆盖角色、绑定、缓存、缺省值、拒绝输入和读取期间的变更。
 
-## 商品，2 项未接入
+## 商品，2 项中已接入 1 项
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
-| 189 | `PUT /supplierapi/product/category/set_category/:id` | `product.StoreProductCategory/set_category` | [分类合同](supplier-product-category-management.md)记录直系方法缺失、继承层未确认。[权限测试](../test/supplier-product-category-permission.test.ts)区分分类编辑、显示切换和未决动作。尚不知 id 指分类还是商品，缺请求体和引用更新语义。 |
+| 189 | `PUT /supplierapi/product/category/set_category/:id` | `product.StoreProductCategory/set_category` | 已按[分类快捷编辑新合同](supplier-product-category-management.md)接入，限本店单个分类名或排序。 |
 | 193 | `GET /supplierapi/product/product/get_temp_keys` | `product.StoreProduct/getTempKeys` | [旧平台调用](../test/fixtures/php-admin-source/src/api/product.js)只说明获取上传参数。[现有供应商上传](../src/services/supplier/SupplierProductVideoUploadService.ts)有独立受控分片流程。缺原提供方、对象前缀、租户约束、过期及签发范围，不能返回长期凭据。 |
 
 ## 本店电子面单发件配置
@@ -60,39 +60,52 @@
 
 ## 供应商电子面单模板查询
 
-[签入的旧管理端订单调用](../audit/delivery-author-source-binding-20261026.json#L22)的 `orderExpressTemp` 说明 GET `/order/express/temp` 使用快递公司编号 `com`。旧供应商路由第 329 行的动作是 `Order/express_temp`。与[客服查询](../src/services/kefu/KefuFulfillmentService.ts)及[移动端输出](../src/services/admin/AdminMobileFulfillmentService.ts)交叉核对后，使用同一号通模板目录。上述调用记录属于管理端，尚未证明旧供应商的返回字段和错误消息逐项一致。
+[签入的旧管理端订单调用](../audit/delivery-author-source-binding-20261026.json#L22)的 `orderExpressTemp` 说明 GET `/order/express/temp` 使用快递公司编号 `com`。旧供应商路由第 329 行的动作是 `Order/express_temp`。后续确认其引入公共 Order，PHP 返回数组，旧 `autoSend.vue:306` 读取 `res.data`。现有 TS 供应商页依赖 `data.data`，本轮未改变这一既有响应，旧页面兼容性仍待解决。与[客服查询](../src/services/kefu/KefuFulfillmentService.ts)及[移动端输出](../src/services/admin/AdminMobileFulfillmentService.ts)交叉核对后，使用同一号通模板目录。上述调用记录属于管理端，尚未证明旧供应商的返回字段和错误消息逐项一致。
 
-- [控制器](../src/controllers/supplier/SupplierSheetInfoController.ts)在 `/order/express/:id` 前注册固定路径。GET 和 HEAD 都要求登录和面单配置读取的三项权限，只接受一个 `com`。原数字菜单仍只授予订单查看。旧 `/order/expr/temp` 对应另一动作，保留待补。
+- [控制器](../src/controllers/supplier/SupplierSheetInfoController.ts)在 `/order/express/:id` 前注册固定路径。GET 和 HEAD 都要求登录和面单配置读取的三项权限，只接受一个 `com`。原数字菜单仍只授予订单查看。
+- `route/supplier.php:400` 明示 `/order/expr/temp` 为电子面单模板列表，但旧供应商目录没有对应的 `v1.order.StoreOrder` 控制器。同仓 `StoreIntegralOrder.php:330-348` 的两个相近动作均调用 `express()->temp(com)`，返回层级不同。新路径独立校验 URL，复用本店查询和下述白名单字段，不透传上游对象。此为受限替代合同，不代表已证实旧响应层级。
 - [目录服务](../src/services/supplier/SupplierWaybillTemplates.ts)核对唯一在用、可见且名称有效的公司，按照本店已保存的云打印机配置选择模板协议。首次配置可在启用签发前查询。除认证外，只向固定模板端点发公司编码，不发打印机编号、订单、收发件人或店铺数据。网络请求前后分别在只读快照复核登录、店铺、权限、公司和打印机。失败不返回部分目录、凭据或上游错误。
 - 返回 `data.data` 列表，每项只有 `title,temp_id,pic`。目录不超过 100 项，拒绝重复或冲突的模板 ID、无效预览地址。[供应商履约配置页](../../view/supplier-ts/src/pages/Settings.vue)保留手填，通过公司 ID 解析编码后显式查询。选择只更新草稿，不访问外部图片。修改打印机编号后需先保存。切换租户、撤权或更换公司使旧候选失效。
 - `GET /supplierapi/config` 继续提供登录后的导航配置。`POST /supplierapi/config` 与 `POST /supplierapi/system/config` 均需 `supplier.config.manage`，旧数字菜单不能凭新增的权限检查获得写权限。参见[真实路由和内存数据库测试](../test/supplier-waybill-template-http.test.ts)与[界面交互测试](../test/supplier-waybill-template-frontend.test.ts)。未连接真实一号通或签发面单。
 
-## 履约、面单、打印和批量任务，7 项中已接入 2 项
+## 履约、面单、打印和批量任务，7 项中已接入 4 项
 
 [供应商订单调用](../../view/supplier-ts/src/api/supplier.ts)和[配送修订合同](php-ts-supplier-order-distribution-20261019.md)区分首次发货、配送信息修订、历史包裹、物流轨迹与打印。旧 GET 可能创建任务，不能直接换成普通可预取读取。
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
-| 317 | `GET /supplierapi/order/delivery/list` | `Order/get_delivery_list` | [平台库](../src/services/store/StoreOperationsService.ts)的配送员选择限平台范围。[供应商履约](../src/services/supplier/SupplierFulfillmentService.ts)明确拒绝实名配送员同城链路。缺本店配送员来源、选项可见字段及下游分派授权，不能列平台人员电话。 |
+| 317 | `GET /supplierapi/order/delivery/list` | `Order/get_delivery_list` | 已接入[本店配送员只读选择器](../src/services/supplier/SupplierDeliveryList.ts)，不提供分派权限。 |
 | 325 | `GET /supplierapi/order/sheet_info` | `Order/getDeliveryInfo` | 已接入本店电子面单发件配置，见上文。 |
 | 329 | `GET /supplierapi/order/express/temp` | `Order/express_temp` | 已接入电子面单模板目录，见上文。 |
-| 400 | `GET /supplierapi/order/expr/temp` | `v1.order.StoreOrder/expr_temp` | 与上一行属于不同动作。尚不能判定是文件、清单或面单模板，不能据近似拼写合并。 |
+| 400 | `GET /supplierapi/order/expr/temp` | `v1.order.StoreOrder/expr_temp` | 已按受限替代合同接入模板目录，见上文。 |
 | 333 | `GET /supplierapi/order/print/:id` | `Order/order_print` | [现有 POST](../src/controllers/system/PrintJobController.ts)用订单 ID、request_key、可选 printer_id，要求订单查看及打印管理。[测试](../test/receipt-print-job.test.ts)锁定 POST。缺旧 GET 的预览或下发区分、重复点击与重放协议。 |
 | 351 | `GET /supplierapi/order/hand/batch_delivery` | `Order/hand_batch_delivery` | [队列测试](../test/supplier-queue-migration.test.ts)和[导出测试](../test/supplier-export-migration.test.ts)仅支持已归属记录。缺任务输入、是否启动发货、幂等、操作者及失败恢复。 |
 | 365 | `GET /supplierapi/order/order_dump/:order_id` | `Order/order_dump` | 只能确定参数名。缺订单号或主键的消歧、动作用途、输出及是否写入的证据。不能以现有订单导出代替。 |
 
-## 售后、积分和删除，6 项未接入
+### 本店配送员列表（2026-12-14）
 
-[旧平台供应商调用](../test/fixtures/php-admin-source/src/api/supplier.js)的 getnoRefund 和 refundIntegral 说明平台代查时按订单取表单。供应商自身的旧表单结构与写入合同尚未确认。[现有售后服务](../src/services/supplier/SupplierAfterSaleService.ts)按售后行授权，[主动退款](../src/services/supplier/SupplierProactiveRefundService.ts)有自己的目标核验，二者不能混用。
+PHP `Order::get_delivery_list` 调用 `DeliveryServiceServices::getDeliveryList(2, supplierId)`。按 `DeliveryServiceDao::getServiceList` 的 ID 倒序及旧 `autoSend.vue` 实际消费字段返回 `{list,count}`，列表仅含 `id,uid,wx_name,phone`，`wx_name` 来自配送记录的 nickname，不查询用户资料。只取登录供应商名下 type=2、启用、未删且 ID 和 UID 为正的记录。
+
+因涉及电话，除订单查看外还要求订单管理权。分页默认 page=1、limit=10，页长至多 100、偏移至多 10000。不允许正文、重复参数和客户端指定租户。查询和计数使用同一只读快照，见[HTTP 隔离测试](../test/supplier-delivery-list-http.test.ts)。不改变履约服务对实名配送的限制。
+
+## 售后、积分和删除，6 项中已接入 2 项
+
+旧供应商 `orderList/index.vue:916-919` 和 `refund/index.vue:426-429` 均传当前 `row.id`。公共 `StoreOrderRefundServices.php:1073-1113` 的 `noRefundForm` 使用售后申请 ID，`refundIntegralForm` 使用订单 ID。2026-12-14 进一步核对：供应商 `Order.php` 通过 `use CommonOrder` 引入 `app/common/controller/Order.php:979-1007,1034-1073`，直接使用上述 ID，未做转换。旧页面混传风险仍须解决。两个命名空间可能同号，不能依次查找或按第一条申请回退。[现有售后服务](../src/services/supplier/SupplierAfterSaleService.ts)按售后行授权，[主动退款](../src/services/supplier/SupplierProactiveRefundService.ts)有自己的目标核验，二者不能混用。
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
-| 355 | `GET /supplierapi/order/no_refund/:id` | `Order/no_refund` | 缺订单关联多个申请时的目标选择、可拒绝状态、原因字段与表单提交路径。 |
-| 357 | `PUT /supplierapi/order/no_refund/:id` | `Order/update_un_refund` | 缺申请主键、审核角色、拒绝原因、数量释放和并发复核。不能将订单主键直接传给 refund/refuse。 |
-| 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | 缺退回抵扣积分或冲销赠分的方向、可退上限、表单控件和拆单分配口径。 |
+| 355 | `GET /supplierapi/order/no_refund/:id` | `Order/no_refund` | 已接入受限拒绝表单，只认本店售后主键。 |
+| 357 | `PUT /supplierapi/order/no_refund/:id` | `Order/update_un_refund` | 已接入签名版本确认，复用售后拒绝事务，不付款。 |
+| 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | 公共表单默认 back_integral 为 use_integral 减已退积分。仍需防止旧客户端传错主键并确认拆单分配口径。 |
 | 363 | `PUT /supplierapi/order/refund_integral/:id` | `Order/update_refund_integral` | 缺供应商改动积分账本的授权、数量依据、重复退款防护与审计。 |
 | 367 | `DELETE /supplierapi/order/del/:id` | `Order/del` | 缺可删除状态、供应商独立隐藏或全局删除的区分及履约、退款、发票历史保护。 |
 | 369 | `POST /supplierapi/order/dels` | `Order/del_orders` | 除单项删除缺口外，缺 ID 集合格式、跨租户混合提交拒绝规则和事务粒度。 |
+
+### 拒绝退款的受限合同（2026-12-14）
+
+两条路径都要求 `supplier.order.view` 和 `supplier.refund.manage`。旧数字菜单不能直接赋予售后管理权。[控制器](../src/controllers/supplier/SupplierRefusalController.ts)只接受售后主键，不接受查询参数；表单含订单号、售后单号和绑定操作员、租户、登录信息及申请事实的签名版本。提交 JSON 仅包含原 `order_id`、`refund_order_id`、`revision` 与 `refund_reason`（最多 255 个 UTF-16 码元，不接受控制字符）。仅提交原因的旧页面需要适配。没有更改独立的 `/refund/refuse/:id` 接口。
+
+[服务](../src/services/supplier/SupplierRefusal.ts)限已付、未拆分的普通本店订单，须有明确的本店商品行和有效的数量预占。只处理待审的仅退款申请。与本店其他订单主键同号、多笔活动申请、已有渠道记录或已退金额非零均阻断。提交在共享拒绝事务内复核，释放原预占、写入订单状态和通知事件。同一签名和原因在事实未变化时重试不重复写入。参见[HTTP 测试](../test/supplier-refusal-http.test.ts)。未验证原生多连接竞争、生产运行角色或旧页面完整交互。
 
 ## 线下收银，2 项未接入
 

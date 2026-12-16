@@ -25,3 +25,11 @@
 保存时继承原比例、上级、期限、管理员角色和身份保护规则。员工比例允许等于上级。提交前执行延期约束，复核锁定的用户关系、实际管理员记录和操作者实时权限。权限变更、写入被忽略或角色被改到其他部门时整体回滚。表单没有独立版本号，对同一部门内的普通字段没有新增并发版本协议。
 
 [合成 HTTP 回归](../test/admin-legacy-division-form-http.test.ts)覆盖真实旧表单提交、两条后台前缀的原接口、实际编译的桌面 `api/division.ts` 和 Axios 请求层、受保护登录列、跨部及审批旁路、原角色错配、撤权和延期篡改。使用隔离内存 PostgreSQL，不连接外部服务，不替代原生 PG16 多连接验证。
+
+## 代理商申请审核表单
+
+[清单原行 318 和 319](../audit/legacy-route-authority.json#L5479)分别给出 GET `/adminapi/agent/division/apply/examine/:id/:type` 和已有 POST `/adminapi/agent/division/apply/examine/save`。依据[现行页面](../../view/admin-ts/src/pages/agent/DivisionManagement.vue#L169)的 openReview 和 submitReview，id 为待审申请主键，type 为 1 通过或 0 拒绝。持久化拒绝状态为 2，不能用它充当请求参数。这里提供只读表单，未假定旧 GET 有直接审批权限。
+
+- 仅允许 GET 和 HEAD，不接受查询、正文或编码的编号。两种方法都需要 division.manage，响应禁止缓存。重复读快照内复核管理员等级、事业部和会话。非超级管理员只能处理所绑定事业部的有效待审记录。无权跨部查看或处理已删除、已审核的申请。不返回联系人、电话、图片、邀请码、用户详情或账号。
+- 表单返回隐藏的申请编号和决定类型。通过表单校验申请人、上级身份与启用状态、期限、角色归属和名称容量。比例上限为当前事业部比例，默认 0，状态默认启用，到期默认沿用上级期限，精确到秒的历史值保留。拒绝表单只需填写原因，不要求用户仍能转入。
+- [HTTP 测试](../test/admin-legacy-division-form-http.test.ts)使用真实 POST 消费两份表单，验证持久化、比例越界、跨部拒绝、重复审批及权限变化。[保存事务](../src/services/division/DivisionManagementService.ts#L1006)继续执行归属、待审状态与角色校验。现行 POST 没有表单版本回执，未改变其保存合同。

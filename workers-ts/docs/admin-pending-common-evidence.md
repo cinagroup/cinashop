@@ -2,7 +2,7 @@
 
 按[旧路由快照](../audit/legacy-route-authority.json)的请求方法和完整路径核对。第九批后，管理端通用组在[逐项清单](../audit/legacy-api-continuation-20261211.json)中还有 40 项，另有 8 项 ERP 静态漏扫。下面列明业务证据和仍需验证的效果。所有组均保留在原待补数内，未变更退役和占位分类。
 
-第十四批新增[本地渠道分类](admin-legacy-work-channel-category.md)的两个表单及三项写入，本组余 35 项。渠道码批量归类及第十五批的五项历史查询原属其他企微组。下表保留当时的分组与证据。
+第十四批新增[本地渠道分类](admin-legacy-work-channel-category.md)的两个表单及三项写入，本组余 35 项。渠道码批量归类及第十五批的五项历史查询原属其他企微组。第六十三批接入[本人菜单搜索和待办提醒](admin-legacy-header.md#本人菜单搜索与待办提醒)两项，本组余 33 项。下表保留当时的分组与证据。
 
 ## 管理端通用组
 
@@ -20,9 +20,13 @@
 | 5 | GET `work/channel/cate/create`、`work/channel/cate/:id/edit`，POST `work/channel/cate`，PUT 和 DELETE `work/channel/cate/:id` | [渠道目录守卫](../test/enterprise-wechat-channel-catalog.test.ts#L104)与[旧入口测试](../test/admin-purchased-label-alias.test.ts#L67)保留目录读取及未开放操作的约束。缺少分类归属、重名、引用中删除与表单提交合同。 |
 | 3 | POST `work/channel/code`、`work/client/count`、`work/group_template_chat` | [企业微信目录](admin-legacy-work-directory.md)能核验已有对象。渠道码创建、客户计数和群发仍需企业主体、统计范围、可见成员、外部请求或回执去重等各自的证据。 |
 
+## 登录页展示的证据边界
+
+[供应商登录信息](../src/controllers/supplier/SupplierController.ts#L206)与后台同为 Login/info。[当前后台登录页](../../view/admin-ts/src/pages/Login.vue#L69)从[公开站点配置](../src/services/system/PublicBrandingService.ts#L93)读取轮播图、站点名、登录标志和图标。两者未确认旧后台登录前的完整返回值，尤其是上传额度、站点地址、验证挑战和授权信息。未复制供应商默认值，也未改变登录前可读范围或已登录路由的鉴权测试。
+
 ## ERP 的八条静态缺项
 
-[静态脚本](../scripts/route-parity-audit.ts#L93)给 ERP 的 tsFiles 是空列表。[应用入口](../src/app.ts)已挂载[ERP 路由](../src/routes/erpapi.ts)，八个目标在本轮前已存在。保持脚本和数字不动，在清单 erpRuntimeReview 中独立分组。本轮新增数为零。
+历史账本生成时 ERP 的 tsFiles 是空列表。[应用入口](../src/app.ts)已挂载[ERP 路由](../src/routes/erpapi.ts)，八个目标在本轮前已存在。2026-12-14 [静态脚本](../scripts/route-parity-audit.ts#L93)纳入该文件，四条计入静态可执行，四条按下述限制计入不可用。历史清单 erpRuntimeReview 保持不变，本轮业务新增数为零。
 
 - 三条授权路径为 GET `/erpapi/auth`、`/erpapi/auth/call_back` 和 `/erpapi/auth/access_token`。授权与回调使用[连接服务](../src/services/erp/ErpConnectionService.ts)。令牌读取另需 `erp.connection.secret.read`。仅有连接管理权限的账号不能读取令牌。
 - POST `/erpapi/stock/callback` 在[回调服务](../src/services/erp/ErpService.ts)复核查询签名、连接与库存事实。仅在范围、SKU 和可用数量均符合时调用[库存写入](../src/services/erp/ErpStockService.ts)，不满足策略或数量不一致则记录 `pending_inventory_policy`。重放仍按原操作状态处理。

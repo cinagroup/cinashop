@@ -24,4 +24,42 @@
 - 评论只投影记录和父子标识、视频编号、正文、点赞数、时间和回复数。SQL 不选择用户 ID、昵称、头像、IP、城市或会员资料。正文和描述超过 4096 字节或命中控制字符、链接、常见联系方式标记、长数字时置空并标记 content_hidden 或 desc_hidden。这是规则过滤，不能保证识别自由文本中的所有个人信息。
 - [独立后台实现](../src/services/admin/AdminLegacyShortVideoRead.ts)不写播放记录、用户关系、评论或计数，不联络远端或下载素材。[合成回归](../test/admin-legacy-short-video-http.test.ts)以真实 Hono、JWT、PGlite 和现有前台 listDiy 的公开字段验证，覆盖权限撤回、作用域、开关、素材归属、商品过滤、顺序和跨视频评论。
 
-其余 11 条短视频请求继续按[缺项记录](admin-video-agent-legacy-evidence.md)核对。没有开放未审核内容、发布、审核、下架、推荐、删除、冒用身份生成评论或以 GET 修改状态。
+## 推荐和展示
+
+旧管理端 [marketing.js 的已提交副本](../audit/bargain-records-source-binding-20261027.json) 第 993、1004 行分别由 videoSetStatus 和 videoSetRecommend 拼接 GET 路径。取值采用 [ShortVideoService](../src/services/activity/ShortVideoService.ts) 对 is_show 和 is_recommend 的 0、1 语义。只接平台已审核且未删记录，禁止将旧的 take_down 或 verify 当作显隐。这是有意收窄的本地操作合同。
+
+- GET `set_recommend/:id/:recommend` 只对展示中的视频生效。GET `set_status/:id/:status` 可隐藏，恢复时只接受同一操作员隐藏时收到的回执。两项均要求规范正 int32 编号及 0 或 1。推荐开启和显隐只允许无商品关联、平台本地封面和 MP4 均符合现行公开素材规则的记录。已展示视频允许移除旧推荐。
+- 仅限平台管理员。普通角色额外明确授予 short_video_curate.manage，并须有 short_video.view 和 activity.manage。目录权限、评论权限、旧数字菜单均不单独授予。具备全部权限的操作者从公开详情取得 revision。普通查看者响应不变。
+- 同源管理端需在明确确认后提交单个 Bearer、X-Admin-Revision 和 X-Confirm-Marketing-Status。后者分别为 `video_recommend:编号:目标值` 或 `video_status:编号:目标值`。拒绝 HEAD、预取、查询、正文、操作号和跨站请求。返回编号、两个开关及新 revision。禁止缓存。
+- 版本是管理员、视频及整行内容和行版本的 HMAC。隐藏后只在成功响应发放隐藏版本，无法从详情读取。隐藏回执丢失、操作员变化或任何后续修改均不能经本入口恢复。播放计数变化也要求重取版本。旧稿、已审核下架的记录没有这种回执。
+- [写事务](../src/services/admin/AdminLegacyShortVideoCuration.ts)在权限屏障内复核全局开关、锁定目标并检查素材，按版本更新单个字段。相同版本和相同状态不重复写日志。回读日志及整行其他字段、检查权限与期限，异常整体回滚。版本冲突为 409。合成 [HTTP 用例](../test/admin-legacy-video-curation-http.test.ts) 还核对前台装修列表和推荐筛选。
+
+当时其余 8 条短视频请求继续按[缺项记录](admin-video-agent-legacy-evidence.md)核对。未开放草稿发布、审核、强制下架、删除视频或代发评论。
+
+## 删除没有子回复的评论
+
+[路由清单第 1176 行](../audit/legacy-route-authority.json#L8854)将 DELETE `/adminapi/marketing/video/comment/:id` 指向 VideoComment/delete。参照[前台新增、删除和计数](../src/services/activity/ShortVideoService.ts#L508)，目标是评论主键，原记录留存，视频评论总数同步减一。没有旧管理端完整正文样例，当前管理端采用下列受限协议。
+
+- 要求平台管理员有独立的 short_video_moderate.manage 以及 activity.manage、short_video.view、short_video_comment.view。数字菜单和视频推荐权限不授予删除能力。仅在评论和回复目录为符合条件的展示正文附加签名 revision，绑定管理员、登录版本、会话到期时间、视频、评论、父级及整行版本。敏感正文、空正文、已有可见回复或有关联商品时不签发。
+- 路径使用规范正整数，禁止查询，512 字节以内的 JSON 对象只接受整数 video_id 和 revision。只支持无关联主体、无商品、在展示、已审核的视频下具有正整数用户编号的评论，不对用户当前身份作推断。根评论必须没有存活回复，回复必须直接属于同视频的存活根。已有软删历史保留，出现跨视频的活跃子评论也拒绝，避免孤立回复。混合主体或存活评论数与视频计数不一致时拒绝。
+- [写入服务](../src/services/admin/AdminLegacyVideoModeration.ts)锁定管理员权限、平台配置与前台提交共用的视频行，取目标和根行锁时使用 NOWAIT。只改 is_del 和 comment_num。日志仅记录操作标识、视频、评论及父级编号。回读核对计数、数据摘要、授权和审计，失败一起回滚。重复删除返回 404，版本或计数冲突为 409。
+- [合成 HTTP 测试](../test/admin-legacy-video-moderation-http.test.ts)从两个目录取版本、实际提交、用商城服务回读讨论，覆盖错组、改文、不可见内容、异常父子、权限撤销和审计丢失。没有把单连接测试作为原生多会话锁验证。
+
+## 强制下架与软删除
+
+[路由清单](../audit/legacy-route-authority.json)第 1163、1165 行分别为 GET take_down 和 DELETE del。[已签入 marketing.js](../audit/bargain-records-source-binding-20261027.json)第 1024 行明确 videoTakeDown 与普通上下架分开。[商城筛选和关联写入](../src/services/activity/ShortVideoService.ts#L110)以 is_show、is_del 和 is_verify 判定可见性。以下是本地受限方案，未取得旧强制下架与删除的完整联动样例。
+
+两项均要求平台身份、short_video.view、activity.manage、short_video_curate.manage 和各自独立权限，只接受已审核、无商品及其他主体关联的本地有效素材。普通数字菜单不能获得两项权限。操作员从 info/:id 读取可见版本，权限、功能开关和素材在事务内复核。
+
+* GET `/adminapi/marketing/video/take_down/:id` 另需 short_video_takedown.manage。要求同源明确确认，X-Confirm-Marketing-Status 为 video_take_down:编号，X-Admin-Revision 为详情版本。HEAD、导航、预取、正文和查询均拒绝。强制关闭展示和推荐，保留原审核结果、计数、评论和用户关联。返回 id、is_show、is_recommend、is_del，不提供普通恢复版本。仅对同时持删除权者返回限本操作员会话的 deletion_revision。
+* DELETE `/adminapi/marketing/video/del/:id` 另需 short_video_delete.manage。只传 512 字节以内 JSON 对象的 revision，可用可见详情版本，或本操作员强制下架后取得的删除专用版本。拒绝有评论历史、视频用户关联、非零点赞、收藏、评论或分享计数的目标。关闭展示与推荐、置删除标志，保留原始记录、播放次数和附件。不级联删除用户数据。旧版本冲突返回 409，已删除目标返回 404。
+* [事务](../src/services/admin/AdminLegacyShortVideoCuration.ts)与商城评论和关联写入共用视频行锁。更新后复核整行其余字段、审计回执与权限，缺失或漂移回滚。[合成 HTTP 测试](../test/admin-legacy-video-removal-http.test.ts)从详情取得版本，实际回读商城列表，并检验误触发、普通恢复隔离、关联保留及晚期撤权。
+
+## 保存已有视频的描述与排序
+
+[旧路由清单](../audit/legacy-route-authority.json)和[已签入旧管理端 marketing.js 第 979 到 984 行](../audit/bargain-records-source-binding-20261027.json)确认 videoSave(data,id) 向 `POST /adminapi/marketing/video/save/:id` 提交。旧表单正文缺少完整样例，本批仅支持编辑已有视频的描述和排序，不处理创建、替换素材、关联商品或审核。
+
+* 仅平台管理员可用，要求 short_video_edit.manage、short_video_curate.manage、short_video.view 和 activity.manage。先从 info/:id 取 revision。只接受展示中、已审核、无商品和其他主体关联且本地素材有效的视频。
+* 不接受查询参数。UTF-8 JSON 对象最多 8192 字节，只收 revision 和 desc、sort 中至少一项。sort 是非负 int32。desc 最多 4096 字节，禁止首尾空白、控制字符、尖括号及[读取时过滤的常见联系方式](../src/services/admin/AdminShortVideoText.ts)。原文被过滤时禁止写入，避免把脱敏后的空白当成原文覆盖。
+* [保存服务](../src/services/admin/AdminLegacyShortVideoCuration.ts)在事务内锁定配置和目标，复核版本、素材和权限。相同内容不写入。变更后回读两字段并核对其他列摘要，审计只记录编号和字段变更标志，失败一起回滚。成功返回 id、changed 和最新 revision。
+* [合成 HTTP 回归](../test/admin-legacy-video-save-http.test.ts)覆盖权限、输入边界、冲突、无变化、审计失败和商城列表回读。

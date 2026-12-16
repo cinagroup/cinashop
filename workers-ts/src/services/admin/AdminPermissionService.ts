@@ -17,7 +17,7 @@ import { pcBaseMenuBinding, pcBasePermissionsFromMenus } from './AdminPcBasePerm
 import { wechatAppMenuBinding, wechatAppPermissionsFromMenus } from './AdminWechatAppPermissionBinding';
 import { wechatRoutineMenuBinding, wechatRoutinePermissionsFromMenus } from './AdminWechatRoutinePermissionBinding';
 import { legacyDirectActions, legacyReportPermission } from './AdminLegacyReportPermission';
-import { legacyPromotionPermission, promotionDeleteAdmission, promotionStatusAdmission, promotionDomains, promotionReadAdmission } from './AdminLegacyPromotionPermission';
+import { legacyPromotionPermission, promotionDiscountAdmission, promotionDeleteAdmission, promotionStatusAdmission, promotionDomains, promotionReadAdmission } from './AdminLegacyPromotionPermission';
 import { RECHARGE_REFUND_PERMISSION, rechargeRefundRoutePermission } from './AdminRechargeRefundPermission';
 
 export interface AdminPermissionGroup {
@@ -332,6 +332,7 @@ export const DISE_AUTHOR_SELECTION_PERMISSION = 'dise.author_selection_view';
 
 /** Canonical grants cover narrower legacy contracts; legacy grants stay within their own workflow. */
 export function hasAdminPermission(granted: ReadonlySet<string>, required: string): boolean {
+  if (required === promotionDiscountAdmission) return granted.has('time_discount.manage') || granted.has('nth_discount.manage');
   if (required === promotionReadAdmission) return promotionDomains.some(row => granted.has(row.view) || granted.has(row.manage));
   if (required === promotionDeleteAdmission || required === promotionStatusAdmission) return promotionDomains.some(row => granted.has(row.manage));
   if (required === DISE_AUTHOR_SELECTION_PERMISSION) {
@@ -1792,7 +1793,7 @@ export class AdminPermissionService {
     if (admin.level === 0) return;
     // These authenticated header reads are scoped to the live session. They
     // accept no target, and do not represent assignable API menu permissions.
-    if (['GET', 'HEAD'].includes(method.toUpperCase()) && ['/adminapi/menus', '/adminapi/logo'].includes(routePath)) return;
+    if (['GET', 'HEAD'].includes(method.toUpperCase()) && ['/adminapi/menus', '/adminapi/menusList', '/adminapi/jnotice', '/adminapi/logo'].includes(routePath)) return;
     // The confirmed logout action has no administrator target or grant to delegate.
     if (method.toUpperCase() === 'GET' && routePath === '/adminapi/setting/admin/logout') return;
     // Common header: authenticated financial/product-only roles need not hold
@@ -1806,6 +1807,8 @@ export class AdminPermissionService {
     // Shared legacy URL admission only. Strict complete-body dispatch repeats
     // fresh authority inside the corresponding domain transaction. The default
     // route permission remains Base for existing permission/introspection callers.
+    if (method.toUpperCase() === 'POST' && routePath === '/adminapi/setting/config/save_basics'
+      && hasAdminPermission(granted, 'site_text.manage') && hasAdminPermission(granted, 'config.manage')) return;
     if (method.toUpperCase() === 'POST' && normalizeAdminRoute(routePath) === 'setting/config/save_basics'
       && (hasAdminPermission(granted, 'wechat_open.manage') || hasAdminPermission(granted, 'pc_base.manage') || hasAdminPermission(granted, 'wechat_app.manage') || hasAdminPermission(granted, 'wechat_routine.manage'))) return;
     if (!hasAdminPermission(granted, required)) {
@@ -1813,13 +1816,16 @@ export class AdminPermissionService {
     }
   }
 
-  buildMenus(keys: ReadonlySet<string>): Array<Record<string, unknown>> {
-    const menus: Array<Record<string, unknown>> = ADMIN_PERMISSION_GROUPS.filter(
+  // Keep the permission next to its own group. Distinct grants can lead to
+  // the same page, so a path-to-permission lookup would be ambiguous.
+  private visibleNavigation(keys: ReadonlySet<string>) {
+    const menus = ADMIN_PERMISSION_GROUPS.filter(
       (group) => keys.has(`${group.key}.view`) || keys.has(`${group.key}.manage`),
     ).map((group, index) => ({
       id: index + 1,
       pid: 0,
       path: group.path,
+      permission: `${group.key}.view`,
       name: group.label,
       icon: "",
       sort: ADMIN_PERMISSION_GROUPS.length - index,
@@ -1836,14 +1842,28 @@ export class AdminPermissionService {
       }] : [],
     }));
     if (hasAdminPermission(keys, 'system.legacy_admin_view')) menus.push({
+      permission: 'system.legacy_admin_view',
       id: 20_001, pid: 0, path: '/system/legacy-staff', name: '下一层级管理员',
       icon: '', sort: 0, type: 1, children: [],
     });
     if (hasAdminPermission(keys, 'system.legacy_role_view')) menus.push({
+      permission: 'system.legacy_role_view',
       id: 20_002, pid: 0, path: '/system/legacy-roles', name: '下一层级角色',
       icon: '', sort: 0, type: 1, children: [],
     });
     return menus;
+  }
+
+  buildMenus(keys: ReadonlySet<string>): Array<Record<string, unknown>> {
+    return this.visibleNavigation(keys).map(({ permission: _permission, ...menu }) => menu);
+  }
+
+  buildSearchMenus(keys: ReadonlySet<string>) {
+    return this.visibleNavigation(keys).flatMap(parent =>
+      [parent, ...parent.children].map(menu => ({
+        id: menu.id, pid: menu.pid, menu_name: menu.name, menu_path: menu.path,
+        unique_auth: parent.permission, sort: menu.sort, type: 0,
+      })));
   }
 
   private async resolveRuleTokens(tokens: readonly string[], lockForDecision = false): Promise<Set<string>> {

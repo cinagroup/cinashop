@@ -657,10 +657,15 @@ export class KefuRealtimeService {
     await withTx(this.container, async (tx) => {
       await assertDatabaseIdentity(tx, session, allowLegacyUserAuth);
       if (session.role === 2) {
-        await tx
+        // Recheck availability on the write itself. An account can have been
+        // disabled while this transaction was waiting to update its presence.
+        const updated = await tx
           .update(storeService)
           .set({ online: online ? 1 : 0 })
-          .where(and(eq(storeService.id, session.authId), eq(storeService.uid, session.principalUid)));
+          .where(and(eq(storeService.id, session.authId), eq(storeService.uid, session.principalUid),
+            eq(storeService.accountStatus, 1), eq(storeService.status, 1), eq(storeService.isDel, 0)))
+          .returning({ id: storeService.id });
+        if (updated.length !== 1) throw new AuthException("客服登录状态已失效");
         // Staff availability is global authority on store_service. Legacy
         // record.type is a PHP client form-type and cannot identify peer roles.
         return;

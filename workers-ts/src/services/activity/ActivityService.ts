@@ -164,79 +164,96 @@ export class ActivityService {
     if (!Number.isSafeInteger(uid) || uid <= 0 || !Number.isSafeInteger(issueId) || issueId <= 0) {
       throw new ValidateException("优惠券领取参数错误");
     }
-    const result = await withTx(this.container, async (tx) => {
-      // 同一模板的领取串行化，使“限领计数 + 扣库存 + 发券”成为一个判定。
-      const issueRows = await tx
-        .select()
-        .from(storeCouponIssue)
-        .where(eq(storeCouponIssue.id, issueId))
-        .limit(1)
-        .for("update");
-      const issue = issueRows[0];
-      if (issue?.category === 2) {
-        try { const result = await claimMembershipCouponLocked(tx,uid,issue,false); return [result.row]; }
-        catch(error) { if(membershipCouponLockError(error))throw membershipCouponConflict(); throw error; }
-      }
-      if (!issue || issue.status !== 1 || issue.isDel !== 0) {
-        throw new NotFoundException("优惠券不存在或已停发");
-      }
+    return withTx(this.container, tx => this.claimCoupon(tx, uid, issueId, false));
+  }
 
-      // Shared pure admission does not replace the locked grant transaction.
-      const now = new Date();
-      const admission = ordinaryCouponIssueAdmission(issue, now.getTime());
-      if (admission) throw new ValidateException(admission);
-
-      const receivedRows = await tx
-        .select({ count: sql<number>`COUNT(*)::int` })
-        .from(storeCouponUser)
-        .where(and(eq(storeCouponUser.uid, uid), eq(storeCouponUser.issueCouponId, issueId)));
-      const received = receivedRows[0]?.count ?? 0;
-      if (issue.receiveLimit < 0) throw new ValidateException('优惠券限领配置无效');
-      // PHP's public controller passes more=false. A legacy default 0 is
-      // one lifetime claim, including evidence after an owned row was removed.
-      const [evidence] = issue.receiveLimit === 0 ? await tx
-        .select({ count: sql<number>`COUNT(*)::int` }).from(storeCouponIssueUser)
-        .where(and(eq(storeCouponIssueUser.uid, uid), eq(storeCouponIssueUser.issueCouponId, issueId))) : [];
-      const limitReason = ordinaryCouponClaimLimitAdmission(issue.receiveLimit, received, evidence?.count ?? 0);
-      if (limitReason) throw new ValidateException(limitReason);
-      if (!issue.isPermanent) {
-        const updated = await tx
-          .update(storeCouponIssue)
-          .set({ remainCount: sql`${storeCouponIssue.remainCount} - 1` })
-          .where(and(eq(storeCouponIssue.id, issueId), sql`${storeCouponIssue.remainCount} > 0`))
-          .returning({ id: storeCouponIssue.id });
-        if (!updated[0]) throw new ValidateException("优惠券已领完");
+  async receiveCouponBatch(uid: number, ids: number[]) {
+    if (!Number.isSafeInteger(uid) || uid <= 0 || !Array.isArray(ids) || !ids.length || ids.length > 10
+      || new Set(ids).size !== ids.length || ids.some(id => !Number.isSafeInteger(id) || id <= 0 || id > 2147483647)) {
+      throw new ValidateException("批量领券参数错误");
+    }
+    // Always acquire issue locks in increasing order, but preserve caller order in the receipt.
+    const ordered = ids.map((issueId, index) => ({ issueId, index })).sort((a, b) => a.issueId - b.issueId);
+    return withTx(this.container, async tx => {
+      const receipts: { issueId: number; couponUserId: number }[] = [];
+      for (const { issueId, index } of ordered) {
+        const grant = await this.claimCoupon(tx, uid, issueId, true);
+        receipts[index] = { issueId, ...grant };
       }
+      return receipts;
+    });
+  }
 
-      const window = couponClaimUseWindow(issue, now.getTime());
-      if (window.reason || !window.endTime) throw new ValidateException(window.reason || '优惠券固定有效期未配置');
-      const { startTime, endTime } = window;
-      const couponRows = await tx
-        .insert(storeCouponUser)
-        .values({
-          uid,
-          issueCouponId: issueId,
-          couponTitle: issue.couponTitle || issue.title,
-          couponPrice: issue.couponPrice,
-          useMinPrice: issue.useMinPrice,
-          status: 0,
-          startTime,
-          endTime,
-          type: issue.type,
-          receiveTime: Math.floor(now.getTime() / 1000),
-          receiveSource: "get",
-          isFail: 0,
-        })
-        .returning();
-      await tx.insert(storeCouponIssueUser).values({
+  private async claimCoupon(tx: DbClient, uid: number, issueId: number, ordinaryOnly: boolean) {
+    // 同一模板的领取串行化，使“限领计数 + 扣库存 + 发券”成为一个判定。
+    const issueRows = await tx
+      .select()
+      .from(storeCouponIssue)
+      .where(eq(storeCouponIssue.id, issueId))
+      .limit(1)
+      .for("update");
+    const issue = issueRows[0];
+    if (!ordinaryOnly && issue?.category === 2) {
+      try { const result = await claimMembershipCouponLocked(tx,uid,issue,false); return { couponUserId: result.row.id }; }
+      catch(error) { if(membershipCouponLockError(error))throw membershipCouponConflict(); throw error; }
+    }
+    if (!issue || issue.status !== 1 || issue.isDel !== 0) {
+      throw new NotFoundException("优惠券不存在或已停发");
+    }
+
+    // Shared pure admission does not replace the locked grant transaction.
+    const now = new Date();
+    const admission = ordinaryCouponIssueAdmission(issue, now.getTime());
+    if (admission) throw new ValidateException(admission);
+
+    const receivedRows = await tx
+      .select({ count: sql<number>`COUNT(*)::int` })
+      .from(storeCouponUser)
+      .where(and(eq(storeCouponUser.uid, uid), eq(storeCouponUser.issueCouponId, issueId)));
+    const received = receivedRows[0]?.count ?? 0;
+    if (issue.receiveLimit < 0) throw new ValidateException('优惠券限领配置无效');
+    // PHP's public controller passes more=false. A legacy default 0 is
+    // one lifetime claim, including evidence after an owned row was removed.
+    const [evidence] = issue.receiveLimit === 0 ? await tx
+      .select({ count: sql<number>`COUNT(*)::int` }).from(storeCouponIssueUser)
+      .where(and(eq(storeCouponIssueUser.uid, uid), eq(storeCouponIssueUser.issueCouponId, issueId))) : [];
+    const limitReason = ordinaryCouponClaimLimitAdmission(issue.receiveLimit, received, evidence?.count ?? 0);
+    if (limitReason) throw new ValidateException(limitReason);
+    if (!issue.isPermanent) {
+      const updated = await tx
+        .update(storeCouponIssue)
+        .set({ remainCount: sql`${storeCouponIssue.remainCount} - 1` })
+        .where(and(eq(storeCouponIssue.id, issueId), sql`${storeCouponIssue.remainCount} > 0`))
+        .returning({ id: storeCouponIssue.id });
+      if (!updated[0]) throw new ValidateException("优惠券已领完");
+    }
+
+    const window = couponClaimUseWindow(issue, now.getTime());
+    if (window.reason || !window.endTime) throw new ValidateException(window.reason || '优惠券固定有效期未配置');
+    const { startTime, endTime } = window;
+    const couponRows = await tx
+      .insert(storeCouponUser)
+      .values({
         uid,
         issueCouponId: issueId,
-        addTime: Math.floor(now.getTime() / 1000),
-      });
-      return couponRows;
+        couponTitle: issue.couponTitle || issue.title,
+        couponPrice: issue.couponPrice,
+        useMinPrice: issue.useMinPrice,
+        status: 0,
+        startTime,
+        endTime,
+        type: issue.type,
+        receiveTime: Math.floor(now.getTime() / 1000),
+        receiveSource: "get",
+        isFail: 0,
+      })
+      .returning();
+    await tx.insert(storeCouponIssueUser).values({
+      uid,
+      issueCouponId: issueId,
+      addTime: Math.floor(now.getTime() / 1000),
     });
-
-    const couponUser = result[0];
+    const couponUser = couponRows[0];
     if (!couponUser) throw new Error("优惠券领取失败");
     return { couponUserId: couponUser.id };
   }

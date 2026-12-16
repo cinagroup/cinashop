@@ -10,8 +10,8 @@ export const privateResponse: MiddlewareHandler<AppHonoEnv> = async (c, next) =>
   await next();
 };
 
-/** Only the template catalog takes a selector. No caller-selected tenant or configuration keys. */
-export async function metadataActor(c: Context<AppHonoEnv>, path: '/copyright' | '/order/sheet_info' | '/order/express/temp',
+/** Only templates and delivery options accept query parameters, validated by their controllers. */
+export async function metadataActor(c: Context<AppHonoEnv>, path: '/copyright' | '/order/sheet_info' | '/order/express/temp' | '/order/expr/temp' | '/order/delivery/list',
   permissions: readonly [string, ...string[]]) {
   const grants = c.get('supplierPermissions');
   if (permissions.some(key => !grants?.includes(key))) {
@@ -20,8 +20,10 @@ export async function metadataActor(c: Context<AppHonoEnv>, path: '/copyright' |
   const request = c.req.raw;
   const url = new URL(request.url);
   if (!['GET', 'HEAD'].includes(request.method) || url.pathname !== '/supplierapi' + path
-    || (path !== '/order/express/temp' && url.search) || request.body !== null || request.headers.has('transfer-encoding')
+    || (url.search && !['/order/express/temp', '/order/expr/temp', '/order/delivery/list'].includes(path))
+    || request.body !== null || request.headers.has('transfer-encoding')
     || (request.headers.get('content-length') ?? '0') !== '0') {
+    if (path === '/order/delivery/list') throw new ValidateException('配送员列表请求无效');
     throw new ValidateException((path === '/copyright' ? '版权信息' : '面单配置') + '不接受查询参数或请求内容');
   }
   const supplierId = c.get('supplierId');

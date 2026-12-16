@@ -1,0 +1,147 @@
+{
+  "schema": "admin-waybill-coupon-predecessor/v1",
+  "predecessorCommit": "c605c71c6caba0ce991e49d5dbaa32e039c96d45",
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 186668,
+        "sha256": "e113765726289193b2861a275c09e2baa1c294550e0cadeac8bc52dd2e2d1771",
+        "gitBlobSha1": "cc75f76962b00a96029c02dbd7d4f4ef7d73614c"
+      },
+      "predecessor": {
+        "bytes": 186147,
+        "sha256": "1ba8b708317fad8c243fa6a7052b8b1a7e859075beba9b1a5163c09877af8d2f",
+        "gitBlobSha1": "48dadbb9b73078ea2c956b3f3804c41d9c602380"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3938,
+          "afterBase64": "aW1wb3J0ICogYXMgQWRtaW5XYXliaWxsQ2F0YWxvZyBmcm9tICdAL2NvbnRyb2xsZXJzL2FwaS92MS9BZG1pbldheWJpbGxDYXRhbG9nQ29udHJvbGxlcic7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 56574,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvb3JkZXIvZXhwcmVzcy90ZW1wIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluV2F5YmlsbENhdGFsb2cuZXhwcmVzcyk7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 56680,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvb3JkZXIvZXhwci90ZW1wIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluV2F5YmlsbENhdGFsb2cuZXhwcik7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 140193,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvc3VwcGxpZXIvb3JkZXIvZXhwcmVzcy90ZW1wIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluV2F5YmlsbENhdGFsb2cuZXhwcmVzcyk7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 140308,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvc3VwcGxpZXIvb3JkZXIvZXhwci90ZW1wIiwgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluV2F5YmlsbENhdGFsb2cuZXhwcik7Cg==",
+          "beforeBase64": ""
+        }
+      ]
+    },
+    {
+      "file": "workers-ts/src/routes/v1/index.ts",
+      "current": {
+        "bytes": 201618,
+        "sha256": "ea5426299893f72cef8f761ceed838fc7704a3f77c99e6f633aeffcf748b99fc",
+        "gitBlobSha1": "c163f8590f1144e4020d0a37dd9083470fbb0ff8"
+      },
+      "predecessor": {
+        "bytes": 201502,
+        "sha256": "75622a8877c0ace1cfb1c9ded36c38da0424d28282d4b77d73d76f711a6dc89b",
+        "gitBlobSha1": "f85c41e9c1270dabd0df0b95ec6496e8ad6650a4"
+      },
+      "inverseEdits": [
+        {
+          "offset": 201502,
+          "afterBase64": "djFSb3V0ZXMucG9zdCgnL2NvdXBvbi9yZWNlaXZlL2JhdGNoJywgYXV0aE1pZGRsZXdhcmUoeyBmb3JjZTogdHJ1ZSB9KSwgVXNlckFjdGl2aXR5Q29udHJvbGxlci5jb3Vwb25SZWNlaXZlQmF0Y2gpOwo=",
+          "beforeBase64": ""
+        }
+      ]
+    }
+  ],
+  "report": {
+    "current": {
+      "bytes": 853815,
+      "sha256": "8f384cb15763cffa939d602a68f757e5cc2371e69e7656088acb0e29d19372c2",
+      "gitBlobSha1": "1488af82a7d247842520022686d71463e22abd90"
+    },
+    "routeFile": "workers-ts/src/routes/adminapi.ts",
+    "currentBackendSha256": "e113765726289193b2861a275c09e2baa1c294550e0cadeac8bc52dd2e2d1771",
+    "predecessorBackendSha256": "1ba8b708317fad8c243fa6a7052b8b1a7e859075beba9b1a5163c09877af8d2f",
+    "currentRouteCount": 2438,
+    "predecessorRouteCount": 2434,
+    "insertions": [
+      {
+        "index": 323,
+        "route": {
+          "method": "GET",
+          "path": "/order/express/temp",
+          "line": 673,
+          "handler": "AdminWaybillCatalog.express",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 324,
+        "route": {
+          "method": "GET",
+          "path": "/order/expr/temp",
+          "line": 674,
+          "handler": "AdminWaybillCatalog.expr",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 1088,
+        "route": {
+          "method": "GET",
+          "path": "/supplier/order/express/temp",
+          "line": 1587,
+          "handler": "AdminWaybillCatalog.express",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 1089,
+        "route": {
+          "method": "GET",
+          "path": "/supplier/order/expr/temp",
+          "line": 1588,
+          "handler": "AdminWaybillCatalog.expr",
+          "availability": "executable"
+        }
+      }
+    ],
+    "retainedRouteLineShifts": [
+      [
+        0,
+        323,
+        1
+      ],
+      [
+        323,
+        1086,
+        3
+      ],
+      [
+        1086,
+        1516,
+        5
+      ],
+      [
+        1516,
+        2434,
+        0
+      ]
+    ],
+    "predecessor": {
+      "bytes": 853048,
+      "sha256": "eb20f7ffef7face06296f6e819b4cb7415570eb32203f9192e8988a4a4205e22",
+      "gitBlobSha1": "52a05c107768b203e4babea3920ddb8d73c9e7ae"
+    }
+  }
+}

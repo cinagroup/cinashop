@@ -1,7 +1,7 @@
 import { and, asc, eq, getTableColumns, sql, type SQLWrapper } from 'drizzle-orm';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { withTx, type Container, type DbClient } from '@/lib/di';
-import { storeOrder, storeOrderCartInfo, storeOrderOutbox, storeOrderRefund, storeOrderStatus } from '@/models/schema';
+import { paymentReconciliationCase, storeOrder, storeOrderCartInfo, storeOrderOutbox, storeOrderRefund, storeOrderStatus } from '@/models/schema';
 import { assertAdminOrderEditOperationReady } from '@/migrations/adminOrderEditOperation';
 import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
 import { assertOrderPromotionLedger } from '@/services/order/OrderPromotionLedgerSplit';
@@ -13,8 +13,12 @@ import { outRequestHash } from '@/services/out/OutIdempotency';
 import { hasInitiatedAssistedProviderPayment } from '@/services/payment/AssistedProviderPaymentClaim';
 import { enqueueSupplierOrderPriceRevision, parseSupplierOrderPriceRevisionPayload } from '@/services/supplier/SupplierUnpaidOrderEditEffects';
 import { supplierOrderEditCanonical } from '@/services/supplier/SupplierUnpaidOrderEditInput';
-import { HttpApiException, NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
+import { ApiErrorCode, AuthException, HttpApiException, NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import { assertAdminAuthoritySession, loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx, type AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
+import { hasAdminPermission } from './AdminPermissionService';
+import { excludeDelegatedOrders } from './AdminSelfOperatedOrderScope';
+import { activeSupplierParcelVersion, independentSupplierParcel } from './AdminSupplierTrackingScope';
 import { computeAdminOrderPrice } from './AdminOrderPriceInput';
 import { adminOrderEditId, adminOrderEditPoints, parseAdminOrderEditInput } from './AdminOrderEditInput';
 
@@ -46,7 +50,7 @@ async function purchase(tx: DbClient, id: number): Promise<{ order: Order; carts
     throw new ValidateException('修改积分所需购买快照不完整或过大，请先核对');
   return { order, carts };
 }
-async function gainEligible(tx: DbClient, order: Order, carts: Cart[]) {
+async function gainEligible(tx: DbClient, order: Order, carts: Cart[], readOnly = false) {
   if (order.paid !== 0 || order.status !== 0 || order.pid !== 0 || order.isDel !== 0 || order.isSystemDel !== 0
     || ![0, 2].includes(order.supplierAllocationStatus) || order.refundStatus !== 0 || order.refundType !== 0
     || order.refundPrice !== '0.00' || order.backIntegral !== '0.00'
@@ -55,13 +59,47 @@ async function gainEligible(tx: DbClient, order: Order, carts: Cart[]) {
   if ((await tx.select({ id: storeOrder.id }).from(storeOrder).where(eq(storeOrder.pid, order.id)).limit(1)).length
     || (await tx.select({ id: storeOrderRefund.id }).from(storeOrderRefund).where(eq(storeOrderRefund.storeOrderId, order.id)).limit(1)).length)
     throw new ValidateException('订单已有拆分或售后记录，请先核对');
-  await assertOrderPromotionLedger(tx, order, carts);
+  await assertOrderPromotionLedger(tx, order, carts, readOnly);
+}
+
+const supplierGrant = 'supplier_order_edit.manage';
+type SupplierScope = { assignmentConfigured: boolean };
+
+async function supplierTarget(tx: DbClient, id: number, scope: SupplierScope, lock: boolean) {
+  const [row] = await tx.select({ id: storeOrder.id, uid: storeOrder.uid, total: storeOrder.totalNum, supplierId: storeOrder.supplierId,
+    version: sql<string>`xmin::text` }).from(storeOrder).where(and(independentSupplierParcel(id), eq(storeOrder.paid, 0),
+    eq(storeOrder.status, 0), eq(storeOrder.payTime, 0), eq(storeOrder.tradeNo, ''), eq(storeOrder.deliveryType, ''),
+    eq(storeOrder.divisionId, 0), eq(storeOrder.divisionAgentId, 0), eq(storeOrder.divisionStaffId, 0)));
+  if (!row) throw new NotFoundException('未找到可编辑的供应商订单');
+  await excludeDelegatedOrders(tx, [id], scope.assignmentConfigured, conflict);
+  const owner = await activeSupplierParcelVersion(tx, row, lock);
+  const { order, carts } = await purchase(tx, id);
+  if (!/^[A-Za-z0-9_-]{1,32}$/u.test(order.orderId) || order.orderId === '0'
+    || await unpaidOrderCashierSourceKind(tx, order) !== null
+    || (await tx.select({ id: paymentReconciliationCase.id }).from(paymentReconciliationCase)
+      .where(eq(paymentReconciliationCase.orderNo, order.orderId)).limit(1)).length) throw conflict();
+  await gainEligible(tx, order, carts, !lock);
+  return { owner, version: row.version, supplierId: row.supplierId };
 }
 
 export class AdminOrderEditService {
-  constructor(private readonly container: Container, private readonly appKey: string) {}
-  private revision(actor: AdminAuthorityActor, order: unknown, carts: unknown) {
+  constructor(private readonly container: Container, private readonly appKey: string, private readonly supplier?: SupplierScope) {}
+
+  private async authorize(tx: DbClient, actor: AdminAuthorityActor, write: boolean) {
+    const load = write ? loadAdminAuthorityLiveActor : loadAdminAuthorityReadActor;
+    const live = await load(tx, actor, this.supplier ? supplierGrant : 'order.manage');
+    if (this.supplier) {
+      if (live.divisionId || (live.level !== 0 && (!hasAdminPermission(live.keys, 'order.manage')
+        || !hasAdminPermission(live.keys, 'supplier_directory.view'))))
+        throw new AuthException('无权代管供应商订单', ApiErrorCode.ERR_AUTH);
+      await assertAdminLegacyProductReadDeadline(tx, actor);
+    }
+  }
+
+  private revision(actor: AdminAuthorityActor, order: unknown, carts: unknown, target?: Awaited<ReturnType<typeof supplierTarget>>) {
     if (!this.appKey) throw new ServiceUnavailableException('订单编辑签名尚未就绪');
+    if (target) return createHmac('sha256', this.appKey).update('cinashop.admin-supplier-order-edit.revision.v1\0')
+      .update(supplierOrderEditCanonical({ actor, order, carts, target })).digest('hex');
     return createHmac('sha256', this.appKey).update('cinashop.admin-desktop-order-edit.revision.v1\0')
       .update(supplierOrderEditCanonical({ actor, order, carts })).digest('hex');
   }
@@ -69,7 +107,12 @@ export class AdminOrderEditService {
     const id = adminOrderEditId(value); assertAdminAuthoritySession(actor);
     return withTx(this.container, async tx => {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
-      await loadAdminAuthorityReadActor(tx, actor, 'order.manage');
+      if (this.supplier) {
+        await tx.execute(sql`SET LOCAL statement_timeout='5s'`);
+        await tx.execute(sql`SET LOCAL lock_timeout='2s'`);
+      }
+      await this.authorize(tx, actor, false);
+      const target = this.supplier ? await supplierTarget(tx, id, this.supplier, false) : undefined;
       const [order] = await tx.select(columns).from(storeOrder).where(eq(storeOrder.id, id));
       if (!order) throw new NotFoundException('订单不存在');
       const values = { order_id: order.orderId, total_price: order.totalPrice, total_postage: order.totalPostage,
@@ -78,14 +121,18 @@ export class AdminOrderEditService {
         title: ['订单编号', '商品总价', '原始邮费', '实际支付邮费', '实际支付金额', '赠送积分'][index],
         type: index === 0 ? 'input' : 'inputNumber', props: { ...(index > 0 ? { max: 9_999_999_999 } : {}), ...(index < 4 ? { disabled: true } : {}),
           ...(index === 1 || index === 2 || index === 4 ? { min: 0 } : {}), ...(index === 5 ? { precision: 0 } : {}) } }));
-      await loadAdminAuthorityReadActor(tx, actor, 'order.manage');
-      return { title: '修改订单', action: `/order/update/${id}`, method: 'PUT' as const, rules, values,
-        revision: this.revision(actor, order, await cartState(tx, id)) };
+      const revision = this.revision(actor, order, await cartState(tx, id), target);
+      await this.authorize(tx, actor, false);
+      return { title: '修改订单', action: (target ? '/supplier' : '') + '/order/update/' + id, method: 'PUT' as const, rules, values,
+        ...(target ? { supplier_id: target.supplierId } : {}), revision };
     });
   }
   async save(value: unknown, body: Record<string, unknown>, actor: AdminAuthorityActor) {
     const id = adminOrderEditId(value), input = parseAdminOrderEditInput(body);
-    return withAdminAuthorityWriteTx(this.container, actor, 'order.manage', async tx => {
+    if (this.supplier && (!input.revision || Object.keys(body).length !== 7))
+      throw new ValidateException('请提交供应商订单的六个字段和表单版本');
+    return withAdminAuthorityWriteTx(this.container, actor, this.supplier ? supplierGrant : 'order.manage', async tx => {
+      if (this.supplier) await this.authorize(tx, actor, true);
       await tx.execute(sql`LOCK TABLE ONLY public.store_order, ONLY public.store_order_cart_info, ONLY public.store_order_refund,
         ONLY public.payment_reconciliation_case IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
       const find = () => tx.select(columns).from(storeOrder).where(eq(storeOrder.id, id)).limit(1);
@@ -98,8 +145,11 @@ export class AdminOrderEditService {
       if (order.orderId !== input.orderId || order.totalPrice !== input.totalPrice || order.totalPostage !== input.totalPostage || order.payPostage !== input.payPostage) throw conflict();
       const next = computeAdminOrderPrice(order.payPrice, order.changePrice, Number(BigInt(input.payPrice.replace('.', ''))));
       const gainChanged = order.gainIntegral !== input.gainIntegral, cartsBefore = await cartState(tx, id);
-      if (!next.changed && !gainChanged) { await loadAdminAuthorityLiveActor(tx, actor, 'order.manage'); return { changed: false }; }
-      if (input.revision !== undefined && !timingSafeEqual(new TextEncoder().encode(input.revision), new TextEncoder().encode(this.revision(actor, order, cartsBefore)))) throw conflict();
+      const target = this.supplier ? await supplierTarget(tx, id, this.supplier, true) : undefined;
+      // Preserve the desktop six-field retry. A delegated edit always needs its own fresh, signed target.
+      if (input.revision !== undefined && (target || next.changed || gainChanged)
+        && !timingSafeEqual(new TextEncoder().encode(input.revision), new TextEncoder().encode(this.revision(actor, order, cartsBefore, target)))) throw conflict();
+      if (!next.changed && !gainChanged) { await this.authorize(tx, actor, true); return { changed: false }; }
       await assertAdminOrderEditOperationReady(tx);
       const operationId = crypto.randomUUID(), now = Math.floor(Date.now() / 1000);
       const cashier = await unpaidOrderCashierSourceKind(tx, order) !== null;
@@ -147,7 +197,8 @@ export class AdminOrderEditService {
       const completeEvidence = { ...evidence, status_id: status.id }, result = { id, order_id: order.orderId, pay_price: next.payPrice, change_price: next.changePrice, gain_integral: input.gainIntegral, changed: true };
       const beforeHash = await gainEditSha256(JSON.stringify({ order, carts: cartsBefore, statuses, outboxes }));
       const afterHash = await gainEditSha256(JSON.stringify({ order: expectedOrder, carts: expectedCarts.length ? expectedCarts : cartsBefore, statuses: [...statuses, status], outboxes: [...outboxes, outbox] }));
-      const requestHash = await gainEditSha256(supplierOrderEditCanonical({ id, actor, input }));
+      const requestHash = await gainEditSha256(supplierOrderEditCanonical({ id, actor, input,
+        ...(target ? { domain: 'admin-supplier', supplier_id: target.supplierId } : {}) }));
       await tx.execute(sql`INSERT INTO public.admin_order_edit_operation_v1
         (operation_id,actor_id,supplier_id,order_id,request_hash,state,before_hash,after_hash,evidence,result,created_at)
         VALUES (${operationId}::uuid,${actor.id},${order.supplierId},${id},${requestHash},'committed',${beforeHash},${afterHash},${JSON.stringify(completeEvidence)}::jsonb,${JSON.stringify(result)}::jsonb,${now})`);
@@ -166,7 +217,11 @@ export class AdminOrderEditService {
         if (gainChanged) { await gainEligible(tx, final, expectedCarts); await loadUnpaidOrderGainIntegralProof(tx, final, expectedCarts); }
       }
       if (await hasInitiatedAssistedProviderPayment(tx, order.orderId)) throw conflict();
-      await loadAdminAuthorityLiveActor(tx, actor, 'order.manage');
+      if (this.supplier && target) {
+        const finalTarget = await supplierTarget(tx, id, this.supplier, true);
+        if (target.owner !== finalTarget.owner || target.supplierId !== finalTarget.supplierId) throw conflict();
+      }
+      await this.authorize(tx, actor, true);
       return { changed: true };
     });
   }

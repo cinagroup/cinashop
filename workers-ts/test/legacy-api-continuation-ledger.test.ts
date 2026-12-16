@@ -27,12 +27,15 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(snapshot.authoritySha256).toBe(sha(authority));
   expect(snapshot.adminRoutesSha256).toBe(proof.report.currentBackendSha256);
   expect(snapshot.baseline).toBe(proof.predecessorCommit);
-  const v1 = read('src/routes/v1/index.ts');
+  const currentV1 = read('src/routes/v1/index.ts');
   const predecessor = JSON.parse(decoder.decode(read('test/fixtures/legacy-image-base64-predecessor-20261211.json'))) as {
-    sources: { file: string; current: { sha256: string }; predecessor: { sha256: string; bytes: number } }[];
+    sources: { file: string; current: { sha256: string; bytes: number }; predecessor: { sha256: string; bytes: number } }[];
   };
   const route = predecessor.sources[0];
   expect(route.file).toBe('workers-ts/src/routes/v1/index.ts');
+  const v1 = currentV1.subarray(0, route.current.bytes);
+  expect(decoder.decode(currentV1.subarray(route.current.bytes))).toBe(
+    "v1Routes.post('/coupon/receive/batch', authMiddleware({ force: true }), UserActivityController.couponReceiveBatch);\n");
   expect(snapshot.v1RoutesSha256).toBe(sha(v1));
   expect(snapshot.v1RoutesSha256).toBe(route.current.sha256);
   expect(sha(v1.subarray(0, route.predecessor.bytes))).toBe(route.predecessor.sha256);
@@ -41,7 +44,6 @@ it('reconciles the frozen authority with every method, handler and surface delta
     + "v1Routes.post('/image_base64', LegacyImageBase64.convert);\n");
   const apiReads = { 'POST /api/image_base64': 'LegacyImageBase64.convert' };
   const supplierSource = read('src/routes/supplierapi.ts');
-  expect(snapshot.supplierRoutesSha256).toBe(sha(supplierSource));
   type SupplierIncrement = {
     predecessorCommit: string;
     source: { file: string; current: { sha256: string }; predecessor: { sha256: string };
@@ -51,6 +53,16 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const sheet = JSON.parse(decoder.decode(read('test/fixtures/supplier-sheet-info-route-predecessor-20261212.json'))) as SupplierIncrement;
   const copyright = JSON.parse(decoder.decode(read('test/fixtures/supplier-copyright-route-predecessor-20261212.json'))) as SupplierIncrement;
   const templates = JSON.parse(decoder.decode(read('test/fixtures/supplier-waybill-template-route-predecessor-20261212.json'))) as SupplierIncrement;
+  const delivery = JSON.parse(decoder.decode(read('test/fixtures/supplier-delivery-list-route-predecessor-20261214.json'))) as SupplierIncrement;
+  expect(delivery.predecessorCommit).toBe('c605c71c6caba0ce991e49d5dbaa32e039c96d45');
+  const expr = JSON.parse(decoder.decode(read('test/fixtures/supplier-expr-template-route-predecessor-20261214.json'))) as Pick<SupplierIncrement, 'source'>;
+  const quick = JSON.parse(decoder.decode(read('test/fixtures/supplier-category-quick-route-predecessor-20261214.json'))) as Pick<SupplierIncrement, 'source'>;
+  const refusal = JSON.parse(decoder.decode(read('test/fixtures/supplier-refusal-route-predecessor-20261214.json'))) as Pick<SupplierIncrement, 'source'>;
+  expect(refusal.source.current.sha256).toBe(sha(supplierSource));
+  expect(refusal.source.predecessor).toStrictEqual(quick.source.current);
+  expect(quick.source.predecessor).toStrictEqual(expr.source.current);
+  expect(expr.source.predecessor).toStrictEqual(delivery.source.current);
+  expect(delivery.source.predecessor).toStrictEqual(templates.source.current);
   expect(templates.predecessorCommit).toBe('960a8ea395cec1877cd333a1f765853078c3966f');
   expect(copyright.predecessorCommit).toBe('de357bb33edce3a926cf7a710271836832d02c3e');
   expect(invoice.predecessorCommit).toBe(snapshot.baseline);
@@ -64,16 +76,18 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const lines = [...declarations];
   // Subsequent additions shift the original invoice positions. Verify each block
   // against its actual source before checking the predecessor coordinates.
-  for (const { source } of [templates, copyright, sheet, invoice]) {
+  let historicalDeclarations: string[] = [];
+  for (const { source } of [refusal, quick, expr, delivery, templates, copyright, sheet, invoice]) {
     expect(source.file).toBe('workers-ts/src/routes/supplierapi.ts');
     expect(sha(Buffer.from(lines.join('')))).toBe(source.current.sha256);
+    if (source === templates.source) historicalDeclarations = [...lines];
     for (const { start, after, before } of [...source.inverseEdits].reverse()) {
       expect(before).toStrictEqual([]);
       expect(lines.splice(start, after.length)).toStrictEqual(after);
     }
     expect(sha(Buffer.from(lines.join('')))).toBe(source.predecessor.sha256);
   }
-  const supplierEntries = declarations.flatMap(line => {
+  const supplierEntries = historicalDeclarations.flatMap(line => {
     const match = /^supplierapiRoutes\.get\('([^']+)', ((?:SupplierInvoiceRead|SupplierSheetInfo|SupplierCopyright)\.[a-zA-Z]+)\);\n$/u.exec(line);
     return match ? [['GET /supplierapi' + match[1], match[2]]] : [];
   });

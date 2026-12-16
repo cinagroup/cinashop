@@ -1,0 +1,33 @@
+{
+  "schema": "supplier-expr-template-route-predecessor/v1",
+  "predecessorFixture": "supplier-delivery-list-route-predecessor-20261214.json",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 28980,
+      "sha256": "08f03607455b93a725baeade8dfb5bd9ed0992ffd842816cb244125a6cbb131d",
+      "gitBlobSha1": "0dfad6fdd91faa1fe749874c50d5e5429b0435cb"
+    },
+    "predecessor": {
+      "bytes": 28826,
+      "sha256": "e4ba4cb54aafa3cd56454b39324d0ae4d6f1db995041ea5d9b4fb0d0706e36a6",
+      "gitBlobSha1": "4de8a0154e033fad3ef9e2e94744583229d98adc"
+    },
+    "inverseEdits": [
+      {
+        "start": 79,
+        "after": [
+          "supplierapiRoutes.use('/order/expr/temp', SupplierSheetInfo.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 342,
+        "after": [
+          "supplierapiRoutes.get('/order/expr/temp', SupplierSheetInfo.exprTemplates);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

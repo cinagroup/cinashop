@@ -1,6 +1,6 @@
 # 后台短视频与分销员报表待核合同
 
-以下路径的动词、参数名和控制器来自 `audit/legacy-route-authority.json`。该文件能确定调用入口，不能确定业务字段和授权。以下保留第九批核对时的 21 项缺口。第十九批已接入[名册、下级及两组人数统计](admin-legacy-promoter-directory.md)，第二十四批已接入[公开短视频及评论读取](admin-legacy-short-video.md)，目前仍待补 11 条短视频和 2 条下级订单报表。
+以下路径的动词、参数名和控制器来自 `audit/legacy-route-authority.json`。该文件能确定调用入口，不能确定业务字段和授权。以下保留第九批核对时的 21 项缺口。第十九批已接入[名册、下级及两组人数统计](admin-legacy-promoter-directory.md)，第二十四批已接入[公开短视频及评论读取](admin-legacy-short-video.md)，第二十五批已接入[受限推荐及显隐](admin-legacy-short-video.md#推荐和展示)，第二十七批已接入[下级付款订单及同口径统计](admin-legacy-promoter-directory.md#下级付款订单)。第三十二批已接入[无子回复的评论删除](admin-legacy-short-video.md#删除没有子回复的评论)。第五十二批接入[强制下架和软删除](admin-legacy-short-video.md#强制下架与软删除)。第五十三批接入[描述和排序保存](admin-legacy-short-video.md#保存已有视频的描述与排序)，余 5 条短视频操作。以下保留初查时的问题。
 
 ## 短视频管理
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 1151、1153 | GET `/index`、GET `/info/:id` | 列表的发布主体、审核筛选、排序、总数和详情的素材访问范围。 |
 | 1155 | POST `/save/:id` | 创建标识、主体与商品归属、视频和封面素材约束、保存后审核状态。 |
-| 1157、1159 | GET `/set_status/:id/:status`、GET `/set_recommend/:id/:recommend` | 上下架与推荐的前置状态，是否允许编辑其他主体的视频。 |
+| 1157、1159 | GET `/set_status/:id/:status`、GET `/set_recommend/:id/:recommend` | 已接入已审核的平台视频。跨主体管理、任意隐藏稿件发布均未授权。 |
 | 1161、1163、1165 | GET `/verify/:id/:verify`、GET `/take_down/:id`、DELETE `/del/:id` | 审核值域、下架与隐藏的区别、删除后的关联数据和计数处理。 |
 | 1168、1170、1174 | GET `/comment`、GET `/comment/reply/:id`、GET `/comment/get_reply/:id` | 回复表单和回复列表各自的参数、返回字段、用户及位置数据的可见范围。 |
 | 1172、1176 | POST `/comment/reply/:id`、DELETE `/comment/:id` | 管理员回复归属、父子评论处理、计数与删除边界。 |

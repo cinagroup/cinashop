@@ -1,13 +1,30 @@
 import type { MiddlewareHandler } from 'hono';
 import type { AppVariables, Env } from '@/env';
+import { deliveryExportTarget, deliveryExportTemplate } from '@/services/admin/AdminLegacyDeliveryExportInput';
 import { ValidateException } from '@/utils/errors';
 
-/** Require a literal Admin path, with at most one numeric parameter. Apply privacy
+/** Require a literal Admin path, with route-specific numeric parameters. Apply privacy
  * headers before authentication so rejected reads cannot be cached either. */
 export const privateExactAdminRead: MiddlewareHandler<{ Bindings: Env; Variables: AppVariables }> = async (c, next) => {
   c.header('Cache-Control', 'private, no-store');
   c.header('Pragma', 'no-cache');
   let expected = c.req.routePath;
+  if (expected === deliveryExportTemplate) {
+    const path = new URL(c.req.url).pathname;
+    if (!deliveryExportTarget(path)) throw new ValidateException('批量快递发货任务编号或类型无效');
+    expected = path;
+  }
+  if (expected === '/adminapi/agent/division/apply/examine/:id/:type') {
+    const id = c.req.param('id'), type = c.req.param('type');
+    if (!id || !/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2147483647 || (type !== '0' && type !== '1'))
+      throw new ValidateException('代理商申请编号或审核类型无效');
+    expected = '/adminapi/agent/division/apply/examine/' + id + '/' + type;
+  }
+  if (expected === '/adminapi/setting/config/get_system/:name') {
+    const name = c.req.param('name');
+    if (!name || !/^[a-z0-9_]{1,64}$/u.test(name)) throw new ValidateException('配置标识无效');
+    expected = '/adminapi/setting/config/get_system/' + name;
+  }
   const parameter = /\/:(id|qid|card_batch_id|type|uid)(?=\/(?:edit|status)$|$)/u.exec(expected);
   if (parameter) {
     const id = c.req.param(parameter[1]);

@@ -1,8 +1,10 @@
 # 管理端订单、售后、供应商、运费与门店的待补合同
 
-本页保留当时的数字与证据。已接入的后续动作见[第十至十三批记录](legacy-api-continuation-20261211.md#第十至十三批的实际变更)，当前待补项以[逐条清单](../audit/legacy-api-continuation-20261211.json)为准。
+本页保留当时的数字与证据。已接入的后续动作见[第十至十三批记录](legacy-api-continuation-20261211.md#第十至十三批的实际变更)，[逐条清单](../audit/legacy-api-continuation-20261211.json)是历史基线，后续变化以续作记录和当前路由审计为准。
 
 第十七批和第二十一批已分别接入[自营和供应商本地运单读取](admin-legacy-order-tracking.md)。以下原表两条 express/:id 路径的动态轨迹、外部渠道调用和整单聚合仍缺证据。
+
+2026-12-14 整合：四条模板查询和两条发件配置查询采用[平台和平台代查独立权限](admin-legacy-waybill-read.md)。平台代查必须明确 supplier_id，不能回退到平台打印机。平台自营和代管的拒绝退款入口按[新订单确认合同](admin-legacy-order-refusal.md)实现，不可当作供应商自用的售后 ID 路径。以下原表保留历史缺口。
 
 另核对[签入的旧管理端 order.js](../audit/delivery-author-source-binding-20261026.json#L19)第 277 至 288 行及 679 至 699 行。orderExpressTemp 传快递公司编号查询电子面单模板。orderBusinessApi 对应商家寄件业务类型，orderPriceApi 计算寄件金额。这能区分用途，仍缺模板和寄件提供方的字段、授权和响应。未将这些路径映射到普通快递公司目录。
 
@@ -74,7 +76,7 @@
 | --- | --- | --- |
 | 1328 | `GET /adminapi/order/kuaidi_coms` | [平台快递公司选择器](admin-order-legacy-detail-reads.md#快递公司选择器)的旧目标为 `express`，此处为 `getKuaidiComs`。未证实是否是电子面单服务商、可签约编码还是启用承运商目录，不能复制 `express_list`。 |
 | 1372、2477 | `GET /adminapi/order/express/:id`<br>`GET /adminapi/supplier/order/express/:id` | [供应商查物流合同](php-ts-supplier-order-tracking-20261019.md)按具体包裹读取 `delivery_name,delivery_id,result`，涉及缓存或承运商查询及前后两次独立授权。[买家物流](php-ts-buyer-order-logistics-20261113.md)另有买家范围。平台当前缺能否触发渠道调用、权限撤回复核及父单聚合范围；运输记录不能替代承运商轨迹。 |
-| 1370、2479、1432、2546 | `GET /adminapi/order/express/temp`<br>`GET /adminapi/supplier/order/express/temp`<br>`GET /adminapi/order/expr/temp`<br>`GET /adminapi/supplier/order/expr/temp` | 清单分别指向 `express_temp` 与 `expr_temp`，第 2546 行还是平台控制器。[供应商余项](supplier-api-remaining-evidence.md)也未确定两类模板的来源、公司参数以及返回文件还是清单。不能依据拼写把它们合并或用运费模板替代。 |
+| 1370、2479、1432、2546 | `GET /adminapi/order/express/temp`<br>`GET /adminapi/supplier/order/express/temp`<br>`GET /adminapi/order/expr/temp`<br>`GET /adminapi/supplier/order/expr/temp` | 2026-12-14 已接入。`app/common/controller/Order.php:1135-1153` 分别返回数组与含 data 的目录，见[专项测试](../test/admin-waybill-catalog-http.test.ts)。 |
 | 1400、2475 | `GET /adminapi/order/sheet_info`<br>`GET /adminapi/supplier/order/sheet_info` | `getDeliveryInfo` 缺是否需要订单或网点标识、已签发面单内容及敏感列授权。[面单任务](../src/controllers/system/WaybillJobController.ts#L57)的创建会入队，任务查询无法证明此处需返回的服务商、网点或发件信息。 |
 | 1444 | `GET /adminapi/order/distribution_info` | 与第 2548 行分属不同控制器。[配货单依据](admin-supplier-picking-sheet.md)只证明单供应商打印数据。缺普通平台订单与多主体混选时的表头、分组、选择方式及敏感字段权限。 |
 | 1334、2483 | `GET /adminapi/order/print/:id`<br>`GET /adminapi/supplier/order/print/:id` | [当前打印任务](../src/controllers/system/PrintJobController.ts#L53)经 POST 提交请求键及打印机选择，涉及外设和重试。缺旧 GET 仅取预览还是触发打印、凭证和幂等范围，不借 GET 自动打印。 |
@@ -92,3 +94,24 @@
 | 1330 | `POST /adminapi/order/shipment_cancel_order/:id` | `shipmentCancelOrder` 不能仅按名称对应同城取消或面单撤销。[面单流程](../src/services/waybill/OrderWaybillJobService.ts)有独立的签发与结果确认。缺可取消业务实体、承运商回执、退款费用和超时恢复规则。 |
 | 1450、1451、1452 | `GET /adminapi/order/delivery_order/cancelForm/:id`<br>`POST /adminapi/order/delivery_order/cancel/:id`<br>`DELETE /adminapi/order/delivery_order/:id` | [同城读取](admin-city-delivery-records-legacy-contract.md)中的 ID 是发单尝试记录。[取消复核](admin-city-delivery-cancellation-contract-review-20261001.md)明确渠道的可取消时点、理由与收费方式各异，尚缺锁价、账户、超时恢复与原单状态回退依据。删除另缺在途回调及费用证据保留规则。不能通过隐藏记录实现取消，表单也不能直接给出零费用。 |
 | 1396、2515、1398、1440、2517 | `DELETE /adminapi/order/del/:id`<br>`DELETE /adminapi/supplier/order/del/:id`<br>`POST /adminapi/order/dels`<br>`POST /adminapi/order/batch/del_orders`<br>`POST /adminapi/supplier/order/dels` | [平台详情](admin-order-legacy-detail-reads.md)过滤买家删除与系统删除，[供应商记录](supplier-order-generations.md)的历史可见性不同。两条平台批量 POST 均指向 `del_orders`。缺单条删除标志、已完成及未结算准入、父子和售后保留范围、批量 ID 结构和部分失败策略，不能猜测软删除或物理删除。 |
+
+## 平台配送修订复核
+
+[已签入的管理端调用](../audit/delivery-author-source-binding-20261026.json)中，`view/admin/src/api/order.js` 第 229 行按订单编号请求配送表单。与供应商后台的 GET 一样，这条请求不能确定 PUT 的完整字段和代修权限。四条路径仍在待补清单。
+
+- [自营包裹读取](../src/services/admin/AdminLegacyOrderTrackingService.ts)和[供应商包裹校验](../src/services/admin/AdminSupplierTrackingScope.ts)能核对归属、商品和当前运单。查询权本身不允许修改运单号、变更承运商或重发货。
+- [供应商本人修订](../src/services/supplier/SupplierOrderDistributionService.ts#L105)在写入前锁定结算根单。平台需要明确的代修权限和绑定管理员、租户、叶子包裹及当前配送信息的版本。不能复用供应商的会话与版本。
+- 仍需确认部分发货、退款、面单、配送员、第三方回调和改号冲突的处理方式。对同城任务需在根单锁内使用[现有冲突检查](../src/services/order/CustomerCityFulfillmentFence.ts#L12)，缺少读取权限或仅安装部分结构时不能把查询失败当作没有任务。未授予附加的运行角色权限。
+
+## 平台电子面单复核
+
+第三十三批通过签入的订单 JS 及平台既有发货服务交叉核对，接入[第 1370 和 1400 行](admin-legacy-waybill-read.md)。上表保留此前的缺项。第 1328 行对应的 orderBusinessApi 在同一份 order.js 第 685 行注释为商家寄件业务类型，无参数。尚缺有效类型目录、与承运商签约服务的映射及授权。不能直接返回快递公司列表。
+
+## 第五十批补充，平台修改供应商未付订单
+
+第 2519、2521 行的两个入口采用[六字段订单合同](php-ts-admin-desktop-order-edit-20261113.md)与[供应商编辑资格](../src/services/supplier/SupplierUnpaidOrderEditService.ts#L78)的交集。未取得旧代管表单的逐字段请求样本。使用[平台编辑服务](../src/services/admin/AdminOrderEditService.ts)和现有 PG16 管理员回执，不以供应商身份执行。平台原桌面入口的既有权限、签名和六字段重试行为保持原状。
+
+* GET 或 HEAD `/adminapi/supplier/order/edit/:id` 按内部主键读取。返回六条 rules、精确字符串 values、supplier_id、独立 revision、method 和 action。PUT `/adminapi/supplier/order/update/:id` 只接受上述六字段和 revision，UTF-8 JSON 限 4096 字节，不能指定租户。订单号、商品总价及原始和实际邮费须与当前订单一致，只能调整实际支付金额与赠分。成功返回修改成功及空 data。
+* 平台管理员须有 supplier_order_edit.manage、order.manage 和 supplier_directory.view。事业部身份、供应商令牌和旧数字菜单不获新权限。限可见、独立、未支付且无支付对账记录的供应商普通快递订单。核验所有商品行和快照、归属、整单数量、促销、拆单及售后记录。拒绝委派单和跨主体改价。
+* 表单签名绑定平台管理员会话、供应商版本、订单行和商品快照。写锁内重新核验，原值未变仍须本域有效签名。请求结果不明时重开表单核对，旧版不自动重试。变更时使用现有订单事务、赠分来源证明和受保护的 admin_order_edit_operation_v1，核对 actor_id、supplier_id 和订单范围，写入订单历史和价格变动任务，回查归属和权限。缺少受保护回执环境则拒绝落账。
+* [合成 HTTP 用例](../test/admin-supplier-order-edit-http.test.ts)验证独立权限、原桌面兼容、跨域签名、换属和回执缺失。[原生 PG16 用例](../test/admin-order-edit-native.test.ts)另验受限登录下的成功改价、历史、回执、通知任务及过期版本拒绝。此轮未运行该原生用例。

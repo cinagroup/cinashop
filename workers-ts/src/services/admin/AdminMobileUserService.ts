@@ -286,6 +286,12 @@ function auditPath(operation: string, key: string): string {
   return `/api/admin/user/write/${operation}/${key}`;
 }
 
+/** The legacy desktop adapters share the mobile receipt table and key space. */
+export async function lockAdminUserWriteKey(tx: DbClient, adminId: number, operation: string, key: string) {
+  const scope = `${adminId}:${operation}:${key}`;
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(${REPLAY_LOCK_NAMESPACE}, hashtext(${scope}))`);
+}
+
 async function replayed(
   tx: DbClient,
   actor: AdminMobileUserActor,
@@ -293,8 +299,7 @@ async function replayed(
   key: string,
   hash: string,
 ): Promise<boolean> {
-  const scope = `${actor.id}:${operation}:${key}`;
-  await tx.execute(sql`SELECT pg_advisory_xact_lock(${REPLAY_LOCK_NAMESPACE}, hashtext(${scope}))`);
+  await lockAdminUserWriteKey(tx, actor.id, operation, key);
   const rows = await tx.select({ requestHash: adminUserWriteReplay.requestHash })
     .from(adminUserWriteReplay).where(and(
     eq(adminUserWriteReplay.adminId, actor.id),

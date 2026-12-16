@@ -26,7 +26,7 @@
 
 [专项测试](../test/admin-legacy-product-attributes-http.test.ts)通过真实 Admin 挂载、JWT、合成 PostgreSQL 数据检查普通编辑器和砍价写端回读、同编号跨类型隔离、退役数据、失效缓存、只读权限和会话变化。数据库表逐项比对前后状态，独立限制只读角色并撤销规格表读取检查失败。原单参数库存的[旧弹框及现代调用测试](../test/admin-product-stock-http.test.ts)保留。
 
-## 同批优惠券待补证据
+## 同批优惠券证据
 
 - [GET `marketing/coupon/create/:type`](../audit/legacy-route-authority.json#L7990) 的目标是 `StoreCoupon/create`。[模板合同](admin-coupon-template-contract.md#L11)证明旧动态组件向表单附加通用、品类和商品三个范围，商品字段 `image` 是选品对象。[现有创建输入](../src/services/admin/AdminCouponTemplateInput.ts)支持范围字段，但没有建立路由参数与该字段、券种或其他选项之间的映射。保留[现有表单边界](admin-legacy-marketing-form-contract.md#L27)，不猜测 URL 枚举。
-- [POST `marketing/coupon/user/grant`](../audit/legacy-route-authority.json#L8089) 的目标是 `StoreCouponUser/grant`。[移动管理员赠券](../src/services/admin/AdminMobileUserService.ts#L594)按操作者和请求标识防止相同调用重放，[赠券事务](../src/services/user/MobileUserManagementCore.ts#L273)限制 `receiveType=3`、锁用户与发行记录、检查窗口和库存、落用户券与领取记录。它未证明不同请求标识下重复赠送同一用户的资格，亦未证明桌面版的选人范围、券来源、身份权限及受众限制。[公开领取](admin-coupon-issue-contract.md#L58)另有限领和领取历史，不能直接移用。保留桌面赠券待补，未增加发券通道。
+- [POST `marketing/coupon/user/grant`](../audit/legacy-route-authority.json#L8089) 的目标是 `StoreCouponUser/grant`。[移动管理员赠券](../src/services/admin/AdminMobileUserService.ts#L594)按操作者和请求标识防止相同调用重放，[赠券事务](../src/services/user/MobileUserManagementCore.ts#L273)限制 `receiveType=3`、锁用户与发行记录、检查窗口和库存、落用户券与领取记录。它未证明不同请求标识下重复赠送同一用户的资格，亦未证明桌面版的选人范围、券来源、身份权限及受众限制。[公开领取](admin-coupon-issue-contract.md#L58)另有限领和领取历史，不能直接移用。第四十批已按[指定用户赠券](admin-legacy-coupon-grant.md)接入明确名单、独立普通通用券和每人限领一次的受限合同。

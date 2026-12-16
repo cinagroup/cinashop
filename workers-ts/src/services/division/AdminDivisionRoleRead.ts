@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
-import { systemAdmin, systemRole, user } from '@/models/schema';
+import { divisionApply, systemAdmin, systemRole, user } from '@/models/schema';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, normalizeAdminAuthorityRules, parseAdminAuthorityRoleIds,
   type AdminAuthorityLiveActor } from '@/services/admin/AdminAuthorityWriteService';
 import { AdminPermissionService, assertDelegablePermissions, hasAdminPermission } from '@/services/admin/AdminPermissionService';
@@ -132,4 +132,41 @@ export function divisionRoleForm(container: Container, uid: number, type: Divisi
       props: { activeValue: 1, inactiveValue: 0 } });
     return { title: '编辑' + names[type - 1], action: 'agent/' + paths[type - 1] + '/save', method: 'POST', rules };
   });
+}
+
+// The GET only prepares inputs for the existing reviewApplication transaction.
+// The stored rejection status is 2, while the desktop review command uses 0.
+export function divisionApplicationForm(container: Container, id: number, type: number, scope: DivisionAdminWriteScope) {
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647 || ![0, 1].includes(type))
+    throw new ValidateException('代理商申请编号或审核类型无效');
+  return adminReadSnapshot(container, async ({ db }) => {
+    const live = await loadAdminAuthorityReadActor(db, scope.actor, 'division.manage');
+    if (scope.level !== live.level || scope.divisionId !== live.divisionId)
+      throw new AuthException('事业部权限已变化', ApiErrorCode.ERR_AUTH);
+    const absent = () => new NotFoundException('未找到可审核的代理商申请');
+    if (live.level !== 0 && live.divisionId <= 0) throw absent();
+    const [app] = await db.select({ uid: divisionApply.uid, divisionId: divisionApply.divisionId,
+      name: divisionApply.divisionName }).from(divisionApply).where(and(eq(divisionApply.id, id),
+      eq(divisionApply.isDel, 0), eq(divisionApply.status, 0),
+      live.level === 0 ? undefined : eq(divisionApply.divisionId, live.divisionId)));
+    if (!app || app.divisionId <= 0 || app.uid <= 0 || app.uid === app.divisionId) throw absent();
+    const rules: Record<string, unknown>[] = [{ type: 'hidden', field: 'id', value: id }, { type: 'hidden', field: 'type', value: type }];
+    if (type === 1) {
+      const users = await db.select(roleFields).from(user).where(inArray(user.uid, [app.uid, app.divisionId]));
+      const parent = users.find(row => row.uid === app.divisionId), target = users.find(row => row.uid === app.uid);
+      if (!target || !validRoleIdentity(target) || !(target.divisionType === 0 ||
+        (target.divisionType === 2 && target.divisionId === app.divisionId)) || !activeParent(parent, 1, app.divisionId)
+        || parent.divisionPercent < 0 || parent.divisionPercent > 100 ||
+        (parent.divisionEndTime !== 0 && parent.divisionEndTime <= Math.floor(Date.now() / 1000))
+        || !app.name.trim() || [...app.name].length > 32 || /[<>\p{Cc}\p{Cf}]/u.test(app.name)) throw absent();
+      rules.push({ type: 'inputNumber', field: 'division_percent', title: '佣金比例（%）', value: 0,
+        props: { min: 0, max: parent.divisionPercent, precision: 0 } }, expiration(parent.divisionEndTime),
+        { type: 'switch', field: 'division_status', title: '状态', value: 1, props: { activeValue: 1, inactiveValue: 0 } });
+    } else {
+      rules.push({ type: 'textarea', field: 'refusal_reason', title: '拒绝原因', value: '', props: { maxlength: 1000 } });
+    }
+    await assertAdminLegacyProductReadDeadline(db, scope.actor);
+    return { title: (type === 1 ? '通过' : '拒绝') + '代理商申请 #' + id,
+      action: 'agent/division/apply/examine/save', method: 'POST', rules };
+  }).catch(adminAuthorityWriteError);
 }

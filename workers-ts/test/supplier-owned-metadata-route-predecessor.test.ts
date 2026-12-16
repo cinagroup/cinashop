@@ -10,9 +10,17 @@ const require = createRequire(import.meta.url);
 const {
   projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierInvoiceRoutePredecessor: invoice,
   projectSupplierTemplatesRoutePredecessor: templates,
+  projectSupplierDeliveryRoutePredecessor: delivery,
+  projectSupplierExprRoutePredecessor: expr,
+  projectSupplierQuickRoutePredecessor: quick,
+  projectSupplierRefusalRoutePredecessor: refusal,
   projectSupplierSheetInfoRoutePredecessor: sheet, projectSupplierCopyrightRoutePredecessor: copyright,
 }: {
   projectSupplierTemplatesRoutePredecessor: (name: string, source: string) => string;
+  projectSupplierDeliveryRoutePredecessor: (name: string, source: string) => string;
+  projectSupplierExprRoutePredecessor: (name: string, source: string) => string;
+  projectSupplierQuickRoutePredecessor: (name: string, source: string) => string;
+  projectSupplierRefusalRoutePredecessor: (name: string, source: string) => string;
   projectSupplierCopyrightRoutePredecessor: (name: string, source: string) => string;
   projectSupplierSheetInfoRoutePredecessor: (name: string, source: string) => string;
   projectSupplierInvoiceRoutePredecessor: (name: string, source: string) => string;
@@ -30,7 +38,11 @@ const templateLines = [
   "supplierapiRoutes.use('/order/express/temp', SupplierSheetInfo.privateResponse);\n",
   "supplierapiRoutes.get('/order/express/temp', SupplierSheetInfo.templates);\n"
 ];
-const copyrightSource = templates(route, current);
+const quickSource = refusal(route, current);
+const exprSource = quick(route, quickSource);
+const deliverySource = expr(route, exprSource);
+const templateSource = delivery(route, deliverySource);
+const copyrightSource = templates(route, templateSource);
 const copyrightLines = [
   "import * as SupplierCopyright from '@/controllers/supplier/SupplierCopyrightController';\n",
   "supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);\n",
@@ -52,8 +64,12 @@ describe('exact Supplier-owned metadata route successor', () => {
       .toBe('0b1dbab74b76c0e015b772288631434410030be0fa6e4b854af998c8abf3c370');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-waybill-template-route-predecessor-20261212.json'))))
       .toBe('017b7b10fc4a412ba158d2d1d67ce287585e2c347a41bd075f0be5bdd32b861b');
-    expect(sha(current)).toBe('4977a0dbfef3f80acac653000fa3c899f7f4c0d1e42e882ea574c0e51c014f6b');
-    expect(copyrightSource).toBe(templateLines.reduce((s, line) => s.replace(line, ''), current));
+    expect(sha(current)).toBe('2b419b8ec0d2c5c8dc2d9564a6b2e7c54680a8cd8fc1d478bc3aa25c6c0a9022');
+    expect(sha(quickSource)).toBe('361aae076abba5b5b01b9c2f315d368710728b29b16449fff2efd7a7b0677e7a');
+    expect(sha(exprSource)).toBe('08f03607455b93a725baeade8dfb5bd9ed0992ffd842816cb244125a6cbb131d');
+    expect(sha(deliverySource)).toBe('e4ba4cb54aafa3cd56454b39324d0ae4d6f1db995041ea5d9b4fb0d0706e36a6');
+    expect(sha(templateSource)).toBe('4977a0dbfef3f80acac653000fa3c899f7f4c0d1e42e882ea574c0e51c014f6b');
+    expect(copyrightSource).toBe(templateLines.reduce((s, line) => s.replace(line, ''), templateSource));
     expect(copyrightSource).not.toContain('/order/express/temp');
     expect(sha(copyrightSource)).toBe('550f16deec5ead332452f14eb02e5e9d8fd209871fe6fc87c067f5af96fcf300');
     const sheetSource = copyright(route, copyrightSource);
@@ -75,6 +91,19 @@ describe('exact Supplier-owned metadata route successor', () => {
   });
 
   it('admits no altered, already restored or unrelated source image into the route inverse', () => {
+    for (const invalid of [quickSource, current.replace('SupplierRefusal.submit', 'SupplierRefusal.form')])
+      expect(() => refusal(route, invalid)).toThrow('Supplier metadata complete current source differs');
+    for (const invalid of [exprSource, quickSource.replace('SupplierCategoryQuickEdit.update', 'SupplierCategory.update')])
+      expect(() => quick(route, invalid)).toThrow('Supplier metadata complete current source differs');
+    for (const invalid of [deliverySource, exprSource.replace('SupplierSheetInfo.exprTemplates', 'SupplierSheetInfo.templates'),
+      exprSource.replace('/order/expr/temp', '/order/express/temp')]) {
+      expect(() => expr(route, invalid)).toThrow('Supplier metadata complete current source differs');
+    }
+    for (const invalid of [templateSource, deliverySource.replace('SupplierDelivery.list', 'SupplierDelivery.other'),
+      deliverySource.replace('SupplierDelivery.privateResponse', 'SupplierSheetInfo.privateResponse')]) {
+      expect(() => delivery(route, invalid)).toThrow('Supplier metadata complete current source differs');
+    }
+    for (const line of templateLines) expect(() => templates(route, templateSource.replace(line, ''))).toThrow();
     const sheetSource = copyright(route, copyrightSource);
     for (const invalid of [current, sheetSource, copyrightSource + '\n',
       ...copyrightLines.map(line => copyrightSource.replace(line, '')),

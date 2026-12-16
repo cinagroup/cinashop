@@ -10,12 +10,14 @@ import { adminAuthorityWriteError, loadAdminAuthorityLiveActor, loadAdminAuthori
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { existingDirectoryUser } from './AdminLegacyUserReadService';
 import { hasAdminPermission } from './AdminPermissionService';
+import { requireBatchAccess, type UserGrantSource } from './AdminLegacyUserGrant';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 
 const permission = 'user.manage';
 const conflict = () => new HttpApiException('用户等级或目录已变化，请重新核对', 409, 409);
 const invalid = () => new ValidateException('请提交当前表单的等级和版本');
-function authorize(live: AdminAuthorityLiveActor) {
+function authorize(live: AdminAuthorityLiveActor, source: UserGrantSource = 'direct') {
+  requireBatchAccess(live, source);
   if (live.divisionId !== 0 || (live.level !== 0 && !hasAdminPermission(live.keys, 'level.manage')))
     throw new AuthException('无权赠送普通会员等级', ApiErrorCode.ERR_AUTH);
 }
@@ -90,8 +92,9 @@ function options({ account, levels, records }: State) {
     && (!current || (row.grade > current.grade && row.expNum > current.expNum && rate(row) <= rate(current))));
 }
 
-async function audit(tx: DbClient, actor: number, uid: number, previous: number, level: number, now: number) {
-  const entry = { adminId: actor, type: 'user_level_grant', method: 'PUT', path: '/adminapi/user/save_give_level/:id',
+async function audit(tx: DbClient, actor: number, uid: number, previous: number, level: number, now: number, source: UserGrantSource) {
+  const entry = { adminId: actor, type: 'user_level_grant', method: source === 'batch' ? 'POST' : 'PUT',
+    path: source === 'batch' ? '/user/batch_process' : '/adminapi/user/save_give_level/:id',
     page: '用户管理', action: JSON.stringify({ target: await outRequestHash({ uid }), previous, level }), addTime: now,
     storeId: 0, merchantId: 0, ip: '', adminName: '' };
   const [saved] = await tx.insert(systemLog).values(entry).returning({ id: systemLog.id });
@@ -147,13 +150,13 @@ export class AdminLegacyUserLevelGrantService {
     }).catch(adminAuthorityWriteError);
   }
 
-  save(raw: string | undefined, body: Record<string, unknown>) {
+  save(raw: string | undefined, body: Record<string, unknown>, source: UserGrantSource = 'direct') {
     const uid = id(raw);
     if (Object.keys(body).length !== 2 || !Object.hasOwn(body, 'version') || !Object.hasOwn(body, 'level')
       || typeof body.version !== 'string' || !/^[a-f0-9]{64}$/u.test(body.version)) throw invalid();
     const levelId = id(body.level);
     return withAdminAuthorityWriteTx(this.container, this.actor, permission, async (tx, live) => {
-      authorize(live);
+      authorize(live, source);
       // The history has no unique (uid,level_id) constraint. Cover insertions
       // as well as row changes, in the same order as the definition author.
       await tx.execute(sql`LOCK TABLE ONLY public.system_user_level IN SHARE MODE NOWAIT`);
@@ -165,11 +168,11 @@ export class AdminLegacyUserLevelGrantService {
       let facts: MobileUserCoreExpectation | undefined;
       const result = await applyMobileUserState(tx, { type: 1, uids: [uid], levelId }, async event => {
         if (event.operation !== 'level_replace' || event.evidence.userId !== uid || event.evidence.targetCount !== 1) throw conflict();
-        await audit(tx, this.actor.id, uid, state.account.level, levelId, event.now);
+        await audit(tx, this.actor.id, uid, state.account.level, levelId, event.now, source);
       }, { catalogLocked: true, expected: value => { facts = value; } });
       if (result.changed !== 1) throw conflict();
       verify(state, await readState(tx, uid, false), target, facts);
-      authorize(await loadAdminAuthorityLiveActor(tx, this.actor, permission));
+      authorize(await loadAdminAuthorityLiveActor(tx, this.actor, permission), source);
       await assertAdminLegacyProductReadDeadline(tx, this.actor);
     });
   }

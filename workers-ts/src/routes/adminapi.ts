@@ -49,14 +49,20 @@ import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionForm
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
 import * as AdminPromoterDirectory from '@/controllers/api/v1/AdminLegacyPromoterDirectoryController';
 import * as AdminLegacyDiyRename from '@/controllers/api/v1/AdminLegacyDiyRenameController';
+import * as AdminLegacyCouponGrant from '@/controllers/api/v1/AdminLegacyCouponGrantController';
+import * as AdminLegacyMembershipDuration from '@/controllers/api/v1/AdminLegacyMembershipDurationController';
+import * as AdminLegacyUserCreate from '@/controllers/api/v1/AdminLegacyUserCreateController';
+import * as AdminLegacyUserBatch from '@/controllers/api/v1/AdminLegacyUserBatchController';
 import * as AdminLegacyUserLevelGrant from '@/controllers/api/v1/AdminLegacyUserLevelGrantController';
 import * as AdminLegacyShortVideo from '@/controllers/api/v1/AdminLegacyShortVideoController';
 import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserProfileController';
 import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
+import * as AdminLegacyWaybill from '@/controllers/api/v1/AdminLegacyWaybillController';
 import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrderTrackingController';
 import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySelectorController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
+import * as AdminServiceDirectory from '@/controllers/api/v1/AdminLegacyServiceDirectoryController';
 import * as AdminWorkHistory from '@/controllers/api/v1/AdminLegacyWorkHistoryController';
 import * as AdminWorkTemplateHistory from '@/controllers/api/v1/AdminLegacyWorkTemplateHistoryController';
 import * as AdminWorkMomentResult from '@/controllers/api/v1/AdminLegacyWorkMomentResultController';
@@ -65,13 +71,24 @@ import * as AdminWithdrawalRemark from '@/controllers/api/v1/AdminLegacyWithdraw
 import * as AdminLegacyWorkDirectory from '@/controllers/api/v1/AdminLegacyWorkDirectoryController';
 import * as AdminLegacyProductExport from '@/controllers/api/v1/AdminLegacyProductExportController';
 import * as AdminLegacyReferenceExport from '@/controllers/api/v1/AdminLegacyReferenceExportController';
+import * as AdminLegacyOrderExport from '@/controllers/api/v1/AdminLegacyOrderExportController';
 import * as AdminDivisionOrderExport from '@/controllers/api/v1/AdminDivisionOrderExportController';
 import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutController';
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
+import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentationController';
+import * as AdminLegacyCityDeliveryForm from '@/controllers/api/v1/AdminLegacyCityDeliveryFormController';
+import * as AdminLegacyUserSettings from '@/controllers/api/v1/AdminLegacyUserSettingsController';
+import * as AdminSupplierOrderEdit from '@/controllers/api/v1/AdminSupplierOrderEditController';
+import * as AdminLegacyIntegralSettings from '@/controllers/api/v1/AdminLegacyIntegralSettingsController';
+import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
+import * as AdminLegacyOrderDistribution from '@/controllers/api/v1/AdminLegacyOrderDistributionController';
+import * as AdminLegacyOrderRefusal from '@/controllers/api/v1/AdminLegacyOrderRefusalController';
 import * as AdminLegacyRemark from '@/controllers/api/v1/AdminLegacyRemarkController';
 import * as AdminLegacyOrderPickingSheet from '@/controllers/api/v1/AdminLegacyOrderPickingSheetController';
 import * as AdminLegacyMarketingForm from '@/controllers/api/v1/AdminLegacyMarketingFormController';
+import * as AdminOrderImages from '@/controllers/api/v1/AdminOrderImagesController';
+import * as AdminGroupHistory from '@/controllers/api/v1/AdminGroupHistoryController';
 import * as AdminLegacyGroupCatalog from '@/controllers/api/v1/AdminLegacyGroupCatalogController';
 import * as AdminLegacyCmsForm from '@/controllers/api/v1/AdminLegacyCmsFormController';
 import * as AdminLegacyWechatTemplateWrite from '@/controllers/api/v1/AdminLegacyWechatTemplateWriteController';
@@ -98,6 +115,7 @@ import { privateLegacyTheme } from "@/middleware/private-legacy-theme";
 import * as AdminLegacyMemberDesign from "@/controllers/api/v1/AdminLegacyMemberDesignController";
 import * as AdminMarketingStatus from "@/controllers/api/v1/AdminLegacyMarketingStatusController";
 import * as AdminLegacyUserAccount from "@/controllers/api/v1/AdminLegacyUserAccountController";
+import * as AdminLegacyOutAccount from "@/controllers/api/v1/AdminLegacyOutAccountController";
 import * as AdminLegacyOutRead from "@/controllers/api/v1/AdminLegacyOutReadController";
 import * as AdminLegacyUserAssignment from "@/controllers/api/v1/AdminLegacyUserAssignmentController";
 import * as AdminLegacyPickupStore from "@/controllers/api/v1/AdminLegacyPickupStoreController";
@@ -289,6 +307,8 @@ adminapiRoutes.get("/home/order", adminAuth, AdminController.adminOrderChart);
 adminapiRoutes.get("/home/user", adminAuth, AdminController.adminUserChart);
 adminapiRoutes.get("/home/rank", adminAuth, AdminController.adminPurchaseRanking);
 adminapiRoutes.get("/menus", privateExactAdminRead, adminAuth, AdminLegacyHeader.menus);
+adminapiRoutes.get("/menusList", privateExactAdminRead, adminAuth, AdminLegacyHeader.searchMenus);
+adminapiRoutes.get("/jnotice", privateExactAdminRead, adminAuth, AdminLegacyHeader.notices);
 adminapiRoutes.get("/erp/config", privateExactAdminRead, adminAuth, AdminLegacyHeader.erp);
 adminapiRoutes.get("/copyright", privateExactAdminRead, adminAuth, AdminLegacyHeader.copyright);
 adminapiRoutes.get("/logo", privateExactAdminRead, adminAuth, AdminLegacyHeader.logo);
@@ -362,10 +382,12 @@ adminapiRoutes.delete(
 // Enterprise WeChat source-compatible read catalog. These endpoints only read
 // imported PostgreSQL history; remote sync/send/tag/contact-way writes remain 501.
 adminapiRoutes.get("/work/department", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.departments);
+adminapiRoutes.get("/work/group_chat/statistics", privateExactAdminRead, adminAuth, AdminWorkHistory.statistics);
 adminapiRoutes.get("/work/group_chat/member", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.members);
 adminapiRoutes.get("/work/channel/code/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.channel);
 adminapiRoutes.get("/work/group_chat_auth/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.groupAuth);
 adminapiRoutes.get("/work/group_template/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.client);
+adminapiRoutes.get("/work/group_template_chat/getOwnerChatList", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.groupsByOwner);
 adminapiRoutes.get("/work/group_template_chat/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.chat);
 adminapiRoutes.get("/work/moment_list", privateExactAdminRead, adminAuth, AdminWorkMomentResult.list);
 adminapiRoutes.get("/work/channel/code", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.channels);
@@ -669,6 +691,9 @@ adminapiRoutes.get("/order/detail/:id", adminAuth, AdminCrud.adminOrderDetail);
 adminapiRoutes.get("/order/info/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.info);
 adminapiRoutes.get("/order/split_order/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.split);
 adminapiRoutes.get("/order/split_cart_info/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.splitCart);
+adminapiRoutes.get("/order/sheet_info", privateExactAdminRead, adminAuth, AdminLegacyWaybill.sheetInfo);
+adminapiRoutes.get("/order/express/temp", privateExactAdminRead, AdminLegacyWaybill.requireCompany, adminAuth, AdminLegacyWaybill.templates);
+adminapiRoutes.get("/order/expr/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.expr);
 adminapiRoutes.get("/order/express/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderTracking.express);
 adminapiRoutes.get("/order/express_list", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.expressList);
 adminapiRoutes.get("/order/writeoff/records/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderWriteoff.records);
@@ -786,8 +811,15 @@ adminapiRoutes.delete("/merchant/store_staff/del/:id", adminAuth, AdminStore.sta
 adminapiRoutes.get("/user/list", adminAuth, AdminCrud.adminUserList);
 adminapiRoutes.get("/user/user", privateExactAdminRead, adminAuth, AdminCrud.adminUserList);
 adminapiRoutes.get("/user/user/type_header", privateExactAdminRead, adminAuth, AdminLegacyUserRead.sourceHeader);
+adminapiRoutes.get("/user/give_level_time/:id", privateExactAdminRead, adminAuth, AdminLegacyMembershipDuration.form);
+adminapiRoutes.put("/user/save_give_level_time/:id", privateExactAdminWrite, adminAuth, AdminLegacyMembershipDuration.save);
+adminapiRoutes.get("/user/user/create", privateExactAdminRead, adminAuth, AdminLegacyUserCreate.form);
+adminapiRoutes.post("/user/user", privateExactAdminWrite, adminAuth, AdminLegacyUserCreate.save);
+adminapiRoutes.post("/user/batch_process", privateExactAdminWrite, adminAuth, AdminLegacyUserBatch.processSelection);
 adminapiRoutes.get("/user/give_level/:id", privateExactAdminRead, adminAuth, AdminLegacyUserLevelGrant.form);
 adminapiRoutes.put("/user/save_give_level/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserLevelGrant.save);
+adminapiRoutes.get("/user/user/extend_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.choices);
+adminapiRoutes.post("/user/user/extend_info/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.saveChoices);
 adminapiRoutes.get("/user/user/:id/edit", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.edit);
 adminapiRoutes.put("/user/user/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.update);
 adminapiRoutes.get("/user/user/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.detail);
@@ -886,6 +918,10 @@ adminapiRoutes.put("/save_set_group", adminAuth, AdminCrud.adminUsersSetGroup);
 adminapiRoutes.put("/save_set_label", adminAuth, AdminCrud.adminUsersSetLabel);
 
 // ─── 退款审核 ───────────────────────────────────────────────
+adminapiRoutes.get("/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.form);
+adminapiRoutes.put("/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.save);
+adminapiRoutes.get("/order/no_refund/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRefusal.form);
+adminapiRoutes.put("/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.save);
 adminapiRoutes.put("/refund/remark/:id", privateExactAdminWrite, adminAuth, AdminLegacyRemark.refund);
 adminapiRoutes.get("/refund/list", adminAuth, AdminCrud.adminRefundList);
 // Fixed platform reason strings only; no refund state or financial operations.
@@ -935,7 +971,18 @@ adminapiRoutes.get("/setting/get_kf_adv", adminAuth, AdminLegacyContent.getKfAdv
 adminapiRoutes.post("/setting/set_kf_adv", adminAuth, AdminLegacyContent.setKfAdv);
 adminapiRoutes.get("/setting/get_user_agreement/:type", adminAuth, AdminLegacyContent.getAgreement);
 adminapiRoutes.post("/setting/set_user_agreement/:type", adminAuth, AdminLegacyContent.setAgreement);
+adminapiRoutes.get('/setting/config', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.list);
+adminapiRoutes.get('/setting/config/edit_basics', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.basics);
+adminapiRoutes.get('/setting/config/create', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.createForm);
+adminapiRoutes.post('/setting/config', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.create);
+adminapiRoutes.get('/setting/config/:id/edit', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.edit);
+adminapiRoutes.put('/setting/config/:id', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.update);
+adminapiRoutes.put('/setting/config/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.status);
 adminapiRoutes.get('/setting/config/header_basics', privateExactAdminRead, adminAuth, AdminLegacyConfigNavigation.header);
+adminapiRoutes.get("/setting/config/user/:type", AdminLegacyUserSettings.privateSettings, adminAuth, AdminLegacyUserSettings.read);
+adminapiRoutes.post("/setting/config/user/:type", AdminLegacyUserSettings.privateSettings, adminAuth, AdminLegacyUserSettings.save);
+adminapiRoutes.get("/setting/config/image", privateExactAdminRead, adminAuth, AdminPresentation.image);
+adminapiRoutes.get("/setting/config/get_system/:name", privateExactAdminRead, adminAuth, AdminPresentation.logo);
 adminapiRoutes.get("/setting/config/:menuName", adminAuth, AdminCrud.adminConfigGet);
 adminapiRoutes.get('/config/city-delivery', adminAuth, AdminCityDeliverySettings.read);
 adminapiRoutes.post('/config/city-delivery/intent', adminAuth, AdminCityDeliverySettings.prepare);
@@ -981,6 +1028,10 @@ adminapiRoutes.post("/system/form/save/:id", privateExactAdminSave, adminAuth, A
 adminapiRoutes.delete("/system/form/del/:id", privateExactAdminWrite, adminAuth, AdminLegacySystemForm.remove);
 adminapiRoutes.get("/system/form/data/:id", privateExactAdminRead, adminAuth, AdminLegacySystemForm.data);
 adminapiRoutes.get("/system/form/set_show/:id/:is_show", AdminLegacySystemForm.privateStatus, adminAuth, AdminLegacySystemForm.status);
+adminapiRoutes.post("/setting/system_out/save", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.create);
+adminapiRoutes.post("/setting/system_out/update/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.update);
+adminapiRoutes.put("/setting/system_out/set_status/:id/:status", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.status);
+adminapiRoutes.delete("/setting/system_out/delete/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.remove);
 adminapiRoutes.get("/setting/system_out/index", privateExactAdminRead, adminAuth, AdminLegacyOutRead.accountList);
 adminapiRoutes.get("/setting/system_out/info/:id", privateExactAdminRead, adminAuth, AdminLegacyOutRead.accountInfo);
 adminapiRoutes.get("/setting/system_out/interface/list", privateExactAdminRead, adminAuth, AdminLegacyOutRead.interfaceList);
@@ -1074,6 +1125,8 @@ adminapiRoutes.get("/activity/seckill", adminAuth, AdminCrud.adminSeckillList);
 adminapiRoutes.get("/marketing/integral-categories", adminAuth, AdminIntegralCategory.list);
 adminapiRoutes.get("/marketing/recharge-quotas", adminAuth, AdminRechargeQuota.list);
 adminapiRoutes.get("/marketing/integral-categories/:id", adminAuth, AdminIntegralCategory.detail);
+adminapiRoutes.get("/marketing/integral_config/edit_basics", privateExactAdminRead, adminAuth, AdminLegacyIntegralSettings.form);
+adminapiRoutes.post("/marketing/integral_config/save_basics", privateExactAdminWrite, adminAuth, AdminLegacyIntegralSettings.save);
 adminapiRoutes.get("/marketing/integral", privateExactAdminRead, adminAuth, AdminLegacyLedger.points);
 adminapiRoutes.get("/marketing/integral/statistics", privateExactAdminRead, adminAuth, AdminLegacyLedger.pointStatistics);
 adminapiRoutes.get("/marketing/integral/order/list", privateExactAdminRead, adminAuth, AdminLegacyIntegral.orders);
@@ -1097,6 +1150,20 @@ adminapiRoutes.delete("/marketing/integral-categories/:id", adminAuth, AdminInte
 adminapiRoutes.delete("/marketing/recharge-quotas/:id", adminAuth, AdminRechargeQuota.remove);
 
 // Fixed legacy sign_day_num management; real sign rewards remain separate.
+adminapiRoutes.get('/setting/order_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.order);
+adminapiRoutes.get('/setting/order_data', privateExactAdminRead, adminAuth, AdminGroupHistory.order);
+adminapiRoutes.get('/setting/order_data/create', privateExactAdminRead, adminAuth, AdminOrderImages.createForm);
+adminapiRoutes.get('/setting/order_data/:id/edit', privateExactAdminRead, adminAuth, AdminOrderImages.editForm);
+adminapiRoutes.post('/setting/order_data', privateExactAdminWrite, adminAuth, AdminOrderImages.create);
+adminapiRoutes.put('/setting/order_data/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminOrderImages.status);
+adminapiRoutes.put('/setting/order_data/:id', privateExactAdminWrite, adminAuth, AdminOrderImages.update);
+adminapiRoutes.delete('/setting/order_data/:id', privateExactAdminWrite, adminAuth, AdminOrderImages.remove);
+adminapiRoutes.get('/setting/poster_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.poster);
+adminapiRoutes.get('/setting/poster_data', privateExactAdminRead, adminAuth, AdminGroupHistory.poster);
+adminapiRoutes.get('/setting/seckill_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.seckill);
+adminapiRoutes.get('/setting/seckill_data', privateExactAdminRead, adminAuth, AdminGroupHistory.seckill);
+adminapiRoutes.get('/setting/usermenu_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.usermenu);
+adminapiRoutes.get('/setting/usermenu_data', privateExactAdminRead, adminAuth, AdminGroupHistory.usermenu);
 adminapiRoutes.get("/setting/sign_data/header", privateExactAdminRead, adminAuth, AdminLegacySignDay.header);
 adminapiRoutes.get("/setting/sign_data/create", privateExactAdminRead, adminAuth, AdminLegacySignDay.createForm);
 adminapiRoutes.get("/setting/sign_data", privateExactAdminRead, adminAuth, AdminLegacySignDay.list);
@@ -1117,6 +1184,8 @@ adminapiRoutes.delete("/marketing/sign-day-config/:id", adminAuth, AdminSignDayC
 adminapiRoutes.get("/setting/pc-banners", adminAuth, AdminPcBanner.list);
 adminapiRoutes.get('/setting/group_all', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.options);
 adminapiRoutes.get('/setting/group', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.list);
+adminapiRoutes.get('/setting/group/create', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.createForm);
+adminapiRoutes.post('/setting/group', privateExactAdminWrite, adminAuth, AdminLegacyGroupCatalog.create);
 adminapiRoutes.get('/setting/group/:id', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.detail);
 adminapiRoutes.get('/setting/group_data/header', adminAuth, AdminOperationalGroup.header);
 adminapiRoutes.get('/setting/group_data/create', adminAuth, AdminOperationalGroup.createForm);
@@ -1153,6 +1222,7 @@ adminapiRoutes.get("/diy/get_product", privateExactAdminRead, adminAuth, AdminLe
 adminapiRoutes.get("/diy/get_by_category", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.byCategory);
 adminapiRoutes.get("/diy/newcomer_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.newcomers);
 adminapiRoutes.post("/diy/update/name/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyRename.rename);
+adminapiRoutes.get("/diy/get_info/:id", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.draft);
 adminapiRoutes.get("/diy/get_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.pages);
 adminapiRoutes.get('/diy/get_product_category', AdminProductCategoryStyle.privateLegacyReadResponse, adminAuth, AdminProductCategoryStyle.legacyRead);
 adminapiRoutes.post("/diy/save_product_category", privateExactAdminWrite, adminAuth, AdminProductCategoryStyle.legacySave);
@@ -1233,6 +1303,11 @@ adminapiRoutes.post("/lottery/record/deliver", adminAuth, AdminLotteryController
 adminapiRoutes.post("/lottery/record/deliver/:id", adminAuth, AdminLotteryController.deliver);
 
 // ─── 客服 (M10) ─────────────────────────────────────────────
+adminapiRoutes.get("/app/wechat/kefu", privateExactAdminRead, adminAuth, AdminServiceDirectory.list);
+adminapiRoutes.get("/app/wechat/kefu/create", privateExactAdminRead, adminAuth, AdminServiceDirectory.candidates);
+adminapiRoutes.get("/app/wechat/kefu/:id/edit", privateExactAdminRead, adminAuth, AdminServiceDirectory.edit);
+adminapiRoutes.put("/app/wechat/kefu/:id", privateExactAdminWrite, adminAuth, AdminServiceDirectory.update);
+adminapiRoutes.put("/app/wechat/kefu/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminServiceDirectory.disable);
 adminapiRoutes.get("/service/sessions", adminAuth, AdminController.chatSessions);
 adminapiRoutes.get("/service/chat", adminAuth, AdminController.chatHistory);
 adminapiRoutes.get("/feedback", adminAuth, CustomerServiceCatalogController.adminFeedbackList);
@@ -1308,6 +1383,7 @@ adminapiRoutes.post("/wechat/open/operations/:operationId/resolve", adminAuth, A
 adminapiRoutes.get("/wechat/base", adminAuth, AdminWechatBase.read);
 adminapiRoutes.post("/wechat/base", adminAuth, AdminWechatBase.save);
 adminapiRoutes.get("/setting/config/edit_new_build/wechat", adminAuth, AdminWechatBase.read);
+adminapiRoutes.get('/setting/config/edit_new_build/:type', AdminLegacyCityDeliveryForm.privateForm, adminAuth, AdminLegacyCityDeliveryForm.read);
 adminapiRoutes.post("/setting/config/save_basics", adminAuth, AdminWechatBasics.save);
 adminapiRoutes.get("/wechat/base/operations/:operationId", adminAuth, AdminWechatBase.receipt);
 adminapiRoutes.post("/wechat/base/operations/:operationId/resolve", adminAuth, AdminWechatBase.resolve);
@@ -1329,6 +1405,7 @@ adminapiRoutes.get("/wechat/keyword/:id", adminAuth, AdminWechatContentControlle
 adminapiRoutes.get("/app/wechat/reply", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.reservedReply);
 adminapiRoutes.get("/app/wechat/keyword", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.replyList);
 adminapiRoutes.get("/app/wechat/keyword/:id", AdminSeckillWechatReadCompatibility.privateResponse, adminAuth, AdminSeckillWechatReadCompatibility.replyDetail);
+adminapiRoutes.get("/app/wechat/card", privateExactAdminRead, adminAuth, AdminLegacyWechatContent.cards);
 adminapiRoutes.get("/app/wechat/news", privateExactAdminRead, adminAuth, AdminLegacyWechatContent.newsList);
 adminapiRoutes.get("/app/wechat/news/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatContent.newsDetail);
 adminapiRoutes.post("/app/wechat/news", privateExactAdminWrite, adminAuth, AdminLegacyWechatContent.saveNews);
@@ -1365,6 +1442,7 @@ adminapiRoutes.get("/app/wechat_qrcode/cate/list", AdminSpeechcraftCategoryReadC
 adminapiRoutes.get("/app/wechat_qrcode/cate/create/:id", AdminSpeechcraftCategoryReadCompatibility.privateResponse, adminAuth, AdminSpeechcraftCategoryReadCompatibility.qrCategoryDetail);
 adminapiRoutes.post("/app/wechat_qrcode/cate/save", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcode.saveCategory);
 adminapiRoutes.delete("/app/wechat_qrcode/cate/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcode.deleteCategory);
+adminapiRoutes.post("/app/wechat_qrcode/save/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatQrcodeInfoController.save);
 adminapiRoutes.get("/app/wechat_qrcode/info/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcodeInfoController.info);
 adminapiRoutes.get("/app/wechat_qrcode/list", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.channelList);
 adminapiRoutes.get("/app/wechat_qrcode/user_list/:qid", privateExactAdminRead, adminAuth, AdminLegacyWechatQrcode.channelUsers);
@@ -1413,7 +1491,10 @@ adminapiRoutes.get("/activity/seckill-activities", adminAuth, AdminSeckillActivi
 adminapiRoutes.get("/activity/combinations", adminAuth, AdminCombination.list);
 adminapiRoutes.get("/activity/combinations/export", adminAuth, AdminCombinationStatistics.exportManifest);
 adminapiRoutes.get("/export/userAgent", privateExactAdminRead, adminAuth, AdminPromoterDirectory.exportRoster);
+adminapiRoutes.get('/export/batchOrderDelivery/:id/:queueType/:cacheType', privateExactAdminRead, adminAuth, AdminLegacyOrderExport.delivery);
+adminapiRoutes.get('/export/storeOrder', privateExactAdminRead, adminAuth, AdminLegacyOrderExport.manifest);
 adminapiRoutes.get("/export/divisionOrderExport", privateExactAdminRead, adminAuth, AdminDivisionOrderExport.manifest);
+adminapiRoutes.get("/export/storeProductCardTemplate", privateExactAdminRead, adminAuth, AdminLegacyProductExport.storeProductCardTemplate);
 adminapiRoutes.get("/export/storeProduct", privateExactAdminRead, adminAuth, AdminLegacyProductExport.storeProduct);
 adminapiRoutes.get("/export/expressList", privateExactAdminRead, adminAuth, AdminLegacyReferenceExport.expressList);
 adminapiRoutes.get("/export/systemFormDataExport/:id", privateExactAdminRead, adminAuth, AdminLegacyReferenceExport.formData);
@@ -1581,6 +1662,15 @@ adminapiRoutes.get("/supplier/order/info/:id", privateExactAdminRead, adminAuth,
 adminapiRoutes.get("/supplier/order/status/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.status);
 adminapiRoutes.get("/supplier/order/split_order/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.split);
 adminapiRoutes.get("/supplier/order/distribution_info", privateExactAdminRead, adminAuth, AdminLegacySupplierPickingSheet.preview);
+adminapiRoutes.get("/supplier/order/edit/:id", privateExactAdminRead, adminAuth, AdminSupplierOrderEdit.form);
+adminapiRoutes.put("/supplier/order/update/:id", privateExactAdminWrite, adminAuth, AdminSupplierOrderEdit.update);
+adminapiRoutes.get("/supplier/order/no_refund/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRefusal.supplierForm);
+adminapiRoutes.put("/supplier/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.supplierSave);
+adminapiRoutes.get("/supplier/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.supplierForm);
+adminapiRoutes.put("/supplier/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.supplierSave);
+adminapiRoutes.get("/supplier/order/sheet_info", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierDefaults);
+adminapiRoutes.get("/supplier/order/express/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierTemplates);
+adminapiRoutes.get("/supplier/order/expr/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierExpr);
 adminapiRoutes.get("/supplier/order/express/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderTracking.supplierExpress);
 adminapiRoutes.get("/supplier/order/express_list", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.expressList);
 adminapiRoutes.get("/supplier/order/split_cart_info/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.splitCart);
@@ -1768,6 +1858,8 @@ adminapiRoutes.get("/promoter/apply/list", adminAuth, PromoterApplicationControl
 adminapiRoutes.get("/agent/index", privateExactAdminRead, adminAuth, AdminPromoterDirectory.index);
 adminapiRoutes.get("/agent/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.statistics);
 adminapiRoutes.get("/agent/stair", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stair);
+adminapiRoutes.get("/agent/stair/order", privateExactAdminRead, adminAuth, AdminPromoterDirectory.orders);
+adminapiRoutes.get("/agent/stair/order/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.orderStatistics);
 adminapiRoutes.get("/agent/stair/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stairStatistics);
 adminapiRoutes.get("/user/spread_list/:id", privateExactAdminRead, adminAuth, AdminPromoterDirectory.spread);
 adminapiRoutes.get("/agent/promoter/apply/list", privateExactAdminRead, adminAuth, PromoterApplicationController.adminList);
@@ -1837,6 +1929,7 @@ adminapiRoutes.get("/agent/division/statistics-screen/ranking", adminAuth, Admin
 adminapiRoutes.get("/agent/division/trend", adminAuth, AdminDivision.divisionTrend);
 adminapiRoutes.get("/agent/division/ranking", adminAuth, AdminDivision.divisionRanking);
 adminapiRoutes.get("/agent/division/apply/list", adminAuth, AdminDivision.applicationList);
+adminapiRoutes.get("/agent/division/apply/examine/:id/:type", privateExactAdminRead, adminAuth, AdminDivisionForm.review);
 adminapiRoutes.post("/agent/division/apply/examine/save", adminAuth, AdminDivision.applicationReview);
 adminapiRoutes.delete("/agent/division/apply/del/:id", adminAuth, AdminDivision.applicationDelete);
 adminapiRoutes.get("/notification/list", adminAuth, AdminNotification.templateList);
@@ -1999,6 +2092,8 @@ adminapiRoutes.delete("/marketing/activity-background/:id", adminAuth, AdminActi
 adminapiRoutes.get("/marketing/promotions/list/:type", AdminLegacyPromotion.privateResponse, adminAuth, AdminLegacyPromotion.list);
 adminapiRoutes.get("/marketing/promotions/info/:id", AdminLegacyPromotion.privateResponse, adminAuth, AdminLegacyPromotion.detail);
 adminapiRoutes.get("/marketing/promotions/set_status/:id/:status", AdminLegacyOfferStatus.privatePromotion, adminAuth, AdminLegacyOfferStatus.promotion);
+adminapiRoutes.post('/marketing/promotions/save_discount/:type/:id', AdminLegacyPromotion.privateSave, adminAuth, AdminLegacyPromotion.saveDiscount);
+adminapiRoutes.post('/marketing/promotions/save/:type/:id', AdminLegacyPromotion.privateSave, adminAuth, AdminLegacyPromotion.saveFull);
 adminapiRoutes.delete("/marketing/promotions/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyPromotion.remove);
 adminapiRoutes.get("/marketing/time-discounts/products", adminAuth, AdminTimeDiscount.products);
 adminapiRoutes.get("/marketing/time-discounts/brands", adminAuth, AdminTimeDiscount.brands);
@@ -2047,14 +2142,21 @@ adminapiRoutes.delete("/marketing/full-gifts/:id", adminAuth, AdminFullGift.remo
 
 // Independent issuers: copying creates a new definition, never edits the source.
 adminapiRoutes.get("/marketing/coupon-issues", adminAuth, AdminCouponIssue.list);
+adminapiRoutes.get("/marketing/video/set_recommend/:id/:recommend", AdminLegacyShortVideo.confirmRecommendation, adminAuth, AdminLegacyShortVideo.recommend);
+adminapiRoutes.get("/marketing/video/set_status/:id/:status", AdminLegacyShortVideo.confirmVisibility, adminAuth, AdminLegacyShortVideo.status);
+adminapiRoutes.post("/marketing/video/save/:id", privateExactAdminWrite, adminAuth, AdminLegacyShortVideo.save);
+adminapiRoutes.get("/marketing/video/take_down/:id", AdminLegacyShortVideo.confirmTakeDown, adminAuth, AdminLegacyShortVideo.takeDown);
+adminapiRoutes.delete("/marketing/video/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyShortVideo.deleteVideo);
 adminapiRoutes.get("/marketing/video/index", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.list);
 adminapiRoutes.get("/marketing/video/info/:id", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.info);
+adminapiRoutes.delete("/marketing/video/comment/:id", privateExactAdminWrite, adminAuth, AdminLegacyShortVideo.deleteComment);
 adminapiRoutes.get("/marketing/video/comment", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.comments);
 adminapiRoutes.get("/marketing/video/comment/reply/:id", privateExactAdminRead, adminAuth, AdminLegacyShortVideo.replies);
 adminapiRoutes.get("/marketing/coupon/create/:type", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.createTemplate);
 adminapiRoutes.get("/marketing/coupon/issue/:id", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.publishTemplate);
 adminapiRoutes.get("/marketing/coupon/released/:id/status", privateExactAdminRead, adminAuth, AdminLegacyMarketingForm.issueStatus);
 adminapiRoutes.get("/marketing/coupon/released", AdminIntegralCouponDefinitionRead.privateResponse, adminAuth, AdminIntegralCouponDefinitionRead.issueList);
+adminapiRoutes.post("/marketing/coupon/user/grant", privateExactAdminWrite, adminAuth, AdminLegacyCouponGrant.grant);
 adminapiRoutes.get("/marketing/coupon/grant", privateExactAdminRead, adminAuth, AdminCouponIssue.list);
 adminapiRoutes.get("/marketing/coupon/copy/:id", privateExactAdminRead, adminAuth, AdminCouponIssue.copy);
 adminapiRoutes.get("/marketing/coupon/released/issue_log/:id", privateExactAdminRead, adminAuth, AdminCouponIssue.claims);

@@ -1,0 +1,68 @@
+{
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 196110,
+        "sha256": "c4a336586c8e3dc176e50d836519b2b0299b8bffb1c56b2a21f48a1e83d4f9b2",
+        "gitBlobSha1": "64e94cc842bfb567b11443b42bae28c1003dcc36"
+      },
+      "predecessor": {
+        "bytes": 195969,
+        "sha256": "5f6970ddbc4c2f590978fd19a2184b1996e65b56eafe5838a34357b698f34944",
+        "gitBlobSha1": "d775bf4c78fd973cce3ae76c2bff789e40b55621"
+      },
+      "inverseEdits": [
+        {
+          "offset": 129892,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCIvZXhwb3J0L3N0b3JlUHJvZHVjdENhcmRUZW1wbGF0ZSIsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbkxlZ2FjeVByb2R1Y3RFeHBvcnQuc3RvcmVQcm9kdWN0Q2FyZFRlbXBsYXRlKTsK",
+          "beforeBase64": ""
+        }
+      ]
+    }
+  ],
+  "report": {
+    "current": {
+      "bytes": 866982,
+      "sha256": "db9f80627ec0f2a2e46e33785e9ce4360cd712bbcda7f6cd48f16f4eb6b6f15e",
+      "gitBlobSha1": "051350e4889e0555efb5db5dc6819dd118236691"
+    },
+    "predecessor": {
+      "bytes": 866757,
+      "sha256": "f3f39724ddca6b8887a720db41f1fe17429c74636a852526a1a2743306360eda",
+      "gitBlobSha1": "83af095d6398829304e0a33ec2523f8b32a118ae"
+    },
+    "routeFile": "workers-ts/src/routes/adminapi.ts",
+    "currentBackendSha256": "c4a336586c8e3dc176e50d836519b2b0299b8bffb1c56b2a21f48a1e83d4f9b2",
+    "predecessorBackendSha256": "5f6970ddbc4c2f590978fd19a2184b1996e65b56eafe5838a34357b698f34944",
+    "currentRouteCount": 2503,
+    "predecessorRouteCount": 2502,
+    "addedRoute": {
+      "index": 982,
+      "route": {
+        "method": "GET",
+        "path": "/export/storeProductCardTemplate",
+        "line": 1480,
+        "handler": "AdminLegacyProductExport.storeProductCardTemplate",
+        "availability": "executable"
+      }
+    },
+    "retainedRouteLineShifts": [
+      [
+        0,
+        982,
+        0
+      ],
+      [
+        982,
+        1584,
+        1
+      ],
+      [
+        1584,
+        2502,
+        0
+      ]
+    ]
+  }
+}

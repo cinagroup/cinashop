@@ -7,6 +7,7 @@ import { storePromotions } from '@/models/schema';
 import { AdminFullDiscountService } from '@/services/admin/AdminFullDiscountService';
 import { AdminFullGiftService } from '@/services/admin/AdminFullGiftService';
 import { legacyPromotionPermission, promotionDomains, type PromotionType } from '@/services/admin/AdminLegacyPromotionPermission';
+import { saveLegacyPromotion } from '@/services/admin/AdminLegacyPromotionSave';
 import { AdminNthDiscountService } from '@/services/admin/AdminNthDiscountService';
 import { AdminPermissionService, hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { AdminTimeDiscountService } from '@/services/admin/AdminTimeDiscountService';
@@ -77,4 +78,33 @@ export async function remove(c: C) {
     if (error instanceof NotFoundException) throw new NotFoundException('促销活动不存在');
     throw error;
   }
+}
+
+export const privateSave: MiddlewareHandler<Wiring> = async (c, next) => {
+  c.header('Cache-Control', 'private, no-store');
+  c.header('Pragma', 'no-cache');
+  const url = new URL(c.req.url), type = c.req.param('type'), id = c.req.param('id');
+  if (!type || !id || !/^[123]$/u.test(type) || !/^(0|[1-9]\d{0,9})$/u.test(id)
+    || url.pathname !== c.req.routePath.replace(':type', type).replace(':id', id) || url.search
+    || !legacyPromotionPermission('POST', url.pathname)
+    || ['x-store-id', 'x-merchant-id', 'x-supplier-id', 'if-match'].some(name => c.req.raw.headers.has(name)))
+    throw new ValidateException('促销保存路径或参数无效');
+  await next();
+};
+
+async function save(c: C, type: 1 | 2 | 3) {
+  const actor = { id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0 };
+  const body = await legacyWriteBody(c.req.raw, 768_000);
+  return jsonOk(c, await saveLegacyPromotion(c.get('container'), actor, type, Number(c.req.param('id')), body), '操作成功');
+}
+
+export function saveDiscount(c: C) {
+  const type = c.req.param('type');
+  if (type !== '1' && type !== '2') throw new ValidateException('折扣活动类型无效');
+  return save(c, type === '1' ? 1 : 2);
+}
+
+export function saveFull(c: C) {
+  if (c.req.param('type') !== '3') throw new ValidateException('满减活动类型无效');
+  return save(c, 3);
 }

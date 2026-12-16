@@ -1,5 +1,17 @@
 # 管理端用户、分销、营销、商品和装修的待补合同
 
+第四十二批接入[用户批量操作](admin-user-legacy-assignments.md#按明确名单批量操作)。类型 1、2 仅接受单人，类型 3 接受指定名单，类型 4、5 按预览版本替换，不支持筛选全选。
+
+第四十一批接入[普通用户建档](admin-legacy-user-create.md)的表单及资源提交。仅在无需代领注册赠礼时建档，仍未接入独立的 save_info 动作或用户删除。
+
+第四十批接入[指定用户赠券](admin-legacy-coupon-grant.md)。第 979 行只向明确选中的用户发放独立的普通通用赠送券，复用现有发行与领取记录查询。
+
+第三十九批接入[赠送会员时长](admin-legacy-membership-duration.md)两项。普通等级、会员时长和收费购买各自沿用独立流程。
+
+第二十五、二十七、二十八和三十批接入了 7 项，涉及[短视频](admin-legacy-short-video.md)、[推广员下级付款](admin-legacy-promoter-directory.md)、[用户扩展资料](admin-legacy-user-profile.md)及[代理商申请审核表单](admin-legacy-division-role-forms.md)。下表保留初次分组时的分母。
+
+第三十二批接入[没有子回复的评论删除](admin-legacy-short-video.md)，第三十六批接入[普通装修草稿详情](admin-legacy-diy-selectors.md#普通草稿详情)。富文本、视频和其他组件不能靠删掉字段后回传来代替草稿详情。
+
 本页保留当时的数字与证据。已接入的后续动作见[第十至十三批记录](legacy-api-continuation-20261211.md#第十至十三批的实际变更)，当前待补项以[逐条清单](../audit/legacy-api-continuation-20261211.json)为准。
 
 第十七至十九批补入[商品规格](admin-legacy-product-attributes.md)、[装修选择器](admin-legacy-diy-selectors.md)、[页面重命名](admin-legacy-diy-rename.md)、[用户昵称](admin-legacy-user-profile.md)和[推广名册及下级](admin-legacy-promoter-directory.md)。
@@ -54,6 +66,8 @@
 | 309、311、313、318 | GET `division/form/:uid`、`division_agent/form/:uid`、`division_staff/form/:uid`、`division/apply/examine/:id/:type` | [现有事业部控制器](../src/controllers/api/v1/AdminDivisionController.ts#L103)有角色详情、分角色提交与独立 POST 审核。缺新建 UID 约定、上级可选范围、比率与截止时间的表单规则，`applyExamine` 是表单还是直接审批也未证实。[推广员审核](admin-promoter-legacy-review-contract.md)属于另一实体。 |
 
 ## 营销、放券和积分
+
+第五十七批将旧营销 JS 的保存方法与单根折扣及阶梯规则交叉核实，接入[保存单根折扣与满减满折](admin-promotions-legacy-contract.md#保存单根折扣与满减满折)。下表保留初查记录。
 
 各路径相对于 `/adminapi/marketing/`。确认可实施的两个入口都会变更状态，需显式同源确认、管理权限、版本和请求标识。旧客户端自动访问或浏览器预取不得触发变更。
 

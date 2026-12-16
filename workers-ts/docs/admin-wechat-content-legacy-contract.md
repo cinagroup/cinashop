@@ -24,6 +24,14 @@
 
 ## 保留缺项和验证
 
-- 第 377 行 `GET /code_reply/:id` 的目标为 `Reply/code_reply`。现有调用端先查询本地二维码状态，再按需申请生成。状态可能包含票据地址，缺少旧接口只读语义和可公开字段的依据。
-- 第 475 行 `GET /card` 的目标为 `WechatCard/info`。现有 `WechatMemberCardCatalogService.cards` 提供脱敏历史分页，缺少其与原单项信息合同等价的依据。第 477 行保存及图文推送涉及远端能力。本批均未挂载。
+- 第 377 行 `GET /code_reply/:id` 的目标为 `Reply/code_reply`。[旧调用文件](../audit/wechat-menu-author-source-binding-20261027.json)中 `view/admin/src/api/app.js` 第 367–374 行的 `downloadReplyCode(id)` 确认按编号下载二维码，没有说明缺码时是否生成或应返回的格式。[现行调用](../../view/admin-ts/src/api/wechatContent.ts#L178)区分状态 GET 和申请 POST。[状态读取](../src/services/wechat/OfficialAccountQrcodeService.ts#L140)含二维码地址，[公众号配置](../src/services/admin/AdminWechatBaseService.ts#L162)明确历史永久票据缺生成方 AppID，[回调](../src/services/wechat/WechatCallbackService.ts#L361)还拒绝重复票据。缺少按当前账号确认唯一归属和可交付地址的证据，继续保留[托管 501 断言](../hosted-test/admin-wechat-reply-read-compatibility-pg16.spec.ts#L83)。
+- 第 475 行的会员卡读取已按[第六十二批](#会员卡配置读取)接入。第 477 行保存及第 397 行图文推送涉及远端能力，仍未挂载。
 - `test/admin-legacy-wechat-content-http.test.ts` 在合成 JWT 和隔离 PGlite 数据上验证七条入口，包括禁用网络、权限、范围、查询、正文、媒体、回读及审计失败回滚。`test/admin-seckill-wechat-read-compatibility.test.ts` 和托管 PG16 微信回复守卫保留无关拒绝断言。本地未执行托管用例。
+
+## 会员卡配置读取
+
+[旧调用文件](../audit/wechat-menu-author-source-binding-20261027.json) 内 `view/admin/src/api/app.js` 第 383 行的 `wechatCardListApi()` 无参数 GET `/adminapi/app/wechat/card`，第 394 行的同路径 POST 独立传入数据。结合旧目标 `WechatCard/info`、[现行配置表格](../../view/admin-ts/src/pages/content/WechatMemberCard.vue#L83)及[会员卡目录](../src/services/wechat/WechatMemberCardCatalogService.ts#L88)，第六十二批按本地卡配置列表接入只读 GET。旧客户端无逐字段响应样本，单项与列表采用下述保守约定。当前管理页面仍走现代分页入口。
+
+[读取服务](../src/services/admin/AdminLegacyWechatMemberCardRead.ts)沿用独立 `wechat_member_card.view`，管理权按现有规则继承。只接受平台管理员，无事业部绑定，不接受租户头、查询或正文。只读可重复读事务核验角色、密码版本和会话时限。按添加时间和 ID 倒序读取未删除的 `member_card`，包括启用和停用两种状态。最多 100 条，超限或异常状态整批拒绝。返回 `list,count` 和本地历史来源标志。只有一条记录时 `info` 为该条，其他情况为 null，不猜默认卡。
+
+仅返回本地主键、脱敏远端 ID、卡类型、核销码类型、品牌、标题、颜色、状态、添加时间。短标识不显示首尾片段，敏感文本不外发。不查领取、开户或激活信息，不带电话、私有链接、权益原文和票据，未开通卡券保存、推送、回调或外部同步。[合成回归](../test/admin-legacy-wechat-member-card-http.test.ts)对照现行表格所用列，验证空集、单项、多条、限额、身份和角色边界。未挂载的旧 POST 继续返回 501。

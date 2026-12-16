@@ -17,12 +17,15 @@ type ReportProof = {
   retainedRouteLineShifts: Array<[start: number, end: number, delta: number]>;
 } & ({ insertions: Array<{ index: number; route: Route }> } | { addedRoute: { index: number; route: Route } } | { addedRoutes: { index: number; routes: Route[] } });
 const {
+  projectWaybillCouponPredecessor, readWaybillCouponProof,
   projectLegacyImageBase64Predecessor, readLegacyImageBase64ReportProof,
   projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,
 } = require('./adminProductShippingTemplateHistoricalInput.cjs') as {
+  projectWaybillCouponPredecessor(file: string, source: string): string;
+  readWaybillCouponProof(): { report: ReportProof; sources: { file: string; current: Image; predecessor: Image }[] };
   projectLegacyImageBase64Predecessor(file: string, source: string): string;
   readLegacyImageBase64ReportProof(): {
     current: Image; predecessor: Image; file: string; currentSource: Image; previousSource: Image;
@@ -43,7 +46,17 @@ const promoter = readAdminPromoterListReportProof();
 const combination = readAdminCombinationStatisticsReportProof();
 const operations = readAdminLegacyOperationsReportProof();
 const image = readLegacyImageBase64ReportProof();
+const waybill = readWaybillCouponProof();
+const card = require('./adminProductShippingTemplateHistoricalInput.cjs').readCardTemplateProof() as ReportProof;
+const chat = require('./adminProductShippingTemplateHistoricalInput.cjs').readChatStatisticsProof() as ReportProof;
+const groups = require('./adminProductShippingTemplateHistoricalInput.cjs').readGroupHistoryProof() as ReportProof;
+const orderImages = require('./adminProductShippingTemplateHistoricalInput.cjs').readOrderImagesProof() as ReportProof;
+const integration = require('./adminProductShippingTemplateHistoricalInput.cjs').readD336Integration() as {
+  sources: { current: Image; predecessor: Image }[];
+  report: { current: Image; predecessor: Image; insertions: { index: number; route: Route }[]; retained: [number, number, number][] };
+};
 export {
+  projectWaybillCouponPredecessor,
   projectLegacyImageBase64Predecessor, projectAdminLegacyOperationsPredecessor,
   projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor,
   projectAdminPromoterListPredecessor,
@@ -88,10 +101,61 @@ export const restoreAdminCombinationStatisticsReport = (current: Buffer) => rest
 export const restoreAdminPromoterListReport = (current: Buffer) => restoreExactAddition(current, promoter);
 export const restoreD322FreightReport = (current: Buffer) => restoreExactAddition(current, freight);
 
-/** The consumer POST changes exactly one source digest in the Admin report. */
-export function restoreLegacyImageBase64Report(current: Buffer): Buffer {
-  verifyMembershipImage(current, image.current);
+export function restoreOrderImagesReport(current: Buffer): Buffer {
+  return restoreExactAddition(current, orderImages);
+}
+
+export function restoreGroupHistoryReport(current: Buffer): Buffer {
+  return restoreExactAddition(restoreOrderImagesReport(current), groups);
+}
+
+export function restoreChatStatisticsReport(current: Buffer): Buffer {
+  return restoreExactAddition(restoreGroupHistoryReport(current), chat);
+}
+
+export function restoreCardTemplateReport(current: Buffer): Buffer {
+  return restoreExactAddition(restoreChatStatisticsReport(current), card);
+}
+
+export function restoreD336Integration(physical: Buffer): Buffer {
+  const current = restoreCardTemplateReport(physical);
+  const proof = integration.report;
+  verifyMembershipImage(current, proof.current);
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const rows = report.backend.registeredRoutes;
+  for (const { index, route } of [...proof.insertions].reverse()) {
+    if (JSON.stringify(rows[index]) !== JSON.stringify(route)) throw Error('D336 inserted route differs');
+    rows.splice(index, 1);
+  }
+  for (const [start, end, delta] of proof.retained) {
+    for (let i = start; i < end; i++) rows[i]!.line -= delta;
+  }
+  for (const row of rows) {
+    if (row.handler.startsWith('AdminLegacyWaybill.')) {
+      row.handler = row.path.endsWith('/expr/temp') ? 'AdminWaybillCatalog.expr' : 'AdminWaybillCatalog.express';
+    }
+  }
+  report.backend.sha256 = integration.sources[0]!.predecessor.sha256;
+  const previous = Buffer.from(JSON.stringify(report, null, 2) + '\n');
+  verifyMembershipImage(previous, proof.predecessor);
+  return previous;
+}
+
+export function restoreWaybillCouponReport(current: Buffer): Buffer {
+  const prior = restoreExactAddition(restoreD336Integration(current), waybill.report);
+  const report = JSON.parse(decodeMembershipAuditBytes(prior)) as Report;
+  const row = report.backend.rootRouteSources[image.rootRouteIndex];
+  const coupon = waybill.sources[1]!;
+  if (row?.file !== coupon.file || row.sha256 !== coupon.current.sha256) throw Error('Coupon route source differs');
+  row.sha256 = coupon.predecessor.sha256;
+  const previous = Buffer.from(JSON.stringify(report, null, 2) + '\n');
+  verifyMembershipImage(previous, image.current);
+  return previous;
+}
+
+/** The image POST changes exactly one source digest in the earlier Admin report. */
+export function restoreLegacyImageBase64Report(current: Buffer): Buffer {
+  const report = JSON.parse(decodeMembershipAuditBytes(restoreWaybillCouponReport(current))) as Report;
   const row = report.backend.rootRouteSources[image.rootRouteIndex];
   if (row?.file !== image.file || row.sha256 !== image.currentSource.sha256
     || report.backend.registeredRoutes.length !== image.routeCount) {

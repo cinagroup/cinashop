@@ -205,6 +205,9 @@ describe("exact historic platform speechcraft and local WeChat category definiti
         ["/adminapi/app/wechat_qrcode/user_list/9","PUT","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/statistic/9","DELETE","wechat_qrcode.manage"],
         ["/adminapi/app/wechat_qrcode/del/9","GET","wechat_qrcode.manage"],["/adminapi/app/wechat_qrcode/set_status/9/1","POST","wechat_qrcode.manage"]])
         expect((await request(app,path,key,method)).body.status,path).toBe(501);
+      const channelSave="/adminapi/app/wechat_qrcode/save/9";
+      expect(requiredAdminPermission("POST",channelSave)).toBe("wechat_channel_text.manage");
+      expect((await request(app,channelSave,"wechat_qrcode.manage","POST")).body).toMatchObject({status:400011,data:null});
       const channelInfo="/adminapi/app/wechat_qrcode/info/9";
       for(const method of ["GET","HEAD"])expect(requiredAdminPermission(method,channelInfo)).toBe("wechat_qrcode.manage");
       for(const key of ["wechat_qrcode.view","speechcraft.manage","wechat_content.manage"]){
@@ -227,7 +230,8 @@ describe("exact historic platform speechcraft and local WeChat category definiti
         ["post","/app/wechat/speechcraft"],["put","/app/wechat/speechcraft/:id"],["delete","/app/wechat/speechcraft/:id"],
         ["post","/app/wechat/speechcraftcate"],["put","/app/wechat/speechcraftcate/:id"],["delete","/app/wechat/speechcraftcate/:id"],
         ["get","/app/wechat_qrcode/cate/list"],["get","/app/wechat_qrcode/cate/create/:id"],
-        ["post","/app/wechat_qrcode/cate/save"],["delete","/app/wechat_qrcode/cate/del/:id"],["get","/app/wechat_qrcode/info/:id"],["get","/app/wechat_qrcode/list"],
+        ["post","/app/wechat_qrcode/cate/save"],["delete","/app/wechat_qrcode/cate/del/:id"],
+        ["post","/app/wechat_qrcode/save/:id"],["get","/app/wechat_qrcode/info/:id"],["get","/app/wechat_qrcode/list"],
         ["get","/app/wechat_qrcode/user_list/:qid"],["get","/app/wechat_qrcode/statistic/:qid"],
         ["delete","/app/wechat_qrcode/del/:id"],["put","/app/wechat_qrcode/set_status/:id/:status"],
       ]);

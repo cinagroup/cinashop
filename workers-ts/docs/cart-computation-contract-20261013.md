@@ -95,4 +95,4 @@ These were read-only candidates, not guessed retirements or new coverage credits
 | `/cancel/user` | Readable event → CancelUser listener/service; clears spread, balance/integral, work/WeChat bindings and soft-deletes, while legacy swallows errors. Destructive/financial cancellation cannot be copied as a success-only GET. |
 | `/wechat/app_auth` | Readable raw client openid/unionid/profile legacy flow. Requires current provider-verified authorization and identity binding; coordinated with WeChat owner. |
 | `/wechat/follow` | Readable controller/service delegation; separate WeChat owner handles provider protocol. |
-| `/coupon/receive/batch` | Route target is absent in the readable, non-inheriting StoreCoupons controller. Still unresolved until first-party/runtime evidence supports replacement or retirement; absence alone earns no migration credit. |
+| `/coupon/receive/batch` | PHP StoreCoupons lacks the target method. A [new ordinary-coupon contract](legacy-api-continuation-20261211.md) now serves the path; historical client parity remains unverified. |

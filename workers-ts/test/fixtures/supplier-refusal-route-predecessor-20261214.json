@@ -1,0 +1,47 @@
+{
+  "schema": "supplier-refusal-route-predecessor/v1",
+  "predecessorFixture": "supplier-category-quick-route-predecessor-20261214.json",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 29483,
+      "sha256": "2b419b8ec0d2c5c8dc2d9564a6b2e7c54680a8cd8fc1d478bc3aa25c6c0a9022",
+      "gitBlobSha1": "cc4cc42c8bb129112930a82e66d6e60e66f78e52"
+    },
+    "predecessor": {
+      "bytes": 29180,
+      "sha256": "361aae076abba5b5b01b9c2f315d368710728b29b16449fff2efd7a7b0677e7a",
+      "gitBlobSha1": "e184903178a6160a092587b83f790a1c580e7603"
+    },
+    "inverseEdits": [
+      {
+        "start": 33,
+        "after": [
+          "import * as SupplierRefusal from '@/controllers/supplier/SupplierRefusalController';\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 88,
+        "after": [
+          "supplierapiRoutes.use('/order/no_refund/*', SupplierRefusal.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 321,
+        "after": [
+          "supplierapiRoutes.get('/order/no_refund/:id', SupplierRefusal.form);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 322,
+        "after": [
+          "supplierapiRoutes.put('/order/no_refund/:id', SupplierRefusal.submit);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

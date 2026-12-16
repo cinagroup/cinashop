@@ -6,6 +6,7 @@ import { supplierPermissionMiddleware } from "@/middleware/supplier-permission";
 import * as SupplierController from "@/controllers/supplier/SupplierController";
 import * as SupplierOrderTracking from '@/controllers/supplier/SupplierOrderTrackingController';
 import * as SupplierCopyright from '@/controllers/supplier/SupplierCopyrightController';
+import * as SupplierDelivery from '@/controllers/supplier/SupplierDeliveryController';
 import * as SupplierSheetInfo from '@/controllers/supplier/SupplierSheetInfoController';
 import * as SupplierInvoiceRead from '@/controllers/supplier/SupplierInvoiceReadController';
 import * as SupplierOrderDistribution from "@/controllers/supplier/SupplierOrderDistributionController";
@@ -15,6 +16,7 @@ import * as SupplierExportController from "@/controllers/supplier/SupplierExport
 import * as SupplierProductReplyController from "@/controllers/supplier/SupplierProductReplyController";
 import * as SupplierProductDetailRead from '@/controllers/supplier/SupplierProductDetailReadController';
 import * as SupplierProductCatalogController from "@/controllers/supplier/SupplierProductCatalogController";
+import * as SupplierCategoryQuickEdit from '@/controllers/supplier/SupplierCategoryQuickEditController';
 import * as SupplierCategory from "@/controllers/supplier/SupplierProductCategoryController";
 import * as SupplierBatch from "@/controllers/supplier/SupplierProductBatchController";
 import * as SupplierLabels from '@/controllers/supplier/SupplierProductLabelController';
@@ -29,6 +31,7 @@ import * as SupplierProductCopy from '@/controllers/supplier/SupplierProductCopy
 import * as SupplierUnpaidOrderEdit from '@/controllers/supplier/SupplierUnpaidOrderEditController';
 import * as SupplierOfflinePayment from '@/controllers/supplier/SupplierOfflinePaymentController';
 import * as SupplierManualRefund from '@/controllers/supplier/SupplierManualRefundController';
+import * as SupplierRefusal from '@/controllers/supplier/SupplierRefusalController';
 import * as SupplierProactiveRefund from '@/controllers/supplier/SupplierProactiveRefundController';
 import * as SupplierExtractApplication from '@/controllers/supplier/SupplierExtractApplicationController';
 import * as SupplierFinanceAccounts from '@/controllers/supplier/SupplierFinanceAccountsController';
@@ -74,13 +77,16 @@ supplierapiRoutes.use('/product/product/get_rule/*', SupplierProductRules.privat
 supplierapiRoutes.use('/product/product', SupplierProductRecycle.privateResponse);
 supplierapiRoutes.use('/product/product/*', SupplierProductRecycle.privateResponse);
 supplierapiRoutes.use('/product/type_header', SupplierProductRecycle.privateResponse);
+supplierapiRoutes.use('/order/delivery/list', SupplierDelivery.privateResponse);
 supplierapiRoutes.use('/order/express/temp', SupplierSheetInfo.privateResponse);
+supplierapiRoutes.use('/order/expr/temp', SupplierSheetInfo.privateResponse);
 supplierapiRoutes.use('/order/express/*', SupplierOrderTracking.privateResponse);
 supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);
 supplierapiRoutes.use('/order/sheet_info', SupplierSheetInfo.privateResponse);
 supplierapiRoutes.use('/order/invoice/*', SupplierInvoiceRead.privateResponse);
 supplierapiRoutes.use('/order/invoice_order_info/*', SupplierInvoiceRead.privateResponse);
 supplierapiRoutes.use('/order/distribution/*', SupplierOrderDistribution.privateResponse);
+supplierapiRoutes.use('/order/no_refund/*', SupplierRefusal.privateResponse);
 supplierapiRoutes.use('/order/refund', SupplierProactiveRefund.privateResponse);
 supplierapiRoutes.use('/order/refund/*', SupplierProactiveRefund.privateResponse);
 supplierapiRoutes.use('/order/refund_operations', SupplierProactiveRefund.privateResponse);
@@ -272,6 +278,7 @@ supplierapiRoutes.delete(
 );
 supplierapiRoutes.post("/product/category", SupplierCategory.create);
 supplierapiRoutes.get("/product/category/:id", SupplierCategory.editForm);
+supplierapiRoutes.put('/product/category/set_category/:id', SupplierCategoryQuickEdit.update);
 supplierapiRoutes.put("/product/category/:id", SupplierCategory.update);
 supplierapiRoutes.delete("/product/category/:id", SupplierCategory.remove);
 supplierapiRoutes.put(
@@ -312,6 +319,8 @@ supplierapiRoutes.get("/product/product/:id", SupplierController.productDetail);
 supplierapiRoutes.get("/order/list", SupplierController.orderList);
 supplierapiRoutes.get('/order/edit/:id', SupplierUnpaidOrderEdit.seed);
 supplierapiRoutes.put('/order/update/:id', SupplierUnpaidOrderEdit.save);
+supplierapiRoutes.get('/order/no_refund/:id', SupplierRefusal.form);
+supplierapiRoutes.put('/order/no_refund/:id', SupplierRefusal.submit);
 supplierapiRoutes.get('/order/refund/:id', SupplierProactiveRefund.seed);
 supplierapiRoutes.put('/order/refund/:id', SupplierProactiveRefund.execute);
 supplierapiRoutes.get('/order/refund_operations/:operationId', SupplierProactiveRefund.receipt);
@@ -334,8 +343,10 @@ supplierapiRoutes.get('/order/invoice_order_info/:id', SupplierInvoiceRead.order
 supplierapiRoutes.post("/order/print/:id", PrintJobController.supplierManual);
 supplierapiRoutes.post("/order/waybill/:id", WaybillJobController.supplierCreate);
 supplierapiRoutes.put("/order/remark/:id", SupplierController.updateOrderRemark);
+supplierapiRoutes.get('/order/delivery/list', SupplierDelivery.list);
 supplierapiRoutes.get("/order/express_list", SupplierController.expressList);
 supplierapiRoutes.get('/order/express/temp', SupplierSheetInfo.templates);
+supplierapiRoutes.get('/order/expr/temp', SupplierSheetInfo.exprTemplates);
 supplierapiRoutes.get('/order/express/:id', SupplierOrderTracking.read);
 supplierapiRoutes.get('/order/distribution/:id', SupplierOrderDistribution.read);
 supplierapiRoutes.put('/order/distribution/:id', SupplierOrderDistribution.save);

@@ -34,7 +34,9 @@
 
 ## 保留项目
 
+后续更新：第 2 项四组已按[固定组历史读取合同](admin-group-history.md)接入列表和表头，以下历史说明保留，未据此开放写操作。
+
 1. **明确空方法**。组合数据合同第 32 行记录 `SystemGroupData.read($id)` 原为空方法。六个同目标的裸 GET `/setting/{group,sign,seckill,order,usermenu,poster}_data/:id` 不接成现代详情。带 `/edit` 的表单另有独立依据。
 2. **缺少固定组与授权证据**。`audit/admin-frontend-inventory-current.json` 记录订单详情动态图、个人中心菜单和分销海报页面，但标题不能确定对应写入组及字段。现有个人中心整体保存同时覆盖 `member`、`routine_my_menus` 和 `routine_my_banner`。海报读取还区分 `spread_banner` 与 `routine_spread_banner` 回退。秒杀时段现行存于 `store_seckill_time`。尚不能据此把四个通用别名指向这些表或开放整组编辑。`/setting/group_all` 的通用组目录也不能缩成六组运营图片后宣称完整。
 3. **旧普通等级目标缺失**。[普通会员等级合同](php-ts-level-author-20261026.md)第 11 行说明旧任务入口已注释，`UserLevel/task` 和 `read` 原目标缺失，任意字段 `set_value` 不恢复。分销等级任务的权限、表和业务均独立。
-4. **积分基础设置缺少专用合同**。Admin 1095、1097 行是 `GET /marketing/integral_config/edit_basics` 和 `POST /marketing/integral_config/save_basics`。旧页面调查第 26 至 34、63 至 67、137 至 153 行确认菜单 79 对应 type 3、tab 11，动作菜单为 837、838。同一读取地址也曾由无入口的优惠券别名请求站点 tab 26。旧保存收集全部 POST 键，未限定 tab，未调用 `checkParam`。跨域行为涉及配置缓存、库存重算、分销绑定和上传设置。`CheckoutPricingSources` 中的抵扣键仅证明消费，积分分类、批量商品、日志、统计、签到等权限均不等于积分设置管理。尚缺 tab 11 的完整有效字段、字段校验和副作用清单、精确权限及受限保存协议。这两条保持未接入，不委托通用配置或微信基础设置。
+4. **积分基础设置的历史缺口**。Admin 1095、1097 行是 `GET /marketing/integral_config/edit_basics` 和 `POST /marketing/integral_config/save_basics`。旧页面调查第 26 至 34、63 至 67、137 至 153 行确认菜单 79 对应 type 3、tab 11，动作菜单为 837、838。同一读取地址也曾由无入口的优惠券别名请求站点 tab 26。旧保存收集全部 POST 键，未限定 tab，未调用 `checkParam`。跨域行为涉及配置缓存、库存重算、分销绑定和上传设置。`CheckoutPricingSources` 中的抵扣键仅证明消费，积分分类、批量商品、日志、统计、签到等权限均不等于积分设置管理。尚缺 tab 11 的完整有效字段、字段校验和副作用清单、精确权限及受限保存协议。第四十九批已限定为[五个抵扣字段](admin-finance-and-point-form-evidence.md#第四十九批的积分抵扣表单)并单独授权，不委托通用配置或微信基础设置。

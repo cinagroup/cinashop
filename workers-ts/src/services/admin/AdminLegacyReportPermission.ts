@@ -1,6 +1,42 @@
+import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } from './AdminLegacyDeliveryExportInput';
+
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/order_data/create', group: 'config', key: 'order_images.manage', label: '维护订单详情状态图片' },
+  { path: '/adminapi/supplier/order/no_refund/:id', group: 'refund', key: 'supplier_order_refusal.manage', label: '平台拒绝供应商订单唯一待审申请' },
+  { path: '/adminapi/supplier/order/distribution/:id', group: 'order', key: 'supplier_order_distribution.manage', label: '平台修订供应商手填运单' },
+  { path: '/adminapi/order/distribution/:id', group: 'order', key: 'order_distribution.manage', label: '修订平台自营手填运单' },
+  { path: '/adminapi/supplier/order/edit/:id', group: 'order', key: 'supplier_order_edit.manage', label: '代管供应商未付订单金额与赠分' },
+  { path: '/adminapi/marketing/integral_config/edit_basics', group: 'config', key: 'integral_settings.manage', label: '管理积分抵扣设置' },
+  { path: '/adminapi/setting/config/edit_basics', group: 'config', key: 'site_text.manage', label: '管理站点名称与备案号' },
+  { path: '/adminapi/setting/config/create', group: 'config', key: 'config_creation.manage', label: '补建站点名称和备案号' },
+  { path: '/adminapi/setting/config', group: 'config', key: 'config_definition.view', label: '查看站点展示字段目录' },
+  { path: '/adminapi/setting/config/:id/edit', group: 'config', key: 'config_definition.manage', label: '管理站点展示字段顺序与可见性' },
+  { path: '/adminapi/user/batch_process', group: 'user', key: 'user_batch.manage', label: '按明确名单批量处理平台用户' },
+  { path: '/adminapi/user/user/create', group: 'user', key: 'user_registration.manage', label: '建立平台普通用户档案' },
+  { path: '/adminapi/marketing/coupon/user/grant', group: 'coupon', key: 'user_coupon_grant.manage', label: '向指定平台用户赠券' },
+  { path: '/adminapi/user/save_give_level_time/:id', group: 'paid_membership', key: 'membership_duration.manage', label: '赠送付费会员时长' },
+  { path: '/adminapi/order/no_refund/:id', group: 'refund', key: 'order_refusal.manage', label: '按平台自营订单拒绝唯一待审售后' },
+  { path: '/adminapi/setting/system_out/save', group: 'external_api', key: 'external_account.manage', label: '管理平台对外账号和轮换密钥' },
+  { path: '/adminapi/diy/get_info/:id', group: 'dise', key: 'diy_draft.view', label: '读取普通装修页的文字与排版草稿' },
+  { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.view', label: '查看注册、等级激活和付费会员设置' },
+  { path: '/adminapi/setting/config/user/:type', group: 'config', key: 'user_settings.manage', label: '管理注册、等级激活和付费会员设置' },
+  { path: '/adminapi/supplier/order/sheet_info', group: 'waybill', key: 'supplier_waybill_sender.view', label: '代查供应商默认发件资料' },
+  { path: '/adminapi/supplier/order/express/temp', group: 'waybill', key: 'supplier_waybill_templates.view', label: '代查供应商电子面单模板' },
+  { path: '/adminapi/order/sheet_info', group: 'waybill', key: 'waybill_sender.view', label: '查看平台面单默认发件资料' },
+  { path: '/adminapi/order/express/temp', group: 'waybill', key: 'waybill_templates.view', label: '查询平台电子面单模板' },
+  { path: '/adminapi/app/wechat_qrcode/save/:id', group: 'wechat_qrcode', key: 'wechat_channel_text.manage', label: '修改已有永久渠道码的名称和文字回复' },
+  { path: '/adminapi/marketing/video/save/:id', group: 'activity', key: 'short_video_edit.manage', label: '修改平台短视频描述和排序' },
+  { path: '/adminapi/marketing/video/take_down/:id', group: 'activity', key: 'short_video_takedown.manage', label: '强制下架平台视频' },
+  { path: '/adminapi/marketing/video/del/:id', group: 'activity', key: 'short_video_delete.manage', label: '删除无关联的平台视频' },
+  { path: '/adminapi/marketing/video/comment/:id', group: 'activity', key: 'short_video_moderate.manage', label: '删除无子回复的平台短视频评论' },
+  { path: '/adminapi/user/user/extend_info/:id', group: 'user', key: 'user_profile_choices.manage', label: '修改用户自定义单选资料' },
+  { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
+  { path: '/adminapi/app/wechat/kefu', group: 'service', key: 'service_directory.view', label: '查看平台客服人员' },
+  { path: '/adminapi/app/wechat/kefu/create', group: 'service', key: 'service_profile.manage', label: '选择客服候选用户和修改客服展示昵称' },
+  { path: '/adminapi/app/wechat/kefu/set_status/:id/:status', group: 'service', key: 'service_account_disable.manage', label: '停用未接待客户的离线平台客服账号' },
+  { path: '/adminapi/marketing/video/set_recommend/:id/:recommend', group: 'activity', key: 'short_video_curate.manage', label: '管理平台短视频推荐和展示' },
   { path: '/adminapi/marketing/video/index', group: 'activity', key: 'short_video.view', label: '查看平台公开短视频' },
   { path: '/adminapi/marketing/video/comment', group: 'activity', key: 'short_video_comment.view', label: '查看平台公开短视频评论' },
   { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
@@ -8,15 +44,19 @@ export const legacyDirectActions = [
   { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
+  { path: '/adminapi/setting/group/create', group: 'config', key: 'group_creation.manage', label: '创建缺失的运营图片组定义' },
   { path: '/adminapi/setting/group', group: 'config', key: 'group_definition.view', label: '查看数据组定义' },
   { path: '/adminapi/app/routine', group: 'notification', key: 'routine_template.view', label: '查看小程序订阅模板' },
   { path: '/adminapi/app/wechat/template', group: 'notification', key: 'wechat_template.view', label: '查看公众号消息模板' },
   { path: '/adminapi/order/distribution_info', group: 'order', key: 'order_picking_sheet.view', label: '查看平台自营配货单' },
   { path: '/adminapi/supplier/order/distribution_info', group: 'order', key: 'supplier_picking_sheet.view', label: '查看供应商配货单' },
   { path: '/adminapi/export/userAgent', group: 'distribution', key: 'promoter_directory.export', label: '导出平台推广员名册' },
+  { path: '/adminapi/export/storeProductCardTemplate', group: 'product', key: 'product_card_template.view', label: '下载商品卡密空白模板' },
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
   { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
   { path: '/adminapi/export/systemFormDataExport/:id', group: 'config', key: 'system_form.export', label: '导出脱敏答卷' },
+  { path: deliveryExportTemplate, group: 'order', key: 'order_delivery.export', label: '导出平台批量快递发货记录' },
+  { path: '/adminapi/export/storeOrder', group: 'order', key: 'order.export', label: '导出选中自营订单' },
   { path: '/adminapi/export/divisionOrderExport', group: 'division', key: 'division.export', label: '导出事业部订单' },
   { path: '/adminapi/export/storeSeckill', group: 'activity', key: 'seckill_export.view', label: '导出秒杀商品' },
   { path: '/adminapi/export/storeBargain', group: 'activity', key: 'bargain_export.view', label: '导出砍价商品' },
@@ -31,6 +71,8 @@ export const legacyDirectActions = [
  * interpretation of numeric grants, even when an old URL becomes executable.
  */
 const reads = new Map([
+  ['/adminapi/setting/config/image', 'config.view'],
+  ['/adminapi/agent/stair/order/statistics', 'promoter_orders.view'],
   ['/adminapi/marketing/video/info/:id', 'short_video.view'],
   ['/adminapi/marketing/video/comment/reply/:id', 'short_video_comment.view'],
   ['/adminapi/agent/index', 'promoter_directory.view'],
@@ -44,9 +86,12 @@ const reads = new Map([
   ['/adminapi/diy/get_by_category', 'dise.author_selection_view'],
   ['/adminapi/diy/newcomer_list', 'dise.author_selection_view'],
   ['/adminapi/diy/get_list', 'dise.view'],
+  ['/adminapi/diy/get_info/:id', 'diy_draft.view'],
   ['/adminapi/work/channel/code/:id', 'work_history.view'],
+  ['/adminapi/work/group_chat/statistics', 'work_history.view'],
   ['/adminapi/work/group_chat_auth/:id', 'work_history.view'],
   ['/adminapi/work/group_template/:id', 'work_history.view'],
+  ['/adminapi/work/group_template_chat/getOwnerChatList', 'work_history.view'],
   ['/adminapi/work/group_template_chat/:id', 'work_history.view'],
   ['/adminapi/work/moment_list', 'work_history.view'],
   ['/adminapi/setting/group_all', 'group_definition.view'],
@@ -62,6 +107,8 @@ const reads = new Map([
   ['/adminapi/erp/config', 'config.view'],
   ['/adminapi/copyright', 'config.view'],
   ...legacyDirectActions.map(row => [row.path, row.key] as const),
+  ['/adminapi/order/expr/temp', 'waybill_templates.view'],
+  ['/adminapi/supplier/order/expr/temp', 'supplier_waybill_templates.view'],
   ['/adminapi/user/member_scan', 'paid_membership.view'],
   ['/adminapi/city', 'config.view'],
   ['/adminapi/file/get/way_data', 'attachment.view'],
@@ -77,6 +124,7 @@ const reads = new Map([
   ['/adminapi/supplier/refund/detail/:id', 'refund.view'],
   ['/adminapi/setting/config/storage', 'attachment.view'],
   ['/adminapi/setting/config/storage/config', 'attachment.view'],
+  ['/adminapi/app/wechat/card', 'wechat_member_card.view'],
   ['/adminapi/app/wechat/news', 'wechat_content.view'],
   ['/adminapi/app/wechat/news/:id', 'wechat_content.view'],
   ['/adminapi/diy/get_member', 'user_center_design.view'],
@@ -92,6 +140,8 @@ const reads = new Map([
   ['/adminapi/user/user', 'user.view'],
   ['/adminapi/product/product/check_activity/:id', 'product.manage'],
   ['/adminapi/user/user/type_header', 'user.view'],
+  ['/adminapi/user/give_level_time/:id', 'membership_duration.manage'],
+  ['/adminapi/user/user/create', 'user_registration.manage'],
   ['/adminapi/user/give_level/:id', 'user.manage'],
   ['/adminapi/user/user/:id', 'user.view'],
   ['/adminapi/user/one_info/:id', 'user.view'],
@@ -145,7 +195,17 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/supplier/order/no_refund/:id', ['PUT', 'supplier_order_refusal.manage']],
+  ['/adminapi/supplier/order/distribution/:id', ['PUT', 'supplier_order_distribution.manage']],
+  ['/adminapi/order/distribution/:id', ['PUT', 'order_distribution.manage']],
+  ['/adminapi/setting/system_out/save', ['POST', 'external_account.manage']],
+  ['/adminapi/setting/system_out/update/:id', ['POST', 'external_account.manage']],
+  ['/adminapi/setting/system_out/delete/:id', ['DELETE', 'external_account.manage']],
   ['/adminapi/diy/update/name/:id', ['POST', 'dise.manage']],
+  ['/adminapi/user/user/extend_info/:id', ['POST', 'user_profile_choices.manage']],
+  ['/adminapi/user/save_give_level_time/:id', ['PUT', 'membership_duration.manage']],
+  ['/adminapi/user/user', ['POST', 'user_registration.manage']],
+  ['/adminapi/user/batch_process', ['POST', 'user_batch.manage']],
   ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
   ['/adminapi/setting/notification/save', ['POST', 'notification.manage']],
@@ -187,6 +247,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/marketing/coupon/released/status/:id', ['PUT', 'coupon.manage']],
   ['/adminapi/marketing/coupon/released/:id', ['DELETE', 'coupon.manage']],
   ['/adminapi/marketing/coupon/save', ['POST', 'coupon_template.manage']],
+  ['/adminapi/marketing/coupon/user/grant', ['POST', 'user_coupon_grant.manage']],
   ['/adminapi/marketing/coupon/status/:id', ['PUT', 'coupon_template.manage']],
   ['/adminapi/marketing/coupon/del/:id', ['DELETE', 'coupon_template.manage']],
   ['/adminapi/marketing/coupon/issue/:id', ['POST', 'coupon_template_issue.manage']],
@@ -201,6 +262,10 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/supplier/refund/remark/:id', ['PUT', 'refund.manage']],
   ['/adminapi/supplier/order/remark/:id', ['PUT', 'order.manage']],
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
+  ['/adminapi/supplier/order/update/:id', ['PUT', 'supplier_order_edit.manage']],
+  ['/adminapi/setting/config', ['POST', 'config_creation.manage']],
+  ['/adminapi/setting/group', ['POST', 'group_creation.manage']],
+  ['/adminapi/marketing/integral_config/save_basics', ['POST', 'integral_settings.manage']],
   ['/adminapi/marketing/integral/batch', ['POST', 'integral_batch.manage']],
   ['/adminapi/order/invoice/set/:id', ['POST', 'invoice.manage']],
   ['/adminapi/finance/flow/set_mark/:id', ['POST', 'capital_flow.manage']],
@@ -211,10 +276,64 @@ export function legacyReportPermission(method: string, path: string): string | n
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
+  if (path.startsWith(deliveryExportPrefix)) {
+    const valid = path === deliveryExportTemplate || deliveryExportTarget(path);
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'order_delivery.export' : null;
+  }
+  const refusal = '/adminapi/order/no_refund/';
+  if (path.startsWith(refusal)) {
+    const id = path.slice(refusal.length);
+    const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && ['GET', 'HEAD', 'PUT'].includes(method.toUpperCase()) ? 'order_refusal.manage' : null;
+  }
+  const outStatus = '/adminapi/setting/system_out/set_status/';
+  if (path.startsWith(outStatus)) {
+    const suffix = path.slice(outStatus.length), match = /^([1-9][0-9]{0,9})\/[12]$/u.exec(suffix);
+    const valid = suffix === ':id/:status' || (match && Number(match[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'PUT' ? 'external_account.manage' : null;
+  }
+  // A GET at /setting/config/:menuName belongs to the existing by-name reader.
+  const fieldStatus = /^\/adminapi\/setting\/config\/set_status\/([^/]+)\/([^/]+)$/u.exec(path);
+  const field = /^\/adminapi\/setting\/config\/([^/]+)(\/edit)?$/u.exec(path);
+  if (fieldStatus || field?.[2] || (field && method.toUpperCase() === 'PUT')) {
+    const id = fieldStatus?.[1] ?? field?.[1] ?? '';
+    if (id !== ':id' && (!/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    if (fieldStatus && ![':status', '0', '1'].includes(fieldStatus[2])) return null;
+    const valid = field?.[2] ? ['GET', 'HEAD'].includes(method.toUpperCase()) : method.toUpperCase() === 'PUT';
+    return valid ? 'config_definition.manage' : null;
+  }
+  const built = '/adminapi/setting/config/edit_new_build/';
+  if (path.startsWith(built)) {
+    const type = path.slice(built.length);
+    if (['pc', 'routine', 'app', 'wxopen', 'wechat'].includes(type)) return undefined;
+    return [':type', 'city_deliver'].includes(type) && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'city_delivery_settings.view' : null;
+  }
+  const settings = '/adminapi/setting/config/user/';
+  if (path.startsWith(settings)) {
+    if (![':type', 'register', 'level', 'svip'].includes(path.slice(settings.length))) return null;
+    return method.toUpperCase() === 'POST' ? 'user_settings.manage'
+      : ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'user_settings.view' : null;
+  }
+  const named = '/adminapi/setting/config/get_system/';
+  if (path.startsWith(named))
+    return [':name', 'pc_logo'].includes(path.slice(named.length)) && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'pc_base.view' : null;
   const couponType = '/adminapi/marketing/coupon/create/';
   if (path.startsWith(couponType)) {
     const valid = [':type', '0', '1', '2'].includes(path.slice(couponType.length));
     return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'coupon_template.manage' : null;
+  }
+  const disable = '/adminapi/app/wechat/kefu/set_status/';
+  if (path.startsWith(disable)) {
+    const tail = path.slice(disable.length);
+    const target = /^([1-9][0-9]{0,9})\/0$/u.exec(tail);
+    const valid = tail === ':id/:status' || (target && Number(target[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'PUT' ? 'service_account_disable.manage' : null;
+  }
+  const staff = /^\/adminapi\/app\/wechat\/kefu\/(:id|[0-9]+)(\/edit)?$/u.exec(path);
+  if (staff) {
+    if (staff[1] !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(staff[1]) || Number(staff[1]) > 2147483647)) return null;
+    const allowed = staff[2] ? ['GET', 'HEAD'] : ['PUT'];
+    return allowed.includes(method.toUpperCase()) ? 'service_profile.manage' : null;
   }
   const profile = /^\/adminapi\/user\/user\/([^/]+)\/edit$/u.exec(path);
   if (profile) {
@@ -248,6 +367,13 @@ export function legacyReportPermission(method: string, path: string): string | n
     const valid = id === ':id' || (id === '0' && method.toUpperCase() === 'POST')
       || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
     return valid ? 'activity.manage' : null;
+  }
+  const application = /^\/adminapi\/agent\/division\/apply\/examine\/([^/]+)\/([^/]+)$/u.exec(path);
+  if (application) {
+    const [, id, type] = application;
+    const valid = (id === ':id' && type === ':type') ||
+      (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647 && (type === '0' || type === '1'));
+    return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'division.manage' : null;
   }
   const divisionForm = /^\/adminapi\/agent\/division(?:_agent|_staff)?\/form\/([^/]+)$/u.exec(path);
   if (divisionForm) {
@@ -294,6 +420,20 @@ export function legacyReportPermission(method: string, path: string): string | n
     // Keep the older sync and edit routes under their own permission resolver.
     return undefined;
   }
+  const groupHistory = /^\/adminapi\/setting\/(order|poster|seckill|usermenu)_data(\/.*)?$/u.exec(path);
+  if (groupHistory) {
+    if (groupHistory[1] === 'order') {
+      const suffix = groupHistory[2] ?? '', verb = method.toUpperCase();
+      const id = (value: string) => value === ':id' || (/^[1-9]\d{0,9}$/u.test(value) && Number(value) <= 2147483647);
+      const parts = suffix.split('/');
+      if (verb === 'POST' && !suffix) return 'order_images.manage';
+      if (['GET', 'HEAD'].includes(verb) && (suffix === '/create' || (parts.length === 3 && parts[2] === 'edit' && id(parts[1])))) return 'order_images.manage';
+      if (['PUT', 'DELETE'].includes(verb) && parts.length === 2 && id(parts[1])) return 'order_images.manage';
+      if (verb === 'PUT' && parts.length === 4 && parts[1] === 'set_status' && id(parts[2]) && ['0', '1', ':status'].includes(parts[3])) return 'order_images.manage';
+    }
+    return ['GET', 'HEAD'].includes(method.toUpperCase()) && (!groupHistory[2] || groupHistory[2] === '/header')
+      ? 'group_definition.view' : null;
+  }
   const sign = '/adminapi/setting/sign_data';
   if (path === sign || path.startsWith(sign + '/')) {
     const suffix = path.slice(sign.length);
@@ -330,6 +470,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     const valid = suffix === ':id/:status' || (match && Number(match[1]) <= 2_147_483_647);
     return valid && method.toUpperCase() === 'PUT' ? 'notification.manage' : null;
   }
+  const saveChannel = '/adminapi/app/wechat_qrcode/save/';
+  if (path.startsWith(saveChannel)) {
+    const id = path.slice(saveChannel.length);
+    const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && method.toUpperCase() === 'POST' ? 'wechat_channel_text.manage' : null;
+  }
   const channel = '/adminapi/app/wechat_qrcode/set_status/';
   if (path.startsWith(channel)) {
     const suffix = path.slice(channel.length);
@@ -361,6 +507,26 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(themeWrite)) {
     const suffix = path.slice(themeWrite.length);
     return (suffix === ':status/:type' || /^[1-6]\/color_change$/u.test(suffix)) && method.toUpperCase() === 'PUT' ? 'theme_settings.manage' : null;
+  }
+  const videoAction = /^\/adminapi\/marketing\/video\/(take_down|del|save)\/([^/]+)$/u.exec(path);
+  if (videoAction) {
+    const [, target, id] = videoAction;
+    if (id !== ':id' && (!/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    if (target === 'save') return method.toUpperCase() === 'POST' ? 'short_video_edit.manage' : null;
+    if (target === 'del') return method.toUpperCase() === 'DELETE' ? 'short_video_delete.manage' : null;
+    return method.toUpperCase() === 'GET' ? 'short_video_takedown.manage' : null;
+  }
+  const moderation = /^\/adminapi\/marketing\/video\/comment\/([^/]+)$/u.exec(path);
+  if (moderation) {
+    const id = moderation[1];
+    const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && method.toUpperCase() === 'DELETE' ? 'short_video_moderate.manage' : null;
+  }
+  const clip = /^\/adminapi\/marketing\/video\/set_(recommend|status)\/(.*)$/u.exec(path);
+  if (clip) {
+    const match = /^([1-9][0-9]{0,9})\/[01]$/u.exec(clip[2]);
+    const valid = clip[2] === ':id/:' + clip[1] || (match && Number(match[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'GET' ? 'short_video_curate.manage' : null;
   }
   const marketing = /^\/adminapi\/marketing\/(activity_frame|activity_background|discounts)\/set_status\/(.*)$/u.exec(path);
   if (marketing) {

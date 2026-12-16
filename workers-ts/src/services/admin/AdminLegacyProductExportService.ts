@@ -6,6 +6,8 @@ import { adminAuthorityWriteError, assertAdminAuthoritySession, loadAdminAuthori
   type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { hasAdminPermission } from './AdminPermissionService';
+import { adminReadSnapshot } from './AdminReadSnapshot';
+import { shanghaiTimestamp } from './AdminLegacyBoundedExport';
 import { productCatalogSelection } from './AdminProductCatalogReadService';
 
 const PAGE_SIZE = 100, MAX_ROWS = 10000;
@@ -67,6 +69,20 @@ function textCell(name: string) {
 
 export class AdminLegacyProductExportService {
   constructor(private readonly container: Container, private readonly actor: AdminAuthorityActor) {}
+
+  // A template is independent of any product, SKU, inventory or export ticket.
+  cardTemplate(query: URLSearchParams) {
+    if (query.size) throw new ValidateException('卡密空白模板不接受参数');
+    assertAdminAuthoritySession(this.actor);
+    return adminReadSnapshot(this.container, async ({ db }) => {
+      const live = await loadAdminAuthorityReadActor(db, this.actor, 'product_card_template.view');
+      if (live.divisionId !== 0 || (live.level !== 0 && !hasAdminPermission(live.keys, 'product.manage')))
+        throw new AuthException('无权下载平台卡密模板', ApiErrorCode.ERR_AUTH);
+      await assertAdminLegacyProductReadDeadline(db, this.actor);
+      const stamp = shanghaiTimestamp(Math.floor(Date.now() / 1000)).replace(/\D/g, '');
+      return { filename: `商品卡密模版_${stamp}`, header: ['卡号', '卡密'], filekey: ['card_no', 'card_pwd'], export: [] };
+    }).catch(adminAuthorityWriteError);
+  }
 
   manifest(query: URLSearchParams) {
     const { all, ids, offset, predicates } = selection(query);

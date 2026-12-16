@@ -118,6 +118,10 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
       || method.toUpperCase() === 'POST' && new RegExp(`^finance/supplier_extract/application_operations/${uuid}/resolve$`).test(route)) return [];
     return null;
   }
+  if (route === 'order/no_refund' || route.startsWith('order/no_refund/')) {
+    if (!/^order\/no_refund\/(?:[1-9][0-9]{0,9}|:id|<id>)$/.test(route)) return null;
+    return readMethod(method) || method.toUpperCase() === 'PUT' ? ['supplier.order.view', 'supplier.refund.manage'] : null;
+  }
   if (route === 'order/distribution' || route.startsWith('order/distribution/')) {
     if (!/^order\/distribution\/(?:[1-9][0-9]{0,9}|:id|<id>)$/.test(route)) return null;
     if (method.toUpperCase() === 'GET') return ['supplier.order.view'];
@@ -227,6 +231,7 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
       || /^product\/category\/(?:tree|cascader_list)\/(?:[012]|:type|<type>)$/.test(route)
       || new RegExp(`^product/category/${identifier}/detail$`).test(route))) return ['supplier.product.view'];
     if (verb === 'POST' && route === 'product/category') return ['supplier.product.manage'];
+    if (verb === 'PUT' && new RegExp(`^product/category/set_category/${identifier}$`).test(route)) return ['supplier.product.manage'];
     if (['PUT', 'DELETE'].includes(verb) && new RegExp(`^product/category/${identifier}$`).test(route)) return ['supplier.product.manage'];
     if (verb === 'PUT' && new RegExp(`^product/category/set_show/${identifier}/(?:[01]|:is_show|<is_show>)$`).test(route)) return ['supplier.product.manage'];
     return null;
@@ -303,13 +308,15 @@ function resolveRuleTokensWithMenus(
   const allowedMenuIds = new Set(numericTokens(tokens));
   for (const menu of menus) {
     if (!allowedMenuIds.has(menu.id)) continue;
-    // Neither of these legacy menus used to grant any capability. Do not
-    // turn an existing numeric shortcut into access to fulfillment settings.
+    // Do not promote historical numeric shortcuts to new capabilities.
     const route = normalizeSupplierRoute(menu.apiUrl);
-    if (route === 'copyright' || route === 'config') continue;
+    if (route === 'copyright' || route === 'config' || route.startsWith('product/category/set_category/')) continue;
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
-      const required = requiredSupplierPermissions(method, menu.apiUrl);
+      // The old order menu never granted after-sale decisions.
+      const required = route.startsWith('order/no_refund/')
+        ? [readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage']
+        : requiredSupplierPermissions(method, menu.apiUrl);
       for (const key of required ?? []) direct.add(key);
     }
   }

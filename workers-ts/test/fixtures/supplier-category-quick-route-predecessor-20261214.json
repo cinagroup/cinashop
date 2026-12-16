@@ -1,0 +1,33 @@
+{
+  "schema": "supplier-category-quick-route-predecessor/v1",
+  "predecessorFixture": "supplier-expr-template-route-predecessor-20261214.json",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 29180,
+      "sha256": "361aae076abba5b5b01b9c2f315d368710728b29b16449fff2efd7a7b0677e7a",
+      "gitBlobSha1": "e184903178a6160a092587b83f790a1c580e7603"
+    },
+    "predecessor": {
+      "bytes": 28980,
+      "sha256": "08f03607455b93a725baeade8dfb5bd9ed0992ffd842816cb244125a6cbb131d",
+      "gitBlobSha1": "0dfad6fdd91faa1fe749874c50d5e5429b0435cb"
+    },
+    "inverseEdits": [
+      {
+        "start": 18,
+        "after": [
+          "import * as SupplierCategoryQuickEdit from '@/controllers/supplier/SupplierCategoryQuickEditController';\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 278,
+        "after": [
+          "supplierapiRoutes.put('/product/category/set_category/:id', SupplierCategoryQuickEdit.update);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

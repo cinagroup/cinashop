@@ -1,6 +1,6 @@
-# 管理端旧外部 API 只读目录
+# 管理端旧外部 API 目录与账号管理
 
-`audit/legacy-route-authority.json` 记录旧路径（行号 2011、2013、2028、2032）。`AdminOutApiController`、`OutApiService` 和 `view/admin-ts/src/api/externalApi.ts`、`view/admin-ts/src/pages/system/ExternalApi.vue` 提供当前业务行为和调用依据。此次只接入以下 `/adminapi/setting/system_out/` 读取。
+`audit/legacy-route-authority.json` 记录旧路径（行号 2011、2013、2028、2032）。`AdminOutApiController`、`OutApiService` 和 `view/admin-ts/src/api/externalApi.ts`、`view/admin-ts/src/pages/system/ExternalApi.vue` 提供当前业务行为和调用依据。第一批读取涵盖以下 `/adminapi/setting/system_out/` 读取。
 
 | 方法与路径 | 成功时的 data |
 | --- | --- |
@@ -15,6 +15,22 @@
 - SQL 仅投影账号 ID、AppID、描述、状态、权限编号、时间与凭据状态。哈希标记、明文重复列存在标记及推送配置标记在 SQL 内计算。密码、密钥、登录 IP、外部账号和推送地址不会进入 DTO。账号授权列表最多读取 64 KiB 并使用既有 `parseOutRules`。AppID 是现有管理端展示和用于搜索的公开识别符。
 - 接口目录最多 2048 行，超限拒绝整次查询。沿用运行时 `outRuntimeStatus`。仅返回已识别的本地模板及两条本地认证路由的路径。外部 URL、协议相对地址和未知模板的地址留空。不向返回地址发起请求。
 - 详情文档各字段最多 64 KiB。示例仅保留允许的字段结构、类型和有限的演示值。未知键、历史自由文本和凭据值不会作为示例回显。非法、重复键或超大 JSON 字段返回 null。现代接口维持原有 DTO。
-- 原旧路由中的账号创建、修改、启停、删除仍待单独校验写入权限、签发与轮换、撤销、并发及审计合同。配置推送、测试外部 URL 缺少可安全执行的调用合同。接口编辑和删除缺少对应的现代管理写入依据。本批不注册这些路径。
+- 账号管理见下节。配置推送、测试外部 URL 缺少可安全执行的调用合同。接口编辑和删除缺少对应的现代管理写入依据。本批不注册这些路径。
 
 本地 `test/admin-legacy-out-read-http.test.ts` 使用合成表、真实 JWT 与路由验证查询、权限隔离、结果投影、错误边界、无写入及无网络调用。该测试不访问真实账号或外部服务。
+
+## 账号管理
+
+旧路由第 2015、2017、2019 和 2021 行与[现行账号表单](../../view/admin-ts/src/pages/system/ExternalApi.vue#L228)、[管理客户端](../../view/admin-ts/src/api/externalApi.ts#L172)确定了四项操作。以下为此路径的受限客户端协议。老页面需要适配版本和请求号，不能直接重送旧表单。
+
+- 只限平台管理员。普通角色需要 external_api.manage 和独立的 external_account.manage。数字菜单不能授予后者。两者齐备的操作者从 GET info/:id 响应头取得带引号的 ETag，绑定操作者、会话、完整账号行与版本。对已有账号的写请求以 If-Match 原样回传。状态、隐含字段或版本变化均需重新核对。
+- 使用规范正整数 ID，无查询和租户头。16 KiB 以内的 JSON 对象必须包含小写 UUIDv4 的 request_id。内容及结果禁止缓存。不接收自定义密钥、密码或推送设置。
+- POST save 和 POST update/:id 另外提交 appid、title、status、rules 和布尔 rotate_secret。新建不带 If-Match，rotate_secret 为 false，状态 1 启用、2 停用。编辑时 AppID 和状态须与原值一致。授权最多 512 项，仅限未删、已支持、无重复的本地接口。改变授权必须明确轮换密钥。AppID 按不区分大小写的键与现代入口共用事务锁。
+- PUT set_status/:id/:status 另传 rotate_secret。停用为 false，重新启用为 true。DELETE delete/:id 只传 request_id，仅允许对停用账号软删，成功返回空 data。
+- [事务服务](../src/services/admin/AdminLegacyOutAccount.ts)与[现行外部服务](../src/services/out/OutApiService.ts)共用随机签发及 bcrypt 验证。成功签发只在首次响应提供 issued_secret。修改会清空历史明文副本，保留已有推送配置且不发请求。停用后下一次认证失败，经此入口重新启用时轮换使原令牌失效。现代入口保留自身启用策略，未做全局令牌清理或中止在途请求。
+- 日志按管理员和请求号保存回执，核对请求、签名摘要、授权、目录和实际账号变更。原请求重试不重复签发或回显密钥。若首次响应丢失，需重读版本、用新请求号主动轮换。不同操作占用同一号或版本冲突返回 409。现代入口编辑、启停和删除在提交时比对先前读取的可编辑字段及验证值，阻止旧快照覆盖新变更。
+- [合成路由测试](../test/admin-legacy-out-account-http.test.ts)覆盖真实授权、凭据比对、令牌复核、两入口交错、审计和推送字段被异常修改后的回滚。没有连接外部服务或使用真实账号。单连接交错验证不证明多会话锁时序。
+
+## 待核的接口目录写入
+
+[旧 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 926、938、949 行分别确认按 data.id 保存接口、以 PUT 修改名称和按 ID 删除。客户端透传对象，未给出名称更改的确切字段、一级分组和子接口的写入范围、授权引用处置或受保护路由策略。[运行权限清单](../src/migrations/runtimeBusinessPrivilegePlan.ts#L88)将 out_interface 置于可读目录，out_account 的管理写入不包含这张表。现有账号权限不能改写接口目录。

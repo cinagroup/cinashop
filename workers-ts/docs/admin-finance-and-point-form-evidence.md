@@ -1,13 +1,13 @@
 # 财务表单与积分记录的接入依据
 
-截至本次复核，下列四个旧 GET 均待补，关联写入也未接通。授权清单确认方法和目标，现有调用端及服务尚缺少下表列出的证据。保留各自的未接入状态，不计为退役或已迁移。
+首次复核时，下列四个旧 GET 及关联写入均待补。第四十九批按菜单 79 和结算定价能力接入积分设置的两条路径。其余三组读写仍待确认。
 
 | 旧 GET，均在 /adminapi 下 | 已确认行为 | 仍须确认 |
 | --- | --- | --- |
 | [finance/recharge/:id/refund_edit](../audit/legacy-route-authority.json#L7261) | 旧目标 UserRecharge/refund_edit，关联 PUT refund_update。现代客户端区分恢复原申请和新报价 | 旧表单如何恢复或新建意图、传递独立授权与报价、确认赠额选项，如何处理失联重放 |
 | [finance/extract/:id/edit](../audit/legacy-route-authority.json#L7180) | 旧目标 UserExtract/edit，关联 PUT update。[页面记录](../scripts/admin-cross-module-frontend-parity-audit.ts#L117)确认编辑收款资料 | 各渠道、状态和申请来源允许回显及变更的字段，收款人确认、并发审核、申请重放和变更审计 |
 | [marketing/point_record](../audit/legacy-route-authority.json#L8593) | 旧目标 UserPoint/pointRecord，关联 POST pointRecordRemark | 记录实体、ID 归属、查询与返回字段、查看权限、备注目标及会员可见性 |
-| [marketing/integral_config/edit_basics](../audit/legacy-route-authority.json#L8503) | 旧目标 SystemConfig/edit_basics，表单提交给 POST save_basics | 积分专属 tab 11 的有效字段、校验、读写权限与同范围保存合同 |
+| [marketing/integral_config/edit_basics](../audit/legacy-route-authority.json#L8503) | 旧目标 SystemConfig/edit_basics，表单提交给 POST save_basics | 已接入下述五项抵扣设置，完整旧动态字段及其他 tab 的行为未确认。 |
 
 ## 充值退款的报价要求
 
@@ -31,4 +31,20 @@
 
 [旧设置页调用](admin-marketing-config-legacy-source-20260930.md#L26)表明同一 URL 曾按 tab 26 返回站点配置。[菜单 79](admin-marketing-config-legacy-source-20260930.md#L63)明确指定 type 3 和 tab 11，已有[分类导航](../src/controllers/api/v1/AdminLegacyConfigNavigationController.ts#L40)在 type 3 跳过树，不产生表单字段白名单。
 
-[结算定价](../src/services/order/CheckoutPricingSources.ts#L18)读取 integral_ratio_status、integral_ratio、integral_max_type、integral_max_num、integral_max_rate 五键，按全局范围及排序选值。这里的 status 表示字段是否展示，不能当作功能开关。消费这五键无法证明它们构成 tab 11 的全部可编辑定义。[旧保存行为](admin-marketing-config-legacy-source-20260930.md#L137)接收跨分类字段并有多项副作用，现有窄域服务也未提供同范围的积分配置保存动作。继续保留独立分类和字段授权边界。
+[结算定价](../src/services/order/CheckoutPricingSources.ts#L18)读取 integral_ratio_status、integral_ratio、integral_max_type、integral_max_num、integral_max_rate 五键，按全局范围及排序选值。这里的 status 表示字段是否展示，不能当作功能开关。消费这五键无法证明它们构成 tab 11 的全部可编辑定义。[旧保存行为](admin-marketing-config-legacy-source-20260930.md#L137)接收跨分类字段并有多项副作用，第四十九批只提供已确认的抵扣设置。
+
+## 第四十九批的积分抵扣表单
+
+[处理器](../src/controllers/api/v1/AdminLegacyIntegralSettingsController.ts)只允许平台管理员同时具有 config.manage 和 integral_settings.manage。旧菜单 79、837、838 不自动授权。GET 或 HEAD `/adminapi/marketing/integral_config/edit_basics?tab_id=11` 只接收一个规范分类参数，返回 title、action、method、status 和 rules。调用端将字段值连同生成的 tab_id、revision、request_id 一起 POST 至 `/adminapi/marketing/integral_config/save_basics`。请求体限 2048 字节，只接受单个 UTF-8 JSON 对象，不接受重复字段、其他配置键或租户参数。
+
+[设置服务](../src/services/admin/AdminLegacyIntegralSettings.ts)核对平台启用分类 11 和五个全局唯一、当前显示的同分类字段，拒绝任何缺项或其他分类的同名配置。控件由服务端构造，不执行、不返回原字段中的模板、选项或其他配置。原页面的 type 3 指导航方式，不作为数据库分类类型。字段范围依据[结算计算器](../src/services/order/StoreOrderCreateService.ts#L417)。
+
+| 字段 | 受限输入 |
+| --- | --- |
+| integral_ratio_status | 数字 0 关闭或 1 开启 |
+| integral_ratio | 每积分抵扣元数的十进制字符串，最多四位整数及六位小数，开启时大于零 |
+| integral_max_type | 1 按积分数量，2 按订单金额百分比 |
+| integral_max_num | 0 至 2147483647 的整数，0 不限制数量 |
+| integral_max_rate | 0 至 100 的整数，0 不限制比例 |
+
+在只读快照签发表单。写入在权限屏障和配置写锁内复核账号、分类、行版本与完整定义，只更新不同的值。分类或字段变化、审计失败和后置撤权一起回滚。UUID v4 请求号绑定当前管理员、提交版本与规范内容。同号异载荷拒绝。提交成功后仅失效五个 cfg_ 缓存，返回 committed、revision、request_id、replayed 和 cache_status。缓存失效部分失败时为 pending，原请求重放可重试失效，不再写配置。结算直接使用 SQL 的定价结果。[合成测试](../test/admin-legacy-integral-settings-http.test.ts)覆盖下单抵扣、只改开关、版本竞争、审计与缓存失败。

@@ -1,0 +1,41 @@
+{
+  "schema": "supplier-delivery-list-route-predecessor/v1",
+  "predecessorCommit": "c605c71c6caba0ce991e49d5dbaa32e039c96d45",
+  "predecessorTree": "5a9b447ede0942bc69a3a3aee02fe503dedc8cca",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 28826,
+      "sha256": "e4ba4cb54aafa3cd56454b39324d0ae4d6f1db995041ea5d9b4fb0d0706e36a6",
+      "gitBlobSha1": "4de8a0154e033fad3ef9e2e94744583229d98adc"
+    },
+    "predecessor": {
+      "bytes": 28588,
+      "sha256": "4977a0dbfef3f80acac653000fa3c899f7f4c0d1e42e882ea574c0e51c014f6b",
+      "gitBlobSha1": "c8f5b032965f423a6afbcd652c581ce2d621e85b"
+    },
+    "inverseEdits": [
+      {
+        "start": 8,
+        "after": [
+          "import * as SupplierDelivery from '@/controllers/supplier/SupplierDeliveryController';\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 77,
+        "after": [
+          "supplierapiRoutes.use('/order/delivery/list', SupplierDelivery.privateResponse);\n"
+        ],
+        "before": []
+      },
+      {
+        "start": 338,
+        "after": [
+          "supplierapiRoutes.get('/order/delivery/list', SupplierDelivery.list);\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

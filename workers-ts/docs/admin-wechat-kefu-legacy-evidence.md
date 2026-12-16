@@ -1,6 +1,37 @@
 # 微信客服管理旧路径复核
 
-[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。以下均保持待核实，未注册、未计入已迁移、未判为退役。
+[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，剩余六条及原始复核见文末。
+
+## 平台人员管理
+
+[setting.js 存档](../audit/express-author-source-binding-20261026.json)第 400 至 496 行区分了列表、选择用户、添加表单和编辑表单。[处理器](../src/controllers/api/v1/AdminLegacyServiceDirectoryController.ts) 使用清单中的方法和路径，表单采用本项目的动态表单规则。以下是本地允许的业务范围，未确认原页面的全部字段及筛选默认值。
+
+| 方法和路径后缀 | 输入与结果 | 普通平台管理员所需权限 |
+| --- | --- | --- |
+| GET 根路径 | 可选客服记录 id 和 online 0 或 1。按在线优先和记录编号降序，返回 id、展示昵称、在线标志和添加时间。 | service_directory.view 和 service.view |
+| GET /create | 选择尚无客服关联的普通用户。可按 uid 定位，按 uid 降序，仅返回 uid 和处理过的昵称。候选用户不会自动建立账号。 | service_directory.view、service_profile.manage、service.manage 和 user.view |
+| GET /:id/edit | 正整数客服记录编号。只生成修改展示昵称的 PUT 表单和版本。 | service_directory.view、service_profile.manage 和 service.manage |
+| PUT /:id | 只接收 version 和 nickname，可回传相同的 id。成功 data 为空。 | 与编辑表单相同 |
+
+两类分页返回 list、count、page、limit。默认第 1 页 20 项，最多 50 项，最大偏移 5000。拒绝未知或重复查询、正文读取及带查询的写入。明示的人员权限无旧数字菜单映射。GET 和 HEAD 同权，所有响应禁止缓存。管理员权限、归属和会话在限时的只读事务或写锁内重新检查。
+
+[目录服务](../src/services/admin/AdminLegacyServiceDirectory.ts)参照[客服收件身份](../src/services/kefu/KefuInboxService.ts)和[转接人员校验](../src/services/kefu/KefuTransferService.ts)，仅处理有效、未删除、mer_id 和 customer 为 0 的普通平台账号及其有效平台用户。在线和通知偏好不作为目录权限。未删身份重复、绑定用户失效或存在事业部等关联时排除。选择器更严格地排除任何已有客服关联，包括历史停用及删除记录。不从账号、头像、联系方式补全展示昵称，过滤常见联系信息及登录名回填。昵称是自由文本，不能保证消除所有个人信息。
+
+表单版本按管理员、客服编号、行版本和行摘要做 HMAC。写入限制为 16 个字符内的展示名。锁定人员和绑定用户，回查除昵称外的行摘要及操作日志，异常整体回滚。缺记录或不在范围为 404，旧版为 409。审计只记录目标编号。合成 [HTTP 测试](../test/admin-legacy-service-directory-http.test.ts) 复核 [客服身份投影](../src/services/kefu/KefuAuthService.ts) 显示新昵称，以及无权查看候选、审计丢失、越权修改、后置撤权和并发版本冲突。
+
+## 离线客服账号停用
+
+[旧路由](../audit/legacy-route-authority.json#L5928)第 415 行 PUT `/adminapi/app/wechat/kefu/set_status/:id/:status` 对应 StoreService/set_status。[已签入 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 452–456 行由 kefusetStatusApi 把 id、account_status 放进路径，不传正文。人员是否在线、是否接收提醒和能否登录是不同状态。第六十四批仅恢复 1 到 0 的账号停用。
+
+- 普通管理员须同时具备 service_directory.view、service_profile.manage、service.manage 和独立的 service_account_disable.manage。数字菜单不能授予最后一项。只接受已核验平台管理员，对事业部管理员拒绝。
+- 有权者打开既有 GET `/:id/edit` 时，离线账号的表单额外给出 account_disable。调用者确认后向其中的 action 发无正文 PUT，原样传回 if_match 到 If-Match。旧调用端需要补传这一请求头。版本使用独立用途的 HMAC，绑定操作者、凭据版本、会话期限、账号行和绑定用户的行版本。改名版本不能代用。禁止查询参数和覆盖租户，不接收密码或角色。
+- [同一写事务](../src/services/admin/AdminLegacyServiceDirectory.ts)锁定管理员、角色、账号与绑定用户并复核。要求前述有效唯一平台身份，登录账号非空且未重复、本人离线、两个方向均无客服关系记录，也没有按客服编号或绑定用户匹配的有效访客会话。只判断是否存在，不读取聊天正文或访客令牌。对账号表和两张关联表持有短时表锁，争用时立即拒绝。只更新 account_status，状态、在线、通知、密码、会员和归属字段保持原值。追加 service_disable 日志并核对数据、身份和权限，异常回滚。版本冲突和占用返回 409，已停用或不在范围的账号返回 404，重试不会重复记账。
+- [客服鉴权](../src/middleware/kefu-auth.ts#L45)、[登录签发](../src/services/kefu/KefuAuthService.ts#L57)和[实时身份校验](../src/services/kefu/KefuRealtimeService.ts#L186)都检查账号状态。在线状态更新时重新检查资格，避免检查过后在等待行锁期间账号被停用又写回在线。此操作在下一次校验时阻止继续访问，没有向远端发送断连指令、清空会话存储或中止所有在途操作。旧令牌的凭据版本仍与密码绑定，直接启用可能让旧令牌恢复可用，故 1 仍拒绝。
+- [合成 HTTP 和实时鉴权测试](../test/admin-legacy-service-disable-http.test.ts)使用真实访客建表 SQL 与合成账号，验证登录态失效、重复请求、错属、同名、已接待客户、关联访客、改名版本、动态撤权及审计回滚。单连接测试没有证明多连接锁时序。
+
+## 仍缺的六项
+
+添加表单、聊天双方及聊天记录两项、快捷登录、新建和删除保留待核。账号重新启用和其他编辑字段未开放。以下保留首次复核时的依据与缺口。
 
 | 旧动作 | 已有证据和缺项 |
 | --- | --- |

@@ -156,7 +156,9 @@ it('rejects malformed IDs, any query and request framing, keeping generation and
     expect(await get(suffix)).toMatchObject({ status: 400, data: null });
   const framed = await f.request(base + '101', manage, 'GET', undefined, { 'content-length': '1' });
   expect(await framed.json()).toMatchObject({ status: 400, data: null });
-  for (const [path, verb] of [['wechat/code_reply/101', 'GET'], ['wechat_qrcode/provision/101', 'POST'], ['wechat_qrcode/save/101', 'POST']]) {
+  const inactive = await f.request('/adminapi/app/wechat_qrcode/save/101', editor, 'POST');
+  expect(await inactive.json()).toMatchObject({ status: 400011, data: null });
+  for (const [path, verb] of [['wechat/code_reply/101', 'GET'], ['wechat_qrcode/provision/101', 'POST'], ['wechat_qrcode/save/101', 'PUT']]) {
     const response = await f.request('/adminapi/app/' + path, editor, verb);
     expect(await response.json()).toMatchObject({ status: 501 });
   }

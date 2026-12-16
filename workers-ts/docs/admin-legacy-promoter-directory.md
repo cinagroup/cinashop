@@ -20,7 +20,7 @@
 | /agent/stair/statistics | 同下级范围和日期，count、enabled、disabled 为筛选后人数。total 与 total_level 为未筛选的一、二级人数。 |
 | /user/spread_list/:id | 已启用平台用户详情仅查直属下级，允许查看已退出推广的用户当前关系。不能用 uid 或 grade 覆盖主体和层级。 |
 
-[实现](../src/services/admin/AdminLegacyPromoterDirectory.ts)和[合成 HTTP 回归](../test/admin-legacy-promoter-directory-http.test.ts)覆盖从申请审核到名册、无下级与缓存误差、跨主体、日期端点、匿名和撤权、会话释放及无外发。两条[下级订单报表](admin-video-agent-legacy-evidence.md)还缺订单与佣金归属证据，继续待补。
+[实现](../src/services/admin/AdminLegacyPromoterDirectory.ts)和[合成 HTTP 回归](../test/admin-legacy-promoter-directory-http.test.ts)覆盖从申请审核到名册、无下级与缓存误差、跨主体、日期端点、匿名和撤权、会话释放及无外发。新增的两条[下级付款订单](#下级付款订单)单独检查订单权限，不推算佣金。
 
 ## 推广员名册导出
 
@@ -30,3 +30,13 @@
 - 和名册共用同一筛选、注册日期、当前关系人数与顺序。只收 keyword 或 nickname 以及 start、stop。不允许分页、指定用户、改列或传主体。超过 1000 行整份拒绝，空名单返回表头和空数组。结果行数与受限计数不一致时失败。
 - 复用[物流及答卷](admin-legacy-reference-export.md)的[完整文件响应](../src/services/admin/AdminLegacyBoundedExport.ts)。返回 filename、header、filekey、export、bounded。五列依次为 UID、昵称、上海注册时间、账号状态和直属推广人数。单元格阻止公式执行，响应大小上限 4 MiB，不生成外部文件或下载地址。
 - [名册测试](../test/admin-legacy-promoter-directory-http.test.ts)覆盖授权组合、事务时撤权、无下级和停用人员、精确列值、脱敏、公式及 1000 与 1001 条边界。[导出授权测试](../test/admin-legacy-export-permissions.test.ts)同时核对菜单、授权树和不可越权转授。
+
+## 下级付款订单
+
+旧清单第 255、257 行和[旧菜单核对](admin-supplier-agent-route-parity.md)记录了推广员下级订单和统计。现在 GET `/adminapi/agent/stair/order` 和 GET `/adminapi/agent/stair/order/statistics` 提供范围一致的平台付款查询。选择以下口径是为了能按支付单核对当前下级的消费。旧页面所有查询参数、统计字段和佣金算法仍无完整证据。
+
+- 普通管理员在名册权限外还须有 order.view 和独立的 promoter_orders.view。数字菜单不新增后者。入口、同一只读快照中的权限复核、账号和到期校验与名册相同。
+- 使用下级列表的 uid、grade、分页、昵称和上海日期参数。日期改用付款时间 pay_time。grade 为 0 时必须是当前一级，订单 spread_uid 同时等于指定推广员。grade 为 1 时当前两跳要和订单 spread_uid、spread_two_uid 同时相符。不追溯已改绑的历史下级，不要求下级账号仍启用。
+- [推广人员消费](promoter-people-contract.md)按 pid 为 0 或 -1 的付款记录汇总。[分销订单](promoter-orders-contract.md)另查实体单和佣金。这里按付款记录计数，限平台自营普通已付单，付款时间为正、状态 0 到 5、未删除、退款状态及类型为 0 或 3 且退款额为零。排除门店、商户、供应商、分配中或已分配、事业部及代客订单。未拆单不能有子单。拆单父记录必须有子单，每一笔须符合相同资格、买家和两级归属，且无孙单。所有子单实付额相加必须等于父单。任何不一致都会排除整个付款组。
+- 明细返回 owner_uid、grade、date_field、count、page、limit 和 list。按 pay_time、内部订单编号倒序，投影编号、买家 UID 和脱敏昵称、实付、支付时间、状态、退款状态及子单数。不返回外部单号、支付流水、联系方式、地址或佣金。统计忽略分页，返回相同范围的付款笔数 count、去重买家数 buyer_count、实付合计 pay_price 和拆分的父单数 split_count。金额用 PostgreSQL decimal 聚合后传两位小数字符串。
+- [合成 HTTP 测试](../test/admin-legacy-promoter-orders-http.test.ts)对照大小金额、跨日期边界、错层、混归属、异常拆单与分页，验证无写入、无外部请求、缺表和晚期撤权都按预期处理。

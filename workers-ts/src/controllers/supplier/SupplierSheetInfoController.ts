@@ -15,8 +15,18 @@ export async function read(c: Context<AppHonoEnv>) {
   return jsonOk(c, await readSupplierSheetInfo(c.get('container'), actor));
 }
 
-export async function templates(c: Context<AppHonoEnv>) {
-  const actor = await metadataActor(c, '/order/express/temp', SHEET_INFO_PERMISSIONS);
+export function templates(c: Context<AppHonoEnv>) {
+  return templateCatalog(c, '/order/express/temp');
+}
+
+// The supplier PHP target is missing. Use the reviewed catalog projection,
+// never the unfiltered provider response from the analogous PHP expr_temp.
+export function exprTemplates(c: Context<AppHonoEnv>) {
+  return templateCatalog(c, '/order/expr/temp');
+}
+
+async function templateCatalog(c: Context<AppHonoEnv>, path: '/order/express/temp' | '/order/expr/temp') {
+  const actor = await metadataActor(c, path, SHEET_INFO_PERMISSIONS);
   const params = new URL(c.req.url).searchParams;
   const code = params.get('com');
   if (params.size !== 1 || !code || !/^[A-Za-z0-9_-]{1,50}$/.test(code)) {

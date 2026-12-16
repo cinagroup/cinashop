@@ -1,0 +1,150 @@
+{
+  "sources": [
+    {
+      "file": "workers-ts/src/routes/adminapi.ts",
+      "current": {
+        "bytes": 197937,
+        "sha256": "3a61e4d3f1db8c61bde6011da8925bea439087e3482ef212f28c6fe3bde9a113",
+        "gitBlobSha1": "f96cec5d9a9ffb7e2185678a542289a3aa9f668d"
+      },
+      "predecessor": {
+        "bytes": 197179,
+        "sha256": "afaab0ffb6f20875f797257d47146eea14d523ae615a2c25570a7215c82e41fa",
+        "gitBlobSha1": "66212af59ed3716794922dbb8f4f27bf97f110d7"
+      },
+      "inverseEdits": [
+        {
+          "offset": 7228,
+          "afterBase64": "aW1wb3J0ICogYXMgQWRtaW5PcmRlckltYWdlcyBmcm9tICdAL2NvbnRyb2xsZXJzL2FwaS92MS9BZG1pbk9yZGVySW1hZ2VzQ29udHJvbGxlcic7Cg==",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97313,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy9vcmRlcl9kYXRhL2NyZWF0ZScsIHByaXZhdGVFeGFjdEFkbWluUmVhZCwgYWRtaW5BdXRoLCBBZG1pbk9yZGVySW1hZ2VzLmNyZWF0ZUZvcm0pOwo=",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97426,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZ2V0KCcvc2V0dGluZy9vcmRlcl9kYXRhLzppZC9lZGl0JywgcHJpdmF0ZUV4YWN0QWRtaW5SZWFkLCBhZG1pbkF1dGgsIEFkbWluT3JkZXJJbWFnZXMuZWRpdEZvcm0pOwo=",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97539,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMucG9zdCgnL3NldHRpbmcvb3JkZXJfZGF0YScsIHByaXZhdGVFeGFjdEFkbWluV3JpdGUsIGFkbWluQXV0aCwgQWRtaW5PcmRlckltYWdlcy5jcmVhdGUpOwo=",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97643,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMucHV0KCcvc2V0dGluZy9vcmRlcl9kYXRhL3NldF9zdGF0dXMvOmlkLzpzdGF0dXMnLCBwcml2YXRlRXhhY3RBZG1pbldyaXRlLCBhZG1pbkF1dGgsIEFkbWluT3JkZXJJbWFnZXMuc3RhdHVzKTsK",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97769,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMucHV0KCcvc2V0dGluZy9vcmRlcl9kYXRhLzppZCcsIHByaXZhdGVFeGFjdEFkbWluV3JpdGUsIGFkbWluQXV0aCwgQWRtaW5PcmRlckltYWdlcy51cGRhdGUpOwo=",
+          "beforeBase64": ""
+        },
+        {
+          "offset": 97876,
+          "afterBase64": "YWRtaW5hcGlSb3V0ZXMuZGVsZXRlKCcvc2V0dGluZy9vcmRlcl9kYXRhLzppZCcsIHByaXZhdGVFeGFjdEFkbWluV3JpdGUsIGFkbWluQXV0aCwgQWRtaW5PcmRlckltYWdlcy5yZW1vdmUpOwo=",
+          "beforeBase64": ""
+        }
+      ]
+    }
+  ],
+  "report": {
+    "current": {
+      "bytes": 869895,
+      "sha256": "1b4652615070f0334b21c0c73fe47d9b37e39df3ac7e9e74acd6fd30235dc9f1",
+      "gitBlobSha1": "8cd8006f9247fa27d09294316463eec0265a1c81"
+    },
+    "predecessor": {
+      "bytes": 868721,
+      "sha256": "e2d04a9fdf1f1552de4cc34306a0c8bb3e759918f4472b11c70a5b92925c14f8",
+      "gitBlobSha1": "e283569206830183ced899c2db0b3905decf955c"
+    },
+    "routeFile": "workers-ts/src/routes/adminapi.ts",
+    "currentBackendSha256": "3a61e4d3f1db8c61bde6011da8925bea439087e3482ef212f28c6fe3bde9a113",
+    "predecessorBackendSha256": "afaab0ffb6f20875f797257d47146eea14d523ae615a2c25570a7215c82e41fa",
+    "currentRouteCount": 2518,
+    "predecessorRouteCount": 2512,
+    "insertions": [
+      {
+        "index": 685,
+        "route": {
+          "method": "GET",
+          "path": "/setting/order_data/create",
+          "line": 1155,
+          "handler": "AdminOrderImages.createForm",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 686,
+        "route": {
+          "method": "GET",
+          "path": "/setting/order_data/:id/edit",
+          "line": 1156,
+          "handler": "AdminOrderImages.editForm",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 687,
+        "route": {
+          "method": "POST",
+          "path": "/setting/order_data",
+          "line": 1157,
+          "handler": "AdminOrderImages.create",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 688,
+        "route": {
+          "method": "PUT",
+          "path": "/setting/order_data/set_status/:id/:status",
+          "line": 1158,
+          "handler": "AdminOrderImages.status",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 689,
+        "route": {
+          "method": "PUT",
+          "path": "/setting/order_data/:id",
+          "line": 1159,
+          "handler": "AdminOrderImages.update",
+          "availability": "executable"
+        }
+      },
+      {
+        "index": 690,
+        "route": {
+          "method": "DELETE",
+          "path": "/setting/order_data/:id",
+          "line": 1160,
+          "handler": "AdminOrderImages.remove",
+          "availability": "executable"
+        }
+      }
+    ],
+    "retainedRouteLineShifts": [
+      [
+        0,
+        685,
+        1
+      ],
+      [
+        685,
+        1594,
+        7
+      ],
+      [
+        1594,
+        2512,
+        0
+      ]
+    ]
+  }
+}

@@ -193,17 +193,21 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='dcd0b89796b13ab628fb08066d24e19d0b44551c907773f1d78983c84d27ae57')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='74d82195f2eb472be181d5b8dc1e1a9fc098f6a2cbe383281ffceb942c2028b5')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3115,3119,3120,3122,3154,3181,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3399,3458,3523,3649,3697,3767,4175,4181,4190,4204,4213]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3181,3182,3190,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3392,3399,3458,3523,3528,3649,3697,3767,4175,4181,4190,4204,4213]')
  throw Error('App legacy operations historical scope differs');
 // App member 3012 has its own checkpoint and an older, separately signed
 // operation image. Verify each route addition before reading the invoice image.
-const {projectSupplierTemplatesRoutePredecessor,projectSupplierCopyrightRoutePredecessor,projectSupplierSheetInfoRoutePredecessor}=createRequire(import.meta.url)('./supplierOwnedMetadataRoutePredecessor.cjs') as {
+const {projectD336Integration}=createRequire(import.meta.url)('./adminProductShippingTemplateHistoricalInput.cjs') as {
+ projectD336Integration(file:string,source:string):string;
+};
+const {projectSupplierMainRoute,projectSupplierTemplatesRoutePredecessor,projectSupplierCopyrightRoutePredecessor,projectSupplierSheetInfoRoutePredecessor}=createRequire(import.meta.url)('./supplierOwnedMetadataRoutePredecessor.cjs') as {
+ projectSupplierMainRoute(file:string,source:string):string;
  projectSupplierTemplatesRoutePredecessor(file:string,source:string):string;
  projectSupplierCopyrightRoutePredecessor(file:string,source:string):string;
  projectSupplierSheetInfoRoutePredecessor(file:string,source:string):string;
@@ -311,6 +315,7 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
     : row.file==='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts' && row.index===3767
     ? '34394ce5e8de675c6fd6175683155bc37cf80712'
     : (row.file==='workers-ts/src/services/out/OutApiService.ts' && row.index===3523)
+      || (row.file==='workers-ts/src/services/kefu/KefuRealtimeService.ts' && row.index===3392)
       || (row.file==='workers-ts/src/services/order/OrderNotificationAdminService.ts' && row.index===3458)
       || (row.file==='workers-ts/src/services/admin/AdminUserListService.ts' && row.index===3286)
       || (row.file==='workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts' && row.index===2378)
@@ -418,6 +423,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   // image. The operation layer independently checks every native byte below.
   const editor = operationsProof.members.find(row=>row===edited && (
     (row.index===3286 && row.file==='workers-ts/src/services/admin/AdminUserListService.ts')
+    || (row.index===3392 && row.file==='workers-ts/src/services/kefu/KefuRealtimeService.ts')
     || (row.index===2378 && row.file==='workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts')
     || (row.index===2379 && row.file==='workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts')
   ));
@@ -425,9 +431,10 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   // Supplier's D309 checkpoint removes the Hono environment type edit.
   // It predates the invoice routes but differs from the App selection at 3bff515e.
   const supplier = operationsProof.members.find(row=>row===edited && row.index===3012 && row.file==='workers-ts/src/routes/supplierapi.ts');
-  if(supplier && !matches(native,supplierRouteCurrent))throw Error('App '+label+' complete current source differs');
+  const mainRoute=supplier ? Buffer.from(projectSupplierMainRoute(file,Buffer.from(native).toString('utf8'))) : native;
+  if(supplier && !matches(mainRoute,supplierRouteCurrent))throw Error('App '+label+' complete current source differs');
   const copyrightInput=supplier
-   ? Buffer.from(projectSupplierTemplatesRoutePredecessor(file,decodeMembershipAuditBytes(native))) : native;
+   ? Buffer.from(projectSupplierTemplatesRoutePredecessor(file,decodeMembershipAuditBytes(mainRoute))) : native;
   if(supplier && !matches(copyrightInput,supplierCopyrightRoute))throw Error('App '+label+' copyright input differs');
   const sheetInput=supplier
    ? Buffer.from(projectSupplierCopyrightRoutePredecessor(file,decodeMembershipAuditBytes(copyrightInput))) : native;
@@ -441,9 +448,10 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
     : editor ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)
     : !Buffer.from(native).equals(Buffer.from(checkpoint))))
    throw Error('App '+label+' native and checkpoint images differ');
+  const acceptedInput=edited===saveMember ? Buffer.from(projectD336Integration(file,Buffer.from(native).toString('utf8'))) : operationInput;
   const predecessor=config?reverseAdminStoreCheckpointSource(file,decodeMembershipAuditBytes(checkpoint)):
     source?reviewedSourceImage(file,checkpoint):
-    edited?projectObservedByteEdits(operationInput,edited,label):
+    edited?projectObservedByteEdits(acceptedInput,edited,label):
     cityManifest?projectTimestampPredecessor(native,cityManifest,label):
     file===runnerFile?projectTimestampPredecessor(native,runnerProof,'city timestamp runner'):projectCityTimestampManifestPredecessor(native);
   const digest=sha(predecessor),entries=Object.entries(original.observed_unchanged);
