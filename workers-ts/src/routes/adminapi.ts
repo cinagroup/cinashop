@@ -91,6 +91,7 @@ import * as AdminLegacyOrderPickingSheet from '@/controllers/api/v1/AdminLegacyO
 import * as AdminLegacyMarketingForm from '@/controllers/api/v1/AdminLegacyMarketingFormController';
 import * as AdminPosterImages from '@/controllers/api/v1/AdminPosterImagesController';
 import * as AdminOrderImages from '@/controllers/api/v1/AdminOrderImagesController';
+import * as AdminSeckillGroup from '@/controllers/api/v1/AdminSeckillGroupController';
 import * as AdminGroupHistory from '@/controllers/api/v1/AdminGroupHistoryController';
 import * as AdminLegacyGroupCatalog from '@/controllers/api/v1/AdminLegacyGroupCatalogController';
 import * as AdminLegacyCmsForm from '@/controllers/api/v1/AdminLegacyCmsFormController';
@@ -1171,6 +1172,12 @@ adminapiRoutes.post('/setting/poster_data', privateExactAdminWrite, adminAuth, A
 adminapiRoutes.put('/setting/poster_data/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminPosterImages.status);
 adminapiRoutes.put('/setting/poster_data/:id', privateExactAdminWrite, adminAuth, AdminPosterImages.update);
 adminapiRoutes.delete('/setting/poster_data/:id', privateExactAdminWrite, adminAuth, AdminPosterImages.remove);
+adminapiRoutes.get('/setting/seckill_data/create', privateExactAdminRead, adminAuth, AdminSeckillGroup.createForm);
+adminapiRoutes.get('/setting/seckill_data/:id/edit', privateExactAdminRead, adminAuth, AdminSeckillGroup.editForm);
+adminapiRoutes.post('/setting/seckill_data', privateExactAdminWrite, adminAuth, AdminSeckillGroup.create);
+adminapiRoutes.put('/setting/seckill_data/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminSeckillGroup.status);
+adminapiRoutes.put('/setting/seckill_data/:id', privateExactAdminWrite, adminAuth, AdminSeckillGroup.update);
+adminapiRoutes.delete('/setting/seckill_data/:id', privateExactAdminWrite, adminAuth, AdminSeckillGroup.remove);
 adminapiRoutes.get('/setting/seckill_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.seckill);
 adminapiRoutes.get('/setting/seckill_data', privateExactAdminRead, adminAuth, AdminGroupHistory.seckill);
 adminapiRoutes.get('/setting/usermenu_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.usermenu);

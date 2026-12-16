@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/seckill_data/create', group: 'config', key: 'seckill_group.manage', label: '维护旧秒杀时段组合数据' },
   { path: '/adminapi/order/refund/:id', group: 'refund', key: 'order_refund_form.view', label: '预览自营订单主动退款表单' },
   { path: '/adminapi/supplier/order/refund/:id', group: 'refund', key: 'supplier_order_refund_form.view', label: '预览供应商订单主动退款表单' },
   { path: '/adminapi/setting/poster_data/create', group: 'config', key: 'poster_images.manage', label: '维护分销海报备用图片' },
@@ -426,8 +427,9 @@ export function legacyReportPermission(method: string, path: string): string | n
   }
   const groupHistory = /^\/adminapi\/setting\/(order|poster|seckill|usermenu)_data(\/.*)?$/u.exec(path);
   if (groupHistory) {
-    if (groupHistory[1] === 'order' || groupHistory[1] === 'poster') {
-      const grant = groupHistory[1] === 'order' ? 'order_images.manage' : 'poster_images.manage';
+    const grant = new Map([['order', 'order_images.manage'], ['poster', 'poster_images.manage'],
+      ['seckill', 'seckill_group.manage']]).get(groupHistory[1]);
+    if (grant) {
       const suffix = groupHistory[2] ?? '', verb = method.toUpperCase();
       const id = (value: string) => value === ':id' || (/^[1-9]\d{0,9}$/u.test(value) && Number(value) <= 2147483647);
       const parts = suffix.split('/');
