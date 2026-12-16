@@ -50,6 +50,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/order/distribution_info', group: 'order', key: 'order_picking_sheet.view', label: '查看平台自营配货单' },
   { path: '/adminapi/supplier/order/distribution_info', group: 'order', key: 'supplier_picking_sheet.view', label: '查看供应商配货单' },
   { path: '/adminapi/export/userAgent', group: 'distribution', key: 'promoter_directory.export', label: '导出平台推广员名册' },
+  { path: '/adminapi/export/storeProductCardTemplate', group: 'product', key: 'product_card_template.view', label: '下载商品卡密空白模板' },
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
   { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
   { path: '/adminapi/export/systemFormDataExport/:id', group: 'config', key: 'system_form.export', label: '导出脱敏答卷' },

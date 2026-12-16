@@ -1,6 +1,6 @@
 # 旧 Admin 导出证据复核
 
-复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，其余四项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
+复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，第六十五批按已提交的模板合同接入第 10 项，其余三项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
 
 ## 有同类导出或明确调用端
 
@@ -21,7 +21,7 @@
 
 ## 模板和敏感凭据
 
-10. **`storeProductCardTemplate`（641）**。[旧商品 API 包装](../test/fixtures/php-admin-source/src/api/product.js#L626) 仅能确认无参 GET，未提供工作表、表头、示例或消费代码。[当前虚拟库存页](../../view/admin-ts/src/pages/product/VirtualInventory.vue#L59) 接受密码或卡号加 Tab 加密码，另有[一次性受控导出](../test/virtual-inventory-export.test.ts)。只能将空白导入模板作为待核候选。不得把该 GET 绑定到真实库存或消费明文导出票据。
+10. **`storeProductCardTemplate`（641）**。已接入无参 `GET /adminapi/export/storeProductCardTemplate`。按 PHP `ExportServices.php:555` 和 `addCarMy.vue:118-135` 返回 `header: ['卡号','卡密']`、`filekey: ['card_no','card_pwd']`、空 `export` 和上海时间 `商品卡密模版_YYYYMMDDHHmmss` 文件名。仅当 Accept 明确为 `application/vnd.ms-excel` 时返回 Excel XML 空表，两列采用文本格式，填写说明单独成页。非超级管理员须同时具有 `product.manage` 与 `product_card_template.view`，禁止事业部账号。只查授权，不读库存、不消费[明文导出票据](../test/virtual-inventory-export.test.ts)。见[路由及字段测试](../test/admin-legacy-product-card-template-http.test.ts)。
 11. **`memberCard/:id`（629）**。[会员页面调查](../scripts/admin-user-order-frontend-parity-audit.ts#L151) 明确将历史卡密导出收口。[现有下载](../../view/admin-ts/src/pages/user/PaidMembership.vue#L332) 只序列化首次制卡响应的内存结果，关闭即清除。[制卡合同](admin-legacy-membership-20261211.md) 不允许历史读取再次显示密码。保留现有限制，不能按批次还原凭据，也不能用无密码清单冒充旧卡密导出。
 
 本复核仅引用仓库内路由证据、前端夹具、业务代码、测试和文档。涉及缺口时，可由不含真实数据的字段合同或合成样例补证。

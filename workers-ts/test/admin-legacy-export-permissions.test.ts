@@ -7,6 +7,7 @@ import { financeMemoryPostgres } from './helpers/financePostgres';
 const grants = [
   ['userAgent', 'distribution', 'promoter_directory.export'],
   ['storeProduct', 'product', 'product.export'],
+  ['storeProductCardTemplate', 'product', 'product_card_template.view'],
   ['expressList', 'express', 'express.export'],
   ['systemFormDataExport/:id', 'config', 'system_form.export'],
   ['storeOrder', 'order', 'order.export'],
