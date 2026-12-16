@@ -63,6 +63,8 @@ import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrder
 import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySelectorController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
 import * as AdminServiceDirectory from '@/controllers/api/v1/AdminLegacyServiceDirectoryController';
+import * as AdminLegacyRefundForm from '@/controllers/api/v1/AdminLegacyRefundFormController';
+import * as AdminWorkClientCount from '@/controllers/api/v1/AdminLegacyWorkClientCountController';
 import * as AdminWorkHistory from '@/controllers/api/v1/AdminLegacyWorkHistoryController';
 import * as AdminWorkTemplateHistory from '@/controllers/api/v1/AdminLegacyWorkTemplateHistoryController';
 import * as AdminWorkMomentResult from '@/controllers/api/v1/AdminLegacyWorkMomentResultController';
@@ -396,6 +398,7 @@ adminapiRoutes.get("/work/group_template_chat", privateExactAdminRead, adminAuth
 adminapiRoutes.get("/work/summary", adminAuth, AdminEnterpriseWechat.summary);
 adminapiRoutes.get("/work/tree", adminAuth, AdminEnterpriseWechat.departments);
 adminapiRoutes.get("/work/member", adminAuth, AdminEnterpriseWechat.members);
+adminapiRoutes.post('/work/client/count', privateExactAdminWrite, adminAuth, AdminWorkClientCount.count);
 adminapiRoutes.get("/work/client", adminAuth, AdminEnterpriseWechat.clients);
 adminapiRoutes.get("/work/group_chat", adminAuth, AdminEnterpriseWechat.groups);
 adminapiRoutes.get("/work/group_chat/member/:id", adminAuth, AdminEnterpriseWechat.groupMembers);
@@ -920,6 +923,7 @@ adminapiRoutes.put("/save_set_label", adminAuth, AdminCrud.adminUsersSetLabel);
 // ─── 退款审核 ───────────────────────────────────────────────
 adminapiRoutes.get("/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.form);
 adminapiRoutes.put("/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.save);
+adminapiRoutes.get('/order/refund/:id', privateExactAdminRead, adminAuth, AdminLegacyRefundForm.platform);
 adminapiRoutes.get("/order/no_refund/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRefusal.form);
 adminapiRoutes.put("/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.save);
 adminapiRoutes.put("/refund/remark/:id", privateExactAdminWrite, adminAuth, AdminLegacyRemark.refund);
@@ -1670,6 +1674,7 @@ adminapiRoutes.get("/supplier/order/split_order/:id", privateExactAdminRead, adm
 adminapiRoutes.get("/supplier/order/distribution_info", privateExactAdminRead, adminAuth, AdminLegacySupplierPickingSheet.preview);
 adminapiRoutes.get("/supplier/order/edit/:id", privateExactAdminRead, adminAuth, AdminSupplierOrderEdit.form);
 adminapiRoutes.put("/supplier/order/update/:id", privateExactAdminWrite, adminAuth, AdminSupplierOrderEdit.update);
+adminapiRoutes.get('/supplier/order/refund/:id', privateExactAdminRead, adminAuth, AdminLegacyRefundForm.supplier);
 adminapiRoutes.get("/supplier/order/no_refund/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRefusal.supplierForm);
 adminapiRoutes.put("/supplier/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.supplierSave);
 adminapiRoutes.get("/supplier/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.supplierForm);

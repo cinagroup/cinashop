@@ -58,6 +58,8 @@
 
 ## 售后、退款和积分
 
+第六十八批接入下表第 1366 和 2495 行的两条 GET，见[自营与供应商主动退款表单](admin-legacy-refund-form.md)。旧 PUT 与 open/refund 仍待核实。
+
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
 | 1358、1366、1368、2495、2497 | `POST /adminapi/order/open/refund/:id`<br>`GET /adminapi/order/refund/:id`<br>`PUT /adminapi/order/refund/:id`<br>`GET /adminapi/supplier/order/refund/:id`<br>`PUT /adminapi/supplier/order/refund/:id` | [旧供应商包装](../test/fixtures/php-admin-source/src/api/supplier.js#L154)标为主动退款表单。[平台主动退款](admin-refund-creation.md)按版本化报价和操作号创建申请，含商品数量保留、分摊和恢复。缺各旧入口整单或指定商品约定、选单主键、报价和执行之间的确认数据及失败后恢复键。供应商分支还缺代操作范围，不能返回会提交到未开放 PUT 的表单。 |

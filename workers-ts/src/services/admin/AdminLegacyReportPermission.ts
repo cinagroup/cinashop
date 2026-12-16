@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/order/refund/:id', group: 'refund', key: 'order_refund_form.view', label: '预览自营订单主动退款表单' },
+  { path: '/adminapi/supplier/order/refund/:id', group: 'refund', key: 'supplier_order_refund_form.view', label: '预览供应商订单主动退款表单' },
   { path: '/adminapi/setting/poster_data/create', group: 'config', key: 'poster_images.manage', label: '维护分销海报备用图片' },
   { path: '/adminapi/setting/order_data/create', group: 'config', key: 'order_images.manage', label: '维护订单详情状态图片' },
   { path: '/adminapi/supplier/order/no_refund/:id', group: 'refund', key: 'supplier_order_refusal.manage', label: '平台拒绝供应商订单唯一待审申请' },
@@ -254,6 +256,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/product/product/product_unshow', ['PUT', 'product.manage']],
   ['/adminapi/product/product/setDeliveryType', ['PUT', 'product.manage']],
   ['/adminapi/finance/extract/remark/:id', ['PUT', 'extract.manage']],
+  ['/adminapi/work/client/count', ['POST', 'work_history.view']],
   ['/adminapi/work/channel/code/bactch/cate', ['POST', 'enterprise_wechat.manage']],
   ['/adminapi/finance/extract/refuse/:id', ['PUT', 'extract.manage']],
   ['/adminapi/finance/extract/adopt/:id', ['PUT', 'extract.manage']],

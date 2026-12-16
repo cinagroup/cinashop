@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "681a22fd5f16e361795a5c5c7c0c8cb348c8c25eaaebce37303802a6871a75e0",
+  "adminRoutesSha256": "4c3d8217cc458dbb05ca27d2af1895d8b1750168f43f0b912a4827c668043fdc",
   "supplierRoutesSha256": "edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073",
   "before": {
     "php": 1904,
@@ -14,12 +14,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3524,
-    "matched": 1570,
-    "executableMatched": 1549,
+    "ts": 3527,
+    "matched": 1573,
+    "executableMatched": 1552,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 318
+    "actionableMissing": 315
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1604,
-        "matched": 870,
-        "executableMatched": 855,
+        "ts": 1607,
+        "matched": 873,
+        "executableMatched": 858,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 283
+        "actionableMissing": 280
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -266,6 +266,7 @@
         "GET /adminapi/order/invoice/list": "AdminInvoice.list",
         "GET /adminapi/order/invoice_order_info/:id": "AdminInvoice.orderInfo",
         "GET /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.form",
+        "GET /adminapi/order/refund/:id": "AdminLegacyRefundForm.platform",
         "GET /adminapi/order/sheet_info": "AdminLegacyWaybill.sheetInfo",
         "GET /adminapi/order/split_cart_info/:id": "AdminLegacyOrderRead.splitCart",
         "GET /adminapi/order/split_order/:id": "AdminLegacyOrderRead.split",
@@ -337,6 +338,7 @@
         "GET /adminapi/supplier/order/invoice_order_info/:id": "AdminLegacySupplierFinanceRead.invoiceOrder",
         "GET /adminapi/supplier/order/list": "AdminLegacySupplierOrder.list",
         "GET /adminapi/supplier/order/no_refund/:id": "AdminLegacyOrderRefusal.supplierForm",
+        "GET /adminapi/supplier/order/refund/:id": "AdminLegacyRefundForm.supplier",
         "GET /adminapi/supplier/order/sheet_info": "AdminLegacyWaybill.supplierDefaults",
         "GET /adminapi/supplier/order/split_cart_info/:id": "AdminLegacySupplierOrder.splitCart",
         "GET /adminapi/supplier/order/split_order/:id": "AdminLegacySupplierOrder.split",
@@ -443,6 +445,7 @@
         "POST /adminapi/user/user/extend_info/:id": "AdminLegacyUserProfile.saveChoices",
         "POST /adminapi/work/channel/cate": "AdminWorkCategory.add",
         "POST /adminapi/work/channel/code/bactch/cate": "AdminWorkCategory.move",
+        "POST /adminapi/work/client/count": "AdminWorkClientCount.count",
         "PUT /adminapi/app/feedback/:id": "CustomerServiceCatalogController.legacyFeedbackUpdate",
         "PUT /adminapi/app/routine/:id": "AdminLegacyWechatTemplateWrite.updateRoutine",
         "PUT /adminapi/app/routine/set_status/:id/:status": "AdminLegacyWechatTemplateWrite.routineStatus",
@@ -606,7 +609,6 @@
         "GET /adminapi/order/kuaidi_coms",
         "GET /adminapi/order/order_dump/:order_id",
         "GET /adminapi/order/print/:id",
-        "GET /adminapi/order/refund/:id",
         "GET /adminapi/order/refund_integral/:id",
         "GET /adminapi/order/write/form/:id",
         "GET /adminapi/product/copy_config",
@@ -658,7 +660,6 @@
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/order_dump/:order_id",
         "GET /adminapi/supplier/order/print/:id",
-        "GET /adminapi/supplier/order/refund/:id",
         "GET /adminapi/supplier/order/refund_integral/:id",
         "GET /adminapi/supplier/order/scan_list",
         "GET /adminapi/supplier/refund/agree/:order_id",
@@ -761,7 +762,6 @@
         "POST /adminapi/user/user_level/save_task",
         "POST /adminapi/verify",
         "POST /adminapi/work/channel/code",
-        "POST /adminapi/work/client/count",
         "POST /adminapi/work/group_template/sendMessage",
         "POST /adminapi/work/group_template_chat",
         "PUT /adminapi/agent/spread",
@@ -1036,7 +1036,6 @@
           "POST /adminapi/reset_pwd",
           "POST /adminapi/verify",
           "POST /adminapi/work/channel/code",
-          "POST /adminapi/work/client/count",
           "POST /adminapi/work/group_template_chat"
         ],
         "admin-pending-fulfillment-evidence.md": [
@@ -1048,7 +1047,6 @@
           "GET /adminapi/order/hand/batch_delivery",
           "GET /adminapi/order/order_dump/:order_id",
           "GET /adminapi/order/print/:id",
-          "GET /adminapi/order/refund/:id",
           "GET /adminapi/order/refund_integral/:id",
           "GET /adminapi/order/write/form/:id",
           "GET /adminapi/refund/agree/:order_id",
@@ -1062,7 +1060,6 @@
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/order_dump/:order_id",
           "GET /adminapi/supplier/order/print/:id",
-          "GET /adminapi/supplier/order/refund/:id",
           "GET /adminapi/supplier/order/refund_integral/:id",
           "GET /adminapi/supplier/order/scan_list",
           "GET /adminapi/supplier/refund/agree/:order_id",
