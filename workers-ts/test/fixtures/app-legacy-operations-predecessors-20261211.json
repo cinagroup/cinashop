@@ -2474,6 +2474,34 @@
       ]
     },
     {
+      "index": 3744,
+      "chunkStart": 3744,
+      "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+      "file": "workers-ts/src/services/user/UserSpreadPosterDataService.ts",
+      "current": {
+        "bytes": 13610,
+        "sha256": "50d2481257dacdf0c0792675f12f5cf40d294ab083a69ce2aecc117073561954",
+        "gitBlobSha1": "353ddecb9cb7b34eb210d46e0ec55580dfb81afa"
+      },
+      "predecessor": {
+        "bytes": 13095,
+        "sha256": "6aa008d63b84dfa0bc48117574a29cee64e55ed6adfa75abddb3d56218ee24ef",
+        "gitBlobSha1": "0f532ea379f3d5c029dce2b13d5810aa79b30b7d"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4762,
+          "afterBytes": 61,
+          "beforeUtf8": "function configuredTemplates(raw: string): string[] {\n"
+        },
+        {
+          "offset": 9084,
+          "afterBytes": 508,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 3767,
       "chunkStart": 3744,
       "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",

@@ -87,8 +87,8 @@ it.each(groups)('isolates $domain from other groups, generic roles, writes and e
     expect((await get(`${target}&config_name=${foreign.config}`, access(g.grant))).status).toBe(400);
   }
   for (const [verb, suffix] of [['POST', ''], ['PUT', '/1'], ['DELETE', '/1'], ['GET', '/1'], ['GET', '/create']])
-    expect(requiredAdminPermission(verb, url + suffix)).toBe(g.domain === 'order' && !(verb === 'GET' && suffix === '/1')
-      ? 'order_images.manage' : null);
+    expect(requiredAdminPermission(verb, url + suffix)).toBe(['order', 'poster'].includes(g.domain) && !(verb === 'GET' && suffix === '/1')
+      ? `${g.domain}_images.manage` : null);
 });
 
 it('retains the historic merchant link without granting access to arbitrary targets', async () => {

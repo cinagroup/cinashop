@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/poster_data/create', group: 'config', key: 'poster_images.manage', label: '维护分销海报备用图片' },
   { path: '/adminapi/setting/order_data/create', group: 'config', key: 'order_images.manage', label: '维护订单详情状态图片' },
   { path: '/adminapi/supplier/order/no_refund/:id', group: 'refund', key: 'supplier_order_refusal.manage', label: '平台拒绝供应商订单唯一待审申请' },
   { path: '/adminapi/supplier/order/distribution/:id', group: 'order', key: 'supplier_order_distribution.manage', label: '平台修订供应商手填运单' },
@@ -420,14 +421,15 @@ export function legacyReportPermission(method: string, path: string): string | n
   }
   const groupHistory = /^\/adminapi\/setting\/(order|poster|seckill|usermenu)_data(\/.*)?$/u.exec(path);
   if (groupHistory) {
-    if (groupHistory[1] === 'order') {
+    if (groupHistory[1] === 'order' || groupHistory[1] === 'poster') {
+      const grant = groupHistory[1] === 'order' ? 'order_images.manage' : 'poster_images.manage';
       const suffix = groupHistory[2] ?? '', verb = method.toUpperCase();
       const id = (value: string) => value === ':id' || (/^[1-9]\d{0,9}$/u.test(value) && Number(value) <= 2147483647);
       const parts = suffix.split('/');
-      if (verb === 'POST' && !suffix) return 'order_images.manage';
-      if (['GET', 'HEAD'].includes(verb) && (suffix === '/create' || (parts.length === 3 && parts[2] === 'edit' && id(parts[1])))) return 'order_images.manage';
-      if (['PUT', 'DELETE'].includes(verb) && parts.length === 2 && id(parts[1])) return 'order_images.manage';
-      if (verb === 'PUT' && parts.length === 4 && parts[1] === 'set_status' && id(parts[2]) && ['0', '1', ':status'].includes(parts[3])) return 'order_images.manage';
+      if (verb === 'POST' && !suffix) return grant;
+      if (['GET', 'HEAD'].includes(verb) && (suffix === '/create' || (parts.length === 3 && parts[2] === 'edit' && id(parts[1])))) return grant;
+      if (['PUT', 'DELETE'].includes(verb) && parts.length === 2 && id(parts[1])) return grant;
+      if (verb === 'PUT' && parts.length === 4 && parts[1] === 'set_status' && id(parts[2]) && ['0', '1', ':status'].includes(parts[3])) return grant;
     }
     return ['GET', 'HEAD'].includes(method.toUpperCase()) && (!groupHistory[2] || groupHistory[2] === '/header')
       ? 'group_definition.view' : null;

@@ -26,3 +26,9 @@ POST 基础路径和 PUT `/:id` 只接受表单的 `gid,request_id,revision,orde
 ## 维护时复核
 
 第六十六批按本地提交 `4e599caa` 的固定组资料和订单状态配置接入。显式提交空 config_name 即使 gid 正确也拒绝。原状态不再可选时拒绝签发编辑表单。事务回读校验创建时间，提交展示前再次核实图片。测试在审计触发器内更改创建时间并确认配置和回执一同回滚。
+
+## 分销海报维护
+
+第六十七批接入 `/adminapi/setting/poster_data` 的创建、编辑表单与新增、修改、显隐、删除。表单和前三个并发控制字段与订单图片一致，完整写入只另收 pic、sort 和 status。平台需同时有 group_definition.view、distribution.view、config.manage 和独立的 poster_images.manage，沿用超级管理员规则。历史列表仍可查看，系统配置 spread_banner 接管展示时拒绝操作备用组。只使用唯一的 routine_spread_banner，含隐藏最多 100 条，展示最多 30 条。
+
+[海报维护](../src/services/admin/AdminPosterImages.ts)在同一事务锁定配置和组数据，检查组版本、请求号及平台素材归属，写后重新检查权限、配置、条目与附件。拒绝签名地址和跨主体素材。回执仅保留编号和摘要。[合成回归](../test/admin-poster-images-http.test.ts)通过[商城海报读取](../src/services/user/UserSpreadPosterDataService.ts)复核优先级、排序和签名，也覆盖审计期间附件归属变化。
