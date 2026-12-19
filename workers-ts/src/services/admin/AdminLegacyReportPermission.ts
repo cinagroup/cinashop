@@ -62,6 +62,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/export/userAgent', group: 'distribution', key: 'promoter_directory.export', label: '导出平台推广员名册' },
   { path: '/adminapi/export/storeProductCardTemplate', group: 'product', key: 'product_card_template.view', label: '下载商品卡密空白模板' },
   { path: '/adminapi/export/storeProduct', group: 'product', key: 'product.export', label: '导出商品' },
+  { path: '/adminapi/export/storeMerchant', group: 'store', key: 'pickup_store.export', label: '导出提货点' },
   { path: '/adminapi/export/expressList', group: 'express', key: 'express.export', label: '导出快递公司' },
   { path: '/adminapi/export/systemFormDataExport/:id', group: 'config', key: 'system_form.export', label: '导出脱敏答卷' },
   { path: deliveryExportTemplate, group: 'order', key: 'order_delivery.export', label: '导出平台批量快递发货记录' },

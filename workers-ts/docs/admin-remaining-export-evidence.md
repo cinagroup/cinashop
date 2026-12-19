@@ -1,6 +1,6 @@
 # 旧 Admin 导出证据复核
 
-复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，第六十五批按已提交的模板合同接入第 10 项，其余三项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
+复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，第六十五批按已提交的模板合同接入第 10 项，第七十七批接入第 9 项的[提货点导出](#第七十七批提货点导出)。微信用户和卡密两项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
 
 ## 有同类导出或明确调用端
 
@@ -42,3 +42,11 @@
 - [导出服务](../src/services/admin/AdminLegacyDeliveryExportService.ts) 先按编号检查唯一性。任务表主键含类型和状态，若同号碰撞，连已删除或其他来源的头也算冲突。只接受未删、来源 admin、有结束时间的已完成或失败任务，1 到 1000 条明细。总数、未成功数、明细类型及终态必须相符，订单不得重复。任一明细缺失、未付、错属、含委派或快照不明均整批拒绝。复用前节的只读事务、订单范围、商品校验和版本比对。两种订单导出同时排除手机号形态、与私有字段重合的订单号。
 - 五列为 `order_id,delivery_name,delivery_id,status_cn,error`。按明细时间及编号倒序。成功行按[现有运单规则](../src/services/admin/AdminLegacyOrderTrackingService.ts)核验当前包裹，呈现当前承运商和运单号。失败行留空物流字段，异常原因仅为“队列异常”。结果不能证明当年发货时的运单值。不读取队列载荷、原始错误或执行键，不触发服务商、发货或任务重放。
 - [HTTP 合成测试](../test/admin-legacy-delivery-export-http.test.ts) 复核两类快递、混合和歧义任务、失败行、原表不变、重复快照和越权。[全入口匿名测试](../test/admin-legacy-live-handlers.test.ts) 对这一模板带入有效的 `7/3`，继续要求统一登录错误、空数据及无网络。
+
+## 第七十七批提货点导出
+
+[旧路由存档](../audit/bargain-records-source-binding-20261027.json#L5)第 627 行明确将 `ExportExcel/storeMerchant` 标为“提货点导出”，消除了第 9 项的主体歧义。按[已接入的提货点目录](admin-legacy-pickup-store-20261211.md)查询 `system_store`，不查询商户、供应商、店员和订单。原导出组件完整请求和列顺序未取得，以下为本地受限合同。
+
+- `GET /adminapi/export/storeMerchant` 需要平台管理员且非事业部。普通账号需要 `store.view` 和显式 `pickup_store.export`。不接受主体覆盖、分页、正文和未知参数。`type` 空值查询未回收的显示和隐藏记录，1 仅显示，-1 仅隐藏，2 单查回收站。`keyword` 或 `keywords` 二选一，按编号、名称、地区和详细地址作字面量包含查询。拒绝通配符，不利用电话、介绍等未导出字段作搜索。
+- [导出服务](../src/services/admin/AdminLegacyReferenceExportService.ts)在同一个只读快照中复核权限并按编号倒序产生 `filename,header,filekey,export,bounded`。仅列编号、名称、地区、详细地址、营业时段、状态和北京时间的添加时间。列值逐个做表格公式保护。超过 1000 行或 4 MiB 整次拒绝。无文件持久化、远端调用或写入。
+- [隔离 HTTP 测试](../test/admin-pickup-store-export-http.test.ts)核对筛选、显隐与回收、列值、完整性、撤权和上限。[导出授权矩阵](../test/admin-legacy-export-permissions.test.ts)复核数字菜单与授权范围。
