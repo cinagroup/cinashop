@@ -1,4 +1,6 @@
 import { sql, type SQL } from 'drizzle-orm';
+import type { Env } from '@/env';
+import { LegacyShareCodeService } from '@/services/other/LegacyShareCodeService';
 import type { Container, DbClient } from '@/lib/di';
 import { storeOrder, user } from '@/models/schema';
 import { promoterPeopleQuery } from '@/services/user/PromoterPeopleInput';
@@ -197,6 +199,24 @@ export function promoterDirectory(container: Container, actor: AdminAuthorityAct
     const result = purchases ? await orders(db, query, kind === 'orderStatistics') : query.owner ? await referrals(db, query, kind)
       : await directory(db, query, kind);
     await assertAdminLegacyProductReadDeadline(db, actor);
+    return result;
+  }).catch(adminAuthorityWriteError);
+}
+
+export function publishedPromoterCode(container: Container, env: Env, actor: AdminAuthorityActor,
+  channel: 'h5' | 'official' | 'routine', params: URLSearchParams) {
+  if (params.size !== 1 || !params.has('uid')) throw invalid();
+  const uid = number(params.get('uid') ?? undefined);
+  return adminReadSnapshot(container, async snapshot => {
+    const live = await loadAdminAuthorityReadActor(snapshot.db, actor, 'promoter_code.view');
+    if (live.divisionId !== 0 || (live.level !== 0 && !['promoter_directory.view', 'distribution.view', 'user.view']
+      .every(key => hasAdminPermission(live.keys, key))))
+      throw new AuthException('缺少平台推广员查看权限', ApiErrorCode.ERR_AUTH);
+    const [owner] = await snapshot.db.execute(sql`with ${people}
+      select uid from people where uid=${uid} and is_promoter=1 and spread_open=1 and status=1`);
+    if (!owner) throw new NotFoundException('未找到可用的平台推广员');
+    const result = await new LegacyShareCodeService(snapshot, env).publishedPromoterImage(uid, channel);
+    await assertAdminLegacyProductReadDeadline(snapshot.db, actor);
     return result;
   }).catch(adminAuthorityWriteError);
 }

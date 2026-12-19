@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "7d241c18b579db74a64d1abc85b70e12ca6e3c778555c94b57fefb6f0620513d",
+  "adminRoutesSha256": "4d853891dc8f49a3b0416901cc58a69ea1ca0b42ee57d9fa7f67fa801da9c0db",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3563,
-    "matched": 1609,
-    "executableMatched": 1588,
+    "ts": 3566,
+    "matched": 1612,
+    "executableMatched": 1591,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 279
+    "actionableMissing": 276
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1638,
-        "matched": 904,
-        "executableMatched": 889,
+        "ts": 1641,
+        "matched": 907,
+        "executableMatched": 892,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 249
+        "actionableMissing": 246
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -142,6 +142,9 @@
         "GET /adminapi/agent/index": "AdminPromoterDirectory.index",
         "GET /adminapi/agent/level/:id": "AdminDistributorLevels.levelsDetail",
         "GET /adminapi/agent/level_task/:id": "AdminDistributorLevels.tasksDetail",
+        "GET /adminapi/agent/look_code": "AdminPromoterDirectory.officialCode",
+        "GET /adminapi/agent/look_h5_code": "AdminPromoterDirectory.h5Code",
+        "GET /adminapi/agent/look_xcx_code": "AdminPromoterDirectory.routineCode",
         "GET /adminapi/agent/promoter/apply/examine/:id/:uid/:status": "PromoterApplicationController.adminExamine",
         "GET /adminapi/agent/stair": "AdminPromoterDirectory.stair",
         "GET /adminapi/agent/stair/order": "AdminPromoterDirectory.orders",
@@ -577,9 +580,6 @@
         "DELETE /adminapi/user/user_level/delete_task/:id",
         "DELETE /adminapi/work/channel/code/:id",
         "DELETE /adminapi/work/group_template_chat/:id",
-        "GET /adminapi/agent/look_code",
-        "GET /adminapi/agent/look_h5_code",
-        "GET /adminapi/agent/look_xcx_code",
         "GET /adminapi/agent/promoter/mode/:type",
         "GET /adminapi/ajcaptcha",
         "GET /adminapi/app/routine/info",
@@ -952,9 +952,6 @@
           "DELETE /adminapi/diy/del/:id",
           "DELETE /adminapi/product/product/thorough/:id",
           "DELETE /adminapi/user/user/:id",
-          "GET /adminapi/agent/look_code",
-          "GET /adminapi/agent/look_h5_code",
-          "GET /adminapi/agent/look_xcx_code",
           "GET /adminapi/agent/promoter/mode/:type",
           "GET /adminapi/diy/get_routine_code/:id",
           "GET /adminapi/diy/recovery/:id",

@@ -60,7 +60,7 @@
 |---|---|---|
 | 245、249、251、253、255、257 | GET `index`、`statistics`、`stair`、`stair/statistics`、`stair/order`、`stair/order/statistics` | `adminSpreadList` 仅按推广人数筛选且带账号电话。[本人下级](promoter-people-contract.md)和[本人订单](promoter-orders-contract.md)在付款根单、履约子单和返佣口径上不同。管理员名单资格、层级、订单归属、筛选与指标分母待核。 |
 | 247、259、261 | PUT `spread`、`stair/delete_spread/:uid`、`stair/delete_system_spread/:uid` | 需区分解除一条关系与解除系统关系。绑定模式、循环关系防护、计数、历史归因及后续待结佣金的处理未证实。 |
-| 263、265、267 | GET `look_code`、`look_xcx_code`、`look_h5_code` | 目标用户、三种渠道的场景参数、生成或缓存副作用、素材归属和第三方取码边界不清。 |
+| 263、265、267 | GET `look_code`、`look_xcx_code`、`look_h5_code` | 第八十七批接入[已发布的三个渠道推广码](#推广员已发布的渠道推广码)，只查经过验证的本人发布，不代发。 |
 | 269、271、334 | GET `config/edit_basics`、POST `config/save_basics`、GET `promoter/mode/:type` | [基础配置来源](admin-marketing-config-legacy-source-20260930.md#L143)指出绑定模式变化可能触发重置任务。第八十三批已补[返佣设置子页](admin-legacy-brokerage-rates.md)两种方法。绑定模式、提现和独立的模式操作保留待核，不能假定模式 GET 只作查询。 |
 | 297、299 | GET `get_level_form`、POST `give_level` | 第八十五批根据[等级与任务](admin-distributor-levels.md)的获赠判定，接入[单个推广员的赠送表单及提交](admin-legacy-agent-level-gift.md)。批量名单、降级和历史重算不在范围内。 |
 | 309、311、313、318 | GET `division/form/:uid`、`division_agent/form/:uid`、`division_staff/form/:uid`、`division/apply/examine/:id/:type` | [现有事业部控制器](../src/controllers/api/v1/AdminDivisionController.ts#L103)有角色详情、分角色提交与独立 POST 审核。缺新建 UID 约定、上级可选范围、比率与截止时间的表单规则，`applyExamine` 是表单还是直接审批也未证实。[推广员审核](admin-promoter-legacy-review-contract.md)属于另一实体。 |
@@ -108,3 +108,21 @@
 | 542、544、552、554 | GET `get_category`、`get_product`、`get_by_category`、`groom_list/:type` | [现有作者选择器](php-ts-diy-list-author-20261024.md#L15)提供可选公开目标。缺旧动作对应的分类实体、商品查询、按类取数、推荐类型枚举、分页和价格口径。`get_product_category` 保存的是分类样式配置。 |
 | 548、550、560 | GET `recovery/:id`、`set_default_data/:id`、`get_routine_code/:id` | 前两项可能修改页面或初始化默认数据，需恢复来源、覆盖范围、权限和确认协议。小程序码需渠道主体、场景参数、素材访问和外部调用边界。 |
 | 593 | GET `newcomer_list` | [前台入口](../src/controllers/api/v1/DiyHomeController.ts#L53)把访客 UID 及查询传给新人服务。缺管理员选品与预览语义，不能借用登录用户资格或把 UID 固定为 0。 |
+
+## 推广员已发布的渠道推广码
+
+第八十七批接入[第 263、265 和 267 行](../audit/legacy-route-authority.json#L5155)。[旧管理路由注释](../audit/bargain-records-source-binding-20261027.json)明确三条是查看公众号、小程序和 H5 推荐码。[个人分享码](legacy-share-code-20261013.md)要求发布者本人生成，商城用[不透明场景标识](../../view/uniapp-ts/src/utils/spreadPoster.ts)进入落地页。旧管理页面的参数和响应样本尚缺，以下为新版兼容调用约定。
+
+| GET 路径 | channel | 校验的发布来源 |
+| --- | --- | --- |
+| `/adminapi/agent/look_code` | official | 公众号浏览器生成的本人推广码，启用公众号取码并有对应票据。 |
+| `/adminapi/agent/look_xcx_code` | routine | 用户通过 routineCode 发布的长期小程序码。 |
+| `/adminapi/agent/look_h5_code` | h5 | 普通浏览器发布的本人推广码，图片由本地编码的落地页生成。 |
+
+三个动作只接受一个正 int32 查询参数 uid。[后台目录](../src/services/admin/AdminLegacyPromoterDirectory.ts)在同一只读快照内复核平台管理员和有效的普通平台推广员，要求 is_promoter 和 spread_open 均为 1。普通管理员同时需要 promoter_code.view、promoter_directory.view、distribution.view 和 user.view。数字菜单不能授予新增权限。
+
+[分享码服务](../src/services/other/LegacyShareCodeService.ts)复用发布时的站点、应用、类型 -1、主体、浏览器及期限策略计算唯一索引。只接受签名、描述、场景资料均一致的有效已发布记录。不在后台生成、续期、调用外部服务或使用其他渠道兜底。缺少目标、渠道未发布或索引不匹配返回 404。签名错误或参数非法返回 400。
+
+成功返回 uid、channel、url、scene_expires_at。url 是 15 分钟有效的站内签名图片路径，场景可能更早到期，scene_expires_at 为 0 表示场景无固定期限。不得记录完整图片地址或作为永久素材保存。图片仍走现有签名下载和配置复核，查看不会建立推荐关系。[隔离测试](../test/admin-legacy-promoter-code-http.test.ts)用合成的渠道响应预置三种本人发布，逐一验证图片、落地场景和只读性。未验证线上服务商和设备扫码。
+
+本批在第八十六批提交 `161a5cf0` 单独复现个人取码旧测试的 400 与 200 差异。[小程序运行配置](../src/services/wechat/RoutineRuntimeConfig.ts)从同一 SQL 快照取凭据，已不读取旧 cfg_* 缓存。[个人取码回归](../test/legacy-user-routine-code.test.ts)参照[私有码测试](../test/legacy-share-private-mini.test.ts)，在写入待发布记录后、取得外部凭据前更换合成 SQL AppID，断言 400、没有外发、没有发布。另外单独检查缓存值过期时不读旧键，合成渠道只收到 SQL 配对的账号和凭据。没有更改运行时凭据来源。

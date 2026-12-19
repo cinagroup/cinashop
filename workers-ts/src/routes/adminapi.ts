@@ -1898,6 +1898,9 @@ adminapiRoutes.get("/system/log/search_admin", adminAuth, AdminLegacySystemLog.a
 adminapiRoutes.get("/spread/list", adminAuth, AdminCrud.adminSpreadList);
 adminapiRoutes.get("/brokerage/list", adminAuth, AdminCrud.adminBrokerageList);
 adminapiRoutes.get("/promoter/apply/list", adminAuth, PromoterApplicationController.adminList);
+adminapiRoutes.get("/agent/look_code", privateExactAdminRead, adminAuth, AdminPromoterDirectory.officialCode);
+adminapiRoutes.get("/agent/look_h5_code", privateExactAdminRead, adminAuth, AdminPromoterDirectory.h5Code);
+adminapiRoutes.get("/agent/look_xcx_code", privateExactAdminRead, adminAuth, AdminPromoterDirectory.routineCode);
 adminapiRoutes.get("/agent/index", privateExactAdminRead, adminAuth, AdminPromoterDirectory.index);
 adminapiRoutes.get("/agent/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.statistics);
 adminapiRoutes.get("/agent/stair", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stair);

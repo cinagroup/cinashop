@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import type { Env } from '@/env';
+import { WechatMiniProgramCodeService } from '@/services/wechat/WechatMiniProgramCodeService';
 import { createApp } from '@/app';
 import { createContainerFromDb, type Container } from '@/lib/di';
 import { legacyCache, systemConfig, user } from '@/models/schema';
@@ -182,9 +183,37 @@ describe('registered user routine-code mini-required alias with genuine SQL and 
     ]);
   });
 
-  it('rejects a wrong cached AppID with 400 before contacting a provider or publishing a ready artifact', async () => {
+  it('ignores both stale KV halves and publishes only for the SQL application', async () => {
     config.set('cfg_routine_appId', 'wrong-cached-mini');
+    config.set('cfg_routine_appsecret', 'wrong-cached-secret');
+    const get = vi.spyOn(env.CONFIG_KV, 'get');
+    const image = await url();
+    expect(get.mock.calls.map(call => call[0])).not.toContain('cfg_routine_appId');
+    expect(get.mock.calls.map(call => call[0])).not.toContain('cfg_routine_appsecret');
+    const [target] = provider.mock.calls[0];
+    const token = new URL(target instanceof Request ? target.url : String(target));
+    expect(token.pathname).toBe('/cgi-bin/token');
+    expect(token.searchParams.get('appid')).toBe('owned-routine-mini');
+    expect(token.searchParams.get('secret')).toBe('owned-routine-fixture-secret');
+    const docs = (await published()).map(row => JSON.parse(row.result!));
+    expect(docs).toEqual([expect.objectContaining({ token: tokenFromImage(image),
+      descriptor: expect.objectContaining({ miniApp: 'owned-routine-mini', uid: 11, type: -1 }) })]);
+  });
+
+  it('rejects a stale cached share descriptor with 400 before contacting a provider or publishing a ready artifact', async () => {
+    config.set('cfg_routine_appId', 'wrong-cached-mini');
+    // The pending descriptor and the provider now both use SQL. Commit a
+    // rotation between those reads, then run the real credential check.
+    const original = WechatMiniProgramCodeService.prototype.createLegacyShareLandingDataUrl;
+    const change = vi.spyOn(WechatMiniProgramCodeService.prototype, 'createLegacyShareLandingDataUrl')
+      .mockImplementationOnce(async function(this: WechatMiniProgramCodeService, token, expectedAppId) {
+        await f.db.update(systemConfig).set({ value: '"rotated-mini"' }).where(eq(systemConfig.menuName, 'routine_appId'));
+        return original.call(this, token, expectedAppId);
+      });
     const result = await request('/api/user/routine_code', await jwt());
+    expect(change).toHaveBeenCalledExactlyOnceWith(expect.any(String), 'owned-routine-mini');
+    const [current] = await f.db.select().from(systemConfig).where(eq(systemConfig.menuName, 'routine_appId'));
+    expect(current.value).toBe('"rotated-mini"');
     expect(result.body.status).toBe(400); expect(result.body.data).toBeNull();
     expect(requests).toEqual([]); expect(await published()).toEqual([]);
   });

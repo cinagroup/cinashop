@@ -2287,6 +2287,44 @@
       }
     },
     {
+      "index": 3521,
+      "chunkStart": 3520,
+      "chunkEntriesSha256": "cd12dbe7be44fa1a89462047bf058344bc53e527bf2668059ac9338a62b87887",
+      "file": "workers-ts/src/services/other/LegacyShareCodeService.ts",
+      "current": {
+        "bytes": 29312,
+        "sha256": "bb7775813e4549f2f69f00604642f703aa8e6d91bc8b2c90b0a51a7c82954d65",
+        "gitBlobSha1": "4561f51dc132cb54a45ab540a2b4acee92be560b"
+      },
+      "predecessor": {
+        "bytes": 27249,
+        "sha256": "8912b521c7cd44b11dd52b15da59b891f0f6d6991e43234343d68f1bf4886339",
+        "gitBlobSha1": "18119405f2212f46b5c72c2967184e5c01d68c49"
+      },
+      "inverseEdits": [
+        {
+          "offset": 5052,
+          "afterBytes": 1883,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8547,
+          "afterBytes": 116,
+          "beforeUtf8": "      const names = ['site_name','share_qrcode','spread_share_forever','routine_appId','wechat_appid'];\n      const rows = await tx.select({ name: systemConfig.menuName, value: sql<string>`left(${systemConfig.value},1001)` }).from(systemConfig)\n        .where(and(eq(systemConfig.isStore, 0), sql`${systemConfig.menuName} IN (${sql.join(names.map(name => sql`${name}`), sql`,`)})`))\n        .orderBy(desc(systemConfig.sort), desc(systemConfig.id)).limit(1001);\n      if (rows.length > 1000 || rows.some(row => row.value.length > 1000)) throw new ValidateException('分享配置超过读取容量');\n      const config = new Map<string,string>();\n      for (const row of rows) if (!config.has(row.name)) {\n        let value = row.value; try { const parsed: unknown = JSON.parse(value); value = typeof parsed === 'string' || typeof parsed === 'number' ? String(parsed) : ''; } catch { /* Legacy scalar. */ }\n        config.set(row.name, value);\n      }\n      const origin = integralPublicH5Origin(this.env.PUBLIC_H5_ORIGIN);\n      if (!origin) throw new ValidateException('分享站点未配置');\n      const descriptor: Descriptor = { type, id:type===-1?0:id, uid, origin, browser:officialBrowser, official: officialBrowser && config.get('share_qrcode') === '1',\n        permanent: permanentMini && type === -1 || officialBrowser && config.get('share_qrcode') === '1' && type === -1 && uid > 0 && config.get('spread_share_forever') === '1',\n        miniApp: config.get('routine_appId')?.trim() ?? '', officialApp: permanentMini ? '' : config.get('wechat_appid')?.trim() ?? '',\n        ...(query.time ? { time: query.time } : {}), ...(query.status ? { status: query.status } : {}) };\n"
+        },
+        {
+          "offset": 15411,
+          "afterBytes": 1811,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 19288,
+          "afterBytes": 48,
+          "beforeUtf8": "    const indexKey = `lsc:${legacyShareHmac(this.env.APP_KEY,'index',JSON.stringify(descriptor)).slice(0,28)}`;\n"
+        }
+      ]
+    },
+    {
       "index": 3523,
       "chunkStart": 3520,
       "chunkEntriesSha256": "cd12dbe7be44fa1a89462047bf058344bc53e527bf2668059ac9338a62b87887",
@@ -2885,6 +2923,44 @@
           "offset": 14488,
           "afterBytes": 380,
           "beforeUtf8": "          expect(legacy.response.status).toBe(200); expect(legacy.body).toMatchObject({ status: prefix === '/adminapi' ? 501 : 404, data: null });\n"
+        }
+      ]
+    },
+    {
+      "index": 5268,
+      "chunkStart": 5248,
+      "chunkEntriesSha256": "59468c64f0294a23600f3ee4cc33049ba1117a67d956b4bed62c1533c18f3736",
+      "file": "workers-ts/test/legacy-user-routine-code.test.ts",
+      "current": {
+        "bytes": 20764,
+        "sha256": "4b8e03d73023182cef967b90eb946e198dbc65b9be61c0fc08dcd47acdb924c8",
+        "gitBlobSha1": "4fd3af0aff2a36625b50bf2df550e044f3aa5910"
+      },
+      "predecessor": {
+        "bytes": 18695,
+        "sha256": "c8738311b00198f93c3aa36e8c962d9760bcdca4d3d6394cf740a5853aff910c",
+        "gitBlobSha1": "676d66668505bfc26faa1af221b074e0a0f8f19f"
+      },
+      "inverseEdits": [
+        {
+          "offset": 163,
+          "afterBytes": 95,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 12934,
+          "afterBytes": 94,
+          "beforeUtf8": "  it('rejects a wrong cached AppID with 400 before contacting a provider or publishing a ready artifact', async () => {\n"
+        },
+        {
+          "offset": 13086,
+          "afterBytes": 1744,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 14903,
+          "afterBytes": 256,
+          "beforeUtf8": ""
         }
       ]
     },
