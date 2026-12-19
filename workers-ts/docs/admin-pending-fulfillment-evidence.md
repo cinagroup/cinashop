@@ -1,5 +1,16 @@
 # 管理端订单、售后、供应商、运费与门店的待补合同
 
+第七十五批接入第 2360、2562 行两条 GET 表单。第 2362、2564 行 PUT 仍缺原操作回查和重放合同，仍未挂载。原表保留接入前的缺项。
+
+## 按售后申请核对审批表单
+
+[自营 GET 调用记录](admin-refund-legacy-retirement.md)和[供应商 JS](../test/fixtures/php-admin-source/src/api/supplier.js#L267)证明两个表单入口。供应商注释只写了订单 ID，按[售后表单](../src/services/supplier/SupplierAfterSaleService.ts#L365)和[现行审批](../../view/admin-ts/src/pages/refund/RefundList.vue#L64)选择售后申请主键。未取得完整旧表单响应。`GET /adminapi/refund/refund/:id` 与 `GET /adminapi/supplier/refund/refund/:id` 均不尝试同号商品订单，也不根据查询或头部切换归属。
+
+- [表单](../src/controllers/api/v1/AdminLegacyRefundFormController.ts)使用平台会话及绑定本人的 `X-Refund-Operation-Scope`，快照内复核 `refund.manage`、订单读取和各自显式的 `refund_review_form.view`、`supplier_refund_review_form.view`。事业部和商家账号排除，保留超级管理员约定。拒绝请求正文、额外参数、方法覆盖和操作键，禁止缓存。
+- [只读核对](../src/services/order/OrderRefusalReview.ts)复用订单归属、唯一申请、金额、商品数量、退货预占和历史检查。仅限可核实的已付实物订单，排除委派、既有退款渠道尝试、取消或拒绝历史。供应商申请必须有本单的预占明细且供应商启用。与按商品订单发起申请的报价表单分开。
+- 初始 0、1、2 阶段仅退款给出 `refund`，需退货则给出 `return`。订单批准退货后，寄递申请须到 5，到店申请须在 4 或 5。`decision.received` 初始始终为 false，验收确认必须由操作者明确给出。仅限申请全额，不代表整笔订单金额。[新操作合同](admin-refund-operation-http.md)要求另行确认、保存原请求及幂等键并再次按锁内状态校验。表单不判断既有请求结果，不颁发操作键，不调用支付。旧 POST 仍返回 410。
+- [合成 HTTP 测试](../test/admin-legacy-refund-review-http.test.ts)核对权限、主键、域隔离、可用阶段、待验收、超额、撤销和快照前后业务数据。
+
 第七十四批接入第 2467 行 `GET /adminapi/supplier/order/delivery/list`。原表记载的是接入前的证据缺口。组合[平台代查面单的供应商范围](admin-legacy-waybill-read.md)、[供应商自身的配送员目录](../src/services/supplier/SupplierDeliveryList.ts)和[配送员查询](../src/services/order/SupplierDeliveryDirectory.ts)实施受限读取。旧客户端参数全样本缺失，因此明确要求单个 `supplier_id`，不依据请求头推断商家。
 
 [平台入口](../src/controllers/api/v1/AdminSupplierDeliveryController.ts)排除事业部，非超级管理员必须同时具备 `supplier_delivery.view`、订单管理和供应商目录读取权限。核对启用、未删且名称有效的供应商后，在同一只读快照内按 `type=2`、归属、启用、未删除和有效人员编号查总数和倒序分页。只返回 `list,count`，行内只含 `id,uid,wx_name,phone`。默认第 1 页每页 10 条，最多 100 条，偏移至多 10000。禁止缓存和引用来源泄露，无派单或第三方调用。[隔离测试](../test/admin-supplier-delivery-list-http.test.ts)覆盖同号异域、跨供应商、停用、空集、授权撤销及参数拒绝。

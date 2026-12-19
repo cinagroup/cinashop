@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/refund/refund/:id', group: 'refund', key: 'refund_review_form.view', label: '自营售后申请审批表单' },
+  { path: '/adminapi/supplier/refund/refund/:id', group: 'refund', key: 'supplier_refund_review_form.view', label: '供应商售后申请审批表单' },
   { path: '/adminapi/supplier/order/delivery/list', group: 'order', key: 'supplier_delivery.view', label: '代查供应商配送员' },
   { path: '/adminapi/setting/usermenu_data/create', group: 'config', key: 'user_menu_group.manage', label: '维护个人中心菜单组合数据' },
   { path: '/adminapi/setting/seckill_data/create', group: 'config', key: 'seckill_group.manage', label: '维护旧秒杀时段组合数据' },
@@ -201,6 +203,8 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  // Preserve the authenticated 410 retirement path on POST.
+  ['/adminapi/refund/refund/:id', ['POST', 'refund.manage']],
   ['/adminapi/supplier/order/no_refund/:id', ['PUT', 'supplier_order_refusal.manage']],
   ['/adminapi/supplier/order/distribution/:id', ['PUT', 'supplier_order_distribution.manage']],
   ['/adminapi/order/distribution/:id', ['PUT', 'order_distribution.manage']],

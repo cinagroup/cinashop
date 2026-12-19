@@ -936,6 +936,7 @@ adminapiRoutes.get("/refund/list", adminAuth, AdminCrud.adminRefundList);
 adminapiRoutes.get("/refund/reason", AdminRefundReasonDefinitionCompatibility.privateResponse, adminAuth, AdminRefundReasonDefinitionCompatibility.reasons);
 adminapiRoutes.get("/refund/detail/:id", adminAuth, AdminCrud.adminRefundDetail);
 adminapiRoutes.get("/refund/settlement/:id", adminAuth, AdminCrud.adminRefundSettlement);
+adminapiRoutes.get("/refund/refund/:id", privateExactAdminRead, adminAuth, AdminLegacyRefundForm.platformReview);
 // Explicit Unavailable handler keeps route-parity from counting HTTP410 as a
 // functional PHP migration. Old controller exports also fail closed.
 adminapiRoutes.post("/refund/refund/:id", privateRefundOperationResponse, adminAuth, adminRefundMutationUnavailable);
@@ -1707,6 +1708,7 @@ adminapiRoutes.get("/supplier/order/invoice/list", privateExactAdminRead, adminA
 adminapiRoutes.get("/supplier/order/invoice_order_info/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.invoiceOrder);
 adminapiRoutes.put("/supplier/refund/remark/:id", privateExactAdminWrite, adminAuth, AdminLegacyRemark.supplierRefund);
 adminapiRoutes.get("/supplier/refund/list", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.refundList);
+adminapiRoutes.get("/supplier/refund/refund/:id", privateExactAdminRead, adminAuth, AdminLegacyRefundForm.supplierReview);
 adminapiRoutes.get("/supplier/refund/detail/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.refundDetail);
 adminapiRoutes.get("/supplier/bill-screen/suppliers", adminAuth, AdminSupplierBillScreen.suppliers);
 adminapiRoutes.get("/supplier/bill-screen/groups", adminAuth, AdminSupplierBillScreen.groups);
