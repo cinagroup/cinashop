@@ -9,14 +9,14 @@
 | 接口域 | 旧路由 | 原待补 | 本轮新增 | 现可执行 | 已注册但不可用 | 退役 | 现待补 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | api | 457 | 4 | 2 | 448 | 6 | 1 | 2 |
-| admin | 1153 | 689 | 417 | 866 | 15 | 0 | 272 |
+| admin | 1153 | 689 | 431 | 880 | 15 | 0 | 258 |
 | supplier | 182 | 31 | 11 | 150 | 0 | 12 | 20 |
 | kefu | 63 | 0 | 0 | 60 | 0 | 3 | 0 |
 | out | 41 | 0 | 0 | 41 | 0 | 0 | 0 |
 | erp | 8 | 8 | 0 | 0 | 0 | 0 | 8 |
-| 合计 | 1904 | 732 | 430 | 1565 | 21 | 16 | 302 |
+| 合计 | 1904 | 732 | 444 | 1579 | 21 | 16 | 288 |
 
-[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 将每个剩余项指向一份主要的合同或证据文档，互斥且覆盖全部 302 项。文档可能讨论相邻操作或历史分母，不能重复加总。confirmedEmptyActions 和 erpRuntimeReview 分别标记六个已证实的空方法和八条 ERP 漏扫记录，都属于余项的子集。前十三个检查点累计补入 120、155、166、179、198、201、217、227、238、261、265、270、274 条，剩余 612、577、566、553、534、531、515、505、494、471、467、462、458 条。带 supplier 前缀的平台后台接口仍要求管理员身份。供应商独立接口域包括第六批三条、第三十四批和第四十七批各两条、第六十批一条及第七十一批三条。后续各批相对上一个检查点的增量和剩余量列在下文。
+[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 将每个剩余项指向一份主要的合同或证据文档，互斥且覆盖全部 288 项。文档可能讨论相邻操作或历史分母，不能重复加总。confirmedEmptyActions 和 erpRuntimeReview 分别标记六个已证实的空方法和八条 ERP 漏扫记录，都属于余项的子集。前十三个检查点累计补入 120、155、166、179、198、201、217、227、238、261、265、270、274 条，剩余 612、577、566、553、534、531、515、505、494、471、467、462、458 条。带 supplier 前缀的平台后台接口仍要求管理员身份。供应商独立接口域包括第六批三条、第三十四批和第四十七批各两条、第六十批一条及第七十一批三条。后续各批相对上一个检查点的增量和剩余量列在下文。
 
 ## 供应商自用接口
 
@@ -28,32 +28,57 @@
 
 第六十批的[版权展示](supplier-api-remaining-evidence.md#登录后的平台版权展示)只对已登录的供应商主子账号提供平台公开展示字段。见[与商城响应对照的合成测试](../test/supplier-legacy-copyright-http.test.ts)。
 
-## 平台后台的 417 条入口
+## 平台后台的 431 条入口
 
 | Admin 路径首段 | 数量 | 业务边界和记录 |
 | --- | ---: | --- |
 | marketing | 73 | [积分抵扣设置](admin-finance-and-point-form-evidence.md#第四十九批的积分抵扣表单)、[指定名单赠券](admin-legacy-coupon-grant.md)、[积分分类、优惠券模板创建、发布及发行状态表单](admin-legacy-marketing-form-contract.md)、[秒杀读](admin-seckill-legacy-read-contract.md)和[写](admin-seckill-legacy-write-contract.md)、[拼团砍价](admin-combination-bargain-legacy-write-contract.md)、[积分](admin-integral-legacy-operations.md)、[优惠券](admin-legacy-coupon-export-20261211.md)、[分域促销及折扣保存](admin-promotions-legacy-contract.md)、[套餐](admin-discount-package-legacy-write-contract.md)、[边框背景](admin-decorative-legacy-write-contract.md)、[状态确认](admin-legacy-marketing-status-contract.md)和[发行券、分域促销启停](admin-legacy-offer-status-contract.md)、[积分商品写入](admin-legacy-integral-product.md)、[短视频编辑、展示、推荐、强制下架、软删除及评论管理](admin-legacy-short-video.md) |
-| user | 40 | [普通建档](admin-legacy-user-create.md)、[时长赠送](admin-legacy-membership-duration.md)、[用户目录及足迹](admin-user-legacy-reads.md)、[分组、标签及批量操作](admin-user-legacy-assignments.md)、[状态与账户](admin-user-legacy-account.md)、[付费会员](admin-legacy-membership-20261211.md)、[会员卡与套餐状态](admin-legacy-membership-status.md)、[权益](admin-membership-right-legacy-write-contract.md)、[协议](admin-legacy-membership-agreement.md)、[激活码](admin-legacy-membership-scan.md)、[标签分类详情](admin-legacy-directory-contract.md)、[来源统计](admin-legacy-user-source-header.md)、[昵称与自定义单选资料编辑](admin-legacy-user-profile.md)、[直属下级](admin-legacy-promoter-directory.md)、[普通会员等级赠送](admin-legacy-user-level-grant.md) |
-| supplier | 37 | [代查面单](admin-legacy-waybill-read.md#平台代查供应商面单)、[代管未付订单](admin-pending-fulfillment-evidence.md#第五十批补充平台修改供应商未付订单)、[代审订单售后拒绝](admin-legacy-order-refusal.md#平台拒绝供应商订单售后)、[手填运单修订](admin-legacy-order-tracking.md#平台修订供应商手填快递)、[订单及售后备注](admin-legacy-remarks.md)、[统计及资金流水](admin-supplier-reports-legacy.md)、[账单](admin-supplier-bills-legacy.md)、[凭证表单](admin-supplier-transfer-form.md)、[订单和拆单](admin-supplier-orders-legacy.md)、[供应商发票和售后](admin-supplier-finance-legacy.md)、[目录表单](admin-supplier-directory-legacy-forms.md)和[配货单预览](admin-supplier-picking-sheet.md)、[供应商包裹运单](admin-legacy-order-tracking.md#平台代查供应商包裹) |
+| user | 41 | [普通等级详情](admin-ordinary-level-task-evidence.md)、[普通建档](admin-legacy-user-create.md)、[时长赠送](admin-legacy-membership-duration.md)、[用户目录及足迹](admin-user-legacy-reads.md)、[分组、标签及批量操作](admin-user-legacy-assignments.md)、[状态与账户](admin-user-legacy-account.md)、[付费会员](admin-legacy-membership-20261211.md)、[会员卡与套餐状态](admin-legacy-membership-status.md)、[权益](admin-membership-right-legacy-write-contract.md)、[协议](admin-legacy-membership-agreement.md)、[激活码](admin-legacy-membership-scan.md)、[标签分类详情](admin-legacy-directory-contract.md)、[来源统计](admin-legacy-user-source-header.md)、[昵称与自定义单选资料编辑](admin-legacy-user-profile.md)、[直属下级](admin-legacy-promoter-directory.md)、[普通会员等级赠送](admin-legacy-user-level-grant.md) |
+| supplier | 39 | [代查配送员及售后申请表单](admin-pending-fulfillment-evidence.md)、[代查面单](admin-legacy-waybill-read.md#平台代查供应商面单)、[代管未付订单](admin-pending-fulfillment-evidence.md#第五十批补充平台修改供应商未付订单)、[代审订单售后拒绝](admin-legacy-order-refusal.md#平台拒绝供应商订单售后)、[手填运单修订](admin-legacy-order-tracking.md#平台修订供应商手填快递)、[订单及售后备注](admin-legacy-remarks.md)、[统计及资金流水](admin-supplier-reports-legacy.md)、[账单](admin-supplier-bills-legacy.md)、[凭证表单](admin-supplier-transfer-form.md)、[订单和拆单](admin-supplier-orders-legacy.md)、[供应商发票和售后](admin-supplier-finance-legacy.md)、[目录表单](admin-supplier-directory-legacy-forms.md)和[配货单预览](admin-supplier-picking-sheet.md)、[供应商包裹运单](admin-legacy-order-tracking.md#平台代查供应商包裹) |
 | app | 49 | [会员卡配置](admin-wechat-content-legacy-contract.md#会员卡配置读取)、[消息模板目录和创建表单](admin-legacy-wechat-template-reads.md)、[新增与启停](admin-legacy-wechat-template-writes.md)、[编辑与版本保护](admin-legacy-wechat-template-edit.md)、[话术](admin-speechcraft-legacy-write-contract.md)、[渠道码报表、编辑信息、永久渠道文字保存、启停和软删除](admin-wechat-qrcode-legacy-contract.md)、[反馈](admin-feedback-legacy-contract.md)、[本地图文与关键词](admin-wechat-content-legacy-contract.md)、[微信客服人员管理和离线账号停用](admin-wechat-kefu-legacy-evidence.md) |
 | finance | 14 | [充值](admin-recharge-legacy-reads.md)、[佣金及资金账本](admin-legacy-ledger-entry.md)、[提现](admin-withdrawal-legacy-routes.md) |
 | cms | 15 | [栏目和内容](admin-cms-legacy-write-contract.md) |
 | order | 22 | [自营订单售后拒绝](admin-legacy-order-refusal.md)、[自营配货单](admin-order-picking-sheet.md)、[订单详情、拆分和快递公司](admin-order-legacy-detail-reads.md)、[发票](admin-invoice-legacy-routes.md)、[同城配送记录](admin-city-delivery-records-legacy-contract.md)、[核销预览与历史](admin-order-writeoff-legacy-reads.md)、[自营包裹运单读取及修订](admin-legacy-order-tracking.md)、[平台发件设置和面单模板](admin-legacy-waybill-read.md) |
-| diy | 15 | [个人中心](admin-legacy-member-design-20261211.md)、[商品设计](admin-product-design-legacy-write-contract.md)、[主题和悬浮窗](admin-design-settings-legacy-contract.md)、[作者目录、普通草稿与访客预览](admin-legacy-diy-selectors.md)、[普通页面重命名](admin-legacy-diy-rename.md) |
+| diy | 16 | [推荐选品](admin-legacy-diy-selectors.md#第八十批推荐商品选品)、[个人中心](admin-legacy-member-design-20261211.md)、[商品设计](admin-product-design-legacy-write-contract.md)、[主题和悬浮窗](admin-design-settings-legacy-contract.md)、[作者目录、普通草稿与访客预览](admin-legacy-diy-selectors.md)、[普通页面重命名](admin-legacy-diy-rename.md) |
 | store | 6 | [提货点、地图、营业及回收](admin-legacy-pickup-store-20261211.md) |
-| setting | 70 | [数据组定义和运营图组创建](admin-legacy-group-catalog.md)、[签到天数组](admin-legacy-sign-day-contract.md)、[运费模板](admin-legacy-shipping-writes-20261211.md)、[外部接口目录及账号操作](admin-legacy-out-read.md)、[存储元数据](admin-legacy-storage.md)、[会员及平台通知目录与受限站内信配置](admin-legacy-notification-catalog.md)、[配置分类、导航、站点展示字段与同城配送表单](admin-legacy-config-class-reads.md)和[本人退出](admin-legacy-header.md)、[商城标志和缩略图配置](admin-legacy-presentation-settings.md)、[注册、等级激活与付费会员设置](admin-legacy-user-settings.md) |
+| setting | 77 | [平台版权设置](admin-pending-integration-evidence.md)、[个人中心菜单维护](admin-group-history.md)、[数据组定义和运营图组创建](admin-legacy-group-catalog.md)、[签到天数组](admin-legacy-sign-day-contract.md)、[运费模板](admin-legacy-shipping-writes-20261211.md)、[外部接口目录及账号操作](admin-legacy-out-read.md)、[存储元数据](admin-legacy-storage.md)、[会员及平台通知目录与受限站内信配置](admin-legacy-notification-catalog.md)、[配置分类、导航、站点展示字段与同城配送表单](admin-legacy-config-class-reads.md)和[本人退出](admin-legacy-header.md)、[商城标志和缩略图配置](admin-legacy-presentation-settings.md)、[注册、等级激活与付费会员设置](admin-legacy-user-settings.md) |
 | system | 5 | [系统表单、受限答卷和状态操作](admin-system-form-legacy-operations.md) |
 | product | 7 | [商品范围、上下架、配送和标签选择](admin-legacy-product-selection-20261211.md)、[商品活动关联检查](admin-legacy-product-activity-check.md)、[普通和活动商品规格](admin-legacy-product-attributes.md) |
-| export | 19 | [自营订单精确导出和批量快递历史](admin-remaining-export-evidence.md#自营普通订单精确导出)、[平台商品](admin-legacy-product-export-contract.md)、[事业部订单](admin-division-order-export.md)、[快递公司和脱敏答卷](admin-legacy-reference-export.md)、[秒杀、砍价和积分订单](admin-legacy-catalog-export.md)、[充值、佣金及发票](admin-finance-legacy-exports.md)、[资金和积分](admin-legacy-ledger-entry.md)、[拼团](admin-legacy-coupon-export-20261211.md)、[供应商流水](admin-supplier-reports-legacy.md)和[账单](admin-supplier-bills-legacy.md)、[推广员名册](admin-legacy-promoter-directory.md#推广员名册导出) |
+| export | 21 | [微信用户导出](admin-remaining-export-evidence.md#第七十九批微信用户导出)、[提货点导出](admin-remaining-export-evidence.md#第七十七批提货点导出)、[自营订单精确导出和批量快递历史](admin-remaining-export-evidence.md#自营普通订单精确导出)、[平台商品](admin-legacy-product-export-contract.md)、[事业部订单](admin-division-order-export.md)、[快递公司和脱敏答卷](admin-legacy-reference-export.md)、[秒杀、砍价和积分订单](admin-legacy-catalog-export.md)、[充值、佣金及发票](admin-finance-legacy-exports.md)、[资金和积分](admin-legacy-ledger-entry.md)、[拼团](admin-legacy-coupon-export-20261211.md)、[供应商流水](admin-supplier-reports-legacy.md)和[账单](admin-supplier-bills-legacy.md)、[推广员名册](admin-legacy-promoter-directory.md#推广员名册导出) |
 | agent | 14 | [等级和任务明细测试](../test/admin-legacy-distributor-detail-http.test.ts)、[推广员审核](admin-promoter-legacy-review-contract.md)、[事业部角色和申请审核表单](admin-legacy-division-role-forms.md)、[推广员名册、下级、付款订单和统计](admin-legacy-promoter-directory.md) |
 | file | 3 | [附件分类与本人上传方式读写](admin-legacy-directory-contract.md) |
 | work | 18 | [企业微信部门、群成员、渠道码和客户群群发](admin-legacy-work-directory.md)、[渠道分类](admin-legacy-work-channel-category.md)、[渠道码与自动拉群](admin-legacy-work-history.md)、[群发详情和群主选群](admin-legacy-work-template-history.md)、[朋友圈投递](admin-legacy-work-moment-results.md) |
 | menus、menusList、jnotice、logo、erp、copyright | 6 | [本人菜单、搜索、待办提醒、标识、ERP 开关与版权展示](admin-legacy-header.md) |
 | freight | 2 | [快递公司详情和创建表单](admin-legacy-express-resource.md) |
-| refund | 1 | [平台自营售后备注](admin-legacy-remarks.md) |
+| refund | 2 | [按售后申请核对审批表单](admin-pending-fulfillment-evidence.md#按售后申请核对审批表单)、[平台自营售后备注](admin-legacy-remarks.md) |
 | city | 1 | [地区子级选择](admin-legacy-directory-contract.md) |
 
-本轮合计 266 条 GET、66 条 POST、64 条 PUT 和 34 条 DELETE。GET 包含明确确认后才会执行的旧状态操作。独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。旧页面未提供完整的请求或响应样本时，使用已提交的编辑器、解码器或同业务服务核对字段，未声称逐字段一致。商品导出按请求读取一致快照，旧客户端没有携带跨页标识，并发变更可能导致不同页数据变化。
+本轮合计 276 条 GET、67 条 POST、66 条 PUT 和 35 条 DELETE。GET 包含明确确认后才会执行的旧状态操作。独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。旧页面未提供完整的请求或响应样本时，使用已提交的编辑器、解码器或同业务服务核对字段，未声称逐字段一致。商品导出按请求读取一致快照，旧客户端没有携带跨页标识，并发变更可能导致不同页数据变化。
+
+## 第七十三至八十批的实际变更
+
+| 批次 | 本地提交 | 新增 | 余项 | 范围与验证 |
+| --- | --- | ---: | ---: | --- |
+| 73 | `7e9b86e7` | 6 | 296 | [个人中心菜单](admin-group-history.md)的创建和编辑表单、新增、修改、显隐与删除。同步核对菜单组和个人中心模板，保护商家入口。[合成写入测试](../test/admin-user-menu-group-http.test.ts)覆盖版本、重放、撤权和事务回滚。 |
+| 74 | `39abe47a` | 1 | 295 | [平台代查配送员](admin-pending-fulfillment-evidence.md)只允许选一个供应商，按归属和人员状态过滤，复用供应商端的字段和分页。[合成测试](../test/admin-supplier-delivery-list-http.test.ts)核对联系人隔离、权限与空目录。 |
+| 75 | `dec981d9` | 2 | 293 | [自营与供应商售后审批表单](admin-pending-fulfillment-evidence.md#按售后申请核对审批表单)只读。按申请主键校验订单、商品预占、金额、阶段和归属。[合成测试](../test/admin-legacy-refund-review-http.test.ts)检查验收未勾选、原 POST 停用和无业务写入。 |
+| 76 | `81de68dd` | 1 | 292 | [平台版权展示](admin-pending-integration-evidence.md)仅投影四个可展示的配置值。[合成测试](../test/admin-copyright-settings-http.test.ts)核验原路由用途、平台配置优先级与危险值过滤。 |
+| 77 | `1640ac66` | 1 | 291 | [提货点导出](admin-remaining-export-evidence.md#第七十七批提货点导出)按状态和关键字查询。[合成测试](../test/admin-pickup-store-export-http.test.ts)验证公式转义、独立授权和完整结果上限。 |
+| 78 | `7260828e` | 1 | 290 | [普通会员等级详情](admin-ordinary-level-task-evidence.md)按定义主键读取。[合成测试](../test/admin-legacy-level-detail-http.test.ts)核验隐藏、删除、跨商户、图片预览和权限。 |
+| 79 | `f7594340` | 1 | 289 | [微信用户导出](admin-remaining-export-evidence.md#第七十九批微信用户导出)限定已关联的公众号记录。[合成测试](../test/admin-wechat-user-export-http.test.ts)覆盖数据最小化、同 UID 多行与完整结果上限。 |
+| 80 | `7c685cfb` | 1 | 288 | [装修推荐选品](admin-legacy-diy-selectors.md#第八十批推荐商品选品)按五类标志过滤平台商品，返回目录价。[合成测试](../test/admin-legacy-diy-selector-http.test.ts)核对分类、计数、搜索、权限与素材。 |
+
+第七十三批菜单与来源回归 39 个文件、869 项通过。第七十四批配送员与面单 98 项、第七十五批售后 201 项、第七十六批版权与相邻权限 160 项、第七十七批提货点导出 119 项、第七十八批普通等级与相关回归 219 项均通过。第七十九批首轮把导出前的零时间短横线当成清单值，修正新增测试以同时断言原始值及表格防护后的值，专项复测 23 项通过。第八十批合并定向回归 19 个文件、209 项通过，含微信用户导出、拼团建库前置检查及 ERP 路由清点。相对续作起点检查 513 个变更 TypeScript 文件，诊断为零。各批存在重叠，未相加。未运行托管 PG16 或完整 App 历史套件。
+
+配送员查询要求显式指定供应商，售后申请表单需要绑定管理员身份的请求头与现行决策协议。两项均缺旧页面完整响应，旧调用方可能需要适配。第七十三批没有将已知空动作 `GET /adminapi/setting/usermenu_data/:id` 计入新增。第七十五批保留旧退款 PUT 缺项，不依据只读表单认定原操作已经执行。
+
+[签入后台路由正文](../audit/bargain-records-source-binding-20261027.json#L5)还补充了以下待补项的用途。此次仅更新证据，不计为可执行。
+
+| 原始行 | 已确认的用途 | 仍需核对 |
+| --- | --- | --- |
+| 1174 | `video/comment/get_reply/:id` 查看管理员的回复 | 评论记录有父级和回复标志，缺少可确认管理员身份的关联。不能把普通用户回复列表用作此接口。 |
+| 1334、2483 和 1434、2513 | `order/print/:id` 打印订单，`order/order_dump/:order_id` 打印电子面单，两组分别涵盖自营和平台代管供应商 | 仍缺设备授权、订单标识、面单归属、首次与重复打印的区别。不能用本地配货单预览代替。 |
+| 2356、2558 | `refund/agree/:order_id` 同意申请进入等待退货阶段 | 尚未证实参数为商品单号或售后单号，缺少原操作确认和恢复证据。第七十五批的只读表单没有使该 GET 成为可执行审批。 |
 
 ## 第六十五至七十二批的实际变更
 
@@ -70,7 +95,7 @@
 | 71 | `e1cd4f9b` | 3 | 304 | [供应商配送员、面单目录、分类快捷编辑](supplier-api-remaining-evidence.md)，数字菜单不派生管理权，分类事务复核整棵树。 |
 | 72 | `74ba613c` | 2 | 302 | [商城图片转换与批量领券](cart-computation-contract-20261013.md#consumer-routes-added-in-batch-72)，只读已授权资源，按用户在一个事务内领取普通券。 |
 
-当前剩余商城两项涉及账号来源切换、注销及资产清理。分类快捷编辑、供应商 expr 模板和商城批量领券采用文档所列替代合同，缺少旧调用端完整载荷。对原合同一致性的判断与处理器可执行数分开记录。第 68 批的原生 PostgreSQL 报价用例因未指定独立测试库而跳过。局部回归不替代全仓或托管 PG16 验证。
+截至第七十二批，剩余商城两项涉及账号来源切换、注销及资产清理。分类快捷编辑、供应商 expr 模板和商城批量领券采用文档所列替代合同，缺少旧调用端完整载荷。对原合同一致性的判断与处理器可执行数分开记录。第 68 批的原生 PostgreSQL 报价用例因未指定独立测试库而跳过。局部回归不替代全仓或托管 PG16 验证。
 
 
 ## 第六十二至六十四批的实际变更
