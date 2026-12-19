@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，余 19 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，余 18 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项中已接入 3 项
 
@@ -59,7 +59,7 @@
 - [配置选择](../src/services/waybill/LegacyWaybillRead.ts)只读 store_config 中 type=2、relation_id 为登录供应商的指定字段。绝不回退到平台配置或同号门店。身份、租户、权限、密码版本和时间在只读快照内复核。模板查询前后使用不同快照，不在数据库事务内等待外部服务。仅以承运商代码及是否配置云打印机选协议，不传发件资料、订单或租户凭据。
 - [合成联测](../test/supplier-waybill-legacy-http.test.ts)以两个租户和同号门店交叉验证实际登录、权限、无平台表、默认字段、模板、配置变化与撤权。网络只由内存替身应答。[路由来源证明](../test/supplier-owned-metadata-route-predecessor.test.ts)从新入口逐层还原到原发票、历史元数据和共享环境改动之前的来源，保留旧哈希。
 
-## 履约、面单、打印和批量任务，7 项中已接入 5 项
+## 履约、面单、打印和批量任务，7 项中已接入 6 项
 
 [供应商订单调用](../../view/supplier-ts/src/api/supplier.ts)和[配送修订合同](php-ts-supplier-order-distribution-20261019.md)区分首次发货、配送信息修订、历史包裹、物流轨迹与打印。旧 GET 可能创建任务，不能直接换成普通可预取读取。
 
@@ -71,7 +71,7 @@
 | 400 | `GET /supplierapi/order/expr/temp` | `v1.order.StoreOrder/expr_temp` | 已按下述受限模板目录合同接入。 |
 | 333 | `GET /supplierapi/order/print/:id` | `Order/order_print` | [现有 POST](../src/controllers/system/PrintJobController.ts)用订单 ID、request_key、可选 printer_id，要求订单查看及打印管理。[测试](../test/receipt-print-job.test.ts)锁定 POST。第九十二批接入[本店确认打印](#供应商确认打印)，保留原 POST 和审批范围。 |
 | 351 | `GET /supplierapi/order/hand/batch_delivery` | `Order/hand_batch_delivery` | [队列测试](../test/supplier-queue-migration.test.ts)和[导出测试](../test/supplier-export-migration.test.ts)仅支持已归属记录。缺任务输入、是否启动发货、幂等、操作者及失败恢复。 |
-| 365 | `GET /supplierapi/order/order_dump/:order_id` | `Order/order_dump` | 只能确定参数名。缺订单号或主键的消歧、动作用途、输出及是否写入的证据。不能以现有订单导出代替。 |
+| 365 | `GET /supplierapi/order/order_dump/:order_id` | `Order/order_dump` | 第九十五批接入[本店已签发面单](#本店已签发面单)，按当前供应商及发货单核验。 |
 
 ### 第七十一批的供应商选择器
 
@@ -126,3 +126,9 @@
 - [授权和审计](../src/services/supplier/SupplierReceiptService.ts)沿用主账号授权，子账号所在的本店有效角色须明确具有订单查看或管理、打印管理两组权限。仅凭历史菜单不能执行。登录身份确定店铺，任务和操作日志同事务保存，提交前重新核验角色、会话和绑定。
 - [订单与设备](../src/services/printing/PlatformReceipt.ts)限本店已付款、无退款、普通实物快递履约单。独立订单或付款根下的叶子均核对完整商品归属和快照数量。拒绝根单、兄弟租户、归属不明的行、委派、停用店铺和跨店设备。[请求键和任务](../src/services/printing/ConfirmedReceiptJob.ts)与 POST 共用锁，同一键不得跨操作者、租户、设备、订单和版本复用。消费者在只读快照复核订单、主单、供应商、商品行与设备版本，变化时停止任务。
 - [隔离回归](../test/supplier-receipt-legacy-http.test.ts)核对多供应商订单的小票内容、模拟发送、重复消费、撤权与回执回滚。仅用合成数据，不接触真实设备。
+
+## 本店已签发面单
+
+第 365 行的 `Order/order_dump` 与[自营及平台代管的打印电子面单入口](admin-legacy-waybill-read.md#已签发电子面单)同名同参数。[供应商面单页](../../view/supplier-ts/src/pages/Waybills.vue#L139)已有打开 `label_url` 的操作。未取得旧 PHP 返回样本。兼容响应仅含任务 `id`、实际发货单 `order_id` 和 `fulfilled_order_id`、已签发的 HTTPS `label_url`。不重新签发、不访问链接或打印机、不收费。
+
+[控制器](../src/controllers/supplier/SupplierWaybillReadController.ts)限当前登录供应商，在只读可重复读事务内前后核对订单查看、配置查看和面单管理三项权限。数字菜单保持原订单查看范围。禁止传供应商标识或额外查询参数。[共同核验](../src/services/waybill/IssuedWaybillLabel.ts)在本店内用主键或订单号定位唯一发货单，检查来源单、商品快照、运单及签发任务。整单不得代查拆分包裹，跨店、归属变化或签发信息不一致均不返回链接。[HTTP 回归](../test/supplier-issued-waybill-http.test.ts)还检查撤权、HEAD、禁止缓存及业务表只读。

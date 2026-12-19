@@ -81,6 +81,7 @@ supplierapiRoutes.use('/product/type_header', SupplierProductRecycle.privateResp
 supplierapiRoutes.use('/order/express/*', SupplierOrderTracking.privateResponse);
 supplierapiRoutes.use('/order/delivery/list', SupplierWaybillRead.privateResponse);
 supplierapiRoutes.use('/order/expr/temp', SupplierWaybillRead.privateResponse);
+supplierapiRoutes.use('/order/order_dump/:order_id', SupplierWaybillRead.privateResponse);
 supplierapiRoutes.use('/order/sheet_info', SupplierWaybillRead.privateResponse);
 supplierapiRoutes.use('/order/express/temp', SupplierWaybillRead.privateResponse);
 supplierapiRoutes.use('/order/invoice/*', SupplierInvoiceRead.privateResponse);
@@ -340,6 +341,7 @@ supplierapiRoutes.get("/order/info/:id", SupplierController.orderDetail);
 supplierapiRoutes.get('/order/invoice/chart', SupplierInvoiceRead.chart);
 supplierapiRoutes.get('/order/invoice/list', SupplierInvoiceRead.list);
 supplierapiRoutes.get('/order/invoice_order_info/:id', SupplierInvoiceRead.orderInfo);
+supplierapiRoutes.get('/order/order_dump/:order_id', SupplierWaybillRead.issuedLabel);
 supplierapiRoutes.get('/order/print/:id', SupplierReceipt.submit);
 supplierapiRoutes.post("/order/print/:id", PrintJobController.supplierManual);
 supplierapiRoutes.post("/order/waybill/:id", WaybillJobController.supplierCreate);

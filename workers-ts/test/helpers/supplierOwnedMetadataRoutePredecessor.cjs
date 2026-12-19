@@ -87,7 +87,22 @@ if (receipt.schema !== 'supplier-receipt-route-predecessor/v1' || receipt.source
   throw Error('Supplier receipt exact route predecessor scope differs');
 
 function projectSupplierReceiptRoutePredecessor(name, source) {
-  return name === file ? restore(receipt.source, source) : source;
+  return name === file ? restore(receipt.source, projectSupplierIssuedLabelRoutePredecessor(name, source)) : source;
+}
+
+const issuedRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-issued-label-route-predecessor-20261219.json'));
+if (sha(issuedRaw) !== 'a98549ba0a24be193434258fe4834a4fb661d14385f5149a6b43f9da64820844')
+  throw Error('Supplier issued immutable route predecessor proof differs');
+const issued = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(issuedRaw));
+if (issued.schema !== 'supplier-issued-label-route-predecessor/v1' || issued.source.file !== file ||
+    issued.predecessorCommit !== '2c0fb734723fee3fefc383038c2fde05c0517113' ||
+    issued.predecessorTree !== '901bdcdd177fa809de4f7e264067c47d4467248c' ||
+    JSON.stringify(issued.source.predecessor) !== JSON.stringify(receipt.source.current) ||
+    issued.source.inverseEdits.length !== 2)
+  throw Error('Supplier issued exact route predecessor scope differs');
+
+function projectSupplierIssuedLabelRoutePredecessor(name, source) {
+  return name === file ? restore(issued.source, source) : source;
 }
 
 // Each stage accepts only its own complete input image. No intermediate
@@ -129,4 +144,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

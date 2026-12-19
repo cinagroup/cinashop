@@ -1,6 +1,7 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import type { DbClient } from '@/lib/di';
+import { issuedWaybillLabel, labelReference } from '@/services/waybill/IssuedWaybillLabel';
 import { supplierWaybillReadGrants } from '@/services/supplier/SupplierPermissionService';
 import { supplierReadSnapshot } from '@/services/supplier/SupplierReadSupport';
 import { assertSupplierVideoAuthority } from '@/services/supplier/SupplierVideoAuthority';
@@ -40,6 +41,13 @@ async function reader(c: C) {
       await assertSupplierVideoAuthority(db, actor, supplierWaybillReadGrants);
       return result;
     });
+}
+
+export async function issuedLabel(c: C) {
+  const reference = labelReference(c.req.raw, '/supplierapi/order/order_dump/', c.req.param('order_id'));
+  const read = await reader(c);
+  return jsonOk(c, await read((db, scope) => issuedWaybillLabel(db, scope, reference,
+    c.env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined || c.env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined)));
 }
 
 export async function sheetInfo(c: C) {

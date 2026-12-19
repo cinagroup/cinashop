@@ -68,7 +68,10 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const receipt = JSON.parse(decoder.decode(read('test/fixtures/supplier-receipt-route-predecessor-20261219.json'))) as typeof waybill;
   expect(receipt.predecessorCommit).toBe('56be69480d0758cf0618f1f9a7d5ec6340e43e28');
   expect(fulfillment.source.current).toStrictEqual(receipt.source.predecessor);
-  expect(receipt.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const issued = JSON.parse(decoder.decode(read('test/fixtures/supplier-issued-label-route-predecessor-20261219.json'))) as typeof waybill;
+  expect(issued.predecessorCommit).toBe('2c0fb734723fee3fefc383038c2fde05c0517113');
+  expect(receipt.source.current).toStrictEqual(issued.source.predecessor);
+  expect(issued.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
   const receiptActions = Object.fromEntries(receipt.source.inverseEdits.flatMap(edit => {
     expect(edit.before).toStrictEqual([]);
     return edit.after.flatMap(line => {
@@ -77,6 +80,14 @@ it('reconciles the frozen authority with every method, handler and surface delta
     });
   }));
   expect(receiptActions).toStrictEqual({ 'GET /supplierapi/order/print/:id': 'SupplierReceipt.submit' });
+  const issuedActions = Object.fromEntries(issued.source.inverseEdits.flatMap(edit => {
+    expect(edit.before).toStrictEqual([]);
+    return edit.after.flatMap(line => {
+      const match = /^supplierapiRoutes\.get\('([^']+)', (SupplierWaybillRead\.issuedLabel)\);\n$/u.exec(line);
+      return match ? [['GET /supplierapi' + match[1], match[2]]] : [];
+    });
+  }));
+  expect(issuedActions).toStrictEqual({ 'GET /supplierapi/order/order_dump/:order_id': 'SupplierWaybillRead.issuedLabel' });
   const fulfillmentActions = Object.fromEntries(fulfillment.source.inverseEdits.flatMap(edit => {
     expect(edit.before).toStrictEqual([]);
     return edit.after.flatMap(line => {
@@ -144,7 +155,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions } : name === 'api' ? consumerActions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

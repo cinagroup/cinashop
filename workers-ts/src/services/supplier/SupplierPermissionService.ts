@@ -123,6 +123,11 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
       ? [...supplierOrderRefusalGrants] : null;
   }
   if (route === 'order/delivery/list') return readMethod(method) ? ['supplier.order.view', 'supplier.order.manage'] : null;
+  if (route === 'order/order_dump' || route.startsWith('order/order_dump/')) {
+    const value = route.slice('order/order_dump/'.length);
+    const valid = value === ':order_id' || value === '<order_id>' || (/^[a-z0-9][a-z0-9_-]{0,31}$/u.test(value) && !/^0[0-9]*$/u.test(value));
+    return readMethod(method) && valid ? [...supplierWaybillReadGrants] : null;
+  }
   if (route === 'order/expr/temp' && !readMethod(method)) return null;
   if (waybillSettingsRead(method, route)) return [...supplierWaybillReadGrants];
   if (route === 'finance/supplier_extract/cash') {
@@ -331,7 +336,7 @@ function resolveRuleTokensWithMenus(
       // A formerly unknown mutation cannot turn numeric menu IDs into product managers.
       if (path.startsWith('product/category/set_category/')) continue;
       // Former generic GET menus cannot grant config, dispatch or waybill management.
-      const required = waybillSettingsRead(method, path) || (readMethod(method) && path === 'order/delivery/list')
+      const required = waybillSettingsRead(method, path) || (readMethod(method) && (path === 'order/delivery/list' || path.startsWith('order/order_dump/')))
         ? ['supplier.order.view'] : requiredSupplierPermissions(method, menu.apiUrl);
       for (const key of required ?? []) direct.add(key);
     }

@@ -1,0 +1,34 @@
+{
+  "schema": "supplier-issued-label-route-predecessor/v1",
+  "predecessorCommit": "2c0fb734723fee3fefc383038c2fde05c0517113",
+  "predecessorTree": "901bdcdd177fa809de4f7e264067c47d4467248c",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 29936,
+      "sha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
+      "gitBlobSha1": "a58817917389ea300960486b3848f1f9dd4bd748"
+    },
+    "predecessor": {
+      "bytes": 29758,
+      "sha256": "96bff512331c6c276a74c8c8ce2c74aa0cb7ec45a00bd83caedbde0a83a0ea68",
+      "gitBlobSha1": "0c99d27b00ca0909df1e17ddd66b3e1ffbd65c49"
+    },
+    "inverseEdits": [
+      {
+        "start": 83,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/order/order_dump/:order_id', SupplierWaybillRead.privateResponse);\n"
+        ]
+      },
+      {
+        "start": 343,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.get('/order/order_dump/:order_id', SupplierWaybillRead.issuedLabel);\n"
+        ]
+      }
+    ]
+  }
+}
