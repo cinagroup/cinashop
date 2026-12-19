@@ -1,6 +1,6 @@
 # 旧 Admin 导出证据复核
 
-复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，第六十五批按已提交的模板合同接入第 10 项，第七十七批接入第 9 项的[提货点导出](#第七十七批提货点导出)。微信用户和卡密两项仍待补。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
+复核基点为本地提交 `29c42f80`。下列 11 条均取自[已提交的旧路由清单](../audit/legacy-route-authority.json#L6766)，方法为 GET，前缀为 `/adminapi/export/`，目标为 `v1.other.export.ExportExcel` 下的同名方法。括号内是清单标注的 Admin 来源行。第八批接入前四项，第二十批接入第 7 项的[平台推广员名册导出](admin-legacy-promoter-directory.md#推广员名册导出)，第五十八批接入[自营普通订单精确导出](#自营普通订单精确导出)，第五十九批接入[平台批量快递发货历史](#平台批量快递发货历史)，第六十五批按已提交的模板合同接入第 10 项，第七十七批接入第 9 项的[提货点导出](#第七十七批提货点导出)。第七十九批接入第 8 项的[微信用户导出](#第七十九批微信用户导出)，卡密导出仍未接入。运行状态以对应的[路由](../src/routes/adminapi.ts)、专项合同和回归为准。
 
 ## 有同类导出或明确调用端
 
@@ -50,3 +50,11 @@
 - `GET /adminapi/export/storeMerchant` 需要平台管理员且非事业部。普通账号需要 `store.view` 和显式 `pickup_store.export`。不接受主体覆盖、分页、正文和未知参数。`type` 空值查询未回收的显示和隐藏记录，1 仅显示，-1 仅隐藏，2 单查回收站。`keyword` 或 `keywords` 二选一，按编号、名称、地区和详细地址作字面量包含查询。拒绝通配符，不利用电话、介绍等未导出字段作搜索。
 - [导出服务](../src/services/admin/AdminLegacyReferenceExportService.ts)在同一个只读快照中复核权限并按编号倒序产生 `filename,header,filekey,export,bounded`。仅列编号、名称、地区、详细地址、营业时段、状态和北京时间的添加时间。列值逐个做表格公式保护。超过 1000 行或 4 MiB 整次拒绝。无文件持久化、远端调用或写入。
 - [隔离 HTTP 测试](../test/admin-pickup-store-export-http.test.ts)核对筛选、显隐与回收、列值、完整性、撤权和上限。[导出授权矩阵](../test/admin-legacy-export-permissions.test.ts)复核数字菜单与授权范围。
+
+## 第七十九批微信用户导出
+
+[旧路由存档](../audit/bargain-records-source-binding-20261027.json#L5)第 615 行将 `ExportExcel/wechatUser` 标为“微信用户导出”。[后台微信用户统计](../src/services/admin/AdminExtendedStatisticService.ts#L394)使用 `wechat_user` 中未删除的 `user_type=wechat`，回调也按同一类型核验关联。[平台用户目录](../src/services/admin/AdminUserListService.ts#L96)排除已删除账号。缺少原按钮、筛选与列的完整样本，本次采用以下可核对的受限合同。
+
+- `GET /adminapi/export/wechatUser` 限平台管理员只读，排除事业部。普通账号同时要求 `wechat_user.export`、`statistic.view` 和 `user.view`。只列有有效关联、非空平台标识、规范关注状态并关联至启用用户的公众号记录。按微信表本地主键倒序，同一 UID 的不同公众号记录分别保留。小程序记录、已删除或未绑定的身份不进入文件。
+- 可选正整数 `uid`、`subscribe` 为 0 或 1、成对的 `start_id,end_id` 本地微信记录编号闭区间。无任意搜索、主体覆盖、正文或页码。按筛选后结果一次返回完整表，超过 1000 行或 4 MiB 拒绝。多次查询为各自的只读快照。
+- [服务](../src/services/admin/AdminLegacyReferenceExportService.ts)只投影本地记录 ID、用户 UID、关注状态、关注时间及添加时间。时间按北京时间展示，0 对应短横线，导出清单按公式防护规则在短横线前加单引号。无 OpenID、UnionID、头像、昵称、地理位置、联系方式、标签和备注。未执行微信同步或授权操作。[合成回归](../test/admin-wechat-user-export-http.test.ts)覆盖角色撤销、同 UID 多行、跨终端、记录边界和超量拒绝。

@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, gt, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, between, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Container } from '@/lib/di';
-import { expressCompany, systemStore } from '@/models/schema';
+import { expressCompany, systemStore, user, wechatUser } from '@/models/schema';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { hasAdminPermission } from './AdminPermissionService';
 import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
@@ -11,6 +11,44 @@ import { legacyExportFile, shanghaiTimestamp } from './AdminLegacyBoundedExport'
 
 export class AdminLegacyReferenceExportService {
   constructor(private readonly container: Container, private readonly actor: AdminAuthorityActor) {}
+
+  wechatUsers(params: URLSearchParams) {
+    const invalid = () => new ValidateException('微信用户导出筛选无效');
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1 || !['uid', 'subscribe', 'start_id', 'end_id'].includes(key)) throw invalid();
+      if (key === 'subscribe' ? !/^[01]$/u.test(value)
+        : !/^[1-9]\d{0,9}$/u.test(value) || Number(value) > 2147483647) throw invalid();
+    }
+    const first = Number(params.get('start_id')), last = Number(params.get('end_id'));
+    if (Boolean(first) !== Boolean(last) || first > last) throw invalid();
+    assertAdminAuthoritySession(this.actor);
+    return adminReadSnapshot(this.container, async ({ db }) => {
+      const live = await loadAdminAuthorityReadActor(db, this.actor, 'wechat_user.export');
+      if (live.divisionId !== 0 || (live.level !== 0 && (!hasAdminPermission(live.keys, 'user.view')
+        || !hasAdminPermission(live.keys, 'statistic.view'))))
+        throw new AuthException('无权导出微信用户', ApiErrorCode.ERR_AUTH);
+      // Keep distinct official-account identities even when they share a UID.
+      // No profile, OpenID, contact, user tag or location leaves the database.
+      const w = wechatUser;
+      const rows = await db.select({ id: w.id, uid: w.uid, state: w.subscribe, subscribed: w.subscribeTime, added: w.addTime })
+        .from(w).innerJoin(user, eq(user.uid, w.uid))
+        .where(and(gt(w.id, 0), gt(w.uid, 0), eq(w.userType, 'wechat'), eq(w.isDel, 0), inArray(w.subscribe, [0, 1]),
+          sql`btrim(${w.openid}) <> ''`, eq(user.status, 1), eq(user.isDel, 0), isNull(user.deleteTime),
+          first ? between(w.id, first, last) : undefined,
+          params.has('uid') ? eq(w.uid, Number(params.get('uid'))) : undefined,
+          params.has('subscribe') ? eq(w.subscribe, Number(params.get('subscribe'))) : undefined))
+        .orderBy(desc(w.id)).limit(1001);
+      if (rows.length > 1000) throw new ValidateException('微信用户超过1000条，请缩小编号范围');
+      const stamp = shanghaiTimestamp(Math.floor(Date.now() / 1000)).replace(/\D/gu, '');
+      const output = legacyExportFile('微信用户_' + stamp, {
+        id: '微信记录ID', uid: '用户UID', subscribe: '关注状态', subscribe_time: '关注时间', add_time: '添加时间',
+      });
+      for (const row of rows) output.append([String(row.id), String(row.uid), row.state ? '已关注' : '未关注',
+        shanghaiTimestamp(row.subscribed), shanghaiTimestamp(row.added)]);
+      await assertAdminLegacyProductReadDeadline(db, this.actor);
+      return output.result;
+    }).catch(adminAuthorityWriteError);
+  }
 
   pickupStores(params: URLSearchParams) {
     for (const key of params.keys()) {
