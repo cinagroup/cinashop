@@ -170,6 +170,7 @@ it('checks the original action labels against the archived Admin source as well 
   expect(sha(Buffer.from(file.raw_utf8))).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
   const lines = file.raw_utf8.split('\n');
   for (const [line, path, label] of [
+    [554, 'diy/groom_list/:type', '获取推荐不同类型商品'],
     [615, 'export/wechatUser', '微信用户导出'],
     [627, 'export/storeMerchant', '提货点导出'],
     [1788, 'setting/get_version', '获取版权信息'],

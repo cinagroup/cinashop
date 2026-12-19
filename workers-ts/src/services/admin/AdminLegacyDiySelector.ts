@@ -41,14 +41,23 @@ function input(kind: Selector, raw: URLSearchParams) {
 const platformProduct = sql`p.id>0 AND p.pid=0 AND p.type=0 AND p.relation_id=0 AND p.mer_id=0
   AND p.is_del=0 AND p.is_show=1 AND p.is_verify=1 AND p.product_type BETWEEN 0 AND 4`;
 
-function rowsFor(kind: Selector, query: DiyListAuthorQuery) {
+// Match the storefront's five recommendation flags. The author sees only
+// catalog prices. A VIP promotion flag is distinct from purchase eligibility.
+const recommendations = new Map([
+  ['1', sql`p.is_best=1`], ['2', sql`p.is_hot=1`], ['3', sql`p.is_new=1`],
+  ['4', sql`p.is_benefit=1`], ['5', sql`p.is_vip=1`],
+]);
+
+function rowsFor(kind: Selector, query: DiyListAuthorQuery, type?: string) {
+  const flag = type === undefined ? undefined : recommendations.get(type);
+  if (type !== undefined && (!flag || kind !== 'products')) throw new ValidateException('推荐类型无效');
   if (kind === 'categories') return sql`SELECT c.id,c.cate_name AS name,c.sort,c.pic AS image,c.pid AS parent_id,c.level,
     EXISTS (SELECT 1 FROM store_product_category child WHERE child.pid=c.id AND ${publicCategoryIdentitySql('child')}) AS has_children
     FROM store_product_category c WHERE c.pid=${query.parent_id} AND ${publicCategoryIdentitySql('c')}`;
   const scope = query.parent_id
     ? sql`AND p.id IN (${publicCategoryRelationSelection(query.parent_id, 'cid')})` : sql``;
   return sql`SELECT p.id,p.store_name AS name,p.sort,p.image,p.price::text AS price,p.is_vip_product
-    FROM store_product p WHERE ${platformProduct} ${scope}`;
+    FROM store_product p WHERE ${platformProduct} ${scope} ${flag ? sql`AND ${flag}` : sql``}`;
 }
 
 type Row = { id: number; name: string; image: string; price?: string; is_vip_product?: number;
@@ -78,11 +87,11 @@ function project(row: Row, image_preview: string) {
 }
 
 export async function diyTargets(container: Container, actor: AdminAuthorityActor, appKey: string,
-  kind: Selector, parameters: URLSearchParams) {
+  kind: Selector, parameters: URLSearchParams, recommendationType?: string) {
   const query = input(kind, parameters);
   const { rows, count, references } = await authorized(container, actor, DISE_AUTHOR_SELECTION_PERMISSION, async ({ db }) => {
     if (query.parent_id) await validatePublicCategoryFilters(db, { cid: query.parent_id });
-    const source = rowsFor(kind, query);
+    const source = rowsFor(kind, query, recommendationType);
     // Search only the display fields being returned. A barcode or a private
     // product description must not become an implicit existence check.
     const filter = query.search

@@ -51,6 +51,7 @@ it('rejects each live request without an Admin token before opening any business
         if (param === ':type' && template === '/adminapi/setting/config/edit_new_build/:type') return 'city_deliver';
         if (param === ':type' && template === '/adminapi/marketing/promotions/save/:type/:id') return '3';
         if (param === ':type' && template === '/adminapi/setting/config/user/:type') return 'register';
+        if (param === ':type' && template === '/adminapi/diy/groom_list/:type') return '1';
         if (param === ':type' && template.includes('/diy/')) return 'color_change';
         return '1';
       });

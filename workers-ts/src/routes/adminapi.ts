@@ -1248,6 +1248,7 @@ adminapiRoutes.get("/setting/theme-style/request/:requestId", adminAuth, AdminTh
 adminapiRoutes.post("/setting/theme-style", adminAuth, AdminThemeSettings.save);
 adminapiRoutes.get('/config/product-category-style', adminAuth, AdminProductCategoryStyle.read);
 adminapiRoutes.get("/diy/get_category", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.categories);
+adminapiRoutes.get("/diy/groom_list/:type", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.recommendations);
 adminapiRoutes.get("/diy/get_product", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.products);
 adminapiRoutes.get("/diy/get_by_category", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.byCategory);
 adminapiRoutes.get("/diy/newcomer_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.newcomers);

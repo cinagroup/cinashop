@@ -515,6 +515,12 @@ export function legacyReportPermission(method: string, path: string): string | n
       || (/^[1-9][0-9]{0,9}$/u.test(suffix) && Number(suffix) <= 2_147_483_647);
     return valid && (verb === 'POST' || verb === 'DELETE') ? 'wechat_content.manage' : null;
   }
+  const groom = '/adminapi/diy/groom_list/';
+  if (path.startsWith(groom)) {
+    const type = path.slice(groom.length);
+    return (type === ':type' || /^[1-5]$/u.test(type)) && ['GET', 'HEAD'].includes(method.toUpperCase())
+      ? 'dise.author_selection_view' : null;
+  }
   const themeRead = '/adminapi/diy/get_color_change/';
   if (path.startsWith(themeRead)) {
     const type = path.slice(themeRead.length);
