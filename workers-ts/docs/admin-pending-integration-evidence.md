@@ -76,10 +76,10 @@
 | `app/wechat/kefu`，11 | 399–419。[客服身份边界](admin-wechat-kefu-legacy-evidence.md)区分账号目录、表单、增改删及启停、代登录和私聊。缺商户归属、人员管理或监督权限及脱敏合同。管理员令牌不能替代客服身份。 |
 | `app/wechat/{speechcraft,speechcraftcate}`，3 | 445、455 的两项 create 和分类 edit。[话术合同](admin-speechcraft-legacy-write-contract.md)记录当前浏览器初始化表单。缺服务端表单字段、规则和提交动作。 |
 
-## 短信和服务平台仍缺依据的 34 项
+## 短信和服务平台仍缺依据的 32 项
 
 - **notify/sms 原有 14 项，剩余 12 项**。第 117 批依据服务源码和旧调用补入[申请表单读取](admin-legacy-notification-catalog.md#短信模板申请表)。第 136 批依据路由、旧调用、安装表注释及当前写入端补入[短信发送记录](admin-legacy-notification-catalog.md#短信发送记录)。1289–1301 中的 config、data、is_login、logout、captcha、register 要区分提供方登录、数据查询和本地通知。[当前短信配置](../src/controllers/api/v1/AdminNotificationController.ts#L149)仅展示就绪度，禁止后台写入或回显凭据。发送记录只读本地审计状态。旧版完整响应和远端账单范围仍未证实。1303、1307、1309 的 temp 列表、提交和 public_temp 仍缺可核对的服务商请求、回执及申请状态合同。1311–1315 的 number、price、pay_code 缺套餐、报价和支付订单合同。
-- **serve 共 22 项**。1689–1707 的登录、验证码、注册、快递开通、账号、套餐、付款及两项开通，1709–1717 的签名、短信模板和申请记录及服务账单，1719–1723 的 dump_open、export_all、export_temp，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。[1729、1731](../audit/legacy-route-authority.json#L11122) 指向 `SystemConfig`。旧[控制器](../audit/wechat-base-author-source-binding-20261027.json#L76)第 215 至 223 行的 GET 按 `tab_id` 取表单，缺参默认 1。[配置服务](../audit/wechat-base-author-source-binding-20261027.json#L83)第 63 至 66、902 至 904、913 至 933 行将 `serve` 提交地址映射至 `/serve/sms_config/save_basics`，`checkParam` 按分类英文名 `short_letter_switch` 检查字段。签入的安装元数据没有该英文名，分类 18 的 `system_sms` 属账号与密钥，不能替代。尚未证明旧保存入口实际调用此检查，短信开关字段、授权、缓存与消费方仍待核对，遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
+- **serve 原有 22 项，剩余 20 项**。第 156 批接入[一号通物流公司与模板目录](#一号通物流公司与模板目录)。1689–1707 的登录、验证码、注册、快递开通、账号、套餐、付款及两项开通，1709–1717 的签名、短信模板和申请记录及服务账单，1719 的 dump_open，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。[1729、1731](../audit/legacy-route-authority.json#L11122) 指向 `SystemConfig`。旧[控制器](../audit/wechat-base-author-source-binding-20261027.json#L76)第 215 至 223 行的 GET 按 `tab_id` 取表单，缺参默认 1。[配置服务](../audit/wechat-base-author-source-binding-20261027.json#L83)第 63 至 66、902 至 904、913 至 933 行将 `serve` 提交地址映射至 `/serve/sms_config/save_basics`，`checkParam` 按分类英文名 `short_letter_switch` 检查字段。签入的安装元数据没有该英文名，分类 18 的 `system_sms` 属账号与密钥，不能替代。尚未证明旧保存入口实际调用此检查，短信开关字段、授权、缓存与消费方仍待核对，遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
 
 本页使用已签入的审计、文档、TypeScript 和调用端证据。上述缺口未改为退役、受控不可用或空实现。
 
@@ -103,3 +103,18 @@
 - [共享授权流程](../src/services/admin/AdminAuthorizedImage.ts)在处理前后重新确认权限。在锁内复核管理员和会话，附件记录与操作日志同事务提交，确认回滚时清理本次写入的对象。网络图片保留独立授权及来源检查。
 - [调用端](../../view/admin-ts/src/api/configImage.ts)只接受同一附件的 `att_id`、`url`、`canonical_url` 与签名预览 `src`。预览仅用于展示，表单保留 `/api/assets/<id>`，仍需点击保存才写设置。切换账号、目标或关闭选择框会丢弃过期回执。无专用权限的账号沿用素材库手动选图流程，直接上传失败不会自动改用其他接口。
 - [合成测试](../test/admin-config-image-http.test.ts)覆盖 HTTP、授权变更、事务失败、对象清理和设置页联调。使用模拟存储与图片服务，不证明线上绑定或真实编解码器可用。
+
+## 一号通物流公司与模板目录
+
+[路由清单](../audit/legacy-route-authority.json)中的 1721 和 1723 行分别指向 `v1.serve.Export/getExportAll` 和 `getExportTemp`。[已提交的 setting.js 及快递 SDK](../audit/express-author-source-binding-20261026.json)中 `exportAllApi()` 无参数，`exportTempApi(params)` 转发查询，SDK 的 `express()` 默认不筛选类型，`temp(string $com)` 按快递公司编码查模板。见[固定来源核对](../test/legacy-api-continuation-ledger.test.ts)。没有取得旧控制器完整响应样本，当前[后台请求模块](../../view/admin-ts/src/api/serveExpress.ts)采用一号通目录的嵌套数组结构，未新增管理页面。
+
+| 路径 | 独立授权 | 输入与成功信封中的 data |
+| --- | --- | --- |
+| GET `/adminapi/serve/export_all` | `serve_carriers.view` | 无查询参数。`{data:[{code,name}]}`，沿用一号通完整目录校验，最多 5000 家。仅返回编号和名称，剔除账号要求标志及服务商附加字段。 |
+| GET `/adminapi/serve/export_temp` | `serve_templates.view` | 唯一参数 `com` 是 1 至 50 位字母、数字、下划线或短横线。`{data:[{temp_id,title,pic}]}`，最多 100 个模板。预览可为空或无凭据、查询和片段的 HTTPS 地址，不代为抓取。 |
+
+[平台目录](../src/services/admin/AdminLegacyWaybillRead.ts)在外部请求前后分别用只读快照检查当前会话、有效权限和平台范围。普通管理员还需 `express.manage` 和 `waybill.manage`，数字菜单不授予目录专权。仅允许交互式 GET，禁止缓存、预取、跨主体和请求正文。凭据只经 Worker 绑定提供，配置缺失返回 503，服务商错误、重复编号或异常内容返回 502，不转发错误原文。
+
+[快递服务](../src/services/waybill/CrmebOnePassWaybillProvider.ts)只访问固定的认证与目录接口。选择模板时可在同步快递公司、开启本地订单打印前查询，先核对平台 `config_export_siid`，为空则按 SDK 传 `version: v1.1`，不发送打印机编号。返回前比对设置版本，变动返回 409。订单发货和供应商模板入口仍要求各自的面单开关及有效承运人。没有同步、支付、开通、取号和写库。[隔离测试](../test/admin-serve-express-http.test.ts)使用合成 JWT、内存数据库和替身网络，未连接真实一号通。
+
+第 1719 行 `dumpIsOpen` 对应旧 `serveDumpOpen()`，语义为查询电子面单是否开通。SDK 第 181 至 184 行的 `open()` 会请求开通物流服务。本地打印开关、目录查询成功都无法证明远端开通状态。未取得独立状态接口和返回值合同，该项仍待补。

@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "ce4bfdf42c1aef86a6c104a518beeccf32404c929e4f976a0d1ca5434a70d071",
+  "adminRoutesSha256": "ac35196aaa5c1372acef851309a3694312f3ec22e34a09aa3880845c3691e64e",
   "supplierRoutesSha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3683,
-    "matched": 1726,
-    "executableMatched": 1705,
+    "ts": 3685,
+    "matched": 1728,
+    "executableMatched": 1707,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 162
+    "actionableMissing": 160
   },
   "adminClient": {
-    "callSites": 848,
-    "pathVariants": 886,
-    "registered": 886,
-    "executable": 886,
+    "callSites": 850,
+    "pathVariants": 888,
+    "registered": 888,
+    "executable": 888,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1745,
-        "matched": 1008,
-        "executableMatched": 993,
+        "ts": 1747,
+        "matched": 1010,
+        "executableMatched": 995,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 145
+        "actionableMissing": 143
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -332,6 +332,8 @@
         "GET /adminapi/product/user_label": "AdminLegacyProductSelection.labels",
         "GET /adminapi/refund/agree/:order_id": "AdminLegacyReturnApproval.platform",
         "GET /adminapi/refund/refund/:id": "AdminLegacyRefundForm.platformReview",
+        "GET /adminapi/serve/export_all": "AdminServeExpress.companies",
+        "GET /adminapi/serve/export_temp": "AdminServeExpress.templates",
         "GET /adminapi/setting/admin/logout": "AdminLegacyLogout.logout",
         "GET /adminapi/setting/city/:id/edit": "AdminCityDefinition.edit",
         "GET /adminapi/setting/city/add/:parent_id": "AdminCityDefinition.add",
@@ -714,8 +716,6 @@
         "GET /adminapi/queue/stop/wrong_queue/:id",
         "GET /adminapi/r",
         "GET /adminapi/serve/dump_open",
-        "GET /adminapi/serve/export_all",
-        "GET /adminapi/serve/export_temp",
         "GET /adminapi/serve/info",
         "GET /adminapi/serve/meal_list",
         "GET /adminapi/serve/open",
@@ -934,8 +934,6 @@
           "GET /adminapi/notify/sms/public_temp",
           "GET /adminapi/notify/sms/temp",
           "GET /adminapi/serve/dump_open",
-          "GET /adminapi/serve/export_all",
-          "GET /adminapi/serve/export_temp",
           "GET /adminapi/serve/info",
           "GET /adminapi/serve/meal_list",
           "GET /adminapi/serve/open",

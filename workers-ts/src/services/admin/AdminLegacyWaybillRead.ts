@@ -1,8 +1,9 @@
 import { requireActiveSupplier, supplierSelector } from './AdminSupplierOrderScope';
 import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
-import { checkedWaybillCatalog, readSheetDefaults, requestedCarrier, templateSource } from '@/services/waybill/LegacyWaybillRead';
-import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
+import { listCrmebOnePassExpressCatalog, WaybillConfigurationError } from '@/services/waybill/CrmebOnePassWaybillProvider';
+import { platformCatalogSource, checkedWaybillCatalog, readSheetDefaults, requestedCarrier, templateSource } from '@/services/waybill/LegacyWaybillRead';
+import { ApiException, ServiceUnavailableException, ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { hasAdminPermission } from './AdminPermissionService';
@@ -53,4 +54,35 @@ export async function supplierWaybillTemplates(container: Container, actor: Admi
     const supplier = await requireActiveSupplier(tx, scope.supplierId);
     return { ...await templateSource(tx, scope, code), supplier };
   }, delegated));
+}
+
+// Independent of order fulfilment. Never synchronize the local carrier table,
+// enable logistics or create an order when browsing the provider directory.
+const directoryGrants = ['express.manage', 'waybill.manage'];
+
+export async function serviceCarriers(container: Container, actor: AdminAuthorityActor, env: Env, query: URLSearchParams) {
+  if (query.size) throw new ValidateException('物流公司目录不接受查询参数');
+  const authorize = () => snapshot(container, actor, 'serve_carriers.view', async () => undefined, directoryGrants);
+  await authorize();
+  let companies;
+  try {
+    const rows = await listCrmebOnePassExpressCatalog({
+      accessKey: env.CRMEB_ONEPASS_ACCESS_KEY, secretKey: env.CRMEB_ONEPASS_SECRET_KEY,
+    });
+    companies = rows.map(({ code, name }) => {
+      if (/[<>\p{Cf}]/u.test(name)) throw Error('invalid carrier');
+      return { code, name };
+    });
+  } catch (error) {
+    if (error instanceof WaybillConfigurationError) throw new ServiceUnavailableException('平台物流服务配置不可用');
+    throw new ApiException('平台物流公司目录读取失败', 502);
+  }
+  await authorize();
+  return { data: companies };
+}
+
+export async function serviceTemplates(container: Container, actor: AdminAuthorityActor, env: Env, query: URLSearchParams) {
+  const code = requestedCarrier(query);
+  return checkedWaybillCatalog(env, () => snapshot(container, actor, 'serve_templates.view',
+    tx => platformCatalogSource(tx, code), directoryGrants));
 }

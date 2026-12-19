@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 905426, sha256: '1638f0c628d3ac62301bbcfac79e6a8ee8d74b094ee66f85aee8ebe01a5972e4',
-    gitBlobSha1: '394a4b58b235cf87763321fe48e6a2eed6f6d7d7',
+    bytes: 906567, sha256: '5527ec9e2cba9b21d7fedec0397f771f31d44f4741d758f66a3d997cac9826d1',
+    gitBlobSha1: '9b5ee64ae6c02746e267d6f4631c61a4c45c652e',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const expressClient = 'view/admin-ts/src/api/serveExpress.ts';
+  const directory = report.calls.filter(row => row.source === expressClient);
+  if (JSON.stringify(directory.map(row => row.matchedHandler)) !== JSON.stringify(['AdminServeExpress.companies',
+    'AdminServeExpress.templates']) || report.frontendSources.filter(row => row.file === expressClient).length !== 1)
+    throw Error('Service logistics directory client differs');
+  report.calls = report.calls.filter(row => row.source !== expressClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== expressClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key] -= 2;
   const groupClient = 'view/admin-ts/src/api/groupDefinition.ts';
   const groups = report.calls.filter(row => row.source === groupClient);
   if (JSON.stringify(groups.map(row => row.matchedHandler)) !== JSON.stringify(['AdminLegacyGroupCatalog.createForm',

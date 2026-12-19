@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/serve/export_all', group: 'waybill', key: 'serve_carriers.view', label: '查询平台一号通物流公司目录' },
+  { path: '/adminapi/serve/export_temp', group: 'waybill', key: 'serve_templates.view', label: '查询平台一号通物流模板目录' },
   { path: '/adminapi/setting/config/upload', group: 'config', key: 'config_image_upload.manage', label: '上传商城基础配置图片', method: 'POST' },
   { path: '/adminapi/system/file', group: 'system', key: 'file_history.view', label: '查看历史文件校验快照' },
   { path: '/adminapi/setting/config/storage/domain/:id', group: 'attachment', key: 'storage_domain.manage', label: '维护停用的历史云存储域名' },

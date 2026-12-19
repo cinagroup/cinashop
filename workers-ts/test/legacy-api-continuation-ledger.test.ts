@@ -631,6 +631,22 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   expect(client.slice(682, 686)).toEqual(['export function orderBusinessApi() {', 'return request({', 'url: `/order/kuaidi_coms`,', "method: 'get'"]);
   expect(client.slice(694, 699)).toEqual(['export function orderPriceApi(data) {', 'return request({', 'url: `/order/price`,', "method: 'post',", 'data']);
   const sdk = source('express', 'crmeb/services/express/storage/Express.php', 'e3c1ecf0273b3363a92c2b1f6585256fddd65701e12275930ffad4faea8a13a9');
+  const settings = source('express','view/admin/src/api/setting.js','e1f1fe9d8889821e5b9b3ae95dd843168d142620a3fd783868f980474cb011f3');
+  expect(settings.slice(161,166)).toEqual(['export function exportTempApi(params) {','return request({',
+    'url: "serve/export_temp",','method: "get",','params,']);
+  expect(settings.slice(172,177)).toEqual(['export function exportAllApi() {','return request({',
+    'url: "serve/export_all",','method: "get",','});']);
+  for (const [path,line,action] of [['export_all',1721,'getExportAll'],['export_temp',1723,'getExportTemp']] as const)
+    expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/serve/' + path))
+      .toMatchObject({line,target:'v1.serve.Export/'+action});
+  expect(sdk[27]).toBe("const EXPRESS_TEMP = 'v2/expr_dump/temp';");
+  expect(sdk[29]).toBe("const EXPRESS_LIST = 'v2/expr/express';");
+  expect(sdk[192]).toBe('public function temp(string $com)');
+  expect(sdk[195]).toBe("'com' => $com");
+  expect(sdk[198]).toBe("if (!sys_config('config_export_siid')) {");
+  expect(sdk[201]).toContain("httpRequest(self::EXPRESS_TEMP, $param, 'GET'");
+  expect(sdk[218]).toBe('$param = [];');
+  expect(sdk[221]).toContain("httpRequest(self::EXPRESS_LIST, $param,'GET')");
   expect(sdk[35]).toBe("const SHIPMENT_KUAIDI_NUMS = 'v2/shipment/get_kuaidi_coms';");
   expect(sdk[43]).toBe("const SHIPMENT_PRICE = 'v2/shipment/price';");
   expect(sdk[64]).toBe("$list = $this->accessToken->httpRequest(self::SHIPMENT_KUAIDI_NUMS, [], 'GET');");

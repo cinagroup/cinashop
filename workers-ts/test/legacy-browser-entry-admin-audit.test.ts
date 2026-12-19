@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('edc8ac99606bf27b9ba14bd0396ba9815741e8d32adf08732f80a9eb6e81635b');
+  expect(sha(prior)).toBe('d510e3a9f8e616874707d28c648d06105522038ece706233206cf70c363d7315');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,21 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const directory = 'view/admin-ts/src/api/serveExpress.ts';
+  expect(current.counts).toStrictEqual({ callSites: 850, pathVariants: 888, registered: 888, executable: 888,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === directory)).toStrictEqual([
+    { file: directory, sha256: sha(readFileSync(resolve(root, directory))) },
+  ]);
+  expect(current.calls.filter(row => row.source === directory)).toStrictEqual([
+    { method:'GET', path:'/serve/export_all', line:24, matchedRoute:'/serve/export_all', matchedHandler:'AdminServeExpress.companies',
+      source:directory, registered:true, availability:'executable' },
+    { method:'GET', path:'/serve/export_temp', line:39, matchedRoute:'/serve/export_temp', matchedHandler:'AdminServeExpress.templates',
+      source:directory, registered:true, availability:'executable' },
+  ]);
+  current.calls = current.calls.filter(row => row.source !== directory);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== directory);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 2;
   const groupClient = 'view/admin-ts/src/api/groupDefinition.ts';
   expect(current.counts).toStrictEqual({ callSites: 848, pathVariants: 886, registered: 886, executable: 886,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

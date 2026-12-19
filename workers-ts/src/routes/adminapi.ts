@@ -66,6 +66,7 @@ import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyN
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
 import * as AdminSupplierDelivery from '@/controllers/api/v1/AdminSupplierDeliveryController';
 import * as AdminLegacyMerchantShipment from '@/controllers/api/v1/AdminLegacyMerchantShipmentController';
+import * as AdminServeExpress from '@/controllers/api/v1/AdminServeExpressController';
 import * as AdminLegacyWaybill from '@/controllers/api/v1/AdminLegacyWaybillController';
 import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrderTrackingController';
 import * as AdminLegacyDiyCode from '@/controllers/api/v1/AdminLegacyDiyCodeController';
@@ -786,6 +787,8 @@ adminapiRoutes.get("/order/split_order/:id", privateExactAdminRead, adminAuth, A
 adminapiRoutes.get("/order/split_cart_info/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.splitCart);
 adminapiRoutes.get("/order/kuaidi_coms", privateExactAdminRead, adminAuth, AdminLegacyMerchantShipment.catalog);
 adminapiRoutes.post("/order/price", privateExactAdminWrite, adminAuth, AdminLegacyMerchantShipment.price);
+adminapiRoutes.get("/serve/export_all", privateExactAdminRead, adminAuth, AdminServeExpress.companies);
+adminapiRoutes.get("/serve/export_temp", privateExactAdminRead, adminAuth, AdminServeExpress.templates);
 adminapiRoutes.get("/order/sheet_info", privateExactAdminRead, adminAuth, AdminLegacyWaybill.sheetInfo);
 adminapiRoutes.get("/order/expr/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.expr);
 adminapiRoutes.get("/order/express/temp", privateExactAdminRead, AdminLegacyWaybill.requireCompany, adminAuth, AdminLegacyWaybill.templates);

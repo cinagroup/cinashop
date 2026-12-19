@@ -188,8 +188,15 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[cityRemoval]).toBe('AdminCityDefinition.remove');
   const groupRemoval = 'DELETE /adminapi/setting/group/:id';
   expect(ledger.surfaces.admin.addedExecutable[groupRemoval]).toBe('AdminLegacyGroupCatalog.remove');
-  expect(additions).toHaveLength(545);
-  const beforeGroupRemoval = additions.filter(([key]) => key !== groupRemoval);
+  const directory = new Map([
+    ['GET /adminapi/serve/export_all','AdminServeExpress.companies'],
+    ['GET /adminapi/serve/export_temp','AdminServeExpress.templates'],
+  ]);
+  for (const [key, handler] of directory) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(547);
+  const beforeDirectory = additions.filter(([key]) => !directory.has(key));
+  expect(beforeDirectory).toHaveLength(545);
+  const beforeGroupRemoval = beforeDirectory.filter(([key]) => key !== groupRemoval);
   expect(beforeGroupRemoval).toHaveLength(544);
   const beforeCityRemoval = beforeGroupRemoval.filter(([key]) => key !== cityRemoval);
   expect(beforeCityRemoval).toHaveLength(543);

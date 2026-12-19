@@ -18,7 +18,7 @@ const catalogFields = ['open', 'siid'];
 
 export type WaybillReadScope = { type: 'platform' } | { type: 'supplier'; supplierId: number };
 
-async function settings(tx: DbClient, scope: WaybillReadScope, fields: string[]) {
+async function readSettings(tx: DbClient, scope: WaybillReadScope, fields: string[]) {
   if (scope.type === 'supplier' && (!Number.isInteger(scope.supplierId) || scope.supplierId <= 0 || scope.supplierId > 2147483647))
     throw invalid();
   const prefix = scope.type === 'supplier' ? 'store_config_export_' : 'config_export_';
@@ -38,8 +38,26 @@ async function settings(tx: DbClient, scope: WaybillReadScope, fields: string[])
     result.set(row.name, value);
   }
   const get = (field: string) => result.get(prefix + field) ?? '';
-  if (!['1', 'true', 'on', 'yes'].includes(get('open').toLowerCase())) throw unavailable();
   return { get, revisions: rows.map(row => [row.name, row.revision]) };
+}
+
+async function settings(tx: DbClient, scope: WaybillReadScope, fields: string[]) {
+  const result = await readSettings(tx, scope, fields);
+  if (!['1', 'true', 'on', 'yes'].includes(result.get('open').toLowerCase())) throw unavailable();
+  return result;
+}
+
+// The service directory is used before syncing a carrier or enabling order
+// printing. Only the platform printer setting selects the provider protocol.
+export async function platformCatalogSource(tx: DbClient, code: string) {
+  if (!carrierCode.test(code)) throw invalid();
+  const { get, revisions } = await readSettings(tx, { type: 'platform' }, ['siid']);
+  return { company: { code }, revisions, cloudPrinterConfigured: configuredPrinter(get('siid')) };
+}
+
+function configuredPrinter(printer: string) {
+  if (printer && !/^[A-Za-z0-9]{10,50}$/u.test(printer)) throw unavailable();
+  return Boolean(printer);
 }
 
 async function carrier(tx: DbClient, by: { id: number } | { code: string }) {
@@ -65,9 +83,8 @@ export async function readSheetDefaults(tx: DbClient, scope: WaybillReadScope) {
 
 export async function templateSource(tx: DbClient, scope: WaybillReadScope, code: string) {
   const { get, revisions } = await settings(tx, scope, catalogFields);
-  const printer = get('siid');
-  if (printer && !/^[A-Za-z0-9]{10,50}$/u.test(printer)) throw unavailable();
-  return { company: await carrier(tx, { code }), revisions, cloudPrinterConfigured: Boolean(printer) };
+  const cloudPrinterConfigured = configuredPrinter(get('siid'));
+  return { company: await carrier(tx, { code }), revisions, cloudPrinterConfigured };
 }
 
 export function requireInteractiveCatalogRequest(request: Request) {
@@ -77,7 +94,7 @@ export function requireInteractiveCatalogRequest(request: Request) {
       || (headers.get('sec-fetch-dest') ?? 'empty') !== 'empty') throw new ValidateException('请在发货页面查询面单模板');
 }
 
-async function loadTemplates(env: Env, source: Awaited<ReturnType<typeof templateSource>>) {
+async function loadTemplates(env: Env, source: Awaited<ReturnType<typeof platformCatalogSource>>) {
   try {
     const raw = await listCrmebOnePassWaybillTemplates({
       accessKey: env.CRMEB_ONEPASS_ACCESS_KEY, secretKey: env.CRMEB_ONEPASS_SECRET_KEY,
@@ -105,7 +122,7 @@ export function requestedCarrier(query: URLSearchParams) {
   return code;
 }
 
-export async function checkedWaybillCatalog(env: Env, read: () => ReturnType<typeof templateSource>) {
+export async function checkedWaybillCatalog(env: Env, read: () => ReturnType<typeof platformCatalogSource>) {
   const before = await read();
   // Close the first read-only transaction before the external catalog lookup.
   // No order, carrier account, printer ID or sender details reach this call.
