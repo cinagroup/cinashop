@@ -351,6 +351,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::put('refund/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyRefundForm.' + handler);
   }
+  const smsRecord = '/adminapi/notify/sms/record';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === smsRecord))
+    .toMatchObject({ line: 1291, target: 'v1.notification.sms.SmsConfig/record' });
+  expect(lines[1290].trim()).toBe("Route::get('sms/record', 'v1.notification.sms.SmsConfig/record')->option(['real_name' => '短信发送记录']);");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + smsRecord]).toBe('AdminLegacyNotification.smsRecords');
   const diyCode = '/adminapi/diy/get_routine_code/:id';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === diyCode))
     .toMatchObject({ line: 560, target: 'v1.diy.Diy/getRoutineCode' });

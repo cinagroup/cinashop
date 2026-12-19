@@ -5,6 +5,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 export const legacyDirectActions = [
   { path: '/adminapi/product/copy_config', group: 'product', key: 'product_copy_config.view', label: '查看商品采集接口配置' },
   { path: '/adminapi/work/channel/code/client', group: 'enterprise_wechat', key: 'work_channel_clients.view', label: '查看企微渠道关联客户' },
+  { path: '/adminapi/notify/sms/record', group: 'notification', key: 'sms_record.view', label: '查看短信发送时间和记录状态' },
   { path: '/adminapi/notify/sms/temp/create', group: 'notification', key: 'sms_application_form.view', label: '查看短信模板申请表' },
   { path: '/adminapi/order/kuaidi_coms', group: 'waybill', key: 'shipment_catalog.view', label: '查询商家寄件业务类型' },
   { path: '/adminapi/order/price', group: 'waybill', key: 'shipment_quote.view', label: '查询商家寄件金额', method: 'POST' },

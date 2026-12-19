@@ -44,3 +44,12 @@
 [控制器](../src/controllers/api/v1/AdminLegacyNotificationController.ts)按当前动态表单约定返回 `title/action/method/rules`，使用相对于后台根路径的 `notify/sms/temp` 和 `POST`。尚无旧版完整序列化响应。此处只还原空表单，第 1307 行提交仍在待补清单。读取不依赖短信余额或服务商登录，不产生申请、模板或短信发送记录。
 
 本批为普通平台管理员设置独立 `sms_application_form.view` 并要求 `notification.view`。通知管理沿用通知查看继承关系，旧数字菜单不能替代独立权限。事业部和门店身份不可访问。鉴权后在可重复读的只读事务内重新检查当前身份与授权。拒绝正文、查询参数、租户及方法覆盖，HEAD 只返回响应头。成功及拒绝都禁用缓存。[合成 HTTP 测试](../test/admin-legacy-notification-http.test.ts)校验两份签入源码的 SHA-256、字段和权限，断言没有远程请求或目录写入。
+
+## 短信发送记录
+
+[旧路由及 setting.js](../audit/express-author-source-binding-20261026.json)第 1291 行和第 251 至 257 行分别明确发送记录查询与 smsRecordApi(params)。[安装 SQL](../audit/bargain-records-source-binding-20261027.json)第 1910 至 1921 行说明 eb_sms_record 的记录编号、发送时间与六种结果码。[目前的验证码流程](../src/services/message/SmsVerificationService.ts)在排队前记录 134，提交失败或放弃时记录 130，渠道接受后记录 100。100 不能证明手机已收到短信。旧版接口的完整响应及是否合入远端记录尚未证实。
+
+- [处理器](../src/controllers/api/v1/AdminLegacyNotificationController.ts)为 GET `/adminapi/notify/sms/record` 提供平台本地发送记录。非超管须有独立 sms_record.view 和 notification.view。数字菜单及模板申请权限不带出记录读取权。拒绝事业部、其他租户、方法覆盖、正文、重复和未知参数。HEAD 同权且无正文，响应禁止缓存。
+- 支持 page、limit（默认 1、20，每页最多 100，偏移最多 10000）、resultcode（100、130 至 134）、from 和 to（Unix 秒，含起点不含终点）。按发送时间、正整数主键降序。可重复读的只读快照内检查管理员、总数、当前页和会话时限。
+- data 包含 list、count、page、limit。每行仅含 id、add_time、resultcode、result。缺有效时间时返回 null，未知结果映射为 null 和“未知”。不以 uid 过滤或关联会员，旧表中该列是短信平台账号。SQL 不取此列、电话、短信正文、模板、IP 或平台记录号。无服务商登录、查询、发送及写入。
+- [合成 HTTP 测试](../test/admin-legacy-notification-http.test.ts)校验存档调用与字段定义、数据投影、同秒翻页、区间、授权变更和表不可读时的失败响应。

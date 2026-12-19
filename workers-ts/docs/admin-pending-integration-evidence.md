@@ -76,9 +76,9 @@
 | `app/wechat/kefu`，11 | 399–419。[客服身份边界](admin-wechat-kefu-legacy-evidence.md)区分账号目录、表单、增改删及启停、代登录和私聊。缺商户归属、人员管理或监督权限及脱敏合同。管理员令牌不能替代客服身份。 |
 | `app/wechat/{speechcraft,speechcraftcate}`，3 | 445、455 的两项 create 和分类 edit。[话术合同](admin-speechcraft-legacy-write-contract.md)记录当前浏览器初始化表单。缺服务端表单字段、规则和提交动作。 |
 
-## 短信和服务平台仍缺依据的 36 项
+## 短信和服务平台仍缺依据的 34 项
 
-- **notify/sms 原有 14 项，剩余 13 项**。第 117 批依据服务源码和旧调用补入[申请表单读取](admin-legacy-notification-catalog.md#短信模板申请表)。1289–1301 的 config、record、data、is_login、logout、captcha、register 要区分提供方登录、数据查询和本地通知。[当前短信配置](../src/controllers/api/v1/AdminNotificationController.ts#L149)仅展示就绪度，禁止后台写入或回显凭据。[短信记录表](../src/models/schema/supplier_application.ts#L42)含手机号、IP 和正文，无法证明旧 record 的数据源、范围或脱敏规则。1303、1307、1309 的 temp 列表、提交和 public_temp 仍缺可核对的服务商请求、回执及申请状态合同。1311–1315 的 number、price、pay_code 缺套餐、报价和支付订单合同。
+- **notify/sms 原有 14 项，剩余 12 项**。第 117 批依据服务源码和旧调用补入[申请表单读取](admin-legacy-notification-catalog.md#短信模板申请表)。第 136 批依据路由、旧调用、安装表注释及当前写入端补入[短信发送记录](admin-legacy-notification-catalog.md#短信发送记录)。1289–1301 中的 config、data、is_login、logout、captcha、register 要区分提供方登录、数据查询和本地通知。[当前短信配置](../src/controllers/api/v1/AdminNotificationController.ts#L149)仅展示就绪度，禁止后台写入或回显凭据。发送记录只读本地审计状态。旧版完整响应和远端账单范围仍未证实。1303、1307、1309 的 temp 列表、提交和 public_temp 仍缺可核对的服务商请求、回执及申请状态合同。1311–1315 的 number、price、pay_code 缺套餐、报价和支付订单合同。
 - **serve 共 22 项**。1689–1707 的登录、验证码、注册、快递开通、账号、套餐、付款及两项开通，1709–1717 的签名、短信模板和申请记录及服务账单，1719–1723 的 dump_open、export_all、export_temp，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。[1729、1731](../audit/legacy-route-authority.json#L11122) 指向 `SystemConfig`。旧[控制器](../audit/wechat-base-author-source-binding-20261027.json#L76)第 215 至 223 行的 GET 按 `tab_id` 取表单，缺参默认 1。[配置服务](../audit/wechat-base-author-source-binding-20261027.json#L83)第 63 至 66、902 至 904、913 至 933 行将 `serve` 提交地址映射至 `/serve/sms_config/save_basics`，`checkParam` 按分类英文名 `short_letter_switch` 检查字段。签入的安装元数据没有该英文名，分类 18 的 `system_sms` 属账号与密钥，不能替代。尚未证明旧保存入口实际调用此检查，短信开关字段、授权、缓存与消费方仍待核对，遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
 
 本页使用已签入的审计、文档、TypeScript 和调用端证据。上述缺口未改为退役、受控不可用或空实现。

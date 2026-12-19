@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "8e461a9c5dadae7094fdea9028a39c7bc2ceb3074c4130a7d84835ca7512f7b4",
+  "adminRoutesSha256": "ce76b2efc92a905cc805a7ef79702e88a652eecdadf85fb0b5b273bd91345c1d",
   "supplierRoutesSha256": "36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3646,
-    "matched": 1690,
-    "executableMatched": 1669,
+    "ts": 3647,
+    "matched": 1691,
+    "executableMatched": 1670,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 198
+    "actionableMissing": 197
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1714,
-        "matched": 978,
-        "executableMatched": 963,
+        "ts": 1715,
+        "matched": 979,
+        "executableMatched": 964,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 175
+        "actionableMissing": 174
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -285,6 +285,7 @@
         "GET /adminapi/marketing/video/verify/:id/:verify": "AdminLegacyShortVideo.approve",
         "GET /adminapi/menus": "AdminLegacyHeader.menus",
         "GET /adminapi/menusList": "AdminLegacyHeader.searchMenus",
+        "GET /adminapi/notify/sms/record": "AdminLegacyNotification.smsRecords",
         "GET /adminapi/notify/sms/temp/create": "AdminLegacyNotification.smsApplicationForm",
         "GET /adminapi/order/delivery_order/info/:id": "AdminCityDeliveryRecords.detail",
         "GET /adminapi/order/delivery_order/list": "AdminCityDeliveryRecords.records",
@@ -682,7 +683,6 @@
         "GET /adminapi/notify/sms/number",
         "GET /adminapi/notify/sms/price",
         "GET /adminapi/notify/sms/public_temp",
-        "GET /adminapi/notify/sms/record",
         "GET /adminapi/notify/sms/temp",
         "GET /adminapi/order/delivery_order/cancelForm/:id",
         "GET /adminapi/order/refund_integral/:id",
@@ -947,7 +947,6 @@
           "GET /adminapi/notify/sms/number",
           "GET /adminapi/notify/sms/price",
           "GET /adminapi/notify/sms/public_temp",
-          "GET /adminapi/notify/sms/record",
           "GET /adminapi/notify/sms/temp",
           "GET /adminapi/serve/dump_open",
           "GET /adminapi/serve/export_all",
