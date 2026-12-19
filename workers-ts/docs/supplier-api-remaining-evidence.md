@@ -97,7 +97,7 @@
 | --- | --- | --- | --- |
 | 355 | `GET /supplierapi/order/no_refund/:id` | `Order/no_refund` | 已接入。按订单主键核对唯一待审申请和当前供应商的逐行预占，给出拒绝表单。 |
 | 357 | `PUT /supplierapi/order/no_refund/:id` | `Order/update_un_refund` | 已接入。仅按表单确认的申请主键释放数量，核对历史和通知，返回拒绝结果与重放标记。 |
-| 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | 缺退回抵扣积分或冲销赠分的方向、可退上限、表单控件和拆单分配口径。 |
+| 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | [三种积分账本与拆单条件](admin-pending-fulfillment-evidence.md#手动退积分的账本边界)已经区分。仍缺供应商手动可退种类、上限、表单控件和拆单分配口径。 |
 | 363 | `PUT /supplierapi/order/refund_integral/:id` | `Order/update_refund_integral` | 缺供应商改动积分账本的授权、数量依据、重复退款防护与审计。 |
 | 367 | `DELETE /supplierapi/order/del/:id` | `Order/del` | 缺可删除状态、供应商独立隐藏或全局删除的区分及履约、退款、发票历史保护。 |
 | 369 | `POST /supplierapi/order/dels` | `Order/del_orders` | 除单项删除缺口外，缺 ID 集合格式、跨租户混合提交拒绝规则和事务粒度。 |

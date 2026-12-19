@@ -155,6 +155,18 @@
 | 2356、2558 | `GET /adminapi/refund/agree/:order_id`<br>`GET /adminapi/supplier/refund/agree/:order_id` | 第一百三十批按[售后单号同意退货](#按售后单号同意退货)。普通 GET 只供核对，须带原确认信息方可改变退货阶段。 |
 | 2358、2560 | `PUT /adminapi/refund/remark/:id`<br>`PUT /adminapi/supplier/refund/remark/:id` | 最接近的低风险写。[移动平台备注](../src/services/admin/AdminMobileRefundService.ts#L349)以售后号 `order_id` 找未取消未删申请、更新并审计。[供应商调用](../../view/supplier-ts/src/api/supplier.ts#L1453)和[服务](../src/services/supplier/SupplierAfterSaleService.ts#L273)按申请行主键写 `remark`。尚缺桌面路径 `:id` 的标识证明与代管行范围。不得按号码和主键回退匹配，需在同一事务内锁定申请、订单和当前角色并记审计。 |
 
+## 手动退积分的账本边界
+
+[安装库存档](../audit/product-unit-author-source-binding-20261026.json)第 8804 至 8806 行分别列出退积分页面、GET 表单和 PUT 修改，未列字段或允许退回的种类。第 2360 至 2361 行区分 `use_integral` 和 `back_integral`，后者为给用户退回的积分。这个区分与[现有退款处理](../src/services/order/OrderRewardService.ts#L331)的抵扣返还一致。另有两种不能合并的处理。
+
+| 业务 | 现有证据 |
+| --- | --- |
+| 退回下单抵扣 | 按已完成退款和商品行核定目标，用 `back_integral` 与有效 `pay_product_integral_back` 已记账总数的较大值扣除已退部分。 |
+| 退回积分商品支付 | `pay_integral` 和 `order_integral_refund` 单独计算。 |
+| 撤回已发放的奖励 | 按发放事件核对已冲销的 `integral_refund`，方向为扣减。 |
+
+[拆单前置条件](../src/services/order/OrderSplitFinance.ts#L177)要求已返还抵扣积分为零。[退款商品拆分](../src/services/order/RefundOrderGeneration.ts#L169)还会冻结两种返还账单的原始 ID。直接按订单的剩余积分增加余额会改变后续拆分资格，也可能在商品退款时重复返还。尚需手动退积分的操作依据、可允许的业务阶段与上限，以及三种主体的授权。普通退款的按行返还不能据此记为六个独立入口已完成。
+
 ## 旧订单扫码整单核销
 
 [路由原文](../audit/legacy-route-authority.json)第 1340、2527 行均为 `write_order`。[调用快照](../audit/delivery-author-source-binding-20261026.json)中 `view/admin/src/api/order.js` 第 246 至 254 行的 `putWrite(data)` 将核销内容直接 POST 到 `/order/write`。[通知触发规则](php-ts-writeoff-batch-notices-20261103.md)区分旧扫码与后来的按单、卡项核销。未取得供应商旧表单、完整响应和会员码直接写入的证据。这里按订单核销码处理，会员码查单仍由[查询服务](../src/services/admin/AdminMobileFulfillmentService.ts)负责。
