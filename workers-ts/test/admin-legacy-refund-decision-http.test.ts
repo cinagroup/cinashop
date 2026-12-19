@@ -73,7 +73,7 @@ async function form(url = path, id = 100) {
     const result = await app.request(operations + operation, { method: 'POST', headers, body: JSON.stringify(value) }, f.env);
     return result.json();
   };
-  return { send, input, modern, tag };
+  return { send, input, modern, tag, key };
 }
 const receipts = () => f.db.select().from(adminRefundOperation);
 const role = (keys: string[]) => f.db.update(systemRole).set({ rules: keys.join(',') }).where(eq(systemRole.id, 1));
@@ -192,4 +192,133 @@ it('recovers admission only after the provider response is lost, even past the r
   await f.db.update(storeOrderRefundPayment).set({ requestTime: 1 }).where(eq(storeOrderRefundPayment.refundId, 28));
   expect(await send()).toMatchObject({ status: 200, data: { replayed: true, receipt: { outcome: 'provider-admitted' }, execution: null } });
   expect(WechatPayService.prototype.requestRefund).toHaveBeenCalledTimes(1);
+});
+
+const agreePath = '/adminapi/refund/agree/history_refund_28';
+const supplierAgreePath = '/adminapi/supplier/refund/agree/history_refund_28';
+const approvalPermissions = [...permissions, 'return_approval.manage'];
+async function agreement(url = agreePath, id = 100, extra: Record<string, string> = {}) {
+  const res = await app.request(url, { headers: { ...auth(id), ...extra } }, f.env);
+  expect(res.headers.get('Cache-Control')).toContain('no-store');
+  expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+  const result = await res.json<{ status: number; data: { confirmation: string } }>();
+  return { ...result, tag: res.headers.get('ETag') };
+}
+async function confirmReturn(url = agreePath, id = 100, key: string = crypto.randomUUID()) {
+  const preview = await agreement(url, id);
+  expect(preview).toMatchObject({ status: 200, tag: expect.stringMatching(/^"[a-f0-9]{64}"$/u),
+    data: { refund_id: 28, order_no: 'history_order_28', refund_price: '5.00', refund_num: 1, action: 'return',
+      requires_confirmation: true, requires_idempotency_key: true, confirmation: expect.stringMatching(/^return:[012]:[a-f0-9]{64}$/u) } });
+  expect(JSON.stringify(preview)).not.toMatch(/内部备注|本地读取|uid|address|phone|authVersion/iu);
+  return { 'If-Match': preview.tag!, 'Idempotency-Key': key, 'X-Confirm-Return': preview.data.confirmation };
+}
+
+it('uses public refund numbers, explicit confirmation and the modern receipt without paying or re-reserving', async () => {
+  expect(requiredAdminPermission('GET', agreePath)).toBe('return_approval.manage');
+  expect(requiredAdminPermission('GET', supplierAgreePath)).toBe('supplier_return_approval.manage');
+  for (const verb of ['PUT', 'POST', 'HEAD', 'DELETE']) expect(requiredAdminPermission(verb, agreePath)).toBeNull();
+  const before = await f.snapshot();
+  const { modern, key } = await form();
+  const headers = await confirmReturn(agreePath, 100, key);
+  expect(await f.snapshot()).toEqual(before);
+  expect(await receipts()).toEqual([]);
+  const result = await agreement(agreePath, 100, headers);
+  expect(result).toMatchObject({ status: 200, data: { replayed: false, receipt: { outcome: 'return-approved' } } });
+  expect(await agreement(agreePath, 100, headers)).toMatchObject({ status: 200, data: { replayed: true } });
+  expect(await modern('receipt', { version: 'admin-refund-operation-v1' })).toMatchObject({ data: { receipt: { outcome: 'return-approved' } } });
+  expect(await modern('execute/28')).toMatchObject({ status: 200, data: { replayed: true, receipt: { outcome: 'return-approved' } } });
+  const [record] = await receipts();
+  expect(record).toMatchObject({ requestKey: headers['Idempotency-Key'], refundId: 28, adminId: 100 });
+  expect(await receipts()).toHaveLength(1);
+  expect(await f.statuses()).toMatchObject([{ oid: 28, changeType: 'agree_refund_return' }]);
+  expect(await f.db.select().from(storeOrderRefund).where(eq(storeOrderRefund.id, 28)))
+    .toMatchObject([{ refundType: 4, refundedPrice: '0.00' }]);
+  expect(await f.db.select().from(storeOrder).where(eq(storeOrder.id, 28))).toMatchObject([{ refundType: 4, refundStatus: 1 }]);
+  const shipping = await f.app.request('/api/order/refund/express', { method: 'POST',
+    headers: { 'x-fixture-user': '11', 'content-type': 'application/json' },
+    body: JSON.stringify({ id: 28, refund_express: 'LOCAL-RETURN-28', refund_express_name: '本地快递甲',
+      refund_phone: '000000', refund_explain: '寄回', refund_img: [] }) }, f.env);
+  expect(await shipping.json()).toMatchObject({ status: 200 });
+  expect(await agreement(agreePath, 100, headers)).toMatchObject({ status: 200, data: { replayed: true } });
+  expect(await f.db.select().from(storeOrderRefund).where(eq(storeOrderRefund.id, 28)))
+    .toMatchObject([{ refundType: 5, refundExpress: 'LOCAL-RETURN-28', refundedPrice: '0.00' }]);
+  expect(await f.db.select().from(storeOrderRefundPayment)).toEqual([]);
+  expect(WechatPayService.prototype.requestRefund).not.toHaveBeenCalled();
+});
+
+it('refuses partial confirmations, stale versions, financial decisions, ambiguous numbers and prefetch requests', async () => {
+  const headers = await confirmReturn();
+  const before = await f.snapshot();
+  for (const extra of [
+    { 'If-Match': headers['If-Match'] }, { 'Idempotency-Key': headers['Idempotency-Key'] },
+    { ...headers, 'X-Confirm-Return': headers['X-Confirm-Return'].replace('return:0:', 'return:2:') },
+    { ...headers, 'X-Confirm-Return': 'yes' }, { ...headers, 'If-Match': '"' + 'a'.repeat(64) + '"' },
+    { ...headers, 'X-Supplier-Id': '7' }, { ...headers, 'Sec-Purpose': 'prefetch' },
+    { ...headers, 'X-Refund-Operation-Scope': 'v1:admin:101' }, { ...headers, 'X-HTTP-Method-Override': 'POST' },
+  ]) expect((await agreement(agreePath, 100, extra as Record<string, string>)).status).not.toBe(200);
+  for (const suffix of ['28', 'history_order_28', 'history_refund_21', 'history_refund_32', 'history_refund_28?agree=1',
+    'history_refund_%32%38', 'history_refund_29'])
+    expect((await agreement('/adminapi/refund/agree/' + suffix, 100, headers)).status).not.toBe(200);
+  await app.request(agreePath, { method: 'HEAD', headers: { ...auth(100), ...headers } }, f.env);
+  expect(await f.snapshot()).toEqual(before);
+  await f.db.update(storeOrderRefund).set({ remark: 'changed' }).where(eq(storeOrderRefund.id, 28));
+  expect((await agreement(agreePath, 100, headers)).status).toBe(412);
+  await f.db.update(storeOrderRefund).set({ orderId: 'history_refund_28' }).where(eq(storeOrderRefund.id, 29));
+  expect((await agreement()).status).toBe(404);
+  await f.db.update(storeOrderRefund).set({ orderId: '28', applyType: 1 }).where(eq(storeOrderRefund.id, 28));
+  expect((await agreement('/adminapi/refund/agree/28')).status).toBe(409);
+  expect(await receipts()).toEqual([]);
+  expect(await f.statuses()).toEqual([]);
+  expect(WechatPayService.prototype.requestRefund).not.toHaveBeenCalled();
+});
+
+it('requires the entire live approval role, refuses numeric aliases and shares an abandoned operation fence', async () => {
+  const url = '/adminapi/refund/agree/00029';
+  await f.db.update(storeOrderRefund).set({ orderId: '00029' }).where(eq(storeOrderRefund.id, 28));
+  await role(approvalPermissions);
+  const { modern, key } = await form(path, 101);
+  const headers = await confirmReturn(url, 101, key);
+  await f.db.insert(systemMenus).values({ id: 988, type: 1, authType: 2, access: 1, uniqueAuth: 'return_approval.manage',
+    apiUrl: 'refund/agree/<order_id>', methods: 'GET' });
+  for (const denied of [...approvalPermissions.map(key => approvalPermissions.filter(item => item !== key)), [...permissions, '988']]) {
+    await role(denied);
+    expect((await agreement(url, 101)).status).not.toBe(200);
+    expect((await agreement(url, 101, headers)).status).not.toBe(200);
+  }
+  await role(approvalPermissions);
+  expect((await agreement(url, 100, headers)).status).toBe(412);
+  expect(await receipts()).toEqual([]);
+  expect(await modern('abandon/28')).toMatchObject({ status: 200, data: { receipt: { outcome: 'abandoned' } } });
+  expect(await agreement(url, 101, headers)).toMatchObject({ status: 200, data: { replayed: true, receipt: { outcome: 'abandoned' } } });
+  expect(await f.statuses()).toEqual([]);
+});
+
+it('keeps managed approvals scoped, rechecks supplier state, and rolls back if the receipt cannot be persisted', async () => {
+  await f.db.insert(systemSupplier).values({ id: 7, supplierName: 'Synthetic' });
+  await f.db.update(storeOrder).set({ supplierId: 7 }).where(eq(storeOrder.id, 28));
+  await f.db.update(storeOrderCartInfo).set({ type: 2, relationId: 7, cartInfo: JSON.stringify({
+    uid: 11, oid: 28, product: { id: 70, relation_id: 7, supplier_id: 7 },
+  }) }).where(eq(storeOrderCartInfo.id, 28));
+  const cartInfo = await withTx(f.container, tx => reserveRefundQuantities(tx, { id: 28, uid: 11 }, [{ cartId: 2028, cartNum: 1 }]));
+  await f.db.update(storeOrderRefund).set({ supplierId: 7, cartInfo }).where(eq(storeOrderRefund.id, 28));
+  await role(approvalPermissions);
+  expect((await agreement(supplierAgreePath, 101)).status).not.toBe(200);
+  expect((await agreement(agreePath)).status).toBe(404);
+  await role(['order.view', 'refund.manage', 'supplier_' + read, 'supplier_' + grant, 'supplier_return_approval.manage']);
+  const stale = await confirmReturn(supplierAgreePath, 101);
+  await f.db.update(systemSupplier).set({ isShow: 0 });
+  expect((await agreement(supplierAgreePath, 101, stale)).status).not.toBe(200);
+  await f.db.update(systemSupplier).set({ isShow: 1 });
+  expect((await agreement(supplierAgreePath, 101, stale)).status).toBe(412);
+  const headers = await confirmReturn(supplierAgreePath, 101);
+  const before = await f.snapshot();
+  await f.exec("CREATE FUNCTION stop_approval() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test'; END $$; CREATE TRIGGER stop_approval BEFORE INSERT ON admin_refund_operation FOR EACH ROW EXECUTE FUNCTION stop_approval()");
+  expect((await agreement(supplierAgreePath, 101, headers)).status).not.toBe(200);
+  expect(await f.snapshot()).toEqual(before);
+  expect(await f.statuses()).toEqual([]);
+  expect(await receipts()).toEqual([]);
+  await f.exec('DROP TRIGGER stop_approval ON admin_refund_operation');
+  expect(await agreement(supplierAgreePath, 101, headers)).toMatchObject({ status: 200, data: { receipt: { outcome: 'return-approved' } } });
+  expect(await f.db.select().from(storeOrderCartInfo).where(eq(storeOrderCartInfo.id, 28))).toMatchObject([{ refundNum: 1 }]);
+  expect(WechatPayService.prototype.requestRefund).not.toHaveBeenCalled();
 });

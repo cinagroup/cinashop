@@ -32,6 +32,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/supplier/order/invoice/set/:id', group: 'invoice', key: 'supplier_invoice.manage', label: '平台处理供应商订单发票', method: 'POST' },
   { path: '/adminapi/user/user_level/read/:id', group: 'level', key: 'level_detail.view', label: '查看平台普通会员等级详情' },
   { path: '/adminapi/setting/get_version', group: 'config', key: 'copyright_settings.view', label: '平台版权展示配置' },
+  { path: '/adminapi/refund/agree/:order_id', group: 'refund', key: 'return_approval.manage', label: '自营同意买家寄回商品' },
+  { path: '/adminapi/supplier/refund/agree/:order_id', group: 'refund', key: 'supplier_return_approval.manage', label: '供应商同意买家寄回商品' },
   { path: '/adminapi/refund/refund/:id', group: 'refund', key: 'refund_review_submit.manage', label: '自营售后申请审批提交', method: 'PUT' },
   { path: '/adminapi/supplier/refund/refund/:id', group: 'refund', key: 'supplier_refund_review_submit.manage', label: '供应商售后申请审批提交', method: 'PUT' },
   { path: '/adminapi/refund/refund/:id', group: 'refund', key: 'refund_review_form.view', label: '自营售后申请审批表单' },
@@ -412,6 +414,13 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(deliveryExportPrefix)) {
     const valid = path === deliveryExportTemplate || deliveryExportTarget(path);
     return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'order_delivery.export' : null;
+  }
+  for (const [prefix, grant] of [['/adminapi/refund/agree/', 'return_approval.manage'],
+    ['/adminapi/supplier/refund/agree/', 'supplier_return_approval.manage']]) {
+    if (!path.startsWith(prefix)) continue;
+    const raw = path.slice(prefix.length);
+    const valid = raw === ':order_id' || (/^[\w-]{1,50}$/u.test(raw) && raw !== '0');
+    return valid && method.toUpperCase() === 'GET' ? grant : null;
   }
   for (const [prefix, grant] of [['/adminapi/order/write_update/', 'order_writeoff.manage'],
     ['/adminapi/supplier/order/write_update/', 'supplier_order_writeoff.manage']]) {

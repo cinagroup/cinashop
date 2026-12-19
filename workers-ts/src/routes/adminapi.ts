@@ -71,6 +71,7 @@ import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySele
 import * as AdminLegacyProductCopyConfig from '@/controllers/api/v1/AdminLegacyProductCopyConfigController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
 import * as AdminServiceDirectory from '@/controllers/api/v1/AdminLegacyServiceDirectoryController';
+import * as AdminLegacyReturnApproval from '@/controllers/api/v1/AdminLegacyReturnApprovalController';
 import * as AdminLegacyRefundDecision from '@/controllers/api/v1/AdminLegacyRefundDecisionController';
 import * as AdminLegacyRefundForm from '@/controllers/api/v1/AdminLegacyRefundFormController';
 import * as AdminWorkClientCount from '@/controllers/api/v1/AdminLegacyWorkClientCountController';
@@ -1002,6 +1003,7 @@ adminapiRoutes.get("/refund/list", adminAuth, AdminCrud.adminRefundList);
 adminapiRoutes.get("/refund/reason", AdminRefundReasonDefinitionCompatibility.privateResponse, adminAuth, AdminRefundReasonDefinitionCompatibility.reasons);
 adminapiRoutes.get("/refund/detail/:id", adminAuth, AdminCrud.adminRefundDetail);
 adminapiRoutes.get("/refund/settlement/:id", adminAuth, AdminCrud.adminRefundSettlement);
+adminapiRoutes.get("/refund/agree/:order_id", AdminLegacyReturnApproval.privateResponse, adminAuth, AdminLegacyReturnApproval.platform);
 adminapiRoutes.get("/refund/refund/:id", privateExactAdminRead, adminAuth, AdminLegacyRefundForm.platformReview);
 adminapiRoutes.put("/refund/refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyRefundDecision.platform);
 // Explicit Unavailable handler keeps route-parity from counting HTTP410 as a
@@ -1795,6 +1797,7 @@ adminapiRoutes.get("/supplier/order/invoice/list", privateExactAdminRead, adminA
 adminapiRoutes.get("/supplier/order/invoice_order_info/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.invoiceOrder);
 adminapiRoutes.put("/supplier/refund/remark/:id", privateExactAdminWrite, adminAuth, AdminLegacyRemark.supplierRefund);
 adminapiRoutes.get("/supplier/refund/list", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.refundList);
+adminapiRoutes.get("/supplier/refund/agree/:order_id", AdminLegacyReturnApproval.privateResponse, adminAuth, AdminLegacyReturnApproval.supplier);
 adminapiRoutes.get("/supplier/refund/refund/:id", privateExactAdminRead, adminAuth, AdminLegacyRefundForm.supplierReview);
 adminapiRoutes.put("/supplier/refund/refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyRefundDecision.supplier);
 adminapiRoutes.get("/supplier/refund/detail/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.refundDetail);

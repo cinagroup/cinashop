@@ -39,6 +39,20 @@
 
 [接口测试](../test/admin-supplier-delivery-reminder-http.test.ts)覆盖跨商户、拆单、权限变化、防重和写入异常回滚。[页面测试](../test/supplier-order-filters-frontend.test.ts)覆盖筛选与刷新后的标记。
 
+## 按售后单号同意退货
+
+[签入的路由原文](../audit/bargain-records-source-binding-20261027.json)第 2356 和 2558 行明确为商家同意、等待买家寄回。[原页面调查](admin-refund-legacy-retirement.md)确认旧订单列表调用 GET。[同名 Out 动作](../src/services/out/OutApiService.ts#L2654)以售后申请单号定位，并且与[供应商审批](../src/services/supplier/SupplierAfterSaleService.ts#L292)及[退货事务](../src/services/order/StoreOrderRefundService.ts#L1502)的状态转移一致。未取得旧 Admin 控制器的编号解析和完整响应，以下采用公开售后单号和显式二次确认。原页面的一次 GET 不会直接完成审批。退货地址仍由原售后流程读取，审批响应不披露收件人信息。
+
+| 当前会话 | GET 路径 | 新增直接权限 |
+| --- | --- | --- |
+| 平台自营 | `/adminapi/refund/agree/:order_id` | `return_approval.manage` |
+| 平台代管供应商 | `/adminapi/supplier/refund/agree/:order_id` | `supplier_return_approval.manage` |
+
+1. [入口](../src/controllers/api/v1/AdminLegacyReturnApprovalController.ts)只接受平台管理员，排除事业部。普通角色还需对应域的审批表单和提交直接权限、`refund.manage` 及订单查看权限。数字菜单不授予新动作。以 `X-Refund-Operation-Scope: v1:admin:<管理员ID>` 发送无正文、无查询的 GET。路径参数精确匹配 `store_order_refund.order_id`，包括纯数字和前导零。拒绝重复单号、错属及隐藏申请。没有按商品订单号或主键的回退。
+2. 展示返回的售后单号、原单号、数量、金额与待寄回动作。用户明确确认后向同一路径发送 GET，保留身份头，将 ETag 原样放入 `If-Match`，将 `data.confirmation` 原样放入 `X-Confirm-Return`，并设置独立 UUID v4 `Idempotency-Key`。确认信息绑定会话、业务域、版本、申请与原始决策状态。HEAD、预取和残缺的确认不允许写入。响应禁止缓存。
+3. [审批服务](../src/services/admin/AdminLegacyReturnApproval.ts)在只读快照中复核身份和单号。新提交在原订单、申请锁内复核权限、商品、数量、渠道和商家版本。单号只有普通索引，复核唯一性时另取售后表 SHARE ROW EXCLUSIVE NOWAIT 锁，有并发写入时可能拒绝操作。只允许申请类型 2 或 3、状态 0、1 或 2 进入等待寄回的状态 4。沿用[退货审批回执](admin-refund-operation-http.md)，审批历史、申请、订单和回执同一事务提交。无收货确认、支付渠道调用或退款结算。
+4. 同一操作者凭原请求重放，与现行操作协议共用原请求摘要和放弃标记。核实 `receipt.outcome` 为 `return-approved` 才能认定同意退货。`abandoned` 表示该操作已放弃。单号、会话、版本或权限变化后应先用原操作号按既有查询协议核对，不能另开操作强行重试。[合成 HTTP 测试](../test/admin-legacy-refund-decision-http.test.ts)覆盖两域、现代回执重放、供应商状态变化、数字菜单、错号、预取、重复单号和回执写入失败回滚。
+
 ## 按售后申请提交审批
 
 [路由快照](../audit/legacy-route-authority.json)确认两个 PUT 路径。只有 GET 包装和现行审批协议可核实，旧 PUT 的完整请求与响应样本仍缺。这里采用受限的版本化提交协议。旧页面无操作号的提交不兼容，现行后台及 GET 表单指向的操作地址不变。
@@ -138,7 +152,7 @@
 | 2360、2362、2562、2564 | `GET /adminapi/refund/refund/:id`<br>`PUT /adminapi/refund/refund/:id`<br>`GET /adminapi/supplier/refund/refund/:id`<br>`PUT /adminapi/supplier/refund/refund/:id` | [售后申请表单调用](../test/fixtures/php-admin-source/src/api/supplier.js#L270)与商品订单主动退款不同。[现行决策](admin-refund-operation-http.md)和[旧写退役记录](admin-refund-legacy-retirement.md)要求复核申请、阶段、金额、版本、操作号及渠道结果。第七十五批和第一百二十批分别接入[表单](#按售后申请核对审批表单)和[审批提交](#按售后申请提交审批)。受控拒绝 POST 另计。 |
 | 1382、1384、2503、2505 | `GET /adminapi/order/no_refund/:id`<br>`PUT /adminapi/order/no_refund/:id`<br>`GET /adminapi/supplier/order/no_refund/:id`<br>`PUT /adminapi/supplier/order/no_refund/:id` | [拒绝表单包装](../test/fixtures/php-admin-source/src/api/supplier.js#L282)只传 `id`。[退款预留](refund-quantity-reservation.md)规定拒绝时释放申请数量。缺订单与多个售后申请的唯一对应、拒绝原因和回执格式、代管主体及待执行支付冲突规则。 |
 | 1388、1390、2509、2511 | `GET /adminapi/order/refund_integral/:id`<br>`PUT /adminapi/order/refund_integral/:id`<br>`GET /adminapi/supplier/order/refund_integral/:id`<br>`PUT /adminapi/supplier/order/refund_integral/:id` | [退积分调用](../test/fixtures/php-admin-source/src/api/supplier.js#L292)证明表单入口。[按行退款](refund-line-finance.md)和[收益处理](refund-earned-income.md)涉及不同账目。缺退抵扣积分或撤回赠分、可退上限、拆分分摊、账本幂等及表单确认依据。 |
-| 2356、2558 | `GET /adminapi/refund/agree/:order_id`<br>`GET /adminapi/supplier/refund/agree/:order_id` | `agreeRefund` 是可能推进售后阶段的 GET。[供应商同类签收前决策](../src/services/supplier/SupplierAfterSaleService.ts#L292)使用事务。[平台决策](admin-refund-operation-http.md)保留版本与原请求恢复。缺 `order_id` 是售后号还是商品订单号、状态分支、退货地址和显式确认凭据，禁止把普通 GET 或 HEAD 当授权写入。 |
+| 2356、2558 | `GET /adminapi/refund/agree/:order_id`<br>`GET /adminapi/supplier/refund/agree/:order_id` | 第一百三十批按[售后单号同意退货](#按售后单号同意退货)。普通 GET 只供核对，须带原确认信息方可改变退货阶段。 |
 | 2358、2560 | `PUT /adminapi/refund/remark/:id`<br>`PUT /adminapi/supplier/refund/remark/:id` | 最接近的低风险写。[移动平台备注](../src/services/admin/AdminMobileRefundService.ts#L349)以售后号 `order_id` 找未取消未删申请、更新并审计。[供应商调用](../../view/supplier-ts/src/api/supplier.ts#L1453)和[服务](../src/services/supplier/SupplierAfterSaleService.ts#L273)按申请行主键写 `remark`。尚缺桌面路径 `:id` 的标识证明与代管行范围。不得按号码和主键回退匹配，需在同一事务内锁定申请、订单和当前角色并记审计。 |
 
 ## 旧订单扫码整单核销

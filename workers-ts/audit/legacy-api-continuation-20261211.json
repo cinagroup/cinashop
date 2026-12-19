@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "5ac48d1db4c17e65f8708020e723a3e06857b2df57a5f065b7cee02f8e60d547",
+  "adminRoutesSha256": "c47530ddb916c6b1ac87f09e06bda636d8c56729ea97513aa2c7465e58a92940",
   "supplierRoutesSha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3637,
-    "matched": 1681,
-    "executableMatched": 1660,
+    "ts": 3639,
+    "matched": 1683,
+    "executableMatched": 1662,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 207
+    "actionableMissing": 205
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1706,
-        "matched": 970,
-        "executableMatched": 955,
+        "ts": 1708,
+        "matched": 972,
+        "executableMatched": 957,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 183
+        "actionableMissing": 181
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -313,6 +313,7 @@
         "GET /adminapi/product/product/attrs/:id/:type": "AdminLegacyProductAttributes.typed",
         "GET /adminapi/product/product/check_activity/:id": "AdminLegacyProductActivity.check",
         "GET /adminapi/product/user_label": "AdminLegacyProductSelection.labels",
+        "GET /adminapi/refund/agree/:order_id": "AdminLegacyReturnApproval.platform",
         "GET /adminapi/refund/refund/:id": "AdminLegacyRefundForm.platformReview",
         "GET /adminapi/setting/admin/logout": "AdminLegacyLogout.logout",
         "GET /adminapi/setting/config": "AdminLegacyConfigDefinition.list",
@@ -392,6 +393,7 @@
         "GET /adminapi/supplier/order/split_cart_info/:id": "AdminLegacySupplierOrder.splitCart",
         "GET /adminapi/supplier/order/split_order/:id": "AdminLegacySupplierOrder.split",
         "GET /adminapi/supplier/order/status/:id": "AdminLegacySupplierOrder.status",
+        "GET /adminapi/supplier/refund/agree/:order_id": "AdminLegacyReturnApproval.supplier",
         "GET /adminapi/supplier/refund/detail/:id": "AdminLegacySupplierFinanceRead.refundDetail",
         "GET /adminapi/supplier/refund/list": "AdminLegacySupplierFinanceRead.refundList",
         "GET /adminapi/supplier/refund/refund/:id": "AdminLegacyRefundForm.supplierReview",
@@ -686,7 +688,6 @@
         "GET /adminapi/queue/del/wrong_queue/:id/:type",
         "GET /adminapi/queue/stop/wrong_queue/:id",
         "GET /adminapi/r",
-        "GET /adminapi/refund/agree/:order_id",
         "GET /adminapi/serve/dump_open",
         "GET /adminapi/serve/export_all",
         "GET /adminapi/serve/export_temp",
@@ -718,7 +719,6 @@
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/refund_integral/:id",
         "GET /adminapi/supplier/order/scan_list",
-        "GET /adminapi/supplier/refund/agree/:order_id",
         "GET /adminapi/supplier/supplier/login/:id",
         "GET /adminapi/system/backup",
         "GET /adminapi/system/backup/file_list",
@@ -905,7 +905,6 @@
           "GET /adminapi/order/delivery_order/cancelForm/:id",
           "GET /adminapi/order/hand/batch_delivery",
           "GET /adminapi/order/refund_integral/:id",
-          "GET /adminapi/refund/agree/:order_id",
           "GET /adminapi/store/erp/shop",
           "GET /adminapi/store/store/login/:id",
           "GET /adminapi/store/store/reset_admin/:id",
@@ -913,7 +912,6 @@
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/refund_integral/:id",
           "GET /adminapi/supplier/order/scan_list",
-          "GET /adminapi/supplier/refund/agree/:order_id",
           "GET /adminapi/supplier/supplier/login/:id",
           "POST /adminapi/order/delivery_order/cancel/:id",
           "POST /adminapi/order/open/refund/:id",
