@@ -84,6 +84,7 @@ import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentation
 import * as AdminLegacyCityDeliveryForm from '@/controllers/api/v1/AdminLegacyCityDeliveryFormController';
 import * as AdminLegacyUserSettings from '@/controllers/api/v1/AdminLegacyUserSettingsController';
 import * as AdminSupplierOrderEdit from '@/controllers/api/v1/AdminSupplierOrderEditController';
+import * as AdminLegacyBrokerageRates from '@/controllers/api/v1/AdminLegacyBrokerageRatesController';
 import * as AdminLegacyIntegralSettings from '@/controllers/api/v1/AdminLegacyIntegralSettingsController';
 import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
@@ -1901,6 +1902,8 @@ adminapiRoutes.get("/agent/stair/order", privateExactAdminRead, adminAuth, Admin
 adminapiRoutes.get("/agent/stair/order/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.orderStatistics);
 adminapiRoutes.get("/agent/stair/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stairStatistics);
 adminapiRoutes.get("/user/spread_list/:id", privateExactAdminRead, adminAuth, AdminPromoterDirectory.spread);
+adminapiRoutes.get("/agent/config/edit_basics", privateExactAdminRead, adminAuth, AdminLegacyBrokerageRates.form);
+adminapiRoutes.post("/agent/config/save_basics", privateExactAdminWrite, adminAuth, AdminLegacyBrokerageRates.save);
 adminapiRoutes.get("/agent/promoter/apply/list", privateExactAdminRead, adminAuth, PromoterApplicationController.adminList);
 adminapiRoutes.get("/agent/promoter/apply/examine/:id/:uid/:status", PromoterApplicationController.privateLegacyReview, adminAuth, PromoterApplicationController.adminExamine);
 adminapiRoutes.delete("/agent/promoter/apply/del/:id", privateExactAdminWrite, adminAuth, PromoterApplicationController.legacyDelete);

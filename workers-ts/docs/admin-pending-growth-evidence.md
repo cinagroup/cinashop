@@ -61,7 +61,7 @@
 | 245、249、251、253、255、257 | GET `index`、`statistics`、`stair`、`stair/statistics`、`stair/order`、`stair/order/statistics` | `adminSpreadList` 仅按推广人数筛选且带账号电话。[本人下级](promoter-people-contract.md)和[本人订单](promoter-orders-contract.md)在付款根单、履约子单和返佣口径上不同。管理员名单资格、层级、订单归属、筛选与指标分母待核。 |
 | 247、259、261 | PUT `spread`、`stair/delete_spread/:uid`、`stair/delete_system_spread/:uid` | 需区分解除一条关系与解除系统关系。绑定模式、循环关系防护、计数、历史归因及后续待结佣金的处理未证实。 |
 | 263、265、267 | GET `look_code`、`look_xcx_code`、`look_h5_code` | 目标用户、三种渠道的场景参数、生成或缓存副作用、素材归属和第三方取码边界不清。 |
-| 269、271、334 | GET `config/edit_basics`、POST `config/save_basics`、GET `promoter/mode/:type` | [基础配置来源](admin-marketing-config-legacy-source-20260930.md#L143)指出绑定模式变化可能触发重置任务。缺分销专用字段、授权、模式值及变更副作用。不能用任意配置键或假定 GET 只作查询。 |
+| 269、271、334 | GET `config/edit_basics`、POST `config/save_basics`、GET `promoter/mode/:type` | [基础配置来源](admin-marketing-config-legacy-source-20260930.md#L143)指出绑定模式变化可能触发重置任务。第八十三批已补[返佣设置子页](admin-legacy-brokerage-rates.md)两种方法。绑定模式、提现和独立的模式操作保留待核，不能假定模式 GET 只作查询。 |
 | 297、299 | GET `get_level_form`、POST `give_level` | [分销等级目录](admin-distributor-levels.md)能定义等级与任务，授予指定推广员的表单、名单、身份、现有任务记录及佣金生效时间另需确认。 |
 | 309、311、313、318 | GET `division/form/:uid`、`division_agent/form/:uid`、`division_staff/form/:uid`、`division/apply/examine/:id/:type` | [现有事业部控制器](../src/controllers/api/v1/AdminDivisionController.ts#L103)有角色详情、分角色提交与独立 POST 审核。缺新建 UID 约定、上级可选范围、比率与截止时间的表单规则，`applyExamine` 是表单还是直接审批也未证实。[推广员审核](admin-promoter-legacy-review-contract.md)属于另一实体。 |
 
