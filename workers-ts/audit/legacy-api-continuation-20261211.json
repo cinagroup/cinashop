@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "b52f773e79cc3395631b82e4614bef91838d16752e289f064aa58f68ca4a8b7f",
+  "adminRoutesSha256": "448c9bb384fbb5884474ac2e17abe059781c038f20e04a5e9f5e1183c3524f13",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3601,
-    "matched": 1645,
-    "executableMatched": 1624,
+    "ts": 3602,
+    "matched": 1646,
+    "executableMatched": 1625,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 243
+    "actionableMissing": 242
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1674,
-        "matched": 938,
-        "executableMatched": 923,
+        "ts": 1675,
+        "matched": 939,
+        "executableMatched": 924,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 215
+        "actionableMissing": 214
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -114,6 +114,7 @@
         "DELETE /adminapi/app/wechat_qrcode/del/:id": "AdminLegacyWechatQrcode.deleteChannel",
         "DELETE /adminapi/cms/category/:id": "AdminArticle.legacyRemoveCategory",
         "DELETE /adminapi/cms/cms/:id": "AdminArticle.legacyRemove",
+        "DELETE /adminapi/diy/del/:id": "AdminLegacyDiyDelete.remove",
         "DELETE /adminapi/marketing/activity_background/del/:id": "AdminDecorativeWrite.backgroundDelete",
         "DELETE /adminapi/marketing/activity_frame/del/:id": "AdminDecorativeWrite.frameDelete",
         "DELETE /adminapi/marketing/bargain/:id": "AdminBargainWrite.remove",
@@ -595,7 +596,6 @@
         "PUT /adminapi/work/welcome/:id"
       ],
       "actionableRemaining": [
-        "DELETE /adminapi/diy/del/:id",
         "DELETE /adminapi/finance/recharge/:id",
         "DELETE /adminapi/live/goods/del/:id",
         "DELETE /adminapi/order/del/:id",
@@ -868,24 +868,6 @@
           "POST /adminapi/system/timer/save",
           "POST /adminapi/system/timer/update/:id"
         ],
-        "admin-pending-growth-evidence.md": [
-          "DELETE /adminapi/diy/del/:id",
-          "DELETE /adminapi/product/product/thorough/:id",
-          "DELETE /adminapi/user/user/:id",
-          "GET /adminapi/agent/promoter/mode/:type",
-          "GET /adminapi/diy/get_routine_code/:id",
-          "GET /adminapi/diy/recovery/:id",
-          "GET /adminapi/diy/set_default_data/:id",
-          "GET /adminapi/product/copy_config",
-          "GET /adminapi/product/product/get_temp_keys",
-          "GET /adminapi/product/product/import_card",
-          "GET /adminapi/user/user/syncUsers",
-          "POST /adminapi/diy/save/[:id]",
-          "POST /adminapi/product/copy",
-          "POST /adminapi/product/crawl",
-          "POST /adminapi/product/crawl/save",
-          "POST /adminapi/product/import_erp_product"
-        ],
         "admin-recharge-legacy-reads.md": [
           "DELETE /adminapi/finance/recharge/:id"
         ],
@@ -970,6 +952,23 @@
           "PUT /adminapi/supplier/order/take/:id",
           "PUT /adminapi/supplier/order/write_update/:order_id",
           "PUT /adminapi/supplier/refund/refund/:id"
+        ],
+        "admin-pending-growth-evidence.md": [
+          "DELETE /adminapi/product/product/thorough/:id",
+          "DELETE /adminapi/user/user/:id",
+          "GET /adminapi/agent/promoter/mode/:type",
+          "GET /adminapi/diy/get_routine_code/:id",
+          "GET /adminapi/diy/recovery/:id",
+          "GET /adminapi/diy/set_default_data/:id",
+          "GET /adminapi/product/copy_config",
+          "GET /adminapi/product/product/get_temp_keys",
+          "GET /adminapi/product/product/import_card",
+          "GET /adminapi/user/user/syncUsers",
+          "POST /adminapi/diy/save/[:id]",
+          "POST /adminapi/product/copy",
+          "POST /adminapi/product/crawl",
+          "POST /adminapi/product/crawl/save",
+          "POST /adminapi/product/import_erp_product"
         ],
         "admin-pending-integration-evidence.md": [
           "DELETE /adminapi/setting/config/:id",

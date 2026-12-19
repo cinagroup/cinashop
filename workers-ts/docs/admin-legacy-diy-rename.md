@@ -27,9 +27,19 @@
 
 ## 相邻的删除和首页启用
 
-[原第 532、534 行](../audit/legacy-route-authority.json#L6459)中的 `DELETE /adminapi/diy/del/:id` 仍待补，`PUT /adminapi/diy/set_status/:id` 已按[切换首页合同](admin-legacy-diy-home.md)接入。
+[原第 532、534 行](../audit/legacy-route-authority.json#L6459)中的 `DELETE /adminapi/diy/del/:id` 已按[普通页面删除](#普通页面删除)接入，`PUT /adminapi/diy/set_status/:id` 已按[切换首页合同](admin-legacy-diy-home.md)接入。
 
-- [通用删除](../src/controllers/api/v1/AdminCrudController.ts#L2329)只软删、停用并更新版本。前台[按 ID 取页面与版本](../src/services/content/DiyHomeCompatibilityService.ts#L402)并未按删除或启停标志剔除目标。现有组件可保留微页引用，未找到完整反查、替换或阻止孤立链接的合同。单独软删不能证明前台页面失效。
-- 原路由标为“使用DIY模板”。第 105 批要求确认启用及前后两个页面的版本。前台首页按启用、类型 1、DIY 标志取一行，[导航读取](../src/services/product/PublicCatalogService.ts#L259)按未删和启用筛选并按 ID 倒序取一行，[另一页面读取](../src/services/content/V2PublicCompatibilityService.ts#L125)按 ID 正序选择。存在多个候选时拒绝切换。未改变这些读取与通用保存行为。
+- [通用删除](../src/controllers/api/v1/AdminCrudController.ts#L2329)只软删、停用并更新版本。第一百一十批同步修正[前台按 ID 取页面与版本](../src/services/content/DiyHomeCompatibilityService.ts#L402)仍展示已删除页面的问题。未删除的停用页继续支持显式编号读取。
+- 原路由标为“使用DIY模板”。第 105 批要求确认启用及前后两个页面的版本。前台首页按启用、类型 1、DIY 标志取一行，[导航读取](../src/services/product/PublicCatalogService.ts#L259)按未删和启用筛选并按 ID 倒序取一行，[另一页面读取](../src/services/content/V2PublicCompatibilityService.ts#L125)按 ID 正序选择。存在多个候选时拒绝切换。切换接口未改变通用保存行为。
 
 [合成专项](../test/admin-legacy-diy-rename-http.test.ts)使用隔离 PGlite、Hono、JWT 和真实角色解析，覆盖权限、目录取版本、前台读取、两次竞争提交、审计重放和触发器导致的回滚。竞争用例验证同一内存实例中的两个请求结果，不代表原生 PostgreSQL 多连接锁验收。
+
+## 普通页面删除
+
+[旧路由第 532 行](../audit/legacy-route-authority.json#L6460)确认 `DELETE /adminapi/diy/del/:id` 的目标是 `v1.diy.Diy/del`。[现行管理页](../../view/admin-ts/src/pages/content/DiseList.vue#L399)确认后按记录 ID 删除，期望空数据，继续使用现代入口。原 PHP 的完整校验和错误文案未确认。旧入口采用下列删除合同。
+
+- [旧入口](../src/controllers/api/v1/AdminLegacyDiyDeleteController.ts)只接受正整数路径，不收查询、租户覆盖或正文。调用者从 `GET /adminapi/diy/get_list` 取版本，确认删除时在 `If-Match` 中回传双引号包围的版本。版本只含字母、数字、下划线或连字符，最长 255。原调用者须补传请求头。普通平台管理员须有 `dise.manage` 和独立的 `diy_delete.manage`，数字菜单不产生新授权。
+- 只允许未启用、未删、`is_diy=1`、类型 1 或 2 且模板名严格为空的普通页。1 号、默认页、专用模板及范围外记录返回 404。锁定装修目录及页面链接表后检查版本和引用，冲突为 409。保留正文和素材，只修改删除标记、版本和更新时间。成功返回空数据，重复删除为 404。提交前验证审计、未改列摘要、引用、实时角色和会话，失败整体回滚。
+- 检查其他未删页面的 `value` 中[微页选项卡](../../view/uniapp-ts/src/utils/diyCarouselConfig.ts#L7)、`/pages/diy/detail` 和旧 `/pages/annex/special/index` 的 ID 链接，也检查 `page_link` 的网址、参数及示例。每类最多 2048 行，组件原文合计最多 400 万字节。超限或结构化组件无法解析时拒绝操作。不能保证识别其他业务表、脚本拼接或外站保存的链接。不会自动改写引用。
+- [前台读取器](../src/services/content/DiyHomeCompatibilityService.ts#L402)对已删页返回空数组和空版本，不以默认页代替。真正不存在的编号仍按旧规则回退到未删默认页。首页与版本选择也排除已删行。不会远程清除旧设备缓存或强制关闭已打开的页面。
+- [合成 HTTP 测试](../test/admin-legacy-diy-delete-http.test.ts)覆盖真实 JWT、角色、目录取版、页面读取、链接阻止、越权拒绝、竞争请求和延迟触发器回滚。单实例 PGlite 测试不证明原生多连接调度。未删除真实页面。

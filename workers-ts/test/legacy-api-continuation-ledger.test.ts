@@ -233,6 +233,10 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[1492]).toContain("Route::put('category/set_category/:id', 'v1.product.StoreProductCategory/set_category')");
   expect(lines[1492]).toContain("'real_name' => '商品分类快捷编辑'");
   expect(snapshot.surfaces.admin.addedExecutable['PUT ' + quick]).toBe('AdminProductCategories.quickEdit');
+  const deleteDiy = '/adminapi/diy/del/:id';
+  expect(routes.admin.find(row => row.method === 'DELETE' && row.path === deleteDiy)).toMatchObject({ line: 532, target: 'v1.diy.Diy/del' });
+  expect(lines[531].trim()).toBe("Route::delete('del/:id', 'v1.diy.Diy/del')->option(['real_name' => '删除DIY模板']);");
+  expect(snapshot.surfaces.admin.addedExecutable['DELETE ' + deleteDiy]).toBe('AdminLegacyDiyDelete.remove');
   const home = '/adminapi/diy/set_status/:id';
   expect(routes.admin.find(row => row.method === 'PUT' && row.path === home)).toMatchObject({ line: 534, target: 'v1.diy.Diy/setStatus' });
   expect(lines[533]).toContain("Route::put('set_status/:id', 'v1.diy.Diy/setStatus')");

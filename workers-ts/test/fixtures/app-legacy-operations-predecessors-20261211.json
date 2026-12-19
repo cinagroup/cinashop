@@ -2079,6 +2079,89 @@
       ]
     },
     {
+      "index": 3312,
+      "chunkStart": 3296,
+      "chunkEntriesSha256": "4780e3db2250a933f0fd4b4c0a54977a420cfab8cb928e9025cc9439e9a61c66",
+      "file": "workers-ts/src/services/content/DiyHomeCompatibilityService.ts",
+      "current": {
+        "bytes": 30394,
+        "sha256": "5ef344bf35e88f1e9379d1b5aa7ac95de99fd9109715183e7fc7d63aa54cb9e3",
+        "gitBlobSha1": "49131f9ca53f791c87f8bfcfb67bb691fdc6db1a"
+      },
+      "predecessor": {
+        "bytes": 30048,
+        "sha256": "8f9fdab36fdec7eba322db5b6df896376c3a2540e1e017e026c2038c96695110",
+        "gitBlobSha1": "3ca93be6917c64c7ce644942af3b9c145f2433de"
+      },
+      "inverseEdits": [
+        {
+          "offset": 12897,
+          "afterBytes": 33,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13395,
+          "afterBytes": 115,
+          "beforeUtf8": "        : and(eq(systemDise.status, 1), eq(systemDise.type, 1), eq(systemDise.isDiy, 1)),\n"
+        },
+        {
+          "offset": 13526,
+          "afterBytes": 146,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13761,
+          "afterBytes": 95,
+          "beforeUtf8": "        .where(eq(systemDise.templateName, \"default\")).limit(1);\n"
+        },
+        {
+          "offset": 13912,
+          "afterBytes": 38,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 14372,
+          "afterBytes": 48,
+          "beforeUtf8": "    const page = { ...row };\n"
+        },
+        {
+          "offset": 14793,
+          "afterBytes": 177,
+          "beforeUtf8": "        ? eq(systemDise.id, id)\n        : and(eq(systemDise.status, 1), eq(systemDise.type, 1), eq(systemDise.isDiy, 1)),\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+        "current": {
+          "bytes": 30048,
+          "sha256": "8f9fdab36fdec7eba322db5b6df896376c3a2540e1e017e026c2038c96695110",
+          "gitBlobSha1": "3ca93be6917c64c7ce644942af3b9c145f2433de"
+        },
+        "predecessor": {
+          "bytes": 29813,
+          "sha256": "45a3c771bec812b8a7926641d821a6a4ab31fd78e194a19fa10cff840777aad8",
+          "gitBlobSha1": "bc32df24def5fac6f1f08b2389134847984d9d67"
+        },
+        "inverseEdits": [
+          {
+            "offset": 1540,
+            "afterBytes": 77,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 17035,
+            "afterBytes": 130,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 17196,
+            "afterBytes": 28,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 3323,
       "chunkStart": 3296,
       "chunkEntriesSha256": "4780e3db2250a933f0fd4b4c0a54977a420cfab8cb928e9025cc9439e9a61c66",

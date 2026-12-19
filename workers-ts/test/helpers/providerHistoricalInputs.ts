@@ -293,6 +293,18 @@ export function projectCatalogueAddressHistoricalInput(file:string,source:string
 
 /** Accept the release image delivered by the complete existing historical reader. */
 export function projectMigrationMergeInput(file: string, source: string): string {
+  // Restore the precise pre-delete reader before applying the original
+  // checkpoint's independent avatar migration inverse.
+  if (file === 'workers-ts/src/services/content/DiyHomeCompatibilityService.ts') {
+    const data = readFileSync(resolve(import.meta.dirname, '../fixtures/app-legacy-operations-predecessors-20261211.json'));
+    type Member = Omit<Row, 'inverseEdits'> & { index: number; inverseEdits: {offset: number; afterBytes: number; beforeUtf8: string}[] };
+    const rows = (JSON.parse(decode(data)) as {members: Member[]}).members.filter(row => row.file === file);
+    if (rows.length !== 1 || rows[0].index !== 3312 || sha(Buffer.from(JSON.stringify(rows[0]))) !== 'e8ced587eb2e0ea684279352f0e1aee1c8008354bb402284391f28523e1be8d0')
+      throw Error('DIY reader predecessor differs');
+    const row = rows[0];
+    return reverse({ ...row, inverseEdits: row.inverseEdits.map(edit =>
+      ({ start: edit.offset, removeBytes: edit.afterBytes, restoreUtf8: edit.beforeUtf8 })) }, source);
+  }
   // These three physical Admin inputs were verified by their exact D291
   // early readports and the older independent reader chain before reaching
   // this merge gate. Admit only the complete already restored October image,
