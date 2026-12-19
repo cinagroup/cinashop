@@ -44,12 +44,13 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
   const name=relative(root,path).replace(/\\/g,'/');
-  // Level quick edits extend two complete October additions. Verify their
+  // Level quick edits and store-account protection extend October additions. Verify their
   // physical images and reverse only the reviewed edits for author proofs.
   if (accepted && (name === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts'
-    || name === 'workers-ts/test/admin-level-author.test.ts')) {
+    || name === 'workers-ts/test/admin-level-author.test.ts'
+    || name === 'workers-ts/src/services/admin/AdminStaffAuthorService.ts')) {
     if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
-      throw Error('Level author addition unexpectedly has a checkpoint inverse');
+      throw Error('Author addition unexpectedly has a checkpoint inverse');
     const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
     const previous = projectAdminLegacyOperationsPredecessor(name, physical);
     return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');

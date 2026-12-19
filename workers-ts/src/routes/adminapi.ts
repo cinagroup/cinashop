@@ -148,6 +148,7 @@ import * as AdminLegacyOutAccount from "@/controllers/api/v1/AdminLegacyOutAccou
 import * as AdminLegacyOutInterface from "@/controllers/api/v1/AdminLegacyOutInterfaceController";
 import * as AdminLegacyOutRead from "@/controllers/api/v1/AdminLegacyOutReadController";
 import * as AdminLegacyUserAssignment from "@/controllers/api/v1/AdminLegacyUserAssignmentController";
+import * as AdminStoreAccount from "@/controllers/api/v1/AdminStoreAdministratorController";
 import * as AdminErpShops from "@/controllers/api/v1/AdminErpShopController";
 import * as AdminLegacyPickupStore from "@/controllers/api/v1/AdminLegacyPickupStoreController";
 import * as AdminLegacyShippingTemplate from "@/controllers/api/v1/AdminLegacyShippingTemplateController";
@@ -857,6 +858,8 @@ adminapiRoutes.get("/merchant/store/author/attachment-options", adminAuth, Store
 adminapiRoutes.get("/merchant/store/author/regions", adminAuth, StoreAuthor.regions);
 adminapiRoutes.get("/merchant/store/author/map-config", adminAuth, StoreAuthor.mapConfig);
 adminapiRoutes.get("/merchant/store/address", adminAuth, StoreAuthor.legacyAddress);
+adminapiRoutes.get("/store/store/reset_admin/:id", privateExactAdminRead, adminAuth, AdminStoreAccount.form);
+adminapiRoutes.post("/store/store/reset_admin/:id", privateExactAdminWrite, adminAuth, AdminStoreAccount.reset);
 adminapiRoutes.get("/store/erp/shop", privateExactAdminRead, adminAuth, AdminErpShops.list);
 adminapiRoutes.get("/store/store", privateExactAdminRead, adminAuth, AdminLegacyPickupStore.list);
 adminapiRoutes.get("/store/store/get_info/:id", privateExactAdminRead, adminAuth, AdminLegacyPickupStore.detail);

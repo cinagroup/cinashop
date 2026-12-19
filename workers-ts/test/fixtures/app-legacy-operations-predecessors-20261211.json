@@ -2069,6 +2069,29 @@
       ]
     },
     {
+      "index": 3261,
+      "chunkStart": 3232,
+      "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+      "file": "workers-ts/src/services/admin/AdminStaffAuthorService.ts",
+      "current": {
+        "bytes": 21169,
+        "sha256": "5b3e3974baf6cdb5d965d05d70c17a633403d0814abfe877f41ef214cf33581f",
+        "gitBlobSha1": "2cd703af01fe02096638b5b10e3823043d515aeb"
+      },
+      "predecessor": {
+        "bytes": 20598,
+        "sha256": "f7f661143d1c7a7bd6ef06cb7ddb97cd78ed343e4b251ca2481e703691f85e7e",
+        "gitBlobSha1": "4f3845caef5ab470acf09be74429fa314decdd86"
+      },
+      "inverseEdits": [
+        {
+          "offset": 14662,
+          "afterBytes": 571,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 3265,
       "chunkStart": 3264,
       "chunkEntriesSha256": "63f527a23f6b75ee597404105f134a50e532db3b156a657aa98fec7e75b30e6b",

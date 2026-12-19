@@ -404,6 +404,12 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('refund_integral/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminOrderIntegral.' + handler);
   }
+  for (const [method, line, action, handler] of [['GET', 1231, 'resetAdminForm', 'form'], ['POST', 1233, 'resetAdmin', 'reset']] as const) {
+    const path = '/adminapi/store/store/reset_admin/:id', target = 'v1.store.SystemStore/' + action;
+    expect(routes.admin.find(row => row.method === method && row.path === path)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('store/reset_admin/:id', '" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminStoreAccount.' + handler);
+  }
   const shops = '/adminapi/store/erp/shop';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === shops))
     .toMatchObject({ line: 1223, target: 'v1.store.SystemStore/getErpShop' });
@@ -547,10 +553,17 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   }
   const storeController = source('store', 'app/controller/admin/v1/store/SystemStore.php',
     '40d0511d884d30acb6c1e1f3930c48b8eba96db406610eed362415bb0e858274');
+  expect(storeController[118]).toBe('public function resetAdminForm($id)');
+  expect(storeController[135]).toBe('public function resetAdmin(SystemStoreStaffServices $staffServices, $id)');
+  expect(storeController[165]).toContain("getOne(['account' => $data['account'], 'is_del' => 0])");
   expect(storeController[336]).toBe('public function getErpShop()');
   expect(storeController[338]).toBe('return $this->success($this->services->erpShopList());');
   const storeService = source('store', 'app/services/store/SystemStoreServices.php',
     'd35fcfed2f46dc8b30f53ea0a49222dcee57bf3c67ee08b842f70b51841b00c1');
+  expect(storeService[218]).toBe('public function storeAdminAccountForm(int $id)');
+  expect(storeService[223]).toContain("['store_id' => $storeInfo['id'], 'level' => 0, 'is_admin' => 1, 'is_manager' => 1, 'is_del' => 0]");
+  expect(storeService.slice(224, 228).map(line => line.split("'")[1])).toEqual(['staff_id', 'account', 'password', 'true_password']);
+  expect(storeService[228]).toContain("create_form('门店重置账号密码', $field, $this->url('/store/store/reset_admin/' . $id))");
   expect(storeService[236]).toBe('public function erpShopList()');
   expect(storeService[238]).toBe('[$page, $limit] = $this->getPageValue();');
   expect(storeService.slice(239, 241)).toEqual(["if (!sys_config('erp_open')) {", 'return [];']);

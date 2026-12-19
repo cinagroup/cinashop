@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/store/store/reset_admin/:id', group: 'store', key: 'store_account.manage', label: '创建或重置门店管理员账号' },
   { path: '/adminapi/store/erp/shop', group: 'store', key: 'erp_shop.view', label: '查询平台 ERP 门店目录' },
   { path: '/adminapi/order/refund_integral/:id', group: 'refund', key: 'order_integral_refund.manage', label: '核对和补退自营订单抵扣积分' },
   { path: '/adminapi/supplier/order/refund_integral/:id', group: 'refund', key: 'supplier_order_integral_refund.manage', label: '代管供应商补退订单抵扣积分' },
@@ -339,6 +340,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/setting/shipping_templates/save/:id', ['POST', 'shipping.manage']],
   ['/adminapi/setting/shipping_templates/del/:id', ['DELETE', 'shipping.manage']],
   ['/adminapi/agent/promoter/apply/del/:id', ['DELETE', 'distribution.manage']],
+  ['/adminapi/store/store/reset_admin/:id', ['POST', 'store_account.manage']],
   ['/adminapi/store/store/:id', ['POST', 'store.manage']],
   ['/adminapi/store/store/del/:id', ['DELETE', 'store.manage']],
   ['/adminapi/user/user_level/set_value/:id', ['PUT', 'level_field.manage']],

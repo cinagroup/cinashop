@@ -142,7 +142,7 @@
 | --- | --- | --- |
 | 1223 | `GET /adminapi/store/erp/shop` | 第 144 批依据已签入的旧服务接入[ERP 门店目录](#erp-门店目录)。读取平台授权的远端目录，未更改本地提货点和门店绑定。 |
 | 1229、2407 | `GET /adminapi/store/store/login/:id`<br>`GET /adminapi/supplier/supplier/login/:id` | [供应商目录合同](admin-supplier-directory-application-agreement-contract.md)明确旧空密码捷径可能绕过停用状态。[调用端](../test/fixtures/php-admin-source/src/api/supplier.js#L241)只有 GET。门店和供应商分别缺代登录授权、目标主账号停用检查、一次性交接、会话注销和审计，不签发替代令牌。 |
-| 1231、1233 | `GET /adminapi/store/store/reset_admin/:id`<br>`POST /adminapi/store/store/reset_admin/:id` | [提货点作者](php-ts-store-author-20261026.md)的目录写入不包含管理员凭据。缺可重置账号身份、验证码或二次确认、密码策略、旧会话失效和重置审计。表单不能指向现有门店资料保存。 |
+| 1231、1233 | `GET /adminapi/store/store/reset_admin/:id`<br>`POST /adminapi/store/store/reset_admin/:id` | 第 145 批已接入[门店管理员凭据](#门店管理员凭据)。独立授权和二次确认，仅写指定门店的管理员账号，不代登录。 |
 | 2467 | `GET /adminapi/supplier/order/delivery/list` | [平台配送员目录](../src/services/store/StoreOperationsService.ts#L731)不能证明平台代某供应商查询时可列的配送员。缺供应商和门店、人员及启用状态的联查规则，不能返回全平台姓名和电话。 |
 | 2534、2536 | `GET /adminapi/supplier/order/offline_scan`<br>`GET /adminapi/supplier/order/scan_list` | 两项均指向平台 `v1.order.OtherOrder`。[平台收银合同](admin-offline-order-read.md)的 `type=0/1` 区分原始码与海报，列表的 [`other_order.type=3`](../src/services/admin/AdminOfflineOrderReadService.ts#L88) 是独立线下消费。[表结构](../src/models/schema/paid_membership.ts#L87)含门店和店员，缺供应商外键。未证实供应商可见平台全量收款或共用收款入口，也没有供应商收款主体、码归属和结算凭据映射。不能直接复制平台码、拉取小程序码或将商品线下支付代入。 |
 
@@ -312,3 +312,13 @@
 - [服务](../src/services/admin/AdminErpShopDirectory.ts)在 ERP 关闭或未设开关时返回 `[]`。开启后，检查已安装的 ERP 生命周期表、权限与写入保护触发器，按平台应用及凭据指纹找到唯一未撤销的连接。只允许已授权的待绑定连接和有效连接，核实授权回调已消费、凭据状态与期限、店铺观测摘要和已有门店、供应商绑定。门店管理员可在绑定前选择店铺，查询不会创建绑定或授予履约权限。
 - 在两个只读快照之间，通过[既有服务商客户端](../src/services/erp/ErpProviderPolicy.ts)向固定的门店查询地址提交 page_index 和 page_size。按远端顺序只投影 `shop_id,shop_name`，接受旧驱动的 datas 或连接客户端的 shops。返回前重新确认管理员、应用配置、关联账号和凭据版本。授权变化时丢弃结果。为避免以空列表误报成功，查询失败、重复店铺、超出页长或异常结构均明确报错。没有刷新令牌、修改库存、操作订单或写入业务数据。
 - [合成 HTTP 测试](../test/admin-legacy-erp-shops-http.test.ts)使用独立内存数据库、实际 [0181 生命周期 SQL](../src/migrations/maintenance/0181_erp_connection_lifecycle.sql)、临时加密凭据和模拟网络响应，覆盖分页、权限、配置冲突、过期、停用、缺失保护、跨请求变更和零写入。[来源测试](../test/legacy-api-continuation-ledger.test.ts)核对已签入源文件及行号。未访问真实 ERP 账户，未对目标数据库执行初始化。
+
+## 门店管理员凭据
+
+[已签入的旧源码](../audit/store-author-source-binding-20261026.json)中，SystemStore 第 119、136 行和 SystemStoreServices 第 219 行给出表单、保存和账号选择规则。旧提交按输入的 staff_id 直接更新，未证明提交时仍为同店主管理员。新接口重新核对门店和身份。
+
+- [GET 或 HEAD](../src/controllers/api/v1/AdminStoreAdministratorController.ts)只接受路径中的门店正整数编号。平台管理员同时需要 `store.manage` 和独立的 `store_account.manage`，保留平台超级管理员权限，拒绝事业部和数字菜单代授。只读当前营业且未删除的门店，按同店、未删除、level 为 0、is_admin 和 is_manager 均为 1 唯一选择主管理员。停用、未核销授权或身份冲突时拒绝。没有该身份时给出 staff_id 为 0 的创建表单。
+- [POST](../src/services/admin/AdminStoreAdministrator.ts)限 4096 字节 UTF-8 JSON。旧字段 staff_id、account、password、true_password 之外，必须回传表单 revision 并以 admin_password 验证当前平台管理员。账号为 3 至 50 位，英文字母或数字开头，可含点、下划线和连字符。密码两次一致，至少 12 字符、最多 72 字节，与平台密码不同。bcrypt 成本为 12，在锁外计算。
+- 签名绑定调用者、凭据版本、会话截止、门店和店员快照。按平台权限、ERP 范围、店员写入、门店和店员表的顺序加锁。锁内重新核对角色、版本及所有未删除店员的账号唯一性，忽略大小写和两端空格。创建时不绑定顾客，更新仅改账号和密码散列。审计与写入同事务，回读完整字段。相同表单和凭据重试只确认原回执。账号、密码和密码散列均不入审计。
+- [普通店员编辑](../src/services/admin/AdminStaffAuthorService.ts)禁止转移主管理员的用户或门店，也不能恢复其停用或核销权限。现行[移动端管理](../src/services/store/StoreManagerScope.ts)以顾客 UID 识别身份。这里没有签发登录令牌、重置顾客密码或接入旧收银端会话。旧会话撤销和代登录仍需单独的身份合同。当前后台页面未发现这两个请求的调用，本批只接入 API。调用方应保留表单返回的 revision，用同一令牌提交并在重试时保持原字段。
+- [HTTP 回归](../test/admin-store-administrator-http.test.ts)通过受限角色和合成数据核对表单、越权、跨店、重复提交、旧版本、凭据保密和审计失败回滚。单连接测试未模拟多个原生 PG 会话竞争。

@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== 'd14fe9a8e93473698b0ef9d482694c1ed0fd87ce0957e5e8b137baaed71c6131') {
+if (sha(operationsRaw) !== '9aba61a2c3e89444776f529e3f0001bf6edbff83b444f0bbcf71b33edd128d7b') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -93,7 +93,8 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
     'workers-ts/test/helpers/currentProviderTransportSourceContinuity.ts',
     'workers-ts/test/admin-wechat-app-author-source-binding.test.ts',
     'workers-ts/src/services/admin/AdminLevelAuthorService.ts',
-    'workers-ts/test/admin-level-author.test.ts'])
+    'workers-ts/test/admin-level-author.test.ts',
+    'workers-ts/src/services/admin/AdminStaffAuthorService.ts'])
   || operations.sources[0].predecessor.sha256 !== combination.sources[0].current.sha256
   || operations.sources[1].predecessor.sha256 !== promoter.sources[1].current.sha256
   || operations.sources[2].predecessor.sha256 !== '35d7a2137e46a1fd3afa5e19dd3e100caba134b7e4d42b53092c397ff49d9ed4'
@@ -108,7 +109,8 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[11].predecessor.sha256 !== '487b197823605e268a2c096fc0838c358648fb87346362f2c8967e5aaaa8f1ff'
   || operations.sources[12].predecessor.sha256 !== 'c1970f8bd1f5e1c755b1e7dd345a964b0633d614db5d382dd134fabd2478700f'
   || operations.sources[13].predecessor.sha256 !== 'd18eee3c4c0dc257f202aa5d6e89b364de18cf651fbf942c72392c0d8b067109'
-  || operations.report.insertions.length !== 530
+  || operations.sources[14].predecessor.sha256 !== 'f7f661143d1c7a7bd6ef06cb7ddb97cd78ed343e4b251ca2481e703691f85e7e'
+  || operations.report.insertions.length !== 532
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
