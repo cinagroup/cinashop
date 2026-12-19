@@ -9,14 +9,14 @@
 | 接口域 | 旧路由 | 原待补 | 本轮新增 | 现可执行 | 已注册但不可用 | 退役 | 现待补 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | api | 457 | 4 | 2 | 448 | 6 | 1 | 2 |
-| admin | 1153 | 689 | 462 | 911 | 15 | 0 | 227 |
+| admin | 1153 | 689 | 463 | 912 | 15 | 0 | 226 |
 | supplier | 182 | 31 | 13 | 152 | 0 | 12 | 18 |
 | kefu | 63 | 0 | 0 | 60 | 0 | 3 | 0 |
 | out | 41 | 0 | 0 | 41 | 0 | 0 | 0 |
 | erp | 8 | 8 | 0 | 0 | 0 | 0 | 8 |
-| 合计 | 1904 | 732 | 477 | 1612 | 21 | 16 | 255 |
+| 合计 | 1904 | 732 | 478 | 1613 | 21 | 16 | 254 |
 
-[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 将每个剩余项指向一份主要的合同或证据文档，互斥且覆盖全部 255 项。文档可能讨论相邻操作或历史分母，不能重复加总。confirmedEmptyActions 和 erpRuntimeReview 分别标记六个已证实的空方法和八条 ERP 漏扫记录，都属于余项的子集。前十三个检查点累计补入 120、155、166、179、198、201、217、227、238、261、265、270、274 条，剩余 612、577、566、553、534、531、515、505、494、471、467、462、458 条。带 supplier 前缀的平台后台接口仍要求管理员身份。供应商独立接口域包括第六批三条、第三十四批和第四十七批各两条、第六十批一条、第七十一批三条、第九十二批和第九十五批各一条。后续各批相对上一个检查点的增量和剩余量列在下文。
+[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 将每个剩余项指向一份主要的合同或证据文档，互斥且覆盖全部 254 项。文档可能讨论相邻操作或历史分母，不能重复加总。confirmedEmptyActions 和 erpRuntimeReview 分别标记六个已证实的空方法和八条 ERP 漏扫记录，都属于余项的子集。前十三个检查点累计补入 120、155、166、179、198、201、217、227、238、261、265、270、274 条，剩余 612、577、566、553、534、531、515、505、494、471、467、462、458 条。带 supplier 前缀的平台后台接口仍要求管理员身份。供应商独立接口域包括第六批三条、第三十四批和第四十七批各两条、第六十批一条、第七十一批三条、第九十二批和第九十五批各一条。后续各批相对上一个检查点的增量和剩余量列在下文。
 
 ## 供应商自用接口
 
@@ -28,7 +28,7 @@
 
 第六十批的[版权展示](supplier-api-remaining-evidence.md#登录后的平台版权展示)只对已登录的供应商主子账号提供平台公开展示字段。见[与商城响应对照的合成测试](../test/supplier-legacy-copyright-http.test.ts)。
 
-## 平台后台的 462 条入口
+## 平台后台的 463 条入口
 
 | Admin 路径首段 | 数量 | 业务边界和记录 |
 | --- | ---: | --- |
@@ -41,7 +41,7 @@
 | order | 24 | [自营面单](admin-legacy-waybill-read.md#已签发电子面单)、[确认打印自营订单](admin-pending-fulfillment-evidence.md#自营订单确认打印)、[自营订单售后拒绝](admin-legacy-order-refusal.md)、[自营配货单](admin-order-picking-sheet.md)、[订单详情、拆分和快递公司](admin-order-legacy-detail-reads.md)、[发票](admin-invoice-legacy-routes.md)、[同城配送记录](admin-city-delivery-records-legacy-contract.md)、[核销预览与历史](admin-order-writeoff-legacy-reads.md)、[自营包裹运单读取及修订](admin-legacy-order-tracking.md)、[平台发件设置和面单模板](admin-legacy-waybill-read.md) |
 | diy | 16 | [推荐选品](admin-legacy-diy-selectors.md#第八十批推荐商品选品)、[个人中心](admin-legacy-member-design-20261211.md)、[商品设计](admin-product-design-legacy-write-contract.md)、[主题和悬浮窗](admin-design-settings-legacy-contract.md)、[作者目录、普通草稿与访客预览](admin-legacy-diy-selectors.md)、[普通页面重命名](admin-legacy-diy-rename.md) |
 | store | 6 | [提货点、地图、营业及回收](admin-legacy-pickup-store-20261211.md) |
-| setting | 79 | [数据组名称和简介编辑](admin-legacy-group-catalog.md#编辑数据组名称和简介)、[平台版权设置](admin-pending-integration-evidence.md)、[个人中心菜单维护](admin-group-history.md)、[数据组定义和运营图组创建](admin-legacy-group-catalog.md)、[签到天数组](admin-legacy-sign-day-contract.md)、[运费模板](admin-legacy-shipping-writes-20261211.md)、[外部接口目录及账号操作](admin-legacy-out-read.md)、[存储元数据](admin-legacy-storage.md)、[会员及平台通知目录与受限站内信配置](admin-legacy-notification-catalog.md)、[配置分类、导航、站点展示字段与同城配送表单](admin-legacy-config-class-reads.md)和[本人退出](admin-legacy-header.md)、[商城标志和缩略图配置](admin-legacy-presentation-settings.md)、[注册、等级激活与付费会员设置](admin-legacy-user-settings.md) |
+| setting | 80 | [外部接口改名](admin-legacy-out-read.md#修改外部接口显示名)、[数据组名称和简介编辑](admin-legacy-group-catalog.md#编辑数据组名称和简介)、[平台版权设置](admin-pending-integration-evidence.md)、[个人中心菜单维护](admin-group-history.md)、[数据组定义和运营图组创建](admin-legacy-group-catalog.md)、[签到天数组](admin-legacy-sign-day-contract.md)、[运费模板](admin-legacy-shipping-writes-20261211.md)、[外部接口目录及账号操作](admin-legacy-out-read.md)、[存储元数据](admin-legacy-storage.md)、[会员及平台通知目录与受限站内信配置](admin-legacy-notification-catalog.md)、[配置分类、导航、站点展示字段与同城配送表单](admin-legacy-config-class-reads.md)和[本人退出](admin-legacy-header.md)、[商城标志和缩略图配置](admin-legacy-presentation-settings.md)、[注册、等级激活与付费会员设置](admin-legacy-user-settings.md) |
 | system | 5 | [系统表单、受限答卷和状态操作](admin-system-form-legacy-operations.md) |
 | product | 7 | [商品范围、上下架、配送和标签选择](admin-legacy-product-selection-20261211.md)、[商品活动关联检查](admin-legacy-product-activity-check.md)、[普通和活动商品规格](admin-legacy-product-attributes.md) |
 | export | 21 | [微信用户导出](admin-remaining-export-evidence.md#第七十九批微信用户导出)、[提货点导出](admin-remaining-export-evidence.md#第七十七批提货点导出)、[自营订单精确导出和批量快递历史](admin-remaining-export-evidence.md#自营普通订单精确导出)、[平台商品](admin-legacy-product-export-contract.md)、[事业部订单](admin-division-order-export.md)、[快递公司和脱敏答卷](admin-legacy-reference-export.md)、[秒杀、砍价和积分订单](admin-legacy-catalog-export.md)、[充值、佣金及发票](admin-finance-legacy-exports.md)、[资金和积分](admin-legacy-ledger-entry.md)、[拼团](admin-legacy-coupon-export-20261211.md)、[供应商流水](admin-supplier-reports-legacy.md)和[账单](admin-supplier-bills-legacy.md)、[推广员名册](admin-legacy-promoter-directory.md#推广员名册导出) |
@@ -54,9 +54,9 @@
 | login | 1 | [公开登录页展示](admin-pending-common-evidence.md#登录页展示) |
 | city | 1 | [地区子级选择](admin-legacy-directory-contract.md) |
 
-本轮合计 298 条 GET、73 条 POST、70 条 PUT 和 36 条 DELETE。GET 包含明确确认后才会执行的旧状态操作。独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。旧页面未提供完整的请求或响应样本时，使用已提交的编辑器、解码器或同业务服务核对字段，未声称逐字段一致。商品导出按请求读取一致快照，旧客户端没有携带跨页标识，并发变更可能导致不同页数据变化。
+本轮合计 298 条 GET、73 条 POST、71 条 PUT 和 36 条 DELETE。GET 包含明确确认后才会执行的旧状态操作。独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。旧页面未提供完整的请求或响应样本时，使用已提交的编辑器、解码器或同业务服务核对字段，未声称逐字段一致。商品导出按请求读取一致快照，旧客户端没有携带跨页标识，并发变更可能导致不同页数据变化。
 
-## 第九十一至九十九批的实际变更
+## 第九十一至一百批的实际变更
 
 | 批次 | 本地提交 | 新增 | 余项 | 范围与验证 |
 | --- | --- | ---: | ---: | --- |
@@ -69,6 +69,9 @@
 | 97 | `7dc31bd1` | 1 | 261 | [客户群每日统计](admin-legacy-work-history.md#每日统计快照)按历史快照分页，独立审计可选读取权限。 |
 | 98 | `4fdb18d0` | 4 | 257 | [客户群发与客户群群发明细](admin-legacy-work-template-history.md#员工任务和收件记录)区分发送任务和投递结果，重复关系不放大计数。 |
 | 99 | `cacc684d` | 2 | 255 | [数据组编辑](admin-legacy-group-catalog.md#编辑数据组名称和简介)使用带版本的表单和事务保存名称与简介，保留原始字段结构及存量值。 |
+| 100 | `bb7da48c` | 1 | 254 | [外部接口显示名](admin-legacy-out-read.md#修改外部接口显示名)按授权与目录版本更新，保留原有账号规则及接口路径。 |
+
+接口改名、原有外部账号和目录、数据组、权限及来源回归 16 个文件、190 项通过，另有 App 来源定向测试 3 项通过，72 个变更文件类型检查无诊断。未取得旧编辑请求完整样本，未对目标 PG16 改权或进行正式验收。
 
 数据组、权限和来源联合回归 13 个文件、167 项通过，另有 App 来源定向测试 3 项通过，68 个变更文件类型检查无诊断。限制列授权已用合成库验证，未取得完整旧编辑页响应，也未在目标 PG16 授权或验收。
 
