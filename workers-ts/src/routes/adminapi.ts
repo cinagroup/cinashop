@@ -283,6 +283,7 @@ import * as AdminArticle from "@/controllers/api/v1/AdminArticleController";
 import * as AdminCmsReadCompatibility from "@/controllers/api/v1/AdminCmsReadCompatibilityController";
 import * as VirtualProductInventory from "@/controllers/api/v1/VirtualProductInventoryController";
 import * as PrintDocumentController from "@/controllers/system/PrintDocumentController";
+import * as AdminLegacyOrderPrint from '@/controllers/api/v1/AdminLegacyOrderPrintController';
 import * as PrintJobController from "@/controllers/system/PrintJobController";
 import * as WaybillJobController from "@/controllers/system/WaybillJobController";
 import * as AttachmentController from "@/controllers/system/AttachmentController";
@@ -715,6 +716,7 @@ adminapiRoutes.get('/order/history/:id', AdminCrud.privateAdminOrderRemarkRespon
 adminapiRoutes.put("/order/update/:id", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderUpdate);
 adminapiRoutes.post("/order/remark/:id", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminOrderRemark);
 adminapiRoutes.put("/order/remark/:id", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderRemark);
+adminapiRoutes.get("/order/print/:id", AdminLegacyOrderPrint.confirm, adminAuth, AdminLegacyOrderPrint.submit);
 adminapiRoutes.post("/order/print/:id", adminAuth, PrintJobController.adminManual);
 adminapiRoutes.post("/order/waybill/:id", adminAuth, WaybillJobController.adminCreate);
 adminapiRoutes.get("/order/delivery/author/catalog", adminAuth, DeliveryAuthor.catalog);

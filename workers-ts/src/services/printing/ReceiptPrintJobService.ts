@@ -24,6 +24,7 @@ import {
   type OrderPrintTrigger,
   type PrintDocument,
 } from "@/models/schema";
+import { platformPrintPrefix, platformReceipt } from "./PlatformReceipt";
 import { printDocumentReadiness } from "@/services/system/PrintDocumentManagementService";
 import {
   ReceiptPrinterConfigurationError,
@@ -232,6 +233,35 @@ export async function enqueueAutomaticReceiptPrintJobs(
   return inserted.length;
 }
 
+/** Serialize legacy and current manual requests in the same idempotency namespace. */
+export async function lockManualPrintRequest(tx: DbClient, key: string) {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`print-request:${key}`}))`);
+  return await tx.select().from(orderPrintJob)
+    .where(eq(orderPrintJob.requestKey, key)).orderBy(asc(orderPrintJob.id));
+}
+
+export function manualPrintIntent(
+  order: Pick<AutomaticPrintOrder, "id" | "orderId">, printer: PrintDocument,
+  actor: PrintJobActor, key: string, now: number,
+) {
+  return {
+    eventKey: `order.print.manual:${key}:${printer.id}`,
+    requestKey: key,
+    orderId: order.id,
+    orderNo: order.orderId,
+    printerId: printer.id,
+    supplierId: actor.supplierId,
+    trigger: "manual" as const,
+    provider: providerFor(printer),
+    actorType: actor.actorType,
+    actorId: actor.actorId,
+    status: "PENDING" as const,
+    availableTime: now,
+    addTime: now,
+    updateTime: now,
+  };
+}
+
 export class ReceiptPrintJobService {
   constructor(
     private readonly container: Container,
@@ -246,9 +276,7 @@ export class ReceiptPrintJobService {
     const now = Math.floor(Date.now() / 1_000);
 
     const result = await withTx(this.container, async (tx) => {
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`print-request:${key}`}))`);
-      const prior = await tx.select().from(orderPrintJob)
-        .where(eq(orderPrintJob.requestKey, key)).orderBy(asc(orderPrintJob.id));
+      const prior = await lockManualPrintRequest(tx, key);
       if (prior.length) {
         if (prior.some((job) =>
           job.trigger !== "manual" || job.orderId !== orderId || job.supplierId !== actor.supplierId ||
@@ -282,22 +310,8 @@ export class ReceiptPrintJobService {
           : "没有已启用且配置完整的打印机");
       }
 
-      const inserted = await tx.insert(orderPrintJob).values(printers.map((printer) => ({
-        eventKey: `order.print.manual:${key}:${printer.id}`,
-        requestKey: key,
-        orderId: order.id,
-        orderNo: order.orderId,
-        printerId: printer.id,
-        supplierId: actor.supplierId,
-        trigger: "manual" as const,
-        provider: providerFor(printer),
-        actorType: actor.actorType,
-        actorId: actor.actorId,
-        status: "PENDING" as const,
-        availableTime: now,
-        addTime: now,
-        updateTime: now,
-      }))).returning();
+      const inserted = await tx.insert(orderPrintJob).values(printers.map((printer) =>
+        manualPrintIntent(order, printer, actor, key, now))).returning();
       return { duplicate: false, jobs: inserted.map(printJobProjection) };
     });
 
@@ -559,6 +573,14 @@ export class ReceiptPrintJobService {
 
   private async loadReceipt(claim: ClaimedPrintJob) {
     return withTx(this.container, async (tx) => {
+      if (claim.eventKey.startsWith(platformPrintPrefix)) {
+        await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+        const target = await platformReceipt(tx, claim.orderId, claim.printerId,
+          this.env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined || this.env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined, 'dispatch')
+          .catch(() => { throw new ReceiptPrinterConfigurationError("自营订单或打印机已无法核验"); });
+        if (claim.supplierId !== 0 || claim.trigger !== "manual" || !claim.eventKey.endsWith(":" + target.version))
+          throw new ReceiptPrinterConfigurationError("自营订单或打印机版本已变化");
+      }
       const [printers, orders, carts, config] = await Promise.all([
         tx.select().from(printDocument).where(and(
           eq(printDocument.id, claim.printerId),

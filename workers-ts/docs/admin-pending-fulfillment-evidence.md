@@ -102,7 +102,7 @@
 | 1370、2479、1432、2546 | `GET /adminapi/order/express/temp`<br>`GET /adminapi/supplier/order/express/temp`<br>`GET /adminapi/order/expr/temp`<br>`GET /adminapi/supplier/order/expr/temp` | 清单分别指向 `express_temp` 与 `expr_temp`，第 2546 行还是平台控制器。[供应商余项](supplier-api-remaining-evidence.md)也未确定两类模板的来源、公司参数以及返回文件还是清单。不能依据拼写把它们合并或用运费模板替代。 |
 | 1400、2475 | `GET /adminapi/order/sheet_info`<br>`GET /adminapi/supplier/order/sheet_info` | `getDeliveryInfo` 缺是否需要订单或网点标识、已签发面单内容及敏感列授权。[面单任务](../src/controllers/system/WaybillJobController.ts#L57)的创建会入队，任务查询无法证明此处需返回的服务商、网点或发件信息。 |
 | 1444 | `GET /adminapi/order/distribution_info` | 与第 2548 行分属不同控制器。[配货单依据](admin-supplier-picking-sheet.md)只证明单供应商打印数据。缺普通平台订单与多主体混选时的表头、分组、选择方式及敏感字段权限。 |
-| 1334、2483 | `GET /adminapi/order/print/:id`<br>`GET /adminapi/supplier/order/print/:id` | [当前打印任务](../src/controllers/system/PrintJobController.ts#L53)经 POST 提交请求键及打印机选择，涉及外设和重试。缺旧 GET 仅取预览还是触发打印、凭证和幂等范围，不借 GET 自动打印。 |
+| 1334、2483 | `GET /adminapi/order/print/:id`<br>`GET /adminapi/supplier/order/print/:id` | [当前打印任务](../src/controllers/system/PrintJobController.ts#L53)经 POST 提交请求键及打印机选择，涉及外设和重试。初查缺旧 GET 的凭证和幂等范围。第九十一批接入[自营订单确认打印](#自营订单确认打印)。供应商代管范围仍待核实。 |
 | 1434、2513 | `GET /adminapi/order/order_dump/:order_id`<br>`GET /adminapi/supplier/order/order_dump/:order_id` | `order_dump` 仅有 `order_id` 参数名。[旧供应商余项](supplier-api-remaining-evidence.md)也未确定主键或单号、输出介质和副作用。不能实现为订单原始快照下载。 |
 
 ## 履约写入、取消和删除
@@ -138,3 +138,12 @@
 * 平台管理员须有 supplier_order_edit.manage、order.manage 和 supplier_directory.view。事业部身份、供应商令牌和旧数字菜单不获新权限。限可见、独立、未支付且无支付对账记录的供应商普通快递订单。核验所有商品行和快照、归属、整单数量、促销、拆单及售后记录。拒绝委派单和跨主体改价。
 * 表单签名绑定平台管理员会话、供应商版本、订单行和商品快照。写锁内重新核验，原值未变仍须本域有效签名。请求结果不明时重开表单核对，旧版不自动重试。变更时使用现有订单事务、赠分来源证明和受保护的 admin_order_edit_operation_v1，核对 actor_id、supplier_id 和订单范围，写入订单历史和价格变动任务，回查归属和权限。缺少受保护回执环境则拒绝落账。
 * [合成 HTTP 用例](../test/admin-supplier-order-edit-http.test.ts)验证独立权限、原桌面兼容、跨域签名、换属和回执缺失。[原生 PG16 用例](../test/admin-order-edit-native.test.ts)另验受限登录下的成功改价、历史、回执、通知任务及过期版本拒绝。此轮未运行该原生用例。
+
+## 自营订单确认打印
+
+[签入路由原文](../audit/bargain-records-source-binding-20261027.json)第 1333–1334 行将 `GET /adminapi/order/print/:id` 标为“打印订单”，目标为 `v1.order.StoreOrder/order_print`。沿用[现行后台手工打印](../../view/admin-ts/src/api/printing.ts#L238)的订单主键、显式打印机选择与每次操作独立的 UUID。未取得旧 PHP 响应或旧浏览器请求样本。此处为有显式确认的 TS 兼容入口，现行后台继续走 POST。不会因访问链接、HEAD 或预取自动打印。
+
+- [请求](../src/controllers/api/v1/AdminLegacyOrderPrintController.ts)必须有管理员 Bearer、同源操作上下文、`X-Printer-Id` 正整数、`X-Admin-Operation-Id` 小写 UUIDv4 和 `X-Admin-Confirmed: order-print:<订单主键>:<打印机主键>:<本次 UUID>`。不接受查询、正文或主体切换。返回 `duplicate,job_id,order_id,printer_id,status`，不含设备参数、订单号、收件人和请求键。PENDING 只表示已建任务。
+- [事务](../src/services/admin/AdminLegacyOrderPrint.ts)核对平台管理员身份及 `order_receipt.manage`、`order.manage`、`print.manage`，保留超级管理员规则，拒绝事业部。数字菜单 670 不授予新权限。和现行 POST 共用请求键锁与任务表，仅选一个平台设备。相同操作者、订单、打印机与版本可重复查询该次任务状态，键冲突拒绝。只在首次创建写操作审计。提交前复核任务、版本、授权和令牌有效期。
+- [范围校验](../src/services/printing/PlatformReceipt.ts)限制为已付、无退款的自营普通实物快递订单。核对商品数量和归属、拆分及门店委派记录、打印机状态、模板及配置。队列事件绑定订单、商品行和打印机行的版本。[定时派发](../src/services/order/ScheduledMaintenanceService.ts#L375)在提交后处理，消费者在只读快照内再次核对范围及版本，变更后停止该任务，需重新确认。供应商、门店及代管订单单独保留。
+- [隔离回归](../test/admin-legacy-order-print-http.test.ts)用合成订单、设备、队列和模拟打印服务核对重复提交、重复消费、订单归属变化及审计后撤权。未连接外设。

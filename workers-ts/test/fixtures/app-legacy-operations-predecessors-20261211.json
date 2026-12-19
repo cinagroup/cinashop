@@ -2451,6 +2451,49 @@
       ]
     },
     {
+      "index": 3552,
+      "chunkStart": 3552,
+      "chunkEntriesSha256": "e843d1c6c1515d3cfae05903f66b4bed3781cc410b47476ac4710576a3e55409",
+      "file": "workers-ts/src/services/printing/ReceiptPrintJobService.ts",
+      "current": {
+        "bytes": 33420,
+        "sha256": "b7195a01f178b6b12993eaa94a45d6d1377c9918ec0f23fa265272b5f6e0c580",
+        "gitBlobSha1": "efe24453f2f8850aa57594018d49ec0e443c9999"
+      },
+      "predecessor": {
+        "bytes": 32248,
+        "sha256": "b42fbf3d5a44aed535b2b76db25e94a116567e8108993eaad1f7f63d309fc094",
+        "gitBlobSha1": "ddf1672afb9e00980f62ecc480b27661f9232297"
+      },
+      "inverseEdits": [
+        {
+          "offset": 525,
+          "afterBytes": 74,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7299,
+          "afterBytes": 980,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8841,
+          "afterBytes": 59,
+          "beforeUtf8": "      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`print-request:${key}`}))`);\n      const prior = await tx.select().from(orderPrintJob)\n        .where(eq(orderPrintJob.requestKey, key)).orderBy(asc(orderPrintJob.id));\n"
+        },
+        {
+          "offset": 10684,
+          "afterBytes": 161,
+          "beforeUtf8": "      const inserted = await tx.insert(orderPrintJob).values(printers.map((printer) => ({\n        eventKey: `order.print.manual:${key}:${printer.id}`,\n        requestKey: key,\n        orderId: order.id,\n        orderNo: order.orderId,\n        printerId: printer.id,\n        supplierId: actor.supplierId,\n        trigger: \"manual\" as const,\n        provider: providerFor(printer),\n        actorType: actor.actorType,\n        actorId: actor.actorId,\n        status: \"PENDING\" as const,\n        availableTime: now,\n        addTime: now,\n        updateTime: now,\n      }))).returning();\n"
+        },
+        {
+          "offset": 22052,
+          "afterBytes": 717,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 3649,
       "chunkStart": 3648,
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",

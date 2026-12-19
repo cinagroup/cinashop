@@ -1,0 +1,32 @@
+import type { Context } from 'hono';
+import type { AppVariables, Env } from '@/env';
+import { privateConfirmedAdminGet } from '@/middleware/private-confirmed-admin-get';
+import { enqueueLegacyOrderPrint } from '@/services/admin/AdminLegacyOrderPrint';
+import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
+import { jsonOk } from '@/utils/json';
+
+type C = Context<{ Bindings: Env; Variables: AppVariables }>;
+function target(c: C, url: URL) {
+  const id = c.req.param('id'), printer = c.req.header('X-Printer-Id'), key = c.req.header('X-Admin-Operation-Id');
+  if (!id || !printer || [id, printer].some(v => !/^[1-9][0-9]{0,9}$/u.test(v) || Number(v) > 2147483647)
+    || !key || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(key)
+    || ['x-tenant-id', 'x-store-id', 'x-supplier-id', 'x-merchant-id'].some(name => c.req.raw.headers.has(name))
+    || url.pathname !== '/adminapi/order/print/' + id || /[?#]/u.test(c.req.url))
+    throw new ValidateException('请明确指定订单、打印机和本次请求编号');
+  return { orderId: Number(id), printerId: Number(printer), key };
+}
+
+export const confirm = privateConfirmedAdminGet('X-Admin-Confirmed', (c, url) => {
+  if (!c.req.header('Authorization') && !c.req.header('Authori-zation'))
+    throw new AuthException('请使用管理员令牌', ApiErrorCode.ERR_LOGIN);
+  const { orderId, printerId, key } = target(c, url);
+  return `order-print:${orderId}:${printerId}:${key}`;
+});
+
+export async function submit(c: C) {
+  const receipt = await enqueueLegacyOrderPrint(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, target(c, new URL(c.req.url)), c.env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined
+    || c.env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined);
+  return jsonOk(c, receipt, receipt.duplicate ? '已受理过该请求' : '已创建打印任务');
+}

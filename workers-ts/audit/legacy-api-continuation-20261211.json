@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "71e12faf7eb3602619974a2829898baa4d2797c4c7f19e643608f55e749eca6a",
+  "adminRoutesSha256": "f6bca77e2d10163ed5155c2f689d0e91ac8cb8f443e2b0a901a6a209ff09c030",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3573,
-    "matched": 1619,
-    "executableMatched": 1598,
+    "ts": 3574,
+    "matched": 1620,
+    "executableMatched": 1599,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 269
+    "actionableMissing": 268
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1648,
-        "matched": 914,
-        "executableMatched": 899,
+        "ts": 1649,
+        "matched": 915,
+        "executableMatched": 900,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 239
+        "actionableMissing": 238
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -282,6 +282,7 @@
         "GET /adminapi/order/invoice/list": "AdminInvoice.list",
         "GET /adminapi/order/invoice_order_info/:id": "AdminInvoice.orderInfo",
         "GET /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.form",
+        "GET /adminapi/order/print/:id": "AdminLegacyOrderPrint.submit",
         "GET /adminapi/order/refund/:id": "AdminLegacyRefundForm.platform",
         "GET /adminapi/order/sheet_info": "AdminLegacyWaybill.sheetInfo",
         "GET /adminapi/order/split_cart_info/:id": "AdminLegacyOrderRead.splitCart",
@@ -633,7 +634,6 @@
         "GET /adminapi/order/hand/batch_delivery",
         "GET /adminapi/order/kuaidi_coms",
         "GET /adminapi/order/order_dump/:order_id",
-        "GET /adminapi/order/print/:id",
         "GET /adminapi/order/refund_integral/:id",
         "GET /adminapi/order/write/form/:id",
         "GET /adminapi/product/copy_config",
@@ -1008,7 +1008,6 @@
           "GET /adminapi/order/delivery_order/cancelForm/:id",
           "GET /adminapi/order/hand/batch_delivery",
           "GET /adminapi/order/order_dump/:order_id",
-          "GET /adminapi/order/print/:id",
           "GET /adminapi/order/refund_integral/:id",
           "GET /adminapi/order/write/form/:id",
           "GET /adminapi/refund/agree/:order_id",
