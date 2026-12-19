@@ -95,7 +95,7 @@
 | 1507 | GET `product/attrs/:id/:type` | [库存合同](php-ts-admin-stock-migration-20261015.md#L9)与[调用夹具](../test/fixtures/php-admin-source/src/api/product.js#L547)只证明单 ID 的普通 SKU。带类型目标为 `get_attrs`，类型域、活动身份和可见字段未明，不能忽略路径类型。 |
 | 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。[旧清理入口](#商品导入与清理的证据边界)只允许回收站商品，引用约束、历史保留和级联范围仍缺。第 107 批接入[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)，其他快捷变更字段仍缺依据。 |
 | 1543、1545、1547、1549 | GET `copy_config`，POST `crawl`、`copy`、`crawl/save` | [前端夹具](../test/fixtures/php-admin-source/src/api/product.js#L237)表明涉及第三方商品获取和提交。[本地复制](../src/services/admin/AdminProductCopy.ts)验证内部来源商品和归属。第 119 批已接入[平台采集接口选择](admin-legacy-product-copy-config.md)。三个 POST 仍缺外部访问授权、网络边界、商品映射和持久化依据。 |
-| 1567、1569、1571 | GET `product/get_temp_keys`、`product/check_activity/:id`、`product/import_card` | 已接入[活动检查](../src/routes/adminapi.ts#L520)。[上传及活动包装](../test/fixtures/php-admin-source/src/api/product.js#L351)和[导入包装](../test/fixtures/php-admin-source/src/api/product.js#L617)可与[旧控制器](#商品导入与清理的证据边界)对照。上传范围和凭据寿命、私有文件授权及卡密解析规则仍待核实。 |
+| 1567、1569、1571 | GET `product/get_temp_keys`、`product/check_activity/:id`、`product/import_card` | 已接入[活动检查](../src/routes/adminapi.ts#L523)及[商品卡密文件读取](#商品卡密文件读取)。[上传及活动包装](../test/fixtures/php-admin-source/src/api/product.js#L351)和[导入包装](../test/fixtures/php-admin-source/src/api/product.js#L617)可与[旧控制器](#商品导入与清理的证据边界)对照。get_temp_keys 的上传范围和凭据寿命仍待核实。 |
 
 ## DIY 读取和页面操作
 
@@ -157,9 +157,20 @@
 
 ## 商品导入与清理的证据边界
 
-[后台商品控制器原文](../audit/product-rule-author-source-binding-20261026.json#L70)和[逐项核对](../test/admin-product-import-source.test.ts)提供了四个入口的处理步骤。控制器属于平台后台，不能推断供应商的授权。以下四项仍待补。
+[后台商品控制器原文](../audit/product-rule-author-source-binding-20261026.json#L70)和[逐项核对](../test/admin-product-import-source.test.ts)提供了四个入口的处理步骤。控制器属于平台后台，不能推断供应商的授权。其中卡密文件读取已接入，其他三项仍待补。
 
 - 第 700–704 行的 getTempKeys 将工作委派给 UploadService。没有提供方、允许操作、对象前缀或有效期，不在 GET 返回长期密钥。
-- 第 764–774 行的 import_card 接收 file，交给 readProductCardExcel 读取第 2 行起的数据并返回结果。没有直接入库。现行[两列模板](../src/controllers/api/v1/AdminLegacyProductExportController.ts#L15)可证明卡号可空、卡密必填和文本格式，仍缺旧解析器的行结果及错误行为。私有上传的所有权和过期规则也未落实。不能按外部输入读取任意文件或在查询字符串中携带卡密。
+- 第 764–774 行的 import_card 接收 file，交给 readProductCardExcel 读取第 2 行起的数据并返回结果。没有直接入库。现行[两列模板](../src/controllers/api/v1/AdminLegacyProductExportController.ts#L15)可证明卡号可空、卡密必填和文本格式，[现有库存服务](../src/services/product/VirtualProductInventoryService.ts#L170)记录了旧编辑器的 key、value 行格式。原解析器的逐行错误及其他工作簿格式尚未证实。
 - 第 783–803 行的 import_erp_product 以 path 指向的表格 A 列提取 SPU，去空、去重后遍历。唯一的 ProductSyncErp 派发调用已注释，随后删除文件并返回已入队提示。该提示不能证明同步成功。[现有 ERP 商品编码](php-ts-platform-erp-product-codes-20261112.md)也不能确定导入归属、覆盖策略或重试边界。
 - 第 841–849 行的 thoroughDelete 在商品存在且已回收时委派给 SystemClearData 的 recycleProduct。清理服务原文未找到，不能以硬删除主行代替，也不能重复执行软删除来宣称完成。
+
+## 商品卡密文件读取
+
+[控制器](../src/controllers/api/v1/AdminVirtualCardFileController.ts)将文件传输和旧的 GET 读表分开。平台非超级管理员须同时具有 `product.manage` 和独立授权的 `product_card_import.manage`。不接受数字菜单代授、事业部、商户或门店覆盖参数。空白表下载、库存导出另有权限。
+
+1. [库存页面](../../view/admin-ts/src/pages/product/VirtualInventory.vue)选择文件后由[请求模块](../../view/admin-ts/src/api/virtualCardFile.ts)将 UTF-8 文件原文发至 `POST /adminapi/product/product/import_card/file`。服务验证字段和行数后只返回 file、count、expires_at。这是新增的 TS 上传入口，单列于 adminSupportingUploads，不计入旧接口新增。
+2. [暂存服务](../src/services/admin/AdminVirtualCardFile.ts)按当前管理员和完整令牌隔离槽位，仅存最后一份文件。文件经 AES-GCM 加密后写入 Redis，最长 90 秒。每份文件的密钥绑定会话与随机文件编号。存储失败返回 503。文件编号不包含卡号、卡密或原文件名。
+3. 用户核对 SKU 和行数后，`GET /adminapi/product/product/import_card?file=…` 接收同一会话的编号，返回按原顺序排列的 `{key,value}` 数组。HEAD 同权。过期、错会话、文件替换、密文损坏均拒绝。读写缓存前后核验平台授权，返回前再检查登录令牌。响应禁止缓存，GET 不改库存或写入审计正文。取消确认、换账号或切换 SKU 时停止提交。
+4. [读表规则](../src/services/admin/AdminVirtualCardSheet.ts)支持现有[Excel XML 模板](admin-remaining-export-evidence.md#模板和敏感凭据)和两列 TSV。首行必须为卡号和卡密，第二行起读取 1 到 1000 行，文件上限 2 MiB。卡号可空，卡密必填，沿用库存字段的长度和去首尾空白规则。保留前导零、重复行与文本转义。拒绝公式单元格、非文本数据、外部实体和压缩工作簿。不会请求任意网址、读取服务器路径或使用公共素材库。
+5. 页面把确认后的卡密交给原有 SKU 导入接口，由其校验库存、排除重复并返回实际结果。转换后的 JSON 若超过库存接口的 512 KiB 限额，页面在写入前提示拆分，整批不提交。手工粘贴仍独立可用。[合成 HTTP 测试](../test/admin-virtual-card-file-http.test.ts)使用实际模板、编译后的 Vue 页面逻辑、后台 Axios 模块和内存数据库。只有令牌桶和 Redis 使用隔离替身。页面读取实际库存、提交卡密并重新加载，核对同一文件重传、不同规格和库存上限失败后的事务回滚。未连接真实卡库。
+6. [库存查询](../src/services/product/VirtualProductInventoryService.ts)在返回 SKU 时去掉数据库 CHAR(8) 右侧填充的空格，以匹配卡密表的变长标识。测试覆盖两个短标识的独立库存和遮蔽后的列表。

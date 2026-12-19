@@ -15,6 +15,7 @@ const authority = read('audit/legacy-route-authority.json');
 const routes = JSON.parse(decoder.decode(authority)).surfaces as Record<string, Route[]>;
 const snapshot = JSON.parse(decoder.decode(read('audit/legacy-api-continuation-20261211.json'))) as {
   baseline: string; authoritySha256: string; adminRoutesSha256: string; supplierRoutesSha256: string; consumerRoutesSha256: string;
+  adminSupportingUploads: Record<string, string>;
   adminSupportingReads: Record<string, string>;
   before: Counts; after: Counts; surfaces: Record<string, Surface>; confirmedEmptyActions: string[];
 };
@@ -241,7 +242,9 @@ it('reconciles the frozen authority with every method, handler and surface delta
     'GET /adminapi/work/welcome/reservation': 'AdminWelcomeRead.reservation',
   };
   expect(snapshot.adminSupportingReads).toStrictEqual(helpers);
-  for (const [key, name] of Object.entries(helpers)) {
+  const uploads = { 'POST /adminapi/product/product/import_card/file': 'AdminCardFile.upload' };
+  expect(snapshot.adminSupportingUploads).toStrictEqual(uploads);
+  for (const [key, name] of Object.entries({ ...helpers, ...uploads })) {
     expect(additions[key]).toBe(name);
     expect(routes.admin.some(row => row.method + ' ' + row.path === key)).toBe(false);
     delete additions[key];
@@ -250,7 +253,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
     expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions } : name === 'api' ? consumerActions : {});
-    expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 2 : 0), matched: before.matched + inserted.length,
+    expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 3 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);
     expect(after.matched).toBe(after.unavailable + after.executableMatched);
@@ -410,6 +413,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('store/reset_admin/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminStoreAccount.' + handler);
   }
+  const cardFile = '/adminapi/product/product/import_card';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === cardFile))
+    .toMatchObject({ line: 1571, target: 'v1.product.StoreProduct/import_card' });
+  expect(lines[1570]).toContain("Route::get('product/import_card', 'v1.product.StoreProduct/import_card')");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + cardFile]).toBe('AdminCardFile.read');
   const shops = '/adminapi/store/erp/shop';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === shops))
     .toMatchObject({ line: 1223, target: 'v1.store.SystemStore/getErpShop' });

@@ -443,7 +443,8 @@ export class VirtualProductInventoryService {
     const product = await ownedProduct(tx, owner, productId);
     const skus = await tx
       .select({
-        unique: storeProductAttrValue.unique,
+        // The SKU column is CHAR(8). Card rows and import requests use the unpadded key.
+        unique: sql<string>`rtrim(${storeProductAttrValue.unique})`,
         suk: storeProductAttrValue.suk,
         stock: storeProductAttrValue.stock,
         sum_stock: storeProductAttrValue.sumStock,

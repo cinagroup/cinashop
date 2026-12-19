@@ -230,7 +230,22 @@ const d313UnchangedInputs = new Set([
 ]);
 export const isMembershipInput = (file: string) => file === d309LegacyController || d313UnchangedInputs.has(file) || membershipInputs.some(item => item.file === file);
 
+// The declaration-only change predates the inventory query's CHAR(8) fix.
+// Restore that exact declaration image before comparing emitted code.
+export function projectDeclarationInput(file: string, source: string): string {
+  if (file !== 'workers-ts/src/services/product/VirtualProductInventoryService.ts') return source;
+  const row = declaration.sources.find(item => item.file === file);
+  if (!row) throw Error('Inventory declaration proof missing');
+  return reverse({
+    file, current: { bytes: 34532, sha256: 'cdb3ed54160c9bc186edd1a3387b2cd7db3c18b054c80e533a7699d91c6da778',
+      gitBlobSha1: 'da97cddaed06f01cc78a4d29a2a4f3cb3cc006b5' },
+    predecessor: row.current,
+    inverseEdits: [{ start: 15291, removeBytes: 159, restoreUtf8: '        unique: storeProductAttrValue.unique,\n' }],
+  }, source);
+}
+
 export function projectMembershipInput(file: string, source: string): string {
+  source = projectDeclarationInput(file, source);
   // The Admin router reaches this older membership reader as actual source.
   if (file === 'view/admin-ts/src/router/index.ts' || file === d309LegacyController || d313UnchangedInputs.has(file)) source = projectAdminFormSettingsLogoutHistoricalInput(file, source);
   if (file === "view/uniapp-ts/src/config/navigation.ts") source = projectIntegralCouponWorkHistoricalInput(file, projectInviteDashboardHistoricalInput(file,source));

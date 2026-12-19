@@ -9,6 +9,7 @@ import {execFileSync as diskExecFileSync} from 'node:child_process';
 import {readUniCiHistoricalWorkflow as diskReadFileSync} from './uniCiWorkflowSourceBinding';
 import {isAdminAuthorInput,projectAdminAuthorInput,projectMigrationMergeInput} from './providerHistoricalInputs';
 import {projectAdminDecorativeOrderNoticeHistoricalInput} from './adminDecorativeOrderNoticeHistoricalInput';
+import {projectReviewedRouteTailReportSource} from './reviewedRouteTailReportSources';
 import {projectAdminLegacyOperationsPredecessor} from './adminProductShippingTemplateAdminAudit';
 import {relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -44,6 +45,14 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
   const name=relative(root,path).replace(/\\/g,'/');
+  // The accepted App and Admin profile reports pin the same October
+  // application mount. The merge did not itself edit this file.
+  if (accepted && name === 'workers-ts/src/app.ts') {
+    if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
+      throw Error('Application mount unexpectedly has a checkpoint inverse');
+    const previous = projectReviewedRouteTailReportSource(name, Buffer.from(value));
+    return typeof value === 'string' ? new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(previous) : previous;
+  }
   // Level quick edits and store-account protection extend October additions. Verify their
   // physical images and reverse only the reviewed edits for author proofs.
   if (accepted && (name === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts'

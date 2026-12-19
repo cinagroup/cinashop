@@ -12,6 +12,7 @@ import { adminapiRoutes } from '@/routes/adminapi';
 import { ApiErrorCode } from '@/utils/errors';
 
 const ledger = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/legacy-api-continuation-20261211.json'), 'utf8')) as {
+  adminSupportingUploads: Record<string, string>;
   adminSupportingReads: Record<string, string>;
   surfaces: { admin: { addedExecutable: Record<string, string> } };
 };
@@ -25,7 +26,7 @@ const targets = new Map([
 // separate exact handler chains. Every other operation requires adminAuth.
 const phone = 'POST /adminapi/file/scan/upload';
 const branding = 'GET /adminapi/login/info';
-const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads }).filter(([key]) => key !== branding && key !== phone);
+const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads, ...ledger.adminSupportingUploads }).filter(([key]) => key !== branding && key !== phone);
 it('keeps all 454 protected actions and binds only the exact public login display read', () => {
   const daily = 'GET /adminapi/work/group_chat/statisticsList';
   expect(ledger.surfaces.admin.addedExecutable[daily]).toBe('AdminWorkHistory.statisticsList');
@@ -157,8 +158,11 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['POST /adminapi/store/store/reset_admin/:id', 'AdminStoreAccount.reset'],
   ]);
   for (const [key, handler] of accounts) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(530);
-  const original = additions.filter(([key]) => !accounts.has(key) && key !== shops && !integralRefunds.has(key) && !channelWrites.has(key) && key !== configRemoval && key !== onlineImage && !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  const cardFile = 'GET /adminapi/product/product/import_card', upload = 'POST /adminapi/product/product/import_card/file';
+  expect(ledger.surfaces.admin.addedExecutable[cardFile]).toBe('AdminCardFile.read');
+  expect(ledger.adminSupportingUploads).toStrictEqual({ [upload]: 'AdminCardFile.upload' });
+  expect(additions).toHaveLength(532);
+  const original = additions.filter(([key]) => key !== cardFile && key !== upload && !accounts.has(key) && key !== shops && !integralRefunds.has(key) && !channelWrites.has(key) && key !== configRemoval && key !== onlineImage && !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

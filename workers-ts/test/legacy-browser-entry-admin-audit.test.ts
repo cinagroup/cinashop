@@ -208,6 +208,10 @@ it('verifies every new executable Admin operation against the frozen authority a
       expect(keys.has('POST /adminapi/diy/save/[:id]')).toBe(true);
       expect(route.handler).toBe('AdminLegacyDiySave.save');
       expect(physical[route.line - 1]).toBe('adminapiRoutes.post("/diy/save/:id?", AdminLegacyDiySave.exact, adminAuth, AdminLegacyDiySave.save);');
+    } else if (key === 'POST /adminapi/product/product/import_card/file') {
+      expect(keys.has(key)).toBe(false);
+      expect(route.handler).toBe('AdminCardFile.upload');
+      expect(physical[route.line - 1]).toBe('adminapiRoutes.post("/product/product/import_card/file", privateExactAdminWrite, adminAuth, AdminCardFile.upload);');
     } else if (helper) {
       expect(keys.has(key), key).toBe(false);
       expect(route.handler).toBe(helper);
@@ -272,7 +276,23 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('44533e9b7865e55fdd3bf2c685a99afc117276843761ecd0051f81466f17fc61');
+  expect(sha(prior)).toBe('96abee3ed1aeca83d9b0623f23dcf3b14c5356bba164cd1dc5134629689fb933');
+  const client = 'view/admin-ts/src/api/virtualCardFile.ts';
+  expect(current.frontendSources.filter(row => row.file === client))
+    .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
+  const calls = current.calls.filter(row => row.source === client);
+  expect(calls).toStrictEqual([
+    { method: 'POST', line: 18, path: '/product/product/import_card/file', matchedHandler: 'AdminCardFile.upload' },
+    { method: 'GET', line: 26, path: '/product/product/import_card', matchedHandler: 'AdminCardFile.read' },
+  ].map(row => ({ ...row, source: client, registered: true, matchedRoute: row.path, availability: 'executable' })));
+  expect(current.counts).toStrictEqual({ callSites: 833, pathVariants: 871, registered: 871, executable: 871,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  const changed = physicalLive();
+  changed.calls.find(row => row.source === client)!.matchedHandler = 'wrong';
+  expect(() => restoreConsumerRouteReport(encode(changed))).toThrow('complete current source differs');
+  current.calls = current.calls.filter(row => row.source !== client);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== client);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 2;
   const route = proof.sources[0]!;
   expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: route.current.sha256 });
   current.backend.rootRouteSources[2]!.sha256 = route.predecessor.sha256;

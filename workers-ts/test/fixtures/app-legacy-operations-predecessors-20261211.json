@@ -3,6 +3,59 @@
   "predecessorTree": "730350879f2defda205f37cd765ea88b9aaa7a80",
   "members": [
     {
+      "index": 493,
+      "chunkStart": 480,
+      "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
+      "file": "view/admin-ts/src/pages/product/VirtualInventory.vue",
+      "current": {
+        "bytes": 14460,
+        "sha256": "5ac49a5dbb34302b2f4310a2a9b284e91c3275c638269bde2759e7d9ab61db89",
+        "gitBlobSha1": "59ceb43220df6353eadd10d94fd73b3e2993c919"
+      },
+      "predecessor": {
+        "bytes": 12023,
+        "sha256": "fa5e87dad17a3bd8413b5d04703f1c26785cd1e7eac3f0446a4f024d60fa7f97",
+        "gitBlobSha1": "d56eac5662e0094c63bb9b6bad000a8f3d4a7c61"
+      },
+      "inverseEdits": [
+        {
+          "offset": 25,
+          "afterBytes": 126,
+          "beforeUtf8": "import { computed, onMounted, ref } from \"vue\";\n"
+        },
+        {
+          "offset": 2448,
+          "afterBytes": 1784,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4264,
+          "afterBytes": 31,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8373,
+          "afterBytes": 212,
+          "beforeUtf8": "      description=\"密码只在导入请求与订单自动交付时使用，本页不会回显。导入会按真实新增数量增加可售库存，不会覆盖订单已经预留的库存。\"\n"
+        },
+        {
+          "offset": 9087,
+          "afterBytes": 105,
+          "beforeUtf8": "        <el-select v-model=\"selectedSku\" placeholder=\"选择SKU\" @change=\"load()\">\n"
+        },
+        {
+          "offset": 11936,
+          "afterBytes": 465,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13240,
+          "afterBytes": 37,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 1022,
       "chunkStart": 992,
       "chunkEntriesSha256": "718a409dcf459b02bd430955db189fe9e94ad7299134e1adc37be4f6cecd6026",

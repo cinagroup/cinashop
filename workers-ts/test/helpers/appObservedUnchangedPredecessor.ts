@@ -237,23 +237,48 @@ if(categoryMembers.length!==categoryScope.length || categoryMembers.some((row,i)
    ||row.current.bytes!==row.checkpoint.bytes ||row.current.sha256!==row.checkpoint.sha256
    ||row.current.gitBlobSha1!==row.checkpoint.gitBlobSha1;
 }))throw Error('App category neighbor scope differs');
+// The inventory page, application mount and SKU service share their original
+// groups with these earlier changes. Verify all 32 members in each group.
+const inventoryRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-inventory-neighbors-20261219.json'));
+if(sha(inventoryRaw)!=='7ee715390cad11b172dbbda168da982cc53b35a1cb06299a27a8a5870207d705')
+ throw Error('App inventory neighbor proof differs');
+const inventoryMembers=immutable(JSON.parse(decodeMembershipAuditBytes(inventoryRaw)) as typeof orderMembers);
+const inventoryScope=[
+ [480,480,'view/admin-ts/src/pages/order/OrderDetail.vue'],
+ [481,480,'view/admin-ts/src/pages/order/OrderList.vue'],
+ [497,480,'view/admin-ts/src/pages/refund/RefundList.vue'],
+ [2323,2304,'workers-ts/src/controllers/api/v1/AdminController.ts'],
+ [2334,2304,'workers-ts/src/controllers/api/v1/AdminEnterpriseWechatController.ts'],
+ [3605,3584,'workers-ts/src/services/store/ManagerOrderOperationRequest.ts'],
+ [3609,3584,'workers-ts/src/services/store/StoreManagerOrderOperationService.ts'],
+] as const;
+if(inventoryMembers.length!==inventoryScope.length || inventoryMembers.some((row,i)=>{
+ const [index,chunk,file]=inventoryScope[i];
+ const checkpoint=index===3605?{bytes:15858,sha256:'11f6cac14d5a2c06ac3adafdfd2644547ec21d69afdc37d1eb65093b6245a6ee',
+   gitBlobSha1:'d802f226f86dde170f444d328c5189b025692eca'}:row.current;
+ return row.index!==index || row.chunkStart!==chunk || row.file!==file
+   ||row.predecessorCommit!==productProof.predecessorCommit ||row.predecessorTree!==productProof.predecessorTree
+   ||checkpoint.bytes!==row.checkpoint.bytes ||checkpoint.sha256!==row.checkpoint.sha256
+   ||checkpoint.gitBlobSha1!==row.checkpoint.gitBlobSha1;
+}))throw Error('App inventory neighbor scope differs');
 // The QR visitor projection also needs the prior typed-selection inverse.
 type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='627cbd7dc430aa20549fe94f993daf1a36c67e80ce401fb872202e2143483bfb')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='f5426291c1d51664a0c36b9ba7538dadca04da5e82a69c59f851fefd219baac2')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[1022,1043,1819,1823,1826,1849,1855,1975,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2465,2497,3012,3021,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3622,3635,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3764,3767,3983,3990,4175,4181,4190,4204,4213,4898,5268,5703,5706,5741,5742]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[493,1022,1043,1819,1823,1826,1849,1855,1975,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2465,2497,3012,3021,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3622,3635,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3764,3767,3983,3990,4175,4181,4190,4204,4213,4898,5268,5703,5706,5741,5742]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? inventoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? categoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? neighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? orderMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -395,6 +420,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  const reviewed=edited??cityManifest??reviewedCityTimestamp??config??source;
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
+    edited && inventoryMembers.some(row=>row===edited)?'inventory neighbor':
     edited && categoryMembers.some(row=>row===edited)?'category neighbor':
     edited && neighbors.some(row=>row===edited)?'chunk 3520':
     edited && orderMembers.some(row=>row===edited)?'chunk 3456':
@@ -431,7 +457,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
   // The checkpoint reader independently restores later recharge and queue
   // revisions. Pin that exact blob as well as the live and original images.
-  const order=orderMembers.find(row=>row===edited);
+  const order=orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited);
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})

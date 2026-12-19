@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { readVirtualCardFile } from "@/api/virtualCardFile";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { ArrowLeft, Download, Upload } from "@element-plus/icons-vue";
@@ -64,7 +65,45 @@ function parseCards() {
   });
 }
 
+const filePicker = ref<HTMLInputElement>();
+let mounted = true;
+onBeforeUnmount(() => { mounted = false; });
+
+async function importFile(event: Event) {
+  const input = event.target as HTMLInputElement, file = input.files?.[0];
+  input.value = "";
+  const sku = selectedSku.value;
+  if (!file || importing.value || !sku || !selectedSkuInfo.value || selectedSkuInfo.value.disk_info_configured) return;
+  const current = () => mounted && productId === Number(route.params.id) && sku === selectedSku.value
+    && !!selectedSkuInfo.value && !selectedSkuInfo.value.disk_info_configured;
+  importing.value = true;
+  try {
+    const parsed = await readVirtualCardFile(file, current, async count => {
+      try {
+        await ElMessageBox.confirm(
+          `已读取 ${count} 行，确认导入当前规格「${selectedSkuInfo.value?.suk || sku}」？重复卡密会自动跳过。`,
+          "确认导入卡密",
+          { confirmButtonText: "确认导入", cancelButtonText: "取消" },
+        );
+        return true;
+      } catch { return false; }
+    });
+    if (!parsed || !current()) return;
+    const payload = { attr_unique: sku, cards: parsed };
+    if (new TextEncoder().encode(JSON.stringify(payload)).length > 512 * 1024)
+      throw new Error("卡密内容超过库存接口的 512 KiB 限制，请拆分文件后重新导入");
+    const result = await apiAdminVirtualInventoryImport(productId, payload);
+    if (current()) {
+      ElMessage.success(`新增 ${result.inserted} 条，已有 ${result.skipped_existing} 条，文件内重复 ${result.skipped_request_duplicates} 条`);
+      await load();
+    }
+  } catch (error) {
+    if (mounted) ElMessage.error(error instanceof Error ? error.message : "文件导入失败");
+  } finally { importing.value = false; }
+}
+
 async function submitImport() {
+  if (importing.value) return;
   if (!selectedSku.value) return ElMessage.warning("请选择SKU");
   if (selectedSkuInfo.value?.disk_info_configured) {
     return ElMessage.warning("固定虚拟内容SKU不能导入一次性卡密");
@@ -177,7 +216,7 @@ onMounted(() => void load());
       type="info"
       :closable="false"
       show-icon
-      description="密码只在导入请求与订单自动交付时使用，本页不会回显。导入会按真实新增数量增加可售库存，不会覆盖订单已经预留的库存。"
+      description="文件加密暂存最多 90 秒，确认后才会写入当前 SKU。库存列表不回显卡密。导入会按真实新增数量增加可售库存，不会覆盖订单已经预留的库存。"
     />
 
     <div class="summary-grid">
@@ -188,7 +227,7 @@ onMounted(() => void load());
 
     <el-card shadow="never" class="section-card">
       <div class="toolbar">
-        <el-select v-model="selectedSku" placeholder="选择SKU" @change="load()">
+        <el-select v-model="selectedSku" :disabled="importing" placeholder="选择SKU" @change="load()">
           <el-option
             v-for="sku in inventory?.skus ?? []"
             :key="sku.unique"
@@ -249,6 +288,12 @@ onMounted(() => void load());
 
     <el-card shadow="never" class="section-card">
       <template #header><strong>批量导入一次性卡密</strong></template>
+      <input ref="filePicker" hidden type="file" accept=".xml,.tsv" @change="importFile" />
+      <div class="import-actions">
+        <el-button :icon="Upload" :disabled="importing || !selectedSkuInfo || selectedSkuInfo.disk_info_configured"
+          @click="filePicker?.click()">选择卡密文件</el-button>
+        <span class="hint">Excel XML 或 UTF-8 TSV，首行为卡号和卡密，最多 2 MiB。文件和粘贴内容分开导入。</span>
+      </div>
       <p class="hint">每行使用“卡号 + Tab + 密码”；只有密码时可直接粘贴一列。单次最多 1000 行。</p>
       <el-input
         v-model="importText"
@@ -273,6 +318,7 @@ onMounted(() => void load());
 <style scoped>
 .inventory-page { display: grid; min-width: 0; gap: 16px; }
 .page-heading, .heading-title, .toolbar, .import-actions { display: flex; align-items: center; }
+.import-actions { flex-wrap: wrap; }
 .heading-title { min-width: 0; gap: 12px; }
 .heading-title > div { min-width: 0; }
 .heading-title h1 { margin: 0 0 4px; }

@@ -9,6 +9,7 @@ import {
   membershipContractSourceContinuity as datedProof,
 } from './membershipContractSourceContinuity';
 import { decodeMembershipAuditBytes, membershipLiveAuditProof as proof, reverseMembershipAuditInput, verifyMembershipImage } from './membershipAuditReaderSourceBinding';
+import { projectAdminLegacyOperationsPredecessor } from './adminProductShippingTemplateAdminAudit';
 import { restoreWorkHistoryAdminInput, verifyWorkHistoryAdminReport } from './workHistoryAdminAudit';
 
 const root = resolve(import.meta.dirname, '../../..');
@@ -20,7 +21,8 @@ let cached: History | undefined;
 function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
-  const expected = new Set([...dated.keys(), ...changes.keys()]);
+  const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -34,7 +36,17 @@ function stageInputs(stage: string) {
   if (JSON.stringify(names.sort()) !== JSON.stringify([...expected].sort())) throw Error('Membership live audit input inventory differs');
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
-    let content: Buffer = restoreWorkHistoryAdminInput(file, readFileSync(resolve(root, file)));
+    const bytes = readFileSync(resolve(root, file));
+    if (file === cardClient) {
+      // This complete file was added after the dated inventory.
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior card file client');
+      verifyMembershipImage(bytes, { bytes: 1960, sha256: '3f1376a14424458fa012531d69d70d3f287d7e30433dc3960f3036828f550f47',
+        gitBlobSha1: '477207e66e3061f84eb62111db9a8813e736a6bc' });
+      continue;
+    }
+    const source = file === 'view/admin-ts/src/pages/product/VirtualInventory.vue'
+      ? Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(bytes))) : bytes;
+    let content: Buffer = restoreWorkHistoryAdminInput(file, source);
     const old = dated.get(file), change = changes.get(file);
     if (change) {
       verifyMembershipImage(content, change.current);

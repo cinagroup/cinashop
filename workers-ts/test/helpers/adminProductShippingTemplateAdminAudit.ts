@@ -76,10 +76,19 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 895862, sha256: 'e6a88a29b05168cc8ad798a1994baab09fa81e84d59c99080986307004df488d',
-    gitBlobSha1: 'c14ffda8925af21a74783fbb26b395261e0f9723',
+    bytes: 897060, sha256: '8819982ff0ac08174f15603070e77dbfda3b60707cf0fcac95f46bb78aa8d796',
+    gitBlobSha1: '18e0ac9e32e322a5a5c2ebc169f663f35b3b2102',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  // The first card-file client adds exactly two literal calls. Preserve
+  // every other source, call and count in the signed consumer predecessor.
+  const client = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const calls = report.calls.filter(row => row.source === client);
+  if (calls.length !== 2 || calls[0].matchedHandler !== 'AdminCardFile.upload' || calls[1].matchedHandler !== 'AdminCardFile.read'
+    || report.frontendSources.filter(row => row.file === client).length !== 1) throw Error('Card file client differs');
+  report.calls = report.calls.filter(row => row.source !== client);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== client);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key] -= 2;
   const source = readConsumerRouteProof();
   const row = report.backend.rootRouteSources[2];
   if (row?.file !== source.file || row.sha256 !== source.current.sha256) throw Error('Consumer route digest differs');

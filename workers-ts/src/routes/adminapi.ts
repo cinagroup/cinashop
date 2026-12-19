@@ -71,6 +71,7 @@ import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrder
 import * as AdminLegacyDiyCode from '@/controllers/api/v1/AdminLegacyDiyCodeController';
 import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySelectorController';
 import * as AdminLegacyProductCopyConfig from '@/controllers/api/v1/AdminLegacyProductCopyConfigController';
+import * as AdminCardFile from '@/controllers/api/v1/AdminVirtualCardFileController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
 import * as AdminServiceDirectory from '@/controllers/api/v1/AdminLegacyServiceDirectoryController';
 import * as AdminLegacyReturnApproval from '@/controllers/api/v1/AdminLegacyReturnApprovalController';
@@ -517,6 +518,8 @@ adminapiRoutes.put("/product/product/setDeliveryType", privateExactAdminWrite, a
 adminapiRoutes.get('/product/product/list', adminAuth, AdminProductFictitiousReplies.products);
 adminapiRoutes.get('/product/product', adminAuth, AdminProductCatalogRead.list);
 adminapiRoutes.get('/product/copy_config', privateExactAdminRead, adminAuth, AdminLegacyProductCopyConfig.read);
+adminapiRoutes.post("/product/product/import_card/file", privateExactAdminWrite, adminAuth, AdminCardFile.upload);
+adminapiRoutes.get("/product/product/import_card", privateExactAdminRead, adminAuth, AdminCardFile.read);
 adminapiRoutes.get('/product/product/check_activity/:id', privateExactAdminRead, adminAuth, AdminLegacyProductActivity.check);
 adminapiRoutes.get('/product/product/type_header', adminAuth, AdminProductCatalogRead.header);
 adminapiRoutes.get('/supplier/list', adminAuth, AdminProductCatalogRead.supplierOptions);

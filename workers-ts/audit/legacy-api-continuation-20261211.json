@@ -4,8 +4,11 @@
     "GET /adminapi/work/welcome/context": "AdminWelcomeRead.context",
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
+  "adminSupportingUploads": {
+    "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
+  },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "982ce9f588c2e61b39644722ded6d7bdd3d71ed1d44f2479794b7e82e3e3ba98",
+  "adminRoutesSha256": "e019850100579a68a131251ca665d17cca527a3967500799b56671c59cf58514",
   "supplierRoutesSha256": "46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3666,
-    "matched": 1710,
-    "executableMatched": 1689,
+    "ts": 3668,
+    "matched": 1711,
+    "executableMatched": 1690,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 178
+    "actionableMissing": 177
   },
   "adminClient": {
-    "callSites": 831,
-    "pathVariants": 869,
-    "registered": 869,
-    "executable": 869,
+    "callSites": 833,
+    "pathVariants": 871,
+    "registered": 871,
+    "executable": 871,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -93,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1730,
-        "matched": 994,
-        "executableMatched": 979,
+        "ts": 1732,
+        "matched": 995,
+        "executableMatched": 980,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 159
+        "actionableMissing": 158
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -321,6 +324,7 @@
         "GET /adminapi/product/label_cate/:id": "AdminProductLabels.categoryDetail",
         "GET /adminapi/product/product/attrs/:id/:type": "AdminLegacyProductAttributes.typed",
         "GET /adminapi/product/product/check_activity/:id": "AdminLegacyProductActivity.check",
+        "GET /adminapi/product/product/import_card": "AdminCardFile.read",
         "GET /adminapi/product/user_label": "AdminLegacyProductSelection.labels",
         "GET /adminapi/refund/agree/:order_id": "AdminLegacyReturnApproval.platform",
         "GET /adminapi/refund/refund/:id": "AdminLegacyRefundForm.platformReview",
@@ -696,7 +700,6 @@
         "GET /adminapi/notify/sms/temp",
         "GET /adminapi/order/delivery_order/cancelForm/:id",
         "GET /adminapi/product/product/get_temp_keys",
-        "GET /adminapi/product/product/import_card",
         "GET /adminapi/queue/again/do_queue/:id/:type",
         "GET /adminapi/queue/del/wrong_queue/:id/:type",
         "GET /adminapi/queue/stop/wrong_queue/:id",
@@ -916,7 +919,6 @@
           "DELETE /adminapi/user/user/:id",
           "GET /adminapi/agent/promoter/mode/:type",
           "GET /adminapi/product/product/get_temp_keys",
-          "GET /adminapi/product/product/import_card",
           "GET /adminapi/user/user/syncUsers",
           "POST /adminapi/product/copy",
           "POST /adminapi/product/crawl",
