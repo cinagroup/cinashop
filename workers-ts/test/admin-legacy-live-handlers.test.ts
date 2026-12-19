@@ -120,8 +120,10 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['PUT /adminapi/supplier/order/split_delivery/:id', 'AdminLegacyDispatch.supplierSplit'],
   ]);
   for (const [key, handler] of dispatch) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(514);
-  const original = additions.filter(([key]) => !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  const diyCode = 'GET /adminapi/diy/get_routine_code/:id';
+  expect(ledger.surfaces.admin.addedExecutable[diyCode]).toBe('AdminLegacyDiyCode.preview');
+  expect(additions).toHaveLength(515);
+  const original = additions.filter(([key]) => key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

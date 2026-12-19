@@ -3679,6 +3679,239 @@
       ]
     },
     {
+      "index": 3764,
+      "chunkStart": 3744,
+      "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+      "file": "workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts",
+      "current": {
+        "bytes": 17511,
+        "sha256": "2d2032e3d42c0b7155363aa10c2e34b170917d65958a8b2e56aaaa8259c0c2ef",
+        "gitBlobSha1": "21737b82ae8d983db2943b10dcac8e84925e5a9b"
+      },
+      "predecessor": {
+        "bytes": 16825,
+        "sha256": "70e70bfca8d1263d18b6b7f7150087203391f92868506fefe4ce7754379ea19a",
+        "gitBlobSha1": "77ce503d14ad525350f68901a21808b5785d2a98"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4173,
+          "afterBytes": 686,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "6dc28867cab665bb6874520c36ea1c13cc653937",
+        "current": {
+          "bytes": 16825,
+          "sha256": "70e70bfca8d1263d18b6b7f7150087203391f92868506fefe4ce7754379ea19a",
+          "gitBlobSha1": "77ce503d14ad525350f68901a21808b5785d2a98"
+        },
+        "predecessor": {
+          "bytes": 26439,
+          "sha256": "34d61b461a504a9bdcef07bfec0c890a41887057f0fb6cfed7fa4cf45d7ff0cc",
+          "gitBlobSha1": "ba879415951fe6d6d234b7b8aae59ba2460dab50"
+        },
+        "inverseEdits": [
+          {
+            "offset": 156,
+            "afterBytes": 52,
+            "beforeUtf8": "import { SystemConfigService } from \"@/services/system/SystemConfigService\";\nimport { cacheDelete, cacheGet, cacheSet } from \"@/utils/cache\";\n"
+          },
+          {
+            "offset": 289,
+            "afterBytes": 0,
+            "beforeUtf8": "import { boundedProductShareFetch } from './ProductShareProviderPolicy';\n"
+          },
+          {
+            "offset": 590,
+            "afterBytes": 333,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 1150,
+            "afterBytes": 31,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 1222,
+            "afterBytes": 0,
+            "beforeUtf8": "}\n\ninterface WechatTokenResponse {\n  access_token?: string;\n  expires_in?: number;\n  errcode?: number;\n  errmsg?: string;\n"
+          },
+          {
+            "offset": 4174,
+            "afterBytes": 0,
+            "beforeUtf8": "  /** Employee-only provider adapter: the scene is a real qrcode record ID.\n   * Existing generic, product and invitation methods keep their behavior. */\n"
+          },
+          {
+            "offset": 4414,
+            "afterBytes": 513,
+            "beforeUtf8": "    const { appId, secret } = await readDivisionStaffWechatCredentials(this.container.db);\n    if (appId !== expectedAppId) throw new ServiceUnavailableException('员工邀请小程序账户已变化，请重新读取');\n    const scene = `a=${qrcodeId}`;\n    const bounded = new WechatMiniProgramCodeService(this.container, this.env, boundedProductShareFetch(this.fetcher));\n"
+          },
+          {
+            "offset": 4937,
+            "afterBytes": 166,
+            "beforeUtf8": "      const code = await bounded.fetchWithTokenRefresh(appId, secret,\n        token => bounded.fetchUnlimitedCode(token, scene, DIVISION_STAFF_INVITE_PAGE, '员工邀请'));\n      const result = `data:${code.contentType};base64,${bytesToBase64(code.bytes)}`;\n      legacyShareDataImage(result);\n      return result;\n"
+          },
+          {
+            "offset": 5228,
+            "afterBytes": 107,
+            "beforeUtf8": "  async createAgentInviteUrl(\n    uid: number,\n    requestUrl: string,\n  ): Promise<{ url: string; expires: number }> {\n"
+          },
+          {
+            "offset": 5544,
+            "afterBytes": 208,
+            "beforeUtf8": "    const url = new URL(requestUrl);\n    const marker = \"/division/agent/spread/code\";\n    const markerIndex = url.pathname.lastIndexOf(marker);\n    const prefix = markerIndex >= 0 ? url.pathname.slice(0, markerIndex) : \"/api\";\n"
+          },
+          {
+            "offset": 5806,
+            "afterBytes": 105,
+            "beforeUtf8": "    url.search = new URLSearchParams({ expires: String(expires), signature }).toString();\n    url.hash = \"\";\n"
+          },
+          {
+            "offset": 5961,
+            "afterBytes": 0,
+            "beforeUtf8": "  /** Build the fixed membership-activation mini-program code for Admin. */\n"
+          },
+          {
+            "offset": 6031,
+            "afterBytes": 113,
+            "beforeUtf8": "    const config = new SystemConfigService(this.container, this.env);\n    const values = await config.getMany([\"routine_appId\", \"routine_appsecret\"]);\n    const appId = values.routine_appId?.trim() ?? \"\";\n    const appSecret = values.routine_appsecret?.trim() ?? \"\";\n    if (!appId || !appSecret) return null;\n\n    const cacheKey = `routine_code:membership_activation:${appId}`;\n    const cached = await cacheGet<CachedMiniProgramCode>(cacheKey, this.env);\n    if (cached?.base64 && cached.contentType) {\n      return `data:${cached.contentType};base64,${cached.base64}`;\n    }\n\n    let accessToken = await this.getAccessToken(appId, appSecret);\n    let code: { bytes: Uint8Array; contentType: string };\n    try {\n      code = await this.fetchMembershipActivationCode(accessToken);\n    } catch (error) {\n      if (!(error instanceof WechatMiniProgramApiError) || !INVALID_TOKEN_CODES.has(error.code)) throw error;\n      await cacheDelete(`routine_access_token:${appId}`, this.env);\n      accessToken = await this.getAccessToken(appId, appSecret, true);\n      code = await this.fetchMembershipActivationCode(accessToken);\n    }\n    const base64 = bytesToBase64(code.bytes);\n    await cacheSet(\n      cacheKey,\n      { contentType: code.contentType, base64 } satisfies CachedMiniProgramCode,\n      this.env,\n      CODE_CACHE_TTL_SECONDS,\n    );\n    return `data:${code.contentType};base64,${base64}`;\n"
+          },
+          {
+            "offset": 6437,
+            "afterBytes": 0,
+            "beforeUtf8": "  /** Build the fixed paid-membership page code used by the legacy PC shop. */\n"
+          },
+          {
+            "offset": 6501,
+            "afterBytes": 105,
+            "beforeUtf8": "    return this.createFixedPathDataUrl(\n      \"paid_membership\",\n      \"pages/annex/vip_paid/index\",\n      \"付费会员\",\n    );\n"
+          },
+          {
+            "offset": 6611,
+            "afterBytes": 0,
+            "beforeUtf8": "  /** Build a product-detail unlimited code with the same scene as CRMEB. */\n"
+          },
+          {
+            "offset": 6691,
+            "afterBytes": 425,
+            "beforeUtf8": "    if (!Number.isSafeInteger(productId) || productId <= 0) {\n      throw new ValidateException(\"商品ID错误\");\n    }\n    const config = new SystemConfigService(this.container, this.env);\n    const values = await config.getMany([\"routine_appId\", \"routine_appsecret\"]);\n    const appId = values.routine_appId?.trim() ?? \"\";\n    const appSecret = values.routine_appsecret?.trim() ?? \"\";\n    if (!appId || !appSecret) return null;\n\n    const cacheKey = `routine_code:product_detail:${appId}:${productId}`;\n    const cached = await cacheGet<CachedMiniProgramCode>(cacheKey, this.env);\n    if (cached?.base64 && cached.contentType) {\n      return `data:${cached.contentType};base64,${cached.base64}`;\n    }\n    const load = (token: string) => this.fetchUnlimitedCode(\n      token,\n      `id=${productId}&spid=0`,\n      \"pages/goods_details/index\",\n      \"商品详情\",\n    );\n    const code = await this.fetchWithTokenRefresh(appId, appSecret, load);\n    const encoded = { contentType: code.contentType, base64: bytesToBase64(code.bytes) };\n    await cacheSet(cacheKey, encoded, this.env, CODE_CACHE_TTL_SECONDS);\n    return `data:${encoded.contentType};base64,${encoded.base64}`;\n"
+          },
+          {
+            "offset": 7121,
+            "afterBytes": 156,
+            "beforeUtf8": "  /** The released opaque landing page, bound to the authoritative SQL AppID. */\n"
+          },
+          {
+            "offset": 7480,
+            "afterBytes": 92,
+            "beforeUtf8": "    const values = await new SystemConfigService(this.container, this.env).getMany(['routine_appId', 'routine_appsecret']);\n    const appId = values.routine_appId?.trim() ?? '', secret = values.routine_appsecret?.trim() ?? '';\n    if (appId !== expectedAppId) throw new ValidateException('分享小程序账户配置已变化，请稍后重试');\n"
+          },
+          {
+            "offset": 7609,
+            "afterBytes": 408,
+            "beforeUtf8": "    if (!secret) throw new ServiceUnavailableException('分享小程序凭据暂不可用，请稍后重试');\n    const bounded = new WechatMiniProgramCodeService(this.container, this.env, boundedProductShareFetch(this.fetcher));\n    const code = await bounded.fetchWithTokenRefresh(appId, secret,\n      accessToken => bounded.fetchUnlimitedCode(accessToken, `q=${token}`, 'pages/share/landing', '分享落地'));\n    return `data:${code.contentType};base64,${bytesToBase64(code.bytes)}`;\n"
+          },
+          {
+            "offset": 8022,
+            "afterBytes": 730,
+            "beforeUtf8": "  /** Current registered ordinary detail page, with the authenticated referrer. */\n  async createOrdinaryProductDataUrl(productId:number,uid:number):Promise<string|null>{\n    if(!Number.isSafeInteger(productId)||productId<=0||productId>2147483647||!Number.isSafeInteger(uid)||uid<=0||uid>2147483647)throw new ValidateException('商品分享参数错误');\n    const scene=`id=${productId}&spid=${uid}`;\n    if(new TextEncoder().encode(scene).byteLength>32)throw new ValidateException('商品分享场景过长');\n    const values=await new SystemConfigService(this.container,this.env).getMany(['routine_appId','routine_appsecret']);\n    const appId=values.routine_appId?.trim()??'',secret=values.routine_appsecret?.trim()??'';\n    if(!appId||!secret)return null;\n    const bounded=new WechatMiniProgramCodeService(this.container,this.env,boundedProductShareFetch(this.fetcher));\n    const code=await bounded.fetchWithTokenRefresh(appId,secret,token=>bounded.fetchUnlimitedCode(token,scene,'pages/goods/detail','商品详情'));\n    return `data:${code.contentType};base64,${bytesToBase64(code.bytes)}`;\n"
+          },
+          {
+            "offset": 8757,
+            "afterBytes": 1194,
+            "beforeUtf8": "  /** Build the legacy UniApp activity code without persisting a public attachment. */\n  async createActivityDataUrl(\n    type: LegacyActivityCodeType,\n    id: number,\n    uid: number,\n  ): Promise<string | null> {\n    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(uid) || uid < 0) {\n      throw new ValidateException(\"活动码参数错误\");\n    }\n    const descriptor = type === 1\n      ? { page: \"pages/activity/goods_details/index\", scene: `id=${id}&spid=${uid}&type=1`, label: \"秒杀\" }\n      : type === 3\n        ? { page: \"pages/activity/goods_details/index\", scene: `id=${id}&spid=${uid}&type=3`, label: \"拼团\" }\n        : type === 2\n          ? { page: \"pages/activity/goods_bargain_details/index\", scene: `id=${id}&spid=${uid}`, label: \"砍价\" }\n          : { page: \"pages/activity/goods_combination_status/index\", scene: `id=${id}&spid=${uid}`, label: \"拼团状态\" };\n    if (new TextEncoder().encode(descriptor.scene).byteLength > 32) {\n      throw new ValidateException(\"活动码场景参数过长\");\n    }\n\n    const config = new SystemConfigService(this.container, this.env);\n    const values = await config.getMany([\"routine_appId\", \"routine_appsecret\"]);\n    const appId = values.routine_appId?.trim() ?? \"\";\n    const appSecret = values.routine_appsecret?.trim() ?? \"\";\n    if (!appId || !appSecret) return null;\n\n    const cacheKey = `routine_code:activity:${appId}:${type}:${id}:${uid}`;\n    const cached = await cacheGet<CachedMiniProgramCode>(cacheKey, this.env);\n    if (cached?.base64 && cached.contentType) {\n      return `data:${cached.contentType};base64,${cached.base64}`;\n    }\n    const code = await this.fetchWithTokenRefresh(\n      appId,\n      appSecret,\n      (token) => this.fetchUnlimitedCode(token, descriptor.scene, descriptor.page, descriptor.label),\n    );\n    const encoded = { contentType: code.contentType, base64: bytesToBase64(code.bytes) };\n    await cacheSet(cacheKey, encoded, this.env, CODE_CACHE_TTL_SECONDS);\n    return `data:${encoded.contentType};base64,${encoded.base64}`;\n"
+          },
+          {
+            "offset": 9956,
+            "afterBytes": 0,
+            "beforeUtf8": "  /** Build the authenticated user's distributor mini-program code. */\n"
+          },
+          {
+            "offset": 10027,
+            "afterBytes": 329,
+            "beforeUtf8": "    if (!Number.isSafeInteger(uid) || uid <= 0) throw new ValidateException(\"用户ID错误\");\n    const config = new SystemConfigService(this.container, this.env);\n    const values = await config.getMany([\"routine_appId\", \"routine_appsecret\"]);\n    const appId = values.routine_appId?.trim() ?? \"\";\n    const appSecret = values.routine_appsecret?.trim() ?? \"\";\n    if (!appId || !appSecret) return null;\n\n    const cacheKey = `routine_code:user_spread:${appId}:${uid}`;\n    const cached = await cacheGet<CachedMiniProgramCode>(cacheKey, this.env);\n    if (cached?.base64 && cached.contentType) {\n      return `data:${cached.contentType};base64,${cached.base64}`;\n    }\n\n    let accessToken = await this.getAccessToken(appId, appSecret);\n    let code: { bytes: Uint8Array; contentType: string };\n    try {\n      code = await this.fetchInviteCode(accessToken, uid);\n    } catch (error) {\n      if (!(error instanceof WechatMiniProgramApiError) || !INVALID_TOKEN_CODES.has(error.code)) throw error;\n      await cacheDelete(`routine_access_token:${appId}`, this.env);\n      accessToken = await this.getAccessToken(appId, appSecret, true);\n      code = await this.fetchInviteCode(accessToken, uid);\n    }\n    const encoded = { contentType: code.contentType, base64: bytesToBase64(code.bytes) };\n    await cacheSet(cacheKey, encoded, this.env, CODE_CACHE_TTL_SECONDS);\n    return `data:${encoded.contentType};base64,${encoded.base64}`;\n"
+          },
+          {
+            "offset": 10361,
+            "afterBytes": 261,
+            "beforeUtf8": "  async renderAgentInviteCode(\n    uid: number,\n    expires: number,\n    signature: string,\n  ): Promise<Response> {\n    const valid = await verifyAgentInviteSignature(uid, expires, signature, this.env.APP_KEY);\n    if (!valid) throw new ValidateException(\"员工邀请码已失效，请重新生成\");\n"
+          },
+          {
+            "offset": 10661,
+            "afterBytes": 400,
+            "beforeUtf8": "\n    const config = new SystemConfigService(this.container, this.env);\n    const values = await config.getMany([\"routine_appId\", \"routine_appsecret\"]);\n    const appId = values.routine_appId?.trim() ?? \"\";\n    const appSecret = values.routine_appsecret?.trim() ?? \"\";\n    if (!appId || !appSecret) throw new ValidateException(\"小程序 AppID 或 AppSecret 未配置\");\n\n    const cacheKey = `routine_code:division_agent:${appId}:${uid}`;\n    const cached = await cacheGet<CachedMiniProgramCode>(cacheKey, this.env);\n    if (cached?.base64 && cached.contentType) {\n      return this.imageResponse(base64ToBytes(cached.base64), cached.contentType);\n    }\n\n    let accessToken = await this.getAccessToken(appId, appSecret);\n    let code: { bytes: Uint8Array; contentType: string };\n    try {\n      code = await this.fetchInviteCode(accessToken, uid);\n    } catch (error) {\n      if (!(error instanceof WechatMiniProgramApiError) || !INVALID_TOKEN_CODES.has(error.code)) throw error;\n      await cacheDelete(`routine_access_token:${appId}`, this.env);\n      accessToken = await this.getAccessToken(appId, appSecret, true);\n      code = await this.fetchInviteCode(accessToken, uid);\n    }\n\n    await cacheSet(\n      cacheKey,\n      { contentType: code.contentType, base64: bytesToBase64(code.bytes) } satisfies CachedMiniProgramCode,\n      this.env,\n      CODE_CACHE_TTL_SECONDS,\n    );\n    return this.imageResponse(code.bytes, code.contentType);\n"
+          },
+          {
+            "offset": 11130,
+            "afterBytes": 656,
+            "beforeUtf8": "    if (!Number.isSafeInteger(uid) || uid <= 0) throw new ValidateException(\"代理商不存在\");\n    const rows = await this.container.db\n      .select({\n        uid: user.uid,\n        divisionType: user.divisionType,\n        divisionStatus: user.divisionStatus,\n        divisionEndTime: user.divisionEndTime,\n      })\n      .from(user)\n      .where(and(eq(user.uid, uid), eq(user.status, 1), eq(user.isDel, 0)))\n      .limit(1);\n    const agent = rows[0];\n    const now = Math.floor(Date.now() / 1000);\n    if (!agent || agent.divisionType !== 2 || !agent.divisionStatus) {\n      throw new ValidateException(\"代理商不存在或已停用\");\n    }\n    if (agent.divisionEndTime > 0 && agent.divisionEndTime < now) {\n      throw new ValidateException(\"代理商已到期\");\n    }\n"
+          },
+          {
+            "offset": 11791,
+            "afterBytes": 176,
+            "beforeUtf8": "  private async createFixedPathDataUrl(\n    cacheSuffix: string,\n    path: string,\n    label: string,\n    validate?: (image: string) => void,\n  ): Promise<string | null> {\n    const config = new SystemConfigService(this.container, this.env);\n    const values = await config.getMany([\"routine_appId\", \"routine_appsecret\"]);\n    const appId = values.routine_appId?.trim() ?? \"\";\n    const appSecret = values.routine_appsecret?.trim() ?? \"\";\n    if (!appId || !appSecret) return null;\n    const cacheKey = `routine_code:${cacheSuffix}:${appId}`;\n    const cached = await cacheGet<CachedMiniProgramCode>(cacheKey, this.env);\n    if (cached?.base64 && cached.contentType) {\n      const image = `data:${cached.contentType};base64,${cached.base64}`;\n      try { validate?.(image); return image; }\n      catch { await cacheDelete(cacheKey, this.env); }\n    }\n    const code = await this.fetchWithTokenRefresh(\n      appId,\n      appSecret,\n      (token) => this.fetchPathCode(token, path, label),\n    );\n    const encoded = { contentType: code.contentType, base64: bytesToBase64(code.bytes) };\n    validate?.(`data:${encoded.contentType};base64,${encoded.base64}`);\n    await cacheSet(cacheKey, encoded, this.env, CODE_CACHE_TTL_SECONDS);\n    return `data:${encoded.contentType};base64,${encoded.base64}`;\n"
+          },
+          {
+            "offset": 11972,
+            "afterBytes": 382,
+            "beforeUtf8": "  private async fetchWithTokenRefresh(\n    appId: string,\n    appSecret: string,\n    load: (accessToken: string) => Promise<{ bytes: Uint8Array; contentType: string }>,\n  ): Promise<{ bytes: Uint8Array; contentType: string }> {\n    let accessToken = await this.getAccessToken(appId, appSecret);\n    try {\n      return await load(accessToken);\n    } catch (error) {\n      if (!(error instanceof WechatMiniProgramApiError) || !INVALID_TOKEN_CODES.has(error.code)) throw error;\n      await cacheDelete(`routine_access_token:${appId}`, this.env);\n      accessToken = await this.getAccessToken(appId, appSecret, true);\n      return load(accessToken);\n    }\n"
+          },
+          {
+            "offset": 12359,
+            "afterBytes": 948,
+            "beforeUtf8": "  private async getAccessToken(appId: string, appSecret: string, forceRefresh = false): Promise<string> {\n    const cacheKey = `routine_access_token:${appId}`;\n    if (!forceRefresh) {\n      const cached = await cacheGet<string>(cacheKey, this.env);\n      if (cached) return cached;\n"
+          },
+          {
+            "offset": 13313,
+            "afterBytes": 480,
+            "beforeUtf8": "    const url = new URL(\"https://api.weixin.qq.com/cgi-bin/token\");\n    url.search = new URLSearchParams({\n      grant_type: \"client_credential\",\n      appid: appId,\n      secret: appSecret,\n    }).toString();\n    const response = await this.fetcher(url, { method: \"GET\" });\n    const data = (await response.json()) as WechatTokenResponse;\n    if (!response.ok || !data.access_token) {\n      throw new WechatMiniProgramApiError(\n        Number(data.errcode ?? response.status),\n        `获取小程序 access_token 失败: ${data.errmsg ?? response.statusText}`,\n      );\n    }\n    const ttl = Math.max(60, Number(data.expires_in ?? 7200) - 200);\n    await cacheSet(cacheKey, data.access_token, this.env, ttl);\n    return data.access_token;\n"
+          },
+          {
+            "offset": 13798,
+            "afterBytes": 845,
+            "beforeUtf8": "  private async fetchInviteCode(\n    accessToken: string,\n    uid: number,\n  ): Promise<{ bytes: Uint8Array; contentType: string }> {\n    const url = new URL(\"https://api.weixin.qq.com/wxa/getwxacodeunlimit\");\n    url.searchParams.set(\"access_token\", accessToken);\n    const response = await this.fetcher(url, {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify({\n        scene: String(uid),\n        page: \"pages/users/user_spread_user/index\",\n        check_path: true,\n        env_version: \"release\",\n        width: 430,\n      }),\n    });\n    const contentType = response.headers.get(\"Content-Type\")?.split(\";\", 1)[0]?.trim().toLowerCase() ?? \"\";\n    if (contentType === \"application/json\" || contentType === \"text/plain\") {\n      const data = (await response.json()) as WechatErrorResponse;\n      throw new WechatMiniProgramApiError(\n        Number(data.errcode ?? response.status),\n        `生成小程序员工邀请码失败: ${data.errmsg ?? response.statusText}`,\n      );\n"
+          },
+          {
+            "offset": 14649,
+            "afterBytes": 59,
+            "beforeUtf8": "    const contentLength = Number(response.headers.get(\"Content-Length\") ?? 0);\n    if (!response.ok || (contentLength > 0 && contentLength > MAX_CODE_BYTES)) {\n      throw new ValidateException(\"微信返回的小程序码无效或过大\");\n    }\n    const bytes = new Uint8Array(await response.arrayBuffer());\n    if (!bytes.byteLength || bytes.byteLength > MAX_CODE_BYTES) {\n      throw new ValidateException(\"微信返回的小程序码无效或过大\");\n    }\n    return {\n      bytes,\n      contentType: contentType.startsWith(\"image/\") ? contentType : \"image/png\",\n    };\n"
+          },
+          {
+            "offset": 14713,
+            "afterBytes": 166,
+            "beforeUtf8": "  private async fetchMembershipActivationCode(\n    accessToken: string,\n  ): Promise<{ bytes: Uint8Array; contentType: string }> {\n    return this.fetchPathCode(accessToken, \"pages/annex/vip_active/index\", \"会员激活\");\n"
+          },
+          {
+            "offset": 14884,
+            "afterBytes": 189,
+            "beforeUtf8": "  private async fetchPathCode(\n    accessToken: string,\n    path: string,\n    label: string,\n  ): Promise<{ bytes: Uint8Array; contentType: string }> {\n    const url = new URL(\"https://api.weixin.qq.com/wxa/getwxacode\");\n    url.searchParams.set(\"access_token\", accessToken);\n    const response = await this.fetcher(url, {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify({\n        path,\n        check_path: true,\n        env_version: \"release\",\n        width: 430,\n      }),\n    });\n    const contentType = response.headers.get(\"Content-Type\")?.split(\";\", 1)[0]?.trim().toLowerCase() ?? \"\";\n    if (contentType === \"application/json\" || contentType === \"text/plain\") {\n      const data = (await response.json()) as WechatErrorResponse;\n      throw new WechatMiniProgramApiError(\n        Number(data.errcode ?? response.status),\n        `生成小程序${label}码失败: ${data.errmsg ?? response.statusText}`,\n      );\n    }\n    const contentLength = Number(response.headers.get(\"Content-Length\") ?? 0);\n    if (!response.ok || (contentLength > 0 && contentLength > MAX_CODE_BYTES)) {\n      throw new ValidateException(`微信返回的小程序${label}码无效或过大`);\n    }\n    const bytes = new Uint8Array(await response.arrayBuffer());\n    if (!bytes.byteLength || bytes.byteLength > MAX_CODE_BYTES) {\n      throw new ValidateException(`微信返回的小程序${label}码无效或过大`);\n    }\n    return {\n      bytes,\n      contentType: contentType.startsWith(\"image/\") ? contentType : \"image/png\",\n    };\n"
+          },
+          {
+            "offset": 15078,
+            "afterBytes": 1160,
+            "beforeUtf8": "  private async fetchUnlimitedCode(\n    accessToken: string,\n    scene: string,\n    page: string,\n    label: string,\n  ): Promise<{ bytes: Uint8Array; contentType: string }> {\n    const url = new URL(\"https://api.weixin.qq.com/wxa/getwxacodeunlimit\");\n    url.searchParams.set(\"access_token\", accessToken);\n    const response = await this.fetcher(url, {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify({ scene, page, check_path: true, env_version: \"release\", width: 430 }),\n    });\n    const contentType = response.headers.get(\"Content-Type\")?.split(\";\", 1)[0]?.trim().toLowerCase() ?? \"\";\n    if (contentType === \"application/json\" || contentType === \"text/plain\") {\n      const data = (await response.json()) as WechatErrorResponse;\n      throw new WechatMiniProgramApiError(\n        Number(data.errcode ?? response.status),\n        `生成小程序${label}码失败: ${data.errmsg ?? response.statusText}`,\n      );\n"
+          },
+          {
+            "offset": 16244,
+            "afterBytes": 96,
+            "beforeUtf8": "    const contentLength = Number(response.headers.get(\"Content-Length\") ?? 0);\n    if (!response.ok || (contentLength > 0 && contentLength > MAX_CODE_BYTES)) {\n      throw new ValidateException(`微信返回的小程序${label}码无效或过大`);\n    }\n"
+          },
+          {
+            "offset": 16404,
+            "afterBytes": 115,
+            "beforeUtf8": "    if (!bytes.byteLength || bytes.byteLength > MAX_CODE_BYTES) {\n      throw new ValidateException(`微信返回的小程序${label}码无效或过大`);\n    }\n    return { bytes, contentType: contentType.startsWith(\"image/\") ? contentType : \"image/png\" };\n"
+          },
+          {
+            "offset": 16600,
+            "afterBytes": 219,
+            "beforeUtf8": "    return new Response(bytes, {\n      status: 200,\n      headers: {\n        \"Content-Type\": contentType,\n        \"Content-Length\": String(bytes.byteLength),\n        \"Cache-Control\": \"private, max-age=300\",\n        \"X-Content-Type-Options\": \"nosniff\",\n      },\n    });\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 3767,
       "chunkStart": 3744,
       "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",

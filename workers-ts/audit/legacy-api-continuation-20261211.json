@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "e742dd6486cb0eb6322f50ec57bcd386191a700702b88350e1143c46c38ed5aa",
+  "adminRoutesSha256": "8e461a9c5dadae7094fdea9028a39c7bc2ceb3074c4130a7d84835ca7512f7b4",
   "supplierRoutesSha256": "36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3645,
-    "matched": 1689,
-    "executableMatched": 1668,
+    "ts": 3646,
+    "matched": 1690,
+    "executableMatched": 1669,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 199
+    "actionableMissing": 198
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1713,
-        "matched": 977,
-        "executableMatched": 962,
+        "ts": 1714,
+        "matched": 978,
+        "executableMatched": 963,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 176
+        "actionableMissing": 175
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -201,6 +201,7 @@
         "GET /adminapi/diy/get_list": "AdminLegacyDiySelector.pages",
         "GET /adminapi/diy/get_member": "AdminLegacyMemberDesign.read",
         "GET /adminapi/diy/get_product": "AdminLegacyDiySelector.products",
+        "GET /adminapi/diy/get_routine_code/:id": "AdminLegacyDiyCode.preview",
         "GET /adminapi/diy/get_suspended_window": "AdminLegacyDesignSettings.fab",
         "GET /adminapi/diy/groom_list/:type": "AdminLegacyDiySelector.recommendations",
         "GET /adminapi/diy/newcomer_list": "AdminLegacyDiySelector.newcomers",
@@ -664,7 +665,6 @@
         "GET /adminapi/crmeb_order/:orderId",
         "GET /adminapi/crmeb_product",
         "GET /adminapi/crmeb_verify",
-        "GET /adminapi/diy/get_routine_code/:id",
         "GET /adminapi/download",
         "GET /adminapi/export/memberCard/:id",
         "GET /adminapi/file/remove/qrcode",
@@ -924,7 +924,6 @@
           "DELETE /adminapi/product/product/thorough/:id",
           "DELETE /adminapi/user/user/:id",
           "GET /adminapi/agent/promoter/mode/:type",
-          "GET /adminapi/diy/get_routine_code/:id",
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",
           "GET /adminapi/user/user/syncUsers",

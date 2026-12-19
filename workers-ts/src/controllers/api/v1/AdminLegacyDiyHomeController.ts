@@ -36,7 +36,7 @@ function input(id: number, body: Record<string, unknown>) {
 
 export { homeComponents };
 
-function publishable(raw: string | null) {
+export function assertPublishableDiyLayout(raw: string | null) {
   try {
     if (!raw) throw conflict();
     const blocks = parseLevelActivationJson(raw);
@@ -68,7 +68,7 @@ async function read(tx: DbClient, id: number, target: boolean) {
     if (target) throw new NotFoundException('没有可用的首页模板');
     throw conflict();
   }
-  if (target) publishable(row.value);
+  if (target) assertPublishableDiyLayout(row.value);
   const { status, version, updateTime, fingerprint } = row;
   return { id, status, version, updateTime, fingerprint };
 }

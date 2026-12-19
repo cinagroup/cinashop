@@ -242,13 +242,13 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='88ae7269d2f84d88687c8a797ad3f2690e0a02fea05ec12fc9e64dcce7b38424')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='a6221fef62b7f4e7b06b1c8fb9124039c0e43656ee1c3aa34bdee94e9c350a21')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[1022,1043,1819,1823,1826,1849,1855,1975,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3234,3239,3242,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3622,3635,3649,3652,3656,3674,3697,3708,3744,3749,3751,3767,3983,3990,4175,4181,4190,4204,4213,5268,5703,5741,5742]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[1022,1043,1819,1823,1826,1849,1855,1975,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3234,3239,3242,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3622,3635,3649,3652,3656,3674,3697,3708,3744,3749,3751,3764,3767,3983,3990,4175,4181,4190,4204,4213,5268,5703,5741,5742]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -286,6 +286,8 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
       || (row.file==='view/supplier-ts/src/pages/Orders.vue' && row.index===1022)
       || (row.file==='view/supplier-ts/src/types.ts' && row.index===1043)
       ? '86bef76eec5cf0c261097da72efcda22f1ff543b'
+    : row.file==='workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts' && row.index===3764
+      ? '6dc28867cab665bb6874520c36ea1c13cc653937'
     : row.file==='workers-ts/src/services/waybill/CrmebOnePassWaybillProvider.ts' && row.index===3749
       ? 'd715da71abf6ce6f3dba6f2ee1b57e143744ebe3'
     : row.file==='workers-ts/src/services/wechat/WechatQrcodeAdminService.ts' && row.index===3767

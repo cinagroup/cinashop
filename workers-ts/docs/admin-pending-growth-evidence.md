@@ -106,7 +106,7 @@
 | 528、530 | GET `get_list`、GET `get_info/:id` | [现代装修列表](../src/controllers/api/v1/AdminCrudController.ts#L2189)只取近 100 个未删、排除专用模板的页面，含原始 value 和 content。缺旧列表分页、模板与发布状态筛选、单页可编辑范围及私有素材投影，不能直接返回原始配置。 |
 | 532、534、536、538 | DELETE `del/:id`、PUT `set_status/:id`、POST `update/name/:id`、POST `save/[:id]` | [页面设置](php-ts-diy-page-settings-20261023.md)和现有行级保护只证明部分现代写入。[普通页面删除和改名](admin-legacy-diy-rename.md#普通页面删除)与[切换首页](admin-legacy-diy-home.md)已分别接入。第一百一十一批按[保存和修改页面](admin-legacy-diy-save.md)接入可选 ID。缺少原 PHP 的完整字段及错误响应。 |
 | 542、544、552、554 | GET `get_category`、`get_product`、`get_by_category`、`groom_list/:type` | [现有作者选择器](php-ts-diy-list-author-20261024.md#L15)提供可选公开目标。缺旧动作对应的分类实体、商品查询、按类取数、推荐类型枚举、分页和价格口径。`get_product_category` 保存的是分类样式配置。 |
-| 548、550、560 | GET `recovery/:id`、`set_default_data/:id`、`get_routine_code/:id` | 第一百一十二批按页面数据与默认数据两列接入[设置和还原默认组件](admin-legacy-diy-save.md#设置和还原默认组件)。小程序码需渠道主体、场景参数、素材访问和外部调用边界。 |
+| 548、550、560 | GET `recovery/:id`、`set_default_data/:id`、`get_routine_code/:id` | 第一百一十二批按页面数据与默认数据两列接入[设置和还原默认组件](admin-legacy-diy-save.md#设置和还原默认组件)。第一百三十五批接入[可见装修页小程序预览码](#可见装修页小程序预览码)。 |
 | 593 | GET `newcomer_list` | [前台入口](../src/controllers/api/v1/DiyHomeController.ts#L53)把访客 UID 及查询传给新人服务。缺管理员选品与预览语义，不能借用登录用户资格或把 UID 固定为 0。 |
 
 ## 推广员已发布的渠道推广码
@@ -144,3 +144,13 @@
 - `PUT /adminapi/agent/spread` 接收 uid、spread_uid、revision，要求 promoter_parent.manage。支持首次指定和更换。新上级须为目录中有效且开放推广的普通平台推广员。`PUT /adminapi/agent/stair/delete_spread/:uid` 只接收 revision，要求 promoter_unlink.manage。两者均要求平台管理员及 user.manage、distribution.manage、promoter_directory.view。数字菜单及取消资格权限均不能授予这两项操作。
 - [关系服务](../src/services/admin/AdminLegacyPromoterRelation.ts)共用注册和外部更正的事务锁，按 UID 排序锁定用户、原上级和新祖先链，禁止跨事业部、循环、断链、超过 100 层和计数溢出或下溢。修改后原上级直属人数减一，新上级加一，记录绑定时间、操作者和历史事件，已存在好友不重复创建。清除只解除当前上级，绑定时间置零。保留原有好友、历史、下级、资格和佣金。新订单归因沿用[结算时的行锁和事实复核](../src/services/order/CheckoutBrokerageAuthority.ts)，不回写历史订单。
 - 成功 data 为空。相同关系或旧版本返回 409。审计后复核账户、绑定事件、好友、权限和会话。异常整体回滚。[合成测试](../test/admin-legacy-promoter-relation-http.test.ts)验证权限隔离、循环、版本漂移、历史订单与佣金不变及后置撤权。单连接测试没有覆盖原生多连接争用。
+
+## 可见装修页小程序预览码
+
+[已提交的旧路由及安装菜单](../audit/bargain-records-source-binding-20261027.json)中，route/admin.php 第 560 行和 crmeb.sql 第 9427 行（菜单 1286）证实 GET `/adminapi/diy/get_routine_code/:id` 用于小程序预览。[小程序详情页](../../view/uniapp-ts/src/pages/diy/detail.vue)读取 options.id 并根据 is_show 决定能否显示。固定使用 `pages/diy/detail?id=正整数`，不接收任意路径、scene、环境、额外查询或请求体。返回 data 仅含数字 id 和 PNG 或 JPEG 的 data URL 字段 url。这是供调用端适配的响应约定，尚无旧 PHP 响应样本。
+
+[处理器](../src/controllers/api/v1/AdminLegacyDiyCodeController.ts)仅限平台管理员。非超管同时需要直接授权 diy_preview.manage 和 dise.manage，数字菜单不能带出预览权限。只对存在、未删除、可显示的普通装修页生成正式版路径码，按首页相同规则验证可见组件。显式 ID 可以访问未选作首页的普通微页面，隐藏草稿、特殊模板和不存在时的默认页回退均被拒绝。该码指向动态页面，扫码时仍由前台按最新页面状态渲染。
+
+[微信适配层](../src/services/wechat/WechatMiniProgramCodeService.ts)仅向固定目标发送路径及制码参数，使用凭据版本与页面 ID 隔离缓存，不传装修内容。只读事务在外部请求前结束，返回前重新检查管理员、页面行版本及凭据来源。期间撤权、页面变化、凭据轮换或上游异常均不交付图片。成功响应禁止共享缓存。无本地发布、订单或资金写入，真实取码会消耗渠道配额。
+
+[合成 HTTP 测试](../test/admin-legacy-diy-code-http.test.ts)使用本地 PostgreSQL 兼容引擎、真实路由、JWT 与拦截的微信请求，未调用真实微信服务或使用真实密钥。

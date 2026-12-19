@@ -351,6 +351,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::put('refund/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyRefundForm.' + handler);
   }
+  const diyCode = '/adminapi/diy/get_routine_code/:id';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === diyCode))
+    .toMatchObject({ line: 560, target: 'v1.diy.Diy/getRoutineCode' });
+  expect(lines[559].trim()).toBe("Route::get('get_routine_code/:id', 'v1.diy.Diy/getRoutineCode')->option(['real_name' => 'diy小程序预览码']);");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + diyCode]).toBe('AdminLegacyDiyCode.preview');
   const editField = '/adminapi/user/user_level/set_value/:id';
   expect(routes.admin.find(row => row.method === 'PUT' && row.path === editField))
     .toMatchObject({ line: 2238, target: 'v1.user.UserLevel/set_value' });

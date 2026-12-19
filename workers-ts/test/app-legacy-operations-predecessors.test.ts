@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
-import { readCheckpointAcceptedAuthorView } from './helpers/migrationMergeSourceBinding';
+import { readCheckpointAcceptedAuthorView, readMainMergePredecessor } from './helpers/migrationMergeSourceBinding';
 import { projectAppObservedUnchangedDigest } from './helpers/appObservedUnchangedPredecessor';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -30,6 +30,13 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories])('recovers th
   if (file === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts' || file === 'workers-ts/test/admin-level-author.test.ts') {
     expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+  }
+  if (file === 'workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts') {
+    expect(index).toBe(3764);
+    expect(Buffer.from(checkpoint).equals(native)).toBe(true);
+    const main = readMainMergePredecessor(path);
+    expect(createHash('sha256').update(main).digest('hex')).toBe(expected);
+    expect(() => project(native, main)).toThrow('native and checkpoint images differ');
   }
   if (file === 'workers-ts/src/services/kefu/KefuRealtimeService.ts') {
     expect(index).toBe(3392);

@@ -68,6 +68,7 @@ import * as AdminSupplierDelivery from '@/controllers/api/v1/AdminSupplierDelive
 import * as AdminLegacyMerchantShipment from '@/controllers/api/v1/AdminLegacyMerchantShipmentController';
 import * as AdminLegacyWaybill from '@/controllers/api/v1/AdminLegacyWaybillController';
 import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrderTrackingController';
+import * as AdminLegacyDiyCode from '@/controllers/api/v1/AdminLegacyDiyCodeController';
 import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySelectorController';
 import * as AdminLegacyProductCopyConfig from '@/controllers/api/v1/AdminLegacyProductCopyConfigController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
@@ -1335,6 +1336,7 @@ adminapiRoutes.post("/diy/save/:id?", AdminLegacyDiySave.exact, adminAuth, Admin
 adminapiRoutes.delete("/diy/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyDelete.remove);
 adminapiRoutes.put("/diy/set_status/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyHome.activate);
 adminapiRoutes.post("/diy/update/name/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyRename.rename);
+adminapiRoutes.get("/diy/get_routine_code/:id", privateExactAdminRead, adminAuth, AdminLegacyDiyCode.preview);
 adminapiRoutes.get("/diy/get_info/:id", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.draft);
 adminapiRoutes.get("/diy/get_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.pages);
 adminapiRoutes.get('/diy/get_product_category', AdminProductCategoryStyle.privateLegacyReadResponse, adminAuth, AdminProductCategoryStyle.legacyRead);
