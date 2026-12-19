@@ -40,7 +40,7 @@ export async function adminLegacyHttp(tables: PgTable[], roles: string[], appKey
   app.route('/api', apiRoutes);
   app.route('/adminapi', adminapiRoutes);
   app.onError(errorHandler);
-  function request(path: string, role: string | null, method = 'GET', body?: string, extra?: Record<string, string>) {
+  function request(path: string, role: string | null, method = 'GET', body?: string | Uint8Array<ArrayBuffer>, extra?: Record<string, string>) {
     const headers = new Headers(extra);
     if (role !== null) {
       if (!tokens.has(role)) throw Error('No fixture for ' + role);
@@ -49,5 +49,5 @@ export async function adminLegacyHttp(tables: PgTable[], roles: string[], appKey
     if (body !== undefined && !headers.has('content-type')) headers.set('content-type', 'application/json');
     return app.request(path, { headers, method, body }, env);
   }
-  return { ...fixture, request, session: { container, close } };
+  return { ...fixture, request, env, session: { container, close } };
 }

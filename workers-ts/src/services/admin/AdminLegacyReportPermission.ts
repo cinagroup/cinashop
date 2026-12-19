@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/file/scan/qrcode', group: 'attachment', key: 'attachment_scan.manage', label: '签发、查看和撤销扫码上传', method: 'GET' },
   { path: '/adminapi/product/copy_config', group: 'product', key: 'product_copy_config.view', label: '查看商品采集接口配置' },
   { path: '/adminapi/work/channel/code/client', group: 'enterprise_wechat', key: 'work_channel_clients.view', label: '查看企微渠道关联客户' },
   { path: '/adminapi/notify/sms/record', group: 'notification', key: 'sms_record.view', label: '查看短信发送时间和记录状态' },
@@ -394,6 +395,14 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (path === '/adminapi/file/scan/qrcode' || path === '/adminapi/file/remove/qrcode')
+    return method.toUpperCase() === 'GET' ? 'attachment_scan.manage' : null;
+  if (path.startsWith('/adminapi/file/scan/image/list/')) {
+    const scan = path.slice('/adminapi/file/scan/image/list/'.length);
+    return (scan === ':scan_token' || /^[0-9a-f]{32}$/u.test(scan)) && ['GET', 'HEAD'].includes(method.toUpperCase())
+      ? 'attachment_scan.manage' : null;
+  }
+  if (path === '/adminapi/file/scan/upload') return null;
   if (path === '/adminapi/diy/save' || path.startsWith('/adminapi/diy/save/')) {
     const suffix = path.slice('/adminapi/diy/save'.length);
     const valid = ['', '/:id?', '/:id', '/[:id]'].includes(suffix)

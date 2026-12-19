@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import * as AdminScan from '@/controllers/api/v1/AdminScanUploadController';
 import { info as loginInfo } from '@/controllers/api/v1/AdminLoginBrandingController';
 import { privateExactAdminRead } from '@/middleware/private-exact-admin-read';
 import { readFileSync } from 'node:fs';
@@ -20,10 +21,11 @@ const targets = new Map([
   ['/adminapi/user/member_batch/set_value/:id', '?field=status&value=1'],
   ['/adminapi/user/member_ship/set_ship_status', '?id=1&is_del=0'],
 ]);
-// Only the pre-login display action from the anonymous Login group (line 38)
-// is public. Pin the complete authenticated inventory across its introduction.
+// The anonymous login display and ticket-authenticated phone upload have
+// separate exact handler chains. Every other operation requires adminAuth.
+const phone = 'POST /adminapi/file/scan/upload';
 const branding = 'GET /adminapi/login/info';
-const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads }).filter(([key]) => key !== branding);
+const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads }).filter(([key]) => key !== branding && key !== phone);
 it('keeps all 454 protected actions and binds only the exact public login display read', () => {
   const daily = 'GET /adminapi/work/group_chat/statisticsList';
   expect(ledger.surfaces.admin.addedExecutable[daily]).toBe('AdminWorkHistory.statisticsList');
@@ -124,8 +126,16 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[diyCode]).toBe('AdminLegacyDiyCode.preview');
   const smsRecord = 'GET /adminapi/notify/sms/record';
   expect(ledger.surfaces.admin.addedExecutable[smsRecord]).toBe('AdminLegacyNotification.smsRecords');
-  expect(additions).toHaveLength(516);
-  const original = additions.filter(([key]) => key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  expect(ledger.surfaces.admin.addedExecutable[phone]).toBe('AdminScan.upload');
+  const phoneHandlers = adminapiRoutes.routes.filter(row => row.path === '/file/scan/upload');
+  expect(phoneHandlers.map(row => [row.method, row.handler])).toStrictEqual([['POST', AdminScan.privacy], ['POST', AdminScan.ticketAuth], ['POST', AdminScan.upload]]);
+  const scans = new Map([
+    ['GET /adminapi/file/scan/qrcode', 'AdminScan.issue'], ['GET /adminapi/file/remove/qrcode', 'AdminScan.revoke'],
+    ['GET /adminapi/file/scan/image/list/:scan_token', 'AdminScan.list'],
+  ]);
+  for (const [key, name] of scans) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(name);
+  expect(additions).toHaveLength(519);
+  const original = additions.filter(([key]) => !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));
@@ -160,6 +170,8 @@ it('binds each protected operation to the shared authentication middleware follo
 it('rejects each protected live request without an Admin token before opening any business or network session', async () => {
   const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No network'));
   try {
+    const anonymousPhone = await app.request('/adminapi/file/scan/upload', { method: 'POST' }, {} as Env);
+    expect(await anonymousPhone.json()).toMatchObject({ status: ApiErrorCode.ERR_LOGIN, data: null });
     for (const [key] of additions) {
       const [method, template] = key.split(' ');
       if (key === 'POST /adminapi/diy/save/[:id]') {

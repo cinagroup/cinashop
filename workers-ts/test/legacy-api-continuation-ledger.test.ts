@@ -351,6 +351,17 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::put('refund/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyRefundForm.' + handler);
   }
+  for (const [line, method, suffix, target, handler] of [
+    [56, 'POST', 'scan/upload', 'PublicController/scanUpload', 'upload'],
+    [679, 'GET', 'scan/qrcode', 'v1.system.attachment.SystemAttachment/scanUploadQrcode', 'issue'],
+    [681, 'GET', 'remove/qrcode', 'v1.system.attachment.SystemAttachment/removeUploadQrcode', 'revoke'],
+    [683, 'GET', 'scan/image/list/:scan_token', 'v1.system.attachment.SystemAttachment/scanUploadImage', 'list'],
+  ] as const) {
+    const path = '/adminapi/file/' + suffix;
+    expect(routes.admin.find(row => row.method === method && row.path === path)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('" + (line === 56 ? 'file/' : '') + suffix + "', '" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminScan.' + handler);
+  }
   const smsRecord = '/adminapi/notify/sms/record';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === smsRecord))
     .toMatchObject({ line: 1291, target: 'v1.notification.sms.SmsConfig/record' });

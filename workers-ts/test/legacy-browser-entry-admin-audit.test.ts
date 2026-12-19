@@ -221,6 +221,11 @@ it('verifies every new executable Admin operation against the frozen authority a
     if (key === 'GET /adminapi/login/info') {
       expect(route.handler).toBe('AdminLoginBranding.info');
       expect(physical[route.line - 1]).toBe('adminapiRoutes.get("/login/info", privateExactAdminRead, AdminLoginBranding.info);');
+    } else if (key === 'POST /adminapi/file/scan/upload') {
+      expect(authority.surfaces.admin.filter(row => row.method + ' ' + row.path === key))
+        .toMatchObject([{ line: 56, target: 'PublicController/scanUpload' }]);
+      expect(route.handler).toBe('AdminScan.upload');
+      expect(physical[route.line - 1]).toBe('adminapiRoutes.post("/file/scan/upload", AdminScan.privacy, AdminScan.ticketAuth, AdminScan.upload);');
     } else {
       expect(physical[route.line - 1]).toContain('adminAuth, ' + route.handler + ');');
     }
@@ -267,7 +272,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('ff36168572d57fa8e9e4db0d3ceb8c961c9cc422025028a73f21115c29ad370c');
+  expect(sha(prior)).toBe('c2593bb846c3775949df759a6534f8895b50e4bfde4eb4d80ee7ccd867191136');
   const route = proof.sources[0]!;
   expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: route.current.sha256 });
   current.backend.rootRouteSources[2]!.sha256 = route.predecessor.sha256;

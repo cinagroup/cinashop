@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "ce76b2efc92a905cc805a7ef79702e88a652eecdadf85fb0b5b273bd91345c1d",
+  "adminRoutesSha256": "8e2c8302d7067caef5d8329d1adc6b4652e8abcfdcd53031a8e94fa5543e18e6",
   "supplierRoutesSha256": "36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3647,
-    "matched": 1691,
-    "executableMatched": 1670,
+    "ts": 3651,
+    "matched": 1695,
+    "executableMatched": 1674,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 197
+    "actionableMissing": 193
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1715,
-        "matched": 979,
-        "executableMatched": 964,
+        "ts": 1719,
+        "matched": 983,
+        "executableMatched": 968,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 174
+        "actionableMissing": 170
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -232,6 +232,9 @@
         "GET /adminapi/file/category/:id": "AdminLegacyDirectory.fileCategory",
         "GET /adminapi/file/file/move": "AdminLegacyDirectory.moveForm",
         "GET /adminapi/file/get/way_data": "AdminLegacyDirectory.uploadWay",
+        "GET /adminapi/file/remove/qrcode": "AdminScan.revoke",
+        "GET /adminapi/file/scan/image/list/:scan_token": "AdminScan.list",
+        "GET /adminapi/file/scan/qrcode": "AdminScan.issue",
         "GET /adminapi/file/set/way_data/:is_way": "AdminLegacyUploadWay.save",
         "GET /adminapi/finance/extract": "AdminWithdrawalDirectory.directory",
         "GET /adminapi/finance/extract/remark/:id": "AdminWithdrawalRemark.form",
@@ -466,6 +469,7 @@
         "POST /adminapi/diy/save_product_detail": "AdminProductDetailDesign.legacySave",
         "POST /adminapi/diy/save_suspended_window": "AdminLegacyDesignSettings.saveFab",
         "POST /adminapi/diy/update/name/:id": "AdminLegacyDiyRename.rename",
+        "POST /adminapi/file/scan/upload": "AdminScan.upload",
         "POST /adminapi/finance/flow/set_mark/:id": "AdminLegacyLedger.mark",
         "POST /adminapi/marketing/activity_background/save/:id": "AdminDecorativeWrite.backgroundSave",
         "POST /adminapi/marketing/activity_frame/save/:id": "AdminDecorativeWrite.frameSave",
@@ -668,9 +672,6 @@
         "GET /adminapi/crmeb_verify",
         "GET /adminapi/download",
         "GET /adminapi/export/memberCard/:id",
-        "GET /adminapi/file/remove/qrcode",
-        "GET /adminapi/file/scan/image/list/:scan_token",
-        "GET /adminapi/file/scan/qrcode",
         "GET /adminapi/finance/extract/:id/edit",
         "GET /adminapi/finance/recharge/:id/refund_edit",
         "GET /adminapi/index",
@@ -745,7 +746,6 @@
         "POST /adminapi/crmeb_order",
         "POST /adminapi/crmeb_pay",
         "POST /adminapi/file/online/upload",
-        "POST /adminapi/file/scan/upload",
         "POST /adminapi/live/goods/add",
         "POST /adminapi/live/goods/create",
         "POST /adminapi/live/room/add",
@@ -938,9 +938,6 @@
           "GET /adminapi/app/routine/info",
           "GET /adminapi/app/routine/syncSubscribe",
           "GET /adminapi/app/wechat/syncSubscribe",
-          "GET /adminapi/file/remove/qrcode",
-          "GET /adminapi/file/scan/image/list/:scan_token",
-          "GET /adminapi/file/scan/qrcode",
           "GET /adminapi/notify/sms/data",
           "GET /adminapi/notify/sms/is_login",
           "GET /adminapi/notify/sms/logout",
@@ -968,7 +965,6 @@
           "GET /adminapi/system/refresh_cache/log",
           "POST /adminapi/app/routine/download",
           "POST /adminapi/file/online/upload",
-          "POST /adminapi/file/scan/upload",
           "POST /adminapi/notify/sms/captcha",
           "POST /adminapi/notify/sms/config",
           "POST /adminapi/notify/sms/pay_code",
