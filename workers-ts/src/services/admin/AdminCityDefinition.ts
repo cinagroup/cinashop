@@ -112,7 +112,7 @@ export function cityForm(container: Container, actor: AdminAuthorityActor, key: 
   }).catch(adminAuthorityWriteError);
 }
 
-async function assertUnused(db: DbClient, row: Node) {
+async function assertUnused(db: DbClient, row: Node, anchor = row.id) {
   // Readers deriving address names inside their transactions must finish first.
   await db.execute(sql`LOCK TABLE ONLY public.city_area IN ACCESS EXCLUSIVE MODE NOWAIT`);
   const [usage] = await db.select({ used: sql<boolean>`
@@ -123,7 +123,7 @@ async function assertUnused(db: DbClient, row: Node) {
     or exists (select 1 from public.system_store where ${row.id} in (province,city,area,street)
       or ${row.name} = any(string_to_array(address,',')))
     or exists (select 1 from public.system_supplier where ${row.id} in (province,city,area,street)
-      or ${row.name} = any(string_to_array(address,',')))` }).from(city).where(eq(city.id, row.id));
+      or ${row.name} = any(string_to_array(address,',')))` }).from(city).where(eq(city.id, anchor));
   if (!usage || usage.used) throw conflict();
 }
 
@@ -194,16 +194,93 @@ export function saveCity(container: Container, actor: AdminAuthorityActor, key: 
       if (current && current.name !== name) await assertUnused(tx, current);
     }
     await uniqueCode(tx, savedId, code);
+    const undo = !id && parentId ? removalTag(key, actor, requestId, receipt(await loadNode(tx, savedId))) : undefined;
     authorize(await loadAdminAuthorityLiveActor(tx, actor, grant));
     await assertAdminLegacyProductReadDeadline(tx, actor);
-    return { id: savedId, request_id: requestId, replayed: prior.length !== 0 };
-  }).catch((error: unknown) => {
-    let cause = error;
-    for (let depth = 0; depth < 4 && cause && typeof cause === 'object'; depth++) {
-      if ('code' in cause && cause.code === '42501') throw new ServiceUnavailableException('地区写入权限尚未就绪');
-      if ('code' in cause && cause.code === '23505') throw conflict();
-      cause = 'cause' in cause ? cause.cause : undefined;
+    return { id: savedId, request_id: requestId, replayed: prior.length !== 0, ...(undo ? { undo } : {}) };
+  }).catch(cityWriteError);
+}
+
+function cityWriteError(error: unknown): never {
+  let cause = error;
+  for (let depth = 0; depth < 4 && cause && typeof cause === 'object'; depth++) {
+    if ('code' in cause && cause.code === '42501') throw new ServiceUnavailableException('地区写入权限尚未就绪');
+    if ('code' in cause && cause.code === '23505') throw conflict();
+    cause = 'cause' in cause ? cause.cause : undefined;
+  }
+  throw error;
+}
+
+function removalTag(key: string, actor: AdminAuthorityActor, requestId: string, receipt: string) {
+  return '"' + signature(key, actor, 'undo', [requestId, receipt]) + '"';
+}
+
+async function checkRemovalReferences(db: DbClient, row: Node) {
+  await assertUnused(db, row, row.parentId);
+  // Also reject orphaned path prefixes and legacy serialized region selections.
+  const token = '(^|[^0-9])0*' + row.id + '([^0-9]|$)';
+  const [references] = await db.select({ used: sql<boolean>`
+    exists (select 1 from public.city_area where parent_id = ${row.id} or path like ${'%/' + row.id + '/%'})
+    or exists (select 1 from public.shipping_templates_region where ${row.id} in (province_id,region_id)
+      or region_name = ${row.name} or value ~ ${token})
+    or exists (select 1 from public.shipping_templates_free where ${row.id} in (province_id,city_id) or value ~ ${token})
+    or exists (select 1 from public.shipping_templates_no_delivery where ${row.id} in (province_id,city_id) or value ~ ${token})`
+  }).from(city).where(eq(city.id, row.parentId));
+  if (!references || references.used) throw conflict();
+}
+
+// A create receipt binds the actor, session, original command and exact inserted row
+// including xmin. No receipt can be issued for an imported record, edit or root.
+export function removeCreatedCity(container: Container, actor: AdminAuthorityActor, key: string, id: number,
+  request: string | undefined, tag: string | undefined) {
+  const requestId = normalizeOutRequestKey(request);
+  if (!identifier(id) || request !== requestId || !tag || !/^"[a-f0-9]{64}"$/u.test(tag)) throw invalid();
+  const permission = 'city_removal.manage', page = '撤销新增地区', path = '/setting/city/del/' + requestId;
+  const check = (live: AdminAuthorityLiveActor) => {
+    authorize(live);
+    if (live.level !== 0 && !live.keys.has(permission)) throw new AuthException('无权撤销地区', ApiErrorCode.ERR_AUTH);
+  };
+  return withAdminAuthorityWriteTx(container, actor, permission, async (tx, live) => {
+    check(live);
+    const log = (route: string) => tx.select().from(systemLog)
+      .where(and(eq(systemLog.type, type), eq(systemLog.path, route))).limit(2);
+    const source = '/setting/city/save/' + requestId;
+    const creation = await log(source), created = creation[0];
+    if (creation.length !== 1 || created.adminId !== actor.id || created.storeId || created.merchantId
+      || created.page !== '添加城市数据' || created.method !== 'POST' || !created.action.startsWith('v1:' + id + ':')
+      || tag !== removalTag(key, actor, requestId, created.action)) throw conflict();
+    const action = 'undo:' + id + ':' + signature(key, actor, 'deleted', [requestId, created.action]);
+    const prior = await log(path);
+    if (prior.length) {
+      const event = prior[0];
+      if (prior.length !== 1 || event.adminId !== actor.id || event.storeId || event.merchantId
+        || event.page !== page || event.method !== 'DELETE' || event.action !== action) throw conflict();
+    } else {
+      // Never wait behind a writer or race a new address, shipping rule or child.
+      await tx.execute(sql`LOCK TABLE ONLY public.city_area IN ACCESS EXCLUSIVE MODE NOWAIT`);
+      await tx.execute(sql`LOCK TABLE public.user_address, public."user", public.system_store,
+        public.system_supplier, public.shipping_templates_region, public.shipping_templates_free,
+        public.shipping_templates_no_delivery IN SHARE MODE NOWAIT`);
+      const row = await loadNode(tx, id);
+      if (!row.parentId || row.snum || created.action.split(':')[3] !== signature(key, actor, 'saved', row)) throw conflict();
+      const before = await tree(tx, id, row.parentId), parent = before.chain.at(-1);
+      if (!parent || parent.snum < 1) throw conflict();
+      await checkRemovalReferences(tx, row);
+      const removed = await tx.delete(city).where(eq(city.id, id)).returning({ id: city.id });
+      const updated = await tx.update(city).set({ snum: parent.snum - 1 }).where(eq(city.id, parent.id)).returning(columns);
+      if (removed.length !== 1 || removed[0].id !== id || updated.length !== 1) throw conflict();
+      parent.snum--;
+      parent.version = updated[0].version;
+      await recordLegacyMutation(tx, { adminId: actor.id, type, page, path, method: 'DELETE', action });
+      const after = await tree(tx, 0, parent.id);
+      if (JSON.stringify(after.chain) !== JSON.stringify(before.chain)
+        || JSON.stringify(after.siblings) !== JSON.stringify(before.siblings.filter(other => other.id !== id))
+        || JSON.stringify(await log(source)) !== JSON.stringify(creation) || (await log(path)).length !== 1) throw conflict();
+      await checkRemovalReferences(tx, row);
     }
-    throw error;
-  });
+    if ((await tx.select({ id: city.id }).from(city).where(eq(city.id, id))).length) throw conflict();
+    check(await loadAdminAuthorityLiveActor(tx, actor, permission));
+    await assertAdminLegacyProductReadDeadline(tx, actor);
+    return { id, request_id: requestId, removed: true, replayed: prior.length !== 0 };
+  }).catch(cityWriteError);
 }

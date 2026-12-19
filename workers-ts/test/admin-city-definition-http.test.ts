@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { cityArea, systemAdmin, systemLog, systemMenus, systemRole, systemStore, systemSupplier, user, userAddress } from '@/models/schema';
+import { shippingTemplatesFree, shippingTemplatesRegion, shippingTemplatesNoDelivery, cityArea, systemAdmin, systemLog, systemMenus, systemRole, systemStore, systemSupplier, user, userAddress } from '@/models/schema';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
 
@@ -11,20 +11,25 @@ const { session } = vi.hoisted(() => ({ session: vi.fn() }));
 vi.mock('@/lib/di', async original => ({ ...await original<typeof import('@/lib/di')>(), createAdminDatabaseSession: session }));
 const root = '/adminapi/setting/city/', save = root + 'save', edit = root + '12/edit', add = root + 'add/12';
 const grant = 'city_definition.manage', full = 'config.manage,' + grant, other = full + ',user.view';
+const removal = 'city_removal.manage', writer = full + ',' + removal;
+const missing = [full + ',447', removal, 'config.manage,' + removal, grant + ',' + removal, writer + ',order.view'];
 const denied = [full + ',order.manage', 'config.manage', grant, 'config.view,' + grant, 'config.manage,444,445,446'];
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No network'));
-  f = await adminLegacyHttp([cityArea, systemLog, userAddress, user, systemStore, systemSupplier], [full,other,...denied]);
+  f = await adminLegacyHttp([cityArea, systemLog, userAddress, user, systemStore, systemSupplier,
+    shippingTemplatesRegion, shippingTemplatesFree, shippingTemplatesNoDelivery], [full,other,...denied,writer,...missing]);
   session.mockReturnValue(f.session);
   await f.db.update(systemAdmin).set({ divisionId: 2 }).where(eq(systemAdmin.id,8102));
+  await f.db.insert(systemMenus).values({ id:447, type:1, authType:2, access:1, methods:'DELETE',
+    apiUrl:'setting/city/del/<city_id>', uniqueAuth:removal });
   await f.db.insert(systemMenus).values([add,save,edit].map((url,i) => ({
     id: 444+i, type: 1, authType: 2, access: 1, methods: i === 1 ? 'POST' : 'GET', apiUrl: url.slice(10), uniqueAuth: grant,
   })));
 }, 30000);
 afterAll(async () => { await f?.close(); vi.restoreAllMocks(); });
 beforeEach(async () => {
-  await f.exec('TRUNCATE city_area, system_log, "user", user_address, system_store, system_supplier RESTART IDENTITY');
+  await f.exec('TRUNCATE city_area, shipping_templates_free, shipping_templates_region, shipping_templates_no_delivery, system_log, "user", user_address, system_store, system_supplier RESTART IDENTITY');
   await f.db.update(systemRole).set({ rules: full }).where(eq(systemRole.id,8100));
   await f.db.insert(cityArea).values([
     { id: 11, level: 1, name: '北京市', type: 'province', code: '11', snum: 1 },
@@ -50,8 +55,8 @@ async function call(url: string, input?: unknown, role: string | null = full, he
   expect(JSON.stringify(result)).not.toMatch(/city_area|UPDATE |SELECT |system_log/);
   return result;
 }
-async function open(url = add) {
-  const result = await call(url);
+async function open(url = add, role = full) {
+  const result = await call(url,undefined,role);
   expect(result).toMatchObject({ status: 200, data: { action: 'setting/city/save', method: 'POST', status: true } });
   expect(result.data.rules.map(item => item.field)).toEqual(['name','code','id','parent_id','revision','request_id']);
   return Object.fromEntries(result.data.rules.map(item => [item.field,item.value]));
@@ -202,4 +207,115 @@ it('submits the real Admin client draft through Hono, retries and validates the 
   await expect(client.saveCity(changed)).rejects.toThrow('回执');
   await expect(client.editCity(0)).rejects.toThrow('地区表单');
   expect((await snapshot()).logs).toHaveLength(2);
+});
+
+type Receipt = { id: number; request_id: string; undo: string };
+async function addLeaf() {
+  const input = { ...await open(add,writer), name:'西城区', code:'110102000000' };
+  const saved = await call(save,input,writer);
+  expect(saved).toMatchObject({status:200,data:{id:1,undo:expect.stringMatching(/^"[a-f0-9]{64}"$/)}});
+  expect(await call(save,input,writer)).toMatchObject({data:{...saved.data,replayed:true}});
+  return saved.data as unknown as Receipt;
+}
+async function remove(saved: Receipt, role: string | null = writer, path = root+'del/'+saved.id,
+  extra:Record<string,string>={},body?:string) {
+  const res = await f.request(path,role,'DELETE',body,{'If-Match':saved.undo,'Idempotency-Key':saved.request_id,...extra});
+  expect(res.headers.get('cache-control')).toBe('private, no-store');
+  const result = await res.json<{ status:number; data:unknown }>();
+  if (result.status !== 200) expect(result.data).toBeNull();
+  expect(JSON.stringify(result)).not.toMatch(/city_area|system_log|shipping_templates|SELECT |DELETE |西城区/);
+  return result;
+}
+
+it('requires an explicit additional grant and an exact create receipt bound to the same actor and city',async()=>{
+  const saved = await addLeaf(), path = root+'del/1', before = await snapshot();
+  for (const id of ['1',':city_id','2147483647']) expect(requiredAdminPermission('DELETE',root+'del/'+id)).toBe(removal);
+  for (const verb of ['GET','HEAD','PUT','POST']) expect(requiredAdminPermission(verb,path)).toBeNull();
+  for (const role of [null,'customer',full,...missing.slice(0,-1)]) expect((await remove(saved,role)).status).not.toBe(200);
+  expect((await remove(saved,missing.at(-1))).status).toBe(409);
+  for (const id of ['0','01','%31','2147483648','1?force=1']) expect((await remove(saved,writer,root+'del/'+id)).status).toBe(400);
+  const invalidHeaders:Record<string,string>[] = [{'If-Match':'*'},{'Idempotency-Key':'bad'},{'x-store-id':'1'},{'x-method-override':'POST'}];
+  for (const headers of invalidHeaders) expect((await remove(saved,writer,path,headers)).status).toBe(400);
+  expect((await remove(saved,writer,path,{},'{}')).status).toBe(400);
+  for (const wrong of [{id:14},{id:12},{undo:'"'+ 'a'.repeat(64)+'"'},{request_id:crypto.randomUUID()}])
+    expect((await remove({...saved,...wrong})).status).toBe(409);
+  expect(await snapshot()).toEqual(before);
+});
+
+it.each(['INSERT INTO user_address(city_id) VALUES (1)',"INSERT INTO user_address(district) VALUES ('西城区')",
+  'INSERT INTO "user"(area) VALUES (1)','INSERT INTO system_store(area) VALUES(1)','INSERT INTO system_supplier(area) VALUES(1)',
+  'INSERT INTO shipping_templates_free(city_id) VALUES(1)','INSERT INTO shipping_templates_region(region_id) VALUES(1)',
+  "INSERT INTO shipping_templates_no_delivery(value) VALUES('[11,12,1]')","UPDATE city_area SET name='新区' WHERE id=1",
+  "INSERT INTO city_area(parent_id,path) VALUES(1,'/11/12/1/')","UPDATE city_area SET path='/11/12/1/' WHERE id=14",
+  'UPDATE city_area SET snum=0 WHERE id=12'])('keeps the leaf after a change or reference from %s',async sql=>{
+  const saved = await addLeaf();
+  await f.exec(sql);
+  const before = await snapshot();
+  expect((await remove(saved)).status).toBe(409);
+  expect(await snapshot()).toEqual(before);
+});
+
+it.each(["UPDATE city_area SET snum=8 WHERE id=12","UPDATE system_role SET rules='config.manage' WHERE id=8107",
+  "INSERT INTO shipping_templates_free(city_id) VALUES(1)","RAISE EXCEPTION 'audit failed'"])('rolls back deletion on %s',async sql=>{
+  const saved = await addLeaf(), before = await snapshot();
+  await f.exec(`CREATE FUNCTION interrupt_city() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN ${sql}; RETURN NEW; END $$;
+    CREATE TRIGGER interrupt_city AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION interrupt_city()`);
+  try {
+    expect((await remove(saved)).status).not.toBe(200);
+    expect(await snapshot()).toEqual(before);
+    expect(await f.db.select().from(shippingTemplatesFree)).toHaveLength(0);
+  } finally { await f.exec('DROP TRIGGER interrupt_city ON system_log; DROP FUNCTION interrupt_city()'); }
+});
+
+it('undoes only the new leaf via the Admin client and replays without decrementing the parent twice', async()=>{
+  const before = await snapshot(), saved = await addLeaf();
+  const bundle = await build({entryPoints:['../view/admin-ts/src/api/cityRemoval.ts'],bundle:true,
+    external:['@/utils/request'],write:false,platform:'node',format:'cjs'});
+  const module = { exports:{} as {removeCreatedCity(input:Receipt,id:number):Promise<unknown>} };
+  let corrupt = false;
+  const transport = {delete:(url:string,opts:{headers:Record<string,string>})=>remove({
+    id:1,undo:opts.headers['If-Match'],request_id:opts.headers['Idempotency-Key'],
+  },writer,'/adminapi'+url),getData:async(pending:ReturnType<typeof remove>)=>{
+    const result = await pending;
+    expect(result.status).toBe(200);
+    return corrupt ? {removed:false} : result.data;
+  }};
+  new Function('module','require',bundle.outputFiles[0].text)(module,()=>transport);
+  const undo = module.exports.removeCreatedCity;
+  await expect(undo(saved,14)).rejects.toThrow('核对');
+  expect(await undo(saved,1)).toEqual({id:1,request_id:saved.request_id,removed:true,replayed:false});
+  expect(await undo(saved,1)).toMatchObject({replayed:true});
+  corrupt = true;
+  await expect(undo(saved,1)).rejects.toThrow('回执');
+  const after = await snapshot();
+  expect(after.tree).toEqual(before.tree);
+  expect(after.logs).toHaveLength(2);
+  expect(JSON.stringify(after.logs)).not.toContain(saved.undo);
+  await f.exec("INSERT INTO city_area(id,name) VALUES(1,'重新导入')");
+  expect((await remove(saved)).status).toBe(409);
+});
+
+it('does not issue undo tags for roots or edits, and rejects a formerly valid tag after an edit',async()=>{
+  const saved = await addLeaf();
+  const rootSave = await call(save,{...await open(root+'add/0',writer),name:'河北省',code:'13'},writer);
+  const changed = await call(save,{...await open(root+'1/edit',writer),name:'西城新区'},writer);
+  for (const result of [rootSave,changed]) {
+    expect(result.status).toBe(200);
+    expect(result.data).not.toHaveProperty('undo');
+  }
+  const before = await snapshot();
+  expect((await remove(saved)).status).toBe(409);
+  expect(await snapshot()).toEqual(before);
+});
+
+it('requires separate database rights even with a current grant and valid creation receipt',async()=>{
+  const saved = await addLeaf(), before = await snapshot();
+  await f.exec(`CREATE ROLE city_no_removal NOINHERIT;
+    GRANT SELECT ON system_admin,system_role,system_menus,system_log,city_area TO city_no_removal;
+    GRANT UPDATE ON system_admin,system_role TO city_no_removal;
+    GRANT UPDATE(id,name,code,snum),INSERT ON city_area TO city_no_removal;
+    SET ROLE city_no_removal`);
+  try { expect((await remove(saved)).status).toBe(503); }
+  finally { await f.exec('RESET ROLE'); }
+  expect(await snapshot()).toEqual(before);
 });

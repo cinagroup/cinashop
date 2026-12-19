@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('cd0dd3b307c157798aa6873f47af9b6e10a8fb8ff0b2e9818a1e4e972e3a2f7e');
+  expect(sha(prior)).toBe('235caebd75c47c6541965b162f28415a2cf7cdd24724a253c48af8328170b8c1');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const cityRemoval = 'view/admin-ts/src/api/cityRemoval.ts';
+  expect(current.counts).toStrictEqual({ callSites: 845, pathVariants: 883, registered: 883, executable: 883,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === cityRemoval)).toStrictEqual([
+    { file: cityRemoval, sha256: sha(readFileSync(resolve(root, cityRemoval))) },
+  ]);
+  expect(current.calls.filter(row => row.source === cityRemoval)).toStrictEqual([{
+    method: 'DELETE', path: '/setting/city/del/:param', line: 13, matchedRoute: '/setting/city/del/:city_id', matchedHandler: 'AdminCityDefinition.remove',
+    source: cityRemoval, registered: true, availability: 'executable',
+  }]);
+  current.calls = current.calls.filter(row => row.source !== cityRemoval);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== cityRemoval);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key]--;
   const configImage = 'view/admin-ts/src/api/configImage.ts';
   expect(current.counts).toStrictEqual({ callSites: 844, pathVariants: 882, registered: 882, executable: 882,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

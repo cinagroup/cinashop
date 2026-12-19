@@ -22,12 +22,13 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const cityRemoval = 'view/admin-ts/src/api/cityRemoval.ts';
   const configImage = 'view/admin-ts/src/api/configImage.ts';
   const fileClient = 'view/admin-ts/src/api/fileSnapshot.ts';
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -42,6 +43,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === cityRemoval) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior city removal client');
+      verifyMembershipImage(bytes, { bytes: 1125, sha256: '52a57a9fc4cf84f4bec4a9728f9ff9faa49625933401b66f737697a993c18d91',
+        gitBlobSha1: 'cf4038496543f7177433fbe336a7a40df5a3558f' });
+      continue;
+    }
     if (file === configImage) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior config image client');
       verifyMembershipImage(bytes, { bytes: 1308, sha256: '1ef1d659541633e4dd11af6a8c5b9eded8ab1d88bbbd6b60c93ab9bf0f9c5117',

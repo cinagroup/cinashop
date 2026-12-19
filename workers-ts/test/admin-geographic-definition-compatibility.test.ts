@@ -31,7 +31,8 @@ vi.mock("@/middleware/admin-runtime-auth", async () => {
 const prefix="/adminapi/setting/city/list/";
 const author=[["GET","/adminapi/setting/city/add/0"],["GET","/adminapi/setting/city/12/edit"],
   ["POST","/adminapi/setting/city/save"]];
-const withheld=[["DELETE","/adminapi/setting/city/del/12"],["GET","/adminapi/setting/city/clean_cache"]];
+const removal="/adminapi/setting/city/del/12";
+const withheld=[["GET","/adminapi/setting/city/clean_cache"]];
 const url=(path:string)=>new URL("https://fixture.invalid"+path);
 const rootProvince={id:10,pid:0,level:1,label:"  甲省\u0001 "};
 const otherProvince={id:20,pid:0,level:1,label:"乙省"};
@@ -77,6 +78,8 @@ describe("exact historical Admin geographic child definitions",()=>{
       expect(legacyGeographicDefinitionRequestPermission(method,path)).toBeNull();
       expect(requiredAdminPermission(method,path)).toBe("city_definition.manage");
     }
+    expect(legacyGeographicDefinitionRequestPermission("DELETE",removal)).toBeNull();
+    expect(requiredAdminPermission("DELETE",removal)).toBe("city_removal.manage");
     for(const [method,path] of withheld)expect(requiredAdminPermission(method,path),path).toBeNull();
     for(const method of ["GET","HEAD"]){
       expect(legacyGeographicDefinitionRequestPermission(method,"/adminapi/city")).toBeNull();
@@ -156,6 +159,7 @@ describe("exact historical Admin geographic child definitions",()=>{
       for(const bad of ["01","-1","%31","2147483648","0?uid=1","0?parent_id=0"])
         expect(await request(prefix+bad)).toMatchObject({cache:"private, no-store",body:{status:400,data:null}});
       for(const [method,path] of author)expect((await request(path,"config.manage",method)).body).toMatchObject({status:400011,data:null});
+      expect((await request(removal,"config.manage","DELETE")).body).toMatchObject({status:400011,data:null});
       for(const [method,path] of withheld)expect((await request(path,"config.manage",method)).body.status).toBe(501);
       for(const method of ["POST","PUT","DELETE","PATCH"])expect((await request(prefix+"0","config.manage",method)).body.status).toBe(501);
       const head=await app.request(prefix+"0",{method:"HEAD",headers:{"x-fixture-permission":"config.view"}},{} as Env);
@@ -224,7 +228,7 @@ describe("exact historical Admin geographic child definitions",()=>{
     const source=readFileSync("src/routes/adminapi.ts","utf8"),routes=[...source.matchAll(/adminapiRoutes\.(\w+)\(\s*"(\/setting\/city(?:\/[^"]*)?|\/city)"/g)].map(m=>[m[1],m[2]]);
     expect(routes).toEqual([
       ["get","/setting/city/add/:parent_id"],["get","/setting/city/:id/edit"],["post","/setting/city/save"],
-      ["get","/setting/city/list/:parent_id"],["get","/city"],
+      ["delete","/setting/city/del/:city_id"],["get","/setting/city/list/:parent_id"],["get","/city"],
     ]);
     expect(source).toContain('adminapiRoutes.get("/shipping_template/city_list", adminAuth, AdminCrud.adminShippingTemplateCities);');
     expect(source).toContain('adminapiRoutes.get("/user/filter_regions", adminAuth, AdminCrud.adminUserRegions);');

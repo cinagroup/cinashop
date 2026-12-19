@@ -3,7 +3,7 @@ import type { Context, MiddlewareHandler } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { extractToken } from '@/middleware/auth';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
-import { cityForm, saveCity } from '@/services/admin/AdminCityDefinition';
+import { cityForm, removeCreatedCity, saveCity } from '@/services/admin/AdminCityDefinition';
 import { canonicalGeographicParentId } from '@/services/admin/AdminLegacyGeographicDefinitionInput';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -37,4 +37,12 @@ export async function edit(c: Context<AppHonoEnv>) {
 }
 export async function save(c: Context<AppHonoEnv>) {
   return jsonOk(c, await saveCity(...session(c), await legacyWriteBody(c.req.raw, 4096)));
+}
+
+export async function remove(c: Context<AppHonoEnv>) {
+  if (c.req.raw.body || (c.req.header('content-length') ?? '0') !== '0'
+    || ['content-encoding','transfer-encoding','x-admin-id','x-http-method-override','x-method-override','x-original-method','x-http-method']
+      .some(name => c.req.raw.headers.has(name))) throw new ValidateException('地区撤销请求无效');
+  return jsonOk(c, await removeCreatedCity(...session(c), Number(c.req.param('city_id')),
+    c.req.header('idempotency-key'), c.req.header('if-match')));
 }

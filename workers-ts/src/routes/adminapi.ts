@@ -1908,6 +1908,7 @@ adminapiRoutes.delete("/setting/shipping_templates/del/:id", privateExactAdminWr
 adminapiRoutes.get("/setting/city/add/:parent_id", AdminCityDefinition.privateRead, adminAuth, AdminCityDefinition.add);
 adminapiRoutes.get("/setting/city/:id/edit", AdminCityDefinition.privateRead, adminAuth, AdminCityDefinition.edit);
 adminapiRoutes.post("/setting/city/save", privateExactAdminWrite, adminAuth, AdminCityDefinition.save);
+adminapiRoutes.delete("/setting/city/del/:city_id", privateExactAdminWrite, adminAuth, AdminCityDefinition.remove);
 adminapiRoutes.get("/setting/city/list/:parent_id", AdminGeographicDefinitionCompatibility.privateResponse, adminAuth, AdminGeographicDefinitionCompatibility.children);
 adminapiRoutes.get("/city", privateExactAdminRead, adminAuth, AdminLegacyDirectory.city);
 adminapiRoutes.post("/shipping_template/save", ShippingCreation.privateResponse, adminAuth, ShippingCreation.adminSave);

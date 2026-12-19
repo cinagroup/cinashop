@@ -11,9 +11,9 @@ function exactWrite(allowCreate: boolean): AdminMiddleware {
     c.header('Cache-Control', 'private, no-store');
     c.header('Pragma', 'no-cache');
     const url = new URL(c.req.url);
-    const path = c.req.routePath.replace(/:(id|uid|supplier_id|is_show|status)\b/gu, (_, key: string) => {
+    const path = c.req.routePath.replace(/:(id|uid|supplier_id|city_id|is_show|status)\b/gu, (_, key: string) => {
       const value = c.req.param(key);
-      if (key === 'id' || key === 'uid' || key === 'supplier_id') {
+      if (key === 'id' || key === 'uid' || key === 'supplier_id' || key === 'city_id') {
         if (allowCreate && key === 'id' && c.req.method === 'POST' && value === '0') return value;
         if (!value || !/^[1-9][0-9]{0,9}$/u.test(value) || Number(value) > 2_147_483_647)
           throw new ValidateException('操作记录 ID 无效');

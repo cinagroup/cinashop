@@ -184,8 +184,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[fileHistory]).toBe('AdminFileSnapshot.list');
   const configImage = 'POST /adminapi/setting/config/upload';
   expect(ledger.surfaces.admin.addedExecutable[configImage]).toBe('AdminConfigImage.upload');
-  expect(additions).toHaveLength(543);
-  const beforeConfigImage = additions.filter(([key]) => key !== configImage);
+  const cityRemoval = 'DELETE /adminapi/setting/city/del/:city_id';
+  expect(ledger.surfaces.admin.addedExecutable[cityRemoval]).toBe('AdminCityDefinition.remove');
+  expect(additions).toHaveLength(544);
+  const beforeCityRemoval = additions.filter(([key]) => key !== cityRemoval);
+  expect(beforeCityRemoval).toHaveLength(543);
+  const beforeConfigImage = beforeCityRemoval.filter(([key]) => key !== configImage);
   expect(beforeConfigImage).toHaveLength(542);
   const beforeFiles = beforeConfigImage.filter(([key]) => key !== fileHistory);
   expect(beforeFiles).toHaveLength(541);

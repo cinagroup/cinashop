@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "87f393502fe93aeb3f0bc7e11415652b86521218afa9e685c6436054dc8b1851",
+  "adminRoutesSha256": "66f93eaf48ef379688a8e7988dba1884686f5c0ea715b36df328cb2a3be2ec80",
   "supplierRoutesSha256": "25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3680,
-    "matched": 1723,
-    "executableMatched": 1702,
+    "ts": 3681,
+    "matched": 1724,
+    "executableMatched": 1703,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 165
+    "actionableMissing": 164
   },
   "adminClient": {
-    "callSites": 844,
-    "pathVariants": 882,
-    "registered": 882,
-    "executable": 882,
+    "callSites": 845,
+    "pathVariants": 883,
+    "registered": 883,
+    "executable": 883,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1743,
-        "matched": 1006,
-        "executableMatched": 991,
+        "ts": 1744,
+        "matched": 1007,
+        "executableMatched": 992,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 147
+        "actionableMissing": 146
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -133,6 +133,7 @@
         "DELETE /adminapi/marketing/video/comment/:id": "AdminLegacyShortVideo.deleteComment",
         "DELETE /adminapi/marketing/video/del/:id": "AdminLegacyShortVideo.deleteVideo",
         "DELETE /adminapi/order/del/:id": "AdminLegacyOrderDeletion.remove",
+        "DELETE /adminapi/setting/city/del/:city_id": "AdminCityDefinition.remove",
         "DELETE /adminapi/setting/config/:id": "AdminLegacyConfigDefinition.remove",
         "DELETE /adminapi/setting/config/storage/:id": "AdminStorageHistory.remove",
         "DELETE /adminapi/setting/order_data/:id": "AdminOrderImages.remove",
@@ -670,7 +671,6 @@
         "DELETE /adminapi/live/goods/del/:id",
         "DELETE /adminapi/order/delivery_order/:id",
         "DELETE /adminapi/product/product/thorough/:id",
-        "DELETE /adminapi/setting/city/del/:city_id",
         "DELETE /adminapi/setting/group/:id",
         "DELETE /adminapi/system/backup/del_file",
         "DELETE /adminapi/user/user/:id",
@@ -973,7 +973,6 @@
           "PUT /adminapi/system/backup/repair"
         ],
         "admin-city-group-author-evidence.md": [
-          "DELETE /adminapi/setting/city/del/:city_id",
           "DELETE /adminapi/setting/group/:id",
           "GET /adminapi/setting/city/clean_cache"
         ],
