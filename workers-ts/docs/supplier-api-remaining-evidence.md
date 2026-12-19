@@ -125,8 +125,12 @@
 | --- | --- | --- | --- |
 | 433 | `GET /supplierapi/user/user/:id` | `user.User/read` | 已接入[本店付款顾客](#本店付款顾客)的基本资料和付款统计。 |
 | 435 | `GET /supplierapi/user/one_info/:id` | `user.User/oneUserInfo` | 已接入[本店付款顾客](#本店付款顾客)的昵称和去重付款次数。 |
-| 437 | `GET /supplierapi/user/visit_list/:id` | `user.User/visitList` | 缺只归本店的访问记录来源、允许查看的访客行为、时间和分页字段。 |
+| 437 | `GET /supplierapi/user/visit_list/:id` | `user.User/visitList` | 缺访问发生时的店铺归属及行为读取授权。见[访问归属复核](#访问归属复核)。 |
 | 439 | `GET /supplierapi/user/spread_list/:id` | `user.User/spreadList` | 已接入[本店直属推广顾客](#本店直属推广顾客)。仅返回同时具备本店付款和有效直属归属证据的顾客。 |
+
+## 访问归属复核
+
+[商品访问写入](../src/services/product/ProductExperienceService.ts#L376)同时记录单次日志与用户商品访问汇总。[两表定义](../src/models/schema/product_relations.ts#L303)都缺访问当时的供应商编号。[平台足迹查询](../src/services/admin/AdminLegacyUserReadService.ts#L105)能核实商品去重、时间排序和分页，但以当前商品归属过滤不足以区分归属变化前后的浏览。[本店付款证明](../src/services/supplier/SupplierCustomerReadService.ts)能核实下单时的商品归属，不能为其他时间的浏览记录证明归属。还需可追溯到访问时点的归属、独立授权与允许返回的字段。继续保留[供应商未授权路由回归](../test/supplier-customer-legacy-http.test.ts)。
 
 ## 供应商确认打印
 
