@@ -21,3 +21,12 @@
 [合成 HTTP 测试](../test/admin-legacy-supplier-waybill-http.test.ts)使用隔离表和模拟服务商，验证两个供应商与同号门店的隔离、数字授权、禁缓存、静态路径优先级及外部读取过程中撤权和变更的失败边界。
 
 第六十九批根据本地提交 `4e599caa` 的合同修正原 express/temp 的响应层级。原有两组测试分别核验精确数组，[四条路径的 HTTP 对照](../test/admin-waybill-catalog-http.test.ts)同时验证两种完整外层结构、字段过滤、跨主体拒绝和查询期间授权变化。
+
+## 已签发电子面单
+
+[已签入的旧管理路由正文](../audit/bargain-records-source-binding-20261027.json)第 1434、2513 行均标“更多操作打印电子面单”，菜单 800 为电子面单打印。[签发服务](../src/services/waybill/OrderWaybillJobService.ts)允许主键或订单号，记录来源订单、签发结果与实际发货单。[发货写入](../src/services/supplier/SupplierFulfillmentService.ts)在实际发货单保留 `kuaidi_label`、承运商和 `express_dump`。[后台面单操作页](../../view/admin-ts/src/pages/setting/WaybillOperations.vue#L34)以 `label_url` 打开已签发的面单。未取得旧 PHP 响应样本。按当前可验证的打印媒介实现只读链接，不调用签发、云打印或外部下载。
+
+- [管理入口](../src/controllers/api/v1/AdminIssuedWaybillController.ts) `GET /adminapi/order/order_dump/:order_id` 与 `GET /adminapi/supplier/order/order_dump/:order_id` 分别要求 `waybill_label.view`、`supplier_waybill_label.view`。两者均要求平台的 `order.manage` 和 `waybill.manage`，保留超级管理员约定，拒绝事业部。历史数字菜单不能自动取得专用权限。HEAD 同权，禁缓存，禁传来源。
+- [读取实现](../src/services/waybill/IssuedWaybillLabel.ts) 在限时只读快照中核对实际发货单的正整数主键或订单号。数字同时命中两单时拒绝。拒绝查询、正文、越权主体、未付款、已删除、门店、委派、未发货、支付汇总单和无法核对来源的历史记录。对于拆单，核对支付主单、任务来源和实际发货子单的买家、归属及商品行，不自动选择兄弟单。
+- 只接受实际发货单唯一的 SENT 任务。核对签发主体、运单号、承运商、发件快照、模板、任务编号和面单地址。仅返回 `id`（面单任务）、`order_id` 与 `fulfilled_order_id`（实际发货单主键）以及可直接打开的 HTTPS `label_url`。不返回发件人、用户、配置、操作员、密钥或原始快照。已签发标签自身可能含收件信息，不应另行公开。
+- [合成回归](../test/admin-issued-waybill-http.test.ts)覆盖普通自营、供应商、平台支付分配及部分发货，检查两重订单标识、失效链接、任务或订单错配、身份隔离和数据不变。

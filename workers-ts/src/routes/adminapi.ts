@@ -283,6 +283,7 @@ import * as AdminArticle from "@/controllers/api/v1/AdminArticleController";
 import * as AdminCmsReadCompatibility from "@/controllers/api/v1/AdminCmsReadCompatibilityController";
 import * as VirtualProductInventory from "@/controllers/api/v1/VirtualProductInventoryController";
 import * as PrintDocumentController from "@/controllers/system/PrintDocumentController";
+import * as AdminIssuedWaybill from '@/controllers/api/v1/AdminIssuedWaybillController';
 import * as AdminLegacyOrderPrint from '@/controllers/api/v1/AdminLegacyOrderPrintController';
 import * as PrintJobController from "@/controllers/system/PrintJobController";
 import * as WaybillJobController from "@/controllers/system/WaybillJobController";
@@ -706,6 +707,8 @@ adminapiRoutes.get("/order/split_cart_info/:id", privateExactAdminRead, adminAut
 adminapiRoutes.get("/order/sheet_info", privateExactAdminRead, adminAuth, AdminLegacyWaybill.sheetInfo);
 adminapiRoutes.get("/order/expr/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.expr);
 adminapiRoutes.get("/order/express/temp", privateExactAdminRead, AdminLegacyWaybill.requireCompany, adminAuth, AdminLegacyWaybill.templates);
+adminapiRoutes.get("/order/order_dump/:order_id", AdminIssuedWaybill.privateResponse, adminAuth, AdminIssuedWaybill.self);
+adminapiRoutes.get("/supplier/order/order_dump/:order_id", AdminIssuedWaybill.privateResponse, adminAuth, AdminIssuedWaybill.managed);
 adminapiRoutes.get("/order/express/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderTracking.express);
 adminapiRoutes.get("/order/express_list", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.expressList);
 adminapiRoutes.get("/order/writeoff/records/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderWriteoff.records);

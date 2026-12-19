@@ -103,7 +103,7 @@
 | 1400、2475 | `GET /adminapi/order/sheet_info`<br>`GET /adminapi/supplier/order/sheet_info` | `getDeliveryInfo` 缺是否需要订单或网点标识、已签发面单内容及敏感列授权。[面单任务](../src/controllers/system/WaybillJobController.ts#L57)的创建会入队，任务查询无法证明此处需返回的服务商、网点或发件信息。 |
 | 1444 | `GET /adminapi/order/distribution_info` | 与第 2548 行分属不同控制器。[配货单依据](admin-supplier-picking-sheet.md)只证明单供应商打印数据。缺普通平台订单与多主体混选时的表头、分组、选择方式及敏感字段权限。 |
 | 1334、2483 | `GET /adminapi/order/print/:id`<br>`GET /adminapi/supplier/order/print/:id` | [当前打印任务](../src/controllers/system/PrintJobController.ts#L53)经 POST 提交请求键及打印机选择，涉及外设和重试。初查缺旧 GET 的凭证和幂等范围。第九十一批接入[自营订单确认打印](#自营订单确认打印)。第九十三批接入[平台代管供应商订单打印](#平台代管供应商订单打印)。 |
-| 1434、2513 | `GET /adminapi/order/order_dump/:order_id`<br>`GET /adminapi/supplier/order/order_dump/:order_id` | `order_dump` 仅有 `order_id` 参数名。[旧供应商余项](supplier-api-remaining-evidence.md)也未确定主键或单号、输出介质和副作用。不能实现为订单原始快照下载。 |
+| 1434、2513 | `GET /adminapi/order/order_dump/:order_id`<br>`GET /adminapi/supplier/order/order_dump/:order_id` | 第九十四批结合路由原文、任务签发、发货快照和面单链接消费方接入[已签发电子面单](admin-legacy-waybill-read.md#已签发电子面单)。 |
 
 ## 履约写入、取消和删除
 
