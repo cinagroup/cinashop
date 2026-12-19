@@ -26,8 +26,15 @@ const additions = Object.entries(ledger.surfaces.admin.addedExecutable).filter((
 it('keeps all 454 protected actions and binds only the exact public login display read', () => {
   const daily = 'GET /adminapi/work/group_chat/statisticsList';
   expect(ledger.surfaces.admin.addedExecutable[daily]).toBe('AdminWorkHistory.statisticsList');
-  expect(additions).toHaveLength(455);
-  const original = additions.filter(([key]) => key !== daily);
+  const delivery = new Map([
+    ['GET /adminapi/work/group_template/memberList/:id', 'AdminWorkTemplateHistory.memberList'],
+    ['GET /adminapi/work/group_template/clientList/:id', 'AdminWorkTemplateHistory.clientList'],
+    ['GET /adminapi/work/group_template_chat/groupChatOwnerList/:id', 'AdminWorkTemplateHistory.groupChatOwnerList'],
+    ['GET /adminapi/work/group_template_chat/groupChatList/:id', 'AdminWorkTemplateHistory.groupChatList'],
+  ]);
+  for (const [key, handler] of delivery) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(459);
+  const original = additions.filter(([key]) => key !== daily && !delivery.has(key));
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');

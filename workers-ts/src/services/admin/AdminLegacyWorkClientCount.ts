@@ -13,7 +13,7 @@ const invalid = () => new ValidateException('请指定有效的企微成员编�
 
 // A local ID returned by the imported directory may refer to someone else in
 // the current projection. Never reinterpret the selection across authorities.
-async function importedCorp(db: DbClient, source: Source) {
+export async function importedCorp(db: DbClient, source: Source) {
   if (source.WECHAT_WORK_MEMBER_CURRENT_AUTHORITY?.trim() === 'verified' ||
       source.WECHAT_WORK_CLIENT_CURRENT_AUTHORITY?.trim() === 'verified') throw unavailable();
   const rows = await db.select({ value: systemConfig.value,

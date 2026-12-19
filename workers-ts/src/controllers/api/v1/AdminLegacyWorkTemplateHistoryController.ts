@@ -2,6 +2,7 @@ import { and, eq, sql, type SQLWrapper } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { workGroupTemplate as template } from '@/models/schema';
+import { workDeliveries } from '@/services/admin/AdminLegacyWorkDeliveries';
 import { ownerChats } from '@/services/admin/AdminLegacyWorkOwnerChats';
 import { historyEntries, historyLabel, readWorkHistory } from '@/services/admin/AdminLegacyWorkHistoryRead';
 import { NotFoundException, ValidateException } from '@/utils/errors';
@@ -55,3 +56,14 @@ export async function groupsByOwner(c: Context<AppHonoEnv>) {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
   }, c.env, new URL(c.req.url).searchParams));
 }
+
+function delivery(type: 0 | 1, records: 'tasks' | 'results') {
+  return async (c: Context<AppHonoEnv>) => jsonOk(c, await workDeliveries(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, c.env, type, records, c.req.param('id'), new URL(c.req.url).searchParams));
+}
+
+export const memberList = delivery(0, 'tasks');
+export const clientList = delivery(0, 'results');
+export const groupChatOwnerList = delivery(1, 'tasks');
+export const groupChatList = delivery(1, 'results');

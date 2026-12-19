@@ -15,4 +15,4 @@
 
 第十四批已接入[本地渠道分类及批量归类](admin-legacy-work-channel-category.md)。第十五批增加[渠道码和自动拉群详情](admin-legacy-work-history.md)、[两类群发详情](admin-legacy-work-template-history.md)和[朋友圈投递记录](admin-legacy-work-moment-results.md)。历史查询要求额外的历史查看权，投递记录还要逐项验证企业、员工和客户来源。
 
-单群[趋势概览和每日统计快照](admin-legacy-work-history.md#每日统计快照)已分别按加入时间和统计记录读取。渠道码的客户明细、欢迎语详情、群发员工与客户明细仍待核对主体范围、历史字段和数据库读取权限。远端同步、群发与客户变更另需确定企业身份、执行权限和幂等回执。这里不从全局统计反推任一对象的历史。
+单群[趋势概览和每日统计快照](admin-legacy-work-history.md#每日统计快照)已分别按加入时间和统计记录读取。[群发员工和收件记录](admin-legacy-work-template-history.md#员工任务和收件记录)按企业和消息关系核验。渠道码的客户明细、欢迎语详情仍待核对主体范围、历史字段和数据库读取权限。远端同步、群发与客户变更另需确定企业身份、执行权限和幂等回执。这里不从全局统计反推任一对象的历史。

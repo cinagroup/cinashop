@@ -1,3 +1,4 @@
+import { ADMIN_WORK_DELIVERY_READER, ADMIN_WORK_DELIVERY_TABLES, inspectAdminWorkDeliveryReader } from './adminWorkDailyReader';
 import { ADMIN_WORK_DAILY_READER, ADMIN_WORK_DAILY_TABLE, inspectAdminWorkDailyReader } from './adminWorkDailyReader';
 import { applyPurchasedLabelRuntimePlan, inspectPurchasedLabelRuntime } from './purchasedProductLabelRuntime';
 import { inspectRoutineRefundCatalog, ROUTINE_REFUND_RUNTIME_PRIVILEGES } from './routineRefund';
@@ -80,7 +81,9 @@ import { ADMIN_PLATFORM_MENU_OPERATION_RUNTIME_PRIVILEGES, inspectAdminPlatformM
 export type RuntimeAuditStage = 'root'|'setup'|'identity'|'tables'|'columns'|'sequences'|'pricing'|'routines'|'defaults'|'staff'|'locks'|'schedule_locks'|'coupon_templates'|'purchase_evidence'|'sign_day_config'|'agent_levels';
 export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'admin', names:RoutinePaymentRuntimeNames, onStage?:(stage:RuntimeAuditStage)=>void,
   declaredPeers?:RuntimeGiftPeerDeclarations, appReader?:RuntimeAppCashierOriginReaderAddon,
-  dailyReader?:typeof ADMIN_WORK_DAILY_READER) {
+  dailyReader?:typeof ADMIN_WORK_DAILY_READER, deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER) {
+  if(deliveryReader!==undefined && (deliveryReader!==ADMIN_WORK_DELIVERY_READER || kind!=='admin'))
+    throw Error('Explicit Admin delivery history reader required');
   if(dailyReader!==undefined && (dailyReader!==ADMIN_WORK_DAILY_READER || kind!=='admin'))
     throw Error('Explicit Admin daily history reader required');
   const peers=declaredPeers?captureRuntimeGiftPeerDeclarations(declaredPeers):undefined;
@@ -97,7 +100,7 @@ export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'a
     onStage?.('setup');
     await tx.execute(sql`SELECT set_config('statement_timeout','5000',true),set_config('lock_timeout','1000',true),
       set_config('idle_in_transaction_session_timeout','5000',true),set_config('search_path','public,pg_temp',true)`);
-    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader);
+    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader,deliveryReader);
   },{isolationLevel:'repeatable read',accessMode:'read only'});
 }
 
@@ -116,7 +119,8 @@ export async function inspectRuntimeBusinessProfileInTransaction(tx:Pick<DbClien
 
 async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'app'|'admin',names:SeckillScheduleRuntimeNames,
   version:RuntimeBusinessProfileVersion,verifyConnection:boolean,onStage?:(stage:RuntimeAuditStage)=>void,peers?:RuntimeGiftPeerDeclarations,
-  appReader?:RuntimeAppCashierOriginReaderAddon, dailyReader?:typeof ADMIN_WORK_DAILY_READER) {
+  appReader?:RuntimeAppCashierOriginReaderAddon, dailyReader?:typeof ADMIN_WORK_DAILY_READER,
+  deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER) {
     const identities=[names.app,names.admin,names.maintenance];identities.forEach(pricingIdentifier);
     if(new Set(identities).size!==3)throw Error('Distinct identities required');
     const plan=runtimeBusinessPrivilegePlanAtStage(kind,version),expectedRole=names[kind];
@@ -155,6 +159,12 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
         || !await inspectAdminWorkDailyReader(tx,expectedRole,names.maintenance))
         failures.push('admin_work_daily_reader');
       else plan.tables[ADMIN_WORK_DAILY_TABLE]=['SELECT'];
+    }
+    if(deliveryReader===ADMIN_WORK_DELIVERY_READER) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || !await inspectAdminWorkDeliveryReader(tx,expectedRole,names.maintenance))
+        failures.push('admin_work_delivery_reader');
+      else for(const table of ADMIN_WORK_DELIVERY_TABLES) plan.tables[table]=['SELECT'];
     }
     // A caller explicitly selects this one immutable source read. Installed
     // objects and bare grants never extend the historical base profile.

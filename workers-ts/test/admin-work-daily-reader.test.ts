@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeDailyAudit, dailyAuditFile } from './helpers/workDailyAuditPredecessor';
+import { beforeDeliveryAudit, beforeDailyAudit, dailyAuditFile } from './helpers/workDailyAuditPredecessor';
 import { expect, it } from 'vitest';
-import { workGroupChatStatistic } from '@/models/schema';
-import { ADMIN_WORK_DAILY_READER, ADMIN_WORK_DAILY_TABLE, inspectAdminWorkDailyReader } from '@/migrations/adminWorkDailyReader';
+import { workGroupChatStatistic, workGroupMsgRelation, workGroupMsgTask } from '@/models/schema';
+import { ADMIN_WORK_DELIVERY_READER, ADMIN_WORK_DELIVERY_TABLES, inspectAdminWorkDeliveryReader,
+  ADMIN_WORK_DAILY_READER, ADMIN_WORK_DAILY_TABLE, inspectAdminWorkDailyReader } from '@/migrations/adminWorkDailyReader';
 import { auditRuntimeBusinessPrivileges } from '@/migrations/auditRuntimeBusinessPrivileges';
 import { runtimeBusinessPrivilegePlan } from '@/migrations/runtimeBusinessPrivilegePlan';
 import { financeMemoryPostgres } from './helpers/financePostgres';
@@ -46,10 +47,44 @@ it('binds the complete predecessor audit and rejects repeated projection or edit
   const raw = readFileSync(resolve(import.meta.dirname,'../..',dailyAuditFile),'utf8');
   const previous = beforeDailyAudit(dailyAuditFile,raw);
   const sha = (text: string) => createHash('sha256').update(text).digest('hex');
-  expect(sha(raw)).toBe('44e64d4c10d1feec2e757f338026979f633b3b1508fa90f45c905d8839f1391c');
+  expect(sha(raw)).toBe('87da85b074a2c10543b4bbfaccd22021e2dcad13cb38f8c4ee890612385a9b5a');
+  const daily = beforeDeliveryAudit(dailyAuditFile, raw);
+  expect(sha(daily)).toBe('44e64d4c10d1feec2e757f338026979f633b3b1508fa90f45c905d8839f1391c');
   expect(sha(previous)).toBe('058aa9f7dc02fba29d8fa4db4c34808cfdeb5c0f6cf187c3b55a455b259d68e5');
   expect(previous).not.toContain('ADMIN_WORK_DAILY_READER');
-  for (const edit of [previous,raw.slice(1),raw+'\n',raw.replace('verifyConnection','changed')])
+  for (const edit of [daily,previous,raw.slice(1),raw+'\n',raw.replace('verifyConnection','changed')])
     expect(() => beforeDailyAudit(dailyAuditFile,edit)).toThrow('complete current source differs');
   expect(beforeDailyAudit('other.ts',raw)).toBe(raw);
+});
+
+it('accepts only the two explicitly reviewed delivery archive reads, independent of daily statistics', async () => {
+  for (const kind of ['app','admin'] as const) for (const table of ADMIN_WORK_DELIVERY_TABLES)
+    expect(runtimeBusinessPrivilegePlan(kind).tables[table]).toBeUndefined();
+  const f = await financeMemoryPostgres([workGroupMsgRelation,workGroupMsgTask], { namespace: 'public' });
+  try {
+    expect(f.isMemory).toBe(true);
+    const names = { app: 'demo_app', admin: 'delivery_reader', maintenance: 'postgres' };
+    await expect(auditRuntimeBusinessPrivileges(f.db,'app',names,undefined,undefined,undefined,undefined,ADMIN_WORK_DELIVERY_READER))
+      .rejects.toThrow('Explicit Admin delivery');
+    await expect(auditRuntimeBusinessPrivileges(f.db,'admin',names,undefined,undefined,undefined,undefined,ADMIN_WORK_DAILY_READER as never))
+      .rejects.toThrow('Explicit Admin delivery');
+    await f.exec('CREATE ROLE delivery_reader LOGIN NOINHERIT');
+    const check = () => inspectAdminWorkDeliveryReader(f.db,names.admin,names.maintenance);
+    await f.exec('GRANT SELECT ON work_group_msg_task TO delivery_reader');
+    expect(await check()).toBe(false);
+    await f.exec('GRANT SELECT ON work_group_msg_relation TO delivery_reader');
+    expect(await check()).toBe(true);
+    expect(await inspectAdminWorkDailyReader(f.db,names.admin,names.maintenance)).toBe(false);
+    for (const [change,restore] of [
+      ['GRANT SELECT ON work_group_msg_task TO PUBLIC','REVOKE SELECT ON work_group_msg_task FROM PUBLIC'],
+      ['GRANT DELETE ON work_group_msg_relation TO delivery_reader','REVOKE DELETE ON work_group_msg_relation FROM delivery_reader'],
+      ['CREATE UNIQUE INDEX wrong_key ON work_group_msg_relation(template_id,msg_id)','DROP INDEX wrong_key'],
+      ['ALTER TABLE work_group_msg_task ALTER COLUMN userid TYPE varchar(63)','ALTER TABLE work_group_msg_task ALTER COLUMN userid TYPE varchar(64)'],
+    ]) {
+      await f.exec(change);
+      expect(await check(),change).toBe(false);
+      await f.exec(restore);
+      expect(await check(),restore).toBe(true);
+    }
+  } finally { await f.close(); }
 });

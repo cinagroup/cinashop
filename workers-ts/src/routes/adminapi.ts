@@ -401,6 +401,10 @@ adminapiRoutes.get("/work/group_chat/statisticsList", privateExactAdminRead, adm
 adminapiRoutes.get("/work/group_chat/member", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.members);
 adminapiRoutes.get("/work/channel/code/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.channel);
 adminapiRoutes.get("/work/group_chat_auth/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.groupAuth);
+adminapiRoutes.get("/work/group_template/memberList/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.memberList);
+adminapiRoutes.get("/work/group_template/clientList/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.clientList);
+adminapiRoutes.get("/work/group_template_chat/groupChatOwnerList/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.groupChatOwnerList);
+adminapiRoutes.get("/work/group_template_chat/groupChatList/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.groupChatList);
 adminapiRoutes.get("/work/group_template/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.client);
 adminapiRoutes.get("/work/group_template_chat/getOwnerChatList", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.groupsByOwner);
 adminapiRoutes.get("/work/group_template_chat/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.chat);
