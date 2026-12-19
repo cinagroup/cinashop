@@ -54,6 +54,169 @@
       ]
     },
     {
+      "index": 385,
+      "chunkStart": 384,
+      "chunkEntriesSha256": "0970a0f5c0c09f6c8f014179857ba192da76448703a521192a453d868e556e9f",
+      "file": "view/admin-ts/src/pages/Login.vue",
+      "current": {
+        "bytes": 8583,
+        "sha256": "c335294206c05088549d0059149ebf552b53f2f349103fc754ae9fa6e3879a71",
+        "gitBlobSha1": "e0631cb0ef40b2589cda82ce2296b8cde948eef8"
+      },
+      "predecessor": {
+        "bytes": 6264,
+        "sha256": "593c73291e5dc6e0249206b310bc83594f2379de111aaa9388255c0666c9f31b",
+        "gitBlobSha1": "6a7ec2f09b468e3a515b81b742d9d6975c37c971"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1513,
+          "afterBytes": 842,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2378,
+          "afterBytes": 33,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2796,
+          "afterBytes": 156,
+          "beforeUtf8": "import { onMounted, ref, reactive } from \"vue\";\n"
+        },
+        {
+          "offset": 3792,
+          "afterBytes": 698,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4521,
+          "afterBytes": 161,
+          "beforeUtf8": "  if (!form.account || !form.pwd) return ElMessage.error(\"请输入账号和密码\");\n"
+        },
+        {
+          "offset": 4714,
+          "afterBytes": 207,
+          "beforeUtf8": "    await authStore.login(form.account, form.pwd);\n"
+        },
+        {
+          "offset": 5007,
+          "afterBytes": 32,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5109,
+          "afterBytes": 21,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5203,
+          "afterBytes": 354,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+        "current": {
+          "bytes": 6264,
+          "sha256": "593c73291e5dc6e0249206b310bc83594f2379de111aaa9388255c0666c9f31b",
+          "gitBlobSha1": "6a7ec2f09b468e3a515b81b742d9d6975c37c971"
+        },
+        "predecessor": {
+          "bytes": 4795,
+          "sha256": "36f22c9715f3ba13507c6d49369831dde78a3a13e2d69515ae00077804d22539",
+          "gitBlobSha1": "4b26711a1b4f8646fee2e17c937fbe2653a24c03"
+        },
+        "inverseEdits": [
+          {
+            "offset": 38,
+            "afterBytes": 1527,
+            "beforeUtf8": "    <section v-if=\"slides.length\" class=\"login-visual\" aria-label=\"品牌轮播图\">\n      <el-carousel height=\"100vh\" :interval=\"5000\" arrow=\"never\">\n        <el-carousel-item v-for=\"(slide, index) in slides\" :key=\"`${slide}-${index}`\">\n          <img :src=\"slide\" alt=\"\" />\n        </el-carousel-item>\n      </el-carousel>\n      <div class=\"visual-shade\">\n        <span>SECURE COMMERCE OPERATIONS</span>\n        <strong>{{ siteName }} 管理中心</strong>\n      </div>\n    </section>\n    <div class=\"login-panel\">\n      <div class=\"login-box\">\n        <img :src=\"loginLogo\" :alt=\"siteName\" class=\"login-logo\" />\n        <h1 class=\"title\">{{ siteName }} 管理后台</h1>\n        <el-form :model=\"form\" @keyup.enter=\"handleLogin\">\n          <el-form-item>\n            <el-input v-model=\"form.account\" placeholder=\"账号\" size=\"large\" maxlength=\"64\">\n              <template #prefix><el-icon><User /></el-icon></template>\n            </el-input>\n          </el-form-item>\n          <el-form-item>\n            <el-input\n              v-model=\"form.pwd\"\n              type=\"password\"\n              placeholder=\"密码\"\n"
+          },
+          {
+            "offset": 1592,
+            "afterBytes": 101,
+            "beforeUtf8": "              maxlength=\"256\"\n              show-password\n"
+          },
+          {
+            "offset": 1707,
+            "afterBytes": 143,
+            "beforeUtf8": "              <template #prefix><el-icon><Lock /></el-icon></template>\n            </el-input>\n          </el-form-item>\n          <el-button\n            type=\"primary\"\n            size=\"large\"\n            class=\"submit-btn\"\n            :loading=\"loading\"\n            @click=\"handleLogin\"\n          >\n            登录\n          </el-button>\n        </el-form>\n        <p class=\"hint\">管理员账号由部署负责人安全初始化 · 登录尝试受限流保护</p>\n"
+          },
+          {
+            "offset": 3238,
+            "afterBytes": 71,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 3323,
+            "afterBytes": 209,
+            "beforeUtf8": "  min-height: 100vh;\n  display: flex;\n  background: linear-gradient(135deg, #0b2c29, #17695f);\n"
+          },
+          {
+            "offset": 3534,
+            "afterBytes": 229,
+            "beforeUtf8": "\n.login-visual {\n  position: relative;\n  width: 56%;\n  min-height: 100vh;\n  overflow: hidden;\n"
+          },
+          {
+            "offset": 3765,
+            "afterBytes": 44,
+            "beforeUtf8": "\n.login-visual img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n"
+          },
+          {
+            "offset": 3811,
+            "afterBytes": 140,
+            "beforeUtf8": "\n.visual-shade {\n"
+          },
+          {
+            "offset": 3985,
+            "afterBytes": 0,
+            "beforeUtf8": "  z-index: 2;\n  display: flex;\n  justify-content: flex-end;\n  flex-direction: column;\n  gap: 12px;\n  padding: 64px;\n  color: white;\n  pointer-events: none;\n  background: linear-gradient(180deg, rgba(8, 34, 31, 0.08), rgba(8, 34, 31, 0.76));\n"
+          },
+          {
+            "offset": 3987,
+            "afterBytes": 69,
+            "beforeUtf8": "\n.visual-shade span { font-size: 12px; font-weight: 700; letter-spacing: 3px; }\n.visual-shade strong { font-size: clamp(28px, 3vw, 46px); }\n\n.login-panel {\n  flex: 1;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 440px;\n  padding: 36px;\n  background: #f7faf9;\n"
+          },
+          {
+            "offset": 4058,
+            "afterBytes": 270,
+            "beforeUtf8": "\n.login-box {\n  width: 380px;\n  max-width: 100%;\n  background: #fff;\n  border: 1px solid #e5ece9;\n  border-radius: 18px;\n  padding: 44px;\n  box-shadow: 0 20px 60px rgba(16, 61, 55, 0.12);\n"
+          },
+          {
+            "offset": 4330,
+            "afterBytes": 80,
+            "beforeUtf8": "\n.title {\n  text-align: center;\n  font-size: 22px;\n  margin-bottom: 32px;\n  color: #333;\n"
+          },
+          {
+            "offset": 4412,
+            "afterBytes": 87,
+            "beforeUtf8": "\n.login-logo {\n  display: block;\n  width: 120px;\n  height: 120px;\n  object-fit: contain;\n  margin: 0 auto 16px;\n"
+          },
+          {
+            "offset": 4501,
+            "afterBytes": 144,
+            "beforeUtf8": "\n.submit-btn {\n  width: 100%;\n"
+          },
+          {
+            "offset": 4647,
+            "afterBytes": 46,
+            "beforeUtf8": "\n.hint {\n  text-align: center;\n  color: #999;\n  font-size: 13px;\n  margin-top: 16px;\n"
+          },
+          {
+            "offset": 4695,
+            "afterBytes": 123,
+            "beforeUtf8": "\n@media (max-width: 900px) {\n  .login-visual { width: 42%; }\n  .login-panel { min-width: 420px; }\n  .visual-shade { padding: 36px; }\n"
+          },
+          {
+            "offset": 4820,
+            "afterBytes": 1433,
+            "beforeUtf8": "\n@media (max-width: 720px) {\n  .login-visual { display: none; }\n  .login-panel { min-width: 0; padding: 20px; }\n  .login-box { padding: 32px 24px; }\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 414,
       "chunkStart": 384,
       "chunkEntriesSha256": "0970a0f5c0c09f6c8f014179857ba192da76448703a521192a453d868e556e9f",
@@ -208,6 +371,34 @@
       ]
     },
     {
+      "index": 552,
+      "chunkStart": 544,
+      "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",
+      "file": "view/admin-ts/src/stores/auth.ts",
+      "current": {
+        "bytes": 1491,
+        "sha256": "015b7c12db44bab79aa79540018ab9733e5de5981e9bbe505ce43edb0e133721",
+        "gitBlobSha1": "ddbd6785e7b7d95f368ad8843fa23d538f73fcd7"
+      },
+      "predecessor": {
+        "bytes": 1366,
+        "sha256": "78b9225c82de1dc3888abfa27cca2e348be325e1957d58e66e702c5a75e21866",
+        "gitBlobSha1": "988f384c5a61a577295406f587453410be06e261"
+      },
+      "inverseEdits": [
+        {
+          "offset": 69,
+          "afterBytes": 55,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 898,
+          "afterBytes": 189,
+          "beforeUtf8": "    async login(account: string, pwd: string): Promise<void> {\n      const result = await apiAdminLogin(account, pwd);\n"
+        }
+      ]
+    },
+    {
       "index": 970,
       "chunkStart": 960,
       "chunkEntriesSha256": "c8bf77b523f75f3fb023b1205c2802eb3cfb6098e7dd462521d987fb55a7e4df",
@@ -236,6 +427,64 @@
       ]
     },
     {
+      "index": 972,
+      "chunkStart": 960,
+      "chunkEntriesSha256": "c8bf77b523f75f3fb023b1205c2802eb3cfb6098e7dd462521d987fb55a7e4df",
+      "file": "view/supplier-ts/src/api/supplier.ts",
+      "current": {
+        "bytes": 85433,
+        "sha256": "56226f943a80c84e3860f3daabc0237f158f4f39878038d3237b4cb1c4bde20b",
+        "gitBlobSha1": "3cc939931268b009c18fa64e9ad0e967bf9a2ecf"
+      },
+      "predecessor": {
+        "bytes": 85354,
+        "sha256": "d6427b0f36ff723645a80544a522e8501aadcffc0954496c94fe636926acd6c1",
+        "gitBlobSha1": "5137ef041c83faead09c28b869f7c5f096f2534d"
+      },
+      "inverseEdits": [
+        {
+          "offset": 18699,
+          "afterBytes": 232,
+          "beforeUtf8": "export async function login(account: string, pwd: string) {\n  return apiRequest<LoginResult>({ method: \"POST\", url: \"/login\", data: { account, pwd } });\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+        "current": {
+          "bytes": 85354,
+          "sha256": "d6427b0f36ff723645a80544a522e8501aadcffc0954496c94fe636926acd6c1",
+          "gitBlobSha1": "5137ef041c83faead09c28b869f7c5f096f2534d"
+        },
+        "predecessor": {
+          "bytes": 82174,
+          "sha256": "2c8e81102545eac2ef2fc312c5fd9f2eaed4ecfca0a8c8032643c4d636a85a3b",
+          "gitBlobSha1": "3caaa1dd222b36d174ca3d9196220e4ad9e19ac8"
+        },
+        "inverseEdits": [
+          {
+            "offset": 0,
+            "afterBytes": 56,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 5768,
+            "afterBytes": 196,
+            "beforeUtf8": "  return JSON.parse(JSON.stringify(detail)) as ProductDetail;\n"
+          },
+          {
+            "offset": 6137,
+            "afterBytes": 360,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 40193,
+            "afterBytes": 2720,
+            "beforeUtf8": "    const saved = clonePreviewDetail({ ...data, id: savedId, is_show: 0, is_verify: 0 });\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 986,
       "chunkStart": 960,
       "chunkEntriesSha256": "c8bf77b523f75f3fb023b1205c2802eb3cfb6098e7dd462521d987fb55a7e4df",
@@ -255,6 +504,64 @@
           "offset": 10738,
           "afterBytes": 110,
           "beforeUtf8": "    const initialized = await apiVideoInitialize(operation, manifest, run.signal);\n"
+        }
+      ]
+    },
+    {
+      "index": 1020,
+      "chunkStart": 992,
+      "chunkEntriesSha256": "718a409dcf459b02bd430955db189fe9e94ad7299134e1adc37be4f6cecd6026",
+      "file": "view/supplier-ts/src/pages/Login.vue",
+      "current": {
+        "bytes": 5079,
+        "sha256": "e872ea255a55ce4094c69420de9963cbe7be57961f2ca788df67d407ec2c82e7",
+        "gitBlobSha1": "5469567acdbb69404ef5d4b318912e717261db1d"
+      },
+      "predecessor": {
+        "bytes": 2815,
+        "sha256": "82e8e0a1bd93948a9d3fd5e518ca4944cab1a36fe759be065db194fa4bbf715c",
+        "gitBlobSha1": "57fd7fe3a3d8b6c254885fd199bbb31992879128"
+      },
+      "inverseEdits": [
+        {
+          "offset": 25,
+          "afterBytes": 156,
+          "beforeUtf8": "import { reactive, ref } from \"vue\";\n"
+        },
+        {
+          "offset": 815,
+          "afterBytes": 586,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1427,
+          "afterBytes": 63,
+          "beforeUtf8": "  await formRef.value?.validate();\n"
+        },
+        {
+          "offset": 1522,
+          "afterBytes": 322,
+          "beforeUtf8": "    await auth.signIn(form.account, form.password);\n"
+        },
+        {
+          "offset": 2001,
+          "afterBytes": 32,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2111,
+          "afterBytes": 21,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3548,
+          "afterBytes": 935,
+          "beforeUtf8": "          <el-button class=\"login-submit\" type=\"primary\" size=\"large\" :loading=\"loading\" @click=\"submit\">\n"
+        },
+        {
+          "offset": 4700,
+          "afterBytes": 379,
+          "beforeUtf8": ""
         }
       ]
     },
@@ -320,6 +627,34 @@
           }
         ]
       }
+    },
+    {
+      "index": 1041,
+      "chunkStart": 1024,
+      "chunkEntriesSha256": "042223e26ae51e060f33fc06a58e5f0c71d0eeb6a08e36e52408605851fe82bf",
+      "file": "view/supplier-ts/src/stores/auth.ts",
+      "current": {
+        "bytes": 3016,
+        "sha256": "ea2282c5c03d319f5c4b280e6c07691b5508c7857c993d404c885c4b719cd46d",
+        "gitBlobSha1": "7646c84745624f260d7a0bc8635b6652c6c5ea8e"
+      },
+      "predecessor": {
+        "bytes": 2940,
+        "sha256": "9069ab5c0288943382f239e82c28a7d1bdaa1b6b5da49ea30a802138126e3acb",
+        "gitBlobSha1": "0050f0962b8bc3ab88e417fe4320710a98728a5c"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1763,
+          "afterBytes": 77,
+          "beforeUtf8": "  async function signIn(account: string, password: string) {\n"
+        },
+        {
+          "offset": 1944,
+          "afterBytes": 125,
+          "beforeUtf8": "      const result = await supplierApi.login(account, password);\n"
+        }
+      ]
     },
     {
       "index": 1043,
@@ -1227,9 +1562,9 @@
       "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
       "file": "workers-ts/src/controllers/supplier/SupplierController.ts",
       "current": {
-        "bytes": 34271,
-        "sha256": "28b6825d13978089e687e5168bb48a8fadc7fd9abe370068aceb10c6b60a8138",
-        "gitBlobSha1": "6f00c993d27c86d17795da538f013ca6d677092e"
+        "bytes": 34399,
+        "sha256": "92233f6460acf1c61510c56972490ac6840eea08eea9f73d12daf754ec050d52",
+        "gitBlobSha1": "a16b0b7b19da73149b843ca001b58040209272c2"
       },
       "predecessor": {
         "bytes": 34104,
@@ -1239,11 +1574,16 @@
       "inverseEdits": [
         {
           "offset": 0,
-          "afterBytes": 83,
+          "afterBytes": 145,
           "beforeUtf8": ""
         },
         {
-          "offset": 25241,
+          "offset": 7454,
+          "afterBytes": 66,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 25369,
           "afterBytes": 84,
           "beforeUtf8": ""
         }
@@ -1449,9 +1789,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 32008,
-        "sha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
-        "gitBlobSha1": "84b410742172d65c3c94b83ac5fee723789afeb6"
+        "bytes": 32350,
+        "sha256": "4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269",
+        "gitBlobSha1": "ebe3d9dc5e6ab72b6146e386802a5030026cf2f5"
       },
       "predecessor": {
         "bytes": 27477,
@@ -1460,57 +1800,67 @@
       },
       "inverseEdits": [
         {
-          "offset": 504,
+          "offset": 29,
+          "afterBytes": 195,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 699,
           "afterBytes": 1133,
           "beforeUtf8": ""
         },
         {
-          "offset": 3175,
-          "afterBytes": 97,
+          "offset": 3370,
+          "afterBytes": 100,
           "beforeUtf8": ""
         },
         {
-          "offset": 7114,
+          "offset": 4893,
+          "afterBytes": 256,
+          "beforeUtf8": "supplierapiRoutes.post(\"/is_captcha\", (c) =>\n  c.json({ status: 200, msg: \"ok\", data: { is_captcha: false } }),\n);\n"
+        },
+        {
+          "offset": 7453,
           "afterBytes": 662,
           "beforeUtf8": ""
         },
         {
-          "offset": 7867,
+          "offset": 8206,
           "afterBytes": 495,
           "beforeUtf8": ""
         },
         {
-          "offset": 10134,
-          "afterBytes": 221,
+          "offset": 10473,
+          "afterBytes": 224,
           "beforeUtf8": ""
         },
         {
-          "offset": 10408,
+          "offset": 10750,
           "afterBytes": 86,
           "beforeUtf8": ""
         },
         {
-          "offset": 10615,
+          "offset": 10957,
           "afterBytes": 61,
           "beforeUtf8": ""
         },
         {
-          "offset": 13158,
+          "offset": 13500,
           "afterBytes": 81,
           "beforeUtf8": ""
         },
         {
-          "offset": 25289,
+          "offset": 25631,
           "afterBytes": 452,
           "beforeUtf8": ""
         },
         {
-          "offset": 27066,
+          "offset": 27408,
           "afterBytes": 767,
           "beforeUtf8": ""
         },
         {
-          "offset": 28155,
+          "offset": 28497,
           "afterBytes": 476,
           "beforeUtf8": ""
         }

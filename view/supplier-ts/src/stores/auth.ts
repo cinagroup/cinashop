@@ -39,10 +39,10 @@ export const useAuthStore = defineStore("supplier-auth", () => {
   window.addEventListener('storage', storage);
   onScopeDispose(() => { window.removeEventListener('supplier-session-changed', sync); window.removeEventListener('storage', storage); });
 
-  async function signIn(account: string, password: string) {
+  async function signIn(account: string, password: string, proof?: string) {
     const generation = ++loginGeneration, scope = createSupplierSessionScope(() => {}, true);
     try {
-      const result = await supplierApi.login(account, password);
+      const result = proof ? await supplierApi.login(account, password, proof) : await supplierApi.login(account, password);
       if (generation !== loginGeneration || !scope.isCurrent()) throw new Error('登录会话已改变，请重新确认');
       setSupplierSession(result);
     } finally { scope.dispose(); }

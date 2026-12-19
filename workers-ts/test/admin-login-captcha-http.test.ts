@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Env } from '@/env';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { errorHandler } from '@/middleware/error';
+import { supplierapiRoutes } from '@/routes/supplierapi';
+import { SupplierService } from '@/services/supplier/SupplierService';
 import { adminapiRoutes } from '@/routes/adminapi';
 import { apiRoutes } from '@/routes';
 import { AdminAuthService } from '@/services/admin/AdminAuthService';
@@ -29,6 +31,7 @@ const app = new Hono<AppHonoEnv>();
 app.onError(errorHandler);
 app.route('/adminapi',adminapiRoutes);
 app.route('/api',apiRoutes);
+app.route('/supplierapi',supplierapiRoutes);
 const consume = vi.fn(async ()=>({allowed:true,resetAt:Date.now()+60000}));
 const env = {
   APP_KEY:'synthetic-key',UPSTASH_REDIS_URL:'https://redis.invalid',UPSTASH_REDIS_TOKEN:'fake',
@@ -43,6 +46,7 @@ const login = '/adminapi/login', alias = '/api/admin/login';
 const auth = AdminAuthService.prototype;
 beforeEach(()=>{
   states.clear();
+  vi.spyOn(SupplierService.prototype,'login').mockResolvedValue({token:'supplier'} as Awaited<ReturnType<typeof SupplierService.prototype.login>>);
   vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('Network forbidden'));
   vi.spyOn(auth,'login').mockResolvedValue({token:'signed'} as Awaited<ReturnType<typeof auth.login>>);
 });
@@ -222,4 +226,82 @@ it('passes the real browser client through Pages and the Worker without putting 
   expect(await client.apiVerifiedLogin(credentials.account,credentials.pwd,proof)).toEqual({token:'signed'});
   expect(targets).toEqual([policy,'/adminapi/ajcaptcha',check,alias]);
   expect(states.size).toBe(0);
+});
+
+const supplierEnv = {...env,SUPPLIER_LOGIN_CAPTCHA:'blockPuzzle'};
+const supplierLogin = '/supplierapi/login', supplierCheck = '/supplierapi/ajcheck';
+const supplierChallenge = challenge.replace('/adminapi/','/supplierapi/');
+
+it('supports separate platform and supplier policies without accepting a client-selected policy',async()=>{
+  const path = '/supplierapi/is_captcha';
+  expect((await call(path,{})).data).toEqual({is_captcha:false});
+  expect((await call(supplierChallenge)).status).not.toBe(200);
+  expect((await call(supplierLogin,credentials)).data).toEqual({token:'supplier'});
+  const supplierOnly = {...supplierEnv,ADMIN_LOGIN_CAPTCHA:'off'};
+  expect((await call(policy,{}, {},supplierOnly)).data).toEqual({is_captcha:false});
+  expect((await call(path,{}, {},supplierOnly)).data).toEqual({is_captcha:true});
+  expect((await call(supplierLogin,{...credentials,is_captcha:false}, {},supplierOnly)).status).not.toBe(200);
+  expect((await send(supplierLogin,credentials,{}, {...supplierEnv,SUPPLIER_LOGIN_CAPTCHA:'broken'} as Env)).status).toBe(503);
+  expect(SupplierService.prototype.login).toHaveBeenCalledTimes(1);
+  expect(auth.login).not.toHaveBeenCalled();
+});
+
+it('isolates both challenge and login proof across surfaces even for identical browser, key, IP and account',async()=>{
+  const body = await issue();
+  expect((await call(supplierCheck,body,{},supplierEnv)).status).not.toBe(200);
+  const proof = (await call(check,body)).data.captchaVerification;
+  const headers = {'X-Login-Captcha':proof};
+  expect((await call(supplierLogin,credentials,headers,supplierEnv)).status).not.toBe(200);
+  expect((await call(login,credentials,headers,supplierEnv)).status).toBe(200);
+  const {data} = await call(supplierChallenge,undefined,{},supplierEnv);
+  const [key,state] = redis.set.mock.calls.at(-1)!;
+  expect(key).toMatch(/^supplier-puzzle:[a-f0-9]{64}$/);
+  const answer = {...body,token:data.token,pointJson:JSON.stringify({x:state.target,y:0})};
+  expect((await call(check,answer)).status).not.toBe(200);
+  const proofs = await Promise.all([1,2].map(()=>call(supplierCheck,answer,{},supplierEnv)));
+  expect(proofs.filter(r=>r.status===200)).toHaveLength(1);
+  expect(redis.set.mock.calls.at(-1)![0]).toMatch(/^supplier-puzzle-proof:[a-f0-9]{64}$/);
+  const verified = {'X-Login-Captcha':proofs.find(r=>r.status===200)!.data.captchaVerification};
+  expect((await call(alias,credentials,verified)).status).not.toBe(200);
+  expect((await call(supplierLogin,{...credentials,account:'different'},verified,supplierEnv)).status).not.toBe(200);
+  expect(SupplierService.prototype.login).not.toHaveBeenCalled();
+  const results = await Promise.all([1,2].map(()=>call(supplierLogin,credentials,verified,supplierEnv)));
+  expect(results.filter(r=>r.status===200)).toHaveLength(1);
+  expect(SupplierService.prototype.login).toHaveBeenCalledTimes(1);
+  expect(auth.login).toHaveBeenCalledTimes(1);
+  expect(states.size).toBe(0);
+});
+
+it('passes the actual supplier login client and proof through the HTTP handlers with no password in checks',async()=>{
+  const {signal} = new AbortController();
+  type Puzzle = {token:string;clientUid:string};
+  type Client = {
+    loadLoginPuzzle(signal:AbortSignal):Promise<Puzzle>;
+    verifyLoginPuzzle(puzzle:Puzzle,account:string,x:number,signal:AbortSignal):Promise<string>;
+    login(account:string,pwd:string,proof:string):Promise<{token:string}>;
+  };
+  const bundle = await build({stdin:{contents:"export * from './loginCaptcha'; export {login} from './supplier';",
+    resolveDir:process.cwd()+'/../view/supplier-ts/src/api',loader:'ts'},bundle:true,
+    external:['./http','@/*'],define:{'import.meta.env.DEV':'false'},write:false,platform:'node',format:'cjs'});
+  const module = {exports:{} as Client};
+  const paths:string[] = [];
+  new Function('module','require',bundle.outputFiles[0].text)(module,(name:string)=>{
+    if (name.startsWith('@/')) return {};
+    expect(name).toBe('./http');
+    return {apiRequest:async ({method,url,data,headers,params}:{method:string;url:string;data:unknown;
+      headers?:Record<string,string>;params?:Record<string,string>})=>{
+      paths.push(method+' '+url);
+      if (url!=='/login') expect(JSON.stringify(data ?? {})).not.toContain(credentials.pwd);
+      const result = await call('/supplierapi'+url+(params?'?'+new URLSearchParams(params):''),data,headers,supplierEnv);
+      expect(result.status).toBe(200);
+      return result.data;
+    }};
+  });
+  const api = module.exports;
+  const puzzle = await api.loadLoginPuzzle(signal);
+  const x = redis.set.mock.calls.at(-1)![1].target;
+  const proof = await api.verifyLoginPuzzle(puzzle,credentials.account,x,signal);
+  expect(await api.login(credentials.account,credentials.pwd,proof)).toEqual({token:'supplier'});
+  expect(paths).toEqual(['POST /is_captcha','GET /ajcaptcha','POST /ajcheck','POST /login']);
+  expect(fetch).not.toHaveBeenCalled();
 });

@@ -1,3 +1,4 @@
+import { supplierPuzzle } from '@/services/auth/LoginPuzzle';
 import { preview as previewOrderArchive } from './SupplierOrderArchiveController';
 import { supplierUserLabelCatalog } from '@/services/supplier/SupplierProductUserLabels';
 import { purchasedLabelRuntimeFromEnv } from '@/services/order/PurchasedProductLabelRuntimeDeclaration';
@@ -201,6 +202,7 @@ export async function login(c: SupplierContext) {
   const body = await readJsonObject(c);
   const account = typeof body.account === "string" ? body.account : "";
   const password = typeof body.pwd === "string" ? body.pwd : "";
+  await supplierPuzzle.consume(c.env, c.req.raw, account.trim());
   return jsonOk(c, await service(c).login(account, password), "登录成功");
 }
 

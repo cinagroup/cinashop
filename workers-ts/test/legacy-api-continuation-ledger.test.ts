@@ -99,7 +99,25 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(sha(visitsRaw)).toBe('bce35e5c8503bf77ba5b7632e86ae1d390d03ff52f176fe030febd127885aa06');
   const visits = JSON.parse(decoder.decode(visitsRaw)) as typeof waybill;
   expect(visits.source.predecessor).toStrictEqual(video.source.current);
-  expect(visits.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const loginRaw = read('test/fixtures/supplier-login-captcha-route-predecessor-20261219.json');
+  expect(sha(loginRaw)).toBe('2e0e3533cf08f48e0c6a63d6582e572c799119bd9150a0c92925737c9b393ad0');
+  const login = JSON.parse(decoder.decode(loginRaw)) as typeof waybill;
+  expect(login.source.predecessor).toStrictEqual(visits.source.current);
+  expect(login.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const loginActions = {
+    'GET /supplierapi/ajcaptcha':'SupplierLoginCaptcha.challenge',
+    'POST /supplierapi/ajcheck':'SupplierLoginCaptcha.verify',
+  };
+  for (const [method,name,line,target] of [['GET','ajcaptcha',22,'ajcaptcha'],['POST','ajcheck',24,'ajcheck'],
+    ['POST','is_captcha',26,'getAjCaptcha']] as const) {
+    expect(routes.supplier.filter(row=>row.path==='/supplierapi/'+name && row.method===method))
+      .toMatchObject([{line,target:'Login/'+target}]);
+  }
+  expect(login.source.inverseEdits[2].after.map(line=>line.trim())).toEqual([
+    "supplierapiRoutes.post('/is_captcha', exactLoginWrite, SupplierLoginCaptcha.enabled);",
+    "supplierapiRoutes.get('/ajcaptcha', exactSupplierRead, SupplierLoginCaptcha.challenge);",
+    "supplierapiRoutes.post('/ajcheck', exactLoginWrite, SupplierLoginCaptcha.verify);",
+  ]);
   expect(visits.source.inverseEdits).toEqual([{start:362,before:[],
     after:["supplierapiRoutes.get('/user/visit_list/:id', SupplierCustomerRead.visits);\n"]}]);
   const visitPath = '/supplierapi/user/visit_list/:id';
@@ -273,7 +291,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions, ['GET ' + visitPath]: 'SupplierCustomerRead.visits', ['GET ' + videoKeys]: 'SupplierVideo.tempKeys' } : name === 'api' ? consumerActions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions, ...loginActions, ['GET ' + visitPath]: 'SupplierCustomerRead.visits', ['GET ' + videoKeys]: 'SupplierVideo.tempKeys' } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 3 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

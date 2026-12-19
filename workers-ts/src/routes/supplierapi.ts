@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import * as SupplierLoginCaptcha from '@/controllers/supplier/SupplierLoginCaptchaController';
+import { privateExactAdminWrite as exactLoginWrite } from '@/middleware/private-exact-admin-write';
 import * as ShippingCreation from '@/controllers/product/ShippingTemplateCreationController';
 import type { AppHonoEnv } from "@/http/AppHonoEnv";
 import { supplierAuthMiddleware } from "@/middleware/supplier-auth";
@@ -33,7 +35,7 @@ import * as SupplierProductRecycle from '@/controllers/supplier/SupplierProductR
 import * as PrintDocumentController from "@/controllers/system/PrintDocumentController";
 import * as PrintJobController from "@/controllers/system/PrintJobController";
 import * as WaybillJobController from "@/controllers/system/WaybillJobController";
-import { privateExactAdminRead as exactVideoRead } from '@/middleware/private-exact-admin-read';
+import { privateExactAdminRead as exactSupplierRead } from '@/middleware/private-exact-admin-read';
 import * as SupplierVideo from '@/controllers/supplier/SupplierProductVideoController';
 import * as SupplierProductCopy from '@/controllers/supplier/SupplierProductCopyController';
 import * as SupplierUnpaidOrderEdit from '@/controllers/supplier/SupplierUnpaidOrderEditController';
@@ -55,9 +57,9 @@ export const supplierapiRoutes =
 // 旧 Supplier 前端兼容的公开端点。
 supplierapiRoutes.post("/login", SupplierController.login);
 supplierapiRoutes.get("/login/info", SupplierController.loginInfo);
-supplierapiRoutes.post("/is_captcha", (c) =>
-  c.json({ status: 200, msg: "ok", data: { is_captcha: false } }),
-);
+supplierapiRoutes.post('/is_captcha', exactLoginWrite, SupplierLoginCaptcha.enabled);
+supplierapiRoutes.get('/ajcaptcha', exactSupplierRead, SupplierLoginCaptcha.challenge);
+supplierapiRoutes.post('/ajcheck', exactLoginWrite, SupplierLoginCaptcha.verify);
 
 supplierapiRoutes.use('/setting/shipping_templates/*', ShippingCreation.privateResponse);
 supplierapiRoutes.use('/product/product/shipping-template-options', ShippingCreation.privateResponse);
@@ -119,7 +121,7 @@ supplierapiRoutes.use('/finance/supplier_extract/list', SupplierController.finan
 supplierapiRoutes.use('/finance/supplier_extract/mark/*', SupplierController.financeBillPrivateResponse);
 supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);
 supplierapiRoutes.use('/order/print/:id', SupplierReceipt.privateResponse);
-supplierapiRoutes.use('/product/product/get_temp_keys', exactVideoRead);
+supplierapiRoutes.use('/product/product/get_temp_keys', exactSupplierRead);
 supplierapiRoutes.use("/*", supplierAuthMiddleware);
 supplierapiRoutes.use('/order/invoice/set/:id', SupplierInvoiceProcess.rejectIdOnly);
 supplierapiRoutes.use("/*", supplierPermissionMiddleware);

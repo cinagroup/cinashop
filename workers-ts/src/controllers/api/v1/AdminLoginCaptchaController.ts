@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
-import { adminPuzzleEnabled, issueAdminPuzzle, checkAdminPuzzle } from '@/services/auth/LoginPuzzle';
+import { adminPuzzle } from '@/services/auth/LoginPuzzle';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
@@ -18,16 +18,21 @@ function validate(c:C) {
     throw new ValidateException('滑块验证请求无效');
 }
 
-export function enabled(c:C) {
-  validate(c);
-  return jsonOk(c,{is_captcha:adminPuzzleEnabled(c.env)});
+export function loginCaptchaHandlers(puzzle: typeof adminPuzzle) {
+  function enabled(c:C) {
+    validate(c);
+    return jsonOk(c,{is_captcha:puzzle.enabled(c.env)});
+  }
+  async function challenge(c:C) {
+    validate(c);
+    if (c.req.method!=='GET') {c.header('Allow','GET');return c.body(null,405);}
+    return jsonOk(c,await puzzle.issue(c.env,c.req.raw,new URL(c.req.url).searchParams));
+  }
+  async function verify(c:C) {
+    validate(c);
+    return jsonOk(c,await puzzle.check(c.env,c.req.raw,await legacyWriteBody(c.req.raw,1024)));
+  }
+  return { enabled, challenge, verify };
 }
-export async function challenge(c:C) {
-  validate(c);
-  if (c.req.method!=='GET') {c.header('Allow','GET');return c.body(null,405);}
-  return jsonOk(c,await issueAdminPuzzle(c.env,c.req.raw,new URL(c.req.url).searchParams));
-}
-export async function verify(c:C) {
-  validate(c);
-  return jsonOk(c,await checkAdminPuzzle(c.env,c.req.raw,await legacyWriteBody(c.req.raw,1024)));
-}
+
+export const { enabled, challenge, verify } = loginCaptchaHandlers(adminPuzzle);

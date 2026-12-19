@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { loadLoginPuzzle, verifyLoginPuzzle, type LoginPuzzle } from "@/api/loginCaptcha";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, type FormInstance, type FormRules } from "element-plus";
 import { Goods, Lock, User } from "@element-plus/icons-vue";
@@ -16,15 +17,46 @@ const rules: FormRules = {
   password: [{ required: true, message: "请输入密码", trigger: "blur" }],
 };
 
+const ready = ref(false);
+const errorText = ref("");
+const puzzle = ref<LoginPuzzle>();
+const offset = ref(0);
+const controller = new AbortController();
+const { signal } = controller;
+onBeforeUnmount(() => controller.abort());
+
+async function refresh() {
+  ready.value = false;
+  loading.value = true;
+  errorText.value = "";
+  puzzle.value = undefined;
+  offset.value = 0;
+  try {
+    puzzle.value = await loadLoginPuzzle(signal);
+    ready.value = true;
+  } catch {
+    errorText.value = "登录验证加载失败";
+  } finally {
+    loading.value = false;
+  }
+}
+onMounted(refresh);
+
 async function submit() {
-  await formRef.value?.validate();
+  if (loading.value || !ready.value || !formRef.value) return;
   loading.value = true;
   try {
-    await auth.signIn(form.account, form.password);
+    if (!await formRef.value.validate().catch(() => false) || signal.aborted) return;
+    const { account, password } = form;
+    const proof = puzzle.value ? await verifyLoginPuzzle(puzzle.value, account, offset.value, signal) : undefined;
+    if (signal.aborted) return;
+    await auth.signIn(account, password, proof);
     const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "/dashboard";
     await router.replace(redirect);
   } catch (error) {
+    if (signal.aborted) return;
     ElMessage.error(error instanceof Error ? error.message : "登录失败");
+    await refresh();
   } finally {
     loading.value = false;
   }
@@ -62,7 +94,21 @@ async function submit() {
               <template #prefix><el-icon><Lock /></el-icon></template>
             </el-input>
           </el-form-item>
-          <el-button class="login-submit" type="primary" size="large" :loading="loading" @click="submit">
+          <div v-if="puzzle" class="puzzle">
+            <div class="scene">
+              <img :src="'data:image/png;base64,' + puzzle.originalImageBase64" alt="拼图背景" />
+              <img class="piece" :src="'data:image/png;base64,' + puzzle.jigsawImageBase64"
+                :style="{ left: offset / 310 * 100 + '%' }" alt="" />
+            </div>
+            <label>拖动滑块，让拼图与缺口对齐
+              <input v-model.number="offset" type="range" min="0" max="262" step="1" :disabled="loading" />
+            </label>
+          </div>
+          <div v-if="puzzle || errorText" class="refresh">
+            <span role="alert">{{ errorText }}</span>
+            <el-button link :disabled="loading" @click="refresh">{{ puzzle ? "换一张" : "重试" }}</el-button>
+          </div>
+          <el-button :disabled="!ready" class="login-submit" type="primary" size="large" :loading="loading" @click="submit">
             登录
           </el-button>
         </el-form>
@@ -71,3 +117,11 @@ async function submit() {
     </section>
   </main>
 </template>
+
+<style scoped>
+.puzzle { width: min(310px, 100%); margin: 0 auto; font-size: 14px; }
+.scene { position: relative; aspect-ratio: 2; margin-bottom: 8px; }
+.scene img, .puzzle input { width: 100%; margin: 0; }
+.scene .piece { position: absolute; top: 0; width: 15.483871%; }
+.refresh { display: flex; justify-content: space-between; margin-bottom: 12px; color: #a42323; }
+</style>

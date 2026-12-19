@@ -1,0 +1,88 @@
+{
+  "schema": "supplier-login-captcha-route-predecessor/v1",
+  "predecessorCommit": "9bafc1a858300dafbbfe2e850c57e54ba6850c81",
+  "predecessorTree": "06930dabdf17e9f8b3ad9477213aadbcaa473e41",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 32350,
+      "sha256": "4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269",
+      "gitBlobSha1": "ebe3d9dc5e6ab72b6146e386802a5030026cf2f5"
+    },
+    "predecessor": {
+      "bytes": 32008,
+      "sha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
+      "gitBlobSha1": "84b410742172d65c3c94b83ac5fee723789afeb6"
+    },
+    "inverseEdits": [
+      {
+        "start": 1,
+        "before": [],
+        "after": [
+          "import * as SupplierLoginCaptcha from '@/controllers/supplier/SupplierLoginCaptchaController';\n",
+          "import { privateExactAdminWrite as exactLoginWrite } from '@/middleware/private-exact-admin-write';\n"
+        ]
+      },
+      {
+        "start": 37,
+        "before": [
+          "import { privateExactAdminRead as exactVideoRead } from '@/middleware/private-exact-admin-read';\n"
+        ],
+        "after": [
+          "import { privateExactAdminRead as exactSupplierRead } from '@/middleware/private-exact-admin-read';\n"
+        ]
+      },
+      {
+        "start": 59,
+        "before": [
+          "supplierapiRoutes.post(\"/is_captcha\", (c) =>\n",
+          "  c.json({ status: 200, msg: \"ok\", data: { is_captcha: false } }),\n",
+          ");\n"
+        ],
+        "after": [
+          "supplierapiRoutes.post('/is_captcha', exactLoginWrite, SupplierLoginCaptcha.enabled);\n",
+          "supplierapiRoutes.get('/ajcaptcha', exactSupplierRead, SupplierLoginCaptcha.challenge);\n",
+          "supplierapiRoutes.post('/ajcheck', exactLoginWrite, SupplierLoginCaptcha.verify);\n"
+        ]
+      },
+      {
+        "start": 123,
+        "before": [
+          "supplierapiRoutes.use('/product/product/get_temp_keys', exactVideoRead);\n"
+        ],
+        "after": [
+          "supplierapiRoutes.use('/product/product/get_temp_keys', exactSupplierRead);\n"
+        ]
+      }
+    ]
+  },
+  "controller": {
+    "file": "workers-ts/src/controllers/supplier/SupplierController.ts",
+    "current": {
+      "bytes": 34399,
+      "sha256": "92233f6460acf1c61510c56972490ac6840eea08eea9f73d12daf754ec050d52",
+      "gitBlobSha1": "a16b0b7b19da73149b843ca001b58040209272c2"
+    },
+    "predecessor": {
+      "bytes": 34271,
+      "sha256": "28b6825d13978089e687e5168bb48a8fadc7fd9abe370068aceb10c6b60a8138",
+      "gitBlobSha1": "6f00c993d27c86d17795da538f013ca6d677092e"
+    },
+    "inverseEdits": [
+      {
+        "start": 0,
+        "before": [],
+        "after": [
+          "import { supplierPuzzle } from '@/services/auth/LoginPuzzle';\n"
+        ]
+      },
+      {
+        "start": 204,
+        "before": [],
+        "after": [
+          "  await supplierPuzzle.consume(c.env, c.req.raw, account.trim());\n"
+        ]
+      }
+    ]
+  }
+}

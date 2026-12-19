@@ -1,4 +1,4 @@
-import { consumeAdminPuzzle } from '@/services/auth/LoginPuzzle';
+import { adminPuzzle } from '@/services/auth/LoginPuzzle';
 import type { Context } from "hono";
 import type { AppVariables, Env } from "@/env";
 import type { RateLimitDecision } from "@/services/out/OutRateLimitPolicy";
@@ -84,5 +84,5 @@ export async function enforceAdminLoginAccountLimit(
       ADMIN_LOGIN_POLICY.accountWindowSeconds,
     );
   enforce(c, decision);
-  await consumeAdminPuzzle(c.env, c.req.raw, normalizedAccount);
+  await adminPuzzle.consume(c.env, c.req.raw, normalizedAccount);
 }

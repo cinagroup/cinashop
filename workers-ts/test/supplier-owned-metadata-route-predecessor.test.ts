@@ -8,6 +8,7 @@ import { readMembershipContinuityHistoricalFile, readRechargeRefundPredecessorFi
 
 const require = createRequire(import.meta.url);
 const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierInvoiceRoutePredecessor: invoice,
+  projectSupplierLoginPredecessor: login,
   projectSupplierVisitPredecessor: visits,
   projectSupplierVideoPredecessor: video,
   projectSupplierOrderArchivePredecessor: archive,
@@ -19,6 +20,7 @@ const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierIn
   projectSupplierIssuedLabelRoutePredecessor: issued,
   projectSupplierReceiptRoutePredecessor: receipt, projectSupplierFulfillmentRoutePredecessor: fulfillment,
   projectSupplierCopyrightRoutePredecessor: copyright, projectSupplierRefusalRoutePredecessor: refusal, projectSupplierWaybillRoutePredecessor: waybill }: {
+  projectSupplierLoginPredecessor: (name:string,source:string)=>string;
   projectSupplierVisitPredecessor: (name: string, source: string) => string;
   projectSupplierVideoPredecessor: (name: string, source: string) => string;
   projectSupplierOrderArchivePredecessor: (name: string, source: string) => string;
@@ -74,7 +76,15 @@ describe('exact Supplier-owned metadata route successor', () => {
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-order-archive-route-predecessor-20261219.json')))).toBe('76ca8618b01f1649bc5e482e9bf4e389133c0416daf4649e988ce299d3202f27');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-video-grant-route-predecessor-20261219.json')))).toBe('4a8011d4cf3b05f10922335f7e95448119b5249bd784d894717c1ec12cd65c1d');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-visit-route-predecessor-20261219.json')))).toBe('bce35e5c8503bf77ba5b7632e86ae1d390d03ff52f176fe030febd127885aa06');
-    expect(sha(current)).toBe('eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da');
+    expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-login-captcha-route-predecessor-20261219.json')))).toBe('2e0e3533cf08f48e0c6a63d6582e572c799119bd9150a0c92925737c9b393ad0');
+    expect(sha(current)).toBe('4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269');
+    const controller = 'workers-ts/src/controllers/supplier/SupplierController.ts';
+    const live = readFileSync(resolve(root,controller),'utf8');
+    expect(sha(live)).toBe('92233f6460acf1c61510c56972490ac6840eea08eea9f73d12daf754ec050d52');
+    expect(sha(project(controller,live))).toBe('790354d0db36c774a80096d744d1035ecafdb469c35b7ea542fe9f0d1e720305');
+    expect(()=>project(controller,live.replace('supplierPuzzle.consume','other.consume'))).toThrow();
+    expect(()=>project(controller,login(controller,live))).toThrow();
+    expect(sha(login(route,current))).toBe('eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da');
     expect(() => visits(route, current.replace('SupplierCustomerRead.visits', 'SupplierCustomerRead.detail'))).toThrow();
     expect(sha(visits(route, current))).toBe('25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe');
     expect(sha(video(route, current))).toBe('46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528');
@@ -117,7 +127,8 @@ describe('exact Supplier-owned metadata route successor', () => {
   });
 
   it('admits no altered, already restored or unrelated source image into the route inverse', () => {
-    for (const invalid of [current + '\n', current.slice(1), current.replace("SupplierInvoiceRead.chart", "SupplierInvoiceRead.list"),
+    for (const invalid of [current + '\n', current.slice(1),
+      login(route,current), current.replace('SupplierLoginCaptcha.verify','SupplierLoginCaptcha.enabled'), current.replace("SupplierInvoiceRead.chart", "SupplierInvoiceRead.list"),
       archive(route, current), current.replace('SupplierOrderArchive.batch', 'SupplierOrderArchive.remove'),
       integral(route, current), current.replace('SupplierIntegralRefund.save', 'SupplierIntegralRefund.form'),
       current.replace('SupplierManualBatch.submit', 'SupplierManualBatch.privateResponse'), manual(route, current),

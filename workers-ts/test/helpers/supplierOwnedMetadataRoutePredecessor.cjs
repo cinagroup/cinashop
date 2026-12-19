@@ -191,8 +191,23 @@ if (visits.schema !== 'supplier-visit-route-predecessor/v1' || visits.source.fil
     visits.predecessorTree !== '9ce6b97f01d5d250a97c2ff2a6303f2de957e16e' ||
     JSON.stringify(visits.source.predecessor) !== JSON.stringify(video.source.current) ||
     visits.source.inverseEdits.length !== 1) throw Error('Supplier visit predecessor scope differs');
+const captchaRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-login-captcha-route-predecessor-20261219.json'));
+if (sha(captchaRaw) !== '2e0e3533cf08f48e0c6a63d6582e572c799119bd9150a0c92925737c9b393ad0') throw Error('Supplier login proof differs');
+const captcha = JSON.parse(new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(captchaRaw));
+if (captcha.schema !== 'supplier-login-captcha-route-predecessor/v1' || captcha.source.file !== file ||
+    captcha.predecessorCommit !== '9bafc1a858300dafbbfe2e850c57e54ba6850c81' ||
+    captcha.predecessorTree !== '06930dabdf17e9f8b3ad9477213aadbcaa473e41' ||
+    JSON.stringify(captcha.source.predecessor) !== JSON.stringify(visits.source.current) ||
+    captcha.controller.file !== archive.controller.file ||
+    JSON.stringify(captcha.controller.predecessor) !== JSON.stringify(archive.controller.current) ||
+    captcha.controller.inverseEdits.length !== 2 || captcha.source.inverseEdits.length !== 4)
+  throw Error('Supplier login predecessor scope differs');
+function projectSupplierLoginPredecessor(name, source) {
+  if (name === captcha.controller.file) return restore(captcha.controller, source);
+  return name === file ? restore(captcha.source, source) : source;
+}
 function projectSupplierVisitPredecessor(name, source) {
-  return name === file ? restore(visits.source, source) : source;
+  return name === file ? restore(visits.source, projectSupplierLoginPredecessor(name, source)) : source;
 }
 function projectSupplierVideoPredecessor(name, source) {
   if (name === video.controller.file) return restore(video.controller, source);
@@ -236,7 +251,7 @@ function projectSupplierInvoiceRoutePredecessor(name, source) {
 }
 function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
   if (name === video.controller.file) return projectSupplierVideoPredecessor(name, source);
-  if (name === archive.controller.file) return restore(archive.controller, source);
+  if (name === archive.controller.file) return restore(archive.controller, projectSupplierLoginPredecessor(name, source));
   if (name !== file) return source;
   return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, source));
 }
@@ -258,4 +273,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierVisitPredecessor, projectSupplierVideoPredecessor, projectSupplierOrderArchivePredecessor, projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierLoginPredecessor, projectSupplierVisitPredecessor, projectSupplierVideoPredecessor, projectSupplierOrderArchivePredecessor, projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

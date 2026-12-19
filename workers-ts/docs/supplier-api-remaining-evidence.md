@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，第一百四十三批接入[本店取消订单删除](#本店取消订单删除)，第一百四十七批接入[商品视频上传密钥](product-video-temporary-keys.md)，第一百五十五批接入[本店付款顾客商品足迹](#本店付款顾客商品足迹)，余 7 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，第一百四十三批接入[本店取消订单删除](#本店取消订单删除)，第一百四十七批接入[商品视频上传密钥](product-video-temporary-keys.md)，第一百五十五批接入[本店付款顾客商品足迹](#本店付款顾客商品足迹)，第一百六十五批接入[供应商登录滑块](#供应商登录滑块)，余 5 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项均已接入
 
@@ -32,18 +32,26 @@
 4. [写事务](../src/services/supplier/SupplierInvoiceProcessing.ts)在锁内复核会话、权限和店铺，按付款主单、履约单、商品和申请的顺序核验。表单版本绑定登录、店铺、主子单、商品、净额及申请。状态、历史证据和商户操作回执同事务保存并回读，任何不一致回滚。重放必须仍有本店授权和申请归属，回执 `receipt_is_invoice` 表示原操作的结果。后续变更不被旧请求覆盖。同一操作者在同店复用原 UUID 改动命令会收到 409。
 5. [隔离 HTTP 测试](../test/supplier-invoice-process-http.test.ts)以合成 JWT、真实角色解析、内存 PostgreSQL 和发票证据触发器覆盖越权、拆单、重放、净额不符、历史保护缺失和回执写入异常。未验证托管数据库运行身份。
 
-## 登录、展示和测试入口，6 项中已接入 1 项
+## 登录、展示和测试入口，6 项中已接入 3 项
 
-[当前供应商路由和鉴权顺序](../src/routes/supplierapi.ts)将登录、登录资料和验证码开关置于供应商认证之前。[SupplierController](../src/controllers/supplier/SupplierController.ts)的登录使用 account、pwd。开关为关不能证明验证码挑战或校验成功。客户端 [supplier.ts](../../view/supplier-ts/src/api/supplier.ts) 未给出下列六项的供应商专有消费合同。
+[当前供应商路由和鉴权顺序](../src/routes/supplierapi.ts)将登录、登录资料和验证码开关置于供应商认证之前。[SupplierController](../src/controllers/supplier/SupplierController.ts)的登录使用 account、pwd。开关由供应商独立配置。旧调用未提供完整滑块插件报文。
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
-| 22 | `GET /supplierapi/ajcaptcha` | `Login/ajcaptcha` | 缺供应商挑战类型、响应、过期和会话绑定。消费者端同名不可用处理器也不提供挑战。 |
-| 24 | `POST /supplierapi/ajcheck` | `Login/ajcheck` | 缺 proof 格式、校验来源、失败限次及一次性凭据如何接入供应商登录。 |
+| 22 | `GET /supplierapi/ajcaptcha` | `Login/ajcaptcha` | 按[供应商登录滑块](#供应商登录滑块)签发有效期 120 秒的独立挑战。 |
+| 24 | `POST /supplierapi/ajcheck` | `Login/ajcheck` | 单次校验签发 60 秒供应商凭据，与平台后台互不通用。 |
 | 31 | `GET /supplierapi/captcha_store` | `Login/captcha` | 缺图片或响应格式、挑战键、核验者和有效期。动作名不足以确定与滑块共用协议。 |
 | 27 | `GET /supplierapi/code` | `Test/code` | 缺业务用途、参数、授权边界和副作用说明。不能据 Test 名称自动退役。 |
 | 28 | `GET /supplierapi/index` | `Test/index` | 缺返回类型及实际调用证据。供应商首页已使用 home 系列，不能由此推导该动作。 |
 | 33 | `GET /supplierapi/copyright` | `Common/getCopyright` | 第六十批按[登录后的平台版权展示](#登录后的平台版权展示)接入。初查时[消费者端](../src/controllers/api/v1/PublicController.ts)的 `/api/get_copyright` 对应 `v1.Common`，读取 copyright_context、copyright_image、image_site_url。[客服端](../src/controllers/kefu/KefuController.ts)虽同名却返回常量。均未证实供应商的公开性、序列化键与授权状态来源。品牌、登录模板和版权授权不能互推。 |
+
+### 供应商登录滑块
+
+[供应商登录页](../../view/supplier-ts/src/pages/Login.vue)通过[调用端](../../view/supplier-ts/src/api/loginCaptcha.ts)先读取 `POST /supplierapi/is_captcha`。未设置 `SUPPLIER_LOGIN_CAPTCHA` 或设置为 `off` 时保留密码登录，`blockPuzzle` 时必须完成滑块，未知值拒绝登录。加载失败时允许重试。登录请求经[会话管理](../../view/supplier-ts/src/stores/auth.ts)送入 `POST /supplierapi/login`，保留并发切换账号的会话检查。校验请求不传密码。
+
+[服务](../src/services/auth/LoginPuzzle.ts)沿用[平台登录滑块](admin-pending-common-evidence.md#平台登录滑块)的请求格式、图像尺寸、坐标校验、限流和过期时间。两端在注册时分别指定策略、摘要域、限流桶和缓存前缀，客户端不可选。登录前按账号、浏览器及来源原子消费 `X-Login-Captcha`，缓存失败拒绝登录。校验成功不产生供应商会话，后续账号、密码、店铺和权限判断仍由供应商登录服务执行。
+
+[合成测试](../test/admin-login-captcha-http.test.ts)覆盖真实供应商客户端、同账号跨端互拒和并发消费。[历史来源测试](../test/supplier-owned-metadata-route-predecessor.test.ts)反向校验供应商路由和控制器。旧插件需适配。此批没有把独立图片验证码 `captcha_store` 或两个 Test 动作计入。
 
 ### 登录后的平台版权展示
 

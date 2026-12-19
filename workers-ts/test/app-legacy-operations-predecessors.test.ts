@@ -33,6 +33,12 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory]
     expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
   }
+  if (index === 385 || index === 552) {
+    expect(file).toBe(index === 385 ? 'view/admin-ts/src/pages/Login.vue' : 'view/admin-ts/src/stores/auth.ts');
+    expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
+    expect(() => project(native,native)).toThrow('native and checkpoint images differ');
+    expect(() => project(checkpoint,checkpoint)).toThrow('complete current source differs');
+  }
   if (index === 283 || index === 331) {
     expect(file).toBe(index === 283 ? 'view/admin-ts/src/api/productVideoUpload.ts' : 'view/admin-ts/src/components/ProductVideoUploader.vue');
     expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
