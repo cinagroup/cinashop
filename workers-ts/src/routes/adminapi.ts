@@ -889,6 +889,7 @@ adminapiRoutes.post("/user/user", privateExactAdminWrite, adminAuth, AdminLegacy
 adminapiRoutes.post("/user/user/save", privateExactAdminWrite, adminAuth, AdminLegacyUserCreate.saveInfo);
 adminapiRoutes.post("/user/batch_process", privateExactAdminWrite, adminAuth, AdminLegacyUserBatch.processSelection);
 adminapiRoutes.get("/user/give_level/:id", privateExactAdminRead, adminAuth, AdminLegacyUserLevelGrant.form);
+adminapiRoutes.delete("/user/del_level/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserLevelGrant.remove);
 adminapiRoutes.put("/user/save_give_level/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserLevelGrant.save);
 adminapiRoutes.get("/user/user/extend_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.choices);
 adminapiRoutes.post("/user/user/extend_info/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.saveChoices);

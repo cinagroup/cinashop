@@ -311,6 +311,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::post('write', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable['POST ' + url]).toBe('AdminLegacyOrderVerification.' + handler);
   }
+  const clearLevel = '/adminapi/user/del_level/:id';
+  expect(routes.admin.find(row => row.method === 'DELETE' && row.path === clearLevel))
+    .toMatchObject({ line: 2211, target: 'v1.user.user/del_level' });
+  expect(lines[2210]).toContain("Route::delete('del_level/:id', 'v1.user.user/del_level')");
+  expect(snapshot.surfaces.admin.addedExecutable['DELETE ' + clearLevel]).toBe('AdminLegacyUserLevelGrant.remove');
   const quick = '/adminapi/product/category/set_category/:id';
   expect(routes.admin.find(row => row.method === 'PUT' && row.path === quick)).toMatchObject({ line: 1493, target: 'v1.product.StoreProductCategory/set_category' });
   expect(lines[1492]).toContain("Route::put('category/set_category/:id', 'v1.product.StoreProductCategory/set_category')");
@@ -411,6 +416,12 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     expect(sha(Buffer.from(row.raw_utf8))).toBe(digest);
     return row.raw_utf8.split('\n').map(line => line.trim());
   }
+  const levels = source('level', 'app/services/user/level/UserLevelServices.php',
+    '9c5f506d662d0e0e07ed4cbdfb2c0fb7da3a4a3eacfadee7f84bd3285b47115b');
+  expect(levels[74]).toBe('public function delUserLevel($uids)');
+  expect(levels.slice(75,92)).toContain("$re = $this->dao->update($uids, ['is_del' => 1, 'status' => 0], 'uid');");
+  expect(levels.slice(75,92)).toContain("$where[] = ['category', 'IN', ['exp']];");
+  expect(levels.slice(75,92)).toContain("$userbillServices->update($where, ['status' => -1]);");
   const client = source('delivery', 'view/admin/src/api/order.js', '840da69ab157925b165b2f184eee632bf5376a254c3e0745ba538121037b38b3');
   for (const [start, name, path] of [[178, 'putDelivery', 'delivery'], [191, 'splitDelivery', 'split_delivery']] as const) {
     expect(client[start - 3]).toContain('data.id {Number}');

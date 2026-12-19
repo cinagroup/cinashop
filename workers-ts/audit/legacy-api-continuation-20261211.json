@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "578066669ff1bf14479423f4b3aa2377a28823ab0c0a20a10260348fb3d1d98f",
+  "adminRoutesSha256": "5ac48d1db4c17e65f8708020e723a3e06857b2df57a5f065b7cee02f8e60d547",
   "supplierRoutesSha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3636,
-    "matched": 1680,
-    "executableMatched": 1659,
+    "ts": 3637,
+    "matched": 1681,
+    "executableMatched": 1660,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 208
+    "actionableMissing": 207
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1705,
-        "matched": 969,
-        "executableMatched": 954,
+        "ts": 1706,
+        "matched": 970,
+        "executableMatched": 955,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 184
+        "actionableMissing": 183
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -141,6 +141,7 @@
         "DELETE /adminapi/store/store/del/:id": "AdminLegacyPickupStore.recycle",
         "DELETE /adminapi/supplier/order/del/:id": "AdminLegacyOrderDeletion.removeSupplier",
         "DELETE /adminapi/system/form/del/:id": "AdminLegacySystemForm.remove",
+        "DELETE /adminapi/user/del_level/:id": "AdminLegacyUserLevelGrant.remove",
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
         "DELETE /adminapi/work/channel/cate/:id": "AdminWorkCategory.remove",
         "GET /adminapi/agent/config/edit_basics": "AdminLegacyBrokerageRates.form",
@@ -635,7 +636,6 @@
         "DELETE /adminapi/setting/config/storage/:id",
         "DELETE /adminapi/setting/group/:id",
         "DELETE /adminapi/system/backup/del_file",
-        "DELETE /adminapi/user/del_level/:id",
         "DELETE /adminapi/user/user/:id",
         "DELETE /adminapi/user/user_level/delete_task/:id",
         "DELETE /adminapi/work/channel/code/:id",
@@ -1026,9 +1026,6 @@
           "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
           "PUT /adminapi/user/user_level/set_task_show/:id/:is_show",
           "PUT /adminapi/user/user_level/set_value/:id"
-        ],
-        "admin-legacy-user-level-grant.md": [
-          "DELETE /adminapi/user/del_level/:id"
         ]
       }
     },
