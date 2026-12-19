@@ -362,6 +362,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('" + (line === 56 ? 'file/' : '') + suffix + "', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminScan.' + handler);
   }
+  const online = '/adminapi/file/online/upload';
+  expect(routes.admin.find(row => row.method === 'POST' && row.path === online))
+    .toMatchObject({ line: 685, target: 'v1.system.attachment.SystemAttachment/onlineUpload' });
+  expect(lines[684].trim()).toBe("Route::post('online/upload', 'v1.system.attachment.SystemAttachment/onlineUpload')->option(['real_name' => '网络图片上传']);");
+  expect(snapshot.surfaces.admin.addedExecutable['POST ' + online]).toBe('AdminOnlineImage.upload');
   const smsRecord = '/adminapi/notify/sms/record';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === smsRecord))
     .toMatchObject({ line: 1291, target: 'v1.notification.sms.SmsConfig/record' });

@@ -308,6 +308,7 @@ import * as AdminIssuedWaybill from '@/controllers/api/v1/AdminIssuedWaybillCont
 import * as AdminLegacyOrderPrint from '@/controllers/api/v1/AdminLegacyOrderPrintController';
 import * as PrintJobController from "@/controllers/system/PrintJobController";
 import * as WaybillJobController from "@/controllers/system/WaybillJobController";
+import * as AdminOnlineImage from '@/controllers/api/v1/AdminOnlineImageController';
 import * as AdminScan from '@/controllers/api/v1/AdminScanUploadController';
 import * as AttachmentController from "@/controllers/system/AttachmentController";
 import * as AdminProductVideo from '@/controllers/system/AdminProductVideoController';
@@ -612,6 +613,7 @@ adminapiRoutes.put(
 );
 
 // Source-compatible attachment center backed by the private ASSETS_BUCKET R2 binding.
+adminapiRoutes.post("/file/online/upload", privateExactAdminWrite, adminAuth, AdminOnlineImage.upload);
 adminapiRoutes.get("/file/scan/qrcode", AdminScan.privacy, AdminScan.confirmIssue, adminAuth, AdminScan.issue);
 adminapiRoutes.get("/file/remove/qrcode", AdminScan.privacy, AdminScan.confirmRevoke, adminAuth, AdminScan.revoke);
 adminapiRoutes.get("/file/scan/image/list/:scan_token", AdminScan.privacy, adminAuth, AdminScan.list);

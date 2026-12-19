@@ -3520,9 +3520,9 @@
       "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
       "file": "workers-ts/src/services/system/AttachmentService.ts",
       "current": {
-        "bytes": 60881,
-        "sha256": "309420ac1c0cc82bcfab8d7a886efaa862280430433ccf955f236855f3d3420b",
-        "gitBlobSha1": "4e6a7667308e74e06ef862fe71ce5fd295ddc753"
+        "bytes": 60983,
+        "sha256": "e92509cbe3d4f28148b12e30ff821d819b2d24e9de0b215c8448f596efc7c0dc",
+        "gitBlobSha1": "5cd3fabf40cd35f72c4c99ab32e6660b6a717ea5"
       },
       "predecessor": {
         "bytes": 59538,
@@ -3532,27 +3532,27 @@
       "inverseEdits": [
         {
           "offset": 18318,
-          "afterBytes": 687,
+          "afterBytes": 762,
           "beforeUtf8": ""
         },
         {
-          "offset": 19807,
-          "afterBytes": 187,
+          "offset": 19882,
+          "afterBytes": 194,
           "beforeUtf8": "    authorizeMetadata?: (tx: DbClient) => Promise<void>, video = false) {\n"
         },
         {
-          "offset": 22904,
-          "afterBytes": 111,
+          "offset": 22986,
+          "afterBytes": 113,
           "beforeUtf8": ""
         },
         {
-          "offset": 24243,
-          "afterBytes": 54,
+          "offset": 24327,
+          "afterBytes": 68,
           "beforeUtf8": ""
         },
         {
-          "offset": 26228,
-          "afterBytes": 378,
+          "offset": 26326,
+          "afterBytes": 382,
           "beforeUtf8": ""
         }
       ]

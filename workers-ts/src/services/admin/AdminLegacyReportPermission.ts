@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/file/online/upload', group: 'attachment', key: 'attachment_remote.manage', label: '从受信图片站导入平台素材', method: 'POST' },
   { path: '/adminapi/file/scan/qrcode', group: 'attachment', key: 'attachment_scan.manage', label: '签发、查看和撤销扫码上传', method: 'GET' },
   { path: '/adminapi/product/copy_config', group: 'product', key: 'product_copy_config.view', label: '查看商品采集接口配置' },
   { path: '/adminapi/work/channel/code/client', group: 'enterprise_wechat', key: 'work_channel_clients.view', label: '查看企微渠道关联客户' },
@@ -306,6 +307,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/setting/system_out/delete/:id', ['DELETE', 'external_account.manage']],
   ['/adminapi/product/product/set_product/:id', ['PUT', 'product_sort.manage']],
   ['/adminapi/product/category/set_category/:id', ['PUT', 'category_quick.manage']],
+  ['/adminapi/file/online/upload', ['POST', 'attachment_remote.manage']],
   ['/adminapi/diy/get_routine_code/:id', ['GET', 'diy_preview.manage']],
   ['/adminapi/diy/set_default_data/:id', ['GET', 'diy_default.manage']],
   ['/adminapi/diy/recovery/:id', ['GET', 'diy_restore.manage']],

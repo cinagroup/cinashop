@@ -392,9 +392,23 @@ export function projectMigrationMergeInput(file: string, source: string): string
 }
 
 /** Restore the product sources read by the accepted October Admin author proofs. */
-export const isAdminAuthorInput = (file: string) => adminAuthorInputs.some(row => row.file === file);
+const attachmentSource = 'workers-ts/src/services/system/AttachmentService.ts';
+export const isAdminAuthorInput = (file: string) => file === attachmentSource || adminAuthorInputs.some(row => row.file === file);
 
 export function projectAdminAuthorInput(file: string, source: string): string {
+  // Profile, Store and Staff observed exactly this pre-import service. Verify
+  // the whole native image and reverse only the pinned attachment edits.
+  if (file === attachmentSource) {
+    const data = readFileSync(resolve(import.meta.dirname, '../fixtures/app-legacy-operations-predecessors-20261211.json'));
+    type Member = Omit<Row, 'inverseEdits'> & { index: number; inverseEdits: {offset: number; afterBytes: number; beforeUtf8: string}[] };
+    const rows = (JSON.parse(decode(data)) as {members: Member[]}).members.filter(row => row.file === file);
+    if (rows.length !== 1 || rows[0].index !== 3710 || sha(Buffer.from(JSON.stringify(rows[0]))) !== 'f7238fc0c751caa4419416d50a1f198c2ca4da189145496ffdfd7d8fe462931c'
+      || rows[0].predecessor.sha256 !== '242ba0d529c6edcd6e753d452c30ddef116937f26441303a1c3f41617efd681e')
+      throw Error('Attachment import predecessor differs');
+    const row = rows[0];
+    return reverse({ ...row, inverseEdits: row.inverseEdits.map(edit =>
+      ({ start: edit.offset, removeBytes: edit.afterBytes, restoreUtf8: edit.beforeUtf8 })) }, source);
+  }
   const row = adminAuthorInputs.find(item => item.file === file);
   return row ? reverse(row, source) : source;
 }

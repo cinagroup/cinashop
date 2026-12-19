@@ -242,7 +242,7 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='1cfe9a029a394babe86cfd200b0b6a356059f4bcccb24126112b70f9dcfd5c6d')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='c2bb2193f2cbc9f38786c697108344d861f499c1953fe6a818e4a6e447992a20')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
@@ -410,13 +410,14 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
     || (row.index===2379 && row.file==='workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts')
   ));
   if(editor && !matches(native,editor.current))throw Error('App '+label+' complete current source differs');
-  // The accepted level author view exactly predates quick edits. Both
-  // sources were complete additions, with no older App selection.
-  const level = operationsProof.members.find(row=>row===edited && (
+  // These checkpoints predate the quick edits and image import hooks.
+  // Each matches its signed App image with no older selection.
+  const direct = operationsProof.members.find(row=>row===edited && (
+    (row.index===3710 && row.file==='workers-ts/src/services/system/AttachmentService.ts') ||
     (row.index===3174 && row.file==='workers-ts/src/services/admin/AdminLevelAuthorService.ts')
     || (row.index===3983 && row.file==='workers-ts/test/admin-level-author.test.ts')
   ));
-  if(level && !matches(native,level.current))throw Error('App '+label+' complete current source differs');
+  if(direct && !matches(native,direct.current))throw Error('App '+label+' complete current source differs');
   // Supplier's D309 checkpoint removes the Hono environment type edit.
   // It predates the invoice routes but differs from the App selection at 3bff515e.
   const supplier = operationsProof.members.find(row=>row===edited && row.index===3012 && row.file==='workers-ts/src/routes/supplierapi.ts');
@@ -427,7 +428,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})
-    : level ? !!level.priorSelection || !matches(checkpoint,level.predecessor)
+    : direct ? !!direct.priorSelection || !matches(checkpoint,direct.predecessor)
     : editor ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)
     : !Buffer.from(native).equals(Buffer.from(checkpoint))))
    throw Error('App '+label+' native and checkpoint images differ');

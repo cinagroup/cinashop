@@ -23,3 +23,12 @@ POST `/adminapi/file/scan/upload` 用 X-Scan-Ticket 传递仅限上传的签名�
 [图片处理](../src/controllers/api/v1/AdminScanUploadController.ts)限制实际流和声明大小为 10 MiB，单边至多 8192 像素，总像素不超过 1600 万。通过 Images 解码并重新编码为 PNG 或 JPEG，使用生成的文件名。[素材服务](../src/services/system/AttachmentService.ts)沿用私有 R2 写入和失败清理流程。上传、解码及对象写入期间不持有数据库事务。重新核权后，同一事务内登记附件、规范路径、操作审计与批次进度。明确失败时清理对象，提交结果不明时保留可能被引用的对象，先从电脑端核对。只按签名进度中保存的编号列出同批次、平台素材域的图片。
 
 [HTTP 测试](../test/admin-scan-upload-http.test.ts)使用合成管理员、内存数据库和替代的 Images、R2 绑定。[手机端测试](../test/admin-scan-upload-client.test.ts)执行页面脚本和转发函数。未部署或验证实际设备、远端对象存储、生产角色授权与多连接并发。
+
+## 网络图片导入
+
+旧 route/admin.php 第 685 行指定 POST `/adminapi/file/online/upload` 为网络图片上传。未取得原始请求样本。[当前实现](../src/controllers/api/v1/AdminOnlineImageController.ts)接收 UTF-8 JSON，url 为完整 HTTPS 图片地址，pid 为可选的数字图片分类编号，0 或省略代表根目录。拒绝额外字段、重复键、租户指定与方法覆盖。普通平台管理员需直接获得 attachment_remote.manage，且有 attachment.manage。扫码权限、上传偏好和数字菜单均不能代授。返回素材库的 att_id、name、size、type、url、src。
+
+- ADMIN_IMAGE_IMPORT_ORIGINS 为逗号分隔的独立媒体源列表，最多 20 项。部署时只应指定由平台管理的公开静态图片站。未配置不外联。复用[已有限制](../src/services/wechat/WechatFollowPosterService.ts)检查地址，不继承公众号或 H5 域名。限小写 jpg、jpeg、png、webp 扩展名的直达图片，禁用任意查询、片段、账号、非标准端口、编码路径和跳转。仅发送图片类型及无压缩请求，不转发登录凭证。
+- 总取图和图片处理时限 15 秒。要求 200、媒体类型匹配扩展名、字节特征一致，按[与手机上传相同的约束](../src/services/admin/AdminImageImport.ts)限制大小、像素、解码与重新编码。文件名由后台生成，不保存远程地址。
+- 网络访问前后分别核对权限和分类，R2 写入后重查令牌，事务内重新核权、登记素材与审计，复查最终元数据。没有扫码会话或票据。无可靠结果时请先核对素材库，调用不具备跨请求自动去重语义。
+- [合成 HTTP 测试](../test/admin-online-image-http.test.ts)拦截外部请求并检查请求头、来源、跳转、文件类型、分类、撤权、回滚和清理。未实际配置媒体源或发出网络请求。

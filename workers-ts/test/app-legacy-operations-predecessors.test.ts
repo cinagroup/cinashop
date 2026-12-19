@@ -31,6 +31,12 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories])('recovers th
     expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
   }
+  if (file === 'workers-ts/src/services/system/AttachmentService.ts') {
+    expect(index).toBe(3710);
+    expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
+    expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+    expect(() => project(checkpoint, checkpoint)).toThrow('complete current source differs');
+  }
   if (file === 'workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts') {
     expect(index).toBe(3764);
     expect(Buffer.from(checkpoint).equals(native)).toBe(true);

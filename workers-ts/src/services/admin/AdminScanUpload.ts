@@ -207,8 +207,8 @@ export async function acceptScanImage(container: Container, env: ScanEnv, ticket
     const file = await read();
     await sessionActive(env, batch);
     const service = new AttachmentService(container, env);
-    await service.uploadScanImage(file, batch.pid, {
-      token: scan,
+    await service.uploadAuthorizedAdminImage(file, batch.pid, {
+      scanToken: scan,
       session: () => sessionActive(env, batch),
       authorize: async tx => {
         await acquireAdminAuthorityWriteBarrier(tx);

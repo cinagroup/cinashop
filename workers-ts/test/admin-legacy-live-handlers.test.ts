@@ -134,8 +134,10 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['GET /adminapi/file/scan/image/list/:scan_token', 'AdminScan.list'],
   ]);
   for (const [key, name] of scans) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(name);
-  expect(additions).toHaveLength(519);
-  const original = additions.filter(([key]) => !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  const onlineImage = 'POST /adminapi/file/online/upload';
+  expect(ledger.surfaces.admin.addedExecutable[onlineImage]).toBe('AdminOnlineImage.upload');
+  expect(additions).toHaveLength(520);
+  const original = additions.filter(([key]) => key !== onlineImage && !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

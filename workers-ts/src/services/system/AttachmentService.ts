@@ -504,15 +504,18 @@ export class AttachmentService {
     return this.storeMedia(scope, file, pidValue);
   }
 
-  /** Bind the QR claim to the same transaction as the canonical attachment.
-   * R2 writes and uncertain-commit cleanup use the regular image path. */
-  async uploadScanImage(file: File, pid: number, scan: {
-    token: string; session: () => Promise<void>; authorize: (tx: DbClient) => Promise<void>; finish: (tx: DbClient, id: number) => Promise<void>;
+  /** Bind the specific import authorization and its audit to the same
+   * transaction as the canonical attachment, with regular R2 cleanup. */
+  async uploadAuthorizedAdminImage(file: File, pid: number, policy: {
+    scanToken?: string;
+    session: () => Promise<void>;
+    authorize: (tx: DbClient) => Promise<void>;
+    finish: (tx: DbClient, id: number) => Promise<void>;
   }) {
-    if (!/^[a-f0-9]{32}$/.test(scan.token) || typeof scan.session !== 'function'
-      || typeof scan.authorize !== 'function' || typeof scan.finish !== 'function')
-      throw new ValidateException('扫码上传凭据无效');
-    return this.storeMedia(adminAttachmentScope(), file, pid, scan.authorize, false, scan);
+    if ((policy.scanToken !== undefined && !/^[a-f0-9]{32}$/.test(policy.scanToken)) || typeof policy.session !== 'function'
+      || typeof policy.authorize !== 'function' || typeof policy.finish !== 'function')
+      throw new ValidateException('素材上传凭据无效');
+    return this.storeMedia(adminAttachmentScope(), file, pid, policy.authorize, false, policy);
   }
 
   async uploadUserVideo(uid: number, file: File) {
@@ -531,7 +534,7 @@ export class AttachmentService {
 
   private async storeMedia(scope: AttachmentScope | AssistedFormAttachmentScope, file: File, pidValue: unknown,
     authorizeMetadata?: (tx: DbClient) => Promise<void>, video = false,
-    scan?: { token: string; session: () => Promise<void>; finish: (tx: DbClient, id: number) => Promise<void> }) {
+    policy?: { scanToken?: string; session: () => Promise<void>; finish: (tx: DbClient, id: number) => Promise<void> }) {
     let detected: { mime: string; extension: string };
     const fileType = video ? 2 : 1;
     const mediaName = video ? "视频" : "图片";
@@ -606,7 +609,7 @@ export class AttachmentService {
     let metadataCallbackCompleted = false;
     try {
       // Recheck the issuer's token bucket after R2, outside the SQL transaction.
-      await scan?.session();
+      await policy?.session();
       id = await withTx(this.container, async (tx) => {
         await authorizeMetadata?.(tx);
         if (scope.moduleType !== 5) {
@@ -637,7 +640,7 @@ export class AttachmentService {
           imageType: R2_IMAGE_TYPE,
           moduleType: scope.moduleType,
           realName: originalName,
-          ...(scan ? { scanToken: scan.token } : {}),
+          ...(policy ? { scanToken: policy.scanToken ?? '' } : {}),
         };
         const matchesMetadata = (row: typeof systemAttachment.$inferSelect | undefined, expected: typeof metadata) =>
           row !== undefined && Object.entries(expected).every(([field, value]) => {
@@ -673,11 +676,11 @@ export class AttachmentService {
             throw new ValidateException(`${mediaName}记录未完整保存，请重试`);
           }
         }
-        if (scan) {
-          await scan.finish(tx, attachmentId);
+        if (policy) {
+          await policy.finish(tx, attachmentId);
           const [saved] = await tx.select().from(systemAttachment).where(eq(systemAttachment.attId, attachmentId));
           if (!matchesMetadata(saved, { ...metadata, attDir: canonical, sattDir: canonical }))
-            throw new ValidateException('扫码图片记录已变化，请重新上传');
+            throw new ValidateException('导入图片记录已变化，请重新上传');
         }
         metadataCallbackCompleted = true;
         return attachmentId;
