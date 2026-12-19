@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "b3c031c28b50c89c2a09928de6ef828008009c34ff597b902e9389a4f05ab177",
+  "adminRoutesSha256": "eef8aee01aca50309a2c9c66c382996e79c8e00930e209dfe8f2b7d3eedc2a56",
   "supplierRoutesSha256": "36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3655,
-    "matched": 1699,
-    "executableMatched": 1678,
+    "ts": 3659,
+    "matched": 1703,
+    "executableMatched": 1682,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 189
+    "actionableMissing": 185
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1723,
-        "matched": 987,
-        "executableMatched": 972,
+        "ts": 1727,
+        "matched": 991,
+        "executableMatched": 976,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 166
+        "actionableMissing": 162
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -310,6 +310,7 @@
         "GET /adminapi/order/order_dump/:order_id": "AdminIssuedWaybill.self",
         "GET /adminapi/order/print/:id": "AdminLegacyOrderPrint.submit",
         "GET /adminapi/order/refund/:id": "AdminLegacyRefundForm.platform",
+        "GET /adminapi/order/refund_integral/:id": "AdminOrderIntegral.form",
         "GET /adminapi/order/sheet_info": "AdminLegacyWaybill.sheetInfo",
         "GET /adminapi/order/split_cart_info/:id": "AdminLegacyOrderRead.splitCart",
         "GET /adminapi/order/split_order/:id": "AdminLegacyOrderRead.split",
@@ -398,6 +399,7 @@
         "GET /adminapi/supplier/order/order_dump/:order_id": "AdminIssuedWaybill.managed",
         "GET /adminapi/supplier/order/print/:id": "AdminLegacyOrderPrint.submitSupplier",
         "GET /adminapi/supplier/order/refund/:id": "AdminLegacyRefundForm.supplier",
+        "GET /adminapi/supplier/order/refund_integral/:id": "AdminOrderIntegral.supplierForm",
         "GET /adminapi/supplier/order/sheet_info": "AdminLegacyWaybill.supplierDefaults",
         "GET /adminapi/supplier/order/split_cart_info/:id": "AdminLegacySupplierOrder.splitCart",
         "GET /adminapi/supplier/order/split_order/:id": "AdminLegacySupplierOrder.split",
@@ -573,6 +575,7 @@
         "PUT /adminapi/order/distribution/:id": "AdminLegacyOrderDistribution.save",
         "PUT /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.save",
         "PUT /adminapi/order/refund/:id": "AdminLegacyRefundForm.platformSubmit",
+        "PUT /adminapi/order/refund_integral/:id": "AdminOrderIntegral.save",
         "PUT /adminapi/order/split_delivery/:id": "AdminLegacyDispatch.split",
         "PUT /adminapi/order/take/:id": "AdminLegacyOrderReceipt.take",
         "PUT /adminapi/order/write_update/:order_id": "AdminLegacyOrderVerification.self",
@@ -607,6 +610,7 @@
         "PUT /adminapi/supplier/order/distribution/:id": "AdminLegacyOrderDistribution.supplierSave",
         "PUT /adminapi/supplier/order/no_refund/:id": "AdminLegacyOrderRefusal.supplierSave",
         "PUT /adminapi/supplier/order/refund/:id": "AdminLegacyRefundForm.supplierSubmit",
+        "PUT /adminapi/supplier/order/refund_integral/:id": "AdminOrderIntegral.supplierSave",
         "PUT /adminapi/supplier/order/remark/:id": "AdminLegacyRemark.supplierOrder",
         "PUT /adminapi/supplier/order/split_delivery/:id": "AdminLegacyDispatch.supplierSplit",
         "PUT /adminapi/supplier/order/take/:id": "AdminLegacyOrderReceipt.takeSupplier",
@@ -688,7 +692,6 @@
         "GET /adminapi/notify/sms/public_temp",
         "GET /adminapi/notify/sms/temp",
         "GET /adminapi/order/delivery_order/cancelForm/:id",
-        "GET /adminapi/order/refund_integral/:id",
         "GET /adminapi/product/product/get_temp_keys",
         "GET /adminapi/product/product/import_card",
         "GET /adminapi/queue/again/do_queue/:id/:type",
@@ -723,7 +726,6 @@
         "GET /adminapi/store/store/login/:id",
         "GET /adminapi/store/store/reset_admin/:id",
         "GET /adminapi/supplier/order/offline_scan",
-        "GET /adminapi/supplier/order/refund_integral/:id",
         "GET /adminapi/supplier/order/scan_list",
         "GET /adminapi/supplier/supplier/login/:id",
         "GET /adminapi/system/backup",
@@ -798,12 +800,10 @@
         "POST /adminapi/work/group_template_chat",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/finance/recharge/:id",
-        "PUT /adminapi/order/refund_integral/:id",
         "PUT /adminapi/serve/sms/sign",
         "PUT /adminapi/setting/config/storage/status/:id",
         "PUT /adminapi/setting/config/storage/synch/:type",
         "PUT /adminapi/setting/system_out/set_up/:id",
-        "PUT /adminapi/supplier/order/refund_integral/:id",
         "PUT /adminapi/system/backup/backup",
         "PUT /adminapi/system/backup/optimize",
         "PUT /adminapi/system/backup/repair",
@@ -901,12 +901,10 @@
         "admin-pending-fulfillment-evidence.md": [
           "DELETE /adminapi/order/delivery_order/:id",
           "GET /adminapi/order/delivery_order/cancelForm/:id",
-          "GET /adminapi/order/refund_integral/:id",
           "GET /adminapi/store/erp/shop",
           "GET /adminapi/store/store/login/:id",
           "GET /adminapi/store/store/reset_admin/:id",
           "GET /adminapi/supplier/order/offline_scan",
-          "GET /adminapi/supplier/order/refund_integral/:id",
           "GET /adminapi/supplier/order/scan_list",
           "GET /adminapi/supplier/supplier/login/:id",
           "POST /adminapi/order/delivery_order/cancel/:id",
@@ -914,9 +912,7 @@
           "POST /adminapi/order/pay_offline/:id",
           "POST /adminapi/order/shipment_cancel_order/:id",
           "POST /adminapi/store/store/reset_admin/:id",
-          "POST /adminapi/supplier/order/pay_offline/:id",
-          "PUT /adminapi/order/refund_integral/:id",
-          "PUT /adminapi/supplier/order/refund_integral/:id"
+          "POST /adminapi/supplier/order/pay_offline/:id"
         ],
         "admin-pending-growth-evidence.md": [
           "DELETE /adminapi/product/product/thorough/:id",

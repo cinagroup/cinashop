@@ -181,7 +181,7 @@
 | 退回积分商品支付 | `pay_integral` 和 `order_integral_refund` 单独计算。 |
 | 撤回已发放的奖励 | 按发放事件核对已冲销的 `integral_refund`，方向为扣减。 |
 
-[拆单前置条件](../src/services/order/OrderSplitFinance.ts#L177)要求已返还抵扣积分为零。[退款商品拆分](../src/services/order/RefundOrderGeneration.ts#L169)还会冻结两种返还账单的原始 ID。直接按订单的剩余积分增加余额会改变后续拆分资格，也可能在商品退款时重复返还。尚需手动退积分的操作依据、可允许的业务阶段与上限，以及三种主体的授权。普通退款的按行返还不能据此记为六个独立入口已完成。
+[拆单前置条件](../src/services/order/OrderSplitFinance.ts#L177)要求已返还抵扣积分为零。[退款商品拆分](../src/services/order/RefundOrderGeneration.ts#L169)还会冻结两种返还账单的原始 ID。直接按订单的剩余积分增加余额会改变后续拆分资格，也可能在商品退款时重复返还。第 141 批按下述已完成整单退款的差额补退合同接入平台自营和平台代管四个入口。供应商独立身份另计。
 
 ## 旧订单扫码整单核销
 
@@ -286,3 +286,20 @@
 - [管理权限](../src/services/admin/AdminLegacyOrderPrint.ts)要求 `supplier_order_receipt.manage`、`supplier_picking_sheet.view`、`order.manage` 与 `print.manage`，保留超级管理员规则，拒绝事业部。自营打印权限与历史数字菜单均不能代替代管权限。
 - [任务](../src/services/printing/ConfirmedReceiptJob.ts)校验启用供应商、订单、父单和完整商品集，限制与[供应商自用打印](supplier-api-remaining-evidence.md#供应商确认打印)相同。任务和设备归平台，审计额外记录所选供应商。派发后在只读快照复核订单归属与版本，即使商品一致转给另一个有效供应商也停止原任务。重试和回滚沿用自营打印的事务边界。
 - [隔离回归](../test/admin-supplier-order-print-http.test.ts)检查专用权限、确认头、跨供应商商品、设备隔离、模拟小票内容、归属变更、幂等及后置撤权。
+
+## 已退款订单补退抵扣积分
+
+[第 1388、1390、2509、2511 行](../audit/legacy-route-authority.json#L9610)及[旧表单调用](../test/fixtures/php-admin-source/src/api/supplier.js#L292)证实目标为订单 ID，GET 取表单、PUT 确认。旧表单字段和授权不完整，以下为基于[实际扣款](../src/services/order/StoreOrderCreateService.ts#L3131)、[退款结算](../src/services/order/StoreOrderRefundService.ts#L739)和[抵扣返还](../src/services/order/OrderRewardService.ts#L497)的兼容约定。未开放任意调账。
+
+| GET、PUT 路径 | 额外独立权限 |
+| --- | --- |
+| /adminapi/order/refund_integral/:id | order_integral_refund.manage |
+| /adminapi/supplier/order/refund_integral/:id | supplier_order_integral_refund.manage |
+
+平台管理员同时需要 order.view、refund.manage、integral_log.view。拒绝事业部、租户选择和数字菜单代授新权限。自营范围核对全部商品行。代管范围要求独立的有效供应商订单，订单、每笔售后、全部商品行及商品快照的归属必须一致。拒绝门店分配、拆单、赠品、积分商品支付和未退完的实物或款项。
+
+- [核对服务](../src/services/order/OrderIntegralRefund.ts)要求整单已支付且全额退款、全部商品行已退完、退款申请均已成功，金额和数量合计与原单一致。余额退款逐笔核对 pay_product_refund 流水。微信与支付宝逐笔核对已成功的渠道、退款单号、原金额和退款金额。只读本地证据，不重新申请付款或退款。
+- 以唯一有效的 order_integral_deduction 账单核实 use_integral。按订单编号和退款单号查已退流水，其总和必须与 back_integral 完全相等。只准补齐正差额。缺少原扣款事件、记录冲突、超过 100 笔退款、200 行商品或 512 条相关账单均拒绝。不会撤回赠分或操作现金。
+- [表单与提交](../src/services/admin/AdminLegacyOrderIntegralRefund.ts)使用独立的会话签名，包含本次订单、归属、会员、退款和账单版本。GET 无参数，PUT 使用 action 和 method，取 rules 中 revision 与 integral 作为完整 JSON，限 512 字节。将 request_id 和 operation_scope 原样传到 Idempotency-Key 和 X-Refund-Operation-Scope 请求头。拒绝额外字段、过期版本或改量。
+- 写事务内锁定订单、退款、商品、会员和账单，复核权限与证据。更新会员积分、订单 back_integral，插入 pay_product_integral_back 流水并记录请求摘要。回读不符整笔回滚。成功只返回 order_id、integral、bill_id、replayed。原操作者用相同请求可重取回执。换键重试仍受累计已退上限约束。
+- [合成 HTTP 回归](../test/admin-legacy-order-integral-refund-http.test.ts)核对多次退款、已有部分返还、两个供应商权限边界、重复提交、撤权及审计异常回滚。未使用真实资金、提供商或生产数据，单连接测试不证明原生并发时序。

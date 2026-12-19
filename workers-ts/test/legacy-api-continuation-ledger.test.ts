@@ -362,6 +362,16 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('" + (line === 56 ? 'file/' : '') + suffix + "', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminScan.' + handler);
   }
+  for (const [prefix, method, line, handler] of [
+    ['', 'GET', 1388, 'form'], ['', 'PUT', 1390, 'save'],
+    ['supplier/', 'GET', 2509, 'supplierForm'], ['supplier/', 'PUT', 2511, 'supplierSave'],
+  ] as const) {
+    const path = '/adminapi/' + prefix + 'order/refund_integral/:id';
+    const target = 'v1.' + (prefix ? 'supplier' : 'order') + '.StoreOrder/' + (method === 'GET' ? '' : 'update_') + 'refund_integral';
+    expect(routes.admin.find(row => row.method === method && row.path === path)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('refund_integral/:id', '" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminOrderIntegral.' + handler);
+  }
   const channelCode = '/adminapi/work/channel/code/:id';
   expect(lines[211].trim()).toBe("Route::resource('channel/code', 'ChannelCode')->except(['create', 'edit'])->option([");
   for (const [method, target] of [['PUT', 'rename'], ['DELETE', 'archive']]) {

@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/order/refund_integral/:id', group: 'refund', key: 'order_integral_refund.manage', label: '核对和补退自营订单抵扣积分' },
+  { path: '/adminapi/supplier/order/refund_integral/:id', group: 'refund', key: 'supplier_order_integral_refund.manage', label: '代管供应商补退订单抵扣积分' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_channel_name.manage', label: '修改企微渠道码本地名称', method: 'PUT' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_channel_archive.manage', label: '归档无关联本地渠道码', method: 'DELETE' },
   { path: '/adminapi/setting/config/:id', group: 'config', key: 'config_removal.manage', label: '撤销本人补建的停用备案号', method: 'DELETE' },
@@ -494,6 +496,13 @@ export function legacyReportPermission(method: string, path: string): string | n
     const valid = (reminder[1] === ':supplier_id' && reminder[2] === ':id') ||
       reminder.slice(1).every(id => /^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
     return valid && method.toUpperCase() === 'PUT' ? 'supplier_delivery_reminder.manage' : null;
+  }
+  const returnPoints = /^\/adminapi\/(supplier\/)?order\/refund_integral\/([^/]+)$/u.exec(path);
+  if (returnPoints) {
+    const id = returnPoints[2];
+    if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    if (!['GET', 'HEAD', 'PUT'].includes(method.toUpperCase())) return null;
+    return returnPoints[1] ? 'supplier_order_integral_refund.manage' : 'order_integral_refund.manage';
   }
   const refusal = '/adminapi/order/no_refund/';
   if (path.startsWith(refusal)) {
