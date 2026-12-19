@@ -99,6 +99,7 @@ import * as AdminLegacyBrokerageRates from '@/controllers/api/v1/AdminLegacyBrok
 import * as AdminLegacyIntegralSettings from '@/controllers/api/v1/AdminLegacyIntegralSettingsController';
 import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
+import * as AdminManualBatchDispatch from '@/controllers/api/v1/AdminManualBatchDispatchController';
 import * as AdminLegacyDispatch from '@/controllers/api/v1/AdminLegacyDispatchController';
 import * as AdminSupplierDeliveryReminder from '@/controllers/api/v1/AdminSupplierDeliveryReminderController';
 import * as AdminLegacyOrderReceipt from '@/controllers/api/v1/AdminLegacyOrderReceiptController';
@@ -734,6 +735,8 @@ adminapiRoutes.get('/order/scan_detail/:id', AdminOfflineOrder.privateResponse, 
 adminapiRoutes.get("/order/chart", adminAuth, AdminCrud.adminOrderChart);
 adminapiRoutes.get("/order/distribution_info", privateExactAdminRead, adminAuth, AdminLegacyOrderPickingSheet.preview);
 adminapiRoutes.get("/order/list", adminAuth, AdminCrud.adminOrderList);
+adminapiRoutes.get("/order/hand/batch_delivery", AdminManualBatchDispatch.privateResponse, adminAuth, AdminManualBatchDispatch.platform);
+adminapiRoutes.get("/supplier/order/hand/batch_delivery", AdminManualBatchDispatch.privateResponse, adminAuth, AdminManualBatchDispatch.supplier);
 adminapiRoutes.post("/order/other/batch_delivery", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.batch);
 adminapiRoutes.put("/order/delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.whole);
 adminapiRoutes.put("/order/split_delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.split);

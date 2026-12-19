@@ -32,7 +32,7 @@ const amounts = ['freightPrice', 'totalPrice', 'totalPostage', 'payPrice', 'payP
   'promotionsPrice', 'firstOrderPrice', 'changePrice', 'gainIntegral', 'useIntegral', 'backIntegral', 'oneBrokerage',
   'twoBrokerage', 'divisionBrokerage', 'divisionAgentBrokerage', 'divisionStaffBrokerage'] as const;
 
-async function verifyDispatch(tx: DbClient, before: Parcel, root: number, result: Result, quantity: number, input?: SupplierDeliveryInput) {
+export async function verifyDispatch(tx: DbClient, before: Parcel, root: number, result: Result, quantity: number, input?: SupplierDeliveryInput) {
   const ids = result.remaining_order_id ? [result.order_id, result.remaining_order_id] : [result.order_id];
   const rows = await tx.select().from(order).where(inArray(order.id, ids)).orderBy(order.id).for('share', { noWait: true });
   const sent = rows.find(r => r.id === result.order_id);

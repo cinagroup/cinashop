@@ -111,6 +111,8 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['PUT /adminapi/supplier/order/write_update/:order_id', 'AdminLegacyOrderVerification.managed'],
     ['GET /adminapi/order/write/form/:id', 'AdminLegacyCardWriteoff.form'],
     ['POST /adminapi/order/write/form/:id', 'AdminLegacyCardWriteoff.submit'],
+    ['GET /adminapi/order/hand/batch_delivery', 'AdminManualBatchDispatch.platform'],
+    ['GET /adminapi/supplier/order/hand/batch_delivery', 'AdminManualBatchDispatch.supplier'],
     ['POST /adminapi/order/other/batch_delivery', 'AdminLegacyDispatch.batch'],
     ['PUT /adminapi/order/delivery/:id', 'AdminLegacyDispatch.whole'],
     ['PUT /adminapi/order/split_delivery/:id', 'AdminLegacyDispatch.split'],
@@ -118,7 +120,7 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['PUT /adminapi/supplier/order/split_delivery/:id', 'AdminLegacyDispatch.supplierSplit'],
   ]);
   for (const [key, handler] of dispatch) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(512);
+  expect(additions).toHaveLength(514);
   const original = additions.filter(([key]) => !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup

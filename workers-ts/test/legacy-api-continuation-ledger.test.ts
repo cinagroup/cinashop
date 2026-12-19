@@ -280,6 +280,15 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::put('" + action + "/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyDispatch.' + handler);
   }
+  for (const [prefix, target, line, handler] of [
+    ['', 'v1.order.StoreOrder', 1436, 'platform'], ['supplier/', 'v1.supplier.StoreOrder', 2501, 'supplier'],
+  ] as const) {
+    const url = '/adminapi/' + prefix + 'order/hand/batch_delivery';
+    expect(routes.admin.find(row => row.method === 'GET' && row.path === url))
+      .toMatchObject({ line, target: target + '/hand_batch_delivery' });
+    expect(lines[line - 1]).toContain("Route::get('hand/batch_delivery', '" + target + "/hand_batch_delivery')");
+    expect(snapshot.surfaces.admin.addedExecutable['GET ' + url]).toBe('AdminManualBatchDispatch.' + handler);
+  }
   const batchDelivery = '/adminapi/order/other/batch_delivery';
   expect(routes.admin.find(row => row.method === 'POST' && row.path === batchDelivery))
     .toMatchObject({ line: 1438, target: 'v1.order.StoreOrder/other_batch_delivery' });
@@ -452,6 +461,8 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     expect(client.slice(start, start + 5)).toEqual(['export function ' + name + '(data) {', 'return request({',
       'url: `/order/' + path + '/${data.id}`,', "method: 'put',", 'data: data.datas']);
   }
+  expect(client.slice(442, 447)).toEqual(['export function handBatchDelivery(data) {', 'return request({',
+    "url: 'order/hand/batch_delivery',", "method: 'get',", 'params: data']);
   expect(client.slice(454, 459)).toEqual(['export function otherBatchDelivery(data) {', 'return request({',
     "url: 'order/other/batch_delivery',", "method: 'post',", 'data']);
   expect(client[645]).toContain('卡项核销');

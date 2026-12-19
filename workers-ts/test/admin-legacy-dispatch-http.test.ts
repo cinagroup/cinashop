@@ -4,7 +4,7 @@ import { INVOICE_EVIDENCE_SQL } from '@/migrations/invoiceEvidence';
 import { deliveryService, expressCompany, orderWaybillJob, storeOrder as order, storeOrderCartInfo as cart,
   storeOrderInvoice, storeOrderPromotions, storeOrderOutbox as outbox, storeOrderRefund, storeOrderRefundPayment,
   storeOrderStatus, storeOrderWriteoff, supplierFlowingWater as flow, supplierTransactions as trade,
-  storeConfig, systemConfig, systemLog, systemMenus, systemSupplier, user } from '@/models/schema';
+  storeConfig, systemConfig, systemLog, systemMenus, systemRole, systemSupplier, user } from '@/models/schema';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { recordSupplierPayment } from '@/services/supplier/SupplierFinanceService';
 import { ApiErrorCode } from '@/utils/errors';
@@ -22,6 +22,9 @@ const manage = 'order.manage', full = [...grants, manage, 'supplier_delivery_rem
 const printer = full + ',waybill.manage', delegated = printer + ',supplier_directory.view';
 const batchGrant = 'order_batch_dispatch.manage', batchRole = printer + ',' + batchGrant;
 const batchOnly = [manage, batchGrant, 'waybill.manage'].join(','), batchNoPrinter = full + ',' + batchGrant;
+const manualGrants = ['manual_dispatch.manage', 'supplier_manual_dispatch.manage'];
+const manualRoles = [...manualGrants.map(g => full + ',' + g), ...manualGrants.map(g => manage + ',' + g),
+  grants[0] + ',' + manualGrants[0], grants[2] + ',' + manualGrants[1], full + ',9876', full + ',9877'];
 const numeric = manage + ',9871,9872,9873,9874,9875';
 const express = { type: 1, delivery_name: '样本快递', delivery_id: 'LOCAL-125', delivery_code: 'LOCAL' };
 const partial = (id: number) => ({ ...express, cart_ids: [{ cart_id: String(500 + id), cart_num: 1 }] });
@@ -30,7 +33,7 @@ beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No external calls'));
   f = await adminLegacyHttp([order, cart, storeOrderStatus, storeOrderRefund, storeOrderRefundPayment, storeOrderInvoice,
     storeOrderPromotions, storeOrderWriteoff, systemSupplier, systemLog, user, expressCompany, deliveryService,
-    outbox, flow, trade, orderWaybillJob, systemConfig, storeConfig], [full, manage, numeric, printer, delegated, batchRole, batchOnly, batchNoPrinter, ...grants, ...grants.map(k => k + ',' + manage)]);
+    outbox, flow, trade, orderWaybillJob, systemConfig, storeConfig], [full, manage, numeric, printer, delegated, batchRole, batchOnly, batchNoPrinter, ...grants, ...grants.map(k => k + ',' + manage), ...manualRoles]);
   session.mockReturnValue(f.session);
   await f.exec(INVOICE_EVIDENCE_SQL);
   await f.exec(`CREATE UNIQUE INDEX dispatch_notice ON store_order_outbox(event_key);
@@ -44,6 +47,8 @@ beforeAll(async () => {
     methods: 'PUT', uniqueAuth: grants[i], apiUrl: path.slice(10) + '<id>' })));
   await f.db.insert(systemMenus).values({ id: 9875, type: 1, access: 1, authType: 2, methods: 'POST',
     uniqueAuth: batchGrant, apiUrl: 'order/other/batch_delivery' });
+  await f.db.insert(systemMenus).values(manualGrants.map((uniqueAuth, i) => ({ id: 9876 + i, type: 1, access: 1,
+    authType: 2, methods: 'GET', uniqueAuth, apiUrl: manualPaths[i].slice(10) })));
 }, 30000);
 afterAll(async () => {
   try { expect(fetch).not.toHaveBeenCalled(); expect(f.session.close).toHaveBeenCalledTimes(session.mock.calls.length); }
@@ -298,3 +303,93 @@ it('admits automatic batches atomically and binds the unordered set to the actor
   expect(await state()).toEqual(committed);
   for (const id of [60, 61, 62]) expect((await current(id)).status).toBe(0);
 });
+
+const manualPaths = ['/adminapi/order/hand/batch_delivery', '/adminapi/supplier/order/hand/batch_delivery'];
+async function hand(i: number, ids: number[], options: { role?: string; headers?: Record<string,string>; query?: string } = {}) {
+  const role = options.role ?? manualRoles[i];
+  const [actor] = await f.db.select().from(systemRole).where(eq(systemRole.rules, role));
+  const query = options.query ?? '?ids=' + ids.join(',') + (i ? '&supplier_id=7' : '');
+  const response = await f.request(manualPaths[i] + query, role, 'GET', undefined, {
+    'X-Dispatch-Scope': 'v1:admin:' + actor.id,
+    'X-Dispatch-Manifest': ids.map(id => id + ':LOCAL:TEST-' + id).join(','), ...options.headers,
+  });
+  expect(response.headers.get('cache-control')).toContain('private, no-store');
+  const body = await response.json<{status: number; msg: string; data: { confirmation?: string } | null}>();
+  return { ...body, tag: response.headers.get('etag') };
+}
+const confirmed = (preview: Awaited<ReturnType<typeof hand>>, key: string = crypto.randomUUID()) => {
+  expect(preview, preview.msg).toMatchObject({ status: 200, tag: expect.stringMatching(/^"[a-f0-9]{64}"$/u) });
+  return { 'X-Confirm-Dispatch': preview.data!.confirmation!, 'Idempotency-Key': key, 'If-Match': preview.tag! };
+};
+
+for (const [i, path] of manualPaths.entries()) it('executes only a reviewed manual batch and replays without extra notices ' + path, async () => {
+  const ids = [70 + i * 2, 71 + i * 2], owner = i ? 7 : 0;
+  for (const id of ids) await seed(id, owner);
+  expect(requiredAdminPermission('GET', path)).toBe(i ? 'supplier_manual_dispatch.manage' : 'manual_dispatch.manage');
+  expect(requiredAdminPermission('HEAD', path)).toBeNull();
+  expect((await f.request(path, manualRoles[i], 'HEAD')).status).toBe(405);
+  for (const role of [full, batchRole, manualRoles[1-i], manualRoles[2+i], manualRoles[4+i], manualRoles[6+i]])
+    expect((await hand(i, ids, { role })).status).not.toBe(200);
+  const preview = await hand(i, ids), headers = confirmed(preview);
+  expect(preview.data).toMatchObject({ supplier_id: owner, count: 2, orders: ids.map(id => ({
+    id, order_id: 'dispatch_' + id, delivery_code: 'LOCAL', delivery_name: '样本快递', delivery_id: 'TEST-' + id, total_num: 4,
+  })) });
+  for (const id of ids) expect((await current(id)).status).toBe(0);
+  const written = await hand(i, ids, { headers });
+  expect(written, written.msg).toMatchObject({ status: 200, data: { order_ids: ids, count: 2, supplier_id: owner, idempotent: false } });
+  expect(await hand(i, [...ids].reverse(), { headers })).toMatchObject({ status: 200, data: { idempotent: true } });
+  expect((await hand(i, [ids[0]], { headers })).status).not.toBe(200);
+  expect((await hand(i, ids, { headers: { ...headers, 'X-Dispatch-Manifest':
+    ids.map(id => id + ':LOCAL:OTHER-' + id).join(',') } })).status).toBe(409);
+  for (const id of ids) {
+    expect(await current(id)).toMatchObject({ status: 1, deliveryId: 'TEST-' + id, supplierId: owner, deliveryType: 'express' });
+    expect(await f.db.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid, id))).toHaveLength(1);
+    expect(await f.db.select().from(outbox).where(eq(outbox.aggregateId, id))).toHaveLength(1);
+  }
+  const logs = await f.db.select().from(systemLog).where(eq(systemLog.path, '/order/dispatch/' + headers['Idempotency-Key']));
+  expect(logs).toHaveLength(1);
+  expect(JSON.stringify(logs)).not.toContain('TEST-');
+}, 30000);
+
+it('rejects ambiguous manifests, preloads, incomplete consent, cross-merchant and changed manual parcels', async () => {
+  await seed(74);
+  await seed(75, 7);
+  const ids = [74];
+  const headers = confirmed(await hand(0, ids));
+  const invalidHeaders: Record<string,string>[] = [{ purpose: 'prefetch' }, { 'Sec-Purpose': 'prefetch' }, { 'X-Supplier-ID': '7' },
+    { 'If-Match': headers['If-Match'] }, { 'X-Dispatch-Scope': 'v1:admin:1' },
+    { 'X-Dispatch-Manifest': '74:UNKNOWN:EXP-1' }, { 'X-Dispatch-Manifest': '75:LOCAL:EXP-1' },
+    { 'X-Dispatch-Manifest': '74:LOCAL:13800000000' }];
+  for (const overrides of invalidHeaders) {
+    expect((await hand(0, ids, { headers: overrides })).status).not.toBe(200);
+  }
+  for (const query of ['?ids=074', '?ids=74&ids=74', '?ids=74&supplier_id=7', '?ids=74&all=1', '?ids=74,74'])
+    expect((await hand(0, ids, { query })).status).toBe(400);
+  expect((await hand(0, [74,75], { headers: { 'X-Dispatch-Manifest': '74:LOCAL:A123,75:LOCAL:a123' } })).status).toBe(400);
+  expect((await hand(0, [74,75])).status).not.toBe(200);
+  expect((await hand(1, [74,75])).status).not.toBe(200);
+  expect((await hand(1, [75], { query: '?ids=75&supplier_id=8' })).status).not.toBe(200);
+  await f.db.update(order).set({ userAddress: '合成改址' }).where(eq(order.id, 74));
+  expect((await hand(0, ids, { headers })).status).toBe(409);
+  expect((await current(74)).status).toBe(0);
+  expect((await current(75)).status).toBe(0);
+}, 30000);
+
+it('rolls back every manual delivery, notice, history and receipt when a late trigger changes an earlier order', async () => {
+  const ids = [76,77];
+  for (const id of ids) await seed(id);
+  const headers = confirmed(await hand(0, ids));
+  await f.exec(`CREATE FUNCTION corrupt_manual() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN IF NEW.action LIKE 'manual:%' THEN UPDATE store_order SET pay_price=2 WHERE id=76;
+    END IF; RETURN NEW; END $$;
+    CREATE TRIGGER corrupt_manual AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION corrupt_manual()`);
+  try { expect((await hand(0, ids, { headers })).status).toBe(409); }
+  finally { await f.exec('DROP TRIGGER corrupt_manual ON system_log; DROP FUNCTION corrupt_manual()'); }
+  for (const id of ids) {
+    expect(await current(id)).toMatchObject({ status: 0, payPrice: '20.00', deliveryId: '' });
+    expect(await f.db.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid, id))).toHaveLength(0);
+    expect(await f.db.select().from(outbox).where(eq(outbox.aggregateId, id))).toHaveLength(0);
+  }
+  expect(await f.db.select().from(systemLog).where(eq(systemLog.path, '/order/dispatch/' + headers['Idempotency-Key']))).toHaveLength(0);
+  expect((await hand(0, ids, { headers })).status).toBe(200);
+}, 30000);
