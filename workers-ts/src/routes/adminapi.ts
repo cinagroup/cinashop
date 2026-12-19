@@ -1337,6 +1337,8 @@ adminapiRoutes.post("/lottery/record/deliver/:id", adminAuth, AdminLotteryContro
 
 // ─── 客服 (M10) ─────────────────────────────────────────────
 adminapiRoutes.get("/app/wechat/kefu", privateExactAdminRead, adminAuth, AdminServiceDirectory.list);
+adminapiRoutes.get("/app/wechat/kefu/add", privateExactAdminRead, adminAuth, AdminServiceDirectory.add);
+adminapiRoutes.post("/app/wechat/kefu", privateExactAdminWrite, adminAuth, AdminServiceDirectory.create);
 adminapiRoutes.get("/app/wechat/kefu/create", privateExactAdminRead, adminAuth, AdminServiceDirectory.candidates);
 adminapiRoutes.get("/app/wechat/kefu/:id/edit", privateExactAdminRead, adminAuth, AdminServiceDirectory.edit);
 adminapiRoutes.delete("/app/wechat/kefu/:id", privateExactAdminWrite, adminAuth, AdminServiceDirectory.remove);

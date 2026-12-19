@@ -15,6 +15,24 @@ export async function list(c: Context<AppHonoEnv>) {
   return jsonOk(c, await service(c).page(new URL(c.req.url).searchParams, false));
 }
 
+function assertPlatform(c: Context<AppHonoEnv>) {
+  if (['x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-tenant-id', 'x-http-method',
+    'x-http-method-override', 'x-method-override'].some(key => c.req.raw.headers.has(key)))
+    throw new ValidateException('客服账号不能覆盖主体或方法');
+}
+
+export async function add(c: Context<AppHonoEnv>) {
+  assertPlatform(c);
+  const params = new URL(c.req.url).searchParams;
+  if (params.size && (params.size !== 1 || !params.has('uid'))) throw new ValidateException('请选择唯一的候选用户');
+  return jsonOk(c, await service(c).addForm(params.get('uid')));
+}
+
+export async function create(c: Context<AppHonoEnv>) {
+  assertPlatform(c);
+  return jsonOk(c, await service(c).create(await legacyWriteBody(c.req.raw, 2048)), '添加成功');
+}
+
 export async function candidates(c: Context<AppHonoEnv>) {
   return jsonOk(c, await service(c).page(new URL(c.req.url).searchParams, true));
 }

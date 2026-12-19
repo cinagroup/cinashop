@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "fb6c4b4cd5fba31fcf10b702e752b54b2099131b1e7b8a3013ba943a77f5446e",
+  "adminRoutesSha256": "7d241c18b579db74a64d1abc85b70e12ca6e3c778555c94b57fefb6f0620513d",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3561,
-    "matched": 1607,
-    "executableMatched": 1586,
+    "ts": 3563,
+    "matched": 1609,
+    "executableMatched": 1588,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 281
+    "actionableMissing": 279
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1636,
-        "matched": 902,
-        "executableMatched": 887,
+        "ts": 1638,
+        "matched": 904,
+        "executableMatched": 889,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 251
+        "actionableMissing": 249
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -157,6 +157,7 @@
         "GET /adminapi/app/wechat/card": "AdminLegacyWechatContent.cards",
         "GET /adminapi/app/wechat/kefu": "AdminServiceDirectory.list",
         "GET /adminapi/app/wechat/kefu/:id/edit": "AdminServiceDirectory.edit",
+        "GET /adminapi/app/wechat/kefu/add": "AdminServiceDirectory.add",
         "GET /adminapi/app/wechat/kefu/create": "AdminServiceDirectory.candidates",
         "GET /adminapi/app/wechat/news": "AdminLegacyWechatContent.newsList",
         "GET /adminapi/app/wechat/news/:id": "AdminLegacyWechatContent.newsDetail",
@@ -406,6 +407,7 @@
         "POST /adminapi/agent/config/save_basics": "AdminLegacyBrokerageRates.save",
         "POST /adminapi/agent/give_level": "AdminLegacyAgentLevelGift.save",
         "POST /adminapi/app/routine": "AdminLegacyWechatTemplateWrite.createRoutine",
+        "POST /adminapi/app/wechat/kefu": "AdminServiceDirectory.create",
         "POST /adminapi/app/wechat/keyword/:id": "AdminLegacyWechatContent.saveReply",
         "POST /adminapi/app/wechat/news": "AdminLegacyWechatContent.saveNews",
         "POST /adminapi/app/wechat/speechcraft": "AdminSpeechcraftWrite.speechCreate",
@@ -583,7 +585,6 @@
         "GET /adminapi/app/routine/info",
         "GET /adminapi/app/routine/syncSubscribe",
         "GET /adminapi/app/wechat/code_reply/:id",
-        "GET /adminapi/app/wechat/kefu/add",
         "GET /adminapi/app/wechat/kefu/chat_list",
         "GET /adminapi/app/wechat/kefu/login/:id",
         "GET /adminapi/app/wechat/kefu/record/:id",
@@ -697,7 +698,6 @@
         "POST /adminapi/ajcheck",
         "POST /adminapi/app/routine/download",
         "POST /adminapi/app/wechat/card",
-        "POST /adminapi/app/wechat/kefu",
         "POST /adminapi/app/wechat/push",
         "POST /adminapi/auth_apply",
         "POST /adminapi/copyright",
@@ -862,11 +862,9 @@
           "GET /adminapi/product/label_cate/:id"
         ],
         "admin-wechat-kefu-legacy-evidence.md": [
-          "GET /adminapi/app/wechat/kefu/add",
           "GET /adminapi/app/wechat/kefu/chat_list",
           "GET /adminapi/app/wechat/kefu/login/:id",
-          "GET /adminapi/app/wechat/kefu/record/:id",
-          "POST /adminapi/app/wechat/kefu"
+          "GET /adminapi/app/wechat/kefu/record/:id"
         ],
         "admin-legacy-out-read.md": [
           "DELETE /adminapi/setting/system_out/interface/del/:id",

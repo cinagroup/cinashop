@@ -1,6 +1,6 @@
 # 微信客服管理旧路径复核
 
-[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，第八十二批接入[已停用账号软删除](#已停用账号软删除)。剩余五条及原始复核见文末。
+[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，第八十二批接入[已停用账号软删除](#已停用账号软删除)。第八十六批接入[添加表单和账号创建](#添加表单和账号创建)。剩余三条及原始复核见文末。
 
 ## 平台人员管理
 
@@ -38,9 +38,18 @@
 - [服务](../src/services/admin/AdminLegacyServiceDirectory.ts)要求无接待记录、消息、转接、访客历史、个人话术和分类、客服素材和分类，只查询关联是否存在。先在只读快照检查，写入时在目录、用户行及相关表锁内复查。转接依赖同一接待记录表，转接历史只读。变更后记录 `service_delete` 审计并复查除删除标志之外的列、关联、权限和会话。冲突、锁失败或审计异常时回滚。
 - [隔离测试](../test/admin-legacy-service-delete-http.test.ts)覆盖八类新关联、精确权限、请求头、过期版本、数字菜单、撤权、审计触发器及重复删除。未验证原生多连接锁竞争。
 
-## 仍缺的五项
+## 添加表单和账号创建
 
-添加表单、聊天双方及聊天记录两项、快捷登录和新建保留待核。账号重新启用和其他编辑字段未开放。以下保留首次复核时的依据与缺口。
+[旧 setting.js](../audit/express-author-source-binding-20261026.json) 中 kefuaddApi 无参数 GET，kefuAddApi 转发提交对象。下述为本次兼容表单和确认流程，旧客户端需适配选人确认和字段，未取得原始表单样本。
+
+1. GET `/adminapi/app/wechat/kefu/add` 返回候选目录和选定后的表单地址。通过 `/create` 核对本人身份后，用 `/add?uid=正整数` 读取表单。只允许有效、未绑定过客服的普通平台用户，排除访客保留编号。版本绑定管理员、凭据、会话期限和候选用户行版本。绑定用户也可走既有的[扫码登录](../src/services/auth/ScanLoginService.ts)，须在提交前确认该用户有权接待客户。
+2. POST `/adminapi/app/wechat/kefu` 只接受 2 KiB 内 JSON，字段为 uid、version、nickname、account、password、confirm_password。昵称沿用编辑规则，账号以字母开头，限 4 到 32 位字母、数字、短横线或下划线。密码两次相同，至少 12 个码点，最多 72 字节，不接受首尾空白和控制字符。用 bcrypt 成本 12 单向保存，与[登录校验](../src/services/kefu/KefuAuthService.ts)一致。禁用通知，账号可用但离线，仅返回客服 id，未创建登录会话。
+3. 两个动作均要求平台管理员具备 service_account_create.manage、service_directory.view、service_profile.manage、service.manage、user.view。数字菜单不授予新建权限。[服务](../src/services/admin/AdminLegacyServiceDirectory.ts)先在只读快照复核资格，哈希后在写事务锁内复核。保留已删除记录的账号和 UID，拒绝大小写或去首尾空格后重复的账号。检查接待、访客、消息、转接、话术及素材关联。追加只含新记录编号的 service_create 日志，回查全部新建字段及权限。异常整体回滚。重复绑定返回 404，历史冲突或版本变化返回 409。
+4. [隔离 HTTP 测试](../test/admin-legacy-service-create-http.test.ts)覆盖授权、候选过滤、重复提交、密码校验、审计后数据漂移和撤权回滚。未验证真实登录发令牌、原生多连接竞争和外部扫码。
+
+## 仍缺的三项
+
+聊天双方及聊天记录两项、快捷登录保留待核。账号重新启用和其他编辑字段未开放。以下保留首次复核时的依据与缺口。
 
 | 旧动作 | 已有证据和缺项 |
 | --- | --- |

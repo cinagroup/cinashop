@@ -48,6 +48,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
   { path: '/adminapi/app/wechat/kefu', group: 'service', key: 'service_directory.view', label: '查看平台客服人员' },
   { path: '/adminapi/app/wechat/kefu/:id', group: 'service', key: 'service_account_delete.manage', label: '软删除已停用且无接待记录的平台客服', method: 'DELETE' },
+  { path: '/adminapi/app/wechat/kefu/add', group: 'service', key: 'service_account_create.manage', label: '为已核实用户新建平台客服账号' },
   { path: '/adminapi/app/wechat/kefu/create', group: 'service', key: 'service_profile.manage', label: '选择客服候选用户和修改客服展示昵称' },
   { path: '/adminapi/app/wechat/kefu/set_status/:id/:status', group: 'service', key: 'service_account_disable.manage', label: '停用未接待客户的离线平台客服账号' },
   { path: '/adminapi/marketing/video/set_recommend/:id/:recommend', group: 'activity', key: 'short_video_curate.manage', label: '管理平台短视频推荐和展示' },
@@ -212,6 +213,7 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/app/wechat/kefu', ['POST', 'service_account_create.manage']],
   // Preserve the authenticated 410 retirement path on POST.
   ['/adminapi/refund/refund/:id', ['POST', 'refund.manage']],
   ['/adminapi/supplier/order/no_refund/:id', ['PUT', 'supplier_order_refusal.manage']],
