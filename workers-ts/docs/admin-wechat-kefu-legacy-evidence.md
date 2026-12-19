@@ -1,6 +1,6 @@
 # 微信客服管理旧路径复核
 
-[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，剩余六条及原始复核见文末。
+[已提交旧清单](../audit/legacy-route-authority.json)的源行 399 至 419 有 11 条 `/adminapi/app/wechat/kefu` 路由。[旧页清单](../audit/admin-legacy-setting-route-parity.json)的 `/admin/setting/store_service/index` 仍标为部分承接，并明确列出人员目录、添加、编辑、状态及会话记录筛选的缺口。第二十六批从已提交的管理端调用补齐了下列四项的受限操作。第六十四批接入[离线客服账号停用](#离线客服账号停用)，第八十二批接入[已停用账号软删除](#已停用账号软删除)。剩余五条及原始复核见文末。
 
 ## 平台人员管理
 
@@ -29,9 +29,18 @@
 - [客服鉴权](../src/middleware/kefu-auth.ts#L45)、[登录签发](../src/services/kefu/KefuAuthService.ts#L57)和[实时身份校验](../src/services/kefu/KefuRealtimeService.ts#L186)都检查账号状态。在线状态更新时重新检查资格，避免检查过后在等待行锁期间账号被停用又写回在线。此操作在下一次校验时阻止继续访问，没有向远端发送断连指令、清空会话存储或中止所有在途操作。旧令牌的凭据版本仍与密码绑定，直接启用可能让旧令牌恢复可用，故 1 仍拒绝。
 - [合成 HTTP 和实时鉴权测试](../test/admin-legacy-service-disable-http.test.ts)使用真实访客建表 SQL 与合成账号，验证登录态失效、重复请求、错属、同名、已接待客户、关联访客、改名版本、动态撤权及审计回滚。单连接测试没有证明多连接锁时序。
 
-## 仍缺的六项
+## 已停用账号软删除
 
-添加表单、聊天双方及聊天记录两项、快捷登录、新建和删除保留待核。账号重新启用和其他编辑字段未开放。以下保留首次复核时的依据与缺口。
+`DELETE /adminapi/app/wechat/kefu/:id` 只将 [平台客服行](../src/models/schema/admin.ts) 的 `is_del` 置为 1。沿用人员目录对用户可用性、唯一关联和账号归属的检查，另要求 `online=0,account_status=0,status=1,customer=0,mer_id=0`。保留原账号、关联用户、凭据、历史记录和素材，候选人查询仍不允许把已关联的用户重新绑定。本次确认流程依据平台停用和人员目录设计，未取得原 PHP 响应样本。
+
+- 普通平台管理员需要 `service_directory.view`、`service.manage`、`service_profile.manage`、`service_account_disable.manage` 和独立 `service_account_delete.manage`。数字菜单不授予新增动作，事业部账号无权操作。
+- 已知客服记录 ID 时，以 `GET /adminapi/app/wechat/kefu/:id/edit?action=delete` 单独获取 `id,action,method,if_match`。保持普通编辑表单只读启用账号。按返回路径发空正文 DELETE，原样传 `If-Match`。不接受其他查询、方法或主体覆盖。令牌绑定管理员会话、客服与用户的当前版本，同一删除成功后重复请求为 404。
+- [服务](../src/services/admin/AdminLegacyServiceDirectory.ts)要求无接待记录、消息、转接、访客历史、个人话术和分类、客服素材和分类，只查询关联是否存在。先在只读快照检查，写入时在目录、用户行及相关表锁内复查。转接依赖同一接待记录表，转接历史只读。变更后记录 `service_delete` 审计并复查除删除标志之外的列、关联、权限和会话。冲突、锁失败或审计异常时回滚。
+- [隔离测试](../test/admin-legacy-service-delete-http.test.ts)覆盖八类新关联、精确权限、请求头、过期版本、数字菜单、撤权、审计触发器及重复删除。未验证原生多连接锁竞争。
+
+## 仍缺的五项
+
+添加表单、聊天双方及聊天记录两项、快捷登录和新建保留待核。账号重新启用和其他编辑字段未开放。以下保留首次复核时的依据与缺口。
 
 | 旧动作 | 已有证据和缺项 |
 | --- | --- |

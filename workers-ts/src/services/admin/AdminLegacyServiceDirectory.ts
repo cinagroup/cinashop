@@ -12,14 +12,15 @@ import { hasAdminPermission } from './AdminPermissionService';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 
 const directory = 'service_directory.view', manage = 'service_profile.manage';
-const disableGrant = 'service_account_disable.manage';
+const disableGrant = 'service_account_disable.manage', deleteGrant = 'service_account_delete.manage';
 const invalid = () => new ValidateException('客服人员参数无效');
 const conflict = () => new HttpApiException('客服资料已变化，请重新读取', 409, 409);
-function authorize(live: AdminAuthorityLiveActor, task: 'list' | 'select' | 'edit' | 'disable') {
+function authorize(live: AdminAuthorityLiveActor, task: 'list' | 'select' | 'edit' | 'disable' | 'delete') {
   const keys = [directory, task === 'list' ? 'service.view' : 'service.manage'];
   if (task !== 'list') keys.push(manage);
   if (task === 'select') keys.push('user.view');
-  if (task === 'disable') keys.push(disableGrant);
+  if (task === 'disable' || task === 'delete') keys.push(disableGrant);
+  if (task === 'delete') keys.push(deleteGrant);
   if (live.divisionId !== 0 || (live.level !== 0 && !keys.every(key => hasAdminPermission(live.keys, key))))
     throw new AuthException('无权管理平台客服人员', ApiErrorCode.ERR_AUTH);
 }
@@ -39,12 +40,12 @@ function parse(params: URLSearchParams, select: boolean) {
 const person = and(gt(user.uid, 0), existingDirectoryUser(), eq(user.status, 1),
   eq(user.divisionType, 0), eq(user.divisionStatus, 0), eq(user.divisionId, 0), eq(user.agentId, 0),
   eq(user.staffId, 0), eq(user.adminid, 0), eq(user.partnerId, 0));
-const platform = and(person, gt(staff.id, 0), eq(staff.merId, 0), eq(staff.customer, 0),
-  eq(staff.status, 1), eq(staff.isDel, 0), inArray(staff.online, [0, 1]),
+const platform = (deleted: 0 | 1) => and(person, gt(staff.id, 0), eq(staff.merId, 0), eq(staff.customer, 0),
+  eq(staff.status, 1), eq(staff.isDel, deleted), inArray(staff.online, [0, 1]),
   sql`not exists (select 1 from store_service other where other.uid=${staff.uid}
     and other.is_del=0 and other.id<>${staff.id})`);
 
-const active = and(platform, eq(staff.accountStatus, 1));
+const active = and(platform(0), eq(staff.accountStatus, 1));
 
 // Names are shared with the transfer selector. Do not expose fallback login
 // identifiers or contact information in either the directory or the form.
@@ -57,16 +58,22 @@ const display = sql<string>`case when lower(trim(${staff.nickname})) in
   (lower(trim(${staff.account})), lower(trim(${user.account})), ${staff.phone}, ${user.phone}, ${staff.uniqid})
   then '' else ${staff.nickname} end`;
 const join = eq(staff.uid, user.uid);
-async function subject(db: DbClient, id: number, lock: boolean, accountStatus: 0 | 1 = 1) {
+async function subject(db: DbClient, id: number, lock: boolean, accountStatus: 0 | 1 = 1, deleted: 0 | 1 = 0) {
   const query = db.select({ id: staff.id, nickname: display, revision: sql<string>`store_service.xmin::text`,
     digest: sql<string>`encode(sha256(convert_to(to_jsonb(${staff})::text,'UTF8')),'hex')`,
     guard: sql<string>`encode(sha256(convert_to((to_jsonb(${staff}) - 'nickname')::text,'UTF8')),'hex')`,
+    deletionGuard: sql<string>`encode(sha256(convert_to((to_jsonb(${staff}) - 'is_del')::text,'UTF8')),'hex')`,
     availabilityGuard: sql<string>`encode(sha256(convert_to((to_jsonb(${staff}) - 'account_status')::text,'UTF8')),'hex')`,
     ownerRevision: sql<string>`${user}.xmin::text`, online: staff.online,
-  }).from(staff).innerJoin(user, join).where(and(platform, eq(staff.accountStatus, accountStatus), eq(staff.id, id)));
+  }).from(staff).innerJoin(user, join).where(and(platform(deleted), eq(staff.accountStatus, accountStatus), eq(staff.id, id)));
   const [row] = await (lock ? query.for('update', { noWait: true }) : query);
   if (!row) throw new NotFoundException('未找到可编辑的平台客服');
   return row;
+}
+
+async function lockDirectory(tx: DbClient) {
+  await tx.execute(sql`LOCK TABLE ONLY public.store_service IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
+  await tx.execute(sql`LOCK TABLE ONLY public.store_service_record, ONLY public.kefu_visitor_session IN SHARE MODE NOWAIT`);
 }
 
 // A disabled account must not strand an assigned conversation or a live
@@ -80,6 +87,24 @@ async function checkUnassigned(tx: DbClient, id: number) {
       AND NOT EXISTS (SELECT 1 FROM public.kefu_visitor_session AS v
         WHERE (v.service_id=s.id OR v.kefu_uid=s.uid) AND v.revoked_at=0
           AND v.expires_at>=extract(epoch FROM clock_timestamp()))`);
+  if (row?.ready !== 1) throw conflict();
+}
+
+// Historical assignments and private templates stay attached to their original
+// service. Test for existence only, without loading message or template text.
+async function checkUnused(tx: DbClient, id: number) {
+  await checkUnassigned(tx, id);
+  const [row] = await tx.execute(sql`SELECT 1 AS ready FROM public.store_service s
+    WHERE s.id=${id} AND s.account_status=0 AND s.online=0
+      AND NOT EXISTS (SELECT 1 FROM public.store_service_log m WHERE m.uid=s.uid OR m.to_uid=s.uid)
+      AND NOT EXISTS (SELECT 1 FROM public.store_service_transfer t
+        WHERE t.from_service_id=s.id OR t.to_service_id=s.id OR t.from_kefu_uid=s.uid
+          OR t.to_kefu_uid=s.uid OR t.customer_uid=s.uid)
+      AND NOT EXISTS (SELECT 1 FROM public.kefu_visitor_session v WHERE v.service_id=s.id OR v.kefu_uid=s.uid)
+      AND NOT EXISTS (SELECT 1 FROM public.system_attachment a WHERE a.module_type=2 AND a.relation_id=s.id)
+      AND NOT EXISTS (SELECT 1 FROM public.system_attachment_category c WHERE c.type=1 AND c.relation_id=s.id)
+      AND NOT EXISTS (SELECT 1 FROM public.store_service_speechcraft a WHERE a.kefu_id=s.id)
+      AND NOT EXISTS (SELECT 1 FROM public.category c WHERE c.owner_id=s.id AND c.type=0 AND c."group"=1)`);
   if (row?.ready !== 1) throw conflict();
 }
 
@@ -97,6 +122,49 @@ export class AdminLegacyServiceDirectory {
         row.id, row.revision, row.digest, row.ownerRevision])).digest('hex');
   }
 
+  private deleteVersion(row: Awaited<ReturnType<typeof subject>>) {
+    return createHmac('sha256', this.key).update('cinashop.service-delete.v1\0')
+      .update(JSON.stringify([this.actor.id, this.actor.authVersion, this.actor.expiresAt,
+        row.id, row.revision, row.digest, row.ownerRevision])).digest('hex');
+  }
+
+  deleteForm(raw: string | undefined) {
+    const id = number(raw);
+    return adminReadSnapshot(this.container, async ({ db }) => {
+      authorize(await loadAdminAuthorityReadActor(db, this.actor, deleteGrant), 'delete');
+      const row = await subject(db, id, false, 0);
+      await checkUnused(db, id);
+      await assertAdminLegacyProductReadDeadline(db, this.actor);
+      return { id, method: 'DELETE', action: 'app/wechat/kefu/' + id, if_match: '"' + this.deleteVersion(row) + '"' };
+    }).catch(adminAuthorityWriteError);
+  }
+
+  remove(raw: string | undefined, version: string) {
+    const id = number(raw);
+    if (!/^[0-9a-f]{64}$/u.test(version)) throw invalid();
+    return withAdminAuthorityWriteTx(this.container, this.actor, deleteGrant, async (tx, live) => {
+      authorize(live, 'delete');
+      await lockDirectory(tx);
+      // Transfers also write service records, locked above. Never change
+      // immutable transfer rows or erase chat history to make a deletion pass.
+      await tx.execute(sql`LOCK TABLE ONLY public.store_service_log, ONLY public.store_service_speechcraft,
+        ONLY public.category, ONLY public.system_attachment, ONLY public.system_attachment_category IN SHARE MODE NOWAIT`);
+      const before = await subject(tx, id, true, 0);
+      if (before.online !== 0 || this.deleteVersion(before) !== version) throw conflict();
+      await checkUnused(tx, id);
+      const saved = await tx.update(staff).set({ isDel: 1 }).where(and(eq(staff.id, id), eq(staff.isDel, 0),
+        eq(staff.online, 0), eq(staff.accountStatus, 0), sql`xmin::text=${before.revision}`)).returning({ id: staff.id });
+      if (saved.length !== 1 || saved[0].id !== id) throw conflict();
+      await recordLegacyMutation(tx, { adminId: this.actor.id, type: 'service_delete', page: '客服人员',
+        method: 'DELETE', path: '/adminapi/app/wechat/kefu/:id', action: JSON.stringify({ id, is_del: 1 }) });
+      const after = await subject(tx, id, true, 0, 1);
+      if (after.deletionGuard !== before.deletionGuard || after.ownerRevision !== before.ownerRevision) throw conflict();
+      await checkUnused(tx, id);
+      authorize(await loadAdminAuthorityLiveActor(tx, this.actor, deleteGrant), 'delete');
+      await assertAdminLegacyProductReadDeadline(tx, this.actor);
+    });
+  }
+
   disable(raw: string | undefined, version: string) {
     const id = number(raw);
     if (!/^[0-9a-f]{64}$/u.test(version)) throw invalid();
@@ -104,8 +172,7 @@ export class AdminLegacyServiceDirectory {
       authorize(live, 'disable');
       // The absence checks have no row to lock. Refuse concurrent assignment,
       // account creation or visitor issuance instead of waiting for it.
-      await tx.execute(sql`LOCK TABLE ONLY public.store_service IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
-      await tx.execute(sql`LOCK TABLE ONLY public.store_service_record, ONLY public.kefu_visitor_session IN SHARE MODE NOWAIT`);
+      await lockDirectory(tx);
       const before = await subject(tx, id, true);
       if (before.online !== 0 || this.disableVersion(before) !== version) throw conflict();
       await checkUnassigned(tx, id);

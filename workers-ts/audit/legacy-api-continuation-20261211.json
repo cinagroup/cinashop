@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "3b213b464faa91718b207eda5b8b6eb6ac77124922c38b0099647877b5be65fc",
+  "adminRoutesSha256": "2a0bd28cb1f08b6c49570b4d02b664887d8f97d43093cd024a3c8bd82a3bc120",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3555,
-    "matched": 1601,
-    "executableMatched": 1580,
+    "ts": 3556,
+    "matched": 1602,
+    "executableMatched": 1581,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 287
+    "actionableMissing": 286
   },
   "adminClient": {
     "callSites": 831,
@@ -89,16 +89,17 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1630,
-        "matched": 896,
-        "executableMatched": 881,
+        "ts": 1631,
+        "matched": 897,
+        "executableMatched": 882,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 257
+        "actionableMissing": 256
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
         "DELETE /adminapi/app/feedback/:id": "CustomerServiceCatalogController.legacyFeedbackDelete",
+        "DELETE /adminapi/app/wechat/kefu/:id": "AdminServiceDirectory.remove",
         "DELETE /adminapi/app/wechat/keyword/:id": "AdminLegacyWechatContent.deleteReply",
         "DELETE /adminapi/app/wechat/news/:id": "AdminLegacyWechatContent.deleteNews",
         "DELETE /adminapi/app/wechat/speechcraft/:id": "AdminSpeechcraftWrite.speechDelete",
@@ -550,7 +551,6 @@
       ],
       "actionableRemaining": [
         "DELETE /adminapi/app/routine/:id",
-        "DELETE /adminapi/app/wechat/kefu/:id",
         "DELETE /adminapi/app/wechat/template/:id",
         "DELETE /adminapi/diy/del/:id",
         "DELETE /adminapi/finance/recharge/:id",
@@ -863,7 +863,6 @@
           "GET /adminapi/product/label_cate/:id"
         ],
         "admin-wechat-kefu-legacy-evidence.md": [
-          "DELETE /adminapi/app/wechat/kefu/:id",
           "GET /adminapi/app/wechat/kefu/add",
           "GET /adminapi/app/wechat/kefu/chat_list",
           "GET /adminapi/app/wechat/kefu/login/:id",

@@ -45,6 +45,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/user/user/extend_info/:id', group: 'user', key: 'user_profile_choices.manage', label: '修改用户自定义单选资料' },
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
   { path: '/adminapi/app/wechat/kefu', group: 'service', key: 'service_directory.view', label: '查看平台客服人员' },
+  { path: '/adminapi/app/wechat/kefu/:id', group: 'service', key: 'service_account_delete.manage', label: '软删除已停用且无接待记录的平台客服', method: 'DELETE' },
   { path: '/adminapi/app/wechat/kefu/create', group: 'service', key: 'service_profile.manage', label: '选择客服候选用户和修改客服展示昵称' },
   { path: '/adminapi/app/wechat/kefu/set_status/:id/:status', group: 'service', key: 'service_account_disable.manage', label: '停用未接待客户的离线平台客服账号' },
   { path: '/adminapi/marketing/video/set_recommend/:id/:recommend', group: 'activity', key: 'short_video_curate.manage', label: '管理平台短视频推荐和展示' },
@@ -349,6 +350,7 @@ export function legacyReportPermission(method: string, path: string): string | n
   const staff = /^\/adminapi\/app\/wechat\/kefu\/(:id|[0-9]+)(\/edit)?$/u.exec(path);
   if (staff) {
     if (staff[1] !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(staff[1]) || Number(staff[1]) > 2147483647)) return null;
+    if (!staff[2] && method.toUpperCase() === 'DELETE') return 'service_account_delete.manage';
     const allowed = staff[2] ? ['GET', 'HEAD'] : ['PUT'];
     return allowed.includes(method.toUpperCase()) ? 'service_profile.manage' : null;
   }

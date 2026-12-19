@@ -20,6 +20,7 @@ export async function candidates(c: Context<AppHonoEnv>) {
 }
 
 export async function edit(c: Context<AppHonoEnv>) {
+  if (new URL(c.req.url).search === '?action=delete') return jsonOk(c, await service(c).deleteForm(c.req.param('id')));
   if (new URL(c.req.url).search) throw new ValidateException('客服编辑表单不接受查询参数');
   return jsonOk(c, await service(c).form(c.req.param('id')));
 }
@@ -29,13 +30,24 @@ export async function update(c: Context<AppHonoEnv>) {
   return jsonOk(c, null, '修改成功');
 }
 
-export async function disable(c: Context<AppHonoEnv>) {
+function versionHeader(c: Context<AppHonoEnv>) {
   const { headers, body } = c.req.raw;
   const version = /^"([0-9a-f]{64})"$/u.exec(headers.get('if-match') ?? '');
-  if (!version || c.req.param('status') !== '0' || body !== null
+  if (!version || body !== null
     || (headers.has('content-length') && headers.get('content-length') !== '0')
-    || ['content-encoding', 'transfer-encoding', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-tenant-id'].some(k => headers.has(k)))
-    throw new ValidateException('仅支持按版本停用离线平台客服账号');
-  await service(c).disable(c.req.param('id'), version[1]);
+    || ['content-encoding', 'transfer-encoding', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-tenant-id',
+      'x-http-method', 'x-http-method-override', 'x-method-override'].some(k => headers.has(k)))
+    throw new ValidateException('请使用客服账号操作版本，不接受正文或范围覆盖');
+  return version[1];
+}
+
+export async function remove(c: Context<AppHonoEnv>) {
+  await service(c).remove(c.req.param('id'), versionHeader(c));
+  return jsonOk(c, null, '删除成功');
+}
+
+export async function disable(c: Context<AppHonoEnv>) {
+  if (c.req.param('status') !== '0') throw new ValidateException('仅支持按版本停用离线平台客服账号');
+  await service(c).disable(c.req.param('id'), versionHeader(c));
   return jsonOk(c, null, '停用成功');
 }

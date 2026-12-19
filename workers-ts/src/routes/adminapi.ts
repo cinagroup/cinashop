@@ -1337,6 +1337,7 @@ adminapiRoutes.post("/lottery/record/deliver/:id", adminAuth, AdminLotteryContro
 adminapiRoutes.get("/app/wechat/kefu", privateExactAdminRead, adminAuth, AdminServiceDirectory.list);
 adminapiRoutes.get("/app/wechat/kefu/create", privateExactAdminRead, adminAuth, AdminServiceDirectory.candidates);
 adminapiRoutes.get("/app/wechat/kefu/:id/edit", privateExactAdminRead, adminAuth, AdminServiceDirectory.edit);
+adminapiRoutes.delete("/app/wechat/kefu/:id", privateExactAdminWrite, adminAuth, AdminServiceDirectory.remove);
 adminapiRoutes.put("/app/wechat/kefu/:id", privateExactAdminWrite, adminAuth, AdminServiceDirectory.update);
 adminapiRoutes.put("/app/wechat/kefu/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminServiceDirectory.disable);
 adminapiRoutes.get("/service/sessions", adminAuth, AdminController.chatSessions);
