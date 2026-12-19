@@ -2,7 +2,7 @@
 
 第四十二批接入[用户批量操作](admin-user-legacy-assignments.md#按明确名单批量操作)。类型 1、2 仅接受单人，类型 3 接受指定名单，类型 4、5 按预览版本替换，不支持筛选全选。
 
-第四十一批接入[普通用户建档](admin-legacy-user-create.md)的表单及资源提交。仅在无需代领注册赠礼时建档，仍未接入独立的 save_info 动作或用户删除。
+第四十一批接入[普通用户建档](admin-legacy-user-create.md)的表单及资源提交。仅在无需代领注册赠礼时建档。第一百零三批根据第 2197 行的添加用户声明补入[独立的 save_info 表单和提交](admin-legacy-user-create.md#独立建档表单)。用户删除仍待核。
 
 第四十批接入[指定用户赠券](admin-legacy-coupon-grant.md)。第 979 行只向明确选中的用户发放独立的普通通用赠送券，复用现有发行与领取记录查询。
 

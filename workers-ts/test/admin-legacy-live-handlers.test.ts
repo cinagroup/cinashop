@@ -43,9 +43,11 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[remove]).toBe('AdminLegacyOutInterface.remove');
   const move = 'GET /adminapi/file/file/move';
   expect(ledger.surfaces.admin.addedExecutable[move]).toBe('AdminLegacyDirectory.moveForm');
-  expect(additions).toHaveLength(465);
+  const saveInfo = 'POST /adminapi/user/user/save';
+  expect(ledger.surfaces.admin.addedExecutable[saveInfo]).toBe('AdminLegacyUserCreate.saveInfo');
+  expect(additions).toHaveLength(466);
   const original = additions.filter(([key]) => key !== daily && !delivery.has(key)
-    && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move);
+    && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo);
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');

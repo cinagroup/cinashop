@@ -250,6 +250,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/user/user/extend_info/:id', ['POST', 'user_profile_choices.manage']],
   ['/adminapi/user/save_give_level_time/:id', ['PUT', 'membership_duration.manage']],
   ['/adminapi/user/user', ['POST', 'user_registration.manage']],
+  ['/adminapi/user/user/save', ['POST', 'user_registration.manage']],
   ['/adminapi/user/batch_process', ['POST', 'user_batch.manage']],
   ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],

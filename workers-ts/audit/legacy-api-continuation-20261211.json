@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "746bd0ebf06bf3d8ebd5f2ce4d6d6d013a448370caa023f46db881a2e244ac14",
+  "adminRoutesSha256": "43dada6034e7a9c0a02f9ee0eb71f9bdc3c6089cbbb87675385e1d0252466105",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3591,
-    "matched": 1637,
-    "executableMatched": 1616,
+    "ts": 3592,
+    "matched": 1638,
+    "executableMatched": 1617,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 251
+    "actionableMissing": 250
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1664,
-        "matched": 930,
-        "executableMatched": 915,
+        "ts": 1665,
+        "matched": 931,
+        "executableMatched": 916,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 223
+        "actionableMissing": 222
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -491,6 +491,7 @@
         "POST /adminapi/user/set_label": "AdminLegacyUserAssignment.labelForm",
         "POST /adminapi/user/user": "AdminLegacyUserCreate.save",
         "POST /adminapi/user/user/extend_info/:id": "AdminLegacyUserProfile.saveChoices",
+        "POST /adminapi/user/user/save": "AdminLegacyUserCreate.saveInfo",
         "POST /adminapi/work/channel/cate": "AdminWorkCategory.add",
         "POST /adminapi/work/channel/code/bactch/cate": "AdminWorkCategory.move",
         "POST /adminapi/work/client/count": "AdminWorkClientCount.count",
@@ -767,7 +768,6 @@
         "POST /adminapi/system/replace_site_url",
         "POST /adminapi/system/timer/save",
         "POST /adminapi/system/timer/update/:id",
-        "POST /adminapi/user/user/save",
         "POST /adminapi/user/user_level/save_task",
         "POST /adminapi/verify",
         "POST /adminapi/work/channel/code",
@@ -950,7 +950,6 @@
           "POST /adminapi/product/crawl",
           "POST /adminapi/product/crawl/save",
           "POST /adminapi/product/import_erp_product",
-          "POST /adminapi/user/user/save",
           "PUT /adminapi/diy/set_status/:id",
           "PUT /adminapi/product/category/set_category/:id",
           "PUT /adminapi/product/product/set_product/:id"

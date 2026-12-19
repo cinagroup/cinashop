@@ -191,6 +191,11 @@ it('checks the original action labels against the archived Admin source as well 
     .PHP_sources.find((entry: { file: string }) => entry.file === 'route/admin.php');
   expect(sha(Buffer.from(file.raw_utf8))).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
   const lines = file.raw_utf8.split('\n');
+  const registration = routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/user/user/save');
+  expect(registration).toMatchObject({ line: 2197, target: 'v1.user.user/save_info' });
+  expect(lines[2196]).toContain("Route::post('user/save', 'v1.user.user/save_info')");
+  expect(lines[2196]).toContain("'real_name' => '添加用户'");
+  expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/user/user/save']).toBe('AdminLegacyUserCreate.saveInfo');
   for (const [line, path, label] of [
     [554, 'diy/groom_list/:type', '获取推荐不同类型商品'],
     [615, 'export/wechatUser', '微信用户导出'],

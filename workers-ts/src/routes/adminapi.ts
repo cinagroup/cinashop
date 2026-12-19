@@ -841,6 +841,7 @@ adminapiRoutes.get("/user/give_level_time/:id", privateExactAdminRead, adminAuth
 adminapiRoutes.put("/user/save_give_level_time/:id", privateExactAdminWrite, adminAuth, AdminLegacyMembershipDuration.save);
 adminapiRoutes.get("/user/user/create", privateExactAdminRead, adminAuth, AdminLegacyUserCreate.form);
 adminapiRoutes.post("/user/user", privateExactAdminWrite, adminAuth, AdminLegacyUserCreate.save);
+adminapiRoutes.post("/user/user/save", privateExactAdminWrite, adminAuth, AdminLegacyUserCreate.saveInfo);
 adminapiRoutes.post("/user/batch_process", privateExactAdminWrite, adminAuth, AdminLegacyUserBatch.processSelection);
 adminapiRoutes.get("/user/give_level/:id", privateExactAdminRead, adminAuth, AdminLegacyUserLevelGrant.form);
 adminapiRoutes.put("/user/save_give_level/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserLevelGrant.save);
