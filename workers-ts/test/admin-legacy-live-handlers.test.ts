@@ -182,8 +182,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   for (const [key, handler] of storage) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
   const fileHistory = 'GET /adminapi/system/file';
   expect(ledger.surfaces.admin.addedExecutable[fileHistory]).toBe('AdminFileSnapshot.list');
-  expect(additions).toHaveLength(542);
-  const beforeFiles = additions.filter(([key]) => key !== fileHistory);
+  const configImage = 'POST /adminapi/setting/config/upload';
+  expect(ledger.surfaces.admin.addedExecutable[configImage]).toBe('AdminConfigImage.upload');
+  expect(additions).toHaveLength(543);
+  const beforeConfigImage = additions.filter(([key]) => key !== configImage);
+  expect(beforeConfigImage).toHaveLength(542);
+  const beforeFiles = beforeConfigImage.filter(([key]) => key !== fileHistory);
   expect(beforeFiles).toHaveLength(541);
   const beforeStorage = beforeFiles.filter(([key]) => !storage.has(key));
   expect(beforeStorage).toHaveLength(538);

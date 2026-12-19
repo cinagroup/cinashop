@@ -22,11 +22,12 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const configImage = 'view/admin-ts/src/api/configImage.ts';
   const fileClient = 'view/admin-ts/src/api/fileSnapshot.ts';
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -41,6 +42,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === configImage) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior config image client');
+      verifyMembershipImage(bytes, { bytes: 1308, sha256: '1ef1d659541633e4dd11af6a8c5b9eded8ab1d88bbbd6b60c93ab9bf0f9c5117',
+        gitBlobSha1: '2c052674590585c2fb90efd60f48c89bea317316' });
+      continue;
+    }
     if (file === fileClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior file snapshot client');
       verifyMembershipImage(bytes, { bytes: 1616, sha256: 'c9fd8abaae18671d4357f32ad89707868e4a370bed0db4e09424721f93dce36f',
@@ -73,7 +80,8 @@ function stageInputs(stage: string) {
       continue;
     }
     const source = ['view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
-      'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue'].includes(file)
+      'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue',
+      'view/admin-ts/src/pages/config/CommerceSettings.vue'].includes(file)
       ? Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(bytes))) : bytes;
     let content: Buffer = restoreWorkHistoryAdminInput(file, source);
     const old = dated.get(file), change = changes.get(file);

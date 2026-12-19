@@ -66,7 +66,7 @@ async function boundedJson(c: C): Promise<Record<string, unknown>> {
   return parsed as Record<string, unknown>;
 }
 
-export async function boundedMultipartImage(c: C): Promise<{ file: File; pid: string | File | null }> {
+export async function boundedMultipartImage(c: C, configImage = false): Promise<{ file: File; pid: string | File | null }> {
   const contentType = c.req.header("content-type") ?? "";
   if (!/^multipart\/form-data\s*;/i.test(contentType)) {
     throw new ValidateException("请使用multipart/form-data上传图片");
@@ -101,6 +101,14 @@ export async function boundedMultipartImage(c: C): Promise<{ file: File; pid: st
     form = await new Response(bytes, { headers: { "content-type": contentType } }).formData();
   } catch {
     throw new ValidateException("上传表单格式错误");
+  }
+  if (configImage) {
+    const fields = [...form.keys()];
+    if (total !== declaredLength || String(declaredLength) !== c.req.header("content-length")
+      || fields.some(key => !["file", "filename", "pid"].includes(key))
+      || form.getAll("file").length + form.getAll("filename").length !== 1
+      || form.getAll("pid").length > 1 || (form.has("pid") && form.get("pid") !== "0"))
+      throw new ValidateException("配置图片表单无效");
   }
   const entries = [...form.getAll("file"), ...form.getAll("filename")];
   const files = entries.filter((entry): entry is File => entry instanceof File && entry.size > 0);

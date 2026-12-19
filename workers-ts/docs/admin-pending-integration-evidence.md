@@ -93,3 +93,13 @@
 - 仅展示可辨认的项目源码路径，去掉服务器前缀。无法安全识别的路径、隐藏文件、配置及上传目录等只留编号和 redacted 标志，其余字段设为 null。旧校验码仅用于核对存档，不作当前文件状态判断。可见行字段异常或快照超过两万项时整批拒绝，避免截断。
 - [系统管理员页](../../view/admin-ts/src/pages/system/SystemList.vue)在当前会话有权限时提供[历史文件校验](../../view/admin-ts/src/components/FileSnapshot.vue)页签。打开时才发请求，可按路径或校验码筛选，本地分页。会话变化退出页签并丢弃过期响应。[HTTP 与前端联调](../test/admin-file-snapshot-http.test.ts)使用隔离数据库的只读角色、真实路由和 Axios 请求，覆盖权限、隐藏、错误处理、空快照和延迟响应。
 - 当前默认数据库权限计划未包含 `system_file` 读取，启用前仍需核验独立管理员读取权限。未调整运行角色，也未改变旧页面完整性扫描功能的历史审计状态。
+
+## 商城基础配置图片上传
+
+[基本配置来源快照](../audit/pc-base-author-source-binding-20261028.json)中 `route/admin.php` 第 1786 行将 `POST /adminapi/setting/config/upload` 指向 `SystemConfig/file_upload`。[微信基础配置快照](../audit/wechat-base-author-source-binding-20261027.json)的 `SystemConfig.php` 有 `save_basics` 对上传值的处理，缺少 `file_upload` 方法体。这里按[商城设置页](../../view/admin-ts/src/pages/config/CommerceSettings.vue)实际消费的站点标志、登录图、图标、微信分享图和后台登录轮播图限定合同。旧方法对其他文件、字段和回执的处理仍未证实。不能借此上传证书或更改配置键。
+
+- 平台根管理员可操作。其他平台管理员需同时拥有 `config_image_upload.manage`、`config.manage` 和 `attachment.manage`。专用权限不从旧菜单编号推导。拒绝租户、跨域归属参数和方法覆盖。只接收一个 `file` 或 `filename`，可附字面量 `pid=0`。表单长度须与声明相符。
+- [图片处理](../src/services/admin/AdminImageImport.ts)核对 JPEG、PNG、GIF、WebP 的媒体类型及文件头，限制为 10 MiB、每边 8192 像素、总计 1600 万像素。Images 解码并重新编码，复核输出后才可写入 R2。没有存储、图像服务或签名配置时返回 503。
+- [共享授权流程](../src/services/admin/AdminAuthorizedImage.ts)在处理前后重新确认权限。在锁内复核管理员和会话，附件记录与操作日志同事务提交，确认回滚时清理本次写入的对象。网络图片保留独立授权及来源检查。
+- [调用端](../../view/admin-ts/src/api/configImage.ts)只接受同一附件的 `att_id`、`url`、`canonical_url` 与签名预览 `src`。预览仅用于展示，表单保留 `/api/assets/<id>`，仍需点击保存才写设置。切换账号、目标或关闭选择框会丢弃过期回执。无专用权限的账号沿用素材库手动选图流程，直接上传失败不会自动改用其他接口。
+- [合成测试](../test/admin-config-image-http.test.ts)覆盖 HTTP、授权变更、事务失败、对象清理和设置页联调。使用模拟存储与图片服务，不证明线上绑定或真实编解码器可用。

@@ -76,10 +76,17 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 902806, sha256: 'a1ebb7020ce5a9c73af7ea69945d10120f632e60eedb4b2501af87a630807bff',
-    gitBlobSha1: '9299507dbf75d0b84b7170566f685025bf35d9b5',
+    bytes: 903458, sha256: '6ca0107905c1403b4895a68aa5b73167348c1680398e656dab3bc9acbe4501ec',
+    gitBlobSha1: '22fc670e1b80157f8bd194d7f5627de0465140a3',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const configImage = 'view/admin-ts/src/api/configImage.ts';
+  const uploads = report.calls.filter(row => row.source === configImage);
+  if (uploads.length !== 1 || uploads[0].matchedHandler !== 'AdminConfigImage.upload'
+    || report.frontendSources.filter(row => row.file === configImage).length !== 1) throw Error('Config image client differs');
+  report.calls = report.calls.filter(row => row.source !== configImage);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== configImage);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key]--;
   const fileClient = 'view/admin-ts/src/api/fileSnapshot.ts';
   const files = report.calls.filter(row => row.source === fileClient);
   if (files.length !== 1 || files[0].matchedHandler !== 'AdminFileSnapshot.list'

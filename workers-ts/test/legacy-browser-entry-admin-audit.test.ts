@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('70301442dc7f8b51dd8e510ce12fb1bc939f9d8dd5006fd7a5c0d006c4cf23f4');
+  expect(sha(prior)).toBe('cd0dd3b307c157798aa6873f47af9b6e10a8fb8ff0b2e9818a1e4e972e3a2f7e');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const configImage = 'view/admin-ts/src/api/configImage.ts';
+  expect(current.counts).toStrictEqual({ callSites: 844, pathVariants: 882, registered: 882, executable: 882,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === configImage)).toStrictEqual([
+    { file: configImage, sha256: sha(readFileSync(resolve(root, configImage))) },
+  ]);
+  expect(current.calls.filter(row => row.source === configImage)).toStrictEqual([{
+    method: 'POST', path: '/setting/config/upload', line: 12, matchedRoute: '/setting/config/upload', matchedHandler: 'AdminConfigImage.upload',
+    source: configImage, registered: true, availability: 'executable',
+  }]);
+  current.calls = current.calls.filter(row => row.source !== configImage);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== configImage);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key]--;
   const fileClient = 'view/admin-ts/src/api/fileSnapshot.ts';
   expect(current.counts).toStrictEqual({ callSites: 843, pathVariants: 881, registered: 881, executable: 881,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

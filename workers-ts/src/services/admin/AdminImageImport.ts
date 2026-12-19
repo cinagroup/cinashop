@@ -27,11 +27,13 @@ async function bounded(stream: ReadableStream<Uint8Array> | null, declared: stri
   return bytes;
 }
 
-// Decode and re-encode before storing any bytes from a phone or an approved image host. Never keep
+// Decode and re-encode before storing any bytes from a phone, a configuration form or an approved image host. Never keep
 // original filenames, EXIF data, active formats or provider diagnostics.
-export async function prepareAdminImage(env: Env, req: Request | Response, label: 'scan' | 'online'): Promise<File> {
+export async function prepareAdminImage(env: Env, req: Request | Response, label: 'scan' | 'online' | 'config'): Promise<File> {
   const mime = req.headers.get('content-type');
-  if (!mime || !['image/jpeg', 'image/png', 'image/webp'].includes(mime) || req.headers.has('content-encoding')) throw bad();
+  if (!mime || req.headers.has('content-encoding')) throw bad();
+  if (mime !== 'image/jpeg' && mime !== 'image/png' && mime !== 'image/webp'
+    && !(label === 'config' && mime === 'image/gif')) throw bad();
   const raw = await bounded(req.body, req.headers.get('content-length'));
   if (detectImageType(raw)?.mime !== mime) throw bad();
   if (!env.IMAGES || !env.ASSETS_BUCKET) throw unavailable();
@@ -40,11 +42,13 @@ export async function prepareAdminImage(env: Env, req: Request | Response, label
     const info = await env.IMAGES.info(stream());
     if (!('width' in info) || !('height' in info) || !Number.isSafeInteger(info.width) || !Number.isSafeInteger(info.height)
       || info.width < 1 || info.height < 1 || info.width > 8192 || info.height > 8192 || info.width * info.height > 16_000_000) throw bad();
-    const output = (await env.IMAGES.input(stream()).output({ format: mime === 'image/png' ? 'image/png' : 'image/jpeg', quality: 90 })).response();
-    const type = mime === 'image/png' ? 'image/png' : 'image/jpeg';
+    const type = label === 'config' ? mime : mime === 'image/png' ? 'image/png' : 'image/jpeg';
+    const output = (await env.IMAGES.input(stream()).output({ format: type, quality: 90,
+      ...(type === 'image/gif' ? { anim: true } : {}) })).response();
     if (!output.ok || output.headers.get('content-type') !== type) throw unavailable();
     const safe = await bounded(output.body, output.headers.get('content-length'));
-    if (detectImageType(safe)?.mime !== type) throw unavailable();
-    return new File([safe], type === 'image/png' ? label + '.png' : label + '.jpg', { type });
+    const detected = detectImageType(safe);
+    if (!detected || detected.mime !== type) throw unavailable();
+    return new File([safe], label + '.' + detected.extension, { type });
   } catch (error) { if (error instanceof ValidateException) throw error; throw unavailable(); }
 }

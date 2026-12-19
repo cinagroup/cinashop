@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/config/upload', group: 'config', key: 'config_image_upload.manage', label: '上传商城基础配置图片', method: 'POST' },
   { path: '/adminapi/system/file', group: 'system', key: 'file_history.view', label: '查看历史文件校验快照' },
   { path: '/adminapi/setting/config/storage/domain/:id', group: 'attachment', key: 'storage_domain.manage', label: '维护停用的历史云存储域名' },
   { path: '/adminapi/setting/config/storage/:id', group: 'attachment', key: 'storage_delete.manage', label: '删除停用的历史云存储记录', method: 'DELETE' },
@@ -397,6 +398,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
   ['/adminapi/supplier/order/update/:id', ['PUT', 'supplier_order_edit.manage']],
   ['/adminapi/setting/config', ['POST', 'config_creation.manage']],
+  ['/adminapi/setting/config/upload', ['POST', 'config_image_upload.manage']],
   ['/adminapi/setting/config/storage/domain/:id', ['POST', 'storage_domain.manage']],
   ['/adminapi/setting/config/storage/:id', ['DELETE', 'storage_delete.manage']],
   ['/adminapi/setting/city/save', ['POST', 'city_definition.manage']],

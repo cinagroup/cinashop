@@ -54,6 +54,69 @@
       ]
     },
     {
+      "index": 414,
+      "chunkStart": 384,
+      "chunkEntriesSha256": "0970a0f5c0c09f6c8f014179857ba192da76448703a521192a453d868e556e9f",
+      "file": "view/admin-ts/src/pages/config/CommerceSettings.vue",
+      "current": {
+        "bytes": 34699,
+        "sha256": "72ec5a63919a89a4c51c468821cbb7df293996af9c0517fa375f5e7077183449",
+        "gitBlobSha1": "8b62fd6bc9ae68d288f7bc3d557ebbf2b99995ed"
+      },
+      "predecessor": {
+        "bytes": 32390,
+        "sha256": "6a16cacfaba9461b80bf9d8d3aab18f65bcf166fd2f1f4bc32ce3a52d4e286dd",
+        "gitBlobSha1": "07cdb4aa401af9fd448cb71b5369fb573dfea9e2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 18238,
+          "afterBytes": 193,
+          "beforeUtf8": "          <el-button type=\"primary\" :loading=\"assetUploading\">上传并选择</el-button>\n"
+        },
+        {
+          "offset": 19444,
+          "afterBytes": 185,
+          "beforeUtf8": "import { computed, onMounted, ref } from \"vue\";\n"
+        },
+        {
+          "offset": 21094,
+          "afterBytes": 618,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 25000,
+          "afterBytes": 80,
+          "beforeUtf8": "function chooseAsset(item: AttachmentItem) {\n"
+        },
+        {
+          "offset": 25781,
+          "afterBytes": 541,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 26361,
+          "afterBytes": 880,
+          "beforeUtf8": "    await apiAttachmentUpload(options.file, 0);\n"
+        },
+        {
+          "offset": 27265,
+          "afterBytes": 78,
+          "beforeUtf8": "    ElMessage.success(\"上传成功，请从列表中选择\");\n"
+        },
+        {
+          "offset": 27363,
+          "afterBytes": 93,
+          "beforeUtf8": "    ElMessage.error(error instanceof Error ? error.message : \"上传失败\");\n"
+        },
+        {
+          "offset": 27470,
+          "afterBytes": 47,
+          "beforeUtf8": "    assetUploading.value = false;\n"
+        }
+      ]
+    },
+    {
       "index": 493,
       "chunkStart": 480,
       "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
@@ -1213,6 +1276,34 @@
           "offset": 1775,
           "afterBytes": 140,
           "beforeUtf8": "  return jsonOk(c, await service.initialize(id, manifest, actor));\n"
+        }
+      ]
+    },
+    {
+      "index": 2522,
+      "chunkStart": 2496,
+      "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
+      "file": "workers-ts/src/controllers/system/AttachmentController.ts",
+      "current": {
+        "bytes": 16030,
+        "sha256": "695e4ac6246066454b34c7533bc95812821a1ab5dff1ab71935c0a0d5992c415",
+        "gitBlobSha1": "c6e70e3e5ad7d9003b7d8a770a1e0c514cd5d82b"
+      },
+      "predecessor": {
+        "bytes": 15555,
+        "sha256": "d7dfe2c5e26e9432da61c66673e8fe1dd7f5e984abd4fdcaa867ab5aa3afb92f",
+        "gitBlobSha1": "2a4eb7a1354395b1b2857aa80d7746226423a4b4"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2358,
+          "afterBytes": 125,
+          "beforeUtf8": "export async function boundedMultipartImage(c: C): Promise<{ file: File; pid: string | File | null }> {\n"
+        },
+        {
+          "offset": 3778,
+          "afterBytes": 454,
+          "beforeUtf8": ""
         }
       ]
     },

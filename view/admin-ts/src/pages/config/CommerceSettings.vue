@@ -349,7 +349,9 @@
           accept="image/jpeg,image/png,image/webp,image/gif"
           :http-request="uploadAsset"
         >
-          <el-button type="primary" :loading="assetUploading">上传并选择</el-button>
+          <el-button type="primary" :loading="assetUploading" :disabled="loading || saving">
+            {{ canUploadConfig ? "上传并选择" : "上传到素材库" }}
+          </el-button>
         </el-upload>
       </div>
       <p class="picker-note">仅接受经服务端魔数校验的 JPEG、PNG、WebP、GIF，单张最大 10 MiB；配置中不会保存短期签名参数。</p>
@@ -374,7 +376,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { uploadConfigImage } from "@/api/configImage";
+import { getAdminSession, getToken } from "@/utils/auth";
 import { ElMessage } from "element-plus";
 import {
   apiCommerceSettings,
@@ -422,6 +426,20 @@ const assetItems = ref<AttachmentItem[]>([]);
 const assetCount = ref(0);
 const assetLoading = ref(false);
 const assetUploading = ref(false);
+const canUploadConfig = computed(() => {
+  const admin = authStore.userInfo;
+  if (previewMode || !admin || admin.division_id !== 0) return false;
+  return admin.level === 0 || ["config.manage","attachment.manage","config_image_upload.manage"]
+    .every(permission => authStore.uniqueAuth.includes(permission));
+});
+let upload: AbortController | undefined;
+function retireUpload() {
+  upload?.abort();
+  upload = undefined;
+  assetUploading.value = false;
+}
+watch([assetDialog, assetTarget, () => authStore.token, () => authStore.uniqueAuth.join(",")], retireUpload, { flush:"sync" });
+onBeforeUnmount(retireUpload);
 const assetQuery = ref({ page: 1, limit: 12, pid: 0, name: "" });
 
 const emptySettings = (): CommerceSettings => ({
@@ -528,7 +546,7 @@ function openAssetPicker(target: AssetTarget) {
   void loadAssets();
 }
 
-function chooseAsset(item: AttachmentItem) {
+function chooseAsset(item: Pick<AttachmentItem, "canonical_url" | "att_dir">) {
   const reference = item.canonical_url || item.att_dir;
   form.value.asset_previews[reference] = item.att_dir;
   if (assetTarget.value === "admin_login_slide") {
@@ -549,15 +567,34 @@ function chooseAsset(item: AttachmentItem) {
 }
 
 async function uploadAsset(options: UploadRequestOptions) {
+  if (upload || !assetDialog.value || loading.value || saving.value) return;
+  const controller = upload = new AbortController();
+  const stored = localStorage.getItem("admin_session"), token = getToken();
+  const target = assetTarget.value, settings = form.value;
+  const current = () => controller === upload && !controller.signal.aborted && assetDialog.value &&
+    target === assetTarget.value && settings === form.value && !loading.value && !saving.value &&
+    token === getToken() && stored === localStorage.getItem("admin_session");
   assetUploading.value = true;
   try {
-    await apiAttachmentUpload(options.file, 0);
+    if (canUploadConfig.value) {
+      const session = getAdminSession(), admin = authStore.userInfo;
+      if (!token || token !== authStore.token || !session || !admin || session.userInfo.id !== admin.id
+        || session.userInfo.level !== admin.level || session.userInfo.division_id !== 0
+        || (admin.level !== 0 && !["config.manage","attachment.manage","config_image_upload.manage"]
+          .every(permission => session.uniqueAuth.includes(permission)))) throw Error("登录权限已变更，请刷新后重试");
+      const choice = await uploadConfigImage(options.file, controller.signal);
+      if (current() && canUploadConfig.value) chooseAsset(choice);
+      return;
+    }
+    // Keep the existing media-library workflow for accounts without direct config upload.
+    await apiAttachmentUpload(options.file, 0, controller.signal);
+    if (!current()) return;
     await loadAssets();
-    ElMessage.success("上传成功，请从列表中选择");
+    if (current()) ElMessage.success("上传成功，请从列表中选择");
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "上传失败");
+    if (current()) ElMessage.error(error instanceof Error ? error.message : "上传失败");
   } finally {
-    assetUploading.value = false;
+    if (controller === upload) retireUpload();
   }
 }
 
