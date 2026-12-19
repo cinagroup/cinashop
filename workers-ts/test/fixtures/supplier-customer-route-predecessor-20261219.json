@@ -1,0 +1,42 @@
+{
+  "schema": "supplier-customer-route-predecessor/v1",
+  "predecessorCommit": "e3a7249d689c53f71387ccb7c8af9c37cad516e9",
+  "predecessorTree": "c0d3efee70d5259a9bf67d65039bb9cbd280f47d",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 30248,
+      "sha256": "0d1132ce41106b868914b394f7229824c4a4f28fb9967ef3805f5b8db65451fd",
+      "gitBlobSha1": "2a7cdc96056a800186bf717b7fbc057a6aec90ce"
+    },
+    "predecessor": {
+      "bytes": 29936,
+      "sha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
+      "gitBlobSha1": "a58817917389ea300960486b3848f1f9dd4bd748"
+    },
+    "inverseEdits": [
+      {
+        "start": 13,
+        "before": [],
+        "after": [
+          "import * as SupplierCustomerRead from '@/controllers/supplier/SupplierCustomerReadController';\n"
+        ]
+      },
+      {
+        "start": 87,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/user/*', SupplierCustomerRead.privateResponse);\n"
+        ]
+      },
+      {
+        "start": 342,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.get('/user/user/:id', SupplierCustomerRead.detail);\n",
+          "supplierapiRoutes.get('/user/one_info/:id', SupplierCustomerRead.summary);\n"
+        ]
+      }
+    ]
+  }
+}

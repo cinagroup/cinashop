@@ -29,6 +29,7 @@ export const SUPPLIER_PERMISSION_GROUPS: readonly SupplierPermissionGroup[] = [
   { key: "dashboard", label: "经营概览", path: "/dashboard", icon: "DataAnalysis", manage: false, matches: ["home/", "jnotice"] },
   { key: "product", label: "商品管理", path: "/products", icon: "Goods", manage: true, matches: ["product/", "form/"] },
   { key: "shipping", label: "运费模板", path: "/shipping-templates", icon: "Box", manage: true, matches: ["setting/shipping_templates/"] },
+  { key: "customer", label: "本店付款顾客", manage: false, matches: [] },
   { key: "order", label: "订单管理", path: "/orders", icon: "List", manage: true, matches: ["order/"] },
   { key: "refund", label: "售后管理", path: "/refunds", icon: "RefreshLeft", manage: true, matches: ["refund/"] },
   { key: "finance", label: "财务结算", path: "/finance", icon: "Wallet", manage: true, matches: ["finance/"] },
@@ -102,6 +103,7 @@ export function normalizeSupplierRoute(routePath: string): string {
     .replace(/\/+$/, "");
 }
 
+export const supplierCustomerReadGrants = ['supplier.customer.view', 'supplier.order.view', 'supplier.finance.view'] as const;
 export const supplierWaybillReadGrants = ['supplier.order.view', 'supplier.config.view', 'supplier.waybill.manage'] as const;
 
 function waybillSettingsRead(method: string, route: string) {
@@ -117,6 +119,11 @@ function orderRefusalRoute(path: string) {
 /** Empty means authenticated self-service; null means an unknown route. */
 export function requiredSupplierPermissions(method: string, routePath: string): string[] | null {
   const route = normalizeSupplierRoute(routePath);
+  if (route.startsWith('user/')) {
+    const match = /^user\/(?:user|one_info)\/([1-9]\d{0,9}|:id)$/u.exec(route);
+    return readMethod(method) && match && (match[1] === ':id' || Number(match[1]) <= 2147483647)
+      ? [...supplierCustomerReadGrants] : null;
+  }
   if (route === 'copyright') return readMethod(method) ? [] : null;
   if (orderRefusalRoute(route)) {
     return (readMethod(method) || method.toUpperCase() === 'PUT') && /^order\/no_refund\/(?:[1-9]\d{0,9}|:id|<id>)$/u.test(route)
@@ -335,6 +342,8 @@ function resolveRuleTokensWithMenus(
       const path = normalizeSupplierRoute(menu.apiUrl);
       // A formerly unknown mutation cannot turn numeric menu IDs into product managers.
       if (path.startsWith('product/category/set_category/')) continue;
+      // Formerly unrecognized customer menus must not confer any of the three grants.
+      if (path.startsWith('user/')) continue;
       // Former generic GET menus cannot grant config, dispatch or waybill management.
       const required = waybillSettingsRead(method, path) || (readMethod(method) && (path === 'order/delivery/list' || path.startsWith('order/order_dump/')))
         ? ['supplier.order.view'] : requiredSupplierPermissions(method, menu.apiUrl);

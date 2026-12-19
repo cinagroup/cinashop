@@ -11,6 +11,7 @@ import * as SupplierOrderRefusal from '@/controllers/supplier/SupplierOrderRefus
 import * as SupplierDelivery from '@/controllers/supplier/SupplierDeliveryController';
 import * as SupplierCategoryQuickEdit from '@/controllers/supplier/SupplierCategoryQuickEditController';
 import * as SupplierWaybillRead from '@/controllers/supplier/SupplierWaybillReadController';
+import * as SupplierCustomerRead from '@/controllers/supplier/SupplierCustomerReadController';
 import * as SupplierInvoiceRead from '@/controllers/supplier/SupplierInvoiceReadController';
 import * as SupplierOrderDistribution from "@/controllers/supplier/SupplierOrderDistributionController";
 import * as ProductShippingOptions from '@/controllers/supplier/SupplierProductShippingOptionsController';
@@ -84,6 +85,7 @@ supplierapiRoutes.use('/order/expr/temp', SupplierWaybillRead.privateResponse);
 supplierapiRoutes.use('/order/order_dump/:order_id', SupplierWaybillRead.privateResponse);
 supplierapiRoutes.use('/order/sheet_info', SupplierWaybillRead.privateResponse);
 supplierapiRoutes.use('/order/express/temp', SupplierWaybillRead.privateResponse);
+supplierapiRoutes.use('/user/*', SupplierCustomerRead.privateResponse);
 supplierapiRoutes.use('/order/invoice/*', SupplierInvoiceRead.privateResponse);
 supplierapiRoutes.use('/order/invoice_order_info/*', SupplierInvoiceRead.privateResponse);
 supplierapiRoutes.use('/order/distribution/*', SupplierOrderDistribution.privateResponse);
@@ -338,6 +340,8 @@ supplierapiRoutes.get("/order/split_cart_info/:id", SupplierController.splitCart
 supplierapiRoutes.put("/order/split_delivery/:id", SupplierController.splitDelivery);
 supplierapiRoutes.get("/order/split_order/:id", SupplierController.splitOrders);
 supplierapiRoutes.get("/order/info/:id", SupplierController.orderDetail);
+supplierapiRoutes.get('/user/user/:id', SupplierCustomerRead.detail);
+supplierapiRoutes.get('/user/one_info/:id', SupplierCustomerRead.summary);
 supplierapiRoutes.get('/order/invoice/chart', SupplierInvoiceRead.chart);
 supplierapiRoutes.get('/order/invoice/list', SupplierInvoiceRead.list);
 supplierapiRoutes.get('/order/invoice_order_info/:id', SupplierInvoiceRead.orderInfo);

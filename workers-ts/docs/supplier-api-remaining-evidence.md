@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，余 18 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，余 16 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项中已接入 3 项
 
@@ -107,14 +107,14 @@
 | 388 | `GET /supplierapi/order/offline_scan` | `v1.order.OtherOrder/offline_scan` | [平台收银码](admin-offline-order-read.md)依赖独立收款主体。缺本店收款归属、允许的码类型、渠道配置与是否生成新码的授权。 |
 | 390 | `GET /supplierapi/order/scan_list` | `v1.order.OtherOrder/scan_list` | [other_order](../src/models/schema/paid_membership.ts)有 store_id 和 staff_id，未见供应商外键。平台 type=3、paid=1 只确定业务状态，无法证明租户隔离。不能把门店 ID 当成供应商 ID。 |
 
-## 顾客资料，4 项未接入
+## 顾客资料，4 项中已接入 2 项
 
 [平台顾客读取](admin-user-legacy-reads.md)有独立权限和输出约束。[供应商权限表](../src/services/supplier/SupplierPermissionService.ts)没有通用 user 域。订单收件人、供应商自有标签元数据均不能证明可查看跨商户顾客档案。
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
-| 433 | `GET /supplierapi/user/user/:id` | `user.User/read` | 缺客户 ID 的供应商关系、可见基础字段、匿名和已删除账号边界。 |
-| 435 | `GET /supplierapi/user/one_info/:id` | `user.User/oneUserInfo` | 缺汇总的订单范围、可见金额和联系方式脱敏依据。 |
+| 433 | `GET /supplierapi/user/user/:id` | `user.User/read` | 已接入[本店付款顾客](#本店付款顾客)的基本资料和付款统计。 |
+| 435 | `GET /supplierapi/user/one_info/:id` | `user.User/oneUserInfo` | 已接入[本店付款顾客](#本店付款顾客)的昵称和去重付款次数。 |
 | 437 | `GET /supplierapi/user/visit_list/:id` | `user.User/visitList` | 缺只归本店的访问记录来源、允许查看的访客行为、时间和分页字段。 |
 | 439 | `GET /supplierapi/user/spread_list/:id` | `user.User/spreadList` | 缺推广关系归属、允许展示的下级、佣金及分页范围。不能借平台推广员查询展开跨商户关系。 |
 
@@ -132,3 +132,13 @@
 第 365 行的 `Order/order_dump` 与[自营及平台代管的打印电子面单入口](admin-legacy-waybill-read.md#已签发电子面单)同名同参数。[供应商面单页](../../view/supplier-ts/src/pages/Waybills.vue#L139)已有打开 `label_url` 的操作。未取得旧 PHP 返回样本。兼容响应仅含任务 `id`、实际发货单 `order_id` 和 `fulfilled_order_id`、已签发的 HTTPS `label_url`。不重新签发、不访问链接或打印机、不收费。
 
 [控制器](../src/controllers/supplier/SupplierWaybillReadController.ts)限当前登录供应商，在只读可重复读事务内前后核对订单查看、配置查看和面单管理三项权限。数字菜单保持原订单查看范围。禁止传供应商标识或额外查询参数。[共同核验](../src/services/waybill/IssuedWaybillLabel.ts)在本店内用主键或订单号定位唯一发货单，检查来源单、商品快照、运单及签发任务。整单不得代查拆分包裹，跨店、归属变化或签发信息不一致均不返回链接。[HTTP 回归](../test/supplier-issued-waybill-http.test.ts)还检查撤权、HEAD、禁止缓存及业务表只读。
+
+## 本店付款顾客
+
+[旧路由快照](../audit/legacy-route-authority.json#L16038)确认方法、路径和动作。[供应商账单明细](../src/services/supplier/SupplierBillReadService.ts#L122)已有付款 UID 和昵称，[账单页](../../view/supplier-ts/src/pages/FinanceBills.vue#L162)使用账单接口。尚无旧顾客页逐字段回包证据，也未把账单页当成这两条路径的调用方。下列字段是依据本店可证明数据实现的最小范围。
+
+- [入口](../src/controllers/supplier/SupplierCustomerReadController.ts)只接受路径中的规范正整数 UID，拒绝附加查询、请求体和指定身份的请求头。响应禁止缓存。主账号可查，子账号同时需要显式 `supplier.customer.view`、订单读取和财务读取权限。后两项保留管理权限的读取继承，旧数字菜单不能授予顾客权限。
+- [付款分配](../src/services/order/OrderOutboxService.ts#L785)调用[供应商入账](../src/services/supplier/SupplierFinanceService.ts#L125)。[查询服务](../src/services/supplier/SupplierCustomerReadService.ts)在只读可重复读事务里复核身份，按本店、买家、履约单、支付时间、方式和金额匹配 `P` 前缀的流水和交易。拆单验证付款父单，不把主单和其他供应商子单计入金额。检查商品明细的买家、类型、供应商、数量和快照，未明确归属的旧明细不能单独证明购买关系。
+- `one_info` 返回 `uid`、过滤常见联系方式和登录名后的 `nickname`、按付款主单去重的 `pay_count`。`user` 另含本店履约单数 `order_count`、首次和最近付款秒数 `first_pay_time`、`last_pay_time` 及已核验的原始实付总额 `paid_amount`（两位小数字符串）。此金额未减退款，不能用于供应商结算。不返回平台消费总计、地址、手机号、余额或推广关系。
+- 游客、停用或删除账号、无本店有效凭据和明细归属冲突统一返回业务 404。最多核对 500 单、总计 2000 行、每单 200 行、单快照 64 KiB、合计 8 MiB。超限拒绝返回统计，避免截断后低估。见[隔离的 HTTP 和合成数据库测试](../test/supplier-customer-legacy-http.test.ts)。
+- [访问记录](../src/models/schema/product_relations.ts#L303)缺少访问发生时的供应商归属，顾客的全站推广关系也不能证明下级归本店。访问和推广两项继续保留。
