@@ -76,10 +76,17 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 911191, sha256: '6af7d512000f56d900f0fcbacf19e21c2d7d2ff5363eefbeb40f2c8cd2a6a749',
-    gitBlobSha1: '5a53410aa6d892a5d7e63f412929a80252333c2f',
+    bytes: 911852, sha256: 'f9800109b4b7c6921ac66fa4bff36177dc50ff680a3d93cd708329b74cd55563',
+    gitBlobSha1: 'a3d62344e0fcfe8f8e712aaa2eb26aba9d8fbe87',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const cacheClient = 'view/admin-ts/src/api/systemCache.ts';
+  const cacheCalls = report.calls.filter(row => row.source === cacheClient);
+  if (cacheCalls.length !== 1 || cacheCalls[0].matchedHandler !== 'AdminSystemCache.clear'
+    || report.frontendSources.filter(row => row.file === cacheClient).length !== 1) throw Error('System cache client differs');
+  report.calls = report.calls.filter(row => row.source !== cacheClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== cacheClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const saveClient = 'view/admin-ts/src/api/productCollectionSave.ts';
   const saveCalls = report.calls.filter(row => row.source === saveClient);
   if (saveCalls.length !== 1 || saveCalls[0].matchedHandler !== 'AdminLegacyProductCopyConfig.save'

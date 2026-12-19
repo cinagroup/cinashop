@@ -57,10 +57,10 @@
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 
-## 系统运行及附件原有 24 项，剩余 14 项
+## 系统运行及附件原有 24 项，剩余 13 项
 
 - **服务器与数据库原有 9 项，剩余 5 项**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，其余五项待补。2126–2140 的 `system/backup` 含列表、结构、优化、修复、备份、文件、删除与导入。[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)与当前业务素材和数据库驱动的用途不同，缺运行主体、文件范围、恢复和授权合同。
-- **破坏性维护及库存 5 项**。2142–2150 的 `system/clear/:type`、`refresh_cache/cache`、`refresh_cache/log`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
+- **维护及库存原有 5 项，剩余 4 项**。第 162 批接入[系统缓存清理](#系统缓存清理)。2142–2150 的 `system/clear/:type`、`refresh_cache/log`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
 - **定时任务 4 项**。2157–2165 的 `system/timer` 删除、开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
@@ -118,3 +118,14 @@
 [快递服务](../src/services/waybill/CrmebOnePassWaybillProvider.ts)只访问固定的认证与目录接口。选择模板时可在同步快递公司、开启本地订单打印前查询，先核对平台 `config_export_siid`，为空则按 SDK 传 `version: v1.1`，不发送打印机编号。返回前比对设置版本，变动返回 409。订单发货和供应商模板入口仍要求各自的面单开关及有效承运人。没有同步、支付、开通、取号和写库。[隔离测试](../test/admin-serve-express-http.test.ts)使用合成 JWT、内存数据库和替身网络，未连接真实一号通。
 
 第 1719 行 `dumpIsOpen` 对应旧 `serveDumpOpen()`，语义为查询电子面单是否开通。SDK 第 181 至 184 行的 `open()` 会请求开通物流服务。本地打印开关、目录查询成功都无法证明远端开通状态。未取得独立状态接口和返回值合同，该项仍待补。
+
+## 系统缓存清理
+
+[旧路由正文](../audit/bargain-records-source-binding-20261027.json)第 2144 行定义 GET `/adminapi/system/refresh_cache/cache`，目标为 Clear/refresh_cache。[安装数据](../audit/product-unit-author-source-binding-20261026.json)第 8703、9022、9023 行和[页面调查](../scripts/admin-system-frontend-parity-audit.ts#L112)将菜单 57 下的刷新缓存和删除日志明确分开。未取得原方法体及响应样例，以下范围由当前 Worker 的读写端确定。没有改动旧页面完成度或开放日志删除。
+
+- [控制器](../src/controllers/api/v1/AdminSystemCacheController.ts)只接受同源、无参数、无正文的 GET。平台普通管理员需要直接持有 system_cache.manage、system.manage、config.manage。数字菜单 57、490 不代授，事业部及关联账号不能使用。拒绝 HEAD、预取、导航、跨站、身份和方法覆盖。
+- [管理端调用](../../view/admin-ts/src/api/systemCache.ts)要求操作人确认“确认清除平台系统缓存”。请求头 Idempotency-Key 为小写 UUIDv4，X-Admin-Confirmed 为 `clear-system-cache:` 拼接该编号。旧端裸 GET 需适配。返回 data.request_id、cleared、more。客户端检查编号、数量和当前登录状态，不自动重试。
+- [清理服务](../src/services/admin/AdminSystemCache.ts)只在 CONFIG_KV 分前缀列出 [SystemConfigService](../src/services/system/SystemConfigService.ts) 回填的 `cfg_` 配置项及 [UserLevelService](../src/services/user/UserLevelService.ts#L296) 失效的 `level_正整数` 等级缓存。包括已从 SQL 移除的旧配置键。全程不取键值，不列举根命名空间，保留结算、支付、凭据、外部物流、会话及其他数据。单页 256，每个前缀最多 16 页。缺少绑定、非法键、跨前缀结果、重复键或游标异常时在删除前中止。
+- 每次最多清理 768 项，超出时 more 为 true，需要重新确认并用新请求号继续。请求有 20 秒的 KV 操作期限，且不能超过会话有效期。每组最多同时发出 16 个删除，开始下一组前重查授权和操作记录。cleared 只统计存储服务确认的删除次数。枚举期间的并发写入、延迟回填及 KV 传播可能使其他位置仍读到旧值，响应不保证全局瞬时清空。
+- 开始删除前先提交 planned 记录。写入前后在独立事务中核权，外部操作不占用数据库事务。日志只记操作编号、状态、数量和键列表摘要。完成记 completed 或 more。删除失败或超时停止派发，能写回时记 interrupted 并报错。失去授权、进程中断或回执写入失败时可能只留下 planned。已发出的删除无法回滚，同一管理员和请求号在日志保留期间不能重放。核对记录后可重新确认清理剩余缓存。
+- [合成 HTTP 测试](../test/admin-system-cache-http.test.ts)使用隔离数据库和内存 KV，覆盖配置重新回填、确认与权限、跨前缀保护、异常分页、超过容量、撤权、审计失败、部分删除和客户端会话切换。未操作真实 KV，未验证多节点传播。

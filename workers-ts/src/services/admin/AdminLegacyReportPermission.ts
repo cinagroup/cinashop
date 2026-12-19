@@ -16,6 +16,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/config/storage/:id', group: 'attachment', key: 'storage_delete.manage', label: '删除停用的历史云存储记录', method: 'DELETE' },
   { path: '/adminapi/setting/city/del/:city_id', group: 'config', key: 'city_removal.manage', label: '撤销新建的未使用地区', method: 'DELETE' },
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
+  { path: '/adminapi/system/refresh_cache/cache', group: 'system', key: 'system_cache.manage', label: '清除平台系统缓存', method: 'GET' },
   { path: '/adminapi/system/backup/file_list', group: 'system', key: 'database_backups.view', label: '查看数据库备份文件目录' },
   { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
   { path: '/adminapi/product/product/import_card', group: 'product', key: 'product_card_import.manage', label: '解析平台商品卡密文件' },
@@ -433,6 +434,7 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (path === '/adminapi/system/refresh_cache/cache') return method.toUpperCase() === 'GET' ? 'system_cache.manage' : null;
   if (path.startsWith('/adminapi/setting/city/del/')) {
     const id = path.slice('/adminapi/setting/city/del/'.length);
     return method.toUpperCase() === 'DELETE' && (id === ':city_id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647))

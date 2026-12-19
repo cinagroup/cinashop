@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('6f4878c42a07e932b2ea53a0a5a2b4e0a57e5c799c824eff27485642a1f66f6e');
+  expect(sha(prior)).toBe('171850af27e0827a4f5749f6aace33fa576b3de098789f634c2f8d9415c8f280');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const cacheClient = 'view/admin-ts/src/api/systemCache.ts';
+  expect(current.counts).toStrictEqual({ callSites: 859, pathVariants: 897, registered: 897, executable: 897,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === cacheClient)).toStrictEqual([
+    {file:cacheClient,sha256:sha(readFileSync(resolve(root, cacheClient)))},
+  ]);
+  expect(current.calls.filter(row => row.source === cacheClient)).toStrictEqual([{ method:'GET', path:'/system/refresh_cache/cache',
+    line:12, matchedRoute:'/system/refresh_cache/cache', matchedHandler:'AdminSystemCache.clear', source:cacheClient,
+    registered:true, availability:'executable' }]);
+  current.calls = current.calls.filter(row => row.source !== cacheClient);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== cacheClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 1;
   const saveClient = 'view/admin-ts/src/api/productCollectionSave.ts';
   expect(current.counts).toStrictEqual({ callSites: 858, pathVariants: 896, registered: 896, executable: 896,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
