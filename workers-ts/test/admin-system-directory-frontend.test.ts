@@ -547,6 +547,17 @@ it("opens the catalog only for explicit platform readers and clears the tab on s
       browser.dispatchEvent(new Event("admin-session-changed"));
       await flush();
     };
+    const fileGrants = ["system.view", "file_history.view"];
+    await change(1, fileGrants);
+    expect(fixture.view.canReadFiles.value).toBe(false);
+    await change(0, fileGrants);
+    expect(fixture.view.canReadFiles.value).toBe(true);
+    expect(fixture.view.canReadCatalog.value).toBe(false);
+    expect(fixture.calls.some(call => call.url.startsWith("/system/file"))).toBe(false);
+    fixture.view.activeTab.value = "files";
+    await change(0, ["system.view", "database_catalog.view"]);
+    expect(fixture.view.canReadFiles.value).toBe(false);
+    expect(fixture.view.activeTab.value).toBe("admin");
     const grants = ["system.view", "database_catalog.view"];
     await change(0, ["system.view", "system.manage"]);
     expect(fixture.view.canReadCatalog.value).toBe(false);

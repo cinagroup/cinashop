@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/system/file', group: 'system', key: 'file_history.view', label: '查看历史文件校验快照' },
   { path: '/adminapi/setting/config/storage/domain/:id', group: 'attachment', key: 'storage_domain.manage', label: '维护停用的历史云存储域名' },
   { path: '/adminapi/setting/config/storage/:id', group: 'attachment', key: 'storage_delete.manage', label: '删除停用的历史云存储记录', method: 'DELETE' },
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },

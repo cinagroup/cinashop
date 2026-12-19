@@ -59,7 +59,7 @@
 
 ## 系统运行及附件仍缺依据的 24 项
 
-- **服务器与数据库 9 项**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，保留其余七项。2118 的 `system/file` 涉及应用文件路径、校验码和时间。2126–2140 的 `system/backup` 含列表、结构、优化、修复、备份、文件、删除与导入。[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)与当前业务素材和数据库驱动的用途不同，缺运行主体、文件范围、恢复和授权合同。
+- **服务器与数据库 9 项**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。保留其余六项。2126–2140 的 `system/backup` 含列表、结构、优化、修复、备份、文件、删除与导入。[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)与当前业务素材和数据库驱动的用途不同，缺运行主体、文件范围、恢复和授权合同。
 - **破坏性维护及库存 5 项**。2142–2150 的 `system/clear/:type`、`refresh_cache/cache`、`refresh_cache/log`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
 - **定时任务 4 项**。2157–2165 的 `system/timer` 删除、开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
@@ -82,3 +82,14 @@
 - **serve 共 22 项**。1689–1707 的登录、验证码、注册、快递开通、账号、套餐、付款及两项开通，1709–1717 的签名、短信模板和申请记录及服务账单，1719–1723 的 dump_open、export_all、export_temp，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。[1729、1731](../audit/legacy-route-authority.json#L11122) 指向 `SystemConfig`。旧[控制器](../audit/wechat-base-author-source-binding-20261027.json#L76)第 215 至 223 行的 GET 按 `tab_id` 取表单，缺参默认 1。[配置服务](../audit/wechat-base-author-source-binding-20261027.json#L83)第 63 至 66、902 至 904、913 至 933 行将 `serve` 提交地址映射至 `/serve/sms_config/save_basics`，`checkParam` 按分类英文名 `short_letter_switch` 检查字段。签入的安装元数据没有该英文名，分类 18 的 `system_sms` 属账号与密钥，不能替代。尚未证明旧保存入口实际调用此检查，短信开关字段、授权、缓存与消费方仍待核对，遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
 
 本页使用已签入的审计、文档、TypeScript 和调用端证据。上述缺口未改为退役、受控不可用或空实现。
+
+## 历史文件校验快照
+
+[GET /adminapi/system/file](../audit/legacy-route-authority.json)对应原路由第 2118 行 SystemFile/index。[已签入的 system.js](../audit/config-class-author-source-binding-20261025.json)第 227–231 行的 fileListApi 只发无参 GET。[安装快照](../audit/pc-base-author-source-binding-20261028.json)中的 `public/install/crmeb.sql` 第 8427–8435 行定义文件对比表，第 9026 行是旧校验列表菜单 494。[迁移清单](../scripts/data-migration/manifest.ts#L190)将其作为历史快照保留。旧页面调查中的素材中心、打开文件、保存文件与刷新校验属于不同动作。
+
+[处理器](../src/controllers/api/v1/AdminFileSnapshotController.ts)使用只读可重复读事务，要求平台总管理员或同时具有 `system.view` 与 `file_history.view` 的平台管理员。旧菜单、素材权限和数据库目录权限均不授予文件快照权限。拒绝正文、查询和主体覆盖。GET 与 HEAD 同权并禁止缓存。仅从 `system_file` 读取已导入记录，不读磁盘、R2、源码正文或生产配置。
+
+- 响应中的 `source=php_snapshot` 和 `live_scan=false` 标明数据来源。list 按 id 升序，count 包括隐藏项，hidden 为隐藏项数量。返回项目相对路径 filename、原校验码 cthash 及 atime、mtime、ctime 字符串，缺值为 null。未取得原 PHP 响应的逐字段证据。
+- 仅展示可辨认的项目源码路径，去掉服务器前缀。无法安全识别的路径、隐藏文件、配置及上传目录等只留编号和 redacted 标志，其余字段设为 null。旧校验码仅用于核对存档，不作当前文件状态判断。可见行字段异常或快照超过两万项时整批拒绝，避免截断。
+- [系统管理员页](../../view/admin-ts/src/pages/system/SystemList.vue)在当前会话有权限时提供[历史文件校验](../../view/admin-ts/src/components/FileSnapshot.vue)页签。打开时才发请求，可按路径或校验码筛选，本地分页。会话变化退出页签并丢弃过期响应。[HTTP 与前端联调](../test/admin-file-snapshot-http.test.ts)使用隔离数据库的只读角色、真实路由和 Axios 请求，覆盖权限、隐藏、错误处理、空快照和延迟响应。
+- 当前默认数据库权限计划未包含 `system_file` 读取，启用前仍需核验独立管理员读取权限。未调整运行角色，也未改变旧页面完整性扫描功能的历史审计状态。

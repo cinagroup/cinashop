@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('5e5e5383686322d8db5070bef90586fee19ebea8de7e536626d2824c6ca7f65c');
+  expect(sha(prior)).toBe('70301442dc7f8b51dd8e510ce12fb1bc939f9d8dd5006fd7a5c0d006c4cf23f4');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const fileClient = 'view/admin-ts/src/api/fileSnapshot.ts';
+  expect(current.counts).toStrictEqual({ callSites: 843, pathVariants: 881, registered: 881, executable: 881,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === fileClient)).toStrictEqual([
+    { file: fileClient, sha256: sha(readFileSync(resolve(root, fileClient))) },
+  ]);
+  expect(current.calls.filter(row => row.source === fileClient)).toStrictEqual([{
+    method: 'GET', path: '/system/file', line: 19, matchedRoute: '/system/file', matchedHandler: 'AdminFileSnapshot.list',
+    source: fileClient, registered: true, availability: 'executable',
+  }]);
+  current.calls = current.calls.filter(row => row.source !== fileClient);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== fileClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key]--;
   const storage = 'view/admin-ts/src/api/storageHistory.ts';
   expect(current.counts).toStrictEqual({ callSites: 842, pathVariants: 880, registered: 880, executable: 880,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

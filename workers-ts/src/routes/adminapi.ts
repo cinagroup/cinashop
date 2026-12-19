@@ -135,6 +135,7 @@ import * as AdminLegacyOrderWriteoff from "@/controllers/api/v1/AdminLegacyOrder
 import * as AdminLegacyDirectory from "@/controllers/api/v1/AdminLegacyDirectoryController";
 import * as AdminLegacyNotification from "@/controllers/api/v1/AdminLegacyNotificationController";
 import * as AdminLegacySupplierFinanceRead from "@/controllers/api/v1/AdminLegacySupplierFinanceReadController";
+import * as AdminFileSnapshot from "@/controllers/api/v1/AdminFileSnapshotController";
 import * as AdminDatabaseCatalog from "@/controllers/api/v1/AdminDatabaseCatalogController";
 import * as AdminStorageHistory from "@/controllers/api/v1/AdminStorageHistoryController";
 import * as AdminLegacyStorage from "@/controllers/api/v1/AdminLegacyStorageController";
@@ -360,6 +361,7 @@ adminapiRoutes.get("/extract/notifications/socket", adminAuth, (c) => upgradeSta
 
 // Legacy queue/timer tables are intentionally read-only. Their PHP executors
 // depended on Redis/ThinkPHP Jobs and are not Cloudflare runtime authorities.
+adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
 adminapiRoutes.get("/system/backup", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.list);
 adminapiRoutes.get("/system/backup/read", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.detail);
 adminapiRoutes.get("/system/timer/task", adminAuth, AdminLegacyRuntimeController.timerTasks);

@@ -180,8 +180,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['DELETE /adminapi/setting/config/storage/:id', 'AdminStorageHistory.remove'],
   ]);
   for (const [key, handler] of storage) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(541);
-  const beforeStorage = additions.filter(([key]) => !storage.has(key));
+  const fileHistory = 'GET /adminapi/system/file';
+  expect(ledger.surfaces.admin.addedExecutable[fileHistory]).toBe('AdminFileSnapshot.list');
+  expect(additions).toHaveLength(542);
+  const beforeFiles = additions.filter(([key]) => key !== fileHistory);
+  expect(beforeFiles).toHaveLength(541);
+  const beforeStorage = beforeFiles.filter(([key]) => !storage.has(key));
   expect(beforeStorage).toHaveLength(538);
   const beforeCities = beforeStorage.filter(([key]) => !cities.has(key));
   expect(beforeCities).toHaveLength(535);

@@ -112,9 +112,9 @@
       "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",
       "file": "view/admin-ts/src/pages/system/SystemList.vue",
       "current": {
-        "bytes": 42590,
-        "sha256": "8528f983bfac61adc56eda405edf3ad71f3953455ac95a7028dac875bcc88b20",
-        "gitBlobSha1": "6ce86f5bdc8ed5b8d0facbfe1ec2a2822d2c8a32"
+        "bytes": 43202,
+        "sha256": "a384cb76f3af6c1167a823c2f52302710cacfcc85e3e0bd5f80d20cca039a2a4",
+        "gitBlobSha1": "0fe356816f55f0048c9da6f8c997619ef9a74c5f"
       },
       "predecessor": {
         "bytes": 41923,
@@ -124,22 +124,22 @@
       "inverseEdits": [
         {
           "offset": 7798,
-          "afterBytes": 194,
+          "afterBytes": 382,
           "beforeUtf8": ""
         },
         {
-          "offset": 14603,
-          "afterBytes": 64,
+          "offset": 14791,
+          "afterBytes": 122,
           "beforeUtf8": ""
         },
         {
-          "offset": 18397,
-          "afterBytes": 345,
+          "offset": 18643,
+          "afterBytes": 680,
           "beforeUtf8": ""
         },
         {
-          "offset": 30436,
-          "afterBytes": 64,
+          "offset": 31017,
+          "afterBytes": 95,
           "beforeUtf8": ""
         }
       ]
@@ -4752,9 +4752,9 @@
       "chunkEntriesSha256": "0b583cda08933a8b2e3c45441f029d8e5f3e6f85c412913ce8a0e3da04c1c762",
       "file": "workers-ts/test/admin-system-directory-frontend.test.ts",
       "current": {
-        "bytes": 34153,
-        "sha256": "2801cecdd01bac2bfa8940c6400d00132320befd1351df5c512f09f57f9f3ffa",
-        "gitBlobSha1": "d95b027c2056990c560ff9941fb1bf6d206e07be"
+        "bytes": 34761,
+        "sha256": "1021b148036250b124fef8a102bca8ef4c3c20a2a000e0765d377be6e89d6878",
+        "gitBlobSha1": "32aeca6cb35bd3bf1f1f70fb33f191475302946e"
       },
       "predecessor": {
         "bytes": 32862,
@@ -4764,7 +4764,7 @@
       "inverseEdits": [
         {
           "offset": 32862,
-          "afterBytes": 1291,
+          "afterBytes": 1899,
           "beforeUtf8": ""
         }
       ]
