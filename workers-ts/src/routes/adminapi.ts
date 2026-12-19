@@ -58,6 +58,7 @@ import * as AdminLegacyShortVideo from '@/controllers/api/v1/AdminLegacyShortVid
 import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserProfileController';
 import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
+import * as AdminSupplierDelivery from '@/controllers/api/v1/AdminSupplierDeliveryController';
 import * as AdminLegacyWaybill from '@/controllers/api/v1/AdminLegacyWaybillController';
 import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrderTrackingController';
 import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySelectorController';
@@ -1694,6 +1695,7 @@ adminapiRoutes.get("/supplier/order/no_refund/:id", privateExactAdminRead, admin
 adminapiRoutes.put("/supplier/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.supplierSave);
 adminapiRoutes.get("/supplier/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.supplierForm);
 adminapiRoutes.put("/supplier/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.supplierSave);
+adminapiRoutes.get("/supplier/order/delivery/list", privateExactAdminRead, adminAuth, AdminSupplierDelivery.list);
 adminapiRoutes.get("/supplier/order/sheet_info", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierDefaults);
 adminapiRoutes.get("/supplier/order/expr/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierExpr);
 adminapiRoutes.get("/supplier/order/express/temp", privateExactAdminRead, adminAuth, AdminLegacyWaybill.supplierTemplates);

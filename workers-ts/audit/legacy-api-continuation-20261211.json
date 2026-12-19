@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c18bb5dd3a5dd8c00a6a055f402d7aff7de8c6ddd81b74712224dbd5e7dbc382",
+  "adminRoutesSha256": "a2357fb51e6c7e41aac1f11be886fcc3fb0614078f96c1d6608bc47638900325",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3546,
-    "matched": 1592,
-    "executableMatched": 1571,
+    "ts": 3547,
+    "matched": 1593,
+    "executableMatched": 1572,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 296
+    "actionableMissing": 295
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1621,
-        "matched": 887,
-        "executableMatched": 872,
+        "ts": 1622,
+        "matched": 888,
+        "executableMatched": 873,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 266
+        "actionableMissing": 265
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -333,6 +333,7 @@
         "GET /adminapi/supplier/home/order_channel": "AdminSupplierOrderStatisticsScreen.channel",
         "GET /adminapi/supplier/home/order_type": "AdminSupplierOrderStatisticsScreen.type",
         "GET /adminapi/supplier/home/supplier": "AdminSupplierOrderStatisticsScreen.supplierTable",
+        "GET /adminapi/supplier/order/delivery/list": "AdminSupplierDelivery.list",
         "GET /adminapi/supplier/order/distribution/:id": "AdminLegacyOrderDistribution.supplierForm",
         "GET /adminapi/supplier/order/distribution_info": "AdminLegacySupplierPickingSheet.preview",
         "GET /adminapi/supplier/order/edit/:id": "AdminSupplierOrderEdit.form",
@@ -661,7 +662,6 @@
         "GET /adminapi/store/erp/shop",
         "GET /adminapi/store/store/login/:id",
         "GET /adminapi/store/store/reset_admin/:id",
-        "GET /adminapi/supplier/order/delivery/list",
         "GET /adminapi/supplier/order/hand/batch_delivery",
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/order_dump/:order_id",
@@ -1041,7 +1041,6 @@
           "GET /adminapi/store/erp/shop",
           "GET /adminapi/store/store/login/:id",
           "GET /adminapi/store/store/reset_admin/:id",
-          "GET /adminapi/supplier/order/delivery/list",
           "GET /adminapi/supplier/order/hand/batch_delivery",
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/order_dump/:order_id",

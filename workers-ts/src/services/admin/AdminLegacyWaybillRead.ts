@@ -1,9 +1,8 @@
-import { and, eq, sql } from 'drizzle-orm';
-import { systemSupplier } from '@/models/schema';
+import { requireActiveSupplier, supplierSelector } from './AdminSupplierOrderScope';
 import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
 import { checkedWaybillCatalog, readSheetDefaults, requestedCarrier, templateSource } from '@/services/waybill/LegacyWaybillRead';
-import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
+import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { hasAdminPermission } from './AdminPermissionService';
@@ -35,25 +34,12 @@ export async function platformWaybillTemplates(container: Container, actor: Admi
 // A platform user must deliberately choose a single active supplier. An absent
 // selector never reads the platform's settings, even on a shared carrier.
 const delegated = ['order.manage', 'waybill.manage', 'supplier_directory.view'];
-function supplierSelector(query: URLSearchParams) {
-  const id = query.get('supplier_id');
-  if (!id || query.getAll('supplier_id').length !== 1 || !/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647)
-    throw new ValidateException('请选择供应商');
-  return { type: 'supplier' as const, supplierId: Number(id) };
-}
-async function owner(tx: DbClient, id: number) {
-  const [row] = await tx.select({ id: systemSupplier.id, version: sql<string>`xmin::text` }).from(systemSupplier)
-    .where(and(eq(systemSupplier.id, id), eq(systemSupplier.isDel, 0), eq(systemSupplier.isShow, 1),
-      sql`btrim(${systemSupplier.supplierName})<>''`));
-  if (!row) throw new NotFoundException('供应商不可用');
-  return row;
-}
 
 export function supplierSheetInfo(container: Container, actor: AdminAuthorityActor, query: URLSearchParams) {
   const scope = supplierSelector(query);
   if (query.size !== 1) throw new ValidateException('供应商发件查询参数无效');
   return snapshot(container, actor, 'supplier_waybill_sender.view', async tx => {
-    await owner(tx, scope.supplierId);
+    await requireActiveSupplier(tx, scope.supplierId);
     return readSheetDefaults(tx, scope);
   }, delegated);
 }
@@ -64,7 +50,7 @@ export async function supplierWaybillTemplates(container: Container, actor: Admi
   params.delete('supplier_id');
   const code = requestedCarrier(params);
   return checkedWaybillCatalog(env, () => snapshot(container, actor, 'supplier_waybill_templates.view', async tx => {
-    const supplier = await owner(tx, scope.supplierId);
+    const supplier = await requireActiveSupplier(tx, scope.supplierId);
     return { ...await templateSource(tx, scope, code), supplier };
   }, delegated));
 }

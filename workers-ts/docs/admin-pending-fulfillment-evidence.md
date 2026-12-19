@@ -1,5 +1,9 @@
 # 管理端订单、售后、供应商、运费与门店的待补合同
 
+第七十四批接入第 2467 行 `GET /adminapi/supplier/order/delivery/list`。原表记载的是接入前的证据缺口。组合[平台代查面单的供应商范围](admin-legacy-waybill-read.md)、[供应商自身的配送员目录](../src/services/supplier/SupplierDeliveryList.ts)和[配送员查询](../src/services/order/SupplierDeliveryDirectory.ts)实施受限读取。旧客户端参数全样本缺失，因此明确要求单个 `supplier_id`，不依据请求头推断商家。
+
+[平台入口](../src/controllers/api/v1/AdminSupplierDeliveryController.ts)排除事业部，非超级管理员必须同时具备 `supplier_delivery.view`、订单管理和供应商目录读取权限。核对启用、未删且名称有效的供应商后，在同一只读快照内按 `type=2`、归属、启用、未删除和有效人员编号查总数和倒序分页。只返回 `list,count`，行内只含 `id,uid,wx_name,phone`。默认第 1 页每页 10 条，最多 100 条，偏移至多 10000。禁止缓存和引用来源泄露，无派单或第三方调用。[隔离测试](../test/admin-supplier-delivery-list-http.test.ts)覆盖同号异域、跨供应商、停用、空集、授权撤销及参数拒绝。
+
 第四十六批接入[平台拒绝供应商订单售后](admin-legacy-order-refusal.md#平台拒绝供应商订单售后)的第 2503、2505 行。仅处理同一供应商名下唯一且已预占的待审申请。
 
 第四十五批接入[平台修订供应商手填快递](admin-legacy-order-tracking.md#平台修订供应商手填快递)两项。平台不代入供应商会话，单独核对平台修订权限及供应商、订单和商品归属。
