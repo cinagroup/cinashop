@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "80e98267e71d64a81a43890779c7c4b99a74435f7d00153a4569dc12852e527d",
+  "adminRoutesSha256": "c685a677bd13e3a0e4cca2f834aa65f90fc398ba056b5af63f1f188a46a2436c",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3558,
-    "matched": 1604,
-    "executableMatched": 1583,
+    "ts": 3559,
+    "matched": 1605,
+    "executableMatched": 1584,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 284
+    "actionableMissing": 283
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1633,
-        "matched": 899,
-        "executableMatched": 884,
+        "ts": 1634,
+        "matched": 900,
+        "executableMatched": 885,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 254
+        "actionableMissing": 253
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -259,6 +259,7 @@
         "GET /adminapi/marketing/video/set_recommend/:id/:recommend": "AdminLegacyShortVideo.recommend",
         "GET /adminapi/marketing/video/set_status/:id/:status": "AdminLegacyShortVideo.status",
         "GET /adminapi/marketing/video/take_down/:id": "AdminLegacyShortVideo.takeDown",
+        "GET /adminapi/marketing/video/verify/:id/:verify": "AdminLegacyShortVideo.approve",
         "GET /adminapi/menus": "AdminLegacyHeader.menus",
         "GET /adminapi/menusList": "AdminLegacyHeader.searchMenus",
         "GET /adminapi/order/delivery_order/info/:id": "AdminCityDeliveryRecords.detail",
@@ -612,7 +613,6 @@
         "GET /adminapi/marketing/point_record",
         "GET /adminapi/marketing/video/comment/fictitious/:video_id",
         "GET /adminapi/marketing/video/comment/get_reply/:id",
-        "GET /adminapi/marketing/video/verify/:id/:verify",
         "GET /adminapi/notify/sms/data",
         "GET /adminapi/notify/sms/is_login",
         "GET /adminapi/notify/sms/logout",
@@ -835,7 +835,6 @@
         "admin-video-agent-legacy-evidence.md": [
           "GET /adminapi/marketing/video/comment/fictitious/:video_id",
           "GET /adminapi/marketing/video/comment/get_reply/:id",
-          "GET /adminapi/marketing/video/verify/:id/:verify",
           "POST /adminapi/marketing/video/comment/reply/:id",
           "POST /adminapi/marketing/video/comment/save_fictitious"
         ],

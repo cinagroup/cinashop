@@ -50,6 +50,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/app/wechat/kefu/create', group: 'service', key: 'service_profile.manage', label: '选择客服候选用户和修改客服展示昵称' },
   { path: '/adminapi/app/wechat/kefu/set_status/:id/:status', group: 'service', key: 'service_account_disable.manage', label: '停用未接待客户的离线平台客服账号' },
   { path: '/adminapi/marketing/video/set_recommend/:id/:recommend', group: 'activity', key: 'short_video_curate.manage', label: '管理平台短视频推荐和展示' },
+  { path: '/adminapi/marketing/video/verify/:id/:verify', group: 'activity', key: 'short_video_review.manage', label: '审核平台未展示的独立短视频', method: 'GET' },
   { path: '/adminapi/marketing/video/index', group: 'activity', key: 'short_video.view', label: '查看平台公开短视频' },
   { path: '/adminapi/marketing/video/comment', group: 'activity', key: 'short_video_comment.view', label: '查看平台公开短视频评论' },
   { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
@@ -536,6 +537,13 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(themeWrite)) {
     const suffix = path.slice(themeWrite.length);
     return (suffix === ':status/:type' || /^[1-6]\/color_change$/u.test(suffix)) && method.toUpperCase() === 'PUT' ? 'theme_settings.manage' : null;
+  }
+  const verify = '/adminapi/marketing/video/verify/';
+  if (path.startsWith(verify)) {
+    const tail = path.slice(verify.length);
+    const match = /^([1-9][0-9]{0,9})\/1$/u.exec(tail);
+    const valid = tail === ':id/:verify' || (match && Number(match[1]) <= 2147483647);
+    return valid && method.toUpperCase() === 'GET' ? 'short_video_review.manage' : null;
   }
   const videoAction = /^\/adminapi\/marketing\/video\/(take_down|del|save)\/([^/]+)$/u.exec(path);
   if (videoAction) {

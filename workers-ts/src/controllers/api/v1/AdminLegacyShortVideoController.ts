@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { readShortVideo, type VideoReport } from '@/services/admin/AdminLegacyShortVideoRead';
+import { previewVideoReview, approveVideo } from '@/services/admin/AdminLegacyVideoReview';
 import { removeVideoComment } from '@/services/admin/AdminLegacyVideoModeration';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { privateConfirmedAdminGet } from '@/middleware/private-confirmed-admin-get';
@@ -18,7 +19,35 @@ function report(kind: VideoReport) {
 }
 
 export const list = report('list');
-export const info = report('info');
+const ordinaryInfo = report('info');
+
+function reviewContext(c: Context<AppHonoEnv>) {
+  const raw = c.req.param('id');
+  if (!raw || !/^[1-9][0-9]{0,9}$/u.test(raw) || Number(raw) > 2147483647 ||
+    ['x-tenant-id', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-admin-operation-id',
+      'x-method-override', 'x-http-method-override', 'x-http-method'].some(k => c.req.raw.headers.has(k)))
+    throw new ValidateException('短视频审核范围无效');
+  c.header('Referrer-Policy', 'no-referrer');
+  return { id: Number(raw), actor: { id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '',
+    expiresAt: c.get('socketTokenExp') ?? 0 } };
+}
+export async function info(c: Context<AppHonoEnv>) {
+  if (new URL(c.req.url).search !== '?review=1') return ordinaryInfo(c);
+  const { id, actor } = reviewContext(c);
+  return jsonOk(c, await previewVideoReview(c.get('container'), actor, c.env.APP_KEY, id));
+}
+
+export const confirmReview = privateConfirmedAdminGet('X-Confirm-Marketing-Status', (c, url) => {
+  const { id } = reviewContext(c);
+  if (url.search || url.pathname !== '/adminapi/marketing/video/verify/' + id + '/1' || c.req.param('verify') !== '1')
+    throw new ValidateException('仅支持按版本通过平台短视频审核');
+  return 'video_verify:' + id + ':1';
+});
+
+export async function approve(c: Context<AppHonoEnv>) {
+  const { id, actor } = reviewContext(c);
+  return jsonOk(c, await approveVideo(c.get('container'), actor, c.env.APP_KEY, id, c.req.header('X-Admin-Revision')));
+}
 export const comments = report('comments');
 export const replies = report('replies');
 

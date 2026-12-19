@@ -2184,6 +2184,7 @@ adminapiRoutes.delete("/marketing/full-gifts/:id", adminAuth, AdminFullGift.remo
 
 // Independent issuers: copying creates a new definition, never edits the source.
 adminapiRoutes.get("/marketing/coupon-issues", adminAuth, AdminCouponIssue.list);
+adminapiRoutes.get("/marketing/video/verify/:id/:verify", AdminLegacyShortVideo.confirmReview, adminAuth, AdminLegacyShortVideo.approve);
 adminapiRoutes.get("/marketing/video/set_recommend/:id/:recommend", AdminLegacyShortVideo.confirmRecommendation, adminAuth, AdminLegacyShortVideo.recommend);
 adminapiRoutes.get("/marketing/video/set_status/:id/:status", AdminLegacyShortVideo.confirmVisibility, adminAuth, AdminLegacyShortVideo.status);
 adminapiRoutes.post("/marketing/video/save/:id", privateExactAdminWrite, adminAuth, AdminLegacyShortVideo.save);

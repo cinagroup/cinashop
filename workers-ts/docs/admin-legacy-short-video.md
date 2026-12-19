@@ -63,3 +63,12 @@
 * 不接受查询参数。UTF-8 JSON 对象最多 8192 字节，只收 revision 和 desc、sort 中至少一项。sort 是非负 int32。desc 最多 4096 字节，禁止首尾空白、控制字符、尖括号及[读取时过滤的常见联系方式](../src/services/admin/AdminShortVideoText.ts)。原文被过滤时禁止写入，避免把脱敏后的空白当成原文覆盖。
 * [保存服务](../src/services/admin/AdminLegacyShortVideoCuration.ts)在事务内锁定配置和目标，复核版本、素材和权限。相同内容不写入。变更后回读两字段并核对其他列摘要，审计只记录编号和字段变更标志，失败一起回滚。成功返回 id、changed 和最新 revision。
 * [合成 HTTP 回归](../test/admin-legacy-video-save-http.test.ts)覆盖权限、输入边界、冲突、无变化、审计失败和商城列表回读。
+
+## 隐藏视频审核通过
+
+[源行 1161](../audit/legacy-route-authority.json)与[签入的 marketing.js](../audit/bargain-records-source-binding-20261027.json)确认 `videoVerify(data)` 使用 GET `/adminapi/marketing/video/verify/:id/:verify`。[商城可见性](../src/services/activity/ShortVideoService.ts)将 1 作为审核通过标志。本次支持从 0 到 1。旧调用样本没有证明其他状态分别表示驳回、撤销或重新提交，这些方向不开放。
+
+1. 普通管理员需同时持有 `short_video_review.manage`、`short_video_curate.manage`、`short_video.view`、`activity.manage`，不能由数字菜单代授新增权限。仅允许总平台身份。普通详情和列表仍不返回隐藏内容。
+2. 显式调用 `GET /adminapi/marketing/video/info/:id?review=1`。这个预览模式要求视频功能开启，目标是隐藏、未推荐、未删除、无商品的总平台内容。只接受可安全显示的非空描述、无播放及互动计数、无评论和用户关联历史、归属明确的本地封面与 MP4。返回临时预览地址和专用版本，不记录播放，不返回对象键。版本绑定操作者、会话、视频和两条素材记录。
+3. 人工确认后带 Bearer、`X-Confirm-Marketing-Status: video_verify:编号:1` 与 `X-Admin-Revision` 请求返回的 GET 路径。拒绝 HEAD、预取、跨站、附加正文、查询及主体覆盖。审批版本不能用于推荐和展示。成功只返回 `id,is_verify,is_show,is_recommend`，后两个仍为 0。该操作不发布视频，不签发展示令牌。
+4. [写事务](../src/services/admin/AdminLegacyVideoReview.ts)锁定开关、视频和素材行，验证审核版本，条件更新 `is_verify` 并记录原值、终值、编号及管理员。写后复核权限、其他列、素材和状态，异常回滚。[合成测试](../test/admin-legacy-video-review-http.test.ts)涵盖门禁、素材替换、撤权、重放、触发器回滚与商城读取隔离，无真实素材访问。
