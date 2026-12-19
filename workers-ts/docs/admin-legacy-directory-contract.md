@@ -29,3 +29,12 @@
 - 使用 `attachment.manage`。路径最后一段只能为字面量 `0`、`1`、`2`。调用端必须使用同源后台 Bearer 和 `X-Admin-Confirmed: upload-way:1`（末位换成路径值）。拒绝 HEAD、预取、导航、跨站、冲突令牌、正文、查询串、编码别名及不支持的操作 ID 或版本声明。所有响应禁止缓存。
 - [实现](../src/services/admin/AdminLegacyDirectoryService.ts)在管理员权限写事务中锁定授权源并复核账号、密码版本、角色和有效期。仅更新本人的 `is_way`，不切换存储或请求网络，不创建上传会话。已是目标值时返回现值且不重复写审计。历史偏好超出枚举时返回 409。变更后记录 `system_log`、复核权限和回读值，失败一并回滚。
 - [合成 HTTP 测试](../test/admin-legacy-upload-way-http.test.ts)使用本地隔离数据库，覆盖三种选择、按人隔离、菜单、确认头、身份及撤权、异常历史值、审计和回读失败。
+
+## 移动图片分类表单
+
+[归档的管理路由](../audit/bargain-records-source-binding-20261027.json)第 664 行的注释和 real_name 均指向移动图片分类表单，对应[路由清单](../audit/legacy-route-authority.json#L6946)的 GET `/adminapi/file/file/move`。[附件客户端](../../view/admin-ts/src/api/attachment.ts#L115)按升序提交 1 至 50 项图片编号和目标 pid，[现有控制器](../src/controllers/system/AttachmentController.ts#L186)也接受 images。未取得旧页面 GET 请求或表单原样，以下是按这些调用证据提供的兼容合同。
+
+- 仅平台管理员，需 attachment.manage。数字 GET 菜单只能推导 attachment.view。GET 与 HEAD 禁止缓存和正文。查询使用 ids 或 images，传逗号分隔的 1 至 50 个不重复正整数，如 `?ids=2,1`。拒绝租户覆盖、额外参数、重复键和前导零。
+- [只读服务](../src/services/admin/AdminLegacyAttachmentMoveForm.ts)在同一快照复核当前会话、权限、平台图库和图片分类。只读 type=1、relation_id=0、module_type=1 的图片。任一图片不可见，整批按未找到处理。只列平台图片分类，最多一万项，原分类、父级或名称异常时整单拒绝。不会读取文件对象或输出路径、令牌等元数据。
+- 返回 title、method、action 和 rules。隐藏字段 ids 已排序；目标 pid 的选项含未分类 0 和当前两层目录，初始 -1 强制先选目标。显式提交至 PUT `/adminapi/file/file/do_move`，例如 `{"ids":[1,2],"pid":11}`。[现有写入事务](../src/services/system/AttachmentService.ts#L1048)重新检查选中项和源、目标分类。表单不锁定资源，不承诺阻止期间其他有效移动。
+- [合成 HTTP 验证](../test/admin-legacy-attachment-move-form-http.test.ts)覆盖两种输入、权限变化、混合选择、坏目录和目标消失，按表单实际 action 与 method 提交并核对仅选中项变更。

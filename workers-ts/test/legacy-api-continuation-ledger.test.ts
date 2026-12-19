@@ -195,6 +195,7 @@ it('checks the original action labels against the archived Admin source as well 
     [554, 'diy/groom_list/:type', '获取推荐不同类型商品'],
     [615, 'export/wechatUser', '微信用户导出'],
     [627, 'export/storeMerchant', '提货点导出'],
+    [664, 'file/file/move', '移动图片分类表单'],
     [1788, 'setting/get_version', '获取版权信息'],
     [2230, 'user/user_level/read/:id', '用户等级详情'],
     [2360, 'refund/refund/:id', '售后订单退款表单'],

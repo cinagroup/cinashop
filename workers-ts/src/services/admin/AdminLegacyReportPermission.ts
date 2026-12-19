@@ -150,6 +150,7 @@ const reads = new Map([
   ['/adminapi/user/member_scan', 'paid_membership.view'],
   ['/adminapi/city', 'config.view'],
   ['/adminapi/file/get/way_data', 'attachment.view'],
+  ['/adminapi/file/file/move', 'attachment.manage'],
   ['/adminapi/order/writeoff/records/:id', 'order.view'],
   ['/adminapi/order/writeOff/cartInfo', 'order.manage'],
   ['/adminapi/setting/notification/index', 'notification.view'],

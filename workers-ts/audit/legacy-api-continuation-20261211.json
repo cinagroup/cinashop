@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "1348286dd1cc8de9d625b821434b855c1e9ec8e515c57b0baedc119423445907",
+  "adminRoutesSha256": "746bd0ebf06bf3d8ebd5f2ce4d6d6d013a448370caa023f46db881a2e244ac14",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3590,
-    "matched": 1636,
-    "executableMatched": 1615,
+    "ts": 3591,
+    "matched": 1637,
+    "executableMatched": 1616,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 252
+    "actionableMissing": 251
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1663,
-        "matched": 929,
-        "executableMatched": 914,
+        "ts": 1664,
+        "matched": 930,
+        "executableMatched": 915,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 224
+        "actionableMissing": 223
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -217,6 +217,7 @@
         "GET /adminapi/export/userRecharge": "AdminLegacyFinanceExport.userRecharge",
         "GET /adminapi/export/wechatUser": "AdminLegacyReferenceExport.wechatUsers",
         "GET /adminapi/file/category/:id": "AdminLegacyDirectory.fileCategory",
+        "GET /adminapi/file/file/move": "AdminLegacyDirectory.moveForm",
         "GET /adminapi/file/get/way_data": "AdminLegacyDirectory.uploadWay",
         "GET /adminapi/file/set/way_data/:is_way": "AdminLegacyUploadWay.save",
         "GET /adminapi/finance/extract": "AdminWithdrawalDirectory.directory",
@@ -623,7 +624,6 @@
         "GET /adminapi/diy/set_default_data/:id",
         "GET /adminapi/download",
         "GET /adminapi/export/memberCard/:id",
-        "GET /adminapi/file/file/move",
         "GET /adminapi/file/remove/qrcode",
         "GET /adminapi/file/scan/image/list/:scan_token",
         "GET /adminapi/file/scan/qrcode",
@@ -876,7 +876,6 @@
           "GET /adminapi/app/routine/info",
           "GET /adminapi/app/routine/syncSubscribe",
           "GET /adminapi/app/wechat/syncSubscribe",
-          "GET /adminapi/file/file/move",
           "GET /adminapi/file/remove/qrcode",
           "GET /adminapi/file/scan/image/list/:scan_token",
           "GET /adminapi/file/scan/qrcode",

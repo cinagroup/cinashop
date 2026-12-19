@@ -586,6 +586,7 @@ adminapiRoutes.put(
 // Source-compatible attachment center backed by the private ASSETS_BUCKET R2 binding.
 adminapiRoutes.get("/file/file", adminAuth, AttachmentController.adminList);
 adminapiRoutes.post("/file/file/delete", adminAuth, AttachmentController.adminDelete);
+adminapiRoutes.get("/file/file/move", privateExactAdminRead, adminAuth, AdminLegacyDirectory.moveForm);
 adminapiRoutes.put("/file/file/do_move", adminAuth, AttachmentController.adminMove);
 adminapiRoutes.put("/file/file/update/:id", adminAuth, AttachmentController.adminRename);
 adminapiRoutes.post("/file/upload", adminAuth, AttachmentController.adminUploadImage);
