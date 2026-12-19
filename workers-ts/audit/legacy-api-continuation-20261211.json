@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "aa2a61682bf1c9233f092c2ef98b167a243193e6b01e2af01731e5336f0c8eb5",
+  "adminRoutesSha256": "71e12faf7eb3602619974a2829898baa4d2797c4c7f19e643608f55e749eca6a",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3569,
-    "matched": 1615,
-    "executableMatched": 1594,
+    "ts": 3573,
+    "matched": 1619,
+    "executableMatched": 1598,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 273
+    "actionableMissing": 269
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1644,
-        "matched": 910,
-        "executableMatched": 895,
+        "ts": 1648,
+        "matched": 914,
+        "executableMatched": 899,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 243
+        "actionableMissing": 239
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -258,6 +258,8 @@
         "GET /adminapi/marketing/seckill/statistics/people/:id": "AdminSeckillStatistics.people",
         "GET /adminapi/marketing/seckill/time_list": "AdminSeckillActivity.timeList",
         "GET /adminapi/marketing/video/comment": "AdminLegacyShortVideo.comments",
+        "GET /adminapi/marketing/video/comment/fictitious/:video_id": "AdminLegacyShortVideo.sampleForm",
+        "GET /adminapi/marketing/video/comment/get_reply/:id": "AdminLegacyShortVideo.currentReply",
         "GET /adminapi/marketing/video/comment/reply/:id": "AdminLegacyShortVideo.replies",
         "GET /adminapi/marketing/video/index": "AdminLegacyShortVideo.list",
         "GET /adminapi/marketing/video/info/:id": "AdminLegacyShortVideo.info",
@@ -444,6 +446,8 @@
         "POST /adminapi/marketing/promotions/save_discount/:type/:id": "AdminLegacyPromotion.saveDiscount",
         "POST /adminapi/marketing/seckill/:id": "AdminSeckillActivity.legacySave",
         "POST /adminapi/marketing/seckill/time/:id": "AdminSeckillTime.legacySave",
+        "POST /adminapi/marketing/video/comment/reply/:id": "AdminLegacyShortVideo.publishReply",
+        "POST /adminapi/marketing/video/comment/save_fictitious": "AdminLegacyShortVideo.publishSample",
         "POST /adminapi/marketing/video/save/:id": "AdminLegacyShortVideo.save",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
@@ -616,8 +620,6 @@
         "GET /adminapi/live/goods/resestAudit/:id",
         "GET /adminapi/login/info",
         "GET /adminapi/marketing/point_record",
-        "GET /adminapi/marketing/video/comment/fictitious/:video_id",
-        "GET /adminapi/marketing/video/comment/get_reply/:id",
         "GET /adminapi/notify/sms/data",
         "GET /adminapi/notify/sms/is_login",
         "GET /adminapi/notify/sms/logout",
@@ -716,8 +718,6 @@
         "POST /adminapi/live/room/add_goods",
         "POST /adminapi/login/secure",
         "POST /adminapi/marketing/point_record/remark/:id",
-        "POST /adminapi/marketing/video/comment/reply/:id",
-        "POST /adminapi/marketing/video/comment/save_fictitious",
         "POST /adminapi/mobile_login",
         "POST /adminapi/notify/sms/captcha",
         "POST /adminapi/notify/sms/config",
@@ -831,12 +831,6 @@
           "GET /adminapi/setting/seckill_data/:id",
           "GET /adminapi/setting/sign_data/:id",
           "GET /adminapi/setting/usermenu_data/:id"
-        ],
-        "admin-video-agent-legacy-evidence.md": [
-          "GET /adminapi/marketing/video/comment/fictitious/:video_id",
-          "GET /adminapi/marketing/video/comment/get_reply/:id",
-          "POST /adminapi/marketing/video/comment/reply/:id",
-          "POST /adminapi/marketing/video/comment/save_fictitious"
         ],
         "admin-wechat-content-legacy-contract.md": [
           "GET /adminapi/app/wechat/code_reply/:id",

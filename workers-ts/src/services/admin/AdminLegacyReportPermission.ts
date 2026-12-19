@@ -43,6 +43,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/marketing/video/save/:id', group: 'activity', key: 'short_video_edit.manage', label: '修改平台短视频描述和排序' },
   { path: '/adminapi/marketing/video/take_down/:id', group: 'activity', key: 'short_video_takedown.manage', label: '强制下架平台视频' },
   { path: '/adminapi/marketing/video/del/:id', group: 'activity', key: 'short_video_delete.manage', label: '删除无关联的平台视频' },
+  { path: '/adminapi/marketing/video/comment/get_reply/:id', group: 'activity', key: 'short_video_reply.manage', label: '查看和更新平台短视频管理员回复' },
+  { path: '/adminapi/marketing/video/comment/fictitious/:video_id', group: 'activity', key: 'short_video_sample.manage', label: '发布带标识的平台短视频示例评论' },
   { path: '/adminapi/marketing/video/comment/:id', group: 'activity', key: 'short_video_moderate.manage', label: '删除无子回复的平台短视频评论' },
   { path: '/adminapi/user/user/extend_info/:id', group: 'user', key: 'user_profile_choices.manage', label: '修改用户自定义单选资料' },
   { path: '/adminapi/agent/stair/order', group: 'distribution', key: 'promoter_orders.view', label: '查看平台推广员下级付款订单' },
@@ -296,6 +298,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/agent/spread', ['PUT', 'promoter_parent.manage']],
   ['/adminapi/agent/stair/delete_spread/:uid', ['PUT', 'promoter_unlink.manage']],
   ['/adminapi/agent/stair/delete_system_spread/:uid', ['PUT', 'promoter_revoke.manage']],
+  ['/adminapi/marketing/video/comment/reply/:id', ['POST', 'short_video_reply.manage']],
   ['/adminapi/agent/give_level', ['POST', 'agent_level_gift.manage']],
   ['/adminapi/agent/config/save_basics', ['POST', 'brokerage_rates.manage']],
   ['/adminapi/marketing/integral_config/save_basics', ['POST', 'integral_settings.manage']],
@@ -566,6 +569,8 @@ export function legacyReportPermission(method: string, path: string): string | n
     if (target === 'del') return method.toUpperCase() === 'DELETE' ? 'short_video_delete.manage' : null;
     return method.toUpperCase() === 'GET' ? 'short_video_takedown.manage' : null;
   }
+  if (path === '/adminapi/marketing/video/comment/save_fictitious')
+    return method.toUpperCase() === 'POST' ? 'short_video_sample.manage' : null;
   const moderation = /^\/adminapi\/marketing\/video\/comment\/([^/]+)$/u.exec(path);
   if (moderation) {
     const id = moderation[1];
@@ -625,7 +630,8 @@ export function legacyReportPermission(method: string, path: string): string | n
   }
   const separator = path.lastIndexOf('/') + 1;
   const prefix = path.slice(0, separator);
-  const template = prefix + (prefix === '/adminapi/user/member_card/index/' ? ':card_batch_id'
+  const template = prefix + (prefix === '/adminapi/marketing/video/comment/fictitious/' ? ':video_id'
+    : prefix === '/adminapi/user/member_card/index/' ? ':card_batch_id'
     : ['/adminapi/user/label/', '/adminapi/agent/stair/delete_system_spread/', '/adminapi/agent/stair/delete_spread/']
       .includes(prefix) ? ':uid' : ':id');
   const dynamic = !reads.has(path) && !writes.has(path) && (reads.has(template) || writes.has(template));

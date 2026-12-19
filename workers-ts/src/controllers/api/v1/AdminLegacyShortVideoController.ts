@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { readShortVideo, type VideoReport } from '@/services/admin/AdminLegacyShortVideoRead';
 import { previewVideoReview, approveVideo } from '@/services/admin/AdminLegacyVideoReview';
+import { AdminLegacyVideoComment } from '@/services/admin/AdminLegacyVideoComment';
 import { removeVideoComment } from '@/services/admin/AdminLegacyVideoModeration';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { privateConfirmedAdminGet } from '@/middleware/private-confirmed-admin-get';
@@ -21,8 +22,7 @@ function report(kind: VideoReport) {
 export const list = report('list');
 const ordinaryInfo = report('info');
 
-function reviewContext(c: Context<AppHonoEnv>) {
-  const raw = c.req.param('id');
+function reviewContext(c: Context<AppHonoEnv>, raw = c.req.param('id')) {
   if (!raw || !/^[1-9][0-9]{0,9}$/u.test(raw) || Number(raw) > 2147483647 ||
     ['x-tenant-id', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-admin-operation-id',
       'x-method-override', 'x-http-method-override', 'x-http-method'].some(k => c.req.raw.headers.has(k)))
@@ -112,4 +112,29 @@ export async function save(c: Context<AppHonoEnv>) {
   return jsonOk(c, await saveVideo(c.get('container'), {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
   }, c.env.APP_KEY, Number(c.req.param('id')), await legacyWriteBody(c.req.raw, 8192)));
+}
+
+function publication(c: Context<AppHonoEnv>, target: string | undefined) {
+  if (new URL(c.req.url).search || c.req.header('x-admin-revision') !== undefined)
+    throw new ValidateException('不接受查询和版本覆盖');
+  const { id, actor } = reviewContext(c, target);
+  return { id, service: new AdminLegacyVideoComment(c.get('container'), actor, c.env.APP_KEY) };
+}
+
+export async function currentReply(c: Context<AppHonoEnv>) {
+  const { id, service } = publication(c, c.req.param('id'));
+  return jsonOk(c, await service.preview(id, false));
+}
+export async function publishReply(c: Context<AppHonoEnv>) {
+  const { id, service } = publication(c, c.req.param('id'));
+  return jsonOk(c, await service.publish(id, await legacyWriteBody(c.req.raw, 4096)));
+}
+export async function sampleForm(c: Context<AppHonoEnv>) {
+  const { id, service } = publication(c, c.req.param('video_id'));
+  return jsonOk(c, await service.preview(id, true));
+}
+export async function publishSample(c: Context<AppHonoEnv>) {
+  const body = await legacyWriteBody(c.req.raw, 4096);
+  const { service } = publication(c, typeof body.video_id === 'number' ? String(body.video_id) : '');
+  return jsonOk(c, await service.publish(0, body));
 }

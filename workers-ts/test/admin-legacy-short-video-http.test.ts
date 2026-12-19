@@ -98,7 +98,12 @@ it('requires explicit read actions, existing marketing authority and an extra co
   for (const [i, path] of names.entries()) {
     const plain = path.split('?')[0];
     for (const verb of ['GET', 'HEAD']) expect(requiredAdminPermission(verb, plain)).toBe(i < 2 ? viewer : moderator);
-    for (const verb of ['POST', 'PUT', 'DELETE']) expect(requiredAdminPermission(verb, plain)).toBeNull();
+    for (const verb of ['POST', 'PUT', 'DELETE']) {
+      if (verb === 'POST' && plain === reply + 11) {
+        expect(requiredAdminPermission(verb, plain)).toBe('short_video_reply.manage');
+        expect((await (await f.request(plain, all, verb, '{}')).json<{ status: number }>()).status).toBe(ApiErrorCode.ERR_AUTH);
+      } else expect(requiredAdminPermission(verb, plain)).toBeNull();
+    }
     for (const role of [null, 'customer', ...denied]) {
       const code = role === null ? ApiErrorCode.ERR_LOGIN : role === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH;
       expect((await get(path, role)).status, path + ' ' + role).toBe(code);

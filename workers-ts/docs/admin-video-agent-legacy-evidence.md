@@ -1,6 +1,8 @@
 # 后台短视频与分销员报表待核合同
 
-以下路径的动词、参数名和控制器来自 `audit/legacy-route-authority.json`。该文件能确定调用入口，不能确定业务字段和授权。以下保留第九批核对时的 21 项缺口。第十九批已接入[名册、下级及两组人数统计](admin-legacy-promoter-directory.md)，第二十四批已接入[公开短视频及评论读取](admin-legacy-short-video.md)，第二十五批已接入[受限推荐及显隐](admin-legacy-short-video.md#推荐和展示)，第二十七批已接入[下级付款订单及同口径统计](admin-legacy-promoter-directory.md#下级付款订单)。第三十二批已接入[无子回复的评论删除](admin-legacy-short-video.md#删除没有子回复的评论)。第五十二批接入[强制下架和软删除](admin-legacy-short-video.md#强制下架与软删除)。第五十三批接入[描述和排序保存](admin-legacy-short-video.md#保存已有视频的描述与排序)。第八十四批补[隐藏视频审核通过](admin-legacy-short-video.md#隐藏视频审核通过)，余 4 条评论操作。以下保留初查时的问题。
+以下路径的动词、参数名和控制器来自 `audit/legacy-route-authority.json`。该文件能确定调用入口，不能确定业务字段和授权。以下保留第九批核对时的 21 项缺口。第十九批已接入[名册、下级及两组人数统计](admin-legacy-promoter-directory.md)，第二十四批已接入[公开短视频及评论读取](admin-legacy-short-video.md)，第二十五批已接入[受限推荐及显隐](admin-legacy-short-video.md#推荐和展示)，第二十七批已接入[下级付款订单及同口径统计](admin-legacy-promoter-directory.md#下级付款订单)。第三十二批已接入[无子回复的评论删除](admin-legacy-short-video.md#删除没有子回复的评论)。第五十二批接入[强制下架和软删除](admin-legacy-short-video.md#强制下架与软删除)。第五十三批接入[描述和排序保存](admin-legacy-short-video.md#保存已有视频的描述与排序)。第八十四批补[隐藏视频审核通过](admin-legacy-short-video.md#隐藏视频审核通过)，当时余 4 条评论操作。以下保留初查时的问题。
+
+第九十批接入[管理员回复和平台示例](admin-legacy-short-video.md#管理员回复和平台示例)四项。原表中 21 个方法和路径均已有业务处理器。下表保留历史调查问题，具体适用范围见各批合同。
 
 ## 短视频管理
 
