@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "a5096b90d84589e31137af9365385cd62ff157feacc71b1498e480f728786a34",
+  "adminRoutesSha256": "341a609dd2203f0b8b56048106ad3906f9c482893d4ee980010000ff05edb2e8",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3597,
-    "matched": 1643,
-    "executableMatched": 1622,
+    "ts": 3598,
+    "matched": 1644,
+    "executableMatched": 1623,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 245
+    "actionableMissing": 244
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1670,
-        "matched": 936,
-        "executableMatched": 921,
+        "ts": 1671,
+        "matched": 937,
+        "executableMatched": 922,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 217
+        "actionableMissing": 216
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -295,6 +295,7 @@
         "GET /adminapi/order/split_order/:id": "AdminLegacyOrderRead.split",
         "GET /adminapi/order/writeOff/cartInfo": "AdminLegacyOrderWriteoff.cartInfo",
         "GET /adminapi/order/writeoff/records/:id": "AdminLegacyOrderWriteoff.records",
+        "GET /adminapi/product/label_cate/:id": "AdminProductLabels.categoryDetail",
         "GET /adminapi/product/product/attrs/:id/:type": "AdminLegacyProductAttributes.typed",
         "GET /adminapi/product/product/check_activity/:id": "AdminLegacyProductActivity.check",
         "GET /adminapi/product/user_label": "AdminLegacyProductSelection.labels",
@@ -652,7 +653,6 @@
         "GET /adminapi/order/refund_integral/:id",
         "GET /adminapi/order/write/form/:id",
         "GET /adminapi/product/copy_config",
-        "GET /adminapi/product/label_cate/:id",
         "GET /adminapi/product/product/get_temp_keys",
         "GET /adminapi/product/product/import_card",
         "GET /adminapi/queue/again/do_queue/:id/:type",
@@ -846,9 +846,6 @@
         ],
         "admin-order-legacy-detail-reads.md": [
           "GET /adminapi/order/kuaidi_coms"
-        ],
-        "admin-product-label-catalog-20261013.md": [
-          "GET /adminapi/product/label_cate/:id"
         ],
         "admin-wechat-kefu-legacy-evidence.md": [
           "GET /adminapi/app/wechat/kefu/chat_list",

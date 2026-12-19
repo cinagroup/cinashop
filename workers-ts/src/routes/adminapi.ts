@@ -529,6 +529,7 @@ adminapiRoutes.get("/product/label/author/attachments/options", adminAuth, Produ
 adminapiRoutes.get("/product/label_cate", adminAuth, AdminProductLabels.categoryList);
 adminapiRoutes.get("/product/label_cate/create", adminAuth, AdminProductLabels.categoryCreateForm);
 adminapiRoutes.get("/product/label_cate/:id/edit", adminAuth, AdminProductLabels.categoryEditForm);
+adminapiRoutes.get("/product/label_cate/:id", privateExactAdminRead, adminAuth, AdminProductLabels.categoryDetail);
 adminapiRoutes.post("/product/label_cate", adminAuth, AdminProductLabels.categoryCreate);
 adminapiRoutes.put("/product/label_cate/:id", adminAuth, AdminProductLabels.categoryUpdate);
 adminapiRoutes.delete("/product/label_cate/:id", adminAuth, AdminProductLabels.categoryDelete);

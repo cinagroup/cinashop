@@ -14,7 +14,7 @@
 - Admin 和 Supplier 第 47 行均指向 `Common/city`。按 `SupplierController.city` 和 `SupplierCompatibilityService.cityChildren` 的 `pid` 及返回字段，在 `AdminLegacyGeographicDefinitionService` 已校验的 `city_area` 即时子项上补 `name`。每项提供 `id,value,pid,level,label,name,parent_name`，有下级时附带懒加载标记。层级、父链、重复子项和 1000 项上限与 `/setting/city/list/:parent_id` 共用。未访问物流树、门店、地址、地图或缓存刷新服务。
 - 上传偏好采用 Admin 与 Supplier 对应目标 `SystemAttachment/getAdminsData`、`AttachmentController.supplierUploadWayData` 和 `uploadType` 的字段。读取本人的 `system_admin.is_way`，0 本地、1 网络、2 扫码。使用当前 `AttachmentService.MAX_IMAGE_BYTES` 和 `R2_IMAGE_TYPE`，不读取对象、存储密钥或其他账号。返回的偏好不表示外部导入或扫码流程已开通。
 - 两个分类详情采用资源路由和已提交目录的单项字段，未验证旧 PHP 逐字节响应。附件以 `view/admin-ts/src/api/attachment.ts`、`adminAttachmentScope()`、`AdminAttachmentCategoryEditFormService` 为依据。仅开放 `type=1,relation_id=0`，有上级时必须是同文件类型的平台根分类。用户标签分类取自 `view/common/labelAuthor.ts`、`AdminUserLabelAuthorService`、`docs/php-ts-user-label-author-20261026.md`。仅开放 `type=relation_id=owner_id=group=0`，上级须同属平台用户标签目录。只投影必要字段，排除企业微信映射、同步状态和其他标签。保留 `create`、`all`、编辑表单和 PUT、DELETE 原处理器。
-- 商品标签分类 `GET /product/label_cate/:id` 仍未接入。`docs/admin-product-label-catalog-20261013.md` 和 `docs/parallel-product-catalog-migration-20261013.md` 明确记载未证实的加密基类继承行为，已有 `/:id/edit` 和列表不足以确认该目标。继续保留其拒绝断言。
+- 商品标签分类 `GET /product/label_cate/:id` 按[独立详情](admin-product-label-catalog-20261013.md#商品标签分组详情)接入。未证实的继承行为仍不授予数字菜单权限。相对规则仍拒绝，实际请求需单独授权，用户标签读写权限单独请求均被拒绝。
 
 ## 失败和验证
 

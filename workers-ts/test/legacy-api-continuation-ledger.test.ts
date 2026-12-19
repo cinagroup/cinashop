@@ -201,6 +201,12 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line + 6].trim()).toBe("'delete' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable).toHaveProperty('DELETE ' + url);
   }
+  const productGroup = '/adminapi/product/label_cate/:id';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === productGroup))
+    .toMatchObject({ line: 1610, target: 'v1.product.label.StoreProductLabelCate' });
+  expect(lines[1609]).toContain("Route::resource('label_cate', 'v1.product.label.StoreProductLabelCate')");
+  expect(lines[1611].trim()).toBe("'read' => '获取商品标签分类详情',");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + productGroup]).toBe('AdminProductLabels.categoryDetail');
   const sortProduct = '/adminapi/product/product/set_product/:id';
   expect(routes.admin.find(row => row.method === 'PUT' && row.path === sortProduct)).toMatchObject({ line: 1519, target: 'v1.product.StoreProduct/set_product' });
   expect(lines[1518]).toContain("Route::put('product/set_product/:id', 'v1.product.StoreProduct/set_product')");

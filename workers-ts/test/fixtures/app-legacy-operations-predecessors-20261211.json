@@ -31,6 +31,34 @@
       ]
     },
     {
+      "index": 1823,
+      "chunkStart": 1792,
+      "chunkEntriesSha256": "e281c37ac27ab077af6d796dc973516efe61a28580b29a3e618dcbf8e814e624",
+      "file": "workers-ts/docs/admin-product-label-catalog-20261013.md",
+      "current": {
+        "bytes": 11529,
+        "sha256": "1e125d8f8665606f846308299f8e89f7672e57b1c2e1e5705d6115c9a83f4815",
+        "gitBlobSha1": "94fd763a83dca34229f86dfec1a34cace58d79af"
+      },
+      "predecessor": {
+        "bytes": 9931,
+        "sha256": "a4dcee20728bb76a660fc46e0a23ee5a4c716b2728a40272c9bd5eae97824582",
+        "gitBlobSha1": "cfb547c03c8733e2f6180bc38b29768847ea75b6"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2446,
+          "afterBytes": 366,
+          "beforeUtf8": "资源额外声明 GET `label_cate/:id`，具体控制器与 AuthController 没有 `read`，底层 BaseController 和部分 helper 为 Swoole Loader 密文，继承行为仍未决。本批不据静态缺方法填 retired，也不将新候选详情行为计为已恢复的原 PHP 执行。\n"
+        },
+        {
+          "offset": 10008,
+          "afterBytes": 1521,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 1855,
       "chunkStart": 1824,
       "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
@@ -371,6 +399,29 @@
           }
         ]
       }
+    },
+    {
+      "index": 2384,
+      "chunkStart": 2368,
+      "chunkEntriesSha256": "ad62069eacbb4431f1c459114e7d8c88a05fd9284ae2a53e6fc22ca4716a9bff",
+      "file": "workers-ts/src/controllers/api/v1/AdminProductLabelController.ts",
+      "current": {
+        "bytes": 4354,
+        "sha256": "79735a6d8aea224b4836cdb8ef4c87be4c032b934a13f6452675563bc86c159e",
+        "gitBlobSha1": "b67c0cdd06f9ff524cdb6e8effe6ebb53fa8b1f3"
+      },
+      "predecessor": {
+        "bytes": 4167,
+        "sha256": "6e6af6e5e08932210928e9588da836b39b4127820e2ba4f8e358afe97428b729",
+        "gitBlobSha1": "1ab1aa99509a11b9ba0f431946439bbde7c646c6"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1281,
+          "afterBytes": 187,
+          "beforeUtf8": ""
+        }
+      ]
     },
     {
       "index": 2400,
@@ -1295,6 +1346,39 @@
           "offset": 4093,
           "afterBytes": 335,
           "beforeUtf8": "        await tx.update(systemDise).set({ value: JSON.stringify({ ...saved, level: canonical.level, index: canonical.index }), version,\n"
+        }
+      ]
+    },
+    {
+      "index": 3220,
+      "chunkStart": 3200,
+      "chunkEntriesSha256": "32052d14b6aef8e0046c2e3cce142d312ce3dd8975cae9a25aadb2e5ef5f67ed",
+      "file": "workers-ts/src/services/admin/AdminProductLabelService.ts",
+      "current": {
+        "bytes": 21222,
+        "sha256": "2137910872d092ec680cc8364b4302e05e45a9efec9f28f9d98e653bccf28e5e",
+        "gitBlobSha1": "d033da0bcc2fc59228b92524d20e3b99a4859c19"
+      },
+      "predecessor": {
+        "bytes": 20356,
+        "sha256": "f2ab0966ce149469ef02971397b6c01676c1f3b5e318a66ba9ee5a28fe4ae30f",
+        "gitBlobSha1": "3e7bc94664ca6cab75700edca52ac459ac1ff97e"
+      },
+      "inverseEdits": [
+        {
+          "offset": 828,
+          "afterBytes": 201,
+          "beforeUtf8": "import {acquireAdminAuthorityWriteBarrier} from './AdminAuthorityWriteService';\n"
+        },
+        {
+          "offset": 7649,
+          "afterBytes": 1101,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 9605,
+          "afterBytes": 79,
+          "beforeUtf8": "      const labels = rows.length ? bound(await tx.select().from(storeProductLabel).where(and(scope,inArray(storeProductLabel.labelCate,rows.map(row=>row.id))))\n        .orderBy(sql`sort DESC,id DESC`).limit(MAX_CATALOG_ROWS+1)) : [];\n      const formatted = await this.dto(tx,labels);\n      return { count: total.count,list: rows.map(row=>({ ...categoryDto(row),product_label: formatted.filter(label=>label.label_cate===row.id) })) };\n"
         }
       ]
     },

@@ -26,7 +26,7 @@
 
 源码依据为 `cinashop-php/route/admin.php:1472-1473,1610-1630`；`app/controller/admin/v1/product/label/StoreProductLabelCate.php:39,57,66,92,102,125` 和 `StoreProductLabel.php:37,49,61,72,127,143,160,180,213`；对应 `StoreProductLabelCateServices`、`StoreProductLabelServices`、`CategoryDao` 和标签 model。旧页面 `view/admin/src/pages/product/label/index.vue` 及 `router/modules/product.js:93-97` 指向 `/admin/product/label` 与 `admin-storeProduct-label`；菜单数字绑定以本轮主报告的实际 install SQL 核对为准，不猜测编号。
 
-资源额外声明 GET `label_cate/:id`，具体控制器与 AuthController 没有 `read`，底层 BaseController 和部分 helper 为 Swoole Loader 密文，继承行为仍未决。本批不据静态缺方法填 retired，也不将新候选详情行为计为已恢复的原 PHP 执行。
+资源额外声明 GET `label_cate/:id`，具体控制器与 AuthController 没有 `read`，底层 BaseController 和部分 helper 为 Swoole Loader 密文，继承行为仍未决。第 108 批按照已冻结的资源动作和分组目录实现[独立详情](#商品标签分组详情)，未将未证实的继承行为判为退役或声称已还原原 PHP 执行。
 
 旧第一方页面 `index.vue:332-341,390` 的完整表单始终含 `id`，`api/product.js:682-685` 同时以该值拼保存 URL 并原样提交。旧 POST 保存入口接受可选正文 `id`（新增为 0），先严格校验它与路径 ID 数值一致，再移除该字段送入既有严格业务解析器；冲突、非法 ID 或正文 0 替代已有路径均拒绝。正文不能覆盖 URL，也不放宽其他写入入口或归属字段。注册 HTTP 验证使用含 ID 的完整旧新增／编辑正文，并核验不一致请求没有新增、覆盖或审计副作用。
 
@@ -63,3 +63,12 @@
 普通和 HTTP 使用实际 SQL；HTTP 仅替换连接 factory 为自有夹具，保留真实 JWT、角色、注册路由、控制器及 SQL，不能据此声称独立实际 Hyperdrive。原生证明覆盖真实 SQL 权限、numeric 菜单行锁、并发创建、标签引用 SHARE／UPDATE 竞争、分组删除保护和原子批次。前端测试含真实编译 SFC 的 API／表单／会话事件。主进程按 frontend-testing-debugging 技能以 Playwright 验证桌面 1440×1000、手机 390×844 及服务端撤权，共 9 个流程全部通过，控制台错误为 0；Browser 插件／browser skill未列出，使用已有 Playwright，浏览器 API 为显式合成边界。
 
 真实生产历史数据、最小权限安装状态、R2／Hyperdrive、受限角色完整页面 E2E、维护协调、容量和发布仍开放。没有执行生产 DDL、提交、推送或部署；未修改先前已冻结批次、迁移 checklist 或旧审计结论。
+
+## 商品标签分组详情
+
+[旧路由第 1610 行](../audit/legacy-route-authority.json#L10636)的资源声明将 read 标为“获取商品标签分类详情”。[来源测试](../test/legacy-api-continuation-ledger.test.ts)逐项核对声明和目标。[旧管理端调用](../test/fixtures/php-admin-source/src/api/product.js)能证明列表和编辑表单的使用，未找到单条 read 的原始返回样本。此处采用与分组目录逐字段一致的对象，保留编辑表单原有调用和权限。
+
+- 只接受 `GET /adminapi/product/label_cate/:id` 及同权限的 HEAD。路径为规范正整数，无查询串和正文，响应禁止缓存。
+- 总平台管理员沿用原有规则。普通平台管理员须同时持有 `label.view` 和独立的 `product_label_detail.view`。仅有商品选择、标签管理、用户标签读取或旧数字菜单 1388 都无法读取。商家、事业部账号拒绝。
+- 分组 ID 必须属于 group=2 且 type、relation_id、owner_id 都为 0。返回与列表同一条分组记录，含按 sort 和 id 降序的 product_label，保留隐藏和停用项。分组内标签再次限定平台归属，图标采用同一素材预览规则。空分组返回空数组，非本域和不存在均为 404。超过 2000 条标签返回 503，不截断。
+- [隔离 HTTP 测试](../test/admin-legacy-product-label-detail-http.test.ts)核对完整列表与单条详情、旧菜单隔离、撤权、读取期限、分组及标签双重归属、容量边界和无写入。

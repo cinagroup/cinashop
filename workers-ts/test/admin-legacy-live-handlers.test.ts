@@ -54,10 +54,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[quick]).toBe('AdminProductCategories.quickEdit');
   const sortProduct = 'PUT /adminapi/product/product/set_product/:id';
   expect(ledger.surfaces.admin.addedExecutable[sortProduct]).toBe('AdminLegacyProductQuick.sort');
-  expect(additions).toHaveLength(471);
+  const productGroup = 'GET /adminapi/product/label_cate/:id';
+  expect(ledger.surfaces.admin.addedExecutable[productGroup]).toBe('AdminProductLabels.categoryDetail');
+  expect(additions).toHaveLength(472);
   const original = additions.filter(([key]) => key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
-    && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct);
+    && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup);
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');

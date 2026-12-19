@@ -98,7 +98,12 @@ describe('read-only Common/city, current upload choice, attachment and user labe
     expect(requiredAdminPermission('GET', files + 'create')).toBe(av);
     expect(requiredAdminPermission('GET', labels + 'all')).toBe(lv);
     expect(requiredAdminPermission('GET', labels + 'create')).toBe(lv);
-    expect(requiredAdminPermission('GET', '/adminapi/product/label_cate/32')).toBeNull();
+    // The old numeric rule and user-label roles cannot enter the independent product-group reader.
+    expect(requiredAdminPermission('GET', 'product/label_cate/32')).toBeNull();
+    const productGroup = '/adminapi/product/label_cate/32';
+    expect(requiredAdminPermission('GET', productGroup)).toBe('product_label_detail.view');
+    for (const role of [lv, lm, unrelated, opaque])
+      expect(await read(productGroup, role)).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
     expect((await read(files + '21', attachmentMenu)).status).toBe(200);
     expect(await snapshot()).toEqual(before);
   });

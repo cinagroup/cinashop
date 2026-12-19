@@ -40,6 +40,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/system_out/interface/save/:id', group: 'external_api', key: 'external_catalog.manage', label: '维护外部接口文档和目录', method: 'POST' },
   { path: '/adminapi/setting/system_out/interface/edit_name', group: 'external_api', key: 'external_interface_name.manage', label: '修改平台外部接口显示名', method: 'PUT' },
   { path: '/adminapi/setting/system_out/save', group: 'external_api', key: 'external_account.manage', label: '管理平台对外账号和轮换密钥' },
+  { path: '/adminapi/product/label_cate/:id', group: 'label', key: 'product_label_detail.view', label: '查看平台商品标签分组详情', method: 'GET' },
   { path: '/adminapi/product/product/set_product/:id', group: 'product', key: 'product_sort.manage', label: '快捷修改平台自营商品排序', method: 'PUT' },
   { path: '/adminapi/product/category/set_category/:id', group: 'category', key: 'category_quick.manage', label: '快捷修改平台分类名称或排序', method: 'PUT' },
   { path: '/adminapi/diy/set_status/:id', group: 'dise', key: 'diy_home.manage', label: '切换平台装修首页', method: 'PUT' },
@@ -336,6 +337,13 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  // Keep the existing create form and category writes on their original resolver.
+  const productGroup = /^\/adminapi\/product\/label_cate\/([^/]+)$/u.exec(path);
+  if (productGroup && productGroup[1] !== 'create' && ['GET', 'HEAD'].includes(method.toUpperCase())) {
+    const id = productGroup[1];
+    return id === ':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647)
+      ? 'product_label_detail.view' : null;
+  }
   const groupEdit = /^\/adminapi\/setting\/group\/([^/]+)\/edit$/u.exec(path);
   if (groupEdit) {
     const id = groupEdit[1];
