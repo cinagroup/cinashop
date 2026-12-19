@@ -59,10 +59,44 @@ function reversePricingAudit(source:string):string {
     gitBlobSha1:'ea4e644e91f142ae11ccec64770d71ad65ef5be6'}))throw Error('Pricing audit complete supplier label source differs');
   return decodeMembershipAuditBytes(previous);
 }
-export const isAdminStoreCheckpointHistoricalSource=(file:string):boolean=>file===pricingFile||files.includes(file);
+interface ObservedInverse {
+  current:Image;predecessor:Image;
+  inverseEdits:{offset:number;afterBytes:number;beforeUtf8:string}[];
+}
+// Shared with the App digest reader so both views verify the same bytes.
+export function applyObservedInverse(native:Uint8Array,row:ObservedInverse,label:string):Buffer{
+ if(!matches(native,row.current))throw Error('App '+label+' complete current source differs');
+ const parts:Uint8Array[]=[];
+ let cursor=0;
+ for(const {offset,afterBytes,beforeUtf8} of row.inverseEdits){
+  if(!Number.isSafeInteger(offset)||!Number.isSafeInteger(afterBytes)||offset<cursor||afterBytes<0
+    ||offset+afterBytes>native.length||(!afterBytes&&!beforeUtf8))
+   throw Error('App '+label+' inverse boundaries differ');
+  parts.push(native.subarray(cursor,offset),Buffer.from(beforeUtf8));
+  cursor=offset+afterBytes;
+ }
+ const predecessor=Buffer.concat([...parts,native.subarray(cursor)]);
+ if(!matches(predecessor,row.predecessor))throw Error('App '+label+' complete predecessor source differs');
+ return predecessor;
+}
+// 08ad0c49 added optimistic locking to the store service and its HTTP tests.
+// Bind these exact two App inverses separately from unrelated route additions.
+const storeOperations=JSON.parse(decodeMembershipAuditBytes(readFileSync(resolve(import.meta.dirname,
+  '../fixtures/app-legacy-operations-predecessors-20261211.json')))) as {
+  predecessorCommit:string;predecessorTree:string;members:(ObservedInverse&{file:string;index:number})[];
+};
+const storeRows=immutable(storeOperations.members.filter(({index})=>index===3265||index===4175));
+if(storeOperations.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
+  ||storeOperations.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
+  ||sha(JSON.stringify(storeRows))!=='34c07570bdcbb853cd2291dd3ae78ebdab65adfe8962944f96d34ceb5819f349')
+  throw Error('Store directory historical input scope differs');
+export const isAdminStoreCheckpointHistoricalSource=(file:string):boolean=>
+  file===pricingFile||files.includes(file)||storeRows.some(row=>row.file===file);
 export function reverseAdminStoreCheckpointSource(file:string,source:string,candidate=adminStoreCheckpointSourceBinding):string {
   inventory(candidate);
   if(file===pricingFile)return reversePricingAudit(source);
+  const store=storeRows.find(row=>row.file===file);
+  if(store)return decodeMembershipAuditBytes(applyObservedInverse(Buffer.from(source,'utf8'),store,'store directory'));
   const row=candidate.sources.find(item=>item.file===file);
   if(!row)throw Error('Admin Store checkpoint predecessor source absent');
   const current=Buffer.from(source,'utf8');

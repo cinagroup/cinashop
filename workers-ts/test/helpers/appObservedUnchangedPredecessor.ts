@@ -3,7 +3,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
+import {applyObservedInverse,reverseAdminStoreCheckpointSource} from './adminStoreCheckpointSourceBinding';
 import {projectMigrationMergeInput} from './providerHistoricalInputs';
 import {decodeMembershipAuditBytes,membershipLiveAuditProof,reverseMembershipAuditInput} from './membershipAuditReaderSourceBinding';
 import {projectReviewedRouteTailReportSource} from './reviewedRouteTailReportSources';
@@ -285,18 +285,7 @@ const editedMember = (file:string,chunkStart:number) =>
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
- if(!matches(native,row.current))throw Error('App '+label+' complete current source differs');
- const parts:Uint8Array[]=[];
- let cursor=0;
- for(const {offset,afterBytes,beforeUtf8} of row.inverseEdits){
-  if(!Number.isSafeInteger(offset)||!Number.isSafeInteger(afterBytes)||offset<cursor||afterBytes<0
-    ||offset+afterBytes>native.length||(!afterBytes&&!beforeUtf8))
-   throw Error('App '+label+' inverse boundaries differ');
-  parts.push(native.subarray(cursor,offset),Buffer.from(beforeUtf8));
-  cursor=offset+afterBytes;
- }
- const predecessor=Buffer.concat([...parts,native.subarray(cursor)]);
- if(!matches(predecessor,row.predecessor))throw Error('App '+label+' complete predecessor source differs');
+ const predecessor=applyObservedInverse(native,row,label);
  if(row.file===menuService.file&&row!==menuService){
   if(row.index!==menuService.index||row.chunkStart!==menuService.chunkStart||row.priorSelection)
    throw Error('App user center menu predecessor scope differs');
