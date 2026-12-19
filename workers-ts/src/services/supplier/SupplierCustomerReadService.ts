@@ -1,8 +1,8 @@
-import { and, eq, gt, gte, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, inArray, isNull, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
-import { storeOrder as order, supplierFlowingWater as flow, supplierTransactions as trade, user } from '@/models/schema';
+import { storeProduct as product, storeProductLog as log, storeOrder as order, supplierFlowingWater as flow, supplierTransactions as trade, user } from '@/models/schema';
 import { NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
-import { supplierCustomerReadGrants, supplierReferralReadGrants } from './SupplierPermissionService';
+import { supplierCustomerReadGrants, supplierReferralReadGrants, supplierVisitReadGrants } from './SupplierPermissionService';
 import { boundedOrderCartRows, parseSupplierSnapshot, supplierReadSnapshot, supplierSnapshotObject } from './SupplierReadSupport';
 import { assertSupplierVideoAuthority, type SupplierVideoActor } from './SupplierVideoAuthority';
 
@@ -142,5 +142,47 @@ export function readSupplierReferrals(container: Container, actor: SupplierVideo
       .sort((a, b) => b.last_pay_time - a.last_pay_time || b.uid - a.uid);
     await assertSupplierVideoAuthority(db, actor, supplierReferralReadGrants);
     return { list: matches.slice((page - 1) * limit, page * limit), count: matches.length, page, limit };
+  });
+}
+
+export function readSupplierVisits(container: Container, actor: SupplierVideoActor, uid: number,
+  { page, limit }: { page: number; limit: number }) {
+  return supplierReadSnapshot(container, async db => {
+    await assertSupplierVideoAuthority(db, actor, supplierVisitReadGrants);
+    if (uid >= 1_000_000_000) throw missing();
+    const [buyer] = await db.select({ uid: user.uid }).from(user).where(and(eq(user.uid, uid), eq(user.isDel, 0),
+      isNull(user.deleteTime), eq(user.status, 1)));
+    if (!buyer) throw missing();
+    try { await payments(db, actor.supplierId, uid); }
+    catch (error) {
+      if (error instanceof ValidateException) throw missing();
+      throw error;
+    }
+    // Match the exact event, not the throttled user/product aggregate. A
+    // transfer cannot expose the old visits or the new supplier's catalog.
+    const scope = and(eq(log.uid,uid), eq(log.type,'visit'), eq(log.visitNum,1), isNull(log.deleteTime),
+      eq(product.type,2), eq(product.relationId,actor.supplierId), eq(product.isDel,0),
+      sql`EXISTS (SELECT 1 FROM public.supplier_product_visit_v1 v
+        WHERE v.supplier_id=${actor.supplierId} AND v.uid=${uid} AND v.log_id=${log.id}
+          AND v.product_id=${log.productId} AND v.visited_at=${log.addTime}
+          AND v.log_version=${log}.xmin::text)`);
+    const join = eq(product.id,log.productId);
+    const [total] = await db.select({ count:sql<number>`count(distinct ${log.productId})::int` })
+      .from(log).innerJoin(product,join).where(scope);
+    const latest = sql<number>`max(${log.addTime})::int`;
+    const list = await db.select({ product_id:log.productId, store_name:product.storeName, add_time:latest,
+      visit_count:sql<number>`count(*)::int` }).from(log).innerJoin(product,join).where(scope)
+      .groupBy(log.productId,product.storeName).orderBy(desc(latest),desc(log.productId))
+      .offset((page - 1) * limit).limit(limit);
+    await assertSupplierVideoAuthority(db, actor, supplierVisitReadGrants);
+    return { list, count:total.count, page, limit };
+  }).catch((error: unknown) => {
+    let cause = error;
+    for (let depth = 0; depth < 5 && cause && typeof cause === 'object'; depth++) {
+      if ('code' in cause && ['42P01','42703','42501','57014'].includes(String(cause.code)))
+        throw new ServiceUnavailableException('顾客商品足迹暂不可用');
+      cause = 'cause' in cause ? cause.cause : undefined;
+    }
+    throw error;
   });
 }

@@ -8,6 +8,7 @@ import { readMembershipContinuityHistoricalFile, readRechargeRefundPredecessorFi
 
 const require = createRequire(import.meta.url);
 const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierInvoiceRoutePredecessor: invoice,
+  projectSupplierVisitPredecessor: visits,
   projectSupplierVideoPredecessor: video,
   projectSupplierOrderArchivePredecessor: archive,
   projectSupplierIntegralRefundPredecessor: integral,
@@ -18,6 +19,7 @@ const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierIn
   projectSupplierIssuedLabelRoutePredecessor: issued,
   projectSupplierReceiptRoutePredecessor: receipt, projectSupplierFulfillmentRoutePredecessor: fulfillment,
   projectSupplierCopyrightRoutePredecessor: copyright, projectSupplierRefusalRoutePredecessor: refusal, projectSupplierWaybillRoutePredecessor: waybill }: {
+  projectSupplierVisitPredecessor: (name: string, source: string) => string;
   projectSupplierVideoPredecessor: (name: string, source: string) => string;
   projectSupplierOrderArchivePredecessor: (name: string, source: string) => string;
   projectSupplierIntegralRefundPredecessor: (name: string, source: string) => string;
@@ -71,7 +73,10 @@ describe('exact Supplier-owned metadata route successor', () => {
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-integral-refund-route-predecessor-20261219.json')))).toBe('302526d544946b977390f28f0194fc88dc3608b145e5db89c3d0a2e932af9b11');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-order-archive-route-predecessor-20261219.json')))).toBe('76ca8618b01f1649bc5e482e9bf4e389133c0416daf4649e988ce299d3202f27');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-video-grant-route-predecessor-20261219.json')))).toBe('4a8011d4cf3b05f10922335f7e95448119b5249bd784d894717c1ec12cd65c1d');
-    expect(sha(current)).toBe('25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe');
+    expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-visit-route-predecessor-20261219.json')))).toBe('bce35e5c8503bf77ba5b7632e86ae1d390d03ff52f176fe030febd127885aa06');
+    expect(sha(current)).toBe('eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da');
+    expect(() => visits(route, current.replace('SupplierCustomerRead.visits', 'SupplierCustomerRead.detail'))).toThrow();
+    expect(sha(visits(route, current))).toBe('25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe');
     expect(sha(video(route, current))).toBe('46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528');
     expect(sha(archive(route, current))).toBe('1cb39411572a816606417212aa5b9a24e4519b8d33a5a773b7a8b474d4635cad');
     expect(sha(integral(route, current))).toBe('36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48');

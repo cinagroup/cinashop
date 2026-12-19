@@ -183,9 +183,20 @@ if (video.schema !== 'supplier-video-grant-route-predecessor/v1' || video.source
     video.controller.inverseEdits.length !== 6 || video.source.inverseEdits.length !== 3)
   throw Error('Supplier video grant predecessor scope differs');
 
+const visitsRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-visit-route-predecessor-20261219.json'));
+if (sha(visitsRaw) !== 'bce35e5c8503bf77ba5b7632e86ae1d390d03ff52f176fe030febd127885aa06') throw Error('Supplier visit proof differs');
+const visits = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(visitsRaw));
+if (visits.schema !== 'supplier-visit-route-predecessor/v1' || visits.source.file !== file ||
+    visits.predecessorCommit !== 'd99fee4af7e5421feed26c1a31ce67d0bffeecce' ||
+    visits.predecessorTree !== '9ce6b97f01d5d250a97c2ff2a6303f2de957e16e' ||
+    JSON.stringify(visits.source.predecessor) !== JSON.stringify(video.source.current) ||
+    visits.source.inverseEdits.length !== 1) throw Error('Supplier visit predecessor scope differs');
+function projectSupplierVisitPredecessor(name, source) {
+  return name === file ? restore(visits.source, source) : source;
+}
 function projectSupplierVideoPredecessor(name, source) {
   if (name === video.controller.file) return restore(video.controller, source);
-  return name === file ? restore(video.source, source) : source;
+  return name === file ? restore(video.source, projectSupplierVisitPredecessor(name, source)) : source;
 }
 function projectSupplierOrderArchivePredecessor(name, source) {
   return name === file ? restore(archive.source, projectSupplierVideoPredecessor(name, source)) : source;
@@ -247,4 +258,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierVideoPredecessor, projectSupplierOrderArchivePredecessor, projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierVisitPredecessor, projectSupplierVideoPredecessor, projectSupplierOrderArchivePredecessor, projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

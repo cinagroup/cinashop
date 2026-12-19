@@ -87,7 +87,7 @@ export async function detail(c: C) {
   const svc = new StoreProductService(c.get("container"), c.env);
   const info = await svc.getProductDetail(id, uid, type);
   c.executionCtx.waitUntil(
-    new ProductExperienceService(c.get("container"))
+    new ProductExperienceService(c.get("container"), { id: info.id, type: info.type, relationId: info.relationId })
       // PHP's normal-product ProductLogJob passes the product id into the
       // legacy store_visit.cate_id slot. Preserve that odd contract so copied
       // and newly written aggregates remain comparable.

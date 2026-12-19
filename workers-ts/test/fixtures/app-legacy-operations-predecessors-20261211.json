@@ -1048,6 +1048,142 @@
       ]
     },
     {
+      "index": 2454,
+      "chunkStart": 2432,
+      "chunkEntriesSha256": "e81e4fa22d78dfee02b04f029e4f3f84e9c4cbe3c09be7a80631c7ad968d2149",
+      "file": "workers-ts/src/controllers/api/v1/NewcomerController.ts",
+      "current": {
+        "bytes": 2456,
+        "sha256": "c09d2267f83ded27dd454b79e0b08efbb14ea489dd67b46c1d7cecf4362a9c05",
+        "gitBlobSha1": "c38fbc7236d66f00061f6b67af3a8f3438e16d30"
+      },
+      "predecessor": {
+        "bytes": 2304,
+        "sha256": "99ec9ecc7a8ee77c89127c8fa243c0abf6218b621fcc9bf741d84854e70e4bcf",
+        "gitBlobSha1": "4f75968cd4d12d5838de726e1077521017d184d7"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1118,
+          "afterBytes": 162,
+          "beforeUtf8": "    const productId = Number((data.storeInfo as { product_id?: number } | undefined)?.product_id ?? 0);\n"
+        },
+        {
+          "offset": 1337,
+          "afterBytes": 151,
+          "beforeUtf8": "        new ProductExperienceService(c.get(\"container\"))\n"
+        }
+      ]
+    },
+    {
+      "index": 2462,
+      "chunkStart": 2432,
+      "chunkEntriesSha256": "e81e4fa22d78dfee02b04f029e4f3f84e9c4cbe3c09be7a80631c7ad968d2149",
+      "file": "workers-ts/src/controllers/api/v1/ProductController.ts",
+      "current": {
+        "bytes": 16974,
+        "sha256": "9ce8a9a45048f92ed4d2ce7703ccc9c8d0b1535b98a03180febee2ad03512ce7",
+        "gitBlobSha1": "d54e3324fe8ea3d1529c9ec3d2433006ad801451"
+      },
+      "predecessor": {
+        "bytes": 16911,
+        "sha256": "dbd2fbdde6f1cb88a6d173ad977dd3d65ef826b11e33b6693374c1e1517e9bf9",
+        "gitBlobSha1": "dd2d33909fad08c850d1526686539796784a9eaa"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4906,
+          "afterBytes": 116,
+          "beforeUtf8": "    new ProductExperienceService(c.get(\"container\"))\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+        "current": {
+          "bytes": 16911,
+          "sha256": "dbd2fbdde6f1cb88a6d173ad977dd3d65ef826b11e33b6693374c1e1517e9bf9",
+          "gitBlobSha1": "dd2d33909fad08c850d1526686539796784a9eaa"
+        },
+        "predecessor": {
+          "bytes": 14343,
+          "sha256": "e01854884135be64c46e07de3c45eede39ecda384bb2e944629cf9127b3ca6a7",
+          "gitBlobSha1": "1998b20c6c58cbaf43d7e1c879835ce429ae3317"
+        },
+        "inverseEdits": [
+          {
+            "offset": 699,
+            "afterBytes": 92,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 880,
+            "afterBytes": 207,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 1531,
+            "afterBytes": 58,
+            "beforeUtf8": "import { withTx } from '@/lib/di';\n"
+          },
+          {
+            "offset": 1777,
+            "afterBytes": 256,
+            "beforeUtf8": "import { renderProductPictures } from '@/services/activity/ProductAssetPolicy';\n"
+          },
+          {
+            "offset": 3043,
+            "afterBytes": 165,
+            "beforeUtf8": "  const q = c.req.query();\n"
+          },
+          {
+            "offset": 3244,
+            "afterBytes": 35,
+            "beforeUtf8": "    ...publicCategoryQuery(new URL(c.req.url).searchParams),\n"
+          },
+          {
+            "offset": 3346,
+            "afterBytes": 0,
+            "beforeUtf8": "    brand_id: q.brand_id,\n    store_label_id: q.store_label_id,\n"
+          },
+          {
+            "offset": 3515,
+            "afterBytes": 0,
+            "beforeUtf8": "    ids: q.ids,\n"
+          },
+          {
+            "offset": 3869,
+            "afterBytes": 70,
+            "beforeUtf8": "  const { list, count } = await svc.getGoodsList(params, uid);\n"
+          },
+          {
+            "offset": 8830,
+            "afterBytes": 236,
+            "beforeUtf8": "  return jsonOk(c, await new PublicCatalogService(c.get(\"container\"), c.env).searchFilter(catalogParams(c)));\n"
+          },
+          {
+            "offset": 9154,
+            "afterBytes": 234,
+            "beforeUtf8": "  const type = Number(c.req.param(\"type\"));\n  const rank = type === 2 ? \"star\" : type === 3 ? \"collect\" : \"sales\";\n  return jsonOk(c, await new PublicCatalogService(c.get(\"container\"), c.env)\n    .recommend(c.get(\"uid\") ?? 0, { rank, limit: 8 }));\n"
+          },
+          {
+            "offset": 10738,
+            "afterBytes": 78,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 12388,
+            "afterBytes": 1522,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 14284,
+            "afterBytes": 319,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 2465,
       "chunkStart": 2464,
       "chunkEntriesSha256": "e418273fe38c60e058aa183bfea50001f9e69d665cdb6c7c0d39d9964a9583ba",
@@ -1313,9 +1449,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 31932,
-        "sha256": "25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe",
-        "gitBlobSha1": "af74f63bbb1e721bf9676a3f2c1750f848edfd31"
+        "bytes": 32008,
+        "sha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
+        "gitBlobSha1": "84b410742172d65c3c94b83ac5fee723789afeb6"
       },
       "predecessor": {
         "bytes": 27477,
@@ -1370,11 +1506,11 @@
         },
         {
           "offset": 27066,
-          "afterBytes": 691,
+          "afterBytes": 767,
           "beforeUtf8": ""
         },
         {
-          "offset": 28079,
+          "offset": 28155,
           "afterBytes": 476,
           "beforeUtf8": ""
         }
@@ -3652,6 +3788,44 @@
       ]
     },
     {
+      "index": 3565,
+      "chunkStart": 3552,
+      "chunkEntriesSha256": "e843d1c6c1515d3cfae05903f66b4bed3781cc410b47476ac4710576a3e55409",
+      "file": "workers-ts/src/services/product/ProductExperienceService.ts",
+      "current": {
+        "bytes": 21253,
+        "sha256": "80eced4e8308f8bba4fb65d95baadd5c3888f60c13dbc6dbe99376454a96bc53",
+        "gitBlobSha1": "a80329d5b78b1be7b3f7e4d1ca36ed0aed5bfdec"
+      },
+      "predecessor": {
+        "bytes": 20891,
+        "sha256": "850fac97bb5979ac477c03524e8d5be91c739658d514bff1cbcf516a44019d50",
+        "gitBlobSha1": "143b46680e0a41d97e5e7f3fd1ce1ccf57e1aab5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 420,
+          "afterBytes": 82,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6111,
+          "afterBytes": 102,
+          "beforeUtf8": "  constructor(private readonly container: Container) {}\n"
+        },
+        {
+          "offset": 16971,
+          "afterBytes": 61,
+          "beforeUtf8": "      await tx.insert(storeProductLog).values({\n"
+        },
+        {
+          "offset": 17130,
+          "afterBytes": 231,
+          "beforeUtf8": "      });\n"
+        }
+      ]
+    },
+    {
       "index": 3622,
       "chunkStart": 3616,
       "chunkEntriesSha256": "67c05cf9c88a7b35e16763cda856edae30daaea3b2b1088b09c042ee895baeed",
@@ -3894,9 +4068,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
       "current": {
-        "bytes": 28033,
-        "sha256": "076f29e3d3376b4007c43eaf7ce446d7ef1c5308a3b22d5487fe376408a83df5",
-        "gitBlobSha1": "d33fe13405787228b21574dd8623c3aabbfadb12"
+        "bytes": 28378,
+        "sha256": "e4db06af4dbdf0633956cf133b25ef82d1130476e4449315c74c2f349875a16f",
+        "gitBlobSha1": "50316e9bfbb91eb6d4f2c79122977933a6763ea1"
       },
       "predecessor": {
         "bytes": 21624,
@@ -3906,32 +4080,32 @@
       "inverseEdits": [
         {
           "offset": 1189,
-          "afterBytes": 542,
+          "afterBytes": 640,
           "beforeUtf8": ""
         },
         {
-          "offset": 4613,
-          "afterBytes": 1667,
+          "offset": 4711,
+          "afterBytes": 1805,
           "beforeUtf8": ""
         },
         {
-          "offset": 6505,
-          "afterBytes": 2525,
+          "offset": 6741,
+          "afterBytes": 2627,
           "beforeUtf8": ""
         },
         {
-          "offset": 15071,
+          "offset": 15409,
           "afterBytes": 219,
           "beforeUtf8": ""
         },
         {
-          "offset": 19309,
+          "offset": 19647,
           "afterBytes": 135,
           "beforeUtf8": ""
         },
         {
-          "offset": 22630,
-          "afterBytes": 1394,
+          "offset": 22968,
+          "afterBytes": 1401,
           "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
         }
       ],

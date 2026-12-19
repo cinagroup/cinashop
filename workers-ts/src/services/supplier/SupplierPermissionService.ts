@@ -33,6 +33,7 @@ export const SUPPLIER_PERMISSION_GROUPS: readonly SupplierPermissionGroup[] = [
   { key: "integral_refund", label: "本店补退订单抵扣积分", manage: true, matches: [] },
   { key: "manual_dispatch", label: "本店手动批量发货", manage: true, matches: [] },
   { key: "invoice", label: "本店发票处理", manage: true, matches: [] },
+  { key: "customer_visit", label: "本店付款顾客商品足迹", manage: false, matches: [] },
   { key: "referral", label: "本店直属推广顾客", manage: false, matches: [] },
   { key: "customer", label: "本店付款顾客", manage: false, matches: [] },
   { key: "order", label: "订单管理", path: "/orders", icon: "List", manage: true, matches: ["order/"] },
@@ -115,6 +116,7 @@ function waybillSettingsRead(method: string, route: string) {
   return readMethod(method) && (route === 'order/sheet_info' || route === 'order/express/temp' || route === 'order/expr/temp');
 }
 
+export const supplierVisitReadGrants = [...supplierCustomerReadGrants, 'supplier.product.view', 'supplier.customer_visit.view'] as const;
 export const supplierReferralReadGrants = [...supplierCustomerReadGrants, 'supplier.referral.view'] as const;
 export const supplierInvoiceProcessGrants = ['supplier.invoice.manage', 'supplier.order.manage', 'supplier.finance.manage'] as const;
 const invoiceSetRoute = (path: string) => path === 'order/invoice/set' || path.startsWith('order/invoice/set/');
@@ -138,9 +140,10 @@ function orderRefusalRoute(path: string) {
 export function requiredSupplierPermissions(method: string, routePath: string): string[] | null {
   const route = normalizeSupplierRoute(routePath);
   if (route.startsWith('user/')) {
-    const match = /^user\/(?:user|one_info|spread_list)\/([1-9]\d{0,9}|:id)$/u.exec(route);
-    return readMethod(method) && match && (match[1] === ':id' || Number(match[1]) <= 2147483647)
-      ? [...(route.startsWith('user/spread_list/') ? supplierReferralReadGrants : supplierCustomerReadGrants)] : null;
+    const match = /^user\/(?:user|one_info|spread_list|visit_list)\/([1-9]\d{0,9}|:id)$/u.exec(route);
+    if (!readMethod(method) || !match || (match[1] !== ':id' && Number(match[1]) > 2147483647)) return null;
+    if (route.startsWith('user/visit_list/')) return [...supplierVisitReadGrants];
+    return [...(route.startsWith('user/spread_list/') ? supplierReferralReadGrants : supplierCustomerReadGrants)];
   }
   if (route === manualDispatchRoute || route.startsWith(manualDispatchRoute + '/'))
     return method.toUpperCase() === 'GET' && routePath === '/supplierapi/' + manualDispatchRoute
@@ -386,7 +389,7 @@ function resolveRuleTokensWithMenus(
       }
       // A formerly unknown mutation cannot turn numeric menu IDs into product managers.
       if (path.startsWith('product/category/set_category/')) continue;
-      // Formerly unrecognized customer menus must not confer customer or referral grants.
+      // Formerly unrecognized customer menus must not confer customer, visit or referral grants.
       if (path.startsWith('user/')) continue;
       // Former generic GET menus cannot grant config, dispatch or waybill management.
       const required = waybillSettingsRead(method, path) || (readMethod(method) && (path === 'order/delivery/list' || path.startsWith('order/order_dump/')))

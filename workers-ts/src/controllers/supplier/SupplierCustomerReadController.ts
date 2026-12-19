@@ -1,6 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
-import { readSupplierCustomer, readSupplierReferrals } from '@/services/supplier/SupplierCustomerReadService';
+import { readSupplierCustomer, readSupplierReferrals, readSupplierVisits } from '@/services/supplier/SupplierCustomerReadService';
 import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 import { categoryActor } from './SupplierProductCategoryController';
@@ -27,17 +27,21 @@ function pagination(url: URL) {
   return { page: integer('page', 1, 500), limit: integer('limit', 20, 100) };
 }
 
-async function read(c: C, action: 'user' | 'one_info' | 'spread_list') {
+async function read(c: C, action: 'user' | 'one_info' | 'spread_list' | 'visit_list') {
   const request = c.req.raw, id = c.req.param('id'), headers = request.headers;
   if (!id || !/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647
     || new URL(request.url).pathname !== '/supplierapi/user/' + action + '/' + id || request.url.includes('#')
-    || (action !== 'spread_list' && request.url.includes('?'))
+    || (action !== 'spread_list' && action !== 'visit_list' && request.url.includes('?'))
+    || (action === 'visit_list' && (request.url.endsWith('?') || ['x-http-method-override','x-method-override','x-admin-id']
+      .some(name => headers.has(name))))
     || request.body !== null || (headers.get('content-length') ?? '0') !== '0'
     || ['transfer-encoding', 'content-encoding', 'x-supplier-id', 'x-store-id', 'x-merchant-id', 'x-tenant-id', 'x-uid']
       .some(name => headers.has(name))) throw new ValidateException('请仅指定顾客编号');
   const supplierId = c.get('supplierId'), actor = await categoryActor(c);
   if (!supplierId || supplierId !== c.get('supplierInfo')?.id || actor.id !== c.get('supplierAdminId'))
     throw new AuthException('供应商登录状态有误', ApiErrorCode.ERR_BANNED);
+  if (action === 'visit_list')
+    return jsonOk(c, await readSupplierVisits(c.get('container'), { ...actor, supplierId }, Number(id), pagination(new URL(request.url))));
   if (action === 'spread_list')
     return jsonOk(c, await readSupplierReferrals(c.get('container'), { ...actor, supplierId }, Number(id), pagination(new URL(request.url))));
   return jsonOk(c, await readSupplierCustomer(c.get('container'), { ...actor, supplierId }, Number(id), action === 'user'));
@@ -46,4 +50,5 @@ async function read(c: C, action: 'user' | 'one_info' | 'spread_list') {
 export const detail = (c: C) => read(c, 'user');
 export const summary = (c: C) => read(c, 'one_info');
 
+export const visits = (c: C) => read(c, 'visit_list');
 export const referrals = (c: C) => read(c, 'spread_list');

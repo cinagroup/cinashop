@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，第一百四十三批接入[本店取消订单删除](#本店取消订单删除)，第一百四十七批接入[商品视频上传密钥](product-video-temporary-keys.md)，余 8 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，第一百四十三批接入[本店取消订单删除](#本店取消订单删除)，第一百四十七批接入[商品视频上传密钥](product-video-temporary-keys.md)，第一百五十五批接入[本店付款顾客商品足迹](#本店付款顾客商品足迹)，余 7 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项均已接入
 
@@ -117,7 +117,7 @@
 | 388 | `GET /supplierapi/order/offline_scan` | `v1.order.OtherOrder/offline_scan` | [平台收银码](admin-offline-order-read.md)依赖独立收款主体。缺本店收款归属、允许的码类型、渠道配置与是否生成新码的授权。 |
 | 390 | `GET /supplierapi/order/scan_list` | `v1.order.OtherOrder/scan_list` | [other_order](../src/models/schema/paid_membership.ts)有 store_id 和 staff_id，未见供应商外键。平台 type=3、paid=1 只确定业务状态，无法证明租户隔离。不能把门店 ID 当成供应商 ID。 |
 
-## 顾客资料，4 项中已接入 3 项
+## 顾客资料，4 项均已接入
 
 [平台顾客读取](admin-user-legacy-reads.md)有独立权限和输出约束。[供应商权限表](../src/services/supplier/SupplierPermissionService.ts)没有通用 user 域。订单收件人、供应商自有标签元数据均不能证明可查看跨商户顾客档案。
 
@@ -125,12 +125,12 @@
 | --- | --- | --- | --- |
 | 433 | `GET /supplierapi/user/user/:id` | `user.User/read` | 已接入[本店付款顾客](#本店付款顾客)的基本资料和付款统计。 |
 | 435 | `GET /supplierapi/user/one_info/:id` | `user.User/oneUserInfo` | 已接入[本店付款顾客](#本店付款顾客)的昵称和去重付款次数。 |
-| 437 | `GET /supplierapi/user/visit_list/:id` | `user.User/visitList` | 缺访问发生时的店铺归属及行为读取授权。见[访问归属复核](#访问归属复核)。 |
+| 437 | `GET /supplierapi/user/visit_list/:id` | `user.User/visitList` | 已接入[本店付款顾客商品足迹](#本店付款顾客商品足迹)。缺归属凭据的历史日志仍排除。 |
 | 439 | `GET /supplierapi/user/spread_list/:id` | `user.User/spreadList` | 已接入[本店直属推广顾客](#本店直属推广顾客)。仅返回同时具备本店付款和有效直属归属证据的顾客。 |
 
 ## 访问归属复核
 
-[商品访问写入](../src/services/product/ProductExperienceService.ts#L376)同时记录单次日志与用户商品访问汇总。[两表定义](../src/models/schema/product_relations.ts#L303)都缺访问当时的供应商编号。[平台足迹查询](../src/services/admin/AdminLegacyUserReadService.ts#L105)能核实商品去重、时间排序和分页，但以当前商品归属过滤不足以区分归属变化前后的浏览。[本店付款证明](../src/services/supplier/SupplierCustomerReadService.ts)能核实下单时的商品归属，不能为其他时间的浏览记录证明归属。还需可追溯到访问时点的归属、独立授权与允许返回的字段。继续保留[供应商未授权路由回归](../test/supplier-customer-legacy-http.test.ts)。
+[商品访问写入](../src/services/product/ProductExperienceService.ts#L376)同时记录单次日志与用户商品访问汇总。[两表定义](../src/models/schema/product_relations.ts#L303)都缺访问当时的供应商编号。[平台足迹查询](../src/services/admin/AdminLegacyUserReadService.ts#L105)能核实商品去重、时间排序和分页，但以当前商品归属过滤不足以区分归属变化前后的浏览。[本店付款证明](../src/services/supplier/SupplierCustomerReadService.ts)能核实下单时的商品归属，不能为其他时间的浏览记录证明归属。本次补充独立的访问时点证据、只读权限和返回字段，保留[供应商未授权路由回归](../test/supplier-customer-legacy-http.test.ts)。
 
 ## 供应商确认打印
 
@@ -155,7 +155,7 @@
 - [付款分配](../src/services/order/OrderOutboxService.ts#L785)调用[供应商入账](../src/services/supplier/SupplierFinanceService.ts#L125)。[查询服务](../src/services/supplier/SupplierCustomerReadService.ts)在只读可重复读事务里复核身份，按本店、买家、履约单、支付时间、方式和金额匹配 `P` 前缀的流水和交易。拆单验证付款父单，不把主单和其他供应商子单计入金额。检查商品明细的买家、类型、供应商、数量和快照，未明确归属的旧明细不能单独证明购买关系。
 - `one_info` 返回 `uid`、过滤常见联系方式和登录名后的 `nickname`、按付款主单去重的 `pay_count`。`user` 另含本店履约单数 `order_count`、首次和最近付款秒数 `first_pay_time`、`last_pay_time` 及已核验的原始实付总额 `paid_amount`（两位小数字符串）。此金额未减退款，不能用于供应商结算。不返回平台消费总计、地址、手机号、余额或推广关系。
 - 游客、停用或删除账号、无本店有效凭据和明细归属冲突统一返回业务 404。最多核对 500 单、总计 2000 行、每单 200 行、单快照 64 KiB、合计 8 MiB。超限拒绝返回统计，避免截断后低估。见[隔离的 HTTP 和合成数据库测试](../test/supplier-customer-legacy-http.test.ts)。
-- [访问记录](../src/models/schema/product_relations.ts#L303)缺少访问发生时的供应商归属，单凭商品当前归属不能证明历史访问范围。访问列表仍保留。
+- [访问记录](../src/models/schema/product_relations.ts#L303)缺少访问发生时的供应商归属，单凭商品当前归属不能证明历史访问范围。已有日志不回填归属。
 
 ## 本店直属推广顾客
 
@@ -193,3 +193,14 @@
 3. [事务服务](../src/services/supplier/SupplierOrderArchive.ts)在获取第一把订单结算锁前核对整批订单的本店归属和基本状态。通过后按主键顺序锁定结算和付款边界，并在锁内逐单重新核验。仅接纳本店自有的普通独立快递单，须未付款、已取消、顾客侧已删除并有创建与取消历史。任一行归属混杂、缺证、订单变化、出现支付、发票、售后、拆分、委派或履约痕迹均不提交。成功返回 `ids,count,request_id,replayed`。同键只可重放原账号、原方法和同一组有效凭据。日志和授权在提交前复核。
 4. 每单在 `system_log` 留一条 `supplier_order_archive` 回执，含店铺、操作者、主键、创建秒值、请求键和整个批次的签名。该类型承担持久化用途，须随订单保留。供应商目录读账号需要读取 `type,merchant_id,path` 三列。列表在排序、分页和计数前过滤，普通详情和备注写入同样排除。已付款或恢复为非取消状态的订单不受旧记录遮蔽。订单、顾客和平台删除标志、可独立核对的历史、财务与履约数据均不修改。
 5. [合成 HTTP 测试](../test/supplier-order-archive-http.test.ts)覆盖跨店混批、权限继承、重试、非法输入、撤权、订单和回执篡改回滚、翻页与备注。使用隔离内存数据库，未实测多连接竞争。
+
+## 本店付款顾客商品足迹
+
+[旧清单第 437 行](../audit/legacy-route-authority.json#L16056)记录 `GET /supplierapi/user/visit_list/:id` 指向 `user.User/visitList`。结合[平台商品足迹](../src/services/admin/AdminLegacyUserReadService.ts)和[本店付款顾客](#本店付款顾客)，以用户 UID 为主键，按商品去重。未取得旧响应样本，不承诺原始页面字段完全相同。
+
+- [请求入口](../src/controllers/supplier/SupplierCustomerReadController.ts)仅接受正整数 UID、`page` 和 `limit`。默认第 1 页和每页 20，最多第 500 页和每页 100。拒绝重复参数、主体覆盖、请求正文。GET 和 HEAD 均禁止缓存。
+- [独立查看权](../src/services/supplier/SupplierPermissionService.ts)为 `supplier.customer_visit.view`，还需本店顾客、商品、订单和财务读取权。旧数字菜单不自动授予。只读可重复读事务核对当前操作者、活跃顾客及本店付款双账、订单和全部商品明细，未确认付款关系返回 404。结束前重验身份和期限。
+- [归属写入](../src/services/product/SupplierVisitEvidence.ts)只接受普通商品及新人活动的服务端详情快照。新人活动取基础商品 ID，活动编号仅用于原有汇总。必须是已登录顾客和供应商商品，写入时还需匹配商品、供应商及上架审核状态。请求参数不决定访问归属。访问凭据、单次日志与原有汇总同事务。汇总节流不影响实际访问次数。匿名、无归属及旧历史不作推断。仅有基础商品 ID 的异步秒杀事件不补录供应商。
+- [查询](../src/services/supplier/SupplierCustomerReadService.ts)逐条核对原日志 ID、行版本、UID、商品、时间及未删除状态，再限定当前商品仍属于同一供应商。总数与分页使用相同过滤条件，按最近时间及商品编号降序。`list` 仅含 `product_id`、`store_name`、`add_time` 和 `visit_count`，另返回 `count`、`page` 和 `limit`。不暴露其他店铺、账号、联系方式、原始日志、访问网址或 IP。
+- [客户端](../../view/supplier-ts/src/api/customerVisits.ts)校验响应、分页、唯一商品和会话有效性。没有恢复旧管理页面。[联测](../test/supplier-customer-legacy-http.test.ts)使用签发的合成令牌、内存数据库和真实路由，详情读取使用合成快照，测试归属变动、重复浏览、撤权、回滚和客户端会话切换。
+- [独立维护 SQL](../src/migrations/maintenance/0210_supplier_product_visit.sql)不授予角色权限，不在 HTTP 或启动时执行。凭据表未安装时保留原全局浏览记录，供应商访问接口返回 503。安装后写入身份需要新增表插入和回执读取权限，供应商查询身份需要相关表读取权限。没有连接或修改线上数据库。

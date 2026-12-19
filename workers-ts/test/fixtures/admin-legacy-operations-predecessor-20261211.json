@@ -1162,6 +1162,26 @@
           "beforeBase64": "ICAgIGFzc2V0VXBsb2FkaW5nLnZhbHVlID0gZmFsc2U7Cg=="
         }
       ]
+    },
+    {
+      "file": "workers-ts/src/controllers/api/v1/ProductController.ts",
+      "current": {
+        "bytes": 16974,
+        "sha256": "9ce8a9a45048f92ed4d2ce7703ccc9c8d0b1535b98a03180febee2ad03512ce7",
+        "gitBlobSha1": "d54e3324fe8ea3d1529c9ec3d2433006ad801451"
+      },
+      "predecessor": {
+        "bytes": 16911,
+        "sha256": "dbd2fbdde6f1cb88a6d173ad977dd3d65ef826b11e33b6693374c1e1517e9bf9",
+        "gitBlobSha1": "dd2d33909fad08c850d1526686539796784a9eaa"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4906,
+          "afterBase64": "ICAgIG5ldyBQcm9kdWN0RXhwZXJpZW5jZVNlcnZpY2UoYy5nZXQoImNvbnRhaW5lciIpLCB7IGlkOiBpbmZvLmlkLCB0eXBlOiBpbmZvLnR5cGUsIHJlbGF0aW9uSWQ6IGluZm8ucmVsYXRpb25JZCB9KQo=",
+          "beforeBase64": "ICAgIG5ldyBQcm9kdWN0RXhwZXJpZW5jZVNlcnZpY2UoYy5nZXQoImNvbnRhaW5lciIpKQo="
+        }
+      ]
     }
   ],
   "report": {

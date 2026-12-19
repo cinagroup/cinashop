@@ -9,7 +9,7 @@
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "ce4bfdf42c1aef86a6c104a518beeccf32404c929e4f976a0d1ca5434a70d071",
-  "supplierRoutesSha256": "25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe",
+  "supplierRoutesSha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
     "php": 1904,
@@ -22,12 +22,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3682,
-    "matched": 1725,
-    "executableMatched": 1704,
+    "ts": 3683,
+    "matched": 1726,
+    "executableMatched": 1705,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 163
+    "actionableMissing": 162
   },
   "adminClient": {
     "callSites": 848,
@@ -1006,12 +1006,12 @@
       },
       "after": {
         "php": 182,
-        "ts": 241,
-        "matched": 162,
-        "executableMatched": 162,
+        "ts": 242,
+        "matched": 163,
+        "executableMatched": 163,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 8
+        "actionableMissing": 7
       },
       "addedExecutable": {
         "DELETE /supplierapi/order/del/:id": "SupplierOrderArchive.remove",
@@ -1032,6 +1032,7 @@
         "GET /supplierapi/user/one_info/:id": "SupplierCustomerRead.summary",
         "GET /supplierapi/user/spread_list/:id": "SupplierCustomerRead.referrals",
         "GET /supplierapi/user/user/:id": "SupplierCustomerRead.detail",
+        "GET /supplierapi/user/visit_list/:id": "SupplierCustomerRead.visits",
         "POST /supplierapi/order/dels": "SupplierOrderArchive.batch",
         "POST /supplierapi/order/invoice/set/:id": "SupplierInvoiceProcess.save",
         "PUT /supplierapi/order/no_refund/:id": "SupplierOrderRefusal.save",
@@ -1060,7 +1061,6 @@
         "GET /supplierapi/index",
         "GET /supplierapi/order/offline_scan",
         "GET /supplierapi/order/scan_list",
-        "GET /supplierapi/user/visit_list/:id",
         "POST /supplierapi/ajcheck"
       ],
       "openContractSubsetByDocument": {
@@ -1071,7 +1071,6 @@
           "GET /supplierapi/index",
           "GET /supplierapi/order/offline_scan",
           "GET /supplierapi/order/scan_list",
-          "GET /supplierapi/user/visit_list/:id",
           "POST /supplierapi/ajcheck"
         ]
       }

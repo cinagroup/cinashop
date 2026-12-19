@@ -1,3 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { build } from 'esbuild';
+import { ProductExperienceService } from '@/services/product/ProductExperienceService';
+import { StoreNewcomerService } from '@/services/activity/StoreNewcomerService';
+import { productDetail as newcomerDetail } from '@/controllers/api/v1/NewcomerController';
+import { StoreProductService } from '@/services/product/StoreProductService';
+import { detail as productDetail } from '@/controllers/api/v1/ProductController';
 import { eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -5,7 +12,7 @@ import type { Env } from '@/env';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { createContainerFromDb } from '@/lib/di';
 import { errorHandler } from '@/middleware/error';
-import { storeOrder as order, storeOrderCartInfo as line, supplierFlowingWater as flow, supplierTransactions as trade,
+import { storeProduct, storeProductLog, storeVisit, storeOrder as order, storeOrderCartInfo as line, supplierFlowingWater as flow, supplierTransactions as trade,
   systemAdmin, systemMenus, systemRole, systemSupplier, user } from '@/models/schema';
 import { supplierapiRoutes } from '@/routes/supplierapi';
 import { recordSupplierPayment } from '@/services/supplier/SupplierFinanceService';
@@ -18,6 +25,8 @@ import { financeMemoryPostgres } from './helpers/financePostgres';
 const detail = '/supplierapi/user/user/', summary = '/supplierapi/user/one_info/';
 const grants = ['supplier.customer.view', 'supplier.order.view', 'supplier.finance.view'];
 const spread = '/supplierapi/user/spread_list/', referral = 'supplier.referral.view';
+const visits = '/supplierapi/user/visit_list/', visitKeys = [...grants, 'supplier.product.view', 'supplier.customer_visit.view'];
+const migration = readFileSync('src/migrations/maintenance/0210_supplier_product_visit.sql','utf8');
 const full = grants.join(','), typical = 'supplier.order.manage,supplier.finance.manage';
 const app = new Hono<AppHonoEnv>();
 const tokens = new Map<number, string>();
@@ -27,9 +36,10 @@ let beforeSnapshot: (() => Promise<void>) | undefined, reads = 0;
 
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No provider traffic'));
-  f = await financeMemoryPostgres([systemAdmin, systemMenus, systemRole, systemSupplier, user, order, line, flow, trade],
+  f = await financeMemoryPostgres([systemAdmin, systemMenus, systemRole, systemSupplier, user, order, line, flow, trade, storeProduct, storeProductLog, storeVisit],
     { namespace: 'public' });
   expect(f.isMemory).toBe(true);
+  await f.exec(migration);
   // The lightweight fixture creates columns, not the two payment replay indexes.
   await f.exec('CREATE UNIQUE INDEX sfw_order_id_uq ON supplier_flowing_water(order_id);' +
     'CREATE UNIQUE INDEX stx_order_id_uq ON supplier_transactions(order_id)');
@@ -79,7 +89,7 @@ async function seed(id: number, uid: number, supplierId: number, amount: string,
   await recordSupplierPayment(f.db, row, payTime);
 }
 beforeEach(async () => {
-  for (const table of [line, order, flow, trade, user]) await f.db.delete(table);
+  for (const table of [line, order, flow, trade, user, storeProductLog, storeProduct, storeVisit]) await f.db.delete(table);
   await f.db.update(systemRole).set({ rules: full }).where(eq(systemRole.id, 72));
   await f.db.update(systemAdmin).set({ pwd: '', relationId: 7 }).where(eq(systemAdmin.id, 72));
   await f.db.insert(user).values([6, 7, 8, 9, 1_000_000_001].map(uid => ({ uid, account: 'PRIVATE' + uid,
@@ -147,7 +157,11 @@ it('uses explicit, non-delegable-beyond-self grants and never upgrades historica
     expect(head.headers.get('cache-control')).toContain('no-store');
     expect(await head.text()).toBe('');
   }
-  expect(requiredSupplierPermissions('GET', '/supplierapi/user/visit_list/6')).toBeNull();
+  for (const suffix of ['6',':id']) {
+    for (const method of ['GET','HEAD']) expect(requiredSupplierPermissions(method,visits+suffix)).toEqual(visitKeys);
+    for (const method of ['POST','PUT','DELETE']) expect(requiredSupplierPermissions(method,visits+suffix)).toBeNull();
+  }
+  expect((await read(visits+'6')).status).toBe(ApiErrorCode.ERR_AUTH);
   expect(requiredSupplierPermissions('GET', spread + '6')).toEqual([...grants, referral]);
   expect(requiredSupplierPermissions('HEAD', spread + ':id')).toEqual([...grants, referral]);
   for (const method of ['POST', 'PUT', 'DELETE']) expect(requiredSupplierPermissions(method, spread + '6')).toBeNull();
@@ -301,4 +315,147 @@ it('requires explicit referral scope with all three customer grants and rechecks
   expect((await read(spread + '8', 72, { 'X-Supplier-Id': '8' })).status).toBe(400);
   beforeSnapshot = async () => { await f.db.update(systemRole).set({ rules: full }).where(eq(systemRole.id, 72)); };
   expect((await read(spread + '8')).status).toBe(ApiErrorCode.ERR_AUTH);
+});
+
+async function prepareVisits() {
+  await f.db.update(systemRole).set({ rules:visitKeys.join(',') }).where(eq(systemRole.id,72));
+  await f.db.insert(storeProduct).values([10,11,12,13].map(id=>({
+    id, type:2, relationId:id===12?8:7, isVerify:1, isShow:1, storeName:'商品'+id, image:'PRIVATE', storeInfo:'PRIVATE',
+  })));
+}
+function visit(id:number, time:number, owner=7, uid=6) {
+  return new ProductExperienceService(createContainerFromDb(f.db), {id,type:2,relationId:owner}).recordVisit(uid,id,id,time);
+}
+
+it('attributes only matching authenticated detail events and keeps old, reassigned and deleted history private',async()=>{
+  await prepareVisits();
+  await visit(10,500); await visit(10,501); await visit(11,501); await visit(12,601,8);
+  await visit(13,700,8); await visit(13,710,7,0); await visit(13,720,7,7);
+  await new ProductExperienceService(createContainerFromDb(f.db)).recordVisit(6,13,13,740);
+  await f.db.insert(storeProductLog).values({productId:13,uid:6,visitNum:1,addTime:900});
+  const a = {product_id:11,store_name:'商品11',add_time:501,visit_count:1};
+  const b = {product_id:10,store_name:'商品10',add_time:501,visit_count:2};
+  const before = await f.db.select().from(storeProductLog);
+  expect((await read(visits+'6')).data).toStrictEqual({list:[a,b],count:2,page:1,limit:20});
+  expect((await read(visits+'6?page=2&limit=1',71)).data).toStrictEqual({list:[b],count:2,page:2,limit:1});
+  expect((await read(visits+'6?limit=1&page=3')).data).toStrictEqual({list:[],count:2,page:3,limit:1});
+  expect((await read(visits+'6',81)).data).toMatchObject({list:[{product_id:12}],count:1});
+  expect((await read(visits+'7')).status).toBe(404);
+  expect(await f.db.select().from(storeProductLog)).toEqual(before);
+  await f.db.update(storeProduct).set({relationId:8}).where(eq(storeProduct.id,10));
+  expect((await read(visits+'6',81)).data).toMatchObject({list:[{product_id:12}],count:1});
+  expect((await read(visits+'6')).data).toMatchObject({list:[a],count:1});
+  await visit(10,800,8);
+  expect((await read(visits+'6',81)).data).toMatchObject({list:[{product_id:10,visit_count:1},{product_id:12}],count:2});
+  await f.db.update(storeProductLog).set({deleteTime:new Date()}).where(eq(storeProductLog.productId,11));
+  await f.db.update(storeProduct).set({isDel:1}).where(eq(storeProduct.id,12));
+  expect((await read(visits+'6')).data).toMatchObject({list:[],count:0});
+  expect((await read(visits+'6',81)).data).toMatchObject({list:[{product_id:10}],count:1});
+  await f.db.update(user).set({status:0}).where(eq(user.uid,6));
+  expect((await read(visits+'6')).status).toBe(404);
+});
+
+it('keeps customer visits independent of numeric menus, referral grants, ownership parameters and revoked roles',async()=>{
+  await prepareVisits();
+  await f.db.insert(systemMenus).values({id:105, type:4, authType:2, access:1, methods:'GET',
+    apiUrl:'user/visit_list/:id',uniqueAuth:'supplier.customer_visit.view'});
+  expect(await new SupplierPermissionService(f.db).resolveManyRulePermissionKeys(['105'])).toEqual([[]]);
+  for (const actor of [0,1,2,73,74,75,76,77,78]) expect((await read(visits+'6',actor)).status).not.toBe(200);
+  for (const suffix of ['0','06','-1','2147483648'])
+    expect((await read(visits+suffix)).status,suffix).toBe(ApiErrorCode.ERR_AUTH);
+  for (const suffix of ['%36','6?page=0','6?limit=101','6?page=1&page=1','6?limit=01','6?uid=7','6?supplier_id=8'])
+    expect((await read(visits+suffix)).status,suffix).toBe(400);
+  for (const key of ['X-Supplier-Id','X-Uid','X-Admin-Id','X-HTTP-Method-Override'])
+    expect((await read(visits+'6',72,{[key]:'8'})).status).toBe(400);
+  for (const key of visitKeys) {
+    await f.db.update(systemRole).set({rules:visitKeys.filter(v=>v!==key).concat(referral,'105').join(',')}).where(eq(systemRole.id,72));
+    expect((await read(visits+'6')).status,key).toBe(ApiErrorCode.ERR_AUTH);
+  }
+  await f.db.update(systemRole).set({rules:visitKeys.join(',')}).where(eq(systemRole.id,72));
+  beforeSnapshot = async()=>{ await f.db.update(systemRole).set({rules:full}).where(eq(systemRole.id,72)); };
+  expect((await read(visits+'6')).status).toBe(ApiErrorCode.ERR_AUTH);
+});
+
+it('keeps global histories running before installation and rolls back failed ownership writes atomically',async()=>{
+  await prepareVisits();
+  await f.exec('ALTER TABLE supplier_product_visit_v1 RENAME TO disabled_visits');
+  try {
+    await visit(10,700);
+    expect((await read(visits+'6')).status).toBe(503);
+  } finally { await f.exec('ALTER TABLE disabled_visits RENAME TO supplier_product_visit_v1'); }
+  expect((await read(visits+'6')).data).toMatchObject({list:[],count:0});
+  await f.exec(`CREATE FUNCTION break_visit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$;
+    CREATE TRIGGER break_visit BEFORE INSERT ON supplier_product_visit_v1 FOR EACH ROW EXECUTE FUNCTION break_visit()`);
+  try {
+    await expect(visit(11,750)).rejects.toThrow();
+    expect(await f.db.select().from(storeProductLog)).toHaveLength(1);
+    expect(await f.db.select().from(storeVisit)).toHaveLength(1);
+  } finally { await f.exec('DROP TRIGGER break_visit ON supplier_product_visit_v1; DROP FUNCTION break_visit()'); }
+});
+
+it('passes only the server detail owner through waitUntil and the real supplier client keeps responses session-bound',async()=>{
+  await prepareVisits();
+  const catalog = new Hono<AppHonoEnv>();
+  const pending:Promise<unknown>[] = [];
+  catalog.use('*',async(c,next)=>{ c.set('uid',6); c.set('container',createContainerFromDb(f.db)); await next(); });
+  catalog.get('/product/detail/:id',productDetail);
+  const snapshot = vi.spyOn(StoreProductService.prototype,'getProductDetail')
+    .mockResolvedValueOnce({id:10,type:2,relationId:7})
+    .mockResolvedValueOnce({id:11,type:2,relationId:8});
+  try {
+    for (const id of [10,11]) {
+      const response = await catalog.request('/product/detail/'+id+'?supplier_id=7',{},env,{
+        waitUntil:(work:Promise<unknown>)=>pending.push(work),
+      } as unknown as Parameters<typeof catalog.request>[3]);
+      expect(response.status).toBe(200);
+    }
+    expect(pending).toHaveLength(2);
+    await Promise.all(pending);
+  } finally { snapshot.mockRestore(); }
+  const head = await request(visits+'6',72,undefined,'HEAD');
+  expect(head.status).toBe(200);
+  expect(head.headers.get('cache-control')).toContain('no-store');
+  expect(await head.text()).toBe('');
+  const bundle = await build({entryPoints:['../view/supplier-ts/src/api/customerVisits.ts'],bundle:true,platform:'node',
+    alias:{'@/utils/supplierSession':'../view/supplier-ts/src/utils/supplierSession.ts'},external:['./supplier','./http'],
+    write:false,format:'cjs'});
+  const module = {exports:{} as {customerVisits(uid:number):Promise<unknown>}};
+  const window = new EventTarget();
+  let changed = false;
+  const transport = {apiRequest:async(input:{method:string;url:string;params:Record<string,string>})=>{
+    expect(input.method).toBe('GET');
+    const result = await read('/supplierapi'+input.url+'?'+new URLSearchParams(input.params));
+    expect(result.status).toBe(200);
+    if (changed) window.dispatchEvent(new Event('supplier-session-changed'));
+    return result.data;
+  }};
+  new Function('module','require','window','localStorage',bundle.outputFiles[0].text)(module,
+    (name:string)=>name==='./supplier'?{previewMode:false}:transport, window, {getItem:()=>tokens.get(72)});
+  const client = module.exports.customerVisits;
+  expect(await client(6)).toStrictEqual({list:[{product_id:10,store_name:'商品10',visit_count:1,add_time:expect.any(Number)}],
+    count:1,page:1,limit:20});
+  changed = true;
+  await expect(client(6)).rejects.toThrow('失效');
+  await expect(client(0)).rejects.toThrow('核对');
+});
+
+it('attributes newcomer details by base product and never treats the activity id as a product',async()=>{
+  await prepareVisits();
+  const catalog = new Hono<AppHonoEnv>();
+  const pending:Promise<unknown>[] = [];
+  catalog.use('*',async(c,next)=>{ c.set('uid',6); c.set('container',createContainerFromDb(f.db)); await next(); });
+  catalog.get('/marketing/newcomer/product_detail/:id',newcomerDetail);
+  const snapshot = vi.spyOn(StoreNewcomerService.prototype,'detail')
+    .mockResolvedValueOnce({storeInfo:{id:12,product_id:11,type:2,relation_id:7}});
+  try {
+    const response = await catalog.request('/marketing/newcomer/product_detail/12',{},env,{
+      waitUntil:(work:Promise<unknown>)=>pending.push(work),
+    } as unknown as Parameters<typeof catalog.request>[3]);
+    expect(response.status).toBe(200);
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+  } finally { snapshot.mockRestore(); }
+  expect(await f.db.select({product:storeVisit.productId,cate:storeVisit.cateId}).from(storeVisit)).toEqual([{product:11,cate:12}]);
+  expect((await read(visits+'6')).data).toMatchObject({list:[{product_id:11,store_name:'商品11'}],count:1});
+  expect((await read(visits+'6',81)).data).toMatchObject({list:[],count:0});
 });

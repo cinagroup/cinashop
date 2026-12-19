@@ -1,0 +1,27 @@
+{
+  "schema": "supplier-visit-route-predecessor/v1",
+  "predecessorCommit": "d99fee4af7e5421feed26c1a31ce67d0bffeecce",
+  "predecessorTree": "9ce6b97f01d5d250a97c2ff2a6303f2de957e16e",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 32008,
+      "sha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
+      "gitBlobSha1": "84b410742172d65c3c94b83ac5fee723789afeb6"
+    },
+    "predecessor": {
+      "bytes": 31932,
+      "sha256": "25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe",
+      "gitBlobSha1": "af74f63bbb1e721bf9676a3f2c1750f848edfd31"
+    },
+    "inverseEdits": [
+      {
+        "start": 362,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.get('/user/visit_list/:id', SupplierCustomerRead.visits);\n"
+        ]
+      }
+    ]
+  }
+}

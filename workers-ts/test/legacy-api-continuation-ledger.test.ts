@@ -95,7 +95,16 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(sha(videoRaw)).toBe('4a8011d4cf3b05f10922335f7e95448119b5249bd784d894717c1ec12cd65c1d');
   const video = JSON.parse(decoder.decode(videoRaw)) as typeof waybill;
   expect(video.source.predecessor).toStrictEqual(archives.source.current);
-  expect(video.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const visitsRaw = read('test/fixtures/supplier-visit-route-predecessor-20261219.json');
+  expect(sha(visitsRaw)).toBe('bce35e5c8503bf77ba5b7632e86ae1d390d03ff52f176fe030febd127885aa06');
+  const visits = JSON.parse(decoder.decode(visitsRaw)) as typeof waybill;
+  expect(visits.source.predecessor).toStrictEqual(video.source.current);
+  expect(visits.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(visits.source.inverseEdits).toEqual([{start:362,before:[],
+    after:["supplierapiRoutes.get('/user/visit_list/:id', SupplierCustomerRead.visits);\n"]}]);
+  const visitPath = '/supplierapi/user/visit_list/:id';
+  expect(routes.supplier.find(row => row.path === visitPath && row.method === 'GET'))
+    .toMatchObject({line:437,target:'user.User/visitList'});
   expect(video.source.inverseEdits).toEqual([
     { start: 35, before: [], after: ["import { privateExactAdminRead as exactVideoRead } from '@/middleware/private-exact-admin-read';\n"] },
     { start: 121, before: [], after: ["supplierapiRoutes.use('/product/product/get_temp_keys', exactVideoRead);\n"] },
@@ -264,7 +273,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions, ['GET ' + videoKeys]: 'SupplierVideo.tempKeys' } : name === 'api' ? consumerActions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions, ['GET ' + visitPath]: 'SupplierCustomerRead.visits', ['GET ' + videoKeys]: 'SupplierVideo.tempKeys' } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 3 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);
