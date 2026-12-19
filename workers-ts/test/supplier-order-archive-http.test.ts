@@ -10,10 +10,16 @@ import { customerCityDeliveryBinding, customerCityDeliveryJob, orderWaybillJob, 
   storeOrderOutbox, storeOrderRefund, storeOrderRefundPayment, storeOrderStatus as history, storeOrderWriteoff, storeCart, storeProduct, storeProductAttrValue,
   systemAdmin, systemLog, systemMenus, systemRole, systemSupplier } from '@/models/schema';
 import { supplierapiRoutes } from '@/routes/supplierapi';
+import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
 import { requiredSupplierPermissions, SupplierPermissionService } from '@/services/supplier/SupplierPermissionService';
 import { ApiErrorCode } from '@/utils/errors';
 import { createToken, md5 } from '@/utils/jwt';
 import { financeMemoryPostgres } from './helpers/financePostgres';
+
+vi.mock('@/services/order/OrderBrokerageService', async original => {
+  const service = await original<typeof import('@/services/order/OrderBrokerageService')>();
+  return { ...service, lockOrderSettlement: vi.fn(service.lockOrderSettlement) };
+});
 
 const app = new Hono<AppHonoEnv>();
 const env = { APP_KEY: crypto.randomUUID(), UPSTASH_REDIS_URL: '', UPSTASH_REDIS_TOKEN: '' } as Env;
@@ -137,6 +143,17 @@ it('requires explicit manage permissions, maintains menu inheritance, and scopes
   expect((await single(input, 71)).status).toBe(409);
   expect((await batch([input, await target(15, 81)])).status).toBe(404);
   expect(await snapshot()).toEqual(original);
+});
+
+it('rejects mixed tenants and unavailable IDs before taking any settlement locks', async () => {
+  const a = await target(13), b = await target(14), foreign = await target(15, 81);
+  const lock = vi.mocked(lockOrderSettlement);
+  lock.mockClear();
+  for (const other of [foreign, { ...b, id: 11 }, { ...b, id: 999 }])
+    expect((await batch([a, other])).status).toBe(404);
+  expect(lock).not.toHaveBeenCalled();
+  expect((await batch([b, a])).status).toBe(200);
+  expect(lock.mock.calls.map(([, id]) => id)).toEqual([13, 14]);
 });
 
 it('binds the sorted set, method and key, and rejects stale or altered receipts', async () => {

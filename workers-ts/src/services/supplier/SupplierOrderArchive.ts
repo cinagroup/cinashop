@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { and, eq, inArray, like, or, sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
-import { systemLog } from '@/models/schema';
+import { storeOrder, systemLog } from '@/models/schema';
 import { supplierCancellationEvidence } from '@/services/admin/AdminLegacyOrderDeletion';
 import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
 import type { orderDeletionInput } from '@/services/order/OrderDeletionInput';
@@ -63,6 +63,13 @@ export class SupplierOrderArchive {
     return withSupplierRefundTx(this.container, this.actor, supplierOrderArchiveGrants, true, async db => {
       const load = await this.evidence(db, true);
       const ids = command.orders.map(item => item.id);
+      // Settlement locks are global to the order number space. Reject the
+      // whole batch before taking even one if any ID is outside this shop.
+      // The locked evidence query below repeats the scope and state checks.
+      const candidates = await db.select({ id: storeOrder.id }).from(storeOrder).where(and(
+        inArray(storeOrder.id, ids), eq(storeOrder.supplierId, merchantId), eq(storeOrder.status, -2),
+        eq(storeOrder.paid, 0), eq(storeOrder.isDel, 1), eq(storeOrder.isSystemDel, 0)));
+      if (candidates.length !== ids.length) throw missing();
       for (const id of ids) await lockOrderSettlement(db, id);
       const paths: string[] = [];
       for (const item of command.orders) {

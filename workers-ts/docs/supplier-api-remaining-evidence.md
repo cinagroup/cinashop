@@ -190,6 +190,6 @@
 
 1. 账号同时需要 `supplier.order.manage` 和 `supplier.order_archive.manage`，主账号沿用本店权限。原数字菜单不会自动获得删除权。店铺只取自已验证的供应商登录。`GET /supplierapi/order/info/:id?action=delete` 返回本店编号、订单主键、取消时间、单删路径和版本。普通详情不发版本。
 2. 单删用 `DELETE /supplierapi/order/del/:id`，无正文，`If-Match` 为双引号包裹的版本。批删用 `POST /supplierapi/order/dels`，JSON 只接受 `orders` 数组，含 1 至 20 个互异的 `{id,version}`。两者均需 UUID v4 格式的 `Idempotency-Key`。版本绑定账号、会话、店铺和当前订单、明细、店铺及历史证据。
-3. [事务服务](../src/services/supplier/SupplierOrderArchive.ts)按主键顺序锁定结算和付款边界。仅接纳本店自有的普通独立快递单，须未付款、已取消、顾客侧已删除并有创建与取消历史。任一行归属混杂、缺证、订单变化、出现支付、发票、售后、拆分、委派或履约痕迹均不提交。成功返回 `ids,count,request_id,replayed`。同键只可重放原账号、原方法和同一组有效凭据。日志和授权在提交前复核。
+3. [事务服务](../src/services/supplier/SupplierOrderArchive.ts)在获取第一把订单结算锁前核对整批订单的本店归属和基本状态。通过后按主键顺序锁定结算和付款边界，并在锁内逐单重新核验。仅接纳本店自有的普通独立快递单，须未付款、已取消、顾客侧已删除并有创建与取消历史。任一行归属混杂、缺证、订单变化、出现支付、发票、售后、拆分、委派或履约痕迹均不提交。成功返回 `ids,count,request_id,replayed`。同键只可重放原账号、原方法和同一组有效凭据。日志和授权在提交前复核。
 4. 每单在 `system_log` 留一条 `supplier_order_archive` 回执，含店铺、操作者、主键、创建秒值、请求键和整个批次的签名。该类型承担持久化用途，须随订单保留。供应商目录读账号需要读取 `type,merchant_id,path` 三列。列表在排序、分页和计数前过滤，普通详情和备注写入同样排除。已付款或恢复为非取消状态的订单不受旧记录遮蔽。订单、顾客和平台删除标志、可独立核对的历史、财务与履约数据均不修改。
 5. [合成 HTTP 测试](../test/supplier-order-archive-http.test.ts)覆盖跨店混批、权限继承、重试、非法输入、撤权、订单和回执篡改回滚、翻页与备注。使用隔离内存数据库，未实测多连接竞争。
