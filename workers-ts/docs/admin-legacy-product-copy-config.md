@@ -1,6 +1,6 @@
 # 商品采集接口选择
 
-[旧路由第 1543 行](../audit/legacy-route-authority.json#L10285)指向 `CopyTaobao/getConfig`。[桌面端 product.js 第 237 至 242 行](../audit/product-ensure-author-source-binding-20261026.json#L19)的 `copyConfigApi()` 无参调用 `GET /adminapi/product/copy_config`。商品地址获取与采集入库由[其他操作](../test/fixtures/php-admin-source/src/api/product.js#L244)负责，仍待补。
+[旧路由第 1543 行](../audit/legacy-route-authority.json#L10285)指向 `CopyTaobao/getConfig`。[桌面端 product.js 第 237 至 242 行](../audit/product-ensure-author-source-binding-20261026.json#L19)的 `copyConfigApi()` 无参调用 `GET /adminapi/product/copy_config`。商品地址获取与采集入库由[其他操作](../test/fixtures/php-admin-source/src/api/product.js#L244)负责，采集读取见[一号通商品采集](#一号通商品采集)。
 
 [安装元数据](../audit/product-ensure-author-source-binding-20261026.json#L85)第 8098、8117、8388 行将平台分类 41 标为 `copy_product`，`system_product_copy_type` 的 1 表示一号通，2 表示 99Api。[SystemConfigServices.php 第 151 至 156、1849 至 1852 行](../audit/wechat-base-author-source-binding-20261027.json#L83)只在选项 2 展开 `copy_product_apikey`。
 
@@ -20,3 +20,15 @@
 普通平台管理员需独立 `product_copy_config.view`、`product.manage` 和 `config.view`。数字菜单不代授独立权限，拒绝事业部和门店身份。使用已认证的后台会话，在可重复读的只读事务内复核权限和时限。拒绝查询参数、正文、租户或方法覆盖。禁止缓存，HEAD 无正文。
 
 [合成 HTTP 测试](../test/admin-legacy-product-copy-config-http.test.ts)校验签入的桌面调用、配置元数据和服务源码摘要，覆盖两种服务商、空值、错误配置、权限撤销、敏感字段隔离、无外联与配置不变。
+
+## 一号通商品采集
+
+旧后台第 1547 行的 `POST /adminapi/product/copy` 指向 CopyTaobao/copyProduct。[已签入的 product.js](../audit/product-ensure-author-source-binding-20261026.json)第 248–254 行由 crawlFromApi(data) 获取商品，第 260 行起另用 crawlSaveApi 保存。未取得旧请求的字段样本和完整返回。本次按[一号通商品采集协议](https://api.crmeb.com/docs/商品采集/API/商品采集.html)实现获取资料与规格预览。与现有商城内部商品复制分开处理。
+
+- [控制器](../src/controllers/api/v1/AdminLegacyProductCopyConfigController.ts)要求平台身份。普通角色同时需要 product_collect.manage、product_copy_config.view、product.manage 和 config.view。数字菜单 182 不代授。只有平台分类和选择项能决定服务商，字段显示标志不用于选择服务商。未绑定采集应用、配置异常或选择 99Api 时返回 503，不尝试切换渠道。
+- [管理端调用](../../view/admin-ts/src/api/productCollection.ts)传入最多 2048 字节的 UTF-8 JSON。仅允许 url、request_id 和 confirm。request_id 为小写 UUIDv4。同一次操作使用同一个请求号，confirm 须为“确认有权采集并消耗一号通额度”。[共用校验](../../view/common/productCollection.ts)只接受京东、淘宝、1688 和苏宁的规范 HTTPS 商品详情链接，限固定主机和数字编号。拒绝短链接、附带跟踪参数的链接及店铺地址。旧端调用需要适配确认和请求号。
+- [提供方调用](../src/services/admin/AdminProductCollectionProvider.ts)使用专用 CRMEB_ONEPASS_COPY_ACCESS_KEY、CRMEB_ONEPASS_COPY_SECRET_KEY。按[应用授权](https://api.crmeb.com/docs/应用管理/获取授权TOKEN.html)及[授权头约定](https://api.crmeb.com/docs/快速入门/API概况.html)向固定 HTTPS 服务申请短期令牌，之后只调用一次 copy/goods，正文只含 url。不直连商品站点，不跟随重定向，不重试。两阶段分别限时 5 秒和 15 秒，响应上限为 16 KiB 和 1 MiB。
+- 先在只读快照检查权限、配置版本和既有记录。取令牌后，在管理员写事务中锁定授权和配置，按请求号加事务锁，重新确认权限、配置和请求号。在 system_log 落实 claimed 后才提交采集请求。管理员编号和请求号相同的重试均返回 409。记录只保存请求号、状态和摘要，不写商品资料、链接原文或密钥。不在数据库事务内等待网络响应。
+- 通过检查的回执记 received，调用失败或结果不符记 unknown 并返回 502。未能通过最终权限或配置检查、日志失败或中断时保留 claimed，不能推断是否已经扣费。须核对提供方记录。去重依赖日志保留且限当前管理员和请求号，不能以更换请求号作为自动重试手段。
+- 成功 data 含 request_id、url 和 product。返回标题、简介、关键词、单位、金额、库存、图片引用、规格项及 variants，金额用两位小数字符串，缺失可选数值返回 null。按 items 检查每行规格选择和唯一性。远端返回来源链接时必须与请求一致。不返回远端 HTML、密钥、审核状态或本地商品标识，不下载图片或写入商品。客户端再次检查会话、请求号、来源与商品字段。
+- [合成 HTTP 测试](../test/admin-product-collection-http.test.ts)使用隔离 PostgreSQL 兼容库和模拟上游。未使用实际账号、第三方数据或采集额度。未验证真实多连接竞争和服务商响应。99Api 的请求、`POST product/crawl` 的独立动作以及 `POST product/crawl/save` 的素材和持久化仍待核对。

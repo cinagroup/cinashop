@@ -76,10 +76,17 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 909849, sha256: 'b2c7fb6fcaf601bde8913775cbd683de22a5e340cb673ce7d28616dc90c76753',
-    gitBlobSha1: '72e82c1e9f6713f092317b04f7f990acd696b795',
+    bytes: 910510, sha256: '6a995232b7ad029caa9101de42e5f080afd5017008fb29519c5dd979c2810aac',
+    gitBlobSha1: '8dac11048ceac2a748dcb9023a6a918f7efb7605',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const collectionClient = 'view/admin-ts/src/api/productCollection.ts';
+  const collectionCalls = report.calls.filter(row => row.source === collectionClient);
+  if (collectionCalls.length !== 1 || collectionCalls[0].matchedHandler !== 'AdminLegacyProductCopyConfig.collect'
+    || report.frontendSources.filter(row => row.file === collectionClient).length !== 1) throw Error('Collection client differs');
+  report.calls = report.calls.filter(row => row.source !== collectionClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== collectionClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const archiveClient = 'view/admin-ts/src/api/databaseBackups.ts';
   const archiveCalls = report.calls.filter(row => row.source === archiveClient);
   if (archiveCalls.length !== 1 || archiveCalls[0].matchedHandler !== 'AdminDatabaseCatalog.files'

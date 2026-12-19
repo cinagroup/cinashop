@@ -204,8 +204,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[noticeTemplates]).toBe('AdminOnePassSms.notificationTemplates');
   const archive = 'GET /adminapi/system/backup/file_list';
   expect(ledger.surfaces.admin.addedExecutable[archive]).toBe('AdminDatabaseCatalog.files');
-  expect(additions).toHaveLength(553);
-  const beforeArchive = additions.filter(([key]) => key !== archive);
+  const collection = 'POST /adminapi/product/copy';
+  expect(ledger.surfaces.admin.addedExecutable[collection]).toBe('AdminLegacyProductCopyConfig.collect');
+  expect(additions).toHaveLength(554);
+  const beforeCollection = additions.filter(([key]) => key !== collection);
+  expect(beforeCollection).toHaveLength(553);
+  const beforeArchive = beforeCollection.filter(([key]) => key !== archive);
   expect(beforeArchive).toHaveLength(552);
   const beforeNoticeTemplates = beforeArchive.filter(([key]) => key !== noticeTemplates);
   expect(beforeNoticeTemplates).toHaveLength(551);

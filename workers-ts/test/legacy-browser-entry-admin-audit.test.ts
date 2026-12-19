@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('6fedee6a07a56f06af16787d14778a0f7e81782d94358220e14f300d3f99d84a');
+  expect(sha(prior)).toBe('d89570b9c7d24be4ef513e3c129018a242e595e9a158d7ffca24311c75222c30');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const collectionClient = 'view/admin-ts/src/api/productCollection.ts';
+  expect(current.counts).toStrictEqual({ callSites: 857, pathVariants: 895, registered: 895, executable: 895,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === collectionClient)).toStrictEqual([
+    {file:collectionClient,sha256:sha(readFileSync(resolve(root, collectionClient)))},
+  ]);
+  expect(current.calls.filter(row => row.source === collectionClient)).toStrictEqual([{ method:'POST', path:'/product/copy',
+    line:12, matchedRoute:'/product/copy', matchedHandler:'AdminLegacyProductCopyConfig.collect', source:collectionClient,
+    registered:true, availability:'executable' }]);
+  current.calls = current.calls.filter(row => row.source !== collectionClient);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== collectionClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 1;
   const archiveClient = 'view/admin-ts/src/api/databaseBackups.ts';
   expect(current.counts).toStrictEqual({ callSites: 856, pathVariants: 894, registered: 894, executable: 894,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

@@ -69,6 +69,10 @@ it('binds the zero-argument desktop call, both selector values and the condition
   const client = source(archive, 'view/admin/src/api/product.js', '54d74b9804719d3e35d3eb9942c76af886a1cf9dc12f8204adb9e9e0ddc72e42');
   expect(client.slice(236, 240)).toEqual(['export function copyConfigApi() {', 'return request({',
     'url: `product/copy_config`,', "method: 'get'"]);
+  expect(client.slice(247,252)).toEqual(['export function crawlFromApi(data) {','return request({',
+    'url: `product/copy`,',"method: 'POST',",'data']);
+  expect(client.slice(259,264)).toEqual(['export function crawlSaveApi(data) {','return request({',
+    'url: `product/crawl/save`,',"method: 'POST',",'data']);
   const sql = source(archive, 'public/install/crmeb.sql', '0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a');
   expect(sql[8387]).toContain("(41, 0, 65, '采集商品配置', 'copy_product'");
   expect(sql[8116]).toContain("(292, 0, 'system_product_copy_type', 'radio', '', 41, '1=>一号通\\n2=>99Api'");
