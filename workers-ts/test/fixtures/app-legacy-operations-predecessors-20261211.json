@@ -2330,9 +2330,9 @@
       "chunkEntriesSha256": "cd12dbe7be44fa1a89462047bf058344bc53e527bf2668059ac9338a62b87887",
       "file": "workers-ts/src/services/out/OutApiService.ts",
       "current": {
-        "bytes": 121774,
-        "sha256": "9663ad550f8da51a11ae72c1057d7f32f3d9c9d896ef7e6c294d81c9901e3905",
-        "gitBlobSha1": "59400da3cb67b0f87c18b74d4f13ff18b54c8b46"
+        "bytes": 122145,
+        "sha256": "443a5a6617a7ec615134c745427c52cb5ba4ef734180e79f76b4ca94aea6b3a7",
+        "gitBlobSha1": "0ae6c389adc9c2400c0c7c39b3f1e80747d525b7"
       },
       "predecessor": {
         "bytes": 120521,
@@ -2356,29 +2356,44 @@
           "beforeUtf8": "    const issuedSecret = !existing || rotate ? issueSecret() : \"\";\n    const verifier = issuedSecret ? await hash(issuedSecret, BCRYPT_COST) : existing?.appsecret;\n"
         },
         {
-          "offset": 117137,
+          "offset": 116762,
+          "afterBytes": 352,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 117489,
           "afterBytes": 209,
           "beforeUtf8": "        await tx.update(outAccount).set({\n"
         },
         {
-          "offset": 117491,
+          "offset": 117843,
           "afterBytes": 198,
           "beforeUtf8": "        }).where(eq(outAccount.id, existing.id));\n        return existing.id;\n"
         },
         {
-          "offset": 118143,
+          "offset": 118495,
           "afterBytes": 394,
           "beforeUtf8": ""
         },
         {
-          "offset": 118776,
+          "offset": 119128,
           "afterBytes": 295,
           "beforeUtf8": "    await this.accountRow(id, false);\n    await this.container.db.update(outAccount).set({ status }).where(eq(outAccount.id, id));\n"
         },
         {
-          "offset": 119249,
+          "offset": 119601,
           "afterBytes": 324,
           "beforeUtf8": "    await this.accountRow(id, false);\n    await this.container.db.update(outAccount).set({ isDel: 1, status: 2, apppwd: \"\" })\n      .where(eq(outAccount.id, id));\n"
+        },
+        {
+          "offset": 121523,
+          "afterBytes": 100,
+          "beforeUtf8": "  private async validateRuleIds(rules: number[]): Promise<void> {\n"
+        },
+        {
+          "offset": 121745,
+          "afterBytes": 77,
+          "beforeUtf8": "    const rows = await this.container.db.select({ id: outInterface.id }).from(outInterface)\n"
         }
       ],
       "priorSelection": {

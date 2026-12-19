@@ -3109,6 +3109,12 @@ export class OutApiService {
 
     const savedId = await withTx(this.container, async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`out_account:${appid.toLowerCase()}`}))`);
+      // A catalog item can be retired while a credential is being prepared.
+      // Recheck under the same transaction lock held exclusively by catalog edits.
+      if (rules.length) {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock_shared(hashtext('admin.out.interface.names.v1'))`);
+        await this.validateRuleIds(rules, tx);
+      }
       const duplicates = await tx.select({ id: outAccount.id }).from(outAccount)
         .where(and(
           sql`lower(${outAccount.appid}) = lower(${appid})`,
@@ -3210,10 +3216,10 @@ export class OutApiService {
     return rows[0];
   }
 
-  private async validateRuleIds(rules: number[]): Promise<void> {
+  private async validateRuleIds(rules: number[], db: DbClient = this.container.db): Promise<void> {
     if (rules.length > MAX_RULES) throw new ValidateException("接口权限数量超限");
     if (!rules.length) return;
-    const rows = await this.container.db.select({ id: outInterface.id }).from(outInterface)
+    const rows = await db.select({ id: outInterface.id }).from(outInterface)
       .where(and(inArray(outInterface.id, rules), eq(outInterface.type, 1), eq(outInterface.isDel, 0)));
     const found = new Set(rows.map((row) => row.id));
     const missing = rules.filter((id) => !found.has(id));

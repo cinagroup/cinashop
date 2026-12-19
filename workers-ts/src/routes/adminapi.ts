@@ -1060,6 +1060,8 @@ adminapiRoutes.post("/setting/system_out/save", AdminLegacyOutAccount.privateWri
 adminapiRoutes.post("/setting/system_out/update/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.update);
 adminapiRoutes.put("/setting/system_out/set_status/:id/:status", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.status);
 adminapiRoutes.delete("/setting/system_out/delete/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.remove);
+adminapiRoutes.post("/setting/system_out/interface/save/:id", privateExactAdminSave, adminAuth, AdminLegacyOutInterface.save);
+adminapiRoutes.delete("/setting/system_out/interface/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyOutInterface.remove);
 adminapiRoutes.put("/setting/system_out/interface/edit_name", privateExactAdminWrite, adminAuth, AdminLegacyOutInterface.rename);
 adminapiRoutes.get("/setting/system_out/index", privateExactAdminRead, adminAuth, AdminLegacyOutRead.accountList);
 adminapiRoutes.get("/setting/system_out/info/:id", privateExactAdminRead, adminAuth, AdminLegacyOutRead.accountInfo);

@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '8c3558495095f06d020deb8f06b74be918a80d2f21d3ae2841791c4ee18c6140') {
+if (sha(operationsRaw) !== '9138cc5bc48e1869fc57deee8ccac7b22d9deb60cae6a1e81890e92015d7830d') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -104,7 +104,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[9].predecessor.sha256 !== '15a178de073cc1b7bbbbd9a875cfcc4fc766fb670ff8824643477c0730924174'
   || operations.sources[10].predecessor.sha256 !== '6f0258e4096c752d4e0022874c5bfb646772e4ae8f24b995719b46ed389e3081'
   || operations.sources[11].predecessor.sha256 !== '487b197823605e268a2c096fc0838c358648fb87346362f2c8967e5aaaa8f1ff'
-  || operations.report.insertions.length !== 463
+  || operations.report.insertions.length !== 465
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -171,8 +171,21 @@ if (interfaceName.schema !== 'interface-name-writer-predecessor/v1' || interface
   || interfaceName.sources[0].file !== groupMeta.sources[0].file
   || interfaceName.sources[0].predecessor.sha256 !== groupMeta.sources[0].current.sha256
   || interfaceName.sources[0].inverseEdits.length !== 6) throw Error('Interface name writer historical proof scope differs');
+const catalogRaw = readFileSync(resolve(__dirname, '../fixtures/out-catalog-writer-predecessor-20261219.json'));
+if (sha(catalogRaw) !== '623ca9b08f9e69fc3bdf4a95f0dd2fa99a59ee64780b692c7293de6288e9db09')
+  throw Error('External catalog writer historical proof differs');
+const outCatalog = JSON.parse(decode(catalogRaw));
+if (outCatalog.schema !== 'out-catalog-writer-predecessor/v1' || outCatalog.sources.length !== 1
+  || outCatalog.predecessorCommit !== 'a03fd18d244916891d8034e7ca329d236a10ab41'
+  || outCatalog.predecessorTree !== '65a7ef0728bb7c8d4da312fa73515c564c7a8b21'
+  || outCatalog.sources[0].file !== interfaceName.sources[0].file
+  || outCatalog.sources[0].predecessor.sha256 !== interfaceName.sources[0].current.sha256
+  || outCatalog.sources[0].inverseEdits.length !== 4) throw Error('External catalog writer historical proof scope differs');
+function projectOutCatalogPredecessor(file, source) {
+  return projectSource(file, source, outCatalog, 'External catalog writer');
+}
 function projectInterfaceNamePredecessor(file, source) {
-  return projectSource(file, source, interfaceName, 'Interface name writer');
+  return projectSource(file, projectOutCatalogPredecessor(file, source), interfaceName, 'Interface name writer');
 }
 function projectGroupMetadataPredecessor(file, source) {
   return projectSource(file, projectInterfaceNamePredecessor(file, source), groupMeta, 'Group metadata writer');
@@ -240,7 +253,7 @@ function readAdminProductShippingTemplateReportProof() {
 
 module.exports = {
   readConsumerRouteProof: () => structuredClone(consumerRoute),
-  projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,

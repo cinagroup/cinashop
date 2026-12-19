@@ -43,7 +43,7 @@ const accountColumns = {
     OR ${account.orderPayPush} <> '' OR ${account.refundCreatePush} <> '' OR ${account.refundCancelPush} <> ''`,
 };
 
-function label(text: string | null) {
+export function interfaceLabel(text: string | null) {
   if (!text || text.length > 500 ||
     /[\p{Cc}\p{Cf}<>@\\]|:\/\/|(?:password|token|secret|bearer|authorization|密钥|口令|密码)|[a-z0-9_-]{32,}/iu.test(text)) return '';
   return text;
@@ -58,7 +58,7 @@ async function accounts(db: DbClient, query: URLSearchParams, id?: number) {
   const rows = await db.select(accountColumns).from(account).where(where)
     .orderBy(desc(account.id)).limit(id === undefined ? limit : 1).offset(offset);
   const list = rows.map(row => ({
-    ...row, appid: /^[A-Za-z0-9._:-]{3,50}$/u.test(row.appid) ? row.appid : '', title: label(row.title),
+    ...row, appid: /^[A-Za-z0-9._:-]{3,50}$/u.test(row.appid) ? row.appid : '', title: interfaceLabel(row.title),
     rules: parseOutRules(row.rules), push_runtime: 'not_migrated' as const,
   }));
   if (id !== undefined) {
@@ -75,7 +75,7 @@ const interfaceColumns = {
 type Entry = Pick<typeof catalog.$inferSelect, keyof typeof interfaceColumns>;
 
 function entry(row: Entry) {
-  const name = label(row.name);
+  const name = interfaceLabel(row.name);
   const group = row.type === 0;
   const method = row.type === 1 && /^(GET|POST|PUT|DELETE)$/iu.test(row.method) ? row.method : '';
   const local = !/\s|\/\/|[?#\\]/u.test(row.url);
@@ -121,7 +121,7 @@ function example(value: unknown, depth = 0): unknown {
   return Object.fromEntries(Object.entries(value).filter(([key]) => exampleKeys.has(key))
     .map(([key, child]) => [key, example(child, depth + 1)]));
 }
-function document(value: string | null) {
+export function interfaceDocument(value: string | null) {
   if (!value) return null;
   try { return example(parseLevelActivationJson(value)); } catch { return null; }
 }
@@ -135,9 +135,9 @@ async function interfaceInfo(db: DbClient, id: number) {
   }).from(catalog).where(and(eq(catalog.id, id), eq(catalog.isDel, 0))).limit(1);
   if (!row) throw new NotFoundException('接口不存在');
   return {
-    ...entry(row), describe: label(row.describe) || null,
-    request_params: document(row.request), return_params: document(row.response),
-    request_example: document(row.input), return_example: document(row.output), error_code: document(row.error),
+    ...entry(row), describe: interfaceLabel(row.describe) || null,
+    request_params: interfaceDocument(row.request), return_params: interfaceDocument(row.response),
+    request_example: interfaceDocument(row.input), return_example: interfaceDocument(row.output), error_code: interfaceDocument(row.error),
   };
 }
 

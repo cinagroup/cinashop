@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4b325d7dfc4dacc4da49151e2c6bca5c97982f09e2ad11adb3403232975dd752",
+  "adminRoutesSha256": "1348286dd1cc8de9d625b821434b855c1e9ec8e515c57b0baedc119423445907",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3588,
-    "matched": 1634,
-    "executableMatched": 1613,
+    "ts": 3590,
+    "matched": 1636,
+    "executableMatched": 1615,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 254
+    "actionableMissing": 252
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1661,
-        "matched": 927,
-        "executableMatched": 912,
+        "ts": 1663,
+        "matched": 929,
+        "executableMatched": 914,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 226
+        "actionableMissing": 224
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -128,6 +128,7 @@
         "DELETE /adminapi/setting/shipping_templates/del/:id": "AdminLegacyShippingTemplate.remove",
         "DELETE /adminapi/setting/sign_data/:id": "AdminLegacySignDay.remove",
         "DELETE /adminapi/setting/system_out/delete/:id": "AdminLegacyOutAccount.remove",
+        "DELETE /adminapi/setting/system_out/interface/del/:id": "AdminLegacyOutInterface.remove",
         "DELETE /adminapi/setting/usermenu_data/:id": "AdminUserMenuGroup.remove",
         "DELETE /adminapi/store/store/del/:id": "AdminLegacyPickupStore.recycle",
         "DELETE /adminapi/system/form/del/:id": "AdminLegacySystemForm.remove",
@@ -470,6 +471,7 @@
         "POST /adminapi/setting/seckill_data": "AdminSeckillGroup.create",
         "POST /adminapi/setting/shipping_templates/save/:id": "AdminLegacyShippingTemplate.save",
         "POST /adminapi/setting/sign_data": "AdminLegacySignDay.create",
+        "POST /adminapi/setting/system_out/interface/save/:id": "AdminLegacyOutInterface.save",
         "POST /adminapi/setting/system_out/save": "AdminLegacyOutAccount.create",
         "POST /adminapi/setting/system_out/update/:id": "AdminLegacyOutAccount.update",
         "POST /adminapi/setting/usermenu_data": "AdminUserMenuGroup.create",
@@ -592,7 +594,6 @@
         "DELETE /adminapi/setting/config/:id",
         "DELETE /adminapi/setting/config/storage/:id",
         "DELETE /adminapi/setting/group/:id",
-        "DELETE /adminapi/setting/system_out/interface/del/:id",
         "DELETE /adminapi/supplier/order/del/:id",
         "DELETE /adminapi/system/backup/del_file",
         "DELETE /adminapi/user/del_level/:id",
@@ -756,7 +757,6 @@
         "POST /adminapi/setting/config/storage/config",
         "POST /adminapi/setting/config/storage/domain/:id",
         "POST /adminapi/setting/config/upload",
-        "POST /adminapi/setting/system_out/interface/save/:id",
         "POST /adminapi/setting/system_out/text_out_url",
         "POST /adminapi/store/store/reset_admin/:id",
         "POST /adminapi/supplier/order/dels",
@@ -856,8 +856,6 @@
           "GET /adminapi/app/wechat/kefu/record/:id"
         ],
         "admin-legacy-out-read.md": [
-          "DELETE /adminapi/setting/system_out/interface/del/:id",
-          "POST /adminapi/setting/system_out/interface/save/:id",
           "POST /adminapi/setting/system_out/text_out_url",
           "PUT /adminapi/setting/system_out/set_up/:id"
         ],

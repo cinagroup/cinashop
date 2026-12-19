@@ -1,4 +1,5 @@
-import { ADMIN_CATALOG_WRITERS, ADMIN_GROUP_METADATA_WRITER, ADMIN_OUT_NAME_WRITER,
+import { ADMIN_GROUP_AND_OUT_CATALOG_WRITERS, ADMIN_OUT_CATALOG_WRITER, OUT_CATALOG_UPDATE_COLUMNS,
+  inspectOutCatalogWriter, ADMIN_CATALOG_WRITERS, ADMIN_GROUP_METADATA_WRITER, ADMIN_OUT_NAME_WRITER,
   inspectGroupMetadataWriter, inspectOutNameWriter, type AdminCatalogWriter } from './adminCatalogWriters';
 import { ADMIN_WORK_DELIVERY_READER, ADMIN_WORK_DELIVERY_TABLES, inspectAdminWorkDeliveryReader } from './adminWorkDailyReader';
 import { ADMIN_WORK_DAILY_READER, ADMIN_WORK_DAILY_TABLE, inspectAdminWorkDailyReader } from './adminWorkDailyReader';
@@ -86,7 +87,8 @@ export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'a
   dailyReader?:typeof ADMIN_WORK_DAILY_READER, deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER,
   catalogWriter?:AdminCatalogWriter) {
   if(catalogWriter!==undefined && (kind!=='admin'
-    || ![ADMIN_GROUP_METADATA_WRITER,ADMIN_OUT_NAME_WRITER,ADMIN_CATALOG_WRITERS].includes(catalogWriter)))
+    || ![ADMIN_GROUP_METADATA_WRITER,ADMIN_OUT_NAME_WRITER,ADMIN_CATALOG_WRITERS,
+      ADMIN_OUT_CATALOG_WRITER,ADMIN_GROUP_AND_OUT_CATALOG_WRITERS].includes(catalogWriter)))
     throw Error('Explicit Admin group metadata writer or interface name writer required');
   if(deliveryReader!==undefined && (deliveryReader!==ADMIN_WORK_DELIVERY_READER || kind!=='admin'))
     throw Error('Explicit Admin delivery history reader required');
@@ -172,7 +174,8 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
         failures.push('admin_work_delivery_reader');
       else for(const table of ADMIN_WORK_DELIVERY_TABLES) plan.tables[table]=['SELECT'];
     }
-    if(catalogWriter===ADMIN_GROUP_METADATA_WRITER || catalogWriter===ADMIN_CATALOG_WRITERS) {
+    if(catalogWriter===ADMIN_GROUP_METADATA_WRITER || catalogWriter===ADMIN_CATALOG_WRITERS
+      || catalogWriter===ADMIN_GROUP_AND_OUT_CATALOG_WRITERS) {
       if(kind!=='admin'||version!=='current'||!verifyConnection
         || plan.updateColumns.system_group?.join(',')!=='id'
         || !await inspectGroupMetadataWriter(tx,expectedRole,names.maintenance))
@@ -185,6 +188,15 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
         || !await inspectOutNameWriter(tx,expectedRole,names.maintenance))
         failures.push('admin_out_interface_name_writer');
       else plan.updateColumns.out_interface=['name'];
+    }
+    if(catalogWriter===ADMIN_OUT_CATALOG_WRITER || catalogWriter===ADMIN_GROUP_AND_OUT_CATALOG_WRITERS) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection || plan.tables.out_interface?.join(',')!=='SELECT'
+        || plan.updateColumns.out_interface!==undefined || !await inspectOutCatalogWriter(tx,expectedRole,names.maintenance))
+        failures.push('admin_out_interface_catalog_writer');
+      else {
+        plan.tables.out_interface=['SELECT','INSERT'];
+        plan.updateColumns.out_interface=[...OUT_CATALOG_UPDATE_COLUMNS];
+      }
     }
     // A caller explicitly selects this one immutable source read. Installed
     // objects and bare grants never extend the historical base profile.

@@ -15,7 +15,7 @@
 - SQL 仅投影账号 ID、AppID、描述、状态、权限编号、时间与凭据状态。哈希标记、明文重复列存在标记及推送配置标记在 SQL 内计算。密码、密钥、登录 IP、外部账号和推送地址不会进入 DTO。账号授权列表最多读取 64 KiB 并使用既有 `parseOutRules`。AppID 是现有管理端展示和用于搜索的公开识别符。
 - 接口目录最多 2048 行，超限拒绝整次查询。沿用运行时 `outRuntimeStatus`。仅返回已识别的本地模板及两条本地认证路由的路径。外部 URL、协议相对地址和未知模板的地址留空。不向返回地址发起请求。
 - 详情文档各字段最多 64 KiB。示例仅保留允许的字段结构、类型和有限的演示值。未知键、历史自由文本和凭据值不会作为示例回显。非法、重复键或超大 JSON 字段返回 null。现代接口维持原有 DTO。
-- 账号管理见下节。配置推送、测试外部 URL 缺少可安全执行的调用合同。显示名变更见下节。通用接口定义保存和删除仍待核对授权引用及运行时约束。
+- 账号管理见下节。配置推送、测试外部 URL 缺少可安全执行的调用合同。显示名变更、接口目录保存和软删除分别见下文。
 
 本地 `test/admin-legacy-out-read-http.test.ts` 使用合成表、真实 JWT 与路由验证查询、权限隔离、结果投影、错误边界、无写入及无网络调用。该测试不访问真实账号或外部服务。
 
@@ -44,3 +44,19 @@
 - [事务处理](../src/services/admin/AdminLegacyOutInterfaceName.ts)锁定管理员权限和目录写入，版本绑定管理员、会话、接口行及父级版本。文档内容只在数据库内参与摘要。审计后复核权限、期限及所有非名称字段，失败回滚。返回 id、name、request_id、replayed。仅相同会话、请求和最终版本允许重试，冲突返回 409。
 - [列权限检查](../src/migrations/adminCatalogWriters.ts)默认不接受写入。ADMIN_OUT_NAME_WRITER 仅核验 out_interface.name。若需同时核验数据组两列，显式选择 ADMIN_CATALOG_WRITERS，任一项缺失都不通过。未执行部署或真实授权。目标 PG16 尚需独立验收。
 - [HTTP 测试](../test/admin-legacy-out-name-http.test.ts)使用合成目录，检查两个层级的修改、权限撤销、版本变化、故障回滚、原授权不变以及无网络访问。[权限测试](../test/admin-group-metadata-writer.test.ts)覆盖缺失和超出范围的列权限。单连接合成验证不证明多会话下的锁时序。
+
+## 维护外部接口目录
+
+[旧路由第 2030、2036 行](../audit/legacy-route-authority.json#L12571)与前述 setting.js 记录了新增和编辑共用 data.id 路径，以及按编号无正文删除。字段依据[导入结构](../migrations/0075_external_api.sql)与现有详情、[运行时注册表](../src/services/out/OutApiService.ts#L72)。未取得完整旧编辑器请求样本。以下为当前[兼容处理器](../src/controllers/api/v1/AdminLegacyOutInterfaceController.ts)的调用合同。路径中的 0 表示新增，现有记录需要强版本和请求号，旧调用需适配。
+
+| 后台方法与路径 | 请求 | 处理范围 |
+| --- | --- | --- |
+| POST `/adminapi/setting/system_out/interface/save/0` | UTF-8 JSON。id 为数字 0、request_id 为小写 UUIDv4，另传 pid、type、name。禁止 If-Match。 | 一级分组 type 和 pid 均为 0，方法和地址留空。子项 type 为 1，pid 指向生效的一级分组，需大写 method 和注册表中的规范 url，例如 GET 与 /category/list。不可使用认证端点、外部地址或别名。 |
+| POST `/adminapi/setting/system_out/interface/save/:id` | 正整数路径编号与正文 id 一致，另传 request_id、If-Match 头以及要更新的名称或文档。 | 只变更明确提交项。pid、type、method、url 如提供必须与原记录完全相同。绑定账号的接口也不能变更运行目标。 |
+| DELETE `/adminapi/setting/system_out/interface/del/:id` | 正整数编号、If-Match 和小写 UUIDv4 的 Idempotency-Key 头，无正文。 | 软删。存在生效子项、账号引用或无法判读的授权数据时拒绝。不删除子项、账号或历史文档。 |
+
+- 仅平台管理员。普通角色同时需要 external_api.manage、external_interface_name.manage、external_catalog.manage。数字菜单和账号管理权限均不能代授。编辑和删除先从 GET interface/info/:id 获取 ETag。版本绑定会话、完整记录及父级版本。禁止额外查询参数、租户头和缓存。POST 限 64 KiB。名称沿用上一节限制。describe 为目录读取允许的说明，request_params、return_params、request_example、return_example、error_code 为结构化 JSON，必须能经原有安全投影完整回读。明确传 null 清除该字段。省略时既有内容逐字保留。
+- [事务服务](../src/services/admin/AdminLegacyOutCatalog.ts)检查同级重名和规范路由重复。目录上限 2048 行。新编号不能接管孤立子项或历史账号规则。检查未删除账号时包含停用账号，逐页核实 JSON 数组和历史逗号分隔编号，不按登录时的权限数量截断。现代账号写入在[事务内重新核对](../src/services/out/OutApiService.ts#L3110)所选接口，与目录操作使用同一把事务锁。旧账号入口继续使用管理员权限屏障。未增加任何外呼。
+- 成功返回 id、request_id、replayed。重复请求复核原操作、当前权限及落库版本，不重复插入或删除。审计后核对目录、授权引用和期限，冲突返回 409，事务失败整笔回滚。凭据与文档原文不写入审计。
+- [独立角色检查](../src/migrations/adminCatalogWriters.ts)的 ADMIN_OUT_CATALOG_WRITER 核对新增、序列 USAGE、名称、说明、五列文档和软删除列，拒绝整表 UPDATE、DELETE 及身份或地址列修改。ADMIN_GROUP_AND_OUT_CATALOG_WRITERS 同时要求数据组两列。改名专用和默认配置不接纳扩权。目标 PG16 尚需单独授权和验收。
+- [HTTP 合成测试](../test/admin-legacy-out-catalog-http.test.ts)覆盖读写和删除、停用账号、跨页遗留引用、目录竞争、重复请求、仅列授权、操作回滚和现有账号保存交错。[权限测试](../test/admin-group-metadata-writer.test.ts)覆盖独立授权、超额列权限、序列与委托范围。单连接交错测试不证明多个真实连接的锁等待顺序。

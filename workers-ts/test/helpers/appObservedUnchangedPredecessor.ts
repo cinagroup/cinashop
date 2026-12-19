@@ -187,12 +187,28 @@ if(combinationProof.predecessorCommit!=='cbd4103a0651ebaa7da92cb4b5988a0f205e2a7
  ||combinationProof.predecessorTree!=='73e326b36af2c567a27f8079c6b7b360b00a2465'
  ||JSON.stringify(combinationProof.members.map(row=>row.index))!=='[1791,2318,3114]')
  throw Error('App combination historical scope differs');
+// Both files differ from the App inventory before this catalog migration.
+const neighborsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-out-payment-predecessors-20261219.json'));
+if(sha(neighborsRaw)!=='b8e63a4e24f545469b68cb68365a19f6eca9a4245d1573d3489866864c63212e')
+ throw Error('App chunk 3520 historical proof differs');
+const neighbors=immutable(JSON.parse(decodeMembershipAuditBytes(neighborsRaw)) as Array<ObservedByteEdits & {
+ predecessorCommit:string;predecessorTree:string;
+}>);
+const [productProof,payerProof]=neighbors;
+if(neighbors.length!==2 || neighbors.some(row=>row.chunkStart!==3520)
+ ||productProof.predecessorCommit!=='3bff515e1af0eedb73d796e2e9ab1fc85520cd5a'
+ ||productProof.predecessorTree!=='351e8832da3c9b5eabe71a782cf874b467054a0b'
+ ||productProof.index!==3526 ||productProof.file!=='workers-ts/src/services/out/OutProductService.ts'
+ ||payerProof.predecessorCommit!=='0cae32bda15d3bf4f68ca507fcb1174e6b58fa87'
+ ||payerProof.predecessorTree!=='b137360486f2d176e35e869a37a907f4d488608f'
+ ||payerProof.index!==3545 ||payerProof.file!=='workers-ts/src/services/payment/WechatPaymentIdentity.ts')
+ throw Error('App chunk 3520 historical scope differs');
 // The QR visitor projection also needs the prior typed-selection inverse.
 type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='b9ecb827d50cfe4c0e8c33aa65b5aec221f2ec79ec5064c8c69ebd75307e127b')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='5ec9aea36b64b623198b9a6f0cd77789a442d2c653768d0c177219163dc73f79')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
@@ -204,6 +220,7 @@ const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? neighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
@@ -330,6 +347,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  const reviewed=edited??cityManifest??reviewedCityTimestamp??config??source;
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
+    edited && neighbors.some(row=>row===edited)?'chunk 3520':
     edited && operationsProof.members.includes(edited)?'legacy operations':
     edited && combinationProof.members.includes(edited)?'combination':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');

@@ -51,13 +51,17 @@ export async function interfaceNameTag(db: DbClient, id: number, actor: AdminAut
   return editable(row) ? tag(row,key,actor) : undefined;
 }
 
+export function validInterfaceName(name: unknown): name is string {
+  return typeof name === 'string' && !!name && name.trim() === name && name.length <= 500 && [...name].length <= 255
+    && /^[\p{L}\p{N} ()（）·、_-]+$/u.test(name)
+    && !/password|token|secret|bearer|authorization|密钥|口令|密码|[a-z0-9_-]{32}|\d{7}/iu.test(name.normalize('NFKC'));
+}
+
 export function renameOutInterface(container: Container, actor: AdminAuthorityActor, key: string,
   version: string | null, input: Record<string,unknown>) {
   const { id, name, request_id: requestId } = input;
   if (Object.keys(input).length !== 3 || typeof id !== 'number' || !Number.isInteger(id) || id < 1 || id > 2147483647
-    || typeof name !== 'string' || !name || name.trim() !== name || name.length > 500 || [...name].length > 255
-    || !/^[\p{L}\p{N} ()（）·、_-]+$/u.test(name)
-    || /password|token|secret|bearer|authorization|密钥|口令|密码|[a-z0-9_-]{32}|\d{7}/iu.test(name.normalize('NFKC'))
+    || !validInterfaceName(name)
     || !version || !/^"[a-f0-9]{64}"$/u.test(version)
     || typeof requestId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(requestId))
     throw invalid();
