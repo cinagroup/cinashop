@@ -366,6 +366,7 @@ adminapiRoutes.get("/extract/notifications/socket", adminAuth, (c) => upgradeSta
 // depended on Redis/ThinkPHP Jobs and are not Cloudflare runtime authorities.
 adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
 adminapiRoutes.get("/system/backup", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.list);
+adminapiRoutes.get("/system/backup/file_list", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.files);
 adminapiRoutes.get("/system/backup/read", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.detail);
 adminapiRoutes.get("/system/timer/task", adminAuth, AdminLegacyRuntimeController.timerTasks);
 adminapiRoutes.get("/system/timer/index", adminAuth, AdminLegacyRuntimeController.timerList);

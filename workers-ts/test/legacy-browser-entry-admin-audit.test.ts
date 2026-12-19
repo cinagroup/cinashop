@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('dccb26f78224b67f8d74a261dbda617ca0568ded61d97932b66ede1ed3c80359');
+  expect(sha(prior)).toBe('6fedee6a07a56f06af16787d14778a0f7e81782d94358220e14f300d3f99d84a');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const archiveClient = 'view/admin-ts/src/api/databaseBackups.ts';
+  expect(current.counts).toStrictEqual({ callSites: 856, pathVariants: 894, registered: 894, executable: 894,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === archiveClient)).toStrictEqual([
+    {file:archiveClient,sha256:sha(readFileSync(resolve(root, archiveClient)))},
+  ]);
+  expect(current.calls.filter(row => row.source === archiveClient)).toStrictEqual([{ method:'GET', path:'/system/backup/file_list',
+    line:8, matchedRoute:'/system/backup/file_list', matchedHandler:'AdminDatabaseCatalog.files', source:archiveClient,
+    registered:true, availability:'executable' }]);
+  current.calls = current.calls.filter(row => row.source !== archiveClient);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== archiveClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 1;
   const smsClient = 'view/admin-ts/src/api/onePassSms.ts';
   expect(current.counts).toStrictEqual({ callSites: 855, pathVariants: 893, registered: 893, executable: 893,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

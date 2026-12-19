@@ -76,10 +76,17 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 909181, sha256: 'd7696c3ce061336cb669897f4dc4f36f7cc7a130eccf8a9c71f8a020a72b13ae',
-    gitBlobSha1: 'a00fad8ef7a221bff3fc6fc61efcec11b0dd2b6f',
+    bytes: 909849, sha256: 'b2c7fb6fcaf601bde8913775cbd683de22a5e340cb673ce7d28616dc90c76753',
+    gitBlobSha1: '72e82c1e9f6713f092317b04f7f990acd696b795',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const archiveClient = 'view/admin-ts/src/api/databaseBackups.ts';
+  const archiveCalls = report.calls.filter(row => row.source === archiveClient);
+  if (archiveCalls.length !== 1 || archiveCalls[0].matchedHandler !== 'AdminDatabaseCatalog.files'
+    || report.frontendSources.filter(row => row.file === archiveClient).length !== 1) throw Error('Archive client differs');
+  report.calls = report.calls.filter(row => row.source !== archiveClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== archiveClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const smsClient = 'view/admin-ts/src/api/onePassSms.ts';
   const noticeTemplates = report.calls.filter(row => row.source === smsClient && row.path === '/notify/sms/temp');
   if (noticeTemplates.length !== 1 || noticeTemplates[0].method !== 'GET' ||

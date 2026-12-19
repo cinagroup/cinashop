@@ -16,6 +16,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/config/storage/:id', group: 'attachment', key: 'storage_delete.manage', label: '删除停用的历史云存储记录', method: 'DELETE' },
   { path: '/adminapi/setting/city/del/:city_id', group: 'config', key: 'city_removal.manage', label: '撤销新建的未使用地区', method: 'DELETE' },
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
+  { path: '/adminapi/system/backup/file_list', group: 'system', key: 'database_backups.view', label: '查看数据库备份文件目录' },
   { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
   { path: '/adminapi/product/product/import_card', group: 'product', key: 'product_card_import.manage', label: '解析平台商品卡密文件' },
   { path: '/adminapi/store/store/reset_admin/:id', group: 'store', key: 'store_account.manage', label: '创建或重置门店管理员账号' },

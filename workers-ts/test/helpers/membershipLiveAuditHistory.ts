@@ -22,6 +22,7 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const archiveClient = 'view/admin-ts/src/api/databaseBackups.ts';
   const smsDirectory = 'view/admin-ts/src/api/onePassSms.ts';
   const serviceDirectory = 'view/admin-ts/src/api/serveExpress.ts';
   const groupClient = 'view/admin-ts/src/api/groupDefinition.ts';
@@ -31,7 +32,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -46,6 +47,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === archiveClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior archive client');
+      verifyMembershipImage(bytes, { bytes: 1030, sha256: '7b4b53d88fc4efdc02ef1f6720e845a7b4f1b9ce9bcad5b5a4cfc52d347faf1c',
+        gitBlobSha1: 'ba93631575bbce1d02fa93b5024c2944437b51e3' });
+      continue;
+    }
     if (file === smsDirectory) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior SMS directory client');
       verifyMembershipImage(bytes, { bytes: 5134, sha256: 'fd0afa1e7eab8c19e44dddadf0f8fe743cbb15851b57b8ad30461d90f50cef1e',

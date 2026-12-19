@@ -57,13 +57,13 @@
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 
-## 系统运行及附件仍缺依据的 24 项
+## 系统运行及附件原有 24 项，剩余 14 项
 
-- **服务器与数据库 9 项**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。保留其余六项。2126–2140 的 `system/backup` 含列表、结构、优化、修复、备份、文件、删除与导入。[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)与当前业务素材和数据库驱动的用途不同，缺运行主体、文件范围、恢复和授权合同。
+- **服务器与数据库原有 9 项，剩余 5 项**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，其余五项待补。2126–2140 的 `system/backup` 含列表、结构、优化、修复、备份、文件、删除与导入。[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)与当前业务素材和数据库驱动的用途不同，缺运行主体、文件范围、恢复和授权合同。
 - **破坏性维护及库存 5 项**。2142–2150 的 `system/clear/:type`、`refresh_cache/cache`、`refresh_cache/log`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
 - **定时任务 4 项**。2157–2165 的 `system/timer` 删除、开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
-- **附件移动 1 项**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
+- **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
 ## 小程序和公众号仍缺依据的 40 项
 

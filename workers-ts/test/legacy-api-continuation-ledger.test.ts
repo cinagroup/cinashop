@@ -329,6 +329,9 @@ it('checks the original action labels against the archived Admin source as well 
     const url = '/adminapi/' + (line < 1400 ? 'notify/' : 'serve/') + path;
     expect(routes.admin.find(row => row.method === 'GET' && row.path === url)).toMatchObject({line, target});
   }
+  expect(lines[2135].trim()).toBe("Route::get('backup/file_list', 'v1.system.SystemDatabackup/fileList')->option(['real_name' => '数据库备份记录']);");
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/backup/file_list'))
+    .toMatchObject({line:2136, target:'v1.system.SystemDatabackup/fileList'});
   const welcome = '/adminapi/work/welcome/:id';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === welcome)).toMatchObject({ line: 179, target: 'Welcome' });
   expect(lines[178]).toContain("Route::resource('welcome', 'Welcome')->except(['create', 'edit'])");

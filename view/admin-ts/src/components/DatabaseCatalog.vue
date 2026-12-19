@@ -1,15 +1,30 @@
 <template>
   <section aria-label="商城数据表" v-loading="loading">
     <div class="catalog-toolbar">
-      <el-button v-if="selected" @click="back">返回表目录</el-button>
+      <el-button v-if="selected || showingBackups" @click="back">返回表目录</el-button>
       <strong v-if="selected">{{ selected.name }} · {{ selected.columns }} 个字段</strong>
+      <strong v-else-if="showingBackups">备份文件 · {{ backups.length }} 份</strong>
       <template v-else>
+        <el-button v-if="mayListBackups()" :disabled="loading" @click="openBackups">备份文件</el-button>
         <el-input v-model="keyword" placeholder="筛选表名" aria-label="筛选表名" clearable />
         <span>共 {{ filtered.length }} 张表</span>
       </template>
       <el-button class="refresh" @click="refresh">刷新目录</el-button>
     </div>
     <el-alert v-if="error" type="error" :title="error" show-icon :closable="false" />
+    <template v-else-if="showingBackups">
+      <el-table :data="backups.slice((page - 1) * 50, page * 50)" row-key="name" border max-height="600" empty-text="暂无备份文件">
+        <el-table-column prop="name" label="文件名" min-width="260" />
+        <el-table-column label="字节数" min-width="145">
+          <template #default="{ row }">{{ row.size.toLocaleString('zh-CN') }}</template>
+        </el-table-column>
+        <el-table-column label="上传时间（本地）" min-width="190">
+          <template #default="{ row }">{{ new Date(row.uploaded_at * 1000).toLocaleString('zh-CN') }}</template>
+        </el-table-column>
+      </el-table>
+      <el-pagination v-if="backups.length > 50" v-model:current-page="page" :page-size="50" :total="backups.length" layout="prev, pager, next" />
+      <p>仅列出归档文件，未校验备份内容或可恢复性。</p>
+    </template>
     <el-table v-else-if="selected" :data="fields" row-key="field" border>
       <el-table-column prop="position" label="序号" width="68" />
       <el-table-column prop="field" label="字段名" min-width="184" />
@@ -40,7 +55,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { databaseTables, databaseFields, type DatabaseTable, type DatabaseField } from '@/api/databaseCatalog';
-import { getToken } from '@/utils/auth';
+import { getAdminSession, getToken } from '@/utils/auth';
+import { databaseBackups, type BackupFile } from '@/api/databaseBackups';
+
+const backups = ref<BackupFile[]>([]), showingBackups = ref(false), page = ref(1);
+function mayListBackups() {
+  const session = getAdminSession();
+  return !!getToken() && session?.userInfo.division_id === 0 && (session.userInfo.level === 0 ||
+    ['system.view','database_catalog.view','database_backups.view'].every(key => session.uniqueAuth.includes(key)));
+}
 
 const tables = ref<DatabaseTable[]>([]), fields = ref<DatabaseField[]>([]);
 const selected = ref<DatabaseTable>(), keyword = ref(''), error = ref(''), loading = ref(false);
@@ -54,20 +77,27 @@ function back() {
   pending?.abort();
   pending = undefined;
   loading.value = false;
+  backups.value = [];
+  showingBackups.value = false;
+  page.value = 1;
   selected.value = undefined;
   fields.value = [];
   error.value = '';
 }
-async function load(table?: DatabaseTable) {
+async function load(table?: DatabaseTable, archive = false) {
   back();
   const controller = new AbortController(), token = getToken(), session = localStorage.getItem('admin_session');
   const current = () => pending === controller && token === getToken() && session === localStorage.getItem('admin_session');
   pending = controller;
   loading.value = true;
   selected.value = table;
-  if (!table) tables.value = [];
+  showingBackups.value = archive;
+  if (!table && !archive) tables.value = [];
   try {
-    if (table) {
+    if (archive) {
+      const rows = await databaseBackups(controller.signal);
+      if (current() && mayListBackups()) backups.value = rows;
+    } else if (table) {
       const rows = await databaseFields(table, controller.signal);
       if (current()) fields.value = rows;
     } else {
@@ -75,7 +105,7 @@ async function load(table?: DatabaseTable) {
       if (current()) tables.value = rows;
     }
   } catch {
-    if (current()) error.value = '无法读取数据表结构，请确认权限后刷新目录。';
+    if (current()) error.value = archive ? '无法读取备份文件，请检查权限及归档存储后重试。' : '无法读取数据表结构，请确认权限后刷新目录。';
   } finally {
     if (pending === controller) {
       if (!current()) { tables.value = []; back(); }
@@ -84,7 +114,11 @@ async function load(table?: DatabaseTable) {
     }
   }
 }
-function refresh() { return load(); }
+function openBackups() {
+  if (!mayListBackups()) { back(); return; }
+  return load(undefined, true);
+}
+function refresh() { return showingBackups.value ? openBackups() : load(); }
 function openTable(table: DatabaseTable) {
   if (tables.value.includes(table)) return load(table);
 }

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { databaseBackupFiles } from '@/services/admin/AdminDatabaseBackups';
 import { systemMenus } from '@/models/schema';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
@@ -15,14 +16,18 @@ vi.mock('@/lib/di', async original => ({
 const root = '/adminapi/system/backup', detail = root + '/read';
 const grant = 'database_catalog.view', role = 'system.view,' + grant;
 const numeric = 'system.view,496,498';
+const archive = root + '/file_list', archiveKey = 'database_backups.view';
+const archiveRole = role + ',' + archiveKey, numericArchive = role + ',497';
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('Unexpected external request'));
-  f = await adminLegacyHttp([], [role, grant, numeric, 'system.view', 'system.manage', 'config.manage']);
+  f = await adminLegacyHttp([], [role, grant, numeric, 'system.view', 'system.manage', 'config.manage',
+    archiveRole, archiveKey, 'system.view,' + archiveKey, grant + ',' + archiveKey, numericArchive]);
   session.mockReturnValue(f.session);
   await f.db.insert(systemMenus).values([
     { id: 496, apiUrl: 'system/backup', methods: 'GET', authType: 2, access: 1 },
+    { id: 497, apiUrl: 'system/backup/file_list', methods:'GET', authType:2, access:1, uniqueAuth:archiveKey },
     { id: 498, apiUrl: detail, methods: 'GET', authType: 2, access: 1, uniqueAuth: grant },
   ]);
   await f.exec(`
@@ -63,6 +68,9 @@ it('binds the no-argument list and parameterized structure reader to the signed 
   expect(rows).toHaveLength(1);
   const source = rows[0].raw_utf8;
   expect(createHash('sha256').update(source).digest('hex')).toBe('4e46fe5beffb82ac8d44923e4d9b545b03834fed13fe438ba67b922bc2b4ff5a');
+  expect(source.split('\n').slice(290, 296).map((s: string) => s.trim())).toEqual([
+    'export function filesListApi(data) {', 'return request({', 'url: `system/backup/file_list`,', "method: 'GET'", '});', '}',
+  ]);
   expect(source.split('\n').slice(236, 241).map((s: string) => s.trim())).toEqual([
     'export function backupListApi() {', 'return request({', 'url: `system/backup`,', "method: 'GET'", '});',
   ]);
@@ -120,6 +128,102 @@ it('rejects extra input, ambiguous table names, method changes and tenant overri
   }
 });
 
+const object = (name: string, uploaded = 1770000000) => ({
+  key: 'database-backups/' + name, uploaded: new Date(uploaded * 1000), size: 1024,
+  customMetadata: { account: 'PRIVATE-DB' }, etag: 'PRIVATE-ETAG',
+});
+const first = '20260202-010203-1.sql.gz', second = '20260202-010203-2.sql.gz', newest = '20260203-110012.dump';
+
+it('requires the dedicated archive grants before reading any private metadata', async () => {
+  const list = vi.fn().mockResolvedValue({ objects: [], truncated: false });
+  Object.assign(f.env, { DATABASE_BACKUPS: { list } });
+  expect(requiredAdminPermission('GET', archive)).toBe(archiveKey);
+  expect(requiredAdminPermission('POST', archive)).toBeNull();
+  for (const denied of [role, archiveKey, 'system.view,' + archiveKey, grant + ',' + archiveKey, numericArchive,
+    'system.manage', 'customer', null]) expect((await get(archive, denied)).status).not.toBe(200);
+  for (const suffix of ['?page=1', '?cursor=x', '?file=x', '?prefix=private', '?table=system_admin', '?a=%ZZ'])
+    expect(await get(archive + suffix, archiveRole)).toMatchObject({ status:400, data:null });
+  for (const header of ['x-store-id','x-tenant-id','x-admin-id','x-merchant-id','x-supplier-id','content-length','x-method-override'])
+    expect(await get(archive, archiveRole, { [header]: '1' })).toMatchObject({ status:400, data:null });
+  await f.exec('UPDATE system_admin SET division_id=1 WHERE id=8106');
+  try { expect(await get(archive, archiveRole)).toMatchObject({ status:400011, data:null }); }
+  finally { await f.exec('UPDATE system_admin SET division_id=0 WHERE id=8106'); }
+  expect(list).not.toHaveBeenCalled();
+  expect(await get(archive, archiveRole)).toMatchObject({ status:200, data:{ count:0, list:[] } });
+  const head = await f.request(archive, archiveRole, 'HEAD');
+  expect(head.status).toBe(200);
+  expect(await head.text()).toBe('');
+  expect(head.headers.get('cache-control')).toContain('no-store');
+});
+
+it('reads all archive pages, sorts equal timestamps, and never fetches a backup or attachment body', async () => {
+  const list = vi.fn().mockResolvedValueOnce({objects:[object(second)], truncated:true, cursor:'PRIVATE-CURSOR'})
+    .mockResolvedValueOnce({objects:[object(first),object(newest,1770000001)], truncated:false});
+  const body = vi.fn();
+  Object.assign(f.env, { DATABASE_BACKUPS:{list,get:body,head:body,put:body,delete:body}, ASSETS_BUCKET:{list:body} });
+  expect(await get(archive, archiveRole)).toStrictEqual({status:200,msg:'ok',data:{count:3,list:[
+    {name:newest,size:1024,uploaded_at:1770000001}, {name:first,size:1024,uploaded_at:1770000000},
+    {name:second,size:1024,uploaded_at:1770000000},
+  ]}});
+  expect(list.mock.calls).toStrictEqual([[{prefix:'database-backups/',limit:500}],
+    [{prefix:'database-backups/',limit:500,cursor:'PRIVATE-CURSOR'}]]);
+  expect(body).not.toHaveBeenCalled();
+});
+
+it('fails closed for absent, aliased, inconsistent, oversized or incomplete archive results', async () => {
+  const list = vi.fn();
+  const denied = async () => expect(await get(archive, archiveRole)).toMatchObject({status:503,data:null});
+  const bucket = {list};
+  Object.assign(f.env, { DATABASE_BACKUPS: undefined, ASSETS_BUCKET: bucket });
+  await denied();
+  Object.assign(f.env, { DATABASE_BACKUPS: bucket });
+  await denied();
+  expect(list).not.toHaveBeenCalled();
+  Object.assign(f.env, { ASSETS_BUCKET: undefined });
+  for (const row of [object('../private.sql'),object('20260230-120010.sql'),object('20261231-256000.sql'),
+    object('20260101-000000.sql.exe'),{...object(first),key:'uploads/' + first},
+    {...object(first),uploaded:new Date(500)}, {...object(first),size:-2},{...object(first),uploaded:new Date(NaN)}]) {
+    list.mockResolvedValueOnce({objects:[object(newest),row],truncated:false});
+    await denied();
+  }
+  for (const next of [{objects:[object(first)],truncated:false},{objects:[],truncated:true,cursor:'PRIVATE-CURSOR'},
+    {objects:[],truncated:true},{objects:[],truncated:null},{objects:Array(501).fill(object(second)),truncated:false}]) {
+    list.mockResolvedValueOnce({objects:[object(first)],truncated:true,cursor:'PRIVATE-CURSOR'}).mockResolvedValueOnce(next);
+    await denied();
+  }
+  list.mockResolvedValueOnce({objects:[object(first)],truncated:true,cursor:'PRIVATE-CURSOR'})
+    .mockRejectedValueOnce(Error('PRIVATE-ARCHIVE'));
+  await denied();
+});
+
+it('bounds cursor chains and shares one deadline across archive pages', async () => {
+  let calls = 0;
+  const list = vi.fn(async () => ({objects:[],truncated:true,cursor:'PRIVATE-' + ++calls}));
+  Object.assign(f.env, { DATABASE_BACKUPS:{list} });
+  expect(await get(archive, archiveRole)).toMatchObject({status:503,data:null});
+  expect(list).toHaveBeenCalledTimes(32);
+  const delayed = vi.fn().mockImplementationOnce(() => new Promise(resolve => {
+    setTimeout(() => resolve({objects:[object(first)],truncated:true,cursor:'PRIVATE-NEXT'}), 7000);
+  })).mockImplementationOnce(() => new Promise(() => {}));
+  Object.assign(f.env, { DATABASE_BACKUPS:{list:delayed} });
+  vi.useFakeTimers();
+  try {
+    const pending = expect(databaseBackupFiles(f.env)).rejects.toThrow('数据库备份目录不可用');
+    await vi.advanceTimersByTimeAsync(10001);
+    await pending;
+    expect(delayed).toHaveBeenCalledTimes(2);
+  } finally { vi.useRealTimers(); }
+});
+
+it('discards the private list if authorization changes during storage access', async () => {
+  Object.assign(f.env, { DATABASE_BACKUPS: { list: async () => {
+    await f.exec("UPDATE system_role SET rules='system.view,database_catalog.view' WHERE id=8106");
+    return {objects:[object(newest)],truncated:false};
+  } } });
+  try { expect(await get(archive, archiveRole)).toMatchObject({status:400011,data:null}); }
+  finally { await f.exec("UPDATE system_role SET rules='system.view,database_catalog.view,database_backups.view' WHERE id=8106"); }
+});
+
 it('drives the mounted catalog through the real Axios client and drops stale and mismatched details', async () => {
   const admin = resolve(import.meta.dirname, '../../view/admin-ts');
   const require = createRequire(resolve(admin, 'package.json'));
@@ -150,14 +254,18 @@ it('drives the mounted catalog through the real Axios client and drops stale and
   const urls: string[] = [];
   const deferred: { release?: () => void } = {};
   let hold = false;
-  vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'admin_token' ? token : 'session' });
+  let permissions = role;
+  Object.assign(f.env, { DATABASE_BACKUPS: {list: async () => ({objects:[object(first)],truncated:false})} });
+  vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'admin_token' ? token :
+    JSON.stringify({userInfo:{id:8106,level:1,division_id:0},uniqueAuth:permissions.split(','),menus:[]}) });
   http.defaults.adapter = async config => {
     const url = http.getUri(config);
     urls.push(url);
     expect(config.method).toBe('get');
     expect(config.headers['Authori-zation']).toBe('Bearer fixture-session');
-    const data = await get(url);
-    if (mismatch) data.data.table = 'other';
+    const data = await get(url, url === archive ? archiveRole : role);
+    if (mismatch && url === archive) data.data.list[0].name = '../private.sql';
+    else if (mismatch) data.data.table = 'other';
     if (hold) await new Promise<void>(done => { deferred.release = done; });
     return { config, data, status: 200, headers: {} };
   };
@@ -177,10 +285,32 @@ it('drives the mounted catalog through the real Axios client and drops stale and
     expect(view.error.value).toContain('无法读取');
     expect(view.fields.value).toEqual([]);
     mismatch = false;
+    await view.openBackups();
+    expect(urls).not.toContain(archive);
+    permissions = archiveRole;
+    await view.openBackups();
+    expect(urls.at(-1)).toBe(archive);
+    expect(view.backups.value).toStrictEqual([{name:first,size:1024,uploaded_at:1770000000}]);
+    mismatch = true;
+    await view.refresh();
+    expect(view.backups.value).toEqual([]);
+    expect(view.error.value).toContain('无法读取备份文件');
+    mismatch = false;
+    hold = true;
+    const late = view.openBackups();
+    await vi.waitFor(() => expect(deferred.release).toBeTypeOf('function'));
+    permissions = role;
+    deferred.release!();
+    await late;
+    expect(view.backups.value).toEqual([]);
+    expect(view.showingBackups.value).toBe(false);
+    hold = false;
+    await view.refresh();
+    const currentTable = view.filtered.value[0];
     hold = true;
     for (const action of ['back', 'replace']) {
       delete deferred.release;
-      const pending = view.openTable(table);
+      const pending = view.openTable(currentTable);
       const resume = await vi.waitFor(() => {
         if (!deferred.release) throw Error('Waiting for detail request');
         return deferred.release;

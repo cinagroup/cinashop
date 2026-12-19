@@ -6,6 +6,7 @@ import type { DbClient } from '@/lib/di';
 import * as models from '@/models/schema';
 import { loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
+import { databaseBackupFiles } from '@/services/admin/AdminDatabaseBackups';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { ApiErrorCode, AuthException, NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -23,19 +24,34 @@ const relations = sql`FROM pg_catalog.pg_class c
   WHERE n.nspname='public' AND c.relkind IN ('r','p') AND c.relpersistence='p'
     AND NOT c.relispartition`;
 
-async function read<T>(c: C, query: (db: DbClient) => Promise<T>) {
+async function authorized<T>(c: C, query: (db: DbClient) => Promise<T>, backup = false) {
   if (['x-store-id','x-supplier-id','x-tenant-id','x-merchant-id','x-admin-id'].some(h => c.req.raw.headers.has(h)))
     throw invalid();
   const actor = { id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '',
     expiresAt: c.get('socketTokenExp') ?? 0 };
-  const result = await adminReadSnapshot(c.get('container'), async ({ db }) => {
-    const live = await loadAdminAuthorityReadActor(db, actor, grant);
-    if (live.divisionId !== 0 || (live.level !== 0 && (!live.keys.has(grant) || !live.keys.has('system.view'))))
+  return adminReadSnapshot(c.get('container'), async ({ db }) => {
+    const live = await loadAdminAuthorityReadActor(db, actor, backup ? 'database_backups.view' : grant);
+    if (live.divisionId !== 0 || (live.level !== 0 && (!live.keys.has(grant) || !live.keys.has('system.view')
+      || (backup && !live.keys.has('database_backups.view')))))
       throw new AuthException('无权查看平台数据表结构', ApiErrorCode.ERR_AUTH);
     const data = await query(db);
     await assertAdminLegacyProductReadDeadline(db, actor);
     return data;
   });
+}
+
+async function read<T>(c: C, query: (db: DbClient) => Promise<T>) {
+  return jsonOk(c, await authorized(c, query));
+}
+
+export async function files(c: C) {
+  if (new URL(c.req.url).searchParams.size || ['x-http-method-override','x-method-override','x-original-method','x-http-method']
+    .some(name => c.req.raw.headers.has(name))) throw invalid();
+  // No database transaction stays open while R2 enumerates the archive.
+  const check = () => authorized(c, async () => undefined, true);
+  await check();
+  const result = await databaseBackupFiles(c.env);
+  await check();
   return jsonOk(c, result);
 }
 

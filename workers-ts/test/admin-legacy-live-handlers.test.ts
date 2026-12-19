@@ -202,8 +202,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   for (const [key, handler] of smsReads) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
   const noticeTemplates = 'GET /adminapi/notify/sms/temp';
   expect(ledger.surfaces.admin.addedExecutable[noticeTemplates]).toBe('AdminOnePassSms.notificationTemplates');
-  expect(additions).toHaveLength(552);
-  const beforeNoticeTemplates = additions.filter(([key]) => key !== noticeTemplates);
+  const archive = 'GET /adminapi/system/backup/file_list';
+  expect(ledger.surfaces.admin.addedExecutable[archive]).toBe('AdminDatabaseCatalog.files');
+  expect(additions).toHaveLength(553);
+  const beforeArchive = additions.filter(([key]) => key !== archive);
+  expect(beforeArchive).toHaveLength(552);
+  const beforeNoticeTemplates = beforeArchive.filter(([key]) => key !== noticeTemplates);
   expect(beforeNoticeTemplates).toHaveLength(551);
   const beforeSmsReads = beforeNoticeTemplates.filter(([key]) => !smsReads.has(key));
   expect(beforeSmsReads).toHaveLength(547);
