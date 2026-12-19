@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "728ca0e83a1c244b355e74a7bca92739f76f40a66ee32e63998d2063258909e1",
+  "adminRoutesSha256": "2e7cc7b9653fe577cf7bc98cdffdaf6bf8df62a219956a1df07b8f0dbac06927",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3603,
-    "matched": 1647,
-    "executableMatched": 1626,
+    "ts": 3605,
+    "matched": 1649,
+    "executableMatched": 1628,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 241
+    "actionableMissing": 239
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1676,
-        "matched": 940,
-        "executableMatched": 925,
+        "ts": 1678,
+        "matched": 942,
+        "executableMatched": 927,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 213
+        "actionableMissing": 211
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -201,6 +201,8 @@
         "GET /adminapi/diy/get_suspended_window": "AdminLegacyDesignSettings.fab",
         "GET /adminapi/diy/groom_list/:type": "AdminLegacyDiySelector.recommendations",
         "GET /adminapi/diy/newcomer_list": "AdminLegacyDiySelector.newcomers",
+        "GET /adminapi/diy/recovery/:id": "AdminLegacyDiyDefaults.recover",
+        "GET /adminapi/diy/set_default_data/:id": "AdminLegacyDiyDefaults.setDefault",
         "GET /adminapi/erp/config": "AdminLegacyHeader.erp",
         "GET /adminapi/export/batchOrderDelivery/:id/:queueType/:cacheType": "AdminLegacyOrderExport.delivery",
         "GET /adminapi/export/divisionOrderExport": "AdminDivisionOrderExport.manifest",
@@ -631,8 +633,6 @@
         "GET /adminapi/crmeb_product",
         "GET /adminapi/crmeb_verify",
         "GET /adminapi/diy/get_routine_code/:id",
-        "GET /adminapi/diy/recovery/:id",
-        "GET /adminapi/diy/set_default_data/:id",
         "GET /adminapi/download",
         "GET /adminapi/export/memberCard/:id",
         "GET /adminapi/file/remove/qrcode",
@@ -958,8 +958,6 @@
           "DELETE /adminapi/user/user/:id",
           "GET /adminapi/agent/promoter/mode/:type",
           "GET /adminapi/diy/get_routine_code/:id",
-          "GET /adminapi/diy/recovery/:id",
-          "GET /adminapi/diy/set_default_data/:id",
           "GET /adminapi/product/copy_config",
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",

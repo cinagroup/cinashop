@@ -241,6 +241,15 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[1492]).toContain("Route::put('category/set_category/:id', 'v1.product.StoreProductCategory/set_category')");
   expect(lines[1492]).toContain("'real_name' => '商品分类快捷编辑'");
   expect(snapshot.surfaces.admin.addedExecutable['PUT ' + quick]).toBe('AdminProductCategories.quickEdit');
+  for (const [line, path, action, label, handler] of [
+    [548, 'recovery', 'Recovery', '还原Diy默认数据', 'recover'],
+    [550, 'set_default_data', 'setDefaultData', '设置Diy默认数据', 'setDefault'],
+  ] as const) {
+    const url = '/adminapi/diy/' + path + '/:id', target = 'v1.diy.Diy/' + action;
+    expect(routes.admin.find(row => row.method === 'GET' && row.path === url)).toMatchObject({ line, target });
+    expect(lines[line - 1].trim()).toBe("Route::get('" + path + "/:id', '" + target + "')->option(['real_name' => '" + label + "']);");
+    expect(snapshot.surfaces.admin.addedExecutable['GET ' + url]).toBe('AdminLegacyDiyDefaults.' + handler);
+  }
   const saveDiy = '/adminapi/diy/save/[:id]';
   expect(routes.admin.find(row => row.method === 'POST' && row.path === saveDiy)).toMatchObject({ line: 538, target: 'v1.diy.Diy/saveData' });
   expect(lines[537].trim()).toBe("Route::post('save/[:id]', 'v1.diy.Diy/saveData')->option(['real_name' => '添加DIY模板']);");

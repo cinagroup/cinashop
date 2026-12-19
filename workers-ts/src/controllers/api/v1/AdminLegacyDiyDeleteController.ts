@@ -28,11 +28,12 @@ function platform(live: AdminAuthorityLiveActor) {
 async function checkReferences(tx: DbClient, id: number) {
   const others = and(eq(page.isDel, 0), ne(page.id, id));
   const [size] = await tx.select({
-    bounded: sql<boolean>`count(*) <= 2048 AND coalesce(sum(octet_length(${page.value})),0) <= 4000000`,
+    bounded: sql<boolean>`count(*) <= 2048 AND coalesce(sum(octet_length(${page.value})),0)
+      + coalesce(sum(octet_length(${page.defaultValue})),0) <= 4000000`,
   }).from(page).where(others);
   if (size?.bounded !== true) throw referenced();
-  const rows = await tx.select({ value: page.value }).from(page).where(others);
-  for (const { value } of rows) {
+  const rows = await tx.select({ value: page.value, defaults: page.defaultValue }).from(page).where(others);
+  for (const row of rows) for (const value of [row.value, row.defaults]) {
     if (!value) continue;
     if (!/^\s*(?:\[|\{|")/u.test(value)) {
       if (pageTargets(value).has(id)) throw referenced();

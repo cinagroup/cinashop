@@ -40,6 +40,6 @@
 
 - [旧入口](../src/controllers/api/v1/AdminLegacyDiyDeleteController.ts)只接受正整数路径，不收查询、租户覆盖或正文。调用者从 `GET /adminapi/diy/get_list` 取版本，确认删除时在 `If-Match` 中回传双引号包围的版本。版本只含字母、数字、下划线或连字符，最长 255。原调用者须补传请求头。普通平台管理员须有 `dise.manage` 和独立的 `diy_delete.manage`，数字菜单不产生新授权。
 - 只允许未启用、未删、`is_diy=1`、类型 1 或 2 且模板名严格为空的普通页。1 号、默认页、专用模板及范围外记录返回 404。锁定装修目录及页面链接表后检查版本和引用，冲突为 409。保留正文和素材，只修改删除标记、版本和更新时间。成功返回空数据，重复删除为 404。提交前验证审计、未改列摘要、引用、实时角色和会话，失败整体回滚。
-- 检查其他未删页面的 `value` 中[微页选项卡](../../view/uniapp-ts/src/utils/diyCarouselConfig.ts#L7)、`/pages/diy/detail` 和旧 `/pages/annex/special/index` 的 ID 链接，也检查 `page_link` 的网址、参数及示例。每类最多 2048 行，组件原文合计最多 400 万字节。超限或结构化组件无法解析时拒绝操作。不能保证识别其他业务表、脚本拼接或外站保存的链接。不会自动改写引用。
+- 检查其他未删页面的 `value` 和 `default_value` 中[微页选项卡](../../view/uniapp-ts/src/utils/diyCarouselConfig.ts#L7)、`/pages/diy/detail` 和旧 `/pages/annex/special/index` 的 ID 链接，也检查 `page_link` 的网址、参数及示例。每类最多 2048 行，组件原文合计最多 400 万字节。超限或结构化组件无法解析时拒绝操作。不能保证识别其他业务表、脚本拼接或外站保存的链接。不会自动改写引用。
 - [前台读取器](../src/services/content/DiyHomeCompatibilityService.ts#L402)对已删页返回空数组和空版本，不以默认页代替。真正不存在的编号仍按旧规则回退到未删默认页。首页与版本选择也排除已删行。不会远程清除旧设备缓存或强制关闭已打开的页面。
 - [合成 HTTP 测试](../test/admin-legacy-diy-delete-http.test.ts)覆盖真实 JWT、角色、目录取版、页面读取、链接阻止、越权拒绝、竞争请求和延迟触发器回滚。单实例 PGlite 测试不证明原生多连接调度。未删除真实页面。

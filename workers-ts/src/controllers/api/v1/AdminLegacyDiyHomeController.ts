@@ -1,3 +1,4 @@
+import { homeComponents } from '@/services/admin/AdminDiyLayout';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
@@ -33,13 +34,7 @@ function input(id: number, body: Record<string, unknown>) {
   return { id, expected, current, previous, request };
 }
 
-// Keep this set paired with the public renderer (checked against the client in the HTTP suite).
-export const homeComponents = new Set([
-  'homeComb', 'headerSerch', 'userInfor', 'newVip', 'articleList', 'bargain', 'blankPage', 'combination',
-  'coupon', 'customerService', 'goodList', 'guide', 'liveBroadcast', 'menus', 'news', 'pictureCube',
-  'promotionList', 'richText', 'seckill', 'swiperBg', 'swipers', 'tabNav', 'titles', 'ranking', 'presale',
-  'pointsMall', 'videos', 'signIn', 'hotspot', 'follow', 'community', 'activeParty', 'pageFoot',
-]);
+export { homeComponents };
 
 function publishable(raw: string | null) {
   try {

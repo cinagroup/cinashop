@@ -67,11 +67,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[deleteDiy]).toBe('AdminLegacyDiyDelete.remove');
   const saveDiy = 'POST /adminapi/diy/save/[:id]';
   expect(ledger.surfaces.admin.addedExecutable[saveDiy]).toBe('AdminLegacyDiySave.save');
-  expect(additions).toHaveLength(477);
+  const setDefault = 'GET /adminapi/diy/set_default_data/:id', recover = 'GET /adminapi/diy/recovery/:id';
+  expect(ledger.surfaces.admin.addedExecutable[setDefault]).toBe('AdminLegacyDiyDefaults.setDefault');
+  expect(ledger.surfaces.admin.addedExecutable[recover]).toBe('AdminLegacyDiyDefaults.recover');
+  expect(additions).toHaveLength(479);
   const original = additions.filter(([key]) => key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
-    && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));
+    && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');

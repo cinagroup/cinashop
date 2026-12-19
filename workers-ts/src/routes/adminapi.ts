@@ -49,6 +49,7 @@ import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinan
 import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionFormController';
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
 import * as AdminPromoterDirectory from '@/controllers/api/v1/AdminLegacyPromoterDirectoryController';
+import * as AdminLegacyDiyDefaults from '@/controllers/api/v1/AdminLegacyDiyDefaultsController';
 import * as AdminLegacyDiySave from '@/controllers/api/v1/AdminLegacyDiySaveController';
 import * as AdminLegacyDiyDelete from '@/controllers/api/v1/AdminLegacyDiyDeleteController';
 import * as AdminLegacyDiyHome from '@/controllers/api/v1/AdminLegacyDiyHomeController';
@@ -1286,6 +1287,8 @@ adminapiRoutes.get("/diy/groom_list/:type", privateExactAdminRead, adminAuth, Ad
 adminapiRoutes.get("/diy/get_product", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.products);
 adminapiRoutes.get("/diy/get_by_category", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.byCategory);
 adminapiRoutes.get("/diy/newcomer_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.newcomers);
+adminapiRoutes.get("/diy/set_default_data/:id", AdminLegacyDiyDefaults.confirmSet, adminAuth, AdminLegacyDiyDefaults.setDefault);
+adminapiRoutes.get("/diy/recovery/:id", AdminLegacyDiyDefaults.confirmRecovery, adminAuth, AdminLegacyDiyDefaults.recover);
 adminapiRoutes.post("/diy/save/:id?", AdminLegacyDiySave.exact, adminAuth, AdminLegacyDiySave.save);
 adminapiRoutes.delete("/diy/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyDelete.remove);
 adminapiRoutes.put("/diy/set_status/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyHome.activate);

@@ -267,7 +267,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('763ab449576f71847fdbe1f2697cd1eac9ddae1832d2b6c3fe2c0930e21e4b74');
+  expect(sha(prior)).toBe('6fe9f94c8b635459796a9390e9990173ff7b673489dbe6e06dfe8b7c5cd8914a');
   const route = proof.sources[0]!;
   expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: route.current.sha256 });
   current.backend.rootRouteSources[2]!.sha256 = route.predecessor.sha256;
