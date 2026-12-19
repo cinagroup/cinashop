@@ -202,6 +202,7 @@ const reads = new Map([
   ...legacyDirectActions.filter(row => !('method' in row)).map(row => [row.path, row.key] as const),
   ['/adminapi/user/member_scan', 'paid_membership.view'],
   ['/adminapi/city', 'config.view'],
+  ['/adminapi/product/product/get_temp_keys', 'attachment.manage'],
   ['/adminapi/file/get/way_data', 'attachment.view'],
   ['/adminapi/file/file/move', 'attachment.manage'],
   ['/adminapi/order/writeoff/records/:id', 'order.view'],

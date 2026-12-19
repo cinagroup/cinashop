@@ -518,6 +518,7 @@ adminapiRoutes.put("/product/product/setDeliveryType", privateExactAdminWrite, a
 adminapiRoutes.get('/product/product/list', adminAuth, AdminProductFictitiousReplies.products);
 adminapiRoutes.get('/product/product', adminAuth, AdminProductCatalogRead.list);
 adminapiRoutes.get('/product/copy_config', privateExactAdminRead, adminAuth, AdminLegacyProductCopyConfig.read);
+adminapiRoutes.get('/product/product/get_temp_keys', privateExactAdminRead, adminAuth, AdminProductVideo.tempKeys);
 adminapiRoutes.post("/product/product/import_card/file", privateExactAdminWrite, adminAuth, AdminCardFile.upload);
 adminapiRoutes.get("/product/product/import_card", privateExactAdminRead, adminAuth, AdminCardFile.read);
 adminapiRoutes.get('/product/product/check_activity/:id', privateExactAdminRead, adminAuth, AdminLegacyProductActivity.check);

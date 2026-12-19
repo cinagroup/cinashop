@@ -91,7 +91,19 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(pointRoutes.source.current.sha256).toBe('1cb39411572a816606417212aa5b9a24e4519b8d33a5a773b7a8b474d4635cad');
   const archives = JSON.parse(decoder.decode(read('test/fixtures/supplier-order-archive-route-predecessor-20261219.json'))) as typeof waybill;
   expect(archives.source.predecessor).toStrictEqual(pointRoutes.source.current);
-  expect(archives.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const videoRaw = read('test/fixtures/supplier-video-grant-route-predecessor-20261219.json');
+  expect(sha(videoRaw)).toBe('4a8011d4cf3b05f10922335f7e95448119b5249bd784d894717c1ec12cd65c1d');
+  const video = JSON.parse(decoder.decode(videoRaw)) as typeof waybill;
+  expect(video.source.predecessor).toStrictEqual(archives.source.current);
+  expect(video.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(video.source.inverseEdits).toEqual([
+    { start: 35, before: [], after: ["import { privateExactAdminRead as exactVideoRead } from '@/middleware/private-exact-admin-read';\n"] },
+    { start: 121, before: [], after: ["supplierapiRoutes.use('/product/product/get_temp_keys', exactVideoRead);\n"] },
+    { start: 162, before: [], after: ["supplierapiRoutes.get('/product/product/get_temp_keys', SupplierVideo.tempKeys);\n"] },
+  ]);
+  const videoKeys = '/supplierapi/product/product/get_temp_keys';
+  expect(routes.supplier.find(row => row.path === videoKeys && row.method === 'GET'))
+    .toMatchObject({ line: 193, target: 'product.StoreProduct/getTempKeys' });
   expect(archives.source.inverseEdits).toEqual([
     { start: 10, before: [], after: ["import * as SupplierOrderArchive from '@/controllers/supplier/SupplierOrderArchiveController';\n"] },
     { start: 96, before: [], after: ["supplierapiRoutes.use('/order/info/*', SupplierOrderArchive.privateResponse);\n",
@@ -252,7 +264,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions } : name === 'api' ? consumerActions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions, ['GET ' + videoKeys]: 'SupplierVideo.tempKeys' } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 3 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);
@@ -413,6 +425,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('store/reset_admin/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminStoreAccount.' + handler);
   }
+  const grant = '/adminapi/product/product/get_temp_keys';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === grant))
+    .toMatchObject({ line: 1567, target: 'v1.product.StoreProduct/getTempKeys' });
+  expect(lines[1566]).toContain("Route::get('product/get_temp_keys', 'v1.product.StoreProduct/getTempKeys')");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + grant]).toBe('AdminProductVideo.tempKeys');
   const cardFile = '/adminapi/product/product/import_card';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === cardFile))
     .toMatchObject({ line: 1571, target: 'v1.product.StoreProduct/import_card' });

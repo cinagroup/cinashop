@@ -33,6 +33,7 @@ import * as SupplierProductRecycle from '@/controllers/supplier/SupplierProductR
 import * as PrintDocumentController from "@/controllers/system/PrintDocumentController";
 import * as PrintJobController from "@/controllers/system/PrintJobController";
 import * as WaybillJobController from "@/controllers/system/WaybillJobController";
+import { privateExactAdminRead as exactVideoRead } from '@/middleware/private-exact-admin-read';
 import * as SupplierVideo from '@/controllers/supplier/SupplierProductVideoController';
 import * as SupplierProductCopy from '@/controllers/supplier/SupplierProductCopyController';
 import * as SupplierUnpaidOrderEdit from '@/controllers/supplier/SupplierUnpaidOrderEditController';
@@ -118,6 +119,7 @@ supplierapiRoutes.use('/finance/supplier_extract/list', SupplierController.finan
 supplierapiRoutes.use('/finance/supplier_extract/mark/*', SupplierController.financeBillPrivateResponse);
 supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);
 supplierapiRoutes.use('/order/print/:id', SupplierReceipt.privateResponse);
+supplierapiRoutes.use('/product/product/get_temp_keys', exactVideoRead);
 supplierapiRoutes.use("/*", supplierAuthMiddleware);
 supplierapiRoutes.use('/order/invoice/set/:id', SupplierInvoiceProcess.rejectIdOnly);
 supplierapiRoutes.use("/*", supplierPermissionMiddleware);
@@ -158,6 +160,7 @@ supplierapiRoutes.put("/file/file/update/:id", AttachmentController.supplierRena
 supplierapiRoutes.post("/file/upload", AttachmentController.supplierUploadImage);
 supplierapiRoutes.post("/file/upload/:upload_type", AttachmentController.supplierUploadImage);
 supplierapiRoutes.get("/file/upload_type", AttachmentController.supplierUploadType);
+supplierapiRoutes.get('/product/product/get_temp_keys', SupplierVideo.tempKeys);
 supplierapiRoutes.post("/file/video_upload", SupplierVideo.legacyUpload);
 supplierapiRoutes.post("/file/video_attachment", SupplierVideo.registerExternal);
 supplierapiRoutes.put('/file/video_uploads/:uploadId', SupplierVideo.initialize);

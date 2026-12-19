@@ -1,0 +1,110 @@
+{
+  "schema": "supplier-video-grant-route-predecessor/v1",
+  "predecessorCommit": "a54bdc01338f170b1ccbdcc6aef1d21b3cce7512",
+  "predecessorTree": "738cdbea45212f16cb38d75df8e57d1cb643dcea",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 31932,
+      "sha256": "25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe",
+      "gitBlobSha1": "af74f63bbb1e721bf9676a3f2c1750f848edfd31"
+    },
+    "predecessor": {
+      "bytes": 31681,
+      "sha256": "46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528",
+      "gitBlobSha1": "d75f36eff94980dd3f902bd789781c3f36c07401"
+    },
+    "inverseEdits": [
+      {
+        "start": 35,
+        "before": [],
+        "after": [
+          "import { privateExactAdminRead as exactVideoRead } from '@/middleware/private-exact-admin-read';\n"
+        ]
+      },
+      {
+        "start": 121,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/product/product/get_temp_keys', exactVideoRead);\n"
+        ]
+      },
+      {
+        "start": 162,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.get('/product/product/get_temp_keys', SupplierVideo.tempKeys);\n"
+        ]
+      }
+    ]
+  },
+  "controller": {
+    "file": "workers-ts/src/controllers/supplier/SupplierProductVideoController.ts",
+    "current": {
+      "bytes": 5351,
+      "sha256": "26b36ff8d65db5c9c0abadfe812c55af87efc02f86b491a41e27960816b8b5ab",
+      "gitBlobSha1": "5ebf07441bca909758560ef58f20223e2ca1818e"
+    },
+    "predecessor": {
+      "bytes": 4907,
+      "sha256": "1507cf56d6cfa7a0d2e7f3f2d2160f5a577496e7b41e6a322d453c92e97e067a",
+      "gitBlobSha1": "7cc2a62505d57885ae1b007264d9a1b1f0523edc"
+    },
+    "inverseEdits": [
+      {
+        "start": 4,
+        "before": [
+          "import { SupplierProductVideoUploadService, PRODUCT_VIDEO_CHUNK_BYTES, productVideoUploadId } from '@/services/supplier/SupplierProductVideoUploadService';\n"
+        ],
+        "after": [
+          "import { SupplierProductVideoUploadService, PRODUCT_VIDEO_CHUNK_BYTES, PRODUCT_VIDEO_MAX_BYTES, productVideoUploadId } from '@/services/supplier/SupplierProductVideoUploadService';\n"
+        ]
+      },
+      {
+        "start": 6,
+        "before": [],
+        "after": [
+          "import { issueVideoGrant, videoInitialization } from '@/services/product/ProductVideoUploadGrant';\n"
+        ]
+      },
+      {
+        "start": 13,
+        "before": [
+          "async function context(c: C) {\n"
+        ],
+        "after": [
+          "async function context(c: C, keyRequest = false) {\n"
+        ]
+      },
+      {
+        "start": 15,
+        "before": [
+          "  if (new URL(c.req.url).searchParams.size) throw new ValidateException('视频上传不接受查询参数');\n"
+        ],
+        "after": [
+          "  if (!keyRequest && new URL(c.req.url).searchParams.size) throw new ValidateException('视频上传不接受查询参数');\n"
+        ]
+      },
+      {
+        "start": 25,
+        "before": [],
+        "after": [
+          "export async function tempKeys(c: C) {\n",
+          "  const { actor } = await context(c, true);\n",
+          "  return jsonOk(c, await issueVideoGrant(c, actor, productVideoUploadId, PRODUCT_VIDEO_MAX_BYTES, PRODUCT_VIDEO_CHUNK_BYTES));\n",
+          "}\n"
+        ]
+      },
+      {
+        "start": 32,
+        "before": [
+          "  return jsonOk(c, await service.initialize(id, manifest, actor));\n"
+        ],
+        "after": [
+          "  const input = videoInitialization(c, actor, id, manifest);\n",
+          "  return jsonOk(c, await service.initialize(id, input.manifest, input.actor));\n"
+        ]
+      }
+    ]
+  }
+}

@@ -8,8 +8,8 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "e019850100579a68a131251ca665d17cca527a3967500799b56671c59cf58514",
-  "supplierRoutesSha256": "46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528",
+  "adminRoutesSha256": "70054ed54dd1712efc0a6ddf37d0aaff634f6ea4c888c5426a7eb304acafb5d0",
+  "supplierRoutesSha256": "25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
     "php": 1904,
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3668,
-    "matched": 1711,
-    "executableMatched": 1690,
+    "ts": 3670,
+    "matched": 1713,
+    "executableMatched": 1692,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 177
+    "actionableMissing": 175
   },
   "adminClient": {
-    "callSites": 833,
-    "pathVariants": 871,
-    "registered": 871,
-    "executable": 871,
+    "callSites": 834,
+    "pathVariants": 872,
+    "registered": 872,
+    "executable": 872,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1732,
-        "matched": 995,
-        "executableMatched": 980,
+        "ts": 1733,
+        "matched": 996,
+        "executableMatched": 981,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 158
+        "actionableMissing": 157
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -324,6 +324,7 @@
         "GET /adminapi/product/label_cate/:id": "AdminProductLabels.categoryDetail",
         "GET /adminapi/product/product/attrs/:id/:type": "AdminLegacyProductAttributes.typed",
         "GET /adminapi/product/product/check_activity/:id": "AdminLegacyProductActivity.check",
+        "GET /adminapi/product/product/get_temp_keys": "AdminProductVideo.tempKeys",
         "GET /adminapi/product/product/import_card": "AdminCardFile.read",
         "GET /adminapi/product/user_label": "AdminLegacyProductSelection.labels",
         "GET /adminapi/refund/agree/:order_id": "AdminLegacyReturnApproval.platform",
@@ -699,7 +700,6 @@
         "GET /adminapi/notify/sms/public_temp",
         "GET /adminapi/notify/sms/temp",
         "GET /adminapi/order/delivery_order/cancelForm/:id",
-        "GET /adminapi/product/product/get_temp_keys",
         "GET /adminapi/queue/again/do_queue/:id/:type",
         "GET /adminapi/queue/del/wrong_queue/:id/:type",
         "GET /adminapi/queue/stop/wrong_queue/:id",
@@ -918,7 +918,6 @@
           "DELETE /adminapi/product/product/thorough/:id",
           "DELETE /adminapi/user/user/:id",
           "GET /adminapi/agent/promoter/mode/:type",
-          "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/user/user/syncUsers",
           "POST /adminapi/product/copy",
           "POST /adminapi/product/crawl",
@@ -1019,12 +1018,12 @@
       },
       "after": {
         "php": 182,
-        "ts": 240,
-        "matched": 161,
-        "executableMatched": 161,
+        "ts": 241,
+        "matched": 162,
+        "executableMatched": 162,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 9
+        "actionableMissing": 8
       },
       "addedExecutable": {
         "DELETE /supplierapi/order/del/:id": "SupplierOrderArchive.remove",
@@ -1041,6 +1040,7 @@
         "GET /supplierapi/order/print/:id": "SupplierReceipt.submit",
         "GET /supplierapi/order/refund_integral/:id": "SupplierIntegralRefund.form",
         "GET /supplierapi/order/sheet_info": "SupplierWaybillRead.sheetInfo",
+        "GET /supplierapi/product/product/get_temp_keys": "SupplierVideo.tempKeys",
         "GET /supplierapi/user/one_info/:id": "SupplierCustomerRead.summary",
         "GET /supplierapi/user/spread_list/:id": "SupplierCustomerRead.referrals",
         "GET /supplierapi/user/user/:id": "SupplierCustomerRead.detail",
@@ -1072,7 +1072,6 @@
         "GET /supplierapi/index",
         "GET /supplierapi/order/offline_scan",
         "GET /supplierapi/order/scan_list",
-        "GET /supplierapi/product/product/get_temp_keys",
         "GET /supplierapi/user/visit_list/:id",
         "POST /supplierapi/ajcheck"
       ],
@@ -1084,7 +1083,6 @@
           "GET /supplierapi/index",
           "GET /supplierapi/order/offline_scan",
           "GET /supplierapi/order/scan_list",
-          "GET /supplierapi/product/product/get_temp_keys",
           "GET /supplierapi/user/visit_list/:id",
           "POST /supplierapi/ajcheck"
         ]

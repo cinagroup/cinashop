@@ -47,11 +47,21 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   const name=relative(root,path).replace(/\\/g,'/');
   // The accepted App and Admin profile reports pin the same October
   // application mount. The merge did not itself edit this file.
-  if (accepted && name === 'workers-ts/src/app.ts') {
+  if ((accepted || parent === 'main') && name === 'workers-ts/src/app.ts') {
     if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
       throw Error('Application mount unexpectedly has a checkpoint inverse');
     const previous = projectReviewedRouteTailReportSource(name, Buffer.from(value));
     return typeof value === 'string' ? new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(previous) : previous;
+  }
+  // Both parents retained the October video client. Check the new bytes
+  // and reverse the grant integration before the dated presentation edits.
+  if (name === 'view/admin-ts/src/components/ProductVideoUploader.vue' ||
+      name === 'view/admin-ts/src/api/productVideoUpload.ts') {
+    if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
+      throw Error('Video client unexpectedly has a merge inverse');
+    const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
+    const previous = projectAdminLegacyOperationsPredecessor(name, physical);
+    return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');
   }
   // Level quick edits and store-account protection extend October additions. Verify their
   // physical images and reverse only the reviewed edits for author proofs.

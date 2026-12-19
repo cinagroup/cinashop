@@ -11,7 +11,13 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { reverseRouteSourceIncrement, reverseRouteSourceFollowup, type RouteSourceFollowup } from "./helpers/routeSourceIncrement";
-import { buildAdminFrontendApiAuditReport, normalizeAdminAuditSource } from "./helpers/migrationMergeMainReport";
+import { normalizeAdminAuditSource } from "./helpers/migrationMergeMainReport";
+import { buildMembershipAuditHistory } from "./helpers/membershipLiveAuditHistory";
+import { projectMigrationMergeReport } from "./helpers/migrationMergeSourceBinding";
+
+// Replay the complete dated input set and its original builder before
+// reversing the merge. The current inventory includes later upload clients.
+const buildAdminFrontendApiAuditReport = () => projectMigrationMergeReport(buildMembershipAuditHistory().historical, 'main');
 
 // Exact additive state-author adapter; original definitions and dated proofs below remain intact.
 const stateAuthorHistoricalRaw = readFileSync(resolve(import.meta.dirname, 'fixtures/diy-state-author-historical-bindings-20261024.json'), 'utf8');

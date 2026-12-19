@@ -3,6 +3,57 @@
   "predecessorTree": "730350879f2defda205f37cd765ea88b9aaa7a80",
   "members": [
     {
+      "index": 283,
+      "chunkStart": 256,
+      "chunkEntriesSha256": "cd2c92ab291256b3893e790c7da272114fd4bab86e7b5dff42e4a69ab31a8d1e",
+      "file": "view/admin-ts/src/api/productVideoUpload.ts",
+      "current": {
+        "bytes": 10037,
+        "sha256": "fbaf4ae41e1d7192af669d6f45322403eb83510b455036e08aa9aa98045e9f41",
+        "gitBlobSha1": "0cb236fc0e25677517a8d089fff4aeef3cb46f58"
+      },
+      "predecessor": {
+        "bytes": 8488,
+        "sha256": "2e106763549f533113f110666e18948cdd3998af3288016b4f35ada1b889e7e7",
+        "gitBlobSha1": "4f112de60229dcbaabaec300304c5d19afb23fd2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6916,
+          "afterBytes": 323,
+          "beforeUtf8": "export const apiVideoInitialize = (pending: PendingVideoUpload, manifest: VideoManifest, signal?: AbortSignal) => receipt(pending, request.post(`/file/video_uploads/${id(pending.upload_id)}`, validateVideoManifest(manifest), { signal }));\n"
+        },
+        {
+          "offset": 8572,
+          "afterBytes": 1465,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 331,
+      "chunkStart": 320,
+      "chunkEntriesSha256": "f61f7d4dfdfd5ddc3b3fb40605063c3f2ba8a272f985b8ca4f9c8459cbe0dbfc",
+      "file": "view/admin-ts/src/components/ProductVideoUploader.vue",
+      "current": {
+        "bytes": 14051,
+        "sha256": "88d96fc22d55b179e2fa5056b0e2779f441f2fc8db97143062f0f39f04728b8a",
+        "gitBlobSha1": "320d6218f27a7981c6be7c77893ed131846d68bb"
+      },
+      "predecessor": {
+        "bytes": 14024,
+        "sha256": "13c3c28311981575d0259aad2526b6ee00feb993d8c83045dcc58f13403a7bb6",
+        "gitBlobSha1": "c26682e996e9c6ad2d5a45808ec425ef229b19c6"
+      },
+      "inverseEdits": [
+        {
+          "offset": 10105,
+          "afterBytes": 110,
+          "beforeUtf8": "    const initialized = await apiVideoInitialize(operation, manifest, run.signal);\n"
+        }
+      ]
+    },
+    {
       "index": 493,
       "chunkStart": 480,
       "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
@@ -52,6 +103,57 @@
           "offset": 13240,
           "afterBytes": 37,
           "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 970,
+      "chunkStart": 960,
+      "chunkEntriesSha256": "c8bf77b523f75f3fb023b1205c2802eb3cfb6098e7dd462521d987fb55a7e4df",
+      "file": "view/supplier-ts/src/api/productVideoUpload.ts",
+      "current": {
+        "bytes": 10930,
+        "sha256": "8b2e877fb75c97ba769845899629a9a805c138e7ed6b9143dfe56b3cb708b011",
+        "gitBlobSha1": "b9402d467ef2ac84b7e59376982517f1a5e8bd79"
+      },
+      "predecessor": {
+        "bytes": 9365,
+        "sha256": "1f2ca04059536c07abaa4501367eff7d05f6e6cbc2b5b8abb4b1839a1aeef1c9",
+        "gitBlobSha1": "47786f54fd9d4ca2ff8a20760673a38bc65f9774"
+      },
+      "inverseEdits": [
+        {
+          "offset": 7119,
+          "afterBytes": 347,
+          "beforeUtf8": "export const apiVideoInitialize = (pending: PendingVideoUpload, manifest: VideoManifest, signal?: AbortSignal) => receipt(pending, apiRequest({ method: 'PUT', url: `/file/video_uploads/${id(pending.upload_id)}`, data: validateVideoManifest(manifest), signal }));\n"
+        },
+        {
+          "offset": 9449,
+          "afterBytes": 1481,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 986,
+      "chunkStart": 960,
+      "chunkEntriesSha256": "c8bf77b523f75f3fb023b1205c2802eb3cfb6098e7dd462521d987fb55a7e4df",
+      "file": "view/supplier-ts/src/components/ProductVideoUploader.vue",
+      "current": {
+        "bytes": 14968,
+        "sha256": "f6c9c9ff90b9f78cde74dc775961d36c599fbdc6a90bdeec44380af459017483",
+        "gitBlobSha1": "ffdc74d34c422c38ecad7270fc649fabbfc4b61a"
+      },
+      "predecessor": {
+        "bytes": 14941,
+        "sha256": "b2e819f2e6764feb5b126f236619ea0944c0aff8e0027bc1c006cc4b66ce3b31",
+        "gitBlobSha1": "7bf9bfac6829a356716bf90f917c03d7031197b9"
+      },
+      "inverseEdits": [
+        {
+          "offset": 10738,
+          "afterBytes": 110,
+          "beforeUtf8": "    const initialized = await apiVideoInitialize(operation, manifest, run.signal);\n"
         }
       ]
     },
@@ -269,9 +371,9 @@
       "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
       "file": "workers-ts/docs/cart-computation-contract-20261013.md",
       "current": {
-        "bytes": 16647,
-        "sha256": "745c63fde4297d62e020cd7fb05be43a9ee073e9dad72e766214a8333e29c3f9",
-        "gitBlobSha1": "cf02b3088a49b94a5ce73c63839107111dc4dd9f"
+        "bytes": 18047,
+        "sha256": "9ba887d71ab4e0b8e84c7110aa8ebeb80ee6960d0bbfa591d63b431a9a85c316",
+        "gitBlobSha1": "c6301e7297527a34405100f282f75734eaabd762"
       },
       "predecessor": {
         "bytes": 14625,
@@ -281,7 +383,7 @@
       "inverseEdits": [
         {
           "offset": 14386,
-          "afterBytes": 2261,
+          "afterBytes": 3661,
           "beforeUtf8": "| `/coupon/receive/batch` | Route target is absent in the readable, non-inheriting StoreCoupons controller. Still unresolved until first-party/runtime evidence supports replacement or retirement; absence alone earns no migration credit. |\n"
         }
       ]
@@ -956,14 +1058,135 @@
       }
     },
     {
+      "index": 2518,
+      "chunkStart": 2496,
+      "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
+      "file": "workers-ts/src/controllers/supplier/SupplierProductVideoController.ts",
+      "current": {
+        "bytes": 5351,
+        "sha256": "26b36ff8d65db5c9c0abadfe812c55af87efc02f86b491a41e27960816b8b5ab",
+        "gitBlobSha1": "5ebf07441bca909758560ef58f20223e2ca1818e"
+      },
+      "predecessor": {
+        "bytes": 4907,
+        "sha256": "1507cf56d6cfa7a0d2e7f3f2d2160f5a577496e7b41e6a322d453c92e97e067a",
+        "gitBlobSha1": "7cc2a62505d57885ae1b007264d9a1b1f0523edc"
+      },
+      "inverseEdits": [
+        {
+          "offset": 183,
+          "afterBytes": 181,
+          "beforeUtf8": "import { SupplierProductVideoUploadService, PRODUCT_VIDEO_CHUNK_BYTES, productVideoUploadId } from '@/services/supplier/SupplierProductVideoUploadService';\n"
+        },
+        {
+          "offset": 445,
+          "afterBytes": 99,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 838,
+          "afterBytes": 51,
+          "beforeUtf8": "async function context(c: C) {\n"
+        },
+        {
+          "offset": 971,
+          "afterBytes": 125,
+          "beforeUtf8": "  if (new URL(c.req.url).searchParams.size) throw new ValidateException('视频上传不接受查询参数');\n"
+        },
+        {
+          "offset": 1945,
+          "afterBytes": 212,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2391,
+          "afterBytes": 140,
+          "beforeUtf8": "  return jsonOk(c, await service.initialize(id, manifest, actor));\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+        "current": {
+          "bytes": 4907,
+          "sha256": "1507cf56d6cfa7a0d2e7f3f2d2160f5a577496e7b41e6a322d453c92e97e067a",
+          "gitBlobSha1": "7cc2a62505d57885ae1b007264d9a1b1f0523edc"
+        },
+        "predecessor": {
+          "bytes": 4934,
+          "sha256": "d297fb906ff5f11c5ac3a3376ef62472669977777e5874e133dbad460982f774",
+          "gitBlobSha1": "9ee22cf3e3cd89ebf819a271b5dc567cb75a4c6f"
+        },
+        "inverseEdits": [
+          {
+            "offset": 130,
+            "afterBytes": 53,
+            "beforeUtf8": "import type { AppVariables, Env } from '@/env';\n"
+          },
+          {
+            "offset": 684,
+            "afterBytes": 30,
+            "beforeUtf8": "type C = Context<{ Bindings: Env; Variables: AppVariables }>;\n"
+          }
+        ]
+      }
+    },
+    {
+      "index": 2521,
+      "chunkStart": 2496,
+      "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
+      "file": "workers-ts/src/controllers/system/AdminProductVideoController.ts",
+      "current": {
+        "bytes": 4693,
+        "sha256": "37c92e20ca65ef9f25d388fd4e7de6d4bcf7d7bf6b4522acecfdc2024811234f",
+        "gitBlobSha1": "97c0a386bdce28f26ce20c2a05bb2d2b9039ac09"
+      },
+      "predecessor": {
+        "bytes": 4255,
+        "sha256": "46867da1940613edd6cf41d1beb6d66b3e82339dab4e82714d44b646922d55c0",
+        "gitBlobSha1": "d2df3ed68b8a98dcdbcb59e363a88e788a24c1a3"
+      },
+      "inverseEdits": [
+        {
+          "offset": 85,
+          "afterBytes": 172,
+          "beforeUtf8": "import { AdminProductVideoUploadService, PRODUCT_VIDEO_CHUNK_BYTES, productVideoUploadId } from '@/services/admin/AdminProductVideoUploadService';\n"
+        },
+        {
+          "offset": 309,
+          "afterBytes": 99,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 726,
+          "afterBytes": 45,
+          "beforeUtf8": "function context(c: C) {\n"
+        },
+        {
+          "offset": 853,
+          "afterBytes": 125,
+          "beforeUtf8": "  if (new URL(c.req.url).searchParams.size) throw new ValidateException('视频上传不接受查询参数');\n"
+        },
+        {
+          "offset": 1341,
+          "afterBytes": 206,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1775,
+          "afterBytes": 140,
+          "beforeUtf8": "  return jsonOk(c, await service.initialize(id, manifest, actor));\n"
+        }
+      ]
+    },
+    {
       "index": 3012,
       "chunkStart": 3008,
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 31681,
-        "sha256": "46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528",
-        "gitBlobSha1": "d75f36eff94980dd3f902bd789781c3f36c07401"
+        "bytes": 31932,
+        "sha256": "25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe",
+        "gitBlobSha1": "af74f63bbb1e721bf9676a3f2c1750f848edfd31"
       },
       "predecessor": {
         "bytes": 27477,
@@ -977,42 +1200,52 @@
           "beforeUtf8": ""
         },
         {
-          "offset": 7017,
+          "offset": 3175,
+          "afterBytes": 97,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7114,
           "afterBytes": 662,
           "beforeUtf8": ""
         },
         {
-          "offset": 7770,
+          "offset": 7867,
           "afterBytes": 495,
           "beforeUtf8": ""
         },
         {
-          "offset": 10037,
-          "afterBytes": 148,
+          "offset": 10134,
+          "afterBytes": 221,
           "beforeUtf8": ""
         },
         {
-          "offset": 10238,
+          "offset": 10408,
           "afterBytes": 86,
           "beforeUtf8": ""
         },
         {
-          "offset": 10445,
+          "offset": 10615,
           "afterBytes": 61,
           "beforeUtf8": ""
         },
         {
-          "offset": 25038,
+          "offset": 13158,
+          "afterBytes": 81,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 25289,
           "afterBytes": 452,
           "beforeUtf8": ""
         },
         {
-          "offset": 26815,
+          "offset": 27066,
           "afterBytes": 691,
           "beforeUtf8": ""
         },
         {
-          "offset": 27828,
+          "offset": 28079,
           "afterBytes": 476,
           "beforeUtf8": ""
         }
@@ -3532,9 +3765,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
       "current": {
-        "bytes": 27597,
-        "sha256": "dd4f64b721986eae09ba1deaaf59fbd0cf6d788d5768806e24859791bbab1738",
-        "gitBlobSha1": "aaf67b3bbc2e2dc6a3cf42ab4bfcccbaf5ae9e99"
+        "bytes": 28033,
+        "sha256": "076f29e3d3376b4007c43eaf7ce446d7ef1c5308a3b22d5487fe376408a83df5",
+        "gitBlobSha1": "d33fe13405787228b21574dd8623c3aabbfadb12"
       },
       "predecessor": {
         "bytes": 21624,
@@ -3558,13 +3791,18 @@
           "beforeUtf8": ""
         },
         {
-          "offset": 19090,
+          "offset": 15071,
+          "afterBytes": 219,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 19309,
           "afterBytes": 135,
           "beforeUtf8": ""
         },
         {
-          "offset": 22411,
-          "afterBytes": 1177,
+          "offset": 22630,
+          "afterBytes": 1394,
           "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
         }
       ],
@@ -4321,6 +4559,44 @@
       ]
     },
     {
+      "index": 4107,
+      "chunkStart": 4096,
+      "chunkEntriesSha256": "7bedecaebd1daaeef696df48f5f0291dc023548de5080184506425e160dcaad0",
+      "file": "workers-ts/test/admin-product-video-upload-frontend.test.ts",
+      "current": {
+        "bytes": 24689,
+        "sha256": "bc7faea57c012f0e73cc913f26e0501fbad5f18612922e7ba85c2b00c84a5c6f",
+        "gitBlobSha1": "9deefe770d90dc4cddeb44a124e3432a0413362f"
+      },
+      "predecessor": {
+        "bytes": 23199,
+        "sha256": "2c6f96104d992d45f3f5020d96ebd8dcb563e06c1305e4a95e08fa0e00956e63",
+        "gitBlobSha1": "8ea88d082a205e432ba96fc7d5846cf597261572"
+      },
+      "inverseEdits": [
+        {
+          "offset": 5728,
+          "afterBytes": 44,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5814,
+          "afterBytes": 712,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7074,
+          "afterBytes": 398,
+          "beforeUtf8": "      const source = body(config); expect(Object.keys(source).sort()).toEqual(['chunk_size', 'filename', 'pid', 'sha256', 'total_size']);\n"
+        },
+        {
+          "offset": 24215,
+          "afterBytes": 474,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 4175,
       "chunkStart": 4160,
       "chunkEntriesSha256": "d61f66e2ef992c36334a9f0b8ef1f70664627b39a2fa8fc084753a8f2beb5b93",
@@ -4660,6 +4936,44 @@
           "offset": 1565,
           "afterBytes": 81,
           "beforeUtf8": "  it('denies unproved quick-edit, extra children and wrong mutation verbs', () => {\n"
+        }
+      ]
+    },
+    {
+      "index": 5792,
+      "chunkStart": 5792,
+      "chunkEntriesSha256": "28a124bc0bcf28376bbf75a2aabdcaecfad1611e4bf199092a7fc559b8ad57c6",
+      "file": "workers-ts/test/supplier-product-video-upload-frontend.test.ts",
+      "current": {
+        "bytes": 27944,
+        "sha256": "6f8f4d6281d683c098bfd7f0f0c7b7f911e73904c049dbf3d569888c9f6ad70a",
+        "gitBlobSha1": "db2547ac7413538116b9c825c33c53ec316c51f5"
+      },
+      "predecessor": {
+        "bytes": 26442,
+        "sha256": "60f64fc52f9918ad59d92b30783c5c399e3b849ad95782352ce3761911bae9ba",
+        "gitBlobSha1": "fe74f4db8c1d70d62f6b71836d13d0b3be4ef36e"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6221,
+          "afterBytes": 44,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6307,
+          "afterBytes": 724,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7590,
+          "afterBytes": 398,
+          "beforeUtf8": "      const source = body(config); expect(Object.keys(source).sort()).toEqual(['chunk_size', 'filename', 'pid', 'sha256', 'total_size']);\n"
+        },
+        {
+          "offset": 27470,
+          "afterBytes": 474,
+          "beforeUtf8": ""
         }
       ]
     }

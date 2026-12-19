@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 897060, sha256: '8819982ff0ac08174f15603070e77dbfda3b60707cf0fcac95f46bb78aa8d796',
-    gitBlobSha1: '18e0ac9e32e322a5a5c2ebc169f663f35b3b2102',
+    bytes: 897597, sha256: 'd30e1568fc538a9d6da722a13bf6fa698e6515d0f2240843a3f81b9696c723fd',
+    gitBlobSha1: '2f8377080a1514da5bdce7a254f31b04ebea1fb4',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const video = 'view/admin-ts/src/api/productVideoUpload.ts';
+  const videoCalls = report.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
+  const videoSources = report.frontendSources.filter(row => row.file === video);
+  if (videoCalls.length !== 1 || videoCalls[0].matchedHandler !== 'AdminProductVideo.tempKeys' || videoSources.length !== 1)
+    throw Error('Video upload key client differs');
+  report.calls = report.calls.filter(row => row !== videoCalls[0]);
+  videoSources[0].sha256 = '2e106763549f533113f110666e18948cdd3998af3288016b4f35ada1b889e7e7';
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key]--;
   // The first card-file client adds exactly two literal calls. Preserve
   // every other source, call and count in the signed consumer predecessor.
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';

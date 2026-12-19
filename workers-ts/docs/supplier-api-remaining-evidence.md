@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，第一百四十三批接入[本店取消订单删除](#本店取消订单删除)，余 9 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，第一百四十三批接入[本店取消订单删除](#本店取消订单删除)，第一百四十七批接入[商品视频上传密钥](product-video-temporary-keys.md)，余 8 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项均已接入
 
@@ -53,12 +53,12 @@
 - [配置读取](../src/dao/system/SystemConfigDao.ts)只取平台三项，按 sort 和 ID 选最新优先项，处理 JSON 标量。仅返回纯文本 `copyright_context`、公开图片地址 `copyright_image` 和 HTTPS 源 `image_site_url`。缺失或不安全值为空，无凭据、私有附件签名、门店覆盖、缓存回填及网络请求。
 - [合成测试](../test/supplier-legacy-copyright-http.test.ts) 通过挂载入口和真实 JWT 比对商城响应、主子账号、无效授权、读取前停用、配置隔离与地址限制。逐字节[还原链](../test/supplier-owned-metadata-route-predecessor.test.ts)从本批路由回到 `c2eceed5` 再校验售后、面单、发票和既有历史。
 
-## 商品，2 项中已接入 1 项
+## 商品，2 项均已接入
 
 | 行 | 路径 | 旧动作 | 可确认范围与缺口 |
 | --- | --- | --- | --- |
 | 189 | `PUT /supplierapi/product/category/set_category/:id` | `product.StoreProductCategory/set_category` | 已按[分类快捷编辑合同](supplier-product-category-management.md)接入，限当前供应商的单个分类名或排序。 |
-| 193 | `GET /supplierapi/product/product/get_temp_keys` | `product.StoreProduct/getTempKeys` | [旧平台调用](../test/fixtures/php-admin-source/src/api/product.js)只说明获取上传参数。[现有供应商上传](../src/services/supplier/SupplierProductVideoUploadService.ts)有独立受控分片流程。缺原提供方、对象前缀、租户约束、过期及签发范围，不能返回长期凭据。 |
+| 193 | `GET /supplierapi/product/product/get_temp_keys` | `product.StoreProduct/getTempKeys` | [已接入本店视频分片服务](product-video-temporary-keys.md)，签发凭证只在原会话初始化指定上传时使用，最长五分钟。旧云厂商响应字段未见证据。 |
 
 ## 供应商自用电子面单
 

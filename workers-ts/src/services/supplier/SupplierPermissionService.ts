@@ -248,6 +248,8 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     if (method.toUpperCase() === 'DELETE' && /^product\/product\/thorough\/(?:[1-9][0-9]{0,9}|:id|<id>)$/.test(route)) return ['supplier.product.manage'];
     return null;
   }
+  if (route === 'product/product/get_temp_keys' || route.startsWith('product/product/get_temp_keys/'))
+    return route === 'product/product/get_temp_keys' && readMethod(method) ? ['supplier.attachment.manage'] : null;
   if (route === 'file/video_uploads' || route.startsWith('file/video_uploads/')) {
     const uuid = '(?:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|:uploadid|<uploadid>)';
     const base = `file/video_uploads/${uuid}`, verb = method.toUpperCase();
@@ -377,6 +379,11 @@ function resolveRuleTokensWithMenus(
         continue;
       }
       const path = normalizeSupplierRoute(menu.apiUrl);
+      // Reading a product menu must not grant media upload rights.
+      if (path === 'product/product/get_temp_keys') {
+        if (readMethod(method)) direct.add('supplier.product.view');
+        continue;
+      }
       // A formerly unknown mutation cannot turn numeric menu IDs into product managers.
       if (path.startsWith('product/category/set_category/')) continue;
       // Formerly unrecognized customer menus must not confer customer or referral grants.

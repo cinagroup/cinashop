@@ -171,8 +171,24 @@ if (archive.schema !== 'supplier-order-archive-route-predecessor/v1' || archive.
     archive.controller.inverseEdits.length !== 2 || archive.source.inverseEdits.length !== 3)
   throw Error('Supplier order archive predecessor scope differs');
 
+const videoRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-video-grant-route-predecessor-20261219.json'));
+if (sha(videoRaw) !== '4a8011d4cf3b05f10922335f7e95448119b5249bd784d894717c1ec12cd65c1d') throw Error('Supplier video grant proof differs');
+const video = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(videoRaw));
+if (video.schema !== 'supplier-video-grant-route-predecessor/v1' || video.source.file !== file ||
+    video.predecessorCommit !== 'a54bdc01338f170b1ccbdcc6aef1d21b3cce7512' ||
+    video.predecessorTree !== '738cdbea45212f16cb38d75df8e57d1cb643dcea' ||
+    JSON.stringify(video.source.predecessor) !== JSON.stringify(archive.source.current) ||
+    video.controller.file !== 'workers-ts/src/controllers/supplier/SupplierProductVideoController.ts' ||
+    video.controller.predecessor.sha256 !== '1507cf56d6cfa7a0d2e7f3f2d2160f5a577496e7b41e6a322d453c92e97e067a' ||
+    video.controller.inverseEdits.length !== 6 || video.source.inverseEdits.length !== 3)
+  throw Error('Supplier video grant predecessor scope differs');
+
+function projectSupplierVideoPredecessor(name, source) {
+  if (name === video.controller.file) return restore(video.controller, source);
+  return name === file ? restore(video.source, source) : source;
+}
 function projectSupplierOrderArchivePredecessor(name, source) {
-  return name === file ? restore(archive.source, source) : source;
+  return name === file ? restore(archive.source, projectSupplierVideoPredecessor(name, source)) : source;
 }
 function projectSupplierIntegralRefundPredecessor(name, source) {
   return name === file ? restore(integral.source, projectSupplierOrderArchivePredecessor(name, source)) : source;
@@ -208,6 +224,7 @@ function projectSupplierInvoiceRoutePredecessor(name, source) {
   return name === file ? restore(invoice.source, projectSupplierWaybillRoutePredecessor(name, source)) : source;
 }
 function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
+  if (name === video.controller.file) return projectSupplierVideoPredecessor(name, source);
   if (name === archive.controller.file) return restore(archive.controller, source);
   if (name !== file) return source;
   return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, source));
@@ -230,4 +247,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierOrderArchivePredecessor, projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierVideoPredecessor, projectSupplierOrderArchivePredecessor, projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

@@ -44,7 +44,8 @@ function stageInputs(stage: string) {
         gitBlobSha1: '477207e66e3061f84eb62111db9a8813e736a6bc' });
       continue;
     }
-    const source = file === 'view/admin-ts/src/pages/product/VirtualInventory.vue'
+    const source = ['view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
+      'view/admin-ts/src/components/ProductVideoUploader.vue'].includes(file)
       ? Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(bytes))) : bytes;
     let content: Buffer = restoreWorkHistoryAdminInput(file, source);
     const old = dated.get(file), change = changes.get(file);

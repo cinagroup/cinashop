@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('96abee3ed1aeca83d9b0623f23dcf3b14c5356bba164cd1dc5134629689fb933');
+  expect(sha(prior)).toBe('1a0cd1f838dd590eccb49184b6b98f8cbb90012fcae6dc708384b63ced78f8e1');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -285,6 +285,16 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
     { method: 'POST', line: 18, path: '/product/product/import_card/file', matchedHandler: 'AdminCardFile.upload' },
     { method: 'GET', line: 26, path: '/product/product/import_card', matchedHandler: 'AdminCardFile.read' },
   ].map(row => ({ ...row, source: client, registered: true, matchedRoute: row.path, availability: 'executable' })));
+  const video = 'view/admin-ts/src/api/productVideoUpload.ts', videoSource = readFileSync(resolve(root, video), 'utf8');
+  expect(current.frontendSources.filter(row => row.file === video)).toEqual([{ file: video, sha256: sha(Buffer.from(videoSource)) }]);
+  const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
+  expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
+    registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({ callSites: 834, pathVariants: 872, registered: 872, executable: 872,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  current.frontendSources.find(row => row.file === video)!.sha256 = sha(Buffer.from(d336Source(video, videoSource)));
+  current.calls = current.calls.filter(row => row !== videoCalls[0]);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({ callSites: 833, pathVariants: 871, registered: 871, executable: 871,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
   const changed = physicalLive();

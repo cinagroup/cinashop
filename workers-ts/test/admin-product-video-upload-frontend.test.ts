@@ -60,13 +60,31 @@ function fakeServer() {
     const row = { upload_id: id, actor_id: actor, state, manifest: serverManifest(source), confirmed: [...confirmed],
       result: state === 'committed' ? { id: 301, url: '/api/assets/301', size: source.total_size } : null }; records.set(id, row); return row;
   };
+  const issued = new Map<string, string>();
   const respond = (config: any): any => {
+    if (config.method === 'get' && config.url === '/product/product/get_temp_keys') {
+      const { upload_id, manifest_sha256 } = config.params;
+      expect(Object.keys(config.params).sort()).toEqual(['manifest_sha256', 'upload_id']);
+      expect(manifest_sha256).toMatch(/^[a-f0-9]{64}$/);
+      const actor_id = Number(String(config.headers['Authori-zation']).match(/-(\d+)$/)?.[1] ?? 20);
+      const expires_at = Math.floor(Date.now() / 1000) + 300;
+      const upload_token = 'v1.' + expires_at + '.' + manifest_sha256 + '.' + 'a'.repeat(64);
+      issued.set(upload_id, upload_token);
+      return { upload_id, actor_id, upload_token, expires_at, max_bytes: 104857600, max_chunk_bytes: 5242880 };
+    }
     const match = /^\/file\/video_uploads\/([a-f0-9-]{36})(?:\/(.*))?$/.exec(config.url); if (!match) throw Error('Unexpected uploader request ' + config.url);
     const id = match[1], action = match[2] ?? '', actor = Number(String(config.headers['Authori-zation']).match(/-(\d+)$/)?.[1] ?? 20);
     let row = records.get(id);
     if (config.method === 'get' && !action) return structuredClone(row ?? { upload_id: id, actor_id: actor, state: 'unknown', manifest: null, confirmed: [], result: null });
     if (config.method === 'post' && !action) {
-      const source = body(config); expect(Object.keys(source).sort()).toEqual(['chunk_size', 'filename', 'pid', 'sha256', 'total_size']);
+      const data = body(config);
+      if (!row) {
+        expect(Object.keys(data).sort()).toEqual(['manifest', 'upload_token']);
+        expect(issued.get(id)).toBeTruthy();
+        expect(data.upload_token).toBe(issued.get(id));
+      }
+      const source = row ? data : data.manifest;
+      expect(Object.keys(source).sort()).toEqual(['chunk_size', 'filename', 'pid', 'sha256', 'total_size']);
       if (!row) row = seed(id, source, [], 'active', actor); return structuredClone(row);
     }
     if (config.method === 'post' && action === 'cancel') {
@@ -233,4 +251,13 @@ it('rejects mismatched operation identities and malformed nine-field manifests f
     const changed = { ...structuredClone(row), ...patch }; h.server.records.set(pending.upload_id, changed);
     await expect(runtime.api.apiVideoQuery(pending)).rejects.toThrow();
   }
+});
+
+it('never initializes a fresh upload with a key issued to another actor', async () => {
+  const h = await mount({ respond: (config, server) => config.url === '/product/product/get_temp_keys'
+    ? { ...server.respond(config), actor_id: 999 } : undefined });
+  choose(h); await h.view.upload(false);
+  expect(h.view.error.value).toContain('凭证');
+  expect(mutations(h.calls)).toEqual([]);
+  expect([...sessionValues.values()].join('')).not.toContain('upload_token');
 });

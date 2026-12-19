@@ -161,8 +161,10 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   const cardFile = 'GET /adminapi/product/product/import_card', upload = 'POST /adminapi/product/product/import_card/file';
   expect(ledger.surfaces.admin.addedExecutable[cardFile]).toBe('AdminCardFile.read');
   expect(ledger.adminSupportingUploads).toStrictEqual({ [upload]: 'AdminCardFile.upload' });
-  expect(additions).toHaveLength(532);
-  const original = additions.filter(([key]) => key !== cardFile && key !== upload && !accounts.has(key) && key !== shops && !integralRefunds.has(key) && !channelWrites.has(key) && key !== configRemoval && key !== onlineImage && !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  const videoKeys = 'GET /adminapi/product/product/get_temp_keys';
+  expect(ledger.surfaces.admin.addedExecutable[videoKeys]).toBe('AdminProductVideo.tempKeys');
+  expect(additions).toHaveLength(533);
+  const original = additions.filter(([key]) => key !== videoKeys && key !== cardFile && key !== upload && !accounts.has(key) && key !== shops && !integralRefunds.has(key) && !channelWrites.has(key) && key !== configRemoval && key !== onlineImage && !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

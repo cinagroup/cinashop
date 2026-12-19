@@ -1,24 +1,30 @@
 import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
-import { AdminProductVideoUploadService, PRODUCT_VIDEO_CHUNK_BYTES, productVideoUploadId } from '@/services/admin/AdminProductVideoUploadService';
+import { AdminProductVideoUploadService, PRODUCT_VIDEO_CHUNK_BYTES, PRODUCT_VIDEO_MAX_BYTES, productVideoUploadId } from '@/services/admin/AdminProductVideoUploadService';
 import { ValidateException } from '@/utils/errors';
+import { issueVideoGrant, videoInitialization } from '@/services/product/ProductVideoUploadGrant';
 import { jsonOk } from '@/utils/json';
 import { readBoundedUtf8Text } from '@/utils/request-body';
 import { parseLevelActivationJson } from '@/services/admin/AdminLevelActivationInput';
 import { boundedMultipartVideoChunk } from './AttachmentController';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
-function context(c: C) {
+function context(c: C, keyRequest = false) {
   c.header('Cache-Control', 'private, no-store'); c.header('Pragma', 'no-cache');
-  if (new URL(c.req.url).searchParams.size) throw new ValidateException('视频上传不接受查询参数');
+  if (!keyRequest && new URL(c.req.url).searchParams.size) throw new ValidateException('视频上传不接受查询参数');
   return { service: new AdminProductVideoUploadService(c.get('container'), c.env), actor: {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0 } };
 }
 async function empty(c: C) { if (await readBoundedUtf8Text(c.req.raw, 1024) !== '') throw new ValidateException('视频操作不接受正文'); }
+export async function tempKeys(c: C) {
+  const { actor } = context(c, true);
+  return jsonOk(c, await issueVideoGrant(c, actor, productVideoUploadId, PRODUCT_VIDEO_MAX_BYTES, PRODUCT_VIDEO_CHUNK_BYTES));
+}
 export async function initialize(c: C) {
   const { service, actor } = context(c), id = productVideoUploadId(c.req.param('uploadId'));
   const manifest = parseLevelActivationJson(await readBoundedUtf8Text(c.req.raw, 16 * 1024));
-  return jsonOk(c, await service.initialize(id, manifest, actor));
+  const input = videoInitialization(c, actor, id, manifest);
+  return jsonOk(c, await service.initialize(id, input.manifest, input.actor));
 }
 export async function query(c: C) { const { service, actor } = context(c); return jsonOk(c, await service.query(c.req.param('uploadId'), actor)); }
 export async function cancel(c: C) { const { service, actor } = context(c); await empty(c); return jsonOk(c, await service.cancel(c.req.param('uploadId'), actor)); }
