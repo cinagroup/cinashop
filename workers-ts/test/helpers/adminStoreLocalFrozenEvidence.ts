@@ -36,3 +36,22 @@ export function readAdminStoreLocalFrozenEvidence(file:string,expectedSha256:str
   if(bytes.byteLength!==row.bytes||sha(bytes)!==row.sha256)throw Error('Admin Store frozen-evidence member bytes differ');
   return bytes;
 }
+
+/** Apply the Store reader's local relocation only to the pinned 150 logs.
+ * A present worktree file takes precedence and must independently match. */
+export function readCheckedLocalFrozenLog(file:string,expectedSha256:string):Buffer {
+  const row=adminStoreLocalFrozenEvidence.members.find(member=>member.file===file);
+  if(!row||row.sha256!==expectedSha256)throw Error('Frozen log identity differs');
+  const logical=resolve(import.meta.dirname,'../../..',file);
+  let stat:ReturnType<typeof lstatSync>;
+  try{stat=lstatSync(logical);}
+  catch(error){
+    if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;
+    return readAdminStoreLocalFrozenEvidence(file,expectedSha256);
+  }
+  if(!stat.isFile()||stat.isSymbolicLink()||realpathSync(logical)!==logical)
+    throw Error('Frozen log must be a regular file at its exact logical path');
+  const bytes=readFileSync(logical);
+  if(bytes.byteLength!==row.bytes||sha(bytes)!==expectedSha256)throw Error('Frozen log bytes differ');
+  return bytes;
+}

@@ -67,7 +67,9 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   // physical images and reverse only the reviewed edits for author proofs.
   if (accepted && (name === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts'
     || name === 'workers-ts/test/admin-level-author.test.ts'
-    || name === 'workers-ts/src/services/admin/AdminStaffAuthorService.ts')) {
+    || name === 'workers-ts/src/services/admin/AdminStaffAuthorService.ts'
+    // The supplier test now resolves only authenticated missing log origins.
+    || name === 'workers-ts/test/supplier-product-label-runtime-source-binding.test.ts')) {
     if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
       throw Error('Author addition unexpectedly has a checkpoint inverse');
     const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);

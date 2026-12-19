@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '792f92d53f5ef4998b2c6340ca8d408b4d14d7e0ef6e910fef095da393240b93') {
+if (sha(operationsRaw) !== '338d5594c07f0492803f3784fd0cd3cdb12cdf76596b21b1e0e1b5ae1db6c08e') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -98,7 +98,8 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
     'view/admin-ts/src/pages/product/VirtualInventory.vue',
     'view/admin-ts/src/api/productVideoUpload.ts', 'view/admin-ts/src/components/ProductVideoUploader.vue',
     'view/admin-ts/src/pages/system/SystemList.vue', 'view/admin-ts/src/pages/config/CommerceSettings.vue',
-    'workers-ts/src/controllers/api/v1/ProductController.ts'])
+    'workers-ts/src/controllers/api/v1/ProductController.ts',
+    'workers-ts/test/supplier-product-label-runtime-source-binding.test.ts'])
   || operations.sources[0].predecessor.sha256 !== combination.sources[0].current.sha256
   || operations.sources[1].predecessor.sha256 !== promoter.sources[1].current.sha256
   || operations.sources[2].predecessor.sha256 !== '35d7a2137e46a1fd3afa5e19dd3e100caba134b7e4d42b53092c397ff49d9ed4'
@@ -115,6 +116,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[13].predecessor.sha256 !== 'd18eee3c4c0dc257f202aa5d6e89b364de18cf651fbf942c72392c0d8b067109'
   || operations.sources[14].predecessor.sha256 !== 'f7f661143d1c7a7bd6ef06cb7ddb97cd78ed343e4b251ca2481e703691f85e7e'
   || operations.sources[16].predecessor.sha256 !== '2e106763549f533113f110666e18948cdd3998af3288016b4f35ada1b889e7e7'
+  || operations.sources[21].predecessor.sha256 !== 'f9834e4ec9d08b34237dc42fe546df1df7e8f3cace332cd4bb232d7eb8f11f7f'
   || operations.sources[20].predecessor.sha256 !== 'dbd2fbdde6f1cb88a6d173ad977dd3d65ef826b11e33b6693374c1e1517e9bf9'
   || operations.sources[19].predecessor.sha256 !== '6a16cacfaba9461b80bf9d8d3aab18f65bcf166fd2f1f4bc32ce3a52d4e286dd'
   || operations.sources[18].predecessor.sha256 !== 'ab5890fba413ee7b4ec420b04eb929a6a6e477888e37156b5e4e91b56121b9c7'
