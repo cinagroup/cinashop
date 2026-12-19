@@ -71,4 +71,12 @@
 
 [服务](../src/services/notification/OnePassSmsDirectory.ts)使用独立的 CRMEB_ONEPASS_SMS_ACCESS_KEY、CRMEB_ONEPASS_SMS_SECRET_KEY、CRMEB_ONEPASS_SMS_ACCOUNT。按[应用授权](https://api.crmeb.com/docs/应用管理/获取授权TOKEN.html)和[请求约定](https://api.crmeb.com/docs/快速入门/API概况.html)临时取令牌，再向固定的一号通地址发起一次查询。只按应用取模板，账号信息与申请记录带配置的手机号。缺配置返回 503。总时限 12 秒，拒绝重定向、超长响应、账号或筛选不符、重复编号、错误关联及凭据回显，失败统一返回 502。未接入开通、充值、申请或发送。
 
-[管理端调用](../../view/admin-ts/src/api/onePassSms.ts)核对响应、取消和会话切换。[HTTP 测试](../test/admin-onepass-sms-http.test.ts)使用合成账号、隔离数据库和模拟服务，未使用真实凭据或联调。`notify/sms/temp` 与 `public_temp` 的来源和返回范围仍需独立确认。
+[管理端调用](../../view/admin-ts/src/api/onePassSms.ts)核对响应、取消和会话切换。[HTTP 测试](../test/admin-onepass-sms-http.test.ts)使用合成账号、隔离数据库和模拟服务，未使用真实凭据或联调。通知模块的模板列表另见下节。
+
+## 通知模块的短信模板列表
+
+第 158 批接入 GET `/adminapi/notify/sms/temp`。[已签入的旧路由](../audit/bargain-records-source-binding-20261027.json)第 1303 行虽以 SmsTemplateApply 为控制器名，动作明确标注“短信模板列表”。第 1309 行公共模板和第 1715 行申请记录均有独立入口。[旧服务](../audit/express-author-source-binding-20261026.json)在同一 ServeServices 中构造通知模块申请表，并在 getSmsTempsList 中按页、每页数量和类型调用 temps，补入模板编号别名和类型。签入材料未包含 index 方法体，不能证明历史信封完全相同。本次按动作名称、上述服务和[一号通的账号模板范围](https://api.crmeb.com/docs/短信服务/API/获取短信模板.html)选用当前应用的模板列表，不以申请历史填充。
+
+- 普通平台管理员需独立 `sms_notification_templates.view` 与 `notification.view`。已有服务平台模板、申请记录和表单权限均不替代前者。复用上节查询前后鉴权和失败处理。
+- 分页、筛选与可用模板相同。data 含 count、page、limit、data。行内仅有 id、title、content、mark、status、temp_type、type、temp_id 和同值 templateid。审核中的记录可无模板号，状态 1 必须有编号。不给出通道、申请关联、账号或其他上游字段。
+- [客户端](../../view/admin-ts/src/api/onePassSms.ts)校验编号、类型文案和会话，向调用方返回明确字段。[测试](../test/admin-onepass-sms-http.test.ts)通过真实路由验证权限隔离、混入申请数据、待审核营销模板、越界查询和角色撤销。`POST /adminapi/notify/sms/temp` 及公共模板仍待核对。

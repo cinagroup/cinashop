@@ -80,3 +80,20 @@ export async function smsApplications(filter:Filter={},signal?:AbortSignal) {
   }
   return result;
 }
+
+type NotificationTemplate = Entry & { temp_id:string; templateid:string; type:string };
+
+export async function notificationTemplates(filter:Filter={},signal?:AbortSignal) {
+  const current=guard(signal), params=paramsFor(filter);
+  const result=await getData<Page<NotificationTemplate>>(request.get('/notify/sms/temp', { params, signal }));
+  current();
+  checkPage(result,params,false);
+  const data=result.data.map(row=>{
+    const { id, title, content, mark, temp_type, status, temp_id, templateid, type }=row;
+    const expected=temp_type===1?'验证码':temp_type===2?'通知':'营销短信';
+    if (typeof temp_id !== 'string' || templateid !== temp_id || (status === 1 && !templateid) || type !== expected)
+      throw invalid();
+    return { id, title, content, mark, temp_type, status, temp_id, templateid, type };
+  });
+  return { count:result.count, page:result.page, limit:result.limit, data };
+}

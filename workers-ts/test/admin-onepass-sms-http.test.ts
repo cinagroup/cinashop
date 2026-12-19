@@ -11,12 +11,14 @@ const { session } = vi.hoisted(() => ({session:vi.fn()}));
 vi.mock('@/lib/di',async original=>({...await original<typeof import('@/lib/di')>(),createAdminDatabaseSession:session}));
 const data='/adminapi/notify/sms/data', number='/adminapi/notify/sms/number';
 const temps='/adminapi/serve/sms/temps', records='/adminapi/serve/sms/apply_record';
+const notification='/adminapi/notify/sms/temp';
 const endpoints = [
   [data,'sms_account.view','info'],[number,'sms_quota.view','info'],
+  [notification,'sms_notification_templates.view','temps'],
   [temps,'sms_templates.view','temps'],[records,'sms_applications.view','applys'],
 ] as const;
 const view='notification.view', full='notification.manage,'+endpoints.map(row=>row[1]).join(',');
-const numeric=view+',7001,7002,7003,7004', division=full+',order.view';
+const numeric=view+',7001,7002,7003,7004,7005', division=full+',order.view';
 const credentials = { CRMEB_ONEPASS_SMS_ACCESS_KEY:'test-sms-access', CRMEB_ONEPASS_SMS_SECRET_KEY:'test-sms-secret',
   CRMEB_ONEPASS_SMS_ACCOUNT:'13800000009' };
 const account=credentials.CRMEB_ONEPASS_SMS_ACCOUNT, token='test-sms-provider-token';
@@ -100,7 +102,8 @@ for(const [path,grant,op] of endpoints){
   it('calls only the fixed read on behalf of the platform for '+path,async()=>{
     const result=await read(path,view+','+grant);
     const expected=path===data?{...info,account:'138****0009'}:path===number?{number:4}:
-      {count:1,page:1,limit:20,data:[path===temps?{...template,type:'通知',templateid:'t_55'}:application]};
+      {count:1,page:1,limit:20,data:[path===notification?{...common,temp_id:'t_55',templateid:'t_55',type:'通知'}:
+        path===temps?{...template,type:'通知',templateid:'t_55'}:application]};
     expect(result).toStrictEqual({status:200,msg:'ok',data:expected});
     const calls=vi.mocked(fetch).mock.calls;
     expect(calls.map(([url])=>String(url))).toEqual([root+'user/login',root+'sms_v2/'+op]);
@@ -176,10 +179,28 @@ it('does not retry, follow redirects or pass through failed SMS provider bodies'
   }
 });
 
-it('runs the four Admin calls through the real routes and drops late session responses',async()=>{
+it('lists account templates including pending reviews without switching to public or application records',async()=>{
+  expect(requiredAdminPermission('GET','/adminapi/notify/sms/public_temp')).toBeNull();
+  expect(requiredAdminPermission('POST',notification)).toBeNull();
+  for (const suffix of ['?public=1','?status=1','?apply_id=7','?type=1&temp_type=1','?type=4','?limit=101'])
+    expect(await read(notification+suffix)).toMatchObject({status:400,data:null});
+  expect(fetch).not.toHaveBeenCalled();
+  failure=()=>success({count:3,data:[{...common,plat:'hidden',status:4,temp_type:30,templ:{apply_id:55},created_at:'hidden'}]});
+  expect(await read(notification+'?page=2&limit=2&type=30')).toStrictEqual({status:200,msg:'ok',
+    data:{count:3,page:2,limit:2,data:[{...common,status:4,temp_type:30,type:'营销短信',templateid:'',temp_id:''}]}});
+  expect(JSON.parse(String(vi.mocked(fetch).mock.calls.at(-1)![1]?.body))).toEqual({page:2,limit:2,temp_type:3});
+  expect(await read(notification+'?page=2&limit=2&type=1')).toMatchObject({status:502,data:null});
+  for (const status of [0,1,2]) {
+    failure=()=>page({...application,status,templ:null});
+    expect(await read(notification)).toMatchObject({status:502,data:null});
+  }
+});
+
+it('runs the five Admin calls through the real routes and drops late session responses',async()=>{
   const bundle=await build({entryPoints:['../view/admin-ts/src/api/onePassSms.ts'],bundle:true,
     external:['@/utils/request','@/utils/auth'],write:false,platform:'node',format:'cjs'});
   const module={exports:{} as {smsAccount():Promise<unknown>;smsRemaining():Promise<number>;
+    notificationTemplates(q?:{type:number}):Promise<unknown>;
     smsTemplates(q?:{type:number}):Promise<unknown>;smsApplications():Promise<unknown>}};
   let current='one',malformed=false;
   new Function('module','require',bundle.outputFiles[0].text)(module,(name:string)=>{
@@ -196,9 +217,12 @@ it('runs the four Admin calls through the real routes and drops late session res
   expect(await client.smsAccount()).toMatchObject({account:'138****0009'});
   expect(await client.smsRemaining()).toBe(4);
   expect(await client.smsTemplates({type:2})).toMatchObject({data:[{templateid:'t_55'}]});
+  expect(await client.notificationTemplates({type:2})).toStrictEqual({count:1,page:1,limit:20,
+    data:[{...common,temp_id:'t_55',templateid:'t_55',type:'通知'}]});
   expect(await client.smsApplications()).toMatchObject({data:[{id:14}]});
   await expect(client.smsTemplates({type:10})).rejects.toThrow('筛选无效');
   malformed=true;
+  await expect(client.notificationTemplates()).rejects.toThrow('响应无效');
   await expect(client.smsAccount()).rejects.toThrow('响应无效');
   malformed=false;
   change=async()=>{current='two';};

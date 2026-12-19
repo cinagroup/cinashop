@@ -48,7 +48,9 @@ function stageInputs(stage: string) {
     const bytes = readFileSync(resolve(root, file));
     if (file === smsDirectory) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior SMS directory client');
-      verifyMembershipImage(bytes, { bytes: 4223, sha256: 'c98b2a6e8f0e11761be5df9cb7cc056401ea841a89cc937b0dfbd457218c0f68',
+      verifyMembershipImage(bytes, { bytes: 5134, sha256: 'fd0afa1e7eab8c19e44dddadf0f8fe743cbb15851b57b8ad30461d90f50cef1e',
+        gitBlobSha1: '1c3d42c93f58222aa9c6cc322083e6ced944c18b' });
+      verifyMembershipImage(bytes.subarray(0, 4223), { bytes: 4223, sha256: 'c98b2a6e8f0e11761be5df9cb7cc056401ea841a89cc937b0dfbd457218c0f68',
         gitBlobSha1: 'b332a2c85002edb49cd57ce612f2ef535479146b' });
       continue;
     }

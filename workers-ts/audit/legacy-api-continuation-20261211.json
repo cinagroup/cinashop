@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c9d97a9576d12b1b03a4040d6c505032c50562aa083be339e2adbc0e578206a2",
+  "adminRoutesSha256": "3819f3d6c0f7f68d18fd14a3fe1b760cc71dbdb8ce4f40ed91cbe378a1386fe4",
   "supplierRoutesSha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3689,
-    "matched": 1732,
-    "executableMatched": 1711,
+    "ts": 3690,
+    "matched": 1733,
+    "executableMatched": 1712,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 156
+    "actionableMissing": 155
   },
   "adminClient": {
-    "callSites": 854,
-    "pathVariants": 892,
-    "registered": 892,
-    "executable": 892,
+    "callSites": 855,
+    "pathVariants": 893,
+    "registered": 893,
+    "executable": 893,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1751,
-        "matched": 1014,
-        "executableMatched": 999,
+        "ts": 1752,
+        "matched": 1015,
+        "executableMatched": 1000,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 139
+        "actionableMissing": 138
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -299,6 +299,7 @@
         "GET /adminapi/notify/sms/data": "AdminOnePassSms.account",
         "GET /adminapi/notify/sms/number": "AdminOnePassSms.quota",
         "GET /adminapi/notify/sms/record": "AdminLegacyNotification.smsRecords",
+        "GET /adminapi/notify/sms/temp": "AdminOnePassSms.notificationTemplates",
         "GET /adminapi/notify/sms/temp/create": "AdminLegacyNotification.smsApplicationForm",
         "GET /adminapi/order/delivery_order/info/:id": "AdminCityDeliveryRecords.detail",
         "GET /adminapi/order/delivery_order/list": "AdminCityDeliveryRecords.records",
@@ -711,7 +712,6 @@
         "GET /adminapi/notify/sms/logout",
         "GET /adminapi/notify/sms/price",
         "GET /adminapi/notify/sms/public_temp",
-        "GET /adminapi/notify/sms/temp",
         "GET /adminapi/order/delivery_order/cancelForm/:id",
         "GET /adminapi/queue/again/do_queue/:id/:type",
         "GET /adminapi/queue/del/wrong_queue/:id/:type",
@@ -930,7 +930,6 @@
           "GET /adminapi/notify/sms/logout",
           "GET /adminapi/notify/sms/price",
           "GET /adminapi/notify/sms/public_temp",
-          "GET /adminapi/notify/sms/temp",
           "GET /adminapi/serve/dump_open",
           "GET /adminapi/serve/info",
           "GET /adminapi/serve/meal_list",

@@ -9,7 +9,8 @@ export type SmsDirectoryEnv = Env & {
   CRMEB_ONEPASS_SMS_ACCOUNT?: string;
 };
 export type SmsPage = { page: number; limit: number; type?: number };
-export type SmsLookup = { kind: 'account' | 'quota' } | ({ kind: 'templates' | 'applications' } & SmsPage);
+type SmsList = { kind: 'templates' | 'notificationTemplates' | 'applications' } & SmsPage;
+export type SmsLookup = { kind: 'account' | 'quota' } | SmsList;
 
 const base = 'https://sms.crmeb.net/api/v2/';
 const bad = () => new ApiException('一号通短信查询失败，请稍后重试', 502);
@@ -65,7 +66,7 @@ async function post(path: 'user/login' | 'sms_v2/info' | 'sms_v2/temps' | 'sms_v
   return object(result.data);
 }
 
-function projectPage(source: Row, input: SmsPage & { kind:'templates'|'applications' }) {
+function projectPage(source: Row, input: SmsList) {
   const { page, limit, kind } = input;
   const count = integer(source.count);
   if (!Array.isArray(source.data) || source.data.length !== Math.max(0, Math.min(count - (page - 1) * limit, limit)))
@@ -77,16 +78,21 @@ function projectPage(source: Row, input: SmsPage & { kind:'templates'|'applicati
     if (seen.has(id)) throw bad();
     seen.add(id);
     // ServeServices also labels historical marketing templates with type 30.
-    const temp_type = kind === 'templates' && row.temp_type === 30 ? 30 : integer(row.temp_type, 3, 1);
+    const temp_type = kind !== 'applications' && row.temp_type === 30 ? 30 : integer(row.temp_type, 3, 1);
     if (input.type && (temp_type === 30 ? 3 : temp_type) !== input.type) throw bad();
-    const status = integer(row.status, kind === 'templates' ? 4 : 2);
+    const status = integer(row.status, kind === 'applications' ? 2 : 4);
     const common = { id, title:field(row.title, 128, true), content:field(row.content, 4096, true),
       temp_type, status, mark:field(row.mark, 1024) };
-    if (kind === 'templates') {
+    if (kind !== 'applications') {
       const temp_id = identifier(row.temp_id);
       if (status === 1 && !temp_id) throw bad();
-      return { ...common, temp_id, templateid:temp_id, type:temp_type === 1 ? '验证码' : temp_type === 2 ? '通知' : '营销短信',
-        plat:field(row.plat, 64), created_at:field(row.created_at, 48, true) };
+      const template = { ...common, temp_id, templateid:temp_id,
+        type:temp_type === 1 ? '验证码' : temp_type === 2 ? '通知' : '营销短信' };
+      // Pending applications can also lack an ID. Require the template timestamp
+      // even when the notification client does not receive channel metadata.
+      const created_at = field(row.created_at, 48, true);
+      if (kind === 'notificationTemplates') return template;
+      return { ...template, plat:field(row.plat, 64), created_at };
     }
     if (![0,2,3].includes(integer(row.sign_type, 3))) throw bad();
     const linked = row.templ == null ? null : object(row.templ);
@@ -121,9 +127,9 @@ export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
     };
     const query = (path: 'info'|'temps'|'applys', params: Row) =>
       post(`sms_v2/${path}`, JSON.stringify(params), controller.signal, token);
-    if (input.kind === 'templates' || input.kind === 'applications') {
+    if ('page' in input) {
       const params = { page:input.page, limit:input.limit, temp_type:input.type };
-      const result = input.kind === 'templates' ? await query('temps', params) : await query('applys', { ...params, account });
+      const result = input.kind === 'applications' ? await query('applys', { ...params, account }) : await query('temps', params);
       return protect(projectPage(result, input));
     }
     const result = await query('info', { account });

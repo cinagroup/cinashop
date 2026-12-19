@@ -76,11 +76,17 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 908673, sha256: 'd0b2d3281db26b19e408a20500789a70bb1c1e8cb5a3491de8a322150de1d380',
-    gitBlobSha1: '5a7f7a0afc3608c9e0a5ed355d1f8bb79a202cff',
+    bytes: 909181, sha256: 'd7696c3ce061336cb669897f4dc4f36f7cc7a130eccf8a9c71f8a020a72b13ae',
+    gitBlobSha1: 'a00fad8ef7a221bff3fc6fc61efcec11b0dd2b6f',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const smsClient = 'view/admin-ts/src/api/onePassSms.ts';
+  const noticeTemplates = report.calls.filter(row => row.source === smsClient && row.path === '/notify/sms/temp');
+  if (noticeTemplates.length !== 1 || noticeTemplates[0].method !== 'GET' ||
+    noticeTemplates[0].matchedHandler !== 'AdminOnePassSms.notificationTemplates' || noticeTemplates[0].availability !== 'executable')
+    throw Error('Notification SMS templates client differs');
+  report.calls = report.calls.filter(row => row !== noticeTemplates[0]);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key] -= 1;
   const sms = report.calls.filter(row => row.source === smsClient);
   if (JSON.stringify(sms.map(row => row.matchedHandler)) !== JSON.stringify(['AdminOnePassSms.account','AdminOnePassSms.quota',
     'AdminOnePassSms.templates','AdminOnePassSms.applications']) || report.frontendSources.filter(row => row.file === smsClient).length !== 1)

@@ -2124,6 +2124,7 @@ adminapiRoutes.get("/notify/sms/number", privateExactAdminRead, adminAuth, Admin
 adminapiRoutes.get("/serve/sms/temps", privateExactAdminRead, adminAuth, AdminOnePassSms.templates);
 adminapiRoutes.get("/serve/sms/apply_record", privateExactAdminRead, adminAuth, AdminOnePassSms.applications);
 adminapiRoutes.get("/notify/sms/record", privateExactAdminRead, adminAuth, AdminLegacyNotification.smsRecords);
+adminapiRoutes.get("/notify/sms/temp", privateExactAdminRead, adminAuth, AdminOnePassSms.notificationTemplates);
 adminapiRoutes.get("/notify/sms/temp/create", privateExactAdminRead, adminAuth, AdminLegacyNotification.smsApplicationForm);
 adminapiRoutes.get("/notification/list", adminAuth, AdminNotification.templateList);
 adminapiRoutes.post("/setting/notification/save", privateExactAdminWrite, adminAuth, AdminLegacyNotificationWrite.save);

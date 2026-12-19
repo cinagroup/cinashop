@@ -11,6 +11,7 @@ import { jsonOk } from '@/utils/json';
 type C = Context<AppHonoEnv>;
 const grants = {
   account:'sms_account.view', quota:'sms_quota.view',
+  notificationTemplates:'sms_notification_templates.view',
   templates:'sms_templates.view', applications:'sms_applications.view',
 } as const;
 const invalid = () => new ValidateException('短信目录查询参数无效');
@@ -26,7 +27,7 @@ function parse(kind: SmsLookup['kind'], query: URLSearchParams): SmsLookup {
   const type = query.get('type') ?? query.get('temp_type') ?? '0';
   if (!/^[1-9][0-9]{0,4}$/u.test(page) || !/^[1-9][0-9]{0,2}$/u.test(limit)
     || Number(limit) > 100 || (Number(page)-1) * Number(limit) > 100000
-    || !['0','1','2','3','30'].includes(type) || (type === '30' && kind !== 'templates')) throw invalid();
+    || !['0','1','2','3','30'].includes(type) || (type === '30' && kind === 'applications')) throw invalid();
   return { kind, page:Number(page), limit:Number(limit), type:type === '30' ? 3 : Number(type) || undefined };
 }
 
@@ -57,3 +58,5 @@ export const account = (c:C) => directory(c,'account');
 export const quota = (c:C) => directory(c,'quota');
 export const templates = (c:C) => directory(c,'templates');
 export const applications = (c:C) => directory(c,'applications');
+
+export const notificationTemplates = (c:C) => directory(c,'notificationTemplates');

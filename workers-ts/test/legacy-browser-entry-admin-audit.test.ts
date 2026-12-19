@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('27dc7a64024450ae5cecdf870dae6699bdca5aec312eaa55a74739535ca453be');
+  expect(sha(prior)).toBe('dccb26f78224b67f8d74a261dbda617ca0568ded61d97932b66ede1ed3c80359');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -291,6 +291,13 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
   const smsClient = 'view/admin-ts/src/api/onePassSms.ts';
+  expect(current.counts).toStrictEqual({ callSites: 855, pathVariants: 893, registered: 893, executable: 893,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  const notice = current.calls.filter(row => row.source === smsClient && row.path === '/notify/sms/temp');
+  expect(notice).toStrictEqual([{ method:'GET', path:'/notify/sms/temp', line:88, matchedRoute:'/notify/sms/temp',
+    matchedHandler:'AdminOnePassSms.notificationTemplates', source:smsClient, registered:true, availability:'executable' }]);
+  current.calls = current.calls.filter(row => row !== notice[0]);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 1;
   expect(current.counts).toStrictEqual({ callSites: 854, pathVariants: 892, registered: 892, executable: 892,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
   expect(current.frontendSources.filter(row => row.file === smsClient)).toStrictEqual([

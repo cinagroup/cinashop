@@ -319,6 +319,16 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line + 6].trim()).toBe("'delete' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable).toHaveProperty('DELETE ' + url);
   }
+  for (const [line, path, target, label] of [
+    [1303,'sms/temp','v1.notification.sms.SmsTemplateApply/index','短信模板列表'],
+    [1309,'sms/public_temp','v1.notification.sms.SmsPublicTemp/index','公共短信模板列表'],
+    [1711,'sms/temps','v1.serve.Sms/temps','一号通获取短信模板'],
+    [1715,'sms/apply_record','v1.serve.Sms/applyRecord','一号通获取申请记录'],
+  ] as const) {
+    expect(lines[line - 1].trim()).toEqual(`Route::get('${path}', '${target}')->option(['real_name' => '${label}']);`);
+    const url = '/adminapi/' + (line < 1400 ? 'notify/' : 'serve/') + path;
+    expect(routes.admin.find(row => row.method === 'GET' && row.path === url)).toMatchObject({line, target});
+  }
   const welcome = '/adminapi/work/welcome/:id';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === welcome)).toMatchObject({ line: 179, target: 'Welcome' });
   expect(lines[178]).toContain("Route::resource('welcome', 'Welcome')->except(['create', 'edit'])");

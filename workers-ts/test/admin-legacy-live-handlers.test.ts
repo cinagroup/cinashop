@@ -200,8 +200,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['GET /adminapi/serve/sms/apply_record','AdminOnePassSms.applications'],
   ]);
   for (const [key, handler] of smsReads) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(551);
-  const beforeSmsReads = additions.filter(([key]) => !smsReads.has(key));
+  const noticeTemplates = 'GET /adminapi/notify/sms/temp';
+  expect(ledger.surfaces.admin.addedExecutable[noticeTemplates]).toBe('AdminOnePassSms.notificationTemplates');
+  expect(additions).toHaveLength(552);
+  const beforeNoticeTemplates = additions.filter(([key]) => key !== noticeTemplates);
+  expect(beforeNoticeTemplates).toHaveLength(551);
+  const beforeSmsReads = beforeNoticeTemplates.filter(([key]) => !smsReads.has(key));
   expect(beforeSmsReads).toHaveLength(547);
   const beforeDirectory = beforeSmsReads.filter(([key]) => !directory.has(key));
   expect(beforeDirectory).toHaveLength(545);
