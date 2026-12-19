@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "722dd33df0606baa34828339267517872508f35b78cb91aa3d0f4d151c9270cf",
+  "adminRoutesSha256": "7651a24db8049e665cd5f3f2f90435e94aa06144d274b352600792dbdfe82f39",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3585,
-    "matched": 1631,
-    "executableMatched": 1610,
+    "ts": 3587,
+    "matched": 1633,
+    "executableMatched": 1612,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 257
+    "actionableMissing": 255
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1658,
-        "matched": 924,
-        "executableMatched": 909,
+        "ts": 1660,
+        "matched": 926,
+        "executableMatched": 911,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 229
+        "actionableMissing": 227
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -311,6 +311,7 @@
         "GET /adminapi/setting/get_version": "AdminCopyrightSettings.settings",
         "GET /adminapi/setting/group": "AdminLegacyGroupCatalog.list",
         "GET /adminapi/setting/group/:id": "AdminLegacyGroupCatalog.detail",
+        "GET /adminapi/setting/group/:id/edit": "AdminLegacyGroupCatalog.editForm",
         "GET /adminapi/setting/group/create": "AdminLegacyGroupCatalog.createForm",
         "GET /adminapi/setting/group_all": "AdminLegacyGroupCatalog.options",
         "GET /adminapi/setting/notification/index": "AdminLegacyNotification.index",
@@ -530,6 +531,7 @@
         "PUT /adminapi/refund/remark/:id": "AdminLegacyRemark.refund",
         "PUT /adminapi/setting/config/:id": "AdminLegacyConfigDefinition.update",
         "PUT /adminapi/setting/config/set_status/:id/:status": "AdminLegacyConfigDefinition.status",
+        "PUT /adminapi/setting/group/:id": "AdminLegacyGroupCatalog.update",
         "PUT /adminapi/setting/notification/set_status/:type/:status/:id": "AdminLegacyNotificationWrite.setStatus",
         "PUT /adminapi/setting/order_data/:id": "AdminOrderImages.update",
         "PUT /adminapi/setting/order_data/set_status/:id/:status": "AdminOrderImages.status",
@@ -670,7 +672,6 @@
         "GET /adminapi/setting/config/storage/domain/:id",
         "GET /adminapi/setting/config/storage/form/:type",
         "GET /adminapi/setting/config/storage/save_type/:type",
-        "GET /adminapi/setting/group/:id/edit",
         "GET /adminapi/setting/group_data/:id",
         "GET /adminapi/setting/order_data/:id",
         "GET /adminapi/setting/poster_data/:id",
@@ -787,7 +788,6 @@
         "PUT /adminapi/serve/sms/sign",
         "PUT /adminapi/setting/config/storage/status/:id",
         "PUT /adminapi/setting/config/storage/synch/:type",
-        "PUT /adminapi/setting/group/:id",
         "PUT /adminapi/setting/system_out/interface/edit_name",
         "PUT /adminapi/setting/system_out/set_up/:id",
         "PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id",
@@ -1050,9 +1050,7 @@
           "GET /adminapi/setting/city/:id/edit",
           "GET /adminapi/setting/city/add/:parent_id",
           "GET /adminapi/setting/city/clean_cache",
-          "GET /adminapi/setting/group/:id/edit",
-          "POST /adminapi/setting/city/save",
-          "PUT /adminapi/setting/group/:id"
+          "POST /adminapi/setting/city/save"
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",

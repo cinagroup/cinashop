@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== 'd7f82fa46396111bf3b4cf9ab40f12cfa995225800672ac8e2cb0fec4c1e7682') {
+if (sha(operationsRaw) !== '8303a1e762b405eb731552fd8360cd3963d4f47976c0defb5161e7d72449b9e4') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -104,7 +104,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[9].predecessor.sha256 !== '15a178de073cc1b7bbbbd9a875cfcc4fc766fb670ff8824643477c0730924174'
   || operations.sources[10].predecessor.sha256 !== '6f0258e4096c752d4e0022874c5bfb646772e4ae8f24b995719b46ed389e3081'
   || operations.sources[11].predecessor.sha256 !== '487b197823605e268a2c096fc0838c358648fb87346362f2c8967e5aaaa8f1ff'
-  || operations.report.insertions.length !== 460
+  || operations.report.insertions.length !== 462
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -151,8 +151,21 @@ if (delivery.schema !== 'work-delivery-reader-predecessor/v1' || delivery.source
   || delivery.sources[0].file !== daily.sources[0].file
   || delivery.sources[0].predecessor.sha256 !== daily.sources[0].current.sha256
   || delivery.sources[0].inverseEdits.length !== 5) throw Error('Delivery reader historical proof scope differs');
+const groupMetaRaw = readFileSync(resolve(__dirname, '../fixtures/group-metadata-writer-predecessor-20261219.json'));
+if (sha(groupMetaRaw) !== 'f37f1bb43cc85076a55908af3c9f06c00974de18854ab6ec41c16c64d7ad69ad')
+  throw Error('Group metadata writer historical proof differs');
+const groupMeta = JSON.parse(decode(groupMetaRaw));
+if (groupMeta.schema !== 'group-metadata-writer-predecessor/v1' || groupMeta.sources.length !== 1
+  || groupMeta.predecessorCommit !== 'ec56a0a67c45424c783fb9a6f64ae68baf3bbd94'
+  || groupMeta.predecessorTree !== 'd29c3bf70009cc72f0e74d9f092a7db31bf1e85d'
+  || groupMeta.sources[0].file !== delivery.sources[0].file
+  || groupMeta.sources[0].predecessor.sha256 !== delivery.sources[0].current.sha256
+  || groupMeta.sources[0].inverseEdits.length !== 5) throw Error('Group metadata writer historical proof scope differs');
+function projectGroupMetadataPredecessor(file, source) {
+  return projectSource(file, source, groupMeta, 'Group metadata writer');
+}
 function projectDeliveryReaderPredecessor(file, source) {
-  return projectSource(file, source, delivery, 'Delivery reader');
+  return projectSource(file, projectGroupMetadataPredecessor(file, source), delivery, 'Delivery reader');
 }
 function projectDailyReaderPredecessor(file, source) {
   return projectSource(file, projectDeliveryReaderPredecessor(file, source), daily, 'Daily reader');
@@ -214,7 +227,7 @@ function readAdminProductShippingTemplateReportProof() {
 
 module.exports = {
   readConsumerRouteProof: () => structuredClone(consumerRoute),
-  projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,

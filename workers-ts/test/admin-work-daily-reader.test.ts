@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeDeliveryAudit, beforeDailyAudit, dailyAuditFile } from './helpers/workDailyAuditPredecessor';
+import { beforeGroupMetadataAudit, beforeDeliveryAudit, beforeDailyAudit, dailyAuditFile } from './helpers/workDailyAuditPredecessor';
 import { expect, it } from 'vitest';
 import { workGroupChatStatistic, workGroupMsgRelation, workGroupMsgTask } from '@/models/schema';
 import { ADMIN_WORK_DELIVERY_READER, ADMIN_WORK_DELIVERY_TABLES, inspectAdminWorkDeliveryReader,
@@ -47,12 +47,14 @@ it('binds the complete predecessor audit and rejects repeated projection or edit
   const raw = readFileSync(resolve(import.meta.dirname,'../..',dailyAuditFile),'utf8');
   const previous = beforeDailyAudit(dailyAuditFile,raw);
   const sha = (text: string) => createHash('sha256').update(text).digest('hex');
-  expect(sha(raw)).toBe('87da85b074a2c10543b4bbfaccd22021e2dcad13cb38f8c4ee890612385a9b5a');
+  expect(sha(raw)).toBe('9624822e3a028ac2689aecee5b91d831eb32666331d405bd910c6a58bbb79eec');
+  const delivery = beforeGroupMetadataAudit(dailyAuditFile, raw);
+  expect(sha(delivery)).toBe('87da85b074a2c10543b4bbfaccd22021e2dcad13cb38f8c4ee890612385a9b5a');
   const daily = beforeDeliveryAudit(dailyAuditFile, raw);
   expect(sha(daily)).toBe('44e64d4c10d1feec2e757f338026979f633b3b1508fa90f45c905d8839f1391c');
   expect(sha(previous)).toBe('058aa9f7dc02fba29d8fa4db4c34808cfdeb5c0f6cf187c3b55a455b259d68e5');
   expect(previous).not.toContain('ADMIN_WORK_DAILY_READER');
-  for (const edit of [daily,previous,raw.slice(1),raw+'\n',raw.replace('verifyConnection','changed')])
+  for (const edit of [delivery,daily,previous,raw.slice(1),raw+'\n',raw.replace('verifyConnection','changed')])
     expect(() => beforeDailyAudit(dailyAuditFile,edit)).toThrow('complete current source differs');
   expect(beforeDailyAudit('other.ts',raw)).toBe(raw);
 });

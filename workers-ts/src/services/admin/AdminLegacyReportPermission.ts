@@ -70,6 +70,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
+  { path: '/adminapi/setting/group/:id/edit', group: 'config', key: 'group_metadata.manage', label: '编辑平台数据组名称和简介' },
   { path: '/adminapi/setting/group/create', group: 'config', key: 'group_creation.manage', label: '创建缺失的运营图片组定义' },
   { path: '/adminapi/setting/group', group: 'config', key: 'group_definition.view', label: '查看数据组定义' },
   { path: '/adminapi/app/routine', group: 'notification', key: 'routine_template.view', label: '查看小程序订阅模板' },
@@ -303,6 +304,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
   ['/adminapi/supplier/order/update/:id', ['PUT', 'supplier_order_edit.manage']],
   ['/adminapi/setting/config', ['POST', 'config_creation.manage']],
+  ['/adminapi/setting/group/:id', ['PUT', 'group_metadata.manage']],
   ['/adminapi/setting/group', ['POST', 'group_creation.manage']],
   ['/adminapi/agent/spread', ['PUT', 'promoter_parent.manage']],
   ['/adminapi/agent/stair/delete_spread/:uid', ['PUT', 'promoter_unlink.manage']],
@@ -319,6 +321,12 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const groupEdit = /^\/adminapi\/setting\/group\/([^/]+)\/edit$/u.exec(path);
+  if (groupEdit) {
+    const id = groupEdit[1];
+    const valid = id === ':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && ['GET','HEAD'].includes(method.toUpperCase()) ? 'group_metadata.manage' : null;
+  }
   // Retain the established permission check on remote writes that still return 501.
   if (/^\/adminapi\/work\/(?:group_chat_auth|group_template)\/[^/]+$/u.test(path)
     && ['PUT', 'DELETE'].includes(method.toUpperCase())) return undefined;
