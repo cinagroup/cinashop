@@ -55,6 +55,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/marketing/video/verify/:id/:verify', group: 'activity', key: 'short_video_review.manage', label: '审核平台未展示的独立短视频', method: 'GET' },
   { path: '/adminapi/marketing/video/index', group: 'activity', key: 'short_video.view', label: '查看平台公开短视频' },
   { path: '/adminapi/marketing/video/comment', group: 'activity', key: 'short_video_comment.view', label: '查看平台公开短视频评论' },
+  { path: '/adminapi/agent/spread', group: 'distribution', key: 'promoter_parent.manage', label: '修改平台用户上级推广人', method: 'PUT' },
+  { path: '/adminapi/agent/stair/delete_spread/:uid', group: 'distribution', key: 'promoter_unlink.manage', label: '清除平台用户上级推广人', method: 'PUT' },
   { path: '/adminapi/agent/stair/delete_system_spread/:uid', group: 'distribution', key: 'promoter_revoke.manage', label: '取消未开展推广的指定推广员资格', method: 'PUT' },
   { path: '/adminapi/agent/look_code', group: 'distribution', key: 'promoter_code.view', label: '查看平台推广员已发布的渠道推广码' },
   { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
@@ -291,6 +293,8 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/supplier/order/update/:id', ['PUT', 'supplier_order_edit.manage']],
   ['/adminapi/setting/config', ['POST', 'config_creation.manage']],
   ['/adminapi/setting/group', ['POST', 'group_creation.manage']],
+  ['/adminapi/agent/spread', ['PUT', 'promoter_parent.manage']],
+  ['/adminapi/agent/stair/delete_spread/:uid', ['PUT', 'promoter_unlink.manage']],
   ['/adminapi/agent/stair/delete_system_spread/:uid', ['PUT', 'promoter_revoke.manage']],
   ['/adminapi/agent/give_level', ['POST', 'agent_level_gift.manage']],
   ['/adminapi/agent/config/save_basics', ['POST', 'brokerage_rates.manage']],
@@ -622,7 +626,8 @@ export function legacyReportPermission(method: string, path: string): string | n
   const separator = path.lastIndexOf('/') + 1;
   const prefix = path.slice(0, separator);
   const template = prefix + (prefix === '/adminapi/user/member_card/index/' ? ':card_batch_id'
-    : prefix === '/adminapi/user/label/' || prefix === '/adminapi/agent/stair/delete_system_spread/' ? ':uid' : ':id');
+    : ['/adminapi/user/label/', '/adminapi/agent/stair/delete_system_spread/', '/adminapi/agent/stair/delete_spread/']
+      .includes(prefix) ? ':uid' : ':id');
   const dynamic = !reads.has(path) && !writes.has(path) && (reads.has(template) || writes.has(template));
   const key = dynamic ? template : path;
   if (dynamic && path !== template) {

@@ -57,7 +57,9 @@ it('requires direct authority alongside both management rights and keeps unlinki
   expect(requiredAdminPermission('PUT', target + ':uid')).toBe(grant);
   expect(requiredAdminPermission('PUT', target + '1')).toBe(grant);
   expect(requiredAdminPermission('PUT', target + '01')).toBeNull();
-  expect(requiredAdminPermission('PUT', '/adminapi/agent/stair/delete_spread/1')).toBeNull();
+  const unlink = '/adminapi/agent/stair/delete_spread/1';
+  expect(requiredAdminPermission('PUT', unlink)).toBe('promoter_unlink.manage');
+  expect((await call(unlink, full, { revision: '0'.repeat(64) })).status).toBe(ApiErrorCode.ERR_AUTH);
   expect(await new AdminPermissionService(f.session.container).resolveRulePermissionKeys('92612')).not.toContain(grant);
   const before = await snapshot(), input = await preview(1);
   for (const [path, data] of [[form + '1', undefined], [target + '1', input]] as const) {

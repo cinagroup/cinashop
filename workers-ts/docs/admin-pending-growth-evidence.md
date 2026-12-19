@@ -59,7 +59,7 @@
 | 行 | 方法与路径 | 已证实范围与缺项 |
 |---|---|---|
 | 245、249、251、253、255、257 | GET `index`、`statistics`、`stair`、`stair/statistics`、`stair/order`、`stair/order/statistics` | `adminSpreadList` 仅按推广人数筛选且带账号电话。[本人下级](promoter-people-contract.md)和[本人订单](promoter-orders-contract.md)在付款根单、履约子单和返佣口径上不同。管理员名单资格、层级、订单归属、筛选与指标分母待核。 |
-| 247、259、261 | PUT `spread`、`stair/delete_spread/:uid`、`stair/delete_system_spread/:uid` | 第八十八批接入[取消指定推广资格](#取消指定推广资格)。设定或清除上级涉及绑定模式、计数、好友、抽奖和历史归因，仍待核实。 |
+| 247、259、261 | PUT `spread`、`stair/delete_spread/:uid`、`stair/delete_system_spread/:uid` | 第八十八批接入[取消指定推广资格](#取消指定推广资格)。第八十九批接入[上级关系变更](#上级关系变更)，与资格操作独立授权。 |
 | 263、265、267 | GET `look_code`、`look_xcx_code`、`look_h5_code` | 第八十七批接入[已发布的三个渠道推广码](#推广员已发布的渠道推广码)，只查经过验证的本人发布，不代发。 |
 | 269、271、334 | GET `config/edit_basics`、POST `config/save_basics`、GET `promoter/mode/:type` | [基础配置来源](admin-marketing-config-legacy-source-20260930.md#L143)指出绑定模式变化可能触发重置任务。第八十三批已补[返佣设置子页](admin-legacy-brokerage-rates.md)两种方法。绑定模式、提现和独立的模式操作保留待核，不能假定模式 GET 只作查询。 |
 | 297、299 | GET `get_level_form`、POST `give_level` | 第八十五批根据[等级与任务](admin-distributor-levels.md)的获赠判定，接入[单个推广员的赠送表单及提交](admin-legacy-agent-level-gift.md)。批量名单、降级和历史重算不在范围内。 |
@@ -135,3 +135,12 @@
 2. `PUT /adminapi/agent/stair/delete_system_spread/:uid` 只接受 revision 和 confirm 两个 JSON 字段，确认文本为“取消推广资格”。[写事务](../src/services/admin/AdminLegacyPromoterRevoke.ts)持有权限及配置表锁，使用申请、绑定与升级服务的锁并锁定用户。要求平台分销已开启、模式为 1、目标为有效的普通平台推广员且开放推广。事业部、代理商、管理及员工身份不适用。排除未删除的申请、已有等级或任务履历、直接下级及历史推广记录、两级订单归因、佣金余额或流水。保留现有上级和全部历史记录。
 3. 仅将 is_promoter 从 1 置 0 并追加 promoter_revoke 审计。复核其他字段、配置、关联、权限及会话，异常整体回滚。成功 data 为空。重复取消返回 404，关联或版本冲突返回 409。不会删除推荐码、清除绑定、重算佣金或禁止将来按新资格重新申请。
 4. [隔离测试](../test/admin-legacy-promoter-revoke-http.test.ts)检查权限、版本串用、模式切换、确认后新增业务、后置撤权和审计时的数据篡改。使用单连接合成数据，未证明原生并发时序。
+
+## 上级关系变更
+
+[管理路由和菜单](../audit/bargain-records-source-binding-20261027.json)第 247、259 行及菜单 805、270 分别表示修改和清除上级推广人。[外部接口的人工更正](../src/services/out/OutUserService.ts)和[用户注册绑定](../src/services/user/UserFinanceService.ts)都维护上下级、直属人数、推广事件与好友。人工更正不触发注册抽奖。旧管理端逐字段请求和响应没有留样，本次保留旧路径和方法，客户端需要先核对关系并传回版本。
+
+- 修改上级先请求 `GET /adminapi/agent/index?action=parent&uid=1&spread_uid=3`。清除上级先请求 `GET /adminapi/agent/index?action=unlink&uid=1`。示例的 1 和 3 分别是用户及新推广人的 UID。返回 uid、previous_uid、spread_uid、action、method、revision。签名绑定管理员会话、目标、上级和新祖先链的行版本及业务摘要。
+- `PUT /adminapi/agent/spread` 接收 uid、spread_uid、revision，要求 promoter_parent.manage。支持首次指定和更换。新上级须为目录中有效且开放推广的普通平台推广员。`PUT /adminapi/agent/stair/delete_spread/:uid` 只接收 revision，要求 promoter_unlink.manage。两者均要求平台管理员及 user.manage、distribution.manage、promoter_directory.view。数字菜单及取消资格权限均不能授予这两项操作。
+- [关系服务](../src/services/admin/AdminLegacyPromoterRelation.ts)共用注册和外部更正的事务锁，按 UID 排序锁定用户、原上级和新祖先链，禁止跨事业部、循环、断链、超过 100 层和计数溢出或下溢。修改后原上级直属人数减一，新上级加一，记录绑定时间、操作者和历史事件，已存在好友不重复创建。清除只解除当前上级，绑定时间置零。保留原有好友、历史、下级、资格和佣金。新订单归因沿用[结算时的行锁和事实复核](../src/services/order/CheckoutBrokerageAuthority.ts)，不回写历史订单。
+- 成功 data 为空。相同关系或旧版本返回 409。审计后复核账户、绑定事件、好友、权限和会话。异常整体回滚。[合成测试](../test/admin-legacy-promoter-relation-http.test.ts)验证权限隔离、循环、版本漂移、历史订单与佣金不变及后置撤权。单连接测试没有覆盖原生多连接争用。

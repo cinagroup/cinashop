@@ -1903,6 +1903,8 @@ adminapiRoutes.get("/agent/look_h5_code", privateExactAdminRead, adminAuth, Admi
 adminapiRoutes.get("/agent/look_xcx_code", privateExactAdminRead, adminAuth, AdminPromoterDirectory.routineCode);
 adminapiRoutes.get("/agent/index", privateExactAdminRead, adminAuth, AdminPromoterDirectory.index);
 adminapiRoutes.get("/agent/statistics", privateExactAdminRead, adminAuth, AdminPromoterDirectory.statistics);
+adminapiRoutes.put("/agent/spread", privateExactAdminWrite, adminAuth, AdminPromoterDirectory.setParent);
+adminapiRoutes.put("/agent/stair/delete_spread/:uid", privateExactAdminWrite, adminAuth, AdminPromoterDirectory.unlink);
 adminapiRoutes.put("/agent/stair/delete_system_spread/:uid", privateExactAdminWrite, adminAuth, AdminPromoterDirectory.revoke);
 adminapiRoutes.get("/agent/stair", privateExactAdminRead, adminAuth, AdminPromoterDirectory.stair);
 adminapiRoutes.get("/agent/stair/order", privateExactAdminRead, adminAuth, AdminPromoterDirectory.orders);

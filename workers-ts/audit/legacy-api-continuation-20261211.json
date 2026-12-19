@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "9506dc2b266e9d13375f9f8fd6d8c161116b1f00904c209dd8edc23abb571761",
+  "adminRoutesSha256": "aa2a61682bf1c9233f092c2ef98b167a243193e6b01e2af01731e5336f0c8eb5",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3567,
-    "matched": 1613,
-    "executableMatched": 1592,
+    "ts": 3569,
+    "matched": 1615,
+    "executableMatched": 1594,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 275
+    "actionableMissing": 273
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1642,
-        "matched": 908,
-        "executableMatched": 893,
+        "ts": 1644,
+        "matched": 910,
+        "executableMatched": 895,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 245
+        "actionableMissing": 243
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -476,6 +476,8 @@
         "POST /adminapi/work/channel/cate": "AdminWorkCategory.add",
         "POST /adminapi/work/channel/code/bactch/cate": "AdminWorkCategory.move",
         "POST /adminapi/work/client/count": "AdminWorkClientCount.count",
+        "PUT /adminapi/agent/spread": "AdminPromoterDirectory.setParent",
+        "PUT /adminapi/agent/stair/delete_spread/:uid": "AdminPromoterDirectory.unlink",
         "PUT /adminapi/agent/stair/delete_system_spread/:uid": "AdminPromoterDirectory.revoke",
         "PUT /adminapi/app/feedback/:id": "CustomerServiceCatalogController.legacyFeedbackUpdate",
         "PUT /adminapi/app/routine/:id": "AdminLegacyWechatTemplateWrite.updateRoutine",
@@ -769,8 +771,6 @@
         "POST /adminapi/work/channel/code",
         "POST /adminapi/work/group_template/sendMessage",
         "POST /adminapi/work/group_template_chat",
-        "PUT /adminapi/agent/spread",
-        "PUT /adminapi/agent/stair/delete_spread/:uid",
         "PUT /adminapi/diy/set_status/:id",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/finance/recharge/:id",
@@ -966,8 +966,6 @@
           "POST /adminapi/product/crawl/save",
           "POST /adminapi/product/import_erp_product",
           "POST /adminapi/user/user/save",
-          "PUT /adminapi/agent/spread",
-          "PUT /adminapi/agent/stair/delete_spread/:uid",
           "PUT /adminapi/diy/set_status/:id",
           "PUT /adminapi/product/category/set_category/:id",
           "PUT /adminapi/product/product/set_product/:id"
