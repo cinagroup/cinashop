@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "5c6643a027a5abe26274296af2127736c88ba0b22d7b6a14c600e2eb4cd8c890",
+  "adminRoutesSha256": "233a04c8607fc7a44f2fd3c31c0bbe14b8e07054adfefeac167eb6efa0221492",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3551,
-    "matched": 1597,
-    "executableMatched": 1576,
+    "ts": 3552,
+    "matched": 1598,
+    "executableMatched": 1577,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 291
+    "actionableMissing": 290
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1626,
-        "matched": 892,
-        "executableMatched": 877,
+        "ts": 1627,
+        "matched": 893,
+        "executableMatched": 878,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 261
+        "actionableMissing": 260
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -382,6 +382,7 @@
         "GET /adminapi/user/user/extend_info/:id": "AdminLegacyUserProfile.choices",
         "GET /adminapi/user/user/type_header": "AdminLegacyUserRead.sourceHeader",
         "GET /adminapi/user/user_label_cate/:id": "AdminLegacyDirectory.userLabelCategory",
+        "GET /adminapi/user/user_level/read/:id": "AdminLegacyLevelDetail.read",
         "GET /adminapi/user/visit_list/:id": "AdminLegacyUserRead.visits",
         "GET /adminapi/work/channel/cate/:id/edit": "AdminWorkCategory.form",
         "GET /adminapi/work/channel/cate/create": "AdminWorkCategory.form",
@@ -682,7 +683,6 @@
         "GET /adminapi/system/timer/set_show/:id/:is_show",
         "GET /adminapi/user/user/syncUsers",
         "GET /adminapi/user/user_level/create_task",
-        "GET /adminapi/user/user_level/read/:id",
         "GET /adminapi/user/user_level/task/:level_id",
         "GET /adminapi/work/channel/code/client",
         "GET /adminapi/work/group_chat/statisticsList",
@@ -1098,7 +1098,6 @@
         "admin-ordinary-level-task-evidence.md": [
           "DELETE /adminapi/user/user_level/delete_task/:id",
           "GET /adminapi/user/user_level/create_task",
-          "GET /adminapi/user/user_level/read/:id",
           "GET /adminapi/user/user_level/task/:level_id",
           "POST /adminapi/user/user_level/save_task",
           "PUT /adminapi/user/user_level/set_task/:id",

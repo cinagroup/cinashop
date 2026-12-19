@@ -7,6 +7,7 @@ import * as AdminWechatBase from "@/controllers/api/v1/AdminWechatBaseController
 import * as AdminWechatMenu from "@/controllers/api/v1/AdminWechatMenuController";
 import * as ProductLabelAuthor from '@/controllers/api/v1/AdminProductLabelAuthorController';
 import * as UserLabelAuthor from '@/controllers/api/v1/AdminUserLabelAuthorController';
+import * as AdminLegacyLevelDetail from '@/controllers/api/v1/AdminLegacyLevelDetailController';
 import * as LevelAuthor from '@/controllers/api/v1/AdminLevelAuthorController';
 import * as LevelAttachment from '@/controllers/api/v1/AdminLevelAttachmentController';
 import * as AdminLegacyExpress from '@/controllers/api/v1/AdminLegacyExpressController';
@@ -1754,6 +1755,7 @@ adminapiRoutes.post("/level/author/resolve", adminAuth, LevelAuthor.resolve);
 adminapiRoutes.get("/level/author/receipt/:operationId", adminAuth, LevelAuthor.receipt);
 adminapiRoutes.get("/level/attachment-options", adminAuth, LevelAttachment.options);
 adminapiRoutes.get("/level/attachment-categories", adminAuth, LevelAttachment.categories);
+adminapiRoutes.get("/user/user_level/read/:id", privateExactAdminRead, adminAuth, AdminLegacyLevelDetail.read);
 adminapiRoutes.get("/user/user_level/create", adminAuth, LevelAuthor.form);
 adminapiRoutes.get("/user/user_level/vip_list", adminAuth, LevelAuthor.legacyList);
 adminapiRoutes.post("/user/user_level", adminAuth, LevelAuthor.save);

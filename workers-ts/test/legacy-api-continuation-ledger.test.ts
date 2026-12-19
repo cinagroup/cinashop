@@ -163,3 +163,26 @@ it('reconciles the frozen authority with every method, handler and surface delta
       expect(Object.values(snapshot.surfaces).reduce((n, s) => n + s[stage][key], 0)).toBe(snapshot[stage][key]);
   }
 });
+
+it('checks the original action labels against the archived Admin source as well as the path inventory', () => {
+  const file = JSON.parse(decoder.decode(read('audit/bargain-records-source-binding-20261027.json')))
+    .PHP_sources.find((entry: { file: string }) => entry.file === 'route/admin.php');
+  expect(sha(Buffer.from(file.raw_utf8))).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
+  const lines = file.raw_utf8.split('\n');
+  for (const [line, path, label] of [
+    [627, 'export/storeMerchant', '提货点导出'],
+    [1788, 'setting/get_version', '获取版权信息'],
+    [2230, 'user/user_level/read/:id', '用户等级详情'],
+    [2360, 'refund/refund/:id', '售后订单退款表单'],
+    [2467, 'supplier/order/delivery/list', '订单列表获取配送员'],
+    [2562, 'supplier/refund/refund/:id', '售后订单退款表单'],
+  ] as const) {
+    const url = '/adminapi/' + path;
+    const route = routes.admin.find(row => row.method === 'GET' && row.path === url);
+    expect(route).toMatchObject({ line });
+    expect(lines[line - 1]).toContain("Route::get('");
+    expect(lines[line - 1]).toContain("'" + route!.target + "'");
+    expect(lines[line - 1]).toContain("'real_name' => '" + label + "'");
+    expect(snapshot.surfaces.admin.addedExecutable).toHaveProperty('GET ' + url);
+  }
+});

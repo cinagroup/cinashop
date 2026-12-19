@@ -14,3 +14,11 @@
 | 2252 | DELETE `delete_task/:id` | 子组件第 232–245 行可核对方法和任务 ID，缺任务及关联完成记录的保留规则。 |
 
 以上九项未新增路由或调整既有拒绝断言。没有使用分销任务数据、伪造空列表或把普通等级定义当作任务返回。
+
+## 第七十八批普通会员等级详情
+
+第 2230 行的旧目标未找到可执行的 PHP 方法。[签入路由正文](../audit/bargain-records-source-binding-20261027.json#L5)第 2229–2230 行的注释和操作名都明确为“用户等级详情”。据此结合[普通等级的九字段合同](php-ts-level-author-20261026.md)、[当前详情读取](../src/services/admin/AdminLevelAuthorService.ts)和[编辑器字段](../../view/common/levelAuthor.ts)，提供受限的 TS 详情。未取得旧请求和响应样本，原方法缺失的历史结论保留。以上表格为本次接入前记录。任意改值及任务相关的八项继续单列。
+
+- [GET /adminapi/user/user_level/read/:id](../src/controllers/api/v1/AdminLegacyLevelDetailController.ts)仅接受规范正整数的普通等级定义主键。平台管理员须有 `level_detail.view` 及 `level.view`，保留超级管理员约定。拒绝事业部、主体覆盖、查询与正文。GET 与 HEAD 同权，响应禁止缓存。
+- 在只读快照内查询未删除的 `mer_id=0` 定义，含隐藏项。按 `id,name,grade,discount,exp_num,icon,image,color,is_show,explain` 返回。说明为空时返回空串，超过 64 KiB 拒绝。[图片策略](../src/services/user/LevelAssetPolicy.ts)校验并生成可展示的预览，原图字段和历史签名不透传。无等级授予、任务、会员清单、原始收费参数或写入版本。
+- [隔离测试](../test/admin-legacy-level-detail-http.test.ts)覆盖等级主键与级别数字混淆、商户和删除隔离、失效图片、禁用的数字菜单继承、撤权及数据库内容不变。
