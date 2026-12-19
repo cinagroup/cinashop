@@ -210,8 +210,15 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[imported]).toBe('AdminLegacyProductCopyConfig.save');
   const cache = 'GET /adminapi/system/refresh_cache/cache';
   expect(ledger.surfaces.admin.addedExecutable[cache]).toBe('AdminSystemCache.clear');
-  expect(additions).toHaveLength(556);
-  const beforeCache = additions.filter(([key]) => key !== cache);
+  const packageRoutes = new Map([
+    ['GET /adminapi/app/routine/info','AdminRoutinePackage.info'],
+    ['POST /adminapi/app/routine/download','AdminRoutinePackage.download'],
+  ]);
+  for (const [key,handler] of packageRoutes) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(558);
+  const beforePackages = additions.filter(([key]) => !packageRoutes.has(key));
+  expect(beforePackages).toHaveLength(556);
+  const beforeCache = beforePackages.filter(([key]) => key !== cache);
   expect(beforeCache).toHaveLength(555);
   const beforeImport = beforeCache.filter(([key]) => key !== imported);
   expect(beforeImport).toHaveLength(554);

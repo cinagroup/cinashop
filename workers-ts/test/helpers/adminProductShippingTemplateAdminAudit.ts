@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 911852, sha256: 'f9800109b4b7c6921ac66fa4bff36177dc50ff680a3d93cd708329b74cd55563',
-    gitBlobSha1: 'a3d62344e0fcfe8f8e712aaa2eb26aba9d8fbe87',
+    bytes: 913006, sha256: '08de9c053099cf4cdc491c7abfa3715e9717bc60fcea18bb84519dbe4219093f',
+    gitBlobSha1: '12eb184384325381877c3c057f5d37b674b31773',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
+  const packageCalls = report.calls.filter(row => row.source === routineClient);
+  if (packageCalls.length !== 2 || packageCalls[0].matchedHandler !== 'AdminRoutinePackage.info'
+    || packageCalls[1].matchedHandler !== 'AdminRoutinePackage.download'
+    || report.frontendSources.filter(row => row.file === routineClient).length !== 1) throw Error('Routine package client differs');
+  report.calls = report.calls.filter(row => row.source !== routineClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== routineClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 2;
   const cacheClient = 'view/admin-ts/src/api/systemCache.ts';
   const cacheCalls = report.calls.filter(row => row.source === cacheClient);
   if (cacheCalls.length !== 1 || cacheCalls[0].matchedHandler !== 'AdminSystemCache.clear'

@@ -332,6 +332,12 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[2135].trim()).toBe("Route::get('backup/file_list', 'v1.system.SystemDatabackup/fileList')->option(['real_name' => '数据库备份记录']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/backup/file_list'))
     .toMatchObject({line:2136, target:'v1.system.SystemDatabackup/fileList'});
+  expect(lines[420].trim()).toBe("Route::get('routine/info', 'v1.wechat.RoutineTemplate/getDownloadInfo')->option(['real_name' => '下载小程序页面数据']);");
+  expect(lines[422].trim()).toBe("Route::post('routine/download', 'v1.wechat.RoutineTemplate/downloadTemp')->option(['real_name' => '下载小程序模版']);");
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/app/routine/info'))
+    .toMatchObject({line:421, target:'v1.wechat.RoutineTemplate/getDownloadInfo'});
+  expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/app/routine/download'))
+    .toMatchObject({line:423, target:'v1.wechat.RoutineTemplate/downloadTemp'});
   expect(lines[2143].trim()).toBe("Route::get('refresh_cache/cache', 'v1.system.log.Clear/refresh_cache')->option(['real_name' => '清除系统缓存']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/refresh_cache/cache'))
     .toMatchObject({line:2144, target:'v1.system.log.Clear/refresh_cache'});

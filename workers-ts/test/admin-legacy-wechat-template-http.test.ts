@@ -140,9 +140,18 @@ it('rejects unsupported filters, malformed IDs and reserved actions without trea
     }
     expect(await (await f.request(path + '/' + id, permission, 'DELETE')).json()).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
   }
-  for (const action of ['info', 'syncSubscribe', 'download'])
+  for (const action of ['syncSubscribe', 'download'])
     expect((await read(mini + '/' + action, routine)).status).toBe(400);
-  expect(await (await f.request(mini + '/download', routine, 'POST')).json()).toMatchObject({ status: 501, data: null });
+  // The two static package routes now have their own permissions. Neither
+  // the template reader nor a notification manager may access either one.
+  for (const permission of [routine, manage, author(routine), numeric]) {
+    expect(await read(mini + '/info', permission)).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+    for (const body of [undefined, JSON.stringify({live: 0, revision: '0'.repeat(64)})]) {
+      const result = await f.request(mini + '/download', permission, 'POST', body);
+      expect(result.headers.get('cache-control')).toContain('private, no-store');
+      expect(await result.json()).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+    }
+  }
   expect(await (await f.request('/adminapi/app/wechat/syncSubscribe', wechat)).json()).toMatchObject({ status: 501, data: null });
 });
 

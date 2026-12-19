@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('171850af27e0827a4f5749f6aace33fa576b3de098789f634c2f8d9415c8f280');
+  expect(sha(prior)).toBe('9904286f490bda6e8ce36ee51d64c1bbf83dfa7fa4911c8b732aa5c3eb3ee0b8');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,21 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
+  expect(current.counts).toStrictEqual({ callSites: 861, pathVariants: 899, registered: 899, executable: 899,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === routineClient)).toStrictEqual([
+    {file:routineClient,sha256:sha(readFileSync(resolve(root, routineClient)))},
+  ]);
+  expect(current.calls.filter(row => row.source === routineClient)).toStrictEqual([
+    { method:'GET', path:'/app/routine/info', line:16, matchedRoute:'/app/routine/info',
+      matchedHandler:'AdminRoutinePackage.info', source:routineClient, registered:true, availability:'executable' },
+    { method:'POST', path:'/app/routine/download', line:26, matchedRoute:'/app/routine/download',
+      matchedHandler:'AdminRoutinePackage.download', source:routineClient, registered:true, availability:'executable' },
+  ]);
+  current.calls = current.calls.filter(row => row.source !== routineClient);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== routineClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 2;
   const cacheClient = 'view/admin-ts/src/api/systemCache.ts';
   expect(current.counts).toStrictEqual({ callSites: 859, pathVariants: 897, registered: 897, executable: 897,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

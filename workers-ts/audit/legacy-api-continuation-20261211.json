@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "2d1617cbbcc1ab761742cb04bf9b9ad2c4dca2d88fd697b055f6c5a2876c406c",
+  "adminRoutesSha256": "bd5080243f28424df752978215505a38196a46b118ddaaab64cf34349adc6105",
   "supplierRoutesSha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3694,
-    "matched": 1737,
-    "executableMatched": 1716,
+    "ts": 3696,
+    "matched": 1739,
+    "executableMatched": 1718,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 151
+    "actionableMissing": 149
   },
   "adminClient": {
-    "callSites": 859,
-    "pathVariants": 897,
-    "registered": 897,
-    "executable": 897,
+    "callSites": 861,
+    "pathVariants": 899,
+    "registered": 899,
+    "executable": 899,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1756,
-        "matched": 1019,
-        "executableMatched": 1004,
+        "ts": 1758,
+        "matched": 1021,
+        "executableMatched": 1006,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 134
+        "actionableMissing": 132
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -176,6 +176,7 @@
         "GET /adminapi/app/routine/:id": "AdminLegacyWechatTemplate.routineDetail",
         "GET /adminapi/app/routine/:id/edit": "AdminLegacyWechatTemplate.routineEdit",
         "GET /adminapi/app/routine/create": "AdminLegacyWechatTemplate.routineCreate",
+        "GET /adminapi/app/routine/info": "AdminRoutinePackage.info",
         "GET /adminapi/app/wechat/card": "AdminLegacyWechatContent.cards",
         "GET /adminapi/app/wechat/kefu": "AdminServiceDirectory.list",
         "GET /adminapi/app/wechat/kefu/:id/edit": "AdminServiceDirectory.edit",
@@ -482,6 +483,7 @@
         "POST /adminapi/agent/config/save_basics": "AdminLegacyBrokerageRates.save",
         "POST /adminapi/agent/give_level": "AdminLegacyAgentLevelGift.save",
         "POST /adminapi/app/routine": "AdminLegacyWechatTemplateWrite.createRoutine",
+        "POST /adminapi/app/routine/download": "AdminRoutinePackage.download",
         "POST /adminapi/app/wechat/kefu": "AdminServiceDirectory.create",
         "POST /adminapi/app/wechat/keyword/:id": "AdminLegacyWechatContent.saveReply",
         "POST /adminapi/app/wechat/news": "AdminLegacyWechatContent.saveNews",
@@ -689,7 +691,6 @@
         "DELETE /adminapi/work/group_template_chat/:id",
         "GET /adminapi/agent/promoter/mode/:type",
         "GET /adminapi/ajcaptcha",
-        "GET /adminapi/app/routine/info",
         "GET /adminapi/app/routine/syncSubscribe",
         "GET /adminapi/app/wechat/code_reply/:id",
         "GET /adminapi/app/wechat/kefu/chat_list",
@@ -750,7 +751,6 @@
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/task/:level_id",
         "POST /adminapi/ajcheck",
-        "POST /adminapi/app/routine/download",
         "POST /adminapi/app/wechat/card",
         "POST /adminapi/app/wechat/push",
         "POST /adminapi/auth_apply",
@@ -921,7 +921,6 @@
         ],
         "admin-pending-integration-evidence.md": [
           "DELETE /adminapi/system/backup/del_file",
-          "GET /adminapi/app/routine/info",
           "GET /adminapi/app/routine/syncSubscribe",
           "GET /adminapi/app/wechat/syncSubscribe",
           "GET /adminapi/notify/sms/is_login",
@@ -937,7 +936,6 @@
           "GET /adminapi/serve/sms_config/edit_basics",
           "GET /adminapi/system/clear/:type",
           "GET /adminapi/system/refresh_cache/log",
-          "POST /adminapi/app/routine/download",
           "POST /adminapi/notify/sms/captcha",
           "POST /adminapi/notify/sms/config",
           "POST /adminapi/notify/sms/pay_code",

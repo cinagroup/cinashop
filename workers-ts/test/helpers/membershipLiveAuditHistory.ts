@@ -22,6 +22,7 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
   const cacheClient = 'view/admin-ts/src/api/systemCache.ts';
   const saveClient = 'view/admin-ts/src/api/productCollectionSave.ts';
   const collectionClient = 'view/admin-ts/src/api/productCollection.ts';
@@ -35,7 +36,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -50,6 +51,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === routineClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior routine package client');
+      verifyMembershipImage(bytes, { bytes: 2118, sha256: 'e87ade851dda526975fc568858124f8e1a8195b2de5b0a22d35589f611bdd633',
+        gitBlobSha1: 'eecf6cb3d5c5dbbdb419621cf2ba411006553cc4' });
+      continue;
+    }
     if (file === cacheClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior system cache client');
       verifyMembershipImage(bytes, { bytes: 1324, sha256: 'd825a71ac39a7004d8f5daf0a067ad889798e6cf4d5bcb6e20f3a675bb057346',

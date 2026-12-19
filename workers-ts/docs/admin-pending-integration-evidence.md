@@ -65,12 +65,14 @@
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
-## 小程序和公众号仍缺依据的 40 项
+## 小程序和公众号原有 40 项，剩余 8 项
+
+以下保留第八批的调查范围。第 163 批后，当前清单仍有两项同步、回复码下载、推送、卡片保存，以及客服代登录和两项会话查询。
 
 | 入口和数量 | 业务约束 |
 | --- | --- |
 | `app/routine` 与 `app/wechat/template`，18 | 348–358、425、435。两组七项资源、两个状态及 `app/{routine,wechat}/syncSubscribe`。[旧模板页面](../scripts/admin-app-frontend-parity-audit.ts#L116)及[订阅模板页面](../scripts/admin-app-frontend-parity-audit.ts#L153)区分两端。缺原模板实体、提供方编号、同步范围、去重和冲突处理。通知开关不能作为两套模板目录。 |
-| `app/routine/info` 和 `download`，2 | 421、423 指向 getDownloadInfo、downloadTemp。[旧 app.js](../audit/wechat-menu-author-source-binding-20261027.json)第 156–175 行区分 routineInfo 无参 GET 取下载页数据与 routineDownload 携带 data 的 POST。[小程序配置](php-ts-wechat-routine-20261029.md)只拥有五项字段，缺下载信息安全投影、包版本、直播选项、构建产物及授权交付。 |
+| `app/routine/info` 和 `download`，2 | 421、423 指向 getDownloadInfo、downloadTemp。[旧 app.js](../audit/wechat-menu-author-source-binding-20261027.json)第 156–175 行区分 routineInfo 无参 GET 取下载页数据与 routineDownload 携带 data 的 POST。[小程序配置](php-ts-wechat-routine-20261029.md)只拥有五项字段。第 163 批接入[小程序下载页和源码包](#小程序下载页和源码包)，不在请求中构建或发布小程序。 |
 | `app/wechat_qrcode`，2 | 365、366 的 save 和 info 涉及回复正文、素材授权及申请永久码。[渠道合同](admin-wechat-qrcode-legacy-contract.md)的目录只投影票据存在性。 |
 | `app/wechat/code_reply/:id`、`push` 和 `card`，4 | 377、397、475、477。[内容合同](admin-wechat-content-legacy-contract.md#保留缺项和验证)区分二维码状态及生成，卡片单项配置与历史分页也不同。缺票据展示、远程制卡及发送授权，不能把队列调用当成读取。 |
 | `app/wechat/kefu`，11 | 399–419。[客服身份边界](admin-wechat-kefu-legacy-evidence.md)区分账号目录、表单、增改删及启停、代登录和私聊。缺商户归属、人员管理或监督权限及脱敏合同。管理员令牌不能替代客服身份。 |
@@ -129,3 +131,13 @@
 - 每次最多清理 768 项，超出时 more 为 true，需要重新确认并用新请求号继续。请求有 20 秒的 KV 操作期限，且不能超过会话有效期。每组最多同时发出 16 个删除，开始下一组前重查授权和操作记录。cleared 只统计存储服务确认的删除次数。枚举期间的并发写入、延迟回填及 KV 传播可能使其他位置仍读到旧值，响应不保证全局瞬时清空。
 - 开始删除前先提交 planned 记录。写入前后在独立事务中核权，外部操作不占用数据库事务。日志只记操作编号、状态、数量和键列表摘要。完成记 completed 或 more。删除失败或超时停止派发，能写回时记 interrupted 并报错。失去授权、进程中断或回执写入失败时可能只留下 planned。已发出的删除无法回滚，同一管理员和请求号在日志保留期间不能重放。核对记录后可重新确认清理剩余缓存。
 - [合成 HTTP 测试](../test/admin-system-cache-http.test.ts)使用隔离数据库和内存 KV，覆盖配置重新回填、确认与权限、跨前缀保护、异常分页、超过容量、撤权、审计失败、部分删除和客户端会话切换。未操作真实 KV，未验证多节点传播。
+
+## 小程序下载页和源码包
+
+[旧后台路由第 421、423 行](../audit/bargain-records-source-binding-20261027.json)将下载页和模板下载与订阅模板资源分开。[已签入的 app.js](../audit/wechat-menu-author-source-binding-20261027.json)第 156–175 行证明 routineInfo 无参，routineDownload 提交 data。[页面调查](../scripts/admin-app-frontend-parity-audit.ts#L156)确认按直播开关选择源码包。[安装元数据](../audit/product-unit-author-source-binding-20261026.json)第 9446–9449 行区分页面和两个操作。旧调用缺少下载字段及返回样本。以下为 TS 约定，旧端需适配。小程序码生成、页面重建、源码打包及发布不属于这两项接口的实现。
+
+- [控制器](../src/controllers/api/v1/AdminRoutinePackageController.ts)要求平台管理员，拒绝附加参数、身份和方法覆盖、预取、跨站及分段请求。非超管需要原小程序查看权（[精确菜单 1346](../src/services/admin/AdminWechatRoutinePermissionBinding.ts)）与独立的 `routine_package.view`。下载另需 `routine_package_download.manage`。1347、1348 数字菜单、普通模板管理和配置保存权限不能替代专用授权。
+- GET `/adminapi/app/routine/info` 只读取平台 AppID、名称、客服类型、头像策略和登录方式，按配置排序及行号降序取值。不读取密钥。返回 app_id、routine_name、routine_contact_type、store_user_avatar、routine_auth_type、version、packages 和 revision。服务确认已登记的文件存在且大小相符，重新核对权限及配置后才返回。版本签名覆盖管理员、认证版本、过期时间、配置行及包清单。
+- POST `/adminapi/app/routine/download` 接受至多 512 字节的 UTF-8 JSON，只含页面返回的 revision 和数字 live（0 为普通版，1 为直播版）。[服务](../src/services/admin/AdminRoutinePackage.ts)核验版本后只读取所选包。按实际流长度、ZIP 文件头和目录结束记录、清单中的 SHA-256 校验。文件读取在 SQL 事务外，15 秒超时后取消读取中的对象流。发送前在权限与配置锁内重查并记录审核通过的包版本、选项、大小和摘要。记录只证明批准交付。返回禁止缓存的 ZIP 附件。配置变更返回 409，缺包、包不符和存储异常返回 503。撤权或审计失败不返回文件。
+- 私有存储绑定 `ROUTINE_SOURCE_PACKAGES` 仅用于已审核、可分发且无密钥的源码包，不能复用素材或备份存储。可信环境配置 `ROUTINE_SOURCE_MANIFEST` 为不超过 2048 字符的 JSON 字符串，字段为 app_id、version（三段数字版本）和 packages（一个或两个不同版本选项）。每项包含 live、bytes 和 sha256，文件上限 24 MiB，使用无注释的普通 ZIP。对象键约定为 `routine-source/<app_id>/<standard 或 live>/<sha256>.zip`。接口不接受客户端路径、网址、账号或上传的包，不解包或执行文件。摘要核验依赖独立审核的清单，不能代替内容审核。
+- [后台调用](../../view/admin-ts/src/api/routinePackage.ts)复核文件长度和摘要、丢弃会话变化后的响应，返回文件名和 Blob。[合成 HTTP 测试](../test/admin-routine-package-http.test.ts)覆盖两种包、跨账号、菜单边界、身份切换、同值配置重写、错包、截断、超时取消、撤权及审计失败。使用内存对象存储与隔离数据库，未绑定真实包或访问第三方。未验证真实存储或下载页面。
