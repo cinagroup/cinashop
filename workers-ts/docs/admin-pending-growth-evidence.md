@@ -59,7 +59,7 @@
 | 行 | 方法与路径 | 已证实范围与缺项 |
 |---|---|---|
 | 245、249、251、253、255、257 | GET `index`、`statistics`、`stair`、`stair/statistics`、`stair/order`、`stair/order/statistics` | `adminSpreadList` 仅按推广人数筛选且带账号电话。[本人下级](promoter-people-contract.md)和[本人订单](promoter-orders-contract.md)在付款根单、履约子单和返佣口径上不同。管理员名单资格、层级、订单归属、筛选与指标分母待核。 |
-| 247、259、261 | PUT `spread`、`stair/delete_spread/:uid`、`stair/delete_system_spread/:uid` | 需区分解除一条关系与解除系统关系。绑定模式、循环关系防护、计数、历史归因及后续待结佣金的处理未证实。 |
+| 247、259、261 | PUT `spread`、`stair/delete_spread/:uid`、`stair/delete_system_spread/:uid` | 第八十八批接入[取消指定推广资格](#取消指定推广资格)。设定或清除上级涉及绑定模式、计数、好友、抽奖和历史归因，仍待核实。 |
 | 263、265、267 | GET `look_code`、`look_xcx_code`、`look_h5_code` | 第八十七批接入[已发布的三个渠道推广码](#推广员已发布的渠道推广码)，只查经过验证的本人发布，不代发。 |
 | 269、271、334 | GET `config/edit_basics`、POST `config/save_basics`、GET `promoter/mode/:type` | [基础配置来源](admin-marketing-config-legacy-source-20260930.md#L143)指出绑定模式变化可能触发重置任务。第八十三批已补[返佣设置子页](admin-legacy-brokerage-rates.md)两种方法。绑定模式、提现和独立的模式操作保留待核，不能假定模式 GET 只作查询。 |
 | 297、299 | GET `get_level_form`、POST `give_level` | 第八十五批根据[等级与任务](admin-distributor-levels.md)的获赠判定，接入[单个推广员的赠送表单及提交](admin-legacy-agent-level-gift.md)。批量名单、降级和历史重算不在范围内。 |
@@ -126,3 +126,12 @@
 成功返回 uid、channel、url、scene_expires_at。url 是 15 分钟有效的站内签名图片路径，场景可能更早到期，scene_expires_at 为 0 表示场景无固定期限。不得记录完整图片地址或作为永久素材保存。图片仍走现有签名下载和配置复核，查看不会建立推荐关系。[隔离测试](../test/admin-legacy-promoter-code-http.test.ts)用合成的渠道响应预置三种本人发布，逐一验证图片、落地场景和只读性。未验证线上服务商和设备扫码。
 
 本批在第八十六批提交 `161a5cf0` 单独复现个人取码旧测试的 400 与 200 差异。[小程序运行配置](../src/services/wechat/RoutineRuntimeConfig.ts)从同一 SQL 快照取凭据，已不读取旧 cfg_* 缓存。[个人取码回归](../test/legacy-user-routine-code.test.ts)参照[私有码测试](../test/legacy-share-private-mini.test.ts)，在写入待发布记录后、取得外部凭据前更换合成 SQL AppID，断言 400、没有外发、没有发布。另外单独检查缓存值过期时不读旧键，合成渠道只收到 SQL 配对的账号和凭据。没有更改运行时凭据来源。
+
+## 取消指定推广资格
+
+[旧路由注释](../audit/bargain-records-source-binding-20261027.json)将源行 259 的 delete_spread 标为清除上级，261 的 delete_system_spread 标为取消推广资格。[申请审核](../src/services/agent/PromoterApplicationService.ts)通过时写入 is_promoter。[个人资料](../src/services/user/UserProfileService.ts)和[佣金计算](../src/services/order/OrderBrokerageService.ts)还会根据模式 2 或 3 独立决定资格。本次仅接入指定分销模式下未开展推广的独立账号。原页面确认步骤和响应样本未取得。
+
+1. 普通平台管理员须有 promoter_revoke.manage、promoter_directory.view、distribution.manage 及 user.manage，后两项沿用对应查看权继承。数字菜单不授予取消权。通过 `GET /adminapi/agent/index?action=revoke&uid=编号` 取得单人确认信息，包括目标 uid、action、method、revision 和 confirm。新版确认信息绑定目标行、分销设置、管理员凭据及会话期限。
+2. `PUT /adminapi/agent/stair/delete_system_spread/:uid` 只接受 revision 和 confirm 两个 JSON 字段，确认文本为“取消推广资格”。[写事务](../src/services/admin/AdminLegacyPromoterRevoke.ts)持有权限及配置表锁，使用申请、绑定与升级服务的锁并锁定用户。要求平台分销已开启、模式为 1、目标为有效的普通平台推广员且开放推广。事业部、代理商、管理及员工身份不适用。排除未删除的申请、已有等级或任务履历、直接下级及历史推广记录、两级订单归因、佣金余额或流水。保留现有上级和全部历史记录。
+3. 仅将 is_promoter 从 1 置 0 并追加 promoter_revoke 审计。复核其他字段、配置、关联、权限及会话，异常整体回滚。成功 data 为空。重复取消返回 404，关联或版本冲突返回 409。不会删除推荐码、清除绑定、重算佣金或禁止将来按新资格重新申请。
+4. [隔离测试](../test/admin-legacy-promoter-revoke-http.test.ts)检查权限、版本串用、模式切换、确认后新增业务、后置撤权和审计时的数据篡改。使用单连接合成数据，未证明原生并发时序。

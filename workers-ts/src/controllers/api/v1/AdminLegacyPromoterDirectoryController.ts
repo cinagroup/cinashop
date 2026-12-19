@@ -1,6 +1,9 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { promoterDirectory, publishedPromoterCode, type Report } from '@/services/admin/AdminLegacyPromoterDirectory';
+import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { AdminLegacyPromoterRevoke } from '@/services/admin/AdminLegacyPromoterRevoke';
+import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
 function read(kind: Report) {
@@ -8,7 +11,26 @@ function read(kind: Report) {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
   }, kind, new URL(c.req.url).searchParams, c.req.param('id')));
 }
-export const index = read('index');
+function revocation(c: Context<AppHonoEnv>) {
+  if (['x-store-id', 'x-merchant-id', 'x-tenant-id', 'x-supplier-id', 'x-http-method-override',
+    'x-http-method', 'x-method-override'].some(k => c.req.raw.headers.has(k)))
+    throw new ValidateException('不接受范围或方法覆盖');
+  return new AdminLegacyPromoterRevoke(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, c.env.APP_KEY);
+}
+
+const roster = read('index');
+export async function index(c: Context<AppHonoEnv>) {
+  const params = new URL(c.req.url).searchParams;
+  if (params.get('action') === 'revoke') return jsonOk(c, await revocation(c).preview(params));
+  return roster(c);
+}
+
+export async function revoke(c: Context<AppHonoEnv>) {
+  await revocation(c).revoke(c.req.param('uid'), await legacyWriteBody(c.req.raw, 1024));
+  return jsonOk(c, null, '已取消推广资格');
+}
 export const statistics = read('statistics');
 export const stair = read('stair');
 export const stairStatistics = read('stairStatistics');
