@@ -6,7 +6,7 @@
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "2861e38279ee7ef9be7a15bed0ce5659a5e8bdc045104e4f0bc2f51a79cd8009",
-  "supplierRoutesSha256": "0d1132ce41106b868914b394f7229824c4a4f28fb9967ef3805f5b8db65451fd",
+  "supplierRoutesSha256": "fd5e2e105d12239ff2454eadc393727d0e42ac43dd2de1acb57eb97447761741",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
     "php": 1904,
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3621,
-    "matched": 1665,
-    "executableMatched": 1644,
+    "ts": 3622,
+    "matched": 1666,
+    "executableMatched": 1645,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 223
+    "actionableMissing": 222
   },
   "adminClient": {
     "callSites": 831,
@@ -1057,12 +1057,12 @@
       },
       "after": {
         "php": 182,
-        "ts": 233,
-        "matched": 154,
-        "executableMatched": 154,
+        "ts": 234,
+        "matched": 155,
+        "executableMatched": 155,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 16
+        "actionableMissing": 15
       },
       "addedExecutable": {
         "GET /supplierapi/copyright": "SupplierCopyright.read",
@@ -1078,6 +1078,7 @@
         "GET /supplierapi/order/sheet_info": "SupplierWaybillRead.sheetInfo",
         "GET /supplierapi/user/one_info/:id": "SupplierCustomerRead.summary",
         "GET /supplierapi/user/user/:id": "SupplierCustomerRead.detail",
+        "POST /supplierapi/order/invoice/set/:id": "SupplierInvoiceProcess.save",
         "PUT /supplierapi/order/no_refund/:id": "SupplierOrderRefusal.save",
         "PUT /supplierapi/product/category/set_category/:id": "SupplierCategoryQuickEdit.update"
       },
@@ -1111,7 +1112,6 @@
         "GET /supplierapi/user/visit_list/:id",
         "POST /supplierapi/ajcheck",
         "POST /supplierapi/order/dels",
-        "POST /supplierapi/order/invoice/set/:id",
         "PUT /supplierapi/order/refund_integral/:id"
       ],
       "openContractSubsetByDocument": {
@@ -1130,7 +1130,6 @@
           "GET /supplierapi/user/visit_list/:id",
           "POST /supplierapi/ajcheck",
           "POST /supplierapi/order/dels",
-          "POST /supplierapi/order/invoice/set/:id",
           "PUT /supplierapi/order/refund_integral/:id"
         ]
       }

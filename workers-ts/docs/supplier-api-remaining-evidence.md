@@ -1,26 +1,36 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，余 16 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，余 15 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
-## 自用发票，4 项中已接入 3 项
+## 自用发票，4 项均已接入
 
 | 行 | 路径 | 旧动作 | 结论 |
 | --- | --- | --- | --- |
 | 392 | `GET /supplierapi/order/invoice/chart` | `v1.order.StoreOrderInvoice/chart` | 已接入。按当前租户和筛选条件统计全部匹配申请，分页只校验边界。 |
 | 394 | `GET /supplierapi/order/invoice/list` | `v1.order.StoreOrderInvoice/list` | 已接入。按申请时间、申请 ID 倒序返回 `list,count,page,limit`。 |
 | 398 | `GET /supplierapi/order/invoice_order_info/:id` | `v1.order.StoreOrderInvoice/orderInfo` | 已接入。参数为申请行正整数 ID，响应含本订单的 `invoice,order,cart_items`。不按模板、订单主键或订单号回退。 |
-| 396 | `POST /supplierapi/order/invoice/set/:id` | `v1.order.StoreOrderInvoice/set_invoice` | 未接入。缺供应商签发、拒绝及修改票号的独立权限和凭据，版本、防重及拆单金额证据也须和开票责任主体绑定。普通订单管理权不足以证明签发权。 |
+| 396 | `POST /supplierapi/order/invoice/set/:id` | `v1.order.StoreOrderInvoice/set_invoice` | 已接入。按申请 ID、店铺、操作者和版本记录处理状态、票号及备注。普通订单管理权不足以提交。 |
 
 ### 权限、范围和投影
 
-[供应商普通订单发票合同](php-ts-supplier-order-invoice-review-20261019.md)、[现有记录投影](../src/services/supplier/SupplierOrderInvoiceReview.ts)和[既有原生用例](../test/supplier-order-invoice-review-native.test.ts)证明供应商可以核对本店订单的冻结申请。[供应商权限规则](../src/services/supplier/SupplierPermissionService.ts)的 `order/` 读取要求 `supplier.order.view`，保留原订单管理权继承、店主及 type=4 数字菜单解析。新路由没有更改权限映射。平台的[发票订单合同](admin-invoice-legacy-routes.md)提供同名动作的申请行 ID 和状态口径，平台的身份、可见字段、搜索范围和开票写入不适用于本接口。
+[供应商普通订单发票合同](php-ts-supplier-order-invoice-review-20261019.md)、[现有记录投影](../src/services/supplier/SupplierOrderInvoiceReview.ts)和[既有原生用例](../test/supplier-order-invoice-review-native.test.ts)证明供应商可以核对本店订单的冻结申请。[供应商权限规则](../src/services/supplier/SupplierPermissionService.ts)的 `order/` 读取要求 `supplier.order.view`，保留原订单管理权继承、店主及 type=4 数字菜单解析。普通详情的权限不变。平台的[发票订单合同](admin-invoice-legacy-routes.md)提供同名动作的申请行 ID 和状态口径，平台的身份、可见字段、搜索范围和开票写入不适用于本接口。
 
-- [控制器](../src/controllers/supplier/SupplierInvoiceReadController.ts)只接受供应商 JWT 和有效后台绑定。GET 和 HEAD 同权，鉴权前设置私有、禁止缓存及禁止发送来源的响应头。租户取自账号关系。拒绝 `supplier_id`、`uid`、`store_id`、其他未知字段、重复键、非规范 ID、异常编码和正文。详情不接受查询参数。
+- [控制器](../src/controllers/supplier/SupplierInvoiceReadController.ts)只接受供应商 JWT 和有效后台绑定。GET 和 HEAD 同权，鉴权前设置私有、禁止缓存及禁止发送来源的响应头。租户取自账号关系。拒绝 `supplier_id`、`uid`、`store_id`、其他未知字段、重复键、非规范 ID、异常编码和正文。详情默认无参，只有 `?action=process` 可申请处理版本。
 - [服务](../src/services/supplier/SupplierInvoiceReadService.ts)在同一个可重复读只读快照中，于查询前后按数据库时钟核验会话、账号、密码版本、店铺和订单查看权。只取本店已付、未删除的履约单。付款父单必须已付、未删除、同买家和支付方式，且同店同门店，或是已完成分配的零供应商零门店平台父单。明细、列表和统计的 SQL 都在分页之前验证归属。不能用父单号读取兄弟单。跨店、缺失、归属不明及非活动申请统一返回业务 404。
 - 要求买家相符、类别为 order、申请已付未删、状态和类型有效、金额非负，当前订单及其付款父单无第二份活动申请。付款汇总和归档不参与此列表与统计。旧普通订单详情的归档核对仍保持原行为。商品行须有 1 至 200 条，商品 ID 和数量为正、合计等于订单数量，买家及归属一致。整单旧 0/0 行可以读取，不能与显式归属混用。快照须为 JSON 对象，单行至多 64 KiB，整单至多 512 KiB。详情再次核对商品 ID 和名称等标量，冲突时拒绝。
 - [输入](../src/services/supplier/SupplierInvoiceReadInput.ts)沿用[供应商订单](../src/services/supplier/SupplierOrderListInput.ts)的闭区间秒值 `start_time,end_time`，两端同时传，最多 366 天。分页默认 1、10，页长上限 100，偏移上限 10000。`field` 支持 `all,order_number,invoice_name`，`keyword` 最多 100 个字符，按字面搜索公开订单号或抬头，不搜索客户资料和税务联系方式。`status` 支持 `all,pending,0,1,-1,refunded`，分别对应统计 `all,pending,unissued,issued,rejected,refunded`。待开是未开的一部分，已退款单不能计入待开或已开。
-- 列表的 `id` 是申请行 ID，`order_id` 是履约单主键，`order_number` 是订单号。列表不带税号和联系方式。详情使用普通订单已有的有限税务字段和本次申请的记录金额，商品只返回 ID、名称、规格、数量和赠品标记。不查当前开票模板、账户资料或外部渠道，不提供卡号、额外电话、原始商品 JSON、虚拟卡密、处理版本或操作许可。旧供应商独立发票页缺逐字段的 PHP 响应样本，以上为当前实现的明确合同。
+- 列表的 `id` 是申请行 ID，`order_id` 是履约单主键，`order_number` 是订单号。列表不带税号和联系方式。详情使用普通订单已有的有限税务字段和本次申请的记录金额，商品只返回 ID、名称、规格、数量和赠品标记。不查当前开票模板、账户资料或外部渠道，普通读取不提供卡号、额外电话、原始商品 JSON、虚拟卡密、处理版本或操作许可。旧供应商独立发票页缺逐字段的 PHP 响应样本，以上为当前实现的明确合同。
 - [专项 HTTP 测试](../test/supplier-invoice-legacy-http.test.ts)使用合成 JWT、真实路由和独立内存 PostgreSQL，核对只读事务隔离级别、权限撤销、跨店混合主单、总量与快照异常、过滤和不外联。未以此声称真实 PG16 运行角色、托管环境或税务服务验收。
+
+### 本店发票处理
+
+[第 396 行](../audit/legacy-route-authority.json#L15975)与[平台代管](admin-supplier-finance-legacy.md)同为 `StoreOrderInvoice/set_invoice`。供应商旧 POST 的逐字段样本仍缺，采用同一[处理命令](../src/services/order/InvoiceProcessing.ts)和[开票净额校验](../src/services/order/InvoiceWriteGuard.ts)。[现有订单面板](../../view/supplier-ts/src/components/SupplierOrderInvoiceReview.vue)继续展示普通详情，本批没有在面板新增按钮。
+
+1. 店主由当前启用店铺的 `admin_id` 认定。子账号须有 `supplier.order.manage`、`supplier.finance.manage` 和直接授予的 `supplier.invoice.manage`。原数字菜单仍只按订单权限解释。[控制器](../src/controllers/supplier/SupplierInvoiceProcessController.ts)不接受请求指定商家、操作者、金额或方法覆盖。鉴权后的旧 ID 单独提交仍返回业务 501。
+2. GET `/supplierapi/order/invoice_order_info/:id?action=process` 核对本店已付款普通实物快递履约单，额外返回 `processing`，含动作、请求方法、记录状态、票号、备注、应开金额及版本。必须有唯一的活动申请、已登记的创建证据和明确归属的商品。排除游客、付款汇总、退款中、净额不符及无历史保护的记录。拆单时只处理本店子单，核对父单关系、支付和子单实际净额。
+3. POST `/supplierapi/order/invoice/set/:id` 只接受 4096 字节内的 UTF-8 JSON，请求中必须保留首次生成的 UUID `request_id`、原 `revision` 和 `remark`。`is_invoice` 为 1 时 `invoice_number` 是 8 至 20 位数字，为 0（未开）或 -1（拒绝）时票号必须为空。此前已开的票号仍保存在不可改写的历史中。这里只记录发票处理结果，不联络税务、支付或邮件服务。
+4. [写事务](../src/services/supplier/SupplierInvoiceProcessing.ts)在锁内复核会话、权限和店铺，按付款主单、履约单、商品和申请的顺序核验。表单版本绑定登录、店铺、主子单、商品、净额及申请。状态、历史证据和商户操作回执同事务保存并回读，任何不一致回滚。重放必须仍有本店授权和申请归属，回执 `receipt_is_invoice` 表示原操作的结果。后续变更不被旧请求覆盖。同一操作者在同店复用原 UUID 改动命令会收到 409。
+5. [隔离 HTTP 测试](../test/supplier-invoice-process-http.test.ts)以合成 JWT、真实角色解析、内存 PostgreSQL 和发票证据触发器覆盖越权、拆单、重放、净额不符、历史保护缺失和回执写入异常。未验证托管数据库运行身份。
 
 ## 登录、展示和测试入口，6 项中已接入 1 项
 

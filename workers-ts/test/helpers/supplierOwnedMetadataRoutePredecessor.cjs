@@ -116,8 +116,22 @@ if (customer.schema !== 'supplier-customer-route-predecessor/v1' || customer.sou
     customer.source.inverseEdits.length !== 3)
   throw Error('Supplier customer exact route predecessor scope differs');
 
+const processingRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-invoice-process-route-predecessor-20261219.json'));
+if (sha(processingRaw) !== 'a902fb807b01b16f25e4f6ba9e22d7737e27689392a533f803f7f5a9fc826375')
+  throw Error('Supplier invoice processing immutable route predecessor proof differs');
+const processing = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(processingRaw));
+if (processing.schema !== 'supplier-invoice-process-route-predecessor/v1' || processing.source.file !== file ||
+    processing.predecessorCommit !== '453df697a0ef42ee103bec3883c9e6cbe5164062' ||
+    processing.predecessorTree !== '1632f0735a644d4222244f50e90929760a3e20bc' ||
+    JSON.stringify(processing.source.predecessor) !== JSON.stringify(customer.source.current) ||
+    processing.source.inverseEdits.length !== 3)
+  throw Error('Supplier invoice processing exact route predecessor scope differs');
+
+function projectSupplierInvoiceProcessRoutePredecessor(name, source) {
+  return name === file ? restore(processing.source, source) : source;
+}
 function projectSupplierCustomerRoutePredecessor(name, source) {
-  return name === file ? restore(customer.source, source) : source;
+  return name === file ? restore(customer.source, projectSupplierInvoiceProcessRoutePredecessor(name, source)) : source;
 }
 
 // Each stage accepts only its own complete input image. No intermediate
@@ -159,4 +173,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

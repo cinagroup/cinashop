@@ -10,6 +10,11 @@ export function supplierInvoiceRequest(request: Request, path: string) {
   if (!['GET', 'HEAD'].includes(request.method) || pathname !== '/supplierapi/order/' + path ||
     request.body !== null || request.headers.has('transfer-encoding') || (length !== null && length !== '0')
     || search.length > 8192) throw invalid();
+  if (path.startsWith('invoice_order_info/') && search === '?action=process') {
+    if (['x-supplier-id', 'x-tenant-id', 'x-store-id', 'x-merchant-id', 'x-admin-id', 'x-method-override',
+      'x-http-method-override', 'x-http-method'].some(name => request.headers.has(name))) throw invalid();
+    return searchParams;
+  }
   try { decodeURIComponent(search); } catch { throw invalid(); }
   for (const [key, value] of searchParams) {
     if (!allowed.includes(key) || searchParams.getAll(key).length !== 1 || /[\p{Cc}]/u.test(value)) throw invalid();
@@ -18,8 +23,9 @@ export function supplierInvoiceRequest(request: Request, path: string) {
 }
 
 export function supplierInvoiceId(request: Request, id: string | undefined) {
-  if (!id || !/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647 ||
-    supplierInvoiceRequest(request, 'invoice_order_info/' + id).size) throw invalid();
+  if (!id || !/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647) throw invalid();
+  const params = supplierInvoiceRequest(request, 'invoice_order_info/' + id);
+  if (params.size && params.get('action') !== 'process') throw invalid();
   return Number(id);
 }
 

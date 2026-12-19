@@ -59,6 +59,52 @@
       ]
     },
     {
+      "index": 1826,
+      "chunkStart": 1824,
+      "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
+      "file": "workers-ts/docs/admin-refund-legacy-retirement.md",
+      "current": {
+        "bytes": 12561,
+        "sha256": "2a160bd5443d408499a3c1ee75f21b453a54dbbf16ab585e80389dad04d094da",
+        "gitBlobSha1": "127436ace244d4e6226544613a86b85cff1f185e"
+      },
+      "predecessor": {
+        "bytes": 12335,
+        "sha256": "acafb48a512bf7a9c59686cec12e1375e930372689e19171c582802e3485930b",
+        "gitBlobSha1": "f9ea4199c420beee59040b842d71fa9990281c19"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1856,
+          "afterBytes": 384,
+          "beforeUtf8": "automatic extra v1 aliases. Unregistered legacy PHP GET/PUT spellings retain\ntheir existing not-found/unavailable behavior and must not be rewritten to POST.\n"
+        }
+      ]
+    },
+    {
+      "index": 1849,
+      "chunkStart": 1824,
+      "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
+      "file": "workers-ts/docs/admin-user-order-route-parity.md",
+      "current": {
+        "bytes": 9751,
+        "sha256": "5ef5f6d257a803f270c5d88581903df4bcc97fcaf9b31e50cd6ab40406b41b3d",
+        "gitBlobSha1": "625388e977c7735e46ab76ebfc80d62c6cf50f8c"
+      },
+      "predecessor": {
+        "bytes": 9641,
+        "sha256": "4e4b76092cd40720b62214c193cb0c9bff49b0e39a3f05a3af4e98c85606af87",
+        "gitBlobSha1": "ca955336903189aa43dd720f3c7ce0a517aec9cf"
+      },
+      "inverseEdits": [
+        {
+          "offset": 7346,
+          "afterBytes": 371,
+          "beforeUtf8": "- 新 `/refund` 有列表、详情及版本化的退款操作合同。旧 `/refund/refund/:id`、`/refund/refuse/:id` 返回 410，不能将这些旧写路径算作迁移；旧原因、日期、申请类型和 ERP 流程也未完全覆盖，故为 `partial`。\n"
+        }
+      ]
+    },
+    {
       "index": 1855,
       "chunkStart": 1824,
       "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
@@ -683,9 +729,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 30248,
-        "sha256": "0d1132ce41106b868914b394f7229824c4a4f28fb9967ef3805f5b8db65451fd",
-        "gitBlobSha1": "2a7cdc96056a800186bf717b7fbc057a6aec90ce"
+        "bytes": 30512,
+        "sha256": "fd5e2e105d12239ff2454eadc393727d0e42ac43dd2de1acb57eb97447761741",
+        "gitBlobSha1": "7fcdd76b36407a73a21b431d45b4d4bd242156cc"
       },
       "predecessor": {
         "bytes": 27477,
@@ -695,41 +741,46 @@
       "inverseEdits": [
         {
           "offset": 504,
-          "afterBytes": 742,
+          "afterBytes": 841,
           "beforeUtf8": ""
         },
         {
-          "offset": 6626,
+          "offset": 6725,
           "afterBytes": 662,
           "beforeUtf8": ""
         },
         {
-          "offset": 7379,
+          "offset": 7478,
           "afterBytes": 83,
           "beforeUtf8": ""
         },
         {
-          "offset": 9234,
+          "offset": 9333,
           "afterBytes": 148,
           "beforeUtf8": ""
         },
         {
-          "offset": 9556,
+          "offset": 9534,
+          "afterBytes": 86,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 9741,
           "afterBytes": 61,
           "beforeUtf8": ""
         },
         {
-          "offset": 24149,
+          "offset": 24334,
           "afterBytes": 148,
           "beforeUtf8": ""
         },
         {
-          "offset": 25622,
-          "afterBytes": 532,
+          "offset": 25807,
+          "afterBytes": 611,
           "beforeUtf8": ""
         },
         {
-          "offset": 26476,
+          "offset": 26740,
           "afterBytes": 395,
           "beforeUtf8": ""
         }
@@ -911,9 +962,9 @@
       "chunkEntriesSha256": "87e384e56d7924ba94660eef597e5d4c1275a81e078ba7bb7389e8b7176951d4",
       "file": "workers-ts/src/services/admin/AdminInvoiceService.ts",
       "current": {
-        "bytes": 45114,
-        "sha256": "9e035c8a3a7330636c64ca20bf4dc588ba096f88408c03638e9e21350155d98d",
-        "gitBlobSha1": "a5f3875bca7de5a23a7a90b08fecfef40f9eb3f9"
+        "bytes": 43100,
+        "sha256": "0a2466b7c7261ff35932633411ed286d72d7adadbee7619df6d9f45b57ee639e",
+        "gitBlobSha1": "4837d6d91ea96af263e4072154cacac1d41b6ae7"
       },
       "predecessor": {
         "bytes": 36257,
@@ -922,122 +973,122 @@
       },
       "inverseEdits": [
         {
-          "offset": 568,
+          "offset": 0,
+          "afterBytes": 108,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 676,
           "afterBytes": 407,
           "beforeUtf8": "import { NotFoundException, ValidateException } from '@/utils/errors';\n"
         },
         {
-          "offset": 1055,
+          "offset": 1163,
           "afterBytes": 127,
           "beforeUtf8": ""
         },
         {
-          "offset": 3428,
+          "offset": 1755,
+          "afterBytes": 0,
+          "beforeUtf8": "type ProcessInput = { isInvoice: -1 | 0 | 1; invoiceNumber: string; remark: string; revision: string; requestId: string };\n\n"
+        },
+        {
+          "offset": 3412,
           "afterBytes": 332,
           "beforeUtf8": ""
         },
         {
-          "offset": 6034,
+          "offset": 6018,
           "afterBytes": 58,
           "beforeUtf8": "    quantity: row.cartNum, image: /^(https?:\\/\\/|\\/(?!\\/))/u.test(image) ? image : '' },\n"
         },
         {
-          "offset": 8274,
+          "offset": 8258,
           "afterBytes": 210,
           "beforeUtf8": "  const keyword = (parameters.get('keyword') || '').trim();\n  if ([...keyword].length > 100 || /[\\u0000-\\u001f\\u007f]/u.test(keyword)) throw new ValidateException('发票搜索词无效');\n"
         },
         {
-          "offset": 9309,
+          "offset": 9293,
           "afterBytes": 111,
           "beforeUtf8": ""
         },
         {
-          "offset": 9807,
-          "afterBytes": 2401,
-          "beforeUtf8": ""
+          "offset": 9791,
+          "afterBytes": 2398,
+          "beforeUtf8": "function processInput(body: Record<string, unknown>): ProcessInput {\n  const fields = new Set(['is_invoice', 'invoice_number', 'remark', 'revision', 'request_id']);\n  if (Object.keys(body).some(key => !fields.has(key))) throw new ValidateException('不支持的发票处理字段；金额只能由订单计算');\n  if (body.is_invoice !== -1 && body.is_invoice !== 0 && body.is_invoice !== 1) throw new ValidateException('开票状态必须是-1、0或1');\n  if (typeof body.invoice_number !== 'string' || body.invoice_number.length > 50 || /[\\u0000-\\u001f\\u007f]/.test(body.invoice_number)) throw new ValidateException('开票号无效');\n  const invoiceNumber = body.invoice_number.trim();\n  if (body.is_invoice === 1 && !invoiceNumber) throw new ValidateException('请填写开票号');\n  if (body.is_invoice !== 1 && invoiceNumber) throw new ValidateException('非已开票状态须清空开票号');\n  if (typeof body.remark !== 'string' || [...body.remark].length > 255 || /[\\u0000-\\u001f\\u007f]/.test(body.remark)) throw new ValidateException('开票备注无效');\n  if (typeof body.revision !== 'string' || !/^[a-f0-9]{64}$/.test(body.revision)) throw new ValidateException('发票版本无效，请刷新');\n  if (typeof body.request_id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(body.request_id)) throw new ValidateException('请求标识必须为UUID');\n  return { isInvoice: body.is_invoice, invoiceNumber, remark: body.remark, revision: body.revision, requestId: body.request_id };\n"
         },
         {
-          "offset": 12665,
-          "afterBytes": 177,
-          "beforeUtf8": "  if (typeof body.invoice_number !== 'string' || body.invoice_number.length > 50 || /[\\u0000-\\u001f\\u007f]/.test(body.invoice_number)) throw new ValidateException('开票号无效');\n"
+          "offset": 18640,
+          "afterBytes": 0,
+          "beforeUtf8": "async function invoiceEvidenceReady(tx: DbClient): Promise<boolean> {\n  const [row] = await tx.select({ ready: sql<boolean>`to_regclass('store_order_invoice_evidence') IS NOT NULL\n    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass('store_order_invoice')\n      AND tgname='soi_capture_evidence' AND tgenabled IN ('O','A'))` })\n    .from(sql`(values (1)) as invoice_evidence_probe(n)`);\n  return row.ready;\n}\n\n"
         },
         {
-          "offset": 12894,
-          "afterBytes": 130,
-          "beforeUtf8": "  if (body.is_invoice === 1 && !invoiceNumber) throw new ValidateException('请填写开票号');\n"
-        },
-        {
-          "offset": 13139,
-          "afterBytes": 162,
-          "beforeUtf8": "  if (typeof body.remark !== 'string' || [...body.remark].length > 255 || /[\\u0000-\\u001f\\u007f]/.test(body.remark)) throw new ValidateException('开票备注无效');\n"
-        },
-        {
-          "offset": 23600,
+          "offset": 21586,
           "afterBytes": 49,
           "beforeUtf8": "      const conditions: SQL[] = [eq(storeOrderInvoice.isPay, 1), eq(storeOrderInvoice.isDel, 0)];\n      if (query.status === 'refunded') conditions.push(eq(storeOrderInvoice.isRefund, 1));\n      else if (query.status === 'pending') conditions.push(eq(storeOrderInvoice.isInvoice, 0), eq(storeOrderInvoice.invoiceTime, 0), eq(storeOrderInvoice.isRefund, 0));\n      else if (query.status !== undefined) {\n        conditions.push(eq(storeOrderInvoice.isInvoice, query.status));\n        if (query.status === 1) conditions.push(eq(storeOrderInvoice.isRefund, 0));\n      }\n      if (query.start !== undefined && query.end !== undefined) conditions.push(gte(storeOrderInvoice.addTime, query.start), lt(storeOrderInvoice.addTime, query.end));\n      if (query.keyword) {\n        const escaped = `%${query.keyword.replace(/[\\\\%_]/g, '\\\\$&')}%`;\n        const search = query.field === 'order_number' ? ilike(storeOrder.orderId, escaped)\n          : query.field === 'uid' ? eq(storeOrderInvoice.uid, buyerUid(query.keyword))\n          : query.field === 'real_name' ? eq(storeOrder.realName, query.keyword)\n          : query.field === 'user_phone' ? eq(storeOrder.userPhone, query.keyword)\n          : query.field === 'invoice_name' ? ilike(storeOrderInvoice.name, escaped)\n          : query.field === 'drawer_phone' ? ilike(storeOrderInvoice.drawerPhone, escaped)\n          : or(ilike(storeOrder.orderId, escaped), ilike(storeOrder.realName, escaped),\n            ilike(storeOrder.userPhone, escaped), ilike(storeOrderInvoice.name, escaped),\n            ilike(storeOrderInvoice.drawerPhone, escaped),\n            /^(0|[1-9]\\d{0,9})$/.test(query.keyword)&&Number(query.keyword)<=MAX_ID ? eq(storeOrderInvoice.uid, Number(query.keyword)) : undefined);\n        if (search) conditions.push(search);\n      }\n      const predicate = and(...conditions);\n"
         },
         {
-          "offset": 24476,
+          "offset": 22462,
           "afterBytes": 2984,
           "beforeUtf8": ""
         },
         {
-          "offset": 27938,
+          "offset": 25924,
           "afterBytes": 1090,
           "beforeUtf8": "  async orderInfo(invoiceIdInput: unknown) {\n"
         },
         {
-          "offset": 29070,
+          "offset": 27056,
           "afterBytes": 49,
           "beforeUtf8": "    return withTx(this.container, async tx => {\n      await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);\n      await deadlines(tx);\n"
         },
         {
-          "offset": 29371,
+          "offset": 27357,
           "afterBytes": 207,
           "beforeUtf8": "        .from(storeOrderInvoice).where(eq(storeOrderInvoice.id, invoiceId)).limit(1);\n"
         },
         {
-          "offset": 35119,
+          "offset": 33105,
           "afterBytes": 270,
           "beforeUtf8": "      return { invoice_id: invoiceId,\n"
         },
         {
-          "offset": 36563,
+          "offset": 34549,
           "afterBytes": 1940,
           "beforeUtf8": "    const requestHash = await digest({ invoice_id: invoiceId, input, actor_id: actorId });\n    return withTx(this.container, async tx => {\n"
         },
         {
-          "offset": 38745,
+          "offset": 36731,
           "afterBytes": 90,
           "beforeUtf8": ""
         },
         {
-          "offset": 42042,
+          "offset": 40028,
           "afterBytes": 379,
           "beforeUtf8": "      if (input.revision !== await revision(current)) throw new ValidateException('发票申请或订单已变化，请刷新后重试');\n"
         },
         {
-          "offset": 42568,
+          "offset": 40554,
           "afterBytes": 91,
           "beforeUtf8": "      if (!unchanged && input.isInvoice === 1 && !/^\\d{8,20}$/.test(input.invoiceNumber)) throw new ValidateException('开票号须为8至20位数字');\n"
         },
         {
-          "offset": 42932,
+          "offset": 40918,
           "afterBytes": 25,
           "beforeUtf8": "          invoiceTime: unchanged ? invoice.invoiceTime : Math.floor(Date.now() / 1000) })\n"
         },
         {
-          "offset": 43927,
+          "offset": 41913,
           "afterBytes": 902,
           "beforeUtf8": ""
         },
         {
-          "offset": 44948,
+          "offset": 42934,
           "afterBytes": 0,
           "beforeUtf8": "    });\n"
         },
         {
-          "offset": 44954,
+          "offset": 42940,
           "afterBytes": 160,
           "beforeUtf8": ""
         }
@@ -2916,9 +2967,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
       "current": {
-        "bytes": 24570,
-        "sha256": "baeea78e9e649f04f186e26fa8d5ba256aca11299656ccf125466e305f96d6b6",
-        "gitBlobSha1": "51c8bb027127a5e9e4d45e146911772e88c7432d"
+        "bytes": 25268,
+        "sha256": "3ec5d8e8e9a9edbadfaa417d0aa0fde4aad1a3521438d2b050ecf97f2bd089d6",
+        "gitBlobSha1": "db17039f1d1b52fc0309a4396438a5a75e6dcf6a"
       },
       "predecessor": {
         "bytes": 21624,
@@ -2928,27 +2979,27 @@
       "inverseEdits": [
         {
           "offset": 1189,
-          "afterBytes": 80,
+          "afterBytes": 158,
           "beforeUtf8": ""
         },
         {
-          "offset": 4151,
-          "afterBytes": 674,
+          "offset": 4229,
+          "afterBytes": 922,
           "beforeUtf8": ""
         },
         {
-          "offset": 5050,
-          "afterBytes": 1189,
+          "offset": 5376,
+          "afterBytes": 1505,
           "beforeUtf8": ""
         },
         {
-          "offset": 16299,
+          "offset": 16941,
           "afterBytes": 135,
           "beforeUtf8": ""
         },
         {
-          "offset": 19620,
-          "afterBytes": 941,
+          "offset": 20262,
+          "afterBytes": 997,
           "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
         }
       ],

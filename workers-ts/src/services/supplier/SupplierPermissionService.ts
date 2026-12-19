@@ -29,6 +29,7 @@ export const SUPPLIER_PERMISSION_GROUPS: readonly SupplierPermissionGroup[] = [
   { key: "dashboard", label: "经营概览", path: "/dashboard", icon: "DataAnalysis", manage: false, matches: ["home/", "jnotice"] },
   { key: "product", label: "商品管理", path: "/products", icon: "Goods", manage: true, matches: ["product/", "form/"] },
   { key: "shipping", label: "运费模板", path: "/shipping-templates", icon: "Box", manage: true, matches: ["setting/shipping_templates/"] },
+  { key: "invoice", label: "本店发票处理", manage: true, matches: [] },
   { key: "customer", label: "本店付款顾客", manage: false, matches: [] },
   { key: "order", label: "订单管理", path: "/orders", icon: "List", manage: true, matches: ["order/"] },
   { key: "refund", label: "售后管理", path: "/refunds", icon: "RefreshLeft", manage: true, matches: ["refund/"] },
@@ -110,6 +111,9 @@ function waybillSettingsRead(method: string, route: string) {
   return readMethod(method) && (route === 'order/sheet_info' || route === 'order/express/temp' || route === 'order/expr/temp');
 }
 
+export const supplierInvoiceProcessGrants = ['supplier.invoice.manage', 'supplier.order.manage', 'supplier.finance.manage'] as const;
+const invoiceSetRoute = (path: string) => path === 'order/invoice/set' || path.startsWith('order/invoice/set/');
+
 export const supplierOrderRefusalGrants = ['supplier.order.manage', 'supplier.refund.manage'] as const;
 
 function orderRefusalRoute(path: string) {
@@ -123,6 +127,11 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     const match = /^user\/(?:user|one_info)\/([1-9]\d{0,9}|:id)$/u.exec(route);
     return readMethod(method) && match && (match[1] === ':id' || Number(match[1]) <= 2147483647)
       ? [...supplierCustomerReadGrants] : null;
+  }
+  if (invoiceSetRoute(route)) {
+    const id = route.split('/')[3];
+    const valid = id === ':id' || id === '<id>' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return method.toUpperCase() === 'POST' && route === 'order/invoice/set/' + id && valid ? [...supplierInvoiceProcessGrants] : null;
   }
   if (route === 'copyright') return readMethod(method) ? [] : null;
   if (orderRefusalRoute(route)) {
@@ -335,7 +344,7 @@ function resolveRuleTokensWithMenus(
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
       // Preserve only the former generic order capability of a numeric menu.
-      if (orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl))) {
+      if (orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl)) || invoiceSetRoute(normalizeSupplierRoute(menu.apiUrl))) {
         direct.add(readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage');
         continue;
       }

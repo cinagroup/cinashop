@@ -1,3 +1,4 @@
+import { invoiceEvidenceReady, processInput, type ProcessInput } from '@/services/order/InvoiceProcessing';
 import { and, asc, count, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { storeOrder, storeOrderCartInfo, storeOrderInvoice, storeOrderStatus, user } from '@/models/schema';
@@ -17,8 +18,6 @@ type Order = typeof storeOrder.$inferSelect;
 type Joined = { invoice: Invoice; order: Order | null; invoiceVersion: string; orderVersion: string | null };
 type Query = { page: number; limit: number; offset: number; status?: number | 'refunded' | 'pending'; start?: number; end?: number;
   field: 'all' | 'order_number' | 'uid' | 'real_name' | 'user_phone' | 'invoice_name' | 'drawer_phone'; keyword: string };
-type ProcessInput = { isInvoice: -1 | 0 | 1; invoiceNumber: string; remark: string; revision: string; requestId: string };
-
 const MAX_ID = 2_147_483_647;
 const REQUEST_TYPE = 'admin_invoice_process';
 function buyerUid(value:unknown):number {const n=typeof value==='number'?value:typeof value==='string'&&/^(0|[1-9]\d*)$/.test(value)?Number(value):NaN;if(!Number.isSafeInteger(n)||n<0||n>MAX_ID)throw new ValidateException('UID须为0至2147483647的整数');return n;}
@@ -187,20 +186,6 @@ function invoicePredicate(query: Query) {
   return and(...conditions);
 }
 
-function processInput(body: Record<string, unknown>): ProcessInput {
-  const fields = new Set(['is_invoice', 'invoice_number', 'remark', 'revision', 'request_id']);
-  if (Object.keys(body).some(key => !fields.has(key))) throw new ValidateException('不支持的发票处理字段；金额只能由订单计算');
-  if (body.is_invoice !== -1 && body.is_invoice !== 0 && body.is_invoice !== 1) throw new ValidateException('开票状态必须是-1、0或1');
-  if (typeof body.invoice_number !== 'string' || body.invoice_number.length > 50 || /[\p{Cc}\p{Cs}]/u.test(body.invoice_number)) throw new ValidateException('开票号无效');
-  const invoiceNumber = body.invoice_number.trim();
-  if (body.is_invoice === 1 && !/^\d{8,20}$/u.test(invoiceNumber)) throw new ValidateException('开票号须为8至20位数字');
-  if (body.is_invoice !== 1 && invoiceNumber) throw new ValidateException('非已开票状态须清空开票号');
-  if (typeof body.remark !== 'string' || [...body.remark].length > 255 || /[\p{Cc}\p{Cs}]/u.test(body.remark)) throw new ValidateException('开票备注无效');
-  if (typeof body.revision !== 'string' || !/^[a-f0-9]{64}$/.test(body.revision)) throw new ValidateException('发票版本无效，请刷新');
-  if (typeof body.request_id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(body.request_id)) throw new ValidateException('请求标识必须为UUID');
-  return { isInvoice: body.is_invoice, invoiceNumber, remark: body.remark, revision: body.revision, requestId: body.request_id };
-}
-
 async function digest(value: unknown): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)));
   return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -291,14 +276,6 @@ async function deadlines(tx: DbClient): Promise<void> {
     set_config('statement_timeout',LEAST(COALESCE(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000),5000)::text||'ms',true),
     set_config('lock_timeout',LEAST(COALESCE(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='lock_timeout'),0),2000),2000)::text||'ms',true),
     set_config('idle_in_transaction_session_timeout',LEAST(COALESCE(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='idle_in_transaction_session_timeout'),0),5000),5000)::text||'ms',true)`);
-}
-
-async function invoiceEvidenceReady(tx: DbClient): Promise<boolean> {
-  const [row] = await tx.select({ ready: sql<boolean>`to_regclass('store_order_invoice_evidence') IS NOT NULL
-    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass('store_order_invoice')
-      AND tgname='soi_capture_evidence' AND tgenabled IN ('O','A'))` })
-    .from(sql`(values (1)) as invoice_evidence_probe(n)`);
-  return row.ready;
 }
 
 async function priorReceipt(tx: DbClient, invoiceId: number, input: ProcessInput, actorId: number, requestHash: string) {

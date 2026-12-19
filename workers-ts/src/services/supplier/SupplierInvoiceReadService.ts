@@ -2,6 +2,7 @@ import { and, count, desc, eq, gte, ilike, inArray, lte, or, sql } from 'drizzle
 import type { Container, DbClient } from '@/lib/di';
 import { storeOrder as order, storeOrderCartInfo as cart, storeOrderInvoice as invoice } from '@/models/schema';
 import { NotFoundException, ValidateException } from '@/utils/errors';
+import { supplierInvoiceForm } from './SupplierInvoiceProcessing';
 import type { SupplierInvoiceFilters } from './SupplierInvoiceReadInput';
 import { readSupplierOrderInvoiceReview } from './SupplierOrderInvoiceReview';
 import { readSupplierCarts, supplierReadSnapshot, supplierSnapshotObject } from './SupplierReadSupport';
@@ -106,7 +107,7 @@ export class SupplierInvoiceReadService {
     });
   }
 
-  orderInfo(id: number) {
+  orderInfo(id: number, processingKey?: string) {
     return this.snapshot(async db => {
       const [row] = await db.select({ id: order.id, uid: order.uid, pid: order.pid, supplierId: order.supplierId,
         storeId: order.storeId, order_number: order.orderId, total_num: order.totalNum, pay_price: order.payPrice,
@@ -117,7 +118,8 @@ export class SupplierInvoiceReadService {
       const carts = await readSupplierCarts(db, this.actor.supplierId, [row]);
       const review = await readSupplierOrderInvoiceReview(db, row);
       if (review.state !== 'recorded' || !review.record || review.record.id !== id || review.record.archived) throw missing();
-      return { invoice: review.record,
+      const processing = processingKey === undefined ? null : await supplierInvoiceForm(db, this.actor, id, processingKey);
+      return { invoice: review.record, ...(processing ? { processing } : {}),
         order: { id: row.id, order_number: row.order_number, total_num: row.total_num, pay_price: row.pay_price,
           pay_time: row.pay_time, status: row.status, refund_status: row.refund_status },
         cart_items: carts.map(item) };

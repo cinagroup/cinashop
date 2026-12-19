@@ -12,6 +12,7 @@ import * as SupplierDelivery from '@/controllers/supplier/SupplierDeliveryContro
 import * as SupplierCategoryQuickEdit from '@/controllers/supplier/SupplierCategoryQuickEditController';
 import * as SupplierWaybillRead from '@/controllers/supplier/SupplierWaybillReadController';
 import * as SupplierCustomerRead from '@/controllers/supplier/SupplierCustomerReadController';
+import * as SupplierInvoiceProcess from '@/controllers/supplier/SupplierInvoiceProcessController';
 import * as SupplierInvoiceRead from '@/controllers/supplier/SupplierInvoiceReadController';
 import * as SupplierOrderDistribution from "@/controllers/supplier/SupplierOrderDistributionController";
 import * as ProductShippingOptions from '@/controllers/supplier/SupplierProductShippingOptionsController';
@@ -110,6 +111,7 @@ supplierapiRoutes.use('/finance/supplier_extract/mark/*', SupplierController.fin
 supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);
 supplierapiRoutes.use('/order/print/:id', SupplierReceipt.privateResponse);
 supplierapiRoutes.use("/*", supplierAuthMiddleware);
+supplierapiRoutes.use('/order/invoice/set/:id', SupplierInvoiceProcess.rejectIdOnly);
 supplierapiRoutes.use("/*", supplierPermissionMiddleware);
 
 supplierapiRoutes.get("/logout", SupplierController.logout);
@@ -345,6 +347,7 @@ supplierapiRoutes.get('/user/one_info/:id', SupplierCustomerRead.summary);
 supplierapiRoutes.get('/order/invoice/chart', SupplierInvoiceRead.chart);
 supplierapiRoutes.get('/order/invoice/list', SupplierInvoiceRead.list);
 supplierapiRoutes.get('/order/invoice_order_info/:id', SupplierInvoiceRead.orderInfo);
+supplierapiRoutes.post('/order/invoice/set/:id', SupplierInvoiceProcess.save);
 supplierapiRoutes.get('/order/order_dump/:order_id', SupplierWaybillRead.issuedLabel);
 supplierapiRoutes.get('/order/print/:id', SupplierReceipt.submit);
 supplierapiRoutes.post("/order/print/:id", PrintJobController.supplierManual);
