@@ -1,3 +1,4 @@
+import { ADMIN_TEMPLATE_DELETE, inspectAdminTemplateDelete } from './adminTemplateDelete';
 import { ADMIN_GROUP_AND_OUT_CATALOG_WRITERS, ADMIN_OUT_CATALOG_WRITER, OUT_CATALOG_UPDATE_COLUMNS,
   inspectOutCatalogWriter, ADMIN_CATALOG_WRITERS, ADMIN_GROUP_METADATA_WRITER, ADMIN_OUT_NAME_WRITER,
   inspectGroupMetadataWriter, inspectOutNameWriter, type AdminCatalogWriter } from './adminCatalogWriters';
@@ -85,7 +86,9 @@ export type RuntimeAuditStage = 'root'|'setup'|'identity'|'tables'|'columns'|'se
 export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'admin', names:RoutinePaymentRuntimeNames, onStage?:(stage:RuntimeAuditStage)=>void,
   declaredPeers?:RuntimeGiftPeerDeclarations, appReader?:RuntimeAppCashierOriginReaderAddon,
   dailyReader?:typeof ADMIN_WORK_DAILY_READER, deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER,
-  catalogWriter?:AdminCatalogWriter) {
+  catalogWriter?:AdminCatalogWriter, templateDelete?:typeof ADMIN_TEMPLATE_DELETE) {
+  if(templateDelete!==undefined && (kind!=='admin'||templateDelete!==ADMIN_TEMPLATE_DELETE))
+    throw Error('Explicit Admin local template delete capability required');
   if(catalogWriter!==undefined && (kind!=='admin'
     || ![ADMIN_GROUP_METADATA_WRITER,ADMIN_OUT_NAME_WRITER,ADMIN_CATALOG_WRITERS,
       ADMIN_OUT_CATALOG_WRITER,ADMIN_GROUP_AND_OUT_CATALOG_WRITERS].includes(catalogWriter)))
@@ -108,7 +111,7 @@ export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'a
     onStage?.('setup');
     await tx.execute(sql`SELECT set_config('statement_timeout','5000',true),set_config('lock_timeout','1000',true),
       set_config('idle_in_transaction_session_timeout','5000',true),set_config('search_path','public,pg_temp',true)`);
-    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader,deliveryReader,catalogWriter);
+    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader,deliveryReader,catalogWriter,templateDelete);
   },{isolationLevel:'repeatable read',accessMode:'read only'});
 }
 
@@ -128,7 +131,8 @@ export async function inspectRuntimeBusinessProfileInTransaction(tx:Pick<DbClien
 async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'app'|'admin',names:SeckillScheduleRuntimeNames,
   version:RuntimeBusinessProfileVersion,verifyConnection:boolean,onStage?:(stage:RuntimeAuditStage)=>void,peers?:RuntimeGiftPeerDeclarations,
   appReader?:RuntimeAppCashierOriginReaderAddon, dailyReader?:typeof ADMIN_WORK_DAILY_READER,
-  deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER, catalogWriter?:AdminCatalogWriter) {
+  deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER, catalogWriter?:AdminCatalogWriter,
+  templateDelete?:typeof ADMIN_TEMPLATE_DELETE) {
     const identities=[names.app,names.admin,names.maintenance];identities.forEach(pricingIdentifier);
     if(new Set(identities).size!==3)throw Error('Distinct identities required');
     const plan=runtimeBusinessPrivilegePlanAtStage(kind,version),expectedRole=names[kind];
@@ -173,6 +177,13 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
         || !await inspectAdminWorkDeliveryReader(tx,expectedRole,names.maintenance))
         failures.push('admin_work_delivery_reader');
       else for(const table of ADMIN_WORK_DELIVERY_TABLES) plan.tables[table]=['SELECT'];
+    }
+    if(templateDelete===ADMIN_TEMPLATE_DELETE) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || plan.tables.notification_template?.join(',')!=='SELECT,INSERT,UPDATE'
+        || !await inspectAdminTemplateDelete(tx,expectedRole,names.maintenance))
+        failures.push('admin_template_delete');
+      else plan.tables.notification_template=['SELECT','INSERT','UPDATE','DELETE'];
     }
     if(catalogWriter===ADMIN_GROUP_METADATA_WRITER || catalogWriter===ADMIN_CATALOG_WRITERS
       || catalogWriter===ADMIN_GROUP_AND_OUT_CATALOG_WRITERS) {

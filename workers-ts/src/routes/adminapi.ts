@@ -1376,6 +1376,7 @@ adminapiRoutes.put("/app/routine/set_status/:id/:status", privateExactAdminWrite
 adminapiRoutes.get("/app/routine", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineList);
 adminapiRoutes.get("/app/routine/create", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineCreate);
 adminapiRoutes.get("/app/routine/:id/edit", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineEdit);
+adminapiRoutes.delete("/app/routine/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.deleteRoutine);
 adminapiRoutes.put("/app/routine/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.updateRoutine);
 adminapiRoutes.get("/app/routine/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineDetail);
 adminapiRoutes.post("/app/wechat/template", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.createWechat);
@@ -1383,6 +1384,7 @@ adminapiRoutes.put("/app/wechat/template/set_status/:id/:status", privateExactAd
 adminapiRoutes.get("/app/wechat/template", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatList);
 adminapiRoutes.get("/app/wechat/template/create", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatCreate);
 adminapiRoutes.get("/app/wechat/template/:id/edit", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatEdit);
+adminapiRoutes.delete("/app/wechat/template/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.deleteWechat);
 adminapiRoutes.put("/app/wechat/template/:id", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.updateWechat);
 adminapiRoutes.get("/app/wechat/template/:id", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.wechatDetail);
 adminapiRoutes.get("/app/feedback", privateExactAdminRead, adminAuth, CustomerServiceCatalogController.legacyFeedbackList);

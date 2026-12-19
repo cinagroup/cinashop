@@ -2204,9 +2204,9 @@
       "chunkEntriesSha256": "17f6f54af66401ef981647856db8dc4561d4139c6809fa4452e6ad846d656052",
       "file": "workers-ts/src/services/order/OrderNotificationAdminService.ts",
       "current": {
-        "bytes": 29129,
-        "sha256": "f8b25aabe88b8a887a1fde9b19313e5a47045b12066f335a42f6ffa7b51cb0fa",
-        "gitBlobSha1": "321b34a659e7f9c44132b418f0e81f0689a58dbe"
+        "bytes": 29136,
+        "sha256": "866efdc02e2f6a46aff8616c7d878d0dd44af17c4a5593aaa8bce504b5ef0fd6",
+        "gitBlobSha1": "f5a46c3be5a37556187b6e69451da83667cc2672"
       },
       "predecessor": {
         "bytes": 27934,
@@ -2216,21 +2216,21 @@
       "inverseEdits": [
         {
           "offset": 6517,
-          "afterBytes": 2586,
+          "afterBytes": 2593,
           "beforeUtf8": ""
         },
         {
-          "offset": 10269,
+          "offset": 10276,
           "afterBytes": 120,
           "beforeUtf8": "    const id = optionalPositiveInt(input.id, \"模板ID\");\n    const type = providerType(input.type);\n    const requestedMark = templateMark(input.mark);\n    const mark = requestedMark === 'order_user_groups_success' && type === 'routine' ? '3098' : requestedMark;\n    const title = boundedString(input.title, \"模板标题\", 128, 1);\n    const content = boundedString(input.content ?? \"\", \"模板说明\", 20_000);\n    const tempid = boundedString(input.tempid, \"提供商模板ID\", 100, 1);\n    const example = boundedString(input.example ?? \"\", \"模板示例\", 300);\n    const status = bit(input.status ?? 1, \"模板状态\");\n    const legacyType = type === \"routine\" ? 0 : 1;\n    const orderPolicy = MARK_POLICY[requestedMark as OrderNotificationMark];\n    if (orderPolicy && type === \"wechat\" && !orderPolicy.official) {\n      throw new ValidateException(\"该 PHP 通知事件不支持公众号模板\");\n    }\n    if (orderPolicy && type === \"routine\" && !orderPolicy.routine) {\n      throw new ValidateException(\"该 PHP 通知事件不支持小程序订阅模板\");\n    }\n"
         },
         {
-          "offset": 10488,
+          "offset": 10495,
           "afterBytes": 55,
           "beforeUtf8": "      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`notification-template:${mark}:${legacyType}`}))`);\n"
         },
         {
-          "offset": 10791,
+          "offset": 10798,
           "afterBytes": 189,
           "beforeUtf8": "      if (status === 1) {\n        const conditions: SQL[] = [\n          eq(notificationTemplate.mark, mark),\n          eq(notificationTemplate.legacyType, legacyType),\n          eq(notificationTemplate.status, 1),\n        ];\n        if (id) conditions.push(ne(notificationTemplate.id, id));\n        const duplicate = await tx.select({ id: notificationTemplate.id })\n          .from(notificationTemplate).where(and(...conditions)).limit(1);\n        if (duplicate[0]) throw new ValidateException(\"该事件和渠道已有启用模板，请先停用旧模板\");\n"
         }

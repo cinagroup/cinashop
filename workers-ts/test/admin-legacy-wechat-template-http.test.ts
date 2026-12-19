@@ -75,7 +75,9 @@ it('requires each explicit action on its own channel and never infers it from a 
     for (const url of [path, path + '/:id', path + '/' + id]) {
       for (const verb of ['GET', 'HEAD']) expect(requiredAdminPermission(verb, url)).toBe(permission);
       for (const verb of ['POST', 'DELETE', 'PUT', 'PATCH'])
-        expect(requiredAdminPermission(verb, url)).toBe(verb === (url === path ? 'POST' : 'PUT') ? manage : null);
+        expect(requiredAdminPermission(verb, url)).toBe(verb === 'DELETE' && url !== path
+          ? (path === mini ? 'routine_template_delete.manage' : 'wechat_template_delete.manage')
+          : verb === (url === path ? 'POST' : 'PUT') ? manage : null);
     }
     for (const url of [path, path + '/' + id]) {
       for (const role of [other, manage, adjacent, numeric]) expect((await read(url, role)).status).toBe(ApiErrorCode.ERR_AUTH);
@@ -136,7 +138,7 @@ it('rejects unsupported filters, malformed IDs and reserved actions without trea
       expect(requiredAdminPermission(verb, url)).toBe(manage);
       expect(await (await f.request(url, permission, verb)).json()).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
     }
-    expect(await (await f.request(path + '/' + id, permission, 'DELETE')).json()).toMatchObject({ status: 501, data: null });
+    expect(await (await f.request(path + '/' + id, permission, 'DELETE')).json()).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
   }
   for (const action of ['info', 'syncSubscribe', 'download'])
     expect((await read(mini + '/' + action, routine)).status).toBe(400);

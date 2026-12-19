@@ -203,12 +203,28 @@ if(neighbors.length!==2 || neighbors.some(row=>row.chunkStart!==3520)
  ||payerProof.predecessorTree!=='b137360486f2d176e35e869a37a907f4d488608f'
  ||payerProof.index!==3545 ||payerProof.file!=='workers-ts/src/services/payment/WechatPaymentIdentity.ts')
  throw Error('App chunk 3520 historical scope differs');
+// Only the other six native images in the notification service's chunk
+// require an inverse. OrderRewardService already uses the accepted merge view.
+const orderRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-order-notification-predecessors-20261219.json'));
+if(sha(orderRaw)!=='fd25013f6d505bf8d726c8cfffd785fb37f79a54d8541ebb8b35233235e1df86')
+ throw Error('App chunk 3456 notification proof differs');
+const orderMembers=immutable(JSON.parse(decodeMembershipAuditBytes(orderRaw)) as Array<typeof neighbors[number] & {checkpoint:Image}>);
+const orderNames=['OrderNotificationDeliveryService','OrderNotificationOutboxService','OrderOutboxService',
+ 'OrderPaidOutboxQueueConsumer','OrderPromotionGiftRefund','OrderQueueDeadLetterService'];
+if(orderMembers.length!==orderNames.length || orderMembers.some((row,i)=>{
+ const base=i<3?productProof:i<5?payerProof:{
+  predecessorCommit:'d715da71abf6ce6f3dba6f2ee1b57e143744ebe3',predecessorTree:'1d5591a680c513774299498902a6cf4422f84157',
+ };
+ return row.chunkStart!==3456 || row.index!==[3459,3460,3461,3462,3463,3466][i]
+   ||row.file!=='workers-ts/src/services/order/'+orderNames[i]+'.ts'
+   ||row.predecessorCommit!==base.predecessorCommit ||row.predecessorTree!==base.predecessorTree;
+}))throw Error('App chunk 3456 notification scope differs');
 // The QR visitor projection also needs the prior typed-selection inverse.
 type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='5ec9aea36b64b623198b9a6f0cd77789a442d2c653768d0c177219163dc73f79')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='e75d20ee849600aed4b0f6f0319bed815a433ee66c80c96220ba0130d9057716')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
@@ -221,6 +237,7 @@ const editedMember = (file:string,chunkStart:number) =>
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? neighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? orderMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
@@ -348,6 +365,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited && neighbors.some(row=>row===edited)?'chunk 3520':
+    edited && orderMembers.some(row=>row===edited)?'chunk 3456':
     edited && operationsProof.members.includes(edited)?'legacy operations':
     edited && combinationProof.members.includes(edited)?'combination':edited?'picking and DDL':cityManifest?'city manifest':'city timestamp';
   if(config && !matches(native,config.native))throw Error('App runner config complete native image differs');
@@ -364,7 +382,11 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   // It predates the invoice routes but differs from the App selection at 3bff515e.
   const supplier = operationsProof.members.find(row=>row===edited && row.index===3012 && row.file==='workers-ts/src/routes/supplierapi.ts');
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
-  if(!config && (supplier
+  // The checkpoint reader independently restores later recharge and queue
+  // revisions. Pin that exact blob as well as the live and original images.
+  const order=orderMembers.find(row=>row===edited);
+  if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
+  if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})
     : editor ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)
     : !Buffer.from(native).equals(Buffer.from(checkpoint))))

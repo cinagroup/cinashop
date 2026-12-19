@@ -15,7 +15,9 @@ const proof = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app
 
 const neighbors = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-out-payment-predecessors-20261219.json'), 'utf8')) as typeof proof.members;
 
-it.each([...proof.members, ...neighbors])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+const orders = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-order-notification-predecessors-20261219.json'), 'utf8')) as typeof proof.members;
+
+it.each([...proof.members, ...neighbors, ...orders])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);
@@ -33,6 +35,15 @@ it.each([...proof.members, ...neighbors])('recovers the exact signed App invento
     expect(createHash('sha256').update(checkpoint).digest('hex'))
       .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+  }
+  if (orders.some(row => row.file === file)) {
+    const badCheckpoint = Buffer.from(checkpoint);
+    badCheckpoint[badCheckpoint.length - 1] ^= 1;
+    expect(() => project(native, badCheckpoint)).toThrow('native and checkpoint images differ');
+    if (!Buffer.from(native).equals(checkpoint)) {
+      expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+      expect(() => project(checkpoint, checkpoint)).toThrow('complete current source differs');
+    }
   }
   const altered = Buffer.from(native);
   altered[Math.floor(native.length / 2)] ^= 1;

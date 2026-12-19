@@ -191,6 +191,16 @@ it('checks the original action labels against the archived Admin source as well 
     .PHP_sources.find((entry: { file: string }) => entry.file === 'route/admin.php');
   expect(sha(Buffer.from(file.raw_utf8))).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
   const lines = file.raw_utf8.split('\n');
+  for (const [line, path, target, label] of [
+    [425, 'routine', 'v1.wechat.RoutineTemplate', '删除小程序订阅消息'],
+    [435, 'wechat/template', 'v1.wechat.WechatTemplate', '删除公众号模版消息'],
+  ] as const) {
+    const url = '/adminapi/app/' + path + '/:id';
+    expect(routes.admin.find(row => row.method === 'DELETE' && row.path === url)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::resource('" + path + "', '" + target + "')");
+    expect(lines[line + 6].trim()).toBe("'delete' => '" + label + "'");
+    expect(snapshot.surfaces.admin.addedExecutable).toHaveProperty('DELETE ' + url);
+  }
   const registration = routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/user/user/save');
   expect(registration).toMatchObject({ line: 2197, target: 'v1.user.user/save_info' });
   expect(lines[2196]).toContain("Route::post('user/save', 'v1.user.user/save_info')");

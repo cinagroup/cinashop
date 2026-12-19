@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/app/routine/:id', group: 'notification', key: 'routine_template_delete.manage', label: '删除停用且无关联的小程序订阅模板', method: 'DELETE' },
+  { path: '/adminapi/app/wechat/template/:id', group: 'notification', key: 'wechat_template_delete.manage', label: '删除停用且无关联的公众号模板', method: 'DELETE' },
   { path: '/adminapi/order/order_dump/:order_id', group: 'waybill', key: 'waybill_label.view', label: '查看已签发自营电子面单' },
   { path: '/adminapi/supplier/order/order_dump/:order_id', group: 'waybill', key: 'supplier_waybill_label.view', label: '代查已签发供应商电子面单' },
   { path: '/adminapi/supplier/order/print/:id', group: 'order', key: 'supplier_order_receipt.manage', label: '在平台设备打印供应商订单小票' },
@@ -681,6 +683,10 @@ export function legacyReportPermission(method: string, path: string): string | n
     const create = id === '0' && (key.endsWith('/save/:id') || key === '/adminapi/store/store/:id'
       || (key === '/adminapi/user/label/:uid' && ['GET', 'HEAD'].includes(method.toUpperCase())));
     if (!create && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
+  }
+  if (method.toUpperCase() === 'DELETE') {
+    if (key === '/adminapi/app/routine/:id') return 'routine_template_delete.manage';
+    if (key === '/adminapi/app/wechat/template/:id') return 'wechat_template_delete.manage';
   }
   const read = reads.get(key);
   if (read && ['GET', 'HEAD'].includes(method.toUpperCase())) return read;

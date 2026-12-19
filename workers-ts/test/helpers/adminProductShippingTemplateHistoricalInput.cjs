@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== 'c9ede7b9bb99db0f1d8aa4de2d0e22a6ce7b53b7c42b9ecafb78a747a3a47414') {
+if (sha(operationsRaw) !== 'd942f42a2454e70c22f195255c8329ed8954689881ef6745760a20b544893237') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -104,7 +104,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[9].predecessor.sha256 !== '15a178de073cc1b7bbbbd9a875cfcc4fc766fb670ff8824643477c0730924174'
   || operations.sources[10].predecessor.sha256 !== '6f0258e4096c752d4e0022874c5bfb646772e4ae8f24b995719b46ed389e3081'
   || operations.sources[11].predecessor.sha256 !== '487b197823605e268a2c096fc0838c358648fb87346362f2c8967e5aaaa8f1ff'
-  || operations.report.insertions.length !== 467
+  || operations.report.insertions.length !== 469
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -181,8 +181,21 @@ if (outCatalog.schema !== 'out-catalog-writer-predecessor/v1' || outCatalog.sour
   || outCatalog.sources[0].file !== interfaceName.sources[0].file
   || outCatalog.sources[0].predecessor.sha256 !== interfaceName.sources[0].current.sha256
   || outCatalog.sources[0].inverseEdits.length !== 4) throw Error('External catalog writer historical proof scope differs');
+const templateRaw = readFileSync(resolve(__dirname, '../fixtures/template-delete-predecessor-20261219.json'));
+if (sha(templateRaw) !== '8f96707a5d440c07346af092ede549b05d1e558bee0d3807e06b6f4105ad3ba3')
+  throw Error('Template delete historical proof differs');
+const templateDelete = JSON.parse(decode(templateRaw));
+if (templateDelete.schema !== 'template-delete-predecessor/v1' || templateDelete.sources.length !== 1
+  || templateDelete.predecessorCommit !== '088f081156aded7180b88c9dff469b0fa6a354f1'
+  || templateDelete.predecessorTree !== '4c32ec5df627f2ae9bd7302914f98e3de74bd52d'
+  || templateDelete.sources[0].file !== outCatalog.sources[0].file
+  || templateDelete.sources[0].predecessor.sha256 !== outCatalog.sources[0].current.sha256
+  || templateDelete.sources[0].inverseEdits.length !== 5) throw Error('Template delete historical proof scope differs');
+function projectTemplateDeletePredecessor(file, source) {
+  return projectSource(file, source, templateDelete, 'Template delete');
+}
 function projectOutCatalogPredecessor(file, source) {
-  return projectSource(file, source, outCatalog, 'External catalog writer');
+  return projectSource(file, projectTemplateDeletePredecessor(file, source), outCatalog, 'External catalog writer');
 }
 function projectInterfaceNamePredecessor(file, source) {
   return projectSource(file, projectOutCatalogPredecessor(file, source), interfaceName, 'Interface name writer');
@@ -253,7 +266,7 @@ function readAdminProductShippingTemplateReportProof() {
 
 module.exports = {
   readConsumerRouteProof: () => structuredClone(consumerRoute),
-  projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,
