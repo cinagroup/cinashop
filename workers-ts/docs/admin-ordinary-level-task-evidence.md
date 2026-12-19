@@ -5,7 +5,7 @@
 | 原路由行 | `/adminapi/user/user_level/` 后缀 | 已知行为及未接原因 |
 |---|---|---|
 | 2230 | GET `read/:id` | 无已证实的有效旧处理目标和调用。已接的 `create?id=...` 表单和现代 `level/:id/edit` 详情都有[各自响应](../src/controllers/api/v1/AdminLevelAuthorController.ts#L14)，无法据此确定此处的返回值。 |
-| 2238 | PUT `set_value/:id` | `user.js` 第 144–149 行保留无正文请求，列表使用另一个表单。没有具体可写键或更新语义。[现有授权测试](../test/admin-level-author.test.ts#L55)明确拒绝该路径及修改隐藏收费字段。 |
+| 2238 | PUT `set_value/:id` | `user.js` 第 144–149 行保留无正文请求，列表使用另一个表单。[旧控制器](../audit/level-author-source-binding-20261026.json#L37)第 122 行要求 `field` 和 `value`。[旧服务](../audit/level-author-source-binding-20261026.json#L43)第 361 至 368 行直接将所传字段用于更新及缓存，未限定可写键。缺少允许快速修改的字段和约束。[现有授权测试](../test/admin-level-author.test.ts#L55)明确拒绝该路径及修改隐藏收费字段。 |
 | 2240 | GET `task/:level_id` | `task.vue` 第 78–83、185–197 行保留名称、显示状态、分页及 `list/count`，缺普通等级任务实体及权威查询来源。 |
 | 2242 | PUT `set_task/:id` | 缺可改任务字段、任务归属和已完成记录处理规则。 |
 | 2244、2246 | PUT `set_task_show/:id/:is_show`、`set_task_must/:id/:is_must` | 子组件第 34–45 行有显隐和全部完成或达成其一的开关，缺有效任务及启停和资格计算依据。 |

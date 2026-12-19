@@ -26,6 +26,6 @@
 
 ## 仍缺依据的相邻动作
 
-第 2207、2209 行已按[赠送会员时长](admin-legacy-membership-duration.md)的独立合同接入。仅支持赠送。第 2211 行的 DELETE `user/del_level/:id` 仍缺撤销等级后如何保留当前经验、取得记录及历史权益的依据。
+第 2207、2209 行已按[赠送会员时长](admin-legacy-membership-duration.md)的独立合同接入。仅支持赠送。第 2211 行的 DELETE `user/del_level/:id` 指向 `user/del_level`。[签入的 UserLevelServices.php](../audit/level-author-source-binding-20261026.json#L43)第 75 至 92 行显示 `delUserLevel` 按 UID 将等级记录置为 `is_del=1,status=0`，并将该用户 `category=exp` 的账单置为 `status=-1`。这段服务没有给出控制器如何同步账户。现行[赠送事务](../src/services/user/MobileUserManagementCore.ts#L78)还会写入用户主表的等级、经验和激活标志。缺少主表处理、已有经验恢复及失效账单后续计算依据，保留待补。
 
 普通等级定义与任务的九条未决入口分列在[任务证据复核](admin-ordinary-level-task-evidence.md)。
