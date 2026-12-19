@@ -2,7 +2,7 @@ import { and, eq, gt, gte, inArray, isNull, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
 import { storeOrder as order, supplierFlowingWater as flow, supplierTransactions as trade, user } from '@/models/schema';
 import { NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
-import { supplierCustomerReadGrants } from './SupplierPermissionService';
+import { supplierCustomerReadGrants, supplierReferralReadGrants } from './SupplierPermissionService';
 import { boundedOrderCartRows, parseSupplierSnapshot, supplierReadSnapshot, supplierSnapshotObject } from './SupplierReadSupport';
 import { assertSupplierVideoAuthority, type SupplierVideoActor } from './SupplierVideoAuthority';
 
@@ -11,9 +11,21 @@ const tooLarge = () => new ServiceUnavailableException('本店付款记录过多
 
 // Match the pair written by recordSupplierPayment for each paid fulfillment.
 // A delivery recipient, an order header or either ledger alone is insufficient.
-async function payments(db: DbClient, supplierId: number, uid: number) {
+async function payments(db: DbClient, supplierId: number, subject: number, scope: 'own' | 'referrals' = 'own') {
+  // An account link alone does not attribute a purchase. Require both the
+  // checkout snapshot and a current link established by the time of purchase.
+  const buyerScope = scope === 'own' ? eq(order.uid, subject) : and(
+    eq(order.spreadUid, subject), eq(order.divisionId, 0), eq(order.divisionAgentId, 0), eq(order.divisionStaffId, 0),
+    sql`${order.uid} BETWEEN 1 AND 999999999 AND ${order.uid}<>${subject}
+      AND ${order.addTime}<=${order.payTime}
+      AND EXISTS (SELECT 1 FROM ${user} buyer WHERE buyer.uid=${order.uid} AND buyer.spread_uid=${subject}
+        AND buyer.is_del=0 AND buyer.delete_time IS NULL AND buyer.status=1
+        AND buyer.spread_time BETWEEN 1 AND ${order.addTime})
+      AND (${order.pid}=0 OR EXISTS (SELECT 1 FROM ${order} root WHERE root.id=${order.pid}
+        AND root.spread_uid=${subject} AND root.add_time=${order.addTime}
+        AND root.division_id=0 AND root.division_agent_id=0 AND root.division_staff_id=0))`);
   const rows = await db.select({
-    id: order.id, root: sql<number>`coalesce(nullif(${order.pid},0),${order.id})`, total: order.totalNum,
+    id: order.id, uid: order.uid, root: sql<number>`coalesce(nullif(${order.pid},0),${order.id})`, total: order.totalNum,
     paidAt: order.payTime, amount: order.payPrice,
   }).from(order)
     .innerJoin(flow, and(eq(flow.supplierId, order.supplierId), eq(flow.uid, order.uid), eq(flow.linkId, order.orderId),
@@ -24,7 +36,7 @@ async function payments(db: DbClient, supplierId: number, uid: number) {
       eq(trade.linkId, flow.linkId), eq(trade.type, 1), eq(trade.pm, 1), eq(trade.isDel, 0),
       eq(trade.tradeTime, flow.tradeTime), eq(trade.payType, flow.payType), eq(trade.payPrice, flow.payPrice),
       eq(trade.payPostage, flow.payPostage), eq(trade.totalPrice, flow.totalPrice)))
-    .where(and(eq(order.supplierId, supplierId), eq(order.uid, uid), gt(order.id, 0), gte(order.pid, 0),
+    .where(and(eq(order.supplierId, supplierId), buyerScope, gt(order.id, 0), gte(order.pid, 0),
       eq(order.paid, 1), eq(order.isDel, 0), eq(order.isSystemDel, 0), eq(order.storeId, 0), eq(order.merId, 0),
       gt(order.payTime, 0), inArray(order.supplierAllocationStatus, [0, 2]),
       sql`${order.payPrice} BETWEEN 0 AND 9999999999.99 AND ${order.totalPrice} BETWEEN 0 AND 9999999999.99
@@ -36,7 +48,12 @@ async function payments(db: DbClient, supplierId: number, uid: number) {
           AND parent.store_id=0 AND parent.mer_id=0 AND (parent.supplier_id=${order.supplierId}
             OR (parent.supplier_id=0 AND parent.supplier_allocation_status=2))))`))
     .orderBy(order.id).limit(501);
-  if (!rows.length) throw missing();
+  if (!rows.length) {
+    if (scope === 'own') throw missing();
+    return rows;
+  }
+  const owners = new Map(rows.map(row => [row.id, row.uid]));
+  if (owners.size !== rows.length) throw missing();
   if (rows.length > 500) throw tooLarge();
   const totals = new Map<number, number>();
   const seen = new Set<string>();
@@ -44,7 +61,8 @@ async function payments(db: DbClient, supplierId: number, uid: number) {
   for (const item of items) {
     if (item.oversized) throw tooLarge();
     const key = item.oid + ':' + item.cartId;
-    if (item.uid !== uid || item.type !== 2 || item.relationId !== supplierId || item.productId <= 0 || item.cartNum <= 0
+    const uid = owners.get(item.oid);
+    if (!uid || item.uid !== uid || item.type !== 2 || item.relationId !== supplierId || item.productId <= 0 || item.cartNum <= 0
       || !item.cartId.trim() || seen.has(key) || ![0, 1].includes(item.isGift)) throw missing();
     const snapshot = parseSupplierSnapshot(item.cartInfo, 65536);
     if (!snapshot) throw missing();
@@ -96,5 +114,33 @@ export function readSupplierCustomer(container: Container, actor: SupplierVideoA
     await assertSupplierVideoAuthority(db, actor, supplierCustomerReadGrants);
     return detail ? { ...summary, order_count: records.length, first_pay_time: Math.min(...times), last_pay_time: Math.max(...times),
       paid_amount: String(cents / 100n) + '.' + String(cents % 100n).padStart(2, '0') } : summary;
+  });
+}
+
+export function readSupplierReferrals(container: Container, actor: SupplierVideoActor, uid: number,
+  { page, limit }: { page: number; limit: number }) {
+  return supplierReadSnapshot(container, async db => {
+    await assertSupplierVideoAuthority(db, actor, supplierReferralReadGrants);
+    if (uid >= 1_000_000_000) throw missing();
+    const [anchor] = await db.select({ uid: user.uid }).from(user).where(and(
+      eq(user.uid, uid), eq(user.isDel, 0), isNull(user.deleteTime), eq(user.status, 1)));
+    if (!anchor) throw missing();
+    const buyers = new Map<number, { roots: Set<number>; latest: number }>();
+    try {
+      await payments(db, actor.supplierId, uid);
+      for (const row of await payments(db, actor.supplierId, uid, 'referrals')) {
+        const entry = buyers.get(row.uid) ?? { roots: new Set<number>(), latest: 0 };
+        entry.roots.add(row.root);
+        entry.latest = Math.max(entry.latest, row.paidAt);
+        buyers.set(row.uid, entry);
+      }
+    } catch (error) {
+      if (error instanceof ValidateException) throw missing();
+      throw error;
+    }
+    const matches = [...buyers].map(([uid, value]) => ({ uid, pay_count: value.roots.size, last_pay_time: value.latest }))
+      .sort((a, b) => b.last_pay_time - a.last_pay_time || b.uid - a.uid);
+    await assertSupplierVideoAuthority(db, actor, supplierReferralReadGrants);
+    return { list: matches.slice((page - 1) * limit, page * limit), count: matches.length, page, limit };
   });
 }

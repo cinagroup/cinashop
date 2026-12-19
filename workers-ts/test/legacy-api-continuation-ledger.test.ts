@@ -78,7 +78,13 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const processing = JSON.parse(decoder.decode(read('test/fixtures/supplier-invoice-process-route-predecessor-20261219.json'))) as typeof waybill;
   expect(processing.predecessorCommit).toBe('453df697a0ef42ee103bec3883c9e6cbe5164062');
   expect(processing.source.predecessor).toStrictEqual(customer.source.current);
-  expect(processing.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const referral = JSON.parse(decoder.decode(read('test/fixtures/supplier-referral-route-predecessor-20261219.json'))) as typeof waybill;
+  expect(referral.predecessorCommit).toBe('16882c4068909bd2a5c2d49099dbaee07a6553ae');
+  expect(referral.source.predecessor).toStrictEqual(processing.source.current);
+  expect(referral.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(referral.source.inverseEdits).toEqual([{ start: 346, before: [],
+    after: ["supplierapiRoutes.get('/user/spread_list/:id', SupplierCustomerRead.referrals);\n"] }]);
+  const referralActions = { 'GET /supplierapi/user/spread_list/:id': 'SupplierCustomerRead.referrals' };
   const invoiceProcessing = Object.fromEntries(processing.source.inverseEdits.flatMap(edit => {
     expect(edit.before).toStrictEqual([]);
     return edit.after.flatMap(line => {
@@ -199,7 +205,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing } : name === 'api' ? consumerActions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 2 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

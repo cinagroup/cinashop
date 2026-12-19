@@ -6,7 +6,7 @@
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "f6fd2221caae5db5b73d9f7c8d9aaf30fe06973859818ccaef73292cfe859d59",
-  "supplierRoutesSha256": "fd5e2e105d12239ff2454eadc393727d0e42ac43dd2de1acb57eb97447761741",
+  "supplierRoutesSha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
     "php": 1904,
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3624,
-    "matched": 1668,
-    "executableMatched": 1647,
+    "ts": 3625,
+    "matched": 1669,
+    "executableMatched": 1648,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 220
+    "actionableMissing": 219
   },
   "adminClient": {
     "callSites": 831,
@@ -1055,12 +1055,12 @@
       },
       "after": {
         "php": 182,
-        "ts": 234,
-        "matched": 155,
-        "executableMatched": 155,
+        "ts": 235,
+        "matched": 156,
+        "executableMatched": 156,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 15
+        "actionableMissing": 14
       },
       "addedExecutable": {
         "GET /supplierapi/copyright": "SupplierCopyright.read",
@@ -1075,6 +1075,7 @@
         "GET /supplierapi/order/print/:id": "SupplierReceipt.submit",
         "GET /supplierapi/order/sheet_info": "SupplierWaybillRead.sheetInfo",
         "GET /supplierapi/user/one_info/:id": "SupplierCustomerRead.summary",
+        "GET /supplierapi/user/spread_list/:id": "SupplierCustomerRead.referrals",
         "GET /supplierapi/user/user/:id": "SupplierCustomerRead.detail",
         "POST /supplierapi/order/invoice/set/:id": "SupplierInvoiceProcess.save",
         "PUT /supplierapi/order/no_refund/:id": "SupplierOrderRefusal.save",
@@ -1106,7 +1107,6 @@
         "GET /supplierapi/order/refund_integral/:id",
         "GET /supplierapi/order/scan_list",
         "GET /supplierapi/product/product/get_temp_keys",
-        "GET /supplierapi/user/spread_list/:id",
         "GET /supplierapi/user/visit_list/:id",
         "POST /supplierapi/ajcheck",
         "POST /supplierapi/order/dels",
@@ -1124,7 +1124,6 @@
           "GET /supplierapi/order/refund_integral/:id",
           "GET /supplierapi/order/scan_list",
           "GET /supplierapi/product/product/get_temp_keys",
-          "GET /supplierapi/user/spread_list/:id",
           "GET /supplierapi/user/visit_list/:id",
           "POST /supplierapi/ajcheck",
           "POST /supplierapi/order/dels",

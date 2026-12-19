@@ -17,6 +17,7 @@ import { financeMemoryPostgres } from './helpers/financePostgres';
 
 const detail = '/supplierapi/user/user/', summary = '/supplierapi/user/one_info/';
 const grants = ['supplier.customer.view', 'supplier.order.view', 'supplier.finance.view'];
+const spread = '/supplierapi/user/spread_list/', referral = 'supplier.referral.view';
 const full = grants.join(','), typical = 'supplier.order.manage,supplier.finance.manage';
 const app = new Hono<AppHonoEnv>();
 const tokens = new Map<number, string>();
@@ -146,7 +147,10 @@ it('uses explicit, non-delegable-beyond-self grants and never upgrades historica
     expect(head.headers.get('cache-control')).toContain('no-store');
     expect(await head.text()).toBe('');
   }
-  for (const name of ['visit_list', 'spread_list']) expect(requiredSupplierPermissions('GET', '/supplierapi/user/' + name + '/6')).toBeNull();
+  expect(requiredSupplierPermissions('GET', '/supplierapi/user/visit_list/6')).toBeNull();
+  expect(requiredSupplierPermissions('GET', spread + '6')).toEqual([...grants, referral]);
+  expect(requiredSupplierPermissions('HEAD', spread + ':id')).toEqual([...grants, referral]);
+  for (const method of ['POST', 'PUT', 'DELETE']) expect(requiredSupplierPermissions(method, spread + '6')).toBeNull();
 });
 
 it('rejects unexpected selectors and alternative account or store identifiers', async () => {
@@ -235,4 +239,66 @@ it('rechecks live role membership at the read boundary', async () => {
 it('detects password rotation between middleware and the read', async () => {
   beforeSnapshot = async () => { await f.db.update(systemAdmin).set({ pwd: 'changed' }).where(eq(systemAdmin.id, 72)); };
   expect((await read(detail + '6')).status).toBe(ApiErrorCode.ERR_EXPIRED);
+});
+
+async function referred() {
+  await seed(16, 6, 7, '1.01', 101, 10);
+  await seed(17, 9, 7, '1.50', 200);
+  await f.db.update(user).set({ spreadUid: 8, spreadTime: 1 });
+  await f.db.update(order).set({ spreadUid: 8, addTime: 7 });
+  await f.db.update(order).set({ payPrice: '24.85', totalPrice: '24.85', totalNum: 6 }).where(eq(order.id, 10));
+  await f.db.update(systemRole).set({ rules: full + ',' + referral }).where(eq(systemRole.id, 72));
+}
+
+it('lists only direct paid referrals of this merchant and counts shared payment roots once before paging', async () => {
+  await referred();
+  const before = await state(), start = reads;
+  const a = { uid: 9, pay_count: 1, last_pay_time: 200 }, b = { uid: 6, pay_count: 2, last_pay_time: 200 };
+  expect((await read(spread + '8')).data).toStrictEqual({ list: [a, b], count: 2, page: 1, limit: 20 });
+  expect((await read(spread + '8?limit=1&page=2', 71)).data).toStrictEqual({ list: [b], count: 2, page: 2, limit: 1 });
+  expect((await read(spread + '8?page=3&limit=1')).data).toStrictEqual({ list: [], count: 2, page: 3, limit: 1 });
+  expect(reads - start).toBe(3);
+  expect(await state()).toEqual(before);
+  expect((await read(spread + '8', 81)).status).toBe(404);
+  expect((await read(spread + '7')).status).toBe(404);
+  expect((await read(spread + '6')).data).toStrictEqual({ list: [], count: 0, page: 1, limit: 20 });
+  await f.db.update(order).set({ spreadUid: 7 }).where(eq(order.id, 10));
+  expect((await read(spread + '8')).data).toMatchObject({ list: [a, { ...b, pay_count: 1 }] });
+  await f.db.update(order).set({ spreadUid: 0, spreadTwoUid: 8 }).where(eq(order.id, 13));
+  expect((await read(spread + '8')).data).toMatchObject({ list: [a], count: 1 });
+});
+
+it('excludes transferred, newly rebound and disabled buyers, stale receipts and invalid customer anchors', async () => {
+  await referred();
+  await f.db.update(user).set({ spreadUid: 7 }).where(eq(user.uid, 6));
+  for (const change of [{ spreadTime: 8 }, { isDel: 1 }, { status: 0 }, { deleteTime: new Date() }]) {
+    await f.db.update(user).set({ spreadTime: 1, isDel: 0, status: 1, deleteTime: null, ...change }).where(eq(user.uid, 9));
+    expect((await read(spread + '8')).data).toMatchObject({ list: [], count: 0 });
+  }
+  await f.db.update(user).set({ deleteTime: null }).where(eq(user.uid, 9));
+  await f.db.update(line).set({ relationId: 8 }).where(eq(line.oid, 17));
+  expect((await read(spread + '8')).status).toBe(404);
+  await f.db.update(line).set({ relationId: 7 }).where(eq(line.oid, 17));
+  await f.db.delete(trade).where(eq(trade.uid, 9));
+  expect((await read(spread + '8')).data).toMatchObject({ list: [], count: 0 });
+  await f.db.delete(flow).where(eq(flow.uid, 8));
+  expect((await read(spread + '8')).status).toBe(404);
+});
+
+it('requires explicit referral scope with all three customer grants and rechecks before reading', async () => {
+  await f.db.insert(systemMenus).values({ id: 104, type: 4, authType: 2, access: 1, methods: 'GET',
+    apiUrl: 'user/spread_list/:id', uniqueAuth: referral });
+  expect(await new SupplierPermissionService(f.db).resolveManyRulePermissionKeys(['104'])).toEqual([[]]);
+  for (const key of [referral, ...grants]) {
+    const rules = [referral, ...grants].filter(k => k !== key).concat('104').join(',');
+    await f.db.update(systemRole).set({ rules }).where(eq(systemRole.id, 72));
+    expect((await read(spread + '8')).status).toBe(ApiErrorCode.ERR_AUTH);
+  }
+  await referred();
+  for (const suffix of ['%38', '8?page=0', '8?limit=101', '8?page=1&page=2', '8?limit=01',
+    '8?grade=2', '8?supplier_id=8', '8?uid=9', '8?%70age=2'])
+    expect((await read(spread + suffix)).status, suffix).toBe(400);
+  expect((await read(spread + '8', 72, { 'X-Supplier-Id': '8' })).status).toBe(400);
+  beforeSnapshot = async () => { await f.db.update(systemRole).set({ rules: full }).where(eq(systemRole.id, 72)); };
+  expect((await read(spread + '8')).status).toBe(ApiErrorCode.ERR_AUTH);
 });

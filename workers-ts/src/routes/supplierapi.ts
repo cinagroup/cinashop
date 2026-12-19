@@ -344,6 +344,7 @@ supplierapiRoutes.get("/order/split_order/:id", SupplierController.splitOrders);
 supplierapiRoutes.get("/order/info/:id", SupplierController.orderDetail);
 supplierapiRoutes.get('/user/user/:id', SupplierCustomerRead.detail);
 supplierapiRoutes.get('/user/one_info/:id', SupplierCustomerRead.summary);
+supplierapiRoutes.get('/user/spread_list/:id', SupplierCustomerRead.referrals);
 supplierapiRoutes.get('/order/invoice/chart', SupplierInvoiceRead.chart);
 supplierapiRoutes.get('/order/invoice/list', SupplierInvoiceRead.list);
 supplierapiRoutes.get('/order/invoice_order_info/:id', SupplierInvoiceRead.orderInfo);

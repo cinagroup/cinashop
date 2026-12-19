@@ -835,9 +835,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 30512,
-        "sha256": "fd5e2e105d12239ff2454eadc393727d0e42ac43dd2de1acb57eb97447761741",
-        "gitBlobSha1": "7fcdd76b36407a73a21b431d45b4d4bd242156cc"
+        "bytes": 30592,
+        "sha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
+        "gitBlobSha1": "21bdcc9c11a548cd770774ba993fbf5510a55cb4"
       },
       "predecessor": {
         "bytes": 27477,
@@ -882,11 +882,11 @@
         },
         {
           "offset": 25807,
-          "afterBytes": 611,
+          "afterBytes": 691,
           "beforeUtf8": ""
         },
         {
-          "offset": 26740,
+          "offset": 26820,
           "afterBytes": 395,
           "beforeUtf8": ""
         }
@@ -3149,9 +3149,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
       "current": {
-        "bytes": 25268,
-        "sha256": "3ec5d8e8e9a9edbadfaa417d0aa0fde4aad1a3521438d2b050ecf97f2bd089d6",
-        "gitBlobSha1": "db17039f1d1b52fc0309a4396438a5a75e6dcf6a"
+        "bytes": 25551,
+        "sha256": "a446aad2934f2abbe6d5da78ff72681cd7d7f51b3201b44a9d4008b99c039418",
+        "gitBlobSha1": "0830d14de0f3ece374088a675c308f9734b809aa"
       },
       "predecessor": {
         "bytes": 21624,
@@ -3161,27 +3161,27 @@
       "inverseEdits": [
         {
           "offset": 1189,
-          "afterBytes": 158,
+          "afterBytes": 244,
           "beforeUtf8": ""
         },
         {
-          "offset": 4229,
-          "afterBytes": 922,
+          "offset": 4315,
+          "afterBytes": 1032,
           "beforeUtf8": ""
         },
         {
-          "offset": 5376,
-          "afterBytes": 1505,
+          "offset": 5572,
+          "afterBytes": 1588,
           "beforeUtf8": ""
         },
         {
-          "offset": 16941,
+          "offset": 17220,
           "afterBytes": 135,
           "beforeUtf8": ""
         },
         {
-          "offset": 20262,
-          "afterBytes": 997,
+          "offset": 20541,
+          "afterBytes": 1001,
           "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
         }
       ],

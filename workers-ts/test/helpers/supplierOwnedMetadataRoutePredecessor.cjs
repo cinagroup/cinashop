@@ -127,8 +127,22 @@ if (processing.schema !== 'supplier-invoice-process-route-predecessor/v1' || pro
     processing.source.inverseEdits.length !== 3)
   throw Error('Supplier invoice processing exact route predecessor scope differs');
 
+const referralRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-referral-route-predecessor-20261219.json'));
+if (sha(referralRaw) !== '1da434c054baeec7fdb37166f6a4f82bf1dab23e56e964fd5918903900689e00')
+  throw Error('Supplier referral immutable route predecessor proof differs');
+const referral = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(referralRaw));
+if (referral.schema !== 'supplier-referral-route-predecessor/v1' || referral.source.file !== file ||
+    referral.predecessorCommit !== '16882c4068909bd2a5c2d49099dbaee07a6553ae' ||
+    referral.predecessorTree !== '24689db59a705460d0476bfb3dbc014d6a8992cd' ||
+    JSON.stringify(referral.source.predecessor) !== JSON.stringify(processing.source.current) ||
+    referral.source.inverseEdits.length !== 1)
+  throw Error('Supplier referral exact route predecessor scope differs');
+
+function projectSupplierReferralRoutePredecessor(name, source) {
+  return name === file ? restore(referral.source, source) : source;
+}
 function projectSupplierInvoiceProcessRoutePredecessor(name, source) {
-  return name === file ? restore(processing.source, source) : source;
+  return name === file ? restore(processing.source, projectSupplierReferralRoutePredecessor(name, source)) : source;
 }
 function projectSupplierCustomerRoutePredecessor(name, source) {
   return name === file ? restore(customer.source, projectSupplierInvoiceProcessRoutePredecessor(name, source)) : source;
@@ -173,4 +187,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

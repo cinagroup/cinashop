@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，余 15 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，余 14 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项均已接入
 
@@ -117,7 +117,7 @@
 | 388 | `GET /supplierapi/order/offline_scan` | `v1.order.OtherOrder/offline_scan` | [平台收银码](admin-offline-order-read.md)依赖独立收款主体。缺本店收款归属、允许的码类型、渠道配置与是否生成新码的授权。 |
 | 390 | `GET /supplierapi/order/scan_list` | `v1.order.OtherOrder/scan_list` | [other_order](../src/models/schema/paid_membership.ts)有 store_id 和 staff_id，未见供应商外键。平台 type=3、paid=1 只确定业务状态，无法证明租户隔离。不能把门店 ID 当成供应商 ID。 |
 
-## 顾客资料，4 项中已接入 2 项
+## 顾客资料，4 项中已接入 3 项
 
 [平台顾客读取](admin-user-legacy-reads.md)有独立权限和输出约束。[供应商权限表](../src/services/supplier/SupplierPermissionService.ts)没有通用 user 域。订单收件人、供应商自有标签元数据均不能证明可查看跨商户顾客档案。
 
@@ -126,7 +126,7 @@
 | 433 | `GET /supplierapi/user/user/:id` | `user.User/read` | 已接入[本店付款顾客](#本店付款顾客)的基本资料和付款统计。 |
 | 435 | `GET /supplierapi/user/one_info/:id` | `user.User/oneUserInfo` | 已接入[本店付款顾客](#本店付款顾客)的昵称和去重付款次数。 |
 | 437 | `GET /supplierapi/user/visit_list/:id` | `user.User/visitList` | 缺只归本店的访问记录来源、允许查看的访客行为、时间和分页字段。 |
-| 439 | `GET /supplierapi/user/spread_list/:id` | `user.User/spreadList` | 缺推广关系归属、允许展示的下级、佣金及分页范围。不能借平台推广员查询展开跨商户关系。 |
+| 439 | `GET /supplierapi/user/spread_list/:id` | `user.User/spreadList` | 已接入[本店直属推广顾客](#本店直属推广顾客)。仅返回同时具备本店付款和有效直属归属证据的顾客。 |
 
 ## 供应商确认打印
 
@@ -151,4 +151,13 @@
 - [付款分配](../src/services/order/OrderOutboxService.ts#L785)调用[供应商入账](../src/services/supplier/SupplierFinanceService.ts#L125)。[查询服务](../src/services/supplier/SupplierCustomerReadService.ts)在只读可重复读事务里复核身份，按本店、买家、履约单、支付时间、方式和金额匹配 `P` 前缀的流水和交易。拆单验证付款父单，不把主单和其他供应商子单计入金额。检查商品明细的买家、类型、供应商、数量和快照，未明确归属的旧明细不能单独证明购买关系。
 - `one_info` 返回 `uid`、过滤常见联系方式和登录名后的 `nickname`、按付款主单去重的 `pay_count`。`user` 另含本店履约单数 `order_count`、首次和最近付款秒数 `first_pay_time`、`last_pay_time` 及已核验的原始实付总额 `paid_amount`（两位小数字符串）。此金额未减退款，不能用于供应商结算。不返回平台消费总计、地址、手机号、余额或推广关系。
 - 游客、停用或删除账号、无本店有效凭据和明细归属冲突统一返回业务 404。最多核对 500 单、总计 2000 行、每单 200 行、单快照 64 KiB、合计 8 MiB。超限拒绝返回统计，避免截断后低估。见[隔离的 HTTP 和合成数据库测试](../test/supplier-customer-legacy-http.test.ts)。
-- [访问记录](../src/models/schema/product_relations.ts#L303)缺少访问发生时的供应商归属，顾客的全站推广关系也不能证明下级归本店。访问和推广两项继续保留。
+- [访问记录](../src/models/schema/product_relations.ts#L303)缺少访问发生时的供应商归属，单凭商品当前归属不能证明历史访问范围。访问列表仍保留。
+
+## 本店直属推广顾客
+
+[旧入口](../audit/legacy-route-authority.json#L16065)指定 `GET /supplierapi/user/spread_list/:id` 和 `user.User/spreadList`。[下单时冻结的推广人](../src/services/order/StoreOrderCreateService.ts#L2753)和[当前直属关系](admin-legacy-promoter-directory.md)证明不同时间的归属。旧页面和完整返回样本尚缺，采用以下受限读取合同。
+
+- [供应商入口](../src/controllers/supplier/SupplierCustomerReadController.ts)按本店付款顾客 UID 查询，仅接受 `page` 和 `limit`，默认第 1 页、每页 20，最大页码 500、每页最多 100。拒绝重复参数、指定租户、其他层级和账号。子账号在付款顾客三项权限上还需 `supplier.referral.view`，数字菜单不能授予此权。
+- [同一只读快照](../src/services/supplier/SupplierCustomerReadService.ts)先验证主体有本店有效付款，再按相同付款双账和商品归属规则筛选下级。仅保留本人以外的有效注册顾客，当前推广人须与下单时的一级推广人一致，且本次绑定时间不晚于下单。拆单还需付款根单的推广人和下单时间一致。排除事业部归属。顾客关系、其他店的付款、二级推广或自购均不能单独建立归属。
+- 返回 `list,count,page,limit`，按最近付款时间、UID 倒序，按买家聚合后分页。每行仅含 `uid,pay_count,last_pay_time`。次数按符合条件的付款根单去重，不推算佣金或全站交易。两次付款核验各受上一节容量限制。主体缺少本店付款证据时返回 404，有主体但无匹配推广时返回空页。
+- [隔离 HTTP 测试](../test/supplier-customer-legacy-http.test.ts)覆盖跨供应商、拆单、重新绑定、禁用账号、账目和明细异常、分页、权限撤销及无写入。
