@@ -105,8 +105,24 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   throw Error('Admin legacy operations historical proof scope differs');
 }
 
+const consumerRaw = readFileSync(resolve(__dirname, '../fixtures/consumer-coupon-image-predecessor-20261218.json'));
+if (sha(consumerRaw) !== '145fb029c66900bdc0f18ccb3eab2390b215ba7ac5f6fddc95fdb210fde97122')
+  throw Error('Consumer coupon and image proof differs');
+const consumer = JSON.parse(decode(consumerRaw));
+const [consumerRoute, staff] = consumer.sources;
+if (consumer.schema !== 'consumer-coupon-image-predecessor/v1'
+  || consumer.predecessorCommit !== 'e1cd4f9b6a38494e36ce372c7482fdb90537d709'
+  || consumer.predecessorTree !== '22414cfae1e02dc270d8462e19d9ce0f64ca6c7b'
+  || consumer.sources.length !== 2 || consumerRoute.file !== 'workers-ts/src/routes/v1/index.ts'
+  || consumerRoute.predecessor.sha256 !== '94c1665b683c71031bb557f2ccf4cdb5afd2919c8b04fdb8746782d5ab0f7dc3'
+  || consumerRoute.inverseEdits.length !== 1 || consumerRoute.inverseEdits[0].offset !== consumerRoute.predecessor.bytes
+  || consumerRoute.inverseEdits[0].beforeBase64 !== '' || staff.file !== paths[2]
+  || staff.predecessor.sha256 !== proof.sources[2].current.sha256)
+  throw Error('Consumer coupon and image predecessor scope differs');
+
 function projectAdminLegacyOperationsPredecessor(file, source) {
-  return projectSource(file, source, operations, 'Admin legacy operations');
+  const previous = projectSource(file, source, consumer, 'Consumer coupon and image');
+  return projectSource(file, previous, operations, 'Admin legacy operations');
 }
 
 function readAdminLegacyOperationsReportProof() {
@@ -164,6 +180,7 @@ function readAdminProductShippingTemplateReportProof() {
 }
 
 module.exports = {
+  readConsumerRouteProof: () => structuredClone(consumerRoute),
   projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,

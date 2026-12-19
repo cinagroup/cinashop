@@ -6,7 +6,7 @@ import {describe,expect,it} from 'vitest';
 import {buildAdminFrontendApiAuditReport} from '../scripts/admin-frontend-api-audit';
 import {decodeMembershipAuditBytes} from './helpers/membershipAuditReaderSourceBinding';
 import {restoreD313LegacyBrowserEntryAdminReport as restore} from './helpers/legacyBrowserEntryAdminAudit';
-import {restoreAdminLegacyOperationsReport, projectAdminLegacyOperationsPredecessor, restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
+import {restoreConsumerRouteReport, restoreAdminLegacyOperationsReport, projectAdminLegacyOperationsPredecessor, restoreAdminCombinationStatisticsReport, projectAdminCombinationStatisticsPredecessor, projectAdminProductShippingTemplatePredecessor, projectAdminProductShippingTemplateReport, restoreD322FreightReport, restoreAdminPromoterListReport, projectAdminPromoterListPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
 import {verifyWorkHistoryAdminReport} from './helpers/workHistoryAdminAudit';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
 const root=resolve(import.meta.dirname,'../..');
@@ -180,7 +180,8 @@ it('adds only the six private combination GETs before the legacy detail wildcard
 });
 
 it('verifies every new executable Admin operation against the frozen authority and reconstructs the complete D336 report', () => {
-  const current = physicalLive(), previous = d336Live();
+  const current = JSON.parse(decodeMembershipAuditBytes(restoreConsumerRouteReport(encode(physicalLive())))) as ReturnType<typeof physicalLive>;
+  const previous = d336Live();
   const operations = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/admin-legacy-operations-predecessor-20261211.json'), 'utf8')) as {
     sources: { file: string; current: { sha256: string }; predecessor: { sha256: string } }[];
     report: { insertions: { index: number; route: typeof current.backend.registeredRoutes[number] }[] };
@@ -226,4 +227,27 @@ it('verifies every new executable Admin operation against the frozen authority a
   reordered.backend.registeredRoutes.reverse();
   for (const bad of [previous, missing, wrong, reordered])
     expect(() => restoreAdminLegacyOperationsReport(encode(bad))).toThrow('complete current source differs');
+});
+
+it('binds the two consumer POSTs and the exact Staff reader without changing Admin calls', () => {
+  const raw = readFileSync(resolve(import.meta.dirname, 'fixtures/consumer-coupon-image-predecessor-20261218.json'));
+  expect(sha(raw)).toBe('145fb029c66900bdc0f18ccb3eab2390b215ba7ac5f6fddc95fdb210fde97122');
+  const proof = JSON.parse(decodeMembershipAuditBytes(raw)) as {
+    sources: { file: string; current: { sha256: string }; predecessor: { sha256: string } }[];
+  };
+  for (const row of proof.sources) {
+    const source = readFileSync(resolve(root, row.file), 'utf8');
+    const prior = d336Source(row.file, source);
+    expect(sha(Buffer.from(source))).toBe(row.current.sha256);
+    expect(sha(Buffer.from(prior))).toBe(row.predecessor.sha256);
+    for (const altered of [prior, source + '\n', source.slice(1)])
+      expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
+  }
+  const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
+  expect(sha(prior)).toBe('d60be7b4c3c78e76f99fd042afbb35368b91b3cfd3966a0bb2761e969b6cac06');
+  const route = proof.sources[0]!;
+  expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: route.current.sha256 });
+  current.backend.rootRouteSources[2]!.sha256 = route.predecessor.sha256;
+  expect(encode(current)).toEqual(prior);
+  expect(() => restoreConsumerRouteReport(prior)).toThrow('complete current source differs');
 });

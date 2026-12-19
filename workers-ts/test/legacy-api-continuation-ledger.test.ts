@@ -14,7 +14,7 @@ const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const authority = read('audit/legacy-route-authority.json');
 const routes = JSON.parse(decoder.decode(authority)).surfaces as Record<string, Route[]>;
 const snapshot = JSON.parse(decoder.decode(read('audit/legacy-api-continuation-20261211.json'))) as {
-  baseline: string; authoritySha256: string; adminRoutesSha256: string; supplierRoutesSha256: string;
+  baseline: string; authoritySha256: string; adminRoutesSha256: string; supplierRoutesSha256: string; consumerRoutesSha256: string;
   before: Counts; after: Counts; surfaces: Record<string, Surface>; confirmedEmptyActions: string[];
 };
 const proof = JSON.parse(decoder.decode(read('test/fixtures/admin-legacy-operations-predecessor-20261211.json'))) as {
@@ -27,6 +27,26 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(snapshot.authoritySha256).toBe(sha(authority));
   expect(snapshot.adminRoutesSha256).toBe(proof.report.currentBackendSha256);
   expect(snapshot.baseline).toBe(proof.predecessorCommit);
+  const consumer = read('src/routes/v1/index.ts');
+  expect(snapshot.consumerRoutesSha256).toBe(sha(consumer));
+  const raw = read('test/fixtures/consumer-coupon-image-predecessor-20261218.json');
+  expect(sha(raw)).toBe('145fb029c66900bdc0f18ccb3eab2390b215ba7ac5f6fddc95fdb210fde97122');
+  const route = JSON.parse(decoder.decode(raw)).sources[0] as {
+    current: { sha256: string }; predecessor: { bytes: number; sha256: string };
+  };
+  expect(route.current.sha256).toBe(sha(consumer));
+  expect(sha(consumer.subarray(0, route.predecessor.bytes))).toBe(route.predecessor.sha256);
+  const lines = decoder.decode(consumer.subarray(route.predecessor.bytes)).trimEnd().split('\n');
+  expect(lines).toEqual([
+    "import * as LegacyImageBase64 from '@/controllers/api/v1/LegacyImageBase64Controller';",
+    "import * as BatchCoupon from '@/controllers/api/v1/BatchCouponController';",
+    "v1Routes.post('/image_base64', LegacyImageBase64.convert);",
+    "v1Routes.post('/coupon/receive/batch', authMiddleware({ force: true }), BatchCoupon.receive);",
+  ]);
+  const consumerActions = {
+    'POST /api/image_base64': 'LegacyImageBase64.convert',
+    'POST /api/coupon/receive/batch': 'BatchCoupon.receive',
+  };
   const supplierSource = read('src/routes/supplierapi.ts');
   expect(snapshot.supplierRoutesSha256).toBe(sha(supplierSource));
   const invoice = JSON.parse(decoder.decode(read('test/fixtures/supplier-invoice-route-predecessor-20261211.json'))) as {
@@ -113,7 +133,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions } : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

@@ -3,6 +3,7 @@
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
   "adminRoutesSha256": "0a177be40f5b800fb2fb4b34c0426b7d7728166dc805f88e2960e3746b77d46e",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
+  "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
     "php": 1904,
     "ts": 3110,
@@ -14,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3538,
-    "matched": 1584,
-    "executableMatched": 1563,
+    "ts": 3540,
+    "matched": 1586,
+    "executableMatched": 1565,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 304
+    "actionableMissing": 302
   },
   "adminClient": {
     "callSites": 831,
@@ -43,14 +44,17 @@
       },
       "after": {
         "php": 457,
-        "ts": 1583,
-        "matched": 452,
-        "executableMatched": 446,
+        "ts": 1585,
+        "matched": 454,
+        "executableMatched": 448,
         "retired": 1,
         "unavailable": 6,
-        "actionableMissing": 4
+        "actionableMissing": 2
       },
-      "addedExecutable": {},
+      "addedExecutable": {
+        "POST /api/coupon/receive/batch": "BatchCoupon.receive",
+        "POST /api/image_base64": "LegacyImageBase64.convert"
+      },
       "retired": [
         "GET /api/order/nopay"
       ],
@@ -64,15 +68,11 @@
       ],
       "actionableRemaining": [
         "GET /api/cancel/user",
-        "POST /api/coupon/receive/batch",
-        "POST /api/image_base64",
         "POST /api/switch_h5"
       ],
       "openContractSubsetByDocument": {
         "cart-computation-contract-20261013.md": [
           "GET /api/cancel/user",
-          "POST /api/coupon/receive/batch",
-          "POST /api/image_base64",
           "POST /api/switch_h5"
         ]
       }

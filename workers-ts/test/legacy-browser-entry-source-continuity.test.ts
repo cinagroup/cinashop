@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {TextDecoder} from 'node:util';
 import {describe,expect,it} from 'vitest';
+import {projectAdminLegacyOperationsPredecessor} from './helpers/adminProductShippingTemplateAdminAudit';
 import {projectLegacyBrowserEntryHistoricalInput as project} from './helpers/legacyBrowserEntryHistoricalInput';
 import {isMembershipInput,projectMembershipInput,projectIntegralCouponWorkHistoricalInput} from './helpers/providerHistoricalInputs';
 import {readUniCiHistoricalWorkflow} from './helpers/uniCiWorkflowSourceBinding';
@@ -181,6 +182,12 @@ describe('D313 exact production and historical-workflow successor input binding'
    expect(()=>read(absolute,'ascii')).toThrow();
   }
   expect(native(file)).toEqual(actual);
-  expect(image(actual)).toEqual(row.current);
+  // D313 predates the category adapter in the independently bound D336 operations proof.
+  const d313=projectAdminLegacyOperationsPredecessor(file,text);
+  expect(image(Buffer.from(d313,'utf8'))).toEqual(row.current);
+  if(file===production[0]){
+   expect(image(actual).sha256).toBe('77142df2734a8d37fa0f1bbc9bb5f41e2a0357bf68241d7fc9ed52d2771be71b');
+   expect(()=>projectAdminLegacyOperationsPredecessor(file,d313)).toThrow('complete current source differs');
+  }else expect(d313).toBe(text);
  });
 });

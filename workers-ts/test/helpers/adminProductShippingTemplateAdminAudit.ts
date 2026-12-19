@@ -17,7 +17,7 @@ type ReportProof = {
   retainedRouteLineShifts: Array<[start: number, end: number, delta: number]>;
 } & ({ insertions: Array<{ index: number; route: Route }> } | { addedRoute: { index: number; route: Route } } | { addedRoutes: { index: number; routes: Route[] } });
 const {
-  projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  readConsumerRouteProof, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,
@@ -25,6 +25,7 @@ const {
   projectAdminProductShippingTemplatePredecessor(file: string, source: string): string;
   projectAdminLegacyOperationsPredecessor(file: string, source: string): string;
   readAdminLegacyOperationsReportProof(): ReportProof;
+  readConsumerRouteProof(): { file: string; current: Image; predecessor: Image };
   projectAdminCombinationStatisticsPredecessor(file: string, source: string): string;
   readAdminCombinationStatisticsReportProof(): ReportProof;
   projectAdminPromoterListPredecessor(file: string, source: string): string;
@@ -72,7 +73,23 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
   return predecessor;
 }
 
-export const restoreAdminLegacyOperationsReport = (current: Buffer) => restoreExactAddition(current, operations);
+// The two consumer POSTs change one root digest and no Admin registration.
+export function restoreConsumerRouteReport(current: Buffer): Buffer {
+  verifyMembershipImage(current, {
+    bytes: 872855, sha256: 'b4c4c1c1ff11e4c461ebf3526cf5354c7f7b32c58c0763c4d75d15e0fd26efcd',
+    gitBlobSha1: '5cf209d1be25c4dc186d73ab71685066833e5958',
+  });
+  const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const source = readConsumerRouteProof();
+  const row = report.backend.rootRouteSources[2];
+  if (row?.file !== source.file || row.sha256 !== source.current.sha256) throw Error('Consumer route digest differs');
+  row.sha256 = source.predecessor.sha256;
+  const prior = Buffer.from(JSON.stringify(report, null, 2) + '\n');
+  verifyMembershipImage(prior, operations.current);
+  return prior;
+}
+
+export const restoreAdminLegacyOperationsReport = (current: Buffer) => restoreExactAddition(restoreConsumerRouteReport(current), operations);
 export const restoreAdminCombinationStatisticsReport = (current: Buffer) => restoreExactAddition(current, combination);
 export const restoreAdminPromoterListReport = (current: Buffer) => restoreExactAddition(current, promoter);
 export const restoreD322FreightReport = (current: Buffer) => restoreExactAddition(current, freight);
