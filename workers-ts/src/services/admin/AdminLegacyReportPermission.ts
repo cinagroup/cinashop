@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/get_version', group: 'config', key: 'copyright_settings.view', label: '平台版权展示配置' },
   { path: '/adminapi/refund/refund/:id', group: 'refund', key: 'refund_review_form.view', label: '自营售后申请审批表单' },
   { path: '/adminapi/supplier/refund/refund/:id', group: 'refund', key: 'supplier_refund_review_form.view', label: '供应商售后申请审批表单' },
   { path: '/adminapi/supplier/order/delivery/list', group: 'order', key: 'supplier_delivery.view', label: '代查供应商配送员' },

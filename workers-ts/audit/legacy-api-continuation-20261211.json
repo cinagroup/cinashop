@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "6c1c1a83a5d177650768686f1d6b1a7634101c3bf2dd0aada1c2846903ee84c3",
+  "adminRoutesSha256": "af49952c3e1187b49cd5fa2ed283e73f41f242329366b326741287fcbdca10f1",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3549,
-    "matched": 1595,
-    "executableMatched": 1574,
+    "ts": 3550,
+    "matched": 1596,
+    "executableMatched": 1575,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 293
+    "actionableMissing": 292
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1624,
-        "matched": 890,
-        "executableMatched": 875,
+        "ts": 1625,
+        "matched": 891,
+        "executableMatched": 876,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 263
+        "actionableMissing": 262
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -292,6 +292,7 @@
         "GET /adminapi/setting/config/storage/config": "AdminLegacyStorage.config",
         "GET /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.read",
         "GET /adminapi/setting/config_class/:id": "AdminConfigClass.detail",
+        "GET /adminapi/setting/get_version": "AdminCopyrightSettings.settings",
         "GET /adminapi/setting/group": "AdminLegacyGroupCatalog.list",
         "GET /adminapi/setting/group/:id": "AdminLegacyGroupCatalog.detail",
         "GET /adminapi/setting/group/create": "AdminLegacyGroupCatalog.createForm",
@@ -652,7 +653,6 @@
         "GET /adminapi/setting/config/storage/domain/:id",
         "GET /adminapi/setting/config/storage/form/:type",
         "GET /adminapi/setting/config/storage/save_type/:type",
-        "GET /adminapi/setting/get_version",
         "GET /adminapi/setting/group/:id/edit",
         "GET /adminapi/setting/group_data/:id",
         "GET /adminapi/setting/order_data/:id",
@@ -921,7 +921,6 @@
           "GET /adminapi/serve/sms/open",
           "GET /adminapi/serve/sms/temps",
           "GET /adminapi/serve/sms_config/edit_basics",
-          "GET /adminapi/setting/get_version",
           "GET /adminapi/system/backup",
           "GET /adminapi/system/backup/file_list",
           "GET /adminapi/system/backup/read",

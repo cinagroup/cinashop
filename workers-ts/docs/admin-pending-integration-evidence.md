@@ -1,5 +1,9 @@
 # 第八批后管理端设置、系统及外部服务证据
 
+第七十六批接入 GET `/adminapi/setting/get_version`。原表保留第八批的历史数字。已提交的[旧路由正文](../audit/bargain-records-source-binding-20261027.json#L5)第 1788 行将 `SystemConfig/getVersion` 标为“获取版权信息”。[配置元数据](../src/services/admin/AdminPcBaseMetadata.ts#L97)将平台第 74 页签的 `copyright` 同样标为“版权信息”，[PC 页脚](../src/services/pc/PcCompatibilityService.ts#L218)会读取该值。
+
+[设置读取](../src/controllers/api/v1/AdminCopyrightSettingsController.ts)在平台管理员只读快照内核对独立 `copyright_settings.view` 及配置、PC 基础配置读取权限。禁止事业部、数字菜单代授、查询、正文及租户选择。返回平台页脚 `copyright` 与[公开版权展示](../src/services/system/CopyrightDisplay.ts)的 `copyright_context,copyright_image,image_site_url`，与供应商端共享后三项的展示过滤。先按排序及 ID 选中有效优先级最高的平台页脚记录，再检查页签、状态、类型和文本。异常时不回退历史值。无外部请求、授权变更或缓存回填。缺少旧页面完整响应样本，未假定包含安装版本、许可密钥或外部授权结论。[合成回归](../test/admin-copyright-settings-http.test.ts)同时核对旧来源摘要、记录冲突、危险内容、身份隔离与撤权。
+
 第六十二和六十四批分别增加[会员卡配置读取](admin-wechat-content-legacy-contract.md#会员卡配置读取)和[未接待客户的离线账号停用](admin-wechat-kefu-legacy-evidence.md#离线客服账号停用)。[微信回复码下载](admin-wechat-content-legacy-contract.md#保留缺项和验证)另有票据归属限制，保留旧入口的拒绝断言。
 
 第五十六批依据旧页面的 city_deliver 类型接入[同城配送动态表单](admin-legacy-config-class-reads.md#同城配送动态表单)。五个现有固定类型保持原授权，其他未知类型仍拒绝。
