@@ -306,7 +306,9 @@ export function projectCatalogueAddressHistoricalInput(file:string,source:string
 export function projectMigrationMergeInput(file: string, source: string): string {
   // The avatar reader changed on the checkpoint side. The mini-program
   // provider changed on main. Each parent must start at its exact merge image.
-  const predecessor = file === 'workers-ts/src/services/content/DiyHomeCompatibilityService.ts'
+  const predecessor = file === 'workers-ts/test/supplier-order-generations.test.ts'
+    ? { index: 5706, digest: '655a8b79a36ca14781a9db7375cf4778e3c6db28c0925ddd68403520cfcaaa33' }
+    : file === 'workers-ts/src/services/content/DiyHomeCompatibilityService.ts'
     ? { index: 3312, digest: 'e8ced587eb2e0ea684279352f0e1aee1c8008354bb402284391f28523e1be8d0' }
     : file === 'workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts'
       ? { index: 3764, digest: 'f44730cbf2d702a2a09cd006de916f936fc349ac40ed82dcfc8c8af9ac96ec93' }

@@ -4,6 +4,7 @@ import { storeOrder, storeOrderCartInfo } from '@/models/schema';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { activeDeliveryReminder } from './SupplierDeliveryReminder';
 import { supplierOrderListInput, supplierOrderParameter, type SupplierOrderQuery } from './SupplierOrderListInput';
+import { inSupplierDirectory } from './SupplierOrderArchiveVisibility';
 import { supplierOrderListConditions } from './SupplierOrderListFilter';
 import { readSupplierOrderReview, supplierOrderReviewColumns } from './SupplierOrderReview';
 import { readSupplierOrderInvoiceReview } from './SupplierOrderInvoiceReview';
@@ -29,7 +30,7 @@ const header = {
   delivery_id: storeOrder.deliveryId, fictitious_content: storeOrder.fictitiousContent,
   remark: storeOrder.remark, add_time: storeOrder.addTime, pay_time: storeOrder.payTime,
 };
-const visible = (supplierId: number) => and(eq(storeOrder.supplierId, supplierId), eq(storeOrder.isSystemDel, 0));
+const visible = (supplierId: number) => and(eq(storeOrder.supplierId, supplierId), eq(storeOrder.isSystemDel, 0), inSupplierDirectory);
 
 /** Existing flat Supplier list/info contracts, not PHP's full grouped lst,
  * picking sheets, split shipments or reporting. Authenticated route middleware
@@ -53,7 +54,7 @@ export class SupplierOrderReadService {
     if (priority !== undefined && priority !== 'first') throw new ValidateException('发货提醒排序无效');
     const conditions = supplierOrderListConditions(supplierId, input);
     return this.snapshot(async db => {
-      const where = and(...conditions);
+      const where = and(...conditions, inSupplierDirectory);
       const active = sql<boolean>`(${activeDeliveryReminder(supplierId)}) IS TRUE`;
       const fields = priority ? { ...header, delivery_reminded: active } : header;
       const list = await db.select(fields).from(storeOrder).where(where)

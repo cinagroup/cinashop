@@ -29,6 +29,7 @@ export const SUPPLIER_PERMISSION_GROUPS: readonly SupplierPermissionGroup[] = [
   { key: "dashboard", label: "经营概览", path: "/dashboard", icon: "DataAnalysis", manage: false, matches: ["home/", "jnotice"] },
   { key: "product", label: "商品管理", path: "/products", icon: "Goods", manage: true, matches: ["product/", "form/"] },
   { key: "shipping", label: "运费模板", path: "/shipping-templates", icon: "Box", manage: true, matches: ["setting/shipping_templates/"] },
+  { key: "order_archive", label: "从本店订单列表删除已取消订单", manage: true, matches: [] },
   { key: "integral_refund", label: "本店补退订单抵扣积分", manage: true, matches: [] },
   { key: "manual_dispatch", label: "本店手动批量发货", manage: true, matches: [] },
   { key: "invoice", label: "本店发票处理", manage: true, matches: [] },
@@ -121,6 +122,9 @@ const invoiceSetRoute = (path: string) => path === 'order/invoice/set' || path.s
 export const supplierManualDispatchGrants = ['supplier.order.manage', 'supplier.manual_dispatch.manage'] as const;
 const manualDispatchRoute = 'order/hand/batch_delivery';
 
+export const supplierOrderArchiveGrants = ['supplier.order.manage', 'supplier.order_archive.manage'] as const;
+const archiveRoute = (path: string) => /^order\/(?:del|dels)(?:\/|$)/u.test(path);
+
 export const supplierIntegralRefundGrants = ['supplier.order.manage', 'supplier.refund.manage', 'supplier.integral_refund.manage'] as const;
 const integralRefundRoute = (path: string) => path === 'order/refund_integral' || path.startsWith('order/refund_integral/');
 
@@ -147,6 +151,11 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     return method.toUpperCase() === 'POST' && route === 'order/invoice/set/' + id && valid ? [...supplierInvoiceProcessGrants] : null;
   }
   if (route === 'copyright') return readMethod(method) ? [] : null;
+  if (archiveRoute(route)) {
+    const id = /^order\/del\/([1-9]\d{0,9}|:id|<id>)$/u.exec(route)?.[1];
+    const single = method.toUpperCase() === 'DELETE' && id && (id === ':id' || id === '<id>' || Number(id) <= 2147483647);
+    return single || (route === 'order/dels' && method.toUpperCase() === 'POST') ? [...supplierOrderArchiveGrants] : null;
+  }
   if (integralRefundRoute(route)) {
     const id = route.split('/')[2];
     const valid = id === ':id' || id === '<id>' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647);
@@ -363,7 +372,7 @@ function resolveRuleTokensWithMenus(
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
       // Preserve only the former generic order capability of a numeric menu.
-      if (integralRefundRoute(normalizeSupplierRoute(menu.apiUrl)) || normalizeSupplierRoute(menu.apiUrl) === manualDispatchRoute || orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl)) || invoiceSetRoute(normalizeSupplierRoute(menu.apiUrl))) {
+      if (archiveRoute(normalizeSupplierRoute(menu.apiUrl)) || integralRefundRoute(normalizeSupplierRoute(menu.apiUrl)) || normalizeSupplierRoute(menu.apiUrl) === manualDispatchRoute || orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl)) || invoiceSetRoute(normalizeSupplierRoute(menu.apiUrl))) {
         direct.add(readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage');
         continue;
       }

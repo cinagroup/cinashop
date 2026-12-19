@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，余 11 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，第一百四十三批接入[本店取消订单删除](#本店取消订单删除)，余 9 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项均已接入
 
@@ -89,7 +89,7 @@
 
 同一记录将第 400 行标为面单模板。旧控制器和精确层级仍缺证据。`expr/temp` 独立校验路径，按上文相同的三项权限和请求边界返回 `data.data` 模板数组。`express/temp` 的供应商响应保持原合同。未调用真实面单服务。
 
-## 售后、积分和删除，6 项中已接入 4 项
+## 售后、积分和删除，6 项均已接入
 
 [旧平台供应商调用](../test/fixtures/php-admin-source/src/api/supplier.js)的 getnoRefund 和 refundIntegral 说明平台代查时按订单取表单。供应商自身的旧表单结构未完整留存。拒绝入口按下述受限协议对接。[现有售后服务](../src/services/supplier/SupplierAfterSaleService.ts)按售后行授权，[主动退款](../src/services/supplier/SupplierProactiveRefundService.ts)有自己的目标核验，二者不能混用。
 
@@ -99,8 +99,8 @@
 | 357 | `PUT /supplierapi/order/no_refund/:id` | `Order/update_un_refund` | 已接入。仅按表单确认的申请主键释放数量，核对历史和通知，返回拒绝结果与重放标记。 |
 | 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | 已接入。核对本店整单退款和已退抵扣流水，返回固定差额及签名表单。 |
 | 363 | `PUT /supplierapi/order/refund_integral/:id` | `Order/update_refund_integral` | 已接入。只允许确认表单差额，按店铺和账号签发回执。 |
-| 367 | `DELETE /supplierapi/order/del/:id` | `Order/del` | 缺可删除状态、供应商独立隐藏或全局删除的区分及履约、退款、发票历史保护。 |
-| 369 | `POST /supplierapi/order/dels` | `Order/del_orders` | 除单项删除缺口外，缺 ID 集合格式、跨租户混合提交拒绝规则和事务粒度。 |
+| 367 | `DELETE /supplierapi/order/del/:id` | `Order/del` | 已接入。按本店取消凭据从供应商列表移除，保留平台和顾客原记录。 |
+| 369 | `POST /supplierapi/order/dels` | `Order/del_orders` | 已接入。逐单确认版本，跨店或部分不合格时整批拒绝。 |
 
 ### 供应商按订单拒绝售后
 
@@ -183,3 +183,13 @@
 2. [控制器](../src/controllers/supplier/SupplierOrderIntegralRefundController.ts)返回无缓存表单。取 rules 中的 revision 和 integral 作为 JSON 请求体，用 request_id 作为 Idempotency-Key，operation_scope 作为 X-Refund-Operation-Scope。供应商作用域绑定店铺和操作者。客户端须按 action 指定路径 PUT。
 3. [本店处理器](../src/services/supplier/SupplierOrderIntegralRefund.ts)与[原拒绝售后服务](../src/services/supplier/SupplierOrderRefusalService.ts)共用[事务与授权检查](../src/services/supplier/SupplierRefundTransaction.ts)。积分确认和平台操作共用订单锁、会员锁和累计退分校验。供应商回执单独绑定店铺、账号、请求键、订单、表单、金额和账单 ID。返回 order_id、integral、bill_id、replayed，不披露会员余额和渠道凭据。
 4. [合成 HTTP 回归](../test/supplier-order-integral-refund-http.test.ts)覆盖主子账号、菜单权限、会话混用、跨店、改量、重试、撤权和审计篡改回滚。两端同时持有各自表单时，分别模拟平台先提交和本店先提交，后提交的旧表单均被拒绝，只有一笔补退。单连接用例没有验证多连接锁时序。未访问真实支付或客户数据。
+
+## 本店取消订单删除
+
+旧清单第 367、369 行保留动作和路径，未留存完整的旧请求体或供应商独立删除字段。以下是当前兼容合同。[控制器](../src/controllers/supplier/SupplierOrderArchiveController.ts)与[平台删除](admin-legacy-order-deletion.md)共用输入解析和取消证据，平台的全局删除权限和变更不向供应商开放。
+
+1. 账号同时需要 `supplier.order.manage` 和 `supplier.order_archive.manage`，主账号沿用本店权限。原数字菜单不会自动获得删除权。店铺只取自已验证的供应商登录。`GET /supplierapi/order/info/:id?action=delete` 返回本店编号、订单主键、取消时间、单删路径和版本。普通详情不发版本。
+2. 单删用 `DELETE /supplierapi/order/del/:id`，无正文，`If-Match` 为双引号包裹的版本。批删用 `POST /supplierapi/order/dels`，JSON 只接受 `orders` 数组，含 1 至 20 个互异的 `{id,version}`。两者均需 UUID v4 格式的 `Idempotency-Key`。版本绑定账号、会话、店铺和当前订单、明细、店铺及历史证据。
+3. [事务服务](../src/services/supplier/SupplierOrderArchive.ts)按主键顺序锁定结算和付款边界。仅接纳本店自有的普通独立快递单，须未付款、已取消、顾客侧已删除并有创建与取消历史。任一行归属混杂、缺证、订单变化、出现支付、发票、售后、拆分、委派或履约痕迹均不提交。成功返回 `ids,count,request_id,replayed`。同键只可重放原账号、原方法和同一组有效凭据。日志和授权在提交前复核。
+4. 每单在 `system_log` 留一条 `supplier_order_archive` 回执，含店铺、操作者、主键、创建秒值、请求键和整个批次的签名。该类型承担持久化用途，须随订单保留。供应商目录读账号需要读取 `type,merchant_id,path` 三列。列表在排序、分页和计数前过滤，普通详情和备注写入同样排除。已付款或恢复为非取消状态的订单不受旧记录遮蔽。订单、顾客和平台删除标志、可独立核对的历史、财务与履约数据均不修改。
+5. [合成 HTTP 测试](../test/supplier-order-archive-http.test.ts)覆盖跨店混批、权限继承、重试、非法输入、撤权、订单和回执篡改回滚、翻页与备注。使用隔离内存数据库，未实测多连接竞争。

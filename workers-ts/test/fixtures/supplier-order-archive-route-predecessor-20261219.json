@@ -1,0 +1,73 @@
+{
+  "schema": "supplier-order-archive-route-predecessor/v1",
+  "predecessorCommit": "1a81f7cc6a08e6516dff159c716248892656439b",
+  "predecessorTree": "96cf94d4634fca98e00e87983a82b6483535be80",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 31681,
+      "sha256": "46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528",
+      "gitBlobSha1": "d75f36eff94980dd3f902bd789781c3f36c07401"
+    },
+    "predecessor": {
+      "bytes": 31215,
+      "sha256": "1cb39411572a816606417212aa5b9a24e4519b8d33a5a773b7a8b474d4635cad",
+      "gitBlobSha1": "7d61940db356e5285d4798c42b0427114592186d"
+    },
+    "inverseEdits": [
+      {
+        "start": 10,
+        "before": [],
+        "after": [
+          "import * as SupplierOrderArchive from '@/controllers/supplier/SupplierOrderArchiveController';\n"
+        ]
+      },
+      {
+        "start": 96,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/order/info/*', SupplierOrderArchive.privateResponse);\n",
+          "supplierapiRoutes.use('/order/del/*', SupplierOrderArchive.privateResponse);\n",
+          "supplierapiRoutes.use('/order/dels', SupplierOrderArchive.privateResponse);\n"
+        ]
+      },
+      {
+        "start": 335,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.delete('/order/del/:id', SupplierOrderArchive.remove);\n",
+          "supplierapiRoutes.post('/order/dels', SupplierOrderArchive.batch);\n"
+        ]
+      }
+    ]
+  },
+  "controller": {
+    "file": "workers-ts/src/controllers/supplier/SupplierController.ts",
+    "current": {
+      "bytes": 34271,
+      "sha256": "28b6825d13978089e687e5168bb48a8fadc7fd9abe370068aceb10c6b60a8138",
+      "gitBlobSha1": "6f00c993d27c86d17795da538f013ca6d677092e"
+    },
+    "predecessor": {
+      "bytes": 34104,
+      "sha256": "790354d0db36c774a80096d744d1035ecafdb469c35b7ea542fe9f0d1e720305",
+      "gitBlobSha1": "4be9aeb89c47121d7323d7b75abc2393a281589b"
+    },
+    "inverseEdits": [
+      {
+        "start": 0,
+        "before": [],
+        "after": [
+          "import { preview as previewOrderArchive } from './SupplierOrderArchiveController';\n"
+        ]
+      },
+      {
+        "start": 734,
+        "before": [],
+        "after": [
+          "  if (new URL(c.req.url).searchParams.has('action')) return previewOrderArchive(c);\n"
+        ]
+      }
+    ]
+  }
+}

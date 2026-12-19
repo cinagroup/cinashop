@@ -87,7 +87,24 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(manual.source.current.sha256).toBe('36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48');
   const pointRoutes = JSON.parse(decoder.decode(read('test/fixtures/supplier-integral-refund-route-predecessor-20261219.json'))) as typeof waybill;
   expect(pointRoutes.source.predecessor).toStrictEqual(manual.source.current);
-  expect(pointRoutes.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(pointRoutes.source.current.sha256).toBe('1cb39411572a816606417212aa5b9a24e4519b8d33a5a773b7a8b474d4635cad');
+  const archives = JSON.parse(decoder.decode(read('test/fixtures/supplier-order-archive-route-predecessor-20261219.json'))) as typeof waybill;
+  expect(archives.source.predecessor).toStrictEqual(pointRoutes.source.current);
+  expect(archives.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(archives.source.inverseEdits).toEqual([
+    { start: 10, before: [], after: ["import * as SupplierOrderArchive from '@/controllers/supplier/SupplierOrderArchiveController';\n"] },
+    { start: 96, before: [], after: ["supplierapiRoutes.use('/order/info/*', SupplierOrderArchive.privateResponse);\n",
+      "supplierapiRoutes.use('/order/del/*', SupplierOrderArchive.privateResponse);\n",
+      "supplierapiRoutes.use('/order/dels', SupplierOrderArchive.privateResponse);\n"] },
+    { start: 335, before: [], after: ["supplierapiRoutes.delete('/order/del/:id', SupplierOrderArchive.remove);\n",
+      "supplierapiRoutes.post('/order/dels', SupplierOrderArchive.batch);\n"] },
+  ]);
+  expect(routes.supplier.find(row => row.path === '/supplierapi/order/del/:id' && row.method === 'DELETE'))
+    .toMatchObject({ line: 367, target: 'Order/del' });
+  expect(routes.supplier.find(row => row.path === '/supplierapi/order/dels' && row.method === 'POST'))
+    .toMatchObject({ line: 369, target: 'Order/del_orders' });
+  const archiveActions = { 'DELETE /supplierapi/order/del/:id': 'SupplierOrderArchive.remove',
+    'POST /supplierapi/order/dels': 'SupplierOrderArchive.batch' };
   expect(pointRoutes.source.inverseEdits).toEqual([
     { start: 10, before: [], after: ["import * as SupplierIntegralRefund from '@/controllers/supplier/SupplierOrderIntegralRefundController';\n"] },
     { start: 95, before: [], after: ["supplierapiRoutes.use('/order/refund_integral/*', SupplierIntegralRefund.privateResponse);\n"] },
@@ -232,7 +249,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions } : name === 'api' ? consumerActions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions, ...archiveActions } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 2 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

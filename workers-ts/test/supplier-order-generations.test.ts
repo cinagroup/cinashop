@@ -75,6 +75,7 @@ describe.runIf(Boolean(process.env.TEST_FINANCE_POSTGRES_URL))('assembled Suppli
   async function wire(r: { role: string; container: Container }) {
     if (!/^cinashop_runtime_[a-f0-9]{32}$/.test(r.role)) throw Error('Not a local isolated role');
     await f.exec(`GRANT SELECT ON system_admin,system_role,system_supplier,store_order_promotions,store_promotions TO "${r.role}"`);
+    await f.exec(`GRANT SELECT(type, merchant_id, path) ON public.system_log TO "${r.role}"`);
     wiring.container = r.container;
   }
   async function send(path: string, token = tokens.get(990)!) {

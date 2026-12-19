@@ -50,6 +50,12 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories])('recovers th
       .toBe('99d39273f759e43b63146aaffc4c74ea8b425821a9196ea0d6a1b9bb69e1ca25');
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
   }
+  if (file === 'workers-ts/src/controllers/supplier/SupplierController.ts' || file === 'workers-ts/test/supplier-order-generations.test.ts') {
+    expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(index === 2497
+      ? '51db4cc8687d1ea9df2a5ce4e0fac498a76b817f402afed465370884bd81d117' : expected);
+    expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+    expect(() => project(checkpoint, checkpoint)).toThrow('complete current source differs');
+  }
   if (file === 'workers-ts/src/routes/supplierapi.ts') {
     expect(createHash('sha256').update(checkpoint).digest('hex'))
       .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');

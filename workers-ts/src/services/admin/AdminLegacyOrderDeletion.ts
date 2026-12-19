@@ -52,13 +52,14 @@ async function checkCatalog(db: DbClient, domain: DeletionDomain) {
   if (entries.length !== required.length) throw new ServiceUnavailableException('无法核实订单关联记录');
 }
 
-async function state(db: DbClient, env: Env, domain: DeletionDomain, id: number, deleted: 0 | 1, lock: boolean) {
+async function state(db: DbClient, env: Env, domain: DeletionDomain, id: number, deleted: 0 | 1, lock: boolean, shop?: number) {
   const query = db.select({
     id: order.id, uid: order.uid, total: order.totalNum, supplierId: order.supplierId, orderNo: order.orderId,
     cartId: order.cartId, promotionsGive: order.promotionsGive, useIntegral: order.useIntegral,
     created: order.addTime, version: sql<string>`xmin::text`,
     fixed: sql<string>`encode(sha256(convert_to((to_jsonb(${order})-'is_system_del')::text,'UTF8')),'hex')`,
   }).from(order).where(and(eq(order.id, id), eq(order.pid, 0), eq(order.isSystemDel, deleted), eq(order.isDel, 1),
+    shop === undefined ? undefined : eq(order.supplierId, shop),
     eq(order.paid, 0), eq(order.status, -2), eq(order.payTime, 0), eq(order.tradeNo, ''),
     eq(order.refundStatus, 0), eq(order.refundType, 0), eq(order.refundPrice, '0.00'),
     eq(order.merId, 0), eq(order.storeId, 0), eq(order.staffId, 0), eq(order.clerkId, 0),
@@ -122,6 +123,13 @@ async function state(db: DbClient, env: Env, domain: DeletionDomain, id: number,
   const { version, cartId: _ids, promotionsGive: _gifts, useIntegral: _points, ...fixed } = row;
   const lines = items.map(({ id, version }) => ({ id, version }));
   return { version, evidence: { fixed, owner, timeline, lines } };
+}
+
+// Tenant callers share only the read-only eligibility evidence, never the platform mutation.
+export async function supplierCancellationEvidence(db: DbClient, env: Env, supplierId: number, lock: boolean) {
+  if (!Number.isSafeInteger(supplierId) || supplierId < 1) throw missing();
+  await checkCatalog(db, 'supplier');
+  return (id: number) => state(db, env, 'supplier', id, 0, lock, supplierId);
 }
 
 export function previewOrderDeletion(container: Container, actor: AdminAuthorityActor, env: Env, domain: DeletionDomain, id: number) {

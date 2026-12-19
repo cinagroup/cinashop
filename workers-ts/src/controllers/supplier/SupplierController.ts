@@ -1,3 +1,4 @@
+import { preview as previewOrderArchive } from './SupplierOrderArchiveController';
 import { supplierUserLabelCatalog } from '@/services/supplier/SupplierProductUserLabels';
 import { purchasedLabelRuntimeFromEnv } from '@/services/order/PurchasedProductLabelRuntimeDeclaration';
 import { supplierProductCouponCatalog } from '@/services/supplier/SupplierProductCoupons';
@@ -731,6 +732,7 @@ export async function pickingSheets(c: SupplierContext) {
 }
 
 export async function orderDetail(c: SupplierContext) {
+  if (new URL(c.req.url).searchParams.has('action')) return previewOrderArchive(c);
   const { supplierId } = supplierIdentity(c);
   if (!/^[1-9]\d{0,9}$/.test(c.req.param("id") ?? "")) throw new ValidateException("订单ID错误");
   const orderId = positiveId(c.req.param("id"), "订单ID");

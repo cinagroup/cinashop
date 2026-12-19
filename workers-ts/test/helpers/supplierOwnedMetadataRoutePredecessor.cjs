@@ -159,8 +159,23 @@ if (integral.schema !== 'supplier-integral-refund-route-predecessor/v1' || integ
     integral.source.inverseEdits.length !== 3)
   throw Error('Supplier integral refund predecessor scope differs');
 
+const archiveRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-order-archive-route-predecessor-20261219.json'));
+if (sha(archiveRaw) !== '76ca8618b01f1649bc5e482e9bf4e389133c0416daf4649e988ce299d3202f27') throw Error('Supplier order archive proof differs');
+const archive = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(archiveRaw));
+if (archive.schema !== 'supplier-order-archive-route-predecessor/v1' || archive.source.file !== file ||
+    archive.predecessorCommit !== '1a81f7cc6a08e6516dff159c716248892656439b' ||
+    archive.predecessorTree !== '96cf94d4634fca98e00e87983a82b6483535be80' ||
+    JSON.stringify(archive.source.predecessor) !== JSON.stringify(integral.source.current) ||
+    archive.controller.file !== 'workers-ts/src/controllers/supplier/SupplierController.ts' ||
+    archive.controller.predecessor.sha256 !== '790354d0db36c774a80096d744d1035ecafdb469c35b7ea542fe9f0d1e720305' ||
+    archive.controller.inverseEdits.length !== 2 || archive.source.inverseEdits.length !== 3)
+  throw Error('Supplier order archive predecessor scope differs');
+
+function projectSupplierOrderArchivePredecessor(name, source) {
+  return name === file ? restore(archive.source, source) : source;
+}
 function projectSupplierIntegralRefundPredecessor(name, source) {
-  return name === file ? restore(integral.source, source) : source;
+  return name === file ? restore(integral.source, projectSupplierOrderArchivePredecessor(name, source)) : source;
 }
 function projectSupplierManualDispatchPredecessor(name, source) {
   return name === file ? restore(manual.source, projectSupplierIntegralRefundPredecessor(name, source)) : source;
@@ -193,6 +208,7 @@ function projectSupplierInvoiceRoutePredecessor(name, source) {
   return name === file ? restore(invoice.source, projectSupplierWaybillRoutePredecessor(name, source)) : source;
 }
 function projectSupplierOwnedMetadataRoutePredecessor(name, source) {
+  if (name === archive.controller.file) return restore(archive.controller, source);
   if (name !== file) return source;
   return restore(proof.source, projectSupplierInvoiceRoutePredecessor(name, source));
 }
@@ -214,4 +230,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierOrderArchivePredecessor, projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

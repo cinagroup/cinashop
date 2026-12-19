@@ -830,14 +830,87 @@
       ]
     },
     {
+      "index": 2497,
+      "chunkStart": 2496,
+      "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
+      "file": "workers-ts/src/controllers/supplier/SupplierController.ts",
+      "current": {
+        "bytes": 34271,
+        "sha256": "28b6825d13978089e687e5168bb48a8fadc7fd9abe370068aceb10c6b60a8138",
+        "gitBlobSha1": "6f00c993d27c86d17795da538f013ca6d677092e"
+      },
+      "predecessor": {
+        "bytes": 34104,
+        "sha256": "790354d0db36c774a80096d744d1035ecafdb469c35b7ea542fe9f0d1e720305",
+        "gitBlobSha1": "4be9aeb89c47121d7323d7b75abc2393a281589b"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 83,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 25241,
+          "afterBytes": 84,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+        "current": {
+          "bytes": 34104,
+          "sha256": "790354d0db36c774a80096d744d1035ecafdb469c35b7ea542fe9f0d1e720305",
+          "gitBlobSha1": "4be9aeb89c47121d7323d7b75abc2393a281589b"
+        },
+        "predecessor": {
+          "bytes": 33720,
+          "sha256": "2b9be213dcabdbf115d106a182cf596a1bc619ee7649b262a372aab7e28747fc",
+          "gitBlobSha1": "685ef1e5a9d72e01815c006d6489b8aca4e0c7bc"
+        },
+        "inverseEdits": [
+          {
+            "offset": 0,
+            "afterBytes": 286,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 323,
+            "afterBytes": 53,
+            "beforeUtf8": "import type { AppVariables, Env } from \"@/env\";\n"
+          },
+          {
+            "offset": 2855,
+            "afterBytes": 54,
+            "beforeUtf8": "type SupplierContext = Context<{\n  Bindings: Env;\n  Variables: AppVariables;\n}>;\n"
+          },
+          {
+            "offset": 21009,
+            "afterBytes": 45,
+            "beforeUtf8": "  const labelActor = ['store_label_id', 'labelIds', 'auto_on_time', 'auto_off_time', 'brand_id', 'ensure_id', 'specs_id', 'specs', 'system_form_id', 'recommend_image'].some(key => Object.hasOwn(input, key)) ? await categoryActor(c) : undefined;\n"
+          },
+          {
+            "offset": 21475,
+            "afterBytes": 45,
+            "beforeUtf8": "  const labelActor = ['store_label_id', 'labelIds', 'auto_on_time', 'auto_off_time', 'brand_id', 'ensure_id', 'specs_id', 'specs', 'system_form_id', 'recommend_image'].some(key => Object.hasOwn(input, key)) ? await categoryActor(c) : undefined;\n"
+          },
+          {
+            "offset": 33584,
+            "afterBytes": 520,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 3012,
       "chunkStart": 3008,
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 31215,
-        "sha256": "1cb39411572a816606417212aa5b9a24e4519b8d33a5a773b7a8b474d4635cad",
-        "gitBlobSha1": "7d61940db356e5285d4798c42b0427114592186d"
+        "bytes": 31681,
+        "sha256": "46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528",
+        "gitBlobSha1": "d75f36eff94980dd3f902bd789781c3f36c07401"
       },
       "predecessor": {
         "bytes": 27477,
@@ -847,46 +920,46 @@
       "inverseEdits": [
         {
           "offset": 504,
-          "afterBytes": 1038,
+          "afterBytes": 1133,
           "beforeUtf8": ""
         },
         {
-          "offset": 6922,
+          "offset": 7017,
           "afterBytes": 662,
           "beforeUtf8": ""
         },
         {
-          "offset": 7675,
-          "afterBytes": 264,
+          "offset": 7770,
+          "afterBytes": 495,
           "beforeUtf8": ""
         },
         {
-          "offset": 9711,
+          "offset": 10037,
           "afterBytes": 148,
           "beforeUtf8": ""
         },
         {
-          "offset": 9912,
+          "offset": 10238,
           "afterBytes": 86,
           "beforeUtf8": ""
         },
         {
-          "offset": 10119,
+          "offset": 10445,
           "afterBytes": 61,
           "beforeUtf8": ""
         },
         {
-          "offset": 24712,
-          "afterBytes": 312,
+          "offset": 25038,
+          "afterBytes": 452,
           "beforeUtf8": ""
         },
         {
-          "offset": 26349,
+          "offset": 26815,
           "afterBytes": 691,
           "beforeUtf8": ""
         },
         {
-          "offset": 27362,
+          "offset": 27828,
           "afterBytes": 476,
           "beforeUtf8": ""
         }
@@ -3345,9 +3418,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierOrderReadService.ts",
       "current": {
-        "bytes": 7160,
-        "sha256": "db9a030196b099ffcb7ac7e6abcf3c0ba690cb83988f8d18cc4bb86aee0d22bb",
-        "gitBlobSha1": "5977a3a590e7a1d08d74cf5ee922a7b61002ea44"
+        "bytes": 7274,
+        "sha256": "c7c9531a41e6e4a4ba6ad253207eb4a05684f952b4cd7fb0512e940e2da4a458",
+        "gitBlobSha1": "5c7fd1d92b9a3dc067053c5a8b884f56d8608ef9"
       },
       "predecessor": {
         "bytes": 6676,
@@ -3357,18 +3430,23 @@
       "inverseEdits": [
         {
           "offset": 275,
-          "afterBytes": 185,
+          "afterBytes": 257,
           "beforeUtf8": "import { supplierOrderListInput, type SupplierOrderQuery } from './SupplierOrderListInput';\n"
         },
         {
-          "offset": 3159,
+          "offset": 2195,
+          "afterBytes": 136,
+          "beforeUtf8": "const visible = (supplierId: number) => and(eq(storeOrder.supplierId, supplierId), eq(storeOrder.isSystemDel, 0));\n"
+        },
+        {
+          "offset": 3252,
           "afterBytes": 187,
           "beforeUtf8": ""
         },
         {
-          "offset": 3496,
-          "afterBytes": 356,
-          "beforeUtf8": "      const list = await db.select(header).from(storeOrder).where(where)\n        .orderBy(desc(storeOrder.id)).limit(limit).offset((page - 1) * limit);\n"
+          "offset": 3549,
+          "afterBytes": 417,
+          "beforeUtf8": "      const where = and(...conditions);\n      const list = await db.select(header).from(storeOrder).where(where)\n        .orderBy(desc(storeOrder.id)).limit(limit).offset((page - 1) * limit);\n"
         }
       ]
     },
@@ -3378,9 +3456,9 @@
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
       "file": "workers-ts/src/services/supplier/SupplierPermissionService.ts",
       "current": {
-        "bytes": 26888,
-        "sha256": "aada56c20551bda8bfb55f607799eaaedd9faeacfcf11808f0ac793e40e979ae",
-        "gitBlobSha1": "2e8c683ddad009dc909eb2eb966a164c2bd17117"
+        "bytes": 27597,
+        "sha256": "dd4f64b721986eae09ba1deaaf59fbd0cf6d788d5768806e24859791bbab1738",
+        "gitBlobSha1": "aaf67b3bbc2e2dc6a3cf42ab4bfcccbaf5ae9e99"
       },
       "predecessor": {
         "bytes": 21624,
@@ -3390,27 +3468,27 @@
       "inverseEdits": [
         {
           "offset": 1189,
-          "afterBytes": 434,
+          "afterBytes": 542,
           "beforeUtf8": ""
         },
         {
-          "offset": 4505,
-          "afterBytes": 1472,
+          "offset": 4613,
+          "afterBytes": 1667,
           "beforeUtf8": ""
         },
         {
-          "offset": 6202,
-          "afterBytes": 2172,
+          "offset": 6505,
+          "afterBytes": 2525,
           "beforeUtf8": ""
         },
         {
-          "offset": 18434,
+          "offset": 19090,
           "afterBytes": 135,
           "beforeUtf8": ""
         },
         {
-          "offset": 21755,
-          "afterBytes": 1124,
+          "offset": 22411,
+          "afterBytes": 1177,
           "beforeUtf8": "      const required = requiredSupplierPermissions(method, menu.apiUrl);\n"
         }
       ],
@@ -3483,6 +3561,34 @@
           "offset": 6040,
           "afterBytes": 433,
           "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3700,
+      "chunkStart": 3680,
+      "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
+      "file": "workers-ts/src/services/supplier/SupplierService.ts",
+      "current": {
+        "bytes": 24412,
+        "sha256": "03ac15c8d42938e0b2733c308005d4935255ad0cbdccd4c30fea0ba2ea88cc72",
+        "gitBlobSha1": "cc360b5fb1e85e3ef9744df8968eb8999726c5c6"
+      },
+      "predecessor": {
+        "bytes": 24124,
+        "sha256": "9c8e0b7c8920be25b4c13288c9774d2a99c4d878a46dde16f805f694df3f134d",
+        "gitBlobSha1": "6e8ac63c68ec2e9f85e7a59757279a9de3b86ec4"
+      },
+      "inverseEdits": [
+        {
+          "offset": 699,
+          "afterBytes": 72,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 23779,
+          "afterBytes": 626,
+          "beforeUtf8": "    const rows = await this.container.db\n      .update(storeOrder)\n      .set({ remark: normalized })\n      .where(\n        and(\n          eq(storeOrder.id, orderId),\n          eq(storeOrder.supplierId, supplierId),\n          eq(storeOrder.isSystemDel, 0),\n        ),\n      )\n      .returning({ id: storeOrder.id });\n    if (!rows[0]) throw new NotFoundException(\"订单不存在或不属于当前供应商\");\n"
         }
       ]
     },
@@ -4279,6 +4385,39 @@
       ]
     },
     {
+      "index": 4898,
+      "chunkStart": 4896,
+      "chunkEntriesSha256": "28945404afcac77b4f26067b0fd82ccec23b594901a35b3efe94f8a41fb4929e",
+      "file": "workers-ts/test/helpers/supplierOrderFilters.ts",
+      "current": {
+        "bytes": 5610,
+        "sha256": "2ce438f8abcea7b2bced70180f793dcdf2d92c3e86550db3757bd7c0162daefe",
+        "gitBlobSha1": "3b5b992a6be5db1d6010d3592b9e788f9a0416d0"
+      },
+      "predecessor": {
+        "bytes": 5493,
+        "sha256": "0c1d9821f2c92873d07cb17a4f8814bbedc58755ddfdf5503956cfe8111a4679",
+        "gitBlobSha1": "46393033e8c331f6183de6e6d5dd2c9902a8b3e7"
+      },
+      "inverseEdits": [
+        {
+          "offset": 109,
+          "afterBytes": 156,
+          "beforeUtf8": "import { storeOrder, storeOrderCartInfo, storeProduct, user, userAddress, storeSeckill, storeBargain, storeCombination } from '@/models/schema';\n"
+        },
+        {
+          "offset": 1025,
+          "afterBytes": 123,
+          "beforeUtf8": "    const extra = [user, userAddress, storeSeckill, storeBargain, storeCombination], dialect = new PgDialect();\n"
+        },
+        {
+          "offset": 4341,
+          "afterBytes": 95,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 5268,
       "chunkStart": 5248,
       "chunkEntriesSha256": "59468c64f0294a23600f3ee4cc33049ba1117a67d956b4bed62c1533c18f3736",
@@ -4348,6 +4487,49 @@
           "beforeUtf8": ""
         }
       ]
+    },
+    {
+      "index": 5706,
+      "chunkStart": 5696,
+      "chunkEntriesSha256": "0291d41eb0d4dcbc0134845dc3c614448b094e6042b84cc0dd6a7107f06162fd",
+      "file": "workers-ts/test/supplier-order-generations.test.ts",
+      "current": {
+        "bytes": 21682,
+        "sha256": "1353c81c5920e8bcd070d6628af66a4c0535308787f4d322d159b29535de28ca",
+        "gitBlobSha1": "92affda397f2defdacf6ce43f8c065b62c77dac8"
+      },
+      "predecessor": {
+        "bytes": 21587,
+        "sha256": "96fba9eae510b4d8bcc4cd6ee17a0e3dc7006deb2d8432516722583a8c570a80",
+        "gitBlobSha1": "161af0e7e48373f090555a7b9fbd58c82184f092"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4425,
+          "afterBytes": 95,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+        "current": {
+          "bytes": 21587,
+          "sha256": "96fba9eae510b4d8bcc4cd6ee17a0e3dc7006deb2d8432516722583a8c570a80",
+          "gitBlobSha1": "161af0e7e48373f090555a7b9fbd58c82184f092"
+        },
+        "predecessor": {
+          "bytes": 21579,
+          "sha256": "523ea520df7f3d5b3c867d51c747e760820df8faf5fb83551226561927779980",
+          "gitBlobSha1": "3b5a97f572a93c71f6bd311bc7dbc93d014ba764"
+        },
+        "inverseEdits": [
+          {
+            "offset": 9517,
+            "afterBytes": 14,
+            "beforeUtf8": "  });\n"
+          }
+        ]
+      }
     },
     {
       "index": 5741,

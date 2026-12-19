@@ -14,6 +14,7 @@ import { setTokenBucket } from "@/utils/cache";
 import { HttpApiException, NotFoundException, ValidateException } from "@/utils/errors";
 import { SupplierPermissionService } from "@/services/supplier/SupplierPermissionService";
 import { SupplierProductManagementService } from "@/services/supplier/SupplierProductManagementService";
+import { inSupplierDirectory } from './SupplierOrderArchiveVisibility';
 import { SupplierOrderReadService, type SupplierOrderQuery } from './SupplierOrderReadService';
 import { SupplierPickingSheetReadService } from './SupplierPickingSheetReadService';
 export { normalizeSupplierPickingSheetIds, projectPickingSheetCartItem, type PickingSheetCartSource } from './SupplierPickingSheetReadService';
@@ -611,18 +612,14 @@ export class SupplierService {
   async updateOrderRemark(supplierId: number, orderId: number, remark: string) {
     const normalized = remark.trim();
     if (normalized.length > 512) throw new ValidateException("备注不能超过 512 个字符");
-    const rows = await this.container.db
-      .update(storeOrder)
-      .set({ remark: normalized })
-      .where(
-        and(
-          eq(storeOrder.id, orderId),
-          eq(storeOrder.supplierId, supplierId),
-          eq(storeOrder.isSystemDel, 0),
-        ),
-      )
-      .returning({ id: storeOrder.id });
-    if (!rows[0]) throw new NotFoundException("订单不存在或不属于当前供应商");
+    const scope = and(eq(storeOrder.id, orderId), eq(storeOrder.supplierId, supplierId), eq(storeOrder.isSystemDel, 0));
+    await withTx(this.container, async tx => {
+      // Take the same order lock before checking for a concurrent archive.
+      const [row] = await tx.select({ id: storeOrder.id }).from(storeOrder).where(scope).for('update');
+      const changed = row && await tx.update(storeOrder).set({ remark: normalized })
+        .where(and(scope, inSupplierDirectory)).returning({ id: storeOrder.id });
+      if (!changed?.length) throw new NotFoundException("订单不存在或不属于当前供应商");
+    });
   }
 
 }
