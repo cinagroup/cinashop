@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/order/del/:id', group: 'order', key: 'order_delete.manage', label: '平台删除已取消的自营订单', method: 'DELETE' },
+  { path: '/adminapi/supplier/order/del/:id', group: 'order', key: 'supplier_order_delete.manage', label: '平台删除已取消的供应商订单', method: 'DELETE' },
   { path: '/adminapi/app/routine/:id', group: 'notification', key: 'routine_template_delete.manage', label: '删除停用且无关联的小程序订阅模板', method: 'DELETE' },
   { path: '/adminapi/app/wechat/template/:id', group: 'notification', key: 'wechat_template_delete.manage', label: '删除停用且无关联的公众号模板', method: 'DELETE' },
   { path: '/adminapi/order/order_dump/:order_id', group: 'waybill', key: 'waybill_label.view', label: '查看已签发自营电子面单' },
@@ -245,6 +247,11 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/order/del/:id', ['DELETE', 'order_delete.manage']],
+  ['/adminapi/order/dels', ['POST', 'order_delete.manage']],
+  ['/adminapi/order/batch/del_orders', ['POST', 'order_delete.manage']],
+  ['/adminapi/supplier/order/del/:id', ['DELETE', 'supplier_order_delete.manage']],
+  ['/adminapi/supplier/order/dels', ['POST', 'supplier_order_delete.manage']],
   ['/adminapi/app/wechat/kefu', ['POST', 'service_account_create.manage']],
   // Preserve the authenticated 410 retirement path on POST.
   ['/adminapi/refund/refund/:id', ['POST', 'refund.manage']],

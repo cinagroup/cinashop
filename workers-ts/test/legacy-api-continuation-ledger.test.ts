@@ -250,6 +250,21 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1].trim()).toBe("Route::get('" + path + "/:id', '" + target + "')->option(['real_name' => '" + label + "']);");
     expect(snapshot.surfaces.admin.addedExecutable['GET ' + url]).toBe('AdminLegacyDiyDefaults.' + handler);
   }
+  for (const [method, path, action, line, label] of [
+    ['DELETE', 'order/del/:id', 'remove', 1396, '删除订单单个'],
+    ['POST', 'order/dels', 'batch', 1398, '批量删除订单'],
+    ['POST', 'order/batch/del_orders', 'batch', 1440, '订单批量删除'],
+    ['DELETE', 'supplier/order/del/:id', 'removeSupplier', 2515, '删除订单单个'],
+    ['POST', 'supplier/order/dels', 'supplierBatch', 2517, '批量删除订单'],
+  ] as const) {
+    const url = '/adminapi/' + path;
+    const target = (path.startsWith('supplier/') ? 'v1.supplier' : 'v1.order') + '.StoreOrder/'
+      + (method === 'DELETE' ? 'del' : 'del_orders');
+    expect(routes.admin.find(row => row.method === method && row.path === url)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('" + path.split('order/')[1] + "', '" + target + "')");
+    expect(lines[line - 1]).toContain("'real_name' => '" + label + "'");
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + url]).toBe('AdminLegacyOrderDeletion.' + action);
+  }
   const saveDiy = '/adminapi/diy/save/[:id]';
   expect(routes.admin.find(row => row.method === 'POST' && row.path === saveDiy)).toMatchObject({ line: 538, target: 'v1.diy.Diy/saveData' });
   expect(lines[537].trim()).toBe("Route::post('save/[:id]', 'v1.diy.Diy/saveData')->option(['real_name' => '添加DIY模板']);");

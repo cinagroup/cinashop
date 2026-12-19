@@ -94,6 +94,7 @@ import * as AdminLegacyBrokerageRates from '@/controllers/api/v1/AdminLegacyBrok
 import * as AdminLegacyIntegralSettings from '@/controllers/api/v1/AdminLegacyIntegralSettingsController';
 import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
+import * as AdminLegacyOrderDeletion from '@/controllers/api/v1/AdminLegacyOrderDeletionController';
 import * as AdminLegacyOrderDistribution from '@/controllers/api/v1/AdminLegacyOrderDistributionController';
 import * as AdminLegacyOrderRefusal from '@/controllers/api/v1/AdminLegacyOrderRefusalController';
 import * as AdminLegacyRemark from '@/controllers/api/v1/AdminLegacyRemarkController';
@@ -721,6 +722,11 @@ adminapiRoutes.get('/order/scan_detail/:id', AdminOfflineOrder.privateResponse, 
 adminapiRoutes.get("/order/chart", adminAuth, AdminCrud.adminOrderChart);
 adminapiRoutes.get("/order/distribution_info", privateExactAdminRead, adminAuth, AdminLegacyOrderPickingSheet.preview);
 adminapiRoutes.get("/order/list", adminAuth, AdminCrud.adminOrderList);
+adminapiRoutes.delete("/order/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDeletion.remove);
+adminapiRoutes.post("/order/dels", privateExactAdminWrite, adminAuth, AdminLegacyOrderDeletion.batch);
+adminapiRoutes.post("/order/batch/del_orders", privateExactAdminWrite, adminAuth, AdminLegacyOrderDeletion.batch);
+adminapiRoutes.delete("/supplier/order/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDeletion.removeSupplier);
+adminapiRoutes.post("/supplier/order/dels", privateExactAdminWrite, adminAuth, AdminLegacyOrderDeletion.supplierBatch);
 adminapiRoutes.get("/order/detail/:id", adminAuth, AdminCrud.adminOrderDetail);
 adminapiRoutes.get("/order/info/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.info);
 adminapiRoutes.get("/order/split_order/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.split);
