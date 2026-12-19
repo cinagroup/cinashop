@@ -196,6 +196,17 @@ export function projectProviderReaderWiring(file: string, source: string): strin
 
 /** Input to the November operations/transport proofs after their newer, independently checked layers. */
 export function projectProviderHistoricalInput(file: string, source: string): string {
+  // Reconstruct the complete pre-shipment provider before the original transport inverse.
+  if (file === 'workers-ts/src/services/waybill/CrmebOnePassWaybillProvider.ts') {
+    const data = readFileSync(resolve(import.meta.dirname, '../fixtures/app-legacy-operations-predecessors-20261211.json'));
+    type Member = Omit<Row, 'inverseEdits'> & { index: number; inverseEdits: {offset: number; afterBytes: number; beforeUtf8: string}[] };
+    const members = (JSON.parse(decode(data)) as {members: Member[]}).members.filter(member => member.file === file);
+    if (members.length !== 1 || members[0].index !== 3749 || sha(Buffer.from(JSON.stringify(members[0]))) !== 'cb8383ea66eb6ed04db1ee7bb0059ef2862a8b08a8f42831f96e6e03081dfdab')
+      throw Error('Shipment provider predecessor differs');
+    const member = members[0];
+    source = reverse({ ...member, inverseEdits: member.inverseEdits.map(edit =>
+      ({ start: edit.offset, removeBytes: edit.afterBytes, restoreUtf8: edit.beforeUtf8 })) }, source);
+  }
   // The capacity test reaches this provider readport as physical source;
   // restore its exact D288 image once before applying the older provider proof.
   if (file === 'workers-ts/test/ci-gate-capacity.test.ts')

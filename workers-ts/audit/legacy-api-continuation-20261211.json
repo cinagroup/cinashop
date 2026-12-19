@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "a6c8fde919f5015f27ac80ce24c34bf94a46bff2532c3d1eb23e05018fe9d01b",
+  "adminRoutesSha256": "211026be35da62d2f6bd4f839921983f12f061f10e468c5e0d1378bddf385adf",
   "supplierRoutesSha256": "0d1132ce41106b868914b394f7229824c4a4f28fb9967ef3805f5b8db65451fd",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3614,
-    "matched": 1658,
-    "executableMatched": 1637,
+    "ts": 3616,
+    "matched": 1660,
+    "executableMatched": 1639,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 230
+    "actionableMissing": 228
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1685,
-        "matched": 949,
-        "executableMatched": 934,
+        "ts": 1687,
+        "matched": 951,
+        "executableMatched": 936,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 204
+        "actionableMissing": 202
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -295,6 +295,7 @@
         "GET /adminapi/order/invoice/chart": "AdminInvoice.chart",
         "GET /adminapi/order/invoice/list": "AdminInvoice.list",
         "GET /adminapi/order/invoice_order_info/:id": "AdminInvoice.orderInfo",
+        "GET /adminapi/order/kuaidi_coms": "AdminLegacyMerchantShipment.catalog",
         "GET /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.form",
         "GET /adminapi/order/order_dump/:order_id": "AdminIssuedWaybill.self",
         "GET /adminapi/order/print/:id": "AdminLegacyOrderPrint.submit",
@@ -479,6 +480,7 @@
         "POST /adminapi/order/batch/del_orders": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/dels": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
+        "POST /adminapi/order/price": "AdminLegacyMerchantShipment.price",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
         "POST /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.save",
         "POST /adminapi/setting/group": "AdminLegacyGroupCatalog.create",
@@ -660,7 +662,6 @@
         "GET /adminapi/notify/sms/temp/create",
         "GET /adminapi/order/delivery_order/cancelForm/:id",
         "GET /adminapi/order/hand/batch_delivery",
-        "GET /adminapi/order/kuaidi_coms",
         "GET /adminapi/order/refund_integral/:id",
         "GET /adminapi/order/write/form/:id",
         "GET /adminapi/product/copy_config",
@@ -744,7 +745,6 @@
         "POST /adminapi/order/open/refund/:id",
         "POST /adminapi/order/other/batch_delivery",
         "POST /adminapi/order/pay_offline/:id",
-        "POST /adminapi/order/price",
         "POST /adminapi/order/shipment_cancel_order/:id",
         "POST /adminapi/order/write",
         "POST /adminapi/order/write/form/:id",
@@ -847,9 +847,6 @@
           "PUT /adminapi/setting/config/storage/status/:id",
           "PUT /adminapi/setting/config/storage/synch/:type"
         ],
-        "admin-order-legacy-detail-reads.md": [
-          "GET /adminapi/order/kuaidi_coms"
-        ],
         "admin-wechat-kefu-legacy-evidence.md": [
           "GET /adminapi/app/wechat/kefu/chat_list",
           "GET /adminapi/app/wechat/kefu/login/:id",
@@ -924,7 +921,6 @@
           "POST /adminapi/order/open/refund/:id",
           "POST /adminapi/order/other/batch_delivery",
           "POST /adminapi/order/pay_offline/:id",
-          "POST /adminapi/order/price",
           "POST /adminapi/order/shipment_cancel_order/:id",
           "POST /adminapi/order/write",
           "POST /adminapi/order/write/form/:id",

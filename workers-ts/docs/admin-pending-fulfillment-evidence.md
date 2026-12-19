@@ -63,6 +63,8 @@
 
 ## 价格、收款、开票及订单编辑
 
+第一百一十六批从签入的 Express 服务核实第 1328 和 1332 行的[商家寄件目录与询价](admin-legacy-merchant-shipment.md)。以下各表保留接入前的记录。
+
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
 | 1332 | `POST /adminapi/order/price` | 目标是 `StoreOrder/getPrice`。移动[绝对改价](php-ts-admin-unpaid-price-proof-20261113.md)是另一动作 `admin.order.StoreOrder/price`，以 `order_id` 和 `price` 改写未付订单。缺本入口询价还是改价、商品范围、费用参数与返回明细，不调用写服务代替。 |
@@ -116,7 +118,7 @@
 | 1378、1380、2523、2525 | `GET /adminapi/order/distribution/:id`<br>`PUT /adminapi/order/distribution/:id`<br>`GET /adminapi/supplier/order/distribution/:id`<br>`PUT /adminapi/supplier/order/distribution/:id` | [旧供应商配送表单](../test/fixtures/php-admin-source/src/api/supplier.js#L303)确认 GET。[供应商自身修订合同](php-ts-supplier-order-distribution-20261019.md)限制已发货叶子包裹，需 `expected_revision` 及与履约通道匹配的字段。平台代修缺相应的签名范围、部分履约状态、面单与配送员限制，不能借用供应商身份或返回无保存端的表单。 |
 | 1442、2455 | `PUT /adminapi/order/deliver_remind/:supplier_id/:id`<br>`PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id` | [旧提醒调用](../test/fixtures/php-admin-source/src/api/supplier.js#L88)仅传 `supplier_id,id`。两个 URL 指向同一供应商动作。缺待发资格、真正通知对象、模板和渠道、冷却窗口及两入口共用防重记录，不用写日志冒充成功送达。 |
 | 1436、2501、1438 | `GET /adminapi/order/hand/batch_delivery`<br>`GET /adminapi/supplier/order/hand/batch_delivery`<br>`POST /adminapi/order/other/batch_delivery` | [旧批量页面](../scripts/admin-user-order-frontend-parity-audit.ts#L115)及[历史任务类别](../src/services/system/LegacyRuntimeCatalogService.ts)可证存在批量处理。缺手工 GET 的文件或执行语义、其他批量 POST 的输入格式、逐单授权与失败恢复边界。历史任务不能当成可重新执行的指令。 |
-| 1330 | `POST /adminapi/order/shipment_cancel_order/:id` | `shipmentCancelOrder` 不能仅按名称对应同城取消或面单撤销。[面单流程](../src/services/waybill/OrderWaybillJobService.ts)有独立的签发与结果确认。缺可取消业务实体、承运商回执、退款费用和超时恢复规则。 |
+| 1330 | `POST /adminapi/order/shipment_cancel_order/:id` | `shipmentCancelOrder` 不能仅按名称对应同城取消或面单撤销。[面单流程](../src/services/waybill/OrderWaybillJobService.ts)有独立的签发与结果确认。[一号通 SDK](../audit/express-author-source-binding-20261026.json#L70) 第 117 至 125 行使用 `task_id` 和 `order_id`。仍缺本地订单到这两个外部标识的映射、承运商回执、退款费用和超时恢复规则。 |
 | 1450、1451、1452 | `GET /adminapi/order/delivery_order/cancelForm/:id`<br>`POST /adminapi/order/delivery_order/cancel/:id`<br>`DELETE /adminapi/order/delivery_order/:id` | [同城读取](admin-city-delivery-records-legacy-contract.md)中的 ID 是发单尝试记录。[取消复核](admin-city-delivery-cancellation-contract-review-20261001.md)明确渠道的可取消时点、理由与收费方式各异，尚缺锁价、账户、超时恢复与原单状态回退依据。删除另缺在途回调及费用证据保留规则。不能通过隐藏记录实现取消，表单也不能直接给出零费用。 |
 | 1396、2515、1398、1440、2517 | `DELETE /adminapi/order/del/:id`<br>`DELETE /adminapi/supplier/order/del/:id`<br>`POST /adminapi/order/dels`<br>`POST /adminapi/order/batch/del_orders`<br>`POST /adminapi/supplier/order/dels` | [平台详情](admin-order-legacy-detail-reads.md)过滤买家删除与系统删除，[供应商记录](supplier-order-generations.md)的历史可见性不同。两条自营批量 POST 均指向 `del_orders`。第一百一十三批按安装库的平台删除标志和现行取消记录接入[单条和批量平台删除](admin-legacy-order-deletion.md)，仅允许已取消的独立未付单。已付款、拆分单及原 PHP 批次协议仍待核实。 |
 

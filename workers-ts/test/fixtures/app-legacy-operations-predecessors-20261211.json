@@ -2978,6 +2978,59 @@
       ]
     },
     {
+      "index": 3749,
+      "chunkStart": 3744,
+      "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+      "file": "workers-ts/src/services/waybill/CrmebOnePassWaybillProvider.ts",
+      "current": {
+        "bytes": 18849,
+        "sha256": "edf920d32cd56f5d14f864e165e11647f37d2836b578df352aac730010338026",
+        "gitBlobSha1": "f3eeff7ea89c75d153fdb1c63f6815a1f5e3fbb4"
+      },
+      "predecessor": {
+        "bytes": 17229,
+        "sha256": "fd697b69321d8474916a566fe77f732fc9124eba14c5751b23ac853d872e9780",
+        "gitBlobSha1": "5d58f0b9edc1d1a50aacfa5f20527810421cdcc5"
+      },
+      "inverseEdits": [
+        {
+          "offset": 17229,
+          "afterBytes": 1620,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+        "current": {
+          "bytes": 17229,
+          "sha256": "fd697b69321d8474916a566fe77f732fc9124eba14c5751b23ac853d872e9780",
+          "gitBlobSha1": "5d58f0b9edc1d1a50aacfa5f20527810421cdcc5"
+        },
+        "predecessor": {
+          "bytes": 17035,
+          "sha256": "c279aa2336b37c0a091aa5207c00c44cfb9d9b1265c619efa07bdd6cd2fe744c",
+          "gitBlobSha1": "fa2df2da790246da774c8170ef9d8a77ba45c32b"
+        },
+        "inverseEdits": [
+          {
+            "offset": 2982,
+            "afterBytes": 192,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 4320,
+            "afterBytes": 26,
+            "beforeUtf8": "      redirect: \"error\",\n"
+          },
+          {
+            "offset": 4983,
+            "afterBytes": 26,
+            "beforeUtf8": "      redirect: \"error\",\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 3767,
       "chunkStart": 3744,
       "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",

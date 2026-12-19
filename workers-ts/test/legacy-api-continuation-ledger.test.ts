@@ -288,6 +288,16 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1].trim()).toBe("Route::put('take/:id', '" + target + "')->name('StoreOrderTakeDelivery')->option(['real_name' => '确认收货']);");
     expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyOrderReceipt.' + action);
   }
+  for (const [line, method, name, target, label, handler] of [
+    [1328, 'GET', 'kuaidi_coms', 'getKuaidiComs', '获取快递信息', 'catalog'],
+    [1332, 'POST', 'price', 'getPrice', '获取商家寄件金额', 'price'],
+  ] as const) {
+    const url = '/adminapi/order/' + name, action = 'v1.order.StoreOrder/' + target;
+    expect(routes.admin.find(row => row.method === method && row.path === url)).toMatchObject({ line, target: action });
+    expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('" + name + "', '" + action + "')");
+    expect(lines[line - 1]).toContain("'real_name' => '" + label + "'");
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + url]).toBe('AdminLegacyMerchantShipment.' + handler);
+  }
   const saveDiy = '/adminapi/diy/save/[:id]';
   expect(routes.admin.find(row => row.method === 'POST' && row.path === saveDiy)).toMatchObject({ line: 538, target: 'v1.diy.Diy/saveData' });
   expect(lines[537].trim()).toBe("Route::post('save/[:id]', 'v1.diy.Diy/saveData')->option(['real_name' => '添加DIY模板']);");
@@ -325,4 +335,31 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("'real_name' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable).toHaveProperty('GET ' + url);
   }
+});
+
+it('binds merchant shipment inquiries to the shipping SDK and the desktop order client', () => {
+  function source(name: string, file: string, digest: string) {
+    const proof = JSON.parse(decoder.decode(read('audit/' + name + '-author-source-binding-20261026.json'))) as {
+      PHP_sources: { file: string; raw_utf8: string; bytes: number; sha256: string }[];
+    };
+    const sources = proof.PHP_sources.filter(source => source.file === file);
+    expect(sources).toHaveLength(1);
+    const [row] = sources;
+    expect(row.sha256).toBe(digest);
+    expect(Buffer.byteLength(row.raw_utf8)).toBe(row.bytes);
+    expect(sha(Buffer.from(row.raw_utf8))).toBe(digest);
+    return row.raw_utf8.split('\n').map(line => line.trim());
+  }
+  const client = source('delivery', 'view/admin/src/api/order.js', '840da69ab157925b165b2f184eee632bf5376a254c3e0745ba538121037b38b3');
+  expect(client.slice(682, 686)).toEqual(['export function orderBusinessApi() {', 'return request({', 'url: `/order/kuaidi_coms`,', "method: 'get'"]);
+  expect(client.slice(694, 699)).toEqual(['export function orderPriceApi(data) {', 'return request({', 'url: `/order/price`,', "method: 'post',", 'data']);
+  const sdk = source('express', 'crmeb/services/express/storage/Express.php', 'e3c1ecf0273b3363a92c2b1f6585256fddd65701e12275930ffad4faea8a13a9');
+  expect(sdk[35]).toBe("const SHIPMENT_KUAIDI_NUMS = 'v2/shipment/get_kuaidi_coms';");
+  expect(sdk[43]).toBe("const SHIPMENT_PRICE = 'v2/shipment/price';");
+  expect(sdk[64]).toBe("$list = $this->accessToken->httpRequest(self::SHIPMENT_KUAIDI_NUMS, [], 'GET');");
+  expect(sdk.slice(65, 74)).toContain("$value['title'] = $item['label'] . '模版' . $num;");
+  expect(sdk.slice(164, 173).flatMap(row => /^'([^']+)' =>/u.exec(row)?.[1] ?? [])).toEqual([
+    'kuaidicom', 'send_address', 'address', 'weight', 'service_type',
+  ]);
+  expect(sdk[173]).toBe('return $this->accessToken->httpRequest(self::SHIPMENT_PRICE, $param);');
 });
