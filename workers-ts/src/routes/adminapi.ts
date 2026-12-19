@@ -79,6 +79,7 @@ import * as AdminLegacyOrderExport from '@/controllers/api/v1/AdminLegacyOrderEx
 import * as AdminDivisionOrderExport from '@/controllers/api/v1/AdminDivisionOrderExportController';
 import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutController';
 import * as AdminCopyrightSettings from '@/controllers/api/v1/AdminCopyrightSettingsController';
+import * as AdminLoginBranding from '@/controllers/api/v1/AdminLoginBrandingController';
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
 import * as AdminPresentation from '@/controllers/api/v1/AdminLegacyPresentationController';
 import * as AdminLegacyCityDeliveryForm from '@/controllers/api/v1/AdminLegacyCityDeliveryFormController';
@@ -308,6 +309,7 @@ for (const path of ['/product/generate_attr/*', '/product/product/:id', '/produc
 }
 // ─── 登录 (无 auth) ─────────────────────────────────────────
 adminapiRoutes.post("/login", AdminController.adminLogin);
+adminapiRoutes.get("/login/info", privateExactAdminRead, AdminLoginBranding.info);
 // 是否启用滑块验证码 (返回 false 则前端跳过滑块直接登录)
 adminapiRoutes.post("/is_captcha", (c) =>
   c.json({ status: 200, msg: "ok", data: { is_captcha: false } }),

@@ -2,7 +2,7 @@
 
 按[旧路由快照](../audit/legacy-route-authority.json)的请求方法和完整路径核对。第九批后，管理端通用组在[逐项清单](../audit/legacy-api-continuation-20261211.json)中还有 40 项，另有 8 项 ERP 静态漏扫。下面列明业务证据和仍需验证的效果。所有组均保留在原待补数内，未变更退役和占位分类。
 
-第十四批新增[本地渠道分类](admin-legacy-work-channel-category.md)的两个表单及三项写入，本组余 35 项。渠道码批量归类及第十五批的五项历史查询原属其他企微组。第六十三批接入[本人菜单搜索和待办提醒](admin-legacy-header.md#本人菜单搜索与待办提醒)两项，本组余 33 项。下表保留当时的分组与证据。
+第十四批新增[本地渠道分类](admin-legacy-work-channel-category.md)的两个表单及三项写入，本组余 35 项。渠道码批量归类及第十五批的五项历史查询原属其他企微组。第六十三批接入[本人菜单搜索和待办提醒](admin-legacy-header.md#本人菜单搜索与待办提醒)两项，本组余 33 项。第六十八批接入[历史客户计数](admin-legacy-work-client-count.md)，余 32 项。第九十六批接入[登录页展示](#登录页展示)，本组余 31 项。下表保留当时的分组与证据。
 
 ## 管理端通用组
 
@@ -22,7 +22,7 @@
 
 ## 登录页展示的证据边界
 
-[供应商登录信息](../src/controllers/supplier/SupplierController.ts#L206)与后台同为 Login/info。[当前后台登录页](../../view/admin-ts/src/pages/Login.vue#L69)从[公开站点配置](../src/services/system/PublicBrandingService.ts#L93)读取轮播图、站点名、登录标志和图标。两者未确认旧后台登录前的完整返回值，尤其是上传额度、站点地址、验证挑战和授权信息。未复制供应商默认值，也未改变登录前可读范围或已登录路由的鉴权测试。
+[供应商登录信息](../src/controllers/supplier/SupplierController.ts#L206)与后台同为 Login/info。[当前后台登录页](../../view/admin-ts/src/pages/Login.vue#L69)从[公开站点配置](../src/services/system/PublicBrandingService.ts#L93)读取轮播图、站点名、登录标志和图标。两者未确认旧后台登录前的完整返回值，尤其是上传额度、站点地址、验证挑战和授权信息。第九十六批仅投影现行已公开的登录页展示字段。未复制供应商默认值，未扩大登录前可见的配置范围。已登录路由仍逐条验证鉴权。
 
 ## ERP 的八条静态缺项
 
@@ -40,3 +40,11 @@
 同一测试另用固定合成连接和外部响应替身运行签名查询、请求解析、事实投影、真实 SQL 操作回执与库存事务。隔离 PGlite 的原始结果数组包含驱动提供的 `count` 元数据。原来 SKU 身份的最终比较把它带进严格 JSON 检查，匹配的库存更新也会以 400“ERP JSON 数组无效”回滚。现由查询边界复制完整有序行集合，保留每项的主键、商品 ID 与编码，再按原比较规则复核。没有放宽外部 JSON 检查或跳过最终身份比较。
 
 验证包括跨店拒绝、重复 SKU、数量不一致待核、库存与累计库存、商品总数、单笔流水、已完成重放与冲突重放。发货、取消和退仓在重复回调后仍各有一条待核回执，未记作业务完成。该测试未验证原生 PG16 的跨连接锁、连接注册和服务商实际响应。库存修复属于既有运行时入口，不增加静态路由数。
+
+## 登录页展示
+
+[原路由清单](../audit/legacy-route-authority.json#L4282)第 38 行指向 `Login/info`。[已签入的路由正文](../audit/bargain-records-source-binding-20261027.json)将它放在无需授权的接口组，并注明“后台登录页面数据”。未取得旧响应样本。[现有登录页](../../view/admin-ts/src/pages/Login.vue#L71)从公开品牌配置消费五个字段，兼容入口只输出这五个字段，原调用地址不变。
+
+* [GET /adminapi/login/info](../src/controllers/api/v1/AdminLoginBrandingController.ts) 不要求登录，不消费会话或签发登录凭据。HEAD 同权。拒绝查询、正文、目标账号和商户选择，不接受写方法。响应禁止缓存。
+* 单条只读查询仅取平台的六个展示配置，按排序和 ID 降序取各键首条。`site_name` 限 100 字，`login_logo`、`site_logo_square`、`ico_path` 为单项图片，`admin_login_slide` 去重后最多五张。`site_url` 只用于旧图片路径的站点来源。仅规范附件编号由现有[附件服务](../src/services/system/AttachmentService.ts)签名。禁用外部调用，不允许请求选择或签名资源。缺少合法展示值返回空串或空列表，查询或签名失败返回 503。
+* [HTTP 测试](../test/admin-login-branding-http.test.ts)使用合成配置验证门店隔离、重复配置、无效素材、额外输入和签名失败。[鉴权测试](../test/admin-legacy-live-handlers.test.ts)固定新增公开路径、方法和处理器，并保留此前 454 条受保护入口的整体摘要、身份中间件和无凭证拒绝断言。该读取不决定是否需要滑块、短信或其他登录验证。

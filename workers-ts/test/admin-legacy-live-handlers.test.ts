@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { info as loginInfo } from '@/controllers/api/v1/AdminLoginBrandingController';
+import { privateExactAdminRead } from '@/middleware/private-exact-admin-read';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Hono } from 'hono';
@@ -16,13 +19,24 @@ const targets = new Map([
   ['/adminapi/user/member_batch/set_value/:id', '?field=status&value=1'],
   ['/adminapi/user/member_ship/set_ship_status', '?id=1&is_del=0'],
 ]);
-const additions = Object.entries(ledger.surfaces.admin.addedExecutable);
+// Only the pre-login display action from the anonymous Login group (line 38)
+// is public. Pin the complete authenticated inventory across its introduction.
+const branding = 'GET /adminapi/login/info';
+const additions = Object.entries(ledger.surfaces.admin.addedExecutable).filter(([key]) => key !== branding);
+it('keeps all 454 protected actions and binds only the exact public login display read', () => {
+  expect(additions).toHaveLength(454);
+  expect(createHash('sha256').update(JSON.stringify([...additions].sort())).digest('hex'))
+    .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');
+  expect(ledger.surfaces.admin.addedExecutable[branding]).toBe('AdminLoginBranding.info');
+  const routes = adminapiRoutes.routes.filter(row => row.path === '/login/info');
+  expect(routes.map(row => [row.method, row.handler])).toStrictEqual([['GET',privateExactAdminRead],['GET',loginInfo]]);
+});
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 app.onError(errorHandler);
 app.route('/adminapi', adminapiRoutes);
 const adminAuth = adminapiRoutes.routes.find(route => route.method === 'GET' && route.path === '/order/list')!.handler;
 
-it('binds each recorded operation to the shared authentication middleware followed by a callable handler', () => {
+it('binds each protected operation to the shared authentication middleware followed by a callable handler', () => {
   expect(typeof adminAuth).toBe('function');
   expect(additions.length).toBeGreaterThan(0);
   for (const [key, name] of additions) {
@@ -37,7 +51,7 @@ it('binds each recorded operation to the shared authentication middleware follow
   }
 });
 
-it('rejects each live request without an Admin token before opening any business or network session', async () => {
+it('rejects each protected live request without an Admin token before opening any business or network session', async () => {
   const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No network'));
   try {
     for (const [key] of additions) {
