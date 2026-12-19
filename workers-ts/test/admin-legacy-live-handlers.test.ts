@@ -70,16 +70,18 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   const setDefault = 'GET /adminapi/diy/set_default_data/:id', recover = 'GET /adminapi/diy/recovery/:id';
   expect(ledger.surfaces.admin.addedExecutable[setDefault]).toBe('AdminLegacyDiyDefaults.setDefault');
   expect(ledger.surfaces.admin.addedExecutable[recover]).toBe('AdminLegacyDiyDefaults.recover');
-  const orderDeletion = new Map([
+  const orderMutations = new Map([
+    ['PUT /adminapi/order/take/:id', 'AdminLegacyOrderReceipt.take'],
+    ['PUT /adminapi/supplier/order/take/:id', 'AdminLegacyOrderReceipt.takeSupplier'],
     ['DELETE /adminapi/order/del/:id', 'AdminLegacyOrderDeletion.remove'],
     ['POST /adminapi/order/dels', 'AdminLegacyOrderDeletion.batch'],
     ['POST /adminapi/order/batch/del_orders', 'AdminLegacyOrderDeletion.batch'],
     ['DELETE /adminapi/supplier/order/del/:id', 'AdminLegacyOrderDeletion.removeSupplier'],
     ['POST /adminapi/supplier/order/dels', 'AdminLegacyOrderDeletion.supplierBatch'],
   ]);
-  for (const [key, handler] of orderDeletion) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(484);
-  const original = additions.filter(([key]) => !orderDeletion.has(key) && key !== daily && !delivery.has(key)
+  for (const [key, handler] of orderMutations) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(486);
+  const original = additions.filter(([key]) => !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

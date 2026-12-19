@@ -86,6 +86,8 @@
 
 ## 核销与确认收货
 
+第一百一十五批按[平台确认收货合同](admin-legacy-order-receipt.md)接入第 1350 和 2485 行的 PUT。以下保留原始缺项。
+
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
 | 1340、2527 | `POST /adminapi/order/write`<br>`POST /adminapi/supplier/order/write` | [批次通知复核](php-ts-writeoff-batch-notices-20261103.md)明确 `write_order` 走旧路径，触发器与新批次不同。缺旧正文、码或会员身份、隐式全选、部分核销及佣金与通知约定。不能绑定到现代批次核销。 |

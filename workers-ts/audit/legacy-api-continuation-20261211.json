@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "b213c37bb8b9596955233fc93baaef36800249edcbc50cb51f3826a715ec31a2",
+  "adminRoutesSha256": "a6c8fde919f5015f27ac80ce24c34bf94a46bff2532c3d1eb23e05018fe9d01b",
   "supplierRoutesSha256": "0d1132ce41106b868914b394f7229824c4a4f28fb9967ef3805f5b8db65451fd",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3612,
-    "matched": 1656,
-    "executableMatched": 1635,
+    "ts": 3614,
+    "matched": 1658,
+    "executableMatched": 1637,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 232
+    "actionableMissing": 230
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1683,
-        "matched": 947,
-        "executableMatched": 932,
+        "ts": 1685,
+        "matched": 949,
+        "executableMatched": 934,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 206
+        "actionableMissing": 204
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -546,6 +546,7 @@
         "PUT /adminapi/marketing/seckill/time/set_status/:id/:status": "AdminSeckillTime.legacyStatus",
         "PUT /adminapi/order/distribution/:id": "AdminLegacyOrderDistribution.save",
         "PUT /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.save",
+        "PUT /adminapi/order/take/:id": "AdminLegacyOrderReceipt.take",
         "PUT /adminapi/product/category/set_category/:id": "AdminProductCategories.quickEdit",
         "PUT /adminapi/product/product/product_show": "AdminLegacyProductSelection.show",
         "PUT /adminapi/product/product/product_unshow": "AdminLegacyProductSelection.hide",
@@ -574,6 +575,7 @@
         "PUT /adminapi/supplier/order/distribution/:id": "AdminLegacyOrderDistribution.supplierSave",
         "PUT /adminapi/supplier/order/no_refund/:id": "AdminLegacyOrderRefusal.supplierSave",
         "PUT /adminapi/supplier/order/remark/:id": "AdminLegacyRemark.supplierOrder",
+        "PUT /adminapi/supplier/order/take/:id": "AdminLegacyOrderReceipt.takeSupplier",
         "PUT /adminapi/supplier/order/update/:id": "AdminSupplierOrderEdit.update",
         "PUT /adminapi/supplier/refund/remark/:id": "AdminLegacyRemark.supplierRefund",
         "PUT /adminapi/user/save_give_level/:id": "AdminLegacyUserLevelGrant.save",
@@ -787,7 +789,6 @@
         "PUT /adminapi/order/refund/:id",
         "PUT /adminapi/order/refund_integral/:id",
         "PUT /adminapi/order/split_delivery/:id",
-        "PUT /adminapi/order/take/:id",
         "PUT /adminapi/order/write_update/:order_id",
         "PUT /adminapi/refund/refund/:id",
         "PUT /adminapi/serve/sms/sign",
@@ -799,7 +800,6 @@
         "PUT /adminapi/supplier/order/refund/:id",
         "PUT /adminapi/supplier/order/refund_integral/:id",
         "PUT /adminapi/supplier/order/split_delivery/:id",
-        "PUT /adminapi/supplier/order/take/:id",
         "PUT /adminapi/supplier/order/write_update/:order_id",
         "PUT /adminapi/supplier/refund/refund/:id",
         "PUT /adminapi/system/backup/backup",
@@ -936,7 +936,6 @@
           "PUT /adminapi/order/refund/:id",
           "PUT /adminapi/order/refund_integral/:id",
           "PUT /adminapi/order/split_delivery/:id",
-          "PUT /adminapi/order/take/:id",
           "PUT /adminapi/order/write_update/:order_id",
           "PUT /adminapi/refund/refund/:id",
           "PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id",
@@ -944,7 +943,6 @@
           "PUT /adminapi/supplier/order/refund/:id",
           "PUT /adminapi/supplier/order/refund_integral/:id",
           "PUT /adminapi/supplier/order/split_delivery/:id",
-          "PUT /adminapi/supplier/order/take/:id",
           "PUT /adminapi/supplier/order/write_update/:order_id",
           "PUT /adminapi/supplier/refund/refund/:id"
         ],

@@ -279,6 +279,15 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("'real_name' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + url]).toBe('AdminLegacyOrderDeletion.' + action);
   }
+  for (const [path, action, line, target] of [
+    ['order', 'take', 1350, 'v1.order.StoreOrder/take_delivery'],
+    ['supplier/order', 'takeSupplier', 2485, 'v1.supplier.StoreOrder/take_delivery'],
+  ] as const) {
+    const url = '/adminapi/' + path + '/take/:id';
+    expect(routes.admin.find(row => row.method === 'PUT' && row.path === url)).toMatchObject({ line, target });
+    expect(lines[line - 1].trim()).toBe("Route::put('take/:id', '" + target + "')->name('StoreOrderTakeDelivery')->option(['real_name' => '确认收货']);");
+    expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyOrderReceipt.' + action);
+  }
   const saveDiy = '/adminapi/diy/save/[:id]';
   expect(routes.admin.find(row => row.method === 'POST' && row.path === saveDiy)).toMatchObject({ line: 538, target: 'v1.diy.Diy/saveData' });
   expect(lines[537].trim()).toBe("Route::post('save/[:id]', 'v1.diy.Diy/saveData')->option(['real_name' => '添加DIY模板']);");

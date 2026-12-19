@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
 import { AdminLegacyOrderReadService } from '@/services/admin/AdminLegacyOrderReadService';
+import { receiptPreview } from './AdminLegacyOrderReceiptController';
 import { deletionPreview } from './AdminLegacyOrderDeletionController';
 import { jsonOk } from '@/utils/json';
 
@@ -23,6 +24,7 @@ async function response(c: C, action: 'info' | 'split' | 'splitCart') {
 }
 
 export function info(c: C) {
+  if (c.req.query('action') === 'take') return receiptPreview(c, 'platform');
   if (c.req.query('action') === 'delete') return deletionPreview(c, 'platform');
   return response(c, 'info');
 }
