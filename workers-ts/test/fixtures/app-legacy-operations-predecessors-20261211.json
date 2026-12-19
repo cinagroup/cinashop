@@ -3,6 +3,34 @@
   "predecessorTree": "730350879f2defda205f37cd765ea88b9aaa7a80",
   "members": [
     {
+      "index": 1819,
+      "chunkStart": 1792,
+      "chunkEntriesSha256": "e281c37ac27ab077af6d796dc973516efe61a28580b29a3e618dcbf8e814e624",
+      "file": "workers-ts/docs/admin-product-category-catalog-20261013.md",
+      "current": {
+        "bytes": 13356,
+        "sha256": "beee8603cab8c9d62ea0eb0c44c9b0c876d969501a5880122dad847fc3849326",
+        "gitBlobSha1": "3883325bf57e00c3eb806af962db50ff4142c0e5"
+      },
+      "predecessor": {
+        "bytes": 11092,
+        "sha256": "4e04c84829e8335f5ef255de3be8951b30c4adb3c8d437d810f40b542aca7cd9",
+        "gitBlobSha1": "e7a82b98d18b2891306a8ccb73f5b790de636562"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2021,
+          "afterBytes": 644,
+          "beforeUtf8": "`PUT product/category/set_category/:id` remains open. The readable child controller has no such method; its ancestor `crmeb/basic/BaseController.php` is loader-encrypted. No guessed mutation is registered and numeric opaque menu 175 grants no capability. This is not a retirement finding. Exact helper bytes of the PHP generic `create_form` / `sort_list_tier` are not asserted; the readable component/service and first-party consumption establish the fields used here. `vendor/xaboy/form-builder/src/UI/Iview/Traits/FrameFactoryTrait.php`, `Components/Frame.php` and `Components/Cascader.php` establish the old serialized frame-image/cascader structures.\n"
+        },
+        {
+          "offset": 11081,
+          "afterBytes": 2275,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 1855,
       "chunkStart": 1824,
       "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",

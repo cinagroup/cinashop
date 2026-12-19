@@ -176,6 +176,7 @@ import * as AdminProductReplies from '@/controllers/api/v1/AdminProductReplyCont
 import * as AdminProductFictitiousReplies from '@/controllers/api/v1/AdminProductFictitiousReplyController';
 import * as AdminProductCatalogRead from '@/controllers/api/v1/AdminProductCatalogReadController';
 import * as AdminLegacyProductSave from '@/controllers/api/v1/AdminLegacyProductSaveController';
+import * as AdminLegacyProductQuick from "@/controllers/api/v1/AdminLegacyProductQuickController";
 import * as AdminLegacyProductSelection from "@/controllers/api/v1/AdminLegacyProductSelectionController";
 import * as AdminLegacyProductRead from '@/controllers/api/v1/AdminLegacyProductReadController';
 import * as AdminProductShippingTemplateOptions from '@/controllers/api/v1/AdminProductShippingTemplateOptionsController';
@@ -480,6 +481,7 @@ adminapiRoutes.post("/waybill/jobs/:id/close", adminAuth, WaybillJobController.a
 // ─── 商品管理 ───────────────────────────────────────────────
 adminapiRoutes.get("/product/list", adminAuth, AdminCrud.adminProductList);
 adminapiRoutes.get("/product/user_label", privateExactAdminRead, adminAuth, AdminLegacyProductSelection.labels);
+adminapiRoutes.put("/product/product/set_product/:id", privateExactAdminWrite, adminAuth, AdminLegacyProductQuick.sort);
 adminapiRoutes.put("/product/product/set_show/:id/:is_show", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.setShow);
 adminapiRoutes.put("/product/product/product_show", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.show);
 adminapiRoutes.put("/product/product/product_unshow", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.hide);

@@ -90,10 +90,10 @@
 
 | 行 | 方法与路径 | 已证实范围与缺项 |
 |---|---|---|
-| 1493、1610 | PUT `category/set_category/:id`、GET `label_cate/:id` | [分类](admin-product-category-catalog-20261013.md#L21)与[标签分组](admin-product-label-catalog-20261013.md#L29)记载直系目标缺失、继承行为未决。编辑表单、列表和显隐操作均不能证明这两项。 |
+| 1493、1610 | PUT `category/set_category/:id`、GET `label_cate/:id` | 第 106 批按[分类快捷编辑](admin-product-category-catalog-20261013.md#platform-category-quick-edit)接入版本化的单字段修改。[标签分组](admin-product-label-catalog-20261013.md#L29)的直系目标缺失、继承行为未决。 |
 | 1499 | POST `import_erp_product` | [ERP 商品编码](php-ts-platform-erp-product-codes-20261112.md)只佐证编码约束。外部来源、导入范围、库存主体、去重、覆盖及失败重跑待核。 |
 | 1507 | GET `product/attrs/:id/:type` | [库存合同](php-ts-admin-stock-migration-20261015.md#L9)与[调用夹具](../test/fixtures/php-admin-source/src/api/product.js#L547)只证明单 ID 的普通 SKU。带类型目标为 `get_attrs`，类型域、活动身份和可见字段未明，不能忽略路径类型。 |
-| 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。彻底删除的引用约束、历史保留和级联范围缺失。部分字段快捷变更缺白名单和版本，不可复用整商品覆盖。 |
+| 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。彻底删除的引用约束、历史保留和级联范围缺失。第 107 批接入[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)，其他快捷变更字段仍缺依据。 |
 | 1543、1545、1547、1549 | GET `copy_config`，POST `crawl`、`copy`、`crawl/save` | [前端夹具](../test/fixtures/php-admin-source/src/api/product.js#L237)表明涉及第三方商品获取和提交。[本地复制](../src/services/admin/AdminProductCopy.ts)验证内部来源商品和归属。外部采集配置的公开字段、授权、网络边界、映射与持久化均待核。 |
 | 1567、1569、1571 | GET `product/get_temp_keys`、`product/check_activity/:id`、`product/import_card` | [上传及活动包装](../test/fixtures/php-admin-source/src/api/product.js#L351)和[导入包装](../test/fixtures/php-admin-source/src/api/product.js#L617)仅确认用途。缺上传票据范围与寿命、SKU 编辑前的活动参与范围和阻断结果、卡密导入来源与去重回执。不能返真实密钥、默认为无活动或把 GET 绑定为库存下载。 |
 
