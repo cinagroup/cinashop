@@ -1,15 +1,18 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import type { DbClient } from '@/lib/di';
 import { systemLog, systemConfig as config, systemConfigTab as tab } from '@/models/schema';
+import { collectionSaveInput } from '../../../../../view/common/productCollectionSave';
+import { AdminLegacyProductSaveService } from '@/services/admin/AdminLegacyProductSaveService';
+import { OrderOutboxService } from '@/services/order/OrderOutboxService';
 import { collectionIntent } from '../../../../../view/common/productCollection';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { collectionCredentials, onePassCollector } from '@/services/admin/AdminProductCollectionProvider';
 import { recordLegacyMutation } from '@/services/admin/AdminLegacyMutationLog';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, loadAdminAuthorityLiveActor,
-  withAdminAuthorityWriteTx, type AdminAuthorityLiveActor } from '@/services/admin/AdminAuthorityWriteService';
+  withAdminAuthorityWriteTx, type AdminAuthorityLiveActor, type AdminAuthorityActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
 import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
@@ -78,12 +81,21 @@ async function authorize(db: DbClient, live: AdminAuthorityLiveActor) {
   return JSON.stringify(version);
 }
 
-export async function collect(c: Context<AppHonoEnv>) {
+function previewAction(key:string, actor:AdminAuthorityActor, requestId:string, fingerprint:string, product:unknown) {
+  const signature = createHmac('sha256',key).update('cinashop.product-collection.preview.v1\0')
+    .update(JSON.stringify([actor.id,actor.authVersion,actor.expiresAt,requestId,fingerprint,product])).digest('hex');
+  return 'received:' + fingerprint + ':' + signature;
+}
+
+function checkHeaders(c: Context<AppHonoEnv>) {
   c.header('Referrer-Policy','no-referrer');
   const headers = c.req.raw.headers;
   if (['x-tenant-id','x-admin-id','x-store-id','x-merchant-id','x-supplier-id','x-http-method-override','x-original-method',
     'x-method-override','x-http-method','purpose','sec-purpose'].some(h => headers.has(h))
     || (headers.get('sec-fetch-site') ?? 'same-origin') !== 'same-origin') throw new ValidateException('不允许指定采集身份或来源');
+}
+export async function collect(c: Context<AppHonoEnv>) {
+  checkHeaders(c);
   const body = await legacyWriteBody(c.req.raw,2048);
   let intent: ReturnType<typeof collectionIntent>;
   try { intent = collectionIntent(body); }
@@ -104,7 +116,7 @@ export async function collect(c: Context<AppHonoEnv>) {
   const fingerprint = createHash('sha256').update(JSON.stringify([url,version])).digest('hex');
   // Commit a durable claim before the quota-consuming call. An ambiguous
   // outcome must never cause the same request to be dispatched twice.
-  const log = (state:'claimed'|'received'|'unknown') =>
+  const log = (state:'claimed'|'received'|'unknown', preview?:unknown) =>
     withAdminAuthorityWriteTx(container,actor,grant,async (db,live) => {
       await db.execute(sql`select pg_advisory_xact_lock(hashtext(${path}))`);
       await db.execute(sql`LOCK TABLE system_config_tab, system_config IN SHARE MODE NOWAIT`);
@@ -112,7 +124,7 @@ export async function collect(c: Context<AppHonoEnv>) {
       const entries = await journal(db);
       const claiming = state === 'claimed';
       if (claiming ? entries.length > 0 : entries.length !== 1 || entries[0].action !== 'claimed:' + fingerprint) throw conflict();
-      const action = state + ':' + fingerprint;
+      const action = state === 'received' ? previewAction(c.env.APP_KEY,actor,request_id,fingerprint,preview) : state + ':' + fingerprint;
       await recordLegacyMutation(db,{ adminId:actor.id, path, page:'商品采集', type:'product_collect', method:'POST', action });
       const saved = await journal(db);
       if (saved.length !== entries.length + 1 || !saved.some(row => row.action === action) ||
@@ -125,6 +137,71 @@ export async function collect(c: Context<AppHonoEnv>) {
     await log('unknown');
     throw error;
   });
-  await log('received');
+  await log('received',product);
   return jsonOk(c,{request_id, url, product});
+}
+
+const saveGrant = 'product_collect_save.manage';
+type SaveInput = ReturnType<typeof collectionSaveInput>;
+
+function draft(input:SaveInput) {
+  const { product, cate_id, slider_image } = input;
+  const { store_name, store_info, keyword, unit_name, items } = product;
+  const variants = product.variants.length ? product.variants : [{ ...product, options:[], bar_code:'' }];
+  const attrs = variants.map((sku,i) => ({
+    detail:Object.fromEntries(items.map((item,j) => [item.value,sku.options[j]])),
+    price:sku.price, cost:sku.cost ?? '0.00', ot_price:sku.ot_price ?? '0.00', stock:sku.stock ?? 0,
+    bar_code:sku.bar_code, pic:input.sku_images?.[i] ?? slider_image[0], code:input.sku_codes?.[i] ?? '',
+  }));
+  return { store_name, store_info, keyword, unit_name, items, attrs, cate_id, slider_image,
+    soure_link:input.url, type:1, is_show:0, product_type:0, supplier_id:0, spec_type:items.length ? 1 : 0,
+    code:input.code ?? '', delivery_type:['1'], freight:1, description:'<p>' + (store_info || store_name).replaceAll('&','&amp;') + '</p>' };
+}
+
+export async function save(c: Context<AppHonoEnv>) {
+  checkHeaders(c);
+  const body = await legacyWriteBody(c.req.raw,512 * 1024);
+  let input: SaveInput;
+  try { input = collectionSaveInput(body); }
+  catch { throw new ValidateException('请提交原始采集预览和有效的平台分类、素材'); }
+  const { request_id, url, product } = input;
+  const actor = { id:c.get('adminId') ?? 0, authVersion:c.get('socketAuthVersion') ?? '', expiresAt:c.get('socketTokenExp') ?? 0 };
+  const path = '/product/copy/request/' + request_id;
+  const receipt = (id:number) => id + ':' + createHmac('sha256',c.env.APP_KEY).update('cinashop.product-collection.save.v1\0')
+    .update(JSON.stringify([actor.id,id,input])).digest('hex');
+  async function check(db:DbClient) {
+    const live = await loadAdminAuthorityLiveActor(db,actor,saveGrant);
+    if (live.level !== 0 && !live.keys.has(saveGrant)) throw new AuthException('无权保存采集商品',ApiErrorCode.ERR_AUTH);
+    const version = await authorize(db,live);
+    const fingerprint = createHash('sha256').update(JSON.stringify([url,version])).digest('hex');
+    const rows = await db.select().from(systemLog).where(and(eq(systemLog.adminId,actor.id),eq(systemLog.path,path),
+      inArray(systemLog.type,['product_collect','product_collect_save']))).orderBy(systemLog.id).limit(4);
+    const [claim,preview,saved] = rows;
+    if (rows.length > 3 || rows.some(row => row.storeId || row.merchantId || row.method !== 'POST')
+      || claim?.type !== 'product_collect' || claim.action !== 'claimed:' + fingerprint
+      || preview?.type !== 'product_collect' || preview.action !== previewAction(c.env.APP_KEY,actor,request_id,fingerprint,product))
+      throw conflict();
+    await assertAdminLegacyProductReadDeadline(db,actor);
+    if (!saved) return null;
+    const id = Number(saved.action.split(':')[0]);
+    if (saved.type !== 'product_collect_save' || !Number.isInteger(id) || id < 1 || id > 2147483647 || saved.action !== receipt(id))
+      throw conflict();
+    return id;
+  }
+  const container = c.get('container');
+  const service = new AdminLegacyProductSaveService(container,{ async dispatch(outboxId) {
+    await new OrderOutboxService(container,c.env).dispatchPending(1,outboxId);
+  } },c.env.APP_KEY);
+  const result = await service.save(0,draft(input),actor,{ collection:{
+    async admit(tx) {
+      await tx.execute(sql`LOCK TABLE system_config_tab, system_config IN SHARE MODE NOWAIT`);
+      await tx.execute(sql`LOCK TABLE ONLY system_log IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
+      return check(tx);
+    },
+    async complete(tx,id) {
+      await recordLegacyMutation(tx,{ adminId:actor.id,path,method:'POST',page:'保存采集商品',type:'product_collect_save',action:receipt(id) });
+      if (await check(tx) !== id) throw conflict();
+    },
+  } });
+  return jsonOk(c,{ request_id,id:result.id,replayed:result.outboxId === null });
 }

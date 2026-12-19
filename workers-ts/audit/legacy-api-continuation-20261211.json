@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "bb3fa90b721b63485763b8d1e9ff3b0767411a3568dd47d8687df8eb93c4d96c",
+  "adminRoutesSha256": "1e1d0719706df5ea6000a7b757a5d72c3ddb47187a6fe8a20dfb6741bbc6a28b",
   "supplierRoutesSha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3692,
-    "matched": 1735,
-    "executableMatched": 1714,
+    "ts": 3693,
+    "matched": 1736,
+    "executableMatched": 1715,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 153
+    "actionableMissing": 152
   },
   "adminClient": {
-    "callSites": 857,
-    "pathVariants": 895,
-    "registered": 895,
-    "executable": 895,
+    "callSites": 858,
+    "pathVariants": 896,
+    "registered": 896,
+    "executable": 896,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1754,
-        "matched": 1017,
-        "executableMatched": 1002,
+        "ts": 1755,
+        "matched": 1018,
+        "executableMatched": 1003,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 136
+        "actionableMissing": 135
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -529,6 +529,7 @@
         "POST /adminapi/order/write": "AdminLegacyOrderVerification.scan",
         "POST /adminapi/order/write/form/:id": "AdminLegacyCardWriteoff.submit",
         "POST /adminapi/product/copy": "AdminLegacyProductCopyConfig.collect",
+        "POST /adminapi/product/crawl/save": "AdminLegacyProductCopyConfig.save",
         "POST /adminapi/setting/city/save": "AdminCityDefinition.save",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
         "POST /adminapi/setting/config/storage/domain/:id": "AdminStorageHistory.update",
@@ -774,7 +775,6 @@
         "POST /adminapi/order/pay_offline/:id",
         "POST /adminapi/order/shipment_cancel_order/:id",
         "POST /adminapi/product/crawl",
-        "POST /adminapi/product/crawl/save",
         "POST /adminapi/product/import_erp_product",
         "POST /adminapi/reset_pwd",
         "POST /adminapi/serve/captcha",
@@ -917,7 +917,6 @@
           "GET /adminapi/agent/promoter/mode/:type",
           "GET /adminapi/user/user/syncUsers",
           "POST /adminapi/product/crawl",
-          "POST /adminapi/product/crawl/save",
           "POST /adminapi/product/import_erp_product"
         ],
         "admin-pending-integration-evidence.md": [

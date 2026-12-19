@@ -332,6 +332,9 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[2135].trim()).toBe("Route::get('backup/file_list', 'v1.system.SystemDatabackup/fileList')->option(['real_name' => '数据库备份记录']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/backup/file_list'))
     .toMatchObject({line:2136, target:'v1.system.SystemDatabackup/fileList'});
+  expect(lines[1548].trim()).toBe("Route::post('crawl/save', 'v1.product.CopyTaobao/save_product')->option(['real_name' => '保存采集商品数据']);");
+  expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/product/crawl/save'))
+    .toMatchObject({line:1549, target:'v1.product.CopyTaobao/save_product'});
   expect(lines[1546].trim()).toBe("Route::post('copy', 'v1.product.CopyTaobao/copyProduct')->option(['real_name' => '复制其他平台商品']);");
   expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/product/copy'))
     .toMatchObject({line:1547, target:'v1.product.CopyTaobao/copyProduct'});

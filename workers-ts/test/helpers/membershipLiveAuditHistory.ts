@@ -22,6 +22,7 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const saveClient = 'view/admin-ts/src/api/productCollectionSave.ts';
   const collectionClient = 'view/admin-ts/src/api/productCollection.ts';
   const archiveClient = 'view/admin-ts/src/api/databaseBackups.ts';
   const smsDirectory = 'view/admin-ts/src/api/onePassSms.ts';
@@ -33,7 +34,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -48,6 +49,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === saveClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior collection save client');
+      verifyMembershipImage(bytes, { bytes: 1123, sha256: '97afc8c1f0b88bcd5824586f34b4b3db75d9eec5664bc596777f7aff2ed39fe3',
+        gitBlobSha1: 'd273279e9aa56eae3c7937f0f427947ca1e93fea' });
+      continue;
+    }
     if (file === collectionClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior collection client');
       verifyMembershipImage(bytes, { bytes: 1157, sha256: '2c826882f6a2a572afcb6c491b052dbe47eecce6d53c75f396280f416cf431f6',

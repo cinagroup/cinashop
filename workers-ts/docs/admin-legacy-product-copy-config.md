@@ -31,4 +31,15 @@
 - 先在只读快照检查权限、配置版本和既有记录。取令牌后，在管理员写事务中锁定授权和配置，按请求号加事务锁，重新确认权限、配置和请求号。在 system_log 落实 claimed 后才提交采集请求。管理员编号和请求号相同的重试均返回 409。记录只保存请求号、状态和摘要，不写商品资料、链接原文或密钥。不在数据库事务内等待网络响应。
 - 通过检查的回执记 received，调用失败或结果不符记 unknown 并返回 502。未能通过最终权限或配置检查、日志失败或中断时保留 claimed，不能推断是否已经扣费。须核对提供方记录。去重依赖日志保留且限当前管理员和请求号，不能以更换请求号作为自动重试手段。
 - 成功 data 含 request_id、url 和 product。返回标题、简介、关键词、单位、金额、库存、图片引用、规格项及 variants，金额用两位小数字符串，缺失可选数值返回 null。按 items 检查每行规格选择和唯一性。远端返回来源链接时必须与请求一致。不返回远端 HTML、密钥、审核状态或本地商品标识，不下载图片或写入商品。客户端再次检查会话、请求号、来源与商品字段。
-- [合成 HTTP 测试](../test/admin-product-collection-http.test.ts)使用隔离 PostgreSQL 兼容库和模拟上游。未使用实际账号、第三方数据或采集额度。未验证真实多连接竞争和服务商响应。99Api 的请求、`POST product/crawl` 的独立动作以及 `POST product/crawl/save` 的素材和持久化仍待核对。
+- [合成 HTTP 测试](../test/admin-product-collection-http.test.ts)使用隔离 PostgreSQL 兼容库和模拟上游。未使用实际账号、第三方数据或采集额度。未验证真实多连接竞争和服务商响应。99Api 的请求和 `POST product/crawl` 的独立动作仍待核对。预览完成后另行调用[采集商品保存](#采集商品保存)。
+
+## 采集商品保存
+
+旧后台路由第 1549 行把 `POST /adminapi/product/crawl/save` 指向 CopyTaobao/save_product。[旧调用](../test/fixtures/php-admin-source/src/api/product.js#L260)只证明 crawlSaveApi 提交 data。未找到完整表单和响应样例。以下是 [TS 调用端](../../view/admin-ts/src/api/productCollectionSave.ts)与[保存控制器](../src/controllers/api/v1/AdminLegacyProductCopyConfigController.ts)的约定，旧端需适配。
+
+- 仅平台管理员可用。普通角色在采集所需权限之外还要直接获得 product_collect_save.manage。旧数字菜单不能代授。会话、采集权限和配置在写入前及提交前重新检查。
+- 发送不超过 512 KiB 的 UTF-8 JSON。原样带回采集返回的 request_id、url、product，另选 1 至 64 个启用的平台分类编号 cate_id 和 1 至 10 张平台轮播图 slider_image。图片均用 `/api/assets/正整数`。[共用校验](../../view/common/productCollectionSave.ts)允许按预览顺序传 sku_images，缺省使用主图。ERP 开启时需提供 code 和逐行 sku_codes。校验拒绝附加字段和非规范预览。
+- received 记录附带服务端签名，绑定管理员编号、认证版本、过期时间、请求号、链接、配置版本和规范化预览。缺失、未完成、旧版无签名、被篡改或配置已改写的记录不能保存。重试要求相同账号、会话信息、配置、预览和本地选择。仅保留摘要和编号，依赖日志留存。
+- [商品保存事务](../src/services/admin/AdminLegacyProductSaveService.ts)只允许新建平台下架实物，已有未删除商品占用同一链接时返回 409。使用预览的名称、简介、关键词、单位及规格价格、库存、成本、划线价和条码，缺失可选数值按零处理。单规格缺少 variants 时使用顶层价格和库存。采用快递包邮，详情使用简介或标题文本。拒绝超过商品编辑器容量的字段及不合法的规格。远程图片、详情 HTML、上游运费和审核状态均不写入。素材需先按平台上传流程取得并通过归属检查。
+- 商品、规格、库存、分类、审计、保存回执及事件同事务写入。回执写入后再次核对分类、素材及来源链接的唯一性，提交后才尝试派发事件。成功返回 data.request_id、正整数 id 和 replayed。相同请求重试只返回原保存编号，变更本地选择后重放返回 409。保存不访问上游，不消耗采集额度。
+- [合成测试](../test/admin-product-collection-save-http.test.ts)使用真实路由、JWT、隔离内存 PostgreSQL 兼容库和模拟上游、消息队列。覆盖旧数字菜单、跨账号、来源和素材校验、单规格和多规格、同链接冲突、迟到的会话变化、触发器修改素材归属及上架状态后的回滚。未连真实服务商，未验证真实多连接竞争。

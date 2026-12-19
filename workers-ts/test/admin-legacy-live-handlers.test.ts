@@ -206,8 +206,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[archive]).toBe('AdminDatabaseCatalog.files');
   const collection = 'POST /adminapi/product/copy';
   expect(ledger.surfaces.admin.addedExecutable[collection]).toBe('AdminLegacyProductCopyConfig.collect');
-  expect(additions).toHaveLength(554);
-  const beforeCollection = additions.filter(([key]) => key !== collection);
+  const imported = 'POST /adminapi/product/crawl/save';
+  expect(ledger.surfaces.admin.addedExecutable[imported]).toBe('AdminLegacyProductCopyConfig.save');
+  expect(additions).toHaveLength(555);
+  const beforeImport = additions.filter(([key]) => key !== imported);
+  expect(beforeImport).toHaveLength(554);
+  const beforeCollection = beforeImport.filter(([key]) => key !== collection);
   expect(beforeCollection).toHaveLength(553);
   const beforeArchive = beforeCollection.filter(([key]) => key !== archive);
   expect(beforeArchive).toHaveLength(552);

@@ -30,7 +30,15 @@ import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService'
 import { assertSupplierProductParameterCopySource, captureSupplierProductParameterCopy } from '@/services/supplier/SupplierProductParameterCopyCapability';
 
 export interface AdminLegacyProductSaveEffects { dispatch(outboxId: number): Promise<void> }
-export interface AdminLegacyProductSaveContext { localCopy?: boolean; editorOperation?: ProductEditorIntent }
+export interface AdminLegacyProductSaveContext {
+  localCopy?: boolean;
+  editorOperation?: ProductEditorIntent;
+  /** Constructed by the collection controller. Receipt and draft commit together. */
+  collection?: {
+    admit(tx: DbClient): Promise<number | null>;
+    complete(tx: DbClient, id: number): Promise<void>;
+  };
+}
 /** Server-constructed capability only. Never deserialized from a request. The
  * Supplier wrapper owns its authenticated transaction, source MAC and receipt. */
 export interface SupplierProductCopyWriterAuthority {
@@ -87,6 +95,26 @@ async function canonicalizeMedia(tx: DbClient, input: AdminLegacyProductInput, o
   }
 }
 
+/** Pin imported catalog references under the writer's table locks. Triggers
+ * in this same transaction can still change rows despite those locks. */
+async function collectionReferences(tx: DbClient, input: AdminLegacyProductInput) {
+  const categoryIds = input.normalized.cate_id as number[];
+  const categories = await tx.select().from(storeProductCategory)
+    .where(inArray(storeProductCategory.id, categoryIds)).orderBy(asc(storeProductCategory.id));
+  if (categories.length !== categoryIds.length || categories.some(row => row.type !== 0 || row.relationId !== 0 || row.isShow !== 1))
+    throw new ValidateException('请选择有效的平台商品分类');
+  const images = [...input.normalized.slider_image as string[], ...input.skuPayload.skus.map(sku => sku.image)];
+  const ids = [...new Set(images.map(image => {
+    const id = parseCanonicalAttachmentId(image ?? '');
+    if (id === null) throw new ValidateException('采集商品只接受平台图片');
+    return id;
+  }))];
+  const attachments = await tx.select().from(systemAttachment)
+    .where(inArray(systemAttachment.attId, ids)).orderBy(asc(systemAttachment.attId));
+  if (attachments.length !== ids.length) throw new ValidateException('采集商品图片缺失');
+  return { categories, attachments };
+}
+
 /** Complete write coordinator. No network/provider work or DDL occurs in the
  * transaction. Route integration must use the strict body reader separately. */
 export class AdminLegacyProductSaveService {
@@ -114,6 +142,12 @@ export class AdminLegacyProductSaveService {
   private async persistInTransaction(tx: DbClient, requestedId: number, body: unknown, actor: AdminAuthorityActor,
     context: AdminLegacyProductSaveContext, live?: Awaited<ReturnType<typeof loadAdminAuthorityLiveActor>>,
     supplier?: SupplierProductCopyWriterAuthority) {
+        if (context.collection) {
+          if (requestedId || context.localCopy || context.editorOperation || supplier) throw new ValidateException('采集只能新建商品');
+          const replay = await context.collection.admit(tx);
+          if (replay !== null) return { id: replay, committed: true as const, outboxId: null,
+            receipt: undefined, message: '采集商品已保存' };
+        }
         const previous = context.editorOperation && await admitProductEditorSave(tx, context.editorOperation, requestedId, actor);
         if (previous) return { id: previous.result!.id, committed: true as const, outboxId: null,
           receipt: previous, message: '商品操作已完成' };
@@ -130,6 +164,7 @@ export class AdminLegacyProductSaveService {
         const candidates = async () => requestedId ? tx.select().from(storeProduct).where(eq(storeProduct.id, requestedId)).limit(2)
           : sourceLink ? tx.select().from(storeProduct).where(and(eq(storeProduct.soureLink, sourceLink), eq(storeProduct.isDel, 0))).orderBy(asc(storeProduct.id)).limit(2) : [];
         const initial = await candidates();
+        if (context.collection && (!sourceLink || initial.length)) throw productSaveConflict('采集链接已有商品，请核对后编辑');
         if (initial.length > 1) throw productSaveConflict('采集链接对应多个历史商品，请先核对');
         if (requestedId && !initial[0]) throw new ValidateException('商品不存在');
         const existing = initial[0], productId = existing?.id ?? 0;
@@ -198,6 +233,7 @@ export class AdminLegacyProductSaveService {
         if (labels.length !== userLabelIds.length || labels.some(row => !(row.type === 0 && row.relationId === 0
           || row.type === owner.type && row.relationId === owner.relationId))) throw new ValidateException('用户标签不存在或不属于当前商品');
         await canonicalizeMedia(tx, input, owner);
+        const references = context.collection ? await collectionReferences(tx, input) : undefined;
         const video = input.productValues.videoLink ?? '';
         if (editorContract || parseCanonicalAttachmentId(video) !== null) {
           const reference = await assertProductVideoReference(tx, video, owner);
@@ -329,6 +365,14 @@ export class AdminLegacyProductSaveService {
         await dbClock(tx, actor);
         const receipt = context.editorOperation ? await completeProductEditorSave(tx, context.editorOperation,
           { id: actualId, created: requestedId === 0 }, actor) : undefined;
+        if (context.collection) {
+          await context.collection.complete(tx, actualId);
+          assertProductSaveSame(await collectionReferences(tx, input), references, '采集分类与素材');
+          assertProductSaveSame((await candidates()).map(row => row.id), [actualId], '采集链接');
+          await verify();
+          await verifyEffects();
+          await dbClock(tx, actor);
+        }
         if (supplier) {
           await supplier.complete(tx, actualId);
           // The new source-derived parameter composition settles deferred
