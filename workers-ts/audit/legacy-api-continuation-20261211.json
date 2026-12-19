@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "5392b45bcdcdb2224ad99279862ad29408a8a36d6b64f13a228c96c7386b9fb1",
+  "adminRoutesSha256": "90a425af29d1f39c05feaa090588b540a9a30643028baecbbefa036b95d204b3",
   "supplierRoutesSha256": "0d1132ce41106b868914b394f7229824c4a4f28fb9967ef3805f5b8db65451fd",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3618,
-    "matched": 1662,
-    "executableMatched": 1641,
+    "ts": 3619,
+    "matched": 1663,
+    "executableMatched": 1642,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 226
+    "actionableMissing": 225
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1689,
-        "matched": 953,
-        "executableMatched": 938,
+        "ts": 1690,
+        "matched": 954,
+        "executableMatched": 939,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 200
+        "actionableMissing": 199
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -306,6 +306,7 @@
         "GET /adminapi/order/split_order/:id": "AdminLegacyOrderRead.split",
         "GET /adminapi/order/writeOff/cartInfo": "AdminLegacyOrderWriteoff.cartInfo",
         "GET /adminapi/order/writeoff/records/:id": "AdminLegacyOrderWriteoff.records",
+        "GET /adminapi/product/copy_config": "AdminLegacyProductCopyConfig.read",
         "GET /adminapi/product/label_cate/:id": "AdminProductLabels.categoryDetail",
         "GET /adminapi/product/product/attrs/:id/:type": "AdminLegacyProductAttributes.typed",
         "GET /adminapi/product/product/check_activity/:id": "AdminLegacyProductActivity.check",
@@ -665,7 +666,6 @@
         "GET /adminapi/order/hand/batch_delivery",
         "GET /adminapi/order/refund_integral/:id",
         "GET /adminapi/order/write/form/:id",
-        "GET /adminapi/product/copy_config",
         "GET /adminapi/product/product/get_temp_keys",
         "GET /adminapi/product/product/import_card",
         "GET /adminapi/queue/again/do_queue/:id/:type",
@@ -946,7 +946,6 @@
           "DELETE /adminapi/user/user/:id",
           "GET /adminapi/agent/promoter/mode/:type",
           "GET /adminapi/diy/get_routine_code/:id",
-          "GET /adminapi/product/copy_config",
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",
           "GET /adminapi/user/user/syncUsers",

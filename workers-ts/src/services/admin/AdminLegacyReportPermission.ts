@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/product/copy_config', group: 'product', key: 'product_copy_config.view', label: '查看商品采集接口配置' },
   { path: '/adminapi/work/channel/code/client', group: 'enterprise_wechat', key: 'work_channel_clients.view', label: '查看企微渠道关联客户' },
   { path: '/adminapi/notify/sms/temp/create', group: 'notification', key: 'sms_application_form.view', label: '查看短信模板申请表' },
   { path: '/adminapi/order/kuaidi_coms', group: 'waybill', key: 'shipment_catalog.view', label: '查询商家寄件业务类型' },

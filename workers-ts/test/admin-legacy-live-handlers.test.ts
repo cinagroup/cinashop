@@ -89,8 +89,10 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[smsForm]).toBe('AdminLegacyNotification.smsApplicationForm');
   const channelClients = 'GET /adminapi/work/channel/code/client';
   expect(ledger.surfaces.admin.addedExecutable[channelClients]).toBe('AdminWorkClientCount.channelClients');
-  expect(additions).toHaveLength(490);
-  const original = additions.filter(([key]) => key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  const copyConfig = 'GET /adminapi/product/copy_config';
+  expect(ledger.surfaces.admin.addedExecutable[copyConfig]).toBe('AdminLegacyProductCopyConfig.read');
+  expect(additions).toHaveLength(491);
+  const original = additions.filter(([key]) => key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

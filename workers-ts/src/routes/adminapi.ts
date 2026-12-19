@@ -68,6 +68,7 @@ import * as AdminLegacyMerchantShipment from '@/controllers/api/v1/AdminLegacyMe
 import * as AdminLegacyWaybill from '@/controllers/api/v1/AdminLegacyWaybillController';
 import * as AdminLegacyOrderTracking from '@/controllers/api/v1/AdminLegacyOrderTrackingController';
 import * as AdminLegacyDiySelector from '@/controllers/api/v1/AdminLegacyDiySelectorController';
+import * as AdminLegacyProductCopyConfig from '@/controllers/api/v1/AdminLegacyProductCopyConfigController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
 import * as AdminServiceDirectory from '@/controllers/api/v1/AdminLegacyServiceDirectoryController';
 import * as AdminLegacyRefundForm from '@/controllers/api/v1/AdminLegacyRefundFormController';
@@ -499,6 +500,7 @@ adminapiRoutes.put("/product/product/product_unshow", privateExactAdminWrite, ad
 adminapiRoutes.put("/product/product/setDeliveryType", privateExactAdminWrite, adminAuth, AdminLegacyProductSelection.delivery);
 adminapiRoutes.get('/product/product/list', adminAuth, AdminProductFictitiousReplies.products);
 adminapiRoutes.get('/product/product', adminAuth, AdminProductCatalogRead.list);
+adminapiRoutes.get('/product/copy_config', privateExactAdminRead, adminAuth, AdminLegacyProductCopyConfig.read);
 adminapiRoutes.get('/product/product/check_activity/:id', privateExactAdminRead, adminAuth, AdminLegacyProductActivity.check);
 adminapiRoutes.get('/product/product/type_header', adminAuth, AdminProductCatalogRead.header);
 adminapiRoutes.get('/supplier/list', adminAuth, AdminProductCatalogRead.supplierOptions);
