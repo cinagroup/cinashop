@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "3952270044e81af07dad085b7e250e408c7097d919e67df6ea9567ff1384ab60",
+  "adminRoutesSha256": "5392b45bcdcdb2224ad99279862ad29408a8a36d6b64f13a228c96c7386b9fb1",
   "supplierRoutesSha256": "0d1132ce41106b868914b394f7229824c4a4f28fb9967ef3805f5b8db65451fd",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3617,
-    "matched": 1661,
-    "executableMatched": 1640,
+    "ts": 3618,
+    "matched": 1662,
+    "executableMatched": 1641,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 227
+    "actionableMissing": 226
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1688,
-        "matched": 952,
-        "executableMatched": 937,
+        "ts": 1689,
+        "matched": 953,
+        "executableMatched": 938,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 201
+        "actionableMissing": 200
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -422,6 +422,7 @@
         "GET /adminapi/work/channel/cate/create": "AdminWorkCategory.form",
         "GET /adminapi/work/channel/code": "AdminLegacyWorkDirectory.channels",
         "GET /adminapi/work/channel/code/:id": "AdminWorkHistory.channel",
+        "GET /adminapi/work/channel/code/client": "AdminWorkClientCount.channelClients",
         "GET /adminapi/work/department": "AdminLegacyWorkDirectory.departments",
         "GET /adminapi/work/group_chat/member": "AdminLegacyWorkDirectory.members",
         "GET /adminapi/work/group_chat/statistics": "AdminWorkHistory.statistics",
@@ -717,7 +718,6 @@
         "GET /adminapi/user/user/syncUsers",
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/task/:level_id",
-        "GET /adminapi/work/channel/code/client",
         "POST /adminapi/ajcheck",
         "POST /adminapi/app/routine/download",
         "POST /adminapi/app/wechat/card",
@@ -815,7 +815,6 @@
         "admin-legacy-work-directory.md": [
           "DELETE /adminapi/work/channel/code/:id",
           "DELETE /adminapi/work/group_template_chat/:id",
-          "GET /adminapi/work/channel/code/client",
           "POST /adminapi/work/group_template/sendMessage",
           "PUT /adminapi/work/channel/code/:id"
         ],
