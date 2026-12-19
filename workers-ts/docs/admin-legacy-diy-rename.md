@@ -25,11 +25,11 @@
 - 当前版本同名请求不写。携带旧版本重试时，只有同一操作者、同一目标和名称、与现版本匹配的同一原版本审计记录才能复用成功结果。其他旧版本均冲突。另一编辑器改动后必须重新读取。
 - [页面链接目录](../src/services/content/PageNavigationService.ts#L159)直接取新名称。[既有导航项](../../view/admin-ts/src/utils/diyNavigationEditor.ts#L71)分别保存目标 ID 和选取时的文字，改名不改写其他页面的文案或链接。[前台版本响应](../src/controllers/api/v1/DiyHomeController.ts#L18)禁止缓存，[客户端加载器](../../view/uniapp-ts/src/utils/diy.ts#L232)先比较版本再复用缓存，重新装载时复核版本。显式 ID 的版本改变，页面正文和已启用首页选择保持原样。没有强制刷新已打开的页面或外部缓存。
 
-## 两项保留缺口
+## 相邻的删除和首页启用
 
-[原第 532、534 行](../audit/legacy-route-authority.json#L6459)的 `DELETE /adminapi/diy/del/:id` 和 `PUT /adminapi/diy/set_status/:id` 暂不接入。
+[原第 532、534 行](../audit/legacy-route-authority.json#L6459)中的 `DELETE /adminapi/diy/del/:id` 仍待补，`PUT /adminapi/diy/set_status/:id` 已按[切换首页合同](admin-legacy-diy-home.md)接入。
 
 - [通用删除](../src/controllers/api/v1/AdminCrudController.ts#L2329)只软删、停用并更新版本。前台[按 ID 取页面与版本](../src/services/content/DiyHomeCompatibilityService.ts#L402)并未按删除或启停标志剔除目标。现有组件可保留微页引用，未找到完整反查、替换或阻止孤立链接的合同。单独软删不能证明前台页面失效。
-- 启停动作缺目标状态和默认切换协议。前台首页按启用、类型 1、DIY 标志取一行，[导航读取](../src/services/product/PublicCatalogService.ts#L259)按未删和启用筛选并按 ID 倒序取一行，[另一页面读取](../src/services/content/V2PublicCompatibilityService.ts#L125)按 ID 正序选择。存在多个候选时，缺少统一发布、回退和并发互斥规则。此次未改变这些读取与现有保存行为。
+- 原路由标为“使用DIY模板”。第 105 批要求确认启用及前后两个页面的版本。前台首页按启用、类型 1、DIY 标志取一行，[导航读取](../src/services/product/PublicCatalogService.ts#L259)按未删和启用筛选并按 ID 倒序取一行，[另一页面读取](../src/services/content/V2PublicCompatibilityService.ts#L125)按 ID 正序选择。存在多个候选时拒绝切换。未改变这些读取与通用保存行为。
 
 [合成专项](../test/admin-legacy-diy-rename-http.test.ts)使用隔离 PGlite、Hono、JWT 和真实角色解析，覆盖权限、目录取版本、前台读取、两次竞争提交、审计重放和触发器导致的回滚。竞争用例验证同一内存实例中的两个请求结果，不代表原生 PostgreSQL 多连接锁验收。

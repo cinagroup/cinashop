@@ -201,6 +201,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line + 6].trim()).toBe("'delete' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable).toHaveProperty('DELETE ' + url);
   }
+  const home = '/adminapi/diy/set_status/:id';
+  expect(routes.admin.find(row => row.method === 'PUT' && row.path === home)).toMatchObject({ line: 534, target: 'v1.diy.Diy/setStatus' });
+  expect(lines[533]).toContain("Route::put('set_status/:id', 'v1.diy.Diy/setStatus')");
+  expect(lines[533]).toContain("'real_name' => '使用DIY模板'");
+  expect(snapshot.surfaces.admin.addedExecutable['PUT ' + home]).toBe('AdminLegacyDiyHome.activate');
   const registration = routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/user/user/save');
   expect(registration).toMatchObject({ line: 2197, target: 'v1.user.user/save_info' });
   expect(lines[2196]).toContain("Route::post('user/save', 'v1.user.user/save_info')");

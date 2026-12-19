@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "26464ce8bb426d2e5f80104b748a8147eb01d3f3e89150e4d24237066003ed94",
+  "adminRoutesSha256": "c422045126d0205a5befb2cbffb9c19d0734e1b43be6d93d82002bfcc2414f2d",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3594,
-    "matched": 1640,
-    "executableMatched": 1619,
+    "ts": 3595,
+    "matched": 1641,
+    "executableMatched": 1620,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 248
+    "actionableMissing": 247
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1667,
-        "matched": 933,
-        "executableMatched": 918,
+        "ts": 1668,
+        "matched": 934,
+        "executableMatched": 919,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 220
+        "actionableMissing": 219
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -517,6 +517,7 @@
         "PUT /adminapi/cms/cms/relation/:id": "AdminArticle.legacyRelation",
         "PUT /adminapi/cms/cms/unrelation/:id": "AdminArticle.legacyUnrelation",
         "PUT /adminapi/diy/color_change/:status/:type": "AdminLegacyDesignSettings.saveTheme",
+        "PUT /adminapi/diy/set_status/:id": "AdminLegacyDiyHome.activate",
         "PUT /adminapi/finance/extract/adopt/:id": "AdminWithdrawalDirectory.adopt",
         "PUT /adminapi/finance/extract/refuse/:id": "AdminWithdrawalDirectory.refuse",
         "PUT /adminapi/finance/extract/remark/:id": "AdminWithdrawalRemark.save",
@@ -773,7 +774,6 @@
         "POST /adminapi/work/channel/code",
         "POST /adminapi/work/group_template/sendMessage",
         "POST /adminapi/work/group_template_chat",
-        "PUT /adminapi/diy/set_status/:id",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/finance/recharge/:id",
         "PUT /adminapi/order/deliver_remind/:supplier_id/:id",
@@ -885,7 +885,6 @@
           "POST /adminapi/product/crawl",
           "POST /adminapi/product/crawl/save",
           "POST /adminapi/product/import_erp_product",
-          "PUT /adminapi/diy/set_status/:id",
           "PUT /adminapi/product/category/set_category/:id",
           "PUT /adminapi/product/product/set_product/:id"
         ],

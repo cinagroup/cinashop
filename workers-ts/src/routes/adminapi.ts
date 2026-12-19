@@ -49,6 +49,7 @@ import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinan
 import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionFormController';
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
 import * as AdminPromoterDirectory from '@/controllers/api/v1/AdminLegacyPromoterDirectoryController';
+import * as AdminLegacyDiyHome from '@/controllers/api/v1/AdminLegacyDiyHomeController';
 import * as AdminLegacyDiyRename from '@/controllers/api/v1/AdminLegacyDiyRenameController';
 import * as AdminLegacyCouponGrant from '@/controllers/api/v1/AdminLegacyCouponGrantController';
 import * as AdminLegacyMembershipDuration from '@/controllers/api/v1/AdminLegacyMembershipDurationController';
@@ -1275,6 +1276,7 @@ adminapiRoutes.get("/diy/groom_list/:type", privateExactAdminRead, adminAuth, Ad
 adminapiRoutes.get("/diy/get_product", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.products);
 adminapiRoutes.get("/diy/get_by_category", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.byCategory);
 adminapiRoutes.get("/diy/newcomer_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.newcomers);
+adminapiRoutes.put("/diy/set_status/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyHome.activate);
 adminapiRoutes.post("/diy/update/name/:id", privateExactAdminWrite, adminAuth, AdminLegacyDiyRename.rename);
 adminapiRoutes.get("/diy/get_info/:id", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.draft);
 adminapiRoutes.get("/diy/get_list", privateExactAdminRead, adminAuth, AdminLegacyDiySelector.pages);
