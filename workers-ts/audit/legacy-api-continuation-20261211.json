@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "bbd0ac5a4befb56d1b99d57e0212df826d26b439a04dcc517f3947d258832164",
+  "adminRoutesSha256": "b3c031c28b50c89c2a09928de6ef828008009c34ff597b902e9389a4f05ab177",
   "supplierRoutesSha256": "36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3653,
-    "matched": 1697,
-    "executableMatched": 1676,
+    "ts": 3655,
+    "matched": 1699,
+    "executableMatched": 1678,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 191
+    "actionableMissing": 189
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1721,
-        "matched": 985,
-        "executableMatched": 970,
+        "ts": 1723,
+        "matched": 987,
+        "executableMatched": 972,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 168
+        "actionableMissing": 166
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -145,6 +145,7 @@
         "DELETE /adminapi/user/del_level/:id": "AdminLegacyUserLevelGrant.remove",
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
         "DELETE /adminapi/work/channel/cate/:id": "AdminWorkCategory.remove",
+        "DELETE /adminapi/work/channel/code/:id": "AdminWorkHistory.archive",
         "GET /adminapi/agent/config/edit_basics": "AdminLegacyBrokerageRates.form",
         "GET /adminapi/agent/division/apply/examine/:id/:type": "AdminDivisionForm.review",
         "GET /adminapi/agent/division/form/:uid": "AdminDivisionForm.division",
@@ -621,7 +622,8 @@
         "PUT /adminapi/user/update_other/:id": "AdminLegacyUserAccount.updateOther",
         "PUT /adminapi/user/user/:id": "AdminLegacyUserProfile.update",
         "PUT /adminapi/user/user_level/set_value/:id": "AdminLegacyLevelField.save",
-        "PUT /adminapi/work/channel/cate/:id": "AdminWorkCategory.edit"
+        "PUT /adminapi/work/channel/cate/:id": "AdminWorkCategory.edit",
+        "PUT /adminapi/work/channel/code/:id": "AdminWorkHistory.rename"
       },
       "retired": [],
       "unavailable": [
@@ -652,7 +654,6 @@
         "DELETE /adminapi/system/backup/del_file",
         "DELETE /adminapi/user/user/:id",
         "DELETE /adminapi/user/user_level/delete_task/:id",
-        "DELETE /adminapi/work/channel/code/:id",
         "DELETE /adminapi/work/group_template_chat/:id",
         "GET /adminapi/agent/promoter/mode/:type",
         "GET /adminapi/ajcaptcha",
@@ -808,15 +809,12 @@
         "PUT /adminapi/system/backup/repair",
         "PUT /adminapi/user/user_level/set_task/:id",
         "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
-        "PUT /adminapi/user/user_level/set_task_show/:id/:is_show",
-        "PUT /adminapi/work/channel/code/:id"
+        "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
       ],
       "openContractSubsetByDocument": {
         "admin-legacy-work-directory.md": [
-          "DELETE /adminapi/work/channel/code/:id",
           "DELETE /adminapi/work/group_template_chat/:id",
-          "POST /adminapi/work/group_template/sendMessage",
-          "PUT /adminapi/work/channel/code/:id"
+          "POST /adminapi/work/group_template/sendMessage"
         ],
         "admin-remaining-export-evidence.md": [
           "GET /adminapi/export/memberCard/:id"

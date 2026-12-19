@@ -422,6 +422,8 @@ adminapiRoutes.get("/work/group_chat/statistics", privateExactAdminRead, adminAu
 adminapiRoutes.get("/work/group_chat/statisticsList", privateExactAdminRead, adminAuth, AdminWorkHistory.statisticsList);
 adminapiRoutes.get("/work/group_chat/member", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.members);
 adminapiRoutes.get("/work/channel/code/client", privateExactAdminRead, adminAuth, AdminWorkClientCount.channelClients);
+adminapiRoutes.put("/work/channel/code/:id", privateExactAdminWrite, adminAuth, AdminWorkHistory.rename);
+adminapiRoutes.delete("/work/channel/code/:id", privateExactAdminWrite, adminAuth, AdminWorkHistory.archive);
 adminapiRoutes.get("/work/channel/code/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.channel);
 adminapiRoutes.get("/work/group_chat_auth/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.groupAuth);
 adminapiRoutes.get("/work/group_template/memberList/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.memberList);

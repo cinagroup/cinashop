@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 894104, sha256: '41c9bcfb50cea38e7ec395ac888db354bf71cde0a8982a8855be73dcf1e95f44',
-    gitBlobSha1: '1d4372b26a7db308a7388742f44665326c298757',
+    bytes: 894486, sha256: 'ab30d0a2936b2ad309acd0d481aa9002c17946b27c2fade7da83ffe4260f44ba',
+    gitBlobSha1: '1e545ddc46c47e322ccdeb7c54f8c939f24d0299',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const source = readConsumerRouteProof();

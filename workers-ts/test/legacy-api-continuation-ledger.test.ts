@@ -362,6 +362,12 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('" + (line === 56 ? 'file/' : '') + suffix + "', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminScan.' + handler);
   }
+  const channelCode = '/adminapi/work/channel/code/:id';
+  expect(lines[211].trim()).toBe("Route::resource('channel/code', 'ChannelCode')->except(['create', 'edit'])->option([");
+  for (const [method, target] of [['PUT', 'rename'], ['DELETE', 'archive']]) {
+    expect(routes.admin.find(row => row.method === method && row.path === channelCode)).toMatchObject({ line: 212, target: 'ChannelCode' });
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + channelCode]).toBe('AdminWorkHistory.' + target);
+  }
   const configRemoval = '/adminapi/setting/config/:id';
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === configRemoval))
     .toMatchObject({ line: 1964, target: 'v1.system.config.SystemConfig' });

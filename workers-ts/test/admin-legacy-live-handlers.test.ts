@@ -138,8 +138,13 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[onlineImage]).toBe('AdminOnlineImage.upload');
   const configRemoval = 'DELETE /adminapi/setting/config/:id';
   expect(ledger.surfaces.admin.addedExecutable[configRemoval]).toBe('AdminLegacyConfigDefinition.remove');
-  expect(additions).toHaveLength(521);
-  const original = additions.filter(([key]) => key !== configRemoval && key !== onlineImage && !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  const channelWrites = new Map([
+    ['PUT /adminapi/work/channel/code/:id', 'AdminWorkHistory.rename'],
+    ['DELETE /adminapi/work/channel/code/:id', 'AdminWorkHistory.archive'],
+  ]);
+  for (const [key, handler] of channelWrites) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(523);
+  const original = additions.filter(([key]) => !channelWrites.has(key) && key !== configRemoval && key !== onlineImage && !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

@@ -16,3 +16,12 @@
 第十四批已接入[本地渠道分类及批量归类](admin-legacy-work-channel-category.md)。第十五批增加[渠道码和自动拉群详情](admin-legacy-work-history.md)、[两类群发详情](admin-legacy-work-template-history.md)和[朋友圈投递记录](admin-legacy-work-moment-results.md)。历史查询要求额外的历史查看权，投递记录还要逐项验证企业、员工和客户来源。
 
 单群[趋势概览和每日统计快照](admin-legacy-work-history.md#每日统计快照)已分别按加入时间和统计记录读取。[群发员工和收件记录](admin-legacy-work-template-history.md#员工任务和收件记录)按企业和消息关系核验。[渠道关联客户](admin-legacy-work-history.md#渠道关联客户)使用已核验的导入历史，[欢迎语详情](admin-legacy-work-history.md#欢迎语详情)使用当前企业的所有权证明。远端同步、群发与客户变更另需确定企业身份、执行权限和幂等回执。这里不从全局统计反推任一对象的历史。
+
+## 渠道码名称和归档
+
+[路由第 212 行](../audit/legacy-route-authority.json#L5001)给出 ChannelCode 资源的修改与删除。[旧页面调查](../scripts/admin-work-frontend-parity-audit.ts#L100)记录名称、分类、状态和删除操作。[客户事件处理](../src/services/work/EnterpriseWechatContactActionService.ts#L375)按 channelCode- 加本地 ID 关联未删除渠道。以下为本地目录兼容范围，尚无旧完整表单或远端撤销凭据。
+
+- 先用 [GET /adminapi/work/channel/code/:id](admin-legacy-work-history.md) 取得响应头 ETag，写入时原样放入 If-Match。版本签名绑定会话、渠道码和分类行版本。仅限平台根分类下未归档的渠道，要求平台管理员同时持有 work_history.view、enterprise_wechat.manage 和对应的单项权限。单凭菜单编号不能授权。
+- PUT 同路径需要 work_channel_name.manage，最多 512 字节 JSON，仅含 name。名称 1 至 50 字符，沿用详情的安全名称规则并拒绝与其他现役渠道同名。仅更新本地名称和更新时间。同名重提无变化，不增加日志。
+- DELETE 需要 work_channel_archive.manage，空正文。限状态 0、固定类型 0、无远端配置编号或二维码、无成员或备用成员、无欢迎内容、标签、上限和客户计数的本地表头。[写事务](../src/services/admin/AdminLegacyWorkChannelWrite.ts)锁定渠道和两张客户关联表，存在历史或当前关联即拒绝。仅写入删除与更新时间，保留分类、轮值、限额和历史行，不更改企业微信状态。
+- 两项返回 id、changed、archived、remote_modified。写后回读目标、分类、审计和授权，失败回滚。[隔离 HTTP 测试](../test/admin-legacy-work-channel-write-http.test.ts)核对并发版本、权限分离、拒绝远端字段、客户关联及触发器篡改。未开放 POST 创建、轮值编排或远端写入，原下划线路径的 501 保护不变。

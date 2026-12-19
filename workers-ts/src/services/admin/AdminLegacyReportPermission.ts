@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_channel_name.manage', label: '修改企微渠道码本地名称', method: 'PUT' },
+  { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_channel_archive.manage', label: '归档无关联本地渠道码', method: 'DELETE' },
   { path: '/adminapi/setting/config/:id', group: 'config', key: 'config_removal.manage', label: '撤销本人补建的停用备案号', method: 'DELETE' },
   { path: '/adminapi/file/online/upload', group: 'attachment', key: 'attachment_remote.manage', label: '从受信图片站导入平台素材', method: 'POST' },
   { path: '/adminapi/file/scan/qrcode', group: 'attachment', key: 'attachment_scan.manage', label: '签发、查看和撤销扫码上传', method: 'GET' },
@@ -595,6 +597,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     const uid = divisionForm[1];
     const valid = uid === ':uid' || (/^[1-9][0-9]{0,9}$/u.test(uid) && Number(uid) <= 2147483647);
     return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'division.manage' : null;
+  }
+  const codeWrite = /^\/adminapi\/work\/channel\/code\/([^/]+)$/u.exec(path);
+  if (codeWrite && ['PUT', 'DELETE'].includes(method.toUpperCase())) {
+    const id = codeWrite[1];
+    if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    return method.toUpperCase() === 'PUT' ? 'work_channel_name.manage' : 'work_channel_archive.manage';
   }
   const workCategory = /^\/adminapi\/work\/channel\/cate\/([^/]+)(\/edit)?$/u.exec(path);
   if (workCategory && workCategory[1] !== 'create') {
