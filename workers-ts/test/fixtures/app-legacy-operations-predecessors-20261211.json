@@ -1269,6 +1269,44 @@
       ]
     },
     {
+      "index": 3174,
+      "chunkStart": 3168,
+      "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
+      "file": "workers-ts/src/services/admin/AdminLevelAuthorService.ts",
+      "current": {
+        "bytes": 18176,
+        "sha256": "fbe28df200a72b92b1901ab9eb24b0fe56d36440b02dbf814e623aa4577caf9e",
+        "gitBlobSha1": "d1d8b5dfed1df707cfa8e7f21fd506d22d19136a"
+      },
+      "predecessor": {
+        "bytes": 16290,
+        "sha256": "c1970f8bd1f5e1c755b1e7dd345a964b0633d614db5d382dd134fabd2478700f",
+        "gitBlobSha1": "f768e680781b93755f3c3bcf217232c1f336a673"
+      },
+      "inverseEdits": [
+        {
+          "offset": 254,
+          "afterBytes": 140,
+          "beforeUtf8": "import {HttpApiException,NotFoundException,ServiceUnavailableException,ValidateException} from '@/utils/errors';\n"
+        },
+        {
+          "offset": 10731,
+          "afterBytes": 512,
+          "beforeUtf8": " mutate(value:unknown,actor:AdminAuthorityActor){const a=levelRequest(value,actor.id);return this.transaction(actor,true,false,async tx=>{\n"
+        },
+        {
+          "offset": 14392,
+          "afterBytes": 407,
+          "beforeUtf8": "  const after=await this.source(tx),actual=after.rows.map(r=>{const{rowVersion:_,...v}=r;return v;}).sort((a,b)=>a.id-b.id);if(!same(actual,[...expected.values()].sort((a,b)=>a.id-b.id)))throw Error('等级完整写后回读不一致');return this.receiptInsert(tx,a,'committed',{id,created,updated,count:after.rows.length,revision:after.revision});\n"
+        },
+        {
+          "offset": 14805,
+          "afterBytes": 1429,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 3181,
       "chunkStart": 3168,
       "chunkEntriesSha256": "7e3181682abbe25c31be831af23b5d876be4ce5820684eb2672b0dd6c8f0fb91",
@@ -3772,6 +3810,34 @@
           }
         ]
       }
+    },
+    {
+      "index": 3983,
+      "chunkStart": 3968,
+      "chunkEntriesSha256": "26581aac434308c97565c2819816b033517e7bbf349c5dfa9ccf6e0d17f5b83b",
+      "file": "workers-ts/test/admin-level-author.test.ts",
+      "current": {
+        "bytes": 23239,
+        "sha256": "247e4b291279e69abc3ed0382a7a962c6723e409d2e6d474e0cf336bd8769868",
+        "gitBlobSha1": "8120a23e6528e30af41f96623b2bc9c531da51a3"
+      },
+      "predecessor": {
+        "bytes": 18025,
+        "sha256": "d18eee3c4c0dc257f202aa5d6e89b364de18cf651fbf942c72392c0d8b067109",
+        "gitBlobSha1": "b0041f1a69d5116ad137ec4fde00ef067f5e43dd"
+      },
+      "inverseEdits": [
+        {
+          "offset": 272,
+          "afterBytes": 116,
+          "beforeUtf8": "import {systemAdmin,systemRole,systemUserLevel,user,userLevel,systemAttachment} from '@/models/schema';\n"
+        },
+        {
+          "offset": 17458,
+          "afterBytes": 5202,
+          "beforeUtf8": ""
+        }
+      ]
     },
     {
       "index": 3990,

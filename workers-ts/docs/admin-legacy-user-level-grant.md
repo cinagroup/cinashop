@@ -38,4 +38,4 @@
 
 ## 相邻动作
 
-第 2207、2209 行见[赠送会员时长](admin-legacy-membership-duration.md)。普通等级定义详情和其余八项见[任务证据复核](admin-ordinary-level-task-evidence.md)。
+第 2207、2209 行见[赠送会员时长](admin-legacy-membership-duration.md)。普通等级定义详情、快速编辑及其余七项任务见[任务证据复核](admin-ordinary-level-task-evidence.md)。

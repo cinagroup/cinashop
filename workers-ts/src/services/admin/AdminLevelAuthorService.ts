@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import type {Env} from '@/env';
 import {withTx,type Container,type DbClient} from '@/lib/di';
 import {systemUserLevel,userLevel,user} from '@/models/schema';
-import {HttpApiException,NotFoundException,ServiceUnavailableException,ValidateException} from '@/utils/errors';
+import {ApiErrorCode,AuthException,HttpApiException,NotFoundException,ServiceUnavailableException,ValidateException} from '@/utils/errors';
 import {acquireAdminAuthorityWriteBarrier,loadAdminAuthorityLiveActor,type AdminAuthorityActor} from './AdminAuthorityWriteService';
 import {authorizeAdminLegacyProductRead,assertAdminLegacyProductReadDeadline} from './AdminLegacyProductReadAuthority';
 import {loadAdminProfileActor} from './AdminProfileService';
@@ -49,7 +49,14 @@ export class AdminLevelAuthorService {
   }
   return {name:v.name,grade:v.grade,discount:discountSame?old!.discount:Number(v.discount).toFixed(2),expNum:v.exp_num,icon:v.icon,image:v.image,color:v.color,isShow:v.is_show,explain:v.explain};
  }
- mutate(value:unknown,actor:AdminAuthorityActor){const a=levelRequest(value,actor.id);return this.transaction(actor,true,false,async tx=>{
+ mutate(value:unknown,actor:AdminAuthorityActor,fieldGrant?:'level_field.manage'){const a=levelRequest(value,actor.id);return this.transaction(actor,true,false,async tx=>{
+  const authorizeField = async () => {
+   if (!fieldGrant) return;
+   const live = await loadAdminAuthorityLiveActor(tx, actor, fieldGrant);
+   if (live.divisionId !== 0 || (live.level !== 0 && !live.keys.has(fieldGrant)))
+    throw new AuthException('无权快速编辑普通等级', ApiErrorCode.ERR_AUTH);
+  };
+  await authorizeField();
   const previous=await this.prior(tx,a);if(previous){if(previous.state!=='committed')throw conflict('原等级操作已封存，不能再提交');return previous;}
   if(a.operation==='delete')await tx.execute(sql`LOCK TABLE ONLY public.user, ONLY public.user_level IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
   const before=await this.source(tx);if(a.revision!==before.revision)throw conflict('等级目录已变化，请先查回执或封存原请求');const old=before.rows.find(r=>r.id===a.target_id);if(a.target_id&&!old)throw new NotFoundException('等级不存在或已删除');if(old&&old.merId!==0)throw new ValidateException('非平台历史等级只能查看，不能跨范围修改');let id=a.target_id,created=0,updated=0;
@@ -62,8 +69,29 @@ export class AdminLevelAuthorService {
    const history=await tx.select().from(userLevel).where(eq(userLevel.levelId,id)).orderBy(asc(userLevel.id)).limit(20001);if(history.length>20000)throw new ServiceUnavailableException('等级历史超过20000条，不能截断处理');
    await tx.update(systemUserLevel).set({isDel:1}).where(eq(systemUserLevel.id,id));if(history.length)await tx.update(userLevel).set({isDel:1}).where(eq(userLevel.levelId,id));const afterHistory=await tx.select().from(userLevel).where(eq(userLevel.levelId,id)).orderBy(asc(userLevel.id));if(!same(afterHistory,history.map(r=>({...r,isDel:1}))))throw Error('等级历史软删除回读不一致');const[tombstone]=await tx.select(columns).from(systemUserLevel).where(eq(systemUserLevel.id,id));const strip=(r:Stored)=>{const{rowVersion:_,...v}=r;return v;};if(!tombstone||!same(strip(tombstone),{...strip(old!),isDel:1}))throw Error('等级定义删除留档回读不一致');expected.delete(id);updated=1;
   }
-  const after=await this.source(tx),actual=after.rows.map(r=>{const{rowVersion:_,...v}=r;return v;}).sort((a,b)=>a.id-b.id);if(!same(actual,[...expected.values()].sort((a,b)=>a.id-b.id)))throw Error('等级完整写后回读不一致');return this.receiptInsert(tx,a,'committed',{id,created,updated,count:after.rows.length,revision:after.revision});
+  const after=await this.source(tx),actual=after.rows.map(r=>{const{rowVersion:_,...v}=r;return v;}).sort((a,b)=>a.id-b.id);if(!same(actual,[...expected.values()].sort((a,b)=>a.id-b.id)))throw Error('等级完整写后回读不一致');const receipt=await this.receiptInsert(tx,a,'committed',{id,created,updated,count:after.rows.length,revision:after.revision});
+  await authorizeField();
+  return receipt;
  });}
+ // Construct a complete update from the current row, but keep the caller's
+ // reviewed revision. The existing UUID receipt check precedes the revision
+ // comparison, so a lost reply can be recovered without rewriting the row.
+ async editField(id: number, actor: AdminAuthorityActor, operationId: string, revision: string, input: Record<string, unknown>) {
+  const { field, value } = input;
+  if (Object.keys(input).length !== 2 || typeof field !== 'string' || !LEVEL_FIELDS.some(name => name === field)
+    || (typeof value !== 'string' && typeof value !== 'number') || value === '')
+   throw new ValidateException('请指定一个可编辑的等级字段和有效值');
+  const { item } = await this.detail(id, new URLSearchParams(), actor);
+  if (!item) throw new NotFoundException('等级不存在或已删除');
+  const payload: Record<string, unknown> = { ...newLevelValues(item) };
+  if (['grade', 'exp_num', 'is_show'].includes(field) && typeof value === 'string' && /^(?:0|[1-9]\d*)$/.test(value))
+   payload[field] = Number(value);
+  else payload[field] = field === 'discount' && typeof value === 'number' ? String(value) : value;
+  const action: LevelAction = { operation_id: operationId, actor_id: actor.id, operation: 'update', target_id: id,
+   revision, payload, payload_hash: '' };
+  action.payload_hash = levelInput(() => levelActionHash(action));
+  return this.mutate(action, actor, 'level_field.manage');
+ }
  async legacy(operation:LevelOperation,idValue:unknown,input:Record<string,unknown>,actor:AdminAuthorityActor){const id=operation==='create'?0:levelId(idValue),snapshot=await this.catalog(new URLSearchParams(),actor),row=snapshot.list.find(r=>r.id===id);if(id&&!row)throw new NotFoundException('等级不存在或已删除');const allowed=[...LEVEL_FIELDS,'id','mer_id','money','valid_date','is_forever','is_pay'];if(Object.keys(input).some(k=>!allowed.includes(k)))throw new ValidateException('旧等级请求包含未知字段');if(input.id!==undefined&&levelId(input.id,true)!==id)throw new ValidateException('等级ID不一致');
   const hidden={mer_id:row?.merId??0,money:row?.money??'0.00',valid_date:row?.validDate??0,is_forever:row?.isForever??1,is_pay:row?.isPay??0};for(const[k,v]of Object.entries(hidden))if(input[k]!==undefined&&String(input[k])!==String(v)&&!(k==='money'&&Number(input[k])===Number(v)))throw new ValidateException('未显示的历史收费或有效期元数据不可修改');
   let payload:Record<string,unknown>={};if(operation==='create'||operation==='update'){payload={...newLevelValues(row),...Object.fromEntries(LEVEL_FIELDS.filter(k=>Object.hasOwn(input,k)).map(k=>[k,input[k]]))};for(const k of ['grade','exp_num','is_show'])if(typeof payload[k]==='string'&&/^-?(?:0|[1-9]\d*)$/.test(String(payload[k])))payload[k]=Number(payload[k]);if(typeof payload.discount==='number')payload.discount=String(payload.discount);}

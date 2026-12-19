@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "b0b123ed00d3e034e0949e05fbfc544896edde9423f551fcffbc68e7e201665a",
+  "adminRoutesSha256": "52f26f31533c5cb53cafa030896f83eaef57a33f44e67c0c255484904a61c171",
   "supplierRoutesSha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3641,
-    "matched": 1685,
-    "executableMatched": 1664,
+    "ts": 3642,
+    "matched": 1686,
+    "executableMatched": 1665,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 203
+    "actionableMissing": 202
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1710,
-        "matched": 974,
-        "executableMatched": 959,
+        "ts": 1711,
+        "matched": 975,
+        "executableMatched": 960,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 179
+        "actionableMissing": 178
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -610,6 +610,7 @@
         "PUT /adminapi/user/set_status/:status/:id": "AdminLegacyUserAccount.status",
         "PUT /adminapi/user/update_other/:id": "AdminLegacyUserAccount.updateOther",
         "PUT /adminapi/user/user/:id": "AdminLegacyUserProfile.update",
+        "PUT /adminapi/user/user_level/set_value/:id": "AdminLegacyLevelField.save",
         "PUT /adminapi/work/channel/cate/:id": "AdminWorkCategory.edit"
       },
       "retired": [],
@@ -808,7 +809,6 @@
         "PUT /adminapi/user/user_level/set_task/:id",
         "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
         "PUT /adminapi/user/user_level/set_task_show/:id/:is_show",
-        "PUT /adminapi/user/user_level/set_value/:id",
         "PUT /adminapi/work/channel/code/:id"
       ],
       "openContractSubsetByDocument": {
@@ -1020,8 +1020,7 @@
           "POST /adminapi/user/user_level/save_task",
           "PUT /adminapi/user/user_level/set_task/:id",
           "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
-          "PUT /adminapi/user/user_level/set_task_show/:id/:is_show",
-          "PUT /adminapi/user/user_level/set_value/:id"
+          "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
         ]
       }
     },

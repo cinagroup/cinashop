@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {eq,sql} from 'drizzle-orm';
 import type {AppVariables,Env} from '@/env';
 import {createContainerFromDb} from '@/lib/di';
-import {systemAdmin,systemRole,systemUserLevel,user,userLevel,systemAttachment} from '@/models/schema';
+import {systemAdmin,systemRole,systemMenus,systemUserLevel,user,userLevel,systemAttachment} from '@/models/schema';
 import {AdminLevelAuthorService} from '@/services/admin/AdminLevelAuthorService';
 import {levelActionHash} from '@/services/admin/AdminLevelAuthorInput';
 import {adminapiRoutes} from '@/routes/adminapi';
@@ -53,5 +53,77 @@ describe('ordinary member-level complete author actual restricted SQL and Hono/J
  it('credential, deadline and array-operation forgeries cannot mutate or create a journal',async()=>{const a=await intent('show',10,{is_show:0});for(const auth of [{...actor(),authVersion:'a'.repeat(32)},{...actor(),expiresAt:1}])await unchanged(()=>expect(f.asAdmin(()=>s.mutate(a,auth))).rejects.toThrow());await unchanged(()=>expect(f.asAdmin(()=>s.mutate({...a,operation:['show']},actor()))).rejects.toThrow(/操作类型/));});
  for(const prefix of ['/adminapi','/api/admin'])it(`actual Hono/JWT ${prefix} complete modern/legacy routes, two pictures and recovery`,async()=>{const c=await request(prefix+'/level/catalog');expect(c.body.status).toBe(200);expect(c.headers.get('cache-control')).toContain('no-store');const form=(await request(prefix+'/user/user_level/create?id=10')).body.data;expect(form.rules.filter((r:any)=>r.type==='frameImage').map((r:any)=>r.field)).toEqual(['icon','image']);expect((await request(prefix+'/user/user_level/vip_list?is_show=0&page=1&limit=20')).body.data.count).toBe(2);const a=await intent('update',10,await draft(10,{name:'HTTP新名'}),3),r=await request(prefix+'/level/author/commit','POST',a,3);expect(r.body.status).toBe(200);expect(r.body.data.state).toBe('committed');expect((await request(prefix+'/level/author/receipt/'+a.operation_id,'GET',undefined,3)).body.data).toEqual(r.body.data);expect((await request(prefix+'/level/attachment-options','GET',undefined,2)).body.status).not.toBe(200);expect((await request(prefix+'/level/catalog','GET',undefined,0)).body.status).not.toBe(200);});
  it('legacy partial edits preserve omitted values while hidden-column and arbitrary updates refuse',async()=>{const [before]=await f.db.select().from(systemUserLevel).where(eq(systemUserLevel.id,10));expect((await request('/adminapi/level/save','POST',{id:10,discount:75})).body.status).toBe(200);expect((await f.db.select().from(systemUserLevel).where(eq(systemUserLevel.id,10)))[0]).toEqual({...before,discount:'75.00'});for(const data of [{id:10,is_pay:0},{id:10,money:0},{id:10,valid_date:0},{id:10,isDel:1}])expect((await request('/api/admin/level/save','POST',data)).body.status).not.toBe(200);expect((await request('/adminapi/user/user_level/set_show/10/0','PUT',{})).body.status).toBe(200);expect((await request('/adminapi/user/user_level/set_value/10','PUT',{field:'money',value:0},3)).body.status).not.toBe(200);});
+ const fieldPath = '/adminapi/user/user_level/set_value/';
+ async function fieldEdit(input: unknown, revision: string, operation = crypto.randomUUID() as string,
+   account = 1, path = fieldPath + '10', headers: Record<string, string> = {}) {
+  const token = (await createToken(account, 'admin', md5(pwd), env.APP_KEY)).token;
+  return f.asAdmin(async () => {
+   const response = await app.request(path, { method: 'PUT', headers: {
+    Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', 'If-Match': '"' + revision + '"',
+    'Idempotency-Key': operation, ...headers,
+   }, body: typeof input === 'string' ? input : JSON.stringify(input) }, env);
+   expect(response.headers.get('Cache-Control')).toContain('no-store');
+   return response.json<{ status: number; msg: string; data: unknown }>();
+  });
+ }
+
+ it('edits each active PHP control through the complete author and recovers the original receipt', async () => {
+  const grant = 'level_field.manage';
+  expect(requiredAdminPermission('PUT', fieldPath + '10')).toBe(grant);
+  await f.db.update(systemRole).set({ rules: 'level.manage,' + grant }).where(eq(systemRole.id, 2));
+  const changes: [string, string | number, Partial<typeof systemUserLevel.$inferSelect>][] = [
+   ['name', '白银', { name: '白银' }], ['discount', 88.25, { discount: '88.25' }],
+   ['exp_num', '25', { expNum: 25 }], ['is_show', 0, { isShow: 0 }], ['color', '#102090', { color: '#102090' }],
+   ['icon', 'https://outside.invalid/icon', { icon: 'https://outside.invalid/icon' }],
+   ['icon', '/api/assets/2', { icon: '/api/assets/2' }], ['image', '/api/assets/1', { image: '/api/assets/1' }],
+   ['explain', '已核对规则', { explain: '已核对规则' }],
+  ];
+  for (const [field, value, patch] of changes) {
+   const before = await snapshot(), key = crypto.randomUUID(), { revision } = await catalog(3);
+   const input = { field, value };
+   const result = await fieldEdit(input, revision, key, 3);
+   expect(result, result.msg).toMatchObject({ status: 200, data: { operation_id: key, state: 'committed',
+     actor_id: 3, operation: 'update', target_id: 10, result: { updated: 1 } } });
+   const after = await snapshot();
+   expect(after.definitions).toEqual(before.definitions.map(row => row.id === 10 ? { ...row, ...patch } : row));
+   expect(after.receipts).toHaveLength(before.receipts.length + 1);
+   expect(await fieldEdit(input, revision, key, 3)).toEqual(result);
+   expect((await request('/adminapi/level/author/receipt/' + key, 'GET', undefined, 3)).body.data).toEqual(result.data);
+   expect(await snapshot()).toEqual(after);
+  }
+  await f.db.update(systemUserLevel).set({ grade: 5 }).where(eq(systemUserLevel.id, 12));
+  const revision = (await catalog()).revision;
+  expect((await fieldEdit({ field: 'grade', value: 3 }, revision, crypto.randomUUID(), 3, fieldPath + '11')).status).toBe(200);
+  expect((await catalog()).list.find(row => row.id === 11)?.grade).toBe(3);
+ });
+
+ it('rejects unconfirmed edits, unknown or hidden columns, foreign levels and stale or reused requests', async () => {
+  const { revision } = await catalog(), key = crypto.randomUUID(), input = { field: 'name', value: '新名' };
+  await f.db.insert(systemMenus).values({ id: 8821, type: 1, access: 1, methods: 'PUT', authType: 2,
+   uniqueAuth: 'level_field.manage', apiUrl: 'user/user_level/set_value/<id>' });
+  await f.db.update(systemRole).set({ rules: 'level.manage,8821' }).where(eq(systemRole.id, 2));
+  await f.db.update(systemRole).set({ rules: 'level.view,level_field.manage' }).where(eq(systemRole.id, 1));
+  await unchanged(async () => {
+   for (const account of [2, 3, 4, 5, 6]) expect((await fieldEdit(input, revision, key, account)).status).not.toBe(200);
+   for (const field of ['money', 'is_pay', 'is_forever', 'valid_date', 'mer_id', 'isDel', 'id', 'add_time', '__proto__'])
+    expect((await fieldEdit({ field, value: 1 }, revision)).status).toBe(400);
+   for (const body of [undefined, {}, { ...input, id: 10 }, { field: 'discount', value: 105 },
+     { field: 'name', value: '' }, { field: 'grade', value: 2 }, { field: 'exp_num', value: 100 },
+     { field: 'is_show', value: true }, { field: 'icon', value: 'http://outside.invalid/icon' },
+     { field: 'icon', value: 'https://name:pass@outside.invalid/icon' }, { field: 'image', value: 'javascript:bad' },
+     { field: 'icon', value: '/api/assets/1?token=temporary' }, { field: 'image', value: '/api/assets/999' },
+     '{"field":"name","field":"money","value":"1"}'])
+    expect((await fieldEdit(body, revision)).status).not.toBe(200);
+   for (const path of ['010', '10?field=name', '12', '0', '99'])
+    expect((await fieldEdit(input, revision, key, 1, fieldPath + path)).status).not.toBe(200);
+   for (const header of ['If-Match', 'Idempotency-Key', 'X-Store-Id', 'X-HTTP-Method-Override'])
+    expect((await fieldEdit(input, revision, key, 1, fieldPath + '10', { [header]: '*' })).status).not.toBe(200);
+  });
+  expect((await fieldEdit(input, revision, key)).status).toBe(200);
+  await unchanged(async () => {
+   expect((await fieldEdit({ ...input, value: '篡改' }, revision, key)).status).toBe(409);
+   expect((await fieldEdit(input, revision)).status).toBe(409);
+  });
+ });
  it('exact permissions reject unknown level children while granting only narrow owner recovery',()=>{expect(requiredAdminPermission('GET','level/attachment-options')).toBe('level.manage');expect(requiredAdminPermission('GET','user/user_level/vip_list')).toBe('level.view');expect(isAdminLevelRecoveryRoute('POST','/adminapi/level/author/resolve')).toBe(true);for(const [method,path]of [['POST','level/author/receipt/a'],['GET','level/author/resolve'],['PUT','user/user_level/set_value/10'],['GET','level/unknown']])expect(requiredAdminPermission(method,path)).toBeNull();});
 });

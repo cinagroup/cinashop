@@ -242,13 +242,13 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='265c1e0f359a9414bc999cd1025473fe8cacccba023c49aa65a2a3907faa4e59')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='ba34aaf7334322f30ce893238137640ceecf7a253271e14afeeb95341d5843f5')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[1022,1043,1819,1823,1826,1849,1855,1975,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3181,3182,3190,3206,3208,3210,3220,3234,3239,3242,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3622,3635,3649,3652,3656,3674,3697,3708,3744,3749,3751,3767,3990,4175,4181,4190,4204,4213,5268,5703,5741,5742]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[1022,1043,1819,1823,1826,1849,1855,1975,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3234,3239,3242,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3622,3635,3649,3652,3656,3674,3697,3708,3744,3749,3751,3767,3983,3990,4175,4181,4190,4204,4213,5268,5703,5741,5742]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -408,6 +408,13 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
     || (row.index===2379 && row.file==='workers-ts/src/controllers/api/v1/AdminProductDetailDesignController.ts')
   ));
   if(editor && !matches(native,editor.current))throw Error('App '+label+' complete current source differs');
+  // The accepted level author view exactly predates quick edits. Both
+  // sources were complete additions, with no older App selection.
+  const level = operationsProof.members.find(row=>row===edited && (
+    (row.index===3174 && row.file==='workers-ts/src/services/admin/AdminLevelAuthorService.ts')
+    || (row.index===3983 && row.file==='workers-ts/test/admin-level-author.test.ts')
+  ));
+  if(level && !matches(native,level.current))throw Error('App '+label+' complete current source differs');
   // Supplier's D309 checkpoint removes the Hono environment type edit.
   // It predates the invoice routes but differs from the App selection at 3bff515e.
   const supplier = operationsProof.members.find(row=>row===edited && row.index===3012 && row.file==='workers-ts/src/routes/supplierapi.ts');
@@ -418,6 +425,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})
+    : level ? !!level.priorSelection || !matches(checkpoint,level.predecessor)
     : editor ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)
     : !Buffer.from(native).equals(Buffer.from(checkpoint))))
    throw Error('App '+label+' native and checkpoint images differ');

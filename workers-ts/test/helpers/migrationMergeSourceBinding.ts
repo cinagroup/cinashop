@@ -9,6 +9,7 @@ import {execFileSync as diskExecFileSync} from 'node:child_process';
 import {readUniCiHistoricalWorkflow as diskReadFileSync} from './uniCiWorkflowSourceBinding';
 import {isAdminAuthorInput,projectAdminAuthorInput,projectMigrationMergeInput} from './providerHistoricalInputs';
 import {projectAdminDecorativeOrderNoticeHistoricalInput} from './adminDecorativeOrderNoticeHistoricalInput';
+import {projectAdminLegacyOperationsPredecessor} from './adminProductShippingTemplateAdminAudit';
 import {relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(import.meta.dirname,'../../..');
@@ -43,6 +44,16 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
   const name=relative(root,path).replace(/\\/g,'/');
+  // Level quick edits extend two complete October additions. Verify their
+  // physical images and reverse only the reviewed edits for author proofs.
+  if (accepted && (name === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts'
+    || name === 'workers-ts/test/admin-level-author.test.ts')) {
+    if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
+      throw Error('Level author addition unexpectedly has a checkpoint inverse');
+    const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
+    const previous = projectAdminLegacyOperationsPredecessor(name, physical);
+    return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');
+  }
   // This unchanged checkpoint path must stop at the physical D293 inverse.
   // The separate main-parent provider history goes further to the App author
   // image; the accepted checkpoint's older App reader owns that later inverse.
@@ -59,6 +70,9 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   // successor inverse even when no October merge edit exists for that parent.
   const unchangedCheckpointSuccessor=parent==='checkpoint'&&(
     name==='workers-ts/src/dao/activity/ActivityDaos.ts'||
+    // PC base author owns the next inverse after the catalogue and merge
+    // changes. Its checkpoint parent had no edit of its own for this service.
+    (accepted && name==='workers-ts/src/services/product/StoreProductService.ts')||
     // The earlier catalogue metadata successor has its own pinned inverse; its
     // test was an accepted checkpoint addition, not an October merge edit.
     name==='workers-ts/test/diy-seckill-author-catalog.test.ts'||

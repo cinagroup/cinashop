@@ -330,6 +330,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::put('refund/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyRefundForm.' + handler);
   }
+  const editField = '/adminapi/user/user_level/set_value/:id';
+  expect(routes.admin.find(row => row.method === 'PUT' && row.path === editField))
+    .toMatchObject({ line: 2238, target: 'v1.user.UserLevel/set_value' });
+  expect(lines[2237].trim()).toBe("Route::put('user_level/set_value/:id', 'v1.user.UserLevel/set_value')->option(['real_name' => '用户等级列表快速编辑']);");
+  expect(snapshot.surfaces.admin.addedExecutable['PUT ' + editField]).toBe('AdminLegacyLevelField.save');
   const clearLevel = '/adminapi/user/del_level/:id';
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === clearLevel))
     .toMatchObject({ line: 2211, target: 'v1.user.user/del_level' });

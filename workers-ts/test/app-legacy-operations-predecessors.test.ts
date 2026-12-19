@@ -27,6 +27,10 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories])('recovers th
   const project = (data: Uint8Array, accepted: Uint8Array, start = chunkStart, catalog = original) =>
     projectAppObservedUnchangedDigest(file, start, data, accepted, catalog);
   expect(project(native, checkpoint)).toBe(expected);
+  if (file === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts' || file === 'workers-ts/test/admin-level-author.test.ts') {
+    expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
+    expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+  }
   if (file === 'workers-ts/src/services/kefu/KefuRealtimeService.ts') {
     expect(index).toBe(3392);
     expect(createHash('sha256').update(checkpoint).digest('hex'))
