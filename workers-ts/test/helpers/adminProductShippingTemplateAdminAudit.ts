@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 900408, sha256: '4d2acedbaed21540a1ed89d23dd6eacf175fed0f9d04e3e8bcf03020e0ccb487',
-    gitBlobSha1: '9ce2e2e23db8d21135409373f34b07329d3a25aa',
+    bytes: 902186, sha256: '0eb35d6520e3117b58aee1d2a2b16db676a563e4672b2c409e060d03ddde9d7e',
+    gitBlobSha1: '1c76843817df72b85ccd900620effd7014fea7c7',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const storage = 'view/admin-ts/src/api/storageHistory.ts';
+  const storageCalls = report.calls.filter(row => row.source === storage);
+  if (storageCalls.length !== 3 || storageCalls.some((row,i) => row.matchedHandler !== ['AdminStorageHistory.form',
+    'AdminStorageHistory.update', 'AdminStorageHistory.remove'][i])
+    || report.frontendSources.filter(row => row.file === storage).length !== 1) throw Error('Storage history client differs');
+  report.calls = report.calls.filter(row => row.source !== storage);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== storage);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key] -= 3;
   const city = 'view/admin-ts/src/api/cityDefinition.ts';
   const cityCalls = report.calls.filter(row => row.source === city);
   if (cityCalls.length !== 3 || cityCalls.some((row,i) => row.matchedHandler !== ['AdminCityDefinition.add',

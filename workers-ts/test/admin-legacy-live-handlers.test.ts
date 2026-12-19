@@ -174,8 +174,16 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['POST /adminapi/setting/city/save', 'AdminCityDefinition.save'],
   ]);
   for (const [key, handler] of cities) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(538);
-  const beforeCities = additions.filter(([key]) => !cities.has(key));
+  const storage = new Map([
+    ['GET /adminapi/setting/config/storage/domain/:id', 'AdminStorageHistory.form'],
+    ['POST /adminapi/setting/config/storage/domain/:id', 'AdminStorageHistory.update'],
+    ['DELETE /adminapi/setting/config/storage/:id', 'AdminStorageHistory.remove'],
+  ]);
+  for (const [key, handler] of storage) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(541);
+  const beforeStorage = additions.filter(([key]) => !storage.has(key));
+  expect(beforeStorage).toHaveLength(538);
+  const beforeCities = beforeStorage.filter(([key]) => !cities.has(key));
   expect(beforeCities).toHaveLength(535);
   const previous = beforeCities.filter(([key]) => !catalog.has(key));
   expect(previous).toHaveLength(533);

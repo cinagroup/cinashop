@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('e737208c24c20bdc998ffd51b13d6e41d4e30e0c21b26a4e66bf74f92e26fc7d');
+  expect(sha(prior)).toBe('5e5e5383686322d8db5070bef90586fee19ebea8de7e536626d2824c6ca7f65c');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,20 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const storage = 'view/admin-ts/src/api/storageHistory.ts';
+  expect(current.counts).toStrictEqual({ callSites: 842, pathVariants: 880, registered: 880, executable: 880,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === storage)).toStrictEqual([
+    { file: storage, sha256: sha(readFileSync(resolve(root, storage))) },
+  ]);
+  expect(current.calls.filter(row => row.source === storage)).toStrictEqual([
+    { method: 'GET', path: '/setting/config/storage/domain/:param', line: 13, matchedRoute: '/setting/config/storage/domain/:id', matchedHandler: 'AdminStorageHistory.form' },
+    { method: 'POST', path: '/setting/config/storage/domain/:param', line: 35, matchedRoute: '/setting/config/storage/domain/:id', matchedHandler: 'AdminStorageHistory.update' },
+    { method: 'DELETE', path: '/setting/config/storage/:param', line: 42, matchedRoute: '/setting/config/storage/:id', matchedHandler: 'AdminStorageHistory.remove' },
+  ].map(row => ({ ...row, source: storage, registered: true, availability: 'executable' })));
+  current.calls = current.calls.filter(row => row.source !== storage);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== storage);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 3;
   const city = 'view/admin-ts/src/api/cityDefinition.ts';
   expect(current.counts).toStrictEqual({ callSites: 839, pathVariants: 877, registered: 877, executable: 877,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

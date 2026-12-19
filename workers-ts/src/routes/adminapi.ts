@@ -136,6 +136,7 @@ import * as AdminLegacyDirectory from "@/controllers/api/v1/AdminLegacyDirectory
 import * as AdminLegacyNotification from "@/controllers/api/v1/AdminLegacyNotificationController";
 import * as AdminLegacySupplierFinanceRead from "@/controllers/api/v1/AdminLegacySupplierFinanceReadController";
 import * as AdminDatabaseCatalog from "@/controllers/api/v1/AdminDatabaseCatalogController";
+import * as AdminStorageHistory from "@/controllers/api/v1/AdminStorageHistoryController";
 import * as AdminLegacyStorage from "@/controllers/api/v1/AdminLegacyStorageController";
 import * as AdminLegacyMembershipAgreement from "@/controllers/api/v1/AdminLegacyMembershipAgreementController";
 import * as AdminLegacyWechatContent from "@/controllers/api/v1/AdminLegacyWechatContentController";
@@ -660,6 +661,9 @@ adminapiRoutes.put("/file/category/:id", adminAuth, AttachmentController.adminCa
 adminapiRoutes.delete("/file/category/:id", adminAuth, AttachmentController.adminCategoryDelete);
 adminapiRoutes.get("/config/storage", adminAuth, AttachmentController.adminStorage);
 adminapiRoutes.get("/config/storage/config", adminAuth, AttachmentController.adminStorageConfig);
+adminapiRoutes.get("/setting/config/storage/domain/:id", privateExactAdminRead, adminAuth, AdminStorageHistory.form);
+adminapiRoutes.post("/setting/config/storage/domain/:id", privateExactAdminWrite, adminAuth, AdminStorageHistory.update);
+adminapiRoutes.delete("/setting/config/storage/:id", privateExactAdminWrite, adminAuth, AdminStorageHistory.remove);
 adminapiRoutes.get("/setting/config/storage", privateExactAdminRead, adminAuth, AdminLegacyStorage.list);
 adminapiRoutes.get("/setting/config/storage/config", privateExactAdminRead, adminAuth, AdminLegacyStorage.config);
 adminapiRoutes.get("/product/ensure/:id", adminAuth, AdminProductEnsures.detail);

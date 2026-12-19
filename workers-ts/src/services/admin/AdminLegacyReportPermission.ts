@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/config/storage/domain/:id', group: 'attachment', key: 'storage_domain.manage', label: '维护停用的历史云存储域名' },
+  { path: '/adminapi/setting/config/storage/:id', group: 'attachment', key: 'storage_delete.manage', label: '删除停用的历史云存储记录', method: 'DELETE' },
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
   { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
   { path: '/adminapi/product/product/import_card', group: 'product', key: 'product_card_import.manage', label: '解析平台商品卡密文件' },
@@ -394,6 +396,8 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
   ['/adminapi/supplier/order/update/:id', ['PUT', 'supplier_order_edit.manage']],
   ['/adminapi/setting/config', ['POST', 'config_creation.manage']],
+  ['/adminapi/setting/config/storage/domain/:id', ['POST', 'storage_domain.manage']],
+  ['/adminapi/setting/config/storage/:id', ['DELETE', 'storage_delete.manage']],
   ['/adminapi/setting/city/save', ['POST', 'city_definition.manage']],
   ['/adminapi/setting/group/:id', ['PUT', 'group_metadata.manage']],
   ['/adminapi/setting/group', ['POST', 'group_creation.manage']],
