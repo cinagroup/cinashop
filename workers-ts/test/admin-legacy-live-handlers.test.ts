@@ -218,8 +218,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['POST /adminapi/app/routine/download','AdminRoutinePackage.download'],
   ]);
   for (const [key,handler] of packageRoutes) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(558);
-  const beforePackages = additions.filter(([key]) => !packageRoutes.has(key));
+  const smsLogin = 'GET /adminapi/notify/sms/is_login';
+  expect(ledger.surfaces.admin.addedExecutable[smsLogin]).toBe('AdminOnePassSms.login');
+  expect(additions).toHaveLength(559);
+  const beforeLogin = additions.filter(([key]) => key !== smsLogin);
+  expect(beforeLogin).toHaveLength(558);
+  const beforePackages = beforeLogin.filter(([key]) => !packageRoutes.has(key));
   expect(beforePackages).toHaveLength(556);
   const beforeCache = beforePackages.filter(([key]) => key !== cache);
   expect(beforeCache).toHaveLength(555);

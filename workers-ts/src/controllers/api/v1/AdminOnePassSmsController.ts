@@ -10,14 +10,14 @@ import { jsonOk } from '@/utils/json';
 
 type C = Context<AppHonoEnv>;
 const grants = {
-  account:'sms_account.view', quota:'sms_quota.view',
+  login:'sms_login.view', account:'sms_account.view', quota:'sms_quota.view',
   notificationTemplates:'sms_notification_templates.view',
   templates:'sms_templates.view', applications:'sms_applications.view',
 } as const;
 const invalid = () => new ValidateException('短信目录查询参数无效');
 
 function parse(kind: SmsLookup['kind'], query: URLSearchParams): SmsLookup {
-  if (kind === 'account' || kind === 'quota') {
+  if (kind === 'account' || kind === 'quota' || kind === 'login') {
     if (query.size) throw invalid();
     return { kind };
   }
@@ -54,6 +54,7 @@ async function directory(c:C, kind:SmsLookup['kind']) {
   return jsonOk(c,result);
 }
 
+export const login = (c:C) => directory(c,'login');
 export const account = (c:C) => directory(c,'account');
 export const quota = (c:C) => directory(c,'quota');
 export const templates = (c:C) => directory(c,'templates');

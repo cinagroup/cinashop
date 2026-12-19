@@ -7,6 +7,7 @@
 
     <el-alert title="短信和微信凭据只允许通过 Cloudflare Worker secrets / 受控环境变量配置；后台不会保存、展示或回显密钥。" type="info" :closable="false" show-icon />
 
+    <OnePassSmsLogin />
     <section v-if="readiness" class="readiness-grid">
       <article v-for="card in readinessCards" :key="card.title" class="readiness-card">
         <div class="readiness-title"><span>{{ card.title }}</span><el-tag :type="card.ready ? 'success' : 'warning'" size="small">{{ card.ready ? "已就绪" : "待配置" }}</el-tag></div>
@@ -123,6 +124,7 @@
 </template>
 
 <script setup lang="ts">
+import OnePassSmsLogin from "@/components/OnePassSmsLogin.vue";
 import { computed, defineComponent, h, onMounted, reactive, ref } from "vue";
 import { ElButton, ElMessage, ElMessageBox } from "element-plus";
 import { apiNotificationDeliveries, apiNotificationDeliveryActions, apiNotificationReadiness, apiNotificationTemplates, apiOperateNotificationDelivery, apiOrderNotificationConfigs, apiSaveNotificationShipping, apiSaveNotificationTemplate, apiSaveOrderNotificationConfig, type NotificationDeliveryActionItem, type NotificationDeliveryActionType, type NotificationDeliveryChannel, type NotificationDeliveryItem, type NotificationDeliveryListResult, type NotificationDeliveryStatus, type NotificationMark, type NotificationReadiness, type NotificationTemplateItem, type OrderNotificationConfigItem, type ProviderTemplateType } from "@/api/notifications";

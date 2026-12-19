@@ -1,3 +1,4 @@
+import { parseLevelActivationJson as parseUniqueJson } from '@/services/admin/AdminLevelActivationInput';
 import type { Env } from '@/env';
 import { ApiException, ServiceUnavailableException } from '@/utils/errors';
 
@@ -10,7 +11,7 @@ export type SmsDirectoryEnv = Env & {
 };
 export type SmsPage = { page: number; limit: number; type?: number };
 type SmsList = { kind: 'templates' | 'notificationTemplates' | 'applications' } & SmsPage;
-export type SmsLookup = { kind: 'account' | 'quota' } | SmsList;
+export type SmsLookup = { kind: 'account' | 'quota' | 'login' } | SmsList;
 
 const base = 'https://sms.crmeb.net/api/v2/';
 const bad = () => new ApiException('一号通短信查询失败，请稍后重试', 502);
@@ -61,7 +62,7 @@ async function post(path: 'user/login' | 'sms_v2/info' | 'sms_v2/temps' | 'sms_v
     void reader.cancel().catch(() => undefined);
     throw bad();
   } finally { reader.releaseLock(); }
-  const result = object(JSON.parse(json + decoder.decode()));
+  const result = object(parseUniqueJson(json + decoder.decode()));
   if (result.status !== 200) throw bad();
   return object(result.data);
 }
@@ -106,6 +107,10 @@ function projectPage(source: Row, input: SmsList) {
 export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
   const key = env.CRMEB_ONEPASS_SMS_ACCESS_KEY, secret = env.CRMEB_ONEPASS_SMS_SECRET_KEY;
   const account = env.CRMEB_ONEPASS_SMS_ACCOUNT;
+  // A missing connection is distinguishable from a broken one. No fallback
+  // to shipping or SMS delivery credentials, and no saved provider session.
+  if (input.kind === 'login' && [key,secret,account].every(value=>value === undefined || value === ''))
+    return { is_login:false };
   if (typeof key !== 'string' || !/^[!-~]{1,512}$/u.test(key) || typeof secret !== 'string'
     || !/^[!-~]{1,512}$/u.test(secret) || typeof account !== 'string' || !/^1[3-9][0-9]{9}$/u.test(account))
     throw new ServiceUnavailableException('平台短信目录未配置');
@@ -134,7 +139,11 @@ export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
     }
     const result = await query('info', { account });
     if (result.account !== account) throw bad();
-    const status = integer(result.status, 1), surp = integer(result.surp);
+    const status = integer(result.status, 1);
+    // The scoped token authenticated and the SMS account was read back.
+    // Quota, signature review and delivery readiness are separate concerns.
+    if (input.kind === 'login') return { is_login:true };
+    const surp = integer(result.surp);
     if (input.kind === 'quota') return protect({ number:surp });
     return protect({ status, account:account.slice(0,3) + '****' + account.slice(-4), num:integer(result.num), surp,
       sign_status:integer(result.sign_status, 1), sign:field(result.sign, 128) });

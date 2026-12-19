@@ -80,3 +80,12 @@
 - 普通平台管理员需独立 `sms_notification_templates.view` 与 `notification.view`。已有服务平台模板、申请记录和表单权限均不替代前者。复用上节查询前后鉴权和失败处理。
 - 分页、筛选与可用模板相同。data 含 count、page、limit、data。行内仅有 id、title、content、mark、status、temp_type、type、temp_id 和同值 templateid。审核中的记录可无模板号，状态 1 必须有编号。不给出通道、申请关联、账号或其他上游字段。
 - [客户端](../../view/admin-ts/src/api/onePassSms.ts)校验编号、类型文案和会话，向调用方返回明确字段。[测试](../test/admin-onepass-sms-http.test.ts)通过真实路由验证权限隔离、混入申请数据、待审核营销模板、越界查询和角色撤销。`POST /adminapi/notify/sms/temp` 及公共模板仍待核对。
+
+## 短信登录状态
+
+[旧路由](../audit/bargain-records-source-binding-20261027.json)第 1295 行将 GET `/adminapi/notify/sms/is_login` 映射到 `SmsConfig/is_login`。[已签入的调用和服务源码](../audit/express-author-source-binding-20261026.json)中 `setting.js` 第 498 至 503 行的 `isLoginApi()` 不传参数。`ServeServices` 第 45 至 46 行使用短信应用凭据，`AccessTokenServeService` 第 104 至 122 行使用这些凭据获取服务令牌。未取得旧响应样本，当前按可验证的账号连接状态返回 `data.is_login` 布尔值，旧插件可能需适配。
+
+- 普通平台管理员须同时满足 `notification.view` 和显式 `sms_login.view`。账号详情、余量、模板和申请记录均保持各自授权。拒绝查询、请求正文、租户覆盖、预取和跨站调用。对外查询前后分别核验当前管理员和权限。
+- 三项短信连接配置全部缺失时返回 false，部分缺失或格式错误返回 503。只使用短信专用应用凭据临时取令牌，再用该令牌读取配置指定的短信账号。仅当认证成功、返回账号完全相同且状态字段有效时返回 true。账号可访问不等于具备发送条件。此查询不检查签名审核或可用条数，不返回账号、令牌或其他提供方字段。
+- 服务方拒绝、响应字段重复、账号不符、超时及响应无效均返回 502。不会把故障解释成未登录，不重试、不跟随重定向、不保存登录凭据。不会触发短信发送或支付。
+- [通知中心](../../view/admin-ts/src/components/OnePassSmsLogin.vue)仅在有权限的管理员主动点击时查询。会话或授权变化时取消并清除结果。[路由测试](../test/admin-onepass-sms-http.test.ts)使用隔离数据库与模拟服务，[组件测试](../test/admin-onepass-sms-login-frontend.test.ts)检查切换账号及取消。

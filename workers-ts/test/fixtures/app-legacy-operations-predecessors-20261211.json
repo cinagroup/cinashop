@@ -333,6 +333,34 @@
       ]
     },
     {
+      "index": 508,
+      "chunkStart": 480,
+      "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
+      "file": "view/admin-ts/src/pages/setting/NotificationList.vue",
+      "current": {
+        "bytes": 28012,
+        "sha256": "25cec7ebc522174eb19df1fc47db314efe4e387070d74389144f0f66b3a72d8f",
+        "gitBlobSha1": "a347f8053fd8d984d321462dd6270fe4d440eca0"
+      },
+      "predecessor": {
+        "bytes": 27924,
+        "sha256": "1f70dd3c603ccc044f57c39bd202c738636f0a031df9c0dbb002868e35ebb799",
+        "gitBlobSha1": "de4b63bf5dfa2c51cf0b827e68f43d6e01a38cb9"
+      },
+      "inverseEdits": [
+        {
+          "offset": 517,
+          "afterBytes": 24,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13514,
+          "afterBytes": 64,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 548,
       "chunkStart": 544,
       "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",

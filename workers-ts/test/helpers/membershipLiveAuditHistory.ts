@@ -90,7 +90,9 @@ function stageInputs(stage: string) {
     }
     if (file === smsDirectory) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior SMS directory client');
-      verifyMembershipImage(bytes, { bytes: 5134, sha256: 'fd0afa1e7eab8c19e44dddadf0f8fe743cbb15851b57b8ad30461d90f50cef1e',
+      verifyMembershipImage(bytes, { bytes: 5567, sha256: '8184e143d3d3f1a0003a8421d9d0532a81d6c8d4b6275765bffb921848e72ccf',
+        gitBlobSha1: '9c099007be3d7f71e49525e61f8b31db733245a5' });
+      verifyMembershipImage(bytes.subarray(0,5134), { bytes: 5134, sha256: 'fd0afa1e7eab8c19e44dddadf0f8fe743cbb15851b57b8ad30461d90f50cef1e',
         gitBlobSha1: '1c3d42c93f58222aa9c6cc322083e6ced944c18b' });
       verifyMembershipImage(bytes.subarray(0, 4223), { bytes: 4223, sha256: 'c98b2a6e8f0e11761be5df9cb7cc056401ea841a89cc937b0dfbd457218c0f68',
         gitBlobSha1: 'b332a2c85002edb49cd57ce612f2ef535479146b' });
@@ -153,7 +155,8 @@ function stageInputs(stage: string) {
     }
     const source = ['view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
       'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue',
-      'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue'].includes(file)
+      'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue',
+      'view/admin-ts/src/pages/setting/NotificationList.vue'].includes(file)
       ? Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(bytes))) : bytes;
     let content: Buffer = restoreWorkHistoryAdminInput(file, source);
     const old = dated.get(file), change = changes.get(file);

@@ -2127,6 +2127,7 @@ adminapiRoutes.get("/agent/division/apply/list", adminAuth, AdminDivision.applic
 adminapiRoutes.get("/agent/division/apply/examine/:id/:type", privateExactAdminRead, adminAuth, AdminDivisionForm.review);
 adminapiRoutes.post("/agent/division/apply/examine/save", adminAuth, AdminDivision.applicationReview);
 adminapiRoutes.delete("/agent/division/apply/del/:id", adminAuth, AdminDivision.applicationDelete);
+adminapiRoutes.get("/notify/sms/is_login", privateExactAdminRead, adminAuth, AdminOnePassSms.login);
 adminapiRoutes.get("/notify/sms/data", privateExactAdminRead, adminAuth, AdminOnePassSms.account);
 adminapiRoutes.get("/notify/sms/number", privateExactAdminRead, adminAuth, AdminOnePassSms.quota);
 adminapiRoutes.get("/serve/sms/temps", privateExactAdminRead, adminAuth, AdminOnePassSms.templates);

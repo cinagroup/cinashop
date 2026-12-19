@@ -338,6 +338,7 @@ it('checks the original action labels against the archived Admin source as well 
     expect(snapshot.surfaces.admin.addedExecutable).toHaveProperty('DELETE ' + url);
   }
   for (const [line, path, target, label] of [
+    [1295,'sms/is_login','v1.notification.sms.SmsConfig/is_login','查看短信账号是否登录'],
     [1303,'sms/temp','v1.notification.sms.SmsTemplateApply/index','短信模板列表'],
     [1309,'sms/public_temp','v1.notification.sms.SmsPublicTemp/index','公共短信模板列表'],
     [1711,'sms/temps','v1.serve.Sms/temps','一号通获取短信模板'],
@@ -682,6 +683,12 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   const sdk = source('express', 'crmeb/services/express/storage/Express.php', 'e3c1ecf0273b3363a92c2b1f6585256fddd65701e12275930ffad4faea8a13a9');
   const settings = source('express','view/admin/src/api/setting.js','e1f1fe9d8889821e5b9b3ae95dd843168d142620a3fd783868f980474cb011f3');
   const sms = source('express','app/services/serve/ServeServices.php','e05ca254adfa2aef96ff6383240c40c36f20b82508f1726bf08acfe3543cc27e');
+  expect(settings.slice(497,501)).toEqual(['export function isLoginApi() {','return request({',
+    'url: `notify/sms/is_login`,','method: "GET",']);
+  expect(sms.slice(44,46)).toEqual(["'access_key' => sys_config('sms_account'),","'secret_key' => sys_config('sms_token')"]);
+  const tokenService = source('express','crmeb/services/AccessTokenServeService.php','d8d4a96667a2868d6afa106095495e3088849022ffe0df0b9d265f78c2794e49');
+  expect(tokenService[109]).toBe('if (!$this->account || !$this->secret) {');
+  expect(tokenService[112]).toBe('$response = $this->postRequest($this->get(self::USER_LOGIN), $params);');
   expect(sms[118]).toBe('$list = $this->sms()->temps($page, $limit, $type);');
   expect(sms[120]).toBe("$item['templateid'] = $item['temp_id'];");
   expect(sms[128]).toBe('case 30:');

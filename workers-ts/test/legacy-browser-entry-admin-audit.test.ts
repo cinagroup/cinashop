@@ -282,7 +282,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('77440e71cd1815c8073d9f42d7f5783df93fbf376fdea78563c6504379ca6642');
+  expect(sha(prior)).toBe('fbf700edab909bce818e0f3047ebcbd3e71ec5a5e7fd8f1be10881ba01f8f902');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -296,6 +296,13 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:866,pathVariants:904,registered:904,executable:904,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const smsLogin = current.calls.filter(row => row.source === 'view/admin-ts/src/api/onePassSms.ts' && row.path === '/notify/sms/is_login');
+  expect(smsLogin).toStrictEqual([{method:'GET',path:'/notify/sms/is_login',line:104,matchedRoute:'/notify/sms/is_login',
+    matchedHandler:'AdminOnePassSms.login',source:'view/admin-ts/src/api/onePassSms.ts',registered:true,availability:'executable'}]);
+  current.calls = current.calls.filter(row=>row!==smsLogin[0]);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key] -= 1;
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   expect(current.counts).toStrictEqual({ callSites: 865, pathVariants: 903, registered: 903, executable: 903,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

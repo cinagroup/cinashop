@@ -97,3 +97,12 @@ export async function notificationTemplates(filter:Filter={},signal?:AbortSignal
   });
   return { count:result.count, page:result.page, limit:result.limit, data };
 }
+
+/** Verify only the platform SMS connection. No delivery or account details. */
+export async function smsLoginStatus(signal?: AbortSignal): Promise<boolean> {
+  const current = guard(signal);
+  const result = await getData<{is_login:boolean}>(request.get('/notify/sms/is_login', { signal }));
+  current();
+  if (typeof result?.is_login !== 'boolean' || Object.keys(result).length !== 1) throw invalid();
+  return result.is_login;
+}

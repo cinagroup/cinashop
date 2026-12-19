@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/notify/sms/is_login', group: 'notification', key: 'sms_login.view', label: '验证平台一号通短信账号登录状态' },
   { path: '/adminapi/notify/sms/data', group: 'notification', key: 'sms_account.view', label: '查看短信账号状态与签名' },
   { path: '/adminapi/notify/sms/number', group: 'notification', key: 'sms_quota.view', label: '查看短信剩余条数' },
   { path: '/adminapi/notify/sms/temp', group: 'notification', key: 'sms_notification_templates.view', label: '查看通知短信模板' },

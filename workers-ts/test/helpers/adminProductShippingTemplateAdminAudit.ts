@@ -76,10 +76,15 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 914614, sha256: '307a726bc953b64cedca535da4221f38ba020b7600c238bc662a4d6152381f02',
-    gitBlobSha1: 'f5448a89f6ab64a24c789299549feaf516681f18',
+    bytes: 915103, sha256: '042e1231f3e1b7382c606e25ddf0e6c549d8793d2429957792f6f0f637ba5c21',
+    gitBlobSha1: '5befa9ad51bf9fa52c553e5fce8299b57f8335ce',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const login = report.calls.filter(row => row.source === 'view/admin-ts/src/api/onePassSms.ts' && row.path === '/notify/sms/is_login');
+  if (login.length !== 1 || login[0].method !== 'GET' || login[0].matchedHandler !== 'AdminOnePassSms.login'
+    || login[0].availability !== 'executable') throw Error('SMS login client differs');
+  report.calls = report.calls.filter(row => row !== login[0]);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   const handlers = report.calls.filter(row=>row.source===captchaClient).map(row=>row.matchedHandler);
   const policies = report.backend.registeredRoutes.filter(row=>row.path==='/is_captcha');

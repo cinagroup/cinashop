@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "d7e4a4fce9ea11fef6ebb50cf81ac4f2f994f146efdf9064ab1ab5b1bf5e09e6",
+  "adminRoutesSha256": "8f3237f4e6be3ed80f7101abea6de94b79f87b9b06a9e91e6bb70e3c424a1fe7",
   "supplierRoutesSha256": "4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3700,
-    "matched": 1743,
-    "executableMatched": 1722,
+    "ts": 3701,
+    "matched": 1744,
+    "executableMatched": 1723,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 145
+    "actionableMissing": 144
   },
   "adminClient": {
-    "callSites": 865,
-    "pathVariants": 903,
-    "registered": 903,
-    "executable": 903,
+    "callSites": 866,
+    "pathVariants": 904,
+    "registered": 904,
+    "executable": 904,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1760,
-        "matched": 1023,
-        "executableMatched": 1008,
+        "ts": 1761,
+        "matched": 1024,
+        "executableMatched": 1009,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 130
+        "actionableMissing": 129
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -299,6 +299,7 @@
         "GET /adminapi/menus": "AdminLegacyHeader.menus",
         "GET /adminapi/menusList": "AdminLegacyHeader.searchMenus",
         "GET /adminapi/notify/sms/data": "AdminOnePassSms.account",
+        "GET /adminapi/notify/sms/is_login": "AdminOnePassSms.login",
         "GET /adminapi/notify/sms/number": "AdminOnePassSms.quota",
         "GET /adminapi/notify/sms/record": "AdminLegacyNotification.smsRecords",
         "GET /adminapi/notify/sms/temp": "AdminOnePassSms.notificationTemplates",
@@ -714,7 +715,6 @@
         "GET /adminapi/live/goods/audit/:id",
         "GET /adminapi/live/goods/resestAudit/:id",
         "GET /adminapi/marketing/point_record",
-        "GET /adminapi/notify/sms/is_login",
         "GET /adminapi/notify/sms/logout",
         "GET /adminapi/notify/sms/price",
         "GET /adminapi/notify/sms/public_temp",
@@ -921,7 +921,6 @@
           "DELETE /adminapi/system/backup/del_file",
           "GET /adminapi/app/routine/syncSubscribe",
           "GET /adminapi/app/wechat/syncSubscribe",
-          "GET /adminapi/notify/sms/is_login",
           "GET /adminapi/notify/sms/logout",
           "GET /adminapi/notify/sms/price",
           "GET /adminapi/notify/sms/public_temp",

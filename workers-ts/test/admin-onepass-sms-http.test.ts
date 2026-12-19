@@ -11,14 +11,15 @@ const { session } = vi.hoisted(() => ({session:vi.fn()}));
 vi.mock('@/lib/di',async original=>({...await original<typeof import('@/lib/di')>(),createAdminDatabaseSession:session}));
 const data='/adminapi/notify/sms/data', number='/adminapi/notify/sms/number';
 const temps='/adminapi/serve/sms/temps', records='/adminapi/serve/sms/apply_record';
-const notification='/adminapi/notify/sms/temp';
+const notification='/adminapi/notify/sms/temp', login='/adminapi/notify/sms/is_login';
 const endpoints = [
   [data,'sms_account.view','info'],[number,'sms_quota.view','info'],
   [notification,'sms_notification_templates.view','temps'],
   [temps,'sms_templates.view','temps'],[records,'sms_applications.view','applys'],
+  [login,'sms_login.view','info'],
 ] as const;
 const view='notification.view', full='notification.manage,'+endpoints.map(row=>row[1]).join(',');
-const numeric=view+',7001,7002,7003,7004,7005', division=full+',order.view';
+const numeric=view+',7001,7002,7003,7004,7005,7006', division=full+',order.view';
 const credentials = { CRMEB_ONEPASS_SMS_ACCESS_KEY:'test-sms-access', CRMEB_ONEPASS_SMS_SECRET_KEY:'test-sms-secret',
   CRMEB_ONEPASS_SMS_ACCOUNT:'13800000009' };
 const account=credentials.CRMEB_ONEPASS_SMS_ACCOUNT, token='test-sms-provider-token';
@@ -101,7 +102,7 @@ for(const [path,grant,op] of endpoints){
 
   it('calls only the fixed read on behalf of the platform for '+path,async()=>{
     const result=await read(path,view+','+grant);
-    const expected=path===data?{...info,account:'138****0009'}:path===number?{number:4}:
+    const expected=path===login?{is_login:true}:path===data?{...info,account:'138****0009'}:path===number?{number:4}:
       {count:1,page:1,limit:20,data:[path===notification?{...common,temp_id:'t_55',templateid:'t_55',type:'通知'}:
         path===temps?{...template,type:'通知',templateid:'t_55'}:application]};
     expect(result).toStrictEqual({status:200,msg:'ok',data:expected});
@@ -196,10 +197,40 @@ it('lists account templates including pending reviews without switching to publi
   }
 });
 
-it('runs the five Admin calls through the real routes and drops late session responses',async()=>{
+it('distinguishes absent SMS credentials from incomplete configuration without using the waybill account',async()=>{
+  for (const key of Object.keys(credentials) as (keyof typeof credentials)[]) delete env[key];
+  expect(await read(login)).toStrictEqual({status:200,msg:'ok',data:{is_login:false}});
+  expect(await read(data)).toMatchObject({status:503,data:null});
+  for (const key of Object.keys(credentials) as (keyof typeof credentials)[]) {
+    Object.assign(env,credentials);
+    delete env[key];
+    expect(await read(login)).toMatchObject({status:503,data:null});
+  }
+  for (const suffix of ['?page=1','?limit=20','?type=0','?token=private','?account='+account])
+    expect(await read(login+suffix)).toMatchObject({status:400,data:null});
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it('requires live provider authentication and exact SMS ownership without exposing signature or balance',async()=>{
+  authFailure=true;
+  expect(await read(login)).toMatchObject({status:502,data:null});
+  expect(fetch).toHaveBeenCalledTimes(1);
+  authFailure=false;
+  for (const bad of [()=>success({...info,account:'13800000008'}),()=>success({...info,status:2}),
+    ()=>success({status:1}),()=>Response.json({status:401,msg:token}),
+    ()=>new Response('{"status":200,"data":{"account":"other","account":"'+account+'","status":1}}'),
+    ()=>new Response(null,{status:302,headers:{location:'https://example.invalid'}})]) {
+    failure=bad;
+    expect(await read(login)).toMatchObject({status:502,data:null});
+  }
+  failure=()=>success({...info,surp:0,sign:token,sign_status:0});
+  expect(await read(login)).toStrictEqual({status:200,msg:'ok',data:{is_login:true}});
+});
+
+it('runs the six Admin calls through the real routes and drops late session responses',async()=>{
   const bundle=await build({entryPoints:['../view/admin-ts/src/api/onePassSms.ts'],bundle:true,
     external:['@/utils/request','@/utils/auth'],write:false,platform:'node',format:'cjs'});
-  const module={exports:{} as {smsAccount():Promise<unknown>;smsRemaining():Promise<number>;
+  const module={exports:{} as {smsLoginStatus(signal?:AbortSignal):Promise<boolean>;smsAccount():Promise<unknown>;smsRemaining():Promise<number>;
     notificationTemplates(q?:{type:number}):Promise<unknown>;
     smsTemplates(q?:{type:number}):Promise<unknown>;smsApplications():Promise<unknown>}};
   let current='one',malformed=false;
@@ -214,6 +245,8 @@ it('runs the five Admin calls through the real routes and drops late session res
       }};
   });
   const client=module.exports;
+  expect(await client.smsLoginStatus()).toBe(true);
+  await expect(client.smsLoginStatus(AbortSignal.abort())).rejects.toThrow('请重新登录');
   expect(await client.smsAccount()).toMatchObject({account:'138****0009'});
   expect(await client.smsRemaining()).toBe(4);
   expect(await client.smsTemplates({type:2})).toMatchObject({data:[{templateid:'t_55'}]});
@@ -222,9 +255,12 @@ it('runs the five Admin calls through the real routes and drops late session res
   expect(await client.smsApplications()).toMatchObject({data:[{id:14}]});
   await expect(client.smsTemplates({type:10})).rejects.toThrow('筛选无效');
   malformed=true;
+  await expect(client.smsLoginStatus()).rejects.toThrow('响应无效');
   await expect(client.notificationTemplates()).rejects.toThrow('响应无效');
   await expect(client.smsAccount()).rejects.toThrow('响应无效');
   malformed=false;
   change=async()=>{current='two';};
   await expect(client.smsRemaining()).rejects.toThrow('查询已失效');
+  current='one';
+  await expect(client.smsLoginStatus()).rejects.toThrow('查询已失效');
 });
