@@ -140,7 +140,7 @@
 
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
-| 1223 | `GET /adminapi/store/erp/shop` | [提货点合同](admin-legacy-pickup-store-20261211.md)只覆盖本地提货点。`getErpShop` 缺 ERP 账户映射、远端目录授权、同步副作用及缺货或停用行规则。 |
+| 1223 | `GET /adminapi/store/erp/shop` | 第 144 批依据已签入的旧服务接入[ERP 门店目录](#erp-门店目录)。读取平台授权的远端目录，未更改本地提货点和门店绑定。 |
 | 1229、2407 | `GET /adminapi/store/store/login/:id`<br>`GET /adminapi/supplier/supplier/login/:id` | [供应商目录合同](admin-supplier-directory-application-agreement-contract.md)明确旧空密码捷径可能绕过停用状态。[调用端](../test/fixtures/php-admin-source/src/api/supplier.js#L241)只有 GET。门店和供应商分别缺代登录授权、目标主账号停用检查、一次性交接、会话注销和审计，不签发替代令牌。 |
 | 1231、1233 | `GET /adminapi/store/store/reset_admin/:id`<br>`POST /adminapi/store/store/reset_admin/:id` | [提货点作者](php-ts-store-author-20261026.md)的目录写入不包含管理员凭据。缺可重置账号身份、验证码或二次确认、密码策略、旧会话失效和重置审计。表单不能指向现有门店资料保存。 |
 | 2467 | `GET /adminapi/supplier/order/delivery/list` | [平台配送员目录](../src/services/store/StoreOperationsService.ts#L731)不能证明平台代某供应商查询时可列的配送员。缺供应商和门店、人员及启用状态的联查规则，不能返回全平台姓名和电话。 |
@@ -303,3 +303,12 @@
 - [表单与提交](../src/services/admin/AdminLegacyOrderIntegralRefund.ts)使用独立的会话签名，包含本次订单、归属、会员、退款和账单版本。GET 无参数，PUT 使用 action 和 method，取 rules 中 revision 与 integral 作为完整 JSON，限 512 字节。将 request_id 和 operation_scope 原样传到 Idempotency-Key 和 X-Refund-Operation-Scope 请求头。拒绝额外字段、过期版本或改量。
 - 写事务内锁定订单、退款、商品、会员和账单，复核权限与证据。更新会员积分、订单 back_integral，插入 pay_product_integral_back 流水并记录请求摘要。回读不符整笔回滚。成功只返回 order_id、integral、bill_id、replayed。原操作者用相同请求可重取回执。换键重试仍受累计已退上限约束。
 - [合成 HTTP 回归](../test/admin-legacy-order-integral-refund-http.test.ts)核对多次退款、已有部分返还、两个供应商权限边界、重复提交、撤权及审计异常回滚。未使用真实资金、提供商或生产数据，单连接测试不证明原生并发时序。
+
+## ERP 门店目录
+
+[旧门店源码快照](../audit/store-author-source-binding-20261026.json)中 SystemStore 第 337–339 行仅调用 erpShopList。SystemStoreServices 第 237–257 行读取页码和页长，开关关闭时返回空数组，开启时按页调用 getShopList，取 data.datas。旧服务曾缓存 60 秒，异常也可能返回空数组。没有取得逐字段的旧门店样本。当前协议沿用[连接绑定](../src/services/erp/ErpConnectionService.ts)的店铺编号和名称。
+
+- [GET /adminapi/store/erp/shop](../src/controllers/api/v1/AdminErpShopController.ts) 只接受 page 和 limit，默认 1、20，上限 1000、50。HEAD 同权，响应禁止缓存。平台管理员须同时持有 `store.manage`、`erp.connection.manage` 和 `erp_shop.view`，超级管理员沿用平台范围。旧数字菜单不产生新权限。客户端不能指定企业、连接、门店或供应商。
+- [服务](../src/services/admin/AdminErpShopDirectory.ts)在 ERP 关闭或未设开关时返回 `[]`。开启后，检查已安装的 ERP 生命周期表、权限与写入保护触发器，按平台应用及凭据指纹找到唯一未撤销的连接。只允许已授权的待绑定连接和有效连接，核实授权回调已消费、凭据状态与期限、店铺观测摘要和已有门店、供应商绑定。门店管理员可在绑定前选择店铺，查询不会创建绑定或授予履约权限。
+- 在两个只读快照之间，通过[既有服务商客户端](../src/services/erp/ErpProviderPolicy.ts)向固定的门店查询地址提交 page_index 和 page_size。按远端顺序只投影 `shop_id,shop_name`，接受旧驱动的 datas 或连接客户端的 shops。返回前重新确认管理员、应用配置、关联账号和凭据版本。授权变化时丢弃结果。为避免以空列表误报成功，查询失败、重复店铺、超出页长或异常结构均明确报错。没有刷新令牌、修改库存、操作订单或写入业务数据。
+- [合成 HTTP 测试](../test/admin-legacy-erp-shops-http.test.ts)使用独立内存数据库、实际 [0181 生命周期 SQL](../src/migrations/maintenance/0181_erp_connection_lifecycle.sql)、临时加密凭据和模拟网络响应，覆盖分页、权限、配置冲突、过期、停用、缺失保护、跨请求变更和零写入。[来源测试](../test/legacy-api-continuation-ledger.test.ts)核对已签入源文件及行号。未访问真实 ERP 账户，未对目标数据库执行初始化。

@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "eef8aee01aca50309a2c9c66c382996e79c8e00930e209dfe8f2b7d3eedc2a56",
+  "adminRoutesSha256": "1d7dee9e26544f9a33609ba687f4c690c4c83d8329c39bd092e1869c57099f8d",
   "supplierRoutesSha256": "46f3ee2c1ab7d6730607f091907a57c4ecfe22eef9dfaf1ba7c2d04da1342528",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3663,
-    "matched": 1707,
-    "executableMatched": 1686,
+    "ts": 3664,
+    "matched": 1708,
+    "executableMatched": 1687,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 181
+    "actionableMissing": 180
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1727,
-        "matched": 991,
-        "executableMatched": 976,
+        "ts": 1728,
+        "matched": 992,
+        "executableMatched": 977,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 162
+        "actionableMissing": 161
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -369,6 +369,7 @@
         "GET /adminapi/setting/usermenu_data/:id/edit": "AdminUserMenuGroup.editForm",
         "GET /adminapi/setting/usermenu_data/create": "AdminUserMenuGroup.createForm",
         "GET /adminapi/setting/usermenu_data/header": "AdminGroupHistory.usermenu",
+        "GET /adminapi/store/erp/shop": "AdminErpShops.list",
         "GET /adminapi/store/store": "AdminLegacyPickupStore.list",
         "GET /adminapi/store/store/address": "StoreAuthor.legacyAddress",
         "GET /adminapi/store/store/get_info/:id": "AdminLegacyPickupStore.detail",
@@ -722,7 +723,6 @@
         "GET /adminapi/setting/seckill_data/:id",
         "GET /adminapi/setting/sign_data/:id",
         "GET /adminapi/setting/usermenu_data/:id",
-        "GET /adminapi/store/erp/shop",
         "GET /adminapi/store/store/login/:id",
         "GET /adminapi/store/store/reset_admin/:id",
         "GET /adminapi/supplier/order/offline_scan",
@@ -901,7 +901,6 @@
         "admin-pending-fulfillment-evidence.md": [
           "DELETE /adminapi/order/delivery_order/:id",
           "GET /adminapi/order/delivery_order/cancelForm/:id",
-          "GET /adminapi/store/erp/shop",
           "GET /adminapi/store/store/login/:id",
           "GET /adminapi/store/store/reset_admin/:id",
           "GET /adminapi/supplier/order/offline_scan",

@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/store/erp/shop', group: 'store', key: 'erp_shop.view', label: '查询平台 ERP 门店目录' },
   { path: '/adminapi/order/refund_integral/:id', group: 'refund', key: 'order_integral_refund.manage', label: '核对和补退自营订单抵扣积分' },
   { path: '/adminapi/supplier/order/refund_integral/:id', group: 'refund', key: 'supplier_order_integral_refund.manage', label: '代管供应商补退订单抵扣积分' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_channel_name.manage', label: '修改企微渠道码本地名称', method: 'PUT' },

@@ -404,6 +404,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('refund_integral/:id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminOrderIntegral.' + handler);
   }
+  const shops = '/adminapi/store/erp/shop';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === shops))
+    .toMatchObject({ line: 1223, target: 'v1.store.SystemStore/getErpShop' });
+  expect(lines[1222]).toContain("Route::get('erp/shop', 'v1.store.SystemStore/getErpShop')");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + shops]).toBe('AdminErpShops.list');
   const channelCode = '/adminapi/work/channel/code/:id';
   expect(lines[211].trim()).toBe("Route::resource('channel/code', 'ChannelCode')->except(['create', 'edit'])->option([");
   for (const [method, target] of [['PUT', 'rename'], ['DELETE', 'archive']]) {
@@ -540,6 +545,17 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     expect(sha(Buffer.from(row.raw_utf8))).toBe(digest);
     return row.raw_utf8.split('\n').map(line => line.trim());
   }
+  const storeController = source('store', 'app/controller/admin/v1/store/SystemStore.php',
+    '40d0511d884d30acb6c1e1f3930c48b8eba96db406610eed362415bb0e858274');
+  expect(storeController[336]).toBe('public function getErpShop()');
+  expect(storeController[338]).toBe('return $this->success($this->services->erpShopList());');
+  const storeService = source('store', 'app/services/store/SystemStoreServices.php',
+    'd35fcfed2f46dc8b30f53ea0a49222dcee57bf3c67ee08b842f70b51841b00c1');
+  expect(storeService[236]).toBe('public function erpShopList()');
+  expect(storeService[238]).toBe('[$page, $limit] = $this->getPageValue();');
+  expect(storeService.slice(239, 241)).toEqual(["if (!sys_config('erp_open')) {", 'return [];']);
+  expect(storeService[246]).toBe("return $erpService->serviceDriver('Comment')->getShopList($page, $limit);");
+  expect(storeService[256]).toBe("return $res['data']['datas'] ?? [];");
   const levels = source('level', 'app/services/user/level/UserLevelServices.php',
     '9c5f506d662d0e0e07ed4cbdfb2c0fb7da3a4a3eacfadee7f84bd3285b47115b');
   expect(levels[74]).toBe('public function delUserLevel($uids)');

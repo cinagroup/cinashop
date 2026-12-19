@@ -1,6 +1,6 @@
 # 旧提货点入口
 
-旧清单中 SystemStore 的 index、get_info、select_address、save、set_show 和 delete 采用[提货点作者合同](php-ts-store-author-20261026.md)。不接 ERP 门店、代登录、管理员重置或密码字段。
+旧清单中 SystemStore 的 index、get_info、select_address、save、set_show 和 delete 采用[提货点作者合同](php-ts-store-author-20261026.md)。[ERP 门店查询](admin-pending-fulfillment-evidence.md#erp-门店目录)单独授权。提货点写入仍不处理 ERP 绑定、代登录、管理员重置或密码字段。
 
 | 方法及 /adminapi/store/store 下的路径 | 权限和约束 |
 | --- | --- |
