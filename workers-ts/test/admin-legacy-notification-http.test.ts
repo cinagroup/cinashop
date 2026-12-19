@@ -1,5 +1,11 @@
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { systemMenus, systemNotification as table } from '@/models/schema';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { eq } from 'drizzle-orm';
+import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
+import { ApiErrorCode } from '@/utils/errors';
+import { systemAdmin, systemRole, systemMenus, systemNotification as table } from '@/models/schema';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
 
 const { session } = vi.hoisted(() => ({ session: vi.fn() }));
@@ -9,15 +15,21 @@ vi.mock('@/lib/di', async original => ({
 const root = '/adminapi/setting/notification/', index = root + 'index', info = root + 'info';
 const view = 'notification.view', manage = 'notification.manage', numeric = '17671,17672';
 const other = 'config.manage,order.manage,wechat_content.manage';
+const sms = '/adminapi/notify/sms/temp/create', grant = 'sms_application_form.view';
+const permitted = view + ',' + grant, division = permitted + ',order.view', store = permitted + ',product.view';
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 let rows: (typeof table.$inferSelect)[];
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('No providers'));
-  f = await adminLegacyHttp([table], [view, manage, other, numeric]);
+  f = await adminLegacyHttp([table], [view, manage, other, numeric, permitted, division, store,
+    grant, manage + ',' + grant, manage + ',17673']);
+  await f.db.update(systemAdmin).set({ divisionId: 3 }).where(eq(systemAdmin.id, 8105));
+  await f.db.update(systemAdmin).set({ relationId: 4 }).where(eq(systemAdmin.id, 8106));
   session.mockReturnValue(f.session);
   await f.db.insert(systemMenus).values([
     { id: 17671, apiUrl: index, methods: 'GET', authType: 2 },
     { id: 17672, apiUrl: info, methods: 'GET', authType: 2 },
+    { id: 17673, apiUrl: 'notify/sms/temp/create', methods: 'GET', authType: 2, type: 1, access: 1, uniqueAuth: grant },
   ]);
   await f.db.insert(table).values([
     { id: 5, type: 1, mark: 'same', name: '通知甲', isApp: 1, isWechat: 1, systemText: '仅详情可见' },
@@ -88,4 +100,68 @@ it('does not turn failed reads into an empty catalog', async () => {
       expect(JSON.stringify(response)).not.toMatch(/system_notification|unavailable_fixture/);
     }
   } finally { await f.exec('ALTER TABLE unavailable_fixture RENAME TO system_notification'); }
+});
+
+it('reads the archived desktop SMS application form without looking up a provider or a local template', async () => {
+  const proof = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/express-author-source-binding-20261026.json'), 'utf8')) as {
+    PHP_sources: { file: string; raw_utf8: string; bytes: number; sha256: string }[];
+  };
+  function source(file: string, digest: string) {
+    const matches = proof.PHP_sources.filter(row => row.file === file);
+    expect(matches).toHaveLength(1);
+    const [row] = matches;
+    expect(row.sha256).toBe(digest);
+    expect(Buffer.byteLength(row.raw_utf8)).toBe(row.bytes);
+    expect(createHash('sha256').update(row.raw_utf8).digest('hex')).toBe(digest);
+    return row.raw_utf8.split('\n').map(line => line.trim());
+  }
+  const client = source('view/admin/src/api/setting.js', 'e1f1fe9d8889821e5b9b3ae95dd843168d142620a3fd783868f980474cb011f3');
+  expect(client.slice(52, 56)).toEqual(['export function tempCreateApi() {', 'return request({',
+    'url: "notify/sms/temp/create",', 'method: "get",']);
+  const service = source('app/services/serve/ServeServices.php', 'e05ca254adfa2aef96ff6383240c40c36f20b82508f1726bf08acfe3543cc27e');
+  expect(service[156]).toBe("return create_form('申请短信模板', $this->createSmsTemplateForm(), $this->url('/notify/sms/temp'), 'POST');");
+  const hints = service.slice(143, 145).map(line => /placeholder\('([^']+)'\)/u.exec(line)?.[1]);
+  expect(hints[0]).toBe('模板名称,如：订单支付成功');
+  expect(hints[1]).toContain('{$pay_price}元，订单号{$order_id}');
+  expect(service[144]).toContain("->type('textarea')");
+  expect(service[144]).toContain('->rows(3)');
+  expect(service[145]).toContain("radio('type', '模板类型', 1)");
+  const options = [...service[145].matchAll(/'label' => '([^']+)', 'value' => (\d+)/gu)]
+    .map(([, label, value]) => ({ label, value: Number(value) }));
+  expect(options).toHaveLength(3);
+  const response = await read(sms, permitted);
+  expect(response.status).toBe(200);
+  expect(response.data).toStrictEqual({ title: '申请短信模板', action: 'notify/sms/temp', method: 'POST', rules: [
+    { type: 'input', field: 'title', title: '模板名称', value: '', props: { placeholder: hints[0] } },
+    { type: 'input', field: 'content', title: '模板内容', value: '', props: { type: 'textarea', rows: 3, placeholder: hints[1] } },
+    { type: 'radio', field: 'type', title: '模板类型', value: 1, options },
+  ] });
+  expect(await read(sms, manage + ',' + grant)).toEqual(response);
+  const head = await f.request(sms, permitted, 'HEAD');
+  expect(head.status).toBe(200);
+  expect(await head.text()).toBe('');
+  expect(head.headers.get('cache-control')).toContain('no-store');
+});
+
+it('separates the SMS form grant from notification menus, accounts and submissions', async () => {
+  for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'])
+    expect(requiredAdminPermission(method, sms)).toBe(['GET', 'HEAD'].includes(method) ? grant : null);
+  expect(requiredAdminPermission('POST', '/adminapi/notify/sms/temp')).toBeNull();
+  for (const role of [null, 'customer', store, division, grant, other, view, manage, manage + ',17673']) {
+    const status = role === null ? ApiErrorCode.ERR_LOGIN : role === 'customer' || role === store
+      ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH;
+    expect(await read(sms, role), String(role)).toMatchObject({ status, data: null });
+  }
+  for (const suffix of ['?title=old', '?type=1', '?id=5', '?supplier_id=3', '?type=2&%74ype=1'])
+    expect(await read(sms + suffix, permitted)).toMatchObject({ status: 400, data: null });
+  for (const name of ['content-length', 'x-store-id', 'x-tenant-id', 'x-supplier-id', 'x-merchant-id', 'x-http-method-override']) {
+    const response = await f.request(sms, permitted, 'GET', undefined, { [name]: '1' });
+    expect(await response.json()).toMatchObject({ status: 400, data: null });
+  }
+  await f.db.update(systemRole).set({ rules: view }).where(eq(systemRole.id, 8104));
+  try {
+    expect(await read(sms, permitted)).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
+  } finally {
+    await f.db.update(systemRole).set({ rules: permitted }).where(eq(systemRole.id, 8104));
+  }
 });

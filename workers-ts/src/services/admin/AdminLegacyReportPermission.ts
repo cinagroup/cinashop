@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/notify/sms/temp/create', group: 'notification', key: 'sms_application_form.view', label: '查看短信模板申请表' },
   { path: '/adminapi/order/kuaidi_coms', group: 'waybill', key: 'shipment_catalog.view', label: '查询商家寄件业务类型' },
   { path: '/adminapi/order/price', group: 'waybill', key: 'shipment_quote.view', label: '查询商家寄件金额', method: 'POST' },
   { path: '/adminapi/order/take/:id', group: 'order', key: 'order_take.manage', label: '平台确认自营订单收货', method: 'PUT' },

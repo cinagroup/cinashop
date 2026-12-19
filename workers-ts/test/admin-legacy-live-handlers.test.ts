@@ -85,8 +85,10 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['POST /adminapi/order/price', 'AdminLegacyMerchantShipment.price'],
   ]);
   for (const [key, handler] of shipment) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(488);
-  const original = additions.filter(([key]) => !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  const smsForm = 'GET /adminapi/notify/sms/temp/create';
+  expect(ledger.surfaces.admin.addedExecutable[smsForm]).toBe('AdminLegacyNotification.smsApplicationForm');
+  expect(additions).toHaveLength(489);
+  const original = additions.filter(([key]) => key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

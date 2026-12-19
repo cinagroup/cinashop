@@ -6,7 +6,8 @@ import { systemNotification as catalog } from '@/models/schema';
 import { notificationStamp, notificationTag } from '@/services/admin/AdminLegacyNotificationWrite';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
-import { NotFoundException, ValidateException } from '@/utils/errors';
+import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
+import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
@@ -71,4 +72,25 @@ export async function info(c: C) {
   const { stamp, ...data } = row;
   c.header('ETag', notificationTag(c.env.APP_KEY, session(c), stamp));
   return jsonOk(c, data);
+}
+
+// ServeServices::getSmsTemplateForm is local form metadata. No SMS account or provider session is needed.
+export async function smsApplicationForm(c: C) {
+  if (/[?#]/u.test(c.req.url) || ['x-http-method-override', 'x-method-override', 'x-original-method',
+    'x-store-id', 'x-supplier-id', 'x-merchant-id', 'x-tenant-id'].some(key => c.req.raw.headers.has(key)))
+    throw new ValidateException('短信模板申请表不接受参数');
+  const actor = session(c);
+  await adminReadSnapshot(c.get('container'), async ({ db }) => {
+    const live = await loadAdminAuthorityReadActor(db, actor, 'sms_application_form.view');
+    if (live.divisionId !== 0 || (live.level !== 0 && !hasAdminPermission(live.keys, 'notification.view')))
+      throw new AuthException('无权查看短信模板申请表', ApiErrorCode.ERR_AUTH);
+  }).catch(adminAuthorityWriteError);
+  return jsonOk(c, { title: '申请短信模板', action: 'notify/sms/temp', method: 'POST', rules: [
+    { type: 'input', field: 'title', title: '模板名称', value: '', props: { placeholder: '模板名称,如：订单支付成功' } },
+    { type: 'input', field: 'content', title: '模板内容', value: '', props: { type: 'textarea', rows: 3,
+      placeholder: '模板内容，如：您购买的商品已支付成功，支付金额{$pay_price}元，订单号{$order_id},感谢您的光临！（注：模板内容不用添加短信签名，可在一号通主页单独修改签名）' } },
+    { type: 'radio', field: 'type', title: '模板类型', value: 1, options: [
+      { label: '验证码', value: 1 }, { label: '通知', value: 2 }, { label: '推广', value: 3 },
+    ] },
+  ] });
 }

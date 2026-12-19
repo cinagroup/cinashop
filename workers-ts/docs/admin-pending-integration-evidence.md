@@ -1,5 +1,7 @@
 # 第八批后管理端设置、系统及外部服务证据
 
+[配置字段删除](../audit/legacy-route-authority.json#L12309)仍待补。[签入的 SystemConfig.php](../audit/wechat-base-author-source-binding-20261027.json#L76)第 186 至 193 行按 ID 删除并发出 `config.delete` 事件。[管理端运行权限](../src/migrations/runtimeBusinessPrivilegePlan.ts#L148)未授予 `system_config` 的 DELETE。还缺事件处理、缓存清理和引用保护的依据。不能用隐藏字段代替删除。
+
 第七十六批接入 GET `/adminapi/setting/get_version`。原表保留第八批的历史数字。已提交的[旧路由正文](../audit/bargain-records-source-binding-20261027.json#L5)第 1788 行将 `SystemConfig/getVersion` 标为“获取版权信息”。[配置元数据](../src/services/admin/AdminPcBaseMetadata.ts#L97)将平台第 74 页签的 `copyright` 同样标为“版权信息”，[PC 页脚](../src/services/pc/PcCompatibilityService.ts#L218)会读取该值。
 
 [设置读取](../src/controllers/api/v1/AdminCopyrightSettingsController.ts)在平台管理员只读快照内核对独立 `copyright_settings.view` 及配置、PC 基础配置读取权限。禁止事业部、数字菜单代授、查询、正文及租户选择。返回平台页脚 `copyright` 与[公开版权展示](../src/services/system/CopyrightDisplay.ts)的 `copyright_context,copyright_image,image_site_url`，与供应商端共享后三项的展示过滤。先按排序及 ID 选中有效优先级最高的平台页脚记录，再检查页签、状态、类型和文本。异常时不回退历史值。无外部请求、授权变更或缓存回填。缺少旧页面完整响应样本，未假定包含安装版本、许可密钥或外部授权结论。[合成回归](../test/admin-copyright-settings-http.test.ts)同时核对旧来源摘要、记录冲突、危险内容、身份隔离与撤权。
@@ -76,7 +78,7 @@
 
 ## 短信和服务平台仍缺依据的 36 项
 
-- **notify/sms 共 14 项**。1289–1301 的 config、record、data、is_login、logout、captcha、register 要区分提供方登录、数据查询和本地通知。[当前短信配置](../src/controllers/api/v1/AdminNotificationController.ts#L149)仅展示就绪度，禁止后台写入或回显凭据。[短信记录表](../src/models/schema/supplier_application.ts#L42)含手机号、IP 和正文，无法证明旧 record 的数据源、范围或脱敏规则。1303–1309 的 temp 列表、创建、提交和 public_temp 缺公共模板与申请状态的提供方接口。1311–1315 的 number、price、pay_code 缺套餐、报价和支付订单合同。
+- **notify/sms 原有 14 项，剩余 13 项**。第 117 批依据服务源码和旧调用补入[申请表单读取](admin-legacy-notification-catalog.md#短信模板申请表)。1289–1301 的 config、record、data、is_login、logout、captcha、register 要区分提供方登录、数据查询和本地通知。[当前短信配置](../src/controllers/api/v1/AdminNotificationController.ts#L149)仅展示就绪度，禁止后台写入或回显凭据。[短信记录表](../src/models/schema/supplier_application.ts#L42)含手机号、IP 和正文，无法证明旧 record 的数据源、范围或脱敏规则。1303、1307、1309 的 temp 列表、提交和 public_temp 仍缺可核对的服务商请求、回执及申请状态合同。1311–1315 的 number、price、pay_code 缺套餐、报价和支付订单合同。
 - **serve 共 22 项**。1689–1707 的登录、验证码、注册、快递开通、账号、套餐、付款及两项开通，1709–1717 的签名、短信模板和申请记录及服务账单，1719–1723 的 dump_open、export_all、export_temp，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。1729–1731 虽指向 `SystemConfig`，仍缺短信专属 tab、字段和权限，须遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
 
 本页使用已签入的审计、文档、TypeScript 和调用端证据。上述缺口未改为退役、受控不可用或空实现。

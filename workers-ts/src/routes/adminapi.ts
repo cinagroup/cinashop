@@ -2037,6 +2037,7 @@ adminapiRoutes.get("/agent/division/apply/list", adminAuth, AdminDivision.applic
 adminapiRoutes.get("/agent/division/apply/examine/:id/:type", privateExactAdminRead, adminAuth, AdminDivisionForm.review);
 adminapiRoutes.post("/agent/division/apply/examine/save", adminAuth, AdminDivision.applicationReview);
 adminapiRoutes.delete("/agent/division/apply/del/:id", adminAuth, AdminDivision.applicationDelete);
+adminapiRoutes.get("/notify/sms/temp/create", privateExactAdminRead, adminAuth, AdminLegacyNotification.smsApplicationForm);
 adminapiRoutes.get("/notification/list", adminAuth, AdminNotification.templateList);
 adminapiRoutes.post("/setting/notification/save", privateExactAdminWrite, adminAuth, AdminLegacyNotificationWrite.save);
 adminapiRoutes.put("/setting/notification/set_status/:type/:status/:id", AdminLegacyNotificationWrite.privateStatus, adminAuth, AdminLegacyNotificationWrite.setStatus);

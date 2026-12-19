@@ -36,3 +36,11 @@
 编辑不会发送、排队、重放或改写已有消息，后续消费事件按原消费者策略读取配置。客服提现申请属于[员工收件箱](../src/services/user/WithdrawalApplicationNoticeService.ts)，与会员事件分开。平台消息、其他事件、外部渠道及提供方模板不开放。不得据此推定[小程序下载信息](admin-pending-integration-evidence.md)或[微信当前卡信息](admin-wechat-content-legacy-contract.md)已有可信本地来源。
 
 测试见 [目录守卫](../test/admin-legacy-notification-http.test.ts) 和 [写入与消费联测](../test/admin-legacy-notification-write-http.test.ts)。原未注册拒绝中的无正文保存及数字渠道现分别断言 UTF-8 JSON 和开关路径错误，保留未注册相邻路径 501、无写入和无网络断言。
+
+## 短信模板申请表
+
+[路由第 1305 行](../audit/legacy-route-authority.json#L9284)和[旧桌面端 setting.js 第 53 至 58 行](../audit/express-author-source-binding-20261026.json#L13)确认 `tempCreateApi()` 无参请求 `GET /adminapi/notify/sms/temp/create`。[ServeServices.php 第 141 至 158 行](../audit/express-author-source-binding-20261026.json#L55)给出申请标题、模板名称、三行正文、模板类型和提交目标。类型默认为 1 验证码，另有 2 通知和 3 推广。正文提示保留 `{$pay_price}` 和 `{$order_id}`，不代入实际订单数据。
+
+[控制器](../src/controllers/api/v1/AdminLegacyNotificationController.ts)按当前动态表单约定返回 `title/action/method/rules`，使用相对于后台根路径的 `notify/sms/temp` 和 `POST`。尚无旧版完整序列化响应。此处只还原空表单，第 1307 行提交仍在待补清单。读取不依赖短信余额或服务商登录，不产生申请、模板或短信发送记录。
+
+本批为普通平台管理员设置独立 `sms_application_form.view` 并要求 `notification.view`。通知管理沿用通知查看继承关系，旧数字菜单不能替代独立权限。事业部和门店身份不可访问。鉴权后在可重复读的只读事务内重新检查当前身份与授权。拒绝正文、查询参数、租户及方法覆盖，HEAD 只返回响应头。成功及拒绝都禁用缓存。[合成 HTTP 测试](../test/admin-legacy-notification-http.test.ts)校验两份签入源码的 SHA-256、字段和权限，断言没有远程请求或目录写入。
