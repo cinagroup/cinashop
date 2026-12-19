@@ -36,7 +36,7 @@
 
 - [渠道关联客户](../audit/legacy-route-authority.json#L4957) `GET /adminapi/work/channel/code/client` 的目标是具体渠道的客户清单。运行角色可读渠道、[跟进历史](../src/models/schema/work.ts#L105)和本地客户。渠道行缺企业标识，跟进记录中的 `state` 不能单独证明同一企业。[回调状态解析](../src/services/work/EnterpriseWechatContactActionService.ts#L184)识别 `channelCode-N`，但[来源验证](../src/services/work/EnterpriseWechatCallbackAppliedSource.ts#L66)还要求同企业生效绑定。没有可供该读取使用的已授权绑定证据，也缺客户去重、已删除跟进及筛选口径。[成员累计跟进数](../src/services/work/EnterpriseWechatChannelCodeContract.ts#L54)包含其他渠道和已删除跟进，不能据此还原渠道客户。
 - `GET /adminapi/work/group_chat/statisticsList` 对应 `WorkGroupChatStatisticServices::getChatStatisticsList`，依赖独立日统计表。表已在[导入清单](../scripts/data-migration/manifest.ts#L792)登记，但[运行角色](../src/migrations/runtimeBusinessPrivilegePlan.ts#L175)未获 `work_group_chat_statistic` 的 SELECT。第九十七批按[每日统计快照](#每日统计快照)接入。原始运行角色仍拒绝这张表，未执行任何真实授权。
-- `GET /adminapi/work/welcome/:id` 仍待核。[欢迎语详情](../src/services/work/EnterpriseWechatWelcomeCrudGateway.ts#L55)依赖企业归属、配置锁与数据库 RPC 的所有权摘要，并强制校验 `authorization=HOLD`。[现行读取](../src/controllers/api/v1/WelcomeCrudHttp.ts#L85)返回版本 ETag。旧调用的版本消费、正文及附件的读取权限尚未得到证明。不能用列表预览替代企业级详情校验。
+- [欢迎语详情](#欢迎语详情)在第一百零九批接入。企业身份、正文及附件权限和版本按已提交的编辑器协议验证。
 
 ## 每日统计快照
 
@@ -46,3 +46,12 @@
 * 返回 `list,count,page,limit,time_basis,catalog_authority`。每条保留记录 ID、日期、四个计数和创建、更新时间。不输出外部群号、成员或企业编号。群成员加入时间不能反推当日退群数。仅有效群无匹配记录返回空列表。来源缺表、无 SELECT 或所选范围有负数计数等异常时返回 503。
 * [可选权限检查](../src/migrations/adminWorkDailyReader.ts)只在独立后台连接审计显式传入 `ADMIN_WORK_DAILY_READER` 时启用。检查维护者、表结构、角色和唯一的 SELECT 授权，再接受该项参与整体权限对账。普通审计、历史版本、App 和默认建库均未扩权。该选项不授予数据库权限。正式启用仍需独立授权并在目标 PG16 连接验收。
 * [HTTP 合成测试](../test/admin-legacy-work-chat-statistics-http.test.ts)检查跨企业、时间边界、授权撤销、来源变更和异常快照。[权限测试](../test/admin-work-daily-reader.test.ts)在隔离内存库检查越权、结构变化与默认权限。
+
+## 欢迎语详情
+
+冻结的 admin.php 第 179、182 行确认 `GET /adminapi/work/welcome/:id` 和“获取创建欢迎语”。[处理器](../src/controllers/api/v1/AdminWelcomeReadController.ts)采用[仓库中的编辑器读取协议](../../view/admin-ts/src/utils/welcomeCrudProtocol.ts)。没有旧 PHP 正文和旧页面消费版本的证据，不能据此宣称逐字段等价。
+
+- 仅平台管理员可读。除平台超级管理员，需直接授予 `work_welcome_detail.view` 和 `enterprise_wechat.view`（后者可由管理权限继承）。数字菜单不授予详情权。事务内在权限屏障及菜单锁下重验会话、实时角色及归属。
+- 编辑器先取 `GET /adminapi/work/welcome/context` 返回的本人、企业与配置摘要，再以 `GET /adminapi/work/welcome/reservation` 查询本人未完成的操作。第二步沿用恢复流程的 `enterprise_wechat.manage` 要求，有未完成操作时客户端暂停读取。这两条 TS 辅助路径单列，不计入旧接口。只读调用方可以直接用上下文请求详情。
+- 详情只接受规范正整数 ID 和带双引号的 `If-Welcome-Context`。锁内核对配置，调用 `wcb_welcome_read_v220` 校验企业所有权及摘要。响应包含版本 ETag、所有权摘要、正文、附件、成员和排序。所有成功响应均保留 `authorization=HOLD`，禁缓存。拒绝查询参数和外部指定企业。配置摘要变化返回 409，归属校验失败或记录不可用返回 404，缺失数据库前置条件或回执不合法返回 503。不按裸 ID 回退。
+- [合成测试](../test/admin-welcome-detail-http.test.ts)使用真 JWT、权限、配置表、菜单锁、客户端协议和隔离 SQL 函数替身。未安装 PG16 专用所有权及预留函数，未验证托管身份或真实授权。缺少对应配置或授权时拒绝服务。未接通页面写入、预留写入、外部媒体或发送。

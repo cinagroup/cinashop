@@ -1,7 +1,11 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
+  "adminSupportingReads": {
+    "GET /adminapi/work/welcome/context": "AdminWelcomeRead.context",
+    "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
+  },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "341a609dd2203f0b8b56048106ad3906f9c482893d4ee980010000ff05edb2e8",
+  "adminRoutesSha256": "b52f773e79cc3395631b82e4614bef91838d16752e289f064aa58f68ca4a8b7f",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3598,
-    "matched": 1644,
-    "executableMatched": 1623,
+    "ts": 3601,
+    "matched": 1645,
+    "executableMatched": 1624,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 244
+    "actionableMissing": 243
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1671,
-        "matched": 937,
-        "executableMatched": 922,
+        "ts": 1674,
+        "matched": 938,
+        "executableMatched": 923,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 216
+        "actionableMissing": 215
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -425,6 +429,7 @@
         "GET /adminapi/work/group_template_chat/groupChatList/:id": "AdminWorkTemplateHistory.groupChatList",
         "GET /adminapi/work/group_template_chat/groupChatOwnerList/:id": "AdminWorkTemplateHistory.groupChatOwnerList",
         "GET /adminapi/work/moment_list": "AdminWorkMomentResult.list",
+        "GET /adminapi/work/welcome/:id": "AdminWelcomeRead.detail",
         "POST /adminapi/agent/config/save_basics": "AdminLegacyBrokerageRates.save",
         "POST /adminapi/agent/give_level": "AdminLegacyAgentLevelGift.save",
         "POST /adminapi/app/routine": "AdminLegacyWechatTemplateWrite.createRoutine",
@@ -706,7 +711,6 @@
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/task/:level_id",
         "GET /adminapi/work/channel/code/client",
-        "GET /adminapi/work/welcome/:id",
         "POST /adminapi/ajcheck",
         "POST /adminapi/app/routine/download",
         "POST /adminapi/app/wechat/card",
@@ -812,7 +816,6 @@
           "DELETE /adminapi/work/channel/code/:id",
           "DELETE /adminapi/work/group_template_chat/:id",
           "GET /adminapi/work/channel/code/client",
-          "GET /adminapi/work/welcome/:id",
           "POST /adminapi/work/group_template/sendMessage",
           "PUT /adminapi/work/channel/code/:id"
         ],

@@ -190,6 +190,10 @@ it('verifies every new executable Admin operation against the frozen authority a
     surfaces: { admin: { method: string; path: string }[] };
   };
   const keys = new Set(authority.surfaces.admin.map(row => row.method + ' ' + row.path));
+  const supportingReads = new Map([
+    ['GET /adminapi/work/welcome/context', 'AdminWelcomeRead.context'],
+    ['GET /adminapi/work/welcome/reservation', 'AdminWelcomeRead.reservation'],
+  ]);
   const original = previous.backend.registeredRoutes;
   const inserted = new Set<number>();
   const paths = new Set<string>();
@@ -198,7 +202,15 @@ it('verifies every new executable Admin operation against the frozen authority a
     expect(current.backend.registeredRoutes[index]).toStrictEqual(route);
     expect(route.availability).toBe('executable');
     const key = route.method + ' /adminapi' + route.path;
-    expect(keys.has(key), key).toBe(true);
+    const helper = supportingReads.get(key);
+    if (helper) {
+      expect(keys.has(key), key).toBe(false);
+      expect(route.handler).toBe(helper);
+      expect(physical[route.line - 1]).toBe('adminapiRoutes.get("' + route.path + '", privateExactAdminRead, adminAuth, ' + helper + ');');
+      supportingReads.delete(key);
+    } else {
+      expect(keys.has(key), key).toBe(true);
+    }
     expect(paths.has(key), key).toBe(false);
     expect(original.some(row => row.method === route.method && row.path === route.path)).toBe(false);
     if (key === 'GET /adminapi/login/info') {
@@ -210,6 +222,7 @@ it('verifies every new executable Admin operation against the frozen authority a
     inserted.add(index);
     paths.add(key);
   }
+  expect(supportingReads.size).toBe(0);
   expect(sha(encode(previous))).toBe('181d5d2922d441fcec7b4ce1de15b883060806cce32447d8d4f576f445dff0e0');
   const withoutLine = (row: typeof original[number]) => ({...row, line: 0});
   expect(current.backend.registeredRoutes.filter((_, i) => !inserted.has(i)).map(withoutLine)).toStrictEqual(original.map(withoutLine));
@@ -249,7 +262,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('1afc68636a5b0be6e58c85b0b19a490a65f2b96dbd2f72f0fef8e425b69af32e');
+  expect(sha(prior)).toBe('9a8934b4e20d5a60626869e9485199ec00d8e0529a75c927d0321892458b5d6e');
   const route = proof.sources[0]!;
   expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: route.current.sha256 });
   current.backend.rootRouteSources[2]!.sha256 = route.predecessor.sha256;

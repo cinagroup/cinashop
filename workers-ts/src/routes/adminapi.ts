@@ -263,6 +263,7 @@ import * as AdminWechatQrcodeController from "@/controllers/api/v1/AdminWechatQr
 import * as AdminLegacyRuntimeController from "@/controllers/api/v1/AdminLegacyRuntimeController";
 import * as WechatLiveController from "@/controllers/api/v1/WechatLiveController";
 import * as AdminOutApiController from "@/controllers/api/v1/AdminOutApiController";
+import * as AdminWelcomeRead from "@/controllers/api/v1/AdminWelcomeReadController";
 import * as AdminEnterpriseWechat from "@/controllers/api/v1/AdminEnterpriseWechatController";
 import * as AdminWechatMemberCard from "@/controllers/api/v1/AdminWechatMemberCardController";
 import * as AdminLegacyMembership from "@/controllers/api/v1/AdminLegacyMembershipController";
@@ -428,6 +429,9 @@ adminapiRoutes.get("/work/group_template", adminAuth, AdminEnterpriseWechat.temp
 adminapiRoutes.get("/work/moment", adminAuth, AdminEnterpriseWechat.moments);
 adminapiRoutes.get("/work/moment/:id", adminAuth, AdminEnterpriseWechat.momentDetail);
 adminapiRoutes.get("/work/welcome", adminAuth, AdminEnterpriseWechat.welcomes);
+adminapiRoutes.get("/work/welcome/context", privateExactAdminRead, adminAuth, AdminWelcomeRead.context);
+adminapiRoutes.get("/work/welcome/reservation", privateExactAdminRead, adminAuth, AdminWelcomeRead.reservation);
+adminapiRoutes.get("/work/welcome/:id", privateExactAdminRead, adminAuth, AdminWelcomeRead.detail);
 adminapiRoutes.get("/work/contact_action", adminAuth, AdminEnterpriseWechat.contactActions);
 adminapiRoutes.post("/work/contact_action/:id/decision", adminAuth, AdminEnterpriseWechat.decideContactAction);
 adminapiRoutes.get("/work/channel/cate/create", privateExactAdminRead, adminAuth, AdminWorkCategory.form);

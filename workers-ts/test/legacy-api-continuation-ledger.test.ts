@@ -15,6 +15,7 @@ const authority = read('audit/legacy-route-authority.json');
 const routes = JSON.parse(decoder.decode(authority)).surfaces as Record<string, Route[]>;
 const snapshot = JSON.parse(decoder.decode(read('audit/legacy-api-continuation-20261211.json'))) as {
   baseline: string; authoritySha256: string; adminRoutesSha256: string; supplierRoutesSha256: string; consumerRoutesSha256: string;
+  adminSupportingReads: Record<string, string>;
   before: Counts; after: Counts; surfaces: Record<string, Surface>; confirmedEmptyActions: string[];
 };
 const proof = JSON.parse(decoder.decode(read('test/fixtures/admin-legacy-operations-predecessor-20261211.json'))) as {
@@ -152,11 +153,21 @@ it('reconciles the frozen authority with every method, handler and surface delta
     return [route.method + ' /adminapi' + route.path, route.handler];
   }));
   expect(Object.keys(additions)).toHaveLength(proof.report.insertions.length);
+  const helpers = {
+    'GET /adminapi/work/welcome/context': 'AdminWelcomeRead.context',
+    'GET /adminapi/work/welcome/reservation': 'AdminWelcomeRead.reservation',
+  };
+  expect(snapshot.adminSupportingReads).toStrictEqual(helpers);
+  for (const [key, name] of Object.entries(helpers)) {
+    expect(additions[key]).toBe(name);
+    expect(routes.admin.some(row => row.method + ' ' + row.path === key)).toBe(false);
+    delete additions[key];
+  }
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
     expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions } : name === 'api' ? consumerActions : {});
-    expect(after).toEqual({ ...before, ts: before.ts + inserted.length, matched: before.matched + inserted.length,
+    expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 2 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);
     expect(after.matched).toBe(after.unavailable + after.executableMatched);
@@ -201,6 +212,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line + 6].trim()).toBe("'delete' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable).toHaveProperty('DELETE ' + url);
   }
+  const welcome = '/adminapi/work/welcome/:id';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === welcome)).toMatchObject({ line: 179, target: 'Welcome' });
+  expect(lines[178]).toContain("Route::resource('welcome', 'Welcome')->except(['create', 'edit'])");
+  expect(lines[181].trim()).toBe("'read' => '获取创建欢迎语',");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + welcome]).toBe('AdminWelcomeRead.detail');
   const productGroup = '/adminapi/product/label_cate/:id';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === productGroup))
     .toMatchObject({ line: 1610, target: 'v1.product.label.StoreProductLabelCate' });

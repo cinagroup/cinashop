@@ -11,6 +11,7 @@ import { adminapiRoutes } from '@/routes/adminapi';
 import { ApiErrorCode } from '@/utils/errors';
 
 const ledger = JSON.parse(readFileSync(resolve(import.meta.dirname, '../audit/legacy-api-continuation-20261211.json'), 'utf8')) as {
+  adminSupportingReads: Record<string, string>;
   surfaces: { admin: { addedExecutable: Record<string, string> } };
 };
 const targets = new Map([
@@ -22,7 +23,7 @@ const targets = new Map([
 // Only the pre-login display action from the anonymous Login group (line 38)
 // is public. Pin the complete authenticated inventory across its introduction.
 const branding = 'GET /adminapi/login/info';
-const additions = Object.entries(ledger.surfaces.admin.addedExecutable).filter(([key]) => key !== branding);
+const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads }).filter(([key]) => key !== branding);
 it('keeps all 454 protected actions and binds only the exact public login display read', () => {
   const daily = 'GET /adminapi/work/group_chat/statisticsList';
   expect(ledger.surfaces.admin.addedExecutable[daily]).toBe('AdminWorkHistory.statisticsList');
@@ -56,10 +57,17 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[sortProduct]).toBe('AdminLegacyProductQuick.sort');
   const productGroup = 'GET /adminapi/product/label_cate/:id';
   expect(ledger.surfaces.admin.addedExecutable[productGroup]).toBe('AdminProductLabels.categoryDetail');
-  expect(additions).toHaveLength(472);
+  const welcome = 'GET /adminapi/work/welcome/:id';
+  expect(ledger.surfaces.admin.addedExecutable[welcome]).toBe('AdminWelcomeRead.detail');
+  expect(ledger.adminSupportingReads).toStrictEqual({
+    'GET /adminapi/work/welcome/context': 'AdminWelcomeRead.context',
+    'GET /adminapi/work/welcome/reservation': 'AdminWelcomeRead.reservation',
+  });
+  expect(additions).toHaveLength(475);
   const original = additions.filter(([key]) => key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
-    && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup);
+    && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
+    && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');

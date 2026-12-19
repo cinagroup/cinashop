@@ -76,6 +76,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/agent/index', group: 'distribution', key: 'promoter_directory.view', label: '查看平台推广员及当前下级' },
   { path: '/adminapi/supplier/order/express/:id', group: 'order', key: 'supplier_order_tracking.view', label: '查看供应商订单运单' },
   { path: '/adminapi/order/express/:id', group: 'order', key: 'order_tracking.view', label: '查看平台自营订单运单' },
+  { path: '/adminapi/work/welcome/:id', group: 'enterprise_wechat', key: 'work_welcome_detail.view', label: '读取当前企业的欢迎语内容与附件', method: 'GET' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
   { path: '/adminapi/setting/group/:id/edit', group: 'config', key: 'group_metadata.manage', label: '编辑平台数据组名称和简介' },
@@ -337,6 +338,12 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const welcome = /^\/adminapi\/work\/welcome\/([^/]+)$/u.exec(path);
+  if (welcome && ['GET', 'HEAD'].includes(method.toUpperCase())) {
+    const id = welcome[1];
+    return ['context', 'reservation', ':id'].includes(id) || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647)
+      ? 'work_welcome_detail.view' : null;
+  }
   // Keep the existing create form and category writes on their original resolver.
   const productGroup = /^\/adminapi\/product\/label_cate\/([^/]+)$/u.exec(path);
   if (productGroup && productGroup[1] !== 'create' && ['GET', 'HEAD'].includes(method.toUpperCase())) {
