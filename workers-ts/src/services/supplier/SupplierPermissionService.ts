@@ -29,6 +29,7 @@ export const SUPPLIER_PERMISSION_GROUPS: readonly SupplierPermissionGroup[] = [
   { key: "dashboard", label: "经营概览", path: "/dashboard", icon: "DataAnalysis", manage: false, matches: ["home/", "jnotice"] },
   { key: "product", label: "商品管理", path: "/products", icon: "Goods", manage: true, matches: ["product/", "form/"] },
   { key: "shipping", label: "运费模板", path: "/shipping-templates", icon: "Box", manage: true, matches: ["setting/shipping_templates/"] },
+  { key: "manual_dispatch", label: "本店手动批量发货", manage: true, matches: [] },
   { key: "invoice", label: "本店发票处理", manage: true, matches: [] },
   { key: "referral", label: "本店直属推广顾客", manage: false, matches: [] },
   { key: "customer", label: "本店付款顾客", manage: false, matches: [] },
@@ -116,6 +117,9 @@ export const supplierReferralReadGrants = [...supplierCustomerReadGrants, 'suppl
 export const supplierInvoiceProcessGrants = ['supplier.invoice.manage', 'supplier.order.manage', 'supplier.finance.manage'] as const;
 const invoiceSetRoute = (path: string) => path === 'order/invoice/set' || path.startsWith('order/invoice/set/');
 
+export const supplierManualDispatchGrants = ['supplier.order.manage', 'supplier.manual_dispatch.manage'] as const;
+const manualDispatchRoute = 'order/hand/batch_delivery';
+
 export const supplierOrderRefusalGrants = ['supplier.order.manage', 'supplier.refund.manage'] as const;
 
 function orderRefusalRoute(path: string) {
@@ -130,6 +134,9 @@ export function requiredSupplierPermissions(method: string, routePath: string): 
     return readMethod(method) && match && (match[1] === ':id' || Number(match[1]) <= 2147483647)
       ? [...(route.startsWith('user/spread_list/') ? supplierReferralReadGrants : supplierCustomerReadGrants)] : null;
   }
+  if (route === manualDispatchRoute || route.startsWith(manualDispatchRoute + '/'))
+    return method.toUpperCase() === 'GET' && routePath === '/supplierapi/' + manualDispatchRoute
+      ? [...supplierManualDispatchGrants] : null;
   if (invoiceSetRoute(route)) {
     const id = route.split('/')[3];
     const valid = id === ':id' || id === '<id>' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647);
@@ -346,7 +353,7 @@ function resolveRuleTokensWithMenus(
     const methods = menu.methods.split(/[,|]/).map((method) => method.trim()).filter(Boolean);
     for (const method of methods.length ? methods : ["GET"]) {
       // Preserve only the former generic order capability of a numeric menu.
-      if (orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl)) || invoiceSetRoute(normalizeSupplierRoute(menu.apiUrl))) {
+      if (normalizeSupplierRoute(menu.apiUrl) === manualDispatchRoute || orderRefusalRoute(normalizeSupplierRoute(menu.apiUrl)) || invoiceSetRoute(normalizeSupplierRoute(menu.apiUrl))) {
         direct.add(readMethod(method) ? 'supplier.order.view' : 'supplier.order.manage');
         continue;
       }

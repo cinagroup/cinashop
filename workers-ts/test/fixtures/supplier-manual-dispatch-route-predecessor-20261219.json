@@ -1,0 +1,41 @@
+{
+  "schema": "supplier-manual-dispatch-route-predecessor/v1",
+  "predecessorCommit": "52381a7399a9bf31870425e3aa559ee7deb8a2a0",
+  "predecessorTree": "6df1ed87226f01cce223416836219c7582dd1d4b",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 30856,
+      "sha256": "36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48",
+      "gitBlobSha1": "9a09958bd491cc359afbf73b687435eea97d4ead"
+    },
+    "predecessor": {
+      "bytes": 30592,
+      "sha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
+      "gitBlobSha1": "21bdcc9c11a548cd770774ba993fbf5510a55cb4"
+    },
+    "inverseEdits": [
+      {
+        "start": 9,
+        "before": [],
+        "after": [
+          "import * as SupplierManualBatch from '@/controllers/supplier/SupplierManualBatchController';\n"
+        ]
+      },
+      {
+        "start": 93,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/order/hand/batch_delivery', SupplierManualBatch.privateResponse);\n"
+        ]
+      },
+      {
+        "start": 360,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.get('/order/hand/batch_delivery', SupplierManualBatch.submit);\n"
+        ]
+      }
+    ]
+  }
+}

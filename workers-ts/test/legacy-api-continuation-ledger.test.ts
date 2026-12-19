@@ -81,7 +81,19 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const referral = JSON.parse(decoder.decode(read('test/fixtures/supplier-referral-route-predecessor-20261219.json'))) as typeof waybill;
   expect(referral.predecessorCommit).toBe('16882c4068909bd2a5c2d49099dbaee07a6553ae');
   expect(referral.source.predecessor).toStrictEqual(processing.source.current);
-  expect(referral.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const manual = JSON.parse(decoder.decode(read('test/fixtures/supplier-manual-dispatch-route-predecessor-20261219.json'))) as typeof waybill;
+  expect(manual.predecessorCommit).toBe('52381a7399a9bf31870425e3aa559ee7deb8a2a0');
+  expect(manual.source.predecessor).toStrictEqual(referral.source.current);
+  expect(manual.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(manual.source.inverseEdits).toEqual([
+    { start: 9, before: [], after: ["import * as SupplierManualBatch from '@/controllers/supplier/SupplierManualBatchController';\n"] },
+    { start: 93, before: [], after: ["supplierapiRoutes.use('/order/hand/batch_delivery', SupplierManualBatch.privateResponse);\n"] },
+    { start: 360, before: [], after: ["supplierapiRoutes.get('/order/hand/batch_delivery', SupplierManualBatch.submit);\n"] },
+  ]);
+  const manualPath = '/supplierapi/order/hand/batch_delivery';
+  expect(routes.supplier.find(row => row.path === manualPath && row.method === 'GET'))
+    .toMatchObject({ line: 351, target: 'Order/hand_batch_delivery' });
+  const manualActions = { ['GET ' + manualPath]: 'SupplierManualBatch.submit' };
   expect(referral.source.inverseEdits).toEqual([{ start: 346, before: [],
     after: ["supplierapiRoutes.get('/user/spread_list/:id', SupplierCustomerRead.referrals);\n"] }]);
   const referralActions = { 'GET /supplierapi/user/spread_list/:id': 'SupplierCustomerRead.referrals' };
@@ -205,7 +217,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions } : name === 'api' ? consumerActions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 2 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

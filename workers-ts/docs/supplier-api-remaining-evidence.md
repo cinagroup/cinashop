@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，余 14 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，余 13 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项均已接入
 
@@ -69,7 +69,7 @@
 - [配置选择](../src/services/waybill/LegacyWaybillRead.ts)只读 store_config 中 type=2、relation_id 为登录供应商的指定字段。绝不回退到平台配置或同号门店。身份、租户、权限、密码版本和时间在只读快照内复核。模板查询前后使用不同快照，不在数据库事务内等待外部服务。仅以承运商代码及是否配置云打印机选协议，不传发件资料、订单或租户凭据。
 - [合成联测](../test/supplier-waybill-legacy-http.test.ts)以两个租户和同号门店交叉验证实际登录、权限、无平台表、默认字段、模板、配置变化与撤权。网络只由内存替身应答。[路由来源证明](../test/supplier-owned-metadata-route-predecessor.test.ts)从新入口逐层还原到原发票、历史元数据和共享环境改动之前的来源，保留旧哈希。
 
-## 履约、面单、打印和批量任务，7 项中已接入 6 项
+## 履约、面单、打印和批量任务，7 项均已接入
 
 [供应商订单调用](../../view/supplier-ts/src/api/supplier.ts)和[配送修订合同](php-ts-supplier-order-distribution-20261019.md)区分首次发货、配送信息修订、历史包裹、物流轨迹与打印。旧 GET 可能创建任务，不能直接换成普通可预取读取。
 
@@ -80,7 +80,7 @@
 | 329 | `GET /supplierapi/order/express/temp` | `Order/express_temp` | 已接入本店按快递公司编码查询的面单模板，独立于运费模板。 |
 | 400 | `GET /supplierapi/order/expr/temp` | `v1.order.StoreOrder/expr_temp` | 已按下述受限模板目录合同接入。 |
 | 333 | `GET /supplierapi/order/print/:id` | `Order/order_print` | [现有 POST](../src/controllers/system/PrintJobController.ts)用订单 ID、request_key、可选 printer_id，要求订单查看及打印管理。[测试](../test/receipt-print-job.test.ts)锁定 POST。第九十二批接入[本店确认打印](#供应商确认打印)，保留原 POST 和审批范围。 |
-| 351 | `GET /supplierapi/order/hand/batch_delivery` | `Order/hand_batch_delivery` | [队列测试](../test/supplier-queue-migration.test.ts)和[导出测试](../test/supplier-export-migration.test.ts)仅支持已归属记录。缺任务输入、是否启动发货、幂等、操作者及失败恢复。 |
+| 351 | `GET /supplierapi/order/hand/batch_delivery` | `Order/hand_batch_delivery` | 第一百三十四批按[本店手动批量快递发货](#本店手动批量快递发货)处理。历史任务只读，不重启旧队列。 |
 | 365 | `GET /supplierapi/order/order_dump/:order_id` | `Order/order_dump` | 第九十五批接入[本店已签发面单](#本店已签发面单)，按当前供应商及发货单核验。 |
 
 ### 第七十一批的供应商选择器
@@ -165,3 +165,12 @@
 - [同一只读快照](../src/services/supplier/SupplierCustomerReadService.ts)先验证主体有本店有效付款，再按相同付款双账和商品归属规则筛选下级。仅保留本人以外的有效注册顾客，当前推广人须与下单时的一级推广人一致，且本次绑定时间不晚于下单。拆单还需付款根单的推广人和下单时间一致。排除事业部归属。顾客关系、其他店的付款、二级推广或自购均不能单独建立归属。
 - 返回 `list,count,page,limit`，按最近付款时间、UID 倒序，按买家聚合后分页。每行仅含 `uid,pay_count,last_pay_time`。次数按符合条件的付款根单去重，不推算佣金或全站交易。两次付款核验各受上一节容量限制。主体缺少本店付款证据时返回 404，有主体但无匹配推广时返回空页。
 - [隔离 HTTP 测试](../test/supplier-customer-legacy-http.test.ts)覆盖跨供应商、拆单、重新绑定、禁用账号、账目和明细异常、分页、权限撤销及无写入。
+
+## 本店手动批量快递发货
+
+第 351 行 GET `/supplierapi/order/hand/batch_delivery`。同类平台请求和[历史导出](../src/services/supplier/SupplierExportService.ts#L428)确认手动快递需要单号与承运商。没有旧文件格式及完整前端回执样本。沿用[手动快递清单、预览与确认步骤](admin-pending-fulfillment-evidence.md#手动批量快递发货)，按本店已付的普通实物叶单整单发货。
+
+- [本店入口](../src/controllers/supplier/SupplierManualBatchController.ts)只接受供应商登录令牌。主账号按本店权限规则，子账号须有 `supplier.order.manage` 和 `supplier.manual_dispatch.manage`。旧 GET 数字菜单仍只授予普通订单查看权限。拒绝来自管理员端的代管凭据和任意商家选择参数。
+- 例如本店 7 的子账号 72 发送 `X-Dispatch-Scope: v1:supplier:7:72`。查询只有 `ids=21,22`，`X-Dispatch-Manifest: 21:LOCAL:S-21,22:LOCAL:S-22`。首次预览不会修改订单。确认后带回原 ETag、confirmation 和独立的幂等键。禁用自动预取、普通 GET 重试和共享缓存。失败时不得以新键规避冲突。
+- [事务](../src/services/supplier/SupplierManualDispatchAuthority.ts)前后核验账号及供应商、角色、菜单和凭据。发货、订单动态、通知与本店操作回执一起提交，回执包含本店编号和操作者，不写入运单原文。返回本店编号、订单主键清单、数量、操作键与是否重放。状态变化时先核对已有包裹。没有外部签发、短信或真实快递调用。
+- [合成回归](../test/supplier-manual-dispatch-http.test.ts)使用主子账号、其他商家、数字菜单和真实数据库事务，核对跨店拒绝、操作人变更、整批重放和回执写入后撤权回滚。末笔发货动态插入失败时，前一笔的发货状态、动态和通知都撤销。故障解除后，原确认内容及批次键可重试。

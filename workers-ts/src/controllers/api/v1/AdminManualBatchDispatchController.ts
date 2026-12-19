@@ -28,42 +28,49 @@ function positive(raw: string) {
   return Number(raw);
 }
 
+export function manualManifest(c: Context<AppHonoEnv>, managed: boolean, scope: string) {
+  const params = new URL(c.req.url).searchParams;
+  const supplierId = managed ? positive(params.get('supplier_id') ?? '') : 0;
+  if (params.getAll('ids').length !== 1 || params.getAll('supplier_id').length !== Number(managed)
+    || [...params.keys()].some(key => !['ids', 'supplier_id'].includes(key))) throw invalid();
+  const ids = params.get('ids')!;
+  const manifest = c.req.header('X-Dispatch-Manifest') ?? '';
+  if (ids.length > 109 || manifest.length > 1280) throw invalid();
+  const selected = new Set(ids.split(',').map(positive)), tracking = new Set<string>();
+  const lines = manifest.split(',');
+  if (lines.length > 10 || selected.size !== lines.length || selected.size !== ids.split(',').length) throw invalid();
+  // Keep tracking numbers out of URLs. Bind each to the selected primary key, never array position.
+  const items = lines.map(line => {
+    const fields = line.split(':'), [raw, code, number] = fields;
+    const orderId = positive(raw);
+    if (fields.length !== 3 || !selected.delete(orderId) || !/^[A-Za-z0-9_-]{1,50}$/u.test(code)
+      || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/u.test(number) || tracking.has(number.toUpperCase())) throw invalid();
+    tracking.add(number.toUpperCase());
+    return { id: orderId, code, number };
+  }).sort((a, b) => a.id - b.id);
+  const tag = c.req.header('If-Match'), confirm = c.req.header('X-Confirm-Dispatch'), key = c.req.header('Idempotency-Key');
+  const submit = [tag, confirm, key].some(value => value !== undefined);
+  if (c.req.header('X-Dispatch-Scope') !== scope || (submit && (!tag || !/^"[0-9a-f]{64}"$/u.test(tag)
+    || confirm !== 'dispatch:' + items.length + ':' + tag.slice(1, -1) || !key)))
+    throw new HttpApiException('请先核对整批发货信息、身份和版本', 412, 412);
+  return { supplierId, items, confirmation: submit ? { tag: tag!, key: normalizeOutRequestKey(key) } : undefined };
+}
+
+export function manualReceipt(c: Context<AppHonoEnv>, result: Awaited<ReturnType<typeof manualDispatch>>) {
+  if ('tag' in result) {
+    c.header('ETag', result.tag);
+    return jsonOk(c, result.preview, '请核对后确认，尚未发货');
+  }
+  return jsonOk(c, result, '批量发货成功');
+}
+
 function handle(managed: boolean) {
   return async (c: Context<AppHonoEnv>) => {
     const id = c.get('adminId');
     if (!id || id !== c.get('adminInfo')?.id || id !== c.get('socketAuthId')) throw new AuthException('请重新登录');
     const actor = { id, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0 };
-    const params = new URL(c.req.url).searchParams;
-    const supplierId = managed ? positive(params.get('supplier_id') ?? '') : 0;
-    if (params.getAll('ids').length !== 1 || params.getAll('supplier_id').length !== Number(managed)
-      || [...params.keys()].some(key => !['ids', 'supplier_id'].includes(key))) throw invalid();
-    const ids = params.get('ids')!;
-    const manifest = c.req.header('X-Dispatch-Manifest') ?? '';
-    if (ids.length > 109 || manifest.length > 1280) throw invalid();
-    const selected = new Set(ids.split(',').map(positive)), tracking = new Set<string>();
-    const lines = manifest.split(',');
-    if (lines.length > 10 || selected.size !== lines.length || selected.size !== ids.split(',').length) throw invalid();
-    // Keep tracking numbers out of URLs. Bind each to the selected primary key, never array position.
-    const items = lines.map(line => {
-      const fields = line.split(':'), [raw, code, number] = fields;
-      const orderId = positive(raw);
-      if (fields.length !== 3 || !selected.delete(orderId) || !/^[A-Za-z0-9_-]{1,50}$/u.test(code)
-        || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/u.test(number) || tracking.has(number.toUpperCase())) throw invalid();
-      tracking.add(number.toUpperCase());
-      return { id: orderId, code, number };
-    }).sort((a, b) => a.id - b.id);
-    const tag = c.req.header('If-Match'), confirm = c.req.header('X-Confirm-Dispatch'), key = c.req.header('Idempotency-Key');
-    const submit = [tag, confirm, key].some(value => value !== undefined);
-    if (c.req.header('X-Dispatch-Scope') !== 'v1:admin:' + id || (submit && (!tag || !/^"[0-9a-f]{64}"$/u.test(tag)
-      || confirm !== 'dispatch:' + items.length + ':' + tag.slice(1, -1) || !key)))
-      throw new HttpApiException('请先核对整批发货信息、身份和版本', 412, 412);
-    const result = await manualDispatch(c.get('container'), c.env, actor, supplierId, items,
-      submit ? { tag: tag!, key: normalizeOutRequestKey(key) } : undefined);
-    if ('tag' in result) {
-      c.header('ETag', result.tag);
-      return jsonOk(c, result.preview, '请核对后确认，尚未发货');
-    }
-    return jsonOk(c, result, '批量发货成功');
+    const { supplierId, items, confirmation } = manualManifest(c, managed, 'v1:admin:' + id);
+    return manualReceipt(c, await manualDispatch(c.get('container'), c.env, actor, supplierId, items, confirmation));
   };
 }
 
