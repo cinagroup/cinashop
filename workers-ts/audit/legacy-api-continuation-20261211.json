@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c685a677bd13e3a0e4cca2f834aa65f90fc398ba056b5af63f1f188a46a2436c",
+  "adminRoutesSha256": "fb6c4b4cd5fba31fcf10b702e752b54b2099131b1e7b8a3013ba943a77f5446e",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3559,
-    "matched": 1605,
-    "executableMatched": 1584,
+    "ts": 3561,
+    "matched": 1607,
+    "executableMatched": 1586,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 283
+    "actionableMissing": 281
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1634,
-        "matched": 900,
-        "executableMatched": 885,
+        "ts": 1636,
+        "matched": 902,
+        "executableMatched": 887,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 253
+        "actionableMissing": 251
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -138,6 +138,7 @@
         "GET /adminapi/agent/division/form/:uid": "AdminDivisionForm.division",
         "GET /adminapi/agent/division_agent/form/:uid": "AdminDivisionForm.agent",
         "GET /adminapi/agent/division_staff/form/:uid": "AdminDivisionForm.staff",
+        "GET /adminapi/agent/get_level_form": "AdminLegacyAgentLevelGift.form",
         "GET /adminapi/agent/index": "AdminPromoterDirectory.index",
         "GET /adminapi/agent/level/:id": "AdminDistributorLevels.levelsDetail",
         "GET /adminapi/agent/level_task/:id": "AdminDistributorLevels.tasksDetail",
@@ -403,6 +404,7 @@
         "GET /adminapi/work/group_template_chat/getOwnerChatList": "AdminWorkTemplateHistory.groupsByOwner",
         "GET /adminapi/work/moment_list": "AdminWorkMomentResult.list",
         "POST /adminapi/agent/config/save_basics": "AdminLegacyBrokerageRates.save",
+        "POST /adminapi/agent/give_level": "AdminLegacyAgentLevelGift.save",
         "POST /adminapi/app/routine": "AdminLegacyWechatTemplateWrite.createRoutine",
         "POST /adminapi/app/wechat/keyword/:id": "AdminLegacyWechatContent.saveReply",
         "POST /adminapi/app/wechat/news": "AdminLegacyWechatContent.saveNews",
@@ -573,7 +575,6 @@
         "DELETE /adminapi/user/user_level/delete_task/:id",
         "DELETE /adminapi/work/channel/code/:id",
         "DELETE /adminapi/work/group_template_chat/:id",
-        "GET /adminapi/agent/get_level_form",
         "GET /adminapi/agent/look_code",
         "GET /adminapi/agent/look_h5_code",
         "GET /adminapi/agent/look_xcx_code",
@@ -693,7 +694,6 @@
         "GET /adminapi/work/group_template_chat/groupChatList/:id",
         "GET /adminapi/work/group_template_chat/groupChatOwnerList/:id",
         "GET /adminapi/work/welcome/:id",
-        "POST /adminapi/agent/give_level",
         "POST /adminapi/ajcheck",
         "POST /adminapi/app/routine/download",
         "POST /adminapi/app/wechat/card",
@@ -954,7 +954,6 @@
           "DELETE /adminapi/diy/del/:id",
           "DELETE /adminapi/product/product/thorough/:id",
           "DELETE /adminapi/user/user/:id",
-          "GET /adminapi/agent/get_level_form",
           "GET /adminapi/agent/look_code",
           "GET /adminapi/agent/look_h5_code",
           "GET /adminapi/agent/look_xcx_code",
@@ -966,7 +965,6 @@
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",
           "GET /adminapi/user/user/syncUsers",
-          "POST /adminapi/agent/give_level",
           "POST /adminapi/diy/save/[:id]",
           "POST /adminapi/product/copy",
           "POST /adminapi/product/crawl",
