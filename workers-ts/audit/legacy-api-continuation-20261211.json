@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "0a177be40f5b800fb2fb4b34c0426b7d7728166dc805f88e2960e3746b77d46e",
+  "adminRoutesSha256": "c18bb5dd3a5dd8c00a6a055f402d7aff7de8c6ddd81b74712224dbd5e7dbc382",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3540,
-    "matched": 1586,
-    "executableMatched": 1565,
+    "ts": 3546,
+    "matched": 1592,
+    "executableMatched": 1571,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 302
+    "actionableMissing": 296
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1615,
-        "matched": 881,
-        "executableMatched": 866,
+        "ts": 1621,
+        "matched": 887,
+        "executableMatched": 872,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 272
+        "actionableMissing": 266
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -127,6 +127,7 @@
         "DELETE /adminapi/setting/shipping_templates/del/:id": "AdminLegacyShippingTemplate.remove",
         "DELETE /adminapi/setting/sign_data/:id": "AdminLegacySignDay.remove",
         "DELETE /adminapi/setting/system_out/delete/:id": "AdminLegacyOutAccount.remove",
+        "DELETE /adminapi/setting/usermenu_data/:id": "AdminUserMenuGroup.remove",
         "DELETE /adminapi/store/store/del/:id": "AdminLegacyPickupStore.recycle",
         "DELETE /adminapi/system/form/del/:id": "AdminLegacySystemForm.remove",
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
@@ -317,6 +318,8 @@
         "GET /adminapi/setting/system_out/interface/info/:id": "AdminLegacyOutRead.interfaceInfo",
         "GET /adminapi/setting/system_out/interface/list": "AdminLegacyOutRead.interfaceList",
         "GET /adminapi/setting/usermenu_data": "AdminGroupHistory.usermenu",
+        "GET /adminapi/setting/usermenu_data/:id/edit": "AdminUserMenuGroup.editForm",
+        "GET /adminapi/setting/usermenu_data/create": "AdminUserMenuGroup.createForm",
         "GET /adminapi/setting/usermenu_data/header": "AdminGroupHistory.usermenu",
         "GET /adminapi/store/store": "AdminLegacyPickupStore.list",
         "GET /adminapi/store/store/address": "StoreAuthor.legacyAddress",
@@ -435,6 +438,7 @@
         "POST /adminapi/setting/sign_data": "AdminLegacySignDay.create",
         "POST /adminapi/setting/system_out/save": "AdminLegacyOutAccount.create",
         "POST /adminapi/setting/system_out/update/:id": "AdminLegacyOutAccount.update",
+        "POST /adminapi/setting/usermenu_data": "AdminUserMenuGroup.create",
         "POST /adminapi/store/store/:id": "AdminLegacyPickupStore.save",
         "POST /adminapi/system/form/save/:id": "AdminLegacySystemForm.save",
         "POST /adminapi/system/form/update_name/:id": "AdminLegacySystemForm.rename",
@@ -499,6 +503,8 @@
         "PUT /adminapi/setting/sign_data/:id": "AdminLegacySignDay.update",
         "PUT /adminapi/setting/sign_data/set_status/:id/:status": "AdminLegacySignDay.status",
         "PUT /adminapi/setting/system_out/set_status/:id/:status": "AdminLegacyOutAccount.status",
+        "PUT /adminapi/setting/usermenu_data/:id": "AdminUserMenuGroup.update",
+        "PUT /adminapi/setting/usermenu_data/set_status/:id/:status": "AdminUserMenuGroup.status",
         "PUT /adminapi/store/store/set_show/:id/:is_show": "AdminLegacyPickupStore.show",
         "PUT /adminapi/supplier/flowing_water/mark/:id": "AdminSupplierCapitalScreen.legacyRemark",
         "PUT /adminapi/supplier/order/distribution/:id": "AdminLegacyOrderDistribution.supplierSave",
@@ -548,7 +554,6 @@
         "DELETE /adminapi/setting/config/storage/:id",
         "DELETE /adminapi/setting/group/:id",
         "DELETE /adminapi/setting/system_out/interface/del/:id",
-        "DELETE /adminapi/setting/usermenu_data/:id",
         "DELETE /adminapi/supplier/order/del/:id",
         "DELETE /adminapi/system/backup/del_file",
         "DELETE /adminapi/user/del_level/:id",
@@ -653,8 +658,6 @@
         "GET /adminapi/setting/seckill_data/:id",
         "GET /adminapi/setting/sign_data/:id",
         "GET /adminapi/setting/usermenu_data/:id",
-        "GET /adminapi/setting/usermenu_data/:id/edit",
-        "GET /adminapi/setting/usermenu_data/create",
         "GET /adminapi/store/erp/shop",
         "GET /adminapi/store/store/login/:id",
         "GET /adminapi/store/store/reset_admin/:id",
@@ -749,7 +752,6 @@
         "POST /adminapi/setting/config/upload",
         "POST /adminapi/setting/system_out/interface/save/:id",
         "POST /adminapi/setting/system_out/text_out_url",
-        "POST /adminapi/setting/usermenu_data",
         "POST /adminapi/store/store/reset_admin/:id",
         "POST /adminapi/supplier/order/dels",
         "POST /adminapi/supplier/order/invoice/set/:id",
@@ -788,8 +790,6 @@
         "PUT /adminapi/setting/group/:id",
         "PUT /adminapi/setting/system_out/interface/edit_name",
         "PUT /adminapi/setting/system_out/set_up/:id",
-        "PUT /adminapi/setting/usermenu_data/:id",
-        "PUT /adminapi/setting/usermenu_data/set_status/:id/:status",
         "PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id",
         "PUT /adminapi/supplier/order/delivery/:id",
         "PUT /adminapi/supplier/order/refund/:id",
@@ -827,18 +827,12 @@
           "GET /adminapi/export/wechatUser"
         ],
         "admin-legacy-sign-day-contract.md": [
-          "DELETE /adminapi/setting/usermenu_data/:id",
           "GET /adminapi/setting/group_data/:id",
           "GET /adminapi/setting/order_data/:id",
           "GET /adminapi/setting/poster_data/:id",
           "GET /adminapi/setting/seckill_data/:id",
           "GET /adminapi/setting/sign_data/:id",
-          "GET /adminapi/setting/usermenu_data/:id",
-          "GET /adminapi/setting/usermenu_data/:id/edit",
-          "GET /adminapi/setting/usermenu_data/create",
-          "POST /adminapi/setting/usermenu_data",
-          "PUT /adminapi/setting/usermenu_data/:id",
-          "PUT /adminapi/setting/usermenu_data/set_status/:id/:status"
+          "GET /adminapi/setting/usermenu_data/:id"
         ],
         "admin-video-agent-legacy-evidence.md": [
           "GET /adminapi/marketing/video/comment/fictitious/:video_id",

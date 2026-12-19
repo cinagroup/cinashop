@@ -91,6 +91,7 @@ import * as AdminLegacyOrderPickingSheet from '@/controllers/api/v1/AdminLegacyO
 import * as AdminLegacyMarketingForm from '@/controllers/api/v1/AdminLegacyMarketingFormController';
 import * as AdminPosterImages from '@/controllers/api/v1/AdminPosterImagesController';
 import * as AdminOrderImages from '@/controllers/api/v1/AdminOrderImagesController';
+import * as AdminUserMenuGroup from '@/controllers/api/v1/AdminUserMenuGroupController';
 import * as AdminSeckillGroup from '@/controllers/api/v1/AdminSeckillGroupController';
 import * as AdminGroupHistory from '@/controllers/api/v1/AdminGroupHistoryController';
 import * as AdminLegacyGroupCatalog from '@/controllers/api/v1/AdminLegacyGroupCatalogController';
@@ -1180,6 +1181,12 @@ adminapiRoutes.put('/setting/seckill_data/:id', privateExactAdminWrite, adminAut
 adminapiRoutes.delete('/setting/seckill_data/:id', privateExactAdminWrite, adminAuth, AdminSeckillGroup.remove);
 adminapiRoutes.get('/setting/seckill_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.seckill);
 adminapiRoutes.get('/setting/seckill_data', privateExactAdminRead, adminAuth, AdminGroupHistory.seckill);
+adminapiRoutes.get('/setting/usermenu_data/create', privateExactAdminRead, adminAuth, AdminUserMenuGroup.createForm);
+adminapiRoutes.get('/setting/usermenu_data/:id/edit', privateExactAdminRead, adminAuth, AdminUserMenuGroup.editForm);
+adminapiRoutes.post('/setting/usermenu_data', privateExactAdminWrite, adminAuth, AdminUserMenuGroup.create);
+adminapiRoutes.put('/setting/usermenu_data/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminUserMenuGroup.status);
+adminapiRoutes.put('/setting/usermenu_data/:id', privateExactAdminWrite, adminAuth, AdminUserMenuGroup.update);
+adminapiRoutes.delete('/setting/usermenu_data/:id', privateExactAdminWrite, adminAuth, AdminUserMenuGroup.remove);
 adminapiRoutes.get('/setting/usermenu_data/header', privateExactAdminRead, adminAuth, AdminGroupHistory.usermenu);
 adminapiRoutes.get('/setting/usermenu_data', privateExactAdminRead, adminAuth, AdminGroupHistory.usermenu);
 adminapiRoutes.get("/setting/sign_data/header", privateExactAdminRead, adminAuth, AdminLegacySignDay.header);

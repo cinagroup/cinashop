@@ -88,7 +88,8 @@ it.each(groups)('isolates $domain from other groups, generic roles, writes and e
   }
   for (const [verb, suffix] of [['POST', ''], ['PUT', '/1'], ['DELETE', '/1'], ['GET', '/1'], ['GET', '/create']])
     expect(requiredAdminPermission(verb, url + suffix)).toBe(verb === 'GET' && suffix === '/1' ? null
-      : g.domain === 'seckill' ? 'seckill_group.manage' : ['order', 'poster'].includes(g.domain) ? `${g.domain}_images.manage` : null);
+      : g.domain === 'seckill' ? 'seckill_group.manage' : g.domain === 'usermenu' ? 'user_menu_group.manage'
+        : ['order', 'poster'].includes(g.domain) ? `${g.domain}_images.manage` : null);
 });
 
 it('retains the historic merchant link without granting access to arbitrary targets', async () => {

@@ -41,3 +41,12 @@ POST 基础路径和 PUT `/:id` 只接受表单的 `gid,request_id,revision,orde
 - GET create 和 GET :id/edit 按 gid 取表单，返回实际提交地址和方法、来源、会话绑定的全组版本、请求号。POST 根路径与 PUT :id 只收 gid、revision、request_id、time、continued、sort、status。PUT set_status/:id/:status 与 DELETE :id 只收前三项。无查询，UTF-8 JSON 不超过 4096 字节。单条空 read 继续保留。
 - 开始小时 0 到 23，持续 1 到 24 小时，最多至当日 24 点。允许首尾相接。新建默认隐藏，显示时禁止时段重叠，含隐藏最多 100 项。上述容量、冲突和版本是迁移端增加的约束。现有扩展属性、排序和创建时间按操作保留。
 - [写事务](../src/services/admin/AdminSeckillGroup.ts)锁组和数据表，检查版本，写审计并回读目标及同组其他行，撤权或回读异常一起回滚。相同管理员、请求号和内容可重放原回执。详见[合成测试](../test/admin-seckill-group-http.test.ts)。
+
+## 个人中心菜单维护
+
+第七十三批在 `/adminapi/setting/usermenu_data` 下增加 GET `/create`、GET `/:id/edit`、POST 根路径、PUT `/:id`、PUT `/set_status/:id/:status` 和 DELETE `/:id`。依据为[固定组列表](../src/services/admin/AdminGroupHistory.ts)、[个人中心表单与保存](admin-legacy-member-design-20261211.md)及[消费者读取规则](../src/services/content/UserCenterDesignReadService.ts)。动态表单的完整旧载荷仍无快照。原资源的裸 GET `/:id` 为空方法，单独保留。
+
+- 非超级管理员必须同时有 `user_menu_group.manage`、`group_definition.view`、`config.manage` 和 `user_center_design.manage`。限制平台范围，旧数字菜单不获得新增授权。表单要求唯一 gid，按当前会话、整个个人中心模板和两组完整记录签发版本。请求禁止缓存。
+- 写入为最多 4096 字节的 JSON，提交 gid、revision、request_id。创建和编辑另传 name、pic、url、type、sort、status。图片必须为平台可用的稳定引用。新建只允许普通菜单，不能跨类型改动。沿用商家入口保护规则，允许修改已有商家入口的名称、图标和顺序，不能改变目标、增删或显隐。
+- [写服务](../src/services/admin/AdminUserMenuGroup.ts)按个人中心编辑器的锁顺序执行。已保存的菜单列表须与组合数据逐项一致，只改目标菜单模块，保留其他模块、原项目扩展和组包装信息。移除将丢失装修私有扩展的条目时拒绝写入。列表缺失时沿用按组读取的逻辑，不创建模板。提交前复核写入内容、素材、其他行和权限。重复请求返回原回执，版本、归属或审计冲突回滚。
+- [合成 HTTP 回归](../test/admin-user-menu-group-http.test.ts)覆盖编辑器显式列表和仅有数据组的来源、角色撤销、跨组访问、商家入口、页面与素材边界、重放以及触发器导致的事务冲突。

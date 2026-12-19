@@ -3,6 +3,57 @@
   "predecessorTree": "730350879f2defda205f37cd765ea88b9aaa7a80",
   "members": [
     {
+      "index": 1855,
+      "chunkStart": 1824,
+      "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
+      "file": "workers-ts/docs/cart-computation-contract-20261013.md",
+      "current": {
+        "bytes": 16647,
+        "sha256": "745c63fde4297d62e020cd7fb05be43a9ee073e9dad72e766214a8333e29c3f9",
+        "gitBlobSha1": "cf02b3088a49b94a5ce73c63839107111dc4dd9f"
+      },
+      "predecessor": {
+        "bytes": 14625,
+        "sha256": "8410cb7ab072b302230fb90eb83eb3f84f491ce097d3a8b9293c403723330802",
+        "gitBlobSha1": "ddd383df0fdfa5aa837f9e3c98d8f4c55683e51a"
+      },
+      "inverseEdits": [
+        {
+          "offset": 14386,
+          "afterBytes": 2261,
+          "beforeUtf8": "| `/coupon/receive/batch` | Route target is absent in the readable, non-inheriting StoreCoupons controller. Still unresolved until first-party/runtime evidence supports replacement or retirement; absence alone earns no migration credit. |\n"
+        }
+      ]
+    },
+    {
+      "index": 1975,
+      "chunkStart": 1952,
+      "chunkEntriesSha256": "28fddc1c669f6b08c30ea7e6212b9de6f070d2c2d630f2414840420569ce4285",
+      "file": "workers-ts/docs/supplier-product-category-management.md",
+      "current": {
+        "bytes": 10232,
+        "sha256": "e00819676574ed90103b3e3938ecb3530a5dc9fb2b1b2922fa46c86160d98adb",
+        "gitBlobSha1": "298c7452ba8888a2309fbe13431eb211cf5b3d35"
+      },
+      "predecessor": {
+        "bytes": 9386,
+        "sha256": "2b30234f017f6aa5a6df0d593cf623efd2c2b99c5c04b82f52c988568ae7df99",
+        "gitBlobSha1": "ad4f3a6c9c86b72ad70ef1cfc327ed5b5fe664cb"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3050,
+          "afterBytes": 490,
+          "beforeUtf8": "旧 `PUT /product/category/set_category/:id` 的直系 Supplier controller 没有该方法，父 `crmeb/basic/BaseController` 是 Swoole Loader 密文；仅凭直系缺失不足以证明不可执行，仍不注册、不退役、不计完成。`tree/:type` 的 `sort_list_tier` 全局 helper 未能从可读源确认全部装饰字段；本批按已确认的第一方 `id/cate_name` 扁平消费与层级数据恢复，不能声称密文 helper 每个装饰字段均字节相等。\n"
+        },
+        {
+          "offset": 9395,
+          "afterBytes": 837,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 2311,
       "chunkStart": 2304,
       "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
