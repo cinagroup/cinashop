@@ -1709,6 +1709,7 @@ adminapiRoutes.get("/supplier/order/express/temp", privateExactAdminRead, adminA
 adminapiRoutes.get("/supplier/order/express/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderTracking.supplierExpress);
 adminapiRoutes.get("/supplier/order/express_list", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.expressList);
 adminapiRoutes.get("/supplier/order/split_cart_info/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierOrder.splitCart);
+adminapiRoutes.post("/supplier/order/invoice/set/:id", privateExactAdminWrite, adminAuth, AdminLegacySupplierFinanceRead.processInvoice);
 adminapiRoutes.get("/supplier/order/invoice/chart", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.invoiceChart);
 adminapiRoutes.get("/supplier/order/invoice/list", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.invoiceList);
 adminapiRoutes.get("/supplier/order/invoice_order_info/:id", privateExactAdminRead, adminAuth, AdminLegacySupplierFinanceRead.invoiceOrder);

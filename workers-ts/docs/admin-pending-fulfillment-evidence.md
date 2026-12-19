@@ -68,7 +68,7 @@
 | 1332 | `POST /adminapi/order/price` | 目标是 `StoreOrder/getPrice`。移动[绝对改价](php-ts-admin-unpaid-price-proof-20261113.md)是另一动作 `admin.order.StoreOrder/price`，以 `order_id` 和 `price` 改写未付订单。缺本入口询价还是改价、商品范围、费用参数与返回明细，不调用写服务代替。 |
 | 2519、2521 | `GET /adminapi/supplier/order/edit/:id`<br>`PUT /adminapi/supplier/order/update/:id` | [平台六字段编辑](php-ts-admin-desktop-order-edit-20261113.md)及[供应商未付编辑](../src/services/supplier/SupplierUnpaidOrderEditService.ts)均有依据。前者按主键读写和修改赠送积分，后者绑定供应商操作者及回执。缺平台代管能否修改同一组金额和积分、可改订单代际及专属回执范围。必须在签发表单与锁内保存时校验同一供应商和订单，防止预查后换属。 |
 | 1386、2507 | `POST /adminapi/order/pay_offline/:id`<br>`POST /adminapi/supplier/order/pay_offline/:id` | [供应商线下收款](../src/services/supplier/SupplierOfflinePaymentService.ts)依赖供应商身份、原始付款依据、操作回执及恢复流程。缺平台代收主体、支付单与履约单的唯一选择、实收凭证及并发回调排他证据。不能只改 paid，也不能调用独立线下消费服务。 |
-| 2542 | `POST /adminapi/supplier/order/invoice/set/:id` | 平台[发票处理](admin-invoice-legacy-routes.md)按申请主键校验 `revision,request_id,is_invoice,invoice_number,remark`。[供应商发票读取](admin-supplier-finance-legacy.md)限制已付履约单、买家和唯一申请，列表不签发处理令牌。缺受限处理版本、操作锁和回执内相同的供应商与拆单约束，不能复用全平台变更范围。 |
+| 2542 | `POST /adminapi/supplier/order/invoice/set/:id` | 平台[发票处理](admin-invoice-legacy-routes.md)按申请主键校验 `revision,request_id,is_invoice,invoice_number,remark`。[供应商发票读取](admin-supplier-finance-legacy.md)限制已付履约单、买家和唯一申请，列表不签发处理令牌。第八十一批已补[独立授权、受限版本和处理回执](admin-supplier-finance-legacy.md#平台代处理发票)，只记录已有的开票结果。 |
 | 2487 | `PUT /adminapi/supplier/order/remark/:id` | [供应商调用](../../view/supplier-ts/src/api/supplier.ts#L1364)传主键和 `remark`，[供应商服务](../src/services/supplier/SupplierService.ts#L611)去空白并允许清空。旧[平台备注](php-ts-admin-legacy-order-remarks-20261113.md)保留原文，拒绝空串和 `0`，可处理删除项。缺代管时应执行哪组清空和删除规则，写事务还需锁定供应商、父子单、审计及权限。 |
 
 ## 售后、退款和积分

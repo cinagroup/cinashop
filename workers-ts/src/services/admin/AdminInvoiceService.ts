@@ -4,7 +4,11 @@ import { storeOrder, storeOrderCartInfo, storeOrderInvoice, storeOrderStatus, us
 import { assertUnissuedInvoiceHistory } from '@/services/order/InvoiceIssuanceEvidence';
 import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
 import { assertInvoiceWriteEvidence, invoiceWriteAmount, lockSingleOrderInvoice } from '@/services/order/InvoiceWriteGuard';
-import { NotFoundException, ValidateException } from '@/utils/errors';
+import { loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx,
+  type AdminAuthorityActor } from './AdminAuthorityWriteService';
+import { canProcessSupplierInvoice, supplierInvoiceBinding, supplierInvoiceRevision,
+  type DelegatedInvoice } from './AdminSupplierInvoiceGuard';
+import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
 import { assertAdminInvoiceGuestIdentity } from './AdminInvoiceRedNoteService';
 import { supplierFinanceSnapshot, visibleSupplierInvoice, type AdminSupplierFinanceScope } from './AdminSupplierFinanceScope';
 
@@ -417,7 +421,23 @@ export class AdminInvoiceService {
 
   /** The legacy invoice page's order dialog, bound to a paid invoice request.
    * This is deliberately not an alias of the generic order.detail capability. */
-  async orderInfo(invoiceIdInput: unknown, scope?: AdminSupplierFinanceScope) {
+  private async supplierProcessing(tx: DbClient, invoiceId: number, delegated: DelegatedInvoice) {
+    const { scope } = delegated;
+    if (!canProcessSupplierInvoice(await loadAdminAuthorityReadActor(tx, scope.actor, 'invoice.view'))) return;
+    try {
+      const binding = await supplierInvoiceBinding(tx, scope, invoiceId, false);
+      const view = await project(tx, await readOne(tx, invoiceId));
+      if (!view.can_process || view.order_db_id !== binding.orderId) return;
+      return { action: '/adminapi/supplier/order/invoice/set/' + invoiceId, method: 'POST',
+        supplier_id: scope.supplierId, is_invoice: view.is_invoice, invoice_number: view.invoice_number,
+        remark: view.remark, expected_amount: view.expected_amount, requires_request_id: true,
+        revision: supplierInvoiceRevision(delegated, binding.version, view.revision) };
+    } catch (error) {
+      if (!(error instanceof NotFoundException || error instanceof ValidateException)) throw error;
+    }
+  }
+
+  async orderInfo(invoiceIdInput: unknown, scope?: AdminSupplierFinanceScope, appKey?: string) {
     const invoiceId = id(invoiceIdInput);
     return this.invoiceRead(scope, async tx => {
       const [invoice] = await tx.select({ id: storeOrderInvoice.id, uid: storeOrderInvoice.uid,
@@ -497,7 +517,9 @@ export class AdminInvoiceService {
       if (memberDiscount !== null && memberDiscount > 999_999_999_999n) {
         throw new ValidateException('订单会员优惠快照超出金额边界');
       }
-      return { invoice_id: invoiceId, ...(scope ? { supplier_id: order.supplierId } : {}),
+      const processing = scope?.supplierId && appKey
+        ? await this.supplierProcessing(tx, invoiceId, { scope, appKey }) : undefined;
+      return { invoice_id: invoiceId, ...(processing ? { processing } : {}), ...(scope ? { supplier_id: order.supplierId } : {}),
         order: { id: order.id, order_number: order.orderId, uid: order.uid, pid: order.pid,
           status: order.status, refund_status: order.refundStatus,
           total_num: order.totalNum, total_price: order.totalPrice,
@@ -515,11 +537,39 @@ export class AdminInvoiceService {
   async process(invoiceIdInput: unknown, body: Record<string, unknown>, actorId: number) {
     const invoiceId = id(invoiceIdInput), input = processInput(body);
     if (!Number.isSafeInteger(actorId) || actorId <= 0) throw new ValidateException('管理员身份无效');
-    const requestHash = await digest({ invoice_id: invoiceId, input, actor_id: actorId });
-    return withTx(this.container, async tx => {
+    return withTx(this.container, tx => this.commitInvoice(tx, invoiceId, input, actorId));
+  }
+
+  async processSupplier(invoiceIdInput: unknown, body: Record<string, unknown>, actor: AdminAuthorityActor, appKey: string) {
+    const invoiceId = id(invoiceIdInput);
+    const { supplier_id: supplierId, ...fields } = body;
+    if (typeof supplierId !== 'number' || !Number.isSafeInteger(supplierId) || supplierId < 1 || supplierId > MAX_ID)
+      throw new ValidateException('供应商 ID 无效');
+    const input = processInput(fields);
+    const scope = { actor, supplierId };
+    const grant = 'supplier_invoice.manage';
+    return withAdminAuthorityWriteTx(this.container, actor, grant, async (tx, live) => {
+      const denied = () => new AuthException('无权处理供应商发票', ApiErrorCode.ERR_AUTH);
+      if (!canProcessSupplierInvoice(live)) throw denied();
+      const result = await this.commitInvoice(tx, invoiceId, input, actor.id, { scope, appKey });
+      if (!canProcessSupplierInvoice(await loadAdminAuthorityLiveActor(tx, actor, grant))) throw denied();
+      const target = await supplierInvoiceBinding(tx, scope, invoiceId, true);
+      if (target.orderId !== result.order_db_id || 'archived' in result ||
+        ('receipt_is_invoice' in result && result.receipt_is_invoice !== input.isInvoice))
+        throw new ValidateException('供应商发票归属已变化');
+      return { id: invoiceId, order_db_id: target.orderId, supplier_id: supplierId, request_id: input.requestId,
+        receipt_is_invoice: input.isInvoice, committed: true, idempotent: result.idempotent };
+    });
+  }
+
+  private async commitInvoice(tx: DbClient, invoiceId: number, input: ProcessInput, actorId: number,
+    delegated?: DelegatedInvoice) {
+      const requestHash = await digest({ invoice_id: invoiceId, input, actor_id: actorId,
+        ...(delegated ? { domain: 'supplier', supplier_id: delegated.scope.supplierId } : {}) });
       await deadlines(tx);
       await tx.execute(sql`SELECT pg_advisory_xact_lock(731700, hashtext(${input.requestId}))`);
       if (!await invoiceEvidenceReady(tx)) throw new ValidateException('发票历史保护未就绪，禁止处理');
+      if (delegated) await supplierInvoiceBinding(tx, delegated.scope, invoiceId, false);
       const earlier = await priorReceipt(tx, invoiceId, input, actorId, requestHash);
       if (earlier) return earlier;
       // Resolve ID without locking first. The root settlement lock is always first.
@@ -559,13 +609,17 @@ export class AdminInvoiceService {
       if (invoice.isPay !== 1) throw new ValidateException('未支付的发票申请不能在后台处理');
       if (input.isInvoice === 1 && order.paid !== 1) throw new ValidateException('未支付订单不能标记已开票');
       const current = await readOne(tx, invoiceId);
-      if (input.revision !== await revision(current)) throw new ValidateException('发票申请或订单已变化，请刷新后重试');
+      const binding = delegated && await supplierInvoiceBinding(tx, delegated.scope, invoiceId, true);
+      const raw = await revision(current);
+      const expected = delegated && binding ? supplierInvoiceRevision(delegated, binding.version, raw) : raw;
+      if (input.revision !== expected) throw new ValidateException('发票申请或订单已变化，请刷新后重试');
       const unchanged = invoice.isInvoice === input.isInvoice && invoice.invoiceNumber === input.invoiceNumber && invoice.remark === input.remark;
+      const invoiceTime = unchanged ? invoice.invoiceTime : Math.floor(Date.now() / 1000);
       if (!unchanged || needsAmountRepair) {
         const updated = await tx.update(storeOrderInvoice).set({ isInvoice: input.isInvoice,
           invoiceNumber: input.invoiceNumber, remark: input.remark,
           ...(needsAmountRepair ? { invoiceAmount: amount } : {}),
-          invoiceTime: unchanged ? invoice.invoiceTime : Math.floor(Date.now() / 1000) })
+          invoiceTime })
           .where(and(eq(storeOrderInvoice.id, invoiceId), eq(storeOrderInvoice.orderId, order.id),
             eq(storeOrderInvoice.uid, order.uid), eq(storeOrderInvoice.category, 'order'), eq(storeOrderInvoice.isDel, 0)))
           .returning({ id: storeOrderInvoice.id });
@@ -578,8 +632,19 @@ export class AdminInvoiceService {
       await tx.insert(storeOrderStatus).values({ oid: order.id, changeType: REQUEST_TYPE,
         changeMessage: message, changeTime: Math.floor(Date.now() / 1000) });
       await assertAdminInvoiceGuestIdentity(tx,order,true);
+      if (delegated && binding) {
+        await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
+        const after = await supplierInvoiceBinding(tx, delegated.scope, invoiceId, true);
+        const final = await readOne(tx, invoiceId);
+        const intended = { ...invoice, invoiceAmount: amount, isInvoice: input.isInvoice,
+          invoiceNumber: input.invoiceNumber, remark: input.remark, invoiceTime };
+        const receipt = await priorReceipt(tx, invoiceId, input, actorId, requestHash);
+        if (after.version !== binding.version || !receipt || 'archived' in receipt || receipt.superseded
+          || receipt.receipt_is_invoice !== input.isInvoice || !receipt.can_process
+          || await revision(final) !== result.revision || JSON.stringify(final.invoice) !== JSON.stringify(intended))
+          throw new ValidateException('供应商发票处理结果与回执不一致');
+      }
       return { ...result, committed: true, request_id: input.requestId, idempotent: unchanged && !needsAmountRepair };
-    });
   }
 }
 

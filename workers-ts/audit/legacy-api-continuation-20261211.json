@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4058fc32d130d67d7710627c8b04d3092bbfd89f8b288d293821dfb02218774d",
+  "adminRoutesSha256": "3b213b464faa91718b207eda5b8b6eb6ac77124922c38b0099647877b5be65fc",
   "supplierRoutesSha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3554,
-    "matched": 1600,
-    "executableMatched": 1579,
+    "ts": 3555,
+    "matched": 1601,
+    "executableMatched": 1580,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 288
+    "actionableMissing": 287
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1629,
-        "matched": 895,
-        "executableMatched": 880,
+        "ts": 1630,
+        "matched": 896,
+        "executableMatched": 881,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 258
+        "actionableMissing": 257
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -448,6 +448,7 @@
         "POST /adminapi/setting/system_out/update/:id": "AdminLegacyOutAccount.update",
         "POST /adminapi/setting/usermenu_data": "AdminUserMenuGroup.create",
         "POST /adminapi/store/store/:id": "AdminLegacyPickupStore.save",
+        "POST /adminapi/supplier/order/invoice/set/:id": "AdminLegacySupplierFinanceRead.processInvoice",
         "POST /adminapi/system/form/save/:id": "AdminLegacySystemForm.save",
         "POST /adminapi/system/form/update_name/:id": "AdminLegacySystemForm.rename",
         "POST /adminapi/user/batch_process": "AdminLegacyUserBatch.processSelection",
@@ -754,7 +755,6 @@
         "POST /adminapi/setting/system_out/text_out_url",
         "POST /adminapi/store/store/reset_admin/:id",
         "POST /adminapi/supplier/order/dels",
-        "POST /adminapi/supplier/order/invoice/set/:id",
         "POST /adminapi/supplier/order/pay_offline/:id",
         "POST /adminapi/supplier/order/write",
         "POST /adminapi/system/backup/import",
@@ -883,7 +883,6 @@
           "GET /adminapi/queue/stop/wrong_queue/:id",
           "GET /adminapi/system/timer/del/:id",
           "GET /adminapi/system/timer/set_show/:id/:is_show",
-          "POST /adminapi/supplier/order/invoice/set/:id",
           "POST /adminapi/system/timer/save",
           "POST /adminapi/system/timer/update/:id"
         ],

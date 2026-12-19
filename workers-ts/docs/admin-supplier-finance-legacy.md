@@ -35,3 +35,14 @@
 已提交材料未提供这些 PHP 页面逐字段的原始响应，以上为本次明确的兼容读取字段。未接入供应商自己的发票接口、平台代开发票、退款审批或支付操作。写入仍需单独核对目标、授权、版本、幂等和跨单归属。
 
 [专项测试](../test/admin-supplier-finance-legacy-http.test.ts)使用合成 JWT、真实 HTTP 路由与隔离内存 PostgreSQL，覆盖入口后撤权、混合主单、错属兄弟单、缺失商品、重复发票、统计与分页、售后历史证据、无业务写入和无外联。
+
+## 平台代处理发票
+
+第八十一批接入[源行 2542](../audit/legacy-route-authority.json)的 `POST /adminapi/supplier/order/invoice/set/:id`。操作对象为申请行，按[后台发票处理](admin-invoice-legacy-routes.md)记录开票结果，不向外部税务或支付系统发出请求。下述为兼容调用约定，未找到原页面逐字段的提交样本。
+
+1. 平台管理员调用 `GET /adminapi/supplier/order/invoice_order_info/:id?supplier_id=7`。总平台范围、实时具有 `invoice.manage` 和独立 `supplier_invoice.manage` 的管理员或平台超级管理员才可获得 `data.processing`。数字菜单和原发票管理权限不能代授新增动作。省略供应商选择、历史商品无明确归属或金额证据不全时不提供动作，保留原有查询权限和字段。列表不提供版本。
+2. 根据 `processing.action` 和 `method` 发送最多 4096 字节的 UTF-8 JSON。携带数字 `supplier_id`、`revision`、新 UUID `request_id`、数字 `is_invoice`（-1、0 或 1）、`invoice_number`（已开票为 8 至 20 位数字，其他状态为空）和 `remark`。同次重试保留全部原字段。拒绝查询串、覆盖身份或方法的请求头、重复键及金额等其他字段。
+3. [版本签名](../src/services/admin/AdminSupplierInvoiceGuard.ts)绑定管理员与会话、供应商、实物履约单、拆单主单、每条商品和发票。仅支持注册买家、供应商启用、明确归属且商品快照一致的普通快递单。混合支付主单本身、门店、事业部、退款中或申请重复等情形不开放操作。
+4. [写事务](../src/services/admin/AdminInvoiceService.ts)复用全局请求锁、主子单结算锁、商品与申请锁、金额核对和发票历史采集。请求摘要区分供应商及普通发票操作。写后复核申请、归属、回执和权限，异常回滚。成功及同请求重放仅返回 `id,order_db_id,supplier_id,request_id,receipt_is_invoice,committed,idempotent`，不返回通用处理版本、银行及联系字段。回执表示该次提交结果，当前状态需重新读取。重试也要校验当前权限与归属。
+
+[合成 HTTP 回归](../test/admin-supplier-invoice-process-http.test.ts)使用隔离数据库和禁用外联的真实路由。供应商自己的 `/supplierapi` 不使用这个平台动作。

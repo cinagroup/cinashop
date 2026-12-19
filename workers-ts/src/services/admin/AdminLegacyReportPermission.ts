@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/supplier/order/invoice/set/:id', group: 'invoice', key: 'supplier_invoice.manage', label: '平台处理供应商订单发票', method: 'POST' },
   { path: '/adminapi/user/user_level/read/:id', group: 'level', key: 'level_detail.view', label: '查看平台普通会员等级详情' },
   { path: '/adminapi/setting/get_version', group: 'config', key: 'copyright_settings.view', label: '平台版权展示配置' },
   { path: '/adminapi/refund/refund/:id', group: 'refund', key: 'refund_review_form.view', label: '自营售后申请审批表单' },
@@ -120,7 +121,7 @@ const reads = new Map([
   ['/adminapi/marketing/coupon/issue/:id', 'coupon_template_issue.manage'],
   ['/adminapi/erp/config', 'config.view'],
   ['/adminapi/copyright', 'config.view'],
-  ...legacyDirectActions.map(row => [row.path, row.key] as const),
+  ...legacyDirectActions.filter(row => !('method' in row)).map(row => [row.path, row.key] as const),
   ['/adminapi/user/member_scan', 'paid_membership.view'],
   ['/adminapi/city', 'config.view'],
   ['/adminapi/file/get/way_data', 'attachment.view'],
@@ -282,6 +283,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/setting/group', ['POST', 'group_creation.manage']],
   ['/adminapi/marketing/integral_config/save_basics', ['POST', 'integral_settings.manage']],
   ['/adminapi/marketing/integral/batch', ['POST', 'integral_batch.manage']],
+  ['/adminapi/supplier/order/invoice/set/:id', ['POST', 'supplier_invoice.manage']],
   ['/adminapi/order/invoice/set/:id', ['POST', 'invoice.manage']],
   ['/adminapi/finance/flow/set_mark/:id', ['POST', 'capital_flow.manage']],
 ]);
