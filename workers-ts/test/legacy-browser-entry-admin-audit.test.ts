@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('d510e3a9f8e616874707d28c648d06105522038ece706233206cf70c363d7315');
+  expect(sha(prior)).toBe('27dc7a64024450ae5cecdf870dae6699bdca5aec312eaa55a74739535ca453be');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,25 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const smsClient = 'view/admin-ts/src/api/onePassSms.ts';
+  expect(current.counts).toStrictEqual({ callSites: 854, pathVariants: 892, registered: 892, executable: 892,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === smsClient)).toStrictEqual([
+    { file: smsClient, sha256: sha(readFileSync(resolve(root, smsClient))) },
+  ]);
+  expect(current.calls.filter(row => row.source === smsClient)).toStrictEqual([
+    { method:'GET', path:'/notify/sms/data', line:21, matchedRoute:'/notify/sms/data', matchedHandler:'AdminOnePassSms.account',
+      source:smsClient, registered:true, availability:'executable' },
+    { method:'GET', path:'/notify/sms/number', line:32, matchedRoute:'/notify/sms/number', matchedHandler:'AdminOnePassSms.quota',
+      source:smsClient, registered:true, availability:'executable' },
+    { method:'GET', path:'/serve/sms/temps', line:61, matchedRoute:'/serve/sms/temps', matchedHandler:'AdminOnePassSms.templates',
+      source:smsClient, registered:true, availability:'executable' },
+    { method:'GET', path:'/serve/sms/apply_record', line:73, matchedRoute:'/serve/sms/apply_record', matchedHandler:'AdminOnePassSms.applications',
+      source:smsClient, registered:true, availability:'executable' },
+  ]);
+  current.calls = current.calls.filter(row => row.source !== smsClient);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== smsClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 4;
   const directory = 'view/admin-ts/src/api/serveExpress.ts';
   expect(current.counts).toStrictEqual({ callSites: 850, pathVariants: 888, registered: 888, executable: 888,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

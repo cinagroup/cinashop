@@ -22,6 +22,7 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const smsDirectory = 'view/admin-ts/src/api/onePassSms.ts';
   const serviceDirectory = 'view/admin-ts/src/api/serveExpress.ts';
   const groupClient = 'view/admin-ts/src/api/groupDefinition.ts';
   const cityRemoval = 'view/admin-ts/src/api/cityRemoval.ts';
@@ -30,7 +31,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -45,6 +46,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === smsDirectory) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior SMS directory client');
+      verifyMembershipImage(bytes, { bytes: 4223, sha256: 'c98b2a6e8f0e11761be5df9cb7cc056401ea841a89cc937b0dfbd457218c0f68',
+        gitBlobSha1: 'b332a2c85002edb49cd57ce612f2ef535479146b' });
+      continue;
+    }
     if (file === serviceDirectory) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior platform logistics directory client');
       verifyMembershipImage(bytes, { bytes: 2374, sha256: '29ba65e0673cd9e8c73fcf786988716c506c8062606473e0a3765f33a4c6ab05',

@@ -193,8 +193,17 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['GET /adminapi/serve/export_temp','AdminServeExpress.templates'],
   ]);
   for (const [key, handler] of directory) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(547);
-  const beforeDirectory = additions.filter(([key]) => !directory.has(key));
+  const smsReads = new Map([
+    ['GET /adminapi/notify/sms/data','AdminOnePassSms.account'],
+    ['GET /adminapi/notify/sms/number','AdminOnePassSms.quota'],
+    ['GET /adminapi/serve/sms/temps','AdminOnePassSms.templates'],
+    ['GET /adminapi/serve/sms/apply_record','AdminOnePassSms.applications'],
+  ]);
+  for (const [key, handler] of smsReads) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(551);
+  const beforeSmsReads = additions.filter(([key]) => !smsReads.has(key));
+  expect(beforeSmsReads).toHaveLength(547);
+  const beforeDirectory = beforeSmsReads.filter(([key]) => !directory.has(key));
   expect(beforeDirectory).toHaveLength(545);
   const beforeGroupRemoval = beforeDirectory.filter(([key]) => key !== groupRemoval);
   expect(beforeGroupRemoval).toHaveLength(544);

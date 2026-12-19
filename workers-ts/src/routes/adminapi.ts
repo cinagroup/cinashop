@@ -135,6 +135,7 @@ import * as AdminLegacyCardWriteoff from "@/controllers/api/v1/AdminLegacyCardWr
 import * as AdminLegacyOrderVerification from "@/controllers/api/v1/AdminLegacyOrderVerificationController";
 import * as AdminLegacyOrderWriteoff from "@/controllers/api/v1/AdminLegacyOrderWriteoffController";
 import * as AdminLegacyDirectory from "@/controllers/api/v1/AdminLegacyDirectoryController";
+import * as AdminOnePassSms from "@/controllers/api/v1/AdminOnePassSmsController";
 import * as AdminLegacyNotification from "@/controllers/api/v1/AdminLegacyNotificationController";
 import * as AdminLegacySupplierFinanceRead from "@/controllers/api/v1/AdminLegacySupplierFinanceReadController";
 import * as AdminFileSnapshot from "@/controllers/api/v1/AdminFileSnapshotController";
@@ -2118,6 +2119,10 @@ adminapiRoutes.get("/agent/division/apply/list", adminAuth, AdminDivision.applic
 adminapiRoutes.get("/agent/division/apply/examine/:id/:type", privateExactAdminRead, adminAuth, AdminDivisionForm.review);
 adminapiRoutes.post("/agent/division/apply/examine/save", adminAuth, AdminDivision.applicationReview);
 adminapiRoutes.delete("/agent/division/apply/del/:id", adminAuth, AdminDivision.applicationDelete);
+adminapiRoutes.get("/notify/sms/data", privateExactAdminRead, adminAuth, AdminOnePassSms.account);
+adminapiRoutes.get("/notify/sms/number", privateExactAdminRead, adminAuth, AdminOnePassSms.quota);
+adminapiRoutes.get("/serve/sms/temps", privateExactAdminRead, adminAuth, AdminOnePassSms.templates);
+adminapiRoutes.get("/serve/sms/apply_record", privateExactAdminRead, adminAuth, AdminOnePassSms.applications);
 adminapiRoutes.get("/notify/sms/record", privateExactAdminRead, adminAuth, AdminLegacyNotification.smsRecords);
 adminapiRoutes.get("/notify/sms/temp/create", privateExactAdminRead, adminAuth, AdminLegacyNotification.smsApplicationForm);
 adminapiRoutes.get("/notification/list", adminAuth, AdminNotification.templateList);

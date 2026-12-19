@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 906567, sha256: '5527ec9e2cba9b21d7fedec0397f771f31d44f4741d758f66a3d997cac9826d1',
-    gitBlobSha1: '9b5ee64ae6c02746e267d6f4631c61a4c45c652e',
+    bytes: 908673, sha256: 'd0b2d3281db26b19e408a20500789a70bb1c1e8cb5a3491de8a322150de1d380',
+    gitBlobSha1: '5a7f7a0afc3608c9e0a5ed355d1f8bb79a202cff',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const smsClient = 'view/admin-ts/src/api/onePassSms.ts';
+  const sms = report.calls.filter(row => row.source === smsClient);
+  if (JSON.stringify(sms.map(row => row.matchedHandler)) !== JSON.stringify(['AdminOnePassSms.account','AdminOnePassSms.quota',
+    'AdminOnePassSms.templates','AdminOnePassSms.applications']) || report.frontendSources.filter(row => row.file === smsClient).length !== 1)
+    throw Error('SMS directory client differs');
+  report.calls = report.calls.filter(row => row.source !== smsClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== smsClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key] -= 4;
   const expressClient = 'view/admin-ts/src/api/serveExpress.ts';
   const directory = report.calls.filter(row => row.source === expressClient);
   if (JSON.stringify(directory.map(row => row.matchedHandler)) !== JSON.stringify(['AdminServeExpress.companies',

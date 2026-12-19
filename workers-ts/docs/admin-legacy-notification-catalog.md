@@ -53,3 +53,22 @@
 - 支持 page、limit（默认 1、20，每页最多 100，偏移最多 10000）、resultcode（100、130 至 134）、from 和 to（Unix 秒，含起点不含终点）。按发送时间、正整数主键降序。可重复读的只读快照内检查管理员、总数、当前页和会话时限。
 - data 包含 list、count、page、limit。每行仅含 id、add_time、resultcode、result。缺有效时间时返回 null，未知结果映射为 null 和“未知”。不以 uid 过滤或关联会员，旧表中该列是短信平台账号。SQL 不取此列、电话、短信正文、模板、IP 或平台记录号。无服务商登录、查询、发送及写入。
 - [合成 HTTP 测试](../test/admin-legacy-notification-http.test.ts)校验存档调用与字段定义、数据投影、同秒翻页、区间、授权变更和表不可读时的失败响应。
+
+## 一号通短信目录
+
+[路由快照](../audit/legacy-route-authority.json)中旧后台第 1293、1311、1711、1715 行和[路由描述](../audit/bargain-records-source-binding-20261027.json)区分账号、余量、可用模板和申请记录。[签入的 setting.js 和 ServeServices](../audit/express-author-source-binding-20261026.json)能证明余量无参、模板编号别名和类型文案。缺少旧控制器完整成功响应，以下为本次采用的兼容字段，金额与短信条数不混用。
+
+| GET 路径 | 普通管理员附加权限 | data |
+| --- | --- | --- |
+| `/adminapi/notify/sms/data` | `sms_account.view` | 按[账号信息](https://api.crmeb.com/docs/短信服务/API/获取短信账号信息.html)返回 status、掩码 account、num、surp、sign_status、sign。账号必须与配置相同。 |
+| `/adminapi/notify/sms/number` | `sms_quota.view` | 只返回 number，取账号剩余条数 surp，包含 0。 |
+| `/adminapi/serve/sms/temps` | `sms_templates.view` | [可用模板](https://api.crmeb.com/docs/短信服务/API/获取短信模板.html)带 temp_id、同值 templateid 和类型文案。旧营销类型 30 和现行 3 均显示营销短信。 |
+| `/adminapi/serve/sms/apply_record` | `sms_applications.view` | [申请记录](https://api.crmeb.com/docs/短信服务/API/模板申请记录.html)的 templ 可为空，存在时仅返回本申请的 apply_id、temp_id。 |
+
+账号与余量不接受参数。两个列表返回 count、data、page、limit，默认 1 页、每页 20 项，最多 100 项，偏移最多 100000。type 或 temp_type 可选其一，0 表示全部，1 至 3 分别为验证码、通知、营销短信。仅模板查询允许旧筛选值 30，调用上游时转成 3。
+
+[控制器](../src/controllers/api/v1/AdminOnePassSmsController.ts)仅允许平台管理员，普通管理员还需 notification.view（含已有管理权继承）。四个附加权限互不授予，数字菜单不替代。拒绝 HEAD、预取、跨站及租户覆盖。外部请求前后分别在只读快照内确认账号、权限和会话，等待期间不占用数据库事务。
+
+[服务](../src/services/notification/OnePassSmsDirectory.ts)使用独立的 CRMEB_ONEPASS_SMS_ACCESS_KEY、CRMEB_ONEPASS_SMS_SECRET_KEY、CRMEB_ONEPASS_SMS_ACCOUNT。按[应用授权](https://api.crmeb.com/docs/应用管理/获取授权TOKEN.html)和[请求约定](https://api.crmeb.com/docs/快速入门/API概况.html)临时取令牌，再向固定的一号通地址发起一次查询。只按应用取模板，账号信息与申请记录带配置的手机号。缺配置返回 503。总时限 12 秒，拒绝重定向、超长响应、账号或筛选不符、重复编号、错误关联及凭据回显，失败统一返回 502。未接入开通、充值、申请或发送。
+
+[管理端调用](../../view/admin-ts/src/api/onePassSms.ts)核对响应、取消和会话切换。[HTTP 测试](../test/admin-onepass-sms-http.test.ts)使用合成账号、隔离数据库和模拟服务，未使用真实凭据或联调。`notify/sms/temp` 与 `public_temp` 的来源和返回范围仍需独立确认。

@@ -632,6 +632,19 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   expect(client.slice(694, 699)).toEqual(['export function orderPriceApi(data) {', 'return request({', 'url: `/order/price`,', "method: 'post',", 'data']);
   const sdk = source('express', 'crmeb/services/express/storage/Express.php', 'e3c1ecf0273b3363a92c2b1f6585256fddd65701e12275930ffad4faea8a13a9');
   const settings = source('express','view/admin/src/api/setting.js','e1f1fe9d8889821e5b9b3ae95dd843168d142620a3fd783868f980474cb011f3');
+  const sms = source('express','app/services/serve/ServeServices.php','e05ca254adfa2aef96ff6383240c40c36f20b82508f1726bf08acfe3543cc27e');
+  expect(sms[118]).toBe('$list = $this->sms()->temps($page, $limit, $type);');
+  expect(sms[120]).toBe("$item['templateid'] = $item['temp_id'];");
+  expect(sms[128]).toBe('case 30:');
+  expect(settings.slice(217,221)).toEqual(['export function smsNumberApi() {','return request({',
+    'url: "notify/sms/number",','method: "get",']);
+  for (const [path,line,target] of [
+    ['notify/sms/data',1293,'v1.notification.sms.SmsConfig/data'],
+    ['notify/sms/number',1311,'v1.notification.sms.SmsPay/number'],
+    ['serve/sms/temps',1711,'v1.serve.Sms/temps'],
+    ['serve/sms/apply_record',1715,'v1.serve.Sms/applyRecord'],
+  ] as const) expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/' + path))
+    .toMatchObject({line,target});
   expect(settings.slice(161,166)).toEqual(['export function exportTempApi(params) {','return request({',
     'url: "serve/export_temp",','method: "get",','params,']);
   expect(settings.slice(172,177)).toEqual(['export function exportAllApi() {','return request({',

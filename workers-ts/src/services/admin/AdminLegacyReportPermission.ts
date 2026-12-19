@@ -3,6 +3,10 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/notify/sms/data', group: 'notification', key: 'sms_account.view', label: '查看短信账号状态与签名' },
+  { path: '/adminapi/notify/sms/number', group: 'notification', key: 'sms_quota.view', label: '查看短信剩余条数' },
+  { path: '/adminapi/serve/sms/temps', group: 'notification', key: 'sms_templates.view', label: '查看一号通短信模板' },
+  { path: '/adminapi/serve/sms/apply_record', group: 'notification', key: 'sms_applications.view', label: '查看一号通短信模板申请记录' },
   { path: '/adminapi/serve/export_all', group: 'waybill', key: 'serve_carriers.view', label: '查询平台一号通物流公司目录' },
   { path: '/adminapi/serve/export_temp', group: 'waybill', key: 'serve_templates.view', label: '查询平台一号通物流模板目录' },
   { path: '/adminapi/setting/config/upload', group: 'config', key: 'config_image_upload.manage', label: '上传商城基础配置图片', method: 'POST' },
