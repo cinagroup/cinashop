@@ -302,6 +302,15 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::put('write_update/:order_id', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyOrderVerification.' + handler);
   }
+  for (const [prefix, target, line, handler] of [
+    ['', 'v1.order.StoreOrder/write_order', 1340, 'scan'],
+    ['supplier/', 'v1.supplier.StoreOrder/write_order', 2527, 'supplierScan'],
+  ] as const) {
+    const url = '/adminapi/' + prefix + 'order/write';
+    expect(routes.admin.find(row => row.method === 'POST' && row.path === url)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::post('write', '" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable['POST ' + url]).toBe('AdminLegacyOrderVerification.' + handler);
+  }
   const quick = '/adminapi/product/category/set_category/:id';
   expect(routes.admin.find(row => row.method === 'PUT' && row.path === quick)).toMatchObject({ line: 1493, target: 'v1.product.StoreProductCategory/set_category' });
   expect(lines[1492]).toContain("Route::put('category/set_category/:id', 'v1.product.StoreProductCategory/set_category')");
@@ -417,6 +426,8 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     'url: `/order/write_update/${id}`,', "method: 'put'"]);
   expect(client.slice(657, 662)).toEqual(['export function putWriteUpdate(id, data) {', 'return request({',
     'url: `order/write_update/${id}`,', "method: 'put',", 'data']);
+  expect(client.slice(248, 253)).toEqual(['export function putWrite(data) {', 'return request({',
+    "url: '/order/write',", "method: 'post',", 'data: data']);
   expect(client.slice(682, 686)).toEqual(['export function orderBusinessApi() {', 'return request({', 'url: `/order/kuaidi_coms`,', "method: 'get'"]);
   expect(client.slice(694, 699)).toEqual(['export function orderPriceApi(data) {', 'return request({', 'url: `/order/price`,', "method: 'post',", 'data']);
   const sdk = source('express', 'crmeb/services/express/storage/Express.php', 'e3c1ecf0273b3363a92c2b1f6585256fddd65701e12275930ffad4faea8a13a9');

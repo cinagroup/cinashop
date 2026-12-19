@@ -17,14 +17,17 @@ vi.mock('@/migrations/writeoffNotice', async original => ({
 }));
 const path = '/adminapi/order/write_update/', supplier = '/adminapi/supplier/order/write_update/';
 const self = 'order_writeoff.manage', managed = 'supplier_order_writeoff.manage', manage = 'order.manage';
-const full = [manage, self, managed].join(','), numeric = manage + ',9858,9859';
+const full = [manage, self, managed].join(','), numeric = manage + ',9858,9859,9860,9861';
+const scanPlatform = '/adminapi/order/write', scanSupplier = '/adminapi/supplier/order/write';
+const scanGrant = 'order_scan.manage,supplier_order_scan.manage', scanner = full + ',' + scanGrant;
+const platformScan = manage + ',order_scan.manage', managedScan = manage + ',supplier_order_scan.manage';
 const selfOnly = manage + ',' + self, supplierOnly = manage + ',' + managed, cards = full + ',card_writeoff.manage';
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('network disabled'));
   f = await adminLegacyHttp([order, cart, record, outbox, storeOrderRefund, storeOrderRefundPayment, storeOrderStatus,
     storeProduct, systemConfig, systemLog, systemStore, user, userBill, userBrokerage, memberRight, systemUserLevel, userLevel,
-    systemSupplier, deliveryService, flow, trade], [full, self, managed, manage, numeric, selfOnly, supplierOnly, cards]);
+    systemSupplier, deliveryService, flow, trade], [full, self, managed, manage, numeric, selfOnly, supplierOnly, cards, scanner, scanGrant, platformScan, managedScan]);
   session.mockReturnValue(f.session);
   probe.mockResolvedValue(true);
   await f.exec(`CREATE UNIQUE INDEX verify_notice ON store_order_outbox(event_key);
@@ -32,6 +35,8 @@ beforeAll(async () => {
     CREATE UNIQUE INDEX verify_trade ON supplier_transactions(order_id)`);
   await f.db.insert(systemMenus).values([path, supplier].map((p, i) => ({ id: 9858 + i, type: 1, authType: 2, access: 1,
     uniqueAuth: i ? managed : self, methods: 'PUT', apiUrl: p.slice(10) + '<order_id>' })));
+  await f.db.insert(systemMenus).values([scanPlatform, scanSupplier].map((p, i) => ({ id: 9860 + i, type: 1, authType: 2,
+    access: 1, uniqueAuth: scanGrant.split(',')[i], methods: 'POST', apiUrl: p.slice(10) })));
   await f.db.insert(systemStore).values({ id: 12, name: '门店', isShow: 1, isStore: 1 });
   await f.db.insert(systemSupplier).values({ id: 7, supplierName: '商家', isShow: 1 });
   await f.db.insert(user).values([{ uid: 37, status: 1 }, { uid: 71, status: 1 }]);
@@ -149,4 +154,70 @@ it('rolls back final settlement and the batch notification when an audit trigger
     expect(await f.db.select().from(outbox).where(eq(outbox.aggregateId, 40))).toEqual([]);
     expect(await f.db.select().from(flow).where(eq(flow.linkId, 'T-40'))).toMatchObject([{ status: 0 }]);
   } finally { await f.exec('DROP TRIGGER alter_batch_line ON system_log; DROP FUNCTION alter_batch_line()'); }
+});
+
+async function scan(url: string, value: unknown, key: string = crypto.randomUUID(), role = scanner, raw = false) {
+  const response = await f.request(url, role, 'POST', raw ? String(value) : JSON.stringify(value), {
+    'Content-Type': raw ? 'text/plain' : 'application/json', 'Idempotency-Key': key,
+  });
+  expect(response.headers.get('Cache-Control')).toContain('no-store');
+  return response.json<Reply>();
+}
+
+it.each([0, 7])('scans complete orders for scope %i, separately from PUT and without the newer event', async owner => {
+  const id = owner ? 52 : 51, url = owner ? scanSupplier : scanPlatform, key = crypto.randomUUID();
+  await seed(id, owner);
+  const value = owner ? { code: code(id), supplier_id: owner } : code(id);
+  expect(requiredAdminPermission('POST', url)).toBe(owner ? 'supplier_order_scan.manage' : 'order_scan.manage');
+  for (const role of [full, numeric, manage, owner ? platformScan : managedScan, scanGrant])
+    expect((await scan(url, value, key, role)).status).toBe(ApiErrorCode.ERR_AUTH);
+  expect((await scan(owner ? scanPlatform : scanSupplier, code(id))).status).toBe(404);
+  if (owner) expect((await scan(url, { code: code(id), supplier_id: 8 })).status).toBe(404);
+  const before = probe.mock.calls.length;
+  const result = await scan(url, value, key);
+  expect(result).toMatchObject({ status: 200, data: { order_id: 'T-' + id, completed: true, status: 2, replayed: false,
+    record_ids: [expect.any(Number), expect.any(Number)] } });
+  expect(await current(id)).toMatchObject({ status: 2, verifyCode: '' });
+  expect(await scan(url, value, key)).toMatchObject({ status: 200, data: { ...result.data, replayed: true } });
+  expect((await scan(url, code(id + 9), key)).status).toBe(409);
+  expect((await scan(url, code(id))).status).toBe(404);
+  expect(probe.mock.calls).toHaveLength(before);
+  expect(await f.db.select().from(outbox).where(eq(outbox.aggregateId, id))).toEqual([]);
+  expect(await f.db.select().from(record).where(eq(record.oid, id))).toHaveLength(2);
+  expect(await f.db.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid, id))).toHaveLength(1);
+  if (owner) expect(await f.db.select().from(flow).where(eq(flow.linkId, 'T-' + id))).toMatchObject([{ status: 1 }]);
+  expect(JSON.stringify(await f.db.select().from(systemLog))).not.toContain(code(id));
+});
+
+it('rejects ambiguous scans, hidden batch selections, changed identities and already partial orders', async () => {
+  await seed(53);
+  await seed(54);
+  for (const value of [partial(53), { code: code(53), admin_id: 8100 }, { code: code(53), order_id: 'T-54' },
+    { code: code(53), phpWriteoffSource: 'legacy-verific' }, '012345', 'member-code', 100000000053])
+    expect((await scan(scanPlatform, value)).status).toBe(400);
+  await f.db.update(order).set({ verifyCode: code(53) }).where(eq(order.id, 54));
+  expect((await scan(scanPlatform, code(53))).status).toBe(404);
+  await f.db.update(order).set({ verifyCode: code(54) }).where(eq(order.id, 54));
+  expect((await scan(scanPlatform, code(53), crypto.randomUUID(), platformScan, true)).status).toBe(200);
+  const key = crypto.randomUUID();
+  expect((await submit(path + 'T-54', partial(54), key, scanner)).status).toBe(200);
+  const next = (await current(54)).verifyCode;
+  expect((await scan(scanPlatform, next, key)).status).toBe(409);
+  expect((await scan(scanPlatform, next)).status).toBe(409);
+  expect((await current(54)).status).toBe(5);
+});
+
+it('rolls back scanned quantities, code, history, and merchant payment on late corruption', async () => {
+  await seed(55, 7);
+  await f.exec(`CREATE FUNCTION alter_scan_record() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN UPDATE store_order_writeoff SET writeoff_price=0 WHERE oid=55; RETURN NEW; END $$;
+    CREATE TRIGGER alter_scan_record AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION alter_scan_record()`);
+  try {
+    expect((await scan(scanSupplier, code(55))).status).toBe(409);
+    expect(await current(55)).toMatchObject({ status: 0, verifyCode: code(55) });
+    expect(await f.db.select().from(record).where(eq(record.oid, 55))).toEqual([]);
+    expect(await f.db.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid, 55))).toEqual([]);
+    expect(await f.db.select().from(flow).where(eq(flow.linkId, 'T-55'))).toMatchObject([{ status: 0 }]);
+    expect(await f.db.select().from(cart).where(eq(cart.oid, 55))).toMatchObject([{ writeSurplusTimes: 1 }, { writeSurplusTimes: 1 }]);
+  } finally { await f.exec('DROP TRIGGER alter_scan_record ON system_log; DROP FUNCTION alter_scan_record()'); }
 });

@@ -761,6 +761,8 @@ adminapiRoutes.get("/order/express/:id", privateExactAdminRead, adminAuth, Admin
 adminapiRoutes.get("/order/express_list", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.expressList);
 adminapiRoutes.get("/order/write/form/:id", privateExactAdminRead, adminAuth, AdminLegacyCardWriteoff.form);
 adminapiRoutes.post("/order/write/form/:id", privateExactAdminWrite, adminAuth, AdminLegacyCardWriteoff.submit);
+adminapiRoutes.post("/order/write", privateExactAdminWrite, adminAuth, AdminLegacyOrderVerification.scan);
+adminapiRoutes.post("/supplier/order/write", privateExactAdminWrite, adminAuth, AdminLegacyOrderVerification.supplierScan);
 adminapiRoutes.put("/order/write_update/:order_id", AdminLegacyOrderVerification.privateResponse, adminAuth, AdminLegacyOrderVerification.self);
 adminapiRoutes.put("/supplier/order/write_update/:order_id", AdminLegacyOrderVerification.privateResponse, adminAuth, AdminLegacyOrderVerification.managed);
 adminapiRoutes.get("/order/writeoff/records/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderWriteoff.records);

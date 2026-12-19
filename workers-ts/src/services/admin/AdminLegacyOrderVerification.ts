@@ -1,10 +1,11 @@
 import { createHmac } from 'node:crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Env } from '@/env';
-import type { Container, DbClient } from '@/lib/di';
-import { deliveryService, storeOrder as order, storeOrderRefund, storeOrderWriteoff as record,
+import { createContainerFromDb, type Container, type DbClient } from '@/lib/di';
+import { deliveryService, storeOrder as order, storeOrderCartInfo as cart, storeOrderRefund, storeOrderWriteoff as record,
   systemLog, systemStore, systemSupplier, user } from '@/models/schema';
-import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
+import { assertPresaleDispatchReady } from '@/services/activity/PresaleFulfillmentSnapshot';
+import { loadOrderReceiptSettlementContext, lockOrderSettlement, settleCompletedOrderInTx } from '@/services/order/OrderBrokerageService';
 import { calculateWriteoffLinePrice } from '@/services/order/StoreOrderWriteoffService';
 import { ApiErrorCode, AuthException, HttpApiException, NotFoundException, ValidateException } from '@/utils/errors';
 import { loadAdminAuthorityLiveActor, withAdminAuthorityWriteTx,
@@ -101,17 +102,34 @@ function selection(input: Verification, state: Subject) {
   });
 }
 
-export function verifyOrder(container: Container, env: Env, actor: AdminAuthorityActor, input: Verification) {
-  const grant = input.supplier ? 'supplier_order_writeoff.manage' : 'order_writeoff.manage';
-  const path = '/order/verify/' + input.request;
+async function scanOrderNumber(tx: DbClient, code: string, receipt?: string) {
+  const previous = receipt && /^scan:([1-9][0-9]{0,9}):[a-f0-9]{64}$/u.exec(receipt);
+  if (receipt !== undefined && (!previous || Number(previous[1]) > 2147483647)) throw conflict();
+  const results = await tx.select({ number: order.orderId }).from(order).where(and(
+    previous ? eq(order.id, Number(previous[1])) : eq(order.verifyCode, code),
+    eq(order.isDel, 0), eq(order.isSystemDel, 0))).limit(2);
+  if (results.length !== 1 || !results[0].number || results[0].number === '0') throw missing();
+  return results[0].number;
+}
+
+export function verifyOrder(container: Container, env: Env, actor: AdminAuthorityActor,
+  command: Verification, method: 'POST' | 'PUT' = 'PUT') {
+  const scan = method === 'POST';
+  if (scan && (command.items || command.number)) throw invalid();
+  const grant = scan ? (command.supplier ? 'supplier_order_scan.manage' : 'order_scan.manage')
+    : (command.supplier ? 'supplier_order_writeoff.manage' : 'order_writeoff.manage');
+  const path = '/order/verify/' + command.request;
   return withAdminAuthorityWriteTx(container, actor, grant, async (tx, live) => {
     authorize(live, grant, false);
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${type}),hashtext(${path}))`);
+    const logs = await tx.select().from(systemLog).where(and(eq(systemLog.type, type), eq(systemLog.path, path)))
+      .limit(2).for('share', { noWait: true });
+    if (logs.length && (logs.length !== 1 || logs[0].adminId !== actor.id || logs[0].page !== page ||
+      logs[0].method !== method || logs[0].storeId || logs[0].merchantId)) throw conflict();
+    const input = scan ? { ...command, number: await scanOrderNumber(tx, command.code, logs[0]?.action) } : command;
     const state = await lockedSubject(tx, env, input);
     const { row, items, cards } = state;
     authorize(live, grant, cards);
-    const logs = await tx.select().from(systemLog).where(and(eq(systemLog.type, type), eq(systemLog.path, path)))
-      .limit(2).for('share', { noWait: true });
     const evidence = async (completed: boolean, expected?: Map<number, number>) => {
       const records = await tx.select().from(record).where(and(eq(record.oid, row.id), eq(record.writeoffCode, input.code)))
         .orderBy(record.id).limit(201).for('share', { noWait: true });
@@ -128,14 +146,12 @@ export function verifyOrder(container: Container, env: Env, actor: AdminAuthorit
       const digest = createHmac('sha256', env.APP_KEY).update(JSON.stringify([
         type, actor.id, actor.authVersion, actor.expiresAt, grant, input, scope, completed, records,
       ])).digest('hex');
-      return { action: 'v1:' + Number(completed) + ':' + digest, ids: records.map(saved => saved.id) };
+      return { action: (scan ? 'scan:' + row.id : 'v1:' + Number(completed)) + ':' + digest, ids: records.map(saved => saved.id) };
     };
     let completed: boolean, receipt: Awaited<ReturnType<typeof evidence>>;
     if (logs.length) {
       const log = logs[0];
-      if (logs.length !== 1 || log.adminId !== actor.id || log.page !== page || log.method !== 'PUT'
-        || log.storeId || log.merchantId) throw conflict();
-      completed = log.action.startsWith('v1:1:');
+      completed = scan || log.action.startsWith('v1:1:');
       receipt = await evidence(completed);
       if (log.action !== receipt.action || (completed ? row.status !== 2 : ![2, 5].includes(row.status))) throw conflict();
     } else {
@@ -144,11 +160,12 @@ export function verifyOrder(container: Container, env: Env, actor: AdminAuthorit
       if (!selected.length) throw invalid();
       const quantities = new Map(selected.map(line => [line.orderCartId, line.quantity]));
       completed = items.every(line => line.remaining === (quantities.get(line.id) ?? 0));
-      const result = await writeoff(tx).execute({ kind: 'admin', adminId: actor.id },
-        { code: input.code, items: input.items ? selected : undefined });
+      const result = scan ? await consumeScannedOrder(tx, actor, state, input)
+        : await writeoff(tx).execute({ kind: 'admin', adminId: actor.id },
+          { code: input.code, items: input.items ? selected : undefined });
       if (result.order_id !== row.number || result.completed !== completed) throw conflict();
       receipt = await evidence(completed, quantities);
-      await recordLegacyMutation(tx, { type, path, page, method: 'PUT', adminId: actor.id, action: receipt.action });
+      await recordLegacyMutation(tx, { type, path, page, method, adminId: actor.id, action: receipt.action });
       const after = await lockedSubject(tx, env, input);
       if (Object.entries(row).some(([key, value]) => !['code', 'status'].includes(key) && after.row[key as keyof typeof row] !== value)
         || after.row.status !== (completed ? 2 : 5) || (completed ? after.row.code !== '' :
@@ -163,4 +180,39 @@ export function verifyOrder(container: Container, env: Env, actor: AdminAuthorit
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return { order_id: row.number, completed, status: completed ? 2 : 5, record_ids: receipt.ids, replayed: !!logs.length };
   });
+}
+
+// PHP write_order predates the selected-cart writer and its batch reminder.
+// Reuse order eligibility and final settlement, with no customer-controlled notification switch.
+async function consumeScannedOrder(tx: DbClient, actor: AdminAuthorityActor, state: Subject, input: Verification) {
+  const { row, items } = state;
+  if (row.status === 5 || items.some(line => line.remaining !== line.limit)) throw conflict();
+  const preview = await writeoff(tx).infoByOrderId({ kind: 'admin', adminId: actor.id }, row.id);
+  if (preview.id !== row.id || preview.order_id !== row.number || preview.uid !== row.uid || preview.cart_info.length !== items.length)
+    throw conflict();
+  const [target] = await tx.select({ id: order.id, type: order.type }).from(order).where(eq(order.id, row.id));
+  await assertPresaleDispatchReady(tx, target, '核销');
+  const settlement = await loadOrderReceiptSettlementContext(createContainerFromDb(tx), {
+    CONFIG_KV: { async get() { return null; }, async put() {}, async delete() {} },
+  });
+  const now = Math.floor(Date.now() / 1000);
+  if (items.some(line => line.start > now || (line.end > 0 && line.end < now))) throw invalid();
+  const updated = await tx.update(cart).set({ writeSurplusTimes: 0, isWriteoff: 1, writeoffTime: now,
+    staffId: 0, deliveryId: 0 }).where(and(eq(cart.oid, row.id), eq(cart.uid, row.uid), eq(cart.isWriteoff, 0),
+    inArray(cart.id, items.map(line => line.id)), eq(cart.writeSurplusTimes, cart.writeTimes))).returning({ id: cart.id });
+  if (updated.length !== items.length) throw conflict();
+  const stored = await tx.insert(record).values(items.map(line => ({
+    uid: row.uid, oid: row.id, orderCartId: line.id, type: line.owner, relationId: line.store, staffId: 0,
+    productId: line.product, productType: line.kind, writeoffNum: line.limit,
+    writeoffPrice: calculateWriteoffLinePrice(line.raw, line.limit), writeoffCode: input.code, isAdmin: 1,
+    adminId: actor.id, addTime: now,
+  }))).returning({ id: record.id });
+  if (stored.length !== items.length) throw conflict();
+  const [settled] = await tx.update(order).set({ status: 2, verifyCode: '', clerkId: 0 })
+    .where(and(eq(order.id, row.id), eq(order.verifyCode, input.code), eq(order.status, row.status),
+      eq(order.uid, row.uid), eq(order.supplierId, row.supplier), eq(order.storeId, row.store),
+      eq(order.paid, 1), eq(order.isDel, 0), eq(order.isSystemDel, 0))).returning();
+  if (!settled || settled.status !== 2 || settled.verifyCode !== '' || settled.orderId !== row.number) throw conflict();
+  await settleCompletedOrderInTx(tx, settled, settlement, now, '管理员扫码核销整单');
+  return { order_id: settled.orderId, completed: true };
 }

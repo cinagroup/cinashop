@@ -141,6 +141,15 @@
 | 2356、2558 | `GET /adminapi/refund/agree/:order_id`<br>`GET /adminapi/supplier/refund/agree/:order_id` | `agreeRefund` 是可能推进售后阶段的 GET。[供应商同类签收前决策](../src/services/supplier/SupplierAfterSaleService.ts#L292)使用事务。[平台决策](admin-refund-operation-http.md)保留版本与原请求恢复。缺 `order_id` 是售后号还是商品订单号、状态分支、退货地址和显式确认凭据，禁止把普通 GET 或 HEAD 当授权写入。 |
 | 2358、2560 | `PUT /adminapi/refund/remark/:id`<br>`PUT /adminapi/supplier/refund/remark/:id` | 最接近的低风险写。[移动平台备注](../src/services/admin/AdminMobileRefundService.ts#L349)以售后号 `order_id` 找未取消未删申请、更新并审计。[供应商调用](../../view/supplier-ts/src/api/supplier.ts#L1453)和[服务](../src/services/supplier/SupplierAfterSaleService.ts#L273)按申请行主键写 `remark`。尚缺桌面路径 `:id` 的标识证明与代管行范围。不得按号码和主键回退匹配，需在同一事务内锁定申请、订单和当前角色并记审计。 |
 
+## 旧订单扫码整单核销
+
+[路由原文](../audit/legacy-route-authority.json)第 1340、2527 行均为 `write_order`。[调用快照](../audit/delivery-author-source-binding-20261026.json)中 `view/admin/src/api/order.js` 第 246 至 254 行的 `putWrite(data)` 将核销内容直接 POST 到 `/order/write`。[通知触发规则](php-ts-writeoff-batch-notices-20261103.md)区分旧扫码与后来的按单、卡项核销。未取得供应商旧表单、完整响应和会员码直接写入的证据。这里按订单核销码处理，会员码查单仍由[查询服务](../src/services/admin/AdminMobileFulfillmentService.ts)负责。
+
+- 平台 `POST /adminapi/order/write` 和代管 `POST /adminapi/supplier/order/write` 分别需要 `order_scan.manage` 和 `supplier_order_scan.manage` 直接权限。普通平台管理员还需要 `order.manage`，卡项另需 `card_writeoff.manage`。旧菜单和按单 PUT 的权限不授予此动作。
+- [输入](../src/controllers/api/v1/AdminLegacyOrderVerificationController.ts)为 12 位订单码的纯文本、JSON 字符串或带 `code` 的 JSON 对象。上限 2 KiB，须附 UUID v4 请求键，字符串请求放在 `Idempotency-Key`。代管对象可附 `supplier_id` 作为一致性检查。拒绝明细数组、指定订单号、请求方提供的通知开关及身份覆盖。
+- [整单写入](../src/services/admin/AdminLegacyOrderVerification.ts)核对唯一可见码、已付状态、订单明细及归属、有效期、预售可履约时间和退款。已部分使用的订单须改走按单流程。首次执行扣完全部可用次数，逐行记录核销数量、金额和实际管理员，清空订单码，调用同一结算服务并写入管理员日志。全部写入共用事务，不生成新版 `order.writeoff.notice`。
+- 返回 `order_id, completed, status, record_ids, replayed`。同一会话重试通过原回执定位订单并复核原核销记录，核销码即使已清空也不会再次扣减或结算。请求键不能在 POST 和 PUT 间混用。[合成测试](../test/admin-legacy-order-verification-http.test.ts)验证独立权限、重码、跨商户、冲突、最终结算及审计后回滚，确认扫码不调用新版通知启用探针。
+
 ## 按订单号核销
 
 [旧路由](../audit/legacy-route-authority.json)第 1344、2529 行均标为订单号核销，分别指向 `v1.order.StoreOrder/wirteoff` 和 `v1.supplier.StoreOrder/write_update`。[旧桌面端快照](../audit/delivery-author-source-binding-20261026.json)的 `view/admin/src/api/order.js` 第 271 至 276 行 `writeUpdate(id)` 无正文，第 658 至 664 行 `putWriteUpdate(id, data)` 提交表单。[来源测试](../test/legacy-api-continuation-ledger.test.ts)校对方法与调用。结合[同名客服入口](../src/services/kefu/KefuFulfillmentService.ts)和[平台核销服务](../src/controllers/api/v1/StoreOrderWriteoffController.ts)，路径 `order_id` 按公开订单号精确查找，纯数字也不回退到数据库主键。未找到代管端完整表单或原始应答，以下是本次实现的协议。
@@ -167,7 +176,7 @@
 
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
-| 1340、2527 | `POST /adminapi/order/write`<br>`POST /adminapi/supplier/order/write` | [批次通知复核](php-ts-writeoff-batch-notices-20261103.md)明确 `write_order` 走旧路径，触发器与新批次不同。缺旧正文、码或会员身份、隐式全选、部分核销及佣金与通知约定。不能绑定到现代批次核销。 |
+| 1340、2527 | `POST /adminapi/order/write`<br>`POST /adminapi/supplier/order/write` | [批次通知复核](php-ts-writeoff-batch-notices-20261103.md)明确 `write_order` 走旧路径，触发器与新批次不同。第一百二十八批接入[旧订单扫码整单核销](#旧订单扫码整单核销)，只处理顾客订单核销码。 |
 | 1344、2529 | `PUT /adminapi/order/write_update/:order_id`<br>`PUT /adminapi/supplier/order/write_update/:order_id` | 旧平台目标拼为 `wirteoff`，供应商目标为 `write_update`。[当前平台执行](../src/controllers/api/v1/StoreOrderWriteoffController.ts#L154)接受 `code,items`，[预览合同](admin-order-writeoff-legacy-reads.md)按内部 `oid` 且不签发凭据。第一百二十七批接入[按订单号核销](#按订单号核销)，须额外提交当前核销码。 |
 | 1360、1362 | `GET /adminapi/order/write/form/:id`<br>`POST /adminapi/order/write/form/:id` | [核销服务](../src/services/order/StoreOrderWriteoffService.ts)区分核销码与会员码并处理明细次数。第一百二十六批接入[门店卡项核销表单](#门店卡项核销表单)，提交须另行提供顾客核销码。 |
 | 1350、2485 | `PUT /adminapi/order/take/:id`<br>`PUT /adminapi/supplier/order/take/:id` | [订单代际](admin-order-generations.md)区分付款主单和实际履约单。[供应商拆分账](supplier-split-ledger.md)约束归属。缺 `take_delivery` 的平台代收货授权、有效状态、售后并发排他、财务结算与积分或通知幂等，不能按路径直接置已收货。 |
