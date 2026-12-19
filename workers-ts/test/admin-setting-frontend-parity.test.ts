@@ -228,7 +228,7 @@ describe("legacy Admin setting route parity audit", () => {
       [1, 'return { config,', 'return { config: unrelated,'],
       [2, '=> diyThemeColor(', '=> unrelatedColor('],
       [2, '...diyThemeVariables(block, preset)', '...{}'],
-      [2, "followCardStyle: { borderRadius: listRadius(block, 'fillet'), background: gradient(", "followCardStyle: { borderRadius: listRadius(block, 'fillet'), background: unrelatedGradient("],
+      [2, "followCardStyle: { borderRadius: listRadius(block, 'fillet', [0, 1, 2, 3]), background: gradient(", "followCardStyle: { borderRadius: listRadius(block, 'fillet', [0, 1, 2, 3]), background: unrelatedGradient("],
     ] as const) {
       expect(editorial[index]).toContain(before);
       const values = [...editorial]; values[index] = values[index]!.replaceAll(before, after);
@@ -360,6 +360,11 @@ describe("legacy Admin setting route parity audit", () => {
       ["codec", "'AES-GCM'", "'AES-CBC'", "encryptedStorage"],
       ["resolver", "credential_authority_shadowed", "fallback_to_env", "encryptedStorage"],
       ["batch", "isCityConfigKey", "unprotectedConfigKey", "genericWriteProtection"],
+      ["crud", "!isCityCredentialKey(row.menuName)", "true", "genericWriteProtection"],
+      ["crud", "&& !isCityCredentialKey(row.menuName)", "|| !isCityCredentialKey(row.menuName)", "genericWriteProtection"],
+      ["crud", "!isWechatRoutineConfigKey(row.menuName)", "true", "genericWriteProtection"],
+      ["crud", "return jsonOk(c, list.filter(row =>", "return jsonOk(c, list); return jsonOk(c, list.filter(row =>", "genericWriteProtection"],
+      ["crud", "where: { isStore: 0 },", "where: {},", "genericWriteProtection"],
       ["crud", "Object.keys(body ?? {}).some(isCityConfigKey)", "Object.keys(body ?? {}).some(unprotectedConfigKey)", "genericWriteProtection"],
       ["log", "systemLog.type} NOT IN", "systemLog.type} IN", "genericWriteProtection"],
       ["service", "cityDeliveryReconciliationCase", "unfencedReconciliation", "atomicConfirm"],

@@ -90,6 +90,14 @@ export function hasCityDeliveryMetadataOnlyDtos(source: string): boolean {
 export function inspectCityDeliverySettingsCoverage(targetScreens: string[], sources: Record<string, string>): CityDeliverySettingsCoverage {
   const code = (name: string) => (sources[name] ?? "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   const has = (name: string, ...tokens: string[]) => tokens.every(token => code(name).replace(/"/g, "'").includes(token.replace(/"/g, "'")));
+  // Check the entire platform list handler, including the conjunctions. A
+  // detached predicate or an earlier unfiltered return cannot satisfy this.
+  const listHandler = /^export async function adminConfigList\(c: C\) \{([\s\S]*?)^\}/m.exec(code("crud"))?.[1] ?? "";
+  const exclusions = ["WechatAppConfig", "PcBaseConfig", "CityCredential", "WechatBaseConfig", "WechatOpenConfig", "WechatRoutineConfig"]
+    .map(key => `!is${key}Key(row.menuName)`).join(" && ");
+  const protectedList = listHandler.trim().replace(/\s+/g, " ").replace(/"/g, "'") ===
+    "privateNoStore(c); const container = c.get('container'); const list = await container.systemConfigDao.selectList({ where: { isStore: 0 }, }); "
+    + `return jsonOk(c, list.filter(row => ${exclusions}));`;
   const routeSuffixes = [["get", ""], ["post", "/intent"], ["get", "/intent/:requestId"], ["post", "/confirm"], ["get", "/request/:requestId"]];
   const routes = routeSuffixes.every(([method, suffix]) => has("routes", `adminapiRoutes.${method}("/config/city-delivery${suffix}"`)
     && has("v1Routes", `v1Routes.${method}("/admin/config/city-delivery${suffix}"`));
@@ -125,7 +133,7 @@ export function inspectCityDeliverySettingsCoverage(targetScreens: string[], sou
       'menu.authType === 1', 'menu.menuPath === "/admin/setting/city/delivery/setting"', 'menu.uniqueAuth === "setting-city-delivery-setting"', 'resolved.add("city_delivery_settings.view")'),
     genericWriteProtection: has("batch", "isCityConfigKey(key) ? '/config/city-delivery'", "if (endpoint) throw")
       && has("config", "if (isCityCredentialKey(menuName)) throw", "if (names.some(isCityCredentialKey)) throw")
-      && has("crud", "list.filter(row => !isCityCredentialKey(row.menuName))", "Object.keys(body ?? {}).some(isCityConfigKey)")
+      && protectedList && has("crud", "Object.keys(body ?? {}).some(isCityConfigKey)")
       && has("log", "systemLog.type} NOT IN", "CITY_DELIVERY_PRIVATE_LOG_TYPES.map", "from(systemLog).where(predicate)"),
     atomicConfirm: routes && has("service", "READ COMMITTED", "lockCityConfigForMutation", "pg_advisory_xact_lock", "CITY_DELIVERY_SETTINGS_LOCK_NAMESPACE",
       "CityDeliverySettingsStaleVersion", "CITY_DELIVERY_RECEIPT_TYPE", "tx.insert(systemLog)")

@@ -881,6 +881,54 @@
       ]
     },
     {
+      "index": 2188,
+      "chunkStart": 2176,
+      "chunkEntriesSha256": "347bc3c019b34ca595eeae823dd768f45588bb2b877cc3821dcbe4e6bc95517a",
+      "file": "workers-ts/scripts/admin-setting-frontend-parity-audit.ts",
+      "current": {
+        "bytes": 187928,
+        "sha256": "4e110773ef99f8b8c8908c875c555af6b89430e889fc228f8f15fd88c77a6c2f",
+        "gitBlobSha1": "edcf1d1a6f56e7ecb3e80c74f3da6faf4341703e"
+      },
+      "predecessor": {
+        "bytes": 187202,
+        "sha256": "1897e4fca9ed7544d1f2505cf2c3e037ba9214b04efb86e9d7d4d481dbba29a2",
+        "gitBlobSha1": "503f7df58084a24c8991e5447226367ef5729431"
+      },
+      "inverseEdits": [
+        {
+          "offset": 4675,
+          "afterBytes": 767,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 9772,
+          "afterBytes": 87,
+          "beforeUtf8": "      && has(\"crud\", \"list.filter(row => !isCityCredentialKey(row.menuName))\", \"Object.keys(body ?? {}).some(isCityConfigKey)\")\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+        "current": {
+          "bytes": 187202,
+          "sha256": "1897e4fca9ed7544d1f2505cf2c3e037ba9214b04efb86e9d7d4d481dbba29a2",
+          "gitBlobSha1": "503f7df58084a24c8991e5447226367ef5729431"
+        },
+        "predecessor": {
+          "bytes": 187157,
+          "sha256": "4c292578ca8d2373998496b0c8cf310765f245c2d239ff65ed3066b0d5e37a07",
+          "gitBlobSha1": "0bc2b5abee684fd0734908342fcc7bb02682873e"
+        },
+        "inverseEdits": [
+          {
+            "offset": 173309,
+            "afterBytes": 978,
+            "beforeUtf8": "  reviews['/admin/setting/pages/product_detail']={status:classifyProductDetailDesignCoverage(coverage),targetScreens:coverage.adminScreen?['/setting/product-detail-design','Uniapp /pages/goods/detail']:[],targetApis:['GET /adminapi/config/product-detail-design','POST /adminapi/config/product-detail-design/save','GET /adminapi/config/product-detail-design/receipt/:operationId','GET /api/v2/diy/product_detail','GET /api/product/detail/:id','GET /api/product/:id/community','GET /api/product/code/:id','既有真实cart与checkout接口'],covered,remaining:[...gaps,'Source gate与实际SQL/JWT、受控provider、运行时、构建和浏览器材料分别验收；尚需生产历史配置/资产、真实微信账号、MP/APP真机和正式发布验证，不能用源代码齐全代替这些检查','剩余checklist父项沿原范围保持未完成；本批没有执行生产DDL、grants、部署或外部账号操作'],evidence};\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 2311,
       "chunkStart": 2304,
       "chunkEntriesSha256": "d2ecf0f9731c338aabcbc64569cde8e7ae1093bf6c19b9ca1dfd58f2a92671e2",
@@ -5273,6 +5321,34 @@
         {
           "offset": 24215,
           "afterBytes": 474,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 4151,
+      "chunkStart": 4128,
+      "chunkEntriesSha256": "73e04062c46b55e361e7cef518c1274a420ee2aa94afd553bd81538abbd1d63a",
+      "file": "workers-ts/test/admin-setting-frontend-parity.test.ts",
+      "current": {
+        "bytes": 53041,
+        "sha256": "194c63788d2ae7e92f3784b831a34ea52fa047840895601f81ac4115c1631227",
+        "gitBlobSha1": "2ab530aaec6688757ce751eeca6b99f98e87d81b"
+      },
+      "predecessor": {
+        "bytes": 52482,
+        "sha256": "7df0b888bcbdec041daa0f4cc5db9432ea83a6bce2c510e1117fe6225526f0c8",
+        "gitBlobSha1": "eaf5af90f9ff50069fecf5a665e322f58cf363b0"
+      },
+      "inverseEdits": [
+        {
+          "offset": 15549,
+          "afterBytes": 222,
+          "beforeUtf8": "      [2, \"followCardStyle: { borderRadius: listRadius(block, 'fillet'), background: gradient(\", \"followCardStyle: { borderRadius: listRadius(block, 'fillet'), background: unrelatedGradient(\"],\n"
+        },
+        {
+          "offset": 25150,
+          "afterBytes": 531,
           "beforeUtf8": ""
         }
       ]
