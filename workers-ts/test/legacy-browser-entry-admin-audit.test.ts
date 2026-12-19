@@ -203,7 +203,12 @@ it('verifies every new executable Admin operation against the frozen authority a
     expect(route.availability).toBe('executable');
     const key = route.method + ' /adminapi' + route.path;
     const helper = supportingReads.get(key);
-    if (helper) {
+    if (key === 'POST /adminapi/diy/save/:id') {
+      expect(keys.has(key)).toBe(false);
+      expect(keys.has('POST /adminapi/diy/save/[:id]')).toBe(true);
+      expect(route.handler).toBe('AdminLegacyDiySave.save');
+      expect(physical[route.line - 1]).toBe('adminapiRoutes.post("/diy/save/:id?", AdminLegacyDiySave.exact, adminAuth, AdminLegacyDiySave.save);');
+    } else if (helper) {
       expect(keys.has(key), key).toBe(false);
       expect(route.handler).toBe(helper);
       expect(physical[route.line - 1]).toBe('adminapiRoutes.get("' + route.path + '", privateExactAdminRead, adminAuth, ' + helper + ');');
@@ -262,7 +267,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('a9fa29a65068549663aea251da6738993e8e79461d426da964edc1edd498abac');
+  expect(sha(prior)).toBe('763ab449576f71847fdbe1f2697cd1eac9ddae1832d2b6c3fe2c0930e21e4b74');
   const route = proof.sources[0]!;
   expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: route.current.sha256 });
   current.backend.rootRouteSources[2]!.sha256 = route.predecessor.sha256;

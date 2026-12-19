@@ -65,11 +65,13 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   });
   const deleteDiy = 'DELETE /adminapi/diy/del/:id';
   expect(ledger.surfaces.admin.addedExecutable[deleteDiy]).toBe('AdminLegacyDiyDelete.remove');
-  expect(additions).toHaveLength(476);
+  const saveDiy = 'POST /adminapi/diy/save/[:id]';
+  expect(ledger.surfaces.admin.addedExecutable[saveDiy]).toBe('AdminLegacyDiySave.save');
+  expect(additions).toHaveLength(477);
   const original = additions.filter(([key]) => key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
-    && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));
+    && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');
@@ -86,7 +88,8 @@ it('binds each protected operation to the shared authentication middleware follo
   expect(typeof adminAuth).toBe('function');
   expect(additions.length).toBeGreaterThan(0);
   for (const [key, name] of additions) {
-    const [method, path] = key.split(' ');
+    const [method, template] = key.split(' ');
+    const path = template === '/adminapi/diy/save/[:id]' ? '/adminapi/diy/save/:id?' : template;
     const handlers = adminapiRoutes.routes.filter(route => route.method === method && '/adminapi' + route.path === path)
       .map(route => route.handler);
     expect(handlers.length, key).toBeGreaterThanOrEqual(2);
@@ -102,7 +105,11 @@ it('rejects each protected live request without an Admin token before opening an
   try {
     for (const [key] of additions) {
       const [method, template] = key.split(' ');
-      const path = template.replace(/:\w+/gu, param => {
+      if (key === 'POST /adminapi/diy/save/[:id]') {
+        const create = await app.request('/adminapi/diy/save', { method }, {} as Env);
+        expect(await create.json()).toMatchObject({ status: ApiErrorCode.ERR_LOGIN, data: null });
+      }
+      const path = template.replace('/[:id]', '/:id').replace(/:\w+/gu, param => {
         if (template === '/adminapi/export/batchOrderDelivery/:id/:queueType/:cacheType') {
           if (param === ':queueType') return '7';
           if (param === ':cacheType') return '3';

@@ -153,6 +153,14 @@ it('reconciles the frozen authority with every method, handler and surface delta
     return [route.method + ' /adminapi' + route.path, route.handler];
   }));
   expect(Object.keys(additions)).toHaveLength(proof.report.insertions.length);
+  // The browser scanner removes '?' as a query separator. Pin its exact
+  // spelling as well as the Hono optional parameter and the PHP original.
+  const diySave = 'POST /adminapi/diy/save/[:id]';
+  const scannedSave = 'POST /adminapi/diy/save/:id';
+  expect(additions[scannedSave]).toBe('AdminLegacyDiySave.save');
+  expect(Object.hasOwn(additions, diySave)).toBe(false);
+  additions[diySave] = additions[scannedSave];
+  delete additions[scannedSave];
   const helpers = {
     'GET /adminapi/work/welcome/context': 'AdminWelcomeRead.context',
     'GET /adminapi/work/welcome/reservation': 'AdminWelcomeRead.reservation',
@@ -233,6 +241,10 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[1492]).toContain("Route::put('category/set_category/:id', 'v1.product.StoreProductCategory/set_category')");
   expect(lines[1492]).toContain("'real_name' => '商品分类快捷编辑'");
   expect(snapshot.surfaces.admin.addedExecutable['PUT ' + quick]).toBe('AdminProductCategories.quickEdit');
+  const saveDiy = '/adminapi/diy/save/[:id]';
+  expect(routes.admin.find(row => row.method === 'POST' && row.path === saveDiy)).toMatchObject({ line: 538, target: 'v1.diy.Diy/saveData' });
+  expect(lines[537].trim()).toBe("Route::post('save/[:id]', 'v1.diy.Diy/saveData')->option(['real_name' => '添加DIY模板']);");
+  expect(snapshot.surfaces.admin.addedExecutable['POST ' + saveDiy]).toBe('AdminLegacyDiySave.save');
   const deleteDiy = '/adminapi/diy/del/:id';
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === deleteDiy)).toMatchObject({ line: 532, target: 'v1.diy.Diy/del' });
   expect(lines[531].trim()).toBe("Route::delete('del/:id', 'v1.diy.Diy/del')->option(['real_name' => '删除DIY模板']);");

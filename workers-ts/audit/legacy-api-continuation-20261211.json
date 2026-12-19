@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "448c9bb384fbb5884474ac2e17abe059781c038f20e04a5e9f5e1183c3524f13",
+  "adminRoutesSha256": "728ca0e83a1c244b355e74a7bca92739f76f40a66ee32e63998d2063258909e1",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3602,
-    "matched": 1646,
-    "executableMatched": 1625,
+    "ts": 3603,
+    "matched": 1647,
+    "executableMatched": 1626,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 242
+    "actionableMissing": 241
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1675,
-        "matched": 939,
-        "executableMatched": 924,
+        "ts": 1676,
+        "matched": 940,
+        "executableMatched": 925,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 214
+        "actionableMissing": 213
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -445,6 +445,7 @@
         "POST /adminapi/cms/category": "AdminArticle.legacyCreateCategory",
         "POST /adminapi/cms/cms": "AdminArticle.legacyCreate",
         "POST /adminapi/diy/member_save": "AdminLegacyMemberDesign.save",
+        "POST /adminapi/diy/save/[:id]": "AdminLegacyDiySave.save",
         "POST /adminapi/diy/save_product_category": "AdminProductCategoryStyle.legacySave",
         "POST /adminapi/diy/save_product_detail": "AdminProductDetailDesign.legacySave",
         "POST /adminapi/diy/save_suspended_window": "AdminLegacyDesignSettings.saveFab",
@@ -720,7 +721,6 @@
         "POST /adminapi/crmeb_login",
         "POST /adminapi/crmeb_order",
         "POST /adminapi/crmeb_pay",
-        "POST /adminapi/diy/save/[:id]",
         "POST /adminapi/file/online/upload",
         "POST /adminapi/file/scan/upload",
         "POST /adminapi/live/goods/add",
@@ -964,7 +964,6 @@
           "GET /adminapi/product/product/get_temp_keys",
           "GET /adminapi/product/product/import_card",
           "GET /adminapi/user/user/syncUsers",
-          "POST /adminapi/diy/save/[:id]",
           "POST /adminapi/product/copy",
           "POST /adminapi/product/crawl",
           "POST /adminapi/product/crawl/save",

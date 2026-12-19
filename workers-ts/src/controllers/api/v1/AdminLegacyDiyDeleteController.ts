@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import type { DbClient } from '@/lib/di';
 import { pageLink, systemDise as page } from '@/models/schema';
+import { pageTargets } from '@/services/admin/AdminDiyPageReferences';
 import { recordLegacyMutation } from '@/services/admin/AdminLegacyMutationLog';
 import { loadAdminAuthorityLiveActor, withAdminAuthorityWriteTx, type AdminAuthorityLiveActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
@@ -22,30 +23,6 @@ function platform(live: AdminAuthorityLiveActor) {
     throw new AuthException('无权删除平台装修页面', ApiErrorCode.ERR_AUTH);
 }
 
-// Both the original special-page link and the current detail page take id.
-// Inspect encoded links too, without resolving or visiting any URL.
-function linksTo(text: string, id: number) {
-  let value = text;
-  for (let pass = 0; pass < 3; pass++) {
-    if (/(?:^|\/)pages\/(?:diy\/detail|annex\/special\/index)(?:[?#]|$)/iu.test(value)
-      && new RegExp('[?&]id=' + id + '(?![0-9])', 'iu').test(value)) return true;
-    if (!value.includes('%')) break;
-    value = value.replace(/%([0-9a-f]{2})/giu, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-  }
-  return false;
-}
-
-function usesPage(value: unknown, id: number): boolean {
-  if (typeof value === 'string') return linksTo(value, id);
-  if (!value || typeof value !== 'object') return false;
-  // The saved tabNav item keeps microPage.id even when a category is selected.
-  if (Object.hasOwn(value, 'microPage')) {
-    const item = (value as { microPage: unknown }).microPage;
-    if (item && typeof item === 'object' && 'id' in item && (item.id === id || item.id === String(id))) return true;
-  }
-  return Object.values(value).some(child => usesPage(child, id));
-}
-
 // Both tables are locked before the inventory check. Bound the complete scan
 // before materializing imported documents in the Worker.
 async function checkReferences(tx: DbClient, id: number) {
@@ -58,16 +35,16 @@ async function checkReferences(tx: DbClient, id: number) {
   for (const { value } of rows) {
     if (!value) continue;
     if (!/^\s*(?:\[|\{|")/u.test(value)) {
-      if (linksTo(value, id)) throw referenced();
+      if (pageTargets(value).has(id)) throw referenced();
       continue;
     }
     let doc: unknown;
     try { doc = parseLevelActivationJson(value); } catch { throw referenced(); }
-    if (usesPage(doc, id)) throw referenced();
+    if (pageTargets(doc).has(id)) throw referenced();
   }
   const links = await tx.select({ url: pageLink.url, param: pageLink.param, example: pageLink.example }).from(pageLink).limit(2049);
-  if (links.length > 2048 || links.some(row => linksTo(row.url, id) || linksTo(row.example, id)
-    || linksTo(row.url + (row.url.includes('?') ? '&' : '?') + row.param, id))) throw referenced();
+  if (links.length > 2048 || links.some(row => pageTargets([row.url, row.example,
+    row.url + (row.url.includes('?') ? '&' : '?') + row.param]).has(id))) throw referenced();
 }
 
 const fields = {

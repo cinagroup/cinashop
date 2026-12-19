@@ -104,7 +104,7 @@
 | 行 | 方法与路径 | 已证实范围与缺项 |
 |---|---|---|
 | 528、530 | GET `get_list`、GET `get_info/:id` | [现代装修列表](../src/controllers/api/v1/AdminCrudController.ts#L2189)只取近 100 个未删、排除专用模板的页面，含原始 value 和 content。缺旧列表分页、模板与发布状态筛选、单页可编辑范围及私有素材投影，不能直接返回原始配置。 |
-| 532、534、536、538 | DELETE `del/:id`、PUT `set_status/:id`、POST `update/name/:id`、POST `save/[:id]` | [页面设置](php-ts-diy-page-settings-20261023.md)和现有行级保护只证明部分现代写入。[普通页面删除和改名](admin-legacy-diy-rename.md#普通页面删除)与[切换首页](admin-legacy-diy-home.md)已分别接入。可选 ID 的新建语义和完整组件保存范围仍待核。 |
+| 532、534、536、538 | DELETE `del/:id`、PUT `set_status/:id`、POST `update/name/:id`、POST `save/[:id]` | [页面设置](php-ts-diy-page-settings-20261023.md)和现有行级保护只证明部分现代写入。[普通页面删除和改名](admin-legacy-diy-rename.md#普通页面删除)与[切换首页](admin-legacy-diy-home.md)已分别接入。第一百一十一批按[保存和修改页面](admin-legacy-diy-save.md)接入可选 ID。缺少原 PHP 的完整字段及错误响应。 |
 | 542、544、552、554 | GET `get_category`、`get_product`、`get_by_category`、`groom_list/:type` | [现有作者选择器](php-ts-diy-list-author-20261024.md#L15)提供可选公开目标。缺旧动作对应的分类实体、商品查询、按类取数、推荐类型枚举、分页和价格口径。`get_product_category` 保存的是分类样式配置。 |
 | 548、550、560 | GET `recovery/:id`、`set_default_data/:id`、`get_routine_code/:id` | 前两项可能修改页面或初始化默认数据，需恢复来源、覆盖范围、权限和确认协议。小程序码需渠道主体、场景参数、素材访问和外部调用边界。 |
 | 593 | GET `newcomer_list` | [前台入口](../src/controllers/api/v1/DiyHomeController.ts#L53)把访客 UID 及查询传给新人服务。缺管理员选品与预览语义，不能借用登录用户资格或把 UID 固定为 0。 |

@@ -43,6 +43,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/product/label_cate/:id', group: 'label', key: 'product_label_detail.view', label: '查看平台商品标签分组详情', method: 'GET' },
   { path: '/adminapi/product/product/set_product/:id', group: 'product', key: 'product_sort.manage', label: '快捷修改平台自营商品排序', method: 'PUT' },
   { path: '/adminapi/product/category/set_category/:id', group: 'category', key: 'category_quick.manage', label: '快捷修改平台分类名称或排序', method: 'PUT' },
+  { path: '/adminapi/diy/save/:id?', group: 'dise', key: 'diy_save.manage', label: '保存平台普通装修页面', method: 'POST' },
   { path: '/adminapi/diy/del/:id', group: 'dise', key: 'diy_delete.manage', label: '删除未启用的普通装修页面', method: 'DELETE' },
   { path: '/adminapi/diy/set_status/:id', group: 'dise', key: 'diy_home.manage', label: '切换平台装修首页', method: 'PUT' },
   { path: '/adminapi/diy/get_info/:id', group: 'dise', key: 'diy_draft.view', label: '读取普通装修页的文字与排版草稿' },
@@ -340,6 +341,12 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (path === '/adminapi/diy/save' || path.startsWith('/adminapi/diy/save/')) {
+    const suffix = path.slice('/adminapi/diy/save'.length);
+    const valid = ['', '/:id?', '/:id', '/[:id]'].includes(suffix)
+      || (/^\/[1-9]\d{0,9}$/u.test(suffix) && Number(suffix.slice(1)) <= 2147483647);
+    return valid && method.toUpperCase() === 'POST' ? 'diy_save.manage' : null;
+  }
   const welcome = /^\/adminapi\/work\/welcome\/([^/]+)$/u.exec(path);
   if (welcome && ['GET', 'HEAD'].includes(method.toUpperCase())) {
     const id = welcome[1];
