@@ -23,9 +23,10 @@ interface Image{bytes:number;sha256:string;gitBlobSha1:string}
 interface Row{file:string;current:Image;predecessor:Image;inverseEdits:{start:number;removeBytes:number;restoreUtf8:string}[]}
 const raw=native('workers-ts/test/fixtures/legacy-browser-entry-predecessors-20261210.json');
 const proof=JSON.parse(decode(raw)) as {schema:string;predecessorCommit:string;predecessorTree:string;sources:Row[]};
-const {projectD313LegacyBrowserEntryHistoricalInput:leaf,projectCouponWindowReaderPredecessor:couponReader}=
+const {projectLegacyProviderReader:providerReader,projectD313LegacyBrowserEntryHistoricalInput:leaf,projectCouponWindowReaderPredecessor:couponReader}=
  createRequire(import.meta.url)('./helpers/legacyBrowserEntryHistoricalInput.cjs') as {
   projectD313LegacyBrowserEntryHistoricalInput(file:string,source:string):string;
+  projectLegacyProviderReader(file:string,source:string):string;
   projectCouponWindowReaderPredecessor(file:string,source:string):string;
  };
 const frontend=[
@@ -100,6 +101,23 @@ describe('D313 exact production and historical-workflow successor input binding'
   for(const drift of [before,text+'\n',text.slice(1),text+text,text.replace(/^[\s\S]/u,text[0]==='a'?'b':'a')]){
    expect(drift).not.toBe(text);
    expect(()=>leaf(row.file,drift)).toThrow('complete current source differs');
+  }
+ });
+ it('reconstructs the D331 reader from the verified live image only',()=>{
+  const file='workers-ts/test/helpers/providerHistoricalInputs.ts',live=decode(native(file));
+  const dated=providerReader(file,live);
+  expect(image(Buffer.from(dated))).toEqual({
+   bytes:31446,sha256:'56376beb40d51154af8312f5e78a75fb2c0b6753d03e823f461a6175696fa654',
+   gitBlobSha1:'1e1181f25ae0a0bbd12d6ca27793b66a66db3a13',
+  });
+  expect(providerReader('./'+file,live)).toBe(live);
+  for(const start of [19923,22221,23119,27628,34528,34820]){
+   const changed=Buffer.from(live);
+   changed[start]^=1;
+   expect(()=>providerReader(file,changed.toString())).toThrow('complete current source differs');
+  }
+  for(const invalid of [dated,live+'\ud800',live.slice(1)]){
+   expect(()=>couponReader(file,invalid)).toThrow('Coupon window reader complete current source differs');
   }
  });
  it('restores only the complete D331 coupon reader before the strict D313 leaf',()=>{

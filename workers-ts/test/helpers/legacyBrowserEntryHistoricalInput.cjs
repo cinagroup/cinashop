@@ -54,7 +54,30 @@ const couponReaderImage={
   bytes:31446,sha256:'56376beb40d51154af8312f5e78a75fb2c0b6753d03e823f461a6175696fa654',
   gitBlobSha1:'1e1181f25ae0a0bbd12d6ca27793b66a66db3a13',
 };
+// Restore the complete D331 reader before applying its own inverse. The
+// shipping, DIY, image, supplier archive and card proofs through 8a9c8195
+// extended this test helper. Never accept a dated reader as a live input.
+const providerReaderImage={
+  bytes:36036,sha256:'545698d793fc1122fe22dd408f959ef8fc0d1c555519cdc505d08e8f034d4a1d',
+  gitBlobSha1:'e5aa601acd2beb040c6ab4d4a3842ae0c18941e5',
+};
+function projectLegacyProviderReader(file,source){
+  if(file!==couponReader)return source;
+  if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
+  const bytes=Buffer.from(source,'utf8');
+  if(!matches(bytes,providerReaderImage)||decode(bytes)!==source)
+    throw Error('Coupon window reader complete current source differs');
+  const dated=Buffer.concat([
+    bytes.subarray(0,19923),bytes.subarray(20936,22221),bytes.subarray(23040,23119),
+    bytes.subarray(23169,27628),bytes.subarray(29125,34528),
+    Buffer.from('export const isAdminAuthorInput = (file: string) => adminAuthorInputs.some(row => row.file === file);\n'),
+    bytes.subarray(34739,34820),bytes.subarray(35922),
+  ]);
+  if(!matches(dated,couponReaderImage))throw Error('D331 provider reader complete predecessor differs');
+  return decode(dated);
+}
 function projectCouponWindowReaderPredecessor(file,source){
+  source=projectLegacyProviderReader(file,source);
   if(file!==couponReader)return source;
   if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
   const bytes=Buffer.from(source,'utf8');
@@ -104,4 +127,4 @@ function projectLegacyBrowserEntryHistoricalInput(file,source){
   const d314=projectAdminCityDeliveryRecordEntryPredecessor(file,source);
   return projectD313LegacyBrowserEntryHistoricalInput(file,projectAdmZipProviderIdentityPredecessor(file,d314));
 }
-module.exports={projectLegacyBrowserEntryHistoricalInput,projectD313LegacyBrowserEntryHistoricalInput,projectCouponWindowReaderPredecessor};
+module.exports={projectLegacyProviderReader,projectLegacyBrowserEntryHistoricalInput,projectD313LegacyBrowserEntryHistoricalInput,projectCouponWindowReaderPredecessor};
