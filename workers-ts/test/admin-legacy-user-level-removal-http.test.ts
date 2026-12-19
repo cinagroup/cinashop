@@ -1,6 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { systemMenus, systemLog, systemUserLevel as level, user, userLevel as history, userBill as bill } from '@/models/schema';
+import { systemConfig, systemMenus, systemLog, systemUserLevel as level, user, userLevel as history, userBill as bill } from '@/models/schema';
+import type { Env } from '@/env';
+import { UserLevelService } from '@/services/user/UserLevelService';
 import { withTx } from '@/lib/di';
 import { detectUserLevel } from '@/services/order/OrderRewardService';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
@@ -19,7 +21,7 @@ const denied = [manage, grant, numeric, 'user.manage,' + grant, 'level.manage,' 
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No external requests'));
-  f = await adminLegacyHttp([user, level, history, bill, systemLog], [full, other, ...denied]);
+  f = await adminLegacyHttp([user, level, history, bill, systemLog, systemConfig], [full, other, ...denied]);
   session.mockReturnValue(f.session);
   await f.db.insert(systemMenus).values({ id: 9912, type: 1, authType: 2, access: 1,
     methods: 'DELETE', uniqueAuth: grant, apiUrl: 'user/del_level/<id>' });
@@ -29,7 +31,7 @@ afterAll(async () => {
   finally { vi.restoreAllMocks(); await f?.close(); }
 });
 beforeEach(async () => {
-  for (const table of [systemLog, bill, history, user, level]) await f.db.delete(table);
+  for (const table of [systemLog, bill, history, user, level, systemConfig]) await f.db.delete(table);
   await f.db.insert(level).values([1, 2].map(grade => ({ id: grade * 10, grade, expNum: grade * 100,
     name: '等级' + grade, isShow: 1, isForever: 1, discount: String(100 - grade * 5) })));
   await f.db.insert(user).values([1, 2].map(uid => ({ uid, level: 20, levelStatus: 1, exp: '226.80',
@@ -130,4 +132,31 @@ it('clears all active tiers actually awarded by checkout, including truncated lo
   const after = await snapshot();
   expect(after.records).toEqual(before.records.map(row => row.uid === 1 ? { ...row, isDel: 1, status: 0 } : row));
   expect(after.accounts[0]).toMatchObject({ level: 0, exp: '0.00', levelStatus: 1, integral: 125, nowMoney: '114.00' });
+});
+
+it('hides invalidated growth, refuses another activation and permits future upgrades only from new experience', async () => {
+  await f.db.insert(systemConfig).values(Object.entries({
+    member_func_status: '1', level_activate_status: '1', level_integral_status: '1',
+    level_give_integral: '300', level_money_status: '1', level_give_money: '100',
+  }).map(([menuName, value]) => ({ menuName, value, isStore: 0 })));
+  const customer = new UserLevelService(f.session.container, {} as Env);
+  expect(await customer.expList(1)).toMatchObject({ count: 2 });
+  const confirm = await preview(), key = crypto.randomUUID();
+  expect((await remove(confirm.data.version, key)).status).toBe(200);
+  const cleared = await snapshot();
+  expect(await customer.expList(1)).toEqual({ count: 0, list: [], time: [] });
+  expect(await customer.expList(2)).toMatchObject({ count: 2 });
+  expect(await customer.getLevel(cleared.accounts[0].level)).toBeNull();
+  await expect(customer.activateLevel(1, [])).rejects.toThrow('不需要重复激活');
+  expect(await customer.detection(1)).toBe(true);
+  expect(await snapshot()).toEqual(cleared);
+
+  await f.db.update(user).set({ exp: '100.00' }).where(eq(user.uid, 1));
+  expect(await customer.detection(1)).toBe(true);
+  const renewed = await snapshot();
+  expect(renewed.accounts[0]).toEqual({ ...cleared.accounts[0], exp: '100.00', level: 10 });
+  expect(renewed.records.filter(row => row.uid === 1 && row.status === 1)).toMatchObject([{ levelId: 10, isDel: 0 }]);
+  expect(renewed.bills).toEqual(cleared.bills);
+  expect((await remove(confirm.data.version, key)).status).toBe(409);
+  expect(await snapshot()).toEqual(renewed);
 });

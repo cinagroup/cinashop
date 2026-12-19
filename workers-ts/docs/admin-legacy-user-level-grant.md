@@ -34,7 +34,7 @@
 
 [同类账户清除](../src/services/out/OutUserService.ts#L519)提供了等级和经验归零的依据。本入口保留 `level_status=1`，因为[激活流程](../src/services/user/UserLevelService.ts#L453)会向未激活用户发放余额、积分和优惠券。清除等级不能重新开放领取。经验明细只读取有效账单。以后重新达到门槛时，[订单奖励](../src/services/order/OrderRewardService.ts#L547)可重新启用历史等级，不恢复旧经验账单。该流程可能同时保留多个等级，折扣取整也与手工赠送不同。
 
-[合成 HTTP 测试](../test/admin-legacy-user-level-removal-http.test.ts)调用实际订单奖励函数构造多等级，验证全部清除、赠送校验不变、越权、过期确认、重试、账单及账户异常回滚。PGlite 不证明原生 PG16 下的多连接互斥或结算计价锁。
+[合成 HTTP 测试](../test/admin-legacy-user-level-removal-http.test.ts)调用实际订单奖励函数构造多等级，验证全部清除、赠送校验不变、越权、过期确认、重试、账单及账户异常回滚。另由用户端服务读取本人和他人的经验账单，确认无法重复激活。模拟增加新经验后重新检测等级，核对只有达标等级恢复，旧清除回执不能覆盖新等级。PGlite 不证明原生 PG16 下的多连接互斥或结算计价锁。
 
 ## 相邻动作
 
