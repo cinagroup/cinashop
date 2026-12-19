@@ -362,6 +362,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('" + (line === 56 ? 'file/' : '') + suffix + "', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminScan.' + handler);
   }
+  const configRemoval = '/adminapi/setting/config/:id';
+  expect(routes.admin.find(row => row.method === 'DELETE' && row.path === configRemoval))
+    .toMatchObject({ line: 1964, target: 'v1.system.config.SystemConfig' });
+  expect(lines[1963].trim()).toBe("Route::resource('config', 'v1.system.config.SystemConfig')->option(['real_name' => [");
+  expect(snapshot.surfaces.admin.addedExecutable['DELETE ' + configRemoval]).toBe('AdminLegacyConfigDefinition.remove');
   const online = '/adminapi/file/online/upload';
   expect(routes.admin.find(row => row.method === 'POST' && row.path === online))
     .toMatchObject({ line: 685, target: 'v1.system.attachment.SystemAttachment/onlineUpload' });

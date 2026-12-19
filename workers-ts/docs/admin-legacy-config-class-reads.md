@@ -65,3 +65,12 @@
 - [表单](../src/controllers/api/v1/AdminLegacyCityDeliveryFormController.ts)在一致的只读事务中复核实时授权，从[配送解析器](../src/services/delivery/CityDeliverySettingsResolver.ts)获取版本、四个开关、六项凭据状态、就绪条件和异常。保留 dada_app_sercret 旧拼法。未识别的开关为 null。既不返回历史明文、已解析值或密文，也不调用服务商。没有管理权、专用加密未就绪或配置存在别名冲突时不可编辑。
 - 返回 rules、validate、url 和 method。取各条规则的 field 与 value 构造请求。凭据默认 keep，replace 要另传 value，clear 须显式指定。旧客户端需要适配[现有两步提交流程](admin-city-delivery-settings.md)。管理员先向 config/city-delivery/intent 提交完整表单，再以 request_id、client_nonce、payload_hash 显式确认至 confirm_url。保留原有角色、过期、版本和在途业务保护，未恢复通用地址直接提交十项明文的旧行为。
 - [本地合成测试](../test/admin-legacy-city-delivery-form-http.test.ts)仅使用内存数据库和临时随机密钥，核对旧菜单和五项静态路由、密文与明文隔离、读取无写入、异常历史值和配置漂移。用表单真实准备自主配送，再确认、重放和回读。未轮换供应商凭据。
+
+## 撤销补建备案号
+
+[资源第 1964 行](../audit/legacy-route-authority.json#L12309)和[旧控制器](../audit/wechat-base-author-source-binding-20261027.json#L76)第 186 至 193 行证明按 ID 删除并发送 config.delete。第 139 批只支持 DELETE /adminapi/setting/config/:id 撤销本人经上述建档操作创建的 record_No。旧页面需要保存建档参数并适配以下请求。站点名称可能是营业必填项，原有字段、图片及其他配置均不支持删除。
+
+1. 平台管理员需要显式 config_removal.manage 及全部建档权限。先按已有状态接口停用目标并取得新版本，使用 If-Match 传带双引号的版本。X-Config-Creation-Id 和 X-Config-Creation-Revision 分别传原建档 request_id 和 revision。无查询、正文和租户覆盖。
+2. [写事务](../src/services/admin/AdminLegacyConfigDefinition.ts)复核当前权限、分类、目标行、重复键和签名。对比创建时的摘要，验证除状态以外的值、排序和元数据一致。仅有状态隐藏仍会被商城读取。[管理角色](../src/migrations/runtimeBusinessPrivilegePlan.ts#L148)无物理删除权，故清除原业务键、值和元数据，行号仅保留 ~removed~ 加 ID 的空标记，移出原分类。未新增数据库授权。
+3. 回读标记、同组行、两份回执和权限，异常整笔回滚。返回 id、menu_name、committed、replayed、cache_status。提交后只失效 cfg_record_No。pending 时原样重试只清缓存，保留后续补建的记录。无旧事件监听器全集或删除响应样本，未模拟其他外部通知。
+4. [合成回归](../test/admin-legacy-config-creation-http.test.ts)验证商城缓存读取、重复建档、身份隔离、错误版本、状态、审计和撤权回滚。

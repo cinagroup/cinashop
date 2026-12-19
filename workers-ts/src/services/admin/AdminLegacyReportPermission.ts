@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/config/:id', group: 'config', key: 'config_removal.manage', label: '撤销本人补建的停用备案号', method: 'DELETE' },
   { path: '/adminapi/file/online/upload', group: 'attachment', key: 'attachment_remote.manage', label: '从受信图片站导入平台素材', method: 'POST' },
   { path: '/adminapi/file/scan/qrcode', group: 'attachment', key: 'attachment_scan.manage', label: '签发、查看和撤销扫码上传', method: 'GET' },
   { path: '/adminapi/product/copy_config', group: 'product', key: 'product_copy_config.view', label: '查看商品采集接口配置' },
@@ -507,10 +508,11 @@ export function legacyReportPermission(method: string, path: string): string | n
   // A GET at /setting/config/:menuName belongs to the existing by-name reader.
   const fieldStatus = /^\/adminapi\/setting\/config\/set_status\/([^/]+)\/([^/]+)$/u.exec(path);
   const field = /^\/adminapi\/setting\/config\/([^/]+)(\/edit)?$/u.exec(path);
-  if (fieldStatus || field?.[2] || (field && method.toUpperCase() === 'PUT')) {
+  if (fieldStatus || field?.[2] || (field && ['PUT', 'DELETE'].includes(method.toUpperCase()))) {
     const id = fieldStatus?.[1] ?? field?.[1] ?? '';
     if (id !== ':id' && (!/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
     if (fieldStatus && ![':status', '0', '1'].includes(fieldStatus[2])) return null;
+    if (field && !field[2] && method.toUpperCase() === 'DELETE') return 'config_removal.manage';
     const valid = field?.[2] ? ['GET', 'HEAD'].includes(method.toUpperCase()) : method.toUpperCase() === 'PUT';
     return valid ? 'config_definition.manage' : null;
   }

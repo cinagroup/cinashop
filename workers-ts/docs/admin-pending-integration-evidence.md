@@ -1,6 +1,6 @@
 # 第八批后管理端设置、系统及外部服务证据
 
-[配置字段删除](../audit/legacy-route-authority.json#L12309)仍待补。[签入的 SystemConfig.php](../audit/wechat-base-author-source-binding-20261027.json#L76)第 186 至 193 行按 ID 删除并发出 `config.delete` 事件。[管理端运行权限](../src/migrations/runtimeBusinessPrivilegePlan.ts#L148)未授予 `system_config` 的 DELETE。还缺事件处理、缓存清理和引用保护的依据。不能用隐藏字段代替删除。
+第 139 批接入[撤销补建备案号](admin-legacy-config-class-reads.md#撤销补建备案号)。[签入的 SystemConfig.php](../audit/wechat-base-author-source-binding-20261027.json#L76)第 186 至 193 行按 ID 删除并发出 `config.delete` 事件。[管理端运行权限](../src/migrations/runtimeBusinessPrivilegePlan.ts#L148)未授予 `system_config` 的 DELETE。现行版本擦除业务键、值与表单元数据，保留空行标记和审计，提交后清理指定缓存。未还原其他事件监听器，未开放任意键删除。第 1786 行配置上传指向 file_upload，但同一控制器快照没有此方法，服务生成的文件控件使用 file/upload/1，暂保留待补。
 
 第七十六批接入 GET `/adminapi/setting/get_version`。原表保留第八批的历史数字。已提交的[旧路由正文](../audit/bargain-records-source-binding-20261027.json#L5)第 1788 行将 `SystemConfig/getVersion` 标为“获取版权信息”。[配置元数据](../src/services/admin/AdminPcBaseMetadata.ts#L97)将平台第 74 页签的 `copyright` 同样标为“版权信息”，[PC 页脚](../src/services/pc/PcCompatibilityService.ts#L218)会读取该值。
 

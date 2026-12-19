@@ -1068,6 +1068,7 @@ adminapiRoutes.get('/setting/config/edit_basics', privateExactAdminRead, adminAu
 adminapiRoutes.get('/setting/config/create', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.createForm);
 adminapiRoutes.post('/setting/config', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.create);
 adminapiRoutes.get('/setting/config/:id/edit', privateExactAdminRead, adminAuth, AdminLegacyConfigDefinition.edit);
+adminapiRoutes.delete('/setting/config/:id', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.remove);
 adminapiRoutes.put('/setting/config/:id', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.update);
 adminapiRoutes.put('/setting/config/set_status/:id/:status', privateExactAdminWrite, adminAuth, AdminLegacyConfigDefinition.status);
 adminapiRoutes.get('/setting/config/header_basics', privateExactAdminRead, adminAuth, AdminLegacyConfigNavigation.header);

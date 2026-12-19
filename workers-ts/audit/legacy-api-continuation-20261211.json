@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "e7bf8a8adc8756871f691395e22701d222b2ff2958bc7368b4d3dd14b739865c",
+  "adminRoutesSha256": "bbd0ac5a4befb56d1b99d57e0212df826d26b439a04dcc517f3947d258832164",
   "supplierRoutesSha256": "36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3652,
-    "matched": 1696,
-    "executableMatched": 1675,
+    "ts": 3653,
+    "matched": 1697,
+    "executableMatched": 1676,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 192
+    "actionableMissing": 191
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1720,
-        "matched": 984,
-        "executableMatched": 969,
+        "ts": 1721,
+        "matched": 985,
+        "executableMatched": 970,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 169
+        "actionableMissing": 168
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -130,6 +130,7 @@
         "DELETE /adminapi/marketing/video/comment/:id": "AdminLegacyShortVideo.deleteComment",
         "DELETE /adminapi/marketing/video/del/:id": "AdminLegacyShortVideo.deleteVideo",
         "DELETE /adminapi/order/del/:id": "AdminLegacyOrderDeletion.remove",
+        "DELETE /adminapi/setting/config/:id": "AdminLegacyConfigDefinition.remove",
         "DELETE /adminapi/setting/order_data/:id": "AdminOrderImages.remove",
         "DELETE /adminapi/setting/poster_data/:id": "AdminPosterImages.remove",
         "DELETE /adminapi/setting/seckill_data/:id": "AdminSeckillGroup.remove",
@@ -646,7 +647,6 @@
         "DELETE /adminapi/order/delivery_order/:id",
         "DELETE /adminapi/product/product/thorough/:id",
         "DELETE /adminapi/setting/city/del/:city_id",
-        "DELETE /adminapi/setting/config/:id",
         "DELETE /adminapi/setting/config/storage/:id",
         "DELETE /adminapi/setting/group/:id",
         "DELETE /adminapi/system/backup/del_file",
@@ -933,7 +933,6 @@
           "POST /adminapi/product/import_erp_product"
         ],
         "admin-pending-integration-evidence.md": [
-          "DELETE /adminapi/setting/config/:id",
           "DELETE /adminapi/system/backup/del_file",
           "GET /adminapi/app/routine/info",
           "GET /adminapi/app/routine/syncSubscribe",
