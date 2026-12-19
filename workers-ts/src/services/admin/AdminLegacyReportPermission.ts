@@ -21,6 +21,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/supplier/order/invoice/set/:id', group: 'invoice', key: 'supplier_invoice.manage', label: '平台处理供应商订单发票', method: 'POST' },
   { path: '/adminapi/user/user_level/read/:id', group: 'level', key: 'level_detail.view', label: '查看平台普通会员等级详情' },
   { path: '/adminapi/setting/get_version', group: 'config', key: 'copyright_settings.view', label: '平台版权展示配置' },
+  { path: '/adminapi/refund/refund/:id', group: 'refund', key: 'refund_review_submit.manage', label: '自营售后申请审批提交', method: 'PUT' },
+  { path: '/adminapi/supplier/refund/refund/:id', group: 'refund', key: 'supplier_refund_review_submit.manage', label: '供应商售后申请审批提交', method: 'PUT' },
   { path: '/adminapi/refund/refund/:id', group: 'refund', key: 'refund_review_form.view', label: '自营售后申请审批表单' },
   { path: '/adminapi/supplier/refund/refund/:id', group: 'refund', key: 'supplier_refund_review_form.view', label: '供应商售后申请审批表单' },
   { path: '/adminapi/supplier/order/delivery/list', group: 'order', key: 'supplier_delivery.view', label: '代查供应商配送员' },
@@ -409,6 +411,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
     if (!valid || method.toUpperCase() !== 'GET') return null;
     return managed ? 'supplier_order_receipt.manage' : 'order_receipt.manage';
+  }
+  const approval = /^\/adminapi\/(supplier\/)?refund\/refund\/([^/]+)$/u.exec(path);
+  if (approval && method.toUpperCase() === 'PUT') {
+    const id = approval[2];
+    if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    return approval[1] ? 'supplier_refund_review_submit.manage' : 'refund_review_submit.manage';
   }
   const refusal = '/adminapi/order/no_refund/';
   if (path.startsWith(refusal)) {

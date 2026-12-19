@@ -16,3 +16,5 @@
 仍缺 `DELETE /finance/recharge/:id`、`GET /finance/recharge/:id/refund_edit` 和 `PUT /finance/recharge/:id` 的旧协议。缺少删除后资金记录留存与审计规则、旧表单的金额和赠送额处理证据。现行[退款流程](../src/routes/admin-recharge-refunds.ts)将报价、执行和回执分为不同的 POST 操作，[准入校验](../src/services/admin/AdminRechargeRefundAdmission.ts)和[控制器](../src/controllers/api/v1/AdminRechargeRefundController.ts)要求独立授权、操作人和目标绑定，以及各步骤适用的版本、幂等键和支付回执。不能在浏览旧表单时发起退款，也不能由旧 ID 推断应全额退回。
 
 [隔离 HTTP 测试](../test/admin-recharge-order-legacy-http.test.ts)使用合成账号、菜单和订单，覆盖旧路径与现行调用响应的一致性、已付统计、权限继承、拒绝与失败后的会话关闭。该测试在内存 PGlite 中执行，不涉及支付服务或生产数据。
+
+第 120 批复核时，[旧读取回归](../test/admin-recharge-order-legacy-http.test.ts#L227)明确要求按 ID 删除、退款表单、PUT 及裸 GET 无权限映射，返回 501 且不打开数据库会话。[报价](../src/services/admin/AdminRechargeRefundAdmission.ts#L34)按当前钱包、原支付和渠道授权生成回收或保留赠额的两种选择。[执行](../src/services/admin/AdminRechargeRefundExecutionService.ts#L30)按原键和报价核对申请，已预留的重复请求还可能恢复渠道状态。仍需旧调用方提供的赠额选择、原报价和未知结果恢复约定。两条已接入的充值 GET 不能替代这些证据。

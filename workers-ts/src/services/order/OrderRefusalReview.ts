@@ -95,12 +95,13 @@ async function checkApplication(tx: DbClient, { o, r, carts, domain }: Source) {
 
 // A review starts with the application primary key. Never retry it as an order
 // id, even when both sequences contain that number.
-export async function reviewRefundApplication(tx: DbClient, refundId: number, env: Env, domain: 'platform' | 'supplier') {
+export async function reviewRefundApplication(tx: DbClient, refundId: number, env: Env, domain: 'platform' | 'supplier',
+  actor: Actor, locked = false) {
   const [row] = await tx.select({ id: refund.storeOrderId }).from(refund).where(and(eq(refund.id, refundId),
     eq(refund.storeId, 0), eq(refund.isDel, 0), eq(refund.isCancel, 0),
     domain === 'platform' ? eq(refund.supplierId, 0) : sql`${refund.supplierId}>0`));
   if (!row || row.id <= 0) throw new NotFoundException('未找到售后申请');
-  const state = await source(tx, row.id, env, domain);
+  const state = await source(tx, row.id, env, domain, locked);
   const { o, r } = state;
   if (r.id !== refundId || r.reason || r.time || r.no === '0') throw refusalConflict();
   const initial = [0, 1, 2].includes(r.type);
@@ -110,7 +111,11 @@ export async function reviewRefundApplication(tx: DbClient, refundId: number, en
     : o.status !== 1 || o.type !== 4 || !(r.apply === 2 && r.type === 5 || r.apply === 3 && [4, 5].includes(r.type)))
     throw refusalConflict();
   await checkApplication(tx, state);
-  return { orderNo: o.no, quantity: r.quantity,
+  if (!env.APP_KEY) throw new HttpApiException('审批版本暂不可用', 503, 503);
+  const revision = createHmac('sha256', env.APP_KEY).update(JSON.stringify([
+    'admin.refund.review.v1', domain, actor.id, actor.authVersion, actor.expiresAt, state,
+  ])).digest('hex');
+  return { tag: '"' + revision + '"', orderNo: o.no, quantity: r.quantity,
     review: { uid: r.uid, storeOrderId: o.id, storeId: r.store, supplierId: r.supplier, orderId: r.no, refundPrice: r.amount },
     action: initial && r.apply !== 1 ? 'return' as const : 'refund' as const,
     needsReceipt: !initial, decision: { applyType: r.apply, refundType: r.type, received: false } };

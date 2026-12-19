@@ -1,12 +1,13 @@
 import { eq } from 'drizzle-orm';
 import type { Env } from '@/env';
-import { createContainerFromDb, withTx, type Container } from '@/lib/di';
+import { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';
 import { storeOrderRefundPayment } from '@/models/schema';
 import { HttpApiException, ValidateException } from '@/utils/errors';
 import { normalizeOutRequestKey, outRequestHash } from '@/services/out/OutIdempotency';
 import { centsToDecimal } from '@/services/order/OrderBrokerageService';
 import { assertRoutineRefundProjectionTx } from '@/services/payment/RoutineRefundProvider';
 import { approveStoreOrderReturn, StoreOrderRefundService, type RefundExecutionResult } from '@/services/order/StoreOrderRefundService';
+import { acquireAdminAuthorityWriteBarrier } from './AdminAuthorityWriteService';
 import { adminRefundDecisionScope, authorizeAdminRefundActor, type AdminRefundDecisionActor } from './AdminRefundDecisionService';
 import { appendAdminRefundOperation, checkAdminRefundOperation, findAdminRefundOperation,
   type AdminRefundOperationAction, type AdminRefundOperationIdentity, type AdminRefundOperationReceipt } from './AdminRefundOperationLedger';
@@ -70,31 +71,46 @@ export async function abandonAdminRefundOperation(container: Container, actor: A
   });
 }
 
+/** Extra constraints for a reviewed form. A form can admit a new operation
+ * or recover a receipt, but never resume an external payment. */
+interface ReviewedRefundGuard {
+  authorize(tx: DbClient): Promise<void>;
+  review(tx: DbClient): Promise<void>;
+}
+
 /** The core owns each short SQL phase. Never wrap the gateway call in an outer
  * transaction. Admission receipts are committed BEFORE external I/O, while
  * local settlement/refusal/return evidence shares its business commit. Only an
  * explicit same-key POST may resume the existing provider state machine. */
 export async function executeAdminRefundOperation(container: Container, env: Env, actor: AdminRefundDecisionActor, refundId: number,
-  requestKey: unknown, action: AdminRefundOperationAction, body: unknown): Promise<AdminRefundOperationResult> {
+  requestKey: unknown, action: AdminRefundOperationAction, body: unknown,
+  guard?: ReviewedRefundGuard): Promise<AdminRefundOperationResult> {
   // Nested withTx creates savepoints, not durable commits. An outer caller
   // transaction would keep provider admission uncommitted during gateway I/O.
   if (!Object.hasOwn(container.db, '$client')) throw new Error('Refund operation execution requires a root database client');
   const prepared=await prepare(actor,refundId,requestKey,action,body);
   const {operation,scope}=prepared;
-  const prior=await withTx(container,async tx => {
+  const authorize = async (tx: DbClient) => {
     await authorizeAdminRefundActor(tx,prepared.actor);
+    await guard?.authorize(tx);
+  };
+  const checkReceipt = async (tx: DbClient) => {
+    // One barrier per short SQL phase, never across payment I/O.
+    if (guard) await acquireAdminAuthorityWriteBarrier(tx);
+    await authorize(tx);
     return checkAdminRefundOperation(tx,operation);
-  });
-  if(prior && prior.outcome!=='provider-admitted')return replay(prior);
+  };
+  const readReceipt = () => withTx(container, checkReceipt);
+  const prior = await readReceipt();
+  if(prior && (guard || prior.outcome!=='provider-admitted'))return replay(prior);
   let admitted:AdminRefundOperationReceipt|null=null;
   scope.authorizeBeforeRefundLock=async tx=>{
-    await authorizeAdminRefundActor(tx,prepared.actor);
-    admitted=await checkAdminRefundOperation(tx,operation);
-    if(admitted && admitted.outcome!=='provider-admitted')throw new OperationReplay(admitted);
+    admitted=await checkReceipt(tx);
+    if(admitted && (guard || admitted.outcome!=='provider-admitted'))throw new OperationReplay(admitted);
   };
   const validate=scope.authorizeLockedDecision!;
   scope.authorizeLockedDecision=async(tx,refund,order)=>{
-    await authorizeAdminRefundActor(tx,prepared.actor);
+    await authorize(tx);
     if(admitted?.outcome==='provider-admitted' && refund.refundType===6){
       const payments=await tx.select().from(storeOrderRefundPayment).where(eq(storeOrderRefundPayment.refundId,refund.id)).limit(2);
       const payment=payments[0];
@@ -107,8 +123,12 @@ export async function executeAdminRefundOperation(container: Container, env: Env
       throw new OperationReplay(admitted,{completed:true,status:'SUCCESS'});
     }
     await validate(tx,refund,order);
+    await guard?.review(tx);
   };
-  scope.recordLockedDecision=async(tx,outcome)=>{await appendAdminRefundOperation(tx,operation,outcome);};
+  scope.recordLockedDecision=async(tx,outcome)=>{
+    if (guard) await authorize(tx);
+    await appendAdminRefundOperation(tx,operation,outcome);
+  };
   let execution:RefundExecutionResult|undefined;
   try {
     if(action==='return')await approveStoreOrderReturn(container,refundId,scope);
@@ -118,7 +138,7 @@ export async function executeAdminRefundOperation(container: Container, env: Env
     if(error instanceof OperationReplay)return replay(error.receipt,error.execution);
     throw error;
   }
-  const receipt=await findAdminRefundOperation(container,operation.adminId,operation.requestKey);
+  const receipt=guard ? await readReceipt() : await findAdminRefundOperation(container,operation.adminId,operation.requestKey);
   if(!receipt || receipt.requestHash!==operation.requestHash || receipt.refundId!==refundId || receipt.action!==action) {
     throw new HttpApiException('退款操作回执暂不可核对，请查询原操作，不要新建请求',503,503);
   }

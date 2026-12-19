@@ -1,6 +1,24 @@
 # 管理端订单、售后、供应商、运费与门店的待补合同
 
-第七十五批接入第 2360、2562 行两条 GET 表单。第 2362、2564 行 PUT 仍缺原操作回查和重放合同，仍未挂载。原表保留接入前的缺项。
+第七十五批接入第 2360、2562 行两条 GET 表单。第一百二十批接入第 2362、2564 行两条 PUT。下表保留最初调查的证据缺口。
+
+## 按售后申请提交审批
+
+[路由快照](../audit/legacy-route-authority.json)确认两个 PUT 路径。只有 GET 包装和现行审批协议可核实，旧 PUT 的完整请求与响应样本仍缺。这里采用受限的版本化提交协议。旧页面无操作号的提交不兼容，现行后台及 GET 表单指向的操作地址不变。
+
+| 申请范围 | 先 GET 核对再 PUT 提交 | 表单权限 | 提交权限 |
+| --- | --- | --- | --- |
+| 平台自营 | `/adminapi/refund/refund/:id` | `refund_review_form.view` | `refund_review_submit.manage` |
+| 平台代管独立供应商包裹 | `/adminapi/supplier/refund/refund/:id` | `supplier_refund_review_form.view` | `supplier_refund_review_submit.manage` |
+
+[提交入口](../src/controllers/api/v1/AdminLegacyRefundDecisionController.ts)要求平台管理员，排除事业部和供应商会话。普通角色还需 `refund.manage` 和订单查看权限，数字菜单不授予上表的直接权限。仅接受售后申请主键。切换身份或授权变化后重新核验，不能更换申请归属。
+
+1. 用当前会话和 `X-Refund-Operation-Scope: v1:admin:<管理员ID>` 读取同路径表单。保留响应头 `ETag` 和 `data.defaults`。本次版本绑定操作者、登录版本、到期时间、业务域、订单、申请、商品和供应商快照。
+2. 展示单号、数量、申请金额、动作及验收要求。操作者明确确认后在 defaults 顶层追加 `confirmed: true`，仅在要求且已实际验收时设置 `decision.received: true`。在发送前持久保存原命令、`ETag`、身份及新生成的 UUID。PUT 携带同一身份头、`If-Match` 原值和 `Idempotency-Key` 原 UUID，正文限 4096 字节 UTF-8 JSON。不能补传金额分摊、账号、商家或支付参数。
+3. [操作服务](../src/services/admin/AdminRefundOperationService.ts)在每个短事务内重新核权，锁定申请及订单后复查商品数量、预占、申请阶段和版本。审批退货、余额结算分别同事务记录 `return-approved`、`balance-settled`。渠道申请先提交 `provider-admitted` 再进行外部调用，受理不保证成功。
+4. 返回 `version,receipt,replayed,execution`。丢失响应时用[既有回查协议](admin-refund-operation-http.md)查询原键。身份和命令相同的重复 PUT 只读已存在的回执，含 `abandoned` 和 `provider-admitted`，不重新向渠道发请求。回查、放弃和现代提交沿用同一份 defaults 决策与原键，`confirmed` 和表单版本仅用于 PUT 准入。异参复用返回 409。无回执不能推断失败，不自动换键重试。旧 POST 仍为 410。
+
+[隔离 HTTP 用例](../test/admin-legacy-refund-decision-http.test.ts)用合成订单和模拟支付核对权限撤销、商家归属变化、过期版本、验收、回执写入失败回滚、跨接口恢复及渠道响应丢失。
 
 ## 按售后申请核对审批表单
 
@@ -80,7 +98,7 @@
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
 | 1358、1366、1368、2495、2497 | `POST /adminapi/order/open/refund/:id`<br>`GET /adminapi/order/refund/:id`<br>`PUT /adminapi/order/refund/:id`<br>`GET /adminapi/supplier/order/refund/:id`<br>`PUT /adminapi/supplier/order/refund/:id` | [旧供应商包装](../test/fixtures/php-admin-source/src/api/supplier.js#L154)标为主动退款表单。[平台主动退款](admin-refund-creation.md)按版本化报价和操作号创建申请，含商品数量保留、分摊和恢复。缺各旧入口整单或指定商品约定、选单主键、报价和执行之间的确认数据及失败后恢复键。供应商分支还缺代操作范围，不能返回会提交到未开放 PUT 的表单。 |
-| 2360、2362、2562、2564 | `GET /adminapi/refund/refund/:id`<br>`PUT /adminapi/refund/refund/:id`<br>`GET /adminapi/supplier/refund/refund/:id`<br>`PUT /adminapi/supplier/refund/refund/:id` | [售后申请表单调用](../test/fixtures/php-admin-source/src/api/supplier.js#L270)与商品订单主动退款不同。[现行决策](admin-refund-operation-http.md)和[旧写退役记录](admin-refund-legacy-retirement.md)要求复核申请、阶段、金额、版本、操作号及渠道结果。未确认 GET 下发的操作证据及 PUT 同一操作回查合同。已有的受控拒绝 POST 另计，不改变 GET 或 PUT 的待补状态。 |
+| 2360、2362、2562、2564 | `GET /adminapi/refund/refund/:id`<br>`PUT /adminapi/refund/refund/:id`<br>`GET /adminapi/supplier/refund/refund/:id`<br>`PUT /adminapi/supplier/refund/refund/:id` | [售后申请表单调用](../test/fixtures/php-admin-source/src/api/supplier.js#L270)与商品订单主动退款不同。[现行决策](admin-refund-operation-http.md)和[旧写退役记录](admin-refund-legacy-retirement.md)要求复核申请、阶段、金额、版本、操作号及渠道结果。第七十五批和第一百二十批分别接入[表单](#按售后申请核对审批表单)和[审批提交](#按售后申请提交审批)。受控拒绝 POST 另计。 |
 | 1382、1384、2503、2505 | `GET /adminapi/order/no_refund/:id`<br>`PUT /adminapi/order/no_refund/:id`<br>`GET /adminapi/supplier/order/no_refund/:id`<br>`PUT /adminapi/supplier/order/no_refund/:id` | [拒绝表单包装](../test/fixtures/php-admin-source/src/api/supplier.js#L282)只传 `id`。[退款预留](refund-quantity-reservation.md)规定拒绝时释放申请数量。缺订单与多个售后申请的唯一对应、拒绝原因和回执格式、代管主体及待执行支付冲突规则。 |
 | 1388、1390、2509、2511 | `GET /adminapi/order/refund_integral/:id`<br>`PUT /adminapi/order/refund_integral/:id`<br>`GET /adminapi/supplier/order/refund_integral/:id`<br>`PUT /adminapi/supplier/order/refund_integral/:id` | [退积分调用](../test/fixtures/php-admin-source/src/api/supplier.js#L292)证明表单入口。[按行退款](refund-line-finance.md)和[收益处理](refund-earned-income.md)涉及不同账目。缺退抵扣积分或撤回赠分、可退上限、拆分分摊、账本幂等及表单确认依据。 |
 | 2356、2558 | `GET /adminapi/refund/agree/:order_id`<br>`GET /adminapi/supplier/refund/agree/:order_id` | `agreeRefund` 是可能推进售后阶段的 GET。[供应商同类签收前决策](../src/services/supplier/SupplierAfterSaleService.ts#L292)使用事务。[平台决策](admin-refund-operation-http.md)保留版本与原请求恢复。缺 `order_id` 是售后号还是商品订单号、状态分支、退货地址和显式确认凭据，禁止把普通 GET 或 HEAD 当授权写入。 |

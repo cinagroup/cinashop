@@ -40,9 +40,10 @@ function reviewForm(domain: RefundFormDomain) {
       const live = await loadAdminAuthorityReadActor(db, actor, grant);
       if (live.divisionId !== 0 || (live.level !== 0 && !hasAdminPermission(live.keys, 'order.view')))
         throw new AuthException('无权核对售后申请', ApiErrorCode.ERR_AUTH);
-      const { orderNo, quantity, review, action, decision, needsReceipt } = await reviewRefundApplication(db, id, c.env, domain);
+      const { tag, orderNo, quantity, review, action, decision, needsReceipt } = await reviewRefundApplication(db, id, c.env, domain, actor);
       adminRefundReview(review);
       await assertAdminLegacyProductReadDeadline(db, actor);
+      c.header('ETag', tag);
       return {
         action: '/adminapi/refund/operations/execute/' + id, method: 'POST',
         headers: { 'X-Refund-Operation-Scope': 'v1:admin:' + actor.id },

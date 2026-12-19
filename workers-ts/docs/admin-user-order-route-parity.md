@@ -35,7 +35,7 @@
 
 - 旧订单总表和子订单表是两个可操作视图。新 `/order` 能读取主单、子单并处理部分履约，但缺少旧多维筛选、部分改价/备注/批量/导出等操作，均为 `partial`。
 - 旧 `/admin/order/offline` 与新 `/order/offline` 均处理收银订单列表、订单号/用户/时间查询及 H5/小程序收银码。新页增加支付凭据验证，但旧支付标记本身不是资金到账证据，因此状态为 `candidate`，真实记录和扫码设备验收未完成。
-- 新 `/refund` 有列表、详情及版本化的退款操作合同。旧 `/refund/refund/:id`、`/refund/refuse/:id` 返回 410，不能将这些旧写路径算作迁移；旧原因、日期、申请类型和 ERP 流程也未完全覆盖，故为 `partial`。
+- 新 `/refund` 有列表、详情及版本化的退款操作合同。旧 POST `/refund/refund/:id`、`/refund/refuse/:id` 返回 410，不能将这两条 POST 算作迁移。另有[按申请审批的 GET 和 PUT](admin-pending-fulfillment-evidence.md#按售后申请提交审批)；旧原因、日期、申请类型和 ERP 流程也未完全覆盖，故为 `partial`。
 - 旧发票页有统计、开票详情/操作及导出，新 Admin 无发票管理屏；旧用户分组虽有 Worker CRUD，新 Admin 无管理屏；旧充值配置复用通用组合数据页，新人赠余额和调整个人余额均不能代替套餐配置。这三条为 `missing`。
 - 旧队列任务弹窗具备下载、重试、停止和清除操作；新 `/operations/legacy-runtime` 只读历史任务与日志。当前 Worker Queue/outbox 的状态来源也不能当作旧 PHP 任务重放能力。
 - 旧用户列表有批量标签/分组/等级、发券、积分与时长调整、导出及多维筛选；新 `/user` 只有基本查询、详情和余额调整。会员等级任务、标签分类及企业微信同步也尚未恢复。

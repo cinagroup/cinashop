@@ -25,8 +25,7 @@ Seven currently registered POST routes share the same retirement handler:
 | `/api/admin/order/open/refund/:id` | Proactive whole/split refund | Local creation HTTP candidate only; UI/physical split/rollout pending, legacy URL remains unavailable |
 
 `routes/index.ts` mounts v1 directly at `/api`, not `/api/v1`. There are no
-automatic extra v1 aliases. Unregistered legacy PHP GET/PUT spellings retain
-their existing not-found/unavailable behavior and must not be rewritten to POST.
+automatic extra v1 aliases. [Application review](admin-pending-fulfillment-evidence.md#按售后申请提交审批) now supports authenticated GET and explicitly confirmed, versioned PUT on `/adminapi/refund/refund/:id` and its platform-managed supplier counterpart. Neither method rewrites a retired POST. Unregistered spellings retain their existing not-found/unavailable behavior.
 In particular, PHP Admin `view/admin/src/api/order.js:148` is a **GET form
 read**, not a caller of the retired POST. Its old order-table approval at
 `view/admin/src/pages/order/orderList/components/tableList.vue:1577` uses GET

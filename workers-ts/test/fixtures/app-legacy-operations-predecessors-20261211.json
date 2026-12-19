@@ -1421,6 +1421,109 @@
       ]
     },
     {
+      "index": 3242,
+      "chunkStart": 3232,
+      "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+      "file": "workers-ts/src/services/admin/AdminRefundOperationService.ts",
+      "current": {
+        "bytes": 9060,
+        "sha256": "1db097361352039445d0d532a340d9df3479a588e46ec5a2655d24bb26a8814b",
+        "gitBlobSha1": "410aad549a98b0c4603d1a7afdd2a08dac651685"
+      },
+      "predecessor": {
+        "bytes": 8330,
+        "sha256": "014529e0618d0f1119193faa6bac81b4e8faa7f877e428ecc5b60e5b8be30cad",
+        "gitBlobSha1": "9a33503c3540b1c7a5df23c23475c246b8dc2a27"
+      },
+      "inverseEdits": [
+        {
+          "offset": 68,
+          "afterBytes": 89,
+          "beforeUtf8": "import { createContainerFromDb, withTx, type Container } from '@/lib/di';\n"
+        },
+        {
+          "offset": 676,
+          "afterBytes": 82,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4931,
+          "afterBytes": 258,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 5635,
+          "afterBytes": 144,
+          "beforeUtf8": "  requestKey: unknown, action: AdminRefundOperationAction, body: unknown): Promise<AdminRefundOperationResult> {\n"
+        },
+        {
+          "offset": 6167,
+          "afterBytes": 46,
+          "beforeUtf8": "  const prior=await withTx(container,async tx => {\n"
+        },
+        {
+          "offset": 6269,
+          "afterBytes": 237,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6558,
+          "afterBytes": 186,
+          "beforeUtf8": "  });\n  if(prior && prior.outcome!=='provider-admitted')return replay(prior);\n"
+        },
+        {
+          "offset": 6844,
+          "afterBytes": 143,
+          "beforeUtf8": "    await authorizeAdminRefundActor(tx,prepared.actor);\n    admitted=await checkAdminRefundOperation(tx,operation);\n    if(admitted && admitted.outcome!=='provider-admitted')throw new OperationReplay(admitted);\n"
+        },
+        {
+          "offset": 7099,
+          "afterBytes": 25,
+          "beforeUtf8": "    await authorizeAdminRefundActor(tx,prepared.actor);\n"
+        },
+        {
+          "offset": 7970,
+          "afterBytes": 29,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8004,
+          "afterBytes": 151,
+          "beforeUtf8": "  scope.recordLockedDecision=async(tx,outcome)=>{await appendAdminRefundOperation(tx,operation,outcome);};\n"
+        },
+        {
+          "offset": 8640,
+          "afterBytes": 128,
+          "beforeUtf8": "  const receipt=await findAdminRefundOperation(container,operation.adminId,operation.requestKey);\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 8330,
+          "sha256": "014529e0618d0f1119193faa6bac81b4e8faa7f877e428ecc5b60e5b8be30cad",
+          "gitBlobSha1": "9a33503c3540b1c7a5df23c23475c246b8dc2a27"
+        },
+        "predecessor": {
+          "bytes": 8140,
+          "sha256": "b6ebea7b372682335ecb5506c1cffe73dec67b7f826391035769315ebfcd402c",
+          "gitBlobSha1": "0c1d14b356166e067f0e37fa23853b92c5e842f9"
+        },
+        "inverseEdits": [
+          {
+            "offset": 432,
+            "afterBytes": 92,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 7125,
+            "afterBytes": 98,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 3249,
       "chunkStart": 3232,
       "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
