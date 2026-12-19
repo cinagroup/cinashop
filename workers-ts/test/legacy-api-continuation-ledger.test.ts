@@ -285,6 +285,14 @@ it('checks the original action labels against the archived Admin source as well 
     .toMatchObject({ line: 1438, target: 'v1.order.StoreOrder/other_batch_delivery' });
   expect(lines[1437]).toContain("Route::post('other/batch_delivery', 'v1.order.StoreOrder/other_batch_delivery')");
   expect(snapshot.surfaces.admin.addedExecutable['POST ' + batchDelivery]).toBe('AdminLegacyDispatch.batch');
+  for (const [method, target, line, handler] of [
+    ['GET', 'writeOrderFrom', 1360, 'form'], ['POST', 'writeoffFrom', 1362, 'submit'],
+  ] as const) {
+    const url = '/adminapi/order/write/form/:id';
+    expect(routes.admin.find(row => row.method === method && row.path === url)).toMatchObject({ line, target: 'v1.order.StoreOrder/' + target });
+    expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('write/form/:id', 'v1.order.StoreOrder/" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + url]).toBe('AdminLegacyCardWriteoff.' + handler);
+  }
   const quick = '/adminapi/product/category/set_category/:id';
   expect(routes.admin.find(row => row.method === 'PUT' && row.path === quick)).toMatchObject({ line: 1493, target: 'v1.product.StoreProductCategory/set_category' });
   expect(lines[1492]).toContain("Route::put('category/set_category/:id', 'v1.product.StoreProductCategory/set_category')");
@@ -393,6 +401,9 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   }
   expect(client.slice(454, 459)).toEqual(['export function otherBatchDelivery(data) {', 'return request({',
     "url: 'order/other/batch_delivery',", "method: 'post',", 'data']);
+  expect(client[645]).toContain('卡项核销');
+  expect(client.slice(647, 651)).toEqual(['export function orderWriteForm(id) {', 'return request({',
+    'url: `/order/write/form/${id}`,', "method: 'get'"]);
   expect(client.slice(682, 686)).toEqual(['export function orderBusinessApi() {', 'return request({', 'url: `/order/kuaidi_coms`,', "method: 'get'"]);
   expect(client.slice(694, 699)).toEqual(['export function orderPriceApi(data) {', 'return request({', 'url: `/order/price`,', "method: 'post',", 'data']);
   const sdk = source('express', 'crmeb/services/express/storage/Express.php', 'e3c1ecf0273b3363a92c2b1f6585256fddd65701e12275930ffad4faea8a13a9');

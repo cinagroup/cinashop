@@ -141,6 +141,16 @@
 | 2356、2558 | `GET /adminapi/refund/agree/:order_id`<br>`GET /adminapi/supplier/refund/agree/:order_id` | `agreeRefund` 是可能推进售后阶段的 GET。[供应商同类签收前决策](../src/services/supplier/SupplierAfterSaleService.ts#L292)使用事务。[平台决策](admin-refund-operation-http.md)保留版本与原请求恢复。缺 `order_id` 是售后号还是商品订单号、状态分支、退货地址和显式确认凭据，禁止把普通 GET 或 HEAD 当授权写入。 |
 | 2358、2560 | `PUT /adminapi/refund/remark/:id`<br>`PUT /adminapi/supplier/refund/remark/:id` | 最接近的低风险写。[移动平台备注](../src/services/admin/AdminMobileRefundService.ts#L349)以售后号 `order_id` 找未取消未删申请、更新并审计。[供应商调用](../../view/supplier-ts/src/api/supplier.ts#L1453)和[服务](../src/services/supplier/SupplierAfterSaleService.ts#L273)按申请行主键写 `remark`。尚缺桌面路径 `:id` 的标识证明与代管行范围。不得按号码和主键回退匹配，需在同一事务内锁定申请、订单和当前角色并记审计。 |
 
+## 门店卡项核销表单
+
+第 126 批接入 `GET` 和 `POST /adminapi/order/write/form/:id`。旧路由第 1360、1362 行分别指向 `writeOrderFrom` 和 `writeoffFrom`。[桌面调用原文](../audit/delivery-author-source-binding-20261026.json)的 `view/admin/src/api/order.js` 第 646 至 653 行把 `orderWriteForm(id)` 标为订单列表卡项核销。[来源测试](../test/legacy-api-continuation-ledger.test.ts)同时校对这三处证据。[核销通知历史](php-ts-writeoff-batch-notices-20261103.md)将这一对入口与旧 `POST order/write` 分开。旧表单控件和提交样本尚未完整核实。本次按当前[商品预览](admin-order-writeoff-legacy-reads.md)采用内部订单主键，客户端需适配下列确认协议。
+
+- [入口](../src/controllers/api/v1/AdminLegacyCardWriteoffController.ts)要求平台管理员，普通角色须有 `order.manage` 和直接授予的 `card_writeoff.manage`。两个方法均拒绝身份覆盖、查询参数和非规范主键。GET 在一致的只读快照内返回 `id, method, action, version, items`。每个可选项包含 `order_cart_id, title, remaining, write_end`。表单不提供核销码、会员码、买家信息或原始商品快照。
+- 只支持独立普通门店自提单，要求有效门店、已付款、无进行中售后、全部明细都是该店次卡且仍有有效次数。核验明细所属会员、门店、类型、有效期、已使用次数和实际核销记录。GET 返回的版本绑定管理员会话、订单及商品明细。读取预览不会预占次数。
+- POST 携带 `Idempotency-Key`（UUID v4）和最多 2 KiB 的 JSON 对象。`version` 沿用表单版本，`code` 是顾客当前出示的 12 位订单核销码，`order_cart_id` 指明一行，`quantity` 指明本次核销次数。禁止省略选择或全选。[事务](../src/services/admin/AdminLegacyCardWriteoff.ts)取得结算锁，复核归属、表单版本和码，调用[核销服务](../src/services/order/StoreOrderWriteoffService.ts)实际扣次。部分核销更换码并进入状态 5，全部核销清空码并结算到状态 2。结算配置在同一事务内读取。记录、按数据库合同启用的通知、结算及管理员日志共同提交。
+- 回执为 `id, record_id, order_cart_id, quantity, completed, replayed`。重试核对原记录、管理员会话和完整指令。审计记录不写入明文核销码。跨域或明细归属不符返回业务码 404，版本、核销码或回执冲突返回 409，超量等无效提交返回 400。
+- [合成 HTTP 测试](../test/admin-legacy-card-writeoff-http.test.ts)覆盖未授权、错误归属、过期、售后、历史不一致、部分和最终核销、重放及后置异常回滚。PGlite 对 PG16 的通知启用探针使用测试替身，核销与通知实际落库。原生目录条件仍由[原生测试](../test/writeoff-notice-native.test.ts)独立验证。
+
 ## 核销与确认收货
 
 第一百一十五批按[平台确认收货合同](admin-legacy-order-receipt.md)接入第 1350 和 2485 行的 PUT。以下保留原始缺项。
@@ -149,7 +159,7 @@
 | --- | --- | --- |
 | 1340、2527 | `POST /adminapi/order/write`<br>`POST /adminapi/supplier/order/write` | [批次通知复核](php-ts-writeoff-batch-notices-20261103.md)明确 `write_order` 走旧路径，触发器与新批次不同。缺旧正文、码或会员身份、隐式全选、部分核销及佣金与通知约定。不能绑定到现代批次核销。 |
 | 1344、2529 | `PUT /adminapi/order/write_update/:order_id`<br>`PUT /adminapi/supplier/order/write_update/:order_id` | 旧平台目标拼为 `wirteoff`，供应商目标为 `write_update`。[当前平台执行](../src/controllers/api/v1/StoreOrderWriteoffController.ts#L154)接受 `code,items`，[预览合同](admin-order-writeoff-legacy-reads.md)按内部 `oid` 且不签发凭据。缺路径 `order_id` 的公开单号与核销凭证绑定、购物车批次并发重放、部分核销及供应商与门店操作者约束，不能由订单号反查核销码后执行。 |
-| 1360、1362 | `GET /adminapi/order/write/form/:id`<br>`POST /adminapi/order/write/form/:id` | [核销服务](../src/services/order/StoreOrderWriteoffService.ts)区分核销码与会员码并处理明细次数。未证实这一对表单的 `:id`、可提交字段、用户在场凭证或批次冲突处理。历史记录或预览不能构成可执行表单。 |
+| 1360、1362 | `GET /adminapi/order/write/form/:id`<br>`POST /adminapi/order/write/form/:id` | [核销服务](../src/services/order/StoreOrderWriteoffService.ts)区分核销码与会员码并处理明细次数。第一百二十六批接入[门店卡项核销表单](#门店卡项核销表单)，提交须另行提供顾客核销码。 |
 | 1350、2485 | `PUT /adminapi/order/take/:id`<br>`PUT /adminapi/supplier/order/take/:id` | [订单代际](admin-order-generations.md)区分付款主单和实际履约单。[供应商拆分账](supplier-split-ledger.md)约束归属。缺 `take_delivery` 的平台代收货授权、有效状态、售后并发排他、财务结算与积分或通知幂等，不能按路径直接置已收货。 |
 
 ## 物流查询、配货、面单及打印

@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "44e1615ac9769c7748d226360b0b3ba0b3a4247a62362236535b94e708c4fb0d",
+  "adminRoutesSha256": "b4b45bc047ffa1fe274df2c779ba5e1f7a2386416fe96b0d390e44e7a94d448a",
   "supplierRoutesSha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3630,
-    "matched": 1674,
-    "executableMatched": 1653,
+    "ts": 3632,
+    "matched": 1676,
+    "executableMatched": 1655,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 214
+    "actionableMissing": 212
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1699,
-        "matched": 963,
-        "executableMatched": 948,
+        "ts": 1701,
+        "matched": 965,
+        "executableMatched": 950,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 190
+        "actionableMissing": 188
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -304,6 +304,7 @@
         "GET /adminapi/order/sheet_info": "AdminLegacyWaybill.sheetInfo",
         "GET /adminapi/order/split_cart_info/:id": "AdminLegacyOrderRead.splitCart",
         "GET /adminapi/order/split_order/:id": "AdminLegacyOrderRead.split",
+        "GET /adminapi/order/write/form/:id": "AdminLegacyCardWriteoff.form",
         "GET /adminapi/order/writeOff/cartInfo": "AdminLegacyOrderWriteoff.cartInfo",
         "GET /adminapi/order/writeoff/records/:id": "AdminLegacyOrderWriteoff.records",
         "GET /adminapi/product/copy_config": "AdminLegacyProductCopyConfig.read",
@@ -485,6 +486,7 @@
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
         "POST /adminapi/order/other/batch_delivery": "AdminLegacyDispatch.batch",
         "POST /adminapi/order/price": "AdminLegacyMerchantShipment.price",
+        "POST /adminapi/order/write/form/:id": "AdminLegacyCardWriteoff.submit",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
         "POST /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.save",
         "POST /adminapi/setting/group": "AdminLegacyGroupCatalog.create",
@@ -674,7 +676,6 @@
         "GET /adminapi/order/delivery_order/cancelForm/:id",
         "GET /adminapi/order/hand/batch_delivery",
         "GET /adminapi/order/refund_integral/:id",
-        "GET /adminapi/order/write/form/:id",
         "GET /adminapi/product/product/get_temp_keys",
         "GET /adminapi/product/product/import_card",
         "GET /adminapi/queue/again/do_queue/:id/:type",
@@ -755,7 +756,6 @@
         "POST /adminapi/order/pay_offline/:id",
         "POST /adminapi/order/shipment_cancel_order/:id",
         "POST /adminapi/order/write",
-        "POST /adminapi/order/write/form/:id",
         "POST /adminapi/product/copy",
         "POST /adminapi/product/crawl",
         "POST /adminapi/product/crawl/save",
@@ -905,7 +905,6 @@
           "GET /adminapi/order/delivery_order/cancelForm/:id",
           "GET /adminapi/order/hand/batch_delivery",
           "GET /adminapi/order/refund_integral/:id",
-          "GET /adminapi/order/write/form/:id",
           "GET /adminapi/refund/agree/:order_id",
           "GET /adminapi/store/erp/shop",
           "GET /adminapi/store/store/login/:id",
@@ -921,7 +920,6 @@
           "POST /adminapi/order/pay_offline/:id",
           "POST /adminapi/order/shipment_cancel_order/:id",
           "POST /adminapi/order/write",
-          "POST /adminapi/order/write/form/:id",
           "POST /adminapi/store/store/reset_admin/:id",
           "POST /adminapi/supplier/order/pay_offline/:id",
           "POST /adminapi/supplier/order/write",
