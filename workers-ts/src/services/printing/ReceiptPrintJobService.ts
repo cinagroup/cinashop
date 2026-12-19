@@ -24,7 +24,7 @@ import {
   type OrderPrintTrigger,
   type PrintDocument,
 } from "@/models/schema";
-import { platformPrintPrefix, platformReceipt } from "./PlatformReceipt";
+import { confirmedReceipt, platformPrintPrefix, supplierPrintPrefix } from "./PlatformReceipt";
 import { printDocumentReadiness } from "@/services/system/PrintDocumentManagementService";
 import {
   ReceiptPrinterConfigurationError,
@@ -573,13 +573,17 @@ export class ReceiptPrintJobService {
 
   private async loadReceipt(claim: ClaimedPrintJob) {
     return withTx(this.container, async (tx) => {
-      if (claim.eventKey.startsWith(platformPrintPrefix)) {
+      const supplierReceipt = claim.eventKey.startsWith(supplierPrintPrefix);
+      if (supplierReceipt || claim.eventKey.startsWith(platformPrintPrefix)) {
+        const owner = supplierReceipt ? '供应商' : '自营';
+        if ((supplierReceipt ? claim.supplierId <= 0 : claim.supplierId !== 0) || claim.trigger !== "manual")
+          throw new ReceiptPrinterConfigurationError("打印任务主体不符");
         await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
-        const target = await platformReceipt(tx, claim.orderId, claim.printerId,
-          this.env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined || this.env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined, 'dispatch')
-          .catch(() => { throw new ReceiptPrinterConfigurationError("自营订单或打印机已无法核验"); });
-        if (claim.supplierId !== 0 || claim.trigger !== "manual" || !claim.eventKey.endsWith(":" + target.version))
-          throw new ReceiptPrinterConfigurationError("自营订单或打印机版本已变化");
+        const target = await confirmedReceipt(tx, claim.orderId, claim.printerId,
+          this.env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined || this.env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined, 'dispatch', claim.supplierId)
+          .catch(() => { throw new ReceiptPrinterConfigurationError(owner + "订单或打印机已无法核验"); });
+        if (!claim.eventKey.endsWith(":" + target.version))
+          throw new ReceiptPrinterConfigurationError(owner + "订单或打印机版本已变化");
       }
       const [printers, orders, carts, config] = await Promise.all([
         tx.select().from(printDocument).where(and(

@@ -6,6 +6,7 @@ import { supplierPermissionMiddleware } from "@/middleware/supplier-permission";
 import * as SupplierController from "@/controllers/supplier/SupplierController";
 import * as SupplierOrderTracking from '@/controllers/supplier/SupplierOrderTrackingController';
 import * as SupplierCopyright from '@/controllers/supplier/SupplierCopyrightController';
+import * as SupplierReceipt from '@/controllers/supplier/SupplierReceiptController';
 import * as SupplierOrderRefusal from '@/controllers/supplier/SupplierOrderRefusalController';
 import * as SupplierDelivery from '@/controllers/supplier/SupplierDeliveryController';
 import * as SupplierCategoryQuickEdit from '@/controllers/supplier/SupplierCategoryQuickEditController';
@@ -104,6 +105,7 @@ supplierapiRoutes.use('/finance/supplier_extract/application_operations/:operati
 supplierapiRoutes.use('/finance/supplier_extract/list', SupplierController.financeBillPrivateResponse);
 supplierapiRoutes.use('/finance/supplier_extract/mark/*', SupplierController.financeBillPrivateResponse);
 supplierapiRoutes.use('/copyright', SupplierCopyright.privateResponse);
+supplierapiRoutes.use('/order/print/:id', SupplierReceipt.privateResponse);
 supplierapiRoutes.use("/*", supplierAuthMiddleware);
 supplierapiRoutes.use("/*", supplierPermissionMiddleware);
 
@@ -338,6 +340,7 @@ supplierapiRoutes.get("/order/info/:id", SupplierController.orderDetail);
 supplierapiRoutes.get('/order/invoice/chart', SupplierInvoiceRead.chart);
 supplierapiRoutes.get('/order/invoice/list', SupplierInvoiceRead.list);
 supplierapiRoutes.get('/order/invoice_order_info/:id', SupplierInvoiceRead.orderInfo);
+supplierapiRoutes.get('/order/print/:id', SupplierReceipt.submit);
 supplierapiRoutes.post("/order/print/:id", PrintJobController.supplierManual);
 supplierapiRoutes.post("/order/waybill/:id", WaybillJobController.supplierCreate);
 supplierapiRoutes.put("/order/remark/:id", SupplierController.updateOrderRemark);

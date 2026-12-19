@@ -8,8 +8,9 @@ import { readMembershipContinuityHistoricalFile, readRechargeRefundPredecessorFi
 
 const require = createRequire(import.meta.url);
 const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierInvoiceRoutePredecessor: invoice,
-  projectSupplierFulfillmentRoutePredecessor: fulfillment,
+  projectSupplierReceiptRoutePredecessor: receipt, projectSupplierFulfillmentRoutePredecessor: fulfillment,
   projectSupplierCopyrightRoutePredecessor: copyright, projectSupplierRefusalRoutePredecessor: refusal, projectSupplierWaybillRoutePredecessor: waybill }: {
+  projectSupplierReceiptRoutePredecessor: (name: string, source: string) => string;
   projectSupplierFulfillmentRoutePredecessor: (name: string, source: string) => string;
   projectSupplierCopyrightRoutePredecessor: (name: string, source: string) => string;
   projectSupplierRefusalRoutePredecessor: (name: string, source: string) => string;
@@ -40,7 +41,12 @@ describe('exact Supplier-owned metadata route successor', () => {
       .toBe('2a571cdd109b2f28c27877f2d490974c547853c349b3d84c96e3e0faca76af55');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-fulfillment-route-predecessor-20261215.json'))))
       .toBe('674111eed0ab56ebf5a2e0c24f21d141404b545e0f5f90e8eb520c88eafea909');
-    expect(sha(current)).toBe('3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3');
+    expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-receipt-route-predecessor-20261219.json'))))
+      .toBe('ae0be447ed34c9afe8ab2ce66b6f31082f72417e9f881d900bc4bbdd7b131b5e');
+    expect(sha(current)).toBe('96bff512331c6c276a74c8c8ce2c74aa0cb7ec45a00bd83caedbde0a83a0ea68');
+    const fulfillmentSource = receipt(route, current);
+    expect(fulfillmentSource).not.toContain('SupplierReceipt');
+    expect(sha(fulfillmentSource)).toBe('3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3');
     const copyrightSource = fulfillment(route, current);
     expect(copyrightSource).not.toContain('SupplierCategoryQuickEdit');
     expect(sha(copyrightSource)).toBe('edaba4b1cb47bdc4a2ed5db5427aae37123b7463a12553671b60786781649073');
@@ -65,6 +71,7 @@ describe('exact Supplier-owned metadata route successor', () => {
 
   it('admits no altered, already restored or unrelated source image into the route inverse', () => {
     for (const invalid of [current + '\n', current.slice(1), current.replace("SupplierInvoiceRead.chart", "SupplierInvoiceRead.list"),
+      current.replace('SupplierReceipt.submit', 'SupplierReceipt.privateResponse'), receipt(route, current),
       current.replace('SupplierDelivery.list', 'SupplierWaybillRead.templates'), fulfillment(route, current),
       current.replace('SupplierCopyright.read', 'SupplierCopyright.privateResponse'), copyright(route, current),
       current.replace('SupplierOrderRefusal.save', 'SupplierOrderRefusal.form'), refusal(route, current),

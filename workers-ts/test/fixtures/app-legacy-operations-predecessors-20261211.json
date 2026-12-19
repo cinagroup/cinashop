@@ -576,9 +576,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 29530,
-        "sha256": "3253bf4ac86493bab8a579771bced6986658121f884dd6a8fdb8992855bdace3",
-        "gitBlobSha1": "7a72dcc94c51d85f8434562f46581afbe370f33e"
+        "bytes": 29758,
+        "sha256": "96bff512331c6c276a74c8c8ce2c74aa0cb7ec45a00bd83caedbde0a83a0ea68",
+        "gitBlobSha1": "0c99d27b00ca0909df1e17ddd66b3e1ffbd65c49"
       },
       "predecessor": {
         "bytes": 27477,
@@ -588,41 +588,41 @@
       "inverseEdits": [
         {
           "offset": 504,
-          "afterBytes": 562,
+          "afterBytes": 647,
           "beforeUtf8": ""
         },
         {
-          "offset": 6446,
+          "offset": 6531,
           "afterBytes": 499,
           "beforeUtf8": ""
         },
         {
-          "offset": 7036,
+          "offset": 7121,
           "afterBytes": 83,
           "beforeUtf8": ""
         },
         {
-          "offset": 8891,
-          "afterBytes": 72,
-          "beforeUtf8": ""
-        },
-        {
-          "offset": 9137,
-          "afterBytes": 61,
-          "beforeUtf8": ""
-        },
-        {
-          "offset": 23730,
+          "offset": 8976,
           "afterBytes": 148,
           "beforeUtf8": ""
         },
         {
-          "offset": 25203,
-          "afterBytes": 233,
+          "offset": 9298,
+          "afterBytes": 61,
           "beforeUtf8": ""
         },
         {
-          "offset": 25758,
+          "offset": 23891,
+          "afterBytes": 148,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 25364,
+          "afterBytes": 300,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 25986,
           "afterBytes": 395,
           "beforeUtf8": ""
         }
@@ -2456,9 +2456,9 @@
       "chunkEntriesSha256": "e843d1c6c1515d3cfae05903f66b4bed3781cc410b47476ac4710576a3e55409",
       "file": "workers-ts/src/services/printing/ReceiptPrintJobService.ts",
       "current": {
-        "bytes": 33420,
-        "sha256": "b7195a01f178b6b12993eaa94a45d6d1377c9918ec0f23fa265272b5f6e0c580",
-        "gitBlobSha1": "efe24453f2f8850aa57594018d49ec0e443c9999"
+        "bytes": 33762,
+        "sha256": "f541857af2d80e1669f360cab6127323e22d78dd6b0e055ec374c19391325258",
+        "gitBlobSha1": "92b520d963150434393b509f50ea35a8c189e81d"
       },
       "predecessor": {
         "bytes": 32248,
@@ -2468,27 +2468,27 @@
       "inverseEdits": [
         {
           "offset": 525,
-          "afterBytes": 74,
+          "afterBytes": 96,
           "beforeUtf8": ""
         },
         {
-          "offset": 7299,
+          "offset": 7321,
           "afterBytes": 980,
           "beforeUtf8": ""
         },
         {
-          "offset": 8841,
+          "offset": 8863,
           "afterBytes": 59,
           "beforeUtf8": "      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`print-request:${key}`}))`);\n      const prior = await tx.select().from(orderPrintJob)\n        .where(eq(orderPrintJob.requestKey, key)).orderBy(asc(orderPrintJob.id));\n"
         },
         {
-          "offset": 10684,
+          "offset": 10706,
           "afterBytes": 161,
           "beforeUtf8": "      const inserted = await tx.insert(orderPrintJob).values(printers.map((printer) => ({\n        eventKey: `order.print.manual:${key}:${printer.id}`,\n        requestKey: key,\n        orderId: order.id,\n        orderNo: order.orderId,\n        printerId: printer.id,\n        supplierId: actor.supplierId,\n        trigger: \"manual\" as const,\n        provider: providerFor(printer),\n        actorType: actor.actorType,\n        actorId: actor.actorId,\n        status: \"PENDING\" as const,\n        availableTime: now,\n        addTime: now,\n        updateTime: now,\n      }))).returning();\n"
         },
         {
-          "offset": 22052,
-          "afterBytes": 717,
+          "offset": 22074,
+          "afterBytes": 1037,
           "beforeUtf8": ""
         }
       ]
