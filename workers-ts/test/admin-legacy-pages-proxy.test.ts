@@ -1,0 +1,90 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { onRequest } from '../../view/admin-ts/functions/adminapi/[[path]]';
+import { assertConfirmedGet } from '@/middleware/private-confirmed-admin-get';
+import { adminapiRoutes } from '@/routes/adminapi';
+
+const site = 'https://admin.example', worker = 'https://api.example';
+const id = '00000000-0000-4000-8000-000000000001';
+const confirmation = 'clear-system-cache:'+id;
+const auth = 'Bearer test.payload.signature';
+const headers = {
+  'Authori-zation':auth,Origin:site,Referer:site+'/settings?private=1',
+  'Sec-Fetch-Site':'same-origin','Sec-Fetch-Dest':'empty',
+};
+function proxy(path:string,method='GET',overrides:Record<string,string>={},target=worker) {
+  const request = new Request(site+'/adminapi'+path,{method,headers:{...headers,...overrides},
+    body:method==='POST'?'{"item":2}':undefined});
+  return onRequest({request,env:{WORKERS_API:target}} as Parameters<typeof onRequest>[0]);
+}
+afterEach(()=>vi.restoreAllMocks());
+
+const routes = [
+  'POST /is_captcha','GET /ajcaptcha','POST /ajcheck',
+  'GET /setting/city/add/0','GET /setting/city/8/edit','POST /setting/city/save','DELETE /setting/city/del/8',
+  'POST /setting/config/upload','GET /setting/config/storage/domain/4','POST /setting/config/storage/domain/4',
+  'DELETE /setting/config/storage/1','GET /system/backup/file_list','GET /system/backup','GET /system/backup/read',
+  'GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
+  'GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
+  'GET /notify/sms/temp','POST /product/copy','POST /product/crawl/save','GET /product/product/get_temp_keys',
+  'GET /app/routine/info','POST /app/routine/download','GET /serve/export_all','GET /serve/export_temp',
+  'GET /system/refresh_cache/cache','POST /product/product/import_card/file','GET /product/product/import_card',
+];
+
+it.each(routes)('forwards one exact request to the mounted handler for %s',async route=>{
+  const [method,path] = route.split(' ');
+  const mounted = adminapiRoutes.routes.filter(row=>row.method===method
+    && row.path.replace(/:\w+/g,':id')===path.replace(/\/\d+(?=\/|$)/g,'/:id'));
+  expect(mounted.length).toBeGreaterThan(0);
+  const result = new Response('denied',{status:409,headers:{'Cache-Control':'no-store'}});
+  const upstream = vi.spyOn(globalThis,'fetch').mockImplementation(async (input,options)=>{
+    expect(String(input)).toBe(worker+'/adminapi'+path+'?q=%26&q=2');
+    expect(options?.method).toBe(method);
+    expect(options?.redirect).toBe('manual');
+    const sent = new Headers(options?.headers);
+    expect(sent.get('Authori-zation')).toBe(auth);
+    expect(sent.get('Origin')).toBe(worker);
+    expect(sent.get('Referer')).toBe(worker+'/');
+    if(method==='POST') expect(await new Response(options?.body).text()).toBe('{"item":2}');
+    return result;
+  });
+  expect(await proxy(path+'?q=%26&q=2',method)).toBe(result);
+  expect(upstream).toHaveBeenCalledOnce();
+});
+
+it('preserves both operator confirmation headers and enforces the Worker same-origin guard',async()=>{
+  const path = '/system/refresh_cache/cache';
+  vi.spyOn(globalThis,'fetch').mockImplementation(async(input,options)=>{
+    const request = new Request(String(input),options);
+    expect(request.headers.get('Idempotency-Key')).toBe(id);
+    assertConfirmedGet(request,'X-Admin-Confirmed',()=>confirmation);
+    return new Response(null,{status:204});
+  });
+  expect((await proxy(path,'GET',{'X-Admin-Confirmed':confirmation,'Idempotency-Key':id})).status).toBe(204);
+});
+
+it('never converts foreign or ambiguous browser headers into a same-origin operation',async()=>{
+  const upstream = vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('network forbidden'));
+  for (const [key,value] of [['Origin','null'],['Origin',site+'.invalid'],['Referer','bad'],
+    ['Referer','https://elsewhere.example/'],['Referer','https://a@admin.example/'],['Sec-Fetch-Site','cross-site']]) {
+    const response = await proxy('/app/routine/download','POST',{[key]:value});
+    expect(response.status).toBe(403);
+    expect(response.headers.get('Cache-Control')).toContain('no-store');
+  }
+  for (const target of [site,'http://api.example',worker+'/wrong','https://a@api.example'])
+    expect((await proxy('/app/routine/info','GET',{},target)).status).toBe(403);
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+it.each(['POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',
+  'GET /setting/city/add/01','GET /app/routine/info/extra','GET /app/routine/download'])(
+  'leaves the prior alias and unrelated headers intact for %s',async route=>{
+    const [method,path] = route.split(' ');
+    const response = new Response(null);
+    vi.spyOn(globalThis,'fetch').mockImplementation(async(input,options)=>{
+      expect(String(input)).toBe(worker+'/api/admin'+path);
+      expect(new Headers(options?.headers).get('Origin')).toBe(site);
+      expect(new Headers(options?.headers).get('Sec-WebSocket-Protocol')).toBe('cinashop');
+      return response;
+    });
+    expect(await proxy(path,method,{'Sec-WebSocket-Protocol':'cinashop'})).toBe(response);
+  });

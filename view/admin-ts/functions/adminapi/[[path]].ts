@@ -1,8 +1,32 @@
 /**
  * Pages Function: /adminapi/* → Workers API 转发
- * 路径重写: /adminapi/xxx → /api/admin/xxx (Worker 的 admin 路由前缀)
+ * 保留已核验的旧入口，其余路径继续转到 /api/admin/*。
  */
 const WORKERS_API = "https://cinashop-api.cinagroup.workers.dev";
+
+// These handlers are mounted exclusively on adminapiRoutes. Match the
+// reviewed method and complete path, leaving modern aliases and sockets alone.
+const legacyOperations = new Set([
+  "POST /is_captcha", "GET /ajcaptcha", "POST /ajcheck",
+  "POST /setting/city/save", "POST /setting/config/upload",
+  "GET /system/backup/file_list", "GET /system/backup", "GET /system/backup/read", "GET /system/file",
+  "GET /setting/group/create", "POST /setting/group",
+  "GET /notify/sms/data", "GET /notify/sms/number", "GET /notify/sms/temp",
+  "GET /serve/sms/temps", "GET /serve/sms/apply_record", "GET /serve/export_all", "GET /serve/export_temp",
+  "POST /product/copy", "POST /product/crawl/save", "GET /product/product/get_temp_keys",
+  "GET /app/routine/info", "POST /app/routine/download", "GET /system/refresh_cache/cache",
+  "POST /product/product/import_card/file", "GET /product/product/import_card",
+]);
+
+function legacyOperation(method: string, pathname: string) {
+  if (!pathname.startsWith("/adminapi/")) return false;
+  const key = method + " " + pathname.slice("/adminapi".length);
+  return legacyOperations.has(key)
+    || /^GET \/setting\/city\/add\/(?:0|[1-9]\d{0,9})$/.test(key)
+    || /^GET \/setting\/city\/[1-9]\d{0,9}\/edit$/.test(key)
+    || /^DELETE \/setting\/(?:city\/del|group|config\/storage)\/[1-9]\d{0,9}$/.test(key)
+    || /^(?:GET|POST) \/setting\/config\/storage\/domain\/[1-9]\d{0,9}$/.test(key);
+}
 
 interface Env {
   WORKERS_API?: string;
@@ -11,14 +35,33 @@ interface Env {
 export const onRequest: PagesFunction<Env> = async (context) => {
   const target = (context.env.WORKERS_API ?? WORKERS_API).replace(/\/$/, "");
   const url = new URL(context.request.url);
-  // /adminapi/config/list → /api/admin/config/list
-  // The public challenge handlers belong to the legacy Admin router.
-  const apiPath = ["/adminapi/ajcaptcha", "/adminapi/ajcheck", "/adminapi/is_captcha"].includes(url.pathname)
-    ? url.pathname : url.pathname.replace(/^\/adminapi/, "/api/admin");
+  const legacy = legacyOperation(context.request.method, url.pathname);
+  const apiPath = legacy ? url.pathname : url.pathname.replace(/^\/adminapi/, "/api/admin");
   const targetUrl = `${target}${apiPath}${url.search}`;
-
   const headers = new Headers(context.request.headers);
   headers.delete("host");
+
+  if (legacy) {
+    const deny = () => new Response(null, { status: 403, headers: { "Cache-Control": "private, no-store" } });
+    let worker: URL;
+    try { worker = new URL(target); } catch { return deny(); }
+    if (url.protocol !== "https:" || worker.protocol !== "https:" || worker.username || worker.password || worker.pathname !== "/"
+      || worker.search || worker.hash || worker.origin === url.origin) return deny();
+    const origin = headers.get("Origin");
+    const referrer = headers.get("Referer");
+    if ((origin !== null && origin !== url.origin)
+      || (headers.get("Sec-Fetch-Site") ?? "same-origin") !== "same-origin") return deny();
+    if (referrer !== null) {
+      try {
+        const from = new URL(referrer);
+        if (from.origin !== url.origin || from.username || from.password || from.protocol !== url.protocol) return deny();
+      } catch { return deny(); }
+    }
+    // The Worker compares these headers with its own URL. Translate only
+    // validated same-origin values and never disclose the current page query.
+    if (origin !== null) headers.set("Origin", worker.origin);
+    if (referrer !== null) headers.set("Referer", worker.origin + "/");
+  }
 
   // Preserve the upstream Response itself, including its WebSocket on a 101 upgrade.
   return fetch(targetUrl, {
