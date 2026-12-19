@@ -1,10 +1,10 @@
 # 地区与数据组定义的待补合同
 
-本次核对 10 个旧入口，前缀均为 `/adminapi/setting/`。两项城市 GET 有已签入的前端请求证据，但未取得表单返回规则及可用的保存合同。两项数据组 GET 只能确认资源路由。上述为初次核对结论。第五十一批按已有运营图片组定义和消费端接入创建表单及新建共两项。第九十九批接入[名称和简介编辑](admin-legacy-group-catalog.md#编辑数据组名称和简介)两项。地区五项和定义删除一项仍待补。
+本次核对 10 个旧入口，前缀均为 `/adminapi/setting/`。两项城市 GET 有已签入的前端请求证据，但未取得表单返回规则及可用的保存合同。两项数据组 GET 只能确认资源路由。上述为初次核对结论。第五十一批按已有运营图片组定义和消费端接入创建表单及新建共两项。第九十九批接入[名称和简介编辑](admin-legacy-group-catalog.md#编辑数据组名称和简介)两项。第一百四十九批接入地区新增表单、修改表单和保存。地区删除、清缓存和数据组定义删除三项仍待补。
 
 ## 地区定义
 
-[路由清单](../audit/legacy-route-authority.json#L11382)将以下动作分别指向 `v1.other.CityArea` 的 add、edit、save、delete、clean_cache。[已签入的 setting.js](../audit/express-author-source-binding-20261026.json#L13) 的 `raw_utf8` 共 22,820 字节，本次按 UTF-8 重算 SHA-256 与记录一致，值为 `e1f1fe9d8889821e5b9b3ae95dd843168d142620a3fd783868f980474cb011f3`。下表的前端行号按这份 JS 字符串计。
+[路由清单](../audit/legacy-route-authority.json#L11382)将以下动作分别指向 `v1.other.CityArea` 的 add、edit、save、delete、clean_cache。[已签入的 setting.js](../audit/express-author-source-binding-20261026.json#L13) 的 `raw_utf8` 共 22,820 字节，本次按 UTF-8 重算 SHA-256 与记录一致，值为 `e1f1fe9d8889821e5b9b3ae95dd843168d142620a3fd783868f980474cb011f3`。下表记录初查时的证据缺口，前端行号按这份 JS 字符串计。已实现的三项及其兼容范围见下文。
 
 | 旧方法、路径及原路由行 | 请求依据 | 未确认的业务要求 |
 |---|---|---|
@@ -18,7 +18,17 @@
 
 [地址校验](../src/services/order/OrderDeliveryAddress.ts#L86)按叶节点路径核实各级编号与名称，[运费快照](../src/services/order/ShippingTemplateSnapshot.ts#L39)读取 `city_area.path`。[迁移定义](../scripts/data-migration/manifest.ts#L85)明确保留祖先路径和创建时间。仅写名称、编号或硬删一行无法证明这些引用仍然有效。
 
-[管理员数据库权限](../src/migrations/runtimeBusinessPrivilegePlan.ts#L84)对 `city_area` 只有 SELECT 与锁行所用的 UPDATE(id)，管理写表清单未授权 INSERT、更新业务列或 DELETE。[请求授权](../src/services/admin/AdminLegacyGeographicDefinitionInput.ts#L15)仅放行子级读取。数字菜单仍保留原[配置组推导](../src/services/admin/AdminPermissionService.ts#L1528)，不能据此开放写操作。[现有回归](../test/admin-geographic-definition-compatibility.test.ts#L32)在第 75、153 行分别检查这五项不授予请求权限、即使具备 `config.manage` 也未挂载。
+[管理员数据库权限](../src/migrations/runtimeBusinessPrivilegePlan.ts#L84)对 `city_area` 只有 SELECT 与锁行所用的 UPDATE(id)，管理写表清单未授权 INSERT、更新业务列或 DELETE。[请求授权](../src/services/admin/AdminLegacyGeographicDefinitionInput.ts#L15)仅放行子级读取。数字菜单仍保留原[配置组推导](../src/services/admin/AdminPermissionService.ts#L1528)，不能据此开放写操作。[选择器回归](../test/admin-geographic-definition-compatibility.test.ts)同时核实配置管理员缺少专用权限时不能使用三个新入口，删除和清缓存仍返回 501。
+
+### 地区新增、编辑和保存
+
+[安装 SQL 快照](../audit/product-unit-author-source-binding-20261026.json)中 `public/install/crmeb.sql` 第 8973–8978 行记录管理菜单，第 11690–11713 行给出 `city_area` 结构、子级个数 `snum` 和北京四层样本。[合同测试](../test/admin-city-definition-http.test.ts)固定文件摘要、四种类型和前缀路径。旧 JS 证实两个无查询参数的 GET。旧表单完整规则和保存报文缺少逐字段证据，以下为本次采用的受限合同。
+
+[后台调用模块](../../view/admin-ts/src/api/cityDefinition.ts)从 `city/add/0` 新增省级，正数指定父级，`city/:id/edit` 预填既有节点。返回标题、保存地址、层级、类型、路径、父级名称、子级数与六条规则。调用端仅向 `setting/city/save` 提交 JSON 的 `name`、`code`、`id`、`parent_id`、`revision`、`request_id`。新建使用 0 作为 id。网络失败后可原样重试。此处增加 API 模块与真实路由联调，未新建页面。
+
+[维护服务](../src/services/admin/AdminCityDefinition.ts)限定平台总管理员，或同时具有 `city_definition.manage` 和 `config.manage` 的平台管理员。数字菜单 444–446 不会授予专用权限。GET 使用只读快照，签名绑定登录令牌、权限版本、过期时间、操作编号和地区数据。POST 在管理员权限写事务内复查版本、权限和截止时间，锁定现有节点与父级，拒绝同级重名、重复编码、路径异常、子级数不符和选择器超限。根据安装样本采用两位省码及十二位下级编码，下级继承上级前 2、4 或 6 位。编码必须由调用方填写，不推算空缺编号。禁止迁移层级、改变父级或修改创建时间。
+
+新增同步增加直接父级的子级数。改名需取得地区表排他锁，并核查地址、用户、门店和供应商引用。同名地址也可能导致保守拒绝。不会改写订单或运费历史。保存和日志同事务，日志只记录编号和签名摘要。同一请求号下内容或结果版本变化返回冲突。默认运行身份没有写权限，权限不足返回 503。本次未改运行授权和锁行触发器。隔离合成库验证了新增所需的插入、序列及父级计数权限，改名需额外满足表锁和各引用表读取权限。正式启用前仍须独立核验写入身份、外部并行写入约束和 PG16 行为。
 
 ## 系统数据组定义
 

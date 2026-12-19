@@ -22,8 +22,9 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -38,6 +39,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === cityClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior city definition client');
+      verifyMembershipImage(bytes, { bytes: 2695, sha256: '3445559fd543d1d9a544c840dcba1ab5a3589d56a3f2a0b816fc4c408ecab961',
+        gitBlobSha1: 'd06f820a2f2b9e1a7039a76e8bea1b6f0e0cbda7' });
+      continue;
+    }
     if (file === catalogClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior database catalog client');
       verifyMembershipImage(bytes, { bytes: 1991, sha256: 'a93a174f88a2d68a68d7023ab572a55649b51e5503dd4d85cccab8da9e422d8a',

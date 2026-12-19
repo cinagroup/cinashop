@@ -156,6 +156,7 @@ import * as AdminLegacyPickupStore from "@/controllers/api/v1/AdminLegacyPickupS
 import * as AdminLegacyShippingTemplate from "@/controllers/api/v1/AdminLegacyShippingTemplateController";
 import * as AdminLegacyUserRead from "@/controllers/api/v1/AdminLegacyUserReadController";
 import * as AdminLegacySystemForm from "@/controllers/api/v1/AdminLegacySystemFormController";
+import * as AdminCityDefinition from "@/controllers/api/v1/AdminCityDefinitionController";
 import * as AdminGeographicDefinitionCompatibility from "@/controllers/api/v1/AdminGeographicDefinitionCompatibilityController";
 import { adminRuntimeAuthMiddleware } from "@/middleware/admin-runtime-auth";
 import { privateExactAdminSave, privateExactAdminWrite } from "@/middleware/private-exact-admin-write";
@@ -1896,6 +1897,9 @@ adminapiRoutes.get("/setting/shipping_templates/city_list", AdminShippingReadCom
 adminapiRoutes.post("/setting/shipping_templates/save/:id", privateExactAdminSave, adminAuth, AdminLegacyShippingTemplate.save);
 adminapiRoutes.delete("/setting/shipping_templates/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyShippingTemplate.remove);
 // Separate city_area child definitions; never the system_city shipping tree or old author/cache routes.
+adminapiRoutes.get("/setting/city/add/:parent_id", AdminCityDefinition.privateRead, adminAuth, AdminCityDefinition.add);
+adminapiRoutes.get("/setting/city/:id/edit", AdminCityDefinition.privateRead, adminAuth, AdminCityDefinition.edit);
+adminapiRoutes.post("/setting/city/save", privateExactAdminWrite, adminAuth, AdminCityDefinition.save);
 adminapiRoutes.get("/setting/city/list/:parent_id", AdminGeographicDefinitionCompatibility.privateResponse, adminAuth, AdminGeographicDefinitionCompatibility.children);
 adminapiRoutes.get("/city", privateExactAdminRead, adminAuth, AdminLegacyDirectory.city);
 adminapiRoutes.post("/shipping_template/save", ShippingCreation.privateResponse, adminAuth, ShippingCreation.adminSave);

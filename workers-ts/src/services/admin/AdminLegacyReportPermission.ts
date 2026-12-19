@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
   { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
   { path: '/adminapi/product/product/import_card', group: 'product', key: 'product_card_import.manage', label: '解析平台商品卡密文件' },
   { path: '/adminapi/store/store/reset_admin/:id', group: 'store', key: 'store_account.manage', label: '创建或重置门店管理员账号' },
@@ -393,6 +394,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/supplier/flowing_water/mark/:id', ['PUT', 'supplier_capital.manage']],
   ['/adminapi/supplier/order/update/:id', ['PUT', 'supplier_order_edit.manage']],
   ['/adminapi/setting/config', ['POST', 'config_creation.manage']],
+  ['/adminapi/setting/city/save', ['POST', 'city_definition.manage']],
   ['/adminapi/setting/group/:id', ['PUT', 'group_metadata.manage']],
   ['/adminapi/setting/group', ['POST', 'group_creation.manage']],
   ['/adminapi/agent/spread', ['PUT', 'promoter_parent.manage']],
@@ -410,6 +412,12 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const city = /^\/adminapi\/setting\/city\/(?:add\/(:parent_id|0|[1-9]\d{0,9})|(:id|[1-9]\d{0,9})\/edit)$/u.exec(path);
+  if (city) {
+    const value = city[1] ?? city[2];
+    return (value.startsWith(':') || Number(value) <= 2147483647) && ['GET','HEAD'].includes(method.toUpperCase())
+      ? 'city_definition.manage' : null;
+  }
   if (path === '/adminapi/file/scan/qrcode' || path === '/adminapi/file/remove/qrcode')
     return method.toUpperCase() === 'GET' ? 'attachment_scan.manage' : null;
   if (path.startsWith('/adminapi/file/scan/image/list/')) {

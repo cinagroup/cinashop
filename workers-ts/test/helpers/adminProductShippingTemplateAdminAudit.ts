@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 898737, sha256: '2e304c590b135880c7dcea7906117d423296042380c5a96d0456960b0c184998',
-    gitBlobSha1: 'b069369432b0a41f91d24c2e5bb3af91507f772f',
+    bytes: 900408, sha256: '4d2acedbaed21540a1ed89d23dd6eacf175fed0f9d04e3e8bcf03020e0ccb487',
+    gitBlobSha1: '9ce2e2e23db8d21135409373f34b07329d3a25aa',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const city = 'view/admin-ts/src/api/cityDefinition.ts';
+  const cityCalls = report.calls.filter(row => row.source === city);
+  if (cityCalls.length !== 3 || cityCalls.some((row,i) => row.matchedHandler !== ['AdminCityDefinition.add',
+    'AdminCityDefinition.edit', 'AdminCityDefinition.save'][i])
+    || report.frontendSources.filter(row => row.file === city).length !== 1) throw Error('City definition client differs');
+  report.calls = report.calls.filter(row => row.source !== city);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== city);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key] -= 3;
   const catalog = 'view/admin-ts/src/api/databaseCatalog.ts';
   const catalogCalls = report.calls.filter(row => row.source === catalog);
   if (catalogCalls.length !== 2 || catalogCalls[0].matchedHandler !== 'AdminDatabaseCatalog.list'

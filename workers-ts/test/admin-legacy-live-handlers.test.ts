@@ -168,8 +168,16 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['GET /adminapi/system/backup/read', 'AdminDatabaseCatalog.detail'],
   ]);
   for (const [key, handler] of catalog) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(535);
-  const previous = additions.filter(([key]) => !catalog.has(key));
+  const cities = new Map([
+    ['GET /adminapi/setting/city/add/:parent_id', 'AdminCityDefinition.add'],
+    ['GET /adminapi/setting/city/:id/edit', 'AdminCityDefinition.edit'],
+    ['POST /adminapi/setting/city/save', 'AdminCityDefinition.save'],
+  ]);
+  for (const [key, handler] of cities) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(538);
+  const beforeCities = additions.filter(([key]) => !cities.has(key));
+  expect(beforeCities).toHaveLength(535);
+  const previous = beforeCities.filter(([key]) => !catalog.has(key));
   expect(previous).toHaveLength(533);
   const original = previous.filter(([key]) => key !== videoKeys && key !== cardFile && key !== upload && !accounts.has(key) && key !== shops && !integralRefunds.has(key) && !channelWrites.has(key) && key !== configRemoval && key !== onlineImage && !scans.has(key) && key !== smsRecord && key !== diyCode && !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
