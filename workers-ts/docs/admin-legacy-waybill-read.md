@@ -29,4 +29,6 @@
 - [管理入口](../src/controllers/api/v1/AdminIssuedWaybillController.ts) `GET /adminapi/order/order_dump/:order_id` 与 `GET /adminapi/supplier/order/order_dump/:order_id` 分别要求 `waybill_label.view`、`supplier_waybill_label.view`。两者均要求平台的 `order.manage` 和 `waybill.manage`，保留超级管理员约定，拒绝事业部。历史数字菜单不能自动取得专用权限。HEAD 同权，禁缓存，禁传来源。
 - [读取实现](../src/services/waybill/IssuedWaybillLabel.ts) 在限时只读快照中核对实际发货单的正整数主键或订单号。数字同时命中两单时拒绝。拒绝查询、正文、越权主体、未付款、已删除、门店、委派、未发货、支付汇总单和无法核对来源的历史记录。对于拆单，核对支付主单、任务来源和实际发货子单的买家、归属及商品行，不自动选择兄弟单。
 - 只接受实际发货单唯一的 SENT 任务。核对签发主体、运单号、承运商、发件快照、模板、任务编号和面单地址。仅返回 `id`（面单任务）、`order_id` 与 `fulfilled_order_id`（实际发货单主键）以及可直接打开的 HTTPS `label_url`。不返回发件人、用户、配置、操作员、密钥或原始快照。已签发标签自身可能含收件信息，不应另行公开。
+- 三个入口还在同一快照内核对支付主单上的唯一 `waybill_delivery` 记录。该记录由 [recordFulfillmentReplay](../src/services/supplier/SupplierFulfillmentService.ts#L536) 在发货事务内写入。任务号、请求摘要、实际发货单和拆分结果须吻合。旧数据缺少履约记录或记录重复时不显示面单。
+- 整单任务不得带拆单明细。选择全部商品后原单直接发货的情形按当时的购物车 ID 和数量复核，首次拆分按 `old_cart_id` 和数量复核。再次部分拆分时，发货行只保留最初的购物车 ID，不能还原中间购物车的 ID 对应关系。此时核对履约记录的余单 ID、所选明细的唯一性以及每行数量的分布，另行检查实际发货行的商品与主体。未声称可以复原中间行。
 - [合成回归](../test/admin-issued-waybill-http.test.ts)覆盖普通自营、供应商、平台支付分配及部分发货，检查两重订单标识、失效链接、任务或订单错配、身份隔离和数据不变。

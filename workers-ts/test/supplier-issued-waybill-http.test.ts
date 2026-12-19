@@ -5,7 +5,7 @@ import type { Env } from '@/env';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { createContainerFromDb } from '@/lib/di';
 import { errorHandler } from '@/middleware/error';
-import { orderWaybillJob, storeOrder, systemAdmin, systemMenus, systemRole, systemSupplier } from '@/models/schema';
+import { orderWaybillJob, storeOrder, storeOrderStatus, systemAdmin, systemMenus, systemRole, systemSupplier } from '@/models/schema';
 import { supplierapiRoutes } from '@/routes/supplierapi';
 import { requiredSupplierPermissions, SupplierPermissionService } from '@/services/supplier/SupplierPermissionService';
 import { ApiErrorCode } from '@/utils/errors';
@@ -103,4 +103,18 @@ it('refuses parameter smuggling, stale issuance, a changed source order and revo
   expect((await call('WX41'))?.status).toBe(404);
   await f.db.update(systemRole).set({ rules: 'supplier.order.view' }).where(eq(systemRole.id,72));
   expect((await call('12'))?.status).toBe(ApiErrorCode.ERR_AUTH);
+});
+
+it('binds a later split to the remaining source and its original supplier', async () => {
+  await f.db.insert(storeOrder).values({ id: 42, orderId: 'WX42', uid: 51, paid: 1, pid: 40, supplierId: 7, totalNum: 1 });
+  const cartSelection = JSON.stringify([{ cartId: 'intermediate', cartNum: 1 }]);
+  await f.db.update(orderWaybillJob).set({ orderId: 42, orderNo: 'WX42', cartSelection }).where(eq(orderWaybillJob.id,141));
+  expect((await call('41'))?.data).toEqual(labelResult(41));
+  await f.db.update(orderWaybillJob).set({ cartSelection: JSON.stringify([{ cartId: 'intermediate', cartNum: 2 }]) })
+    .where(eq(orderWaybillJob.id,141));
+  expect((await call('41'))?.status).toBe(404);
+  await f.db.update(orderWaybillJob).set({ cartSelection }).where(eq(orderWaybillJob.id,141));
+  await f.db.update(storeOrderStatus).set({ changeMessage: JSON.stringify({ v: 1, account: 141,
+    request: 'd'.repeat(64), split: true, order_id: 41, remaining_order_id: 43 }) }).where(eq(storeOrderStatus.oid,40));
+  expect((await call('41'))?.status).toBe(404);
 });

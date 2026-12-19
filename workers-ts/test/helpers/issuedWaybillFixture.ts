@@ -1,7 +1,7 @@
 import type { DbClient } from '@/lib/di';
-import { orderWaybillJob, storeOrder, storeOrderCartInfo } from '@/models/schema';
+import { orderWaybillJob, storeOrder, storeOrderCartInfo, storeOrderStatus } from '@/models/schema';
 
-export const labelTables = [orderWaybillJob, storeOrderCartInfo, storeOrder];
+export const labelTables = [orderWaybillJob, storeOrderStatus, storeOrderCartInfo, storeOrder];
 export const labelUrl = (id: number) => 'https://labels.example/' + id + '.png';
 export const labelResult = (id: number) => ({ id: id + 100, order_id: id, fulfilled_order_id: id, label_url: labelUrl(id) });
 export async function issuedFixture(db: DbClient) {
@@ -25,13 +25,18 @@ export async function issuedFixture(db: DbClient) {
     await db.insert(orderWaybillJob).values({ id: jobId, eventKey: 'order.waybill:' + key, requestKey: key, requestHash: 'd'.repeat(64),
       actorType: supplierId ? 'supplier' : 'admin', actorId: 9, rootOrderId: pid || id, orderId: source, orderNo: 'WX' + source,
       fulfilledOrderId: id, fulfillmentMode: split ? 'split' : 'whole', supplierId, carrierId: 7, carrierCode: 'SF', carrierName: '顺丰',
+      cartSelection: split ? JSON.stringify([{ cartId: String(source), cartNum: 1 }]) : '[]',
       templateId: 'TEMP', senderName: 'PRIVATE', senderPhone: 'PRIVATE', senderAddress: 'PRIVATE', carrierConfig: 'PRIVATE',
       status: 'SENT', sentTime: 123, trackingNumber: tracking, labelUrl: labelUrl(id), providerReference: 'PRIVATE' });
+    await db.insert(storeOrderStatus).values({ oid: pid || id, changeType: 'waybill_delivery', changeTime: 122,
+      changeMessage: JSON.stringify({ v: 1, account: jobId, request: 'd'.repeat(64), split: Boolean(split),
+        order_id: id, remaining_order_id: split ? id + 1 : null }) });
   }
 }
 
 export async function labelSnapshot(db: DbClient) {
   return [await db.select().from(orderWaybillJob).orderBy(orderWaybillJob.id),
+    await db.select().from(storeOrderStatus).orderBy(storeOrderStatus.id),
     await db.select().from(storeOrder).orderBy(storeOrder.id),
     await db.select().from(storeOrderCartInfo).orderBy(storeOrderCartInfo.id)];
 }

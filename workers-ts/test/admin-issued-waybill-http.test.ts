@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { orderWaybillJob, storeOrder, storeOrderCartInfo, systemAdmin, systemMenus, systemSupplier } from '@/models/schema';
+import { orderWaybillJob, storeOrder, storeOrderCartInfo, storeOrderStatus, systemAdmin, systemMenus, systemSupplier } from '@/models/schema';
 import { AdminPermissionService, requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { ApiErrorCode } from '@/utils/errors';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
@@ -105,4 +105,35 @@ it('never passes through malformed or unsafe stored labels even if both copies a
     await f.db.update(storeOrder).set({ kuaidiLabel: labelUrl }).where(eq(storeOrder.id,11));
     expect((await read(self + 11)).status).toBe(404);
   }
+});
+
+it('requires a unique fulfillment receipt bound to the job, request, root and delivered parcel', async () => {
+  const [receipt] = await f.db.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid,40));
+  const saved = JSON.parse(receipt.changeMessage);
+  for (const patch of [{ order_id: 42 }, { request: 'a'.repeat(64) }, { split: false }, { remaining_order_id: 41 },
+    { remaining_order_id: null }, { account: 140 }]) {
+    await f.db.update(storeOrderStatus).set({ changeMessage: JSON.stringify({ ...saved, ...patch }) }).where(eq(storeOrderStatus.id,receipt.id));
+    expect((await read(managed + 41)).status,JSON.stringify(patch)).toBe(404);
+  }
+  await f.db.update(storeOrderStatus).set({ changeMessage: receipt.changeMessage }).where(eq(storeOrderStatus.id,receipt.id));
+  expect((await read(managed + 41)).data).toEqual(labelResult(41));
+  await f.db.insert(storeOrderStatus).values({ oid: 40, changeType: 'waybill_delivery', changeMessage: receipt.changeMessage });
+  expect((await read(managed + 41)).status).toBe(404);
+  await f.db.delete(storeOrderStatus).where(eq(storeOrderStatus.oid,11));
+  expect((await read(self + 11)).status).toBe(404);
+});
+
+it('checks split quantities and cart identity, including full selection delivered without a new child', async () => {
+  for (const cartSelection of ['[]','[','[{}]',JSON.stringify([{ cartId: '30', cartNum: 2 }]),
+    JSON.stringify([{ cartId: 'other', cartNum: 1 }])]) {
+    await f.db.update(orderWaybillJob).set({ cartSelection }).where(eq(orderWaybillJob.id,131));
+    expect((await read(self + 31)).status,cartSelection).toBe(404);
+  }
+  const cartSelection = JSON.stringify([{ cartId: '11', cartNum: 1 }]);
+  await f.db.update(orderWaybillJob).set({ cartSelection }).where(eq(orderWaybillJob.id,111));
+  expect((await read(self + 11)).status).toBe(404);
+  await f.db.update(orderWaybillJob).set({ fulfillmentMode: 'split' }).where(eq(orderWaybillJob.id,111));
+  expect((await read(self + 11)).data).toEqual(labelResult(11));
+  await f.db.update(storeOrderCartInfo).set({ cartId: 'other' }).where(eq(storeOrderCartInfo.oid,11));
+  expect((await read(self + 11)).status).toBe(404);
 });
