@@ -267,6 +267,19 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[1518]).toContain("Route::put('product/set_product/:id', 'v1.product.StoreProduct/set_product')");
   expect(lines[1518]).toContain("'real_name' => '商品快速编辑'");
   expect(snapshot.surfaces.admin.addedExecutable['PUT ' + sortProduct]).toBe('AdminLegacyProductQuick.sort');
+  for (const [line, prefix, action, handler] of [
+    [1352, 'order', 'delivery', 'whole'],
+    [1356, 'order', 'split_delivery', 'split'],
+    [2481, 'supplier/order', 'delivery', 'supplierWhole'],
+    [2473, 'supplier/order', 'split_delivery', 'supplierSplit'],
+  ] as const) {
+    const url = '/adminapi/' + prefix + '/' + action + '/:id';
+    const target = (prefix === 'order' ? 'v1.order.' : 'v1.supplier.') + 'StoreOrder/' +
+      (action === 'delivery' ? 'update_delivery' : action);
+    expect(routes.admin.find(row => row.method === 'PUT' && row.path === url)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::put('" + action + "/:id', '" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyDispatch.' + handler);
+  }
   const quick = '/adminapi/product/category/set_category/:id';
   expect(routes.admin.find(row => row.method === 'PUT' && row.path === quick)).toMatchObject({ line: 1493, target: 'v1.product.StoreProductCategory/set_category' });
   expect(lines[1492]).toContain("Route::put('category/set_category/:id', 'v1.product.StoreProductCategory/set_category')");
@@ -368,6 +381,11 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     return row.raw_utf8.split('\n').map(line => line.trim());
   }
   const client = source('delivery', 'view/admin/src/api/order.js', '840da69ab157925b165b2f184eee632bf5376a254c3e0745ba538121037b38b3');
+  for (const [start, name, path] of [[178, 'putDelivery', 'delivery'], [191, 'splitDelivery', 'split_delivery']] as const) {
+    expect(client[start - 3]).toContain('data.id {Number}');
+    expect(client.slice(start, start + 5)).toEqual(['export function ' + name + '(data) {', 'return request({',
+      'url: `/order/' + path + '/${data.id}`,', "method: 'put',", 'data: data.datas']);
+  }
   expect(client.slice(682, 686)).toEqual(['export function orderBusinessApi() {', 'return request({', 'url: `/order/kuaidi_coms`,', "method: 'get'"]);
   expect(client.slice(694, 699)).toEqual(['export function orderPriceApi(data) {', 'return request({', 'url: `/order/price`,', "method: 'post',", 'data']);
   const sdk = source('express', 'crmeb/services/express/storage/Express.php', 'e3c1ecf0273b3363a92c2b1f6585256fddd65701e12275930ffad4faea8a13a9');

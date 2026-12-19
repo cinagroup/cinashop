@@ -8,6 +8,10 @@ export const legacyDirectActions = [
   { path: '/adminapi/notify/sms/temp/create', group: 'notification', key: 'sms_application_form.view', label: '查看短信模板申请表' },
   { path: '/adminapi/order/kuaidi_coms', group: 'waybill', key: 'shipment_catalog.view', label: '查询商家寄件业务类型' },
   { path: '/adminapi/order/price', group: 'waybill', key: 'shipment_quote.view', label: '查询商家寄件金额', method: 'POST' },
+  { path: '/adminapi/order/delivery/:id', group: 'order', key: 'order_dispatch.manage', label: '自营订单整单发货', method: 'PUT' },
+  { path: '/adminapi/order/split_delivery/:id', group: 'order', key: 'order_split_dispatch.manage', label: '自营订单拆单发货', method: 'PUT' },
+  { path: '/adminapi/supplier/order/delivery/:id', group: 'order', key: 'supplier_order_dispatch.manage', label: '代管供应商整单发货', method: 'PUT' },
+  { path: '/adminapi/supplier/order/split_delivery/:id', group: 'order', key: 'supplier_order_split_dispatch.manage', label: '代管供应商拆单发货', method: 'PUT' },
   { path: '/adminapi/supplier/order/deliver_remind/:supplier_id/:id', group: 'order', key: 'supplier_delivery_reminder.manage', label: '提醒供应商发货', method: 'PUT' },
   { path: '/adminapi/order/take/:id', group: 'order', key: 'order_take.manage', label: '平台确认自营订单收货', method: 'PUT' },
   { path: '/adminapi/supplier/order/take/:id', group: 'order', key: 'supplier_order_take.manage', label: '平台确认供应商订单收货', method: 'PUT' },
@@ -418,6 +422,13 @@ export function legacyReportPermission(method: string, path: string): string | n
     const id = approval[2];
     if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
     return approval[1] ? 'supplier_refund_review_submit.manage' : 'refund_review_submit.manage';
+  }
+  // POST uses a public order number. The legacy PUTs target a numeric fulfillment ID.
+  const dispatch = /^\/adminapi\/(supplier\/)?order\/(split_)?delivery\/([^/]+)$/u.exec(path);
+  if (dispatch && method.toUpperCase() === 'PUT') {
+    const id = dispatch[3];
+    if (id !== ':id' && (!/^[1-9]\d{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
+    return (dispatch[1] ? 'supplier_' : '') + 'order_' + (dispatch[2] ?? '') + 'dispatch.manage';
   }
   const reminder = /^\/adminapi\/(?:supplier\/)?order\/deliver_remind\/([^/]+)\/([^/]+)$/u.exec(path);
   if (reminder) {

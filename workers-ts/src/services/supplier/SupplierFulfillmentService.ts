@@ -1068,6 +1068,8 @@ export class SupplierFulfillmentService {
         .values({
           ...activeBase,
           ...amounts.selected,
+          // Reminder events belong to the source order, never to new parcel IDs.
+          isRemind: 0,
           pid: root.id,
           orderId: selectedOrderId,
           unique: randomKey(),
@@ -1120,6 +1122,7 @@ export class SupplierFulfillmentService {
           .values({
             ...activeBase,
             ...amounts.remaining,
+            isRemind: 0,
             pid: root.id,
             orderId: remainingOrderId,
             unique: randomKey(),

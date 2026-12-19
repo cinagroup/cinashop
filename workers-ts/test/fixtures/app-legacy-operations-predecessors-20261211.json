@@ -3073,6 +3073,124 @@
       ]
     },
     {
+      "index": 3635,
+      "chunkStart": 3616,
+      "chunkEntriesSha256": "67c05cf9c88a7b35e16763cda856edae30daaea3b2b1088b09c042ee895baeed",
+      "file": "workers-ts/src/services/supplier/SupplierFulfillmentService.ts",
+      "current": {
+        "bytes": 48868,
+        "sha256": "9c01eafe012999741328a4ffc704d9c67cf531b4cd1b048dd19e93ebb3bb8a0b",
+        "gitBlobSha1": "d878739bada23da2d6e9f61543a44c5a1fba60c5"
+      },
+      "predecessor": {
+        "bytes": 48738,
+        "sha256": "cdb3b978ae2a38e17c5a91cbf31a9b7c950eb22fec1c873b1fe0a98aebc17c11",
+        "gitBlobSha1": "656f16a41a2598a3cb5d95b9711ee9b5fdda3002"
+      },
+      "inverseEdits": [
+        {
+          "offset": 39754,
+          "afterBytes": 105,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 41829,
+          "afterBytes": 25,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+        "current": {
+          "bytes": 48738,
+          "sha256": "cdb3b978ae2a38e17c5a91cbf31a9b7c950eb22fec1c873b1fe0a98aebc17c11",
+          "gitBlobSha1": "656f16a41a2598a3cb5d95b9711ee9b5fdda3002"
+        },
+        "predecessor": {
+          "bytes": 47318,
+          "sha256": "79258adad2c3217aa1efaf93b23a2cb00dfd06d789e1e238e90c4a90ef111232",
+          "gitBlobSha1": "6bb9d4400f1cb23d22c0807eea8df0d22a6ce265"
+        },
+        "inverseEdits": [
+          {
+            "offset": 3499,
+            "afterBytes": 207,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 14689,
+            "afterBytes": 55,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 14986,
+            "afterBytes": 463,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 15765,
+            "afterBytes": 83,
+            "beforeUtf8": "  const rows = await(context?.manager===true?query:query.for(\"key share\"));\n"
+          },
+          {
+            "offset": 24879,
+            "afterBytes": 46,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 27854,
+            "afterBytes": 22,
+            "beforeUtf8": "  }, now);\n"
+          },
+          {
+            "offset": 27979,
+            "afterBytes": 76,
+            "beforeUtf8": "    private readonly env: SystemConfigEnv,\n"
+          },
+          {
+            "offset": 28620,
+            "afterBytes": 377,
+            "beforeUtf8": "      await tx.execute(sql.raw(\"SET LOCAL lock_timeout = '2s'\"));\n      await tx.execute(sql.raw(\"SET LOCAL statement_timeout = '10s'\"));\n"
+          },
+          {
+            "offset": 29619,
+            "afterBytes": 100,
+            "beforeUtf8": "      await assertNoConflictingWaybillJob(tx, root.id, options.waybillJobId);\n"
+          },
+          {
+            "offset": 29986,
+            "afterBytes": 18,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 31259,
+            "afterBytes": 377,
+            "beforeUtf8": "      await tx.execute(sql.raw(\"SET LOCAL lock_timeout = '2s'\"));\n      await tx.execute(sql.raw(\"SET LOCAL statement_timeout = '10s'\"));\n"
+          },
+          {
+            "offset": 32258,
+            "afterBytes": 100,
+            "beforeUtf8": "      await assertNoConflictingWaybillJob(tx, root.id, options.waybillJobId);\n"
+          },
+          {
+            "offset": 32544,
+            "afterBytes": 66,
+            "beforeUtf8": "      if (active.productType === 3) {\n"
+          },
+          {
+            "offset": 35310,
+            "afterBytes": 20,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 47813,
+            "afterBytes": 25,
+            "beforeUtf8": "      }, now);\n"
+          }
+        ]
+      }
+    },
+    {
       "index": 3649,
       "chunkStart": 3648,
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
@@ -3367,6 +3485,89 @@
       }
     },
     {
+      "index": 3751,
+      "chunkStart": 3744,
+      "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+      "file": "workers-ts/src/services/waybill/OrderWaybillJobService.ts",
+      "current": {
+        "bytes": 72422,
+        "sha256": "912b2f339d965562b1570ea90606028f54c81036fd0dc7226e8a9130cd72e8dd",
+        "gitBlobSha1": "370d0c32339a2061d1eb1c1ba57bd772e4f02cbd"
+      },
+      "predecessor": {
+        "bytes": 70842,
+        "sha256": "fc3c50e67c795bcfdff91c09cacbb7d9fdc467083c1040c7fb13aa87ca9d8260",
+        "gitBlobSha1": "57ada8fd9e26b99290e1f55f49cfe4dd79fa1442"
+      },
+      "inverseEdits": [
+        {
+          "offset": 11707,
+          "afterBytes": 34,
+          "beforeUtf8": "  actor: WaybillActor,\n"
+        },
+        {
+          "offset": 11837,
+          "afterBytes": 37,
+          "beforeUtf8": "  return values[actor.actorType === \"supplier\"\n"
+        },
+        {
+          "offset": 23342,
+          "afterBytes": 853,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 25117,
+          "afterBytes": 288,
+          "beforeUtf8": "  private async createInTransaction(tx:DbClient,orderReference:string,actor:WaybillActor,input:CreateWaybillInput,requestHash:string,cartSelection:SupplierSplitCartInput[],now:number,binding?:CustomerWaybillBinding) {\n"
+        },
+        {
+          "offset": 27156,
+          "afterBytes": 383,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 27955,
+          "afterBytes": 560,
+          "beforeUtf8": "      const values = actor.actorType === \"supplier\"\n        ? await supplierConfig(tx, actor.supplierId)\n        : await platformConfig(tx,actor.actorType==='customer');\n      if (!enabled(configValue(values, actor, \"open\"))) {\n"
+        },
+        {
+          "offset": 28588,
+          "afterBytes": 63,
+          "beforeUtf8": "      const defaultCarrier = configValue(values, actor, \"id\");\n"
+        },
+        {
+          "offset": 29448,
+          "afterBytes": 50,
+          "beforeUtf8": "        ?? configValue(values, actor, \"temp_id\");\n"
+        },
+        {
+          "offset": 29593,
+          "afterBytes": 50,
+          "beforeUtf8": "        ?? configValue(values, actor, \"to_name\");\n"
+        },
+        {
+          "offset": 29743,
+          "afterBytes": 49,
+          "beforeUtf8": "        ?? configValue(values, actor, \"to_tel\");\n"
+        },
+        {
+          "offset": 29899,
+          "afterBytes": 53,
+          "beforeUtf8": "        ?? configValue(values, actor, \"to_address\");\n"
+        },
+        {
+          "offset": 30093,
+          "afterBytes": 47,
+          "beforeUtf8": "      ) ?? configValue(values, actor, \"siid\");\n"
+        },
+        {
+          "offset": 37370,
+          "afterBytes": 71,
+          "beforeUtf8": "          if(!enabled(configValue(currentConfig,{actorType:'customer',actorId:job.actorId,serviceId:job.actorServiceId},'open')))\n"
+        }
+      ]
+    },
+    {
       "index": 3767,
       "chunkStart": 3744,
       "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
@@ -3498,6 +3699,29 @@
           }
         ]
       }
+    },
+    {
+      "index": 3990,
+      "chunkStart": 3968,
+      "chunkEntriesSha256": "26581aac434308c97565c2819816b033517e7bbf349c5dfa9ccf6e0d17f5b83b",
+      "file": "workers-ts/test/admin-mobile-fulfillment-migration.test.ts",
+      "current": {
+        "bytes": 13250,
+        "sha256": "f5f6d5dd3685f044c851fc0ca670a0d6bd8c405c3b505be43edc4d25c16f5a38",
+        "gitBlobSha1": "9da9501aaddc6ca4b02d16dcb3b21fba2890d07e"
+      },
+      "predecessor": {
+        "bytes": 12505,
+        "sha256": "cdc553c62aed98d1d7a82949b91c2e670f2f7efc9dcc0c4fb692f6e3c4a256d2",
+        "gitBlobSha1": "8c43ecaf60053ae2b45f7e8bbb4938159eae37d9"
+      },
+      "inverseEdits": [
+        {
+          "offset": 11972,
+          "afterBytes": 887,
+          "beforeUtf8": "    expect(fulfillment).toContain(\"SET LOCAL lock_timeout = '2s'\");\n    expect(fulfillment).toContain(\"SET LOCAL statement_timeout = '10s'\");\n"
+        }
+      ]
     },
     {
       "index": 4175,

@@ -97,6 +97,7 @@ import * as AdminLegacyBrokerageRates from '@/controllers/api/v1/AdminLegacyBrok
 import * as AdminLegacyIntegralSettings from '@/controllers/api/v1/AdminLegacyIntegralSettingsController';
 import * as AdminLegacyConfigDefinition from '@/controllers/api/v1/AdminLegacyConfigDefinitionController';
 import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyConfigNavigationController';
+import * as AdminLegacyDispatch from '@/controllers/api/v1/AdminLegacyDispatchController';
 import * as AdminSupplierDeliveryReminder from '@/controllers/api/v1/AdminSupplierDeliveryReminderController';
 import * as AdminLegacyOrderReceipt from '@/controllers/api/v1/AdminLegacyOrderReceiptController';
 import * as AdminLegacyOrderDeletion from '@/controllers/api/v1/AdminLegacyOrderDeletionController';
@@ -729,6 +730,10 @@ adminapiRoutes.get('/order/scan_detail/:id', AdminOfflineOrder.privateResponse, 
 adminapiRoutes.get("/order/chart", adminAuth, AdminCrud.adminOrderChart);
 adminapiRoutes.get("/order/distribution_info", privateExactAdminRead, adminAuth, AdminLegacyOrderPickingSheet.preview);
 adminapiRoutes.get("/order/list", adminAuth, AdminCrud.adminOrderList);
+adminapiRoutes.put("/order/delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.whole);
+adminapiRoutes.put("/order/split_delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.split);
+adminapiRoutes.put("/supplier/order/delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.supplierWhole);
+adminapiRoutes.put("/supplier/order/split_delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.supplierSplit);
 adminapiRoutes.put("/order/deliver_remind/:supplier_id/:id", privateExactAdminWrite, adminAuth, AdminSupplierDeliveryReminder.submit);
 adminapiRoutes.put("/supplier/order/deliver_remind/:supplier_id/:id", privateExactAdminWrite, adminAuth, AdminSupplierDeliveryReminder.submit);
 adminapiRoutes.put("/order/take/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderReceipt.take);

@@ -245,8 +245,15 @@ describe("embedded admin mobile fulfillment migration", () => {
     expect(service).toContain("legacySummarySearch({ kind: \"admin\", adminId }");
     expect(service).not.toContain("fetch(");
     expect(service).not.toContain(".send(");
-    expect(fulfillment).toContain("SET LOCAL lock_timeout = '2s'");
-    expect(fulfillment).toContain("SET LOCAL statement_timeout = '10s'");
+    // Both the whole and split writers must cap unbounded waits without
+    // extending a shorter deadline set by their enclosing operation.
+    for (const block of [fulfillment.slice(fulfillment.indexOf('  async deliver('), fulfillment.indexOf('  async splitCartInfo(')),
+      fulfillment.slice(fulfillment.indexOf('  async splitDelivery('))]) {
+      const locked = block.indexOf('await resolveLockedOrder(');
+      expect(locked).toBeGreaterThan(0);
+      expect(block.slice(0, locked)).toContain("pg_catalog.set_config('lock_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_catalog.pg_settings WHERE name='lock_timeout'),0),2000)::text||'ms',true)");
+      expect(block.slice(0, locked)).toContain("pg_catalog.set_config('statement_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_catalog.pg_settings WHERE name='statement_timeout'),0),10000)::text||'ms',true)");
+    }
     expect(fulfillment).toContain("lockOrderSettlement");
     expect(fulfillment).toContain('.for("update")');
     expect(writeoff).toContain("MAX_ADMIN_LEGACY_SEARCH_RESULTS = 20");

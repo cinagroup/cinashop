@@ -319,10 +319,10 @@ async function supplierConfig(tx: DbClient, supplierId: number): Promise<Record<
 
 function configValue(
   values: Record<string, string>,
-  actor: WaybillActor,
+  scope: "supplier" | "platform",
   suffix: "open" | "id" | "temp_id" | "to_name" | "to_tel" | "to_address" | "siid",
 ): string {
-  return values[actor.actorType === "supplier"
+  return values[scope === "supplier"
     ? `store_config_export_${suffix}`
     : `config_export_${suffix}`] ?? "";
 }
@@ -577,6 +577,20 @@ export class OrderWaybillJobService {
     return result;
   }
 
+  /** Persist only. The calling Admin authority transaction owns the settlement
+   * lock, audit and receipt. The existing scheduled dispatcher sees committed jobs. */
+  async admitAdminDispatch(tx: DbClient, actorId: number, target: { id: number; rootId: number; supplierId: number },
+    input: CreateWaybillInput) {
+    if (Object.hasOwn(tx, '$client')) throw new ValidateException("电子面单需要发货事务");
+    const actor = { actorType: 'admin' as const, actorId };
+    assertActor(actor);
+    const reference = String(positiveInt(target.id, "订单ID"));
+    const canonical = canonicalRequest(reference, input);
+    const requestHash = await sha256(JSON.stringify(canonical));
+    return this.createInTransaction(tx, reference, actor, input, requestHash, canonical.cart_ids,
+      Math.floor(Date.now() / 1000), undefined, target);
+  }
+
   /** Only the customer operation service calls this inside its receipt/order transaction.
    * Queue dispatch happens after that outer commit, never inside admission. */
   async createCustomerInTransaction(tx: DbClient, orderReferenceValue: unknown, actor: CustomerWaybillActor, input: CreateWaybillInput, binding: CustomerWaybillBinding) {
@@ -588,7 +602,8 @@ export class OrderWaybillJobService {
     return this.createInTransaction(tx,orderReference,actor,input,requestHash,canonical.cart_ids as SupplierSplitCartInput[],Math.floor(Date.now()/1000),binding);
   }
 
-  private async createInTransaction(tx:DbClient,orderReference:string,actor:WaybillActor,input:CreateWaybillInput,requestHash:string,cartSelection:SupplierSplitCartInput[],now:number,binding?:CustomerWaybillBinding) {
+  private async createInTransaction(tx:DbClient,orderReference:string,actor:WaybillActor,input:CreateWaybillInput,requestHash:string,cartSelection:SupplierSplitCartInput[],now:number,binding?:CustomerWaybillBinding,
+    adminTarget?: { id: number; rootId: number; supplierId: number }) {
     const key=uuid4(input.request_key ?? input.requestKey);
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`waybill-request:${key}`}))`);
       const prior = await tx.select().from(orderWaybillJob)
@@ -616,6 +631,12 @@ export class OrderWaybillJobService {
       const { root, active } = customerOrder
         ? { root: customerOrder.root, active: customerOrder.order }
         : await resolveActiveOrder(tx, actor, orderReference);
+      if (adminTarget) {
+        if (actor.actorType !== 'admin' || root.id !== adminTarget.rootId || active.id !== adminTarget.id ||
+          active.supplierId !== adminTarget.supplierId || active.storeId || active.productType !== 0)
+          throw new ValidateException("电子面单订单归属已变化");
+        await assertNoConflictingCustomerCityJob(tx, root.id);
+      }
       await assertPresaleDispatchReady(tx, active);
       const activeJobs = await tx.select({ id: orderWaybillJob.id })
         .from(orderWaybillJob).where(and(
@@ -624,13 +645,17 @@ export class OrderWaybillJobService {
         )).limit(1).for("key share");
       if (activeJobs[0]) throw new ValidateException("订单已有进行中的电子面单任务");
 
-      const values = actor.actorType === "supplier"
-        ? await supplierConfig(tx, actor.supplierId)
-        : await platformConfig(tx,actor.actorType==='customer');
-      if (!enabled(configValue(values, actor, "open"))) {
+      // Tenant settings follow the locked parcel. The durable job continues
+      // to name the actual platform administrator, never a supplier principal.
+      const supplierId = actor.actorType === "supplier" ? actor.supplierId : (adminTarget?.supplierId ?? 0);
+      const scope = supplierId > 0 ? "supplier" : "platform";
+      const values = scope === "supplier"
+        ? await supplierConfig(tx, supplierId)
+        : await platformConfig(tx, actor.actorType === 'customer' || !!adminTarget);
+      if (!enabled(configValue(values, scope, "open"))) {
         throw new ValidateException("电子面单尚未启用");
       }
-      const defaultCarrier = configValue(values, actor, "id");
+      const defaultCarrier = configValue(values, scope, "id");
       const carrierId = positiveInt(
         input.carrier_id ?? input.carrierId ?? defaultCarrier,
         "快递公司ID",
@@ -647,18 +672,18 @@ export class OrderWaybillJobService {
       }
       const snapshot = carrierSnapshot(carrier);
       const templateId = optionalText(input.template_id ?? input.templateId, "电子面单模板ID", 255)
-        ?? configValue(values, actor, "temp_id");
+        ?? configValue(values, scope, "temp_id");
       const senderName = optionalText(input.sender_name ?? input.senderName, "发件人", 128)
-        ?? configValue(values, actor, "to_name");
+        ?? configValue(values, scope, "to_name");
       const senderPhone = optionalText(input.sender_phone ?? input.senderPhone, "发件电话", 32)
-        ?? configValue(values, actor, "to_tel");
+        ?? configValue(values, scope, "to_tel");
       const senderAddress = optionalText(input.sender_address ?? input.senderAddress, "发件地址", 255)
-        ?? configValue(values, actor, "to_address");
+        ?? configValue(values, scope, "to_address");
       const cloudPrinterId = optionalText(
         input.cloud_printer_id ?? input.cloudPrinterId,
         "云打印机编号",
         50,
-      ) ?? configValue(values, actor, "siid");
+      ) ?? configValue(values, scope, "siid");
       boundedText(templateId, "电子面单模板ID", 255, 1);
       boundedText(senderName, "发件人", 128, 1);
       boundedText(senderPhone, "发件电话", 32, 5);
@@ -802,7 +827,7 @@ export class OrderWaybillJobService {
           if(!carrier||carrier.code.trim()!==job.carrierCode||carrier.name.trim()!==job.carrierName||JSON.stringify(carrierSnapshot(carrier))!==job.carrierConfig)
             throw new WaybillConfigurationError('手机经营面单快递公司已停用或签发配置已变化');
           const currentConfig=await platformConfig(tx,true);
-          if(!enabled(configValue(currentConfig,{actorType:'customer',actorId:job.actorId,serviceId:job.actorServiceId},'open')))
+          if(!enabled(configValue(currentConfig, 'platform', 'open')))
             throw new WaybillConfigurationError('手机经营电子面单已停用');
         }
         return { job, input: await loadIssueInput(tx, job) };
