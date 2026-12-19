@@ -176,6 +176,34 @@
       ]
     },
     {
+      "index": 2377,
+      "chunkStart": 2368,
+      "chunkEntriesSha256": "ad62069eacbb4431f1c459114e7d8c88a05fd9284ae2a53e6fc22ca4716a9bff",
+      "file": "workers-ts/src/controllers/api/v1/AdminProductCategoryController.ts",
+      "current": {
+        "bytes": 3886,
+        "sha256": "7e5a713c6b84dfeda0c1c05ef73f7d34101cd66e317419f4af6629a75fd522cf",
+        "gitBlobSha1": "fbb7f53e09a55abc76b12fe2eee9e29cd8700b78"
+      },
+      "predecessor": {
+        "bytes": 3562,
+        "sha256": "b88a6de7135e5f34a5719986228722184f94746f74e83a5400434cd2d71df0b8",
+        "gitBlobSha1": "0dbb456081bd993320e1d1c4d0dc8c56e9a983da"
+      },
+      "inverseEdits": [
+        {
+          "offset": 80,
+          "afterBytes": 74,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3636,
+          "afterBytes": 250,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 2378,
       "chunkStart": 2368,
       "chunkEntriesSha256": "ad62069eacbb4431f1c459114e7d8c88a05fd9284ae2a53e6fc22ca4716a9bff",
@@ -1182,6 +1210,34 @@
         {
           "offset": 24452,
           "afterBytes": 257,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 3208,
+      "chunkStart": 3200,
+      "chunkEntriesSha256": "32052d14b6aef8e0046c2e3cce142d312ce3dd8975cae9a25aadb2e5ef5f67ed",
+      "file": "workers-ts/src/services/admin/AdminProductCategoryService.ts",
+      "current": {
+        "bytes": 29860,
+        "sha256": "edf9bc1ad6ab5e105fbe88fc3eb23fdfe26a70ae8c299ca8e63567274635cdbb",
+        "gitBlobSha1": "b8d21ca8c2828b30558cce60f6ea37e577e81022"
+      },
+      "predecessor": {
+        "bytes": 26886,
+        "sha256": "baa65e75570367844d2966fe3f2aed2642f4927f8ee4aade716fc19f4b195aeb",
+        "gitBlobSha1": "14ea7665dcb89f0adee7d93d919390013ecdf8a2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 711,
+          "afterBytes": 266,
+          "beforeUtf8": "import {acquireAdminAuthorityWriteBarrier} from './AdminAuthorityWriteService';\n"
+        },
+        {
+          "offset": 22824,
+          "afterBytes": 2788,
           "beforeUtf8": ""
         }
       ]

@@ -219,23 +219,42 @@ if(orderMembers.length!==orderNames.length || orderMembers.some((row,i)=>{
    ||row.file!=='workers-ts/src/services/order/'+orderNames[i]+'.ts'
    ||row.predecessorCommit!==base.predecessorCommit ||row.predecessorTree!==base.predecessorTree;
 }))throw Error('App chunk 3456 notification scope differs');
+// The category controller and service share two inventory chunks with these
+// three earlier edits. All three checkpoint readers still return native bytes.
+const categoryRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-category-neighbors-20261219.json'));
+if(sha(categoryRaw)!=='69eff2ea81ca7ca28aad16e4f5fff328148b61c5f628622b3d602f8b06edc534')
+ throw Error('App category neighbor proof differs');
+const categoryMembers=immutable(JSON.parse(decodeMembershipAuditBytes(categoryRaw)) as typeof orderMembers);
+const categoryScope=[
+ [2398,2368,'workers-ts/src/controllers/api/v1/AdminRefundOperationController.ts'],
+ [3203,3200,'workers-ts/src/services/admin/AdminPointStatisticService.ts'],
+ [3216,3200,'workers-ts/src/services/admin/AdminProductFictitiousReplyService.ts'],
+] as const;
+if(categoryMembers.length!==categoryScope.length || categoryMembers.some((row,i)=>{
+ const [index,chunk,file]=categoryScope[i];
+ return row.index!==index || row.chunkStart!==chunk || row.file!==file
+   ||row.predecessorCommit!==productProof.predecessorCommit ||row.predecessorTree!==productProof.predecessorTree
+   ||row.current.bytes!==row.checkpoint.bytes ||row.current.sha256!==row.checkpoint.sha256
+   ||row.current.gitBlobSha1!==row.checkpoint.gitBlobSha1;
+}))throw Error('App category neighbor scope differs');
 // The QR visitor projection also needs the prior typed-selection inverse.
 type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='e75d20ee849600aed4b0f6f0319bed815a433ee66c80c96220ba0130d9057716')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='8dff83f1d7ccaee8b1008233523b911627ceedcc9f086a1e4d93a89f65cf0519')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[1855,1975,2311,2317,2330,2345,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3181,3182,3190,3206,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3649,3656,3674,3697,3708,3744,3767,4175,4181,4190,4204,4213,5268,5741,5742]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[1855,1975,2311,2317,2330,2345,2377,2378,2379,2400,2401,2402,2408,2409,2411,2435,2465,3012,3021,3115,3119,3120,3122,3154,3171,3181,3182,3190,3206,3208,3210,3234,3249,3250,3259,3265,3267,3268,3270,3275,3281,3286,3309,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3649,3656,3674,3697,3708,3744,3767,4175,4181,4190,4204,4213,5268,5741,5742]')
  throw Error('App legacy operations historical scope differs');
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? categoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? neighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? orderMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
@@ -364,6 +383,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  const reviewed=edited??cityManifest??reviewedCityTimestamp??config??source;
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
+    edited && categoryMembers.some(row=>row===edited)?'category neighbor':
     edited && neighbors.some(row=>row===edited)?'chunk 3520':
     edited && orderMembers.some(row=>row===edited)?'chunk 3456':
     edited && operationsProof.members.includes(edited)?'legacy operations':

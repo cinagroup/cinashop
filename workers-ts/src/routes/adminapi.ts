@@ -513,6 +513,7 @@ adminapiRoutes.get('/product/category/cascader_list', adminAuth, AdminProductCat
 adminapiRoutes.get('/product/category/cascader_list/:type', adminAuth, AdminProductCategories.cascader);
 adminapiRoutes.get('/product/category/create', adminAuth, AdminProductCategories.createForm);
 adminapiRoutes.post('/product/category', adminAuth, AdminProductCategories.create);
+adminapiRoutes.put('/product/category/set_category/:id', privateExactAdminWrite, adminAuth, AdminProductCategories.quickEdit);
 adminapiRoutes.put('/product/category/set_show/:id/:is_show', adminAuth, AdminProductCategories.setShow);
 adminapiRoutes.get('/product/category/:id', adminAuth, AdminProductCategories.editForm);
 adminapiRoutes.put('/product/category/:id', adminAuth, AdminProductCategories.update);

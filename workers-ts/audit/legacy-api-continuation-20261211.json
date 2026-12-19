@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c422045126d0205a5befb2cbffb9c19d0734e1b43be6d93d82002bfcc2414f2d",
+  "adminRoutesSha256": "560c00485cc5abc07f483051b0d030c16ef0ac55b5237f48031ab6104cb76784",
   "supplierRoutesSha256": "1298f21ac036a75b826f27b00dcfc38e9703ce1417b59ab013a703fc3daafc6d",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3595,
-    "matched": 1641,
-    "executableMatched": 1620,
+    "ts": 3596,
+    "matched": 1642,
+    "executableMatched": 1621,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 247
+    "actionableMissing": 246
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1668,
-        "matched": 934,
-        "executableMatched": 919,
+        "ts": 1669,
+        "matched": 935,
+        "executableMatched": 920,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 219
+        "actionableMissing": 218
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -531,6 +531,7 @@
         "PUT /adminapi/marketing/seckill/time/set_status/:id/:status": "AdminSeckillTime.legacyStatus",
         "PUT /adminapi/order/distribution/:id": "AdminLegacyOrderDistribution.save",
         "PUT /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.save",
+        "PUT /adminapi/product/category/set_category/:id": "AdminProductCategories.quickEdit",
         "PUT /adminapi/product/product/product_show": "AdminLegacyProductSelection.show",
         "PUT /adminapi/product/product/product_unshow": "AdminLegacyProductSelection.hide",
         "PUT /adminapi/product/product/setDeliveryType": "AdminLegacyProductSelection.delivery",
@@ -783,7 +784,6 @@
         "PUT /adminapi/order/split_delivery/:id",
         "PUT /adminapi/order/take/:id",
         "PUT /adminapi/order/write_update/:order_id",
-        "PUT /adminapi/product/category/set_category/:id",
         "PUT /adminapi/product/product/set_product/:id",
         "PUT /adminapi/refund/refund/:id",
         "PUT /adminapi/serve/sms/sign",
@@ -885,7 +885,6 @@
           "POST /adminapi/product/crawl",
           "POST /adminapi/product/crawl/save",
           "POST /adminapi/product/import_erp_product",
-          "PUT /adminapi/product/category/set_category/:id",
           "PUT /adminapi/product/product/set_product/:id"
         ],
         "admin-recharge-legacy-reads.md": [

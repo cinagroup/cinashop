@@ -50,10 +50,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[removeWechat]).toBe('AdminLegacyWechatTemplateWrite.deleteWechat');
   const home = 'PUT /adminapi/diy/set_status/:id';
   expect(ledger.surfaces.admin.addedExecutable[home]).toBe('AdminLegacyDiyHome.activate');
-  expect(additions).toHaveLength(469);
+  const quick = 'PUT /adminapi/product/category/set_category/:id';
+  expect(ledger.surfaces.admin.addedExecutable[quick]).toBe('AdminProductCategories.quickEdit');
+  expect(additions).toHaveLength(470);
   const original = additions.filter(([key]) => key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
-    && key !== removeRoutine && key !== removeWechat && key !== home);
+    && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick);
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');

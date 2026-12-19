@@ -17,7 +17,9 @@ const neighbors = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures
 
 const orders = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-order-notification-predecessors-20261219.json'), 'utf8')) as typeof proof.members;
 
-it.each([...proof.members, ...neighbors, ...orders])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+const categories = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-category-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
+
+it.each([...proof.members, ...neighbors, ...orders, ...categories])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);

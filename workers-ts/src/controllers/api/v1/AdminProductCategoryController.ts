@@ -1,5 +1,6 @@
 import type {Context} from 'hono';
 import type {AppVariables,Env} from '@/env';
+import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import {jsonOk} from '@/utils/json';
 import {ValidateException} from '@/utils/errors';
 import {readBoundedUtf8Text} from '@/utils/request-body';
@@ -27,3 +28,9 @@ export async function remove(c:C){const x=context(c);return jsonOk(c,await x.ser
 export async function modernList(c:C){const x=context(c);return jsonOk(c,await x.service.modernList(x.query,x.actor));}
 export async function modernSave(c:C){const x=context(c);return jsonOk(c,await x.service.modernSave(await body(c),x.actor),'保存成功');}
 export const modernDelete=remove;
+
+export async function quickEdit(c: C) {
+  const { service, actor } = context(c);
+  const data = await legacyWriteBody(c.req.raw, 1024);
+  return jsonOk(c, await service.quickEdit(categoryId(c.req.param('id')), data, actor), '分类修改成功');
+}
