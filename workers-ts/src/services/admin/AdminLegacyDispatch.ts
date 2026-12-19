@@ -9,7 +9,7 @@ import { OrderWaybillJobService } from '@/services/waybill/OrderWaybillJobServic
 import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
 import { loadAdminAuthorityLiveActor, withAdminAuthorityWriteTx,
   type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
-import type { DispatchCommand } from './AdminLegacyDispatchInput';
+import type { DispatchBatch, DispatchCommand } from './AdminLegacyDispatchInput';
 import { changed, lockDispatchParcel, resolveDispatchChannel, verifyPendingParcel, type Parcel } from './AdminLegacyDispatchScope';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
@@ -123,7 +123,8 @@ export function dispatchOrder(container: Container, env: Env, actor: AdminAuthor
 }
 
 async function queueWaybill(tx: DbClient, env: Env, actor: AdminAuthorityActor, row: Parcel, rootId: number,
-  command: DispatchCommand, path: string, prior: (typeof systemLog.$inferSelect)[], sign: (data: unknown) => string) {
+  command: DispatchCommand, path: string, prior: (typeof systemLog.$inferSelect)[], sign: (data: unknown) => string,
+  method: 'PUT' | 'POST' = 'PUT') {
   if (!command.waybill || row.productType !== 0) throw new ValidateException('电子面单仅支持实物快递');
   const { code, ...options } = command.waybill;
   const lookup = async () => {
@@ -160,7 +161,7 @@ async function queueWaybill(tx: DbClient, env: Env, actor: AdminAuthorityActor, 
     });
     const first = await lookup();
     if (created.duplicate || first.id !== created.job.id || first.status !== 'PENDING') throw changed();
-    await recordLegacyMutation(tx, { adminId: actor.id, path, method: 'PUT', page, type, action: first.action });
+    await recordLegacyMutation(tx, { adminId: actor.id, path, method, page, type, action: first.action });
     const saved = await lookup();
     const current = await lockDispatchParcel(tx, env, row.id, command);
     if (saved.action !== first.action || saved.status !== 'PENDING' || current.rootId !== rootId ||
@@ -170,9 +171,56 @@ async function queueWaybill(tx: DbClient, env: Env, actor: AdminAuthorityActor, 
     return { queued: true, duplicate: false, job_id: saved.id, status: saved.status };
   }
   const entry = prior[0];
-  if (prior.length !== 1 || entry.adminId !== actor.id || entry.method !== 'PUT' || entry.page !== page
+  if (prior.length !== 1 || entry.adminId !== actor.id || entry.method !== method || entry.page !== page
     || entry.storeId || entry.merchantId || !entry.action.startsWith('waybill:')) throw changed();
   const saved = await lookup();
   if (entry.action !== saved.action) throw changed();
   return { queued: true, duplicate: true, job_id: saved.id, status: saved.status };
+}
+
+/** Admit all jobs in a single authority transaction. Fulfilment runs only after commit. */
+export function dispatchBatch(container: Container, env: Env, actor: AdminAuthorityActor, batch: DispatchBatch) {
+  const grant = 'order_batch_dispatch.manage';
+  const path = '/order/dispatch/' + batch.request;
+  const sign = (value: unknown) => createHmac('sha256', env.APP_KEY)
+    .update(JSON.stringify([type, actor.id, actor.authVersion, actor.expiresAt, grant, batch, value])).digest('hex');
+  return withAdminAuthorityWriteTx(container, actor, grant, async (tx, live) => {
+    const authorizeBatch = (current: AdminAuthorityLiveActor) => {
+      authorize(current, grant, batch.items[0].command);
+      if (current.level !== 0 && !current.keys.has('order_dispatch.manage'))
+        throw new AuthException('无权执行自营订单发货', ApiErrorCode.ERR_AUTH);
+    };
+    authorizeBatch(live);
+    const logs = (key: string) => tx.select().from(systemLog).where(and(eq(systemLog.type, type), eq(systemLog.path, key)))
+      .limit(2).for('share', { noWait: true });
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${type}),hashtext(${path}))`);
+    const prior = await logs(path);
+    const duplicate = prior.length > 0;
+    const action = 'batch:' + sign(batch.request);
+    if (duplicate && (prior.length !== 1 || prior[0].adminId !== actor.id || prior[0].method !== 'POST'
+      || prior[0].merchantId || prior[0].storeId || prior[0].page !== page || prior[0].action !== action)) throw changed();
+    const visit = async ({ id, command }: DispatchBatch['items'][number], replay: boolean) => {
+      const { row, rootId } = await lockDispatchParcel(tx, env, id, command);
+      const itemPath = '/order/dispatch/' + command.request;
+      const entries = await logs(itemPath);
+      if (entries.length !== Number(replay)) throw changed();
+      const job = await queueWaybill(tx, env, actor, row, rootId, command, itemPath, entries,
+        value => sign([id, command.request, value]), 'POST');
+      if (!duplicate && replay) {
+        if (job.status !== 'PENDING') throw changed();
+        await verifyPendingParcel(tx, row, rootId, command);
+      }
+      return { order_id: id, job_id: job.job_id, status: job.status };
+    };
+    const jobs = [];
+    for (const item of batch.items) jobs.push(await visit(item, duplicate));
+    if (!duplicate) {
+      await recordLegacyMutation(tx, { adminId: actor.id, path, method: 'POST', page, type, action });
+      // A later item or the batch receipt must not invalidate an earlier admission.
+      for (const item of batch.items) await visit(item, true);
+    }
+    authorizeBatch(await loadAdminAuthorityLiveActor(tx, actor, grant));
+    await assertAdminLegacyProductReadDeadline(tx, actor);
+    return { request_key: batch.request, duplicate, queued: true, count: jobs.length, jobs };
+  });
 }

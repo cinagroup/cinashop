@@ -99,13 +99,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   const reminders = ['PUT /adminapi/order/deliver_remind/:supplier_id/:id', 'PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id'];
   for (const key of reminders) expect(ledger.surfaces.admin.addedExecutable[key]).toBe('AdminSupplierDeliveryReminder.submit');
   const dispatch = new Map([
+    ['POST /adminapi/order/other/batch_delivery', 'AdminLegacyDispatch.batch'],
     ['PUT /adminapi/order/delivery/:id', 'AdminLegacyDispatch.whole'],
     ['PUT /adminapi/order/split_delivery/:id', 'AdminLegacyDispatch.split'],
     ['PUT /adminapi/supplier/order/delivery/:id', 'AdminLegacyDispatch.supplierWhole'],
     ['PUT /adminapi/supplier/order/split_delivery/:id', 'AdminLegacyDispatch.supplierSplit'],
   ]);
   for (const [key, handler] of dispatch) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(499);
+  expect(additions).toHaveLength(500);
   const original = additions.filter(([key]) => !dispatch.has(key) && !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup

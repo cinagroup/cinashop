@@ -20,6 +20,15 @@
 
 [隔离测试](../test/admin-legacy-dispatch-http.test.ts)覆盖四条入口、跨域拒绝、余单、金额和商户待结算权益、日志写入后触发器改写子单或父单的回滚、不同仓库配置与幂等重放。测试不调用外部服务。
 
+## 自营自动批量发货
+
+[旧桌面端快照](../audit/delivery-author-source-binding-20261026.json)中 `view/admin/src/api/order.js` 第 452 至 461 行的 `otherBatchDelivery(data)` 直接 POST 表单。第 440 至 449 行的手动批量发货则调用 GET。[旧路由和安装菜单](../audit/pc-base-author-source-binding-20261028.json)中 `route/admin.php` 第 1438 行、`public/install/crmeb.sql` 第 9303 行分别确认自动发货目标和原菜单 891。未找到自动表单完整样本，以下为基于电子面单调度实现的受限协议，不接受任意文件、全选、旧队列编号或外部链接。
+
+- `POST /adminapi/order/other/batch_delivery` 要求平台管理员。普通管理员必须具备 `order.manage`、`waybill.manage`，并直接持有 `order_dispatch.manage` 和 `order_batch_dispatch.manage`。与单笔发货相同，旧菜单编号不能授权。
+- [调用](../src/controllers/api/v1/AdminLegacyDispatchController.ts)使用不超过 8 KiB 的 JSON 对象。批次 UUID v4 由 `Idempotency-Key` 或 `request_key` 提供。`orders` 数组每项传 `id` 和独立的 `request_key`，1 至 10 个不同自营订单主键，所有请求键互异。顶层可指定 `carrier_id`、`delivery_code` 和 `express_temp_id`。每单使用平台发件配置。
+- [受理](../src/services/admin/AdminLegacyDispatch.ts)按主键排序，对每笔整单执行与单笔电子面单一致的权限和包裹核对，每个任务写入单独的回执。批次回执落库后，重新核对全部任务、订单和管理员权限。任一失败整批回滚。相同会话、批次键、逐单键和参数可重试，顺序不同不重复建单。混用单笔和批量回执或修改集合时拒绝。
+- 返回 `request_key, queued, duplicate, count, jobs`，按主键升序给出 `order_id, job_id, status`。受理事务不改变发货状态。提交后的签发、失败与恢复仍由各个任务独立处理，批次回滚保证只适用于本地受理。[测试](../test/admin-legacy-dispatch-http.test.ts)以真实中间件和合成订单覆盖权限、跨域、后续行拒绝、日志写后破坏早期任务及重放。
+
 ## 供应商发货提醒
 
 [路由快照](../audit/legacy-route-authority.json)中第 1442、2455 行的两个 PUT 均指向 `v1.supplier.StoreOrder/deliverRemind`。[旧后台调用](../test/fixtures/php-admin-source/src/api/supplier.js#L88)仅传供应商和订单主键。第一百二十二批采用供应商后台站内提醒，旧资料没有证明外部发送渠道、冷却时间或响应体。回执表示提醒已写入后台，不代表已读、短信或推送送达。
@@ -163,7 +172,7 @@
 | 1356、2473 | `PUT /adminapi/order/split_delivery/:id`<br>`PUT /adminapi/supplier/order/split_delivery/:id` | [可拆商品读取](admin-order-legacy-detail-reads.md)只返回剩余量；[拆单财务](order-split-finance.md)和[供应商分账](supplier-split-ledger.md)要求订单、商品和金额共同守恒。第一百二十四批已接入[平台整单和拆单发货](#平台整单和拆单发货)。 |
 | 1378、1380、2523、2525 | `GET /adminapi/order/distribution/:id`<br>`PUT /adminapi/order/distribution/:id`<br>`GET /adminapi/supplier/order/distribution/:id`<br>`PUT /adminapi/supplier/order/distribution/:id` | [旧供应商配送表单](../test/fixtures/php-admin-source/src/api/supplier.js#L303)确认 GET。[供应商自身修订合同](php-ts-supplier-order-distribution-20261019.md)限制已发货叶子包裹，需 `expected_revision` 及与履约通道匹配的字段。平台代修缺相应的签名范围、部分履约状态、面单与配送员限制，不能借用供应商身份或返回无保存端的表单。 |
 | 1442、2455 | `PUT /adminapi/order/deliver_remind/:supplier_id/:id`<br>`PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id` | 第一百二十二批接入[供应商发货提醒](#供应商发货提醒)。两条入口共用商户订单动态和待办提醒。 |
-| 1436、2501、1438 | `GET /adminapi/order/hand/batch_delivery`<br>`GET /adminapi/supplier/order/hand/batch_delivery`<br>`POST /adminapi/order/other/batch_delivery` | [旧批量页面](../scripts/admin-user-order-frontend-parity-audit.ts#L115)及[历史任务类别](../src/services/system/LegacyRuntimeCatalogService.ts)可证存在批量处理。缺手工 GET 的文件或执行语义、其他批量 POST 的输入格式、逐单授权与失败恢复边界。历史任务不能当成可重新执行的指令。 |
+| 1436、2501、1438 | `GET /adminapi/order/hand/batch_delivery`<br>`GET /adminapi/supplier/order/hand/batch_delivery`<br>`POST /adminapi/order/other/batch_delivery` | [旧批量页面](../scripts/admin-user-order-frontend-parity-audit.ts#L115)及[历史任务类别](../src/services/system/LegacyRuntimeCatalogService.ts)可证存在批量处理。第一百二十五批接入[自营自动批量发货](#自营自动批量发货)。两个手动 GET 的文件格式和执行语义仍待核实。历史任务不能当成可重新执行的指令。 |
 | 1330 | `POST /adminapi/order/shipment_cancel_order/:id` | `shipmentCancelOrder` 不能仅按名称对应同城取消或面单撤销。[面单流程](../src/services/waybill/OrderWaybillJobService.ts)有独立的签发与结果确认。[一号通 SDK](../audit/express-author-source-binding-20261026.json#L70) 第 117 至 125 行使用 `task_id` 和 `order_id`。仍缺本地订单到这两个外部标识的映射、承运商回执、退款费用和超时恢复规则。 |
 | 1450、1451、1452 | `GET /adminapi/order/delivery_order/cancelForm/:id`<br>`POST /adminapi/order/delivery_order/cancel/:id`<br>`DELETE /adminapi/order/delivery_order/:id` | [同城读取](admin-city-delivery-records-legacy-contract.md)中的 ID 是发单尝试记录。[取消复核](admin-city-delivery-cancellation-contract-review-20261001.md)明确渠道的可取消时点、理由与收费方式各异，尚缺锁价、账户、超时恢复与原单状态回退依据。删除另缺在途回调及费用证据保留规则。不能通过隐藏记录实现取消，表单也不能直接给出零费用。 |
 | 1396、2515、1398、1440、2517 | `DELETE /adminapi/order/del/:id`<br>`DELETE /adminapi/supplier/order/del/:id`<br>`POST /adminapi/order/dels`<br>`POST /adminapi/order/batch/del_orders`<br>`POST /adminapi/supplier/order/dels` | [平台详情](admin-order-legacy-detail-reads.md)过滤买家删除与系统删除，[供应商记录](supplier-order-generations.md)的历史可见性不同。两条自营批量 POST 均指向 `del_orders`。第一百一十三批按安装库的平台删除标志和现行取消记录接入[单条和批量平台删除](admin-legacy-order-deletion.md)，仅允许已取消的独立未付单。已付款、拆分单及原 PHP 批次协议仍待核实。 |

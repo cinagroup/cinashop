@@ -20,7 +20,9 @@ const grants = ['order_dispatch.manage', 'order_split_dispatch.manage',
   'supplier_order_dispatch.manage', 'supplier_order_split_dispatch.manage'];
 const manage = 'order.manage', full = [...grants, manage, 'supplier_delivery_reminder.manage'].join(',');
 const printer = full + ',waybill.manage', delegated = printer + ',supplier_directory.view';
-const numeric = manage + ',9871,9872,9873,9874';
+const batchGrant = 'order_batch_dispatch.manage', batchRole = printer + ',' + batchGrant;
+const batchOnly = [manage, batchGrant, 'waybill.manage'].join(','), batchNoPrinter = full + ',' + batchGrant;
+const numeric = manage + ',9871,9872,9873,9874,9875';
 const express = { type: 1, delivery_name: '样本快递', delivery_id: 'LOCAL-125', delivery_code: 'LOCAL' };
 const partial = (id: number) => ({ ...express, cart_ids: [{ cart_id: String(500 + id), cart_num: 1 }] });
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
@@ -28,7 +30,7 @@ beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No external calls'));
   f = await adminLegacyHttp([order, cart, storeOrderStatus, storeOrderRefund, storeOrderRefundPayment, storeOrderInvoice,
     storeOrderPromotions, storeOrderWriteoff, systemSupplier, systemLog, user, expressCompany, deliveryService,
-    outbox, flow, trade, orderWaybillJob, systemConfig, storeConfig], [full, manage, numeric, printer, delegated, ...grants, ...grants.map(k => k + ',' + manage)]);
+    outbox, flow, trade, orderWaybillJob, systemConfig, storeConfig], [full, manage, numeric, printer, delegated, batchRole, batchOnly, batchNoPrinter, ...grants, ...grants.map(k => k + ',' + manage)]);
   session.mockReturnValue(f.session);
   await f.exec(INVOICE_EVIDENCE_SQL);
   await f.exec(`CREATE UNIQUE INDEX dispatch_notice ON store_order_outbox(event_key);
@@ -40,6 +42,8 @@ beforeAll(async () => {
   await f.db.insert(systemSupplier).values({ id: 7, supplierName: '样本商家', isShow: 1 });
   await f.db.insert(systemMenus).values(paths.map((path, i) => ({ id: 9871 + i, type: 1, access: 1, authType: 2,
     methods: 'PUT', uniqueAuth: grants[i], apiUrl: path.slice(10) + '<id>' })));
+  await f.db.insert(systemMenus).values({ id: 9875, type: 1, access: 1, authType: 2, methods: 'POST',
+    uniqueAuth: batchGrant, apiUrl: 'order/other/batch_delivery' });
 }, 30000);
 afterAll(async () => {
   try { expect(fetch).not.toHaveBeenCalled(); expect(f.session.close).toHaveBeenCalledTimes(session.mock.calls.length); }
@@ -243,4 +247,54 @@ it('queues electronic labels under the real admin with merchant-specific setting
     expect(await current(id)).toMatchObject({ status: 0, pid: 0, deliveryType: '' });
     expect(await f.db.select().from(outbox).where(eq(outbox.aggregateId, id))).toEqual([]);
   }
+});
+
+it('admits automatic batches atomically and binds the unordered set to the actor and each separate job', async () => {
+  const endpoint = '/adminapi/order/other/batch_delivery';
+  expect(requiredAdminPermission('POST', endpoint)).toBe('order_batch_dispatch.manage');
+  const options = { open: '1', id: '1', temp_id: 'BATCH', to_name: '平台仓库', to_tel: '13900000077', to_address: '平台发件地址' };
+  await f.db.delete(systemConfig);
+  await f.db.insert(systemConfig).values(Object.entries(options).map(([field, value]) =>
+    ({ menuName: 'config_export_' + field, value, isStore: 0 })));
+  await seed(60);
+  await seed(61);
+  await seed(62, 7);
+  const item = (id: number) => ({ id, request_key: crypto.randomUUID() });
+  const orders = [item(61), item(60)], request = crypto.randomUUID();
+  const post = async (items: unknown[], role = batchRole, key = request, extra = {}) =>
+    (await f.request(endpoint, role, 'POST', JSON.stringify({ orders: items, delivery_code: 'LOCAL', ...extra }),
+      { 'Idempotency-Key': key })).json<Result>();
+  const state = async () => ({
+    jobs: await f.db.select().from(orderWaybillJob).orderBy(orderWaybillJob.id),
+    log: await f.db.select().from(systemLog).orderBy(systemLog.id),
+  });
+  const before = await state();
+  for (const role of [printer, batchOnly, batchNoPrinter, numeric])
+    expect((await post(orders, role)).status).toBe(ApiErrorCode.ERR_AUTH);
+  for (const items of [[], [...orders, item(60)], [orders[0], { ...orders[0], id: 60 }],
+    [{ id: 60 }], [{ ...orders[0], request_key: request }], [{ ...orders[0], supplier_id: 7 }],
+    Array.from({ length: 11 }, (_, i) => item(60 + i))]) expect((await post(items)).status).toBe(400);
+  expect((await post(orders, batchRole, request, { all: true })).status).toBe(400);
+  expect((await post([orders[1], item(62)])).status).toBe(404);
+  expect(await state()).toEqual(before);
+  await f.exec(`CREATE FUNCTION corrupt_first_job() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN IF NEW.action LIKE 'batch:%' THEN UPDATE order_waybill_job SET sender_name='changed' WHERE order_id=60;
+    END IF; RETURN NEW; END $$;
+    CREATE TRIGGER corrupt_first_job AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION corrupt_first_job()`);
+  try {
+    expect((await post(orders)).status).toBe(409);
+    expect(await state()).toEqual(before);
+  } finally { await f.exec('DROP TRIGGER corrupt_first_job ON system_log; DROP FUNCTION corrupt_first_job()'); }
+  const result = await post(orders);
+  expect(result).toMatchObject({ status: 200, data: { queued: true, count: 2, duplicate: false, request_key: request,
+    jobs: [60, 61].map(order_id => ({ order_id, job_id: expect.any(Number), status: 'PENDING' })) } });
+  const committed = await state();
+  expect(committed.jobs).toHaveLength(before.jobs.length + 2);
+  expect(committed.log.slice(-3).map(row => row.method)).toEqual(['POST', 'POST', 'POST']);
+  expect(await post([...orders].reverse())).toMatchObject({ status: 200, data: { ...result.data, duplicate: true } });
+  expect((await post([orders[0]])).status).toBe(409);
+  expect((await post(orders, batchRole, crypto.randomUUID())).status).toBe(409);
+  expect((await submit(paths[0] + '61', { type: 1, express_record_type: 2 }, batchRole, orders[0].request_key)).status).toBe(409);
+  expect(await state()).toEqual(committed);
+  for (const id of [60, 61, 62]) expect((await current(id)).status).toBe(0);
 });

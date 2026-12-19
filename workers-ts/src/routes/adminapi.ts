@@ -730,6 +730,7 @@ adminapiRoutes.get('/order/scan_detail/:id', AdminOfflineOrder.privateResponse, 
 adminapiRoutes.get("/order/chart", adminAuth, AdminCrud.adminOrderChart);
 adminapiRoutes.get("/order/distribution_info", privateExactAdminRead, adminAuth, AdminLegacyOrderPickingSheet.preview);
 adminapiRoutes.get("/order/list", adminAuth, AdminCrud.adminOrderList);
+adminapiRoutes.post("/order/other/batch_delivery", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.batch);
 adminapiRoutes.put("/order/delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.whole);
 adminapiRoutes.put("/order/split_delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.split);
 adminapiRoutes.put("/supplier/order/delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.supplierWhole);

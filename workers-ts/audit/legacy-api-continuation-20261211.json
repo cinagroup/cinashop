@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4730d672018fa2a77e4930e9a5ce9e1010a3296476caba1d9e8589d1ca8f5891",
+  "adminRoutesSha256": "44e1615ac9769c7748d226360b0b3ba0b3a4247a62362236535b94e708c4fb0d",
   "supplierRoutesSha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3629,
-    "matched": 1673,
-    "executableMatched": 1652,
+    "ts": 3630,
+    "matched": 1674,
+    "executableMatched": 1653,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 215
+    "actionableMissing": 214
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1698,
-        "matched": 962,
-        "executableMatched": 947,
+        "ts": 1699,
+        "matched": 963,
+        "executableMatched": 948,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 191
+        "actionableMissing": 190
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -483,6 +483,7 @@
         "POST /adminapi/order/batch/del_orders": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/dels": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
+        "POST /adminapi/order/other/batch_delivery": "AdminLegacyDispatch.batch",
         "POST /adminapi/order/price": "AdminLegacyMerchantShipment.price",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
         "POST /adminapi/setting/config/user/:type": "AdminLegacyUserSettings.save",
@@ -751,7 +752,6 @@
         "POST /adminapi/notify/sms/temp",
         "POST /adminapi/order/delivery_order/cancel/:id",
         "POST /adminapi/order/open/refund/:id",
-        "POST /adminapi/order/other/batch_delivery",
         "POST /adminapi/order/pay_offline/:id",
         "POST /adminapi/order/shipment_cancel_order/:id",
         "POST /adminapi/order/write",
@@ -918,7 +918,6 @@
           "GET /adminapi/supplier/supplier/login/:id",
           "POST /adminapi/order/delivery_order/cancel/:id",
           "POST /adminapi/order/open/refund/:id",
-          "POST /adminapi/order/other/batch_delivery",
           "POST /adminapi/order/pay_offline/:id",
           "POST /adminapi/order/shipment_cancel_order/:id",
           "POST /adminapi/order/write",

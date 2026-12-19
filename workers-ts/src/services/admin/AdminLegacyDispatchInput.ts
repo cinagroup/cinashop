@@ -68,3 +68,24 @@ export function dispatchInput(body: Record<string, unknown>, header: string | nu
   return { request, supplier, supplierId, split, input, carts, waybill };
 }
 export type DispatchCommand = ReturnType<typeof dispatchInput>;
+
+export function batchDispatchInput(body: Record<string, unknown>, header: string | null) {
+  const request = normalizeOutRequestKey(header ?? body.request_key);
+  if (body.request_key !== undefined && normalizeOutRequestKey(body.request_key) !== request) throw invalid();
+  const { orders, request_key: _, ...options } = body;
+  if (Object.keys(options).some(key => !['carrier_id', 'delivery_code', 'express_temp_id'].includes(key))
+    || !Array.isArray(orders) || !orders.length || orders.length > 10) throw invalid();
+  const keys = new Set([request]), ids = new Set<number>();
+  const items = orders.map(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item) ||
+      Object.keys(item).some(key => !['id', 'request_key'].includes(key))) throw invalid();
+    const id = positive(item.id);
+    const command = dispatchInput({ ...options, type: 1, express_record_type: 2, request_key: item.request_key }, null, false, false);
+    if (keys.has(command.request) || ids.has(id)) throw invalid();
+    keys.add(command.request);
+    ids.add(id);
+    return { id, command };
+  });
+  return { request, items: items.sort((a, b) => a.id - b.id) };
+}
+export type DispatchBatch = ReturnType<typeof batchDispatchInput>;
