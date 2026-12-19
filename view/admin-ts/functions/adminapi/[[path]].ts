@@ -12,7 +12,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const target = (context.env.WORKERS_API ?? WORKERS_API).replace(/\/$/, "");
   const url = new URL(context.request.url);
   // /adminapi/config/list → /api/admin/config/list
-  const apiPath = url.pathname.replace(/^\/adminapi/, "/api/admin");
+  // The public challenge handlers belong to the legacy Admin router.
+  const apiPath = ["/adminapi/ajcaptcha", "/adminapi/ajcheck", "/adminapi/is_captcha"].includes(url.pathname)
+    ? url.pathname : url.pathname.replace(/^\/adminapi/, "/api/admin");
   const targetUrl = `${target}${apiPath}${url.search}`;
 
   const headers = new Headers(context.request.headers);

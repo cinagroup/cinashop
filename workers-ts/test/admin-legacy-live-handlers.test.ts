@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import * as AdminScan from '@/controllers/api/v1/AdminScanUploadController';
+import * as AdminLoginCaptcha from '@/controllers/api/v1/AdminLoginCaptchaController';
+import { privateExactAdminWrite } from '@/middleware/private-exact-admin-write';
 import { info as loginInfo } from '@/controllers/api/v1/AdminLoginBrandingController';
 import { privateExactAdminRead } from '@/middleware/private-exact-admin-read';
 import { readFileSync } from 'node:fs';
@@ -26,7 +28,8 @@ const targets = new Map([
 // separate exact handler chains. Every other operation requires adminAuth.
 const phone = 'POST /adminapi/file/scan/upload';
 const branding = 'GET /adminapi/login/info';
-const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads, ...ledger.adminSupportingUploads }).filter(([key]) => key !== branding && key !== phone);
+const puzzleRoutes = new Set(['GET /adminapi/ajcaptcha','POST /adminapi/ajcheck']);
+const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads, ...ledger.adminSupportingUploads }).filter(([key]) => key !== branding && key !== phone && !puzzleRoutes.has(key));
 it('keeps all 454 protected actions and binds only the exact public login display read', () => {
   const daily = 'GET /adminapi/work/group_chat/statisticsList';
   expect(ledger.surfaces.admin.addedExecutable[daily]).toBe('AdminWorkHistory.statisticsList');
@@ -253,6 +256,16 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');
+  for (const [method,path,handler,guard] of [
+    ['GET','/ajcaptcha','challenge',privateExactAdminRead],
+    ['POST','/ajcheck','verify',privateExactAdminWrite],
+    ['POST','/is_captcha','enabled',privateExactAdminWrite],
+  ] as const) {
+    const key = method + ' /adminapi' + path;
+    if (path !== '/is_captcha') expect(ledger.surfaces.admin.addedExecutable[key]).toBe('AdminLoginCaptcha.'+handler);
+    expect(adminapiRoutes.routes.filter(row=>row.path===path).map(row=>[row.method,row.handler]))
+      .toStrictEqual([[method,guard],[method,AdminLoginCaptcha[handler]]]);
+  }
   expect(ledger.surfaces.admin.addedExecutable[branding]).toBe('AdminLoginBranding.info');
   const routes = adminapiRoutes.routes.filter(row => row.path === '/login/info');
   expect(routes.map(row => [row.method, row.handler])).toStrictEqual([['GET',privateExactAdminRead],['GET',loginInfo]]);

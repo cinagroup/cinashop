@@ -53,12 +53,13 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     const previous = projectReviewedRouteTailReportSource(name, Buffer.from(value));
     return typeof value === 'string' ? new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(previous) : previous;
   }
-  // Both parents retained the October video client. Check the new bytes
-  // and reverse the grant integration before the dated presentation edits.
-  if (name === 'view/admin-ts/src/components/ProductVideoUploader.vue' ||
+  // Both parents retained the same video and login clients. Validate the
+  // complete new files before restoring grant and login proof handling.
+  if (name === 'view/admin-ts/src/stores/auth.ts' ||
+      name === 'view/admin-ts/src/components/ProductVideoUploader.vue' ||
       name === 'view/admin-ts/src/api/productVideoUpload.ts') {
     if (binding.parents[parent].sources[name] || binding.checkpoint_accepted_author.sources[name])
-      throw Error('Video client unexpectedly has a merge inverse');
+      throw Error('Login or video client unexpectedly has a merge inverse');
     const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
     const previous = projectAdminLegacyOperationsPredecessor(name, physical);
     return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');

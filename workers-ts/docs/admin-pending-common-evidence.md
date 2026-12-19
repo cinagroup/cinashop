@@ -48,3 +48,12 @@
 * [GET /adminapi/login/info](../src/controllers/api/v1/AdminLoginBrandingController.ts) 不要求登录，不消费会话或签发登录凭据。HEAD 同权。拒绝查询、正文、目标账号和商户选择，不接受写方法。响应禁止缓存。
 * 单条只读查询仅取平台的六个展示配置，按排序和 ID 降序取各键首条。`site_name` 限 100 字，`login_logo`、`site_logo_square`、`ico_path` 为单项图片，`admin_login_slide` 去重后最多五张。`site_url` 只用于旧图片路径的站点来源。仅规范附件编号由现有[附件服务](../src/services/system/AttachmentService.ts)签名。禁用外部调用，不允许请求选择或签名资源。缺少合法展示值返回空串或空列表，查询或签名失败返回 503。
 * [HTTP 测试](../test/admin-login-branding-http.test.ts)使用合成配置验证门店隔离、重复配置、无效素材、额外输入和签名失败。[鉴权测试](../test/admin-legacy-live-handlers.test.ts)固定新增公开路径、方法和处理器，并保留此前 454 条受保护入口的整体摘要、身份中间件和无凭证拒绝断言。该读取不决定是否需要滑块、短信或其他登录验证。
+
+## 平台登录滑块
+
+旧路由第 26、28、30 行和[旧调用](../test/fixtures/php-admin-source/src/api/common.js)能证明公开 GET `ajcaptcha`、POST `ajcheck` 和 POST `is_captcha` 的用途及方法。未取得完整旧报文及加密插件协议。以下为[登录页](../../view/admin-ts/src/pages/Login.vue)和[新调用端](../../view/admin-ts/src/api/loginCaptcha.ts)共同采用的合同。旧端需适配。只新增前两项，策略接口原已注册，本次修正固定关闭的行为。
+
+* 未设置 `ADMIN_LOGIN_CAPTCHA` 或值为 `off` 时，策略返回 `is_captcha: false`，保留原密码登录。值为 `blockPuzzle` 时启用。其他配置值拒绝请求。前端在策略加载成功前不提交凭据，失败可重试。服务端对 `/adminapi/login` 和 `/api/admin/login` 都独立执行策略，保留既有来源、账号限流和密码验证。
+* GET 只接受 `captchaType=blockPuzzle` 和 `clientUid`（小写 UUID v4），返回挑战令牌和两张本地生成的 PNG，坐标基准宽 310、高 155，滑片宽 48。POST 校验只接受 1024 字节内的 JSON，字段为 `captchaType`、`clientUid`、`token`、`account`、`pointJson`。坐标为序列化的对象，横向整数容差 3 像素，纵向为 0。校验请求不携带密码。
+* 签发和校验按来源各限每分钟 12 次。挑战有效期 120 秒，取得挑战后即使坐标错误也消耗该次机会。成功产生的 `captchaVerification` 在 60 秒内通过 `X-Login-Captcha` 交给密码登录，密码错误也需重新验证。Redis 使用带过期时间的条件写入及原子取删，密钥摘要绑定来源、浏览器标识及随机令牌，登录凭据另绑定去除首尾空白的账号。存储或限流故障时不放行。该滑块是额外的交互校验，不替代密码或多因素认证。
+* [合成测试](../test/admin-login-captcha-http.test.ts)覆盖两条登录入口、过期、并发、跨浏览器和账号、PNG 解压、失败边界及 Pages 转发。未接入真实账号、缓存或外部服务。供应商与商城沿用各自策略。

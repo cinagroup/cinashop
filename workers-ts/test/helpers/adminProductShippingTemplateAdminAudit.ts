@@ -76,10 +76,21 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 913006, sha256: '08de9c053099cf4cdc491c7abfa3715e9717bc60fcea18bb84519dbe4219093f',
-    gitBlobSha1: '12eb184384325381877c3c057f5d37b674b31773',
+    bytes: 914614, sha256: '307a726bc953b64cedca535da4221f38ba020b7600c238bc662a4d6152381f02',
+    gitBlobSha1: 'f5448a89f6ab64a24c789299549feaf516681f18',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
+  const handlers = report.calls.filter(row=>row.source===captchaClient).map(row=>row.matchedHandler);
+  const policies = report.backend.registeredRoutes.filter(row=>row.path==='/is_captcha');
+  if (handlers.join(',') !== 'AdminLoginCaptcha.enabled,AdminLoginCaptcha.challenge,AdminLoginCaptcha.verify,AdminController.adminLogin'
+    || report.frontendSources.filter(row=>row.file===captchaClient).length!==1
+    || policies.length!==1 || policies[0].method!=='POST' || policies[0].handler!=='AdminLoginCaptcha.enabled')
+    throw Error('Admin login puzzle bindings differ');
+  policies[0].handler = '(c) =>\n  c.json({ status: 200, msg: "ok", data: { is_captcha: false } })';
+  report.calls = report.calls.filter(row=>row.source!==captchaClient);
+  report.frontendSources = report.frontendSources.filter(row=>row.file!==captchaClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 4;
   const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
   const packageCalls = report.calls.filter(row => row.source === routineClient);
   if (packageCalls.length !== 2 || packageCalls[0].matchedHandler !== 'AdminRoutinePackage.info'

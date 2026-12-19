@@ -22,6 +22,7 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
   const cacheClient = 'view/admin-ts/src/api/systemCache.ts';
   const saveClient = 'view/admin-ts/src/api/productCollectionSave.ts';
@@ -36,7 +37,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -51,6 +52,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === captchaClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior login puzzle client');
+      verifyMembershipImage(bytes, { bytes: 1920, sha256: '8f293de3d3f35d87cb95356e025ff797f8f27ed760a420bda46e0dd02c8b2f5b',
+        gitBlobSha1: '96e5cf5cd1985bad356c35723840ad2ec67f5464' });
+      continue;
+    }
     if (file === routineClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior routine package client');
       verifyMembershipImage(bytes, { bytes: 2118, sha256: 'e87ade851dda526975fc568858124f8e1a8195b2de5b0a22d35589f611bdd633',
@@ -146,7 +153,7 @@ function stageInputs(stage: string) {
     }
     const source = ['view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
       'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue',
-      'view/admin-ts/src/pages/config/CommerceSettings.vue'].includes(file)
+      'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue'].includes(file)
       ? Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(bytes))) : bytes;
     let content: Buffer = restoreWorkHistoryAdminInput(file, source);
     const old = dated.get(file), change = changes.get(file);

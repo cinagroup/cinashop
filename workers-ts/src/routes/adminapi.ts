@@ -91,6 +91,7 @@ import * as AdminLegacyOrderExport from '@/controllers/api/v1/AdminLegacyOrderEx
 import * as AdminDivisionOrderExport from '@/controllers/api/v1/AdminDivisionOrderExportController';
 import * as AdminLegacyLogout from '@/controllers/api/v1/AdminLegacyLogoutController';
 import * as AdminCopyrightSettings from '@/controllers/api/v1/AdminCopyrightSettingsController';
+import * as AdminLoginCaptcha from "@/controllers/api/v1/AdminLoginCaptchaController";
 import * as AdminLoginBranding from '@/controllers/api/v1/AdminLoginBrandingController';
 import * as AdminLegacyHeader from '@/controllers/api/v1/AdminLegacyHeaderController';
 import * as AdminConfigImage from '@/controllers/api/v1/AdminConfigImageController';
@@ -345,10 +346,9 @@ for (const path of ['/product/generate_attr/*', '/product/product/:id', '/produc
 // ─── 登录 (无 auth) ─────────────────────────────────────────
 adminapiRoutes.post("/login", AdminController.adminLogin);
 adminapiRoutes.get("/login/info", privateExactAdminRead, AdminLoginBranding.info);
-// 是否启用滑块验证码 (返回 false 则前端跳过滑块直接登录)
-adminapiRoutes.post("/is_captcha", (c) =>
-  c.json({ status: 200, msg: "ok", data: { is_captcha: false } }),
-);
+adminapiRoutes.post("/is_captcha", privateExactAdminWrite, AdminLoginCaptcha.enabled);
+adminapiRoutes.get("/ajcaptcha", privateExactAdminRead, AdminLoginCaptcha.challenge);
+adminapiRoutes.post("/ajcheck", privateExactAdminWrite, AdminLoginCaptcha.verify);
 
 // ─── Dashboard (admin auth) ─────────────────────────────────
 adminapiRoutes.get("/home/header", adminAuth, AdminController.adminHomeHeader);

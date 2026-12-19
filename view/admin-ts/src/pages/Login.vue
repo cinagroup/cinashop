@@ -34,7 +34,22 @@
                 <template #prefix><el-icon><Lock /></el-icon></template>
               </el-input>
             </el-form-item>
+            <div v-if="puzzle" class="puzzle">
+              <div class="scene">
+                <img :src="'data:image/png;base64,' + puzzle.originalImageBase64" alt="拼图背景" />
+                <img :src="'data:image/png;base64,' + puzzle.jigsawImageBase64" alt=""
+                  :style="{ left: offset / 310 * 100 + '%' }" class="piece" />
+              </div>
+              <label>拖动滑块，让拼图与缺口对齐
+                <input v-model.number="offset" type="range" min="0" max="262" step="1" :disabled="loading" />
+              </label>
+            </div>
+            <div v-if="policyError || puzzle" class="refresh">
+              <span role="alert">{{ policyError }}</span>
+              <el-button link :disabled="loading" @click="refresh">{{ puzzle ? "换一张" : "重试" }}</el-button>
+            </div>
             <el-button
+              :disabled="!ready"
               type="primary"
               size="large"
               class="submit-btn"
@@ -52,7 +67,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, reactive } from "vue";
+import { captchaEnabled, getPuzzle, verifyPuzzle, type Puzzle } from "@/api/loginCaptcha";
+import { onBeforeUnmount, onMounted, ref, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { useAuthStore } from "@/stores/auth";
@@ -78,15 +94,49 @@ onMounted(async () => {
   }
 });
 
+const ready = ref(false);
+const policyError = ref("");
+const puzzle = ref<Puzzle>();
+const offset = ref(0);
+const controller = new AbortController();
+const { signal } = controller;
+onBeforeUnmount(() => controller.abort());
+let clientUid = "";
+async function refresh() {
+  ready.value = false;
+  loading.value = true;
+  puzzle.value = undefined;
+  offset.value = 0;
+  policyError.value = "";
+  try {
+    if (await captchaEnabled(signal)) {
+      clientUid = crypto.randomUUID();
+      puzzle.value = await getPuzzle(clientUid, signal);
+    }
+    ready.value = true;
+  } catch {
+    policyError.value = "登录验证加载失败";
+  } finally {
+    loading.value = false;
+  }
+}
+onMounted(refresh);
+
 async function handleLogin() {
-  if (!form.account || !form.pwd) return ElMessage.error("请输入账号和密码");
+  if (!ready.value || loading.value) return;
+  const { account, pwd } = form;
+  if (!account.trim() || !pwd) return ElMessage.error("请输入账号和密码");
   loading.value = true;
   try {
-    await authStore.login(form.account, form.pwd);
+    const proof = puzzle.value ? await verifyPuzzle(clientUid, puzzle.value.token, account, offset.value, signal) : undefined;
+    if (signal.aborted) return;
+    await authStore.login(account, pwd, proof);
     ElMessage.success("登录成功");
     router.push("/dashboard");
   } catch (e) {
+    if (signal.aborted) return;
     ElMessage.error(e instanceof Error ? e.message : "登录失败");
+    await refresh();
   } finally {
     loading.value = false;
   }
@@ -94,6 +144,11 @@ async function handleLogin() {
 </script>
 
 <style scoped>
+.puzzle { width: min(310px, 100%); margin: 0 auto; font-size: 14px; }
+.scene { position: relative; aspect-ratio: 2; margin-bottom: 8px; }
+.scene img, .puzzle input { width: 100%; margin: 0; }
+.scene .piece { position: absolute; top: 0; width: 15.483871%; }
+.refresh { display: flex; justify-content: space-between; margin-bottom: 12px; color: #a42323; }
 /* Adapt the original PHP account layout to the current Vue 3 form. */
 .login-page {
   min-height:100vh;

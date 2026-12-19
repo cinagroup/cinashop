@@ -222,7 +222,13 @@ it('verifies every new executable Admin operation against the frozen authority a
     }
     expect(paths.has(key), key).toBe(false);
     expect(original.some(row => row.method === route.method && row.path === route.path)).toBe(false);
-    if (key === 'GET /adminapi/login/info') {
+    if (key === 'GET /adminapi/ajcaptcha' || key === 'POST /adminapi/ajcheck') {
+      const get = route.method === 'GET';
+      expect(route.handler).toBe(get ? 'AdminLoginCaptcha.challenge' : 'AdminLoginCaptcha.verify');
+      expect(physical[route.line - 1]).toBe(get
+        ? 'adminapiRoutes.get("/ajcaptcha", privateExactAdminRead, AdminLoginCaptcha.challenge);'
+        : 'adminapiRoutes.post("/ajcheck", privateExactAdminWrite, AdminLoginCaptcha.verify);');
+    } else if (key === 'GET /adminapi/login/info') {
       expect(route.handler).toBe('AdminLoginBranding.info');
       expect(physical[route.line - 1]).toBe('adminapiRoutes.get("/login/info", privateExactAdminRead, AdminLoginBranding.info);');
     } else if (key === 'POST /adminapi/file/scan/upload') {
@@ -276,7 +282,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('9904286f490bda6e8ce36ee51d64c1bbf83dfa7fa4911c8b732aa5c3eb3ee0b8');
+  expect(sha(prior)).toBe('77440e71cd1815c8073d9f42d7f5783df93fbf376fdea78563c6504379ca6642');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +296,25 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
+  expect(current.counts).toStrictEqual({ callSites: 865, pathVariants: 903, registered: 903, executable: 903,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === captchaClient)).toStrictEqual([
+    {file:captchaClient,sha256:sha(readFileSync(resolve(root,captchaClient)))},
+  ]);
+  expect(current.calls.filter(row => row.source === captchaClient)).toStrictEqual([
+    ['POST','/is_captcha',12,'AdminLoginCaptcha.enabled'],
+    ['GET','/ajcaptcha',20,'AdminLoginCaptcha.challenge'],
+    ['POST','/ajcheck',29,'AdminLoginCaptcha.verify'],
+    ['POST','/login',39,'AdminController.adminLogin'],
+  ].map(([method,path,line,matchedHandler])=>({method,path,line,matchedRoute:path,matchedHandler,
+    source:captchaClient,registered:true,availability:'executable'})));
+  const policies = current.backend.registeredRoutes.filter(row=>row.path==='/is_captcha');
+  expect(policies).toMatchObject([{method:'POST',handler:'AdminLoginCaptcha.enabled',availability:'executable'}]);
+  policies[0]!.handler = '(c) =>\n  c.json({ status: 200, msg: "ok", data: { is_captcha: false } })';
+  current.calls = current.calls.filter(row=>row.source!==captchaClient);
+  current.frontendSources = current.frontendSources.filter(row=>row.file!==captchaClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key] -= 4;
   const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
   expect(current.counts).toStrictEqual({ callSites: 861, pathVariants: 899, registered: 899, executable: 899,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

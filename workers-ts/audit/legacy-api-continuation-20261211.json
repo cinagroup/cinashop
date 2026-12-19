@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "bd5080243f28424df752978215505a38196a46b118ddaaab64cf34349adc6105",
+  "adminRoutesSha256": "d7e4a4fce9ea11fef6ebb50cf81ac4f2f994f146efdf9064ab1ab5b1bf5e09e6",
   "supplierRoutesSha256": "eea40a4c55b91aa9f7ff8212db6c7a5e5333c63ccaa49ec4318ee99b77a831da",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3696,
-    "matched": 1739,
-    "executableMatched": 1718,
+    "ts": 3698,
+    "matched": 1741,
+    "executableMatched": 1720,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 149
+    "actionableMissing": 147
   },
   "adminClient": {
-    "callSites": 861,
-    "pathVariants": 899,
-    "registered": 899,
-    "executable": 899,
+    "callSites": 865,
+    "pathVariants": 903,
+    "registered": 903,
+    "executable": 903,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1758,
-        "matched": 1021,
-        "executableMatched": 1006,
+        "ts": 1760,
+        "matched": 1023,
+        "executableMatched": 1008,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 132
+        "actionableMissing": 130
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -170,6 +170,7 @@
         "GET /adminapi/agent/stair/order/statistics": "AdminPromoterDirectory.orderStatistics",
         "GET /adminapi/agent/stair/statistics": "AdminPromoterDirectory.stairStatistics",
         "GET /adminapi/agent/statistics": "AdminPromoterDirectory.statistics",
+        "GET /adminapi/ajcaptcha": "AdminLoginCaptcha.challenge",
         "GET /adminapi/app/feedback": "CustomerServiceCatalogController.legacyFeedbackList",
         "GET /adminapi/app/feedback/:id/edit": "CustomerServiceCatalogController.legacyFeedbackEdit",
         "GET /adminapi/app/routine": "AdminLegacyWechatTemplate.routineList",
@@ -482,6 +483,7 @@
         "GET /adminapi/work/welcome/:id": "AdminWelcomeRead.detail",
         "POST /adminapi/agent/config/save_basics": "AdminLegacyBrokerageRates.save",
         "POST /adminapi/agent/give_level": "AdminLegacyAgentLevelGift.save",
+        "POST /adminapi/ajcheck": "AdminLoginCaptcha.verify",
         "POST /adminapi/app/routine": "AdminLegacyWechatTemplateWrite.createRoutine",
         "POST /adminapi/app/routine/download": "AdminRoutinePackage.download",
         "POST /adminapi/app/wechat/kefu": "AdminServiceDirectory.create",
@@ -690,7 +692,6 @@
         "DELETE /adminapi/user/user_level/delete_task/:id",
         "DELETE /adminapi/work/group_template_chat/:id",
         "GET /adminapi/agent/promoter/mode/:type",
-        "GET /adminapi/ajcaptcha",
         "GET /adminapi/app/routine/syncSubscribe",
         "GET /adminapi/app/wechat/code_reply/:id",
         "GET /adminapi/app/wechat/kefu/chat_list",
@@ -750,7 +751,6 @@
         "GET /adminapi/user/user/syncUsers",
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/task/:level_id",
-        "POST /adminapi/ajcheck",
         "POST /adminapi/app/wechat/card",
         "POST /adminapi/app/wechat/push",
         "POST /adminapi/auth_apply",
@@ -867,7 +867,6 @@
         ],
         "admin-pending-common-evidence.md": [
           "DELETE /adminapi/live/goods/del/:id",
-          "GET /adminapi/ajcaptcha",
           "GET /adminapi/auth",
           "GET /adminapi/backup/download",
           "GET /adminapi/captcha_pro",
@@ -881,7 +880,6 @@
           "GET /adminapi/live/goods/audit/:id",
           "GET /adminapi/live/goods/resestAudit/:id",
           "GET /adminapi/r",
-          "POST /adminapi/ajcheck",
           "POST /adminapi/auth_apply",
           "POST /adminapi/copyright",
           "POST /adminapi/crmeb_login",
