@@ -8,13 +8,15 @@ import { printDocumentReadiness } from '@/services/system/PrintDocumentManagemen
 import { NotFoundException, ValidateException } from '@/utils/errors';
 
 export const platformPrintPrefix = 'order.print.manual:platform:';
+export const managedPrintPrefix = 'order.print.manual:managed:';
 export const supplierPrintPrefix = 'order.print.manual:supplier:';
 const missing = () => new NotFoundException('没有可打印的订单');
 
 // Bind a queued receipt to the exact versions admitted at confirmation.
 // Never expose the order, printer credentials or cart data in the queue.
 export async function confirmedReceipt(tx: DbClient, orderId: number, printerId: number, assignmentConfigured: boolean,
-  phase: 'confirm' | 'dispatch', supplierId: number) {
+  phase: 'confirm' | 'dispatch', supplierId: number, printerOwner = supplierId) {
+  if (printerOwner !== 0 && printerOwner !== supplierId) throw missing();
   const scope = supplierId === 0 ? selfOperatedOrderScope([orderId]) : and(supplierParcelScope(orderId, supplierId),
     inArray(storeOrder.deliveryType, ['', 'express']), eq(storeOrder.type, 0),
     sql`NOT EXISTS (SELECT 1 FROM ${storeOrderCartInfo} line WHERE line.oid=${storeOrder.id}
@@ -51,10 +53,10 @@ export async function confirmedReceipt(tx: DbClient, orderId: number, printerId:
     }
   }
   const printerQuery = tx.select({ printer: printDocument, version: sql<string>`xmin::text` })
-    .from(printDocument).where(and(eq(printDocument.id, printerId), eq(printDocument.supplierId, supplierId),
+    .from(printDocument).where(and(eq(printDocument.id, printerId), eq(printDocument.supplierId, printerOwner),
       eq(printDocument.isDel, 0), eq(printDocument.status, 1), inArray(printDocument.type, [1, 2])));
   // Supplier and queue logins have SELECT only on printers. Verify the device version again before dispatch.
-  const [device] = await (phase === 'confirm' && supplierId === 0 ? printerQuery.for('share', { noWait: true }) : printerQuery);
+  const [device] = await (phase === 'confirm' && printerOwner === 0 ? printerQuery.for('share', { noWait: true }) : printerQuery);
   if (!device || !printDocumentReadiness(device.printer).ready) throw new ValidateException('请选择已就绪的本方打印机');
   const version = createHash('sha256').update(JSON.stringify([order, lines, printerId, device.version, ...supplierVersions])).digest('base64url');
   return { order, printer: device.printer, version };

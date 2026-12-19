@@ -1,7 +1,7 @@
 {
   "baseline": "ed9f12727f793abb7ced65de568c4eb1f739dde0",
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "f6bca77e2d10163ed5155c2f689d0e91ac8cb8f443e2b0a901a6a209ff09c030",
+  "adminRoutesSha256": "c422666000f53fc9ced1bb8118152b932ff15a05eed894186e8fe99ddf21d777",
   "supplierRoutesSha256": "96bff512331c6c276a74c8c8ce2c74aa0cb7ec45a00bd83caedbde0a83a0ea68",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -15,12 +15,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3575,
-    "matched": 1621,
-    "executableMatched": 1600,
+    "ts": 3576,
+    "matched": 1622,
+    "executableMatched": 1601,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 267
+    "actionableMissing": 266
   },
   "adminClient": {
     "callSites": 831,
@@ -89,12 +89,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1649,
-        "matched": 915,
-        "executableMatched": 900,
+        "ts": 1650,
+        "matched": 916,
+        "executableMatched": 901,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 238
+        "actionableMissing": 237
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -363,6 +363,7 @@
         "GET /adminapi/supplier/order/invoice_order_info/:id": "AdminLegacySupplierFinanceRead.invoiceOrder",
         "GET /adminapi/supplier/order/list": "AdminLegacySupplierOrder.list",
         "GET /adminapi/supplier/order/no_refund/:id": "AdminLegacyOrderRefusal.supplierForm",
+        "GET /adminapi/supplier/order/print/:id": "AdminLegacyOrderPrint.submitSupplier",
         "GET /adminapi/supplier/order/refund/:id": "AdminLegacyRefundForm.supplier",
         "GET /adminapi/supplier/order/sheet_info": "AdminLegacyWaybill.supplierDefaults",
         "GET /adminapi/supplier/order/split_cart_info/:id": "AdminLegacySupplierOrder.splitCart",
@@ -676,7 +677,6 @@
         "GET /adminapi/supplier/order/hand/batch_delivery",
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/order_dump/:order_id",
-        "GET /adminapi/supplier/order/print/:id",
         "GET /adminapi/supplier/order/refund_integral/:id",
         "GET /adminapi/supplier/order/scan_list",
         "GET /adminapi/supplier/refund/agree/:order_id",
@@ -1017,7 +1017,6 @@
           "GET /adminapi/supplier/order/hand/batch_delivery",
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/order_dump/:order_id",
-          "GET /adminapi/supplier/order/print/:id",
           "GET /adminapi/supplier/order/refund_integral/:id",
           "GET /adminapi/supplier/order/scan_list",
           "GET /adminapi/supplier/refund/agree/:order_id",

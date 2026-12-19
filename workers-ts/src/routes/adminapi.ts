@@ -716,6 +716,7 @@ adminapiRoutes.get('/order/history/:id', AdminCrud.privateAdminOrderRemarkRespon
 adminapiRoutes.put("/order/update/:id", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderUpdate);
 adminapiRoutes.post("/order/remark/:id", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminOrderRemark);
 adminapiRoutes.put("/order/remark/:id", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderRemark);
+adminapiRoutes.get("/supplier/order/print/:id", AdminLegacyOrderPrint.confirmSupplier, adminAuth, AdminLegacyOrderPrint.submitSupplier);
 adminapiRoutes.get("/order/print/:id", AdminLegacyOrderPrint.confirm, adminAuth, AdminLegacyOrderPrint.submit);
 adminapiRoutes.post("/order/print/:id", adminAuth, PrintJobController.adminManual);
 adminapiRoutes.post("/order/waybill/:id", adminAuth, WaybillJobController.adminCreate);

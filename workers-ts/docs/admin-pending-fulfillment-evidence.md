@@ -102,7 +102,7 @@
 | 1370、2479、1432、2546 | `GET /adminapi/order/express/temp`<br>`GET /adminapi/supplier/order/express/temp`<br>`GET /adminapi/order/expr/temp`<br>`GET /adminapi/supplier/order/expr/temp` | 清单分别指向 `express_temp` 与 `expr_temp`，第 2546 行还是平台控制器。[供应商余项](supplier-api-remaining-evidence.md)也未确定两类模板的来源、公司参数以及返回文件还是清单。不能依据拼写把它们合并或用运费模板替代。 |
 | 1400、2475 | `GET /adminapi/order/sheet_info`<br>`GET /adminapi/supplier/order/sheet_info` | `getDeliveryInfo` 缺是否需要订单或网点标识、已签发面单内容及敏感列授权。[面单任务](../src/controllers/system/WaybillJobController.ts#L57)的创建会入队，任务查询无法证明此处需返回的服务商、网点或发件信息。 |
 | 1444 | `GET /adminapi/order/distribution_info` | 与第 2548 行分属不同控制器。[配货单依据](admin-supplier-picking-sheet.md)只证明单供应商打印数据。缺普通平台订单与多主体混选时的表头、分组、选择方式及敏感字段权限。 |
-| 1334、2483 | `GET /adminapi/order/print/:id`<br>`GET /adminapi/supplier/order/print/:id` | [当前打印任务](../src/controllers/system/PrintJobController.ts#L53)经 POST 提交请求键及打印机选择，涉及外设和重试。初查缺旧 GET 的凭证和幂等范围。第九十一批接入[自营订单确认打印](#自营订单确认打印)。供应商代管范围仍待核实。 |
+| 1334、2483 | `GET /adminapi/order/print/:id`<br>`GET /adminapi/supplier/order/print/:id` | [当前打印任务](../src/controllers/system/PrintJobController.ts#L53)经 POST 提交请求键及打印机选择，涉及外设和重试。初查缺旧 GET 的凭证和幂等范围。第九十一批接入[自营订单确认打印](#自营订单确认打印)。第九十三批接入[平台代管供应商订单打印](#平台代管供应商订单打印)。 |
 | 1434、2513 | `GET /adminapi/order/order_dump/:order_id`<br>`GET /adminapi/supplier/order/order_dump/:order_id` | `order_dump` 仅有 `order_id` 参数名。[旧供应商余项](supplier-api-remaining-evidence.md)也未确定主键或单号、输出介质和副作用。不能实现为订单原始快照下载。 |
 
 ## 履约写入、取消和删除
@@ -147,3 +147,12 @@
 - [事务](../src/services/admin/AdminLegacyOrderPrint.ts)核对平台管理员身份及 `order_receipt.manage`、`order.manage`、`print.manage`，保留超级管理员规则，拒绝事业部。数字菜单 670 不授予新权限。和现行 POST 共用请求键锁与任务表，仅选一个平台设备。相同操作者、订单、打印机与版本可重复查询该次任务状态，键冲突拒绝。只在首次创建写操作审计。提交前复核任务、版本、授权和令牌有效期。
 - [范围校验](../src/services/printing/PlatformReceipt.ts)限制为已付、无退款的自营普通实物快递订单。核对商品数量和归属、拆分及门店委派记录、打印机状态、模板及配置。队列事件绑定订单、商品行和打印机行的版本。[定时派发](../src/services/order/ScheduledMaintenanceService.ts#L375)在提交后处理，消费者在只读快照内再次核对范围及版本，变更后停止该任务，需重新确认。供应商、门店及代管订单单独保留。
 - [隔离回归](../test/admin-legacy-order-print-http.test.ts)用合成订单、设备、队列和模拟打印服务核对重复提交、重复消费、订单归属变化及审计后撤权。未连接外设。
+
+## 平台代管供应商订单打印
+
+第 2483 行对应 `GET /adminapi/supplier/order/print/:id`，原路由正文标注“打印订单”。本次依据[平台手工打印的设备归属](../src/controllers/system/PrintJobController.ts#L16)、[供应商订单配货权限与选单](admin-supplier-picking-sheet.md)和[供应商包裹归属规则](../src/services/admin/AdminSupplierTrackingScope.ts)，实现独立的平台代管入口。未取得旧 PHP 请求和响应样本。平台仍使用平台打印机，绝不代入供应商操作员或使用供应商设备。现行后台的 POST 调用保留。
+
+- [请求](../src/controllers/api/v1/AdminLegacyOrderPrintController.ts)沿用自营打印的同源、令牌、方法、打印机与 UUID 校验。另需明确给出 `X-Order-Supplier` 供应商主键，`X-Admin-Confirmed` 为 `supplier-order-print:<供应商主键>:<订单主键>:<打印机主键>:<本次UUID>`。供应商主键只用于核对订单归属，不能改变登录主体。响应字段和状态与自营入口一致。
+- [管理权限](../src/services/admin/AdminLegacyOrderPrint.ts)要求 `supplier_order_receipt.manage`、`supplier_picking_sheet.view`、`order.manage` 与 `print.manage`，保留超级管理员规则，拒绝事业部。自营打印权限与历史数字菜单均不能代替代管权限。
+- [任务](../src/services/printing/ConfirmedReceiptJob.ts)校验启用供应商、订单、父单和完整商品集，限制与[供应商自用打印](supplier-api-remaining-evidence.md#供应商确认打印)相同。任务和设备归平台，审计额外记录所选供应商。派发后在只读快照复核订单归属与版本，即使商品一致转给另一个有效供应商也停止原任务。重试和回滚沿用自营打印的事务边界。
+- [隔离回归](../test/admin-supplier-order-print-http.test.ts)检查专用权限、确认头、跨供应商商品、设备隔离、模拟小票内容、归属变更、幂等及后置撤权。

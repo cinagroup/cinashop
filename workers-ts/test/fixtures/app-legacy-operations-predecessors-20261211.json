@@ -2456,9 +2456,9 @@
       "chunkEntriesSha256": "e843d1c6c1515d3cfae05903f66b4bed3781cc410b47476ac4710576a3e55409",
       "file": "workers-ts/src/services/printing/ReceiptPrintJobService.ts",
       "current": {
-        "bytes": 33762,
-        "sha256": "f541857af2d80e1669f360cab6127323e22d78dd6b0e055ec374c19391325258",
-        "gitBlobSha1": "92b520d963150434393b509f50ea35a8c189e81d"
+        "bytes": 34600,
+        "sha256": "c1c4d8c2c174e6eda3ef3db8718f28cd4f9f0e3c73347fac975edc7144bea32a",
+        "gitBlobSha1": "8df9dafd8711b536c1c783d5298b5a89fbceafed"
       },
       "predecessor": {
         "bytes": 32248,
@@ -2468,27 +2468,37 @@
       "inverseEdits": [
         {
           "offset": 525,
-          "afterBytes": 96,
+          "afterBytes": 116,
           "beforeUtf8": ""
         },
         {
-          "offset": 7321,
+          "offset": 2166,
+          "afterBytes": 80,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7421,
           "afterBytes": 980,
           "beforeUtf8": ""
         },
         {
-          "offset": 8863,
+          "offset": 8963,
           "afterBytes": 59,
           "beforeUtf8": "      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`print-request:${key}`}))`);\n      const prior = await tx.select().from(orderPrintJob)\n        .where(eq(orderPrintJob.requestKey, key)).orderBy(asc(orderPrintJob.id));\n"
         },
         {
-          "offset": 10706,
+          "offset": 10806,
           "afterBytes": 161,
           "beforeUtf8": "      const inserted = await tx.insert(orderPrintJob).values(printers.map((printer) => ({\n        eventKey: `order.print.manual:${key}:${printer.id}`,\n        requestKey: key,\n        orderId: order.id,\n        orderNo: order.orderId,\n        printerId: printer.id,\n        supplierId: actor.supplierId,\n        trigger: \"manual\" as const,\n        provider: providerFor(printer),\n        actorType: actor.actorType,\n        actorId: actor.actorId,\n        status: \"PENDING\" as const,\n        availableTime: now,\n        addTime: now,\n        updateTime: now,\n      }))).returning();\n"
         },
         {
-          "offset": 22074,
-          "afterBytes": 1037,
+          "offset": 21844,
+          "afterBytes": 70,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 22244,
+          "afterBytes": 1705,
           "beforeUtf8": ""
         }
       ]

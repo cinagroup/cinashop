@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/supplier/order/print/:id', group: 'order', key: 'supplier_order_receipt.manage', label: '在平台设备打印供应商订单小票' },
   { path: '/adminapi/order/print/:id', group: 'order', key: 'order_receipt.manage', label: '确认打印自营订单小票' },
   { path: '/adminapi/supplier/order/invoice/set/:id', group: 'invoice', key: 'supplier_invoice.manage', label: '平台处理供应商订单发票', method: 'POST' },
   { path: '/adminapi/user/user_level/read/:id', group: 'level', key: 'level_detail.view', label: '查看平台普通会员等级详情' },
@@ -318,12 +319,14 @@ export function legacyReportPermission(method: string, path: string): string | n
     const valid = path === deliveryExportTemplate || deliveryExportTarget(path);
     return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'order_delivery.export' : null;
   }
-  const receipt = '/adminapi/order/print/';
+  const managed = path.startsWith('/adminapi/supplier/order/print/');
+  const receipt = managed ? '/adminapi/supplier/order/print/' : '/adminapi/order/print/';
   if (path.startsWith(receipt)) {
-    if (method.toUpperCase() === 'POST') return undefined;
+    if (!managed && method.toUpperCase() === 'POST') return undefined;
     const id = path.slice(receipt.length);
     const valid = id === ':id' || (/^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
-    return valid && method.toUpperCase() === 'GET' ? 'order_receipt.manage' : null;
+    if (!valid || method.toUpperCase() !== 'GET') return null;
+    return managed ? 'supplier_order_receipt.manage' : 'order_receipt.manage';
   }
   const refusal = '/adminapi/order/no_refund/';
   if (path.startsWith(refusal)) {
