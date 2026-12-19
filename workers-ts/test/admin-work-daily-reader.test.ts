@@ -1,0 +1,55 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { beforeDailyAudit, dailyAuditFile } from './helpers/workDailyAuditPredecessor';
+import { expect, it } from 'vitest';
+import { workGroupChatStatistic } from '@/models/schema';
+import { ADMIN_WORK_DAILY_READER, ADMIN_WORK_DAILY_TABLE, inspectAdminWorkDailyReader } from '@/migrations/adminWorkDailyReader';
+import { auditRuntimeBusinessPrivileges } from '@/migrations/auditRuntimeBusinessPrivileges';
+import { runtimeBusinessPrivilegePlan } from '@/migrations/runtimeBusinessPrivilegePlan';
+import { financeMemoryPostgres } from './helpers/financePostgres';
+
+it('keeps the base profiles unchanged and requires a bounded Admin-only daily statistics grant', async () => {
+  for (const kind of ['app','admin'] as const) expect(runtimeBusinessPrivilegePlan(kind).tables[ADMIN_WORK_DAILY_TABLE]).toBeUndefined();
+  const f = await financeMemoryPostgres([workGroupChatStatistic], { namespace: 'public' });
+  try {
+    expect(f.isMemory).toBe(true);
+    const names = { app: 'daily_app', admin: 'daily_reader', maintenance: 'postgres' };
+    await expect(auditRuntimeBusinessPrivileges(f.db,'app',names,undefined,undefined,undefined,ADMIN_WORK_DAILY_READER))
+      .rejects.toThrow('Explicit Admin');
+    await expect(auditRuntimeBusinessPrivileges(f.db,'admin',names,undefined,undefined,undefined,'other' as never))
+      .rejects.toThrow('Explicit Admin');
+    const check = () => inspectAdminWorkDailyReader(f.db,names.admin,names.maintenance);
+    await f.exec('CREATE ROLE daily_reader LOGIN NOINHERIT');
+    expect(await check()).toBe(false);
+    await f.exec('GRANT SELECT ON public.work_group_chat_statistic TO daily_reader');
+    expect(await check()).toBe(true);
+    expect(await inspectAdminWorkDailyReader(f.db,names.admin,'other')).toBe(false);
+    for (const [grant,revoke] of [
+      ['GRANT SELECT ON work_group_chat_statistic TO PUBLIC','REVOKE SELECT ON work_group_chat_statistic FROM PUBLIC'],
+      ['GRANT SELECT ON work_group_chat_statistic TO daily_reader WITH GRANT OPTION','REVOKE GRANT OPTION FOR SELECT ON work_group_chat_statistic FROM daily_reader'],
+      ['GRANT UPDATE ON work_group_chat_statistic TO daily_reader','REVOKE UPDATE ON work_group_chat_statistic FROM daily_reader'],
+      ['GRANT UPDATE(id) ON work_group_chat_statistic TO daily_reader','REVOKE UPDATE(id) ON work_group_chat_statistic FROM daily_reader'],
+      ['ALTER TABLE work_group_chat_statistic ENABLE ROW LEVEL SECURITY','ALTER TABLE work_group_chat_statistic DISABLE ROW LEVEL SECURITY'],
+    ]) {
+      await f.exec(grant);
+      expect(await check(),grant).toBe(false);
+      await f.exec(revoke);
+      expect(await check(),revoke).toBe(true);
+    }
+    await f.exec('ALTER TABLE work_group_chat_statistic ADD COLUMN unreviewed text');
+    expect(await check()).toBe(false);
+  } finally { await f.close(); }
+},30000);
+
+it('binds the complete predecessor audit and rejects repeated projection or edits on either side of the addon', () => {
+  const raw = readFileSync(resolve(import.meta.dirname,'../..',dailyAuditFile),'utf8');
+  const previous = beforeDailyAudit(dailyAuditFile,raw);
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  expect(sha(raw)).toBe('44e64d4c10d1feec2e757f338026979f633b3b1508fa90f45c905d8839f1391c');
+  expect(sha(previous)).toBe('058aa9f7dc02fba29d8fa4db4c34808cfdeb5c0f6cf187c3b55a455b259d68e5');
+  expect(previous).not.toContain('ADMIN_WORK_DAILY_READER');
+  for (const edit of [previous,raw.slice(1),raw+'\n',raw.replace('verifyConnection','changed')])
+    expect(() => beforeDailyAudit(dailyAuditFile,edit)).toThrow('complete current source differs');
+  expect(beforeDailyAudit('other.ts',raw)).toBe(raw);
+});

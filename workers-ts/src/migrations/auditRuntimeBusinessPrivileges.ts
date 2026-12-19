@@ -1,3 +1,4 @@
+import { ADMIN_WORK_DAILY_READER, ADMIN_WORK_DAILY_TABLE, inspectAdminWorkDailyReader } from './adminWorkDailyReader';
 import { applyPurchasedLabelRuntimePlan, inspectPurchasedLabelRuntime } from './purchasedProductLabelRuntime';
 import { inspectRoutineRefundCatalog, ROUTINE_REFUND_RUNTIME_PRIVILEGES } from './routineRefund';
 import { applyRechargeRefundRuntimePlan, inspectRechargeRefundRuntimeProfile } from './rechargeRefundRuntimeProfile';
@@ -78,7 +79,10 @@ import { ADMIN_PLATFORM_MENU_OPERATION_RUNTIME_PRIVILEGES, inspectAdminPlatformM
  * service coverage, HTTP authorization or production commissioning. */
 export type RuntimeAuditStage = 'root'|'setup'|'identity'|'tables'|'columns'|'sequences'|'pricing'|'routines'|'defaults'|'staff'|'locks'|'schedule_locks'|'coupon_templates'|'purchase_evidence'|'sign_day_config'|'agent_levels';
 export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'admin', names:RoutinePaymentRuntimeNames, onStage?:(stage:RuntimeAuditStage)=>void,
-  declaredPeers?:RuntimeGiftPeerDeclarations, appReader?:RuntimeAppCashierOriginReaderAddon) {
+  declaredPeers?:RuntimeGiftPeerDeclarations, appReader?:RuntimeAppCashierOriginReaderAddon,
+  dailyReader?:typeof ADMIN_WORK_DAILY_READER) {
+  if(dailyReader!==undefined && (dailyReader!==ADMIN_WORK_DAILY_READER || kind!=='admin'))
+    throw Error('Explicit Admin daily history reader required');
   const peers=declaredPeers?captureRuntimeGiftPeerDeclarations(declaredPeers):undefined;
   const reader=appReader===undefined?undefined:captureRuntimeAppCashierOriginReader(appReader);
   if(reader&&kind!=='app')throw Error('Cashier-origin reader addon is App-only');
@@ -93,7 +97,7 @@ export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'a
     onStage?.('setup');
     await tx.execute(sql`SELECT set_config('statement_timeout','5000',true),set_config('lock_timeout','1000',true),
       set_config('idle_in_transaction_session_timeout','5000',true),set_config('search_path','public,pg_temp',true)`);
-    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader);
+    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader);
   },{isolationLevel:'repeatable read',accessMode:'read only'});
 }
 
@@ -112,7 +116,7 @@ export async function inspectRuntimeBusinessProfileInTransaction(tx:Pick<DbClien
 
 async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'app'|'admin',names:SeckillScheduleRuntimeNames,
   version:RuntimeBusinessProfileVersion,verifyConnection:boolean,onStage?:(stage:RuntimeAuditStage)=>void,peers?:RuntimeGiftPeerDeclarations,
-  appReader?:RuntimeAppCashierOriginReaderAddon) {
+  appReader?:RuntimeAppCashierOriginReaderAddon, dailyReader?:typeof ADMIN_WORK_DAILY_READER) {
     const identities=[names.app,names.admin,names.maintenance];identities.forEach(pricingIdentifier);
     if(new Set(identities).size!==3)throw Error('Distinct identities required');
     const plan=runtimeBusinessPrivilegePlanAtStage(kind,version),expectedRole=names[kind];
@@ -144,6 +148,14 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
     if(verifyConnection && (identity?.role!==expectedRole || identity?.session!==expectedRole || identity?.backend!==expectedRole))failures.push('connection_identity');
     for(const key of ['version','restricted','login','no_memberships','no_ownership','no_ddl','no_replication_bypass','no_other_schema_data'])
       if(identity?.[key]!==true)failures.push(key);
+    // Explicit, connection-only profile. Neither historical stages nor the
+    // ordinary Admin audit accept extra privileges merely because they exist.
+    if(dailyReader===ADMIN_WORK_DAILY_READER) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || !await inspectAdminWorkDailyReader(tx,expectedRole,names.maintenance))
+        failures.push('admin_work_daily_reader');
+      else plan.tables[ADMIN_WORK_DAILY_TABLE]=['SELECT'];
+    }
     // A caller explicitly selects this one immutable source read. Installed
     // objects and bare grants never extend the historical base profile.
     if(appReader) {

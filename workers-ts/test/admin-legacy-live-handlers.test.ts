@@ -24,8 +24,12 @@ const targets = new Map([
 const branding = 'GET /adminapi/login/info';
 const additions = Object.entries(ledger.surfaces.admin.addedExecutable).filter(([key]) => key !== branding);
 it('keeps all 454 protected actions and binds only the exact public login display read', () => {
-  expect(additions).toHaveLength(454);
-  expect(createHash('sha256').update(JSON.stringify([...additions].sort())).digest('hex'))
+  const daily = 'GET /adminapi/work/group_chat/statisticsList';
+  expect(ledger.surfaces.admin.addedExecutable[daily]).toBe('AdminWorkHistory.statisticsList');
+  expect(additions).toHaveLength(455);
+  const original = additions.filter(([key]) => key !== daily);
+  expect(original).toHaveLength(454);
+  expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');
   expect(ledger.surfaces.admin.addedExecutable[branding]).toBe('AdminLoginBranding.info');
   const routes = adminapiRoutes.routes.filter(row => row.path === '/login/info');

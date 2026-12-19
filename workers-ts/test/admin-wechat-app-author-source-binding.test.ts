@@ -1,4 +1,5 @@
 // Private preparation. No proof or pass is asserted by this file's existence.
+import {beforeDailyAudit,dailyAuditFile} from './helpers/workDailyAuditPredecessor';
 import {createHash} from 'node:crypto';
 import {lstatSync,readFileSync as readNativeFileSync,realpathSync} from 'node:fs';
 import {readCheckpointAcceptedAuthorView as readFileSync} from './helpers/migrationMergeSourceBinding';
@@ -62,6 +63,7 @@ const orderDetailHistoricalRunner='view/uniapp-ts/scripts/order-detail-lifecycle
  * restores the same physical successor independently. */
 function readAppChangedNativeStage(file:string):Uint8Array{
  const raw=readNativeFileSync(resolve(root,file));
+ if(file===dailyAuditFile)return Buffer.from(beforeDailyAudit(file,decodeMembershipAuditBytes(raw)),'utf8');
  if(file!==orderDetailHistoricalRunner)return raw;
  const physical=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw);
  return Buffer.from(projectAdminDecorativeOrderNoticeHistoricalInput(file,physical),'utf8');

@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { workHistory } from '@/services/admin/AdminLegacyWorkHistory';
-import { groupChatStatistics } from '@/services/admin/AdminLegacyWorkChatStatistics';
+import { groupChatStatistics, groupChatStatisticsList } from '@/services/admin/AdminLegacyWorkChatStatistics';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
@@ -21,6 +21,14 @@ export const groupAuth = detail('groupAuth');
 
 export async function statistics(c: Context<AppHonoEnv>) {
   return jsonOk(c, await groupChatStatistics(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, c.env, new URL(c.req.url).searchParams));
+}
+
+export async function statisticsList(c: Context<AppHonoEnv>) {
+  if (['x-tenant-id','x-supplier-id','x-store-id','x-merchant-id','x-corp-id','x-admin-id'].some(key => c.req.raw.headers.has(key)))
+    throw new ValidateException('客户群统计不接受身份或企业选择');
+  return jsonOk(c, await groupChatStatisticsList(c.get('container'), {
     id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
   }, c.env, new URL(c.req.url).searchParams));
 }

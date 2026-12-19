@@ -121,6 +121,7 @@ const reads = new Map([
   ['/adminapi/diy/get_info/:id', 'diy_draft.view'],
   ['/adminapi/work/channel/code/:id', 'work_history.view'],
   ['/adminapi/work/group_chat/statistics', 'work_history.view'],
+  ['/adminapi/work/group_chat/statisticsList', 'work_history.view'],
   ['/adminapi/work/group_chat_auth/:id', 'work_history.view'],
   ['/adminapi/work/group_template/:id', 'work_history.view'],
   ['/adminapi/work/group_template_chat/getOwnerChatList', 'work_history.view'],

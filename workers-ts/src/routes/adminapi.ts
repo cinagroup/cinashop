@@ -397,6 +397,7 @@ adminapiRoutes.delete(
 // imported PostgreSQL history; remote sync/send/tag/contact-way writes remain 501.
 adminapiRoutes.get("/work/department", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.departments);
 adminapiRoutes.get("/work/group_chat/statistics", privateExactAdminRead, adminAuth, AdminWorkHistory.statistics);
+adminapiRoutes.get("/work/group_chat/statisticsList", privateExactAdminRead, adminAuth, AdminWorkHistory.statisticsList);
 adminapiRoutes.get("/work/group_chat/member", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.members);
 adminapiRoutes.get("/work/channel/code/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.channel);
 adminapiRoutes.get("/work/group_chat_auth/:id", privateExactAdminRead, adminAuth, AdminWorkHistory.groupAuth);

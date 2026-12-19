@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== 'f0badfe68412b38eadfc6d65970b745096947e69d51275e3e3fb9bd1160b3fb4') {
+if (sha(operationsRaw) !== '7bb175dd43c98199db61694686cd67ab4bf8dd1fb08f1a1c5c07852f7c087d84') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -89,7 +89,9 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
     'workers-ts/src/services/admin/AdminUserListService.ts',
     'workers-ts/test/helpers/migrationMergeSourceBinding.ts',
     'workers-ts/src/controllers/api/v1/AdminWechatBasicsController.ts',
-    'workers-ts/src/services/kefu/KefuRealtimeService.ts'])
+    'workers-ts/src/services/kefu/KefuRealtimeService.ts',
+    'workers-ts/test/helpers/currentProviderTransportSourceContinuity.ts',
+    'workers-ts/test/admin-wechat-app-author-source-binding.test.ts'])
   || operations.sources[0].predecessor.sha256 !== combination.sources[0].current.sha256
   || operations.sources[1].predecessor.sha256 !== promoter.sources[1].current.sha256
   || operations.sources[2].predecessor.sha256 !== '35d7a2137e46a1fd3afa5e19dd3e100caba134b7e4d42b53092c397ff49d9ed4'
@@ -100,7 +102,9 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[7].predecessor.sha256 !== '16cee577838288e80ed4678fa548a7fa58ad047d070acd52a61efd6e012de61c'
   || operations.sources[8].predecessor.sha256 !== 'c3c105e3388895298be4312c94fac4399d03b45038b47fcb2f799dcefe6b74e2'
   || operations.sources[9].predecessor.sha256 !== '15a178de073cc1b7bbbbd9a875cfcc4fc766fb670ff8824643477c0730924174'
-  || operations.report.insertions.length !== 455
+  || operations.sources[10].predecessor.sha256 !== '6f0258e4096c752d4e0022874c5bfb646772e4ae8f24b995719b46ed389e3081'
+  || operations.sources[11].predecessor.sha256 !== '487b197823605e268a2c096fc0838c358648fb87346362f2c8967e5aaaa8f1ff'
+  || operations.report.insertions.length !== 456
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -123,6 +127,22 @@ if (consumer.schema !== 'consumer-coupon-image-predecessor/v1'
 function projectAdminLegacyOperationsPredecessor(file, source) {
   const previous = projectSource(file, source, consumer, 'Consumer coupon and image');
   return projectSource(file, previous, operations, 'Admin legacy operations');
+}
+
+// The provider reader consumes these bytes before the browser history,
+// which subsequently receives an older, independently sealed image.
+const dailyRaw = readFileSync(resolve(__dirname, '../fixtures/work-daily-reader-predecessor-20261219.json'));
+if (sha(dailyRaw) !== 'cc081e87d64c5e715e55a484b4a4228f9ede86382011ae4a55071bf3041b6b41')
+  throw Error('Daily reader historical proof differs');
+const daily = JSON.parse(decode(dailyRaw));
+if (daily.schema !== 'work-daily-reader-predecessor/v1' || daily.sources.length !== 1
+  || daily.predecessorCommit !== '20eee7acab4b2e5607bedbf91dbe3856e063c8d3'
+  || daily.predecessorTree !== '2ac9d7eaf0a18b399cf3c64e21ec718476080d6f'
+  || daily.sources[0].file !== 'workers-ts/src/migrations/auditRuntimeBusinessPrivileges.ts'
+  || daily.sources[0].predecessor.sha256 !== '058aa9f7dc02fba29d8fa4db4c34808cfdeb5c0f6cf187c3b55a455b259d68e5'
+  || daily.sources[0].inverseEdits.length !== 5) throw Error('Daily reader historical proof scope differs');
+function projectDailyReaderPredecessor(file, source) {
+  return projectSource(file, source, daily, 'Daily reader');
 }
 
 function readAdminLegacyOperationsReportProof() {
@@ -181,7 +201,7 @@ function readAdminProductShippingTemplateReportProof() {
 
 module.exports = {
   readConsumerRouteProof: () => structuredClone(consumerRoute),
-  projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,
