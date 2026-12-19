@@ -1,14 +1,13 @@
 import { createHmac } from 'node:crypto';
 import { and, eq, like, sql } from 'drizzle-orm';
-import { PgTransaction } from 'drizzle-orm/pg-core';
+import { withSupplierRefundTx } from './SupplierRefundTransaction';
 import type { Env } from '@/env';
-import { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';
+import { createContainerFromDb, type Container, type DbClient } from '@/lib/di';
 import { systemLog } from '@/models/schema';
 import { decimalToCents } from '@/services/order/OrderBrokerageService';
 import { refusalConflict, refusalDecision, reviewOrderRefusal, verifyOrderRefusal } from '@/services/order/OrderRefusalReview';
 import { StoreOrderRefundService } from '@/services/order/StoreOrderRefundService';
 import { normalizeOutRequestKey } from '@/services/out/OutIdempotency';
-import { ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import { supplierOrderRefusalGrants } from './SupplierPermissionService';
 import { assertSupplierVideoAuthority, type SupplierVideoActor } from './SupplierVideoAuthority';
 
@@ -19,32 +18,8 @@ const page = '供应商订单售后拒绝';
 export class SupplierOrderRefusalService {
   constructor(private readonly container: Container, private readonly env: Env, private readonly actor: SupplierVideoActor) {}
 
-  private async transaction<T>(write: boolean, work: (tx: DbClient) => Promise<T>) {
-    if (this.container.db instanceof PgTransaction) throw new ValidateException('请在独立事务核对售后');
-    try {
-      return await withTx(this.container, async tx => {
-        await tx.execute(sql.raw(write ? 'SET TRANSACTION ISOLATION LEVEL READ COMMITTED'
-          : 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY'));
-        await tx.execute(sql`SELECT set_config('lock_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='lock_timeout'),0),2000)::text||'ms',true),
-          set_config('statement_timeout',LEAST(NULLIF((SELECT setting::bigint FROM pg_settings WHERE name='statement_timeout'),0),5000)::text||'ms',true)`);
-        if (write) await tx.execute(sql`LOCK TABLE ONLY public.system_admin, ONLY public.system_supplier,
-          ONLY public.system_role, ONLY public.system_menus IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
-        await assertSupplierVideoAuthority(tx, this.actor, supplierOrderRefusalGrants);
-        const result = await work(tx);
-        await assertSupplierVideoAuthority(tx, this.actor, supplierOrderRefusalGrants);
-        return result;
-      });
-    } catch (error) {
-      let cause = error;
-      for (let i = 0; i < 8 && cause && typeof cause === 'object'; i++) {
-        const code = 'code' in cause ? String(cause.code) : '';
-        if (['55P03', '40P01', '40001'].includes(code)) throw refusalConflict();
-        if (['42501', '42P01', '42703', '57014'].includes(code))
-          throw new ServiceUnavailableException('供应商售后暂不可用');
-        cause = 'cause' in cause ? cause.cause : undefined;
-      }
-      throw error;
-    }
+  private transaction<T>(write: boolean, work: (tx: DbClient) => Promise<T>) {
+    return withSupplierRefundTx(this.container, this.actor, supplierOrderRefusalGrants, write, work, refusalConflict);
   }
 
   form(id: number) {

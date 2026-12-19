@@ -149,8 +149,21 @@ if (manual.schema !== 'supplier-manual-dispatch-route-predecessor/v1' || manual.
     manual.source.inverseEdits.length !== 3)
   throw Error('Supplier manual dispatch predecessor scope differs');
 
+const integralRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-integral-refund-route-predecessor-20261219.json'));
+if (sha(integralRaw) !== '302526d544946b977390f28f0194fc88dc3608b145e5db89c3d0a2e932af9b11') throw Error('Supplier integral refund proof differs');
+const integral = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(integralRaw));
+if (integral.schema !== 'supplier-integral-refund-route-predecessor/v1' || integral.source.file !== file ||
+    integral.predecessorCommit !== 'abd475c44b8262d9c35afbbb2f97395c1fb7d98c' ||
+    integral.predecessorTree !== 'a6a5cdc49aca41f48f4732fe77c8052cc4218c52' ||
+    JSON.stringify(integral.source.predecessor) !== JSON.stringify(manual.source.current) ||
+    integral.source.inverseEdits.length !== 3)
+  throw Error('Supplier integral refund predecessor scope differs');
+
+function projectSupplierIntegralRefundPredecessor(name, source) {
+  return name === file ? restore(integral.source, source) : source;
+}
 function projectSupplierManualDispatchPredecessor(name, source) {
-  return name === file ? restore(manual.source, source) : source;
+  return name === file ? restore(manual.source, projectSupplierIntegralRefundPredecessor(name, source)) : source;
 }
 function projectSupplierReferralRoutePredecessor(name, source) {
   return name === file ? restore(referral.source, projectSupplierManualDispatchPredecessor(name, source)) : source;
@@ -201,4 +214,4 @@ function restore(row, source) {
   if (!same(previous, row.predecessor)) throw Error('Supplier metadata complete predecessor differs');
   return previous;
 }
-module.exports = { projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };
+module.exports = { projectSupplierIntegralRefundPredecessor, projectSupplierManualDispatchPredecessor, projectSupplierReferralRoutePredecessor, projectSupplierInvoiceProcessRoutePredecessor, projectSupplierCustomerRoutePredecessor, projectSupplierIssuedLabelRoutePredecessor, projectSupplierReceiptRoutePredecessor, projectSupplierFulfillmentRoutePredecessor, projectSupplierOwnedMetadataRoutePredecessor, projectSupplierInvoiceRoutePredecessor, projectSupplierWaybillRoutePredecessor, projectSupplierRefusalRoutePredecessor, projectSupplierCopyrightRoutePredecessor };

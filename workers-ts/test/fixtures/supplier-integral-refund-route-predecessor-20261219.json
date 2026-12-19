@@ -1,0 +1,42 @@
+{
+  "schema": "supplier-integral-refund-route-predecessor/v1",
+  "predecessorCommit": "abd475c44b8262d9c35afbbb2f97395c1fb7d98c",
+  "predecessorTree": "a6a5cdc49aca41f48f4732fe77c8052cc4218c52",
+  "source": {
+    "file": "workers-ts/src/routes/supplierapi.ts",
+    "current": {
+      "bytes": 31215,
+      "sha256": "1cb39411572a816606417212aa5b9a24e4519b8d33a5a773b7a8b474d4635cad",
+      "gitBlobSha1": "7d61940db356e5285d4798c42b0427114592186d"
+    },
+    "predecessor": {
+      "bytes": 30856,
+      "sha256": "36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48",
+      "gitBlobSha1": "9a09958bd491cc359afbf73b687435eea97d4ead"
+    },
+    "inverseEdits": [
+      {
+        "start": 10,
+        "before": [],
+        "after": [
+          "import * as SupplierIntegralRefund from '@/controllers/supplier/SupplierOrderIntegralRefundController';\n"
+        ]
+      },
+      {
+        "start": 95,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.use('/order/refund_integral/*', SupplierIntegralRefund.privateResponse);\n"
+        ]
+      },
+      {
+        "start": 331,
+        "before": [],
+        "after": [
+          "supplierapiRoutes.get('/order/refund_integral/:id', SupplierIntegralRefund.form);\n",
+          "supplierapiRoutes.put('/order/refund_integral/:id', SupplierIntegralRefund.save);\n"
+        ]
+      }
+    ]
+  }
+}

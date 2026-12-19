@@ -84,7 +84,22 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const manual = JSON.parse(decoder.decode(read('test/fixtures/supplier-manual-dispatch-route-predecessor-20261219.json'))) as typeof waybill;
   expect(manual.predecessorCommit).toBe('52381a7399a9bf31870425e3aa559ee7deb8a2a0');
   expect(manual.source.predecessor).toStrictEqual(referral.source.current);
-  expect(manual.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(manual.source.current.sha256).toBe('36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48');
+  const pointRoutes = JSON.parse(decoder.decode(read('test/fixtures/supplier-integral-refund-route-predecessor-20261219.json'))) as typeof waybill;
+  expect(pointRoutes.source.predecessor).toStrictEqual(manual.source.current);
+  expect(pointRoutes.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  expect(pointRoutes.source.inverseEdits).toEqual([
+    { start: 10, before: [], after: ["import * as SupplierIntegralRefund from '@/controllers/supplier/SupplierOrderIntegralRefundController';\n"] },
+    { start: 95, before: [], after: ["supplierapiRoutes.use('/order/refund_integral/*', SupplierIntegralRefund.privateResponse);\n"] },
+    { start: 331, before: [], after: ["supplierapiRoutes.get('/order/refund_integral/:id', SupplierIntegralRefund.form);\n",
+      "supplierapiRoutes.put('/order/refund_integral/:id', SupplierIntegralRefund.save);\n"] },
+  ]);
+  const pointPath = '/supplierapi/order/refund_integral/:id';
+  expect(routes.supplier.find(row => row.path === pointPath && row.method === 'GET'))
+    .toMatchObject({ line: 361, target: 'Order/refund_integral' });
+  expect(routes.supplier.find(row => row.path === pointPath && row.method === 'PUT'))
+    .toMatchObject({ line: 363, target: 'Order/update_refund_integral' });
+  const pointActions = { ['GET ' + pointPath]: 'SupplierIntegralRefund.form', ['PUT ' + pointPath]: 'SupplierIntegralRefund.save' };
   expect(manual.source.inverseEdits).toEqual([
     { start: 9, before: [], after: ["import * as SupplierManualBatch from '@/controllers/supplier/SupplierManualBatchController';\n"] },
     { start: 93, before: [], after: ["supplierapiRoutes.use('/order/hand/batch_delivery', SupplierManualBatch.privateResponse);\n"] },
@@ -217,7 +232,7 @@ it('reconciles the frozen authority with every method, handler and surface delta
   for (const [name, surface] of Object.entries(snapshot.surfaces)) {
     const { before, after, addedExecutable, retired, unavailable, actionableRemaining } = surface;
     const inserted = Object.keys(addedExecutable);
-    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions } : name === 'api' ? consumerActions : {});
+    expect(addedExecutable).toStrictEqual(name === 'admin' ? additions : name === 'supplier' ? { ...invoiceReads, ...waybillReads, ...refusalActions, ...branding, ...fulfillmentActions, ...receiptActions, ...issuedActions, ...customerActions, ...invoiceProcessing, ...referralActions, ...manualActions, ...pointActions } : name === 'api' ? consumerActions : {});
     expect(after).toEqual({ ...before, ts: before.ts + inserted.length + (name === 'admin' ? 2 : 0), matched: before.matched + inserted.length,
       executableMatched: before.executableMatched + inserted.length, actionableMissing: before.actionableMissing - inserted.length });
     expect(after.php).toBe(routes[name].length);

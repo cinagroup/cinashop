@@ -1,6 +1,6 @@
 # 供应商旧 API 的 31 项证据复核
 
-复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，余 13 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
+复核起点为 2026-12-11 本地提交 `3ebc183d` 的[迁移台账](../audit/legacy-api-continuation-20261211.json)。当时 supplier 共 182 条，139 条有实现，12 条已退役，31 条仍缺。下表行号和动作取自[已提交路由清单](../audit/legacy-route-authority.json)的 `surfaces.supplier`。第六批落实 3 条发票读取，第三十四批落实 2 条面单读取，第四十七批落实按订单拒绝售后的表单和提交，第六十批接入登录后的版权展示，第七十一批接入分类快捷编辑、配送员和另一条面单模板读取，第九十二批接入确认打印，第九十五批接入已签发面单读取，第一百一十四批接入[付款顾客资料和摘要](#本店付款顾客)，第一百二十一批接入[本店发票处理](#本店发票处理)，第一百二十三批接入[本店直属推广顾客](#本店直属推广顾客)，第一百三十四批接入[本店手动批量快递发货](#本店手动批量快递发货)，第一百四十二批接入[本店补退订单抵扣积分](#本店补退订单抵扣积分)，余 11 条保留缺口。表中按原始方法区分同路径的读、写。现代替代流程和其他应用的同名路由只作旁证。
 
 ## 自用发票，4 项均已接入
 
@@ -89,7 +89,7 @@
 
 同一记录将第 400 行标为面单模板。旧控制器和精确层级仍缺证据。`expr/temp` 独立校验路径，按上文相同的三项权限和请求边界返回 `data.data` 模板数组。`express/temp` 的供应商响应保持原合同。未调用真实面单服务。
 
-## 售后、积分和删除，6 项中已接入 2 项
+## 售后、积分和删除，6 项中已接入 4 项
 
 [旧平台供应商调用](../test/fixtures/php-admin-source/src/api/supplier.js)的 getnoRefund 和 refundIntegral 说明平台代查时按订单取表单。供应商自身的旧表单结构未完整留存。拒绝入口按下述受限协议对接。[现有售后服务](../src/services/supplier/SupplierAfterSaleService.ts)按售后行授权，[主动退款](../src/services/supplier/SupplierProactiveRefundService.ts)有自己的目标核验，二者不能混用。
 
@@ -97,8 +97,8 @@
 | --- | --- | --- | --- |
 | 355 | `GET /supplierapi/order/no_refund/:id` | `Order/no_refund` | 已接入。按订单主键核对唯一待审申请和当前供应商的逐行预占，给出拒绝表单。 |
 | 357 | `PUT /supplierapi/order/no_refund/:id` | `Order/update_un_refund` | 已接入。仅按表单确认的申请主键释放数量，核对历史和通知，返回拒绝结果与重放标记。 |
-| 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | [三种积分账本与拆单条件](admin-pending-fulfillment-evidence.md#手动退积分的账本边界)已经区分。仍缺供应商手动可退种类、上限、表单控件和拆单分配口径。 |
-| 363 | `PUT /supplierapi/order/refund_integral/:id` | `Order/update_refund_integral` | 缺供应商改动积分账本的授权、数量依据、重复退款防护与审计。 |
+| 361 | `GET /supplierapi/order/refund_integral/:id` | `Order/refund_integral` | 已接入。核对本店整单退款和已退抵扣流水，返回固定差额及签名表单。 |
+| 363 | `PUT /supplierapi/order/refund_integral/:id` | `Order/update_refund_integral` | 已接入。只允许确认表单差额，按店铺和账号签发回执。 |
 | 367 | `DELETE /supplierapi/order/del/:id` | `Order/del` | 缺可删除状态、供应商独立隐藏或全局删除的区分及履约、退款、发票历史保护。 |
 | 369 | `POST /supplierapi/order/dels` | `Order/del_orders` | 除单项删除缺口外，缺 ID 集合格式、跨租户混合提交拒绝规则和事务粒度。 |
 
@@ -174,3 +174,12 @@
 - 例如本店 7 的子账号 72 发送 `X-Dispatch-Scope: v1:supplier:7:72`。查询只有 `ids=21,22`，`X-Dispatch-Manifest: 21:LOCAL:S-21,22:LOCAL:S-22`。首次预览不会修改订单。确认后带回原 ETag、confirmation 和独立的幂等键。禁用自动预取、普通 GET 重试和共享缓存。失败时不得以新键规避冲突。
 - [事务](../src/services/supplier/SupplierManualDispatchAuthority.ts)前后核验账号及供应商、角色、菜单和凭据。发货、订单动态、通知与本店操作回执一起提交，回执包含本店编号和操作者，不写入运单原文。返回本店编号、订单主键清单、数量、操作键与是否重放。状态变化时先核对已有包裹。没有外部签发、短信或真实快递调用。
 - [合成回归](../test/supplier-manual-dispatch-http.test.ts)使用主子账号、其他商家、数字菜单和真实数据库事务，核对跨店拒绝、操作人变更、整批重放和回执写入后撤权回滚。末笔发货动态插入失败时，前一笔的发货状态、动态和通知都撤销。故障解除后，原确认内容及批次键可重试。
+
+## 本店补退订单抵扣积分
+
+第 142 批接入旧供应商 361、363 行的 GET 与 PUT。路径编号是订单主键。旧表单未完整留存，沿用[平台代管核账条件](admin-pending-fulfillment-evidence.md#已退款订单补退抵扣积分)，另按当前登录店铺限制订单、商品行、售后申请和操作者。已完成退款的独立快递单才可核对。原始扣款、已退积分、退款成功凭据和商品数量必须一致。拒绝拆单、代履约、积分支付、跨店和任意额度调账。
+
+1. 主账号和子账号均须满足 supplier.order.manage、supplier.refund.manage、supplier.integral_refund.manage。子账号须有本店有效角色。旧数字菜单仅保留原有订单能力。拒绝平台令牌、租户覆盖与额外查询。
+2. [控制器](../src/controllers/supplier/SupplierOrderIntegralRefundController.ts)返回无缓存表单。取 rules 中的 revision 和 integral 作为 JSON 请求体，用 request_id 作为 Idempotency-Key，operation_scope 作为 X-Refund-Operation-Scope。供应商作用域绑定店铺和操作者。客户端须按 action 指定路径 PUT。
+3. [本店处理器](../src/services/supplier/SupplierOrderIntegralRefund.ts)与[原拒绝售后服务](../src/services/supplier/SupplierOrderRefusalService.ts)共用[事务与授权检查](../src/services/supplier/SupplierRefundTransaction.ts)。积分确认和平台操作共用订单锁、会员锁和累计退分校验。供应商回执单独绑定店铺、账号、请求键、订单、表单、金额和账单 ID。返回 order_id、integral、bill_id、replayed，不披露会员余额和渠道凭据。
+4. [合成 HTTP 回归](../test/supplier-order-integral-refund-http.test.ts)覆盖主子账号、菜单权限、会话混用、跨店、改量、重试、撤权和审计篡改回滚。两端同时持有各自表单时，分别模拟平台先提交和本店先提交，后提交的旧表单均被拒绝，只有一笔补退。单连接用例没有验证多连接锁时序。未访问真实支付或客户数据。

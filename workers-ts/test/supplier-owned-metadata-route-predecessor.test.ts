@@ -8,6 +8,7 @@ import { readMembershipContinuityHistoricalFile, readRechargeRefundPredecessorFi
 
 const require = createRequire(import.meta.url);
 const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierInvoiceRoutePredecessor: invoice,
+  projectSupplierIntegralRefundPredecessor: integral,
   projectSupplierManualDispatchPredecessor: manual,
   projectSupplierReferralRoutePredecessor: referrals,
   projectSupplierInvoiceProcessRoutePredecessor: processing,
@@ -15,6 +16,7 @@ const { projectSupplierOwnedMetadataRoutePredecessor: project, projectSupplierIn
   projectSupplierIssuedLabelRoutePredecessor: issued,
   projectSupplierReceiptRoutePredecessor: receipt, projectSupplierFulfillmentRoutePredecessor: fulfillment,
   projectSupplierCopyrightRoutePredecessor: copyright, projectSupplierRefusalRoutePredecessor: refusal, projectSupplierWaybillRoutePredecessor: waybill }: {
+  projectSupplierIntegralRefundPredecessor: (name: string, source: string) => string;
   projectSupplierManualDispatchPredecessor: (name: string, source: string) => string;
   projectSupplierReferralRoutePredecessor: (name: string, source: string) => string;
   projectSupplierInvoiceProcessRoutePredecessor: (name: string, source: string) => string;
@@ -62,7 +64,9 @@ describe('exact Supplier-owned metadata route successor', () => {
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-referral-route-predecessor-20261219.json'))))
       .toBe('1da434c054baeec7fdb37166f6a4f82bf1dab23e56e964fd5918903900689e00');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-manual-dispatch-route-predecessor-20261219.json')))).toBe('c8be61f3e5576ca2cb09b8228b21b1da4b6505a7c8d84ff0f679ff09ee11115d');
-    expect(sha(current)).toBe('36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48');
+    expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-integral-refund-route-predecessor-20261219.json')))).toBe('302526d544946b977390f28f0194fc88dc3608b145e5db89c3d0a2e932af9b11');
+    expect(sha(current)).toBe('1cb39411572a816606417212aa5b9a24e4519b8d33a5a773b7a8b474d4635cad');
+    expect(sha(integral(route, current))).toBe('36379e88f763ce43668b80a70850af6bd7c75b6894454c13f54a763d0b1e0b48');
     expect(sha(manual(route, current))).toBe('d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904');
     expect(sha(referrals(route, current))).toBe('fd5e2e105d12239ff2454eadc393727d0e42ac43dd2de1acb57eb97447761741');
     const customerSource = processing(route, current);
@@ -101,6 +105,7 @@ describe('exact Supplier-owned metadata route successor', () => {
 
   it('admits no altered, already restored or unrelated source image into the route inverse', () => {
     for (const invalid of [current + '\n', current.slice(1), current.replace("SupplierInvoiceRead.chart", "SupplierInvoiceRead.list"),
+      integral(route, current), current.replace('SupplierIntegralRefund.save', 'SupplierIntegralRefund.form'),
       current.replace('SupplierManualBatch.submit', 'SupplierManualBatch.privateResponse'), manual(route, current),
       current.replace('SupplierCustomerRead.referrals', 'SupplierCustomerRead.detail'), referrals(route, current),
       current.replace('SupplierInvoiceProcess.save', 'SupplierInvoiceRead.list'), processing(route, current),
