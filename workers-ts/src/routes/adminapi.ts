@@ -127,6 +127,7 @@ import * as AdminLegacyMemberDesign from "@/controllers/api/v1/AdminLegacyMember
 import * as AdminMarketingStatus from "@/controllers/api/v1/AdminLegacyMarketingStatusController";
 import * as AdminLegacyUserAccount from "@/controllers/api/v1/AdminLegacyUserAccountController";
 import * as AdminLegacyOutAccount from "@/controllers/api/v1/AdminLegacyOutAccountController";
+import * as AdminLegacyOutInterface from "@/controllers/api/v1/AdminLegacyOutInterfaceController";
 import * as AdminLegacyOutRead from "@/controllers/api/v1/AdminLegacyOutReadController";
 import * as AdminLegacyUserAssignment from "@/controllers/api/v1/AdminLegacyUserAssignmentController";
 import * as AdminLegacyPickupStore from "@/controllers/api/v1/AdminLegacyPickupStoreController";
@@ -1059,6 +1060,7 @@ adminapiRoutes.post("/setting/system_out/save", AdminLegacyOutAccount.privateWri
 adminapiRoutes.post("/setting/system_out/update/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.update);
 adminapiRoutes.put("/setting/system_out/set_status/:id/:status", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.status);
 adminapiRoutes.delete("/setting/system_out/delete/:id", AdminLegacyOutAccount.privateWrite, adminAuth, AdminLegacyOutAccount.remove);
+adminapiRoutes.put("/setting/system_out/interface/edit_name", privateExactAdminWrite, adminAuth, AdminLegacyOutInterface.rename);
 adminapiRoutes.get("/setting/system_out/index", privateExactAdminRead, adminAuth, AdminLegacyOutRead.accountList);
 adminapiRoutes.get("/setting/system_out/info/:id", privateExactAdminRead, adminAuth, AdminLegacyOutRead.accountInfo);
 adminapiRoutes.get("/setting/system_out/interface/list", privateExactAdminRead, adminAuth, AdminLegacyOutRead.interfaceList);

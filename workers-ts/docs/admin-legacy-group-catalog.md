@@ -30,5 +30,5 @@
 - GET 或 HEAD `/adminapi/setting/group/:id/edit` 要求正整数编号，无查询参数。需要平台管理员的 group_metadata.manage、group_definition.view、config.manage。数字菜单、组创建与条目录入均不继承编辑权。禁止缓存。只读快照内核实权限、期限、字段定义有效性和长度，缺记录返回 404，损坏定义返回 409。返回 action、method、rules 及只读的 id、config_name、cate_id，不返回控件参数、默认值或组内数据。
 - 按 rules 取 name、info、revision 和 request_id，使用 UTF-8 JSON 原样提交 PUT `/adminapi/setting/group/:id`，上限 4096 字节。名称非空，至多 50 个码点。简介可空，至多 256 个码点。拒绝额外字段、重复键、租户头和控制字符。[处理器](../src/controllers/api/v1/AdminLegacyGroupCatalogController.ts)不接受创建和删除语义。
 - [服务](../src/services/admin/AdminLegacyGroupMetadata.ts)对完整存储行、行版本和会话签名。管理员权限锁、请求号锁及行锁下更新两列，原始 JSON 字节、选项和配置标识均保留。写入审计后复查行、权限和期限。返回 id、request_id、replayed。仅同一会话相同请求且最终版本未变可重放，其他版本冲突返回 409。无需也没有对条目表的写入。
-- 默认角色仅有锁行所需的 UPDATE(id)。目标连接还需单独授予名称与简介的列权限，并选择 ADMIN_GROUP_METADATA_WRITER 做[独立权限检查](../src/migrations/adminGroupMetadataWriter.ts)。无数据库写权限时返回 503。此选项不会授权，也不会改变历史或普通审计。未实施真实授权，未在目标 PG16 验收。
+- 默认角色仅有锁行所需的 UPDATE(id)。目标连接还需单独授予名称与简介的列权限，并选择 ADMIN_GROUP_METADATA_WRITER 做[独立权限检查](../src/migrations/adminCatalogWriters.ts)。无数据库写权限时返回 503。此选项不会授权，也不会改变历史或普通审计。未实施真实授权，未在目标 PG16 验收。
 - [HTTP 联测](../test/admin-legacy-group-metadata-http.test.ts)覆盖权限、只读预填、回读、重放、隐藏字段漂移、越域提交和审计异常回滚。[隔离权限测试](../test/admin-group-metadata-writer.test.ts)检查缺列授权、额外授权、结构变化和默认角色。单连接测试不能证明多会话并发顺序。

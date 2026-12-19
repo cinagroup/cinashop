@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { systemGroup } from '@/models/schema';
-import { ADMIN_GROUP_METADATA_WRITER, inspectGroupMetadataWriter } from '@/migrations/adminGroupMetadataWriter';
+import { outInterface, systemGroup } from '@/models/schema';
+import { ADMIN_CATALOG_WRITERS, ADMIN_GROUP_METADATA_WRITER, ADMIN_OUT_NAME_WRITER,
+  inspectGroupMetadataWriter, inspectOutNameWriter } from '@/migrations/adminCatalogWriters';
 import { auditRuntimeBusinessPrivileges } from '@/migrations/auditRuntimeBusinessPrivileges';
 import { runtimeBusinessPrivilegePlan } from '@/migrations/runtimeBusinessPrivilegePlan';
 import { financeMemoryPostgres } from './helpers/financePostgres';
@@ -42,6 +43,36 @@ it('keeps both default profiles unchanged and accepts only explicit Admin name a
       expect(await check(),revoke).toBe(true);
     }
     await f.exec('GRANT UPDATE ON system_group TO metadata_writer');
+    expect(await check()).toBe(false);
+  } finally { await f.close(); }
+},30000);
+
+it('requires a separate non-delegable name-only writer and keeps interface keys and documents read-only', async () => {
+  for (const kind of ['app','admin'] as const) {
+    const plan = runtimeBusinessPrivilegePlan(kind);
+    expect(plan.tables.out_interface).toEqual(['SELECT']);
+    expect(plan.updateColumns.out_interface).toBeUndefined();
+  }
+  const f = await financeMemoryPostgres([outInterface], { namespace: 'public' });
+  try {
+    expect(f.isMemory).toBe(true);
+    const names = { app: 'sample_app', admin: 'catalog_writer', maintenance: 'postgres' };
+    for (const writer of [ADMIN_OUT_NAME_WRITER, ADMIN_CATALOG_WRITERS] as const)
+      await expect(auditRuntimeBusinessPrivileges(f.db,'app',names,undefined,undefined,undefined,undefined,undefined,writer))
+        .rejects.toThrow('Explicit Admin');
+    const check = () => inspectOutNameWriter(f.db,names.admin,names.maintenance);
+    await f.exec('CREATE ROLE catalog_writer LOGIN NOINHERIT; GRANT SELECT ON out_interface TO catalog_writer');
+    expect(await check()).toBe(false);
+    await f.exec('GRANT UPDATE(name) ON out_interface TO catalog_writer');
+    expect(await check()).toBe(true);
+    expect(await inspectGroupMetadataWriter(f.db,names.admin,names.maintenance)).toBe(false);
+    for (const column of ['id','url','method','pid','is_del','request_example','return_params']) {
+      await f.exec(`GRANT UPDATE(${column}) ON out_interface TO catalog_writer`);
+      expect(await check(),column).toBe(false);
+      await f.exec(`REVOKE UPDATE(${column}) ON out_interface FROM catalog_writer`);
+      expect(await check(),column).toBe(true);
+    }
+    await f.exec('GRANT UPDATE(name) ON out_interface TO catalog_writer WITH GRANT OPTION');
     expect(await check()).toBe(false);
   } finally { await f.close(); }
 },30000);

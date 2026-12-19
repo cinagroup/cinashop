@@ -36,8 +36,11 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   const groupEdit = 'GET /adminapi/setting/group/:id/edit', groupUpdate = 'PUT /adminapi/setting/group/:id';
   expect(ledger.surfaces.admin.addedExecutable[groupEdit]).toBe('AdminLegacyGroupCatalog.editForm');
   expect(ledger.surfaces.admin.addedExecutable[groupUpdate]).toBe('AdminLegacyGroupCatalog.update');
-  expect(additions).toHaveLength(461);
-  const original = additions.filter(([key]) => key !== daily && !delivery.has(key) && key !== groupEdit && key !== groupUpdate);
+  const rename = 'PUT /adminapi/setting/system_out/interface/edit_name';
+  expect(ledger.surfaces.admin.addedExecutable[rename]).toBe('AdminLegacyOutInterface.rename');
+  expect(additions).toHaveLength(462);
+  const original = additions.filter(([key]) => key !== daily && !delivery.has(key)
+    && key !== groupEdit && key !== groupUpdate && key !== rename);
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');

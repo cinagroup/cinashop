@@ -5,6 +5,7 @@ import { outRuntimeStatus, parseOutRules } from '@/services/out/OutApiService';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { assertAdminAuthoritySession, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { parseLevelActivationJson } from './AdminLevelActivationInput';
+import { interfaceNameTag } from './AdminLegacyOutInterfaceName';
 import { accountEditTag } from './AdminLegacyOutAccount';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 
@@ -148,7 +149,8 @@ export function adminLegacyOutRead(container: Container, actor: AdminAuthorityAc
     const result = operation === 'accounts' ? await accounts(db, query)
       : operation === 'account' ? await accounts(db, query, id)
       : operation === 'interfaces' ? await interfaces(db) : await interfaceInfo(db, id);
-    const etag = operation === 'account' ? await accountEditTag(db, id, actor, live, key) : undefined;
+    const etag = operation === 'account' ? await accountEditTag(db, id, actor, live, key)
+      : operation === 'interface' ? await interfaceNameTag(db, id, actor, live, key) : undefined;
     assertAdminAuthoritySession(actor);
     return { result, etag };
   });

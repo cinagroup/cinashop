@@ -15,7 +15,7 @@
 - SQL 仅投影账号 ID、AppID、描述、状态、权限编号、时间与凭据状态。哈希标记、明文重复列存在标记及推送配置标记在 SQL 内计算。密码、密钥、登录 IP、外部账号和推送地址不会进入 DTO。账号授权列表最多读取 64 KiB 并使用既有 `parseOutRules`。AppID 是现有管理端展示和用于搜索的公开识别符。
 - 接口目录最多 2048 行，超限拒绝整次查询。沿用运行时 `outRuntimeStatus`。仅返回已识别的本地模板及两条本地认证路由的路径。外部 URL、协议相对地址和未知模板的地址留空。不向返回地址发起请求。
 - 详情文档各字段最多 64 KiB。示例仅保留允许的字段结构、类型和有限的演示值。未知键、历史自由文本和凭据值不会作为示例回显。非法、重复键或超大 JSON 字段返回 null。现代接口维持原有 DTO。
-- 账号管理见下节。配置推送、测试外部 URL 缺少可安全执行的调用合同。接口编辑和删除缺少对应的现代管理写入依据。本批不注册这些路径。
+- 账号管理见下节。配置推送、测试外部 URL 缺少可安全执行的调用合同。显示名变更见下节。通用接口定义保存和删除仍待核对授权引用及运行时约束。
 
 本地 `test/admin-legacy-out-read-http.test.ts` 使用合成表、真实 JWT 与路由验证查询、权限隔离、结果投影、错误边界、无写入及无网络调用。该测试不访问真实账号或外部服务。
 
@@ -31,6 +31,16 @@
 - 日志按管理员和请求号保存回执，核对请求、签名摘要、授权、目录和实际账号变更。原请求重试不重复签发或回显密钥。若首次响应丢失，需重读版本、用新请求号主动轮换。不同操作占用同一号或版本冲突返回 409。现代入口编辑、启停和删除在提交时比对先前读取的可编辑字段及验证值，阻止旧快照覆盖新变更。
 - [合成路由测试](../test/admin-legacy-out-account-http.test.ts)覆盖真实授权、凭据比对、令牌复核、两入口交错、审计和推送字段被异常修改后的回滚。没有连接外部服务或使用真实账号。单连接交错验证不证明多会话锁时序。
 
-## 待核的接口目录写入
+## 接口目录写入依据
 
 [旧 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 926、938、949 行分别确认按 data.id 保存接口、以 PUT 修改名称和按 ID 删除。客户端透传对象，未给出名称更改的确切字段、一级分组和子接口的写入范围、授权引用处置或受保护路由策略。[运行权限清单](../src/migrations/runtimeBusinessPrivilegePlan.ts#L88)将 out_interface 置于可读目录，out_account 的管理写入不包含这张表。现有账号权限不能改写接口目录。
+
+## 修改外部接口显示名
+
+[原第 2034 行](../audit/legacy-route-authority.json#L12589)将 PUT `/adminapi/setting/system_out/interface/edit_name` 指向 editInterfaceName。[管理页面](../../view/admin-ts/src/pages/system/ExternalApi.vue#L117)在授权树内分别显示名称、方法和路径。[授权判定](../src/services/out/OutApiService.ts#L1337)按编号、方法和路径匹配。以下采用目录的 id、name 作为标识和展示值。未得到旧提交体和逐字段响应样本。
+
+- 仅平台管理员可操作。非超级管理员须同时持有 external_api.manage 及独立的 external_interface_name.manage。账号管理、数字菜单均不能代授。GET `/adminapi/setting/system_out/interface/info/:id` 原有只读返回不变，具备改名资格时额外给出 ETag。只允许生效的一级分组，以及父级有效、已接入并能由本地注册表识别的二级接口。不向外部地址、认证端点、孤立项或已删除记录签发改名版本。
+- 原样回传带引号的 If-Match。仅接收 4096 字节内的 UTF-8 JSON，字段为正整数 id、name 和小写 UUIDv4 request_id。名称须为 1 至 255 个码点，沿用目录 500 个 UTF-16 单元的展示上限。允许字母、数字、空格、括号、间隔号、顿号、下划线与短横线，拒绝首尾空白、疑似凭据、长数字和同级重复名。没有更改请求方法、地址、说明示例、账号权限或推送行为。现代文档写入入口仍返回原有 501。
+- [事务处理](../src/services/admin/AdminLegacyOutInterfaceName.ts)锁定管理员权限和目录写入，版本绑定管理员、会话、接口行及父级版本。文档内容只在数据库内参与摘要。审计后复核权限、期限及所有非名称字段，失败回滚。返回 id、name、request_id、replayed。仅相同会话、请求和最终版本允许重试，冲突返回 409。
+- [列权限检查](../src/migrations/adminCatalogWriters.ts)默认不接受写入。ADMIN_OUT_NAME_WRITER 仅核验 out_interface.name。若需同时核验数据组两列，显式选择 ADMIN_CATALOG_WRITERS，任一项缺失都不通过。未执行部署或真实授权。目标 PG16 尚需独立验收。
+- [HTTP 测试](../test/admin-legacy-out-name-http.test.ts)使用合成目录，检查两个层级的修改、权限撤销、版本变化、故障回滚、原授权不变以及无网络访问。[权限测试](../test/admin-group-metadata-writer.test.ts)覆盖缺失和超出范围的列权限。单连接合成验证不证明多会话下的锁时序。
