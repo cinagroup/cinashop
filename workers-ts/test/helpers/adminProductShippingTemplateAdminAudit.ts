@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 904129, sha256: '99f470271c8fecaf8e937747bb60ee1ecc2aeb1e11a13519de97aec0b53026b2',
-    gitBlobSha1: 'a8a89ccc6ab6138969f513d32cbe1886c857763f',
+    bytes: 905426, sha256: '1638f0c628d3ac62301bbcfac79e6a8ee8d74b094ee66f85aee8ebe01a5972e4',
+    gitBlobSha1: '394a4b58b235cf87763321fe48e6a2eed6f6d7d7',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const groupClient = 'view/admin-ts/src/api/groupDefinition.ts';
+  const groups = report.calls.filter(row => row.source === groupClient);
+  if (JSON.stringify(groups.map(row => row.matchedHandler)) !== JSON.stringify(['AdminLegacyGroupCatalog.createForm',
+    'AdminLegacyGroupCatalog.create','AdminLegacyGroupCatalog.remove'])
+    || report.frontendSources.filter(row => row.file === groupClient).length !== 1) throw Error('Group definition client differs');
+  report.calls = report.calls.filter(row => row.source !== groupClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== groupClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key] -= 3;
   const cityRemoval = 'view/admin-ts/src/api/cityRemoval.ts';
   const removals = report.calls.filter(row => row.source === cityRemoval);
   if (removals.length !== 1 || removals[0].matchedHandler !== 'AdminCityDefinition.remove'

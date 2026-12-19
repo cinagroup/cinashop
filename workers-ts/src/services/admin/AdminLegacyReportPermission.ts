@@ -132,6 +132,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/work/welcome/:id', group: 'enterprise_wechat', key: 'work_welcome_detail.view', label: '读取当前企业的欢迎语内容与附件', method: 'GET' },
   { path: '/adminapi/work/channel/code/:id', group: 'enterprise_wechat', key: 'work_history.view', label: '查看企微历史详情' },
   { path: '/adminapi/work/channel/cate/create', group: 'enterprise_wechat', key: 'work_channel_category.manage', label: '维护本地企微渠道分类' },
+  { path: '/adminapi/setting/group/:id', group: 'config', key: 'group_removal.manage', label: '撤销新建的空运营图片组', method: 'DELETE' },
   { path: '/adminapi/setting/group/:id/edit', group: 'config', key: 'group_metadata.manage', label: '编辑平台数据组名称和简介' },
   { path: '/adminapi/setting/group/create', group: 'config', key: 'group_creation.manage', label: '创建缺失的运营图片组定义' },
   { path: '/adminapi/setting/group', group: 'config', key: 'group_definition.view', label: '查看数据组定义' },
@@ -457,6 +458,10 @@ export function legacyReportPermission(method: string, path: string): string | n
     const id = productGroup[1];
     return id === ':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647)
       ? 'product_label_detail.view' : null;
+  }
+  if (method.toUpperCase() === 'DELETE' && path.startsWith('/adminapi/setting/group/')) {
+    const id = path.slice('/adminapi/setting/group/'.length);
+    return id === ':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647) ? 'group_removal.manage' : null;
   }
   const groupEdit = /^\/adminapi\/setting\/group\/([^/]+)\/edit$/u.exec(path);
   if (groupEdit) {

@@ -22,13 +22,14 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
+  const groupClient = 'view/admin-ts/src/api/groupDefinition.ts';
   const cityRemoval = 'view/admin-ts/src/api/cityRemoval.ts';
   const configImage = 'view/admin-ts/src/api/configImage.ts';
   const fileClient = 'view/admin-ts/src/api/fileSnapshot.ts';
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -43,6 +44,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === groupClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior group definition client');
+      verifyMembershipImage(bytes, { bytes: 2994, sha256: 'f2b43af91c36d385b24ae1839ee00918de61283cc62ad00ee2e752052d266db3',
+        gitBlobSha1: 'e579b1e33eb3414d9f903fd6c58bbd3e8c67a0bf' });
+      continue;
+    }
     if (file === cityRemoval) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior city removal client');
       verifyMembershipImage(bytes, { bytes: 1125, sha256: '52a57a9fc4cf84f4bec4a9728f9ff9faa49625933401b66f737697a993c18d91',

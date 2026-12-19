@@ -44,7 +44,7 @@
 
 [默认管理员权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L204)允许组表 SELECT、INSERT 与锁行用的 UPDATE(id)，不允许更改定义列或删除。现有 INSERT 用于[签到](../src/services/admin/AdminSignDayConfigService.ts#L200)、[个人中心](../src/services/admin/AdminUserCenterDesignService.ts#L76)及 [PC 横幅](../src/services/admin/AdminPcBannerService.ts#L231)等已知配置初始化。[运营图表单](../../view/admin-ts/src/api/operationalGroupData.ts#L7)操作 `group_data` 条目，不提供通用组定义的写权限或结构。[目录路由](../src/routes/adminapi.ts)中的 `group/:id` 仍要求正整数，第五十一批在它前面单独注册了[运营图片组创建表单](admin-legacy-group-catalog.md#创建运营图片组定义)。
 
-第九十九批编辑仅接收 name 和 info。提交时绑定完整字段原文，绝不从只读投影重新生成字段。数据库写权限使用另行核验的两列授权。配置键、分类、字段结构更改和删除仍缺存量引用处置依据。
+第九十九批编辑仅接收 name 和 info。提交时绑定完整字段原文，绝不从只读投影重新生成字段。数据库写权限使用另行核验的两列授权。配置键、分类、字段结构更改和删除当时仍缺存量引用处置依据。
 
 ## 撤销新增地区
 
@@ -54,3 +54,7 @@
 - [后台请求模块](../../view/admin-ts/src/api/cityRemoval.ts)核对已确认的编号，使用新增回执的 `undo` 作为 `If-Match`，原 `request_id` 作为 `Idempotency-Key`。凭据绑定管理员、会话、原始创建日志和行版本。新增省级和编辑不返回该凭据。没有恢复旧管理页面。
 - 只有在可立即取得地区独占锁和引用表共享锁时才进行删除。检查父链、同级、子级数量、残留路径、地址、用户、门店、供应商及三类运费规则，包括旧序列化选择。保守匹配同名记录可能阻止撤销。删除、直接父级计数减一、操作日志和最终复核在同一事务中完成。重复提交仅确认同一回执，编号被重新使用时拒绝重放。没有重写历史订单或刷新全局缓存。
 - [内存数据库联测](../test/admin-city-definition-http.test.ts)覆盖实际 Hono 和客户端、数字菜单隔离、改名、发单区域引用、失效回执、权限不足、审计异常及重复提交。没有向默认数据库角色增授权限。额外锁与删除权限不足时返回 503，真实多连接锁竞争和托管身份未验证。
+
+## 撤销新增运营图片组
+
+第一百五十四批在[运营图片组创建合同](admin-legacy-group-catalog.md#撤销本次创建的空组)下接入 `DELETE /adminapi/setting/group/:id`，只撤销同一会话新建且尚未投入使用的六种图片组定义。旧资源的通用删除仍缺依据。既有组、旧回执和历史条目保持受保护。此分类仍待补 `GET /adminapi/setting/city/clean_cache`，没有发现能对应旧命名空间和覆盖范围的地区缓存。

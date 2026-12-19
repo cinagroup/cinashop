@@ -32,3 +32,12 @@
 - [服务](../src/services/admin/AdminLegacyGroupMetadata.ts)对完整存储行、行版本和会话签名。管理员权限锁、请求号锁及行锁下更新两列，原始 JSON 字节、选项和配置标识均保留。写入审计后复查行、权限和期限。返回 id、request_id、replayed。仅同一会话相同请求且最终版本未变可重放，其他版本冲突返回 409。无需也没有对条目表的写入。
 - 默认角色仅有锁行所需的 UPDATE(id)。目标连接还需单独授予名称与简介的列权限，并选择 ADMIN_GROUP_METADATA_WRITER 做[独立权限检查](../src/migrations/adminCatalogWriters.ts)。无数据库写权限时返回 503。此选项不会授权，也不会改变历史或普通审计。未实施真实授权，未在目标 PG16 验收。
 - [HTTP 联测](../test/admin-legacy-group-metadata-http.test.ts)覆盖权限、只读预填、回读、重放、隐藏字段漂移、越域提交和审计异常回滚。[隔离权限测试](../test/admin-group-metadata-writer.test.ts)检查缺列授权、额外授权、结构变化和默认角色。单连接测试不能证明多会话并发顺序。
+
+## 撤销本次创建的空组
+
+[旧路由](../audit/legacy-route-authority.json)第 1934 行展开的 `DELETE /adminapi/setting/group/:id` 指向数据组定义。缺少旧方法删除历史数据和业务引用的规则，因此限定为撤销上面的六种运营图片组创建。`id` 取创建回执的定义主键。组内条目、用户分组、其他固定组与旧目录没有删除入口。
+
+- [后台客户端](../../view/admin-ts/src/api/groupDefinition.ts)读取创建表单、提交并核对回执。操作员按配置名确认撤销后，原 `request_id` 放入 `Idempotency-Key`，带双引号的 `undo` 放入 `If-Match`。拒绝正文、查询串、主体和方法覆盖。客户端已联测，未恢复旧管理页面。
+- [创建和撤销服务](../src/services/admin/AdminLegacyGroupCreation.ts)要求平台根管理员，或同时持有 `group_removal.manage`、`group_creation.manage`、`group_definition.view`、`operational_group.manage`、`config.manage`。数字菜单与元数据编辑权限不推导撤销权。只有创建时已具备权限才会生成 v2 回执。v1 创建日志仍可核验原提交，重试不补发撤销凭据。
+- 校验原会话、管理员、请求、完整定义和行版本。使用与创建相同的事务锁，锁定组行和组内数据表。存在任意状态条目或该配置名有 `operational_group_data` 操作历史时拒绝。定义或日志变化、撤权及异常全部回滚。保留历史日志。删除回执绑定原主键，重复请求不会碰到同名新组。
+- [合成 HTTP 测试](../test/admin-legacy-group-creation-http.test.ts)覆盖旧权限、回执重放、同值重建、隐藏条目、历史写入、审计失败和客户端调用。没有变更默认数据库权限或向元数据编辑身份授予删除权。缺少数据库权限时返回 503。未验证托管身份和真实并发。

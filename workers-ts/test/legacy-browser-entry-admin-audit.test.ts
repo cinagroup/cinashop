@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('235caebd75c47c6541965b162f28415a2cf7cdd24724a253c48af8328170b8c1');
+  expect(sha(prior)).toBe('edc8ac99606bf27b9ba14bd0396ba9815741e8d32adf08732f80a9eb6e81635b');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,23 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const groupClient = 'view/admin-ts/src/api/groupDefinition.ts';
+  expect(current.counts).toStrictEqual({ callSites: 848, pathVariants: 886, registered: 886, executable: 886,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === groupClient)).toStrictEqual([
+    { file: groupClient, sha256: sha(readFileSync(resolve(root, groupClient))) },
+  ]);
+  expect(current.calls.filter(row => row.source === groupClient)).toStrictEqual([
+    { method:'GET', path:'/setting/group/create', line:14, matchedRoute:'/setting/group/create', matchedHandler:'AdminLegacyGroupCatalog.createForm',
+      source:groupClient, registered:true, availability:'executable' },
+    { method:'POST', path:'/setting/group', line:25, matchedRoute:'/setting/group', matchedHandler:'AdminLegacyGroupCatalog.create',
+      source:groupClient, registered:true, availability:'executable' },
+    { method:'DELETE', path:'/setting/group/:param', line:34, matchedRoute:'/setting/group/:id', matchedHandler:'AdminLegacyGroupCatalog.remove',
+      source:groupClient, registered:true, availability:'executable' },
+  ]);
+  current.calls = current.calls.filter(row => row.source !== groupClient);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== groupClient);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 3;
   const cityRemoval = 'view/admin-ts/src/api/cityRemoval.ts';
   expect(current.counts).toStrictEqual({ callSites: 845, pathVariants: 883, registered: 883, executable: 883,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });

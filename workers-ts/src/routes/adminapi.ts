@@ -1329,6 +1329,7 @@ adminapiRoutes.get('/setting/group/create', privateExactAdminRead, adminAuth, Ad
 adminapiRoutes.post('/setting/group', privateExactAdminWrite, adminAuth, AdminLegacyGroupCatalog.create);
 adminapiRoutes.get('/setting/group/:id/edit', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.editForm);
 adminapiRoutes.put('/setting/group/:id', privateExactAdminWrite, adminAuth, AdminLegacyGroupCatalog.update);
+adminapiRoutes.delete('/setting/group/:id', privateExactAdminWrite, adminAuth, AdminLegacyGroupCatalog.remove);
 adminapiRoutes.get('/setting/group/:id', privateExactAdminRead, adminAuth, AdminLegacyGroupCatalog.detail);
 adminapiRoutes.get('/setting/group_data/header', adminAuth, AdminOperationalGroup.header);
 adminapiRoutes.get('/setting/group_data/create', adminAuth, AdminOperationalGroup.createForm);

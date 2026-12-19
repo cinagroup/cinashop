@@ -62,7 +62,9 @@ it('separates editing metadata from creating groups, reading, managing their val
   const before = await snapshot(), input = await open();
   for (const method of ['GET','HEAD']) expect(requiredAdminPermission(method,form)).toBe(grant);
   expect(requiredAdminPermission('PUT',target)).toBe(grant);
-  expect(requiredAdminPermission('DELETE',target)).toBeNull();
+  expect(requiredAdminPermission('DELETE',target)).toBe('group_removal.manage');
+  const removal = await f.request(target,full,'DELETE');
+  expect(await removal.json()).toMatchObject({status:ApiErrorCode.ERR_AUTH,data:null});
   for (const role of denied) {
     expect((await call(form,role)).status,role).toBe(ApiErrorCode.ERR_AUTH);
     expect((await call(target,role,input)).status,role).toBe(ApiErrorCode.ERR_AUTH);

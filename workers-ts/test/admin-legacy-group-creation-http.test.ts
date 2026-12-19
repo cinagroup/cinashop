@@ -1,3 +1,4 @@
+import { build } from 'esbuild';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { systemAdmin, systemGroup, systemGroupData, systemLog, systemMenus, systemRole } from '@/models/schema';
@@ -14,11 +15,15 @@ const full = ordinary + ',' + grant, other = full + ',user.view';
 const denied = [full + ',order.manage', ordinary, grant, full.replace('config.manage', 'config.view'),
   full.replace('operational_group.manage', 'operational_group.view'), full.replace('group_definition.view', 'sign_day_config.manage'),
   ordinary + ',9100,9101'];
+const removal = 'group_removal.manage', writer = full + ',' + removal;
+const others = [writer+',user.view', full+',9102', ordinary+','+removal, grant+','+removal];
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('No external I/O'));
-  f = await adminLegacyHttp([systemGroup, systemGroupData, systemLog], [full, other, ...denied]);
+  f = await adminLegacyHttp([systemGroup, systemGroupData, systemLog], [full, other, ...denied, writer, ...others]);
   session.mockReturnValue(f.session);
+  await f.db.insert(systemMenus).values({id:9102,type:1,authType:2,access:1,methods:'DELETE',
+    apiUrl:'setting/group/<id>',uniqueAuth:removal});
   await f.db.update(systemAdmin).set({ divisionId: 2 }).where(eq(systemAdmin.id, 8102));
   await f.db.insert(systemMenus).values([form, root].map((url, i) => ({
     id: 9100 + i, type: 1, authType: 2, access: 1, methods: i ? 'POST' : 'GET', apiUrl: url.slice(10), uniqueAuth: grant,
@@ -49,8 +54,8 @@ async function call(url: string, role: string | null = full, input?: unknown, he
   expect(JSON.stringify(body)).not.toContain('PRIVATE');
   return body;
 }
-async function open(url = target) {
-  const result = await call(url);
+async function open(url = target, role = full) {
+  const result = await call(url,role);
   expect(result, result.msg).toMatchObject({ status: 200, data: { action: 'setting/group', method: 'POST',
     fields: [{ title: 'img', type: 'upload' }, { title: 'comment', type: 'input' }, { title: 'link', type: 'input' }] } });
   return Object.fromEntries(result.data.rules.map(rule => [rule.field, rule.value]));
@@ -138,4 +143,106 @@ it.each([
     expect((await call(root, full, input)).status).not.toBe(200);
     expect(await snapshot()).toEqual(before);
   } finally { await f.exec('DROP TRIGGER disrupt ON system_log; DROP FUNCTION disrupt()'); }
+});
+
+type Saved = { id: number; config_name:string; request_id:string; undo:string };
+async function addEmpty() {
+  const draft = await open(target,writer);
+  const saved = await call(root,writer,draft);
+  expect(saved).toMatchObject({status:200,data:{undo:expect.stringMatching(/^"[a-f0-9]{64}"$/),replayed:false}});
+  expect(await call(root,writer,draft)).toMatchObject({status:200,data:{...saved.data,replayed:true}});
+  return saved.data as unknown as Saved;
+}
+async function undo(saved:Saved, role:string|null=writer, path=root+'/'+saved.id, extra:Record<string,string>={},body?:string) {
+  const res = await f.request(path,role,'DELETE',body,{'Idempotency-Key':saved.request_id,'If-Match':saved.undo,...extra});
+  expect(res.headers.get('cache-control')).toContain('no-store');
+  const result = await res.json<{status:number;data:unknown}>();
+  expect(JSON.stringify(result)).not.toMatch(/PRIVATE|INSERT |system_group|system_log/);
+  if (result.status !== 200) expect(result.data).toBeNull();
+  return result;
+}
+
+it('requires separate removal authority, the exact creator and a strong, unmodified receipt',async()=>{
+  const saved = await addEmpty(), before = await snapshot();
+  for (const id of [':id','1','2147483647']) expect(requiredAdminPermission('DELETE',root+'/'+id)).toBe(removal);
+  for (const role of [null,'customer',full,...others.slice(1)]) expect((await undo(saved,role)).status).not.toBe(200);
+  expect((await undo(saved,others[0])).status).toBe(409);
+  for (const change of [{id:411},{undo:'"'+ 'a'.repeat(64)+'"'},{request_id:crypto.randomUUID()}])
+    expect((await undo({...saved,...change})).status).toBe(409);
+  for (const id of ['0','01','%31','2147483648',saved.id+'?force=true'])
+    expect((await undo(saved,writer,root+'/'+id)).status).toBe(400);
+  expect((await undo(saved,writer,undefined,{'x-supplier-id':'3'})).status).toBe(400);
+  expect((await undo(saved,writer,undefined,{},'{}')).status).toBe(400);
+  expect((await undo({...saved,undo:'*'})).status).toBe(400);
+  expect(await snapshot()).toEqual(before);
+});
+
+it('never upgrades older creation receipts to removal authority',async()=>{
+  const draft = await open(), saved = await call(root,full,draft);
+  expect(saved.status).toBe(200);
+  expect(saved.data).not.toHaveProperty('undo');
+  await f.db.update(systemRole).set({rules:writer}).where(eq(systemRole.id,8100));
+  const replay = await call(root,full,draft);
+  expect(replay).toMatchObject({status:200,data:{replayed:true}});
+  expect(replay.data).not.toHaveProperty('undo');
+});
+
+it.each(['entry','history','changed','replaced'])('retains an operational group with %s',async reason=>{
+  const saved = await addEmpty();
+  if (reason === 'entry') await f.db.insert(systemGroupData).values({gid:saved.id,status:0,value:'PRIVATE'});
+  if (reason === 'history') await f.db.insert(systemLog).values({type:'operational_group_data',page:name,action:'PRIVATE'});
+  if (reason === 'changed') await f.db.update(systemGroup).set({name:'新名称'}).where(eq(systemGroup.id,saved.id));
+  if (reason === 'replaced') {
+    const [row] = await f.db.delete(systemGroup).where(eq(systemGroup.id,saved.id)).returning();
+    await f.db.insert(systemGroup).values(row);
+  }
+  const before = await snapshot();
+  expect((await undo(saved)).status).toBe(409);
+  expect(await snapshot()).toEqual(before);
+});
+
+it.each(["RAISE EXCEPTION 'PRIVATE'", "UPDATE system_role SET rules='config.manage' WHERE id=NEW.admin_id",
+  "DELETE FROM system_log WHERE method='POST'", "INSERT INTO system_group_data(gid) VALUES(TARGET)"])('rolls back removal and audit after %s',async sql=>{
+  const saved = await addEmpty(), before = await snapshot();
+  await f.exec(`CREATE FUNCTION break_removal() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN ${sql.replace('TARGET',String(saved.id))}; RETURN NEW; END $$;
+    CREATE TRIGGER break_removal AFTER INSERT ON system_log FOR EACH ROW EXECUTE FUNCTION break_removal()`);
+  try {
+    expect((await undo(saved)).status).not.toBe(200);
+    expect(await snapshot()).toEqual(before);
+  } finally { await f.exec('DROP TRIGGER break_removal ON system_log; DROP FUNCTION break_removal()'); }
+});
+
+it('uses the Admin client to create and remove an empty group, safely replaying after recreation with a different ID',async()=>{
+  const bundle = await build({entryPoints:['../view/admin-ts/src/api/groupDefinition.ts'],bundle:true,
+    external:['@/utils/request'],write:false,platform:'node',format:'cjs'});
+  const module = {exports:{} as {groupDraft(name:string):Promise<unknown>;createGroup(draft:unknown):Promise<Saved>;
+    removeCreatedGroup(saved:Saved,confirmed:string):Promise<unknown>}};
+  let corrupt = false;
+  const transport = {
+    get:(url:string,options:{params:Record<string,string>})=>call('/adminapi'+url+'?'+new URLSearchParams(options.params),writer),
+    post:(url:string,body:unknown)=>call('/adminapi'+url,writer,body),
+    delete:(url:string,options:{headers:Record<string,string>})=>undo({id:0,config_name:name,
+      request_id:options.headers['Idempotency-Key'],undo:options.headers['If-Match']},writer,'/adminapi'+url),
+    getData:async(pending:ReturnType<typeof undo>)=>{
+      const result = await pending;
+      expect(result.status).toBe(200);
+      return corrupt ? {removed:false} : result.data;
+    },
+  };
+  new Function('module','require',bundle.outputFiles[0].text)(module,()=>transport);
+  const client = module.exports, before = await snapshot();
+  const saved = await client.createGroup(await client.groupDraft(name));
+  await expect(client.removeCreatedGroup(saved,'integral_shop_banner')).rejects.toThrow('核对');
+  expect(await client.removeCreatedGroup(saved,name)).toEqual({id:saved.id,request_id:saved.request_id,removed:true,replayed:false});
+  const after = await snapshot();
+  expect(after.groups).toEqual(before.groups);
+  expect(after.entries).toEqual(before.entries);
+  expect(after.logs).toHaveLength(2);
+  const next = await client.createGroup(await client.groupDraft(name));
+  expect(next.id).not.toBe(saved.id);
+  const recreated = await snapshot();
+  expect(await client.removeCreatedGroup(saved,name)).toMatchObject({replayed:true});
+  corrupt = true;
+  await expect(client.removeCreatedGroup(saved,name)).rejects.toThrow('回执');
+  expect(await snapshot()).toEqual(recreated);
 });
