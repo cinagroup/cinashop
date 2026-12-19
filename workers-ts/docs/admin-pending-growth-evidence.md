@@ -91,11 +91,11 @@
 | 行 | 方法与路径 | 已证实范围与缺项 |
 |---|---|---|
 | 1493、1610 | PUT `category/set_category/:id`、GET `label_cate/:id` | 第 106 批按[分类快捷编辑](admin-product-category-catalog-20261013.md#platform-category-quick-edit)接入版本化的单字段修改。第 108 批按已冻结的资源声明及目录字段补入[商品标签分组详情](admin-product-label-catalog-20261013.md#商品标签分组详情)。继承方法的原始响应仍未确认。 |
-| 1499 | POST `import_erp_product` | [ERP 商品编码](php-ts-platform-erp-product-codes-20261112.md)只佐证编码约束。外部来源、导入范围、库存主体、去重、覆盖及失败重跑待核。 |
+| 1499 | POST `import_erp_product` | [旧控制器](#商品导入与清理的证据边界)读取 A 列 SPU 并去重，实际派发已注释。缺可执行的同步及失败重试合同。 |
 | 1507 | GET `product/attrs/:id/:type` | [库存合同](php-ts-admin-stock-migration-20261015.md#L9)与[调用夹具](../test/fixtures/php-admin-source/src/api/product.js#L547)只证明单 ID 的普通 SKU。带类型目标为 `get_attrs`，类型域、活动身份和可见字段未明，不能忽略路径类型。 |
-| 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。彻底删除的引用约束、历史保留和级联范围缺失。第 107 批接入[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)，其他快捷变更字段仍缺依据。 |
+| 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。[旧清理入口](#商品导入与清理的证据边界)只允许回收站商品，引用约束、历史保留和级联范围仍缺。第 107 批接入[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)，其他快捷变更字段仍缺依据。 |
 | 1543、1545、1547、1549 | GET `copy_config`，POST `crawl`、`copy`、`crawl/save` | [前端夹具](../test/fixtures/php-admin-source/src/api/product.js#L237)表明涉及第三方商品获取和提交。[本地复制](../src/services/admin/AdminProductCopy.ts)验证内部来源商品和归属。第 119 批已接入[平台采集接口选择](admin-legacy-product-copy-config.md)。三个 POST 仍缺外部访问授权、网络边界、商品映射和持久化依据。 |
-| 1567、1569、1571 | GET `product/get_temp_keys`、`product/check_activity/:id`、`product/import_card` | [上传及活动包装](../test/fixtures/php-admin-source/src/api/product.js#L351)和[导入包装](../test/fixtures/php-admin-source/src/api/product.js#L617)仅确认用途。缺上传票据范围与寿命、SKU 编辑前的活动参与范围和阻断结果、卡密导入来源与去重回执。不能返真实密钥、默认为无活动或把 GET 绑定为库存下载。 |
+| 1567、1569、1571 | GET `product/get_temp_keys`、`product/check_activity/:id`、`product/import_card` | 已接入[活动检查](../src/routes/adminapi.ts#L520)。[上传及活动包装](../test/fixtures/php-admin-source/src/api/product.js#L351)和[导入包装](../test/fixtures/php-admin-source/src/api/product.js#L617)可与[旧控制器](#商品导入与清理的证据边界)对照。上传范围和凭据寿命、私有文件授权及卡密解析规则仍待核实。 |
 
 ## DIY 读取和页面操作
 
@@ -154,3 +154,12 @@
 [微信适配层](../src/services/wechat/WechatMiniProgramCodeService.ts)仅向固定目标发送路径及制码参数，使用凭据版本与页面 ID 隔离缓存，不传装修内容。只读事务在外部请求前结束，返回前重新检查管理员、页面行版本及凭据来源。期间撤权、页面变化、凭据轮换或上游异常均不交付图片。成功响应禁止共享缓存。无本地发布、订单或资金写入，真实取码会消耗渠道配额。
 
 [合成 HTTP 测试](../test/admin-legacy-diy-code-http.test.ts)使用本地 PostgreSQL 兼容引擎、真实路由、JWT 与拦截的微信请求，未调用真实微信服务或使用真实密钥。
+
+## 商品导入与清理的证据边界
+
+[后台商品控制器原文](../audit/product-rule-author-source-binding-20261026.json#L70)和[逐项核对](../test/admin-product-import-source.test.ts)提供了四个入口的处理步骤。控制器属于平台后台，不能推断供应商的授权。以下四项仍待补。
+
+- 第 700–704 行的 getTempKeys 将工作委派给 UploadService。没有提供方、允许操作、对象前缀或有效期，不在 GET 返回长期密钥。
+- 第 764–774 行的 import_card 接收 file，交给 readProductCardExcel 读取第 2 行起的数据并返回结果。没有直接入库。现行[两列模板](../src/controllers/api/v1/AdminLegacyProductExportController.ts#L15)可证明卡号可空、卡密必填和文本格式，仍缺旧解析器的行结果及错误行为。私有上传的所有权和过期规则也未落实。不能按外部输入读取任意文件或在查询字符串中携带卡密。
+- 第 783–803 行的 import_erp_product 以 path 指向的表格 A 列提取 SPU，去空、去重后遍历。唯一的 ProductSyncErp 派发调用已注释，随后删除文件并返回已入队提示。该提示不能证明同步成功。[现有 ERP 商品编码](php-ts-platform-erp-product-codes-20261112.md)也不能确定导入归属、覆盖策略或重试边界。
+- 第 841–849 行的 thoroughDelete 在商品存在且已回收时委派给 SystemClearData 的 recycleProduct。清理服务原文未找到，不能以硬删除主行代替，也不能重复执行软删除来宣称完成。
