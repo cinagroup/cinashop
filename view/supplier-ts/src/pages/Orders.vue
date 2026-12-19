@@ -348,7 +348,7 @@ async function load() {
   // Keep the last total while pending, otherwise Element Plus clamps page > 1 to 1.
   try {
     const params = supplierOrderFilterQuery(draft);
-    const result = await getOrders(params, request.signal);
+    const result = await getOrders({ ...params, delivery_reminders: 'first' }, request.signal);
     if (!request.current()) return false;
     checkOrderPage(result, draft.limit);
     rows.value = result.list; total.value = result.count;
@@ -628,7 +628,12 @@ onMounted(load);
         <el-table-column label="客户" min-width="170"><template #default="scope"><div class="customer-cell"><strong>{{ scope.row.real_name }}</strong><span>{{ scope.row.user_phone }}</span></div></template></el-table-column>
         <el-table-column label="金额" width="120"><template #default="scope">{{ formatMoney(scope.row.pay_price) }}</template></el-table-column>
         <el-table-column label="支付方式" width="120"><template #default="scope">{{ payType(scope.row.pay_type) }}</template></el-table-column>
-        <el-table-column label="状态" min-width="170"><template #default="scope"><span class="status-text" :class="orderStatus(scope.row).tone">{{ orderStatus(scope.row).label }}</span></template></el-table-column>
+        <el-table-column label="状态" min-width="170">
+          <template #default="scope">
+            <span class="status-text" :class="orderStatus(scope.row).tone">{{ orderStatus(scope.row).label }}</span>
+            <el-tag v-if="scope.row.delivery_reminded === true" size="small" type="warning">平台催发货</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="下单时间" width="180"><template #default="scope">{{ formatTime(scope.row.add_time) }}</template></el-table-column>
         <el-table-column label="操作" width="370"><template #default="scope"><el-button link type="primary" @click.stop="openOrder(scope.row)">详情</el-button><el-button v-if="canEditUnpaidOrder(scope.row)" link type="primary" @click.stop="openUnpaidOrderEdit(scope.row)">修改</el-button><el-button v-if="canReceiveOffline(scope.row)" link type="primary" @click.stop="openOfflineReceipt(scope.row)">确认收款</el-button><el-button v-if="canProactiveRefund(scope.row)" link type="danger" @click.stop="openProactiveRefund(scope.row)">主动退款</el-button><el-button link type="primary" @click.stop="openPickingSheets([scope.row])">配货单</el-button><el-button v-if="canManagePrint" link type="primary" :disabled="actionLoading || uncertainIds.has(scope.row.id)" @click.stop="printOrder(scope.row)">打印</el-button><el-button v-if="canDeliver(scope.row)" link type="primary" :disabled="actionLoading" @click.stop="openDelivery(scope.row)">发货</el-button><el-button v-if="canConfirmTake(scope.row)" link type="success" :disabled="actionLoading" @click.stop="confirmTake(scope.row)">确认收货</el-button></template></el-table-column>
       </el-table>

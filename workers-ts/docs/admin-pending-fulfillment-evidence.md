@@ -2,6 +2,16 @@
 
 第七十五批接入第 2360、2562 行两条 GET 表单。第一百二十批接入第 2362、2564 行两条 PUT。下表保留最初调查的证据缺口。
 
+## 供应商发货提醒
+
+[路由快照](../audit/legacy-route-authority.json)中第 1442、2455 行的两个 PUT 均指向 `v1.supplier.StoreOrder/deliverRemind`。[旧后台调用](../test/fixtures/php-admin-source/src/api/supplier.js#L88)仅传供应商和订单主键。第一百二十二批采用供应商后台站内提醒，旧资料没有证明外部发送渠道、冷却时间或响应体。回执表示提醒已写入后台，不代表已读、短信或推送送达。
+
+- [两条入口](../src/controllers/api/v1/AdminSupplierDeliveryReminderController.ts)只接受规范正整数路径，无查询、正文和身份覆盖。限平台管理员，普通角色需同时有 `order.manage` 和直接授予的 `supplier_delivery_reminder.manage`。数字菜单不授予专用权。
+- [写入事务](../src/services/admin/AdminSupplierDeliveryReminder.ts)锁定结算根、目标包裹、供应商和商品行。只处理有效供应商名下已付、未发货、未填写运单的普通实物快递叶单，核对拆单根和每行归属。排除委派、事业部、退款处理中和已有退款数量的明细。两条路径共用一条提醒，首次写入 `is_remind`、商户对应的订单动态和管理员操作日志，提交前复查订单、权限和写入结果。标记与动态冲突时拒绝，未发货时重试返回原提醒。
+- 返回 `id, supplier_id, notification_id, reminded_at, channel, replayed`。供应商 `jnotice` 使用业务待发货口径，包含部分发货，排除原始状态 1 的已发货单。[订单页面](../../view/supplier-ts/src/pages/Orders.vue)使用 `delivery_reminders=first`，在分页前优先排列有效提醒并显示标记。未传该参数的客户端保持原字段和排序。发货或进入售后后不再显示待办标记，历史动态仍可查看。
+
+[接口测试](../test/admin-supplier-delivery-reminder-http.test.ts)覆盖跨商户、拆单、权限变化、防重和写入异常回滚。[页面测试](../test/supplier-order-filters-frontend.test.ts)覆盖筛选与刷新后的标记。
+
 ## 按售后申请提交审批
 
 [路由快照](../audit/legacy-route-authority.json)确认两个 PUT 路径。只有 GET 包装和现行审批协议可核实，旧 PUT 的完整请求与响应样本仍缺。这里采用受限的版本化提交协议。旧页面无操作号的提交不兼容，现行后台及 GET 表单指向的操作地址不变。
@@ -134,7 +144,7 @@
 | 1352、2481 | `PUT /adminapi/order/delivery/:id`<br>`PUT /adminapi/supplier/order/delivery/:id` | [平台 POST 发货](../src/controllers/api/v1/AdminCrudController.ts#L446)支持 `express,send,fictitious`，按公开单号和具体配送字段受理。[供应商履约](../src/services/supplier/SupplierFulfillmentService.ts)另有租户约束。缺旧 PUT 主键语义、渠道分支、虚拟交付与配送员归属及重复请求处理。 |
 | 1356、2473 | `PUT /adminapi/order/split_delivery/:id`<br>`PUT /adminapi/supplier/order/split_delivery/:id` | [可拆商品读取](admin-order-legacy-detail-reads.md)只返回剩余量；[拆单财务](order-split-finance.md)和[供应商分账](supplier-split-ledger.md)要求订单、商品和金额共同守恒。缺请求中商品标识、份数、余单选择及重放回执，不能将整单发货包成拆分。 |
 | 1378、1380、2523、2525 | `GET /adminapi/order/distribution/:id`<br>`PUT /adminapi/order/distribution/:id`<br>`GET /adminapi/supplier/order/distribution/:id`<br>`PUT /adminapi/supplier/order/distribution/:id` | [旧供应商配送表单](../test/fixtures/php-admin-source/src/api/supplier.js#L303)确认 GET。[供应商自身修订合同](php-ts-supplier-order-distribution-20261019.md)限制已发货叶子包裹，需 `expected_revision` 及与履约通道匹配的字段。平台代修缺相应的签名范围、部分履约状态、面单与配送员限制，不能借用供应商身份或返回无保存端的表单。 |
-| 1442、2455 | `PUT /adminapi/order/deliver_remind/:supplier_id/:id`<br>`PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id` | [旧提醒调用](../test/fixtures/php-admin-source/src/api/supplier.js#L88)仅传 `supplier_id,id`。两个 URL 指向同一供应商动作。缺待发资格、真正通知对象、模板和渠道、冷却窗口及两入口共用防重记录，不用写日志冒充成功送达。 |
+| 1442、2455 | `PUT /adminapi/order/deliver_remind/:supplier_id/:id`<br>`PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id` | 第一百二十二批接入[供应商发货提醒](#供应商发货提醒)。两条入口共用商户订单动态和待办提醒。 |
 | 1436、2501、1438 | `GET /adminapi/order/hand/batch_delivery`<br>`GET /adminapi/supplier/order/hand/batch_delivery`<br>`POST /adminapi/order/other/batch_delivery` | [旧批量页面](../scripts/admin-user-order-frontend-parity-audit.ts#L115)及[历史任务类别](../src/services/system/LegacyRuntimeCatalogService.ts)可证存在批量处理。缺手工 GET 的文件或执行语义、其他批量 POST 的输入格式、逐单授权与失败恢复边界。历史任务不能当成可重新执行的指令。 |
 | 1330 | `POST /adminapi/order/shipment_cancel_order/:id` | `shipmentCancelOrder` 不能仅按名称对应同城取消或面单撤销。[面单流程](../src/services/waybill/OrderWaybillJobService.ts)有独立的签发与结果确认。[一号通 SDK](../audit/express-author-source-binding-20261026.json#L70) 第 117 至 125 行使用 `task_id` 和 `order_id`。仍缺本地订单到这两个外部标识的映射、承运商回执、退款费用和超时恢复规则。 |
 | 1450、1451、1452 | `GET /adminapi/order/delivery_order/cancelForm/:id`<br>`POST /adminapi/order/delivery_order/cancel/:id`<br>`DELETE /adminapi/order/delivery_order/:id` | [同城读取](admin-city-delivery-records-legacy-contract.md)中的 ID 是发单尝试记录。[取消复核](admin-city-delivery-cancellation-contract-review-20261001.md)明确渠道的可取消时点、理由与收费方式各异，尚缺锁价、账户、超时恢复与原单状态回退依据。删除另缺在途回调及费用证据保留规则。不能通过隐藏记录实现取消，表单也不能直接给出零费用。 |

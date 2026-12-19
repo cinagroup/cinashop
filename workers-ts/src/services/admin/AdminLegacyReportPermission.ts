@@ -8,6 +8,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/notify/sms/temp/create', group: 'notification', key: 'sms_application_form.view', label: '查看短信模板申请表' },
   { path: '/adminapi/order/kuaidi_coms', group: 'waybill', key: 'shipment_catalog.view', label: '查询商家寄件业务类型' },
   { path: '/adminapi/order/price', group: 'waybill', key: 'shipment_quote.view', label: '查询商家寄件金额', method: 'POST' },
+  { path: '/adminapi/supplier/order/deliver_remind/:supplier_id/:id', group: 'order', key: 'supplier_delivery_reminder.manage', label: '提醒供应商发货', method: 'PUT' },
   { path: '/adminapi/order/take/:id', group: 'order', key: 'order_take.manage', label: '平台确认自营订单收货', method: 'PUT' },
   { path: '/adminapi/supplier/order/take/:id', group: 'order', key: 'supplier_order_take.manage', label: '平台确认供应商订单收货', method: 'PUT' },
   { path: '/adminapi/order/del/:id', group: 'order', key: 'order_delete.manage', label: '平台删除已取消的自营订单', method: 'DELETE' },
@@ -417,6 +418,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     const id = approval[2];
     if (id !== ':id' && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2147483647)) return null;
     return approval[1] ? 'supplier_refund_review_submit.manage' : 'refund_review_submit.manage';
+  }
+  const reminder = /^\/adminapi\/(?:supplier\/)?order\/deliver_remind\/([^/]+)\/([^/]+)$/u.exec(path);
+  if (reminder) {
+    const valid = (reminder[1] === ':supplier_id' && reminder[2] === ':id') ||
+      reminder.slice(1).every(id => /^[1-9][0-9]{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && method.toUpperCase() === 'PUT' ? 'supplier_delivery_reminder.manage' : null;
   }
   const refusal = '/adminapi/order/no_refund/';
   if (path.startsWith(refusal)) {

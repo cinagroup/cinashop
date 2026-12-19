@@ -96,7 +96,7 @@ it('submits exact field, type, payment, business status and inclusive epoch boun
   const f = await mount(); try {
     Object.assign(f.view.filters, { page: 4, field_key: 'order_id', order: '  ORIGINAL-ORDER  ', type: '7', paid: '1', business_status: '1', pay_type: 'yue', start_time: '2026-10-18T00:00:00', end_time: '2026-10-19T23:59:59' });
     button(f, '查询').props.onClick(); await flush();
-    expect(listCalls(f).at(-1).params).toEqual({ page: 1, limit: 20, order: 'ORIGINAL-ORDER', field_key: 'order_id', type: '7', paid: '1', status: '', business_status: '1', pay_type: 'yue', start_time: String(new Date(2026,9,18,0,0,0).getTime()/1000), end_time: String(new Date(2026,9,19,23,59,59).getTime()/1000) });
+    expect(listCalls(f).at(-1).params).toEqual({ delivery_reminders: 'first', page: 1, limit: 20, order: 'ORIGINAL-ORDER', field_key: 'order_id', type: '7', paid: '1', status: '', business_status: '1', pay_type: 'yue', start_time: String(new Date(2026,9,18,0,0,0).getTime()/1000), end_time: String(new Date(2026,9,19,23,59,59).getTime()/1000) });
     expect(f.view.filters.order).toBe('  ORIGINAL-ORDER  '); expect(f.calls.every(c => c.method === 'get')).toBe(true);
   } finally { f.close(); }
 });
@@ -140,7 +140,7 @@ it('resets every filter and page, closes old detail, and clears selected exports
     Object.assign(f.view.filters, { page: 8, order: '客户私有查找', field_key: 'real_name', business_status: '-4', type: '8', paid: '1', pay_type: 'cash', start_time: '2026-10-18T00:00:00', end_time: '2026-10-19T00:00:00' });
     button(f, '重置').props.onClick(); await flush();
     expect({ ...f.view.filters }).toEqual(runtime.filterApi.emptyOrderFilters()); expect(f.view.drawerOpen.value).toBe(false); expect(f.view.current.value).toBeNull(); expect(f.view.selectedOrders.value).toEqual([]);
-    expect(listCalls(f).at(-1).params).toEqual(runtime.filterApi.supplierOrderFilterQuery(runtime.filterApi.emptyOrderFilters()));
+    expect(listCalls(f).at(-1).params).toEqual({ ...runtime.filterApi.supplierOrderFilterQuery(runtime.filterApi.emptyOrderFilters()), delivery_reminders: 'first' });
   } finally { f.close(); }
 });
 it('aborts an old filtered request and keeps only the later filter result, including A to B to A', async () => {
@@ -187,4 +187,19 @@ it('distinguishes partial refunds from rejection and labels partial fulfillment,
   expect(status({is_del:1})).toBe('用户已删除');expect(status({refund_status:2})).toBe('已退款');
   expect(status({refund_status:4})).toBe('售后中');expect(runtime.formatApi.payType('cash')).toBe('现金支付');expect(runtime.formatApi.payType('integral')).toBe('积分支付');
   for(const value of ['constructor','__proto__','toString'])expect(runtime.formatApi.payType(value)).toBe(value);
+});
+
+it('requests reminder priority, renders the flag only on the matching row and clears it on reload', async () => {
+  let active = true;
+  const f = await mount(c => c.url === '/order/list' ? { list: [
+    order(25, { status: 0, delivery_type: '', delivery_id: '', delivery_reminded: active }),
+    order(32, { delivery_reminded: false }),
+  ], count: 2 } : undefined);
+  try {
+    expect(listCalls(f)[0].params.delivery_reminders).toBe('first');
+    expect(contents(f.host).match(/平台催发货/g)).toEqual(['平台催发货']);
+    active = false;
+    await f.view.load(); await flush();
+    expect(contents(f.host)).not.toContain('平台催发货');
+  } finally { f.close(); }
 });

@@ -472,6 +472,7 @@ export interface SupplierProductReview {
 
 export interface OrderRow {
   id: number;
+  delivery_reminded?: boolean;
   type?: number;
   is_del?: number;
   pid?: number;

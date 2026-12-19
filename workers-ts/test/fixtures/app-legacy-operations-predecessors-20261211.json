@@ -3,6 +3,112 @@
   "predecessorTree": "730350879f2defda205f37cd765ea88b9aaa7a80",
   "members": [
     {
+      "index": 1022,
+      "chunkStart": 992,
+      "chunkEntriesSha256": "718a409dcf459b02bd430955db189fe9e94ad7299134e1adc37be4f6cecd6026",
+      "file": "view/supplier-ts/src/pages/Orders.vue",
+      "current": {
+        "bytes": 52548,
+        "sha256": "b22ede24dc451c3c5b14064913065c880d54122f425dd12b3c99a18648d15f3e",
+        "gitBlobSha1": "bf8babde116f46bd321acaeaf822b06244f38a4d"
+      },
+      "predecessor": {
+        "bytes": 52351,
+        "sha256": "04ccd8f7da231e9f5b61120f4153cf7d79ad96a4f84bcc5b5ff64a8e575ec97b",
+        "gitBlobSha1": "58487cf4f4ff6a0c318ea2fafc40ad4df4a01e11"
+      },
+      "inverseEdits": [
+        {
+          "offset": 17428,
+          "afterBytes": 96,
+          "beforeUtf8": "    const result = await getOrders(params, request.signal);\n"
+        },
+        {
+          "offset": 34857,
+          "afterBytes": 378,
+          "beforeUtf8": "        <el-table-column label=\"状态\" min-width=\"170\"><template #default=\"scope\"><span class=\"status-text\" :class=\"orderStatus(scope.row).tone\">{{ orderStatus(scope.row).label }}</span></template></el-table-column>\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+        "current": {
+          "bytes": 52351,
+          "sha256": "04ccd8f7da231e9f5b61120f4153cf7d79ad96a4f84bcc5b5ff64a8e575ec97b",
+          "gitBlobSha1": "58487cf4f4ff6a0c318ea2fafc40ad4df4a01e11"
+        },
+        "predecessor": {
+          "bytes": 52204,
+          "sha256": "e637c67bfa5617f29aeb0aecda4e2d0b65fd5a07f2dd3083d227139fd41595a0",
+          "gitBlobSha1": "d5d0cdd77bda1368edfe15da90a4eb93e7fdb826"
+        },
+        "inverseEdits": [
+          {
+            "offset": 10755,
+            "afterBytes": 133,
+            "beforeUtf8": "const isManualVirtualOrder = computed(() => deliveryTarget.value?.product_type === 3);\n"
+          },
+          {
+            "offset": 20454,
+            "afterBytes": 110,
+            "beforeUtf8": "  deliveryForm.delivery_type = row.product_type === 3 ? \"fictitious\" : \"express\";\n"
+          },
+          {
+            "offset": 20744,
+            "afterBytes": 113,
+            "beforeUtf8": "      row.product_type === 3 ? Promise.resolve([]) : getExpressList(request.signal),\n"
+          },
+          {
+            "offset": 22999,
+            "afterBytes": 242,
+            "beforeUtf8": "  if (deliveryTarget.value.product_type === 3 ? type !== \"fictitious\" || mode !== \"whole\" : ![\"express\", \"waybill\"].includes(type)) return void ElMessage.warning(\"发货方式与订单不匹配\");\n"
+          }
+        ]
+      }
+    },
+    {
+      "index": 1043,
+      "chunkStart": 1024,
+      "chunkEntriesSha256": "042223e26ae51e060f33fc06a58e5f0c71d0eeb6a08e36e52408605851fe82bf",
+      "file": "view/supplier-ts/src/types.ts",
+      "current": {
+        "bytes": 20943,
+        "sha256": "240b64c69cb314498c309bc8bb1df03756f93069dd66d92cb4df2736e3c16237",
+        "gitBlobSha1": "c7a199fd8d593fb56aacf75d0e73794efefddc8f"
+      },
+      "predecessor": {
+        "bytes": 20912,
+        "sha256": "5f6f9ed5e23b85511e10918e9fd9b2771dc5c67b6cbd03c3eaad14ea5d498821",
+        "gitBlobSha1": "06b18bab830da736546d70c16d6af10c672ede82"
+      },
+      "inverseEdits": [
+        {
+          "offset": 11247,
+          "afterBytes": 31,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "86bef76eec5cf0c261097da72efcda22f1ff543b",
+        "current": {
+          "bytes": 20912,
+          "sha256": "5f6f9ed5e23b85511e10918e9fd9b2771dc5c67b6cbd03c3eaad14ea5d498821",
+          "gitBlobSha1": "06b18bab830da736546d70c16d6af10c672ede82"
+        },
+        "predecessor": {
+          "bytes": 20133,
+          "sha256": "93ec714af40a41695c31337f257a93ad429618d66af900ac216396c6c42e886e",
+          "gitBlobSha1": "72980f44e7f443bd23f2a4ec8355104fe11d2b92"
+        },
+        "inverseEdits": [
+          {
+            "offset": 7000,
+            "afterBytes": 779,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 1819,
       "chunkStart": 1792,
       "chunkEntriesSha256": "e281c37ac27ab077af6d796dc973516efe61a28580b29a3e618dcbf8e814e624",
@@ -2924,6 +3030,49 @@
       ]
     },
     {
+      "index": 3622,
+      "chunkStart": 3616,
+      "chunkEntriesSha256": "67c05cf9c88a7b35e16763cda856edae30daaea3b2b1088b09c042ee895baeed",
+      "file": "workers-ts/src/services/supplier/SupplierCompatibilityService.ts",
+      "current": {
+        "bytes": 16834,
+        "sha256": "77eb5cc4d459a1ebb9a60c80bccf42a0d63d6b6f2002c04f6579e1463537c999",
+        "gitBlobSha1": "ca452961fb703843f1a281fe24843c29e1e820aa"
+      },
+      "predecessor": {
+        "bytes": 16602,
+        "sha256": "589656139debb3d275acb5e2242b324de71ac4ef59c6e4516787b4d22e62ca65",
+        "gitBlobSha1": "e0ea8e20466762d789e1c790bdd862196c312ed9"
+      },
+      "inverseEdits": [
+        {
+          "offset": 203,
+          "afterBytes": 160,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6479,
+          "afterBytes": 157,
+          "beforeUtf8": "        .select({ count: sql<number>`COUNT(*)::int` })\n"
+        },
+        {
+          "offset": 6662,
+          "afterBytes": 120,
+          "beforeUtf8": "        .where(and(\n          eq(storeOrder.supplierId, supplierId),\n          eq(storeOrder.pid, 0),\n          eq(storeOrder.paid, 1),\n          eq(storeOrder.status, 1),\n          eq(storeOrder.isDel, 0),\n          eq(storeOrder.isSystemDel, 0),\n        )),\n"
+        },
+        {
+          "offset": 7295,
+          "afterBytes": 48,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 7389,
+          "afterBytes": 180,
+          "beforeUtf8": "        title: `您有${orderCount}个待发货的订单`, type: \"bulb\", url: \"/supplier/order/list?type=7&status=1\",\n"
+        }
+      ]
+    },
+    {
       "index": 3649,
       "chunkStart": 3648,
       "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
@@ -2958,6 +3107,39 @@
           "offset": 4368,
           "afterBytes": 371,
           "beforeUtf8": "    sql`EXISTS(SELECT 1 FROM public.\"user\" u WHERE u.uid=${storeOrder.uid} AND (u.nickname ILIKE ${pattern} OR u.phone ILIKE ${pattern} OR u.uid::text ILIKE ${pattern}))`,\n    sql`EXISTS(SELECT 1 FROM public.user_address a WHERE a.uid=${storeOrder.uid} AND (a.real_name ILIKE ${pattern} OR a.phone ILIKE ${pattern} OR a.uid::text ILIKE ${pattern}))`,\n"
+        }
+      ]
+    },
+    {
+      "index": 3652,
+      "chunkStart": 3648,
+      "chunkEntriesSha256": "35ac0b5776f2c9451742bc3df789c32fc4eadbba01e0f0d904bd6a369c2db901",
+      "file": "workers-ts/src/services/supplier/SupplierOrderReadService.ts",
+      "current": {
+        "bytes": 7160,
+        "sha256": "db9a030196b099ffcb7ac7e6abcf3c0ba690cb83988f8d18cc4bb86aee0d22bb",
+        "gitBlobSha1": "5977a3a590e7a1d08d74cf5ee922a7b61002ea44"
+      },
+      "predecessor": {
+        "bytes": 6676,
+        "sha256": "794d2c2fc735d46e2ea4085a4a45eae8b274d3ad534d979f58ed46df327641ec",
+        "gitBlobSha1": "d651c866655950e1b63793b0207f97f1b2f5fac9"
+      },
+      "inverseEdits": [
+        {
+          "offset": 275,
+          "afterBytes": 185,
+          "beforeUtf8": "import { supplierOrderListInput, type SupplierOrderQuery } from './SupplierOrderListInput';\n"
+        },
+        {
+          "offset": 3159,
+          "afterBytes": 187,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3496,
+          "afterBytes": 356,
+          "beforeUtf8": "      const list = await db.select(header).from(storeOrder).where(where)\n        .orderBy(desc(storeOrder.id)).limit(limit).offset((page - 1) * limit);\n"
         }
       ]
     },
@@ -3491,6 +3673,39 @@
         {
           "offset": 14903,
           "afterBytes": 256,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 5703,
+      "chunkStart": 5696,
+      "chunkEntriesSha256": "0291d41eb0d4dcbc0134845dc3c614448b094e6042b84cc0dd6a7107f06162fd",
+      "file": "workers-ts/test/supplier-order-filters-frontend.test.ts",
+      "current": {
+        "bytes": 20074,
+        "sha256": "5afea6ed5e60a8782d196c638e361c5c418f75439a23fba65bf10e240ff2391c",
+        "gitBlobSha1": "ce324ae8abe3f24169c091373a6b59e11f185171"
+      },
+      "predecessor": {
+        "bytes": 19324,
+        "sha256": "dfa5f6e58ec8996ea901ce73e201bdd9a0cc12748daf7c56ae34f1f41c17c9af",
+        "gitBlobSha1": "de4009049a9a028fd197db2ac51c84327c199d1d"
+      },
+      "inverseEdits": [
+        {
+          "offset": 10635,
+          "afterBytes": 347,
+          "beforeUtf8": "    expect(listCalls(f).at(-1).params).toEqual({ page: 1, limit: 20, order: 'ORIGINAL-ORDER', field_key: 'order_id', type: '7', paid: '1', status: '', business_status: '1', pay_type: 'yue', start_time: String(new Date(2026,9,18,0,0,0).getTime()/1000), end_time: String(new Date(2026,9,19,23,59,59).getTime()/1000) });\n"
+        },
+        {
+          "offset": 14595,
+          "afterBytes": 167,
+          "beforeUtf8": "    expect(listCalls(f).at(-1).params).toEqual(runtime.filterApi.supplierOrderFilterQuery(runtime.filterApi.emptyOrderFilters()));\n"
+        },
+        {
+          "offset": 19389,
+          "afterBytes": 685,
           "beforeUtf8": ""
         }
       ]

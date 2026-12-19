@@ -96,8 +96,10 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['PUT /adminapi/supplier/refund/refund/:id', 'AdminLegacyRefundDecision.supplier'],
   ]);
   for (const [key, handler] of approvals) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(493);
-  const original = additions.filter(([key]) => !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
+  const reminders = ['PUT /adminapi/order/deliver_remind/:supplier_id/:id', 'PUT /adminapi/supplier/order/deliver_remind/:supplier_id/:id'];
+  for (const key of reminders) expect(ledger.surfaces.admin.addedExecutable[key]).toBe('AdminSupplierDeliveryReminder.submit');
+  expect(additions).toHaveLength(495);
+  const original = additions.filter(([key]) => !reminders.includes(key) && !approvals.has(key) && key !== copyConfig && key !== channelClients && key !== smsForm && !shipment.has(key) && !orderMutations.has(key) && key !== daily && !delivery.has(key)
     && key !== groupEdit && key !== groupUpdate && key !== rename && key !== save && key !== remove && key !== move && key !== saveInfo
     && key !== removeRoutine && key !== removeWechat && key !== home && key !== quick && key !== sortProduct && key !== productGroup
     && key !== setDefault && key !== recover && key !== saveDiy && key !== deleteDiy && key !== welcome && !Object.hasOwn(ledger.adminSupportingReads, key));

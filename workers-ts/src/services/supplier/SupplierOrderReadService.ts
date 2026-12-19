@@ -2,7 +2,8 @@ import { and, asc, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { storeOrder, storeOrderCartInfo } from '@/models/schema';
 import { NotFoundException, ValidateException } from '@/utils/errors';
-import { supplierOrderListInput, type SupplierOrderQuery } from './SupplierOrderListInput';
+import { activeDeliveryReminder } from './SupplierDeliveryReminder';
+import { supplierOrderListInput, supplierOrderParameter, type SupplierOrderQuery } from './SupplierOrderListInput';
 import { supplierOrderListConditions } from './SupplierOrderListFilter';
 import { readSupplierOrderReview, supplierOrderReviewColumns } from './SupplierOrderReview';
 import { readSupplierOrderInvoiceReview } from './SupplierOrderInvoiceReview';
@@ -48,11 +49,15 @@ export class SupplierOrderReadService {
   async list(supplierId: number, query: SupplierOrderQuery) {
     identity(supplierId);
     const input = supplierOrderListInput(query), { page, limit } = input;
+    const priority = supplierOrderParameter(query, 'delivery_reminders');
+    if (priority !== undefined && priority !== 'first') throw new ValidateException('发货提醒排序无效');
     const conditions = supplierOrderListConditions(supplierId, input);
     return this.snapshot(async db => {
       const where = and(...conditions);
-      const list = await db.select(header).from(storeOrder).where(where)
-        .orderBy(desc(storeOrder.id)).limit(limit).offset((page - 1) * limit);
+      const active = sql<boolean>`(${activeDeliveryReminder(supplierId)}) IS TRUE`;
+      const fields = priority ? { ...header, delivery_reminded: active } : header;
+      const list = await db.select(fields).from(storeOrder).where(where)
+        .orderBy(...(priority ? [desc(active)] : []), desc(storeOrder.id)).limit(limit).offset((page - 1) * limit);
       const [count] = await db.select({ count: sql<number>`COUNT(*)::integer` }).from(storeOrder).where(where);
       return { list, count: count.count, page, limit };
     });
