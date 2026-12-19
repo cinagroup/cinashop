@@ -1,16 +1,17 @@
 import { createHmac } from 'node:crypto';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { Env } from '@/env';
-import { createContainerFromDb, type Container, type DbClient } from '@/lib/di';
-import { storeOrder as order, storeOrderCartInfo as cart, storeOrderWriteoff as record, systemLog, systemStore } from '@/models/schema';
+import { type Container, type DbClient } from '@/lib/di';
+import { storeOrder as order, storeOrderWriteoff as record, systemLog, systemStore } from '@/models/schema';
 import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
-import { calculateWriteoffLinePrice, StoreOrderWriteoffService } from '@/services/order/StoreOrderWriteoffService';
-import { supplierReadSnapshot, parseSupplierSnapshot, supplierSnapshotObject } from '@/services/supplier/SupplierReadSupport';
+import { calculateWriteoffLinePrice } from '@/services/order/StoreOrderWriteoffService';
+import { supplierReadSnapshot } from '@/services/supplier/SupplierReadSupport';
 import { ApiErrorCode, AuthException, HttpApiException, NotFoundException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor,
   withAdminAuthorityWriteTx, type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
+import { writeoff, writeoffLines } from './AdminLegacyWriteoffLines';
 import { hasAdminPermission } from './AdminPermissionService';
 
 const grant = 'card_writeoff.manage', type = 'admin_card_writeoff', page = '门店卡项核销';
@@ -37,64 +38,11 @@ async function subject(db: DbClient, id: number, lock: boolean) {
     eq(systemStore.isStore, 1), eq(systemStore.isShow, 1), eq(systemStore.isDel, 0)));
   const [active] = await (lock ? stores.for('share', { noWait: true }) : stores);
   if (!active) throw missing();
-  const lines = db.select({ id: cart.id, uid: cart.uid, oid: cart.oid, product: cart.productId, kind: cart.productType,
-    owner: cart.type, store: cart.relationId, count: cart.cartNum, remaining: cart.writeSurplusTimes, limit: cart.writeTimes,
-    start: cart.writeStart, end: cart.writeEnd, used: cart.isWriteoff, refund: cart.refundNum,
-    revision: sql<string>`xmin::text`, raw: sql<string | null>`CASE WHEN octet_length(${cart.cartInfo}) <= 65536 THEN ${cart.cartInfo} END`,
-  }).from(cart).where(eq(cart.oid, id)).orderBy(cart.id).limit(201);
-  const list = await (lock ? lines.for('update', { noWait: true }) : lines);
-  if (!list.length || list.length > 200 || list.reduce((n, line) => n + line.count, 0) !== row.total) throw missing();
-  const history = await db.select({
-    line: record.orderCartId, product: record.productId, quantity: sql<number>`sum(${record.writeoffNum})::bigint`,
-    valid: sql<boolean>`bool_and(${record.uid}=${row.uid} AND ${record.productType}=4 AND ${record.type}=1
-      AND ${record.relationId}=${row.store} AND ${record.writeoffNum}>0)`,
-  }).from(record).where(eq(record.oid, id)).groupBy(record.orderCartId, record.productId).limit(201);
-  const byLine = new Map(history.map(entry => [entry.line, entry]));
-  if (history.length > list.length || byLine.size !== history.length) throw conflict();
-  const items = list.map(line => {
-    const used = byLine.get(line.id);
-    if ((used && (!used.valid || used.product !== line.product)) || Number(used?.quantity ?? 0) !== line.limit - line.remaining)
-      throw conflict();
-    byLine.delete(line.id);
-    if (line.uid !== row.uid || line.kind !== 4 || line.owner !== 1 || line.store !== row.store || line.count < 1 ||
-      line.product < 1 || line.refund || line.limit < 1 || line.remaining < 0 || line.remaining > line.limit ||
-      line.used !== Number(!line.remaining) || !line.raw) throw missing();
-    const snapshot = parseSupplierSnapshot(line.raw, 65536), product = supplierSnapshotObject(snapshot?.productInfo);
-    if (!snapshot || !product) throw missing();
-    try { calculateWriteoffLinePrice(line.raw, line.limit); } catch { throw missing(); }
-    const check = (value: unknown, expected: number) => {
-      if (value !== undefined && value !== expected && value !== String(expected)) throw missing();
-    };
-    check(snapshot.uid, row.uid);
-    check(snapshot.oid, id);
-    check(product.id, line.product);
-    for (const part of [snapshot, product]) {
-      check(part.product_id, line.product);
-      check(part.productId, line.product);
-      check(part.supplierId, 0);
-      check(part.storeId, row.store);
-      check(part.productType, 4);
-      check(part.supplier_id, 0);
-      check(part.store_id, row.store);
-      check(part.product_type, 4);
-    }
-    const title = product.store_name ?? product.storeName;
-    if (typeof title !== 'string' || !title.trim() || title.length > 256 || /[<>\p{Cc}]/u.test(title)) throw missing();
-    return { ...line, title };
-  });
-  if (byLine.size || (row.status === 0 && history.length) || (row.status === 5 && !history.length)
-    || (row.status === 2 && items.some(item => item.remaining))) throw conflict();
+  const items = await writeoffLines(db, { ...row, supplier: 0, kind: 4, parent: 0 }, lock, missing, conflict);
   return { row, items };
 }
 
 type Subject = Awaited<ReturnType<typeof subject>>;
-
-// Resolve settlement settings on this transaction without publishing uncommitted values to KV.
-function writeoff(db: DbClient) {
-  return new StoreOrderWriteoffService(createContainerFromDb(db), {
-    CONFIG_KV: { async get() { return null; }, async put() {}, async delete() {} },
-  });
-}
 
 export class AdminLegacyCardWriteoff {
   constructor(private readonly container: Container, private readonly env: Env, private readonly actor: AdminAuthorityActor,

@@ -124,6 +124,7 @@ import * as AdminLegacySignDay from "@/controllers/api/v1/AdminLegacySignDayCont
 import * as AdminShippingReadCompatibility from "@/controllers/api/v1/AdminShippingReadCompatibilityController";
 import * as AdminLegacyMembershipScan from "@/controllers/api/v1/AdminLegacyMembershipScanController";
 import * as AdminLegacyCardWriteoff from "@/controllers/api/v1/AdminLegacyCardWriteoffController";
+import * as AdminLegacyOrderVerification from "@/controllers/api/v1/AdminLegacyOrderVerificationController";
 import * as AdminLegacyOrderWriteoff from "@/controllers/api/v1/AdminLegacyOrderWriteoffController";
 import * as AdminLegacyDirectory from "@/controllers/api/v1/AdminLegacyDirectoryController";
 import * as AdminLegacyNotification from "@/controllers/api/v1/AdminLegacyNotificationController";
@@ -760,6 +761,8 @@ adminapiRoutes.get("/order/express/:id", privateExactAdminRead, adminAuth, Admin
 adminapiRoutes.get("/order/express_list", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.expressList);
 adminapiRoutes.get("/order/write/form/:id", privateExactAdminRead, adminAuth, AdminLegacyCardWriteoff.form);
 adminapiRoutes.post("/order/write/form/:id", privateExactAdminWrite, adminAuth, AdminLegacyCardWriteoff.submit);
+adminapiRoutes.put("/order/write_update/:order_id", AdminLegacyOrderVerification.privateResponse, adminAuth, AdminLegacyOrderVerification.self);
+adminapiRoutes.put("/supplier/order/write_update/:order_id", AdminLegacyOrderVerification.privateResponse, adminAuth, AdminLegacyOrderVerification.managed);
 adminapiRoutes.get("/order/writeoff/records/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderWriteoff.records);
 adminapiRoutes.get("/order/writeOff/cartInfo", privateExactAdminRead, adminAuth, AdminLegacyOrderWriteoff.cartInfo);
 adminapiRoutes.get("/order/edit/:id", AdminCrud.privateAdminOrderRemarkResponse, adminAuth, AdminCrud.adminLegacyOrderEdit);

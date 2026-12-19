@@ -10,6 +10,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/order/price', group: 'waybill', key: 'shipment_quote.view', label: '查询商家寄件金额', method: 'POST' },
   { path: '/adminapi/order/other/batch_delivery', group: 'order', key: 'order_batch_dispatch.manage', label: '自营订单自动批量发货', method: 'POST' },
   { path: '/adminapi/order/write/form/:id', group: 'order', key: 'card_writeoff.manage', label: '门店卡项核销' },
+  { path: '/adminapi/order/write_update/:order_id', group: 'order', key: 'order_writeoff.manage', label: '平台按单核销', method: 'PUT' },
+  { path: '/adminapi/supplier/order/write_update/:order_id', group: 'order', key: 'supplier_order_writeoff.manage', label: '平台代管供应商按单核销', method: 'PUT' },
   { path: '/adminapi/order/delivery/:id', group: 'order', key: 'order_dispatch.manage', label: '自营订单整单发货', method: 'PUT' },
   { path: '/adminapi/order/split_delivery/:id', group: 'order', key: 'order_split_dispatch.manage', label: '自营订单拆单发货', method: 'PUT' },
   { path: '/adminapi/supplier/order/delivery/:id', group: 'order', key: 'supplier_order_dispatch.manage', label: '代管供应商整单发货', method: 'PUT' },
@@ -404,6 +406,13 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path.startsWith(deliveryExportPrefix)) {
     const valid = path === deliveryExportTemplate || deliveryExportTarget(path);
     return valid && ['GET', 'HEAD'].includes(method.toUpperCase()) ? 'order_delivery.export' : null;
+  }
+  for (const [prefix, grant] of [['/adminapi/order/write_update/', 'order_writeoff.manage'],
+    ['/adminapi/supplier/order/write_update/', 'supplier_order_writeoff.manage']]) {
+    if (!path.startsWith(prefix)) continue;
+    const raw = path.slice(prefix.length);
+    const valid = raw === ':order_id' || (/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/u.test(raw) && !/^0[0-9]*$/u.test(raw));
+    return valid && method.toUpperCase() === 'PUT' ? grant : null;
   }
   for (const [prefix, grant] of [['/adminapi/order/order_dump/', 'waybill_label.view'],
     ['/adminapi/supplier/order/order_dump/', 'supplier_waybill_label.view']]) {

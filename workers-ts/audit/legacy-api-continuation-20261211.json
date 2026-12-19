@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "b4b45bc047ffa1fe274df2c779ba5e1f7a2386416fe96b0d390e44e7a94d448a",
+  "adminRoutesSha256": "6aaaf026b9ec51e25f4112f5637dcea7094f3346a32485c3c41fb0d9f49d5c5d",
   "supplierRoutesSha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3632,
-    "matched": 1676,
-    "executableMatched": 1655,
+    "ts": 3634,
+    "matched": 1678,
+    "executableMatched": 1657,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 212
+    "actionableMissing": 210
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1701,
-        "matched": 965,
-        "executableMatched": 950,
+        "ts": 1703,
+        "matched": 967,
+        "executableMatched": 952,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 188
+        "actionableMissing": 186
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -558,6 +558,7 @@
         "PUT /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.save",
         "PUT /adminapi/order/split_delivery/:id": "AdminLegacyDispatch.split",
         "PUT /adminapi/order/take/:id": "AdminLegacyOrderReceipt.take",
+        "PUT /adminapi/order/write_update/:order_id": "AdminLegacyOrderVerification.self",
         "PUT /adminapi/product/category/set_category/:id": "AdminProductCategories.quickEdit",
         "PUT /adminapi/product/product/product_show": "AdminLegacyProductSelection.show",
         "PUT /adminapi/product/product/product_unshow": "AdminLegacyProductSelection.hide",
@@ -592,6 +593,7 @@
         "PUT /adminapi/supplier/order/split_delivery/:id": "AdminLegacyDispatch.supplierSplit",
         "PUT /adminapi/supplier/order/take/:id": "AdminLegacyOrderReceipt.takeSupplier",
         "PUT /adminapi/supplier/order/update/:id": "AdminSupplierOrderEdit.update",
+        "PUT /adminapi/supplier/order/write_update/:order_id": "AdminLegacyOrderVerification.managed",
         "PUT /adminapi/supplier/refund/refund/:id": "AdminLegacyRefundDecision.supplier",
         "PUT /adminapi/supplier/refund/remark/:id": "AdminLegacyRemark.supplierRefund",
         "PUT /adminapi/user/save_give_level/:id": "AdminLegacyUserLevelGrant.save",
@@ -794,14 +796,12 @@
         "PUT /adminapi/finance/recharge/:id",
         "PUT /adminapi/order/refund/:id",
         "PUT /adminapi/order/refund_integral/:id",
-        "PUT /adminapi/order/write_update/:order_id",
         "PUT /adminapi/serve/sms/sign",
         "PUT /adminapi/setting/config/storage/status/:id",
         "PUT /adminapi/setting/config/storage/synch/:type",
         "PUT /adminapi/setting/system_out/set_up/:id",
         "PUT /adminapi/supplier/order/refund/:id",
         "PUT /adminapi/supplier/order/refund_integral/:id",
-        "PUT /adminapi/supplier/order/write_update/:order_id",
         "PUT /adminapi/system/backup/backup",
         "PUT /adminapi/system/backup/optimize",
         "PUT /adminapi/system/backup/repair",
@@ -925,10 +925,8 @@
           "POST /adminapi/supplier/order/write",
           "PUT /adminapi/order/refund/:id",
           "PUT /adminapi/order/refund_integral/:id",
-          "PUT /adminapi/order/write_update/:order_id",
           "PUT /adminapi/supplier/order/refund/:id",
-          "PUT /adminapi/supplier/order/refund_integral/:id",
-          "PUT /adminapi/supplier/order/write_update/:order_id"
+          "PUT /adminapi/supplier/order/refund_integral/:id"
         ],
         "admin-pending-growth-evidence.md": [
           "DELETE /adminapi/product/product/thorough/:id",
