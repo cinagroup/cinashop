@@ -2,7 +2,11 @@ import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp } from '@/app';
 import type { Container } from '@/lib/di';
-import { systemAdmin, systemMenus, systemRole, systemSupplier, storeOrder, storeOrderCartInfo,
+import { ADMIN_REFUND_CREATION_SQL } from '@/migrations/adminRefundCreation';
+import { ADMIN_REFUND_OPERATION_SQL } from '@/migrations/adminRefundOperation';
+import { recordSupplierPayment } from '@/services/supplier/SupplierFinanceService';
+import { adminRefundOperation, adminRefundCreation, supplierTransactions, supplierFlowingWater, userBrokerage,
+  storeOrderRefund, systemAdmin, systemMenus, systemRole, systemSupplier, storeOrder, storeOrderCartInfo,
   storeOrderPromotionGiftCouponReward } from '@/models/schema';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { parseAdminRefundCreation } from '@/services/admin/AdminRefundCreationProtocol';
@@ -31,7 +35,13 @@ const snapshot = async () => ({
   sequences: await f.db.select().from(sql`pg_sequences`).where(sql`schemaname=current_schema()`).orderBy(sql`sequencename`),
 });
 beforeEach(async () => {
-  f = await adminRefundEvidenceFixture(undefined, [storeOrderPromotionGiftCouponReward]);
+  f = await adminRefundEvidenceFixture(undefined, [storeOrderPromotionGiftCouponReward, userBrokerage, supplierTransactions, supplierFlowingWater]);
+  await f.exec(ADMIN_REFUND_CREATION_SQL);
+  await f.exec(ADMIN_REFUND_OPERATION_SQL);
+  // The memory fixture creates columns only. Install the order replay indexes
+  // required by both supplier settlement journals before recording payment.
+  await f.exec('CREATE UNIQUE INDEX sfw_order_id_uq ON supplier_flowing_water(order_id);' +
+    'CREATE UNIQUE INDEX stx_order_id_uq ON supplier_transactions(order_id)');
   wiring.container = f.container;
   await setRules(rules);
   await f.db.insert(systemSupplier).values({ id: 31, supplierName: '测试供应商', isShow: 1, isDel: 0 });
@@ -95,7 +105,10 @@ it('requires separate direct grants, order visibility, refund management and the
   for (const [i, prefix] of [platform, supplier].entries()) {
     const path = prefix + (i + 1);
     for (const method of ['GET', 'HEAD']) expect(requiredAdminPermission(method, path)).toBe(grants[i]);
-    for (const method of ['POST', 'PUT', 'DELETE']) expect(requiredAdminPermission(method, path)).toBeNull();
+    for (const method of ['POST', 'DELETE']) expect(requiredAdminPermission(method, path)).toBeNull();
+    expect(requiredAdminPermission('PUT', path)).toBe(i ? 'supplier_order_refund_submit.manage' : 'order_refund_submit.manage');
+    await expect((await app.request(path, { method: 'PUT', headers: headers() }, f.env))
+      .json()).resolves.toMatchObject({ status: ApiErrorCode.ERR_AUTH });
     await f.db.insert(systemMenus).values({ id: 5181 + i, apiUrl: prefix + ':id', methods: 'GET', authType: 2, uniqueAuth: grants[i] });
     for (const withheld of ['order.view', 'refund.manage', grants[i]]) {
       await setRules(rules.split(',').filter(key => key !== withheld).concat(String(5181 + i)).join(','));
@@ -139,5 +152,143 @@ it('rechecks the grant inside quote preparation after a successful middleware de
   const before = await snapshot();
   expect((await read(platform + 1)).status).toBe(ApiErrorCode.ERR_AUTH);
   expect(spy).toHaveBeenCalledOnce();
+  expect(await snapshot()).toEqual(before);
+});
+
+const submitGrants = ['order_refund_submit.manage', 'supplier_order_refund_submit.manage'];
+const creationRows = () => f.db.select().from(adminRefundCreation);
+const operationRows = () => f.db.select().from(adminRefundOperation);
+async function confirmed(index: number) {
+  const id = index + 1, path = (index ? supplier : platform) + id;
+  await setRules(rules + ',' + submitGrants[index]);
+  await f.db.update(storeOrderCartInfo).set({ skuUnique: 'qared001', settlePrice: '3.00' }).where(eq(storeOrderCartInfo.id, id));
+  if (index) {
+    const [order] = await f.db.select().from(storeOrder).where(eq(storeOrder.id, id));
+    await recordSupplierPayment(f.db, order, 1700000000);
+  }
+  const form = (await read(path)).data;
+  expect(form.return_funds).toMatchObject({ method: 'PUT', action: path, requires_confirmation: true,
+    if_match: expect.stringMatching(/^"[a-f0-9]{64}"$/u) });
+  const body = { ...form.defaults, refundPrice: '7.00', reason: '合成核对', confirmed: true };
+  const key = crypto.randomUUID();
+  const put = async (input: unknown = body, extra: Record<string, string> = {}, url = path) => {
+    const res = await app.request(url, { method: 'PUT', headers: { ...headers(), 'If-Match': form.return_funds.if_match,
+      'Idempotency-Key': key, 'Content-Type': 'application/json', ...extra }, body: typeof input === 'string' ? input : JSON.stringify(input) }, f.env);
+    expect(res.headers.get('Cache-Control')).toContain('no-store');
+    return res.json<{status: number; msg: string; data: unknown}>();
+  };
+  return { key, body, put, path };
+}
+
+it.each([0, 1])('settles confirmed remaining goods once under exact platform ownership %s', async index => {
+  const { key, put, body, path } = await confirmed(index);
+  const before = await snapshot();
+  for (const withheld of ['refund.manage', 'order.view', grants[index], submitGrants[index]]) {
+    await setRules([...rules.split(','), ...submitGrants].filter(key => key !== withheld).join(','));
+    expect((await put()).status).not.toBe(200);
+  }
+  await f.db.insert(systemMenus).values({ id: 5187, type: 1, access: 1, authType: 2, methods: 'PUT',
+    uniqueAuth: submitGrants[index], apiUrl: path.slice(0, -1) + '<id>' });
+  await setRules(rules + ',5187');
+  expect((await put()).status).toBe(ApiErrorCode.ERR_AUTH);
+  await setRules(rules + ',' + submitGrants[index]);
+  expect(await snapshot()).toEqual(before);
+  const accepted = await put();
+  expect(accepted, accepted.msg).toMatchObject({ status: 200, data: {
+    creation: { replayed: false, receipt: { outcome: 'created', orderId: index + 1 } },
+    operation: { replayed: false, receipt: { action: 'refund', outcome: 'balance-settled' } } } });
+  const after = await snapshot();
+  expect(after.business.users.find(item => item.uid === 11)?.nowMoney).toBe('7.00');
+  expect(after.business.bills.filter(item => item.type === 'pay_product_refund')).toHaveLength(1);
+  expect(after.carts.find(item => item.id === index + 1)?.refundNum).toBe(2);
+  const [creation] = await creationRows();
+  expect(creation).toMatchObject({ orderId: index + 1, requestKey: key, adminId: 101 });
+  expect(await operationRows()).toMatchObject([{ requestKey: key, refundId: creation.refundId }]);
+  expect(await f.db.select().from(storeOrderRefund).where(eq(storeOrderRefund.id, creation.refundId!)))
+    .toMatchObject([{ applyType: 4, refundType: 6, refundNum: 2, refundPrice: '7.00', supplierId: index ? 31 : 0 }]);
+  const checkJournals = async () => {
+    const refund = { supplierId: 31, uid: 11, type: 2, payPrice: '7.00', linkId: 'local_refund_2',
+      orderId: 'R' + creation.refundId + '-local_refund_2' };
+    expect(await f.db.select().from(supplierFlowingWater).where(eq(supplierFlowingWater.pm, 0)))
+      .toMatchObject(index ? [{ ...refund, number: '4.20' }] : []);
+    expect(await f.db.select().from(supplierTransactions).where(eq(supplierTransactions.pm, 0)))
+      .toMatchObject(index ? [refund] : []);
+  };
+  await checkJournals();
+  expect(await put()).toMatchObject({ status: 200, data: { creation: { replayed: true }, operation: { replayed: true } } });
+  expect((await put({ ...body, refundPrice: '6.00' })).status).toBe(409);
+  const recovery = await app.request('/adminapi/refund/creation/receipt', { method: 'POST',
+    headers: { ...headers(), 'Content-Type': 'application/json', 'Idempotency-Key': key },
+    body: JSON.stringify({ version: body.version }) }, f.env);
+  expect(await recovery.json()).toMatchObject({ status: 200, data: { receipt: { refundId: creation.refundId } } });
+  await checkJournals();
+  expect(await snapshot()).toEqual(after);
+});
+
+it('rejects malformed, cross-session, changed and stale confirmations before reserving goods', async () => {
+  const { put, body, path } = await confirmed(0);
+  const before = await snapshot();
+  for (const extra of [{ 'If-Match': '*' }, { 'Idempotency-Key': '' }, headers(100), { 'X-Admin-Id': '101' },
+    { 'X-Supplier-Id': '1' }, { 'X-HTTP-Method-Override': 'POST' }])
+    expect((await put(body, extra as Record<string, string>)).status).not.toBe(200);
+  for (const input of [{ ...body, confirmed: false }, { ...body, refundPrice: '10.01' }, { ...body, reason: '' },
+    { ...body, quoteFingerprint: '0'.repeat(64) }, { ...body, items: [{ cartId: 501, cartNum: 1 }], mode: 'items' },
+    { ...body, review: { ...body.review, uid: 22 } }, { ...body, unexpected: 1 },
+    JSON.stringify(body).replace('"confirmed":', '"confirmed":false,"confirmed":')])
+    expect((await put(input)).status).not.toBe(200);
+  for (const url of [path + '?id=1', platform + '01', platform + '2', supplier + '1'])
+    expect((await put(body, {}, url)).status).not.toBe(200);
+  expect(await snapshot()).toEqual(before);
+  await f.db.update(storeOrder).set({ payPrice: '8.00' }).where(eq(storeOrder.id, 1));
+  expect((await put()).status).not.toBe(200);
+  expect(await creationRows()).toEqual([]);
+  expect(await operationRows()).toEqual([]);
+  expect(await f.applications()).toEqual(before.applications);
+});
+
+it('recovers the committed creation after a settlement receipt failure without creating twice', async () => {
+  const { put } = await confirmed(0);
+  await f.exec("CREATE FUNCTION stop_settlement() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test'; END $$; CREATE TRIGGER stop_settlement BEFORE INSERT ON admin_refund_operation FOR EACH ROW EXECUTE FUNCTION stop_settlement()");
+  expect((await put()).status).not.toBe(200);
+  expect(await creationRows()).toHaveLength(1);
+  expect(await operationRows()).toEqual([]);
+  const after = await snapshot();
+  expect(after.business.users.find(item => item.uid === 11)?.nowMoney).toBe('0.00');
+  expect(after.carts.find(item => item.id === 1)?.refundNum).toBe(2);
+  await f.exec('DROP TRIGGER stop_settlement ON admin_refund_operation');
+  await setRules(rules);
+  expect((await put()).status).toBe(ApiErrorCode.ERR_AUTH);
+  await setRules(rules + ',' + submitGrants[0]);
+  expect(await put()).toMatchObject({ status: 200, data: { creation: { replayed: true }, operation: { replayed: false } } });
+  expect(await creationRows()).toHaveLength(1);
+  expect(await operationRows()).toHaveLength(1);
+});
+
+it('checks the supplier again after creation, before refund execution, and recovers with the original key', async () => {
+  const { put, key } = await confirmed(1);
+  await f.exec("CREATE FUNCTION disable_owner() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN UPDATE system_supplier SET is_show=0 WHERE id=31; RETURN NEW; END $$; CREATE TRIGGER disable_owner AFTER INSERT ON admin_refund_creation FOR EACH ROW EXECUTE FUNCTION disable_owner()");
+  expect((await put()).status).not.toBe(200);
+  expect(await creationRows()).toMatchObject([{ requestKey: key, outcome: 'created' }]);
+  expect(await operationRows()).toEqual([]);
+  expect(await f.db.select().from(supplierFlowingWater).where(eq(supplierFlowingWater.pm, 0))).toEqual([]);
+  expect((await f.snapshot()).users.find(item => item.uid === 11)?.nowMoney).toBe('0.00');
+  await f.db.update(systemSupplier).set({ isShow: 1 }).where(eq(systemSupplier.id, 31));
+  expect(await put()).toMatchObject({ status: 200, data: { creation: { replayed: true }, operation: {
+    replayed: false, receipt: { outcome: 'balance-settled' } } } });
+  expect(await creationRows()).toHaveLength(1);
+  expect(await operationRows()).toHaveLength(1);
+});
+
+it('honors an abandoned creation without reserving or settling a refund', async () => {
+  const { put, body: { confirmed: consent, ...intent }, key } = await confirmed(0);
+  expect(consent).toBe(true);
+  const before = await snapshot();
+  const result = await app.request('/adminapi/refund/creation/abandon', { method: 'POST',
+    headers: { ...headers(), 'Content-Type': 'application/json', 'Idempotency-Key': key },
+    body: JSON.stringify(intent) }, f.env);
+  expect(await result.json()).toMatchObject({ status: 200, data: { receipt: { outcome: 'abandoned' } } });
+  expect(await put()).toMatchObject({ status: 200, data: { creation: { replayed: true, receipt: { outcome: 'abandoned' } },
+    operation: null } });
+  expect(await operationRows()).toEqual([]);
   expect(await snapshot()).toEqual(before);
 });

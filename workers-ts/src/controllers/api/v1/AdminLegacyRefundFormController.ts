@@ -2,23 +2,27 @@ import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
-import { legacyRefundForm, type RefundFormDomain } from '@/services/admin/AdminLegacyRefundForm';
+import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { normalizeOutRequestKey } from '@/services/out/OutIdempotency';
+import { legacyRefundForm, submitLegacyRefund, type RefundFormDomain } from '@/services/admin/AdminLegacyRefundForm';
 import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { authorizeAdminRefundActorReadTx } from '@/services/admin/AdminRefundDecisionService';
+import { ADMIN_REFUND_CREATION_VERSION } from '@/services/admin/AdminRefundCreationProtocol';
 import { adminRefundId, adminRefundReview } from '@/services/admin/AdminRefundReadService';
 import { reviewRefundApplication } from '@/services/order/OrderRefusalReview';
 import { ApiErrorCode, AuthException, HttpApiException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 import { ADMIN_REFUND_OPERATION_PROTOCOL } from './AdminRefundOperationController';
 
-function principal(c: Context<AppHonoEnv>) {
+function principal(c: Context<AppHonoEnv>, submitting = false) {
   c.header('Referrer-Policy', 'no-referrer');
   const id = c.get('adminId');
   if (!id || id !== c.get('adminInfo')?.id || id !== c.get('socketAuthId')) throw new AuthException('请重新登录');
   if (c.req.header('X-Refund-Operation-Scope') !== 'v1:admin:' + id)
     throw new HttpApiException('退款表单身份已变化或缺失', 412, 412);
-  if (new URL(c.req.url).search || ['idempotency-key', 'x-http-method-override', 'x-method-override', 'x-http-method',
+  if (new URL(c.req.url).search || (!submitting && c.req.raw.headers.has('idempotency-key'))
+    || ['x-admin-id', 'x-original-method', 'x-http-method-override', 'x-method-override', 'x-http-method',
     'x-supplier-id', 'x-store-id', 'x-tenant-id', 'x-merchant-id'].some(name => c.req.raw.headers.has(name)))
     throw new ValidateException('退款表单不接受附加参数、身份、方法覆盖或资金操作键');
   return { id, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0 };
@@ -65,3 +69,18 @@ export const platform = form('platform');
 export const supplier = form('supplier');
 export const platformReview = reviewForm('platform');
 export const supplierReview = reviewForm('supplier');
+
+function submit(domain: RefundFormDomain) {
+  return async (c: Context<AppHonoEnv>) => {
+    const actor = principal(c, true);
+    const key = normalizeOutRequestKey(c.req.header('Idempotency-Key'));
+    const result = await submitLegacyRefund(c.get('container'), c.env, actor, Number(c.req.param('id')), domain,
+      key, c.req.header('If-Match') ?? '', await legacyWriteBody(c.req.raw, 4096));
+    return jsonOk(c, { version: ADMIN_REFUND_CREATION_VERSION, creation: result.creation,
+      operation: result.operation ? { receipt: result.operation.receipt, replayed: result.operation.replayed,
+        execution: result.operation.execution ?? null } : null }, '请按原操作号核对退款申请和执行回执');
+  };
+}
+
+export const platformSubmit = submit('platform');
+export const supplierSubmit = submit('supplier');

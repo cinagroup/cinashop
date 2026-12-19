@@ -5,7 +5,7 @@
     "GET /adminapi/work/welcome/reservation": "AdminWelcomeRead.reservation"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c47530ddb916c6b1ac87f09e06bda636d8c56729ea97513aa2c7465e58a92940",
+  "adminRoutesSha256": "b0b123ed00d3e034e0949e05fbfc544896edde9423f551fcffbc68e7e201665a",
   "supplierRoutesSha256": "d97f67999e60b30787a8b945d41a6fd02b7a8a3450bf43c83679c2da7309b904",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -19,12 +19,12 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3639,
-    "matched": 1683,
-    "executableMatched": 1662,
+    "ts": 3641,
+    "matched": 1685,
+    "executableMatched": 1664,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 205
+    "actionableMissing": 203
   },
   "adminClient": {
     "callSites": 831,
@@ -93,12 +93,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1708,
-        "matched": 972,
-        "executableMatched": 957,
+        "ts": 1710,
+        "matched": 974,
+        "executableMatched": 959,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 181
+        "actionableMissing": 179
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -561,6 +561,7 @@
         "PUT /adminapi/order/delivery/:id": "AdminLegacyDispatch.whole",
         "PUT /adminapi/order/distribution/:id": "AdminLegacyOrderDistribution.save",
         "PUT /adminapi/order/no_refund/:id": "AdminLegacyOrderRefusal.save",
+        "PUT /adminapi/order/refund/:id": "AdminLegacyRefundForm.platformSubmit",
         "PUT /adminapi/order/split_delivery/:id": "AdminLegacyDispatch.split",
         "PUT /adminapi/order/take/:id": "AdminLegacyOrderReceipt.take",
         "PUT /adminapi/order/write_update/:order_id": "AdminLegacyOrderVerification.self",
@@ -594,6 +595,7 @@
         "PUT /adminapi/supplier/order/delivery/:id": "AdminLegacyDispatch.supplierWhole",
         "PUT /adminapi/supplier/order/distribution/:id": "AdminLegacyOrderDistribution.supplierSave",
         "PUT /adminapi/supplier/order/no_refund/:id": "AdminLegacyOrderRefusal.supplierSave",
+        "PUT /adminapi/supplier/order/refund/:id": "AdminLegacyRefundForm.supplierSubmit",
         "PUT /adminapi/supplier/order/remark/:id": "AdminLegacyRemark.supplierOrder",
         "PUT /adminapi/supplier/order/split_delivery/:id": "AdminLegacyDispatch.supplierSplit",
         "PUT /adminapi/supplier/order/take/:id": "AdminLegacyOrderReceipt.takeSupplier",
@@ -794,13 +796,11 @@
         "POST /adminapi/work/group_template_chat",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/finance/recharge/:id",
-        "PUT /adminapi/order/refund/:id",
         "PUT /adminapi/order/refund_integral/:id",
         "PUT /adminapi/serve/sms/sign",
         "PUT /adminapi/setting/config/storage/status/:id",
         "PUT /adminapi/setting/config/storage/synch/:type",
         "PUT /adminapi/setting/system_out/set_up/:id",
-        "PUT /adminapi/supplier/order/refund/:id",
         "PUT /adminapi/supplier/order/refund_integral/:id",
         "PUT /adminapi/system/backup/backup",
         "PUT /adminapi/system/backup/optimize",
@@ -919,9 +919,7 @@
           "POST /adminapi/order/shipment_cancel_order/:id",
           "POST /adminapi/store/store/reset_admin/:id",
           "POST /adminapi/supplier/order/pay_offline/:id",
-          "PUT /adminapi/order/refund/:id",
           "PUT /adminapi/order/refund_integral/:id",
-          "PUT /adminapi/supplier/order/refund/:id",
           "PUT /adminapi/supplier/order/refund_integral/:id"
         ],
         "admin-pending-growth-evidence.md": [

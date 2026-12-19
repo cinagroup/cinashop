@@ -1578,6 +1578,79 @@
       ]
     },
     {
+      "index": 3239,
+      "chunkStart": 3232,
+      "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+      "file": "workers-ts/src/services/admin/AdminRefundCreationService.ts",
+      "current": {
+        "bytes": 6892,
+        "sha256": "e1ae3d060516c4f34d8e93043fc3a1e0069011d5006b837b08486655c92224c8",
+        "gitBlobSha1": "7e4afc6564375d40b43ea9e508c04aa442eceaeb"
+      },
+      "predecessor": {
+        "bytes": 6266,
+        "sha256": "c355073c4374a5590831ec8c4188d2952c0d77d1aca8cfb91b42d5b079a684d4",
+        "gitBlobSha1": "f4ef53f9ea46e2a179e2c11ee880f341216eed71"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 89,
+          "beforeUtf8": "import { createContainerFromDb, withTx, type Container } from '@/lib/di';\n"
+        },
+        {
+          "offset": 421,
+          "afterBytes": 82,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1553,
+          "afterBytes": 271,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1973,
+          "afterBytes": 169,
+          "beforeUtf8": "export async function createAdminRefundApplication(container:Container,actorInput:AdminRefundDecisionActor,key:unknown,value:unknown) {\n"
+        },
+        {
+          "offset": 2264,
+          "afterBytes": 58,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2369,
+          "afterBytes": 32,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 3898,
+          "afterBytes": 39,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4298,
+          "afterBytes": 145,
+          "beforeUtf8": "    return {receipt:await appendRefundCreation(tx,operation,result.refundId),replayed:false};\n"
+        },
+        {
+          "offset": 5825,
+          "afterBytes": 181,
+          "beforeUtf8": "export async function executeAdminProactiveRefund(container:Container,env:Env,actorInput:AdminRefundDecisionActor,keyInput:unknown,value:unknown) {\n"
+        },
+        {
+          "offset": 6307,
+          "afterBytes": 85,
+          "beforeUtf8": "  const creation=await createAdminRefundApplication(container,actor,key,body);\n"
+        },
+        {
+          "offset": 6847,
+          "afterBytes": 12,
+          "beforeUtf8": "  });\n"
+        }
+      ]
+    },
+    {
       "index": 3242,
       "chunkStart": 3232,
       "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",

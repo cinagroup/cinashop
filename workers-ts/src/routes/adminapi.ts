@@ -995,6 +995,7 @@ adminapiRoutes.put("/save_set_label", adminAuth, AdminCrud.adminUsersSetLabel);
 adminapiRoutes.get("/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.form);
 adminapiRoutes.put("/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.save);
 adminapiRoutes.get('/order/refund/:id', privateExactAdminRead, adminAuth, AdminLegacyRefundForm.platform);
+adminapiRoutes.put('/order/refund/:id', privateExactAdminWrite, adminAuth, AdminLegacyRefundForm.platformSubmit);
 adminapiRoutes.get("/order/no_refund/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRefusal.form);
 adminapiRoutes.put("/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.save);
 adminapiRoutes.put("/refund/remark/:id", privateExactAdminWrite, adminAuth, AdminLegacyRemark.refund);
@@ -1780,6 +1781,7 @@ adminapiRoutes.get("/supplier/order/distribution_info", privateExactAdminRead, a
 adminapiRoutes.get("/supplier/order/edit/:id", privateExactAdminRead, adminAuth, AdminSupplierOrderEdit.form);
 adminapiRoutes.put("/supplier/order/update/:id", privateExactAdminWrite, adminAuth, AdminSupplierOrderEdit.update);
 adminapiRoutes.get('/supplier/order/refund/:id', privateExactAdminRead, adminAuth, AdminLegacyRefundForm.supplier);
+adminapiRoutes.put('/supplier/order/refund/:id', privateExactAdminWrite, adminAuth, AdminLegacyRefundForm.supplierSubmit);
 adminapiRoutes.get("/supplier/order/no_refund/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRefusal.supplierForm);
 adminapiRoutes.put("/supplier/order/no_refund/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderRefusal.supplierSave);
 adminapiRoutes.get("/supplier/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.supplierForm);

@@ -1,14 +1,16 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Env } from '@/env';
 import { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';
 import { storeOrder, systemAdmin } from '@/models/schema';
 import { quoteOrderRefundApplication } from '@/services/order/StoreOrderRefundService';
-import { ApiErrorCode, AuthException, NotFoundException } from '@/utils/errors';
-import { adminAuthorityWriteError } from './AdminAuthorityWriteService';
+import { ApiErrorCode, AuthException, NotFoundException, HttpApiException, ValidateException } from '@/utils/errors';
+import { adminAuthorityWriteError, loadAdminAuthorityLiveActor } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { AdminPermissionService, hasAdminPermission } from './AdminPermissionService';
 import { ADMIN_REFUND_CREATION_VERSION, ADMIN_REFUND_CREATION_QUOTE_VERSION, adminRefundCreationReview,
-  refundCreationId } from './AdminRefundCreationProtocol';
+  refundCreationId, parseAdminRefundCreation, type AdminRefundCreationInput } from './AdminRefundCreationProtocol';
+import { executeAdminProactiveRefund } from './AdminRefundCreationService';
 import { authorizeAdminRefundActor, type AdminRefundDecisionActor } from './AdminRefundDecisionService';
 import { adminRefundQuoteFingerprint, limitAdminRefundQuoteTransaction, lockAdminRefundQuoteCarts,
   lockAdminRefundWindow } from './AdminRefundQuotePolicy';
@@ -47,6 +49,14 @@ async function target(tx: DbClient, id: number, domain: RefundFormDomain, assign
   return row;
 }
 
+function version(env: Env, actor: AdminRefundDecisionActor, domain: RefundFormDomain,
+  body: Pick<AdminRefundCreationInput, 'review' | 'quotedPrice' | 'quoteFingerprint'>) {
+  if (!env.APP_KEY) throw new HttpApiException('退款确认版本暂不可用', 503, 503);
+  return '"' + createHmac('sha256', env.APP_KEY).update(JSON.stringify(['legacy.proactive.remaining.v1',
+    domain, actor.id, actor.authVersion, actor.expiresAt, body.review, body.quotedPrice, body.quoteFingerprint,
+  ])).digest('hex') + '"';
+}
+
 // Use the same locked, non-materializing preparation as /refund/creation/quote.
 // The review set is concrete, but the subsequent remaining-mode intent has no
 // explicit line selectors. Neither a request key nor a reservation is issued here.
@@ -78,6 +88,8 @@ export async function legacyRefundForm(container: Container, env: Env, principal
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return {
       action: '/adminapi/refund/creation/create', method: 'POST', order_id: id, order_no: o.orderId,
+      return_funds: { method: 'PUT', action: '/adminapi/' + (domain === 'platform' ? '' : 'supplier/') + 'order/refund/' + id,
+        if_match: version(env, actor, domain, quote), requires_confirmation: true },
       supplier_id: o.supplierId, refund_price: quote.quotedPrice, refund_num: quote.refundNum, quote,
       headers: { 'X-Refund-Operation-Scope': 'v1:admin:' + actor.id }, requires_idempotency_key: true,
       defaults: { version: ADMIN_REFUND_CREATION_VERSION, review, mode: quote.mode, items: [],
@@ -87,5 +99,38 @@ export async function legacyRefundForm(container: Container, env: Env, principal
         { field: 'reason', type: 'textarea', title: '退款原因', required: true, maxlength: 255 },
       ],
     };
+  }).catch(adminAuthorityWriteError);
+}
+
+// A PUT explicitly confirms both stages. The pre-existing POST form default
+// only creates an application. Keep creation and payment in separate commits.
+export async function submitLegacyRefund(container: Container, env: Env, actor: AdminRefundDecisionActor,
+  id: number, domain: RefundFormDomain, key: string, tag: string, input: Record<string, unknown>) {
+  const { confirmed, ...intent } = input;
+  if (confirmed !== true) throw new ValidateException('请确认主动退款');
+  const body = parseAdminRefundCreation(intent), { review } = body;
+  if (body.mode !== 'remaining' || review.id !== id || review.storeId !== 0 ||
+    (domain === 'supplier' ? review.supplierId <= 0 : review.supplierId !== 0))
+    throw new ValidateException('退款范围或订单编号无效');
+  const fresh = version(env, actor, domain, body);
+  if (!/^"[a-f0-9]{64}"$/u.test(tag) || !timingSafeEqual(new TextEncoder().encode(tag), new TextEncoder().encode(fresh)))
+    throw new HttpApiException('请使用当前会话的退款表单', 412, 412);
+  const assigned = env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined || env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME !== undefined;
+  const grant = (domain === 'supplier' ? 'supplier_' : '') + 'order_refund_submit.manage';
+  const verify = async (tx: DbClient) => {
+    await authorize(tx, actor, domain);
+    const live = await loadAdminAuthorityLiveActor(tx, actor, grant);
+    if (live.level !== 0 && !live.keys.has(grant)) throw denied();
+    await assertAdminLegacyProductReadDeadline(tx, actor);
+  };
+  return executeAdminProactiveRefund(container, env, actor, key, body, {
+    authorize: verify,
+    async review(tx) {
+      await verify(tx);
+      await lockAdminRefundQuoteCarts(tx, id, []);
+      const source = await target(tx, id, domain, assigned, true);
+      if (source.uid !== review.uid || source.orderId !== review.orderId || source.supplierId !== review.supplierId
+        || source.total !== review.totalNum) throw missing();
+    },
   }).catch(adminAuthorityWriteError);
 }

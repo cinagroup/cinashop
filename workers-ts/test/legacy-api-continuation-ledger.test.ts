@@ -321,6 +321,15 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain('商家同意退款，等待用户退货');
     expect(snapshot.surfaces.admin.addedExecutable['GET ' + url]).toBe('AdminLegacyReturnApproval.' + handler);
   }
+  for (const [prefix, target, line, handler] of [
+    ['', 'v1.order.StoreOrder/update_refund', 1368, 'platformSubmit'],
+    ['supplier/', 'v1.supplier.StoreOrder/update_refund', 2497, 'supplierSubmit'],
+  ] as const) {
+    const url = '/adminapi/' + prefix + 'order/refund/:id';
+    expect(routes.admin.find(row => row.method === 'PUT' && row.path === url)).toMatchObject({ line, target });
+    expect(lines[line - 1]).toContain("Route::put('refund/:id', '" + target + "')");
+    expect(snapshot.surfaces.admin.addedExecutable['PUT ' + url]).toBe('AdminLegacyRefundForm.' + handler);
+  }
   const clearLevel = '/adminapi/user/del_level/:id';
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === clearLevel))
     .toMatchObject({ line: 2211, target: 'v1.user.user/del_level' });
