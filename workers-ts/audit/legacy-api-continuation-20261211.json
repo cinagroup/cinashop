@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "70054ed54dd1712efc0a6ddf37d0aaff634f6ea4c888c5426a7eb304acafb5d0",
+  "adminRoutesSha256": "8c496b38a4a31a28a212ae1a1c48e6faa0713223f6396464a56ee20dff50abe4",
   "supplierRoutesSha256": "25b5591b72a01d51e3b99f75e63a5b7c1e3be964f6acfbd4b0f94394d97fdebe",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3670,
-    "matched": 1713,
-    "executableMatched": 1692,
+    "ts": 3672,
+    "matched": 1715,
+    "executableMatched": 1694,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 175
+    "actionableMissing": 173
   },
   "adminClient": {
-    "callSites": 834,
-    "pathVariants": 872,
-    "registered": 872,
-    "executable": 872,
+    "callSites": 836,
+    "pathVariants": 874,
+    "registered": 874,
+    "executable": 874,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1733,
-        "matched": 996,
-        "executableMatched": 981,
+        "ts": 1735,
+        "matched": 998,
+        "executableMatched": 983,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 157
+        "actionableMissing": 155
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -417,6 +417,8 @@
         "GET /adminapi/supplier/refund/refund/:id": "AdminLegacyRefundForm.supplierReview",
         "GET /adminapi/supplier/supplier/:id/edit": "AdminLegacySupplierDirectoryForm.editForm",
         "GET /adminapi/supplier/supplier/create": "AdminLegacySupplierDirectoryForm.createForm",
+        "GET /adminapi/system/backup": "AdminDatabaseCatalog.list",
+        "GET /adminapi/system/backup/read": "AdminDatabaseCatalog.detail",
         "GET /adminapi/system/form/data/:id": "AdminLegacySystemForm.data",
         "GET /adminapi/system/form/set_show/:id/:is_show": "AdminLegacySystemForm.status",
         "GET /adminapi/user/edit_other/:id": "AdminLegacyUserAccount.editOther",
@@ -732,9 +734,7 @@
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/scan_list",
         "GET /adminapi/supplier/supplier/login/:id",
-        "GET /adminapi/system/backup",
         "GET /adminapi/system/backup/file_list",
-        "GET /adminapi/system/backup/read",
         "GET /adminapi/system/clear/:type",
         "GET /adminapi/system/file",
         "GET /adminapi/system/refresh_cache/cache",
@@ -947,9 +947,7 @@
           "GET /adminapi/serve/sms/open",
           "GET /adminapi/serve/sms/temps",
           "GET /adminapi/serve/sms_config/edit_basics",
-          "GET /adminapi/system/backup",
           "GET /adminapi/system/backup/file_list",
-          "GET /adminapi/system/backup/read",
           "GET /adminapi/system/clear/:type",
           "GET /adminapi/system/file",
           "GET /adminapi/system/refresh_cache/cache",

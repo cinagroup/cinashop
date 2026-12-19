@@ -52,6 +52,9 @@
           <el-pagination class="pager" layout="total, prev, pager, next" :total="roleTotal" :page-count="Math.min(500, Math.ceil(roleTotal / roleQuery.limit))" :page-size="roleQuery.limit" :current-page="roleQuery.page" :disabled="roleLoading || busy" @current-change="loadRoles" />
           <p v-if="roleTotal > 10000" class="hint">最多浏览前 10000 条匹配结果，请缩小关键词或状态范围。</p>
         </el-tab-pane>
+        <el-tab-pane v-if="canReadCatalog" label="数据表结构" name="catalog" lazy>
+          <DatabaseCatalog v-if="activeTab === 'catalog'" :key="sessionVersion" />
+        </el-tab-pane>
       </el-tabs>
     </template>
     <el-dialog v-model="adminDialog.show" :title="adminDialog.id ? '编辑管理员' : '新增管理员'" width="min(480px, calc(100vw - 24px))" :close-on-click-modal="!busy" :close-on-press-escape="!busy" :show-close="!busy" @closed="adminDialog.pwd = ''">
@@ -103,6 +106,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { ElMessage, ElMessageBox } from 'element-plus';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import dayjs from 'dayjs';
+import DatabaseCatalog from '@/components/DatabaseCatalog.vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAdminSession, getToken } from '@/utils/auth';
 import { apiAdminSystemAdminDirectory, apiAdminSystemRoleDirectory, apiAdminPermissionTree,
@@ -144,6 +148,12 @@ const canView = computed(() => {
   return !!auth.token && auth.token === getToken() && stored === localStorage.getItem('admin_session') && !!session && !!auth.userInfo
     && session.userInfo.id === auth.userInfo.id && session.userInfo.level === auth.userInfo.level
     && (auth.userInfo.level === 0 || auth.uniqueAuth.includes('system.view') && session.uniqueAuth.includes('system.view'));
+});
+const canReadCatalog = computed(() => {
+  if (!canView.value || auth.userInfo?.division_id !== 0) return false;
+  const session = getAdminSession();
+  return session?.userInfo.division_id === 0 && (auth.userInfo.level === 0 ||
+    (auth.uniqueAuth.includes('database_catalog.view') && session.uniqueAuth.includes('database_catalog.view')));
 });
 const canManage = computed(() => canView.value && (auth.userInfo?.level === 0 || auth.uniqueAuth.includes('system.manage') && !!getAdminSession()?.uniqueAuth.includes('system.manage')));
 function current(stamp: number) { return alive && canView.value && stamp === generation && stored === localStorage.getItem('admin_session') && auth.token === getToken(); }
@@ -290,6 +300,7 @@ async function retryOperation() {
 }
 
 function clear() {
+  if (activeTab.value === 'catalog') activeTab.value = 'admin';
   generation++; adminSequence++; roleSequence++; treeSequence++;
   for (const controller of [adminAbort, roleAbort, treeAbort, writeAbort]) controller?.abort();
   adminAbort = roleAbort = treeAbort = writeAbort = null;

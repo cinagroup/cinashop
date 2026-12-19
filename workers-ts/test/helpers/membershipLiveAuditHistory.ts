@@ -22,7 +22,8 @@ function stageInputs(stage: string) {
   const dated = new Map(datedProof.report.inputFiles.map(row => [row.file, row]));
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient]);
+  const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -37,6 +38,12 @@ function stageInputs(stage: string) {
   for (const file of names) {
     if (!lstatSync(resolve(root, file)).isFile()) throw Error('Membership live audit input is not regular');
     const bytes = readFileSync(resolve(root, file));
+    if (file === catalogClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior database catalog client');
+      verifyMembershipImage(bytes, { bytes: 1991, sha256: 'a93a174f88a2d68a68d7023ab572a55649b51e5503dd4d85cccab8da9e422d8a',
+        gitBlobSha1: 'f3f4f3acbf1202460b7c9db29901463bc802bf87' });
+      continue;
+    }
     if (file === cardClient) {
       // This complete file was added after the dated inventory.
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior card file client');
@@ -45,7 +52,7 @@ function stageInputs(stage: string) {
       continue;
     }
     const source = ['view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
-      'view/admin-ts/src/components/ProductVideoUploader.vue'].includes(file)
+      'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue'].includes(file)
       ? Buffer.from(projectAdminLegacyOperationsPredecessor(file, decodeMembershipAuditBytes(bytes))) : bytes;
     let content: Buffer = restoreWorkHistoryAdminInput(file, source);
     const old = dated.get(file), change = changes.get(file);

@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
   { path: '/adminapi/product/product/import_card', group: 'product', key: 'product_card_import.manage', label: '解析平台商品卡密文件' },
   { path: '/adminapi/store/store/reset_admin/:id', group: 'store', key: 'store_account.manage', label: '创建或重置门店管理员账号' },
   { path: '/adminapi/store/erp/shop', group: 'store', key: 'erp_shop.view', label: '查询平台 ERP 门店目录' },
@@ -200,6 +201,7 @@ const reads = new Map([
   ['/adminapi/erp/config', 'config.view'],
   ['/adminapi/copyright', 'config.view'],
   ...legacyDirectActions.filter(row => !('method' in row)).map(row => [row.path, row.key] as const),
+  ['/adminapi/system/backup/read', 'database_catalog.view'],
   ['/adminapi/user/member_scan', 'paid_membership.view'],
   ['/adminapi/city', 'config.view'],
   ['/adminapi/product/product/get_temp_keys', 'attachment.manage'],

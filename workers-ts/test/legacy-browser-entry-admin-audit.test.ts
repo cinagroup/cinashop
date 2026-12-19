@@ -276,7 +276,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('1a0cd1f838dd590eccb49184b6b98f8cbb90012fcae6dc708384b63ced78f8e1');
+  expect(sha(prior)).toBe('c08ea072b580e61a780f018a18d05c8128ece8090d70cb7f1b95d8e3045ea2e8');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -290,6 +290,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const catalog = 'view/admin-ts/src/api/databaseCatalog.ts';
+  expect(current.counts).toStrictEqual({ callSites: 836, pathVariants: 874, registered: 874, executable: 874,
+    controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
+  expect(current.frontendSources.filter(row => row.file === catalog)).toStrictEqual([
+    { file: catalog, sha256: sha(readFileSync(resolve(root, catalog))) },
+  ]);
+  expect(current.calls.filter(row => row.source === catalog)).toStrictEqual([
+    { path: '/system/backup', line: 13, matchedHandler: 'AdminDatabaseCatalog.list' },
+    { path: '/system/backup/read', line: 25, matchedHandler: 'AdminDatabaseCatalog.detail' },
+  ].map(row => ({ ...row, method: 'GET', source: catalog, registered: true, matchedRoute: row.path, availability: 'executable' })));
+  current.calls = current.calls.filter(row => row.source !== catalog);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== catalog);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 2;
   expect(current.counts).toStrictEqual({ callSites: 834, pathVariants: 872, registered: 872, executable: 872,
     controlledUnavailable: 0, unregistered: 0, unresolved: 0 });
   current.frontendSources.find(row => row.file === video)!.sha256 = sha(Buffer.from(d336Source(video, videoSource)));

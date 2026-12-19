@@ -107,6 +107,44 @@
       ]
     },
     {
+      "index": 548,
+      "chunkStart": 544,
+      "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",
+      "file": "view/admin-ts/src/pages/system/SystemList.vue",
+      "current": {
+        "bytes": 42590,
+        "sha256": "8528f983bfac61adc56eda405edf3ad71f3953455ac95a7028dac875bcc88b20",
+        "gitBlobSha1": "6ce86f5bdc8ed5b8d0facbfe1ec2a2822d2c8a32"
+      },
+      "predecessor": {
+        "bytes": 41923,
+        "sha256": "ab5890fba413ee7b4ec420b04eb929a6a6e477888e37156b5e4e91b56121b9c7",
+        "gitBlobSha1": "2323ffd19ad2d8f058bb0f3980b698c51399eab8"
+      },
+      "inverseEdits": [
+        {
+          "offset": 7798,
+          "afterBytes": 194,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 14603,
+          "afterBytes": 64,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 18397,
+          "afterBytes": 345,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 30436,
+          "afterBytes": 64,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 970,
       "chunkStart": 960,
       "chunkEntriesSha256": "c8bf77b523f75f3fb023b1205c2802eb3cfb6098e7dd462521d987fb55a7e4df",
@@ -4705,6 +4743,29 @@
           "offset": 5798,
           "afterBytes": 627,
           "beforeUtf8": "  expect(requiredAdminPermission('GET', '/adminapi/supplier/home/header'))\n    .not.toBe('supplier_order_statistics.view');\n"
+        }
+      ]
+    },
+    {
+      "index": 4207,
+      "chunkStart": 4192,
+      "chunkEntriesSha256": "0b583cda08933a8b2e3c45441f029d8e5f3e6f85c412913ce8a0e3da04c1c762",
+      "file": "workers-ts/test/admin-system-directory-frontend.test.ts",
+      "current": {
+        "bytes": 34153,
+        "sha256": "2801cecdd01bac2bfa8940c6400d00132320befd1351df5c512f09f57f9f3ffa",
+        "gitBlobSha1": "d95b027c2056990c560ff9941fb1bf6d206e07be"
+      },
+      "predecessor": {
+        "bytes": 32862,
+        "sha256": "1e59f5544f14288547ba335842b4730ad713b0d423e16e3c6ab9c064f99ee763",
+        "gitBlobSha1": "e036b72076df080fe42561c3e18a8046c26083a8"
+      },
+      "inverseEdits": [
+        {
+          "offset": 32862,
+          "afterBytes": 1291,
+          "beforeUtf8": ""
         }
       ]
     },

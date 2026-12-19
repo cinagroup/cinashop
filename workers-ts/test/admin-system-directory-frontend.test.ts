@@ -535,3 +535,30 @@ it("the actual template hides mutation controls from read-only users and renders
     expect(writes(fixture.calls)).toEqual([]);
   } finally { warn.mockRestore(); fixture.close(); }
 });
+
+it("opens the catalog only for explicit platform readers and clears the tab on session change", async () => {
+  const fixture = await mount(["system.view", "system.manage"]);
+  try {
+    const session = JSON.parse(storage.get("admin_session")!);
+    const change = async (division: number, permissions: string[]) => {
+      session.userInfo.division_id = division;
+      session.uniqueAuth = permissions;
+      storage.set("admin_session", JSON.stringify(session));
+      browser.dispatchEvent(new Event("admin-session-changed"));
+      await flush();
+    };
+    const grants = ["system.view", "database_catalog.view"];
+    await change(0, ["system.view", "system.manage"]);
+    expect(fixture.view.canReadCatalog.value).toBe(false);
+    await change(1, grants);
+    expect(fixture.view.canReadCatalog.value).toBe(false);
+    await change(0, grants);
+    expect(fixture.view.canReadCatalog.value).toBe(true);
+    expect(fixture.view.canManage.value).toBe(false);
+    expect(fixture.calls.some(call => call.url.startsWith("/system/backup"))).toBe(false);
+    fixture.view.activeTab.value = "catalog";
+    await change(0, ["system.view"]);
+    expect(fixture.view.canReadCatalog.value).toBe(false);
+    expect(fixture.view.activeTab.value).toBe("admin");
+  } finally { fixture.close(); }
+});

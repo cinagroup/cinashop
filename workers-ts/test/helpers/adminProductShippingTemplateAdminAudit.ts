@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 897597, sha256: 'd30e1568fc538a9d6da722a13bf6fa698e6515d0f2240843a3f81b9696c723fd',
-    gitBlobSha1: '2f8377080a1514da5bdce7a254f31b04ebea1fb4',
+    bytes: 898737, sha256: '2e304c590b135880c7dcea7906117d423296042380c5a96d0456960b0c184998',
+    gitBlobSha1: 'b069369432b0a41f91d24c2e5bb3af91507f772f',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const catalog = 'view/admin-ts/src/api/databaseCatalog.ts';
+  const catalogCalls = report.calls.filter(row => row.source === catalog);
+  if (catalogCalls.length !== 2 || catalogCalls[0].matchedHandler !== 'AdminDatabaseCatalog.list'
+    || catalogCalls[1].matchedHandler !== 'AdminDatabaseCatalog.detail'
+    || report.frontendSources.filter(row => row.file === catalog).length !== 1) throw Error('Database catalog client differs');
+  report.calls = report.calls.filter(row => row.source !== catalog);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== catalog);
+  for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) report.counts[key] -= 2;
   const video = 'view/admin-ts/src/api/productVideoUpload.ts';
   const videoCalls = report.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   const videoSources = report.frontendSources.filter(row => row.file === video);

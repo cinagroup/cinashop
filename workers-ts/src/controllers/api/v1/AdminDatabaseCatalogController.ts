@@ -1,0 +1,81 @@
+import { getTableName, is, sql } from 'drizzle-orm';
+import { PgTable } from 'drizzle-orm/pg-core';
+import type { Context } from 'hono';
+import type { AppHonoEnv } from '@/http/AppHonoEnv';
+import type { DbClient } from '@/lib/di';
+import * as models from '@/models/schema';
+import { loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
+import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
+import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
+import { ApiErrorCode, AuthException, NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
+import { jsonOk } from '@/utils/json';
+
+type C = Context<AppHonoEnv>;
+const grant = 'database_catalog.view';
+const tableNames = new Set(Object.values<unknown>(models).filter(value => is(value, PgTable)).map(t => getTableName(t)));
+const absent = () => new NotFoundException('商城数据表不存在');
+const invalid = () => new ValidateException('数据表查询参数无效');
+
+// Only persistent application tables. Never execute a caller-supplied identifier,
+// inspect business rows, or read server paths, comments or default expressions.
+const relations = sql`FROM pg_catalog.pg_class c
+  JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public' AND c.relkind IN ('r','p') AND c.relpersistence='p'
+    AND NOT c.relispartition`;
+
+async function read<T>(c: C, query: (db: DbClient) => Promise<T>) {
+  if (['x-store-id','x-supplier-id','x-tenant-id','x-merchant-id','x-admin-id'].some(h => c.req.raw.headers.has(h)))
+    throw invalid();
+  const actor = { id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '',
+    expiresAt: c.get('socketTokenExp') ?? 0 };
+  const result = await adminReadSnapshot(c.get('container'), async ({ db }) => {
+    const live = await loadAdminAuthorityReadActor(db, actor, grant);
+    if (live.divisionId !== 0 || (live.level !== 0 && (!live.keys.has(grant) || !live.keys.has('system.view'))))
+      throw new AuthException('无权查看平台数据表结构', ApiErrorCode.ERR_AUTH);
+    const data = await query(db);
+    await assertAdminLegacyProductReadDeadline(db, actor);
+    return data;
+  });
+  return jsonOk(c, result);
+}
+
+export function list(c: C) {
+  if (new URL(c.req.url).searchParams.size) throw invalid();
+  return read(c, async db => {
+    const names = [...tableNames];
+    if (!names.length) throw new ServiceUnavailableException('商城模型目录不可用');
+    const rows = await db.execute<{ name: string; columns: number; rows_estimate: number | null }>(sql`
+      SELECT c.relname::text AS name,
+        (SELECT count(*)::integer FROM pg_catalog.pg_attribute a
+          WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped) AS columns,
+        CASE WHEN c.reltuples>=0 THEN c.reltuples::double precision END AS rows_estimate
+      ${relations} AND c.relname::text IN (${sql.join(names.map(name => sql`${name}`), sql`,`)})
+      ORDER BY c.relname COLLATE "C"`);
+    if (!rows.length || rows.some(row => !tableNames.has(row.name) || row.columns < 1))
+      throw new ServiceUnavailableException('商城数据表目录读取不完整');
+    return { list: [...rows], count: rows.length };
+  });
+}
+
+export function detail(c: C) {
+  const params = new URL(c.req.url).searchParams, name = params.get('table');
+  if (params.size !== 1 || !name || !/^[a-z_][a-z0-9_]{0,62}$/u.test(name)) throw invalid();
+  return read(c, async db => {
+    if (!tableNames.has(name)) throw absent();
+    const rows = await db.execute<{ position: number; field: string; type: string; nullable: boolean;
+      has_default: boolean; primary_key: boolean; identity: boolean; generated: boolean }>(sql`
+      WITH target AS (SELECT c.oid ${relations} AND c.relname::text=${name})
+      SELECT a.attnum::integer AS position, a.attname::text AS field,
+        CASE WHEN t.typnamespace='pg_catalog'::regnamespace THEN pg_catalog.format_type(a.atttypid,a.atttypmod)
+          ELSE 'user-defined' END AS type,
+        NOT a.attnotnull AS nullable, a.atthasdef AND a.attgenerated='' AS has_default,
+        EXISTS (SELECT 1 FROM pg_catalog.pg_constraint p WHERE p.conrelid=a.attrelid
+          AND p.contype='p' AND a.attnum=ANY(p.conkey)) AS primary_key,
+        a.attidentity<>'' AS identity, a.attgenerated<>'' AS generated
+      FROM target JOIN pg_catalog.pg_attribute a ON a.attrelid=target.oid
+        JOIN pg_catalog.pg_type t ON t.oid=a.atttypid
+      WHERE a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum`);
+    if (!rows.length) throw absent();
+    return { table: name, list: [...rows], count: rows.length };
+  });
+}
