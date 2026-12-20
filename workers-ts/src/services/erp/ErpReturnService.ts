@@ -4,7 +4,7 @@ import { createContainerFromDb, withTx, type Container, type DbClient } from '@/
 import { erpOperation, type ErpOperationScope } from '@/models/erp';
 import { storeOrder as order, storeOrderCartInfo as cart, storeOrderRefund as refund,
   storeOrderStatus as history } from '@/models/schema';
-import { checkSelfOperatedSnapshot, excludeDelegatedOrders } from '@/services/admin/AdminSelfOperatedOrderScope';
+import { excludeDelegatedOrders, verifySelfOperatedOrderContents } from '@/services/admin/AdminSelfOperatedOrderScope';
 import { lockOrderSettlement } from '@/services/order/OrderBrokerageService';
 import { assertRefundQuantitiesHeld, readRefundQuantityReservation } from '@/services/order/RefundQuantityReservation';
 import { BadRequestException, ValidateException } from '@/utils/errors';
@@ -32,7 +32,7 @@ async function resolve(tx: DbClient, env: Env, id: number, input: ErpRefundInput
   if (matches.length!==1 || row.id!==id || row.orderId!==input.orderId || row.erpOrderId!==input.orderId ||
     row.erpId!==input.providerOrderId || row.pid!==0 || row.paid!==1 || row.uid<1 || row.isDel || row.isSystemDel ||
     row.type || row.productType || row.pinkId || row.activityId || row.storeId || row.supplierId || row.merId ||
-    row.staffId || row.clerkId || row.divisionId || row.divisionAgentId || row.divisionStaffId ||
+    row.deliveryUid || row.staffId || row.clerkId || row.divisionId || row.divisionAgentId || row.divisionStaffId ||
     row.supplierAllocationStatus!==2 || row.shippingType!==1 || row.deliveryType!=='express' ||
     !row.deliveryId || row.deliveryId!==provider.logisticsId || row.deliveryCode!==provider.logisticsCode ||
     row.deliveryName!==provider.logisticsCompany || ![1,2,3].includes(row.status) ||
@@ -57,6 +57,7 @@ async function resolve(tx: DbClient, env: Env, id: number, input: ErpRefundInput
   if (!claim) return;
   erpUniqueJson(application.cartInfo??'');
   if (claim.items.length!==input.items.length || !await assertRefundQuantitiesHeld(tx,application)) throw conflict();
+  await verifySelfOperatedOrderContents(tx,{id,uid:row.uid,total:row.totalNum},conflict);
   const lines=await tx.select().from(cart).where(eq(cart.oid,id)).orderBy(cart.id).limit(201);
   const keys=row.cartId?.split(',')??[];
   if (lines.length!==provider.items.length || keys.length!==lines.length ||
@@ -65,10 +66,9 @@ async function resolve(tx: DbClient, env: Env, id: number, input: ErpRefundInput
   const uniqueIds=new Set<string>();
   const mapped=lines.map(line=>{
     if (!keys.includes(line.cartId) || line.uid!==row.uid || line.isGift || line.type || line.productType ||
-      line.staffId || line.relationId || line.productId<1 || line.splitStatus || line.oldCartId ||
+      line.deliveryId || line.staffId || line.relationId || line.productId<1 || line.splitStatus || line.oldCartId ||
       line.cartNum<1 || line.refundNum<0 || line.refundNum>line.cartNum) throw conflict();
     const saved=erpObject(erpUniqueJson(line.cartInfo??''));
-    checkSelfOperatedSnapshot(saved);
     const {code,unique}=erpCartIdentity(line);
     if (String(saved.id)!==line.cartId || saved.cart_num!==line.cartNum ||
       erpObject(saved.productInfo).id!==line.productId || !line.skuUnique || uniqueIds.has(unique) ||

@@ -2,7 +2,7 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';
 import { NotFoundException, ValidateException } from '@/utils/errors';
-import type { ErpOperationScope } from '@/models/erp';
+import { erpOperation, type ErpOperationScope } from '@/models/erp';
 import { storeOrder as order, storeOrderCartInfo as cart, storeOrderOutbox as outbox,
   storeOrderStatus as history } from '@/models/schema';
 import { dispatchInput } from '@/services/admin/AdminLegacyDispatchInput';
@@ -22,11 +22,25 @@ const fresh = (observedAt: number) => {
   if (age < 0 || age > 30) throw erpConflict('ERP 发货事实已过期，请重新查询');
 };
 
+async function parcelRows(tx: DbClient, input: ErpDeliverInput, id: number) {
+  const matches = await tx.select().from(order).where(or(eq(order.erpOrderId, input.orderId),
+    eq(order.orderId, input.orderId), eq(order.erpId, input.providerOrderId), eq(order.pid, id))).limit(2);
+  if (matches.length !== 1 || matches[0].id !== id) throw conflict();
+  const [blocked] = await tx.execute(sql`SELECT 1 WHERE
+    EXISTS (SELECT 1 FROM public.store_order_fulfillment_branch WHERE
+      payment_order_id=${id} OR source_order_id=${id} OR child_order_id=${id})
+    OR EXISTS (SELECT 1 FROM public.store_order_refund WHERE store_order_id=${id})
+    OR EXISTS (SELECT 1 FROM public.store_order_cart_info WHERE oid=${id} AND octet_length(cart_info)>65536)`);
+  if (blocked) throw conflict();
+  const lines = await tx.select().from(cart).where(eq(cart.oid, id)).orderBy(cart.id).limit(201);
+  return { row: matches[0], lines };
+}
+
 // Only the intersection of callback, provider and local identities can ship.
 // The generic order planner also supports selecting part of a payment tree.
 // A whole-parcel callback must never fall through to another pending child.
 async function parcelScope(tx: DbClient, snapshot: ErpRuntimeSnapshot, input: ErpDeliverInput,
-  orders: ErpObservedOrder[]): Promise<ErpOperationScope | undefined> {
+  orders: ErpObservedOrder[]): Promise<{ scope: ErpOperationScope; source: string; lines: string } | undefined> {
   const provider = orders[0];
   if (orders.length !== 1 || provider.shopId !== snapshot.config.defaultShopId ||
     provider.status !== 'sent' || provider.items.length !== input.items.length ||
@@ -46,23 +60,14 @@ async function parcelScope(tx: DbClient, snapshot: ErpRuntimeSnapshot, input: Er
     ONLY public.express_company IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
   const [assignment] = await tx.execute(sql`SELECT to_regclass('public.store_order_fulfillment_assignment') AS installed`);
   if (assignment?.installed) await tx.execute(sql`LOCK TABLE ONLY public.store_order_fulfillment_assignment IN SHARE MODE NOWAIT`);
-  const matches = await tx.select().from(order).where(or(eq(order.erpOrderId, input.orderId),
-    eq(order.orderId, input.orderId), eq(order.erpId, input.providerOrderId), eq(order.pid, candidate.id))).limit(2);
-  const row = matches[0];
-  if (matches.length !== 1 || row.id !== candidate.id || row.erpOrderId !== input.orderId ||
+  const { row, lines } = await parcelRows(tx, input, candidate.id);
+  if (row.erpOrderId !== input.orderId ||
     row.orderId !== input.orderId || row.erpId !== input.providerOrderId || row.pid !== 0 ||
     row.uid < 1 || row.status !== 0 || row.paid !== 1 || row.isDel || row.isSystemDel ||
     row.type || row.pinkId || row.activityId || row.supplierAllocationStatus !== 2 ||
     row.storeId || row.supplierId || row.merId || row.productType || row.shippingType !== 1 ||
     row.refundStatus || row.refundType || Number(row.refundPrice) !== 0 ||
     row.isStockUp || row.kuaidiTaskId || row.kuaidiOrderId || row.virtualInfo) throw conflict();
-  const [blocked] = await tx.execute(sql`SELECT 1 WHERE
-    EXISTS (SELECT 1 FROM public.store_order_fulfillment_branch WHERE
-      payment_order_id=${row.id} OR source_order_id=${row.id} OR child_order_id=${row.id})
-    OR EXISTS (SELECT 1 FROM public.store_order_refund WHERE store_order_id=${row.id})
-    OR EXISTS (SELECT 1 FROM public.store_order_cart_info WHERE oid=${row.id} AND octet_length(cart_info)>65536)`);
-  if (blocked) throw conflict();
-  const lines = await tx.select().from(cart).where(eq(cart.oid, row.id)).orderBy(cart.id).limit(201);
   const cartIds = row.cartId?.split(',') ?? [];
   if (lines.length !== provider.items.length || cartIds.length !== lines.length ||
     lines.some(line => !cartIds.includes(line.cartId))) throw conflict();
@@ -75,8 +80,8 @@ async function parcelScope(tx: DbClient, snapshot: ErpRuntimeSnapshot, input: Er
     used.add(unique);
     return { id: line.id, quantity: line.cartNum, code };
   });
-  return { providerShopId: provider.shopId, storeId: 0, supplierId: 0, customerUid: row.uid,
-    rootOrderId: row.id, activeOrderId: row.id, cartRows };
+  return { source: JSON.stringify(row), lines: JSON.stringify(lines), scope: { providerShopId: provider.shopId, storeId: 0, supplierId: 0, customerUid: row.uid,
+    rootOrderId: row.id, activeOrderId: row.id, cartRows } };
 }
 
 export async function deliverErpOrder(container: Container, env: Env, snapshot: ErpRuntimeSnapshot,
@@ -87,7 +92,8 @@ export async function deliverErpOrder(container: Container, env: Env, snapshot: 
     const scoped = createContainerFromDb(tx);
     const operations = new ErpOperationService(scoped, env);
     await operations.recheck(tx, snapshot);
-    const scope = await parcelScope(tx, snapshot, input, orders);
+    const plan = await parcelScope(tx, snapshot, input, orders);
+    const scope = plan?.scope;
     fresh(observedAt);
     const admission = await operations.claim(snapshot, 'deliver', businessKey, input, sourceTs, scope ?? {}, facts);
     const receipt = admission.operation;
@@ -111,12 +117,12 @@ export async function deliverErpOrder(container: Container, env: Env, snapshot: 
     const command = dispatchInput({ type: 1, delivery_code: input.logisticsCode,
       delivery_id: input.logisticsId, delivery_name: input.logisticsCompany }, receipt.id, false, false);
     const { row, rootId } = await lockDispatchParcel(tx, env, id, command);
-    if (rootId !== id || row.uid !== scope.customerUid) throw conflict();
+    if (rootId !== id || row.uid !== scope.customerUid || JSON.stringify(row) !== plan?.source) throw conflict();
     await verifyPendingParcel(tx, row, rootId, command);
     const channel = await resolveDispatchChannel(tx, row, command);
     const notices = () => tx.select().from(outbox).where(eq(outbox.eventKey, orderDeliveryNoticeEventKey(id))).limit(2);
     const statuses = () => tx.select().from(history).where(and(eq(history.oid, id),
-      inArray(history.changeType, ['delivery_goods', 'erp_delivery']))).limit(3);
+      inArray(history.changeType, ['delivery_goods', 'erp_delivery']))).orderBy(history.id).limit(3);
     if ((await notices()).length || (await statuses()).length) throw conflict();
     const result = await new SupplierFulfillmentService(scoped, env).deliver(0, id, channel, {
       expectedStoreId: 0, expectedRootStoreId: 0,
@@ -140,6 +146,21 @@ export async function deliverErpOrder(container: Container, env: Env, snapshot: 
     fresh(observedAt);
     const committed = await operations.complete(tx, admission, { orderId: id, remainingOrderId: null,
       completed: true, providerStatus: orders[0].status });
+    // Finalizing a receipt can itself fire triggers. Flush deferred effects
+    // before accepting any order, cart, notice, audit or authorization.
+    await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
+    const final = await parcelRows(tx, input, id);
+    const [operation] = await tx.select().from(erpOperation).where(eq(erpOperation.id, receipt.id));
+    if (JSON.stringify(final.row) !== JSON.stringify(expected) || JSON.stringify(final.lines) !== plan.lines ||
+      JSON.stringify(await statuses()) !== JSON.stringify(audit) || JSON.stringify(await notices()) !== JSON.stringify(events) ||
+      !operation || erpCanonical(operation) !== erpCanonical(committed) ||
+      erpCanonical(committed) !== erpCanonical({ ...receipt, state: 'business_committed', leaseHash: null,
+        leaseExpiresAt: null, completedAt: committed.completedAt, updatedAt: committed.updatedAt,
+        businessResult: { orderId: id, remainingOrderId: null, completed: true, providerStatus: orders[0].status } }))
+      throw conflict();
+    await lockDispatchParcel(tx, env, id, command);
+    await operations.recheck(tx, snapshot);
+    fresh(observedAt);
     return { completed: true, receipt: erpOperationDto(committed) };
   }).catch(error => {
     // Human-facing fulfillment validation uses HTTP 200 with an error body.

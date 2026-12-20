@@ -739,7 +739,10 @@ it('rejects warehouse identity conflicts and stale or out-of-scope local reserva
       expect((await push()).status).toBe(409);
       await f.db.update(order).set(before.parcel).where(eq(order.id,id));
     }
-    for (const change of [{refundNum:0},{skuUnique:'other'},{isGift:1}]) {
+    const originalInfo=JSON.parse(before.lines[0].cartInfo!);
+    for (const change of [{refundNum:0},{skuUnique:'other'},{isGift:1},{deliveryId:99},
+      {cartInfo:JSON.stringify({...originalInfo,uid:123})},
+      {cartInfo:JSON.stringify({...originalInfo,product_info:{supplier_id:9}})}]) {
       await f.db.update(cart).set(change).where(eq(cart.id,id));
       expect((await push()).status).toBe(409);
       await f.db.update(cart).set(before.lines[0]).where(eq(cart.id,id));
@@ -797,5 +800,46 @@ it('rolls back warehouse history and receipt on trigger drift or an expired obse
     await f.db.update(history).set({changeTime:1}).where(eq(history.oid,105));
     expect((await push()).status).toBe(409);
     expect((await details()).receipts).toEqual(after.receipts);
+  });
+});
+
+it('rolls back late delivery changes made while persisting the final ERP receipt', async () => {
+  await withConnection(async () => {
+    const id=111, { push, state }=await seedParcel(id);
+    const snapshot=async()=>({...await state(),lines:await f.db.select().from(cart).where(eq(cart.oid,id))});
+    const original=await snapshot();
+    for (const statement of [
+      "UPDATE store_order SET delivery_id='wrong' WHERE id=111",
+      "UPDATE store_order_cart_info SET sku_unique='other' WHERE oid=111",
+      "UPDATE store_order_status SET change_message='other' WHERE oid=111 AND change_type='delivery_goods'",
+      'DELETE FROM store_order_outbox WHERE aggregate_id=111',
+    ]) {
+      await f.exec(`CREATE FUNCTION erp_alter_sent() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN ${statement}; RETURN NEW; END $$;
+        CREATE TRIGGER erp_late_change AFTER UPDATE ON erp_operation FOR EACH ROW
+        WHEN (NEW.kind='deliver' AND NEW.state='business_committed') EXECUTE FUNCTION erp_alter_sent()`);
+      try {
+        expect((await push()).status,statement).toBe(409);
+        expect(await snapshot()).toEqual(original);
+      } finally { await f.exec('DROP TRIGGER erp_late_change ON erp_operation; DROP FUNCTION erp_alter_sent()'); }
+    }
+    const time=Date.now(), clock=vi.spyOn(Date,'now').mockReturnValue(time);
+    const complete=ErpOperationService.prototype.complete;
+    const step=vi.spyOn(ErpOperationService.prototype,'complete').mockImplementationOnce(async function(this:ErpOperationService,...args){
+      const record=await complete.apply(this,args);
+      clock.mockReturnValue(time+31000);
+      return record;
+    });
+    try {
+      expect((await push()).status).toBe(409);
+      expect(await snapshot()).toEqual(original);
+    } finally { step.mockRestore();clock.mockRestore(); }
+    expect((await push()).status).toBe(200);
+    const after=await snapshot();
+    expect(after.lines).toEqual(original.lines);
+    expect(after.events).toHaveLength(1);
+    expect(after.receipts).toHaveLength(1);
+    expect((await push()).status).toBe(200);
+    expect(await snapshot()).toEqual(after);
   });
 });
