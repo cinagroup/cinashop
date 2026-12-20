@@ -1137,3 +1137,48 @@ it('rolls back a delivery if the final receipt introduces conflicting ERP cancel
     expect((await ship()).status).toBe(200);
   });
 });
+
+it('rechecks a committed SKU version across overlapping inventory batches', async () => {
+  const productId = 131;
+  const codes = ['OVERLAP-A', 'OVERLAP-B', 'OVERLAP-C'];
+  await f.db.insert(storeProduct).values({ id: productId, stock: 3 });
+  await f.db.insert(storeProductAttrValue).values(codes.map((code, i) => ({
+    id: productId + i, productId, code, stock: 1, sumStock: 1, unique: 'overlap' + i,
+  })));
+  await withConnection(async () => {
+    const send = (entries: [number, number, number, number?][]) => {
+      vi.mocked(ErpProviderClient.prototype.post).mockResolvedValueOnce({ has_next: false,
+        inventorys: entries.map(([index, ts, available, locked = 2]) => ({
+          sku_id: codes[index], ts, qty: available + locked, order_lock: locked, virtual_qty: 0,
+          purchase_qty: 0, in_qty: 0, return_qty: 0, lock_qty: 0, customize_qty_1: 0, customize_qty_2: 0, customize_qty_3: 0,
+        })) });
+      return post('stock', { datas: entries.map(([index,,qty]) => ({ shop_id: 9, sku_id: codes[index], qty })) });
+    };
+    const state = async () => ({
+      product: await f.db.select().from(storeProduct).where(eq(storeProduct.id, productId)),
+      rows: await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.productId, productId)).orderBy(storeProductAttrValue.id),
+      ledger: await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId, productId)).orderBy(storeProductStockRecord.id),
+      committed: (await f.db.select().from(erpOperation).where(eq(erpOperation.state, 'business_committed')).orderBy(erpOperation.id))
+        .filter(record => record.scope?.skuRows?.some(row => row.productId === productId)),
+    });
+    expect((await send([[0,1,6]])).status).toBe(200);
+    // An unchanged overlap can accompany a new row without duplicating the first delta.
+    expect((await send([[0,1,6],[1,1,3]])).status).toBe(200);
+    const before = await state();
+    expect(before.ledger).toHaveLength(2);
+    expect((await send([[0,1,6,3],[2,1,4]])).status).toBe(409);
+    expect(await state()).toEqual(before);
+
+    // A local sale reduces the first SKU after that provider version was applied.
+    await f.db.update(storeProductAttrValue).set({ stock: 5 }).where(eq(storeProductAttrValue.id, productId));
+    await f.db.update(storeProduct).set({ stock: 9 }).where(eq(storeProduct.id, productId));
+    const sold = await state();
+    expect((await send([[0,1,6],[2,2,4]])).status).toBe(409);
+    expect(await state()).toEqual(sold);
+    expect((await send([[0,2,5],[2,2,4]])).status).toBe(200);
+    const end = await state();
+    expect(end.product[0].stock).toBe(12);
+    expect(end.rows.map(row => row.stock)).toEqual([5,3,4]);
+    expect(end.ledger).toHaveLength(3);
+  });
+});

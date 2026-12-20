@@ -32,6 +32,35 @@ async function candidates(tx:DbClient,codes:string[]){
   // the full, ordered set of rows, without relaxing JSON checks on callbacks.
   return Array.from(rows);
 }
+// A batch key changes when even one sibling SKU changes. While holding the
+// SKU identity and stock locks, check committed evidence for each overlapping
+// (connection, shop, code, version). A repeat must be a no-op for that SKU.
+async function checkOverlaps(tx: DbClient, operation: ErpOperationRow, current: Map<number, number>) {
+  const targets = operation.scope?.skuRows, shop = operation.scope?.providerShopId;
+  if (!targets || !shop) throw erpConflict('ERP 库存范围不一致');
+  const inputs = targets.map(sku => ({ sku, stock: current.get(sku.id) }));
+  const [conflict] = await tx.execute(sql`
+    WITH wanted AS (
+      SELECT entry->'sku' AS sku, entry->'stock' AS stock, fact
+      FROM jsonb_array_elements(${JSON.stringify(inputs)}::jsonb) AS entry
+      JOIN jsonb_array_elements(${JSON.stringify(operation.providerFacts)}::jsonb #> '{provider,stocks}') AS fact
+        ON entry->'sku'->>'code' = fact->>'code'
+    )
+    SELECT 1 WHERE (SELECT count(*) FROM wanted) <> ${targets.length} OR EXISTS (
+      SELECT 1 FROM public.erp_operation AS prior
+      CROSS JOIN LATERAL jsonb_array_elements(prior.provider_facts #> '{provider,stocks}') AS previous
+      JOIN wanted ON previous->>'code' = wanted.fact->>'code'
+        AND previous->>'version' = wanted.fact->>'version'
+      WHERE prior.connection_id = ${operation.connectionId}::uuid AND prior.kind = 'stock'
+        AND prior.state = 'business_committed' AND prior.scope->'providerShopId' = ${JSON.stringify(shop)}::jsonb
+        AND (prior.scope_revision <> ${operation.scopeRevision}
+          OR previous IS DISTINCT FROM wanted.fact
+          OR (prior.scope->'skuRows' @> jsonb_build_array(wanted.sku)) IS NOT TRUE
+          OR wanted.stock IS DISTINCT FROM wanted.sku->'quantity')
+    )`);
+  if (conflict) throw erpConflict('ERP 库存版本已用于其他批次且当前事实、归属或数量不一致');
+}
+
 export class ErpStockService {
   constructor(private readonly container:Container,private readonly operations:ErpOperationService){}
   async plan(snapshot:ErpRuntimeSnapshot,input:ErpStockInput,stocks:ErpObservedStock[]):Promise<ErpOperationScope>{
@@ -62,6 +91,8 @@ export class ErpStockService {
       const allSkus=await tx.select().from(storeProductAttrValue).where(inArray(storeProductAttrValue.productId,productIds)).orderBy(asc(storeProductAttrValue.id)).for('update',{noWait:true});
       if(selected.length!==targets.length||products.length!==productIds.length||products.some(row=>row.type!==0||row.relationId!==0||row.productType!==0||row.isDel!==0)
         ||selected.some(row=>row.type!==0||row.isRetired!==0||!targets.some(item=>item.id===row.id&&item.productId===row.productId&&item.code===row.code)))throw erpConflict('ERP 商品资格已变化');
+      assertFreshStock(observedAt);
+      await checkOverlaps(tx,operation,new Map(selected.map(row=>[row.id,row.stock])));
       assertFreshStock(observedAt);
       const expectedSkus=new Map(allSkus.map(row=>[row.id,{...row}]));
       const ledger=new Map<number,typeof storeProductStockRecord.$inferSelect>();

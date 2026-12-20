@@ -430,6 +430,16 @@ if(stockLedger.length!==2 || stockLedger.some((row,i)=>
  ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint))
  ||JSON.stringify(stockLedger[1].predecessor)!==JSON.stringify(stockTime[1].current))
  throw Error('App ERP inventory ledger scope differs');
+const overlapRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-stock-overlap-predecessor-20261220.json'));
+if(sha(overlapRaw)!=='919cd9bad081efc43051df8fde8a6566fa18312d37c843fd88b62f4da774fc49')throw Error('App ERP inventory overlap proof differs');
+const overlapRows=immutable(JSON.parse(decodeMembershipAuditBytes(overlapRaw)) as typeof orderMembers);
+const stockOverlap=overlapRows[0];
+if(overlapRows.length!==1 || stockOverlap.index!==3382 || stockOverlap.chunkStart!==3360
+ ||stockOverlap.file!==stockLedger[1].file || stockOverlap.chunkEntriesSha256!==stockLedger[1].chunkEntriesSha256
+ ||stockOverlap.predecessorCommit!=='62b3804a5e0f20f21a5f11c22fb12a1b095700af' || stockOverlap.predecessorTree!=='0ab67a4ff6a0f47c4a066d79f0f0627ab71b5107'
+ ||JSON.stringify(stockOverlap.current)!==JSON.stringify(stockOverlap.checkpoint)
+ ||JSON.stringify(stockOverlap.predecessor)!==JSON.stringify(stockLedger[1].current))
+ throw Error('App ERP inventory overlap scope differs');
 const shopRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-inventory-shop-predecessor-20261220.json'));
 if(sha(shopRaw)!=='099e3d2a1510e5c51b5ceadce22ceb8eebe95b4a8d99675dc2bb5daa53217319')
  throw Error('App ERP inventory shop proof differs');
@@ -477,7 +487,7 @@ if(erpCancellation.length!==2 || erpCancellation.some((row,i)=>row.index!==[3378
  || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
  || JSON.stringify(row.predecessor)!==JSON.stringify(warehouseRows[i].current)))
  throw Error('App ERP cancellation scope differs');
-const erpMembers=immutable([attemptLimit,...erpCancellation,...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
+const erpMembers=immutable([attemptLimit,...erpCancellation,stockLedger[0],stockOverlap,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -572,6 +582,7 @@ const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpCancellation.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? overlapRows.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockLedger.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockTime.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -597,6 +608,7 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
  if(erpCancelIndex!==-1)return projectObservedByteEdits(predecessor,warehouseRows[erpCancelIndex],'ERP cancellation');
  const warehouseIndex=warehouseRows.findIndex(r=>r===row);
  if(warehouseIndex!==-1)return projectObservedByteEdits(predecessor,warehouseBefore[warehouseIndex],'ERP warehouse');
+ if(row===stockOverlap)return projectObservedByteEdits(predecessor,stockLedger[1],'ERP inventory overlap');
  if(row===stockLedger[1])return projectObservedByteEdits(predecessor,stockTime[1],'ERP inventory time');
  if(row===stockTime[0])return applyObservedInverse(predecessor,erpOriginal[3],'ERP dispatcher');
  if(row===stockTime[1]){

@@ -215,3 +215,11 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 
 - 公开标准版 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Common.php#L46-L110) 和 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L48-L88) 均按域名、版本和产品标识向服务商查询授权，通过后写入 cert_crmeb。该 GET 有数据库写入和授权凭据处理。前者还有域名替换重查，两个版本的重查行为不同。多店版的产品标识、授权域名绑定、密钥保存与撤销均需独立证明，不能由请求 Host 直接决定授权主体。
 - [标准版申请](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L93-L122)涉及企业、域名、电话等信息，默认产品标识与同版查询使用值不同。尚缺多店版申请主体、产品标识及重复提交处理合同。没有将公开版产品编号写入本项目，也未发送企业或站点数据。
+
+## ERP 库存跨批次重复上报
+
+[库存事件](../src/services/erp/ErpService.ts)以店铺及整批 SKU 编码和版本形成业务键。只要增减一行，整批键就会变化。原实现会接受在其他批次已提交的同版 SKU，即便该 SKU 的实物数量和锁定数量已同时变化。
+
+[写入事务](../src/services/erp/ErpStockService.ts)取得 SKU 身份锁及库存行锁后，按同一连接、店铺、编码和上游版本查询已提交回执。重复行需要具有相同的授权范围版本、商品和规格主键、上游库存明细及当前本地可用量。完全一致时保留同批其他新行的处理，不为重复行再写库存流水。若本地销售已改变库存或上游明细发生漂移，整批返回 409，先前独立领取的 observed 记录继续保留。不同上游版本沿用既有流程，未假定版本可排序。
+
+[隔离回归](../test/legacy-erp-runtime-inventory.test.ts)以三个规格模拟单行和重叠批次。原实现对同版本、同可用量但锁定量变化的批次返回 200。用例还核对后续销售、整批无副作用及新版本的商品合计和实际流水。该修复不更改 ERP 静态计数。
