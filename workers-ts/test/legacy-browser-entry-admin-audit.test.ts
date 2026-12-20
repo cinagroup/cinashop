@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('92fa6580cef79efe88c9a3fb269e5fef6f2f06811dc3ba96f33ada78cb050855');
+  expect(sha(prior)).toBe('36adfe4a1209fdd768bab602ccd3d4378796f7154f57b83300626cb5bd4095dd');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const mealClient='view/admin-ts/src/api/onePassMeals.ts';
+  const mealCalls=[
+    {method:'GET',path:'/serve/meal_list',source:mealClient,line:13,registered:true,matchedRoute:'/serve/meal_list',
+      matchedHandler:'AdminServeExpress.meals',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:950,pathVariants:988,registered:988,executable:988,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===mealClient)).toStrictEqual([
+    {file:mealClient,sha256:sha(readFileSync(resolve(root,mealClient)))}]);
+  expect(current.calls.filter(row=>row.source===mealClient)).toStrictEqual(mealCalls);
+  current.calls=current.calls.filter(row=>row.source!==mealClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==mealClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const smsApplyClient='view/admin-ts/src/api/smsApplication.ts';
   const smsApplyCalls=[
     {method:'POST',path:'/notify/sms/temp',source:smsApplyClient,line:21,registered:true,matchedRoute:'/notify/sms/temp',

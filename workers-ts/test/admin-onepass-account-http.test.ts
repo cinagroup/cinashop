@@ -11,6 +11,10 @@ const key = 'synthetic-key', secret = 'synthetic-secret', account = '13800000001
 const base = 'express.manage,waybill.manage', masked = 'notification.view,sms_account.view';
 const infoRole = base + ',' + masked + ',serve_account.view', dumpRole = base + ',serve_dump.view';
 const full = infoRole + ',serve_dump.view', division = full + ',order.view';
+const meals = '/adminapi/serve/meal_list', mealUrl = 'https://sms.crmeb.net/api/meal/list';
+const mealRole = base + ',serve_meals.view', mealDivision = mealRole + ',order.view';
+const deniedMeal = ['serve_meals.view', 'express.manage,serve_meals.view', 'waybill.manage,serve_meals.view', base + ',1701'];
+const quote = { id: 3, title: '短信基础包', price: '10.50', num: 150, type: 'sms' };
 const roles = [full, division, infoRole, dumpRole, base, base + ',' + masked + ',1699,1719',
   'serve_account.view,serve_dump.view', base + ',serve_account.view', 'waybill.manage,serve_dump.view',
   'express.manage,serve_dump.view', base + ',serve_account.view,sms_account.view', base + ',serve_account.view,notification.view'];
@@ -21,14 +25,17 @@ const root = 'https://sms.crmeb.net/api/v2/';
 let f: Awaited<ReturnType<typeof adminLegacyHttp>>;
 const fetcher = vi.fn<typeof fetch>();
 let hook: ((step: string) => Promise<unknown>) | undefined;
-let login: () => Response, response: () => Response;
+let login: () => Response, response: () => Response, catalog: () => Response;
 const ok = (data: unknown) => Response.json({ status: 200, data });
 
 beforeAll(async () => {
   vi.stubGlobal('fetch', fetcher);
-  f = await adminLegacyHttp([systemConfig], roles);
+  f = await adminLegacyHttp([systemConfig], [...roles, mealRole, mealDivision, ...deniedMeal]);
   session.mockReturnValue(f.session);
   await f.db.update(systemAdmin).set({ divisionId: 3 }).where(eq(systemAdmin.id, 8101));
+  await f.db.update(systemAdmin).set({ divisionId: 3 }).where(eq(systemAdmin.id, 8101 + roles.length));
+  await f.db.insert(systemMenus).values({ id: 1701, type: 1, authType: 2, access: 1,
+    methods: 'GET', apiUrl: 'serve/meal_list', uniqueAuth: 'serve_meals.view' });
   await f.db.insert(systemMenus).values([info, dump].map((path, i) => ({ id: i ? 1719 : 1699, type: 1, authType: 2,
     access: 1, methods: 'GET', apiUrl: path.slice(10), uniqueAuth: i ? 'serve_dump.view' : 'serve_account.view' })));
 }, 30000);
@@ -36,7 +43,12 @@ beforeEach(async () => {
   hook = undefined;
   login = () => ok({ access_token: token });
   response = () => ok(service);
+  catalog = () => ok({ count: 1, data: [quote] });
   fetcher.mockReset().mockImplementation(async url => {
+    if (url === mealUrl) {
+      await hook?.('meal/list');
+      return catalog();
+    }
     const path = String(url).slice(root.length);
     await hook?.(path);
     if (path === 'user/login') return login();
@@ -156,4 +168,81 @@ it.each(['user/login', 'user/info'])('rejects changed sender defaults during %s'
   };
   expect((await read(dump)).status).not.toBe(200);
   expect(fetcher).toHaveBeenCalledTimes(step === 'user/login' ? 1 : 2);
+});
+
+it('requires an independent platform grant and exactly one service selector before authenticating', async () => {
+  expect(requiredAdminPermission('GET', meals)).toBe('serve_meals.view');
+  expect(requiredAdminPermission('POST', meals)).toBeNull();
+  for (const role of [null, 'customer', full, mealDivision, ...deniedMeal])
+    expect((await read(meals + '?type=sms', role)).status, String(role)).not.toBe(200);
+  for (const name of ['X-Store-Id','X-Merchant-Id','X-Tenant-Id','X-Supplier-Id','X-Admin-Id','X-Original-Method',
+    'Sec-Purpose','Sec-Fetch-Site','Content-Length','Content-Encoding'])
+    expect((await read(meals + '?type=sms', mealRole, { [name]: 'other' })).status, name).not.toBe(200);
+  for (const params of ['', '?type=', '?type=price', '?type=dump&type=dump', '?type=sms&%74ype=copy',
+    '?type=copy&price=1', '?type=expr_dump', '?type=sms&page=1', '?account=1', '?type=copy&limit=10', '?type=%FF'])
+    expect((await read(meals + params, mealRole)).status, params).toBe(400);
+  expect((await f.request(meals + '?type=copy', mealRole, 'HEAD')).status).toBe(405);
+  expect((await read(info, mealRole)).status).not.toBe(200);
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+it.each(['sms','expr_query','query','dump','copy'])('projects only matching %s plans, preserving exact prices and order', async type => {
+  const first = { ...quote, type }, second = { ...first, id: 2, title: '标准套餐', price: '0.00' };
+  catalog = () => ok({ account, count: 2, data: [{ ...first, access_key: key, internal: secret, discount: 10 },
+    { ...second, account, phone: '13912345678' }] });
+  const before = await f.db.select().from(systemConfig);
+  expect(await read(meals + '?type=' + type, mealRole)).toStrictEqual({ status: 200, msg: 'ok',
+    data: { count: 2, data: [first, second] } });
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([root + 'user/login', root + 'user/info', mealUrl]);
+  const [,request] = fetcher.mock.calls[2];
+  expect(request).toMatchObject({ method: 'POST', signal: expect.any(AbortSignal), redirect: 'manual' });
+  expect(new Headers(request?.headers).get('authorization')).toBe('Bearer-' + token);
+  expect(request?.body).toBeInstanceOf(URLSearchParams);
+  expect(String(request?.body)).toBe('type=' + type);
+  expect(await f.db.select().from(systemConfig)).toEqual(before);
+});
+
+it('refuses missing credentials, mixed accounts and incomplete or ambiguous quotes', async () => {
+  const path = meals + '?type=sms';
+  Object.assign(f.env, { CRMEB_ONEPASS_ACCOUNT: '', CRMEB_ONEPASS_SMS_ACCOUNT: account });
+  expect((await read(path, mealRole)).status).toBe(503);
+  expect(fetcher).not.toHaveBeenCalled();
+  Object.assign(f.env, { CRMEB_ONEPASS_ACCOUNT: account });
+  response = () => ok({ account: 'other' });
+  expect((await read(path, mealRole)).status).toBe(502);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  response = () => ok({ account });
+  catalog = () => ok({ count: 0, data: [] });
+  expect((await read(path, mealRole)).data).toEqual({ count: 0, data: [] });
+  const invalid = [{ price: 10.5 }, { price: '-1' }, { price: '1e6' }, { price: '10.123' }, { id: 0 },
+    { type: 'dump' }, { title: key }, { title: token }, { title: '<a>' }, { title: ' ' }, { num: 0 }, { num: 0.5 },
+    { account: 'other' }, { access_key: 'other' }];
+  for (const reply of [
+    ...invalid.map(fields => () => ok({ count: 1, data: [{ ...quote, ...fields }] })),
+    () => ok({ count: 2, data: [quote] }), () => ok({ count: 2, data: [quote, quote] }),
+    () => ok({ count: 0, account: 'other', data: [] }), () => ok({ count: '0', data: [] }),
+    () => Response.json({ status: 200, account: 'other', data: { count: 0, data: [] } }),
+    () => Response.json({ status: 400, msg: token }), () => new Response('x'.repeat(262145)),
+    () => new Response('{"status":200,"data":{"count":0,"data":[],"count":0}}'),
+    () => new Response(null, { status: 307, headers: { Location: 'https://example.invalid/' } }),
+    () => { throw Error(secret); },
+  ]) {
+    catalog = reply;
+    fetcher.mockClear();
+    expect(await read(path, mealRole)).toMatchObject({ status: 502, data: null });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  }
+});
+
+it.each(['user/login','user/info','meal/list'])('withholds a quote on revocation during %s', async step => {
+  const roleId = 8100 + roles.length;
+  hook = async current => {
+    if (current === step) await f.db.update(systemRole).set({ rules: full }).where(eq(systemRole.id, roleId));
+  };
+  try {
+    const result = await read(meals + '?type=sms', mealRole);
+    expect(result.status).not.toBe(200);
+    expect(result.data).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(['user/login','user/info','meal/list'].indexOf(step) + 1);
+  } finally { await f.db.update(systemRole).set({ rules: mealRole }).where(eq(systemRole.id, roleId)); }
 });

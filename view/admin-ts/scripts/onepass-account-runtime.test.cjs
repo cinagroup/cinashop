@@ -8,14 +8,15 @@ const info = { account: '138****5678', phone: '139****6789', consume: '6.40', qu
 const actor = {userInfo:{id:7,level:1},uniqueAuth:['express.manage','waybill.manage','serve_account.view',
   'serve_dump.view','sms_account.view','notification.view']};
 const account = '查看平台账号与用量', dump = '核对面单开通状态';
-function accountRuntime(respond) {
-  const r = runtime({actor}), client = r.load(root+'/utils/request.ts').default;
+function accountRuntime(respond, user = actor) {
+  const r = runtime({actor:user}), client = r.load(root+'/utils/request.ts').default;
   const metadata = client.defaults.adapter;
   r.lookups = [];
   client.defaults.adapter = async config => {
-    if (!['/serve/info','/serve/dump_open'].includes(config.url)) return metadata(config);
+    if (!['/serve/info','/serve/dump_open','/serve/meal_list'].includes(config.url)) return metadata(config);
     assert.equal(config.method, 'get');
-    assert.equal(config.params, undefined);
+    if (config.url === '/serve/meal_list') assert.deepEqual(Object.keys(config.params), ['type']);
+    else assert.equal(config.params, undefined);
     assert.equal(config.data, undefined);
     r.lookups.push(config);
     const result = await respond(config);
@@ -74,5 +75,44 @@ test('aborts stale queries and refuses unmasked or incorrectly typed responses',
     assert.doesNotMatch(text(r.tree), /电子面单已开通/);
     await click(r,'收起');
     assert.doesNotMatch(text(r.tree), /查询失败/);
+  } finally { await r.finish(); }
+});
+
+const mealActor = {userInfo:{id:17,level:1},uniqueAuth:['express.manage','waybill.manage','serve_meals.view']};
+const plan = {id:19,title:'基础服务包',price:'68.50',num:500};
+test('queries prices without account details or opening services, including the distinct dump selector', async () => {
+  const r = accountRuntime(call => envelope({count:1,data:[{...plan,type:call.params.type}]}), mealActor);
+  try {
+    await tick();
+    assert.equal(buttons(r,account).length + buttons(r,dump).length, 0);
+    assert.deepEqual(r.lookups, []);
+    for (const [label,type] of [['短信','sms'],['物流查询','expr_query'],['电子面单','dump'],['商品复制','copy']]) {
+      await click(r,label+'套餐');
+      assert.match(text(r.tree), /基础服务包50068\.50/);
+      assert.equal(r.lookups.at(-1).url, '/serve/meal_list');
+      assert.equal(r.lookups.at(-1).params.type,type);
+    }
+    assert.equal(r.lookups.length,4);
+    await click(r,'收起');
+    assert.doesNotMatch(text(r.tree), /基础服务包/);
+  } finally { await r.finish(); }
+});
+
+test('rejects mismatched quotes and ignores a late result following revocation', async () => {
+  const pending = deferred();
+  const r = accountRuntime(call => call.params.type === 'sms' ? envelope({count:1,data:[{...plan,type:'dump'}]})
+    : pending.promise,mealActor);
+  try {
+    await tick();
+    await click(r,'短信套餐');
+    assert.match(text(r.tree), /查询失败/);
+    assert.doesNotMatch(text(r.tree), /基础服务包/);
+    await click(r,'电子面单套餐');
+    r.sync({uniqueAuth:actor.uniqueAuth});
+    await tick();
+    assert.equal(r.lookups.at(-1).signal.aborted,true);
+    pending.resolve(envelope({count:1,data:[{...plan,type:'dump'}]}));
+    await tick();
+    assert.doesNotMatch(text(r.tree), /基础服务包|查询失败|短信套餐/);
   } finally { await r.finish(); }
 });

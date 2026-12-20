@@ -78,14 +78,14 @@
 | `app/wechat/kefu`，11 | 399–419。[客服身份边界](admin-wechat-kefu-legacy-evidence.md)区分账号目录、表单、增改删及启停、代登录和私聊。第 209 批接入[指定客服独立登录](admin-wechat-kefu-legacy-evidence.md#指定客服独立登录)。管理员令牌不能替代客服身份。当前 app 组仍缺公众号 card 和 push 两个 POST。 |
 | `app/wechat/{speechcraft,speechcraftcate}`，3 | 445、455 的两项 create 和分类 edit。[话术合同](admin-speechcraft-legacy-write-contract.md)记录当前浏览器初始化表单。缺服务端表单字段、规则和提交动作。 |
 
-## 短信和服务平台仍缺依据的 21 项
+## 短信和服务平台仍缺依据的 20 项
 
 - **notify/sms 原有 14 项，剩余 7 项**。第 117 批依据服务源码和旧调用补入[申请表单读取](admin-legacy-notification-catalog.md#短信模板申请表)。第 136 批依据路由、旧调用、安装表注释及当前写入端补入[短信发送记录](admin-legacy-notification-catalog.md#短信发送记录)。第 157 批补入[一号通账号和余量](admin-legacy-notification-catalog.md#一号通短信目录)。第 166 批补入[短信登录状态](admin-legacy-notification-catalog.md#短信登录状态)。1289–1301 中的 config、logout、captcha、register 要区分提供方登录、数据查询和本地通知。[当前短信配置](../src/controllers/api/v1/AdminNotificationController.ts#L149)仅展示就绪度，禁止后台写入或回显凭据。发送记录只读本地审计状态。旧版完整响应和远端账单范围仍未证实。第 158 批补入第 1303 行[通知模块的短信模板列表](admin-legacy-notification-catalog.md#通知模块的短信模板列表)。第 244 批补入第 1307 行[模板申请](admin-legacy-notification-catalog.md#提交短信模板申请)。1309 的 public_temp 仍缺可核对的公共模板合同。1313–1315 的 price、pay_code 缺套餐、报价和支付订单合同。
-- **serve 原有 22 项，剩余 14 项**。第 214 批接入[一号通物流消费记录](#一号通物流消费记录)。第 156 批接入[一号通物流公司与模板目录](#一号通物流公司与模板目录)。第 157 批补入[短信模板和申请记录](admin-legacy-notification-catalog.md#一号通短信目录)。第 243 批补入[账号和面单开通状态](#一号通平台账号及面单开通状态)。第 244 批补入[模板申请](admin-legacy-notification-catalog.md#提交短信模板申请)。1689–1707 中的登录、验证码、注册、快递开通、套餐、付款及两项开通，1709 的签名，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。[1729、1731](../audit/legacy-route-authority.json#L11122) 指向 `SystemConfig`。旧[控制器](../audit/wechat-base-author-source-binding-20261027.json#L76)第 215 至 223 行的 GET 按 `tab_id` 取表单，缺参默认 1。[配置服务](../audit/wechat-base-author-source-binding-20261027.json#L83)第 63 至 66、902 至 904、913 至 933 行将 `serve` 提交地址映射至 `/serve/sms_config/save_basics`，`checkParam` 按分类英文名 `short_letter_switch` 检查字段。签入的安装元数据没有该英文名，分类 18 的 `system_sms` 属账号与密钥，不能替代。尚未证明旧保存入口实际调用此检查，短信开关字段、授权、缓存与消费方仍待核对，遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
+- **serve 原有 22 项，剩余 13 项**。第 214 批接入[一号通物流消费记录](#一号通物流消费记录)。第 156 批接入[一号通物流公司与模板目录](#一号通物流公司与模板目录)。第 157 批补入[短信模板和申请记录](admin-legacy-notification-catalog.md#一号通短信目录)。第 243 批补入[账号和面单开通状态](#一号通平台账号及面单开通状态)。第 244 批补入[模板申请](admin-legacy-notification-catalog.md#提交短信模板申请)。第 245 批补入[套餐报价](#一号通服务套餐)。1689–1707 中的登录、验证码、注册、快递开通、付款及两项开通，1709 的签名，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。[1729、1731](../audit/legacy-route-authority.json#L11122) 指向 `SystemConfig`。旧[控制器](../audit/wechat-base-author-source-binding-20261027.json#L76)第 215 至 223 行的 GET 按 `tab_id` 取表单，缺参默认 1。[配置服务](../audit/wechat-base-author-source-binding-20261027.json#L83)第 63 至 66、902 至 904、913 至 933 行将 `serve` 提交地址映射至 `/serve/sms_config/save_basics`，`checkParam` 按分类英文名 `short_letter_switch` 检查字段。签入的安装元数据没有该英文名，分类 18 的 `system_sms` 属账号与密钥，不能替代。尚未证明旧保存入口实际调用此检查，短信开关字段、授权、缓存与消费方仍待核对，遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
 
 本页使用已签入的审计、文档、TypeScript 和调用端证据。上述缺口未改为退役、受控不可用或空实现。
 
-[短信服务的获取模板接口](https://api.crmeb.com/docs/短信服务/API/获取短信模板.html)没有给出可据以区分公共模板和账号模板的标记。未核实套餐报价和开通状态的服务端合同。保留 public_temp、price 和 meal_list 等入口，不用账号模板或本地配置近似替代。
+[短信服务的获取模板接口](https://api.crmeb.com/docs/短信服务/API/获取短信模板.html)没有给出可据以区分公共模板和账号模板的标记。旧短信 price 另走按页查询的驱动，缺少与按类型查询的服务套餐等价的证据。保留 public_temp 和 price。
 
 ## 历史文件校验快照
 
@@ -280,3 +280,12 @@
 - [上游标准版 v6 面单判定](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Export.php#L66-L82)将远端 dump.open 与本地平台发件设置合并。`GET /adminapi/serve/dump_open` 仅返回布尔 isOpen。要求远端 1 且 config_export_ 下 siid、com、to_name、to_tel、to_address 至少一项已填写。拒绝重复或超长设置，忽略门店和供应商。该结果不能证明面单可实际打印。须有 serve_dump.view、express.manage 和 waybill.manage。
 - [平台查询](../src/services/admin/AdminLegacyWaybillRead.ts)沿用超级管理员约定，要求无事业部、直接授权、交互式请求。拒绝主体覆盖、正文和查询参数。只读事务在申请令牌前、查询前、交付结果前分别复核身份与权限，面单查询同时复核发件设置版本。事务外的[账号请求](../src/services/waybill/OnePassAccount.ts)仅使用平台 CRMEB_ONEPASS_ACCESS_KEY、CRMEB_ONEPASS_SECRET_KEY，额外要求注入预期账号 CRMEB_ONEPASS_ACCOUNT 以核对归属。无短信应用回退，不跟随重定向、不重试。未配置返回 503，远端失败或身份冲突返回 502，设置变化返回 409。
 - [快递公司页](../../view/admin-ts/src/pages/express/ExpressList.vue)按权限分开查询。[客户端](../../view/admin-ts/src/api/onePassAccount.ts)拒绝未脱敏资料和异常类型。[页面回归](../../view/admin-ts/scripts/onepass-account-runtime.test.cjs)覆盖失效会话和撤权，[HTTP 测试](../test/admin-onepass-account-http.test.ts)运行隔离数据库与服务商替身。未调用真实平台。未取得多店版方法体或真实响应样本，字段格式、脱敏、额外账号绑定、授权及并发拒绝为迁移约定。
+
+## 一号通服务套餐
+
+[路由第 1701 行](../audit/legacy-route-authority.json#L10996)将 GET `/adminapi/serve/meal_list` 交给 Serve/mealList。[旧调用 setting.js](../audit/express-author-source-binding-20261026.json)第 228 至 233 行的 smsPriceApi 虽以短信命名，实际向此路径传 params。[V4 手册](admin-legacy-v4-crosscheck.md)记录四类套餐及 data、count、id、title、price、num、type。[公开驱动](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/crmeb/services/serve/storage/Crmeb.php#L128-L144)用 meal/list 查价，meal/code 生成付款码。[公开控制器](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/v1/serve/Serve.php#L56-L68)直接返回查询结果。
+
+- 普通平台管理员须具备独立 `serve_meals.view` 和 express.manage、waybill.manage。数字菜单、账号查看和开通权限不可代替。只收一个 type，取 sms、expr_query、dump 或 copy，兼容上述驱动标明的 query。按原值转交并逐项核对，不合并不同类型。
+- [账号服务](../src/services/waybill/OnePassAccount.ts)以平台专用凭据登录，先核对预期账号，再按旧驱动向 HTTPS `/api/meal/list` 发出只带 type 的表单。采用当前平台 v2 登录和账号校验，沿用旧目录路径。此组合未做真实提供方联测。每次请求前后复核身份和权限，远端调用不占用数据库事务。拒绝跳转、账号不一致、重复键、超限和错误响应。
+- 返回完整列表及数量，最多 500 项。只能返回正整数编号和数量、名称、十进制价格字符串及类型。保留价格末尾的零，不以浮点数重算。拒绝重复编号、缺行和混合类型。界面按需查询，未创建支付、修改配置或开通任何服务。
+- [HTTP 测试](../test/admin-onepass-account-http.test.ts)使用隔离数据库和合成第三方服务。[页面联测](../../view/admin-ts/scripts/onepass-account-runtime.test.cjs)区分面单套餐查询和面单开通状态，覆盖权限撤销和迟到响应。

@@ -1,12 +1,12 @@
 import type { Env } from '@/env';
-import { ApiException, HttpApiException, ServiceUnavailableException } from '@/utils/errors';
+import { ApiException, HttpApiException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import type { platformDumpDefaults } from './LegacyWaybillRead';
 import { readOnePassEnvelope } from './OnePassUsage';
 
 type Settings = Awaited<ReturnType<typeof platformDumpDefaults>>;
 type Row = Record<string, unknown>;
 type AccountEnv = Env & { CRMEB_ONEPASS_ACCOUNT?: string };
-const root = 'https://sms.crmeb.net/api/v2/';
+const root = 'https://sms.crmeb.net/api/';
 const failed = () => new ApiException('一号通平台账号查询失败', 502);
 function row(value: unknown): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw failed();
@@ -47,9 +47,39 @@ function checkOwner(source: Row, account: string, key: string) {
       (Object.hasOwn(source, 'access_key') && source.access_key !== key)) throw failed();
 }
 
+type MealType = 'sms' | 'expr_query' | 'query' | 'dump' | 'copy';
+
+function meals(source: Row, type: MealType, account: string, key: string) {
+  const { data, count: total } = source;
+  if (!Array.isArray(data) || data.length > 500 || total !== data.length) throw failed();
+  const seen = new Set<number>();
+  const items = data.map(value => {
+    const entry = row(value);
+    checkOwner(entry, account, key);
+    const id = count(entry.id), num = count(entry.num);
+    const { title, price } = entry;
+    if (!id || !num || seen.has(id) || entry.type !== type ||
+      typeof title !== 'string' || !title || title !== title.trim() || [...title].length > 128 ||
+      /[<>\p{Cc}\p{Cf}\p{Cs}]|1[3-9]\d{9}/u.test(title) || typeof price !== 'string' ||
+      !/^(?:0|[1-9]\d{0,13})(?:\.\d{1,2})?$/u.test(price)) throw failed();
+    seen.add(id);
+    return { id, title, price, num, type };
+  });
+  return { data: items, count: items.length };
+}
+
+export function readOnePassMeals(env: AccountEnv, params: URLSearchParams, authorize: () => Promise<null>) {
+  const type = params.get('type');
+  // The public manual names expr_query, while the SDK documents query.
+  // Pass the chosen spelling unchanged and require matching rows.
+  if (params.size !== 1 || (type !== 'sms' && type !== 'expr_query' && type !== 'query' && type !== 'dump' && type !== 'copy'))
+    throw new ValidateException('一号通套餐类型无效');
+  return readOnePassAccount(env, { type }, authorize);
+}
+
 // Token and account reads share a deadline. No credentials, sender data or
 // provider-supplied text are sent to another origin, logged or persisted.
-export async function readOnePassAccount(env: AccountEnv, kind: 'account' | 'dump',
+export async function readOnePassAccount(env: AccountEnv, kind: 'account' | 'dump' | { type: MealType },
   authorize: () => Promise<Settings | null>) {
   const before = await authorize();
   const { CRMEB_ONEPASS_ACCESS_KEY: key, CRMEB_ONEPASS_SECRET_KEY: secret, CRMEB_ONEPASS_ACCOUNT: account } = env;
@@ -64,10 +94,10 @@ export async function readOnePassAccount(env: AccountEnv, kind: 'account' | 'dum
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
-  async function request(path: 'user/login' | 'user/info', body: URLSearchParams, headers: Record<string, string>) {
+  async function request(path: 'v2/user/login' | 'v2/user/info' | 'meal/list', body: URLSearchParams, headers: Record<string, string>) {
     try {
       const response = await fetch(root + path, { method: 'POST', body, headers, redirect: 'manual', signal: controller.signal });
-      const envelope = await readOnePassEnvelope(response, 16384);
+      const envelope = await readOnePassEnvelope(response, path === 'meal/list' ? 262144 : 16384);
       const data = row(envelope.data);
       checkOwner(envelope, account!, key!);
       checkOwner(data, account!, key!);
@@ -76,16 +106,23 @@ export async function readOnePassAccount(env: AccountEnv, kind: 'account' | 'dum
   }
   try {
     const form = new URLSearchParams({ access_key: key, secret_key: secret });
-    const login = await request('user/login', form, {});
+    const login = await request('v2/user/login', form, {});
     const token = login.access_token;
     if (typeof token !== 'string' || !/^[!-~]{1,2000}$/u.test(token)) throw failed();
     await recheck();
-    const data = await request('user/info', new URLSearchParams(), { Authorization: 'Bearer-' + token });
+    const data = await request('v2/user/info', new URLSearchParams(), { Authorization: 'Bearer-' + token });
     if (data.account !== account) throw failed();
-    const dump = row(data.dump);
-    checkOwner(dump, account, key);
-    const output = kind === 'dump' ? { isOpen: open(dump.open) === 1 && before?.configured === true }
-      : project(data, account, key);
+    let output;
+    if (typeof kind === 'object') {
+      await recheck();
+      const catalog = await request('meal/list', new URLSearchParams({ type: kind.type }), { Authorization: 'Bearer-' + token });
+      output = meals(catalog, kind.type, account, key);
+    } else {
+      const dump = row(data.dump);
+      checkOwner(dump, account, key);
+      output = kind === 'dump' ? { isOpen: open(dump.open) === 1 && before?.configured === true }
+        : project(data, account, key);
+    }
     const serialized = JSON.stringify(output);
     if ([account, key, secret, token].some(value => serialized.includes(JSON.stringify(value).slice(1, -1)))) throw failed();
     await recheck();

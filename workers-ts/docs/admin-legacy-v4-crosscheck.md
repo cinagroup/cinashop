@@ -4,7 +4,7 @@
 
 ## 后续 SDK 核对
 
-第 243 批依据[平台账号及面单开通状态](admin-pending-integration-evidence.md#一号通平台账号及面单开通状态)接入 1699 和 1719。第 244 批接入 1307 和 1713。下表保留原 30 项快照。
+第 243 批依据[平台账号及面单开通状态](admin-pending-integration-evidence.md#一号通平台账号及面单开通状态)接入 1699 和 1719。第 244 批接入 1307 和 1713。第 245 批接入[套餐查询](admin-pending-integration-evidence.md#一号通服务套餐) 1701。下表保留原 30 项快照。
 
 [标准版 v6 的 SmsTemplateApply/save](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/notification/sms/SmsTemplateApply.php#L81-L96)及 [Sms/apply](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Sms.php#L93-L105)均委托短信驱动。[一号通驱动](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/crmeb/services/sms/storage/Yihaotong.php#L170-L195)区分 `v2/sms_v2/apply` 提交与 `v2/sms_v2/applys` 查记录，前者传 title、content、type。两条提交入口需要共享同一账号的请求回执，鉴别重复提交和上游结果不明。只能把申请确认解释为收到请求，审核通过需另行查询。没有实际调用服务商。
 

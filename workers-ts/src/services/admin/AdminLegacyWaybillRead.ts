@@ -1,4 +1,4 @@
-import { readOnePassAccount } from '@/services/waybill/OnePassAccount';
+import { readOnePassAccount, readOnePassMeals } from '@/services/waybill/OnePassAccount';
 import { onePassUsage, usageQuery } from '@/services/waybill/OnePassUsage';
 import { requireActiveSupplier, supplierSelector } from './AdminSupplierOrderScope';
 import type { Env } from '@/env';
@@ -104,4 +104,9 @@ export function serviceDumpOpen(container: Container, actor: AdminAuthorityActor
   if (query.size) throw new ValidateException('电子面单状态查询不接受参数');
   return readOnePassAccount(env, 'dump', () => snapshot(container, actor, 'serve_dump.view',
     platformDumpDefaults, directoryGrants));
+}
+
+export function serviceMeals(container: Container, actor: AdminAuthorityActor, env: Env, query: URLSearchParams) {
+  return readOnePassMeals(env, query, () => snapshot(container, actor, 'serve_meals.view',
+    async () => null, directoryGrants));
 }
