@@ -27,6 +27,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/city/del/:city_id', group: 'config', key: 'city_removal.manage', label: '撤销新建的未使用地区', method: 'DELETE' },
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
   { path: '/adminapi/setting/city/clean_cache', group: 'config', key: 'city_cache.manage', label: '清除平台地区缓存', method: 'GET' },
+  { path: '/adminapi/system/replace_site_url', group: 'system', key: 'upload_origin.manage', label: '更换平台旧上传资源域名', method: 'POST' },
   { path: '/adminapi/system/refresh_cache/log', group: 'system', key: 'system_log_archive.manage', label: '归档平台旧操作日志', method: 'GET' },
   { path: '/adminapi/system/refresh_cache/cache', group: 'system', key: 'system_cache.manage', label: '清除平台系统缓存', method: 'GET' },
   { path: '/adminapi/system/backup/backup', group: 'system', key: 'database_backup_create.manage', label: '创建已批准的加密表备份', method: 'PUT' },
@@ -529,6 +530,7 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path === '/adminapi/app/routine/syncSubscribe') return method.toUpperCase() === 'GET' ? 'routine_template_sync.manage' : null;
   if (path === '/adminapi/app/wechat/syncSubscribe') return method.toUpperCase() === 'GET' ? 'wechat_template_sync.manage' : null;
   if (path === '/adminapi/setting/city/clean_cache') return method.toUpperCase() === 'GET' ? 'city_cache.manage' : null;
+  if (path === '/adminapi/system/replace_site_url') return method.toUpperCase() === 'POST' ? 'upload_origin.manage' : null;
   if (path === '/adminapi/system/refresh_cache/log') return method.toUpperCase() === 'GET' ? 'system_log_archive.manage' : null;
   if (path === '/adminapi/system/refresh_cache/cache') return method.toUpperCase() === 'GET' ? 'system_cache.manage' : null;
   if (path.startsWith('/adminapi/setting/city/del/')) {

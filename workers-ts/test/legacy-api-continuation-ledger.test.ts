@@ -485,6 +485,11 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === '/adminapi/system/backup/del_file'))
     .toMatchObject({line:2138,target:'v1.system.SystemDatabackup/delFile'});
   expect(snapshot.surfaces.admin.addedExecutable['DELETE /adminapi/system/backup/del_file']).toBe('AdminDatabaseCatalog.erase');
+  expect(lines[2147].trim()).toBe("Route::post('replace_site_url', 'v1.system.SystemClearData/replaceSiteUrl')->option(['real_name' => '域名替换']);");
+  const originPath='/adminapi/system/replace_site_url';
+  expect(routes.admin.filter(row=>row.method==='POST' && row.path===originPath))
+    .toMatchObject([{line:2148,target:'v1.system.SystemClearData/replaceSiteUrl'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['POST '+originPath]).toBe('AdminUploadOrigin.replace');
   expect(lines[2145].trim()).toBe("Route::get('refresh_cache/log', 'v1.system.log.Clear/delete_log')->option(['real_name' => '清除系统日志']);");
   const logPath='/adminapi/system/refresh_cache/log';
   expect(routes.admin.filter(row=>row.method==='GET' && row.path===logPath))

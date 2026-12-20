@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 942689, sha256: '2ecf07aeac7e4a5d4f487e7159ef65d24752c8bc4d069edf367c13dbc96324b9',
-    gitBlobSha1: '6f90a28d19c31d2e01e7ad1c0e7c74f11868f602',
+    bytes: 943353, sha256: 'dee58a772163bc8d1cd4a7eae418634d9fcdb95e48caff5089b0946b024d0c0c',
+    gitBlobSha1: 'd92293a51d7b855c4ebc0c6f27c977e40335dbbd',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const uploadOriginClient='view/admin-ts/src/api/uploadOrigin.ts';
+  const uploadOriginCalls=report.calls.filter(row=>row.source===uploadOriginClient);
+  if (report.frontendSources.filter(row=>row.file===uploadOriginClient).length!==1 || uploadOriginCalls.length!==1
+    || uploadOriginCalls[0].availability!=='executable' || uploadOriginCalls[0].method!=='POST'
+    || uploadOriginCalls[0].path!=='/system/replace_site_url' || uploadOriginCalls[0].matchedRoute!=='/system/replace_site_url'
+    || uploadOriginCalls[0].matchedHandler!=='AdminUploadOrigin.replace') throw Error('Admin upload domain call differs');
+  report.calls=report.calls.filter(row=>row.source!==uploadOriginClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==uploadOriginClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const logArchiveClient='view/admin-ts/src/api/systemLogArchive.ts';
   const logArchiveCalls=report.calls.filter(row=>row.source===logArchiveClient);
   if (report.frontendSources.filter(row=>row.file===logArchiveClient).length!==1 || logArchiveCalls.length!==1

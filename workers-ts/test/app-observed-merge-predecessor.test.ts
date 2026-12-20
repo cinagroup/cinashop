@@ -90,3 +90,21 @@ it('restores the exact system log page at index 543 without accepting the old fi
     expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
   expect(isAppObservedUnchangedHistoricalSource(file,544)).toBe(false);
 });
+
+it('restores the exact attachment library through both upload domain and storage profile edits', () => {
+  const file='view/admin-ts/src/pages/system/AttachmentLibrary.vue', path=resolve(root,file);
+  const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);
+  const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,512,live,accepted,{observed_unchanged});
+  expect(entries[537]).toEqual([file,project(native,checkpoint)]);
+  const lines=decodeMembershipAuditBytes(native).split('\n');
+  expect(lines[11]).toContain('<UploadOrigin ');
+  expect(lines[71]).toContain('import UploadOrigin ');
+  lines.splice(71,1);
+  lines.splice(11,1);
+  const previous=Buffer.from(lines.join('\n'));
+  expect(sha(previous)).toBe('87b4adb2e9ed748909a121d85bf83b0e1e8985d9bc19188829ea36f106e36d6b');
+  const changed=Buffer.from(native.toString().replace('upload_origin.manage','attachment.manage'));
+  expect(()=>project(native,changed)).toThrow('native and checkpoint images differ');
+  for (const wrong of [previous,changed,native.subarray(1)])
+    expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
+});

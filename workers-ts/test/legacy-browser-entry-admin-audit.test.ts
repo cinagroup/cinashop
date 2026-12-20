@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('a0a480537ddb8e051058a7d2bb61a070427aa32e8cde23484dd6e6d3544ba6bb');
+  expect(sha(prior)).toBe('cf9aa48074d6f145998342e40a965d15cdd5e0fda884ee1a59c409b192764c66');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:916,pathVariants:954,registered:954,executable:954,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const uploadOrigin='view/admin-ts/src/api/uploadOrigin.ts';
+  expect(current.frontendSources.filter(row=>row.file===uploadOrigin)).toStrictEqual([
+    {file:uploadOrigin,sha256:sha(readFileSync(resolve(root,uploadOrigin)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===uploadOrigin)).toStrictEqual([{
+    source:uploadOrigin,line:22,method:'POST',path:'/system/replace_site_url',
+    matchedRoute:'/system/replace_site_url',matchedHandler:'AdminUploadOrigin.replace',registered:true,availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==uploadOrigin);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==uploadOrigin);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:915,pathVariants:953,registered:953,executable:953,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const logArchive='view/admin-ts/src/api/systemLogArchive.ts';

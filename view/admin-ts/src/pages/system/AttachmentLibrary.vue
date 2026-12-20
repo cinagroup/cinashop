@@ -9,6 +9,7 @@
     <template v-if="canView">
       <StorageCreation v-if="canManage && permission('storage_create.manage')" :key="'create-' + sessionVersion" @registered="storageVersion++" />
       <StorageProfile v-if="canManage && permission('storage_profile.manage')" :key="'profile-' + sessionVersion + '-' + storageVersion" />
+      <UploadOrigin v-if="canManage && permission('system.manage') && permission('upload_origin.manage')" :key="'origin-' + sessionVersion" :disabled="controller.locked" @changed="reload" />
       <StorageStatus v-if="canManage && permission('storage_status.manage')" :key="sessionVersion + '-' + storageVersion" />
       <el-card shadow="never" class="toolbar-card">
         <div class="toolbar">
@@ -68,6 +69,7 @@ import type { UploadRequestOptions } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
 import StorageCreation from '@/components/StorageCreation.vue';
 import StorageProfile from '@/components/StorageProfile.vue';
+import UploadOrigin from '@/components/UploadOrigin.vue';
 import StorageStatus from '@/components/StorageStatus.vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAdminSession, getToken } from '@/utils/auth';

@@ -57,10 +57,10 @@
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 
-## 系统运行及附件原有 24 项，剩余 9 项
+## 系统运行及附件原有 24 项，剩余 6 项
 
 - **服务器与数据库原有 9 项，现已接入**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。第 192 批接入[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)，独立审批，仅支持受限 PostgreSQL 表。第 193 批接入 2134、2140 的[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)。限批准的 PostgreSQL 内容及目录表，无法导入历史 SQL 或多卷文件，仍需适配[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)。
-- **维护及库存原有 5 项，剩余 3 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)。2142–2150 的 `system/clear/:type`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
+- **维护及库存原有 5 项，剩余 2 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。2142、2150 的 `system/clear/:type` 和 `hot_product_stock` 分别涉及分类清理和营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
 - **定时任务 4 项**。2157–2165 的 `system/timer` 删除、开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
@@ -84,6 +84,8 @@
 - **serve 原有 22 项，剩余 18 项**。第 156 批接入[一号通物流公司与模板目录](#一号通物流公司与模板目录)。第 157 批补入[短信模板和申请记录](admin-legacy-notification-catalog.md#一号通短信目录)。1689–1707 的登录、验证码、注册、快递开通、账号、套餐、付款及两项开通，1709–1717 中的签名及服务账单，1719 的 dump_open，1725–1727 的修改和换绑均由清单指向 `v1.serve`。缺可验证的服务账号、会话、提供方响应、授权及幂等合同。不能映射为后台 JWT、普通业务导出或本地订单。[1729、1731](../audit/legacy-route-authority.json#L11122) 指向 `SystemConfig`。旧[控制器](../audit/wechat-base-author-source-binding-20261027.json#L76)第 215 至 223 行的 GET 按 `tab_id` 取表单，缺参默认 1。[配置服务](../audit/wechat-base-author-source-binding-20261027.json#L83)第 63 至 66、902 至 904、913 至 933 行将 `serve` 提交地址映射至 `/serve/sms_config/save_basics`，`checkParam` 按分类英文名 `short_letter_switch` 检查字段。签入的安装元数据没有该英文名，分类 18 的 `system_sms` 属账号与密钥，不能替代。尚未证明旧保存入口实际调用此检查，短信开关字段、授权、缓存与消费方仍待核对，遵守[现有凭据限制](../src/controllers/api/v1/AdminNotificationController.ts#L159)。
 
 本页使用已签入的审计、文档、TypeScript 和调用端证据。上述缺口未改为退役、受控不可用或空实现。
+
+[短信服务的获取模板接口](https://api.crmeb.com/docs/短信服务/API/获取短信模板.html)没有给出可据以区分公共模板和账号模板的标记。未核实套餐报价和开通状态的服务端合同。保留 public_temp、price 和 meal_list 等入口，不用账号模板或本地配置近似替代。
 
 ## 历史文件校验快照
 
@@ -152,3 +154,12 @@
 - [独立维护 SQL](../src/migrations/adminSystemLogArchive.ts)需以受控 NOLOGIN、非超级、无 BYPASSRLS 的独立所有者在一个事务安装。所有者须能读取平台管理员、锁定并读写操作日志和使用其序列。仅向管理运行身份授予归档模式 USAGE 和 `clear_v1(uuid,integer,integer)` EXECUTE，不授予模式创建权、所有者成员权、档案读写或日志 UPDATE、DELETE、TRUNCATE、TRIGGER 权。HTTP 不执行 DDL。未安装或权限不符时拒绝。
 - 归档事务按操作时间、ID 升序转移原行，记录归档批次和操作日志。私有档案保留原文及敏感字段，不能当作个人信息擦除。回执 `{request_id,cleared,more,replayed}` 不包含日志正文。原键重放核对操作人、级别、原批次、归档数量、原行摘要与日志，不能接着删除下一批。锁冲突、约束异常或回执不一致均失败。`more` 表示该次操作时仍有符合条件的记录。
 - [隔离 HTTP 测试](../test/admin-log-archive-http.test.ts)覆盖合成角色、权限撤销、重放、上限、原文留档、越权和回滚。[页面测试](../test/admin-system-log-frontend.test.ts)覆盖确认、错配回执、原键重试和身份切换。未访问真实数据库或清理实际日志。
+
+## 替换平台旧上传资源域名
+
+第 197 批接入 `POST /adminapi/system/replace_site_url`。旧 route/admin.php 第 2148 行指向 SystemClearData/replaceSiteUrl。[旧维护页调查](../scripts/admin-system-frontend-parity-audit.ts#L141)明确作用于上传资源。[CRMEB 标准版后台文档](https://doc.crmeb.com/uploads/single/crmeb_v4/doc/houduan.html)仅佐证同路径表单中的 url 字段。未取得多店版方法体及历史响应样本。下述范围、权限、确认步骤及回执均为迁移端约定，旧页面不能直接提交。
+
+- [附件表快照](../audit/product-unit-author-source-binding-20261026.json)中安装 SQL 第 3896–3913 行区分本地和云端、平台和门店、用户与后台上传。[维护服务](../src/services/admin/AdminUploadOrigin.ts)只更换平台本地后台图片和视频的 att_dir、satt_dir。限定 type、module_type、image_type 均为 1，relation_id 为 0，file_type 为 1 或 2，scan_token 为空。跳过扫码、R2、云存储及其他主体记录。限定旧域名下 uploads 和 public/uploads 目录的明确扩展名。遇签名查询、转义或新地址超过 200 字符则整批拒绝。
+- 维护配置须同时指定 ADMIN_UPLOAD_ORIGIN_FROM 和 ADMIN_UPLOAD_ORIGIN_TO。前者可使用旧 HTTP 域名，后者必须为已承载相同资源的 HTTPS 域名。只接受规范源地址，不包含端口、尾斜杠或路径。未配置时拒绝。服务不探测外网、不搬移文件、不改 site_url、回调、富文本及其他表内已复制的地址。
+- 平台超管或同时具有 upload_origin.manage、attachment.manage 和 system.manage 的平台管理员可以提交。数字菜单不代授。素材页还需 attachment.view。请求只收 url。预览带 UUIDv4 的 Idempotency-Key 和 X-Admin-Confirmed 值 `upload-origin:preview:<id>`。只读快照合计核对新旧域名至多 5000 条，返回两个域名、受影响记录数和绑定会话、请求号、版本及元数据的摘要。新旧地址同属一条记录只计一次。
+- [素材页组件](../../view/admin-ts/src/components/UploadOrigin.vue)要求再次输入新域名。提交沿用请求号，附带加引号的 If-Match 摘要和 `upload-origin:<revision>:<id>` 确认值。事务内立即尝试锁表、核权、重读并比对，批量更新和审计共同提交。结果不明时允许原请求重试，复核已写状态和唯一回执。成功后重载列表。[合成测试](../test/admin-upload-origin-http.test.ts)覆盖表单和 JSON、越权、记录还原后版本变化、提交回滚、回执异常及会话切换。

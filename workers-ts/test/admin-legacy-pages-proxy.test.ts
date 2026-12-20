@@ -37,7 +37,7 @@ const routes = [
   'DELETE /live/goods/del/11','POST /live/room/add_goods','POST /live/goods/create','POST /live/goods/add','POST /live/room/add',
   'GET /live/goods/audit/11','GET /live/goods/resestAudit/11',
   'GET /user/user/syncUsers','GET /app/routine/syncSubscribe','GET /app/wechat/syncSubscribe','GET /serve/export_all','GET /serve/export_temp',
-  'GET /system/refresh_cache/log','GET /system/refresh_cache/cache','GET /setting/city/clean_cache','POST /product/product/import_card/file','GET /product/product/import_card',
+  'POST /system/replace_site_url','GET /system/refresh_cache/log','GET /system/refresh_cache/cache','GET /setting/city/clean_cache','POST /product/product/import_card/file','GET /product/product/import_card',
 ];
 
 it.each(routes)('forwards one exact request to the mounted handler for %s',async route=>{
@@ -114,4 +114,19 @@ it('keeps the refund key, administrator scope and explicit gift choice on the ex
   expect(options?.method).toBe('PUT');
   const sent = new Headers(options?.headers);
   for(const [key,value] of Object.entries(bound)) expect(sent.get(key)).toBe(value);
+});
+
+it('preserves the attachment review and request identity through the same-origin POST proxy',async()=>{
+  const revision='a'.repeat(64), path='/system/replace_site_url';
+  const review={'If-Match':'"'+revision+'"','Idempotency-Key':id,'X-Admin-Confirmed':'upload-origin:'+revision+':'+id};
+  const upstream=vi.spyOn(globalThis,'fetch').mockImplementation(async(input,options)=>{
+    expect(String(input)).toBe(worker+'/adminapi'+path);
+    const sent=new Headers(options?.headers);
+    for (const [name,value] of Object.entries(review)) expect(sent.get(name)).toBe(value);
+    expect(sent.get('Origin')).toBe(worker);
+    return new Response(null,{status:204});
+  });
+  expect((await proxy(path,'POST',{...review,Origin:'https://elsewhere.example'})).status).toBe(403);
+  expect((await proxy(path,'POST',review)).status).toBe(204);
+  expect(upstream).toHaveBeenCalledOnce();
 });

@@ -501,6 +501,10 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
    if(!row || !matches(Buffer.from(projectAdminLegacyOperationsPredecessor(file,current)),row.predecessor))
     throw Error('Attachment predecessor differs');
    const lines=current.split('\n');
+   lines.splice(71,1);
+   lines.splice(11,1);
+   if(sha(Buffer.from(lines.join('\n')))!=='87b4adb2e9ed748909a121d85bf83b0e1e8985d9bc19188829ea36f106e36d6b')
+    throw Error('Attachment domain editor inverse differs');
    lines.splice(69,1);
    lines.splice(10,1);
    native=Buffer.from(lines.join('\n'));

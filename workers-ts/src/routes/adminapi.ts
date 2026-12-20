@@ -143,6 +143,7 @@ import * as AdminOnePassSms from "@/controllers/api/v1/AdminOnePassSmsController
 import * as AdminLegacyNotification from "@/controllers/api/v1/AdminLegacyNotificationController";
 import * as AdminLegacySupplierFinanceRead from "@/controllers/api/v1/AdminLegacySupplierFinanceReadController";
 import * as AdminFileSnapshot from "@/controllers/api/v1/AdminFileSnapshotController";
+import * as AdminUploadOrigin from "@/controllers/api/v1/AdminUploadOriginController";
 import * as AdminSystemLogArchive from "@/controllers/api/v1/AdminSystemLogArchiveController";
 import * as AdminSystemCache from "@/controllers/api/v1/AdminSystemCacheController";
 import * as AdminDatabaseCatalog from "@/controllers/api/v1/AdminDatabaseCatalogController";
@@ -384,6 +385,7 @@ adminapiRoutes.get("/extract/notifications/socket", adminAuth, (c) => upgradeSta
 // Legacy queue/timer tables are intentionally read-only. Their PHP executors
 // depended on Redis/ThinkPHP Jobs and are not Cloudflare runtime authorities.
 adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
+adminapiRoutes.post("/system/replace_site_url", privateExactAdminWrite, adminAuth, AdminUploadOrigin.replace);
 adminapiRoutes.get("/system/refresh_cache/log", AdminSystemLogArchive.confirm, adminAuth, AdminSystemLogArchive.clear);
 adminapiRoutes.get("/system/refresh_cache/cache", AdminSystemCache.confirm, adminAuth, AdminSystemCache.clear);
 adminapiRoutes.get("/system/backup", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.list);
