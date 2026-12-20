@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { systemAdmin, systemMenus, systemRole } from '@/models/schema';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import type { SmsDirectoryEnv } from '@/services/notification/OnePassSmsDirectory';
@@ -35,28 +35,29 @@ let authFailure=false;
 const success=(result:unknown)=>Response.json({status:200,msg:'private',data:result});
 const page=(...rows:unknown[])=>success({count:rows.length,data:rows});
 
+const network=vi.fn<typeof fetch>(async(input,init)=>{
+  const url=String(input);
+  expect(init?.method).toBe('POST');
+  expect(init?.redirect).toBe('manual');
+  expect(init?.signal).toBeInstanceOf(AbortSignal);
+  if(url===root+'user/login'){
+    const body=init?.body as FormData;
+    expect(Object.fromEntries(body.entries())).toEqual({
+      access_key:credentials.CRMEB_ONEPASS_SMS_ACCESS_KEY,secret_key:credentials.CRMEB_ONEPASS_SMS_SECRET_KEY,
+    });
+    return authFailure?Response.json({status:400,msg:token}):success({access_token:token});
+  }
+  expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer-'+token);
+  expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
+  await change?.();
+  if(failure)return failure();
+  if(url===root+'sms_v2/info')return success({...info,secret:'private'});
+  if(url===root+'sms_v2/temps')return page({...template,account,hidden:'private'});
+  if(url===root+'sms_v2/applys')return page({...application,templ:{...application.templ,token},account});
+  throw Error('unexpected service');
+});
+
 beforeAll(async()=>{
-  vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
-    const url=String(input);
-    expect(init?.method).toBe('POST');
-    expect(init?.redirect).toBe('manual');
-    expect(init?.signal).toBeInstanceOf(AbortSignal);
-    if(url===root+'user/login'){
-      const body=init?.body as FormData;
-      expect(Object.fromEntries(body.entries())).toEqual({
-        access_key:credentials.CRMEB_ONEPASS_SMS_ACCESS_KEY,secret_key:credentials.CRMEB_ONEPASS_SMS_SECRET_KEY,
-      });
-      return authFailure?Response.json({status:400,msg:token}):success({access_token:token});
-    }
-    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer-'+token);
-    expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
-    await change?.();
-    if(failure)return failure();
-    if(url===root+'sms_v2/info')return success({...info,secret:'private'});
-    if(url===root+'sms_v2/temps')return page({...template,account,hidden:'private'});
-    if(url===root+'sms_v2/applys')return page({...application,templ:{...application.templ,token},account});
-    throw Error('unexpected service');
-  });
   fixture=await adminLegacyHttp([], [full,division,numeric,view,'notification.manage',...endpoints.flatMap(([,grant])=>[grant,view+','+grant])],
     crypto.randomUUID(),{syntheticWaybill:true});
   session.mockReturnValue(fixture.session);
@@ -67,13 +68,18 @@ beforeAll(async()=>{
   })));
 },30000);
 beforeEach(async()=>{
-  vi.mocked(fetch).mockClear(); change=undefined; failure=undefined; authFailure=false;
+  network.mockReset();
+  vi.stubGlobal('fetch',network);
+  expect(globalThis.fetch).toBe(network);
+  change=undefined; failure=undefined; authFailure=false;
   Object.assign(env,credentials);
   await fixture.db.update(systemRole).set({rules:full}).where(eq(systemRole.id,8100));
 });
-afterAll(async()=>{vi.restoreAllMocks();await fixture?.close();});
+afterEach(()=>{vi.unstubAllGlobals();});
+afterAll(async()=>{await fixture?.close();});
 
 async function read(path:string,role:string|null=full,headers?:Record<string,string>){
+  expect(globalThis.fetch).toBe(network);
   const response=await fixture.request(path,role,'GET',undefined,headers);
   expect(response.headers.get('cache-control')).toContain('private, no-store');
   const result=await response.json<{status:number;msg:string;data:unknown}>();
@@ -164,6 +170,60 @@ it('rejects repeated IDs, crossed application links, malformed fields and echoed
   expect(await read(number)).toMatchObject({status:502,data:null});
   failure=()=>success({...info,surp:0});
   expect(await read(number)).toMatchObject({status:200,data:{number:0}});
+});
+
+it('binds optional account echoes to the requested SMS account and removes them before projection',async()=>{
+  const bound={...application,account,templ:{...application.templ,account}};
+  for(const response of [
+    ()=>page(application),
+    ()=>Response.json({status:200,account,data:{account,count:1,data:[bound]}}),
+  ]){
+    failure=response;
+    expect(await read(records)).toStrictEqual({status:200,msg:'ok',data:{count:1,page:1,limit:20,data:[application]}});
+  }
+  const other='13800000010';
+  const repeated='{"account":"'+other+'","acc\\u006funt":"'+account+'",';
+  for(const response of [
+    ()=>Response.json({status:200,account:other,data:{account,count:1,data:[bound]}}),
+    ()=>success({account:other,count:0,data:[]}),
+    ()=>page(bound,{...application,id:15,account:other,templ:null}),
+    ()=>page({...bound,templ:{...application.templ,account:other}}),
+    ()=>page({...bound,account:null}),
+    ()=>page({...bound,account:Number(account)}),
+    ()=>page({...bound,account:[account]}),
+    ()=>page({...bound,account:' '+account}),
+    ()=>new Response('{"status":200,"data":{"count":1,"data":['+repeated+JSON.stringify(application).slice(1)+']}}'),
+    ()=>new Response(JSON.stringify({status:200,data:{count:1,data:[application]}}).replace('{"apply_id":',repeated+'"apply_id":')),
+  ]){
+    network.mockClear();
+    failure=response;
+    expect(await read(records)).toStrictEqual({status:502,msg:'一号通短信查询失败，请稍后重试',data:null});
+    expect(network.mock.calls.map(([url])=>String(url))).toEqual([root+'user/login',root+'sms_v2/applys']);
+  }
+});
+
+it('does not use a token bound to another application or accept conflicting account envelopes',async()=>{
+  const key=credentials.CRMEB_ONEPASS_SMS_ACCESS_KEY;
+  const denied={status:502,msg:'一号通短信查询失败，请稍后重试',data:null};
+  for(const response of [
+    success({access_token:token,access_key:'private-other-key'}),
+    Response.json({status:200,access_key:null,data:{access_key:key,access_token:token}}),
+    new Response('{"status":200,"data":{"access_key":"private","access_\\u006bey":"'+key+'","access_token":"'+token+'"}}'),
+  ]){
+    network.mockClear();
+    network.mockResolvedValueOnce(response);
+    expect(await read(records)).toStrictEqual(denied);
+    expect(network).toHaveBeenCalledExactlyOnceWith(root+'user/login',expect.any(Object));
+  }
+  for(const path of [data,number,login]){
+    failure=()=>Response.json({status:200,account:'13800000010',data:info});
+    expect(await read(path)).toStrictEqual(denied);
+  }
+  failure=()=>success({...info,access_key:'private-other-key'});
+  expect(await read(data)).toStrictEqual(denied);
+  network.mockResolvedValueOnce(success({access_key:key,access_token:token}));
+  failure=()=>success({...info,access_key:key});
+  expect(await read(number)).toStrictEqual({status:200,msg:'ok',data:{number:4}});
 });
 
 it('does not retry, follow redirects or pass through failed SMS provider bodies',async()=>{

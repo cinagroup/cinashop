@@ -36,10 +36,17 @@ function identifier(value: unknown) {
   return id;
 }
 
+// Login and template lookups are scoped to an application. An SMS account
+// is a separate identifier, sent only for account data and applications.
+function checkAccountEcho(source: Row, account: string) {
+  if (Object.hasOwn(source, 'account') && source.account !== account) throw bad();
+}
+
 // Only the three read operations and application authentication can be called.
 // Do not follow redirects with credentials or log provider messages.
 async function post(path: 'user/login' | 'sms_v2/info' | 'sms_v2/temps' | 'sms_v2/applys',
-  body: FormData | string, signal: AbortSignal, token?: string): Promise<Row> {
+  body: FormData | string, signal: AbortSignal, binding: { key: string; token?: string; account?: string }): Promise<Row> {
+  const { key, token, account } = binding;
   const response = await fetch(base + path, { method: 'POST', signal, redirect: 'manual', body,
     headers: token ? { Authorization: 'Bearer-' + token, 'Content-Type': 'application/json' } : {} });
   const cap = path === 'user/login' || path === 'sms_v2/info' ? 16384 : 1048576;
@@ -64,10 +71,15 @@ async function post(path: 'user/login' | 'sms_v2/info' | 'sms_v2/temps' | 'sms_v
   } finally { reader.releaseLock(); }
   const result = object(parseUniqueJson(json + decoder.decode()));
   if (result.status !== 200) throw bad();
-  return object(result.data);
+  const data = object(result.data);
+  for (const part of [result, data]) {
+    if (Object.hasOwn(part, 'access_key') && part.access_key !== key) throw bad();
+    if (account !== undefined) checkAccountEcho(part, account);
+  }
+  return data;
 }
 
-function projectPage(source: Row, input: SmsList) {
+function projectPage(source: Row, input: SmsList, account: string) {
   const { page, limit, kind } = input;
   const count = integer(source.count);
   if (!Array.isArray(source.data) || source.data.length !== Math.max(0, Math.min(count - (page - 1) * limit, limit)))
@@ -95,8 +107,10 @@ function projectPage(source: Row, input: SmsList) {
       if (kind === 'notificationTemplates') return template;
       return { ...template, plat:field(row.plat, 64), created_at };
     }
+    checkAccountEcho(row, account);
     if (![0,2,3].includes(integer(row.sign_type, 3))) throw bad();
     const linked = row.templ == null ? null : object(row.templ);
+    if (linked) checkAccountEcho(linked, account);
     if (linked && (linked.apply_id !== id || !identifier(linked.temp_id))) throw bad();
     return { ...common, add_time:field(row.add_time, 48, true), sign_type:row.sign_type,
       templ:linked ? { apply_id:id, temp_id:identifier(linked.temp_id) } : null };
@@ -120,7 +134,7 @@ export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
     const form = new FormData();
     form.set('access_key', key);
     form.set('secret_key', secret);
-    const auth = await post('user/login', form, controller.signal);
+    const auth = await post('user/login', form, controller.signal, { key });
     const token = auth.access_token;
     if (typeof token !== 'string' || !/^[!-~]{1,2000}$/u.test(token)) throw bad();
     // A provider failure can echo input data inside an otherwise valid text field.
@@ -131,11 +145,11 @@ export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
       return data;
     };
     const query = (path: 'info'|'temps'|'applys', params: Row) =>
-      post(`sms_v2/${path}`, JSON.stringify(params), controller.signal, token);
+      post(`sms_v2/${path}`, JSON.stringify(params), controller.signal, path === 'temps' ? { key, token } : { key, token, account });
     if ('page' in input) {
       const params = { page:input.page, limit:input.limit, temp_type:input.type };
       const result = input.kind === 'applications' ? await query('applys', { ...params, account }) : await query('temps', params);
-      return protect(projectPage(result, input));
+      return protect(projectPage(result, input, account));
     }
     const result = await query('info', { account });
     if (result.account !== account) throw bad();
