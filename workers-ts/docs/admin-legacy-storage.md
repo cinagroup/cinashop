@@ -71,3 +71,15 @@
 * [入口](../src/controllers/api/v1/AdminDirectStorageController.ts)拒绝预取、导航、查询串、HEAD、正文和跨租户覆盖。总部非超级管理员同时需要 `attachment.manage`、`storage_profile.manage` 和 `storage_type.manage`。数字菜单不能授予该切换权限。需要 R2 与配置缓存绑定。
 * [事务](../src/services/admin/AdminDirectStorage.ts)要求分类、启用状态和原值有效，且仅有一条同名平台配置。活动历史空间及非 R2 附件均会阻止切换。只修改该配置的 value，保留原有数字或 JSON 字符串表示，复核版本与元数据，审计异常则回滚。相同请求仅核对原回执，提交后单独清理 `cfg_upload_type`。缓存故障会返回 pending，可在时限内重试。
 * [合成测试](../test/admin-direct-storage-http.test.ts)覆盖配置隔离、审批权限、旧版本、重复提交、引用冲突、审计回滚和页面重试。未验证旧 PHP 完整响应、启用外部存储或原生多连接并发，未操作任何真实对象。
+
+## 三个云平台的空间清单
+
+[签入的路由和客户端](../audit/pc-base-author-source-binding-20261028.json)的 route/admin.php 第 1872 行把 `PUT config/storage/synch/:type` 标为同步云存储列表，setting.js 第 1040 至 1045 行按类型调用，不附正文。安装 SQL 第 11498 至 11513 行对应 `system_storage` 的名称、地域和类型等列。第 231 批实现以下独立清单读取。当前对象存储仍由 R2 绑定决定。
+
+| 类型 | 只读请求 | 来源与取值 |
+| --- | --- | --- |
+| 2 七牛 | [空间详情列表](../src/services/system/QiniuBucketList.ts) | 官方 Go SDK 的[请求](https://github.com/qiniu/go-sdk/blob/master/storagev2/apis/api_get_bucket_infos.go)、[响应](https://github.com/qiniu/go-sdk/blob/master/storagev2/apis/get_bucket_infos/api.go)和[签名](https://github.com/qiniu/go-sdk/blob/master/auth/credentials.go)。按全部地域无正文 POST，读取 name 与 info.region。 |
+| 3 OSS | [GetService](../src/services/system/OssBucketList.ts) | [空间清单](https://www.alibabacloud.com/help/en/oss/developer-reference/listbuckets)和 [V4 签名](https://www.alibabacloud.com/help/en/oss/developer-reference/recommend-to-use-signature-version-4)。GET 根路径，不限定资源组和前缀。读取 Name、Location，另有 Region 时交叉核对。拒绝截断。 |
+| 4 COS | [GET Service](../src/services/system/CosBucketList.ts) | [空间清单](https://cloud.tencent.com/document/product/436/8291)与[签名](https://cloud.tencent.com/document/product/436/7778)。按 NextMarker 续查，逐页核对 Owner、空间名 APPID 和游标连续性，读取 Name 和 Location。 |
+
+固定 HTTPS 主机，禁止重定向。清单最多 1000 个空间。单次响应最多 512 KiB，严格 UTF-8。七牛拒绝重复 JSON 键。OSS 与 COS 共用[受限 XML 读取](../src/services/system/BucketListXml.ts)，拒绝 DTD、任意指令和歧义字段。列表不证明对象访问权限、公开域名、HTTPS 配置和空间内的文件清单。任何错误均不透传上游响应和签名内容。仅验证了[七牛](../test/qiniu-bucket-list.test.ts)、[OSS](../test/oss-bucket-list.test.ts)、[COS](../test/cos-bucket-list.test.ts)的注入式合成响应及签名，未对真实账号联调。
