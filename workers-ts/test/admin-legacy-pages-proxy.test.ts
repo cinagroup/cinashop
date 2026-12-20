@@ -39,7 +39,7 @@ const routes = [
   'DELETE /setting/config/storage/1','GET /work/channel/code','POST /work/channel/code','GET /work/group_template_chat','POST /work/group_template_chat','POST /work/group_template/sendMessage','GET /work/group_template/1','GET /work/group_template_chat/1','DELETE /work/group_template_chat/1','PUT /system/backup/backup','POST /system/backup/import','PUT /system/backup/optimize','PUT /system/backup/repair','DELETE /system/backup/del_file','GET /backup/download','GET /system/backup/file_list','GET /system/backup','GET /system/backup/read',
   'GET /agent/promoter/mode/1','GET /agent/promoter/mode/2','GET /agent/promoter/mode/3',
   'GET /download','GET /r','GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
-  'GET /notify/sms/logout','POST /notify/sms/config','POST /notify/sms/register','POST /serve/login',
+  'GET /notify/sms/logout','POST /notify/sms/config','POST /notify/sms/register','POST /serve/login','POST /serve/register',
   'GET /notify/sms/public_temp','GET /notify/sms/price',
   'GET /notify/sms/is_login','GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
   'POST /serve/captcha','POST /serve/checkCode','POST /notify/sms/captcha',

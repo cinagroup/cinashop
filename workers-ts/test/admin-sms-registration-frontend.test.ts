@@ -4,12 +4,13 @@ import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { expect, it, vi } from 'vitest';
 
-it('binds SMS registration to the last code request and limits retries to receipt checks',async()=>{
+it.each([false,true])('binds registration to the last code request and limits retries to receipts (platform %s)',async platform=>{
   const admin = resolve(import.meta.dirname,'../../view/admin-ts');
   const require = createRequire(resolve(admin,'package.json'));
   const { parse,compileScript,compileTemplate } = require('@vue/compiler-sfc');
   const page = readFileSync(resolve(admin,'src/pages/setting/NotificationList.vue'),'utf8');
   expect(page).toContain('<SmsRegistrationPanel />');
+  expect(readFileSync(resolve(admin,'src/pages/express/ExpressList.vue'),'utf8')).toContain('<SmsRegistrationPanel v-if="canManage" platform />');
   const filename = resolve(admin,'src/components/SmsRegistrationPanel.vue');
   const {descriptor,errors} = parse(readFileSync(filename,'utf8'),{filename});
   expect(errors).toEqual([]);
@@ -41,7 +42,7 @@ it('binds SMS registration to the last code request and limits retries to receip
     const pinia = require('pinia').createPinia();
     let panel!:ReturnType<typeof component.setup>;
     const app = renderer.createApp({setup(){
-      panel=component.setup({},{expose(){}});
+      panel=component.setup({platform},{expose(){}});
       return ()=>null;
     }});
     const route = require('vue').reactive({fullPath:'/notifications'});
@@ -49,7 +50,9 @@ it('binds SMS registration to the last code request and limits retries to receip
     app.use(pinia);
     const auth = useAuthStore();
     auth.userInfo={id:4,level:1};
-    auth.uniqueAuth=['notification.manage','sms_account.view','sms_captcha.manage'];
+    const kind=platform?'serve':'sms';
+    auth.uniqueAuth=['notification.manage','sms_account.view',kind+'_captcha.manage',
+      ...(platform?['express.manage','waybill.manage','serve_account.view']:[])];
     const calls:{url:string;method:string;body:unknown;id:string;challenge?:string;action:string;signal:AbortSignal}[]=[];
     let state='normal', release:(()=>void)|undefined;
     http.defaults.adapter=async config=>{
@@ -58,28 +61,28 @@ it('binds SMS registration to the last code request and limits retries to receip
         challenge:config.headers['X-Admin-Challenge'],signal:config.signal});
       if(state==='hold') await new Promise<void>(done=>{release=done;});
       return {config,status:200,data:{status:200,msg:'ok',data:{request_id:state==='wrong'?'other':id,
-        ...(action==='onepass-code-sms'?{sent:true}:{registered:true})}}};
+        ...(action==='onepass-code-'+kind?{sent:true}:{registered:true})}}};
     };
     app.mount({});
     try {
       const input={account:'synthetic-account',phone:'13800000006',url:'https://shop.example.com',sign:'测试平台'};
       function fill() {
-        panel.account.value=input.account;
+        if (!platform) panel.account.value=input.account;
         panel.phone.value=input.phone;
-        panel.url.value=input.url;
-        panel.sign.value=input.sign;
+        if (!platform) panel.url.value=input.url;
+        if (!platform) panel.sign.value=input.sign;
       }
       expect(panel.allowed.value).toBe(false);
       fill();
       await panel.send();
       expect(calls).toHaveLength(0);
-      auth.uniqueAuth.push('sms_register.manage');
+      auth.uniqueAuth.push(kind+'_register.manage');
       expect(panel.allowed.value).toBe(true);
       fill();
       await Promise.all([panel.send(),panel.send()]);
       await panel.send();
       expect(calls).toHaveLength(1);
-      expect(calls[0]).toMatchObject({method:'post',url:'/adminapi/notify/sms/captcha',action:'onepass-code-sms',
+      expect(calls[0]).toMatchObject({method:'post',url:platform?'/adminapi/serve/captcha':'/adminapi/notify/sms/captcha',action:'onepass-code-'+kind,
         body:{phone:input.phone}});
       expect(panel.challenge.value).toBe(calls[0].id);
       panel.code.value='000912';
@@ -91,14 +94,14 @@ it('binds SMS registration to the last code request and limits retries to receip
       expect(panel.code.value).toBe('');
       await registration;
       expect(calls[1].id).not.toBe(calls[0].id);
-      expect(calls[1]).toMatchObject({url:'/adminapi/notify/sms/register',action:'sms-register',challenge:calls[0].id});
-      expect(calls[1].body).toEqual({...input,code:'000912'});
+      expect(calls[1]).toMatchObject({url:platform?'/adminapi/serve/register':'/adminapi/notify/sms/register',action:kind+'-register',challenge:calls[0].id});
+      expect(calls[1].body).toEqual(platform?{phone:input.phone,account:input.phone,verify_code:'000912'}:{...input,code:'000912'});
       expect(panel.checking.value).toBe(true);
       expect(panel.phone.value).toBe('');
       expect(panel.message.value).toContain('未确认');
       state='normal';
       await panel.submit();
-      expect(calls[2]).toMatchObject({id:calls[1].id,action:'sms-register-check',body:{}});
+      expect(calls[2]).toMatchObject({id:calls[1].id,action:kind+'-register-check',body:{}});
       expect(calls[2].challenge).toBeUndefined();
       expect(panel.message.value).toContain('已确认注册');
       expect(panel.checking.value).toBe(false);
@@ -108,7 +111,8 @@ it('binds SMS registration to the last code request and limits retries to receip
       await panel.send();
       panel.code.value='001234';
       panel.confirmed.value=true;
-      panel.sign.value='新签名';
+      if(platform) panel.phone.value='13800000007';
+      else panel.sign.value='新签名';
       expect(panel.challenge.value).toBe('');
       expect(panel.code.value).toBe('');
       expect(panel.ready.value).toBe(false);

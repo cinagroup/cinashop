@@ -7,6 +7,7 @@
       <el-alert v-if="state.error || state.pendingError" :title="state.error || state.pendingError" type="error" :closable="false" />
       <el-alert v-if="state.notice" :title="state.notice" type="success" :closable="false" />
       <template v-if="canView">
+        <SmsRegistrationPanel v-if="canManage" platform />
         <LegacyPlatformLogin v-if="canManage" />
         <OnePassAccount v-if="canManage" />
         <OnePassUsage v-if="canManage && (auth.userInfo?.level===0 || (auth.uniqueAuth.includes('serve_records.view') && auth.uniqueAuth.includes('waybill.manage')))" />
@@ -28,6 +29,7 @@
   </main>
 </template>
 <script setup lang="ts">
+import SmsRegistrationPanel from '@/components/SmsRegistrationPanel.vue';
 import LegacyPlatformLogin from '@/components/LegacyPlatformLogin.vue';
 import OnePassAccount from '@/components/OnePassAccount.vue';
 import OnePassUsage from '@/components/OnePassUsage.vue';

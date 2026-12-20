@@ -2252,6 +2252,7 @@ adminapiRoutes.get("/notify/sms/is_login", privateExactAdminRead, adminAuth, Adm
 adminapiRoutes.get("/notify/sms/data", privateExactAdminRead, adminAuth, AdminOnePassSms.account);
 adminapiRoutes.get("/notify/sms/number", privateExactAdminRead, adminAuth, AdminOnePassSms.quota);
 adminapiRoutes.get("/serve/sms/temps", privateExactAdminRead, adminAuth, AdminOnePassSms.templates);
+adminapiRoutes.post("/serve/register", privateExactAdminWrite, adminAuth, AdminSmsRegistration.platform);
 adminapiRoutes.post("/serve/login", privateExactAdminWrite, adminAuth, AdminPlatformLogin.login);
 adminapiRoutes.post("/serve/captcha", privateExactAdminWrite, adminAuth, AdminOnePassCode.send);
 adminapiRoutes.post("/serve/checkCode", privateExactAdminWrite, adminAuth, AdminOnePassCode.check);

@@ -21,7 +21,7 @@ const legacyOperations = new Set([
   "PUT /system/backup/optimize", "PUT /system/backup/repair",
   "DELETE /system/backup/del_file", "GET /backup/download", "GET /system/backup/file_list", "GET /system/backup", "GET /system/backup/read", "GET /system/file",
   "GET /setting/group/create", "POST /setting/group",
-  "GET /notify/sms/logout", "POST /notify/sms/config", "POST /notify/sms/register", "POST /serve/login",
+  "GET /notify/sms/logout", "POST /notify/sms/config", "POST /notify/sms/register", "POST /serve/login", "POST /serve/register",
   "GET /notify/sms/public_temp", "GET /notify/sms/price",
   "GET /notify/sms/is_login", "GET /notify/sms/data", "GET /notify/sms/number", "GET /notify/sms/temp",
   "POST /serve/captcha", "POST /serve/checkCode", "POST /notify/sms/captcha",

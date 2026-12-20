@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 972554, sha256: '49b41d6ce2b3ad43b087a220077069404459f21be2fc17f3cf7816d913af58e3',
-    gitBlobSha1: '386025d7f3b6f147705b7f8edb5098f35e4652d1',
+    bytes: 973226, sha256: '0802ace4e49653360bfb6df9157094018b3c918813541275d5efbc4f407a1e57',
+    gitBlobSha1: 'dbd86c3a5c0c8cd0b3e35e75c8e9b82776990872',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 972554, sha256: '209f8703359168594d54ed07f31fe8af93e3122e2b4affefee1a09c9e9106438',
-    gitBlobSha1: 'e5b8dd81d83ed21048835ffc392cf9b90015aca5',
+    bytes: 973226, sha256: '539c5a8f9a84f23698f4cc5c1bd8486cf7d8bfc7b9ddc4682910018435ef3458',
+    gitBlobSha1: '9b759243c555d2a041df26f5405e4d6769917241',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 972554, sha256: 'aed97010a67931577f5ac5a05f07dc61c79a1d1986baef1d41279f9bfcbcbe31',
-    gitBlobSha1: 'acea607494635daede690ac822f924b02043c101',
+    bytes: 973226, sha256: '0191f12afaebb176c7130379caf5a4ffb2387d8a3e1ff566c652aa8613887fea',
+    gitBlobSha1: 'b0eb1a72fd0676dc31684d8a582b1d2e12f846e6',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,22 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 972554, sha256: 'a20d689a82736cef9a080265e92347411142547d2550b8261ec925c341165739',
-    gitBlobSha1: '1539952337fb024e16f20ad8f854a039845c0ccc',
+    bytes: 973226, sha256: '5df908488c4a93d17de8940f41e6f8923c86841d4f4d63da1d41d30ff18ce74d',
+    gitBlobSha1: '5bf7fa16c4217d5988a21d9f1e7000580aab5ccd',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const legacyPlatformRegistrationClient='view/admin-ts/src/api/legacyPlatformRegistration.ts';
+  const legacyPlatformRegistrationCalls=[
+    {method:'POST',path:'/serve/register',source:legacyPlatformRegistrationClient,line:20,registered:true,matchedRoute:'/serve/register',
+      matchedHandler:'AdminSmsRegistration.platform',availability:'executable'},
+  ];
+  const legacyPlatformRegistrationSources=report.frontendSources.filter(row=>row.file===legacyPlatformRegistrationClient);
+  if(legacyPlatformRegistrationSources.length!==1 || legacyPlatformRegistrationSources[0].sha256!=='0ad79197aa0a9699ac876c1683960dcb0d562a1fe06c20e8e30955faa103d583'
+    || JSON.stringify(report.calls.filter(row=>row.source===legacyPlatformRegistrationClient))!==JSON.stringify(legacyPlatformRegistrationCalls))
+    throw Error('platform registration calls differ');
+  report.calls=report.calls.filter(row=>row.source!==legacyPlatformRegistrationClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==legacyPlatformRegistrationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const legacyPlatformLoginClient='view/admin-ts/src/api/legacyPlatformLogin.ts';
   const legacyPlatformLoginCalls=[
     {method:'POST',path:'/serve/login',source:legacyPlatformLoginClient,line:15,registered:true,matchedRoute:'/serve/login',

@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(643);
+  expect(additions).toHaveLength(644);
+  const serveRegistration = 'POST /adminapi/serve/register';
+  expect(ledger.surfaces.admin.addedExecutable[serveRegistration]).toBe('AdminSmsRegistration.platform');
+  const beforeServeRegistration = additions.filter(([key]) => key !== serveRegistration);
+  expect(beforeServeRegistration).toHaveLength(643);
   const serveLogin = 'POST /adminapi/serve/login';
   expect(ledger.surfaces.admin.addedExecutable[serveLogin]).toBe('AdminPlatformLogin.login');
-  const beforeServeLogin = additions.filter(([key]) => key !== serveLogin);
+  const beforeServeLogin = beforeServeRegistration.filter(([key]) => key !== serveLogin);
   expect(beforeServeLogin).toHaveLength(642);
   const registration = 'POST /adminapi/notify/sms/register';
   expect(ledger.surfaces.admin.addedExecutable[registration]).toBe('AdminSmsRegistration.register');
