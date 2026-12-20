@@ -16,7 +16,8 @@ BEGIN
     THEN RAISE EXCEPTION 'invalid timer catalog'; END IF;
   SELECT to_jsonb(b) INTO STRICT control FROM ONLY cinashop_shelf_timer.binding b WHERE singleton FOR UPDATE NOWAIT;
   SELECT to_jsonb(t) INTO original FROM ONLY public.system_timer t
-    WHERE id=p_id AND mark='auto_show' AND type=1 AND cycle='1' AND is_del=0
+    WHERE id=p_id AND mark='auto_show' AND type=1 AND (cycle='1' OR (control->'timer'<>'null'::jsonb
+      AND cycle ~ '^([1-9]|[1-5][0-9])$')) AND is_del=0
       AND is_open IN (0,1) AND xmin::text=p_version FOR UPDATE NOWAIT;
   IF original IS NULL OR p_expected->'timer' IS DISTINCT FROM original
      OR p_expected->'binding' IS DISTINCT FROM control OR (p_expected->>'open') IS NULL

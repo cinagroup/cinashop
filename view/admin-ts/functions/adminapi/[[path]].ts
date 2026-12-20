@@ -44,6 +44,8 @@ function legacyOperation(method: string, pathname: string) {
     || /^PUT \/setting\/system_out\/set_up\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/queue\/del\/wrong_queue\/[1-9]\d{0,9}\/(?:[1-9]|10)$/.test(key)
     || /^GET \/system\/timer\/del\/[1-9]\d{0,9}$/.test(key)
+    || key === "POST /system/timer/save"
+    || /^POST \/system\/timer\/update\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/system\/timer\/set_show\/[1-9]\d{0,9}\/[01]$/.test(key)
     || /^DELETE \/user\/user\/[1-9]\d{0,9}$/.test(key)
     || /^DELETE \/product\/product\/thorough\/[1-9]\d{0,9}$/.test(key)

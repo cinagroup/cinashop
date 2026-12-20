@@ -66,6 +66,7 @@ import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyN
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
 import * as AdminSupplierDelivery from '@/controllers/api/v1/AdminSupplierDeliveryController';
 import * as AdminLegacyQueueClear from '@/controllers/api/v1/AdminLegacyQueueClearController';
+import * as AdminShelfSchedule from '@/controllers/api/v1/AdminShelfScheduleController';
 import * as AdminShelfTimer from '@/controllers/api/v1/AdminShelfTimerController';
 import * as AdminLegacyTimerDeletion from '@/controllers/api/v1/AdminLegacyTimerDeletionController';
 import * as AdminCityDeliveryRemoval from '@/controllers/api/v1/AdminCityDeliveryRemovalController';
@@ -409,6 +410,8 @@ adminapiRoutes.delete("/system/backup/del_file", privateExactAdminWrite, adminAu
 adminapiRoutes.get("/backup/download", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.download);
 adminapiRoutes.get("/system/backup/file_list", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.files);
 adminapiRoutes.get("/system/backup/read", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.detail);
+adminapiRoutes.post("/system/timer/save", privateExactAdminWrite, adminAuth, AdminShelfSchedule.save);
+adminapiRoutes.post("/system/timer/update/:id", privateExactAdminWrite, adminAuth, AdminShelfSchedule.update);
 adminapiRoutes.get("/system/timer/set_show/:id/:is_show", AdminShelfTimer.confirm, adminAuth, AdminShelfTimer.setOpen);
 adminapiRoutes.get("/system/timer/del/:id", AdminLegacyTimerDeletion.confirm, adminAuth, AdminLegacyTimerDeletion.remove);
 adminapiRoutes.get("/system/timer/task", adminAuth, AdminLegacyRuntimeController.timerTasks);

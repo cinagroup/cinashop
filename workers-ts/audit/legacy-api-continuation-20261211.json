@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "6ec526ba22d28db5defa7c49cc173674f226666570ef0b6a4553d77fe04b0db3",
+  "adminRoutesSha256": "b4455e39101ebea2b8f8d8ea419287626b96228d083e25a1f23015efb49d6f65",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3768,
-    "matched": 1809,
-    "executableMatched": 1788,
+    "ts": 3770,
+    "matched": 1811,
+    "executableMatched": 1790,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 79
+    "actionableMissing": 77
   },
   "adminClient": {
-    "callSites": 935,
-    "pathVariants": 973,
-    "registered": 973,
-    "executable": 973,
+    "callSites": 937,
+    "pathVariants": 975,
+    "registered": 975,
+    "executable": 975,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1823,
-        "matched": 1086,
-        "executableMatched": 1071,
+        "ts": 1825,
+        "matched": 1088,
+        "executableMatched": 1073,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 67
+        "actionableMissing": 65
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -605,6 +605,8 @@
         "POST /adminapi/system/form/update_name/:id": "AdminLegacySystemForm.rename",
         "POST /adminapi/system/hot_product_stock": "AdminMarketingStock.warm",
         "POST /adminapi/system/replace_site_url": "AdminUploadOrigin.replace",
+        "POST /adminapi/system/timer/save": "AdminShelfSchedule.save",
+        "POST /adminapi/system/timer/update/:id": "AdminShelfSchedule.update",
         "POST /adminapi/user/batch_process": "AdminLegacyUserBatch.processSelection",
         "POST /adminapi/user/label/:uid": "AdminLegacyUserAssignment.labels",
         "POST /adminapi/user/member/save/content/:id": "AdminLegacyMembershipRight.saveContent",
@@ -798,8 +800,6 @@
         "POST /adminapi/serve/sms/apply",
         "POST /adminapi/serve/sms_config/save_basics",
         "POST /adminapi/serve/update_phone",
-        "POST /adminapi/system/timer/save",
-        "POST /adminapi/system/timer/update/:id",
         "POST /adminapi/user/user_level/save_task",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/serve/sms/sign",
@@ -826,9 +826,7 @@
         ],
         "legacy-api-continuation-20261211.md": [
           "GET /adminapi/queue/again/do_queue/:id/:type",
-          "GET /adminapi/queue/stop/wrong_queue/:id",
-          "POST /adminapi/system/timer/save",
-          "POST /adminapi/system/timer/update/:id"
+          "GET /adminapi/queue/stop/wrong_queue/:id"
         ],
         "admin-pending-growth-evidence.md": [
           "GET /adminapi/agent/promoter/mode/:type",

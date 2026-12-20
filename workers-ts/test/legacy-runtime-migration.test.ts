@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { projectAdminLegacyOperationsPredecessor } from './helpers/adminProductShippingTemplateAdminAudit';
 import { hasCurrentAdminNavigationMenu } from './helpers/adminNavigationSource';
 import { readFileSync } from "node:fs";
 import { getTableColumns, getTableName } from "drizzle-orm";
@@ -89,7 +91,17 @@ describe("legacy queue and timer catalog migration", () => {
     expect(aliases).toContain('/admin/queue/index');
     expect(adminRoutes).not.toContain("/queue/again/do_queue");
     expect(adminRoutes).not.toContain("/queue/stop/wrong_queue");
-    expect(adminRoutes).not.toContain("/system/timer/save");
+    const original=projectAdminLegacyOperationsPredecessor('workers-ts/src/routes/adminapi.ts',adminRoutes);
+    expect(createHash('sha256').update(original).digest('hex')).toBe('c9a57d007cab46b11398805db5ef057c8d847e4a92e83f61cd96880884fcb79a');
+    for(const [path,handler] of [['save','save'],['update/:id','update']]){
+      const suffix='/system/timer/'+path;
+      expect(original).not.toContain(suffix);
+      expect(aliases).not.toContain(suffix);
+      expect(adminRoutes.split('\n').filter(line=>line.includes(suffix))).toEqual([
+        'adminapiRoutes.post("'+suffix+'", privateExactAdminWrite, adminAuth, AdminShelfSchedule.'+handler+');',
+      ]);
+      expect(requiredAdminPermission('POST','/adminapi'+suffix)).toBe('shelf_schedule.'+(handler==='save'?'create':'update'));
+    }
     expect(requiredAdminPermission("GET", "/adminapi/system/timer/index"))
       .toBe("legacy_runtime.view");
     expect(requiredAdminPermission("GET", "/adminapi/queue/index"))

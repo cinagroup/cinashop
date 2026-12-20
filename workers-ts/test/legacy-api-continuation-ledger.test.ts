@@ -525,6 +525,15 @@ it('checks the original action labels against the archived Admin source as well 
   expect(script.split('\n').slice(603,611).map(line=>line.trim())).toEqual([
     '* @description 清除数据-预热营销商品库存','*/','export function hotProductStock() {','return request({',
     'url: `system/hot_product_stock`,',"method: 'post'",'});','}']);
+  for(const [line,suffix,action,call] of [[2163,'save','save',654],[2165,'update/:id','update',668]] as const){
+    const path='/adminapi/system/timer/'+suffix;
+    expect(lines[line-1]).toContain("Route::post('timer/"+suffix+"', 'v1.system.SystemTimer/"+action+"')");
+    expect(routes.admin.filter(row=>row.method==='POST' && row.path===path))
+      .toMatchObject([{line,target:'v1.system.SystemTimer/'+action}]);
+    expect(script.split('\n').slice(call-1,call+2).map(line=>line.trim())).toEqual([
+      'url: `system/timer/'+suffix.replace(':id','${id}')+'`,',"method: 'post',",'data']);
+    expect(snapshot.surfaces.admin.addedExecutable['POST '+path]).toBe('AdminShelfSchedule.'+action);
+  }
   const shelfPath='/adminapi/system/timer/set_show/:id/:is_show';
   expect(lines[2158]).toContain("Route::get('timer/set_show/:id/:is_show', 'v1.system.SystemTimer/set_show')");
   expect(script.split('\n').slice(629,634).map(line=>line.trim())).toEqual([

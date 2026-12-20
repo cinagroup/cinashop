@@ -525,8 +525,25 @@ if(shelfMembers.length!==shelfScope.length || shelfMembers.some((row,i)=>
  ||row.file!=='workers-ts/src/services/product/'+shelfScope[i][1]+'.ts'
  ||row.predecessorCommit!==shelfScope[i][2] || row.predecessorTree!==shelfScope[i][3]
  ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)))throw Error('App shelf neighbor scope differs');
+// The mini-share image at 5261 is the full reviewed after_source in the
+// WeChat base archive at d715da71. The other four come directly from Git.
+const timerTestRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-timer-test-neighbors-20261220.json'));
+if(sha(timerTestRaw)!=='843f26edd07dfc447bd9f1965b44a8b7c4f3454598ac6cf9610a5b94d08998d6')throw Error('App timer test neighbor proof differs');
+const timerTestMembers=immutable(JSON.parse(decodeMembershipAuditBytes(timerTestRaw)) as typeof orderMembers);
+const timerTestScope=[
+ [5249,'legacy-content-cache.test.ts','34394ce5e8de675c6fd6175683155bc37cf80712','b8c4e18fb73cb3720dffc02f56b5b22a1cc5f570'],
+ [5261,'legacy-share-private-mini.test.ts','d715da71abf6ce6f3dba6f2ee1b57e143744ebe3','1d5591a680c513774299498902a6cf4422f84157'],
+ [5267,'legacy-unpaid-order-gain-integral-native.test.ts','eb99c91eb3e7e73357ea7dc94552a3dbf17affb5','41969b992ba7b3a6de466d8df2cee35688c1c0e4'],
+ [5271,'local-finance-unit-gate.test.ts','4f5ea6b003930bf84f8d23e132f3f180e6ecc7e5','bf4700094a89ac5f0b081865c92c5f09b11d81be'],
+ [5273,'lottery-migration.test.ts','0cae32bda15d3bf4f68ca507fcb1174e6b58fa87','b137360486f2d176e35e869a37a907f4d488608f'],
+] as const;
+if(timerTestMembers.length!==timerTestScope.length || timerTestMembers.some((row,i)=>
+ row.index!==timerTestScope[i][0] || row.chunkStart!==5248 || row.chunkEntriesSha256!=='59468c64f0294a23600f3ee4cc33049ba1117a67d956b4bed62c1533c18f3736'
+ ||row.file!=='workers-ts/test/'+timerTestScope[i][1]
+ ||row.predecessorCommit!==timerTestScope[i][2] || row.predecessorTree!==timerTestScope[i][3]
+ ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)))throw Error('App timer test neighbor scope differs');
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='64451ed7b1547abf954b044f602c17174ba8e4c413f741592f024ddc07d4ea42')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='971bee480f1a0dca24dd12172c81d20fc923d282711aa0a04a9eb401a0dcdc9b')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
@@ -558,6 +575,7 @@ const editedMember = (file:string,chunkStart:number) =>
  ?? stockLedger.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockTime.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? timerTestMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? shelfMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? cancelRows.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -796,6 +814,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited===reviewMigration?'review migration':
+    edited && timerTestMembers.some(row=>row===edited)?'timer test neighbor':
     edited && shelfMembers.some(row=>row===edited)?'shelf neighbor':
     edited && cancelRows.some(row=>row===edited)?'city cancellation and customer work':
     edited && erpMembers.some(row=>row===edited)?'ERP neighbor':
@@ -854,7 +873,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
   // The checkpoint reader independently restores later recharge and queue
   // revisions. Pin that exact blob as well as the live and original images.
-  const order=shelfMembers.find(row=>row===edited)??storeLoginNeighbors.find(row=>row===edited)??supplierLoginNeighbors.find(row=>row===edited)??serviceLoginNeighbors.find(row=>row===edited)??orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
+  const order=timerTestMembers.find(row=>row===edited)??shelfMembers.find(row=>row===edited)??storeLoginNeighbors.find(row=>row===edited)??supplierLoginNeighbors.find(row=>row===edited)??serviceLoginNeighbors.find(row=>row===edited)??orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})

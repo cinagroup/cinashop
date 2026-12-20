@@ -36,6 +36,7 @@ function stageInputs(stage: string) {
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const scheduleClient = 'view/admin-ts/src/api/shelfSchedule.ts';
   const shelfTimerClient = 'view/admin-ts/src/api/shelfTimer.ts';
   const warmStockClient = 'view/admin-ts/src/api/marketingStockWarm.ts';
   const storeLoginClient = 'view/admin-ts/src/api/primaryStoreLogin.ts';
@@ -80,7 +81,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -186,9 +187,19 @@ function stageInputs(stage: string) {
         gitBlobSha1: 'e5299e7808c0dfa6cdec043aaa08584770d634b1' });
       continue;
     }
+    if (file === scheduleClient) {
+      if(changes.has(file) || dated.has(file))throw Error('Unexpected prior shelf schedule client');
+      verifyMembershipImage(bytes, {"bytes": 3077, "sha256": "2d8536b677c631bf3a78007e4eb7be760421bc1acd500c7d50cb208d5ad9cb3f", "gitBlobSha1": "f5113a8ce3c056bb4f6e3bb2adaa814406f692ec"});
+      continue;
+    }
     if (file === shelfTimerClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior shelf timer client');
-      verifyMembershipImage(bytes, {"bytes": 2734, "sha256": "6c813b155d7acc0d586d7c8052990b2e23cc1bf57bc335b086f58f96dcde0e45", "gitBlobSha1": "5b909d9056f70dd17a640efc01683c85c708d1ae"});
+      verifyMembershipImage(bytes, {"bytes": 2794, "sha256": "a7a826b33db355b8ce257a663cf7850accd4e924eb551f50ef802f1adf5effc2", "gitBlobSha1": "f1a2dd6b2d9b6ce7fcd2306ea72df9473d2e5ee1"});
+      const switchBefore=decodeMembershipAuditBytes(bytes)
+        .replace('name:string;cycle:string;was_open:number','name:string;was_open:number')
+        .replace("/^([1-9]|[1-5][0-9])$/u.test(row.cycle)","row.cycle==='1'")
+        .replace('r.name===name && r.mark===mark && r.cycle===row.cycle','r.name===name && r.mark===mark');
+      verifyMembershipImage(Buffer.from(switchBefore), {"bytes": 2734, "sha256": "6c813b155d7acc0d586d7c8052990b2e23cc1bf57bc335b086f58f96dcde0e45", "gitBlobSha1": "5b909d9056f70dd17a640efc01683c85c708d1ae"});
       continue;
     }
     if (file === warmStockClient) {

@@ -57,11 +57,11 @@
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 
-## 系统运行及附件原有 24 项，剩余 3 项
+## 系统运行及附件原有 24 项，剩余 1 项
 
 - **服务器与数据库原有 9 项，现已接入**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。第 192 批接入[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)，独立审批，仅支持受限 PostgreSQL 表。第 193 批接入 2134、2140 的[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)。限批准的 PostgreSQL 内容及目录表，无法导入历史 SQL 或多卷文件，仍需适配[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)。
 - **维护及库存原有 5 项，剩余 1 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。第 218 批接入[营销商品库存预热](#营销商品库存预热)。2142 的 `system/clear/:type` 涉及分类清理。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。第 211 批又核对了[库存预热调用与实际缓存用途](#库存预热与定时任务调用复核)。
-- **定时任务原有 4 项，剩余 2 项**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。第 225 批接入[商品自动上下架开关](#商品自动上下架开关)。[旧调用](#库存预热与定时任务调用复核)尚缺保存与修改的可写字段、校验和生效规则。其他任务仍遵循[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。
+- **定时任务原有 4 项，均已接入，限已验证的执行范围**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。第 225 批接入[商品自动上下架开关](#商品自动上下架开关)。第 227 批结合[旧调用](#库存预热与定时任务调用复核)、建表字段与现行执行器，接入[新增和编辑商品上下架任务](#新增和编辑商品上下架任务)。其他任务仍遵循[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
@@ -216,10 +216,20 @@
 
 ## 商品自动上下架开关
 
-[路由原文](../audit/bargain-records-source-binding-20261027.json)第 2159 行及 [system.js](../audit/config-class-author-source-binding-20261025.json)第 630–634 行确认 GET `/adminapi/system/timer/set_show/:id/:is_show`，末段传 `is_open`。[安装快照](../audit/product-unit-author-source-binding-20261026.json)的 `public/install/crmeb.sql` 第 9966–9979、10000 行记录了任务目录和每分钟执行的 `auto_show`。当前[执行器](../src/services/product/ProductAutoShelfService.ts)对平台、门店与供应商商品生效。只接受未删除、唯一、类型 1 且周期字符串为 1 的该任务。其他标识、同名或标识冲突、配置漂移均拒绝。旧 PHP 方法体、旧返回样本和通用任务调度合同仍缺失。
+[路由原文](../audit/bargain-records-source-binding-20261027.json)第 2159 行及 [system.js](../audit/config-class-author-source-binding-20261025.json)第 630–634 行确认 GET `/adminapi/system/timer/set_show/:id/:is_show`，末段传 `is_open`。[安装快照](../audit/product-unit-author-source-binding-20261026.json)的 `public/install/crmeb.sql` 第 9966–9979、10000 行记录了任务目录和每分钟执行的 `auto_show`。当前[执行器](../src/services/product/ProductAutoShelfService.ts)对平台、门店与供应商商品生效。旧记录首次通过此开关接管时，只接受未删除、唯一、类型 1 且周期字符串为 1 的任务。已通过新建或编辑功能绑定的任务保留其分钟间隔。其他标识、同名或标识冲突、配置漂移均拒绝。旧 PHP 方法体、旧返回样本和通用任务调度合同仍缺失。
 
 [管理员开关](../src/services/admin/AdminShelfTimer.ts)要求平台身份。非超级管理员同时持有 `legacy_runtime.view`、`system.manage`、`product.manage` 与独立的 `shelf_timer.manage`。数字菜单不能代授。桌面和移动端从[任务目录](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)打开[确认框](../../view/admin-ts/src/components/ShelfTimerSwitch.vue)，两次同源 GET 均携带请求标识和明确确认头，禁用缓存。首次只预览，返回名称、目录原值、绑定状态、目标与签名版本。输入任务标识后才按原请求标识和 If-Match 提交。版本绑定操作者、认证版本、会话到期时间、目标、原行及绑定记录。写事务复核授权、版本和结果，审计与开关一起回滚。响应包含状态、切换时间和重放标识。相同请求仅在签名回执和当前状态一致时可重放。
 
 [可选建库脚本](../src/migrations/adminShelfTimer.ts)未在外部数据库执行。专用不可登录、非超级用户持有独立 schema、函数和绑定表，对任务表仅授 SELECT 和 UPDATE(is_open)。管理员运行角色在已有身份和日志权限之外需读取任务表、绑定表，使用 schema 和执行专用函数。商品任务角色需使用 schema 并读取这两张表。不得向运行角色授予两张表的直接写权。没有专用 schema 时开关不可用，原有商品任务继续独立运行。安装后初始记录未绑定，首次确认才接管，允许首次采用目录现值。
 
 [任务检查](../src/services/product/ProductShelfTimer.ts)在根消息、分页扫描与逐商品事务中执行。开关与商品写入分别持有同一事务级独占锁和共享锁。已绑定时每次比对完整目录行，停用时跳过，重启只处理调度时间晚于切换时间的消息。不能通过旧删除接口移除已绑定任务。故障或绑定漂移阻止执行，需要先核对配置。此操作不改变 Cloudflare 定时规则，不清空队列，也不改动其他任务。见[隔离数据库、HTTP 和页面测试](../test/admin-shelf-timer-http.test.ts)与[代理测试](../test/admin-legacy-pages-proxy.test.ts)。
+
+## 新增和编辑商品上下架任务
+
+[签入的路由](../audit/bargain-records-source-binding-20261027.json)第 2163、2165 行与 [system.js](../audit/config-class-author-source-binding-20261025.json)第 652–672 行确认 POST `/adminapi/system/timer/save` 与 `/adminapi/system/timer/update/:id`。[安装 SQL](../audit/product-unit-author-source-binding-20261026.json)中 `public/install/crmeb.sql` 第 9966–10000 行给出字段、长度、周期类型和原始任务。第 9970 行将类型 1 定义为每 N 分钟执行。旧调用透传对象，未取得完整 PHP 写入方法或成功响应样本。以下为基于当前执行器的明确约定，未声称兼容其他周期或标识。
+
+- [管理端表单](../../view/admin-ts/src/components/ShelfSchedule.vue)及[请求](../../view/admin-ts/src/api/shelfSchedule.ts)要求平台身份、目录查看、系统管理、商品管理和商品上下架开关权限。普通管理员新增另需 `shelf_schedule.create`，编辑另需 `shelf_schedule.update`。两项分别授权，数字菜单不可代授。页面核对原配置、操作后状态和执行范围，输入 `auto_show` 后方可确认。新增默认暂停，不会自动覆盖已有任务。
+- [HTTP 入口](../src/controllers/api/v1/AdminShelfScheduleController.ts)仅接受同源 JSON，参数包括 `name`、`title`、`mark`、`type`、`is_open`、`cycle`。名称 1–50 字符，说明最多 255 字符，标识固定为 `auto_show`，类型为整数 1，状态为整数 0 或 1。当前分钟周期限字符串 1–59。时间、ID、删除标志都由服务端管理。无查询串，不接受重复字段、跨租户目标、其他任务或自定义执行代码。
+- [事务](../src/services/admin/AdminShelfSchedule.ts)首次 POST 只读核对，原任务、目标和绑定信息随签名版本返回。第二次携带相同的请求号、会话、配置、确认头和带引号的 If-Match。新增只在未绑定且没有同标识、同名有效任务时执行。编辑按唯一活动 ID 更新，保留创建与上次执行时间。任务、绑定和管理员日志在同一事务中核对和提交。回执含实际 ID、配置、切换时间与重放标志，旧版本、同键改参或配置漂移拒绝重放。
+- [专用建库脚本](../src/migrations/adminShelfSchedule.ts)依赖本版本[开关脚本](../src/migrations/adminShelfTimer.ts)。未对外安装。单独的不可登录所有者使用开关模式，读取绑定和目录，只能修改绑定中的 timer、changed_ms，读取任务序列的下一个值，在目录插入 name、mark、type、title、is_open、cycle、add_time、update_execution_time，更新 name、title、is_open、cycle、update_execution_time。管理员运行角色需额外授予配置模式的 USAGE 及 define_v1 的 EXECUTE，禁止直接写表。开关角色仍只有 is_open 的更新权。
+- [每分钟根任务](../src/index.ts#L927)保持不变。[执行检查](../src/services/product/ProductShelfTimer.ts)以最近确认所在分钟为起点，原始调度分钟距起点为周期的正整数倍时才处理。每分钟模式保留切换后新消息的原有行为。暂停、编辑或重新开启都会截断之前入队的工作。根任务、分页与单商品执行使用相同调度时间。见[数据库、真实表单与队列测试](../test/admin-shelf-timer-http.test.ts)，不调用外部服务。

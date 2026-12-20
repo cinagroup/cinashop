@@ -18,14 +18,17 @@ export async function permitsShelfRun(tx: DbClient, scheduledAt: number, writing
     if (lock?.held !== true) throw Error('Product timer busy');
   }
   const [policy] = await tx.execute(sql`SELECT b.timer IS NULL AS independent,
-    b.changed_ms, b.timer->>'is_open' AS enabled,
+    b.changed_ms, b.timer->>'cycle' AS cycle, b.timer->>'is_open' AS enabled,
     (SELECT count(*)=1 AND bool_and(to_jsonb(t)=b.timer AND t.mark='auto_show' AND t.type=1
-      AND t.cycle='1' AND t.is_open IN (0,1)) FROM ONLY public.system_timer t
+      AND t.cycle ~ '^([1-9]|[1-5][0-9])$' AND t.is_open IN (0,1)) FROM ONLY public.system_timer t
       WHERE t.is_del=0 AND (lower(btrim(t.mark))='auto_show' OR btrim(t.name)=btrim(b.timer->>'name'))) AS exact
     FROM ONLY cinashop_shelf_timer.binding b WHERE b.singleton`);
   if (policy?.independent===true && Number(policy.changed_ms)===0) return true;
   const changed=Number(policy?.changed_ms);
   if (policy?.exact!==true || !Number.isSafeInteger(changed) || changed<1)
     throw Error('Product timer binding inconsistent');
-  return policy.enabled==='1' && scheduledAt>changed;
+  // Every stage evaluates the original scheduled minute. Retrying a page
+  // or a product later must not move it to a different schedule slot.
+  const elapsed=Math.floor(scheduledAt/60000)-Math.floor(changed/60000);
+  return policy.enabled==='1' && scheduledAt>changed && (policy.cycle==='1' || (elapsed>0 && elapsed%Number(policy.cycle)===0));
 }

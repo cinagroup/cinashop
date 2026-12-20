@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('a6c784d13326d4b11ab17c09f240ab6da6dc7edca3ef4a4d30ccd9eb08a89add');
+  expect(sha(prior)).toBe('75fd5cc244b1146d502c823d4ab140471b35e0a397e41c03465b69ac89771ddd');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:937,pathVariants:975,registered:975,executable:975,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const scheduleClient='view/admin-ts/src/api/shelfSchedule.ts';
+  expect(current.frontendSources.filter(row=>row.file===scheduleClient)).toStrictEqual([
+    {file:scheduleClient,sha256:sha(readFileSync(resolve(root,scheduleClient)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===scheduleClient)).toStrictEqual(['update','save'].map((action,i)=>({
+    source:scheduleClient,line:38+i,method:'POST',path:'/system/timer/'+(i?'save':'update/:param'),registered:true,
+    matchedRoute:'/system/timer/'+(i?'save':'update/:id'),matchedHandler:'AdminShelfSchedule.'+action,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==scheduleClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==scheduleClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:935,pathVariants:973,registered:973,executable:973,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const shelfTimerClient='view/admin-ts/src/api/shelfTimer.ts';

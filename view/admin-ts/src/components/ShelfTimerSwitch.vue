@@ -1,6 +1,6 @@
 <template>
   <el-dialog :model-value="true" title="商品自动上下架" width="min(480px, 92vw)" @close="emit('close')">
-    <p>#{{ row.id }} {{ row.name }} · 每分钟</p>
+    <p>#{{ row.id }} {{ row.name }} · 每 {{ row.cycle }} 分钟</p>
     <p>首次确认后，此开关控制平台、门店和供应商的商品自动上下架。需要安装专用数据库函数。</p>
     <template v-if="!review">
       <el-button :disabled="busy" @click="prepare(0)">核对暂停</el-button>
@@ -8,7 +8,7 @@
     </template>
     <template v-else>
       <p>{{ review.managed ? '当前已绑定，开关' + (review.was_open ? '已开启' : '已暂停') : '当前由 Worker 独立执行' }}</p>
-      <p>{{ target ? '开启后从下一轮扫描开始处理到期商品。' : '暂停后，已入队的旧消息也会跳过。' }}</p>
+      <p>{{ target ? '开启后按新的调度周期处理到期商品。' : '暂停后，已入队的旧消息也会跳过。' }}</p>
       <label>输入 auto_show 确认{{ target ? '开启' : '暂停' }}
         <el-input v-model="typed" :disabled="busy" maxlength="9" autocomplete="off" />
       </label>

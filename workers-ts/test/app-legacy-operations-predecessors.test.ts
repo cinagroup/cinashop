@@ -23,6 +23,17 @@ const erp = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-e
 
 const shelf = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-shelf-neighbors-20261220.json'), 'utf8')) as typeof proof.members;
 
+const timerTests = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-timer-test-neighbors-20261220.json'), 'utf8')) as typeof proof.members;
+
+it('checks the full historical mini-share test against the independently signed WeChat archive',()=>{
+  const raw=readFileSync(resolve(root,'workers-ts/audit/wechat-base-author-source-binding-20261027.json'));
+  expect(createHash('sha256').update(raw).digest('hex')).toBe('83044aa84930da025bc1aeb4f902e4c5824b53a69c0633b443abe874726f0341');
+  const rows=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw)).sources.filter((row:{file:string})=>row.file===timerTests[1].file);
+  expect(rows).toHaveLength(1);
+  expect(rows[0].edits).toHaveLength(1);
+  expect(createHash('sha256').update(rows[0].edits[0].after_source).digest('hex')).toBe(original.observed_unchanged[timerTests[1].file]);
+});
+
 const work = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-customer-work-neighbors-20261220.json'), 'utf8')) as typeof proof.members;
 
 const cancellation = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-city-cancel-form-predecessor-20261220.json'), 'utf8')) as typeof proof.members;
@@ -33,7 +44,7 @@ const login = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app
 
 const inventory = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-inventory-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
-it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp, ...shelf, ...work, ...cancellation, ...replay.filter(row => row.index === 3375)])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp, ...shelf, ...timerTests, ...work, ...cancellation, ...replay.filter(row => row.index === 3375)])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);
@@ -103,7 +114,7 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory,
       .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
   }
-  if ([...orders, ...inventory, ...login, ...erp, ...shelf, ...work, ...cancellation].some(row => row.file === file)) {
+  if ([...orders, ...inventory, ...login, ...erp, ...shelf, ...timerTests, ...work, ...cancellation].some(row => row.file === file)) {
     const badCheckpoint = Buffer.from(checkpoint);
     badCheckpoint[badCheckpoint.length - 1] ^= 1;
     expect(() => project(native, badCheckpoint)).toThrow('native and checkpoint images differ');

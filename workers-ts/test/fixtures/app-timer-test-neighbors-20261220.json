@@ -1,0 +1,226 @@
+[
+  {
+    "index": 5249,
+    "chunkStart": 5248,
+    "chunkEntriesSha256": "59468c64f0294a23600f3ee4cc33049ba1117a67d956b4bed62c1533c18f3736",
+    "predecessorCommit": "34394ce5e8de675c6fd6175683155bc37cf80712",
+    "predecessorTree": "b8c4e18fb73cb3720dffc02f56b5b22a1cc5f570",
+    "checkpoint": {
+      "bytes": 5054,
+      "sha256": "bb5bdaf61ddf23f23f16182b4606ee881613d50fe80ed16b3f558555252f42ec",
+      "gitBlobSha1": "deaba53e8d281460dae611e77f8c51e741767a0d"
+    },
+    "file": "workers-ts/test/legacy-content-cache.test.ts",
+    "current": {
+      "bytes": 5054,
+      "sha256": "bb5bdaf61ddf23f23f16182b4606ee881613d50fe80ed16b3f558555252f42ec",
+      "gitBlobSha1": "deaba53e8d281460dae611e77f8c51e741767a0d"
+    },
+    "predecessor": {
+      "bytes": 4812,
+      "sha256": "557cc4a5962464ac1e06059fe8e2f10c97aa69d9d7c9413875d0ad38365a7ef3",
+      "gitBlobSha1": "8aaf5ea79c1d0d518780f556b15c9ff74a901469"
+    },
+    "inverseEdits": [
+      {
+        "offset": 4713,
+        "afterBytes": 288,
+        "beforeUtf8": "    expect(uniHome).toContain(\"loadOpenAdv\");\n"
+      }
+    ]
+  },
+  {
+    "index": 5261,
+    "chunkStart": 5248,
+    "chunkEntriesSha256": "59468c64f0294a23600f3ee4cc33049ba1117a67d956b4bed62c1533c18f3736",
+    "predecessorCommit": "d715da71abf6ce6f3dba6f2ee1b57e143744ebe3",
+    "predecessorTree": "1d5591a680c513774299498902a6cf4422f84157",
+    "checkpoint": {
+      "bytes": 10933,
+      "sha256": "81bb3fb7a39eba45f4124bdb72988b7e8e6a3fcf6cdea14489698adbae92c68d",
+      "gitBlobSha1": "7d19e08165fb49ba38dd79fecba1ae444dfa110c"
+    },
+    "file": "workers-ts/test/legacy-share-private-mini.test.ts",
+    "current": {
+      "bytes": 10933,
+      "sha256": "81bb3fb7a39eba45f4124bdb72988b7e8e6a3fcf6cdea14489698adbae92c68d",
+      "gitBlobSha1": "7d19e08165fb49ba38dd79fecba1ae444dfa110c"
+    },
+    "predecessor": {
+      "bytes": 9444,
+      "sha256": "79e5df8dfca7f1d5d66a91a64081a2eccccc7aec20129c7673be14842e2d3940",
+      "gitBlobSha1": "8e3d52074cc4e045e349f5be5a43e7cc16adbe2a"
+    },
+    "inverseEdits": [
+      {
+        "offset": 463,
+        "afterBytes": 95,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5280,
+        "afterBytes": 169,
+        "beforeUtf8": "  it.each(['routine_appId','wechat_appid'])('rejects stale mini cache or committed official %s rotation before contacting either provider',async key=>{\n"
+      },
+      {
+        "offset": 5595,
+        "afterBytes": 637,
+        "beforeUtf8": "    const original=OfficialAccountQrcodeService.prototype.requestLegacyShare;\n    // Commit a real official account change after the descriptor's snapshot but\n    // before the actual provider credential snapshot. Its expectedAppId fence\n    // must reject the race before HTTP, independent of the ignored stale KV.\n    const rotation=key==='wechat_appid'?vi.spyOn(OfficialAccountQrcodeService.prototype,'requestLegacyShare').mockImplementation(async function(this:OfficialAccountQrcodeService,...args:Parameters<typeof original>){\n"
+      },
+      {
+        "offset": 6361,
+        "afterBytes": 426,
+        "beforeUtf8": "      return original.apply(this,args);\n    }):undefined;\n"
+      },
+      {
+        "offset": 6911,
+        "afterBytes": 344,
+        "beforeUtf8": "      expect(requests).toEqual([]);\n    }finally{rotation?.mockRestore();}\n"
+      },
+      {
+        "offset": 7261,
+        "afterBytes": 114,
+        "beforeUtf8": "  it('ignores stale official KV and generates with the current SQL account while preserving mini behavior',async()=>{\n"
+      },
+      {
+        "offset": 7507,
+        "afterBytes": 126,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8202,
+        "afterBytes": 272,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8554,
+        "afterBytes": 76,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8793,
+        "afterBytes": 165,
+        "beforeUtf8": ""
+      }
+    ],
+    "archive": {
+      "path": "workers-ts/audit/wechat-base-author-source-binding-20261027.json",
+      "sha256": "83044aa84930da025bc1aeb4f902e4c5824b53a69c0633b443abe874726f0341"
+    }
+  },
+  {
+    "index": 5267,
+    "chunkStart": 5248,
+    "chunkEntriesSha256": "59468c64f0294a23600f3ee4cc33049ba1117a67d956b4bed62c1533c18f3736",
+    "predecessorCommit": "eb99c91eb3e7e73357ea7dc94552a3dbf17affb5",
+    "predecessorTree": "41969b992ba7b3a6de466d8df2cee35688c1c0e4",
+    "checkpoint": {
+      "bytes": 17508,
+      "sha256": "142f431b830081c16c23a472a174fe351eaea8f6f632c048ac84a42707ce4bd3",
+      "gitBlobSha1": "b0acce745c5ead1b56b05ac4d4ef837f23f06e0f"
+    },
+    "file": "workers-ts/test/legacy-unpaid-order-gain-integral-native.test.ts",
+    "current": {
+      "bytes": 17508,
+      "sha256": "142f431b830081c16c23a472a174fe351eaea8f6f632c048ac84a42707ce4bd3",
+      "gitBlobSha1": "b0acce745c5ead1b56b05ac4d4ef837f23f06e0f"
+    },
+    "predecessor": {
+      "bytes": 17216,
+      "sha256": "54e5a397f95d76beedc53d72bda6593821753856d8527d0858f7a5d3762f5340",
+      "gitBlobSha1": "5f14d1ec96c0d3706f8b3537efc0258f0ef6d543"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 82,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2640,
+        "afterBytes": 210,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 5271,
+    "chunkStart": 5248,
+    "chunkEntriesSha256": "59468c64f0294a23600f3ee4cc33049ba1117a67d956b4bed62c1533c18f3736",
+    "predecessorCommit": "4f5ea6b003930bf84f8d23e132f3f180e6ecc7e5",
+    "predecessorTree": "bf4700094a89ac5f0b081865c92c5f09b11d81be",
+    "checkpoint": {
+      "bytes": 6664,
+      "sha256": "5e2a6c21ccfd280a08b27f7353a4106162e88bc1d687398749dd8295b332f758",
+      "gitBlobSha1": "0d52fb5ff7432fe61644d3a96e987f32983e667d"
+    },
+    "file": "workers-ts/test/local-finance-unit-gate.test.ts",
+    "current": {
+      "bytes": 6664,
+      "sha256": "5e2a6c21ccfd280a08b27f7353a4106162e88bc1d687398749dd8295b332f758",
+      "gitBlobSha1": "0d52fb5ff7432fe61644d3a96e987f32983e667d"
+    },
+    "predecessor": {
+      "bytes": 6637,
+      "sha256": "51357c0c7fd10f3609d5842c6c3b455762557014d8fe17d85e7b30d96b9c77c0",
+      "gitBlobSha1": "3b65f51dce0727e2eb3d7ce708a195a10a99bc5d"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1442,
+        "afterBytes": 162,
+        "beforeUtf8": "      `--shard=${shard}/2`, '--maxWorkers=2', '--reporter=default', '--reporter=json', '--reporter=./scripts/local-unit-progress.mjs',\n"
+      }
+    ]
+  },
+  {
+    "index": 5273,
+    "chunkStart": 5248,
+    "chunkEntriesSha256": "59468c64f0294a23600f3ee4cc33049ba1117a67d956b4bed62c1533c18f3736",
+    "predecessorCommit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+    "predecessorTree": "b137360486f2d176e35e869a37a907f4d488608f",
+    "checkpoint": {
+      "bytes": 9268,
+      "sha256": "b68df4588da5c185d1de09f7d0c8816d26d4ea609942d50038eac5a8b577e222",
+      "gitBlobSha1": "b9fafcdaa1b8113743007248173edcd2370a3b18"
+    },
+    "file": "workers-ts/test/lottery-migration.test.ts",
+    "current": {
+      "bytes": 9268,
+      "sha256": "b68df4588da5c185d1de09f7d0c8816d26d4ea609942d50038eac5a8b577e222",
+      "gitBlobSha1": "b9fafcdaa1b8113743007248173edcd2370a3b18"
+    },
+    "predecessor": {
+      "bytes": 8051,
+      "sha256": "9b32723f0a1a014836224375c95fb6299c2de6b00c56341116be2ef9d54f387d",
+      "gitBlobSha1": "380585c47a5fba9c477923993e9e8cb4ba0d8e81"
+    },
+    "inverseEdits": [
+      {
+        "offset": 101,
+        "afterBytes": 53,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 285,
+        "afterBytes": 8,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 492,
+        "afterBytes": 18,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2730,
+        "afterBytes": 62,
+        "beforeUtf8": "    expect(MIGRATION_MANIFEST_VERSION).toBe(\"2026-08-11.57\");\n"
+      },
+      {
+        "offset": 5448,
+        "afterBytes": 1138,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]
