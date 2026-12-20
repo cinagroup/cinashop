@@ -158,6 +158,7 @@ import * as AdminSystemCache from "@/controllers/api/v1/AdminSystemCacheControll
 import * as AdminDatabaseCatalog from "@/controllers/api/v1/AdminDatabaseCatalogController";
 import * as AdminDirectStorage from "@/controllers/api/v1/AdminDirectStorageController";
 import * as AdminStorageProfile from "@/controllers/api/v1/AdminStorageProfileController";
+import * as AdminStorageInventory from "@/controllers/api/v1/AdminStorageInventoryController";
 import * as AdminStorageCreation from "@/controllers/api/v1/AdminStorageCreationController";
 import * as AdminStorageHistory from "@/controllers/api/v1/AdminStorageHistoryController";
 import * as AdminLegacyStorage from "@/controllers/api/v1/AdminLegacyStorageController";
@@ -730,6 +731,7 @@ adminapiRoutes.put("/file/category/:id", adminAuth, AttachmentController.adminCa
 adminapiRoutes.delete("/file/category/:id", adminAuth, AttachmentController.adminCategoryDelete);
 adminapiRoutes.get("/config/storage", adminAuth, AttachmentController.adminStorage);
 adminapiRoutes.get("/config/storage/config", adminAuth, AttachmentController.adminStorageConfig);
+adminapiRoutes.put("/setting/config/storage/synch/:type", AdminStorageInventory.exact, adminAuth, AdminStorageInventory.sync);
 adminapiRoutes.get("/setting/config/storage/create/:type", privateExactAdminRead, adminAuth, AdminStorageCreation.form);
 adminapiRoutes.get("/setting/config/storage/save_type/:type", AdminDirectStorage.confirm, adminAuth, AdminDirectStorage.restore);
 adminapiRoutes.get("/setting/config/storage/form/:type", privateExactAdminRead, adminAuth, AdminStorageProfile.form);

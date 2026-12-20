@@ -150,6 +150,16 @@ it('restores the exact attachment library through both upload domain and storage
   const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,512,live,accepted,{observed_unchanged});
   expect(entries[537]).toEqual([file,project(native,checkpoint)]);
   const lines=decodeMembershipAuditBytes(native).split('\n');
+  expect(lines[11]).toContain('<StorageInventory ');
+  expect(lines[11]).toContain("permission('storage_sync.manage')");
+  expect(lines[74]).toContain('import StorageInventory ');
+  lines.splice(74,1);
+  lines.splice(11,2);
+  const beforeInventory=Buffer.from(lines.join('\n'));
+  expect(sha(beforeInventory)).toBe('2341e5f5e4c665595cf6af024744eb91283f4fdc388f72680e7f390b58199073');
+  expect(()=>project(beforeInventory,beforeInventory)).toThrow('complete current source differs');
+  const broadened=Buffer.from(native.toString().replace('storage_sync.manage','attachment.manage'));
+  expect(()=>project(broadened,broadened)).toThrow('complete current source differs');
   expect(lines[9]).toContain('<DirectStorage ');
   expect(lines[71]).toContain('import DirectStorage ');
   lines.splice(71,1);

@@ -22,6 +22,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/serve/export_temp', group: 'waybill', key: 'serve_templates.view', label: '查询平台一号通物流模板目录' },
   { path: '/adminapi/setting/config/upload', group: 'config', key: 'config_image_upload.manage', label: '上传商城基础配置图片', method: 'POST' },
   { path: '/adminapi/system/file', group: 'system', key: 'file_history.view', label: '查看历史文件校验快照' },
+  { path: '/adminapi/setting/config/storage/synch/:type', group: 'attachment', key: 'storage_sync.manage', label: '同步云存储空间清单', method: 'PUT' },
   { path: '/adminapi/setting/config/storage/save_type/:type', group: 'attachment', key: 'storage_type.manage', label: '恢复平台直传配置', method: 'GET' },
   { path: '/adminapi/setting/config/storage/form/:type', group: 'attachment', key: 'storage_profile.manage', label: '维护历史云存储配置' },
   { path: '/adminapi/setting/config/storage/create/:type', group: 'attachment', key: 'storage_create.manage', label: '登记历史云存储空间' },
@@ -514,6 +515,10 @@ export function legacyReportPermission(method: string, path: string): string | n
   }
   const storage = '/adminapi/setting/config/storage/';
   if (method.toUpperCase()==='POST' && path===storage+'config') return 'storage_profile.manage';
+  if (path.startsWith(storage+'synch/')) {
+    const suffix=path.slice((storage+'synch/').length);
+    return method.toUpperCase()==='PUT' && (suffix===':type' || /^[234]$/u.test(suffix)) ? 'storage_sync.manage' : null;
+  }
   if (path.startsWith(storage+'save_type/'))
     return method.toUpperCase()==='GET' && [storage+'save_type/1',storage+'save_type/:type'].includes(path)
       ? 'storage_type.manage' : null;

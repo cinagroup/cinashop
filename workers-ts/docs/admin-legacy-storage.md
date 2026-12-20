@@ -83,3 +83,12 @@
 | 4 COS | [GET Service](../src/services/system/CosBucketList.ts) | [空间清单](https://cloud.tencent.com/document/product/436/8291)与[签名](https://cloud.tencent.com/document/product/436/7778)。按 NextMarker 续查，逐页核对 Owner、空间名 APPID 和游标连续性，读取 Name 和 Location。 |
 
 固定 HTTPS 主机，禁止重定向。清单最多 1000 个空间。单次响应最多 512 KiB，严格 UTF-8。七牛拒绝重复 JSON 键。OSS 与 COS 共用[受限 XML 读取](../src/services/system/BucketListXml.ts)，拒绝 DTD、任意指令和歧义字段。列表不证明对象访问权限、公开域名、HTTPS 配置和空间内的文件清单。任何错误均不透传上游响应和签名内容。仅验证了[七牛](../test/qiniu-bucket-list.test.ts)、[OSS](../test/oss-bucket-list.test.ts)、[COS](../test/cos-bucket-list.test.ts)的注入式合成响应及签名，未对真实账号联调。
+
+## 同步云存储列表
+
+第 232 批接入 [PUT /adminapi/setting/config/storage/synch/:type](../src/controllers/api/v1/AdminStorageInventoryController.ts)。沿用上节路由、类型和无正文请求。原 JS 只传类型，需改用[附件库核对组件](../../view/admin-ts/src/components/StorageInventory.vue)与[请求方法](../../view/admin-ts/src/api/storageInventory.ts)提供确认头。没有证据说明原实现如何合并冲突，采用只追加策略，拒绝覆盖与删除。
+
+* 必须为平台管理员。非超级管理员同时需要附件管理及单独的 `storage_sync.manage`。数字菜单不获得同步权限。类型 2、3、4 依次使用部署绑定的 `QINIU_`、`OSS_`、`COS_` 前缀及 `INVENTORY_ACCESS_KEY` 和 `INVENTORY_SECRET_KEY` 后缀。只需提供对应平台的清单读取凭据，不读取历史密钥。绑定缺失、空清单、重复名称、上游超时或响应不完整均停止。
+* 第一次请求发送 UUID v4 的 `Idempotency-Key` 和 `X-Admin-Confirmed` 值 `storage-sync:<type>:preview:<uuid>`。核对名称和地域后复用操作号，将 preview 换成 revision，另传双引号围住的 `If-Match`。签名绑定平台、凭据、会话、操作号及本地和远端清单，最多有效五分钟。确认时重查云端。请求不含查询、正文或操作者字段。
+* [事务](../src/services/admin/AdminStorageInventory.ts)复核权限、锁定空间和附件、拒绝同类型附件引用与同名歧义。相同名称、地域的停用未删无密钥记录保留。新增行停用，ACL 未知，密钥和域名留空。写后核对新旧记录与日志，不一致即回滚。原确认重试只在会话、清单和回执仍一致时返回原数量，无需再次请求云端。R2 绑定和对象均不变。
+* [隔离测试](../test/admin-storage-inventory-http.test.ts)使用合成云端响应和内存 PostgreSQL，包含授权撤销、引用冲突、写后核验、日志回滚、回执丢失与切换登录。未使用真实账号。

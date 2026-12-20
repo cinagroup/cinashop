@@ -27,6 +27,7 @@ const routes = [
   'GET /app/wechat/kefu', 'GET /app/wechat/kefu/login/7', 'GET /supplier/supplier/login/7', 'GET /store/store/login/7', 'GET /app/wechat/kefu/record/7', 'GET /app/wechat/kefu/chat_list',
   'GET /setting/system_out/info/7', 'PUT /setting/system_out/set_up/7', 'POST /setting/system_out/text_out_url',
   'GET /setting/config/storage/save_type/1','GET /setting/config/storage/form/2','POST /setting/config/storage/config',
+  'PUT /setting/config/storage/synch/2','PUT /setting/config/storage/synch/3','PUT /setting/config/storage/synch/4',
   'GET /setting/config/storage/create/2', 'POST /setting/config/storage/4',
   'POST /order/pay_offline/100', 'POST /supplier/order/pay_offline/107',
   'GET /export/memberCard/87','POST /user/member_batch/save/0',
@@ -94,6 +95,7 @@ it('never converts foreign or ambiguous browser headers into a same-origin opera
 it.each(['GET /order/delivery_order/cancel/11','POST /order/delivery_order/cancel/01','PUT /order/delivery_order/cancel/11','GET /system/timer/save','POST /system/timer/update/01','PUT /system/timer/update/3',
   'GET /system/timer/set_show/03/0','GET /system/timer/set_show/3/2','POST /system/timer/set_show/3/0',
   'POST /user/user/syncUsers','GET /user/user/syncUsers/extra','GET /product/crawl','POST /product/crawl/extra','PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
+  'GET /setting/config/storage/synch/2','PUT /setting/config/storage/synch/02','PUT /setting/config/storage/synch/5',
   'GET /setting/config/storage/save_type/2','GET /setting/config/storage/save_type/01','GET /setting/config/storage/form/02','POST /setting/config/storage/Config','POST /setting/config/storage/02','GET /setting/config/storage/create/8',
   'GET /order/pay_offline/100','POST /supplier/order/pay_offline/01','POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',
   'GET /setting/city/add/01','GET /app/routine/info/extra','GET /app/routine/download'])(

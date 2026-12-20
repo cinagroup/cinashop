@@ -9,6 +9,8 @@
     <template v-if="canView">
       <DirectStorage v-if="canManage && auth.userInfo?.division_id === 0 && permission('storage_type.manage') && permission('storage_profile.manage')"
         :key="'direct-' + sessionVersion" @changed="storageVersion++" />
+      <StorageInventory v-if="canManage && auth.userInfo?.division_id === 0 && permission('storage_sync.manage')"
+        :key="'sync-' + sessionVersion" @changed="storageVersion++" />
       <StorageCreation v-if="canManage && permission('storage_create.manage')" :key="'create-' + sessionVersion" @registered="storageVersion++" />
       <StorageProfile v-if="canManage && permission('storage_profile.manage')" :key="'profile-' + sessionVersion + '-' + storageVersion" />
       <UploadOrigin v-if="canManage && permission('system.manage') && permission('upload_origin.manage')" :key="'origin-' + sessionVersion" :disabled="controller.locked" @changed="reload" />
@@ -70,6 +72,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { UploadRequestOptions } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
 import DirectStorage from '@/components/DirectStorage.vue';
+import StorageInventory from '@/components/StorageInventory.vue';
 import StorageCreation from '@/components/StorageCreation.vue';
 import StorageProfile from '@/components/StorageProfile.vue';
 import UploadOrigin from '@/components/UploadOrigin.vue';

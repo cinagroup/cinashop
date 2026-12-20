@@ -376,13 +376,14 @@ it('checks the original action labels against the archived Admin source as well 
     [1866,'GET','form/:type','getConfigForm','获取云存储配置表单','form'],
     [1870,'POST','config','saveConfig','保存云存储配置','save'],
     [1864,'GET','create/:type','create','获取云存储创建表单','form'],
+    [1872,'PUT','synch/:type','synch','同步云存储列表','sync'],
     [1878,'POST',':type','save','保存云存储数据','save'],
   ] as const) {
     const path = '/adminapi/setting/config/storage/' + suffix, target = 'v1.system.config.SystemStorage/' + action;
     expect(lines[line-1]).toContain(`Route::${method.toLowerCase()}('config/storage/${suffix}', '${target}')`);
     expect(lines[line-1]).toContain(`'real_name' => '${label}'`);
     expect(routes.admin.find(row=>row.method===method && row.path===path)).toMatchObject({line,target});
-    const controller=line===1860?'AdminDirectStorage.':line===1866 || line===1870?'AdminStorageProfile.':'AdminStorageCreation.';
+    const controller=line===1872?'AdminStorageInventory.':line===1860?'AdminDirectStorage.':line===1866 || line===1870?'AdminStorageProfile.':'AdminStorageCreation.';
     expect(snapshot.surfaces.admin.addedExecutable[method+' '+path]).toBe(controller+handler);
   }
   for (const [line, prefix, target, handler] of [

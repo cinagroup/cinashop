@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 957683, sha256: 'c0316157b8d7c81bdedacb5b58235e52700d4e803b936d524d4cde68c05cfc9b',
-    gitBlobSha1: '94b91a92cec1e9188ba766f762a7a2d047edcfef',
+    bytes: 958389, sha256: 'e03b23c8ffa88a92a027dcf0e919c7aed43998623ec1a9884475c7d7f2a4cb88',
+    gitBlobSha1: 'f969c40666dac38290223c1a0a0fc717312ae066',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 957683, sha256: '74a6d54ab59f4a3db651b89232ed3dee59f95c748564fdcd20bde0642b73386e',
-    gitBlobSha1: '492db0cc5be34bbe16488680cecfa307630a5c6e',
+    bytes: 958389, sha256: '3be9e92477855671f05d200c1f3146a04ba3ed04a0f1a3d78d02db09b05bd985',
+    gitBlobSha1: '39bb6b7ad93398bf0792ecf21b5c98463830b895',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 957683, sha256: '6e4597a1d4520f3d43c2a32d2d97bd75c03a30af6552541d5924ac3b211430fd',
-    gitBlobSha1: 'b6ec2ec9dc46dcaa74dcbb6b9f5e6f85e6f1e03b',
+    bytes: 958389, sha256: 'c3b1c7c315ce18b79947ab8a0f7398321c6f255da7cf1cbb53238daa70b03db8',
+    gitBlobSha1: 'fc767639715c745bf9dbd229026226139add0fd0',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,19 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 957683, sha256: 'a958405f75b76b405496ed3bf7104d4ffe4c16589ccc0033cf5639c983bd218f',
-    gitBlobSha1: '0908e0888d505bc4f784d03368263c249cd06150',
+    bytes: 958389, sha256: '5d95ccaf1a41d930e2cc0dbab9d674743feede4489ae74154bed7328f49e9848',
+    gitBlobSha1: '006ee137d567a217a5349f7b9f2ab3569c67d6e2',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const inventoryClient='view/admin-ts/src/api/storageInventory.ts';
+  const inventoryCalls=report.calls.filter(row=>row.source===inventoryClient);
+  if(inventoryCalls.length!==1 || report.frontendSources.filter(row=>row.file===inventoryClient).length!==1 ||
+    inventoryCalls.some(row=>row.method!=='PUT' || row.line!==21 || row.availability!=='executable' || !row.registered ||
+      row.path!=='/setting/config/storage/synch/:param' || row.matchedRoute!=='/setting/config/storage/synch/:type' ||
+      row.matchedHandler!=='AdminStorageInventory.sync'))throw Error('Storage inventory caller differs');
+  report.calls=report.calls.filter(row=>row.source!==inventoryClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==inventoryClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]--;
   const cancellationClient='view/admin-ts/src/api/cityCancellation.ts';
   const cancellationCalls=report.calls.filter(row=>row.source===cancellationClient);
   if(cancellationCalls.length!==1 || report.frontendSources.filter(row=>row.file===cancellationClient).length!==1 ||

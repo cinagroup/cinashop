@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "3b749d5ab618f7fdf3648b0534414aa6bbd3ef45fc6114cc8ccd900ce36abc25",
+  "adminRoutesSha256": "8833ba31ddf0e517d685ec48ca0496288fe0da7f3f5840e3a3257912856565c8",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3771,
-    "matched": 1812,
-    "executableMatched": 1791,
+    "ts": 3772,
+    "matched": 1813,
+    "executableMatched": 1792,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 76
+    "actionableMissing": 75
   },
   "adminClient": {
-    "callSites": 938,
-    "pathVariants": 976,
-    "registered": 976,
-    "executable": 976,
+    "callSites": 939,
+    "pathVariants": 977,
+    "registered": 977,
+    "executable": 977,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1826,
-        "matched": 1089,
-        "executableMatched": 1074,
+        "ts": 1827,
+        "matched": 1090,
+        "executableMatched": 1075,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 64
+        "actionableMissing": 63
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -680,6 +680,7 @@
         "PUT /adminapi/setting/config/:id": "AdminLegacyConfigDefinition.update",
         "PUT /adminapi/setting/config/set_status/:id/:status": "AdminLegacyConfigDefinition.status",
         "PUT /adminapi/setting/config/storage/status/:id": "AdminStorageHistory.status",
+        "PUT /adminapi/setting/config/storage/synch/:type": "AdminStorageInventory.sync",
         "PUT /adminapi/setting/group/:id": "AdminLegacyGroupCatalog.update",
         "PUT /adminapi/setting/notification/set_status/:type/:status/:id": "AdminLegacyNotificationWrite.setStatus",
         "PUT /adminapi/setting/order_data/:id": "AdminOrderImages.update",
@@ -803,7 +804,6 @@
         "POST /adminapi/user/user_level/save_task",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/serve/sms/sign",
-        "PUT /adminapi/setting/config/storage/synch/:type",
         "PUT /adminapi/user/user_level/set_task/:id",
         "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
         "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
@@ -821,9 +821,7 @@
           "POST /adminapi/app/wechat/card",
           "POST /adminapi/app/wechat/push"
         ],
-        "admin-legacy-storage.md": [
-          "PUT /adminapi/setting/config/storage/synch/:type"
-        ],
+        "admin-legacy-storage.md": [],
         "legacy-api-continuation-20261211.md": [
           "GET /adminapi/queue/again/do_queue/:id/:type",
           "GET /adminapi/queue/stop/wrong_queue/:id"

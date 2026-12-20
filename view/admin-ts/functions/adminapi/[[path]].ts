@@ -69,6 +69,7 @@ function legacyOperation(method: string, pathname: string) {
     || /^DELETE \/setting\/(?:city\/del|group|config\/storage)\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/setting\/config\/storage\/(?:create|form)\/[234]$/.test(key)
     || /^POST \/setting\/config\/storage\/[234]$/.test(key)
+    || /^PUT \/setting\/config\/storage\/synch\/[234]$/.test(key)
     || /^PUT \/setting\/config\/storage\/status\/[1-9]\d{0,9}$/.test(key)
     || /^(?:GET|POST) \/setting\/config\/storage\/domain\/[1-9]\d{0,9}$/.test(key);
 }

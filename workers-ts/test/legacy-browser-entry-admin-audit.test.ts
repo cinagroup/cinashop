@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('6499c266cc3741388801bf08878cb5a5d2b595930612ecb9af1c7d02c403314a');
+  expect(sha(prior)).toBe('61981f486f2ce90dcfdd8b4389cd7977f9a8bc72cf2934c6b164a3295a5fdcf7');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:939,pathVariants:977,registered:977,executable:977,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const storageInventory='view/admin-ts/src/api/storageInventory.ts';
+  expect(current.frontendSources.filter(row=>row.file===storageInventory)).toStrictEqual([
+    {file:storageInventory,sha256:sha(readFileSync(resolve(root,storageInventory)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===storageInventory)).toStrictEqual([{
+    source:storageInventory,line:21,method:'PUT',path:'/setting/config/storage/synch/:param',registered:true,
+    matchedRoute:'/setting/config/storage/synch/:type',matchedHandler:'AdminStorageInventory.sync',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==storageInventory);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==storageInventory);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:938,pathVariants:976,registered:976,executable:976,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const cityCancellation='view/admin-ts/src/api/cityCancellation.ts';
