@@ -241,9 +241,12 @@ if(categoryMembers.length!==categoryScope.length || categoryMembers.some((row,i)
 // The inventory page, application mount and SKU service share their original
 // groups with these earlier changes. Verify all 32 members in each group.
 const inventoryRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-inventory-neighbors-20261219.json'));
-if(sha(inventoryRaw)!=='185eba023b7173671c265de37c74166bf9258a8fefe18dd0c10b5fb77c56a414')
+if(sha(inventoryRaw)!=='55758c07618f20153cfb940b71f9b6e256baba05184ff737ac0a23b8f7f917ff')
  throw Error('App inventory neighbor proof differs');
-const inventoryMembers=immutable(JSON.parse(decodeMembershipAuditBytes(inventoryRaw)) as typeof orderMembers);
+type HistoricalMember = typeof orderMembers[number] & {
+ appOriginal?:Pick<ObservedByteEdits,'current'|'predecessor'|'inverseEdits'>;
+};
+const inventoryMembers=immutable(JSON.parse(decodeMembershipAuditBytes(inventoryRaw)) as HistoricalMember[]);
 const inventoryScope=[
  [480,480,'view/admin-ts/src/pages/order/OrderDetail.vue'],
  [481,480,'view/admin-ts/src/pages/order/OrderList.vue'],
@@ -260,10 +263,19 @@ const inventoryScope=[
  [3748,3744,'workers-ts/src/services/user/WithdrawalEffectsService.ts'],
  [3771,3744,'workers-ts/src/services/work/EnterpriseWechatCatalogService.ts'],
  [3775,3744,'workers-ts/src/services/work/EnterpriseWechatContextService.ts'],
+ [3758,3744,'workers-ts/src/services/wechat/WechatCallbackService.ts'],
+ [3765,3744,'workers-ts/src/services/wechat/WechatNotificationProvider.ts'],
 ] as const;
 if(inventoryMembers.length!==inventoryScope.length || inventoryMembers.some((row,i)=>{
  const [index,chunk,file]=inventoryScope[i];
- const checkpoint=index===3739?{bytes:29166,sha256:'579acce5c93f7dc019c832d554eacbfef4d407f4a57c6f485a380283a17db68d',
+ // The notification reader first restores d715da71. Both files then go back
+ // to 3bff515e and select the complete signed WeChat base after_source.
+ const selected=index===3758?'8c268bc238d98d9fdae73d71969f03713c69db716f08c995e00696a21747caad':
+   index===3765?'3c2bfb9cdf333b3941ba75ee09762b5eb70ef75f8595e44aeae70a39fcf9d463':undefined;
+ if(!!selected!==!!row.appOriginal || row.appOriginal && (row.appOriginal.predecessor.sha256!==selected ||
+   row.appOriginal.current.sha256!==row.predecessor.sha256))return true;
+ const checkpoint=index===3765?{bytes:14315,sha256:'9326581bd3c1f6ffb61ffe701ed2f92e04b628223373e6efdf38865a4655860b',
+   gitBlobSha1:'ea3493574e318b99206093d9a9952b34de4f9396'}:index===3739?{bytes:29166,sha256:'579acce5c93f7dc019c832d554eacbfef4d407f4a57c6f485a380283a17db68d',
    gitBlobSha1:'644af140b60b2dcb318f20823fd97d862a98ee7f'}:index===3605?{bytes:15858,sha256:'11f6cac14d5a2c06ac3adafdfd2644547ec21d69afdc37d1eb65093b6245a6ee',
    gitBlobSha1:'d802f226f86dde170f444d328c5189b025692eca'}:row.current;
  return row.index!==index || row.chunkStart!==chunk || row.file!==file
@@ -277,10 +289,7 @@ if(inventoryMembers.length!==inventoryScope.length || inventoryMembers.some((row
 const loginRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-login-neighbors-20261219.json'));
 if(sha(loginRaw)!=='78ee797c18ad004c1a94880d448a78ad679e83ccbb81ce721f9b13103ffae751')
  throw Error('App login neighbor proof differs');
-type LoginMember = typeof orderMembers[number] & {
- appOriginal?:Pick<ObservedByteEdits,'current'|'predecessor'|'inverseEdits'>;
-};
-const loginMembers=immutable(JSON.parse(decodeMembershipAuditBytes(loginRaw)) as LoginMember[]);
+const loginMembers=immutable(JSON.parse(decodeMembershipAuditBytes(loginRaw)) as HistoricalMember[]);
 const loginScope=[
  [2535,'dao/product/StoreProductDao'],[2547,'env'],[2549,'lib/di'],[2557,'middleware/cors'],
  [3078,'services/activity/ProductCouponService'],[3088,'services/activity/StoreIntegralOrderService'],
@@ -343,6 +352,8 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ const wechat=inventoryMembers.find(member=>member===row && [3758,3765].includes(member.index));
+ if(wechat?.appOriginal)return applyObservedInverse(predecessor,{...row,...wechat.appOriginal},'WeChat base selection');
  const env=loginMembers.find(member=>member===row && member.index===2547);
  if(env?.appOriginal) return applyObservedInverse(predecessor,{...row,...env.appOriginal},'login environment');
  if(row.file===menuService.file&&row!==menuService){
