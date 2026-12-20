@@ -13,7 +13,7 @@
 | 2250 | POST `save_task` | 无可核对的提交字段、单位和阈值约束，缺有效写端。 |
 | 2252 | DELETE `delete_task/:id` | 子组件第 232–245 行可核对方法和任务 ID，缺任务及关联完成记录的保留规则。 |
 
-以上九项中的详情和快速编辑已分别在第七十八批和第一百三十二批接入，原有收费字段拒绝断言保留。七个普通等级任务入口仍待补，分销任务数据不能用于这些入口。
+以上九项中的详情和快速编辑已分别在第七十八批和第一百三十二批接入，原有收费字段拒绝断言保留。当时七个普通等级任务入口仍待补。第 261 批已按下文的独立合同接入，分销任务数据不能用于这些入口。
 
 ## 第七十八批普通会员等级详情
 
@@ -32,4 +32,22 @@
 3. [等级服务](../src/services/admin/AdminLevelAuthorService.ts)从服务器当前行构造完整编辑内容，保留操作者核对的目录版本。仍需通过平台归属、等级与经验排序、折扣精度、附件发布范围和整行核对。与完整编辑共用排他锁和 `admin_level_operation` 回执。权限在写事务中复核，失败回滚。
 4. 原操作号和相同完整内容可以重放。其他字段后来又被修改时，重建的完整内容可能不同，此时使用原操作号读取 `GET /adminapi/level/author/receipt/:operationId`。版本过期或操作号与内容不符返回 409。参见[合成 HTTP 和受限数据库角色测试](../test/admin-level-author.test.ts)。
 
-[签入的安装 SQL](../audit/product-unit-author-source-binding-20261026.json)第 9556 行的菜单 1500 对应等级列表快速编辑，不能代替当前平台授权。原文 SHA-256 核对为 `0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a`。第 9564 至 9566 行还保留任务列表和两种开关菜单，但普通会员实体只找到第 10010 行的等级定义和第 10425 行的用户等级。第 490、508 行分别是分销等级任务和记录。菜单不能证明普通任务仍有业务表。已接入详情与快速编辑，余下七项任务读写仍缺普通等级任务实体与完成记录依据。
+[签入的安装 SQL](../audit/product-unit-author-source-binding-20261026.json)第 9556 行的菜单 1500 对应等级列表快速编辑，不能代替当前平台授权。原文 SHA-256 核对为 `0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a`。第 9564 至 9566 行还保留任务列表和两种开关菜单，但普通会员实体只找到第 10010 行的等级定义和第 10425 行的用户等级。第 490、508 行分别是分销等级任务和记录。菜单不能证明普通任务仍有业务表。当时已接入详情与快速编辑，余下七项任务读写仍缺普通等级任务实体与完成记录依据。
+
+## 普通等级任务管理
+
+第 261 批接入第 2240 至 2252 行的七条管理员路由。[多店版签入材料](../audit/level-author-source-binding-20261026.json)用于确定调用方法、筛选、列和归属。[V4 后台手册交叉表](admin-legacy-v4-crosscheck.md#L50-L56)可核对保存字段。公开标准版 [v3.2.8 后台类型和命名](https://github.com/crmeb/CRMEB/blob/v3.2.8/crmeb/app/admin/model/system/SystemUserTask.php#L43-L146)和[保存约束](https://github.com/crmeb/CRMEB/blob/v3.2.8/crmeb/app/admin/controller/user/UserLevel.php#L230-L318)提供更早的可执行参照。[标准版数据字典](https://www.w3cschool.cn/crmebv4/crmebv4-tszi3n2c.html)、[完成记录](https://github.com/crmeb/CRMEB/blob/v3.2.8/crmeb/app/models/user/UserTaskFinish.php#L41-L46)和[历史达成判断](https://github.com/crmeb/CRMEB/blob/v3.2.8/crmeb/app/models/system/SystemUserTask.php#L358-L394)分别提供表字段、完成归属、状态和可见任务的判断方式。
+
+[标准版 v4.4.2 等级控制器](https://github.com/crmeb/CRMEB/blob/v4.4.2/crmeb/app/adminapi/controller/v1/user/UserLevel.php)已经没有相应任务方法。不能据更早的标准版推断本项目历史生产数据或权限。当前实现维护独立普通等级任务、汇总留存的完成记录，在[等级页面](../../view/admin-ts/src/components/LevelTasks.vue)明确说明范围。不会计算用户行为、写入完成记录、授予等级、改动经验或折扣。历史任务数据没有随代码导入。
+
+### 安装边界
+
+[0211](../src/migrations/maintenance/0211_ordinary_level_tasks.sql)供表所有者在有平台等级定义的独立数据库一次性安装。未安装时读取和写入失败，不用空列表表示数据缺失。同名表须先核对，禁止覆盖。除既有普通等级维护、权限检查及日志权限外，写端需要任务表 SELECT、INSERT、UPDATE、DELETE 和 ID 序列 USAGE，完成记录仅 SELECT。只读端对这两表仅需 SELECT。等级软删除或转商户前须先解决保留任务，删除父等级也受外键约束。仅限所有者的历史导入与编辑使用互斥表锁。导入需要独立来源确认，本批只在隔离合成库执行 SQL。
+
+### HTTP 合同
+
+- [控制器](../src/controllers/api/v1/AdminLevelTaskController.ts)只接受平台会话。普通管理员须明确具备 `level.view`、`level_task.view`，写入还需 `level.manage`、`level_task.manage`。拒绝事业部、关联主体、数字菜单或混合数字规则、跨站、身份覆盖和方法覆盖。保留超级管理员约定。GET 和 HEAD 同权，禁止缓存。
+- `task/:level_id` 支持 `name` 字面包含、`is_show`、`page` 和 `limit`（默认 20，最多 100），按排序值、创建时间、主键降序，返回 `list/count`。单级超过 500 项拒绝，防止截断后误操作。每条显示当前和归档的去重完成人数，不输出用户身份。可见项含 `is_must=0` 时标为完成其一，否则为全部达成，无可见项单列。
+- `create_task` 传 `level_id` 和可选 `id`，空值或 0 为新增，返回可选类型和表单值。积分、消费金额（元）、消费次数、累计签到（最多 365 天）、邀请下线和邀请会员（各最多 1,000 人）都是正整数。名称和单位由[服务端](../src/services/admin/AdminLevelTaskService.ts)生成。
+- [调用端](../../view/admin-ts/src/api/levelTasks.ts)将读取所得 `version` 加双引号发为 `If-Match`，并传 `X-Admin-Confirmed` 的 `level-task-` 前缀和对应操作。`save` 提交完整八字段 JSON，禁止换级。`field` 只接受 `sort`、`number` 或 `illustrate`。`show`、`must` 和 `remove` 无正文。拒绝额外字段、重复键和无变化写入。核对版本绑定会话、父级、所有任务及完成统计。过期或重复提交须重新读取。
+- 历史版本没有可移植的事后变更合同。TS 保守冻结已有完成记录的整个等级，仅可改说明和排序。事务内复核权限、父级、任务集和写入回执，日志仅记操作及主键。见[合成 HTTP 用例](../test/admin-level-task-http.test.ts)和[组件与真实请求封装测试](../test/admin-level-task-frontend.test.ts)。

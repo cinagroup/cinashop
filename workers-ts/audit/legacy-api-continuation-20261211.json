@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "57b30968fd8ea0a560bf4ce880ea8aff2b09acf163ffece0dc0eb948953488f4",
+  "adminRoutesSha256": "7fe404debe353fc730f942a572b933049c1e8b6db7278c53bcea79d91b37fb7b",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3801,
-    "matched": 1842,
-    "executableMatched": 1821,
+    "ts": 3808,
+    "matched": 1849,
+    "executableMatched": 1828,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 46
+    "actionableMissing": 39
   },
   "adminClient": {
-    "callSites": 969,
-    "pathVariants": 1007,
-    "registered": 1007,
-    "executable": 1007,
+    "callSites": 976,
+    "pathVariants": 1014,
+    "registered": 1014,
+    "executable": 1014,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1856,
-        "matched": 1119,
-        "executableMatched": 1104,
+        "ts": 1863,
+        "matched": 1126,
+        "executableMatched": 1111,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 34
+        "actionableMissing": 27
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -150,6 +150,7 @@
         "DELETE /adminapi/user/del_level/:id": "AdminLegacyUserLevelGrant.remove",
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
         "DELETE /adminapi/user/user/:id": "AdminUserRemoval.remove",
+        "DELETE /adminapi/user/user_level/delete_task/:id": "AdminLevelTask.remove",
         "DELETE /adminapi/work/channel/cate/:id": "AdminWorkCategory.remove",
         "DELETE /adminapi/work/channel/code/:id": "AdminWorkHistory.archive",
         "DELETE /adminapi/work/group_template_chat/:id": "AdminWorkTemplateHistory.remove",
@@ -501,7 +502,9 @@
         "GET /adminapi/user/user/syncUsers": "AdminWechatFollowerSync.sync",
         "GET /adminapi/user/user/type_header": "AdminLegacyUserRead.sourceHeader",
         "GET /adminapi/user/user_label_cate/:id": "AdminLegacyDirectory.userLabelCategory",
+        "GET /adminapi/user/user_level/create_task": "AdminLevelTask.form",
         "GET /adminapi/user/user_level/read/:id": "AdminLegacyLevelDetail.read",
+        "GET /adminapi/user/user_level/task/:level_id": "AdminLevelTask.list",
         "GET /adminapi/user/visit_list/:id": "AdminLegacyUserRead.visits",
         "GET /adminapi/work/channel/cate/:id/edit": "AdminWorkCategory.form",
         "GET /adminapi/work/channel/cate/create": "AdminWorkCategory.form",
@@ -647,6 +650,7 @@
         "POST /adminapi/user/user": "AdminLegacyUserCreate.save",
         "POST /adminapi/user/user/extend_info/:id": "AdminLegacyUserProfile.saveChoices",
         "POST /adminapi/user/user/save": "AdminLegacyUserCreate.saveInfo",
+        "POST /adminapi/user/user_level/save_task": "AdminLevelTask.save",
         "POST /adminapi/verify": "AdminController.loginVerify",
         "POST /adminapi/work/channel/cate": "AdminWorkCategory.add",
         "POST /adminapi/work/channel/code": "AdminLegacyWorkDirectory.createChannel",
@@ -750,6 +754,9 @@
         "PUT /adminapi/user/set_status/:status/:id": "AdminLegacyUserAccount.status",
         "PUT /adminapi/user/update_other/:id": "AdminLegacyUserAccount.updateOther",
         "PUT /adminapi/user/user/:id": "AdminLegacyUserProfile.update",
+        "PUT /adminapi/user/user_level/set_task/:id": "AdminLevelTask.field",
+        "PUT /adminapi/user/user_level/set_task_must/:id/:is_must": "AdminLevelTask.must",
+        "PUT /adminapi/user/user_level/set_task_show/:id/:is_show": "AdminLevelTask.show",
         "PUT /adminapi/user/user_level/set_value/:id": "AdminLegacyLevelField.save",
         "PUT /adminapi/work/channel/cate/:id": "AdminWorkCategory.edit",
         "PUT /adminapi/work/channel/code/:id": "AdminWorkHistory.rename"
@@ -773,7 +780,6 @@
         "PUT /adminapi/work/welcome/:id"
       ],
       "actionableRemaining": [
-        "DELETE /adminapi/user/user_level/delete_task/:id",
         "GET /adminapi/auth",
         "GET /adminapi/check_auth",
         "GET /adminapi/crmeb_copyright",
@@ -791,8 +797,6 @@
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/scan_list",
         "GET /adminapi/system/clear/:type",
-        "GET /adminapi/user/user_level/create_task",
-        "GET /adminapi/user/user_level/task/:level_id",
         "POST /adminapi/app/wechat/card",
         "POST /adminapi/auth_apply",
         "POST /adminapi/copyright",
@@ -802,11 +806,7 @@
         "POST /adminapi/notify/sms/pay_code",
         "POST /adminapi/product/import_erp_product",
         "POST /adminapi/serve/pay_meal",
-        "POST /adminapi/serve/sms_config/save_basics",
-        "POST /adminapi/user/user_level/save_task",
-        "PUT /adminapi/user/user_level/set_task/:id",
-        "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
-        "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
+        "POST /adminapi/serve/sms_config/save_basics"
       ],
       "openContractSubsetByDocument": {
         "admin-legacy-sign-day-contract.md": [
@@ -851,15 +851,7 @@
           "GET /adminapi/supplier/order/scan_list"
         ],
         "admin-finance-and-point-form-evidence.md": [],
-        "admin-ordinary-level-task-evidence.md": [
-          "DELETE /adminapi/user/user_level/delete_task/:id",
-          "GET /adminapi/user/user_level/create_task",
-          "GET /adminapi/user/user_level/task/:level_id",
-          "POST /adminapi/user/user_level/save_task",
-          "PUT /adminapi/user/user_level/set_task/:id",
-          "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
-          "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
-        ]
+        "admin-ordinary-level-task-evidence.md": []
       }
     },
     "supplier": {

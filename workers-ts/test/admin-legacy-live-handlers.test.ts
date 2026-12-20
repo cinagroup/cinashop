@@ -253,11 +253,23 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(649);
+  expect(additions).toHaveLength(656);
+  const levelTasks = new Map([
+    ['GET /adminapi/user/user_level/task/:level_id', 'AdminLevelTask.list'],
+    ['PUT /adminapi/user/user_level/set_task/:id', 'AdminLevelTask.field'],
+    ['PUT /adminapi/user/user_level/set_task_show/:id/:is_show', 'AdminLevelTask.show'],
+    ['PUT /adminapi/user/user_level/set_task_must/:id/:is_must', 'AdminLevelTask.must'],
+    ['GET /adminapi/user/user_level/create_task', 'AdminLevelTask.form'],
+    ['POST /adminapi/user/user_level/save_task', 'AdminLevelTask.save'],
+    ['DELETE /adminapi/user/user_level/delete_task/:id', 'AdminLevelTask.remove'],
+  ]);
+  for (const [key, handler] of levelTasks) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  const beforeLevelTasks = additions.filter(([key]) => !levelTasks.has(key));
+  expect(beforeLevelTasks).toHaveLength(649);
   const correctionRoutes = ['GET /adminapi/finance/extract/:id/edit', 'PUT /adminapi/finance/extract/:id'];
   expect(correctionRoutes.map(key => ledger.surfaces.admin.addedExecutable[key])).toEqual([
     'AdminWithdrawalCorrection.form', 'AdminWithdrawalCorrection.update']);
-  const beforeCorrections = additions.filter(([key]) => !correctionRoutes.includes(key));
+  const beforeCorrections = beforeLevelTasks.filter(([key]) => !correctionRoutes.includes(key));
   expect(beforeCorrections).toHaveLength(647);
   const newsPush = 'POST /adminapi/app/wechat/push';
   expect(ledger.surfaces.admin.addedExecutable[newsPush]).toBe('AdminWechatPush.push');

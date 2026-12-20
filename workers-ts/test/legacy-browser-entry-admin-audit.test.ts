@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('97020e201184c4e67c767bdf0005f74c76f8f40416a17f6dc4279ece6550dd31');
+  expect(sha(prior)).toBe('d380d7c1771ee1f876a03b88f1e4231f759b4cb5b433872aa12433dfba119955');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,24 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const levelTasksClient='view/admin-ts/src/api/levelTasks.ts';
+  const levelTasksCalls=[
+    {"method":"GET","path":"/user/user_level/task/:param","source":levelTasksClient,"line":41,"registered":true,"matchedRoute":"/user/user_level/task/:level_id","matchedHandler":"AdminLevelTask.list","availability":"executable"},
+    {"method":"GET","path":"/user/user_level/create_task","source":levelTasksClient,"line":44,"registered":true,"matchedRoute":"/user/user_level/create_task","matchedHandler":"AdminLevelTask.form","availability":"executable"},
+    {"method":"POST","path":"/user/user_level/save_task","source":levelTasksClient,"line":52,"registered":true,"matchedRoute":"/user/user_level/save_task","matchedHandler":"AdminLevelTask.save","availability":"executable"},
+    {"method":"PUT","path":"/user/user_level/set_task/:param","source":levelTasksClient,"line":55,"registered":true,"matchedRoute":"/user/user_level/set_task/:id","matchedHandler":"AdminLevelTask.field","availability":"executable"},
+    {"method":"PUT","path":"/user/user_level/set_task_show/:param/:param","source":levelTasksClient,"line":58,"registered":true,"matchedRoute":"/user/user_level/set_task_show/:id/:is_show","matchedHandler":"AdminLevelTask.show","availability":"executable"},
+    {"method":"PUT","path":"/user/user_level/set_task_must/:param/:param","source":levelTasksClient,"line":61,"registered":true,"matchedRoute":"/user/user_level/set_task_must/:id/:is_must","matchedHandler":"AdminLevelTask.must","availability":"executable"},
+    {"method":"DELETE","path":"/user/user_level/delete_task/:param","source":levelTasksClient,"line":64,"registered":true,"matchedRoute":"/user/user_level/delete_task/:id","matchedHandler":"AdminLevelTask.remove","availability":"executable"},
+  ];
+  expect(current.counts).toStrictEqual({callSites:976,pathVariants:1014,registered:1014,executable:1014,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===levelTasksClient)).toStrictEqual([
+    {file:levelTasksClient,sha256:sha(readFileSync(resolve(root,levelTasksClient)))}]);
+  expect(current.calls.filter(row=>row.source===levelTasksClient)).toStrictEqual(levelTasksCalls);
+  current.calls=current.calls.filter(row=>row.source!==levelTasksClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==levelTasksClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=7;
   const withdrawalCorrectionClient='view/admin-ts/src/api/withdrawalCorrection.ts';
   const withdrawalCorrectionCalls=[
     {method:'GET',path:'/finance/extract/:param/edit',source:withdrawalCorrectionClient,line:19,registered:true,matchedRoute:'/finance/extract/:id/edit',

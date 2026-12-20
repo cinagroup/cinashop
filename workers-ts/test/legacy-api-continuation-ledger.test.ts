@@ -1124,3 +1124,20 @@ it('keeps the refund form separate from submission and from approved unpaid orde
   expect(routes.admin.filter(row=>row.method==='DELETE'&&row.path===path)).toMatchObject([{line:740,target:'v1.finance.UserRecharge/delete'}]);
   expect(snapshot.surfaces.admin.addedExecutable['DELETE '+path]).toBe('AdminRechargeDeletion.remove');
 });
+
+it('maps all seven ordinary level task handlers to their original user routes', () => {
+  for (const [method,suffix,line,action,handler] of [
+    ['GET','task/:level_id',2240,'get_task_list','list'],
+    ['PUT','set_task/:id',2242,'set_task_value','field'],
+    ['PUT','set_task_show/:id/:is_show',2244,'set_task_show','show'],
+    ['PUT','set_task_must/:id/:is_must',2246,'set_task_must','must'],
+    ['GET','create_task',2248,'create_task','form'],
+    ['POST','save_task',2250,'save_task','save'],
+    ['DELETE','delete_task/:id',2252,'delete_task','remove'],
+  ] as const) {
+    const path = '/adminapi/user/user_level/' + suffix;
+    expect(routes.admin.find(row => row.method === method && row.path === path))
+      .toMatchObject({line,target:'v1.user.UserLevel/' + action});
+    expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminLevelTask.' + handler);
+  }
+});

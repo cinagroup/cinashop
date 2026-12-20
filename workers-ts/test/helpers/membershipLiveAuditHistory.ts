@@ -36,6 +36,7 @@ function stageInputs(stage: string) {
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const levelTasksClient = 'view/admin-ts/src/api/levelTasks.ts';
   const withdrawalCorrectionClient = 'view/admin-ts/src/api/withdrawalCorrection.ts';
   const wechatNewsPushClient = 'view/admin-ts/src/api/wechatNewsPush.ts';
   const legacyPlatformChangeClient = 'view/admin-ts/src/api/legacyPlatformChange.ts';
@@ -103,7 +104,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, withdrawalCorrectionClient, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, levelTasksClient, withdrawalCorrectionClient, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -207,6 +208,11 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior legacy timer deletion client');
       verifyMembershipImage(bytes, { bytes: 2248, sha256: 'f7fee7fb5c00b05d55de3151cd1ef6f922c00dbb0105840ddd10b7448d6eb299',
         gitBlobSha1: 'e5299e7808c0dfa6cdec043aaa08584770d634b1' });
+      continue;
+    }
+    if (file === levelTasksClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior ordinary level task client');
+      verifyMembershipImage(bytes, {"bytes": 3741, "sha256": "0b1aec147bc4dc78ae86565058b98b9e91c54458444089711756c3ed067c0687", "gitBlobSha1": "d2fae250b4b0de886ce2aa54febae535e93bdcf0"});
       continue;
     }
     if (file === withdrawalCorrectionClient) {
@@ -608,7 +614,15 @@ function stageInputs(stage: string) {
         gitBlobSha1: '477207e66e3061f84eb62111db9a8813e736a6bc' });
       continue;
     }
-    const source = file === 'view/admin-ts/src/pages/finance/ExtractReview.vue'
+    const source = file === 'view/admin-ts/src/pages/level/LevelList.vue'
+      ? reverseMembershipAuditInput(bytes, {
+          file, current: {"bytes": 19907, "sha256": "82da3886f37457a085717f6d59095d4a596d9832b672d71097e0244a3de6bbf7", "gitBlobSha1": "14d302504df09ddc60461a698a1d5e73c2e2a988"},
+          inverseEdits: [
+            {"start": 13, "after": ["        <div v-if=\"state.snapshot && !state.loading\" class=\"rows\" aria-label=\"会员等级列表\"><article v-for=\"item in rows\" :key=\"item.key\" class=\"level-row\"><div class=\"level-info\"><div class=\"identity\"><img v-if=\"levelPreview(item.row.icon_preview)\" class=\"level-icon\" :src=\"levelPreview(item.row.icon_preview)\" :alt=\"`${item.row.name}图标`\" /><div><strong :style=\"{color:levelColor(item.row.color)}\">{{ item.row.name || '未命名历史等级' }}</strong><p>#{{ item.row.id }} · 级别 {{ item.row.grade }} · {{ item.row.isShow ? '显示' : '隐藏' }}</p></div></div><p>会员折扣 {{ discountLabel(item.row.discount) }} · 解锁经验 {{ item.row.expNum }}</p><p>正在使用：{{ item.row.in_use }} 位用户</p><p class=\"explain\">{{ item.row.explain || '未填写等级说明' }}</p><el-tag v-if=\"item.row.merId !== 0\" type=\"info\" size=\"small\">非平台历史等级 #{{ item.row.merId }} · 只读</el-tag></div><LevelTasks v-if=\"item.row.merId === 0\" :level=\"item.row.id\" :disabled=\"viewLocked || !!state.editor\" /><div v-if=\"canManage && item.row.merId === 0\" class=\"actions\"><el-button :disabled=\"!model.writable() || !!state.editor\" @click=\"item.edit\">编辑</el-button><el-button :disabled=\"!model.writable() || !!state.editor\" @click=\"item.show\">{{ item.row.isShow ? '隐藏' : '显示' }}</el-button><el-button type=\"danger\" plain :disabled=\"!model.writable() || !!state.editor\" @click=\"item.remove\">删除</el-button></div></article><p v-if=\"!visible.length\" class=\"empty\">没有符合条件的等级</p></div>\n"], "before": ["        <div v-if=\"state.snapshot && !state.loading\" class=\"rows\" aria-label=\"会员等级列表\"><article v-for=\"item in rows\" :key=\"item.key\" class=\"level-row\"><div class=\"level-info\"><div class=\"identity\"><img v-if=\"levelPreview(item.row.icon_preview)\" class=\"level-icon\" :src=\"levelPreview(item.row.icon_preview)\" :alt=\"`${item.row.name}图标`\" /><div><strong :style=\"{color:levelColor(item.row.color)}\">{{ item.row.name || '未命名历史等级' }}</strong><p>#{{ item.row.id }} · 级别 {{ item.row.grade }} · {{ item.row.isShow ? '显示' : '隐藏' }}</p></div></div><p>会员折扣 {{ discountLabel(item.row.discount) }} · 解锁经验 {{ item.row.expNum }}</p><p>正在使用：{{ item.row.in_use }} 位用户</p><p class=\"explain\">{{ item.row.explain || '未填写等级说明' }}</p><el-tag v-if=\"item.row.merId !== 0\" type=\"info\" size=\"small\">非平台历史等级 #{{ item.row.merId }} · 只读</el-tag></div><div v-if=\"canManage && item.row.merId === 0\" class=\"actions\"><el-button :disabled=\"!model.writable() || !!state.editor\" @click=\"item.edit\">编辑</el-button><el-button :disabled=\"!model.writable() || !!state.editor\" @click=\"item.show\">{{ item.row.isShow ? '隐藏' : '显示' }}</el-button><el-button type=\"danger\" plain :disabled=\"!model.writable() || !!state.editor\" @click=\"item.remove\">删除</el-button></div></article><p v-if=\"!visible.length\" class=\"empty\">没有符合条件的等级</p></div>\n"]},
+            {"start": 28, "after": ["import LevelTasks from '@/components/LevelTasks.vue';\n"], "before": []}
+          ],
+        }, {"bytes": 19749, "sha256": "a83d32e43b68735ca1ba084babe7acb5402e5b87796b1edf08846f79d7612d54", "gitBlobSha1": "27eab295552951c7477f281df19aabf2aca736b2"})
+      : file === 'view/admin-ts/src/pages/finance/ExtractReview.vue'
       ? reverseMembershipAuditInput(reverseMembershipAuditInput(bytes, {
           file, current: {"bytes": 8659, "sha256": "eb8ac600a74cdb0e7d5b6042d3a80b913017a80c1851a0be50f830d6a1c905a2", "gitBlobSha1": "e44ef0dc1daf7d69d2ad7a5d51be5fc55d252d20"},
           inverseEdits: [

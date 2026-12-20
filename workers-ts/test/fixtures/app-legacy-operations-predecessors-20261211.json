@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 7954,
-        "sha256": "800c7b8edfe895d3ba3df16d3dbe613029bed813d119d4c2b777555ad0bc13cd",
-        "gitBlobSha1": "43025f687bea806b2872530e65e0f191b52fad53"
+        "bytes": 8431,
+        "sha256": "439dfb93055acab57079fce656d7078e029ef682b9f84bd80c2e5fd797c05235",
+        "gitBlobSha1": "0d372131a1554d548c292f3384cc0ad6ca940361"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 5719,
+          "afterBytes": 6196,
           "beforeUtf8": ""
         },
         {
-          "offset": 6153,
+          "offset": 6630,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 6374,
+          "offset": 6851,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 6456,
+          "offset": 6933,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -480,6 +480,34 @@
         {
           "offset": 8939,
           "afterBytes": 28,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 445,
+      "chunkStart": 416,
+      "chunkEntriesSha256": "9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b",
+      "file": "view/admin-ts/src/pages/level/LevelList.vue",
+      "current": {
+        "bytes": 19907,
+        "sha256": "82da3886f37457a085717f6d59095d4a596d9832b672d71097e0244a3de6bbf7",
+        "gitBlobSha1": "14d302504df09ddc60461a698a1d5e73c2e2a988"
+      },
+      "predecessor": {
+        "bytes": 19749,
+        "sha256": "a83d32e43b68735ca1ba084babe7acb5402e5b87796b1edf08846f79d7612d54",
+        "gitBlobSha1": "27eab295552951c7477f281df19aabf2aca736b2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2459,
+          "afterBytes": 1536,
+          "beforeUtf8": "        <div v-if=\"state.snapshot && !state.loading\" class=\"rows\" aria-label=\"会员等级列表\"><article v-for=\"item in rows\" :key=\"item.key\" class=\"level-row\"><div class=\"level-info\"><div class=\"identity\"><img v-if=\"levelPreview(item.row.icon_preview)\" class=\"level-icon\" :src=\"levelPreview(item.row.icon_preview)\" :alt=\"`${item.row.name}图标`\" /><div><strong :style=\"{color:levelColor(item.row.color)}\">{{ item.row.name || '未命名历史等级' }}</strong><p>#{{ item.row.id }} · 级别 {{ item.row.grade }} · {{ item.row.isShow ? '显示' : '隐藏' }}</p></div></div><p>会员折扣 {{ discountLabel(item.row.discount) }} · 解锁经验 {{ item.row.expNum }}</p><p>正在使用：{{ item.row.in_use }} 位用户</p><p class=\"explain\">{{ item.row.explain || '未填写等级说明' }}</p><el-tag v-if=\"item.row.merId !== 0\" type=\"info\" size=\"small\">非平台历史等级 #{{ item.row.merId }} · 只读</el-tag></div><div v-if=\"canManage && item.row.merId === 0\" class=\"actions\"><el-button :disabled=\"!model.writable() || !!state.editor\" @click=\"item.edit\">编辑</el-button><el-button :disabled=\"!model.writable() || !!state.editor\" @click=\"item.show\">{{ item.row.isShow ? '隐藏' : '显示' }}</el-button><el-button type=\"danger\" plain :disabled=\"!model.writable() || !!state.editor\" @click=\"item.remove\">删除</el-button></div></article><p v-if=\"!visible.length\" class=\"empty\">没有符合条件的等级</p></div>\n"
+        },
+        {
+          "offset": 10603,
+          "afterBytes": 54,
           "beforeUtf8": ""
         }
       ]

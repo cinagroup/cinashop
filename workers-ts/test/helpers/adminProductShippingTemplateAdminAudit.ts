@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 976235, sha256: '1c093e141a9ed81cd794e7e2f44a6631c0195f6458252b9d981be2c17ace7a9d',
-    gitBlobSha1: '53d5fbf10c3f13c114dc5b7d4f4dd4bff8dfcc73',
+    bytes: 980067, sha256: '2e1d6acec47cca519deb9aec5938619cad9ae2f16bebf254fe8af19e842ec62f',
+    gitBlobSha1: 'f2298ad346443e53880efe5905f26c962e029ae7',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 976235, sha256: '4acc22d5259d720193a336ba0454e6b1942db72a4df9ef7236a66421186e8f64',
-    gitBlobSha1: '2a632f514f41441f3b75d19ae170fcaa44f94f48',
+    bytes: 980067, sha256: '9484e8aab688bb00853459c1995e28eba68edeff4df5d6d9eea6cd98f65930eb',
+    gitBlobSha1: '78ec483ab243912a1108a0dfa34547ac30d48f44',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 976235, sha256: '0e1c3c53f89bc4da1ce26edd5d3833e16d5f9fbaac1cd87e8ab8373223ac3fe1',
-    gitBlobSha1: 'f55f69f83445ca3cbdef91638dc6d9c77112c310',
+    bytes: 980067, sha256: '6e05b922ddb840a25c5a65fec122d894eccd99e8e2d987f52502617fc3b2194a',
+    gitBlobSha1: '7cfb1b91bdb5d5dccf2eca4c6e5dc3a32a17e548',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,27 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 976235, sha256: '4de15e1883df61dae34f62113809648f2c96b343240f7e79d3feff21362100ff',
-    gitBlobSha1: '5901b3c697a4d48196fcc4cca84e701fa1808652',
+    bytes: 980067, sha256: 'bfa87ec86a965515f768a0855bdd1cb0413c84e9f41bfd29ed17a3494f247473',
+    gitBlobSha1: 'd449733c6a5bd94f4eba0499f9f88b46c5835bf1',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const levelTasksClient='view/admin-ts/src/api/levelTasks.ts';
+  const levelTasksCalls=[
+    {"method":"GET","path":"/user/user_level/task/:param","source":levelTasksClient,"line":41,"registered":true,"matchedRoute":"/user/user_level/task/:level_id","matchedHandler":"AdminLevelTask.list","availability":"executable"},
+    {"method":"GET","path":"/user/user_level/create_task","source":levelTasksClient,"line":44,"registered":true,"matchedRoute":"/user/user_level/create_task","matchedHandler":"AdminLevelTask.form","availability":"executable"},
+    {"method":"POST","path":"/user/user_level/save_task","source":levelTasksClient,"line":52,"registered":true,"matchedRoute":"/user/user_level/save_task","matchedHandler":"AdminLevelTask.save","availability":"executable"},
+    {"method":"PUT","path":"/user/user_level/set_task/:param","source":levelTasksClient,"line":55,"registered":true,"matchedRoute":"/user/user_level/set_task/:id","matchedHandler":"AdminLevelTask.field","availability":"executable"},
+    {"method":"PUT","path":"/user/user_level/set_task_show/:param/:param","source":levelTasksClient,"line":58,"registered":true,"matchedRoute":"/user/user_level/set_task_show/:id/:is_show","matchedHandler":"AdminLevelTask.show","availability":"executable"},
+    {"method":"PUT","path":"/user/user_level/set_task_must/:param/:param","source":levelTasksClient,"line":61,"registered":true,"matchedRoute":"/user/user_level/set_task_must/:id/:is_must","matchedHandler":"AdminLevelTask.must","availability":"executable"},
+    {"method":"DELETE","path":"/user/user_level/delete_task/:param","source":levelTasksClient,"line":64,"registered":true,"matchedRoute":"/user/user_level/delete_task/:id","matchedHandler":"AdminLevelTask.remove","availability":"executable"},
+  ];
+  const levelTasksSources=report.frontendSources.filter(row=>row.file===levelTasksClient);
+  if(levelTasksSources.length!==1 || levelTasksSources[0].sha256!=='0b1aec147bc4dc78ae86565058b98b9e91c54458444089711756c3ed067c0687'
+    || JSON.stringify(report.calls.filter(row=>row.source===levelTasksClient))!==JSON.stringify(levelTasksCalls))
+    throw Error('ordinary level task calls differ');
+  report.calls=report.calls.filter(row=>row.source!==levelTasksClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==levelTasksClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=7;
   const withdrawalCorrectionClient='view/admin-ts/src/api/withdrawalCorrection.ts';
   const withdrawalCorrectionCalls=[
     {method:'GET',path:'/finance/extract/:param/edit',source:withdrawalCorrectionClient,line:19,registered:true,matchedRoute:'/finance/extract/:id/edit',

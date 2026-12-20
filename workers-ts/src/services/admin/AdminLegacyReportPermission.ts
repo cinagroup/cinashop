@@ -3,6 +3,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/user/user_level/task/:level_id', group: 'level', key: 'level_task.view', label: '查看普通会员等级任务' },
+  { path: '/adminapi/user/user_level/save_task', group: 'level', key: 'level_task.manage', label: '维护普通会员等级任务', method: 'POST' },
   { path: '/adminapi/finance/extract/:id', group: 'extract', key: 'extract_correction.manage', label: '按申请人确认更正待审核提现的收款资料', method: 'PUT' },
   { path: '/adminapi/serve/captcha', group: 'notification', key: 'serve_captcha.manage', label: '发送一号通平台验证码', method: 'POST' },
   { path: '/adminapi/serve/checkCode', group: 'notification', key: 'serve_code_check.manage', label: '校验一号通平台验证码', method: 'POST' },
@@ -546,6 +548,17 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (/^\/adminapi\/user\/user_level\/(?:task|set_task|create_task|save_task|delete_task)/u.test(path)) {
+    const verb = method.toUpperCase(), tail = path.slice('/adminapi/user/user_level/'.length);
+    const parts = tail.split('/');
+    if (parts.slice(1).some(x => /^\d+$/u.test(x) && Number(x) > 2147483647)) return null;
+    if (['GET','HEAD'].includes(verb) && /^(?:task\/(?:[1-9]\d{0,9}|:level_id)|create_task)$/u.test(tail)) return 'level_task.view';
+    if ((verb === 'POST' && tail === 'save_task') ||
+        (verb === 'DELETE' && /^delete_task\/(?:[1-9]\d{0,9}|:id)$/u.test(tail)) ||
+        (verb === 'PUT' && /^(?:set_task\/(?:[1-9]\d{0,9}|:id)|set_task_show\/(?:[1-9]\d{0,9}|:id)\/(?:[01]|:is_show)|set_task_must\/(?:[1-9]\d{0,9}|:id)\/(?:[01]|:is_must))$/u.test(tail)))
+      return 'level_task.manage';
+    return null;
+  }
   const correction = /^\/adminapi\/finance\/extract\/([^/]+)(\/edit)?$/u.exec(path);
   if (correction) {
     const [, id, edit] = correction;
