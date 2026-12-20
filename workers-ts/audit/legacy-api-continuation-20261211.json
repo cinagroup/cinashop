@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4d39f995e1e6a523dce0ab2e434825e94b8990d93e9b0372e0815ff35a3175a2",
+  "adminRoutesSha256": "ea53cf515064ca177580770a88d89f04b5221482aef8fbe90db1d7274f795cd0",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3723,
-    "matched": 1766,
-    "executableMatched": 1745,
+    "ts": 3725,
+    "matched": 1768,
+    "executableMatched": 1747,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 122
+    "actionableMissing": 120
   },
   "adminClient": {
-    "callSites": 888,
-    "pathVariants": 926,
-    "registered": 926,
-    "executable": 926,
+    "callSites": 890,
+    "pathVariants": 928,
+    "registered": 928,
+    "executable": 928,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1782,
-        "matched": 1045,
-        "executableMatched": 1030,
+        "ts": 1784,
+        "matched": 1047,
+        "executableMatched": 1032,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 108
+        "actionableMissing": 106
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -548,6 +548,7 @@
         "POST /adminapi/order/dels": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
         "POST /adminapi/order/other/batch_delivery": "AdminLegacyDispatch.batch",
+        "POST /adminapi/order/pay_offline/:id": "AdminLegacyOfflinePayment.confirm",
         "POST /adminapi/order/price": "AdminLegacyMerchantShipment.price",
         "POST /adminapi/order/write": "AdminLegacyOrderVerification.scan",
         "POST /adminapi/order/write/form/:id": "AdminLegacyCardWriteoff.submit",
@@ -574,6 +575,7 @@
         "POST /adminapi/store/store/reset_admin/:id": "AdminStoreAccount.reset",
         "POST /adminapi/supplier/order/dels": "AdminLegacyOrderDeletion.supplierBatch",
         "POST /adminapi/supplier/order/invoice/set/:id": "AdminLegacySupplierFinanceRead.processInvoice",
+        "POST /adminapi/supplier/order/pay_offline/:id": "AdminLegacyOfflinePayment.confirmSupplier",
         "POST /adminapi/supplier/order/write": "AdminLegacyOrderVerification.supplierScan",
         "POST /adminapi/system/form/save/:id": "AdminLegacySystemForm.save",
         "POST /adminapi/system/form/update_name/:id": "AdminLegacySystemForm.rename",
@@ -776,7 +778,6 @@
         "POST /adminapi/notify/sms/temp",
         "POST /adminapi/order/delivery_order/cancel/:id",
         "POST /adminapi/order/open/refund/:id",
-        "POST /adminapi/order/pay_offline/:id",
         "POST /adminapi/order/shipment_cancel_order/:id",
         "POST /adminapi/product/crawl",
         "POST /adminapi/product/import_erp_product",
@@ -793,7 +794,6 @@
         "POST /adminapi/setting/config/storage/:type",
         "POST /adminapi/setting/config/storage/config",
         "POST /adminapi/setting/system_out/text_out_url",
-        "POST /adminapi/supplier/order/pay_offline/:id",
         "POST /adminapi/system/backup/import",
         "POST /adminapi/system/hot_product_stock",
         "POST /adminapi/system/replace_site_url",
@@ -869,9 +869,7 @@
           "GET /adminapi/supplier/supplier/login/:id",
           "POST /adminapi/order/delivery_order/cancel/:id",
           "POST /adminapi/order/open/refund/:id",
-          "POST /adminapi/order/pay_offline/:id",
-          "POST /adminapi/order/shipment_cancel_order/:id",
-          "POST /adminapi/supplier/order/pay_offline/:id"
+          "POST /adminapi/order/shipment_cancel_order/:id"
         ],
         "admin-pending-growth-evidence.md": [
           "DELETE /adminapi/product/product/thorough/:id",

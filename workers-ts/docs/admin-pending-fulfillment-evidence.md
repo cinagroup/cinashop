@@ -146,6 +146,16 @@
 | 2467 | `GET /adminapi/supplier/order/delivery/list` | [平台配送员目录](../src/services/store/StoreOperationsService.ts#L731)不能证明平台代某供应商查询时可列的配送员。缺供应商和门店、人员及启用状态的联查规则，不能返回全平台姓名和电话。 |
 | 2534、2536 | `GET /adminapi/supplier/order/offline_scan`<br>`GET /adminapi/supplier/order/scan_list` | 两项均指向平台 `v1.order.OtherOrder`。[平台收银合同](admin-offline-order-read.md)的 `type=0/1` 区分原始码与海报，列表的 [`other_order.type=3`](../src/services/admin/AdminOfflineOrderReadService.ts#L88) 是独立线下消费。[表结构](../src/models/schema/paid_membership.ts#L87)含门店和店员，缺供应商外键。未证实供应商可见平台全量收款或共用收款入口，也没有供应商收款主体、码归属和结算凭据映射。不能直接复制平台码、拉取小程序码或将商品线下支付代入。 |
 
+## 平台确认订单线下收款
+
+第 182 批补入 POST `/adminapi/order/pay_offline/:id` 与 POST `/adminapi/supplier/order/pay_offline/:id`。[原始登记](../audit/legacy-route-authority.json)第 1386、2507 行和[已签入的路由正文](../audit/bargain-records-source-binding-20261027.json)分别指向订单与供应商订单的线下支付。未取得旧控制器报文。本次采用下列受限 TS 合同，不保证无正文旧请求可直接提交。下表保留最初核查的缺项。
+
+- [管理端](../src/controllers/api/v1/AdminLegacyOfflinePaymentController.ts)只接受平台管理员，拒绝事业部、身份覆盖头、查询、重复键和额外字段。除超级管理员外须有 `order.manage` 和对应的 `order_offline.manage` 或 `supplier_order_offline.manage`，两项独立授权不能从数字菜单继承。操作者始终为平台管理员，供应商编号只选择订单归属。
+- [订单详情](../../view/admin-ts/src/pages/order/OrderDetail.vue)使用[确认组件](../../view/admin-ts/src/components/AdminOfflineCollection.vue)和[请求模块](../../view/admin-ts/src/api/orderOffline.ts)。以订单主键和 `{action:"preview",supplier_id}` 发起只读预览，自营填 0，代管须提供确切的正整数。返回主键、供应商、订单号、应收金额、随机请求编号、到期时间及签名版本。版本绑定当前会话、归属、订单和商品、历史及待处理事件，最长五分钟。操作者重新输入两位小数的实收金额。确认提交 `action, supplier_id, order_no, amount, revision, request_id, expires_at, cash_received`，带同一编号的 Idempotency-Key 和 `X-Admin-Confirmed: order-offline`。正金额要求明确收妥，零元必须确认无需实收。状态未知时只重送同一请求，返回原核对结果或提示查账。
+- [平台核验](../src/services/admin/AdminLegacyOfflinePayment.ts)要求未付、无交易号、结账时已选 offline、买家有效、未发货的普通实物快递订单。仅处理订单号唯一、未拆分、未委派门店、无售后、无退款或已有付款证据的独立单，供应商必须有效且每行明确同属。拒绝独立线下消费保留号段、付款主单与履约子单混用、关键表行级过滤和不完整证据。锁定管理员和角色、付款准入、结算、订单与明细后复核，不能以付款预览覆盖新发起的外部支付或回调。
+- [共同结算](../src/services/order/OfflineOrderSettlement.ts)沿用[供应商原流程](../src/services/supplier/SupplierOfflinePaymentService.ts)的商品财务、促销、赠分与积分校验，调用 [applyStoreOrderPayment](../src/services/order/StoreOrderPayService.ts)。平台写入与[退款来源检查](../src/services/order/CustomerManualOfflineOrigin.ts)匹配的 admin_order_offline 记录。订单、积分、发票、付款事件和 system_log 的签名回执同一事务核验，回执或最终权限异常整体回滚。相同请求重放需重新鉴权并匹配原账证，不能更改金额或再次派发。仅在提交后尝试发送事件，发送失败保留待处理记录。供应商自用权限和专用回执仍走原流程。
+- [合成 HTTP](../test/admin-legacy-offline-payment-http.test.ts)覆盖两种归属、零元、原请求重放、外部支付记录、清单变化、撤权、过滤证据、审计失败回滚和队列失败。[客户端测试](../test/admin-offline-collection-client.test.ts)覆盖错属、实收金额、回执不匹配和会话失效。PGlite 18 比 PG16 多五条非空约束目录行。先验证未适配的目录拒绝付款，随后仅在测试内精确核对并去除这五条重复目录事实，继续运行原准入检查。未验证多连接 PG16 锁竞争、实际运行账号授权或真实外部交易。
+
 ## 价格、收款、开票及订单编辑
 
 第一百一十六批从签入的 Express 服务核实第 1328 和 1332 行的[商家寄件目录与询价](admin-legacy-merchant-shipment.md)。以下各表保留接入前的记录。

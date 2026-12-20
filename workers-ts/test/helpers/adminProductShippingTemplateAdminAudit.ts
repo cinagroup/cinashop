@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 927319, sha256: 'f3224f26caa652f8aa9e8d0c8d4ac22a804bfa251f474bb7037e22e7007de549',
-    gitBlobSha1: 'afd6738f641e66f4056afcc436d71d2a34217c4c',
+    bytes: 928564, sha256: 'df478bf1baa3a0f19190610b342fa5c00cfda396301b8fcb40416cfdcbd1d2e2',
+    gitBlobSha1: '427a9f8ee482c2cdd1ac32528b939cf17f45c6ab',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,16 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const collection = 'view/admin-ts/src/api/orderOffline.ts';
+  const confirmations = report.calls.filter(row=>row.source===collection);
+  if (report.frontendSources.filter(row=>row.file===collection).length!==1
+    || confirmations.some(row=>row.method!=='POST'||row.availability!=='executable')
+    || confirmations.map(row=>row.path+'='+row.matchedHandler).join(',')!==
+      '/supplier/order/pay_offline/:param=AdminLegacyOfflinePayment.confirmSupplier,/order/pay_offline/:param=AdminLegacyOfflinePayment.confirm')
+    throw Error('Admin offline payment client differs');
+  report.calls=report.calls.filter(row=>row.source!==collection);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==collection);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const loginSms = 'view/admin-ts/src/api/loginSms.ts';
   const smsSteps = report.calls.filter(row=>row.source===loginSms);

@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('0ac010a163273fd02fb06f8b71d0ef520d7ed0c9bf6e1b9121e63edfbe4b4272');
+  expect(sha(prior)).toBe('575f440cc200f483049c79f4fc16973133c7b8fd9a7e2ff3d2b1c9078e124dc3');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:890,pathVariants:928,registered:928,executable:928,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const offlineFile='view/admin-ts/src/api/orderOffline.ts';
+  expect(current.frontendSources.filter(row=>row.file===offlineFile)).toStrictEqual([
+    {file:offlineFile,sha256:sha(readFileSync(resolve(root,offlineFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===offlineFile)).toStrictEqual([
+    {line:11,path:'/supplier/order/pay_offline/:param',matchedHandler:'AdminLegacyOfflinePayment.confirmSupplier'},
+    {line:12,path:'/order/pay_offline/:param',matchedHandler:'AdminLegacyOfflinePayment.confirm'},
+  ].map(row=>({...row,method:'POST',source:offlineFile,matchedRoute:row.path.replace(':param',':id'),registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==offlineFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==offlineFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:888,pathVariants:926,registered:926,executable:926,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const phoneSource='view/admin-ts/src/api/loginSms.ts';

@@ -19,6 +19,7 @@ function proxy(path:string,method='GET',overrides:Record<string,string>={},targe
 afterEach(()=>vi.restoreAllMocks());
 
 const routes = [
+  'POST /order/pay_offline/100', 'POST /supplier/order/pay_offline/107',
   'GET /export/memberCard/87','POST /user/member_batch/save/0',
   'POST /login/secure','POST /verify','POST /mobile_login','POST /reset_pwd',
   'POST /is_captcha','GET /ajcaptcha','GET /captcha_pro','POST /ajcheck',
@@ -81,7 +82,7 @@ it('never converts foreign or ambiguous browser headers into a same-origin opera
   expect(upstream).not.toHaveBeenCalled();
 });
 
-it.each(['POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',
+it.each(['GET /order/pay_offline/100','POST /supplier/order/pay_offline/01','POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',
   'GET /setting/city/add/01','GET /app/routine/info/extra','GET /app/routine/download'])(
   'leaves the prior alias and unrelated headers intact for %s',async route=>{
     const [method,path] = route.split(' ');

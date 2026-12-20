@@ -13,6 +13,11 @@
     <el-alert v-else-if="readError" :title="readError" type="error" :closable="false" show-icon />
 
     <template v-else-if="order">
+      <AdminOfflineCollection v-if="order.pid === 0 && order.paid === 0 && order.payType === 'offline' && order.status === 0 &&
+        order.refundStatus === 0 && order.refundType === 0 && permitted('order.manage') &&
+        (permitted('order_offline.manage') || permitted('supplier_order_offline.manage'))"
+        :key="order.id" :order="order" :self="permitted('order_offline.manage')"
+        :supplier="permitted('supplier_order_offline.manage')" @paid="loadOrder" />
       <el-alert v-if="order.pid === -1" class="section" title="这是已拆分的支付主单：金额和商品是原始历史记录，不代表当前可履约数量。请打开下方子单查看当前状态；不要将主单金额与子单金额重复相加。" type="info" :closable="false" show-icon />
       <el-card v-if="order.pid === -1" class="section" shadow="never">
         <template #header>当前子单</template>
@@ -153,6 +158,7 @@
 import { ref, computed, watch, onBeforeUnmount } from "vue";
 import { useRoute, onBeforeRouteLeave } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
+import AdminOfflineCollection from '@/components/AdminOfflineCollection.vue';
 import AdminOrderEditDialog from '@/components/AdminOrderEditDialog.vue';
 import AdminOrderHistory from '@/components/AdminOrderHistory.vue';
 import {

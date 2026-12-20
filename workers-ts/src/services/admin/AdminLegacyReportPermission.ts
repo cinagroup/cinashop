@@ -60,6 +60,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/supplier/order/delivery/:id', group: 'order', key: 'supplier_order_dispatch.manage', label: '代管供应商整单发货', method: 'PUT' },
   { path: '/adminapi/supplier/order/split_delivery/:id', group: 'order', key: 'supplier_order_split_dispatch.manage', label: '代管供应商拆单发货', method: 'PUT' },
   { path: '/adminapi/supplier/order/deliver_remind/:supplier_id/:id', group: 'order', key: 'supplier_delivery_reminder.manage', label: '提醒供应商发货', method: 'PUT' },
+  { path: '/adminapi/order/pay_offline/:id', group: 'order', key: 'order_offline.manage', label: '平台确认自营订单线下收款', method: 'POST' },
+  { path: '/adminapi/supplier/order/pay_offline/:id', group: 'order', key: 'supplier_order_offline.manage', label: '平台确认供应商订单线下收款', method: 'POST' },
   { path: '/adminapi/order/take/:id', group: 'order', key: 'order_take.manage', label: '平台确认自营订单收货', method: 'PUT' },
   { path: '/adminapi/supplier/order/take/:id', group: 'order', key: 'supplier_order_take.manage', label: '平台确认供应商订单收货', method: 'PUT' },
   { path: '/adminapi/order/del/:id', group: 'order', key: 'order_delete.manage', label: '平台删除已取消的自营订单', method: 'DELETE' },
@@ -325,6 +327,8 @@ const reads = new Map([
 ]);
 const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/order/price', ['POST', 'shipment_quote.view']],
+  ['/adminapi/order/pay_offline/:id', ['POST', 'order_offline.manage']],
+  ['/adminapi/supplier/order/pay_offline/:id', ['POST', 'supplier_order_offline.manage']],
   ['/adminapi/order/take/:id', ['PUT', 'order_take.manage']],
   ['/adminapi/supplier/order/take/:id', ['PUT', 'supplier_order_take.manage']],
   ['/adminapi/order/del/:id', ['DELETE', 'order_delete.manage']],

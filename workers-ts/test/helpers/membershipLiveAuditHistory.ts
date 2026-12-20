@@ -30,6 +30,7 @@ function stageInputs(stage: string) {
   const syncClient = 'view/admin-ts/src/api/wechatTemplateSync.ts';
   const cityPurge = 'view/admin-ts/src/api/cityCache.ts';
   const cardExport = 'view/admin-ts/src/api/membershipCardExport.ts';
+  const offlineClient = 'view/admin-ts/src/api/orderOffline.ts';
   const smsLogin = 'view/admin-ts/src/api/loginSms.ts';
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
@@ -46,7 +47,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -114,6 +115,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior card delivery client');
       verifyMembershipImage(bytes, { bytes: 3188, sha256: '6567119328e86965d88cc7671e53d2acb655c9b66bbe6c7a10f51d8cf57e754a',
         gitBlobSha1: '7b5285755aa0abc5cda3374a4427a04a1930b18f' });
+      continue;
+    }
+    if (file === offlineClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior offline payment client');
+      verifyMembershipImage(bytes, { bytes: 2456, sha256: 'db62dcd281edb24d7f398184bd835372d14829843bb192cc3e964c5e28f0b358',
+        gitBlobSha1: 'f38345fa2438fd147b4608735fbf5455817fa788' });
       continue;
     }
     if (file === smsLogin) {
@@ -229,7 +236,7 @@ function stageInputs(stage: string) {
         gitBlobSha1: '477207e66e3061f84eb62111db9a8813e736a6bc' });
       continue;
     }
-    const source = ['view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
+    const source = ['view/admin-ts/src/pages/order/OrderDetail.vue', 'view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
       'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue',
       'view/admin-ts/src/pages/system/AttachmentLibrary.vue', 'view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue',
       'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue',

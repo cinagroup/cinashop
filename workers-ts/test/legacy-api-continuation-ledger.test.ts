@@ -332,6 +332,15 @@ it('checks the original action labels against the archived Admin source as well 
     .PHP_sources.find((entry: { file: string }) => entry.file === 'route/admin.php');
   expect(sha(Buffer.from(file.raw_utf8))).toBe('8350eca9e328ed615cea117089589274d7e262324b979af588a714415f522652');
   const lines = file.raw_utf8.split('\n');
+  for (const [line, prefix, target, handler] of [
+    [1386, '', 'v1.order.StoreOrder/pay_offline', 'confirm'],
+    [2507, 'supplier/', 'v1.supplier.StoreOrder/pay_offline', 'confirmSupplier'],
+  ] as const) {
+    const path = '/adminapi/' + prefix + 'order/pay_offline/:id';
+    expect(lines[line-1].trim()).toBe(`Route::post('pay_offline/:id', '${target}')->name('StoreOrderorPayOffline')->option(['real_name' => '线下支付']);`);
+    expect(routes.admin.find(row=>row.method==='POST' && row.path===path)).toMatchObject({line,target});
+    expect(snapshot.surfaces.admin.addedExecutable['POST '+path]).toBe('AdminLegacyOfflinePayment.'+handler);
+  }
   for (const [line, path, target, label] of [
     [425, 'routine', 'v1.wechat.RoutineTemplate', '删除小程序订阅消息'],
     [435, 'wechat/template', 'v1.wechat.WechatTemplate', '删除公众号模版消息'],

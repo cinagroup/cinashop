@@ -253,8 +253,15 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(575);
-  const beforeRoom = additions.filter(([key])=>key!==room);
+  expect(additions).toHaveLength(577);
+  const offline = new Map([
+    ['POST /adminapi/order/pay_offline/:id', 'AdminLegacyOfflinePayment.confirm'],
+    ['POST /adminapi/supplier/order/pay_offline/:id', 'AdminLegacyOfflinePayment.confirmSupplier'],
+  ]);
+  for (const [key,handler] of offline) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  const beforeOffline = additions.filter(([key])=>!offline.has(key));
+  expect(beforeOffline).toHaveLength(575);
+  const beforeRoom = beforeOffline.filter(([key])=>key!==room);
   expect(beforeRoom).toHaveLength(574);
   const beforeSave = beforeRoom.filter(([key])=>key!==saved);
   expect(beforeSave).toHaveLength(573);

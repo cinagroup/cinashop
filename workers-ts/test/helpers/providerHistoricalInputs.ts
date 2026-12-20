@@ -224,6 +224,7 @@ const d309LegacyController = 'workers-ts/src/controllers/api/v1/AdminProductDeta
 // The historical early readport must verify the full physical image before
 // a later no-row return; neither runtime nor current inventories read this view.
 const d313UnchangedInputs = new Set([
+  'workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts',
   'workers-ts/src/controllers/api/v1/AdminProductCategoryStyleController.ts',
   'view/supplier-ts/package.json',
   'view/supplier-ts/src/router.ts',

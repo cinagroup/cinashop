@@ -107,6 +107,7 @@ import * as AdminLegacyConfigNavigation from '@/controllers/api/v1/AdminLegacyCo
 import * as AdminManualBatchDispatch from '@/controllers/api/v1/AdminManualBatchDispatchController';
 import * as AdminLegacyDispatch from '@/controllers/api/v1/AdminLegacyDispatchController';
 import * as AdminSupplierDeliveryReminder from '@/controllers/api/v1/AdminSupplierDeliveryReminderController';
+import * as AdminLegacyOfflinePayment from '@/controllers/api/v1/AdminLegacyOfflinePaymentController';
 import * as AdminLegacyOrderReceipt from '@/controllers/api/v1/AdminLegacyOrderReceiptController';
 import * as AdminLegacyOrderDeletion from '@/controllers/api/v1/AdminLegacyOrderDeletionController';
 import * as AdminLegacyOrderDistribution from '@/controllers/api/v1/AdminLegacyOrderDistributionController';
@@ -800,6 +801,8 @@ adminapiRoutes.put("/supplier/order/delivery/:id", privateExactAdminWrite, admin
 adminapiRoutes.put("/supplier/order/split_delivery/:id", privateExactAdminWrite, adminAuth, AdminLegacyDispatch.supplierSplit);
 adminapiRoutes.put("/order/deliver_remind/:supplier_id/:id", privateExactAdminWrite, adminAuth, AdminSupplierDeliveryReminder.submit);
 adminapiRoutes.put("/supplier/order/deliver_remind/:supplier_id/:id", privateExactAdminWrite, adminAuth, AdminSupplierDeliveryReminder.submit);
+adminapiRoutes.post("/order/pay_offline/:id", privateExactAdminWrite, adminAuth, AdminLegacyOfflinePayment.confirm);
+adminapiRoutes.post("/supplier/order/pay_offline/:id", privateExactAdminWrite, adminAuth, AdminLegacyOfflinePayment.confirmSupplier);
 adminapiRoutes.put("/order/take/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderReceipt.take);
 adminapiRoutes.put("/supplier/order/take/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderReceipt.takeSupplier);
 adminapiRoutes.delete("/order/del/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDeletion.remove);

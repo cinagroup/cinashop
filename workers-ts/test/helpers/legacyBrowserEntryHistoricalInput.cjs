@@ -69,8 +69,14 @@ const liveProviderReaderImage={
 function projectLegacyProviderReader(file,source){
   if(file!==couponReader)return source;
   if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
-  const current=Buffer.from(source,'utf8');
-  if(!matches(current,liveProviderReaderImage)||decode(current)!==source)
+  // Verify the sole new membership selector before restoring the live-goods reader.
+  const offline=Buffer.from(source,'utf8');
+  if(!matches(offline,{bytes:36456,sha256:'97ef57fc557861945cf687b49149572dabd8f279d60e60bdcca5e7b61d115d9b',
+    gitBlobSha1:'c5e3215c9bb4cb38dec7870c9c8f279f280d3cac'})||decode(offline)!==source)
+    throw Error('Coupon window reader complete current source differs');
+  const selector="  'workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts',\n";
+  const current=Buffer.concat([offline.subarray(0,21899),offline.subarray(21970)]);
+  if(!matches(current,liveProviderReaderImage)||decode(current)!==source.replace(selector,''))
     throw Error('Coupon window reader complete current source differs');
   const bytes=Buffer.concat([current.subarray(0,28140),current.subarray(28489)]);
   if(!matches(bytes,providerReaderImage))

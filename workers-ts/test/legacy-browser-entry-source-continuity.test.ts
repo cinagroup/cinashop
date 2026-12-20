@@ -116,7 +116,17 @@ describe('D313 exact production and historical-workflow successor input binding'
    changed[start]^=1;
    expect(()=>providerReader(file,changed.toString())).toThrow('complete current source differs');
   }
-  const previous=Buffer.from(live);
+  const physical=Buffer.from(live);
+  expect(physical.subarray(21899,21970).toString()).toBe("  'workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts',\n");
+  const previous=Buffer.concat([physical.subarray(0,21899),physical.subarray(21970)]);
+  expect(image(previous)).toEqual({bytes:36385,sha256:'a1896db2b2adc1d357aa96e128b7c53786055519af5f60681685cc34b13e0612',
+   gitBlobSha1:'22b099a1d128869b872353602fca4f41415f43dd'});
+  expect(()=>providerReader(file,decode(previous))).toThrow('complete current source differs');
+  for(const offset of [21899,21969,22221+71,23119+71,27628+71,28140+71,28488+71,34528+71,34820+71,34877+71,35169+71]){
+   const changed=Buffer.from(physical);
+   changed[offset]^=1;
+   expect(()=>providerReader(file,decode(changed))).toThrow('complete current source differs');
+  }
   const earlier=Buffer.concat([previous.subarray(0,28140),previous.subarray(28489)]);
   expect(image(earlier)).toEqual({bytes:36036,sha256:'545698d793fc1122fe22dd408f959ef8fc0d1c555519cdc505d08e8f034d4a1d',
    gitBlobSha1:'e5aa601acd2beb040c6ab4d4a3842ae0c18941e5'});

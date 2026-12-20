@@ -466,6 +466,34 @@
       ]
     },
     {
+      "index": 480,
+      "chunkStart": 480,
+      "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
+      "file": "view/admin-ts/src/pages/order/OrderDetail.vue",
+      "current": {
+        "bytes": 18208,
+        "sha256": "5f5111014a37e9c2c0e7f908ee260eb7e3fec8d000e9334e8e38aabefc8dd15b",
+        "gitBlobSha1": "ce19ccb359b30f3d73ef71f35713847d991e68ba"
+      },
+      "predecessor": {
+        "bytes": 17655,
+        "sha256": "025898377ebe141648a0852f0bacb5711c3cf5a8adc3e5653cd7a48ddc7d1348",
+        "gitBlobSha1": "1abfc278881a5cb51a5626d7937aac4b303e0308"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1111,
+          "afterBytes": 475,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8901,
+          "afterBytes": 78,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 493,
       "chunkStart": 480,
       "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
@@ -4731,6 +4759,131 @@
             "offset": 47813,
             "afterBytes": 25,
             "beforeUtf8": "      }, now);\n"
+          }
+        ]
+      }
+    },
+    {
+      "index": 3644,
+      "chunkStart": 3616,
+      "chunkEntriesSha256": "67c05cf9c88a7b35e16763cda856edae30daaea3b2b1088b09c042ee895baeed",
+      "file": "workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts",
+      "current": {
+        "bytes": 7403,
+        "sha256": "8f40a377f77d993e726eab63836e112ae7c0e430bb1006c1a0786f35c9e80d05",
+        "gitBlobSha1": "79680ceb7e1d4e992dfa6c40873fba2d88bf63b1"
+      },
+      "predecessor": {
+        "bytes": 20512,
+        "sha256": "8a05057e9f2b9ceea427fc4b0498c49ef272369c57940eba0aa402f22ddb8b25",
+        "gitBlobSha1": "d7989c536723dcc4e2106c607fe28264d294e1fd"
+      },
+      "inverseEdits": [
+        {
+          "offset": 88,
+          "afterBytes": 285,
+          "beforeUtf8": "import { and, asc, eq, sql } from 'drizzle-orm';\nimport { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';\nimport { storeOrder, storeOrderCartInfo, storeOrderRefund, storeOrderStatus, storeOrderOutbox, storeOrderInvoice, storePink, user, userBill } from '@/models/schema';\nimport { assertGuestRefundAccountless } from '@/services/order/CustomerManualRefund';\nimport { ORDER_PINK_SUCCESS_NOTICE_EVENT, assertOrderNotificationPayload } from '@/services/order/OrderNotificationOutboxService';\n"
+        },
+        {
+          "offset": 561,
+          "afterBytes": 0,
+          "beforeUtf8": "import { applyStoreOrderPayment, PayType } from '@/services/order/StoreOrderPayService';\nimport { assertPinkOrderPayable } from '@/services/activity/PinkLifecycleService';\nimport { hasInitiatedAssistedProviderPayment } from '@/services/payment/AssistedProviderPaymentClaim';\nimport { assertOrderPromotionLedger } from '@/services/order/OrderPromotionLedgerSplit';\nimport { loadUnpaidOrderGainIntegralProof } from '@/services/order/UnpaidOrderGainIntegralProof';\nimport { planUnpaidOrderGainIntegralEdit } from '@/services/order/UnpaidOrderGainIntegralEdit';\nimport { assertUnpaidOrderCashierEditSource } from '@/services/order/UnpaidOrderCashierSource';\n"
+        },
+        {
+          "offset": 659,
+          "afterBytes": 96,
+          "beforeUtf8": "import { prepareSupplierOfflinePayment, assertSupplierPaymentRevision, supplierPaymentCanonical, supplierPaymentConflict,\n"
+        },
+        {
+          "offset": 1114,
+          "afterBytes": 161,
+          "beforeUtf8": "  type SupplierOfflinePaymentSource, type SupplierOfflinePaymentReceipt } from './SupplierOfflinePaymentOperation';\nimport { HttpApiException, NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';\n"
+        },
+        {
+          "offset": 1992,
+          "afterBytes": 0,
+          "beforeUtf8": "}\nasync function clock(tx: DbClient) {\n  const [row] = await tx.execute(sql`SELECT floor(extract(epoch FROM clock_timestamp()))::integer AS now`);\n  if (!row || !Number.isSafeInteger(row.now) || Number(row.now) <= 0) throw new ServiceUnavailableException('收款时钟无效');\n  return Number(row.now);\n}\nasync function source(tx: DbClient, id: number, actor: SupplierVideoActor, lock = false): Promise<SupplierOfflinePaymentSource> {\n  const query = tx.select().from(storeOrder).where(and(eq(storeOrder.id, id), eq(storeOrder.supplierId, actor.supplierId),\n    sql`octet_length(to_jsonb(${storeOrder})::text)<=262144`)).limit(1);\n  const [order] = await (lock ? query.for('update') : query);\n  if (!order) throw new NotFoundException('订单不存在或不属于当前供应商');\n  const lines = tx.select().from(storeOrderCartInfo).where(and(eq(storeOrderCartInfo.oid, id),\n    sql`COALESCE(octet_length(${storeOrderCartInfo.cartInfo}),0)<=65536`)).orderBy(asc(storeOrderCartInfo.id)).limit(201);\n  const carts = await (lock ? lines.for('update') : lines);\n  const [count] = await tx.select({ n: sql<number>`count(*)::integer` }).from(storeOrderCartInfo).where(eq(storeOrderCartInfo.oid, id));\n  // Zero owner columns belong only to original raw PHP purchases. A modern\n  // checkout cannot become legacy by losing its SQL ownership; eligible()\n  // subsequently verifies the complete historical financial projection.\n  const legacy = carts.every(row => {\n    if (row.type !== 0 || row.relationId !== 0) return false;\n    try {\n      const info = JSON.parse(row.cartInfo ?? '');\n      return info && typeof info === 'object' && !Array.isArray(info) && !Object.hasOwn(info, 'financial_version')\n        && info.productInfo && typeof info.productInfo === 'object' && !Array.isArray(info.productInfo)\n        && info.productInfo.attrInfo && typeof info.productInfo.attrInfo === 'object' && !Array.isArray(info.productInfo.attrInfo);\n    } catch { return false; }\n  });\n  if (!carts.length || carts.length > 200 || carts.length !== count.n || carts.some(row => row.uid !== order.uid\n    || !legacy && (row.type !== 2 || row.relationId !== actor.supplierId))\n    || carts.reduce((sum, row) => sum + new TextEncoder().encode(row.cartInfo ?? '').length, 0) > 8_388_608)\n    throw new ValidateException('订单商品快照、数量或供应商归属不完整');\n  const statuses = await tx.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid, id)).orderBy(asc(storeOrderStatus.id)).limit(1001);\n  const outboxes = await tx.select().from(storeOrderOutbox).where(and(eq(storeOrderOutbox.aggregateType, 'order'), eq(storeOrderOutbox.aggregateId, id))).orderBy(asc(storeOrderOutbox.id)).limit(1001);\n  const result = { order, carts, statuses, outboxes };\n  if (statuses.length > 1000 || outboxes.length > 1000 || new TextEncoder().encode(supplierPaymentCanonical(result)).length > 20_000_000)\n    throw new ValidateException('收款完整来源过大，请先核对订单');\n  return result;\n}\nasync function eligible(tx: DbClient, state: SupplierOfflinePaymentSource, write = false) {\n  const { order, carts } = state;\n  if (order.paid !== 0 || order.payType !== 'offline' || order.pid !== 0 || order.status !== 0 || order.isDel !== 0 || order.isSystemDel !== 0\n    || ![0, 2].includes(order.supplierAllocationStatus) || order.refundStatus !== 0 || order.refundType !== 0\n    || Number(order.refundPrice) !== 0 || Number(order.backIntegral) !== 0 || order.tradeNo !== ''\n    || !/^[A-Za-z0-9]{1,32}$/.test(order.orderId) || order.orderId === '0'\n    || carts.some(row => row.refundNum !== 0 || row.splitStatus !== 0 || row.splitSurplusNum !== row.cartNum\n      || row.surplusNum !== row.cartNum || row.isWriteoff !== 0)) throw new ValidateException('仅可确认当前供应商未支付、未拆分的线下订单');\n  if ((await tx.select({ id: storeOrder.id }).from(storeOrder).where(eq(storeOrder.pid, order.id)).limit(1)).length\n    || (await tx.select({ id: storeOrderRefund.id }).from(storeOrderRefund).where(eq(storeOrderRefund.storeOrderId, order.id)).limit(1)).length)\n    throw new ValidateException('订单已有拆分或售后记录');\n  if (await hasInitiatedAssistedProviderPayment(tx, order.orderId)) throw new ValidateException('支付已发起，请先核对原交易');\n  if (state.outboxes.some(row => row.eventKey === `order.paid:${order.id}`)\n    || state.statuses.some(row => ['supplier_order_offline', 'pay_success', 'manager_order_offline', 'admin_order_offline'].includes(row.changeType)))\n    throw supplierPaymentConflict('订单已有付款记录，不能再次确认收款');\n  await assertOrderPromotionLedger(tx, order, carts, !write);\n  await assertUnpaidOrderCashierEditSource(tx, order, carts);\n  const proof = await loadUnpaidOrderGainIntegralProof(tx, order, carts);\n  await planUnpaidOrderGainIntegralEdit(order, carts, { operationId: crypto.randomUUID(), gainIntegral: Number(order.gainIntegral) }, proof);\n  // The original order already selected offline at checkout. Marketing policy\n  // belongs to that actual channel admission; a Supplier request cannot invent\n  // from=pc, and confirming a policy-admitted PC order must remain possible.\n  await assertPinkOrderPayable(tx, order);\n"
+        },
+        {
+          "offset": 5033,
+          "afterBytes": 0,
+          "beforeUtf8": "      const now = await clock(tx), [buyer] = await tx.select().from(user).where(eq(user.uid, before.order.uid)).limit(1).for('update');\n      if (before.order.uid === 0) await assertGuestRefundAccountless(tx, before.order);\n      else if (!buyer || buyer.status !== 1 || buyer.isDel !== 0) throw new ValidateException('原买家账号不可用');\n      const invoices = await tx.select().from(storeOrderInvoice).where(eq(storeOrderInvoice.orderId, id)).orderBy(asc(storeOrderInvoice.id)).for('update');\n      const bills = await tx.select().from(userBill).where(and(eq(userBill.uid, before.order.uid), eq(userBill.linkId, String(id)))).orderBy(asc(userBill.id)).limit(1001);\n      if (bills.length > 1000) throw new ValidateException('原订单积分台账过长');\n"
+        },
+        {
+          "offset": 5227,
+          "afterBytes": 324,
+          "beforeUtf8": "      const payment = await applyStoreOrderPayment(createContainerFromDb(tx), { orderId: id, payType: PayType.OFFLINE, now, audit, routineNotice: { APP_KEY: this.appKey },\n        authorizeBeforePayment: async (db, order) => {\n          await assertSupplierVideoAuthority(db, actor, 'supplier.order.manage');\n          if (supplierPaymentCanonical(order) !== supplierPaymentCanonical(before.order)) throw supplierPaymentConflict('锁定付款来源不一致');\n        } });\n      if (payment.outcome !== 'paid' || !payment.outbox) throw supplierPaymentConflict('原订单未完成本次收款');\n      const statuses = await tx.select().from(storeOrderStatus).where(eq(storeOrderStatus.oid, id)).orderBy(asc(storeOrderStatus.id));\n      const primary = statuses.find(row => row.changeType === audit.changeType && row.changeMessage === audit.changeMessage && row.changeTime === now);\n      if (!primary || supplierPaymentCanonical(statuses) !== supplierPaymentCanonical([...before.statuses, primary])) throw supplierPaymentConflict('原付款记录不完整');\n      const [event] = await tx.select().from(storeOrderOutbox).where(eq(storeOrderOutbox.id, payment.outbox.id)).limit(1);\n      if (!event || event.eventKey !== `order.paid:${id}` || event.eventType !== 'order.paid' || event.aggregateType !== 'order' || event.aggregateId !== id\n        || event.status !== 'PENDING' || supplierPaymentCanonical(event.payload) !== supplierPaymentCanonical({ orderId: id, orderNo: before.order.orderId }))\n        throw supplierPaymentConflict('原付款后置事件不完整');\n      const expectedOrder = { ...before.order, paid: 1, payType: 'offline', payTime: now };\n      if (before.order.type === 3) {\n        const [paid] = await tx.select().from(storeOrder).where(eq(storeOrder.id, id)).limit(1);\n        const members = await tx.select().from(storePink).where(and(eq(storePink.orderIdKey, String(id)), eq(storePink.orderId, intent.order_no))).limit(2);\n        const member = members[0];\n        if (!paid || members.length !== 1 || member.uid !== before.order.uid || member.combinationId !== before.order.activityId\n          || member.totalPrice !== before.order.payPrice || member.totalNum !== before.order.totalNum || member.isRefund !== 0\n          || member.isVirtual !== 0 || ![1, 2].includes(member.status) || paid.pinkId !== (member.kId || member.id))\n          throw supplierPaymentConflict('实际拼团付款与成员凭据不一致');\n        expectedOrder.pinkId = paid.pinkId;\n      }\n      const outboxes = await tx.select().from(storeOrderOutbox).where(and(eq(storeOrderOutbox.aggregateType, 'order'), eq(storeOrderOutbox.aggregateId, id))).orderBy(asc(storeOrderOutbox.id));\n      const extra = outboxes.filter(row => row.id !== event.id && !before.outboxes.some(old => old.id === row.id));\n      if (extra.length > 1 || extra.length && before.order.type !== 3) throw supplierPaymentConflict('实际付款后置事件多写');\n      for (const notice of extra) {\n        assertOrderNotificationPayload(notice.payload, ORDER_PINK_SUCCESS_NOTICE_EVENT, id);\n        const payload = notice.payload as { pinkId: number; orderNo: string; userId: number; people: number };\n        const [leader] = await tx.select().from(storePink).where(eq(storePink.id, expectedOrder.pinkId)).limit(1);\n        if (!leader || leader.status !== 2 || leader.isRefund !== 0 || payload.pinkId !== leader.id || payload.people !== leader.people\n          || payload.orderNo !== intent.order_no || payload.userId !== before.order.uid || notice.eventType !== ORDER_PINK_SUCCESS_NOTICE_EVENT\n          || notice.eventKey !== `${ORDER_PINK_SUCCESS_NOTICE_EVENT}:${id}` || notice.status !== 'PENDING') throw supplierPaymentConflict('实际拼团成功通知不一致');\n      }\n      const expected = { order: expectedOrder, carts: before.carts, statuses,\n        outboxes: [...before.outboxes, event, ...extra].sort((a, b) => a.id - b.id) };\n      const receipt = await appendSupplierOfflinePaymentOperation(tx, { operation_id: intent.operation_id, actor_id: actor.id, supplier_id: actor.supplierId,\n"
+        },
+        {
+          "offset": 5702,
+          "afterBytes": 208,
+          "beforeUtf8": "        evidence: { primary_audit_id: primary.id, outbox_id: event.id }, result: { id, order_no: intent.order_no, paid: 1, pay_type: 'offline', pay_price: intent.amount, pay_time: now }, created_at: now });\n      await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);\n      if (supplierPaymentCanonical(await source(tx, id, actor)) !== supplierPaymentCanonical(expected)) throw supplierPaymentConflict('付款完整最终证明不一致');\n      const [afterBuyer] = await tx.select().from(user).where(eq(user.uid, before.order.uid)).limit(1);\n      if (buyer && supplierPaymentCanonical(afterBuyer) !== supplierPaymentCanonical({ ...buyer, integral: buyer.integral - before.order.payIntegral }))\n        throw supplierPaymentConflict('付款积分或买家资金最终证明不一致');\n      if (before.order.uid === 0) await assertGuestRefundAccountless(tx, expectedOrder);\n      const afterInvoices = await tx.select().from(storeOrderInvoice).where(eq(storeOrderInvoice.orderId, id)).orderBy(asc(storeOrderInvoice.id));\n      if (supplierPaymentCanonical(afterInvoices) !== supplierPaymentCanonical(invoices.map(row => row.isDel === 0 ? { ...row, isPay: 1 } : row)))\n        throw supplierPaymentConflict('付款发票最终证明不一致');\n      const afterBills = await tx.select().from(userBill).where(and(eq(userBill.uid, before.order.uid), eq(userBill.linkId, String(id)))).orderBy(asc(userBill.id));\n      const added = afterBills.filter(row => !bills.some(old => old.id === row.id));\n      if (supplierPaymentCanonical(afterBills.filter(row => bills.some(old => old.id === row.id))) !== supplierPaymentCanonical(bills)\n        || added.length !== (before.order.payIntegral > 0 ? 1 : 0)) throw supplierPaymentConflict('付款积分台账最终证明不一致');\n      if (added.length) {\n        const row = added[0], required = before.order.payIntegral;\n        const expectedBill = { id: row.id, uid: before.order.uid, linkId: String(id), pm: 0, title: '积分兑换', category: 'integral', type: 'storeIntegral_use_integral',\n          eventKey: 'order_pay_integral', number: String(required) + '.00', balance: String(buyer!.integral - required) + '.00', mark: `支付积分订单 ${before.order.orderId}`, status: 1, addTime: now,\n          take: 0, frozenTime: 0 };\n        if (supplierPaymentCanonical(row) !== supplierPaymentCanonical(expectedBill)) throw supplierPaymentConflict('实际付款积分记录不一致');\n      }\n      await assertSupplierVideoAuthority(tx, actor, 'supplier.order.manage');\n      return { receipt, outboxId: event.id };\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "46db84bee0587b3d8bff8dabb969a7d3e06b27f2",
+        "current": {
+          "bytes": 20512,
+          "sha256": "8a05057e9f2b9ceea427fc4b0498c49ef272369c57940eba0aa402f22ddb8b25",
+          "gitBlobSha1": "d7989c536723dcc4e2106c607fe28264d294e1fd"
+        },
+        "predecessor": {
+          "bytes": 20327,
+          "sha256": "1274e11aec1cdc42ea417f47db5560e62cdc759316a2de059c450637fb52cb94",
+          "gitBlobSha1": "454cbbc74e554c064fa0a5baf25cb52ececdbfec"
+        },
+        "inverseEdits": [
+          {
+            "offset": 0,
+            "afterBytes": 88,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 9084,
+            "afterBytes": 56,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 12210,
+            "afterBytes": 172,
+            "beforeUtf8": "      const payment = await applyStoreOrderPayment(createContainerFromDb(tx), { orderId: id, payType: PayType.OFFLINE, now, audit,\n"
+          }
+        ]
+      }
+    },
+    {
+      "index": 3647,
+      "chunkStart": 3616,
+      "chunkEntriesSha256": "67c05cf9c88a7b35e16763cda856edae30daaea3b2b1088b09c042ee895baeed",
+      "file": "workers-ts/src/services/supplier/SupplierOrderDistributionService.ts",
+      "current": {
+        "bytes": 18642,
+        "sha256": "8a0b04281a74910159b7ebe8717f74b3d3e2800cb2a28e0cda751be5cf671991",
+        "gitBlobSha1": "bac001c940b75026309ebb6e36e4e682f2ed6267"
+      },
+      "predecessor": {
+        "bytes": 18642,
+        "sha256": "8a0b04281a74910159b7ebe8717f74b3d3e2800cb2a28e0cda751be5cf671991",
+        "gitBlobSha1": "bac001c940b75026309ebb6e36e4e682f2ed6267"
+      },
+      "inverseEdits": [],
+      "priorSelection": {
+        "commit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+        "current": {
+          "bytes": 18642,
+          "sha256": "8a0b04281a74910159b7ebe8717f74b3d3e2800cb2a28e0cda751be5cf671991",
+          "gitBlobSha1": "bac001c940b75026309ebb6e36e4e682f2ed6267"
+        },
+        "predecessor": {
+          "bytes": 18613,
+          "sha256": "04f25862249cf6bf152514a3a69217f510565387cdcbcac28bac8a81c57a36d6",
+          "gitBlobSha1": "19b3a0423cf5940f4abaea0a4e51418d93c0af11"
+        },
+        "inverseEdits": [
+          {
+            "offset": 11953,
+            "afterBytes": 181,
+            "beforeUtf8": "  if (!(order.productType === 0 && ['express', 'send'].includes(order.deliveryType) || order.productType === 3 && order.deliveryType === 'fictitious'))\n"
           }
         ]
       }
