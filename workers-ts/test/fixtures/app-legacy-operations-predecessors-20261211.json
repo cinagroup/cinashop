@@ -419,6 +419,34 @@
       ]
     },
     {
+      "index": 537,
+      "chunkStart": 512,
+      "chunkEntriesSha256": "d7555095f9b82f74d115a8e3ff36dd3e91bc949fa9093842f97ced59c35b722e",
+      "file": "view/admin-ts/src/pages/system/AttachmentLibrary.vue",
+      "current": {
+        "bytes": 14708,
+        "sha256": "73120bd255615b762a2359b66183a8bc8629cbf8be24ac61c7cf71b9d91d85c3",
+        "gitBlobSha1": "6b9ccad9c164f54f74b370a379fc269e7f1a4c37"
+      },
+      "predecessor": {
+        "bytes": 14546,
+        "sha256": "ac8f705958d37423dda99d0b3d85a69819c502c2c674fb27993caa091de5a04e",
+        "gitBlobSha1": "4cb5cd5eaf67f23fc4c707f1875faa40751cd2dc"
+      },
+      "inverseEdits": [
+        {
+          "offset": 652,
+          "afterBytes": 102,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 6877,
+          "afterBytes": 60,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 548,
       "chunkStart": 544,
       "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",

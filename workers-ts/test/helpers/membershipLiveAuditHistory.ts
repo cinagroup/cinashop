@@ -23,6 +23,7 @@ function stageInputs(stage: string) {
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
+  const statusFile = 'view/admin-ts/src/api/storageStatus.ts';
   const backupDownload = 'view/admin-ts/src/api/backupDownload.ts';
   const syncClient = 'view/admin-ts/src/api/wechatTemplateSync.ts';
   const cityPurge = 'view/admin-ts/src/api/cityCache.ts';
@@ -43,7 +44,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, backupDownload, syncClient, cityPurge, cardExport, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, statusFile, backupDownload, syncClient, cityPurge, cardExport, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -62,6 +63,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior reply code client');
       verifyMembershipImage(bytes, { bytes: 1279, sha256: 'b9367081d202c54de93292abf2ae5c02cbd83ff1d1bc23a36dfa5a3f4489b2b4',
         gitBlobSha1: '50ecdef643cef2199a661223fa89ac6a4b7ae8a9' });
+      continue;
+    }
+    if (file === statusFile) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior storage status client');
+      verifyMembershipImage(bytes, { bytes: 3171, sha256: '0afe9b7a155e64f576e775bcc3072def540e02b572053fece6c77a91fac86327',
+        gitBlobSha1: 'afb8d8a4d9f44d56ac7570a08767de5689453656' });
       continue;
     }
     if (file === backupDownload) {
@@ -197,6 +204,7 @@ function stageInputs(stage: string) {
     }
     const source = ['view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
       'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue',
+      'view/admin-ts/src/pages/system/AttachmentLibrary.vue',
       'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue',
       'view/admin-ts/src/pages/setting/NotificationList.vue', 'view/admin-ts/src/pages/content/WechatContent.vue',
       'view/admin-ts/src/api/rechargeRefund.ts','view/admin-ts/src/pages/finance/RechargeOrders.vue',

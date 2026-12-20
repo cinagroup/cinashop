@@ -7,6 +7,7 @@
     <el-alert v-if="!canView" type="warning" :closable="false" title="当前账号没有素材查看权限" />
     <el-alert v-else-if="!canManage" type="info" :closable="false" title="当前账号可查看素材；修改需要素材管理权限" />
     <template v-if="canView">
+      <StorageStatus v-if="canManage && permission('storage_status.manage')" :key="sessionVersion" />
       <el-card shadow="never" class="toolbar-card">
         <div class="toolbar">
           <el-select :model-value="state.query.pid" :disabled="controller.locked" aria-label="当前图片分类" @change="changeCategory">
@@ -63,6 +64,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { UploadRequestOptions } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
+import StorageStatus from '@/components/StorageStatus.vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAdminSession, getToken } from '@/utils/auth';
 import { apiAttachmentCategories, apiAttachmentCategoryCreate, apiAttachmentDelete, apiAttachmentList, apiAttachmentMove, apiAttachmentRename, apiAttachmentStorage, apiAttachmentUpload, type AttachmentItem } from '@/api/attachment';

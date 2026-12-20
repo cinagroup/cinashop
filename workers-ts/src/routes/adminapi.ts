@@ -680,6 +680,7 @@ adminapiRoutes.get("/config/storage", adminAuth, AttachmentController.adminStora
 adminapiRoutes.get("/config/storage/config", adminAuth, AttachmentController.adminStorageConfig);
 adminapiRoutes.get("/setting/config/storage/domain/:id", privateExactAdminRead, adminAuth, AdminStorageHistory.form);
 adminapiRoutes.post("/setting/config/storage/domain/:id", privateExactAdminWrite, adminAuth, AdminStorageHistory.update);
+adminapiRoutes.put("/setting/config/storage/status/:id", privateExactAdminWrite, adminAuth, AdminStorageHistory.status);
 adminapiRoutes.delete("/setting/config/storage/:id", privateExactAdminWrite, adminAuth, AdminStorageHistory.remove);
 adminapiRoutes.get("/setting/config/storage", privateExactAdminRead, adminAuth, AdminLegacyStorage.list);
 adminapiRoutes.get("/setting/config/storage/config", privateExactAdminRead, adminAuth, AdminLegacyStorage.config);

@@ -237,8 +237,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   for (const [key,handler] of sync) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
   const backupDownload = 'GET /adminapi/backup/download';
   expect(ledger.surfaces.admin.addedExecutable[backupDownload]).toBe('AdminDatabaseCatalog.download');
-  expect(additions).toHaveLength(567);
-  const beforeDownload = additions.filter(([key])=>key!==backupDownload);
+  const storageStatus = 'PUT /adminapi/setting/config/storage/status/:id';
+  expect(ledger.surfaces.admin.addedExecutable[storageStatus]).toBe('AdminStorageHistory.status');
+  expect(additions).toHaveLength(568);
+  const beforeStatus = additions.filter(([key])=>key!==storageStatus);
+  expect(beforeStatus).toHaveLength(567);
+  const beforeDownload = beforeStatus.filter(([key])=>key!==backupDownload);
   expect(beforeDownload).toHaveLength(566);
   const beforeSync = beforeDownload.filter(([key])=>!sync.has(key));
   expect(beforeSync).toHaveLength(564);

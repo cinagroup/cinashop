@@ -395,6 +395,9 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/backup/download'))
     .toMatchObject({line:63,target:'v1.system.SystemDatabackup/downloadFile'});
   expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/backup/download']).toBe('AdminDatabaseCatalog.download');
+  expect(lines[1881]).toContain("Route::put('config/storage/status/:id', 'v1.system.config.SystemStorage/status')");
+  expect(routes.admin.filter(row=>row.method==='PUT' && row.path==='/adminapi/setting/config/storage/status/:id'))
+    .toMatchObject([{line:1882,target:'v1.system.config.SystemStorage/status'}]);
   expect(lines[2143].trim()).toBe("Route::get('refresh_cache/cache', 'v1.system.log.Clear/refresh_cache')->option(['real_name' => '清除系统缓存']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/setting/city/clean_cache'))
     .toMatchObject({line:1806, target:'v1.other.CityArea/clean_cache'});

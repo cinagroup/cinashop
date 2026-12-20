@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
 import { systemAttachment as attachment, systemLog, systemStorage as storage } from '@/models/schema';
 import { normalizeOutRequestKey } from '@/services/out/OutIdempotency';
@@ -34,25 +34,29 @@ function validHost(value: string) {
     && !['localhost','local','internal','intranet','lan','onion'].includes(labels.at(-1)!);
 }
 
-async function lookup(db: DbClient, id: number, lock = false) {
-  if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) throw invalid();
-  const query = db.select({
+function projection() {
+  return {
     id: storage.id, name: storage.name, provider: storage.type, domain: storage.domain,
     ssl: storage.isSsl, active: storage.status, deleted: storage.isDelete, updated: storage.updateTime,
     version: sql<string>`xmin::text`,
     // Keep credentials, CNAME and other immutable fields out of the application projection.
     fixed: sql<string>`encode(sha256(convert_to(jsonb_build_array(${storage.accessKey}, ${storage.region},
       ${storage.cname}, ${storage.acl}, ${storage.addTime})::text, 'UTF8')), 'hex')`,
-  }).from(storage).where(eq(storage.id, id));
+  };
+}
+
+async function lookup(db: DbClient, id: number, lock = false) {
+  if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) throw invalid();
+  const query = db.select(projection()).from(storage).where(eq(storage.id, id));
   const [row] = await (lock ? query.for('update', { noWait:true }) : query);
   if (!row) throw new NotFoundException('历史存储不存在');
   return row;
 }
 type RecordImage = Awaited<ReturnType<typeof lookup>>;
 
-function eligible(row: RecordImage) {
+function eligible(row: RecordImage, active = 0) {
   if (row.deleted === 1) throw new NotFoundException('历史存储不存在');
-  if (row.deleted !== 0 || row.active !== 0 || ![2,3,4].includes(row.provider)
+  if (row.deleted !== 0 || row.active !== active || ![2,3,4].includes(row.provider)
     || ![0,1].includes(row.ssl) || !row.name.trim() || /[<>\p{Cc}\p{Cf}]/u.test(row.name)
     || (row.domain && !validHost(row.domain.toLowerCase()))) throw conflict();
 }
@@ -180,12 +184,112 @@ export function changeStorage(container: Container, actor: AdminAuthorityActor, 
     authorize(await loadAdminAuthorityLiveActor(tx, actor, grant), deleting);
     await assertAdminLegacyProductReadDeadline(tx, actor);
     return { id, request_id:requestId, replayed:prior.length !== 0, deleted:deleting, runtime_authority:false };
-  }).catch((error: unknown) => {
+  }).catch(storageWriteError);
+}
+
+function storageWriteError(error:unknown):never {
     let cause = error;
     for (let depth = 0; depth < 4 && cause && typeof cause === 'object'; depth++) {
       if ('code' in cause && cause.code === '42501') throw new ServiceUnavailableException('历史存储写入权限尚未就绪');
       cause = 'cause' in cause ? cause.cause : undefined;
     }
     throw error;
-  });
+}
+
+const statusGrant = 'storage_status.manage';
+function authorizeStatus(live: AdminAuthorityLiveActor) {
+  if (live.divisionId !== 0 || (live.level !== 0 && (!live.keys.has(statusGrant)
+    || !hasAdminPermission(live.keys, 'attachment.manage')))) throw denied();
+}
+
+// Status controls eligibility for domain maintenance and retirement. It has
+// no authority over ASSETS_BUCKET or the separate uploadType action.
+export function storageStatusList(container:Container, actor:AdminAuthorityActor, key:string, page:number) {
+  return adminReadSnapshot(container,async ({db})=>{
+    authorizeStatus(await loadAdminAuthorityReadActor(db,actor,statusGrant));
+    const scope = and(eq(storage.isDelete,0),inArray(storage.type,[2,3,4]));
+    const rows = await db.select({...projection(),
+      // The page is advisory. Always recheck under locks before writing.
+      blocked:sql<string | null>`CASE
+        WHEN EXISTS (SELECT FROM ${attachment} a WHERE a.image_type="system_storage"."type") THEN 'references'
+        WHEN "system_storage"."status"=1 THEN NULL
+        WHEN "system_storage"."domain"='' THEN 'missing_domain'
+        WHEN EXISTS (SELECT FROM ${storage} s WHERE s.is_delete=0 AND s.id<>"system_storage"."id"
+          AND lower(s.domain)=lower("system_storage"."domain")) THEN 'duplicate_domain'
+        WHEN EXISTS (SELECT FROM ${storage} s WHERE s.is_delete=0 AND s.id<>"system_storage"."id"
+          AND s.type="system_storage"."type" AND s.status<>0) THEN 'active_peer'
+        ELSE NULL END`,
+    }).from(storage).where(scope)
+      .orderBy(desc(storage.id)).limit(20).offset((page-1)*20);
+    const [total] = await db.select({count:sql<number>`count(*)::int`}).from(storage).where(scope);
+    const list = rows.map(({blocked,...row})=>{
+      if (![0,1].includes(row.active)) throw conflict();
+      eligible(row,row.active);
+      const next = 1-row.active;
+      const request_id = crypto.randomUUID();
+      const revision = signature(key,actor,'status',[request_id,row,next]);
+      return {id:row.id,type:row.provider,name:row.name,status:row.active,next,blocked,request_id,revision};
+    });
+    await assertAdminLegacyProductReadDeadline(db,actor);
+    return {page,limit:20,count:total.count,list,runtime_authority:false};
+  }).catch(adminAuthorityWriteError);
+}
+
+async function checkStatusScope(db:DbClient,row:RecordImage,next:number) {
+  await unused(db,row);
+  if (next !== 1) return;
+  if (!row.domain) throw conflict();
+  await available(db,row.id,row.domain.toLowerCase());
+  const [other] = await db.select({id:storage.id}).from(storage).where(and(ne(storage.id,row.id),
+    eq(storage.isDelete,0),eq(storage.type,row.provider),ne(storage.status,0))).limit(1);
+  if (other) throw conflict();
+}
+
+export function changeStorageStatus(container:Container,actor:AdminAuthorityActor,key:string,id:number,
+  requestId:string,revision:string,next:number) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(requestId)
+    || !/^[0-9a-f]{64}$/u.test(revision) || ![0,1].includes(next)) throw invalid();
+  const path = '/setting/config/storage/history/'+requestId;
+  const page = next ? '启用历史云存储记录' : '停用历史云存储记录';
+  const receipt = (row:RecordImage,previousTime:number) => {
+    const fields = {id,from:1-next,to:next,previousTime};
+    return JSON.stringify({...fields,signature:signature(key,actor,'saved-status',[requestId,revision,fields,row])});
+  };
+  return withAdminAuthorityWriteTx(container,actor,statusGrant,async (tx,live)=>{
+    authorizeStatus(live);
+    // The common Admin barrier serializes domain edits, deletions and status
+    // changes. Keep uploads out of the reference check and lock the provider's
+    // existing rows without requiring table-wide UPDATE on the imported catalog.
+    await tx.execute(sql`LOCK TABLE ONLY ${attachment} IN SHARE MODE NOWAIT`);
+    const before = await lookup(tx,id,true);
+    const journal = () => tx.select().from(systemLog).where(and(eq(systemLog.type,type),eq(systemLog.path,path))).limit(2);
+    const prior = await journal();
+    if (prior.length) {
+      const [log] = prior;
+      let previousTime:unknown;
+      try { previousTime = JSON.parse(log.action).previousTime; } catch { throw conflict(); }
+      if (prior.length !== 1 || log.adminId !== actor.id || log.page !== page || log.method !== 'PUT'
+        || log.storeId || log.merchantId || before.active !== next || typeof previousTime !== 'number'
+        || log.action !== receipt(before,previousTime)) throw conflict();
+    } else {
+      eligible(before,1-next);
+      if (revision !== signature(key,actor,'status',[requestId,before,next])) throw conflict();
+      await tx.execute(sql`SELECT count(*) FROM (SELECT id FROM ONLY ${storage}
+        WHERE type=${before.provider} ORDER BY id FOR UPDATE NOWAIT) locked`);
+      await checkStatusScope(tx,before,next);
+      const updated = Math.floor(Date.now()/1000);
+      const touched = await tx.update(storage).set({status:next,updateTime:updated})
+        .where(and(eq(storage.id,id),eq(storage.status,before.active),eq(storage.isDelete,0),
+          sql`xmin::text=${before.version}`)).returning({version:sql<string>`xmin::text`});
+      if (touched.length !== 1) throw conflict();
+      const expected = {...before,updated,active:next,version:touched[0].version};
+      const action = receipt(expected,before.updated);
+      await recordLegacyMutation(tx,{adminId:actor.id,type,path,method:'PUT',page,action});
+      if ((await journal()).length !== 1 || receipt(await lookup(tx,id),before.updated) !== action) throw conflict();
+      await checkStatusScope(tx,expected,next);
+    }
+    authorizeStatus(await loadAdminAuthorityLiveActor(tx,actor,statusGrant));
+    await assertAdminLegacyProductReadDeadline(tx,actor);
+    return {id,status:next,request_id:requestId,replayed:prior.length !== 0,runtime_authority:false};
+  }).catch(storageWriteError);
 }

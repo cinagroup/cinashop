@@ -5,6 +5,7 @@ import { systemStorage } from '@/models/schema';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { R2_IMAGE_TYPE } from '@/services/system/AttachmentService';
 import { ValidateException } from '@/utils/errors';
+import { prepareStatus } from './AdminStorageHistoryController';
 import { jsonOk } from '@/utils/json';
 
 type C = Context<{ Bindings: Env; Variables: AppVariables }>;
@@ -30,6 +31,7 @@ export function config(c: C) {
 
 export async function list(c: C) {
   const query = new URL(c.req.url).searchParams;
+  if (query.has('prepare_status')) return prepareStatus(c);
   for (const key of query.keys()) if (key !== 'page' && key !== 'limit') throw new ValidateException('存储列表查询参数无效');
   const page = positive(query.get('page'), 1), limit = positive(query.get('limit'), 20);
   const offset = (page - 1) * limit;

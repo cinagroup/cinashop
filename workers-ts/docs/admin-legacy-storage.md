@@ -8,7 +8,7 @@
 
 ## 云存储表单与历史域名
 
-[已签入的 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 1042、1054、1066、1078、1090 行分别对应按类型同步、创建表单、按记录切换状态、编辑域名表单和类型配置表单。第 1176 行的 saveType 以 GET 切换存储。旧域名 GET 要返回能提交修改的表单。历史列表的只读域名与当前私有 R2 绑定不能证明修改域名后如何处理存量对象、私有链接、绑定和回滚。[权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L94)允许读取 system_storage，没有配置写权限。第一百五十批按下述范围补入域名表单、域名保存与删除。创建、类型表单、配置保存、同步、状态和后端切换共七项仍待补。
+[已签入的 setting.js](../audit/pc-base-author-source-binding-20261028.json)第 1042、1054、1066、1078、1090 行分别对应按类型同步、创建表单、按记录切换状态、编辑域名表单和类型配置表单。第 1176 行的 saveType 以 GET 切换存储。旧域名 GET 要返回能提交修改的表单。历史列表的只读域名与当前私有 R2 绑定不能证明修改域名后如何处理存量对象、私有链接、绑定和回滚。[权限计划](../src/migrations/runtimeBusinessPrivilegePlan.ts#L94)允许读取 system_storage，没有配置写权限。第一百五十批按下述范围补入域名表单、域名保存与删除。第一百七十五批增加[历史空间启停](#启停历史空间)。创建和按类型保存、配置表单与提交、同步、后端切换共六项仍待补。
 
 ## 停用的历史云存储记录维护
 
@@ -27,3 +27,13 @@
 [迁移清单](../scripts/data-migration/manifest.ts#L196)将旧空间保留用于审计。为保留更正前的值，操作日志加密记录原始域名与原更新时刻，原删除标记固定为 0。密文绑定管理员、记录、动作与请求号，普通日志不显示旧域名。内部还原函数 `readPriorStorageFields` 需要写入当时的 APP_KEY 和对应日志上下文。未向 HTTP 开放还原接口。若原密钥或日志被清理，不能只凭现表恢复旧值。最大编号搭配 100 字节主机名的回执刚好占满 [255 字符](../migrations/0006a_embedded_schema_parity.sql#L262)，已用合成数据验证不会截断。
 
 [管理端 API](../../view/admin-ts/src/api/storageHistory.ts)校验操作地址和回执，删除前要求确认空间名。本次交付调用模块，现有素材库页面仍展示私有绑定。[合成联调](../test/admin-storage-history-http.test.ts)通过 Hono 和隔离数据库验证实际客户端、权限、过期版本、重复提交、触发器干扰及无外联。默认运行角色没有历史记录写权，权限不足返回 503。仅在隔离角色中验证列级写入，未改运行权限。启用前仍需验证 PG16 并发和写入角色，尤其是历史附件导入不能与维护并发。
+
+## 启停历史空间
+
+[路由清单](../audit/legacy-route-authority.json#L11743)第 1882 行的 PUT `/adminapi/setting/config/storage/status/:id` 指向 SystemStorage/status。[已签入的旧源码](../audit/pc-base-author-source-binding-20261028.json)中 setting.js 第 1064–1069 行的 storageStatusApi(id) 不传正文，安装表第 11508 行定义单独的 status 字段。第 1860 行的选择上传方式另指向 uploadType。未取得 status 的旧方法体及完整响应。以下按已有域名编辑、删除和列表实际使用的 0 与 1 处理，旧调用需补确认头。
+
+- [素材中心](../../view/admin-ts/src/pages/system/AttachmentLibrary.vue)的[管理历史存储空间](../../view/admin-ts/src/components/StorageStatus.vue)仅在操作人主动展开时加载。[客户端](../../view/admin-ts/src/api/storageStatus.ts)使用原列表 GET 加 `prepare_status=1` 和可选 page。平台普通管理员须同时有素材管理权和直接授予的 `storage_status.manage`。域名、删除和数字菜单均不授予此操作。每页 20 条，页码范围 1 至 501。只返回未删除的七牛、OSS 和 COS 记录，包括编号、类型、名称、当前状态、目标状态与操作凭证。blocked 为 null 或四个不可操作原因之一，分别为 references、missing_domain、duplicate_domain、active_peer。页面显示具体原因，写入时再次核对。原普通分页调用不变。
+- [处理器](../src/controllers/api/v1/AdminStorageHistoryController.ts)只接受空正文、无查询的 PUT。用户复述空间名称后，客户端用强 If-Match 传入版本，Idempotency-Key 传入 UUIDv4，X-Admin-Confirmed 取 `storage-status:记录编号:目标状态`。凭证绑定管理员、会话、操作、记录版本和目标。提供商密钥等字段仅在 SQL 内参与行摘要，不下发。会话变化丢弃迟到结果，操作失败先刷新核对。
+- [事务](../src/services/admin/AdminStorageHistory.ts)复核管理员权限，锁住已有同类型记录并阻止附件引用在检查期间变化。存在同类型附件时不允许修改。启用要求域名有效且没有同域名的其他未删除记录，同类型其他空间须全部停用。不会自动关闭其他空间。启用后拒绝编辑域名及删除，停用后允许重新申请原有表单。两种操作都只写 status 和 update_time。回执包含 id、status、request_id、replayed 及 runtime_authority=false。
+- 操作日志保存原状态、目标、原更新时间及结果签名。相同请求重放须与当前行和审计记录一致，不能因重试再次反转状态。版本过期、审计失败、权限撤销或行内容被触发器干扰时整体回滚。没有切换存储后端、读写远端对象或修改数据库授权。默认运行角色仍缺少历史表写权，此时返回 503。隔离角色只对 system_storage 的 status、update_time 两列取得写权。独立历史数据导入必须与维护错开，行锁不能阻止外部导入新空间。
+- [合成测试](../test/admin-storage-status-http.test.ts)覆盖真实后台路由、表单与状态互斥、权限和级别、幂等、数据库列权限及素材中心组件经 Axios 读写。没有验证托管 PG16 上的并发锁行为。

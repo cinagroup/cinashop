@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 921581, sha256: '5aaa7d7e2888f232de544efbdca75ee3efb3d5ff1d08661c75d3584fc432f6ba',
-    gitBlobSha1: 'd1b1dd2e48112d8838126817e0382f0a07574d6c',
+    bytes: 922593, sha256: 'f95453f8e61da604aabe8ef8f6d13d35af385f3974cedee164add59f6cd4949b',
+    gitBlobSha1: '728ed34c69a6c8aae8224527273e40d2a40ab927',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -93,6 +93,16 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     || login[0].availability !== 'executable') throw Error('SMS login client differs');
   report.calls = report.calls.filter(row => row !== login[0]);
   for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
+  const statusFile = 'view/admin-ts/src/api/storageStatus.ts';
+  const statusCalls = report.calls.filter(row=>row.source===statusFile);
+  if (report.frontendSources.filter(row=>row.file===statusFile).length!==1 || statusCalls.length!==2 ||
+    statusCalls[0].method!=='GET' || statusCalls[0].path!=='/setting/config/storage' ||
+    statusCalls[0].matchedHandler!=='AdminLegacyStorage.list' || statusCalls[1].method!=='PUT' ||
+    statusCalls[1].path!=='/setting/config/storage/status/:param' || statusCalls[1].matchedHandler!=='AdminStorageHistory.status' ||
+    statusCalls.some(row=>row.availability!=='executable')) throw Error('Storage status client differs');
+  report.calls = report.calls.filter(row=>row.source!==statusFile);
+  report.frontendSources = report.frontendSources.filter(row=>row.file!==statusFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const backupDownload = 'view/admin-ts/src/api/backupDownload.ts';
   const downloads = report.calls.filter(row=>row.source===backupDownload);
   if (report.frontendSources.filter(row=>row.file===backupDownload).length!==1 || downloads.length!==1 ||
