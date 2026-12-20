@@ -228,6 +228,14 @@ it('verifies every new executable Admin operation against the frozen authority a
       expect(physical[route.line - 1]).toBe(get
         ? 'adminapiRoutes.get("/ajcaptcha", privateExactAdminRead, AdminLoginCaptcha.challenge);'
         : 'adminapiRoutes.post("/ajcheck", privateExactAdminWrite, AdminLoginCaptcha.verify);');
+    } else if (key === 'POST /adminapi/mobile_login' || key === 'POST /adminapi/reset_pwd') {
+      const login=route.path==='/mobile_login';
+      expect(authority.surfaces.admin.filter(row=>row.method+' '+row.path===key))
+        .toMatchObject([login ? {line:34,target:'Login/mobileLogin'} : {line:36,target:'Login/resetPwd'}]);
+      expect(route.handler).toBe(login?'AdminPhoneAccess.login':'AdminPhoneAccess.reset');
+      expect(physical[route.line-1]).toBe(login
+        ? 'adminapiRoutes.post("/mobile_login", privateExactAdminWrite, AdminPhoneAccess.login);'
+        : 'adminapiRoutes.post("/reset_pwd", privateExactAdminWrite, AdminPhoneAccess.reset);');
     } else if (key === 'POST /adminapi/login/secure' || key === 'POST /adminapi/verify') {
       const secure = route.path === '/login/secure';
       expect(authority.surfaces.admin.filter(row => row.method + ' ' + row.path === key))
@@ -295,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('b0657cf8ea9750431860fc1016c750209b83a50c0f434fb37086cf8a146a956f');
+  expect(sha(prior)).toBe('0ac010a163273fd02fb06f8b71d0ef520d7ed0c9bf6e1b9121e63edfbe4b4272');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -309,6 +317,16 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:888,pathVariants:926,registered:926,executable:926,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const phoneSource='view/admin-ts/src/api/loginSms.ts';
+  const phoneCalls=current.calls.filter(row=>row.source===phoneSource && ['/mobile_login','/reset_pwd'].includes(row.path));
+  expect(phoneCalls).toStrictEqual([
+    {path:'/mobile_login',line:25,matchedHandler:'AdminPhoneAccess.login'},
+    {path:'/reset_pwd',line:26,matchedHandler:'AdminPhoneAccess.reset'},
+  ].map(row=>({...row,method:'POST',source:phoneSource,matchedRoute:row.path,registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>!phoneCalls.includes(row));
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:886,pathVariants:924,registered:924,executable:924,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const liveFile = 'view/admin-ts/src/api/liveCatalog.ts';

@@ -10,13 +10,15 @@ type Ref<T> = {value:T};
 type View = {
   ready: Ref<boolean>; code: Ref<string>; puzzle: Ref<{token:string;captchaType:string}|undefined>;
   form: {account:string;pwd?:string;password?:string}; formRef?:Ref<{validate():Promise<boolean>}>;
+  phone:Ref<string>; newPassword:Ref<string>; confirmPassword:Ref<string>;
+  choosePhone(mode:'login'|'reset'):void;
   smsCode:Ref<string>; finishSms():Promise<void>;
   submit():Promise<void>; handleLogin():Promise<void>; refresh():Promise<void>;
 };
 
 // Mount each SFC setup and its own API module. Only transport, navigation,
 // form validation and password submission are substituted.
-async function mount(surface:Surface, sms=false) {
+async function mount(surface:Surface, sms=false, access?:'login'|'reset') {
   const root=resolve(import.meta.dirname,'../../view/'+surface+'-ts');
   const local=createRequire(resolve(root,'package.json'));
   const {parse,compileScript}=local('@vue/compiler-sfc');
@@ -35,7 +37,13 @@ async function mount(surface:Surface, sms=false) {
   let malformed=false;
   async function send(path:string,data:Record<string,string>){
     calls.push({path,data});
-    if(path==='/is_captcha')return {is_captcha:true,captchaType:'imageCode',system_secure_type:sms?1:undefined};
+    if(path==='/is_captcha')return {is_captcha:true,captchaType:'imageCode',system_secure_type:sms?1:undefined,
+      phone_access:access?[access]:undefined};
+    if(access && path===(access==='login'?'/mobile_login':'/reset_pwd')) {
+      if(data.step==='send') return {accepted:true,secure_key:'00000000-0000-4000-8000-000000000004',expires_in:300};
+      return access==='login'?{token:'fixture',user_info:{id:9},menus:[],unique_auth:[],expires_time:Math.floor(Date.now()/1000)+60}
+        :{reset:true};
+    }
     if(sms && path==='/login/secure')return {phone:'138****8000',secure_key:'00000000-0000-4000-8000-000000000003'};
     if(sms && path==='/verify')return {sent:true,expires_in:300};
     if(sms && path==='/login')return {token:'fixture'};
@@ -130,4 +138,42 @@ it('clears the password before the SMS step and commits the session only after v
     expect(login).toHaveBeenCalledWith({token:'fixture'});
     expect(go).toHaveBeenCalledWith('/dashboard');
   } finally { close(); }
+});
+
+it.each(['login','reset'] as const)('uses the platform phone %s form with one challenge and distinct completion',async mode=>{
+  const {view,calls,login,go,submit,close}=await mount('admin',false,mode);
+  try {
+    const path=mode==='login'?'/mobile_login':'/reset_pwd';
+    view.choosePhone(mode);
+    expect(view.form.pwd).toBe('');
+    view.phone.value='13800138000';
+    view.code.value='003801';
+    await Promise.all([submit(),submit()]);
+    expect(calls.map(call=>call.path)).toEqual(['/is_captcha','/captcha_pro','/ajcheck',path]);
+    expect(calls[2].data.account).toBe('13800138000');
+    expect(calls[3].data).toEqual({step:'send',phone:'13800138000'});
+    expect(login).not.toHaveBeenCalled();
+    view.smsCode.value='008144';
+    const new_pwd='only-for-test-123';
+    if(mode==='reset') {
+      view.newPassword.value=new_pwd;
+      await view.finishSms();
+      expect(calls).toHaveLength(4);
+      view.confirmPassword.value=new_pwd;
+    }
+    await Promise.all([view.finishSms(),view.finishSms()]);
+    expect(calls.filter(call=>call.path===path)).toHaveLength(2);
+    expect(calls[4]).toEqual({path,data:{phone:'13800138000',step:'confirm',code:'008144',
+      secure_key:'00000000-0000-4000-8000-000000000004',...(mode==='reset'?{new_pwd,conf_pwd:new_pwd}:{})}});
+    if(mode==='reset') {
+      expect(view.newPassword.value).toBe('');
+      expect(view.confirmPassword.value).toBe('');
+      expect(view.smsCode.value).toBe('');
+      expect(login).not.toHaveBeenCalled();
+      expect(go).not.toHaveBeenCalled();
+    } else {
+      expect(login).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({token:'fixture'}));
+      expect(go).toHaveBeenCalledExactlyOnceWith('/dashboard');
+    }
+  } finally {close();}
 });

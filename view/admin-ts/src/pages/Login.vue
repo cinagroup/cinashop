@@ -17,21 +17,34 @@
           <img :src="loginLogo" :alt="siteName" class="login-logo" />
           <h1 class="title">{{ siteName }} 管理后台</h1>
           <el-form v-if="sms" @submit.prevent="finishSms">
-            <p role="status">验证码已发送至 {{ sms.phone }}，请在 5 分钟内输入。</p>
+            <p v-if="sms.action" role="status">若 {{ sms.phone }} 已获授权，将收到短信验证码。请在 5 分钟内输入。</p>
+            <p v-else role="status">验证码已发送至 {{ sms.phone }}，请在 5 分钟内输入。</p>
             <el-form-item>
               <el-input v-model="smsCode" aria-label="六位短信验证码" placeholder="六位短信验证码"
                 :disabled="loading" maxlength="6" inputmode="numeric" autocomplete="one-time-code" size="large" />
             </el-form-item>
-            <el-button type="primary" native-type="submit" size="large" class="submit-btn" :loading="loading">验证并登录</el-button>
+            <template v-if="sms.action === 'reset'">
+              <el-form-item><el-input v-model="newPassword" type="password" autocomplete="new-password"
+                aria-label="新密码" placeholder="新密码，至少 12 个字符" :disabled="loading" size="large" /></el-form-item>
+              <el-form-item><el-input v-model="confirmPassword" type="password" autocomplete="new-password"
+                aria-label="确认新密码" placeholder="确认新密码" :disabled="loading" size="large" /></el-form-item>
+            </template>
+            <el-button type="primary" native-type="submit" size="large" class="submit-btn" :loading="loading">
+              {{ sms.action === "reset" ? "验证并重置密码" : "验证并登录" }}
+            </el-button>
             <el-button link :disabled="loading" @click="refresh">返回账号登录</el-button>
           </el-form>
-          <el-form v-else :model="form" @keyup.enter="handleLogin">
-            <el-form-item>
+          <el-form v-else :model="form" @submit.prevent @keyup.enter="handleLogin">
+            <el-form-item v-if="phoneMode">
+              <el-input v-model="phone" :disabled="loading" placeholder="管理员绑定的手机号" size="large"
+                aria-label="管理员绑定的手机号" inputmode="tel" maxlength="11" autocomplete="tel" />
+            </el-form-item>
+            <el-form-item v-else>
               <el-input v-model="form.account" placeholder="账号" size="large" maxlength="64">
                 <template #prefix><el-icon><User /></el-icon></template>
               </el-input>
             </el-form-item>
-            <el-form-item>
+            <el-form-item v-if="!phoneMode">
               <el-input
                 v-model="form.pwd"
                 type="password"
@@ -70,10 +83,15 @@
               :loading="loading"
               @click="handleLogin"
             >
-              {{ requireSms ? "验证密码并发送短信" : "登录" }}
+              {{ phoneMode ? (phoneMode === "reset" ? "发送重置验证码" : "发送登录验证码") : requireSms ? "验证密码并发送短信" : "登录" }}
             </el-button>
           </el-form>
-          <p class="hint">请使用管理员账号登录</p>
+          <div v-if="phoneActions.length && !sms" class="phone-actions">
+            <el-button v-if="phoneMode" link :disabled="loading" @click="choosePhone()">账号登录</el-button>
+            <el-button v-if="phoneMode!=='login' && phoneActions.includes('login')" link :disabled="loading" @click="choosePhone('login')">短信登录</el-button>
+            <el-button v-if="phoneMode!=='reset' && phoneActions.includes('reset')" link :disabled="loading" @click="choosePhone('reset')">忘记密码</el-button>
+          </div>
+          <p v-else-if="!sms" class="hint">请使用管理员账号登录</p>
         </div>
       </div>
     </div>
@@ -81,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { sendLoginSms, completeLoginSms } from "@/api/loginSms";
+import { sendLoginSms, completeLoginSms, requestPhoneCode, confirmPhoneLogin, resetPhonePassword, type PhoneMode } from "@/api/loginSms";
 import { loginCaptchaMode, getPuzzle, verifyPuzzle, type Puzzle } from "@/api/loginCaptcha";
 import { onBeforeUnmount, onMounted, ref, reactive } from "vue";
 import { useRouter } from "vue-router";
@@ -110,7 +128,15 @@ onMounted(async () => {
 });
 
 const requireSms = ref(false);
-const sms = ref<Awaited<ReturnType<typeof sendLoginSms>>>();
+const phoneActions=ref<PhoneMode[]>([]), phoneMode=ref<PhoneMode>(), phone=ref("");
+const newPassword=ref(""), confirmPassword=ref("");
+const sms = ref<Awaited<ReturnType<typeof sendLoginSms>> & {action?:PhoneMode}>();
+function choosePhone(action?:PhoneMode) {
+  if(loading.value || (action && !phoneActions.value.includes(action))) return;
+  form.pwd="";
+  phone.value="";
+  phoneMode.value=action;
+}
 const smsCode = ref("");
 const ready = ref(false);
 const policyError = ref("");
@@ -123,6 +149,9 @@ onBeforeUnmount(() => controller.abort());
 let clientUid = "";
 async function refresh() {
   sms.value = undefined;
+  phoneMode.value=undefined;
+  phoneActions.value=[];
+  phone.value=newPassword.value=confirmPassword.value="";
   smsCode.value = "";
   ready.value = false;
   loading.value = true;
@@ -131,7 +160,14 @@ async function refresh() {
   offset.value = 0;
   policyError.value = "";
   try {
-    const mode = await loginCaptchaMode(signal, enabled => { requireSms.value = enabled; });
+    const mode = await loginCaptchaMode(signal, (enabled,actions) => {
+      requireSms.value = enabled;
+      if(actions!==undefined) {
+        if(enabled || !Array.isArray(actions) || actions.some(k=>k!=="login" && k!=="reset"))
+          throw Error("手机验证设置无效");
+        phoneActions.value=actions;
+      }
+    });
     if (mode !== "off") {
       clientUid = crypto.randomUUID();
       puzzle.value = await getPuzzle(clientUid, signal, mode);
@@ -150,7 +186,20 @@ async function finishSms() {
   if (!/^\d{6}$/.test(smsCode.value)) return ElMessage.error("请输入六位短信验证码");
   loading.value = true;
   try {
-    const result = await completeLoginSms(sms.value.account, sms.value.secure_key, smsCode.value, signal);
+    const {action,account,secure_key}=sms.value;
+    if(action==="reset") {
+      if([...newPassword.value].length<12 || new TextEncoder().encode(newPassword.value).length>72 ||
+        !newPassword.value.trim() || newPassword.value!==confirmPassword.value)
+        return ElMessage.error("新密码须至少12字符、最多72字节，且两次一致");
+      await resetPhonePassword(account,secure_key,smsCode.value,newPassword.value,confirmPassword.value,signal);
+      if(signal.aborted) return;
+      form.pwd="";
+      ElMessage.success("密码已重置，请使用账号和新密码登录");
+      await refresh();
+      return;
+    }
+    const result = action==="login" ? await confirmPhoneLogin(account,secure_key,smsCode.value,signal)
+      : await completeLoginSms(account,secure_key,smsCode.value,signal);
     if (signal.aborted) return;
     authStore.acceptLogin(result);
     ElMessage.success("登录成功");
@@ -166,12 +215,21 @@ async function finishSms() {
 
 async function handleLogin() {
   if (!ready.value || loading.value) return;
-  const { account, pwd } = form;
-  if (!account.trim() || !pwd) return ElMessage.error("请输入账号和密码");
+  const action=phoneMode.value, account=action ? phone.value : form.account, pwd=form.pwd;
+  if(action && (!puzzle.value || !/^1[3-9]\d{9}$/.test(account))) return ElMessage.error("请输入管理员绑定的手机号");
+  if (!action && (!account.trim() || !pwd)) return ElMessage.error("请输入账号和密码");
   loading.value = true;
   try {
     const proof = puzzle.value ? await verifyPuzzle(clientUid, puzzle.value.token, account, puzzle.value.captchaType === "imageCode" ? code.value : offset.value, signal) : undefined;
     if (signal.aborted) return;
+    if(action && proof) {
+      const result=await requestPhoneCode(action,account,proof,signal);
+      if(signal.aborted) return;
+      sms.value=result;
+      puzzle.value=undefined;
+      return;
+    }
+    if(action) throw Error("请重新完成验证");
     if (requireSms.value) {
       form.pwd = "";
       sms.value = await sendLoginSms(account.trim(), pwd, signal, proof);
@@ -192,6 +250,7 @@ async function handleLogin() {
 </script>
 
 <style scoped>
+.phone-actions { display:flex; justify-content:space-between; margin-top:14px; }
 .image-code { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; }
 .image-code .el-input { flex: 1 0 110px; }
 .image-code img { max-width: 100%; height: auto; border-radius: 6px; }

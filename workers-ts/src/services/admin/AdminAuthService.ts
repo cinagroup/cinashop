@@ -9,6 +9,7 @@
  *   - dashboard: 今日销售额/订单/用户/访问 (4 卡片统计)
  */
 import type { systemAdmin } from "@/models/schema";
+import { AdminPhoneAccess } from "./AdminPhoneAccess";
 import { AdminLoginSms, adminLoginSmsRequired } from "./AdminLoginSms";
 import type { Container } from "@/lib/di";
 import type { Env } from "@/env";
@@ -49,6 +50,11 @@ export class AdminAuthService {
     return this.issue(await sms.consume(account, key, code));
   }
 
+  async mobile(phone:string,key:string,code:string,request:Request) {
+    const access=new AdminPhoneAccess(this.container,this.env,request,'login',phone,key);
+    return this.issue(await access.confirm(code),true);
+  }
+
   private async checkPassword(account: string, password: string) {
     if (!account || !password) throw new ValidateException("请输入账号和密码");
 
@@ -66,7 +72,7 @@ export class AdminAuthService {
     return admin;
   }
 
-  private async issue(admin: typeof systemAdmin.$inferSelect) {
+  private async issue(admin: typeof systemAdmin.$inferSelect, loginRecorded = false) {
     // JWT (type='admin')
     const { token, exp } = await createToken(admin.id, "admin", md5(admin.pwd), this.env.APP_KEY);
     await setTokenBucket(
@@ -76,7 +82,7 @@ export class AdminAuthService {
     );
 
     // 更新登录信息
-    await this.container.systemAdminDao.update(admin.id, {
+    if (!loginRecorded) await this.container.systemAdminDao.update(admin.id, {
       lastTime: Math.floor(Date.now() / 1000),
       loginCount: admin.loginCount + 1,
     });

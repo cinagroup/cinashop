@@ -293,6 +293,7 @@ import * as AdminFullGift from "@/controllers/api/v1/AdminFullGiftController";
 import * as AdminWechatContentController from "@/controllers/api/v1/AdminWechatContentController";
 import * as AdminWechatQrcodeController from "@/controllers/api/v1/AdminWechatQrcodeController";
 import * as AdminLegacyRuntimeController from "@/controllers/api/v1/AdminLegacyRuntimeController";
+import * as AdminPhoneAccess from '@/controllers/api/v1/AdminPhoneAccessController';
 import * as AdminLiveCatalog from '@/controllers/api/v1/AdminLiveCatalogController';
 import * as AdminLiveGoodsReview from '@/controllers/api/v1/AdminLiveGoodsReviewController';
 import * as WechatLiveController from "@/controllers/api/v1/WechatLiveController";
@@ -349,6 +350,8 @@ for (const path of ['/product/generate_attr/*', '/product/product/:id', '/produc
 }
 // ─── 登录 (无 auth) ─────────────────────────────────────────
 adminapiRoutes.post("/login", AdminController.adminLogin);
+adminapiRoutes.post("/mobile_login", privateExactAdminWrite, AdminPhoneAccess.login);
+adminapiRoutes.post("/reset_pwd", privateExactAdminWrite, AdminPhoneAccess.reset);
 adminapiRoutes.post("/login/secure", privateExactAdminWrite, AdminController.loginSecure);
 adminapiRoutes.post("/verify", privateExactAdminWrite, AdminController.loginVerify);
 adminapiRoutes.get("/login/info", privateExactAdminRead, AdminLoginBranding.info);

@@ -359,6 +359,14 @@ it('checks the original action labels against the archived Admin source as well 
   const service = JSON.parse(decoder.decode(read('audit/admin-profile-source-binding-20261025.json')))
     .PHP_sources.find((entry: { file: string }) => entry.file === 'app/services/system/admin/SystemAdminServices.php');
   expect(sha(Buffer.from(service.raw_utf8))).toBe('968cde386e8c74721de5ab32bf860dbadd16c60d0ed5a87652fb7f12322c9998');
+  expect(service.raw_utf8.split('\n')[71]).toContain('phoneByAdmin($account, $adminType)');
+  expect(service.raw_utf8.split('\n').slice(443,450).join('\n')).toContain('$adminInfo->pwd = $this->passwordHash($newPwd)');
+  for(const [line,path,target,label,handler] of [
+    [34,'mobile_login','mobileLogin','短信登录','login'],[36,'reset_pwd','resetPwd','短信重置密码','reset'],
+  ] as const) {
+    expect(lines[line-1].trim()).toBe(`Route::post('${path}', 'Login/${target}')->name('${target}')->option(['real_name' => '${label}']);`);
+    expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/'+path]).toBe('AdminPhoneAccess.'+handler);
+  }
   const secure = service.raw_utf8.split('\n').slice(111,124).join('\n');
   expect(secure).toContain('verifyLogin($account, $password, false, 1, true)');
   expect(secure).toContain("compact('phone', 'secure_key')");

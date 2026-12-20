@@ -59,9 +59,9 @@
       "chunkEntriesSha256": "0970a0f5c0c09f6c8f014179857ba192da76448703a521192a453d868e556e9f",
       "file": "view/admin-ts/src/pages/Login.vue",
       "current": {
-        "bytes": 11234,
-        "sha256": "427d33ae4d668dfd24c3d04a24a3f992c0ae9244166b7ebf64f20200682543e8",
-        "gitBlobSha1": "72ef665c0cb3940747aaaa399aed8e6b05033c62"
+        "bytes": 15015,
+        "sha256": "30cd27c17db00fe646572a09fa4f31b85498574a47bc7857cb78ea303dac0e11",
+        "gitBlobSha1": "32f0ce6fe2a44791c7f3a039e5d9b4c9f6818c33"
       },
       "predecessor": {
         "bytes": 6264,
@@ -71,52 +71,67 @@
       "inverseEdits": [
         {
           "offset": 812,
-          "afterBytes": 766,
+          "afterBytes": 308,
           "beforeUtf8": "          <el-form :model=\"form\" @keyup.enter=\"handleLogin\">\n"
         },
         {
-          "offset": 2218,
+          "offset": 1147,
+          "afterBytes": 1564,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2935,
+          "afterBytes": 45,
+          "beforeUtf8": "            <el-form-item>\n"
+        },
+        {
+          "offset": 3342,
           "afterBytes": 1283,
           "beforeUtf8": ""
         },
         {
-          "offset": 3524,
+          "offset": 4648,
           "afterBytes": 33,
           "beforeUtf8": ""
         },
         {
-          "offset": 3728,
-          "afterBytes": 74,
+          "offset": 4852,
+          "afterBytes": 164,
           "beforeUtf8": "              登录\n"
         },
         {
-          "offset": 3995,
-          "afterBytes": 223,
+          "offset": 5062,
+          "afterBytes": 609,
+          "beforeUtf8": "          <p class=\"hint\">请使用管理员账号登录</p>\n"
+        },
+        {
+          "offset": 5757,
+          "afterBytes": 296,
           "beforeUtf8": "import { onMounted, ref, reactive } from \"vue\";\n"
         },
         {
-          "offset": 5058,
-          "afterBytes": 1156,
+          "offset": 6893,
+          "afterBytes": 1850,
           "beforeUtf8": "async function handleLogin() {\n  if (!form.account || !form.pwd) return ElMessage.error(\"请输入账号和密码\");\n"
         },
         {
-          "offset": 6246,
-          "afterBytes": 174,
+          "offset": 8775,
+          "afterBytes": 886,
           "beforeUtf8": "    await authStore.login(form.account, form.pwd);\n"
         },
         {
-          "offset": 6506,
-          "afterBytes": 969,
+          "offset": 9747,
+          "afterBytes": 1428,
           "beforeUtf8": ""
         },
         {
-          "offset": 7545,
+          "offset": 11245,
           "afterBytes": 21,
           "beforeUtf8": ""
         },
         {
-          "offset": 7639,
-          "afterBytes": 569,
+          "offset": 11339,
+          "afterBytes": 650,
           "beforeUtf8": ""
         }
       ],
@@ -2258,9 +2273,9 @@
       "chunkEntriesSha256": "2049451d313fb85227aea947d7d2f0f35df88a9d07dfc0ed43bd535db9c02639",
       "file": "workers-ts/src/services/admin/AdminAuthService.ts",
       "current": {
-        "bytes": 4178,
-        "sha256": "3bf5fea906de2333b0f6b472157741e8a0239cb5c2058b15cfe01be908568aa7",
-        "gitBlobSha1": "b16b4cb52d504da68935d2dbade5dfec41fad837"
+        "bytes": 4497,
+        "sha256": "e1cc9b1bc4932b5eb3746a5356b2c8d1b3c5cf0c29773d07c8377297c68bee3e",
+        "gitBlobSha1": "0cb6b6a4f966f2a04b597e52e449fa530cd216b6"
       },
       "predecessor": {
         "bytes": 3516,
@@ -2270,18 +2285,23 @@
       "inverseEdits": [
         {
           "offset": 323,
-          "afterBytes": 124,
+          "afterBytes": 179,
           "beforeUtf8": ""
         },
         {
-          "offset": 1273,
-          "afterBytes": 716,
+          "offset": 1328,
+          "afterBytes": 937,
           "beforeUtf8": "  async login(account: string, password: string): Promise<{\n    token: string;\n    expires_time: number;\n    user_info: Record<string, unknown>;\n    unique_auth: string[];\n    menus: unknown[];\n    logo: string;\n    logo_square: string;\n    version: string;\n  }> {\n"
         },
         {
-          "offset": 2767,
-          "afterBytes": 87,
+          "offset": 3043,
+          "afterBytes": 110,
           "beforeUtf8": ""
+        },
+        {
+          "offset": 3466,
+          "afterBytes": 79,
+          "beforeUtf8": "    await this.container.systemAdminDao.update(admin.id, {\n"
         }
       ]
     },

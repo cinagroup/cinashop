@@ -118,13 +118,19 @@ function stageInputs(stage: string) {
     }
     if (file === smsLogin) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior SMS login client');
-      verifyMembershipImage(bytes, { bytes: 1263, sha256: '8375e0e7463ace49caf13058fa12143ad0b755cefd6676c0e6e8fdd0b4d6bd73',
+      verifyMembershipImage(bytes, { bytes: 3021, sha256: 'b76420726be5f34ec02e252f4cdcad3acde4a574f95aada8253223748d77edbe',
+        gitBlobSha1: '76c8854ae42b439903cb45132390e0fe5a74c49d' });
+      verifyMembershipImage(bytes.subarray(0,1263), { bytes: 1263, sha256: '8375e0e7463ace49caf13058fa12143ad0b755cefd6676c0e6e8fdd0b4d6bd73',
         gitBlobSha1: '0b02b129f55003d835ccff28544e2b2d3f2fd559' });
       continue;
     }
     if (file === captchaClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior login puzzle client');
-      verifyMembershipImage(bytes, { bytes: 2690, sha256: '0fa5b697278dad8b8672d2bca39011fc7e53d40e9702fd57e92b42d2aa8082aa',
+      verifyMembershipImage(bytes, { bytes: 2753, sha256: '82dbbd3c082db456054145ae2af223c99d34db0eafbbf68d130cc709b2c4980a',
+        gitBlobSha1: 'aa94d407c8a6718de931fc4231bab1888f3a4990' });
+      const oldPolicy=Buffer.from(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes).replace(', actions: unknown','')
+        .replace('; phone_access?: unknown','').replace(', policy.phone_access',''));
+      verifyMembershipImage(oldPolicy, { bytes: 2690, sha256: '0fa5b697278dad8b8672d2bca39011fc7e53d40e9702fd57e92b42d2aa8082aa',
         gitBlobSha1: '2fcce4e7594673574c5ac7d5177fb8aef458745f' });
       continue;
     }

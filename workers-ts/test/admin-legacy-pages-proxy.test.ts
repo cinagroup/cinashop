@@ -20,7 +20,7 @@ afterEach(()=>vi.restoreAllMocks());
 
 const routes = [
   'GET /export/memberCard/87','POST /user/member_batch/save/0',
-  'POST /login/secure','POST /verify',
+  'POST /login/secure','POST /verify','POST /mobile_login','POST /reset_pwd',
   'POST /is_captcha','GET /ajcaptcha','GET /captcha_pro','POST /ajcheck',
   'GET /setting/city/add/0','GET /setting/city/8/edit','POST /setting/city/save','DELETE /setting/city/del/8',
   'POST /setting/config/upload','GET /setting/config/storage/domain/4','POST /setting/config/storage/domain/4',

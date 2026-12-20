@@ -8,7 +8,7 @@ const WORKERS_API = "https://cinashop-api.cinagroup.workers.dev";
 // reviewed method and complete path, leaving modern aliases and sockets alone.
 const legacyOperations = new Set([
   "POST /user/member_batch/save/0",
-  "POST /login/secure", "POST /verify",
+  "POST /login/secure", "POST /verify", "POST /mobile_login", "POST /reset_pwd",
   "POST /is_captcha", "GET /ajcaptcha", "GET /captcha_pro", "POST /ajcheck",
   "GET /setting/config/storage",
   "POST /setting/city/save", "POST /setting/config/upload",

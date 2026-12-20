@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 926392, sha256: 'e68d687f045f25373ff31e0639652dcca54188111f4168549c28e9a249399600',
-    gitBlobSha1: '3007e74c62c7a794eeda97399d70f57461940d87',
+    bytes: 927319, sha256: 'f3224f26caa652f8aa9e8d0c8d4ac22a804bfa251f474bb7037e22e7007de549',
+    gitBlobSha1: 'afd6738f641e66f4056afcc436d71d2a34217c4c',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -166,11 +166,11 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   if (report.frontendSources.filter(row=>row.file===loginSms).length!==1
     || smsSteps.some(row=>row.method!=='POST'||row.availability!=='executable')
     || smsSteps.map(row=>row.path+'='+row.matchedHandler).join(',')!==
-      '/login/secure=AdminController.loginSecure,/verify=AdminController.loginVerify,/login=AdminController.adminLogin')
+      '/login/secure=AdminController.loginSecure,/verify=AdminController.loginVerify,/login=AdminController.adminLogin,/mobile_login=AdminPhoneAccess.login,/reset_pwd=AdminPhoneAccess.reset')
     throw Error('Admin SMS verification client differs');
   report.calls=report.calls.filter(row=>row.source!==loginSms);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==loginSms);
-  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=3;
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=5;
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   const handlers = report.calls.filter(row=>row.source===captchaClient).map(row=>row.matchedHandler);
   const policies = report.backend.registeredRoutes.filter(row=>row.path==='/is_captcha');

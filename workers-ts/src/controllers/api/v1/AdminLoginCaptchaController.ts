@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { enabledPhoneActions } from '@/services/admin/AdminPhoneAccess';
 import { adminLoginSmsRequired } from '@/services/admin/AdminLoginSms';
 import { adminPuzzle } from '@/services/auth/LoginPuzzle';
 import { ValidateException } from '@/utils/errors';
@@ -25,6 +26,8 @@ export function loginCaptchaHandlers(puzzle: typeof adminPuzzle) {
     validate(c);
     const mode = puzzle.mode(c.env);
     const policy = mode==='imageCode' ? {is_captcha:true,captchaType:mode} : {is_captcha:mode!=='off'};
+    const actions = puzzle===adminPuzzle ? enabledPhoneActions(c.env) : [];
+    if(actions.length) return jsonOk(c,{...policy,phone_access:actions});
     return jsonOk(c, puzzle === adminPuzzle && adminLoginSmsRequired(c.env)
       ? {...policy, system_secure_type: 1} : policy);
   }

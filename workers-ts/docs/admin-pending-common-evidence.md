@@ -10,7 +10,7 @@
 
 | 数量 | 旧动作 | 已知事实与需要补的证据 |
 | ---: | --- | --- |
-| 8 | GET `login/info`、`ajcaptcha`、`captcha_pro`，POST `ajcheck`、`login/secure`、`mobile_login`、`reset_pwd`、`verify` | [旧请求](../test/fixtures/php-admin-source/src/api/common.js)只给出滑块验证的方法和透传参数。已接入登录页展示、滑块、[图片验证码](#平台和供应商登录图片验证码)。已接入[密码和短信双重验证](#后台密码和短信双重验证)。免密登录的号码归属、重置后的令牌失效范围仍需确认。不能直接复用已登录的个人资料读写，也不能跳过挑战。 |
+| 8 | GET `login/info`、`ajcaptcha`、`captcha_pro`，POST `ajcheck`、`login/secure`、`mobile_login`、`reset_pwd`、`verify` | [旧请求](../test/fixtures/php-admin-source/src/api/common.js)只给出滑块验证的方法和透传参数。已接入登录页展示、滑块、[图片验证码](#平台和供应商登录图片验证码)。已接入[密码和短信双重验证](#后台密码和短信双重验证)。第 181 批补入[短信登录与密码重置](#管理员短信登录与重置密码)，独立授权且不跳过验证码。 |
 | 2 | GET `index`、`r` | 旧清单第 51 和 53 行目标为 Test/index 和 Test/rule。方法名称不足以确认响应、可访问环境或已退役。 |
 | 2 | GET `jnotice`、`menusList` | [消息调用](../test/fixtures/php-admin-source/src/api/common.js#L44)是无参数读取，未给出消息分组、已读范围和角色过滤。Common/menusList 与 SystemMenus/menus 的目标不同，缺少可对照的树字段、选项范围和调用方样本。 |
 | 10 | GET `auth`、`check_auth`、`crmeb_copyright`、`crmeb_order/:orderId`、`crmeb_product`、`crmeb_verify`，POST `auth_apply`、`crmeb_login`、`crmeb_order`、`crmeb_pay` | 商业授权与服务商交易缺站点主体、授权范围、服务商订单归属、签名和回执合同。后台登录、公开展示配置、商城订单均不能代替服务商授权。未发起真实请求。 |
@@ -75,5 +75,22 @@
 * 迁移端由 Worker 绑定 `ADMIN_LOGIN_SMS=required` 显式启用。未设置或 `off` 保留原密码流程，其他值拒绝。未自动读取旧库开关，迁移原先启用双重验证的站点需要同步该策略。策略接口 `POST /adminapi/is_captcha` 开启时另返 `system_secure_type: 1`。[登录页](../../view/admin-ts/src/pages/Login.vue)和[客户端](../../view/admin-ts/src/api/loginSms.ts)只在内存中保留挑战。供应商登录独立。
 * [入口](../src/controllers/api/v1/AdminController.ts)三步均要求 JSON，限制 4096 字节，按来源和账号限流。第一步 `POST /adminapi/login/secure` 只收 account 和 pwd，按当前策略一次消费滑块或图片证明，校验平台管理员密码，返回前三后四的脱敏号码和随机 secure_key。仅限启用、未删除、无关联租户的管理员，需要已绑定手机。挑战 120 秒内有效。
 * `POST /adminapi/verify` 只收 account 和 secure_key。原子取删密码证明，复核绑定，不接受外传手机号。[发送服务](../src/services/admin/AdminLoginSms.ts)复用[短信额度](../src/services/admin/AdminSmsBudget.ts)，在事务内锁定、复核当前身份并写脱敏审计记录。提交后使用已有阿里云签名通道同步发送一次，要求显式配置 ALIYUN_SMS_VERIFICATION_TEMPLATE_CODE 和原有短信服务凭据。服务商接受后记录 100，失败记 130。未确认结果不自动重发。服务商接受不证明用户收到短信，后续缓存故障也无法撤销发送。成功返回 sent 和剩余有效秒数 expires_in。
-* `POST /adminapi/login` 和 `POST /api/admin/login` 同时强制收 account、secure_key、六位字符串 code。两个阶段的证明分开存放，Redis 中仅存 HMAC 摘要及期限，绑定随机键、来源、浏览器、验证码策略、账号、管理员、密码散列和手机。短信码最长 300 秒，一次尝试，错码须重来。通过后才签发后台令牌、记录登录并读取菜单。未提供 `mobile_login` 或 `reset_pwd`，不能凭单一手机号码换取登录令牌。
+* `POST /adminapi/login` 和 `POST /api/admin/login` 同时强制收 account、secure_key、六位字符串 code。两个阶段的证明分开存放，Redis 中仅存 HMAC 摘要及期限，绑定随机键、来源、浏览器、验证码策略、账号、管理员、密码散列和手机。短信码最长 300 秒，一次尝试，错码须重来。通过后才签发后台令牌、记录登录并读取菜单。此双重验证策略启用时，同时关闭下述短信登录和重置入口。
 * [合成 HTTP 与数据库测试](../test/admin-login-sms-http.test.ts)执行真实 bcrypt、PGlite 查询和短信签名，替换外部 HTTP、Redis 和令牌桶。[登录页面测试](../test/login-image-client.test.ts)覆盖图片码后继续短信、密码清除与最终会话写入。未访问真实账号或发送短信。
+
+## 管理员短信登录与重置密码
+
+[旧路由和服务快照](../audit/admin-profile-source-binding-20261025.json)中 `route/admin.php` 第 34、36 行为 Login/mobileLogin 和 Login/resetPwd。`SystemAdminServices.php` 第 64 至 94、136 至 138 行按手机查管理员并执行登录，第 444 至 450 行按手机重设密码散列。未取得旧控制器的完整请求、发码流程和回包。下面是[登录页](../../view/admin-ts/src/pages/Login.vue)和[两条入口](../src/controllers/api/v1/AdminPhoneAccessController.ts)采用的迁移合同。
+
+**启用范围**。默认关闭。Worker 私有绑定 `ADMIN_PHONE_ACCESS` 为 JSON 数组，每一项依次为管理员数字编号、账号、已独立核验的绑定手机号和用途（`login`、`reset` 或 `both`）。编号、账号和号码分别唯一。格式错误或重复时整组关闭。不能仅凭历史导入的手机号启用。要求已配置图片码或滑块、Redis、登录限流和原有短信服务。`ADMIN_LOGIN_SMS=required` 优先，两条手机路径都不可用。`is_captcha` 只向平台登录页返回可用用途，不返回名单。仅匹配未删除、已启用、非事业部、无租户关联的唯一平台管理员。资料修改不自动扩展授权。
+
+| POST 路径 | 申请短信 | 核验成功 |
+| --- | --- | --- |
+| `/adminapi/mobile_login` | `step=send` 和 `phone` | `step=confirm`、`phone`、`secure_key`、`code`。写入登录次数、时间和审计，返回常规管理员会话、权限和菜单 |
+| `/adminapi/reset_pwd` | 同上，用途与登录隔离 | 确认字段另加 `new_pwd`、`conf_pwd`。只更新密码和审计，返回 `reset=true`，需重新登录 |
+
+[验证服务](../src/services/admin/AdminPhoneAccess.ts)使用来源及账号限流、同源后台校验、无缓存和严格 JSON 输入。首次请求消费与号码绑定的 `X-Login-Captcha`。有效格式的请求统一返回 `accepted=true`、随机 `secure_key` 和 `expires_in=300`。后台通过 waitUntil 复核身份、锁定短信额度并记录脱敏发送信息，事务外向原有模板通道尝试一次。受理不代表已发送或收到。号码不符、超额、发送或缓存失败不产生有效证明，不自动重发。
+
+Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来源、浏览器、验证码策略、管理员行及版本。核验原子取删，一次试码。数据库写入前加锁复核身份和期限。密码至少 12 个字符、最多 72 字节，两次输入必须一致，不能沿用原密码。使用 bcrypt 成本 12，改密后[管理员鉴权](../src/middleware/admin-auth.ts)会拒绝原密码版本的 JWT，之前的待用验证码也不能使用。旧令牌桶按自身期限清理。数据库审计和业务变化同事务提交，后续令牌存储失败不会撤销已经记录的登录事件。
+
+见[隔离 HTTP 测试](../test/admin-phone-access-http.test.ts)与[登录组件测试](../test/login-image-client.test.ts)。未启用任何实际账号，未发送真实短信，未验证托管部署下后台任务的实际投递时延。

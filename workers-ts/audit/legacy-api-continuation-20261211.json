@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "daf1769ee3aff705ad234e2d933e7f797a5cc30dd38e9e85799be91be22ce691",
+  "adminRoutesSha256": "4d39f995e1e6a523dce0ab2e434825e94b8990d93e9b0372e0815ff35a3175a2",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3721,
-    "matched": 1764,
-    "executableMatched": 1743,
+    "ts": 3723,
+    "matched": 1766,
+    "executableMatched": 1745,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 124
+    "actionableMissing": 122
   },
   "adminClient": {
-    "callSites": 886,
-    "pathVariants": 924,
-    "registered": 924,
-    "executable": 924,
+    "callSites": 888,
+    "pathVariants": 926,
+    "registered": 926,
+    "executable": 926,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1780,
-        "matched": 1043,
-        "executableMatched": 1028,
+        "ts": 1782,
+        "matched": 1045,
+        "executableMatched": 1030,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 110
+        "actionableMissing": 108
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -543,6 +543,7 @@
         "POST /adminapi/marketing/video/comment/reply/:id": "AdminLegacyShortVideo.publishReply",
         "POST /adminapi/marketing/video/comment/save_fictitious": "AdminLegacyShortVideo.publishSample",
         "POST /adminapi/marketing/video/save/:id": "AdminLegacyShortVideo.save",
+        "POST /adminapi/mobile_login": "AdminPhoneAccess.login",
         "POST /adminapi/order/batch/del_orders": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/dels": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
@@ -552,6 +553,7 @@
         "POST /adminapi/order/write/form/:id": "AdminLegacyCardWriteoff.submit",
         "POST /adminapi/product/copy": "AdminLegacyProductCopyConfig.collect",
         "POST /adminapi/product/crawl/save": "AdminLegacyProductCopyConfig.save",
+        "POST /adminapi/reset_pwd": "AdminPhoneAccess.reset",
         "POST /adminapi/setting/city/save": "AdminCityDefinition.save",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
         "POST /adminapi/setting/config/storage/domain/:id": "AdminStorageHistory.update",
@@ -767,7 +769,6 @@
         "POST /adminapi/crmeb_order",
         "POST /adminapi/crmeb_pay",
         "POST /adminapi/marketing/point_record/remark/:id",
-        "POST /adminapi/mobile_login",
         "POST /adminapi/notify/sms/captcha",
         "POST /adminapi/notify/sms/config",
         "POST /adminapi/notify/sms/pay_code",
@@ -779,7 +780,6 @@
         "POST /adminapi/order/shipment_cancel_order/:id",
         "POST /adminapi/product/crawl",
         "POST /adminapi/product/import_erp_product",
-        "POST /adminapi/reset_pwd",
         "POST /adminapi/serve/captcha",
         "POST /adminapi/serve/checkCode",
         "POST /adminapi/serve/login",
@@ -933,8 +933,6 @@
           "POST /adminapi/crmeb_login",
           "POST /adminapi/crmeb_order",
           "POST /adminapi/crmeb_pay",
-          "POST /adminapi/mobile_login",
-          "POST /adminapi/reset_pwd",
           "POST /adminapi/work/channel/code",
           "POST /adminapi/work/group_template_chat"
         ],

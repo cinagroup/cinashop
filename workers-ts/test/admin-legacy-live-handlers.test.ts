@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import * as AdminScan from '@/controllers/api/v1/AdminScanUploadController';
+import * as AdminPhoneAccess from '@/controllers/api/v1/AdminPhoneAccessController';
 import * as AdminController from '@/controllers/api/v1/AdminController';
 import * as AdminLoginCaptcha from '@/controllers/api/v1/AdminLoginCaptchaController';
 import { privateExactAdminWrite } from '@/middleware/private-exact-admin-write';
@@ -29,9 +30,10 @@ const targets = new Map([
 // separate exact handler chains. Every other operation requires adminAuth.
 const phone = 'POST /adminapi/file/scan/upload';
 const branding = 'GET /adminapi/login/info';
+const phoneRoutes = new Map([['POST /adminapi/mobile_login','login'],['POST /adminapi/reset_pwd','reset']] as const);
 const smsRoutes = new Map([['POST /adminapi/login/secure','loginSecure'],['POST /adminapi/verify','loginVerify']] as const);
 const puzzleRoutes = new Set(['GET /adminapi/captcha_pro','GET /adminapi/ajcaptcha','POST /adminapi/ajcheck']);
-const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads, ...ledger.adminSupportingUploads }).filter(([key]) => key !== branding && key !== phone && !puzzleRoutes.has(key) && ![...smsRoutes.keys()].some(route=>route===key));
+const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads, ...ledger.adminSupportingUploads }).filter(([key]) => key !== branding && key !== phone && !puzzleRoutes.has(key) && ![...phoneRoutes.keys(),...smsRoutes.keys()].some(route=>route===key));
 it('keeps all 454 protected actions and binds only the exact public login display read', () => {
   const daily = 'GET /adminapi/work/group_chat/statisticsList';
   expect(ledger.surfaces.admin.addedExecutable[daily]).toBe('AdminWorkHistory.statisticsList');
@@ -315,6 +317,11 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(original).toHaveLength(454);
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');
+  for (const [key,handler] of phoneRoutes) {
+    expect(ledger.surfaces.admin.addedExecutable[key]).toBe('AdminPhoneAccess.'+handler);
+    expect(adminapiRoutes.routes.filter(row=>row.path===key.slice('POST /adminapi'.length)).map(row=>[row.method,row.handler]))
+      .toStrictEqual([['POST',privateExactAdminWrite],['POST',AdminPhoneAccess[handler]]]);
+  }
   for (const [key,handler] of smsRoutes) {
     expect(ledger.surfaces.admin.addedExecutable[key]).toBe('AdminController.'+handler);
     expect(adminapiRoutes.routes.filter(row=>row.path===key.slice('POST /adminapi'.length)).map(row=>[row.method,row.handler]))
