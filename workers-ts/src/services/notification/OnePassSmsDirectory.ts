@@ -128,7 +128,7 @@ export function smsCredentials(env: SmsDirectoryEnv) {
   return { key, secret, account };
 }
 
-export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
+export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup, authorize?:()=>Promise<unknown>) {
   // A missing connection is distinguishable from a broken one. No fallback
   // to shipping or SMS delivery credentials, and no saved provider session.
   if (input.kind === 'login' && [env.CRMEB_ONEPASS_SMS_ACCESS_KEY, env.CRMEB_ONEPASS_SMS_SECRET_KEY,
@@ -141,9 +141,11 @@ export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
     const form = new FormData();
     form.set('access_key', key);
     form.set('secret_key', secret);
-    const auth = await post('user/login', form, controller.signal, { key });
+    const auth = await post('user/login', form, controller.signal, { key, account }).catch(()=>{ throw bad(); });
     const token = auth.access_token;
     if (typeof token !== 'string' || !/^[!-~]{1,2000}$/u.test(token)) throw bad();
+    await authorize?.();
+    if (controller.signal.aborted) throw bad();
     // A provider failure can echo input data inside an otherwise valid text field.
     const protect = <T>(data: T): T => {
       const serialized = JSON.stringify(data);
@@ -152,7 +154,8 @@ export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
       return data;
     };
     const query = (path: 'info'|'temps'|'applys', params: Row) =>
-      post(`sms_v2/${path}`, JSON.stringify(params), controller.signal, path === 'temps' ? { key, token } : { key, token, account });
+      post(`sms_v2/${path}`, JSON.stringify(params), controller.signal, path === 'temps' ? { key, token } : { key, token, account })
+        .catch(()=>{ throw bad(); });
     if ('page' in input) {
       const params = { page:input.page, limit:input.limit, temp_type:input.type };
       const result = input.kind === 'applications' ? await query('applys', { ...params, account }) : await query('temps', params);
@@ -168,8 +171,7 @@ export async function readOnePassSms(env: SmsDirectoryEnv, input: SmsLookup) {
     if (input.kind === 'quota') return protect({ number:surp });
     return protect({ status, account:account.slice(0,3) + '****' + account.slice(-4), num:integer(result.num), surp,
       sign_status:integer(result.sign_status, 1), sign:field(result.sign, 128) });
-  } catch { throw bad(); }
-  finally { clearTimeout(timeout); }
+  } finally { clearTimeout(timeout); }
 }
 
 // Dedicated application transport. The token stays in this closure. Claim the

@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 970098, sha256: '2f78859d94f86dcc25352b26a853665d9465dfa44021247729fb8083b5675066',
-    gitBlobSha1: '37b6f8522c62e596417d68cdbf2e2910a425c15d',
+    bytes: 971245, sha256: 'e503587729afc51845ed6be88acc6b4747020318a746b7c5a3696b017890ffc1',
+    gitBlobSha1: 'cf30b6098731a5efd8550a994fedcaf998a0a5c5',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 970098, sha256: '80596a20b16131b446504b3ce838f5b7811a7e38e8ba9a092290f34536cde38f',
-    gitBlobSha1: 'e538691430ea25ee464ccb9d1fbf09aeaaf7635c',
+    bytes: 971245, sha256: '079e0cfcfbc48e6e1949e506a5e66cf444feaf92a678ae337312b77f34083263',
+    gitBlobSha1: '6b60a3e7d0a61ea140acddc10242c34891dc08a3',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 970098, sha256: '60b3b6c4386bf14aea197cf87dd1191a53c77b84344736e2eec4fc30434cefe6',
-    gitBlobSha1: '1df804a1994dfe3269134417d6881b53252b1b3a',
+    bytes: 971245, sha256: '2b510d8d7cd4f8d90988dc68ed30e81b6bb325216b6c42991acc786ff1525f52',
+    gitBlobSha1: '00b7d1933f6c053528697ebc1dc9e6ea11f2aa3f',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,24 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 970098, sha256: 'f23a51b85840831b9563bbfeb5051639db75c9ff775d99938669278016868e80',
-    gitBlobSha1: '8a85e6a5bbc0212442e3264f2549a4ac22fd143a',
+    bytes: 971245, sha256: '8b86d3f035ae402ceddd0383e0c59358b1f875688483b2b83264245cef36f396',
+    gitBlobSha1: '3b442ac820f4be6ae0d3d93e46bb5dcc322a2c2c',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const smsConnectionClient='view/admin-ts/src/api/smsConnection.ts';
+  const smsConnectionCalls=[
+    {method:'GET',path:'/notify/sms/logout',source:smsConnectionClient,line:21,registered:true,matchedRoute:'/notify/sms/logout',
+      matchedHandler:'AdminSmsConnection.logout',availability:'executable'},
+    {method:'POST',path:'/notify/sms/config',source:smsConnectionClient,line:22,registered:true,matchedRoute:'/notify/sms/config',
+      matchedHandler:'AdminSmsConnection.configure',availability:'executable'},
+  ];
+  const smsConnectionSources=report.frontendSources.filter(row=>row.file===smsConnectionClient);
+  if(smsConnectionSources.length!==1 || smsConnectionSources[0].sha256!=='b30956143e35bcbb8f2115a0794f59493f2b4fd238a22c8d4db61b3751bc5209'
+    || JSON.stringify(report.calls.filter(row=>row.source===smsConnectionClient))!==JSON.stringify(smsConnectionCalls))
+    throw Error('SMS connection calls differ');
+  report.calls=report.calls.filter(row=>row.source!==smsConnectionClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==smsConnectionClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=2;
   const legacySmsCatalogClient='view/admin-ts/src/api/legacySmsCatalog.ts';
   const legacySmsCatalogCalls=[
     {method:'GET',path:'/notify/sms/public_temp',source:legacySmsCatalogClient,line:18,registered:true,matchedRoute:'/notify/sms/public_temp',

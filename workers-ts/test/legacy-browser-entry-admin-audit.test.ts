@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('338b0b3e895df83c975b13c8cfd0b1eb3f9ef9a3e2d396cd08c4230b8800d7b1');
+  expect(sha(prior)).toBe('3131f5368bc32214bf13c739142f7259f51eb86cd2b1efa1eba0a27524af3413');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,21 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const smsConnectionClient='view/admin-ts/src/api/smsConnection.ts';
+  const smsConnectionCalls=[
+    {method:'GET',path:'/notify/sms/logout',source:smsConnectionClient,line:21,registered:true,matchedRoute:'/notify/sms/logout',
+      matchedHandler:'AdminSmsConnection.logout',availability:'executable'},
+    {method:'POST',path:'/notify/sms/config',source:smsConnectionClient,line:22,registered:true,matchedRoute:'/notify/sms/config',
+      matchedHandler:'AdminSmsConnection.configure',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:961,pathVariants:999,registered:999,executable:999,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===smsConnectionClient)).toStrictEqual([
+    {file:smsConnectionClient,sha256:sha(readFileSync(resolve(root,smsConnectionClient)))}]);
+  expect(current.calls.filter(row=>row.source===smsConnectionClient)).toStrictEqual(smsConnectionCalls);
+  current.calls=current.calls.filter(row=>row.source!==smsConnectionClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==smsConnectionClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   const legacySmsCatalogClient='view/admin-ts/src/api/legacySmsCatalog.ts';
   const legacySmsCatalogCalls=[
     {method:'GET',path:'/notify/sms/public_temp',source:legacySmsCatalogClient,line:18,registered:true,matchedRoute:'/notify/sms/public_temp',

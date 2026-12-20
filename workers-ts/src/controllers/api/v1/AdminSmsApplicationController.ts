@@ -10,6 +10,7 @@ import { adminAuthorityWriteError, loadAdminAuthorityReadActor, withAdminAuthori
 import { recordLegacyMutation } from '@/services/admin/AdminLegacyMutationLog';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
+import { smsSession } from '@/services/notification/SmsConnection';
 import { smsCredentials, submitOnePassTemplate } from '@/services/notification/OnePassSmsDirectory';
 import { ApiErrorCode, AuthException, HttpApiException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -58,8 +59,10 @@ async function apply(c: C, grant: string) {
         ![grant, 'notification.manage', 'sms_application_form.view', 'sms_applications.view'].every(k => live.keys.has(k))))
       throw new AuthException('无权申请平台短信模板', ApiErrorCode.ERR_AUTH);
   };
+  const session = smsSession(c.env);
   const check = () => adminReadSnapshot(container, async ({ db }) => {
     authorize(await loadAdminAuthorityReadActor(db, actor, grant));
+    await session(db);
     await assertAdminLegacyProductReadDeadline(db, actor);
   }).catch(adminAuthorityWriteError);
   const receipt = () => {
@@ -72,6 +75,7 @@ async function apply(c: C, grant: string) {
   const path = '/sms/application/' + id;
   const type = 'sms_template_apply';
   async function state(db: DbClient) {
+    await session(db);
     const { intent, accepted } = receipt();
     const rows = await db.select().from(systemLog).where(and(eq(systemLog.type, type),
       or(eq(systemLog.path, path), eq(systemLog.action, intent), eq(systemLog.action, accepted))))

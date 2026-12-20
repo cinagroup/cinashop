@@ -7,11 +7,14 @@
 
     <el-alert title="短信和微信凭据只允许通过 Cloudflare Worker secrets / 受控环境变量配置；后台不会保存、展示或回显密钥。" type="info" :closable="false" show-icon />
 
-    <OnePassSmsLogin />
-    <LegacySmsCatalog />
-    <OnePassVerification />
-    <OnePassSmsSettings />
-    <OnePassSmsApplication />
+    <SmsConnectionPanel @changed="smsRevision++" />
+    <div :key="smsRevision">
+      <OnePassSmsLogin />
+      <LegacySmsCatalog />
+      <OnePassVerification />
+      <OnePassSmsSettings />
+      <OnePassSmsApplication />
+    </div>
     <section v-if="readiness" class="readiness-grid">
       <article v-for="card in readinessCards" :key="card.title" class="readiness-card">
         <div class="readiness-title"><span>{{ card.title }}</span><el-tag :type="card.ready ? 'success' : 'warning'" size="small">{{ card.ready ? "已就绪" : "待配置" }}</el-tag></div>
@@ -132,6 +135,7 @@
 import WechatTemplateSync from "@/components/WechatTemplateSync.vue";
 import OnePassSmsApplication from "@/components/OnePassSmsApplication.vue";
 import OnePassSmsSettings from "@/components/OnePassSmsSettings.vue";
+import SmsConnectionPanel from "@/components/SmsConnectionPanel.vue";
 import LegacySmsCatalog from "@/components/LegacySmsCatalog.vue";
 import OnePassVerification from "@/components/OnePassVerification.vue";
 import OnePassSmsLogin from "@/components/OnePassSmsLogin.vue";
@@ -140,6 +144,7 @@ import { ElButton, ElMessage, ElMessageBox } from "element-plus";
 import { apiNotificationDeliveries, apiNotificationDeliveryActions, apiNotificationReadiness, apiNotificationTemplates, apiOperateNotificationDelivery, apiOrderNotificationConfigs, apiSaveNotificationShipping, apiSaveNotificationTemplate, apiSaveOrderNotificationConfig, type NotificationDeliveryActionItem, type NotificationDeliveryActionType, type NotificationDeliveryChannel, type NotificationDeliveryItem, type NotificationDeliveryListResult, type NotificationDeliveryStatus, type NotificationMark, type NotificationReadiness, type NotificationTemplateItem, type OrderNotificationConfigItem, type ProviderTemplateType } from "@/api/notifications";
 
 type Operation = "confirm-sent" | "confirm-retry" | "close";
+const smsRevision = ref(0);
 const deliveryStatuses: NotificationDeliveryStatus[] = ["PENDING", "ENQUEUING", "ENQUEUED", "PROCESSING", "RETRYABLE", "SENT", "SKIPPED", "UNKNOWN", "DEAD"];
 const deliveryChannels: NotificationDeliveryChannel[] = ["sms", "wechat_official", "wechat_routine", "wechat_shipping"];
 const loading = ref(false), saving = ref(false), shippingSaving = ref(false), deliveriesLoading = ref(false);

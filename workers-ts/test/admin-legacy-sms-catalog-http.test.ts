@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll,beforeAll,beforeEach,expect,it,vi } from 'vitest';
-import { systemAdmin,systemMenus,systemRole } from '@/models/schema';
+import { systemAdmin,systemLog,systemMenus,systemRole } from '@/models/schema';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminLegacyHttp } from './helpers/adminLegacyHttp';
 
@@ -17,7 +17,7 @@ const success=(data:unknown)=>Response.json({status:200,msg:'private',data});
 const provider=vi.fn<typeof fetch>();
 beforeAll(async()=>{
   vi.stubGlobal('fetch',provider);
-  f=await adminLegacyHttp([],[full,division,numeric,view,priceGrant,templateGrant,view+','+priceGrant,view+','+templateGrant]);
+  f=await adminLegacyHttp([systemLog],[full,division,numeric,view,priceGrant,templateGrant,view+','+priceGrant,view+','+templateGrant]);
   session.mockReturnValue(f.session);
   await f.db.update(systemAdmin).set({divisionId:2}).where(eq(systemAdmin.id,8101));
   for(const [id,path,key] of [[7309,templates,templateGrant],[7313,prices,priceGrant]] as const)

@@ -4,6 +4,7 @@ import { adminAuthorityWriteError, loadAdminAuthorityReadActor } from '@/service
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
 import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
+import { smsSession, type ConnectionEnv } from '@/services/notification/SmsConnection';
 import { catalogQuery, readLegacySmsCatalog, type CatalogKind } from '@/services/notification/LegacySmsCatalog';
 import { readOnePassSms, type SmsLookup } from '@/services/notification/OnePassSmsDirectory';
 import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
@@ -50,17 +51,28 @@ async function directory(c:C, kind:SmsLookup['kind'] | CatalogKind) {
     read = () => readLegacySmsCatalog(c.env,input);
   } else {
     const input = parse(kind,url.searchParams);
-    read = () => readOnePassSms(c.env,input);
+    const env: ConnectionEnv = c.env;
+    const legacyOnly = kind === 'login' && !env.CRMEB_ONEPASS_SMS_ACCOUNT && !env.CRMEB_ONEPASS_SMS_ACCESS_KEY &&
+      !env.CRMEB_ONEPASS_SMS_SECRET_KEY && !!(env.CRMEB_LEGACY_SMS_ACCOUNT || env.CRMEB_LEGACY_SMS_WIRE_TOKEN);
+    read = legacyOnly
+      ? async () => {
+          await readLegacySmsCatalog(env,{kind:'publicTemplates',page:1,limit:1,owned:''});
+          return {is_login:true};
+        }
+      : () => readOnePassSms(env,input,authorize);
   }
   const actor = { id:c.get('adminId') ?? 0, authVersion:c.get('socketAuthVersion') ?? '', expiresAt:c.get('socketTokenExp') ?? 0 };
+  const session = smsSession(c.env);
   const authorize = () => adminReadSnapshot(c.get('container'), async ({db}) => {
     const live = await loadAdminAuthorityReadActor(db, actor, grants[kind]);
     if (live.divisionId !== 0 || (live.level !== 0 &&
       (!live.keys.has(grants[kind]) || !hasAdminPermission(live.keys,'notification.view'))))
       throw new AuthException('无权查看平台短信服务', ApiErrorCode.ERR_AUTH);
+    const online = await session(db,kind==='login');
     await assertAdminLegacyProductReadDeadline(db,actor);
+    return online;
   }).catch(adminAuthorityWriteError);
-  await authorize();
+  if (!await authorize()) return jsonOk(c,{is_login:false});
   const result = await read();
   await authorize();
   return jsonOk(c,result);

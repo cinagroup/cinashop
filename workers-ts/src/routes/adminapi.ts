@@ -155,6 +155,7 @@ import * as AdminLegacyDirectory from "@/controllers/api/v1/AdminLegacyDirectory
 import * as AdminOnePassCode from "@/controllers/api/v1/AdminOnePassCodeController";
 import * as AdminSmsSettings from "@/controllers/api/v1/AdminSmsSettingsController";
 import * as AdminSmsApplication from "@/controllers/api/v1/AdminSmsApplicationController";
+import * as AdminSmsConnection from "@/controllers/api/v1/AdminSmsConnectionController";
 import * as AdminOnePassSms from "@/controllers/api/v1/AdminOnePassSmsController";
 import * as AdminLegacyNotification from "@/controllers/api/v1/AdminLegacyNotificationController";
 import * as AdminLegacySupplierFinanceRead from "@/controllers/api/v1/AdminLegacySupplierFinanceReadController";
@@ -2240,6 +2241,8 @@ adminapiRoutes.get("/agent/division/apply/list", adminAuth, AdminDivision.applic
 adminapiRoutes.get("/agent/division/apply/examine/:id/:type", privateExactAdminRead, adminAuth, AdminDivisionForm.review);
 adminapiRoutes.post("/agent/division/apply/examine/save", adminAuth, AdminDivision.applicationReview);
 adminapiRoutes.delete("/agent/division/apply/del/:id", adminAuth, AdminDivision.applicationDelete);
+adminapiRoutes.get("/notify/sms/logout", privateExactAdminRead, AdminOnePassActivation.getOnly, adminAuth, AdminSmsConnection.logout);
+adminapiRoutes.post("/notify/sms/config", privateExactAdminWrite, adminAuth, AdminSmsConnection.configure);
 adminapiRoutes.get("/notify/sms/public_temp", privateExactAdminRead, adminAuth, AdminOnePassSms.publicTemplates);
 adminapiRoutes.get("/notify/sms/price", privateExactAdminRead, adminAuth, AdminOnePassSms.price);
 adminapiRoutes.get("/notify/sms/is_login", privateExactAdminRead, adminAuth, AdminOnePassSms.login);

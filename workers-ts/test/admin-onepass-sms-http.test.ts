@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { systemAdmin, systemMenus, systemRole } from '@/models/schema';
+import { systemAdmin, systemLog, systemMenus, systemRole } from '@/models/schema';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import type { SmsDirectoryEnv } from '@/services/notification/OnePassSmsDirectory';
 import { ApiErrorCode } from '@/utils/errors';
@@ -58,7 +58,7 @@ const network=vi.fn<typeof fetch>(async(input,init)=>{
 });
 
 beforeAll(async()=>{
-  fixture=await adminLegacyHttp([], [full,division,numeric,view,'notification.manage',...endpoints.flatMap(([,grant])=>[grant,view+','+grant])],
+  fixture=await adminLegacyHttp([systemLog], [full,division,numeric,view,'notification.manage',...endpoints.flatMap(([,grant])=>[grant,view+','+grant])],
     crypto.randomUUID(),{syntheticWaybill:true});
   session.mockReturnValue(fixture.session);
   env=fixture.env;

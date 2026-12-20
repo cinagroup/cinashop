@@ -10,6 +10,7 @@ import { adminAuthorityWriteError, loadAdminAuthorityReadActor, withAdminAuthori
 import { recordLegacyMutation } from '@/services/admin/AdminLegacyMutationLog';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
+import { smsSession } from '@/services/notification/SmsConnection';
 import { smsCredentials } from '@/services/notification/OnePassSmsDirectory';
 import { changeSmsSettings } from '@/services/notification/OnePassSmsSettings';
 import { ApiErrorCode, AuthException, HttpApiException, ValidateException } from '@/utils/errors';
@@ -67,8 +68,10 @@ async function run(c: C, kind: Kind) {
       ![grant, 'notification.manage', 'sms_account.view'].every(key => live.keys.has(key))))
       throw new AuthException('无权变更平台短信设置', ApiErrorCode.ERR_AUTH);
   };
+  const session = smsSession(c.env);
   const read = <T>(fn: (db: DbClient) => Promise<T>) => adminReadSnapshot(container, async ({ db }) => {
     authorize(await loadAdminAuthorityReadActor(db, actor, grant));
+    await session(db);
     const result = await fn(db);
     await assertAdminLegacyProductReadDeadline(db, actor);
     return result;
@@ -105,6 +108,7 @@ async function run(c: C, kind: Kind) {
   const journal = (stage: 'claim' | 'verify') => withAdminAuthorityWriteTx(container, actor, grant, async (tx, live) => {
     authorize(live);
     await tx.execute(sql`LOCK TABLE ONLY public.system_log IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
+    await session(tx);
     const current = await state(tx);
     if (stage === 'claim' && (reconcile || current.count !== 0 || current.revision !== before.revision)) throw conflict();
     if (claimed && !current.count) throw conflict();

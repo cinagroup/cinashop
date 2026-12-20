@@ -23,6 +23,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/live/goods/audit/:id', group: 'live_broadcast', key: 'live_goods_review.manage', label: '重新提审或撤回直播商品', method: 'GET' },
   { path: '/adminapi/notify/sms/public_temp', group: 'notification', key: 'sms_public_templates.view', label: '查看短信公共模板与拥有状态' },
   { path: '/adminapi/notify/sms/price', group: 'notification', key: 'sms_price.view', label: '查看短信条数套餐报价' },
+  { path: '/adminapi/notify/sms/logout', group: 'notification', key: 'sms_logout.manage', label: '退出平台短信管理账号', method: 'GET' },
+  { path: '/adminapi/notify/sms/config', group: 'notification', key: 'sms_connect.manage', label: '登录平台短信账号并领取公共模板', method: 'POST' },
   { path: '/adminapi/notify/sms/is_login', group: 'notification', key: 'sms_login.view', label: '验证平台一号通短信账号登录状态' },
   { path: '/adminapi/notify/sms/data', group: 'notification', key: 'sms_account.view', label: '查看短信账号状态与签名' },
   { path: '/adminapi/notify/sms/number', group: 'notification', key: 'sms_quota.view', label: '查看短信剩余条数' },
@@ -436,6 +438,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
   ['/adminapi/serve/captcha', ['POST', 'serve_captcha.manage']],
   ['/adminapi/serve/checkCode', ['POST', 'serve_code_check.manage']],
+  ['/adminapi/notify/sms/config', ['POST', 'sms_connect.manage']],
   ['/adminapi/notify/sms/captcha', ['POST', 'sms_captcha.manage']],
   ['/adminapi/notify/sms/temp', ['POST', 'sms_template_apply.manage']],
   ['/adminapi/serve/opn_express', ['POST', 'serve_express_open.manage']],
@@ -630,6 +633,7 @@ export function legacyReportPermission(method: string, path: string): string | n
     return method.toUpperCase()==='GET' && (id===':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id)<=2147483647))
       ? 'timer_delete.manage' : null;
   }
+  if (path === '/adminapi/notify/sms/logout') return method.toUpperCase() === 'GET' ? 'sms_logout.manage' : null;
   if (path === '/adminapi/serve/sms/open') return method.toUpperCase() === 'GET' ? 'serve_sms_open.manage' : null;
   if (path === '/adminapi/serve/open') return method.toUpperCase() === 'GET' ? 'serve_open.manage' : null;
   if (path === '/adminapi/system/refresh_cache/log') return method.toUpperCase() === 'GET' ? 'system_log_archive.manage' : null;

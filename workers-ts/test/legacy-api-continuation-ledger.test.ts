@@ -1003,6 +1003,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   expect(settings.slice(217,221)).toEqual(['export function smsNumberApi() {','return request({',
     'url: "notify/sms/number",','method: "get",']);
   for (const [path,line,target] of [
+    ['notify/sms/logout',1297,'v1.notification.sms.SmsConfig/logout'],
     ['notify/sms/public_temp',1309,'v1.notification.sms.SmsPublicTemp/index'],
     ['notify/sms/price',1313,'v1.notification.sms.SmsPay/price'],
     ['notify/sms/data',1293,'v1.notification.sms.SmsConfig/data'],
@@ -1018,6 +1019,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   ] as const) expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/' + path))
     .toMatchObject({line,target});
   for (const [path,line,target] of [
+    ['notify/sms/config',1289,'v1.notification.sms.SmsConfig/save_basics'],
     ['notify/sms/temp',1307,'v1.notification.sms.SmsTemplateApply/save'],
     ['serve/captcha',1691,'v1.serve.Login/captcha'],
     ['serve/checkCode',1693,'v1.serve.Login/checkCode'],

@@ -41,7 +41,7 @@ async function check() {
     const connected = await smsLoginStatus(request.signal);
     if (!request.signal.aborted) message.value = connected
       ? "账号验证成功。短信发送还需有效的签名、模板和余量。"
-      : "未配置一号通短信账号。";
+      : "未配置一号通短信账号或已退出登录。";
   } catch {
     if (!request.signal.aborted) message.value = "无法确认登录状态，请稍后重试。";
   } finally {
