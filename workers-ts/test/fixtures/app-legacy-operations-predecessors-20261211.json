@@ -338,9 +338,9 @@
       "chunkEntriesSha256": "9f247a3b56db2661b0ab7c17220a349e0e6ca9b581a5723349988b32baee983f",
       "file": "view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue",
       "current": {
-        "bytes": 41644,
-        "sha256": "4ed8efe44d1dde5a26018a5bafe20e591ecb088b35d76075ed7f6c71c3d205b2",
-        "gitBlobSha1": "00be51edb57efffea05104366dca75bf4f79a5a7"
+        "bytes": 45716,
+        "sha256": "f9cbec82b017b950dffe7f6d38b257eaa3e2cd91edc6750510309fdd161f3fe3",
+        "gitBlobSha1": "3a8931defc1635724bf44be33d8d1c14ccbdde73"
       },
       "predecessor": {
         "bytes": 26925,
@@ -369,72 +369,82 @@
           "beforeUtf8": "            <el-option label=\"审核中\" :value=\"0\" />\n"
         },
         {
-          "offset": 9583,
-          "afterBytes": 2138,
+          "offset": 7304,
+          "afterBytes": 642,
+          "beforeUtf8": "          <el-table-column label=\"操作\" width=\"220\" fixed=\"right\"><template #default=\"{ row }\"><div class=\"row-actions\"><el-button link type=\"primary\" @click=\"openAnchor(row.id)\">编辑</el-button><el-button link type=\"primary\" :loading=\"operationBusy === `anchor:${row.id}:show`\" @click=\"toggleAnchor(row)\">{{ row.is_show ? '停用' : '启用' }}</el-button><el-button link type=\"danger\" :loading=\"operationBusy === `anchor:${row.id}:delete`\" @click=\"deleteAnchor(row)\">删除</el-button></div></template></el-table-column>\n"
+        },
+        {
+          "offset": 9081,
+          "afterBytes": 410,
+          "beforeUtf8": "            <template v-else><el-button size=\"small\" @click=\"openAnchor(row.id)\">编辑</el-button><el-button size=\"small\" @click=\"toggleAnchor(row)\">{{ row.is_show ? '停用' : '启用' }}</el-button><el-button size=\"small\" type=\"danger\" plain @click=\"deleteAnchor(row)\">删除</el-button></template>\n"
+        },
+        {
+          "offset": 9805,
+          "afterBytes": 3426,
           "beforeUtf8": ""
         },
         {
-          "offset": 12616,
+          "offset": 14127,
           "afterBytes": 894,
           "beforeUtf8": ""
         },
         {
-          "offset": 13934,
+          "offset": 15445,
           "afterBytes": 134,
           "beforeUtf8": ""
         },
         {
-          "offset": 14565,
+          "offset": 16076,
           "afterBytes": 461,
           "beforeUtf8": ""
         },
         {
-          "offset": 16280,
-          "afterBytes": 441,
+          "offset": 17791,
+          "afterBytes": 454,
           "beforeUtf8": "import { computed, onMounted, reactive, ref } from \"vue\";\n"
         },
         {
-          "offset": 17945,
-          "afterBytes": 9799,
+          "offset": 19469,
+          "afterBytes": 12347,
           "beforeUtf8": "const roomDetail = ref<WechatLiveRoom | null>(null);\nconst goodsDetail = ref<WechatLiveGood | null>(null);\n"
         },
         {
-          "offset": 27992,
+          "offset": 32064,
           "afterBytes": 321,
           "beforeUtf8": "const tabNote = computed(() => ({ rooms: \"可查看详情、切换本地展示或本地删除；状态由队列从微信读取。\", goods: \"审核状态只读同步；审核通过后可切换本地展示。\", anchors: \"支持本地资料管理，并只读核对、同步微信主播角色。\" })[activeTab.value]);\n"
         },
         {
-          "offset": 29377,
+          "offset": 33449,
           "afterBytes": 83,
           "beforeUtf8": "  return \"审核中\";\n"
         },
         {
-          "offset": 31128,
+          "offset": 35200,
           "afterBytes": 174,
           "beforeUtf8": ""
         },
         {
-          "offset": 31386,
+          "offset": 35458,
           "afterBytes": 371,
           "beforeUtf8": "  try { roomDetail.value = await apiWechatLiveRoomDetail(id); }\n  catch (error) { roomDialog.value = false; ElMessage.error(errorText(error, \"直播间详情加载失败\")); }\n  finally { detailLoading.value = false; }\n"
         },
         {
-          "offset": 31805,
+          "offset": 35877,
           "afterBytes": 66,
           "beforeUtf8": ""
         },
         {
-          "offset": 31957,
+          "offset": 36029,
           "afterBytes": 377,
           "beforeUtf8": "  try { goodsDetail.value = await apiWechatLiveGoodsDetail(id); }\n  catch (error) { goodsDialog.value = false; ElMessage.error(errorText(error, \"直播商品详情加载失败\")); }\n  finally { detailLoading.value = false; }\n"
         },
         {
-          "offset": 38342,
+          "offset": 42414,
           "afterBytes": 105,
           "beforeUtf8": ""
         },
         {
-          "offset": 41470,
+          "offset": 45542,
           "afterBytes": 165,
           "beforeUtf8": ""
         }

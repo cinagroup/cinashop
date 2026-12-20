@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "7c79df9855deb226c27f5aa3f13d776d5fc9be500bc611f6f858436062d0b1b3",
+  "adminRoutesSha256": "daf1769ee3aff705ad234e2d933e7f797a5cc30dd38e9e85799be91be22ce691",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3720,
-    "matched": 1763,
-    "executableMatched": 1742,
+    "ts": 3721,
+    "matched": 1764,
+    "executableMatched": 1743,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 125
+    "actionableMissing": 124
   },
   "adminClient": {
-    "callSites": 885,
-    "pathVariants": 923,
-    "registered": 923,
-    "executable": 923,
+    "callSites": 886,
+    "pathVariants": 924,
+    "registered": 924,
+    "executable": 924,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1779,
-        "matched": 1042,
-        "executableMatched": 1027,
+        "ts": 1780,
+        "matched": 1043,
+        "executableMatched": 1028,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 111
+        "actionableMissing": 110
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -519,6 +519,7 @@
         "POST /adminapi/finance/flow/set_mark/:id": "AdminLegacyLedger.mark",
         "POST /adminapi/live/goods/add": "AdminLiveCatalog.save",
         "POST /adminapi/live/goods/create": "AdminLiveCatalog.create",
+        "POST /adminapi/live/room/add": "AdminLiveCatalog.createRoom",
         "POST /adminapi/live/room/add_goods": "AdminLiveCatalog.importGoods",
         "POST /adminapi/login/secure": "AdminController.loginSecure",
         "POST /adminapi/marketing/activity_background/save/:id": "AdminDecorativeWrite.backgroundSave",
@@ -765,7 +766,6 @@
         "POST /adminapi/crmeb_login",
         "POST /adminapi/crmeb_order",
         "POST /adminapi/crmeb_pay",
-        "POST /adminapi/live/room/add",
         "POST /adminapi/marketing/point_record/remark/:id",
         "POST /adminapi/mobile_login",
         "POST /adminapi/notify/sms/captcha",
@@ -933,7 +933,6 @@
           "POST /adminapi/crmeb_login",
           "POST /adminapi/crmeb_order",
           "POST /adminapi/crmeb_pay",
-          "POST /adminapi/live/room/add",
           "POST /adminapi/mobile_login",
           "POST /adminapi/reset_pwd",
           "POST /adminapi/work/channel/code",

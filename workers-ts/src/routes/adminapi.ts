@@ -396,6 +396,7 @@ adminapiRoutes.get("/live/room/detail/:id", adminAuth, WechatLiveController.admi
 adminapiRoutes.get("/live/room/set_show/:id/:is_show", adminAuth, WechatLiveController.adminRoomShow);
 adminapiRoutes.delete("/live/room/del/:id", adminAuth, WechatLiveController.adminRoomDelete);
 adminapiRoutes.delete("/live/goods/del/:id", privateExactAdminWrite, adminAuth, AdminLiveCatalog.remove);
+adminapiRoutes.post("/live/room/add", privateExactAdminWrite, adminAuth, AdminLiveCatalog.createRoom);
 adminapiRoutes.post("/live/goods/add", privateExactAdminWrite, adminAuth, AdminLiveCatalog.save);
 adminapiRoutes.post("/live/goods/create", privateExactAdminWrite, adminAuth, AdminLiveCatalog.create);
 adminapiRoutes.post("/live/room/add_goods", privateExactAdminWrite, adminAuth, AdminLiveCatalog.importGoods);

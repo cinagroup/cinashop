@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { assertAdminConfirmation } from '@/middleware/private-confirmed-admin-get';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { createLiveRoom, roomInput, roomDigest } from '@/services/admin/AdminLiveRoomCreate';
 import { publishLiveGoods } from '@/services/admin/AdminLiveGoodsPublish';
 import { generateLiveGoods } from '@/services/admin/AdminLiveGoodsDraft';
 import { changeLiveCatalog, type CatalogChange } from '@/services/admin/AdminLiveCatalog';
@@ -84,4 +85,11 @@ export async function save(c:Context<AppHonoEnv>) {
   assertAdminConfirmation(c.req.raw,'X-Admin-Confirmed',['live-save',productId,scope,revision,requestId].join(':'));
   const actor={id:c.get('adminId')??0,authVersion:c.get('socketAuthVersion')??'',expiresAt:c.get('socketTokenExp')??0};
   return jsonOk(c,await publishLiveGoods(c.get('container'),c.env,actor,{requestId,productId,revision,target}));
+}
+
+export async function createRoom(c:Context<AppHonoEnv>) {
+  const requestId=requestKey(c), input=roomInput(await legacyWriteBody(c.req.raw,2048));
+  assertAdminConfirmation(c.req.raw,'X-Admin-Confirmed',['live-room',roomDigest(input),requestId].join(':'));
+  const actor={id:c.get('adminId')??0,authVersion:c.get('socketAuthVersion')??'',expiresAt:c.get('socketTokenExp')??0};
+  return jsonOk(c,await createLiveRoom(c.get('container'),c.env,actor,input,requestId));
 }

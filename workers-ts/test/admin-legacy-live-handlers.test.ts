@@ -249,8 +249,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[generated]).toBe('AdminLiveCatalog.create');
   const saved = 'POST /adminapi/live/goods/add';
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
-  expect(additions).toHaveLength(574);
-  const beforeSave = additions.filter(([key])=>key!==saved);
+  const room = 'POST /adminapi/live/room/add';
+  expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
+  expect(additions).toHaveLength(575);
+  const beforeRoom = additions.filter(([key])=>key!==room);
+  expect(beforeRoom).toHaveLength(574);
+  const beforeSave = beforeRoom.filter(([key])=>key!==saved);
   expect(beforeSave).toHaveLength(573);
   const beforeGeneration = beforeSave.filter(([key])=>key!==generated);
   expect(beforeGeneration).toHaveLength(572);

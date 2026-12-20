@@ -7,7 +7,7 @@ export type LiveReview = {
 const invalid = () => Error('微信直播审核回执无效');
 
 // Keep mutations separate from the automatic invalid-token retry in the read-only directory.
-async function post(token: string, path: string, body: Record<string, unknown> | FormData, expiresAt: number) {
+async function exchange(token: string, path: string, body: Record<string, unknown> | FormData | undefined, expiresAt: number) {
   const maxBytes = path === '/wxa/business/getliveinfo' ? 512 * 1024 : 32768;
   const wait = Math.min(8000, expiresAt * 1000 - Date.now());
   if (wait <= 0) throw invalid();
@@ -17,8 +17,8 @@ async function post(token: string, path: string, body: Record<string, unknown> |
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   async function send() {
-    const response = await fetch(url, { method: 'POST', redirect: 'error', signal: controller.signal,
-      ...(body instanceof FormData ? {body} :
+    const response = await fetch(url, { method: body ? 'POST' : 'GET', redirect: 'error', signal: controller.signal,
+      ...(!body ? {} : body instanceof FormData ? {body} :
         {headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)}) });
     const length = response.headers.get('content-length');
     if (!response.body || response.redirected || response.status !== 200 ||
@@ -53,6 +53,30 @@ async function post(token: string, path: string, body: Record<string, unknown> |
     clearTimeout(timer);
     controller.abort();
   }
+}
+
+function post(token:string,path:string,body:Record<string,unknown>|FormData,expiresAt:number) {
+  return exchange(token,path,body,expiresAt);
+}
+
+export async function verifyLiveAnchor(token:string,expiresAt:number,wechat:string) {
+  const query=new URLSearchParams({role:'2',offset:'0',limit:'20',keyword:wechat});
+  const data=await exchange(token,'/wxaapi/broadcast/role/getrolelist?'+query,undefined,expiresAt);
+  if(!Array.isArray(data.list) || data.list.length>20 ||
+    data.list.filter(row=>row?.username===wechat).length!==1) throw invalid();
+}
+
+export async function sendLiveRoom(token:string,expiresAt:number,room:{
+  name:string; anchorWechat:string; anchorName:string; startTime:number; endTime:number;
+  coverImg:string; shareImg:string; feedsImg:string;
+}) {
+  const data=await post(token,'/wxaapi/broadcast/room/create',{...room,type:0,isFeedsPublic:0,
+    closeLike:0,closeGoods:0,closeComment:0,closeReplay:1,closeShare:0,closeKf:1},expiresAt);
+  const id=data.roomId;
+  if(typeof id!=='number' || !Number.isSafeInteger(id) || id<1 || id>2147483647 ||
+    Object.keys(data).some(k=>!['errcode','errmsg','roomId','qrcode_url'].includes(k)) ||
+    ('errmsg' in data && typeof data.errmsg!=='string') || ('qrcode_url' in data && data.qrcode_url!=='')) throw invalid();
+  return id;
 }
 
 type Good = { goodsId: number; auditStatus: number; auditId: number; name: string; url: string;

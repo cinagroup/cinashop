@@ -30,7 +30,15 @@ async function bounded(stream:ReadableStream<Uint8Array>,limit:number,signal:Abo
 
 // Never use the public rendition fallback for uploads. A failed transform must
 // not pass the source, metadata or an arbitrary URL through to the provider.
-export async function prepareLiveCover(env:Env,key:string,expiresAt:number) {
+const formats={
+  goods:{width:300,height:300,limit:1024*1024},
+  background:{width:1080,height:1920,limit:2*1024*1024},
+  share:{width:800,height:640,limit:1024*1024},
+  feeds:{width:800,height:800,limit:100*1024},
+};
+
+export async function prepareLiveCover(env:Env,key:string,expiresAt:number,kind:keyof typeof formats='goods') {
+  const {width,height,limit}=formats[kind];
   const wait=Math.min(10000,expiresAt*1000-Date.now());
   if(wait<=0 || !/^attachments\/admin\/1\/(?:[\w-]+\/)*[\w.-]+\.(?:png|webp|gif|jpe?g)$/i.test(key))
     throw unavailable();
@@ -51,15 +59,16 @@ export async function prepareLiveCover(env:Env,key:string,expiresAt:number) {
     if (!('width' in size) || !('height' in size) || !Number.isSafeInteger(size.width) || !Number.isSafeInteger(size.height) ||
       size.width<1 || size.height<1 || size.width>8192 || size.height>8192 || size.width*size.height>16000000 ||
       controller.signal.aborted) throw unavailable();
-    const output=(await env.IMAGES.input(blob.stream()).transform({width:300,height:300,fit:'scale-down'})
-      .output({format:'image/jpeg',quality:90})).response();
+    const output=(await env.IMAGES.input(blob.stream()).transform({width,height,fit:kind==='goods'?'scale-down':'cover'})
+      .output({format:'image/jpeg',quality:kind==='feeds'?75:90})).response();
     if (output.status!==200 || output.headers.get('content-type')!=='image/jpeg' || !output.body) throw unavailable();
-    const raw=await bounded(output.body,1024*1024,controller.signal);
+    const raw=await bounded(output.body,limit,controller.signal);
     if (detectImageType(raw)?.mime!=='image/jpeg') throw unavailable();
     const file=new Blob([raw],{type:'image/jpeg'});
     const info=await env.IMAGES.info(file.stream());
     if (!('width' in info) || !('height' in info) || !Number.isSafeInteger(info.width) || !Number.isSafeInteger(info.height) ||
-      info.width<1 || info.height<1 || info.width>300 || info.height>300 || controller.signal.aborted ||
+      info.width<1 || info.height<1 || info.width>width || info.height>height ||
+      (kind!=='goods' && (info.width!==width || info.height!==height)) || controller.signal.aborted ||
       (await env.ASSETS_BUCKET.head(key))?.etag!==asset.etag) throw unavailable();
     return file;
   }

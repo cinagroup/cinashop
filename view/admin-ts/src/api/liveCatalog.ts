@@ -109,3 +109,25 @@ export function preparePublish(row:PublishableDraft) {
     return data;
   };
 }
+
+type Schedule = {name:string;anchor_id:number;anchor_name:string;anchor_wechat:string;start_time:number;
+  end_time:number;cover_id:number;share_id:number;feeds_id:number};
+export function prepareRoom(input:Schedule) {
+  const {name,anchor_id,anchor_name,anchor_wechat,start_time,end_time,cover_id,share_id,feeds_id}=input;
+  const body={name,anchor_id,anchor_name,anchor_wechat,start_time,end_time,cover_id,share_id,feeds_id};
+  const key=crypto.randomUUID(), token=getToken(), session=localStorage.getItem('admin_session');
+  const active=()=>!!token && token===getToken() && !!session && session===localStorage.getItem('admin_session');
+  let used=false;
+  return async(signal:AbortSignal)=>{
+    if(used || !active() || signal.aborted) throw invalid();
+    used=true;
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)));
+    const digest=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+    const headers={'Idempotency-Key':key,'X-Admin-Confirmed':['live-room',digest,key].join(':')};
+    if(!active() || signal.aborted) throw invalid();
+    const data=await getData<{id:number;room_id:number;request_id:string}>(
+      request.post('/live/room/add',body,{headers,signal,timeout:120000}));
+    if(!active() || signal.aborted || data?.request_id!==key || !valid(data.id) || !valid(data.room_id)) throw invalid();
+    return data;
+  };
+}

@@ -69,3 +69,20 @@
 [提交服务](../src/services/admin/AdminLiveGoodsPublish.ts)先提交操作意图。新增按商城商品号隔离，修改与审核、导入和删除按微信商品号互斥。网络调用期间不持有数据库写锁。上传后复核配置、会话、权限、商品和草稿。发送后重新核对，业务写入、结果编号与确认回执同事务提交。成功回复包含 `request_id`、`product_id`、`id`、`goods_id`、`audit_id` 和 `audit_status`。同一管理员和请求可以重读结果。上传失败、回执不明、外部拒绝、授权变化或本地回滚后保留意图并要求人工核对，不自动重发。
 
 当前 Admin 默认只有商品查询与更新权限。新增还要求 `live_goods` 的 INSERT 和所属 `live_goods_id_seq` 的 USAGE。[独立增量审计](../src/migrations/adminLiveGoodsInsert.ts)仅在当前管理连接显式指定 `ADMIN_LIVE_GOODS_INSERT` 时核验表结构、序列依赖、所有者和授权。未修改实际授权。见[最小权限测试](../test/admin-live-goods-insert-privilege.test.ts)与[保存联测](../test/admin-live-goods-publish-http.test.ts)。
+
+## 创建微信直播间
+
+[路由快照](../audit/legacy-route-authority.json)记录 `route/admin.php` 第 820 行的 `POST /adminapi/live/room/add`，目标是 `v1.marketing.live.LiveRoom/add`。[旧菜单记录](../audit/pc-base-author-source-binding-20261028.json)的 709 项为添加直播间提交。未取得原控制器或请求样本。以下是[管理页](../../view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue)和[服务端](../src/services/admin/AdminLiveRoomCreate.ts)共同采用的迁移合同。
+
+平台管理员在主播列表选择已启用主播，核对手机直播名称、时间、三个图片编号和展示设置。除平台超管外同时要求 `live_room_create.manage`、`live_broadcast.manage` 和 `attachment.manage`。菜单 709 不能授予创建权。使用同源 Bearer、UUID v4 的 `Idempotency-Key` 以及 `X-Admin-Confirmed`，后者绑定有序字段的 SHA-256 摘要和请求编号。
+
+| 请求字段（按确认顺序） | 校验 |
+| --- | --- |
+| `name` | 标题 6 至 34 个单位，非 ASCII 按两个单位计，受本地列限最多 32 个字符 |
+| `anchor_id`、`anchor_name`、`anchor_wechat` | 启用且未删除的唯一匹配主播，昵称 4 至 30 个单位。上传前和发布前按绑定小程序的主播角色核对微信号 |
+| `start_time`、`end_time` | Unix 秒，提前超过 10 分钟，保守限制在 180 天内，时长 30 分钟至 24 小时。同主播的既有排期不能重叠，本地删除不解除冲突 |
+| `cover_id`、`share_id`、`feeds_id` | 仅允许平台 R2 图片编号。背景、分享、频道图依次裁剪为 1080×1920、800×640、800×800 的 JPEG，上限分别为 2 MiB、1 MiB、100 KiB |
+
+按[微信创建直播间接口资料](https://www.xbcit.com/docs/35617k4q1lg7.html)准备临时素材及手机直播参数。开启商品、点赞、评论、分享，关闭官方收录、回放和客服。沿用 `LIVE_GOODS_REVIEW_APP_ID` 绑定。每次发送前复核会话、权限、排期和数据来源。成功时按微信房间号写入可见的待开播房间，返回 `id`、`room_id`、`request_id`。不保存主播电话、临时素材编号或实名验证二维码。
+
+[回执记录](../src/services/admin/AdminLiveJournal.ts)与商品保存共用。上传前按主播保留意图，外部请求不持有数据库事务。相同管理员、账号及完整请求可重读已确认的结果。回执不明、上传失败、身份变化、同步抢先写入同一微信房间号、本地复合主键出现同号异电话或写入回读失败时，保留意图并阻止该主播自动重发。需人工核对微信侧及本地记录，远端创建不随本地回滚而撤销。见[隔离测试](../test/admin-live-room-create-http.test.ts)。

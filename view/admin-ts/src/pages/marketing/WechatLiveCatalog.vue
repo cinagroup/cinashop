@@ -84,7 +84,7 @@
           <el-table-column prop="phone" label="手机号" min-width="160" />
           <el-table-column label="展示" width="100"><template #default="{ row }"><el-tag :type="row.is_show ? 'success' : 'info'">{{ row.is_show ? '已启用' : '已停用' }}</el-tag></template></el-table-column>
           <el-table-column label="创建时间" min-width="180"><template #default="{ row }">{{ formatTime(row.add_time) }}</template></el-table-column>
-          <el-table-column label="操作" width="220" fixed="right"><template #default="{ row }"><div class="row-actions"><el-button link type="primary" @click="openAnchor(row.id)">编辑</el-button><el-button link type="primary" :loading="operationBusy === `anchor:${row.id}:show`" @click="toggleAnchor(row)">{{ row.is_show ? '停用' : '启用' }}</el-button><el-button link type="danger" :loading="operationBusy === `anchor:${row.id}:delete`" @click="deleteAnchor(row)">删除</el-button></div></template></el-table-column>
+          <el-table-column label="操作" width="300" fixed="right"><template #default="{ row }"><div class="row-actions"><el-button v-if="canSchedule && row.is_show" link type="primary" @click="schedule(row)">创建直播间</el-button><el-button link type="primary" @click="openAnchor(row.id)">编辑</el-button><el-button link type="primary" :loading="operationBusy === `anchor:${row.id}:show`" @click="toggleAnchor(row)">{{ row.is_show ? '停用' : '启用' }}</el-button><el-button link type="danger" :loading="operationBusy === `anchor:${row.id}:delete`" @click="deleteAnchor(row)">删除</el-button></div></template></el-table-column>
         </el-table>
       </div>
 
@@ -99,7 +99,7 @@
           <div class="mobile-actions">
             <template v-if="isRoom(row)"><el-button size="small" @click="openRoomDetail(row.id)">详情</el-button><el-button size="small" @click="toggleRoom(row)">{{ row.is_show ? '隐藏' : '显示' }}</el-button><el-button size="small" type="danger" plain @click="deleteRoom(row)">删除</el-button></template>
             <template v-else-if="isGood(row)"><el-button size="small" @click="openGoodsDetail(row.id)">详情</el-button><el-button size="small" :disabled="row.audit_status !== 2" @click="toggleGoods(row)">{{ row.is_show ? '隐藏' : '显示' }}</el-button></template>
-            <template v-else><el-button size="small" @click="openAnchor(row.id)">编辑</el-button><el-button size="small" @click="toggleAnchor(row)">{{ row.is_show ? '停用' : '启用' }}</el-button><el-button size="small" type="danger" plain @click="deleteAnchor(row)">删除</el-button></template>
+            <template v-else><el-button v-if="canSchedule && row.is_show" size="small" @click="schedule(row)">创建直播间</el-button><el-button size="small" @click="openAnchor(row.id)">编辑</el-button><el-button size="small" @click="toggleAnchor(row)">{{ row.is_show ? '停用' : '启用' }}</el-button><el-button size="small" type="danger" plain @click="deleteAnchor(row)">删除</el-button></template>
           </div>
         </article>
         <el-empty v-if="!mobileRows.length && !loading" description="暂无数据" />
@@ -107,6 +107,22 @@
 
       <el-pagination class="pager" background layout="prev, pager, next" :current-page="page" :page-size="20" :total="activeCount" @current-change="changePage" />
     </el-card>
+
+    <el-dialog v-model="scheduleOpen" title="创建手机直播间" width="min(520px, 94vw)" :before-close="closeSchedule">
+      <p>主播 {{ host?.name }}（{{ host?.wechat }}）</p>
+      <el-form label-position="top" :disabled="scheduling" @submit.prevent="confirmRoom">
+        <el-form-item label="直播间名称"><el-input v-model="plan.name" maxlength="32" /></el-form-item>
+        <el-form-item label="直播时间（本地时间）">
+          <el-date-picker v-model="plan.times" type="datetimerange" start-placeholder="开始" end-placeholder="结束" />
+        </el-form-item>
+        <p>提前 10 分钟以上，最多提前 180 天。时长 30 分钟至 24 小时。</p>
+        <p>填写平台素材库的图片编号。图片将居中裁剪，频道图压缩后须在 100 KB 以内。</p>
+        <el-form-item v-for="(label, index) in ['背景图 1080×1920','分享图 800×640','频道图 800×800']"
+          :key="label" :label="label"><el-input v-model="plan.images[index]" inputmode="numeric" maxlength="10" /></el-form-item>
+        <p v-if="scheduleError" role="alert">{{ scheduleError }}</p>
+        <el-button native-type="submit" type="primary" :loading="scheduling" :disabled="!canSchedule">核对并创建</el-button>
+      </el-form>
+    </el-dialog>
 
     <el-dialog v-model="draftOpen" title="生成直播商品" width="min(600px, 92vw)" @closed="resetDrafts">
       <p>输入平台商城商品编号，用逗号分隔，最多 20 件。生成后逐件确认，关闭会清空未提交的草稿。</p>
@@ -195,7 +211,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
-import { generateLiveDrafts, identified, prepareCatalogChange, publishingDraft, publishAction, preparePublish, type PublishableDraft, type LiveItem } from "@/api/liveCatalog";
+import { generateLiveDrafts, identified, prepareCatalogChange, publishingDraft, publishAction, preparePublish, prepareRoom, type PublishableDraft, type LiveItem } from "@/api/liveCatalog";
 import { reviewable, reviewConfirmation, submitReview } from "@/api/liveGoodsReview";
 import { getAdminSession, getToken } from "@/utils/auth";
 import { useAuthStore } from "@/stores/auth";
@@ -256,6 +272,50 @@ let searchVersion = 0, searchPage = 0;
 function catalogAccess(grant: string) {
   return !!auth.userInfo && !auth.userInfo.division_id && !!auth.token && (auth.userInfo.level === 0 ||
     [grant, "live_broadcast.manage"].every(key => auth.uniqueAuth.includes(key)));
+}
+const canSchedule=computed(()=>catalogAccess("live_room_create.manage") && catalogAccess("attachment.manage"));
+const scheduleOpen=ref(false), scheduling=ref(false), scheduleError=ref("");
+const host=ref<WechatLiveAnchor>();
+const plan=reactive({name:"",times:[] as Date[],images:["","",""]});
+function schedule(row:WechatLiveAnchor) {
+  if(!canSchedule.value || row.is_show!==1 || scheduling.value) return;
+  host.value={...row};
+  Object.assign(plan,{name:"",times:[],images:["","",""]});
+  scheduleError.value="";
+  scheduleOpen.value=true;
+}
+function closeSchedule(done:()=>void) { if(!scheduling.value) done(); }
+async function confirmRoom() {
+  const row=host.value, signal=reviewRequest.signal;
+  if(!row || !scheduleOpen.value || scheduling.value || !canSchedule.value || signal.aborted) return;
+  const [start,end]=(plan.times??[]).map(t=>Math.floor(t.getTime()/1000));
+  scheduleError.value="";
+  if(!plan.name.trim() || !start || !end || start<=Date.now()/1000+600 || start>Date.now()/1000+180*86400 ||
+    end-start<1800 || end-start>86400 || !plan.images.every(id=>/^[1-9]\d{0,9}$/.test(id) && Number(id)<=2147483647)) {
+    scheduleError.value="请检查直播名称、时间和三个图片编号。";
+    return;
+  }
+  const [cover_id,share_id,feeds_id]=plan.images.map(Number);
+  const snapshot=JSON.stringify(plan);
+  const name=plan.name.trim();
+  scheduling.value=true;
+  try {
+    const send=prepareRoom({name,anchor_id:row.id,anchor_name:row.name,anchor_wechat:row.wechat,
+      start_time:start,end_time:end,cover_id,share_id,feeds_id});
+    const message=`为 ${row.name}（${row.wechat}）创建「${name}」，${formatTime(start)} 至 ${formatTime(end)}。`+
+      `背景、分享、频道图编号依次为 ${plan.images.join("、")}。将上传至微信并在商城展示。`+
+      "开启点赞、商品、评论和分享，关闭回放、客服和官方收录。";
+    try { await ElMessageBox.confirm(message,"确认创建微信直播间",{type:"warning",confirmButtonText:"创建",cancelButtonText:"取消"}); }
+    catch { return; }
+    if(!canSchedule.value || signal.aborted || !scheduleOpen.value || snapshot!==JSON.stringify(plan)) return;
+    const result=await send(signal);
+    if(signal.aborted || !canSchedule.value) return;
+    scheduleOpen.value=false;
+    ElMessage.success(`微信直播间 #${result.room_id} 已创建`);
+    await loadCounts();
+  } catch (error) {
+    scheduleError.value=errorText(error,"请核对微信直播间结果，勿重复创建");
+  } finally { scheduling.value=false; }
 }
 const canGenerate = computed(() => catalogAccess("live_goods_author.manage") &&
   (auth.userInfo?.level === 0 || ["product.view","product.manage"].some(key => auth.uniqueAuth.includes(key))));

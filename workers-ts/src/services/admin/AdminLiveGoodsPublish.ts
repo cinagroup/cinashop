@@ -1,18 +1,17 @@
-import { createHash } from 'node:crypto';
-import { and, asc, eq, getTableColumns, inArray, like, or, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, or, sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
-import { liveGoods as goods, systemAttachment as attachment, systemLog as log } from '@/models/schema';
+import { liveGoods as goods, systemAttachment as attachment } from '@/models/schema';
 import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
 import { getRoutineAccessToken } from '@/services/wechat/RoutineAccessTokenService';
 import { confirmRemoteGoods, sendLiveGoods, uploadLiveImage } from '@/services/wechat/WechatLiveReview';
 import { ApiErrorCode, AuthException, HttpApiException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx,
   type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
-import { recordLegacyMutation } from './AdminLegacyMutationLog';
+import { liveJournal } from './AdminLiveJournal';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { adminReadSnapshot } from './AdminReadSnapshot';
-import { intent, ack, outstanding, liveCredentials, pending, unavailable } from './AdminLiveDispatch';
+import { liveCredentials, pending, unavailable } from './AdminLiveDispatch';
 import { liveDraftTargets } from './AdminLiveGoodsDraft';
 import { prepareLiveCover } from './AdminLiveCover';
 
@@ -24,7 +23,6 @@ type Result = {id:number; goods_id:number; audit_id:number; audit_status:number}
 const permission='live_goods_publish.manage', outcome='live_goods_result';
 const version=sql<string>`xmin::text`;
 const conflict=()=>new HttpApiException('直播商品或商城报价已变化，请重新生成后核对',409,409);
-const hash=(data:unknown)=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 
 function authorize(actor:AdminAuthorityLiveActor) {
@@ -41,42 +39,15 @@ function journal(request:PublishRequest,adminId:number) {
   const product='/adminapi/live/product/'+productId+'/';
   const prefix=target?'/adminapi/live/goods/'+target.goodsId+'/':product;
   const prefixes=target?[prefix,product]:[product];
-  const path=prefix+requestId;
-  const digest=(appId:string)=>hash([appId,request,adminId]);
-  const state=async(db:DbClient,appId:string)=>{
-    const rows=await db.select({path:log.path,admin:log.adminId,method:log.method,type:log.type,action:log.action})
-      .from(log).where(and(inArray(log.type,[intent,ack,outcome]),like(log.path,'%/'+requestId)))
-      .orderBy(asc(log.id)).limit(4);
-    if(!rows.length){
-      if((await outstanding(db,prefixes)).length) throw pending();
-      return 'new' as const;
-    }
-    const key=digest(appId);
-    if(rows.some(row=>row.path!==path || row.admin!==adminId || row.method!=='POST') ||
-       rows[0].type!==intent || rows[0].action!==key) throw conflict();
-    if(rows.length===1) {
-      const open=await outstanding(db,prefixes);
-      if(open.length!==1 || open[0]!==path) throw pending();
-      return 'pending' as const;
-    }
-    if(rows.length!==3 || rows[1].type!==outcome || rows[2].type!==ack || rows[2].action!==key) throw pending();
-    const parts=rows[1].action.split(':');
-    const [id,goods_id,audit_id,audit_status]=parts.slice(0,4).map(Number);
-    const value={id,goods_id,audit_id,audit_status};
-    if(![id,goods_id,audit_id].every(n=>Number.isSafeInteger(n) && n>=1 && n<=2147483647) ||
-      (target ? id!==target.id || goods_id!==target.goodsId || audit_id!==target.auditId || audit_status!==target.auditStatus
-        : audit_status!==1) || rows[1].action!==receipt(key,value)) throw pending();
-    return value;
-  };
-  const receipt=(key:string,value:Result)=>[value.id,value.goods_id,value.audit_id,value.audit_status,hash([key,value])].join(':');
-  const record=async(db:DbClient,appId:string,result?:Result)=>{
-    const entry={path,adminId,method:'POST',page:target?'修改微信直播商品':'添加并提审微信直播商品'};
-    const key=digest(appId);
-    if(result) await recordLegacyMutation(db,{...entry,type:outcome,action:receipt(key,result)});
-    await recordLegacyMutation(db,{...entry,type:result?ack:intent,action:key});
-    if(!same(await state(db,appId),result??'pending')) throw conflict();
-  };
-  return {state,record};
+  return liveJournal<Result>({request,adminId,requestId,prefixes,outcome,conflict,
+    page:target?'修改微信直播商品':'添加并提审微信直播商品',
+    encode:value=>[value.id,value.goods_id,value.audit_id,value.audit_status],
+    decode:([id,goods_id,audit_id,audit_status])=>{
+      if(![id,goods_id,audit_id].every(n=>Number.isSafeInteger(n) && n>=1 && n<=2147483647) ||
+        (target ? id!==target.id || goods_id!==target.goodsId || audit_id!==target.auditId || audit_status!==target.auditStatus
+          : audit_status!==1)) throw pending();
+      return {id,goods_id,audit_id,audit_status};
+    }});
 }
 
 async function select(db:DbClient,request:PublishRequest) {

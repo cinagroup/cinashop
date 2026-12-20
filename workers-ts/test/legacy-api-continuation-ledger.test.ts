@@ -405,6 +405,7 @@ it('checks the original action labels against the archived Admin source as well 
     [804,'POST','goods/add','LiveGoods/add','save'],
     [802,'POST','goods/create','LiveGoods/create','create'],
     [812,'DELETE','goods/del/:id','LiveGoods/delete','remove'],
+    [820,'POST','room/add','LiveRoom/add','createRoom'],
     [824,'POST','room/add_goods','LiveRoom/addGoods','importGoods'],
   ] as const) {
     const target = 'v1.marketing.live.'+method, path = '/adminapi/live/'+suffix;

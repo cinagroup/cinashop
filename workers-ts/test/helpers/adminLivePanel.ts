@@ -34,6 +34,8 @@ export async function livePanel(permissions:string[]) {
         draftOpen:{value:boolean};draftInput:{value:string};draftError:{value:string};drafts:{value:{product_id:number}[]};
         confirmPublish(row:{product_id:number}):Promise<void>;
         resetDrafts(clear?:boolean):void;generateDrafts():Promise<void>;
+        schedule(row:{name:string;id:number;wechat:string;is_show:number}):void;confirmRoom():Promise<void>;
+        scheduleOpen:{value:boolean};plan:{name:string;times:Date[];images:string[]};scheduleError:{value:string};
         roomDialog:{value:boolean};confirmCatalog(adding:boolean):Promise<void>;
         roomDetail:{value:{id:number;room_id:number;live_status:number;closeGoods:number;name:string}};
         picked:{value:Item[]};choices:{value:Item[]};searchGoods(term:string):Promise<void>;
