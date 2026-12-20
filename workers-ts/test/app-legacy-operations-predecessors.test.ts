@@ -19,11 +19,13 @@ const orders = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/ap
 
 const categories = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-category-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
+const erp = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-erp-neighbors-20261220.json'), 'utf8')) as typeof proof.members;
+
 const login = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-login-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
 const inventory = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-inventory-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
-it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory, ...login])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);
@@ -93,7 +95,7 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory,
       .toBe('a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944');
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
   }
-  if ([...orders, ...inventory, ...login].some(row => row.file === file)) {
+  if ([...orders, ...inventory, ...login, ...erp].some(row => row.file === file)) {
     const badCheckpoint = Buffer.from(checkpoint);
     badCheckpoint[badCheckpoint.length - 1] ^= 1;
     expect(() => project(native, badCheckpoint)).toThrow('native and checkpoint images differ');
@@ -148,4 +150,18 @@ it('binds only the five review sync additions in the supplier route chunk to the
   for(const bad of [before,Buffer.from(native.toString().replace('i === 185','i === 184')),native.subarray(1),
       Buffer.concat([native,Buffer.from('\n')])])
     expect(()=>project(bad,bad)).toThrow('complete current source differs');
+});
+
+it('binds the ERP callback dispatch change to its exact signed predecessor', () => {
+  const file = 'workers-ts/src/services/erp/ErpService.ts', path = resolve(root, file);
+  const native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
+  const project = (live: Uint8Array, accepted: Uint8Array, start = 3360) =>
+    projectAppObservedUnchangedDigest(file, start, live, accepted, original);
+  const [name, digest] = Object.entries(original.observed_unchanged)[3381]!;
+  expect(name).toBe(file);
+  expect(project(native, checkpoint)).toBe(digest);
+  expect(() => project(native, checkpoint, 3392)).toThrow('file not in exact chunk scope');
+  expect(() => project(native, native.subarray(1))).toThrow('native and checkpoint images differ');
+  for (const changed of [native.subarray(1), Buffer.from(native.toString().replace('deliverErpOrder', 'otherOrder'))])
+    expect(() => project(changed, changed)).toThrow('complete current source differs');
 });

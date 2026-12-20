@@ -312,6 +312,24 @@ if(loginMembers.length!==loginScope.length || loginMembers.some((row,i)=>{
 type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
+// ERP callbacks share a historical chunk with division invitations and Kefu
+// services. Check both live images before reversing each exact byte change.
+const erpRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-neighbors-20261220.json'));
+if(sha(erpRaw)!=='975462d24bd26ca6050e5b8405db18dc45bf2e3b57dc6518639d74c47581f7dc')
+ throw Error('App ERP neighbor proof differs');
+const erpMembers=immutable(JSON.parse(decodeMembershipAuditBytes(erpRaw)) as typeof orderMembers);
+const erpScope=[
+ [3369,'division/DivisionStaffInvitePolicy'],[3370,'division/DivisionStaffInviteService'],
+ [3378,'erp/ErpProviderFacts'],[3381,'erp/ErpService'],
+ [3386,'kefu/KefuFulfillmentService'],[3389,'kefu/KefuOrderService'],
+] as const;
+if(erpMembers.length!==erpScope.length || erpMembers.some((row,i)=>{
+ const [index,path]=erpScope[i];
+ return row.index!==index || row.chunkStart!==3360 || row.file!=='workers-ts/src/services/'+path+'.ts'
+   ||row.predecessorCommit!==productProof.predecessorCommit ||row.predecessorTree!==productProof.predecessorTree
+   ||row.current.bytes!==row.checkpoint.bytes ||row.current.sha256!==row.checkpoint.sha256
+   ||row.current.gitBlobSha1!==row.checkpoint.gitBlobSha1;
+}))throw Error('App ERP neighbor scope differs');
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
 if(sha(operationsRaw)!=='540217f39408de9fee8c4b820b8b9c83b5a35b8313426159e268faf4918130c3')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
@@ -342,6 +360,7 @@ const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? erpMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? loginMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? inventoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? categoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -552,6 +571,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited===reviewMigration?'review migration':
+    edited && erpMembers.some(row=>row===edited)?'ERP neighbor':
     edited && loginMembers.some(row=>row===edited)?'login neighbor':
     edited && inventoryMembers.some(row=>row===edited)?'inventory neighbor':
     edited && categoryMembers.some(row=>row===edited)?'category neighbor':
@@ -603,7 +623,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
   // The checkpoint reader independently restores later recharge and queue
   // revisions. Pin that exact blob as well as the live and original images.
-  const order=orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited);
+  const order=orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited);
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})

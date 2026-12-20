@@ -1,11 +1,13 @@
 import type { Env } from '@/env';
 import type { Container } from '@/lib/di';
-import { BadRequestException } from '@/utils/errors';
+import { BadRequestException, HttpApiException, RateLimitException, ServiceUnavailableException } from '@/utils/errors';
+import { emitOperationalEvent, operationalErrorCode } from '@/utils/observability';
 import { erpReadJson,parseErpCallback } from './ErpInput';
 import { erpCanonical,erpSha256,erpVerifyCallbackQuery,type ErpCallbackKind } from './ErpProtocol';
 import { ErpProviderClient } from './ErpProviderPolicy';
 import { ErpProviderFactsService } from './ErpProviderFacts';
 import { ErpOperationService,erpOperationDto } from './ErpOperationService';
+import { deliverErpOrder } from './ErpDeliveryService';
 import { ErpStockService } from './ErpStockService';
 
 /** Provider claims become durable observations, never implied business success.
@@ -14,6 +16,17 @@ import { ErpStockService } from './ErpStockService';
 export class ErpService {
   constructor(private readonly container:Container,private readonly env:Env,private readonly provider=new ErpProviderClient()){}
   async callback(kind:ErpCallbackKind,request:Request){
+    try { return await this.processCallback(kind,request); }
+    catch(error) {
+      // The ordinary application exception envelope uses HTTP 200. A push
+      // sender must only receive that status for a confirmed business effect.
+      if(error instanceof HttpApiException || error instanceof RateLimitException) throw error;
+      emitOperationalEvent('error',{event:'erp_callback_failure',component:'http',operation:kind,
+        outcome:'failure',errorCode:operationalErrorCode(error)});
+      throw new ServiceUnavailableException('ERP 回调未能确认，请稍后重试');
+    }
+  }
+  private async processCallback(kind:ErpCallbackKind,request:Request){
     if(request.method!=='POST')throw new BadRequestException('ERP 回调仅支持 POST');
     const timestamp=Math.floor(Date.now()/1000),query=erpVerifyCallbackQuery(kind,request.url,timestamp),input=parseErpCallback(kind,await erpReadJson(request));
     const operations=new ErpOperationService(this.container,this.env),snapshot=await operations.snapshot(query);
@@ -33,9 +46,9 @@ export class ErpService {
       }
       return {completed:admission.replay?admission.operation.state==='business_committed':true,receipt:erpOperationDto(admission.operation)};
     }
-    // Development boundary: no finance/delivery mutation until an exact current
-    // local order/refund mapping is admitted by its mature transactional writer.
     const businessKey=erpSha256(erpCanonical({kind,order:input.orderId,provider:facts}));
+    if(input.kind==='deliver' && facts.orders)
+      return deliverErpOrder(this.container,this.env,snapshot,input,facts.orders,observedAt,query.timestamp,businessKey);
     const admission=await operations.claim(snapshot,kind,businessKey,input,query.timestamp,{}, {callback:input,provider:facts});
     return {completed:false,receipt:erpOperationDto(admission.replay?admission.operation:await operations.pending(admission,'pending_order_mapping'))};
   }

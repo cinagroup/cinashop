@@ -8,6 +8,8 @@ import * as erp from '@/controllers/erp/ErpController';
 import type { AppVariables, Env } from '@/env';
 import { createContainerFromDb } from '@/lib/di';
 import { errorHandler } from '@/middleware/error';
+import { expressCompany, storeOrder as order, storeOrderCartInfo as cart, storeOrderFulfillmentBranch,
+  storeOrderOutbox as outbox, storeOrderRefund, storeOrderStatus as history, orderWaybillJob, systemConfig } from '@/models/schema';
 import { erpOperation } from '@/models/erp';
 import { ErpOperationService, type ErpRuntimeSnapshot } from '@/services/erp/ErpOperationService';
 import { ERP_CALLBACK_METHODS, erpOrderedQuery, erpPushSign, type ErpCallbackKind } from '@/services/erp/ErpProtocol';
@@ -15,7 +17,7 @@ import { ErpProviderClient } from '@/services/erp/ErpProviderPolicy';
 import { systemAdmin, systemMenus, systemRole, storeProduct, storeProductAttrValue, storeProductStockRecord } from '@/models/schema';
 import { erpapiRoutes } from '@/routes/erpapi';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
-import { ApiErrorCode } from '@/utils/errors';
+import { ApiErrorCode, ForbiddenException } from '@/utils/errors';
 import { createToken, md5 } from '@/utils/jwt';
 import { financeMemoryPostgres } from './helpers/financePostgres';
 
@@ -44,7 +46,10 @@ let f: Awaited<ReturnType<typeof financeMemoryPostgres>>;
 const pwd = 'erp-inventory-synthetic';
 beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('ERP inventory forbids provider I/O'));
-  f = await financeMemoryPostgres([systemAdmin, systemMenus, systemRole, erpOperation, storeProduct, storeProductAttrValue, storeProductStockRecord], { namespace: 'public' });
+  f = await financeMemoryPostgres([systemAdmin, systemMenus, systemRole, erpOperation, storeProduct, storeProductAttrValue, storeProductStockRecord,
+    order, cart, storeOrderFulfillmentBranch, outbox, storeOrderRefund, history, orderWaybillJob, systemConfig, expressCompany], { namespace: 'public' });
+  await f.exec('CREATE UNIQUE INDEX erp_notice ON store_order_outbox(event_key)');
+  await f.db.insert(expressCompany).values({ id: 1, code: 'SF', name: '模拟物流', isShow: 1, status: 1 });
   const container = createContainerFromDb(f.db);
   open.mockReturnValue({ container, close });
   await f.db.insert(systemAdmin).values({ id: 1, pwd, account: 'erp-reader', level: 1, roles: '1' });
@@ -261,5 +266,160 @@ it('rejects shop and item ownership mismatches before provider queries or journa
       expect(await response.text()).not.toMatch(/row-B|SAMPLE|order_2|pending_order_mapping/u);
     }
     expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
+  });
+});
+
+async function seedParcel(id: number) {
+  const so_id = 'parcel_' + id, o_id = 1000 + id;
+  await f.db.insert(order).values({ id, orderId: so_id, erpId: o_id, erpOrderId: so_id, uid: 11, paid: 1,
+    payTime: 101, payType: 'yue', shippingType: 1, supplierAllocationStatus: 2,
+    cartId: String(500 + id), payPrice: '20.00', totalPrice: '20.00', totalNum: 2 });
+  await f.db.insert(cart).values({ id, oid: id, uid: 11, productId: 71, cartId: String(500 + id),
+    skuUnique: 'row-A', cartNum: 2, splitSurplusNum: 2, surplusNum: 2,
+    cartInfo: JSON.stringify({ id: String(500 + id), cart_num: 2, product_attr_unique: 'row-A',
+      productInfo: { id: 71, supplier_id: 0, attrInfo: { code: 'SAMPLE' } } }) });
+  const body = { ...logistics, l_id: 'TEST-' + id, so_id, o_id, items };
+  const observed = { ...body, status: 'sent', shop_id: 9, ts: 1 };
+  const push = (change = {}, payload = {}, siblings: object[] = []) => {
+    vi.mocked(ErpProviderClient.prototype.post).mockResolvedValueOnce({
+      has_next: false, orders: [{ ...observed, ...change }, ...siblings],
+    });
+    return post('deliver', { ...body, ...payload });
+  };
+  const state = async () => ({
+    parcel: (await f.db.select().from(order).where(eq(order.id, id)))[0],
+    history: await f.db.select().from(history).where(eq(history.oid, id)).orderBy(history.id),
+    events: await f.db.select().from(outbox).where(eq(outbox.aggregateId, id)),
+    receipts: (await f.db.select().from(erpOperation)).filter(r => r.scope?.activeOrderId === id),
+  });
+  return { body, observed, push, state };
+}
+
+it('ships one verified whole ERP parcel in the receipt transaction and acknowledges exact replays once', async () => {
+  await withConnection(async () => {
+    const { push, state } = await seedParcel(21);
+    const response = await push();
+    const success = await response.json();
+    expect(response.status, JSON.stringify(success)).toBe(200);
+    expect(success).toEqual({ status: 200, msg: 'ok' });
+    const after = await state();
+    expect(after.parcel).toMatchObject({ status: 1, paid: 1, deliveryType: 'express',
+      deliveryCode: 'SF', deliveryName: '模拟物流', deliveryId: 'TEST-21' });
+    expect(after.receipts).toMatchObject([{ state: 'business_committed', attemptCount: 1,
+      leaseHash: null, paymentAdmissionId: null, scope: { rootOrderId: 21, activeOrderId: 21, customerUid: 11,
+        storeId: 0, supplierId: 0, providerShopId: 9, cartRows: [{ id: 21, quantity: 2, code: 'SAMPLE' }] },
+      businessResult: { completed: true, orderId: 21, remainingOrderId: null, providerStatus: 'sent' } }]);
+    expect(after.history).toMatchObject([{ changeType: 'delivery_goods' },
+      { changeType: 'erp_delivery', changeMessage: after.receipts[0].id }]);
+    expect(after.events).toMatchObject([{ status: 'PENDING', eventKey: 'order.delivery.notice:21' }]);
+    expect(await (await push()).json()).toEqual(success);
+    expect((await push({}, { items: [{ ...items[0], qty: 1 }] })).status).toBe(409);
+    expect((await push({ ts: 2, l_id: 'OTHER' }, { l_id: 'OTHER' })).status).toBe(503);
+    expect(await state()).toEqual(after);
+  });
+});
+
+it('keeps partial, unsent, multi-order and missing-row observations pending without shipping', async () => {
+  await withConnection(async () => {
+    const { push, observed, state } = await seedParcel(22), before = await state();
+    const partial = { items: [{ ...items[0], qty: 1 }] };
+    const anonymous = { items: [{ sku_id: 'SAMPLE', qty: 2 }] };
+    for (const response of [await push({ status: 'waiting' }), await push({ items: [{ ...items[0], item_status: 'waiting' }] }),
+      await push({}, partial), await push(anonymous, anonymous), await push({}, {}, [{ ...observed, o_id: 999 }])]) {
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({ operation: { error_code: 'pending_order_mapping', result: null } });
+    }
+    expect(await state()).toEqual(before);
+  });
+});
+
+it('rejects hidden aliases, delegated ownership, wrong quantities, stale freight and failed final writes', async () => {
+  await withConnection(async () => {
+    const { push, state, body } = await seedParcel(23);
+    const before = await state();
+    await f.db.insert(order).values({ id: 24, orderId: 'hidden', erpOrderId: body.so_id, isDel: 1 });
+    expect((await push()).status).toBe(409);
+    await f.db.delete(order).where(eq(order.id, 24));
+    for (const change of [{ storeId: 7 }, { supplierId: 4 }, { pid: 42 }, { paid: 0 }, { refundStatus: 1 }]) {
+      await f.db.update(order).set(change).where(eq(order.id, 23));
+      expect((await push()).status).toBe(409);
+      await f.db.update(order).set({ storeId: 0, supplierId: 0, pid: 0, paid: 1, refundStatus: 0 }).where(eq(order.id, 23));
+    }
+    await f.db.update(cart).set({ cartNum: 1 }).where(eq(cart.id, 23));
+    expect((await push()).status).toBe(409);
+    await f.db.update(cart).set({ cartNum: 2 }).where(eq(cart.id, 23));
+    const wrong = { lc_id: 'UNKNOWN' };
+    expect((await push(wrong, wrong)).status).toBe(409);
+    expect(await state()).toEqual(before);
+    const complete = vi.spyOn(ErpOperationService.prototype, 'complete').mockRejectedValueOnce(Error('synthetic receipt failure'));
+    try {
+      const failed = await push();
+      expect(failed.status).toBe(503);
+      expect(await failed.json()).toEqual({ status: 503, msg: 'ERP 回调未能确认，请稍后重试', data: null });
+      expect(complete).toHaveBeenCalledOnce();
+      expect(await state()).toEqual(before);
+    } finally { complete.mockRestore(); }
+    expect((await push()).status).toBe(200);
+  });
+});
+
+it('never acknowledges connection failures as a successful ERP push', async () => {
+  await withConnection(async () => {
+    const before = await f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    for (const kind of ['deliver', 'cancel'] as const) {
+      vi.mocked(ErpOperationService.prototype.snapshot).mockRejectedValueOnce(Error('private database details'));
+      const response = await post(kind, kind === 'cancel' ? { so_id: ref.so_id }
+        : { ...logistics, so_id: ref.so_id, o_id: 11, items });
+      expect(response.status).toBe(503);
+      expect(await response.text()).not.toMatch(/private database details|operation_id|order_2/u);
+    }
+    expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
+  });
+});
+
+it('requires a one-to-one row match for repeated SKU codes and rolls back a modified order write', async () => {
+  await withConnection(async () => {
+    const { push, state } = await seedParcel(25);
+    const second = { ...items[0], outer_oi_id: 'row-B', qty: 1 };
+    await f.db.update(order).set({ totalNum: 3, cartId: '525,526' }).where(eq(order.id, 25));
+    await f.db.insert(cart).values({ id: 26, oid: 25, uid: 11, productId: 71, cartId: '526',
+      skuUnique: 'row-B', cartNum: 1, splitSurplusNum: 1, surplusNum: 1,
+      cartInfo: JSON.stringify({ id: '526', cart_num: 1, product_attr_unique: 'row-B',
+        productInfo: { id: 71, supplier_id: 0, attrInfo: { code: 'SAMPLE' } } }) });
+    const both = { items: [second, ...items] }, before = await state();
+    expect((await push()).status).toBe(409);
+    const other = { items: [{ ...second, outer_oi_id: 'row-C' }, ...items] };
+    expect((await push(other, other)).status).toBe(409);
+    await f.exec(`CREATE FUNCTION erp_change_tracking() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN NEW.delivery_id := 'unexpected'; RETURN NEW; END $$;
+      CREATE TRIGGER erp_alter_delivery BEFORE UPDATE ON store_order FOR EACH ROW EXECUTE FUNCTION erp_change_tracking()`);
+    try {
+      expect((await push(both, both)).status).toBe(409);
+      expect(await state()).toEqual(before);
+    } finally { await f.exec('DROP TRIGGER erp_alter_delivery ON store_order; DROP FUNCTION erp_change_tracking()'); }
+    expect((await push(both, both)).status).toBe(200);
+    expect((await state()).receipts).toMatchObject([{ scope: { cartRows: [
+      { id: 25, code: 'SAMPLE', quantity: 2 }, { id: 26, code: 'SAMPLE', quantity: 1 },
+    ] } }]);
+  });
+});
+
+it('rechecks the connection inside the fulfillment transaction and refuses a late revocation', async () => {
+  await withConnection(async () => {
+    const { push, state } = await seedParcel(27), before = await state();
+    const authorize = ErpOperationService.prototype.authorize;
+    const guard = vi.spyOn(ErpOperationService.prototype, 'authorize').mockImplementationOnce(async function (
+      this: ErpOperationService, tx, admission,
+    ) {
+      const [written] = await tx.select().from(order).where(eq(order.id, 27));
+      expect(written.status).toBe(1);
+      vi.mocked(ErpOperationService.prototype.recheck).mockRejectedValueOnce(new ForbiddenException());
+      return authorize.call(this, tx, admission);
+    });
+    try {
+      expect((await push()).status).toBe(403);
+      expect(guard).toHaveBeenCalledOnce();
+      expect(await state()).toEqual(before);
+    } finally { guard.mockRestore(); }
   });
 });
