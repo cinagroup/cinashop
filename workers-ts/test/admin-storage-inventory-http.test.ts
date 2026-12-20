@@ -1,3 +1,5 @@
+import { sql } from 'drizzle-orm';
+import { INSTALL_INVENTORY } from '@/migrations/adminStorageInventory';
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -215,4 +217,79 @@ const sent:Record<string,string>[]=[];
     expect(emit).toHaveBeenCalledTimes(1);
     expect(await state()).toEqual(committed);
   } finally {app.unmount();}
+});
+it('allows a read-only catalog role to append only through the exact restricted routine',async()=>{
+  const [db]=await f.db.execute(sql`select current_database() as name`);
+  await f.exec(`create role inventory_owner nologin;
+    create role inventory_runtime nologin;
+    grant create on database "${db.name}" to inventory_owner;
+    grant select,insert,update on system_storage to inventory_owner;
+    grant usage on sequence system_storage_id_seq to inventory_owner;
+    grant select on system_attachment to inventory_owner;
+    grant select,update on system_admin,system_role,system_attachment to inventory_runtime;
+    grant select on system_storage,system_menus to inventory_runtime;
+    grant select,insert on system_log to inventory_runtime;
+    grant usage on sequence system_log_id_seq to inventory_runtime;`);
+  const key=crypto.randomUUID();
+  async function attempt(tag?:string){
+    await f.exec('set role inventory_runtime');
+    try {return await call('2',key,tag);}
+    finally {await f.exec('reset role');}
+  }
+  const before=await state();
+  expect((await attempt()).status).toBe(503);
+  expect(remote).not.toHaveBeenCalled();
+  await f.exec(`begin; set local role inventory_owner;
+    ${INSTALL_INVENTORY}
+    grant usage on schema cinashop_inventory to inventory_runtime;
+    grant execute on function cinashop_inventory.append_v1(integer,jsonb,integer) to inventory_runtime;
+    commit;`);
+  await f.exec('set role inventory_runtime');
+  try{
+    await expect(f.exec("insert into system_storage(name) values('fake-space')")).rejects.toThrow();
+    await expect(f.exec('update system_storage set status=1')).rejects.toThrow();
+    await expect(f.exec("select cinashop_inventory.append_v1(2,'[]',0)")).rejects.toThrow();
+  }finally{await f.exec('reset role');}
+  const item={name:'allowed-space',region:'z0'};
+  for(const rows of [[{...item,access_key:'never'}],[{...item,status:1}],[item,item],
+    [{...item,name:'old-space'}],[{...item,name:'Bad'}],[{name:'some-name'}]]) {
+    await f.exec(`begin;set local role inventory_runtime;
+      lock table only public.system_admin, only public.system_role in share row exclusive mode nowait;
+      lock table only public.system_attachment in share mode nowait`);
+    try {
+      await expect(f.db.execute(sql`select cinashop_inventory.append_v1(
+        2,${JSON.stringify(rows)}::jsonb,floor(extract(epoch from clock_timestamp()))::integer)`)).rejects.toThrow();
+    } finally {await f.exec('rollback');}
+  }
+  const preview=await attempt();
+  expect(preview.status).toBe(200);
+  const tag=preview.data.revision;
+  const signature='cinashop_inventory.append_v1(integer,jsonb,integer)';
+  for(const [change,restore] of [
+    ['grant execute on function '+signature+' to public','revoke execute on function '+signature+' from public'],
+    ['grant delete on system_storage to inventory_owner','revoke delete on system_storage from inventory_owner'],
+    ['grant update(status) on system_storage to inventory_runtime','revoke update(status) on system_storage from inventory_runtime'],
+    ['alter function '+signature+' security invoker','alter function '+signature+' security definer'],
+    ['alter function '+signature+' reset search_path','alter function '+signature+' set search_path=pg_catalog,pg_temp'],
+  ]){
+    await f.exec(change);
+    try {expect((await attempt(tag)).status,change).toBe(503);}
+    finally {await f.exec(restore);}
+  }
+  expect(remote).toHaveBeenCalledTimes(1);
+  expect(await state()).toEqual(before);
+  await f.exec('revoke insert on system_log from inventory_runtime');
+  try{expect((await attempt(tag)).status).toBe(503);}
+  finally{await f.exec('grant insert on system_log to inventory_runtime');}
+  expect(await state()).toEqual(before);
+  expect(await attempt(tag)).toMatchObject({status:200,data:{added:2,replayed:false}});
+  const saved=await state();
+  expect(saved[0].slice(1)).toMatchObject(['a-space','new-space'].map(name=>({
+    name,status:0,accessKey:'',domain:'',acl:'unknown',type:2,isDelete:0,
+  })));
+  expect(saved[2]).toHaveLength(1);
+  const calls=remote.mock.calls.length;
+  expect(await attempt(tag)).toMatchObject({status:200,data:{added:2,replayed:true}});
+  expect(remote).toHaveBeenCalledTimes(calls);
+  expect(await state()).toEqual(saved);
 });

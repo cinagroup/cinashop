@@ -7,6 +7,7 @@ import { ApiErrorCode, ApiException, AuthException, HttpApiException, ServiceUna
 import { listQiniuBuckets } from '@/services/system/QiniuBucketList';
 import { listOssBuckets } from '@/services/system/OssBucketList';
 import { listCosBuckets } from '@/services/system/CosBucketList';
+import { inventoryWriter, appendInventory } from './AdminStorageInventoryWriter';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 import { loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx,
   type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
@@ -119,6 +120,7 @@ export async function syncStorageInventory(container:Container,env:StorageInvent
   async function inspect(db:DbClient,live:AdminAuthorityLiveActor) {
     authorize(live);
     const local=await catalog(db,provider),result=await prior(db,local);
+    if(!result)await inventoryWriter(db);
     await assertAdminLegacyProductReadDeadline(db,actor);
     return {local,result};
   }
@@ -143,7 +145,8 @@ export async function syncStorageInventory(container:Container,env:StorageInvent
       !timingSafeEqual(Buffer.from(ticket),Buffer.from(revision)))throw conflict();
     return await withAdminAuthorityWriteTx(container,actor,grant,async(db,live)=>{
       authorize(live);
-      await db.execute(sql`lock table only public.system_storage in share row exclusive mode nowait`);
+      const writer=await inventoryWriter(db);
+      if(writer==='direct')await db.execute(sql`lock table only public.system_storage in share row exclusive mode nowait`);
       await db.execute(sql`lock table only public.system_attachment in share mode nowait`);
       const {local,result}=await inspect(db,live);
       if(result)return result;
@@ -153,7 +156,8 @@ export async function syncStorageInventory(container:Container,env:StorageInvent
       const time=now();
       // A list response proves only name and region. Keep ACL explicitly
       // unknown and leave all runtime, domain and credential fields unset.
-      const inserted=await db.insert(storage).values(additions.map(({name,region})=>({
+      const inserted=writer==='routine'?await appendInventory(db,provider,additions,time):
+        await db.insert(storage).values(additions.map(({name,region})=>({
         type:provider,name,region,acl:'unknown',domain:'',cname:'',accessKey:'',isSsl:0,
         status:0,isDelete:0,addTime:time,updateTime:time,
       }))).returning({id:storage.id,name:storage.name,region:storage.region});

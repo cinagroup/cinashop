@@ -94,3 +94,11 @@
 * 第一次请求发送 UUID v4 的 `Idempotency-Key` 和 `X-Admin-Confirmed` 值 `storage-sync:<type>:preview:<uuid>`。核对名称和地域后复用操作号，将 preview 换成 revision，另传双引号围住的 `If-Match`。签名绑定平台、凭据、会话、操作号及本地和远端清单，最多有效五分钟。确认时重查云端。请求不含查询、正文或操作者字段。
 * [事务](../src/services/admin/AdminStorageInventory.ts)复核权限、锁定空间和附件、拒绝同类型附件引用与同名歧义。相同名称、地域的停用未删无密钥记录保留。新增行停用，ACL 未知，密钥和域名留空。写后核对新旧记录与日志，不一致即回滚。原确认重试只在会话、清单和回执仍一致时返回原数量，无需再次请求云端。R2 绑定和对象均不变。
 * [隔离测试](../test/admin-storage-inventory-http.test.ts)使用合成云端响应和内存 PostgreSQL，包含授权撤销、引用冲突、写后核验、日志回滚、回执丢失与切换登录。未使用真实账号。
+
+### 只读运行角色登记停用空间
+
+[现行运行权限清单](../src/migrations/runtimeBusinessPrivilegePlan.ts)只授予历史空间表读取权。第 234 批新增[可选安装 SQL](../src/migrations/adminStorageInventory.ts)与[运行时检查](../src/services/admin/AdminStorageInventoryWriter.ts)。代码阶段未安装至任何真实库，未修改权限清单。默认角色如未配置此函数，预览和确认均返回 503，不请求云端。已存在且可验证的回执不需要写权限。
+
+* 函数限定在独立模式，需由专用 NOLOGIN 角色在一个事务中建立并收回 PUBLIC 权限。所有者读取空间、附件，具备空间 INSERT、空间序列 USAGE 和取得表锁所需的整表 UPDATE。运行角色不继承所有者，空间表仍只读，仅需额外的模式 USAGE 和指定函数 EXECUTE。拥有既有完整空间登记权限的独立写入角色继续直接写入。
+* 运行时核对签名、函数原文、固定搜索路径、所有者及授权。函数要求当前事务已经锁定管理员、角色和附件，检查空间表、同名记录、附件归属和数量上限。仅接受指定云平台的名称与地域，域名、密钥、启用状态等均由函数固定。应用在同一事务中核对回写、权限和审计。
+* [合成角色测试](../test/admin-storage-inventory-http.test.ts)包含直接写入拒绝、授予 PUBLIC 执行、所有者多余权限、运行角色列写权、搜索路径和执行身份变化，并验证审计失败回滚。不涉及真实账号或原生多连接争用。
