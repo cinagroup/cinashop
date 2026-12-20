@@ -1,3 +1,4 @@
+import { dadaOrderDetail, readDadaOrderResponse } from './DadaOrderResponse';
 import { createHash } from "node:crypto";
 import type { Env } from "@/env";
 import type { DadaCityCredentials } from './CityDeliverySettingsResolver';
@@ -7,7 +8,7 @@ import {
 } from "./DadaCityDeliveryCallback";
 
 const DADA_ORDER_QUERY_URL = "https://newopen.imdada.cn/api/order/status/query";
-const MAX_RESPONSE_BYTES = 32 * 1024;
+const DADA_CANCEL_URL = "https://newopen.imdada.cn/api/order/formalCancel";
 
 interface DadaConfig {
   appKey: string;
@@ -24,52 +25,6 @@ function configured(value: string | undefined, label: string, maximum: number): 
   return normalized;
 }
 
-function record(value: unknown): Record<string, unknown> | undefined {
-  return value !== null && typeof value === "object" && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : undefined;
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-async function readBoundedJson(response: Response): Promise<Record<string, unknown>> {
-  const declared = Number(response.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > MAX_RESPONSE_BYTES) {
-    throw new Error("dada_query_response_too_large");
-  }
-  if (!response.body) throw new Error("dada_query_response_empty");
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > MAX_RESPONSE_BYTES) {
-      await reader.cancel();
-      throw new Error("dada_query_response_too_large");
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  let decoded: unknown;
-  try {
-    decoded = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes));
-  } catch {
-    throw new Error("dada_query_response_invalid_json");
-  }
-  const body = record(decoded);
-  if (!body) throw new Error("dada_query_response_invalid_shape");
-  return body;
-}
-
 /** Dada outbound request signature: uppercase MD5(secret + sorted key/value pairs + secret). */
 export function dadaApiSignature(fields: Record<string, string | number>, secret: string): string {
   const joined = Object.entries(fields)
@@ -84,51 +39,52 @@ export class DadaCityDeliveryProvider {
 
   async query(providerOrderId: string, observedAt = Math.floor(Date.now() / 1_000))
     : Promise<VerifiedDadaCityDeliveryEvent> {
-    if (!/^[A-Za-z0-9._:-]{1,32}$/.test(providerOrderId)) {
+    return (await this.queryDetail(providerOrderId, observedAt)).event;
+  }
+
+  async queryDetail(providerOrderId: string, observedAt = Math.floor(Date.now() / 1_000)) {
+    const { result, fee, digest, clientId } = await this.orderRequest("query", providerOrderId, observedAt);
+    const { fields, cancellable } = dadaOrderDetail(result, providerOrderId);
+    const event = normalizeDadaCityDeliveryQuery(fields, { expectedClientId: clientId, providerOrderId, observedAt });
+    return { event, digest, cancellable, cancellationFee: event.providerStatus === "5" ? fee : null };
+  }
+
+  /** A single outbound attempt. Only a committed cancellation intent may
+   * authorize this call. Its response is not a delivery status event. */
+  async cancelOnce(providerOrderId: string, reasonId: number, reason: string) {
+    if (!Number.isSafeInteger(reasonId) || reasonId < 1 || reasonId > 2147483647 ||
+      typeof reason !== "string" || !reason || reason.trim() !== reason ||
+      [...reason].length > 255 || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(reason)) throw Error("dada_cancel_reason_invalid");
+    const { result, fee, digest } = await this.orderRequest("cancel", providerOrderId, Math.floor(Date.now() / 1000),
+      { cancel_reason_id: reasonId, cancel_reason: reason });
+    for (const key of ["orderId","order_id","origin_id"]) {
+      if (Object.hasOwn(result,key) && result[key] !== providerOrderId) throw Error("dada_cancel_unknown");
+    }
+    return { fee, digest };
+  }
+
+  private async orderRequest(operation: "query"|"cancel", providerOrderId: string, observedAt: number,
+    reason?: { cancel_reason_id: number; cancel_reason: string }) {
+    if (typeof providerOrderId !== 'string' || !/^[A-Za-z0-9._:-]{1,32}$/.test(providerOrderId)) {
       throw new Error("dada_order_id_invalid");
     }
     const config = this.resolve ? await this.resolve() : this.config();
-    const fields: Record<string, string | number> = {
-      app_key: config.appKey,
-      body: JSON.stringify({ order_id: providerOrderId }),
-      format: "json",
-      source_id: config.sourceId,
-      timestamp: observedAt,
-      v: "1.0",
+    const fields = {
+      app_key: config.appKey, body: JSON.stringify({ order_id: providerOrderId, ...reason }),
+      format: "json", source_id: config.sourceId, timestamp: observedAt, v: "1.0",
     };
-    const requestBody = JSON.stringify({
-      ...fields,
-      signature: dadaApiSignature(fields, config.appSecret),
-    });
-    let response: Response;
     try {
-      response = await fetch(DADA_ORDER_QUERY_URL, {
-        method: "POST",
+      const response = await fetch(operation === "query" ? DADA_ORDER_QUERY_URL : DADA_CANCEL_URL, {
+        method: "POST", redirect: "error",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: requestBody,
+        body: JSON.stringify({ ...fields, signature: dadaApiSignature(fields, config.appSecret) }),
         signal: AbortSignal.timeout(8_000),
       });
-    } catch (error) {
-      throw new Error(`dada_query_network_${errorMessage(error).slice(0, 80)}`);
+      return { ...await readDadaOrderResponse(response, operation), clientId: config.clientId };
+    } catch {
+      // No transport errors, account information or provider messages escape.
+      throw Error(operation === "query" ? "dada_query_unverified" : "dada_cancel_unknown");
     }
-    if (!response.ok) throw new Error(`dada_query_http_${response.status}`);
-    const envelope = await readBoundedJson(response);
-    const code = String(envelope.code ?? "");
-    if (code !== "0" || envelope.status !== "success") {
-      const providerCode = String(envelope.errorCode ?? envelope.code ?? "unknown")
-        .replace(/[^A-Za-z0-9_-]/g, "_")
-        .slice(0, 40);
-      throw new Error(`dada_query_provider_${providerCode || "unknown"}`);
-    }
-    const result = record(envelope.result);
-    if (!result) throw new Error("dada_query_result_invalid");
-    const returnedOrderId = String(result.order_id ?? result.origin_id ?? providerOrderId).trim();
-    if (returnedOrderId !== providerOrderId) throw new Error("dada_query_order_mismatch");
-    return normalizeDadaCityDeliveryQuery(result, {
-      expectedClientId: config.clientId,
-      providerOrderId,
-      observedAt,
-    });
   }
 
   private config(): DadaConfig {

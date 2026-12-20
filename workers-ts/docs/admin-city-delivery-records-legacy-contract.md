@@ -34,3 +34,11 @@
 - [达达原因目录](../src/services/delivery/DadaCancellationReasons.ts)按[开放平台订单取消原因](https://newopen.imdada.cn/forward/#/development/file/reasonList)的[公开文档模块](https://crms.imdada.cn/goose/7a03d9dd/scripts/app.js) CancelReasonListView 核对路径、空字符串 body、结果编号和理由。读取时的文档模块 SHA-256 为 `b017102f50e3bfea914bea8ddd9d79d62caa3cc518be9e27bf605aff477d00aa`。请求在事务外发出，禁止跟随重定向，最长 5 秒，响应最多 32 KiB。仅接受 1 至 100 个编号唯一的选项。上游返回后再次核实管理员、配送、回调和配置，任何不一致都不给出目录。UU 只需要文字，不调用外部服务。
 - 响应包含记录 ID、配送编号、渠道、状态和 `fields`。达达提供 `cancel_reason_id` 选择框和 `cancel_reason` 补充说明，UU 提供必填的 `cancel_reason`。`deduct_fee` 为 null，`can_submit` 为 false。用户可以在[配送详情](../../view/admin-ts/src/pages/setting/CityDeliveryRecords.vue)中打开[原因表单](../../view/admin-ts/src/components/CityCancelForm.vue)并复制所选内容。[调用端](../../view/admin-ts/src/api/cityCancelForm.ts)核对会话、渠道、记录及字段。没有费用报价，不请求实际取消，不对原单、配送或资金做任何写入。`POST /adminapi/order/delivery_order/cancel/:id` 仍待核实锁价、超时恢复和费用回执。
 - [合成 HTTP 和组件测试](../test/admin-city-cancel-form-http.test.ts)只使用隔离数据库及模拟渠道。未读取真实商户凭据或调用商户 API。
+
+## 达达发单标识和取消结果
+
+对照上文同一 SHA-256 的公开文档模块中 OrderStatusView 与 [FormalCancelOrderView](https://newopen.imdada.cn/forward/#/development/file/formalCancel)，[达达请求](../src/services/delivery/DadaCityDeliveryProvider.ts)使用第三方原始发单标识 `order_id`，不能用平台配送号 `delivery_no` 替代。订单详情必须回显请求标识。当前字段 `orderId`、`statusCode`、骑手信息和取货码与旧查询别名统一进入已有的事件处理链。缺少标识、不同标识或状态并存、重复键、无效金额、成功码或状态值发生数值舍入、已完成和已取消证据互相矛盾时拒绝该结果。状态 1 和 2 还须三个时间字段 `fetchTime`、`finishTime`、`cancelTime` 明确为空字符串才能通过渠道取消预检。
+
+[响应读取](../src/services/delivery/DadaOrderResponse.ts)禁止重定向，限制 32 KiB、8 秒和严格 UTF-8。取消请求仅尝试一次，携带原因编号及文字，返回响应摘要和可为空的 `deduct_fee`。只有另行查单得到取消状态 5，才提取详情中的 `deductFee`。两处金额使用人民币元，保留原始十进制精度并拒绝分以下非零尾数，不将缺费视为免费。提交响应不能生成配送终态事件。本批未接入后台取消 POST，仍需持久化一次性意图、人工费用确认、重放与本地履约核对。UU 的外部取消合同未核实。
+
+[渠道单测](../test/dada-order-cancellation.test.ts)及[合成库测试](../test/admin-city-cancel-form-http.test.ts)替换网络传输，未访问真实配送账户或执行外部取消。

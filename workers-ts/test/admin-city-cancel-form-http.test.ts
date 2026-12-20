@@ -8,7 +8,8 @@ import { storeDeliveryOrder,storeOrder,systemStore,systemSupplier,systemMenus,sy
   customerCityDeliveryJob,customerCityDeliveryAttempt,customerCityDeliveryBinding,cityDeliveryCallbackEvent,
   cityDeliveryCallbackWatermark,cityDeliveryCallbackOutbox,cityDeliveryReconciliationCase } from '@/models/schema';
 import { cityDeliverySubjectHash } from '@/services/delivery/DadaCityDeliveryCallback';
-import { dadaApiSignature } from '@/services/delivery/DadaCityDeliveryProvider';
+import { CityDeliveryCallbackService } from '@/services/delivery/CityDeliveryCallbackService';
+import { DadaCityDeliveryProvider, dadaApiSignature } from '@/services/delivery/DadaCityDeliveryProvider';
 import { readCityDeliverySettingsInTx } from '@/services/delivery/CityDeliverySettingsResolver';
 import { requiredAdminPermission } from '@/services/admin/AdminPermissionService';
 import { ApiErrorCode } from '@/utils/errors';
@@ -24,7 +25,6 @@ const reply=()=>Response.json({status:'success',code:0,result:options.map(x=>({.
 const remote = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => reply());
 let f:Awaited<ReturnType<typeof adminLegacyHttp>>;
 beforeAll(async()=>{
-  vi.stubGlobal('fetch',remote);
   f=await adminLegacyHttp([storeDeliveryOrder,storeOrder,systemStore,systemSupplier,systemConfig,
     customerCityDeliveryJob,customerCityDeliveryAttempt,customerCityDeliveryBinding,
     cityDeliveryCallbackEvent,cityDeliveryCallbackWatermark,cityDeliveryCallbackOutbox,cityDeliveryReconciliationCase],
@@ -67,7 +67,12 @@ async function seed(provider:'dada'|'uu'='dada') {
   await f.db.insert(customerCityDeliveryBinding).values({jobId:1,attemptId:2,deliveryOrderId:3,orderId:8,rootOrderId:8,
     customerUid:41,storeId:0,supplierId:0,provider,providerOrderId:'SYN-3',active:1,addTime:11,updateTime:11});
 }
-beforeEach(async()=>{remote.mockClear();await seed();});
+beforeEach(async()=>{
+  remote.mockReset();
+  vi.stubGlobal('fetch',remote);
+  expect(globalThis.fetch).toBe(remote);
+  await seed();
+});
 
 async function get(role:string|null=full, url=path, headers:Record<string,string>={}) {
   const res=await f.request(url,role,'GET',undefined,headers);
@@ -216,4 +221,28 @@ it('mounts the form, copies only a complete reason and drops replies after a log
     expect(view.message.value).toContain('刷新');
     expect(sent).toEqual(['get '+path,'get '+path]);
   } finally { app.unmount(); vi.unstubAllGlobals(); }
+});
+
+it('persists only bound cancellation queries and blocks a second preflight while projection is pending',async()=>{
+  await f.exec(`create unique index test_city_event on city_delivery_callback_event(provider,event_key);
+    create unique index test_city_outbox on city_delivery_callback_outbox(event_id)`);
+  const before=await rows();
+  const provider=new DadaCityDeliveryProvider(f.env);
+  const service=new CityDeliveryCallbackService(f.session.container,f.env);
+  const detail=(orderId:string)=>Response.json({status:'success',code:0,result:{orderId,statusCode:5,deductFee:'2.30'}});
+  remote.mockResolvedValueOnce(detail('NO-3')).mockResolvedValueOnce(detail('SYN-3'));
+  expect(globalThis.fetch).toBe(remote);
+  await expect(provider.query('SYN-3')).rejects.toThrow('dada_query_order_mismatch');
+  expect(await f.db.select().from(cityDeliveryCallbackEvent)).toHaveLength(0);
+  const verified=await provider.queryDetail('SYN-3');
+  expect(verified.cancellationFee).toBe('2.30');
+  const receipt=await service.receive(verified.event);
+  expect(receipt.duplicate).toBe(false);
+  expect(await service.receive(verified.event)).toEqual({...receipt,duplicate:true});
+  expect(await f.db.select().from(cityDeliveryCallbackEvent)).toMatchObject([
+    {source:'query',providerOrderId:'SYN-3',providerStatus:'5',status:'RECEIVED'}]);
+  expect(await f.db.select().from(cityDeliveryCallbackOutbox)).toMatchObject([{eventId:receipt.eventId,status:'PENDING'}]);
+  expect((await get()).status).toBe(409);
+  expect(remote).toHaveBeenCalledTimes(2);
+  expect(await rows()).toEqual(before);
 });

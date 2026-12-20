@@ -4448,6 +4448,74 @@
       ]
     },
     {
+      "index": 3363,
+      "chunkStart": 3360,
+      "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+      "file": "workers-ts/src/services/delivery/DadaCityDeliveryProvider.ts",
+      "current": {
+        "bytes": 4778,
+        "sha256": "e78a0f213b8c9807f818bb65d177366b4260243ea79a47bba91ec4b0e96b8bcb",
+        "gitBlobSha1": "9ba8f7c2b2f4ebd38cfaeaf59457e4635f9591e0"
+      },
+      "predecessor": {
+        "bytes": 5290,
+        "sha256": "ccb2ea9c3a9babd8805886be4793db6f1c0907a1780d0db86af137261eb6a6bb",
+        "gitBlobSha1": "be957cf166e417fd7be2ef2707824d8dc012bf60"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 78,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 429,
+          "afterBytes": 76,
+          "beforeUtf8": "const MAX_RESPONSE_BYTES = 32 * 1024;\n"
+        },
+        {
+          "offset": 939,
+          "afterBytes": 0,
+          "beforeUtf8": "function record(value: unknown): Record<string, unknown> | undefined {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value)\n    ? value as Record<string, unknown>\n    : undefined;\n}\n\nfunction errorMessage(error: unknown): string {\n  return error instanceof Error ? error.message : String(error);\n}\n\nasync function readBoundedJson(response: Response): Promise<Record<string, unknown>> {\n  const declared = Number(response.headers.get(\"content-length\") ?? \"0\");\n  if (Number.isFinite(declared) && declared > MAX_RESPONSE_BYTES) {\n    throw new Error(\"dada_query_response_too_large\");\n  }\n  if (!response.body) throw new Error(\"dada_query_response_empty\");\n  const reader = response.body.getReader();\n  const chunks: Uint8Array[] = [];\n  let total = 0;\n  while (true) {\n    const { done, value } = await reader.read();\n    if (done) break;\n    total += value.byteLength;\n    if (total > MAX_RESPONSE_BYTES) {\n      await reader.cancel();\n      throw new Error(\"dada_query_response_too_large\");\n    }\n    chunks.push(value);\n  }\n  const bytes = new Uint8Array(total);\n  let offset = 0;\n  for (const chunk of chunks) {\n    bytes.set(chunk, offset);\n    offset += chunk.byteLength;\n  }\n  let decoded: unknown;\n  try {\n    decoded = JSON.parse(new TextDecoder(\"utf-8\", { fatal: true, ignoreBOM: false }).decode(bytes));\n  } catch {\n    throw new Error(\"dada_query_response_invalid_json\");\n  }\n  const body = record(decoded);\n  if (!body) throw new Error(\"dada_query_response_invalid_shape\");\n  return body;\n}\n\n"
+        },
+        {
+          "offset": 1678,
+          "afterBytes": 1744,
+          "beforeUtf8": "    if (!/^[A-Za-z0-9._:-]{1,32}$/.test(providerOrderId)) {\n"
+        },
+        {
+          "offset": 3548,
+          "afterBytes": 198,
+          "beforeUtf8": "    const fields: Record<string, string | number> = {\n      app_key: config.appKey,\n      body: JSON.stringify({ order_id: providerOrderId }),\n      format: \"json\",\n      source_id: config.sourceId,\n      timestamp: observedAt,\n      v: \"1.0\",\n"
+        },
+        {
+          "offset": 3753,
+          "afterBytes": 0,
+          "beforeUtf8": "    const requestBody = JSON.stringify({\n      ...fields,\n      signature: dadaApiSignature(fields, config.appSecret),\n    });\n    let response: Response;\n"
+        },
+        {
+          "offset": 3763,
+          "afterBytes": 144,
+          "beforeUtf8": "      response = await fetch(DADA_ORDER_QUERY_URL, {\n        method: \"POST\",\n"
+        },
+        {
+          "offset": 3992,
+          "afterBytes": 100,
+          "beforeUtf8": "        body: requestBody,\n"
+        },
+        {
+          "offset": 4146,
+          "afterBytes": 282,
+          "beforeUtf8": "    } catch (error) {\n      throw new Error(`dada_query_network_${errorMessage(error).slice(0, 80)}`);\n"
+        },
+        {
+          "offset": 4434,
+          "afterBytes": 0,
+          "beforeUtf8": "    if (!response.ok) throw new Error(`dada_query_http_${response.status}`);\n    const envelope = await readBoundedJson(response);\n    const code = String(envelope.code ?? \"\");\n    if (code !== \"0\" || envelope.status !== \"success\") {\n      const providerCode = String(envelope.errorCode ?? envelope.code ?? \"unknown\")\n        .replace(/[^A-Za-z0-9_-]/g, \"_\")\n        .slice(0, 40);\n      throw new Error(`dada_query_provider_${providerCode || \"unknown\"}`);\n    }\n    const result = record(envelope.result);\n    if (!result) throw new Error(\"dada_query_result_invalid\");\n    const returnedOrderId = String(result.order_id ?? result.origin_id ?? providerOrderId).trim();\n    if (returnedOrderId !== providerOrderId) throw new Error(\"dada_query_order_mismatch\");\n    return normalizeDadaCityDeliveryQuery(result, {\n      expectedClientId: config.clientId,\n      providerOrderId,\n      observedAt,\n    });\n"
+        }
+      ]
+    },
+    {
       "index": 3367,
       "chunkStart": 3360,
       "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
