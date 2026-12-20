@@ -170,11 +170,11 @@
 
 ## 售后、退款和积分
 
-第六十八批接入下表第 1366 和 2495 行的两条 GET，见[自营与供应商主动退款表单](admin-legacy-refund-form.md)。旧 PUT 与 open/refund 仍待核实。
+第六十八批接入下表第 1366 和 2495 行的两条 GET，见[自营与供应商主动退款表单](admin-legacy-refund-form.md)。旧 PUT 的后续实现和第二百零四批 open/refund 的按件退款范围见下表。
 
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
-| 1358、1366、1368、2495、2497 | `POST /adminapi/order/open/refund/:id`<br>`GET /adminapi/order/refund/:id`<br>`PUT /adminapi/order/refund/:id`<br>`GET /adminapi/supplier/order/refund/:id`<br>`PUT /adminapi/supplier/order/refund/:id` | [旧供应商包装](../test/fixtures/php-admin-source/src/api/supplier.js#L154)标明主动退款。两组 GET 和 PUT 见[剩余商品主动退款](admin-legacy-refund-form.md#确认剩余商品主动退款)。第 1358 行原注释为后台拆单退款，缺实物拆分、分单引用和跨阶段恢复的完整依据，继续待补。 |
+| 1358、1366、1368、2495、2497 | `POST /adminapi/order/open/refund/:id`<br>`GET /adminapi/order/refund/:id`<br>`PUT /adminapi/order/refund/:id`<br>`GET /adminapi/supplier/order/refund/:id`<br>`PUT /adminapi/supplier/order/refund/:id` | [旧供应商包装](../test/fixtures/php-admin-source/src/api/supplier.js#L154)标明主动退款。两组 GET 和 PUT 见[剩余商品主动退款](admin-legacy-refund-form.md#确认剩余商品主动退款)。第 1358 行的[自营订单按件退款](admin-legacy-refund-form.md#自营订单按件退款)按商品件数分配库存和资金，原订单保留。实物分单和旧客户端直接互通未验证。 |
 | 2360、2362、2562、2564 | `GET /adminapi/refund/refund/:id`<br>`PUT /adminapi/refund/refund/:id`<br>`GET /adminapi/supplier/refund/refund/:id`<br>`PUT /adminapi/supplier/refund/refund/:id` | [售后申请表单调用](../test/fixtures/php-admin-source/src/api/supplier.js#L270)与商品订单主动退款不同。[现行决策](admin-refund-operation-http.md)和[旧写退役记录](admin-refund-legacy-retirement.md)要求复核申请、阶段、金额、版本、操作号及渠道结果。第七十五批和第一百二十批分别接入[表单](#按售后申请核对审批表单)和[审批提交](#按售后申请提交审批)。受控拒绝 POST 另计。 |
 | 1382、1384、2503、2505 | `GET /adminapi/order/no_refund/:id`<br>`PUT /adminapi/order/no_refund/:id`<br>`GET /adminapi/supplier/order/no_refund/:id`<br>`PUT /adminapi/supplier/order/no_refund/:id` | [拒绝表单包装](../test/fixtures/php-admin-source/src/api/supplier.js#L282)只传 `id`。[退款预留](refund-quantity-reservation.md)规定拒绝时释放申请数量。缺订单与多个售后申请的唯一对应、拒绝原因和回执格式、代管主体及待执行支付冲突规则。 |
 | 1388、1390、2509、2511 | `GET /adminapi/order/refund_integral/:id`<br>`PUT /adminapi/order/refund_integral/:id`<br>`GET /adminapi/supplier/order/refund_integral/:id`<br>`PUT /adminapi/supplier/order/refund_integral/:id` | [退积分调用](../test/fixtures/php-admin-source/src/api/supplier.js#L292)证明表单入口。[按行退款](refund-line-finance.md)和[收益处理](refund-earned-income.md)涉及不同账目。缺退抵扣积分或撤回赠分、可退上限、拆分分摊、账本幂等及表单确认依据。 |

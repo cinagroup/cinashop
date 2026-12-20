@@ -1230,6 +1230,29 @@
       ]
     },
     {
+      "index": 1824,
+      "chunkStart": 1824,
+      "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
+      "file": "workers-ts/docs/admin-recharge-order-contract.md",
+      "current": {
+        "bytes": 3749,
+        "sha256": "804b8e57008086068dac6440a203ef6588f25465f8a2c2bdffe7353b5e121c64",
+        "gitBlobSha1": "28e92d4141b56f1041c526c5dce4072173dcd6fc"
+      },
+      "predecessor": {
+        "bytes": 3541,
+        "sha256": "31864c86e689372a37bdb704cccc1a1acd56320ac9920635d79435c199c862a4",
+        "gitBlobSha1": "c1d842dc49d33acdf0c05a2ffefc19c36151ddfc"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3541,
+          "afterBytes": 208,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 1826,
       "chunkStart": 1824,
       "chunkEntriesSha256": "cc371a185166d8c7c76f97096765361dc37ee30ce2138c98b2c46f758be1ffda",
