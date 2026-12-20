@@ -1094,6 +1094,7 @@ adminapiRoutes.put("/save_set_label", adminAuth, AdminCrud.adminUsersSetLabel);
 // ─── 退款审核 ───────────────────────────────────────────────
 adminapiRoutes.get("/order/distribution/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderDistribution.form);
 adminapiRoutes.put("/order/distribution/:id", privateExactAdminWrite, adminAuth, AdminLegacyOrderDistribution.save);
+adminapiRoutes.post('/order/open/refund/:id', privateExactAdminWrite, adminAuth, AdminLegacyRefundForm.selected);
 adminapiRoutes.get('/order/refund/:id', privateExactAdminRead, adminAuth, AdminLegacyRefundForm.platform);
 adminapiRoutes.put('/order/refund/:id', privateExactAdminWrite, adminAuth, AdminLegacyRefundForm.platformSubmit);
 adminapiRoutes.get("/order/refund_integral/:id", privateExactAdminRead, adminAuth, AdminOrderIntegral.form);

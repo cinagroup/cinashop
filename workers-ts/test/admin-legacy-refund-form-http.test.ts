@@ -1,5 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { applyCreationResponse, creationSelection, makeCreationIntent, parseCreationQuote } from '../../view/admin-ts/src/utils/refundCreation';
 import { createApp } from '@/app';
 import type { Container } from '@/lib/di';
 import { ADMIN_REFUND_CREATION_SQL } from '@/migrations/adminRefundCreation';
@@ -291,4 +292,102 @@ it('honors an abandoned creation without reserving or settling a refund', async 
     operation: null } });
   expect(await operationRows()).toEqual([]);
   expect(await snapshot()).toEqual(before);
+});
+
+const splitPath = '/adminapi/order/open/refund/1';
+const splitGrant = 'order_item_refund.manage', splitRules = rules + ',' + submitGrants[0] + ',' + splitGrant;
+const selection = creationSelection(1, 'items', [{ cartId: 501, cartNum: 1 }]);
+async function splitRequest(body: unknown, extra: Record<string, string> = {}, path = splitPath) {
+  const response = await app.request(path, { method: 'POST', headers: {
+    ...headers(), 'Content-Type': 'application/json', ...extra,
+  }, body: JSON.stringify(body) }, f.env);
+  expect(response.headers.get('Cache-Control')).toContain('no-store');
+  return response.json<{status: number; msg: string; data: unknown}>();
+}
+async function splitIntent() {
+  await setRules(splitRules);
+  await f.db.update(storeOrderCartInfo).set({ skuUnique: 'qared001', settlePrice: '3.00' }).where(eq(storeOrderCartInfo.id, 1));
+  const before = await snapshot();
+  const result = await splitRequest(selection);
+  expect(result.status, result.msg).toBe(200);
+  const form = result.data as Awaited<ReturnType<typeof forms.legacyRefundForm>>;
+  expect(form).toMatchObject({ action: splitPath, method: 'POST', order_id: 1, refund_price: '5.00', refund_num: 1,
+    defaults: { mode: 'items', items: selection.items, quotedPrice: '5.00' },
+    return_funds: { action: splitPath, method: 'POST', requires_confirmation: true, if_match: expect.stringMatching(/^"[a-f0-9]{64}"$/u) } });
+  expect(await snapshot()).toEqual(before);
+  const intent = await makeCreationIntent(101, parseCreationQuote(form.quote, selection), '3.00', '按一件核对');
+  const body = { ...intent.body, confirmed: true };
+  const auth = { 'If-Match': form.return_funds.if_match, 'Idempotency-Key': intent.nonce };
+  return { body, auth, before, intent, send: () => splitRequest(body, auth, form.return_funds.action) };
+}
+
+it('quotes and settles just one selected unit, restoring only its stock and replaying both receipts', async () => {
+  const { before, send, auth, body, intent } = await splitIntent();
+  const response = await send();
+  expect(response).toMatchObject({ status: 200, data: { creation: { replayed: false }, operation: { replayed: false } } });
+  expect(await applyCreationResponse(intent, response.data, 'execute')).toMatchObject({ phase: 'resolved',
+    operation: { receipt: { outcome: 'balance-settled' } } });
+  const after = await snapshot();
+  expect(after.carts.find(row => row.id === 1)?.refundNum).toBe(1);
+  expect(after.business.users.find(row => row.uid === 11)?.nowMoney).toBe('3.00');
+  expect(after.business.products.find(row => row.id === 70)?.stock)
+    .toBe(before.business.products.find(row => row.id === 70)!.stock + 1);
+  expect(after.business.skus.find(row => row.unique === 'qared001')?.stock)
+    .toBe(before.business.skus.find(row => row.unique === 'qared001')!.stock + 1);
+  expect(after.orders.map(row => row.id)).toEqual(before.orders.map(row => row.id));
+  expect(await send()).toMatchObject({ status: 200, data: { creation: { replayed: true }, operation: { replayed: true } } });
+  expect((await splitRequest({ ...body, refundPrice: '2.00' }, auth)).status).toBe(409);
+  expect(await snapshot()).toEqual(after);
+  expect(await creationRows()).toHaveLength(1);
+  expect(await operationRows()).toHaveLength(1);
+});
+
+it('requires live item authority and a scoped quote, rejects numeric menus, ambiguous goods and supplier orders', async () => {
+  const { auth, body, send } = await splitIntent();
+  expect(requiredAdminPermission('POST', splitPath)).toBe(splitGrant);
+  await f.db.insert(systemMenus).values({ id: 5723, type: 1, access: 1, authType: 2, methods: 'POST',
+    uniqueAuth: splitGrant, apiUrl: 'order/open/refund/<id>' });
+  const before = await snapshot();
+  for (const withheld of ['refund.manage', 'order.view', grants[0], submitGrants[0], splitGrant]) {
+    await setRules(splitRules.split(',').filter(key => key !== withheld).concat('5723').join(','));
+    expect((await splitRequest(selection)).status).not.toBe(200);
+    expect((await send()).status).not.toBe(200);
+  }
+  await setRules(splitRules);
+  for (const items of [[], [...selection.items, ...selection.items], [{ cartId: 501, cartNum: 3 }], [{ cartId: 502, cartNum: 1 }]])
+    expect((await splitRequest({ ...selection, items })).status).not.toBe(200);
+  expect((await splitRequest({ ...selection, orderId: 2, items: [{ cartId: 502, cartNum: 1 }] }, {},
+    '/adminapi/order/open/refund/2')).status).not.toBe(200);
+  expect((await splitRequest(selection, auth)).status).toBe(400);
+  expect((await splitRequest({ ...selection, mode: 'remaining', items: [] })).status).toBe(400);
+  expect((await splitRequest(body, { ...auth, ...headers(100) })).status).not.toBe(200);
+  const remaining = (await read(platform + 1)).data;
+  expect((await splitRequest(body, { ...auth, 'If-Match': remaining.return_funds.if_match })).status).toBe(412);
+  expect((await splitRequest({ ...body, items: [{ cartId: 501, cartNum: 2 }] }, auth)).status).toBe(412);
+  for (const invalid of [{ ...body, confirmed: false }, { ...body, refundPrice: '5.01' }, { ...body, cart_ids: [501] },
+    { ...body, mode: 'remaining', items: [] }]) expect((await splitRequest(invalid, auth)).status).not.toBe(200);
+  expect(await snapshot()).toEqual(before);
+  await f.db.update(storeOrder).set({ payPrice: '9.00' }).where(eq(storeOrder.id, 1));
+  expect((await send()).status).not.toBe(200);
+  expect(await creationRows()).toEqual([]);
+  expect(await operationRows()).toEqual([]);
+});
+
+it('resumes only the original selected quantity after a failed execution receipt and rechecks the grant', async () => {
+  const { send } = await splitIntent();
+  await f.exec("CREATE FUNCTION fail_item() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'stop'; END $$; CREATE TRIGGER fail_item BEFORE INSERT ON admin_refund_operation FOR EACH ROW EXECUTE FUNCTION fail_item()");
+  expect((await send()).status).not.toBe(200);
+  expect(await creationRows()).toHaveLength(1);
+  expect(await operationRows()).toEqual([]);
+  const after = await snapshot();
+  expect(after.carts.find(row => row.id === 1)?.refundNum).toBe(1);
+  expect(after.business.users.find(row => row.uid === 11)?.nowMoney).toBe('0.00');
+  await f.exec('DROP TRIGGER fail_item ON admin_refund_operation');
+  await setRules(rules + ',' + submitGrants[0]);
+  expect((await send()).status).toBe(ApiErrorCode.ERR_AUTH);
+  expect(await snapshot()).toEqual(after);
+  await setRules(splitRules);
+  expect(await send()).toMatchObject({ status: 200, data: { creation: { replayed: true }, operation: { replayed: false } } });
+  expect(await creationRows()).toHaveLength(1);
+  expect(await operationRows()).toHaveLength(1);
 });

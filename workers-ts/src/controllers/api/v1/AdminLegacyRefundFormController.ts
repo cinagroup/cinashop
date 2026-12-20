@@ -8,7 +8,7 @@ import { legacyRefundForm, submitLegacyRefund, type RefundFormDomain } from '@/s
 import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { authorizeAdminRefundActorReadTx } from '@/services/admin/AdminRefundDecisionService';
-import { ADMIN_REFUND_CREATION_VERSION } from '@/services/admin/AdminRefundCreationProtocol';
+import { ADMIN_REFUND_CREATION_QUOTE_VERSION, ADMIN_REFUND_CREATION_VERSION } from '@/services/admin/AdminRefundCreationProtocol';
 import { adminRefundId, adminRefundReview } from '@/services/admin/AdminRefundReadService';
 import { reviewRefundApplication } from '@/services/order/OrderRefusalReview';
 import { ApiErrorCode, AuthException, HttpApiException, ValidateException } from '@/utils/errors';
@@ -70,17 +70,25 @@ export const supplier = form('supplier');
 export const platformReview = reviewForm('platform');
 export const supplierReview = reviewForm('supplier');
 
-function submit(domain: RefundFormDomain) {
+function submit(domain: RefundFormDomain, scope: 'remaining' | 'items' = 'remaining') {
   return async (c: Context<AppHonoEnv>) => {
     const actor = principal(c, true);
+    const id = Number(c.req.param('id'));
+    const body = await legacyWriteBody(c.req.raw, scope === 'items' ? 16384 : 4096);
+    if (scope === 'items' && body.version === ADMIN_REFUND_CREATION_QUOTE_VERSION) {
+      if (c.req.raw.headers.has('idempotency-key') || c.req.raw.headers.has('if-match')) throw new ValidateException('报价不接受执行版本');
+      const result = await legacyRefundForm(c.get('container'), c.env, actor, id, domain, body);
+      return jsonOk(c, result, '仅核对选中商品和件数，尚未创建申请');
+    }
     const key = normalizeOutRequestKey(c.req.header('Idempotency-Key'));
-    const result = await submitLegacyRefund(c.get('container'), c.env, actor, Number(c.req.param('id')), domain,
-      key, c.req.header('If-Match') ?? '', await legacyWriteBody(c.req.raw, 4096));
+    const result = await submitLegacyRefund(c.get('container'), c.env, actor, id, domain,
+      key, c.req.header('If-Match') ?? '', body, scope);
     return jsonOk(c, { version: ADMIN_REFUND_CREATION_VERSION, creation: result.creation,
       operation: result.operation ? { receipt: result.operation.receipt, replayed: result.operation.replayed,
         execution: result.operation.execution ?? null } : null }, '请按原操作号核对退款申请和执行回执');
   };
 }
 
+export const selected = submit('platform', 'items');
 export const platformSubmit = submit('platform');
 export const supplierSubmit = submit('supplier');

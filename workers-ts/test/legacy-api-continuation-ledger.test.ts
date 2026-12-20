@@ -750,6 +750,11 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("Route::" + method.toLowerCase() + "('point_record" + suffix + "', '" + target + "')");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminPointRecord.' + handler);
   }
+  const itemRefund = '/adminapi/order/open/refund/:id';
+  expect(routes.admin.find(row => row.method === 'POST' && row.path === itemRefund))
+    .toMatchObject({ line: 1358, target: 'v1.order.StoreOrder/open_order_refund' });
+  expect(lines[1357].trim()).toBe("Route::post('open/refund/:id', 'v1.order.StoreOrder/open_order_refund')->name('StoreOrderUpdateRefund')->option(['real_name' => '后台拆单退款']);");
+  expect(snapshot.surfaces.admin.addedExecutable['POST ' + itemRefund]).toBe('AdminLegacyRefundForm.selected');
   const clearQueue = '/adminapi/queue/del/wrong_queue/:id/:type';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === clearQueue)).toMatchObject({ line:1675, target:'v1.other.queue.Queue/del_wrong_queue' });
   expect(lines[1674].trim()).toBe("Route::get('del/wrong_queue/:id/:type', 'v1.other.queue.Queue/del_wrong_queue')->option(['real_name' => '清除异常任务队列']);");

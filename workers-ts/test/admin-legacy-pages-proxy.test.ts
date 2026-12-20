@@ -19,6 +19,7 @@ function proxy(path:string,method='GET',overrides:Record<string,string>={},targe
 afterEach(()=>vi.restoreAllMocks());
 
 const routes = [
+  'POST /order/open/refund/7',
   'GET /marketing/point_record', 'POST /marketing/point_record/remark/7',
   'GET /app/wechat/kefu', 'GET /app/wechat/kefu/record/7', 'GET /app/wechat/kefu/chat_list',
   'GET /setting/system_out/info/7', 'PUT /setting/system_out/set_up/7', 'POST /setting/system_out/text_out_url',
@@ -146,4 +147,14 @@ it('passes the exact record version for a supervised dialogue and keeps HEAD in 
     expect((await proxy(path, method, { Origin: 'https://foreign.invalid' })).status).toBe(403);
   }
   expect(upstream).toHaveBeenCalledTimes(2);
+});
+
+it('preserves the item refund quote and original actor and operation through Pages', async () => {
+  const bound = { 'X-Refund-Operation-Scope': 'v1:admin:7', 'Idempotency-Key': id, 'If-Match': '"' + 'c'.repeat(64) + '"' };
+  const upstream = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+  expect((await proxy('/order/open/refund/7', 'POST', bound)).status).toBe(204);
+  const [url, options] = upstream.mock.calls[0]!;
+  expect(String(url)).toBe(worker + '/adminapi/order/open/refund/7');
+  expect(options?.redirect).toBe('manual');
+  for (const [key, value] of Object.entries(bound)) expect(new Headers(options?.headers).get(key)).toBe(value);
 });
