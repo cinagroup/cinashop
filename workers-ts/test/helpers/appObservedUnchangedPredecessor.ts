@@ -262,6 +262,34 @@ if(inventoryMembers.length!==inventoryScope.length || inventoryMembers.some((row
    ||checkpoint.bytes!==row.checkpoint.bytes ||checkpoint.sha256!==row.checkpoint.sha256
    ||checkpoint.gitBlobSha1!==row.checkpoint.gitBlobSha1;
 }))throw Error('App inventory neighbor scope differs');
+// The login middleware and services share these 32-file chunks with older
+// product, DI, CORS and refund revisions. The env checkpoint still includes
+// five later additions for financial / cashier bindings and live scheduling.
+const loginRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-login-neighbors-20261219.json'));
+if(sha(loginRaw)!=='78ee797c18ad004c1a94880d448a78ad679e83ccbb81ce721f9b13103ffae751')
+ throw Error('App login neighbor proof differs');
+type LoginMember = typeof orderMembers[number] & {
+ appOriginal?:Pick<ObservedByteEdits,'current'|'predecessor'|'inverseEdits'>;
+};
+const loginMembers=immutable(JSON.parse(decodeMembershipAuditBytes(loginRaw)) as LoginMember[]);
+const loginScope=[
+ [2535,'dao/product/StoreProductDao'],[2547,'env'],[2549,'lib/di'],[2557,'middleware/cors'],
+ [3078,'services/activity/ProductCouponService'],[3088,'services/activity/StoreIntegralOrderService'],
+ [3091,'services/activity/V2CouponCompatibilityService'],[3240,'services/admin/AdminRefundDecisionService'],
+ [3241,'services/admin/AdminRefundOperationLedger'],
+] as const;
+if(loginMembers.length!==loginScope.length || loginMembers.some((row,i)=>{
+ const [index,path]=loginScope[i];
+ const env=index===2547;
+ const base=env?{predecessorCommit:'d715da71abf6ce6f3dba6f2ee1b57e143744ebe3',
+   predecessorTree:'1d5591a680c513774299498902a6cf4422f84157'}:productProof;
+ const checkpoint=env?row.predecessor:row.current;
+ return row.file!=='workers-ts/src/'+path+'.ts' || row.index!==index || row.chunkStart!==index-index%32
+   || row.predecessorCommit!==base.predecessorCommit || row.predecessorTree!==base.predecessorTree
+   || row.checkpoint.sha256!==checkpoint.sha256 || row.checkpoint.gitBlobSha1!==checkpoint.gitBlobSha1
+   || row.checkpoint.bytes!==checkpoint.bytes || !!row.appOriginal!==env
+   || (env && (row.appOriginal?.inverseEdits.length!==5 || row.appOriginal.inverseEdits.some(edit=>edit.beforeUtf8!=='')));
+}))throw Error('App login neighbor scope differs');
 // The QR visitor projection also needs the prior typed-selection inverse.
 type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
@@ -296,6 +324,7 @@ const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? loginMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? inventoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? categoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? neighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -305,6 +334,8 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ const env=loginMembers.find(member=>member===row && member.index===2547);
+ if(env?.appOriginal) return applyObservedInverse(predecessor,{...row,...env.appOriginal},'login environment');
  if(row.file===menuService.file&&row!==menuService){
   if(row.index!==menuService.index||row.chunkStart!==menuService.chunkStart||row.priorSelection)
    throw Error('App user center menu predecessor scope differs');
@@ -435,6 +466,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
     edited===reviewMigration?'review migration':
+    edited && loginMembers.some(row=>row===edited)?'login neighbor':
     edited && inventoryMembers.some(row=>row===edited)?'inventory neighbor':
     edited && categoryMembers.some(row=>row===edited)?'category neighbor':
     edited && neighbors.some(row=>row===edited)?'chunk 3520':
@@ -478,7 +510,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
   // The checkpoint reader independently restores later recharge and queue
   // revisions. Pin that exact blob as well as the live and original images.
-  const order=orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited);
+  const order=orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited);
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})
