@@ -36,6 +36,7 @@ function stageInputs(stage: string) {
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const expressSetupClient = 'view/admin-ts/src/api/onePassExpressSetup.ts';
   const smsSettingClient = 'view/admin-ts/src/api/onePassSmsSettings.ts';
   const activationClient = 'view/admin-ts/src/api/onePassActivation.ts';
   const mealClient = 'view/admin-ts/src/api/onePassMeals.ts';
@@ -93,7 +94,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -197,6 +198,11 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior legacy timer deletion client');
       verifyMembershipImage(bytes, { bytes: 2248, sha256: 'f7fee7fb5c00b05d55de3151cd1ef6f922c00dbb0105840ddd10b7448d6eb299',
         gitBlobSha1: 'e5299e7808c0dfa6cdec043aaa08584770d634b1' });
+      continue;
+    }
+    if (file === expressSetupClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior express setup client');
+      verifyMembershipImage(bytes, {"bytes": 1267, "sha256": "b7588697210388adf68d7184596e87fb928318e04940c7db46c4802417bb769f", "gitBlobSha1": "e094e00f75a2e10e47ceebf86b25ff435dd957f0"});
       continue;
     }
     if (file === smsSettingClient) {

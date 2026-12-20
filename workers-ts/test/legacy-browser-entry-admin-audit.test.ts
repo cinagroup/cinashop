@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('4b8c144d0f6a9c189d1cdbb3f5f7b6f35cce9897100c1e5abc43cb5bf58657ad');
+  expect(sha(prior)).toBe('fdbd99a85645182a4a19ba9d8bc11e310ce8ba36552194aeb543200c1355cfdd');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const expressSetupClient='view/admin-ts/src/api/onePassExpressSetup.ts';
+  const expressSetupCalls=[
+    {method:'POST',path:'/serve/opn_express',source:expressSetupClient,line:10,registered:true,matchedRoute:'/serve/opn_express',
+      matchedHandler:'AdminExpressSetup.setup',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:954,pathVariants:992,registered:992,executable:992,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===expressSetupClient)).toStrictEqual([
+    {file:expressSetupClient,sha256:sha(readFileSync(resolve(root,expressSetupClient)))}]);
+  expect(current.calls.filter(row=>row.source===expressSetupClient)).toStrictEqual(expressSetupCalls);
+  current.calls=current.calls.filter(row=>row.source!==expressSetupClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==expressSetupClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const smsSettingClient='view/admin-ts/src/api/onePassSmsSettings.ts';
   const smsSettingCalls=[
     {method:'GET',path:'/serve/sms/open',source:smsSettingClient,line:23,registered:true,matchedRoute:'/serve/sms/open',

@@ -1,3 +1,4 @@
+import { projectAdminWaybillTemplateCatalog } from '@/services/admin/AdminMobileFulfillmentService';
 import type { Env } from '@/env';
 import { ApiException, HttpApiException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
 import type { platformDumpDefaults } from './LegacyWaybillRead';
@@ -152,9 +153,38 @@ async function withPlatformSession<T>(env: AccountEnv, authorize: () => Promise<
   } finally { clearTimeout(timer); }
 }
 
-export async function activateOnePassService(env: AccountEnv, service: 'query' | 'copy', authorize: () => Promise<null>,
+export async function activateOnePassService(env: AccountEnv, target: 'query' | 'copy' | { com:string; template:string }, authorize: () => Promise<null>,
   journal: (account: string, active: boolean, afterRequest: boolean) => Promise<boolean>) {
   await withPlatformSession(env, authorize, async ({ data, account, key, headers, signal, request, recheck }) => {
+    const service = typeof target === 'string' ? target : 'dump';
+    if (typeof target !== 'string') {
+      // This action always specifies a cloud printer. Bind the template to
+      // the same authenticated session, not to a previous local printer.
+      await recheck();
+      const url = new URL('v2/expr_dump/temp', root);
+      url.searchParams.set('com',target.com);
+      let valid = false;
+      try {
+        const response = await fetch(url,{ method:'GET', redirect:'manual', signal, headers });
+        const envelope = await readOnePassEnvelope(response, 32768);
+        const source = envelope.data;
+        const list = Array.isArray(source) ? source : row(source).data;
+        if (!Array.isArray(list) || list.length > 100) throw failed();
+        const ids = new Set<string>();
+        for (const value of [envelope,...(Array.isArray(source) ? [] : [source]),...list]) {
+          const item = row(value);
+          checkOwner(item,account,key);
+          if ((Object.hasOwn(item,'com') && item.com !== target.com) ||
+            (Object.hasOwn(item,'temp_id') && Object.hasOwn(item,'tempId') && item.temp_id !== item.tempId)) throw failed();
+        }
+        for (const item of projectAdminWaybillTemplateCatalog(source).data) {
+          if (!/^[A-Za-z0-9_.:-]{1,255}$/u.test(item.temp_id) || ids.has(item.temp_id)) throw failed();
+          ids.add(item.temp_id);
+        }
+        valid = ids.has(target.template);
+      } catch { throw new ApiException('无法核实一号通面单模板',502); }
+      if (!valid) throw new ValidateException('模板不属于当前快递公司');
+    }
     const active = (profile: Row) => {
       if (profile.account !== account) throw failed();
       const entry = row(profile[service]);
@@ -166,7 +196,7 @@ export async function activateOnePassService(env: AccountEnv, service: 'query' |
     const uncertain = () => new ApiException('未确认一号通开通结果，请核对服务状态，勿重复提交', 502);
     try {
       if (signal.aborted) throw failed();
-      const path = service === 'query' ? 'v2/expr/open' : 'v2/copy/open';
+      const path = service === 'copy' ? 'v2/copy/open' : 'v2/expr/open';
       const response = await fetch(root + path, { method: 'POST', body: new URLSearchParams(), headers, signal, redirect: 'manual' });
       const result = await readOnePassEnvelope(response, 16384);
       const parts = [result], payload = result.data;

@@ -1017,6 +1017,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     .toMatchObject({line,target});
   for (const [path,line,target] of [
     ['notify/sms/temp',1307,'v1.notification.sms.SmsTemplateApply/save'],
+    ['serve/opn_express',1697,'v1.serve.Serve/openExpress'],
     ['serve/sms/apply',1713,'v1.serve.Sms/apply'],
   ] as const) expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/' + path))
     .toMatchObject({line,target});
@@ -1029,6 +1030,12 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     'url: "serve/sms/open",','method: "get",','params,']);
   expect(settings.slice(769,774)).toEqual(['export function serveSign(data) {','return request({',
     'url: "serve/sms/sign",','method: "PUT",','data,']);
+  expect(settings.slice(95,100)).toEqual(['export function serveOpnExpressApi(data) {','return request({',
+    'url: "serve/opn_express",','method: "post",','data,']);
+  for (const [index,key] of ['id','temp_id','to_name','to_tel','to_address','siid'].entries())
+    expect(installation[8117+index]).toContain(`0, 'config_export_${key}', 'text', 'input', 66,`);
+  expect(installation[8130]).toContain("0, 'config_export_open', 'radio', '', 66,");
+  expect(installation.some(line => line.includes("'config_export_com'"))).toBe(false);
   expect(settings.slice(106,111)).toEqual(['export function serveOpnOtherApi(params) {','return request({',
     'url: "serve/open",','method: "get",','params,']);
   expect(settings.slice(820,824)).toEqual(['export function serveOpen() {','return request({','url: `serve/open`,','method: "get",']);

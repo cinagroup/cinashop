@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 966656, sha256: '33efb5beac1bfe0534ec23cc8a1ebba3bf50479723e2706766f3bdc59a7a8eee',
-    gitBlobSha1: '50eced75e07c097579ce5fc4f3b640fb89dc4192',
+    bytes: 967312, sha256: 'af44bf64de388235f5280d170b89f664c6c57848da1b9eec3c04c49b47f07679',
+    gitBlobSha1: '16e362e16e7e58877054aafe9a09b9001b07a55c',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 966656, sha256: '7f8b8d389d4852da82df1228b7b4509f19e8d1e5391776ec8bed7076b568a176',
-    gitBlobSha1: '19b5e9ceb35a212e902b447d8cc2a5e2a14112e6',
+    bytes: 967312, sha256: '97ad74c7b3e1c14825299e45f57e8a62d8b8b9b6bc03a628acaaf0125d20dd41',
+    gitBlobSha1: '87936c7b547d90fd9e33294a4fb6b349f182c7c8',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 966656, sha256: 'd5a1b16eac6a445c596ba1e1b63fd0426239ca391796c957c6c695ae8a348bbd',
-    gitBlobSha1: 'e9214a311ae571cecb69c66e12c7f5f948f86f57',
+    bytes: 967312, sha256: '84fe4306d784f922aa00d3722cede3934dcf5e4382106c5066e605f3ab6a7f05',
+    gitBlobSha1: '0b52ee7c5490eb1dd3b03dff772b118fd7f8ae8e',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,22 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 966656, sha256: '1df47c6af0c18320198f5853d5dd5faf124f330e596f279cdcaabc82e82f0e44',
-    gitBlobSha1: '36a6884ca20a2386580ce66ae8fd7b1b0bf7b695',
+    bytes: 967312, sha256: 'a4ed5e21bff0e05e51ddf02abb96d92360cb756e49b268b567f9a1cc0c788e06',
+    gitBlobSha1: 'c9c85a7522fbf00a282ee1d354fc5850c5dbd853',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const expressSetupClient='view/admin-ts/src/api/onePassExpressSetup.ts';
+  const expressSetupCalls=[
+    {method:'POST',path:'/serve/opn_express',source:expressSetupClient,line:10,registered:true,matchedRoute:'/serve/opn_express',
+      matchedHandler:'AdminExpressSetup.setup',availability:'executable'},
+  ];
+  const expressSetupSources=report.frontendSources.filter(row=>row.file===expressSetupClient);
+  if(expressSetupSources.length!==1 || expressSetupSources[0].sha256!=='b7588697210388adf68d7184596e87fb928318e04940c7db46c4802417bb769f'
+    || JSON.stringify(report.calls.filter(row=>row.source===expressSetupClient))!==JSON.stringify(expressSetupCalls))
+    throw Error('express setup calls differ');
+  report.calls=report.calls.filter(row=>row.source!==expressSetupClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==expressSetupClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const smsSettingClient='view/admin-ts/src/api/onePassSmsSettings.ts';
   const smsSettingCalls=[
     {method:'GET',path:'/serve/sms/open',source:smsSettingClient,line:23,registered:true,matchedRoute:'/serve/sms/open',

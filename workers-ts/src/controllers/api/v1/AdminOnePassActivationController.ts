@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { activationType, checkOtherActivation, targetDigest } from '@/services/admin/OnePassActivationJournal';
 import { and, asc, eq, or, sql } from 'drizzle-orm';
 import type { Context, MiddlewareHandler } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
@@ -57,9 +57,8 @@ export async function open(c: Context<AppHonoEnv>) {
   const journal = (account: string, active: boolean, afterRequest: boolean) =>
     withAdminAuthorityWriteTx(container, actor, grant, async (db, live) => {
       authorize(live);
-      const digest = createHmac('sha256', c.env.APP_KEY).update('cinashop.onepass.open.v1\0')
-        .update(JSON.stringify([account, name])).digest('hex');
-      const path = '/onepass/open/' + id, type = 'onepass_open';
+      const digest = targetDigest(c.env.APP_KEY, account, name);
+      const path = '/onepass/open/' + id, type = activationType;
       const intent = 'intent:' + digest, verified = 'verified:' + digest;
       await db.execute(sql`LOCK TABLE ONLY public.system_log IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
       async function state() {
@@ -81,6 +80,7 @@ export async function open(c: Context<AppHonoEnv>) {
       if (count === 1 && !active) throw pending();
       const save = (action: string) => recordLegacyMutation(db, { adminId: actor.id, method: 'GET', path, type,
         page: name === 'copy' ? '开通一号通商品复制' : '开通一号通物流服务', action });
+      if (!active && name === 'query') await checkOtherActivation(db,c.env.APP_KEY,account,name);
       if (count === 0) await save(intent);
       if (active) await save(verified);
       if (await state() !== (active ? 2 : 1)) throw conflict();

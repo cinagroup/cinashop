@@ -57,7 +57,7 @@
 
 ## 服务开通相邻操作的证据
 
-第 247 批已单独接入 [1705 与 1709](admin-legacy-notification-catalog.md#开通短信服务和修改签名)，1697 仍需同时核对本地配置及远端开通。
+第 247 批已单独接入 [1705 与 1709](admin-legacy-notification-catalog.md#开通短信服务和修改签名)。第 248 批已接入 [1697 的平台面单开通与配置](admin-pending-integration-evidence.md#电子面单开通及发件配置)。
 
 - 1697 的 [openExpress](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Serve.php#L113-L130)先保存六项参数，再请求物流服务开通。[校验器](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/validate/serve/ExpressValidata.php#L26-L31)包含发件手机号和打印机号。多店版[配置服务](../audit/wechat-base-author-source-binding-20261027.json)第 1202 行起按 config_export_ 加提交键写入并清缓存。com 是公司编码，[现行面单任务](../src/services/waybill/OrderWaybillJobService.ts)还读取 config_export_id。必须校验编码与本地公司、模板和打印机的绑定，处理设置变更与远端结果不一致的情况。
 - 1705 和 1709 的[后台操作](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Sms.php#L43-L71)分别传签名，以及签名、手机号和验证码。[短信驱动](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/crmeb/services/sms/storage/Yihaotong.php#L110-L136)分别使用 sms_v2/open 和 sms_v2/modify，后者把 code 传为 verify_code。[已签入的 ServeServices](../audit/express-author-source-binding-20261026.json)第 43–80 行区分平台账号与特定短信驱动配置。不得自动套用面单应用的凭据。
