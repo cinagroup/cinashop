@@ -183,7 +183,7 @@
 - [服务](../src/services/admin/AdminLegacyQueueClear.ts)按 ID 检查所有来源、类型和状态，拒绝同号碰撞。仅允许 admin 来源、is_del 为 0、状态 3 的任务。历史失败项可无完成时间。类型 1 至 6 不接收意外的配送明细。类型 7 至 10 按类型 3 至 6 核对明细，最多 1000 行，要求数量、失败数、时间及订单归属明确。供应商、门店、已委派及错配订单均拒绝。
 - [历史页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)以复合主键渲染记录。管理员核对任务号、任务类型和数量后输入任务号确认。预览与提交都带 `Idempotency-Key`（UUID v4），预览使用 `X-Admin-Confirmed` 值 `queue-clear:<id>:<type>:preview:<key>`。提交时以版本替换 preview，并以双引号包裹版本传入 `If-Match`。响应丢失可用原请求重试，已删除筛选可查看原任务。
 - [专用数据库函数](../src/migrations/adminLegacyQueueClear.ts)由独立非登录角色在单一事务内按需安装，所有者只需读取任务表与更新 status。管理端保留任务表只读权限，另需模式 USAGE 与指定函数 EXECUTE。提交时核实函数原文和权限，按版本锁定原行，只变更 status，写同事务审计并复核。安装不全、版本过期或审计失败均不提交。
-- [隔离测试](../test/admin-legacy-queue-clear-http.test.ts)使用合成角色、订单和任务。没有在真实库安装函数或发送任务。第 235 批按订单服务补入[手动发货任务重试](#手动发货任务重试)。其他类型重试和停止运行中任务仍需取得对应执行器、重放和中断语义。
+- [隔离测试](../test/admin-legacy-queue-clear-http.test.ts)使用合成角色、订单和任务。没有在真实库安装函数或发送任务。第 235 批按订单服务补入[手动发货任务重试](#手动发货任务重试)。第 238 批补入[电子面单重试和停止](#电子面单重试和停止)。未关联本地执行器的任务仍缺中断语义。
 
 ## 一号通配置与商城身份切换的复核
 
@@ -238,7 +238,7 @@
 
 [路由与订单服务](../audit/bargain-records-source-binding-20261027.json)的 route/admin.php 第 1673 行和 StoreOrderServices.php 第 2291–2315 行表明，重新执行从任务和明细取得订单 ID，只处理未执行和失败的订单。旧[调用端](../audit/delivery-author-source-binding-20261026.json)的 order.js 第 491–495 行以任务号和类型发 GET。安装 SQL 第 522–538、632–645 行和[历史目录](../src/services/system/LegacyRuntimeCatalogService.ts)明确类型 7 为手动发货，对应明细类型 3。没有完整的 PHP 任务参数序列化和响应证据。
 
-第 235 批接入 `GET /adminapi/queue/again/do_queue/:id/:type` 的类型 7，第 236 批接入类型 9、10。第 1–6 类缺原缓存参数和重放依据，类型 8 仍需与电子面单的异步履约回执关联。停止任务也未接入。按路由计数只增加一个入口。采用管理员逐单核实交付信息、同一事务同步完成的方式，无需投递旧 PHP 作业，不读出旧任务参数或明细自由文本。
+第 235 批接入 `GET /adminapi/queue/again/do_queue/:id/:type` 的类型 7，第 236 批接入类型 9、10。第 238 批接入异步的[类型 8](#电子面单重试和停止)。第 1–6 类缺原缓存参数和重放依据。不同类型的重试按路由只计一个入口。以下手动交付采用管理员逐单核实交付信息、同一事务同步完成的方式，无需投递旧 PHP 作业，不读出旧任务参数或明细自由文本。
 
 1. [历史任务页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)在桌面和手机端打开[发货核对框](../../view/admin-ts/src/components/ManualQueueRetry.vue)。仅允许无事业部的管理员。非超级管理员同时需要 `legacy_runtime.view`、`system.manage`、`order.manage`、`order_dispatch.manage`、`manual_dispatch.manage` 和独立的 `queue_retry.manage`。数字菜单不增加权限。
 2. [同源请求](../../view/admin-ts/src/api/manualQueueRetry.ts)复用 UUID v4 的 Idempotency-Key。X-Admin-Confirmed 为 `queue-retry:<id>:7:<阶段>:<操作号>`，阶段依次为 pending、review、返回的 revision。第一次取得订单 ID 和订单号，第二次起用 X-Dispatch-Manifest 按 ID 绑定快递编码及运单号。第三次还需双引号围住的 If-Match。裸 GET 需适配，不接受查询、正文、跨站、预取、覆盖身份或方法。丢失结果保留原确认重试。
@@ -260,3 +260,14 @@
 - [目录](../src/services/system/LegacyRuntimeCatalogService.ts)只选展示列，任务参数仅在数据库内检查是否非空。标题使用固定类型名称，执行键和自由文本明细保留空字符串字段，避免旧调用端收到未审查的参数、手机号、错误原文或虚拟交付内容。不改动导入的任务和明细。
 - 任务类型 7 至 10 对应明细类型 3 至 6。明细按任务号检查所有来源与状态，要求唯一、未标删除、来源 admin。先核对全量 1–1000 行明细、总数、类型、订单唯一性与自营归属，再按状态和页码查询。分店、供应商、事业部或有过门店委派的订单均不展示关联 ID。第 4 状态的历史异常队列仍可查目录。
 - [管理页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)仅显示明细编号、关联 ID、处理状态和时间，标明窗口最多显示最近 100 条。重选任务、关闭抽屉和变更登录会话时，先前的请求不能覆盖当前结果。见[隔离数据库与组件用例](../test/admin-queue-history-http.test.ts)。
+
+## 电子面单重试和停止
+
+[路由和订单服务](../audit/bargain-records-source-binding-20261027.json)第 1673、1677 行与 `adminQueueOrderDo` 第 2291–2315 行、[order.js](../audit/delivery-author-source-binding-20261026.json)第 546–550 行分别确认重试按订单入队，停止仅传任务号。类型 8 为批量电子面单，明细类型 4。旧停止方法的内部状态和响应没有完整证据，采用下述本地任务合同。没有中断 PHP 进程、撤单或使已签发面单作废的能力。
+
+- [控制器](../src/controllers/api/v1/AdminManualQueueRetryController.ts)保留 GET。重试 `/adminapi/queue/again/do_queue/:id/8` 需要 `queue_retry.manage`，停止 `/adminapi/queue/stop/wrong_queue/:id` 需要独立的 `queue_stop.manage`。普通平台管理员还须同时持有 `legacy_runtime.view`、`system.manage`、`order.manage`、`order_dispatch.manage`、`order_batch_dispatch.manage` 和 `waybill.manage`。拒绝事业部、预取、跨站、覆盖主体、正文、运单清单及查询参数。数字菜单不增加权限。
+- [页面](../../view/admin-ts/src/components/QueueWaybill.vue)和[请求](../../view/admin-ts/src/api/queueWaybill.ts)使用同一 UUID v4 的 Idempotency-Key，核对时带 `X-Admin-Confirmed`，值为 `queue-retry:<id>:8:pending:<key>` 或 `queue-stop:<id>:8:pending:<key>`。确认时以服务端返回的 revision 替换 pending，If-Match 使用加双引号的 revision。丢失结果可用同一操作、会话及版本重放。
+- [受理事务](../src/services/admin/AdminQueueWaybill.ts)锁定自营整单，核对全部任务与明细，按当前平台默认配置为 1–10 个未执行或失败项各建一个 PENDING 任务。返回 queued 和逐单任务号，队列仅改为执行中。审核版本绑定任务、订单、商品、承运商及发件配置。不执行旧序列化载荷。签发前停止且未经供应商调用的任务可重新核对发起。人工明确关闭且不再重试的任务、已有其他面单任务的订单不再申请。
+- [已有消费者](../src/services/waybill/OrderWaybillJobService.ts)区分普通消息和 `order.waybill:queue8:` 消息。[签发前复核](../src/services/waybill/QueueWaybillBinding.ts)绑定受理的面单身份、订单、商品、收件资料和签发配置，核验队列归属。只有 SENT 及对应自营订单的发货事实匹配，才记本行成功并减少剩余数。UNKNOWN 和 DEAD 保留待核。CLOSED 记本行失败。最后一行结束时才写整批成功或失败及完成时间。
+- 停止仅处理已建立本地关联、尚无签发尝试的 PENDING、ENQUEUED 或 RETRYABLE 任务。逐一锁定与消费者相同的任务行，任何在途、已尝试或结果不明的活动项都会阻止整批停止。已完成项保留。关闭后迟到消息看到 CLOSED，不向承运商请求签发。每行记录关闭决策，批次记录签名审计，任一写入失败均回滚。
+- [可选 SQL](../src/migrations/adminQueueWaybill.ts)使用手动重试的专用所有者。它另需读取面单任务表。由该所有者建关联表和函数，表管理员在同一安装事务挂载结算触发器。管理端仅需额外的关联表读取、link_v1 执行，以及现有面单操作权限。消费者需关联模式 USAGE、关联与旧队列表只读。运行角色不得直接写旧队列表和关联表。缺函数或触发器不符拒绝受理。仅在[合成数据库](../test/admin-manual-queue-retry-http.test.ts)安装，签发与投递使用进程内替身，未向真实服务商发请求。

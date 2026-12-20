@@ -23,7 +23,7 @@ function authorize(live:AdminAuthorityLiveActor){
     throw new AuthException('无权重试平台手动发货任务',ApiErrorCode.ERR_AUTH);
 }
 
-async function installation(db:DbClient){
+export async function verifyManualRetryInstallation(db:DbClient){
   const [proof]=await db.execute(sql`select p.prosecdef and p.proisstrict and p.provolatile='v' and not p.proleakproof
     and p.proconfig=array['search_path=pg_catalog, pg_temp'] and l.lanname='plpgsql' and p.prosrc=${FINISH_MANUAL_RETRY}
     and not p.proretset and p.prorettype='boolean'::regtype and p.pronargdefaults=0 and p.prokind='f'
@@ -49,13 +49,13 @@ async function installation(db:DbClient){
   if(proof?.ready!==true)throw unavailable();
 }
 
-async function snapshot(db:DbClient,env:Env,id:number,kind:number){
+export async function queueSnapshot(db:DbClient,env:Env,id:number,kind:number){
   const jobs=await db.execute(sql`select type,source,status,is_del,total_num,surplus_num,add_time,first_time,again_time,
     finish_time,xmin::text as version,encode(sha256(convert_to((to_jsonb(q)-array['status','again_time','finish_time',
       'surplus_num'])::text,'UTF8')),'hex') as stable from only public.queue_list q where id=${id} limit 2`);
   const [job]=jobs, count=Number(job?.total_num),remaining=Number(job?.surplus_num);
-  if(jobs.length!==1 || job.source!=='admin' || job.type!==kind || ![7,9,10].includes(kind) || job.is_del!==0 || ![2,3].includes(Number(job.status))
-    || count<1 || count>1000 || remaining<0 || remaining>10 || (job.status===3)!==(remaining>0)
+  if(jobs.length!==1 || job.source!=='admin' || job.type!==kind || ![7,8,9,10].includes(kind) || job.is_del!==0 || !(kind===8?[1,2,3]:[2,3]).includes(Number(job.status))
+    || count<1 || count>1000 || remaining<0 || remaining>10 || (job.status!==2)!==(remaining>0)
     || Number(job.add_time)<0 || [job.first_time,job.again_time,job.finish_time].some(t=>Number(t)!==0 &&
       (Number(t)<Number(job.add_time) || Number(t)>now())))throw conflict();
   const rows=await db.execute<{id:number;oid:number;kind:number;status:number;created:number;updated:number;version:string;stable:string}>(
@@ -68,9 +68,9 @@ async function snapshot(db:DbClient,env:Env,id:number,kind:number){
       || row.created<0 || row.created>now() || row.updated<0 || row.updated>now()))throw conflict();
   const orders=await db.select({id:order.id,number:order.orderId,total:order.totalNum,uid:order.uid,
     ...(kind===10?{product:order.productType}:{}),paid:order.paid,status:order.status,delivery:order.deliveryType,version:sql<string>`xmin::text`})
-    .from(order).where(queueOrderScope(ids,kind)).orderBy(order.id).for('share',{noWait:true});
+    .from(order).where(queueOrderScope(ids,kind===8?7:kind)).orderBy(order.id).for('share',{noWait:true});
   if(orders.length!==count || orders.some(row=>!row.paid || !/^[A-Za-z0-9_-]{1,64}$/u.test(row.number) ||
-    (pending.includes(row.id)?row.status!==0 || row.delivery!=='':row.status<1 || row.delivery!==(kind===7?'express':kind===9?'send':'fictitious'))))throw conflict();
+    (pending.includes(row.id)?row.status!==0 || row.delivery!=='':row.status<1 || row.delivery!==(kind<=8?'express':kind===9?'send':'fictitious'))))throw conflict();
   await excludeDelegatedOrders(db,ids,env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME!==undefined ||
     env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME!==undefined,conflict);
   const selected=orders.filter(row=>pending.includes(row.id));
@@ -84,7 +84,7 @@ async function snapshot(db:DbClient,env:Env,id:number,kind:number){
 
 export async function retryManualQueue(container:Container,env:Env,actor:AdminAuthorityActor,input:Input){
   const {id,key,kind,items,tag}=input;
-  if(items.some(item=>kind!==('code' in item?7:'rider' in item?9:10)))throw conflict();
+  if(kind===8 || items.some(item=>kind!==('code' in item?7:'rider' in item?9:10)))throw conflict();
   const path='/queue/again/do_queue/'+key;
   if(!env.APP_KEY)throw unavailable();
   const sign=(purpose:string,value:unknown)=>createHmac('sha256',env.APP_KEY)
@@ -92,8 +92,8 @@ export async function retryManualQueue(container:Container,env:Env,actor:AdminAu
   try {
     return await withAdminAuthorityWriteTx(container,actor,grant,async(tx,live)=>{
       authorize(live);
-      await installation(tx);
-      const before=await snapshot(tx,env,id,kind);
+      await verifyManualRetryInstallation(tx);
+      const before=await queueSnapshot(tx,env,id,kind);
       const replay=before.job.status===2;
       const logs=()=>tx.select().from(systemLog).where(and(eq(systemLog.path,path),eq(systemLog.type,type))).limit(2)
         .for('share',{noWait:true});
@@ -137,14 +137,14 @@ export async function retryManualQueue(container:Container,env:Env,actor:AdminAu
           ${before.job.version}::text,${lineVersions}::text,array[${sql.join(before.pending.map(pk=>sql`${pk}`),sql`,`)}]::integer[],
           ${time}::integer) as ok`);
         if(saved?.ok!==true)throw conflict();
-        const after=await snapshot(tx,env,id,kind);
+        const after=await queueSnapshot(tx,env,id,kind);
         if(after.job.status!==2 || after.job.stable!==before.job.stable || after.job.again_time!==time ||
           after.job.finish_time!==time || after.rows.some((row,i)=>{
             const prior=before.rows[i];
             return row.stable!==prior.stable || (prior.status===1 ? row.version!==prior.version : row.updated!==time);
           }) || after.orders.some((row,i)=>!before.pending.includes(row.id) && row.version!==before.orders[i].version))throw conflict();
         await recordLegacyMutation(tx,{adminId:actor.id,page,path,method:'GET',type,action:sign('committed',[tag,after])});
-        verify(await logs(),await snapshot(tx,env,id,kind));
+        verify(await logs(),await queueSnapshot(tx,env,id,kind));
         await executeQueueParcels(tx,env,actor,items,{tag,key},{...retry,replay:true});
       }
       await recheck();

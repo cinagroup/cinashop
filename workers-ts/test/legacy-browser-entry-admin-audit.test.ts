@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('01ef8deac993a9c3c08de42496430153aab9ef9504d21d5b1a0f534961888213');
+  expect(sha(prior)).toBe('d6d795a45e7970a9f7d6f61e9ee88a099a30a002bfdf40284d52246f1db1c411');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,22 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const waybillQueue='view/admin-ts/src/api/queueWaybill.ts';
+  const waybillCalls=[
+    {method:'GET',path:'/queue/stop/wrong_queue/:param',source:waybillQueue,line:30,registered:true,
+      matchedRoute:'/queue/stop/wrong_queue/:id',matchedHandler:'AdminManualQueueRetry.stop',availability:'executable'},
+    {method:'GET',path:'/queue/again/do_queue/:param/8',source:waybillQueue,line:31,registered:true,
+      matchedRoute:'/queue/again/do_queue/:id/:type',matchedHandler:'AdminManualQueueRetry.retry',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:942,pathVariants:980,registered:980,executable:980,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===waybillQueue)).toStrictEqual([
+    {file:waybillQueue,sha256:sha(readFileSync(resolve(root,waybillQueue)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===waybillQueue)).toStrictEqual(waybillCalls);
+  current.calls=current.calls.filter(row=>row.source!==waybillQueue);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==waybillQueue);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:940,pathVariants:978,registered:978,executable:978,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const manualQueueRetry='view/admin-ts/src/api/manualQueueRetry.ts';

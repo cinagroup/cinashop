@@ -1,5 +1,7 @@
 <template>
   <div class="runtime-page">
+    <QueueWaybill v-if="waybill && mayOperateWaybill(waybill)" :key="queueKey(waybill)" :row="waybill"
+      @close="waybill=null" @completed="onCleared" />
     <ManualQueueRetry v-if="retrying && canRetry(retrying)" :key="queueKey(retrying)" :row="retrying"
       @close="retrying=null" @completed="onCleared" />
     <LegacyQueueClear v-if="failed && canClear(failed)" :key="queueKey(failed)" :row="failed"
@@ -71,7 +73,7 @@
 
         <el-tab-pane label="历史批处理" name="queues">
           <div class="toolbar queue-toolbar">
-            <div><strong>旧系统批处理记录</strong><p>手动发货、配送和虚拟发货失败后，可逐单核对再重试。清除失败项会保留任务头、进度和逐项结果。</p></div>
+            <div><strong>旧系统批处理记录</strong><p>发货失败后可核对重试。由本平台重试的电子面单可在请求签发前停止。清除失败项会保留任务头、进度和逐项结果。</p></div>
             <div class="filters">
               <el-select v-model="queueType" clearable placeholder="全部类型" aria-label="筛选任务类型" @change="resetQueues">
                 <el-option v-for="item in queueTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -92,6 +94,7 @@
               <el-table-column label="操作" width="245" fixed="right">
                 <template #default="{ row }">
                   <el-button v-if="row.is_show_log" link type="primary" @click="openLogs(row)">查看明细</el-button>
+                  <el-button v-if="mayOperateWaybill(row)" link :type="row.status===1?'danger':'primary'" @click="waybill=row">{{row.status===1?'停止面单':'重试面单'}}</el-button>
                   <el-button v-if="canRetry(row)" link type="primary" @click="retrying=row">重试发货</el-button>
                   <el-button v-if="canClear(row)" link type="danger" @click="failed=row">清除</el-button>
                   <span v-else-if="!row.is_show_log" class="sub-text">只读</span>
@@ -105,6 +108,7 @@
               <div class="mobile-title"><div><strong>#{{ row.id }} {{ row.type_cn }}</strong><span>{{ formatTime(row.add_time) }}</span></div><el-tag :type="queueTone(row.status)">{{ row.status_cn }}</el-tag></div>
               <el-progress :percentage="queueProgress(row)" :status="row.status === 3 ? 'exception' : row.status === 2 ? 'success' : undefined" />
               <p>成功 {{ row.success_num }} / 总计 {{ row.total_num }}，剩余 {{ row.surplus_num }}</p>
+              <el-button v-if="mayOperateWaybill(row)" :type="row.status===1?'danger':'primary'" size="small" plain @click="waybill=row">{{row.status===1?'停止面单':'重试面单'}}</el-button>
               <el-button v-if="canRetry(row)" type="primary" plain size="small" @click="retrying=row">重试发货</el-button>
               <el-button v-if="canClear(row)" type="danger" plain size="small" @click="failed=row">清除异常任务</el-button>
               <el-button v-if="row.is_show_log" plain size="small" @click="openLogs(row)">查看逐项结果</el-button>
@@ -130,6 +134,8 @@
 
 <script setup lang="ts">
 import MarketingStockWarm from '@/components/MarketingStockWarm.vue';
+import QueueWaybill from '@/components/QueueWaybill.vue';
+import { mayOperateWaybill } from '@/api/queueWaybill';
 import ManualQueueRetry from '@/components/ManualQueueRetry.vue';
 import { mayRetryManualQueue } from '@/api/manualQueueRetry';
 import LegacyQueueClear from '@/components/LegacyQueueClear.vue';
@@ -147,6 +153,7 @@ import { apiLegacyQueueLogs, apiLegacyQueues, apiLegacyTimers, type LegacyQueueI
 
 const auth=useAuthStore();
 const failed=ref<LegacyQueueItem|null>(null);
+const waybill=ref<LegacyQueueItem|null>(null);
 const retrying=ref<LegacyQueueItem|null>(null);
 function canRetry(row:LegacyQueueItem){
   return !!auth.token && mayRetryManualQueue(row);
@@ -159,6 +166,7 @@ function canClear(row:LegacyQueueItem) {
 }
 let queueRequest=0;
 function onCleared() {
+  waybill.value=null;
   closeLogs();
   retrying.value=null;
   failed.value=null;
@@ -274,6 +282,7 @@ function closeLogs(){
   logLoading.value=false;
 }
 function clearQueueView(){
+  waybill.value=null;
   ++queueRequest;
   queues.value=[];
   queueCount.value=0;

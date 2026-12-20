@@ -5,8 +5,11 @@ import { readFileSync } from 'node:fs';
 import { sql } from 'drizzle-orm';
 import { afterAll,beforeAll,beforeEach,expect,it,vi } from 'vitest';
 import { INVOICE_EVIDENCE_SQL } from '@/migrations/invoiceEvidence';
+import { createContainerFromDb } from '@/lib/di';
+import { OrderWaybillJobService,isOrderWaybillJobMessage } from '@/services/waybill/OrderWaybillJobService';
+import { INSTALL_QUEUE_WAYBILL, ATTACH_QUEUE_WAYBILL } from '@/migrations/adminQueueWaybill';
 import { INSTALL_MANUAL_RETRY } from '@/migrations/adminManualQueueRetry';
-import { deliveryService,expressCompany,orderWaybillJob,storeOrder as order,storeOrderCartInfo as cart,
+import { deliveryService,expressCompany,orderWaybillJob,orderWaybillJobAction,storeOrder as order,storeOrderCartInfo as cart,
   storeOrderInvoice,storeOrderPromotions,storeOrderOutbox as outbox,storeOrderRefund,storeOrderRefundPayment,
   storeOrderStatus,storeOrderWriteoff,supplierFlowingWater as flow,supplierTransactions as trade,
   storeConfig,systemConfig,systemLog,systemMenus,systemSupplier,user,queueList,queueAuxiliary } from '@/models/schema';
@@ -20,12 +23,15 @@ const grant='queue_retry.manage';
 const grants=[grant,'legacy_runtime.view','system.manage','order.manage','manual_dispatch.manage','order_dispatch.manage'];
 const full=grants.join(','),denied=[...grants.map(k=>grants.filter(v=>v!==k).join(',')),full.replace(grant,'900'),full+',user.view'];
 const path='/adminapi/queue/again/do_queue/55/7',manifest='12:LOCAL:TEST-12,11:LOCAL:TEST-11';
+const wbBase=['legacy_runtime.view','system.manage','order.manage','order_dispatch.manage','order_batch_dispatch.manage','waybill.manage'];
+const wbGrants=[...wbBase,grant,'queue_stop.manage'];
+const wbAll=wbGrants.join(','),wbDenied=wbGrants.map(key=>wbGrants.filter(v=>v!==key).join(','));
 let f:Awaited<ReturnType<typeof adminLegacyHttp>>;
 beforeAll(async()=>{
   vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('No external calls'));
   f=await adminLegacyHttp([order,cart,storeOrderStatus,storeOrderRefund,storeOrderRefundPayment,storeOrderInvoice,
     storeOrderPromotions,storeOrderWriteoff,systemSupplier,systemLog,user,expressCompany,deliveryService,
-    outbox,flow,trade,orderWaybillJob,systemConfig,storeConfig,queueList,queueAuxiliary],[full,...denied]);
+    outbox,flow,trade,orderWaybillJob,orderWaybillJobAction,systemConfig,storeConfig,queueList,queueAuxiliary],[full,...denied,wbAll,...wbDenied]);
   session.mockReturnValue(f.session);
   await f.exec(INVOICE_EVIDENCE_SQL);
   await f.db.insert(user).values({uid:77,status:1});
@@ -40,7 +46,8 @@ beforeAll(async()=>{
     create role retry_owner nologin; create role retry_admin nologin;
     grant create on database "${db.name}" to retry_owner;
     grant select,update on queue_list,queue_auxiliary to retry_owner;
-    grant select on store_order to retry_owner;
+    grant select on store_order,order_waybill_job to retry_owner;
+    grant insert on order_waybill_job,order_waybill_job_action to retry_admin;
     grant select on all tables in schema public to retry_admin;
     grant update on delivery_service,"user" to retry_admin;
     grant update on system_admin,system_role,store_order,store_order_cart_info,express_company,system_log to retry_admin;
@@ -50,13 +57,18 @@ beforeAll(async()=>{
     grant usage on all sequences in schema public to retry_admin;
     begin; set local role retry_owner;
     ${INSTALL_MANUAL_RETRY}
+    ${INSTALL_QUEUE_WAYBILL}
+    grant select on cinashop_manual_retry.waybill to retry_admin;
+    grant execute on function cinashop_manual_retry.link_v1(integer,integer,uuid,text,text,integer[],text[]) to retry_admin;
     grant usage on schema cinashop_manual_retry to retry_admin;
     grant execute on function cinashop_manual_retry.finish_v2(integer,integer,text,text,integer[],integer) to retry_admin;
+    reset role;
+    ${ATTACH_QUEUE_WAYBILL}
     commit;`);
 },30000);
 afterAll(async()=>{try{expect(fetch).not.toHaveBeenCalled();}finally{vi.restoreAllMocks();await f?.close();}});
 beforeEach(async()=>{
-  await f.exec(`truncate store_order,store_order_cart_info,store_order_status,store_order_outbox,system_log,queue_list,queue_auxiliary restart identity;
+  await f.exec(`truncate cinashop_manual_retry.waybill,order_waybill_job,order_waybill_job_action,system_config,store_order,store_order_cart_info,store_order_status,store_order_outbox,system_log,queue_list,queue_auxiliary restart identity;
     update delivery_service set status=1,phone='13900000077' where uid=77;
     update system_role set rules='${full}' where id=8100;
     insert into queue_list(id,type,status,total_num,surplus_num,finish_time,execute_key,queue_in_value)
@@ -120,7 +132,8 @@ it('retries exactly unexecuted and failed self-operated orders and commits all e
 it('rejects ambient authority, indirect grants and unconfirmed or retargeted GET',async()=>{
   const key=crypto.randomUUID();
   expect(requiredAdminPermission('GET',path)).toBe(grant);
-  expect(requiredAdminPermission('GET',path.slice(0,-1)+'8')).toBeNull();
+  expect(requiredAdminPermission('GET',path.slice(0,-1)+'8')).toBe(grant);
+  expect(requiredAdminPermission('GET',path.slice(0,-1)+'6')).toBeNull();
   for(const role of denied)expect((await run(key,undefined,undefined,role)).status,role).toBe(ApiErrorCode.ERR_AUTH);
   expect((await run(key,undefined,undefined,null)).status).toBe(ApiErrorCode.ERR_LOGIN);
   expect(await (await f.request(path,null)).json()).toMatchObject({status:ApiErrorCode.ERR_LOGIN,data:null});
@@ -130,7 +143,7 @@ it('rejects ambient authority, indirect grants and unconfirmed or retargeted GET
   for(const extra of [{'X-Admin-Confirmed':'yes'},{Purpose:'prefetch'},{Origin:'https://other.example'},{'X-Supplier-Id':'1'},
     {'If-Match':'*'},{'Content-Length':'1'}] as Record<string,string>[])
     expect((await run(key,manifest,undefined,full,extra)).status).toBe(400);
-  for(const url of [path+'?id=55',path.replace('/55/','/055/'),path.slice(0,-1)+'8',path.slice(0,-1)+'07'])
+  for(const url of [path+'?id=55',path.replace('/55/','/055/'),path.slice(0,-1)+'6',path.slice(0,-1)+'07'])
     expect((await run(key,undefined,undefined,full,{},url)).status).toBe(400);
   for(const items of ['','11:A:A,12:B:a','11:A:B,11:A:C','11:LOCAL:TEST-11',manifest.replace('TEST-11','SENT-10'),manifest+',10:LOCAL:SENT'])
     expect((await run(key,items)).status).not.toBe(200);
@@ -170,14 +183,15 @@ it('rolls back fulfillment, progress and notifications on an incomplete audit or
   expect((await run(key,manifest,tag)).status).toBe(200);
 });
 
-it.each([7,9,10])('mounts type %i, replays a lost receipt and keeps private data out of the URL',async kind=>{
-  const url=channelPath(kind);
-  if(kind!==7)await channel(kind);
-  const row={id:55,type:kind,source:'admin',status:3,is_del:0,total_num:3,surplus_num:2,runtime_authority:'legacy_history_only'};
+it.each([[7,false],[8,false],[8,true],[9,false],[10,false]] as const)('mounts type %i (stop %s), replays a lost receipt and keeps private data out of the URL',async (kind,stop)=>{
+  const url=stop?stop8:channelPath(kind),role=kind===8?wbAll:full;
+  if(kind===8){await seedWaybill();if(stop)await launch();}
+  else if(kind!==7)await channel(kind);
+  const row={id:55,type:kind,source:'admin',status:stop?1:3,is_del:0,total_num:3,surplus_num:2,runtime_authority:'legacy_history_only'};
   const admin = resolve(import.meta.dirname, '../../view/admin-ts');
   const require = createRequire(resolve(admin, 'package.json'));
   const { parse, compileScript, compileTemplate } = require('@vue/compiler-sfc');
-  const filename = resolve(admin, 'src/components/ManualQueueRetry.vue');
+  const filename = resolve(admin, kind===8?'src/components/QueueWaybill.vue':'src/components/ManualQueueRetry.vue');
   const { descriptor, errors } = parse(readFileSync(filename, 'utf8'), { filename });
   expect(errors).toEqual([]);
   const script = compileScript(descriptor, { id: 'queue-retry' });
@@ -203,7 +217,7 @@ it.each([7,9,10])('mounts type %i, replays a lost receipt and keeps private data
   const app = renderer.createApp({ setup() { view = component.setup({row}, { expose() {}, emit }); return () => null; } });
   let token = 'fixture-session';
   vi.stubGlobal('localStorage',{ getItem:(key:string) => key==='admin_token' ? token : JSON.stringify({
-    userInfo:{ id:8100, level:1, division_id:0 }, uniqueAuth:full.split(','), menus:[],
+    userInfo:{ id:8100, level:1, division_id:0 }, uniqueAuth:role.split(','), menus:[],
   }) });
 
   vi.stubGlobal('window',new EventTarget());
@@ -218,12 +232,28 @@ it.each([7,9,10])('mounts type %i, replays a lost receipt and keeps private data
       if(value)headers[name]=value;
     }
     sent.push(headers);
-    const data=await run(headers['Idempotency-Key'],undefined,undefined,full,headers,url);
-    if(sent.length===3)throw Error('lost confirmation');
+    const data=await run(headers['Idempotency-Key'],undefined,undefined,role,headers,url);
+    if(sent.length===(kind===8?2:3))throw Error('lost confirmation');
     return {config,data,status:200,headers:{}};
   };
   try{
     app.mount({});
+    if(kind===8){
+      await view.check();
+      expect(view.review.value?.orders).toHaveLength(2);
+      expect(view.review.value.stop).toBe(stop);
+      await view.submit();
+      expect(view.uncertain.value).toBe(true);
+      expect(emit).not.toHaveBeenCalled();
+      const saved=await wbState();
+      expect(saved.waybills.map(j=>j.status)).toEqual(Array(2).fill(stop?'CLOSED':'PENDING'));
+      await view.submit();
+      expect(emit).toHaveBeenCalledWith('completed');
+      expect(sent).toHaveLength(3);
+      expect(sent[1]).toEqual(sent[2]);
+      expect(await wbState()).toEqual(saved);
+      return;
+    }
     await view.load();
     expect(view.draft.value?.entries).toHaveLength(2);
     for(const line of view.draft.value.entries){
@@ -319,4 +349,195 @@ it.each([9,10])('rejects wrong grants, invalid lines and changed assignments on 
   expect((await request(items,tag)).status).toBe(409);
   expect(await state()).toEqual(before);
   expect(before.history).toEqual([]);
+});
+
+const retry8=channelPath(8),stop8='/adminapi/queue/stop/wrong_queue/55';
+async function seedWaybill(){
+  await f.exec("update store_order set real_name='收件样本',user_address='测试收件地址',user_phone='13900000123';update queue_list set type=8;update queue_auxiliary set type=4");
+  const options={open:'1',id:'1',temp_id:'PLATFORM',to_name:'平台仓库',to_tel:'13900000077',to_address:'平台发件地址'};
+  await f.db.insert(systemConfig).values(Object.entries(options).map(([k,value])=>({menuName:'config_export_'+k,value,isStore:0})));
+}
+async function waybill(stop:boolean,key:string,tag?:string,role:string|null=wbAll,extra:Record<string,string>={}){
+  return run(key,undefined,tag,role,{'X-Admin-Confirmed':[stop?'queue-stop':'queue-retry',55,8,tag??'pending',key].join(':'),...extra},
+    stop?stop8:retry8);
+}
+async function wbState(){
+  return {...await state(),waybills:await f.db.select().from(orderWaybillJob).orderBy(orderWaybillJob.id),
+    actions:await f.db.select().from(orderWaybillJobAction),links:await f.db.execute(sql`select * from cinashop_manual_retry.waybill order by job_id`)};
+}
+async function launch(){
+  const key=crypto.randomUUID(),before=await wbState(),preview=await waybill(false,key);
+  expect(preview).toMatchObject({status:200,data:{type:8,stage:'review',carrier:'样本快递',orders:[{id:11},{id:12}]}});
+  expect(await wbState()).toEqual(before);
+  const tag=preview.data.revision;
+  const admitted=await waybill(false,key,tag);
+  expect(admitted).toMatchObject({status:200,data:{stage:'queued',idempotent:false,jobs:[
+    {order_id:11,status:'PENDING'},{order_id:12,status:'PENDING'}]}});
+  return {key,tag};
+}
+
+it('queues only pending waybills and stops both before issuance, with durable duplicate handling',async()=>{
+  await seedWaybill();
+  const {key,tag}=await launch(),running=await wbState();
+  expect(running.jobs[0]).toMatchObject({status:1,surplusNum:2,finishTime:0});
+  expect(running.lines.map(r=>r.status)).toEqual([1,0,0]);
+  expect(running.waybills).toHaveLength(2);
+  expect(running.history).toEqual([]);
+  expect(running.notices).toEqual([]);
+  expect(await waybill(false,key,tag)).toMatchObject({status:200,data:{idempotent:true}});
+  expect((await waybill(false,crypto.randomUUID())).status).toBe(409);
+  expect(await wbState()).toEqual(running);
+  const stopKey=crypto.randomUUID(),preview=await waybill(true,stopKey);
+  expect(preview).toMatchObject({status:200,data:{stage:'review',orders:[{id:11},{id:12}]}});
+  expect(await wbState()).toEqual(running);
+  const revision=preview.data.revision;
+  expect(await waybill(true,stopKey,revision)).toMatchObject({status:200,data:{idempotent:false,stage:'stopped',order_ids:[11,12]}});
+  const stopped=await wbState();
+  expect(stopped.waybills.map(j=>j.status)).toEqual(['CLOSED','CLOSED']);
+  expect(stopped.jobs[0]).toMatchObject({status:3,surplusNum:2,finishTime:expect.any(Number)});
+  expect(stopped.lines.map(r=>r.status)).toEqual([1,2,2]);
+  expect(stopped.lines[0]).toEqual(running.lines[0]);
+  expect(stopped.orders).toEqual(running.orders);
+  expect(stopped.actions).toHaveLength(2);
+  expect(JSON.stringify(stopped.logs)).not.toMatch(/PRIVATE|13900000077|平台仓库|secret-|private-payload/u);
+  expect(await waybill(true,stopKey,revision)).toMatchObject({status:200,data:{idempotent:true}});
+  expect(await waybill(false,key,tag)).toMatchObject({status:200,data:{idempotent:true,jobs:[{status:'CLOSED'},{status:'CLOSED'}]}});
+  const consumer=new OrderWaybillJobService(createContainerFromDb(f.db),f.env);
+  for(const j of stopped.waybills)
+    expect(await consumer.processMessage({action:'processOrderWaybillJob',waybillJobId:j.id,eventKey:j.eventKey})).toBe('closed');
+  expect(await wbState()).toEqual(stopped);
+  await launch();
+  expect((await wbState()).waybills).toHaveLength(4);
+});
+
+async function enqueued(){
+  const sendBatch=vi.fn().mockResolvedValue(undefined);
+  const env={...f.env,CRMEB_ONEPASS_ACCESS_KEY:'fixture-'+crypto.randomUUID(),CRMEB_ONEPASS_SECRET_KEY:'fixture-secret',
+    ORDER_QUEUE:{sendBatch} as unknown as typeof f.env.ORDER_QUEUE};
+  const consumer=new OrderWaybillJobService(createContainerFromDb(f.db),env);
+  expect(await consumer.dispatchPending()).toMatchObject({claimed:2,enqueued:2});
+  const messages=sendBatch.mock.calls[0][0].map((item:{body:unknown})=>item.body);
+  expect(messages.every(isOrderWaybillJobMessage)).toBe(true);
+  let counter=0;
+  const fetcher=vi.fn(async (url:URL|RequestInfo)=>Response.json({status:200,data:String(url).endsWith('/v2/user/login')
+    ?{access_token:'synthetic-token'}:{kuaidinum:'LOCAL-'+(++counter),label:'https://labels.example/sample.png',task_id:'test-'+counter}}));
+  return {consumer,messages,fetcher};
+}
+
+it.each([false,true])('commits each actual consumer receipt independently, stop remaining = %s',async stop=>{
+  await seedWaybill();
+  const {key,tag}=await launch();
+  const {consumer,messages,fetcher}=await enqueued();
+  const stopKey=crypto.randomUUID(),early=await waybill(true,stopKey);
+  expect(early.status).toBe(200);
+  expect(await consumer.processMessage(messages[0],fetcher as typeof fetch)).toBe('sent');
+  const partial=await wbState();
+  expect(partial.jobs[0]).toMatchObject({status:1,surplusNum:1,finishTime:0});
+  expect(partial.lines.map(l=>l.status)).toEqual([1,1,0]);
+  expect(partial.orders[1]).toMatchObject({deliveryType:'express',deliveryId:'LOCAL-1',isStockUp:1});
+  expect(await consumer.processMessage(messages[0],fetcher as typeof fetch)).toBe('already-sent');
+  expect((await waybill(true,stopKey,early.data.revision)).status).toBe(409);
+  expect(await wbState()).toEqual(partial);
+  if(stop){
+    const current=await waybill(true,stopKey);
+    expect(current).toMatchObject({status:200,data:{orders:[{id:12}]}});
+    expect(await waybill(true,stopKey,current.data.revision)).toMatchObject({status:200,data:{stage:'stopped',order_ids:[12]}});
+  }
+  expect(await consumer.processMessage(messages[1],fetcher as typeof fetch)).toBe(stop?'closed':'sent');
+  const final=await wbState();
+  expect(final.jobs[0]).toMatchObject({status:stop?3:2,surplusNum:stop?1:0});
+  expect(final.jobs[0].finishTime).toBeGreaterThan(0);
+  expect(final.lines.map(l=>l.status)).toEqual([1,1,stop?2:1]);
+  expect(final.notices).toHaveLength(stop?1:2);
+  const urls=fetcher.mock.calls.map(([url])=>String(url));
+  expect(urls).toEqual(['https://sms.crmeb.net/api/v2/user/login',
+    ...Array(stop?1:2).fill('https://sms.crmeb.net/api/v2/expr/dump')]);
+  expect(await waybill(false,key,tag)).toMatchObject({status:200,data:{idempotent:true}});
+  expect(await wbState()).toEqual(final);
+});
+
+it.each(["update store_order set user_address='different' where id=11",
+  "update store_order_cart_info set cart_num=1 where oid=11",
+  "update order_waybill_job set sender_name='other' where order_id=11",
+  "update queue_list set is_del=1",
+])('does not send an unreviewed parcel after %s',async change=>{
+  await seedWaybill();await launch();
+  const {consumer,messages,fetcher}=await enqueued();
+  await f.exec(change);
+  expect(await consumer.processMessage(messages[0],fetcher as typeof fetch)).toBe('dead');
+  expect(fetcher).not.toHaveBeenCalled();
+  expect((await wbState()).notices).toEqual([]);
+});
+
+it.each(["status='PROCESSING',attempt_count=1","status='UNKNOWN',attempt_count=1","status='DEAD'",
+  "status='RETRYABLE',attempt_count=1","status='ENQUEUING'","provider_reference='already-issued'"])(
+  'rejects stopping the whole batch once a job requires reconciliation after %s',async values=>{
+    await seedWaybill();await launch();
+    const key=crypto.randomUUID(),review=await waybill(true,key);
+    await f.exec('update order_waybill_job set '+values+' where order_id=12');
+    const before=await wbState();
+    expect((await waybill(true,key,review.data.revision)).status).toBe(409);
+    expect(await wbState()).toEqual(before);
+  });
+
+it('requires route-specific authority and rejects bare, cross-origin, ambiguous and unlinked operations',async()=>{
+  await seedWaybill();
+  const key=crypto.randomUUID();
+  for(const stop of [false,true]){
+    const path=stop?stop8:retry8;
+    expect(requiredAdminPermission('GET',path)).toBe(stop?'queue_stop.manage':grant);
+    expect((await waybill(stop,key,undefined,null)).status).toBe(ApiErrorCode.ERR_LOGIN);
+    expect((await f.request(path,wbAll,'HEAD')).status).toBe(405);
+    expect(await (await f.request(path,wbAll)).json()).toMatchObject({status:400});
+    for(const [i,role] of wbDenied.entries()){
+      if(wbGrants[i]===(stop?grant:'queue_stop.manage'))continue;
+      expect((await waybill(stop,key,undefined,role)).status,wbGrants[i]).toBe(ApiErrorCode.ERR_AUTH);
+    }
+    for(const extra of [{Origin:'https://outside.example'},{'X-Dispatch-Manifest':'11:LOCAL:ONE'},
+      {'X-Admin-Confirmed':'wrong'},{'X-Supplier-ID':'1'},{Purpose:'prefetch'}] as Record<string,string>[])
+      expect((await waybill(stop,key,undefined,wbAll,extra)).status).toBe(400);
+  }
+  await f.exec("update queue_list set status=1");
+  const before=await wbState();
+  expect((await waybill(true,key)).status).toBe(409);
+  expect(await wbState()).toEqual(before);
+});
+it.each([false,true])('rolls back jobs and queue progress when the %s stop receipt fails',async stop=>{
+  await seedWaybill();
+  if(stop)await launch();
+  const key=crypto.randomUUID(),review=await waybill(stop,key),before=await wbState();
+  await f.exec(`create function reject_waybill_log() returns trigger language plpgsql as $$
+    begin raise exception 'reject'; end $$;
+    create trigger fail_log before insert on system_log for each row execute function reject_waybill_log()`);
+  try{expect((await waybill(stop,key,review.data.revision)).status).toBe(503);}
+  finally{await f.exec('drop trigger fail_log on system_log;drop function reject_waybill_log()');}
+  expect(await wbState()).toEqual(before);
+});
+
+it('rechecks the selected settings and the protected installation before queuing',async()=>{
+  await seedWaybill();
+  const key=crypto.randomUUID(),review=await waybill(false,key),before=await wbState();
+  await f.exec("update system_config set value='新仓库' where menu_name='config_export_to_name'");
+  expect((await waybill(false,key,review.data.revision)).status).toBe(409);
+  await f.exec('alter table order_waybill_job disable trigger cinashop_settle_waybill');
+  try{expect((await waybill(false,key)).status).toBe(503);}
+  finally{await f.exec('alter table order_waybill_job enable trigger cinashop_settle_waybill');}
+  expect(await wbState()).toEqual(before);
+});
+
+it('does not reopen a waybill explicitly closed without retry after an unknown result',async()=>{
+  await seedWaybill();await launch();
+  const consumer=new OrderWaybillJobService(createContainerFromDb(f.db),f.env);
+  const running=await wbState();
+  await f.exec("update order_waybill_job set status='UNKNOWN',attempt_count=1 where order_id=11");
+  const first=running.waybills[0];
+  await consumer.closeWithoutRetry(first.id,{actorType:'admin',actorId:first.actorId},{
+    requestKey:crypto.randomUUID(),reason:'人工核对后关闭此笔面单任务'});
+  const key=crypto.randomUUID(),review=await waybill(true,key);
+  expect(review).toMatchObject({status:200,data:{orders:[{id:12}]}});
+  expect((await waybill(true,key,review.data.revision)).status).toBe(200);
+  const before=await wbState();
+  expect(before.jobs[0].status).toBe(3);
+  expect((await waybill(false,crypto.randomUUID())).status).toBe(409);
+  expect(await wbState()).toEqual(before);
 });

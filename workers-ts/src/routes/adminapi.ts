@@ -420,6 +420,7 @@ adminapiRoutes.get("/system/timer/del/:id", AdminLegacyTimerDeletion.confirm, ad
 adminapiRoutes.get("/system/timer/task", adminAuth, AdminLegacyRuntimeController.timerTasks);
 adminapiRoutes.get("/system/timer/index", adminAuth, AdminLegacyRuntimeController.timerList);
 adminapiRoutes.get("/system/timer/one/:id", adminAuth, AdminLegacyRuntimeController.timerDetail);
+adminapiRoutes.get("/queue/stop/wrong_queue/:id", AdminManualQueueRetry.confirm, adminAuth, AdminManualQueueRetry.stop);
 adminapiRoutes.get("/queue/again/do_queue/:id/:type", AdminManualQueueRetry.confirm, adminAuth, AdminManualQueueRetry.retry);
 adminapiRoutes.get("/queue/del/wrong_queue/:id/:type", AdminLegacyQueueClear.confirm, adminAuth, AdminLegacyQueueClear.clear);
 adminapiRoutes.get("/queue/index", adminAuth, AdminLegacyRuntimeController.queueList);

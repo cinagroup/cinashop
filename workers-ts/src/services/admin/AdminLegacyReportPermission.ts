@@ -33,7 +33,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
   { path: '/adminapi/setting/city/clean_cache', group: 'config', key: 'city_cache.manage', label: '清除平台地区缓存', method: 'GET' },
   { path: '/adminapi/system/replace_site_url', group: 'system', key: 'upload_origin.manage', label: '更换平台旧上传资源域名', method: 'POST' },
-  { path: '/adminapi/queue/again/do_queue/:id/:type', group: 'legacy_runtime', key: 'queue_retry.manage', label: '重试旧手动发货任务', method: 'GET' },
+  { path: '/adminapi/queue/again/do_queue/:id/:type', group: 'legacy_runtime', key: 'queue_retry.manage', label: '重试旧发货任务', method: 'GET' },
+  { path: '/adminapi/queue/stop/wrong_queue/:id', group: 'legacy_runtime', key: 'queue_stop.manage', label: '停止未签发的旧电子面单任务', method: 'GET' },
   { path: '/adminapi/queue/del/wrong_queue/:id/:type', group: 'legacy_runtime', key: 'queue_clear.manage', label: '清除旧异常任务队列', method: 'GET' },
   { path: '/adminapi/system/timer/save', group: 'legacy_runtime', key: 'shelf_schedule.create', label: '新增商品自动上下架任务', method: 'POST' },
   { path: '/adminapi/system/timer/update/:id', group: 'legacy_runtime', key: 'shelf_schedule.update', label: '更新商品自动上下架任务', method: 'POST' },
@@ -568,9 +569,14 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path === '/adminapi/app/wechat/syncSubscribe') return method.toUpperCase() === 'GET' ? 'wechat_template_sync.manage' : null;
   if (path === '/adminapi/setting/city/clean_cache') return method.toUpperCase() === 'GET' ? 'city_cache.manage' : null;
   if (path === '/adminapi/system/replace_site_url') return method.toUpperCase() === 'POST' ? 'upload_origin.manage' : null;
+  if(path.startsWith('/adminapi/queue/stop/wrong_queue/')){
+    const id=path.slice('/adminapi/queue/stop/wrong_queue/'.length);
+    return method.toUpperCase()==='GET' && (id===':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id)<=2147483647))
+      ? 'queue_stop.manage' : null;
+  }
   if(path.startsWith('/adminapi/queue/again/do_queue/')){
     const tail=path.slice('/adminapi/queue/again/do_queue/'.length);
-    const match=/^([1-9]\d{0,9})\/(?:7|9|10)$/u.exec(tail);
+    const match=/^([1-9]\d{0,9})\/(?:7|8|9|10)$/u.exec(tail);
     return method.toUpperCase()==='GET' && (tail===':id/:type' || (match && Number(match[1])<=2147483647))
       ? 'queue_retry.manage' : null;
   }

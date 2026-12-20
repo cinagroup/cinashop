@@ -816,6 +816,10 @@ it('checks the original action labels against the archived Admin source as well 
     .toMatchObject({ line: 1358, target: 'v1.order.StoreOrder/open_order_refund' });
   expect(lines[1357].trim()).toBe("Route::post('open/refund/:id', 'v1.order.StoreOrder/open_order_refund')->name('StoreOrderUpdateRefund')->option(['real_name' => '后台拆单退款']);");
   expect(snapshot.surfaces.admin.addedExecutable['POST ' + itemRefund]).toBe('AdminLegacyRefundForm.selected');
+  const stopQueue='/adminapi/queue/stop/wrong_queue/:id';
+  expect(routes.admin.find(row=>row.method==='GET' && row.path===stopQueue)).toMatchObject({line:1677,target:'v1.other.queue.Queue/stop_wrong_queue'});
+  expect(lines[1676].trim()).toBe("Route::get('stop/wrong_queue/:id', 'v1.other.queue.Queue/stop_wrong_queue')->option(['real_name' => '停止队列任务']);");
+  expect(snapshot.surfaces.admin.addedExecutable['GET '+stopQueue]).toBe('AdminManualQueueRetry.stop');
   const retryQueue='/adminapi/queue/again/do_queue/:id/:type';
   expect(routes.admin.find(row=>row.method==='GET' && row.path===retryQueue)).toMatchObject({line:1673,target:'v1.other.queue.Queue/again_do_queue'});
   expect(lines[1672].trim()).toBe("Route::get('again/do_queue/:id/:type', 'v1.other.queue.Queue/again_do_queue')->option(['real_name' => '再次执行批量队列任务']);");
@@ -946,6 +950,8 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   expect(levels.slice(75,92)).toContain("$userbillServices->update($where, ['status' => -1]);");
   const client = source('delivery', 'view/admin/src/api/order.js', '840da69ab157925b165b2f184eee632bf5376a254c3e0745ba538121037b38b3');
   expect(client.slice(492,494)).toEqual(['url: `queue/again/do_queue/${id}/${type}`,',"method: 'get'"]);
+  expect(client[545]).toBe('export function stopWrongQueue(id) {');
+  expect(client.slice(547,549)).toEqual(['url: `queue/stop/wrong_queue/${id}`,',"method: 'get'"]);
   expect(client[501]).toBe('export function queueDel(id, type) {');
   expect(client.slice(503,505)).toEqual(['url: `queue/del/wrong_queue/${id}/${type}`,',"method: 'get'"]);
   const installation = source('product-unit', 'public/install/crmeb.sql', '0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a');

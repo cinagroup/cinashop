@@ -66,14 +66,15 @@ export function beforeShelfScheduleTest(file:string,source:string):string {
   const prior=proof.sources.find(item=>item.file===file)!;
   const invalid=()=>new Error("Shelf schedule test complete current source differs");
   const live=Buffer.from(source);
-  if(!whole(live,{"bytes": 7273, "sha256": "551a047c78f04bf1786758eefbf5a1013dfc9955b6b1e73fc61b45f9606ed5a5", "gitBlobSha1": "78ecc40fb91a3de1f1633a2e5272362141cd0105"}) || decoder.decode(live)!==source)throw invalid();
+  if(!whole(live,{"bytes": 8017, "sha256": "261460a82b5e3533ac717fe5822f4c154586739ea805c2e8101398eff579ca87", "gitBlobSha1": "293bbcb6013de007047fb8f4a5596b88950c5cea"}) || decoder.decode(live)!==source)throw invalid();
   const bytes=Buffer.concat([
     live.subarray(0,4541),
-    Buffer.from("    expect(adminRoutes).not.toContain(\"/queue/again/do_queue\");\n"),
-    live.subarray(5054,5229),
-    live.subarray(5290,6701),
+    Buffer.from("    expect(adminRoutes).not.toContain(\"/queue/again/do_queue\");\n    expect(adminRoutes).not.toContain(\"/queue/stop/wrong_queue\");\n"),
+    live.subarray(5672,5781),
+    live.subarray(5905,7316),
     Buffer.from("    expect(page).toContain(\"不提供伪重试按钮\");\n"),
-    live.subarray(7026),
+    live.subarray(7641,7830),
+    live.subarray(7959),
   ]);
   if(!whole(bytes,{"bytes": 6494, "sha256": "dcfc83cec4a689edae9633df6c296727708df86f3f4f2f596df5722e13b315cf", "gitBlobSha1": "e5330720627f0c44bdd1be0624d80569fe8d0862"}))throw invalid();
   const original=Buffer.concat([

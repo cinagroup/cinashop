@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 959087, sha256: 'cfd7acc00b70305ca30856b2ed8703910c816599a88d300a65a2700df977fafe',
-    gitBlobSha1: 'ce6e89a1134f69ea4e580e87cbcc83f4615ddaab',
+    bytes: 960093, sha256: '2de18541571a17a98d1b7a49a424c20fcde77e969a27eef1ecee3fde56baf777',
+    gitBlobSha1: 'c1be678b9541c1313f7a38d355cfe03198668a05',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 959087, sha256: 'a4707542120d6267cc68cb4b96868fb6c348b0eecf2fdfa1f4a867ce50e7b219',
-    gitBlobSha1: '2ae8964ada21309b68139763e81cf8a90258acbe',
+    bytes: 960093, sha256: 'eb47f9f618c4224055b02504e76b0decbcca04f324d358098cb77a3261d9b462',
+    gitBlobSha1: '46a13054c72956b2f0aba54b392873026df70dd0',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 959087, sha256: 'c68725270324f8e96503287e2a37c4ed46275f92a903b8d3f4dbd2d4ead1270e',
-    gitBlobSha1: 'd7ac50fda2b93f6412fc39740b30513a64c8866c',
+    bytes: 960093, sha256: '6bbe948ca9008524d0a50935bb75b4194e4ab1718ba521030be5b7b9ac840154',
+    gitBlobSha1: '33a3b3fff1390b5927bf6b3c70c7a88a3a5cedd5',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,24 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 959087, sha256: '7e32126791e34a773247c33523fcb96d8beb1917a2546a95dda8fb9a3ff317d0',
-    gitBlobSha1: 'aab4cd58b74c4edc05ada2cc72aced82c09c35ae',
+    bytes: 960093, sha256: 'e0a959ead558eec68e6b774f39785bcaaf2b2df634fa542486b4249aaba7fb1a',
+    gitBlobSha1: '08acb49e27b451cf3bab812a948af7eefd51f7d3',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const waybillQueue='view/admin-ts/src/api/queueWaybill.ts';
+  const waybillCalls=[
+    {method:'GET',path:'/queue/stop/wrong_queue/:param',source:waybillQueue,line:30,registered:true,
+      matchedRoute:'/queue/stop/wrong_queue/:id',matchedHandler:'AdminManualQueueRetry.stop',availability:'executable'},
+    {method:'GET',path:'/queue/again/do_queue/:param/8',source:waybillQueue,line:31,registered:true,
+      matchedRoute:'/queue/again/do_queue/:id/:type',matchedHandler:'AdminManualQueueRetry.retry',availability:'executable'},
+  ];
+  const actualQueue=report.calls.filter(row=>row.source===waybillQueue);
+  if(report.frontendSources.filter(row=>row.file===waybillQueue).length!==1 || actualQueue.length!==2 ||
+    actualQueue.some((row,i)=>Object.entries(waybillCalls[i]).some(([key,val])=>row[key as keyof typeof row]!==val)))
+    throw Error('Waybill queue calls differ');
+  report.calls=report.calls.filter(row=>row.source!==waybillQueue);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==waybillQueue);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=2;
   const manualRetryClient='view/admin-ts/src/api/manualQueueRetry.ts';
   const manualRetryCalls=report.calls.filter(row=>row.source===manualRetryClient);
   if(manualRetryCalls.length!==1 || report.frontendSources.filter(row=>row.file===manualRetryClient).length!==1 ||

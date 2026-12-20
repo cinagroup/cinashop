@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 7084,
-        "sha256": "a2cdeafca7a8157fa7e70530f97ea107f75a92a170b06f8b92696a4a75b16056",
-        "gitBlobSha1": "5d059162daa5f04bcfc216e02c3f4ebd37e0716e"
+        "bytes": 7152,
+        "sha256": "248e6d8a0b12e2eafbead6643b5ce619522650a40cfa7bc1669fee47f8a6c4cf",
+        "gitBlobSha1": "bad0bf8f292d306e7478e88ff522e6828f9cd35b"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 4849,
+          "afterBytes": 4917,
           "beforeUtf8": ""
         },
         {
-          "offset": 5283,
+          "offset": 5351,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 5504,
+          "offset": 5572,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 5586,
+          "offset": 5654,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -6042,9 +6042,9 @@
       "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
       "file": "workers-ts/src/services/waybill/OrderWaybillJobService.ts",
       "current": {
-        "bytes": 72422,
-        "sha256": "912b2f339d965562b1570ea90606028f54c81036fd0dc7226e8a9130cd72e8dd",
-        "gitBlobSha1": "370d0c32339a2061d1eb1c1ba57bd772e4f02cbd"
+        "bytes": 73361,
+        "sha256": "3ebdc808ce5a70d6a65f60fe4fd3442c37bacf90641a50ad1c84849ff3f19323",
+        "gitBlobSha1": "4ecaf60a3ccc70b8a8edaa0b8c5e704f95b326ca"
       },
       "predecessor": {
         "bytes": 70842,
@@ -6053,69 +6053,89 @@
       },
       "inverseEdits": [
         {
-          "offset": 11707,
+          "offset": 961,
+          "afterBytes": 68,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 11775,
           "afterBytes": 34,
           "beforeUtf8": "  actor: WaybillActor,\n"
         },
         {
-          "offset": 11837,
+          "offset": 11905,
           "afterBytes": 37,
           "beforeUtf8": "  return values[actor.actorType === \"supplier\"\n"
         },
         {
-          "offset": 23342,
-          "afterBytes": 853,
+          "offset": 22363,
+          "afterBytes": 192,
+          "beforeUtf8": "    && /^order\\.waybill:[0-9a-f-]{36}$/.test(message.eventKey);\n"
+        },
+        {
+          "offset": 23538,
+          "afterBytes": 872,
           "beforeUtf8": ""
         },
         {
-          "offset": 25117,
-          "afterBytes": 288,
+          "offset": 25332,
+          "afterBytes": 307,
           "beforeUtf8": "  private async createInTransaction(tx:DbClient,orderReference:string,actor:WaybillActor,input:CreateWaybillInput,requestHash:string,cartSelection:SupplierSplitCartInput[],now:number,binding?:CustomerWaybillBinding) {\n"
         },
         {
-          "offset": 27156,
+          "offset": 27390,
           "afterBytes": 383,
           "beforeUtf8": ""
         },
         {
-          "offset": 27955,
+          "offset": 28189,
           "afterBytes": 560,
           "beforeUtf8": "      const values = actor.actorType === \"supplier\"\n        ? await supplierConfig(tx, actor.supplierId)\n        : await platformConfig(tx,actor.actorType==='customer');\n      if (!enabled(configValue(values, actor, \"open\"))) {\n"
         },
         {
-          "offset": 28588,
+          "offset": 28822,
           "afterBytes": 63,
           "beforeUtf8": "      const defaultCarrier = configValue(values, actor, \"id\");\n"
         },
         {
-          "offset": 29448,
+          "offset": 29682,
           "afterBytes": 50,
           "beforeUtf8": "        ?? configValue(values, actor, \"temp_id\");\n"
         },
         {
-          "offset": 29593,
+          "offset": 29827,
           "afterBytes": 50,
           "beforeUtf8": "        ?? configValue(values, actor, \"to_name\");\n"
         },
         {
-          "offset": 29743,
+          "offset": 29977,
           "afterBytes": 49,
           "beforeUtf8": "        ?? configValue(values, actor, \"to_tel\");\n"
         },
         {
-          "offset": 29899,
+          "offset": 30133,
           "afterBytes": 53,
           "beforeUtf8": "        ?? configValue(values, actor, \"to_address\");\n"
         },
         {
-          "offset": 30093,
+          "offset": 30327,
           "afterBytes": 47,
           "beforeUtf8": "      ) ?? configValue(values, actor, \"siid\");\n"
         },
         {
-          "offset": 37370,
+          "offset": 31171,
+          "afterBytes": 85,
+          "beforeUtf8": "        eventKey: `order.waybill:${key}`,\n"
+        },
+        {
+          "offset": 37647,
           "afterBytes": 71,
           "beforeUtf8": "          if(!enabled(configValue(currentConfig,{actorType:'customer',actorId:job.actorId,serviceId:job.actorServiceId},'open')))\n"
+        },
+        {
+          "offset": 37804,
+          "afterBytes": 662,
+          "beforeUtf8": ""
         }
       ]
     },

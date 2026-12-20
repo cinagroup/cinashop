@@ -39,6 +39,7 @@ import {
   type WaybillIssueInput,
   type WaybillIssueResult,
 } from "@/services/waybill/CrmebOnePassWaybillProvider";
+import { queueEvent, verifyQueueJob } from "./QueueWaybillBinding";
 import { normalizeConfigScalar } from "@/utils/config";
 import { assertPresaleDispatchReady } from "@/services/activity/PresaleFulfillmentSnapshot";
 import { NotFoundException, ValidateException } from "@/utils/errors";
@@ -551,7 +552,8 @@ export function isOrderWaybillJobMessage(value: unknown): value is OrderWaybillJ
   return !!message && message.action === "processOrderWaybillJob"
     && Number.isSafeInteger(message.waybillJobId) && Number(message.waybillJobId) > 0
     && typeof message.eventKey === "string"
-    && /^order\.waybill:[0-9a-f-]{36}$/.test(message.eventKey);
+    && (/^order\.waybill:[0-9a-f-]{36}$/.test(message.eventKey)
+      || /^order\.waybill:queue8:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(message.eventKey));
 }
 
 export class OrderWaybillJobService {
@@ -579,7 +581,7 @@ export class OrderWaybillJobService {
 
   /** Persist only. The calling Admin authority transaction owns the settlement
    * lock, audit and receipt. The existing scheduled dispatcher sees committed jobs. */
-  async admitAdminDispatch(tx: DbClient, actorId: number, target: { id: number; rootId: number; supplierId: number },
+  async admitAdminDispatch(tx: DbClient, actorId: number, target: { id: number; rootId: number; supplierId: number; queueRetry?: true },
     input: CreateWaybillInput) {
     if (Object.hasOwn(tx, '$client')) throw new ValidateException("电子面单需要发货事务");
     const actor = { actorType: 'admin' as const, actorId };
@@ -603,7 +605,7 @@ export class OrderWaybillJobService {
   }
 
   private async createInTransaction(tx:DbClient,orderReference:string,actor:WaybillActor,input:CreateWaybillInput,requestHash:string,cartSelection:SupplierSplitCartInput[],now:number,binding?:CustomerWaybillBinding,
-    adminTarget?: { id: number; rootId: number; supplierId: number }) {
+    adminTarget?: { id: number; rootId: number; supplierId: number; queueRetry?: true }) {
     const key=uuid4(input.request_key ?? input.requestKey);
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`waybill-request:${key}`}))`);
       const prior = await tx.select().from(orderWaybillJob)
@@ -696,7 +698,7 @@ export class OrderWaybillJobService {
       const carrierJson = JSON.stringify(snapshot);
       if (carrierJson.length > 2_000) throw new ValidateException("快递公司参数过长");
       const inserted = await tx.insert(orderWaybillJob).values({
-        eventKey: `order.waybill:${key}`,
+        eventKey: adminTarget?.queueRetry ? queueEvent+key : `order.waybill:${key}`,
         requestKey: key,
         requestHash,
         rootOrderId: root.id,
@@ -829,6 +831,14 @@ export class OrderWaybillJobService {
           const currentConfig=await platformConfig(tx,true);
           if(!enabled(configValue(currentConfig, 'platform', 'open')))
             throw new WaybillConfigurationError('手机经营电子面单已停用');
+        }
+        if (job.eventKey.startsWith(queueEvent)) {
+          await verifyQueueJob(tx,this.env,job);
+          const [carrier]=await tx.select().from(expressCompany).where(and(eq(expressCompany.id,job.carrierId),
+            eq(expressCompany.status,1),eq(expressCompany.isShow,1))).for('share',{noWait:true});
+          if (!carrier || carrier.code.trim()!==job.carrierCode || carrier.name.trim()!==job.carrierName ||
+            JSON.stringify(carrierSnapshot(carrier))!==job.carrierConfig ||
+            !enabled(configValue(await platformConfig(tx,true),'platform','open'))) throw new WaybillConfigurationError('平台面单签发配置已变更');
         }
         return { job, input: await loadIssueInput(tx, job) };
       });
