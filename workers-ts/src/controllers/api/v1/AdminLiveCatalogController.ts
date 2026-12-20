@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { assertAdminConfirmation } from '@/middleware/private-confirmed-admin-get';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { publishLiveGoods } from '@/services/admin/AdminLiveGoodsPublish';
 import { generateLiveGoods } from '@/services/admin/AdminLiveGoodsDraft';
 import { changeLiveCatalog, type CatalogChange } from '@/services/admin/AdminLiveCatalog';
 import { ValidateException } from '@/utils/errors';
@@ -67,4 +68,20 @@ export async function create(c: Context<AppHonoEnv>) {
   assertAdminConfirmation(c.req.raw,'X-Admin-Confirmed','live-draft:'+ids.join('/'));
   const actor = {id:c.get('adminId') ?? 0,authVersion:c.get('socketAuthVersion') ?? '',expiresAt:c.get('socketTokenExp') ?? 0};
   return jsonOk(c,await generateLiveGoods(c.get('container'),actor,c.env.APP_KEY,ids));
+}
+
+export async function save(c:Context<AppHonoEnv>) {
+  const requestId=requestKey(c), body=await legacyWriteBody(c.req.raw,1024);
+  const productId=integer(body.product_id), revision=body.revision;
+  if (Object.keys(body).length!==3 || typeof revision!=='string' || !/^[a-f0-9]{64}$/.test(revision)) throw invalid();
+  const raw=body.target;
+  if (raw!==null && (!raw || typeof raw!=='object' || Array.isArray(raw) || Object.keys(raw).length!==4)) throw invalid();
+  const fields=raw as Record<string,unknown>|null;
+  const target=fields===null?null:{id:integer(fields.id),goodsId:integer(fields.goods_id),
+    auditId:integer(fields.audit_id),auditStatus:integer(fields.audit_status,0,2)};
+  if (target?.auditStatus===1) throw invalid();
+  const scope=target?[target.id,target.goodsId,target.auditId,target.auditStatus].join('/'):'submit';
+  assertAdminConfirmation(c.req.raw,'X-Admin-Confirmed',['live-save',productId,scope,revision,requestId].join(':'));
+  const actor={id:c.get('adminId')??0,authVersion:c.get('socketAuthVersion')??'',expiresAt:c.get('socketTokenExp')??0};
+  return jsonOk(c,await publishLiveGoods(c.get('container'),c.env,actor,{requestId,productId,revision,target}));
 }

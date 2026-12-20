@@ -32,6 +32,7 @@ export async function livePanel(permissions:string[]) {
     const {default:component,http,useAuthStore}=module.exports as {
       default:{setup(props:object,ctx:object):{confirmReview():Promise<void>;goodsDialog:{value:boolean};
         draftOpen:{value:boolean};draftInput:{value:string};draftError:{value:string};drafts:{value:{product_id:number}[]};
+        confirmPublish(row:{product_id:number}):Promise<void>;
         resetDrafts(clear?:boolean):void;generateDrafts():Promise<void>;
         roomDialog:{value:boolean};confirmCatalog(adding:boolean):Promise<void>;
         roomDetail:{value:{id:number;room_id:number;live_status:number;closeGoods:number;name:string}};

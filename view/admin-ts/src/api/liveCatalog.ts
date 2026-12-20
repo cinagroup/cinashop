@@ -64,3 +64,48 @@ export async function generateLiveDrafts(ids:number[],signal:AbortSignal) {
     throw Error('直播商品信息已变化，请重新生成');
   return data.list;
 }
+
+type CurrentGood={id:number; goods_id:number; audit_id:number; audit_status:number;
+  product_id:number; name:string; price_type:number; price:string; price2:string};
+export type PublishableDraft=LiveDraft & {current:CurrentGood|null};
+
+export function publishingDraft(row:LiveDraft):PublishableDraft {
+  const {current}=row as PublishableDraft;
+  if (current!==null && (!current || current.product_id!==row.product_id || !valid(current.id) ||
+      !valid(current.goods_id,0) || !valid(current.audit_id,0) || ![0,1,2,3].includes(current.audit_status) ||
+      typeof current.name!=='string' || ![1,2,3].includes(current.price_type) ||
+      ![current.price,current.price2].every(n=>typeof n==='string' && /^\d{1,8}\.\d{2}$/.test(n))))
+    throw Error('现有直播商品信息无效，请重新核对');
+  return {...row,current};
+}
+
+export function publishAction(row:PublishableDraft) {
+  const old=row.current;
+  if (!old) return '添加并提审';
+  if (!old.goods_id || !old.audit_id) return '';
+  if (old.audit_status===0) return '更新未审核商品';
+  if (old.audit_status===2 && (old.price_type!==row.price_type || old.price!==row.price ||
+     old.price2!==(row.price2??'0.00'))) return '仅更新价格';
+  return '';
+}
+
+export function preparePublish(row:PublishableDraft) {
+  const {product_id,revision,current}=publishingDraft(row);
+  const target=current && {id:current.id,goods_id:current.goods_id,audit_id:current.audit_id,audit_status:current.audit_status};
+  const scope=target?[target.id,target.goods_id,target.audit_id,target.audit_status].join('/'):'submit';
+  const key=crypto.randomUUID(), token=getToken(), session=localStorage.getItem('admin_session');
+  const expected=JSON.stringify(row);
+  const headers={'Idempotency-Key':key,'X-Admin-Confirmed':['live-save',product_id,scope,revision,key].join(':')};
+  const active=()=>!!token && token===getToken() && !!session && session===localStorage.getItem('admin_session');
+  let used=false;
+  return async(signal:AbortSignal)=>{
+    if (used || !active() || signal.aborted || !publishAction(row) || expected!==JSON.stringify(row)) throw invalid();
+    used=true;
+    const data=await getData<Target & {request_id:string;product_id:number;audit_status:number}>(
+      request.post('/live/goods/add',{product_id,revision,target},{headers,signal,timeout:60000}));
+    if (!active() || signal.aborted || data?.request_id!==key || data.product_id!==product_id || !valid(data.id) ||
+      !valid(data.goods_id) || !valid(data.audit_id) || (target ? data.id!==target.id || data.goods_id!==target.goods_id ||
+        data.audit_id!==target.audit_id || data.audit_status!==target.audit_status : data.audit_status!==1)) throw invalid();
+    return data;
+  };
+}

@@ -109,8 +109,8 @@
     </el-card>
 
     <el-dialog v-model="draftOpen" title="生成直播商品" width="min(600px, 92vw)" @closed="resetDrafts">
-      <p>输入平台商城商品编号，用逗号分隔，最多 20 件。草稿仅供核对，关闭后清空，尚未提交微信。</p>
-      <el-input v-model="draftInput" aria-label="商城商品编号" maxlength="256" placeholder="例如 1024, 1025" @input="resetDrafts(false)" />
+      <p>输入平台商城商品编号，用逗号分隔，最多 20 件。生成后逐件确认，关闭会清空未提交的草稿。</p>
+      <el-input v-model="draftInput" :disabled="publishing !== 0" aria-label="商城商品编号" maxlength="256" placeholder="例如 1024, 1025" @input="resetDrafts(false)" />
       <p v-if="draftError" role="alert">{{ draftError }}</p>
       <article v-for="draft in drafts" :key="draft.product_id" class="draft-row">
         <img :src="draft.preview" alt="商品主图" width="64" height="64" referrerpolicy="no-referrer" />
@@ -119,11 +119,20 @@
           <div v-if="draft.price_type === 3">现价 ¥{{ draft.price2 }}　原价 ¥{{ draft.price }}</div>
           <div v-else>¥{{ draft.price }}<span v-if="draft.price_type === 2"> 至 ¥{{ draft.price2 }}</span></div>
           <small>{{ draft.url }}</small>
+          <div v-if="draft.current" class="sub-text">
+            微信商品 #{{ draft.current.goods_id }} · {{ draft.current.name }} · {{ goodsStatusText(draft.current.audit_status) }}
+            <div>当前报价 {{ offerText(draft.current) }}</div>
+            <div v-if="draft.current.audit_status === 2">仅可更新价格，保留微信原名称、链接和图片。</div>
+            <div v-if="!publishAction(draft)">当前商品无需更新或不允许修改。</div>
+          </div>
+          <el-button v-if="canPublish && publishAction(draft)" type="primary" plain size="small"
+            :loading="publishing === draft.product_id" :disabled="!!publishing"
+            @click="confirmPublish(draft)">{{ publishAction(draft) }}</el-button>
         </div>
       </article>
       <template #footer>
-        <el-button @click="draftOpen = false">关闭</el-button>
-        <el-button type="primary" :loading="generating" :disabled="!canGenerate || !draftInput.trim()" @click="generateDrafts">生成草稿</el-button>
+        <el-button :disabled="!!publishing" @click="draftOpen = false">关闭</el-button>
+        <el-button type="primary" :loading="generating" :disabled="!!publishing || !canGenerate || !draftInput.trim()" @click="generateDrafts">生成草稿</el-button>
       </template>
     </el-dialog>
 
@@ -186,7 +195,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
-import { generateLiveDrafts, identified, prepareCatalogChange, type LiveDraft, type LiveItem } from "@/api/liveCatalog";
+import { generateLiveDrafts, identified, prepareCatalogChange, publishingDraft, publishAction, preparePublish, type PublishableDraft, type LiveItem } from "@/api/liveCatalog";
 import { reviewable, reviewConfirmation, submitReview } from "@/api/liveGoodsReview";
 import { getAdminSession, getToken } from "@/utils/auth";
 import { useAuthStore } from "@/stores/auth";
@@ -250,7 +259,41 @@ function catalogAccess(grant: string) {
 }
 const canGenerate = computed(() => catalogAccess("live_goods_author.manage") &&
   (auth.userInfo?.level === 0 || ["product.view","product.manage"].some(key => auth.uniqueAuth.includes(key))));
-const drafts = ref<LiveDraft[]>([]);
+const drafts = ref<PublishableDraft[]>([]);
+const publishing = ref(0);
+const canPublish = computed(() => canGenerate.value && catalogAccess("live_goods_publish.manage"));
+function offerText(row: {price_type:number;price:string;price2?:string}) {
+  return row.price_type === 3 ? `现价 ¥${row.price2}（原价 ¥${row.price}）` :
+    row.price_type === 2 ? `¥${row.price} 至 ¥${row.price2}` : `¥${row.price}`;
+}
+async function confirmPublish(row:PublishableDraft) {
+  const task = generation, action = publishAction(row);
+  if (!task || task.signal.aborted || !draftOpen.value || !canPublish.value || publishing.value ||
+      generating.value || !drafts.value.includes(row) || !action) return;
+  publishing.value = row.product_id;
+  draftError.value = "";
+  try {
+    const send = preparePublish(row);
+    const name = row.current?.audit_status === 2 ? row.current.name : row.name;
+    const prompt = `商城商品 #${row.product_id}「${name}」，${offerText(row)}。` +
+      (row.current ? `将修改微信商品 #${row.current.goods_id}。` : "将上传封面并向微信提交审核，新商品默认隐藏。") +
+      (row.current?.audit_status === 2 ? "保留原名称、链接和封面。" : "");
+    try {
+      await ElMessageBox.confirm(prompt,action,{type:"warning",confirmButtonText:action,cancelButtonText:"取消"});
+    } catch { return; }
+    if (!canPublish.value || !draftOpen.value || !drafts.value.includes(row) || task.signal.aborted) return;
+    const result = await send(task.signal);
+    if (task.signal.aborted || !canPublish.value) return;
+    drafts.value = drafts.value.filter(item=>item.product_id!==row.product_id);
+    ElMessage.success(`微信商品 #${result.goods_id} 已${row.current ? "更新" : "提审"}，审核单 #${result.audit_id}`);
+    await loadActive();
+  } catch {
+    if (!task.signal.aborted) {
+      drafts.value = drafts.value.filter(item=>item.product_id!==row.product_id);
+      draftError.value = "无法确认保存结果，请核对微信商品库和本地记录，勿重复提交。";
+    }
+  } finally { publishing.value = 0; }
+}
 const draftInput = ref(""), draftError = ref("");
 const draftOpen = ref(false), generating = ref(false);
 let generation: AbortController | undefined;
@@ -263,7 +306,7 @@ function resetDrafts(clear = true) {
 }
 onBeforeUnmount(() => generation?.abort());
 async function generateDrafts() {
-  if (!draftOpen.value || !canGenerate.value || generating.value) return;
+  if (!draftOpen.value || !canGenerate.value || generating.value || publishing.value) return;
   resetDrafts(false);
   const input = draftInput.value;
   const ids = input.split(/[,，]/).map(part => /^[1-9]\d{0,9}$/.test(part.trim()) ? Number(part.trim()) : 0);
@@ -271,7 +314,7 @@ async function generateDrafts() {
   generating.value = true;
   try {
     const list = await generateLiveDrafts(ids,task.signal);
-    if (!task.signal.aborted && canGenerate.value && draftOpen.value && input === draftInput.value) drafts.value = list;
+    if (!task.signal.aborted && canGenerate.value && draftOpen.value && input === draftInput.value) drafts.value = list.map(publishingDraft);
   } catch (error) {
     if (!task.signal.aborted) draftError.value = error instanceof Error ? error.message : "请核对商品编号和主图";
   } finally {

@@ -4,6 +4,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
   { path: '/adminapi/live/goods/del/:id', group: 'live_broadcast', key: 'live_goods_delete.manage', label: '删除微信直播商品', method: 'DELETE' },
+  { path: '/adminapi/live/goods/add', group: 'live_broadcast', key: 'live_goods_publish.manage', label: '添加提审或修改微信直播商品', method: 'POST' },
   { path: '/adminapi/live/goods/create', group: 'live_broadcast', key: 'live_goods_author.manage', label: '生成直播商品草稿', method: 'POST' },
   { path: '/adminapi/live/room/add_goods', group: 'live_broadcast', key: 'live_room_goods.manage', label: '向微信直播间导入商品', method: 'POST' },
   { path: '/adminapi/live/goods/audit/:id', group: 'live_broadcast', key: 'live_goods_review.manage', label: '重新提审或撤回直播商品', method: 'GET' },
@@ -450,6 +451,7 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (path === '/adminapi/live/goods/add') return method.toUpperCase() === 'POST' ? 'live_goods_publish.manage' : null;
   if (path === '/adminapi/live/goods/create') return method.toUpperCase() === 'POST' ? 'live_goods_author.manage' : null;
   if (path === '/adminapi/live/room/add_goods') return method.toUpperCase() === 'POST' ? 'live_room_goods.manage' : null;
   if (path.startsWith('/adminapi/live/goods/del/')) {

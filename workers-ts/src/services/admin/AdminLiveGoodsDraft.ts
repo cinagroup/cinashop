@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
-import { storeProduct as product, storeProductAttrValue as sku, systemAttachment } from '@/models/schema';
+import { liveGoods, storeProduct as product, storeProductAttrValue as sku, systemAttachment } from '@/models/schema';
 import { publicProductPictures, renderProductPictures } from '@/services/activity/ProductAssetPolicy';
 import { ORDINARY_PRODUCT_SKU_LIMIT } from '@/services/product/OrdinaryProductReadData';
 import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';
@@ -83,6 +83,21 @@ export async function buildLiveGoodsDrafts(db: DbClient, ids: number[]) {
   });
 }
 
+export async function liveDraftTargets(db:DbClient, ids:number[]) {
+  const drafts=await buildLiveGoodsDrafts(db,ids);
+  const rows=await db.select({id:liveGoods.id,product_id:liveGoods.productId,goods_id:liveGoods.goodsId,
+    audit_id:liveGoods.auditId,audit_status:liveGoods.auditStatus,price_type:liveGoods.priceType,
+    price:liveGoods.price,price2:liveGoods.price2,name:liveGoods.name,version:sql<string>`xmin::text`})
+    .from(liveGoods).where(and(eq(liveGoods.isDel,0),inArray(liveGoods.productId,ids))).limit(ids.length+1);
+  if (rows.length>ids.length || new Set(rows.map(row=>row.product_id)).size!==rows.length) throw conflict();
+  return drafts.map(draft=>{
+    const target=rows.find(row=>row.product_id===draft.product_id);
+    if (!target) return {...draft,current:null};
+    const {version,...current}=target;
+    return {...draft,current,revision:createHash('sha256').update(JSON.stringify([draft.revision,current,version])).digest('hex')};
+  });
+}
+
 export async function generateLiveGoods(container: Container, actor: AdminAuthorityActor, appKey:string, ids:number[]) {
   return adminReadSnapshot(container,async ({db})=>{
     const key='live_goods_author.manage';
@@ -90,7 +105,7 @@ export async function generateLiveGoods(container: Container, actor: AdminAuthor
     if (live.divisionId!==0 || (live.level!==0 && (!live.keys.has(key) || !live.keys.has('live_broadcast.manage') ||
       (!live.keys.has('product.view') && !live.keys.has('product.manage')))))
       throw new AuthException('无权生成直播商品',ApiErrorCode.ERR_AUTH);
-    const drafts=await buildLiveGoodsDrafts(db,ids);
+    const drafts=await liveDraftTargets(db,ids);
     const previews=await renderProductPictures(appKey,drafts.map(row=>row.cover_img));
     await assertAdminLegacyProductReadDeadline(db,actor);
     return {list:drafts.map((row,i)=>({...row,preview:previews[i]})),count:drafts.length};

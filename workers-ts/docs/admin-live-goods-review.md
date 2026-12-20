@@ -48,3 +48,24 @@
 - [生成服务](../src/services/admin/AdminLiveGoodsDraft.ts)在同一只读快照复核管理员、平台原商品、普通规格和平台 R2 附件。商品须审核通过、上架、有库存且未到自动下架时间，排除会员专享和预售。只读未退役的普通规格，每件至多 500 条，整批至多 5000 条。单规格商品须有唯一默认规格。缺货的规格不参与报价，所有规格缺货时不回退到商品表价格。任一商品无效则整批失败。
 - 返回 `count` 和按输入顺序生成的 `list`。每条含 `product_id`、`name`、`cover_img`、限时预览 `preview`、商城小程序商品路径 `url`、`price_type`、`price`、可选的 `price2` 和 `revision`。名称取最多 28 个计量字符，非 ASCII 按两个计算。按分比较可售规格价格。不同价取最低和最高价，同价且原价一致并高于现价则展示原价与折扣价，其余为一口价。草稿摘要覆盖输出业务字段及附件行版本，不含临时预览签名。未核验对象实际尺寸或可上传性。
 - [后台预览](../../view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue)在输入变更和关闭时丢弃旧结果。[合成测试](../test/admin-live-goods-draft-http.test.ts)覆盖鉴权、真实 Axios 请求、批次顺序、异常商品、权限变化和无外联边界。
+
+## 保存微信直播商品
+
+[原路由与安装 SQL](../audit/pc-base-author-source-binding-20261028.json)第 804 行和菜单 701 指向 `LiveGoods/add`，涵盖添加和修改。与上节生成入口分开。[表结构](../migrations/0074_wechat_live_catalog.sql)保留商品 ID、审核单号和独立显示开关。未取到旧版提交和返回样本，迁移按当前平台目录定义请求与回复。微信侧依据文档存档中的[添加并提审](https://www.xbcit.com/docs/7ftjkil1l15l.html)、[更新商品](https://www.xbcit.com/docs/819g271m6b56.html)、[商品库查询](https://www.xbcit.com/docs/60l074ijwxj0.html)与[临时图片](https://www.xbcit.com/docs/k3cp99au49bk.html)。外部交互仅用模拟数据验证。
+
+[后台](../../view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue)在生成结果中展示已有微信商品和当前报价，按件确认。`current` 为空时可添加，有对应记录时，草稿 `revision` 同时绑定本地行版本和已有商品信息。多个未删除记录指向同一商城商品时拒绝生成。操作限平台超级管理员或同时持有生成所需权限和 `live_goods_publish.manage` 的平台管理员。菜单 701 不自动授予权限。账号仍须匹配 `LIVE_GOODS_REVIEW_APP_ID`。
+
+[保存入口](../src/controllers/api/v1/AdminLiveCatalogController.ts)接受 POST `/adminapi/live/goods/add`，要求同源管理员会话，UUID v4 的 `Idempotency-Key`，不接受查询参数。1024 字节以内的 JSON 仅允许 `product_id`、`revision` 和 `target`。新增时目标为 null，修改时为 `id`、`goods_id`、`audit_id` 和 `audit_status`。确认头为 `live-save:商城商品号:目标:版本:请求号`，目标为 `submit` 或上述四个数字以斜杠连接。服务端根据当前商品和规格重新生成报价，不允许客户端指定素材、标题、账号或价格。
+
+| 当前状态 | 微信侧与本地变更 |
+| --- | --- |
+| 新增 | 上传封面，提交商品并要求返回有效的商品号与审核单号。本地写入审核中、隐藏，成本列保留默认零值。 |
+| 未审核 0 | 核验当前微信商品和原报价，上传主图后再次核验审核状态与归属，更新名称、封面、链接及价格。保留原编号、审核状态及显示设置。重新提审仍须单独确认。 |
+| 已过审 2 | 只更新变动的价格类型及价格。不上传封面，不覆盖既有图片、名称、链接和可见性。 |
+| 审核中 1、未通过 3 | 不提交修改。未确认审核失败后的重新编辑规则。 |
+
+[封面处理](../src/services/admin/AdminLiveCover.ts)读取已核验的私有平台 R2 对象。限制源图大小、尺寸和像素数，使用 Images 生成最长边 300 像素的 JPEG，复核格式、尺寸、对象版本及 1 MiB 输出上限。处理失败不上传原图。仅向微信固定地址发送，拒绝重定向。临时素材编号不写入数据库。
+
+[提交服务](../src/services/admin/AdminLiveGoodsPublish.ts)先提交操作意图。新增按商城商品号隔离，修改与审核、导入和删除按微信商品号互斥。网络调用期间不持有数据库写锁。上传后复核配置、会话、权限、商品和草稿。发送后重新核对，业务写入、结果编号与确认回执同事务提交。成功回复包含 `request_id`、`product_id`、`id`、`goods_id`、`audit_id` 和 `audit_status`。同一管理员和请求可以重读结果。上传失败、回执不明、外部拒绝、授权变化或本地回滚后保留意图并要求人工核对，不自动重发。
+
+当前 Admin 默认只有商品查询与更新权限。新增还要求 `live_goods` 的 INSERT 和所属 `live_goods_id_seq` 的 USAGE。[独立增量审计](../src/migrations/adminLiveGoodsInsert.ts)仅在当前管理连接显式指定 `ADMIN_LIVE_GOODS_INSERT` 时核验表结构、序列依赖、所有者和授权。未修改实际授权。见[最小权限测试](../test/admin-live-goods-insert-privilege.test.ts)与[保存联测](../test/admin-live-goods-publish-http.test.ts)。

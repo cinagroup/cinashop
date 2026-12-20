@@ -338,9 +338,9 @@
       "chunkEntriesSha256": "9f247a3b56db2661b0ab7c17220a349e0e6ca9b581a5723349988b32baee983f",
       "file": "view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue",
       "current": {
-        "bytes": 38658,
-        "sha256": "90dfa02bd360340cc2e84083753d33c6a775bbe68e7090c181fcf5a9c55012bd",
-        "gitBlobSha1": "75c8a7aec057bc94d4f7d92ef0bf750563d0f426"
+        "bytes": 41644,
+        "sha256": "4ed8efe44d1dde5a26018a5bafe20e591ecb088b35d76075ed7f6c71c3d205b2",
+        "gitBlobSha1": "00be51edb57efffea05104366dca75bf4f79a5a7"
       },
       "predecessor": {
         "bytes": 26925,
@@ -370,71 +370,71 @@
         },
         {
           "offset": 9583,
-          "afterBytes": 1310,
+          "afterBytes": 2138,
           "beforeUtf8": ""
         },
         {
-          "offset": 11788,
+          "offset": 12616,
           "afterBytes": 894,
           "beforeUtf8": ""
         },
         {
-          "offset": 13106,
+          "offset": 13934,
           "afterBytes": 134,
           "beforeUtf8": ""
         },
         {
-          "offset": 13737,
+          "offset": 14565,
           "afterBytes": 461,
           "beforeUtf8": ""
         },
         {
-          "offset": 15452,
-          "afterBytes": 386,
+          "offset": 16280,
+          "afterBytes": 441,
           "beforeUtf8": "import { computed, onMounted, reactive, ref } from \"vue\";\n"
         },
         {
-          "offset": 17062,
-          "afterBytes": 7696,
+          "offset": 17945,
+          "afterBytes": 9799,
           "beforeUtf8": "const roomDetail = ref<WechatLiveRoom | null>(null);\nconst goodsDetail = ref<WechatLiveGood | null>(null);\n"
         },
         {
-          "offset": 25006,
+          "offset": 27992,
           "afterBytes": 321,
           "beforeUtf8": "const tabNote = computed(() => ({ rooms: \"可查看详情、切换本地展示或本地删除；状态由队列从微信读取。\", goods: \"审核状态只读同步；审核通过后可切换本地展示。\", anchors: \"支持本地资料管理，并只读核对、同步微信主播角色。\" })[activeTab.value]);\n"
         },
         {
-          "offset": 26391,
+          "offset": 29377,
           "afterBytes": 83,
           "beforeUtf8": "  return \"审核中\";\n"
         },
         {
-          "offset": 28142,
+          "offset": 31128,
           "afterBytes": 174,
           "beforeUtf8": ""
         },
         {
-          "offset": 28400,
+          "offset": 31386,
           "afterBytes": 371,
           "beforeUtf8": "  try { roomDetail.value = await apiWechatLiveRoomDetail(id); }\n  catch (error) { roomDialog.value = false; ElMessage.error(errorText(error, \"直播间详情加载失败\")); }\n  finally { detailLoading.value = false; }\n"
         },
         {
-          "offset": 28819,
+          "offset": 31805,
           "afterBytes": 66,
           "beforeUtf8": ""
         },
         {
-          "offset": 28971,
+          "offset": 31957,
           "afterBytes": 377,
           "beforeUtf8": "  try { goodsDetail.value = await apiWechatLiveGoodsDetail(id); }\n  catch (error) { goodsDialog.value = false; ElMessage.error(errorText(error, \"直播商品详情加载失败\")); }\n  finally { detailLoading.value = false; }\n"
         },
         {
-          "offset": 35356,
+          "offset": 38342,
           "afterBytes": 105,
           "beforeUtf8": ""
         },
         {
-          "offset": 38484,
+          "offset": 41470,
           "afterBytes": 165,
           "beforeUtf8": ""
         }

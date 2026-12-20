@@ -72,7 +72,9 @@ function stageInputs(stage: string) {
       // Generation is appended to the previously reviewed deletion/import client.
       verifyMembershipImage(bytes.subarray(0,2795), { bytes: 2795, sha256: 'f5d7596be9aa71a6bdf40c2d71dbc8daae8ded97cbba0e52d1834ed466829eb7',
         gitBlobSha1: '0d4fee74d158476eb6169dcdebed01bd4af33cae' });
-      verifyMembershipImage(bytes, { bytes: 4534, sha256: '2250e3244ae37b44318aaad888c1a4d3fbc5a32ed25d7ece5aaeb9c057526c78',
+      verifyMembershipImage(bytes, { bytes: 7262, sha256: '6d3347d52f3aa55fc90549e9dd12502ac7d82e886bb625d6aef716f7dff9f459',
+        gitBlobSha1: '2547e8ce3bba1b843f9cc9926c976b88a598a236' });
+      verifyMembershipImage(bytes.subarray(0,4534), { bytes: 4534, sha256: '2250e3244ae37b44318aaad888c1a4d3fbc5a32ed25d7ece5aaeb9c057526c78',
         gitBlobSha1: '5a9c70a9ebd57789c9e122be6bd67e7e7473a467' });
       continue;
     }

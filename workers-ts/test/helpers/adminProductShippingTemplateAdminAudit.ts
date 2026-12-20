@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 925430, sha256: '8aefbbb9c90b1ba01ef0862e84ff9c2354f07b90353a7454b45dc4a072cc5f3f',
-    gitBlobSha1: '35b8aa1bfc555b9617236dc9ce7c012b89995705',
+    bytes: 925907, sha256: 'ba518e66b805928bf6cc1936872b940a2edee275fdd5ecd29af1fd314e9180a1',
+    gitBlobSha1: '945a4d7e14e0a0635e0fc85231f8fa4b36b35621',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -95,14 +95,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const liveFile = 'view/admin-ts/src/api/liveCatalog.ts';
   const liveCalls = report.calls.filter(row=>row.source===liveFile);
-  if (report.frontendSources.filter(row=>row.file===liveFile).length!==1 || liveCalls.length!==3 ||
+  if (report.frontendSources.filter(row=>row.file===liveFile).length!==1 || liveCalls.length!==4 ||
     liveCalls[0].method!=='POST' || liveCalls[0].path!=='/live/room/add_goods' || liveCalls[0].matchedHandler!=='AdminLiveCatalog.importGoods' ||
     liveCalls[1].method!=='DELETE' || liveCalls[1].path!=='/live/goods/del/:param' || liveCalls[1].matchedHandler!=='AdminLiveCatalog.remove' ||
     liveCalls[2].method!=='POST' || liveCalls[2].path!=='/live/goods/create' || liveCalls[2].matchedHandler!=='AdminLiveCatalog.create' ||
+    liveCalls[3].method!=='POST' || liveCalls[3].path!=='/live/goods/add' || liveCalls[3].matchedHandler!=='AdminLiveCatalog.save' ||
     liveCalls.some(row=>row.availability!=='executable')) throw Error('Live catalogue client differs');
   report.calls = report.calls.filter(row=>row.source!==liveFile);
   report.frontendSources = report.frontendSources.filter(row=>row.file!==liveFile);
-  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=3;
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=4;
   const reviewFile = 'view/admin-ts/src/api/liveGoodsReview.ts';
   const reviewCalls = report.calls.filter(row=>row.source===reviewFile);
   if (report.frontendSources.filter(row=>row.file===reviewFile).length!==1 || reviewCalls.length!==2 ||
