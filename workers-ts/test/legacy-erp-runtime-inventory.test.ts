@@ -843,3 +843,74 @@ it('rolls back late delivery changes made while persisting the final ERP receipt
     expect(await snapshot()).toEqual(after);
   });
 });
+
+it('respects the ERP attempt limit while preserving pending receipts and rejecting changed requests',async()=>{
+  await withConnection(async()=>{
+    const id=112, {observed,body,state}=await seedParcel(id);
+    const send=(kind:'deliver'|'cancel'|'refund-receive',change:object={})=>{
+      const provider=vi.mocked(ErpProviderClient.prototype.post);
+      provider.mockResolvedValueOnce({has_next:false,orders:[{...observed,status:'processing'}]});
+      if(kind==='refund-receive')provider.mockResolvedValueOnce({has_next:false,datas:[
+        {...observed,io_id:3112,as_id:2112,status:'processing'},
+      ]});
+      const input=kind==='cancel'?{so_id:body.so_id}:kind==='deliver'?body:{
+        so_id:body.so_id,o_id:body.o_id,shop_id:9,as_id:2112,outer_as_id:'ref-limit',action_name:'确认收货',items,
+      };
+      return post(kind,{...input,...change});
+    };
+    const before=await state();
+    await f.exec('ALTER TABLE erp_operation ADD CONSTRAINT erp_test_attempt_range CHECK (attempt_count BETWEEN 1 AND 100)');
+    try {
+      for (const kind of ['cancel','deliver','refund-receive'] as const){
+        const first=await send(kind);
+        expect(first.status).toBe(503);
+        const {operation}=await first.json() as {operation:{operation_id:string}};
+        const key=eq(erpOperation.id,operation.operation_id);
+        await f.db.update(erpOperation).set({attemptCount:99}).where(key);
+        const last=await send(kind);
+        expect(last.status).toBe(503);
+        const receipt=await last.json();
+        expect(receipt).toMatchObject({operation:{operation_id:operation.operation_id,error_code:'pending_order_mapping'}});
+        const stored=await f.db.select().from(erpOperation).where(key);
+        expect(stored).toMatchObject([{attemptCount:100,leaseHash:null}]);
+        const replay=await send(kind);
+        expect(replay.status).toBe(503);
+        expect(await replay.json()).toEqual(receipt);
+        if(kind!=='deliver')expect((await send(kind,{remark:'changed'})).status).toBe(409);
+        const snapshot=vi.mocked(ErpOperationService.prototype.snapshot);
+        const active=await snapshot.mock.results.at(-1)!.value;
+        snapshot.mockResolvedValueOnce({...active,credential:{...active.credential,version:2}});
+        expect((await send(kind)).status).toBe(409);
+        expect(await f.db.select().from(erpOperation).where(key)).toEqual(stored);
+      }
+    } finally { await f.exec('ALTER TABLE erp_operation DROP CONSTRAINT erp_test_attempt_range'); }
+    expect(await state()).toEqual(before);
+  });
+});
+
+it('preserves an exhausted pending stock receipt without allowing its scope or facts to change',async()=>{
+  const id=113,code='ATTEMPT-113';
+  await f.db.insert(storeProduct).values({id,stock:1});
+  await f.db.insert(storeProductAttrValue).values({id,productId:id,code,stock:1,sumStock:1,unique:'att00113'});
+  await withConnection(async()=>{
+    const stock=(qty=7)=>post('stock',{datas:[{shop_id:9,sku_id:code,qty}]});
+    const first=await stock();
+    expect(first.status).toBe(503);
+    const {operation}=await first.json() as {operation:{operation_id:string}};
+    const key=eq(erpOperation.id,operation.operation_id);
+    await f.db.update(erpOperation).set({attemptCount:100}).where(key);
+    const read=async()=>({
+      receipt:await f.db.select().from(erpOperation).where(key),
+      stock:await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.productId,id)),
+      ledger:await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId,id)),
+    });
+    const before=await read();
+    expect((await stock()).status).toBe(503);
+    expect((await stock(6)).status).toBe(409);
+    expect(await read()).toEqual(before);
+    await f.db.update(erpOperation).set({errorCode:null,leaseHash:'0'.repeat(64),leaseExpiresAt:1}).where(key);
+    const expired=await read();
+    expect((await stock()).status).toBe(503);
+    expect(await read()).toEqual(expired);
+  },code);
+});

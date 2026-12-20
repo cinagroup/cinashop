@@ -454,7 +454,19 @@ if(warehouseRows.length!==2 || warehouseRows.some((row,i)=>row.index!==[3378,338
  || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
  || JSON.stringify(row.predecessor)!==JSON.stringify(warehouseBefore[i].current)))
  throw Error('App ERP warehouse scope differs');
-const erpMembers=immutable([erpReplay[0],...warehouseRows,...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
+const attemptRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-attempt-limit-predecessor-20261220.json'));
+if(sha(attemptRaw)!=='c93fe368b218b40c8443f5e8380e02f0535279a6d073b54a550f99915070c39a')
+ throw Error('App ERP attempt proof differs');
+const attemptRows=immutable(JSON.parse(decodeMembershipAuditBytes(attemptRaw)) as typeof orderMembers);
+const attemptLimit=attemptRows[0];
+if(attemptRows.length!==1 || attemptLimit.index!==3375 || attemptLimit.chunkStart!==3360
+ ||attemptLimit.file!==erpReplay[0].file ||attemptLimit.chunkEntriesSha256!==erpReplay[0].chunkEntriesSha256
+ ||attemptLimit.predecessorCommit!=='226cb4c9e467059b8b8e2ffce88b21718c2fd19c'
+ ||attemptLimit.predecessorTree!=='918e185029a6aeb896ff0314441591cfe3ac14f0'
+ ||JSON.stringify(attemptLimit.current)!==JSON.stringify(attemptLimit.checkpoint)
+ ||JSON.stringify(attemptLimit.predecessor)!==JSON.stringify(erpReplay[0].current))
+ throw Error('App ERP attempt scope differs');
+const erpMembers=immutable([attemptLimit,...warehouseRows,...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -535,6 +547,7 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ if(row===attemptLimit)return applyObservedInverse(predecessor,erpReplay[0],'ERP attempts');
  const warehouseIndex=warehouseRows.findIndex(r=>r===row);
  if(warehouseIndex!==-1)return projectObservedByteEdits(predecessor,warehouseBefore[warehouseIndex],'ERP warehouse');
  if(row===stockLedger[1])return projectObservedByteEdits(predecessor,stockTime[1],'ERP inventory time');

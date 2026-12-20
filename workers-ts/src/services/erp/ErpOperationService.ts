@@ -69,6 +69,15 @@ export class ErpOperationService {
         if(before.connectionRevision!==snapshot.connection.revision || before.capabilityVersion!==snapshot.connection.capabilityVersion ||
           before.credentialVersion!==snapshot.credential.version)throw erpConflict('ERP 待处理事件授权已变化');
         if(before.leaseExpiresAt!==null&&before.leaseExpiresAt>now())return {snapshot,operation:before,lease:'',replay:true};
+        // 0181 caps attempts at 100. Identical pending observations remain
+        // readable after exhaustion, but cannot acquire another write lease.
+        if(before.attemptCount>=100){
+          const pendingCode=kind==='stock'?'pending_inventory_policy':'pending_order_mapping';
+          if(before.attemptCount!==100 || before.state!=='observed' || before.errorCode!==pendingCode ||
+            before.leaseHash!==null || before.leaseExpiresAt!==null || before.paymentAdmissionId!==null ||
+            before.completedAt!==null || before.businessResult!==null)throw unavailable();
+          return {snapshot,operation:before,lease:'',replay:true};
+        }
         const expected={...before,leaseHash:erpSha256(lease),leaseExpiresAt:now()+120,attemptCount:before.attemptCount+1,updatedAt:now(),state:'observed' as const,errorCode:null};
         const [saved]=await tx.update(erpOperation).set(expected).where(eq(erpOperation.id,before.id)).returning();
         if(!saved||erpCanonical(saved)!==erpCanonical(expected))throw erpConflict('ERP 事件领取不一致');await exact(tx,expected);return {snapshot,operation:expected,lease,replay:false};

@@ -1,0 +1,32 @@
+[
+  {
+    "index": 3375,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "226cb4c9e467059b8b8e2ffce88b21718c2fd19c",
+    "predecessorTree": "918e185029a6aeb896ff0314441591cfe3ac14f0",
+    "checkpoint": {
+      "bytes": 11273,
+      "sha256": "13c840efb37760842eaea882f596abbcb7327d1f1c7356215d6ceb51d886680d",
+      "gitBlobSha1": "b1f9e0c968e1fca110c06c6e3cfb815d66fede56"
+    },
+    "file": "workers-ts/src/services/erp/ErpOperationService.ts",
+    "current": {
+      "bytes": 11273,
+      "sha256": "13c840efb37760842eaea882f596abbcb7327d1f1c7356215d6ceb51d886680d",
+      "gitBlobSha1": "b1f9e0c968e1fca110c06c6e3cfb815d66fede56"
+    },
+    "predecessor": {
+      "bytes": 10606,
+      "sha256": "713975247bf33d483cb3bf970ba2966ef95d2e8804d2cb7806283627be4f06c0",
+      "gitBlobSha1": "732258ea98f223360c5a62981dc847b0e9ee6f13"
+    },
+    "inverseEdits": [
+      {
+        "offset": 6462,
+        "afterBytes": 667,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]
