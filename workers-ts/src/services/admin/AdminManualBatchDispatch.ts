@@ -42,14 +42,23 @@ export function supplierManualDispatch(container: Container, env: Env, actor: Su
     executeBatch(tx, env, actor, 'supplier.manual_dispatch.manage', actor.supplierId, items, confirmation));
 }
 
+// Only invoked within the queue recovery authority transaction. Keep its
+// confirmations and receipts separate from standalone hand dispatch.
+export function executeQueueParcels(tx: DbClient, env: Env, actor: AdminAuthorityActor, items: Item[],
+  confirmation: Confirmation | undefined, retry: { id:number; revision:string; replay:boolean }) {
+  const confirmed = confirmation && { tag: confirmation.tag, key: confirmation.key };
+  return executeBatch(tx, env, actor, 'queue_retry.manage', 0, items, confirmed, retry);
+}
+
 async function executeBatch(tx: DbClient, env: Env, actor: AdminAuthorityActor, grant: string, supplierId: number,
-  items: Item[], confirmation?: Confirmation) {
+  items: Item[], confirmation?: Confirmation, retry?: { id:number; revision:string; replay:boolean }) {
   const own = grant === 'supplier.manual_dispatch.manage';
-  const page = own ? '供应商手动批量发货' : '平台订单手动批量发货';
-  const type = own ? 'supplier_manual_dispatch' : 'admin_order_dispatch';
+  const page = retry ? '重试平台手动发货' : own ? '供应商手动批量发货' : '平台订单手动批量发货';
+  const type = retry ? 'queue_dispatch' : own ? 'supplier_manual_dispatch' : 'admin_order_dispatch';
   const merchantId = own ? supplierId : 0;
   const sign = (purpose: string, value: unknown) => createHmac('sha256', env.APP_KEY)
-    .update(JSON.stringify([type, purpose, grant, actor.id, actor.authVersion, actor.expiresAt, supplierId, items, value]))
+    .update(JSON.stringify([type, purpose, grant, actor.id, actor.authVersion, actor.expiresAt, supplierId, items, value,
+      ...(retry ? [retry.id, purpose === 'preview' ? retry.revision : 'committed'] : [])]))
     .digest('hex');
   const path = confirmation ? (own ? '/supplier/' + supplierId + '/dispatch/' : '/order/dispatch/') + confirmation.key : '';
   const logs = () => tx.select().from(systemLog).where(and(eq(systemLog.type, type), eq(systemLog.path, path)))
@@ -57,6 +66,7 @@ async function executeBatch(tx: DbClient, env: Env, actor: AdminAuthorityActor, 
   if (confirmation) await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${type}), hashtext(${path}))`);
   const previous = confirmation ? await logs() : [];
   const replay = previous.length !== 0;
+  if (retry && retry.replay !== replay) throw changed();
   const cartVersion = async (id: number) => sign('cart', await tx.select({
     id: cart.id, version: sql<string>`xmin::text`, tuple: sql<string>`ctid::text`,
   }).from(cart).where(eq(cart.oid, id)).orderBy(cart.id).limit(201));

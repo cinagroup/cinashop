@@ -89,9 +89,16 @@ describe("legacy queue and timer catalog migration", () => {
     }
     expect(aliases).toContain('/admin/system/timer/index');
     expect(aliases).toContain('/admin/queue/index');
-    expect(adminRoutes).not.toContain("/queue/again/do_queue");
+    const retry='/queue/again/do_queue/:id/:type';
+    expect(aliases).not.toContain('/queue/again/do_queue');
+    expect(adminRoutes.split('\n').filter(line=>line.includes('/queue/again/do_queue'))).toEqual([
+      'adminapiRoutes.get("'+retry+'", AdminManualQueueRetry.confirm, adminAuth, AdminManualQueueRetry.retry);',
+    ]);
+    expect(requiredAdminPermission('GET','/adminapi'+retry)).toBe('queue_retry.manage');
+    expect(requiredAdminPermission('GET','/adminapi/queue/again/do_queue/42/8')).toBeNull();
     expect(adminRoutes).not.toContain("/queue/stop/wrong_queue");
     const original=projectAdminLegacyOperationsPredecessor('workers-ts/src/routes/adminapi.ts',adminRoutes);
+    expect(original).not.toContain("/queue/again/do_queue");
     expect(createHash('sha256').update(original).digest('hex')).toBe('c9a57d007cab46b11398805db5ef057c8d847e4a92e83f61cd96880884fcb79a');
     for(const [path,handler] of [['save','save'],['update/:id','update']]){
       const suffix='/system/timer/'+path;
@@ -117,7 +124,10 @@ describe("legacy queue and timer catalog migration", () => {
     expect(router).toContain('path: "operations/legacy-runtime"');
     expect(hasCurrentAdminNavigationMenu('/operations/legacy-runtime')).toBe(true);
     expect(page).toContain("不是 Cloudflare 的任务控制台");
-    expect(page).toContain("不提供伪重试按钮");
+    const original=projectAdminLegacyOperationsPredecessor('view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue',page);
+    expect(original).toContain("不提供伪重试按钮");
+    expect(page).toContain('v-if="retrying && canRetry(retrying)"');
+    expect(page.match(/v-if="canRetry\(row\)"/gu)).toHaveLength(2);
     expect(page).toContain("mobile-list");
     expect(page).toContain("apiLegacyQueueLogs");
     expect(page).not.toContain("重试任务");

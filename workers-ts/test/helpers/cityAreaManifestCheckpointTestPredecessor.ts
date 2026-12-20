@@ -63,10 +63,19 @@ export const isCityAreaManifestCheckpointTest = (file: string): boolean => files
 // older manifest and grouped navigation inverses run.
 export function beforeShelfScheduleTest(file:string,source:string):string {
   if(file!=="workers-ts/test/legacy-runtime-migration.test.ts")return source;
-  const bytes=Buffer.from(source);
   const prior=proof.sources.find(item=>item.file===file)!;
   const invalid=()=>new Error("Shelf schedule test complete current source differs");
-  if(!whole(bytes,{"bytes": 6494, "sha256": "dcfc83cec4a689edae9633df6c296727708df86f3f4f2f596df5722e13b315cf", "gitBlobSha1": "e5330720627f0c44bdd1be0624d80569fe8d0862"}) || decoder.decode(bytes)!==source)throw invalid();
+  const live=Buffer.from(source);
+  if(!whole(live,{"bytes": 7273, "sha256": "551a047c78f04bf1786758eefbf5a1013dfc9955b6b1e73fc61b45f9606ed5a5", "gitBlobSha1": "78ecc40fb91a3de1f1633a2e5272362141cd0105"}) || decoder.decode(live)!==source)throw invalid();
+  const bytes=Buffer.concat([
+    live.subarray(0,4541),
+    Buffer.from("    expect(adminRoutes).not.toContain(\"/queue/again/do_queue\");\n"),
+    live.subarray(5054,5229),
+    live.subarray(5290,6701),
+    Buffer.from("    expect(page).toContain(\"不提供伪重试按钮\");\n"),
+    live.subarray(7026),
+  ]);
+  if(!whole(bytes,{"bytes": 6494, "sha256": "dcfc83cec4a689edae9633df6c296727708df86f3f4f2f596df5722e13b315cf", "gitBlobSha1": "e5330720627f0c44bdd1be0624d80569fe8d0862"}))throw invalid();
   const original=Buffer.concat([
     bytes.subarray(150,4671),
     Buffer.from("    expect(adminRoutes).not.toContain(\"/system/timer/save\");\n"),

@@ -183,7 +183,7 @@
 - [服务](../src/services/admin/AdminLegacyQueueClear.ts)按 ID 检查所有来源、类型和状态，拒绝同号碰撞。仅允许 admin 来源、is_del 为 0、状态 3 的任务。历史失败项可无完成时间。类型 1 至 6 不接收意外的配送明细。类型 7 至 10 按类型 3 至 6 核对明细，最多 1000 行，要求数量、失败数、时间及订单归属明确。供应商、门店、已委派及错配订单均拒绝。
 - [历史页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)以复合主键渲染记录。管理员核对任务号、任务类型和数量后输入任务号确认。预览与提交都带 `Idempotency-Key`（UUID v4），预览使用 `X-Admin-Confirmed` 值 `queue-clear:<id>:<type>:preview:<key>`。提交时以版本替换 preview，并以双引号包裹版本传入 `If-Match`。响应丢失可用原请求重试，已删除筛选可查看原任务。
 - [专用数据库函数](../src/migrations/adminLegacyQueueClear.ts)由独立非登录角色在单一事务内按需安装，所有者只需读取任务表与更新 status。管理端保留任务表只读权限，另需模式 USAGE 与指定函数 EXECUTE。提交时核实函数原文和权限，按版本锁定原行，只变更 status，写同事务审计并复核。安装不全、版本过期或审计失败均不提交。
-- [隔离测试](../test/admin-legacy-queue-clear-http.test.ts)使用合成角色、订单和任务。没有在真实库安装函数或发送任务。重试旧队列和停止运行中任务仍需取得对应执行器、重放和中断语义。
+- [隔离测试](../test/admin-legacy-queue-clear-http.test.ts)使用合成角色、订单和任务。没有在真实库安装函数或发送任务。第 235 批按订单服务补入[手动发货任务重试](#手动发货任务重试)。其他类型重试和停止运行中任务仍需取得对应执行器、重放和中断语义。
 
 ## 一号通配置与商城身份切换的复核
 
@@ -233,3 +233,15 @@
 - [事务](../src/services/admin/AdminShelfSchedule.ts)首次 POST 只读核对，原任务、目标和绑定信息随签名版本返回。第二次携带相同的请求号、会话、配置、确认头和带引号的 If-Match。新增只在未绑定且没有同标识、同名有效任务时执行。编辑按唯一活动 ID 更新，保留创建与上次执行时间。任务、绑定和管理员日志在同一事务中核对和提交。回执含实际 ID、配置、切换时间与重放标志，旧版本、同键改参或配置漂移拒绝重放。
 - [专用建库脚本](../src/migrations/adminShelfSchedule.ts)依赖本版本[开关脚本](../src/migrations/adminShelfTimer.ts)。未对外安装。单独的不可登录所有者使用开关模式，读取绑定和目录，只能修改绑定中的 timer、changed_ms，读取任务序列的下一个值，在目录插入 name、mark、type、title、is_open、cycle、add_time、update_execution_time，更新 name、title、is_open、cycle、update_execution_time。管理员运行角色需额外授予配置模式的 USAGE 及 define_v1 的 EXECUTE，禁止直接写表。开关角色仍只有 is_open 的更新权。
 - [每分钟根任务](../src/index.ts#L927)保持不变。[执行检查](../src/services/product/ProductShelfTimer.ts)以最近确认所在分钟为起点，原始调度分钟距起点为周期的正整数倍时才处理。每分钟模式保留切换后新消息的原有行为。暂停、编辑或重新开启都会截断之前入队的工作。根任务、分页与单商品执行使用相同调度时间。见[数据库、真实表单与队列测试](../test/admin-shelf-timer-http.test.ts)，不调用外部服务。
+
+## 手动发货任务重试
+
+[路由与订单服务](../audit/bargain-records-source-binding-20261027.json)的 route/admin.php 第 1673 行和 StoreOrderServices.php 第 2291–2315 行表明，重新执行从任务和明细取得订单 ID，只处理未执行和失败的订单。旧[调用端](../audit/delivery-author-source-binding-20261026.json)的 order.js 第 491–495 行以任务号和类型发 GET。安装 SQL 第 522–538、632–645 行和[历史目录](../src/services/system/LegacyRuntimeCatalogService.ts)明确类型 7 为手动发货，对应明细类型 3。没有完整的 PHP 任务参数序列化和响应证据。
+
+当前 `GET /adminapi/queue/again/do_queue/:id/:type` 仅开放 7。第 1–6、8–10 类仍需独立执行合同，停止任务也未接入。按路由计数只增加一个入口。采用管理员逐单核实运单、同一事务同步完成的方式，无需投递旧 PHP 作业，不读出旧任务参数或明细自由文本。
+
+1. [历史任务页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)在桌面和手机端打开[发货核对框](../../view/admin-ts/src/components/ManualQueueRetry.vue)。仅允许无事业部的管理员。非超级管理员同时需要 `legacy_runtime.view`、`system.manage`、`order.manage`、`order_dispatch.manage`、`manual_dispatch.manage` 和独立的 `queue_retry.manage`。数字菜单不增加权限。
+2. [同源请求](../../view/admin-ts/src/api/manualQueueRetry.ts)复用 UUID v4 的 Idempotency-Key。X-Admin-Confirmed 为 `queue-retry:<id>:7:<阶段>:<操作号>`，阶段依次为 pending、review、返回的 revision。第一次取得订单 ID 和订单号，第二次起用 X-Dispatch-Manifest 按 ID 绑定快递编码及运单号。第三次还需双引号围住的 If-Match。裸 GET 需适配，不接受查询、正文、跨站、预取、覆盖身份或方法。丢失结果保留原确认重试。
+3. [重试服务](../src/services/admin/AdminManualQueueRetry.ts)要求 admin 来源、同号唯一、未删除、失败状态且剩余数准确。总计最多 1000 项，需重试 1 至 10 项。明细状态 0 和 2 全部重试，1 必须已有快递履约且保留原记录。限定平台自营整单，检查门店、供应商、委派、商品归属、支付和退款状态。拒绝重复、遗漏、追加订单及其他订单已经使用的运单号。
+4. [手动发货](../src/services/admin/AdminManualBatchDispatch.ts)使用独立的重试回执，核对商品、快递、发货记录和通知。专用[数据库函数](../src/migrations/adminManualQueueRetry.ts)仅在完整发货后按版本把待处理明细改为成功，更新头部进度、再次执行和完成时间。独立 NOLOGIN 所有者需要订单读取及两张队列表 SELECT、UPDATE 以取得表锁。运行角色仍只读队列表，需模式 USAGE 与指定函数 EXECUTE。函数未配置或授权不符时返回 503。发货、通知、明细、进度和审计任何一处失败都回滚。
+5. [合成 HTTP 测试](../test/admin-manual-queue-retry-http.test.ts)使用隔离数据库、受限角色和模拟管理员，未发起真实发货或对外通知。未在真实数据库安装函数。

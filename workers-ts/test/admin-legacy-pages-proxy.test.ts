@@ -44,6 +44,7 @@ const routes = [
   'DELETE /live/goods/del/11','POST /live/room/add_goods','POST /live/goods/create','POST /live/goods/add','POST /live/room/add',
   'GET /live/goods/audit/11','GET /live/goods/resestAudit/11',
   'GET /user/user/syncUsers','GET /app/routine/syncSubscribe','GET /app/wechat/syncSubscribe','GET /serve/record','GET /serve/export_all','GET /serve/export_temp',
+  'GET /queue/again/do_queue/11/7',
   'GET /queue/del/wrong_queue/11/10','GET /system/timer/del/11','DELETE /user/user/11','DELETE /product/product/thorough/11','POST /order/delivery_order/cancel/11','GET /order/delivery_order/cancelForm/11','DELETE /order/delivery_order/11','POST /order/shipment_cancel_order/11','POST /system/replace_site_url','GET /system/refresh_cache/log','GET /system/refresh_cache/cache','GET /setting/city/clean_cache','POST /product/product/import_card/file','GET /product/product/import_card',
 ];
 
@@ -95,6 +96,7 @@ it('never converts foreign or ambiguous browser headers into a same-origin opera
 it.each(['GET /order/delivery_order/cancel/11','POST /order/delivery_order/cancel/01','PUT /order/delivery_order/cancel/11','GET /system/timer/save','POST /system/timer/update/01','PUT /system/timer/update/3',
   'GET /system/timer/set_show/03/0','GET /system/timer/set_show/3/2','POST /system/timer/set_show/3/0',
   'POST /user/user/syncUsers','GET /user/user/syncUsers/extra','GET /product/crawl','POST /product/crawl/extra','PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
+  'GET /queue/again/do_queue/11/8','GET /queue/again/do_queue/011/7','POST /queue/again/do_queue/11/7',
   'GET /setting/config/storage/synch/2','PUT /setting/config/storage/synch/02','PUT /setting/config/storage/synch/5',
   'GET /setting/config/storage/save_type/2','GET /setting/config/storage/save_type/01','GET /setting/config/storage/form/02','POST /setting/config/storage/Config','POST /setting/config/storage/02','GET /setting/config/storage/create/8',
   'GET /order/pay_offline/100','POST /supplier/order/pay_offline/01','POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',

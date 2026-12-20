@@ -816,6 +816,15 @@ it('checks the original action labels against the archived Admin source as well 
     .toMatchObject({ line: 1358, target: 'v1.order.StoreOrder/open_order_refund' });
   expect(lines[1357].trim()).toBe("Route::post('open/refund/:id', 'v1.order.StoreOrder/open_order_refund')->name('StoreOrderUpdateRefund')->option(['real_name' => '后台拆单退款']);");
   expect(snapshot.surfaces.admin.addedExecutable['POST ' + itemRefund]).toBe('AdminLegacyRefundForm.selected');
+  const retryQueue='/adminapi/queue/again/do_queue/:id/:type';
+  expect(routes.admin.find(row=>row.method==='GET' && row.path===retryQueue)).toMatchObject({line:1673,target:'v1.other.queue.Queue/again_do_queue'});
+  expect(lines[1672].trim()).toBe("Route::get('again/do_queue/:id/:type', 'v1.other.queue.Queue/again_do_queue')->option(['real_name' => '再次执行批量队列任务']);");
+  expect(snapshot.surfaces.admin.addedExecutable['GET '+retryQueue]).toBe('AdminManualQueueRetry.retry');
+  const queueService=JSON.parse(decoder.decode(read('audit/bargain-records-source-binding-20261027.json')))
+    .PHP_sources.find((entry:{file:string})=>entry.file==='app/services/order/StoreOrderServices.php').raw_utf8;
+  expect(sha(Buffer.from(queueService))).toBe('6a6b960eecccdfbd6007248f14b4e83cedf4388df8c1018e0420abbe7b7e8c5c');
+  expect(queueService.split('\n')[2307]).toContain("'status' => [0, 2]");
+  expect(queueService.split('\n')[2313]).toContain('BatchHandleJob::dispatch');
   const clearQueue = '/adminapi/queue/del/wrong_queue/:id/:type';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === clearQueue)).toMatchObject({ line:1675, target:'v1.other.queue.Queue/del_wrong_queue' });
   expect(lines[1674].trim()).toBe("Route::get('del/wrong_queue/:id/:type', 'v1.other.queue.Queue/del_wrong_queue')->option(['real_name' => '清除异常任务队列']);");
@@ -936,6 +945,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   expect(levels.slice(75,92)).toContain("$where[] = ['category', 'IN', ['exp']];");
   expect(levels.slice(75,92)).toContain("$userbillServices->update($where, ['status' => -1]);");
   const client = source('delivery', 'view/admin/src/api/order.js', '840da69ab157925b165b2f184eee632bf5376a254c3e0745ba538121037b38b3');
+  expect(client.slice(492,494)).toEqual(['url: `queue/again/do_queue/${id}/${type}`,',"method: 'get'"]);
   expect(client[501]).toBe('export function queueDel(id, type) {');
   expect(client.slice(503,505)).toEqual(['url: `queue/del/wrong_queue/${id}/${type}`,',"method: 'get'"]);
   const installation = source('product-unit', 'public/install/crmeb.sql', '0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a');

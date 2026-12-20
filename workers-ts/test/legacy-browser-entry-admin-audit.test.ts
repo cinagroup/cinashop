@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('f67d14d074052e226d76fbd788a94770bf2e9ea5fae0aa7c5fd345ca3a04b01d');
+  expect(sha(prior)).toBe('01ef8deac993a9c3c08de42496430153aab9ef9504d21d5b1a0f534961888213');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:940,pathVariants:978,registered:978,executable:978,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const manualQueueRetry='view/admin-ts/src/api/manualQueueRetry.ts';
+  expect(current.frontendSources.filter(row=>row.file===manualQueueRetry)).toStrictEqual([
+    {file:manualQueueRetry,sha256:sha(readFileSync(resolve(root,manualQueueRetry)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===manualQueueRetry)).toStrictEqual([{
+    source:manualQueueRetry,line:26,method:'GET',path:'/queue/again/do_queue/:param/:param',registered:true,
+    matchedRoute:'/queue/again/do_queue/:id/:type',matchedHandler:'AdminManualQueueRetry.retry',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==manualQueueRetry);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==manualQueueRetry);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:939,pathVariants:977,registered:977,executable:977,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const storageInventory='view/admin-ts/src/api/storageInventory.ts';

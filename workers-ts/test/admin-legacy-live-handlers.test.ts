@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(620);
+  expect(additions).toHaveLength(621);
+  const retry='GET /adminapi/queue/again/do_queue/:id/:type';
+  expect(ledger.surfaces.admin.addedExecutable[retry]).toBe('AdminManualQueueRetry.retry');
+  const beforeRetry=additions.filter(([key])=>key!==retry);
+  expect(beforeRetry).toHaveLength(620);
   const inventory='PUT /adminapi/setting/config/storage/synch/:type';
   expect(ledger.surfaces.admin.addedExecutable[inventory]).toBe('AdminStorageInventory.sync');
-  const beforeInventory=additions.filter(([key])=>key!==inventory);
+  const beforeInventory=beforeRetry.filter(([key])=>key!==inventory);
   expect(beforeInventory).toHaveLength(619);
   const cancellation='POST /adminapi/order/delivery_order/cancel/:id';
   expect(ledger.surfaces.admin.addedExecutable[cancellation]).toBe('AdminCityCancelForm.cancel');
@@ -548,6 +552,7 @@ it('rejects each protected live request without an Admin token before opening an
         if (param === ':type' && template === '/adminapi/setting/notification/set_status/:type/:status/:id') return 'is_system';
         if (param === ':type' && template === '/adminapi/setting/config/edit_new_build/:type') return 'city_deliver';
         if (param === ':type' && template === '/adminapi/marketing/promotions/save/:type/:id') return '3';
+        if (param === ':type' && template === '/adminapi/queue/again/do_queue/:id/:type') return '7';
         if (param === ':type' && template.startsWith('/adminapi/setting/config/storage/')) return '2';
         if (param === ':type' && template === '/adminapi/setting/config/user/:type') return 'register';
         if (param === ':type' && template === '/adminapi/diy/groom_list/:type') return '1';
