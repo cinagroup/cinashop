@@ -241,7 +241,7 @@ if(categoryMembers.length!==categoryScope.length || categoryMembers.some((row,i)
 // The inventory page, application mount and SKU service share their original
 // groups with these earlier changes. Verify all 32 members in each group.
 const inventoryRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-inventory-neighbors-20261219.json'));
-if(sha(inventoryRaw)!=='7ee715390cad11b172dbbda168da982cc53b35a1cb06299a27a8a5870207d705')
+if(sha(inventoryRaw)!=='cf4744d7f1bdc4c0243f4d8f6f59830a00a06c5aa77f3436b4f01be52c06b947')
  throw Error('App inventory neighbor proof differs');
 const inventoryMembers=immutable(JSON.parse(decodeMembershipAuditBytes(inventoryRaw)) as typeof orderMembers);
 const inventoryScope=[
@@ -267,13 +267,13 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='e908d52219a91d8d1484e12589f921471a25bcc01e413a990aa3cf42fd087069')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='e45b37c4afd718522ab313b69b79e38863b4dcabe796c8d8cf4e2bb9f3fb7b4d')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[283,331,385,414,424,493,508,548,552,970,972,986,1020,1022,1041,1043,1819,1823,1826,1849,1855,1975,2188,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,3012,3021,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3565,3622,3635,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3753,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[283,331,385,414,424,493,508,548,552,970,972,986,1020,1022,1041,1043,1819,1823,1826,1849,1855,1975,2188,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,2552,3012,3021,3099,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3232,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3565,3622,3635,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3753,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
  throw Error('App legacy operations historical scope differs');
 // Supplier routes share chunk 3008 with the migration runner. Only the five
 // insertions for review sync 0185 (52de0780) separate it from d715da71.

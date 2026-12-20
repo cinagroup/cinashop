@@ -59,9 +59,9 @@
       "chunkEntriesSha256": "0970a0f5c0c09f6c8f014179857ba192da76448703a521192a453d868e556e9f",
       "file": "view/admin-ts/src/pages/Login.vue",
       "current": {
-        "bytes": 9379,
-        "sha256": "048ad9ef9c2596354d0f253086c6b405b00a243c3b841b3ec744d38379845a47",
-        "gitBlobSha1": "69e2a6f18362fde06e8e976ee3489efb73d218eb"
+        "bytes": 11234,
+        "sha256": "427d33ae4d668dfd24c3d04a24a3f992c0ae9244166b7ebf64f20200682543e8",
+        "gitBlobSha1": "72ef665c0cb3940747aaaa399aed8e6b05033c62"
       },
       "predecessor": {
         "bytes": 6264,
@@ -70,47 +70,52 @@
       },
       "inverseEdits": [
         {
-          "offset": 1513,
+          "offset": 812,
+          "afterBytes": 766,
+          "beforeUtf8": "          <el-form :model=\"form\" @keyup.enter=\"handleLogin\">\n"
+        },
+        {
+          "offset": 2218,
           "afterBytes": 1283,
           "beforeUtf8": ""
         },
         {
-          "offset": 2819,
+          "offset": 3524,
           "afterBytes": 33,
           "beforeUtf8": ""
         },
         {
-          "offset": 3237,
-          "afterBytes": 158,
+          "offset": 3728,
+          "afterBytes": 74,
+          "beforeUtf8": "              登录\n"
+        },
+        {
+          "offset": 3995,
+          "afterBytes": 223,
           "beforeUtf8": "import { onMounted, ref, reactive } from \"vue\";\n"
         },
         {
-          "offset": 4235,
-          "afterBytes": 780,
-          "beforeUtf8": ""
+          "offset": 5058,
+          "afterBytes": 1156,
+          "beforeUtf8": "async function handleLogin() {\n  if (!form.account || !form.pwd) return ElMessage.error(\"请输入账号和密码\");\n"
         },
         {
-          "offset": 5046,
-          "afterBytes": 161,
-          "beforeUtf8": "  if (!form.account || !form.pwd) return ElMessage.error(\"请输入账号和密码\");\n"
-        },
-        {
-          "offset": 5239,
-          "afterBytes": 263,
+          "offset": 6246,
+          "afterBytes": 174,
           "beforeUtf8": "    await authStore.login(form.account, form.pwd);\n"
         },
         {
-          "offset": 5588,
-          "afterBytes": 32,
+          "offset": 6506,
+          "afterBytes": 969,
           "beforeUtf8": ""
         },
         {
-          "offset": 5690,
+          "offset": 7545,
           "afterBytes": 21,
           "beforeUtf8": ""
         },
         {
-          "offset": 5784,
+          "offset": 7639,
           "afterBytes": 569,
           "beforeUtf8": ""
         }
@@ -452,9 +457,9 @@
       "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",
       "file": "view/admin-ts/src/stores/auth.ts",
       "current": {
-        "bytes": 1491,
-        "sha256": "015b7c12db44bab79aa79540018ab9733e5de5981e9bbe505ce43edb0e133721",
-        "gitBlobSha1": "ddbd6785e7b7d95f368ad8843fa23d538f73fcd7"
+        "bytes": 1575,
+        "sha256": "e950ff28f1c87c5b5d5b8a81ae3c4118850455ac8d2444b1f6474ccefae04b00",
+        "gitBlobSha1": "ab492fb7defc83ac92abbe5feab7e3ae220c1862"
       },
       "predecessor": {
         "bytes": 1366,
@@ -469,7 +474,7 @@
         },
         {
           "offset": 898,
-          "afterBytes": 189,
+          "afterBytes": 273,
           "beforeUtf8": "    async login(account: string, pwd: string): Promise<void> {\n      const result = await apiAdminLogin(account, pwd);\n"
         }
       ]
@@ -1908,6 +1913,34 @@
       ]
     },
     {
+      "index": 2552,
+      "chunkStart": 2528,
+      "chunkEntriesSha256": "3a5623152081bee0a9700015dbc6855cf0ac4c001a5affc4b33528a30c9e6902",
+      "file": "workers-ts/src/middleware/admin-login-security.ts",
+      "current": {
+        "bytes": 3376,
+        "sha256": "e6fd42c7b77dddb5c8a2ccb808b570a9fc1424c284067d9327e94986b173336e",
+        "gitBlobSha1": "a0dc505b37ffb5515785ae4ea2223195e27eecb5"
+      },
+      "predecessor": {
+        "bytes": 2999,
+        "sha256": "9b9a17883589806f3d8617a29a720f7e1e9cc627f7e62046b1ac3f56a5937101",
+        "gitBlobSha1": "1cbdef144e4cb154e7d12280a471f4d5d3b2556f"
+      },
+      "inverseEdits": [
+        {
+          "offset": 0,
+          "afterBytes": 59,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2686,
+          "afterBytes": 318,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 3012,
       "chunkStart": 3008,
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
@@ -2065,6 +2098,39 @@
           "offset": 24909,
           "afterBytes": 175,
           "beforeUtf8": "  private async replaceCatalog(tx: DbClient, products: NormalizedNewcomerProduct[], now: number) {\n"
+        }
+      ]
+    },
+    {
+      "index": 3099,
+      "chunkStart": 3072,
+      "chunkEntriesSha256": "2049451d313fb85227aea947d7d2f0f35df88a9d07dfc0ed43bd535db9c02639",
+      "file": "workers-ts/src/services/admin/AdminAuthService.ts",
+      "current": {
+        "bytes": 4178,
+        "sha256": "3bf5fea906de2333b0f6b472157741e8a0239cb5c2058b15cfe01be908568aa7",
+        "gitBlobSha1": "b16b4cb52d504da68935d2dbade5dfec41fad837"
+      },
+      "predecessor": {
+        "bytes": 3516,
+        "sha256": "aea2c2f24625c7eee8395cdc7caf060d70b4383634955ef2021c12777c585b91",
+        "gitBlobSha1": "66265d169cd6bf597f30d9d8eb4d2cce8dfb17c9"
+      },
+      "inverseEdits": [
+        {
+          "offset": 323,
+          "afterBytes": 124,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1273,
+          "afterBytes": 716,
+          "beforeUtf8": "  async login(account: string, password: string): Promise<{\n    token: string;\n    expires_time: number;\n    user_info: Record<string, unknown>;\n    unique_auth: string[];\n    menus: unknown[];\n    logo: string;\n    logo_square: string;\n    version: string;\n  }> {\n"
+        },
+        {
+          "offset": 2767,
+          "afterBytes": 87,
+          "beforeUtf8": ""
         }
       ]
     },
@@ -2672,6 +2738,44 @@
           "offset": 9605,
           "afterBytes": 79,
           "beforeUtf8": "      const labels = rows.length ? bound(await tx.select().from(storeProductLabel).where(and(scope,inArray(storeProductLabel.labelCate,rows.map(row=>row.id))))\n        .orderBy(sql`sort DESC,id DESC`).limit(MAX_CATALOG_ROWS+1)) : [];\n      const formatted = await this.dto(tx,labels);\n      return { count: total.count,list: rows.map(row=>({ ...categoryDto(row),product_label: formatted.filter(label=>label.label_cate===row.id) })) };\n"
+        }
+      ]
+    },
+    {
+      "index": 3232,
+      "chunkStart": 3232,
+      "chunkEntriesSha256": "c032a3867ecb33f37b0d61681efbb68ac1018776c79536f4a19dbd7aebb290a9",
+      "file": "workers-ts/src/services/admin/AdminProfileSmsService.ts",
+      "current": {
+        "bytes": 20653,
+        "sha256": "4e0691dfa0e7019c5171f9bae621297cee4e3e04d193acd8f3a9f433a745dd7c",
+        "gitBlobSha1": "e90736189a0b5eb15dc6ea8314bab78b5a58622f"
+      },
+      "predecessor": {
+        "bytes": 22700,
+        "sha256": "0bed583dae10d8217e0aa48feae7bade36fa39e01e161589fb874abfa05b05cc",
+        "gitBlobSha1": "604e51d39b149c697e0deb40b05b594084af82e1"
+      },
+      "inverseEdits": [
+        {
+          "offset": 59,
+          "afterBytes": 106,
+          "beforeUtf8": "import { and, desc, eq, gte, sql } from 'drizzle-orm';\n"
+        },
+        {
+          "offset": 883,
+          "afterBytes": 0,
+          "beforeUtf8": "const SMS_LOCK_NAMESPACE = 505_606; // Same budget as every other real SMS producer.\n"
+        },
+        {
+          "offset": 2431,
+          "afterBytes": 0,
+          "beforeUtf8": "}\nfunction stableInt(value: string): number {\n  let hash = 0x811c9dc5;\n  for (let i = 0; i < value.length; i++) { hash ^= value.charCodeAt(i); hash = Math.imul(hash, 0x01000193); }\n  return hash | 0;\n}\nasync function auditIp(value: string): Promise<string> {\n  const ip = value.trim().slice(0, 128), parts = ip.split('.');\n  if (parts.length === 4 && parts.every(p => /^\\d{1,3}$/.test(p) && Number(p) <= 255)) return ip;\n  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip || 'unknown'));\n  return 'v6' + [...new Uint8Array(hash)].slice(0, 7).map(b => b.toString(16).padStart(2, '0')).join('');\n"
+        },
+        {
+          "offset": 12232,
+          "afterBytes": 107,
+          "beforeUtf8": "        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SMS_LOCK_NAMESPACE}, 0)`);\n        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SMS_LOCK_NAMESPACE}, ${stableInt(`${number}:${ip}`)})`);\n        await this.assertLive(binding, tx, true);\n        const timestamp = now(), utc8 = timestamp + 8 * 3600, dayStart = utc8 - utc8 % 86400 - 8 * 3600;\n        const [byPhone] = await tx.select({ count: sql<number>`count(*)::int` }).from(smsRecord).where(and(eq(smsRecord.phone, number), gte(smsRecord.addTime, dayStart)));\n        const [byIp] = await tx.select({ count: sql<number>`count(*)::int` }).from(smsRecord).where(and(eq(smsRecord.addIp, ip), gte(smsRecord.addTime, dayStart)));\n        const [latest] = await tx.select({ time: smsRecord.addTime }).from(smsRecord).where(eq(smsRecord.phone, number)).orderBy(desc(smsRecord.id)).limit(1);\n        const [recent] = await tx.select({ count: sql<number>`count(*)::int` }).from(smsRecord).where(gte(smsRecord.addTime, timestamp - 60));\n        if (Number(byPhone?.count ?? 0) >= 10) throw new ValidateException('该手机号今日验证码次数已达上限');\n        if (Number(byIp?.count ?? 0) >= 50) throw new ValidateException('当前网络今日验证码次数已达上限');\n        if (Number(recent?.count ?? 0) >= 20) throw new ValidateException('短信服务当前繁忙，请稍后再试');\n        if (latest && timestamp - latest.time < 60) throw new ValidateException('验证码发送过于频繁，请稍后再试');\n"
         }
       ]
     },

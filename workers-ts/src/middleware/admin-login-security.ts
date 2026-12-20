@@ -76,6 +76,12 @@ export async function enforceAdminLoginAccountLimit(
   c: AdminContext,
   normalizedAccount: string,
 ): Promise<void> {
+  await enforceAdminAccountBudget(c, normalizedAccount);
+  await adminPuzzle.consume(c.env, c.req.raw, normalizedAccount);
+}
+
+/** Only for continuing a password challenge which already consumed its puzzle. */
+export async function enforceAdminAccountBudget(c: AdminContext, normalizedAccount: string): Promise<void> {
   const hash = await subjectHash(c.env, "admin-login-account", normalizedAccount.toLowerCase());
   const decision = await c.env.TOKEN_BUCKET
     .getByName(`admin-login-account:${hash.slice(0, 32)}`)
@@ -84,5 +90,4 @@ export async function enforceAdminLoginAccountLimit(
       ADMIN_LOGIN_POLICY.accountWindowSeconds,
     );
   enforce(c, decision);
-  await adminPuzzle.consume(c.env, c.req.raw, normalizedAccount);
 }

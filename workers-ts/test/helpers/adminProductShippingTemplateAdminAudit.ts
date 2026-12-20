@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 916667, sha256: 'd95518866c205b322dee683e30bb9085de9c985e96f4cbfe4aac826e75625040',
-    gitBlobSha1: 'a324f8db8396d938744979dd5d17b3bf89f30a8c',
+    bytes: 918030, sha256: '1926dd1e4c602ef495047892104632be42127b5036fc044f7547a7c26a5b54fa',
+    gitBlobSha1: 'e61fdb2fc4a68af56092d0a862d5249163ba34b7',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -93,6 +93,16 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     || login[0].availability !== 'executable') throw Error('SMS login client differs');
   report.calls = report.calls.filter(row => row !== login[0]);
   for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
+  const loginSms = 'view/admin-ts/src/api/loginSms.ts';
+  const smsSteps = report.calls.filter(row=>row.source===loginSms);
+  if (report.frontendSources.filter(row=>row.file===loginSms).length!==1
+    || smsSteps.some(row=>row.method!=='POST'||row.availability!=='executable')
+    || smsSteps.map(row=>row.path+'='+row.matchedHandler).join(',')!==
+      '/login/secure=AdminController.loginSecure,/verify=AdminController.loginVerify,/login=AdminController.adminLogin')
+    throw Error('Admin SMS verification client differs');
+  report.calls=report.calls.filter(row=>row.source!==loginSms);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==loginSms);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=3;
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   const handlers = report.calls.filter(row=>row.source===captchaClient).map(row=>row.matchedHandler);
   const policies = report.backend.registeredRoutes.filter(row=>row.path==='/is_captcha');

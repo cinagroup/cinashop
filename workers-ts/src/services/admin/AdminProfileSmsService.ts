@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { and, desc, eq, gte, sql } from 'drizzle-orm';
+import { auditIp, reserveAdminSms } from './AdminSmsBudget';
+import { and, desc, eq } from 'drizzle-orm';
 import type { AdminProfileSmsMessage, Env } from '@/env';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { smsRecord, systemAdmin, systemNotification } from '@/models/schema';
@@ -12,7 +13,6 @@ import { assertAdminAuthoritySession, type AdminAuthorityActor } from './AdminAu
 
 const PURPOSE = 'admin_phone_update' as const;
 const TTL = 300;
-const SMS_LOCK_NAMESPACE = 505_606; // Same budget as every other real SMS producer.
 const now = () => Math.floor(Date.now() / 1000);
 interface Binding { adminId: number; credentialTag: string; sessionExpiresAt: number }
 interface Challenge extends Binding {
@@ -42,17 +42,6 @@ function challengeId(value: unknown): string {
     throw new ValidateException('人机验证挑战无效，请重新获取');
   }
   return value;
-}
-function stableInt(value: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < value.length; i++) { hash ^= value.charCodeAt(i); hash = Math.imul(hash, 0x01000193); }
-  return hash | 0;
-}
-async function auditIp(value: string): Promise<string> {
-  const ip = value.trim().slice(0, 128), parts = ip.split('.');
-  if (parts.length === 4 && parts.every(p => /^\d{1,3}$/.test(p) && Number(p) <= 255)) return ip;
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip || 'unknown'));
-  return 'v6' + [...new Uint8Array(hash)].slice(0, 7).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 function codeKey(b: Binding, value: string): string { return `admin_profile_sms_code:${b.adminId}:${b.credentialTag}:${value}`; }
 function challengeKey(key: string): string { return `admin_profile_sms_challenge:${key}`; }
@@ -187,18 +176,7 @@ export class AdminProfileSmsService {
       const templateCode = await this.templateCode();
       const expiresAt = Math.min(now() + TTL, binding.sessionExpiresAt), code = secureSixDigitCode();
       const recordId = await withTx(this.container, async tx => {
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SMS_LOCK_NAMESPACE}, 0)`);
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(${SMS_LOCK_NAMESPACE}, ${stableInt(`${number}:${ip}`)})`);
-        await this.assertLive(binding, tx, true);
-        const timestamp = now(), utc8 = timestamp + 8 * 3600, dayStart = utc8 - utc8 % 86400 - 8 * 3600;
-        const [byPhone] = await tx.select({ count: sql<number>`count(*)::int` }).from(smsRecord).where(and(eq(smsRecord.phone, number), gte(smsRecord.addTime, dayStart)));
-        const [byIp] = await tx.select({ count: sql<number>`count(*)::int` }).from(smsRecord).where(and(eq(smsRecord.addIp, ip), gte(smsRecord.addTime, dayStart)));
-        const [latest] = await tx.select({ time: smsRecord.addTime }).from(smsRecord).where(eq(smsRecord.phone, number)).orderBy(desc(smsRecord.id)).limit(1);
-        const [recent] = await tx.select({ count: sql<number>`count(*)::int` }).from(smsRecord).where(gte(smsRecord.addTime, timestamp - 60));
-        if (Number(byPhone?.count ?? 0) >= 10) throw new ValidateException('该手机号今日验证码次数已达上限');
-        if (Number(byIp?.count ?? 0) >= 50) throw new ValidateException('当前网络今日验证码次数已达上限');
-        if (Number(recent?.count ?? 0) >= 20) throw new ValidateException('短信服务当前繁忙，请稍后再试');
-        if (latest && timestamp - latest.time < 60) throw new ValidateException('验证码发送过于频繁，请稍后再试');
+        const timestamp = await reserveAdminSms(tx, number, ip, () => this.assertLive(binding, tx, true));
         if (expiresAt <= now()) throw new AuthException('登录已过期', ApiErrorCode.ERR_EXPIRED);
         const [row] = await tx.insert(smsRecord).values({ uid: `admin:${binding.adminId}`, phone: number,
           content: this.auditContent(binding, expiresAt, number, code, templateCode), addTime: timestamp, addIp: ip, template: templateCode, resultcode: 134 }).returning({ id: smsRecord.id });

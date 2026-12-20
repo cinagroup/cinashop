@@ -1,12 +1,13 @@
 import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { adminLoginSmsRequired } from '@/services/admin/AdminLoginSms';
 import { adminPuzzle } from '@/services/auth/LoginPuzzle';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
 
 type C = Context<AppHonoEnv>;
-function validate(c:C) {
+export function validateLoginRequest(c:C) {
   c.header('Cache-Control','private, no-store');
   c.header('Pragma','no-cache');
   c.header('Referrer-Policy','no-referrer');
@@ -19,10 +20,13 @@ function validate(c:C) {
 }
 
 export function loginCaptchaHandlers(puzzle: typeof adminPuzzle) {
+  const validate = validateLoginRequest;
   function enabled(c:C) {
     validate(c);
     const mode = puzzle.mode(c.env);
-    return jsonOk(c,mode==='imageCode' ? {is_captcha:true,captchaType:mode} : {is_captcha:mode!=='off'});
+    const policy = mode==='imageCode' ? {is_captcha:true,captchaType:mode} : {is_captcha:mode!=='off'};
+    return jsonOk(c, puzzle === adminPuzzle && adminLoginSmsRequired(c.env)
+      ? {...policy, system_secure_type: 1} : policy);
   }
   async function challenge(c:C) {
     validate(c);

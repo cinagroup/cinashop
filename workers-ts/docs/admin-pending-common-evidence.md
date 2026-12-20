@@ -10,7 +10,7 @@
 
 | 数量 | 旧动作 | 已知事实与需要补的证据 |
 | ---: | --- | --- |
-| 8 | GET `login/info`、`ajcaptcha`、`captcha_pro`，POST `ajcheck`、`login/secure`、`mobile_login`、`reset_pwd`、`verify` | [旧请求](../test/fixtures/php-admin-source/src/api/common.js)只给出滑块验证的方法和透传参数。已接入登录页展示、滑块、[图片验证码](#平台和供应商登录图片验证码)。独立安全验证、短信绑定账号、重置后的令牌失效范围仍需确认。不能直接复用已登录的个人资料读写，也不能跳过挑战。 |
+| 8 | GET `login/info`、`ajcaptcha`、`captcha_pro`，POST `ajcheck`、`login/secure`、`mobile_login`、`reset_pwd`、`verify` | [旧请求](../test/fixtures/php-admin-source/src/api/common.js)只给出滑块验证的方法和透传参数。已接入登录页展示、滑块、[图片验证码](#平台和供应商登录图片验证码)。已接入[密码和短信双重验证](#后台密码和短信双重验证)。免密登录的号码归属、重置后的令牌失效范围仍需确认。不能直接复用已登录的个人资料读写，也不能跳过挑战。 |
 | 2 | GET `index`、`r` | 旧清单第 51 和 53 行目标为 Test/index 和 Test/rule。方法名称不足以确认响应、可访问环境或已退役。 |
 | 2 | GET `jnotice`、`menusList` | [消息调用](../test/fixtures/php-admin-source/src/api/common.js#L44)是无参数读取，未给出消息分组、已读范围和角色过滤。Common/menusList 与 SystemMenus/menus 的目标不同，缺少可对照的树字段、选项范围和调用方样本。 |
 | 10 | GET `auth`、`check_auth`、`crmeb_copyright`、`crmeb_order/:orderId`、`crmeb_product`、`crmeb_verify`，POST `auth_apply`、`crmeb_login`、`crmeb_order`、`crmeb_pay` | 商业授权与服务商交易缺站点主体、授权范围、服务商订单归属、签名和回执合同。后台登录、公开展示配置、商城订单均不能代替服务商授权。未发起真实请求。 |
@@ -65,5 +65,15 @@
 - 两端各自设置 `ADMIN_LOGIN_CAPTCHA` 或 `SUPPLIER_LOGIN_CAPTCHA`。仅 `imageCode` 启用该方式。`POST /is_captcha` 在本端返回 `is_captcha: true` 和 `captchaType: imageCode`。原有关闭、滑块策略响应保持不变。不能通过客户端选择降级。
 - [签发](../src/controllers/api/v1/AdminLoginCaptchaController.ts)只接受一个小写 UUID v4 查询参数 `clientUid`。拒绝 HEAD、预取、跨站标记、身份覆盖和请求正文。返回 `captchaType`、随机 `token`、原始 PNG 的 Base64 字段 `originalImageBase64` 及 `expires_in: 120`。图像为本地生成的 180 × 52 像素六位数字，允许前导零。禁止缓存，无登录令牌或 Cookie。
 - [验证](../src/services/auth/LoginPuzzle.ts)复用本端的 `POST /ajcheck`，1024 字节内的 JSON 严格包含 `captchaType`、`clientUid`、`token`、`account` 和六位 ASCII 数字字符串 `code`，不传密码。按应用、来源限流，签发和校验各每分钟 12 次。挑战原子取删后再检查格式及答案。Redis 保存带密钥的摘要及过期时间，不保存明文答案。错误答案和过期凭据均须重新获取。
-- 登录证明独立于滑块证明，关联应用、来源、浏览器、随机标识和目标账号。60 秒内经 `X-Login-Captcha` 交给本端密码登录，一次消费。策略切换、存储故障或校验失败均不放行。图片码只增加交互校验，不提供独立的身份因子。未接入 `login/secure` 或短信登录。
+- 登录证明独立于滑块证明，关联应用、来源、浏览器、随机标识和目标账号。60 秒内经 `X-Login-Captcha` 交给本端密码登录，一次消费。策略切换、存储故障或校验失败均不放行。图片码只增加交互校验，不提供独立的身份因子。开启下述双重验证时，在 `login/secure` 消费图片校验凭据。
 - [合成测试](../test/admin-login-captcha-http.test.ts)实跑两个客户端、后台 Pages 转发及 Worker，验证 PNG 解压、前导零、错误与过期、并发、策略切换、应用隔离和账号绑定。使用限流、Redis 与密码服务替身，不访问真实账号。
+
+## 后台密码和短信双重验证
+
+[归档路由与 SystemAdminServices](../audit/admin-profile-source-binding-20261025.json)的 route/admin.php 第 40、42 行分别指向 Login/secure 和 Login/verify。服务的 secure 方法校验账号密码并返回脱敏的 phone 和 secure_key。[安装 SQL](../audit/pc-base-author-source-binding-20261028.json)中 system_secure_type 的说明明确为账号密码加短信验证码。未取得旧管理端控制器的完整报文。新旧客户端需核对以下适配，未沿用按管理员编号生成的固定键，也不在第一步增加登录次数。
+
+* 迁移端由 Worker 绑定 `ADMIN_LOGIN_SMS=required` 显式启用。未设置或 `off` 保留原密码流程，其他值拒绝。未自动读取旧库开关，迁移原先启用双重验证的站点需要同步该策略。策略接口 `POST /adminapi/is_captcha` 开启时另返 `system_secure_type: 1`。[登录页](../../view/admin-ts/src/pages/Login.vue)和[客户端](../../view/admin-ts/src/api/loginSms.ts)只在内存中保留挑战。供应商登录独立。
+* [入口](../src/controllers/api/v1/AdminController.ts)三步均要求 JSON，限制 4096 字节，按来源和账号限流。第一步 `POST /adminapi/login/secure` 只收 account 和 pwd，按当前策略一次消费滑块或图片证明，校验平台管理员密码，返回前三后四的脱敏号码和随机 secure_key。仅限启用、未删除、无关联租户的管理员，需要已绑定手机。挑战 120 秒内有效。
+* `POST /adminapi/verify` 只收 account 和 secure_key。原子取删密码证明，复核绑定，不接受外传手机号。[发送服务](../src/services/admin/AdminLoginSms.ts)复用[短信额度](../src/services/admin/AdminSmsBudget.ts)，在事务内锁定、复核当前身份并写脱敏审计记录。提交后使用已有阿里云签名通道同步发送一次，要求显式配置 ALIYUN_SMS_VERIFICATION_TEMPLATE_CODE 和原有短信服务凭据。服务商接受后记录 100，失败记 130。未确认结果不自动重发。服务商接受不证明用户收到短信，后续缓存故障也无法撤销发送。成功返回 sent 和剩余有效秒数 expires_in。
+* `POST /adminapi/login` 和 `POST /api/admin/login` 同时强制收 account、secure_key、六位字符串 code。两个阶段的证明分开存放，Redis 中仅存 HMAC 摘要及期限，绑定随机键、来源、浏览器、验证码策略、账号、管理员、密码散列和手机。短信码最长 300 秒，一次尝试，错码须重来。通过后才签发后台令牌、记录登录并读取菜单。未提供 `mobile_login` 或 `reset_pwd`，不能凭单一手机号码换取登录令牌。
+* [合成 HTTP 与数据库测试](../test/admin-login-sms-http.test.ts)执行真实 bcrypt、PGlite 查询和短信签名，替换外部 HTTP、Redis 和令牌桶。[登录页面测试](../test/login-image-client.test.ts)覆盖图片码后继续短信、密码清除与最终会话写入。未访问真实账号或发送短信。

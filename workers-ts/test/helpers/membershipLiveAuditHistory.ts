@@ -23,6 +23,7 @@ function stageInputs(stage: string) {
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
+  const smsLogin = 'view/admin-ts/src/api/loginSms.ts';
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
   const cacheClient = 'view/admin-ts/src/api/systemCache.ts';
@@ -38,7 +39,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -59,10 +60,16 @@ function stageInputs(stage: string) {
         gitBlobSha1: '50ecdef643cef2199a661223fa89ac6a4b7ae8a9' });
       continue;
     }
+    if (file === smsLogin) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior SMS login client');
+      verifyMembershipImage(bytes, { bytes: 1263, sha256: '8375e0e7463ace49caf13058fa12143ad0b755cefd6676c0e6e8fdd0b4d6bd73',
+        gitBlobSha1: '0b02b129f55003d835ccff28544e2b2d3f2fd559' });
+      continue;
+    }
     if (file === captchaClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior login puzzle client');
-      verifyMembershipImage(bytes, { bytes: 2413, sha256: '36e2906ab1db280f7b7095460f9591bbed66fb65c6d125483c2ea2e5cd65d0b3',
-        gitBlobSha1: '746e46e5061037f192274e9147412de39fe64a16' });
+      verifyMembershipImage(bytes, { bytes: 2690, sha256: '0fa5b697278dad8b8672d2bca39011fc7e53d40e9702fd57e92b42d2aa8082aa',
+        gitBlobSha1: '2fcce4e7594673574c5ac7d5177fb8aef458745f' });
       continue;
     }
     if (file === routineClient) {

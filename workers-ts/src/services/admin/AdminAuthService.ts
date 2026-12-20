@@ -8,6 +8,8 @@
  *   - login: bcrypt 密码校验 → JWT token (复用 jose, type='admin')
  *   - dashboard: 今日销售额/订单/用户/访问 (4 卡片统计)
  */
+import type { systemAdmin } from "@/models/schema";
+import { AdminLoginSms, adminLoginSmsRequired } from "./AdminLoginSms";
 import type { Container } from "@/lib/di";
 import type { Env } from "@/env";
 import { ValidateException } from "@/utils/errors";
@@ -32,16 +34,22 @@ export class AdminAuthService {
    *   - JWT type='admin', 复用同一 APP_KEY
    *   - token bucket 存 Upstash
    */
-  async login(account: string, password: string): Promise<{
-    token: string;
-    expires_time: number;
-    user_info: Record<string, unknown>;
-    unique_auth: string[];
-    menus: unknown[];
-    logo: string;
-    logo_square: string;
-    version: string;
-  }> {
+  async login(account: string, password: string) {
+    if (adminLoginSmsRequired(this.env)) throw new ValidateException("请完成短信验证");
+    return this.issue(await this.checkPassword(account, password));
+  }
+
+  async secure(account: string, password: string, request: Request) {
+    const sms = new AdminLoginSms(this.container, this.env, request);
+    return sms.begin(await this.checkPassword(account, password));
+  }
+
+  async complete(account: string, key: string, code: string, request: Request) {
+    const sms = new AdminLoginSms(this.container, this.env, request);
+    return this.issue(await sms.consume(account, key, code));
+  }
+
+  private async checkPassword(account: string, password: string) {
     if (!account || !password) throw new ValidateException("请输入账号和密码");
 
     // 平台后台与供应商后台是不同安全域。供应商账号(admin_type=4)
@@ -55,6 +63,10 @@ export class AdminAuthService {
       throw new ValidateException("账号或密码错误");
     }
 
+    return admin;
+  }
+
+  private async issue(admin: typeof systemAdmin.$inferSelect) {
     // JWT (type='admin')
     const { token, exp } = await createToken(admin.id, "admin", md5(admin.pwd), this.env.APP_KEY);
     await setTokenBucket(

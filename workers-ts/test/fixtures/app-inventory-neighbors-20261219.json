@@ -141,15 +141,15 @@
     "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
     "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
     "checkpoint": {
-      "bytes": 27007,
-      "sha256": "ce1e9a2825ebc3c47c693eb592e72b38754ff9be5dc551f877cabf30283468a5",
-      "gitBlobSha1": "8f09c439b16259fb4c821dd3bcbe2de338578448"
+      "bytes": 29030,
+      "sha256": "439e7471a0f987cfec928573de8d4e677d492945743f73305ffea790ccf6401e",
+      "gitBlobSha1": "7d497fbb6dc6c58efa2b6cd25fc25b6ec575f49e"
     },
     "file": "workers-ts/src/controllers/api/v1/AdminController.ts",
     "current": {
-      "bytes": 27007,
-      "sha256": "ce1e9a2825ebc3c47c693eb592e72b38754ff9be5dc551f877cabf30283468a5",
-      "gitBlobSha1": "8f09c439b16259fb4c821dd3bcbe2de338578448"
+      "bytes": 29030,
+      "sha256": "439e7471a0f987cfec928573de8d4e677d492945743f73305ffea790ccf6401e",
+      "gitBlobSha1": "7d497fbb6dc6c58efa2b6cd25fc25b6ec575f49e"
     },
     "predecessor": {
       "bytes": 26811,
@@ -158,12 +158,32 @@
     },
     "inverseEdits": [
       {
-        "offset": 14980,
+        "offset": 391,
+        "afterBytes": 231,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2221,
+        "afterBytes": 29,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2423,
+        "afterBytes": 1411,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4060,
+        "afterBytes": 352,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 17003,
         "afterBytes": 120,
         "beforeUtf8": "    verifiedAdminId(c),\n"
       },
       {
-        "offset": 15525,
+        "offset": 17548,
         "afterBytes": 179,
         "beforeUtf8": "  await mobileOrderOperationService(c).updateRemark(verifiedAdminId(c), body);\n"
       }

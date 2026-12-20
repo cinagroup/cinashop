@@ -346,6 +346,8 @@ for (const path of ['/product/generate_attr/*', '/product/product/:id', '/produc
 }
 // ─── 登录 (无 auth) ─────────────────────────────────────────
 adminapiRoutes.post("/login", AdminController.adminLogin);
+adminapiRoutes.post("/login/secure", privateExactAdminWrite, AdminController.loginSecure);
+adminapiRoutes.post("/verify", privateExactAdminWrite, AdminController.loginVerify);
 adminapiRoutes.get("/login/info", privateExactAdminRead, AdminLoginBranding.info);
 adminapiRoutes.post("/is_captcha", privateExactAdminWrite, AdminLoginCaptcha.enabled);
 adminapiRoutes.get("/captcha_pro", privateExactAdminRead, AdminLoginCaptcha.imageCode);

@@ -16,7 +16,16 @@
         <div class="login-box">
           <img :src="loginLogo" :alt="siteName" class="login-logo" />
           <h1 class="title">{{ siteName }} 管理后台</h1>
-          <el-form :model="form" @keyup.enter="handleLogin">
+          <el-form v-if="sms" @submit.prevent="finishSms">
+            <p role="status">验证码已发送至 {{ sms.phone }}，请在 5 分钟内输入。</p>
+            <el-form-item>
+              <el-input v-model="smsCode" aria-label="六位短信验证码" placeholder="六位短信验证码"
+                :disabled="loading" maxlength="6" inputmode="numeric" autocomplete="one-time-code" size="large" />
+            </el-form-item>
+            <el-button type="primary" native-type="submit" size="large" class="submit-btn" :loading="loading">验证并登录</el-button>
+            <el-button link :disabled="loading" @click="refresh">返回账号登录</el-button>
+          </el-form>
+          <el-form v-else :model="form" @keyup.enter="handleLogin">
             <el-form-item>
               <el-input v-model="form.account" placeholder="账号" size="large" maxlength="64">
                 <template #prefix><el-icon><User /></el-icon></template>
@@ -61,7 +70,7 @@
               :loading="loading"
               @click="handleLogin"
             >
-              登录
+              {{ requireSms ? "验证密码并发送短信" : "登录" }}
             </el-button>
           </el-form>
           <p class="hint">请使用管理员账号登录</p>
@@ -72,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import { sendLoginSms, completeLoginSms } from "@/api/loginSms";
 import { loginCaptchaMode, getPuzzle, verifyPuzzle, type Puzzle } from "@/api/loginCaptcha";
 import { onBeforeUnmount, onMounted, ref, reactive } from "vue";
 import { useRouter } from "vue-router";
@@ -99,6 +109,9 @@ onMounted(async () => {
   }
 });
 
+const requireSms = ref(false);
+const sms = ref<Awaited<ReturnType<typeof sendLoginSms>>>();
+const smsCode = ref("");
 const ready = ref(false);
 const policyError = ref("");
 const puzzle = ref<Puzzle>();
@@ -109,6 +122,8 @@ const { signal } = controller;
 onBeforeUnmount(() => controller.abort());
 let clientUid = "";
 async function refresh() {
+  sms.value = undefined;
+  smsCode.value = "";
   ready.value = false;
   loading.value = true;
   puzzle.value = undefined;
@@ -116,7 +131,7 @@ async function refresh() {
   offset.value = 0;
   policyError.value = "";
   try {
-    const mode = await loginCaptchaMode(signal);
+    const mode = await loginCaptchaMode(signal, enabled => { requireSms.value = enabled; });
     if (mode !== "off") {
       clientUid = crypto.randomUUID();
       puzzle.value = await getPuzzle(clientUid, signal, mode);
@@ -130,6 +145,25 @@ async function refresh() {
 }
 onMounted(refresh);
 
+async function finishSms() {
+  if (!sms.value || loading.value) return;
+  if (!/^\d{6}$/.test(smsCode.value)) return ElMessage.error("请输入六位短信验证码");
+  loading.value = true;
+  try {
+    const result = await completeLoginSms(sms.value.account, sms.value.secure_key, smsCode.value, signal);
+    if (signal.aborted) return;
+    authStore.acceptLogin(result);
+    ElMessage.success("登录成功");
+    router.push("/dashboard");
+  } catch (e) {
+    if (signal.aborted) return;
+    ElMessage.error(e instanceof Error ? e.message : "验证失败，请重新登录");
+    await refresh();
+  } finally {
+    loading.value = false;
+  }
+}
+
 async function handleLogin() {
   if (!ready.value || loading.value) return;
   const { account, pwd } = form;
@@ -138,6 +172,12 @@ async function handleLogin() {
   try {
     const proof = puzzle.value ? await verifyPuzzle(clientUid, puzzle.value.token, account, puzzle.value.captchaType === "imageCode" ? code.value : offset.value, signal) : undefined;
     if (signal.aborted) return;
+    if (requireSms.value) {
+      form.pwd = "";
+      sms.value = await sendLoginSms(account.trim(), pwd, signal, proof);
+      puzzle.value = undefined;
+      return;
+    }
     await authStore.login(account, pwd, proof);
     ElMessage.success("登录成功");
     router.push("/dashboard");

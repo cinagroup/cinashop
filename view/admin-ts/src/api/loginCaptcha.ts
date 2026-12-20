@@ -10,8 +10,12 @@ interface Slider {
 }
 
 export type Puzzle = Slider | LoginImageChallenge;
-export async function loginCaptchaMode(signal: AbortSignal) {
-  return parseLoginCaptchaPolicy(await getData<LoginCaptchaPolicy>(request.post("/is_captcha", {}, { signal })));
+export async function loginCaptchaMode(signal: AbortSignal, sms?: (enabled: boolean) => void) {
+  const policy = await getData<LoginCaptchaPolicy & {system_secure_type?: number}>(request.post("/is_captcha", {}, { signal }));
+  const mode = parseLoginCaptchaPolicy(policy);
+  if (policy.system_secure_type !== undefined && policy.system_secure_type !== 1) throw Error("登录验证配置无效");
+  sms?.(policy.system_secure_type === 1);
+  return mode;
 }
 export async function captchaEnabled(signal: AbortSignal) {
   return (await loginCaptchaMode(signal)) !== "off";

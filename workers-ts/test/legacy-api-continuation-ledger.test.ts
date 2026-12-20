@@ -356,6 +356,18 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[2135].trim()).toBe("Route::get('backup/file_list', 'v1.system.SystemDatabackup/fileList')->option(['real_name' => '数据库备份记录']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/backup/file_list'))
     .toMatchObject({line:2136, target:'v1.system.SystemDatabackup/fileList'});
+  const service = JSON.parse(decoder.decode(read('audit/admin-profile-source-binding-20261025.json')))
+    .PHP_sources.find((entry: { file: string }) => entry.file === 'app/services/system/admin/SystemAdminServices.php');
+  expect(sha(Buffer.from(service.raw_utf8))).toBe('968cde386e8c74721de5ab32bf860dbadd16c60d0ed5a87652fb7f12322c9998');
+  const secure = service.raw_utf8.split('\n').slice(111,124).join('\n');
+  expect(secure).toContain('verifyLogin($account, $password, false, 1, true)');
+  expect(secure).toContain("compact('phone', 'secure_key')");
+  for (const [line,path,target,label,handler] of [
+    [40,'login/secure','secure','登录安全验证','loginSecure'],[42,'verify','verify','获取短信验证码','loginVerify'],
+  ] as const) {
+    expect(lines[line-1].trim()).toBe(`Route::post('${path}', 'Login/${target}')->option(['real_name' => '${label}']);`);
+    expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/'+path]).toBe('AdminController.'+handler);
+  }
   expect(lines[47].trim()).toBe("Route::get('captcha_pro', 'Login/captcha')->name('')->option(['real_name' => '获取验证码']);");
   expect(routes.admin.filter(row=>row.path==='/adminapi/captcha_pro' && row.method==='GET')).toMatchObject([{line:48,target:'Login/captcha'}]);
   expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/captcha_pro']).toBe('AdminLoginCaptcha.imageCode');
