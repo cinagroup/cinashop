@@ -108,3 +108,33 @@ it('restores the accepted withdrawal source through the migration merge checkpoi
   expect(createHash('sha256').update(readCheckpointAcceptedAuthorView(path)).digest('hex'))
     .toBe('727f749ca2dc7467149d92f61d27c99a9b9007b9eace334a60fd87b3bcf75f07');
 });
+
+it('binds only the five review sync additions in the supplier route chunk to the original App runner',()=>{
+  const file='workers-ts/src/services/MigrationService.ts', path=resolve(root,file);
+  const native=Buffer.from(readFileSync(path)), accepted=Buffer.from(readCheckpointAcceptedAuthorView(path));
+  const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
+  const project=(live:Uint8Array,checkpoint:Uint8Array,start=3008)=>
+    projectAppObservedUnchangedDigest(file,start,live,checkpoint,original);
+  expect(accepted.equals(native)).toBe(true);
+  const lines=native.toString('utf8').split('\n');
+  const additions=[
+    [1,["import { REVIEW_COMMUNITY_SYNC_SQL } from '@/migrations/reviewCommunitySync';",
+      "import { runReviewCommunitySync } from '@/migrations/runReviewCommunitySync';"]],
+    [121,['  reviewCommunitySyncSqlForVerification(): string { return this.migration_0185(); }','']],
+    [628,['      this.migration_0185(),']],
+    [633,['        if (i === 185) {','          await runReviewCommunitySync(this.container.db);',
+      "          executed.push('0185');",'          continue;','        }']],
+    [8941,['  private migration_0185(): string { return REVIEW_COMMUNITY_SYNC_SQL; }']],
+  ] as const;
+  for (const [line,inserted] of [...additions].reverse()) {
+    expect(lines.splice(line-1,inserted.length)).toEqual(inserted);
+  }
+  const before=Buffer.from(lines.join('\n'));
+  expect(Object.entries(original.observed_unchanged)[3014]).toEqual([file,digest(before)]);
+  expect(project(native,accepted)).toBe(digest(before));
+  expect(()=>project(native,accepted,3040)).toThrow('file not in exact chunk scope');
+  expect(()=>project(native,before)).toThrow('native and checkpoint images differ');
+  for(const bad of [before,Buffer.from(native.toString().replace('i === 185','i === 184')),native.subarray(1),
+      Buffer.concat([native,Buffer.from('\n')])])
+    expect(()=>project(bad,bad)).toThrow('complete current source differs');
+});

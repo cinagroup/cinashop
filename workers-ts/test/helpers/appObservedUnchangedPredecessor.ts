@@ -275,6 +275,23 @@ if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
  ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[283,331,385,414,424,493,508,548,552,970,972,986,1020,1022,1041,1043,1819,1823,1826,1849,1855,1975,2188,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,3012,3021,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3565,3622,3635,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3753,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
  throw Error('App legacy operations historical scope differs');
+// Supplier routes share chunk 3008 with the migration runner. Only the five
+// insertions for review sync 0185 (52de0780) separate it from d715da71.
+const reviewMigration:ObservedByteEdits=immutable({
+ file:'workers-ts/src/services/MigrationService.ts',index:3014,chunkStart:3008,
+ chunkEntriesSha256:'0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8',
+ current:{bytes:377609,sha256:'4500cf83290516f98d19b4969b8dc369230349b809ac217273a86034fee07d1f',
+  gitBlobSha1:'81258b0cd78a67c55ee7f58a07f4e472fb7c6f14'},
+ predecessor:{bytes:377119,sha256:'51901b6072d17bf3c5649d2d3ad96e11b215d1332fc33029c942c838a1613290',
+  gitBlobSha1:'e33a8cb0d1e3f3db493fda33fbe7268b937678fe'},
+ inverseEdits:[
+  {offset:0,afterBytes:156,beforeUtf8:''},
+  {offset:9698,afterBytes:85,beforeUtf8:''},
+  {offset:25936,afterBytes:29,beforeUtf8:''},
+  {offset:26035,afterBytes:147,beforeUtf8:''},
+  {offset:377368,afterBytes:73,beforeUtf8:''},
+ ],
+});
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -283,7 +300,8 @@ const editedMember = (file:string,chunkStart:number) =>
  ?? categoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? neighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? orderMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
- ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart);
+ ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? (file===reviewMigration.file && chunkStart===reviewMigration.chunkStart ? reviewMigration : undefined);
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
@@ -416,6 +434,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  const reviewed=edited??cityManifest??reviewedCityTimestamp??config??source;
  if(reviewed){
   const label=source?'historical input':config?'runner config':edited===menuService?'user center menu':
+    edited===reviewMigration?'review migration':
     edited && inventoryMembers.some(row=>row===edited)?'inventory neighbor':
     edited && categoryMembers.some(row=>row===edited)?'category neighbor':
     edited && neighbors.some(row=>row===edited)?'chunk 3520':
