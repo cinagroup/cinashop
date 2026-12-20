@@ -4,6 +4,8 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
   { path: '/adminapi/notify/sms/temp', group: 'notification', key: 'sms_template_apply.manage', label: '申请通知短信模板', method: 'POST' },
+  { path: '/adminapi/serve/sms/open', group: 'notification', key: 'serve_sms_open.manage', label: '开通一号通短信服务', method: 'GET' },
+  { path: '/adminapi/serve/sms/sign', group: 'notification', key: 'serve_sms_sign.manage', label: '修改一号通短信签名', method: 'PUT' },
   { path: '/adminapi/serve/sms/apply', group: 'notification', key: 'serve_sms_apply.manage', label: '申请一号通短信模板', method: 'POST' },
   { path: '/adminapi/agent/promoter/mode/:type', group: 'distribution', key: 'promoter_mode.view', label: '查看推广员已发布的推广方式' },
   { path: '/adminapi/download', group: 'attachment', key: 'attachment_download.view', label: '下载平台素材中心原图' },
@@ -427,6 +429,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
   ['/adminapi/notify/sms/temp', ['POST', 'sms_template_apply.manage']],
+  ['/adminapi/serve/sms/sign', ['PUT', 'serve_sms_sign.manage']],
   ['/adminapi/serve/sms/apply', ['POST', 'serve_sms_apply.manage']],
   ['/adminapi/setting/notification/save', ['POST', 'notification.manage']],
   ['/adminapi/app/routine/download', ['POST', 'routine_package_download.manage']],
@@ -617,6 +620,7 @@ export function legacyReportPermission(method: string, path: string): string | n
     return method.toUpperCase()==='GET' && (id===':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id)<=2147483647))
       ? 'timer_delete.manage' : null;
   }
+  if (path === '/adminapi/serve/sms/open') return method.toUpperCase() === 'GET' ? 'serve_sms_open.manage' : null;
   if (path === '/adminapi/serve/open') return method.toUpperCase() === 'GET' ? 'serve_open.manage' : null;
   if (path === '/adminapi/system/refresh_cache/log') return method.toUpperCase() === 'GET' ? 'system_log_archive.manage' : null;
   if (path === '/adminapi/system/hot_product_stock') return method.toUpperCase() === 'POST' ? 'marketing_stock_warm.manage' : null;

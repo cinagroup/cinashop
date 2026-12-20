@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 965536, sha256: '80ffef0f8be7f1cea7180272a5f296a44f4197aa2fb710f356c8660b03353ad0',
-    gitBlobSha1: '991bc0a2ebc4d449b3977fdca2e8bb4cc3a2fc55',
+    bytes: 966656, sha256: '33efb5beac1bfe0534ec23cc8a1ebba3bf50479723e2706766f3bdc59a7a8eee',
+    gitBlobSha1: '50eced75e07c097579ce5fc4f3b640fb89dc4192',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 965536, sha256: 'ba0890416fb6f906009ca296dbf478ddb2712571f8d62a95b0e1ea079103ac44',
-    gitBlobSha1: '37ffe48e3198b2b1c0f6e9daac9c79d10d2f29e7',
+    bytes: 966656, sha256: '7f8b8d389d4852da82df1228b7b4509f19e8d1e5391776ec8bed7076b568a176',
+    gitBlobSha1: '19b5e9ceb35a212e902b447d8cc2a5e2a14112e6',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 965536, sha256: 'e7f2777bfd283675082406ca1615a4953cfc86f46f60e58ac3dc82df3e84efe6',
-    gitBlobSha1: '72cac6223dee008087bf48e5baa8c0860cf0f63b',
+    bytes: 966656, sha256: 'd5a1b16eac6a445c596ba1e1b63fd0426239ca391796c957c6c695ae8a348bbd',
+    gitBlobSha1: 'e9214a311ae571cecb69c66e12c7f5f948f86f57',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,24 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 965536, sha256: 'e4d87b21d6a1a33b4134597cb9f4f2751d88e75c35d3fff936bf5ed56ed57060',
-    gitBlobSha1: '5f72a155da6fb64efe2037872071b7ae72b3819e',
+    bytes: 966656, sha256: '1df47c6af0c18320198f5853d5dd5faf124f330e596f279cdcaabc82e82f0e44',
+    gitBlobSha1: '36a6884ca20a2386580ce66ae8fd7b1b0bf7b695',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const smsSettingClient='view/admin-ts/src/api/onePassSmsSettings.ts';
+  const smsSettingCalls=[
+    {method:'GET',path:'/serve/sms/open',source:smsSettingClient,line:23,registered:true,matchedRoute:'/serve/sms/open',
+      matchedHandler:'AdminSmsSettings.open',availability:'executable'},
+    {method:'PUT',path:'/serve/sms/sign',source:smsSettingClient,line:24,registered:true,matchedRoute:'/serve/sms/sign',
+      matchedHandler:'AdminSmsSettings.sign',availability:'executable'},
+  ];
+  const smsSettingSources=report.frontendSources.filter(row=>row.file===smsSettingClient);
+  if(smsSettingSources.length!==1 || smsSettingSources[0].sha256!=='26031706be0a52b82241fc9635ea1d27d66c279380449c46b52465da327d850c'
+    || JSON.stringify(report.calls.filter(row=>row.source===smsSettingClient))!==JSON.stringify(smsSettingCalls))
+    throw Error('SMS settings calls differ');
+  report.calls=report.calls.filter(row=>row.source!==smsSettingClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==smsSettingClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=2;
   const activationClient='view/admin-ts/src/api/onePassActivation.ts';
   const activationCalls=[
     {method:'GET',path:'/serve/open',source:activationClient,line:10,registered:true,matchedRoute:'/serve/open',

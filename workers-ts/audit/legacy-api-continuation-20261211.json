@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "7258b83417db08214d21558f4f0a08c72b8c75948cdd1c05a37defb25911e754",
+  "adminRoutesSha256": "174c8fb58bcb3a4e2da6e229a5391a16ba532005bde7b8a153afc451810fba3d",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3783,
-    "matched": 1824,
-    "executableMatched": 1803,
+    "ts": 3785,
+    "matched": 1826,
+    "executableMatched": 1805,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 64
+    "actionableMissing": 62
   },
   "adminClient": {
-    "callSites": 951,
-    "pathVariants": 989,
-    "registered": 989,
-    "executable": 989,
+    "callSites": 953,
+    "pathVariants": 991,
+    "registered": 991,
+    "executable": 991,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1838,
-        "matched": 1101,
-        "executableMatched": 1086,
+        "ts": 1840,
+        "matched": 1103,
+        "executableMatched": 1088,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 52
+        "actionableMissing": 50
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -367,6 +367,7 @@
         "GET /adminapi/serve/open": "AdminOnePassActivation.open",
         "GET /adminapi/serve/record": "AdminServeExpress.records",
         "GET /adminapi/serve/sms/apply_record": "AdminOnePassSms.applications",
+        "GET /adminapi/serve/sms/open": "AdminSmsSettings.open",
         "GET /adminapi/serve/sms/temps": "AdminOnePassSms.templates",
         "GET /adminapi/setting/admin/logout": "AdminLegacyLogout.logout",
         "GET /adminapi/setting/city/:id/edit": "AdminCityDefinition.edit",
@@ -688,6 +689,7 @@
         "PUT /adminapi/product/product/set_show/:id/:is_show": "AdminLegacyProductSelection.setShow",
         "PUT /adminapi/refund/refund/:id": "AdminLegacyRefundDecision.platform",
         "PUT /adminapi/refund/remark/:id": "AdminLegacyRemark.refund",
+        "PUT /adminapi/serve/sms/sign": "AdminSmsSettings.sign",
         "PUT /adminapi/setting/config/:id": "AdminLegacyConfigDefinition.update",
         "PUT /adminapi/setting/config/set_status/:id/:status": "AdminLegacyConfigDefinition.status",
         "PUT /adminapi/setting/config/storage/status/:id": "AdminStorageHistory.status",
@@ -767,7 +769,6 @@
         "GET /adminapi/notify/sms/logout",
         "GET /adminapi/notify/sms/price",
         "GET /adminapi/notify/sms/public_temp",
-        "GET /adminapi/serve/sms/open",
         "GET /adminapi/serve/sms_config/edit_basics",
         "GET /adminapi/setting/group_data/:id",
         "GET /adminapi/setting/order_data/:id",
@@ -803,7 +804,6 @@
         "POST /adminapi/serve/update_phone",
         "POST /adminapi/user/user_level/save_task",
         "PUT /adminapi/finance/extract/:id",
-        "PUT /adminapi/serve/sms/sign",
         "PUT /adminapi/user/user_level/set_task/:id",
         "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
         "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
@@ -844,7 +844,6 @@
           "GET /adminapi/notify/sms/logout",
           "GET /adminapi/notify/sms/price",
           "GET /adminapi/notify/sms/public_temp",
-          "GET /adminapi/serve/sms/open",
           "GET /adminapi/serve/sms_config/edit_basics",
           "GET /adminapi/system/clear/:type",
           "POST /adminapi/notify/sms/captcha",
@@ -859,8 +858,7 @@
           "POST /adminapi/serve/pay_meal",
           "POST /adminapi/serve/register",
           "POST /adminapi/serve/sms_config/save_basics",
-          "POST /adminapi/serve/update_phone",
-          "PUT /adminapi/serve/sms/sign"
+          "POST /adminapi/serve/update_phone"
         ],
         "admin-pending-fulfillment-evidence.md": [
           "GET /adminapi/supplier/order/offline_scan",

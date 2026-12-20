@@ -106,3 +106,13 @@
 - 两处提交共享 `system_log` 中的意向与受理记录。按账号和规范化申请内容计算带密钥摘要，正文、令牌和凭据不写入操作日志。管理员权限事务串行决定是否允许发送，远端调用不占数据库事务。同人同号同内容有受理记录时直接回放。换人、换号提交相同内容或同号异参均拒绝。密钥轮换会改变摘要，轮换前须核对未决申请。相同内容即便审核不通过也不会自动重提。
 - 远端失败、结果不明、受理后权限变化或回执无法提交时保留意向，需人工核验，当前没有自动补发或清除意向的入口。[后台组件](../../view/admin-ts/src/components/OnePassSmsApplication.vue)保留本次页面会话中的编号，支持只读分页核对。切换会话、撤权或离开页面后清空正文和记录。重新载入页面不会恢复草稿。
 - [隔离 HTTP 测试](../test/admin-sms-application-http.test.ts)及[页面测试](../test/admin-sms-application-frontend.test.ts)使用合成身份和服务替身，不提交真实模板或发送短信。
+
+## 开通短信服务和修改签名
+
+[已签入的 1705、1709 两条路由](../audit/legacy-route-authority.json#L11012)及 [setting.js 第 85、770 行](../audit/express-author-source-binding-20261026.json)分别为 GET `/adminapi/serve/sms/open` 和 PUT `/adminapi/serve/sms/sign`。[公开控制器与驱动对照](admin-legacy-v4-crosscheck.md#服务开通相邻操作的证据)补足 sign、phone、code 与上游 verify_code 的对应关系。没有调用真实服务商。
+
+- [处理器](../src/controllers/api/v1/AdminSmsSettingsController.ts)要求平台管理员有 notification.manage、sms_account.view，另需 serve_sms_open.manage 或 serve_sms_sign.manage。两项独立，数字菜单、模板提交和物流开通均不能代替。开通只接受 sign 查询。改签只接受 JSON 或 URL 编码表单中的 sign、phone、code，最多 2048 字节。手机号须匹配专用短信账号，验证码使用 4 至 8 位数字字符串并保留前导零。签名限 2 至 32 个字符，须含字母或汉字，不带签名括号和手机号。这些输入限制是迁移约定。
+- 两种操作都要求带小写 UUID v4 的 `Idempotency-Key`。`X-Admin-Confirmed` 分别为 `sms-open`、`sms-sign`。在确认值后追加 `-check` 时只核对已记录的同人、同编号、同操作及同签名，改签只提交 sign。核对不会重发原操作。HEAD 在鉴权前返回 405。
+- [专用短信服务](../src/services/notification/OnePassSmsSettings.ts)使用短信应用凭据及预期账号，开通前用该应用的 user/info 核实账号和 sms.open，要求返回的账号与配置手机号一致。如已开通且签名不同，改走改签。改签前后及开通后查询 [短信服务状态](https://api.crmeb.com/docs/短信服务/API/获取短信账号信息.html)。目标签名须与回查值相符，兼容服务商添加的 〖〗 或 【】。响应仅含 request_id、正常账号状态 status=1 和签名状态 sign_status，0 表示审核中，1 表示通过。这些是新增回执约定。开通前的平台账号绑定方式未做真实服务商联测。
+- 提交前将意向写入 system_log，使用带密钥的账号与操作摘要。验证码不进入摘要、日志、查询或返回值。开通与改签共同检查账号最新意向和版本，拒绝换入口或换编号重发未决变更。外部请求不占用数据库事务，核对成功后再次校验权限并记入结果。服务拒绝、返回不明或本地回执失败时保留意向，无法通过原编号回查确认的需人工核验。修改 APP_KEY 前须复核未决请求。
+- [通知中心](../../view/admin-ts/src/components/OnePassSmsSettings.vue)要求主动确认，提交后清空手机号及验证码，自动切到只核对状态的模式。可手工输入原签名与请求编号进行核对。签名是旧 GET 的查询字段，不能用于传输敏感信息。[页面测试](../test/admin-sms-settings-frontend.test.ts)和[HTTP 测试](../test/admin-sms-settings-http.test.ts)只使用合成数据。
