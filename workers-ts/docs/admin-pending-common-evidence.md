@@ -16,7 +16,7 @@
 | 10 | GET `auth`、`check_auth`、`crmeb_copyright`、`crmeb_order/:orderId`、`crmeb_product`、`crmeb_verify`，POST `auth_apply`、`crmeb_login`、`crmeb_order`、`crmeb_pay` | 商业授权与服务商交易缺站点主体、授权范围、服务商订单归属、签名和回执合同。后台登录、公开展示配置、商城订单均不能代替服务商授权。未发起真实请求。 |
 | 1 | POST `copyright` | 展示键已确认，写入涉及的授权条件、允许字段、图片归属、缓存失效与审计尚待确认。 |
 | 2 | GET `download`、`backup/download` | 第 174 批接入[一次性下载加密备份](admin-database-catalog.md#下载已批准的加密分卷)，限独立归档授权指定的平台管理员。通用 download 的文件来源、归属及有效期未定，仍未开放任意路径或远端地址。 |
-| 5 | DELETE `live/goods/del/:id`，POST `live/goods/add`、`live/goods/create`、`live/room/add`、`live/room/add_goods` | [直播服务](../src/services/wechat/WechatLiveService.ts)已有房间、商品和主播同步及本地可见性操作。第 176 批接入[直播商品重新提审与撤回](admin-live-goods-review.md)。首次提交、创建与删除、房间挂载仍缺归属、回执及失败处理合同。 |
+| 3 | POST `live/goods/add`、`live/goods/create`、`live/room/add` | [直播服务](../src/services/wechat/WechatLiveService.ts)已有房间、商品和主播同步及本地可见性操作。第 176 批接入[直播商品重新提审与撤回](admin-live-goods-review.md)。第 177 批接入[微信商品删除与直播间导入](admin-live-goods-review.md#删除和导入直播商品)。生成商品、添加或修改商品、创建直播间仍缺素材、归属、回执及失败处理合同。 |
 | 5 | GET `work/channel/cate/create`、`work/channel/cate/:id/edit`，POST `work/channel/cate`，PUT 和 DELETE `work/channel/cate/:id` | [渠道目录守卫](../test/enterprise-wechat-channel-catalog.test.ts#L104)与[旧入口测试](../test/admin-purchased-label-alias.test.ts#L67)保留目录读取及未开放操作的约束。缺少分类归属、重名、引用中删除与表单提交合同。 |
 | 3 | POST `work/channel/code`、`work/client/count`、`work/group_template_chat` | 第六十八批接入[历史客户计数](admin-legacy-work-client-count.md)。[企业微信目录](admin-legacy-work-directory.md)能核验已有对象。渠道码创建和群发仍需企业主体、统计范围、可见成员、外部请求或回执去重等各自的证据。 |
 

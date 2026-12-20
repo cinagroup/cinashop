@@ -19,6 +19,23 @@
 
 [审核服务](../src/services/admin/AdminLiveGoodsReview.ts)在管理权限写屏障内复核凭据版本、授权和商品行，先提交 `system_log` 中的 `live_review_intent`，再由该次请求在事务外发送一次 POST。路径记录微信商品号和请求编号，摘要绑定账号、操作和各编号。第二个事务重新复核上述条件，并将审核状态和 `live_review_ack` 一同写入并回读。日志不保存原始商品、访问令牌、密钥或上游响应。
 
-两类操作记录须一起长期保留，不得清理或按时间自动解锁。请求中断、上游拒绝、回执异常、权限或商品变化、第二次事务失败均可能留下单独的发送记录。此时同商品两种操作、不同管理员和新编号都不能重发，返回 409。需按账号、微信商品号、审核单和请求编号人工核对微信与本地记录。当前没有自动补发或解除待核对状态的入口。首次提审、驳回后编辑、新建与删除商品、创建直播间和挂载商品尚未接入。
+两类操作记录须一起长期保留，不得清理或按时间自动解锁。请求中断、上游拒绝、回执异常、权限或商品变化、第二次事务失败均可能留下单独的发送记录。此时同商品两种操作、不同管理员和新编号都不能重发，返回 409。需按账号、微信商品号、审核单和请求编号人工核对微信与本地记录。当前没有自动补发或解除待核对状态的入口。首次提审、驳回后编辑、新建商品和创建直播间尚未接入。删除和导入见下节。
 
 [隔离 HTTP 联测](../test/admin-live-goods-review-http.test.ts)使用合成数据库、真实路由和模拟上游，覆盖 Vue 确认、访问控制、发送前后变化、损坏回执、重入和回滚。
+
+## 删除和导入直播商品
+
+[Admin 路由原文](../audit/pc-base-author-source-binding-20261028.json)第 812、824 行分别为 `LiveGoods/delete` 和 `LiveRoom/addGoods`。微信侧采用公开存档中的[删除商品](https://www.xbcit.com/docs/d07478wql393.html)、[导入商品](https://www.xbcit.com/docs/44jlelk9d8b7.html)、[商品库查询](https://www.xbcit.com/docs/60l074ijwxj0.html)和[直播间列表](https://www.xbcit.com/docs/7het86998d0j.html)协议。未取得完整旧控制器与请求样本，下列请求和回执是本次迁移定义的兼容合同。验证使用模拟微信回复，未调用真实微信服务。
+
+[后台页面](../../view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue)和[请求客户端](../../view/admin-ts/src/api/liveCatalog.ts)以当前管理员会话为准。两项操作均要求同源确认、唯一 Bearer、无查询参数、UUID v4 请求号和独立权限。仅限平台超级管理员或具备 `live_broadcast.manage` 及对应专项权限的平台管理员。审核权限、数字菜单和查看权均不能代替专项权限。小程序归属仍须与 `LIVE_GOODS_REVIEW_APP_ID` 一致。
+
+| 路径 | 专项权限 | 操作范围 |
+| --- | --- | --- |
+| DELETE `/adminapi/live/goods/del/:id` | `live_goods_delete.manage` | 商品详情明确告知会从微信商品库及所有直播间永久移除。无请求体。确认头为 `live-delete:本地ID:微信商品号:审核单号:状态:all-rooms:请求号`。 |
+| POST `/adminapi/live/room/add_goods` | `live_room_goods.manage` | 在直播间详情按名称或编号选择已过审商品。JSON 包含本地房间 `id`、微信 `room_id` 和 `goods` 数组，每项仅含本地 `id`、`goods_id` 和 `audit_id`。确认头按顺序为 `live-import:本地房间ID:微信房间号:本地商品ID/微信商品号/审核单号:请求号`，多件商品用冒号分隔。 |
+
+[处理器](../src/controllers/api/v1/AdminLiveCatalogController.ts)拒绝重复键、超过 4 KiB 的正文、空批次、超过 20 件的批次、重复本地或微信编号。审核单号可为历史值 0。[服务](../src/services/admin/AdminLiveCatalog.ts)核对商品归属、名称、链接、审核状态与编号。导入仅允许未开始或直播中的开放货架，核对房间复合主键与微信房间号均唯一。微信列表最多查 10 页，每页 20 间，合计限时 15 秒，无法匹配名称、起止时间、状态或已上架时拒绝整批。单一房间或商品的本地关联核对上限为 5000 条。
+
+发送前记录每件商品的意图，导入还要记录房间意图。与审核共用[操作记录](../src/services/admin/AdminLiveDispatch.ts)，按完整请求路径核对未完成项，孤立回执不能抵消另一笔待核对操作。发送记录与回执的管理员、请求方法和摘要必须一致，审核回执还须携带有效的审核单号。更换请求号也不能绕过校验。微信成功后重新锁定并核验本地快照。删除只隐藏并标记本地直播商品、移除关联，不改商城原商品或其他商品。导入只插入已确认的关联，拒绝已存在的关联，保留其他记录。两项操作的本地业务写入和回执原子提交。回执返回请求号、操作和商品标识，删除另含 `deleted`，导入另含两种房间编号。中断、拒绝、无法确认和本地回滚时需要人工核对，不自动重发。
+
+默认 Admin 已可读取、删除关联。导入还要求 `live_room_goods` 的 INSERT 权限，发请求前检查。仅在显式声明 [ADMIN_LIVE_ROOM_GOODS](../src/migrations/adminLiveRoomGoods.ts) 时，当前 Admin 连接审计才接受这个增量。未改变 App、历史或默认授权配置，未在实际数据库授予权限。[权限测试](../test/admin-live-room-goods-privilege.test.ts)与[隔离联测](../test/admin-live-catalog-http.test.ts)覆盖账户边界、数据库结构变化、同源确认、页面交互、重复请求、并发、外部回执与回滚。

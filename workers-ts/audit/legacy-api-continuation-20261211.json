@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "6aff57784cd7f1f2e022ea1bbb8c82cc1e6ac4abc5c254427ebd1521b3957970",
+  "adminRoutesSha256": "3b3cbb1adef714b3e2d2745d1ce39a8aebddcf5b74fb7aad1b07aa614388f646",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3716,
-    "matched": 1759,
-    "executableMatched": 1738,
+    "ts": 3718,
+    "matched": 1761,
+    "executableMatched": 1740,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 129
+    "actionableMissing": 127
   },
   "adminClient": {
-    "callSites": 881,
-    "pathVariants": 919,
-    "registered": 919,
-    "executable": 919,
+    "callSites": 883,
+    "pathVariants": 921,
+    "registered": 921,
+    "executable": 921,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1775,
-        "matched": 1038,
-        "executableMatched": 1023,
+        "ts": 1777,
+        "matched": 1040,
+        "executableMatched": 1025,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 115
+        "actionableMissing": 113
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -118,6 +118,7 @@
         "DELETE /adminapi/cms/category/:id": "AdminArticle.legacyRemoveCategory",
         "DELETE /adminapi/cms/cms/:id": "AdminArticle.legacyRemove",
         "DELETE /adminapi/diy/del/:id": "AdminLegacyDiyDelete.remove",
+        "DELETE /adminapi/live/goods/del/:id": "AdminLiveCatalog.remove",
         "DELETE /adminapi/marketing/activity_background/del/:id": "AdminDecorativeWrite.backgroundDelete",
         "DELETE /adminapi/marketing/activity_frame/del/:id": "AdminDecorativeWrite.frameDelete",
         "DELETE /adminapi/marketing/bargain/:id": "AdminBargainWrite.remove",
@@ -516,6 +517,7 @@
         "POST /adminapi/file/online/upload": "AdminOnlineImage.upload",
         "POST /adminapi/file/scan/upload": "AdminScan.upload",
         "POST /adminapi/finance/flow/set_mark/:id": "AdminLegacyLedger.mark",
+        "POST /adminapi/live/room/add_goods": "AdminLiveCatalog.importGoods",
         "POST /adminapi/login/secure": "AdminController.loginSecure",
         "POST /adminapi/marketing/activity_background/save/:id": "AdminDecorativeWrite.backgroundSave",
         "POST /adminapi/marketing/activity_frame/save/:id": "AdminDecorativeWrite.frameSave",
@@ -699,7 +701,6 @@
       ],
       "actionableRemaining": [
         "DELETE /adminapi/finance/recharge/:id",
-        "DELETE /adminapi/live/goods/del/:id",
         "DELETE /adminapi/order/delivery_order/:id",
         "DELETE /adminapi/product/product/thorough/:id",
         "DELETE /adminapi/system/backup/del_file",
@@ -765,7 +766,6 @@
         "POST /adminapi/live/goods/add",
         "POST /adminapi/live/goods/create",
         "POST /adminapi/live/room/add",
-        "POST /adminapi/live/room/add_goods",
         "POST /adminapi/marketing/point_record/remark/:id",
         "POST /adminapi/mobile_login",
         "POST /adminapi/notify/sms/captcha",
@@ -860,31 +860,6 @@
         "admin-recharge-legacy-reads.md": [
           "DELETE /adminapi/finance/recharge/:id"
         ],
-        "admin-pending-common-evidence.md": [
-          "DELETE /adminapi/live/goods/del/:id",
-          "GET /adminapi/auth",
-          "GET /adminapi/check_auth",
-          "GET /adminapi/crmeb_copyright",
-          "GET /adminapi/crmeb_order/:orderId",
-          "GET /adminapi/crmeb_product",
-          "GET /adminapi/crmeb_verify",
-          "GET /adminapi/download",
-          "GET /adminapi/index",
-          "GET /adminapi/r",
-          "POST /adminapi/auth_apply",
-          "POST /adminapi/copyright",
-          "POST /adminapi/crmeb_login",
-          "POST /adminapi/crmeb_order",
-          "POST /adminapi/crmeb_pay",
-          "POST /adminapi/live/goods/add",
-          "POST /adminapi/live/goods/create",
-          "POST /adminapi/live/room/add",
-          "POST /adminapi/live/room/add_goods",
-          "POST /adminapi/mobile_login",
-          "POST /adminapi/reset_pwd",
-          "POST /adminapi/work/channel/code",
-          "POST /adminapi/work/group_template_chat"
-        ],
         "admin-pending-fulfillment-evidence.md": [
           "DELETE /adminapi/order/delivery_order/:id",
           "GET /adminapi/order/delivery_order/cancelForm/:id",
@@ -942,6 +917,29 @@
           "PUT /adminapi/system/backup/backup",
           "PUT /adminapi/system/backup/optimize",
           "PUT /adminapi/system/backup/repair"
+        ],
+        "admin-pending-common-evidence.md": [
+          "GET /adminapi/auth",
+          "GET /adminapi/check_auth",
+          "GET /adminapi/crmeb_copyright",
+          "GET /adminapi/crmeb_order/:orderId",
+          "GET /adminapi/crmeb_product",
+          "GET /adminapi/crmeb_verify",
+          "GET /adminapi/download",
+          "GET /adminapi/index",
+          "GET /adminapi/r",
+          "POST /adminapi/auth_apply",
+          "POST /adminapi/copyright",
+          "POST /adminapi/crmeb_login",
+          "POST /adminapi/crmeb_order",
+          "POST /adminapi/crmeb_pay",
+          "POST /adminapi/live/goods/add",
+          "POST /adminapi/live/goods/create",
+          "POST /adminapi/live/room/add",
+          "POST /adminapi/mobile_login",
+          "POST /adminapi/reset_pwd",
+          "POST /adminapi/work/channel/code",
+          "POST /adminapi/work/group_template_chat"
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",

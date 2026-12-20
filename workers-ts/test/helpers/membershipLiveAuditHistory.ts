@@ -23,6 +23,7 @@ function stageInputs(stage: string) {
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
+  const liveFile = 'view/admin-ts/src/api/liveCatalog.ts';
   const reviewFile = 'view/admin-ts/src/api/liveGoodsReview.ts';
   const statusFile = 'view/admin-ts/src/api/storageStatus.ts';
   const backupDownload = 'view/admin-ts/src/api/backupDownload.ts';
@@ -45,7 +46,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -64,6 +65,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior reply code client');
       verifyMembershipImage(bytes, { bytes: 1279, sha256: 'b9367081d202c54de93292abf2ae5c02cbd83ff1d1bc23a36dfa5a3f4489b2b4',
         gitBlobSha1: '50ecdef643cef2199a661223fa89ac6a4b7ae8a9' });
+      continue;
+    }
+    if (file === liveFile) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior live catalogue writer');
+      verifyMembershipImage(bytes, { bytes: 2795, sha256: 'f5d7596be9aa71a6bdf40c2d71dbc8daae8ded97cbba0e52d1834ed466829eb7',
+        gitBlobSha1: '0d4fee74d158476eb6169dcdebed01bd4af33cae' });
       continue;
     }
     if (file === reviewFile) {

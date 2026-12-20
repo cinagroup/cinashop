@@ -8,6 +8,7 @@ const invalid = () => Error('微信直播审核回执无效');
 
 // Keep mutations separate from the automatic invalid-token retry in the read-only directory.
 async function post(token: string, path: string, body: Record<string, unknown>, expiresAt: number) {
+  const maxBytes = path === '/wxa/business/getliveinfo' ? 512 * 1024 : 32768;
   const wait = Math.min(8000, expiresAt * 1000 - Date.now());
   if (wait <= 0) throw invalid();
   const url = new URL(path, 'https://api.weixin.qq.com');
@@ -19,7 +20,7 @@ async function post(token: string, path: string, body: Record<string, unknown>, 
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const length = response.headers.get('content-length');
     if (!response.body || response.redirected || response.status !== 200 ||
-        (length !== null && (!/^\d+$/.test(length) || Number(length) > 32768))) {
+        (length !== null && (!/^\d+$/.test(length) || Number(length) > maxBytes))) {
       void response.body?.cancel().catch(() => undefined);
       throw invalid();
     }
@@ -30,7 +31,7 @@ async function post(token: string, path: string, body: Record<string, unknown>, 
         const next = await reader.read();
         if (next.done) break;
         size += next.value.byteLength;
-        if (size > 32768 || controller.signal.aborted) throw invalid();
+        if (size > maxBytes || controller.signal.aborted) throw invalid();
         text += decoder.decode(next.value, { stream:true });
       }
       const data = parseLevelActivationJson(text + decoder.decode());
@@ -51,15 +52,61 @@ async function post(token: string, path: string, body: Record<string, unknown>, 
   }
 }
 
-export async function confirmRemoteGoods(token: string, appId: string, expiresAt: number,
-  goods: { goodsId: number; auditStatus: number; auditId: number; name: string; url: string }) {
-  const data = await post(token, '/wxa/business/getgoodswarehouse', { goods_ids: [goods.goodsId] }, expiresAt);
-  if (!Array.isArray(data.goods) || data.goods.length !== 1 || 'goods_list' in data) throw invalid();
-  const row = data.goods[0];
+type Good = { goodsId: number; auditStatus: number; auditId: number; name: string; url: string };
+type Room = { roomId: number; name: string; startTime: number; endTime: number; liveStatus: number };
+
+function matchGood(row: Record<string,unknown>, goods: Good, appId: string) {
+  const sameApp = (value:unknown)=>value===undefined || value==='' || value===appId;
   if (!row || row.goods_id !== goods.goodsId || row.audit_status !== goods.auditStatus ||
     row.name !== goods.name || row.url !== goods.url ||
-    ![undefined,'',appId].includes(row.thirdPartyAppid) || ![undefined,'',appId].includes(row.third_party_appid) ||
+    !sameApp(row.thirdPartyAppid) || !sameApp(row.third_party_appid) ||
     ('audit_id' in row && row.audit_id !== goods.auditId) || ('auditId' in row && row.auditId !== goods.auditId)) throw invalid();
+}
+
+export async function confirmRemoteGoods(token: string, appId: string, expiresAt: number, goods: Good | Good[]) {
+  const rows = Array.isArray(goods) ? goods : [goods];
+  const targets = new Map(rows.map(row=>[row.goodsId,row]));
+  if (!rows.length || rows.length > 20 || targets.size !== rows.length) throw invalid();
+  const data = await post(token, '/wxa/business/getgoodswarehouse', { goods_ids: [...targets.keys()] }, expiresAt);
+  if (!Array.isArray(data.goods) || data.goods.length !== rows.length || 'goods_list' in data) throw invalid();
+  for (const row of data.goods) {
+    const expected = targets.get(row?.goods_id);
+    if (!expected || !targets.delete(expected.goodsId)) throw invalid();
+    matchGood(row,expected,appId);
+  }
+}
+
+export async function confirmRemoteRoom(token: string, expiresAt: number, room: Room, ids: number[]) {
+  // getliveinfo accepts room_id only for replay queries. Use bounded pages of the live catalogue.
+  const limit = 20, deadline = Math.min(expiresAt,Date.now()/1000+15);
+  const seen = new Set<number>();
+  for (let start=0; start<200; start+=limit) {
+    const data = await post(token,'/wxa/business/getliveinfo',{start,limit},deadline);
+    if (!Array.isArray(data.room_info) || data.room_info.length > limit) throw invalid();
+    for (const row of data.room_info) {
+      if (!Number.isSafeInteger(row?.roomid) || row.roomid < 1 || seen.has(row.roomid)) throw invalid();
+      seen.add(row.roomid);
+    }
+    const row = data.room_info.find(value=>value.roomid === room.roomId);
+    if (row) {
+      if (row.name !== room.name || row.start_time !== room.startTime || row.end_time !== room.endTime ||
+        row.live_status !== room.liveStatus || row.close_goods !== 0 || !Array.isArray(row.goods) ||
+        row.goods.some((g: {goods_id:number})=>!Number.isSafeInteger(g?.goods_id) || g.goods_id < 1 || ids.includes(g.goods_id)))
+        throw invalid();
+      return;
+    }
+    if (data.room_info.length < limit) break;
+  }
+  throw invalid();
+}
+
+export async function sendLiveCatalogChange(token: string, expiresAt: number, ids: number[], roomId?: number) {
+  if (roomId === undefined && ids.length !== 1) throw invalid();
+  const data = roomId === undefined
+    ? await post(token,'/wxaapi/broadcast/goods/delete',{goodsId:ids[0]},expiresAt)
+    : await post(token,'/wxaapi/broadcast/room/addgoods',{ids,roomId},expiresAt);
+  if (Object.keys(data).some(key=>key !== 'errcode' && key !== 'errmsg') ||
+    ('errmsg' in data && typeof data.errmsg !== 'string')) throw invalid();
 }
 
 export async function sendLiveReview(token: string, expiresAt: number, request: LiveReview) {

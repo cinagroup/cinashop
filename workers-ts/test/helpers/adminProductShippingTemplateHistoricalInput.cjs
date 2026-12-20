@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== '0ca699aab8bdf0b41d7bdeb35707fb7add6a713ae4512864293fb510b3a862a1') {
+if (sha(operationsRaw) !== 'bb0626c1399bad5c51e269551e3bdc9e2e224e7148d5a50f3adfa0fcd0c2db4a') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));
@@ -140,7 +140,7 @@ if (operations.schema !== 'admin-legacy-operations-predecessor/v1'
   || operations.sources[18].predecessor.sha256 !== 'ab5890fba413ee7b4ec420b04eb929a6a6e477888e37156b5e4e91b56121b9c7'
   || operations.sources[17].predecessor.sha256 !== '13c3c28311981575d0259aad2526b6ee00feb993d8c83045dcc58f13403a7bb6'
   || operations.sources[15].predecessor.sha256 !== 'fa5e87dad17a3bd8413b5d04703f1c26785cd1e7eac3f0446a4f024d60fa7f97'
-  || operations.report.insertions.length !== 577
+  || operations.report.insertions.length !== 579
   || operations.report.predecessor.sha256 !== combination.report.current.sha256) {
   throw Error('Admin legacy operations historical proof scope differs');
 }
@@ -227,8 +227,21 @@ if (templateDelete.schema !== 'template-delete-predecessor/v1' || templateDelete
   || templateDelete.sources[0].file !== outCatalog.sources[0].file
   || templateDelete.sources[0].predecessor.sha256 !== outCatalog.sources[0].current.sha256
   || templateDelete.sources[0].inverseEdits.length !== 5) throw Error('Template delete historical proof scope differs');
+const liveGoodsRaw = readFileSync(resolve(__dirname, '../fixtures/live-room-goods-predecessor-20261219.json'));
+if (sha(liveGoodsRaw) !== '849758691ef729c8fa2ac85e46800f9d4ac7c86d228561569ad1122fbfe48071')
+  throw Error('Live room goods historical proof differs');
+const liveGoods = JSON.parse(decode(liveGoodsRaw));
+if (liveGoods.schema !== 'live-room-goods-predecessor/v1' || liveGoods.sources.length !== 1
+  || liveGoods.predecessorCommit !== '6c7a0cf6ac8319d8c11f899a82a1c665bbf002e8'
+  || liveGoods.predecessorTree !== 'efd49c2fdad9789fe46e684dd2ba4413119b040a'
+  || liveGoods.sources[0].file !== templateDelete.sources[0].file
+  || liveGoods.sources[0].predecessor.sha256 !== templateDelete.sources[0].current.sha256
+  || liveGoods.sources[0].inverseEdits.length !== 5) throw Error('Live room goods historical proof scope differs');
+function projectLiveRoomGoodsPredecessor(file, source) {
+  return projectSource(file, source, liveGoods, 'Live room goods insert');
+}
 function projectTemplateDeletePredecessor(file, source) {
-  return projectSource(file, source, templateDelete, 'Template delete');
+  return projectSource(file, projectLiveRoomGoodsPredecessor(file, source), templateDelete, 'Template delete');
 }
 function projectOutCatalogPredecessor(file, source) {
   return projectSource(file, projectTemplateDeletePredecessor(file, source), outCatalog, 'External catalog writer');
@@ -302,7 +315,7 @@ function readAdminProductShippingTemplateReportProof() {
 
 module.exports = {
   readConsumerRouteProof: () => structuredClone(consumerRoute),
-  projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
+  projectLiveRoomGoodsPredecessor, projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDeliveryReaderPredecessor, projectDailyReaderPredecessor, projectAdminLegacyOperationsPredecessor, readAdminLegacyOperationsReportProof,
   projectAdminCombinationStatisticsPredecessor, readAdminCombinationStatisticsReportProof,
   projectAdminProductShippingTemplatePredecessor, readAdminProductShippingTemplateReportProof,
   projectAdminPromoterListPredecessor, readAdminPromoterListReportProof,

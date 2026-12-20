@@ -23,7 +23,11 @@ export function assertConfirmedGet(request: Request, header: string, target: (ur
   if (request.method !== 'GET' || request.body !== null || headers.has('transfer-encoding')
     || (headers.get('content-length') ?? '0') !== '0')
     throw new ValidateException('操作方式或请求正文无效');
-  const expected = target(url);
+  assertAdminConfirmation(request,header,target(url));
+}
+
+export function assertAdminConfirmation(request: Request, header: string, expected: string) {
+  const url = new URL(request.url), headers = request.headers;
   const bearer = [headers.get('Authorization'), headers.get('Authori-zation')].filter(value => value !== null);
   if (bearer.length !== 1 || !/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/u.test(bearer[0] ?? '')
     || headers.has('sec-websocket-protocol')) throw new AuthException('请使用管理员令牌', ApiErrorCode.ERR_LOGIN);

@@ -242,8 +242,13 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   const review = new Map([['GET /adminapi/live/goods/audit/:id','AdminLiveGoodsReview.audit'],
     ['GET /adminapi/live/goods/resestAudit/:id','AdminLiveGoodsReview.withdraw']]);
   for(const [key,handler] of review) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(570);
-  const beforeReview = additions.filter(([key])=>!review.has(key));
+  const liveCatalog = new Map([['DELETE /adminapi/live/goods/del/:id','AdminLiveCatalog.remove'],
+    ['POST /adminapi/live/room/add_goods','AdminLiveCatalog.importGoods']]);
+  for(const [key,handler] of liveCatalog) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
+  expect(additions).toHaveLength(572);
+  const beforeCatalog = additions.filter(([key])=>!liveCatalog.has(key));
+  expect(beforeCatalog).toHaveLength(570);
+  const beforeReview = beforeCatalog.filter(([key])=>!review.has(key));
   expect(beforeReview).toHaveLength(568);
   const beforeStatus = beforeReview.filter(([key])=>key!==storageStatus);
   expect(beforeStatus).toHaveLength(567);

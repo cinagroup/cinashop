@@ -401,6 +401,15 @@ it('checks the original action labels against the archived Admin source as well 
     expect(routes.admin.filter(row=>row.method==='GET' && row.path===path)).toMatchObject([{line,target}]);
     expect(snapshot.surfaces.admin.addedExecutable['GET '+path]).toBe('AdminLiveGoodsReview.'+handler);
   }
+  for (const [line,verb,suffix,method,handler] of [
+    [812,'DELETE','goods/del/:id','LiveGoods/delete','remove'],
+    [824,'POST','room/add_goods','LiveRoom/addGoods','importGoods'],
+  ] as const) {
+    const target = 'v1.marketing.live.'+method, path = '/adminapi/live/'+suffix;
+    expect(lines[line-1]).toContain("Route::"+verb.toLowerCase()+"('"+suffix+"', '"+target+"')");
+    expect(routes.admin.filter(row=>row.method===verb && row.path===path)).toMatchObject([{line,target}]);
+    expect(snapshot.surfaces.admin.addedExecutable[verb+' '+path]).toBe('AdminLiveCatalog.'+handler);
+  }
   expect(lines[1881]).toContain("Route::put('config/storage/status/:id', 'v1.system.config.SystemStorage/status')");
   expect(routes.admin.filter(row=>row.method==='PUT' && row.path==='/adminapi/setting/config/storage/status/:id'))
     .toMatchObject([{line:1882,target:'v1.system.config.SystemStorage/status'}]);

@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
-import { and, asc, eq, getTableColumns, inArray, like, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, like, sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
 import { liveGoods as goods, systemLog as log } from '@/models/schema';
 import { getRoutineAccessToken } from '@/services/wechat/RoutineAccessTokenService';
-import { readRoutineCredentialsInTx } from '@/services/wechat/RoutineRuntimeConfig';
+import { intent, ack, liveCredentials as credentials, outstanding, unavailable, dispatchTypes } from './AdminLiveDispatch';
 import { confirmRemoteGoods, sendLiveReview, type LiveReview } from '@/services/wechat/WechatLiveReview';
-import { ApiErrorCode, AuthException, HttpApiException, ServiceUnavailableException } from '@/utils/errors';
+import { ApiErrorCode, AuthException, HttpApiException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuthorityWriteTx,
   type AdminAuthorityActor, type AdminAuthorityLiveActor } from './AdminAuthorityWriteService';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
@@ -16,9 +16,6 @@ import { adminReadSnapshot } from './AdminReadSnapshot';
 const permission = 'live_goods_review.manage';
 const conflict = () => new HttpApiException('直播商品、配置或请求已变化，请核对后刷新',409,409);
 const unknown = () => new HttpApiException('直播商品审核结果待核对，请勿重复操作',409,409);
-const unavailable = () => new ServiceUnavailableException('无法核对小程序直播商品，未发送审核操作');
-const intent = 'live_review_intent', ack = 'live_review_ack';
-
 function authorize(live: AdminAuthorityLiveActor) {
   if (live.divisionId !== 0 || (live.level !== 0 &&
     (!live.keys.has(permission) || !live.keys.has('live_broadcast.manage'))))
@@ -32,38 +29,28 @@ async function currentGoods(db: DbClient, request: LiveReview) {
   return rows[0];
 }
 
-async function credentials(db: DbClient, env: Env & { LIVE_GOODS_REVIEW_APP_ID?: string }) {
-  // Legacy goods have no app column. An operator must independently bind the imported catalogue.
-  const pair = await readRoutineCredentialsInTx(db,env).catch(() => { throw unavailable(); });
-  if (pair.appId !== env.LIVE_GOODS_REVIEW_APP_ID) throw unavailable();
-  return pair;
-}
-
 export async function reviewLiveGoods(container: Container, env: Env, actor: AdminAuthorityActor, request: LiveReview) {
   const { id, goodsId, auditId, requestId, operation } = request;
   const before = operation === 'audit' ? 0 : 1, after = 1 - before;
   const prefix = '/adminapi/live/goods/' + goodsId + '/', path = prefix + requestId;
   const result = (next: number) => ({id, goods_id:goodsId, audit_id:next, audit_status:after, request_id:requestId});
-  const types = inArray(log.type,[intent,ack]);
-  const entries = (db: DbClient) => db.select({path:log.path,type:log.type,admin:log.adminId,action:log.action})
-    .from(log).where(and(types,like(log.path,'%/'+requestId))).orderBy(asc(log.id)).limit(3);
-  // A different UUID, operator or local row cannot bypass an unresolved provider call.
-  async function unresolved(db: DbClient) {
-    const [row] = await db.select({n:sql<number>`sum(case when ${log.type}=${intent} then 1 else -1 end)::int`})
-      .from(log).where(and(types,like(log.path,prefix+'%')));
-    return row.n ?? 0;
-  }
+  const entries = (db: DbClient) => db.select({path:log.path,type:log.type,admin:log.adminId,action:log.action,method:log.method})
+    .from(log).where(and(dispatchTypes,like(log.path,'%/'+requestId))).orderBy(asc(log.id)).limit(3);
   const receipt = (appId: string) => createHash('sha256').update(JSON.stringify([appId,operation,id,goodsId,auditId,requestId])).digest('hex');
   const state = async (db: DbClient, appId: string) => {
     const records = await entries(db);
     const key = receipt(appId);
     if (!records.length) {
-      if (await unresolved(db)) throw unknown();
+      if ((await outstanding(db,[prefix])).length) throw unknown();
       return {stage:'new' as const};
     }
-    if (records.some(row=>row.admin !== actor.id || row.path !== path) ||
+    if (records.some(row=>row.admin !== actor.id || row.path !== path || row.method !== 'GET') ||
         records[0].type !== intent || records[0].action !== key) throw conflict();
-    if (records.length === 1 && await unresolved(db) === 1) return {stage:'pending' as const};
+    if (records.length === 1) {
+      const open = await outstanding(db,[prefix]);
+      if (open.length !== 1 || open[0] !== path) throw unknown();
+      return {stage:'pending' as const};
+    }
     const next = Number(records[1]?.action.slice(key.length+1));
     if (records.length !== 2 || records[1].type !== ack || records[1].action !== key+':'+next ||
         !Number.isSafeInteger(next) || next < 1 || next > 2147483647 || (before === 1) !== (next === auditId)) throw unknown();

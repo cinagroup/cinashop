@@ -1,7 +1,4 @@
-import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
-import { readFileSync } from 'node:fs';
-import { build } from 'esbuild';
+import { livePanel } from './helpers/adminLivePanel';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { liveGoods, systemConfig, systemAdmin, systemRole, systemMenus, systemLog } from '@/models/schema';
@@ -200,52 +197,21 @@ it('does not dispatch when the admission record cannot be durably stored',async(
 });
 
 it('runs both confirmed Vue actions against the mounted handlers and refuses cancellation and session changes',async()=>{
-  const admin = resolve(import.meta.dirname,'../../view/admin-ts');
-  const require = createRequire(resolve(admin,'package.json'));
-  const {parse,compileScript,compileTemplate} = require('@vue/compiler-sfc');
-  const filename = resolve(admin,'src/pages/marketing/WechatLiveCatalog.vue');
-  const {descriptor,errors}=parse(readFileSync(filename,'utf8'),{filename});
-  expect(errors).toEqual([]);
-  const script=compileScript(descriptor,{id:'live-review'});
-  expect(compileTemplate({source:descriptor.template.content,filename,id:'live-review',
-    compilerOptions:{bindingMetadata:script.bindings}}).errors).toEqual([]);
-  const bundle=await build({absWorkingDir:admin,bundle:true,platform:'node',format:'cjs',external:['vue','pinia','axios','element-plus'],
-    alias:{'@':resolve(admin,'src')},write:false,define:{'import.meta.env.DEV':'false'},
-    stdin:{loader:'ts',resolveDir:admin,contents:script.content+
-      "\nexport {default as http} from '@/utils/request'; export {useAuthStore} from '@/stores/auth';"}});
-  const win=new EventTarget(), confirm=vi.fn(async()=>'confirm'), success=vi.fn(), error=vi.fn();
-  const module={exports:{}};
-  let login='local-test-session';
-  const session=JSON.stringify({userInfo:{id:8100,level:1},menus:[],uniqueAuth:role.split(',')});
-  vi.stubGlobal('localStorage',{getItem:(key:string)=>key==='admin_token'?login:key==='admin_session'?session:null});
-  vi.stubGlobal('window',win);
+  const {http,confirm,success,error,auth,sessionToken,mount,close}=await livePanel(role.split(','));
   try {
-    new Function('require','module','exports',bundle.outputFiles[0].text)(
-      (key:string)=>key==='element-plus'?{ElMessageBox:{confirm},ElMessage:{success,error}}:require(key),module,module.exports);
-    const {default:component,http,useAuthStore}=module.exports as {
-      default:{setup(props:object,ctx:object):{confirmReview():Promise<void>;goodsDialog:{value:boolean};
-        goodsDetail:{value:{id:number;goods_id:number;audit_id:number;audit_status:number;name:string}}}};
-      http:{getUri(config:unknown):string;defaults:{adapter?:(config:any)=>Promise<unknown>}};
-      useAuthStore:()=>{uniqueAuth:string[]};
-    };
-    const renderer=require('vue').createRenderer({createComment:()=>({}),insert(){},remove(){},parentNode:()=>null,nextSibling:()=>null});
-    let panel!:ReturnType<typeof component.setup>;
-    const app=renderer.createApp({setup(){ panel=component.setup({},{expose(){}});return ()=>null; }});
-    app.use(require('pinia').createPinia());
     const urls:string[]=[];
     http.defaults.adapter=async config=>{
       const url=http.getUri(config);
       if (!url.includes('Audit/') && !url.includes('/audit/'))
         return {config,data:{status:200,data:{list:[],count:0}},status:200,headers:{}};
       urls.push(url);
-      expect(config.headers['Authori-zation']).toBe('Bearer '+login);
+      expect(config.headers['Authori-zation']).toBe('Bearer '+sessionToken.value);
       const res=await f.request(url,role,'GET',undefined,{
         'X-Admin-Confirmed':config.headers['X-Admin-Confirmed'],'Idempotency-Key':config.headers['Idempotency-Key'],
       });
       return {config,data:await res.json(),status:res.status,headers:{}};
     };
-    const auth=useAuthStore();
-    app.mount({});
+    const panel=mount();
     try {
       panel.goodsDialog.value = true;
       panel.goodsDetail.value = {id:11,goods_id:807,audit_id:92,audit_status:1,name:item.name};
@@ -255,10 +221,10 @@ it('runs both confirmed Vue actions against the mounted handlers and refuses can
       auth.uniqueAuth=role.split(',');
       confirm.mockRejectedValueOnce('cancel');
       await panel.confirmReview();
-      confirm.mockImplementationOnce(async()=>{login='changed';return 'confirm';});
+      confirm.mockImplementationOnce(async()=>{sessionToken.value='changed';return 'confirm';});
       await panel.confirmReview();
       expect(urls).toEqual([]);
-      login='local-test-session';
+      sessionToken.value='local-test-session';
       await panel.confirmReview();
       expect(panel.goodsDetail.value.audit_status).toBe(0);
       remote.audit_status=0;
@@ -268,6 +234,6 @@ it('runs both confirmed Vue actions against the mounted handlers and refuses can
       expect(urls).toEqual([path('resestAudit'),path('audit')]);
       expect(success).toHaveBeenCalledTimes(2);
       expect(error).not.toHaveBeenCalled();
-    } finally {app.unmount();}
+    } finally {close();}
   } finally {vi.unstubAllGlobals();}
 });

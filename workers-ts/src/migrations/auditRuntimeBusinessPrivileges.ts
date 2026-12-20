@@ -1,3 +1,4 @@
+import { ADMIN_LIVE_ROOM_GOODS, inspectAdminLiveRoomGoods } from './adminLiveRoomGoods';
 import { ADMIN_TEMPLATE_DELETE, inspectAdminTemplateDelete } from './adminTemplateDelete';
 import { ADMIN_GROUP_AND_OUT_CATALOG_WRITERS, ADMIN_OUT_CATALOG_WRITER, OUT_CATALOG_UPDATE_COLUMNS,
   inspectOutCatalogWriter, ADMIN_CATALOG_WRITERS, ADMIN_GROUP_METADATA_WRITER, ADMIN_OUT_NAME_WRITER,
@@ -86,7 +87,10 @@ export type RuntimeAuditStage = 'root'|'setup'|'identity'|'tables'|'columns'|'se
 export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'admin', names:RoutinePaymentRuntimeNames, onStage?:(stage:RuntimeAuditStage)=>void,
   declaredPeers?:RuntimeGiftPeerDeclarations, appReader?:RuntimeAppCashierOriginReaderAddon,
   dailyReader?:typeof ADMIN_WORK_DAILY_READER, deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER,
-  catalogWriter?:AdminCatalogWriter, templateDelete?:typeof ADMIN_TEMPLATE_DELETE) {
+  catalogWriter?:AdminCatalogWriter, templateDelete?:typeof ADMIN_TEMPLATE_DELETE,
+  roomGoods?:typeof ADMIN_LIVE_ROOM_GOODS) {
+  if(roomGoods!==undefined && (kind!=='admin'||roomGoods!==ADMIN_LIVE_ROOM_GOODS))
+    throw Error('Explicit Admin live room goods insert capability required');
   if(templateDelete!==undefined && (kind!=='admin'||templateDelete!==ADMIN_TEMPLATE_DELETE))
     throw Error('Explicit Admin local template delete capability required');
   if(catalogWriter!==undefined && (kind!=='admin'
@@ -111,7 +115,7 @@ export async function auditRuntimeBusinessPrivileges(db: DbClient, kind:'app'|'a
     onStage?.('setup');
     await tx.execute(sql`SELECT set_config('statement_timeout','5000',true),set_config('lock_timeout','1000',true),
       set_config('idle_in_transaction_session_timeout','5000',true),set_config('search_path','public,pg_temp',true)`);
-    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader,deliveryReader,catalogWriter,templateDelete);
+    return inspectRuntimeBusinessProfile(tx,kind,names,'current',true,onStage,peers,reader,dailyReader,deliveryReader,catalogWriter,templateDelete,roomGoods);
   },{isolationLevel:'repeatable read',accessMode:'read only'});
 }
 
@@ -132,7 +136,7 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
   version:RuntimeBusinessProfileVersion,verifyConnection:boolean,onStage?:(stage:RuntimeAuditStage)=>void,peers?:RuntimeGiftPeerDeclarations,
   appReader?:RuntimeAppCashierOriginReaderAddon, dailyReader?:typeof ADMIN_WORK_DAILY_READER,
   deliveryReader?:typeof ADMIN_WORK_DELIVERY_READER, catalogWriter?:AdminCatalogWriter,
-  templateDelete?:typeof ADMIN_TEMPLATE_DELETE) {
+  templateDelete?:typeof ADMIN_TEMPLATE_DELETE, roomGoods?:typeof ADMIN_LIVE_ROOM_GOODS) {
     const identities=[names.app,names.admin,names.maintenance];identities.forEach(pricingIdentifier);
     if(new Set(identities).size!==3)throw Error('Distinct identities required');
     const plan=runtimeBusinessPrivilegePlanAtStage(kind,version),expectedRole=names[kind];
@@ -177,6 +181,13 @@ async function inspectRuntimeBusinessProfile(tx:Pick<DbClient,'execute'>,kind:'a
         || !await inspectAdminWorkDeliveryReader(tx,expectedRole,names.maintenance))
         failures.push('admin_work_delivery_reader');
       else for(const table of ADMIN_WORK_DELIVERY_TABLES) plan.tables[table]=['SELECT'];
+    }
+    if(roomGoods===ADMIN_LIVE_ROOM_GOODS) {
+      if(kind!=='admin'||version!=='current'||!verifyConnection
+        || plan.tables.live_room_goods?.join(',')!=='SELECT,DELETE'
+        || !await inspectAdminLiveRoomGoods(tx,expectedRole,names.maintenance))
+        failures.push('admin_live_room_goods');
+      else plan.tables.live_room_goods=['SELECT','INSERT','DELETE'];
     }
     if(templateDelete===ADMIN_TEMPLATE_DELETE) {
       if(kind!=='admin'||version!=='current'||!verifyConnection

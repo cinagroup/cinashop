@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 923790, sha256: '64e48b9340ee11c48493ac640855c0fffd306296e48be6f5d7ec8c5b43b6ac98',
-    gitBlobSha1: '56f81a0b6c250a03d11d17eb3a2752bf3ebb0fe3',
+    bytes: 924942, sha256: '78cc6e46cf1b02c0ee5e4d3cdaa2e6d9c9b91d885147e5baeee7fdf29f54131c',
+    gitBlobSha1: '99ca3d2aa9b075e77a705007cc25a90bc2ed4c6d',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -93,6 +93,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     || login[0].availability !== 'executable') throw Error('SMS login client differs');
   report.calls = report.calls.filter(row => row !== login[0]);
   for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
+  const liveFile = 'view/admin-ts/src/api/liveCatalog.ts';
+  const liveCalls = report.calls.filter(row=>row.source===liveFile);
+  if (report.frontendSources.filter(row=>row.file===liveFile).length!==1 || liveCalls.length!==2 ||
+    liveCalls[0].method!=='POST' || liveCalls[0].path!=='/live/room/add_goods' || liveCalls[0].matchedHandler!=='AdminLiveCatalog.importGoods' ||
+    liveCalls[1].method!=='DELETE' || liveCalls[1].path!=='/live/goods/del/:param' || liveCalls[1].matchedHandler!=='AdminLiveCatalog.remove' ||
+    liveCalls.some(row=>row.availability!=='executable')) throw Error('Live catalogue client differs');
+  report.calls = report.calls.filter(row=>row.source!==liveFile);
+  report.frontendSources = report.frontendSources.filter(row=>row.file!==liveFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const reviewFile = 'view/admin-ts/src/api/liveGoodsReview.ts';
   const reviewCalls = report.calls.filter(row=>row.source===reviewFile);
   if (report.frontendSources.filter(row=>row.file===reviewFile).length!==1 || reviewCalls.length!==2 ||

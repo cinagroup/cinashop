@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
-const { projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDailyReaderPredecessor, projectDeliveryReaderPredecessor } = createRequire(import.meta.url)('./adminProductShippingTemplateHistoricalInput.cjs') as {
+const { projectLiveRoomGoodsPredecessor, projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectInterfaceNamePredecessor, projectGroupMetadataPredecessor, projectDailyReaderPredecessor, projectDeliveryReaderPredecessor } = createRequire(import.meta.url)('./adminProductShippingTemplateHistoricalInput.cjs') as {
+  projectLiveRoomGoodsPredecessor(file: string, source: string): string;
   projectTemplateDeletePredecessor(file: string, source: string): string;
   projectOutCatalogPredecessor(file: string, source: string): string;
   projectInterfaceNamePredecessor(file: string, source: string): string;
@@ -7,6 +8,7 @@ const { projectTemplateDeletePredecessor, projectOutCatalogPredecessor, projectI
   projectDeliveryReaderPredecessor(file: string, source: string): string;
   projectDailyReaderPredecessor(file: string, source: string): string;
 };
+export const beforeLiveRoomGoodsAudit = projectLiveRoomGoodsPredecessor;
 export const beforeTemplateDeleteAudit = projectTemplateDeletePredecessor;
 export const beforeOutCatalogAudit = projectOutCatalogPredecessor;
 export const beforeInterfaceNameAudit = projectInterfaceNamePredecessor;

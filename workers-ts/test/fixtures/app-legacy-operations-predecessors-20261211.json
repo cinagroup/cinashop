@@ -338,9 +338,9 @@
       "chunkEntriesSha256": "9f247a3b56db2661b0ab7c17220a349e0e6ca9b581a5723349988b32baee983f",
       "file": "view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue",
       "current": {
-        "bytes": 29803,
-        "sha256": "6e49579991412cb38a643214a7ee3ddc0ac2b80066dd34da6e336b61503f06f6",
-        "gitBlobSha1": "dd7c064f34f8f867b59090c4fc58b15f8fdda29e"
+        "bytes": 35653,
+        "sha256": "fb5cd2c03e99837c41f54762af389eea19ba24c6b7b46c702b4c8438d23ddff1",
+        "gitBlobSha1": "042f0abb30737169b00a5d2bf6f3d2e3c3ef22fe"
       },
       "predecessor": {
         "bytes": 26925,
@@ -350,58 +350,78 @@
       "inverseEdits": [
         {
           "offset": 447,
-          "afterBytes": 153,
+          "afterBytes": 183,
           "beforeUtf8": "      description=\"本页已支持本地显示、详情、删除及主播资料管理；创建微信直播间、提交或删除微信商品等远程非幂等操作尚未迁移，需先建立耐久 outbox。\"\n"
         },
         {
-          "offset": 1098,
-          "afterBytes": 157,
+          "offset": 1128,
+          "afterBytes": 160,
           "beforeUtf8": "      <article class=\"boundary\"><span>运行边界</span><strong>本地管理 + 只读同步</strong><small>无微信资源写入</small></article>\n"
         },
         {
-          "offset": 2471,
+          "offset": 2504,
           "afterBytes": 67,
           "beforeUtf8": "            <el-option label=\"审核中\" :value=\"0\" />\n"
         },
         {
-          "offset": 10732,
+          "offset": 10341,
+          "afterBytes": 894,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 11659,
           "afterBytes": 134,
           "beforeUtf8": ""
         },
         {
-          "offset": 11363,
-          "afterBytes": 276,
+          "offset": 12290,
+          "afterBytes": 461,
           "beforeUtf8": ""
         },
         {
-          "offset": 12893,
-          "afterBytes": 265,
+          "offset": 14005,
+          "afterBytes": 350,
           "beforeUtf8": "import { computed, onMounted, reactive, ref } from \"vue\";\n"
         },
         {
-          "offset": 14435,
-          "afterBytes": 2064,
-          "beforeUtf8": "const goodsDetail = ref<WechatLiveGood | null>(null);\n"
+          "offset": 15579,
+          "afterBytes": 6339,
+          "beforeUtf8": "const roomDetail = ref<WechatLiveRoom | null>(null);\nconst goodsDetail = ref<WechatLiveGood | null>(null);\n"
         },
         {
-          "offset": 16747,
+          "offset": 22166,
           "afterBytes": 321,
           "beforeUtf8": "const tabNote = computed(() => ({ rooms: \"可查看详情、切换本地展示或本地删除；状态由队列从微信读取。\", goods: \"审核状态只读同步；审核通过后可切换本地展示。\", anchors: \"支持本地资料管理，并只读核对、同步微信主播角色。\" })[activeTab.value]);\n"
         },
         {
-          "offset": 18132,
+          "offset": 23551,
           "afterBytes": 83,
           "beforeUtf8": "  return \"审核中\";\n"
         },
         {
-          "offset": 20234,
+          "offset": 25302,
+          "afterBytes": 174,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 25560,
+          "afterBytes": 371,
+          "beforeUtf8": "  try { roomDetail.value = await apiWechatLiveRoomDetail(id); }\n  catch (error) { roomDialog.value = false; ElMessage.error(errorText(error, \"直播间详情加载失败\")); }\n  finally { detailLoading.value = false; }\n"
+        },
+        {
+          "offset": 25979,
           "afterBytes": 66,
           "beforeUtf8": ""
         },
         {
-          "offset": 20386,
+          "offset": 26131,
           "afterBytes": 377,
           "beforeUtf8": "  try { goodsDetail.value = await apiWechatLiveGoodsDetail(id); }\n  catch (error) { goodsDialog.value = false; ElMessage.error(errorText(error, \"直播商品详情加载失败\")); }\n  finally { detailLoading.value = false; }\n"
+        },
+        {
+          "offset": 32516,
+          "afterBytes": 105,
+          "beforeUtf8": ""
         }
       ]
     },
