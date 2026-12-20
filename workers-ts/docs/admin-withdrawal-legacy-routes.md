@@ -35,6 +35,6 @@
 ## 提现资料与充值退款的处理边界
 
 - 第 726、728 行的 `GET /adminapi/finance/extract/:id/edit` 与 `PUT /adminapi/finance/extract/:id` 对应收款资料变更。[旧页面审计](../scripts/admin-cross-module-frontend-parity-audit.ts)只证实编辑入口，仍缺可安全回显的字段、各渠道和审核状态允许修改的范围、收款人确认及变更审计要求。[申请服务](../src/services/user/UserWithdrawalService.ts)的请求指纹绑定用户和标准化收款资料，同一请求键改参返回 409。必须先明确如何保留原申请意图与重放语义。[目录媒体版本](admin-withdrawal-directory-contract.md)和内部备注版本都不能授权变更收款人。
-- 第 744、746 行的 `GET /adminapi/finance/recharge/:id/refund_edit` 与 `PUT /adminapi/finance/recharge/:id` 对应充值退款。[充值合同](admin-recharge-order-contract.md)记录旧全额退款、扣余额及赠送额处理，[第一百六十八批](admin-recharge-legacy-reads.md#充值退款表单与提交)使用现行版本协议承接两个入口，原始 PHP 表单字段未核实。旧 GET 不能替代[现行退款 POST](../src/routes/admin-recharge-refunds.ts) 的安全要求。[控制器](../src/controllers/api/v1/AdminRechargeRefundController.ts)和[准入服务](../src/services/admin/AdminRechargeRefundAdmission.ts)要求独立的 `recharge_order.refund`、操作者绑定与协议版本，执行时还需明确选择 `recoverGift`、校验报价签名、账户批准与幂等键。浏览表单不得推断退款意图、扣款或调用支付方。旧充值删除仍须另行查证资金留存与审计规则。
+- 第 744、746 行的 `GET /adminapi/finance/recharge/:id/refund_edit` 与 `PUT /adminapi/finance/recharge/:id` 对应充值退款。[充值合同](admin-recharge-order-contract.md)记录旧全额退款、扣余额及赠送额处理，[第一百六十八批](admin-recharge-legacy-reads.md#充值退款表单与提交)使用现行版本协议承接两个入口，原始 PHP 表单字段未核实。旧 GET 不能替代[现行退款 POST](../src/routes/admin-recharge-refunds.ts) 的安全要求。[控制器](../src/controllers/api/v1/AdminRechargeRefundController.ts)和[准入服务](../src/services/admin/AdminRechargeRefundAdmission.ts)要求独立的 `recharge_order.refund`、操作者绑定与协议版本，执行时还需明确选择 `recoverGift`、校验报价签名、账户批准与幂等键。浏览表单不得推断退款意图、扣款或调用支付方。第 195 批仅接入[经审批的未付充值单删除](admin-recharge-legacy-reads.md#经审批的未付充值单删除)，未安装审批和留档设施时禁止执行。
 
-以上路径保留待补，未将其归为退役。
+本节中只有第 726、728 行的提现收款资料编辑和提交仍待补，均未退役。
