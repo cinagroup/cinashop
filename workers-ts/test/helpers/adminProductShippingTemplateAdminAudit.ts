@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 967312, sha256: 'af44bf64de388235f5280d170b89f664c6c57848da1b9eec3c04c49b47f07679',
-    gitBlobSha1: '16e362e16e7e58877054aafe9a09b9001b07a55c',
+    bytes: 968935, sha256: '3d5e23b20524fada5a50194ebd417232d071b7de5bcd0d6411788dd0081282e2',
+    gitBlobSha1: '4f349ad00e7012141720a305f8431beea61c447a',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 967312, sha256: '97ad74c7b3e1c14825299e45f57e8a62d8b8b9b6bc03a628acaaf0125d20dd41',
-    gitBlobSha1: '87936c7b547d90fd9e33294a4fb6b349f182c7c8',
+    bytes: 968935, sha256: '11099703768879ab254c56bfae62f969e1dd4d6735ad20443eed4f0fc49d29ac',
+    gitBlobSha1: '2348cf0f6b42841dffd08c4222ad3949f73d196a',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 967312, sha256: '84fe4306d784f922aa00d3722cede3934dcf5e4382106c5066e605f3ab6a7f05',
-    gitBlobSha1: '0b52ee7c5490eb1dd3b03dff772b118fd7f8ae8e',
+    bytes: 968935, sha256: '6770b9c62e7d1e1c8a746590bcbe7f4f587c98ac54863927c7cf2bea8533bc36',
+    gitBlobSha1: 'b908a76bc2cf7c2616e16dca182edffd2471a8b8',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,26 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 967312, sha256: 'a4ed5e21bff0e05e51ddf02abb96d92360cb756e49b268b567f9a1cc0c788e06',
-    gitBlobSha1: 'c9c85a7522fbf00a282ee1d354fc5850c5dbd853',
+    bytes: 968935, sha256: '720e1a78ecb3367a6d7aa24220e27c62790b6d268109382819800ca33c81a683',
+    gitBlobSha1: 'cce17c46f5cdd29dac20d2eac2e5cb4397cb9a14',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const verificationClient='view/admin-ts/src/api/onePassVerification.ts';
+  const verificationCalls=[
+    {method:'POST',path:'/serve/captcha',source:verificationClient,line:21,registered:true,matchedRoute:'/serve/captcha',
+      matchedHandler:'AdminOnePassCode.send',availability:'executable'},
+    {method:'POST',path:'/notify/sms/captcha',source:verificationClient,line:23,registered:true,matchedRoute:'/notify/sms/captcha',
+      matchedHandler:'AdminOnePassCode.sms',availability:'executable'},
+    {method:'POST',path:'/serve/checkCode',source:verificationClient,line:24,registered:true,matchedRoute:'/serve/checkCode',
+      matchedHandler:'AdminOnePassCode.check',availability:'executable'},
+  ];
+  const verificationSources=report.frontendSources.filter(row=>row.file===verificationClient);
+  if(verificationSources.length!==1 || verificationSources[0].sha256!=='729e56f277aa02afc72abbbf31c920078d7eb3b5c954eecc78c5107c96f1224b'
+    || JSON.stringify(report.calls.filter(row=>row.source===verificationClient))!==JSON.stringify(verificationCalls))
+    throw Error('OnePass verification calls differ');
+  report.calls=report.calls.filter(row=>row.source!==verificationClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==verificationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=3;
   const expressSetupClient='view/admin-ts/src/api/onePassExpressSetup.ts';
   const expressSetupCalls=[
     {method:'POST',path:'/serve/opn_express',source:expressSetupClient,line:10,registered:true,matchedRoute:'/serve/opn_express',

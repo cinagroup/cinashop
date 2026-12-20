@@ -8,6 +8,7 @@
     <el-alert title="短信和微信凭据只允许通过 Cloudflare Worker secrets / 受控环境变量配置；后台不会保存、展示或回显密钥。" type="info" :closable="false" show-icon />
 
     <OnePassSmsLogin />
+    <OnePassVerification />
     <OnePassSmsSettings />
     <OnePassSmsApplication />
     <section v-if="readiness" class="readiness-grid">
@@ -130,6 +131,7 @@
 import WechatTemplateSync from "@/components/WechatTemplateSync.vue";
 import OnePassSmsApplication from "@/components/OnePassSmsApplication.vue";
 import OnePassSmsSettings from "@/components/OnePassSmsSettings.vue";
+import OnePassVerification from "@/components/OnePassVerification.vue";
 import OnePassSmsLogin from "@/components/OnePassSmsLogin.vue";
 import { computed, defineComponent, h, onMounted, reactive, ref } from "vue";
 import { ElButton, ElMessage, ElMessageBox } from "element-plus";

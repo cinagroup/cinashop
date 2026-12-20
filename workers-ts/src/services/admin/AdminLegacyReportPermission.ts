@@ -3,6 +3,9 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/serve/captcha', group: 'notification', key: 'serve_captcha.manage', label: '发送一号通平台验证码', method: 'POST' },
+  { path: '/adminapi/serve/checkCode', group: 'notification', key: 'serve_code_check.manage', label: '校验一号通平台验证码', method: 'POST' },
+  { path: '/adminapi/notify/sms/captcha', group: 'notification', key: 'sms_captcha.manage', label: '发送短信账号验证码', method: 'POST' },
   { path: '/adminapi/notify/sms/temp', group: 'notification', key: 'sms_template_apply.manage', label: '申请通知短信模板', method: 'POST' },
   { path: '/adminapi/serve/sms/open', group: 'notification', key: 'serve_sms_open.manage', label: '开通一号通短信服务', method: 'GET' },
   { path: '/adminapi/serve/sms/sign', group: 'notification', key: 'serve_sms_sign.manage', label: '修改一号通短信签名', method: 'PUT' },
@@ -429,6 +432,9 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/user/batch_process', ['POST', 'user_batch.manage']],
   ['/adminapi/user/save_give_level/:id', ['PUT', 'user.manage']],
   ['/adminapi/user/user/:id', ['PUT', 'user.manage']],
+  ['/adminapi/serve/captcha', ['POST', 'serve_captcha.manage']],
+  ['/adminapi/serve/checkCode', ['POST', 'serve_code_check.manage']],
+  ['/adminapi/notify/sms/captcha', ['POST', 'sms_captcha.manage']],
   ['/adminapi/notify/sms/temp', ['POST', 'sms_template_apply.manage']],
   ['/adminapi/serve/opn_express', ['POST', 'serve_express_open.manage']],
   ['/adminapi/serve/sms/sign', ['PUT', 'serve_sms_sign.manage']],

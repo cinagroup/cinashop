@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('fdbd99a85645182a4a19ba9d8bc11e310ce8ba36552194aeb543200c1355cfdd');
+  expect(sha(prior)).toBe('eaf17489e1dece0245b3d9d0ac5d83e84c1de4673cca16dbf37a832a61082198');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,23 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const verificationClient='view/admin-ts/src/api/onePassVerification.ts';
+  const verificationCalls=[
+    {method:'POST',path:'/serve/captcha',source:verificationClient,line:21,registered:true,matchedRoute:'/serve/captcha',
+      matchedHandler:'AdminOnePassCode.send',availability:'executable'},
+    {method:'POST',path:'/notify/sms/captcha',source:verificationClient,line:23,registered:true,matchedRoute:'/notify/sms/captcha',
+      matchedHandler:'AdminOnePassCode.sms',availability:'executable'},
+    {method:'POST',path:'/serve/checkCode',source:verificationClient,line:24,registered:true,matchedRoute:'/serve/checkCode',
+      matchedHandler:'AdminOnePassCode.check',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:957,pathVariants:995,registered:995,executable:995,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===verificationClient)).toStrictEqual([
+    {file:verificationClient,sha256:sha(readFileSync(resolve(root,verificationClient)))}]);
+  expect(current.calls.filter(row=>row.source===verificationClient)).toStrictEqual(verificationCalls);
+  current.calls=current.calls.filter(row=>row.source!==verificationClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==verificationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=3;
   const expressSetupClient='view/admin-ts/src/api/onePassExpressSetup.ts';
   const expressSetupCalls=[
     {method:'POST',path:'/serve/opn_express',source:expressSetupClient,line:10,registered:true,matchedRoute:'/serve/opn_express',

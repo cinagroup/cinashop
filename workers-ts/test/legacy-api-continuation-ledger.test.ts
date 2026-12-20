@@ -1017,6 +1017,9 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     .toMatchObject({line,target});
   for (const [path,line,target] of [
     ['notify/sms/temp',1307,'v1.notification.sms.SmsTemplateApply/save'],
+    ['serve/captcha',1691,'v1.serve.Login/captcha'],
+    ['serve/checkCode',1693,'v1.serve.Login/checkCode'],
+    ['notify/sms/captcha',1299,'v1.notification.sms.SmsAdmin/captcha'],
     ['serve/opn_express',1697,'v1.serve.Serve/openExpress'],
     ['serve/sms/apply',1713,'v1.serve.Sms/apply'],
   ] as const) expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/' + path))
@@ -1030,6 +1033,12 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     'url: "serve/sms/open",','method: "get",','params,']);
   expect(settings.slice(769,774)).toEqual(['export function serveSign(data) {','return request({',
     'url: "serve/sms/sign",','method: "PUT",','data,']);
+  expect(settings.slice(118,123)).toEqual(['export function checkCaptchaApi(data) {','return request({',
+    'url: "serve/checkCode",','method: "post",','data,']);
+  expect(settings.slice(194,199)).toEqual(['export function captchaApi(data) {','return request({',
+    'url: "serve/captcha",','method: "post",','data,']);
+  expect(tokenService[135]).toBe('if ($isHeader) {');
+  expect(tokenService[152]).toBe("return $result['data'] ?? [];");
   expect(settings.slice(95,100)).toEqual(['export function serveOpnExpressApi(data) {','return request({',
     'url: "serve/opn_express",','method: "post",','data,']);
   for (const [index,key] of ['id','temp_id','to_name','to_tel','to_address','siid'].entries())
