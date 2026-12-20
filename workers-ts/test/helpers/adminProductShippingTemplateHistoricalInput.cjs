@@ -188,12 +188,27 @@ if (consumer.schema !== 'consumer-coupon-image-predecessor/v1'
   || staff.predecessor.sha256 !== proof.sources[2].current.sha256)
   throw Error('Consumer coupon and image predecessor scope differs');
 
+const switchRaw = readFileSync(resolve(__dirname, '../fixtures/consumer-account-switch-predecessor-20261220.json'));
+if (sha(switchRaw) !== '21d33c31b9d583109bb0e6b14f4a539e9a5e3cb403416a960b7e275dd32fa87f')
+  throw Error('Consumer switch proof differs');
+const accountSwitch = JSON.parse(decode(switchRaw));
+const [switchRoute] = accountSwitch.sources;
+if (accountSwitch.schema !== 'consumer-account-switch-predecessor/v1'
+  || accountSwitch.predecessorCommit !== 'f299c280942ea4f86e699f1f0ea1d3e5d7de66fa'
+  || accountSwitch.predecessorTree !== '66e0952d708eeb1322e7056075527c300f0204ae'
+  || accountSwitch.sources.length !== 1 || switchRoute.file !== consumerRoute.file
+  || JSON.stringify(switchRoute.predecessor) !== JSON.stringify(consumerRoute.current)
+  || switchRoute.inverseEdits.length !== 1 || switchRoute.inverseEdits[0].offset !== consumerRoute.current.bytes
+  || switchRoute.inverseEdits[0].beforeBase64 !== '')
+  throw Error('Consumer switch predecessor scope differs');
+
 // The transport reader runs before the generic browser predecessor chain.
 function projectReminderProviderPredecessor(file, source) {
   return projectSource(file, source, {sources:[operations.reminderProvider]}, 'Work reminder provider');
 }
 function projectAdminLegacyOperationsPredecessor(file, source) {
-  const previous = projectSource(file, source, consumer, 'Consumer coupon and image');
+  const beforeSwitch = projectSource(file, source, accountSwitch, 'Consumer switch');
+  const previous = projectSource(file, beforeSwitch, consumer, 'Consumer coupon and image');
   return projectSource(file, previous, operations, 'Admin legacy operations');
 }
 

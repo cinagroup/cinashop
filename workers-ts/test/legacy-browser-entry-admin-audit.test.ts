@@ -288,7 +288,7 @@ it('verifies every new executable Admin operation against the frozen authority a
     expect(() => restoreAdminLegacyOperationsReport(encode(bad))).toThrow('complete current source differs');
 });
 
-it('binds the two consumer POSTs and the exact Staff reader without changing Admin calls', () => {
+it('binds the three consumer POSTs and the exact Staff reader without changing Admin calls', () => {
   const raw = readFileSync(resolve(import.meta.dirname, 'fixtures/consumer-coupon-image-predecessor-20261218.json'));
   expect(sha(raw)).toBe('145fb029c66900bdc0f18ccb3eab2390b215ba7ac5f6fddc95fdb210fde97122');
   const proof = JSON.parse(decodeMembershipAuditBytes(raw)) as {
@@ -297,7 +297,13 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   for (const row of proof.sources) {
     const source = readFileSync(resolve(root, row.file), 'utf8');
     const prior = d336Source(row.file, source);
-    expect(sha(Buffer.from(source))).toBe(row.current.sha256);
+    const currentSource = Buffer.from(source);
+    if (row.file === 'workers-ts/src/routes/v1/index.ts') {
+      expect(sha(currentSource)).toBe('01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad');
+      const previous = currentSource.subarray(0, 201671);
+      expect(sha(previous)).toBe(row.current.sha256);
+      expect(() => d336Source(row.file, previous.toString())).toThrow('complete current source differs');
+    } else expect(sha(currentSource)).toBe(row.current.sha256);
     expect(sha(Buffer.from(prior))).toBe(row.predecessor.sha256);
     for (const altered of [prior, source + '\n', source.slice(1)])
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
@@ -987,6 +993,8 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   current.frontendSources = current.frontendSources.filter(row => row.file !== client);
   for (const key of ['callSites', 'pathVariants', 'registered', 'executable'] as const) current.counts[key] -= 2;
   const route = proof.sources[0]!;
+  expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad' });
+  current.backend.rootRouteSources[2]!.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   expect(current.backend.rootRouteSources[2]).toEqual({ file: route.file, sha256: route.current.sha256 });
   current.backend.rootRouteSources[2]!.sha256 = route.predecessor.sha256;
   expect(encode(current)).toEqual(prior);

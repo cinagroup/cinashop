@@ -34,9 +34,14 @@ it('reconciles the frozen authority with every method, handler and surface delta
   const raw = read('test/fixtures/consumer-coupon-image-predecessor-20261218.json');
   expect(sha(raw)).toBe('145fb029c66900bdc0f18ccb3eab2390b215ba7ac5f6fddc95fdb210fde97122');
   const route = JSON.parse(decoder.decode(raw)).sources[0] as {
-    current: { sha256: string }; predecessor: { bytes: number; sha256: string };
+    current: { bytes: number; sha256: string }; predecessor: { bytes: number; sha256: string };
   };
-  expect(route.current.sha256).toBe(sha(consumer));
+  const switchRaw = read('test/fixtures/consumer-account-switch-predecessor-20261220.json');
+  expect(sha(switchRaw)).toBe('21d33c31b9d583109bb0e6b14f4a539e9a5e3cb403416a960b7e275dd32fa87f');
+  const [switchRoute] = JSON.parse(decoder.decode(switchRaw)).sources;
+  expect(switchRoute.current.sha256).toBe(sha(consumer));
+  expect(switchRoute.predecessor).toStrictEqual(route.current);
+  expect(route.current.sha256).toBe(sha(consumer.subarray(0, route.current.bytes)));
   expect(sha(consumer.subarray(0, route.predecessor.bytes))).toBe(route.predecessor.sha256);
   const lines = decoder.decode(consumer.subarray(route.predecessor.bytes)).trimEnd().split('\n');
   expect(lines).toEqual([
@@ -44,10 +49,13 @@ it('reconciles the frozen authority with every method, handler and surface delta
     "import * as BatchCoupon from '@/controllers/api/v1/BatchCouponController';",
     "v1Routes.post('/image_base64', LegacyImageBase64.convert);",
     "v1Routes.post('/coupon/receive/batch', authMiddleware({ force: true }), BatchCoupon.receive);",
+    "import * as AccountSwitch from '@/controllers/api/v1/AccountSwitchController';",
+    "v1Routes.post('/switch_h5', AccountSwitch.privateResponse, authMiddleware({ force: true, readOnly: true }), AccountSwitch.exchange);",
   ]);
   const consumerActions = {
     'POST /api/image_base64': 'LegacyImageBase64.convert',
     'POST /api/coupon/receive/batch': 'BatchCoupon.receive',
+    'POST /api/switch_h5': 'AccountSwitch.exchange',
   };
   const supplierSource = read('src/routes/supplierapi.ts');
   expect(snapshot.supplierRoutesSha256).toBe(sha(supplierSource));

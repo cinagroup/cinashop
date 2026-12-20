@@ -2755,3 +2755,5 @@ import * as LegacyImageBase64 from '@/controllers/api/v1/LegacyImageBase64Contro
 import * as BatchCoupon from '@/controllers/api/v1/BatchCouponController';
 v1Routes.post('/image_base64', LegacyImageBase64.convert);
 v1Routes.post('/coupon/receive/batch', authMiddleware({ force: true }), BatchCoupon.receive);
+import * as AccountSwitch from '@/controllers/api/v1/AccountSwitchController';
+v1Routes.post('/switch_h5', AccountSwitch.privateResponse, authMiddleware({ force: true, readOnly: true }), AccountSwitch.exchange);

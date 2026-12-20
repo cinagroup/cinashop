@@ -73,8 +73,20 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
   return predecessor;
 }
 
-// The two consumer POSTs change one root digest and no Admin registration.
-export function restoreConsumerRouteReport(current: Buffer): Buffer {
+// The switch POST changes only the consumer root. Verify the entire previous
+// report before applying the independent coupon/image and Admin projections.
+export function restoreConsumerRouteReport(live: Buffer): Buffer {
+  verifyMembershipImage(live, {
+    bytes: 949096, sha256: '771a5e88199d8f065c7a4ced31aba80cc1667b327d299f24befcb50fc7d1deb6',
+    gitBlobSha1: '567433120fe2c0791be6deea6558e5ef98b20ea6',
+  });
+  const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
+  const consumerRoot = physical.backend.rootRouteSources[2];
+  if (consumerRoot?.file !== 'workers-ts/src/routes/v1/index.ts'
+    || consumerRoot.sha256 !== '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad')
+    throw Error('Consumer switch report differs');
+  consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
+  const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
     bytes: 949096, sha256: '6240d8de6e2ae81ec2b6a907a2c4dda2f04afc64588e1690acdeaba33316c170',
     gitBlobSha1: 'fab944ce884c77b7d21a73c8daebf0aee680eaa0',
