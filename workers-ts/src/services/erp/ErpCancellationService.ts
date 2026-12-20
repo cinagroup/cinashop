@@ -22,7 +22,7 @@ async function verifyUnshipped(tx:DbClient, env:Env, provider:ErpObservedOrder, 
   plan:{source:string;lines:string}) {
   await excludeDelegatedOrders(tx,[id],env.ADMIN_FULFILLMENT_ASSIGNMENT_RUNTIME!==undefined ||
     env.MANAGER_FULFILLMENT_ASSIGNMENT_RUNTIME!==undefined,conflict);
-  const {row,lines}=await parcelRows(tx,provider,id);
+  const {row,lines}=await parcelRows(tx,provider,id,'cancel');
   if (JSON.stringify(row)!==plan.source || JSON.stringify(lines)!==plan.lines ||
     row.deliveryType || row.deliveryUid || row.deliveryId || row.deliveryName || row.deliveryCode ||
     row.fictitiousContent || row.kuaidiLabel || row.expressDump || row.staffId || row.clerkId ||

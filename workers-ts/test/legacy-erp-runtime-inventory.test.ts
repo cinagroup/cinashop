@@ -981,7 +981,7 @@ it('rejects merged ERP orders before shipment, cancellation, warehouse lookup an
 });
 
 async function seedCancellation(id:number) {
-  const {observed,state}=await seedParcel(id);
+  const {observed,state,push}=await seedParcel(id);
   const cancelled={so_id:observed.so_id,o_id:observed.o_id,shop_id:9,ts:4,status:'Cancelled',items};
   const send=(change:object={},input:object={})=>{
     vi.mocked(ErpProviderClient.prototype.post).mockResolvedValueOnce({has_next:false,orders:[{...cancelled,...change}]});
@@ -990,7 +990,7 @@ async function seedCancellation(id:number) {
   const details=async()=>({...await state(),
     lines:await f.db.select().from(cart).where(eq(cart.oid,id)).orderBy(cart.id),
     refunds:await f.db.select().from(storeOrderRefund).where(eq(storeOrderRefund.storeOrderId,id))});
-  return {cancelled,send,details};
+  return {cancelled,send,details,ship:push};
 }
 
 it('binds verified ERP cancellation to the paid unshipped parcel once for review, without issuing a refund',async()=>{
@@ -1081,5 +1081,59 @@ it('rolls back ERP cancellation on late history drift, stale evidence and revoke
     const changed=await details();
     expect((await send()).status).toBe(409);
     expect(await details()).toEqual(changed);
+  });
+});
+
+it('does not ship against an ERP cancellation review, even when one piece of evidence is missing',async()=>{
+  await withConnection(async()=>{
+    const id=125,{ship,send,details}=await seedCancellation(id);
+    const receipts=()=>f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    expect(await (await send()).json()).toMatchObject({operation:{error_code:'pending_cancellation_review'}});
+    const after=await details(), before=await receipts();
+    expect((await ship()).status).toBe(409);
+    expect(await details()).toEqual(after);
+    expect(await receipts()).toEqual(before);
+    await f.db.delete(history).where(eq(history.oid,id));
+    expect((await ship()).status).toBe(409);
+    expect(await details()).toEqual({...after,history:[]});
+    expect(await receipts()).toEqual(before);
+    const other=await seedCancellation(126);
+    await f.db.insert(history).values({oid:126,changeType:'erp_cancel_review',changeMessage:'missing receipt',changeTime:42});
+    const local=await other.details();
+    expect((await other.ship()).status).toBe(409);
+    expect(await other.details()).toEqual(local);
+    expect(await receipts()).toEqual(before);
+  });
+});
+
+it('rejects a contradictory ERP cancellation after shipment without changing delivery replay',async()=>{
+  await withConnection(async()=>{
+    const {ship,send,details}=await seedCancellation(127);
+    expect((await ship()).status).toBe(200);
+    const after=await details();
+    const receipts=()=>f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    const before=await receipts();
+    expect((await send()).status).toBe(409);
+    expect((await ship()).status).toBe(200);
+    expect(await details()).toEqual(after);
+    expect(await receipts()).toEqual(before);
+  });
+});
+
+it('rolls back a delivery if the final receipt introduces conflicting ERP cancellation history',async()=>{
+  await withConnection(async()=>{
+    const {ship,details,send}=await seedCancellation(128);
+    expect(await (await send({status:'processing'})).json()).toMatchObject({operation:{error_code:'pending_order_mapping'}});
+    const before=await details();
+    await f.exec(`CREATE FUNCTION erp_conflicting_event() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN INSERT INTO store_order_status (oid,change_type,change_message,change_time)
+      VALUES (128,'erp_cancel_review','late',1); RETURN NEW; END $$;
+      CREATE TRIGGER erp_conflicting_event AFTER UPDATE ON erp_operation FOR EACH ROW
+      WHEN (NEW.kind='deliver' AND NEW.state='business_committed') EXECUTE FUNCTION erp_conflicting_event()`);
+    try{
+      expect((await ship()).status).toBe(409);
+      expect(await details()).toEqual(before);
+    }finally{await f.exec('DROP TRIGGER erp_conflicting_event ON erp_operation; DROP FUNCTION erp_conflicting_event()');}
+    expect((await ship()).status).toBe(200);
   });
 });

@@ -101,7 +101,7 @@ export async function deliverErpOrder(container: Container, env: Env, snapshot: 
     // Finalizing a receipt can itself fire triggers. Flush deferred effects
     // before accepting any order, cart, notice, audit or authorization.
     await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
-    const final = await parcelRows(tx, input, id);
+    const final = await parcelRows(tx, input, id, 'delivery');
     const [operation] = await tx.select().from(erpOperation).where(eq(erpOperation.id, receipt.id));
     if (JSON.stringify(final.row) !== JSON.stringify(expected) || JSON.stringify(final.lines) !== plan.lines ||
       JSON.stringify(await statuses()) !== JSON.stringify(audit) || JSON.stringify(await notices()) !== JSON.stringify(events) ||
