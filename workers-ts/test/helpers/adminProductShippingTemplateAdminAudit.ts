@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 945459, sha256: '1f237331f7f216419993708e93e98e5cf2e43f29ff905d6c6092531608a1e062',
-    gitBlobSha1: 'd41876830100047c5f30194f430cef7a41e023d9',
+    bytes: 946161, sha256: 'f08e521bfdb8ca0829f37ba795161ffcbd6c1cc4fb2f31830835d75643ca03a9',
+    gitBlobSha1: '317be4c5b58e146f0e799e670d2a5f280839c176',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const legacyQueueClearClient='view/admin-ts/src/api/legacyQueueClear.ts';
+  const legacyQueueClearCalls=report.calls.filter(row=>row.source===legacyQueueClearClient);
+  if (report.frontendSources.filter(row=>row.file===legacyQueueClearClient).length!==1 || legacyQueueClearCalls.length!==1
+    || legacyQueueClearCalls[0].availability!=='executable' || legacyQueueClearCalls[0].method!=='GET'
+    || legacyQueueClearCalls[0].path!=='/queue/del/wrong_queue/:param/:param' || legacyQueueClearCalls[0].matchedRoute!=='/queue/del/wrong_queue/:id/:type'
+    || legacyQueueClearCalls[0].matchedHandler!=='AdminLegacyQueueClear.clear') throw Error('Admin legacy failed queue cleanup call differs');
+  report.calls=report.calls.filter(row=>row.source!==legacyQueueClearClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==legacyQueueClearClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const legacyTimerDeletionClient='view/admin-ts/src/api/legacyTimerDeletion.ts';
   const legacyTimerDeletionCalls=report.calls.filter(row=>row.source===legacyTimerDeletionClient);
   if (report.frontendSources.filter(row=>row.file===legacyTimerDeletionClient).length!==1 || legacyTimerDeletionCalls.length!==1

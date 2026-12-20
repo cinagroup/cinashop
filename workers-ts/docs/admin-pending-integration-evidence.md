@@ -173,3 +173,19 @@
 [服务](../src/services/admin/AdminLegacyTimerDeletion.ts)将会话、主键、请求号、行版本和原始记录绑定到确认版本。在同一事务内核对授权、数据库函数及权限，按版本锁定记录，写入删除标记与操作日志，再复核结果。日志中的签名支持同会话原键重试。回执缺失时不推断成功。
 
 [可选安装 SQL](../src/migrations/adminLegacyTimerDeletion.ts)须由专用非登录所有者在单一事务安装，所有者读取源表且只能更新 `is_del`。管理员运行角色保留目录表只读权限，仅额外需要 `cinashop_timer` 模式 USAGE 和 `remove_closed_v1(integer,text,jsonb)` 的 EXECUTE。未安装或核验失败时拒绝删除。此批只在[隔离合成测试](../test/admin-legacy-timer-deletion-http.test.ts)中安装，未改启动迁移或真实角色。
+
+## 清除旧异常任务队列
+
+[旧路由](../audit/express-author-source-binding-20261026.json)第 1675 行为 `GET /adminapi/queue/del/wrong_queue/:id/:type`。[订单客户端](../audit/delivery-author-source-binding-20261026.json)第 502 至 507 行用任务编号和类型发起一次 GET。[建表文件](../audit/product-unit-author-source-binding-20261026.json)第 522 至 538 行区分失败状态 3 与已删除的异常记录 4，原主键含 id、type 和 status。沿用该状态变更，不修改 is_del、任务参数、进度、订单和逐项结果。未取得旧控制器的逐字段回包或外部缓存清理依据。旧 PHP 任务执行器和实际 Worker 队列不在此操作范围。
+
+[清除处理器](../src/controllers/api/v1/AdminLegacyQueueClearController.ts)要求同源、显式管理员令牌、空查询串和无正文，拒绝 HEAD、导航、预取、租户覆盖与路径别名。普通平台管理员须同时具有 `legacy_runtime.view`、`system.manage`、`queue_clear.manage`，任务类型 7 至 10 还需要 `order.manage`。数字菜单 899 不授予新权限。
+
+- [服务](../src/services/admin/AdminLegacyQueueClear.ts)按 ID 检查所有来源、类型和状态，拒绝同号碰撞。仅允许 admin 来源、is_del 为 0、状态 3 的任务。历史失败项可无完成时间。类型 1 至 6 不接收意外的配送明细。类型 7 至 10 按类型 3 至 6 核对明细，最多 1000 行，要求数量、失败数、时间及订单归属明确。供应商、门店、已委派及错配订单均拒绝。
+- [历史页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)以复合主键渲染记录。管理员核对任务号、任务类型和数量后输入任务号确认。预览与提交都带 `Idempotency-Key`（UUID v4），预览使用 `X-Admin-Confirmed` 值 `queue-clear:<id>:<type>:preview:<key>`。提交时以版本替换 preview，并以双引号包裹版本传入 `If-Match`。响应丢失可用原请求重试，已删除筛选可查看原任务。
+- [专用数据库函数](../src/migrations/adminLegacyQueueClear.ts)由独立非登录角色在单一事务内按需安装，所有者只需读取任务表与更新 status。管理端保留任务表只读权限，另需模式 USAGE 与指定函数 EXECUTE。提交时核实函数原文和权限，按版本锁定原行，只变更 status，写同事务审计并复核。安装不全、版本过期或审计失败均不提交。
+- [隔离测试](../test/admin-legacy-queue-clear-http.test.ts)使用合成角色、订单和任务。没有在真实库安装函数或发送任务。重试旧队列和停止运行中任务仍需取得对应执行器、重放和中断语义。
+
+## 一号通配置与商城身份切换的复核
+
+- [旧配置服务](../audit/wechat-open-author-source-binding-20261027.json)的 SystemConfigServices 第 63 至 65 行为 `serve/sms_config/save_basics` 指定 `short_letter_switch`，第 919 行起按配置分类的 eng_title 检查允许字段。[安装表](../audit/product-unit-author-source-binding-20261026.json)第 8375 行却将第 18 组命名为 `system_sms`。第 8069、8070、8321 行的账号、密钥和类型属于第 18 组。尚缺两个分类的关联证据，以及变更在线短信凭据的保管和生效合同。未将第 18 组推断为第 1729、1731 行的可编辑范围。
+- [商城旧登录服务与调用](../audit/wechat-app-author-source-binding-20261028.json)中 `LoginServices::switchAccount` 第 281 行起按当前手机号寻找另一用户。旧 UniApp 的 api.js 第 224、235 行仅传 routine 或 wechat。[当前用户表](../src/models/schema/user.ts)的 `user_active_phone_uq` 禁止两个未删除账号使用相同的非空手机号。[登录服务](../src/services/user/LoginService.ts)也拒绝重复匹配。尚缺跨账号归属的可信绑定及目标身份二次核验，不能凭 from 或账号文本与手机号相等向另一 UID 签发令牌。保留 `POST /api/switch_h5` 为待补。

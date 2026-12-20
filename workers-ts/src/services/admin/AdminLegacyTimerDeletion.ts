@@ -1,3 +1,4 @@
+import { catalogReceipt, catalogRoutineReady } from './AdminLegacyCatalogMutation';
 import { createHmac } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
@@ -19,23 +20,10 @@ function authorize(live: AdminAuthorityLiveActor) {
 }
 
 async function installation(tx:DbClient) {
-  const [proof]=await tx.execute(sql`SELECT p.prosecdef AND p.proisstrict AND p.provolatile='v' AND NOT p.proleakproof
-    AND p.proconfig=array['search_path=pg_catalog, pg_temp'] AND l.lanname='plpgsql' AND p.prosrc=${TIMER_DELETE_BODY}
-    AND p.prorettype='boolean'::regtype AND p.proargnames=array['p_id','p_version','p_expected'] AND NOT p.proretset
-    AND n.nspowner=p.proowner AND NOT r.rolsuper AND NOT r.rolcanlogin AND NOT r.rolbypassrls
-    AND NOT pg_has_role(current_user,p.proowner,'MEMBER') AND NOT has_schema_privilege(n.oid,'CREATE')
-    AND has_function_privilege(p.oid,'EXECUTE')
-    AND NOT EXISTS(SELECT FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) acl WHERE acl.grantee=0)
-    AND NOT has_table_privilege('public.system_timer','INSERT,DELETE,UPDATE,TRUNCATE,TRIGGER')
-    AND NOT has_any_column_privilege('public.system_timer','INSERT,UPDATE')
-    AND has_column_privilege(p.proowner,'public.system_timer','is_del','UPDATE')
-    AND NOT has_table_privilege(p.proowner,'public.system_timer','INSERT,DELETE,UPDATE,TRUNCATE,TRIGGER')
-    AND NOT EXISTS(SELECT FROM pg_attribute a WHERE attrelid='public.system_timer'::regclass AND attnum>0
-      AND NOT attisdropped AND attname<>'is_del' AND has_column_privilege(p.proowner,a.attrelid,a.attnum,'UPDATE'))
-    AS ready FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-    JOIN pg_roles r ON r.oid=p.proowner JOIN pg_language l ON l.oid=p.prolang
-    WHERE p.oid=to_regprocedure('cinashop_timer.remove_closed_v1(integer,text,jsonb)')`);
-  if (!proof?.ready) throw unavailable();
+  if (!await catalogRoutineReady(tx, {
+    body:TIMER_DELETE_BODY, signature:'cinashop_timer.remove_closed_v1(integer,text,jsonb)',
+    args:['p_id','p_version','p_expected'], table:'public.system_timer', column:'is_del',
+  })) throw unavailable();
 }
 
 async function target(tx:DbClient,id:number) {
@@ -67,15 +55,7 @@ export async function deleteLegacyTimer(container:Container,actor:AdminAuthority
       if(!lock.held) throw conflict();
       const row=await target(tx,id), path='/system/timer/del/'+id;
       const action=key+' '+sign([revision,row.identity]);
-      const recorded=async()=>{
-        const entries=await tx.execute(sql`select admin_id,action,path,page,method,store_id,merchant_id from public.system_log
-          where type=${type} and left(action,36)=${key} limit 2`);
-        const [log]=entries;
-        if(!log) return false;
-        if(entries.length!==1 || log.admin_id!==actor.id || log.action!==action || log.path!==path || log.page!==page
-          || log.method!=='GET' || log.store_id!==0 || log.merchant_id!==0) throw conflict();
-        return true;
-      };
+      const recorded=()=>catalogReceipt(tx,actor.id,key,{type,path,page,action},conflict);
       const replayed=await recorded();
       if(replayed) {
         if(row.is_del!==1) throw conflict();

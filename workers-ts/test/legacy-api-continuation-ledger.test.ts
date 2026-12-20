@@ -732,6 +732,10 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("'real_name' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + url]).toBe('AdminLegacyMerchantShipment.' + handler);
   }
+  const clearQueue = '/adminapi/queue/del/wrong_queue/:id/:type';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === clearQueue)).toMatchObject({ line:1675, target:'v1.other.queue.Queue/del_wrong_queue' });
+  expect(lines[1674].trim()).toBe("Route::get('del/wrong_queue/:id/:type', 'v1.other.queue.Queue/del_wrong_queue')->option(['real_name' => '清除异常任务队列']);");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + clearQueue]).toBe('AdminLegacyQueueClear.clear');
   const deleteTimer = '/adminapi/system/timer/del/:id';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === deleteTimer)).toMatchObject({ line:2157, target:'v1.system.SystemTimer/delete' });
   expect(lines[2156].trim()).toBe("Route::get('timer/del/:id', 'v1.system.SystemTimer/delete')->option(['real_name' => '定时任务删除']);");
@@ -817,6 +821,12 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   expect(levels.slice(75,92)).toContain("$where[] = ['category', 'IN', ['exp']];");
   expect(levels.slice(75,92)).toContain("$userbillServices->update($where, ['status' => -1]);");
   const client = source('delivery', 'view/admin/src/api/order.js', '840da69ab157925b165b2f184eee632bf5376a254c3e0745ba538121037b38b3');
+  expect(client[501]).toBe('export function queueDel(id, type) {');
+  expect(client.slice(503,505)).toEqual(['url: `queue/del/wrong_queue/${id}/${type}`,',"method: 'get'"]);
+  const installation = source('product-unit', 'public/install/crmeb.sql', '0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a');
+  expect(installation[521]).toContain('CREATE TABLE IF NOT EXISTS `eb_queue_list`');
+  expect(installation[529]).toContain('3:执行失败,4: 删除的异常队列');
+  expect(installation[537]).toContain('PRIMARY KEY (`id`,`type`,`status`)');
   for (const [start, name, path] of [[178, 'putDelivery', 'delivery'], [191, 'splitDelivery', 'split_delivery']] as const) {
     expect(client[start - 3]).toContain('data.id {Number}');
     expect(client.slice(start, start + 5)).toEqual(['export function ' + name + '(data) {', 'return request({',

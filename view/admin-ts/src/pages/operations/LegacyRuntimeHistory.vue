@@ -1,5 +1,7 @@
 <template>
   <div class="runtime-page">
+    <LegacyQueueClear v-if="failed && canClear(failed)" :key="queueKey(failed)" :row="failed"
+      @close="failed=null" @cleared="onCleared" />
     <LegacyTimerDeletion v-if="canDelete && selected" :key="selected.id" :row="selected"
       @close="selected=null" @removed="onRemoved" />
     <el-alert
@@ -61,33 +63,40 @@
 
         <el-tab-pane label="历史批处理" name="queues">
           <div class="toolbar queue-toolbar">
-            <div><strong>旧系统批处理记录</strong><p>只读保留任务头、进度和逐项结果，不提供伪重试按钮。</p></div>
+            <div><strong>旧系统批处理记录</strong><p>清除失败项会保留任务头、进度和逐项结果，不提供伪重试按钮。</p></div>
             <div class="filters">
               <el-select v-model="queueType" clearable placeholder="全部类型" aria-label="筛选任务类型" @change="resetQueues">
                 <el-option v-for="item in queueTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
               <el-select v-model="queueStatus" clearable placeholder="全部状态" aria-label="筛选任务状态" @change="resetQueues">
-                <el-option label="未处理" :value="0" /><el-option label="正在处理" :value="1" /><el-option label="完成" :value="2" /><el-option label="失败" :value="3" />
+                <el-option label="未处理" :value="0" /><el-option label="正在处理" :value="1" /><el-option label="完成" :value="2" /><el-option label="失败" :value="3" /><el-option label="已删除" :value="4" />
               </el-select>
             </div>
           </div>
 
           <div class="desktop-table">
-            <el-table :data="queues" v-loading="queueLoading" stripe row-key="id" empty-text="暂无旧批处理记录">
+            <el-table :data="queues" v-loading="queueLoading" stripe :row-key="queueKey" empty-text="暂无旧批处理记录">
               <el-table-column prop="id" label="任务 ID" width="90" />
               <el-table-column label="批处理" min-width="225"><template #default="{ row }"><strong>{{ row.type_cn }}</strong><div class="sub-text mono">{{ row.execute_key }}</div></template></el-table-column>
               <el-table-column label="状态" width="115"><template #default="{ row }"><el-tag :type="queueTone(row.status)">{{ row.status_cn }}</el-tag></template></el-table-column>
               <el-table-column label="历史进度" min-width="230"><template #default="{ row }"><el-progress :percentage="queueProgress(row)" :status="row.status === 3 ? 'exception' : row.status === 2 ? 'success' : undefined" /><div class="sub-text">成功 {{ row.success_num }} / 总计 {{ row.total_num }}，剩余 {{ row.surplus_num }}</div></template></el-table-column>
               <el-table-column label="来源 / 创建时间" min-width="210"><template #default="{ row }"><span>{{ row.source }}</span><div class="sub-text">{{ formatTime(row.add_time) }}</div></template></el-table-column>
-              <el-table-column label="操作" width="105" fixed="right"><template #default="{ row }"><el-button v-if="row.is_show_log" link type="primary" @click="openLogs(row)">查看明细</el-button><span v-else class="sub-text">只读</span></template></el-table-column>
+              <el-table-column label="操作" width="150" fixed="right">
+                <template #default="{ row }">
+                  <el-button v-if="row.is_show_log" link type="primary" @click="openLogs(row)">查看明细</el-button>
+                  <el-button v-if="canClear(row)" link type="danger" @click="failed=row">清除</el-button>
+                  <span v-else-if="!row.is_show_log" class="sub-text">只读</span>
+                </template>
+              </el-table-column>
             </el-table>
           </div>
 
           <div class="mobile-list">
-            <article v-for="row in queues" :key="row.id" class="mobile-card">
+            <article v-for="row in queues" :key="queueKey(row)" class="mobile-card">
               <div class="mobile-title"><div><strong>#{{ row.id }} {{ row.type_cn }}</strong><span>{{ formatTime(row.add_time) }}</span></div><el-tag :type="queueTone(row.status)">{{ row.status_cn }}</el-tag></div>
               <el-progress :percentage="queueProgress(row)" :status="row.status === 3 ? 'exception' : row.status === 2 ? 'success' : undefined" />
               <p>成功 {{ row.success_num }} / 总计 {{ row.total_num }}，剩余 {{ row.surplus_num }}</p>
+              <el-button v-if="canClear(row)" type="danger" plain size="small" @click="failed=row">清除异常任务</el-button>
               <el-button v-if="row.is_show_log" plain size="small" @click="openLogs(row)">查看逐项结果</el-button>
             </article>
           </div>
@@ -110,6 +119,8 @@
 </template>
 
 <script setup lang="ts">
+import LegacyQueueClear from '@/components/LegacyQueueClear.vue';
+import { mayClearLegacyQueue } from '@/api/legacyQueueClear';
 import LegacyTimerDeletion from '@/components/LegacyTimerDeletion.vue';
 import { mayDeleteLegacyTimer } from '@/api/legacyTimerDeletion';
 import { useAuthStore } from '@/stores/auth';
@@ -118,6 +129,20 @@ import { ElMessage } from "element-plus";
 import { apiLegacyQueueLogs, apiLegacyQueues, apiLegacyTimers, type LegacyQueueItem, type LegacyQueueLogItem, type LegacyTimerItem } from "@/api/legacyRuntime";
 
 const auth=useAuthStore();
+const failed=ref<LegacyQueueItem|null>(null);
+const queueKey=(row:LegacyQueueItem)=>[row.id,row.type,row.status].join(':');
+function canClear(row:LegacyQueueItem) {
+  const grants=['legacy_runtime.view','system.manage','queue_clear.manage'];
+  if(row.type>=7) grants.push('order.manage');
+  return !!auth.token && mayClearLegacyQueue(row) && (auth.userInfo?.level===0 || grants.every(k=>auth.uniqueAuth.includes(k)));
+}
+let queueRequest=0;
+function onCleared() {
+  failed.value=null;
+  queues.value=[];
+  queueCount.value=0;
+  void resetQueues();
+}
 const canDelete=computed(()=>!!auth.token && mayDeleteLegacyTimer() && (auth.userInfo?.level===0 ||
   ['legacy_runtime.view','system.manage','timer_delete.manage'].every(k=>auth.uniqueAuth.includes(k))));
 const selected=ref<LegacyTimerItem|null>(null);
@@ -190,15 +215,17 @@ async function loadTimers() {
 }
 
 async function loadQueues() {
+  const request=++queueRequest;
   queueLoading.value = true;
   try {
     const result = await apiLegacyQueues({ page: queuePage.value, limit: 20, type: queueType.value === "" ? undefined : queueType.value, status: queueStatus.value === "" ? undefined : queueStatus.value });
+    if(request!==queueRequest) return;
     queues.value = result.list;
     queueCount.value = result.count;
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : "历史批处理加载失败");
   } finally {
-    queueLoading.value = false;
+    if(request===queueRequest) queueLoading.value = false;
   }
 }
 

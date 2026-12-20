@@ -65,6 +65,7 @@ import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserPro
 import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
 import * as AdminSupplierDelivery from '@/controllers/api/v1/AdminSupplierDeliveryController';
+import * as AdminLegacyQueueClear from '@/controllers/api/v1/AdminLegacyQueueClearController';
 import * as AdminLegacyTimerDeletion from '@/controllers/api/v1/AdminLegacyTimerDeletionController';
 import * as AdminCityDeliveryRemoval from '@/controllers/api/v1/AdminCityDeliveryRemovalController';
 import * as AdminLegacyMerchantShipment from '@/controllers/api/v1/AdminLegacyMerchantShipmentController';
@@ -403,6 +404,7 @@ adminapiRoutes.get("/system/timer/del/:id", AdminLegacyTimerDeletion.confirm, ad
 adminapiRoutes.get("/system/timer/task", adminAuth, AdminLegacyRuntimeController.timerTasks);
 adminapiRoutes.get("/system/timer/index", adminAuth, AdminLegacyRuntimeController.timerList);
 adminapiRoutes.get("/system/timer/one/:id", adminAuth, AdminLegacyRuntimeController.timerDetail);
+adminapiRoutes.get("/queue/del/wrong_queue/:id/:type", AdminLegacyQueueClear.confirm, adminAuth, AdminLegacyQueueClear.clear);
 adminapiRoutes.get("/queue/index", adminAuth, AdminLegacyRuntimeController.queueList);
 adminapiRoutes.get(
   "/queue/delivery/log/:id/:type",

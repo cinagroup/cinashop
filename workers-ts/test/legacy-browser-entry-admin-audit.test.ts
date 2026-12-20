@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('768e9917e565a708aecd3f65a36045957eac68b1eccf7593cc037bf12823e212');
+  expect(sha(prior)).toBe('2af88a2c4c8ff4be1cc71c26317dbf3deb83c64cc6ad9d0f9e034b8f40a19fab');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:920,pathVariants:958,registered:958,executable:958,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const legacyQueueClear='view/admin-ts/src/api/legacyQueueClear.ts';
+  expect(current.frontendSources.filter(row=>row.file===legacyQueueClear)).toStrictEqual([
+    {file:legacyQueueClear,sha256:sha(readFileSync(resolve(root,legacyQueueClear)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===legacyQueueClear)).toStrictEqual([{
+    source:legacyQueueClear,line:27,method:'GET',path:'/queue/del/wrong_queue/:param/:param',
+    matchedRoute:'/queue/del/wrong_queue/:id/:type',matchedHandler:'AdminLegacyQueueClear.clear',registered:true,availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==legacyQueueClear);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==legacyQueueClear);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:919,pathVariants:957,registered:957,executable:957,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const legacyTimerDeletion='view/admin-ts/src/api/legacyTimerDeletion.ts';
