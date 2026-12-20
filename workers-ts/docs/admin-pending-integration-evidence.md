@@ -61,7 +61,7 @@
 
 - **服务器与数据库原有 9 项，现已接入**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。第 192 批接入[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)，独立审批，仅支持受限 PostgreSQL 表。第 193 批接入 2134、2140 的[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)。限批准的 PostgreSQL 内容及目录表，无法导入历史 SQL 或多卷文件，仍需适配[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)。
 - **维护及库存原有 5 项，剩余 2 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。2142、2150 的 `system/clear/:type` 和 `hot_product_stock` 分别涉及分类清理和营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
-- **定时任务 4 项**。2157–2165 的 `system/timer` 删除、开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
+- **定时任务原有 4 项，剩余 3 项**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。2159–2165 的 `system/timer` 开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
@@ -163,3 +163,13 @@
 - 维护配置须同时指定 ADMIN_UPLOAD_ORIGIN_FROM 和 ADMIN_UPLOAD_ORIGIN_TO。前者可使用旧 HTTP 域名，后者必须为已承载相同资源的 HTTPS 域名。只接受规范源地址，不包含端口、尾斜杠或路径。未配置时拒绝。服务不探测外网、不搬移文件、不改 site_url、回调、富文本及其他表内已复制的地址。
 - 平台超管或同时具有 upload_origin.manage、attachment.manage 和 system.manage 的平台管理员可以提交。数字菜单不代授。素材页还需 attachment.view。请求只收 url。预览带 UUIDv4 的 Idempotency-Key 和 X-Admin-Confirmed 值 `upload-origin:preview:<id>`。只读快照合计核对新旧域名至多 5000 条，返回两个域名、受影响记录数和绑定会话、请求号、版本及元数据的摘要。新旧地址同属一条记录只计一次。
 - [素材页组件](../../view/admin-ts/src/components/UploadOrigin.vue)要求再次输入新域名。提交沿用请求号，附带加引号的 If-Match 摘要和 `upload-origin:<revision>:<id>` 确认值。事务内立即尝试锁表、核权、重读并比对，批量更新和审计共同提交。结果不明时允许原请求重试，复核已写状态和唯一回执。成功后重载列表。[合成测试](../test/admin-upload-origin-http.test.ts)覆盖表单和 JSON、越权、记录还原后版本变化、提交回滚、回执异常及会话切换。
+
+## 关闭的旧定时任务删除
+
+签入的路由原文第 2157 行将 `GET /adminapi/system/timer/del/:id` 指向 `SystemTimer/delete`。[原目录表](../src/models/schema/legacy_runtime.ts)保留 `is_del`，现有[列表与详情](../src/services/system/LegacyRuntimeCatalogService.ts)只读取未删除项。按 ID 对源端已关闭的目录项做软删除。相同名称或标识的其他记录保持不变。未核实旧控制器逐字段响应。当前实现不设置周期、调度 Worker 或执行旧 PHP 任务。
+
+[后台历史页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)和[确认窗口](../../view/admin-ts/src/components/LegacyTimerDeletion.vue)在核对任务名称、标识和记录 ID 后要求输入原任务标识。平台管理员除超级管理员外须同时拥有 `legacy_runtime.view`、`system.manage`、`timer_delete.manage`。数字菜单不授予新权限。只接受同源显式 GET 与管理员令牌，不接收导航、预取、HEAD、查询串或请求体。两个阶段都携带 UUID v4 请求编号 `Idempotency-Key` 和 `X-Admin-Confirmed`，初次为 `timer-delete:<id>:preview:<key>`。提交时将 preview 换成版本，同时用 `If-Match` 提交双引号包裹的版本。
+
+[服务](../src/services/admin/AdminLegacyTimerDeletion.ts)将会话、主键、请求号、行版本和原始记录绑定到确认版本。在同一事务内核对授权、数据库函数及权限，按版本锁定记录，写入删除标记与操作日志，再复核结果。日志中的签名支持同会话原键重试。回执缺失时不推断成功。
+
+[可选安装 SQL](../src/migrations/adminLegacyTimerDeletion.ts)须由专用非登录所有者在单一事务安装，所有者读取源表且只能更新 `is_del`。管理员运行角色保留目录表只读权限，仅额外需要 `cinashop_timer` 模式 USAGE 和 `remove_closed_v1(integer,text,jsonb)` 的 EXECUTE。未安装或核验失败时拒绝删除。此批只在[隔离合成测试](../test/admin-legacy-timer-deletion-http.test.ts)中安装，未改启动迁移或真实角色。

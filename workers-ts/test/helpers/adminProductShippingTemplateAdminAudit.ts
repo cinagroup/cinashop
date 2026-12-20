@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 944777, sha256: 'a695050a6f08368321f935bb5c023d76f9c1944b033a2fd71d4f310ebb5169a5',
-    gitBlobSha1: '5618fc626f0df5ec29a99da1ce737dd1be32b51b',
+    bytes: 945459, sha256: '1f237331f7f216419993708e93e98e5cf2e43f29ff905d6c6092531608a1e062',
+    gitBlobSha1: 'd41876830100047c5f30194f430cef7a41e023d9',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const legacyTimerDeletionClient='view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const legacyTimerDeletionCalls=report.calls.filter(row=>row.source===legacyTimerDeletionClient);
+  if (report.frontendSources.filter(row=>row.file===legacyTimerDeletionClient).length!==1 || legacyTimerDeletionCalls.length!==1
+    || legacyTimerDeletionCalls[0].availability!=='executable' || legacyTimerDeletionCalls[0].method!=='GET'
+    || legacyTimerDeletionCalls[0].path!=='/system/timer/del/:param' || legacyTimerDeletionCalls[0].matchedRoute!=='/system/timer/del/:id'
+    || legacyTimerDeletionCalls[0].matchedHandler!=='AdminLegacyTimerDeletion.remove') throw Error('Admin legacy timer deletion call differs');
+  report.calls=report.calls.filter(row=>row.source!==legacyTimerDeletionClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==legacyTimerDeletionClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const cityDeliveryRemovalClient='view/admin-ts/src/api/cityDeliveryRemoval.ts';
   const cityDeliveryRemovalCalls=report.calls.filter(row=>row.source===cityDeliveryRemovalClient);
   if (report.frontendSources.filter(row=>row.file===cityDeliveryRemovalClient).length!==1 || cityDeliveryRemovalCalls.length!==1

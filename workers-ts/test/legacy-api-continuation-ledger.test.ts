@@ -732,6 +732,10 @@ it('checks the original action labels against the archived Admin source as well 
     expect(lines[line - 1]).toContain("'real_name' => '" + label + "'");
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + url]).toBe('AdminLegacyMerchantShipment.' + handler);
   }
+  const deleteTimer = '/adminapi/system/timer/del/:id';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === deleteTimer)).toMatchObject({ line:2157, target:'v1.system.SystemTimer/delete' });
+  expect(lines[2156].trim()).toBe("Route::get('timer/del/:id', 'v1.system.SystemTimer/delete')->option(['real_name' => '定时任务删除']);");
+  expect(snapshot.surfaces.admin.addedExecutable['GET ' + deleteTimer]).toBe('AdminLegacyTimerDeletion.remove');
   const deliveryRemoval = '/adminapi/order/delivery_order/:id';
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === deliveryRemoval)).toMatchObject({ line:1452, target:'v1.order.StoreDeliveryOrder/delete' });
   expect(lines[1451].trim()).toBe("Route::delete('delivery_order/:id', 'v1.order.StoreDeliveryOrder/delete')->name('StoreDeliveryOrderDelete')->option(['real_name' => '配送订单删除']);");

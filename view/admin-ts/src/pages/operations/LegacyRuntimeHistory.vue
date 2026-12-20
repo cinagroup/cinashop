@@ -1,5 +1,7 @@
 <template>
   <div class="runtime-page">
+    <LegacyTimerDeletion v-if="canDelete && selected" :key="selected.id" :row="selected"
+      @close="selected=null" @removed="onRemoved" />
     <el-alert
       title="这里展示迁移自 PHP 的运行历史，不是 Cloudflare 的任务控制台"
       description="queue_list / queue_auxiliary 仅用于追溯旧批处理；system_timer 仅保留原任务目录。当前 Worker 任务由 Cloudflare Queues 与 scheduled handler 驱动，本页不会重试、停止或启停外部任务。"
@@ -40,6 +42,9 @@
                 <template #default="{ row }"><el-tag :type="timerTone(row.runtime_status)">{{ timerStatusText(row.runtime_status) }}</el-tag><div class="sub-text mono">{{ row.worker_job || 'no consumer' }}</div></template>
               </el-table-column>
               <el-table-column label="边界说明" min-width="360"><template #default="{ row }"><span class="note">{{ row.runtime_note }}</span></template></el-table-column>
+              <el-table-column v-if="canDelete" label="历史目录" width="130">
+                <template #default="{row}"><el-button v-if="row.is_open === 0" link type="danger" @click="selected=row">删除目录项</el-button></template>
+              </el-table-column>
               <el-table-column label="历史执行" width="185"><template #default="{ row }">{{ formatTime(row.last_execution_time) }}</template></el-table-column>
             </el-table>
           </div>
@@ -49,6 +54,7 @@
               <div class="mobile-title"><div><strong>{{ row.name }}</strong><span class="mono">{{ row.mark }}</span></div><el-tag :type="timerTone(row.runtime_status)">{{ timerStatusText(row.runtime_status) }}</el-tag></div>
               <p>{{ row.execution_cycle }} · {{ row.is_open ? '源端开启' : '源端关闭' }}</p>
               <p>{{ row.runtime_note }}</p>
+              <el-button v-if="canDelete && row.is_open === 0" type="danger" plain @click="selected=row">删除目录项</el-button>
             </article>
           </div>
         </el-tab-pane>
@@ -104,10 +110,24 @@
 </template>
 
 <script setup lang="ts">
+import LegacyTimerDeletion from '@/components/LegacyTimerDeletion.vue';
+import { mayDeleteLegacyTimer } from '@/api/legacyTimerDeletion';
+import { useAuthStore } from '@/stores/auth';
 import { computed, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { apiLegacyQueueLogs, apiLegacyQueues, apiLegacyTimers, type LegacyQueueItem, type LegacyQueueLogItem, type LegacyTimerItem } from "@/api/legacyRuntime";
 
+const auth=useAuthStore();
+const canDelete=computed(()=>!!auth.token && mayDeleteLegacyTimer() && (auth.userInfo?.level===0 ||
+  ['legacy_runtime.view','system.manage','timer_delete.manage'].every(k=>auth.uniqueAuth.includes(k))));
+const selected=ref<LegacyTimerItem|null>(null);
+let timerRequest=0;
+function onRemoved() {
+  selected.value=null;
+  timers.value=[];
+  timerCount.value=0;
+  void loadTimers();
+}
 const activeTab = ref("timers");
 const timers = ref<LegacyTimerItem[]>([]);
 const timerCount = ref(0);
@@ -155,15 +175,17 @@ function timerStatusText(status: LegacyTimerItem["runtime_status"]): string {
 }
 
 async function loadTimers() {
+  const request=++timerRequest;
   timerLoading.value = true;
   try {
     const result = await apiLegacyTimers({ page: 1, limit: 100, keyword: timerKeyword.value || undefined });
+    if(request!==timerRequest) return;
     timers.value = result.list;
     timerCount.value = result.count;
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : "定时任务目录加载失败");
   } finally {
-    timerLoading.value = false;
+    if(request===timerRequest) timerLoading.value = false;
   }
 }
 

@@ -74,6 +74,23 @@ describe('unchanged App entries with exact route, membership and merge predecess
   });
 });
 
+it('restores the exact legacy runtime page at index 471 without accepting the old file as current', () => {
+  const file='view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue', path=resolve(root,file);
+  const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);
+  const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,448,live,accepted,{observed_unchanged});
+  const original=Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(native)));
+  expect(original.byteLength).toBe(14236);
+  expect(entries[471]).toEqual([file,sha(original)]);
+  expect(sha(native)).not.toBe(sha(original));
+  expect(project(native,checkpoint)).toBe(sha(original));
+  const changed=Buffer.from(native);
+  changed[100]^=1;
+  expect(()=>project(native,changed)).toThrow('native and checkpoint images differ');
+  for(const wrong of [original,changed,native.subarray(1),Buffer.concat([native,Buffer.from('\n')])])
+    expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
+  expect(isAppObservedUnchangedHistoricalSource(file,480)).toBe(false);
+});
+
 it('restores the exact city delivery page at index 500 without accepting the old file as current', () => {
   const file='view/admin-ts/src/pages/setting/CityDeliveryRecords.vue', path=resolve(root,file);
   const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);

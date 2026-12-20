@@ -65,6 +65,7 @@ import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserPro
 import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
 import * as AdminSupplierDelivery from '@/controllers/api/v1/AdminSupplierDeliveryController';
+import * as AdminLegacyTimerDeletion from '@/controllers/api/v1/AdminLegacyTimerDeletionController';
 import * as AdminCityDeliveryRemoval from '@/controllers/api/v1/AdminCityDeliveryRemovalController';
 import * as AdminLegacyMerchantShipment from '@/controllers/api/v1/AdminLegacyMerchantShipmentController';
 import * as AdminServeExpress from '@/controllers/api/v1/AdminServeExpressController';
@@ -383,7 +384,7 @@ adminapiRoutes.get("/logo", privateExactAdminRead, adminAuth, AdminLegacyHeader.
 adminapiRoutes.get("/new_push", adminAuth, AdminController.adminNewPush);
 adminapiRoutes.get("/extract/notifications/socket", adminAuth, (c) => upgradeStaffNotification(c, "admin"));
 
-// Legacy queue/timer tables are intentionally read-only. Their PHP executors
+// Direct runtime table grants remain read-only. Their PHP executors
 // depended on Redis/ThinkPHP Jobs and are not Cloudflare runtime authorities.
 adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
 adminapiRoutes.post("/system/replace_site_url", privateExactAdminWrite, adminAuth, AdminUploadOrigin.replace);
@@ -398,6 +399,7 @@ adminapiRoutes.delete("/system/backup/del_file", privateExactAdminWrite, adminAu
 adminapiRoutes.get("/backup/download", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.download);
 adminapiRoutes.get("/system/backup/file_list", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.files);
 adminapiRoutes.get("/system/backup/read", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.detail);
+adminapiRoutes.get("/system/timer/del/:id", AdminLegacyTimerDeletion.confirm, adminAuth, AdminLegacyTimerDeletion.remove);
 adminapiRoutes.get("/system/timer/task", adminAuth, AdminLegacyRuntimeController.timerTasks);
 adminapiRoutes.get("/system/timer/index", adminAuth, AdminLegacyRuntimeController.timerList);
 adminapiRoutes.get("/system/timer/one/:id", adminAuth, AdminLegacyRuntimeController.timerDetail);
