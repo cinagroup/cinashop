@@ -45,7 +45,7 @@
 |---|---|---|
 | 2195 | POST `batch_process` | 旧列表有批量分组、标签、等级、赠券等功能。[移动端更新](../src/services/admin/AdminMobileUserService.ts#L156)规定类型 1 至 5，前两种只收单用户，另有时长与赠券回执。桌面 `batchProcess` 的类型编号、全选筛选及排除集、逐域权限和重试范围均待核。 |
 | 2197、2324 | POST `user/save`、POST `user`、PUT `user/:id`、DELETE `user/:id` | 前者为 `save_info`，其余为资源路由。[现有编辑](../src/controllers/api/v1/AdminCrudController.ts#L754)只处理部分基础字段及关系。需区分开户与资料更新，核实账号与手机号唯一性、凭据、可写范围、注销方式及关联订单、钱包与历史的保留要求。 |
-| 2199、2201 | GET `user/syncUsers`、GET `user/type_header` | 同步目标为 `syncWechatUsers`，涉及第三方授权、分页与重复导入处理。表头统计需明确用户来源、时间和删除筛选及各项计数，现有目录筛选选项不足以确定数字。 |
+| 2199、2201 | GET `user/syncUsers`、GET `user/type_header` | 同步目标为 `syncWechatUsers`，第一百八十六批接入[公众号用户同步](#公众号用户同步)。表头统计需明确用户来源、时间和删除筛选及各项计数，现有目录筛选选项不足以确定数字。 |
 | 2203、2205、2207、2209、2211 | GET `give_level/:id`、PUT `save_give_level/:id`、GET `give_level_time/:id`、PUT `save_give_level_time/:id`、DELETE `del_level/:id` | [普通等级](php-ts-level-author-20261026.md)、[收费会员运营](admin-legacy-membership-20261211.md)和[权益内容](admin-membership-right-legacy-write-contract.md)分域。已接权益文案编辑不包含个人授予。待核 ID 对应用户还是授予记录、等级来源、时长起点、永久会员、扣减或撤销、订单与历史记录、缓存失效和逐项权限。 |
 | 2213、2320、2322、2324 | GET `edit_other/:id`、GET 与 POST `user/extend_info/:id`、GET `user/create`、GET `user/:id/edit` | [账户调整](admin-user-legacy-account.md)有严格金额、积分和幂等约束。旧表单展示余额、积分或时长的范围、动态字段来源、输入类型、校验与提交动作待核。不能把含联系方式、密码摘要或完整扩展资料的用户行传给动态表单。 |
 | 2223 | GET `spread_list/:id` | 现有详情仅提供上级和人数。直接关系、历史关系、层级、时间及独立分销授权未决，不能直接提供下级账号与手机号。 |
@@ -174,3 +174,15 @@
 4. [读表规则](../src/services/admin/AdminVirtualCardSheet.ts)支持现有[Excel XML 模板](admin-remaining-export-evidence.md#模板和敏感凭据)和两列 TSV。首行必须为卡号和卡密，第二行起读取 1 到 1000 行，文件上限 2 MiB。卡号可空，卡密必填，沿用库存字段的长度和去首尾空白规则。保留前导零、重复行与文本转义。拒绝公式单元格、非文本数据、外部实体和压缩工作簿。不会请求任意网址、读取服务器路径或使用公共素材库。
 5. 页面把确认后的卡密交给原有 SKU 导入接口，由其校验库存、排除重复并返回实际结果。转换后的 JSON 若超过库存接口的 512 KiB 限额，页面在写入前提示拆分，整批不提交。手工粘贴仍独立可用。[合成 HTTP 测试](../test/admin-virtual-card-file-http.test.ts)使用实际模板、编译后的 Vue 页面逻辑、后台 Axios 模块和内存数据库。只有令牌桶和 Redis 使用隔离替身。页面读取实际库存、提交卡密并重新加载，核对同一文件重传、不同规格和库存上限失败后的事务回滚。未连接真实卡库。
 6. [库存查询](../src/services/product/VirtualProductInventoryService.ts)在返回 SKU 时去掉数据库 CHAR(8) 右侧填充的空格，以匹配卡密表的变长标识。测试覆盖两个短标识的独立库存和遮蔽后的列表。
+
+## 公众号用户同步
+
+[签入的用户分组来源](../audit/user-group-author-source-binding-20261026.json)包含三个相关入口。`route/admin.php` 第 2199 行将 GET `/adminapi/user/user/syncUsers` 交给 `syncWechatUsers`。`view/admin/src/api/user.js` 第 471 行的 `userSynchro()` 不接受自选 OpenID、用户号或目标渠道。安装 SQL 第 9214 行把菜单 759 命名为“同步公众号用户”。[路由快照](../audit/legacy-route-authority.json#L13093)与此一致。未获得旧控制器方法体、队列实现或完整响应样本。以下分批、确认和回执为迁移时的设计。
+
+- [后台用户列表](../../view/admin-ts/src/pages/user/UserList.vue)按登录身份和权限展示[同步面板](../../view/admin-ts/src/components/WechatFollowerSync.vue)。每次确认处理一批，可暂停和继续。关闭面板会保留当前页内的进度，离开列表或切换会话后需重新开始。[调用端](../../view/admin-ts/src/api/wechatFollowerSync.ts)核对请求号、总量和每一项计数。响应未确认时重试同一编号。
+- [请求入口](../src/controllers/api/v1/AdminWechatFollowerSyncController.ts)保留原 GET 路径。要求显式 Bearer、UUIDv4 的 `Idempotency-Key` 及 `X-Admin-Confirmed`。确认值是 `sync-followers:请求号:start`，后续把 start 改成前一批请求号并同时传 `X-Sync-Previous`。不得附查询或正文，拒绝预取、HEAD、跨站、主体覆盖及方法覆盖。仅平台管理员可执行，保留根管理员规则。其他管理员必须同时具备 `wechat_user_sync.manage`、`user.manage`、`user_registration.manage`，数字菜单不代授。
+- [目录读取](../src/services/wechat/OfficialFollowerDirectory.ts)先取当前公众号的[关注者列表](https://www.php.cn/course/342_11283.html)，再按[批量获取用户基本信息](https://developer.cloud.tencent.com/article/1051322)核验一批至多 100 个账号。使用现有按凭据版本隔离的令牌缓存。仅访问固定微信端点，拒绝重定向、重复 JSON 键、超量或漏项、多余或错配身份。令牌、目录和资料共享 15 秒期限，同时受当前登录期限约束。目录页内分段用整页摘要核对原顺序与游标，页间沿用微信返回的游标，校验总量。不同时间取得的微信分页并非跨页一致快照。未返回和已取关的身份不会触发删除或取消关注。
+- [同步事务](../src/services/admin/AdminWechatFollowerSync.ts)在网络请求前后复查权限与配置，不跨网络等待持有数据库事务。提交时核对实际绑定行版本，复用社交身份锁。只更新同一有效公众号绑定的关注状态和时间，不改原用户资料、UnionID、推荐关系或钱包。已删除、停用、冲突、其他渠道的关联以及没有首关时间的 OAuth 记录不代为绑定。已有未完成的关注事件、更新的取消关注事实或不匹配的应用也会跳过，保留[扫码首关处理](../src/services/wechat/SeckillQrSubscriberReferral.ts)。
+- 对未绑定身份，本次为回调预留一天，关注不足一天计入跳过，可稍后重扫。历史关注者可以批量建立无手机号、随机登录凭据的公众号账号、社区档案和微信绑定。不接收外部昵称、头像、手机号或密码。沿用[管理员建档](../src/services/admin/AdminLegacyUserCreate.ts)的新人和等级激活设置。若注册赠礼生效，含新建账号的整批拒绝，不能代用户领奖或跳过监听后直接建档。
+- [回执](../src/services/admin/AdminFollowerSyncReceipt.ts)随建档事务写入。成功返回请求号、下一批请求号、是否重放、本批扫描、新增、更新、已一致、跳过、累计核对和总人数。前一批位置和微信游标封存在服务端，绑定凭据版本、操作者、会话及请求号。重试读取原回执，不再次调用微信。下一批编号由服务器确定，回执损坏、登录身份或配置变化时拒绝续传。各批独立提交，后续失败不撤回已核验的批次。
+- [目录合成测试](../test/official-follower-directory.test.ts)和[HTTP 及客户端测试](../test/admin-wechat-follower-sync-http.test.ts)使用模拟微信和隔离 PGlite。没有请求真实微信、修改生产账号或授予数据库权限。尚未验证真实公众号的接口权限和原生 PG16 多会话争用。

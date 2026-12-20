@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "5df2fe2ff03ade65269d3cc96a683e33e2626bf150d0cfadc4de1dbfccb92e5f",
+  "adminRoutesSha256": "a0e225ac602d6d997e05e2768af1e7afc61a271ea72675f2ced1149645000286",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3730,
-    "matched": 1773,
-    "executableMatched": 1752,
+    "ts": 3731,
+    "matched": 1774,
+    "executableMatched": 1753,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 115
+    "actionableMissing": 114
   },
   "adminClient": {
-    "callSites": 896,
-    "pathVariants": 934,
-    "registered": 934,
-    "executable": 934,
+    "callSites": 897,
+    "pathVariants": 935,
+    "registered": 935,
+    "executable": 935,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1789,
-        "matched": 1052,
-        "executableMatched": 1037,
+        "ts": 1790,
+        "matched": 1053,
+        "executableMatched": 1038,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 101
+        "actionableMissing": 100
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -470,6 +470,7 @@
         "GET /adminapi/user/user/:id/edit": "AdminLegacyUserProfile.edit",
         "GET /adminapi/user/user/create": "AdminLegacyUserCreate.form",
         "GET /adminapi/user/user/extend_info/:id": "AdminLegacyUserProfile.choices",
+        "GET /adminapi/user/user/syncUsers": "AdminWechatFollowerSync.sync",
         "GET /adminapi/user/user/type_header": "AdminLegacyUserRead.sourceHeader",
         "GET /adminapi/user/user_label_cate/:id": "AdminLegacyDirectory.userLabelCategory",
         "GET /adminapi/user/user_level/read/:id": "AdminLegacyLevelDetail.read",
@@ -764,7 +765,6 @@
         "GET /adminapi/system/refresh_cache/log",
         "GET /adminapi/system/timer/del/:id",
         "GET /adminapi/system/timer/set_show/:id/:is_show",
-        "GET /adminapi/user/user/syncUsers",
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/task/:level_id",
         "POST /adminapi/app/wechat/card",
@@ -869,7 +869,6 @@
           "DELETE /adminapi/product/product/thorough/:id",
           "DELETE /adminapi/user/user/:id",
           "GET /adminapi/agent/promoter/mode/:type",
-          "GET /adminapi/user/user/syncUsers",
           "POST /adminapi/product/import_erp_product"
         ],
         "admin-pending-integration-evidence.md": [

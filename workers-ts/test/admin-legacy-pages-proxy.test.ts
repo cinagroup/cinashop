@@ -35,7 +35,7 @@ const routes = [
   'GET /finance/recharge/1/refund_edit','PUT /finance/recharge/1','GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download',
   'DELETE /live/goods/del/11','POST /live/room/add_goods','POST /live/goods/create','POST /live/goods/add','POST /live/room/add',
   'GET /live/goods/audit/11','GET /live/goods/resestAudit/11',
-  'GET /app/routine/syncSubscribe','GET /app/wechat/syncSubscribe','GET /serve/export_all','GET /serve/export_temp',
+  'GET /user/user/syncUsers','GET /app/routine/syncSubscribe','GET /app/wechat/syncSubscribe','GET /serve/export_all','GET /serve/export_temp',
   'GET /system/refresh_cache/cache','GET /setting/city/clean_cache','POST /product/product/import_card/file','GET /product/product/import_card',
 ];
 
@@ -84,7 +84,7 @@ it('never converts foreign or ambiguous browser headers into a same-origin opera
   expect(upstream).not.toHaveBeenCalled();
 });
 
-it.each(['GET /product/crawl','POST /product/crawl/extra','PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
+it.each(['POST /user/user/syncUsers','GET /user/user/syncUsers/extra','GET /product/crawl','POST /product/crawl/extra','PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
   'POST /setting/config/storage/config','POST /setting/config/storage/02','GET /setting/config/storage/create/8',
   'GET /order/pay_offline/100','POST /supplier/order/pay_offline/01','POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',
   'GET /setting/city/add/01','GET /app/routine/info/extra','GET /app/routine/download'])(

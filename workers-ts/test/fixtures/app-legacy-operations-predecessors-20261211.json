@@ -727,6 +727,124 @@
       ]
     },
     {
+      "index": 551,
+      "chunkStart": 544,
+      "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",
+      "file": "view/admin-ts/src/pages/user/UserList.vue",
+      "current": {
+        "bytes": 28405,
+        "sha256": "873578097088b515b90988684c1937965071cd2967d64cc7a7e19e2e05469ff0",
+        "gitBlobSha1": "177079b3eb325f5d6487764e36cca69d1d452016"
+      },
+      "predecessor": {
+        "bytes": 28070,
+        "sha256": "5a03db8aa47bfebc9a210330d41c4d108788accbb98a681ece55b8afecb54974",
+        "gitBlobSha1": "e614ba18c31a53806f8b777e4f1bee5629a12dc3"
+      },
+      "inverseEdits": [
+        {
+          "offset": 6856,
+          "afterBytes": 265,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13308,
+          "afterBytes": 70,
+          "beforeUtf8": ""
+        }
+      ],
+      "priorSelection": {
+        "commit": "0cae32bda15d3bf4f68ca507fcb1174e6b58fa87",
+        "current": {
+          "bytes": 28070,
+          "sha256": "5a03db8aa47bfebc9a210330d41c4d108788accbb98a681ece55b8afecb54974",
+          "gitBlobSha1": "e614ba18c31a53806f8b777e4f1bee5629a12dc3"
+        },
+        "predecessor": {
+          "bytes": 7396,
+          "sha256": "2f039f9a7a52e19b7d8f78291cd727a612562dc300fa29c4e057b61dfcbf6846",
+          "gitBlobSha1": "7d0d69ee5d51a192fbbf628d71600c3d698dac1a"
+        },
+        "inverseEdits": [
+          {
+            "offset": 37,
+            "afterBytes": 9590,
+            "beforeUtf8": "    <el-card shadow=\"never\" class=\"filter-card\">\n      <el-form inline>\n        <el-form-item label=\"手机号\">\n          <el-input v-model=\"query.phone\" placeholder=\"手机号\" clearable />\n        </el-form-item>\n        <el-form-item>\n          <el-button type=\"primary\" @click=\"reload\">搜索</el-button>\n        </el-form-item>\n      </el-form>\n    </el-card>\n\n    <el-card shadow=\"never\">\n      <el-table :data=\"list\" v-loading=\"loading\">\n        <el-table-column prop=\"uid\" label=\"UID\" width=\"70\" />\n        <el-table-column prop=\"nickname\" label=\"昵称\" min-width=\"140\" />\n        <el-table-column prop=\"phone\" label=\"手机号\" width=\"130\" />\n        <el-table-column label=\"余额\" width=\"110\">\n          <template #default=\"{ row }\">¥{{ row.now_money }}</template>\n        </el-table-column>\n        <el-table-column prop=\"integral\" label=\"积分\" width=\"90\" />\n        <el-table-column label=\"等级\" width=\"80\">\n          <template #default=\"{ row }\">{{ row.level }}</template>\n        </el-table-column>\n        <el-table-column label=\"状态\" width=\"90\">\n          <template #default=\"{ row }\">\n            <el-tag :type=\"row.status === 1 ? 'success' : 'danger'\">\n              {{ row.status === 1 ? \"正常\" : \"禁用\" }}\n            </el-tag>\n          </template>\n        </el-table-column>\n        <el-table-column label=\"注册时间\" width=\"160\">\n          <template #default=\"{ row }\">{{ formatTime(row.add_time) }}</template>\n        </el-table-column>\n        <el-table-column label=\"操作\" width=\"200\" fixed=\"right\">\n          <template #default=\"{ row }\">\n            <el-button link type=\"primary\" @click=\"showDetail(row)\">详情</el-button>\n            <el-button link type=\"primary\" @click=\"adjustMoney(row)\">调整余额</el-button>\n          </template>\n        </el-table-column>\n      </el-table>\n\n      <el-pagination\n        v-model:current-page=\"query.page\"\n        :page-size=\"query.limit\"\n        :total=\"total\"\n        layout=\"total, prev, pager, next\"\n        class=\"pagination\"\n        @current-change=\"fetch\"\n      />\n    </el-card>\n\n"
+          },
+          {
+            "offset": 9659,
+            "afterBytes": 105,
+            "beforeUtf8": "    <el-dialog v-model=\"moneyDialog.show\" title=\"调整余额\" width=\"400px\">\n"
+          },
+          {
+            "offset": 10611,
+            "afterBytes": 106,
+            "beforeUtf8": "    <el-dialog v-model=\"detailDialog.show\" title=\"用户详情\" width=\"600px\">\n"
+          },
+          {
+            "offset": 12407,
+            "afterBytes": 0,
+            "beforeUtf8": "\n"
+          },
+          {
+            "offset": 12432,
+            "afterBytes": 1694,
+            "beforeUtf8": "import { ref, reactive, onMounted } from \"vue\";\nimport { ElMessage } from \"element-plus\";\nimport { apiAdminUserList, apiAdminUserInfo, apiAdminUserMoney } from \"@/api/order\";\nimport type { AdminUser } from \"@/types/admin\";\nimport dayjs from \"dayjs\";\n\nconst list = ref<AdminUser[]>([]);\nconst loading = ref(false);\nconst total = ref(0);\nconst query = reactive({ page: 1, limit: 10, phone: \"\" });\n\nconst moneyDialog = reactive({\n  show: false,\n  uid: 0,\n  nickname: \"\",\n  type: \"add\" as \"add\" | \"sub\",\n  amount: 0,\n  loading: false,\n});\n\n"
+          },
+          {
+            "offset": 14244,
+            "afterBytes": 562,
+            "beforeUtf8": "\nfunction formatTime(ts: number): string {\n  return ts ? dayjs(ts * 1000).format(\"YYYY-MM-DD HH:mm\") : \"-\";\n"
+          },
+          {
+            "offset": 14808,
+            "afterBytes": 1131,
+            "beforeUtf8": "\nasync function showDetail(row: AdminUser) {\n  detailDialog.show = true;\n  detailDialog.loading = true;\n  try {\n    detail.value = await apiAdminUserInfo(row.uid);\n  } catch (e) {\n    ElMessage.error((e as Error).message || \"加载失败\");\n  } finally {\n    detailDialog.loading = false;\n  }\n"
+          },
+          {
+            "offset": 15941,
+            "afterBytes": 748,
+            "beforeUtf8": "\nasync function fetch() {\n  loading.value = true;\n"
+          },
+          {
+            "offset": 16697,
+            "afterBytes": 1413,
+            "beforeUtf8": "    const result = await apiAdminUserList({\n      page: query.page,\n      limit: query.limit,\n      phone: query.phone || undefined,\n    });\n    list.value = result.list;\n    total.value =\n      result.list.length < query.limit\n        ? (query.page - 1) * query.limit + result.list.length\n        : query.page * query.limit + 1;\n  } catch (e) {\n    ElMessage.error(e instanceof Error ? e.message : \"加载失败\");\n  } finally {\n    loading.value = false;\n  }\n"
+          },
+          {
+            "offset": 18112,
+            "afterBytes": 501,
+            "beforeUtf8": "\nfunction reload() {\n  query.page = 1;\n  fetch();\n"
+          },
+          {
+            "offset": 18615,
+            "afterBytes": 411,
+            "beforeUtf8": "\nfunction adjustMoney(row: AdminUser) {\n  moneyDialog.show = true;\n  moneyDialog.uid = row.uid;\n  moneyDialog.nickname = row.nickname || row.phone;\n  moneyDialog.type = \"add\";\n  moneyDialog.amount = 0;\n"
+          },
+          {
+            "offset": 19028,
+            "afterBytes": 1026,
+            "beforeUtf8": "\nasync function submitMoney() {\n  if (moneyDialog.amount <= 0) return ElMessage.error(\"请输入金额\");\n  moneyDialog.loading = true;\n  try {\n    const result = await apiAdminUserMoney(\n      moneyDialog.uid,\n      String(moneyDialog.amount),\n      moneyDialog.type,\n    );\n    ElMessage.success(`调整成功, 当前余额 ¥${result.balance}`);\n    moneyDialog.show = false;\n    fetch();\n  } catch (e) {\n    ElMessage.error(e instanceof Error ? e.message : \"调整失败\");\n  } finally {\n    moneyDialog.loading = false;\n  }\n"
+          },
+          {
+            "offset": 20056,
+            "afterBytes": 1547,
+            "beforeUtf8": "\nonMounted(fetch);\n</script>\n\n<style scoped>\n.filter-card {\n  margin-bottom: 16px;\n"
+          },
+          {
+            "offset": 21605,
+            "afterBytes": 365,
+            "beforeUtf8": "\n.pagination {\n  margin-top: 16px;\n  justify-content: flex-end;\n"
+          },
+          {
+            "offset": 21972,
+            "afterBytes": 6089,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 552,
       "chunkStart": 544,
       "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",

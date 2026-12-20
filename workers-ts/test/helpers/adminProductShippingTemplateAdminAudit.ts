@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 931951, sha256: '8dfd22d71680fb637e165e82d5b9474bac5334a398ba890e280d9ce6df8d8a7f',
-    gitBlobSha1: '2b40182afcc65d22964b89952746ea9a94966136',
+    bytes: 932617, sha256: '62162b7348ee2aad2ea0378aa6f6f5d7a94502ea8e68945333e0bd34a329a58d',
+    gitBlobSha1: '969b54b17c0014e47b4c15fcd7c25cc592c18ad6',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const followerClient = 'view/admin-ts/src/api/wechatFollowerSync.ts';
+  const followerCalls = report.calls.filter(row=>row.source===followerClient);
+  if (report.frontendSources.filter(row=>row.file===followerClient).length!==1 || followerCalls.length!==1
+    || followerCalls[0].availability!=='executable' || followerCalls[0].method!=='GET'
+    || followerCalls[0].path!=='/user/user/syncUsers' || followerCalls[0].matchedHandler!=='AdminWechatFollowerSync.sync')
+    throw Error('Admin official followers calls differ');
+  report.calls=report.calls.filter(row=>row.source!==followerClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==followerClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const crawlFile = 'view/admin-ts/src/api/productCrawl.ts';
   const previewCalls = report.calls.filter(row=>row.source===crawlFile);
   if (report.frontendSources.filter(row=>row.file===crawlFile).length!==1 || previewCalls.length!==1

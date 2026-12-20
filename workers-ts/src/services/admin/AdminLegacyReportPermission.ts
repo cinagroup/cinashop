@@ -109,6 +109,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/config/:id/edit', group: 'config', key: 'config_definition.manage', label: '管理站点展示字段顺序与可见性' },
   { path: '/adminapi/user/del_level/:id', group: 'user', key: 'user_level_remove.manage', label: '清除用户普通会员等级及经验', method: 'DELETE' },
   { path: '/adminapi/user/batch_process', group: 'user', key: 'user_batch.manage', label: '按明确名单批量处理平台用户' },
+  { path: '/adminapi/user/user/syncUsers', group: 'user', key: 'wechat_user_sync.manage', label: '同步公众号用户', method: 'GET' },
   { path: '/adminapi/user/user/create', group: 'user', key: 'user_registration.manage', label: '建立平台普通用户档案' },
   { path: '/adminapi/marketing/coupon/user/grant', group: 'coupon', key: 'user_coupon_grant.manage', label: '向指定平台用户赠券' },
   { path: '/adminapi/user/save_give_level_time/:id', group: 'paid_membership', key: 'membership_duration.manage', label: '赠送付费会员时长' },
@@ -490,6 +491,7 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
     && method.toUpperCase() === (recharge[2] ? 'GET' : 'PUT') ? 'recharge_order.refund' : null;
   if (path === '/adminapi/backup/download') return method.toUpperCase() === 'GET' ? 'database_backup_download.manage' : null;
+  if (path === '/adminapi/user/user/syncUsers') return method.toUpperCase() === 'GET' ? 'wechat_user_sync.manage' : null;
   if (path === '/adminapi/app/routine/syncSubscribe') return method.toUpperCase() === 'GET' ? 'routine_template_sync.manage' : null;
   if (path === '/adminapi/app/wechat/syncSubscribe') return method.toUpperCase() === 'GET' ? 'wechat_template_sync.manage' : null;
   if (path === '/adminapi/setting/city/clean_cache') return method.toUpperCase() === 'GET' ? 'city_cache.manage' : null;

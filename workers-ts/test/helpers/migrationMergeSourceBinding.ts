@@ -53,6 +53,14 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
     const previous = projectReviewedRouteTailReportSource(name, Buffer.from(value));
     return typeof value === 'string' ? new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(previous) : previous;
   }
+  // The main parent retained the user-filter page. The checkpoint parent
+  // already has its own merge inverse for that file.
+  if (parent === 'main' && name === 'view/admin-ts/src/pages/user/UserList.vue') {
+    if (binding.parents.main.sources[name]) throw Error('User list unexpectedly has a main merge inverse');
+    const physical = typeof value === 'string' ? value : new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(value);
+    const previous = projectAdminLegacyOperationsPredecessor(name, physical);
+    return typeof value === 'string' ? previous : Buffer.from(previous, 'utf8');
+  }
   // First restore the exact pre-delivery sources. Only the membership page
   // had an additional, independent change in the October checkpoint.
   if (name === 'view/admin-ts/src/pages/user/PaidMembership.vue' ||

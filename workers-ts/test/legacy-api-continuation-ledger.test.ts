@@ -460,6 +460,9 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/refresh_cache/cache'))
     .toMatchObject({line:2144, target:'v1.system.log.Clear/refresh_cache'});
   expect(lines[1544].trim()).toBe("Route::post('crawl', 'v1.product.CopyTaobao/get_request_contents')->option(['real_name' => '获取采集商品数据']);");
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/user/user/syncUsers'))
+    .toMatchObject({line:2199,target:'v1.user.user/syncWechatUsers'});
+  expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/user/user/syncUsers']).toBe('AdminWechatFollowerSync.sync');
   expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/product/crawl'))
     .toMatchObject({line:1545, target:'v1.product.CopyTaobao/get_request_contents'});
   expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/product/crawl']).toBe('AdminLegacyProductCopyConfig.crawl');

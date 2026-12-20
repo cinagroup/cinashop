@@ -31,7 +31,7 @@ function authorize(live: AdminAuthorityLiveActor) {
 
 type CreateTarget = 'resource' | 'save_info';
 
-async function registration(db: DbClient, actor: AdminAuthorityActor, key: string, requestId: string, target: CreateTarget) {
+export async function registration(db: DbClient, actor: AdminAuthorityActor, key: string, requestId: string, target: CreateTarget) {
   const rows = await db.select({ id: config.id, name: config.menuName, value: config.value, version: sql<string>`xmin::text` })
     .from(config).where(and(eq(config.isStore, 0), inArray(config.menuName, fields))).orderBy(config.id).limit(fields.length + 1);
   if (new Set(rows.map(r => r.name)).size !== rows.length) throw conflict();
@@ -69,7 +69,7 @@ export function userCreateForm(container: Container, actor: AdminAuthorityActor,
 
 // Derive the complete expected row independently of INSERT RETURNING and database triggers.
 // Only compare a newly inserted identity. Do not read existing account credentials.
-function verifyRow(table: PgTable, actual: object, intended: Record<string, unknown>) {
+export function verifyRow(table: PgTable, actual: object, intended: Record<string, unknown>) {
   for (const [name, column] of Object.entries(getTableColumns(table))) {
     const expected = Object.hasOwn(intended, name) ? intended[name] : column.default ?? null;
     if (expected !== (actual as Record<string, unknown>)[name]) throw conflict();

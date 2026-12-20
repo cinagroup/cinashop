@@ -49,6 +49,8 @@
           <button v-for="tab in USER_SOURCE_TABS" :key="tab.value" type="button" role="tab" :aria-selected="source === tab.value"
             :class="{ active: source === tab.value }" :disabled="moneyDialog.loading" @click="changeSource(tab.value)">{{ tab.label }}</button>
         </nav>
+        <WechatFollowerSync v-if="owner.canManage.value && (owner.auth.userInfo?.level === 0 || ['user_registration.manage','wechat_user_sync.manage'].every(key => owner.auth.uniqueAuth.includes(key)))"
+          :key="owner.identity.value" @synced="load(page)" />
         <div class="list-toolbar"><span>用户列表 <small>共 {{ total }} 位用户</small></span><el-button :loading="loading" :disabled="moneyDialog.loading" @click="load(page)">刷新</el-button></div>
         <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon class="notice"><template #default><el-button link type="primary" @click="load(page)">重试</el-button></template></el-alert>
         <el-alert v-if="unavailable.length" :title="`部分已应用条件已不可用：${unavailable.join('、')}。筛选仍保留，可重新选择或重置。`" type="warning" :closable="false" class="notice" />
@@ -127,6 +129,7 @@ import { apiUserDirectory, apiUserFilterOptions, apiUserFilterRegions, type User
 import { useUserDirectoryOwner } from '@/composables/useUserDirectoryOwner';
 import { applyUserFilters, emptyUserFilters, USER_SOURCE_TABS, type DirectoryOption, type OptionKind, type UserDirectoryQuery, type UserSource } from '@/utils/userDirectoryFilters';
 import type { AdminUser } from '@/types/admin';
+import WechatFollowerSync from '@/components/WechatFollowerSync.vue';
 import UserDirectoryOptionPicker from './UserDirectoryOptionPicker.vue';
 const owner = useUserDirectoryOwner();
 const list = ref<AdminUser[]>([]), total = ref(0), page = ref(1), pageSize = ref(15), loading = ref(false), error = ref('');

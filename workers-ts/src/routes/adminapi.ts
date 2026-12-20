@@ -166,6 +166,7 @@ import * as AdminStoreAccount from "@/controllers/api/v1/AdminStoreAdministrator
 import * as AdminErpShops from "@/controllers/api/v1/AdminErpShopController";
 import * as AdminLegacyPickupStore from "@/controllers/api/v1/AdminLegacyPickupStoreController";
 import * as AdminLegacyShippingTemplate from "@/controllers/api/v1/AdminLegacyShippingTemplateController";
+import * as AdminWechatFollowerSync from "@/controllers/api/v1/AdminWechatFollowerSyncController";
 import * as AdminLegacyUserRead from "@/controllers/api/v1/AdminLegacyUserReadController";
 import * as AdminLegacySystemForm from "@/controllers/api/v1/AdminLegacySystemFormController";
 import * as AdminCityDefinition from "@/controllers/api/v1/AdminCityDefinitionController";
@@ -955,6 +956,7 @@ adminapiRoutes.delete("/merchant/store_staff/del/:id", adminAuth, AdminStore.sta
 // ─── 用户管理 ───────────────────────────────────────────────
 adminapiRoutes.get("/user/list", adminAuth, AdminCrud.adminUserList);
 adminapiRoutes.get("/user/user", privateExactAdminRead, adminAuth, AdminCrud.adminUserList);
+adminapiRoutes.get("/user/user/syncUsers", AdminWechatFollowerSync.confirm, adminAuth, AdminWechatFollowerSync.sync);
 adminapiRoutes.get("/user/user/type_header", privateExactAdminRead, adminAuth, AdminLegacyUserRead.sourceHeader);
 adminapiRoutes.get("/user/give_level_time/:id", privateExactAdminRead, adminAuth, AdminLegacyMembershipDuration.form);
 adminapiRoutes.put("/user/save_give_level_time/:id", privateExactAdminWrite, adminAuth, AdminLegacyMembershipDuration.save);
