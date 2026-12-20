@@ -543,7 +543,7 @@ if(timerTestMembers.length!==timerTestScope.length || timerTestMembers.some((row
  ||row.predecessorCommit!==timerTestScope[i][2] || row.predecessorTree!==timerTestScope[i][3]
  ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)))throw Error('App timer test neighbor scope differs');
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='0cc5182ed45cb69cd8abdac32d1a515f51868b60f89383e6d0d942c84bb0a769')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='f86ac877f2306400af2c8a3a78f88b6fa216fb1030d3b9a3447c5d9f5a059990')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });

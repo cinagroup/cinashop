@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "b4455e39101ebea2b8f8d8ea419287626b96228d083e25a1f23015efb49d6f65",
+  "adminRoutesSha256": "3b749d5ab618f7fdf3648b0534414aa6bbd3ef45fc6114cc8ccd900ce36abc25",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3770,
-    "matched": 1811,
-    "executableMatched": 1790,
+    "ts": 3771,
+    "matched": 1812,
+    "executableMatched": 1791,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 77
+    "actionableMissing": 76
   },
   "adminClient": {
-    "callSites": 937,
-    "pathVariants": 975,
-    "registered": 975,
-    "executable": 975,
+    "callSites": 938,
+    "pathVariants": 976,
+    "registered": 976,
+    "executable": 976,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1825,
-        "matched": 1088,
-        "executableMatched": 1073,
+        "ts": 1826,
+        "matched": 1089,
+        "executableMatched": 1074,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 65
+        "actionableMissing": 64
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -562,6 +562,7 @@
         "POST /adminapi/marketing/video/save/:id": "AdminLegacyShortVideo.save",
         "POST /adminapi/mobile_login": "AdminPhoneAccess.login",
         "POST /adminapi/order/batch/del_orders": "AdminLegacyOrderDeletion.batch",
+        "POST /adminapi/order/delivery_order/cancel/:id": "AdminCityCancelForm.cancel",
         "POST /adminapi/order/dels": "AdminLegacyOrderDeletion.batch",
         "POST /adminapi/order/invoice/set/:id": "AdminInvoice.legacyProcess",
         "POST /adminapi/order/open/refund/:id": "AdminLegacyRefundForm.selected",
@@ -788,7 +789,6 @@
         "POST /adminapi/notify/sms/pay_code",
         "POST /adminapi/notify/sms/register",
         "POST /adminapi/notify/sms/temp",
-        "POST /adminapi/order/delivery_order/cancel/:id",
         "POST /adminapi/product/import_erp_product",
         "POST /adminapi/serve/captcha",
         "POST /adminapi/serve/checkCode",
@@ -878,8 +878,7 @@
         ],
         "admin-pending-fulfillment-evidence.md": [
           "GET /adminapi/supplier/order/offline_scan",
-          "GET /adminapi/supplier/order/scan_list",
-          "POST /adminapi/order/delivery_order/cancel/:id"
+          "GET /adminapi/supplier/order/scan_list"
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",

@@ -850,6 +850,10 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'GET' && row.path === cancelForm)).toMatchObject({ line:1450, target:'v1.order.StoreDeliveryOrder/cancelForm' });
   expect(lines[1449].trim()).toBe("Route::get('delivery_order/cancelForm/:id', 'v1.order.StoreDeliveryOrder/cancelForm')->name('StoreDeliveryOrderCancelForm')->option(['real_name' => '配送订单取消表单']);");
   expect(snapshot.surfaces.admin.addedExecutable['GET ' + cancelForm]).toBe('AdminCityCancelForm.form');
+  const cancellation = '/adminapi/order/delivery_order/cancel/:id';
+  expect(routes.admin.find(row=>row.method==='POST' && row.path===cancellation)).toMatchObject({line:1451,target:'v1.order.StoreDeliveryOrder/cancel'});
+  expect(lines[1450]).toContain("Route::post('delivery_order/cancel/:id', 'v1.order.StoreDeliveryOrder/cancel')");
+  expect(snapshot.surfaces.admin.addedExecutable['POST '+cancellation]).toBe('AdminCityCancelForm.cancel');
   const deliveryRemoval = '/adminapi/order/delivery_order/:id';
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === deliveryRemoval)).toMatchObject({ line:1452, target:'v1.order.StoreDeliveryOrder/delete' });
   expect(lines[1451].trim()).toBe("Route::delete('delivery_order/:id', 'v1.order.StoreDeliveryOrder/delete')->name('StoreDeliveryOrderDelete')->option(['real_name' => '配送订单删除']);");

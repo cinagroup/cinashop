@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('75fd5cc244b1146d502c823d4ab140471b35e0a397e41c03465b69ac89771ddd');
+  expect(sha(prior)).toBe('6499c266cc3741388801bf08878cb5a5d2b595930612ecb9af1c7d02c403314a');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:938,pathVariants:976,registered:976,executable:976,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const cityCancellation='view/admin-ts/src/api/cityCancellation.ts';
+  expect(current.frontendSources.filter(row=>row.file===cityCancellation)).toStrictEqual([
+    {file:cityCancellation,sha256:sha(readFileSync(resolve(root,cityCancellation)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===cityCancellation)).toStrictEqual([{
+    source:cityCancellation,line:30,method:'POST',path:'/order/delivery_order/cancel/:param',registered:true,
+    matchedRoute:'/order/delivery_order/cancel/:id',matchedHandler:'AdminCityCancelForm.cancel',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==cityCancellation);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==cityCancellation);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:937,pathVariants:975,registered:975,executable:975,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const scheduleClient='view/admin-ts/src/api/shelfSchedule.ts';

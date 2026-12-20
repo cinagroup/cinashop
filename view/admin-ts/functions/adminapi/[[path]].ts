@@ -49,6 +49,7 @@ function legacyOperation(method: string, pathname: string) {
     || /^GET \/system\/timer\/set_show\/[1-9]\d{0,9}\/[01]$/.test(key)
     || /^DELETE \/user\/user\/[1-9]\d{0,9}$/.test(key)
     || /^DELETE \/product\/product\/thorough\/[1-9]\d{0,9}$/.test(key)
+    || /^POST \/order\/delivery_order\/cancel\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/order\/delivery_order\/cancelForm\/[1-9]\d{0,9}$/.test(key)
     || /^DELETE \/order\/delivery_order\/[1-9]\d{0,9}$/.test(key)
     || /^POST \/order\/shipment_cancel_order\/[1-9]\d{0,9}$/.test(key)

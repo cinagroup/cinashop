@@ -253,11 +253,15 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(618);
+  expect(additions).toHaveLength(619);
+  const cancellation='POST /adminapi/order/delivery_order/cancel/:id';
+  expect(ledger.surfaces.admin.addedExecutable[cancellation]).toBe('AdminCityCancelForm.cancel');
+  const beforeCancellation=additions.filter(([key])=>key!==cancellation);
+  expect(beforeCancellation).toHaveLength(618);
   const definitions = new Map([['POST /adminapi/system/timer/save','AdminShelfSchedule.save'],
     ['POST /adminapi/system/timer/update/:id','AdminShelfSchedule.update']]);
   for(const [key,handler] of definitions)expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  const beforeDefinitions=additions.filter(([key])=>!definitions.has(key));
+  const beforeDefinitions=beforeCancellation.filter(([key])=>!definitions.has(key));
   expect(beforeDefinitions).toHaveLength(616);
   const shelf = 'GET /adminapi/system/timer/set_show/:id/:is_show';
   expect(ledger.surfaces.admin.addedExecutable[shelf]).toBe('AdminShelfTimer.setOpen');

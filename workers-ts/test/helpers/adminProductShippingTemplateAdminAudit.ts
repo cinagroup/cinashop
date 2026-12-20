@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 956983, sha256: '2ca5f5d6199e82bba3737c7186edb78d5ca2935aea0234012bbb35f7eaa8e1b7',
-    gitBlobSha1: '15e88f98b264260e443cc20937ff20ca9d1f779b',
+    bytes: 957683, sha256: 'c0316157b8d7c81bdedacb5b58235e52700d4e803b936d524d4cde68c05cfc9b',
+    gitBlobSha1: '94b91a92cec1e9188ba766f762a7a2d047edcfef',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 956983, sha256: '638709d413f87145af68ff848c195af33367616491376a7bb1055ac72eb6b6c0',
-    gitBlobSha1: '8f84dd493cdea8c5a21abc1b460e19c303463ec6',
+    bytes: 957683, sha256: '74a6d54ab59f4a3db651b89232ed3dee59f95c748564fdcd20bde0642b73386e',
+    gitBlobSha1: '492db0cc5be34bbe16488680cecfa307630a5c6e',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 956983, sha256: 'a58a47ca7152a05be12f7edca3a0e843b861faa25a44abdf8708e31f7a10873c',
-    gitBlobSha1: 'dea7755703fd545934e5ae7eef784538890d6611',
+    bytes: 957683, sha256: '6e4597a1d4520f3d43c2a32d2d97bd75c03a30af6552541d5924ac3b211430fd',
+    gitBlobSha1: 'b6ec2ec9dc46dcaa74dcbb6b9f5e6f85e6f1e03b',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,19 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 956983, sha256: '05b3612958a58ab35ad4dad8be0ecdd3466c793bfbb3395a55261d213018b26d',
-    gitBlobSha1: '7d7a6bfc7a210e45e5dc5bdc03439b2ba04d561d',
+    bytes: 957683, sha256: 'a958405f75b76b405496ed3bf7104d4ffe4c16589ccc0033cf5639c983bd218f',
+    gitBlobSha1: '0908e0888d505bc4f784d03368263c249cd06150',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const cancellationClient='view/admin-ts/src/api/cityCancellation.ts';
+  const cancellationCalls=report.calls.filter(row=>row.source===cancellationClient);
+  if(cancellationCalls.length!==1 || report.frontendSources.filter(row=>row.file===cancellationClient).length!==1 ||
+    cancellationCalls.some(row=>row.method!=='POST' || row.line!==30 || row.availability!=='executable' || !row.registered ||
+      row.path!=='/order/delivery_order/cancel/:param' || row.matchedRoute!=='/order/delivery_order/cancel/:id' ||
+      row.matchedHandler!=='AdminCityCancelForm.cancel'))throw Error('Dada cancellation caller differs');
+  report.calls=report.calls.filter(row=>row.source!==cancellationClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==cancellationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]--;
   const scheduleClient='view/admin-ts/src/api/shelfSchedule.ts';
   const schedule=report.calls.filter(row=>row.source===scheduleClient);
   if(schedule.length!==2 || report.frontendSources.filter(row=>row.file===scheduleClient).length!==1 ||

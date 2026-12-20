@@ -49,6 +49,13 @@ async function readSource(container: Container, env: Env, actor: AdminAuthorityA
     if (live.divisionId !== 0 || (live.level !== 0 &&
       ![grant, 'city_delivery_record.view', 'order.manage'].every(key => live.keys.has(key))))
       throw new AuthException('无权查看配送取消原因', ApiErrorCode.ERR_AUTH);
+    return cityCancellationSourceInTx(scoped,env,actor,id);
+  });
+}
+
+/** Caller must have authenticated the actor inside this very transaction. */
+export async function cityCancellationSourceInTx(scoped:Container,env:Env,actor:AdminAuthorityActor,id:number) {
+    const db=scoped.db;
     const visible = await visibleCityAttempts(db);
     // The provider order, the local shipment and the accepted request must all
     // identify the same physical attempt. Never pick the last row for an oid.
@@ -56,7 +63,8 @@ async function readSource(container: Container, env: Env, actor: AdminAuthorityA
       tracking: sql<string>`(select o.delivery_id from public.store_order o where o.id=store_delivery_order.oid)`,
       revision: sql<string>`concat_ws(':',store_delivery_order.xmin,customer_city_delivery_job.xmin,
         customer_city_delivery_attempt.xmin,customer_city_delivery_binding.xmin,
-        (select o.xmin from public.store_order o where o.id=store_delivery_order.oid))` })
+        (select o.xmin from public.store_order o where o.id=store_delivery_order.oid),
+        (select root.xmin from public.store_order root where root.id=customer_city_delivery_job.root_order_id))` })
       .from(deliveries).innerJoin(bindings,eq(bindings.deliveryOrderId,deliveries.id))
       .innerJoin(jobs,eq(jobs.id,bindings.jobId)).innerJoin(attempts,eq(attempts.id,bindings.attemptId))
       .where(and(eq(deliveries.id,id), visible, eq(bindings.active,1), eq(bindings.provider,jobs.provider),
@@ -90,8 +98,9 @@ async function readSource(container: Container, env: Env, actor: AdminAuthorityA
     const account = await new CustomerCityDeliveryService(scoped,env).cancellationFormSource(db,job,attempt,delivery);
     await assertAdminLegacyProductReadDeadline(db,actor);
     return { account, revision: JSON.stringify([revision,event,job.intentHash]), provider: job.provider,
-      deliveryNo: delivery.deliveryNo, status: delivery.status };
-  });
+      deliveryNo: delivery.deliveryNo, status: delivery.status, providerOrderId:delivery.orderId,
+      jobId:job.id, attemptId:attempt.id, orderId:delivery.oid, rootId:job.rootOrderId, uid:delivery.uid,
+      storeId:job.storeId, supplierId:job.supplierId, intentHash:job.intentHash };
 }
 
 export async function cityCancelForm(container: Container, env: Env, actor: AdminAuthorityActor, id: number) {

@@ -9,6 +9,7 @@ import { loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuth
   type AdminAuthorityLiveActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
+import { checkArchiveCharge } from './AdminCityCancellationFees';
 import { cityDeliveryMoney } from './AdminCityDeliveryRecordInput';
 
 const grant = 'city_delivery_archive.manage';
@@ -99,6 +100,7 @@ async function snapshot(tx: DbClient, id: number, lock: boolean) {
   const state = (provider === 'dada' ? dadaCityDeliveryState : uuCityDeliveryState)(String(proof.provider_status));
   if (!state.terminal || state.legacyStatus !== row.status || state.rank !== proof.last_rank || state.state !== proof.last_state)
     throw conflict();
+  row.deduct_fee=await checkArchiveCharge(tx,id,row.deduct_fee);
   return { row, proof };
 }
 

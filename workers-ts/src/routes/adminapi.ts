@@ -1164,6 +1164,7 @@ adminapiRoutes.get("/city_delivery/records/:id", adminAuth, AdminCityDeliveryRec
 adminapiRoutes.get("/city_delivery/stores", adminAuth, AdminCityDeliveryRecords.stores);
 import * as AdminCityCancelForm from '@/controllers/api/v1/AdminCityCancelFormController';
 adminapiRoutes.get("/order/delivery_order/cancelForm/:id", privateExactAdminRead, adminAuth, AdminCityCancelForm.form);
+adminapiRoutes.post("/order/delivery_order/cancel/:id", privateExactAdminWrite, adminAuth, AdminCityCancelForm.cancel);
 adminapiRoutes.delete("/order/delivery_order/:id", privateExactAdminWrite, adminAuth, AdminCityDeliveryRemoval.remove);
 adminapiRoutes.get("/order/delivery_order/list", privateExactAdminRead, adminAuth, AdminCityDeliveryRecords.records);
 adminapiRoutes.get("/order/delivery_order/info/:id", privateExactAdminRead, adminAuth, AdminCityDeliveryRecords.detail);

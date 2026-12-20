@@ -42,3 +42,15 @@
 [响应读取](../src/services/delivery/DadaOrderResponse.ts)禁止重定向，限制 32 KiB、8 秒和严格 UTF-8。取消请求仅尝试一次，携带原因编号及文字，返回响应摘要和可为空的 `deduct_fee`。只有另行查单得到取消状态 5，才提取详情中的 `deductFee`。两处金额使用人民币元，保留原始十进制精度并拒绝分以下非零尾数，不将缺费视为免费。提交响应不能生成配送终态事件。本批未接入后台取消 POST，仍需持久化一次性意图、人工费用确认、重放与本地履约核对。UU 的外部取消合同未核实。
 
 [渠道单测](../test/dada-order-cancellation.test.ts)及[合成库测试](../test/admin-city-cancel-form-http.test.ts)替换网络传输，未访问真实配送账户或执行外部取消。
+
+## 达达配送取消
+
+第 229 批接入 `POST /adminapi/order/delivery_order/cancel/:id`。旧路由第 1451 行的动作是 `StoreDeliveryOrder/cancel`。沿用同一配送尝试 ID、原因编号和说明，新增显式核对及费用确认。未取得完整 PHP 报文。只允许有原发单授权、有效绑定和已接受回执的达达单。UU、旧无绑定记录、状态 100、取货后或状态不清的记录不开放此操作。
+
+1. [后台表单](../../view/admin-ts/src/components/CityCancelForm.vue)仍可只读、复制原因。另有权限时，[客户端](../../view/admin-ts/src/api/cityCancellation.ts)用新 UUID、`delivery_no`、`cancel_reason_id`、非空单行 `cancel_reason` 及 `action=preview` 请求核对。普通平台管理员须同时持有 `order.manage`、`city_delivery_record.view`、`city_delivery_cancel_form.view` 和 `city_delivery_cancel.manage`，数字菜单不能代替。拒绝事业部、租户覆盖、预取、跨站请求、查询串、重复或多余字段。仅接受 4 KiB 以内的 JSON。成功和拒绝均禁止缓存。
+2. [服务](../src/services/admin/AdminCityCancellation.ts)在只读快照中检查管理员、原发单、配置、支付父单与子单、履约和回调。渠道原因及详情在事务外取得。只接受待接单与待取货的明确对应状态。预览绑定会话、原发单版本、原因及请求，最长 90 秒。返回 `fee_locked=false` 与 `deduct_fee=null`。渠道无可验证锁价依据。管理员需另行勾选接受实际扣费，按原正文加 `action=confirm`、`revision`、`expires_at`、`accept_actual_fee=true` 提交。客户端更改原因即清除确认。
+3. 提交前再次读取渠道，写事务内锁定管理员权限、配置、订单、绑定与回调来源，复核同一尝试，原子写入操作日志和不可变意图。提交成功后至多调用一次达达取消。相同请求只读原回执。改正文、换操作者或对同一尝试换请求键均不能再次提交。超时或进程中断导致缺回执时按 `UNKNOWN` 处理，不自动补发。`ACCEPTED` 仅表示收到了成功响应。`provider_cancelled` 仅在独立查单确认并写入事件和观察记录后为真。订单投影由[既有回调服务](../src/services/delivery/CityDeliveryCallbackService.ts)异步处理。外部结果不明仍需查原单、核对账单，不能据此退款或重发。
+4. [扣费读取](../src/services/admin/AdminCityCancellationFees.ts)在记录列表和详情的同一快照中关联尝试、取消终态水位和收费证据。确认前、费用缺失或互相矛盾时显示未知并拒绝归档。已核实的零元可显示为零。保留原配送行的历史金额，费用依据保存在独立记录内。请求结果返回 `fee_disputed` 区分渠道回执与查单金额冲突。
+5. [可选建表定义](../src/migrations/adminCityCancellation.ts)由独立 NOLOGIN 所有者安装，需引用配送表并能锁定函数所列来源表。后台运行角色仅获专用 schema 的 USAGE、三表 SELECT 和 INSERT、锁函数 EXECUTE。还需原有业务表读取、管理员授权屏障、操作日志及回调事件和发件箱追加权限。缺少安装或授权拒绝取消。仅在隔离 PGlite 使用合成账号验证。未安装到真实库，未执行原生 PG16 并发验证。
+
+[合成测试](../test/admin-city-cancel-form-http.test.ts)覆盖 JWT、页面实际挂载、重复点击、过期会话或撤权、审计失败、并发变更模拟、明确零元与缺费的区别、收费冲突、超时、缺失回执以及已处理终态重读。渠道请求用模拟响应，异步完成后的数据由测试构造。
