@@ -2,6 +2,12 @@
 
 以 `751460f5` 的[续作清单](../audit/legacy-api-continuation-20261211.json)为界，管理端 58 项待补中，29 项与 [CRMEB 标准版 V4 后台手册](https://doc.crmeb.com/uploads/single/crmeb_v4/doc/houduan.html)同方法同路径，另 1 项等级任务列表在手册中写作 `task/:id`，路径参数注释明确为等级 ID。下表保留[多店版快照](../audit/legacy-route-authority.json)中的路径、行号和目标。其余 28 项没有按此规则匹配。手册中的 8 个废弃标记仅适用于该版，不变更多店版的统计或运行行为。
 
+## 后续 SDK 核对
+
+第 243 批依据[平台账号及面单开通状态](admin-pending-integration-evidence.md#一号通平台账号及面单开通状态)接入 1699 和 1719。下表保留原 30 项快照。
+
+[标准版 v6 的 SmsTemplateApply/save](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/notification/sms/SmsTemplateApply.php#L81-L96)及 [Sms/apply](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Sms.php#L93-L105)均委托短信驱动。[一号通驱动](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/crmeb/services/sms/storage/Yihaotong.php#L170-L195)区分 `v2/sms_v2/apply` 提交与 `v2/sms_v2/applys` 查记录，前者传 title、content、type。两条提交入口需要共享同一账号的请求回执，鉴别重复提交和上游结果不明。只能把申请确认解释为收到请求，审核通过需另行查询。没有实际调用服务商。
+
 ## 业务核对
 
 - 397 的图文发送要求表单中的图文编号和逗号拼接的会员编号。多店版目标为图文组控制器。V4 没有提供投递渠道、幂等标识或可追查的消息回执。不能由会员编号直接推断公众号身份。

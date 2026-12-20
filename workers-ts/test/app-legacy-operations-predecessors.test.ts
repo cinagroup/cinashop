@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { readCheckpointAcceptedAuthorView, readMainMergePredecessor } from './helpers/migrationMergeSourceBinding';
+import { adminStoreLocalFrozenEvidence, readCheckedLocalFrozenLog } from './helpers/adminStoreLocalFrozenEvidence';
 import { projectAppObservedUnchangedDigest } from './helpers/appObservedUnchangedPredecessor';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -55,6 +56,11 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory,
   if (file === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts' || file === 'workers-ts/test/admin-level-author.test.ts') {
     expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+  }
+  if (index === 150 || index === 431 || index === 3751) {
+    expect(createHash('sha256').update(checkpoint).digest('hex')).toBe(expected);
+    expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+    expect(() => project(checkpoint, checkpoint)).toThrow('complete current source differs');
   }
   if (index === 385 || index === 552) {
     expect(file).toBe(index === 385 ? 'view/admin-ts/src/pages/Login.vue' : 'view/admin-ts/src/stores/auth.ts');
@@ -183,4 +189,18 @@ it('binds the ERP callback dispatch change to its exact signed predecessor', () 
   expect(() => project(native, native.subarray(1))).toThrow('native and checkpoint images differ');
   for (const changed of [native.subarray(1), Buffer.from(native.toString().replace('deliverErpOrder', 'otherOrder'))])
     expect(() => project(changed, changed)).toThrow('complete current source differs');
+});
+
+it('binds the approved log inventory to the express proof and rejects unlisted files', () => {
+  const frozen = JSON.parse(readFileSync(resolve(root, 'workers-ts/audit/express-author-source-binding-20261026.json'),
+    'utf8')).frozen_predecessor_evidence as Record<string,string>;
+  const logs = adminStoreLocalFrozenEvidence.members;
+  expect(logs).toHaveLength(150);
+  // The express suite verifies the actual bytes. Keep this manifest test
+  // independent of local log availability on other machines.
+  for (const { file, sha256 } of logs) expect(frozen[file]).toBe(sha256);
+  const member = logs[0]!;
+  expect(() => readCheckedLocalFrozenLog(member.file, '0'.repeat(64))).toThrow('identity differs');
+  expect(() => readCheckedLocalFrozenLog(member.file + '.other.log', member.sha256)).toThrow('identity differs');
+  expect(() => readCheckpointAcceptedAuthorView(resolve(root, member.file + '.other.log'))).toThrow(/ENOENT/);
 });

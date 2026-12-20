@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4ae28d5dd9022106043182175b27874cd680043dcbe581d71ee5a9adfac0fa25",
+  "adminRoutesSha256": "40ca816785698dc28de6041edfd06cc9861ff9a18d9b6e6fed984ecb89e01227",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3777,
-    "matched": 1818,
-    "executableMatched": 1797,
+    "ts": 3779,
+    "matched": 1820,
+    "executableMatched": 1799,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 70
+    "actionableMissing": 68
   },
   "adminClient": {
-    "callSites": 945,
-    "pathVariants": 983,
-    "registered": 983,
-    "executable": 983,
+    "callSites": 947,
+    "pathVariants": 985,
+    "registered": 985,
+    "executable": 985,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1832,
-        "matched": 1095,
-        "executableMatched": 1080,
+        "ts": 1834,
+        "matched": 1097,
+        "executableMatched": 1082,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 58
+        "actionableMissing": 56
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -359,8 +359,10 @@
         "GET /adminapi/r": "AdminRouteDirectory.list",
         "GET /adminapi/refund/agree/:order_id": "AdminLegacyReturnApproval.platform",
         "GET /adminapi/refund/refund/:id": "AdminLegacyRefundForm.platformReview",
+        "GET /adminapi/serve/dump_open": "AdminServeExpress.dumpOpen",
         "GET /adminapi/serve/export_all": "AdminServeExpress.companies",
         "GET /adminapi/serve/export_temp": "AdminServeExpress.templates",
+        "GET /adminapi/serve/info": "AdminServeExpress.account",
         "GET /adminapi/serve/record": "AdminServeExpress.records",
         "GET /adminapi/serve/sms/apply_record": "AdminOnePassSms.applications",
         "GET /adminapi/serve/sms/temps": "AdminOnePassSms.templates",
@@ -761,8 +763,6 @@
         "GET /adminapi/notify/sms/logout",
         "GET /adminapi/notify/sms/price",
         "GET /adminapi/notify/sms/public_temp",
-        "GET /adminapi/serve/dump_open",
-        "GET /adminapi/serve/info",
         "GET /adminapi/serve/meal_list",
         "GET /adminapi/serve/open",
         "GET /adminapi/serve/sms/open",
@@ -844,8 +844,6 @@
           "GET /adminapi/notify/sms/logout",
           "GET /adminapi/notify/sms/price",
           "GET /adminapi/notify/sms/public_temp",
-          "GET /adminapi/serve/dump_open",
-          "GET /adminapi/serve/info",
           "GET /adminapi/serve/meal_list",
           "GET /adminapi/serve/open",
           "GET /adminapi/serve/sms/open",

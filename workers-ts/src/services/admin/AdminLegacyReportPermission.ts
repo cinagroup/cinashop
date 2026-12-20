@@ -20,6 +20,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/notify/sms/temp', group: 'notification', key: 'sms_notification_templates.view', label: '查看通知短信模板' },
   { path: '/adminapi/serve/sms/temps', group: 'notification', key: 'sms_templates.view', label: '查看一号通短信模板' },
   { path: '/adminapi/serve/sms/apply_record', group: 'notification', key: 'sms_applications.view', label: '查看一号通短信模板申请记录' },
+  { path: '/adminapi/serve/info', group: 'waybill', key: 'serve_account.view', label: '查看一号通平台账号和服务余量' },
+  { path: '/adminapi/serve/dump_open', group: 'waybill', key: 'serve_dump.view', label: '核对一号通电子面单开通状态' },
   { path: '/adminapi/serve/record', group: 'waybill', key: 'serve_records.view', label: '查询平台一号通物流消费记录' },
   { path: '/adminapi/serve/export_all', group: 'waybill', key: 'serve_carriers.view', label: '查询平台一号通物流公司目录' },
   { path: '/adminapi/serve/export_temp', group: 'waybill', key: 'serve_templates.view', label: '查询平台一号通物流模板目录' },

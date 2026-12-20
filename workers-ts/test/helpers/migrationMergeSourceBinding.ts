@@ -5,6 +5,7 @@
  * two later checkpoint changes to their original immutable author proofs.
  * No substring or hash fallback. */
 import {createHash} from 'node:crypto';
+import {adminStoreLocalFrozenEvidence,readCheckedLocalFrozenLog} from './adminStoreLocalFrozenEvidence';
 import {execFileSync as diskExecFileSync} from 'node:child_process';
 import {readUniCiHistoricalWorkflow as diskReadFileSync} from './uniCiWorkflowSourceBinding';
 import {isAdminAuthorInput,projectAdminAuthorInput,projectMigrationMergeInput} from './providerHistoricalInputs';
@@ -42,6 +43,12 @@ export function projectAcceptedCheckpointSource(file:string,source:string):strin
 }
 function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
  return ((file:Parameters<typeof diskReadFileSync>[0],options?:Parameters<typeof diskReadFileSync>[1])=>{
+  // Only accepted byte reads of the exact 150 signed historical log paths.
+  // A present logical file always wins and must verify, including its real path.
+  if (accepted && options === undefined && typeof file === 'string' && file.endsWith('.log')) {
+    const member = adminStoreLocalFrozenEvidence.members.find(row => resolve(root,row.file) === file);
+    if (member) return readCheckedLocalFrozenLog(member.file,member.sha256);
+  }
   const value=diskReadFileSync(file,options);if(typeof file==='number')return value;
   const path=resolve(typeof file==='string'?file:'href'in file?fileURLToPath(file.href):new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(file));
   const name=relative(root,path).replace(/\\/g,'/');
@@ -88,6 +95,11 @@ function reader(parent:Parent,accepted=false):typeof diskReadFileSync {
   if (accepted && (name === 'workers-ts/src/services/admin/AdminLevelAuthorService.ts'
     || name === 'workers-ts/test/admin-level-author.test.ts'
     || name === 'workers-ts/src/services/admin/AdminStaffAuthorService.ts'
+    // Verify the full usage/account UI, test transport and order dispatch
+    // separately before reading the original express-author snapshot.
+    || name === 'view/admin-ts/src/pages/express/ExpressList.vue'
+    || name === 'view/admin-ts/scripts/helpers/express-page-runtime.cjs'
+    || name === 'workers-ts/src/services/waybill/OrderWaybillJobService.ts'
     || name === 'view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue'
     || name === 'view/admin-ts/scripts/helpers/store-author-runtime.cjs'
     // The supplier test now resolves only authenticated missing log origins.

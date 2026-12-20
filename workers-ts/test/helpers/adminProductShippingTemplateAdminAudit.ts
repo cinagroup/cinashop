@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 961998, sha256: '0e6993f50b6bb997dee9477ae43979983daa71bafe6b2a2b9a3da8b651d73a53',
-    gitBlobSha1: '0186a96f6594147ca7bb522b9bb6774982ee8e7b',
+    bytes: 963114, sha256: '82756caf45e4d68cfe79754a0c1a9f975ebe07f852d41c720183b5262bbd232b',
+    gitBlobSha1: 'f45666617ef298f684b690e992e806f479389814',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 961998, sha256: '0ba9fac566649d4aef24042b1f5ab5307065ec7619b964332cb851c1a5191d3a',
-    gitBlobSha1: '9098deb482ca023ecbd7aa65736eca937d178e6a',
+    bytes: 963114, sha256: '713ad63e82dee23512cc2b83067e7f065232351ff4695ed91920fb4914f8c7c5',
+    gitBlobSha1: '809865b2e8901d4887a5f35dabe9bb51ca8c2c9b',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 961998, sha256: '9bed11615caabd0ac9ee3cd48a66ecb7f74f3a610b8e3060765d046f30bf13c2',
-    gitBlobSha1: 'ffce82eb664f1af5478347faecf5ad91659482a4',
+    bytes: 963114, sha256: 'bbb1cdc756e825af02474b2125994d38e571a6840169394e832bb5e88e14f661',
+    gitBlobSha1: 'bfed1336f54f040df524a9cf3b1ccb37c2707084',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,24 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 961998, sha256: 'ede73da3db8a21586291198147c5bec1b085caaf1632a1aa9e7db5af6cbf466c',
-    gitBlobSha1: '0159ee308e7aff314f3cee9ff193eb3c4eae8453',
+    bytes: 963114, sha256: '3e0145f6cc2366b561a7126e3f8c464c12c8603367b34684c607cb1fa4dbe05c',
+    gitBlobSha1: '02618db75848c9e48653592ac29f90016fc5d30a',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const accountClient='view/admin-ts/src/api/onePassAccount.ts';
+  const accountCalls=[
+    {method:'GET',path:'/serve/info',source:accountClient,line:21,registered:true,matchedRoute:'/serve/info',
+      matchedHandler:'AdminServeExpress.account',availability:'executable'},
+    {method:'GET',path:'/serve/dump_open',source:accountClient,line:33,registered:true,matchedRoute:'/serve/dump_open',
+      matchedHandler:'AdminServeExpress.dumpOpen',availability:'executable'},
+  ];
+  const accountSources=report.frontendSources.filter(row=>row.file===accountClient);
+  if(accountSources.length!==1 || accountSources[0].sha256!=='3437def12e824a8fd4cdd6b6986f355a1b1e6a1ee3e60b18d226e71e7d673dba'
+    || JSON.stringify(report.calls.filter(row=>row.source===accountClient))!==JSON.stringify(accountCalls))
+    throw Error('Platform account calls differ');
+  report.calls=report.calls.filter(row=>row.source!==accountClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==accountClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=2;
   const promotionMode='view/admin-ts/src/api/promotionMode.ts';
   const promotionCall={method:'GET',path:'/agent/promoter/mode/:param',source:promotionMode,line:23,registered:true,
     matchedRoute:'/agent/promoter/mode/:type',matchedHandler:'AdminPromotionMode.read',availability:'executable'};

@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 7277,
-        "sha256": "0004a630d6daab59bdbd2112af1f6592af009e9ea0f7aa8cab78ad82d1fc0f2c",
-        "gitBlobSha1": "9124fe33c05e47b2b5927d54fd93e64771217242"
+        "bytes": 7320,
+        "sha256": "76f1f704d840b12fcc5be0f436f646692d3d38331ac419e787e4f96e21a83e07",
+        "gitBlobSha1": "579303f189bcbee31f6ac6f21144af1d24cf07d0"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,23 +25,46 @@
         },
         {
           "offset": 202,
-          "afterBytes": 5042,
+          "afterBytes": 5085,
           "beforeUtf8": ""
         },
         {
-          "offset": 5476,
+          "offset": 5519,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 5697,
+          "offset": 5740,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 5779,
+          "offset": 5822,
           "afterBytes": 1194,
           "beforeUtf8": ""
+        }
+      ]
+    },
+    {
+      "index": 150,
+      "chunkStart": 128,
+      "chunkEntriesSha256": "74f816f5c77e724a16f1441a490ed093d86d8befd0cec3154930aa7e6fee240b",
+      "file": "view/admin-ts/scripts/helpers/express-page-runtime.cjs",
+      "current": {
+        "bytes": 13668,
+        "sha256": "52ae286ca020e4dfee016ffc90f6c28d49b8e15477de1fc0a2e2e3017e977192",
+        "gitBlobSha1": "c81e0c2ebbfefe7c0476b68f5c2a38fde48fa7eb"
+      },
+      "predecessor": {
+        "bytes": 13493,
+        "sha256": "779cd867634c3c06c19f84fd7600f7b5efd6ef9ab4058e152a990287bf845aed",
+        "gitBlobSha1": "bbd824344309bf851f751efda1aa588335498ed1"
+      },
+      "inverseEdits": [
+        {
+          "offset": 9684,
+          "afterBytes": 549,
+          "beforeUtf8": "   const call={method:String(config.method).toUpperCase(),url:config.url,body:config.data?typeof config.data==='string'?JSON.parse(config.data):copy(config.data):undefined,signal:config.signal,headers:config.headers?.toJSON?.()??config.headers,actor_id:actor.userInfo?.id};io.push(call);\n   const result=await(options.send?options.send(call,()=>answer(call)):answer(call));\n"
         }
       ]
     },
@@ -429,9 +452,9 @@
       "chunkEntriesSha256": "9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b",
       "file": "view/admin-ts/src/pages/express/ExpressList.vue",
       "current": {
-        "bytes": 15929,
-        "sha256": "25471d42a14066f7fa97e25e456c49bf5dccebc613012e4a9455b0c629ac7415",
-        "gitBlobSha1": "9d78565cea994d66dbcef6ab06691d993fd7ac4c"
+        "bytes": 16035,
+        "sha256": "6d0bca9b23bc058c7930538767681fdfe015a4c548045407e01c64d6b7bab876",
+        "gitBlobSha1": "993e4764c5d78b725198aafcc98093611a53f22b"
       },
       "predecessor": {
         "bytes": 15701,
@@ -441,12 +464,12 @@
       "inverseEdits": [
         {
           "offset": 1618,
-          "afterBytes": 170,
+          "afterBytes": 214,
           "beforeUtf8": ""
         },
         {
-          "offset": 7806,
-          "afterBytes": 58,
+          "offset": 7850,
+          "afterBytes": 120,
           "beforeUtf8": ""
         }
       ]

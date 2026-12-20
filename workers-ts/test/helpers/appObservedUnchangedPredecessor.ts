@@ -543,13 +543,13 @@ if(timerTestMembers.length!==timerTestScope.length || timerTestMembers.some((row
  ||row.predecessorCommit!==timerTestScope[i][2] || row.predecessorTree!==timerTestScope[i][3]
  ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)))throw Error('App timer test neighbor scope differs');
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='c7a9582d26bb113bda2571912dabaff0949e1a44ba1d3b2bfb231dd1c8eb3256')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='20d8653c496c1ab8c3b7ad5c8b4e14bac943f3bd45054e2d856cb5d7a256189b')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[45,283,331,385,407,414,424,431,467,475,480,485,493,508,534,537,540,548,551,552,800,970,972,986,1020,1022,1041,1043,1578,1819,1823,1824,1826,1838,1849,1855,1975,2188,2311,2317,2330,2345,2354,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,2552,3012,3021,3099,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3232,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3363,3367,3382,3383,3384,3392,3399,3458,3521,3523,3528,3552,3562,3565,3622,3635,3644,3647,3649,3652,3656,3674,3697,3700,3708,3710,3716,3744,3749,3751,3753,3762,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[45,150,283,331,385,407,414,424,431,467,475,480,485,493,508,534,537,540,548,551,552,800,970,972,986,1020,1022,1041,1043,1578,1819,1823,1824,1826,1838,1849,1855,1975,2188,2311,2317,2330,2345,2354,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,2552,3012,3021,3099,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3232,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3363,3367,3382,3383,3384,3392,3399,3458,3521,3523,3528,3552,3562,3565,3622,3635,3644,3647,3649,3652,3656,3674,3697,3700,3708,3710,3716,3744,3749,3751,3753,3762,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
  throw Error('App legacy operations historical scope differs');
 // Supplier routes share chunk 3008 with the migration runner. Only the five
 // insertions for review sync 0185 (52de0780) separate it from d715da71.
@@ -860,6 +860,9 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
     (row.index===283 && row.file==='view/admin-ts/src/api/productVideoUpload.ts') ||
     (row.index===331 && row.file==='view/admin-ts/src/components/ProductVideoUploader.vue') ||
     (row.index===3710 && row.file==='workers-ts/src/services/system/AttachmentService.ts') ||
+    (row.index===150 && row.file==='view/admin-ts/scripts/helpers/express-page-runtime.cjs') ||
+    (row.index===431 && row.file==='view/admin-ts/src/pages/express/ExpressList.vue') ||
+    (row.index===3751 && row.file==='workers-ts/src/services/waybill/OrderWaybillJobService.ts') ||
     (row.index===475 && row.file==='view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue') ||
     (row.index===3261 && row.file==='workers-ts/src/services/admin/AdminStaffAuthorService.ts') ||
     (row.index===3174 && row.file==='workers-ts/src/services/admin/AdminLevelAuthorService.ts')

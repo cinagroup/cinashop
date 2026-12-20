@@ -41,6 +41,14 @@ async function readSettings(tx: DbClient, scope: WaybillReadScope, fields: strin
   return { get, revisions: rows.map(row => [row.name, row.revision]) };
 }
 
+// The legacy status check requires at least one of these platform defaults.
+// Do not substitute config_export_open, a supplier default or a local template.
+export async function platformDumpDefaults(tx: DbClient) {
+  const fields = ['siid', 'com', 'to_name', 'to_tel', 'to_address'];
+  const { get, revisions } = await readSettings(tx, { type: 'platform' }, fields);
+  return { configured: fields.some(field => !['', '0', 'null', 'false'].includes(get(field))), revisions };
+}
+
 async function settings(tx: DbClient, scope: WaybillReadScope, fields: string[]) {
   const result = await readSettings(tx, scope, fields);
   if (!['1', 'true', 'on', 'yes'].includes(result.get('open').toLowerCase())) throw unavailable();

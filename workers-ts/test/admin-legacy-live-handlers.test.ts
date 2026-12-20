@@ -253,10 +253,15 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(625);
+  expect(additions).toHaveLength(627);
+  const onePassKeys = ['GET /adminapi/serve/info', 'GET /adminapi/serve/dump_open'];
+  expect(onePassKeys.map(key => ledger.surfaces.admin.addedExecutable[key])).toStrictEqual([
+    'AdminServeExpress.account', 'AdminServeExpress.dumpOpen']);
+  const beforeAccount = additions.filter(([key]) => !onePassKeys.includes(key));
+  expect(beforeAccount).toHaveLength(625);
   const promotionModeKey='GET /adminapi/agent/promoter/mode/:type';
   expect(ledger.surfaces.admin.addedExecutable[promotionModeKey]).toBe('AdminPromotionMode.read');
-  const beforeMode=additions.filter(([key])=>key!==promotionModeKey);
+  const beforeMode=beforeAccount.filter(([key])=>key!==promotionModeKey);
   expect(beforeMode).toHaveLength(624);
   const imageDownloadKey='GET /adminapi/download';
   expect(ledger.surfaces.admin.addedExecutable[imageDownloadKey]).toBe('AdminAttachmentDownload.download');

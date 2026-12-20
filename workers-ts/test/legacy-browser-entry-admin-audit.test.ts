@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('653e2355663020335311a6ef81dd237579b868ff10cdbe2159af999974d83bb4');
+  expect(sha(prior)).toBe('aa59d5ba20b7e3457bec07e9054c9bbf954cad12d87cf035e78f1f037fc28138');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,21 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const accountClient='view/admin-ts/src/api/onePassAccount.ts';
+  const accountCalls=[
+    {method:'GET',path:'/serve/info',source:accountClient,line:21,registered:true,matchedRoute:'/serve/info',
+      matchedHandler:'AdminServeExpress.account',availability:'executable'},
+    {method:'GET',path:'/serve/dump_open',source:accountClient,line:33,registered:true,matchedRoute:'/serve/dump_open',
+      matchedHandler:'AdminServeExpress.dumpOpen',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:947,pathVariants:985,registered:985,executable:985,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===accountClient)).toStrictEqual([
+    {file:accountClient,sha256:sha(readFileSync(resolve(root,accountClient)))}]);
+  expect(current.calls.filter(row=>row.source===accountClient)).toStrictEqual(accountCalls);
+  current.calls=current.calls.filter(row=>row.source!==accountClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==accountClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   const promotionMode='view/admin-ts/src/api/promotionMode.ts';
   const promotionCall={method:'GET',path:'/agent/promoter/mode/:param',source:promotionMode,line:23,registered:true,
     matchedRoute:'/agent/promoter/mode/:type',matchedHandler:'AdminPromotionMode.read',availability:'executable'};

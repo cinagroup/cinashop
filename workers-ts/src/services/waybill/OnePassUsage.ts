@@ -37,6 +37,11 @@ function row(data: unknown): Row {
 
 async function remote(path: string, init: RequestInit, cap: number): Promise<Row> {
   const response = await fetch(origin + path, { ...init, redirect:'manual' });
+  const envelope = await readOnePassEnvelope(response, cap);
+  return row(envelope.data);
+}
+
+export async function readOnePassEnvelope(response: Response, cap: number): Promise<Row> {
   if (response.status !== 200 || response.redirected || !response.body || Number(response.headers.get('content-length')) > cap) {
     void response.body?.cancel().catch(() => undefined);
     throw failed();
@@ -57,7 +62,7 @@ async function remote(path: string, init: RequestInit, cap: number): Promise<Row
   } finally { reader.releaseLock(); }
   const envelope = row(parseUniqueJson(text + decoder.decode()));
   if (envelope.status !== 200) throw failed();
-  return row(envelope.data);
+  return envelope;
 }
 
 // Never forward sender/recipient data, printer IDs, order references or

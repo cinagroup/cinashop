@@ -1,9 +1,10 @@
+import { readOnePassAccount } from '@/services/waybill/OnePassAccount';
 import { onePassUsage, usageQuery } from '@/services/waybill/OnePassUsage';
 import { requireActiveSupplier, supplierSelector } from './AdminSupplierOrderScope';
 import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
 import { listCrmebOnePassExpressCatalog, WaybillConfigurationError } from '@/services/waybill/CrmebOnePassWaybillProvider';
-import { platformCatalogSource, checkedWaybillCatalog, readSheetDefaults, requestedCarrier, templateSource } from '@/services/waybill/LegacyWaybillRead';
+import { platformDumpDefaults, platformCatalogSource, checkedWaybillCatalog, readSheetDefaults, requestedCarrier, templateSource } from '@/services/waybill/LegacyWaybillRead';
 import { ApiException, ServiceUnavailableException, ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
@@ -91,4 +92,16 @@ export async function serviceTemplates(container: Container, actor: AdminAuthori
 export function serviceUsage(container: Container, actor: AdminAuthorityActor, env: Env, query: URLSearchParams) {
   return onePassUsage(env, usageQuery(query), () => snapshot(container, actor, 'serve_records.view',
     async () => undefined, directoryGrants));
+}
+
+export function serviceAccount(container: Container, actor: AdminAuthorityActor, env: Env, query: URLSearchParams) {
+  if (query.size) throw new ValidateException('一号通平台账号查询不接受参数');
+  return readOnePassAccount(env, 'account', () => snapshot(container, actor, 'serve_account.view',
+    async () => null, [...directoryGrants, 'notification.view', 'sms_account.view']));
+}
+
+export function serviceDumpOpen(container: Container, actor: AdminAuthorityActor, env: Env, query: URLSearchParams) {
+  if (query.size) throw new ValidateException('电子面单状态查询不接受参数');
+  return readOnePassAccount(env, 'dump', () => snapshot(container, actor, 'serve_dump.view',
+    platformDumpDefaults, directoryGrants));
 }
