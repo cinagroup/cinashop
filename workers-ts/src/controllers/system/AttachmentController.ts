@@ -8,6 +8,7 @@ import {
   MAX_MULTIPART_IMAGE_BYTES,
   MAX_MULTIPART_VIDEO_CHUNK_BYTES,
   R2_IMAGE_TYPE,
+  storageBinding,
   supplierAttachmentScope,
   userAttachmentScope,
   visitorAttachmentScope,
@@ -395,11 +396,5 @@ export async function adminStorage(c: C) {
 }
 
 export function adminStorageConfig(c: C) {
-  return jsonOk(c, {
-    type: R2_IMAGE_TYPE,
-    name: "Cloudflare R2",
-    binding: "ASSETS_BUCKET",
-    configured: true,
-    private: true,
-  });
+  return jsonOk(c, storageBinding(c.env));
 }

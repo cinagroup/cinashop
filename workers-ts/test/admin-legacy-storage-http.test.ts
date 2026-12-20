@@ -88,3 +88,29 @@ it('returns a private generic failure when inventory is unreadable and still res
     expect(await read(config)).toMatchObject({ status: 200, data: { configured: false } });
   } finally { await f.exec('ALTER TABLE unavailable_fixture RENAME TO system_storage'); }
 });
+
+it('uses the same live R2 binding and redacted snapshot for both storage entry points',async()=>{
+  const modern='/adminapi/config/storage';
+  const get=vi.fn(),put=vi.fn();
+  const before=await f.db.select().from(systemStorage);
+  try {
+    for(const [bucket,configured] of [[undefined,false],[{get},false],[{put},false],[{get,put},true]] as const){
+      Object.assign(f.env,{ASSETS_BUCKET:bucket});
+      const active={type:8,name:'Cloudflare R2',binding:'ASSETS_BUCKET',private:true,configured};
+      for(const route of [modern,path]){
+        expect(await read(route+'/config')).toMatchObject({status:200,data:active});
+        expect(await read(route+'?limit=1')).toMatchObject({status:200,data:{active,count:2,list:[
+          {id:3,access_key_configured:true,runtime_authority:false}]}});
+      }
+      expect((await read(modern+'?page=2&limit=1',manage)).data)
+        .toStrictEqual((await read(path+'?page=2&limit=1',manage)).data);
+    }
+    for(const suffix of ['','/config']){
+      expect((await read(modern+suffix,other)).status).toBe(400011);
+      expect((await read(modern+suffix,null)).status).not.toBe(200);
+    }
+    expect(get).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+    expect(await f.db.select().from(systemStorage)).toEqual(before);
+  } finally {Reflect.deleteProperty(f.env,'ASSETS_BUCKET');}
+});

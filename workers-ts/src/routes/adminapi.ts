@@ -362,6 +362,7 @@ const adminAuth = adminRuntimeAuthMiddleware();
 for (const path of ['/product/generate_attr/*', '/product/product/:id', '/product/del/:id', '/product/product/verify/*', '/product/product/remove/*', '/product/product/get_verify/*', '/product/product/set_verify/*', '/product/brand', '/product/brand/*', '/brand/*', '/product/category', '/product/category/*', '/category/*',
   '/setting/group_data', '/setting/group_data/*', '/setting/operational_group_data', '/setting/operational_group_data/*', '/erp/connections', '/erp/connections/*',
   '/freight/express', '/freight/express/*',
+  '/config/storage', '/config/storage/config',
   '/config_class', '/config_class/*', '/setting/config_class', '/setting/config_class/*']) {
   adminapiRoutes.use(path, async (c, next) => {
     c.header('Cache-Control', 'private, no-store');

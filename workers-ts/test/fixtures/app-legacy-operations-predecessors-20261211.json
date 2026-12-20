@@ -2552,9 +2552,9 @@
       "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
       "file": "workers-ts/src/controllers/system/AttachmentController.ts",
       "current": {
-        "bytes": 16030,
-        "sha256": "695e4ac6246066454b34c7533bc95812821a1ab5dff1ab71935c0a0d5992c415",
-        "gitBlobSha1": "c6e70e3e5ad7d9003b7d8a770a1e0c514cd5d82b"
+        "bytes": 15941,
+        "sha256": "fc9dd80cda632d74791cf6d3cfce78ac98268999068d23908a09a6ce349a637c",
+        "gitBlobSha1": "d4b5af2c4cbf87974c14ec9a7d16e924d73c58b3"
       },
       "predecessor": {
         "bytes": 15555,
@@ -2563,14 +2563,24 @@
       },
       "inverseEdits": [
         {
-          "offset": 2358,
+          "offset": 346,
+          "afterBytes": 18,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2376,
           "afterBytes": 125,
           "beforeUtf8": "export async function boundedMultipartImage(c: C): Promise<{ file: File; pid: string | File | null }> {\n"
         },
         {
-          "offset": 3778,
+          "offset": 3796,
           "afterBytes": 454,
           "beforeUtf8": ""
+        },
+        {
+          "offset": 15896,
+          "afterBytes": 43,
+          "beforeUtf8": "  return jsonOk(c, {\n    type: R2_IMAGE_TYPE,\n    name: \"Cloudflare R2\",\n    binding: \"ASSETS_BUCKET\",\n    configured: true,\n    private: true,\n  });\n"
         }
       ]
     },
@@ -5792,9 +5802,9 @@
       "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
       "file": "workers-ts/src/services/system/AttachmentService.ts",
       "current": {
-        "bytes": 60983,
-        "sha256": "e92509cbe3d4f28148b12e30ff821d819b2d24e9de0b215c8448f596efc7c0dc",
-        "gitBlobSha1": "5cd3fabf40cd35f72c4c99ab32e6660b6a717ea5"
+        "bytes": 61705,
+        "sha256": "7a60ee9d94a7d397e6f28ec5c9676d308e2406117a864b7a85a5fd88f8c7263e",
+        "gitBlobSha1": "485abbaaae6915a6b9580d94c04ef9f862da7d64"
       },
       "predecessor": {
         "bytes": 59538,
@@ -5803,29 +5813,44 @@
       },
       "inverseEdits": [
         {
-          "offset": 18318,
+          "offset": 137,
+          "afterBytes": 72,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1467,
+          "afterBytes": 1617,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 20007,
           "afterBytes": 762,
           "beforeUtf8": ""
         },
         {
-          "offset": 19882,
+          "offset": 21571,
           "afterBytes": 194,
           "beforeUtf8": "    authorizeMetadata?: (tx: DbClient) => Promise<void>, video = false) {\n"
         },
         {
-          "offset": 22986,
+          "offset": 24675,
           "afterBytes": 113,
           "beforeUtf8": ""
         },
         {
-          "offset": 24327,
+          "offset": 26016,
           "afterBytes": 68,
           "beforeUtf8": ""
         },
         {
-          "offset": 26326,
+          "offset": 28015,
           "afterBytes": 382,
           "beforeUtf8": ""
+        },
+        {
+          "offset": 60107,
+          "afterBytes": 84,
+          "beforeUtf8": "    const where = eq(systemStorage.isDelete, 0);\n    const [rows, totals] = await Promise.all([\n      this.container.db.select().from(systemStorage).where(where)\n        .orderBy(desc(systemStorage.id)).limit(limit).offset((page - 1) * limit),\n      this.container.db.select({ count: sql<number>`count(*)::int` }).from(systemStorage).where(where),\n    ]);\n    return {\n      list: rows.map((row) => ({\n        id: row.id,\n        type: row.type,\n        name: row.name,\n        region: row.region,\n        acl: row.acl,\n        domain: row.domain,\n        cname: row.cname,\n        is_ssl: row.isSsl,\n        status: row.status,\n        is_delete: row.isDelete,\n        add_time: row.addTime,\n        update_time: row.updateTime,\n        access_key_configured: row.accessKey.length > 0,\n        runtime_authority: false,\n      })),\n      count: Number(totals[0]?.count ?? 0),\n      active: {\n        type: R2_IMAGE_TYPE,\n        name: \"Cloudflare R2\",\n        binding: \"ASSETS_BUCKET\",\n        configured: true,\n        private: true,\n      },\n    };\n"
         }
       ]
     },

@@ -74,7 +74,7 @@ if (combination.schema !== 'admin-combination-statistics-predecessor/v1'
 // The operations batch has multiple separated insertions. Only the exact live
 // route and permission images can be projected into the prior proof chain.
 const operationsRaw = readFileSync(resolve(__dirname, '../fixtures/admin-legacy-operations-predecessor-20261211.json'));
-if (sha(operationsRaw) !== 'f1afca011b1793943eb164a5efc33e80adfd3e4db2bd04db7cd9024bfa3bb67f') {
+if (sha(operationsRaw) !== '25b14b6695fa739e47bf5ff5605e638bc989ecc23fea8fb7bc4379c0475cf62b') {
   throw Error('Admin legacy operations historical proof differs');
 }
 const operations = JSON.parse(decode(operationsRaw));

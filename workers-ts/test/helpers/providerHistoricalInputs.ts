@@ -436,7 +436,7 @@ export function projectAdminAuthorInput(file: string, source: string): string {
     const data = readFileSync(resolve(import.meta.dirname, '../fixtures/app-legacy-operations-predecessors-20261211.json'));
     type Member = Omit<Row, 'inverseEdits'> & { index: number; inverseEdits: {offset: number; afterBytes: number; beforeUtf8: string}[] };
     const rows = (JSON.parse(decode(data)) as {members: Member[]}).members.filter(row => row.file === file);
-    if (rows.length !== 1 || rows[0].index !== 3710 || sha(Buffer.from(JSON.stringify(rows[0]))) !== 'f7238fc0c751caa4419416d50a1f198c2ca4da189145496ffdfd7d8fe462931c'
+    if (rows.length !== 1 || rows[0].index !== 3710 || sha(Buffer.from(JSON.stringify(rows[0]))) !== '60a50e519e4486c3d4edebbf797abd942d3b250346551ff51245904b099caae3'
       || rows[0].predecessor.sha256 !== '242ba0d529c6edcd6e753d452c30ddef116937f26441303a1c3f41617efd681e')
       throw Error('Attachment import predecessor differs');
     const row = rows[0];
