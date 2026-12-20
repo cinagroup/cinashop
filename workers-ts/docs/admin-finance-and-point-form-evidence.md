@@ -1,6 +1,6 @@
 # 财务表单与积分记录的接入依据
 
-首次复核时，下列四个旧 GET 及关联写入均待补。第四十九批按菜单 79 和结算定价能力接入积分设置的两条路径。第一百六十八批接入[充值退款表单与提交](admin-recharge-legacy-reads.md#充值退款表单与提交)。提现资料和积分记录两组读写仍待确认。
+首次复核时，下列四个旧 GET 及关联写入均待补。第四十九批按菜单 79 和结算定价能力接入积分设置的两条路径。第一百六十八批接入[充值退款表单与提交](admin-recharge-legacy-reads.md#充值退款表单与提交)。第二百零三批接入[积分记录和内部备注](#积分记录和内部备注)。提现资料编辑仍待确认。表中保留原调查的缺项。
 
 | 旧 GET，均在 /adminapi 下 | 已确认行为 | 仍须确认 |
 | --- | --- | --- |
@@ -50,3 +50,13 @@
 | integral_max_rate | 0 至 100 的整数，0 不限制比例 |
 
 在只读快照签发表单。写入在权限屏障和配置写锁内复核账号、分类、行版本与完整定义，只更新不同的值。分类或字段变化、审计失败和后置撤权一起回滚。UUID v4 请求号绑定当前管理员、提交版本与规范内容。同号异载荷拒绝。提交成功后仅失效五个 cfg_ 缓存，返回 committed、revision、request_id、replayed 和 cache_status。缓存失效部分失败时为 pending，原请求重放可重试失效，不再写配置。结算直接使用 SQL 的定价结果。[合成测试](../test/admin-legacy-integral-settings-http.test.ts)覆盖下单抵扣、只改开关、版本竞争、审计与缓存失败。
+
+## 积分记录和内部备注
+
+旧路由正文第 1118、1119 行的说明是“积分记录列表”和“积分记录列表备注”。现行[积分日志页](../../view/admin-ts/src/pages/marketing/IntegralLog.vue)将积分流水作为“积分记录”展示。此处选用这套平台记录作为新版实体。未取得旧控制器的查询字段、返回样本和历史备注表映射，不推断旧数字 ID 与本版相等。旧调用端需重新查询和选中记录。
+
+* [GET /adminapi/marketing/point_record](../src/controllers/api/v1/AdminPointRecordController.ts)要求无事业部的平台管理员具备 `integral_log.view` 和单独授予的 `point_record.view`。与日志共用 keyword、type、start、stop、page、limit 过滤，增设正整数 id 精确筛选，最多偏移 10000。只读可重复读快照内限定积分分类，按流水 ID 倒序。响应含 count、page、limit 及 list。每行包括 id、uid、title、nickname、type、pm、number、balance、status、add_time、remark 和 revision。金额列保留数据库十进制文本。未记内部备注时 remark 为空。
+* POST `/adminapi/marketing/point_record/remark/:id` 另需 `point_record_remark.manage`。两个新能力都不从数字菜单推导。无查询，JSON 正文只接受 revision 和非空 remark，最多 120 个 UTF-8 字节。拒绝控制字符、标签、链接及凭据标记。[管理端](../../view/admin-ts/src/api/pointRecord.ts)按日志行重新取版本，核对会员及流水，关闭或身份变化时清除编辑内容。会员说明、导出、余额、积分发放和统计不变。
+* [保存服务](../src/services/admin/AdminPointRecordService.ts)在权限屏障内锁定积分记录，用会话、流水全行、行版本和最新备注签发版本。仅最新一次同会话原样重放可复用回执。过期版本返回 409，其他账单类别返回 404。提交前复查账单、备注和权限，任何失败一同回滚。
+* 独立类型 `point_record_remark` 的 system_log 是持久记录，必须随流水保留。[归档过程](../src/migrations/adminSystemLogArchive.ts)只处理 type=admin 且 action 为空的旧行。新行的 action 保存 AES-GCM 加密的备注与请求摘要，密钥从 APP_KEY 按流水归属、业务来源、操作者和时间派生。旧密钥不可用或篡改导致认证失败时拒绝读写。密钥轮换前需安排受控迁移。不得把日志替换为明文或回填会员账单。
+* [合成事务测试](../test/admin-point-record-http.test.ts)和[页面测试](../test/admin-integral-log-frontend.test.ts)分别核对跨账单、跨账号、撤权、损坏与重放，以及页面选中、只读、字节上限和换号清理。未验证原生多连接并发或旧 PHP 客户端直接互通。
