@@ -77,7 +77,8 @@ describe('exact Supplier-owned metadata route successor', () => {
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-video-grant-route-predecessor-20261219.json')))).toBe('4a8011d4cf3b05f10922335f7e95448119b5249bd784d894717c1ec12cd65c1d');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-visit-route-predecessor-20261219.json')))).toBe('bce35e5c8503bf77ba5b7632e86ae1d390d03ff52f176fe030febd127885aa06');
     expect(sha(readFileSync(resolve(import.meta.dirname, 'fixtures/supplier-login-captcha-route-predecessor-20261219.json')))).toBe('2e0e3533cf08f48e0c6a63d6582e572c799119bd9150a0c92925737c9b393ad0');
-    expect(sha(current)).toBe('4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269');
+    expect(sha(current)).toBe('26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4');
+    expect(sha(current.replace("supplierapiRoutes.get('/captcha_store', exactSupplierRead, SupplierLoginCaptcha.imageCode);\n",''))).toBe('4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269');
     const controller = 'workers-ts/src/controllers/supplier/SupplierController.ts';
     const live = readFileSync(resolve(root,controller),'utf8');
     expect(sha(live)).toBe('92233f6460acf1c61510c56972490ac6840eea08eea9f73d12daf754ec050d52');
@@ -128,6 +129,7 @@ describe('exact Supplier-owned metadata route successor', () => {
 
   it('admits no altered, already restored or unrelated source image into the route inverse', () => {
     for (const invalid of [current + '\n', current.slice(1),
+      current.replace('SupplierLoginCaptcha.imageCode','SupplierLoginCaptcha.challenge'),
       login(route,current), current.replace('SupplierLoginCaptcha.verify','SupplierLoginCaptcha.enabled'), current.replace("SupplierInvoiceRead.chart", "SupplierInvoiceRead.list"),
       archive(route, current), current.replace('SupplierOrderArchive.batch', 'SupplierOrderArchive.remove'),
       integral(route, current), current.replace('SupplierIntegralRefund.save', 'SupplierIntegralRefund.form'),

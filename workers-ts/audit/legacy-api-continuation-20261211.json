@@ -8,8 +8,8 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "d35782664621ed8646f93bca8b4e20bf822f19ce4a184e8499e0238efddc0d67",
-  "supplierRoutesSha256": "4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269",
+  "adminRoutesSha256": "895e6551f4a1a151b83d1bf6cd56b28dfdbbe9a9eb5ccb218004005a5ad48874",
+  "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
     "php": 1904,
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3704,
-    "matched": 1747,
-    "executableMatched": 1726,
+    "ts": 3706,
+    "matched": 1749,
+    "executableMatched": 1728,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 141
+    "actionableMissing": 139
   },
   "adminClient": {
-    "callSites": 867,
-    "pathVariants": 905,
-    "registered": 905,
-    "executable": 905,
+    "callSites": 868,
+    "pathVariants": 906,
+    "registered": 906,
+    "executable": 906,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1764,
-        "matched": 1027,
-        "executableMatched": 1012,
+        "ts": 1765,
+        "matched": 1028,
+        "executableMatched": 1013,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 126
+        "actionableMissing": 125
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -197,6 +197,7 @@
         "GET /adminapi/app/wechat_qrcode/list": "AdminLegacyWechatQrcode.channelList",
         "GET /adminapi/app/wechat_qrcode/statistic/:qid": "AdminLegacyWechatQrcode.statistics",
         "GET /adminapi/app/wechat_qrcode/user_list/:qid": "AdminLegacyWechatQrcode.channelUsers",
+        "GET /adminapi/captcha_pro": "AdminLoginCaptcha.imageCode",
         "GET /adminapi/city": "AdminLegacyDirectory.city",
         "GET /adminapi/cms/category/:id": "AdminArticle.legacyCategoryDetail",
         "GET /adminapi/cms/category/:id/edit": "AdminLegacyCmsForm.editCategory",
@@ -703,7 +704,6 @@
         "GET /adminapi/app/wechat/syncSubscribe",
         "GET /adminapi/auth",
         "GET /adminapi/backup/download",
-        "GET /adminapi/captcha_pro",
         "GET /adminapi/check_auth",
         "GET /adminapi/crmeb_copyright",
         "GET /adminapi/crmeb_order/:orderId",
@@ -868,7 +868,6 @@
           "DELETE /adminapi/live/goods/del/:id",
           "GET /adminapi/auth",
           "GET /adminapi/backup/download",
-          "GET /adminapi/captcha_pro",
           "GET /adminapi/check_auth",
           "GET /adminapi/crmeb_copyright",
           "GET /adminapi/crmeb_order/:orderId",
@@ -987,16 +986,17 @@
       },
       "after": {
         "php": 182,
-        "ts": 244,
-        "matched": 165,
-        "executableMatched": 165,
+        "ts": 245,
+        "matched": 166,
+        "executableMatched": 166,
         "retired": 12,
         "unavailable": 0,
-        "actionableMissing": 5
+        "actionableMissing": 4
       },
       "addedExecutable": {
         "DELETE /supplierapi/order/del/:id": "SupplierOrderArchive.remove",
         "GET /supplierapi/ajcaptcha": "SupplierLoginCaptcha.challenge",
+        "GET /supplierapi/captcha_store": "SupplierLoginCaptcha.imageCode",
         "GET /supplierapi/copyright": "SupplierCopyright.read",
         "GET /supplierapi/order/delivery/list": "SupplierDelivery.list",
         "GET /supplierapi/order/expr/temp": "SupplierWaybillRead.exprTemplates",
@@ -1038,7 +1038,6 @@
       ],
       "unavailable": [],
       "actionableRemaining": [
-        "GET /supplierapi/captcha_store",
         "GET /supplierapi/code",
         "GET /supplierapi/index",
         "GET /supplierapi/order/offline_scan",
@@ -1046,7 +1045,6 @@
       ],
       "openContractSubsetByDocument": {
         "supplier-api-remaining-evidence.md": [
-          "GET /supplierapi/captcha_store",
           "GET /supplierapi/code",
           "GET /supplierapi/index",
           "GET /supplierapi/order/offline_scan",

@@ -19,7 +19,7 @@ function proxy(path:string,method='GET',overrides:Record<string,string>={},targe
 afterEach(()=>vi.restoreAllMocks());
 
 const routes = [
-  'POST /is_captcha','GET /ajcaptcha','POST /ajcheck',
+  'POST /is_captcha','GET /ajcaptcha','GET /captcha_pro','POST /ajcheck',
   'GET /setting/city/add/0','GET /setting/city/8/edit','POST /setting/city/save','DELETE /setting/city/del/8',
   'POST /setting/config/upload','GET /setting/config/storage/domain/4','POST /setting/config/storage/domain/4',
   'DELETE /setting/config/storage/1','GET /system/backup/file_list','GET /system/backup','GET /system/backup/read',

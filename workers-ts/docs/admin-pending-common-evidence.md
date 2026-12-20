@@ -10,7 +10,7 @@
 
 | 数量 | 旧动作 | 已知事实与需要补的证据 |
 | ---: | --- | --- |
-| 8 | GET `login/info`、`ajcaptcha`、`captcha_pro`，POST `ajcheck`、`login/secure`、`mobile_login`、`reset_pwd`、`verify` | [旧请求](../test/fixtures/php-admin-source/src/api/common.js)只给出滑块验证的方法和透传参数。登录说明和验证挑战的公开字段、签发和消费条件、短信绑定账号、重置后的令牌失效范围仍需确认。不能直接复用已登录的个人资料读写，也不能跳过挑战。 |
+| 8 | GET `login/info`、`ajcaptcha`、`captcha_pro`，POST `ajcheck`、`login/secure`、`mobile_login`、`reset_pwd`、`verify` | [旧请求](../test/fixtures/php-admin-source/src/api/common.js)只给出滑块验证的方法和透传参数。已接入登录页展示、滑块、[图片验证码](#平台和供应商登录图片验证码)。独立安全验证、短信绑定账号、重置后的令牌失效范围仍需确认。不能直接复用已登录的个人资料读写，也不能跳过挑战。 |
 | 2 | GET `index`、`r` | 旧清单第 51 和 53 行目标为 Test/index 和 Test/rule。方法名称不足以确认响应、可访问环境或已退役。 |
 | 2 | GET `jnotice`、`menusList` | [消息调用](../test/fixtures/php-admin-source/src/api/common.js#L44)是无参数读取，未给出消息分组、已读范围和角色过滤。Common/menusList 与 SystemMenus/menus 的目标不同，缺少可对照的树字段、选项范围和调用方样本。 |
 | 10 | GET `auth`、`check_auth`、`crmeb_copyright`、`crmeb_order/:orderId`、`crmeb_product`、`crmeb_verify`，POST `auth_apply`、`crmeb_login`、`crmeb_order`、`crmeb_pay` | 商业授权与服务商交易缺站点主体、授权范围、服务商订单归属、签名和回执合同。后台登录、公开展示配置、商城订单均不能代替服务商授权。未发起真实请求。 |
@@ -53,7 +53,17 @@
 
 旧路由第 26、28、30 行和[旧调用](../test/fixtures/php-admin-source/src/api/common.js)能证明公开 GET `ajcaptcha`、POST `ajcheck` 和 POST `is_captcha` 的用途及方法。未取得完整旧报文及加密插件协议。以下为[登录页](../../view/admin-ts/src/pages/Login.vue)和[新调用端](../../view/admin-ts/src/api/loginCaptcha.ts)共同采用的合同。旧端需适配。只新增前两项，策略接口原已注册，本次修正固定关闭的行为。
 
-* 未设置 `ADMIN_LOGIN_CAPTCHA` 或值为 `off` 时，策略返回 `is_captcha: false`，保留原密码登录。值为 `blockPuzzle` 时启用。其他配置值拒绝请求。前端在策略加载成功前不提交凭据，失败可重试。服务端对 `/adminapi/login` 和 `/api/admin/login` 都独立执行策略，保留既有来源、账号限流和密码验证。
+* 未设置 `ADMIN_LOGIN_CAPTCHA` 或值为 `off` 时，策略返回 `is_captcha: false`，保留原密码登录。值为 `blockPuzzle` 时启用滑块，`imageCode` 启用下述图片验证码。其他配置值拒绝请求。前端在策略加载成功前不提交凭据，失败可重试。服务端对 `/adminapi/login` 和 `/api/admin/login` 都独立执行策略，保留既有来源、账号限流和密码验证。
 * GET 只接受 `captchaType=blockPuzzle` 和 `clientUid`（小写 UUID v4），返回挑战令牌和两张本地生成的 PNG，坐标基准宽 310、高 155，滑片宽 48。POST 校验只接受 1024 字节内的 JSON，字段为 `captchaType`、`clientUid`、`token`、`account`、`pointJson`。坐标为序列化的对象，横向整数容差 3 像素，纵向为 0。校验请求不携带密码。
 * 签发和校验按来源各限每分钟 12 次。挑战有效期 120 秒，取得挑战后即使坐标错误也消耗该次机会。成功产生的 `captchaVerification` 在 60 秒内通过 `X-Login-Captcha` 交给密码登录，密码错误也需重新验证。Redis 使用带过期时间的条件写入及原子取删，密钥摘要绑定来源、浏览器标识及随机令牌，登录凭据另绑定去除首尾空白的账号。存储或限流故障时不放行。该滑块是额外的交互校验，不替代密码或多因素认证。
 * [合成测试](../test/admin-login-captcha-http.test.ts)覆盖两条登录入口、过期、并发、跨浏览器和账号、PNG 解压、失败边界及 Pages 转发。未接入真实账号、缓存或外部服务。供应商与商城沿用各自策略。
+
+## 平台和供应商登录图片验证码
+
+[旧路由清单](../audit/legacy-route-authority.json)分别将后台第 48 行的 `GET /adminapi/captcha_pro` 和供应商第 31 行的 `GET /supplierapi/captcha_store` 指向 Login/captcha。后台原文将其列在无需授权的接口组，与滑块和短信验证分开。未取得旧图片、会话传参或校验报文，以下为当前[后台](../../view/admin-ts/src/pages/Login.vue)和[供应商](../../view/supplier-ts/src/pages/Login.vue)使用的协议，旧插件需要适配。
+
+- 两端各自设置 `ADMIN_LOGIN_CAPTCHA` 或 `SUPPLIER_LOGIN_CAPTCHA`。仅 `imageCode` 启用该方式。`POST /is_captcha` 在本端返回 `is_captcha: true` 和 `captchaType: imageCode`。原有关闭、滑块策略响应保持不变。不能通过客户端选择降级。
+- [签发](../src/controllers/api/v1/AdminLoginCaptchaController.ts)只接受一个小写 UUID v4 查询参数 `clientUid`。拒绝 HEAD、预取、跨站标记、身份覆盖和请求正文。返回 `captchaType`、随机 `token`、原始 PNG 的 Base64 字段 `originalImageBase64` 及 `expires_in: 120`。图像为本地生成的 180 × 52 像素六位数字，允许前导零。禁止缓存，无登录令牌或 Cookie。
+- [验证](../src/services/auth/LoginPuzzle.ts)复用本端的 `POST /ajcheck`，1024 字节内的 JSON 严格包含 `captchaType`、`clientUid`、`token`、`account` 和六位 ASCII 数字字符串 `code`，不传密码。按应用、来源限流，签发和校验各每分钟 12 次。挑战原子取删后再检查格式及答案。Redis 保存带密钥的摘要及过期时间，不保存明文答案。错误答案和过期凭据均须重新获取。
+- 登录证明独立于滑块证明，关联应用、来源、浏览器、随机标识和目标账号。60 秒内经 `X-Login-Captcha` 交给本端密码登录，一次消费。策略切换、存储故障或校验失败均不放行。图片码只增加交互校验，不提供独立的身份因子。未接入 `login/secure` 或短信登录。
+- [合成测试](../test/admin-login-captcha-http.test.ts)实跑两个客户端、后台 Pages 转发及 Worker，验证 PNG 解压、前导零、错误与过期、并发、策略切换、应用隔离和账号绑定。使用限流、Redis 与密码服务替身，不访问真实账号。

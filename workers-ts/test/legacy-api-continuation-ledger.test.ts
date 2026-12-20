@@ -103,13 +103,18 @@ it('reconciles the frozen authority with every method, handler and surface delta
   expect(sha(loginRaw)).toBe('2e0e3533cf08f48e0c6a63d6582e572c799119bd9150a0c92925737c9b393ad0');
   const login = JSON.parse(decoder.decode(loginRaw)) as typeof waybill;
   expect(login.source.predecessor).toStrictEqual(visits.source.current);
-  expect(login.source.current.sha256).toBe(snapshot.supplierRoutesSha256);
+  const currentLogin = decoder.decode(read('src/routes/supplierapi.ts'));
+  const imageLine = "supplierapiRoutes.get('/captcha_store', exactSupplierRead, SupplierLoginCaptcha.imageCode);\n";
+  expect(currentLogin.split('\n')[60]+'\n').toBe(imageLine);
+  expect(sha(Buffer.from(currentLogin))).toBe(snapshot.supplierRoutesSha256);
+  expect(sha(Buffer.from(currentLogin.replace(imageLine,'')))).toBe(login.source.current.sha256);
   const loginActions = {
+    'GET /supplierapi/captcha_store':'SupplierLoginCaptcha.imageCode',
     'GET /supplierapi/ajcaptcha':'SupplierLoginCaptcha.challenge',
     'POST /supplierapi/ajcheck':'SupplierLoginCaptcha.verify',
   };
   for (const [method,name,line,target] of [['GET','ajcaptcha',22,'ajcaptcha'],['POST','ajcheck',24,'ajcheck'],
-    ['POST','is_captcha',26,'getAjCaptcha']] as const) {
+    ['GET','captcha_store',31,'captcha'],['POST','is_captcha',26,'getAjCaptcha']] as const) {
     expect(routes.supplier.filter(row=>row.path==='/supplierapi/'+name && row.method===method))
       .toMatchObject([{line,target:'Login/'+target}]);
   }
@@ -351,6 +356,9 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[2135].trim()).toBe("Route::get('backup/file_list', 'v1.system.SystemDatabackup/fileList')->option(['real_name' => '数据库备份记录']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/system/backup/file_list'))
     .toMatchObject({line:2136, target:'v1.system.SystemDatabackup/fileList'});
+  expect(lines[47].trim()).toBe("Route::get('captcha_pro', 'Login/captcha')->name('')->option(['real_name' => '获取验证码']);");
+  expect(routes.admin.filter(row=>row.path==='/adminapi/captcha_pro' && row.method==='GET')).toMatchObject([{line:48,target:'Login/captcha'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/captcha_pro']).toBe('AdminLoginCaptcha.imageCode');
   expect(lines[25].trim()).toBe("Route::get('ajcaptcha', 'Login/ajcaptcha')->name('ajcaptcha');");
   expect(lines[27].trim()).toBe("Route::post('ajcheck', 'Login/ajcheck')->name('ajcheck');");
   expect(lines[29].trim()).toBe("Route::post('is_captcha', 'Login/getAjCaptcha')->name('getAjCaptcha');");

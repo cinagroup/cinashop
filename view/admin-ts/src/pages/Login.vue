@@ -34,7 +34,12 @@
                 <template #prefix><el-icon><Lock /></el-icon></template>
               </el-input>
             </el-form-item>
-            <div v-if="puzzle" class="puzzle">
+            <div v-if="puzzle?.captchaType === 'imageCode'" class="image-code">
+              <img :src="'data:image/png;base64,' + puzzle.originalImageBase64" alt="六位数字验证码" width="180" height="52" />
+              <el-input v-model="code" :disabled="loading" maxlength="6" inputmode="numeric" autocomplete="off"
+                aria-label="输入图片中的六位数字" placeholder="六位数字" />
+            </div>
+            <div v-else-if="puzzle" class="puzzle">
               <div class="scene">
                 <img :src="'data:image/png;base64,' + puzzle.originalImageBase64" alt="拼图背景" />
                 <img :src="'data:image/png;base64,' + puzzle.jigsawImageBase64" alt=""
@@ -67,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { captchaEnabled, getPuzzle, verifyPuzzle, type Puzzle } from "@/api/loginCaptcha";
+import { loginCaptchaMode, getPuzzle, verifyPuzzle, type Puzzle } from "@/api/loginCaptcha";
 import { onBeforeUnmount, onMounted, ref, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
@@ -97,6 +102,7 @@ onMounted(async () => {
 const ready = ref(false);
 const policyError = ref("");
 const puzzle = ref<Puzzle>();
+const code = ref("");
 const offset = ref(0);
 const controller = new AbortController();
 const { signal } = controller;
@@ -106,12 +112,14 @@ async function refresh() {
   ready.value = false;
   loading.value = true;
   puzzle.value = undefined;
+  code.value = "";
   offset.value = 0;
   policyError.value = "";
   try {
-    if (await captchaEnabled(signal)) {
+    const mode = await loginCaptchaMode(signal);
+    if (mode !== "off") {
       clientUid = crypto.randomUUID();
-      puzzle.value = await getPuzzle(clientUid, signal);
+      puzzle.value = await getPuzzle(clientUid, signal, mode);
     }
     ready.value = true;
   } catch {
@@ -128,7 +136,7 @@ async function handleLogin() {
   if (!account.trim() || !pwd) return ElMessage.error("请输入账号和密码");
   loading.value = true;
   try {
-    const proof = puzzle.value ? await verifyPuzzle(clientUid, puzzle.value.token, account, offset.value, signal) : undefined;
+    const proof = puzzle.value ? await verifyPuzzle(clientUid, puzzle.value.token, account, puzzle.value.captchaType === "imageCode" ? code.value : offset.value, signal) : undefined;
     if (signal.aborted) return;
     await authStore.login(account, pwd, proof);
     ElMessage.success("登录成功");
@@ -144,6 +152,9 @@ async function handleLogin() {
 </script>
 
 <style scoped>
+.image-code { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; }
+.image-code .el-input { flex: 1 0 110px; }
+.image-code img { max-width: 100%; height: auto; border-radius: 6px; }
 .puzzle { width: min(310px, 100%); margin: 0 auto; font-size: 14px; }
 .scene { position: relative; aspect-ratio: 2; margin-bottom: 8px; }
 .scene img, .puzzle input { width: 100%; margin: 0; }

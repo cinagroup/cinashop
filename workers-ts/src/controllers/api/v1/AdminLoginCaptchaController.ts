@@ -15,24 +15,33 @@ function validate(c:C) {
     || (headers.get('sec-fetch-dest') ?? 'empty')!=='empty'
     || ['x-original-method','x-method-override','x-http-method-override','x-http-method','x-store-id','x-tenant-id',
       'x-admin-id','x-merchant-id','x-supplier-id','purpose','sec-purpose','content-encoding'].some(h=>headers.has(h)))
-    throw new ValidateException('滑块验证请求无效');
+    throw new ValidateException('登录验证请求无效');
 }
 
 export function loginCaptchaHandlers(puzzle: typeof adminPuzzle) {
   function enabled(c:C) {
     validate(c);
-    return jsonOk(c,{is_captcha:puzzle.enabled(c.env)});
+    const mode = puzzle.mode(c.env);
+    return jsonOk(c,mode==='imageCode' ? {is_captcha:true,captchaType:mode} : {is_captcha:mode!=='off'});
   }
   async function challenge(c:C) {
     validate(c);
     if (c.req.method!=='GET') {c.header('Allow','GET');return c.body(null,405);}
     return jsonOk(c,await puzzle.issue(c.env,c.req.raw,new URL(c.req.url).searchParams));
   }
+  async function imageCode(c:C) {
+    validate(c);
+    if (c.req.method!=='GET') {c.header('Allow','GET');return c.body(null,405);}
+    const h = c.req.raw.headers;
+    if (['x-purpose','x-moz','range','content-length','transfer-encoding'].some(name=>h.has(name)) || c.req.raw.body)
+      throw new ValidateException('图片验证请求无效');
+    return jsonOk(c,await puzzle.issueImage(c.env,c.req.raw,new URL(c.req.url).searchParams));
+  }
   async function verify(c:C) {
     validate(c);
     return jsonOk(c,await puzzle.check(c.env,c.req.raw,await legacyWriteBody(c.req.raw,1024)));
   }
-  return { enabled, challenge, verify };
+  return { enabled, challenge, imageCode, verify };
 }
 
-export const { enabled, challenge, verify } = loginCaptchaHandlers(adminPuzzle);
+export const { enabled, challenge, imageCode, verify } = loginCaptchaHandlers(adminPuzzle);

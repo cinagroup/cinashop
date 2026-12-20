@@ -28,7 +28,7 @@ const targets = new Map([
 // separate exact handler chains. Every other operation requires adminAuth.
 const phone = 'POST /adminapi/file/scan/upload';
 const branding = 'GET /adminapi/login/info';
-const puzzleRoutes = new Set(['GET /adminapi/ajcaptcha','POST /adminapi/ajcheck']);
+const puzzleRoutes = new Set(['GET /adminapi/captcha_pro','GET /adminapi/ajcaptcha','POST /adminapi/ajcheck']);
 const additions = Object.entries({ ...ledger.surfaces.admin.addedExecutable, ...ledger.adminSupportingReads, ...ledger.adminSupportingUploads }).filter(([key]) => key !== branding && key !== phone && !puzzleRoutes.has(key));
 it('keeps all 454 protected actions and binds only the exact public login display read', () => {
   const daily = 'GET /adminapi/work/group_chat/statisticsList';
@@ -272,6 +272,7 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(createHash('sha256').update(JSON.stringify([...original].sort())).digest('hex'))
     .toBe('a5232c5b063a7cb1a27a0985185e5b74efd51dc413185a91cf86623be301ae01');
   for (const [method,path,handler,guard] of [
+    ['GET','/captcha_pro','imageCode',privateExactAdminRead],
     ['GET','/ajcaptcha','challenge',privateExactAdminRead],
     ['POST','/ajcheck','verify',privateExactAdminWrite],
     ['POST','/is_captcha','enabled',privateExactAdminWrite],

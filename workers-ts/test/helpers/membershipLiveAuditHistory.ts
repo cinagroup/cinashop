@@ -61,8 +61,8 @@ function stageInputs(stage: string) {
     }
     if (file === captchaClient) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior login puzzle client');
-      verifyMembershipImage(bytes, { bytes: 1920, sha256: '8f293de3d3f35d87cb95356e025ff797f8f27ed760a420bda46e0dd02c8b2f5b',
-        gitBlobSha1: '96e5cf5cd1985bad356c35723840ad2ec67f5464' });
+      verifyMembershipImage(bytes, { bytes: 2413, sha256: '36e2906ab1db280f7b7095460f9591bbed66fb65c6d125483c2ea2e5cd65d0b3',
+        gitBlobSha1: '746e46e5061037f192274e9147412de39fe64a16' });
       continue;
     }
     if (file === routineClient) {

@@ -204,7 +204,14 @@ if (captcha.schema !== 'supplier-login-captcha-route-predecessor/v1' || captcha.
   throw Error('Supplier login predecessor scope differs');
 function projectSupplierLoginPredecessor(name, source) {
   if (name === captcha.controller.file) return restore(captcha.controller, source);
-  return name === file ? restore(captcha.source, source) : source;
+  if (name !== file) return source;
+  const prior = restore({
+    current:{bytes:32442,sha256:'26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4',
+      gitBlobSha1:'67a3346decc2fff309d8878fced9766cdcf1dd12'},
+    predecessor:captcha.source.current,
+    inverseEdits:[{start:60,before:[],after:["supplierapiRoutes.get('/captcha_store', exactSupplierRead, SupplierLoginCaptcha.imageCode);\n"]}],
+  },source);
+  return restore(captcha.source, prior);
 }
 function projectSupplierVisitPredecessor(name, source) {
   return name === file ? restore(visits.source, projectSupplierLoginPredecessor(name, source)) : source;

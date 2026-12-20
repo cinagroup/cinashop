@@ -348,6 +348,7 @@ for (const path of ['/product/generate_attr/*', '/product/product/:id', '/produc
 adminapiRoutes.post("/login", AdminController.adminLogin);
 adminapiRoutes.get("/login/info", privateExactAdminRead, AdminLoginBranding.info);
 adminapiRoutes.post("/is_captcha", privateExactAdminWrite, AdminLoginCaptcha.enabled);
+adminapiRoutes.get("/captcha_pro", privateExactAdminRead, AdminLoginCaptcha.imageCode);
 adminapiRoutes.get("/ajcaptcha", privateExactAdminRead, AdminLoginCaptcha.challenge);
 adminapiRoutes.post("/ajcheck", privateExactAdminWrite, AdminLoginCaptcha.verify);
 

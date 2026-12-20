@@ -58,6 +58,7 @@ export const supplierapiRoutes =
 supplierapiRoutes.post("/login", SupplierController.login);
 supplierapiRoutes.get("/login/info", SupplierController.loginInfo);
 supplierapiRoutes.post('/is_captcha', exactLoginWrite, SupplierLoginCaptcha.enabled);
+supplierapiRoutes.get('/captcha_store', exactSupplierRead, SupplierLoginCaptcha.imageCode);
 supplierapiRoutes.get('/ajcaptcha', exactSupplierRead, SupplierLoginCaptcha.challenge);
 supplierapiRoutes.post('/ajcheck', exactLoginWrite, SupplierLoginCaptcha.verify);
 

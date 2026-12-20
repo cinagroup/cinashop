@@ -15,9 +15,10 @@ function chunk(kind:string, data:Uint8Array) {
   view.setUint32(data.length+8,(crc ^ 0xffff_ffff) >>> 0);
   return result;
 }
-async function png(w:number, raw:Uint8Array<ArrayBuffer>) {
+export async function loginPng(w:number, raw:Uint8Array<ArrayBuffer>, h=height) {
+  if (raw.length !== h*(w*4+1)) throw Error('Invalid login image dimensions');
   const header = new Uint8Array(13), dimensions = new DataView(header.buffer);
-  dimensions.setUint32(0,w); dimensions.setUint32(4,height);
+  dimensions.setUint32(0,w); dimensions.setUint32(4,h);
   header[8] = 8; header[9] = 6;
   const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'));
   const data = new Uint8Array(await new Response(stream).arrayBuffer());
@@ -59,5 +60,5 @@ export async function loginPuzzleImage() {
       background[i]=r;background[i+1]=g;background[i+2]=blue;background[i+3]=255;
     }
   }
-  return {target,originalImageBase64:await png(width,background),jigsawImageBase64:await png(strip,piece)};
+  return {target,originalImageBase64:await loginPng(width,background),jigsawImageBase64:await loginPng(strip,piece)};
 }

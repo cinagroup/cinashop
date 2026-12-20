@@ -32,7 +32,7 @@
 4. [写事务](../src/services/supplier/SupplierInvoiceProcessing.ts)在锁内复核会话、权限和店铺，按付款主单、履约单、商品和申请的顺序核验。表单版本绑定登录、店铺、主子单、商品、净额及申请。状态、历史证据和商户操作回执同事务保存并回读，任何不一致回滚。重放必须仍有本店授权和申请归属，回执 `receipt_is_invoice` 表示原操作的结果。后续变更不被旧请求覆盖。同一操作者在同店复用原 UUID 改动命令会收到 409。
 5. [隔离 HTTP 测试](../test/supplier-invoice-process-http.test.ts)以合成 JWT、真实角色解析、内存 PostgreSQL 和发票证据触发器覆盖越权、拆单、重放、净额不符、历史保护缺失和回执写入异常。未验证托管数据库运行身份。
 
-## 登录、展示和测试入口，6 项中已接入 3 项
+## 登录、展示和测试入口，6 项中已接入 4 项
 
 [当前供应商路由和鉴权顺序](../src/routes/supplierapi.ts)将登录、登录资料和验证码开关置于供应商认证之前。[SupplierController](../src/controllers/supplier/SupplierController.ts)的登录使用 account、pwd。开关由供应商独立配置。旧调用未提供完整滑块插件报文。
 
@@ -40,18 +40,22 @@
 | --- | --- | --- | --- |
 | 22 | `GET /supplierapi/ajcaptcha` | `Login/ajcaptcha` | 按[供应商登录滑块](#供应商登录滑块)签发有效期 120 秒的独立挑战。 |
 | 24 | `POST /supplierapi/ajcheck` | `Login/ajcheck` | 单次校验签发 60 秒供应商凭据，与平台后台互不通用。 |
-| 31 | `GET /supplierapi/captcha_store` | `Login/captcha` | 缺图片或响应格式、挑战键、核验者和有效期。动作名不足以确定与滑块共用协议。 |
+| 31 | `GET /supplierapi/captcha_store` | `Login/captcha` | 按[供应商登录图片验证码](#供应商登录图片验证码)接入独立的六位数字挑战。 |
 | 27 | `GET /supplierapi/code` | `Test/code` | 缺业务用途、参数、授权边界和副作用说明。不能据 Test 名称自动退役。 |
 | 28 | `GET /supplierapi/index` | `Test/index` | 缺返回类型及实际调用证据。供应商首页已使用 home 系列，不能由此推导该动作。 |
 | 33 | `GET /supplierapi/copyright` | `Common/getCopyright` | 第六十批按[登录后的平台版权展示](#登录后的平台版权展示)接入。初查时[消费者端](../src/controllers/api/v1/PublicController.ts)的 `/api/get_copyright` 对应 `v1.Common`，读取 copyright_context、copyright_image、image_site_url。[客服端](../src/controllers/kefu/KefuController.ts)虽同名却返回常量。均未证实供应商的公开性、序列化键与授权状态来源。品牌、登录模板和版权授权不能互推。 |
 
 ### 供应商登录滑块
 
-[供应商登录页](../../view/supplier-ts/src/pages/Login.vue)通过[调用端](../../view/supplier-ts/src/api/loginCaptcha.ts)先读取 `POST /supplierapi/is_captcha`。未设置 `SUPPLIER_LOGIN_CAPTCHA` 或设置为 `off` 时保留密码登录，`blockPuzzle` 时必须完成滑块，未知值拒绝登录。加载失败时允许重试。登录请求经[会话管理](../../view/supplier-ts/src/stores/auth.ts)送入 `POST /supplierapi/login`，保留并发切换账号的会话检查。校验请求不传密码。
+[供应商登录页](../../view/supplier-ts/src/pages/Login.vue)通过[调用端](../../view/supplier-ts/src/api/loginCaptcha.ts)先读取 `POST /supplierapi/is_captcha`。未设置 `SUPPLIER_LOGIN_CAPTCHA` 或设置为 `off` 时保留密码登录，`blockPuzzle` 时必须完成滑块，`imageCode` 时必须通过图片验证，未知值拒绝登录。加载失败时允许重试。登录请求经[会话管理](../../view/supplier-ts/src/stores/auth.ts)送入 `POST /supplierapi/login`，保留并发切换账号的会话检查。校验请求不传密码。
 
 [服务](../src/services/auth/LoginPuzzle.ts)沿用[平台登录滑块](admin-pending-common-evidence.md#平台登录滑块)的请求格式、图像尺寸、坐标校验、限流和过期时间。两端在注册时分别指定策略、摘要域、限流桶和缓存前缀，客户端不可选。登录前按账号、浏览器及来源原子消费 `X-Login-Captcha`，缓存失败拒绝登录。校验成功不产生供应商会话，后续账号、密码、店铺和权限判断仍由供应商登录服务执行。
 
-[合成测试](../test/admin-login-captcha-http.test.ts)覆盖真实供应商客户端、同账号跨端互拒和并发消费。[历史来源测试](../test/supplier-owned-metadata-route-predecessor.test.ts)反向校验供应商路由和控制器。旧插件需适配。此批没有把独立图片验证码 `captcha_store` 或两个 Test 动作计入。
+[合成测试](../test/admin-login-captcha-http.test.ts)覆盖真实供应商客户端、同账号跨端互拒和并发消费。[历史来源测试](../test/supplier-owned-metadata-route-predecessor.test.ts)反向校验供应商路由和控制器。旧插件需适配。滑块批次没有计入独立图片码，两个 Test 动作仍待查证。
+
+### 供应商登录图片验证码
+
+第 169 批在供应商认证之前接入 `GET /supplierapi/captcha_store`，只接受 `clientUid`。`SUPPLIER_LOGIN_CAPTCHA=imageCode` 时由供应商登录页显示六位数字图片，以 `POST /supplierapi/ajcheck` 校验，登录时仍由 `SupplierController` 消费一次性凭据后验证密码。仅支持[当前客户端协议](admin-pending-common-evidence.md#平台和供应商登录图片验证码)，未取得旧插件的图片响应样本。两端不能互换挑战、校验凭据或配置。
 
 ### 登录后的平台版权展示
 

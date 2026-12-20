@@ -59,9 +59,9 @@
       "chunkEntriesSha256": "0970a0f5c0c09f6c8f014179857ba192da76448703a521192a453d868e556e9f",
       "file": "view/admin-ts/src/pages/Login.vue",
       "current": {
-        "bytes": 8583,
-        "sha256": "c335294206c05088549d0059149ebf552b53f2f349103fc754ae9fa6e3879a71",
-        "gitBlobSha1": "e0631cb0ef40b2589cda82ce2296b8cde948eef8"
+        "bytes": 9379,
+        "sha256": "048ad9ef9c2596354d0f253086c6b405b00a243c3b841b3ec744d38379845a47",
+        "gitBlobSha1": "69e2a6f18362fde06e8e976ee3489efb73d218eb"
       },
       "predecessor": {
         "bytes": 6264,
@@ -71,47 +71,47 @@
       "inverseEdits": [
         {
           "offset": 1513,
-          "afterBytes": 842,
+          "afterBytes": 1283,
           "beforeUtf8": ""
         },
         {
-          "offset": 2378,
+          "offset": 2819,
           "afterBytes": 33,
           "beforeUtf8": ""
         },
         {
-          "offset": 2796,
-          "afterBytes": 156,
+          "offset": 3237,
+          "afterBytes": 158,
           "beforeUtf8": "import { onMounted, ref, reactive } from \"vue\";\n"
         },
         {
-          "offset": 3792,
-          "afterBytes": 698,
+          "offset": 4235,
+          "afterBytes": 780,
           "beforeUtf8": ""
         },
         {
-          "offset": 4521,
+          "offset": 5046,
           "afterBytes": 161,
           "beforeUtf8": "  if (!form.account || !form.pwd) return ElMessage.error(\"请输入账号和密码\");\n"
         },
         {
-          "offset": 4714,
-          "afterBytes": 207,
+          "offset": 5239,
+          "afterBytes": 263,
           "beforeUtf8": "    await authStore.login(form.account, form.pwd);\n"
         },
         {
-          "offset": 5007,
+          "offset": 5588,
           "afterBytes": 32,
           "beforeUtf8": ""
         },
         {
-          "offset": 5109,
+          "offset": 5690,
           "afterBytes": 21,
           "beforeUtf8": ""
         },
         {
-          "offset": 5203,
-          "afterBytes": 354,
+          "offset": 5784,
+          "afterBytes": 569,
           "beforeUtf8": ""
         }
       ],
@@ -589,9 +589,9 @@
       "chunkEntriesSha256": "718a409dcf459b02bd430955db189fe9e94ad7299134e1adc37be4f6cecd6026",
       "file": "view/supplier-ts/src/pages/Login.vue",
       "current": {
-        "bytes": 5079,
-        "sha256": "e872ea255a55ce4094c69420de9963cbe7be57961f2ca788df67d407ec2c82e7",
-        "gitBlobSha1": "5469567acdbb69404ef5d4b318912e717261db1d"
+        "bytes": 5822,
+        "sha256": "f6fceb29a0a4fc6d02a66e359f3adaa74c5b847f5c0984be7a31bc19d1468c23",
+        "gitBlobSha1": "05e15193dbf52c1427a3546362ba6f1798fc8752"
       },
       "predecessor": {
         "bytes": 2815,
@@ -606,37 +606,37 @@
         },
         {
           "offset": 815,
-          "afterBytes": 586,
+          "afterBytes": 627,
           "beforeUtf8": ""
         },
         {
-          "offset": 1427,
+          "offset": 1468,
           "afterBytes": 63,
           "beforeUtf8": "  await formRef.value?.validate();\n"
         },
         {
-          "offset": 1522,
-          "afterBytes": 322,
+          "offset": 1563,
+          "afterBytes": 378,
           "beforeUtf8": "    await auth.signIn(form.account, form.password);\n"
         },
         {
-          "offset": 2001,
+          "offset": 2098,
           "afterBytes": 32,
           "beforeUtf8": ""
         },
         {
-          "offset": 2111,
+          "offset": 2208,
           "afterBytes": 21,
           "beforeUtf8": ""
         },
         {
-          "offset": 3548,
-          "afterBytes": 935,
+          "offset": 3645,
+          "afterBytes": 1366,
           "beforeUtf8": "          <el-button class=\"login-submit\" type=\"primary\" size=\"large\" :loading=\"loading\" @click=\"submit\">\n"
         },
         {
-          "offset": 4700,
-          "afterBytes": 379,
+          "offset": 5228,
+          "afterBytes": 594,
           "beforeUtf8": ""
         }
       ]
@@ -1913,9 +1913,9 @@
       "chunkEntriesSha256": "0cbefbd0e1b28cc977b5a40765569199483e9f4cd0e4bd146fe9f0089bca26f8",
       "file": "workers-ts/src/routes/supplierapi.ts",
       "current": {
-        "bytes": 32350,
-        "sha256": "4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269",
-        "gitBlobSha1": "ebe3d9dc5e6ab72b6146e386802a5030026cf2f5"
+        "bytes": 32442,
+        "sha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
+        "gitBlobSha1": "67a3346decc2fff309d8878fced9766cdcf1dd12"
       },
       "predecessor": {
         "bytes": 27477,
@@ -1940,51 +1940,51 @@
         },
         {
           "offset": 4893,
-          "afterBytes": 256,
+          "afterBytes": 348,
           "beforeUtf8": "supplierapiRoutes.post(\"/is_captcha\", (c) =>\n  c.json({ status: 200, msg: \"ok\", data: { is_captcha: false } }),\n);\n"
         },
         {
-          "offset": 7453,
+          "offset": 7545,
           "afterBytes": 662,
           "beforeUtf8": ""
         },
         {
-          "offset": 8206,
+          "offset": 8298,
           "afterBytes": 495,
           "beforeUtf8": ""
         },
         {
-          "offset": 10473,
+          "offset": 10565,
           "afterBytes": 224,
           "beforeUtf8": ""
         },
         {
-          "offset": 10750,
+          "offset": 10842,
           "afterBytes": 86,
           "beforeUtf8": ""
         },
         {
-          "offset": 10957,
+          "offset": 11049,
           "afterBytes": 61,
           "beforeUtf8": ""
         },
         {
-          "offset": 13500,
+          "offset": 13592,
           "afterBytes": 81,
           "beforeUtf8": ""
         },
         {
-          "offset": 25631,
+          "offset": 25723,
           "afterBytes": 452,
           "beforeUtf8": ""
         },
         {
-          "offset": 27408,
+          "offset": 27500,
           "afterBytes": 767,
           "beforeUtf8": ""
         },
         {
-          "offset": 28497,
+          "offset": 28589,
           "afterBytes": 476,
           "beforeUtf8": ""
         }

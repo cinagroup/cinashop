@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 916190, sha256: 'a750239562cf6af77610e276842543ee5f984ee561b491c22decd45c262cf815',
-    gitBlobSha1: 'd83980d6d438162f13f63cb7fe7b218e54696868',
+    bytes: 916667, sha256: 'd95518866c205b322dee683e30bb9085de9c985e96f4cbfe4aac826e75625040',
+    gitBlobSha1: 'a324f8db8396d938744979dd5d17b3bf89f30a8c',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -96,14 +96,14 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   const captchaClient = 'view/admin-ts/src/api/loginCaptcha.ts';
   const handlers = report.calls.filter(row=>row.source===captchaClient).map(row=>row.matchedHandler);
   const policies = report.backend.registeredRoutes.filter(row=>row.path==='/is_captcha');
-  if (handlers.join(',') !== 'AdminLoginCaptcha.enabled,AdminLoginCaptcha.challenge,AdminLoginCaptcha.verify,AdminController.adminLogin'
+  if (handlers.join(',') !== 'AdminLoginCaptcha.enabled,AdminLoginCaptcha.imageCode,AdminLoginCaptcha.challenge,AdminLoginCaptcha.verify,AdminController.adminLogin'
     || report.frontendSources.filter(row=>row.file===captchaClient).length!==1
     || policies.length!==1 || policies[0].method!=='POST' || policies[0].handler!=='AdminLoginCaptcha.enabled')
     throw Error('Admin login puzzle bindings differ');
   policies[0].handler = '(c) =>\n  c.json({ status: 200, msg: "ok", data: { is_captcha: false } })';
   report.calls = report.calls.filter(row=>row.source!==captchaClient);
   report.frontendSources = report.frontendSources.filter(row=>row.file!==captchaClient);
-  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 4;
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 5;
   const routineClient = 'view/admin-ts/src/api/routinePackage.ts';
   const packageCalls = report.calls.filter(row => row.source === routineClient);
   if (packageCalls.length !== 2 || packageCalls[0].matchedHandler !== 'AdminRoutinePackage.info'

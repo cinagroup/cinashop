@@ -20,6 +20,7 @@ const rules: FormRules = {
 const ready = ref(false);
 const errorText = ref("");
 const puzzle = ref<LoginPuzzle>();
+const code = ref("");
 const offset = ref(0);
 const controller = new AbortController();
 const { signal } = controller;
@@ -30,6 +31,7 @@ async function refresh() {
   loading.value = true;
   errorText.value = "";
   puzzle.value = undefined;
+  code.value = "";
   offset.value = 0;
   try {
     puzzle.value = await loadLoginPuzzle(signal);
@@ -48,7 +50,7 @@ async function submit() {
   try {
     if (!await formRef.value.validate().catch(() => false) || signal.aborted) return;
     const { account, password } = form;
-    const proof = puzzle.value ? await verifyLoginPuzzle(puzzle.value, account, offset.value, signal) : undefined;
+    const proof = puzzle.value ? await verifyLoginPuzzle(puzzle.value, account, puzzle.value.captchaType === "imageCode" ? code.value : offset.value, signal) : undefined;
     if (signal.aborted) return;
     await auth.signIn(account, password, proof);
     const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "/dashboard";
@@ -94,7 +96,12 @@ async function submit() {
               <template #prefix><el-icon><Lock /></el-icon></template>
             </el-input>
           </el-form-item>
-          <div v-if="puzzle" class="puzzle">
+          <div v-if="puzzle?.captchaType === 'imageCode'" class="image-code">
+            <img :src="'data:image/png;base64,' + puzzle.originalImageBase64" alt="六位数字验证码" width="180" height="52" />
+            <el-input v-model="code" :disabled="loading" maxlength="6" inputmode="numeric" autocomplete="off"
+              aria-label="输入图片中的六位数字" placeholder="六位数字" />
+          </div>
+          <div v-else-if="puzzle" class="puzzle">
             <div class="scene">
               <img :src="'data:image/png;base64,' + puzzle.originalImageBase64" alt="拼图背景" />
               <img class="piece" :src="'data:image/png;base64,' + puzzle.jigsawImageBase64"
@@ -119,6 +126,9 @@ async function submit() {
 </template>
 
 <style scoped>
+.image-code { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; }
+.image-code .el-input { flex: 1 0 110px; }
+.image-code img { max-width: 100%; height: auto; border-radius: 6px; }
 .puzzle { width: min(310px, 100%); margin: 0 auto; font-size: 14px; }
 .scene { position: relative; aspect-ratio: 2; margin-bottom: 8px; }
 .scene img, .puzzle input { width: 100%; margin: 0; }
