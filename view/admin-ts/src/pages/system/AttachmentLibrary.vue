@@ -48,6 +48,7 @@
           <div class="asset-body">
             <el-checkbox v-if="canManage" :model-value="state.selected.includes(item.att_id)" :disabled="!controller.writable" :aria-label="'选择' + item.real_name" @change="toggle(item, $event)">选择</el-checkbox>
             <strong :title="item.real_name">{{ item.real_name }}</strong><span>{{ item.att_size }} · {{ item.time || '时间未知' }}</span>
+            <AttachmentDownload v-if="canView && permission('attachment_download.view')" :item="item" />
             <div v-if="canManage" class="row-actions"><el-button link :disabled="!controller.writable" @click="controller.openRename(item)">重命名</el-button><el-button type="danger" link :disabled="!controller.writable" @click="controller.remove(item)">删除</el-button></div>
           </div>
         </article>
@@ -72,6 +73,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { UploadRequestOptions } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
 import DirectStorage from '@/components/DirectStorage.vue';
+import AttachmentDownload from '@/components/AttachmentDownload.vue';
 import StorageInventory from '@/components/StorageInventory.vue';
 import StorageCreation from '@/components/StorageCreation.vue';
 import StorageProfile from '@/components/StorageProfile.vue';

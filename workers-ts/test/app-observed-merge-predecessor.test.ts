@@ -150,6 +150,15 @@ it('restores the exact attachment library through both upload domain and storage
   const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,512,live,accepted,{observed_unchanged});
   expect(entries[537]).toEqual([file,project(native,checkpoint)]);
   const lines=decodeMembershipAuditBytes(native).split('\n');
+  expect(lines[75]).toBe("import AttachmentDownload from '@/components/AttachmentDownload.vue';");
+  expect(lines[50]).toContain("canView && permission('attachment_download.view')");
+  lines.splice(75,1);
+  lines.splice(50,1);
+  const beforeDownload=Buffer.from(lines.join('\n'));
+  expect(sha(beforeDownload)).toBe('170b23916c84e5d78d6e946a5e910cfc7c0cde5cb6bf742850f60d5c64112552');
+  expect(()=>project(beforeDownload,beforeDownload)).toThrow('complete current source differs');
+  const noGrant=Buffer.from(native.toString().replace('attachment_download.view','attachment.view'));
+  expect(()=>project(noGrant,noGrant)).toThrow('complete current source differs');
   expect(lines[11]).toContain('<StorageInventory ');
   expect(lines[11]).toContain("permission('storage_sync.manage')");
   expect(lines[74]).toContain('import StorageInventory ');

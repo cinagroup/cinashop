@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('040a486126936bd2827e4c2d97fbcbbcb7c3698e5cb334a2d16cf1e66dd5ea87');
+  expect(sha(prior)).toBe('922cc475674dd88ee12e884402004676a3d1f45206f4304a60ee57f57643b208');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const imageDownload='view/admin-ts/src/api/attachmentDownload.ts';
+  const imageDownloadCall={method:'GET',path:'/download',source:imageDownload,line:27,registered:true,
+    matchedRoute:'/download',matchedHandler:'AdminAttachmentDownload.download',availability:'executable'};
+  expect(current.counts).toStrictEqual({callSites:944,pathVariants:982,registered:982,executable:982,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===imageDownload)).toStrictEqual([
+    {file:imageDownload,sha256:sha(readFileSync(resolve(root,imageDownload)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===imageDownload)).toStrictEqual([imageDownloadCall]);
+  current.calls=current.calls.filter(row=>row.source!==imageDownload);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==imageDownload);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]--;
   const routeDirectory='view/admin-ts/src/api/routeDirectory.ts';
   const routeDirectoryCall={method:'GET',path:'/r',source:routeDirectory,line:7,registered:true,
     matchedRoute:'/r',matchedHandler:'AdminRouteDirectory.list',availability:'executable'};

@@ -352,6 +352,7 @@ import * as PrintJobController from "@/controllers/system/PrintJobController";
 import * as WaybillJobController from "@/controllers/system/WaybillJobController";
 import * as AdminOnlineImage from '@/controllers/api/v1/AdminOnlineImageController';
 import * as AdminScan from '@/controllers/api/v1/AdminScanUploadController';
+import * as AdminAttachmentDownload from '@/controllers/api/v1/AdminAttachmentDownloadController';
 import * as AttachmentController from "@/controllers/system/AttachmentController";
 import * as AdminProductVideo from '@/controllers/system/AdminProductVideoController';
 import type { AppVariables, Env } from "@/env";
@@ -710,6 +711,7 @@ adminapiRoutes.get("/file/remove/qrcode", AdminScan.privacy, AdminScan.confirmRe
 adminapiRoutes.get("/file/scan/image/list/:scan_token", AdminScan.privacy, adminAuth, AdminScan.list);
 // The phone has only a short-lived upload capability and uses the application connection.
 adminapiRoutes.post("/file/scan/upload", AdminScan.privacy, AdminScan.ticketAuth, AdminScan.upload);
+adminapiRoutes.get("/download", privateExactAdminRead, adminAuth, AdminAttachmentDownload.download);
 adminapiRoutes.get("/file/file", adminAuth, AttachmentController.adminList);
 adminapiRoutes.post("/file/file/delete", adminAuth, AttachmentController.adminDelete);
 adminapiRoutes.get("/file/file/move", privateExactAdminRead, adminAuth, AdminLegacyDirectory.moveForm);

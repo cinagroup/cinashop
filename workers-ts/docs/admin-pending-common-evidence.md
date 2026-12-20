@@ -15,7 +15,7 @@
 | 2 | GET `jnotice`、`menusList` | [消息调用](../test/fixtures/php-admin-source/src/api/common.js#L44)是无参数读取，未给出消息分组、已读范围和角色过滤。Common/menusList 与 SystemMenus/menus 的目标不同，缺少可对照的树字段、选项范围和调用方样本。 |
 | 10 | GET `auth`、`check_auth`、`crmeb_copyright`、`crmeb_order/:orderId`、`crmeb_product`、`crmeb_verify`，POST `auth_apply`、`crmeb_login`、`crmeb_order`、`crmeb_pay` | 商业授权与服务商交易缺站点主体、授权范围、服务商订单归属、签名和回执合同。后台登录、公开展示配置、商城订单均不能代替服务商授权。未发起真实请求。 |
 | 1 | POST `copyright` | 展示键已确认，写入涉及的授权条件、允许字段、图片归属、缓存失效与审计尚待确认。 |
-| 2 | GET `download`、`backup/download` | 第 174 批接入[一次性下载加密备份](admin-database-catalog.md#下载已批准的加密分卷)，限独立归档授权指定的平台管理员。通用 download 的文件来源、归属及有效期未定，仍未开放任意路径或远端地址。 |
+| 2 | GET `download`、`backup/download` | 第 174 批接入[一次性下载加密备份](admin-database-catalog.md#下载已批准的加密分卷)，限独立归档授权指定的平台管理员。第 240 批在通用 download 接入[下载平台素材原图](#下载平台素材原图)，其他文件来源未核实。 |
 | 1 | POST `live/room/add` | [直播服务](../src/services/wechat/WechatLiveService.ts)已有房间、商品和主播同步及本地可见性操作。第 176 批接入[直播商品重新提审与撤回](admin-live-goods-review.md)。第 177 批接入[微信商品删除与直播间导入](admin-live-goods-review.md#删除和导入直播商品)。第 178 批接入[从平台商品生成草稿](admin-live-goods-review.md#生成直播商品)。第 179 批接入[商品添加提审和修改](admin-live-goods-review.md#保存微信直播商品)。第 180 批已接入[创建微信直播间](admin-live-goods-review.md#创建微信直播间)，采用逐场确认的迁移合同。 |
 | 5 | GET `work/channel/cate/create`、`work/channel/cate/:id/edit`，POST `work/channel/cate`，PUT 和 DELETE `work/channel/cate/:id` | [渠道目录守卫](../test/enterprise-wechat-channel-catalog.test.ts#L104)与[旧入口测试](../test/admin-purchased-label-alias.test.ts#L67)保留目录读取及未开放操作的约束。缺少分类归属、重名、引用中删除与表单提交合同。 |
 | 3 | POST `work/channel/code`、`work/client/count`、`work/group_template_chat` | 第六十八批接入[历史客户计数](admin-legacy-work-client-count.md)。[企业微信目录](admin-legacy-work-directory.md)能核验已有对象。第 190 批接入[渠道码创建](admin-legacy-work-directory.md#创建渠道码)。第 191 批接入[客户群群发任务创建](admin-legacy-work-template-history.md#创建客户群群发任务)。限定单群主、明确选群和立即创建文本任务。定时、附件及实际送达另计。 |
@@ -200,3 +200,11 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 [后台运行历史页](../../view/admin-ts/src/components/RouteDirectory.vue)按需查询[当前后台注册目录](../src/controllers/api/v1/AdminRouteDirectoryController.ts)。平台管理员在一致的只读事务内复查登录、有效期和分部，普通角色须同时具备 `legacy_runtime.view` 和独立的 `route_directory.view`。旧数字菜单不能授予后者。仅纳入本路由器带管理员鉴权且有明确基础权限映射的模板，按本人实时权限筛选。返回 `list[{method,path}]` 和筛选后 `count`，按地址和方法排序。只表示基础权限与注册关系。业务前提、附加权限和运行时可用性仍以目标接口为准。页面不发起目标操作，关闭、修改条件或身份变更即清空结果。
 
 查询支持大写方法、最长 120 字符的地址子串、正整数页码和每页 1 到 100 条，默认第 1 页每页 20 条。拒绝冒用租户、方法覆盖、正文、重复键、额外字段和错误编码。目录不包含公开登录、通配兜底、其他接口域、控制器名称或实际请求参数。见[合成 HTTP 与页面测试](../test/admin-route-directory-http.test.ts)。
+
+## 下载平台素材原图
+
+[旧路由源](../audit/bargain-records-source-binding-20261027.json)的 route/admin.php 第 44 行标明 `GET /adminapi/download` 调用 PublicController/download 下载文件。没有原参数、文件来源和授权有效期证明。本次限于[素材中心](../../view/admin-ts/src/pages/system/AttachmentLibrary.vue)能确认的 R2 原图。仅接受列表中的 `att_id`，要求已登录平台管理员。普通角色同时持有 `attachment.view` 和独立的 `attachment_download.view`。不接受路径、网址、任意对象键、租户标头、范围或其他参数。加密备份仍走专用授权。
+
+[下载处理器](../src/controllers/api/v1/AdminAttachmentDownloadController.ts)按[上传服务](../src/services/system/AttachmentService.ts)的作用域、图片类型、规范引用、平台对象键和 10 MiB 上限校验，读取私有对象时不持有数据库事务。核对对象键、平台归属、大小、类型和文件头，再开启只读快照复核登录、权限及文件绑定。失效、删除、换绑或元数据不符均不返回内容。对象存储错误返回通用不可用信息。下载使用固定的图片编号和格式生成文件名，禁用缓存和类型嗅探，不使用原始文件名。
+
+[前端](../../view/admin-ts/src/api/attachmentDownload.ts)校验会话、响应格式、文件名与完整长度后才启动保存。旧格式文件、视频、用户、客服和供应商素材未纳入。见[合成测试](../test/admin-attachment-download-http.test.ts)。

@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 960688, sha256: '79126755968648aae289fac0434b3f2fd99a84a5d249251a2c69fdb7004800bf',
-    gitBlobSha1: '94fb83598eb98caa60ecd3778d910d15094066d7',
+    bytes: 961331, sha256: '8078550c97bd34976d034ac153e1d08c8b32bbae6ea005767667991f0298cc02',
+    gitBlobSha1: '0f4d08afc802a92466ac9a83a4886e241654a638',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 960688, sha256: '438ac399c5c740f367dbed8f84fd4dc2734964ed5404c4a48a9a4b6873441a71',
-    gitBlobSha1: '0b01d936069c63c48a6a6e82ab3964ac3894150f',
+    bytes: 961331, sha256: '97e8ed3a00a461b3f15f82af2e4b6197cde08b4fe6797e635295547464686058',
+    gitBlobSha1: '8dea0e0f8ca6ff0e0826f1dedbd6d831eb1f50ec',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 960688, sha256: 'b159c7e68ba911e459eb5c1cf4f4f03dfae4f60af6b81266466a1e36c5c764d0',
-    gitBlobSha1: '4c6a071ea26bc8c260d7d1c664ef98acc353c4e8',
+    bytes: 961331, sha256: '3e3f561fd8b17d23278a3361470cf4c6ed18de1a55fa256934cc5dd5cd5c5962',
+    gitBlobSha1: '0c0986a8980639a19fde770e7d49c0aa1de96541',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,20 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 960688, sha256: 'ade2e9fbc99783bd6daa74fd046772961a010e864ba1dfcf1ba2452cb9c206fa',
-    gitBlobSha1: 'fc5edd92f2d70565b2bbf66b3c653acc8bf8a61a',
+    bytes: 961331, sha256: 'd4e37b2efe9b75e4157cc623b4595cf90fda8cace7d412d946fc5150b3d9f7d9',
+    gitBlobSha1: '6501ad4a840c7123986125cca340c29f87508d53',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const imageDownload='view/admin-ts/src/api/attachmentDownload.ts';
+  const imageDownloadCall={method:'GET',path:'/download',source:imageDownload,line:27,registered:true,
+    matchedRoute:'/download',matchedHandler:'AdminAttachmentDownload.download',availability:'executable'};
+  const imageDownloadCalls=report.calls.filter(row=>row.source===imageDownload);
+  if(report.frontendSources.filter(row=>row.file===imageDownload).length!==1 || imageDownloadCalls.length!==1 ||
+    Object.entries(imageDownloadCall).some(([key,val])=>imageDownloadCalls[0][key as keyof typeof imageDownloadCall]!==val))
+    throw Error('Attachment download call differs');
+  report.calls=report.calls.filter(row=>row.source!==imageDownload);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==imageDownload);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]--;
   const routeDirectory='view/admin-ts/src/api/routeDirectory.ts';
   const routeDirectoryCall={method:'GET',path:'/r',source:routeDirectory,line:7,registered:true,
     matchedRoute:'/r',matchedHandler:'AdminRouteDirectory.list',availability:'executable'};

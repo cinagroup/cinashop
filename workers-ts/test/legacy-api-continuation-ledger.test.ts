@@ -816,6 +816,9 @@ it('checks the original action labels against the archived Admin source as well 
     .toMatchObject({ line: 1358, target: 'v1.order.StoreOrder/open_order_refund' });
   expect(lines[1357].trim()).toBe("Route::post('open/refund/:id', 'v1.order.StoreOrder/open_order_refund')->name('StoreOrderUpdateRefund')->option(['real_name' => '后台拆单退款']);");
   expect(snapshot.surfaces.admin.addedExecutable['POST ' + itemRefund]).toBe('AdminLegacyRefundForm.selected');
+  expect(routes.admin.find(row=>row.method==='GET' && row.path==='/adminapi/download')).toMatchObject({line:44,target:'PublicController/download'});
+  expect(lines[43].trim()).toBe("Route::get('download', 'PublicController/download')->option(['real_name' => '下载文件']);");
+  expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/download']).toBe('AdminAttachmentDownload.download');
   expect(routes.admin.find(row=>row.method==='GET' && row.path==='/adminapi/r')).toMatchObject({line:53,target:'Test/rule'});
   expect(lines[52].trim()).toBe("Route::get('r', 'Test/rule')->option(['real_name' => '查看路由地址']);");
   expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/r']).toBe('AdminRouteDirectory.list');
