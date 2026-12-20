@@ -420,6 +420,8 @@ adminapiRoutes.get("/r", privateExactAdminRead, adminAuth, AdminRouteDirectory.l
 adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
 adminapiRoutes.post("/system/hot_product_stock", privateExactAdminWrite, adminAuth, AdminMarketingStock.warm);
 adminapiRoutes.post("/system/replace_site_url", privateExactAdminWrite, adminAuth, AdminUploadOrigin.replace);
+import * as AdminRecycleClear from '@/controllers/api/v1/AdminRecycleClearController';
+adminapiRoutes.get("/system/clear/:type", AdminRecycleClear.confirm, adminAuth, AdminRecycleClear.clear);
 adminapiRoutes.get("/system/refresh_cache/log", AdminSystemLogArchive.confirm, adminAuth, AdminSystemLogArchive.clear);
 adminapiRoutes.get("/system/refresh_cache/cache", AdminSystemCache.confirm, adminAuth, AdminSystemCache.clear);
 adminapiRoutes.get("/system/backup", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.list);

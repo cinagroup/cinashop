@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(658);
+  expect(additions).toHaveLength(659);
+  const clearBin = 'GET /adminapi/system/clear/:type';
+  expect(ledger.surfaces.admin.addedExecutable[clearBin]).toBe('AdminRecycleClear.clear');
+  const beforeClearBin = additions.filter(([key])=>key!==clearBin);
+  expect(beforeClearBin).toHaveLength(658);
   const smsReminders = ['GET /adminapi/serve/sms_config/edit_basics','POST /adminapi/serve/sms_config/save_basics'];
   expect(smsReminders.map(key => ledger.surfaces.admin.addedExecutable[key])).toEqual(['AdminSmsReminder.form','AdminSmsReminder.save']);
-  const beforeReminders = additions.filter(([key]) => !smsReminders.includes(key));
+  const beforeReminders = beforeClearBin.filter(([key]) => !smsReminders.includes(key));
   expect(beforeReminders).toHaveLength(656);
   const levelTasks = new Map([
     ['GET /adminapi/user/user_level/task/:level_id', 'AdminLevelTask.list'],
@@ -649,6 +653,7 @@ it('rejects each protected live request without an Admin token before opening an
           if (param === ':queueType') return '7';
           if (param === ':cacheType') return '3';
         }
+        if (param === ':type' && template === '/adminapi/system/clear/:type') return 'recycle';
         if (param === ':type' && template === '/adminapi/setting/notification/set_status/:type/:status/:id') return 'is_system';
         if (param === ':type' && template === '/adminapi/setting/config/edit_new_build/:type') return 'city_deliver';
         if (param === ':type' && template === '/adminapi/marketing/promotions/save/:type/:id') return '3';

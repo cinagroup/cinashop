@@ -36,6 +36,7 @@ function stageInputs(stage: string) {
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const productRecycleClearClient = 'view/admin-ts/src/api/productRecycleClear.ts';
   const smsRemindersClient = 'view/admin-ts/src/api/smsReminders.ts';
   const levelTasksClient = 'view/admin-ts/src/api/levelTasks.ts';
   const withdrawalCorrectionClient = 'view/admin-ts/src/api/withdrawalCorrection.ts';
@@ -105,7 +106,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, smsRemindersClient, levelTasksClient, withdrawalCorrectionClient, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, productRecycleClearClient, smsRemindersClient, levelTasksClient, withdrawalCorrectionClient, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -209,6 +210,11 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior legacy timer deletion client');
       verifyMembershipImage(bytes, { bytes: 2248, sha256: 'f7fee7fb5c00b05d55de3151cd1ef6f922c00dbb0105840ddd10b7448d6eb299',
         gitBlobSha1: 'e5299e7808c0dfa6cdec043aaa08584770d634b1' });
+      continue;
+    }
+    if (file === productRecycleClearClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior recycle bin client');
+      verifyMembershipImage(bytes, {"bytes": 2633, "sha256": "165de81b9251e751af53bb973947fc26c995a6159f617404143df0bcad9fe2ec", "gitBlobSha1": "6bbffc3e2b8c00e268e50a048729dbbf166fd717"});
       continue;
     }
     if (file === smsRemindersClient) {

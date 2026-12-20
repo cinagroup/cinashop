@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "61d130f408b809d3e510db6506a8c7ef2f6bab5d53148c79d9c2f76c0bb4607f",
+  "adminRoutesSha256": "daaea774456eca5a6066d8563ea8f9d6e41116b63852322b66174c151b0ed20e",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3810,
-    "matched": 1851,
-    "executableMatched": 1830,
+    "ts": 3811,
+    "matched": 1852,
+    "executableMatched": 1831,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 37
+    "actionableMissing": 36
   },
   "adminClient": {
-    "callSites": 978,
-    "pathVariants": 1016,
-    "registered": 1016,
-    "executable": 1016,
+    "callSites": 979,
+    "pathVariants": 1017,
+    "registered": 1017,
+    "executable": 1017,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1865,
-        "matched": 1128,
-        "executableMatched": 1113,
+        "ts": 1866,
+        "matched": 1129,
+        "executableMatched": 1114,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 25
+        "actionableMissing": 24
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -475,6 +475,7 @@
         "GET /adminapi/system/backup": "AdminDatabaseCatalog.list",
         "GET /adminapi/system/backup/file_list": "AdminDatabaseCatalog.files",
         "GET /adminapi/system/backup/read": "AdminDatabaseCatalog.detail",
+        "GET /adminapi/system/clear/:type": "AdminRecycleClear.clear",
         "GET /adminapi/system/file": "AdminFileSnapshot.list",
         "GET /adminapi/system/form/data/:id": "AdminLegacySystemForm.data",
         "GET /adminapi/system/form/set_show/:id/:is_show": "AdminLegacySystemForm.status",
@@ -797,7 +798,6 @@
         "GET /adminapi/setting/usermenu_data/:id",
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/scan_list",
-        "GET /adminapi/system/clear/:type",
         "POST /adminapi/app/wechat/card",
         "POST /adminapi/auth_apply",
         "POST /adminapi/copyright",
@@ -840,7 +840,6 @@
           "POST /adminapi/crmeb_pay"
         ],
         "admin-pending-integration-evidence.md": [
-          "GET /adminapi/system/clear/:type",
           "POST /adminapi/notify/sms/pay_code",
           "POST /adminapi/serve/pay_meal"
         ],

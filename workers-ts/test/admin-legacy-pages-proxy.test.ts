@@ -194,3 +194,20 @@ it('keeps the implicit directory HEAD on the same private mount as GET', async (
   expect(options?.method).toBe('HEAD');
   expect(options?.body ?? null).toBeNull();
 });
+
+it('forwards the confirmed recycle-only variant to the mounted system clear handler',async()=>{
+  const path='/system/clear/recycle', revision='f'.repeat(64), confirmed='clear-recycle:'+revision+':'+id;
+  const mounted=adminapiRoutes.routes.filter(r=>r.method==='GET' && r.path==='/system/clear/:type');
+  expect(mounted.length).toBeGreaterThan(0);
+  const upstream=vi.spyOn(globalThis,'fetch').mockImplementation(async(input,options)=>{
+    const req=new Request(String(input),options);
+    expect(req.url).toBe(worker+'/adminapi'+path);
+    expect(req.headers.get('If-Match')).toBe('"'+revision+'"');
+    expect(req.headers.get('Idempotency-Key')).toBe(id);
+    expect(req.headers.get('Authori-zation')).toBe(auth);
+    assertConfirmedGet(req,'X-Admin-Confirmed',()=>confirmed);
+    return new Response(null,{status:204});
+  });
+  expect((await proxy(path,'GET',{'X-Admin-Confirmed':confirmed,'Idempotency-Key':id,'If-Match':'"'+revision+'"'})).status).toBe(204);
+  expect(upstream).toHaveBeenCalledOnce();
+});

@@ -3,7 +3,7 @@ import { ERP_CONFIG_LOCK } from '@/services/erp/ErpConnectionPolicy';
 import { createHmac } from 'node:crypto';
 import { sql, type SQL } from 'drizzle-orm';
 import type { Container, DbClient } from '@/lib/di';
-import { productPurgeFence, purgeOwned, purgeGuarded, purgeLists, purgeReferences } from '@/migrations/adminProductPurge';
+import { productPurgeFence, productPurgeLabelBound, purgeOwned, purgeGuarded, purgeLists, purgeReferences } from '@/migrations/adminProductPurge';
 import { lockBargainSourceProductChange } from '@/services/activity/BargainSourceProductLifecycle';
 import { tryLockProductWrite } from '@/services/product/ProductAssociationService';
 import { PRODUCT_SKU_IDENTITY_LOCK_NAMESPACE, PRODUCT_SKU_IDENTITY_LOCK_KEY } from '@/services/product/ProductSkuIdentity';
@@ -33,7 +33,13 @@ async function ready(tx:DbClient) {
        and not exists(select from pg_rewrite w where w.ev_class=c.oid and w.ev_type='4')
        and not exists(select from pg_constraint fk where fk.confrelid=c.oid and fk.contype='f'
          and fk.confdeltype in ('c','n','d') and c.relname in (${sql.join(purgeOwned.map(name=>sql`${name}`),sql`,`)})))=${tables.length} as sources,
-    n.nspowner=f.proowner and r.relowner=n.nspowner and f.prosecdef and f.prosrc=${productPurgeFence}
+    exists(select from pg_class a where a.oid=to_regclass('public.store_product_label_auxiliary')
+      and a.relkind='r' and a.relpersistence='p' and not (a.relrowsecurity or a.relhassubclass or a.relispartition))
+    and exists(select from pg_proc b where b.oid=to_regprocedure('cinashop_product_purge.label_bound(integer)')
+      and b.proowner=n.nspowner and b.prosecdef and b.prosrc=${productPurgeLabelBound}
+      and b.proconfig=array['search_path=pg_catalog, pg_temp'] and b.prorettype='boolean'::regtype
+      and b.prolang=(select oid from pg_language where lanname='sql') and has_function_privilege(b.oid,'EXECUTE'))
+    and n.nspowner=f.proowner and r.relowner=n.nspowner and f.prosecdef and f.prosrc=${productPurgeFence}
       and f.proconfig=array['search_path=pg_catalog, pg_temp'] and f.prorettype='void'::regtype
       and has_function_privilege(f.oid,'EXECUTE') and has_schema_privilege(n.oid,'USAGE')
       and not has_schema_privilege(n.oid,'CREATE') and r.relkind='r' and r.relpersistence='p'
@@ -53,6 +59,7 @@ async function excludeDependencies(tx:DbClient,id:number) {
       !['','0','false'].includes(normalizeConfigScalar(erp[0].value).toLowerCase())))) throw conflict();
   const tokens='(^|[^0-9])0*'+id+'([^0-9]|$)';
   const blockers:SQL[]=[
+    sql`select where cinashop_product_purge.label_bound(${id}::integer) is not false`,
     ...purgeReferences.map(name=>sql`select from only public.${sql.identifier(name)} where product_id=${id}`),
     ...Object.entries(purgeLists).flatMap(([name,columns])=>columns.map(column=>
       sql`select from only public.${sql.identifier(name)} where ${sql.identifier(column)} ~ ${tokens}`)),
@@ -99,6 +106,38 @@ async function snapshot(tx:DbClient,id:number) {
   return { name:String(product.store_name),spu:String(product.spu),sets };
 }
 
+async function absent(tx:DbClient,id:number) {
+  const [r]=await tx.execute(sql`select ${sql.join(purgeOwned.map(name=>
+    sql`exists(select from only public.${sql.identifier(name)} where ${scope(name,id)})`),sql` or `)} as present`);
+  if (r?.present!==false) throw conflict();
+}
+
+async function lockProduct(tx:DbClient,id:number) {
+  await lockBargainSourceProductChange(tx,id);
+  for (const k of [id,PRODUCT_SKU_IDENTITY_LOCK_KEY])
+    await tx.execute(sql`select pg_advisory_xact_lock(${PRODUCT_SKU_IDENTITY_LOCK_NAMESPACE},${k})`);
+  if (!await tryLockProductWrite(tx,id)) throw conflict();
+}
+
+async function fence(tx:DbClient) {
+  const [lock]=await tx.execute(sql`select pg_try_advisory_xact_lock_shared(${ERP_CONFIG_LOCK},0) as ready`);
+  if (!lock?.ready) throw conflict();
+  await tx.execute(sql`select cinashop_product_purge.fence()`);
+  // Check the actual locked relations too. DDL may have committed
+  // after the initial capability check and before the NOWAIT fence.
+  await ready(tx);
+}
+
+async function removeOwned(tx:DbClient,id:number,data:Awaited<ReturnType<typeof snapshot>>) {
+  const counts=purgeOwned.map(name=>data.sets[name].n);
+  for (const name of purgeOwned) {
+    const [removed]=await tx.execute(digest(sql`delete from only public.${sql.identifier(name)} t
+      where ${scope(name,id)} returning to_jsonb(t) as body`));
+    if (removed?.n!==data.sets[name].n || removed.digest!==data.sets[name].digest) throw conflict();
+  }
+  return counts;
+}
+
 export async function purgeProduct(container:Container,actor:AdminAuthorityActor,secret:string,id:number,key:string,revision?:string) {
   const sign=(kind:string,data:unknown)=>createHmac('sha256',secret)
     .update(JSON.stringify(['product-purge-v1',kind,id,key,actor.id,actor.authVersion,actor.expiresAt,data])).digest('hex');
@@ -110,11 +149,6 @@ export async function purgeProduct(container:Container,actor:AdminAuthorityActor
     if (rows.length!==1 || !revision || r.product_id!==id || r.actor!==actor.id || r.request_id!==key ||
         r.revision!==revision || r.seal!==sign('receipt',[revision,r.counts])) throw conflict();
     return true;
-  };
-  const absent=async(tx:DbClient)=>{
-    const [r]=await tx.execute(sql`select ${sql.join(purgeOwned.map(name=>
-      sql`exists(select from only public.${sql.identifier(name)} where ${scope(name,id)})`),sql` or `)} as present`);
-    if (r?.present!==false) throw conflict();
   };
   try {
     if (!revision) return await adminReadSnapshot(container,async({db})=>{
@@ -129,26 +163,13 @@ export async function purgeProduct(container:Container,actor:AdminAuthorityActor
     return await withAdminAuthorityWriteTx(container,actor,grant,async(tx,live)=>{
       const role=authorize(live);
       await ready(tx);
-      await lockBargainSourceProductChange(tx,id);
-      for (const k of [id,PRODUCT_SKU_IDENTITY_LOCK_KEY])
-        await tx.execute(sql`select pg_advisory_xact_lock(${PRODUCT_SKU_IDENTITY_LOCK_NAMESPACE},${k})`);
-      if (!await tryLockProductWrite(tx,id)) throw conflict();
-      const [lock]=await tx.execute(sql`select pg_try_advisory_xact_lock_shared(${ERP_CONFIG_LOCK},0) as ready`);
-      if (!lock?.ready) throw conflict();
-      await tx.execute(sql`select cinashop_product_purge.fence()`);
-      // Check the actual locked relations too. DDL may have committed
-      // after the initial capability check and before the NOWAIT fence.
-      await ready(tx);
+      await lockProduct(tx,id);
+      await fence(tx);
       const replayed=await receipt(tx);
       if (!replayed) {
         const data=await snapshot(tx,id);
         if (revision!==sign('preview',[role,data])) throw conflict();
-        const counts=purgeOwned.map(name=>data.sets[name].n);
-        for (const name of purgeOwned) {
-          const [removed]=await tx.execute(digest(sql`delete from only public.${sql.identifier(name)} t
-            where ${scope(name,id)} returning to_jsonb(t) as body`));
-          if (removed?.n!==data.sets[name].n || removed.digest!==data.sets[name].digest) throw conflict();
-        }
+        const counts=await removeOwned(tx,id,data);
         await tx.execute(sql`insert into cinashop_product_purge.receipt(product_id,actor,request_id,revision,seal,counts)
           values(${id},${actor.id},${key},${revision},${sign('receipt',[revision,counts])},${JSON.stringify(counts)}::jsonb)`);
         await recordLegacyMutation(tx,{adminId:actor.id,path:'product/product/thorough/'+id,method:'DELETE',
@@ -156,10 +177,107 @@ export async function purgeProduct(container:Container,actor:AdminAuthorityActor
         if (!await receipt(tx)) throw conflict();
         await excludeDependencies(tx,id);
       }
-      await absent(tx);
+      await absent(tx,id);
       if (JSON.stringify(role)!==JSON.stringify(authorize(await loadAdminAuthorityLiveActor(tx,actor,grant)))) throw conflict();
       await assertAdminLegacyProductReadDeadline(tx,actor);
       return {preview:false,id,request_id:key,deleted:true,replayed};
+    });
+  } catch(error) {
+    if (error instanceof ApiException) throw error;
+    throw unavailable();
+  }
+}
+
+const recycleGrant = 'product_recycle_clear.manage';
+const maxBatch = 10;
+function batchAuthority(live: AdminAuthorityLiveActor) {
+  const role = authorize(live);
+  if (live.level !== 0 && (live.legacyRuleIds.length || !live.keys.has(recycleGrant) || !live.keys.has('product.view')))
+    throw new AuthException('无权清空平台商品回收站',ApiErrorCode.ERR_AUTH);
+  return role;
+}
+
+async function recycleIds(tx: DbClient) {
+  const rows = await tx.execute(sql`select id from only public.store_product where is_del=1
+    and type=0 and relation_id=0 and mer_id=0 order by id limit ${maxBatch+1}`);
+  const ids = Array.from(rows,r => Number(r.id));
+  if (ids.length > maxBatch || ids.some((id,i)=>!Number.isSafeInteger(id) || id<1 || id>2147483647 || (i>0 && ids[i-1]>=id)))
+    throw conflict();
+  return ids;
+}
+
+async function batchSnapshot(tx: DbClient, ids: number[]) {
+  const result = [];
+  for (const id of ids) {
+    const [prior] = await tx.execute(sql`select from cinashop_product_purge.receipt where product_id=${id}`);
+    if (prior) throw conflict();
+    result.push({id,...await snapshot(tx,id)});
+  }
+  return result;
+}
+
+// A batch keeps the single-product receipt invariant. The first row owns the
+// public v4 request key. Other rows get private v8 IDs derived from that key.
+// Each seal binds the entire ordered membership, not just one product.
+export async function clearRecycle(container:Container,actor:AdminAuthorityActor,secret:string,key:string,revision?:string) {
+  const sign = (kind:string,data:unknown)=>createHmac('sha256',secret)
+    .update(JSON.stringify(['product-recycle-v1',kind,key,actor.id,actor.authVersion,actor.expiresAt,data])).digest('hex');
+  const requestId = (id:number,index:number)=>{
+    if (!index) return key;
+    const s = sign('member',id);
+    return [s.slice(0,8),s.slice(8,12),'8'+s.slice(13,16),'a'+s.slice(17,20),s.slice(20,32)].join('-');
+  };
+  const receipt = async(tx:DbClient)=>{
+    const rows = await tx.execute(sql`select product_id,actor,request_id::text,revision,seal,counts
+      from cinashop_product_purge.receipt where request_id=${key} or revision=${revision??''}
+      order by product_id limit ${maxBatch+1}`);
+    if (!rows.length) return;
+    const ids = Array.from(rows,row=>Number(row.product_id));
+    if (!revision || rows.length>maxBatch || rows.some((row,i)=>row.actor!==actor.id ||
+        row.request_id!==requestId(ids[i],i) || row.revision!==revision ||
+        row.seal!==sign('receipt',[revision,ids,ids[i],row.counts]))) throw conflict();
+    return ids;
+  };
+  try {
+    if (!revision) return await adminReadSnapshot(container,async({db})=>{
+      const role=batchAuthority(await loadAdminAuthorityReadActor(db,actor,recycleGrant));
+      await ready(db);
+      await receipt(db);
+      const ids=await recycleIds(db), data=await batchSnapshot(db,ids);
+      await assertAdminLegacyProductReadDeadline(db,actor);
+      return {preview:true,request_id:key,revision:ids.length?sign('preview',[role,data]):null,
+        list:data.map(row=>({id:row.id,store_name:row.name,spu:row.spu,sku_count:row.sets.store_product_attr_value.n}))};
+    });
+    return await withAdminAuthorityWriteTx(container,actor,recycleGrant,async(tx,live)=>{
+      const role=batchAuthority(live);
+      await ready(tx);
+      const prior=await receipt(tx);
+      const ids=prior??await recycleIds(tx);
+      if (!ids.length) throw conflict();
+      for (const id of ids) await lockProduct(tx,id);
+      await fence(tx);
+      const replay=await receipt(tx);
+      if (replay) {
+        if (JSON.stringify(ids)!==JSON.stringify(replay)) throw conflict();
+      } else {
+        if (prior || JSON.stringify(ids)!==JSON.stringify(await recycleIds(tx))) throw conflict();
+        const data=await batchSnapshot(tx,ids);
+        if (revision!==sign('preview',[role,data])) throw conflict();
+        for (const [index,row] of data.entries()) {
+          const counts=await removeOwned(tx,row.id,row);
+          await tx.execute(sql`insert into cinashop_product_purge.receipt(product_id,actor,request_id,revision,seal,counts)
+            values(${row.id},${actor.id},${requestId(row.id,index)},${revision},
+            ${sign('receipt',[revision,ids,row.id,counts])},${JSON.stringify(counts)}::jsonb)`);
+        }
+        await recordLegacyMutation(tx,{adminId:actor.id,path:'system/clear/recycle',method:'GET',
+          type:'product_recycle_clear',page:'平台商品回收站',action:JSON.stringify({ids,key})});
+        if (JSON.stringify(await receipt(tx))!==JSON.stringify(ids) || (await recycleIds(tx)).length) throw conflict();
+        for (const id of ids) await excludeDependencies(tx,id);
+      }
+      for (const id of ids) await absent(tx,id);
+      if (JSON.stringify(role)!==JSON.stringify(batchAuthority(await loadAdminAuthorityLiveActor(tx,actor,recycleGrant)))) throw conflict();
+      await assertAdminLegacyProductReadDeadline(tx,actor);
+      return {preview:false,request_id:key,deleted:true,ids,replayed:!!replay};
     });
   } catch(error) {
     if (error instanceof ApiException) throw error;

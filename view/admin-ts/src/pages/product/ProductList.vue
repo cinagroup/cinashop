@@ -61,6 +61,8 @@
         <el-button v-if="canManage" type="primary" @click="$router.push('/product/create')">
           添加商品
         </el-button>
+        <ProductRecycleClear v-if="query.type === 6 && canAdjustStock && permission('product_purge.manage') && permission('product_recycle_clear.manage')"
+          :context-key="stockContext" @saved="stockSaved" />
         <ProductCrawl v-if="canCrawl" :options="filterOptions.categories" :erp-enabled="erpEnabled"
           :can-save="permission('product_collect_save.manage')" :can-browse="permission('attachment.view')" @saved="stockSaved" />
       </div>
@@ -264,6 +266,7 @@ import { getToken, getAdminSession } from "@/utils/auth";
 import ProductCrawl from '@/components/ProductCrawl.vue';
 import ProductStockDialog from './ProductStockDialog.vue';
 import ProductRecycleDialog from './ProductRecycleDialog.vue';
+import ProductRecycleClear from '@/components/ProductRecycleClear.vue';
 import ProductPurge from '@/components/ProductPurge.vue';
 import ProductModerationDialog from './ProductModerationDialog.vue';
 import type { ProductModerationMode } from '@/api/productModeration';

@@ -57,10 +57,10 @@
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 
-## 系统运行及附件原有 24 项，剩余 1 项
+## 系统运行及附件原有 24 项，均有接入范围
 
 - **服务器与数据库原有 9 项，现已接入**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。第 192 批接入[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)，独立审批，仅支持受限 PostgreSQL 表。第 193 批接入 2134、2140 的[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)。限批准的 PostgreSQL 内容及目录表，无法导入历史 SQL 或多卷文件，仍需适配[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)。
-- **维护及库存原有 5 项，剩余 1 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。第 218 批接入[营销商品库存预热](#营销商品库存预热)。2142 的 `system/clear/:type` 涉及分类清理。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。第 211 批又核对了[库存预热调用与实际缓存用途](#库存预热与定时任务调用复核)。
+- **维护及库存原有 5 项，分类清理仅支持自营商品回收站**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。第 218 批接入[营销商品库存预热](#营销商品库存预热)。第 265 批接入 2142 的 `system/clear/:type`，仅支持 [recycle](#清空平台自营商品回收站)。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。第 211 批又核对了[库存预热调用与实际缓存用途](#库存预热与定时任务调用复核)。
 - **定时任务原有 4 项，均已接入，限已验证的执行范围**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。第 225 批接入[商品自动上下架开关](#商品自动上下架开关)。第 227 批结合[旧调用](#库存预热与定时任务调用复核)、建表字段与现行执行器，接入[新增和编辑商品上下架任务](#新增和编辑商品上下架任务)。其他任务仍遵循[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
@@ -369,3 +369,18 @@
 - GET 可带唯一 `tab_id`，须匹配已启用的平台提醒分类。旧设置只接受该分类的可见、唯一 radio 开关。无旧分类时可直接维护已存在的现行事件。状态 0 不用作启用入口。返回 `title/action/method/rules/revision`、实际分类编号或 null、带双引号的版本标签。一个字段对应的开关不一致时值为 null，要求明确选择。没有可用开关则拒绝。版本覆盖会话、分类、相关配置及通知行和行版本。
 - POST 仅接受实际提供且改变的开关键值，0 或 1 可用数字或字符串。缺模板不能开启。要求 `If-Match`、UUID v4 `Idempotency-Key` 和 `X-Admin-Confirmed: sms-reminders-save`。按现代通知维护的事件锁顺序加锁，事务内重查授权，保留旧值编码，只改对应 value 和 is_sms，审计前后完整核对相关行。提交后按键失效缓存。丢失响应或清理缓存失败可凭同一会话、原版本、原编号和原内容重试。
 - [业务通知中心](../../view/admin-ts/src/pages/setting/NotificationList.vue)使用[独立编辑区](../../view/admin-ts/src/components/SmsReminders.vue)与[客户端](../../view/admin-ts/src/api/smsReminders.ts)。不会显示模板内容、手机号或账号密钥。保存本身不发送短信，后续通知处理可能产生费用，已生成投递保留原内容。[隔离 HTTP 和消费者测试](../test/admin-sms-reminders-http.test.ts)及[前端测试](../test/admin-sms-reminders-frontend.test.ts)覆盖权限、重复请求、回滚、缓存失败、混合状态、模板缺失和切换账号。
+
+## 清空平台自营商品回收站
+
+[多店版路由](../audit/legacy-route-authority.json#L12895)第 2142 行将 `GET /adminapi/system/clear/:type` 指向 SystemClearData/index。路由备注只有“清除用户数据”。[多店版单件删除](../test/admin-product-import-source.test.ts)核验已回收状态后把商品 ID 传给同一控制器的 recycleProduct。公开标准版 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/v1/system/SystemClearData.php#L52-L152) 与 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/system/SystemClearData.php#L52-L157) 将 recycle 分派到清理已删除商品的操作。未取得多店版批量级联正文。这里沿用[单件商品清理的安装和业务限制](admin-pending-growth-evidence.md#彻底删除回收站自营商品)，保留历史评论、交易、库存流水、共享素材及同号活动记录。
+
+- [入口](../src/controllers/api/v1/AdminRecycleClearController.ts)只接受字面量 `/system/clear/recycle`。其他分类仍为 501。禁止 HEAD、预取、跨源、查询、正文、租户及方法覆盖。平台超级管理员或直接拥有 `product.view`、`product.manage`、`product_purge.manage` 和 `product_recycle_clear.manage` 的平台管理员可用。拒绝事业部和非超级管理员的混合数字菜单授权。
+- [商品列表](../../view/admin-ts/src/pages/product/ProductList.vue)在 ERP 明确关闭的回收站页展示[清理入口](../../view/admin-ts/src/components/ProductRecycleClear.vue)。[调用端](../../view/admin-ts/src/api/productRecycleClear.ts)在预览与确认中使用同一 UUID v4 请求号，分别以 `clear-recycle:preview:<key>` 和 `clear-recycle:<revision>:<key>` 绑定确认头。提交还须携带双引号包围的 If-Match 版本，并在页面输入全部商品 ID。登录或页面变化撤销预览，未确认时可重试原请求。
+- [服务](../src/services/admin/AdminProductPurge.ts)按 ID 升序取平台自营回收站全集，不受当前列表筛选和分页影响。空集不签发提交版本。一次最多 10 件，超限或任一件不满足单件清理条件即整批拒绝。预览绑定账号、会话、角色、请求号、全集和七组数据的摘要及行版本。提交在同一写事务内重新取锁、核验、按组删除、核对行数及内容摘要，最后复查权限、引用及清理结果。
+- 单件和批量提交均拒绝仍在 `store_product_cate`、`store_product_category_brand` 或 `store_product_label_auxiliary` 留有引用的商品。后者通过固定检查函数核对，未向运行角色开放辅助表的商品 ID。需要更新[独立安装脚本](../src/migrations/adminProductPurge.ts)中的保护函数，旧版安装不能继续清理。
+- 沿用专用模式的只追加回执。首件使用外部请求号，其余使用派生的内部 UUID。每件回执的签名绑定整批 ID、版本和该件的删除计数。重试仅核验已有回执，不清理后来移入的商品。安装条件不满足则拒绝。没有在业务数据库安装或执行清理。
+- [隔离合成测试](../test/admin-product-purge-http.test.ts)覆盖受限数据库角色、二次确认、跨主体保护、版本变化、迟到引用、清理回滚和丢失响应。未验证原生 PG16 多连接争用。
+
+### 未接入的清理类型
+
+[标准版 temp](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/system/SystemClearData.php#L86-L97) 使用附件的 `module_type=2` 并清除 qrcode。在多店版，这个值用于[按客服隔离的上传](../src/services/system/AttachmentService.ts#L103)，qrcode 还在支持[事业部邀请](../src/services/division/DivisionStaffInviteService.ts)和[公众号二维码](../src/services/wechat/OfficialAccountQrcodeService.ts)。按标准版直接清理会涉及在用数据。temp 仍缺可核对的临时标识及过期规则。store、category、order、kefu、wechat、attachment、article、system 和 user 也未取得多店版允许清理的范围、保留规则和恢复流程。

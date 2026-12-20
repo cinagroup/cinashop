@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('8f57914c7698dece32e355ff953a3261e52327169559fd1dee99648659c4f1d6');
+  expect(sha(prior)).toBe('c07568ba50b34faa0fd92c9db14b67907394ca00eb37379f40f8a0c558d8666e');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const productRecycleClearClient='view/admin-ts/src/api/productRecycleClear.ts';
+  const productRecycleClearCalls=[
+    {"method":"GET","path":"/system/clear/recycle","source":productRecycleClearClient,"line":20,"registered":true,"matchedRoute":"/system/clear/:type","matchedHandler":"AdminRecycleClear.clear","availability":"executable"},
+  ];
+  expect(current.counts).toStrictEqual({callSites:979,pathVariants:1017,registered:1017,executable:1017,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===productRecycleClearClient)).toStrictEqual([
+    {file:productRecycleClearClient,sha256:sha(readFileSync(resolve(root,productRecycleClearClient)))}]);
+  expect(current.calls.filter(row=>row.source===productRecycleClearClient)).toStrictEqual(productRecycleClearCalls);
+  current.calls=current.calls.filter(row=>row.source!==productRecycleClearClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==productRecycleClearClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const smsRemindersClient='view/admin-ts/src/api/smsReminders.ts';
   const smsRemindersCalls=[
     {"method":"GET","path":"/serve/sms_config/edit_basics","source":smsRemindersClient,"line":20,"registered":true,"matchedRoute":"/serve/sms_config/edit_basics","matchedHandler":"AdminSmsReminder.form","availability":"executable"},

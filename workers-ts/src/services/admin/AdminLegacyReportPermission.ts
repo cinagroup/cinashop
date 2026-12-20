@@ -69,6 +69,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/system/timer/update/:id', group: 'legacy_runtime', key: 'shelf_schedule.update', label: '更新商品自动上下架任务', method: 'POST' },
   { path: '/adminapi/system/timer/set_show/:id/:is_show', group: 'legacy_runtime', key: 'shelf_timer.manage', label: '切换商品自动上下架任务', method: 'GET' },
   { path: '/adminapi/system/timer/del/:id', group: 'legacy_runtime', key: 'timer_delete.manage', label: '删除已关闭的旧定时任务', method: 'GET' },
+  { path: '/adminapi/system/clear/:type', group:'system', key:'product_recycle_clear.manage', label:'清空平台自营商品回收站', method:'GET' },
   { path: '/adminapi/system/refresh_cache/log', group: 'system', key: 'system_log_archive.manage', label: '归档平台旧操作日志', method: 'GET' },
   { path: '/adminapi/system/hot_product_stock', group: 'system', key: 'marketing_stock_warm.manage', label: '预热营销商品库存', method: 'POST' },
   { path: '/adminapi/system/refresh_cache/cache', group: 'system', key: 'system_cache.manage', label: '清除平台系统缓存', method: 'GET' },
@@ -671,6 +672,8 @@ export function legacyReportPermission(method: string, path: string): string | n
   if (path === '/adminapi/notify/sms/logout') return method.toUpperCase() === 'GET' ? 'sms_logout.manage' : null;
   if (path === '/adminapi/serve/sms/open') return method.toUpperCase() === 'GET' ? 'serve_sms_open.manage' : null;
   if (path === '/adminapi/serve/open') return method.toUpperCase() === 'GET' ? 'serve_open.manage' : null;
+  if (path.startsWith('/adminapi/system/clear/')) return method.toUpperCase()==='GET' &&
+    ['/adminapi/system/clear/recycle','/adminapi/system/clear/:type'].includes(path) ? 'product_recycle_clear.manage' : null;
   if (path === '/adminapi/system/refresh_cache/log') return method.toUpperCase() === 'GET' ? 'system_log_archive.manage' : null;
   if (path === '/adminapi/system/hot_product_stock') return method.toUpperCase() === 'POST' ? 'marketing_stock_warm.manage' : null;
   if (path === '/adminapi/system/refresh_cache/cache') return method.toUpperCase() === 'GET' ? 'system_cache.manage' : null;

@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 981254, sha256: 'dc24bcad0c0b7aca685729ac713eb29b0dc38b1900d987942164c4ac8de9197d',
-    gitBlobSha1: '1d402bc37e14109f3ff588eb1907a989d15bf04c',
+    bytes: 981911, sha256: '00e0af61fe4648d5e51bc2a6dcd43c0cec0e34582f51754137e7cae4a64a2646',
+    gitBlobSha1: 'fa1d6ba7ea951356ade3e66598a3efe35a700466',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 981254, sha256: '5dace05a587553a2820d9e5d3ec957453b46944b8351e2af3ca2d5aa2d00a0e6',
-    gitBlobSha1: 'f2a2441b3c7ad513b3334b886d622aa15cdf326d',
+    bytes: 981911, sha256: 'ca682482c688a56f2e360ec1b26d275968b7de44b1b169617c79520b3de9086c',
+    gitBlobSha1: '73ce30d75696aa7cfbf1dba4d62a3831c5419227',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 981254, sha256: 'c5feb18ead995a52f43414220e780f894c2c16a778c0702038c2019360377ef9',
-    gitBlobSha1: 'eb99342757b4620d49d067d87be1d0cbf4d06589',
+    bytes: 981911, sha256: '30b22cd719d435e6cedd102a2eba4d1ca511e6755044b553ef0a9348ea8d1452',
+    gitBlobSha1: '7febc3ad3c864385869ffd90dd9c141e70c77947',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,21 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 981254, sha256: 'f92c7daac234e73b144d1dd1b6d65fbe8ab03df8f45470eb1e35ac6a39105108',
-    gitBlobSha1: '50ef14413f11adedaa48e5a9af6269157e362bc7',
+    bytes: 981911, sha256: 'aec2d6c4e5524492c49bf7e78dd6e1c42a22516d8c4255d01edf2d35172659be',
+    gitBlobSha1: '47bb1d6a3f2ed0777a91dbddc34b570e22d62643',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const productRecycleClearClient='view/admin-ts/src/api/productRecycleClear.ts';
+  const productRecycleClearCalls=[
+    {"method":"GET","path":"/system/clear/recycle","source":productRecycleClearClient,"line":20,"registered":true,"matchedRoute":"/system/clear/:type","matchedHandler":"AdminRecycleClear.clear","availability":"executable"},
+  ];
+  const productRecycleClearSources=report.frontendSources.filter(row=>row.file===productRecycleClearClient);
+  if(productRecycleClearSources.length!==1 || productRecycleClearSources[0].sha256!=='165de81b9251e751af53bb973947fc26c995a6159f617404143df0bcad9fe2ec'
+    || JSON.stringify(report.calls.filter(row=>row.source===productRecycleClearClient))!==JSON.stringify(productRecycleClearCalls))
+    throw Error('recycle bin calls differ');
+  report.calls=report.calls.filter(row=>row.source!==productRecycleClearClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==productRecycleClearClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const smsRemindersClient='view/admin-ts/src/api/smsReminders.ts';
   const smsRemindersCalls=[
     {"method":"GET","path":"/serve/sms_config/edit_basics","source":smsRemindersClient,"line":20,"registered":true,"matchedRoute":"/serve/sms_config/edit_basics","matchedHandler":"AdminSmsReminder.form","availability":"executable"},

@@ -195,7 +195,7 @@
 - [商品列表](../../view/admin-ts/src/pages/product/ProductList.vue)在确认 ERP 关闭后显示入口。[确认框](../../view/admin-ts/src/components/ProductPurge.vue)先核对名称、商品 ID、SPU 和规格数量，要求手输 ID。[客户端](../../view/admin-ts/src/api/productPurge.ts)使用 UUID v4 作为 Idempotency-Key。X-Admin-Confirmed 为 `product-purge:<id>:preview:<key>`。提交以版本替换 preview，If-Match 传同一带双引号的版本。未确认结果可按原参数重试，登录和页面变化使预览失效。
 - [清理事务](../src/services/admin/AdminProductPurge.ts)只接受已下架、已回收、无子商品的自营普通商品。检查真实销量、库存、累计入库量、退役状态、订单行、购物车、虚拟库存、库存流水、活动、优惠券适用范围、社区和其他引用。已启用 ERP、引用尚在、回收事件未完成、关联超限或范围不明时拒绝。`is_sold` 是售罄提示，不能用于推断实际销量。
 - 只读预览按七个集合计算版本，绑定账号会话、权限、请求号、完整内容及行版本。提交重新核权，先取得砍价来源、规格分配、商品写入和 ERP 配置锁，随后以 NOWAIT 表锁排除并发引用。每个集合最多一万行。只清理基础属性、属性结果、基础规格、基础详情、商品分类等关联、商品附赠券配置和主记录。按行数和内容摘要核对删除结果。保留同号活动数据、其他商品、共享媒体及历史记录。写入独立回执和系统日志，回读、延迟约束或权限复核失败均回滚。
-- [独立安装脚本](../src/migrations/adminProductPurge.ts)须由有权锁定相关表且与运行时隔离的所有者在单个事务内安装。运行角色需要专用模式 USAGE、fence() 的 EXECUTE、回执表 SELECT 和 INSERT、七张清理表 SELECT 和 DELETE、引用表 SELECT，以及既有管理权限和日志写入权限。不可授予专用模式 CREATE 或回执改写、删除和清空权限。固定无参函数只在提交时锁定清理表和引用表，持锁期间短暂影响其他写入。未接入启动安装。
+- [独立安装脚本](../src/migrations/adminProductPurge.ts)须由有权锁定相关表且与运行时隔离的所有者在单个事务内安装。第 265 批扩展旧关联保护。运行角色需要专用模式 USAGE、fence() 和 label_bound(integer) 的 EXECUTE、回执表 SELECT 和 INSERT、七张清理表 SELECT 和 DELETE、引用表 SELECT，以及既有管理权限和日志写入权限。不可授予专用模式 CREATE 或回执改写、删除和清空权限。固定无参函数只在提交时锁定清理表和引用表，持锁期间短暂影响其他写入。另一个函数只返回旧标签关联是否阻止删除，不向运行角色授予辅助表商品 ID 读取权。已有安装由所有者在同一事务使用 `ADMIN_PRODUCT_PURGE_GUARDS_SQL` 更新保护函数并单独授权，保持原回执。未接入启动安装。
 - [合成测试](../test/admin-product-purge-http.test.ts)使用隔离数据库、受限角色及真实 JWT。未在业务数据库执行安装或删除，未取得原生 PG16 并发验证。
 
 ## 撤销未使用的平台用户档案

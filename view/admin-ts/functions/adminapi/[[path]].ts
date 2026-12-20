@@ -31,7 +31,7 @@ const legacyOperations = new Set([
   "POST /serve/opn_express", "GET /serve/open", "GET /serve/meal_list", "GET /serve/info", "GET /serve/dump_open", "GET /serve/sms/temps", "GET /serve/sms/apply_record", "GET /serve/record", "GET /serve/export_all", "GET /serve/export_temp",
   "POST /product/copy", "POST /product/crawl", "POST /product/crawl/save", "GET /product/product/get_temp_keys",
   "GET /user/user/syncUsers", "GET /app/routine/syncSubscribe", "GET /app/wechat/syncSubscribe",
-  "GET /app/routine/info", "POST /app/routine/download", "POST /system/hot_product_stock", "POST /system/replace_site_url", "GET /system/refresh_cache/log", "GET /system/refresh_cache/cache", "GET /setting/city/clean_cache",
+  "GET /app/routine/info", "POST /app/routine/download", "POST /system/hot_product_stock", "POST /system/replace_site_url", "GET /system/clear/recycle", "GET /system/refresh_cache/log", "GET /system/refresh_cache/cache", "GET /setting/city/clean_cache",
   "POST /product/product/import_card/file", "GET /product/product/import_card",
 ]);
 

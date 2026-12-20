@@ -15,8 +15,8 @@
 - 1701 的 type 按 sms、expr_query、dump、copy 选套餐。1705 带 sign，1707 的 type 为 0 或 1，分别开通查询或复制。后两项虽然使用 GET，均会产生外部变更。1707 已按账号与服务状态核验，1705 按专用短信账号和签名核对。
 - 1307 和 1713 的模板类型按 1、2、3 分别表示验证码、通知和推广。[一号通接口概况](https://api.crmeb.com/docs/快速入门/API概况.html)列出的 sms_v2/applys 用于申请记录查询。第 244 批采用上文 v6 驱动补充提交合同，[申请回执](admin-legacy-notification-catalog.md#提交短信模板申请)只确认服务受理。
 - 726、728 的表单涉及收款账号和金额。手册没有解决[各渠道编辑授权与申请重放](admin-withdrawal-legacy-routes.md)问题。75、77、81 的授权结果同样需要外部凭据来源。
-- 2142 的 type 包括 temp、recycle、store、category、order、kefu、wechat、attachment、article、system。缺少每类的关联范围、保留条件及失败恢复规则，不开放清库。
-- 2240 至 2252 的七个动作都带 V4 废弃标记。[普通等级任务证据](admin-ordinary-level-task-evidence.md)仍缺多店版普通任务的持久化与完成判定。不能借用代理任务表。
+- 2142 的 type 包括 temp、recycle、store、category、order、kefu、wechat、attachment、article、system。第 265 批接入[自营商品回收站清理](admin-pending-integration-evidence.md#清空平台自营商品回收站)。其余分类尚缺关联范围、保留条件和失败恢复规则。
+- 2240 至 2252 的七个动作都带 V4 废弃标记。第 261 批根据多店版资料接入[普通等级任务管理](admin-ordinary-level-task-evidence.md#普通等级任务管理)。任务管理不改变已有会员达成记录。
 
 ## 离线复核
 
