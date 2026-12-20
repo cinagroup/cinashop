@@ -27,6 +27,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
   { path: '/adminapi/setting/city/clean_cache', group: 'config', key: 'city_cache.manage', label: '清除平台地区缓存', method: 'GET' },
   { path: '/adminapi/system/refresh_cache/cache', group: 'system', key: 'system_cache.manage', label: '清除平台系统缓存', method: 'GET' },
+  { path: '/adminapi/system/backup/backup', group: 'system', key: 'database_backup_create.manage', label: '创建已批准的加密表备份', method: 'PUT' },
+  { path: '/adminapi/system/backup/import', group: 'system', key: 'database_backup_import.manage', label: '从已批准的加密表备份恢复数据', method: 'POST' },
   { path: '/adminapi/system/backup/optimize', group: 'system', key: 'database_optimize.manage', label: '按审批整理单表和更新统计', method: 'PUT' },
   { path: '/adminapi/system/backup/repair', group: 'system', key: 'database_repair.manage', label: '按审批重建单表索引', method: 'PUT' },
   { path: '/adminapi/system/backup/del_file', group: 'system', key: 'database_backup_erase.manage', label: '擦除已审批的加密备份', method: 'DELETE' },
@@ -506,6 +508,8 @@ export function legacyReportPermission(method: string, path: string): string | n
   const recharge = /^\/adminapi\/finance\/recharge\/(:id|[1-9]\d{0,9})(\/refund_edit)?$/u.exec(path);
   if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
     && method.toUpperCase() === (recharge[2] ? 'GET' : 'PUT') ? 'recharge_order.refund' : null;
+  if (path === '/adminapi/system/backup/backup') return method.toUpperCase() === 'PUT' ? 'database_backup_create.manage' : null;
+  if (path === '/adminapi/system/backup/import') return method.toUpperCase() === 'POST' ? 'database_backup_import.manage' : null;
   if (path === '/adminapi/system/backup/optimize') return method.toUpperCase() === 'PUT' ? 'database_optimize.manage' : null;
   if (path === '/adminapi/system/backup/repair') return method.toUpperCase() === 'PUT' ? 'database_repair.manage' : null;
   if (path === '/adminapi/system/backup/del_file') return method.toUpperCase() === 'DELETE' ? 'database_backup_erase.manage' : null;

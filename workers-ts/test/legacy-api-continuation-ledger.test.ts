@@ -464,6 +464,13 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row=>row.method==='DELETE' && row.path==='/adminapi/work/group_template_chat/:id'))
     .toMatchObject({line:199,target:'GroupTemplate'});
   expect(snapshot.surfaces.admin.addedExecutable['DELETE /adminapi/work/group_template_chat/:id']).toBe('AdminWorkTemplateHistory.remove');
+  for (const [method,op,handler,line] of [['PUT','backup','backup',2134],['POST','import','restore',2140]] as const) {
+    const path='/adminapi/system/backup/'+op;
+    expect(lines[line-1]).toContain(`Route::${method.toLowerCase()}('backup/${op}', 'v1.system.SystemDatabackup/${op}')`);
+    expect(routes.admin.filter(row=>row.method===method && row.path===path))
+      .toMatchObject([{line,target:'v1.system.SystemDatabackup/'+op}]);
+    expect(snapshot.surfaces.admin.addedExecutable[method+' '+path]).toBe('AdminDatabaseCatalog.'+handler);
+  }
   for (const [index,op] of ['optimize','repair'].entries()) {
     const line=2130+index*2,path='/adminapi/system/backup/'+op;
     expect(lines[line-1]).toContain(`Route::put('backup/${op}', 'v1.system.SystemDatabackup/${op}')`);

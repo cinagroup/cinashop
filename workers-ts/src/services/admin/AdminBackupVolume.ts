@@ -10,7 +10,11 @@ export function volumeApproval(raw: string | undefined, admin: number, file: Bac
   if (!raw || typeof raw !== 'string' || raw.length > 1024) throw unavailable();
   let value: unknown;
   try { value = parseLevelActivationJson(raw); } catch { throw unavailable(); }
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== (operation === 'erase' ? 10 : 8)) throw unavailable();
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw unavailable();
+  const tableArchive = Object.hasOwn(value,'format');
+  if (tableArchive && ((value as Record<string,unknown>).format!=='cinashop-table-v1' || !file.name.endsWith('.backup')))
+    throw unavailable();
+  if (Object.keys(value).length !== (operation === 'erase' ? 10 : 8) + Number(tableArchive)) throw unavailable();
   const {id,admin_id,name,size,uploaded_at,sha256,issued_at,expires_at} = value as Record<string,unknown>;
   if (typeof id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(id)
     || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(sha256)
@@ -22,10 +26,10 @@ export function volumeApproval(raw: string | undefined, admin: number, file: Bac
   const {action, version} = value as Record<string,unknown>;
   if (operation === 'erase' && (action !== 'erase-volume' || typeof version !== 'string'
     || !/^[a-zA-Z0-9_-]{1,128}$/u.test(version))) throw unavailable();
-  return {id,sha256,raw,version};
+  return {id,sha256,raw,version,tableArchive};
 }
 
-async function readVolume(bucket:Pick<R2Bucket,'get'>, file:BackupSelection, sha256:string, signal:AbortSignal) {
+async function readVolume(bucket:Pick<R2Bucket,'get'>, file:BackupSelection, sha256:string, signal:AbortSignal,tableArchive:boolean) {
   const key = 'database-backups/' + file.name;
   const result = await bucket.get(key);
   if (!result) throw unavailable();
@@ -46,7 +50,9 @@ async function readVolume(bucket:Pick<R2Bucket,'get'>, file:BackupSelection, sha
     }
     // Catch accidental plaintext. The trusted digest binds the actual file,
     // the format marker alone cannot establish encryption or the recipient.
-    if (signal.aborted || offset !== file.size || !new TextDecoder().decode(bytes.subarray(0,32)).startsWith('age-encryption.org/v1\n-> ')
+    const validMarker=tableArchive ? isTableVolume(bytes) :
+      new TextDecoder().decode(bytes.subarray(0,32)).startsWith('age-encryption.org/v1\n-> ');
+    if (signal.aborted || offset !== file.size || !validMarker
       || createHash('sha256').update(bytes).digest('hex') !== sha256) throw unavailable();
     return {bytes,etag:result.etag,version:result.version};
   } catch {
@@ -58,13 +64,23 @@ async function readVolume(bucket:Pick<R2Bucket,'get'>, file:BackupSelection, sha
   }
 }
 
-export async function verifiedVolume(bucket: Pick<R2Bucket,'get'>, file: BackupSelection, sha256: string) {
+export async function verifiedVolume(bucket: Pick<R2Bucket,'get'>, file: BackupSelection, sha256: string, tableArchive=false) {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    return await Promise.race([readVolume(bucket,file,sha256,controller.signal),new Promise<never>((_,reject)=>{
+    return await Promise.race([readVolume(bucket,file,sha256,controller.signal,tableArchive),new Promise<never>((_,reject)=>{
       timer = setTimeout(()=>{controller.abort();reject(unavailable());},15000);
     })]);
   } catch { throw unavailable(); }
   finally { clearTimeout(timer); }
+}
+
+// A JWE marker requires an explicit format grant plus the pinned digest.
+function isTableVolume(bytes:Uint8Array) {
+  const value=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+  const header=Buffer.from(JSON.stringify({alg:'dir',enc:'A256GCM',typ:'cinashop-table-v1'})).toString('base64url');
+  const start=header.length+2;
+  return value.startsWith(header+'..') && value[start+16]==='.' && value.at(-23)==='.'
+    && [value.slice(start,start+16),value.slice(start+17,-23),value.slice(-22)]
+      .every(part=>/^[a-zA-Z0-9_-]+$/u.test(part));
 }

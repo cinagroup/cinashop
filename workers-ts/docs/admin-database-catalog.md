@@ -30,7 +30,7 @@
 - [目录服务](../src/services/admin/AdminDatabaseBackups.ts)使用独立的私有 R2 绑定 `DATABASE_BACKUPS`，只调用 list。读取固定前缀 `database-backups/` 下的完整文件目录。该位置专供归档方存放已完成的备份，不能指向素材桶。实现拒绝与 ASSETS_BUCKET 相同的绑定对象，两个绑定是否实际指向同一桶需在配置时核实。未新增部署配置或实际连接存储。
 - 文件名为 `YYYYMMDD-HHmmss` 加可选的短横线和正整数分卷号（最多六位），扩展名为 `.sql`、`.sql.gz`、`.dump` 或 `.backup`。例如 `20261219-020000-1.sql.gz`。每个对象单独一行。仅返回 `{count,list}`，每行含 name、size（字节）和 uploaded_at（Unix 秒）。按上传时间倒序，同秒按文件名升序。不回传前缀、完整键、签名、对象元数据或存储游标。
 - 最多 5000 个对象、32 次列表请求，单页最多 500 项，共享 10 秒时限。缺绑定、越界、非法名称或时间、空文件、重复键、循环游标或中途读取失败均返回 503，丢弃所有已读页。合法空目录返回成功。分次枚举不提供跨页事务快照，也不能验证备份内容、分卷完整性或可恢复性。
-- [管理端](../../view/admin-ts/src/components/DatabaseCatalog.vue)从数据表结构页按需打开备份文件，每页最多展示 50 项。[调用端](../../view/admin-ts/src/api/databaseBackups.ts)校验响应并限制字段。返回、刷新和会话变更会丢弃旧结果。[合成测试](../test/admin-database-catalog-http.test.ts)覆盖旧调用、真实后台路由、分页合并、权限撤销、列表异常和 Vue 组件通过 Axios 切换视图。没有创建、下载、导入或删除备份。
+- [管理端](../../view/admin-ts/src/components/DatabaseCatalog.vue)从数据表结构页按需打开备份文件，每页最多展示 50 项。[调用端](../../view/admin-ts/src/api/databaseBackups.ts)校验响应并限制字段。返回、刷新和会话变更会丢弃旧结果。[合成测试](../test/admin-database-catalog-http.test.ts)覆盖旧调用、真实后台路由、分页合并、权限撤销、列表异常和 Vue 组件通过 Axios 切换视图。目录查询本身不会创建、下载、导入或删除备份。
 
 ## 下载已批准的加密分卷
 
@@ -38,7 +38,7 @@
 
 - [后台组件](../../view/admin-ts/src/components/DatabaseCatalog.vue)从备份文件目录选择一行，按文件名确认。[调用端](../../view/admin-ts/src/api/backupDownload.ts)依次提交 `name,size,uploaded_at`，使用目录显示的文件名、字节数和上传时间的 Unix 秒数。`X-Admin-Confirmed` 取 `download-backup:文件名:字节数:上传秒数`。拒绝不规范的表示、附加参数、预取、导航、跨站、HEAD、Range 及身份覆盖。
 - [处理器](../src/controllers/api/v1/AdminDatabaseCatalogController.ts)和[下载服务](../src/services/admin/AdminBackupDownload.ts)要求平台身份。普通账号需同时直接持有 `system.view`、`database_catalog.view`、`database_backups.view`、`database_backup_download.manage`。数字菜单、目录权限和系统管理不能代授下载权。包括超级管理员在内，还需归档方在 Worker 独立提供 `DATABASE_BACKUP_EXPORT`。缺少批准或私有存储绑定时拒绝下载。
-- 这是单个 JSON 对象，严格限定八个字段。`id` 是每次审批新生成的小写 UUIDv4，`admin_id` 指定唯一管理员，`name,size,uploaded_at` 绑定所选分卷，`sha256` 是加密文件字节的小写十六进制 SHA-256，`issued_at,expires_at` 为签发与过期 Unix 秒数。签发不得早于上传，最长有效期 900 秒。未新增线上配置。归档方负责独立核实加密和接收人，密钥不得交给 Worker。
+- 原有 age 分卷下载审批为单个 JSON 对象，严格限定八个字段。`id` 是每次审批新生成的小写 UUIDv4，`admin_id` 指定唯一管理员，`name,size,uploaded_at` 绑定所选分卷，`sha256` 是加密文件字节的小写十六进制 SHA-256，`issued_at,expires_at` 为签发与过期 Unix 秒数。签发不得早于上传，最长有效期 900 秒。未新增线上配置。归档方负责独立核实加密和接收人，age 私钥不得交给 Worker。
 - 只按固定前缀和时间戳格式的文件名从 `DATABASE_BACKUPS` 取一次对象，不能与素材或小程序源码包共用绑定。还须由配置方核实实际桶不同。限 128 字节至 16 MiB、15 秒。拒绝分段对象、长度不符、时间不符、错误格式标志或摘要不符。age 文件头用于排除误放的明文，单凭文件头不能验证加密内容和接收人。完整校验通过后才可能返回附件。
 - 读取存储时不占用 SQL 事务。最终在管理员写锁内复核角色、会话和审批，检查并写入唯一审批编号的 `system_log` 回执。只记管理员、审批编号、摘要及字节数等操作信息。审批期内必须保留该回执。审计失败回滚，未发放文件。成功提交即消耗授权，客户端中断也不能凭原审批重试，需先核对记录。返回禁止缓存的 `application/octet-stream` 附件，文件名追加 `.age`，并带 `X-Backup-SHA256`。浏览器核验摘要及登录会话后才保存。
 - [隔离测试](../test/admin-backup-download-http.test.ts)使用合成 JWT、PGlite、内存字节流和实际后台组件，检查权限、审批替换、并发、异常流、审计回滚和客户端响应变更。没有读取真实备份或验证恢复能力。
@@ -69,3 +69,20 @@
 * 后台从表详情发起操作，输入审批号并再次输入完整表名。[处理器](../src/controllers/api/v1/AdminDatabaseCatalogController.ts)只接收 512 字节内、恰有 `table` 和 `approval_id` 的 JSON 对象，确认头 `X-Admin-Confirmed` 为 `table-动作:表名:审批号`。拒绝查询、租户覆盖、跨站或预取请求。成功只返回 table、operation、completed、replayed。
 * [执行服务](../src/services/admin/AdminTableMaintenance.ts)在权限事务内锁定审批行，以 NOWAIT 获取单表排他锁。锁内核对表 OID、文件号、全部索引身份、主键与聚簇配置。完工后核对每个索引已重建，表文件仅在优化时改变。审批结果、操作日志与物理变更同事务提交。错误或超时回滚，断连时凭原审批号核对。已完成的原目标只核对原回执，不再执行。审计仅保留审批号摘要。
 * [隔离测试](../test/admin-table-maintenance-http.test.ts)使用合成数据及受限 SQL 角色，核对物理文件变化、同名替换、业务行保持、权限分离、重放、审计失败和管理端操作。未连接实际数据库，没有执行部署，也没有验证托管 PG16 并发锁竞争。
+
+## 单表备份与恢复
+
+[路由记录](../audit/legacy-route-authority.json)第 2134 和 2140 行及[旧 system.js](../audit/config-class-author-source-binding-20261025.json)第 260、314 行证实两个方法及路径。缺旧请求和响应样本。[管理端](../../view/admin-ts/src/components/DatabaseCatalog.vue)和[调用模块](../../view/admin-ts/src/api/databaseArchive.ts)使用下列新合同。仅迁移 PostgreSQL 单表数据，不能用作全库备份、跨库导入或执行历史 SQL 文件。
+
+| 操作 | 独立权限 | 独立审批 | 请求 |
+| --- | --- | --- | --- |
+| PUT `/adminapi/system/backup/backup` | `database_backup_create.manage` | `DATABASE_BACKUP_CREATE` | 表详情中输入获批的文件名、审批号并复述表名。仅提交 table、name、approval_id。 |
+| POST `/adminapi/system/backup/import` | `database_backup_import.manage` | `DATABASE_BACKUP_IMPORT` | 选择分卷，输入目标表及审批号，确认覆盖并复述表名。额外提交目录的 size 和 uploaded_at。 |
+
+* [服务](../src/services/admin/AdminTableArchive.ts)只接受平台身份。普通管理员须同时具有 system.view、database_catalog.view、database_backups.view 和对应的独立权限。数字菜单不代授。包括超级管理员在内均须匹配可信环境审批。只接受 512 字节内的 JSON，`X-Admin-Confirmed` 为以冒号连接的 table 字面量、backup 或 import、表名、文件名、审批号，恢复另接字节数和上传秒数。回执只有 table、name、operation、completed、replayed。
+* [审批与密文](../src/services/admin/AdminTableArchiveCodec.ts)默认关闭。每项审批为独立 JSON 字符串，包含 id（一次性小写 UUIDv4）、admin_id、action、table、name（目录格式的 .backup 文件名）、database、oid、key_sha256、issued_at、expires_at。时间为 Unix 秒，有效期至多 900 秒。`DATABASE_TABLE_ARCHIVE_KEY` 为专用独立随机 32 字节的无填充 base64url，审批绑定原始字节的小写 SHA-256。密钥不传前端。恢复审批还必须有 source 和 rollback，各含 name、size、uploaded_at、sha256、version。两份密文不同，回退副本上传时间不得早于来源或晚于审批。
+* [允许表清单](../../view/common/tableArchive.ts)仅含内容及商品目录相关模型。[行快照](../src/services/admin/AdminArchiveRows.ts)限制为 public 内的普通持久表、指定内建类型、最多 256 列、10000 行、16 MiB 表总大小和 4 MiB 行文本。拒绝分区、继承、行级安全、用户触发器、入站外键、生成列等情况。按固定会话格式保存有序的 PostgreSQL 复合值文本，保留大数、二进制及空值。
+* 创建使用只读可重复读快照，核对库和表 OID。用 jose 的 [JWE](https://www.rfc-editor.org/rfc/rfc7516.html) 紧凑格式（dir、A256GCM、cinashop-table-v1）加密文件名、表、列与约束描述、行数和内容。向 system_log 写入审批摘要意图后才对独立私有 DATABASE_BACKUPS 做 [R2 条件写入](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)，禁止覆盖同名对象及擦除标记。回读版本和密文摘要，复核权限后记完成回执。孤立意图须人工核对，禁止自动重写。审批有效期内须保留日志。
+* 恢复先在数据库事务外读取两份密文，验证摘要与版本并进行认证解密。复核权限并取得目标表的 [ACCESS EXCLUSIVE 锁](https://www.postgresql.org/docs/16/explicit-locking.html)后核对表结构和回退副本与当前数据完全一致。按绑定参数替换数据并回读比对，检查约束及受支持自增序列的位置，不调用 setval。替换和审计同事务，失败整体回滚。再次提交已完成审批只核对原回执。
+* 此类分卷下载和擦除在原有独立审批基础上必须另加 `format`，值为 `cinashop-table-v1`，下载文件追加 .jwe。审批方须独立验证格式和摘要。原 age 审批不能下载或擦除此类备份，恢复也不接受 age 文件。
+* [隔离测试](../test/admin-table-archive-http.test.ts)使用合成 PostgreSQL 数据和模拟对象存储，覆盖权限撤销、密文变化、序列冲突、回执失败、重复提交、导出擦除和组件调用。未绑定线上密钥、存储或实际数据库，未验证托管 PG16 并发竞争。

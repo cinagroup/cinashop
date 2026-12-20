@@ -7,6 +7,9 @@ import * as models from '@/models/schema';
 import { loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { archiveConfirmation } from '../../../../../view/common/tableArchive';
+import { archiveTable } from '@/services/admin/AdminTableArchive';
+import { parseArchiveCommand,type Action } from '@/services/admin/AdminTableArchiveCodec';
 import { maintainTable, type TableAction } from '@/services/admin/AdminTableMaintenance';
 import { eraseBackup } from '@/services/admin/AdminBackupErase';
 import { assertAdminConfirmation, assertConfirmedGet } from '@/middleware/private-confirmed-admin-get';
@@ -116,7 +119,7 @@ export async function download(c:C) {
   const result = await downloadBackup(c.get('container'),actor,c.env,file);
   c.header('X-Content-Type-Options','nosniff');
   c.header('Content-Type','application/octet-stream');
-  c.header('Content-Disposition','attachment; filename="'+file.name+'.age"');
+  c.header('Content-Disposition','attachment; filename="'+file.name+(result.tableArchive?'.jwe"':'.age"'));
   c.header('X-Backup-SHA256',result.sha256);
   return c.body(result.bytes);
 }
@@ -149,3 +152,16 @@ async function maintenance(c:C,operation:TableAction) {
 }
 export const optimize=(c:C)=>maintenance(c,'optimize');
 export const repair=(c:C)=>maintenance(c,'repair');
+
+async function archive(c:C,action:Action) {
+  const request=c.req.raw;
+  if (['x-store-id','x-supplier-id','x-tenant-id','x-merchant-id','x-admin-id','x-http-method-override',
+    'x-method-override','x-original-method','x-http-method'].some(h=>request.headers.has(h))) throw invalid();
+  const input=parseArchiveCommand(await legacyWriteBody(request,512),action);
+  if (!tableNames.has(input.table)) throw invalid();
+  assertAdminConfirmation(request,'X-Admin-Confirmed',archiveConfirmation(action,input.table,input.name,input.approval_id,input.file));
+  const actor={id:c.get('adminId')??0,authVersion:c.get('socketAuthVersion')??'',expiresAt:c.get('socketTokenExp')??0};
+  return jsonOk(c,await archiveTable(c.get('container'),actor,c.env,action,input));
+}
+export const backup=(c:C)=>archive(c,'backup');
+export const restore=(c:C)=>archive(c,'import');

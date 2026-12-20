@@ -10,11 +10,13 @@
         <span>共 {{ filtered.length }} 张表</span>
       </template>
       <template v-if="selected && !error && fields.length">
+        <el-button v-if="mayArchive('backup',selected.name)" :disabled="loading" @click="runArchive()">备份此表</el-button>
         <el-button v-if="mayMaintain('optimize',selected.name)" :disabled="loading" @click="runMaintenance('optimize')">优化表</el-button>
         <el-button v-if="mayMaintain('repair',selected.name)" :disabled="loading" @click="runMaintenance('repair')">重建索引</el-button>
       </template>
       <el-button class="refresh" @click="refresh">刷新目录</el-button>
     </div>
+    <el-alert v-if="archiveNote" :type="archiveOK ? 'success' : 'warning'" :title="archiveNote" :closable="false" />
     <el-alert v-if="maintenanceNote" :type="maintenanceOK ? 'success' : 'warning'" :title="maintenanceNote" :closable="false" />
     <el-alert v-if="error" type="error" :title="error" show-icon :closable="false" />
     <template v-else-if="showingBackups">
@@ -31,6 +33,11 @@
             <el-button link type="primary" :disabled="loading || !validBackupSelection(row)" @click="saveVolume(row)">下载分卷</el-button>
           </template>
         </el-table-column>
+        <el-table-column v-if="mayArchive('import')" label="单表备份" width="130">
+          <template #default="{ row }">
+            <el-button v-if="row.name.endsWith('.backup')" link type="danger" :disabled="loading || !validBackupSelection(row)" @click="runArchive(row)">恢复数据</el-button>
+          </template>
+        </el-table-column>
         <el-table-column v-if="mayEraseBackup()" label="已批准删除" width="130">
           <template #default="{ row }">
             <el-button link type="danger" :disabled="loading || !validBackupSelection(row)" @click="eraseVolume(row)">擦除分卷</el-button>
@@ -39,6 +46,7 @@
       </el-table>
       <el-pagination v-if="backups.length > 50" v-model:current-page="page" :page-size="50" :total="backups.length" layout="prev, pager, next" />
       <p>目录未校验备份内容或可恢复性。</p>
+      <p v-if="mayArchive('import')">恢复会替换整张表的数据。仅支持本系统创建的单表加密备份，审批须包含当前数据的回退副本。</p>
       <p v-if="mayDownloadBackup()">仅可下载单独获批的加密分卷，每份授权限用一次，最大 16 MiB。</p>
       <p v-if="mayEraseBackup()">擦除会永久清空单个分卷的内容，保留空标记。缺少分卷可能导致整份备份无法恢复。</p>
       <p v-if="eraseError" role="alert">{{ eraseError }}</p>
@@ -75,6 +83,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { databaseTables, databaseFields, type DatabaseTable, type DatabaseField } from '@/api/databaseCatalog';
 import { getAdminSession, getToken } from '@/utils/auth';
+import { archive, mayArchive } from '@/api/databaseArchive';
 import { maintain, mayMaintain, type Maintenance } from '@/api/databaseMaintenance';
 import { eraseBackup, mayEraseBackup } from '@/api/backupErase';
 import { downloadBackup, mayDownloadBackup } from '@/api/backupDownload';
@@ -180,7 +189,45 @@ async function runMaintenance(operation:Maintenance) {
     }
   }
 }
+const archiveNote=ref(''),archiveOK=ref(false);
+async function runArchive(file?:BackupFile) {
+  const action=file?'import':'backup';
+  if (loading.value || !mayArchive(action)) return;
+  if (file ? !showingBackups.value || !backups.value.includes(file) || !validBackupSelection(file)
+    || !file.name.endsWith('.backup') : !selected.value || !fields.value.length) return;
+  const token=getToken(),session=localStorage.getItem('admin_session');
+  const table=file?window.prompt('请输入 '+file.name+' 对应的目标表名。'):selected.value?.name;
+  if (!table || !tables.value.some(row=>row.name===table)) return;
+  const active=()=>token===getToken() && session===localStorage.getItem('admin_session') && mayArchive(action,table)
+    && (file?backups.value.includes(file):table===selected.value?.name);
+  if (!active()) return;
+  const name=file?.name??window.prompt('请输入获批的文件名，例如 20261220-010101.backup');
+  if (!name || !active()) return;
+  const approval=window.prompt('请输入本次单表'+(file?'恢复':'备份')+'审批号。');
+  if (!approval || !active()) return;
+  const warning=file?'将用 '+name+' 替换 '+table+' 的全部数据。':'将把 '+table+' 的数据加密保存为 '+name+'。';
+  if (window.prompt(warning+'请再次输入表名确认。')!==table || !active()) return;
+  const current=pending=new AbortController();
+  loading.value=true;
+  maintenanceNote.value=archiveNote.value='';
+  archiveOK.value=false;
+  try {
+    const receipt=await archive(table,file??name,approval,current.signal);
+    if (pending!==current || !active()) return;
+    archiveNote.value=table+(file?' 已从备份恢复':' 已完成备份')+'，文件 '+name+(receipt.replayed?'，本次仅核对已有回执。':'。');
+    archiveOK.value=true;
+  } catch {
+    if (pending===current && active()) archiveNote.value='无法确认操作结果，请核对表名、文件、审批及操作记录。';
+  } finally {
+    if (pending===current) {
+      pending=undefined;
+      loading.value=false;
+      if (!active()) back();
+    }
+  }
+}
 function back() {
+  archiveNote.value='';
   maintenanceNote.value='';
   eraseError.value = '';
   downloadError.value = '';

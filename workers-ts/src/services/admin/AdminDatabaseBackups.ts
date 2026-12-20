@@ -21,7 +21,7 @@ function record({ key, size, uploaded }: R2Object) {
   return { name, size, uploaded_at: Math.floor(uploaded.getTime() / 1000) };
 }
 
-export async function databaseBackupFiles(env: BackupEnv) {
+export async function databaseBackupFiles(env: BackupEnv, reserveName?:string) {
   const bucket = env.DATABASE_BACKUPS;
   if (!bucket || bucket === env.ASSETS_BUCKET || bucket === env.ROUTINE_SOURCE_PACKAGES || typeof bucket.list !== 'function') throw unavailable();
   const files = new Map<string, ReturnType<typeof record>>();
@@ -54,6 +54,7 @@ export async function databaseBackupFiles(env: BackupEnv) {
         files.set(row.name, row);
       }
       if (!result.truncated) {
+        if (reserveName && (names.has(reserveName) || names.size>=maxRows)) throw unavailable();
         const list = [...files.values()].sort((a,b) => b.uploaded_at - a.uploaded_at || a.name.localeCompare(b.name, 'en'));
         return { count: list.length, list };
       }

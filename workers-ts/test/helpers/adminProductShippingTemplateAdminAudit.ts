@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 938938, sha256: 'f9dfa97e4114bc985de52e240de7faddf34a401d3a077f0654b7c83e21bf2b15',
-    gitBlobSha1: '6498eac384d9bc84c96964a042aa88c16c6b391d',
+    bytes: 940111, sha256: '95c81d980e990f1d614ee07efd29927f0033baa36f2e4edc8a6a59f4293e3058',
+    gitBlobSha1: 'b7dc03c445d8d3ed97de53bbe9c4c4a67f3c573a',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,17 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const tableArchiveClient = 'view/admin-ts/src/api/databaseArchive.ts';
+  const tableArchiveCalls = report.calls.filter(row=>row.source===tableArchiveClient);
+  if (report.frontendSources.filter(row=>row.file===tableArchiveClient).length!==1 || tableArchiveCalls.length!==2
+    || ['backup','import'].some((op,i)=>{
+      const row=tableArchiveCalls[i];
+      return row.availability!=='executable' || row.method!==(i?'POST':'PUT') || row.path!=='/system/backup/'+op
+        || row.path!==row.matchedRoute || row.matchedHandler!=='AdminDatabaseCatalog.'+(i?'restore':op);
+    })) throw Error('Admin table archive calls differ');
+  report.calls=report.calls.filter(row=>row.source!==tableArchiveClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==tableArchiveClient);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const maintenanceClient = 'view/admin-ts/src/api/databaseMaintenance.ts';
   const maintenanceCalls = report.calls.filter(row=>row.source===maintenanceClient);

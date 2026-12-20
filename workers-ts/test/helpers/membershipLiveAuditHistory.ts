@@ -32,6 +32,7 @@ function stageInputs(stage: string) {
   const cardExport = 'view/admin-ts/src/api/membershipCardExport.ts';
   const chatCreateForm = 'view/admin-ts/src/pages/operations/WorkChatCreate.vue';
   const chatCreateClient = 'view/admin-ts/src/api/workChatCreate.ts';
+  const tableArchive = 'view/admin-ts/src/api/databaseArchive.ts';
   const tableMaintenance = 'view/admin-ts/src/api/databaseMaintenance.ts';
   const channelForm = 'view/admin-ts/src/pages/operations/WorkChannelCreate.vue';
   const channelClient = 'view/admin-ts/src/api/workChannelCreate.ts';
@@ -59,7 +60,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -107,8 +108,8 @@ function stageInputs(stage: string) {
     }
     if (file === backupDownload) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior backup download client');
-      verifyMembershipImage(bytes, { bytes: 2308, sha256: '5d9652f75f21c0f7b1beab02248ba18905d6d2f554d2eafdb8f601b132b3df16',
-        gitBlobSha1: '508e9532dc3a9b5cc23b0f2e1abcebc489609035' });
+      verifyMembershipImage(bytes, { bytes: 2467, sha256: '814bdf98828bf60997026224cc2611f63ae51b6c4a09163278fefe386ccbc310',
+        gitBlobSha1: '30f818e20349ebeb0a214748ea8d7982c289639a' });
       continue;
     }
     if (file === syncClient) {
@@ -139,6 +140,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior group chat creation file');
       verifyMembershipImage(bytes, { bytes: 2926, sha256: '656c56bebffa845b8fdb2b51065b93a57473c3ade842127b82d025a2dcd21ef7',
         gitBlobSha1: 'e8ec72ff95e7f1c539bf7556ed27df88205b7958' });
+      continue;
+    }
+    if (file === tableArchive) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior table archive client');
+      verifyMembershipImage(bytes, { bytes: 2303, sha256: '646c71064b7841e9af96be1b4e57af49638f063f2e9ec2923818b404d946d196',
+        gitBlobSha1: '1537019f0e8bfe26717ace3638ec6f0caf43e84d' });
       continue;
     }
     if (file === tableMaintenance) {

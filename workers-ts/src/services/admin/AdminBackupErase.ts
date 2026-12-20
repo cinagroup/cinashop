@@ -45,7 +45,7 @@ export async function eraseBackup(container:Container,actor:AdminAuthorityActor,
   };
   if (!bucket || typeof bucket.get !== 'function' || typeof bucket.put !== 'function') throw unavailable();
   check();
-  const {version,etag} = await verifiedVolume(bucket,file,grant.sha256);
+  const {version,etag} = await verifiedVolume(bucket,file,grant.sha256,grant.tableArchive);
   if (version !== grant.version || typeof etag !== 'string' || !/^[a-f0-9]{32}$/u.test(etag)) throw stale();
 
   // Commit a single-use intent before issuing any irreversible I/O. A missing

@@ -15,6 +15,7 @@ const legacyOperations = new Set([
   "GET /work/channel/code", "POST /work/channel/code",
   "GET /work/group_template_chat", "POST /work/group_template_chat",
   "POST /work/group_template/sendMessage",
+  "PUT /system/backup/backup", "POST /system/backup/import",
   "PUT /system/backup/optimize", "PUT /system/backup/repair",
   "DELETE /system/backup/del_file", "GET /backup/download", "GET /system/backup/file_list", "GET /system/backup", "GET /system/backup/read", "GET /system/file",
   "GET /setting/group/create", "POST /setting/group",

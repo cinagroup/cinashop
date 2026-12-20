@@ -46,7 +46,7 @@ export async function downloadBackup(container:Container,actor:AdminAuthorityAct
   const bucket = env.DATABASE_BACKUPS;
   if (!bucket || typeof bucket.get !== 'function' || bucket === env.ASSETS_BUCKET
     || bucket === env.ROUTINE_SOURCE_PACKAGES) throw unavailable();
-  const {bytes} = await verifiedVolume(bucket,file,grant.sha256);
+  const {bytes} = await verifiedVolume(bucket,file,grant.sha256,grant.tableArchive);
 
   // The shared Admin write gate serializes final authorization and consumption.
   // A disconnected response still consumes the grant after commit.
@@ -62,5 +62,5 @@ export async function downloadBackup(container:Container,actor:AdminAuthorityAct
     await assertAdminLegacyProductReadDeadline(tx,actor);
     if (approval(env,actor,file).raw !== grant.raw) throw denied();
   });
-  return {bytes,sha256:grant.sha256};
+  return {bytes,sha256:grant.sha256,tableArchive:grant.tableArchive};
 }
