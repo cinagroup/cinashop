@@ -155,6 +155,7 @@ import * as AdminLegacyDirectory from "@/controllers/api/v1/AdminLegacyDirectory
 import * as AdminOnePassCode from "@/controllers/api/v1/AdminOnePassCodeController";
 import * as AdminSmsSettings from "@/controllers/api/v1/AdminSmsSettingsController";
 import * as AdminSmsApplication from "@/controllers/api/v1/AdminSmsApplicationController";
+import * as AdminPlatformLogin from "@/controllers/api/v1/AdminPlatformLoginController";
 import * as AdminSmsRegistration from "@/controllers/api/v1/AdminSmsRegistrationController";
 import * as AdminSmsConnection from "@/controllers/api/v1/AdminSmsConnectionController";
 import * as AdminOnePassSms from "@/controllers/api/v1/AdminOnePassSmsController";
@@ -2251,6 +2252,7 @@ adminapiRoutes.get("/notify/sms/is_login", privateExactAdminRead, adminAuth, Adm
 adminapiRoutes.get("/notify/sms/data", privateExactAdminRead, adminAuth, AdminOnePassSms.account);
 adminapiRoutes.get("/notify/sms/number", privateExactAdminRead, adminAuth, AdminOnePassSms.quota);
 adminapiRoutes.get("/serve/sms/temps", privateExactAdminRead, adminAuth, AdminOnePassSms.templates);
+adminapiRoutes.post("/serve/login", privateExactAdminWrite, adminAuth, AdminPlatformLogin.login);
 adminapiRoutes.post("/serve/captcha", privateExactAdminWrite, adminAuth, AdminOnePassCode.send);
 adminapiRoutes.post("/serve/checkCode", privateExactAdminWrite, adminAuth, AdminOnePassCode.check);
 adminapiRoutes.post("/notify/sms/captcha", privateExactAdminWrite, adminAuth, AdminOnePassCode.sms);

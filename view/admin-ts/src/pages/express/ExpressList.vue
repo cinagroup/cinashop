@@ -7,6 +7,7 @@
       <el-alert v-if="state.error || state.pendingError" :title="state.error || state.pendingError" type="error" :closable="false" />
       <el-alert v-if="state.notice" :title="state.notice" type="success" :closable="false" />
       <template v-if="canView">
+        <LegacyPlatformLogin v-if="canManage" />
         <OnePassAccount v-if="canManage" />
         <OnePassUsage v-if="canManage && (auth.userInfo?.level===0 || (auth.uniqueAuth.includes('serve_records.view') && auth.uniqueAuth.includes('waybill.manage')))" />
         <el-alert v-if="state.snapshot && !state.snapshot.write_ready" title="此环境尚未安装快递安全写入能力，目录可查看" type="warning" :closable="false" />
@@ -27,6 +28,7 @@
   </main>
 </template>
 <script setup lang="ts">
+import LegacyPlatformLogin from '@/components/LegacyPlatformLogin.vue';
 import OnePassAccount from '@/components/OnePassAccount.vue';
 import OnePassUsage from '@/components/OnePassUsage.vue';
 import {computed,reactive,watch,onMounted,onBeforeUnmount} from 'vue';

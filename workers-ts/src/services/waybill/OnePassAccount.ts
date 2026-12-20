@@ -28,7 +28,7 @@ function mask(value: string) {
   return /^1[3-9]\d{9}$/u.test(value) ? value.slice(0, 3) + '****' + value.slice(-4) : '****' + value.slice(-4);
 }
 
-function project(data: Row, account: string, key: string) {
+export function projectOnePassAccount(data: Row, account: string, key: string | undefined) {
   const { phone, consume } = data;
   if (typeof phone !== 'string' || (phone && !/^1[3-9]\d{9}$/u.test(phone)) ||
     typeof consume !== 'string' || !/^(?:0|[1-9]\d{0,13})(?:\.\d{1,2})?$/u.test(consume)) throw failed();
@@ -43,7 +43,7 @@ function project(data: Row, account: string, key: string) {
     sms: { ...quota(sms), sign }, query: quota(data.query), dump: quota(data.dump), copy: quota(data.copy) };
 }
 
-function checkOwner(source: Row, account: string, key: string) {
+function checkOwner(source: Row, account: string, key: string | undefined) {
   if ((Object.hasOwn(source, 'account') && source.account !== account) ||
       (Object.hasOwn(source, 'access_key') && source.access_key !== key)) throw failed();
 }
@@ -90,7 +90,7 @@ export async function readOnePassAccount(env: AccountEnv, kind: 'account' | 'dum
       const dump = row(data.dump);
       checkOwner(dump, account, key);
       output = kind === 'dump' ? { isOpen: open(dump.open) === 1 && before?.configured === true }
-        : project(data, account, key);
+        : projectOnePassAccount(data, account, key);
     }
     return output;
   });

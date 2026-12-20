@@ -1022,6 +1022,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['notify/sms/register',1301,'v1.notification.sms.SmsAdmin/save'],
     ['notify/sms/config',1289,'v1.notification.sms.SmsConfig/save_basics'],
     ['notify/sms/temp',1307,'v1.notification.sms.SmsTemplateApply/save'],
+    ['serve/login',1689,'v1.serve.Login/login'],
     ['serve/captcha',1691,'v1.serve.Login/captcha'],
     ['serve/checkCode',1693,'v1.serve.Login/checkCode'],
     ['notify/sms/captcha',1299,'v1.notification.sms.SmsAdmin/captcha'],

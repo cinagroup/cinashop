@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4c09b48f78c8d73f0741ed3fff45b2dc01824b630ddddc859000e934f81adb71",
+  "adminRoutesSha256": "62267b5037189d0e804ed80e244e6e26a8c02b4d466b50a52f01a01b4cc21d8e",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3794,
-    "matched": 1835,
-    "executableMatched": 1814,
+    "ts": 3795,
+    "matched": 1836,
+    "executableMatched": 1815,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 53
+    "actionableMissing": 52
   },
   "adminClient": {
-    "callSites": 962,
-    "pathVariants": 1000,
-    "registered": 1000,
-    "executable": 1000,
+    "callSites": 963,
+    "pathVariants": 1001,
+    "registered": 1001,
+    "executable": 1001,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1849,
-        "matched": 1112,
-        "executableMatched": 1097,
+        "ts": 1850,
+        "matched": 1113,
+        "executableMatched": 1098,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 41
+        "actionableMissing": 40
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -595,6 +595,7 @@
         "POST /adminapi/reset_pwd": "AdminPhoneAccess.reset",
         "POST /adminapi/serve/captcha": "AdminOnePassCode.send",
         "POST /adminapi/serve/checkCode": "AdminOnePassCode.check",
+        "POST /adminapi/serve/login": "AdminPlatformLogin.login",
         "POST /adminapi/serve/opn_express": "AdminExpressSetup.setup",
         "POST /adminapi/serve/sms/apply": "AdminSmsApplication.service",
         "POST /adminapi/setting/city/save": "AdminCityDefinition.save",
@@ -796,7 +797,6 @@
         "POST /adminapi/crmeb_pay",
         "POST /adminapi/notify/sms/pay_code",
         "POST /adminapi/product/import_erp_product",
-        "POST /adminapi/serve/login",
         "POST /adminapi/serve/modify",
         "POST /adminapi/serve/pay_meal",
         "POST /adminapi/serve/register",
@@ -844,7 +844,6 @@
           "GET /adminapi/serve/sms_config/edit_basics",
           "GET /adminapi/system/clear/:type",
           "POST /adminapi/notify/sms/pay_code",
-          "POST /adminapi/serve/login",
           "POST /adminapi/serve/modify",
           "POST /adminapi/serve/pay_meal",
           "POST /adminapi/serve/register",

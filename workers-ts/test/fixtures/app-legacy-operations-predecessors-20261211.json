@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 7708,
-        "sha256": "eb5477fb3e6ff6a78a20fe71d4b0c28387fa48e56b5b9ed1e6b0e575aa12bed5",
-        "gitBlobSha1": "c8d2ae71ccabeeddb786635b8d73e06828d962c6"
+        "bytes": 7729,
+        "sha256": "bd4b8f4cfbca85f7e892b69122f24baa5f01764abbf5492949b7aa733eb1a835",
+        "gitBlobSha1": "96e9005cbf8479e114a264a7fe96d0359c822b04"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 5473,
+          "afterBytes": 5494,
           "beforeUtf8": ""
         },
         {
-          "offset": 5907,
+          "offset": 5928,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 6128,
+          "offset": 6149,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 6210,
+          "offset": 6231,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -452,9 +452,9 @@
       "chunkEntriesSha256": "9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b",
       "file": "view/admin-ts/src/pages/express/ExpressList.vue",
       "current": {
-        "bytes": 16035,
-        "sha256": "6d0bca9b23bc058c7930538767681fdfe015a4c548045407e01c64d6b7bab876",
-        "gitBlobSha1": "993e4764c5d78b725198aafcc98093611a53f22b"
+        "bytes": 16156,
+        "sha256": "893cc51096e1a5c4b020b791903a6240b438d2ba894877a50559c0f5277947cb",
+        "gitBlobSha1": "5e7fa1ad96d7322bbd9e2139169e69a33e9444b4"
       },
       "predecessor": {
         "bytes": 15701,
@@ -464,12 +464,12 @@
       "inverseEdits": [
         {
           "offset": 1618,
-          "afterBytes": 214,
+          "afterBytes": 263,
           "beforeUtf8": ""
         },
         {
-          "offset": 7850,
-          "afterBytes": 120,
+          "offset": 7899,
+          "afterBytes": 192,
           "beforeUtf8": ""
         }
       ]

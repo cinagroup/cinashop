@@ -1,3 +1,4 @@
+import { legacyAccountEnabled, loginRevision, readLegacyPlatform } from '@/services/waybill/LegacyPlatformAccount';
 import { readOnePassAccount, readOnePassMeals } from '@/services/waybill/OnePassAccount';
 import { onePassUsage, usageQuery } from '@/services/waybill/OnePassUsage';
 import { requireActiveSupplier, supplierSelector } from './AdminSupplierOrderScope';
@@ -96,6 +97,8 @@ export function serviceUsage(container: Container, actor: AdminAuthorityActor, e
 
 export function serviceAccount(container: Container, actor: AdminAuthorityActor, env: Env, query: URLSearchParams) {
   if (query.size) throw new ValidateException('一号通平台账号查询不接受参数');
+  if (legacyAccountEnabled(env)) return readLegacyPlatform(env, () => snapshot(container, actor, 'serve_account.view',
+    db => loginRevision(db, env, true), [...directoryGrants, 'notification.view', 'sms_account.view']));
   return readOnePassAccount(env, 'account', () => snapshot(container, actor, 'serve_account.view',
     async () => null, [...directoryGrants, 'notification.view', 'sms_account.view']));
 }

@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('8389230cfbb46d0876cd7a8088ffa2aadab8cb7c52dd3986efbe6a45a2384da3');
+  expect(sha(prior)).toBe('3d50e33cfe6a4360dc0307463c3bd96a97f3bc8a3020fde9f76dbb2ae1c4f5a4');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const legacyPlatformLoginClient='view/admin-ts/src/api/legacyPlatformLogin.ts';
+  const legacyPlatformLoginCalls=[
+    {method:'POST',path:'/serve/login',source:legacyPlatformLoginClient,line:15,registered:true,matchedRoute:'/serve/login',
+      matchedHandler:'AdminPlatformLogin.login',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:963,pathVariants:1001,registered:1001,executable:1001,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===legacyPlatformLoginClient)).toStrictEqual([
+    {file:legacyPlatformLoginClient,sha256:sha(readFileSync(resolve(root,legacyPlatformLoginClient)))}]);
+  expect(current.calls.filter(row=>row.source===legacyPlatformLoginClient)).toStrictEqual(legacyPlatformLoginCalls);
+  current.calls=current.calls.filter(row=>row.source!==legacyPlatformLoginClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==legacyPlatformLoginClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const smsRegistrationClient='view/admin-ts/src/api/smsRegistration.ts';
   const smsRegistrationCalls=[
     {method:'POST',path:'/notify/sms/register',source:smsRegistrationClient,line:20,registered:true,matchedRoute:'/notify/sms/register',
