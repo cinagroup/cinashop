@@ -9,14 +9,14 @@
 | 接口域 | 旧路由 | 原待补 | 本轮新增 | 现可执行 | 已注册但不可用 | 退役 | 现待补 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | api | 457 | 4 | 2 | 448 | 6 | 1 | 2 |
-| admin | 1153 | 689 | 561 | 1010 | 15 | 0 | 128 |
+| admin | 1153 | 689 | 563 | 1012 | 15 | 0 | 126 |
 | supplier | 182 | 31 | 26 | 165 | 0 | 12 | 5 |
 | kefu | 63 | 0 | 0 | 60 | 0 | 3 | 0 |
 | out | 41 | 0 | 0 | 41 | 0 | 0 | 0 |
 | erp | 8 | 8 | 0 | 0 | 0 | 0 | 8 |
-| 合计 | 1904 | 732 | 589 | 1724 | 21 | 16 | 143 |
+| 合计 | 1904 | 732 | 591 | 1726 | 21 | 16 | 141 |
 
-[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 将每个剩余项指向一份主要的合同或证据文档，互斥且覆盖全部 143 项。文档可能讨论相邻操作或历史分母，不能重复加总。confirmedEmptyActions 和 erpRuntimeReview 分别标记六个已证实的空方法和八条 ERP 漏扫记录，都属于余项的子集。前十三个检查点累计补入 120、155、166、179、198、201、217、227、238、261、265、270、274 条，剩余 612、577、566、553、534、531、515、505、494、471、467、462、458 条。带 supplier 前缀的平台后台接口仍要求管理员身份。供应商独立接口域包括第六批三条、第三十四批和第四十七批各两条、第六十批一条、第七十一批三条、第九十二批和第九十五批各一条、第一百一十四批两条、第一百二十一批、第一百二十三批和第一百三十四批各一条、第一百四十二批和第一百四十三批各两条、第一百四十七批一条。后续各批相对上一个检查点的增量和剩余量列在下文。
+[逐条清单](../audit/legacy-api-continuation-20261211.json)中的 addedExecutable 对应新增处理器，actionableRemaining 是全量剩余项。openContractSubsetByDocument 将每个剩余项指向一份主要的合同或证据文档，互斥且覆盖全部 141 项。文档可能讨论相邻操作或历史分母，不能重复加总。confirmedEmptyActions 和 erpRuntimeReview 分别标记六个已证实的空方法和八条 ERP 漏扫记录，都属于余项的子集。前十三个检查点累计补入 120、155、166、179、198、201、217、227、238、261、265、270、274 条，剩余 612、577、566、553、534、531、515、505、494、471、467、462、458 条。带 supplier 前缀的平台后台接口仍要求管理员身份。供应商独立接口域包括第六批三条、第三十四批和第四十七批各两条、第六十批一条、第七十一批三条、第九十二批和第九十五批各一条、第一百一十四批两条、第一百二十一批、第一百二十三批和第一百三十四批各一条、第一百四十二批和第一百四十三批各两条、第一百四十七批一条。后续各批相对上一个检查点的增量和剩余量列在下文。
 
 ## 供应商自用接口
 
@@ -28,7 +28,7 @@
 
 第六十批的[版权展示](supplier-api-remaining-evidence.md#登录后的平台版权展示)只对已登录的供应商主子账号提供平台公开展示字段。见[与商城响应对照的合成测试](../test/supplier-legacy-copyright-http.test.ts)。
 
-## 平台后台的 561 条入口
+## 平台后台的 563 条入口
 
 | Admin 路径首段 | 数量 | 业务边界和记录 |
 | --- | ---: | --- |
@@ -37,7 +37,7 @@
 | supplier | 56 | [代管补退抵扣积分](admin-pending-fulfillment-evidence.md#已退款订单补退抵扣积分)、[代管手动批量快递发货](admin-pending-fulfillment-evidence.md#手动批量快递发货)、[代管主动退款](admin-legacy-refund-form.md#确认剩余商品主动退款)、[代管同意退货](admin-pending-fulfillment-evidence.md#按售后单号同意退货)、[代管扫码核销](admin-pending-fulfillment-evidence.md#旧订单扫码整单核销)、[代管按单核销](admin-pending-fulfillment-evidence.md#按订单号核销)、[代管供应商整单和拆单发货](admin-pending-fulfillment-evidence.md#平台整单和拆单发货)、[平台提醒供应商发货](admin-pending-fulfillment-evidence.md#供应商发货提醒)、[平台代管售后审批](admin-pending-fulfillment-evidence.md#按售后申请提交审批)、[平台确认供应商快递收货](admin-legacy-order-receipt.md)、[平台删除已取消的供应商订单](admin-legacy-order-deletion.md)、[代管面单](admin-legacy-waybill-read.md#已签发电子面单)、[代管打印](admin-pending-fulfillment-evidence.md#平台代管供应商订单打印)、[代处理发票](admin-supplier-finance-legacy.md#平台代处理发票)、[代查配送员及售后申请表单](admin-pending-fulfillment-evidence.md)、[代查面单](admin-legacy-waybill-read.md#平台代查供应商面单)、[代管未付订单](admin-pending-fulfillment-evidence.md#第五十批补充平台修改供应商未付订单)、[代审订单售后拒绝](admin-legacy-order-refusal.md#平台拒绝供应商订单售后)、[手填运单修订](admin-legacy-order-tracking.md#平台修订供应商手填快递)、[订单及售后备注](admin-legacy-remarks.md)、[统计及资金流水](admin-supplier-reports-legacy.md)、[账单](admin-supplier-bills-legacy.md)、[凭证表单](admin-supplier-transfer-form.md)、[订单和拆单](admin-supplier-orders-legacy.md)、[供应商发票和售后](admin-supplier-finance-legacy.md)、[目录表单](admin-supplier-directory-legacy-forms.md)和[配货单预览](admin-supplier-picking-sheet.md)、[供应商包裹运单](admin-legacy-order-tracking.md#平台代查供应商包裹) |
 | ajcaptcha、ajcheck | 2 | [平台登录滑块](admin-pending-common-evidence.md#平台登录滑块) |
 | app | 57 | [公众号回复码下载](admin-wechat-content-legacy-contract.md#回复二维码下载)、[小程序下载页和源码包](admin-pending-integration-evidence.md#小程序下载页和源码包)、[本地微信模板删除](admin-legacy-wechat-template-writes.md#删除本地停用模板)、[添加客服](admin-wechat-kefu-legacy-evidence.md#添加表单和账号创建)、[已停用客服软删除](admin-wechat-kefu-legacy-evidence.md#已停用账号软删除)、[会员卡配置](admin-wechat-content-legacy-contract.md#会员卡配置读取)、[消息模板目录和创建表单](admin-legacy-wechat-template-reads.md)、[新增与启停](admin-legacy-wechat-template-writes.md)、[编辑与版本保护](admin-legacy-wechat-template-edit.md)、[话术](admin-speechcraft-legacy-write-contract.md)、[渠道码报表、编辑信息、永久渠道文字保存、启停和软删除](admin-wechat-qrcode-legacy-contract.md)、[反馈](admin-feedback-legacy-contract.md)、[本地图文与关键词](admin-wechat-content-legacy-contract.md)、[微信客服人员管理和离线账号停用](admin-wechat-kefu-legacy-evidence.md) |
-| finance | 14 | [充值](admin-recharge-legacy-reads.md)、[佣金及资金账本](admin-legacy-ledger-entry.md)、[提现](admin-withdrawal-legacy-routes.md) |
+| finance | 16 | [充值退款表单与提交](admin-recharge-legacy-reads.md#充值退款表单与提交)、[充值](admin-recharge-legacy-reads.md)、[佣金及资金账本](admin-legacy-ledger-entry.md)、[提现](admin-withdrawal-legacy-routes.md) |
 | cms | 15 | [栏目和内容](admin-cms-legacy-write-contract.md) |
 | serve | 4 | [短信模板和申请记录](admin-legacy-notification-catalog.md#一号通短信目录)、[一号通物流公司与模板目录](admin-pending-integration-evidence.md#一号通物流公司与模板目录) |
 | notify | 6 | [短信登录状态](admin-legacy-notification-catalog.md#短信登录状态)、[通知短信模板](admin-legacy-notification-catalog.md#通知模块的短信模板列表)、[短信账号和余量](admin-legacy-notification-catalog.md#一号通短信目录)、[短信发送记录](admin-legacy-notification-catalog.md#短信发送记录)、[短信模板申请表](admin-legacy-notification-catalog.md#短信模板申请表) |
@@ -57,7 +57,15 @@
 | login | 1 | [公开登录页展示](admin-pending-common-evidence.md#登录页展示) |
 | city | 1 | [地区子级选择](admin-legacy-directory-contract.md) |
 
-本轮合计 350 条 GET、97 条 POST、93 条 PUT 和 49 条 DELETE。GET 包含明确确认后才会执行的旧状态操作。独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。旧页面未提供完整的请求或响应样本时，使用已提交的编辑器、解码器或同业务服务核对字段，未声称逐字段一致。商品导出按请求读取一致快照，旧客户端没有携带跨页标识，并发变更可能导致不同页数据变化。
+本轮合计 351 条 GET、97 条 POST、94 条 PUT 和 49 条 DELETE。GET 包含明确确认后才会执行的旧状态操作。独立权限、数字菜单原有涵义、调用方法和作用域以各模块文档及 HTTP 测试为准。充值列表可筛未支付，汇总始终限已付。余额和积分调整共用同一幂等账本，GET 状态操作必须显式确认，部分表单和设计操作要求版本与操作编号。商品全部选择缺筛选范围时拒绝，避免误选。答卷默认隐藏自由文本及个人资料，微信人工提现在无法确认手工配置时拒绝。本轮未发起支付或供应商外部请求。旧页面未提供完整的请求或响应样本时，使用已提交的编辑器、解码器或同业务服务核对字段，未声称逐字段一致。商品导出按请求读取一致快照，旧客户端没有携带跨页标识，并发变更可能导致不同页数据变化。
+
+## 第一百六十八批的实际变更
+
+| 批次 | 本地代码提交 | 新增 | 剩余 | 实际变更 |
+| --- | --- | ---: | ---: | --- |
+| 168 | `72a6e688` | 2 | 141 | [充值退款表单与提交](admin-recharge-legacy-reads.md#充值退款表单与提交)在只读表单之外单独报价，显式确认赠额处理并按原键提交。回执失联时重开先查原申请。 |
+
+未取得原 PHP 表单样本，采用现行版本协议和原路全额退款规则。平台归属、查看和退款权限在实际准入事务中再次核对。管理端使用专用 fetch 客户端，通用请求审计仍为 867 处调用、905 个路径变体全部可执行。15 个文件的 400 项联合测试和 24 项客户端运行时测试通过，17 个变更 TS 文件及充值页 Vue 类型检查通过。合成库使用真实权限和准入拒绝，成功转发使用替身。补入原生 PG 合成回执重放和只读表单测试，未在本机运行，未访问真实支付方。同步核对 App 历史分块中的微信回复页面及充值页面原始摘要。
 
 ## 第一百六十七批的实际变更
 
