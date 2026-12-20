@@ -1173,6 +1173,9 @@ it('rechecks a committed SKU version across overlapping inventory batches', asyn
     await f.db.update(storeProductAttrValue).set({ stock: 5 }).where(eq(storeProductAttrValue.id, productId));
     await f.db.update(storeProduct).set({ stock: 9 }).where(eq(storeProduct.id, productId));
     const sold = await state();
+    // An exact retry only acknowledges the original event and never restores sold stock.
+    expect((await send([[0,1,6]])).status).toBe(200);
+    expect(await state()).toEqual(sold);
     expect((await send([[0,1,6],[2,2,4]])).status).toBe(409);
     expect(await state()).toEqual(sold);
     expect((await send([[0,2,5],[2,2,4]])).status).toBe(200);
@@ -1232,4 +1235,62 @@ it('acknowledges the same ERP shipment after receipt, notification delivery and 
     expect((await push()).status).toBe(200);
     expect(await state()).toEqual(complete);
   });
+});
+
+const stockReceiptDrift = [
+  ['negative result', { businessResult: { updated: -1 } }],
+  ['impossible result', { businessResult: { updated: 2 } }],
+  ['fractional result', { businessResult: { updated: 0.5 } }],
+  ['missing result', { businessResult: {} }],
+  ['extra result', { businessResult: { updated: 1, orderId: 888 } }],
+  ['active payment', { paymentAdmissionId: 'synthetic-payment' }],
+  ['pending error', { errorCode: 'pending_inventory_policy' }],
+  ['missing completion', { completedAt: null }],
+  ['conflicting lease', { leaseHash: 'a'.repeat(64), leaseExpiresAt: 2147483647 }],
+  ['external event', { providerEventId: 'not-from-inventory' }],
+  ['future completion', { completedAt: 4102444800 }],
+] satisfies Array<[string,Partial<typeof erpOperation.$inferInsert>]>;
+it.each(stockReceiptDrift)('refuses committed ERP stock acknowledgement after %s drift',async (name,change) => {
+  const productId = 5100 + stockReceiptDrift.findIndex(([label]) => name === label);
+  const code = 'DRIFT' + productId;
+  await f.db.insert(storeProduct).values({id:productId, stock:1});
+  await f.db.insert(storeProductAttrValue).values({id:productId,productId,code,stock:1,sumStock:1,unique:'sku'+productId});
+  await withConnection(async () => {
+    const send = () => post('stock',{datas:[{shop_id:9,sku_id:code,qty:6}]});
+    const state = async () => ({
+      sku: await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.id,productId)),
+      product: await f.db.select().from(storeProduct).where(eq(storeProduct.id,productId)),
+      log: await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId,productId)),
+      receipts: (await f.db.select().from(erpOperation).where(eq(erpOperation.kind,'stock')))
+        .filter(row => row.scope?.skuRows?.[0]?.code === code),
+    });
+    expect((await send()).status).toBe(200);
+    const [receipt] = (await state()).receipts;
+    // Model a damaged retained record on the synthetic schema, without touching production guards.
+    await f.db.update(erpOperation).set(change).where(eq(erpOperation.id,receipt.id));
+    const prior = await state();
+    const response = await send();
+    expect(response.status).toBe(409);
+    expect(await response.text()).not.toMatch(/DRIFT|synthetic-payment|not-from-inventory|orderId/);
+    expect(await state()).toEqual(prior);
+  },code);
+});
+
+it('rejects a policy mismatch relabeled as successful stock without applying the pending quantity', async () => {
+  const productId = 5130, code = 'POLICY5130';
+  await f.db.insert(storeProduct).values({ id: productId, stock: 1 });
+  await f.db.insert(storeProductAttrValue).values({ id: productId, productId, code, stock: 1, sumStock: 1, unique: 'sku5130' });
+  await withConnection(async () => {
+    const send = (qty: number) => post('stock',{datas:[{shop_id:9,sku_id:code,qty}]});
+    const receipts = async () => (await f.db.select().from(erpOperation).where(eq(erpOperation.kind,'stock')))
+      .filter(row => row.scope?.skuRows?.[0]?.code === code);
+    expect((await send(7)).status).toBe(503);
+    const [pending] = await receipts();
+    await f.db.update(erpOperation).set({state:'business_committed',completedAt:pending.updatedAt,errorCode:null,
+      businessResult:{updated:0}}).where(eq(erpOperation.id,pending.id));
+    const damaged = await receipts();
+    expect((await send(7)).status).toBe(409);
+    expect(await receipts()).toEqual(damaged);
+    expect(await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId,productId))).toEqual([]);
+  },code);
 });
