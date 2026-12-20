@@ -57,17 +57,17 @@
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 
-## 系统运行及附件原有 24 项，剩余 6 项
+## 系统运行及附件原有 24 项，剩余 4 项
 
 - **服务器与数据库原有 9 项，现已接入**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。第 192 批接入[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)，独立审批，仅支持受限 PostgreSQL 表。第 193 批接入 2134、2140 的[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)。限批准的 PostgreSQL 内容及目录表，无法导入历史 SQL 或多卷文件，仍需适配[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)。
-- **维护及库存原有 5 项，剩余 2 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。2142、2150 的 `system/clear/:type` 和 `hot_product_stock` 分别涉及分类清理和营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。第 211 批又核对了[库存预热调用与实际缓存用途](#库存预热与定时任务调用复核)。
+- **维护及库存原有 5 项，剩余 1 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。第 218 批接入[营销商品库存预热](#营销商品库存预热)。2142 的 `system/clear/:type` 涉及分类清理。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。第 211 批又核对了[库存预热调用与实际缓存用途](#库存预热与定时任务调用复核)。
 - **定时任务原有 4 项，剩余 3 项**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。2159–2165 的 `system/timer` 开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。已核对[旧调用的状态参数和保存方法](#库存预热与定时任务调用复核)。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
 ## 小程序和公众号原有 40 项，剩余 2 项
 
-以下保留第八批的调查范围。第 167 批补入[有签发依据的回复码下载](admin-wechat-content-legacy-contract.md#回复二维码下载)。第 173 批补入[小程序和公众号模板同步](admin-legacy-wechat-template-writes.md#同步微信账号的模板编号)。当前清单仍有推送、卡片保存、客服代登录和两项会话查询。
+以下保留第八批的调查范围。第 167 批补入[有签发依据的回复码下载](admin-wechat-content-legacy-contract.md#回复二维码下载)。第 173 批补入[小程序和公众号模板同步](admin-legacy-wechat-template-writes.md#同步微信账号的模板编号)。第 209 批后，当前清单仍有推送和卡片保存。
 
 | 入口和数量 | 业务约束 |
 | --- | --- |
@@ -192,7 +192,7 @@
 
 ## 库存预热与定时任务调用复核
 
-[已签入的 system.js](../audit/config-class-author-source-binding-20261025.json)第 608 行确认 `hotProductStock()` 无参数 POST，注释指定预热营销商品库存。[当前库存变动处理](../src/services/product/ProductStockEffects.ts#L27)列出普通商品详情和 SKU 的旧键，只在变动后清除。这里没有可核对的营销库存缓存读取者、活动与规格的键格式、过期或版本规则。写入这些旧键有覆盖现值的风险。此项保留待补。
+[已签入的 system.js](../audit/config-class-author-source-binding-20261025.json)第 608 行确认 `hotProductStock()` 无参数 POST，注释指定预热营销商品库存。[当前库存变动处理](../src/services/product/ProductStockEffects.ts#L27)列出普通商品详情和 SKU 的旧键，只在变动后清除。这里没有可核对的营销库存缓存读取者、活动与规格的键格式、过期或版本规则。写入这些旧键有覆盖现值的风险。第 218 批按当前库存读取端的存储方式接入预热。
 
 同一份旧调用第 632 行将 `is_open` 传给开关路径的 `:is_show`，第 654、668 行对保存和更新透传 POST data，未列出可写字段及周期约束。[当前目录](../src/services/system/LegacyRuntimeCatalogService.ts#L292)明确区分历史状态和独立运行的 Worker，多个旧标识没有对应执行器。尚缺调度的生效、停用、已入队任务的处理及重启去重合同。三个路径继续保留待补。
 
@@ -204,3 +204,12 @@
 - [查询合同](../src/services/waybill/OnePassUsage.ts)以 type 2 对应[电子面单打印记录](https://api.crmeb.com/docs/面单打印/API/电子面单打印记录.html)，只调 `expr_dump/record`。type 3 对应[物流查询记录](https://api.crmeb.com/docs/物流查询/API/查询记录.html)，按 num 精确查询 `expr/record`，逐行核对返回单号。两者均可提交 created_at 时间范围及 page、limit，默认 1、20，单页至多 100 条，最大偏移 10000。时间格式为 `YYYY-MM-DD HH:mm:ss|YYYY-MM-DD HH:mm:ss`。物流查询的完整单号会进入查询串，日志和跟踪系统应屏蔽该参数。
 - 沿用[平台面单服务](../src/services/waybill/CrmebOnePassWaybillProvider.ts)的固定 HTTPS 域名及应用凭据。令牌仅在本次调用使用。拒绝跳转、调用端指定应用和未经校验的上游响应。凭据缺失返回 503，服务错误或记录不匹配返回 502。查询前、登录后和结果返回前分别[复核实时权限](../src/services/admin/AdminLegacyWaybillRead.ts)，数据库事务不跨网络。
 - [返回内容](../../view/admin-ts/src/api/onePassUsage.ts)为 type、page、limit、count 和 list。行仅含公司编码、单号尾四位、记录时间和受限结果，未识别的状态显示“其他”。不输出寄收件人、打印机、订单、详细轨迹或上游报错。[测试](../test/admin-onepass-usage-http.test.ts)使用合成应用、隔离 SQL 和模拟传输。未连接真实服务，线上域名、响应字段格式和账号隔离仍需在提供方测试环境复核。
+
+## 营销商品库存预热
+
+旧路由第 2150 行、[历史调用](#库存预热与定时任务调用复核)及[来源检查](../test/legacy-api-continuation-ledger.test.ts)确认 POST `/adminapi/system/hot_product_stock`。未取得旧 PHP 方法、返回样本或专用缓存协议。当前[秒杀](../src/services/activity/SeckillSkuCatalogService.ts)、[砍价](../src/services/activity/BargainSkuCatalogService.ts)、[拼团](../src/services/activity/CombinationSkuCatalogService.ts)、[积分商品](../src/services/activity/IntegralProductReadService.ts)、[优惠套餐](../src/services/activity/StoreDiscountService.ts)、[新人专享](../src/services/activity/StoreNewcomerService.ts)及[预售](../src/services/activity/PresaleSkuCatalogService.ts)从 PostgreSQL 读取活动或基础规格。本入口预读对应数据库实例中的库存页，不会重写可售量、限购、预约、支付或 Redis 计数器。
+
+* [后台迁移运行历史](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)提供[二次确认](../../view/admin-ts/src/components/MarketingStockWarm.vue)。[请求](../../view/admin-ts/src/api/marketingStockWarm.ts)使用同源平台管理员令牌，要求 X-Admin-Confirmed 为 `warm-marketing-stock`。允许无正文或空 JSON 对象。拒绝查询参数、主体覆盖、预取和跨站请求。[入口](../src/controllers/api/v1/AdminMarketingStockController.ts)禁用缓存。非超级管理员须同时具备 system.manage、product.manage 和独立的 marketing_stock_warm.manage，禁止事业部和数字菜单代授。
+* [预热服务](../src/services/admin/AdminMarketingStockWarm.ts)在只读快照中复核平台权限，以事务级咨询锁互斥执行固定 SELECT。数据库实际执行查询并统计共享缓冲区访问。覆盖七类营销商品。按非删除与可用的启用标记筛选平台活动，并要求基础商品为可见、已审核且未删除的平台自营商品。含有展示开关的活动还要求开启展示。按目录状态覆盖未来活动和零库存项，不判断购买资格。按类型和活动标识读取活动规格，优惠套餐按套餐明细编号关联 type=5，新人专享按活动编号关联 type=7。预售只预读基础商品及 type=0 规格。同一基础商品和规格只计一次，排除已退役规格。
+* 返回 rows 为活动关联记录、去重基础商品和有效规格记录总数。shared_hits 与 shared_reads 是执行期间共享缓冲区的命中和读入块计数，可能包含索引及重复访问。零记录如实返回。上限 50,000 条，额外读取一条检测溢出。互斥冲突、超限、缺表、超时或计数无效均不确认成功。结束时在独立短事务内复核授权，写入并核对汇总审计。权限变化或审计失败不返回成功。预读过的数据库页可能仍在内存中，无法回滚或保证驻留，也不覆盖其他副本。
+* [合成 HTTP 回归](../test/admin-marketing-stock-warm-http.test.ts)使用 PGlite 运行实际查询，另测上限和无效计数。[组件测试](../test/admin-marketing-stock-warm-frontend.test.ts)通过 Axios 替身验证请求和会话切换。未测原生多连接竞争和生产性能。

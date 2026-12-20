@@ -151,6 +151,7 @@ import * as AdminLegacySupplierFinanceRead from "@/controllers/api/v1/AdminLegac
 import * as AdminFileSnapshot from "@/controllers/api/v1/AdminFileSnapshotController";
 import * as AdminUploadOrigin from "@/controllers/api/v1/AdminUploadOriginController";
 import * as AdminSystemLogArchive from "@/controllers/api/v1/AdminSystemLogArchiveController";
+import * as AdminMarketingStock from '@/controllers/api/v1/AdminMarketingStockController';
 import * as AdminSystemCache from "@/controllers/api/v1/AdminSystemCacheController";
 import * as AdminDatabaseCatalog from "@/controllers/api/v1/AdminDatabaseCatalogController";
 import * as AdminDirectStorage from "@/controllers/api/v1/AdminDirectStorageController";
@@ -394,6 +395,7 @@ adminapiRoutes.get("/extract/notifications/socket", adminAuth, (c) => upgradeSta
 // Direct runtime table grants remain read-only. Their PHP executors
 // depended on Redis/ThinkPHP Jobs and are not Cloudflare runtime authorities.
 adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
+adminapiRoutes.post("/system/hot_product_stock", privateExactAdminWrite, adminAuth, AdminMarketingStock.warm);
 adminapiRoutes.post("/system/replace_site_url", privateExactAdminWrite, adminAuth, AdminUploadOrigin.replace);
 adminapiRoutes.get("/system/refresh_cache/log", AdminSystemLogArchive.confirm, adminAuth, AdminSystemLogArchive.clear);
 adminapiRoutes.get("/system/refresh_cache/cache", AdminSystemCache.confirm, adminAuth, AdminSystemCache.clear);

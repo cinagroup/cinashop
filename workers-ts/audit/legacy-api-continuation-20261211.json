@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "991fd03bf2ebb45e12a7595205aa333945192370b461c5bd88fa46374f2bd537",
+  "adminRoutesSha256": "f66b00bf76604107213e822f63c74e18c0a8afa9204311ea47e4278dc9ef2069",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3766,
-    "matched": 1807,
-    "executableMatched": 1786,
+    "ts": 3767,
+    "matched": 1808,
+    "executableMatched": 1787,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 81
+    "actionableMissing": 80
   },
   "adminClient": {
-    "callSites": 933,
-    "pathVariants": 971,
-    "registered": 971,
-    "executable": 971,
+    "callSites": 934,
+    "pathVariants": 972,
+    "registered": 972,
+    "executable": 972,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1821,
-        "matched": 1084,
-        "executableMatched": 1069,
+        "ts": 1822,
+        "matched": 1085,
+        "executableMatched": 1070,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 69
+        "actionableMissing": 68
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -602,6 +602,7 @@
         "POST /adminapi/system/backup/import": "AdminDatabaseCatalog.restore",
         "POST /adminapi/system/form/save/:id": "AdminLegacySystemForm.save",
         "POST /adminapi/system/form/update_name/:id": "AdminLegacySystemForm.rename",
+        "POST /adminapi/system/hot_product_stock": "AdminMarketingStock.warm",
         "POST /adminapi/system/replace_site_url": "AdminUploadOrigin.replace",
         "POST /adminapi/user/batch_process": "AdminLegacyUserBatch.processSelection",
         "POST /adminapi/user/label/:uid": "AdminLegacyUserAssignment.labels",
@@ -797,7 +798,6 @@
         "POST /adminapi/serve/sms/apply",
         "POST /adminapi/serve/sms_config/save_basics",
         "POST /adminapi/serve/update_phone",
-        "POST /adminapi/system/hot_product_stock",
         "POST /adminapi/system/timer/save",
         "POST /adminapi/system/timer/update/:id",
         "POST /adminapi/user/user_level/save_task",
@@ -877,7 +877,6 @@
           "POST /adminapi/serve/sms/apply",
           "POST /adminapi/serve/sms_config/save_basics",
           "POST /adminapi/serve/update_phone",
-          "POST /adminapi/system/hot_product_stock",
           "PUT /adminapi/serve/sms/sign"
         ],
         "admin-pending-fulfillment-evidence.md": [

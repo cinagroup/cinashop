@@ -516,6 +516,20 @@ it('checks the original action labels against the archived Admin source as well 
     .toMatchObject({line:2138,target:'v1.system.SystemDatabackup/delFile'});
   expect(snapshot.surfaces.admin.addedExecutable['DELETE /adminapi/system/backup/del_file']).toBe('AdminDatabaseCatalog.erase');
   expect(lines[2147].trim()).toBe("Route::post('replace_site_url', 'v1.system.SystemClearData/replaceSiteUrl')->option(['real_name' => '域名替换']);");
+  const caller = JSON.parse(decoder.decode(read('audit/config-class-author-source-binding-20261025.json'))) as {
+    PHP_sources:{file:string;raw_utf8:string;sha256:string}[]};
+  const clients = caller.PHP_sources.filter(x=>x.file==='view/admin/src/api/system.js');
+  expect(clients).toHaveLength(1);
+  const script = clients[0].raw_utf8;
+  expect(sha(Buffer.from(script))).toBe('4e46fe5beffb82ac8d44923e4d9b545b03834fed13fe438ba67b922bc2b4ff5a');
+  expect(script.split('\n').slice(603,611).map(line=>line.trim())).toEqual([
+    '* @description 清除数据-预热营销商品库存','*/','export function hotProductStock() {','return request({',
+    'url: `system/hot_product_stock`,',"method: 'post'",'});','}']);
+  const warmPath='/adminapi/system/hot_product_stock';
+  expect(lines[2149]).toContain("Route::post('hot_product_stock', 'v1.system.SystemClearData/hotProductStock')");
+  expect(routes.admin.filter(row=>row.method==='POST' && row.path===warmPath))
+    .toMatchObject([{line:2150,target:'v1.system.SystemClearData/hotProductStock'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['POST '+warmPath]).toBe('AdminMarketingStock.warm');
   const originPath='/adminapi/system/replace_site_url';
   expect(routes.admin.filter(row=>row.method==='POST' && row.path===originPath))
     .toMatchObject([{line:2148,target:'v1.system.SystemClearData/replaceSiteUrl'}]);

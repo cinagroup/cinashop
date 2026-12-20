@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('02c05feafbb4281d5979b28584452200de889fcd3502156e84c7a2f743ec9432');
+  expect(sha(prior)).toBe('a8a1ff7821bfbdb1f69538c82af342368b3ff1ae6dd86495a6a581bdd99b156f');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:934,pathVariants:972,registered:972,executable:972,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const warmStockClient='view/admin-ts/src/api/marketingStockWarm.ts';
+  expect(current.frontendSources.filter(row=>row.file===warmStockClient)).toStrictEqual([
+    {file:warmStockClient,sha256:sha(readFileSync(resolve(root,warmStockClient)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===warmStockClient)).toStrictEqual([{
+    source:warmStockClient,line:15,method:'POST',path:'/system/hot_product_stock',registered:true,
+    matchedRoute:'/system/hot_product_stock',matchedHandler:'AdminMarketingStock.warm',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==warmStockClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==warmStockClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:933,pathVariants:971,registered:971,executable:971,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const storeLoginClient='view/admin-ts/src/api/primaryStoreLogin.ts';

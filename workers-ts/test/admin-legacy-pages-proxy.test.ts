@@ -19,6 +19,7 @@ function proxy(path:string,method='GET',overrides:Record<string,string>={},targe
 afterEach(()=>vi.restoreAllMocks());
 
 const routes = [
+  'POST /system/hot_product_stock',
   'POST /order/open/refund/7',
   'GET /marketing/point_record', 'POST /marketing/point_record/remark/7',
   'GET /app/wechat/kefu', 'GET /app/wechat/kefu/login/7', 'GET /supplier/supplier/login/7', 'GET /store/store/login/7', 'GET /app/wechat/kefu/record/7', 'GET /app/wechat/kefu/chat_list',

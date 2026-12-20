@@ -35,6 +35,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/queue/del/wrong_queue/:id/:type', group: 'legacy_runtime', key: 'queue_clear.manage', label: '清除旧异常任务队列', method: 'GET' },
   { path: '/adminapi/system/timer/del/:id', group: 'legacy_runtime', key: 'timer_delete.manage', label: '删除已关闭的旧定时任务', method: 'GET' },
   { path: '/adminapi/system/refresh_cache/log', group: 'system', key: 'system_log_archive.manage', label: '归档平台旧操作日志', method: 'GET' },
+  { path: '/adminapi/system/hot_product_stock', group: 'system', key: 'marketing_stock_warm.manage', label: '预热营销商品库存', method: 'POST' },
   { path: '/adminapi/system/refresh_cache/cache', group: 'system', key: 'system_cache.manage', label: '清除平台系统缓存', method: 'GET' },
   { path: '/adminapi/system/backup/backup', group: 'system', key: 'database_backup_create.manage', label: '创建已批准的加密表备份', method: 'PUT' },
   { path: '/adminapi/system/backup/import', group: 'system', key: 'database_backup_import.manage', label: '从已批准的加密表备份恢复数据', method: 'POST' },
@@ -568,6 +569,7 @@ export function legacyReportPermission(method: string, path: string): string | n
       ? 'timer_delete.manage' : null;
   }
   if (path === '/adminapi/system/refresh_cache/log') return method.toUpperCase() === 'GET' ? 'system_log_archive.manage' : null;
+  if (path === '/adminapi/system/hot_product_stock') return method.toUpperCase() === 'POST' ? 'marketing_stock_warm.manage' : null;
   if (path === '/adminapi/system/refresh_cache/cache') return method.toUpperCase() === 'GET' ? 'system_cache.manage' : null;
   if (path.startsWith('/adminapi/setting/city/del/')) {
     const id = path.slice('/adminapi/setting/city/del/'.length);

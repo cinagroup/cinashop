@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 954458, sha256: '37a85d8dfa11fc2e683d6329b9521ef2773cdcdb0d45f67d878e0beadbd848c1',
-    gitBlobSha1: '56d46ac6eb2b4209410b71453dbee83ab1a4afe5',
+    bytes: 955135, sha256: 'b62388e0088fafc7c6e394417deeb139910bc4a991f905a523482c9c6398a2e5',
+    gitBlobSha1: '66446e09933415bc6fa85ce47d8c4fc8f1314b2e',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 954458, sha256: '035f5b906c4798b06d4d8dee52ece61b6cd27262e136ab6d79a7e11714c27b72',
-    gitBlobSha1: '0286aac3950eff153d6c92b07053ff1864dc55d7',
+    bytes: 955135, sha256: 'c72a04d49c83152e0762d614040752d6aa97257850993ab5d2236018673ca334',
+    gitBlobSha1: '8b9e272b386f197e97bee0ebd74fbe7afa41779f',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 954458, sha256: '911553984e103ab86068b4dd9b4946c8c41d6b623bf1577874b19e7d78607947',
-    gitBlobSha1: '388e1a61a378a2acefe2682a64543186f8c8a308',
+    bytes: 955135, sha256: '6c74068bf8100d9bc6eb7d04f3a7790382e25e9b71768033749c39ea60c0f1a0',
+    gitBlobSha1: 'b8ba19345b0fab79e4eb0171c7bd0eff592d02ff',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,19 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 954458, sha256: '936542cd40d660b87b873bcd6cd6cb0188d433c76dca569ad07b9c5b8d2b3e96',
-    gitBlobSha1: 'a15ff9d7960a009e08f1bf353394ecc0808e53af',
+    bytes: 955135, sha256: '5c08be35c3022ccbbe47f89170494dbb9d8571f4c09cedea70c681510ff560cc',
+    gitBlobSha1: '50a1e4a4f1683d3c7c54826a76b62a72bc404565',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const warmStockClient = 'view/admin-ts/src/api/marketingStockWarm.ts';
+  const warmStock = report.calls.filter(row => row.source === warmStockClient);
+  if (warmStock.length !== 1 || warmStock[0].method !== 'POST' || warmStock[0].path !== '/system/hot_product_stock'
+    || warmStock[0].matchedRoute !== '/system/hot_product_stock' || warmStock[0].matchedHandler !== 'AdminMarketingStock.warm'
+    || warmStock[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === warmStockClient).length !== 1)
+    throw Error('Stock warmer caller differs');
+  report.calls = report.calls.filter(row => row.source !== warmStockClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== warmStockClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const storeLoginClient = 'view/admin-ts/src/api/primaryStoreLogin.ts';
   const storeLogin = report.calls.filter(row => row.source === storeLoginClient);
   if (storeLogin.length !== 1 || storeLogin[0].method !== 'GET' || storeLogin[0].path !== '/store/store/login/:param'

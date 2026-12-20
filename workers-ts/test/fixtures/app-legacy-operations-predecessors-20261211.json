@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 6660,
-        "sha256": "77735a81d51569fc833d17bfb63590effb9d05d3ab1d59ed0efd2f5eb936f301",
-        "gitBlobSha1": "f751f459645a6d87e25014d9913fef54aebb9861"
+        "bytes": 6694,
+        "sha256": "d35ee222790d14696a7af46197e476267ab397978faca42170b19c3c52f7579e",
+        "gitBlobSha1": "a5252823de6d37b81197a25c84b3da359f5d0cb9"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 4425,
+          "afterBytes": 4459,
           "beforeUtf8": ""
         },
         {
-          "offset": 4859,
+          "offset": 4893,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 5080,
+          "offset": 5114,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 5162,
+          "offset": 5196,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }

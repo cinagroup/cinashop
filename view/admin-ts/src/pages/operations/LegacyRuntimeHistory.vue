@@ -12,6 +12,7 @@
       :closable="false"
     />
 
+    <MarketingStockWarm />
     <div class="summary-grid">
       <el-card shadow="never"><span>定时目录</span><strong>{{ timerCount }}</strong></el-card>
       <el-card shadow="never"><span>Worker 已实现</span><strong class="success">{{ implementedCount }}</strong></el-card>
@@ -119,6 +120,7 @@
 </template>
 
 <script setup lang="ts">
+import MarketingStockWarm from '@/components/MarketingStockWarm.vue';
 import LegacyQueueClear from '@/components/LegacyQueueClear.vue';
 import { mayClearLegacyQueue } from '@/api/legacyQueueClear';
 import LegacyTimerDeletion from '@/components/LegacyTimerDeletion.vue';
