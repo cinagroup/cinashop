@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, lte, or, sql, type SQL } from 'drizzle-orm';
 import { withTx, type Container, type DbClient } from '@/lib/di';
 import { storeDeliveryOrder as delivery, storeOrder as order, systemStore as store, systemSupplier as supplier } from '@/models/schema';
+import { visibleCityAttempts } from './AdminCityDeliveryRemoval';
 import { NotFoundException } from '@/utils/errors';
 import { cityDeliveryDistance, cityDeliveryLike, cityDeliveryMoney, cityDeliveryRecordFilters, cityDeliveryRecordId, cityDeliveryStoreFilters } from './AdminCityDeliveryRecordInput';
 
@@ -101,8 +102,8 @@ export class AdminCityDeliveryRecordService {
     if (filters.store_id !== null) predicates.push(and(eq(delivery.type, 1), eq(delivery.relationId, filters.store_id))!);
     if (filters.date_from !== null && filters.date_to !== null) predicates.push(gte(delivery.addTime, filters.date_from), lte(delivery.addTime, filters.date_to));
     if (filters.keyword) predicates.push(or(contains(delivery.orderId, filters.keyword), contains(delivery.deliveryNo, filters.keyword), contains(order.orderId, filters.keyword))!);
-    const where = and(...predicates);
     return this.read(async tx => {
+      const where = and(...predicates, await visibleCityAttempts(tx));
       const [count] = await tx.select({ total: sql<number>`count(*)::integer` }).from(delivery).leftJoin(order, originMatches).where(where);
       const rows = await joined(tx).where(where).orderBy(desc(delivery.addTime), desc(delivery.id)).offset(filters.offset).limit(filters.limit);
       return { items: rows.map(project), total: count.total, page: filters.page, limit: filters.limit };
@@ -115,7 +116,7 @@ export class AdminCityDeliveryRecordService {
         receiverName: delivery.userName, receiverPhone: delivery.receiverPhone }).from(delivery)
         .leftJoin(store, and(eq(delivery.type, 1), eq(store.id, delivery.relationId)))
         .leftJoin(supplier, and(eq(delivery.type, 2), eq(supplier.id, delivery.relationId)))
-        .leftJoin(order, originMatches).where(eq(delivery.id, id)).limit(1);
+        .leftJoin(order, originMatches).where(and(eq(delivery.id, id), await visibleCityAttempts(tx))).limit(1);
       if (!row) throw new NotFoundException('配送记录不存在');
       return { record: project(row), metadata: { city_code: row.cityCode, mer_id: row.merId, mark: row.mark, reason: row.reason,
         receiver_name: row.receiverName, receiver_phone: row.receiverPhone, from_address: row.fromAddress, to_address: row.toAddress } };

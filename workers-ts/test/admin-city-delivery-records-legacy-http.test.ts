@@ -142,7 +142,8 @@ describe('legacy Admin city delivery records', () => {
     for (const suffix of ['list?status=1&status=2', 'list?store_id=0', 'list?date_from=1', 'list?limit=101', 'list?uid=1',
       'list?page=1002&limit=100', 'list?keyword=%FF', 'info/1?oid=1', 'info/0', 'info/01', 'info/%31', 'info/2147483648'])
       expect(await request(base + suffix)).toMatchObject({ cache: 'private, no-store', body: { status: 400, data: null } });
-    for (const [method, suffix] of [['GET','cancelForm/1'],['POST','cancel/1'],['DELETE','1'],['POST','list'],['PUT','info/1']])
+    expect(await request(base + '1', 'reader', 'DELETE')).toMatchObject({ cache: 'private, no-store', body: { status: ApiErrorCode.ERR_AUTH, data: null } });
+    for (const [method, suffix] of [['GET','cancelForm/1'],['POST','cancel/1'],['POST','list'],['PUT','info/1']])
       expect((await request(base + suffix, 'reader', method)).body).toMatchObject({ status: 501, data: null });
     expect(states).toHaveLength(0);
     expect(await request(base + 'info/101')).toMatchObject({ http: 404, cache: 'private, no-store', body: { status: 404, data: null } });

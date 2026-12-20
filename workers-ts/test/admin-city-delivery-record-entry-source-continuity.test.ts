@@ -35,7 +35,15 @@ describe('D316 exact Admin city-delivery record entry historical input',()=>{
   expect(proof.sources.map(row=>[row.file,row.inverseEdits.length])).toEqual([[files[0],1],[files[1],2]]);
   expect(sha(native('workers-ts/test/fixtures/legacy-browser-entry-predecessors-20261210.json'))).toBe('8c31081e5a4d3a9f48f9e93254b3c94546d68fcf9b9ae45ad9bfad05f66d3cdc');
   expect(sha(native('workers-ts/test/fixtures/admzip-provider-identity-predecessor-20261211.json'))).toBe('68db925752f7baff68975593f20e74e0839a0af221e716cbfeee986c1728972a');
-  expect(project('view/admin-ts/src/pages/setting/CityDeliveryRecords.vue','no source projection')).toBe('no source projection');
+  const page='view/admin-ts/src/pages/setting/CityDeliveryRecords.vue';
+  const current=decode(native(page));
+  const prior=project(page,current);
+  expect(image(Buffer.from(prior))).toEqual({bytes:29420,sha256:'a668bbfe75e2c497bb2e9f5397c8c7b518214daf9342b99cbf75c9f704910dc5',
+   gitBlobSha1:'3c3001ee38ca34d03da18fedf6d61fdb94e0f5a9'});
+  expect(proof.sources.some(row=>row.file===page)).toBe(false);
+  for(const invalid of ['no source projection',prior,current+' '])
+   expect(()=>project(page,invalid)).toThrow('complete current source differs');
+  expect(project('./'+page,'no source projection')).toBe('no source projection');
   expect(project('./'+files[1],'no source projection')).toBe('no source projection');
  });
  it.each(proof.sources)('restores exact D314 bytes for $file and keeps the D313 leaf strict',row=>{

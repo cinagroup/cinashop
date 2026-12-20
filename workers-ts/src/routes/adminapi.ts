@@ -65,6 +65,7 @@ import * as AdminLegacyUserProfile from '@/controllers/api/v1/AdminLegacyUserPro
 import * as AdminLegacyNotificationWrite from '@/controllers/api/v1/AdminLegacyNotificationWriteController';
 import * as AdminLegacyProductAttributes from '@/controllers/api/v1/AdminLegacyProductAttributesController';
 import * as AdminSupplierDelivery from '@/controllers/api/v1/AdminSupplierDeliveryController';
+import * as AdminCityDeliveryRemoval from '@/controllers/api/v1/AdminCityDeliveryRemovalController';
 import * as AdminLegacyMerchantShipment from '@/controllers/api/v1/AdminLegacyMerchantShipmentController';
 import * as AdminServeExpress from '@/controllers/api/v1/AdminServeExpressController';
 import * as AdminLegacyWaybill from '@/controllers/api/v1/AdminLegacyWaybillController';
@@ -1136,6 +1137,7 @@ adminapiRoutes.post("/config/shipping", adminAuth, AdminShippingSettings.save);
 adminapiRoutes.get("/city_delivery/records", adminAuth, AdminCityDeliveryRecords.records);
 adminapiRoutes.get("/city_delivery/records/:id", adminAuth, AdminCityDeliveryRecords.detail);
 adminapiRoutes.get("/city_delivery/stores", adminAuth, AdminCityDeliveryRecords.stores);
+adminapiRoutes.delete("/order/delivery_order/:id", privateExactAdminWrite, adminAuth, AdminCityDeliveryRemoval.remove);
 adminapiRoutes.get("/order/delivery_order/list", privateExactAdminRead, adminAuth, AdminCityDeliveryRecords.records);
 adminapiRoutes.get("/order/delivery_order/info/:id", privateExactAdminRead, adminAuth, AdminCityDeliveryRecords.detail);
 adminapiRoutes.post("/config/commerce", adminAuth, AdminCommerceSettings.save);

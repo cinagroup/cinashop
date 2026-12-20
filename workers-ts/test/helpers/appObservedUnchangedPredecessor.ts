@@ -425,6 +425,10 @@ const routeApi='view/admin-ts/src/api/enterpriseWechat.ts';
 const rechargeOrders='view/admin-ts/src/pages/finance/RechargeOrders.vue';
 const operationLogs='view/admin-ts/src/pages/system/LogList.vue';
 const sourceChunks = [
+ {start:480,digest:'fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6',
+  members:[{index:500,file:'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue'}]},
+ {start:3104,digest:'a6f4c716ee94d776ed6e771b5ae98d4e9b94a20b97e35b6679b784106b01f746',
+  members:[{index:3105,file:'workers-ts/src/services/admin/AdminCityDeliveryRecordService.ts'}]},
  {start:224,digest:'05e38f9775928b34635a3584175b1489a6555dcf4679be5449661fa7bb447498',
   members:[{index:230,file:routeApi}]},
  {start:416,digest:'9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b',
@@ -449,7 +453,7 @@ const sourceChunks = [
 ] as const;
 function reviewedSourceImage(file:string,checkpoint:Uint8Array) {
  if(file===routeApi)return projectReviewedRouteTailReportSource(file,Buffer.from(checkpoint));
- if(file===operationLogs)return Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(checkpoint)));
+ if(file===operationLogs || file==='view/admin-ts/src/pages/setting/CityDeliveryRecords.vue' || file==='workers-ts/src/services/admin/AdminCityDeliveryRecordService.ts')return Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(checkpoint)));
  if(file===rechargeOrders){
   const row=membershipLiveAuditProof.sourceChanges.find(item=>item.file===file);
   if(!row?.dated)throw Error('App recharge orders historical source absent');

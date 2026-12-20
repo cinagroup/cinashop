@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "d21d4ace3f4c6169ed5c7198fd5785f30a943f97885206bbba28ee04d9aedd2d",
+  "adminRoutesSha256": "4fb4ea0484a1dacf2d6ab99b6e1059814d11e85d4c07550ff58120dcdc42b6ac",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3746,
-    "matched": 1789,
-    "executableMatched": 1768,
+    "ts": 3747,
+    "matched": 1790,
+    "executableMatched": 1769,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 99
+    "actionableMissing": 98
   },
   "adminClient": {
-    "callSites": 917,
-    "pathVariants": 955,
-    "registered": 955,
-    "executable": 955,
+    "callSites": 918,
+    "pathVariants": 956,
+    "registered": 956,
+    "executable": 956,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1805,
-        "matched": 1068,
-        "executableMatched": 1053,
+        "ts": 1806,
+        "matched": 1069,
+        "executableMatched": 1054,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 85
+        "actionableMissing": 84
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -135,6 +135,7 @@
         "DELETE /adminapi/marketing/video/comment/:id": "AdminLegacyShortVideo.deleteComment",
         "DELETE /adminapi/marketing/video/del/:id": "AdminLegacyShortVideo.deleteVideo",
         "DELETE /adminapi/order/del/:id": "AdminLegacyOrderDeletion.remove",
+        "DELETE /adminapi/order/delivery_order/:id": "AdminCityDeliveryRemoval.remove",
         "DELETE /adminapi/setting/city/del/:city_id": "AdminCityDefinition.remove",
         "DELETE /adminapi/setting/config/:id": "AdminLegacyConfigDefinition.remove",
         "DELETE /adminapi/setting/config/storage/:id": "AdminStorageHistory.remove",
@@ -728,7 +729,6 @@
         "PUT /adminapi/work/welcome/:id"
       ],
       "actionableRemaining": [
-        "DELETE /adminapi/order/delivery_order/:id",
         "DELETE /adminapi/product/product/thorough/:id",
         "DELETE /adminapi/user/user/:id",
         "DELETE /adminapi/user/user_level/delete_task/:id",
@@ -845,16 +845,6 @@
           "POST /adminapi/system/timer/save",
           "POST /adminapi/system/timer/update/:id"
         ],
-        "admin-pending-fulfillment-evidence.md": [
-          "DELETE /adminapi/order/delivery_order/:id",
-          "GET /adminapi/order/delivery_order/cancelForm/:id",
-          "GET /adminapi/store/store/login/:id",
-          "GET /adminapi/supplier/order/offline_scan",
-          "GET /adminapi/supplier/order/scan_list",
-          "GET /adminapi/supplier/supplier/login/:id",
-          "POST /adminapi/order/delivery_order/cancel/:id",
-          "POST /adminapi/order/open/refund/:id"
-        ],
         "admin-pending-growth-evidence.md": [
           "DELETE /adminapi/product/product/thorough/:id",
           "DELETE /adminapi/user/user/:id",
@@ -906,6 +896,15 @@
           "POST /adminapi/serve/update_phone",
           "POST /adminapi/system/hot_product_stock",
           "PUT /adminapi/serve/sms/sign"
+        ],
+        "admin-pending-fulfillment-evidence.md": [
+          "GET /adminapi/order/delivery_order/cancelForm/:id",
+          "GET /adminapi/store/store/login/:id",
+          "GET /adminapi/supplier/order/offline_scan",
+          "GET /adminapi/supplier/order/scan_list",
+          "GET /adminapi/supplier/supplier/login/:id",
+          "POST /adminapi/order/delivery_order/cancel/:id",
+          "POST /adminapi/order/open/refund/:id"
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",

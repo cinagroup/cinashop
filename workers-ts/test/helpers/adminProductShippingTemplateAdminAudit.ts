@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 944077, sha256: '9008267c5e222c695b9632184a8d72f216e13f6e699465a807654c4419e3a8a8',
-    gitBlobSha1: '61fb92d4af720a06dd92a018233096780edd9697',
+    bytes: 944777, sha256: 'a695050a6f08368321f935bb5c023d76f9c1944b033a2fd71d4f310ebb5169a5',
+    gitBlobSha1: '5618fc626f0df5ec29a99da1ce737dd1be32b51b',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const cityDeliveryRemovalClient='view/admin-ts/src/api/cityDeliveryRemoval.ts';
+  const cityDeliveryRemovalCalls=report.calls.filter(row=>row.source===cityDeliveryRemovalClient);
+  if (report.frontendSources.filter(row=>row.file===cityDeliveryRemovalClient).length!==1 || cityDeliveryRemovalCalls.length!==1
+    || cityDeliveryRemovalCalls[0].availability!=='executable' || cityDeliveryRemovalCalls[0].method!=='DELETE'
+    || cityDeliveryRemovalCalls[0].path!=='/order/delivery_order/:param' || cityDeliveryRemovalCalls[0].matchedRoute!=='/order/delivery_order/:id'
+    || cityDeliveryRemovalCalls[0].matchedHandler!=='AdminCityDeliveryRemoval.remove') throw Error('Admin city delivery archive call differs');
+  report.calls=report.calls.filter(row=>row.source!==cityDeliveryRemovalClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==cityDeliveryRemovalClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const shipmentCancellationClient='view/admin-ts/src/api/shipmentCancellation.ts';
   const shipmentCancellationCalls=report.calls.filter(row=>row.source===shipmentCancellationClient);
   if (report.frontendSources.filter(row=>row.file===shipmentCancellationClient).length!==1 || shipmentCancellationCalls.length!==1

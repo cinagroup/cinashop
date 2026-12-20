@@ -74,6 +74,40 @@ describe('unchanged App entries with exact route, membership and merge predecess
   });
 });
 
+it('restores the exact city delivery page at index 500 without accepting the old file as current', () => {
+  const file='view/admin-ts/src/pages/setting/CityDeliveryRecords.vue', path=resolve(root,file);
+  const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);
+  const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,480,live,accepted,{observed_unchanged});
+  const original=Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(native)));
+  expect(original.byteLength).toBe(29420);
+  expect(entries[500]).toEqual([file,sha(original)]);
+  expect(sha(native)).not.toBe(sha(original));
+  expect(project(native,checkpoint)).toBe(sha(original));
+  const changed=Buffer.from(native);
+  changed[100]^=1;
+  expect(()=>project(native,changed)).toThrow('native and checkpoint images differ');
+  for(const wrong of [original,changed,native.subarray(1),Buffer.concat([native,Buffer.from('\n')])])
+    expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
+  expect(isAppObservedUnchangedHistoricalSource(file,512)).toBe(false);
+});
+
+it('restores the exact city delivery service at index 3105 without accepting the old file as current', () => {
+  const file='workers-ts/src/services/admin/AdminCityDeliveryRecordService.ts', path=resolve(root,file);
+  const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);
+  const project=(live:Uint8Array,accepted:Uint8Array)=>projectAppObservedUnchangedDigest(file,3104,live,accepted,{observed_unchanged});
+  const original=Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(native)));
+  expect(original.byteLength).toBe(11790);
+  expect(entries[3105]).toEqual([file,sha(original)]);
+  expect(sha(native)).not.toBe(sha(original));
+  expect(project(native,checkpoint)).toBe(sha(original));
+  const changed=Buffer.from(native);
+  changed[100]^=1;
+  expect(()=>project(native,changed)).toThrow('native and checkpoint images differ');
+  for(const wrong of [original,changed,native.subarray(1),Buffer.concat([native,Buffer.from('\n')])])
+    expect(()=>project(wrong,wrong)).toThrow('complete current source differs');
+  expect(isAppObservedUnchangedHistoricalSource(file,3136)).toBe(false);
+});
+
 it('restores the exact system log page at index 543 without accepting the old file as current', () => {
   const file='view/admin-ts/src/pages/system/LogList.vue', path=resolve(root,file);
   const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);

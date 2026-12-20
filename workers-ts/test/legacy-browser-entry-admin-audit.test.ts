@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('b9a386dfcc2483c88ee5bd46c819570520135265e1721a534ee1e3c19464491d');
+  expect(sha(prior)).toBe('289fd04b595bbcc71626476005c9d0ded4b4db596a2067db617ace8df236d3b0');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:918,pathVariants:956,registered:956,executable:956,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const cityDeliveryRemoval='view/admin-ts/src/api/cityDeliveryRemoval.ts';
+  expect(current.frontendSources.filter(row=>row.file===cityDeliveryRemoval)).toStrictEqual([
+    {file:cityDeliveryRemoval,sha256:sha(readFileSync(resolve(root,cityDeliveryRemoval)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===cityDeliveryRemoval)).toStrictEqual([{
+    source:cityDeliveryRemoval,line:25,method:'DELETE',path:'/order/delivery_order/:param',
+    matchedRoute:'/order/delivery_order/:id',matchedHandler:'AdminCityDeliveryRemoval.remove',registered:true,availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==cityDeliveryRemoval);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==cityDeliveryRemoval);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:917,pathVariants:955,registered:955,executable:955,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const shipmentCancellation='view/admin-ts/src/api/shipmentCancellation.ts';
