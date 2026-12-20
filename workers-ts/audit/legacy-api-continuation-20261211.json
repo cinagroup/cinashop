@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "4df7a54e024195f95fae6514691a5f75cb4c15a8f39eddd129b54d09a8fccfab",
+  "adminRoutesSha256": "deaa8ecb2209dacb5ab2aa0b64b9d7a0f69064782286a96c275a63b0034de0e3",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3798,
-    "matched": 1839,
-    "executableMatched": 1818,
+    "ts": 3799,
+    "matched": 1840,
+    "executableMatched": 1819,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 49
+    "actionableMissing": 48
   },
   "adminClient": {
-    "callSites": 966,
-    "pathVariants": 1004,
-    "registered": 1004,
-    "executable": 1004,
+    "callSites": 967,
+    "pathVariants": 1005,
+    "registered": 1005,
+    "executable": 1005,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1853,
-        "matched": 1116,
-        "executableMatched": 1101,
+        "ts": 1854,
+        "matched": 1117,
+        "executableMatched": 1102,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 37
+        "actionableMissing": 36
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -530,6 +530,7 @@
         "POST /adminapi/app/wechat/kefu": "AdminServiceDirectory.create",
         "POST /adminapi/app/wechat/keyword/:id": "AdminLegacyWechatContent.saveReply",
         "POST /adminapi/app/wechat/news": "AdminLegacyWechatContent.saveNews",
+        "POST /adminapi/app/wechat/push": "AdminWechatPush.push",
         "POST /adminapi/app/wechat/speechcraft": "AdminSpeechcraftWrite.speechCreate",
         "POST /adminapi/app/wechat/speechcraftcate": "AdminSpeechcraftWrite.categoryCreate",
         "POST /adminapi/app/wechat/template": "AdminLegacyWechatTemplateWrite.createWechat",
@@ -792,7 +793,6 @@
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/task/:level_id",
         "POST /adminapi/app/wechat/card",
-        "POST /adminapi/app/wechat/push",
         "POST /adminapi/auth_apply",
         "POST /adminapi/copyright",
         "POST /adminapi/crmeb_login",
@@ -818,8 +818,7 @@
           "GET /adminapi/setting/usermenu_data/:id"
         ],
         "admin-wechat-content-legacy-contract.md": [
-          "POST /adminapi/app/wechat/card",
-          "POST /adminapi/app/wechat/push"
+          "POST /adminapi/app/wechat/card"
         ],
         "admin-legacy-storage.md": [],
         "legacy-api-continuation-20261211.md": [],

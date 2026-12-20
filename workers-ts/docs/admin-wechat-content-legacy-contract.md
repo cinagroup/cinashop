@@ -25,7 +25,7 @@
 ## 保留缺项和验证
 
 - 第 377 行 `GET /code_reply/:id` 的目标为 `Reply/code_reply`。[旧调用文件](../audit/wechat-menu-author-source-binding-20261027.json)中 `view/admin/src/api/app.js` 第 367–374 行的 `downloadReplyCode(id)` 确认按编号下载二维码，没有说明缺码时是否生成或应返回的格式。[现行调用](../../view/admin-ts/src/api/wechatContent.ts#L178)区分状态 GET 和申请 POST。[状态读取](../src/services/wechat/OfficialAccountQrcodeService.ts#L140)含二维码地址，[公众号配置](../src/services/admin/AdminWechatBaseService.ts#L162)明确历史永久票据缺生成方 AppID，[回调](../src/services/wechat/WechatCallbackService.ts#L361)还拒绝重复票据。初查时缺少按当前账号确认唯一归属和可交付地址的证据。第一百六十七批仅允许下述有签发依据的永久码。
-- 第 475 行的会员卡读取已按[第六十二批](#会员卡配置读取)接入。第 477 行保存及第 397 行图文推送涉及远端能力，仍未挂载。
+- 第 475 行的会员卡读取已按[第六十二批](#会员卡配置读取)接入。第 477 行保存仍未挂载。第 397 行已接入[逐人推送首篇图文](#逐人推送首篇图文)。
 - `test/admin-legacy-wechat-content-http.test.ts` 在合成 JWT 和隔离 PGlite 数据上验证七条入口，包括禁用网络、权限、范围、查询、正文、媒体、回读及审计失败回滚。`test/admin-seckill-wechat-read-compatibility.test.ts` 和托管 PG16 微信回复守卫保留无关拒绝断言。本地未执行托管用例。
 
 ## 会员卡配置读取
@@ -54,4 +54,16 @@
 
 会员须在平台有效且只有一条公众号绑定。核对跨渠道 UnionID 归属、关注时间、公众号配置和[回调投影](../src/services/wechat/WechatCallbackService.ts)的账号级最新记录。仅同步导入、只有旧版无账号标记、多个账号争用、处理中或同秒冲突的事件均不通过。采用精确关注时间，资料时间与事件时间有偏差时需重新核验。任一会员缺少证明则拒绝整批。只返回组号、篇数、人数和绑定管理员、配置、图文与受众的摘要。
 
-[合成测试](../test/admin-wechat-push-audience.test.ts)使用隔离 PGlite 和现有回调解析器，禁用外部请求。摘要只供比较。实际派发仍需专用授权、远端当前关注状态和素材归属、持久化幂等任务、接收回执与结果不明时的核对机制。旧 POST 尚未挂载，现代入口保留拒绝行为，未计入新增可执行路由。
+[合成测试](../test/admin-wechat-push-audience.test.ts)使用隔离 PGlite 和现有回调解析器，禁用外部请求。摘要只供比较。此项预检本身没有派发能力。下述旧入口另行授权，现代入口保留拒绝行为。
+
+## 逐人推送首篇图文
+
+[公开版 V4](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/v1/application/wechat/WechatNewsCategory.php#L138-L178)和[公开版 V6](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/application/wechat/WechatNewsCategory.php#L138-L184)均按组取首篇，向已关注的选中会员逐人发送客服消息。[图文整理](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/services/wechat/WechatReplyServices.php#L281-L292)使用首张封面和站内详情。公开版只作旁证。以下分步确认、授权、时限和回执字段是迁移端约定。多店版未提供逐字段回执，旧表单需使用[新版调用端](../../view/admin-ts/src/api/wechatNewsPush.ts)。
+
+[POST /adminapi/app/wechat/push](../src/controllers/api/v1/AdminWechatPushController.ts)仅接受同源后台请求，要求平台范围、实时授权和 UUID v4 的 Idempotency-Key。非超级管理员须同时有 `wechat_push.manage`、`wechat_content.manage`、`user.manage`，拒绝混入数字菜单。X-Admin-Confirmed 选择如下操作。
+
+- `wechat-push-preview` 提交字符串 id 和 user_ids。核对本地文章、关注记录、收件人以及凭据，返回人数、首篇、请求号和十分钟有效的计划签名。绑定操作者、会话密码版本、公众号凭据版本、组及受众。按 H5 哈希路由拼接商城文章详情，只使用商城上传目录或已配置媒体域名的图片，忽略外部文章跳转。预览不访问微信。
+- `wechat-push-send` 在原始选择上增加 plan 及从零开始的 index。按 UID 升序，每次只提交一人。[派发服务](../src/services/admin/AdminWechatPushDelivery.ts)通过当前公众号核对 OpenID、UnionID、关注标志及时间，复用同一令牌提交首篇。登记前后复查计划和权限，网络请求均在数据库事务之外。微信明确受理才增加 accepted，不能据此推断已读或实际送达。拒收或无法判定即停止，已受理的部分保留。没有自动重试。
+- `wechat-push-check` 以原请求号和空 JSON 对象查询本人[本地回执](../src/services/admin/AdminWechatPushJournal.ts)。响应只含请求号、总人数、已受理数及最近状态。可按原名单排序确定进度。首次登记后更改计划或跳步会失败。重复提交已处理的步骤只返回原进度。跨请求号按公众号、会员绑定和文章编号去重，已受理的 24 小时内拒绝重发，pending 和 unknown 持续阻止重发，须人工核查。发送中断或最终回执写入失败可能留下 pending。审计按请求号、序号、状态、计数和带密钥摘要记录，不保存会员身份、图文正文或凭据。
+
+[后台页面](../../view/admin-ts/src/components/WechatNewsPush.vue)先预览再确认，名单或会话改动即清空预览，异常时使用原请求号核对。[HTTP 合成测试](../test/admin-wechat-push-http.test.ts)使用隔离数据库和模拟微信，[前端测试](../test/admin-wechat-push-frontend.test.ts)使用模拟请求适配器。

@@ -36,6 +36,7 @@ function stageInputs(stage: string) {
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const wechatNewsPushClient = 'view/admin-ts/src/api/wechatNewsPush.ts';
   const legacyPlatformChangeClient = 'view/admin-ts/src/api/legacyPlatformChange.ts';
   const legacyPlatformRegistrationClient = 'view/admin-ts/src/api/legacyPlatformRegistration.ts';
   const legacyPlatformLoginClient = 'view/admin-ts/src/api/legacyPlatformLogin.ts';
@@ -101,7 +102,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -205,6 +206,11 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior legacy timer deletion client');
       verifyMembershipImage(bytes, { bytes: 2248, sha256: 'f7fee7fb5c00b05d55de3151cd1ef6f922c00dbb0105840ddd10b7448d6eb299',
         gitBlobSha1: 'e5299e7808c0dfa6cdec043aaa08584770d634b1' });
+      continue;
+    }
+    if (file === wechatNewsPushClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior WeChat news push client');
+      verifyMembershipImage(bytes, {"bytes": 2344, "sha256": "6e3031c5da272b27f5c10955020d211c6c2d1e54d925f29a9ab0571db9a2c3fd", "gitBlobSha1": "f60d9f2fc869cb797922daa1d016d12c453a0d4f"});
       continue;
     }
     if (file === legacyPlatformChangeClient) {

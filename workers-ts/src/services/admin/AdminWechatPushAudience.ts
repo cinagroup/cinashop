@@ -87,28 +87,35 @@ async function verifiedFollowers(db: DbClient, uids: number[], appId: string) {
   });
 }
 
+// Internal snapshot only. Never return identity or credential fields to HTTP clients.
+export async function pushSnapshotInTx(db: DbClient, actor: AdminAuthorityActor,
+  env: Pick<Env, 'APP_KEY'>, form: URLSearchParams) {
+  const { group, uids } = selection(form);
+  const news = await readLocalWechatNewsInSnapshot(db, group);
+  if (news.status !== 1 || news.articles.some(item => !item.title.trim() || !item.image_input.length)) {
+    throw new ValidateException('请选择已启用且包含标题和封面的图文组');
+  }
+  const credentials = await readOfficialAccountCredentialsInTx(db, env).catch(() => {
+    throw new ServiceUnavailableException('公众号凭据不可用');
+  });
+  const audience = await verifiedFollowers(db, uids, credentials.appId);
+  const stamp = createHmac('sha256', env.APP_KEY).update('cinashop.wechat.push.review.v1\0')
+    .update(JSON.stringify([actor.id, credentials.stamp, news, audience])).digest('hex');
+  return { credentials, news, audience, review: { group, articles: news.articles.length, recipients: audience.length, stamp } };
+}
+
 // Local review only. The stamp identifies the reviewed snapshot, never permission
 // to send. A dispatcher still needs live authorization and provider confirmation.
 export async function reviewWechatPushAudience(container: Container, actor: AdminAuthorityActor,
   env: Pick<Env, 'APP_KEY'>, form: URLSearchParams) {
-  const { group, uids } = selection(form);
   return adminReadSnapshot(container, async ({ db }) => {
     const live = await loadAdminAuthorityReadActor(db, actor, 'wechat_content.manage');
     if (live.divisionId !== 0 || (live.level !== 0 && (live.legacyRuleIds.length ||
       !live.keys.has('wechat_content.manage') || !live.keys.has('user.manage')))) {
       throw new AuthException('无权核对平台图文收件人', ApiErrorCode.ERR_AUTH);
     }
-    const news = await readLocalWechatNewsInSnapshot(db, group);
-    if (news.status !== 1 || news.articles.some(item => !item.title.trim() || !item.image_input.length)) {
-      throw new ValidateException('请选择已启用且包含标题和封面的图文组');
-    }
-    const credentials = await readOfficialAccountCredentialsInTx(db, env).catch(() => {
-      throw new ServiceUnavailableException('公众号凭据不可用');
-    });
-    const audience = await verifiedFollowers(db, uids, credentials.appId);
-    const stamp = createHmac('sha256', env.APP_KEY).update('cinashop.wechat.push.review.v1\0')
-      .update(JSON.stringify([actor.id, credentials.stamp, news, audience])).digest('hex');
+    const { review } = await pushSnapshotInTx(db, actor, env, form);
     await assertAdminLegacyProductReadDeadline(db, actor);
-    return { group, articles: news.articles.length, recipients: audience.length, stamp };
+    return review;
   }).catch(adminAuthorityWriteError);
 }

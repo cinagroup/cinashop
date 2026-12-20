@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 7805,
-        "sha256": "eabd4ec01c40a1e8f946e9fd06a4bb8347d3ae7f3b6166b9a62f35729cb23d2c",
-        "gitBlobSha1": "c310b0899bbe00c771f4527e3412c4379d4c4f01"
+        "bytes": 7832,
+        "sha256": "b5ff9f4fac8f4dd2024d2a438dc2a1ea6967976da607e42766f0743eba72a025",
+        "gitBlobSha1": "49708f443d0316c635b924ab6e4c6a8b5cb23574"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 5570,
+          "afterBytes": 5597,
           "beforeUtf8": ""
         },
         {
-          "offset": 6004,
+          "offset": 6031,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 6225,
+          "offset": 6252,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 6307,
+          "offset": 6334,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -404,9 +404,9 @@
       "chunkEntriesSha256": "9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b",
       "file": "view/admin-ts/src/pages/content/WechatContent.vue",
       "current": {
-        "bytes": 27583,
-        "sha256": "6fa9c292515988419fc12f6b73b2456dd695628fbd49188d4176821ac2fcb1c8",
-        "gitBlobSha1": "6ad3a60425e4ddf4a991d5dd9450cab04bbb9949"
+        "bytes": 27702,
+        "sha256": "afde01a2709b2f44a6f82e57a5cd476e3558d60002744ff0a3a78e3d076a88f7",
+        "gitBlobSha1": "b13bad5a2c75ae0994bec00699172ea13b0b8e7e"
       },
       "predecessor": {
         "bytes": 26200,
@@ -420,27 +420,32 @@
           "beforeUtf8": "                <el-button link type=\"primary\" @click=\"openReplyCode(row)\">二维码</el-button>\n"
         },
         {
-          "offset": 10216,
+          "offset": 4057,
+          "afterBytes": 57,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10273,
           "afterBytes": 197,
           "beforeUtf8": "        <el-alert v-else title=\"二维码正在队列中生成，可关闭窗口后稍后查看或再次提交。\" type=\"warning\" :closable=\"false\" show-icon />\n"
         },
         {
-          "offset": 10476,
+          "offset": 10533,
           "afterBytes": 138,
           "beforeUtf8": "        <small>生成操作不会在页面请求内直连微信接口；队列任务可安全重试。</small>\n"
         },
         {
-          "offset": 10627,
+          "offset": 10684,
           "afterBytes": 385,
           "beforeUtf8": "      <template #footer><el-button @click=\"replyCodeDialog = false\">关闭</el-button><el-button type=\"primary\" :loading=\"replyCodeLoading\" @click=\"provisionReplyCode\">{{ replyCode.status === \"ready\" ? \"重新检查\" : \"重试生成\" }}</el-button></template>\n"
         },
         {
-          "offset": 13159,
-          "afterBytes": 222,
+          "offset": 13216,
+          "afterBytes": 284,
           "beforeUtf8": "import { computed, onMounted, reactive, ref } from \"vue\";\n"
         },
         {
-          "offset": 19764,
+          "offset": 19883,
           "afterBytes": 2156,
           "beforeUtf8": "async function openReplyCode(row: WechatReplyItem) { replyCodeId.value = row.id; replyCodeKey.value = row.key; Object.assign(replyCode, { status: \"pending\", url: \"\" }); replyCodeDialog.value = true; replyCodeLoading.value = true; try { const current = await apiWechatReplyCodeStatus(row.id); Object.assign(replyCode, current); if (current.status !== \"ready\") Object.assign(replyCode, await apiWechatReplyCodeProvision(row.id)); } catch (error) { ElMessage.error((error as Error).message || \"加载回复二维码失败\"); } finally { replyCodeLoading.value = false; } }\nasync function provisionReplyCode() { if (!replyCodeId.value) return; replyCodeLoading.value = true; try { const result = replyCode.status === \"ready\" ? await apiWechatReplyCodeStatus(replyCodeId.value) : await apiWechatReplyCodeProvision(replyCodeId.value); Object.assign(replyCode, result); ElMessage.success(result.status === \"ready\" ? \"二维码已就绪\" : result.queued ? \"生成任务已提交\" : \"任务暂未入队，请稍后重试\"); } catch (error) { ElMessage.error((error as Error).message || \"提交生成任务失败\"); } finally { replyCodeLoading.value = false; } }\n"
         }

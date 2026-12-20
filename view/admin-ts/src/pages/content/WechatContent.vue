@@ -69,6 +69,7 @@
         </el-tab-pane>
 
         <el-tab-pane label="图文内容" name="news">
+          <WechatNewsPush v-if="activeTab === 'news'" />
           <div class="section-head">
             <div><h3>图文消息组</h3><small>每组 1–8 篇文章；删除分组不会删除 CMS 历史文章。</small></div>
             <el-button type="primary" @click="openNews()">新增图文</el-button>
@@ -191,6 +192,7 @@
 </template>
 
 <script setup lang="ts">
+import WechatNewsPush from "@/components/WechatNewsPush.vue";
 import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useAuthStore } from "@/stores/auth";
 import { getToken } from "@/utils/auth";

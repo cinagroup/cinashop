@@ -1023,6 +1023,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['notify/sms/config',1289,'v1.notification.sms.SmsConfig/save_basics'],
     ['notify/sms/temp',1307,'v1.notification.sms.SmsTemplateApply/save'],
     ['serve/register',1695,'v1.serve.Login/register'],
+    ['app/wechat/push',397,'v1.wechat.WechatNewsCategory/push'],
     ['serve/modify',1725,'v1.serve.Serve/modify'],
     ['serve/update_phone',1727,'v1.serve.Serve/updatePhone'],
     ['serve/login',1689,'v1.serve.Login/login'],

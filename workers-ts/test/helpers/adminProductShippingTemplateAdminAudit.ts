@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 974384, sha256: '596a426fe9fc6f3c707d53c0d378e5b877496de4c16ed48f51eec67ddadae982',
-    gitBlobSha1: 'c162fc7c0307d6ac67b39b8d0c6f2ad15450d1bf',
+    bytes: 975018, sha256: '2dcdf613f382b1e8945ee58839f7d478bfed22877c2e7e81aa8a5b330ca783b4',
+    gitBlobSha1: '6186063b1da7294e85d081ebe9c838cad02f6422',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 974384, sha256: 'bdea303b2314022a504c5120af2450d3b110192d1e09066ea548d059e340e462',
-    gitBlobSha1: '7199f6f50e04867c3d3d04532d1ebf9da3456366',
+    bytes: 975018, sha256: 'b44d29b0d54b354fa69300c4ddef2f87d74806c277f9398fe5d0e46a27fc67a8',
+    gitBlobSha1: 'ed3cbae889e3157e6008cab990701a2805db5e67',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 974384, sha256: '7387cab61b87d27c3be5ef5b58d0c863a8070dd742fdfd4e1c13b34f8ac21b7c',
-    gitBlobSha1: '5b882a04269d43561a59d2769c64d2240377e82f',
+    bytes: 975018, sha256: 'ad12286dc237925733b08e0d50d167f38d9c5e9458c19574e6350fa85fab5d58',
+    gitBlobSha1: '3d56a0c8337273b3b68adf6276e1be88aa7b3162',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,22 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 974384, sha256: '79799bc68f6e0e148f30cb91d42709014f4e0e91268a8fa2e2e0e08aab708a29',
-    gitBlobSha1: '12395bfcf48077947d4f8010832c26e29e6224f4',
+    bytes: 975018, sha256: '1418164759e5848b9b4453df595caca944938e983cd51ef507d8fa1abe1f38d5',
+    gitBlobSha1: '598d5ba76d3f16ebd358698418e8da53aa42bae5',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const wechatNewsPushClient='view/admin-ts/src/api/wechatNewsPush.ts';
+  const wechatNewsPushCalls=[
+    {method:'POST',path:'/app/wechat/push',source:wechatNewsPushClient,line:21,registered:true,matchedRoute:'/app/wechat/push',
+      matchedHandler:'AdminWechatPush.push',availability:'executable'},
+  ];
+  const wechatNewsPushSources=report.frontendSources.filter(row=>row.file===wechatNewsPushClient);
+  if(wechatNewsPushSources.length!==1 || wechatNewsPushSources[0].sha256!=='6e3031c5da272b27f5c10955020d211c6c2d1e54d925f29a9ab0571db9a2c3fd'
+    || JSON.stringify(report.calls.filter(row=>row.source===wechatNewsPushClient))!==JSON.stringify(wechatNewsPushCalls))
+    throw Error('WeChat news push calls differ');
+  report.calls=report.calls.filter(row=>row.source!==wechatNewsPushClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==wechatNewsPushClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const legacyPlatformChangeClient='view/admin-ts/src/api/legacyPlatformChange.ts';
   const legacyPlatformChangeCalls=[
     {method:'POST',path:'/serve/update_phone',source:legacyPlatformChangeClient,line:18,registered:true,matchedRoute:'/serve/update_phone',

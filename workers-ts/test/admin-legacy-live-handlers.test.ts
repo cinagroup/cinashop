@@ -253,11 +253,15 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(646);
+  expect(additions).toHaveLength(647);
+  const newsPush = 'POST /adminapi/app/wechat/push';
+  expect(ledger.surfaces.admin.addedExecutable[newsPush]).toBe('AdminWechatPush.push');
+  const beforeNewsPush = additions.filter(([key]) => key !== newsPush);
+  expect(beforeNewsPush).toHaveLength(646);
   const changes = ['POST /adminapi/serve/modify','POST /adminapi/serve/update_phone'];
   expect(changes.map(key=>ledger.surfaces.admin.addedExecutable[key])).toStrictEqual([
     'AdminPlatformChange.password','AdminPlatformChange.phone']);
-  const beforeChanges = additions.filter(([key]) => !changes.includes(key));
+  const beforeChanges = beforeNewsPush.filter(([key]) => !changes.includes(key));
   expect(beforeChanges).toHaveLength(644);
   const serveRegistration = 'POST /adminapi/serve/register';
   expect(ledger.surfaces.admin.addedExecutable[serveRegistration]).toBe('AdminSmsRegistration.platform');

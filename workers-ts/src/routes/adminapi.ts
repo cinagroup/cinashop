@@ -155,6 +155,7 @@ import * as AdminLegacyDirectory from "@/controllers/api/v1/AdminLegacyDirectory
 import * as AdminOnePassCode from "@/controllers/api/v1/AdminOnePassCodeController";
 import * as AdminSmsSettings from "@/controllers/api/v1/AdminSmsSettingsController";
 import * as AdminSmsApplication from "@/controllers/api/v1/AdminSmsApplicationController";
+import * as AdminWechatPush from "@/controllers/api/v1/AdminWechatPushController";
 import * as AdminPlatformChange from "@/controllers/api/v1/AdminPlatformChangeController";
 import * as AdminPlatformLogin from "@/controllers/api/v1/AdminPlatformLoginController";
 import * as AdminSmsRegistration from "@/controllers/api/v1/AdminSmsRegistrationController";
@@ -2254,6 +2255,7 @@ adminapiRoutes.get("/notify/sms/data", privateExactAdminRead, adminAuth, AdminOn
 adminapiRoutes.get("/notify/sms/number", privateExactAdminRead, adminAuth, AdminOnePassSms.quota);
 adminapiRoutes.get("/serve/sms/temps", privateExactAdminRead, adminAuth, AdminOnePassSms.templates);
 adminapiRoutes.post("/serve/register", privateExactAdminWrite, adminAuth, AdminSmsRegistration.platform);
+adminapiRoutes.post("/app/wechat/push", privateExactAdminWrite, adminAuth, AdminWechatPush.push);
 adminapiRoutes.post("/serve/modify", privateExactAdminWrite, adminAuth, AdminPlatformChange.password);
 adminapiRoutes.post("/serve/update_phone", privateExactAdminWrite, adminAuth, AdminPlatformChange.phone);
 adminapiRoutes.post("/serve/login", privateExactAdminWrite, adminAuth, AdminPlatformLogin.login);

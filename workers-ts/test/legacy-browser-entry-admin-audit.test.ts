@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('37c979eba2b6e67c5d4d7e7998a050435e44279d20d44fda7cd49caed1ed56a6');
+  expect(sha(prior)).toBe('7f21615af0ee2775f168bd87f39b822bce705c88afdb9a821069819ce5504197');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const wechatNewsPushClient='view/admin-ts/src/api/wechatNewsPush.ts';
+  const wechatNewsPushCalls=[
+    {method:'POST',path:'/app/wechat/push',source:wechatNewsPushClient,line:21,registered:true,matchedRoute:'/app/wechat/push',
+      matchedHandler:'AdminWechatPush.push',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:967,pathVariants:1005,registered:1005,executable:1005,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===wechatNewsPushClient)).toStrictEqual([
+    {file:wechatNewsPushClient,sha256:sha(readFileSync(resolve(root,wechatNewsPushClient)))}]);
+  expect(current.calls.filter(row=>row.source===wechatNewsPushClient)).toStrictEqual(wechatNewsPushCalls);
+  current.calls=current.calls.filter(row=>row.source!==wechatNewsPushClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==wechatNewsPushClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const legacyPlatformChangeClient='view/admin-ts/src/api/legacyPlatformChange.ts';
   const legacyPlatformChangeCalls=[
     {method:'POST',path:'/serve/update_phone',source:legacyPlatformChangeClient,line:18,registered:true,matchedRoute:'/serve/update_phone',
