@@ -317,19 +317,32 @@ type OperationMember = ObservedByteEdits & {
 const erpRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-neighbors-20261220.json'));
 if(sha(erpRaw)!=='975462d24bd26ca6050e5b8405db18dc45bf2e3b57dc6518639d74c47581f7dc')
  throw Error('App ERP neighbor proof differs');
-const erpMembers=immutable(JSON.parse(decodeMembershipAuditBytes(erpRaw)) as typeof orderMembers);
+const erpOriginal=immutable(JSON.parse(decodeMembershipAuditBytes(erpRaw)) as typeof orderMembers);
 const erpScope=[
  [3369,'division/DivisionStaffInvitePolicy'],[3370,'division/DivisionStaffInviteService'],
  [3378,'erp/ErpProviderFacts'],[3381,'erp/ErpService'],
  [3386,'kefu/KefuFulfillmentService'],[3389,'kefu/KefuOrderService'],
 ] as const;
-if(erpMembers.length!==erpScope.length || erpMembers.some((row,i)=>{
+if(erpOriginal.length!==erpScope.length || erpOriginal.some((row,i)=>{
  const [index,path]=erpScope[i];
  return row.index!==index || row.chunkStart!==3360 || row.file!=='workers-ts/src/services/'+path+'.ts'
    ||row.predecessorCommit!==productProof.predecessorCommit ||row.predecessorTree!==productProof.predecessorTree
    ||row.current.bytes!==row.checkpoint.bytes ||row.current.sha256!==row.checkpoint.sha256
    ||row.current.gitBlobSha1!==row.checkpoint.gitBlobSha1;
 }))throw Error('App ERP neighbor scope differs');
+const replayRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-replay-predecessors-20261220.json'));
+if(sha(replayRaw)!=='752f045b364e62edbcea1196a4050d9f6a83d5f5713d6d71c79269ccfcc4d62c')
+ throw Error('App ERP replay proof differs');
+const erpReplay=immutable(JSON.parse(decodeMembershipAuditBytes(replayRaw)) as typeof orderMembers);
+if(erpReplay.length!==2 || erpReplay.some((row,i)=>
+ row.index!==[3375,3378][i] || row.chunkStart!==3360 || row.chunkEntriesSha256!==erpOriginal[2].chunkEntriesSha256
+ ||row.file!=='workers-ts/src/services/erp/'+['ErpOperationService','ErpProviderFacts'][i]+'.ts'
+ ||row.predecessorCommit!=='52d2414ddab1a8565319dcebe8543ba0e51bff92'
+ ||row.predecessorTree!=='92c9fa55d1cdd338529b903fe2cbfcd689db827a'
+ ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint))
+ ||JSON.stringify(erpReplay[1].predecessor)!==JSON.stringify(erpOriginal[2].current))
+ throw Error('App ERP replay predecessor scope differs');
+const erpMembers=immutable([...erpReplay,...erpOriginal.filter(row=>row.index!==3378)]);
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
 if(sha(operationsRaw)!=='35c0363e5e9afc6741e3fe449a4410f6e12ce0edb7f9f8b51bd870c1c322ab7d')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
@@ -371,6 +384,7 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ if(row===erpReplay[1])return applyObservedInverse(predecessor,erpOriginal[2],'ERP provider facts');
  const wechat=inventoryMembers.find(member=>member===row && [3758,3765].includes(member.index));
  if(wechat?.appOriginal)return applyObservedInverse(predecessor,{...row,...wechat.appOriginal},'WeChat base selection');
  const env=loginMembers.find(member=>member===row && member.index===2547);

@@ -21,11 +21,13 @@ const categories = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixture
 
 const erp = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-erp-neighbors-20261220.json'), 'utf8')) as typeof proof.members;
 
+const replay = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-erp-replay-predecessors-20261220.json'), 'utf8')) as typeof proof.members;
+
 const login = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-login-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
 const inventory = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures/app-inventory-neighbors-20261219.json'), 'utf8')) as typeof proof.members;
 
-it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
+it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory, ...login, ...erp, ...replay.filter(row => row.index === 3375)])('recovers the exact signed App inventory member $file and rejects altered live images', ({ file, index, chunkStart }) => {
   const path = resolve(root, file), native = readFileSync(path), checkpoint = readCheckpointAcceptedAuthorView(path);
   const [name, expected] = Object.entries(original.observed_unchanged)[index]!;
   expect(name).toBe(file);

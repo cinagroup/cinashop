@@ -98,7 +98,12 @@ export class ErpProviderFactsService {
     // must reject the page, even when the claimed order itself belongs here.
     if (orders.some(row=>!allowed.has(row.shopId) || row.items.some(item=>item.sourceOrderId && item.sourceOrderId!==input.orderId)))
       throw mismatch();
-    if (input.kind==='cancel') return {observedAt,orders};
+    if (input.kind==='cancel') {
+      // Cancellation identifies only so_id. Even in a single authorized shop,
+      // a split order has no unambiguous target in this callback.
+      if (orders.length!==1) throw mismatch();
+      return {observedAt,orders};
+    }
     const order=orders.find(row=>row.providerOrderId===input.providerOrderId);
     if (!order) throw mismatch();
     const resolved=matchLines(input.orderId,input.items,order.items);

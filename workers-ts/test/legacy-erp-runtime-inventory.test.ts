@@ -183,6 +183,16 @@ it('records pending delivery, cancellation and return receipts without reporting
           paymentAdmissionId: null, errorCode: 'pending_order_mapping', businessResult: null, completedAt: null });
       }
     }
+    const snapshot = vi.mocked(ErpOperationService.prototype.snapshot);
+    const current = await snapshot.mock.results.at(-1)!.value;
+    const before = await f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    for (const change of [{ revision: 2 }, { capabilityVersion: 2 }, { scopeRevision: 2 }]) {
+      snapshot.mockResolvedValueOnce({ ...current, connection: { ...current.connection, ...change } });
+      expect((await post('cancel', { so_id: ref.so_id })).status).toBe(409);
+    }
+    snapshot.mockResolvedValueOnce({ ...current, credential: { ...current.credential, version: 2 } });
+    expect((await post('cancel', { so_id: ref.so_id })).status).toBe(409);
+    expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
     const conflict = await post('cancel', { so_id: ref.so_id, remark: 'changed' });
     expect(conflict.status).toBe(409);
   });
@@ -422,4 +432,50 @@ it('rechecks the connection inside the fulfillment transaction and refuses a lat
       expect(await state()).toEqual(before);
     } finally { guard.mockRestore(); }
   });
+});
+
+it('rejects ambiguous cancellation even when both orders belong to the same authorized shop', async () => {
+  await withConnection(async () => {
+    const provider = vi.mocked(ErpProviderClient.prototype.post);
+    const row = { ...ref, so_id: 'split-cancel', status: 'sent', ts: 3 };
+    const before = await f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    provider.mockResolvedValueOnce({ has_next: false, orders: [row, { ...row, o_id: 12 }] });
+    const response = await post('cancel', { so_id: row.so_id });
+    expect(response.status).toBe(409);
+    expect(await response.text()).not.toMatch(/split-cancel|SAMPLE|operation_id/);
+    expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
+  });
+});
+
+it('binds committed stock replays to the full provider snapshot, SKU mapping and authorized scope', async () => {
+  const code = 'REPLAY';
+  await f.db.insert(storeProduct).values({ id: 61, stock: 1 });
+  await f.db.insert(storeProductAttrValue).values({ id: 61, productId: 61, code, stock: 1, sumStock: 1, unique: 'item0061' });
+  const stock = () => post('stock', { datas: [{ shop_id: 9, sku_id: code, qty: 6 }] });
+  await withConnection(async () => {
+    const provider = vi.mocked(ErpProviderClient.prototype.post);
+    const snapshot = vi.mocked(ErpOperationService.prototype.snapshot);
+    const state = async () => ({
+      receipts: await f.db.select().from(erpOperation).orderBy(erpOperation.id),
+      ledger: await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId, 61)),
+      products: await f.db.select().from(storeProduct).where(eq(storeProduct.id, 61)),
+      skus: await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.productId, 61)).orderBy(storeProductAttrValue.id),
+    });
+    expect((await stock()).status).toBe(200);
+    const before = await state();
+    const fact = await provider.mock.results.at(-1)!.value as { inventorys: Record<string, unknown>[] };
+    const current = await snapshot.mock.results.at(-1)!.value;
+    // Same version, quantity and available count, but a newly unsupported dimension.
+    provider.mockResolvedValueOnce({ ...fact, inventorys: [{ ...fact.inventorys[0], purchase_qty: 1 }] });
+    expect((await stock()).status).toBe(409);
+    snapshot.mockResolvedValueOnce({ ...current, connection: { ...current.connection, scopeRevision: 2 } });
+    expect((await stock()).status).toBe(409);
+    expect((await stock()).status).toBe(200);
+    expect(await state()).toEqual(before);
+    await f.db.update(storeProductAttrValue).set({ code: 'OLD' }).where(eq(storeProductAttrValue.id, 61));
+    await f.db.insert(storeProductAttrValue).values({ id: 62, productId: 61, code, stock: 6, sumStock: 6, unique: 'item0062' });
+    const remapped = await state();
+    expect((await stock()).status).toBe(409);
+    expect(await state()).toEqual(remapped);
+  }, code);
 });

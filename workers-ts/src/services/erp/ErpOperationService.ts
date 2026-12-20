@@ -55,8 +55,19 @@ export class ErpOperationService {
         .limit(1).for('update',{noWait:true});
       if(before){
         if(!erpEqualHash(before.requestHash,requestHash))throw erpConflict('ERP 事件标识与原始正文不一致');
+        // Inventory event keys identify a provider version, not the local SKU
+        // or all quantity dimensions. A committed receipt is still bound to
+        // the original observation and authorized shop scope.
+        if(before.scopeRevision!==snapshot.connection.scopeRevision ||
+          !erpEqualHash(before.observationHash??'',observationHash) || erpCanonical(before.providerFacts)!==erpCanonical(facts))
+          throw erpConflict('ERP 当前事实与原始回执不一致');
+        // Once shipped, the parcel no longer appears in the pending-order
+        // query. The delivery adapter checks its terminal parcel receipt.
+        const shipped=kind==='deliver' && before.state==='business_committed' && !Object.keys(scope).length;
+        if(!shipped && erpCanonical(before.scope)!==erpCanonical(scope))throw erpConflict('ERP 操作范围与原始回执不一致');
         if(before.state==='business_committed'||before.state==='provider_pending'||before.state==='rejected')return {snapshot,operation:before,lease:'',replay:true};
-        if(!erpEqualHash(before.observationHash??'',observationHash)||erpCanonical(before.scope)!==erpCanonical(scope))throw erpConflict('ERP 当前事实与原始待处理事件不一致');
+        if(before.connectionRevision!==snapshot.connection.revision || before.capabilityVersion!==snapshot.connection.capabilityVersion ||
+          before.credentialVersion!==snapshot.credential.version)throw erpConflict('ERP 待处理事件授权已变化');
         if(before.leaseExpiresAt!==null&&before.leaseExpiresAt>now())return {snapshot,operation:before,lease:'',replay:true};
         const expected={...before,leaseHash:erpSha256(lease),leaseExpiresAt:now()+120,attemptCount:before.attemptCount+1,updatedAt:now(),state:'observed' as const,errorCode:null};
         const [saved]=await tx.update(erpOperation).set(expected).where(eq(erpOperation.id,before.id)).returning();
