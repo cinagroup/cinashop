@@ -723,6 +723,7 @@ it('checks the original action labels against the archived Admin source as well 
   }
   for (const [line, method, name, target, label, handler] of [
     [1328, 'GET', 'kuaidi_coms', 'getKuaidiComs', '获取快递信息', 'catalog'],
+    [1330, 'POST', 'shipment_cancel_order/:id', 'shipmentCancelOrder', '取消商家寄件', 'cancel'],
     [1332, 'POST', 'price', 'getPrice', '获取商家寄件金额', 'price'],
   ] as const) {
     const url = '/adminapi/order/' + name, action = 'v1.order.StoreOrder/' + target;

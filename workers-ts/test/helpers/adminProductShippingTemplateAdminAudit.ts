@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 943353, sha256: 'dee58a772163bc8d1cd4a7eae418634d9fcdb95e48caff5089b0946b024d0c0c',
-    gitBlobSha1: 'd92293a51d7b855c4ebc0c6f27c977e40335dbbd',
+    bytes: 944077, sha256: '9008267c5e222c695b9632184a8d72f216e13f6e699465a807654c4419e3a8a8',
+    gitBlobSha1: '61fb92d4af720a06dd92a018233096780edd9697',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const shipmentCancellationClient='view/admin-ts/src/api/shipmentCancellation.ts';
+  const shipmentCancellationCalls=report.calls.filter(row=>row.source===shipmentCancellationClient);
+  if (report.frontendSources.filter(row=>row.file===shipmentCancellationClient).length!==1 || shipmentCancellationCalls.length!==1
+    || shipmentCancellationCalls[0].availability!=='executable' || shipmentCancellationCalls[0].method!=='POST'
+    || shipmentCancellationCalls[0].path!=='/order/shipment_cancel_order/:param' || shipmentCancellationCalls[0].matchedRoute!=='/order/shipment_cancel_order/:id'
+    || shipmentCancellationCalls[0].matchedHandler!=='AdminLegacyMerchantShipment.cancel') throw Error('Admin shipment cancellation call differs');
+  report.calls=report.calls.filter(row=>row.source!==shipmentCancellationClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==shipmentCancellationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const uploadOriginClient='view/admin-ts/src/api/uploadOrigin.ts';
   const uploadOriginCalls=report.calls.filter(row=>row.source===uploadOriginClient);
   if (report.frontendSources.filter(row=>row.file===uploadOriginClient).length!==1 || uploadOriginCalls.length!==1

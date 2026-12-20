@@ -491,6 +491,22 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  inventory(candidate);
  if(!isAppObservedUnchangedHistoricalSource(file,chunkStart))
   throw Error('App observed unchanged file not in exact chunk scope');
+ if(file==='view/admin-ts/src/pages/order/OrderDetail.vue' && chunkStart===480){
+  if(!Buffer.from(native).equals(Buffer.from(checkpoint)))throw Error('App legacy operations native and checkpoint images differ');
+  try {
+   const current=decodeMembershipAuditBytes(native);
+   // Validate the full current image, including both new lines, before
+   // reversing just the cancellation panel for the earlier offline proof.
+   projectAdminLegacyOperationsPredecessor(file,current);
+   const lines=current.split('\n');
+   lines.splice(161,1);
+   lines.splice(15,1);
+   native=Buffer.from(lines.join('\n'));
+   if(sha(native)!=='5f5111014a37e9c2c0e7f908ee260eb7e3fec8d000e9334e8e38aabefc8dd15b')
+    throw Error('Shipment cancellation inverse differs');
+   checkpoint=native;
+  } catch { throw Error('App legacy operations complete current source differs'); }
+ }
  if(file==='view/admin-ts/src/pages/system/AttachmentLibrary.vue' && chunkStart===512){
   if(!Buffer.from(native).equals(Buffer.from(checkpoint)))throw Error('App legacy operations native and checkpoint images differ');
   // The signed App member predates just the profile editor, while the admin

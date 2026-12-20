@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('cf9aa48074d6f145998342e40a965d15cdd5e0fda884ee1a59c409b192764c66');
+  expect(sha(prior)).toBe('b9a386dfcc2483c88ee5bd46c819570520135265e1721a534ee1e3c19464491d');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:917,pathVariants:955,registered:955,executable:955,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const shipmentCancellation='view/admin-ts/src/api/shipmentCancellation.ts';
+  expect(current.frontendSources.filter(row=>row.file===shipmentCancellation)).toStrictEqual([
+    {file:shipmentCancellation,sha256:sha(readFileSync(resolve(root,shipmentCancellation)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===shipmentCancellation)).toStrictEqual([{
+    source:shipmentCancellation,line:27,method:'POST',path:'/order/shipment_cancel_order/:param',
+    matchedRoute:'/order/shipment_cancel_order/:id',matchedHandler:'AdminLegacyMerchantShipment.cancel',registered:true,availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==shipmentCancellation);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==shipmentCancellation);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:916,pathVariants:954,registered:954,executable:954,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const uploadOrigin='view/admin-ts/src/api/uploadOrigin.ts';

@@ -21,3 +21,14 @@
 [一号通传输](../src/services/waybill/CrmebOnePassWaybillProvider.ts#L446)复用固定 HTTPS 主机、认证缓存和限时请求。认证前、实际查询发送前、向管理员返回结果前，分别以只读快照核对会话、权限和开关版本。外部请求期间不持有事务。目录响应最大 1 MiB，最多 500 家、每家 200 个模板、总计 2000 个。询价响应最大 32 KiB。不自动跟随重定向或重试，配置不完整返回业务码 503，服务商异常或回包无效返回 502。均不回显地址、凭据或上游原始错误。
 
 [合成 HTTP 测试](../test/admin-legacy-merchant-shipment-http.test.ts)核对实际方法、地址、表单、序号、禁用设置、撤权、输入边界、重定向和异常响应，核实未付订单金额、面单任务和支付事件不变。未访问真实服务商，未下单、取消寄件、开通服务或修改物流设置。
+
+## 取消平台商家寄件
+
+第 198 批接入 `POST /adminapi/order/shipment_cancel_order/:id`。第 1330 行指向 StoreOrder/shipmentCancelOrder。[签入的寄件 SDK](../audit/express-author-source-binding-20261026.json)内 Express.php 第 40、118–125 行明确 task_id、order_id 和 cancel_msg，特别注明其中的 order_id 是寄件平台的订单号。未取得旧多店版控制器体和回包样本。迁移端的路径 ID 使用商城订单主键，另传商城单号复核。版本、权限及回执是当前实现约定。
+
+- [订单详情页](../../view/admin-ts/src/components/AdminShipmentCancellation.vue)要求输入取消原因，展示服务商记录的扣费金额，再次输入商城单号才能提交。请求只收 JSON 的 order_no 与 cancel_msg。原因限 100 字。UUIDv4 请求号用于 Idempotency-Key，X-Admin-Confirmed 依次绑定 shipment-cancel、订单主键、preview 或版本、请求号。提交沿用原请求号并附 If-Match 版本。单独核实结果时使用 lookup，仅传 order_no，不会发送取消指令。
+- [服务](../src/services/admin/AdminShipmentCancellation.ts)要求平台超管或同时持有 shipment_cancel.manage、order.manage、waybill.manage。平台 config_shippment_open 必须唯一且开启。沿用平台自营订单及商品明细核权，仅允许已付、无拆单、无退款、未发货的普通自营备货快递订单。排除代履约、同城配送、电子面单和独立售后记录。拒绝重复寄件号、回调冲突及未处理事件。版本覆盖管理员、凭据版本、会话时限、原因、服务账号、配置及订单行版本、任务、寄件订单、运单、状态和金额。提交前重新完成检查。先在事务内锁定目标并提交派发记录，再进行外部写入。数据库事务不跨网络调用。
+- [一号通寄件列表](https://api.crmeb.com/docs/商家寄件/API/寄件订单列表.html)提供任务号、寄件订单号、快递单号、金额及当前状态。[客户端](../src/services/shipping/OnePassShipmentCancellation.ts)只查固定地址，要求一页最多 100 条内能够核对完整结果，三个标识必须一致且唯一。仅当状态为 0、1、2 才允许首次[取消寄件](https://api.crmeb.com/docs/商家寄件/API/取消寄件.html)。访问令牌、快递员信息及第三方原始响应不返回、不入日志。凭据使用既有 Worker 一号通绑定。
+- 派发回执按订单和任务绑定。服务商成功返回 accepted，明确返回业务码 400 记为 rejected，超时、非成功 HTTP 或无效信封记为 uncertain。原编号重放、页面重开、不同管理员查询都不得对同一任务再次派发。服务商列表状态 9 表示已提出取消，99 表示已取消。结果不明或已拒绝时需核实服务商记录，无法证明未发送时不补发。若提交派发记录后进程中断且服务商未收到请求，也需人工核实。
+- [既有寄件回调](../src/services/shipping/MerchantShipmentCallbackService.ts)按任务水位更新备货状态。页面分别显示服务商结果与回调是否到达。该入口不发货、不取消商城订单、不更改费用或发起退款。实际费用和退费由服务商结算。未改同城配送及电子面单入口。
+- [隔离回归](../test/admin-shipment-cancellation-http.test.ts)使用合成 JWT、PGlite 和网络替身，覆盖原文摘要、编号错配、状态与金额漂移、鉴权撤销、重复请求、日志失败、回执丢失及页面查询。未调用真实寄件或支付服务。

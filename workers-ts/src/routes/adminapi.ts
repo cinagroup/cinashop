@@ -838,6 +838,7 @@ adminapiRoutes.get("/order/info/:id", privateExactAdminRead, adminAuth, AdminLeg
 adminapiRoutes.get("/order/split_order/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.split);
 adminapiRoutes.get("/order/split_cart_info/:id", privateExactAdminRead, adminAuth, AdminLegacyOrderRead.splitCart);
 adminapiRoutes.get("/order/kuaidi_coms", privateExactAdminRead, adminAuth, AdminLegacyMerchantShipment.catalog);
+adminapiRoutes.post("/order/shipment_cancel_order/:id", privateExactAdminWrite, adminAuth, AdminLegacyMerchantShipment.cancel);
 adminapiRoutes.post("/order/price", privateExactAdminWrite, adminAuth, AdminLegacyMerchantShipment.price);
 adminapiRoutes.get("/serve/export_all", privateExactAdminRead, adminAuth, AdminServeExpress.companies);
 adminapiRoutes.get("/serve/export_temp", privateExactAdminRead, adminAuth, AdminServeExpress.templates);

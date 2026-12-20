@@ -55,6 +55,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/notify/sms/record', group: 'notification', key: 'sms_record.view', label: '查看短信发送时间和记录状态' },
   { path: '/adminapi/notify/sms/temp/create', group: 'notification', key: 'sms_application_form.view', label: '查看短信模板申请表' },
   { path: '/adminapi/order/kuaidi_coms', group: 'waybill', key: 'shipment_catalog.view', label: '查询商家寄件业务类型' },
+  { path: '/adminapi/order/shipment_cancel_order/:id', group: 'waybill', key: 'shipment_cancel.manage', label: '取消平台商家寄件', method: 'POST' },
   { path: '/adminapi/order/price', group: 'waybill', key: 'shipment_quote.view', label: '查询商家寄件金额', method: 'POST' },
   { path: '/adminapi/order/hand/batch_delivery', group: 'order', key: 'manual_dispatch.manage', label: '自营订单手动批量发货', method: 'GET' },
   { path: '/adminapi/supplier/order/hand/batch_delivery', group: 'order', key: 'supplier_manual_dispatch.manage', label: '代管供应商手动批量发货', method: 'GET' },
@@ -342,6 +343,7 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/order/shipment_cancel_order/:id', ['POST', 'shipment_cancel.manage']],
   ['/adminapi/order/price', ['POST', 'shipment_quote.view']],
   ['/adminapi/order/pay_offline/:id', ['POST', 'order_offline.manage']],
   ['/adminapi/supplier/order/pay_offline/:id', ['POST', 'supplier_order_offline.manage']],
