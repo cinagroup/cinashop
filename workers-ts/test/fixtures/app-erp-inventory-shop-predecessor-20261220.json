@@ -1,0 +1,42 @@
+[
+  {
+    "index": 3378,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "66773c224732a799c25ed16a83c95e5ee0d65f1e",
+    "predecessorTree": "ffb9a94a4b9af37c98ec2584f5edf605c9a51c77",
+    "checkpoint": {
+      "bytes": 10366,
+      "sha256": "f7d53fc59cb2742c655ff5abeb918d1c50c05f78f7669528a155f0f3214fc013",
+      "gitBlobSha1": "d7fe7f3cf39c70a8eaa51ae7fbd4554f884ad061"
+    },
+    "file": "workers-ts/src/services/erp/ErpProviderFacts.ts",
+    "current": {
+      "bytes": 10366,
+      "sha256": "f7d53fc59cb2742c655ff5abeb918d1c50c05f78f7669528a155f0f3214fc013",
+      "gitBlobSha1": "d7fe7f3cf39c70a8eaa51ae7fbd4554f884ad061"
+    },
+    "predecessor": {
+      "bytes": 9990,
+      "sha256": "c9f6289a4e22c36d6e089c96488c12ce181189c7cdafdfafddf3fa9a52c768ef",
+      "gitBlobSha1": "c71926125c46a22765e37484c8247561cfdf299e"
+    },
+    "inverseEdits": [
+      {
+        "offset": 3599,
+        "afterBytes": 440,
+        "beforeUtf8": "export function projectErpStocks(data:Record<string,unknown>,expectedCodes:readonly string[]):ErpObservedStock[]{\n"
+      },
+      {
+        "offset": 4324,
+        "afterBytes": 20,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8030,
+        "afterBytes": 214,
+        "beforeUtf8": "        stocks.push(...projectErpStocks(await this.provider.query('inventory',credentials,{sku_ids:selected.join(','),page_index:1,page_size:100,has_lock_qty:true},now()),selected));}\n"
+      }
+    ]
+  }
+]

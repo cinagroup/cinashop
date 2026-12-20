@@ -634,3 +634,40 @@ it('checks the complete stock ledger for a mixed batch and writes nothing for un
     expect(await f.db.select().from(storeProduct).where(eq(storeProduct.id,productId))).toMatchObject([{stock:18}]);
   });
 });
+
+it('rejects foreign inventory shop claims before mapping, including a mixed page and a replay', async () => {
+  const productId=80, codes=['SHOP-A','SHOP-B'];
+  await f.db.insert(storeProduct).values({id:productId,stock:2});
+  await f.db.insert(storeProductAttrValue).values(codes.map((code,i)=>({
+    id:80+i,productId,code,stock:1,sumStock:1,unique:'shop000'+i,
+  })));
+  await withConnection(async () => {
+    const provider=vi.mocked(ErpProviderClient.prototype.post);
+    const send=(page:Record<string,unknown>,last:Record<string,unknown>)=>{
+      provider.mockResolvedValueOnce({...page,has_next:false,inventorys:codes.map((sku_id,i)=>({
+        sku_id,qty:8,order_lock:2,ts:3,virtual_qty:0,purchase_qty:0,in_qty:0,return_qty:0,
+        lock_qty:0,customize_qty_1:0,customize_qty_2:0,customize_qty_3:0,...(i===1?last:{}),
+      }))});
+      return post('stock',{datas:codes.map(sku_id=>({shop_id:9,sku_id,qty:6}))});
+    };
+    const snapshot=async()=>({
+      receipts:await f.db.select().from(erpOperation).orderBy(erpOperation.id),
+      ledger:await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId,productId)).orderBy(storeProductStockRecord.id),
+      product:await f.db.select().from(storeProduct).where(eq(storeProduct.id,productId)),
+      skus:await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.productId,productId)).orderBy(storeProductAttrValue.id),
+    });
+    const before=await snapshot();
+    expect((await send({shop_id:9},{shop_id:99})).status).toBe(409);
+    expect((await send({shop_id:99},{shop_id:9})).status).toBe(409);
+    for(const shop_id of ['9',0,null])expect((await send({},{shop_id})).status).toBe(409);
+    expect(await snapshot()).toEqual(before);
+    expect((await send({shop_id:9},{shop_id:9})).status).toBe(200);
+    const done=await snapshot();
+    expect(done.ledger).toHaveLength(2);
+    expect(done.product).toMatchObject([{stock:12}]);
+    expect(done.receipts).toHaveLength(before.receipts.length+1);
+    expect((await send({},{shop_id:99})).status).toBe(409);
+    expect((await send({},{})).status).toBe(200);
+    expect(await snapshot()).toEqual(done);
+  });
+});

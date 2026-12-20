@@ -430,7 +430,19 @@ if(stockLedger.length!==2 || stockLedger.some((row,i)=>
  ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint))
  ||JSON.stringify(stockLedger[1].predecessor)!==JSON.stringify(stockTime[1].current))
  throw Error('App ERP inventory ledger scope differs');
-const erpMembers=immutable([erpReplay[0],erpReceipt,stockTime[0],...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
+const shopRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-inventory-shop-predecessor-20261220.json'));
+if(sha(shopRaw)!=='099e3d2a1510e5c51b5ceadce22ceb8eebe95b4a8d99675dc2bb5daa53217319')
+ throw Error('App ERP inventory shop proof differs');
+const shopRows=immutable(JSON.parse(decodeMembershipAuditBytes(shopRaw)) as typeof orderMembers);
+const inventoryShop=shopRows[0];
+if(shopRows.length!==1 || inventoryShop.index!==3378 || inventoryShop.chunkStart!==3360
+ ||inventoryShop.file!==erpReceipt.file ||inventoryShop.chunkEntriesSha256!==erpReceipt.chunkEntriesSha256
+ ||inventoryShop.predecessorCommit!=='66773c224732a799c25ed16a83c95e5ee0d65f1e'
+ ||inventoryShop.predecessorTree!=='ffb9a94a4b9af37c98ec2584f5edf605c9a51c77'
+ ||JSON.stringify(inventoryShop.current)!==JSON.stringify(inventoryShop.checkpoint)
+ ||JSON.stringify(inventoryShop.predecessor)!==JSON.stringify(erpReceipt.current))
+ throw Error('App ERP inventory shop scope differs');
+const erpMembers=immutable([erpReplay[0],inventoryShop,stockTime[0],...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -518,6 +530,7 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
    throw Error('App ERP inventory reader scope differs');
   return applyObservedInverse(predecessor,stockReader,'ERP inventory reader');
  }
+ if(row===inventoryShop)return projectObservedByteEdits(predecessor,erpReceipt,'ERP inventory shop');
  if(row===erpReceipt){
   const replay=applyObservedInverse(predecessor,erpReplay[1],'ERP receipt');
   return applyObservedInverse(replay,erpOriginal[2],'ERP provider facts');

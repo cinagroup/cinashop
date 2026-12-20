@@ -39,9 +39,16 @@ export function projectErpOrders(data:Record<string,unknown>,expectedOrderId:str
   });
   if(new Set(rows.map(row=>row.providerOrderId)).size!==rows.length)throw unavailable();return rows.sort((a,b)=>a.providerOrderId-b.providerOrderId);
 }
-export function projectErpStocks(data:Record<string,unknown>,expectedCodes:readonly string[]):ErpObservedStock[]{
+export function projectErpStocks(data:Record<string,unknown>,expectedCodes:readonly string[],shopId:number):ErpObservedStock[]{
+  // Inventory is scoped by the default connection binding. A supplied shop
+  // must corroborate it, without changing receipt identity for older replies.
+  function checkShop(value:Record<string,unknown>){
+    if(Object.hasOwn(value,'shop_id') && value.shop_id!==shopId)throw mismatch();
+  }
+  checkShop(data);
   if(data.has_next!==false)throw unavailable();const rows=boundedRows(data.inventorys,100).map(value=>{
     const row=erpObject(value),code=erpText(row.sku_id,'ERP SKU',50),quantity=erpInteger(row.qty,'ERP 实物库存',0),orderLock=erpInteger(row.order_lock,'ERP 订单锁库存',0);
+    checkShop(row);
     if(!expectedCodes.includes(code))throw unavailable();
     const extras:Record<string,number|null>={};
     for(const key of ['virtual_qty','purchase_qty','in_qty','return_qty','lock_qty','customize_qty_1','customize_qty_2','customize_qty_3']){
@@ -91,7 +98,7 @@ export class ErpProviderFactsService {
       erpBinding(snapshot.connection,snapshot.config.defaultShopId,0,0);
       const codes=[...new Set(input.items.map(item=>item.code))],stocks:ErpObservedStock[]=[];
       for(let offset=0;offset<codes.length;offset+=100){const selected=codes.slice(offset,offset+100);
-        stocks.push(...projectErpStocks(await this.provider.query('inventory',credentials,{sku_ids:selected.join(','),page_index:1,page_size:100,has_lock_qty:true},now()),selected));}
+        stocks.push(...projectErpStocks(await this.provider.query('inventory',credentials,{sku_ids:selected.join(','),page_index:1,page_size:100,has_lock_qty:true},now()),selected,snapshot.config.defaultShopId));}
       return {observedAt,stocks};
     }
     const allowed=new Set(snapshot.connection.bindings.map(binding=>binding.providerShopId));
