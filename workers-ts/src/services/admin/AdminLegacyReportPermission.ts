@@ -127,6 +127,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/user/del_level/:id', group: 'user', key: 'user_level_remove.manage', label: '清除用户普通会员等级及经验', method: 'DELETE' },
   { path: '/adminapi/user/batch_process', group: 'user', key: 'user_batch.manage', label: '按明确名单批量处理平台用户' },
   { path: '/adminapi/user/user/syncUsers', group: 'user', key: 'wechat_user_sync.manage', label: '同步公众号用户', method: 'GET' },
+  { path: '/adminapi/user/user/:id', group: 'user', key: 'user_removal.manage', label: '撤销未使用的平台建档用户', method: 'DELETE' },
   { path: '/adminapi/user/user/create', group: 'user', key: 'user_registration.manage', label: '建立平台普通用户档案' },
   { path: '/adminapi/marketing/coupon/user/grant', group: 'coupon', key: 'user_coupon_grant.manage', label: '向指定平台用户赠券' },
   { path: '/adminapi/user/save_give_level_time/:id', group: 'paid_membership', key: 'membership_duration.manage', label: '赠送付费会员时长' },
@@ -1010,6 +1011,7 @@ export function legacyReportPermission(method: string, path: string): string | n
     if (!create && (!/^[1-9][0-9]{0,9}$/u.test(id) || Number(id) > 2_147_483_647)) return null;
   }
   if (method.toUpperCase() === 'DELETE') {
+    if (key === '/adminapi/user/user/:id') return 'user_removal.manage';
     if (key === '/adminapi/app/routine/:id') return 'routine_template_delete.manage';
     if (key === '/adminapi/app/wechat/template/:id') return 'wechat_template_delete.manage';
   }

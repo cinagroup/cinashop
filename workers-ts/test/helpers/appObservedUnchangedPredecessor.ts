@@ -388,7 +388,7 @@ if(workMembers.length!==workScope.length || workMembers.some((row,i)=>
    }:row.current)!==JSON.stringify(row.checkpoint)))throw Error('App customer work scope differs');
 const cancelRows=immutable([...cancelSource,...workMembers]);
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='230e7779d6faf188f23613ec3fe1b7c21143320d73b398787e8529ecf1a8f4c3')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='cfecccb71e1f8efc14671428c96f2501d2fd33cb5b1b44b29fe120d564314ac7')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });

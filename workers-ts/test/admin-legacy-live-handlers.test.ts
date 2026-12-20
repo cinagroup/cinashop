@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(608);
+  expect(additions).toHaveLength(609);
+  const removeUser = 'DELETE /adminapi/user/user/:id';
+  expect(ledger.surfaces.admin.addedExecutable[removeUser]).toBe('AdminUserRemoval.remove');
+  const beforeRemoval = additions.filter(([key]) => key !== removeUser);
+  expect(beforeRemoval).toHaveLength(608);
   const purge = 'DELETE /adminapi/product/product/thorough/:id';
   expect(ledger.surfaces.admin.addedExecutable[purge]).toBe('AdminProductPurge.thorough');
-  const beforePurge = additions.filter(([key]) => key !== purge);
+  const beforePurge = beforeRemoval.filter(([key]) => key !== purge);
   expect(beforePurge).toHaveLength(607);
   const cancelForm = 'GET /adminapi/order/delivery_order/cancelForm/:id';
   expect(ledger.surfaces.admin.addedExecutable[cancelForm]).toBe('AdminCityCancelForm.form');

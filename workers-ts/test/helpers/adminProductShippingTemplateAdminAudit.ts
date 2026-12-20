@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(live: Buffer): Buffer {
   verifyMembershipImage(live, {
-    bytes: 950486, sha256: 'e7bd1ff2c1d118b37bd33a4746bd59df996c7d60b9a0061b295ae0ed249d8b97',
-    gitBlobSha1: 'c368ff03451f3dda20e5b480f6d0810cafedb512',
+    bytes: 951120, sha256: 'b476f8eac0470fc40c92a2dd2678286217e60eea3a28000274be107a26113849',
+    gitBlobSha1: '9f2d873b1203fb802a1a5d7324e408aab4c91b9b',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -88,10 +88,19 @@ export function restoreConsumerRouteReport(live: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 950486, sha256: '8dc6a19a33e4da62fe66a1911b08f802ed9ee2c2e1f3e2a619153c88bf0cae33',
-    gitBlobSha1: 'b7bdf1f0fb4a0ce40446a1fc9833a735cbc80e54',
+    bytes: 951120, sha256: '4b38d21d1486ad5199ce888d11c97d26181e181ae5340be043f2d9dcf49e2663',
+    gitBlobSha1: 'b08e58b9f6a1cab563b15a1b740a86fa9e6efef2',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const removalClient = 'view/admin-ts/src/api/userRemoval.ts';
+  const removalCalls = report.calls.filter(row => row.source === removalClient);
+  if (removalCalls.length !== 1 || removalCalls[0].method !== 'DELETE' || removalCalls[0].path !== '/user/user/:param'
+    || removalCalls[0].matchedRoute !== '/user/user/:id' || removalCalls[0].matchedHandler !== 'AdminUserRemoval.remove'
+    || removalCalls[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === removalClient).length !== 1)
+    throw Error('User removal caller differs');
+  report.calls = report.calls.filter(row => row.source !== removalClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== removalClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const productPurgeClient = 'view/admin-ts/src/api/productPurge.ts';
   const deletes = report.calls.filter(row => row.source === productPurgeClient);
   if (deletes.length !== 1 || deletes[0].method !== 'DELETE' || deletes[0].path !== '/product/product/thorough/:param'

@@ -2,7 +2,7 @@
 
 第四十二批接入[用户批量操作](admin-user-legacy-assignments.md#按明确名单批量操作)。类型 1、2 仅接受单人，类型 3 接受指定名单，类型 4、5 按预览版本替换，不支持筛选全选。
 
-第四十一批接入[普通用户建档](admin-legacy-user-create.md)的表单及资源提交。仅在无需代领注册赠礼时建档。第一百零三批根据第 2197 行的添加用户声明补入[独立的 save_info 表单和提交](admin-legacy-user-create.md#独立建档表单)。用户删除仍待核。
+第四十一批接入[普通用户建档](admin-legacy-user-create.md)的表单及资源提交。仅在无需代领注册赠礼时建档。第一百零三批根据第 2197 行的添加用户声明补入[独立的 save_info 表单和提交](admin-legacy-user-create.md#独立建档表单)。第二百零八批接入[撤销未使用的平台用户档案](#撤销未使用的平台用户档案)。有使用记录的账号仍不支持删除。
 
 第四十批接入[指定用户赠券](admin-legacy-coupon-grant.md)。第 979 行只向明确选中的用户发放独立的普通通用赠送券，复用现有发行与领取记录查询。
 
@@ -44,7 +44,7 @@
 | 行 | 方法与路径 | 已证实范围与缺项 |
 |---|---|---|
 | 2195 | POST `batch_process` | 旧列表有批量分组、标签、等级、赠券等功能。[移动端更新](../src/services/admin/AdminMobileUserService.ts#L156)规定类型 1 至 5，前两种只收单用户，另有时长与赠券回执。桌面 `batchProcess` 的类型编号、全选筛选及排除集、逐域权限和重试范围均待核。 |
-| 2197、2324 | POST `user/save`、POST `user`、PUT `user/:id`、DELETE `user/:id` | 前者为 `save_info`，其余为资源路由。[现有编辑](../src/controllers/api/v1/AdminCrudController.ts#L754)只处理部分基础字段及关系。需区分开户与资料更新，核实账号与手机号唯一性、凭据、可写范围、注销方式及关联订单、钱包与历史的保留要求。 |
+| 2197、2324 | POST `user/save`、POST `user`、PUT `user/:id`、DELETE `user/:id` | 前者为 `save_info`，其余为资源路由。[现有编辑](../src/controllers/api/v1/AdminCrudController.ts#L754)只处理部分基础字段及关系。第 208 批仅允许[撤销未使用的平台用户档案](#撤销未使用的平台用户档案)，保留订单、钱包及操作历史。普通已使用账号的注销合同仍待核。 |
 | 2199、2201 | GET `user/syncUsers`、GET `user/type_header` | 同步目标为 `syncWechatUsers`，第一百八十六批接入[公众号用户同步](#公众号用户同步)。表头统计需明确用户来源、时间和删除筛选及各项计数，现有目录筛选选项不足以确定数字。 |
 | 2203、2205、2207、2209、2211 | GET `give_level/:id`、PUT `save_give_level/:id`、GET `give_level_time/:id`、PUT `save_give_level_time/:id`、DELETE `del_level/:id` | [普通等级](php-ts-level-author-20261026.md)、[收费会员运营](admin-legacy-membership-20261211.md)和[权益内容](admin-membership-right-legacy-write-contract.md)分域。已接权益文案编辑不包含个人授予。待核 ID 对应用户还是授予记录、等级来源、时长起点、永久会员、扣减或撤销、订单与历史记录、缓存失效和逐项权限。 |
 | 2213、2320、2322、2324 | GET `edit_other/:id`、GET 与 POST `user/extend_info/:id`、GET `user/create`、GET `user/:id/edit` | [账户调整](admin-user-legacy-account.md)有严格金额、积分和幂等约束。旧表单展示余额、积分或时长的范围、动态字段来源、输入类型、校验与提交动作待核。不能把含联系方式、密码摘要或完整扩展资料的用户行传给动态表单。 |
@@ -197,3 +197,13 @@
 - 只读预览按七个集合计算版本，绑定账号会话、权限、请求号、完整内容及行版本。提交重新核权，先取得砍价来源、规格分配、商品写入和 ERP 配置锁，随后以 NOWAIT 表锁排除并发引用。每个集合最多一万行。只清理基础属性、属性结果、基础规格、基础详情、商品分类等关联、商品附赠券配置和主记录。按行数和内容摘要核对删除结果。保留同号活动数据、其他商品、共享媒体及历史记录。写入独立回执和系统日志，回读、延迟约束或权限复核失败均回滚。
 - [独立安装脚本](../src/migrations/adminProductPurge.ts)须由有权锁定相关表且与运行时隔离的所有者在单个事务内安装。运行角色需要专用模式 USAGE、fence() 的 EXECUTE、回执表 SELECT 和 INSERT、七张清理表 SELECT 和 DELETE、引用表 SELECT，以及既有管理权限和日志写入权限。不可授予专用模式 CREATE 或回执改写、删除和清空权限。固定无参函数只在提交时锁定清理表和引用表，持锁期间短暂影响其他写入。未接入启动安装。
 - [合成测试](../test/admin-product-purge-http.test.ts)使用隔离数据库、受限角色及真实 JWT。未在业务数据库执行安装或删除，未取得原生 PG16 并发验证。
+
+## 撤销未使用的平台用户档案
+
+签入的 Admin 路由第 2324 行定义 user 资源。第 208 批接入 DELETE `/adminapi/user/user/:id`，范围限定为[两条后台建档入口](admin-legacy-user-create.md)建立、至今未改动且无业务关联的普通 H5 用户。旧删除控制器的完整处理范围仍缺证据。此操作不处理消费者注销、已使用账号或批量清理。
+
+1. [后台用户列表](../../view/admin-ts/src/pages/user/UserList.vue)提供撤销操作。仅平台管理员可用，非超级管理员须同时拥有 user.manage、user_registration.manage 和 user_removal.manage。旧数字菜单和原有编辑授权不会授予撤销权限。
+2. [调用端](../../view/admin-ts/src/api/userRemoval.ts)使用空正文、规范正整数 UID、UUID v4 Idempotency-Key 和 X-Admin-Confirmed。首次以 `user-removal:UID:preview:请求号` 只读预览，核对昵称、手机号末四位和建档时间。输入完整 UID 后用版本摘要替换 preview，同时以带引号的 If-Match 提交。响应丢失时只重试原请求。
+3. [服务](../src/services/admin/AdminUserRemoval.ts)核验用户、社区身份和原建档日志具有相同创建事务号，核对两张表完整字段、初始余额和注册值。旧档案、缺日志、同号冲突、使用记录或订单、客服转接、支付、资金流水、访问历史、权益等关联均阻断。预览与确认之间的账号、授权或身份变化使确认失效。
+4. 确认事务取得手机号目录锁和固定表锁，再次核验。停用两条身份、软删除并清空昵称、账号及手机号，替换原密码值，保留 UID 和历史。回执绑定操作者、会话、请求号和撤销结果，独立保留。审计或终态核对失败则回滚。不能用旧建档回执取回已删除的 UID。
+5. [可选安装 SQL](../src/migrations/adminUserRemoval.ts)需由专用所有者在事务内安装，运行角色仅获该模式 USAGE、固定加锁函数 EXECUTE 和回执 SELECT、INSERT，另须能读取用户、社区身份和日志，检查关联表只需所用的关联列，例如资金流水和访问历史仅需 SELECT(uid)。须具备限定列更新与日志写入权限。前提不满足返回不可用。[合成 HTTP 测试](../test/admin-user-removal-http.test.ts)覆盖受限角色和前端重试。本批未对真实库执行安装。

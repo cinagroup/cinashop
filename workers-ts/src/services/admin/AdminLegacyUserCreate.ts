@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { and, eq, getTableColumns, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import type { Container, DbClient } from '@/lib/di';
 import { communityUser as community, systemConfig as config, systemLog, user } from '@/models/schema';
@@ -101,6 +101,11 @@ export async function createUser(container: Container, actor: AdminAuthorityActo
     authorize(live);
     const prior = await receipt(tx);
     if (prior) {
+      // A removed registration may have released its phone to a new UID.
+      // Never present the historical receipt as a current account.
+      const [active] = await tx.select({uid:user.uid}).from(user).where(and(eq(user.uid,prior),
+        eq(user.isDel,0),isNull(user.deleteTime),eq(user.phone,phone),eq(user.account,phone))).for('share',{noWait:true});
+      if (!active) throw conflict();
       await assertAdminLegacyProductReadDeadline(tx, actor);
       return { uid: prior, replayed: true };
     }

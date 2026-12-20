@@ -16,3 +16,7 @@
 1. 有两项建档权的平台管理员请求 GET `/adminapi/user/user/create?target=save_info`。该选择参数是本次适配约定。无参请求保留原表单、地址与版本算法。新表单的 action 为 user/user/save，方法 POST。其他参数、重复 target、租户头均被拒绝。
 2. 以 JSON 提交 request_id、revision、phone 和 nickname，正文不能改写目标。新表单的版本与收据均绑定独立用途，收据还校验管理员、凭据版本和期限。两入口不能交换表单或复用收据。原资源建档的收据继续有效。新回执路径为 /user/user/save/request/ 加请求号，保留 uid 和 replayed 响应。
 3. [写服务](../src/services/admin/AdminLegacyUserCreate.ts)共用身份唯一性保护和两表建档事务。权限变化、注册赠礼、配置变化、同手机号和审计丢失不能留下部分用户记录。[合成 HTTP 测试](../test/admin-legacy-user-create-http.test.ts)覆盖上述拒绝、回滚、跨入口版本和同入口重试，不发送短信。
+
+## 撤销后的请求重放
+
+两条入口均在建档回执匹配后，以共享行锁核验原 UID 未删除且账号与手机号仍对应本次请求。若已经[撤销建档](admin-pending-growth-evidence.md#撤销未使用的平台用户档案)，即使手机号已由另一账号重新注册，原请求也返回 409，既不恢复旧档案，也不把新 UID 交给旧请求。

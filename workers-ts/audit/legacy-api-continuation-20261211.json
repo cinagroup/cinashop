@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c04f8b7cbf041874906ad7b6e196baa508f5f398b845a2f561f98f3ce4c471d7",
+  "adminRoutesSha256": "66875c95667f2f3cd20cc0b9abfa64e51ac00cb35465feabce576c4bf1972a0b",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3757,
-    "matched": 1800,
-    "executableMatched": 1779,
+    "ts": 3758,
+    "matched": 1801,
+    "executableMatched": 1780,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 88
+    "actionableMissing": 87
   },
   "adminClient": {
-    "callSites": 927,
-    "pathVariants": 965,
-    "registered": 965,
-    "executable": 965,
+    "callSites": 928,
+    "pathVariants": 966,
+    "registered": 966,
+    "executable": 966,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -95,12 +95,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1815,
-        "matched": 1078,
-        "executableMatched": 1063,
+        "ts": 1816,
+        "matched": 1079,
+        "executableMatched": 1064,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 75
+        "actionableMissing": 74
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -154,6 +154,7 @@
         "DELETE /adminapi/system/form/del/:id": "AdminLegacySystemForm.remove",
         "DELETE /adminapi/user/del_level/:id": "AdminLegacyUserLevelGrant.remove",
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
+        "DELETE /adminapi/user/user/:id": "AdminUserRemoval.remove",
         "DELETE /adminapi/work/channel/cate/:id": "AdminWorkCategory.remove",
         "DELETE /adminapi/work/channel/code/:id": "AdminWorkHistory.archive",
         "DELETE /adminapi/work/group_template_chat/:id": "AdminWorkTemplateHistory.remove",
@@ -737,7 +738,6 @@
         "PUT /adminapi/work/welcome/:id"
       ],
       "actionableRemaining": [
-        "DELETE /adminapi/user/user/:id",
         "DELETE /adminapi/user/user_level/delete_task/:id",
         "GET /adminapi/agent/promoter/mode/:type",
         "GET /adminapi/app/wechat/kefu/login/:id",
@@ -841,7 +841,6 @@
           "POST /adminapi/system/timer/update/:id"
         ],
         "admin-pending-growth-evidence.md": [
-          "DELETE /adminapi/user/user/:id",
           "GET /adminapi/agent/promoter/mode/:type",
           "POST /adminapi/product/import_erp_product"
         ],

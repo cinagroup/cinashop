@@ -771,6 +771,10 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'GET' && row.path === deleteTimer)).toMatchObject({ line:2157, target:'v1.system.SystemTimer/delete' });
   expect(lines[2156].trim()).toBe("Route::get('timer/del/:id', 'v1.system.SystemTimer/delete')->option(['real_name' => '定时任务删除']);");
   expect(snapshot.surfaces.admin.addedExecutable['GET ' + deleteTimer]).toBe('AdminLegacyTimerDeletion.remove');
+  const removalPath = '/adminapi/user/user/:id';
+  expect(routes.admin.find(row => row.method === 'DELETE' && row.path === removalPath)).toMatchObject({line:2324,target:'v1.user.user'});
+  expect(lines[2323]).toContain("Route::resource('user', 'v1.user.user')");
+  expect(snapshot.surfaces.admin.addedExecutable['DELETE '+removalPath]).toBe('AdminUserRemoval.remove');
   const purge = '/adminapi/product/product/thorough/:id';
   expect(routes.admin.find(row => row.method === 'DELETE' && row.path === purge)).toMatchObject({line:1513,target:'v1.product.StoreProduct/thoroughDelete'});
   expect(lines[1512]).toContain("Route::delete('product/thorough/:id', 'v1.product.StoreProduct/thoroughDelete')");

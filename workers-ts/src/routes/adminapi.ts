@@ -997,6 +997,8 @@ adminapiRoutes.put("/user/save_give_level/:id", privateExactAdminWrite, adminAut
 adminapiRoutes.get("/user/user/extend_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.choices);
 adminapiRoutes.post("/user/user/extend_info/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.saveChoices);
 adminapiRoutes.get("/user/user/:id/edit", privateExactAdminRead, adminAuth, AdminLegacyUserProfile.edit);
+import * as AdminUserRemoval from '@/controllers/api/v1/AdminUserRemovalController';
+adminapiRoutes.delete("/user/user/:id", privateExactAdminWrite, adminAuth, AdminUserRemoval.remove);
 adminapiRoutes.put("/user/user/:id", privateExactAdminWrite, adminAuth, AdminLegacyUserProfile.update);
 adminapiRoutes.get("/user/user/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.detail);
 adminapiRoutes.get("/user/one_info/:id", privateExactAdminRead, adminAuth, AdminLegacyUserRead.one);

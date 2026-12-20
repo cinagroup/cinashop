@@ -110,13 +110,17 @@ it('preserves the read-only directory and legacy menu inheritance while requirin
     }
     expect(requiredAdminPermission('PUT', base + suffix)).toBe(manage);
     expect(requiredAdminPermission('PUT', base + suffix + '/edit')).toBeNull();
-    expect(requiredAdminPermission('DELETE', base + suffix)).toBeNull();
+    expect(requiredAdminPermission('DELETE', base + suffix)).toBe('user_removal.manage');
+    expect(requiredAdminPermission('DELETE', base + suffix + '/edit')).toBeNull();
   }
   const before = await snapshot(), { input } = await form(1, numericManage);
   for (const role of [null, 'customer', numericView, view, other]) {
     const expected = role === null ? ApiErrorCode.ERR_LOGIN : role === 'customer' ? ApiErrorCode.ERR_BANNED : ApiErrorCode.ERR_AUTH;
     expect((await send(edit, role, 'GET')).status, String(role)).toBe(expected);
     expect((await put(input, update, role)).status, String(role)).toBe(expected);
+  }
+  for (const role of [numericView, numericManage, view, manage]) {
+    expect((await send(base + '1', role, 'DELETE')).status, role).toBe(ApiErrorCode.ERR_AUTH);
   }
   expect((await put(input, update, numericManage)).status).toBe(200);
   expect((await f.request('/api/admin/user/user/1/edit', manage)).status).toBe(404);

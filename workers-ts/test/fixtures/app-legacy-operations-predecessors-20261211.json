@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 6347,
-        "sha256": "323181db3d8d0a621e810d8224df04e37bf08a0f7b6bb1f3b7f3c0cc52c3415e",
-        "gitBlobSha1": "32ffa2887bdaa1c14fa14ef52676c88c14b5bfcf"
+        "bytes": 6402,
+        "sha256": "b2b85aa4aa26e1cd12bdfa8a6c6a605ca4a234acb3a9b251f010194f77075285",
+        "gitBlobSha1": "74027146c90e4370de889eb4e76d6848eaa8a051"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 4112,
+          "afterBytes": 4167,
           "beforeUtf8": ""
         },
         {
-          "offset": 4546,
+          "offset": 4601,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 4767,
+          "offset": 4822,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 4849,
+          "offset": 4904,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -785,9 +785,9 @@
       "chunkEntriesSha256": "454ec03dcc0e51b623a3a3ab5896c227d945ec382f28cc0e66c56e005a56fbac",
       "file": "view/admin-ts/src/pages/user/UserList.vue",
       "current": {
-        "bytes": 28405,
-        "sha256": "873578097088b515b90988684c1937965071cd2967d64cc7a7e19e2e05469ff0",
-        "gitBlobSha1": "177079b3eb325f5d6487764e36cca69d1d452016"
+        "bytes": 28833,
+        "sha256": "d896b661b120e5ce96ac1940d88d9cc6e6b90ff6b4f5e1bc8c5f012c47a998c1",
+        "gitBlobSha1": "65cf64e0908a116dd1c3bcd5122860ced5e35ea8"
       },
       "predecessor": {
         "bytes": 28070,
@@ -801,8 +801,13 @@
           "beforeUtf8": ""
         },
         {
-          "offset": 13308,
-          "afterBytes": 70,
+          "offset": 8982,
+          "afterBytes": 747,
+          "beforeUtf8": "            <el-table-column label=\"操作\" :width=\"owner.canManage.value ? 175 : 95\" fixed=\"right\"><template #default=\"{ row }\"><el-button link type=\"primary\" @click=\"showDetail(row)\">详情</el-button><el-button v-if=\"owner.canManage.value\" link type=\"primary\" :disabled=\"moneyDialog.loading\" @click=\"adjustMoney(row)\">调整余额</el-button></template></el-table-column>\n"
+        },
+        {
+          "offset": 13680,
+          "afterBytes": 126,
           "beforeUtf8": ""
         }
       ],

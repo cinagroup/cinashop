@@ -6,7 +6,7 @@ import {readMainMergePredecessor as readFileSync} from './helpers/migrationMerge
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe,expect,it } from 'vitest';
-import { buildAdminFrontendApiAuditReport } from './helpers/migrationMergeMainReport';
+import { buildAdminFrontendApiAuditReport } from './helpers/migrationMergeMainReplay';
 import { applyEditorialAuthorReport } from './helpers/diyEditorialAuthorSourceBindingMain';
 import { applyCommerceAuthorReport } from './helpers/diyCommerceAuthorSourceBinding';
 import { applyCommunityAuthorReport } from './helpers/diyCommunityAuthorSourceBindingMain';
