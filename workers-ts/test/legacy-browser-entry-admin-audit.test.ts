@@ -309,7 +309,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('b3e9cf220cf54d720b5c2170724353386be2112e83984bf21c48e61cbb4fdb04');
+  expect(sha(prior)).toBe('f63f9b10a5f8252398e0842067efd3a15e27c34ad07121df0240c4112a2d759e');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -323,6 +323,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:927,pathVariants:965,registered:965,executable:965,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const purge='view/admin-ts/src/api/productPurge.ts';
+  expect(current.frontendSources.filter(row=>row.file===purge)).toStrictEqual([
+    {file:purge,sha256:sha(readFileSync(resolve(root,purge)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===purge)).toStrictEqual([{
+    source:purge,line:23,method:'DELETE',path:'/product/product/thorough/:param',registered:true,
+    matchedRoute:'/product/product/thorough/:id',matchedHandler:'AdminProductPurge.thorough',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==purge);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==purge);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:926,pathVariants:964,registered:964,executable:964,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const reasons='view/admin-ts/src/api/cityCancelForm.ts';

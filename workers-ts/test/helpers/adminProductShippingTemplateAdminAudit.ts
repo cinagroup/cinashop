@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(live: Buffer): Buffer {
   verifyMembershipImage(live, {
-    bytes: 949798, sha256: '3a672d922d375e12a5dc1ee1933b34906df88658093f2b322f1077acce12267e',
-    gitBlobSha1: 'd434881e218f61556a5856cf6b5dd20d06275880',
+    bytes: 950486, sha256: 'e7bd1ff2c1d118b37bd33a4746bd59df996c7d60b9a0061b295ae0ed249d8b97',
+    gitBlobSha1: 'c368ff03451f3dda20e5b480f6d0810cafedb512',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -88,10 +88,19 @@ export function restoreConsumerRouteReport(live: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 949798, sha256: '5e686ba2fe9dc44694a65cc84da6e3b552f665e83daca1d9c2e6aacf709c8147',
-    gitBlobSha1: '93fa235f3f9c107d25bd9ecf6cfd7b3edfb97b9f',
+    bytes: 950486, sha256: '8dc6a19a33e4da62fe66a1911b08f802ed9ee2c2e1f3e2a619153c88bf0cae33',
+    gitBlobSha1: 'b7bdf1f0fb4a0ce40446a1fc9833a735cbc80e54',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const productPurgeClient = 'view/admin-ts/src/api/productPurge.ts';
+  const deletes = report.calls.filter(row => row.source === productPurgeClient);
+  if (deletes.length !== 1 || deletes[0].method !== 'DELETE' || deletes[0].path !== '/product/product/thorough/:param'
+    || deletes[0].matchedRoute !== '/product/product/thorough/:id' || deletes[0].matchedHandler !== 'AdminProductPurge.thorough'
+    || deletes[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === productPurgeClient).length !== 1)
+    throw Error('Product purge caller differs');
+  report.calls = report.calls.filter(row => row.source !== productPurgeClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== productPurgeClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const reasons = 'view/admin-ts/src/api/cityCancelForm.ts';
   const forms = report.calls.filter(row => row.source === reasons);
   if (forms.length !== 1 || forms[0].method !== 'GET' || forms[0].path !== '/order/delivery_order/cancelForm/:param'

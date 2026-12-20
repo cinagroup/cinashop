@@ -93,7 +93,7 @@
 | 1493、1610 | PUT `category/set_category/:id`、GET `label_cate/:id` | 第 106 批按[分类快捷编辑](admin-product-category-catalog-20261013.md#platform-category-quick-edit)接入版本化的单字段修改。第 108 批按已冻结的资源声明及目录字段补入[商品标签分组详情](admin-product-label-catalog-20261013.md#商品标签分组详情)。继承方法的原始响应仍未确认。 |
 | 1499 | POST `import_erp_product` | [旧控制器](#商品导入与清理的证据边界)读取 A 列 SPU 并去重，实际派发已注释。缺可执行的同步及失败重试合同。 |
 | 1507 | GET `product/attrs/:id/:type` | [库存合同](php-ts-admin-stock-migration-20261015.md#L9)与[调用夹具](../test/fixtures/php-admin-source/src/api/product.js#L547)只证明单 ID 的普通 SKU。带类型目标为 `get_attrs`，类型域、活动身份和可见字段未明，不能忽略路径类型。 |
-| 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。[旧清理入口](#商品导入与清理的证据边界)只允许回收站商品，引用约束、历史保留和级联范围仍缺。第 107 批接入[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)，其他快捷变更字段仍缺依据。 |
+| 1513、1519 | DELETE `product/thorough/:id`、PUT `product/set_product/:id` | [回收服务](../src/services/admin/AdminProductRecycleService.ts#L50)只处理回收与恢复。第 207 批按[彻底删除回收站自营商品](#彻底删除回收站自营商品)接入无业务引用的普通商品。第 107 批接入[单商品排序](admin-legacy-product-selection-20261211.md#商品快速编辑排序)，其他快捷变更字段仍缺依据。 |
 | 1543、1545、1547、1549 | GET `copy_config`，POST `crawl`、`copy`、`crawl/save` | [前端夹具](../test/fixtures/php-admin-source/src/api/product.js#L237)表明涉及第三方商品获取和提交。[本地复制](../src/services/admin/AdminProductCopy.ts)验证内部来源商品和归属。第 119 批已接入[平台采集接口选择](admin-legacy-product-copy-config.md)。第 160 批接入[一号通商品采集](admin-legacy-product-copy-config.md#一号通商品采集)。第 161 批接入[采集商品保存](admin-legacy-product-copy-config.md#采集商品保存)，使用已验证预览和平台素材新建下架商品。第 185 批接入[采集预览](admin-legacy-product-copy-config.md#采集预览与商品列表)，沿用一号通，原始 PHP 报文仍未取得。99Api 未接入。 |
 | 1567、1569、1571 | GET `product/get_temp_keys`、`product/check_activity/:id`、`product/import_card` | 已接入[活动检查](../src/routes/adminapi.ts#L523)及[商品卡密文件读取](#商品卡密文件读取)。[上传及活动包装](../test/fixtures/php-admin-source/src/api/product.js#L351)和[导入包装](../test/fixtures/php-admin-source/src/api/product.js#L617)可与[旧控制器](#商品导入与清理的证据边界)对照。[视频上传凭证](product-video-temporary-keys.md)已接入当前分片服务。 |
 
@@ -157,7 +157,7 @@
 
 ## 商品导入与清理的证据边界
 
-[后台商品控制器原文](../audit/product-rule-author-source-binding-20261026.json#L70)和[逐项核对](../test/admin-product-import-source.test.ts)提供了四个入口的处理步骤。控制器属于平台后台，不能推断供应商的授权。其中卡密文件读取已接入，其他三项仍待补。
+[后台商品控制器原文](../audit/product-rule-author-source-binding-20261026.json#L70)和[逐项核对](../test/admin-product-import-source.test.ts)提供了四个入口的处理步骤。控制器属于平台后台，不能推断供应商的授权。以下保留最初核查记录。现已接入卡密文件读取、视频临时凭据和受限的平台商品清理，ERP 导入仍待补。
 
 - 第 700–704 行的 getTempKeys 将工作委派给 UploadService。没有提供方、允许操作、对象前缀或有效期，不在 GET 返回长期密钥。
 - 第 764–774 行的 import_card 接收 file，交给 readProductCardExcel 读取第 2 行起的数据并返回结果。没有直接入库。现行[两列模板](../src/controllers/api/v1/AdminLegacyProductExportController.ts#L15)可证明卡号可空、卡密必填和文本格式，[现有库存服务](../src/services/product/VirtualProductInventoryService.ts#L170)记录了旧编辑器的 key、value 行格式。原解析器的逐行错误及其他工作簿格式尚未证实。
@@ -186,3 +186,14 @@
 - 对未绑定身份，本次为回调预留一天，关注不足一天计入跳过，可稍后重扫。历史关注者可以批量建立无手机号、随机登录凭据的公众号账号、社区档案和微信绑定。不接收外部昵称、头像、手机号或密码。沿用[管理员建档](../src/services/admin/AdminLegacyUserCreate.ts)的新人和等级激活设置。若注册赠礼生效，含新建账号的整批拒绝，不能代用户领奖或跳过监听后直接建档。
 - [回执](../src/services/admin/AdminFollowerSyncReceipt.ts)随建档事务写入。成功返回请求号、下一批请求号、是否重放、本批扫描、新增、更新、已一致、跳过、累计核对和总人数。前一批位置和微信游标封存在服务端，绑定凭据版本、操作者、会话及请求号。重试读取原回执，不再次调用微信。下一批编号由服务器确定，回执损坏、登录身份或配置变化时拒绝续传。各批独立提交，后续失败不撤回已核验的批次。
 - [目录合成测试](../test/official-follower-directory.test.ts)和[HTTP 及客户端测试](../test/admin-wechat-follower-sync-http.test.ts)使用模拟微信和隔离 PGlite。没有请求真实微信、修改生产账号或授予数据库权限。尚未验证真实公众号的接口权限和原生 PG16 多会话争用。
+
+## 彻底删除回收站自营商品
+
+第 207 批接入 DELETE `/adminapi/product/product/thorough/:id`。[旧路由和控制器](../test/admin-product-import-source.test.ts)只允许回收站商品，[列表操作](../test/fixtures/php-admin-source/src/pages/product/productList/index.vue#L1320)传商品 ID。[供应商服务](../src/services/supplier/SupplierProductRecycleService.ts)提供了按来源区分基础规格、活动规格及保留退役凭据的项目内先例。没有取得 SystemClearData 的完整级联规则。这里采用受限平台合同，未复用供应商的删除凭据。
+
+- [入口](../src/controllers/api/v1/AdminProductPurgeController.ts)仅接受同源、显式确认、无正文和查询串的 DELETE。限平台超级管理员或同时持有 `product.manage`、`product_purge.manage` 的平台账号。数字菜单不代授。旧的回收和恢复操作保持原行为。
+- [商品列表](../../view/admin-ts/src/pages/product/ProductList.vue)在确认 ERP 关闭后显示入口。[确认框](../../view/admin-ts/src/components/ProductPurge.vue)先核对名称、商品 ID、SPU 和规格数量，要求手输 ID。[客户端](../../view/admin-ts/src/api/productPurge.ts)使用 UUID v4 作为 Idempotency-Key。X-Admin-Confirmed 为 `product-purge:<id>:preview:<key>`。提交以版本替换 preview，If-Match 传同一带双引号的版本。未确认结果可按原参数重试，登录和页面变化使预览失效。
+- [清理事务](../src/services/admin/AdminProductPurge.ts)只接受已下架、已回收、无子商品的自营普通商品。检查真实销量、库存、累计入库量、退役状态、订单行、购物车、虚拟库存、库存流水、活动、优惠券适用范围、社区和其他引用。已启用 ERP、引用尚在、回收事件未完成、关联超限或范围不明时拒绝。`is_sold` 是售罄提示，不能用于推断实际销量。
+- 只读预览按七个集合计算版本，绑定账号会话、权限、请求号、完整内容及行版本。提交重新核权，先取得砍价来源、规格分配、商品写入和 ERP 配置锁，随后以 NOWAIT 表锁排除并发引用。每个集合最多一万行。只清理基础属性、属性结果、基础规格、基础详情、商品分类等关联、商品附赠券配置和主记录。按行数和内容摘要核对删除结果。保留同号活动数据、其他商品、共享媒体及历史记录。写入独立回执和系统日志，回读、延迟约束或权限复核失败均回滚。
+- [独立安装脚本](../src/migrations/adminProductPurge.ts)须由有权锁定相关表且与运行时隔离的所有者在单个事务内安装。运行角色需要专用模式 USAGE、fence() 的 EXECUTE、回执表 SELECT 和 INSERT、七张清理表 SELECT 和 DELETE、引用表 SELECT，以及既有管理权限和日志写入权限。不可授予专用模式 CREATE 或回执改写、删除和清空权限。固定无参函数只在提交时锁定清理表和引用表，持锁期间短暂影响其他写入。未接入启动安装。
+- [合成测试](../test/admin-product-purge-http.test.ts)使用隔离数据库、受限角色及真实 JWT。未在业务数据库执行安装或删除，未取得原生 PG16 并发验证。

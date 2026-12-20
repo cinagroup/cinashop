@@ -771,6 +771,10 @@ it('checks the original action labels against the archived Admin source as well 
   expect(routes.admin.find(row => row.method === 'GET' && row.path === deleteTimer)).toMatchObject({ line:2157, target:'v1.system.SystemTimer/delete' });
   expect(lines[2156].trim()).toBe("Route::get('timer/del/:id', 'v1.system.SystemTimer/delete')->option(['real_name' => '定时任务删除']);");
   expect(snapshot.surfaces.admin.addedExecutable['GET ' + deleteTimer]).toBe('AdminLegacyTimerDeletion.remove');
+  const purge = '/adminapi/product/product/thorough/:id';
+  expect(routes.admin.find(row => row.method === 'DELETE' && row.path === purge)).toMatchObject({line:1513,target:'v1.product.StoreProduct/thoroughDelete'});
+  expect(lines[1512]).toContain("Route::delete('product/thorough/:id', 'v1.product.StoreProduct/thoroughDelete')");
+  expect(snapshot.surfaces.admin.addedExecutable['DELETE '+purge]).toBe('AdminProductPurge.thorough');
   const cancelForm = '/adminapi/order/delivery_order/cancelForm/:id';
   expect(routes.admin.find(row => row.method === 'GET' && row.path === cancelForm)).toMatchObject({ line:1450, target:'v1.order.StoreDeliveryOrder/cancelForm' });
   expect(lines[1449].trim()).toBe("Route::get('delivery_order/cancelForm/:id', 'v1.order.StoreDeliveryOrder/cancelForm')->name('StoreDeliveryOrderCancelForm')->option(['real_name' => '配送订单取消表单']);");

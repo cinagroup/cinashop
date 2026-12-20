@@ -592,6 +592,8 @@ adminapiRoutes.get('/product/product/verify/:id', adminAuth, AdminProductModerat
 adminapiRoutes.get('/product/product/remove/:id', adminAuth, AdminProductModeration.removeForm);
 adminapiRoutes.get('/product/product/get_verify/:id', adminAuth, AdminProductModeration.getVerify);
 adminapiRoutes.post('/product/product/set_verify/:id', adminAuth, AdminProductModeration.save);
+import * as AdminProductPurge from '@/controllers/api/v1/AdminProductPurgeController';
+adminapiRoutes.delete('/product/product/thorough/:id', privateExactAdminWrite, adminAuth, AdminProductPurge.thorough);
 adminapiRoutes.delete('/product/product/:id', adminAuth, AdminProductRecycle.toggle);
 adminapiRoutes.post('/product/product/:id', adminAuth, AdminLegacyProductSave.save);
 adminapiRoutes.get('/product/editor/detail/:id', adminAuth, AdminProductEditor.detail);

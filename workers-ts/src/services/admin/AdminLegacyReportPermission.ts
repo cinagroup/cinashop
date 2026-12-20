@@ -42,6 +42,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/backup/download', group: 'system', key: 'database_backup_download.manage', label: '下载已审批的加密备份', method: 'GET' },
   { path: '/adminapi/system/backup/file_list', group: 'system', key: 'database_backups.view', label: '查看数据库备份文件目录' },
   { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
+  { path: '/adminapi/product/product/thorough/:id', group: 'product', key: 'product_purge.manage', label: '彻底删除回收站自营商品', method: 'DELETE' },
   { path: '/adminapi/product/product/import_card', group: 'product', key: 'product_card_import.manage', label: '解析平台商品卡密文件' },
   { path: '/adminapi/store/store/reset_admin/:id', group: 'store', key: 'store_account.manage', label: '创建或重置门店管理员账号' },
   { path: '/adminapi/store/erp/shop', group: 'store', key: 'erp_shop.view', label: '查询平台 ERP 门店目录' },
@@ -352,6 +353,7 @@ const reads = new Map([
   ['/adminapi/marketing/integral/order/chart', 'order.view'],
 ]);
 const writes = new Map<string, readonly [string, string]>([
+  ['/adminapi/product/product/thorough/:id', ['DELETE', 'product_purge.manage']],
   ['/adminapi/order/delivery_order/:id', ['DELETE', 'city_delivery_archive.manage']],
   ['/adminapi/order/shipment_cancel_order/:id', ['POST', 'shipment_cancel.manage']],
   ['/adminapi/order/price', ['POST', 'shipment_quote.view']],

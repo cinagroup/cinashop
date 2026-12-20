@@ -3,6 +3,49 @@
   "predecessorTree": "730350879f2defda205f37cd765ea88b9aaa7a80",
   "members": [
     {
+      "index": 45,
+      "chunkStart": 32,
+      "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
+      "file": "view/admin-ts/functions/adminapi/[[path]].ts",
+      "current": {
+        "bytes": 6347,
+        "sha256": "323181db3d8d0a621e810d8224df04e37bf08a0f7b6bb1f3b7f3c0cc52c3415e",
+        "gitBlobSha1": "32ffa2887bdaa1c14fa14ef52676c88c14b5bfcf"
+      },
+      "predecessor": {
+        "bytes": 1008,
+        "sha256": "47725dad721ddd1f9547e82fea5f006afdf2cfe126562d033a6b5208b3742c96",
+        "gitBlobSha1": "80f538348365727add666b723abfcdb357d06c40"
+      },
+      "inverseEdits": [
+        {
+          "offset": 58,
+          "afterBytes": 74,
+          "beforeUtf8": " * 路径重写: /adminapi/xxx → /api/admin/xxx (Worker 的 admin 路由前缀)\n"
+        },
+        {
+          "offset": 202,
+          "afterBytes": 4112,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 4546,
+          "afterBytes": 165,
+          "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
+        },
+        {
+          "offset": 4767,
+          "afterBytes": 0,
+          "beforeUtf8": "\n"
+        },
+        {
+          "offset": 4849,
+          "afterBytes": 1194,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 283,
       "chunkStart": 256,
       "chunkEntriesSha256": "cd2c92ab291256b3893e790c7da272114fd4bab86e7b5dff42e4a69ab31a8d1e",
@@ -499,9 +542,9 @@
       "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
       "file": "view/admin-ts/src/pages/product/ProductList.vue",
       "current": {
-        "bytes": 38807,
-        "sha256": "5ef7cd4a20edd99507442ecbf3ea44576b6d16583025dcbdad39e6594dbba8df",
-        "gitBlobSha1": "5e320594f22e9d6186face88bc8f646e0dec5c27"
+        "bytes": 39151,
+        "sha256": "f8a5315294ca86ebaa2f38ad473307e82f048c8c4ae0c2931c809a3f22e9b767",
+        "gitBlobSha1": "a8644e0289b76e8f30da8746b222f7cb0b97793d"
       },
       "predecessor": {
         "bytes": 38322,
@@ -515,12 +558,22 @@
           "beforeUtf8": ""
         },
         {
-          "offset": 14869,
+          "offset": 7008,
+          "afterBytes": 286,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 15155,
           "afterBytes": 58,
           "beforeUtf8": ""
         },
         {
-          "offset": 17396,
+          "offset": 15335,
+          "afterBytes": 58,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 17740,
           "afterBytes": 196,
           "beforeUtf8": ""
         }
