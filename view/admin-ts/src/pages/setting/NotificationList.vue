@@ -45,6 +45,7 @@
       </el-tab-pane>
 
       <el-tab-pane label="提供商模板" name="templates">
+        <WechatTemplateSync :busy="loading || saving || templateDialog" @synced="loadAll" />
         <div class="section-toolbar"><div><strong>微信模板目录</strong><p>同一通知标识和渠道只能启用一个模板。</p></div><el-button type="primary" @click="openTemplate()">新增模板</el-button></div>
         <el-table :data="templates" v-loading="loading" border class="desktop-table">
           <el-table-column prop="title" label="标题" min-width="180" />
@@ -124,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import WechatTemplateSync from "@/components/WechatTemplateSync.vue";
 import OnePassSmsLogin from "@/components/OnePassSmsLogin.vue";
 import { computed, defineComponent, h, onMounted, reactive, ref } from "vue";
 import { ElButton, ElMessage, ElMessageBox } from "element-plus";

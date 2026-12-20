@@ -123,6 +123,7 @@ import * as AdminGroupHistory from '@/controllers/api/v1/AdminGroupHistoryContro
 import * as AdminLegacyGroupCatalog from '@/controllers/api/v1/AdminLegacyGroupCatalogController';
 import * as AdminLegacyCmsForm from '@/controllers/api/v1/AdminLegacyCmsFormController';
 import * as AdminRoutinePackage from '@/controllers/api/v1/AdminRoutinePackageController';
+import * as AdminWechatTemplateSync from '@/controllers/api/v1/AdminWechatTemplateSyncController';
 import * as AdminLegacyWechatTemplateWrite from '@/controllers/api/v1/AdminLegacyWechatTemplateWriteController';
 import * as AdminLegacyWechatQrcodeInfoController from '@/controllers/api/v1/AdminLegacyWechatQrcodeInfoController';
 import * as AdminLegacyWechatTemplate from '@/controllers/api/v1/AdminLegacyWechatTemplateController';
@@ -1482,6 +1483,8 @@ adminapiRoutes.get("/feedback", adminAuth, CustomerServiceCatalogController.admi
 adminapiRoutes.get("/feedback/:id", adminAuth, CustomerServiceCatalogController.adminFeedbackDetail);
 adminapiRoutes.put("/feedback/:id", adminAuth, CustomerServiceCatalogController.adminFeedbackUpdate);
 adminapiRoutes.delete("/feedback/:id", adminAuth, CustomerServiceCatalogController.adminFeedbackDelete);
+adminapiRoutes.get("/app/routine/syncSubscribe", AdminWechatTemplateSync.confirmRoutine, adminAuth, AdminWechatTemplateSync.routine);
+adminapiRoutes.get("/app/wechat/syncSubscribe", AdminWechatTemplateSync.confirmWechat, adminAuth, AdminWechatTemplateSync.wechat);
 adminapiRoutes.post("/app/routine", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.createRoutine);
 adminapiRoutes.put("/app/routine/set_status/:id/:status", privateExactAdminWrite, adminAuth, AdminLegacyWechatTemplateWrite.routineStatus);
 adminapiRoutes.get("/app/routine", privateExactAdminRead, adminAuth, AdminLegacyWechatTemplate.routineList);

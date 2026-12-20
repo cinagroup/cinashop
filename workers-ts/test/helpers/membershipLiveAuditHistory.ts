@@ -23,6 +23,7 @@ function stageInputs(stage: string) {
   const changes = new Map(proof.sourceChanges.map(row => [row.file, row]));
   const cardClient = 'view/admin-ts/src/api/virtualCardFile.ts';
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
+  const syncClient = 'view/admin-ts/src/api/wechatTemplateSync.ts';
   const cityPurge = 'view/admin-ts/src/api/cityCache.ts';
   const cardExport = 'view/admin-ts/src/api/membershipCardExport.ts';
   const smsLogin = 'view/admin-ts/src/api/loginSms.ts';
@@ -41,7 +42,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, cityPurge, cardExport, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, syncClient, cityPurge, cardExport, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -60,6 +61,12 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior reply code client');
       verifyMembershipImage(bytes, { bytes: 1279, sha256: 'b9367081d202c54de93292abf2ae5c02cbd83ff1d1bc23a36dfa5a3f4489b2b4',
         gitBlobSha1: '50ecdef643cef2199a661223fa89ac6a4b7ae8a9' });
+      continue;
+    }
+    if (file === syncClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior template sync client');
+      verifyMembershipImage(bytes, { bytes: 1783, sha256: 'e4abbb3cf7b985a05636060facb76559a7c6d030a0cebef19964d6b6f248fe63',
+        gitBlobSha1: '75de758b97d708bab250e690325f91b942931acc' });
       continue;
     }
     if (file === cityPurge) {

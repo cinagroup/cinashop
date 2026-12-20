@@ -86,7 +86,10 @@ it("reads only existing configured generic WeChat reply and keyword definitions 
       expect(code.cache).toContain("private, no-store");
     }
     expect((await f.request(old+"/code_reply/"+a,menuOnly.token)).body.status).toBe(400011);
-    for(const [path,method] of [[old+"/code_reply/"+a,"POST"],[old+"/message","GET"],[old+"/syncSubscribe","GET"]])
+    expect(await f.request(old+"/syncSubscribe",manager.token,"GET")).toMatchObject({
+      cache:"private, no-store",body:{status:400,data:null},
+    });
+    for(const [path,method] of [[old+"/code_reply/"+a,"POST"],[old+"/message","GET"]])
       expect((await f.request(path,manager.token,method)).body.status,path).toBe(501);
     await f.head(old+"/keyword/"+a,viewer.token);
     expect(await snapshot()).toEqual(before);for(const spy of spies)expect(spy).not.toHaveBeenCalled();

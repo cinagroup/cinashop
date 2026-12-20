@@ -378,6 +378,13 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[25].trim()).toBe("Route::get('ajcaptcha', 'Login/ajcaptcha')->name('ajcaptcha');");
   expect(lines[27].trim()).toBe("Route::post('ajcheck', 'Login/ajcheck')->name('ajcheck');");
   expect(lines[29].trim()).toBe("Route::post('is_captcha', 'Login/getAjCaptcha')->name('getAjCaptcha');");
+  for (const [channel,line,controller] of [['routine',348,'RoutineTemplate'],['wechat',350,'WechatTemplate']] as const) {
+    const path = '/adminapi/app/'+channel+'/syncSubscribe';
+    expect(lines[line-1]).toContain("Route::get('"+channel+"/syncSubscribe', 'v1.wechat."+controller+"/syncSubscribe')");
+    expect(routes.admin.filter(row=>row.method==='GET' && row.path===path))
+      .toMatchObject([{line,target:'v1.wechat.'+controller+'/syncSubscribe'}]);
+    expect(snapshot.surfaces.admin.addedExecutable['GET '+path]).toBe('AdminWechatTemplateSync.'+channel);
+  }
   expect(lines[420].trim()).toBe("Route::get('routine/info', 'v1.wechat.RoutineTemplate/getDownloadInfo')->option(['real_name' => '下载小程序页面数据']);");
   expect(lines[422].trim()).toBe("Route::post('routine/download', 'v1.wechat.RoutineTemplate/downloadTemp')->option(['real_name' => '下载小程序模版']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/app/routine/info'))

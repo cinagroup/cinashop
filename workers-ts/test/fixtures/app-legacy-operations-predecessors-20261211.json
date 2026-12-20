@@ -391,9 +391,9 @@
       "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
       "file": "view/admin-ts/src/pages/setting/NotificationList.vue",
       "current": {
-        "bytes": 28012,
-        "sha256": "25cec7ebc522174eb19df1fc47db314efe4e387070d74389144f0f66b3a72d8f",
-        "gitBlobSha1": "a347f8053fd8d984d321462dd6270fe4d440eca0"
+        "bytes": 28175,
+        "sha256": "1c4aa750bb2466023de16972cc0aaf6b646c9e508171e86fe52999d05952dbba",
+        "gitBlobSha1": "b8eacf4176a589e038dfb14a3b5d44b7dce37245"
       },
       "predecessor": {
         "bytes": 27924,
@@ -407,8 +407,13 @@
           "beforeUtf8": ""
         },
         {
-          "offset": 13514,
-          "afterBytes": 64,
+          "offset": 3190,
+          "afterBytes": 93,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 13607,
+          "afterBytes": 134,
           "beforeUtf8": ""
         }
       ]

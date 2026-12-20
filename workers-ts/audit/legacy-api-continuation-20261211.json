@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "c436157465076e17b82867969dbbe4c5b6e17869d3c31f01f0b38d0f45fc85eb",
+  "adminRoutesSha256": "aeb12947cf12f934ae6ec179326916b023a08d110b58636245564cfb8c3215ad",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3710,
-    "matched": 1753,
-    "executableMatched": 1732,
+    "ts": 3712,
+    "matched": 1755,
+    "executableMatched": 1734,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 135
+    "actionableMissing": 133
   },
   "adminClient": {
-    "callSites": 874,
-    "pathVariants": 912,
-    "registered": 912,
-    "executable": 912,
+    "callSites": 876,
+    "pathVariants": 914,
+    "registered": 914,
+    "executable": 914,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1769,
-        "matched": 1032,
-        "executableMatched": 1017,
+        "ts": 1771,
+        "matched": 1034,
+        "executableMatched": 1019,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 121
+        "actionableMissing": 119
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -178,6 +178,7 @@
         "GET /adminapi/app/routine/:id/edit": "AdminLegacyWechatTemplate.routineEdit",
         "GET /adminapi/app/routine/create": "AdminLegacyWechatTemplate.routineCreate",
         "GET /adminapi/app/routine/info": "AdminRoutinePackage.info",
+        "GET /adminapi/app/routine/syncSubscribe": "AdminWechatTemplateSync.routine",
         "GET /adminapi/app/wechat/card": "AdminLegacyWechatContent.cards",
         "GET /adminapi/app/wechat/code_reply/:id": "AdminLegacyWechatContent.replyCode",
         "GET /adminapi/app/wechat/kefu": "AdminServiceDirectory.list",
@@ -189,6 +190,7 @@
         "GET /adminapi/app/wechat/speechcraft/create": "AdminLegacySpeechcraftForm.speechCreate",
         "GET /adminapi/app/wechat/speechcraftcate/:id/edit": "AdminLegacySpeechcraftForm.categoryEdit",
         "GET /adminapi/app/wechat/speechcraftcate/create": "AdminLegacySpeechcraftForm.categoryCreate",
+        "GET /adminapi/app/wechat/syncSubscribe": "AdminWechatTemplateSync.wechat",
         "GET /adminapi/app/wechat/template": "AdminLegacyWechatTemplate.wechatList",
         "GET /adminapi/app/wechat/template/:id": "AdminLegacyWechatTemplate.wechatDetail",
         "GET /adminapi/app/wechat/template/:id/edit": "AdminLegacyWechatTemplate.wechatEdit",
@@ -701,11 +703,9 @@
         "DELETE /adminapi/user/user_level/delete_task/:id",
         "DELETE /adminapi/work/group_template_chat/:id",
         "GET /adminapi/agent/promoter/mode/:type",
-        "GET /adminapi/app/routine/syncSubscribe",
         "GET /adminapi/app/wechat/kefu/chat_list",
         "GET /adminapi/app/wechat/kefu/login/:id",
         "GET /adminapi/app/wechat/kefu/record/:id",
-        "GET /adminapi/app/wechat/syncSubscribe",
         "GET /adminapi/auth",
         "GET /adminapi/backup/download",
         "GET /adminapi/check_auth",
@@ -912,8 +912,6 @@
         ],
         "admin-pending-integration-evidence.md": [
           "DELETE /adminapi/system/backup/del_file",
-          "GET /adminapi/app/routine/syncSubscribe",
-          "GET /adminapi/app/wechat/syncSubscribe",
           "GET /adminapi/notify/sms/logout",
           "GET /adminapi/notify/sms/price",
           "GET /adminapi/notify/sms/public_temp",

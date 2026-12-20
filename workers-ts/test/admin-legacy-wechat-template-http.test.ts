@@ -152,7 +152,7 @@ it('rejects unsupported filters, malformed IDs and reserved actions without trea
       expect(await result.json()).toMatchObject({ status: ApiErrorCode.ERR_AUTH, data: null });
     }
   }
-  expect(await (await f.request('/adminapi/app/wechat/syncSubscribe', wechat)).json()).toMatchObject({ status: 501, data: null });
+  expect(await (await f.request('/adminapi/app/wechat/syncSubscribe', wechat)).json()).toMatchObject({ status: 400, data: null });
 });
 
 type CreationForm = {

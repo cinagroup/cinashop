@@ -295,7 +295,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('8d8774bd56c1bda3f7d5ae13eee5b03f6783d6659fd8d436ad49847cfac1583d');
+  expect(sha(prior)).toBe('5bb67bb20ec588708cf1d8e8cacfd185aa13aa29ca42034e054caa622c19e06a');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -309,6 +309,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:876,pathVariants:914,registered:914,executable:914,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const syncClient = 'view/admin-ts/src/api/wechatTemplateSync.ts';
+  expect(current.frontendSources.filter(row=>row.file===syncClient)).toStrictEqual([
+    {file:syncClient,sha256:sha(readFileSync(resolve(root,syncClient)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===syncClient)).toStrictEqual(['routine','wechat'].map((channel,i)=>({
+    method:'GET',path:'/app/'+channel+'/syncSubscribe',line:18+i,matchedRoute:'/app/'+channel+'/syncSubscribe',
+    matchedHandler:'AdminWechatTemplateSync.'+channel,source:syncClient,registered:true,availability:'executable',
+  })));
+  current.calls=current.calls.filter(row=>row.source!==syncClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==syncClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:874,pathVariants:912,registered:912,executable:912,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const cityPurge = 'view/admin-ts/src/api/cityCache.ts';

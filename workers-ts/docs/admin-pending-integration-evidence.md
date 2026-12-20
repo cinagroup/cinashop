@@ -65,9 +65,9 @@
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
-## 小程序和公众号原有 40 项，剩余 7 项
+## 小程序和公众号原有 40 项，剩余 5 项
 
-以下保留第八批的调查范围。第 167 批补入[有签发依据的回复码下载](admin-wechat-content-legacy-contract.md#回复二维码下载)。当前清单仍有两项同步、推送、卡片保存，以及客服代登录和两项会话查询。
+以下保留第八批的调查范围。第 167 批补入[有签发依据的回复码下载](admin-wechat-content-legacy-contract.md#回复二维码下载)。第 173 批补入[小程序和公众号模板同步](admin-legacy-wechat-template-writes.md#同步微信账号的模板编号)。当前清单仍有推送、卡片保存、客服代登录和两项会话查询。
 
 | 入口和数量 | 业务约束 |
 | --- | --- |

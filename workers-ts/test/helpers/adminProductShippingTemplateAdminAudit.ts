@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 919712, sha256: 'ea3c1dbb6992ea4b6eb5c5ef31965f67bf61672af9f12d23ca9bf6c8148950b7',
-    gitBlobSha1: 'fb69868cc63b88149c9043c7aa8e050e1dc4026e',
+    bytes: 920932, sha256: '2b73ac29de7a2ed9413404f1ad2f962e29c88916611edae18782d337b6d59005',
+    gitBlobSha1: 'dedaead90c2706d0ad15110908a1ca111e595130',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -93,6 +93,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     || login[0].availability !== 'executable') throw Error('SMS login client differs');
   report.calls = report.calls.filter(row => row !== login[0]);
   for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
+  const syncClient = 'view/admin-ts/src/api/wechatTemplateSync.ts';
+  const syncCalls = report.calls.filter(row=>row.source===syncClient);
+  if (report.frontendSources.filter(row=>row.file===syncClient).length!==1 || syncCalls.length!==2 ||
+    ['routine','wechat'].some((channel,i)=>syncCalls[i].method!=='GET' || syncCalls[i].path!=='/app/'+channel+'/syncSubscribe'
+      || syncCalls[i].matchedHandler!=='AdminWechatTemplateSync.'+channel || syncCalls[i].availability!=='executable'))
+    throw Error('WeChat sync client differs');
+  report.calls = report.calls.filter(row=>row.source!==syncClient);
+  report.frontendSources = report.frontendSources.filter(row=>row.file!==syncClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const cityPurge = 'view/admin-ts/src/api/cityCache.ts';
   const purge = report.calls.filter(row=>row.source===cityPurge);
   if (report.frontendSources.filter(row=>row.file===cityPurge).length!==1 || purge.length!==1

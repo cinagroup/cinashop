@@ -56,6 +56,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/supplier/order/take/:id', group: 'order', key: 'supplier_order_take.manage', label: '平台确认供应商订单收货', method: 'PUT' },
   { path: '/adminapi/order/del/:id', group: 'order', key: 'order_delete.manage', label: '平台删除已取消的自营订单', method: 'DELETE' },
   { path: '/adminapi/supplier/order/del/:id', group: 'order', key: 'supplier_order_delete.manage', label: '平台删除已取消的供应商订单', method: 'DELETE' },
+  { path: '/adminapi/app/routine/syncSubscribe', group: 'notification', key: 'routine_template_sync.manage', label: '同步小程序订阅模板 ID', method: 'GET' },
+  { path: '/adminapi/app/wechat/syncSubscribe', group: 'notification', key: 'wechat_template_sync.manage', label: '同步公众号消息模板 ID', method: 'GET' },
   { path: '/adminapi/app/routine/info', group: 'system', key: 'routine_package.view', label: '查看小程序下载页与包版本' },
   { path: '/adminapi/app/routine/download', group: 'system', key: 'routine_package_download.manage', label: '下载当前小程序源码包', method: 'POST' },
   { path: '/adminapi/app/routine/:id', group: 'notification', key: 'routine_template_delete.manage', label: '删除停用且无关联的小程序订阅模板', method: 'DELETE' },
@@ -445,6 +447,8 @@ export function legacyReportPermission(method: string, path: string): string | n
   const recharge = /^\/adminapi\/finance\/recharge\/(:id|[1-9]\d{0,9})(\/refund_edit)?$/u.exec(path);
   if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
     && method.toUpperCase() === (recharge[2] ? 'GET' : 'PUT') ? 'recharge_order.refund' : null;
+  if (path === '/adminapi/app/routine/syncSubscribe') return method.toUpperCase() === 'GET' ? 'routine_template_sync.manage' : null;
+  if (path === '/adminapi/app/wechat/syncSubscribe') return method.toUpperCase() === 'GET' ? 'wechat_template_sync.manage' : null;
   if (path === '/adminapi/setting/city/clean_cache') return method.toUpperCase() === 'GET' ? 'city_cache.manage' : null;
   if (path === '/adminapi/system/refresh_cache/cache') return method.toUpperCase() === 'GET' ? 'system_cache.manage' : null;
   if (path.startsWith('/adminapi/setting/city/del/')) {
