@@ -39,3 +39,12 @@
 发送前记录每件商品的意图，导入还要记录房间意图。与审核共用[操作记录](../src/services/admin/AdminLiveDispatch.ts)，按完整请求路径核对未完成项，孤立回执不能抵消另一笔待核对操作。发送记录与回执的管理员、请求方法和摘要必须一致，审核回执还须携带有效的审核单号。更换请求号也不能绕过校验。微信成功后重新锁定并核验本地快照。删除只隐藏并标记本地直播商品、移除关联，不改商城原商品或其他商品。导入只插入已确认的关联，拒绝已存在的关联，保留其他记录。两项操作的本地业务写入和回执原子提交。回执返回请求号、操作和商品标识，删除另含 `deleted`，导入另含两种房间编号。中断、拒绝、无法确认和本地回滚时需要人工核对，不自动重发。
 
 默认 Admin 已可读取、删除关联。导入还要求 `live_room_goods` 的 INSERT 权限，发请求前检查。仅在显式声明 [ADMIN_LIVE_ROOM_GOODS](../src/migrations/adminLiveRoomGoods.ts) 时，当前 Admin 连接审计才接受这个增量。未改变 App、历史或默认授权配置，未在实际数据库授予权限。[权限测试](../test/admin-live-room-goods-privilege.test.ts)与[隔离联测](../test/admin-live-catalog-http.test.ts)覆盖账户边界、数据库结构变化、同源确认、页面交互、重复请求、并发、外部回执与回滚。
+
+## 生成直播商品
+
+[已签入的旧路由和安装 SQL](../audit/pc-base-author-source-binding-20261028.json)中，`route/admin.php` 第 802、804 行分别为 `LiveGoods/create` 和 `LiveGoods/add`。`public/install/crmeb.sql` 第 9158、9159 行分列菜单 700 生成与 701 保存。第 1483 行的商品表记录商城商品、价格类型、微信商品号及审核单号。未取得原请求与响应，以下为本次迁移的生成合同。名称和三种价格遵循[微信添加并提审商品文档存档](https://www.xbcit.com/docs/7ftjkil1l15l.html)的字段约束。生成只返回草稿，尚未上传临时素材、保存商品或向微信提审。
+
+- [生成入口](../src/controllers/api/v1/AdminLiveCatalogController.ts)接受 POST `/adminapi/live/goods/create`。正文是最多 1024 字节的 UTF-8 JSON，只含 `product_ids`，为 1 至 20 个不重复的正整数。确认头 `X-Admin-Confirmed` 为 `live-draft:11/12` 这样的有序编号。拒绝主体覆盖、查询参数、重复键、价格、链接和素材参数。仅平台超级管理员或同时持有 `live_goods_author.manage`、`live_broadcast.manage` 和商品查看或管理权的平台管理员可用。数字菜单不能授予生成权。
+- [生成服务](../src/services/admin/AdminLiveGoodsDraft.ts)在同一只读快照复核管理员、平台原商品、普通规格和平台 R2 附件。商品须审核通过、上架、有库存且未到自动下架时间，排除会员专享和预售。只读未退役的普通规格，每件至多 500 条，整批至多 5000 条。单规格商品须有唯一默认规格。缺货的规格不参与报价，所有规格缺货时不回退到商品表价格。任一商品无效则整批失败。
+- 返回 `count` 和按输入顺序生成的 `list`。每条含 `product_id`、`name`、`cover_img`、限时预览 `preview`、商城小程序商品路径 `url`、`price_type`、`price`、可选的 `price2` 和 `revision`。名称取最多 28 个计量字符，非 ASCII 按两个计算。按分比较可售规格价格。不同价取最低和最高价，同价且原价一致并高于现价则展示原价与折扣价，其余为一口价。草稿摘要覆盖输出业务字段及附件行版本，不含临时预览签名。未核验对象实际尺寸或可上传性。
+- [后台预览](../../view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue)在输入变更和关闭时丢弃旧结果。[合成测试](../test/admin-live-goods-draft-http.test.ts)覆盖鉴权、真实 Axios 请求、批次顺序、异常商品、权限变化和无外联边界。

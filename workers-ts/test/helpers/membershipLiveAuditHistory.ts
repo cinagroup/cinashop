@@ -69,8 +69,11 @@ function stageInputs(stage: string) {
     }
     if (file === liveFile) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior live catalogue writer');
-      verifyMembershipImage(bytes, { bytes: 2795, sha256: 'f5d7596be9aa71a6bdf40c2d71dbc8daae8ded97cbba0e52d1834ed466829eb7',
+      // Generation is appended to the previously reviewed deletion/import client.
+      verifyMembershipImage(bytes.subarray(0,2795), { bytes: 2795, sha256: 'f5d7596be9aa71a6bdf40c2d71dbc8daae8ded97cbba0e52d1834ed466829eb7',
         gitBlobSha1: '0d4fee74d158476eb6169dcdebed01bd4af33cae' });
+      verifyMembershipImage(bytes, { bytes: 4534, sha256: '2250e3244ae37b44318aaad888c1a4d3fbc5a32ed25d7ece5aaeb9c057526c78',
+        gitBlobSha1: '5a9c70a9ebd57789c9e122be6bd67e7e7473a467' });
       continue;
     }
     if (file === reviewFile) {

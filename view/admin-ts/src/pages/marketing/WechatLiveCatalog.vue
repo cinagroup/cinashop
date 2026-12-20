@@ -37,6 +37,7 @@
           <p>{{ tabNote }}</p>
         </div>
         <div class="filters">
+          <el-button v-if="activeTab === 'goods' && canGenerate" type="primary" @click="draftOpen = true">生成直播商品</el-button>
           <el-button v-if="activeTab === 'anchors'" type="primary" plain @click="openAnchor(0)">新增主播</el-button>
           <el-select v-if="activeTab === 'rooms'" v-model="roomStatus" aria-label="筛选直播状态" @change="resetAndLoad">
             <el-option label="全部状态" :value="0" />
@@ -107,6 +108,25 @@
       <el-pagination class="pager" background layout="prev, pager, next" :current-page="page" :page-size="20" :total="activeCount" @current-change="changePage" />
     </el-card>
 
+    <el-dialog v-model="draftOpen" title="生成直播商品" width="min(600px, 92vw)" @closed="resetDrafts">
+      <p>输入平台商城商品编号，用逗号分隔，最多 20 件。草稿仅供核对，关闭后清空，尚未提交微信。</p>
+      <el-input v-model="draftInput" aria-label="商城商品编号" maxlength="256" placeholder="例如 1024, 1025" @input="resetDrafts(false)" />
+      <p v-if="draftError" role="alert">{{ draftError }}</p>
+      <article v-for="draft in drafts" :key="draft.product_id" class="draft-row">
+        <img :src="draft.preview" alt="商品主图" width="64" height="64" referrerpolicy="no-referrer" />
+        <div>
+          <strong>{{ draft.name }}</strong> · #{{ draft.product_id }}
+          <div v-if="draft.price_type === 3">现价 ¥{{ draft.price2 }}　原价 ¥{{ draft.price }}</div>
+          <div v-else>¥{{ draft.price }}<span v-if="draft.price_type === 2"> 至 ¥{{ draft.price2 }}</span></div>
+          <small>{{ draft.url }}</small>
+        </div>
+      </article>
+      <template #footer>
+        <el-button @click="draftOpen = false">关闭</el-button>
+        <el-button type="primary" :loading="generating" :disabled="!canGenerate || !draftInput.trim()" @click="generateDrafts">生成草稿</el-button>
+      </template>
+    </el-dialog>
+
     <el-dialog v-model="roomDialog" title="直播间详情" width="min(620px, 92vw)">
       <div v-loading="detailLoading">
         <el-descriptions v-if="roomDetail" :column="1" border>
@@ -166,7 +186,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
-import { identified, prepareCatalogChange, type LiveItem } from "@/api/liveCatalog";
+import { generateLiveDrafts, identified, prepareCatalogChange, type LiveDraft, type LiveItem } from "@/api/liveCatalog";
 import { reviewable, reviewConfirmation, submitReview } from "@/api/liveGoodsReview";
 import { getAdminSession, getToken } from "@/utils/auth";
 import { useAuthStore } from "@/stores/auth";
@@ -227,6 +247,36 @@ let searchVersion = 0, searchPage = 0;
 function catalogAccess(grant: string) {
   return !!auth.userInfo && !auth.userInfo.division_id && !!auth.token && (auth.userInfo.level === 0 ||
     [grant, "live_broadcast.manage"].every(key => auth.uniqueAuth.includes(key)));
+}
+const canGenerate = computed(() => catalogAccess("live_goods_author.manage") &&
+  (auth.userInfo?.level === 0 || ["product.view","product.manage"].some(key => auth.uniqueAuth.includes(key))));
+const drafts = ref<LiveDraft[]>([]);
+const draftInput = ref(""), draftError = ref("");
+const draftOpen = ref(false), generating = ref(false);
+let generation: AbortController | undefined;
+function resetDrafts(clear = true) {
+  generation?.abort();
+  generating.value = false;
+  if (clear) draftInput.value = "";
+  drafts.value = [];
+  draftError.value = "";
+}
+onBeforeUnmount(() => generation?.abort());
+async function generateDrafts() {
+  if (!draftOpen.value || !canGenerate.value || generating.value) return;
+  resetDrafts(false);
+  const input = draftInput.value;
+  const ids = input.split(/[,，]/).map(part => /^[1-9]\d{0,9}$/.test(part.trim()) ? Number(part.trim()) : 0);
+  const task = generation = new AbortController();
+  generating.value = true;
+  try {
+    const list = await generateLiveDrafts(ids,task.signal);
+    if (!task.signal.aborted && canGenerate.value && draftOpen.value && input === draftInput.value) drafts.value = list;
+  } catch (error) {
+    if (!task.signal.aborted) draftError.value = error instanceof Error ? error.message : "请核对商品编号和主图";
+  } finally {
+    if (generation === task) generating.value = false;
+  }
 }
 const canRemove = computed(() => !!goodsDetail.value && identified(goodsDetail.value) && catalogAccess("live_goods_delete.manage"));
 const canImport = computed(() => !!roomDetail.value && roomDetail.value.room_id > 0 && roomDetail.value.closeGoods === 0 &&
@@ -613,4 +663,6 @@ onMounted(async () => {
   .mobile-title span { margin-top: 4px; color: #8a94a5; font-size: 11px; }
   .pager { justify-content: center; }
 }
+.draft-row { display: flex; align-items: center; gap: 14px; margin-top: 16px; overflow-wrap: anywhere; }
+.draft-row img { object-fit: contain; border-radius: 6px; }
 </style>

@@ -1,7 +1,7 @@
 import {restoreD303AdminPickupFeatureGateSignRecordsEntryAdminReport} from './helpers/adminPickupFeatureGateSignRecordsEntryAdminAudit';
 import {restoreD309AdminReadLegacyEntryAdminReport} from './helpers/adminReadLegacyEntryAdminAudit';
 import {restoreD313LegacyBrowserEntryAdminReport as restoreLegacyBrowserEntryAdminReport} from './helpers/legacyBrowserEntryAdminAudit';
-import { projectAdminProductShippingTemplateReport } from './helpers/adminProductShippingTemplateAdminAudit';
+import { projectAdminProductShippingTemplateReport, projectAdminLegacyOperationsPredecessor } from './helpers/adminProductShippingTemplateAdminAudit';
 import {restoreD302AdminRefundReasonPointsLedgerEntryAdminReport} from './helpers/adminRefundReasonPointsLedgerEntryAdminAudit';
 import {restoreD301AdminGeographicPaidMembershipRightsEntryAdminReport} from './helpers/adminGeographicPaidMembershipRightsEntryAdminAudit';
 import {projectSpendingRecordsEntryRoutes} from './helpers/spendingRecordsEntryRouteBinding';
@@ -278,7 +278,13 @@ describe('reviewed current route tail retains dated proofs and proves real curre
       expect(sha(peelMessageCenterSourceIfPresent(source.file,contents).replace(/\r\n?/gu, '\n')), source.file).toBe(source.sha256);
     }
     expect([...restored].sort()).toEqual(['view/admin-ts/src/api/enterpriseWechat.ts', 'view/admin-ts/src/api/order.ts', 'workers-ts/src/app.ts']);
-    for (const source of p.current_extra_sources) expect([sha(read(source.file)), Buffer.byteLength(read(source.file))]).toEqual([source.sha256, source.bytes]);
+    for (const source of p.current_extra_sources) {
+      const input = read(source.file);
+      // The later withdrawal decision endpoints extended the read-only controller in 6790e1ba.
+      const dated = source.file === 'workers-ts/src/controllers/api/v1/AdminWithdrawalDirectoryController.ts'
+        ? projectAdminLegacyOperationsPredecessor(source.file, input) : input;
+      expect([sha(dated), Buffer.byteLength(dated)], source.file).toEqual([source.sha256, source.bytes]);
+    }
     expect(actual.backend.registeredRoutes.filter(row => row.path.includes('/extract/directory')).map(row => [row.method, row.path, row.handler, row.availability]))
       .toEqual([['GET', '/extract/directory', 'AdminWithdrawalDirectory.directory', 'executable'], ['GET', '/extract/directory/:id/media', 'AdminWithdrawalDirectory.media', 'executable'],
         ['GET', '/api/admin/extract/directory', 'AdminWithdrawalDirectory.directory', 'executable'], ['GET', '/api/admin/extract/directory/:id/media', 'AdminWithdrawalDirectory.media', 'executable']]);

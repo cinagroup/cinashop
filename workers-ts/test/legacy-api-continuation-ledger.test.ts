@@ -402,6 +402,7 @@ it('checks the original action labels against the archived Admin source as well 
     expect(snapshot.surfaces.admin.addedExecutable['GET '+path]).toBe('AdminLiveGoodsReview.'+handler);
   }
   for (const [line,verb,suffix,method,handler] of [
+    [802,'POST','goods/create','LiveGoods/create','create'],
     [812,'DELETE','goods/del/:id','LiveGoods/delete','remove'],
     [824,'POST','room/add_goods','LiveRoom/addGoods','importGoods'],
   ] as const) {

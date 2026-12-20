@@ -31,6 +31,8 @@ export async function livePanel(permissions:string[]) {
       (key:string)=>key==='element-plus'?{ElMessageBox:{confirm},ElMessage:{success,error}}:require(key),module,module.exports);
     const {default:component,http,useAuthStore}=module.exports as {
       default:{setup(props:object,ctx:object):{confirmReview():Promise<void>;goodsDialog:{value:boolean};
+        draftOpen:{value:boolean};draftInput:{value:string};draftError:{value:string};drafts:{value:{product_id:number}[]};
+        resetDrafts(clear?:boolean):void;generateDrafts():Promise<void>;
         roomDialog:{value:boolean};confirmCatalog(adding:boolean):Promise<void>;
         roomDetail:{value:{id:number;room_id:number;live_status:number;closeGoods:number;name:string}};
         picked:{value:Item[]};choices:{value:Item[]};searchGoods(term:string):Promise<void>;

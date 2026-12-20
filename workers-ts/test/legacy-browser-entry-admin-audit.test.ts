@@ -295,7 +295,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('99f2142b87d44e7681a7a8f68315f11e2466c66a8612f88771dc07e2f39d8398');
+  expect(sha(prior)).toBe('8028c99501e84ad821a23e5d68295a78978ef5497117e6f8fa8bb207fe523446');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -309,7 +309,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
-  expect(current.counts).toStrictEqual({callSites:883,pathVariants:921,registered:921,executable:921,
+  expect(current.counts).toStrictEqual({callSites:884,pathVariants:922,registered:922,executable:922,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const liveFile = 'view/admin-ts/src/api/liveCatalog.ts';
   expect(current.frontendSources.filter(row=>row.file===liveFile)).toStrictEqual([
@@ -318,7 +318,12 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   expect(current.calls.filter(row=>row.source===liveFile)).toStrictEqual([
     {method:'POST',path:'/live/room/add_goods',line:34,matchedRoute:'/live/room/add_goods',matchedHandler:'AdminLiveCatalog.importGoods'},
     {method:'DELETE',path:'/live/goods/del/:param',line:35,matchedRoute:'/live/goods/del/:id',matchedHandler:'AdminLiveCatalog.remove'},
+    {method:'POST',path:'/live/goods/create',line:53,matchedRoute:'/live/goods/create',matchedHandler:'AdminLiveCatalog.create'},
   ].map(row=>({...row,source:liveFile,registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==liveFile || row.path!=='/live/goods/create');
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
+  expect(current.counts).toStrictEqual({callSites:883,pathVariants:921,registered:921,executable:921,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
   current.calls=current.calls.filter(row=>row.source!==liveFile);
   current.frontendSources=current.frontendSources.filter(row=>row.file!==liveFile);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;

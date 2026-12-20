@@ -40,3 +40,27 @@ export function prepareCatalogChange(rows:LiveItem[], room?:WechatLiveRoom) {
         : result.operation!=='delete' || result.deleted!==true)) throw invalid();
   };
 }
+
+export type LiveDraft = {
+  product_id:number; name:string; price_type:1|2|3; price:string; price2?:string;
+  cover_img:string; preview:string; url:string; revision:string;
+};
+
+export async function generateLiveDrafts(ids:number[],signal:AbortSignal) {
+  const token=getToken(), session=localStorage.getItem('admin_session');
+  if (!token || !session || !ids.length || ids.length>20 || ids.some(id=>!valid(id)) || new Set(ids).size!==ids.length)
+    throw Error('请输入 1 至 20 个不同的商城商品编号');
+  const data=await getData<{list:LiveDraft[];count:number}>(request.post('/live/goods/create',{product_ids:ids},
+    {headers:{'X-Admin-Confirmed':'live-draft:'+ids.join('/')},signal}));
+  const money=(value:unknown)=>typeof value==='string' && /^(?:0|[1-9]\d{0,7})\.\d{2}$/.test(value) && Number(value)>0;
+  if (signal.aborted || token!==getToken() || session!==localStorage.getItem('admin_session') ||
+    data?.count!==ids.length || !Array.isArray(data.list) || data.list.length!==ids.length ||
+    data.list.some((item,i)=>item?.product_id!==ids[i] || !item.name || !/^[a-f0-9]{64}$/.test(item.revision) ||
+      item.url!=='pages/goods_details/index?id='+ids[i] || !/^\/api\/assets\/[1-9]\d*$/.test(item.cover_img) ||
+      !item.preview?.startsWith(item.cover_img+'?') || !/^\?expires=\d+&signature=[a-zA-Z0-9_-]+$/.test(item.preview.slice(item.cover_img.length)) ||
+      !money(item.price) || ![1,2,3].includes(item.price_type) ||
+      (item.price_type===1 ? item.price2!==undefined : !money(item.price2) ||
+        (item.price_type===2 ? Number(item.price)>=Number(item.price2) : Number(item.price)<=Number(item.price2)))))
+    throw Error('直播商品信息已变化，请重新生成');
+  return data.list;
+}

@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import type { AppHonoEnv } from '@/http/AppHonoEnv';
 import { assertAdminConfirmation } from '@/middleware/private-confirmed-admin-get';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { generateLiveGoods } from '@/services/admin/AdminLiveGoodsDraft';
 import { changeLiveCatalog, type CatalogChange } from '@/services/admin/AdminLiveCatalog';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -12,13 +13,17 @@ function integer(value: unknown, min = 1, max = 2147483647) {
   return value;
 }
 
-function requestKey(c: Context<AppHonoEnv>) {
+function checkRequest(c: Context<AppHonoEnv>) {
   c.header('Referrer-Policy','no-referrer');
-  const key = c.req.header('Idempotency-Key') ?? '';
-  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(key)
-    || /[?#]/.test(c.req.url) || ['x-store-id','x-tenant-id','x-merchant-id','x-supplier-id','x-admin-id',
+  if (/[?#]/.test(c.req.url) || ['x-store-id','x-tenant-id','x-merchant-id','x-supplier-id','x-admin-id',
       'content-encoding','x-method-override','x-http-method-override','x-original-method','x-http-method','range']
       .some(name=>c.req.raw.headers.has(name))) throw invalid();
+}
+
+function requestKey(c: Context<AppHonoEnv>) {
+  checkRequest(c);
+  const key = c.req.header('Idempotency-Key') ?? '';
+  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(key)) throw invalid();
   return key;
 }
 
@@ -50,4 +55,16 @@ export async function importGoods(c: Context<AppHonoEnv>) {
   if (new Set(goods.map(x=>x.id)).size!==goods.length || new Set(goods.map(x=>x.goods_id)).size!==goods.length) throw invalid();
   return submit(c,{operation:'import',requestId,id,room_id,goods},
     ['live-import',id,room_id,...goods.map(x=>[x.id,x.goods_id,x.audit_id].join('/'))].join(':'));
+}
+
+export async function create(c: Context<AppHonoEnv>) {
+  checkRequest(c);
+  const body = await legacyWriteBody(c.req.raw,1024);
+  if (Object.keys(body).length!==1 || !Array.isArray(body.product_ids) ||
+      !body.product_ids.length || body.product_ids.length>20) throw invalid();
+  const ids = body.product_ids.map(value=>integer(value));
+  if (new Set(ids).size!==ids.length) throw invalid();
+  assertAdminConfirmation(c.req.raw,'X-Admin-Confirmed','live-draft:'+ids.join('/'));
+  const actor = {id:c.get('adminId') ?? 0,authVersion:c.get('socketAuthVersion') ?? '',expiresAt:c.get('socketTokenExp') ?? 0};
+  return jsonOk(c,await generateLiveGoods(c.get('container'),actor,c.env.APP_KEY,ids));
 }

@@ -26,6 +26,7 @@ function legacyOperation(method: string, pathname: string) {
   if (!pathname.startsWith("/adminapi/")) return false;
   const key = method + " " + pathname.slice("/adminapi".length);
   return legacyOperations.has(key)
+    || key === 'POST /live/goods/create'
     || key === 'POST /live/room/add_goods'
     || /^DELETE \/live\/goods\/del\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/live\/goods\/(?:audit|resestAudit)\/[1-9]\d{0,9}$/.test(key)
