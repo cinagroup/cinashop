@@ -85,11 +85,11 @@
           <div class="desktop-table">
             <el-table :data="queues" v-loading="queueLoading" stripe :row-key="queueKey" empty-text="暂无旧批处理记录">
               <el-table-column prop="id" label="任务 ID" width="90" />
-              <el-table-column label="批处理" min-width="225"><template #default="{ row }"><strong>{{ row.type_cn }}</strong><div class="sub-text mono">{{ row.execute_key }}</div></template></el-table-column>
+              <el-table-column label="批处理" min-width="225"><template #default="{ row }"><strong>{{ row.type_cn }}</strong><div class="sub-text">任务 #{{ row.id }}</div></template></el-table-column>
               <el-table-column label="状态" width="115"><template #default="{ row }"><el-tag :type="queueTone(row.status)">{{ row.status_cn }}</el-tag></template></el-table-column>
               <el-table-column label="历史进度" min-width="230"><template #default="{ row }"><el-progress :percentage="queueProgress(row)" :status="row.status === 3 ? 'exception' : row.status === 2 ? 'success' : undefined" /><div class="sub-text">成功 {{ row.success_num }} / 总计 {{ row.total_num }}，剩余 {{ row.surplus_num }}</div></template></el-table-column>
               <el-table-column label="来源 / 创建时间" min-width="210"><template #default="{ row }"><span>{{ row.source }}</span><div class="sub-text">{{ formatTime(row.add_time) }}</div></template></el-table-column>
-              <el-table-column label="操作" width="150" fixed="right">
+              <el-table-column label="操作" width="245" fixed="right">
                 <template #default="{ row }">
                   <el-button v-if="row.is_show_log" link type="primary" @click="openLogs(row)">查看明细</el-button>
                   <el-button v-if="canRetry(row)" link type="primary" @click="retrying=row">重试发货</el-button>
@@ -116,12 +116,12 @@
       </el-tabs>
     </el-card>
 
-    <el-drawer v-model="logDrawer" :title="logTitle" size="min(720px, 92vw)">
-      <el-alert title="逐项结果同样是旧系统快照；查看不会触发发货、短信、微信或其他外部调用。" type="info" :closable="false" show-icon />
+    <el-drawer v-model="logDrawer" @close="closeLogs" :title="logTitle" size="min(720px, 92vw)">
+      <el-alert title="仅显示自营订单的处理结果，最多显示最近 100 条。查看不会触发发货或通知。" type="info" :closable="false" show-icon />
       <el-table :data="logs" v-loading="logLoading" stripe empty-text="暂无逐项结果">
         <el-table-column prop="relation_id" label="关联 ID" width="110" />
         <el-table-column label="结果" width="100"><template #default="{ row }"><el-tag :type="row.status === 1 ? 'success' : row.status === 2 ? 'danger' : 'info'">{{ row.status_cn }}</el-tag></template></el-table-column>
-        <el-table-column label="历史数据" min-width="330"><template #default="{ row }"><code>{{ row.other || '-' }}</code></template></el-table-column>
+        <el-table-column label="明细 ID" prop="id" min-width="115" />
         <el-table-column label="时间" width="180"><template #default="{ row }">{{ formatTime(row.update_time || row.add_time) }}</template></el-table-column>
       </el-table>
     </el-drawer>
@@ -141,7 +141,7 @@ import { maySwitchShelfTimer, shelfGrants } from '@/api/shelfTimer';
 import LegacyTimerDeletion from '@/components/LegacyTimerDeletion.vue';
 import { mayDeleteLegacyTimer } from '@/api/legacyTimerDeletion';
 import { useAuthStore } from '@/stores/auth';
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { apiLegacyQueueLogs, apiLegacyQueues, apiLegacyTimers, type LegacyQueueItem, type LegacyQueueLogItem, type LegacyTimerItem } from "@/api/legacyRuntime";
 
@@ -159,6 +159,7 @@ function canClear(row:LegacyQueueItem) {
 }
 let queueRequest=0;
 function onCleared() {
+  closeLogs();
   retrying.value=null;
   failed.value=null;
   queues.value=[];
@@ -265,18 +266,39 @@ async function loadQueues() {
 async function resetQueues() { queuePage.value = 1; await loadQueues(); }
 async function changeQueuePage(page: number) { queuePage.value = page; await loadQueues(); }
 
+let logRequest=0;
+function closeLogs(){
+  ++logRequest;
+  logDrawer.value=false;
+  logs.value=[];
+  logLoading.value=false;
+}
+function clearQueueView(){
+  ++queueRequest;
+  queues.value=[];
+  queueCount.value=0;
+  queueLoading.value=false;
+  retrying.value=null;
+  failed.value=null;
+  closeLogs();
+}
+watch(()=>auth.token,clearQueueView,{flush:"sync"});
+onBeforeUnmount(clearQueueView);
 async function openLogs(row: LegacyQueueItem) {
+  const request=++logRequest;
   logDrawer.value = true;
   logTitle.value = `#${row.id} ${row.type_cn} · 逐项结果`;
   logLoading.value = true;
   logs.value = [];
   try {
     const result = await apiLegacyQueueLogs(row.id, row.cache_type);
+    if(request!==logRequest || !logDrawer.value)return;
+    if(result.list.some(line=>line.binding_id!==row.id || line.type!==Number(row.cache_type)))throw Error("任务明细已变化，请刷新");
     logs.value = result.list;
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "逐项结果加载失败");
+    if(request===logRequest)ElMessage.error(error instanceof Error ? error.message : "逐项结果加载失败");
   } finally {
-    logLoading.value = false;
+    if(request===logRequest)logLoading.value = false;
   }
 }
 

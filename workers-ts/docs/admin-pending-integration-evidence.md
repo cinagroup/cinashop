@@ -252,3 +252,11 @@
 
 - 配送清单逐行使用 `订单ID:配送员UID`，允许同一人配送多单。只处理配送方式 1 或 3 的实物整单。按[平台配送规则](../src/services/admin/AdminLegacyDispatchScope.ts)核对配送员和用户，确认时重新锁定，电话变化使旧确认失效。预览提供姓名及 UID，手机号和生成的核销码不进入响应及管理日志。原操作重放校验已保存的配送记录，无须配送员仍可接单。
 - 虚拟发货逐行使用 `订单ID:无填充的Base64URL编码内容`，多行以逗号分隔。按 UTF-8 往返校验，整批请求头最多 4096 个字符，每单按[发货输入](../src/services/admin/AdminLegacyDispatchInput.ts)限制 500 字符。只允许[手工虚拟类型 2 和 3](../src/services/order/ManualVirtualDeliveryPolicy.ts)，商品和快照也须一致。确认界面展示当前输入，服务端不回显内容，不在网址和管理日志中记录。
+
+## 平台批处理历史与逐项结果
+
+沿用 `GET /adminapi/queue/index`、`GET /adminapi/queue/delivery/log/:id/:type` 及两个 `/api/admin` 入口，保持 `legacy_runtime.view` 只读权限。第 237 批补充[读事务鉴权](../src/controllers/api/v1/AdminLegacyRuntimeController.ts)，仅允许无事业部的有效平台管理员。核对请求与会话身份，拒绝主体覆盖、正文、重复参数及非规范数字。返回私有且不可缓存的分页结果。
+
+- [目录](../src/services/system/LegacyRuntimeCatalogService.ts)只选展示列，任务参数仅在数据库内检查是否非空。标题使用固定类型名称，执行键和自由文本明细保留空字符串字段，避免旧调用端收到未审查的参数、手机号、错误原文或虚拟交付内容。不改动导入的任务和明细。
+- 任务类型 7 至 10 对应明细类型 3 至 6。明细按任务号检查所有来源与状态，要求唯一、未标删除、来源 admin。先核对全量 1–1000 行明细、总数、类型、订单唯一性与自营归属，再按状态和页码查询。分店、供应商、事业部或有过门店委派的订单均不展示关联 ID。第 4 状态的历史异常队列仍可查目录。
+- [管理页](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)仅显示明细编号、关联 ID、处理状态和时间，标明窗口最多显示最近 100 条。重选任务、关闭抽屉和变更登录会话时，先前的请求不能覆盖当前结果。见[隔离数据库与组件用例](../test/admin-queue-history-http.test.ts)。

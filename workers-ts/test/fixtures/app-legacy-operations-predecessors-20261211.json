@@ -1766,6 +1766,39 @@
       ]
     },
     {
+      "index": 2354,
+      "chunkStart": 2336,
+      "chunkEntriesSha256": "175246492e88ca584063ae15a9ba1b2e51f2f6f1dc19dcbcb8ab743bb1dfc6bf",
+      "file": "workers-ts/src/controllers/api/v1/AdminLegacyRuntimeController.ts",
+      "current": {
+        "bytes": 3307,
+        "sha256": "c2afdae704aae4722bea6067377c65600b74724697d19c75f2021bea38b8a233",
+        "gitBlobSha1": "ea575a65e8e918a780daa4bb99d41ed4de2c6b6b"
+      },
+      "predecessor": {
+        "bytes": 1003,
+        "sha256": "6ac25c9c72ee66075939a8b75c5e61e7c880cfccac3b6f23e664da0eaff1df7d",
+        "gitBlobSha1": "e7c56390c681cf04acdb2bcb8810bbbbea1565fd"
+      },
+      "inverseEdits": [
+        {
+          "offset": 178,
+          "afterBytes": 349,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 1034,
+          "afterBytes": 2152,
+          "beforeUtf8": "export async function queueList(c: C) {\n  return jsonOk(c, await service(c).queueHistory(c.req.query()));\n"
+        },
+        {
+          "offset": 3189,
+          "afterBytes": 118,
+          "beforeUtf8": "export async function queueDeliveryLog(c: C) {\n  return jsonOk(\n    c,\n    await service(c).queueDeliveryLog(\n      c.req.param(\"id\") ?? \"\",\n      c.req.param(\"type\") ?? \"\",\n      c.req.query(),\n    ),\n  );\n}\n"
+        }
+      ]
+    },
+    {
       "index": 2377,
       "chunkStart": 2368,
       "chunkEntriesSha256": "ad62069eacbb4431f1c459114e7d8c88a05fd9284ae2a53e6fc22ca4716a9bff",
@@ -5851,6 +5884,74 @@
           "offset": 60107,
           "afterBytes": 84,
           "beforeUtf8": "    const where = eq(systemStorage.isDelete, 0);\n    const [rows, totals] = await Promise.all([\n      this.container.db.select().from(systemStorage).where(where)\n        .orderBy(desc(systemStorage.id)).limit(limit).offset((page - 1) * limit),\n      this.container.db.select({ count: sql<number>`count(*)::int` }).from(systemStorage).where(where),\n    ]);\n    return {\n      list: rows.map((row) => ({\n        id: row.id,\n        type: row.type,\n        name: row.name,\n        region: row.region,\n        acl: row.acl,\n        domain: row.domain,\n        cname: row.cname,\n        is_ssl: row.isSsl,\n        status: row.status,\n        is_delete: row.isDelete,\n        add_time: row.addTime,\n        update_time: row.updateTime,\n        access_key_configured: row.accessKey.length > 0,\n        runtime_authority: false,\n      })),\n      count: Number(totals[0]?.count ?? 0),\n      active: {\n        type: R2_IMAGE_TYPE,\n        name: \"Cloudflare R2\",\n        binding: \"ASSETS_BUCKET\",\n        configured: true,\n        private: true,\n      },\n    };\n"
+        }
+      ]
+    },
+    {
+      "index": 3716,
+      "chunkStart": 3712,
+      "chunkEntriesSha256": "8e9c43ff995d6bc84075cdc6dc7629bd3a77e823dc73bda99fb47361a3eb8dca",
+      "file": "workers-ts/src/services/system/LegacyRuntimeCatalogService.ts",
+      "current": {
+        "bytes": 13633,
+        "sha256": "03dfea3fc0c5a9d049872433ef73156fa5d69470efd5c72509851462ce9bf487",
+        "gitBlobSha1": "33cba3bb17f77b78f3fc5b965b5bf984c1c24e08"
+      },
+      "predecessor": {
+        "bytes": 11299,
+        "sha256": "4454b9c14025c5a96e34d8f0438338f87a22c60e612331df082e35a619639c7b",
+        "gitBlobSha1": "05273b4c66750870588e3f16031685d33e3000f4"
+      },
+      "inverseEdits": [
+        {
+          "offset": 61,
+          "afterBytes": 7,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 219,
+          "afterBytes": 158,
+          "beforeUtf8": "import { ValidateException } from \"@/utils/errors\";\n"
+        },
+        {
+          "offset": 7606,
+          "afterBytes": 478,
+          "beforeUtf8": "        .select()\n"
+        },
+        {
+          "offset": 8431,
+          "afterBytes": 154,
+          "beforeUtf8": "        source: row.source,\n        execute_key: row.executeKey,\n        title: row.title,\n"
+        },
+        {
+          "offset": 9000,
+          "afterBytes": 76,
+          "beforeUtf8": "        type_cn: LEGACY_QUEUE_TYPE_NAMES[row.type] ?? (row.title || `类型 ${row.type}`),\n"
+        },
+        {
+          "offset": 9137,
+          "afterBytes": 132,
+          "beforeUtf8": "        is_show_log: [7, 8, 9, 10].includes(row.type),\n        has_payload: Boolean(row.queueInValue),\n"
+        },
+        {
+          "offset": 9480,
+          "afterBytes": 121,
+          "beforeUtf8": "  async queueDeliveryLog(bindingValue: string, typeValue: string, query: Record<string, string>) {\n"
+        },
+        {
+          "offset": 10070,
+          "afterBytes": 1409,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 11793,
+          "afterBytes": 278,
+          "beforeUtf8": "        .select()\n"
+        },
+        {
+          "offset": 12510,
+          "afterBytes": 19,
+          "beforeUtf8": "        other: row.other,\n"
         }
       ]
     },
