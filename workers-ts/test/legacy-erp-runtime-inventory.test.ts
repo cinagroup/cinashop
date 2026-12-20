@@ -914,3 +914,37 @@ it('preserves an exhausted pending stock receipt without allowing its scope or f
     expect(await read()).toEqual(expired);
   },code);
 });
+
+it('accepts a newer warehouse confirmation without rewriting earlier processing observations',async()=>{
+  await withConnection(async()=>{
+    const {push,details,input}=await seedWarehouse(114);
+    const initial=await details();
+    const snapshots=async()=>(await f.db.select().from(erpOperation).orderBy(erpOperation.id))
+      .filter(row=>(row.providerFacts?.callback as {afterSaleId?:number})?.afterSaleId===input.as_id);
+    for(const ts of [1,2]){
+      const res=await push({ts,status:'processing'});
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({operation:{error_code:'pending_order_mapping'}});
+    }
+    const pending=await snapshots();
+    expect(pending).toHaveLength(2);
+    for(const change of [{ts:1},{ts:2},{ts:3,io_id:99},{ts:0,modified:'unknown'}]){
+      expect((await push(change)).status).toBe(409);
+    }
+    expect((await push({ts:3},{remark:'other'})).status).toBe(409);
+    expect(await details()).toEqual(initial);
+    expect(await snapshots()).toEqual(pending);
+    const result=await push({ts:3});
+    expect(result.status).toBe(503);
+    const receipt=await result.json();
+    expect(receipt).toMatchObject({operation:{error_code:'pending_refund_review'}});
+    const after=await details();
+    expect(after.history).toHaveLength(1);
+    expect(after.receipts).toHaveLength(1);
+    expect({...after,history:[],receipts:[]}).toEqual(initial);
+    expect(await (await push({ts:3})).json()).toEqual(receipt);
+    expect((await push({ts:4})).status).toBe(409);
+    expect(await details()).toEqual(after);
+    expect((await snapshots()).filter(row=>row.errorCode==='pending_order_mapping')).toEqual(pending);
+  });
+});

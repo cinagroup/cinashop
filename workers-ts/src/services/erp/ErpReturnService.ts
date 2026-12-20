@@ -10,7 +10,7 @@ import { assertRefundQuantitiesHeld, readRefundQuantityReservation } from '@/ser
 import { BadRequestException, ValidateException } from '@/utils/errors';
 import { erpBinding, erpConflict, erpDeadlines } from './ErpConnectionPolicy';
 import { erpObject, erpUniqueJson, type ErpRefundInput } from './ErpInput';
-import { ErpOperationService, erpOperationDto, type ErpRuntimeSnapshot } from './ErpOperationService';
+import { ErpOperationService, erpOperationDto, type ErpOperationRow, type ErpRuntimeSnapshot } from './ErpOperationService';
 import { erpCartIdentity } from './ErpOrderScope';
 import type { ErpObservedOrder, ErpObservedReturn } from './ErpProviderFacts';
 import { erpCanonical, erpSha256 } from './ErpProtocol';
@@ -87,6 +87,33 @@ async function resolve(tx: DbClient, env: Env, id: number, input: ErpRefundInput
   return {scope,source:JSON.stringify([row,application,lines])};
 }
 
+// A prior pending observation remains immutable. Only an earlier processing
+// version of this same physical receipt can coexist with its confirmation.
+function isEarlierProcessing(row:ErpOperationRow,snapshot:ErpRuntimeSnapshot,input:ErpRefundInput,
+  orders:ErpObservedOrder[],warehouse:ErpObservedReturn) {
+  if (row.errorCode!=='pending_order_mapping') return false;
+  const provider=erpObject(row.providerFacts?.provider);
+  const versions=provider.returns;
+  if(!Array.isArray(versions) || versions.length!==1) throw conflict();
+  const version=erpObject(versions[0]).version;
+  const ordinal=(v:unknown)=>{
+    if (typeof v!=='string' || !/^[1-9][0-9]{0,15}$/.test(v) || !Number.isSafeInteger(Number(v))) throw conflict();
+    return Number(v);
+  };
+  if (ordinal(version)>=ordinal(warehouse.version)) throw conflict();
+  const priorProvider={orders,returns:[{...warehouse,status:'processing',version}]};
+  const facts={callback:input,provider:priorProvider};
+  if (row.connectionId!==snapshot.connection.id || row.connectionRevision!==snapshot.connection.revision ||
+    row.scopeRevision!==snapshot.connection.scopeRevision || row.credentialVersion!==snapshot.credential.version ||
+    row.capabilityVersion!==snapshot.connection.capabilityVersion || row.state!=='observed' ||
+    row.leaseHash!==null || row.leaseExpiresAt!==null || row.paymentAdmissionId!==null ||
+    row.businessResult!==null || row.completedAt!==null || erpCanonical(row.scope)!=='{}' ||
+    row.businessKey!==erpSha256(erpCanonical({kind:input.kind,order:input.orderId,provider:priorProvider})) ||
+    row.requestHash!==erpSha256(erpCanonical(input)) || row.observationHash!==erpSha256(erpCanonical(facts)) ||
+    erpCanonical(row.providerFacts)!==erpCanonical(facts)) throw conflict();
+  return true;
+}
+
 // Physical receipt is evidence for the existing refund reviewer. It cannot
 // settle funds, release reservations, restore inventory or mark a refund paid.
 export async function receiveErpReturn(container:Container,env:Env,snapshot:ErpRuntimeSnapshot,input:ErpRefundInput,
@@ -122,10 +149,12 @@ export async function receiveErpReturn(container:Container,env:Env,snapshot:ErpR
       or(sql`scope->>'refundId'=${String(scope.refundId)}`,and(eq(erpOperation.connectionId,snapshot.connection.id),
         or(eq(erpOperation.businessKey,businessKey),
           sql`provider_facts#>>'{provider,returns,0,receiptId}'=${String(warehouse.receiptId)}`,
-          sql`provider_facts#>>'{callback,afterSaleId}'=${String(input.afterSaleId)}`))))).limit(2).for('update',{noWait:true});
+          sql`provider_facts#>>'{callback,afterSaleId}'=${String(input.afterSaleId)}`))))).orderBy(erpOperation.id).limit(52).for('update',{noWait:true});
     const prior=await receipts();
-    if (prior.length>1) throw conflict();
-    const previous=prior[0];
+    const active=prior.filter(row=>!isEarlierProcessing(row,snapshot,input,orders,warehouse));
+    // Refuse oversized histories rather than silently skipping collisions.
+    if (prior.length-active.length>50 || active.length>1) throw conflict();
+    const previous=active[0];
     const description=(key:string)=>`ERP 仓库已确认收货，退款待审核（${key}）`;
     const events=(key:string)=>tx.select().from(history).where(and(eq(history.oid,id),eq(history.changeType,changeType),
       eq(history.changeMessage,description(key)))).limit(2);
@@ -153,7 +182,8 @@ export async function receiveErpReturn(container:Container,env:Env,snapshot:ErpR
     await tx.execute(sql`SET CONSTRAINTS ALL IMMEDIATE`);
     const logs=await events(record.id), final=await receipts();
     if (!written || written.id<1 || logs.length!==1 || erpCanonical(logs[0])!==erpCanonical({id:written.id,...event}) ||
-      final.length!==1 || erpCanonical(final[0])!==erpCanonical(record) ||
+      final.length!==prior.length+1 || !final.some(row=>erpCanonical(row)===erpCanonical(record)) ||
+      JSON.stringify(final.filter(row=>row.id!==record.id))!==JSON.stringify(prior) ||
       (await resolve(tx,env,id,input,provider))?.source!==source) throw conflict();
     await operations.recheck(tx,snapshot);
     fresh(observedAt);
