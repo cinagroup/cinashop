@@ -1,3 +1,4 @@
+import { erpBinding, erpConflict } from './ErpConnectionPolicy';
 import { ServiceUnavailableException } from '@/utils/errors';
 import { erpInteger,erpObject,erpText,type ErpCallbackInput,type ErpItem } from './ErpInput';
 import { erpCanonical } from './ErpProtocol';
@@ -56,21 +57,62 @@ export function projectErpReturns(data:Record<string,unknown>,expected:{orderId:
   });
   if(new Set(rows.map(row=>row.receiptId)).size!==rows.length)throw unavailable();return rows.sort((a,b)=>a.receiptId-b.receiptId);
 }
+const mismatch = () => erpConflict('ERP 回调与已授权的供应商记录不一致');
+
+// Item codes can be shared across split lines. Missing row IDs are safe only
+// when the code resolves to one row, and each observation can be used once.
+function matchLines(orderId:string, claims:ErpItem[], observed:ErpItem[], receipt=false) {
+  const seen=new Set<ErpItem>();
+  const resolved:ErpItem[]=[];
+  if (receipt && claims.length!==observed.length) throw mismatch();
+  for (const claim of claims) {
+    const matches=observed.filter(row=>row.code===claim.code &&
+      (!claim.externalRowId || row.externalRowId===claim.externalRowId));
+    const item=matches[0];
+    if (matches.length!==1 || seen.has(item) || (item.sourceOrderId && item.sourceOrderId!==orderId)
+      || (receipt ? item.quantity!==claim.quantity : item.quantity<claim.quantity)) throw mismatch();
+    seen.add(item);
+    resolved.push({...claim,externalRowId:item.externalRowId});
+  }
+  return resolved;
+}
+
 export class ErpProviderFactsService {
   constructor(private readonly provider:ErpProviderClient){}
   async observe(snapshot:ErpRuntimeSnapshot,input:ErpCallbackInput):Promise<{observedAt:number;orders?:ErpObservedOrder[];stocks?:ErpObservedStock[];returns?:ErpObservedReturn[]}>{
     const credentials={...snapshot.config,accessToken:snapshot.accessToken},observedAt=now();
     if(input.kind==='stock'){
+      if (input.items.some(item=>item.shopId!==snapshot.config.defaultShopId)) throw mismatch();
+      erpBinding(snapshot.connection,snapshot.config.defaultShopId,0,0);
       const codes=[...new Set(input.items.map(item=>item.code))],stocks:ErpObservedStock[]=[];
       for(let offset=0;offset<codes.length;offset+=100){const selected=codes.slice(offset,offset+100);
         stocks.push(...projectErpStocks(await this.provider.query('inventory',credentials,{sku_ids:selected.join(','),page_index:1,page_size:100,has_lock_qty:true},now()),selected));}
       return {observedAt,stocks};
     }
+    const allowed=new Set(snapshot.connection.bindings.map(binding=>binding.providerShopId));
+    if ((input.kind==='refund-receive' && !allowed.has(input.shopId))
+      || (input.kind!=='cancel' && input.items.some(item=>item.sourceOrderId && item.sourceOrderId!==input.orderId)))
+      throw mismatch();
     const orders=projectErpOrders(await this.provider.query('order',credentials,{so_ids:[input.orderId],page_index:1,page_size:100},now()),input.orderId);
+    // The complete page goes into the observation. A single foreign sibling
+    // must reject the page, even when the claimed order itself belongs here.
+    if (orders.some(row=>!allowed.has(row.shopId) || row.items.some(item=>item.sourceOrderId && item.sourceOrderId!==input.orderId)))
+      throw mismatch();
+    if (input.kind==='cancel') return {observedAt,orders};
+    const order=orders.find(row=>row.providerOrderId===input.providerOrderId);
+    if (!order) throw mismatch();
+    const resolved=matchLines(input.orderId,input.items,order.items);
     if(input.kind==='refund-receive'){
+      if (order.shopId!==input.shopId) throw mismatch();
       const returns=projectErpReturns(await this.provider.query('received',credentials,{as_ids:[input.afterSaleId],o_ids:[input.providerOrderId],so_ids:[input.orderId],shop_id:String(input.shopId),page_index:1,page_size:50},now()),input);
+      // A callback has no warehouse receipt ID. Never join quantities across
+      // several receipts or infer which of several matching receipts was meant.
+      if (returns.length!==1) throw mismatch();
+      matchLines(input.orderId,resolved,returns[0].items,true);
       return {observedAt,orders,returns};
     }
+    if (input.logisticsId!==order.logisticsId || input.logisticsCode!==order.logisticsCode
+      || input.logisticsCompany!==order.logisticsCompany) throw mismatch();
     return {observedAt,orders};
   }
 }

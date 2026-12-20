@@ -230,3 +230,36 @@ it('keeps mismatched inventory pending and leaves an ambiguous SKU outside the j
     expect(await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId, 3))).toEqual([]);
   }, 'PENDING');
 });
+
+it('rejects shop and item ownership mismatches before provider queries or journal admission', async () => {
+  await withConnection(async () => {
+    const before=await f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    const provider=vi.mocked(ErpProviderClient.prototype.post);
+    const refund={...ref,as_id:4,action_name:'确认收货',outer_as_id:'ref-2'};
+    const delivery={...logistics,so_id:ref.so_id,o_id:11,items};
+    const calls=provider.mock.calls.length;
+    expect((await post('refund-receive',{...refund,shop_id:99})).status).toBe(409);
+    expect((await post('stock',{datas:[{shop_id:99,sku_id:'SAMPLE',qty:2}]})).status).toBe(409);
+    expect((await post('deliver',{...delivery,items:[{...items[0],so_id:'other'}]})).status).toBe(409);
+    expect(provider.mock.calls).toHaveLength(calls);
+    for(const change of [{o_id:88},{lc_id:'OTHER'},{l_id:'OTHER'},{logistics_company:'其他物流'},
+      ...[{qty:3},{sku_id:'OTHER'},{outer_oi_id:'row-B'}].map(part=>({items:[{...items[0],...part}]})),
+      {items:[items[0],{sku_id:'SAMPLE',qty:1}]}]) {
+      expect((await post('deliver',{...delivery,...change})).status).toBe(409);
+    }
+    const order={...ref,...logistics,status:'sent',ts:1};
+    provider.mockResolvedValueOnce({has_next:false,orders:[order,{...order,o_id:12,shop_id:99}]});
+    expect((await post('cancel',{so_id:ref.so_id})).status).toBe(409);
+    provider.mockResolvedValueOnce({has_next:false,orders:[{...order,items:[...items,{...items[0],outer_oi_id:'row-B'}]}]});
+    expect((await post('deliver',{...delivery,items:[{sku_id:'SAMPLE',qty:1}]})).status).toBe(409);
+    const warehouse={...ref,io_id:3,as_id:4,status:'received',ts:1};
+    for(const datas of [[warehouse,{...warehouse,io_id:5}],
+      ...[{qty:1},{outer_oi_id:'row-B'},{raw_so_id:'other'}].map(part=>[{...warehouse,items:[{...items[0],...part}]}])]){
+      provider.mockResolvedValueOnce({has_next:false,orders:[order]}).mockResolvedValueOnce({has_next:false,datas});
+      const response=await post('refund-receive',{...refund,items:[{sku_id:'SAMPLE',qty:2}]});
+      expect(response.status).toBe(409);
+      expect(await response.text()).not.toMatch(/row-B|SAMPLE|order_2|pending_order_mapping/u);
+    }
+    expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
+  });
+});
