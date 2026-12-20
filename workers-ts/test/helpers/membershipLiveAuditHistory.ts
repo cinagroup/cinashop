@@ -36,6 +36,7 @@ function stageInputs(stage: string) {
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const promotionModeClient = 'view/admin-ts/src/api/promotionMode.ts';
   const imageDownloadClient = 'view/admin-ts/src/api/attachmentDownload.ts';
   const directoryClient = 'view/admin-ts/src/api/routeDirectory.ts';
   const waybillQueueClient = 'view/admin-ts/src/api/queueWaybill.ts';
@@ -87,7 +88,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -191,6 +192,11 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior legacy timer deletion client');
       verifyMembershipImage(bytes, { bytes: 2248, sha256: 'f7fee7fb5c00b05d55de3151cd1ef6f922c00dbb0105840ddd10b7448d6eb299',
         gitBlobSha1: 'e5299e7808c0dfa6cdec043aaa08584770d634b1' });
+      continue;
+    }
+    if (file === promotionModeClient) {
+      if(changes.has(file) || dated.has(file))throw Error('Unexpected prior promotion mode client');
+      verifyMembershipImage(bytes, {"bytes": 2056, "sha256": "24ce48bf547036e73e6acea9825011806b241d963207426436820a6906b2ebc1", "gitBlobSha1": "9ac0d0c08bb12bb8edeb6c40d3710bfa7213f5ee"});
       continue;
     }
     if (file === imageDownloadClient) {
@@ -512,7 +518,7 @@ function stageInputs(stage: string) {
         gitBlobSha1: '477207e66e3061f84eb62111db9a8813e736a6bc' });
       continue;
     }
-    const source = ['view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue', 'view/admin-ts/src/pages/express/ExpressList.vue', 'view/admin-ts/src/pages/supplier/SupplierDirectory.vue', 'view/admin-ts/src/pages/marketing/IntegralLog.vue', 'view/admin-ts/src/pages/kefu/KefuList.vue', 'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue', 'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue', 'view/admin-ts/src/pages/order/OrderDetail.vue', 'view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
+    const source = ['view/admin-ts/src/pages/agent/AgentList.vue', 'view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue', 'view/admin-ts/src/pages/express/ExpressList.vue', 'view/admin-ts/src/pages/supplier/SupplierDirectory.vue', 'view/admin-ts/src/pages/marketing/IntegralLog.vue', 'view/admin-ts/src/pages/kefu/KefuList.vue', 'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue', 'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue', 'view/admin-ts/src/pages/order/OrderDetail.vue', 'view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
       'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue', 'view/admin-ts/src/pages/system/LogList.vue',
       'view/admin-ts/src/pages/user/UserList.vue', 'view/admin-ts/src/pages/product/ProductList.vue', 'view/admin-ts/src/pages/system/ExternalApi.vue', 'view/admin-ts/src/pages/system/AttachmentLibrary.vue', 'view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue',
       'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue',

@@ -190,10 +190,24 @@ export class LegacyShareCodeService {
   /** Only called inside a permission-checked promoter directory read snapshot.
    * Never claim a lease, impersonate an owner or ask a provider to mint a code. */
   async publishedPromoterImage(uid: number, channel: 'h5' | 'official' | 'routine') {
-    if (!validId(uid)) throw new ValidateException('推广员编号无效');
+    const {published, source} = await this.publishedPromotion(uid, 0, channel);
+    return { uid, channel, url: this.imageUrl(published, source), scene_expires_at: published.expires };
+  }
+
+  /** Read only the exact scene the promoter published. Product codes share
+   * a browser-specific index, unlike the permanent personal mini code. */
+  async publishedPromotionMedia(uid: number, productId: number, channel: 'h5' | 'official' | 'routine') {
+    const {published, source, data} = await this.publishedPromotion(uid, productId, channel);
+    return { image: data, link: this.landingUrl(published.token, published.descriptor.origin),
+      scene_expires_at: published.expires, channel, source };
+  }
+
+  private async publishedPromotion(uid: number, productId: number, channel: 'h5' | 'official' | 'routine') {
+    if (!validId(uid) || !validId(productId, true)) throw new ValidateException('推广员或商品编号无效');
     const db = this.container.db;
     const missing = () => new NotFoundException('未找到该渠道有效的推广码');
-    const { descriptor } = await this.describe(db, -1, 0, uid, {}, channel === 'official', channel === 'routine');
+    const { descriptor } = await this.describe(db, productId ? 0 : -1, productId, uid, {}, channel === 'official',
+      !productId && channel === 'routine');
     if ((channel === 'official' && (!descriptor.official || !descriptor.officialApp))
       || (channel === 'routine' && !descriptor.miniApp)) throw missing();
     const [row] = await db.select({ result: sql<string>`left(${legacyCache.result},${MAX_DOCUMENT + 1})` })
@@ -203,11 +217,12 @@ export class LegacyShareCodeService {
       || (index.expires && index.expires <= nowSeconds())) throw missing();
     const published = await this.load(index.token);
     if (!legacyShareEqual(index.mac, published.mac) || (channel === 'official' && !published.officialTicket)) throw missing();
-    const source = channel === 'routine' ? 'routine' : 'wechat';
+    const source: 'routine' | 'wechat' = channel === 'routine' ? 'routine' : 'wechat';
     const image = published.images[source];
     if (!image) throw missing();
-    legacyShareDataImage(`data:${image.mime};base64,${image.base64}`);
-    return { uid, channel, url: this.imageUrl(published, source), scene_expires_at: published.expires };
+    const data = `data:${image.mime};base64,${image.base64}`;
+    legacyShareDataImage(data);
+    return { published, source, data };
   }
   private async checkpoint(indexKey: string, document: Document): Promise<Document> {
     const {mac:_mac,...unsigned} = document, signed = this.sign(unsigned);

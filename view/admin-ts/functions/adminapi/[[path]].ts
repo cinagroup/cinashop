@@ -33,6 +33,7 @@ function legacyOperation(method: string, pathname: string) {
   if (!pathname.startsWith("/adminapi/")) return false;
   const key = method + " " + pathname.slice("/adminapi".length);
   return legacyOperations.has(key)
+    || /^(?:GET|HEAD) \/agent\/promoter\/mode\/[123]$/.test(key)
     || /^POST \/order\/open\/refund\/[1-9]\d{0,9}$/.test(key)
     || /^(?:GET|HEAD) \/marketing\/point_record$/.test(key)
     || /^POST \/marketing\/point_record\/remark\/[1-9]\d{0,9}$/.test(key)

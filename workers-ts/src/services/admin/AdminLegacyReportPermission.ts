@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/agent/promoter/mode/:type', group: 'distribution', key: 'promoter_mode.view', label: '查看推广员已发布的推广方式' },
   { path: '/adminapi/download', group: 'attachment', key: 'attachment_download.view', label: '下载平台素材中心原图' },
   { path: '/adminapi/r', group: 'legacy_runtime', key: 'route_directory.view', label: '查看本人权限下的后台路由地址' },
   { path: '/adminapi/marketing/point_record', group: 'integral_log', key: 'point_record.view', label: '查阅积分流水内部备注' },
@@ -508,6 +509,9 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  if (path.startsWith('/adminapi/agent/promoter/mode/'))
+    return /^\/adminapi\/agent\/promoter\/mode\/(?:[123]|:type)$/u.test(path) && ['GET','HEAD'].includes(method.toUpperCase())
+      ? 'promoter_mode.view' : null;
   if (path==='/adminapi/work/group_template_chat' && method.toUpperCase()==='POST') return 'work_chat_template_create.manage';
   if (path==='/adminapi/work/channel/code' && method.toUpperCase()==='POST') return 'work_channel_create.manage';
   if (path==='/adminapi/work/group_template/sendMessage') return method.toUpperCase()==='POST' ? 'work_group_reminder.manage' : null;

@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 7212,
-        "sha256": "73216c1fa09baa203c14fc43ddce9441661cded64b94bda9bb3d37b8d6ce29a3",
-        "gitBlobSha1": "21909eafa6885cc51931b899603de928f6cd0763"
+        "bytes": 7277,
+        "sha256": "0004a630d6daab59bdbd2112af1f6592af009e9ea0f7aa8cab78ad82d1fc0f2c",
+        "gitBlobSha1": "9124fe33c05e47b2b5927d54fd93e64771217242"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 4977,
+          "afterBytes": 5042,
           "beforeUtf8": ""
         },
         {
-          "offset": 5411,
+          "offset": 5476,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 5632,
+          "offset": 5697,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 5714,
+          "offset": 5779,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -278,6 +278,39 @@
           }
         ]
       }
+    },
+    {
+      "index": 407,
+      "chunkStart": 384,
+      "chunkEntriesSha256": "0970a0f5c0c09f6c8f014179857ba192da76448703a521192a453d868e556e9f",
+      "file": "view/admin-ts/src/pages/agent/AgentList.vue",
+      "current": {
+        "bytes": 4911,
+        "sha256": "9fb4b145dd56747d0c87abc98c5f58faa2d57bee650503d71635d21889b21d2c",
+        "gitBlobSha1": "c293a398157cc8836403013a0059646d23454550"
+      },
+      "predecessor": {
+        "bytes": 4805,
+        "sha256": "88ed4d8afffe60edc7b78861c84b3df27e58bfbb5eb5be8d2b8d54325c518ff4",
+        "gitBlobSha1": "cd49d2b8bfba4f91dd463ab0e03a690d8e41ceb2"
+      },
+      "inverseEdits": [
+        {
+          "offset": 992,
+          "afterBytes": 36,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2961,
+          "afterBytes": 0,
+          "beforeUtf8": "\n"
+        },
+        {
+          "offset": 3083,
+          "afterBytes": 72,
+          "beforeUtf8": "\n"
+        }
+      ]
     },
     {
       "index": 414,
@@ -4950,9 +4983,9 @@
       "chunkEntriesSha256": "cd12dbe7be44fa1a89462047bf058344bc53e527bf2668059ac9338a62b87887",
       "file": "workers-ts/src/services/other/LegacyShareCodeService.ts",
       "current": {
-        "bytes": 29312,
-        "sha256": "bb7775813e4549f2f69f00604642f703aa8e6d91bc8b2c90b0a51a7c82954d65",
-        "gitBlobSha1": "4561f51dc132cb54a45ab540a2b4acee92be560b"
+        "bytes": 30186,
+        "sha256": "75e4aed0cf7b443a7e42979666c1df13eaae3f7e559b160373c8320034459a75",
+        "gitBlobSha1": "7e9557cef7d8d5e67c0efa4c6e5220e8e70dabde"
       },
       "predecessor": {
         "bytes": 27249,
@@ -4972,11 +5005,11 @@
         },
         {
           "offset": 15411,
-          "afterBytes": 1811,
+          "afterBytes": 2685,
           "beforeUtf8": ""
         },
         {
-          "offset": 19288,
+          "offset": 20162,
           "afterBytes": 48,
           "beforeUtf8": "    const indexKey = `lsc:${legacyShareHmac(this.env.APP_KEY,'index',JSON.stringify(descriptor)).slice(0,28)}`;\n"
         }

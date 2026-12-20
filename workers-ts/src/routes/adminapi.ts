@@ -49,6 +49,7 @@ import * as AdminLegacyCatalogExport from '@/controllers/api/v1/AdminLegacyCatal
 import * as AdminLegacyFinanceExport from '@/controllers/api/v1/AdminLegacyFinanceExportController';
 import * as AdminDivisionForm from '@/controllers/api/v1/AdminLegacyDivisionFormController';
 import * as AdminLegacyIntegralProduct from '@/controllers/api/v1/AdminLegacyIntegralProductController';
+import * as AdminPromotionMode from '@/controllers/api/v1/AdminPromotionModeController';
 import * as AdminPromoterDirectory from '@/controllers/api/v1/AdminLegacyPromoterDirectoryController';
 import * as AdminLegacyDiyDefaults from '@/controllers/api/v1/AdminLegacyDiyDefaultsController';
 import * as AdminLegacyDiySave from '@/controllers/api/v1/AdminLegacyDiySaveController';
@@ -2157,6 +2158,7 @@ adminapiRoutes.get("/agent/get_level_form", privateExactAdminRead, adminAuth, Ad
 adminapiRoutes.post("/agent/give_level", privateExactAdminWrite, adminAuth, AdminLegacyAgentLevelGift.save);
 adminapiRoutes.get("/agent/config/edit_basics", privateExactAdminRead, adminAuth, AdminLegacyBrokerageRates.form);
 adminapiRoutes.post("/agent/config/save_basics", privateExactAdminWrite, adminAuth, AdminLegacyBrokerageRates.save);
+adminapiRoutes.get("/agent/promoter/mode/:type", privateExactAdminRead, adminAuth, AdminPromotionMode.read);
 adminapiRoutes.get("/agent/promoter/apply/list", privateExactAdminRead, adminAuth, PromoterApplicationController.adminList);
 adminapiRoutes.get("/agent/promoter/apply/examine/:id/:uid/:status", PromoterApplicationController.privateLegacyReview, adminAuth, PromoterApplicationController.adminExamine);
 adminapiRoutes.delete("/agent/promoter/apply/del/:id", privateExactAdminWrite, adminAuth, PromoterApplicationController.legacyDelete);

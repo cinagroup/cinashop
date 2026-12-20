@@ -61,7 +61,7 @@
 | 245、249、251、253、255、257 | GET `index`、`statistics`、`stair`、`stair/statistics`、`stair/order`、`stair/order/statistics` | `adminSpreadList` 仅按推广人数筛选且带账号电话。[本人下级](promoter-people-contract.md)和[本人订单](promoter-orders-contract.md)在付款根单、履约子单和返佣口径上不同。管理员名单资格、层级、订单归属、筛选与指标分母待核。 |
 | 247、259、261 | PUT `spread`、`stair/delete_spread/:uid`、`stair/delete_system_spread/:uid` | 第八十八批接入[取消指定推广资格](#取消指定推广资格)。第八十九批接入[上级关系变更](#上级关系变更)，与资格操作独立授权。 |
 | 263、265、267 | GET `look_code`、`look_xcx_code`、`look_h5_code` | 第八十七批接入[已发布的三个渠道推广码](#推广员已发布的渠道推广码)，只查经过验证的本人发布，不代发。 |
-| 269、271、334 | GET `config/edit_basics`、POST `config/save_basics`、GET `promoter/mode/:type` | [基础配置来源](admin-marketing-config-legacy-source-20260930.md#L143)指出绑定模式变化可能触发重置任务。第八十三批已补[返佣设置子页](admin-legacy-brokerage-rates.md)两种方法。绑定模式、提现和独立的模式操作保留待核，不能假定模式 GET 只作查询。 |
+| 269、271、334 | GET `config/edit_basics`、POST `config/save_basics`、GET `promoter/mode/:type` | [基础配置来源](admin-marketing-config-legacy-source-20260930.md#L143)指出绑定模式变化可能触发重置任务。第八十三批已补[返佣设置子页](admin-legacy-brokerage-rates.md)两种方法。绑定模式和提现设置仍须独立核验。第 241 批按厂商功能说明区分推广方式与上下级绑定，接入[查看已发布的推广方式](#查看已发布的推广方式)。 |
 | 297、299 | GET `get_level_form`、POST `give_level` | 第八十五批根据[等级与任务](admin-distributor-levels.md)的获赠判定，接入[单个推广员的赠送表单及提交](admin-legacy-agent-level-gift.md)。批量名单、降级和历史重算不在范围内。 |
 | 309、311、313、318 | GET `division/form/:uid`、`division_agent/form/:uid`、`division_staff/form/:uid`、`division/apply/examine/:id/:type` | [现有事业部控制器](../src/controllers/api/v1/AdminDivisionController.ts#L103)有角色详情、分角色提交与独立 POST 审核。缺新建 UID 约定、上级可选范围、比率与截止时间的表单规则，`applyExamine` 是表单还是直接审批也未证实。[推广员审核](admin-promoter-legacy-review-contract.md)属于另一实体。 |
 
@@ -207,3 +207,11 @@
 3. [服务](../src/services/admin/AdminUserRemoval.ts)核验用户、社区身份和原建档日志具有相同创建事务号，核对两张表完整字段、初始余额和注册值。旧档案、缺日志、同号冲突、使用记录或订单、客服转接、支付、资金流水、访问历史、权益等关联均阻断。预览与确认之间的账号、授权或身份变化使确认失效。
 4. 确认事务取得手机号目录锁和固定表锁，再次核验。停用两条身份、软删除并清空昵称、账号及手机号，替换原密码值，保留 UID 和历史。回执绑定操作者、会话、请求号和撤销结果，独立保留。审计或终态核对失败则回滚。不能用旧建档回执取回已删除的 UID。
 5. [可选安装 SQL](../src/migrations/adminUserRemoval.ts)需由专用所有者在事务内安装，运行角色仅获该模式 USAGE、固定加锁函数 EXECUTE 和回执 SELECT、INSERT，另须能读取用户、社区身份和日志，检查关联表只需所用的关联列，例如资金流水和访问历史仅需 SELECT(uid)。须具备限定列更新与日志写入权限。前提不满足返回不可用。[合成 HTTP 测试](../test/admin-user-removal-http.test.ts)覆盖受限角色和前端重试。本批未对真实库执行安装。
+
+## 查看已发布的推广方式
+
+[旧路由正文](../audit/bargain-records-source-binding-20261027.json)第 334 行将 `GET /adminapi/agent/promoter/mode/:type` 指向 AgentManage/promoterMode，业务名为“分销推广方式”。[CRMEB 多门店功能清单](https://doc.crmeb.com/pro/rmebprov4_1/42747)区分商品详情链接、商品海报与分销推广二维码。[分销规则](https://doc.crmeb.com/single/v56/20599)也将分享途径与推广资格和上下级绑定分开。已签入的 SystemConfigServices 第 1270 至 1285 行处理绑定状态变更，不能据此让该 GET 修改关系。尚无旧控制器、类型编号或完整响应样本。以下是本次迁移的只读约定。
+
+[推广人列表](../../view/admin-ts/src/components/PromotionModeColumn.vue)按 uid 和渠道查询本人已发布的有效分享场景。类型 1 只接受 h5 和 product_id，返回可复制的商品分享落地页链接。类型 2 要求 product_id，按 h5、official 或 routine 返回当前商品名称、核验过的商品图和已发布的对应渠道二维码，组成商品海报预览。类型 3 只接受 uid 和渠道，复用[本人推广码](#推广员已发布的渠道推广码)的三种来源。海报和个人码返回经校验的内嵌图片，不另行发放图片访问凭证。关闭、换账号或切换筛选后清除预览，最长展示十五分钟，场景提前过期则提前清除。
+
+[目录授权](../src/services/admin/AdminLegacyPromoterDirectory.ts)在同一只读快照中复核平台身份、推广资格和渠道授权。普通角色需持有 promoter_mode.view、promoter_code.view、promoter_directory.view、user.view 和 distribution.view。商品途径另需 product.view，只接受当前公开的自营商品。[分享服务](../src/services/other/LegacyShareCodeService.ts)核对发布索引与场景记录、签名、站点、渠道、产品和所有者，没有可复用的发布则拒绝。不代用户发码、发送消息、续期或改动上下级。见[合成回归](../test/admin-promotion-mode-http.test.ts)。

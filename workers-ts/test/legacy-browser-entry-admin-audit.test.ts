@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('922cc475674dd88ee12e884402004676a3d1f45206f4304a60ee57f57643b208');
+  expect(sha(prior)).toBe('653e2355663020335311a6ef81dd237579b868ff10cdbe2159af999974d83bb4');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const promotionMode='view/admin-ts/src/api/promotionMode.ts';
+  const promotionCall={method:'GET',path:'/agent/promoter/mode/:param',source:promotionMode,line:23,registered:true,
+    matchedRoute:'/agent/promoter/mode/:type',matchedHandler:'AdminPromotionMode.read',availability:'executable'};
+  const promotionPage='view/admin-ts/src/pages/agent/AgentList.vue';
+  expect(current.counts).toStrictEqual({callSites:945,pathVariants:983,registered:983,executable:983,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  for(const file of [promotionMode,promotionPage])
+    expect(current.frontendSources.filter(row=>row.file===file)).toStrictEqual([{file,sha256:sha(readFileSync(resolve(root,file)))}]);
+  expect(current.calls.filter(row=>row.source===promotionMode)).toStrictEqual([promotionCall]);
+  current.frontendSources.find(row=>row.file===promotionPage)!.sha256=sha(Buffer.from(d336Source(promotionPage,readFileSync(resolve(root,promotionPage),'utf8'))));
+  current.calls=current.calls.filter(row=>row.source!==promotionMode);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==promotionMode);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]--;
   const imageDownload='view/admin-ts/src/api/attachmentDownload.ts';
   const imageDownloadCall={method:'GET',path:'/download',source:imageDownload,line:27,registered:true,
     matchedRoute:'/download',matchedHandler:'AdminAttachmentDownload.download',availability:'executable'};

@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 961331, sha256: '8078550c97bd34976d034ac153e1d08c8b32bbae6ea005767667991f0298cc02',
-    gitBlobSha1: '0f4d08afc802a92466ac9a83a4886e241654a638',
+    bytes: 961998, sha256: '0e6993f50b6bb997dee9477ae43979983daa71bafe6b2a2b9a3da8b651d73a53',
+    gitBlobSha1: '0186a96f6594147ca7bb522b9bb6774982ee8e7b',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 961331, sha256: '97e8ed3a00a461b3f15f82af2e4b6197cde08b4fe6797e635295547464686058',
-    gitBlobSha1: '8dea0e0f8ca6ff0e0826f1dedbd6d831eb1f50ec',
+    bytes: 961998, sha256: '0ba9fac566649d4aef24042b1f5ab5307065ec7619b964332cb851c1a5191d3a',
+    gitBlobSha1: '9098deb482ca023ecbd7aa65736eca937d178e6a',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 961331, sha256: '3e3f561fd8b17d23278a3361470cf4c6ed18de1a55fa256934cc5dd5cd5c5962',
-    gitBlobSha1: '0c0986a8980639a19fde770e7d49c0aa1de96541',
+    bytes: 961998, sha256: '9bed11615caabd0ac9ee3cd48a66ecb7f74f3a610b8e3060765d046f30bf13c2',
+    gitBlobSha1: 'ffce82eb664f1af5478347faecf5ad91659482a4',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,24 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 961331, sha256: 'd4e37b2efe9b75e4157cc623b4595cf90fda8cace7d412d946fc5150b3d9f7d9',
-    gitBlobSha1: '6501ad4a840c7123986125cca340c29f87508d53',
+    bytes: 961998, sha256: 'ede73da3db8a21586291198147c5bec1b085caaf1632a1aa9e7db5af6cbf466c',
+    gitBlobSha1: '0159ee308e7aff314f3cee9ff193eb3c4eae8453',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const promotionMode='view/admin-ts/src/api/promotionMode.ts';
+  const promotionCall={method:'GET',path:'/agent/promoter/mode/:param',source:promotionMode,line:23,registered:true,
+    matchedRoute:'/agent/promoter/mode/:type',matchedHandler:'AdminPromotionMode.read',availability:'executable'};
+  const promotionPage='view/admin-ts/src/pages/agent/AgentList.vue';
+  const promotionCalls=report.calls.filter(row=>row.source===promotionMode);
+  const pages=report.frontendSources.filter(row=>row.file===promotionPage);
+  if(report.frontendSources.filter(row=>row.file===promotionMode).length!==1 || promotionCalls.length!==1 ||
+    pages.length!==1 || pages[0].sha256!=='9fb4b145dd56747d0c87abc98c5f58faa2d57bee650503d71635d21889b21d2c' ||
+    Object.entries(promotionCall).some(([key,val])=>promotionCalls[0][key as keyof typeof promotionCall]!==val))
+    throw Error('Promotion mode call differs');
+  pages[0].sha256='88ed4d8afffe60edc7b78861c84b3df27e58bfbb5eb5be8d2b8d54325c518ff4';
+  report.calls=report.calls.filter(row=>row.source!==promotionMode);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==promotionMode);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]--;
   const imageDownload='view/admin-ts/src/api/attachmentDownload.ts';
   const imageDownloadCall={method:'GET',path:'/download',source:imageDownload,line:27,registered:true,
     matchedRoute:'/download',matchedHandler:'AdminAttachmentDownload.download',availability:'executable'};

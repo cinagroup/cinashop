@@ -1,8 +1,10 @@
-import { sql, type SQL } from 'drizzle-orm';
+import { and, eq, sql, type SQL } from 'drizzle-orm';
 import type { Env } from '@/env';
 import { LegacyShareCodeService } from '@/services/other/LegacyShareCodeService';
 import type { Container, DbClient } from '@/lib/di';
-import { storeOrder, user } from '@/models/schema';
+import { publicOrdinaryProductIdentitySql } from '@/services/product/OrdinaryProductReadData';
+import { publicProductPictures, renderProductPictures } from '@/services/activity/ProductAssetPolicy';
+import { storeOrder, storeProduct, user } from '@/models/schema';
 import { promoterPeopleQuery } from '@/services/user/PromoterPeopleInput';
 import { ApiErrorCode, AuthException, NotFoundException, ValidateException } from '@/utils/errors';
 import { adminAuthorityWriteError, loadAdminAuthorityReadActor, type AdminAuthorityActor } from './AdminAuthorityWriteService';
@@ -207,16 +209,50 @@ export function publishedPromoterCode(container: Container, env: Env, actor: Adm
   channel: 'h5' | 'official' | 'routine', params: URLSearchParams) {
   if (params.size !== 1 || !params.has('uid')) throw invalid();
   const uid = number(params.get('uid') ?? undefined);
+  return approvedPromoterMedia(container, actor, uid, [], snapshot =>
+    new LegacyShareCodeService(snapshot, env).publishedPromoterImage(uid, channel));
+}
+
+async function approvedPromoterMedia<T>(container: Container, actor: AdminAuthorityActor, uid: number,
+  additional: string[], read: (snapshot: Container) => Promise<T>) {
   return adminReadSnapshot(container, async snapshot => {
     const live = await loadAdminAuthorityReadActor(snapshot.db, actor, 'promoter_code.view');
-    if (live.divisionId !== 0 || (live.level !== 0 && !['promoter_directory.view', 'distribution.view', 'user.view']
+    if (live.divisionId !== 0 || (live.level !== 0 && ![...additional, 'promoter_directory.view', 'distribution.view', 'user.view']
       .every(key => hasAdminPermission(live.keys, key))))
       throw new AuthException('缺少平台推广员查看权限', ApiErrorCode.ERR_AUTH);
     const [owner] = await snapshot.db.execute(sql`with ${people}
       select uid from people where uid=${uid} and is_promoter=1 and spread_open=1 and status=1`);
     if (!owner) throw new NotFoundException('未找到可用的平台推广员');
-    const result = await new LegacyShareCodeService(snapshot, env).publishedPromoterImage(uid, channel);
+    const result = await read(snapshot);
     await assertAdminLegacyProductReadDeadline(snapshot.db, actor);
     return result;
   }).catch(adminAuthorityWriteError);
+}
+
+export function promotionMode(container: Container, env: Env, actor: AdminAuthorityActor,
+  mode: string, params: URLSearchParams) {
+  const uid = number(params.get('uid') ?? undefined);
+  const channel = params.get('channel');
+  if (!['1','2','3'].includes(mode) || (channel !== 'h5' && channel !== 'official' && channel !== 'routine')
+    || (mode === '1' && channel !== 'h5') || params.size !== (mode === '3' ? 2 : 3)) throw invalid();
+  const productId = mode === '3' ? 0 : number(params.get('product_id') ?? undefined);
+  const grants = productId ? ['promoter_mode.view','product.view'] : ['promoter_mode.view'];
+  return approvedPromoterMedia(container, actor, uid, grants, async snapshot => {
+    const service = new LegacyShareCodeService(snapshot, env);
+    if (!productId) {
+      const code = await service.publishedPromotionMedia(uid, 0, channel);
+      return { type: 3, uid, channel, scene_expires_at: code.scene_expires_at, code: code.image };
+    }
+    const [product] = await snapshot.db.select({ name:storeProduct.storeName, image:storeProduct.image,
+      type:storeProduct.type, relationId:storeProduct.relationId }).from(storeProduct)
+      .where(and(eq(storeProduct.id,productId), eq(storeProduct.type,0), publicOrdinaryProductIdentitySql())).limit(1);
+    if (!product || !product.name.trim() || /[\p{Cc}\p{Cf}]/u.test(product.name))
+      throw new NotFoundException('未找到可用的自营商品');
+    const code = await service.publishedPromotionMedia(uid, productId, channel);
+    const identity = { uid, channel, product_id: productId, name: product.name, scene_expires_at: code.scene_expires_at };
+    if (mode === '1') return { ...identity, type: 1, link: code.link };
+    const [cover] = await renderProductPictures(env.APP_KEY, await publicProductPictures(snapshot.db,[product]));
+    if (!cover) throw new NotFoundException('未找到可用的商品海报素材');
+    return { ...identity, type: 2, code: code.image, cover };
+  });
 }
