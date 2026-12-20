@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 980067, sha256: '2e1d6acec47cca519deb9aec5938619cad9ae2f16bebf254fe8af19e842ec62f',
-    gitBlobSha1: 'f2298ad346443e53880efe5905f26c962e029ae7',
+    bytes: 981254, sha256: 'dc24bcad0c0b7aca685729ac713eb29b0dc38b1900d987942164c4ac8de9197d',
+    gitBlobSha1: '1d402bc37e14109f3ff588eb1907a989d15bf04c',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 980067, sha256: '9484e8aab688bb00853459c1995e28eba68edeff4df5d6d9eea6cd98f65930eb',
-    gitBlobSha1: '78ec483ab243912a1108a0dfa34547ac30d48f44',
+    bytes: 981254, sha256: '5dace05a587553a2820d9e5d3ec957453b46944b8351e2af3ca2d5aa2d00a0e6',
+    gitBlobSha1: 'f2a2441b3c7ad513b3334b886d622aa15cdf326d',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 980067, sha256: '6e05b922ddb840a25c5a65fec122d894eccd99e8e2d987f52502617fc3b2194a',
-    gitBlobSha1: '7cfb1b91bdb5d5dccf2eca4c6e5dc3a32a17e548',
+    bytes: 981254, sha256: 'c5feb18ead995a52f43414220e780f894c2c16a778c0702038c2019360377ef9',
+    gitBlobSha1: 'eb99342757b4620d49d067d87be1d0cbf4d06589',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,22 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 980067, sha256: 'bfa87ec86a965515f768a0855bdd1cb0413c84e9f41bfd29ed17a3494f247473',
-    gitBlobSha1: 'd449733c6a5bd94f4eba0499f9f88b46c5835bf1',
+    bytes: 981254, sha256: 'f92c7daac234e73b144d1dd1b6d65fbe8ab03df8f45470eb1e35ac6a39105108',
+    gitBlobSha1: '50ef14413f11adedaa48e5a9af6269157e362bc7',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const smsRemindersClient='view/admin-ts/src/api/smsReminders.ts';
+  const smsRemindersCalls=[
+    {"method":"GET","path":"/serve/sms_config/edit_basics","source":smsRemindersClient,"line":20,"registered":true,"matchedRoute":"/serve/sms_config/edit_basics","matchedHandler":"AdminSmsReminder.form","availability":"executable"},
+    {"method":"POST","path":"/serve/sms_config/save_basics","source":smsRemindersClient,"line":29,"registered":true,"matchedRoute":"/serve/sms_config/save_basics","matchedHandler":"AdminSmsReminder.save","availability":"executable"},
+  ];
+  const smsRemindersSources=report.frontendSources.filter(row=>row.file===smsRemindersClient);
+  if(smsRemindersSources.length!==1 || smsRemindersSources[0].sha256!=='b17f1449657cf00870a61a93394e84d5c8b963ae9b5e844390efe7bce13628c3'
+    || JSON.stringify(report.calls.filter(row=>row.source===smsRemindersClient))!==JSON.stringify(smsRemindersCalls))
+    throw Error('SMS reminder calls differ');
+  report.calls=report.calls.filter(row=>row.source!==smsRemindersClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==smsRemindersClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=2;
   const levelTasksClient='view/admin-ts/src/api/levelTasks.ts';
   const levelTasksCalls=[
     {"method":"GET","path":"/user/user_level/task/:param","source":levelTasksClient,"line":41,"registered":true,"matchedRoute":"/user/user_level/task/:level_id","matchedHandler":"AdminLevelTask.list","availability":"executable"},

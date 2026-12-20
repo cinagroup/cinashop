@@ -47,6 +47,7 @@ const routes = [
   'POST /serve/captcha','POST /serve/checkCode','POST /notify/sms/captcha',
   'POST /notify/sms/temp','POST /serve/sms/apply','GET /serve/sms/open','PUT /serve/sms/sign',
   'GET /notify/sms/temp','POST /product/copy','POST /product/crawl','POST /product/crawl/save','GET /product/product/get_temp_keys',
+  'GET /serve/sms_config/edit_basics','POST /serve/sms_config/save_basics',
   'GET /user/user_level/task/1',
   'PUT /user/user_level/set_task/1',
   'PUT /user/user_level/set_task_show/1/1',

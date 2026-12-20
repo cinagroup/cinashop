@@ -1141,3 +1141,29 @@ it('maps all seven ordinary level task handlers to their original user routes', 
     expect(snapshot.surfaces.admin.addedExecutable[method + ' ' + path]).toBe('AdminLevelTask.' + handler);
   }
 });
+
+it('limits both SMS settings routes to the legacy reminder category and the supported platform marks', () => {
+  for (const [method,name,line,handler] of [['GET','edit_basics',1729,'form'],['POST','save_basics',1731,'save']] as const) {
+    const path='/adminapi/serve/sms_config/'+name;
+    expect(routes.admin.find(row=>row.method===method && row.path===path))
+      .toMatchObject({line,target:'v1.system.config.SystemConfig/'+name});
+    expect(snapshot.surfaces.admin.addedExecutable[method+' '+path]).toBe('AdminSmsReminder.'+handler);
+  }
+  const bound=JSON.parse(decoder.decode(read('audit/wechat-open-author-source-binding-20261027.json'))) as {
+    PHP_sources: {file:string;raw_utf8:string}[];
+  };
+  const source=(suffix:string,expected:string)=>{
+    const files=bound.PHP_sources.filter(row=>row.file.endsWith(suffix));
+    expect(files).toHaveLength(1);
+    expect(sha(Buffer.from(files[0].raw_utf8))).toBe(expected);
+    return files[0].raw_utf8.split('\n');
+  };
+  const service=source('/SystemConfigServices.php','f4aeb9e68365b18a36ba6bcefacc29955ee487db822c2e8b4a1239dac7281efc');
+  expect(service[63]).toContain('/serve/sms_config/save_basics');
+  expect(service[64]).toContain("['short_letter_switch']");
+  const schema=source('/crmeb.sql','0096d86464b81935106311e4bb4092b647ab3acaf2bab0febe5695f8f66c593a');
+  expect(schema[8374]).toContain("'system_sms'");
+  expect(schema[10909]).toContain('0：不存在，1：开启，2：关闭');
+  for(const [line,mark] of [[10936,'order_pay_success'],[10938,'price_revision'],[10953,'order_deliver_success'],
+    [10954,'order_postage_success']] as const) expect(schema[line-1]).toContain("'"+mark+"'");
+});

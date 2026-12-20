@@ -155,6 +155,7 @@ import * as AdminLegacyOrderVerification from "@/controllers/api/v1/AdminLegacyO
 import * as AdminLegacyOrderWriteoff from "@/controllers/api/v1/AdminLegacyOrderWriteoffController";
 import * as AdminLegacyDirectory from "@/controllers/api/v1/AdminLegacyDirectoryController";
 import * as AdminOnePassCode from "@/controllers/api/v1/AdminOnePassCodeController";
+import * as AdminSmsReminder from "@/controllers/api/v1/AdminSmsReminderController";
 import * as AdminSmsSettings from "@/controllers/api/v1/AdminSmsSettingsController";
 import * as AdminSmsApplication from "@/controllers/api/v1/AdminSmsApplicationController";
 import * as AdminWechatPush from "@/controllers/api/v1/AdminWechatPushController";
@@ -2273,6 +2274,8 @@ adminapiRoutes.post("/serve/login", privateExactAdminWrite, adminAuth, AdminPlat
 adminapiRoutes.post("/serve/captcha", privateExactAdminWrite, adminAuth, AdminOnePassCode.send);
 adminapiRoutes.post("/serve/checkCode", privateExactAdminWrite, adminAuth, AdminOnePassCode.check);
 adminapiRoutes.post("/notify/sms/captcha", privateExactAdminWrite, adminAuth, AdminOnePassCode.sms);
+adminapiRoutes.get("/serve/sms_config/edit_basics", privateExactAdminRead, adminAuth, AdminSmsReminder.form);
+adminapiRoutes.post("/serve/sms_config/save_basics", privateExactAdminWrite, adminAuth, AdminSmsReminder.save);
 adminapiRoutes.get("/serve/sms/open", privateExactAdminRead, AdminOnePassActivation.getOnly, adminAuth, AdminSmsSettings.open);
 adminapiRoutes.put("/serve/sms/sign", privateExactAdminWrite, adminAuth, AdminSmsSettings.sign);
 adminapiRoutes.get("/serve/sms/apply_record", privateExactAdminRead, adminAuth, AdminOnePassSms.applications);

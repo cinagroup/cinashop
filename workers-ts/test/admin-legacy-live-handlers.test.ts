@@ -253,7 +253,11 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(656);
+  expect(additions).toHaveLength(658);
+  const smsReminders = ['GET /adminapi/serve/sms_config/edit_basics','POST /adminapi/serve/sms_config/save_basics'];
+  expect(smsReminders.map(key => ledger.surfaces.admin.addedExecutable[key])).toEqual(['AdminSmsReminder.form','AdminSmsReminder.save']);
+  const beforeReminders = additions.filter(([key]) => !smsReminders.includes(key));
+  expect(beforeReminders).toHaveLength(656);
   const levelTasks = new Map([
     ['GET /adminapi/user/user_level/task/:level_id', 'AdminLevelTask.list'],
     ['PUT /adminapi/user/user_level/set_task/:id', 'AdminLevelTask.field'],
@@ -264,7 +268,7 @@ it('keeps all 454 protected actions and binds only the exact public login displa
     ['DELETE /adminapi/user/user_level/delete_task/:id', 'AdminLevelTask.remove'],
   ]);
   for (const [key, handler] of levelTasks) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  const beforeLevelTasks = additions.filter(([key]) => !levelTasks.has(key));
+  const beforeLevelTasks = beforeReminders.filter(([key]) => !levelTasks.has(key));
   expect(beforeLevelTasks).toHaveLength(649);
   const correctionRoutes = ['GET /adminapi/finance/extract/:id/edit', 'PUT /adminapi/finance/extract/:id'];
   expect(correctionRoutes.map(key => ledger.surfaces.admin.addedExecutable[key])).toEqual([

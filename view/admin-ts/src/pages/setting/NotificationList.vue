@@ -14,6 +14,7 @@
       <LegacySmsCatalog />
       <OnePassVerification />
       <OnePassSmsSettings />
+      <SmsReminders :locked="loading || saving || configDialog" @saved="loadAll" />
       <OnePassSmsApplication />
     </div>
     <section v-if="readiness" class="readiness-grid">
@@ -135,6 +136,7 @@
 <script setup lang="ts">
 import WechatTemplateSync from "@/components/WechatTemplateSync.vue";
 import OnePassSmsApplication from "@/components/OnePassSmsApplication.vue";
+import SmsReminders from "@/components/SmsReminders.vue";
 import OnePassSmsSettings from "@/components/OnePassSmsSettings.vue";
 import SmsRegistrationPanel from "@/components/SmsRegistrationPanel.vue";
 import SmsConnectionPanel from "@/components/SmsConnectionPanel.vue";

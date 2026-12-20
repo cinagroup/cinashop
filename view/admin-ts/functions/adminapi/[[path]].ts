@@ -72,6 +72,8 @@ function legacyOperation(method: string, pathname: string) {
     || /^DELETE \/live\/goods\/del\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/live\/goods\/(?:audit|resestAudit)\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/export\/memberCard\/[1-9]\d{0,9}$/.test(key)
+    || /^GET \/serve\/sms_config\/edit_basics$/.test(key)
+    || /^POST \/serve\/sms_config\/save_basics$/.test(key)
     || /^GET \/user\/user_level\/task\/[1-9]\d{0,9}$/.test(key)
     || /^PUT \/user\/user_level\/set_task\/[1-9]\d{0,9}$/.test(key)
     || /^PUT \/user\/user_level\/set_task_show\/[1-9]\d{0,9}\/[01]$/.test(key)

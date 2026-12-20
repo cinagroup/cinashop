@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('d380d7c1771ee1f876a03b88f1e4231f759b4cb5b433872aa12433dfba119955');
+  expect(sha(prior)).toBe('8f57914c7698dece32e355ff953a3261e52327169559fd1dee99648659c4f1d6');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const smsRemindersClient='view/admin-ts/src/api/smsReminders.ts';
+  const smsRemindersCalls=[
+    {"method":"GET","path":"/serve/sms_config/edit_basics","source":smsRemindersClient,"line":20,"registered":true,"matchedRoute":"/serve/sms_config/edit_basics","matchedHandler":"AdminSmsReminder.form","availability":"executable"},
+    {"method":"POST","path":"/serve/sms_config/save_basics","source":smsRemindersClient,"line":29,"registered":true,"matchedRoute":"/serve/sms_config/save_basics","matchedHandler":"AdminSmsReminder.save","availability":"executable"},
+  ];
+  expect(current.counts).toStrictEqual({callSites:978,pathVariants:1016,registered:1016,executable:1016,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===smsRemindersClient)).toStrictEqual([
+    {file:smsRemindersClient,sha256:sha(readFileSync(resolve(root,smsRemindersClient)))}]);
+  expect(current.calls.filter(row=>row.source===smsRemindersClient)).toStrictEqual(smsRemindersCalls);
+  current.calls=current.calls.filter(row=>row.source!==smsRemindersClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==smsRemindersClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   const levelTasksClient='view/admin-ts/src/api/levelTasks.ts';
   const levelTasksCalls=[
     {"method":"GET","path":"/user/user_level/task/:param","source":levelTasksClient,"line":41,"registered":true,"matchedRoute":"/user/user_level/task/:level_id","matchedHandler":"AdminLevelTask.list","availability":"executable"},

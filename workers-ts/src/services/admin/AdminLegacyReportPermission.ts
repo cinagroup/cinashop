@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/serve/sms_config/edit_basics', group: 'notification', key: 'sms_reminders.manage', label: '维护平台短信提醒开关' },
   { path: '/adminapi/user/user_level/task/:level_id', group: 'level', key: 'level_task.view', label: '查看普通会员等级任务' },
   { path: '/adminapi/user/user_level/save_task', group: 'level', key: 'level_task.manage', label: '维护普通会员等级任务', method: 'POST' },
   { path: '/adminapi/finance/extract/:id', group: 'extract', key: 'extract_correction.manage', label: '按申请人确认更正待审核提现的收款资料', method: 'PUT' },
@@ -537,6 +538,7 @@ const writes = new Map<string, readonly [string, string]>([
   ['/adminapi/agent/stair/delete_system_spread/:uid', ['PUT', 'promoter_revoke.manage']],
   ['/adminapi/marketing/video/comment/reply/:id', ['POST', 'short_video_reply.manage']],
   ['/adminapi/agent/give_level', ['POST', 'agent_level_gift.manage']],
+  ['/adminapi/serve/sms_config/save_basics', ['POST', 'sms_reminders.manage']],
   ['/adminapi/agent/config/save_basics', ['POST', 'brokerage_rates.manage']],
   ['/adminapi/marketing/integral_config/save_basics', ['POST', 'integral_settings.manage']],
   ['/adminapi/marketing/point_record/remark/:id', ['POST', 'point_record_remark.manage']],
