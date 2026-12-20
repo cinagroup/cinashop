@@ -31,3 +31,14 @@
 - 文件名为 `YYYYMMDD-HHmmss` 加可选的短横线和正整数分卷号（最多六位），扩展名为 `.sql`、`.sql.gz`、`.dump` 或 `.backup`。例如 `20261219-020000-1.sql.gz`。每个对象单独一行。仅返回 `{count,list}`，每行含 name、size（字节）和 uploaded_at（Unix 秒）。按上传时间倒序，同秒按文件名升序。不回传前缀、完整键、签名、对象元数据或存储游标。
 - 最多 5000 个对象、32 次列表请求，单页最多 500 项，共享 10 秒时限。缺绑定、越界、非法名称或时间、空文件、重复键、循环游标或中途读取失败均返回 503，丢弃所有已读页。合法空目录返回成功。分次枚举不提供跨页事务快照，也不能验证备份内容、分卷完整性或可恢复性。
 - [管理端](../../view/admin-ts/src/components/DatabaseCatalog.vue)从数据表结构页按需打开备份文件，每页最多展示 50 项。[调用端](../../view/admin-ts/src/api/databaseBackups.ts)校验响应并限制字段。返回、刷新和会话变更会丢弃旧结果。[合成测试](../test/admin-database-catalog-http.test.ts)覆盖旧调用、真实后台路由、分页合并、权限撤销、列表异常和 Vue 组件通过 Axios 切换视图。没有创建、下载、导入或删除备份。
+
+## 下载已批准的加密分卷
+
+[旧路由](../audit/legacy-route-authority.json#L4372)第 63 行将 GET `/adminapi/backup/download` 交给 SystemDatabackup/downloadFile。[已签入的 system.js](../audit/config-class-author-source-binding-20261025.json) 的 filesDownloadApi 接受查询参数。没有原文件系统的路径、字段和响应样本。以下约定要求旧调用端适配，只处理独立批准的加密分卷。备份创建、加密、删除、导入和通用 download 都不在此操作范围内。
+
+- [后台组件](../../view/admin-ts/src/components/DatabaseCatalog.vue)从备份文件目录选择一行，按文件名确认。[调用端](../../view/admin-ts/src/api/backupDownload.ts)依次提交 `name,size,uploaded_at`，使用目录显示的文件名、字节数和上传时间的 Unix 秒数。`X-Admin-Confirmed` 取 `download-backup:文件名:字节数:上传秒数`。拒绝不规范的表示、附加参数、预取、导航、跨站、HEAD、Range 及身份覆盖。
+- [处理器](../src/controllers/api/v1/AdminDatabaseCatalogController.ts)和[下载服务](../src/services/admin/AdminBackupDownload.ts)要求平台身份。普通账号需同时直接持有 `system.view`、`database_catalog.view`、`database_backups.view`、`database_backup_download.manage`。数字菜单、目录权限和系统管理不能代授下载权。包括超级管理员在内，还需归档方在 Worker 独立提供 `DATABASE_BACKUP_EXPORT`。缺少批准或私有存储绑定时拒绝下载。
+- 这是单个 JSON 对象，严格限定八个字段。`id` 是每次审批新生成的小写 UUIDv4，`admin_id` 指定唯一管理员，`name,size,uploaded_at` 绑定所选分卷，`sha256` 是加密文件字节的小写十六进制 SHA-256，`issued_at,expires_at` 为签发与过期 Unix 秒数。签发不得早于上传，最长有效期 900 秒。未新增线上配置。归档方负责独立核实加密和接收人，密钥不得交给 Worker。
+- 只按固定前缀和时间戳格式的文件名从 `DATABASE_BACKUPS` 取一次对象，不能与素材或小程序源码包共用绑定。还须由配置方核实实际桶不同。限 128 字节至 16 MiB、15 秒。拒绝分段对象、长度不符、时间不符、错误格式标志或摘要不符。age 文件头用于排除误放的明文，单凭文件头不能验证加密内容和接收人。完整校验通过后才可能返回附件。
+- 读取存储时不占用 SQL 事务。最终在管理员写锁内复核角色、会话和审批，检查并写入唯一审批编号的 `system_log` 回执。只记管理员、审批编号、摘要及字节数等操作信息。审批期内必须保留该回执。审计失败回滚，未发放文件。成功提交即消耗授权，客户端中断也不能凭原审批重试，需先核对记录。返回禁止缓存的 `application/octet-stream` 附件，文件名追加 `.age`，并带 `X-Backup-SHA256`。浏览器核验摘要及登录会话后才保存。
+- [隔离测试](../test/admin-backup-download-http.test.ts)使用合成 JWT、PGlite、内存字节流和实际后台组件，检查权限、审批替换、并发、异常流、审计回滚和客户端响应变更。没有读取真实备份或验证恢复能力。

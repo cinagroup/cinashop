@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 920932, sha256: '2b73ac29de7a2ed9413404f1ad2f962e29c88916611edae18782d337b6d59005',
-    gitBlobSha1: 'dedaead90c2706d0ad15110908a1ca111e595130',
+    bytes: 921581, sha256: '5aaa7d7e2888f232de544efbdca75ee3efb3d5ff1d08661c75d3584fc432f6ba',
+    gitBlobSha1: 'd1b1dd2e48112d8838126817e0382f0a07574d6c',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -93,6 +93,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     || login[0].availability !== 'executable') throw Error('SMS login client differs');
   report.calls = report.calls.filter(row => row !== login[0]);
   for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
+  const backupDownload = 'view/admin-ts/src/api/backupDownload.ts';
+  const downloads = report.calls.filter(row=>row.source===backupDownload);
+  if (report.frontendSources.filter(row=>row.file===backupDownload).length!==1 || downloads.length!==1 ||
+    downloads[0].method!=='GET' || downloads[0].path!=='/backup/download' ||
+    downloads[0].matchedHandler!=='AdminDatabaseCatalog.download' || downloads[0].availability!=='executable')
+    throw Error('Backup download client differs');
+  report.calls = report.calls.filter(row=>row.source!==backupDownload);
+  report.frontendSources = report.frontendSources.filter(row=>row.file!==backupDownload);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const syncClient = 'view/admin-ts/src/api/wechatTemplateSync.ts';
   const syncCalls = report.calls.filter(row=>row.source===syncClient);
   if (report.frontendSources.filter(row=>row.file===syncClient).length!==1 || syncCalls.length!==2 ||

@@ -235,8 +235,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[cityCache]).toBe('AdminSystemCache.clearCity');
   const sync = new Map(['routine','wechat'].map(channel=>['GET /adminapi/app/'+channel+'/syncSubscribe','AdminWechatTemplateSync.'+channel]));
   for (const [key,handler] of sync) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
-  expect(additions).toHaveLength(566);
-  const beforeSync = additions.filter(([key])=>!sync.has(key));
+  const backupDownload = 'GET /adminapi/backup/download';
+  expect(ledger.surfaces.admin.addedExecutable[backupDownload]).toBe('AdminDatabaseCatalog.download');
+  expect(additions).toHaveLength(567);
+  const beforeDownload = additions.filter(([key])=>key!==backupDownload);
+  expect(beforeDownload).toHaveLength(566);
+  const beforeSync = beforeDownload.filter(([key])=>!sync.has(key));
   expect(beforeSync).toHaveLength(564);
   const beforeCityCache = beforeSync.filter(([key])=>key!==cityCache);
   expect(beforeCityCache).toHaveLength(563);

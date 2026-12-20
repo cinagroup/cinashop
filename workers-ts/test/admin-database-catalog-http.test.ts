@@ -237,7 +237,7 @@ it('drives the mounted catalog through the real Axios client and drops stale and
   const bundle = await build({ absWorkingDir: admin, bundle: true, platform: 'node', format: 'cjs',
     alias: { '@': resolve(admin, 'src') }, write: false, external: ['axios', 'vue'],
     define: { 'import.meta.env.DEV': 'false' },
-    stdin: { loader: 'ts', resolveDir: admin, contents: script.content + "\nexport { default as http } from '@/utils/request';" } });
+    stdin: { loader: 'ts', resolveDir: resolve(filename, '..'), contents: script.content + "\nexport { default as http } from '@/utils/request';" } });
   const module = { exports: {} };
   new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(require, module, module.exports);
   const { default: component, http } = module.exports as {

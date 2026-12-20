@@ -6,6 +6,9 @@ import type { DbClient } from '@/lib/di';
 import * as models from '@/models/schema';
 import { loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
+import { assertConfirmedGet } from '@/middleware/private-confirmed-admin-get';
+import { confirmBackup, validBackupSelection } from '../../../../../view/common/backupDownload';
+import { downloadBackup } from '@/services/admin/AdminBackupDownload';
 import { databaseBackupFiles } from '@/services/admin/AdminDatabaseBackups';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
 import { ApiErrorCode, AuthException, NotFoundException, ServiceUnavailableException, ValidateException } from '@/utils/errors';
@@ -94,4 +97,23 @@ export function detail(c: C) {
     if (!rows.length) throw absent();
     return { table: name, list: [...rows], count: rows.length };
   });
+}
+
+export async function download(c:C) {
+  c.header('Referrer-Policy','no-referrer');
+  const url = new URL(c.req.url);
+  const file = {name:url.searchParams.get('name') ?? '',size:Number(url.searchParams.get('size')),
+    uploaded_at:Number(url.searchParams.get('uploaded_at'))};
+  if (!validBackupSelection(file) || url.search !== '?name='+file.name+'&size='+file.size+'&uploaded_at='+file.uploaded_at
+    || url.href.includes('#') || ['range','content-encoding','x-admin-id','x-supplier-id','x-merchant-id',
+      'x-tenant-id','x-store-id','x-method-override','x-http-method-override','x-original-method','x-http-method']
+      .some(key=>c.req.raw.headers.has(key))) throw new ValidateException('备份下载请求无效');
+  assertConfirmedGet(c.req.raw,'X-Admin-Confirmed',()=>confirmBackup(file));
+  const actor = {id:c.get('adminId') ?? 0,authVersion:c.get('socketAuthVersion') ?? '',expiresAt:c.get('socketTokenExp') ?? 0};
+  const result = await downloadBackup(c.get('container'),actor,c.env,file);
+  c.header('X-Content-Type-Options','nosniff');
+  c.header('Content-Type','application/octet-stream');
+  c.header('Content-Disposition','attachment; filename="'+file.name+'.age"');
+  c.header('X-Backup-SHA256',result.sha256);
+  return c.body(result.bytes);
 }

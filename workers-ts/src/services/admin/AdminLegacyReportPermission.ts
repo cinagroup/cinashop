@@ -19,6 +19,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/city/save', group: 'config', key: 'city_definition.manage', label: '维护平台行政区划', method: 'POST' },
   { path: '/adminapi/setting/city/clean_cache', group: 'config', key: 'city_cache.manage', label: '清除平台地区缓存', method: 'GET' },
   { path: '/adminapi/system/refresh_cache/cache', group: 'system', key: 'system_cache.manage', label: '清除平台系统缓存', method: 'GET' },
+  { path: '/adminapi/backup/download', group: 'system', key: 'database_backup_download.manage', label: '下载已审批的加密备份', method: 'GET' },
   { path: '/adminapi/system/backup/file_list', group: 'system', key: 'database_backups.view', label: '查看数据库备份文件目录' },
   { path: '/adminapi/system/backup', group: 'system', key: 'database_catalog.view', label: '查看商城数据表和字段结构' },
   { path: '/adminapi/product/product/import_card', group: 'product', key: 'product_card_import.manage', label: '解析平台商品卡密文件' },
@@ -447,6 +448,7 @@ export function legacyReportPermission(method: string, path: string): string | n
   const recharge = /^\/adminapi\/finance\/recharge\/(:id|[1-9]\d{0,9})(\/refund_edit)?$/u.exec(path);
   if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
     && method.toUpperCase() === (recharge[2] ? 'GET' : 'PUT') ? 'recharge_order.refund' : null;
+  if (path === '/adminapi/backup/download') return method.toUpperCase() === 'GET' ? 'database_backup_download.manage' : null;
   if (path === '/adminapi/app/routine/syncSubscribe') return method.toUpperCase() === 'GET' ? 'routine_template_sync.manage' : null;
   if (path === '/adminapi/app/wechat/syncSubscribe') return method.toUpperCase() === 'GET' ? 'wechat_template_sync.manage' : null;
   if (path === '/adminapi/setting/city/clean_cache') return method.toUpperCase() === 'GET' ? 'city_cache.manage' : null;

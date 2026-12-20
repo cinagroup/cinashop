@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "aeb12947cf12f934ae6ec179326916b023a08d110b58636245564cfb8c3215ad",
+  "adminRoutesSha256": "f923fa938dd3d83c36eb9684c444bdcc033204a71fbffdfcbc1a1bb00de250f0",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3712,
-    "matched": 1755,
-    "executableMatched": 1734,
+    "ts": 3713,
+    "matched": 1756,
+    "executableMatched": 1735,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 133
+    "actionableMissing": 132
   },
   "adminClient": {
-    "callSites": 876,
-    "pathVariants": 914,
-    "registered": 914,
-    "executable": 914,
+    "callSites": 877,
+    "pathVariants": 915,
+    "registered": 915,
+    "executable": 915,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1771,
-        "matched": 1034,
-        "executableMatched": 1019,
+        "ts": 1772,
+        "matched": 1035,
+        "executableMatched": 1020,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 119
+        "actionableMissing": 118
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -199,6 +199,7 @@
         "GET /adminapi/app/wechat_qrcode/list": "AdminLegacyWechatQrcode.channelList",
         "GET /adminapi/app/wechat_qrcode/statistic/:qid": "AdminLegacyWechatQrcode.statistics",
         "GET /adminapi/app/wechat_qrcode/user_list/:qid": "AdminLegacyWechatQrcode.channelUsers",
+        "GET /adminapi/backup/download": "AdminDatabaseCatalog.download",
         "GET /adminapi/captcha_pro": "AdminLoginCaptcha.imageCode",
         "GET /adminapi/city": "AdminLegacyDirectory.city",
         "GET /adminapi/cms/category/:id": "AdminArticle.legacyCategoryDetail",
@@ -707,7 +708,6 @@
         "GET /adminapi/app/wechat/kefu/login/:id",
         "GET /adminapi/app/wechat/kefu/record/:id",
         "GET /adminapi/auth",
-        "GET /adminapi/backup/download",
         "GET /adminapi/check_auth",
         "GET /adminapi/crmeb_copyright",
         "GET /adminapi/crmeb_order/:orderId",
@@ -864,7 +864,6 @@
         "admin-pending-common-evidence.md": [
           "DELETE /adminapi/live/goods/del/:id",
           "GET /adminapi/auth",
-          "GET /adminapi/backup/download",
           "GET /adminapi/check_auth",
           "GET /adminapi/crmeb_copyright",
           "GET /adminapi/crmeb_order/:orderId",

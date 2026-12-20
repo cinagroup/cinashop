@@ -295,7 +295,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('5bb67bb20ec588708cf1d8e8cacfd185aa13aa29ca42034e054caa622c19e06a');
+  expect(sha(prior)).toBe('6f81e914212d7b8769fd56520512fb692dff1a400ce73d1ca1e5b3533825404d');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -309,6 +309,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:877,pathVariants:915,registered:915,executable:915,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const backupDownload = 'view/admin-ts/src/api/backupDownload.ts';
+  expect(current.frontendSources.filter(row=>row.file===backupDownload)).toStrictEqual([
+    {file:backupDownload,sha256:sha(readFileSync(resolve(root,backupDownload)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===backupDownload)).toStrictEqual([{
+    method:'GET',path:'/backup/download',line:22,matchedRoute:'/backup/download',
+    matchedHandler:'AdminDatabaseCatalog.download',source:backupDownload,registered:true,availability:'executable',
+  }]);
+  current.calls=current.calls.filter(row=>row.source!==backupDownload);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==backupDownload);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:876,pathVariants:914,registered:914,executable:914,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const syncClient = 'view/admin-ts/src/api/wechatTemplateSync.ts';

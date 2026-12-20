@@ -391,6 +391,10 @@ it('checks the original action labels against the archived Admin source as well 
     .toMatchObject({line:421, target:'v1.wechat.RoutineTemplate/getDownloadInfo'});
   expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/app/routine/download'))
     .toMatchObject({line:423, target:'v1.wechat.RoutineTemplate/downloadTemp'});
+  expect(lines[62].trim()).toBe("Route::get('backup/download', 'v1.system.SystemDatabackup/downloadFile')->option(['real_name' => '下载表备份记录']);");
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/backup/download'))
+    .toMatchObject({line:63,target:'v1.system.SystemDatabackup/downloadFile'});
+  expect(snapshot.surfaces.admin.addedExecutable['GET /adminapi/backup/download']).toBe('AdminDatabaseCatalog.download');
   expect(lines[2143].trim()).toBe("Route::get('refresh_cache/cache', 'v1.system.log.Clear/refresh_cache')->option(['real_name' => '清除系统缓存']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/setting/city/clean_cache'))
     .toMatchObject({line:1806, target:'v1.other.CityArea/clean_cache'});

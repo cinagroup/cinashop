@@ -21,9 +21,16 @@
         <el-table-column label="上传时间（本地）" min-width="190">
           <template #default="{ row }">{{ new Date(row.uploaded_at * 1000).toLocaleString('zh-CN') }}</template>
         </el-table-column>
+        <el-table-column v-if="mayDownloadBackup()" label="加密备份" width="135">
+          <template #default="{ row }">
+            <el-button link type="primary" :disabled="loading || !validBackupSelection(row)" @click="saveVolume(row)">下载分卷</el-button>
+          </template>
+        </el-table-column>
       </el-table>
       <el-pagination v-if="backups.length > 50" v-model:current-page="page" :page-size="50" :total="backups.length" layout="prev, pager, next" />
-      <p>仅列出归档文件，未校验备份内容或可恢复性。</p>
+      <p>目录未校验备份内容或可恢复性。</p>
+      <p v-if="mayDownloadBackup()">仅可下载单独获批的加密分卷，每份授权限用一次，最大 16 MiB。</p>
+      <p v-if="downloadError" role="alert">{{ downloadError }}</p>
     </template>
     <el-table v-else-if="selected" :data="fields" row-key="field" border>
       <el-table-column prop="position" label="序号" width="68" />
@@ -56,6 +63,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { databaseTables, databaseFields, type DatabaseTable, type DatabaseField } from '@/api/databaseCatalog';
 import { getAdminSession, getToken } from '@/utils/auth';
+import { downloadBackup, mayDownloadBackup } from '@/api/backupDownload';
+import { validBackupSelection } from '../../../common/backupDownload';
 import { databaseBackups, type BackupFile } from '@/api/databaseBackups';
 
 const backups = ref<BackupFile[]>([]), showingBackups = ref(false), page = ref(1);
@@ -73,7 +82,36 @@ function attributes(row: DatabaseField) {
   return [row.primary_key && '主键', row.identity && '标识列', row.generated && '生成列',
     row.has_default && '有默认值'].filter(Boolean).join('、') || '—';
 }
+const downloadError = ref('');
+async function saveVolume(row:BackupFile) {
+  if (loading.value || !mayDownloadBackup() || !backups.value.includes(row) || !validBackupSelection(row)) return;
+  const token = getToken(), session = localStorage.getItem('admin_session');
+  const active = () => token === getToken() && session === localStorage.getItem('admin_session') && mayDownloadBackup();
+  if (!window.confirm('确认下载加密分卷 ' + row.name + '？即使下载中断，本次授权也可能已使用。') || !active()) return;
+  const current = new AbortController();
+  pending = current;
+  loading.value = true;
+  downloadError.value = '';
+  try {
+    const result = await downloadBackup(row,current.signal);
+    if (pending !== current || !active()) return;
+    const link = document.createElement('a');
+    link.download = result.name;
+    const url = URL.createObjectURL(result.blob);
+    try { link.href = url; link.click(); }
+    finally { setTimeout(()=>URL.revokeObjectURL(url),1000); }
+  } catch {
+    if (pending === current) downloadError.value = '无法下载，请核对分卷和授权记录后再试。';
+  } finally {
+    if (pending === current) {
+      pending = undefined;
+      loading.value = false;
+      if (!active()) back();
+    }
+  }
+}
 function back() {
+  downloadError.value = '';
   pending?.abort();
   pending = undefined;
   loading.value = false;
