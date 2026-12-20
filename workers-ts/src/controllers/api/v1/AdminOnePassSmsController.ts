@@ -4,6 +4,7 @@ import { adminAuthorityWriteError, loadAdminAuthorityReadActor } from '@/service
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
 import { hasAdminPermission } from '@/services/admin/AdminPermissionService';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
+import { catalogQuery, readLegacySmsCatalog, type CatalogKind } from '@/services/notification/LegacySmsCatalog';
 import { readOnePassSms, type SmsLookup } from '@/services/notification/OnePassSmsDirectory';
 import { ApiErrorCode, AuthException, ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -11,6 +12,7 @@ import { jsonOk } from '@/utils/json';
 type C = Context<AppHonoEnv>;
 const grants = {
   login:'sms_login.view', account:'sms_account.view', quota:'sms_quota.view',
+  price:'sms_price.view', publicTemplates:'sms_public_templates.view',
   notificationTemplates:'sms_notification_templates.view',
   templates:'sms_templates.view', applications:'sms_applications.view',
 } as const;
@@ -31,7 +33,7 @@ function parse(kind: SmsLookup['kind'], query: URLSearchParams): SmsLookup {
   return { kind, page:Number(page), limit:Number(limit), type:type === '30' ? 3 : Number(type) || undefined };
 }
 
-async function directory(c:C, kind:SmsLookup['kind']) {
+async function directory(c:C, kind:SmsLookup['kind'] | CatalogKind) {
   c.header('Referrer-Policy', 'no-referrer');
   if (c.req.method !== 'GET') { c.header('Allow','GET'); return c.body(null,405); }
   const headers = c.req.raw.headers;
@@ -39,7 +41,17 @@ async function directory(c:C, kind:SmsLookup['kind']) {
     'x-method-override','x-original-method','x-http-method','purpose','sec-purpose','x-purpose','x-moz'].some(name => headers.has(name))
     || (headers.get('sec-fetch-site') ?? 'same-origin') !== 'same-origin'
     || (headers.get('sec-fetch-dest') ?? 'empty') !== 'empty') throw invalid();
-  const input = parse(kind, new URL(c.req.url).searchParams);
+  const url = new URL(c.req.url);
+  let read: () => Promise<unknown>;
+  if (kind === 'price' || kind === 'publicTemplates') {
+    if (headers.has('x-division-id') || headers.has('x-user-id') ||
+      (headers.has('origin') && headers.get('origin') !== url.origin)) throw invalid();
+    const input = catalogQuery(kind,url.searchParams);
+    read = () => readLegacySmsCatalog(c.env,input);
+  } else {
+    const input = parse(kind,url.searchParams);
+    read = () => readOnePassSms(c.env,input);
+  }
   const actor = { id:c.get('adminId') ?? 0, authVersion:c.get('socketAuthVersion') ?? '', expiresAt:c.get('socketTokenExp') ?? 0 };
   const authorize = () => adminReadSnapshot(c.get('container'), async ({db}) => {
     const live = await loadAdminAuthorityReadActor(db, actor, grants[kind]);
@@ -49,7 +61,7 @@ async function directory(c:C, kind:SmsLookup['kind']) {
     await assertAdminLegacyProductReadDeadline(db,actor);
   }).catch(adminAuthorityWriteError);
   await authorize();
-  const result = await readOnePassSms(c.env,input);
+  const result = await read();
   await authorize();
   return jsonOk(c,result);
 }
@@ -61,3 +73,6 @@ export const templates = (c:C) => directory(c,'templates');
 export const applications = (c:C) => directory(c,'applications');
 
 export const notificationTemplates = (c:C) => directory(c,'notificationTemplates');
+
+export const price = (c:C) => directory(c,'price');
+export const publicTemplates = (c:C) => directory(c,'publicTemplates');

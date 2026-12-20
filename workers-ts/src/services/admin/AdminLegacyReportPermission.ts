@@ -21,6 +21,8 @@ export const legacyDirectActions = [
   { path: '/adminapi/live/goods/create', group: 'live_broadcast', key: 'live_goods_author.manage', label: '生成直播商品草稿', method: 'POST' },
   { path: '/adminapi/live/room/add_goods', group: 'live_broadcast', key: 'live_room_goods.manage', label: '向微信直播间导入商品', method: 'POST' },
   { path: '/adminapi/live/goods/audit/:id', group: 'live_broadcast', key: 'live_goods_review.manage', label: '重新提审或撤回直播商品', method: 'GET' },
+  { path: '/adminapi/notify/sms/public_temp', group: 'notification', key: 'sms_public_templates.view', label: '查看短信公共模板与拥有状态' },
+  { path: '/adminapi/notify/sms/price', group: 'notification', key: 'sms_price.view', label: '查看短信条数套餐报价' },
   { path: '/adminapi/notify/sms/is_login', group: 'notification', key: 'sms_login.view', label: '验证平台一号通短信账号登录状态' },
   { path: '/adminapi/notify/sms/data', group: 'notification', key: 'sms_account.view', label: '查看短信账号状态与签名' },
   { path: '/adminapi/notify/sms/number', group: 'notification', key: 'sms_quota.view', label: '查看短信剩余条数' },

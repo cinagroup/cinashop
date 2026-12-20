@@ -253,11 +253,16 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(637);
+  expect(additions).toHaveLength(639);
+  const smsCatalog = ['GET /adminapi/notify/sms/public_temp','GET /adminapi/notify/sms/price'];
+  expect(smsCatalog.map(key => ledger.surfaces.admin.addedExecutable[key])).toStrictEqual([
+    'AdminOnePassSms.publicTemplates','AdminOnePassSms.price']);
+  const beforeSmsCatalog = additions.filter(([key]) => !smsCatalog.includes(key));
+  expect(beforeSmsCatalog).toHaveLength(637);
   const codes = ['POST /adminapi/serve/captcha','POST /adminapi/serve/checkCode','POST /adminapi/notify/sms/captcha'];
   expect(codes.map(key => ledger.surfaces.admin.addedExecutable[key])).toStrictEqual([
     'AdminOnePassCode.send','AdminOnePassCode.check','AdminOnePassCode.sms']);
-  const beforeCodes = additions.filter(([key]) => !codes.includes(key));
+  const beforeCodes = beforeSmsCatalog.filter(([key]) => !codes.includes(key));
   expect(beforeCodes).toHaveLength(634);
   const expressSetup = 'POST /adminapi/serve/opn_express';
   expect(ledger.surfaces.admin.addedExecutable[expressSetup]).toBe('AdminExpressSetup.setup');

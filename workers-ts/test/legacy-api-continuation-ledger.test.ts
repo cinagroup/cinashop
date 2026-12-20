@@ -1003,6 +1003,8 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   expect(settings.slice(217,221)).toEqual(['export function smsNumberApi() {','return request({',
     'url: "notify/sms/number",','method: "get",']);
   for (const [path,line,target] of [
+    ['notify/sms/public_temp',1309,'v1.notification.sms.SmsPublicTemp/index'],
+    ['notify/sms/price',1313,'v1.notification.sms.SmsPay/price'],
     ['notify/sms/data',1293,'v1.notification.sms.SmsConfig/data'],
     ['notify/sms/number',1311,'v1.notification.sms.SmsPay/number'],
     ['serve/sms/temps',1711,'v1.serve.Sms/temps'],

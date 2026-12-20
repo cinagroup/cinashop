@@ -241,7 +241,13 @@ it('does not retry, follow redirects or pass through failed SMS provider bodies'
 });
 
 it('lists account templates including pending reviews without switching to public or application records',async()=>{
-  expect(requiredAdminPermission('GET','/adminapi/notify/sms/public_temp')).toBeNull();
+  const publicPath='/adminapi/notify/sms/public_temp';
+  expect(requiredAdminPermission('GET',publicPath)).toBe('sms_public_templates.view');
+  expect(requiredAdminPermission('POST',publicPath)).toBeNull();
+  for (const role of [full,view+',sms_notification_templates.view',view+',sms_templates.view',numeric]) {
+    expect(await read(publicPath,role)).toMatchObject({status:ApiErrorCode.ERR_AUTH,data:null});
+  }
+  expect(fetch).not.toHaveBeenCalled();
   expect(requiredAdminPermission('POST',notification)).toBe('sms_template_apply.manage');
   for (const suffix of ['?public=1','?status=1','?apply_id=7','?type=1&temp_type=1','?type=4','?limit=101'])
     expect(await read(notification+suffix)).toMatchObject({status:400,data:null});

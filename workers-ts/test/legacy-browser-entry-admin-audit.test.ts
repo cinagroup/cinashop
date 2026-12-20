@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('eaf17489e1dece0245b3d9d0ac5d83e84c1de4673cca16dbf37a832a61082198');
+  expect(sha(prior)).toBe('338b0b3e895df83c975b13c8cfd0b1eb3f9ef9a3e2d396cd08c4230b8800d7b1');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,21 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const legacySmsCatalogClient='view/admin-ts/src/api/legacySmsCatalog.ts';
+  const legacySmsCatalogCalls=[
+    {method:'GET',path:'/notify/sms/public_temp',source:legacySmsCatalogClient,line:18,registered:true,matchedRoute:'/notify/sms/public_temp',
+      matchedHandler:'AdminOnePassSms.publicTemplates',availability:'executable'},
+    {method:'GET',path:'/notify/sms/price',source:legacySmsCatalogClient,line:19,registered:true,matchedRoute:'/notify/sms/price',
+      matchedHandler:'AdminOnePassSms.price',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:959,pathVariants:997,registered:997,executable:997,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===legacySmsCatalogClient)).toStrictEqual([
+    {file:legacySmsCatalogClient,sha256:sha(readFileSync(resolve(root,legacySmsCatalogClient)))}]);
+  expect(current.calls.filter(row=>row.source===legacySmsCatalogClient)).toStrictEqual(legacySmsCatalogCalls);
+  current.calls=current.calls.filter(row=>row.source!==legacySmsCatalogClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==legacySmsCatalogClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   const verificationClient='view/admin-ts/src/api/onePassVerification.ts';
   const verificationCalls=[
     {method:'POST',path:'/serve/captcha',source:verificationClient,line:21,registered:true,matchedRoute:'/serve/captcha',

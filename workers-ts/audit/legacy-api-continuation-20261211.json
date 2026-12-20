@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "6fb07ee2955cc060863d0425ae1023430ba2e6f7c2f74d4dc8dab413a00bdfd2",
+  "adminRoutesSha256": "97c3f972b3c6fe6eae4e826f31a36ee99573531c47dae70bf73a3a958ae90af3",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3789,
-    "matched": 1830,
-    "executableMatched": 1809,
+    "ts": 3791,
+    "matched": 1832,
+    "executableMatched": 1811,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 58
+    "actionableMissing": 56
   },
   "adminClient": {
-    "callSites": 957,
-    "pathVariants": 995,
-    "registered": 995,
-    "executable": 995,
+    "callSites": 959,
+    "pathVariants": 997,
+    "registered": 997,
+    "executable": 997,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1844,
-        "matched": 1107,
-        "executableMatched": 1092,
+        "ts": 1846,
+        "matched": 1109,
+        "executableMatched": 1094,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 46
+        "actionableMissing": 44
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -317,6 +317,8 @@
         "GET /adminapi/notify/sms/data": "AdminOnePassSms.account",
         "GET /adminapi/notify/sms/is_login": "AdminOnePassSms.login",
         "GET /adminapi/notify/sms/number": "AdminOnePassSms.quota",
+        "GET /adminapi/notify/sms/price": "AdminOnePassSms.price",
+        "GET /adminapi/notify/sms/public_temp": "AdminOnePassSms.publicTemplates",
         "GET /adminapi/notify/sms/record": "AdminLegacyNotification.smsRecords",
         "GET /adminapi/notify/sms/temp": "AdminOnePassSms.notificationTemplates",
         "GET /adminapi/notify/sms/temp/create": "AdminLegacyNotification.smsApplicationForm",
@@ -771,8 +773,6 @@
         "GET /adminapi/finance/extract/:id/edit",
         "GET /adminapi/index",
         "GET /adminapi/notify/sms/logout",
-        "GET /adminapi/notify/sms/price",
-        "GET /adminapi/notify/sms/public_temp",
         "GET /adminapi/serve/sms_config/edit_basics",
         "GET /adminapi/setting/group_data/:id",
         "GET /adminapi/setting/order_data/:id",
@@ -842,8 +842,6 @@
         ],
         "admin-pending-integration-evidence.md": [
           "GET /adminapi/notify/sms/logout",
-          "GET /adminapi/notify/sms/price",
-          "GET /adminapi/notify/sms/public_temp",
           "GET /adminapi/serve/sms_config/edit_basics",
           "GET /adminapi/system/clear/:type",
           "POST /adminapi/notify/sms/config",
