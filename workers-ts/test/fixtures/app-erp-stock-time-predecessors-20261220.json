@@ -1,0 +1,97 @@
+[
+  {
+    "index": 3381,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "4f7c6fe9abb199f7f44cb7f4d718c5ca51edf2b3",
+    "predecessorTree": "86ab1f0b5e4a3a3bb7d04fc7342b69e5d94950c5",
+    "checkpoint": {
+      "bytes": 4191,
+      "sha256": "0ce19a6802b0939e31c858349dc760b78a7a1fdb6b673ceefb18afe67b4f6ede",
+      "gitBlobSha1": "e728fe9d35f2b1b61cec40e92fbb68da25e3270b"
+    },
+    "file": "workers-ts/src/services/erp/ErpService.ts",
+    "current": {
+      "bytes": 4191,
+      "sha256": "0ce19a6802b0939e31c858349dc760b78a7a1fdb6b673ceefb18afe67b4f6ede",
+      "gitBlobSha1": "e728fe9d35f2b1b61cec40e92fbb68da25e3270b"
+    },
+    "predecessor": {
+      "bytes": 4090,
+      "sha256": "004ddadb4928b2e28706fb0d2911a5c7d0a484f33092d9d14c53d308fc525f46",
+      "gitBlobSha1": "bf2792c5ffc8614be8113db8480db41339908f79"
+    },
+    "inverseEdits": [
+      {
+        "offset": 693,
+        "afterBytes": 71,
+        "beforeUtf8": "import { ErpStockService } from './ErpStockService';\n"
+      },
+      {
+        "offset": 2708,
+        "afterBytes": 36,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3026,
+        "afterBytes": 36,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3362,
+        "afterBytes": 127,
+        "beforeUtf8": "        const completed=await writer.execute(admission);return {completed:true,receipt:erpOperationDto(completed)};\n"
+      }
+    ]
+  },
+  {
+    "index": 3382,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "4f7c6fe9abb199f7f44cb7f4d718c5ca51edf2b3",
+    "predecessorTree": "86ab1f0b5e4a3a3bb7d04fc7342b69e5d94950c5",
+    "checkpoint": {
+      "bytes": 8551,
+      "sha256": "9748f97f9a371ef0a4e61dc82ceaa6adb18f6197eab1e04d6a80f7f9fe2ac219",
+      "gitBlobSha1": "6669891cb698d301527753a4e1f4b52bec62c492"
+    },
+    "file": "workers-ts/src/services/erp/ErpStockService.ts",
+    "current": {
+      "bytes": 8551,
+      "sha256": "9748f97f9a371ef0a4e61dc82ceaa6adb18f6197eab1e04d6a80f7f9fe2ac219",
+      "gitBlobSha1": "6669891cb698d301527753a4e1f4b52bec62c492"
+    },
+    "predecessor": {
+      "bytes": 7934,
+      "sha256": "a8c9692a5d37edfa141c20c50e356b085c362db1362ebc96c925daae1b0e5e78",
+      "gitBlobSha1": "590a211c127a95398cfb5faa7fe77005059403c1"
+    },
+    "inverseEdits": [
+      {
+        "offset": 787,
+        "afterBytes": 407,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3451,
+        "afterBytes": 94,
+        "beforeUtf8": "  async execute(admission:ErpOperationAdmission):Promise<ErpOperationRow>{\n"
+      },
+      {
+        "offset": 3925,
+        "afterBytes": 36,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5426,
+        "afterBytes": 36,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8394,
+        "afterBytes": 119,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]

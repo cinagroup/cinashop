@@ -13,6 +13,7 @@ import { expressCompany, storeOrder as order, storeOrderCartInfo as cart, storeO
 import { erpOperation } from '@/models/erp';
 import { ErpOperationService, type ErpRuntimeSnapshot } from '@/services/erp/ErpOperationService';
 import { ERP_CALLBACK_METHODS, erpOrderedQuery, erpPushSign, type ErpCallbackKind } from '@/services/erp/ErpProtocol';
+import { ErpStockService } from '@/services/erp/ErpStockService';
 import { ErpProviderClient } from '@/services/erp/ErpProviderPolicy';
 import { systemAdmin, systemMenus, systemRole, storeProduct, storeProductAttrValue, storeProductStockRecord } from '@/models/schema';
 import { erpapiRoutes } from '@/routes/erpapi';
@@ -506,4 +507,50 @@ it.each([
     expect(await response.text()).not.toMatch(/other-refund|other-order|ref-2|operation_id|pending_order_mapping/u);
     expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(before);
   });
+});
+
+it.each([
+  ['during the SKU lookup', 71, 'EARLY', 'plan', 31],
+  ['after the receipt update', 72, 'LATE', 'complete', 31],
+  ['after the clock moves backwards', 73, 'FUTURE', 'complete', -2],
+] as const)('rolls stock back when provider facts expire %s', async (_, id, code, stage, jump) => {
+  await f.db.insert(storeProduct).values({ id, stock: 1 });
+  await f.db.insert(storeProductAttrValue).values({ id, productId: id, code, stock: 1, sumStock: 3, unique: 'item00' + id });
+  const state = async () => ({
+    ledger: await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId, id)),
+    products: await f.db.select().from(storeProduct).where(eq(storeProduct.id, id)),
+    skus: await f.db.select().from(storeProductAttrValue).where(eq(storeProductAttrValue.id, id)),
+  });
+  const stock = () => post('stock', { datas: [{ shop_id: 9, sku_id: code, qty: 6 }] });
+  await withConnection(async () => {
+    const before = await state();
+    const receipts = async () => (await f.db.select().from(erpOperation).where(eq(erpOperation.kind, 'stock')))
+      .filter(row => row.scope?.skuRows?.some(sku => sku.id === id));
+    const time = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(time);
+    const plan = ErpStockService.prototype.plan, complete = ErpOperationService.prototype.complete;
+    const step = stage === 'plan'
+      ? vi.spyOn(ErpStockService.prototype, 'plan').mockImplementationOnce(async function(this: ErpStockService, ...args) {
+        const result = await plan.apply(this, args);
+        clock.mockReturnValue(time + jump * 1000);
+        return result;
+      })
+      : vi.spyOn(ErpOperationService.prototype, 'complete').mockImplementationOnce(async function(this: ErpOperationService, ...args) {
+        const result = await complete.apply(this, args);
+        clock.mockReturnValue(time + jump * 1000);
+        return result;
+      });
+    try {
+      const reply = await stock();
+      expect(step).toHaveBeenCalledOnce();
+      expect(reply.status).toBe(409);
+      expect(await state()).toEqual(before);
+      if (stage === 'plan') expect(await receipts()).toHaveLength(0);
+      else expect(await receipts()).toMatchObject([{state:'observed', completedAt:null, businessResult:null}]);
+      clock.mockReturnValue(time + 125000);
+      expect((await stock()).status).toBe(200);
+      expect((await state()).ledger).toHaveLength(1);
+      expect(await receipts()).toMatchObject([{state:'business_committed'}]);
+    } finally { step.mockRestore(); clock.mockRestore(); }
+  }, code);
 });

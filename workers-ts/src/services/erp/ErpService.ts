@@ -8,7 +8,7 @@ import { ErpProviderClient } from './ErpProviderPolicy';
 import { ErpProviderFactsService } from './ErpProviderFacts';
 import { ErpOperationService,erpOperationDto } from './ErpOperationService';
 import { deliverErpOrder } from './ErpDeliveryService';
-import { ErpStockService } from './ErpStockService';
+import { assertFreshStock, ErpStockService } from './ErpStockService';
 
 /** Provider claims become durable observations, never implied business success.
  * Every enabled effect below executes its genuine SQL writer; unavailable
@@ -36,13 +36,15 @@ export class ErpService {
     if(input.kind==='stock'){
       const stocks=facts.stocks;if(!stocks)throw new BadRequestException('ERP 库存事实缺失');
       const writer=new ErpStockService(this.container,operations),scope=await writer.plan(snapshot,input,stocks);
+      assertFreshStock(observedAt);
       const businessKey=erpSha256(erpCanonical({shop:snapshot.config.defaultShopId,stocks:stocks.map(row=>({code:row.code,version:row.version}))}));
       const admission=await operations.claim(snapshot,kind,businessKey,input,query.timestamp,scope,{callback:input,provider:facts});
+      assertFreshStock(observedAt);
       if(!admission.replay){
         if(stocks.some(row=>!row.supported)||input.items.some(item=>stocks.find(row=>row.code===item.code)?.available!==item.quantity)){
           return {completed:false,receipt:erpOperationDto(await operations.pending(admission,'pending_inventory_policy'))};
         }
-        const completed=await writer.execute(admission);return {completed:true,receipt:erpOperationDto(completed)};
+        const completed=await writer.execute(admission,observedAt);return {completed:true,receipt:erpOperationDto(completed)};
       }
       return {completed:admission.replay?admission.operation.state==='business_committed':true,receipt:erpOperationDto(admission.operation)};
     }

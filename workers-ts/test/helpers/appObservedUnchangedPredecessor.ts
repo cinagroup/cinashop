@@ -379,7 +379,19 @@ if(receiptRows.length!==1 || erpReceipt.index!==3378 || erpReceipt.chunkStart!==
  ||JSON.stringify(erpReceipt.current)!==JSON.stringify(erpReceipt.checkpoint)
  ||JSON.stringify(erpReceipt.predecessor)!==JSON.stringify(erpReplay[1].current))
  throw Error('App ERP receipt predecessor scope differs');
-const erpMembers=immutable([erpReplay[0],erpReceipt,...erpOriginal.filter(row=>row.index!==3378)]);
+const stockTimeRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-stock-time-predecessors-20261220.json'));
+if(sha(stockTimeRaw)!=='bb5d663daf3d78c07b9117f54205ca6cb8c27d46d88dd0e151450fbeb41f833e')
+ throw Error('App ERP inventory time proof differs');
+const stockTime=immutable(JSON.parse(decodeMembershipAuditBytes(stockTimeRaw)) as typeof orderMembers);
+if(stockTime.length!==2 || stockTime.some((row,i)=>
+ row.index!==3381+i || row.chunkStart!==3360 || row.chunkEntriesSha256!==erpOriginal[3].chunkEntriesSha256
+ ||row.file!=='workers-ts/src/services/erp/'+['ErpService','ErpStockService'][i]+'.ts'
+ ||row.predecessorCommit!=='4f7c6fe9abb199f7f44cb7f4d718c5ca51edf2b3'
+ ||row.predecessorTree!=='86ab1f0b5e4a3a3bb7d04fc7342b69e5d94950c5'
+ ||JSON.stringify(row.current)!==JSON.stringify(row.checkpoint))
+ ||JSON.stringify(stockTime[0].predecessor)!==JSON.stringify(erpOriginal[3].current))
+ throw Error('App ERP inventory time scope differs');
+const erpMembers=immutable([erpReplay[0],erpReceipt,...stockTime,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -441,6 +453,7 @@ const reviewMigration:ObservedByteEdits=immutable({
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? stockTime.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? cancelRows.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? erpMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -456,6 +469,13 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ if(row===stockTime[0])return applyObservedInverse(predecessor,erpOriginal[3],'ERP dispatcher');
+ if(row===stockTime[1]){
+  const stockReader=operationsProof.members.find(item=>item.index===3382 && item.file===row.file);
+  if(!stockReader || JSON.stringify(row.predecessor)!==JSON.stringify(stockReader.current))
+   throw Error('App ERP inventory reader scope differs');
+  return applyObservedInverse(predecessor,stockReader,'ERP inventory reader');
+ }
  if(row===erpReceipt){
   const replay=applyObservedInverse(predecessor,erpReplay[1],'ERP receipt');
   return applyObservedInverse(replay,erpOriginal[2],'ERP provider facts');

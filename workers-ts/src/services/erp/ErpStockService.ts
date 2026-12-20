@@ -10,6 +10,14 @@ import { erpBinding,erpConflict,erpDeadlines } from './ErpConnectionPolicy';
 import { ErpOperationService,type ErpOperationAdmission,type ErpOperationRow,type ErpRuntimeSnapshot } from './ErpOperationService';
 import type { ErpObservedStock } from './ErpProviderFacts';
 
+// Keep the provider query start time across the mapping and claim transactions.
+// A freshly issued operation lease does not renew the upstream observation.
+export function assertFreshStock(observedAt: number): void {
+  const age = Math.floor(Date.now() / 1000) - observedAt;
+  if (!Number.isSafeInteger(age) || age < 0 || age > 30)
+    throw erpConflict('ERP 库存事实已过期，请重新查询');
+}
+
 const eligibleProduct=and(eq(storeProduct.type,0),eq(storeProduct.relationId,0),eq(storeProduct.productType,0),eq(storeProduct.isDel,0));
 const eligibleSku=and(eq(storeProductAttrValue.type,0),eq(storeProductAttrValue.isRetired,0));
 async function candidates(tx:DbClient,codes:string[]){
@@ -38,11 +46,12 @@ export class ErpStockService {
         return {...row,quantity:fact.available};})};
     });
   }
-  async execute(admission:ErpOperationAdmission):Promise<ErpOperationRow>{
+  async execute(admission:ErpOperationAdmission, observedAt:number):Promise<ErpOperationRow>{
     const targets=admission.operation.scope?.skuRows;
     if(!targets?.length||targets.length>200||targets.some(row=>!Number.isSafeInteger(row.quantity)||row.quantity<0||row.quantity>2147483647))throw erpConflict('ERP 库存范围不一致');
     return withTx(this.container,async tx=>{
       await erpDeadlines(tx);const operation=await this.operations.authorize(tx,admission);
+      assertFreshStock(observedAt);
       if(operation.state==='business_committed')return operation;
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${PRODUCT_SKU_IDENTITY_LOCK_NAMESPACE},0)`);
       const matches=await candidates(tx,targets.map(row=>row.code));
@@ -53,6 +62,7 @@ export class ErpStockService {
       const allSkus=await tx.select().from(storeProductAttrValue).where(inArray(storeProductAttrValue.productId,productIds)).orderBy(asc(storeProductAttrValue.id)).for('update',{noWait:true});
       if(selected.length!==targets.length||products.length!==productIds.length||products.some(row=>row.type!==0||row.relationId!==0||row.productType!==0||row.isDel!==0)
         ||selected.some(row=>row.type!==0||row.isRetired!==0||!targets.some(item=>item.id===row.id&&item.productId===row.productId&&item.code===row.code)))throw erpConflict('ERP 商品资格已变化');
+      assertFreshStock(observedAt);
       const expectedSkus=new Map(allSkus.map(row=>[row.id,{...row}]));let updated=0;
       for(const target of targets){
         const before=selected.find(row=>row.id===target.id)!;const delta=target.quantity-before.stock;
@@ -79,6 +89,8 @@ export class ErpStockService {
         ||freshProducts.length!==expectedProducts.size||freshProducts.some(row=>erpCanonical(row)!==erpCanonical(expectedProducts.get(row.id))))throw erpConflict('ERP 库存或商品完整回读不一致');
       const finalMatches=await candidates(tx,targets.map(row=>row.code));
       if(erpCanonical(finalMatches)!==erpCanonical(matches))throw erpConflict('ERP SKU 最终身份不一致');
+      // Expiration rolls the SKU, aggregate, ledger and completion back together.
+      assertFreshStock(observedAt);
       return completed;
     });
   }
