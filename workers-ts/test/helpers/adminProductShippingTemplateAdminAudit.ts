@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 964899, sha256: 'ebb7f005bc043cf8d53a7a9ed8c5e3b1deebccecab7be9ceade38ffd4c389076',
-    gitBlobSha1: '2bf39896d3e9ce3354709702caa59d004d8eb68a',
+    bytes: 965536, sha256: '80ffef0f8be7f1cea7180272a5f296a44f4197aa2fb710f356c8660b03353ad0',
+    gitBlobSha1: '991bc0a2ebc4d449b3977fdca2e8bb4cc3a2fc55',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 964899, sha256: '8f525a3221bce249a03f0faa770ef76f411e715285278ed4c1e8e2b34e067132',
-    gitBlobSha1: 'af0a82c350f468b97b84d4d564a4cce860f43a9b',
+    bytes: 965536, sha256: 'ba0890416fb6f906009ca296dbf478ddb2712571f8d62a95b0e1ea079103ac44',
+    gitBlobSha1: '37ffe48e3198b2b1c0f6e9daac9c79d10d2f29e7',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 964899, sha256: '4711dd2e4547567435e1818177594e87ccdd7c20f2a20bbc4923a9504b046b80',
-    gitBlobSha1: '971cc2d0456363ed277901e19cef50e5fbe246a2',
+    bytes: 965536, sha256: 'e7f2777bfd283675082406ca1615a4953cfc86f46f60e58ac3dc82df3e84efe6',
+    gitBlobSha1: '72cac6223dee008087bf48e5baa8c0860cf0f63b',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,22 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 964899, sha256: 'ad25197eda3781c95d368451f09dd6b9bb47c7898cf25f420b837428cffcd0eb',
-    gitBlobSha1: '2588fbb088637e5a2fcfe6c16bdac3cc61fe7fe1',
+    bytes: 965536, sha256: 'e4d87b21d6a1a33b4134597cb9f4f2751d88e75c35d3fff936bf5ed56ed57060',
+    gitBlobSha1: '5f72a155da6fb64efe2037872071b7ae72b3819e',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const activationClient='view/admin-ts/src/api/onePassActivation.ts';
+  const activationCalls=[
+    {method:'GET',path:'/serve/open',source:activationClient,line:10,registered:true,matchedRoute:'/serve/open',
+      matchedHandler:'AdminOnePassActivation.open',availability:'executable'},
+  ];
+  const activationSources=report.frontendSources.filter(row=>row.file===activationClient);
+  if(activationSources.length!==1 || activationSources[0].sha256!=='7aa04644064fb22a0aeedef41c696c5efd0bf3a3ac4cbc3881ce3687b8957b76'
+    || JSON.stringify(report.calls.filter(row=>row.source===activationClient))!==JSON.stringify(activationCalls))
+    throw Error('OnePass activation calls differ');
+  report.calls=report.calls.filter(row=>row.source!==activationClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==activationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)report.counts[key]-=1;
   const mealClient='view/admin-ts/src/api/onePassMeals.ts';
   const mealCalls=[
     {method:'GET',path:'/serve/meal_list',source:mealClient,line:13,registered:true,matchedRoute:'/serve/meal_list',

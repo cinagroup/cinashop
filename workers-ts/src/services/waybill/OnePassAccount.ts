@@ -77,10 +77,39 @@ export function readOnePassMeals(env: AccountEnv, params: URLSearchParams, autho
   return readOnePassAccount(env, { type }, authorize);
 }
 
-// Token and account reads share a deadline. No credentials, sender data or
-// provider-supplied text are sent to another origin, logged or persisted.
 export async function readOnePassAccount(env: AccountEnv, kind: 'account' | 'dump' | { type: MealType },
   authorize: () => Promise<Settings | null>) {
+  return withPlatformSession(env, authorize, async ({ before, data, account, key, headers, request, recheck }) => {
+    let output;
+    if (typeof kind === 'object') {
+      await recheck();
+      const catalog = await request('meal/list', new URLSearchParams({ type: kind.type }), headers);
+      output = meals(catalog, kind.type, account, key);
+    } else {
+      const dump = row(data.dump);
+      checkOwner(dump, account, key);
+      output = kind === 'dump' ? { isOpen: open(dump.open) === 1 && before?.configured === true }
+        : project(data, account, key);
+    }
+    return output;
+  });
+}
+
+type Session = {
+  before: Settings | null;
+  data: Row;
+  account: string;
+  key: string;
+  headers: Record<string, string>;
+  signal: AbortSignal;
+  request: (path: 'v2/user/info' | 'meal/list', body: URLSearchParams, headers: Record<string, string>) => Promise<Row>;
+  recheck: () => Promise<void>;
+};
+
+// Authenticate once, verify the configured account and bound every call by
+// the same deadline. Never expose provider credentials to the controller.
+async function withPlatformSession<T>(env: AccountEnv, authorize: () => Promise<Settings | null>,
+  run: (session: Session) => Promise<T>) {
   const before = await authorize();
   const { CRMEB_ONEPASS_ACCESS_KEY: key, CRMEB_ONEPASS_SECRET_KEY: secret, CRMEB_ONEPASS_ACCOUNT: account } = env;
   if (typeof key !== 'string' || !/^[!-~]{1,512}$/u.test(key) || typeof secret !== 'string' ||
@@ -112,20 +141,45 @@ export async function readOnePassAccount(env: AccountEnv, kind: 'account' | 'dum
     await recheck();
     const data = await request('v2/user/info', new URLSearchParams(), { Authorization: 'Bearer-' + token });
     if (data.account !== account) throw failed();
-    let output;
-    if (typeof kind === 'object') {
-      await recheck();
-      const catalog = await request('meal/list', new URLSearchParams({ type: kind.type }), { Authorization: 'Bearer-' + token });
-      output = meals(catalog, kind.type, account, key);
-    } else {
-      const dump = row(data.dump);
-      checkOwner(dump, account, key);
-      output = kind === 'dump' ? { isOpen: open(dump.open) === 1 && before?.configured === true }
-        : project(data, account, key);
+    const output = await run({ before, data, account, key, headers: { Authorization: 'Bearer-' + token },
+      signal: controller.signal, request, recheck });
+    if (typeof output !== 'boolean') {
+      const serialized = JSON.stringify(output);
+      if ([account, key, secret, token].some(value => serialized.includes(JSON.stringify(value).slice(1, -1)))) throw failed();
     }
-    const serialized = JSON.stringify(output);
-    if ([account, key, secret, token].some(value => serialized.includes(JSON.stringify(value).slice(1, -1)))) throw failed();
     await recheck();
     return output;
   } finally { clearTimeout(timer); }
+}
+
+export async function activateOnePassService(env: AccountEnv, service: 'query' | 'copy', authorize: () => Promise<null>,
+  journal: (account: string, active: boolean, afterRequest: boolean) => Promise<boolean>) {
+  await withPlatformSession(env, authorize, async ({ data, account, key, headers, signal, request, recheck }) => {
+    const active = (profile: Row) => {
+      if (profile.account !== account) throw failed();
+      const entry = row(profile[service]);
+      checkOwner(entry, account, key);
+      return open(entry.open) === 1;
+    };
+    if (signal.aborted) throw failed();
+    if (!await journal(account, active(data), false)) return true;
+    const uncertain = () => new ApiException('未确认一号通开通结果，请核对服务状态，勿重复提交', 502);
+    try {
+      if (signal.aborted) throw failed();
+      const path = service === 'query' ? 'v2/expr/open' : 'v2/copy/open';
+      const response = await fetch(root + path, { method: 'POST', body: new URLSearchParams(), headers, signal, redirect: 'manual' });
+      const result = await readOnePassEnvelope(response, 16384);
+      const parts = [result], payload = result.data;
+      if (payload != null && payload !== true && !(Array.isArray(payload) && !payload.length)) parts.push(row(payload));
+      for (const part of parts) {
+        checkOwner(part, account, key);
+        if (Object.hasOwn(part, 'success') && part.success !== true) throw failed();
+      }
+    } catch { throw uncertain(); }
+    await recheck();
+    const profile = await request('v2/user/info', new URLSearchParams(), headers).catch(() => { throw uncertain(); });
+    if (signal.aborted || !active(profile)) throw uncertain();
+    await journal(account, true, true);
+    return true;
+  });
 }

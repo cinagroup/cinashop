@@ -13,9 +13,9 @@ function accountRuntime(respond, user = actor) {
   const metadata = client.defaults.adapter;
   r.lookups = [];
   client.defaults.adapter = async config => {
-    if (!['/serve/info','/serve/dump_open','/serve/meal_list'].includes(config.url)) return metadata(config);
+    if (!['/serve/info','/serve/dump_open','/serve/meal_list','/serve/open'].includes(config.url)) return metadata(config);
     assert.equal(config.method, 'get');
-    if (config.url === '/serve/meal_list') assert.deepEqual(Object.keys(config.params), ['type']);
+    if (config.url === '/serve/meal_list' || config.url === '/serve/open') assert.deepEqual(Object.keys(config.params), ['type']);
     else assert.equal(config.params, undefined);
     assert.equal(config.data, undefined);
     r.lookups.push(config);
@@ -114,5 +114,56 @@ test('rejects mismatched quotes and ignores a late result following revocation',
     pending.resolve(envelope({count:1,data:[{...plan,type:'dump'}]}));
     await tick();
     assert.doesNotMatch(text(r.tree), /基础服务包|查询失败|短信套餐/);
+  } finally { await r.finish(); }
+});
+
+const openActor = {userInfo:{id:57,level:1},uniqueAuth:['express.manage','waybill.manage','serve_open.manage']};
+test('demands product authority and explicit confirmation, retaining the same ID after an uncertain activation', async () => {
+  let accepted = false;
+  const r = accountRuntime(config => envelope({request_id:accepted ? config.headers['Idempotency-Key'] : 'wrong',
+    type:config.params.type,isOpen:true}),openActor);
+  try {
+    await tick();
+    assert.equal(buttons(r,'开通商品复制').length,0);
+    await click(r,'开通物流查询');
+    await click(r,'取消开通');
+    assert.deepEqual(r.lookups,[]);
+    await click(r,'开通物流查询');
+    await click(r,'确认开通物流查询');
+    assert.match(text(r.tree), /未确认开通结果/);
+    const first = r.lookups[0];
+    assert.equal(first.url,'/serve/open');
+    assert.equal(first.params.type,0);
+    assert.equal(first.headers['X-Admin-Confirmed'],'onepass-open-query');
+    assert.match(first.headers['Idempotency-Key'],/^[a-f0-9-]{36}$/);
+    accepted = true;
+    await click(r,'使用原编号核对并重试');
+    assert.equal(r.lookups[1].headers['Idempotency-Key'],first.headers['Idempotency-Key']);
+    assert.match(text(r.tree), /物流查询已开通/);
+    r.sync({uniqueAuth:[...openActor.uniqueAuth,'product.manage','product_collect.manage']});
+    await tick();
+    await click(r,'开通商品复制');
+    await click(r,'确认开通商品复制');
+    assert.equal(r.lookups[2].params.type,1);
+    assert.equal(r.lookups[2].headers['X-Admin-Confirmed'],'onepass-open-copy');
+    assert.notEqual(r.lookups[2].headers['Idempotency-Key'],first.headers['Idempotency-Key']);
+    assert.match(text(r.tree), /商品复制已开通/);
+  } finally { await r.finish(); }
+});
+
+test('aborts an outstanding activation on account change without displaying its late receipt', async () => {
+  const pending = deferred();
+  const r = accountRuntime(() => pending.promise,openActor);
+  try {
+    await tick();
+    await click(r,'开通物流查询');
+    await click(r,'确认开通物流查询');
+    const call = r.lookups[0];
+    r.sync({token:'another-session'});
+    await tick();
+    assert.equal(call.signal.aborted,true);
+    pending.resolve(envelope({request_id:call.headers['Idempotency-Key'],type:0,isOpen:true}));
+    await tick();
+    assert.doesNotMatch(text(r.tree), /物流查询已开通|请求编号|未确认开通结果/);
   } finally { await r.finish(); }
 });

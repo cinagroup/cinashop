@@ -1007,6 +1007,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['notify/sms/number',1311,'v1.notification.sms.SmsPay/number'],
     ['serve/sms/temps',1711,'v1.serve.Sms/temps'],
     ['serve/sms/apply_record',1715,'v1.serve.Sms/applyRecord'],
+    ['serve/open',1707,'v1.serve.Serve/openServe'],
     ['serve/meal_list',1701,'v1.serve.Serve/mealList'],
     ['serve/info',1699,'v1.serve.Serve/getUserInfo'],
     ['serve/dump_open',1719,'v1.serve.Export/dumpIsOpen'],
@@ -1018,6 +1019,12 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['serve/sms/apply',1713,'v1.serve.Sms/apply'],
   ] as const) expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/' + path))
     .toMatchObject({line,target});
+  expect(sdk[25]).toBe("const EXPRESS_OPEN = 'v2/expr/open';");
+  expect(sdk[180]).toBe('public function open()');
+  expect(sdk[182]).toBe('return $this->accessToken->httpRequest(self::EXPRESS_OPEN, []);');
+  expect(settings.slice(106,111)).toEqual(['export function serveOpnOtherApi(params) {','return request({',
+    'url: "serve/open",','method: "get",','params,']);
+  expect(settings.slice(820,824)).toEqual(['export function serveOpen() {','return request({','url: `serve/open`,','method: "get",']);
   expect(settings.slice(227,232)).toEqual(['export function smsPriceApi(params) {','return request({',
     'url: "serve/meal_list",','method: "get",','params,']);
   expect(settings.slice(74,78)).toEqual(['export function serveInfoApi() {','return request({','url: "serve/info",','method: "get",']);

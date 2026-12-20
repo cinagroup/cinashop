@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('36adfe4a1209fdd768bab602ccd3d4378796f7154f57b83300626cb5bd4095dd');
+  expect(sha(prior)).toBe('8d919fc4fe5654c2ae0422c4ded1eef33362ac12442fb5d66e30be47829d7040');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,19 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const activationClient='view/admin-ts/src/api/onePassActivation.ts';
+  const activationCalls=[
+    {method:'GET',path:'/serve/open',source:activationClient,line:10,registered:true,matchedRoute:'/serve/open',
+      matchedHandler:'AdminOnePassActivation.open',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:951,pathVariants:989,registered:989,executable:989,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===activationClient)).toStrictEqual([
+    {file:activationClient,sha256:sha(readFileSync(resolve(root,activationClient)))}]);
+  expect(current.calls.filter(row=>row.source===activationClient)).toStrictEqual(activationCalls);
+  current.calls=current.calls.filter(row=>row.source!==activationClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==activationClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=1;
   const mealClient='view/admin-ts/src/api/onePassMeals.ts';
   const mealCalls=[
     {method:'GET',path:'/serve/meal_list',source:mealClient,line:13,registered:true,matchedRoute:'/serve/meal_list',

@@ -22,6 +22,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/notify/sms/temp', group: 'notification', key: 'sms_notification_templates.view', label: '查看通知短信模板' },
   { path: '/adminapi/serve/sms/temps', group: 'notification', key: 'sms_templates.view', label: '查看一号通短信模板' },
   { path: '/adminapi/serve/sms/apply_record', group: 'notification', key: 'sms_applications.view', label: '查看一号通短信模板申请记录' },
+  { path: '/adminapi/serve/open', group: 'waybill', key: 'serve_open.manage', label: '开通一号通物流查询或商品复制', method: 'GET' },
   { path: '/adminapi/serve/meal_list', group: 'waybill', key: 'serve_meals.view', label: '查询一号通服务套餐报价' },
   { path: '/adminapi/serve/info', group: 'waybill', key: 'serve_account.view', label: '查看一号通平台账号和服务余量' },
   { path: '/adminapi/serve/dump_open', group: 'waybill', key: 'serve_dump.view', label: '核对一号通电子面单开通状态' },
@@ -616,6 +617,7 @@ export function legacyReportPermission(method: string, path: string): string | n
     return method.toUpperCase()==='GET' && (id===':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id)<=2147483647))
       ? 'timer_delete.manage' : null;
   }
+  if (path === '/adminapi/serve/open') return method.toUpperCase() === 'GET' ? 'serve_open.manage' : null;
   if (path === '/adminapi/system/refresh_cache/log') return method.toUpperCase() === 'GET' ? 'system_log_archive.manage' : null;
   if (path === '/adminapi/system/hot_product_stock') return method.toUpperCase() === 'POST' ? 'marketing_stock_warm.manage' : null;
   if (path === '/adminapi/system/refresh_cache/cache') return method.toUpperCase() === 'GET' ? 'system_cache.manage' : null;

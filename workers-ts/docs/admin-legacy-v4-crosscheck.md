@@ -4,7 +4,7 @@
 
 ## 后续 SDK 核对
 
-第 243 批依据[平台账号及面单开通状态](admin-pending-integration-evidence.md#一号通平台账号及面单开通状态)接入 1699 和 1719。第 244 批接入 1307 和 1713。第 245 批接入[套餐查询](admin-pending-integration-evidence.md#一号通服务套餐) 1701。下表保留原 30 项快照。
+第 243 批依据[平台账号及面单开通状态](admin-pending-integration-evidence.md#一号通平台账号及面单开通状态)接入 1699 和 1719。第 244 批接入 1307 和 1713。第 245 批接入[套餐查询](admin-pending-integration-evidence.md#一号通服务套餐) 1701。第 246 批接入[服务开通](admin-pending-integration-evidence.md#一号通服务开通) 1707。下表保留原 30 项快照。
 
 [标准版 v6 的 SmsTemplateApply/save](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/notification/sms/SmsTemplateApply.php#L81-L96)及 [Sms/apply](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Sms.php#L93-L105)均委托短信驱动。[一号通驱动](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/crmeb/services/sms/storage/Yihaotong.php#L170-L195)区分 `v2/sms_v2/apply` 提交与 `v2/sms_v2/applys` 查记录，前者传 title、content、type。两条提交入口需要共享同一账号的请求回执，鉴别重复提交和上游结果不明。只能把申请确认解释为收到请求，审核通过需另行查询。没有实际调用服务商。
 
@@ -12,7 +12,7 @@
 
 - 397 的图文发送要求表单中的图文编号和逗号拼接的会员编号。多店版目标为图文组控制器。V4 没有提供投递渠道、幂等标识或可追查的消息回执。不能由会员编号直接推断公众号身份。
 - 1699 的平台账号包含 account、phone、consume，以及 sms、query、dump、copy 的 num、surp、open，短信另有 sign。1719 的响应是 `data.isOpen` 布尔值。需要能证明同一平台账号的远端状态，不能从打印机、本地开关、可用模板或短信余额推断。
-- 1701 的 type 按 sms、expr_query、dump、copy 选套餐。1705 带 sign，1707 的 type 为 0 或 1，分别开通查询或复制。后两项虽然使用 GET，均会产生外部变更。账号、验证码、价格和开通结果仍需服务端核验。
+- 1701 的 type 按 sms、expr_query、dump、copy 选套餐。1705 带 sign，1707 的 type 为 0 或 1，分别开通查询或复制。后两项虽然使用 GET，均会产生外部变更。1707 已按账号与服务状态核验，1705 的短信账号与签名另行核对。
 - 1307 和 1713 的模板类型按 1、2、3 分别表示验证码、通知和推广。[一号通接口概况](https://api.crmeb.com/docs/快速入门/API概况.html)列出的 sms_v2/applys 用于申请记录查询。第 244 批采用上文 v6 驱动补充提交合同，[申请回执](admin-legacy-notification-catalog.md#提交短信模板申请)只确认服务受理。
 - 726、728 的表单涉及收款账号和金额。手册没有解决[各渠道编辑授权与申请重放](admin-withdrawal-legacy-routes.md)问题。75、77、81 的授权结果同样需要外部凭据来源。
 - 2142 的 type 包括 temp、recycle、store、category、order、kefu、wechat、attachment、article、system。缺少每类的关联范围、保留条件及失败恢复规则，不开放清库。
@@ -54,3 +54,11 @@
 | 2248 | `GET /adminapi/user/user_level/create_task` | `v1.user.UserLevel/create_task` | — | 是 |
 | 2250 | `POST /adminapi/user/user_level/save_task` | `v1.user.UserLevel/save_task` | id, level_id, task_type, number, is_show, sort, is_must, illustrate | 是 |
 | 2252 | `DELETE /adminapi/user/user_level/delete_task/:id` | `v1.user.UserLevel/delete_task` | — | 是 |
+
+## 服务开通相邻操作的证据
+
+以下三条仍列为待补，不能由 1707 的单一服务状态变化推断完成。
+
+- 1697 的 [openExpress](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Serve.php#L113-L130)先保存六项参数，再请求物流服务开通。[校验器](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/validate/serve/ExpressValidata.php#L26-L31)包含发件手机号和打印机号。多店版[配置服务](../audit/wechat-base-author-source-binding-20261027.json)第 1202 行起按 config_export_ 加提交键写入并清缓存。com 是公司编码，[现行面单任务](../src/services/waybill/OrderWaybillJobService.ts)还读取 config_export_id。必须校验编码与本地公司、模板和打印机的绑定，处理设置变更与远端结果不一致的情况。
+- 1705 和 1709 的[后台操作](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Sms.php#L43-L71)分别传签名，以及签名、手机号和验证码。[短信驱动](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/crmeb/services/sms/storage/Yihaotong.php#L110-L136)分别使用 sms_v2/open 和 sms_v2/modify，后者把 code 传为 verify_code。[已签入的 ServeServices](../audit/express-author-source-binding-20261026.json)第 43–80 行区分平台账号与特定短信驱动配置。不得自动套用面单应用的凭据。
+- [短信账号查询](https://api.crmeb.com/docs/短信服务/API/获取短信账号信息.html)以 account 查询，状态和签名审核结果是两个字段。后续实现须分别核验归属和服务状态，区分收到申请与审核通过。不得记录验证码或在失败时自动重发。

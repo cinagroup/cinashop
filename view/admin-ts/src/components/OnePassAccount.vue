@@ -32,12 +32,14 @@
       <p v-if="account.sms.sign">短信签名 {{ account.sms.sign }}</p>
     </div>
   </section>
+  <OnePassActivation />
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import OnePassActivation from './OnePassActivation.vue';
 import { serviceMeals, services } from '@/api/onePassMeals';
 import { serviceAccount, serviceDumpOpen } from '@/api/onePassAccount';
 
