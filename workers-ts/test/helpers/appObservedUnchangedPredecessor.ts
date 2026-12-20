@@ -466,7 +466,18 @@ if(attemptRows.length!==1 || attemptLimit.index!==3375 || attemptLimit.chunkStar
  ||JSON.stringify(attemptLimit.current)!==JSON.stringify(attemptLimit.checkpoint)
  ||JSON.stringify(attemptLimit.predecessor)!==JSON.stringify(erpReplay[0].current))
  throw Error('App ERP attempt scope differs');
-const erpMembers=immutable([attemptLimit,...warehouseRows,...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
+const cancellationRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-cancellation-predecessors-20261220.json'));
+if(sha(cancellationRaw)!=='727dc6692047e22c29fc283de0d7971aa87e78b927a948cff5a0cae41fe79e98')
+ throw Error('App ERP cancellation proof differs');
+const erpCancellation=immutable(JSON.parse(decodeMembershipAuditBytes(cancellationRaw)) as typeof orderMembers);
+if(erpCancellation.length!==2 || erpCancellation.some((row,i)=>row.index!==[3378,3381][i]
+ || row.file!==warehouseRows[i].file || row.chunkStart!==3360 || row.chunkEntriesSha256!==warehouseRows[i].chunkEntriesSha256
+ || row.predecessorCommit!=='5c8577eb71fee844695e02d3070e4fd52820ad07'
+ || row.predecessorTree!=='8c02431df82dcd2fe0e21e3877736244c1cba916'
+ || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
+ || JSON.stringify(row.predecessor)!==JSON.stringify(warehouseRows[i].current)))
+ throw Error('App ERP cancellation scope differs');
+const erpMembers=immutable([attemptLimit,...erpCancellation,...stockLedger,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -528,7 +539,7 @@ const reviewMigration:ObservedByteEdits=immutable({
 const editedMember = (file:string,chunkStart:number) =>
  pickingDdlProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? combinationProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
- ?? warehouseRows.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? erpCancellation.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockLedger.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? stockTime.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? operationsProof.members.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -548,6 +559,8 @@ const editedMember = (file:string,chunkStart:number) =>
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
  if(row===attemptLimit)return applyObservedInverse(predecessor,erpReplay[0],'ERP attempts');
+ const erpCancelIndex=erpCancellation.findIndex(r=>r===row);
+ if(erpCancelIndex!==-1)return projectObservedByteEdits(predecessor,warehouseRows[erpCancelIndex],'ERP cancellation');
  const warehouseIndex=warehouseRows.findIndex(r=>r===row);
  if(warehouseIndex!==-1)return projectObservedByteEdits(predecessor,warehouseBefore[warehouseIndex],'ERP warehouse');
  if(row===stockLedger[1])return projectObservedByteEdits(predecessor,stockTime[1],'ERP inventory time');

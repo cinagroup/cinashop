@@ -1,0 +1,82 @@
+[
+  {
+    "index": 3378,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "5c8577eb71fee844695e02d3070e4fd52820ad07",
+    "predecessorTree": "8c02431df82dcd2fe0e21e3877736244c1cba916",
+    "checkpoint": {
+      "bytes": 11767,
+      "sha256": "4820d9bd9fc36629a6bbfa59a8c131cae0cc89c0587dd9f3e71bb90d1a512241",
+      "gitBlobSha1": "83891e998d3501e04faf55395b38fac2cc9137a0"
+    },
+    "file": "workers-ts/src/services/erp/ErpProviderFacts.ts",
+    "current": {
+      "bytes": 11767,
+      "sha256": "4820d9bd9fc36629a6bbfa59a8c131cae0cc89c0587dd9f3e71bb90d1a512241",
+      "gitBlobSha1": "83891e998d3501e04faf55395b38fac2cc9137a0"
+    },
+    "predecessor": {
+      "bytes": 11113,
+      "sha256": "b43eca733ba7716b9eaa03b19cdadf4398a0ca4cfe03a74431de801e924da7e4",
+      "gitBlobSha1": "fcfc8e820aae9a4f80460a2e99b3e29a3c805a58"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1649,
+        "afterBytes": 429,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2170,
+        "afterBytes": 29,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 3148,
+        "afterBytes": 115,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 6764,
+        "afterBytes": 81,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3381,
+    "chunkStart": 3360,
+    "chunkEntriesSha256": "23aa54d004ffb6c1908f137a38aefb4d4ff51a7ed695f4c6f6a447b0c4141717",
+    "predecessorCommit": "5c8577eb71fee844695e02d3070e4fd52820ad07",
+    "predecessorTree": "8c02431df82dcd2fe0e21e3877736244c1cba916",
+    "checkpoint": {
+      "bytes": 4851,
+      "sha256": "72d293fb4bbf01bc3d5fdc0acdfa9f56a0ef459821ae0bf80d3a8b5602fb0d28",
+      "gitBlobSha1": "34a7681a7b33c30840f83769d9260bc899565559"
+    },
+    "file": "workers-ts/src/services/erp/ErpService.ts",
+    "current": {
+      "bytes": 4851,
+      "sha256": "72d293fb4bbf01bc3d5fdc0acdfa9f56a0ef459821ae0bf80d3a8b5602fb0d28",
+      "gitBlobSha1": "34a7681a7b33c30840f83769d9260bc899565559"
+    },
+    "predecessor": {
+      "bytes": 4552,
+      "sha256": "d871896bbdab16e41deeef82c896e2957d3e2918d375f9faf664fa9e662bbf34",
+      "gitBlobSha1": "1284e0eb353fea474548ea3fec6ab0fc27f68b8d"
+    },
+    "inverseEdits": [
+      {
+        "offset": 637,
+        "afterBytes": 66,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 4043,
+        "afterBytes": 233,
+        "beforeUtf8": ""
+      }
+    ]
+  }
+]

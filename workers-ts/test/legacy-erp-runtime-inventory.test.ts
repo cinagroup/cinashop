@@ -948,3 +948,138 @@ it('accepts a newer warehouse confirmation without rewriting earlier processing 
     expect((await snapshots()).filter(row=>row.errorCode==='pending_order_mapping')).toEqual(pending);
   });
 });
+
+it('rejects merged ERP orders before shipment, cancellation, warehouse lookup and terminal replay',async()=>{
+  await withConnection(async()=>{
+    const parcel=await seedParcel(121);
+    const initial=await parcel.state();
+    const provider=vi.mocked(ErpProviderClient.prototype.post);
+    const receipts=()=>f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    const before=await receipts();
+    for(const change of [{merge_so_id:'merged-b'}, {raw_so_id:'other'}, {merge_so_id:[]},
+      {items:[{...items[0],merge_so_id:'merged-b'}]}]){
+      expect((await parcel.push(change)).status).toBe(409);
+    }
+    const {so_id}=parcel.observed;
+    for (const page of [{shop_id:12},{so_id:'other'},{merge_so_id:'other'}]){
+      provider.mockResolvedValueOnce({...page,has_next:false,orders:[parcel.observed]});
+      expect((await post('cancel',{so_id})).status).toBe(409);
+    }
+    const calls=provider.mock.calls.length;
+    provider.mockResolvedValueOnce({has_next:false,orders:[{...parcel.observed,merge_so_id:'combined-2'}]});
+    expect((await post('refund-receive',{so_id,o_id:parcel.observed.o_id,items,shop_id:9,as_id:121,
+      action_name:'确认收货',outer_as_id:'a-121'})).status).toBe(409);
+    expect(provider.mock.calls.length-calls).toBe(1);
+    expect(await receipts()).toEqual(before);
+    expect(await parcel.state()).toEqual(initial);
+    expect((await parcel.push({merge_so_id:'',raw_so_id:so_id})).status).toBe(200);
+    const done=await parcel.state();
+    expect((await parcel.push({merge_so_id:'merged-b'})).status).toBe(409);
+    expect((await parcel.push()).status).toBe(200);
+    expect(await parcel.state()).toEqual(done);
+  });
+});
+
+async function seedCancellation(id:number) {
+  const {observed,state}=await seedParcel(id);
+  const cancelled={so_id:observed.so_id,o_id:observed.o_id,shop_id:9,ts:4,status:'Cancelled',items};
+  const send=(change:object={},input:object={})=>{
+    vi.mocked(ErpProviderClient.prototype.post).mockResolvedValueOnce({has_next:false,orders:[{...cancelled,...change}]});
+    return post('cancel',{so_id:observed.so_id,remark:'synthetic cancellation reason',...input});
+  };
+  const details=async()=>({...await state(),
+    lines:await f.db.select().from(cart).where(eq(cart.oid,id)).orderBy(cart.id),
+    refunds:await f.db.select().from(storeOrderRefund).where(eq(storeOrderRefund.storeOrderId,id))});
+  return {cancelled,send,details};
+}
+
+it('binds verified ERP cancellation to the paid unshipped parcel once for review, without issuing a refund',async()=>{
+  await withConnection(async()=>{
+    const {send,details}=await seedCancellation(122);
+    const before=await details();
+    const response=await send();
+    expect(response.status).toBe(503);
+    const receipt=await response.json();
+    expect(receipt).toMatchObject({code:503,operation:{state:'observed',error_code:'pending_cancellation_review',
+      completed_at:null,result:null}});
+    expect(JSON.stringify(receipt)).not.toMatch(/parcel_122|SAMPLE|synthetic cancellation reason|row-A|cartRows|customerUid/);
+    const after=await details();
+    expect(after.receipts).toMatchObject([{kind:'cancel',leaseHash:null,attemptCount:1,paymentAdmissionId:null,
+      businessResult:null,scope:{activeOrderId:122,rootOrderId:122,providerShopId:9,customerUid:11,storeId:0,
+        supplierId:0,cartRows:[{id:122,code:'SAMPLE',quantity:2}]}}]);
+    expect(after.history).toMatchObject([{oid:122,changeType:'erp_cancel_review',changeTime:after.receipts[0].updatedAt}]);
+    expect(after.history[0].changeMessage).toContain(after.receipts[0].id);
+    expect(after.history[0].changeMessage).not.toContain('synthetic cancellation reason');
+    expect({...after,receipts:[],history:[]}).toEqual(before);
+    expect(await (await send()).json()).toEqual(receipt);
+    expect((await send({},{remark:'different'})).status).toBe(409);
+    expect((await send({ts:5})).status).toBe(409);
+    expect(await details()).toEqual(after);
+  });
+});
+
+it('refuses ambiguous or delegated ERP cancellation and keeps nonterminal states unmapped',async()=>{
+  await withConnection(async()=>{
+    const id=123,{send,details}=await seedCancellation(id);
+    const before=await details();
+    const receipts=()=>f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    const initial=await receipts();
+    for (const change of [{l_id:'other'},{items:[{...items[0],qty:1}]},{items:[{...items[0],outer_oi_id:'other'}]}]){
+      expect((await send(change)).status).toBe(409);
+    }
+    for (const change of [{paid:0},{supplierId:9},{storeId:8},{deliveryId:'already-shipped'},{refundStatus:1},{isSystemDel:1}]) {
+      await f.db.update(order).set(change).where(eq(order.id,id));
+      expect((await send()).status).toBe(409);
+      await f.db.update(order).set(before.parcel).where(eq(order.id,id));
+    }
+    for (const change of [{refundNum:1},{deliveryId:1},{isGift:1},{uid:8}]){
+      await f.db.update(cart).set(change).where(eq(cart.oid,id));
+      expect((await send()).status).toBe(409);
+      await f.db.update(cart).set(before.lines[0]).where(eq(cart.oid,id));
+    }
+    await f.db.insert(order).values({...before.parcel,id:923,orderId:'hidden-alias',isDel:1});
+    expect((await send()).status).toBe(409);
+    expect(await receipts()).toEqual(initial);
+    for (const change of [{status:'processing'},{status:'Sent'},{items:[{...items[0],item_status:'sent'}]}]){
+      const res=await send(change);
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({operation:{error_code:'pending_order_mapping'}});
+    }
+    expect(await details()).toEqual(before);
+  });
+});
+
+it('rolls back ERP cancellation on late history drift, stale evidence and revoked authorization',async()=>{
+  await withConnection(async()=>{
+    const {send,details}=await seedCancellation(124);
+    const before=await details();
+    await f.exec(`CREATE FUNCTION erp_cancel_drift() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN UPDATE store_order SET paid=0 WHERE id=124; RETURN NEW; END $$;
+      CREATE TRIGGER erp_cancel_drift AFTER INSERT ON store_order_status FOR EACH ROW
+      WHEN (NEW.change_type='erp_cancel_review') EXECUTE FUNCTION erp_cancel_drift()`);
+    try{
+      expect((await send()).status).toBe(409);
+      expect(await details()).toEqual(before);
+    }finally{await f.exec('DROP TRIGGER erp_cancel_drift ON store_order_status; DROP FUNCTION erp_cancel_drift()');}
+    const pending=ErpOperationService.prototype.pending;
+    for(const expired of [true,false]){
+      const time=Date.now(),clock=vi.spyOn(Date,'now').mockReturnValue(time);
+      const step=vi.spyOn(ErpOperationService.prototype,'pending').mockImplementationOnce(async function(this:ErpOperationService,...args){
+        const record=await pending.apply(this,args);
+        if(expired)clock.mockReturnValue(time+31000);
+        else vi.mocked(ErpOperationService.prototype.recheck).mockRejectedValueOnce(new ForbiddenException());
+        return record;
+      });
+      try{
+        expect((await send()).status).toBe(expired?409:403);
+        expect(step).toHaveBeenCalledOnce();
+        expect(await details()).toEqual(before);
+      }finally{step.mockRestore();clock.mockRestore();}
+    }
+    expect(await (await send()).json()).toMatchObject({operation:{error_code:'pending_cancellation_review'}});
+    await f.db.update(history).set({changeMessage:'tampered'}).where(eq(history.oid,124));
+    const changed=await details();
+    expect((await send()).status).toBe(409);
+    expect(await details()).toEqual(changed);
+  });
+});

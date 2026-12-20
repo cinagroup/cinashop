@@ -7,6 +7,7 @@ import { erpCanonical,erpSha256,erpVerifyCallbackQuery,type ErpCallbackKind } fr
 import { ErpProviderClient } from './ErpProviderPolicy';
 import { ErpProviderFactsService } from './ErpProviderFacts';
 import { ErpOperationService,erpOperationDto } from './ErpOperationService';
+import { reviewErpCancellation } from './ErpCancellationService';
 import { receiveErpReturn } from './ErpReturnService';
 import { deliverErpOrder } from './ErpDeliveryService';
 import { assertFreshStock, ErpStockService } from './ErpStockService';
@@ -52,6 +53,11 @@ export class ErpService {
     const businessKey=erpSha256(erpCanonical({kind,order:input.orderId,provider:facts}));
     if(input.kind==='deliver' && facts.orders)
       return deliverErpOrder(this.container,this.env,snapshot,input,facts.orders,observedAt,query.timestamp,businessKey);
+    if(input.kind==='cancel' && facts.orders){
+      const result=await reviewErpCancellation(this.container,this.env,snapshot,input,facts.orders,
+        observedAt,query.timestamp,businessKey);
+      if(result)return result;
+    }
     if(input.kind==='refund-receive' && confirmedRefundNo && facts.orders && facts.returns){
       const result=await receiveErpReturn(this.container,this.env,snapshot,input,facts.orders,facts.returns,
         observedAt,query.timestamp,businessKey);

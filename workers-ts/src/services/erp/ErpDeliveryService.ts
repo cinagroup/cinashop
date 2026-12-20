@@ -1,18 +1,18 @@
-import { and, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Env } from '@/env';
 import { createContainerFromDb, withTx, type Container, type DbClient } from '@/lib/di';
 import { NotFoundException, ValidateException } from '@/utils/errors';
 import { erpOperation, type ErpOperationScope } from '@/models/erp';
-import { storeOrder as order, storeOrderCartInfo as cart, storeOrderOutbox as outbox,
+import { storeOrder as order, storeOrderOutbox as outbox,
   storeOrderStatus as history } from '@/models/schema';
 import { dispatchInput } from '@/services/admin/AdminLegacyDispatchInput';
 import { lockDispatchParcel, resolveDispatchChannel, verifyPendingParcel } from '@/services/admin/AdminLegacyDispatchScope';
 import { orderDeliveryNoticeEventKey, ORDER_DELIVERY_NOTICE_EVENT } from '@/services/order/OrderNotificationOutboxService';
 import { SupplierFulfillmentService } from '@/services/supplier/SupplierFulfillmentService';
-import { erpBinding, erpConflict, erpDeadlines } from './ErpConnectionPolicy';
+import { erpConflict, erpDeadlines } from './ErpConnectionPolicy';
 import type { ErpDeliverInput } from './ErpInput';
 import { ErpOperationService, erpOperationDto, type ErpRuntimeSnapshot } from './ErpOperationService';
-import { erpCartIdentity } from './ErpOrderScope';
+import { parcelRows, pendingErpParcel } from './ErpPendingParcel';
 import type { ErpObservedOrder } from './ErpProviderFacts';
 import { erpCanonical, erpSha256 } from './ErpProtocol';
 
@@ -21,20 +21,6 @@ const fresh = (observedAt: number) => {
   const age = Math.floor(Date.now() / 1000) - observedAt;
   if (age < 0 || age > 30) throw erpConflict('ERP 发货事实已过期，请重新查询');
 };
-
-async function parcelRows(tx: DbClient, input: ErpDeliverInput, id: number) {
-  const matches = await tx.select().from(order).where(or(eq(order.erpOrderId, input.orderId),
-    eq(order.orderId, input.orderId), eq(order.erpId, input.providerOrderId), eq(order.pid, id))).limit(2);
-  if (matches.length !== 1 || matches[0].id !== id) throw conflict();
-  const [blocked] = await tx.execute(sql`SELECT 1 WHERE
-    EXISTS (SELECT 1 FROM public.store_order_fulfillment_branch WHERE
-      payment_order_id=${id} OR source_order_id=${id} OR child_order_id=${id})
-    OR EXISTS (SELECT 1 FROM public.store_order_refund WHERE store_order_id=${id})
-    OR EXISTS (SELECT 1 FROM public.store_order_cart_info WHERE oid=${id} AND octet_length(cart_info)>65536)`);
-  if (blocked) throw conflict();
-  const lines = await tx.select().from(cart).where(eq(cart.oid, id)).orderBy(cart.id).limit(201);
-  return { row: matches[0], lines };
-}
 
 // Only the intersection of callback, provider and local identities can ship.
 // The generic order planner also supports selecting part of a payment tree.
@@ -47,41 +33,7 @@ async function parcelScope(tx: DbClient, snapshot: ErpRuntimeSnapshot, input: Er
     provider.items.some(line => line.status !== 'sent' || !line.externalRowId ||
       !input.items.some(item => item.externalRowId === line.externalRowId &&
         item.code === line.code && item.quantity === line.quantity))) return;
-  erpBinding(snapshot.connection, provider.shopId, 0, 0);
-  if (snapshot.connection.bindings.filter(b => b.providerShopId === provider.shopId).length !== 1) throw conflict();
-  const [candidate] = await tx.select({ id: order.id }).from(order).where(and(
-    eq(order.erpOrderId, input.orderId), eq(order.orderId, input.orderId),
-    eq(order.erpId, input.providerOrderId), eq(order.status, 0))).limit(1);
-  if (!candidate) return;
-  // Neither ERP identifier is unique in the legacy schema. Fence new aliases,
-  // hidden siblings and cart inserts until the order and receipt commit.
-  await tx.execute(sql`LOCK TABLE ONLY public.store_order, ONLY public.store_order_cart_info,
-    ONLY public.store_order_refund, ONLY public.store_order_fulfillment_branch,
-    ONLY public.express_company IN SHARE ROW EXCLUSIVE MODE NOWAIT`);
-  const [assignment] = await tx.execute(sql`SELECT to_regclass('public.store_order_fulfillment_assignment') AS installed`);
-  if (assignment?.installed) await tx.execute(sql`LOCK TABLE ONLY public.store_order_fulfillment_assignment IN SHARE MODE NOWAIT`);
-  const { row, lines } = await parcelRows(tx, input, candidate.id);
-  if (row.erpOrderId !== input.orderId ||
-    row.orderId !== input.orderId || row.erpId !== input.providerOrderId || row.pid !== 0 ||
-    row.uid < 1 || row.status !== 0 || row.paid !== 1 || row.isDel || row.isSystemDel ||
-    row.type || row.pinkId || row.activityId || row.supplierAllocationStatus !== 2 ||
-    row.storeId || row.supplierId || row.merId || row.productType || row.shippingType !== 1 ||
-    row.refundStatus || row.refundType || Number(row.refundPrice) !== 0 ||
-    row.isStockUp || row.kuaidiTaskId || row.kuaidiOrderId || row.virtualInfo) throw conflict();
-  const cartIds = row.cartId?.split(',') ?? [];
-  if (lines.length !== provider.items.length || cartIds.length !== lines.length ||
-    lines.some(line => !cartIds.includes(line.cartId))) throw conflict();
-  const used = new Set<string>();
-  const cartRows = lines.map(line => {
-    const { code, unique } = erpCartIdentity(line);
-    if (used.has(unique) || line.isGift || line.oldCartId || line.splitSurplusNum !== line.cartNum ||
-      line.surplusNum !== line.cartNum || !provider.items.some(item =>
-        item.code === code && item.externalRowId === unique && item.quantity === line.cartNum)) throw conflict();
-    used.add(unique);
-    return { id: line.id, quantity: line.cartNum, code };
-  });
-  return { source: JSON.stringify(row), lines: JSON.stringify(lines), scope: { providerShopId: provider.shopId, storeId: 0, supplierId: 0, customerUid: row.uid,
-    rootOrderId: row.id, activeOrderId: row.id, cartRows } };
+  return pendingErpParcel(tx, snapshot, provider, 'delivery');
 }
 
 export async function deliverErpOrder(container: Container, env: Env, snapshot: ErpRuntimeSnapshot,

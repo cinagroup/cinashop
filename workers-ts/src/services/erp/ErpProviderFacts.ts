@@ -19,8 +19,16 @@ function version(row:Record<string,unknown>):string{
 function checkEcho(row:Record<string,unknown>,parent:Record<string,unknown>,fields:string[]){
   if(fields.some(key=>Object.hasOwn(row,key) && row[key]!==parent[key]))throw mismatch();
 }
+// A row may describe a merged shipment even when its visible so_id
+// matches. Neither a merge target nor a different raw order may disappear
+// during projection and accidentally match a whole-parcel receipt.
+function singleSource(row:Record<string,unknown>,orderId:string){
+  if ((row.merge_so_id!=null && row.merge_so_id!=='') ||
+    (row.raw_so_id!=null && row.raw_so_id!=='' && row.raw_so_id!==orderId))throw mismatch();
+}
 function projectedItem(value:unknown,orderId:string):ErpItem{
   const row=erpObject(value);
+  singleSource(row,orderId);
   // A supplied line identity must agree even when raw_so_id is also
   // present. Keep the canonical projection stable for matching retries.
   if(row.so_id!=null && row.so_id!==orderId)throw mismatch();
@@ -32,6 +40,9 @@ export function projectErpOrders(data:Record<string,unknown>,expectedOrderId:str
   if(data.has_next!==false)throw unavailable();const rows=boundedRows(data.orders,100).map(value=>{
     const row=erpObject(value),status=erpText(row.status,'ERP 订单状态',32),orderId=erpText(row.so_id,'ERP 订单标识',128);
     if(orderId!==expectedOrderId)throw unavailable();
+    singleSource(data,orderId);
+    singleSource(row,orderId);
+    checkEcho(data,row,['shop_id','so_id','o_id']);
     const items=boundedRows(row.items,200).map(item=>{const raw=erpObject(item),projected=projectedItem(item,orderId);
       checkEcho(raw,row,['o_id','shop_id']);return {...projected,
       status:raw.item_status===null||raw.item_status===undefined?status:erpText(raw.item_status,'ERP 商品状态',32),skuUnique:projected.externalRowId};});
@@ -70,6 +81,8 @@ export function projectErpReturns(data:Record<string,unknown>,expected:{orderId:
         checkEcho(erpObject(item),row,['o_id','shop_id','as_id','io_id','outer_as_id']);
         return projectedItem(item,expected.orderId);
       })};
+    singleSource(data,expected.orderId);
+    singleSource(row,expected.orderId);
     checkEcho(data,row,['o_id','shop_id','as_id','io_id','so_id','outer_as_id']);
     if(row.outer_as_id!=null && row.outer_as_id!==expected.refundNo)throw mismatch();
     if(result.orderId!==expected.orderId||result.providerOrderId!==expected.providerOrderId||result.shopId!==expected.shopId||result.afterSaleId!==expected.afterSaleId)throw unavailable();

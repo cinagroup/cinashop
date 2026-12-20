@@ -30,7 +30,7 @@
 
 - 三条授权路径为 GET `/erpapi/auth`、`/erpapi/auth/call_back` 和 `/erpapi/auth/access_token`。授权与回调使用[连接服务](../src/services/erp/ErpConnectionService.ts)。令牌读取另需 `erp.connection.secret.read`。仅有连接管理权限的账号不能读取令牌。
 - POST `/erpapi/stock/callback` 在[回调服务](../src/services/erp/ErpService.ts)复核查询签名、连接与库存事实。仅在范围、SKU 和可用数量均符合时调用[库存写入](../src/services/erp/ErpStockService.ts)，不满足策略或数量不一致则记录 `pending_inventory_policy`。重放仍按原操作状态处理。
-- POST `/erpapi/order/deliver_callback` 已支持[默认店自营整单发货](#默认店自营整单发货)。尚无映射的发货与 `/erpapi/order/cancel_callback` 继续保留 `pending_order_mapping`。`/erpapi/refund/receive_callback` 对[确认退仓的自营售后单](#erp-退仓确认与售后预占)记录 `pending_refund_review`，其余缺少映射的事件仍待核。HTTP 503 不能计为完成。
+- POST `/erpapi/order/deliver_callback` 已支持[默认店自营整单发货](#默认店自营整单发货)。尚无映射的发货和取消保留 `pending_order_mapping`。`/erpapi/order/cancel_callback` 对[可定位的外部取消记录](#erp-取消记录与整单归属)写入 `pending_cancellation_review`。`/erpapi/refund/receive_callback` 对[确认退仓的自营售后单](#erp-退仓确认与售后预占)记录 `pending_refund_review`，其余缺少映射的事件仍待核。HTTP 503 不能计为完成。
 - GET `/erpapi/product/syncProduct` 的[控制器](../src/controllers/erp/ErpController.ts)明确返回 503。旧队列调度被注释，当前没有导入结果。
 
 [合成运行时测试](../test/legacy-erp-runtime-inventory.test.ts)逐个比较实际应用的处理函数，并验证未登录、未签名、回调缺参、管理权与秘密读取隔离，以及导入不可用。没有向供应商请求令牌、同步生产库存或变更订单。
@@ -111,7 +111,7 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 - 已提交的相同事件返回 `{status:200,msg:"ok"}`，不重复通知或发货。已记录的待核事实和范围按[原 SQL 保护](../src/migrations/maintenance/0181_erp_connection_lifecycle.sql)保持不变。无范围的历史事件不能通过重放改绑到后来出现的订单。范围或请求不一致时拒绝，需重新核对供应商事实。
 - 发货校验冲突返回 HTTP 409。所有 ERP 推送保留明确的 HTTP 拒绝状态和限流，未知异常返回 HTTP 503，避免数据库失败被旧应用的 HTTP 200 错误包装误认为成功。测试覆盖篡改写后运单、回执失败、授权撤回及重试，供应商和连接使用合成替身。未调用真实物流、通知或资金服务。
 
-静态清单保留八项，`pendingOrderMapping` 继续标明存在未映射路径。取消尚缺供应商取消终态、付款及库存回退授权链。退仓的分单、非平台和历史无预占情形尚无唯一匹配依据。实收记录不能单独授权退款。
+静态清单保留八项，`pendingOrderMapping` 继续标明存在未映射路径。取消已能登记一部分对应的订单，尚缺当前供应商终态合同以及付款和库存回退授权链。退仓的分单、非平台和历史无预占情形尚无唯一匹配依据。实收记录不能单独授权退款。
 
 ## ERP 取消歧义与库存重放
 
@@ -174,3 +174,15 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 [操作表](../src/migrations/maintenance/0181_erp_connection_lifecycle.sql)限制同一事件的领取次数为 1 至 100。此前第 101 次回调尝试写入越界次数，导致丢失待核回执的通用 503 响应。[领取逻辑](../src/services/erp/ErpOperationService.ts)在申请下一次租约前检查次数。已达上限的未映射订单或策略待核库存，在原正文、事实、范围和授权均有效时只读返回同一个待核回执，仍为 503。已过期租约等不完整情形保持未确认，不能重新写入或报告业务成功。
 
 [合成回归](../test/legacy-erp-runtime-inventory.test.ts)给测试表加上与原表相同的次数约束，覆盖取消、发货、退仓从第 99 次到第 100 次及后续重试、改动正文和凭据轮换。库存另测了上限处的数量变更、超期租约及流水不变。
+
+## ERP 取消记录与整单归属
+
+[取消处理](../src/services/erp/ErpCancellationService.ts)只对回调签名、回调凭据、平台绑定和订单复查全部通过的请求登记待核记录。[聚水潭旧版订单状态表](https://open.jushuitan.com/document/2147.html)中有 `Cancelled` 状态。此处只按该拼写记录复查到的状态，不推断未验证的同义值。现用 POP 单笔查询的全部状态及其最终性仍要核实。状态未命中、无唯一平台候选时不会创建已绑定的取消记录。授权或订单身份冲突直接拒绝。
+
+[整单核对](../src/services/erp/ErpPendingParcel.ts)与发货共用订单号、内部单号、实物行、规格和数量检查，限已付、未发货、无退款、无拆分的默认店自营快递整单。取消另排除履约委派、配送员、运单任务、发货历史和通知。上游合并单号、原订单号或页面身份冲突在[外部事实投影](../src/services/erp/ErpProviderFacts.ts)即拒绝，覆盖发货、取消与退仓，包括已完成发货的重试。
+
+在同一事务内写入可从订单历史查看的 `erp_cancel_review` 和绑定整单商品行的回执。历史不含原始备注。回读检查未发货订单、明细、操作、审核记录、连接授权和 30 秒时效。相同重试复用同一回执，冲突或写入漂移回滚。继续返回 503 待核，未执行退款、回补库存或取消本地订单。[隔离回归](../test/legacy-erp-runtime-inventory.test.ts)以合成订单经过签名请求和 PGlite 事务，不访问真实供应商。
+
+## 一号通用户信息与公共短信模板复核
+
+已签入的 [setting.js](../audit/express-author-source-binding-20261026.json) 第 73 至 79 行说明 `serve/info` 查询平台用户，无请求参数。[公开 API 清单](https://api.crmeb.com/docs/快速入门/API概况.html)列出的 `sms_v2/info` 是短信账号信息，无法证明与平台用户相同。[短信模板字段](https://api.crmeb.com/docs/短信服务/API/获取短信模板.html)中的 `plat` 表示发送平台，不能据此判定模板公用。两项仍保留待补。
