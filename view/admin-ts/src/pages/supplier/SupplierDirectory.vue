@@ -37,10 +37,12 @@
             <el-table-column prop="_add_time" label="创建时间（上海）" min-width="175" />
             <el-table-column prop="mark" label="备注" min-width="145" show-overflow-tooltip />
             <el-table-column prop="sort" label="排序" width="85" />
-            <el-table-column v-if="canManage" label="操作" min-width="140" fixed="right">
+            <el-table-column v-if="canManage" label="操作" min-width="260" fixed="right">
               <template #default="{ row }">
                 <el-button link type="primary" :disabled="mutating || saving || loading" @click="openEdit(row)">编辑</el-button>
                 <el-button link type="danger" :disabled="mutating || saving || loading" @click="remove(row)">删除</el-button>
+                <SupplierLogin v-if="row.is_show === 1 && !mutating && !saving && !loading"
+                  :key="generation + ':' + row.revision" :id="row.id" :name="row.supplier_name" />
               </template>
             </el-table-column>
           </el-table>
@@ -106,6 +108,7 @@
 import { isAxiosError } from "axios";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
+import SupplierLogin from "@/components/SupplierLogin.vue";
 import { useAuthStore } from "@/stores/auth";
 import { getAdminSession, getToken } from "@/utils/auth";
 import { AdminResponseError } from "@/utils/request";

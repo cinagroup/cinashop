@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 6468,
-        "sha256": "63b6e6f0767f6ee100072e10335185f0cb77d384f646128a5ef80ac8495935ee",
-        "gitBlobSha1": "b2696a0e8ca3f1a8e644450c52c1495a3ad4f660"
+        "bytes": 6535,
+        "sha256": "6b8425dbea7e44a2abf636b6ae1408e4ce94b4725c28c269acb1e15fd7c0c595",
+        "gitBlobSha1": "01eb89f0cca8d3ba5f7a104e553e166d89fd90bb"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 4233,
+          "afterBytes": 4300,
           "beforeUtf8": ""
         },
         {
-          "offset": 4667,
+          "offset": 4734,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 4888,
+          "offset": 4955,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 4970,
+          "offset": 5037,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -666,6 +666,39 @@
       ]
     },
     {
+      "index": 534,
+      "chunkStart": 512,
+      "chunkEntriesSha256": "d7555095f9b82f74d115a8e3ff36dd3e91bc949fa9093842f97ced59c35b722e",
+      "file": "view/admin-ts/src/pages/supplier/SupplierDirectory.vue",
+      "current": {
+        "bytes": 28263,
+        "sha256": "4fd651dde30a784ac8517a3354570f9e4c8dc47dcede436135dfcd1db7aa0d3d",
+        "gitBlobSha1": "122ec0e1680d2490ecaf61368adb401c8c979107"
+      },
+      "predecessor": {
+        "bytes": 28012,
+        "sha256": "f2b5f37a7464ac0e9ebd784186a3ce14bf652b452d18304508e4213fde2b3431",
+        "gitBlobSha1": "ed9707c814cd254cf8e33882a52212594909e152"
+      },
+      "inverseEdits": [
+        {
+          "offset": 2677,
+          "afterBytes": 92,
+          "beforeUtf8": "            <el-table-column v-if=\"canManage\" label=\"操作\" min-width=\"140\" fixed=\"right\">\n"
+        },
+        {
+          "offset": 3072,
+          "afterBytes": 191,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8177,
+          "afterBytes": 60,
+          "beforeUtf8": ""
+        }
+      ]
+    },
+    {
       "index": 537,
       "chunkStart": 512,
       "chunkEntriesSha256": "d7555095f9b82f74d115a8e3ff36dd3e91bc949fa9093842f97ced59c35b722e",
@@ -992,9 +1025,9 @@
       "chunkEntriesSha256": "c8bf77b523f75f3fb023b1205c2802eb3cfb6098e7dd462521d987fb55a7e4df",
       "file": "view/supplier-ts/src/api/supplier.ts",
       "current": {
-        "bytes": 85433,
-        "sha256": "56226f943a80c84e3860f3daabc0237f158f4f39878038d3237b4cb1c4bde20b",
-        "gitBlobSha1": "3cc939931268b009c18fa64e9ad0e967bf9a2ecf"
+        "bytes": 85521,
+        "sha256": "b83948ac6e170b7689294c40fc9d9a9b87e2ce6d709bc3537e24be992d5cf046",
+        "gitBlobSha1": "f4d35f92a967b005906eecfb6eef3d4c2ee4f890"
       },
       "predecessor": {
         "bytes": 85354,
@@ -1004,7 +1037,7 @@
       "inverseEdits": [
         {
           "offset": 18699,
-          "afterBytes": 232,
+          "afterBytes": 320,
           "beforeUtf8": "export async function login(account: string, pwd: string) {\n  return apiRequest<LoginResult>({ method: \"POST\", url: \"/login\", data: { account, pwd } });\n"
         }
       ],
@@ -1073,9 +1106,9 @@
       "chunkEntriesSha256": "718a409dcf459b02bd430955db189fe9e94ad7299134e1adc37be4f6cecd6026",
       "file": "view/supplier-ts/src/pages/Login.vue",
       "current": {
-        "bytes": 5822,
-        "sha256": "f6fceb29a0a4fc6d02a66e359f3adaa74c5b847f5c0984be7a31bc19d1468c23",
-        "gitBlobSha1": "05e15193dbf52c1427a3546362ba6f1798fc8752"
+        "bytes": 7232,
+        "sha256": "f5842ba5d9b1c1c2e0f09417eea14fa1f49bc2cec5e98256c87364036f8e224d",
+        "gitBlobSha1": "50ca22095955791376c532e603cf1276f8559d31"
       },
       "predecessor": {
         "bytes": 2815,
@@ -1089,37 +1122,47 @@
           "beforeUtf8": "import { reactive, ref } from \"vue\";\n"
         },
         {
-          "offset": 815,
-          "afterBytes": 627,
+          "offset": 369,
+          "afterBytes": 70,
           "beforeUtf8": ""
         },
         {
-          "offset": 1468,
+          "offset": 885,
+          "afterBytes": 1555,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 2466,
           "afterBytes": 63,
           "beforeUtf8": "  await formRef.value?.validate();\n"
         },
         {
-          "offset": 1563,
-          "afterBytes": 378,
+          "offset": 2561,
+          "afterBytes": 666,
           "beforeUtf8": "    await auth.signIn(form.account, form.password);\n"
         },
         {
-          "offset": 2098,
+          "offset": 3384,
           "afterBytes": 32,
           "beforeUtf8": ""
         },
         {
-          "offset": 2208,
+          "offset": 3494,
           "afterBytes": 21,
           "beforeUtf8": ""
         },
         {
-          "offset": 3645,
+          "offset": 4018,
+          "afterBytes": 182,
+          "beforeUtf8": "        <p>使用平台分配的供应商账号登录</p>\n"
+        },
+        {
+          "offset": 5055,
           "afterBytes": 1366,
           "beforeUtf8": "          <el-button class=\"login-submit\" type=\"primary\" size=\"large\" :loading=\"loading\" @click=\"submit\">\n"
         },
         {
-          "offset": 5228,
+          "offset": 6638,
           "afterBytes": 594,
           "beforeUtf8": ""
         }
@@ -1194,9 +1237,9 @@
       "chunkEntriesSha256": "042223e26ae51e060f33fc06a58e5f0c71d0eeb6a08e36e52408605851fe82bf",
       "file": "view/supplier-ts/src/stores/auth.ts",
       "current": {
-        "bytes": 3016,
-        "sha256": "ea2282c5c03d319f5c4b280e6c07691b5508c7857c993d404c885c4b719cd46d",
-        "gitBlobSha1": "7646c84745624f260d7a0bc8635b6652c6c5ea8e"
+        "bytes": 3726,
+        "sha256": "ed805fe3bc06fa6424cc81df9e14ad9fbf981c6ef9d62e40494e24b31fbb9bee",
+        "gitBlobSha1": "7a739b1347faa6eb7a0c4079fb042c0f2b11ea78"
       },
       "predecessor": {
         "bytes": 2940,
@@ -1206,13 +1249,18 @@
       "inverseEdits": [
         {
           "offset": 1763,
-          "afterBytes": 77,
+          "afterBytes": 135,
           "beforeUtf8": "  async function signIn(account: string, password: string) {\n"
         },
         {
-          "offset": 1944,
-          "afterBytes": 125,
+          "offset": 2002,
+          "afterBytes": 334,
           "beforeUtf8": "      const result = await supplierApi.login(account, password);\n"
+        },
+        {
+          "offset": 2460,
+          "afterBytes": 443,
+          "beforeUtf8": ""
         }
       ]
     },
@@ -2193,9 +2241,9 @@
       "chunkEntriesSha256": "382821d75a2f767ce91c188922d537dcafc7bc803abe3a25954a6a773da42d63",
       "file": "workers-ts/src/controllers/supplier/SupplierController.ts",
       "current": {
-        "bytes": 34399,
-        "sha256": "92233f6460acf1c61510c56972490ac6840eea08eea9f73d12daf754ec050d52",
-        "gitBlobSha1": "a16b0b7b19da73149b843ca001b58040209272c2"
+        "bytes": 34890,
+        "sha256": "c7556f93738ebc393d0a060f9b014f83e0b62f76f8675364a6e717440d6c94c9",
+        "gitBlobSha1": "705343e68025b91c3ec38811e8b7c236f4e1373e"
       },
       "predecessor": {
         "bytes": 34104,
@@ -2210,11 +2258,11 @@
         },
         {
           "offset": 7454,
-          "afterBytes": 66,
+          "afterBytes": 557,
           "beforeUtf8": ""
         },
         {
-          "offset": 25369,
+          "offset": 25860,
           "afterBytes": 84,
           "beforeUtf8": ""
         }
@@ -5430,9 +5478,9 @@
       "chunkEntriesSha256": "32537d0f1caf65e027f5eee0729399e5fc491c06768b4cfa9c349c9c14402bb7",
       "file": "workers-ts/src/services/supplier/SupplierService.ts",
       "current": {
-        "bytes": 24412,
-        "sha256": "03ac15c8d42938e0b2733c308005d4935255ad0cbdccd4c30fea0ba2ea88cc72",
-        "gitBlobSha1": "cc360b5fb1e85e3ef9744df8968eb8999726c5c6"
+        "bytes": 25098,
+        "sha256": "62d8400dc5d7d22041689cb6d348cc2aa45cd93b4a4b85ef5c46ac4d31f707fe",
+        "gitBlobSha1": "37589dfcbbabc5b1b763452c07bf145c683ec344"
       },
       "predecessor": {
         "bytes": 24124,
@@ -5441,12 +5489,37 @@
       },
       "inverseEdits": [
         {
-          "offset": 699,
+          "offset": 366,
+          "afterBytes": 154,
+          "beforeUtf8": "import { setTokenBucket } from \"@/utils/cache\";\n"
+        },
+        {
+          "offset": 805,
           "afterBytes": 72,
           "beforeUtf8": ""
         },
         {
-          "offset": 23779,
+          "offset": 7321,
+          "afterBytes": 68,
+          "beforeUtf8": "  async login(account: string, password: string) {\n"
+        },
+        {
+          "offset": 8251,
+          "afterBytes": 208,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 8888,
+          "afterBytes": 97,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 9195,
+          "afterBytes": 317,
+          "beforeUtf8": "    await this.container.systemAdminDao.update(admin.id, {\n"
+        },
+        {
+          "offset": 24465,
           "afterBytes": 626,
           "beforeUtf8": "    const rows = await this.container.db\n      .update(storeOrder)\n      .set({ remark: normalized })\n      .where(\n        and(\n          eq(storeOrder.id, orderId),\n          eq(storeOrder.supplierId, supplierId),\n          eq(storeOrder.isSystemDel, 0),\n        ),\n      )\n      .returning({ id: storeOrder.id });\n    if (!rows[0]) throw new NotFoundException(\"订单不存在或不属于当前供应商\");\n"
         }

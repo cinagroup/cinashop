@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(live: Buffer): Buffer {
   verifyMembershipImage(live, {
-    bytes: 951781, sha256: 'c09509ab450dce207e06d23cf69d8a92e1c184b983fc1560becbf14ff95165fa',
-    gitBlobSha1: '2d70a1fd686b68c9c4771ced571e7773f34d2f46',
+    bytes: 952458, sha256: '56da91e0801f9f948d5eec1e438fc30c4203854e2beaec6c487ea1b57652dc4b',
+    gitBlobSha1: 'abdd44489538d43f50d93c5c4db6c3cc9dde9046',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -88,10 +88,19 @@ export function restoreConsumerRouteReport(live: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 951781, sha256: '3d9f35c554531daa336c84a0877f4d0f56401e3e35b43dcab00652602c095835',
-    gitBlobSha1: '388874e5a34f4808ecefe53a4540be7f5d86b0e9',
+    bytes: 952458, sha256: '484dc41a6ab35a7be79a3312e4d0107824c388327030ebe4584654fc33fb4cb2',
+    gitBlobSha1: 'f78aceebae7b9567557bec3882dc47f88f04b9a6',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const supplierEntryClient = 'view/admin-ts/src/api/supplierLogin.ts';
+  const supplierEntryCalls = report.calls.filter(row => row.source === supplierEntryClient);
+  if (supplierEntryCalls.length !== 1 || supplierEntryCalls[0].method !== 'GET' || supplierEntryCalls[0].path !== '/supplier/supplier/login/:param'
+    || supplierEntryCalls[0].matchedRoute !== '/supplier/supplier/login/:id' || supplierEntryCalls[0].matchedHandler !== 'AdminSupplierLogin.entry'
+    || supplierEntryCalls[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === supplierEntryClient).length !== 1)
+    throw Error('Supplier login caller differs');
+  report.calls = report.calls.filter(row => row.source !== supplierEntryClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== supplierEntryClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const serviceEntryClient = 'view/admin-ts/src/api/serviceLogin.ts';
   const serviceEntryCalls = report.calls.filter(row => row.source === serviceEntryClient);
   if (serviceEntryCalls.length !== 1 || serviceEntryCalls[0].method !== 'GET' || serviceEntryCalls[0].path !== '/app/wechat/kefu/login/:param'

@@ -212,6 +212,20 @@ if(sha(orderRaw)!=='fd25013f6d505bf8d726c8cfffd785fb37f79a54d8541ebb8b35233235e1
 const orderMembers=immutable(JSON.parse(decodeMembershipAuditBytes(orderRaw)) as Array<typeof neighbors[number] & {checkpoint:Image}>);
 // Two PC dependency updates share the Kefu router's App chunk. Their
 // checkpoint views already undo one later update. Bind both images separately.
+const supplierLoginRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-supplier-login-neighbors-20261220.json'));
+if(sha(supplierLoginRaw)!=='cdb8292d4873b205c03c0be562208a14b85c418318cd64ca092aab9b28609403')
+ throw Error('App supplier login neighbor proof differs');
+const supplierLoginNeighbors=immutable(JSON.parse(decodeMembershipAuditBytes(supplierLoginRaw)) as typeof orderMembers);
+const supplierLoginFiles=[
+ 'view/supplier-ts/src/api/productCopy.ts','workers-ts/src/dao/BaseDao.ts',
+ 'workers-ts/src/services/supplier/SupplierUnpaidOrderEditEffects.ts',
+ 'workers-ts/src/services/supplier/SupplierUnpaidOrderEditService.ts',
+];
+if(supplierLoginNeighbors.length!==4 || supplierLoginNeighbors.some((row,i)=>
+ row.chunkStart!==[960,2496,3680,3680][i] || row.index!==[961,2526,3704,3707][i] || row.file!==supplierLoginFiles[i]
+ || row.predecessorCommit!=='3bff515e1af0eedb73d796e2e9ab1fc85520cd5a'
+ || row.predecessorTree!=='351e8832da3c9b5eabe71a782cf874b467054a0b'))
+ throw Error('App supplier login neighbor scope differs');
 const serviceLoginRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-service-login-neighbors-20261220.json'));
 if(sha(serviceLoginRaw)!=='e9211966a49192657e70cc0cf2c57808721cc18be9bec31a5e2944549fd7fd96')
  throw Error('App service login neighbor proof differs');
@@ -399,13 +413,13 @@ if(workMembers.length!==workScope.length || workMembers.some((row,i)=>
    }:row.current)!==JSON.stringify(row.checkpoint)))throw Error('App customer work scope differs');
 const cancelRows=immutable([...cancelSource,...workMembers]);
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='a24d0590476833db8e518cf74d0907ae23cdb3535a907fe0fba0594b5aa7c704')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='8c7ea8b7bc283f154f1becdb7a8fbb6856ae26f6a009ceb4921cdf354d4d3210')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[45,283,331,385,414,424,467,480,485,493,508,537,540,548,551,552,800,970,972,986,1020,1022,1041,1043,1819,1823,1824,1826,1849,1855,1975,2188,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,2552,3012,3021,3099,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3232,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3384,3392,3399,3458,3521,3523,3528,3552,3565,3622,3635,3644,3647,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3753,3762,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[45,283,331,385,414,424,467,480,485,493,508,534,537,540,548,551,552,800,970,972,986,1020,1022,1041,1043,1819,1823,1824,1826,1849,1855,1975,2188,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,2552,3012,3021,3099,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3232,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3384,3392,3399,3458,3521,3523,3528,3552,3565,3622,3635,3644,3647,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3753,3762,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
  throw Error('App legacy operations historical scope differs');
 // Supplier routes share chunk 3008 with the migration runner. Only the five
 // insertions for review sync 0185 (52de0780) separate it from d715da71.
@@ -434,6 +448,7 @@ const editedMember = (file:string,chunkStart:number) =>
  ?? inventoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? categoryMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? neighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
+ ?? supplierLoginNeighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? serviceLoginNeighbors.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? orderMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
  ?? outboxMembers.find(row=>row.file===file && row.chunkStart===chunkStart)
@@ -651,6 +666,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
     edited && inventoryMembers.some(row=>row===edited)?'inventory neighbor':
     edited && categoryMembers.some(row=>row===edited)?'category neighbor':
     edited && neighbors.some(row=>row===edited)?'chunk 3520':
+    edited && supplierLoginNeighbors.some(row=>row===edited)?'supplier login neighbor':
     edited && serviceLoginNeighbors.some(row=>row===edited)?'service login neighbor':
     edited && orderMembers.some(row=>row===edited)?'chunk 3456':
     edited && operationsProof.members.includes(edited)?'legacy operations':
@@ -699,7 +715,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(supplier && !matches(native,supplier.current))throw Error('App '+label+' complete current source differs');
   // The checkpoint reader independently restores later recharge and queue
   // revisions. Pin that exact blob as well as the live and original images.
-  const order=serviceLoginNeighbors.find(row=>row===edited)??orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
+  const order=supplierLoginNeighbors.find(row=>row===edited)??serviceLoginNeighbors.find(row=>row===edited)??orderMembers.find(row=>row===edited)??inventoryMembers.find(row=>row===edited)??loginMembers.find(row=>row===edited)??erpMembers.find(row=>row===edited)??cancelRows.find(row=>row===edited);
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})

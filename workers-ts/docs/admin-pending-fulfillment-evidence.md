@@ -141,7 +141,7 @@
 | 旧行号 | 方法与路径 | 证据与边界 |
 | --- | --- | --- |
 | 1223 | `GET /adminapi/store/erp/shop` | 第 144 批依据已签入的旧服务接入[ERP 门店目录](#erp-门店目录)。读取平台授权的远端目录，未更改本地提货点和门店绑定。 |
-| 1229、2407 | `GET /adminapi/store/store/login/:id`<br>`GET /adminapi/supplier/supplier/login/:id` | [供应商目录合同](admin-supplier-directory-application-agreement-contract.md)明确旧空密码捷径可能绕过停用状态。[调用端](../test/fixtures/php-admin-source/src/api/supplier.js#L241)只有 GET。门店和供应商分别缺代登录授权、目标主账号停用检查、一次性交接、会话注销和审计，不签发替代令牌。 |
+| 1229 | `GET /adminapi/store/store/login/:id` | [供应商目录合同](admin-supplier-directory-application-agreement-contract.md)明确旧空密码捷径可能绕过停用状态。第 2407 行的供应商入口已接入[主账号独立登录](admin-supplier-directory-application-agreement-contract.md#供应商主账号独立登录)。门店仍缺代登录授权、目标主账号停用检查、一次性交接、会话注销和审计，不签发替代令牌。 |
 | 1231、1233 | `GET /adminapi/store/store/reset_admin/:id`<br>`POST /adminapi/store/store/reset_admin/:id` | 第 145 批已接入[门店管理员凭据](#门店管理员凭据)。独立授权和二次确认，仅写指定门店的管理员账号，不代登录。 |
 | 2467 | `GET /adminapi/supplier/order/delivery/list` | [平台配送员目录](../src/services/store/StoreOperationsService.ts#L731)不能证明平台代某供应商查询时可列的配送员。缺供应商和门店、人员及启用状态的联查规则，不能返回全平台姓名和电话。 |
 | 2534、2536 | `GET /adminapi/supplier/order/offline_scan`<br>`GET /adminapi/supplier/order/scan_list` | 两项均指向平台 `v1.order.OtherOrder`。[平台收银合同](admin-offline-order-read.md)的 `type=0/1` 区分原始码与海报，列表的 [`other_order.type=3`](../src/services/admin/AdminOfflineOrderReadService.ts#L88) 是独立线下消费。[表结构](../src/models/schema/paid_membership.ts#L87)含门店和店员，缺供应商外键。未证实供应商可见平台全量收款或共用收款入口，也没有供应商收款主体、码归属和结算凭据映射。不能直接复制平台码、拉取小程序码或将商品线下支付代入。 |

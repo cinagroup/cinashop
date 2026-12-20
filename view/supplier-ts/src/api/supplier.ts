@@ -409,8 +409,9 @@ function previewSupplierRoleOptions() {
     .map((role) => ({ value: role.id, label: role.role_name }));
 }
 
-export async function login(account: string, pwd: string, proof?: string) {
-  return apiRequest<LoginResult>({ method: "POST", url: "/login", data: { account, pwd },
+export async function login(account: string, pwd: string, proof?: string, target?: string) {
+  return apiRequest<LoginResult>({ method: "POST", url: "/login",
+    data: target === undefined ? { account, pwd } : { account, pwd, supplier_target: target },
     headers: proof ? { "X-Login-Captcha": proof } : undefined });
 }
 

@@ -184,7 +184,7 @@ it('restores the exact point record page at 457 and rejects unreviewed source ch
   expect(() => project(Buffer.concat([native,Buffer.from(' ')]))).toThrow();
 });
 
-it.each([800,821,822,3384])('binds the selected Kefu login source and its exact App neighbors at %i', index=>{
+it.each([800,821,822,3384,45,534,961,972,1020,1041,2497,2526,3700,3704,3707])('binds the Kefu and supplier login sources and their exact App neighbors at %i', index=>{
   const [file,digest]=entries[index];
   const path=resolve(root,file), start=index-index%32;
   const native=readFileSync(path), checkpoint=readCheckpointAcceptedAuthorView(path);

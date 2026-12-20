@@ -253,10 +253,14 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   expect(ledger.surfaces.admin.addedExecutable[saved]).toBe('AdminLiveCatalog.save');
   const room = 'POST /adminapi/live/room/add';
   expect(ledger.surfaces.admin.addedExecutable[room]).toBe('AdminLiveCatalog.createRoom');
-  expect(additions).toHaveLength(610);
+  expect(additions).toHaveLength(611);
+  const supplierLogin = 'GET /adminapi/supplier/supplier/login/:id';
+  expect(ledger.surfaces.admin.addedExecutable[supplierLogin]).toBe('AdminSupplierLogin.entry');
+  const beforeSupplierLogin = additions.filter(([key]) => key !== supplierLogin);
+  expect(beforeSupplierLogin).toHaveLength(610);
   const kefuLogin = 'GET /adminapi/app/wechat/kefu/login/:id';
   expect(ledger.surfaces.admin.addedExecutable[kefuLogin]).toBe('AdminKefuLogin.entry');
-  const beforeKefuLogin = additions.filter(([key]) => key !== kefuLogin);
+  const beforeKefuLogin = beforeSupplierLogin.filter(([key]) => key !== kefuLogin);
   expect(beforeKefuLogin).toHaveLength(609);
   const removeUser = 'DELETE /adminapi/user/user/:id';
   expect(ledger.surfaces.admin.addedExecutable[removeUser]).toBe('AdminUserRemoval.remove');

@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "1100c635e9b321a8a2b6c7a3e5f3a830bb4b1b56acf39f584c0eea7a943b6a44",
+  "adminRoutesSha256": "b32fe32e295e060df303602da077c3c3d5b347e65269a0f43ad30f3218755d8f",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3759,
-    "matched": 1802,
-    "executableMatched": 1781,
+    "ts": 3760,
+    "matched": 1803,
+    "executableMatched": 1782,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 86
+    "actionableMissing": 85
   },
   "adminClient": {
-    "callSites": 929,
-    "pathVariants": 967,
-    "registered": 967,
-    "executable": 967,
+    "callSites": 930,
+    "pathVariants": 968,
+    "registered": 968,
+    "executable": 968,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -95,12 +95,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1817,
-        "matched": 1080,
-        "executableMatched": 1065,
+        "ts": 1818,
+        "matched": 1081,
+        "executableMatched": 1066,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 73
+        "actionableMissing": 72
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -457,6 +457,7 @@
         "GET /adminapi/supplier/refund/refund/:id": "AdminLegacyRefundForm.supplierReview",
         "GET /adminapi/supplier/supplier/:id/edit": "AdminLegacySupplierDirectoryForm.editForm",
         "GET /adminapi/supplier/supplier/create": "AdminLegacySupplierDirectoryForm.createForm",
+        "GET /adminapi/supplier/supplier/login/:id": "AdminSupplierLogin.entry",
         "GET /adminapi/system/backup": "AdminDatabaseCatalog.list",
         "GET /adminapi/system/backup/file_list": "AdminDatabaseCatalog.files",
         "GET /adminapi/system/backup/read": "AdminDatabaseCatalog.detail",
@@ -773,7 +774,6 @@
         "GET /adminapi/store/store/login/:id",
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/scan_list",
-        "GET /adminapi/supplier/supplier/login/:id",
         "GET /adminapi/system/clear/:type",
         "GET /adminapi/system/timer/set_show/:id/:is_show",
         "GET /adminapi/user/user_level/create_task",
@@ -891,7 +891,6 @@
           "GET /adminapi/store/store/login/:id",
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/scan_list",
-          "GET /adminapi/supplier/supplier/login/:id",
           "POST /adminapi/order/delivery_order/cancel/:id"
         ],
         "admin-finance-and-point-form-evidence.md": [

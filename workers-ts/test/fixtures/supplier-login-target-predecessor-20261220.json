@@ -1,0 +1,32 @@
+{
+  "schema": "supplier-login-target-predecessor/v1",
+  "predecessorCommit": "ba4ccc0b7587e689214fea3a8fa8f620d2dbeb81",
+  "predecessorTree": "79fcfaa78715b57b06e6fd6e5ad841d7fae3ab41",
+  "source": {
+    "file": "workers-ts/src/controllers/supplier/SupplierController.ts",
+    "current": {
+      "bytes": 34890,
+      "sha256": "c7556f93738ebc393d0a060f9b014f83e0b62f76f8675364a6e717440d6c94c9",
+      "gitBlobSha1": "705343e68025b91c3ec38811e8b7c236f4e1373e"
+    },
+    "predecessor": {
+      "bytes": 34399,
+      "sha256": "92233f6460acf1c61510c56972490ac6840eea08eea9f73d12daf754ec050d52",
+      "gitBlobSha1": "a16b0b7b19da73149b843ca001b58040209272c2"
+    },
+    "inverseEdits": [
+      {
+        "start": 205,
+        "after": [
+          "  if (Object.hasOwn(body, \"supplier_target\")) {\n",
+          "    if (/[?#]/u.test(c.req.url) || Object.keys(body).length !== 3 || typeof body.supplier_target !== \"string\"\n",
+          "      || [\"authorization\",\"authori-zation\",\"x-supplier-id\",\"x-admin-id\",\"x-store-id\",\"x-tenant-id\",\"x-merchant-id\"]\n",
+          "        .some(key => c.req.raw.headers.has(key))) throw new ValidateException(\"供应商登录目标无效\");\n",
+          "    return jsonOk(c, await service(c).login(account, password, body.supplier_target), \"登录成功\");\n",
+          "  }\n"
+        ],
+        "before": []
+      }
+    ]
+  }
+}

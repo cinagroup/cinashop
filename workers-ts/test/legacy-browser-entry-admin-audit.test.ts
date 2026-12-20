@@ -309,7 +309,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('e05d39da6ca9923843e9b58029903a4b4b503fb43ff47e9fc9ae9623b746c652');
+  expect(sha(prior)).toBe('e3a64706bc28ea59815921619c5455a76989496dc3fc14797615acba8d464b9b');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -323,6 +323,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:930,pathVariants:968,registered:968,executable:968,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const supplierEntryClient='view/admin-ts/src/api/supplierLogin.ts';
+  expect(current.frontendSources.filter(row=>row.file===supplierEntryClient)).toStrictEqual([
+    {file:supplierEntryClient,sha256:sha(readFileSync(resolve(root,supplierEntryClient)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===supplierEntryClient)).toStrictEqual([{
+    source:supplierEntryClient,line:17,method:'GET',path:'/supplier/supplier/login/:param',registered:true,
+    matchedRoute:'/supplier/supplier/login/:id',matchedHandler:'AdminSupplierLogin.entry',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==supplierEntryClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==supplierEntryClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:929,pathVariants:967,registered:967,executable:967,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const serviceEntryClient='view/admin-ts/src/api/serviceLogin.ts';

@@ -4,6 +4,7 @@ import { loadLoginPuzzle, verifyLoginPuzzle, type LoginPuzzle } from "@/api/logi
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, type FormInstance, type FormRules } from "element-plus";
 import { Goods, Lock, User } from "@element-plus/icons-vue";
+import { createSupplierSessionScope } from "@/utils/supplierSession";
 import { useAuthStore } from "@/stores/auth";
 
 const route = useRoute();
@@ -24,7 +25,19 @@ const code = ref("");
 const offset = ref(0);
 const controller = new AbortController();
 const { signal } = controller;
-onBeforeUnmount(() => controller.abort());
+const hash = route.hash ?? "";
+const target = hash.startsWith("#supplier=") ? hash.slice(10) : undefined;
+const scope = target === undefined ? undefined : createSupplierSessionScope(() => {}, true);
+const selectedId = target?.split(".")[0];
+function current() {
+  if (signal.aborted || hash !== (route.hash ?? "")) return false;
+  if (target === undefined) return !hash;
+  return !!scope?.isCurrent() && !auth.token && !localStorage.getItem("supplier-token")
+    && route.fullPath === "/login" + hash && !Object.keys(route.query).length
+    && /^[1-9]\d{0,9}\.[1-9]\d{9}\.[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.[a-f0-9]{64}$/u.test(target)
+    && Number(selectedId) <= 2147483647 && Number(target.split(".")[1]) > Date.now()/1000;
+}
+onBeforeUnmount(() => { controller.abort(); scope?.dispose(); });
 
 async function refresh() {
   ready.value = false;
@@ -34,6 +47,10 @@ async function refresh() {
   code.value = "";
   offset.value = 0;
   try {
+    if (!current()) {
+      errorText.value = "请先退出已有会话，再从平台重新打开供应商登录入口";
+      return;
+    }
     puzzle.value = await loadLoginPuzzle(signal);
     ready.value = true;
   } catch {
@@ -49,9 +66,16 @@ async function submit() {
   loading.value = true;
   try {
     if (!await formRef.value.validate().catch(() => false) || signal.aborted) return;
+    if (!current()) throw new Error("登录入口已失效");
     const { account, password } = form;
     const proof = puzzle.value ? await verifyLoginPuzzle(puzzle.value, account, puzzle.value.captchaType === "imageCode" ? code.value : offset.value, signal) : undefined;
     if (signal.aborted) return;
+    if (!current()) throw new Error("登录入口已失效");
+    if (target !== undefined) {
+      await auth.signIn(account, password, proof, {target, current});
+      await router.replace("/dashboard");
+      return;
+    }
     await auth.signIn(account, password, proof);
     const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "/dashboard";
     await router.replace(redirect);
@@ -76,7 +100,8 @@ async function submit() {
     <section class="login-panel">
       <div class="login-form-wrap">
         <h2>登录供应商后台</h2>
-        <p>使用平台分配的供应商账号登录</p>
+        <p v-if="target !== undefined && ready">请使用供应商 #{{ selectedId }} 的主账号和密码登录</p>
+        <p v-else>使用平台分配的供应商账号登录</p>
         <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="submit">
           <el-form-item label="账号" prop="account">
             <el-input v-model="form.account" size="large" autocomplete="username" placeholder="供应商账号">

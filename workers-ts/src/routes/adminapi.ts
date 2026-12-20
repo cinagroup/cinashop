@@ -78,6 +78,7 @@ import * as AdminLegacyProductCopyConfig from '@/controllers/api/v1/AdminLegacyP
 import * as AdminCardFile from '@/controllers/api/v1/AdminVirtualCardFileController';
 import * as AdminLegacyProductActivity from '@/controllers/api/v1/AdminLegacyProductActivityController';
 import * as AdminServiceConversation from '@/controllers/api/v1/AdminServiceConversationController';
+import * as AdminSupplierLogin from '@/controllers/api/v1/AdminSupplierLoginController';
 import * as AdminKefuLogin from '@/controllers/api/v1/AdminKefuLoginController';
 import * as AdminServiceDirectory from '@/controllers/api/v1/AdminLegacyServiceDirectoryController';
 import * as AdminLegacyReturnApproval from '@/controllers/api/v1/AdminLegacyReturnApprovalController';
@@ -2170,6 +2171,7 @@ adminapiRoutes.delete("/supplier/menu-rules/:id", adminAuth, AdminSupplierMenuRu
 adminapiRoutes.post("/supplier/supplier", adminAuth, AdminSupplierDirectoryController.create);
 adminapiRoutes.get("/supplier/supplier/cities", adminAuth, PublicController.city);
 adminapiRoutes.get("/supplier/supplier/create", privateExactAdminRead, adminAuth, AdminLegacySupplierDirectoryForm.createForm);
+adminapiRoutes.get("/supplier/supplier/login/:id", privateExactAdminRead, adminAuth, AdminSupplierLogin.entry);
 adminapiRoutes.get("/supplier/supplier/:id/edit", privateExactAdminRead, adminAuth, AdminLegacySupplierDirectoryForm.editForm);
 adminapiRoutes.get("/supplier/supplier/:id", adminAuth, AdminSupplierDirectoryController.detail);
 adminapiRoutes.put("/supplier/supplier/:id", adminAuth, AdminSupplierDirectoryController.update);

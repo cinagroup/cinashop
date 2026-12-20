@@ -202,8 +202,16 @@ if (captcha.schema !== 'supplier-login-captcha-route-predecessor/v1' || captcha.
     JSON.stringify(captcha.controller.predecessor) !== JSON.stringify(archive.controller.current) ||
     captcha.controller.inverseEdits.length !== 2 || captcha.source.inverseEdits.length !== 4)
   throw Error('Supplier login predecessor scope differs');
+const targetRaw = readFileSync(resolve(__dirname, '../fixtures/supplier-login-target-predecessor-20261220.json'));
+if (sha(targetRaw) !== '1a1913359a8050012ec108a82f4e54bb62c01c83cfa62e7b1df0b9a427f83520') throw Error('Supplier login target proof differs');
+const targetLogin = JSON.parse(new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(targetRaw));
+if (targetLogin.schema !== 'supplier-login-target-predecessor/v1' || targetLogin.source.file !== captcha.controller.file ||
+    targetLogin.predecessorCommit !== 'ba4ccc0b7587e689214fea3a8fa8f620d2dbeb81' ||
+    targetLogin.predecessorTree !== '79fcfaa78715b57b06e6fd6e5ad841d7fae3ab41' ||
+    JSON.stringify(targetLogin.source.predecessor) !== JSON.stringify(captcha.controller.current) ||
+    targetLogin.source.inverseEdits.length !== 1) throw Error('Supplier target predecessor scope differs');
 function projectSupplierLoginPredecessor(name, source) {
-  if (name === captcha.controller.file) return restore(captcha.controller, source);
+  if (name === captcha.controller.file) return restore(captcha.controller, restore(targetLogin.source, source));
   if (name !== file) return source;
   const prior = restore({
     current:{bytes:32442,sha256:'26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4',
