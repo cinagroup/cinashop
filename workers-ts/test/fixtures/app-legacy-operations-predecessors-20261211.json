@@ -5084,6 +5084,309 @@
       ]
     },
     {
+      "index": 3762,
+      "chunkStart": 3744,
+      "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+      "file": "workers-ts/src/services/wechat/WechatLiveService.ts",
+      "current": {
+        "bytes": 48221,
+        "sha256": "f89cf9202ac9f05f086fb4b08018ae494efdd4cec259721187a1163fa1ae3bb1",
+        "gitBlobSha1": "a2c688aedbd002119bce2c59ca35bdfeec80efa5"
+      },
+      "predecessor": {
+        "bytes": 47486,
+        "sha256": "69c4fd3dd2eea1225ac06a4ee60c43e0ae17c9a89f5ca15bd3f8d3758c95dac0",
+        "gitBlobSha1": "a8918c1cf62ea93de4b86d24a36eb257e52ec009"
+      },
+      "inverseEdits": [
+        {
+          "offset": 1129,
+          "afterBytes": 33,
+          "beforeUtf8": "const GOODS_SYNC_PAGE_SIZE = 50;\n"
+        },
+        {
+          "offset": 11582,
+          "afterBytes": 41,
+          "beforeUtf8": "    const query = new URLSearchParams();\n    for (const goodsId of goodsIds) query.append(\"goods_ids[]\", String(goodsId));\n"
+        },
+        {
+          "offset": 11695,
+          "afterBytes": 65,
+          "beforeUtf8": "      method: \"GET\",\n      query,\n"
+        },
+        {
+          "offset": 11781,
+          "afterBytes": 699,
+          "beforeUtf8": "    const raw = Array.isArray(data.goods)\n      ? data.goods\n      : Array.isArray(data.goods_list)\n        ? data.goods_list\n        : [];\n    return raw.flatMap((value): RemoteLiveGoodsStatus[] => {\n      if (!isRecord(value)) return [];\n      const goodsId = safeInteger(value.goods_id);\n      const auditStatus = safeInteger(value.audit_status, -1);\n      if (goodsId <= 0 || auditStatus < 0) return [];\n      return [{ goodsId, auditStatus }];\n"
+        },
+        {
+          "offset": 15262,
+          "afterBytes": 25,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 41924,
+          "afterBytes": 129,
+          "beforeUtf8": "      .select({ id: liveGoods.id, goodsId: liveGoods.goodsId })\n"
+        },
+        {
+          "offset": 42170,
+          "afterBytes": 32,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 42638,
+          "afterBytes": 338,
+          "beforeUtf8": "      for (const status of statuses) {\n"
+        },
+        {
+          "offset": 43038,
+          "afterBytes": 223,
+          "beforeUtf8": "          .set({ auditStatus: status.auditStatus })\n          .where(eq(liveGoods.goodsId, status.goodsId))\n"
+        }
+      ],
+      "priorSelection": {
+        "commit": "8eb81eefb60d818dbdbb7fddef76c58a25cbe53a",
+        "current": {
+          "bytes": 47486,
+          "sha256": "69c4fd3dd2eea1225ac06a4ee60c43e0ae17c9a89f5ca15bd3f8d3758c95dac0",
+          "gitBlobSha1": "a8918c1cf62ea93de4b86d24a36eb257e52ec009"
+        },
+        "predecessor": {
+          "bytes": 43035,
+          "sha256": "db9c903c87f19b8d0a21dc811d0d6639f6cdd0099d238d9fdb24f3871a200c8b",
+          "gitBlobSha1": "130c9eaed2794d9e4e55b6610bbd24221b51b806"
+        },
+        "inverseEdits": [
+          {
+            "offset": 119,
+            "afterBytes": 63,
+            "beforeUtf8": "import type { Env, OrderMessage, ScheduledMaintenanceMessage } from \"@/env\";\n"
+          },
+          {
+            "offset": 511,
+            "afterBytes": 225,
+            "beforeUtf8": "import { SystemConfigService } from \"@/services/system/SystemConfigService\";\nimport { cacheDelete, cacheGet, cacheSet } from \"@/utils/cache\";\n"
+          },
+          {
+            "offset": 788,
+            "afterBytes": 206,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 9372,
+            "afterBytes": 0,
+            "beforeUtf8": "  private configPromise?: Promise<{ appId: string; appSecret: string }>;\n\n"
+          },
+          {
+            "offset": 9513,
+            "afterBytes": 212,
+            "beforeUtf8": "  async configured(): Promise<boolean> {\n    const config = await this.config();\n    return Boolean(config.appId && config.appSecret);\n"
+          },
+          {
+            "offset": 9730,
+            "afterBytes": 477,
+            "beforeUtf8": "  async rooms(start: number, limit: number): Promise<RemoteLiveRoomPage> {\n"
+          },
+          {
+            "offset": 10325,
+            "afterBytes": 21,
+            "beforeUtf8": "    });\n"
+          },
+          {
+            "offset": 11143,
+            "afterBytes": 120,
+            "beforeUtf8": "  async playbacks(roomId: number, start: number, limit: number): Promise<JsonRecord> {\n"
+          },
+          {
+            "offset": 11408,
+            "afterBytes": 21,
+            "beforeUtf8": "    });\n"
+          },
+          {
+            "offset": 11434,
+            "afterBytes": 111,
+            "beforeUtf8": "  async goodsStatuses(goodsIds: number[]): Promise<RemoteLiveGoodsStatus[]> {\n"
+          },
+          {
+            "offset": 11811,
+            "afterBytes": 21,
+            "beforeUtf8": "    });\n"
+          },
+          {
+            "offset": 12294,
+            "afterBytes": 130,
+            "beforeUtf8": "  async anchors(offset: number, limit: number, keyword = \"\"): Promise<RemoteLiveAnchorPage> {\n"
+          },
+          {
+            "offset": 12800,
+            "afterBytes": 21,
+            "beforeUtf8": "    });\n"
+          },
+          {
+            "offset": 13377,
+            "afterBytes": 175,
+            "beforeUtf8": "  async hasAnchorRole(wechat: string): Promise<boolean> {\n    const page = await this.anchors(0, ANCHOR_SYNC_PAGE_SIZE, wechat);\n"
+          },
+          {
+            "offset": 13622,
+            "afterBytes": 0,
+            "beforeUtf8": "  }\n\n  private async config(): Promise<{ appId: string; appSecret: string }> {\n    this.configPromise ??= (async () => {\n      const values = await new SystemConfigService(this.container, this.env).getMany([\n        \"routine_appId\",\n        \"routine_appsecret\",\n      ]);\n      return {\n        appId: values.routine_appId?.trim() ?? \"\",\n        appSecret: values.routine_appsecret?.trim() ?? \"\",\n      };\n    })();\n    return this.configPromise;\n"
+          },
+          {
+            "offset": 13755,
+            "afterBytes": 37,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 13902,
+            "afterBytes": 137,
+            "beforeUtf8": "    const { appId, appSecret } = await this.config();\n    if (!appId || !appSecret) throw new ValidateException(\"小程序 AppID 或 AppSecret 未配置\");\n    let token = await this.accessToken(appId, appSecret);\n"
+          },
+          {
+            "offset": 14049,
+            "afterBytes": 64,
+            "beforeUtf8": "      return await this.requestWithToken(path, token, options);\n"
+          },
+          {
+            "offset": 14238,
+            "afterBytes": 303,
+            "beforeUtf8": "      await cacheDelete(`routine_access_token:${appId}`, this.env);\n      token = await this.accessToken(appId, appSecret, true);\n      return this.requestWithToken(path, token, options);\n"
+          },
+          {
+            "offset": 14547,
+            "afterBytes": 60,
+            "beforeUtf8": "  }\n\n  private async accessToken(appId: string, appSecret: string, force = false): Promise<string> {\n    const cacheKey = `routine_access_token:${appId}`;\n    if (!force) {\n      const cached = await cacheGet<string>(cacheKey, this.env);\n      if (cached) return cached;\n    }\n    const url = new URL(\"https://api.weixin.qq.com/cgi-bin/token\");\n    url.search = new URLSearchParams({\n      grant_type: \"client_credential\",\n      appid: appId,\n      secret: appSecret,\n    }).toString();\n    const response = await this.fetcher(url, {\n      method: \"GET\",\n      signal: AbortSignal.timeout(WECHAT_FETCH_TIMEOUT_MS),\n    });\n    const data = await readBoundedJson(response);\n    const token = typeof data.access_token === \"string\" ? data.access_token : \"\";\n    if (!response.ok || !token) {\n      throw new WechatLiveApiError(\n        safeInteger(data.errcode, response.status),\n        `获取小程序 access_token 失败: ${boundedString(data.errmsg, 200) || response.statusText}`,\n      );\n    }\n    await cacheSet(\n      cacheKey,\n      token,\n      this.env,\n      Math.max(60, safeInteger(data.expires_in, 7200) - 200),\n    );\n    return token;\n"
+          },
+          {
+            "offset": 16184,
+            "afterBytes": 503,
+            "beforeUtf8": "    const rooms = await this.container.db\n      .select()\n      .from(liveRoom)\n      .where(and(eq(liveRoom.isShow, 1), eq(liveRoom.isDel, 0)))\n      .orderBy(desc(liveRoom.sort), desc(liveRoom.id), asc(liveRoom.phone))\n      .limit(limit)\n      .offset((page - 1) * limit);\n    if (!rooms.length) return [];\n"
+          },
+          {
+            "offset": 16688,
+            "afterBytes": 1867,
+            "beforeUtf8": "    const roomIds = [...new Set(rooms.map((room) => room.id))];\n    const anchorIds = [...new Set(rooms.map((room) => room.anchorWechat).filter(Boolean))];\n    const relations = await this.container.db\n      .select()\n      .from(liveRoomGoods)\n      .where(inArray(liveRoomGoods.liveRoomId, roomIds));\n    const goodsIds = [...new Set(relations.map((relation) => relation.liveGoodsId))];\n    const [goodsRows, anchorRows] = await Promise.all([\n      goodsIds.length\n        ? this.container.db.select().from(liveGoods).where(inArray(liveGoods.id, goodsIds))\n        : Promise.resolve([]),\n      anchorIds.length\n        ? this.container.db\n            .select()\n            .from(liveAnchor)\n            .where(and(\n              inArray(liveAnchor.wechat, anchorIds),\n              eq(liveAnchor.isShow, 1),\n              eq(liveAnchor.isDel, 0),\n            ))\n            .orderBy(asc(liveAnchor.id))\n        : Promise.resolve([]),\n    ]);\n    const goodsById = new Map(goodsRows.map((row) => [row.id, row]));\n    const anchorByWechat = new Map<string, typeof liveAnchor.$inferSelect>();\n    for (const anchor of anchorRows) {\n      if (!anchorByWechat.has(anchor.wechat)) anchorByWechat.set(anchor.wechat, anchor);\n    }\n    const relationsByRoom = new Map<number, typeof relations>();\n    for (const relation of relations) {\n      const bucket = relationsByRoom.get(relation.liveRoomId) ?? [];\n      bucket.push(relation);\n      relationsByRoom.set(relation.liveRoomId, bucket);\n    }\n"
+          },
+          {
+            "offset": 18556,
+            "afterBytes": 1810,
+            "beforeUtf8": "    return rooms.map((room) => {\n      const normalizedStatus = publicLiveStatus(room.liveStatus);\n      const anchor = anchorByWechat.get(room.anchorWechat);\n      const goods = (relationsByRoom.get(room.id) ?? [])\n        .map((relation) => goodsById.get(relation.liveGoodsId))\n        .filter((value): value is typeof liveGoods.$inferSelect => Boolean(value))\n        .map((good) => ({\n          id: good.id,\n          goods_id: good.goodsId,\n          product_id: good.productId,\n          name: good.name,\n          cover_img: good.coverImg,\n          url: good.url,\n          price_type: good.priceType,\n          price: good.price,\n          price2: good.price2,\n        }));\n      return {\n        id: room.id,\n        room_id: room.roomId,\n        roomid: room.roomId,\n        name: room.name,\n        cover_img: room.coverImg,\n        share_img: room.shareImg,\n        start_time: room.startTime,\n        end_time: room.endTime,\n        show_time: formatMonthDayTime(room.startTime),\n        anchor_name: room.anchorName,\n        anchor_img: anchor?.coverImg ?? \"\",\n        type: room.type,\n        screen_type: room.screenType,\n        live_status: normalizedStatus,\n        replay_status: room.replayStatus,\n        goods,\n      };\n"
+          },
+          {
+            "offset": 20374,
+            "afterBytes": 345,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 21597,
+            "afterBytes": 241,
+            "beforeUtf8": "    const data = await this.remote.playbacks(rows[0].roomId, (page - 1) * limit, limit);\n"
+          },
+          {
+            "offset": 31515,
+            "afterBytes": 212,
+            "beforeUtf8": "    if (!(await this.remote.hasAnchorRole(input.wechat))) {\n"
+          },
+          {
+            "offset": 31823,
+            "afterBytes": 103,
+            "beforeUtf8": "    return withTx(this.container, async (tx) => {\n"
+          },
+          {
+            "offset": 37373,
+            "afterBytes": 955,
+            "beforeUtf8": "    if (!(await this.remote.configured())) throw new ValidateException(\"小程序 AppID 或 AppSecret 未配置\");\n"
+          },
+          {
+            "offset": 38531,
+            "afterBytes": 73,
+            "beforeUtf8": "    const messages: OrderMessage[] = jobs.map((job) => ({\n"
+          },
+          {
+            "offset": 38740,
+            "afterBytes": 39,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 38909,
+            "afterBytes": 50,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 39092,
+            "afterBytes": 351,
+            "beforeUtf8": "    if (!(await this.remote.configured())) {\n      return { event: \"wechat_live_room_sync_disabled\", job: message.job, runId: message.runId };\n    }\n    const remotePage = await this.remote.rooms(message.cursor, ROOM_SYNC_PAGE_SIZE);\n"
+          },
+          {
+            "offset": 39486,
+            "afterBytes": 102,
+            "beforeUtf8": "    await withTx(this.container, async (tx) => {\n"
+          },
+          {
+            "offset": 40883,
+            "afterBytes": 107,
+            "beforeUtf8": "    if (hasMore && remotePage.rawCount > 0) await this.sendContinuation(message, nextCursor);\n"
+          },
+          {
+            "offset": 41399,
+            "afterBytes": 254,
+            "beforeUtf8": "    if (!(await this.remote.configured())) {\n      return { event: \"wechat_live_goods_sync_disabled\", job: message.job, runId: message.runId };\n    }\n"
+          },
+          {
+            "offset": 42008,
+            "afterBytes": 105,
+            "beforeUtf8": "    const statuses = await this.remote.goodsStatuses(candidates.map((row) => row.goodsId));\n"
+          },
+          {
+            "offset": 42134,
+            "afterBytes": 102,
+            "beforeUtf8": "    await withTx(this.container, async (tx) => {\n"
+          },
+          {
+            "offset": 42749,
+            "afterBytes": 80,
+            "beforeUtf8": "    if (hasMore) await this.sendContinuation(message, nextCursor);\n"
+          },
+          {
+            "offset": 43193,
+            "afterBytes": 365,
+            "beforeUtf8": "    if (!(await this.remote.configured())) {\n      return { event: \"wechat_live_anchor_sync_disabled\", job: message.job, runId: message.runId };\n    }\n    const remotePage = await this.remote.anchors(message.cursor, ANCHOR_SYNC_PAGE_SIZE);\n"
+          },
+          {
+            "offset": 43601,
+            "afterBytes": 102,
+            "beforeUtf8": "    await withTx(this.container, async (tx) => {\n"
+          },
+          {
+            "offset": 44784,
+            "afterBytes": 107,
+            "beforeUtf8": "    if (hasMore && remotePage.rawCount > 0) await this.sendContinuation(message, nextCursor);\n"
+          },
+          {
+            "offset": 45659,
+            "afterBytes": 37,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 45717,
+            "afterBytes": 161,
+            "beforeUtf8": ""
+          },
+          {
+            "offset": 45915,
+            "afterBytes": 20,
+            "beforeUtf8": "      { ...message, cursor },\n"
+          },
+          {
+            "offset": 45973,
+            "afterBytes": 1507,
+            "beforeUtf8": ""
+          }
+        ]
+      }
+    },
+    {
       "index": 3764,
       "chunkStart": 3744,
       "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",

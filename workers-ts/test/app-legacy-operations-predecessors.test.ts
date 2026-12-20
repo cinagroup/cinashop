@@ -60,6 +60,15 @@ it.each([...proof.members, ...neighbors, ...orders, ...categories, ...inventory,
     expect(() => project(native, native)).toThrow('native and checkpoint images differ');
     expect(() => project(checkpoint, checkpoint)).toThrow('complete current source differs');
   }
+  if (file === 'workers-ts/src/services/wechat/WechatLiveService.ts') {
+    expect(index).toBe(3762);
+    expect(createHash('sha256').update(checkpoint).digest('hex'))
+      .toBe('89fc66b9e22d2c530f81a5121ff172e52c32df0205bf411960624c89c0512ce5');
+    expect(createHash('sha256').update(readMainMergePredecessor(path)).digest('hex'))
+      .toBe('7be67e89345dcd6dd0900d153e57c17265c7f616f9e8e14fd5803e6014980bc8');
+    expect(() => project(native, native)).toThrow('native and checkpoint images differ');
+    expect(() => project(checkpoint, checkpoint)).toThrow('complete current source differs');
+  }
   if (file === 'workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts') {
     expect(index).toBe(3764);
     expect(Buffer.from(checkpoint).equals(native)).toBe(true);

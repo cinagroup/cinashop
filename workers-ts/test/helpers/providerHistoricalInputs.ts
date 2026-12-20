@@ -325,6 +325,10 @@ export function projectMigrationMergeInput(file: string, source: string): string
     ? { index: 5706, digest: '655a8b79a36ca14781a9db7375cf4778e3c6db28c0925ddd68403520cfcaaa33' }
     : file === 'workers-ts/src/services/content/DiyHomeCompatibilityService.ts'
     ? { index: 3312, digest: 'e8ced587eb2e0ea684279352f0e1aee1c8008354bb402284391f28523e1be8d0' }
+    : file === 'workers-ts/src/services/wechat/OfficialAccountQrcodeService.ts'
+      ? { index: 3753, digest: 'edbb7c066b80c033a6664c62effcdf0fc59b990b18b45e31873c975b46307bd0' }
+    : file === 'workers-ts/src/services/wechat/WechatLiveService.ts'
+      ? { index: 3762, digest: 'e7f28300d1d91b8cc0bb957c8c90c4b18c634fba6ead0498e68102c06f8fff7e' }
     : file === 'workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts'
       ? { index: 3764, digest: 'f44730cbf2d702a2a09cd006de916f936fc349ac40ed82dcfc8c8af9ac96ec93' }
       : undefined;

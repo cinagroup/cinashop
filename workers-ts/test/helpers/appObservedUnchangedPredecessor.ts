@@ -241,7 +241,7 @@ if(categoryMembers.length!==categoryScope.length || categoryMembers.some((row,i)
 // The inventory page, application mount and SKU service share their original
 // groups with these earlier changes. Verify all 32 members in each group.
 const inventoryRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-inventory-neighbors-20261219.json'));
-if(sha(inventoryRaw)!=='47f6502207033ce5331c39922a592eb5b525847e53a9da065e73aa5c356d5f6c')
+if(sha(inventoryRaw)!=='185eba023b7173671c265de37c74166bf9258a8fefe18dd0c10b5fb77c56a414')
  throw Error('App inventory neighbor proof differs');
 const inventoryMembers=immutable(JSON.parse(decodeMembershipAuditBytes(inventoryRaw)) as typeof orderMembers);
 const inventoryScope=[
@@ -256,6 +256,10 @@ const inventoryScope=[
  [3742,3712,'workers-ts/src/services/user/UserSegmentationService.ts'],
  [2476,2464,'workers-ts/src/controllers/api/v1/StoreOrderWriteoffController.ts'],
  [2495,2464,'workers-ts/src/controllers/out/OutApiController.ts'],
+ [470,448,'view/admin-ts/src/pages/operations/EnterpriseWechat.vue'],
+ [3748,3744,'workers-ts/src/services/user/WithdrawalEffectsService.ts'],
+ [3771,3744,'workers-ts/src/services/work/EnterpriseWechatCatalogService.ts'],
+ [3775,3744,'workers-ts/src/services/work/EnterpriseWechatContextService.ts'],
 ] as const;
 if(inventoryMembers.length!==inventoryScope.length || inventoryMembers.some((row,i)=>{
  const [index,chunk,file]=inventoryScope[i];
@@ -300,13 +304,13 @@ type OperationMember = ObservedByteEdits & {
  priorSelection?: Pick<ObservedByteEdits, 'current'|'predecessor'|'inverseEdits'> & {commit:string};
 };
 const operationsRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-legacy-operations-predecessors-20261211.json'));
-if(sha(operationsRaw)!=='e07041cea4016d22a528eac059197edbd08eb0344fdf15e8360924e060cc4f5a')throw Error('App legacy operations historical proof differs');
+if(sha(operationsRaw)!=='d04d241594d7cce7e5dd2d51f81e57820573a2fbc5c724c81bff235f7b3bf997')throw Error('App legacy operations historical proof differs');
 const operationsProof=immutable(JSON.parse(decodeMembershipAuditBytes(operationsRaw)) as {
  predecessorCommit:string;predecessorTree:string;members:OperationMember[];
 });
 if(operationsProof.predecessorCommit!=='ed9f12727f793abb7ced65de568c4eb1f739dde0'
  ||operationsProof.predecessorTree!=='730350879f2defda205f37cd765ea88b9aaa7a80'
- ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[283,331,385,414,424,493,508,537,548,552,970,972,986,1020,1022,1041,1043,1819,1823,1826,1849,1855,1975,2188,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,2552,3012,3021,3099,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3232,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3565,3622,3635,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3753,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
+ ||JSON.stringify(operationsProof.members.map(row=>row.index))!=='[283,331,385,414,424,493,508,537,548,552,970,972,986,1020,1022,1041,1043,1819,1823,1826,1849,1855,1975,2188,2311,2317,2330,2345,2377,2378,2379,2384,2400,2401,2402,2408,2409,2411,2435,2454,2462,2465,2497,2518,2521,2522,2552,3012,3021,3099,3115,3119,3120,3122,3154,3171,3174,3181,3182,3190,3206,3208,3210,3220,3232,3234,3239,3242,3249,3250,3259,3261,3265,3267,3268,3270,3275,3281,3286,3309,3312,3323,3367,3382,3383,3392,3399,3458,3521,3523,3528,3552,3565,3622,3635,3649,3652,3656,3674,3697,3700,3708,3710,3744,3749,3751,3753,3762,3764,3767,3983,3990,4107,4151,4175,4181,4190,4204,4207,4213,4898,5268,5703,5706,5741,5742,5792]')
  throw Error('App legacy operations historical scope differs');
 // Supplier routes share chunk 3008 with the migration runner. Only the five
 // insertions for review sync 0185 (52de0780) separate it from d715da71.
@@ -362,6 +366,8 @@ function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:st
       || (row.file==='view/supplier-ts/src/types.ts' && row.index===1043)
       || (row.file==='workers-ts/test/supplier-order-generations.test.ts' && row.index===5706)
       ? '86bef76eec5cf0c261097da72efcda22f1ff543b'
+    : row.file==='workers-ts/src/services/wechat/WechatLiveService.ts' && row.index===3762
+      ? '8eb81eefb60d818dbdbb7fddef76c58a25cbe53a'
     : row.file==='workers-ts/src/services/wechat/WechatMiniProgramCodeService.ts' && row.index===3764
       ? '6dc28867cab665bb6874520c36ea1c13cc653937'
     : row.file==='workers-ts/src/services/waybill/CrmebOnePassWaybillProvider.ts' && row.index===3749
@@ -509,6 +515,9 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   // Supplier's D309 checkpoint removes the Hono environment type edit.
   // It predates the invoice routes but differs from the App selection at 3bff515e.
   const supplier = operationsProof.members.find(row=>row===edited && row.index===3012 && row.file==='workers-ts/src/routes/supplierapi.ts');
+  const live = operationsProof.members.find(row=>row===edited && row.index===3762 &&
+    row.file==='workers-ts/src/services/wechat/WechatLiveService.ts');
+  if(live && !matches(native,live.current))throw Error('App '+label+' complete current source differs');
   const controller = operationsProof.members.find(row=>row===edited && row.index===2497 &&
     row.file==='workers-ts/src/controllers/supplier/SupplierController.ts');
   if(controller && !matches(native,controller.current))throw Error('App '+label+' complete current source differs');
@@ -519,6 +528,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(order && !matches(native,order.current))throw Error('App '+label+' complete current source differs');
   if(!config && (order ? !matches(checkpoint,order.checkpoint) : supplier
     ? !matches(checkpoint,{bytes:27221,sha256:'a4c8b281507572139752a61223b5f5c907e8801463896181a73dac8daff16944',gitBlobSha1:'1eb6bd136a1930f215f44b514821b52a36898457'})
+    : live ? !matches(checkpoint,{bytes:45800,sha256:'89fc66b9e22d2c530f81a5121ff172e52c32df0205bf411960624c89c0512ce5',gitBlobSha1:'6ff2d2853865f455f949e2caa913aa0626467cc1'})
     : controller ? !matches(checkpoint,{bytes:34126,sha256:'51db4cc8687d1ea9df2a5ce4e0fac498a76b817f402afed465370884bd81d117',gitBlobSha1:'2eb9f848b0602aa3ad2acba32aa5ab021fdf494e'})
     : direct ? !!direct.priorSelection || !matches(checkpoint,direct.predecessor)
     : editor ? !editor.priorSelection || !matches(checkpoint,editor.priorSelection.predecessor)

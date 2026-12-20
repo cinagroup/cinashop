@@ -588,5 +588,515 @@
         "beforeUtf8": ""
       }
     ]
+  },
+  {
+    "index": 470,
+    "chunkStart": 448,
+    "chunkEntriesSha256": "9f247a3b56db2661b0ab7c17220a349e0e6ca9b581a5723349988b32baee983f",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 49978,
+      "sha256": "c2764c476f5a8d7fdb34e21a47edf1056e12b827d35e66271e0ad104b2e5fad2",
+      "gitBlobSha1": "509d35daf074d146642f213023c3a34b65cd9657"
+    },
+    "file": "view/admin-ts/src/pages/operations/EnterpriseWechat.vue",
+    "current": {
+      "bytes": 49978,
+      "sha256": "c2764c476f5a8d7fdb34e21a47edf1056e12b827d35e66271e0ad104b2e5fad2",
+      "gitBlobSha1": "509d35daf074d146642f213023c3a34b65cd9657"
+    },
+    "predecessor": {
+      "bytes": 26286,
+      "sha256": "5ddd993245ca7ffdedaf16978435a278cd7f435dda7ff265d0172cb7d9ae5cec",
+      "gitBlobSha1": "2edcd15111e2874e2908827157ad7b11c7d618dc"
+    },
+    "inverseEdits": [
+      {
+        "offset": 282,
+        "afterBytes": 97,
+        "beforeUtf8": "      <el-tag type=\"warning\" effect=\"dark\" size=\"large\">目录只读 · 动作受控处置</el-tag>\n"
+      },
+      {
+        "offset": 462,
+        "afterBytes": 388,
+        "beforeUtf8": "      description=\"成员/客户同步、渠道码变更、主动欢迎语、打标签、群发与朋友圈投递均未开放。这里只允许对 UNKNOWN/DEAD 后置动作做有权限、幂等且不可变审计的人工处置；风险重试仅在 authority 核验后由服务端异步执行。列表中的人员标识、手机号和邮箱默认脱敏。\"\n"
+      },
+      {
+        "offset": 919,
+        "afterBytes": 336,
+        "beforeUtf8": "    <section class=\"summary-grid\" aria-label=\"企业微信迁移概览\">\n"
+      },
+      {
+        "offset": 1840,
+        "afterBytes": 13,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 2254,
+        "afterBytes": 125,
+        "beforeUtf8": "      <div class=\"toolbar\">\n"
+      },
+      {
+        "offset": 2633,
+        "afterBytes": 420,
+        "beforeUtf8": "          <el-option label=\"正常 / 已启用\" :value=\"activeSection === 'member' ? 1 : 0\" />\n          <el-option label=\"其他状态\" :value=\"activeSection === 'member' ? 4 : 1\" />\n"
+      },
+      {
+        "offset": 3074,
+        "afterBytes": 2195,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5328,
+        "afterBytes": 80,
+        "beforeUtf8": "        <span class=\"result-count\">共 {{ total }} 条</span>\n"
+      },
+      {
+        "offset": 5421,
+        "afterBytes": 218,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 5640,
+        "afterBytes": 83,
+        "beforeUtf8": "      <div class=\"desktop-table\">\n"
+      },
+      {
+        "offset": 6272,
+        "afterBytes": 304,
+        "beforeUtf8": "              <span v-else-if=\"column.kind === 'time'\">{{ formatTime(row[column.key]) }}</span>\n"
+      },
+      {
+        "offset": 6676,
+        "afterBytes": 408,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7248,
+        "afterBytes": 270,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 7605,
+        "afterBytes": 101,
+        "beforeUtf8": "      <div class=\"mobile-list\" v-loading=\"loading\">\n"
+      },
+      {
+        "offset": 8194,
+        "afterBytes": 627,
+        "beforeUtf8": "              <dd>{{ column.kind === \"time\" ? formatTime(row[column.key]) : displayValue(row[column.key]) }}</dd>\n"
+      },
+      {
+        "offset": 8861,
+        "afterBytes": 116,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9120,
+        "afterBytes": 77,
+        "beforeUtf8": "        v-if=\"total > pageSize\"\n"
+      },
+      {
+        "offset": 9403,
+        "afterBytes": 3430,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 13138,
+        "afterBytes": 86,
+        "beforeUtf8": "          <el-tag :type=\"actionAuthority === 'verified' ? 'success' : 'info'\" effect=\"plain\">\n            远端写权限：{{ actionAuthority === \"verified\" ? \"已核验\" : \"关闭\" }}\n          </el-tag>\n"
+      },
+      {
+        "offset": 13856,
+        "afterBytes": 89,
+        "beforeUtf8": "        <span class=\"result-count\">共 {{ actionTotal }} 条</span>\n"
+      },
+      {
+        "offset": 13958,
+        "afterBytes": 181,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 14140,
+        "afterBytes": 55,
+        "beforeUtf8": "      <div class=\"desktop-table\">\n"
+      },
+      {
+        "offset": 15599,
+        "afterBytes": 114,
+        "beforeUtf8": "              <el-button v-if=\"canDecide(row)\" type=\"primary\" link @click=\"openDecision(row)\">人工处置</el-button>\n              <span v-else>—</span>\n"
+      },
+      {
+        "offset": 15800,
+        "afterBytes": 79,
+        "beforeUtf8": "      <div class=\"mobile-list\" v-loading=\"actionLoading\">\n"
+      },
+      {
+        "offset": 16451,
+        "afterBytes": 111,
+        "beforeUtf8": "          <el-button v-if=\"canDecide(row)\" type=\"primary\" plain @click=\"openDecision(row)\">人工处置</el-button>\n"
+      },
+      {
+        "offset": 16714,
+        "afterBytes": 55,
+        "beforeUtf8": "        v-if=\"actionTotal > pageSize\"\n"
+      },
+      {
+        "offset": 16974,
+        "afterBytes": 103,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 17093,
+        "afterBytes": 1054,
+        "beforeUtf8": "    <el-dialog v-model=\"decisionVisible\" title=\"人工处置企业微信动作\" width=\"min(520px, 92vw)\" destroy-on-close>\n      <el-alert\n        v-if=\"selectedAction?.action_type === 'WELCOME_SEND'\"\n        title=\"欢迎码是 20 秒内单次使用凭据，UNKNOWN/DEAD 不允许重发。\"\n        type=\"warning\"\n        show-icon\n        :closable=\"false\"\n      />\n      <el-form label-position=\"top\" class=\"decision-form\">\n        <el-form-item label=\"动作\">\n          <span>#{{ selectedAction?.id }} · {{ selectedAction ? actionTypeText(selectedAction.action_type) : \"—\" }}</span>\n        </el-form-item>\n        <el-form-item label=\"处置方式\" required>\n          <el-select v-model=\"decision.operation\" class=\"full-width\">\n            <el-option v-for=\"operation in availableOperations\" :key=\"operation\" :value=\"operation\" :label=\"operationText(operation)\" />\n          </el-select>\n        </el-form-item>\n        <el-form-item label=\"处置理由（8～500 字；勿填客户、员工、欢迎码或标签内容）\" required>\n          <el-input v-model=\"decision.reason\" type=\"textarea\" :rows=\"4\" maxlength=\"500\" show-word-limit placeholder=\"仅填写对账依据与处置结论，不录入个人信息或凭据\" />\n        </el-form-item>\n        <el-form-item v-if=\"decision.operation === 'CONFIRM_SUCCEEDED'\" label=\"Provider 参考号（可选，仅保存摘要）\">\n          <el-input v-model=\"decision.providerReference\" maxlength=\"256\" />\n        </el-form-item>\n        <el-form-item v-if=\"decision.operation === 'RETRY_WITH_RISK'\">\n          <el-checkbox v-model=\"decision.riskAccepted\">我已完成对账，并接受远端副作用可能重复的风险</el-checkbox>\n        </el-form-item>\n      </el-form>\n      <template #footer>\n        <el-button @click=\"decisionVisible = false\">取消</el-button>\n        <el-button type=\"primary\" :loading=\"decisionSubmitting\" @click=\"submitDecision\">提交不可变处置记录</el-button>\n"
+      },
+      {
+        "offset": 18254,
+        "afterBytes": 167,
+        "beforeUtf8": "      <span>C8 动作结构已进入生产数据库，但 authority 仍关闭；真实租户、旧媒体素材迁移、预发和发布批准完成前不得启用。</span>\n"
+      },
+      {
+        "offset": 18482,
+        "afterBytes": 1131,
+        "beforeUtf8": "import { computed, onMounted, reactive, ref } from \"vue\";\n"
+      },
+      {
+        "offset": 19655,
+        "afterBytes": 148,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 19812,
+        "afterBytes": 29,
+        "beforeUtf8": "  apiDecideEnterpriseWechatContactAction,\n"
+      },
+      {
+        "offset": 19871,
+        "afterBytes": 152,
+        "beforeUtf8": "  apiEnterpriseWechatContactActions,\n"
+      },
+      {
+        "offset": 22134,
+        "afterBytes": 119,
+        "beforeUtf8": "    { key: \"name\", label: \"渠道码\", width: 170, primary: true }, { key: \"type\", label: \"在线规则\", width: 90 },\n"
+      },
+      {
+        "offset": 22800,
+        "afterBytes": 281,
+        "beforeUtf8": "    { key: \"assigned_member_count\", label: \"成员数\", width: 85 }, { key: \"template_type\", label: \"发送方式\", width: 90 },\n"
+      },
+      {
+        "offset": 23515,
+        "afterBytes": 128,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 24792,
+        "afterBytes": 87,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 25062,
+        "afterBytes": 858,
+        "beforeUtf8": "const filters = reactive<{ keyword: string; status: number | \"\" }>({ keyword: \"\", status: \"\" });\n"
+      },
+      {
+        "offset": 26019,
+        "afterBytes": 175,
+        "beforeUtf8": "const actionStatuses: ContactActionStatus[] = [\"UNKNOWN\", \"DEAD\", \"RETRYABLE\", \"PENDING\", \"PROCESSING\", \"SUCCEEDED\", \"SKIPPED\", \"EXPIRED\", \"CLOSED\"];\n"
+      },
+      {
+        "offset": 26421,
+        "afterBytes": 57,
+        "beforeUtf8": "const actionAuthority = ref<\"verified\" | \"disabled\">(\"disabled\");\n"
+      },
+      {
+        "offset": 26616,
+        "afterBytes": 672,
+        "beforeUtf8": "const decisionVisible = ref(false);\nconst decisionSubmitting = ref(false);\nconst selectedAction = ref<ContactActionRow | null>(null);\nconst decision = reactive<{\n  requestKey: string;\n  operation: ContactActionDecision[\"operation\"];\n  reason: string;\n  riskAccepted: boolean;\n  providerReference: string;\n}>({ requestKey: \"\", operation: \"CLOSE\", reason: \"\", riskAccepted: false, providerReference: \"\" });\nconst availableOperations = computed<ContactActionDecision[\"operation\"][]>(() => {\n  const row = selectedAction.value;\n  if (!row) return [];\n  const operations: ContactActionDecision[\"operation\"][] = [];\n  if (row.status === \"UNKNOWN\") operations.push(\"CONFIRM_SUCCEEDED\");\n  if (row.action_type !== \"WELCOME_SEND\") operations.push(\"RETRY_WITH_RISK\");\n  operations.push(\"CLOSE\");\n  return operations;\n});\n"
+      },
+      {
+        "offset": 27425,
+        "afterBytes": 1973,
+        "beforeUtf8": "function formatTime(value: unknown): string { const epoch = Number(value); return epoch ? new Date(epoch * 1000).toLocaleString(\"zh-CN\", { hour12: false }) : \"—\"; }\nfunction statusText(value: unknown): string { const status = Number(value); if (activeSection.value === \"member\") return status === 1 ? \"已激活\" : status === 4 ? \"未激活\" : `状态 ${status}`; return status === 0 ? \"正常\" : status === 1 ? \"异常\" : `状态 ${status}`; }\nfunction statusType(value: unknown): \"success\" | \"warning\" | \"info\" { const status = Number(value); return activeSection.value === \"member\" ? (status === 1 ? \"success\" : \"warning\") : (status === 0 || status === 1 && activeSection.value === \"channel\" ? \"success\" : \"info\"); }\n"
+      },
+      {
+        "offset": 30449,
+        "afterBytes": 0,
+        "beforeUtf8": "function canDecide(row: ContactActionRow): boolean { return row.status === \"UNKNOWN\" || row.status === \"DEAD\"; }\n"
+      },
+      {
+        "offset": 30450,
+        "afterBytes": 3286,
+        "beforeUtf8": "async function loadRows(targetPage = 1) {\n  loading.value = true;\n  page.value = targetPage;\n"
+      },
+      {
+        "offset": 33744,
+        "afterBytes": 7941,
+        "beforeUtf8": "    const data = await apiEnterpriseWechatCatalog(activeSection.value, {\n      page: targetPage, limit: pageSize, keyword: filters.keyword, status: activeTab.value.hasStatus ? filters.status : undefined,\n    });\n    rows.value = data.list;\n    total.value = data.count;\n"
+      },
+      {
+        "offset": 41705,
+        "afterBytes": 253,
+        "beforeUtf8": "    ElMessage.error(error instanceof Error ? error.message : \"企业微信目录加载失败\");\n  } finally { loading.value = false; }\n"
+      },
+      {
+        "offset": 41961,
+        "afterBytes": 384,
+        "beforeUtf8": "function changeSection() { filters.keyword = \"\"; filters.status = \"\"; void loadRows(1); }\n\nasync function loadActions(targetPage = 1) {\n  actionLoading.value = true;\n  actionPage.value = targetPage;\n  try {\n    const data = await apiEnterpriseWechatContactActions({\n      page: targetPage,\n      limit: pageSize,\n      status: actionFilters.status || undefined,\n      action_type: actionFilters.actionType || undefined,\n    });\n    actionRows.value = data.list;\n    actionTotal.value = data.count;\n    actionAuthority.value = data.remote_write_authority;\n  } catch (error) {\n    ElMessage.error(error instanceof Error ? error.message : \"企业微信动作台账加载失败\");\n  } finally { actionLoading.value = false; }\n"
+      },
+      {
+        "offset": 42348,
+        "afterBytes": 533,
+        "beforeUtf8": "function openDecision(row: ContactActionRow) {\n  selectedAction.value = row;\n  decision.requestKey = crypto.randomUUID();\n  decision.operation = row.status === \"UNKNOWN\" ? \"CONFIRM_SUCCEEDED\" : row.action_type === \"WELCOME_SEND\" ? \"CLOSE\" : \"RETRY_WITH_RISK\";\n  decision.reason = \"\";\n  decision.riskAccepted = false;\n  decision.providerReference = \"\";\n  decisionVisible.value = true;\n}\n\nasync function submitDecision() {\n  const row = selectedAction.value;\n  const reason = decision.reason.trim();\n  if (!row || reason.length < 8) { ElMessage.warning(\"请填写至少 8 个字的处置理由\"); return; }\n  if (decision.operation === \"RETRY_WITH_RISK\" && !decision.riskAccepted) { ElMessage.warning(\"必须明确接受重复副作用风险\"); return; }\n  decisionSubmitting.value = true;\n"
+      },
+      {
+        "offset": 42889,
+        "afterBytes": 608,
+        "beforeUtf8": "    await apiDecideEnterpriseWechatContactAction(row.id, {\n      request_key: decision.requestKey,\n      operation: decision.operation,\n      reason,\n      risk_accepted: decision.operation === \"RETRY_WITH_RISK\" ? true : undefined,\n      provider_reference: decision.operation === \"CONFIRM_SUCCEEDED\" ? decision.providerReference.trim() || undefined : undefined,\n    });\n    ElMessage.success(\"处置记录已提交\");\n    decisionVisible.value = false;\n    await loadActions(actionPage.value);\n  } catch (error) {\n    ElMessage.error(error instanceof Error ? error.message : \"动作处置失败\");\n  } finally { decisionSubmitting.value = false; }\n"
+      },
+      {
+        "offset": 43499,
+        "afterBytes": 1043,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 44543,
+        "afterBytes": 938,
+        "beforeUtf8": "onMounted(async () => {\n  try { summary.value = await apiEnterpriseWechatSummary(); }\n  catch (error) { ElMessage.error(error instanceof Error ? error.message : \"企业微信概览加载失败\"); }\n  await Promise.all([loadRows(1), loadActions(1)]);\n});\n"
+      },
+      {
+        "offset": 45507,
+        "afterBytes": 165,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 47133,
+        "afterBytes": 543,
+        "beforeUtf8": ".toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 160px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 16px; }.result-count { justify-self: end; color: #7b8883; font-size: 13px; }.mobile-list { display: none; }.pager { justify-content: flex-end; margin-top: 16px; }\n"
+      },
+      {
+        "offset": 48536,
+        "afterBytes": 298,
+        "beforeUtf8": "@media (max-width: 1050px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.catalog-head,.action-head { align-items: flex-start; flex-direction: column; gap: 8px; }.catalog-tabs { width: 100%; } }\n"
+      },
+      {
+        "offset": 49084,
+        "afterBytes": 695,
+        "beforeUtf8": "  .toolbar,.action-toolbar { grid-template-columns: 1fr; }.result-count { justify-self: start; }.desktop-table { display: none; }.mobile-list { display: grid; gap: 10px; }.mobile-card { padding: 14px; border: 1px solid #e4ebe8; border-radius: 10px; background: #fff; }.mobile-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }.mobile-card dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 10px; margin: 14px 0 0; font-size: 12px; }.mobile-card dt { color: #87938f; }.mobile-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #354740; }.boundary-note { flex-direction: column; gap: 5px; }\n"
+      },
+      {
+        "offset": 49781,
+        "afterBytes": 188,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3748,
+    "chunkStart": 3744,
+    "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 10191,
+      "sha256": "9cea220eadb25aef939bb6ecf3ada477a0b07126227376ae17507bd0e5a19fc7",
+      "gitBlobSha1": "ce409005b2078f4297d2b8ccfc3900cf602fc7eb"
+    },
+    "file": "workers-ts/src/services/user/WithdrawalEffectsService.ts",
+    "current": {
+      "bytes": 10191,
+      "sha256": "9cea220eadb25aef939bb6ecf3ada477a0b07126227376ae17507bd0e5a19fc7",
+      "gitBlobSha1": "ce409005b2078f4297d2b8ccfc3900cf602fc7eb"
+    },
+    "predecessor": {
+      "bytes": 10101,
+      "sha256": "67cc1e30656657329cf7ae7e47fd8dbf0c7c553b42c298055a7ae051a1e69d00",
+      "gitBlobSha1": "32f02fd6ec46711b4fe5dc751f206bc1607337d8"
+    },
+    "inverseEdits": [
+      {
+        "offset": 451,
+        "afterBytes": 161,
+        "beforeUtf8": "import { createImmutableDelivery, type OrderNotificationOutboxEvent } from \"@/services/order/OrderNotificationOutboxService\";\n"
+      },
+      {
+        "offset": 1792,
+        "afterBytes": 105,
+        "beforeUtf8": "  const payload: WithdrawalNoticeOutboxPayload = {\n"
+      },
+      {
+        "offset": 2170,
+        "afterBytes": 6,
+        "beforeUtf8": "  };\n"
+      }
+    ]
+  },
+  {
+    "index": 3771,
+    "chunkStart": 3744,
+    "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 63144,
+      "sha256": "ebcd8d0efaedca6b68dc15c117bc62cdffde904f563192a604590e892cf3ab53",
+      "gitBlobSha1": "e2f663bfb0ac37a7c8ceea4489d145b1106ca7f2"
+    },
+    "file": "workers-ts/src/services/work/EnterpriseWechatCatalogService.ts",
+    "current": {
+      "bytes": 63144,
+      "sha256": "ebcd8d0efaedca6b68dc15c117bc62cdffde904f563192a604590e892cf3ab53",
+      "gitBlobSha1": "e2f663bfb0ac37a7c8ceea4489d145b1106ca7f2"
+    },
+    "predecessor": {
+      "bytes": 56370,
+      "sha256": "3cbe8ed10669081853cc0f1eb568e64735cdaeb817a27c9b2b4424c1961020ed",
+      "gitBlobSha1": "ed6776cd49a94b6a3f27a5d8af5ca9a9eef1115f"
+    },
+    "inverseEdits": [
+      {
+        "offset": 39,
+        "afterBytes": 7,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 65,
+        "afterBytes": 13,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 177,
+        "afterBytes": 18,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 548,
+        "afterBytes": 780,
+        "beforeUtf8": "import { ValidateException } from \"@/utils/errors\";\n"
+      },
+      {
+        "offset": 45473,
+        "afterBytes": 579,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 46254,
+        "afterBytes": 496,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 46901,
+        "afterBytes": 164,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 54810,
+        "afterBytes": 98,
+        "beforeUtf8": "  async templates(query: Record<string, string>) {\n"
+      },
+      {
+        "offset": 55011,
+        "afterBytes": 567,
+        "beforeUtf8": "    const type = optionalStatus(query.type);\n"
+      },
+      {
+        "offset": 55691,
+        "afterBytes": 97,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 55866,
+        "afterBytes": 269,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 57132,
+        "afterBytes": 37,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 57489,
+        "afterBytes": 591,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 58127,
+        "afterBytes": 191,
+        "beforeUtf8": "      this.container.db.select().from(workMoment).where(where)\n        .orderBy(desc(workMoment.createTime), desc(workMoment.id)).limit(limit).offset((page - 1) * limit),\n      this.container.db.select({ value: count() }).from(workMoment).where(where),\n"
+      },
+      {
+        "offset": 58339,
+        "afterBytes": 60,
+        "beforeUtf8": "      list: rows.map((row) => ({\n"
+      },
+      {
+        "offset": 58535,
+        "afterBytes": 74,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 59134,
+        "afterBytes": 3137,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 62528,
+        "afterBytes": 134,
+        "beforeUtf8": "        .orderBy(desc(workWelcome.sort), desc(workWelcome.id)).limit(limit).offset((page - 1) * limit),\n"
+      }
+    ]
+  },
+  {
+    "index": 3775,
+    "chunkStart": 3744,
+    "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+    "predecessorCommit": "3bff515e1af0eedb73d796e2e9ab1fc85520cd5a",
+    "predecessorTree": "351e8832da3c9b5eabe71a782cf874b467054a0b",
+    "checkpoint": {
+      "bytes": 80740,
+      "sha256": "d8c372eae00a183ad3c9118e82b1087f209101dfebc2ffa9ab4dd18a75231491",
+      "gitBlobSha1": "119b8c6a3871a9a69f7096c852d6a81376b6aa83"
+    },
+    "file": "workers-ts/src/services/work/EnterpriseWechatContextService.ts",
+    "current": {
+      "bytes": 80740,
+      "sha256": "d8c372eae00a183ad3c9118e82b1087f209101dfebc2ffa9ab4dd18a75231491",
+      "gitBlobSha1": "119b8c6a3871a9a69f7096c852d6a81376b6aa83"
+    },
+    "predecessor": {
+      "bytes": 79888,
+      "sha256": "3010e446d253882198971754d565a98ef420fd6aa595614b84f0669350f37903",
+      "gitBlobSha1": "740dd337304ed2aeb4e56a110894798c86b5051d"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 109,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 29803,
+        "afterBytes": 2042,
+        "beforeUtf8": "    const rows = await this.container.db.select().from(storeOrder).where(and(\n      eq(storeOrder.id, id),\n      eq(storeOrder.uid, scope.client.uid),\n      eq(storeOrder.isSystemDel, 0),\n      eq(storeOrder.isDel, 0),\n      eq(storeOrder.storeId, 0),\n      eq(storeOrder.pid, 0),\n      inArray(storeOrder.refundType, [...CUSTOMER_ORDER_REFUND_TYPES]),\n    )).limit(1);\n    if (!rows[0]) throw new NotFoundException(\"订单不存在或不属于当前客户\");\n    const [projected] = await this.projectOrders(rows);\n    await this.signOrderImages([projected]);\n    const users = await this.container.db.select({\n      uid: user.uid,\n      real_name: user.realName,\n      nickname: user.nickname,\n      avatar: user.avatar,\n      phone: user.phone,\n      group_id: user.groupId,\n      now_money: user.nowMoney,\n      integral: user.integral,\n      spread_uid: user.spreadUid,\n      status: user.status,\n    }).from(user).where(and(\n      eq(user.uid, scope.client.uid),\n      eq(user.status, 1),\n      eq(user.isDel, 0),\n      isNull(user.deleteTime),\n    )).limit(1);\n    if (!users[0]) throw new NotFoundException(\"用户信息不存在\");\n    const [avatar] = await signAttachmentReferences(this.env.APP_KEY, [users[0].avatar]);\n    return { orderInfo: projected, userInfo: { ...users[0], avatar } };\n"
+      },
+      {
+        "offset": 76997,
+        "afterBytes": 111,
+        "beforeUtf8": "  private async projectOrders(rows: Array<typeof storeOrder.$inferSelect>) {\n"
+      },
+      {
+        "offset": 77235,
+        "afterBytes": 43,
+        "beforeUtf8": "      this.container.db.select().from(storeOrderCartInfo)\n"
+      },
+      {
+        "offset": 77396,
+        "afterBytes": 52,
+        "beforeUtf8": "      this.container.db.select().from(storeOrderRefund).where(and(\n"
+      }
+    ]
   }
 ]

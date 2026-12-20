@@ -127,6 +127,40 @@ describe('Live read-only provider operations bound to one routine SQL source', (
     } finally { vi.restoreAllMocks(); }
   });
 
+  it('posts twenty unique IDs per page, skips deleted goods and fences stale replies', async()=>{
+    await f.db.insert(liveGoods).values([
+      ...Array.from({length:20},(_,i)=>({id:12+i,goodsId:802+i,auditStatus:1})),
+      {id:32,goodsId:801,isDel:1,auditStatus:0},{id:33,goodsId:801,auditStatus:2},
+    ]);
+    respond=async (url,init)=>{
+      if (url.pathname!=='/wxa/business/getgoodswarehouse') return;
+      expect(init?.method).toBe('POST');
+      expect(init?.redirect).toBe('error');
+      expect([...url.searchParams.keys()]).toEqual(['access_token']);
+      const {goods_ids}=JSON.parse(String(init?.body));
+      if (goods_ids.length===20) {
+        expect(goods_ids).toEqual(Array.from({length:20},(_,i)=>801+i));
+        await f.exec('UPDATE live_goods SET audit_id=12345 WHERE id=11');
+      } else expect(goods_ids).toEqual([821]);
+      return Response.json({errcode:0,goods:goods_ids.map((goods_id:number)=>({goods_id,audit_status:3}))});
+    };
+    expect(await sync('goods',await message('goods'))).toMatchObject({updated:19,hasMore:true,nextCursor:30});
+    expect(sent).toHaveLength(1);
+    expect(await sync('goods',sent[0])).toMatchObject({updated:1,hasMore:false});
+    const {goods}=await snapshot();
+    expect(goods[0]).toMatchObject({auditId:12345,auditStatus:0});
+    expect(goods.slice(-2).map(row=>row.auditStatus)).toEqual([0,2]);
+  });
+
+  it.each([[802,1],[801,4],[801,2]])('rejects foreign, invalid or repeated goods status %i/%i',async (id,status)=>{
+    const before=await snapshot();
+    respond=async url=>url.pathname==='/wxa/business/getgoodswarehouse'
+      ? Response.json({goods:[{goods_id:id,audit_status:status},...(status===2?[{goods_id:801,audit_status:1}]:[])]})
+      : undefined;
+    await expect(sync('goods',await message('goods'))).rejects.toThrow(/直播商品状态/);
+    expect(await snapshot()).toEqual(before);
+  });
+
   it.each(['room', 'goods', 'anchor'] as const)('applies a current %s response through real SQL while retaining source-shaped local state', async kind => {
     const credentials = await current(), before = await snapshot();
     expect(await sync(kind, await message(kind))).toMatchObject({ event: `wechat_live_${kind}_sync`, updated: 1, hasMore: false });
