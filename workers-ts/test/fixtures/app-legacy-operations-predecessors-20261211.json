@@ -8,9 +8,9 @@
       "chunkEntriesSha256": "642588e3782fdd8ccd1f26206e62ef4a26eb2ece36f35defc10521bef31e4f8b",
       "file": "view/admin-ts/functions/adminapi/[[path]].ts",
       "current": {
-        "bytes": 7753,
-        "sha256": "58094836ab361fb82077aca1caa56d4ef2b420758c31d62d3d07a2e815ad018a",
-        "gitBlobSha1": "990a742e7b541e471ba3b8e6212fe19ca973f560"
+        "bytes": 7805,
+        "sha256": "eabd4ec01c40a1e8f946e9fd06a4bb8347d3ae7f3b6166b9a62f35729cb23d2c",
+        "gitBlobSha1": "c310b0899bbe00c771f4527e3412c4379d4c4f01"
       },
       "predecessor": {
         "bytes": 1008,
@@ -25,21 +25,21 @@
         },
         {
           "offset": 202,
-          "afterBytes": 5518,
+          "afterBytes": 5570,
           "beforeUtf8": ""
         },
         {
-          "offset": 5952,
+          "offset": 6004,
           "afterBytes": 165,
           "beforeUtf8": "  // /adminapi/config/list → /api/admin/config/list\n  const apiPath = url.pathname.replace(/^\\/adminapi/, \"/api/admin\");\n"
         },
         {
-          "offset": 6173,
+          "offset": 6225,
           "afterBytes": 0,
           "beforeUtf8": "\n"
         },
         {
-          "offset": 6255,
+          "offset": 6307,
           "afterBytes": 1194,
           "beforeUtf8": ""
         }
@@ -452,9 +452,9 @@
       "chunkEntriesSha256": "9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b",
       "file": "view/admin-ts/src/pages/express/ExpressList.vue",
       "current": {
-        "bytes": 16289,
-        "sha256": "270efcf7d0480b0f26e8ce13cd831dd991589baf6b427718aaed4d874c41a39e",
-        "gitBlobSha1": "3388880360ecaa79ed530a7e37a11a3b6a237134"
+        "bytes": 16526,
+        "sha256": "3695e0b849cd779aae1d9be0c48682a7f2f1f76bd95cfb52f37ddc54c87fdcae",
+        "gitBlobSha1": "09ebc915e1ce2fcaf2911c71ed811fcb4eb49de4"
       },
       "predecessor": {
         "bytes": 15701,
@@ -464,12 +464,17 @@
       "inverseEdits": [
         {
           "offset": 1618,
-          "afterBytes": 322,
+          "afterBytes": 453,
           "beforeUtf8": ""
         },
         {
-          "offset": 7958,
-          "afterBytes": 266,
+          "offset": 8089,
+          "afterBytes": 415,
+          "beforeUtf8": "import {computed,reactive,watch,onMounted,onBeforeUnmount} from 'vue';\n"
+        },
+        {
+          "offset": 8939,
+          "afterBytes": 28,
           "beforeUtf8": ""
         }
       ]

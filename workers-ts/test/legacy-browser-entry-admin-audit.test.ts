@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('6beff07aa789872501843d545f7f792119d08d13bbcfd819cc7a5d45df9a1cf3');
+  expect(sha(prior)).toBe('37c979eba2b6e67c5d4d7e7998a050435e44279d20d44fda7cd49caed1ed56a6');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,21 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const legacyPlatformChangeClient='view/admin-ts/src/api/legacyPlatformChange.ts';
+  const legacyPlatformChangeCalls=[
+    {method:'POST',path:'/serve/update_phone',source:legacyPlatformChangeClient,line:18,registered:true,matchedRoute:'/serve/update_phone',
+      matchedHandler:'AdminPlatformChange.phone',availability:'executable'},
+    {method:'POST',path:'/serve/modify',source:legacyPlatformChangeClient,line:19,registered:true,matchedRoute:'/serve/modify',
+      matchedHandler:'AdminPlatformChange.password',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:966,pathVariants:1004,registered:1004,executable:1004,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===legacyPlatformChangeClient)).toStrictEqual([
+    {file:legacyPlatformChangeClient,sha256:sha(readFileSync(resolve(root,legacyPlatformChangeClient)))}]);
+  expect(current.calls.filter(row=>row.source===legacyPlatformChangeClient)).toStrictEqual(legacyPlatformChangeCalls);
+  current.calls=current.calls.filter(row=>row.source!==legacyPlatformChangeClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==legacyPlatformChangeClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   const legacyPlatformRegistrationClient='view/admin-ts/src/api/legacyPlatformRegistration.ts';
   const legacyPlatformRegistrationCalls=[
     {method:'POST',path:'/serve/register',source:legacyPlatformRegistrationClient,line:20,registered:true,matchedRoute:'/serve/register',

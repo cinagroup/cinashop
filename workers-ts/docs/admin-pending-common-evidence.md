@@ -208,3 +208,10 @@ Redis 只保存带期限的摘要，绑定用途、请求号、手机号、来�
 [下载处理器](../src/controllers/api/v1/AdminAttachmentDownloadController.ts)按[上传服务](../src/services/system/AttachmentService.ts)的作用域、图片类型、规范引用、平台对象键和 10 MiB 上限校验，读取私有对象时不持有数据库事务。核对对象键、平台归属、大小、类型和文件头，再开启只读快照复核登录、权限及文件绑定。失效、删除、换绑或元数据不符均不返回内容。对象存储错误返回通用不可用信息。下载使用固定的图片编号和格式生成文件名，禁用缓存和类型嗅探，不使用原始文件名。
 
 [前端](../../view/admin-ts/src/api/attachmentDownload.ts)校验会话、响应格式、文件名与完整长度后才启动保存。旧格式文件、视频、用户、客服和供应商素材未纳入。见[合成测试](../test/admin-attachment-download-http.test.ts)。
+
+## 商业授权的查询和申请
+
+第 255 批后继续核对 [GET auth 和 POST auth_apply 的多店版目标](../audit/legacy-route-authority.json#L4434)。这两项仍在管理端待补中，未接通授权服务。
+
+- 公开标准版 [v4.6.0](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/Common.php#L46-L110) 和 [v6.0.0](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L48-L88) 均按域名、版本和产品标识向服务商查询授权，通过后写入 cert_crmeb。该 GET 有数据库写入和授权凭据处理。前者还有域名替换重查，两个版本的重查行为不同。多店版的产品标识、授权域名绑定、密钥保存与撤销均需独立证明，不能由请求 Host 直接决定授权主体。
+- [标准版申请](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/Common.php#L93-L122)涉及企业、域名、电话等信息，默认产品标识与同版查询使用值不同。尚缺多店版申请主体、产品标识及重复提交处理合同。没有将公开版产品编号写入本项目，也未发送企业或站点数据。

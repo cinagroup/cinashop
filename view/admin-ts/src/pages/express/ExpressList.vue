@@ -8,8 +8,11 @@
       <el-alert v-if="state.notice" :title="state.notice" type="success" :closable="false" />
       <template v-if="canView">
         <SmsRegistrationPanel v-if="canManage" platform />
-        <LegacyPlatformLogin v-if="canManage" />
-        <OnePassAccount v-if="canManage" />
+        <LegacyPlatformChange v-if="canManage" @changed="loginRevision++" />
+        <div :key="loginRevision">
+          <LegacyPlatformLogin v-if="canManage" />
+          <OnePassAccount v-if="canManage" />
+        </div>
         <OnePassUsage v-if="canManage && (auth.userInfo?.level===0 || (auth.uniqueAuth.includes('serve_records.view') && auth.uniqueAuth.includes('waybill.manage')))" />
         <el-alert v-if="state.snapshot && !state.snapshot.write_ready" title="此环境尚未安装快递安全写入能力，目录可查看" type="warning" :closable="false" />
         <div class="filters"><label>名称或编码<input :value="filters.keyword" aria-label="名称或编码" placeholder="输入名称或编码" :disabled="viewLocked" @input="screen.keyword" /></label><label>显示状态<select :value="filters.show" aria-label="显示状态筛选" :disabled="viewLocked" @change="screen.show"><option :value="-1">全部状态</option><option :value="1">显示</option><option :value="0">隐藏</option></select></label><el-button :disabled="viewLocked" @click="screen.reset">重置查询</el-button></div>
@@ -30,16 +33,18 @@
 </template>
 <script setup lang="ts">
 import SmsRegistrationPanel from '@/components/SmsRegistrationPanel.vue';
+import LegacyPlatformChange from '@/components/LegacyPlatformChange.vue';
 import LegacyPlatformLogin from '@/components/LegacyPlatformLogin.vue';
 import OnePassAccount from '@/components/OnePassAccount.vue';
 import OnePassUsage from '@/components/OnePassUsage.vue';
-import {computed,reactive,watch,onMounted,onBeforeUnmount} from 'vue';
+import {computed,reactive,ref,watch,onMounted,onBeforeUnmount} from 'vue';
 import {useRoute} from 'vue-router';
 import {useAuthStore} from '@/stores/auth';
 import {getAdminSession,getToken} from '@/utils/auth';
 import {apiExpressCatalog,apiExpressPrepare,apiExpressCommit,apiExpressReceipt,apiExpressResolve} from '@/api/expressAuthor';
 import {expressState} from '@/utils/expressState';
 import {EXPRESS_FIELDS,type ExpressTicket,type ExpressRow,type ExpressOperation} from '../../../../common/expressAuthor';
+const loginRevision=ref(0);
 const auth=useAuthStore(),route=useRoute();let alive=false,generation=0,syncing=false,queued=false;
 const canView=computed(()=>!!auth.token&&auth.token===getToken()&&!!auth.userInfo&&(auth.userInfo.level===0||auth.uniqueAuth.some(p=>['express.view','express.manage'].includes(p))));
 const canManage=computed(()=>canView.value&&(auth.userInfo?.level===0||auth.uniqueAuth.includes('express.manage')));

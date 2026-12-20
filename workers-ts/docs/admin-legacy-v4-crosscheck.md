@@ -62,3 +62,7 @@
 - 1697 的 [openExpress](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Serve.php#L113-L130)先保存六项参数，再请求物流服务开通。[校验器](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/validate/serve/ExpressValidata.php#L26-L31)包含发件手机号和打印机号。多店版[配置服务](../audit/wechat-base-author-source-binding-20261027.json)第 1202 行起按 config_export_ 加提交键写入并清缓存。com 是公司编码，[现行面单任务](../src/services/waybill/OrderWaybillJobService.ts)还读取 config_export_id。必须校验编码与本地公司、模板和打印机的绑定，处理设置变更与远端结果不一致的情况。
 - 1705 和 1709 的[后台操作](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Sms.php#L43-L71)分别传签名，以及签名、手机号和验证码。[短信驱动](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/crmeb/services/sms/storage/Yihaotong.php#L110-L136)分别使用 sms_v2/open 和 sms_v2/modify，后者把 code 传为 verify_code。[已签入的 ServeServices](../audit/express-author-source-binding-20261026.json)第 43–80 行区分平台账号与特定短信驱动配置。不得自动套用面单应用的凭据。
 - [短信账号查询](https://api.crmeb.com/docs/短信服务/API/获取短信账号信息.html)以 account 查询，状态和签名审核结果是两个字段。第 247 批分别核验归属和服务状态，区分收到申请与审核通过。不得记录验证码或在失败时自动重发。
+
+## 平台换绑的参数差异
+
+上表保留标准版手册在 1727 行列出的 password。第 255 批进一步核对 [v4.6.0 的 updatePhone](https://github.com/crmeb/CRMEB/blob/v4.6.0/crmeb/app/adminapi/controller/v1/serve/Serve.php#L186-L198)和 [v6 的 updatePhone](https://github.com/crmeb/CRMEB/blob/v6.0.0/crmeb/app/adminapi/controller/v1/serve/Serve.php#L186-L199)，两者都只取账号、手机号与验证码。[换绑实现](admin-pending-integration-evidence.md#一号通平台密码修改和手机换绑)按控制器核对结果拒绝传入密码。

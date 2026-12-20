@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "cc53559a6e0fb1abef893a58e103771059adcc82a8868c474235fdb04de2ee2d",
+  "adminRoutesSha256": "4df7a54e024195f95fae6514691a5f75cb4c15a8f39eddd129b54d09a8fccfab",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3796,
-    "matched": 1837,
-    "executableMatched": 1816,
+    "ts": 3798,
+    "matched": 1839,
+    "executableMatched": 1818,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 51
+    "actionableMissing": 49
   },
   "adminClient": {
-    "callSites": 964,
-    "pathVariants": 1002,
-    "registered": 1002,
-    "executable": 1002,
+    "callSites": 966,
+    "pathVariants": 1004,
+    "registered": 1004,
+    "executable": 1004,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1851,
-        "matched": 1114,
-        "executableMatched": 1099,
+        "ts": 1853,
+        "matched": 1116,
+        "executableMatched": 1101,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 39
+        "actionableMissing": 37
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -596,9 +596,11 @@
         "POST /adminapi/serve/captcha": "AdminOnePassCode.send",
         "POST /adminapi/serve/checkCode": "AdminOnePassCode.check",
         "POST /adminapi/serve/login": "AdminPlatformLogin.login",
+        "POST /adminapi/serve/modify": "AdminPlatformChange.password",
         "POST /adminapi/serve/opn_express": "AdminExpressSetup.setup",
         "POST /adminapi/serve/register": "AdminSmsRegistration.platform",
         "POST /adminapi/serve/sms/apply": "AdminSmsApplication.service",
+        "POST /adminapi/serve/update_phone": "AdminPlatformChange.phone",
         "POST /adminapi/setting/city/save": "AdminCityDefinition.save",
         "POST /adminapi/setting/config": "AdminLegacyConfigDefinition.create",
         "POST /adminapi/setting/config/storage/:type": "AdminStorageCreation.save",
@@ -798,10 +800,8 @@
         "POST /adminapi/crmeb_pay",
         "POST /adminapi/notify/sms/pay_code",
         "POST /adminapi/product/import_erp_product",
-        "POST /adminapi/serve/modify",
         "POST /adminapi/serve/pay_meal",
         "POST /adminapi/serve/sms_config/save_basics",
-        "POST /adminapi/serve/update_phone",
         "POST /adminapi/user/user_level/save_task",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/user/user_level/set_task/:id",
@@ -844,10 +844,8 @@
           "GET /adminapi/serve/sms_config/edit_basics",
           "GET /adminapi/system/clear/:type",
           "POST /adminapi/notify/sms/pay_code",
-          "POST /adminapi/serve/modify",
           "POST /adminapi/serve/pay_meal",
-          "POST /adminapi/serve/sms_config/save_basics",
-          "POST /adminapi/serve/update_phone"
+          "POST /adminapi/serve/sms_config/save_basics"
         ],
         "admin-pending-fulfillment-evidence.md": [
           "GET /adminapi/supplier/order/offline_scan",

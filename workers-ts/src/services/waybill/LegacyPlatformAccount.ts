@@ -29,13 +29,20 @@ export function loginBinding(env:Settings, actor:number, path:string) {
 
 export async function loginRevision(db:DbClient,env:Settings,required:boolean) {
   const [last]=await db.select().from(systemLog).where(eq(systemLog.type,platformLoginType)).orderBy(desc(systemLog.id)).limit(1);
+  // An ambiguous external change fences login until independently reconciled.
+  if (last?.action.startsWith('pending:')) throw new HttpApiException('平台账号变更待核对',409,409);
   if (required && (!last || !last.adminId || last.merchantId || last.storeId || last.method!=='POST' ||
     !/^\/onepass\/login\/[a-f0-9-]{36}$/u.test(last.path) || last.action!==loginBinding(env,last.adminId,last.path)))
     throw new HttpApiException('请先登录旧一号通平台账号',412,412);
   return last?.id??0;
 }
 
-export async function readLegacyPlatform(env:Settings, authorize:()=>Promise<unknown>, expected?:string) {
+export function readLegacyPlatform(env:Settings, authorize:()=>Promise<unknown>, expected?:string) {
+  return withVerifiedLegacyAccount(env,authorize,expected,async ({result})=>result);
+}
+
+export async function withVerifiedLegacyAccount<T>(env:Settings, authorize:()=>Promise<unknown>, expected:string|undefined,
+  run:(session:{result:ReturnType<typeof projectOnePassAccount>;profile:Record<string,unknown>;token:string;signal:AbortSignal})=>Promise<T>) {
   const before=await authorize();
   const {account,secret}=credentials(env);
   if (expected!==undefined && expected!==account) throw new ValidateException('请使用预配置的平台账号');
@@ -69,6 +76,6 @@ export async function readLegacyPlatform(env:Settings, authorize:()=>Promise<unk
     const serialized=JSON.stringify(result);
     if ([account,secret,token].some(value=>serialized.includes(JSON.stringify(value).slice(1,-1)))) throw bad();
     await recheck();
-    return result;
+    return await run({result,profile,token,signal:controller.signal});
   } finally {clearTimeout(timer);}
 }
