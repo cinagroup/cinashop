@@ -486,6 +486,16 @@ if(stockResultRows.length!==1 || stockResult.index!==3375 || stockResult.chunkSt
  ||JSON.stringify(stockResult.current)!==JSON.stringify(stockResult.checkpoint)
  ||JSON.stringify(stockResult.predecessor)!==JSON.stringify(attemptLimit.current))
  throw Error('App ERP stock receipt scope differs');
+const orderMappingRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-order-mapping-predecessor-20261220.json'));
+if(sha(orderMappingRaw)!=='b1798d3804bd250b3c551720c0b946e2c03f172c994bf77aa60a60d7262389d1')throw Error('App ERP unmapped order proof differs');
+const orderMappingRows=immutable(JSON.parse(decodeMembershipAuditBytes(orderMappingRaw)) as typeof orderMembers);
+const orderMapping=orderMappingRows[0];
+if(orderMappingRows.length!==1 || orderMapping.index!==3375 || orderMapping.chunkStart!==3360
+ ||orderMapping.file!==stockResult.file || orderMapping.chunkEntriesSha256!==stockResult.chunkEntriesSha256
+ ||orderMapping.predecessorCommit!=='62eead57c04c5769dc58fa299f7df1073eadfae6' || orderMapping.predecessorTree!=='ca8596b9b3b7c3868542e332363e5e1ead919e2d'
+ ||JSON.stringify(orderMapping.current)!==JSON.stringify(orderMapping.checkpoint)
+ ||JSON.stringify(orderMapping.predecessor)!==JSON.stringify(stockResult.current))
+ throw Error('App ERP unmapped order scope differs');
 const cancellationRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-erp-cancellation-predecessors-20261220.json'));
 if(sha(cancellationRaw)!=='727dc6692047e22c29fc283de0d7971aa87e78b927a948cff5a0cae41fe79e98')
  throw Error('App ERP cancellation proof differs');
@@ -497,7 +507,7 @@ if(erpCancellation.length!==2 || erpCancellation.some((row,i)=>row.index!==[3378
  || JSON.stringify(row.current)!==JSON.stringify(row.checkpoint)
  || JSON.stringify(row.predecessor)!==JSON.stringify(warehouseRows[i].current)))
  throw Error('App ERP cancellation scope differs');
-const erpMembers=immutable([stockResult,...erpCancellation,stockLedger[0],stockOverlap,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
+const erpMembers=immutable([orderMapping,...erpCancellation,stockLedger[0],stockOverlap,...erpOriginal.filter(row=>row.index!==3378 && row.index!==3381)]);
 const cancelRaw=readFileSync(resolve(import.meta.dirname,'../fixtures/app-city-cancel-form-predecessor-20261220.json'));
 if(sha(cancelRaw)!=='9e5a72adba763212454f33f79b16008bffbedcabb4970170221377bd7fc2a003')
  throw Error('App city cancellation proof differs');
@@ -613,6 +623,7 @@ const editedMember = (file:string,chunkStart:number) =>
 
 function projectObservedByteEdits(native:Uint8Array,row:OperationMember,label:string):Buffer{
  const predecessor=applyObservedInverse(native,row,label);
+ if(row===orderMapping)return projectObservedByteEdits(predecessor,stockResult,'ERP unmapped order');
  if(row===stockResult)return projectObservedByteEdits(predecessor,attemptLimit,'ERP stock receipt');
  if(row===attemptLimit)return applyObservedInverse(predecessor,erpReplay[0],'ERP attempts');
  const erpCancelIndex=erpCancellation.findIndex(r=>r===row);

@@ -1294,3 +1294,72 @@ it('rejects a policy mismatch relabeled as successful stock without applying the
     expect(await f.db.select().from(storeProductStockRecord).where(eq(storeProductStockRecord.productId,productId))).toEqual([]);
   },code);
 });
+
+it.each(['deliver','cancel','refund-receive'] as const)('refuses contradictory unmapped %s receipts without relaying a result or renewing a lease',async kind=>{
+  await withConnection(async()=>{
+    const id={deliver:251,cancel:252,'refund-receive':253}[kind];
+    const {observed,body,state}=await seedParcel(id);
+    const send=()=>{
+      const provider=vi.mocked(ErpProviderClient.prototype.post);
+      provider.mockResolvedValueOnce({has_next:false,orders:[{...observed,status:'processing'}]});
+      if(kind==='refund-receive')provider.mockResolvedValueOnce({has_next:false,datas:[
+        {...observed,io_id:3000+id,as_id:2000+id,status:'processing'},
+      ]});
+      return post(kind,kind==='cancel'?{so_id:body.so_id}:kind==='deliver'?body:{
+        so_id:body.so_id,o_id:body.o_id,shop_id:9,as_id:2000+id,outer_as_id:'ref-'+id,action_name:'确认收货',items,
+      });
+    };
+    const before=await state();
+    const first=await send();
+    expect(first.status).toBe(503);
+    const {operation}=await first.json() as {operation:{operation_id:string}};
+    const key=eq(erpOperation.id,operation.operation_id);
+    const read=async()=>(await f.db.select().from(erpOperation).where(key))[0];
+    const original=await read();
+    expect(original).toMatchObject({state:'observed',scope:{},errorCode:'pending_order_mapping'});
+    const businessResult={completed:true,providerStatus:'foreign-result'};
+    for(const patch of [
+      {businessResult},{completedAt:original.createdAt},{paymentAdmissionId:'unexpected'},
+      {providerEventId:'unexpected'},{errorCode:'pending_refund_review'},
+      {state:'provider_pending' as const,businessResult,paymentAdmissionId:'unexpected'},
+      {state:'business_committed' as const,businessResult,completedAt:original.createdAt},
+    ]){
+      await f.db.update(erpOperation).set({...original,...patch}).where(key);
+      const damaged=await read();
+      const response=await send();
+      expect(response.status,JSON.stringify(patch)).toBe(409);
+      expect(await response.text()).not.toMatch(/foreign-result|operation_id|pending_order_mapping/);
+      expect(await read()).toEqual(damaged);
+      expect(await state()).toEqual(before);
+    }
+    await f.db.update(erpOperation).set(original).where(key);
+    const replay=await send();
+    expect(replay.status).toBe(503);
+    expect(await replay.json()).toMatchObject({operation:{operation_id:original.id,result:null,error_code:'pending_order_mapping'}});
+    expect(await state()).toEqual(before);
+  });
+});
+
+it('rechecks the unmapped receipt between claim and release before publishing a pending result',async()=>{
+  await withConnection(async()=>{
+    const {push,state}=await seedParcel(254);
+    const before=await state(), receipts=await f.db.select().from(erpOperation).orderBy(erpOperation.id);
+    const authorize=ErpOperationService.prototype.authorize;
+    for (const change of [{credentialVersion:2},{businessResult:{completed:true,providerStatus:'foreign-result'}}]) {
+      const guard=vi.spyOn(ErpOperationService.prototype,'authorize').mockImplementationOnce(async function(
+        this:ErpOperationService,tx,admission,
+      ){
+        await tx.update(erpOperation).set(change).where(eq(erpOperation.id,admission.operation.id));
+        return authorize.call(this,tx,admission);
+      });
+      try {
+        const response=await push({status:'processing'});
+        expect(response.status).toBe(409);
+        expect(await response.text()).not.toMatch(/foreign-result|operation_id/);
+        expect(guard).toHaveBeenCalledOnce();
+        expect(await f.db.select().from(erpOperation).orderBy(erpOperation.id)).toEqual(receipts);
+        expect(await state()).toEqual(before);
+      } finally { guard.mockRestore(); }
+    }
+  });
+});
