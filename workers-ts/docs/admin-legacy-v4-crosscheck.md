@@ -1,0 +1,50 @@
+# 标准版 V4 与多店版管理端剩余接口对照
+
+以 `751460f5` 的[续作清单](../audit/legacy-api-continuation-20261211.json)为界，管理端 58 项待补中，29 项与 [CRMEB 标准版 V4 后台手册](https://doc.crmeb.com/uploads/single/crmeb_v4/doc/houduan.html)同方法同路径，另 1 项等级任务列表在手册中写作 `task/:id`，路径参数注释明确为等级 ID。下表保留[多店版快照](../audit/legacy-route-authority.json)中的路径、行号和目标。其余 28 项没有按此规则匹配。手册中的 8 个废弃标记仅适用于该版，不变更多店版的统计或运行行为。
+
+## 业务核对
+
+- 397 的图文发送要求表单中的图文编号和逗号拼接的会员编号。多店版目标为图文组控制器。V4 没有提供投递渠道、幂等标识或可追查的消息回执。不能由会员编号直接推断公众号身份。
+- 1699 的平台账号包含 account、phone、consume，以及 sms、query、dump、copy 的 num、surp、open，短信另有 sign。1719 的响应是 `data.isOpen` 布尔值。需要能证明同一平台账号的远端状态，不能从打印机、本地开关、可用模板或短信余额推断。
+- 1701 的 type 按 sms、expr_query、dump、copy 选套餐。1705 带 sign，1707 的 type 为 0 或 1，分别开通查询或复制。后两项虽然使用 GET，均会产生外部变更。账号、验证码、价格和开通结果仍需服务端核验。
+- 1307 和 1713 的模板类型按 1、2、3 分别表示验证码、通知和推广。[一号通接口概况](https://api.crmeb.com/docs/快速入门/API概况.html)列出的 sms_v2/applys 用于申请记录查询。提交操作仍缺提供方写合同。
+- 726、728 的表单涉及收款账号和金额。手册没有解决[各渠道编辑授权与申请重放](admin-withdrawal-legacy-routes.md)问题。75、77、81 的授权结果同样需要外部凭据来源。
+- 2142 的 type 包括 temp、recycle、store、category、order、kefu、wechat、attachment、article、system。缺少每类的关联范围、保留条件及失败恢复规则，不开放清库。
+- 2240 至 2252 的七个动作都带 V4 废弃标记。[普通等级任务证据](admin-ordinary-level-task-evidence.md)仍缺多店版普通任务的持久化与完成判定。不能借用代理任务表。
+
+## 离线复核
+
+在包含上述提交的 workers-ts 目录执行 `python3 scripts/legacy-admin-v4-crosscheck.py <本地手册HTML路径>`，输出应与下表一致。[脚本](../scripts/legacy-admin-v4-crosscheck.py)只读取指定 HTML 与固定 Git 快照，校验原始文件 SHA-256 为 `ded510687a19db8dc308c97881cddd129d56ddd67af28d3701e37b3c041e49b2`。字段列仅提取表单 text 字段，不列查询参数和路径参数。破折号表示未提取到对应字段或未见废弃标记。
+
+| admin.php 行 | 方法和路径 | 快照目标 | V4 表单字段 | V4 标记废弃 |
+| ---: | --- | --- | --- | --- |
+| 75 | `GET /adminapi/check_auth` | `Common/check_auth` | — | — |
+| 77 | `POST /adminapi/auth_apply` | `Common/auth_apply` | company_name, domain_name, order_id, label, captcha | — |
+| 81 | `GET /adminapi/auth` | `Common/auth` | — | — |
+| 397 | `POST /adminapi/app/wechat/push` | `v1.wechat.WechatNewsCategory/push` | id, user_ids | — |
+| 726 | `GET /adminapi/finance/extract/:id/edit` | `v1.finance.UserExtract/edit` | — | — |
+| 728 | `PUT /adminapi/finance/extract/:id` | `v1.finance.UserExtract/update` | real_name, mark, extract_price, alipay_code, wechat, bank_code, bank_address | — |
+| 1307 | `POST /adminapi/notify/sms/temp` | `v1.notification.sms.SmsTemplateApply/save` | title, content, type | — |
+| 1689 | `POST /adminapi/serve/login` | `v1.serve.Login/login` | account, password | — |
+| 1691 | `POST /adminapi/serve/captcha` | `v1.serve.Login/captcha` | phone | — |
+| 1693 | `POST /adminapi/serve/checkCode` | `v1.serve.Login/checkCode` | phone, verify_code | — |
+| 1695 | `POST /adminapi/serve/register` | `v1.serve.Login/register` | phone, account, password, verify_code | — |
+| 1697 | `POST /adminapi/serve/opn_express` | `v1.serve.Serve/openExpress` | com, temp_id, to_name, to_tel, siid, to_address | — |
+| 1699 | `GET /adminapi/serve/info` | `v1.serve.Serve/getUserInfo` | — | — |
+| 1701 | `GET /adminapi/serve/meal_list` | `v1.serve.Serve/mealList` | — | — |
+| 1703 | `POST /adminapi/serve/pay_meal` | `v1.serve.Serve/payMeal` | meal_id, price, num, type, pay_type | — |
+| 1705 | `GET /adminapi/serve/sms/open` | `v1.serve.Sms/openServe` | — | — |
+| 1707 | `GET /adminapi/serve/open` | `v1.serve.Serve/openServe` | — | — |
+| 1709 | `PUT /adminapi/serve/sms/sign` | `v1.serve.Sms/editSign` | sign, phone, code | — |
+| 1713 | `POST /adminapi/serve/sms/apply` | `v1.serve.Sms/apply` | title, content, type | 是 |
+| 1719 | `GET /adminapi/serve/dump_open` | `v1.serve.Export/dumpIsOpen` | — | — |
+| 1725 | `POST /adminapi/serve/modify` | `v1.serve.Serve/modify` | account, password, phone, verify_code | — |
+| 1727 | `POST /adminapi/serve/update_phone` | `v1.serve.Serve/updatePhone` | account, phone, verify_code, password | — |
+| 2142 | `GET /adminapi/system/clear/:type` | `v1.system.SystemClearData/index` | — | — |
+| 2240 | `GET /adminapi/user/user_level/task/:level_id` | `v1.user.UserLevel/get_task_list` | — | 是 |
+| 2242 | `PUT /adminapi/user/user_level/set_task/:id` | `v1.user.UserLevel/set_task_value` | field, value | 是 |
+| 2244 | `PUT /adminapi/user/user_level/set_task_show/:id/:is_show` | `v1.user.UserLevel/set_task_show` | — | 是 |
+| 2246 | `PUT /adminapi/user/user_level/set_task_must/:id/:is_must` | `v1.user.UserLevel/set_task_must` | — | 是 |
+| 2248 | `GET /adminapi/user/user_level/create_task` | `v1.user.UserLevel/create_task` | — | 是 |
+| 2250 | `POST /adminapi/user/user_level/save_task` | `v1.user.UserLevel/save_task` | id, level_id, task_type, number, is_show, sort, is_must, illustrate | 是 |
+| 2252 | `DELETE /adminapi/user/user_level/delete_task/:id` | `v1.user.UserLevel/delete_task` | — | 是 |
