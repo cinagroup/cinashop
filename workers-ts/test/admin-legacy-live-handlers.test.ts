@@ -220,8 +220,12 @@ it('keeps all 454 protected actions and binds only the exact public login displa
   for (const [key,handler] of packageRoutes) expect(ledger.surfaces.admin.addedExecutable[key]).toBe(handler);
   const smsLogin = 'GET /adminapi/notify/sms/is_login';
   expect(ledger.surfaces.admin.addedExecutable[smsLogin]).toBe('AdminOnePassSms.login');
-  expect(additions).toHaveLength(559);
-  const beforeLogin = additions.filter(([key]) => key !== smsLogin);
+  const replyCode = 'GET /adminapi/app/wechat/code_reply/:id';
+  expect(ledger.surfaces.admin.addedExecutable[replyCode]).toBe('AdminLegacyWechatContent.replyCode');
+  expect(additions).toHaveLength(560);
+  const beforeReplyCode = additions.filter(([key]) => key !== replyCode);
+  expect(beforeReplyCode).toHaveLength(559);
+  const beforeLogin = beforeReplyCode.filter(([key]) => key !== smsLogin);
   expect(beforeLogin).toHaveLength(558);
   const beforePackages = beforeLogin.filter(([key]) => !packageRoutes.has(key));
   expect(beforePackages).toHaveLength(556);

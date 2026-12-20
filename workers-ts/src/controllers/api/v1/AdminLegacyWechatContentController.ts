@@ -2,6 +2,8 @@ import type { Context } from 'hono';
 import type { AppVariables, Env } from '@/env';
 import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
 import { AdminLegacyWechatContentService } from '@/services/admin/AdminLegacyWechatContentService';
+import { contentId } from '@/services/admin/AdminLegacyWechatContentInput';
+import { readLegacyReplyCode } from '@/services/admin/AdminLegacyReplyCode';
 import { readLegacyMemberCards } from '@/services/admin/AdminLegacyWechatMemberCardRead';
 import { ValidateException } from '@/utils/errors';
 import { jsonOk } from '@/utils/json';
@@ -16,6 +18,19 @@ function empty(c: C) {
   const request = c.req.raw, length = request.headers.get('content-length');
   if (request.body !== null || request.headers.has('transfer-encoding') || (length !== null && length !== '0'))
     throw new ValidateException('操作不接受正文');
+}
+
+export async function replyCode(c: C) {
+  const headers = c.req.raw.headers;
+  c.header('Referrer-Policy', 'no-referrer');
+  if (new URL(c.req.url).search || ['x-admin-id', 'x-store-id', 'x-supplier-id', 'x-merchant-id', 'x-tenant-id',
+    'purpose', 'sec-purpose', 'x-http-method-override'].some(key => headers.has(key))
+    || (headers.get('sec-fetch-site') ?? 'same-origin') !== 'same-origin'
+    || (headers.get('sec-fetch-dest') ?? 'empty') !== 'empty')
+    throw new ValidateException('回复二维码不接受查询参数或租户选择');
+  return jsonOk(c, await readLegacyReplyCode(c.get('container'), {
+    id: c.get('adminId') ?? 0, authVersion: c.get('socketAuthVersion') ?? '', expiresAt: c.get('socketTokenExp') ?? 0,
+  }, contentId(c.req.param('id')), c.env));
 }
 
 export async function cards(c: C) {

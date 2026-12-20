@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "8f3237f4e6be3ed80f7101abea6de94b79f87b9b06a9e91e6bb70e3c424a1fe7",
+  "adminRoutesSha256": "35652f813307342621af99c4f5d0c9d96208c39c37ee56bdcd104a08da552ddf",
   "supplierRoutesSha256": "4a7e0942875ea3a70838ed73189439f97370f80bbf7a7bdaee50cea82db08269",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3701,
-    "matched": 1744,
-    "executableMatched": 1723,
+    "ts": 3702,
+    "matched": 1745,
+    "executableMatched": 1724,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 144
+    "actionableMissing": 143
   },
   "adminClient": {
-    "callSites": 866,
-    "pathVariants": 904,
-    "registered": 904,
-    "executable": 904,
+    "callSites": 867,
+    "pathVariants": 905,
+    "registered": 905,
+    "executable": 905,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1761,
-        "matched": 1024,
-        "executableMatched": 1009,
+        "ts": 1762,
+        "matched": 1025,
+        "executableMatched": 1010,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 129
+        "actionableMissing": 128
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -179,6 +179,7 @@
         "GET /adminapi/app/routine/create": "AdminLegacyWechatTemplate.routineCreate",
         "GET /adminapi/app/routine/info": "AdminRoutinePackage.info",
         "GET /adminapi/app/wechat/card": "AdminLegacyWechatContent.cards",
+        "GET /adminapi/app/wechat/code_reply/:id": "AdminLegacyWechatContent.replyCode",
         "GET /adminapi/app/wechat/kefu": "AdminServiceDirectory.list",
         "GET /adminapi/app/wechat/kefu/:id/edit": "AdminServiceDirectory.edit",
         "GET /adminapi/app/wechat/kefu/add": "AdminServiceDirectory.add",
@@ -694,7 +695,6 @@
         "DELETE /adminapi/work/group_template_chat/:id",
         "GET /adminapi/agent/promoter/mode/:type",
         "GET /adminapi/app/routine/syncSubscribe",
-        "GET /adminapi/app/wechat/code_reply/:id",
         "GET /adminapi/app/wechat/kefu/chat_list",
         "GET /adminapi/app/wechat/kefu/login/:id",
         "GET /adminapi/app/wechat/kefu/record/:id",
@@ -831,7 +831,6 @@
           "GET /adminapi/setting/usermenu_data/:id"
         ],
         "admin-wechat-content-legacy-contract.md": [
-          "GET /adminapi/app/wechat/code_reply/:id",
           "POST /adminapi/app/wechat/card",
           "POST /adminapi/app/wechat/push"
         ],

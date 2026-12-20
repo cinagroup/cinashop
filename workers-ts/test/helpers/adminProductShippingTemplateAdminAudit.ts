@@ -76,10 +76,18 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 915103, sha256: '042e1231f3e1b7382c606e25ddf0e6c549d8793d2429957792f6f0f637ba5c21',
-    gitBlobSha1: '5befa9ad51bf9fa52c553e5fce8299b57f8335ce',
+    bytes: 915785, sha256: 'c0919e5176d5aee09a91d0b7e627f9c363f9959cf8e08a4ddf4ed1f15ae1f29d',
+    gitBlobSha1: '6b9e442eece0bede0b3e76139b875a61da41c2a5',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const replyClient = 'view/admin-ts/src/api/replyCode.ts';
+  const reply = report.calls.filter(row => row.source === replyClient);
+  if (reply.length !== 1 || reply[0].method !== 'GET' || reply[0].path !== '/app/wechat/code_reply/:param'
+    || reply[0].matchedHandler !== 'AdminLegacyWechatContent.replyCode' || reply[0].availability !== 'executable'
+    || report.frontendSources.filter(row => row.file === replyClient).length !== 1) throw Error('Reply image client differs');
+  report.calls = report.calls.filter(row => row.source !== replyClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== replyClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key] -= 1;
   const login = report.calls.filter(row => row.source === 'view/admin-ts/src/api/onePassSms.ts' && row.path === '/notify/sms/is_login');
   if (login.length !== 1 || login[0].method !== 'GET' || login[0].matchedHandler !== 'AdminOnePassSms.login'
     || login[0].availability !== 'executable') throw Error('SMS login client differs');

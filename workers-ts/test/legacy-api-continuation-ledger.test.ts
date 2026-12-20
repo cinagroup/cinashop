@@ -725,3 +725,22 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
   ]);
   expect(sdk[173]).toBe('return $this->accessToken->httpRequest(self::SHIPMENT_PRICE, $param);');
 });
+
+it('binds the reply code download to the archived GET caller and exact content handler', () => {
+  const binding = JSON.parse(decoder.decode(read('audit/wechat-menu-author-source-binding-20261027.json'))) as {
+    PHP_sources: {file:string;raw_utf8:string;bytes:number;sha256:string}[];
+  };
+  const entries = binding.PHP_sources.filter(row => row.file === 'view/admin/src/api/app.js');
+  expect(entries).toHaveLength(1);
+  const [app] = entries;
+  expect(app.sha256).toBe('4920b8753ee5d840462a9187a846fd48131064a8bec504c91ea9773c3e0bd4ba');
+  expect(sha(Buffer.from(app.raw_utf8))).toBe(app.sha256);
+  expect(Buffer.byteLength(app.raw_utf8)).toBe(app.bytes);
+  expect(app.raw_utf8.split('\n').slice(369,373).map(line => line.trim())).toStrictEqual([
+    'export function downloadReplyCode (id) {','return request({','url: `app/wechat/code_reply/${id}`,',"method: 'GET'",
+  ]);
+  const path = '/adminapi/app/wechat/code_reply/:id';
+  expect(routes.admin.find(row => row.method === 'GET' && row.path === path))
+    .toMatchObject({line:377,target:'v1.wechat.Reply/code_reply'});
+  expect(snapshot.surfaces.admin.addedExecutable['GET '+path]).toBe('AdminLegacyWechatContent.replyCode');
+});

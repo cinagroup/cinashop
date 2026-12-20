@@ -7,6 +7,7 @@ import { readOfficialAccountCredentials, readOfficialAccountCredentialsInTx, off
 import { cacheDelete, cacheGet, cacheSet } from "@/utils/cache";
 import { ServiceUnavailableException, ValidateException } from "@/utils/errors";
 import { emitOperationalEvent, operationalErrorCode } from "@/utils/observability";
+import { replyCodeOrigin, verifyOrRecordReplyOrigin } from './ReplyCodeOrigin';
 import { boundedProductShareFetch } from './ProductShareProviderPolicy';
 
 const MAX_API_JSON_BYTES = 64 * 1024;
@@ -204,6 +205,14 @@ export class OfficialAccountQrcodeService {
       provisioned = await this.createPermanent(accessToken, message.thirdType, message.thirdId);
     }
 
+    if (message.thirdType === 'reply') {
+      // Do not adopt imported or reused tickets. Only a fresh provider response
+      // can attest issuance, and no external I/O is performed under the SQL gate.
+      if ((await readOfficialAccountCredentials(this.container, this.env)).stamp !== credentials.stamp)
+        throw new ValidateException('公众号账户配置已变化，旧二维码结果不能保存');
+      const origin = replyCodeOrigin(this.env, credentials.appId, message.thirdId, provisioned.ticket);
+      await verifyOrRecordReplyOrigin(this.env, origin, 'record');
+    }
     const result = await withTx(this.container, async (tx) => {
       await this.provisionBarrier(tx);
       const currentCredentials = await readOfficialAccountCredentialsInTx(tx, this.env);

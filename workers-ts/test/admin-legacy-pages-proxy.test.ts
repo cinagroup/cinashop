@@ -26,7 +26,7 @@ const routes = [
   'GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
   'GET /notify/sms/is_login','GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
   'GET /notify/sms/temp','POST /product/copy','POST /product/crawl/save','GET /product/product/get_temp_keys',
-  'GET /app/routine/info','POST /app/routine/download','GET /serve/export_all','GET /serve/export_temp',
+  'GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download','GET /serve/export_all','GET /serve/export_temp',
   'GET /system/refresh_cache/cache','POST /product/product/import_card/file','GET /product/product/import_card',
 ];
 

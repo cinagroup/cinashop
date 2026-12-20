@@ -282,7 +282,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('fbf700edab909bce818e0f3047ebcbd3e71ec5a5e7fd8f1be10881ba01f8f902');
+  expect(sha(prior)).toBe('1b94e873eba9249982a0ec331eab57a12cf08d7110d41a8e83ec142dbc0640f3');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -296,6 +296,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:867,pathVariants:905,registered:905,executable:905,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const replyClient = 'view/admin-ts/src/api/replyCode.ts';
+  expect(current.frontendSources.filter(row => row.file === replyClient)).toStrictEqual([
+    {file:replyClient, sha256:sha(readFileSync(resolve(root,replyClient)))},
+  ]);
+  expect(current.calls.filter(row => row.source === replyClient)).toStrictEqual([
+    {method:'GET',path:'/app/wechat/code_reply/:param',line:21,matchedRoute:'/app/wechat/code_reply/:id',
+      matchedHandler:'AdminLegacyWechatContent.replyCode',source:replyClient,registered:true,availability:'executable'},
+  ]);
+  current.calls = current.calls.filter(row => row.source !== replyClient);
+  current.frontendSources = current.frontendSources.filter(row => row.file !== replyClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key] -= 1;
   expect(current.counts).toStrictEqual({callSites:866,pathVariants:904,registered:904,executable:904,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const smsLogin = current.calls.filter(row => row.source === 'view/admin-ts/src/api/onePassSms.ts' && row.path === '/notify/sms/is_login');

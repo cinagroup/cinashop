@@ -36,7 +36,7 @@
 - 图片、语音仅返回 `media_id` 和 `src`。素材类型、ID、公开路径必须与唯一已导入的永久素材一致。
 - 图文返回首篇的 ID、标题、摘要、封面及链接。要求选中来源为启用的本地图文组且全组成员均符合平台文章范围，快照须与首篇一致。允许由相同文章 ID 生成的站内详情链接。复用[现有微信来源校验](../src/services/admin/AdminLegacyWechatContentService.ts)，写端保留组和成员行锁，读取使用一致快照。
 
-[专项合成 HTTP 测试](../test/admin-legacy-wechat-qrcode-info-http.test.ts)验证编辑回填、实际权限撤销、不同来源拒绝、同一事务只读模式、数据库无变化和异常不泄露。旧入口不查询二维码票据缓存，不生成、刷新或排队，不读取外部服务。第 377 行 `/app/wechat/code_reply/:id` 已确认客户端用于下载回复码，但仍缺旧接口是否申请生成、账号归属及票据可见性的证据，参见[本地内容合同](admin-wechat-content-legacy-contract.md#保留缺项和验证)。
+[专项合成 HTTP 测试](../test/admin-legacy-wechat-qrcode-info-http.test.ts)验证编辑回填、实际权限撤销、不同来源拒绝、同一事务只读模式、数据库无变化和异常不泄露。旧入口不查询二维码票据缓存，不生成、刷新或排队，不读取外部服务。第 377 行 `/app/wechat/code_reply/:id` 已按[回复码合同](admin-wechat-content-legacy-contract.md#回复二维码下载)单独接入。同编号的渠道票据不属于回复，渠道管理权不授予回复码读取权。
 
 ## 保存永久渠道码的文字
 

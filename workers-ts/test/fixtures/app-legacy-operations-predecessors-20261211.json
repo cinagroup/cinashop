@@ -280,6 +280,54 @@
       ]
     },
     {
+      "index": 424,
+      "chunkStart": 416,
+      "chunkEntriesSha256": "9e38bac80f4787e0e5c4ff60d51f158ffde5fd712bf3f82f439b8b1fd6fede1b",
+      "file": "view/admin-ts/src/pages/content/WechatContent.vue",
+      "current": {
+        "bytes": 27583,
+        "sha256": "6fa9c292515988419fc12f6b73b2456dd695628fbd49188d4176821ac2fcb1c8",
+        "gitBlobSha1": "6ad3a60425e4ddf4a991d5dd9450cab04bbb9949"
+      },
+      "predecessor": {
+        "bytes": 26200,
+        "sha256": "78bc6987f0795a6d3d769f250723d07177d5e83462814a52ced8a387b006ad67",
+        "gitBlobSha1": "ae886aa2eda1c8f13bcdf354b3ae8e5385f057d4"
+      },
+      "inverseEdits": [
+        {
+          "offset": 3419,
+          "afterBytes": 126,
+          "beforeUtf8": "                <el-button link type=\"primary\" @click=\"openReplyCode(row)\">二维码</el-button>\n"
+        },
+        {
+          "offset": 10216,
+          "afterBytes": 197,
+          "beforeUtf8": "        <el-alert v-else title=\"二维码正在队列中生成，可关闭窗口后稍后查看或再次提交。\" type=\"warning\" :closable=\"false\" show-icon />\n"
+        },
+        {
+          "offset": 10476,
+          "afterBytes": 138,
+          "beforeUtf8": "        <small>生成操作不会在页面请求内直连微信接口；队列任务可安全重试。</small>\n"
+        },
+        {
+          "offset": 10627,
+          "afterBytes": 385,
+          "beforeUtf8": "      <template #footer><el-button @click=\"replyCodeDialog = false\">关闭</el-button><el-button type=\"primary\" :loading=\"replyCodeLoading\" @click=\"provisionReplyCode\">{{ replyCode.status === \"ready\" ? \"重新检查\" : \"重试生成\" }}</el-button></template>\n"
+        },
+        {
+          "offset": 13159,
+          "afterBytes": 222,
+          "beforeUtf8": "import { computed, onMounted, reactive, ref } from \"vue\";\n"
+        },
+        {
+          "offset": 19764,
+          "afterBytes": 2156,
+          "beforeUtf8": "async function openReplyCode(row: WechatReplyItem) { replyCodeId.value = row.id; replyCodeKey.value = row.key; Object.assign(replyCode, { status: \"pending\", url: \"\" }); replyCodeDialog.value = true; replyCodeLoading.value = true; try { const current = await apiWechatReplyCodeStatus(row.id); Object.assign(replyCode, current); if (current.status !== \"ready\") Object.assign(replyCode, await apiWechatReplyCodeProvision(row.id)); } catch (error) { ElMessage.error((error as Error).message || \"加载回复二维码失败\"); } finally { replyCodeLoading.value = false; } }\nasync function provisionReplyCode() { if (!replyCodeId.value) return; replyCodeLoading.value = true; try { const result = replyCode.status === \"ready\" ? await apiWechatReplyCodeStatus(replyCodeId.value) : await apiWechatReplyCodeProvision(replyCodeId.value); Object.assign(replyCode, result); ElMessage.success(result.status === \"ready\" ? \"二维码已就绪\" : result.queued ? \"生成任务已提交\" : \"任务暂未入队，请稍后重试\"); } catch (error) { ElMessage.error((error as Error).message || \"提交生成任务失败\"); } finally { replyCodeLoading.value = false; } }\n"
+        }
+      ]
+    },
+    {
       "index": 493,
       "chunkStart": 480,
       "chunkEntriesSha256": "fb3bd02d1e5df8d40befa17d8fcbd26dd9911c1bc79f6d6874f3580f3a5088f6",
@@ -4867,6 +4915,34 @@
           "offset": 37370,
           "afterBytes": 71,
           "beforeUtf8": "          if(!enabled(configValue(currentConfig,{actorType:'customer',actorId:job.actorId,serviceId:job.actorServiceId},'open')))\n"
+        }
+      ]
+    },
+    {
+      "index": 3753,
+      "chunkStart": 3744,
+      "chunkEntriesSha256": "7a390c5839e4e682a4a8ad6bf06642eb33482445bb7408ae3d576ca7eeef45f7",
+      "file": "workers-ts/src/services/wechat/OfficialAccountQrcodeService.ts",
+      "current": {
+        "bytes": 18347,
+        "sha256": "e441e36b984a65a1242e09980e030fdfd3eac4e783062a1df433924a3214a45d",
+        "gitBlobSha1": "ddc13dcbce5b7856720f227622a56893b5a1cdf2"
+      },
+      "predecessor": {
+        "bytes": 17677,
+        "sha256": "6fb663b0c1c3c512a1c3de7d4897bc498aaed351ca6dc5e76a093a26daeb2ea6",
+        "gitBlobSha1": "eee0cedae78788aad459e2b4cbbb93577ce4f074"
+      },
+      "inverseEdits": [
+        {
+          "offset": 660,
+          "afterBytes": 80,
+          "beforeUtf8": ""
+        },
+        {
+          "offset": 10262,
+          "afterBytes": 590,
+          "beforeUtf8": ""
         }
       ]
     },
