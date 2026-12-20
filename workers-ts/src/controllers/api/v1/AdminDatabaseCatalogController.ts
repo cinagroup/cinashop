@@ -6,8 +6,10 @@ import type { DbClient } from '@/lib/di';
 import * as models from '@/models/schema';
 import { loadAdminAuthorityReadActor } from '@/services/admin/AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from '@/services/admin/AdminLegacyProductReadAuthority';
-import { assertConfirmedGet } from '@/middleware/private-confirmed-admin-get';
-import { confirmBackup, validBackupSelection } from '../../../../../view/common/backupDownload';
+import { legacyWriteBody } from '@/middleware/private-exact-admin-write';
+import { eraseBackup } from '@/services/admin/AdminBackupErase';
+import { assertAdminConfirmation, assertConfirmedGet } from '@/middleware/private-confirmed-admin-get';
+import { confirmErase, type BackupSelection, confirmBackup, validBackupSelection } from '../../../../../view/common/backupDownload';
 import { downloadBackup } from '@/services/admin/AdminBackupDownload';
 import { databaseBackupFiles } from '@/services/admin/AdminDatabaseBackups';
 import { adminReadSnapshot } from '@/services/admin/AdminReadSnapshot';
@@ -116,4 +118,16 @@ export async function download(c:C) {
   c.header('Content-Disposition','attachment; filename="'+file.name+'.age"');
   c.header('X-Backup-SHA256',result.sha256);
   return c.body(result.bytes);
+}
+
+export async function erase(c:C) {
+  const body = await legacyWriteBody(c.req.raw,512);
+  const file = body as BackupSelection;
+  if (Object.keys(body).length !== 3 || !validBackupSelection(file)
+    || ['range','x-admin-id','x-supplier-id','x-merchant-id','x-tenant-id','x-store-id',
+      'x-method-override','x-http-method-override','x-original-method','x-http-method']
+      .some(key=>c.req.raw.headers.has(key))) throw new ValidateException('备份擦除请求无效');
+  assertAdminConfirmation(c.req.raw,'X-Admin-Confirmed',confirmErase(file));
+  const actor = {id:c.get('adminId') ?? 0,authVersion:c.get('socketAuthVersion') ?? '',expiresAt:c.get('socketTokenExp') ?? 0};
+  return jsonOk(c,await eraseBackup(c.get('container'),actor,c.env,file));
 }

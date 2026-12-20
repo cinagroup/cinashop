@@ -26,10 +26,17 @@
             <el-button link type="primary" :disabled="loading || !validBackupSelection(row)" @click="saveVolume(row)">下载分卷</el-button>
           </template>
         </el-table-column>
+        <el-table-column v-if="mayEraseBackup()" label="已批准删除" width="130">
+          <template #default="{ row }">
+            <el-button link type="danger" :disabled="loading || !validBackupSelection(row)" @click="eraseVolume(row)">擦除分卷</el-button>
+          </template>
+        </el-table-column>
       </el-table>
       <el-pagination v-if="backups.length > 50" v-model:current-page="page" :page-size="50" :total="backups.length" layout="prev, pager, next" />
       <p>目录未校验备份内容或可恢复性。</p>
       <p v-if="mayDownloadBackup()">仅可下载单独获批的加密分卷，每份授权限用一次，最大 16 MiB。</p>
+      <p v-if="mayEraseBackup()">擦除会永久清空单个分卷的内容，保留空标记。缺少分卷可能导致整份备份无法恢复。</p>
+      <p v-if="eraseError" role="alert">{{ eraseError }}</p>
       <p v-if="downloadError" role="alert">{{ downloadError }}</p>
     </template>
     <el-table v-else-if="selected" :data="fields" row-key="field" border>
@@ -63,6 +70,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { databaseTables, databaseFields, type DatabaseTable, type DatabaseField } from '@/api/databaseCatalog';
 import { getAdminSession, getToken } from '@/utils/auth';
+import { eraseBackup, mayEraseBackup } from '@/api/backupErase';
 import { downloadBackup, mayDownloadBackup } from '@/api/backupDownload';
 import { validBackupSelection } from '../../../common/backupDownload';
 import { databaseBackups, type BackupFile } from '@/api/databaseBackups';
@@ -110,7 +118,34 @@ async function saveVolume(row:BackupFile) {
     }
   }
 }
+const eraseError = ref('');
+async function eraseVolume(row:BackupFile) {
+  if (loading.value || !mayEraseBackup() || !backups.value.includes(row) || !validBackupSelection(row)) return;
+  const token = getToken(), session = localStorage.getItem('admin_session');
+  const active = () => token === getToken() && session === localStorage.getItem('admin_session') && mayEraseBackup();
+  const prompt = '永久清空 ' + row.name + '（' + row.size + ' 字节）可能导致整份备份无法恢复。请输入完整文件名确认。';
+  if (window.prompt(prompt) !== row.name || !active()) return;
+  const current = new AbortController();
+  pending = current;
+  loading.value = true;
+  eraseError.value = downloadError.value = '';
+  try {
+    await eraseBackup(row,current.signal);
+    if (pending !== current || !active()) return;
+    backups.value = backups.value.filter(item => item.name !== row.name);
+    page.value = Math.min(page.value,Math.max(1,Math.ceil(backups.value.length/50)));
+  } catch {
+    if (pending === current) eraseError.value = '无法确认擦除结果，请刷新目录并核对归档和审计回执。';
+  } finally {
+    if (pending === current) {
+      pending = undefined;
+      loading.value = false;
+      if (!active()) back();
+    }
+  }
+}
 function back() {
+  eraseError.value = '';
   downloadError.value = '';
   pending?.abort();
   pending = undefined;

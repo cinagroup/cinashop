@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('453b879609a4d1a74570cbc3f220d641f23a1b7372ed181f95868f956af930c7');
+  expect(sha(prior)).toBe('8660f646d90af6991ef84cb0fc32dfbed57081caa2791bb948897316e94f03a6');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,19 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:898,pathVariants:936,registered:936,executable:936,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const eraseFile='view/admin-ts/src/api/backupErase.ts';
+  expect(current.frontendSources.filter(row=>row.file===eraseFile)).toStrictEqual([
+    {file:eraseFile,sha256:sha(readFileSync(resolve(root,eraseFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===eraseFile)).toStrictEqual([
+    {line:21,method:'DELETE',source:eraseFile,path:'/system/backup/del_file',matchedHandler:'AdminDatabaseCatalog.erase',
+      matchedRoute:'/system/backup/del_file',registered:true,availability:'executable'},
+  ]);
+  current.calls=current.calls.filter(row=>row.source!==eraseFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==eraseFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:897,pathVariants:935,registered:935,executable:935,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const followerFile='view/admin-ts/src/api/wechatFollowerSync.ts';

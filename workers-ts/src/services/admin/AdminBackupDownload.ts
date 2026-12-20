@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import type { Env } from '@/env';
 import type { Container, DbClient } from '@/lib/di';
@@ -9,7 +8,7 @@ import { loadAdminAuthorityLiveActor, loadAdminAuthorityReadActor, withAdminAuth
   type AdminAuthorityActor, type AdminAuthorityLiveActor, adminAuthorityWriteError } from './AdminAuthorityWriteService';
 import { assertAdminLegacyProductReadDeadline } from './AdminLegacyProductReadAuthority';
 import { recordLegacyMutation } from './AdminLegacyMutationLog';
-import { parseLevelActivationJson } from './AdminLevelActivationInput';
+import { verifiedVolume, volumeApproval } from './AdminBackupVolume';
 import { adminReadSnapshot } from './AdminReadSnapshot';
 
 const permission = 'database_backup_download.manage';
@@ -29,53 +28,7 @@ function authorize(live:AdminAuthorityLiveActor) {
 // The archive operator, independently of the Admin role editor, approves one
 // pre-encrypted volume and one recipient. No decryption keys live here.
 function approval(env:ExportEnv, actor:AdminAuthorityActor, file:BackupSelection) {
-  const raw = env.DATABASE_BACKUP_EXPORT;
-  if (!raw || typeof raw !== 'string' || raw.length > 1024) throw unavailable();
-  let value: unknown;
-  try { value = parseLevelActivationJson(raw); } catch { throw unavailable(); }
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 8) throw unavailable();
-  const {id,admin_id,name,size,uploaded_at,sha256,issued_at,expires_at} = value as Record<string,unknown>;
-  if (typeof id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(id)
-    || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(sha256)
-    || typeof issued_at !== 'number' || typeof expires_at !== 'number'
-    || !Number.isSafeInteger(issued_at) || !Number.isSafeInteger(expires_at) || expires_at-issued_at > 900) throw unavailable();
-  const now = Math.floor(Date.now()/1000);
-  if (admin_id !== actor.id || name !== file.name || size !== file.size || uploaded_at !== file.uploaded_at
-    || issued_at < file.uploaded_at || now < issued_at || now >= expires_at) throw denied();
-  return {id,sha256,raw};
-}
-
-async function readVolume(bucket:Pick<R2Bucket,'get'>, file:BackupSelection, sha256:string, signal:AbortSignal) {
-  const key = 'database-backups/' + file.name;
-  const result = await bucket.get(key);
-  if (!result) throw unavailable();
-  const reader = result.body.getReader();
-  const cancel = () => { void reader.cancel().catch(()=>undefined); };
-  signal.addEventListener('abort',cancel,{once:true});
-  try {
-    if (signal.aborted || result.key !== key || result.size !== file.size || result.range
-      || Math.floor(result.uploaded.getTime()/1000) !== file.uploaded_at) throw unavailable();
-    const bytes = new Uint8Array(file.size);
-    let offset = 0;
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      if (!chunk.value.byteLength || chunk.value.byteLength > file.size-offset) throw unavailable();
-      bytes.set(chunk.value,offset);
-      offset += chunk.value.byteLength;
-    }
-    // Catch accidental plaintext. The trusted digest binds the actual file,
-    // the format marker alone cannot establish encryption or the recipient.
-    if (signal.aborted || offset !== file.size || !new TextDecoder().decode(bytes.subarray(0,32)).startsWith('age-encryption.org/v1\n-> ')
-      || createHash('sha256').update(bytes).digest('hex') !== sha256) throw unavailable();
-    return bytes;
-  } catch {
-    cancel();
-    throw unavailable();
-  } finally {
-    signal.removeEventListener('abort',cancel);
-    reader.releaseLock();
-  }
+  return volumeApproval(env.DATABASE_BACKUP_EXPORT,actor.id,file,'export');
 }
 
 export async function downloadBackup(container:Container,actor:AdminAuthorityActor,env:ExportEnv,file:BackupSelection) {
@@ -93,15 +46,7 @@ export async function downloadBackup(container:Container,actor:AdminAuthorityAct
   const bucket = env.DATABASE_BACKUPS;
   if (!bucket || typeof bucket.get !== 'function' || bucket === env.ASSETS_BUCKET
     || bucket === env.ROUTINE_SOURCE_PACKAGES) throw unavailable();
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let bytes: Uint8Array<ArrayBuffer>;
-  try {
-    bytes = await Promise.race([readVolume(bucket,file,grant.sha256,controller.signal),new Promise<never>((_,reject)=>{
-      timer = setTimeout(()=>{controller.abort();reject(unavailable());},15000);
-    })]);
-  } catch { throw unavailable(); }
-  finally { clearTimeout(timer); }
+  const {bytes} = await verifiedVolume(bucket,file,grant.sha256);
 
   // The shared Admin write gate serializes final authorization and consumption.
   // A disconnected response still consumes the grant after commit.

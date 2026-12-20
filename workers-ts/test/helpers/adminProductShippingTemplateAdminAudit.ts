@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 932617, sha256: '62162b7348ee2aad2ea0378aa6f6f5d7a94502ea8e68945333e0bd34a329a58d',
-    gitBlobSha1: '969b54b17c0014e47b4c15fcd7c25cc592c18ad6',
+    bytes: 933281, sha256: '3e3a7c1da99aee2e7ae7808ceade06cc290c886a2938c6f8145ac1332c51c8cb',
+    gitBlobSha1: '79085360e38dac1660d48d132abc60599299a217',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const eraseClient = 'view/admin-ts/src/api/backupErase.ts';
+  const eraseCalls = report.calls.filter(row=>row.source===eraseClient);
+  if (report.frontendSources.filter(row=>row.file===eraseClient).length!==1 || eraseCalls.length!==1
+    || eraseCalls[0].availability!=='executable' || eraseCalls[0].method!=='DELETE'
+    || eraseCalls[0].path!=='/system/backup/del_file' || eraseCalls[0].matchedHandler!=='AdminDatabaseCatalog.erase')
+    throw Error('Admin backup erasure calls differ');
+  report.calls=report.calls.filter(row=>row.source!==eraseClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==eraseClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const followerClient = 'view/admin-ts/src/api/wechatFollowerSync.ts';
   const followerCalls = report.calls.filter(row=>row.source===followerClient);
   if (report.frontendSources.filter(row=>row.file===followerClient).length!==1 || followerCalls.length!==1

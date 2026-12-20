@@ -165,8 +165,8 @@ it('reads all archive pages, sorts equal timestamps, and never fetches a backup 
     {name:newest,size:1024,uploaded_at:1770000001}, {name:first,size:1024,uploaded_at:1770000000},
     {name:second,size:1024,uploaded_at:1770000000},
   ]}});
-  expect(list.mock.calls).toStrictEqual([[{prefix:'database-backups/',limit:500}],
-    [{prefix:'database-backups/',limit:500,cursor:'PRIVATE-CURSOR'}]]);
+  expect(list.mock.calls).toStrictEqual([[{prefix:'database-backups/',limit:500,include:['customMetadata']}],
+    [{prefix:'database-backups/',limit:500,include:['customMetadata'],cursor:'PRIVATE-CURSOR'}]]);
   expect(body).not.toHaveBeenCalled();
 });
 

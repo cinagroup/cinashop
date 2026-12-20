@@ -453,6 +453,10 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[1881]).toContain("Route::put('config/storage/status/:id', 'v1.system.config.SystemStorage/status')");
   expect(routes.admin.filter(row=>row.method==='PUT' && row.path==='/adminapi/setting/config/storage/status/:id'))
     .toMatchObject([{line:1882,target:'v1.system.config.SystemStorage/status'}]);
+  expect(lines[2137].trim()).toBe("Route::delete('backup/del_file', 'v1.system.SystemDatabackup/delFile')->option(['real_name' => '删除数据库备份记录']);");
+  expect(routes.admin.find(row => row.method === 'DELETE' && row.path === '/adminapi/system/backup/del_file'))
+    .toMatchObject({line:2138,target:'v1.system.SystemDatabackup/delFile'});
+  expect(snapshot.surfaces.admin.addedExecutable['DELETE /adminapi/system/backup/del_file']).toBe('AdminDatabaseCatalog.erase');
   expect(lines[2143].trim()).toBe("Route::get('refresh_cache/cache', 'v1.system.log.Clear/refresh_cache')->option(['real_name' => '清除系统缓存']);");
   expect(routes.admin.find(row => row.method === 'GET' && row.path === '/adminapi/setting/city/clean_cache'))
     .toMatchObject({line:1806, target:'v1.other.CityArea/clean_cache'});

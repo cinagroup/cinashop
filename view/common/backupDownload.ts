@@ -13,3 +13,7 @@ export function validBackupSelection(row: BackupSelection) {
 export function confirmBackup(row: BackupSelection) {
   return ['download-backup',row.name,row.size,row.uploaded_at].join(':');
 }
+
+export function confirmErase(row: BackupSelection) {
+  return ['erase-backup',row.name,row.size,row.uploaded_at].join(':');
+}

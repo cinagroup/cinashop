@@ -383,6 +383,7 @@ adminapiRoutes.get("/extract/notifications/socket", adminAuth, (c) => upgradeSta
 adminapiRoutes.get("/system/file", privateExactAdminRead, adminAuth, AdminFileSnapshot.list);
 adminapiRoutes.get("/system/refresh_cache/cache", AdminSystemCache.confirm, adminAuth, AdminSystemCache.clear);
 adminapiRoutes.get("/system/backup", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.list);
+adminapiRoutes.delete("/system/backup/del_file", privateExactAdminWrite, adminAuth, AdminDatabaseCatalog.erase);
 adminapiRoutes.get("/backup/download", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.download);
 adminapiRoutes.get("/system/backup/file_list", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.files);
 adminapiRoutes.get("/system/backup/read", privateExactAdminRead, adminAuth, AdminDatabaseCatalog.detail);

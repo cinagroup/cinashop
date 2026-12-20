@@ -59,7 +59,7 @@
 
 ## 系统运行及附件原有 24 项，剩余 13 项
 
-- **服务器与数据库原有 9 项，剩余 5 项**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，其余五项待补。2126–2140 的 `system/backup` 含列表、结构、优化、修复、备份、文件、删除与导入。[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)与当前业务素材和数据库驱动的用途不同，缺运行主体、文件范围、恢复和授权合同。
+- **服务器与数据库原有 9 项，剩余 4 项**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。2126–2140 的 `system/backup` 仍缺优化、修复、创建备份与导入。[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)与当前业务素材和数据库驱动的用途不同，缺运行主体、文件范围、恢复和授权合同。
 - **维护及库存原有 5 项，剩余 4 项**。第 162 批接入[系统缓存清理](#系统缓存清理)。2142–2150 的 `system/clear/:type`、`refresh_cache/log`、`replace_site_url`、`hot_product_stock` 涉及分类清理、域名替换及营销库存预热。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。
 - **定时任务 4 项**。2157–2165 的 `system/timer` 删除、开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。

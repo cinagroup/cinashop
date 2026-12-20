@@ -42,3 +42,14 @@
 - 只按固定前缀和时间戳格式的文件名从 `DATABASE_BACKUPS` 取一次对象，不能与素材或小程序源码包共用绑定。还须由配置方核实实际桶不同。限 128 字节至 16 MiB、15 秒。拒绝分段对象、长度不符、时间不符、错误格式标志或摘要不符。age 文件头用于排除误放的明文，单凭文件头不能验证加密内容和接收人。完整校验通过后才可能返回附件。
 - 读取存储时不占用 SQL 事务。最终在管理员写锁内复核角色、会话和审批，检查并写入唯一审批编号的 `system_log` 回执。只记管理员、审批编号、摘要及字节数等操作信息。审批期内必须保留该回执。审计失败回滚，未发放文件。成功提交即消耗授权，客户端中断也不能凭原审批重试，需先核对记录。返回禁止缓存的 `application/octet-stream` 附件，文件名追加 `.age`，并带 `X-Backup-SHA256`。浏览器核验摘要及登录会话后才保存。
 - [隔离测试](../test/admin-backup-download-http.test.ts)使用合成 JWT、PGlite、内存字节流和实际后台组件，检查权限、审批替换、并发、异常流、审计回滚和客户端响应变更。没有读取真实备份或验证恢复能力。
+
+## 擦除已批准的加密分卷
+
+[旧路由第 2138 行](../audit/legacy-route-authority.json)将 DELETE `/adminapi/system/backup/del_file` 交给 SystemDatabackup/delFile，说明为删除数据库备份记录。已签入的 system.js 未找到 del_file，缺少旧方法体、输入及响应样本。以下是 Worker 的适配合同。没有接触真实归档或开通删除权限。
+
+- [后台目录](../../view/admin-ts/src/components/DatabaseCatalog.vue)须选择单个分卷并输入完整文件名。[调用端](../../view/admin-ts/src/api/backupErase.ts)经同源代理提交最多 512 字节的 JSON 对象，仅含 `name,size,uploaded_at`，同时发送 `X-Admin-Confirmed: erase-backup:文件名:字节数:上传秒数`。不接受查询参数、重复字段、额外键、身份或方法覆盖、跨站请求及预取。成功时在 data 返回原三个字段和 `erased:true`。当前会话及返回分卷均匹配才移除该行。
+- [处理器](../src/controllers/api/v1/AdminDatabaseCatalogController.ts)要求平台账号，普通管理员须同时持有 `system.view`、`database_catalog.view`、`database_backups.view`、`database_backup_erase.manage`。数字菜单与下载授权不能代授。所有账号另需归档方独立签发的 `DATABASE_BACKUP_ERASE`。严格沿用上节审批的八个字段，另须 `action` 为 `erase-volume` 及 `version` 为 R2 读取的版本标识。审批编号每次新生成，最长 900 秒。下载审批不能直接使用。归档方须先核实保留期、合法保全要求、其他可恢复副本和分卷依赖，按不可复用键归档。未配置即拒绝。
+- [擦除服务](../src/services/admin/AdminBackupErase.ts)在 R2 访问前后复核身份、会话、角色及审批。[共享读取](../src/services/admin/AdminBackupVolume.ts)校验单卷的固定键、时间、128 字节至 16 MiB 大小、加密格式标志及 SHA-256，擦除另核对版本并限单段 ETag。只使用独立私有桶。管理端收不到文件内容、版本、ETag 或摘要。
+- [R2 Worker 接口](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)支持 put 的 onlyIf 条件。用读取到的 ETag 做 etagMatches，原子覆盖为带审批编号的零字节标记，清除当前对象内容。没有无条件删除或后续清理键的操作。标记保留在桶中，仍计入目录扫描上限。只隐藏有效标记，异常空文件、重键和标记冲突会阻止展示整个目录。条件写比较 ETag，不能区分校验后使用相同 ETag 重建的版本，故不可复用键是启用前提。此操作不涉及其他副本、底层物理介质擦除和全量恢复验证。
+- 写入前在管理员写锁中提交一次性 `backup_erase` 意向回执，记录审批号、管理员、字节数及摘要。回执必须在审批有效期内保留。审批消耗后才发出条件写。条件失败返回业务 409。存储确认后另记完成回执。存储操作不占用数据库锁，两个系统没有共同事务。超时、断连、完成回执写入失败均可能已经清空原卷，需人工核对标记和回执，禁止自动重试。审批的授权时点为意向提交，之后的撤权无法撤回已经提交的操作。
+- [合成 HTTP 测试](../test/admin-backup-erase-http.test.ts)覆盖角色、审批、分卷完整性、目录标记、同名替换、并发抢占、存储结果不明、审计失败及真实 Vue 组件和 Axios 调用。使用隔离 PGlite 与内存存储替身，未验证托管 PG16、多连接并发或真实 R2。

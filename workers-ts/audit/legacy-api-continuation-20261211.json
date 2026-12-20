@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "a0e225ac602d6d997e05e2768af1e7afc61a271ea72675f2ced1149645000286",
+  "adminRoutesSha256": "88dfa327f4b6c533ee2b1b17f1ca79223693a3ecad14b3bcca7882d5d41ab8ee",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3731,
-    "matched": 1774,
-    "executableMatched": 1753,
+    "ts": 3732,
+    "matched": 1775,
+    "executableMatched": 1754,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 114
+    "actionableMissing": 113
   },
   "adminClient": {
-    "callSites": 897,
-    "pathVariants": 935,
-    "registered": 935,
-    "executable": 935,
+    "callSites": 898,
+    "pathVariants": 936,
+    "registered": 936,
+    "executable": 936,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1790,
-        "matched": 1053,
-        "executableMatched": 1038,
+        "ts": 1791,
+        "matched": 1054,
+        "executableMatched": 1039,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 100
+        "actionableMissing": 99
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -148,6 +148,7 @@
         "DELETE /adminapi/setting/usermenu_data/:id": "AdminUserMenuGroup.remove",
         "DELETE /adminapi/store/store/del/:id": "AdminLegacyPickupStore.recycle",
         "DELETE /adminapi/supplier/order/del/:id": "AdminLegacyOrderDeletion.removeSupplier",
+        "DELETE /adminapi/system/backup/del_file": "AdminDatabaseCatalog.erase",
         "DELETE /adminapi/system/form/del/:id": "AdminLegacySystemForm.remove",
         "DELETE /adminapi/user/del_level/:id": "AdminLegacyUserLevelGrant.remove",
         "DELETE /adminapi/user/member_ship/delete/:id": "AdminLegacyMembership.removePlan",
@@ -716,7 +717,6 @@
         "DELETE /adminapi/finance/recharge/:id",
         "DELETE /adminapi/order/delivery_order/:id",
         "DELETE /adminapi/product/product/thorough/:id",
-        "DELETE /adminapi/system/backup/del_file",
         "DELETE /adminapi/user/user/:id",
         "DELETE /adminapi/user/user_level/delete_task/:id",
         "DELETE /adminapi/work/group_template_chat/:id",
@@ -871,8 +871,25 @@
           "GET /adminapi/agent/promoter/mode/:type",
           "POST /adminapi/product/import_erp_product"
         ],
+        "admin-pending-common-evidence.md": [
+          "GET /adminapi/auth",
+          "GET /adminapi/check_auth",
+          "GET /adminapi/crmeb_copyright",
+          "GET /adminapi/crmeb_order/:orderId",
+          "GET /adminapi/crmeb_product",
+          "GET /adminapi/crmeb_verify",
+          "GET /adminapi/download",
+          "GET /adminapi/index",
+          "GET /adminapi/r",
+          "POST /adminapi/auth_apply",
+          "POST /adminapi/copyright",
+          "POST /adminapi/crmeb_login",
+          "POST /adminapi/crmeb_order",
+          "POST /adminapi/crmeb_pay",
+          "POST /adminapi/work/channel/code",
+          "POST /adminapi/work/group_template_chat"
+        ],
         "admin-pending-integration-evidence.md": [
-          "DELETE /adminapi/system/backup/del_file",
           "GET /adminapi/notify/sms/logout",
           "GET /adminapi/notify/sms/price",
           "GET /adminapi/notify/sms/public_temp",
@@ -907,24 +924,6 @@
           "PUT /adminapi/system/backup/backup",
           "PUT /adminapi/system/backup/optimize",
           "PUT /adminapi/system/backup/repair"
-        ],
-        "admin-pending-common-evidence.md": [
-          "GET /adminapi/auth",
-          "GET /adminapi/check_auth",
-          "GET /adminapi/crmeb_copyright",
-          "GET /adminapi/crmeb_order/:orderId",
-          "GET /adminapi/crmeb_product",
-          "GET /adminapi/crmeb_verify",
-          "GET /adminapi/download",
-          "GET /adminapi/index",
-          "GET /adminapi/r",
-          "POST /adminapi/auth_apply",
-          "POST /adminapi/copyright",
-          "POST /adminapi/crmeb_login",
-          "POST /adminapi/crmeb_order",
-          "POST /adminapi/crmeb_pay",
-          "POST /adminapi/work/channel/code",
-          "POST /adminapi/work/group_template_chat"
         ],
         "admin-finance-and-point-form-evidence.md": [
           "GET /adminapi/finance/extract/:id/edit",
