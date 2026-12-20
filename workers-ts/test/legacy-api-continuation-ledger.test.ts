@@ -525,6 +525,13 @@ it('checks the original action labels against the archived Admin source as well 
   expect(script.split('\n').slice(603,611).map(line=>line.trim())).toEqual([
     '* @description 清除数据-预热营销商品库存','*/','export function hotProductStock() {','return request({',
     'url: `system/hot_product_stock`,',"method: 'post'",'});','}']);
+  const shelfPath='/adminapi/system/timer/set_show/:id/:is_show';
+  expect(lines[2158]).toContain("Route::get('timer/set_show/:id/:is_show', 'v1.system.SystemTimer/set_show')");
+  expect(script.split('\n').slice(629,634).map(line=>line.trim())).toEqual([
+    'export function showTimer(id, is_open) {','return request({','url: `system/timer/set_show/${id}/${is_open}`','});','}']);
+  expect(routes.admin.filter(row=>row.method==='GET' && row.path===shelfPath))
+    .toMatchObject([{line:2159,target:'v1.system.SystemTimer/set_show'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['GET '+shelfPath]).toBe('AdminShelfTimer.setOpen');
   const warmPath='/adminapi/system/hot_product_stock';
   expect(lines[2149]).toContain("Route::post('hot_product_stock', 'v1.system.SystemClearData/hotProductStock')");
   expect(routes.admin.filter(row=>row.method==='POST' && row.path===warmPath))

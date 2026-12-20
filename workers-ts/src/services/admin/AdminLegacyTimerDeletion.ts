@@ -1,3 +1,4 @@
+import { shelfTimerInstalled } from '@/services/product/ProductShelfTimer';
 import { catalogReceipt, catalogRoutineReady } from './AdminLegacyCatalogMutation';
 import { createHmac } from 'node:crypto';
 import { sql } from 'drizzle-orm';
@@ -32,6 +33,10 @@ async function target(tx:DbClient,id:number) {
   const [row]=rows;
   if(rows.length!==1 || typeof row.name!=='string' || !row.name.trim() || typeof row.mark!=='string'
     || !/^[A-Za-z0-9_.:-]{1,50}$/u.test(row.mark)) throw conflict();
+  if (row.mark==='auto_show' && await shelfTimerInstalled(tx)) {
+    const [binding]=await tx.execute(sql`SELECT timer IS NULL AS independent FROM ONLY cinashop_shelf_timer.binding WHERE singleton`);
+    if (binding?.independent!==true) throw conflict();
+  }
   return row;
 }
 

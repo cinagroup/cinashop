@@ -57,11 +57,11 @@
 | `setting/notification`，2 | 2001、2003 的 save 和 set_status。[通知目录](admin-legacy-notification-catalog.md)区分会员、平台及重复 mark。还需渠道编号、允许字段、外部模板和企业微信编辑合同。 |
 | `setting/system_out`，9 | 2015–2036 的账号增改、启停、删除、推送配置、URL 测试、接口保存、重命名及删除。[现有目录](admin-legacy-out-read.md)只投影安全字段。缺账号凭据签发和撤销、并发控制、外呼限制和接口写授权。 |
 
-## 系统运行及附件原有 24 项，剩余 4 项
+## 系统运行及附件原有 24 项，剩余 3 项
 
 - **服务器与数据库原有 9 项，现已接入**。第 148 批已接入[数据表目录和表结构](admin-database-catalog.md)两项，第 151 批接入 2118 的[文件校验历史列表](#历史文件校验快照)。第 159 批接入 2136 的[备份文件目录](admin-database-catalog.md#备份文件目录)，第 187 批接入第 2138 行的[单卷擦除](admin-database-catalog.md#擦除已批准的加密分卷)。第 192 批接入[单表优化和索引修复](admin-database-catalog.md#单表优化和索引修复)，独立审批，仅支持受限 PostgreSQL 表。第 193 批接入 2134、2140 的[单表备份与恢复](admin-database-catalog.md#单表备份与恢复)。限批准的 PostgreSQL 内容及目录表，无法导入历史 SQL 或多卷文件，仍需适配[旧维护页](../scripts/admin-system-frontend-parity-audit.ts#L137)。
 - **维护及库存原有 5 项，剩余 1 项**。第 162 批接入[系统缓存清理](#系统缓存清理)，第 196 批接入[旧平台操作日志清理](#旧平台操作日志清理)，第 197 批接入[替换平台旧上传资源域名](#替换平台旧上传资源域名)。第 218 批接入[营销商品库存预热](#营销商品库存预热)。2142 的 `system/clear/:type` 涉及分类清理。[系统调查](../scripts/admin-system-frontend-parity-audit.ts#L112)未给出当前数据范围、缓存命名空间、并发或恢复流程。不能直接清理新日志或重写库存。第 211 批又核对了[库存预热调用与实际缓存用途](#库存预热与定时任务调用复核)。
-- **定时任务原有 4 项，剩余 3 项**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。2159–2165 的 `system/timer` 开关、保存和修改只有[导入目录](../src/services/system/LegacyRuntimeCatalogService.ts)和[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。旧开关不控制 Worker 定时器或队列，当前没有等价执行器。已核对[旧调用的状态参数和保存方法](#库存预热与定时任务调用复核)。
+- **定时任务原有 4 项，剩余 2 项**。第 200 批已接入[关闭的旧定时任务删除](#关闭的旧定时任务删除)。第 225 批接入[商品自动上下架开关](#商品自动上下架开关)。[旧调用](#库存预热与定时任务调用复核)尚缺保存与修改的可写字段、校验和生效规则。其他任务仍遵循[历史查看合同](../scripts/admin-system-frontend-parity-audit.ts#L167)。
 - **扫码和外部上传原有 5 项，现已接入**。第 137 批接入[后台扫码上传图片](admin-legacy-scan-upload.md)，包括第 56、679、681 和 683 行的手机上传、签发、撤销与按批次列图。第 138 批接入第 685 行[网络图片导入](admin-legacy-scan-upload.md#网络图片导入)，仅允许独立配置的公开图片站点。
 - **附件移动 1 项，已接入**。664 的 `GET file/file/move` 目标为 move。已注册的 `PUT file/file/do_move` 使用 images 或 ids 和 pid 执行变更。初查缺 GET 的目标及入参。第一百零二批核对已签入路由原文，确认是[图片移动表单](admin-legacy-directory-contract.md#移动图片分类表单)，按现有移动提交字段接入。[附件控制器](../src/controllers/system/AttachmentController.ts#L186)不能证明 GET 可以写入。
 
@@ -194,7 +194,7 @@
 
 [已签入的 system.js](../audit/config-class-author-source-binding-20261025.json)第 608 行确认 `hotProductStock()` 无参数 POST，注释指定预热营销商品库存。[当前库存变动处理](../src/services/product/ProductStockEffects.ts#L27)列出普通商品详情和 SKU 的旧键，只在变动后清除。这里没有可核对的营销库存缓存读取者、活动与规格的键格式、过期或版本规则。写入这些旧键有覆盖现值的风险。第 218 批按当前库存读取端的存储方式接入预热。
 
-同一份旧调用第 632 行将 `is_open` 传给开关路径的 `:is_show`，第 654、668 行对保存和更新透传 POST data，未列出可写字段及周期约束。[当前目录](../src/services/system/LegacyRuntimeCatalogService.ts#L292)明确区分历史状态和独立运行的 Worker，多个旧标识没有对应执行器。尚缺调度的生效、停用、已入队任务的处理及重启去重合同。三个路径继续保留待补。
+同一份旧调用第 632 行将 `is_open` 传给开关路径的 `:is_show`，第 654、668 行对保存和更新透传 POST data，未列出可写字段及周期约束。[当前目录](../src/services/system/LegacyRuntimeCatalogService.ts#L292)明确区分历史状态和独立运行的 Worker，多个旧标识没有对应执行器。尚缺调度的生效、停用、已入队任务的处理及重启去重合同。当时三个路径都保留待补。第 225 批为商品自动上下架补入独立的绑定和队列处理规则。
 
 ## 一号通物流消费记录
 
@@ -213,3 +213,13 @@
 * [预热服务](../src/services/admin/AdminMarketingStockWarm.ts)在只读快照中复核平台权限，以事务级咨询锁互斥执行固定 SELECT。数据库实际执行查询并统计共享缓冲区访问。覆盖七类营销商品。按非删除与可用的启用标记筛选平台活动，并要求基础商品为可见、已审核且未删除的平台自营商品。含有展示开关的活动还要求开启展示。按目录状态覆盖未来活动和零库存项，不判断购买资格。按类型和活动标识读取活动规格，优惠套餐按套餐明细编号关联 type=5，新人专享按活动编号关联 type=7。预售只预读基础商品及 type=0 规格。同一基础商品和规格只计一次，排除已退役规格。
 * 返回 rows 为活动关联记录、去重基础商品和有效规格记录总数。shared_hits 与 shared_reads 是执行期间共享缓冲区的命中和读入块计数，可能包含索引及重复访问。零记录如实返回。上限 50,000 条，额外读取一条检测溢出。互斥冲突、超限、缺表、超时或计数无效均不确认成功。结束时在独立短事务内复核授权，写入并核对汇总审计。权限变化或审计失败不返回成功。预读过的数据库页可能仍在内存中，无法回滚或保证驻留，也不覆盖其他副本。
 * [合成 HTTP 回归](../test/admin-marketing-stock-warm-http.test.ts)使用 PGlite 运行实际查询，另测上限和无效计数。[组件测试](../test/admin-marketing-stock-warm-frontend.test.ts)通过 Axios 替身验证请求和会话切换。未测原生多连接竞争和生产性能。
+
+## 商品自动上下架开关
+
+[路由原文](../audit/bargain-records-source-binding-20261027.json)第 2159 行及 [system.js](../audit/config-class-author-source-binding-20261025.json)第 630–634 行确认 GET `/adminapi/system/timer/set_show/:id/:is_show`，末段传 `is_open`。[安装快照](../audit/product-unit-author-source-binding-20261026.json)的 `public/install/crmeb.sql` 第 9966–9979、10000 行记录了任务目录和每分钟执行的 `auto_show`。当前[执行器](../src/services/product/ProductAutoShelfService.ts)对平台、门店与供应商商品生效。只接受未删除、唯一、类型 1 且周期字符串为 1 的该任务。其他标识、同名或标识冲突、配置漂移均拒绝。旧 PHP 方法体、旧返回样本和通用任务调度合同仍缺失。
+
+[管理员开关](../src/services/admin/AdminShelfTimer.ts)要求平台身份。非超级管理员同时持有 `legacy_runtime.view`、`system.manage`、`product.manage` 与独立的 `shelf_timer.manage`。数字菜单不能代授。桌面和移动端从[任务目录](../../view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue)打开[确认框](../../view/admin-ts/src/components/ShelfTimerSwitch.vue)，两次同源 GET 均携带请求标识和明确确认头，禁用缓存。首次只预览，返回名称、目录原值、绑定状态、目标与签名版本。输入任务标识后才按原请求标识和 If-Match 提交。版本绑定操作者、认证版本、会话到期时间、目标、原行及绑定记录。写事务复核授权、版本和结果，审计与开关一起回滚。响应包含状态、切换时间和重放标识。相同请求仅在签名回执和当前状态一致时可重放。
+
+[可选建库脚本](../src/migrations/adminShelfTimer.ts)未在外部数据库执行。专用不可登录、非超级用户持有独立 schema、函数和绑定表，对任务表仅授 SELECT 和 UPDATE(is_open)。管理员运行角色在已有身份和日志权限之外需读取任务表、绑定表，使用 schema 和执行专用函数。商品任务角色需使用 schema 并读取这两张表。不得向运行角色授予两张表的直接写权。没有专用 schema 时开关不可用，原有商品任务继续独立运行。安装后初始记录未绑定，首次确认才接管，允许首次采用目录现值。
+
+[任务检查](../src/services/product/ProductShelfTimer.ts)在根消息、分页扫描与逐商品事务中执行。开关与商品写入分别持有同一事务级独占锁和共享锁。已绑定时每次比对完整目录行，停用时跳过，重启只处理调度时间晚于切换时间的消息。不能通过旧删除接口移除已绑定任务。故障或绑定漂移阻止执行，需要先核对配置。此操作不改变 Cloudflare 定时规则，不清空队列，也不改动其他任务。见[隔离数据库、HTTP 和页面测试](../test/admin-shelf-timer-http.test.ts)与[代理测试](../test/admin-legacy-pages-proxy.test.ts)。

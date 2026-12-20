@@ -2,11 +2,12 @@
   <div class="runtime-page">
     <LegacyQueueClear v-if="failed && canClear(failed)" :key="queueKey(failed)" :row="failed"
       @close="failed=null" @cleared="onCleared" />
+    <ShelfTimerSwitch v-if="shelf && canSwitch(shelf)" :key="shelf.id" :row="shelf" @close="shelf=null" @changed="onRemoved" />
     <LegacyTimerDeletion v-if="canDelete && selected" :key="selected.id" :row="selected"
       @close="selected=null" @removed="onRemoved" />
     <el-alert
       title="这里展示迁移自 PHP 的运行历史，不是 Cloudflare 的任务控制台"
-      description="queue_list / queue_auxiliary 仅用于追溯旧批处理；system_timer 仅保留原任务目录。当前 Worker 任务由 Cloudflare Queues 与 scheduled handler 驱动，本页不会重试、停止或启停外部任务。"
+      description="历史批处理仅供追溯。商品自动上下架可单独绑定到每分钟任务，其他旧定时开关不控制 Worker。"
       type="warning"
       show-icon
       :closable="false"
@@ -26,7 +27,7 @@
           <div class="toolbar">
             <div>
               <strong>PHP 定时任务迁移映射</strong>
-              <p>“源开关/周期”只反映迁移数据；绿色项目由 Worker 独立实现。</p>
+              <p>源开关显示目录值。商品自动上下架的绑定状态可在“上下架开关”中核对。</p>
             </div>
             <el-input v-model="timerKeyword" clearable placeholder="搜索名称或标识" aria-label="搜索定时任务" @keyup.enter="loadTimers">
               <template #append><el-button @click="loadTimers">查询</el-button></template>
@@ -45,8 +46,8 @@
                 <template #default="{ row }"><el-tag :type="timerTone(row.runtime_status)">{{ timerStatusText(row.runtime_status) }}</el-tag><div class="sub-text mono">{{ row.worker_job || 'no consumer' }}</div></template>
               </el-table-column>
               <el-table-column label="边界说明" min-width="360"><template #default="{ row }"><span class="note">{{ row.runtime_note }}</span></template></el-table-column>
-              <el-table-column v-if="canDelete" label="历史目录" width="130">
-                <template #default="{row}"><el-button v-if="row.is_open === 0" link type="danger" @click="selected=row">删除目录项</el-button></template>
+              <el-table-column v-if="canDelete || timers.some(canSwitch)" label="操作" width="150">
+                <template #default="{row}"><el-button v-if="canSwitch(row)" link type="primary" @click="shelf=row">上下架开关</el-button><el-button v-if="canDelete && row.is_open === 0" link type="danger" @click="selected=row">删除目录项</el-button></template>
               </el-table-column>
               <el-table-column label="历史执行" width="185"><template #default="{ row }">{{ formatTime(row.last_execution_time) }}</template></el-table-column>
             </el-table>
@@ -57,6 +58,7 @@
               <div class="mobile-title"><div><strong>{{ row.name }}</strong><span class="mono">{{ row.mark }}</span></div><el-tag :type="timerTone(row.runtime_status)">{{ timerStatusText(row.runtime_status) }}</el-tag></div>
               <p>{{ row.execution_cycle }} · {{ row.is_open ? '源端开启' : '源端关闭' }}</p>
               <p>{{ row.runtime_note }}</p>
+              <el-button v-if="canSwitch(row)" type="primary" plain @click="shelf=row">上下架开关</el-button>
               <el-button v-if="canDelete && row.is_open === 0" type="danger" plain @click="selected=row">删除目录项</el-button>
             </article>
           </div>
@@ -123,6 +125,8 @@
 import MarketingStockWarm from '@/components/MarketingStockWarm.vue';
 import LegacyQueueClear from '@/components/LegacyQueueClear.vue';
 import { mayClearLegacyQueue } from '@/api/legacyQueueClear';
+import ShelfTimerSwitch from '@/components/ShelfTimerSwitch.vue';
+import { maySwitchShelfTimer, shelfGrants } from '@/api/shelfTimer';
 import LegacyTimerDeletion from '@/components/LegacyTimerDeletion.vue';
 import { mayDeleteLegacyTimer } from '@/api/legacyTimerDeletion';
 import { useAuthStore } from '@/stores/auth';
@@ -147,9 +151,14 @@ function onCleared() {
 }
 const canDelete=computed(()=>!!auth.token && mayDeleteLegacyTimer() && (auth.userInfo?.level===0 ||
   ['legacy_runtime.view','system.manage','timer_delete.manage'].every(k=>auth.uniqueAuth.includes(k))));
+const shelf=ref<LegacyTimerItem|null>(null);
+function canSwitch(row:LegacyTimerItem) {
+  return !!auth.token && maySwitchShelfTimer(row) && (auth.userInfo?.level===0 || shelfGrants.every(k=>auth.uniqueAuth.includes(k)));
+}
 const selected=ref<LegacyTimerItem|null>(null);
 let timerRequest=0;
 function onRemoved() {
+  shelf.value=null;
   selected.value=null;
   timers.value=[];
   timerCount.value=0;

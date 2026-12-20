@@ -6,7 +6,7 @@ type CatalogRoutine = {
   signature:string;
   args:string[];
   table:'public.system_timer'|'public.queue_list';
-  column:'is_del'|'status';
+  column:'is_del'|'status'|'is_open';
 };
 
 export async function catalogRoutineReady(tx: DbClient, routine: CatalogRoutine) {

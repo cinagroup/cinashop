@@ -1,0 +1,197 @@
+[
+  {
+    "index": 3564,
+    "chunkStart": 3552,
+    "chunkEntriesSha256": "e843d1c6c1515d3cfae05903f66b4bed3781cc410b47476ac4710576a3e55409",
+    "predecessorCommit": "6057681f3c26985de20262b5ffa5b1f7b601da43",
+    "predecessorTree": "9872ad030d69df59e3486d0893588639cf360875",
+    "checkpoint": {
+      "bytes": 23979,
+      "sha256": "17e7f6006c65a2072acc071ff83953d310700347ebae9156d656ae87b98c6778",
+      "gitBlobSha1": "82acdc4042982b552412a1fede939120ecd69f70"
+    },
+    "file": "workers-ts/src/services/product/ProductDetailDesignData.ts",
+    "current": {
+      "bytes": 23979,
+      "sha256": "17e7f6006c65a2072acc071ff83953d310700347ebae9156d656ae87b98c6778",
+      "gitBlobSha1": "82acdc4042982b552412a1fede939120ecd69f70"
+    },
+    "predecessor": {
+      "bytes": 22965,
+      "sha256": "01578562cb6eadf15e94deb9068a203a6510459b1ed113a25773a9f4621d59a4",
+      "gitBlobSha1": "41cf38f41bb33bcc215c059cb1cad0dde9620ac3"
+    },
+    "inverseEdits": [
+      {
+        "offset": 1126,
+        "afterBytes": 231,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 18538,
+        "afterBytes": 272,
+        "beforeUtf8": "export async function readActivityDetailDesign(tx:DbClient,activity:{id:number;productId:number;type?:number;relationId?:number;specs?:string|null;ensureId?:string|null;image?:string;images?:string|null},activityType:1|3|6|7,uid:number){\n"
+      },
+      {
+        "offset": 19506,
+        "afterBytes": 1126,
+        "beforeUtf8": "  const product={...base,ensureId:activity.ensureId??base.ensureId},ensure=design.showService.includes(2)?await readDetailEnsures(tx,product):[];\n  const replyService=new ReplyService(createContainerFromDb(tx)),reply=design.showReply?await replyService.replyList(base.id,1,design.replyNum,uid,0,false):[],stats=design.showReply?await replyService.replyConfig(base.id):null;\n"
+      },
+      {
+        "offset": 21894,
+        "afterBytes": 307,
+        "beforeUtf8": "  return {product_detail_design,ensure,specs:(activityType===6?design.showService.includes(3):!design.showService.includes(3))?integralDetailSpecs(activity.specs??base.specs,[]):[],description,image:pictures[0],images:pictures.slice(1),reply,replyChance:stats?.reply_chance??0,replyCount:stats?.sum_count??0};\n"
+      }
+    ]
+  },
+  {
+    "index": 3570,
+    "chunkStart": 3552,
+    "chunkEntriesSha256": "e843d1c6c1515d3cfae05903f66b4bed3781cc410b47476ac4710576a3e55409",
+    "predecessorCommit": "657d2d07c110b959208976118d834a507b157829",
+    "predecessorTree": "25e3ec8b7d9a343ba1872539a5d64539aff3ec09",
+    "checkpoint": {
+      "bytes": 11691,
+      "sha256": "6aac37ad1d4b29955c0743b86e5a13dc6f8501600d9fc879c70ca07b30606d65",
+      "gitBlobSha1": "ba3473f8bf16fc60a784b9b6192beb771f881596"
+    },
+    "file": "workers-ts/src/services/product/ProductReplyMediaPolicy.ts",
+    "current": {
+      "bytes": 11691,
+      "sha256": "6aac37ad1d4b29955c0743b86e5a13dc6f8501600d9fc879c70ca07b30606d65",
+      "gitBlobSha1": "ba3473f8bf16fc60a784b9b6192beb771f881596"
+    },
+    "predecessor": {
+      "bytes": 6744,
+      "sha256": "38243f91e74e0f4856b522b6ef22bdfa034eca44ab9870a4f03b4563fbb0fa40",
+      "gitBlobSha1": "94067218cda28bdb9e2854fa3a7c5d177767ad28"
+    },
+    "inverseEdits": [
+      {
+        "offset": 0,
+        "afterBytes": 61,
+        "beforeUtf8": "import { asc, inArray } from 'drizzle-orm';\n"
+      },
+      {
+        "offset": 103,
+        "afterBytes": 58,
+        "beforeUtf8": "import { systemAttachment } from '@/models/schema';\n"
+      },
+      {
+        "offset": 381,
+        "afterBytes": 123,
+        "beforeUtf8": "import { parseCanonicalAttachmentId } from '@/services/system/AttachmentService';\n"
+      },
+      {
+        "offset": 795,
+        "afterBytes": 113,
+        "beforeUtf8": "  uid: number; type: number; relationId: number; avatar: string; pics: unknown;\n"
+      },
+      {
+        "offset": 2727,
+        "afterBytes": 3627,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 8333,
+        "afterBytes": 108,
+        "beforeUtf8": "/** Conditional TS R2 transport extension: only UID0 platform review references\n"
+      },
+      {
+        "offset": 9054,
+        "afterBytes": 118,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 9537,
+        "afterBytes": 324,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10422,
+        "afterBytes": 753,
+        "beforeUtf8": ""
+      }
+    ]
+  },
+  {
+    "index": 3575,
+    "chunkStart": 3552,
+    "chunkEntriesSha256": "e843d1c6c1515d3cfae05903f66b4bed3781cc410b47476ac4710576a3e55409",
+    "predecessorCommit": "44a5f91d098dff84b11edb458d07129a5eacbdb1",
+    "predecessorTree": "0b94e30dee3eb4e3e3419895a59f839b54e9e774",
+    "checkpoint": {
+      "bytes": 34394,
+      "sha256": "3cbb4d4cdb8e27f263e8dfd947282bc656ba38a6d3f6610a04e17d9779b8d2f3",
+      "gitBlobSha1": "f6995ecf719631fc3101d0550458ef54492035be"
+    },
+    "file": "workers-ts/src/services/product/ProductSkuEditorService.ts",
+    "current": {
+      "bytes": 34394,
+      "sha256": "3cbb4d4cdb8e27f263e8dfd947282bc656ba38a6d3f6610a04e17d9779b8d2f3",
+      "gitBlobSha1": "f6995ecf719631fc3101d0550458ef54492035be"
+    },
+    "predecessor": {
+      "bytes": 33492,
+      "sha256": "b05f51653e92daa9e42c8f37e6f03dfbd35b5fe3cf6e5239051465e13d8f8ee4",
+      "gitBlobSha1": "7326695e170eadf17cb8c44a9a2e14b740e186cd"
+    },
+    "inverseEdits": [
+      {
+        "offset": 628,
+        "afterBytes": 462,
+        "beforeUtf8": ""
+      },
+      {
+        "offset": 10244,
+        "afterBytes": 74,
+        "beforeUtf8": "    db.select({\n"
+      },
+      {
+        "offset": 14162,
+        "afterBytes": 74,
+        "beforeUtf8": "    tx.select({\n"
+      },
+      {
+        "offset": 16227,
+        "afterBytes": 41,
+        "beforeUtf8": "    tx.select({\n"
+      },
+      {
+        "offset": 16635,
+        "afterBytes": 154,
+        "beforeUtf8": "    tx.select({ attrName: storeProductAttr.attrName, attrValues: storeProductAttr.attrValues })\n"
+      },
+      {
+        "offset": 16972,
+        "afterBytes": 48,
+        "beforeUtf8": "    tx.select({\n"
+      },
+      {
+        "offset": 18143,
+        "afterBytes": 144,
+        "beforeUtf8": "    tx.select({ result: storeProductAttrResult.result }).from(storeProductAttrResult).where(and(\n"
+      },
+      {
+        "offset": 31900,
+        "afterBytes": 41,
+        "beforeUtf8": "    tx.select({\n"
+      },
+      {
+        "offset": 32308,
+        "afterBytes": 154,
+        "beforeUtf8": "    tx.select({ attrName: storeProductAttr.attrName, attrValues: storeProductAttr.attrValues })\n"
+      },
+      {
+        "offset": 32645,
+        "afterBytes": 48,
+        "beforeUtf8": "    tx.select({\n"
+      },
+      {
+        "offset": 33816,
+        "afterBytes": 144,
+        "beforeUtf8": "    tx.select({ result: storeProductAttrResult.result }).from(storeProductAttrResult).where(and(\n"
+      }
+    ]
+  }
+]

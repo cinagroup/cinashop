@@ -4,6 +4,7 @@ import { storeProduct } from '@/models/schema';
 import type { Env, OrderMessage, ScheduledMaintenanceMessage, ProductAutoShelfScanMessage, ProductAutoShelfMessage } from '@/env';
 import { boundBargainSourceProductChange, lockBargainSourceProductChange } from '@/services/activity/BargainSourceProductLifecycle';
 import { tryLockProductWrite } from './ProductAssociationService';
+import { permitsShelfRun } from './ProductShelfTimer';
 import { HttpApiException } from '@/utils/errors';
 
 export const PRODUCT_AUTO_SHELF_PAGE_SIZE = 80;
@@ -56,9 +57,11 @@ export class ProductAutoShelfService {
     const maximumId = await withTx(this.container, async tx => {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
       await tx.execute(sql`SET LOCAL statement_timeout='5s'`); await clock(tx, cutoff);
+      if (!await permitsShelfRun(tx, message.scheduledAt)) return null;
       const [row] = await tx.select({ id: sql<number>`coalesce(max(${storeProduct.id}),0)` }).from(storeProduct);
       if (!integer(row?.id)) throw Error('Product schedule maximum invalid'); return row.id;
     });
+    if (maximumId === null) return { event: 'scheduled_product_shelf_skipped', reason: 'timer', scans: 0 };
     if (maximumId) await this.send((['on', 'off'] as const).map(phase => ({ action: 'scanProductAutoShelf', job: 'product_auto_shelf', runId: message.runId,
       scheduledAt: message.scheduledAt, phase, maximumId, cursorTime: 0, cursorId: 0 })));
     return { event: 'scheduled_product_shelf_started', job: message.job, runId: message.runId, maximumId, scans: maximumId ? 2 : 0 };
@@ -70,12 +73,14 @@ export class ProductAutoShelfService {
     const rows = await withTx(this.container, async tx => {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
       await tx.execute(sql`SET LOCAL statement_timeout='5s'`); await clock(tx, cutoff);
+      if (!await permitsShelfRun(tx, message.scheduledAt)) return null;
       return tx.select({ id: storeProduct.id, time }).from(storeProduct).where(and(
         eq(storeProduct.isDel, 0), eq(storeProduct.isShow, message.phase === 'on' ? 0 : 1), gt(time, 0),
         message.phase === 'on' ? lte(time, cutoff) : lt(time, cutoff), lte(storeProduct.id, message.maximumId),
         or(gt(time, message.cursorTime), and(eq(time, message.cursorTime), gt(storeProduct.id, message.cursorId))),
       )).orderBy(asc(time), asc(storeProduct.id)).limit(PRODUCT_AUTO_SHELF_PAGE_SIZE + 1);
     });
+    if (!rows) return { event: 'scheduled_product_shelf_skipped', reason: 'timer', candidates: 0 };
     const page = rows.slice(0, PRODUCT_AUTO_SHELF_PAGE_SIZE), last = page.at(-1), hasMore = rows.length > PRODUCT_AUTO_SHELF_PAGE_SIZE;
     const messages: OrderMessage[] = page.map(row => ({ action: 'processProductAutoShelf', job: 'product_auto_shelf', runId: message.runId, scheduledAt: message.scheduledAt, productId: row.id }));
     if (hasMore && last) messages.push({ ...message, cursorTime: last.time, cursorId: last.id });
@@ -88,6 +93,8 @@ export class ProductAutoShelfService {
     const cutoff = Math.floor(message.scheduledAt / 1000);
     return withTx(this.container, async tx => {
       await boundBargainSourceProductChange(tx); await clock(tx, cutoff);
+      if (!await permitsShelfRun(tx, message.scheduledAt, true))
+        return { event: 'scheduled_product_shelf_skipped', productId: message.productId, reason: 'timer' };
       // Must precede the product fence and row lock, just as current visibility
       // and moderation writers do, to avoid a bargain-admission lock cycle.
       await lockBargainSourceProductChange(tx, message.productId);
@@ -108,6 +115,7 @@ export class ProductAutoShelfService {
       const [read] = await tx.select().from(storeProduct).where(eq(storeProduct.id, product.id)).limit(1);
       if (!same(read, expected)) throw Error('Product schedule full readback inconsistent');
       await clock(tx, cutoff);
+      if (!await permitsShelfRun(tx, message.scheduledAt, true)) throw Error('Product timer changed during write');
       return { event: 'scheduled_product_shelf_processed', productId: product.id, isShow: plan.isShow, transitions: plan.transitions, appliedAt };
     });
   }

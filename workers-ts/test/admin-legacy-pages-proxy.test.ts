@@ -19,6 +19,7 @@ function proxy(path:string,method='GET',overrides:Record<string,string>={},targe
 afterEach(()=>vi.restoreAllMocks());
 
 const routes = [
+  'GET /system/timer/set_show/11/0',
   'POST /system/hot_product_stock',
   'POST /order/open/refund/7',
   'GET /marketing/point_record', 'POST /marketing/point_record/remark/7',
@@ -89,7 +90,8 @@ it('never converts foreign or ambiguous browser headers into a same-origin opera
   expect(upstream).not.toHaveBeenCalled();
 });
 
-it.each(['POST /user/user/syncUsers','GET /user/user/syncUsers/extra','GET /product/crawl','POST /product/crawl/extra','PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
+it.each(['GET /system/timer/set_show/03/0','GET /system/timer/set_show/3/2','POST /system/timer/set_show/3/0',
+  'POST /user/user/syncUsers','GET /user/user/syncUsers/extra','GET /product/crawl','POST /product/crawl/extra','PUT /setting/system_out/set_up/07','GET /setting/system_out/text_out_url','POST /setting/system_out/set_up/7',
   'GET /setting/config/storage/save_type/2','GET /setting/config/storage/save_type/01','GET /setting/config/storage/form/02','POST /setting/config/storage/Config','POST /setting/config/storage/02','GET /setting/config/storage/create/8',
   'GET /order/pay_offline/100','POST /supplier/order/pay_offline/01','POST /login','GET /extract/notifications/socket','GET /new_push','GET /setting/group/4',
   'GET /setting/city/add/01','GET /app/routine/info/extra','GET /app/routine/download'])(

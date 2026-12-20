@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('a8a1ff7821bfbdb1f69538c82af342368b3ff1ae6dd86495a6a581bdd99b156f');
+  expect(sha(prior)).toBe('a6c784d13326d4b11ab17c09f240ab6da6dc7edca3ef4a4d30ccd9eb08a89add');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,18 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:935,pathVariants:973,registered:973,executable:973,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const shelfTimerClient='view/admin-ts/src/api/shelfTimer.ts';
+  expect(current.frontendSources.filter(row=>row.file===shelfTimerClient)).toStrictEqual([
+    {file:shelfTimerClient,sha256:sha(readFileSync(resolve(root,shelfTimerClient)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===shelfTimerClient)).toStrictEqual([{
+    source:shelfTimerClient,line:29,method:'GET',path:'/system/timer/set_show/:param/:param',registered:true,
+    matchedRoute:'/system/timer/set_show/:id/:is_show',matchedHandler:'AdminShelfTimer.setOpen',availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==shelfTimerClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==shelfTimerClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:934,pathVariants:972,registered:972,executable:972,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const warmStockClient='view/admin-ts/src/api/marketingStockWarm.ts';

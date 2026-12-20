@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "f66b00bf76604107213e822f63c74e18c0a8afa9204311ea47e4278dc9ef2069",
+  "adminRoutesSha256": "6ec526ba22d28db5defa7c49cc173674f226666570ef0b6a4553d77fe04b0db3",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3767,
-    "matched": 1808,
-    "executableMatched": 1787,
+    "ts": 3768,
+    "matched": 1809,
+    "executableMatched": 1788,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 80
+    "actionableMissing": 79
   },
   "adminClient": {
-    "callSites": 934,
-    "pathVariants": 972,
-    "registered": 972,
-    "executable": 972,
+    "callSites": 935,
+    "pathVariants": 973,
+    "registered": 973,
+    "executable": 973,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1822,
-        "matched": 1085,
-        "executableMatched": 1070,
+        "ts": 1823,
+        "matched": 1086,
+        "executableMatched": 1071,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 68
+        "actionableMissing": 67
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -465,6 +465,7 @@
         "GET /adminapi/system/refresh_cache/cache": "AdminSystemCache.clear",
         "GET /adminapi/system/refresh_cache/log": "AdminSystemLogArchive.clear",
         "GET /adminapi/system/timer/del/:id": "AdminLegacyTimerDeletion.remove",
+        "GET /adminapi/system/timer/set_show/:id/:is_show": "AdminShelfTimer.setOpen",
         "GET /adminapi/user/edit_other/:id": "AdminLegacyUserAccount.editOther",
         "GET /adminapi/user/give_level/:id": "AdminLegacyUserLevelGrant.form",
         "GET /adminapi/user/give_level_time/:id": "AdminLegacyMembershipDuration.form",
@@ -771,7 +772,6 @@
         "GET /adminapi/supplier/order/offline_scan",
         "GET /adminapi/supplier/order/scan_list",
         "GET /adminapi/system/clear/:type",
-        "GET /adminapi/system/timer/set_show/:id/:is_show",
         "GET /adminapi/user/user_level/create_task",
         "GET /adminapi/user/user_level/task/:level_id",
         "POST /adminapi/app/wechat/card",
@@ -827,7 +827,6 @@
         "legacy-api-continuation-20261211.md": [
           "GET /adminapi/queue/again/do_queue/:id/:type",
           "GET /adminapi/queue/stop/wrong_queue/:id",
-          "GET /adminapi/system/timer/set_show/:id/:is_show",
           "POST /adminapi/system/timer/save",
           "POST /adminapi/system/timer/update/:id"
         ],

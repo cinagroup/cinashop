@@ -33,6 +33,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/setting/city/clean_cache', group: 'config', key: 'city_cache.manage', label: '清除平台地区缓存', method: 'GET' },
   { path: '/adminapi/system/replace_site_url', group: 'system', key: 'upload_origin.manage', label: '更换平台旧上传资源域名', method: 'POST' },
   { path: '/adminapi/queue/del/wrong_queue/:id/:type', group: 'legacy_runtime', key: 'queue_clear.manage', label: '清除旧异常任务队列', method: 'GET' },
+  { path: '/adminapi/system/timer/set_show/:id/:is_show', group: 'legacy_runtime', key: 'shelf_timer.manage', label: '切换商品自动上下架任务', method: 'GET' },
   { path: '/adminapi/system/timer/del/:id', group: 'legacy_runtime', key: 'timer_delete.manage', label: '删除已关闭的旧定时任务', method: 'GET' },
   { path: '/adminapi/system/refresh_cache/log', group: 'system', key: 'system_log_archive.manage', label: '归档平台旧操作日志', method: 'GET' },
   { path: '/adminapi/system/hot_product_stock', group: 'system', key: 'marketing_stock_warm.manage', label: '预热营销商品库存', method: 'POST' },
@@ -562,6 +563,12 @@ export function legacyReportPermission(method: string, path: string): string | n
     const match=/^([1-9]\d{0,9})\/([1-9]|10)$/u.exec(tail);
     return method.toUpperCase()==='GET' && (tail===':id/:type' || (match && Number(match[1])<=2147483647))
       ? 'queue_clear.manage' : null;
+  }
+  if (path.startsWith('/adminapi/system/timer/set_show/')) {
+    const tail=path.slice('/adminapi/system/timer/set_show/'.length);
+    const match=/^([1-9]\d{0,9})\/[01]$/u.exec(tail);
+    return method.toUpperCase()==='GET' && (tail===':id/:is_show' || (match && Number(match[1])<=2147483647))
+      ? 'shelf_timer.manage' : null;
   }
   if (path.startsWith('/adminapi/system/timer/del/')) {
     const id=path.slice('/adminapi/system/timer/del/'.length);

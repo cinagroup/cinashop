@@ -77,8 +77,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // report before applying the independent coupon/image and Admin projections.
 export function restoreConsumerRouteReport(input: Buffer): Buffer {
   verifyMembershipImage(input, {
-    bytes: 955135, sha256: 'b62388e0088fafc7c6e394417deeb139910bc4a991f905a523482c9c6398a2e5',
-    gitBlobSha1: '66446e09933415bc6fa85ce47d8c4fc8f1314b2e',
+    bytes: 955823, sha256: '5818f8c49f81fd0750cb5cff4b0779742b616b171796facdb945b78c7e810355',
+    gitBlobSha1: 'e85731be22b86db9d199ac99eee73cfb78e5fde1',
   });
   const storeEntry = JSON.parse(decodeMembershipAuditBytes(input)) as Report;
   const storeRoot = storeEntry.backend.rootRouteSources[2];
@@ -87,8 +87,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   storeRoot.sha256 = '64a273a5376bbd54a74d8462212ec0975b5a19d983c957b48f0757d0ac1e4afd';
   const previousReport = Buffer.from(JSON.stringify(storeEntry, null, 2) + '\n');
   verifyMembershipImage(previousReport, {
-    bytes: 955135, sha256: 'c72a04d49c83152e0762d614040752d6aa97257850993ab5d2236018673ca334',
-    gitBlobSha1: '8b9e272b386f197e97bee0ebd74fbe7afa41779f',
+    bytes: 955823, sha256: 'b1537a975d2f7fcfca2be8f7b6e0361a5695280317468a687700e66779c5eb17',
+    gitBlobSha1: 'bc2ebfc554fa1d0773d7f32fb0659cce81483641',
   });
   const cancellation = JSON.parse(decodeMembershipAuditBytes(previousReport)) as Report;
   const root = cancellation.backend.rootRouteSources[2];
@@ -97,8 +97,8 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   root.sha256 = '01f6d7ca7b602fe4799537bb50f52d6654eddc450aa1571187ab9e4c1346f0ad';
   const live = Buffer.from(JSON.stringify(cancellation, null, 2) + '\n');
   verifyMembershipImage(live, {
-    bytes: 955135, sha256: '6c74068bf8100d9bc6eb7d04f3a7790382e25e9b71768033749c39ea60c0f1a0',
-    gitBlobSha1: 'b8ba19345b0fab79e4eb0171c7bd0eff592d02ff',
+    bytes: 955823, sha256: 'ad17af9736f39601a72a8064a8e3721fd2f472e017d774f355e64019837dbfd0',
+    gitBlobSha1: 'e9a0c4adb62615d526ddc64c4c509e7564c95d84',
   });
   const physical = JSON.parse(decodeMembershipAuditBytes(live)) as Report;
   const consumerRoot = physical.backend.rootRouteSources[2];
@@ -108,10 +108,19 @@ export function restoreConsumerRouteReport(input: Buffer): Buffer {
   consumerRoot.sha256 = '7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47';
   const current = Buffer.from(JSON.stringify(physical, null, 2) + '\n');
   verifyMembershipImage(current, {
-    bytes: 955135, sha256: '5c08be35c3022ccbbe47f89170494dbb9d8571f4c09cedea70c681510ff560cc',
-    gitBlobSha1: '50a1e4a4f1683d3c7c54826a76b62a72bc404565',
+    bytes: 955823, sha256: 'cf588b4b3d79e22f750b1ea142bb79dab9993b1e976ba477e85393971efe882e',
+    gitBlobSha1: '10f3ae3a6bd844c5fb943e588975d6157a389404',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
+  const shelfTimerClient = 'view/admin-ts/src/api/shelfTimer.ts';
+  const shelfTimer = report.calls.filter(row => row.source === shelfTimerClient);
+  if (shelfTimer.length !== 1 || shelfTimer[0].method !== 'GET' || shelfTimer[0].path !== '/system/timer/set_show/:param/:param'
+    || shelfTimer[0].matchedRoute !== '/system/timer/set_show/:id/:is_show' || shelfTimer[0].matchedHandler !== 'AdminShelfTimer.setOpen'
+    || shelfTimer[0].availability !== 'executable' || report.frontendSources.filter(row => row.file === shelfTimerClient).length !== 1)
+    throw Error('Shelf timer caller differs');
+  report.calls = report.calls.filter(row => row.source !== shelfTimerClient);
+  report.frontendSources = report.frontendSources.filter(row => row.file !== shelfTimerClient);
+  for (const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const warmStockClient = 'view/admin-ts/src/api/marketingStockWarm.ts';
   const warmStock = report.calls.filter(row => row.source === warmStockClient);
   if (warmStock.length !== 1 || warmStock[0].method !== 'POST' || warmStock[0].path !== '/system/hot_product_stock'
