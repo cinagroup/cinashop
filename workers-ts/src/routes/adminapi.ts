@@ -96,6 +96,7 @@ import * as AdminWorkHistory from '@/controllers/api/v1/AdminLegacyWorkHistoryCo
 import * as AdminWorkTemplateHistory from '@/controllers/api/v1/AdminLegacyWorkTemplateHistoryController';
 import * as AdminWorkMomentResult from '@/controllers/api/v1/AdminLegacyWorkMomentResultController';
 import * as AdminWorkCategory from '@/controllers/api/v1/AdminLegacyWorkChannelCategoryController';
+import * as AdminWithdrawalCorrection from '@/controllers/api/v1/AdminWithdrawalCorrectionController';
 import * as AdminWithdrawalRemark from '@/controllers/api/v1/AdminLegacyWithdrawalRemarkController';
 import * as AdminLegacyWorkDirectory from '@/controllers/api/v1/AdminLegacyWorkDirectoryController';
 import * as AdminLegacyProductExport from '@/controllers/api/v1/AdminLegacyProductExportController';
@@ -1920,6 +1921,8 @@ adminapiRoutes.get("/system_menus/tree", adminAuth, AdminCrud.adminSystemPermiss
 
 // ─── 提现审核 (M17) ─────────────────────────────────────────
 adminapiRoutes.get("/extract/list", adminAuth, AdminCrud.adminExtractList);
+adminapiRoutes.get("/finance/extract/:id/edit", privateExactAdminRead, adminAuth, AdminWithdrawalCorrection.form);
+adminapiRoutes.put("/finance/extract/:id", privateExactAdminWrite, adminAuth, AdminWithdrawalCorrection.update);
 adminapiRoutes.get("/finance/extract/remark/:id", privateExactAdminRead, adminAuth, AdminWithdrawalRemark.form);
 adminapiRoutes.put("/finance/extract/remark/:id", privateExactAdminWrite, adminAuth, AdminWithdrawalRemark.save);
 adminapiRoutes.get("/finance/extract", privateExactAdminRead, adminAuth, AdminWithdrawalDirectory.directory);

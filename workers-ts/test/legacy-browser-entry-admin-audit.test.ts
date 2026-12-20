@@ -311,7 +311,7 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('7f21615af0ee2775f168bd87f39b822bce705c88afdb9a821069819ce5504197');
+  expect(sha(prior)).toBe('97020e201184c4e67c767bdf0005f74c76f8f40416a17f6dc4279ece6550dd31');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -325,6 +325,21 @@ it('binds the three consumer POSTs and the exact Staff reader without changing A
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  const withdrawalCorrectionClient='view/admin-ts/src/api/withdrawalCorrection.ts';
+  const withdrawalCorrectionCalls=[
+    {method:'GET',path:'/finance/extract/:param/edit',source:withdrawalCorrectionClient,line:19,registered:true,matchedRoute:'/finance/extract/:id/edit',
+      matchedHandler:'AdminWithdrawalCorrection.form',availability:'executable'},
+    {method:'PUT',path:'/finance/extract/:param',source:withdrawalCorrectionClient,line:35,registered:true,matchedRoute:'/finance/extract/:id',
+      matchedHandler:'AdminWithdrawalCorrection.update',availability:'executable'},
+  ];
+  expect(current.counts).toStrictEqual({callSites:969,pathVariants:1007,registered:1007,executable:1007,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  expect(current.frontendSources.filter(row=>row.file===withdrawalCorrectionClient)).toStrictEqual([
+    {file:withdrawalCorrectionClient,sha256:sha(readFileSync(resolve(root,withdrawalCorrectionClient)))}]);
+  expect(current.calls.filter(row=>row.source===withdrawalCorrectionClient)).toStrictEqual(withdrawalCorrectionCalls);
+  current.calls=current.calls.filter(row=>row.source!==withdrawalCorrectionClient);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==withdrawalCorrectionClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const)current.counts[key]-=2;
   const wechatNewsPushClient='view/admin-ts/src/api/wechatNewsPush.ts';
   const wechatNewsPushCalls=[
     {method:'POST',path:'/app/wechat/push',source:wechatNewsPushClient,line:21,registered:true,matchedRoute:'/app/wechat/push',

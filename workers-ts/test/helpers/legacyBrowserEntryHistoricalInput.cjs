@@ -70,6 +70,13 @@ function projectLegacyProviderReader(file,source){
   if(file!==couponReader)return source;
   if(typeof source!=='string')throw Error('Coupon window reader complete current source differs');
   // Restore the 3243dc3b reader before its independent supplier selector.
+  const consentReader=Buffer.from(source,'utf8');
+  if(!matches(consentReader,{"bytes": 37986, "sha256": "a7add17d4c4b3915141037bf8a1804e03f2dbd3c246ae073cbfb101b86b0be8f", "gitBlobSha1": "c6274bbf9caf6c0ae3a205c41035b4bc35dbe4c5"})||decode(consentReader)!==source)
+    throw Error('Coupon window reader complete current source differs');
+  source=decode(Buffer.concat([consentReader.subarray(0,27052),consentReader.subarray(27692)]));
+  if(!matches(Buffer.from(source),{"bytes": 37346, "sha256": "97a72331748d23e0c739d7a6862701c79a8de87192fd109ed3d5426cbc76756a", "gitBlobSha1": "cc90f7f0047dae34be166e798746f24a5a8e2f4b"}))
+    throw Error('Coupon window reader complete current source differs');
+  source=source.replace('60a50e519e4486c3d4edebbf797abd942d3b250346551ff51245904b099caae3','f7238fc0c751caa4419416d50a1f198c2ca4da189145496ffdfd7d8fe462931c');
   const physical=Buffer.from(source,'utf8');
   if(!matches(physical,{bytes:37346,sha256:'cf65ad0af509bacb140636d5ca1d65d2f5fef297abbf14949c0673c44366efbd',
     gitBlobSha1:'96a3382ca85907d068f2087199327fbf14c0685a'})||decode(physical)!==source)

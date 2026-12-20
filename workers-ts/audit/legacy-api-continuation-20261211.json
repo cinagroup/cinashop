@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "deaa8ecb2209dacb5ab2aa0b64b9d7a0f69064782286a96c275a63b0034de0e3",
+  "adminRoutesSha256": "57b30968fd8ea0a560bf4ce880ea8aff2b09acf163ffece0dc0eb948953488f4",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "bb08aacc68c6cfac13906b8ed0cf7d0c5051f9c868493bba2a6468f928316036",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3799,
-    "matched": 1840,
-    "executableMatched": 1819,
+    "ts": 3801,
+    "matched": 1842,
+    "executableMatched": 1821,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 48
+    "actionableMissing": 46
   },
   "adminClient": {
-    "callSites": 967,
-    "pathVariants": 1005,
-    "registered": 1005,
-    "executable": 1005,
+    "callSites": 969,
+    "pathVariants": 1007,
+    "registered": 1007,
+    "executable": 1007,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -90,12 +90,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1854,
-        "matched": 1117,
-        "executableMatched": 1102,
+        "ts": 1856,
+        "matched": 1119,
+        "executableMatched": 1104,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 36
+        "actionableMissing": 34
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -259,6 +259,7 @@
         "GET /adminapi/file/scan/qrcode": "AdminScan.issue",
         "GET /adminapi/file/set/way_data/:is_way": "AdminLegacyUploadWay.save",
         "GET /adminapi/finance/extract": "AdminWithdrawalDirectory.directory",
+        "GET /adminapi/finance/extract/:id/edit": "AdminWithdrawalCorrection.form",
         "GET /adminapi/finance/extract/remark/:id": "AdminWithdrawalRemark.form",
         "GET /adminapi/finance/finance/bill_type": "AdminUserMoneyLedger.types",
         "GET /adminapi/finance/finance/commission_list": "AdminCommissionRead.list",
@@ -674,6 +675,7 @@
         "PUT /adminapi/cms/cms/unrelation/:id": "AdminArticle.legacyUnrelation",
         "PUT /adminapi/diy/color_change/:status/:type": "AdminLegacyDesignSettings.saveTheme",
         "PUT /adminapi/diy/set_status/:id": "AdminLegacyDiyHome.activate",
+        "PUT /adminapi/finance/extract/:id": "AdminWithdrawalCorrection.update",
         "PUT /adminapi/finance/extract/adopt/:id": "AdminWithdrawalDirectory.adopt",
         "PUT /adminapi/finance/extract/refuse/:id": "AdminWithdrawalDirectory.refuse",
         "PUT /adminapi/finance/extract/remark/:id": "AdminWithdrawalRemark.save",
@@ -778,7 +780,6 @@
         "GET /adminapi/crmeb_order/:orderId",
         "GET /adminapi/crmeb_product",
         "GET /adminapi/crmeb_verify",
-        "GET /adminapi/finance/extract/:id/edit",
         "GET /adminapi/index",
         "GET /adminapi/serve/sms_config/edit_basics",
         "GET /adminapi/setting/group_data/:id",
@@ -803,7 +804,6 @@
         "POST /adminapi/serve/pay_meal",
         "POST /adminapi/serve/sms_config/save_basics",
         "POST /adminapi/user/user_level/save_task",
-        "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/user/user_level/set_task/:id",
         "PUT /adminapi/user/user_level/set_task_must/:id/:is_must",
         "PUT /adminapi/user/user_level/set_task_show/:id/:is_show"
@@ -850,10 +850,7 @@
           "GET /adminapi/supplier/order/offline_scan",
           "GET /adminapi/supplier/order/scan_list"
         ],
-        "admin-finance-and-point-form-evidence.md": [
-          "GET /adminapi/finance/extract/:id/edit",
-          "PUT /adminapi/finance/extract/:id"
-        ],
+        "admin-finance-and-point-form-evidence.md": [],
         "admin-ordinary-level-task-evidence.md": [
           "DELETE /adminapi/user/user_level/delete_task/:id",
           "GET /adminapi/user/user_level/create_task",

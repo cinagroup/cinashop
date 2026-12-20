@@ -3,6 +3,7 @@ import { deliveryExportPrefix, deliveryExportTarget, deliveryExportTemplate } fr
 // These explicit grants have no legacy menu alias.
 // Do not create new page/path fallbacks or reinterpret old numeric menu ids.
 export const legacyDirectActions = [
+  { path: '/adminapi/finance/extract/:id', group: 'extract', key: 'extract_correction.manage', label: '按申请人确认更正待审核提现的收款资料', method: 'PUT' },
   { path: '/adminapi/serve/captcha', group: 'notification', key: 'serve_captcha.manage', label: '发送一号通平台验证码', method: 'POST' },
   { path: '/adminapi/serve/checkCode', group: 'notification', key: 'serve_code_check.manage', label: '校验一号通平台验证码', method: 'POST' },
   { path: '/adminapi/notify/sms/captcha', group: 'notification', key: 'sms_captcha.manage', label: '发送短信账号验证码', method: 'POST' },
@@ -545,6 +546,13 @@ const writes = new Map<string, readonly [string, string]>([
 
 /** undefined means outside these routes. null explicitly denies a wrong verb or ID. */
 export function legacyReportPermission(method: string, path: string): string | null | undefined {
+  const correction = /^\/adminapi\/finance\/extract\/([^/]+)(\/edit)?$/u.exec(path);
+  if (correction) {
+    const [, id, edit] = correction;
+    const valid = id === ':id' || (/^[1-9]\d{0,9}$/u.test(id) && Number(id) <= 2147483647);
+    return valid && (edit ? ['GET', 'HEAD'].includes(method.toUpperCase()) : method.toUpperCase() === 'PUT')
+      ? 'extract_correction.manage' : null;
+  }
   if (path.startsWith('/adminapi/agent/promoter/mode/'))
     return /^\/adminapi\/agent\/promoter\/mode\/(?:[123]|:type)$/u.test(path) && ['GET','HEAD'].includes(method.toUpperCase())
       ? 'promoter_mode.view' : null;

@@ -43,9 +43,11 @@
         <el-table-column label="申请时间" width="160">
           <template #default="{ row }">{{ formatTime(row.addTime) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="305" fixed="right">
           <template #default="{ row }">
             <template v-if="row.status === 0 && canReview">
+              <WithdrawalCorrection v-if="!previewMode && !submitting && !loading && row.extractType !== 'balance'"
+                :key="row.id" :id="row.id" @saved="load(page)" />
               <el-button type="success" size="small" :disabled="submitting" @click="audit(row, 1)">通过</el-button>
               <el-button type="danger" size="small" :disabled="submitting" @click="openReject(row)">拒绝</el-button>
             </template>
@@ -86,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import WithdrawalCorrection from "@/components/WithdrawalCorrection.vue";
 import { computed, ref, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/auth";

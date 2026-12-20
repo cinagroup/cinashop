@@ -307,6 +307,12 @@ const couponWindowDao: Row = {
 /** The complete D275 physical image is admitted before any older proof layer.
  * This always refuses the predecessor as a new current image. */
 export function projectIntegralCouponWorkHistoricalInput(file: string, source: string): string {
+  // Restore the complete presale finance controller before its older reader.
+  if (file === 'workers-ts/src/controllers/api/v1/UserFinanceController.ts') return reverse({
+    file, current: {"bytes": 12456, "sha256": "750930561375294da1a98d5dcc5b890b93d8f4cdda583f945e952978a1145b50", "gitBlobSha1": "a6f9942a24349d1a6b2e81ae6f204f9959495c40"},
+    predecessor: presaleBusiness.sources[6].current,
+    inverseEdits: [{"start": 0, "removeBytes": 259, "restoreUtf8": "import { readWithdrawalApplicationInput } from '@/services/user/UserWithdrawalApplicationInput';\n"}, {"start": 4213, "removeBytes": 711, "restoreUtf8": ""}],
+  }, source);
   if (file === couponWindowDao.file) return reverse(couponWindowDao, source);
   const row = integralCouponWork.sources.find(item => item.file === file);
   return row ? reverse(row, source) : source;

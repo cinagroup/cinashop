@@ -47,6 +47,7 @@ const routes = [
   'POST /serve/captcha','POST /serve/checkCode','POST /notify/sms/captcha',
   'POST /notify/sms/temp','POST /serve/sms/apply','GET /serve/sms/open','PUT /serve/sms/sign',
   'GET /notify/sms/temp','POST /product/copy','POST /product/crawl','POST /product/crawl/save','GET /product/product/get_temp_keys',
+  'GET /finance/extract/1/edit','PUT /finance/extract/1',
   'GET /finance/recharge/1/refund_edit','PUT /finance/recharge/1','DELETE /finance/recharge/1','GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download',
   'DELETE /live/goods/del/11','POST /live/room/add_goods','POST /live/goods/create','POST /live/goods/add','POST /live/room/add',
   'GET /live/goods/audit/11','GET /live/goods/resestAudit/11',

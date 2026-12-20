@@ -1011,6 +1011,7 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['serve/sms/temps',1711,'v1.serve.Sms/temps'],
     ['serve/sms/apply_record',1715,'v1.serve.Sms/applyRecord'],
     ['serve/sms/open',1705,'v1.serve.Sms/openServe'],
+    ['finance/extract/:id/edit',726,'v1.finance.UserExtract/edit'],
     ['serve/open',1707,'v1.serve.Serve/openServe'],
     ['serve/meal_list',1701,'v1.serve.Serve/mealList'],
     ['serve/info',1699,'v1.serve.Serve/getUserInfo'],
@@ -1034,6 +1035,8 @@ it('binds merchant shipment inquiries to the shipping SDK and the desktop order 
     ['serve/sms/apply',1713,'v1.serve.Sms/apply'],
   ] as const) expect(routes.admin.find(row => row.method === 'POST' && row.path === '/adminapi/' + path))
     .toMatchObject({line,target});
+  expect(routes.admin.find(row => row.method === 'PUT' && row.path === '/adminapi/finance/extract/:id'))
+    .toMatchObject({line:728,target:'v1.finance.UserExtract/update'});
   expect(sdk[25]).toBe("const EXPRESS_OPEN = 'v2/expr/open';");
   expect(sdk[180]).toBe('public function open()');
   expect(sdk[182]).toBe('return $this->accessToken->httpRequest(self::EXPRESS_OPEN, []);');

@@ -36,6 +36,7 @@ function stageInputs(stage: string) {
   const conversation = 'view/admin-ts/src/api/serviceConversation.ts';
   const queueClear = 'view/admin-ts/src/api/legacyQueueClear.ts';
   const timerDelete = 'view/admin-ts/src/api/legacyTimerDeletion.ts';
+  const withdrawalCorrectionClient = 'view/admin-ts/src/api/withdrawalCorrection.ts';
   const wechatNewsPushClient = 'view/admin-ts/src/api/wechatNewsPush.ts';
   const legacyPlatformChangeClient = 'view/admin-ts/src/api/legacyPlatformChange.ts';
   const legacyPlatformRegistrationClient = 'view/admin-ts/src/api/legacyPlatformRegistration.ts';
@@ -102,7 +103,7 @@ function stageInputs(stage: string) {
   const storageClient = 'view/admin-ts/src/api/storageHistory.ts';
   const cityClient = 'view/admin-ts/src/api/cityDefinition.ts';
   const catalogClient = 'view/admin-ts/src/api/databaseCatalog.ts';
-  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
+  const expected = new Set([...dated.keys(), ...changes.keys(), cardClient, catalogClient, cityClient, storageClient, fileClient, configImage, cityRemoval, groupClient, serviceDirectory, smsDirectory, archiveClient, collectionClient, saveClient, cacheClient, routineClient, captchaClient, liveFile, reviewFile, statusFile, backupDownload, syncClient, cityPurge, cardExport, pointClient, conversation, queueClear, timerDelete, withdrawalCorrectionClient, wechatNewsPushClient, legacyPlatformChangeClient, legacyPlatformRegistrationClient, legacyPlatformLoginClient, smsRegistrationClient, smsConnectionClient, legacySmsCatalogClient, verificationClient, expressSetupClient, smsSettingClient, activationClient, mealClient, smsApplyClient, accountClient, promotionModeClient, imageDownloadClient, directoryClient, waybillQueueClient, manualRetryClient, storageInventoryClient, cityCancellationClient, scheduleClient, shelfTimerClient, warmStockClient, storeLoginClient, usageClient, directStorageClient, supplierEntryClient, serviceEntryClient, removalClient, purgeClient, cityCancelForm, cityDeliveryArchive, shipmentCancellation, uploadOrigin, logArchive, rechargeDeletion, storageProfile, tableArchive, tableMaintenance, chatCreateForm, chatCreateClient, channelForm, channelClient, reminderClient, chatClient, eraseClient, followerClient, crawlClient, outPush, storageCreation, offlineClient, smsLogin, replyClient]);
   const names = [...dated.keys()].filter(file => file.startsWith('workers-ts/'));
   function collect(dir: string): void {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
@@ -206,6 +207,11 @@ function stageInputs(stage: string) {
       if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior legacy timer deletion client');
       verifyMembershipImage(bytes, { bytes: 2248, sha256: 'f7fee7fb5c00b05d55de3151cd1ef6f922c00dbb0105840ddd10b7448d6eb299',
         gitBlobSha1: 'e5299e7808c0dfa6cdec043aaa08584770d634b1' });
+      continue;
+    }
+    if (file === withdrawalCorrectionClient) {
+      if (changes.has(file) || dated.has(file)) throw Error('Unexpected prior withdrawal correction client');
+      verifyMembershipImage(bytes, {"bytes": 2447, "sha256": "ad04c5ee9204c4eefd7b59ffa276b6cc9308e697c3a19fc54a3e54f1fd71985d", "gitBlobSha1": "b8942f7b45db44e366c4f07fea2fd9c7ba065427"});
       continue;
     }
     if (file === wechatNewsPushClient) {
@@ -602,7 +608,16 @@ function stageInputs(stage: string) {
         gitBlobSha1: '477207e66e3061f84eb62111db9a8813e736a6bc' });
       continue;
     }
-    const source = ['view/admin-ts/src/pages/agent/AgentList.vue', 'view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue', 'view/admin-ts/src/pages/express/ExpressList.vue', 'view/admin-ts/src/pages/supplier/SupplierDirectory.vue', 'view/admin-ts/src/pages/marketing/IntegralLog.vue', 'view/admin-ts/src/pages/kefu/KefuList.vue', 'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue', 'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue', 'view/admin-ts/src/pages/order/OrderDetail.vue', 'view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
+    const source = file === 'view/admin-ts/src/pages/finance/ExtractReview.vue'
+      ? reverseMembershipAuditInput(bytes, {
+          file, current: {"bytes": 8073, "sha256": "871e6a9b91a6e9300c2e4fb830126231344b8ba64846fb531816393cd23eb2a5", "gitBlobSha1": "afd2ea2f3407054f029e0d87021276daf9e2ec85"},
+          inverseEdits: [
+            {"start": 45, "after": ["        <el-table-column label=\"操作\" width=\"305\" fixed=\"right\">\n"], "before": ["        <el-table-column label=\"操作\" width=\"200\" fixed=\"right\">\n"]},
+            {"start": 48, "after": ["              <WithdrawalCorrection v-if=\"!previewMode && !submitting && !loading && row.extractType !== 'balance'\"\n", "                :key=\"row.id\" :id=\"row.id\" @saved=\"load(page)\" />\n"], "before": []},
+            {"start": 90, "after": ["import WithdrawalCorrection from \"@/components/WithdrawalCorrection.vue\";\n"], "before": []}
+          ],
+        }, {"bytes": 7817, "sha256": "b48ae8ae063f714933084fc5824580313031ccc500ac08ba31b6497b4a177407", "gitBlobSha1": "164bc7d452d1ae76a0bc946702492e2c2525374f"})
+      : ['view/admin-ts/src/pages/agent/AgentList.vue', 'view/admin-ts/src/pages/operations/StoreCatalogAuthor.vue', 'view/admin-ts/src/pages/express/ExpressList.vue', 'view/admin-ts/src/pages/supplier/SupplierDirectory.vue', 'view/admin-ts/src/pages/marketing/IntegralLog.vue', 'view/admin-ts/src/pages/kefu/KefuList.vue', 'view/admin-ts/src/pages/operations/LegacyRuntimeHistory.vue', 'view/admin-ts/src/pages/setting/CityDeliveryRecords.vue', 'view/admin-ts/src/pages/order/OrderDetail.vue', 'view/admin-ts/src/pages/product/VirtualInventory.vue', 'view/admin-ts/src/api/productVideoUpload.ts',
       'view/admin-ts/src/components/ProductVideoUploader.vue', 'view/admin-ts/src/pages/system/SystemList.vue', 'view/admin-ts/src/pages/system/LogList.vue',
       'view/admin-ts/src/pages/user/UserList.vue', 'view/admin-ts/src/pages/product/ProductList.vue', 'view/admin-ts/src/pages/system/ExternalApi.vue', 'view/admin-ts/src/pages/system/AttachmentLibrary.vue', 'view/admin-ts/src/pages/marketing/WechatLiveCatalog.vue',
       'view/admin-ts/src/pages/config/CommerceSettings.vue', 'view/admin-ts/src/pages/Login.vue',

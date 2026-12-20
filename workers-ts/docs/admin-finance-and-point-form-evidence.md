@@ -1,6 +1,6 @@
 # 财务表单与积分记录的接入依据
 
-首次复核时，下列四个旧 GET 及关联写入均待补。第四十九批按菜单 79 和结算定价能力接入积分设置的两条路径。第一百六十八批接入[充值退款表单与提交](admin-recharge-legacy-reads.md#充值退款表单与提交)。第二百零三批接入[积分记录和内部备注](#积分记录和内部备注)。提现资料编辑仍待确认。表中保留原调查的缺项。
+首次复核时，下列四个旧 GET 及关联写入均待补。第四十九批按菜单 79 和结算定价能力接入积分设置的两条路径。第一百六十八批接入[充值退款表单与提交](admin-recharge-legacy-reads.md#充值退款表单与提交)。第二百零三批接入[积分记录和内部备注](#积分记录和内部备注)。第二百五十八批接入[申请人确认的收款资料更正](#申请人确认的收款资料更正)。表中保留原调查的缺项。
 
 | 旧 GET，均在 /adminapi 下 | 已确认行为 | 仍须确认 |
 | --- | --- | --- |
@@ -60,3 +60,14 @@
 * [保存服务](../src/services/admin/AdminPointRecordService.ts)在权限屏障内锁定积分记录，用会话、流水全行、行版本和最新备注签发版本。仅最新一次同会话原样重放可复用回执。过期版本返回 409，其他账单类别返回 404。提交前复查账单、备注和权限，任何失败一同回滚。
 * 独立类型 `point_record_remark` 的 system_log 是持久记录，必须随流水保留。[归档过程](../src/migrations/adminSystemLogArchive.ts)只处理 type=admin 且 action 为空的旧行。新行的 action 保存 AES-GCM 加密的备注与请求摘要，密钥从 APP_KEY 按流水归属、业务来源、操作者和时间派生。旧密钥不可用或篡改导致认证失败时拒绝读写。密钥轮换前需安排受控迁移。不得把日志替换为明文或回填会员账单。
 * [合成事务测试](../test/admin-point-record-http.test.ts)和[页面测试](../test/admin-integral-log-frontend.test.ts)分别核对跨账单、跨账号、撤权、损坏与重放，以及页面选中、只读、字节上限和换号清理。未验证原生多连接并发或旧 PHP 客户端直接互通。
+
+## 申请人确认的收款资料更正
+
+[路由快照](../audit/legacy-route-authority.json#L7180)和[旧页用途](../scripts/admin-cross-module-frontend-parity-audit.ts#L117)能确认编辑目标和方法。以下为 TS 的受限合同，未推定旧表单的全部字段或历史多商户授权。
+
+1. [会员回执页](../../view/uniapp-ts/src/components/WithdrawalConsent.vue)从本人待审申请进入。本人核对收款资料后，已认证的 `POST /api/extract/cash?view=withdrawal_correction` 按申请号和原请求键匹配，返回有效期十分钟的加密更正码。该分支只读，不创建申请。会员自行交给审核员，页面不会自动复制。
+2. [后台审核页](../../view/admin-ts/src/components/WithdrawalCorrection.vue)通过 `GET /adminapi/finance/extract/:id/edit` 读取原收款资料和本会话的版本凭证，不返回原二维码地址。平台非超级管理员必须同时持有 `extract.manage` 和 `extract_correction.manage`，不接受数字菜单或混合授权。`PUT /adminapi/finance/extract/:id` 要求同源、UUID v4 幂等键和明确的预览或保存标志。审核员只能预览会员已确认的内容，保存还须携带本次预览凭证。
+3. [资料核对](../src/services/user/WithdrawalCorrection.ts)限定有效个人申请、原请求指纹、单笔匹配扣账及在用渠道。银行卡限配置内银行和有效格式。支付宝和手动微信须核对本人上传的收款码和附件版本。缺少原请求键及指纹的历史申请、自动微信和已审核申请均不可更正。
+4. [保存事务](../src/controllers/api/v1/AdminWithdrawalCorrectionController.ts)先锁会员再锁申请和扣账，重验权限、版本、配置、附件及有效期。只更新收款资料，原申请指纹、金额、渠道及审核状态保持不变。审计记录不含收款资料或更正码。重复提交只认同一会话和未变化的保存结果，审计或回读不符会回滚。不会再扣佣金、发送通知或触发打款。
+
+[合成 HTTP 用例](../test/admin-withdrawal-correction-http.test.ts)覆盖申请重放、权限、时效和事务回滚，[双端组件用例](../test/withdrawal-correction-frontend.test.ts)覆盖取消、重复点击和会话切换。

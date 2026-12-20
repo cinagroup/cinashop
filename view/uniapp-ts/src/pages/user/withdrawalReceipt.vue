@@ -4,9 +4,12 @@
   <view v-if="s.receipt" class="receipt-details"><view><text>申请编号</text><text>#{{ s.receipt.id }}</text></view><view><text>提现方式</text><text>{{ channelName(s.receipt.extract_type) }}</text></view><view><text>申请金额</text><text>￥{{ s.receipt.gross_amount }}</text></view><view><text>手续费</text><text>￥{{ s.receipt.fee_amount }}</text></view><view><text>{{ s.receipt.extract_type==='balance' && s.receipt.status===1?'入账金额':'申请净额' }}</text><text>￥{{ s.receipt.net_amount }}</text></view><view v-if="s.receipt.status===-1 && s.receipt.withdrawal_message" class="reason"><text>原因</text><text>{{ s.receipt.withdrawal_message }}</text></view></view>
   <view v-else-if="!s.valid" class="receipt-note">缺少有效申请标识，请返回提现页核对原申请。</view><view v-else-if="s.loaded" class="receipt-note">尚未查到本人登记记录，请继续查询原申请。</view><view v-if="s.error" class="error" role="alert">{{ s.error }}</view>
  </template>
+ <WithdrawalConsent v-if="s.loggedIn && s.receipt?.status === 0 && ['bank','alipay','weixin'].includes(s.receipt.extract_type)"
+   :key="s.key" :id="s.receipt.id" :channel="s.receipt.extract_type" :request-id="s.key" />
  <button v-if="!s.loggedIn" class="done-button" @tap="s.login">去登录</button><template v-else><button v-if="s.valid" class="refresh-button" :disabled="s.loading" @tap="s.load">重新查询回执</button><button class="done-button" @tap="s.back">好的</button></template>
  </view></view></ThemePage></template>
 <script setup lang="ts">
+import WithdrawalConsent from '@/components/WithdrawalConsent.vue';
 import {reactive} from 'vue';
 import ThemePage from '@/components/ThemePage.vue';
 import {useWithdrawalReceipt} from '@/composables/useWithdrawalReceipt';
