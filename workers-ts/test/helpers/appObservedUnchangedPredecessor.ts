@@ -487,6 +487,27 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
  inventory(candidate);
  if(!isAppObservedUnchangedHistoricalSource(file,chunkStart))
   throw Error('App observed unchanged file not in exact chunk scope');
+ if(file==='view/admin-ts/src/pages/system/AttachmentLibrary.vue' && chunkStart===512){
+  if(!Buffer.from(native).equals(Buffer.from(checkpoint)))throw Error('App legacy operations native and checkpoint images differ');
+  // The signed App member predates just the profile editor, while the admin
+  // inverse covers earlier storage changes too. Verify both whole images.
+  const row=operationsProof.members.find(member=>member.file===file && member.index===537);
+  try {
+   const current=decodeMembershipAuditBytes(native);
+   if(!row || !matches(Buffer.from(projectAdminLegacyOperationsPredecessor(file,current)),row.predecessor))
+    throw Error('Attachment predecessor differs');
+   const lines=current.split('\n');
+   lines.splice(69,1);
+   lines.splice(10,1);
+   native=Buffer.from(lines.join('\n'));
+   if(!matches(native,row.current))throw Error('Attachment profile inverse differs');
+   checkpoint=native;
+  } catch { throw Error('App legacy operations complete current source differs'); }
+ }
+ if(file==='workers-ts/src/services/user/UserFinanceService.ts' && chunkStart===3712){
+  try { native=Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(native))); }
+  catch { throw Error('App inventory neighbor complete current source differs'); }
+ }
  if(file==='view/admin-ts/src/pages/operations/EnterpriseWechat.vue' && chunkStart===448){
   if(!Buffer.from(native).equals(Buffer.from(checkpoint)))throw Error('App inventory neighbor native and checkpoint images differ');
   native=Buffer.from(projectAdminLegacyOperationsPredecessor(file,decodeMembershipAuditBytes(native)));
@@ -545,7 +566,7 @@ export function projectAppObservedUnchangedDigest(file:string,chunkStart:number,
   if(live && !matches(native,live.current))throw Error('App '+label+' complete current source differs');
   const payment = operationsProof.members.find(row=>row===edited && row.index===3644 &&
     row.file==='workers-ts/src/services/supplier/SupplierOfflinePaymentService.ts');
-  if(payment && !matches(native,payment.current))throw Error('App offline payment service differs');
+  if(payment && !matches(native,payment.current))throw Error('App offline payment service differs: complete current source differs');
   const controller = operationsProof.members.find(row=>row===edited && row.index===2497 &&
     row.file==='workers-ts/src/controllers/supplier/SupplierController.ts');
   if(controller && !matches(native,controller.current))throw Error('App '+label+' complete current source differs');

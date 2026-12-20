@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 941336, sha256: '3fdb14210bcc532c34bf49aed102a82d6c3dfdbee55e5a272a66ff5cd119f0af',
-    gitBlobSha1: '72c165ea322d15f044742f7d4f8ce8bbde23f7f6',
+    bytes: 942012, sha256: '49a5835c56aaddb37381645ad58de8620acbd1361ad2a01c65255626c7be57f0',
+    gitBlobSha1: 'd21a52f330fd0b4b25c38d292e881b197a61061d',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -161,6 +161,15 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const deletionClient='view/admin-ts/src/api/rechargeDeletion.ts';
+  const deletionCalls=report.calls.filter(row=>row.source===deletionClient);
+  if (report.frontendSources.filter(row=>row.file===deletionClient).length!==1 || deletionCalls.length!==1
+    || deletionCalls[0].availability!=='executable' || deletionCalls[0].method!=='DELETE'
+    || deletionCalls[0].path!=='/finance/recharge/:param' || deletionCalls[0].matchedRoute!=='/finance/recharge/:id'
+    || deletionCalls[0].matchedHandler!=='AdminRechargeDeletion.remove') throw Error('Admin recharge deletion call differs');
+  report.calls=report.calls.filter(row=>row.source!==deletionClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==deletionClient);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]--;
   const profileClient='view/admin-ts/src/api/storageProfile.ts';
   const profileCalls=report.calls.filter(row=>row.source===profileClient);
   if (report.frontendSources.filter(row=>row.file===profileClient).length!==1 || profileCalls.length!==2

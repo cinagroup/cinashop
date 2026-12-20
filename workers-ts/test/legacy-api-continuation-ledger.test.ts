@@ -883,7 +883,7 @@ it('binds the reply code download to the archived GET caller and exact content h
   expect(snapshot.surfaces.admin.addedExecutable['GET '+path]).toBe('AdminLegacyWechatContent.replyCode');
 });
 
-it('keeps the refund form separate from submission and from the outstanding financial record deletion',()=>{
+it('keeps the refund form separate from submission and from approved unpaid order deletion',()=>{
   for(const [method,suffix,line,action,handler] of [
     ['GET','/refund_edit',744,'refund_edit','form'],['PUT','',746,'refund_update','submit'],
   ] as const){
@@ -891,5 +891,7 @@ it('keeps the refund form separate from submission and from the outstanding fina
     expect(routes.admin.find(row=>row.method===method&&row.path===path)).toMatchObject({line,target:'v1.finance.UserRecharge/'+action});
     expect(snapshot.surfaces.admin.addedExecutable[method+' '+path]).toBe('AdminLegacyRechargeRefund.'+handler);
   }
-  expect(snapshot.surfaces.admin.actionableRemaining).toContain('DELETE /adminapi/finance/recharge/:id');
+  const path='/adminapi/finance/recharge/:id';
+  expect(routes.admin.filter(row=>row.method==='DELETE'&&row.path===path)).toMatchObject([{line:740,target:'v1.finance.UserRecharge/delete'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['DELETE '+path]).toBe('AdminRechargeDeletion.remove');
 });

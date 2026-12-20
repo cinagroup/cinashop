@@ -194,6 +194,7 @@ export const legacyDirectActions = [
   { path: '/adminapi/export/storeSeckill', group: 'activity', key: 'seckill_export.view', label: '导出秒杀商品' },
   { path: '/adminapi/export/storeBargain', group: 'activity', key: 'bargain_export.view', label: '导出砍价商品' },
   { path: '/adminapi/export/storeIntegralOrder', group: 'order', key: 'integral_order_export.view', label: '导出积分订单' },
+  { path: '/adminapi/finance/recharge/:id', group: 'recharge_order', key: 'recharge_order.delete', label: '删除获批未付充值单', method: 'DELETE' },
   { path: '/adminapi/export/userRecharge', group: 'recharge_order', key: 'recharge_order.export', label: '导出充值订单' },
   { path: '/adminapi/export/userCommission', group: 'commission', key: 'commission.export', label: '导出佣金记录' },
   { path: '/adminapi/export/invoiceExport', group: 'invoice', key: 'invoice.export', label: '导出发票' },
@@ -513,6 +514,8 @@ export function legacyReportPermission(method: string, path: string): string | n
   }
   if (path.startsWith('/adminapi/export/memberCard/') && method.toUpperCase() !== 'GET') return null;
   const recharge = /^\/adminapi\/finance\/recharge\/(:id|[1-9]\d{0,9})(\/refund_edit)?$/u.exec(path);
+  if (recharge && !recharge[2] && method.toUpperCase()==='DELETE')
+    return recharge[1]===':id' || Number(recharge[1])<=2147483647 ? 'recharge_order.delete' : null;
   if (recharge) return (recharge[1] === ':id' || Number(recharge[1]) <= 2147483647)
     && method.toUpperCase() === (recharge[2] ? 'GET' : 'PUT') ? 'recharge_order.refund' : null;
   if (path === '/adminapi/system/backup/backup') return method.toUpperCase() === 'PUT' ? 'database_backup_create.manage' : null;

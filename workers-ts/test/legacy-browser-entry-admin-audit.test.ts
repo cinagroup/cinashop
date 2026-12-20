@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('d509716a7df606226891007e0caf6fac2a5ec76aeab3753a3e1b026a86f3d56e');
+  expect(sha(prior)).toBe('d659d3fbbefa76d7c35f7079856e872896540d2b05a0f6847b37b390d02eefac');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,18 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:914,pathVariants:952,registered:952,executable:952,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const rechargeDeletion='view/admin-ts/src/api/rechargeDeletion.ts';
+  expect(current.frontendSources.filter(row=>row.file===rechargeDeletion)).toStrictEqual([
+    {file:rechargeDeletion,sha256:sha(readFileSync(resolve(root,rechargeDeletion)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===rechargeDeletion)).toStrictEqual([{
+    source:rechargeDeletion,line:23,method:'DELETE',path:'/finance/recharge/:param',
+    matchedRoute:'/finance/recharge/:id',matchedHandler:'AdminRechargeDeletion.remove',registered:true,availability:'executable'}]);
+  current.calls=current.calls.filter(row=>row.source!==rechargeDeletion);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==rechargeDeletion);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]--;
   expect(current.counts).toStrictEqual({callSites:913,pathVariants:951,registered:951,executable:951,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const storageProfile='view/admin-ts/src/api/storageProfile.ts';

@@ -33,7 +33,7 @@ const routes = [
   'GET /system/file','GET /setting/group/create','POST /setting/group','DELETE /setting/group/3',
   'GET /notify/sms/is_login','GET /notify/sms/data','GET /notify/sms/number','GET /serve/sms/temps','GET /serve/sms/apply_record',
   'GET /notify/sms/temp','POST /product/copy','POST /product/crawl','POST /product/crawl/save','GET /product/product/get_temp_keys',
-  'GET /finance/recharge/1/refund_edit','PUT /finance/recharge/1','GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download',
+  'GET /finance/recharge/1/refund_edit','PUT /finance/recharge/1','DELETE /finance/recharge/1','GET /app/wechat/code_reply/12','GET /app/routine/info','POST /app/routine/download',
   'DELETE /live/goods/del/11','POST /live/room/add_goods','POST /live/goods/create','POST /live/goods/add','POST /live/room/add',
   'GET /live/goods/audit/11','GET /live/goods/resestAudit/11',
   'GET /user/user/syncUsers','GET /app/routine/syncSubscribe','GET /app/wechat/syncSubscribe','GET /serve/export_all','GET /serve/export_temp',

@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "9843d4ad61546aa8ea77f3ab9e028aadd0332f8cdc89d3e85c8e2cef035a9f77",
+  "adminRoutesSha256": "631b2223931cc732d0fe2766667852389d0b199c9b775c3d421a375191e49263",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3742,
-    "matched": 1785,
-    "executableMatched": 1764,
+    "ts": 3743,
+    "matched": 1786,
+    "executableMatched": 1765,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 103
+    "actionableMissing": 102
   },
   "adminClient": {
-    "callSites": 913,
-    "pathVariants": 951,
-    "registered": 951,
-    "executable": 951,
+    "callSites": 914,
+    "pathVariants": 952,
+    "registered": 952,
+    "executable": 952,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1801,
-        "matched": 1064,
-        "executableMatched": 1049,
+        "ts": 1802,
+        "matched": 1065,
+        "executableMatched": 1050,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 89
+        "actionableMissing": 88
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -118,6 +118,7 @@
         "DELETE /adminapi/cms/category/:id": "AdminArticle.legacyRemoveCategory",
         "DELETE /adminapi/cms/cms/:id": "AdminArticle.legacyRemove",
         "DELETE /adminapi/diy/del/:id": "AdminLegacyDiyDelete.remove",
+        "DELETE /adminapi/finance/recharge/:id": "AdminRechargeDeletion.remove",
         "DELETE /adminapi/live/goods/del/:id": "AdminLiveCatalog.remove",
         "DELETE /adminapi/marketing/activity_background/del/:id": "AdminDecorativeWrite.backgroundDelete",
         "DELETE /adminapi/marketing/activity_frame/del/:id": "AdminDecorativeWrite.frameDelete",
@@ -724,7 +725,6 @@
         "PUT /adminapi/work/welcome/:id"
       ],
       "actionableRemaining": [
-        "DELETE /adminapi/finance/recharge/:id",
         "DELETE /adminapi/order/delivery_order/:id",
         "DELETE /adminapi/product/product/thorough/:id",
         "DELETE /adminapi/user/user/:id",
@@ -844,9 +844,6 @@
           "GET /adminapi/system/timer/set_show/:id/:is_show",
           "POST /adminapi/system/timer/save",
           "POST /adminapi/system/timer/update/:id"
-        ],
-        "admin-recharge-legacy-reads.md": [
-          "DELETE /adminapi/finance/recharge/:id"
         ],
         "admin-pending-fulfillment-evidence.md": [
           "DELETE /adminapi/order/delivery_order/:id",

@@ -1,3 +1,4 @@
+import { assertRechargeIdentity } from '@/services/payment/RechargeIdentity';
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { withTx, type Container, type DbClient } from "@/lib/di";
 import { systemConfig, user, userBrokerage, userExtract, userMoney, userRecharge } from "@/models/schema";
@@ -176,6 +177,7 @@ export class UserWithdrawalService {
           rechargeType: "balance", paid: 1, payTime: now, addTime: now, channelType: account.userType,
         }).returning({ id: userRecharge.id });
         if (!recharge) throw new Error("余额入账记录创建失败");
+        await assertRechargeIdentity(tx,recharge.id,`wxextract${request.id}`);
         await tx.insert(userMoney).values({
           uid, linkId: String(recharge.id), type: "extract", title: "佣金提现到余额", pm: 1,
           number: centsToDecimal(netCents), balance: nowMoney, status: 1, addTime: now,

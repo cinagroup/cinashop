@@ -228,7 +228,9 @@ describe('legacy Admin recharge ledger and paid-order totals', () => {
       expect(requiredAdminPermission(method,list+suffix)).toBe(refund);
       expect(await (await request(list+suffix,storedRefund,method)).json()).toMatchObject({status:412,data:null});
     }
-    for (const [method, suffix] of [['DELETE', '/71'], ['POST','/71'], ['PUT','/71/refund_edit'], ['GET', '/71']]) {
+    expect(requiredAdminPermission('DELETE',list+'/71')).toBe('recharge_order.delete');
+    expect(await (await request(list+'/71',storedRefund,'DELETE')).json()).toMatchObject({status:412,data:null});
+    for (const [method, suffix] of [['DELETE', '/71/refund_edit'], ['POST','/71'], ['PUT','/71/refund_edit'], ['GET', '/71']]) {
       expect(requiredAdminPermission(method, list + suffix)).toBeNull();
       expect(await (await request(list + suffix, storedRefund, method)).json()).toMatchObject({ status: 501, data: null });
     }

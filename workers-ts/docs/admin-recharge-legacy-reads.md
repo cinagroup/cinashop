@@ -13,7 +13,7 @@
 
 [当前后台调用端](../../view/admin-ts/src/api/rechargeOrders.ts)继续使用现行路径。旧页面入口已重定向至 `/finance/recharges`。已提交证据未提供旧页面所有请求参数和显示字段的逐字协议，因此这里仅承接上述查询与响应。循环导出已按[独立的财务导出合同](admin-finance-legacy-exports.md)接入。
 
-`DELETE /finance/recharge/:id` 仍缺资金记录留存与删除审计规则，继续关闭。
+第 195 批接入[经审批的未付充值单删除](#经审批的未付充值单删除)。审批和留档设施未安装时禁止执行。
 
 [隔离 HTTP 测试](../test/admin-recharge-order-legacy-http.test.ts)使用合成账号、菜单和订单，覆盖旧路径与现行调用响应的一致性、已付统计、权限继承、拒绝与失败后的会话关闭。该测试在内存 PGlite 中执行，不涉及支付服务或生产数据。
 
@@ -30,3 +30,15 @@
 - [对话框](../../view/admin-ts/src/pages/finance/RechargeRefundDialog.vue)在浏览器锁内先恢复原申请，显式确认后先保存原键和正文再提交。响应丢失后重开只查询原回执，不自动重报或重提。其他恢复操作仍走现行 POST。
 
 [合成 HTTP 测试](../test/admin-legacy-recharge-refund-http.test.ts)以 PGlite 验证真实鉴权及权限变更时的准入拒绝，成功转发使用执行服务替身。[原生 PG 测试](../test/admin-recharge-refund-http-native.test.ts)另有只读表单和已结算回执重放断言，本地未运行。代理和[客户端回归](../../view/admin-ts/scripts/recharge-refund-runtime.test.cjs)覆盖确认头、报价漂移与失联恢复，未调用实际支付服务。
+
+## 经审批的未付充值单删除
+
+旧路由第 740 行 `DELETE /adminapi/finance/recharge/:id` 指向 UserRecharge/delete。[旧页面记录](admin-recharge-order-contract.md)确认对未付单物理删行。未取得旧请求和回执样本，以下为当前版本的限制。列表显示未支付并不能证明从未发起付款。
+
+- [页面](../../view/admin-ts/src/pages/finance/RechargeOrders.vue)仅给具备查看和删除权的平台用户显示入口，要求输入已获得的财务审批号，再核对会员、金额、赠额并输入订单号。[客户端](../../view/admin-ts/src/api/rechargeDeletion.ts)在身份或会话变化时丢弃结果。普通平台管理员须同时具备 `recharge_order.view`、`recharge_order.delete`。数字菜单、退款权和导出权不授予删除能力。
+- [入口](../src/controllers/api/v1/AdminRechargeDeletionController.ts)只接受单个管理员 Bearer 令牌，无正文或查询参数。`X-Recharge-Delete-Scope` 为 `v1:admin:<管理员ID>`，`Idempotency-Key` 为小写 UUID v4 审批号，`X-Admin-Confirmed` 为 `recharge-delete:<记录ID>:<订单号>:<会员ID>:<本金>:<赠额>:<创建秒>:<渠道>:<审批号>`。两项金额固定两位小数。响应禁止缓存。确认缺失或不符、审批失效或目标变化、设施不可用分别拒绝，异常不回显订单原文。
+- [维护 SQL](../src/migrations/adminRechargeDeletion.ts)为可选的独立安装单元，须由非超级、不可登录、不绕过行级安全的受控所有者在同一事务安装。所有者须能锁定并读取相关证据表及删除目标记录。运行身份不得加入所有者角色，不得在该模式创建对象或访问审批表。管理员无权直接 DELETE 或 TRUNCATE 充值表。仅为管理员授予 `remove_v1` 执行权，为管理员及所有充值写入身份授予 `available_v1` 执行权及模式 USAGE。请求不建表、签发审批或查询外部渠道。
+- 独立财务流程须先核实从未发起付款，在 `cinashop_recharge.approval` 留存证据 SHA-256、肯定声明、管理员和订单标识、完整 `to_jsonb` 行及 `xmin`。有效期至多 15 分钟。原行含敏感字段，应按财务记录限制访问和留存。此处只校验证据摘要格式及受信审批，不能代替外部核对。缺少该流程时保持关闭。
+- [删除服务](../src/services/admin/AdminRechargeDeletion.ts)在 READ COMMITTED 事务中核对实时权限和审批，锁定目标并以 SHARE NOWAIT 锁定 13 张证据表。仅允许未付、无门店或员工、无交易凭证、无退款的原始订单。已有支付尝试、回调、对账、其他订单、账本、退款或通知等关联均拒绝。锁冲突、证据表缺失、审计失败或提交前复核失败将回滚。成功只返回 `{id,deleted:true,replayed}`。同一请求复核留档和日志后可取回结果，不再次删除。不会变动余额或调用支付服务。
+- [写入保护](../src/services/payment/RechargeIdentity.ts)在普通与套餐充值、佣金转余额、提现到余额的唯一插入之后，另发语句复核已完成留档的 ID 与订单号。未安装模式时保留原写入能力。一旦启用，须持续保留模式和留档，禁止绕过服务直接写表。该保护不覆盖外部 SQL 写入。充值表保持原有索引、无额外触发器。
+- [隔离回归](../test/admin-recharge-deletion-http.test.ts)使用 PGlite、合成角色和证据行。未验证真实支付方、原生 PG16 并发或生产权限。

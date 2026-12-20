@@ -63,8 +63,10 @@ const put=(headers:Record<string,string>={}, body=JSON.stringify(data))=>call(ta
 it('separates the two verbs and requires explicit refund and list grants in the platform session',async()=>{
   expect(requiredAdminPermission('GET',form)).toBe(refund);
   expect(requiredAdminPermission('PUT',target)).toBe(refund);
+  expect(requiredAdminPermission('DELETE',target)).toBe('recharge_order.delete');
+  expect(requiredAdminPermission('DELETE',form)).toBeNull();
   for(const path of [target,form]) {
-    for(const method of ['POST','DELETE','HEAD','PATCH',path===target?'GET':'PUT'])
+    for(const method of ['POST','HEAD','PATCH',path===target?'GET':'PUT'])
       expect(requiredAdminPermission(method,path)).toBeNull();
     for(const bad of ['0','01','%38%31','2147483648','81/extra'])
       expect(requiredAdminPermission(path===form?'GET':'PUT',path.replace('81',bad))).toBeNull();

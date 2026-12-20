@@ -44,7 +44,7 @@ function legacyOperation(method: string, pathname: string) {
     || /^GET \/live\/goods\/(?:audit|resestAudit)\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/export\/memberCard\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/finance\/recharge\/[1-9]\d{0,9}\/refund_edit$/.test(key)
-    || /^PUT \/finance\/recharge\/[1-9]\d{0,9}$/.test(key)
+    || /^(?:PUT|DELETE) \/finance\/recharge\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/app\/wechat\/code_reply\/[1-9]\d{0,9}$/.test(key)
     || /^GET \/setting\/city\/add\/(?:0|[1-9]\d{0,9})$/.test(key)
     || /^GET \/setting\/city\/[1-9]\d{0,9}\/edit$/.test(key)

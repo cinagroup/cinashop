@@ -254,6 +254,7 @@ import * as AdminFabLinkCatalog from "@/controllers/api/v1/AdminFabLinkCatalogCo
 import * as AdminDiyAuthorOptions from "@/controllers/api/v1/AdminDiyAuthorOptionsController";
 import * as AdminShippingSettings from "@/controllers/api/v1/AdminShippingSettingsController";
 import * as AdminCityDeliveryRecords from "@/controllers/api/v1/AdminCityDeliveryRecordController";
+import * as AdminRechargeDeletion from "@/controllers/api/v1/AdminRechargeDeletionController";
 import * as AdminLegacyRechargeRefund from "@/controllers/api/v1/AdminLegacyRechargeRefundController";
 import * as AdminRechargeOrder from "@/controllers/api/v1/AdminRechargeOrderController";
 import * as AdminCommissionRead from "@/controllers/api/v1/AdminCommissionReadController";
@@ -2298,6 +2299,7 @@ adminapiRoutes.get("/export/userPoint", privateExactAdminRead, adminAuth, AdminI
 adminapiRoutes.get("/finance/recharge", privateExactAdminRead, adminAuth, AdminRechargeOrder.list);
 adminapiRoutes.get("/finance/recharge/user_recharge", privateExactAdminRead, adminAuth, AdminRechargeOrder.stats);
 adminapiRoutes.get("/finance/recharge/:id/refund_edit", privateExactAdminRead, AdminLegacyRechargeRefund.boundary, adminAuth, AdminLegacyRechargeRefund.form);
+adminapiRoutes.delete("/finance/recharge/:id", AdminRechargeDeletion.boundary, adminAuth, AdminRechargeDeletion.remove);
 adminapiRoutes.put("/finance/recharge/:id", AdminLegacyRechargeRefund.exactSubmit, AdminLegacyRechargeRefund.boundary, adminAuth, AdminLegacyRechargeRefund.submit);
 adminapiRoutes.get("/finance/recharge-orders", adminAuth, AdminRechargeOrder.list);
 adminapiRoutes.get("/finance/recharge-orders/stats", adminAuth, AdminRechargeOrder.stats);
