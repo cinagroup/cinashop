@@ -76,8 +76,8 @@ function restoreExactAddition(current: Buffer, proof: ReportProof): Buffer {
 // The two consumer POSTs change one root digest and no Admin registration.
 export function restoreConsumerRouteReport(current: Buffer): Buffer {
   verifyMembershipImage(current, {
-    bytes: 935721, sha256: 'b41a1b6ccc44148afbdbb361278b5a8e8421d9c5e6fce479d67b7afadc1351ed',
-    gitBlobSha1: 'a759f7a42945fd8652bc6b500830189ec6bd51b9',
+    bytes: 936720, sha256: 'e1c5676527c355b3d4e31e7fbdb3ea37b08fe9454db57faac16d432a09854cff',
+    gitBlobSha1: '7a2904c328975721f374d23af874992f19986d7b',
   });
   const report = JSON.parse(decodeMembershipAuditBytes(current)) as Report;
   const replyClient = 'view/admin-ts/src/api/replyCode.ts';
@@ -160,6 +160,16 @@ export function restoreConsumerRouteReport(current: Buffer): Buffer {
     throw Error('Admin first delivery client differs');
   report.calls=report.calls.filter(row=>row.source!==delivery);
   report.frontendSources=report.frontendSources.filter(row=>row.file!==delivery);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
+  const channelClient = 'view/admin-ts/src/api/workChannelCreate.ts';
+  const channelCalls = report.calls.filter(row=>row.source===channelClient);
+  if (report.frontendSources.filter(row=>row.file===channelClient).length!==1 || channelCalls.length!==2
+    || channelCalls.some(row=>row.availability!=='executable' || row.path!=='/work/channel/code' || row.path!==row.matchedRoute)
+    || channelCalls[0].method!=='GET' || channelCalls[0].matchedHandler!=='AdminLegacyWorkDirectory.channels'
+    || channelCalls[1].method!=='POST' || channelCalls[1].matchedHandler!=='AdminLegacyWorkDirectory.createChannel')
+    throw Error('Admin work channel creation calls differ');
+  report.calls=report.calls.filter(row=>row.source!==channelClient);
+  report.frontendSources=report.frontendSources.filter(row=>row.file!==channelClient);
   for(const key of ['callSites','pathVariants','registered','executable'] as const) report.counts[key]-=2;
   const reminderClient = 'view/admin-ts/src/api/workGroupReminder.ts';
   const reminderCalls = report.calls.filter(row=>row.source===reminderClient);

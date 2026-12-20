@@ -477,6 +477,7 @@ adminapiRoutes.get("/work/group_template_chat/getOwnerChatList", privateExactAdm
 adminapiRoutes.delete("/work/group_template_chat/:id", privateExactAdminWrite, adminAuth, AdminWorkTemplateHistory.remove);
 adminapiRoutes.get("/work/group_template_chat/:id", privateExactAdminRead, adminAuth, AdminWorkTemplateHistory.chat);
 adminapiRoutes.get("/work/moment_list", privateExactAdminRead, adminAuth, AdminWorkMomentResult.list);
+adminapiRoutes.post("/work/channel/code", privateExactAdminWrite, adminAuth, AdminLegacyWorkDirectory.createChannel);
 adminapiRoutes.get("/work/channel/code", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.channels);
 adminapiRoutes.get("/work/group_template_chat", privateExactAdminRead, adminAuth, AdminLegacyWorkDirectory.templates);
 adminapiRoutes.get("/work/summary", adminAuth, AdminEnterpriseWechat.summary);

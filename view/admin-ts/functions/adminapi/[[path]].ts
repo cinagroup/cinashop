@@ -12,6 +12,7 @@ const legacyOperations = new Set([
   "POST /is_captcha", "GET /ajcaptcha", "GET /captcha_pro", "POST /ajcheck",
   "GET /setting/config/storage", "POST /setting/system_out/text_out_url",
   "POST /setting/city/save", "POST /setting/config/upload",
+  "GET /work/channel/code", "POST /work/channel/code",
   "POST /work/group_template/sendMessage",
   "DELETE /system/backup/del_file", "GET /backup/download", "GET /system/backup/file_list", "GET /system/backup", "GET /system/backup/read", "GET /system/file",
   "GET /setting/group/create", "POST /setting/group",

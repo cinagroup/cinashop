@@ -8,7 +8,7 @@
     "POST /adminapi/product/product/import_card/file": "AdminCardFile.upload"
   },
   "authoritySha256": "d3d8a19b4791c63a860fbb87b0948fed2df0b8bd320a5d09d9e753efedd8ed14",
-  "adminRoutesSha256": "836efb8a603fff800127c726845766db57050ad308209c0ad85e33f75a0c1021",
+  "adminRoutesSha256": "846e272250c30e24b5fe3d0bbd75dbbb191b6f06e9f7e50c0cf217ba5ea359c6",
   "supplierRoutesSha256": "26ba9bbec64de132dc76da75594a9aeb05a9230aae86f807c975977c644162b4",
   "consumerRoutesSha256": "7f983606d429f5fea27f9c65fb27d2f8539557417aaea34e764d9abb7c6e0d47",
   "before": {
@@ -22,18 +22,18 @@
   },
   "after": {
     "php": 1904,
-    "ts": 3734,
-    "matched": 1777,
-    "executableMatched": 1756,
+    "ts": 3735,
+    "matched": 1778,
+    "executableMatched": 1757,
     "retired": 16,
     "unavailable": 21,
-    "actionableMissing": 111
+    "actionableMissing": 110
   },
   "adminClient": {
-    "callSites": 903,
-    "pathVariants": 941,
-    "registered": 941,
-    "executable": 941,
+    "callSites": 905,
+    "pathVariants": 943,
+    "registered": 943,
+    "executable": 943,
     "controlledUnavailable": 0,
     "unregistered": 0,
     "unresolved": 0
@@ -96,12 +96,12 @@
       },
       "after": {
         "php": 1153,
-        "ts": 1793,
-        "matched": 1056,
-        "executableMatched": 1041,
+        "ts": 1794,
+        "matched": 1057,
+        "executableMatched": 1042,
         "retired": 0,
         "unavailable": 15,
-        "actionableMissing": 97
+        "actionableMissing": 96
       },
       "addedExecutable": {
         "DELETE /adminapi/agent/promoter/apply/del/:id": "PromoterApplicationController.legacyDelete",
@@ -600,6 +600,7 @@
         "POST /adminapi/user/user/save": "AdminLegacyUserCreate.saveInfo",
         "POST /adminapi/verify": "AdminController.loginVerify",
         "POST /adminapi/work/channel/cate": "AdminWorkCategory.add",
+        "POST /adminapi/work/channel/code": "AdminLegacyWorkDirectory.createChannel",
         "POST /adminapi/work/channel/code/bactch/cate": "AdminWorkCategory.move",
         "POST /adminapi/work/client/count": "AdminWorkClientCount.count",
         "POST /adminapi/work/group_template/sendMessage": "AdminWorkTemplateHistory.remind",
@@ -802,7 +803,6 @@
         "POST /adminapi/system/timer/save",
         "POST /adminapi/system/timer/update/:id",
         "POST /adminapi/user/user_level/save_task",
-        "POST /adminapi/work/channel/code",
         "POST /adminapi/work/group_template_chat",
         "PUT /adminapi/finance/extract/:id",
         "PUT /adminapi/serve/sms/sign",
@@ -882,7 +882,6 @@
           "POST /adminapi/crmeb_login",
           "POST /adminapi/crmeb_order",
           "POST /adminapi/crmeb_pay",
-          "POST /adminapi/work/channel/code",
           "POST /adminapi/work/group_template_chat"
         ],
         "admin-pending-integration-evidence.md": [

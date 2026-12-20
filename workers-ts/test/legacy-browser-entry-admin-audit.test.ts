@@ -303,7 +303,7 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
       expect(() => d336Source(row.file, altered)).toThrow('complete current source differs');
   }
   const current = physicalLive(), prior = restoreConsumerRouteReport(encode(current));
-  expect(sha(prior)).toBe('52161bcd6fb43d9025c6df43c50e57db49abc1c2ea83910f2599f924cabc6a65');
+  expect(sha(prior)).toBe('d5fe51a72cbb224e8b26d9e197079dc922ec4a3e26373388a78fe9df15d5d245');
   const client = 'view/admin-ts/src/api/virtualCardFile.ts';
   expect(current.frontendSources.filter(row => row.file === client))
     .toEqual([{ file: client, sha256: sha(readFileSync(resolve(root, client))) }]);
@@ -317,6 +317,20 @@ it('binds the two consumer POSTs and the exact Staff reader without changing Adm
   const videoCalls = current.calls.filter(row => row.source === video && row.path === '/product/product/get_temp_keys');
   expect(videoCalls).toStrictEqual([{ method: 'GET', source: video, path: '/product/product/get_temp_keys', line: 110,
     registered: true, matchedRoute: '/product/product/get_temp_keys', matchedHandler: 'AdminProductVideo.tempKeys', availability: 'executable' }]);
+  expect(current.counts).toStrictEqual({callSites:905,pathVariants:943,registered:943,executable:943,
+    controlledUnavailable:0,unregistered:0,unresolved:0});
+  const channelCreateFile='view/admin-ts/src/api/workChannelCreate.ts';
+  expect(current.frontendSources.filter(row=>row.file===channelCreateFile)).toStrictEqual([
+    {file:channelCreateFile,sha256:sha(readFileSync(resolve(root,channelCreateFile)))},
+  ]);
+  expect(current.calls.filter(row=>row.source===channelCreateFile)).toStrictEqual([
+    {line:27,method:'GET',matchedHandler:'AdminLegacyWorkDirectory.channels'},
+    {line:46,method:'POST',matchedHandler:'AdminLegacyWorkDirectory.createChannel'},
+  ].map(row=>({...row,source:channelCreateFile,path:'/work/channel/code',matchedRoute:'/work/channel/code',
+    registered:true,availability:'executable'})));
+  current.calls=current.calls.filter(row=>row.source!==channelCreateFile);
+  current.frontendSources=current.frontendSources.filter(row=>row.file!==channelCreateFile);
+  for(const key of ['callSites','pathVariants','registered','executable'] as const) current.counts[key]-=2;
   expect(current.counts).toStrictEqual({callSites:903,pathVariants:941,registered:941,executable:941,
     controlledUnavailable:0,unregistered:0,unresolved:0});
   const reminderFile='view/admin-ts/src/api/workGroupReminder.ts';

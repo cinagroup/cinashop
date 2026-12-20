@@ -615,6 +615,9 @@ it('checks the original action labels against the archived Admin source as well 
   expect(lines[1222]).toContain("Route::get('erp/shop', 'v1.store.SystemStore/getErpShop')");
   expect(snapshot.surfaces.admin.addedExecutable['GET ' + shops]).toBe('AdminErpShops.list');
   const channelCode = '/adminapi/work/channel/code/:id';
+  expect(routes.admin.filter(row=>row.method==='POST' && row.path==='/adminapi/work/channel/code'))
+    .toMatchObject([{line:212,target:'ChannelCode',kind:'resource'}]);
+  expect(snapshot.surfaces.admin.addedExecutable['POST /adminapi/work/channel/code']).toBe('AdminLegacyWorkDirectory.createChannel');
   expect(lines[211].trim()).toBe("Route::resource('channel/code', 'ChannelCode')->except(['create', 'edit'])->option([");
   for (const [method, target] of [['PUT', 'rename'], ['DELETE', 'archive']]) {
     expect(routes.admin.find(row => row.method === method && row.path === channelCode)).toMatchObject({ line: 212, target: 'ChannelCode' });
